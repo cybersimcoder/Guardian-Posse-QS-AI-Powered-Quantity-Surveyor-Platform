@@ -417,10 +417,10 @@ function PillarCard({ p, i }: { p: Pillar; i: number }) {
   );
 }
 
-// ─── ZeroClaw PQC chain data ──────────────────────────────────────────────────
+// ─── SpiderClaw PQC chain data ──────────────────────────────────────────────────
 const ZC_CHAINS = [
   { id: "C2P-CR", name: "Command & Control Provenance", gp: "#138", color: "#00E5FF" },
-  { id: "ZCR-SR", name: "ZeroClaw Receipt",             gp: "#139", color: "#00E5FF" },
+  { id: "ZCR-SR", name: "SpiderClaw Receipt",             gp: "#139", color: "#00E5FF" },
   { id: "TIA-CR", name: "Threat Intelligence Attestation", gp: "#140", color: "#F2A900" },
   { id: "RoE-BR", name: "Rules of Engagement Binding",  gp: "#141", color: "#F2A900" },
   { id: "ZTA-SR", name: "Zero Trust Architecture",      gp: "#142", color: "#00C8A0" },
@@ -483,7 +483,7 @@ function LaunchAiGovernerModal({ open, onClose, platformScores }: { open: boolea
             <div className="flex items-center gap-2 mb-1">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-emerald-400">
-                AI Governer™ · v1.0 · ZeroClaw-Verified
+                AI Governer™ · v1.0 · SpiderClaw-Verified
               </span>
             </div>
             <h2 className="text-2xl font-display font-bold text-foreground leading-tight">
@@ -503,12 +503,12 @@ function LaunchAiGovernerModal({ open, onClose, platformScores }: { open: boolea
 
         <div className="px-7 py-6 space-y-7">
 
-          {/* ZeroClaw chain status */}
+          {/* SpiderClaw chain status */}
           <section>
             <div className="flex items-center gap-2 mb-4">
               <Activity className="h-4 w-4 text-emerald-400" />
               <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-emerald-400">
-                ZeroClaw™ Compliance Gate · 6 Active Chains
+                SpiderClaw™ Compliance Gate · 6 Active Chains
               </span>
             </div>
             <div className="rounded-xl border border-border/40 bg-white/2 divide-y divide-border/30 overflow-hidden">
@@ -626,7 +626,7 @@ function LaunchAiGovernerModal({ open, onClose, platformScores }: { open: boolea
               <ArrowRight className="h-5 w-5" />
             </a>
             <p className="mt-3 text-center text-[11px] text-foreground/40 font-mono">
-              Clerk-authenticated · ZeroClaw receipt issued on login · PQC-bound session
+              Clerk-authenticated · SpiderClaw receipt issued on login · PQC-bound session
             </p>
           </section>
 
@@ -725,16 +725,16 @@ const ALL_PLATFORMS: AllPlatform[] = [
   {
     title: "Guardian QS",
     tagline: "Compliance & governance operations",
-    desc: "The operations layer. CMMC evidence tracking, ZeroClaw posture, incident response, LINAC beam governance, audit chain, and 40+ admin tools for regulated-industry operators.",
+    desc: "The operations layer. CMMC evidence tracking, SpiderClaw posture, incident response, LINAC beam governance, audit chain, and 40+ admin tools for regulated-industry operators.",
     href: "/dashboard",
     badge: "Ops",
-    bullets: ["CMMC L2 evidence", "ZeroClaw PQC", "LINAC beam receipts"],
+    bullets: ["CMMC L2 evidence", "SpiderClaw PQC", "LINAC beam receipts"],
     Icon: Shield,
     iconBg: "bg-emerald-400/10",
     iconColor: "text-emerald-400",
   },
   {
-    title: "ZeroClaw™",
+    title: "SpiderClaw™",
     tagline: "Post-quantum zero trust cybersecurity",
     desc: "6-chain PQC cybersecurity governance: command provenance, threat intelligence attestation, rules of engagement binding, zero-trust architecture receipts. GP-#138–#143.",
     href: "/guardianposse-grid/zeroclaw",
@@ -846,7 +846,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
   {
     title: "On-Prem + Offline Deploy",
     tagline: "Air-gapped governance with local AI models",
-    desc: "SpiderClaw and ZeroClaw running fully offline — on Linux, macOS, or Windows — with local AI models. Same receipt chain as the cloud stack. CMMC L2 evidence bundle generated on-device. FAM-OG GP-#597–#600.",
+    desc: "SpiderClaw and SpiderClaw running fully offline — on Linux, macOS, or Windows — with local AI models. Same receipt chain as the cloud stack. CMMC L2 evidence bundle generated on-device. FAM-OG GP-#597–#600.",
     href: "/guardianposse-grid/on-prem-deploy",
     badge: "New",
     bullets: ["Air-gap capable", "Ollama / llama.cpp / vLLM", "OPLS/OPMC/OPAG/OPCE receipts"],
@@ -911,7 +911,7 @@ const PERSONAS = [
       "110 CMMC L2 practices pre-packaged",
       "ITAR IP-XF-CR receipts on demand",
       "Continuous ATO — no expiration window",
-      "ZeroClaw PQC zero-trust posture",
+      "SpiderClaw PQC zero-trust posture",
     ],
   },
   {
@@ -932,7 +932,7 @@ const PERSONAS = [
     desc: "The only stack that governs AI decisions at hardware speed, inside the real-time OS, with chain receipts for every event — across every operational domain.",
     tag: "text-primary border-primary/30 bg-primary/5",
     capabilities: [
-      "ZeroClaw PQC zero-trust 6-chain",
+      "SpiderClaw PQC zero-trust 6-chain",
       "SpiderClaw + AIGoverner RTOS receipts",
       "On-prem + air-gap deploy — no cloud dependency",
       "263 free ICS engineering calculators",
@@ -1324,7 +1324,7 @@ export default function Hub() {
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
       <SiteMeta
         title="Guardian Posse™ — Critical Infrastructure AI Governance"
-        description="Guardian Posse, LLC — 900+ patent-pending inventions, 12-agent AI hive mind, 16 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, ZeroClaw PQC, On-Prem air-gap deployment, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
+        description="Guardian Posse, LLC — 900+ patent-pending inventions, 12-agent AI hive mind, 16 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, SpiderClaw PQC, On-Prem air-gap deployment, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
         canonical="https://kojie.works/"
       />
       <ScrollCue />
@@ -2709,7 +2709,7 @@ export default function Hub() {
                     PQC-Ready
                   </span>
                   <span className="text-[10px] font-mono uppercase tracking-widest text-primary border border-primary/30 bg-primary/8 px-2.5 py-1 rounded-full">
-                    ZeroClaw-Verified
+                    SpiderClaw-Verified
                   </span>
                 </div>
 
@@ -2721,7 +2721,7 @@ export default function Hub() {
                 </h2>
                 <p className="text-base text-foreground/75 leading-relaxed max-w-xl mb-5">
                   The unified compliance operating system across every Guardian Posse product.
-                  Six ZeroClaw chains active — post-quantum bound — versioned and in compliance
+                  Six SpiderClaw chains active — post-quantum bound — versioned and in compliance
                   before your session starts.
                 </p>
 
@@ -2754,7 +2754,7 @@ export default function Hub() {
                     className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/30 px-5 py-3 text-sm font-semibold text-emerald-400 hover:bg-emerald-400/8 transition-all"
                   >
                     <Activity className="h-4 w-4" />
-                    ZeroClaw Compliance
+                    SpiderClaw Compliance
                   </a>
                 </div>
               </div>

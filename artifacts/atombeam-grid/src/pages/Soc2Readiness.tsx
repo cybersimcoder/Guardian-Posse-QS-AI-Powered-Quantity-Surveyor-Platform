@@ -58,7 +58,7 @@ const CC_GROUPS: CcGroup[] = [
     icon: <BarChart3 className="w-4 h-4" />,
     controls: [
       { id: "CC3.1", title: "Specifies suitable system objectives", summary: "Management specifies objectives with sufficient clarity to enable identification of risks.", spiderAuto: false },
-      { id: "CC3.2", title: "Identifies and analyzes risk", summary: "Risk identification and analysis to determine how risks should be managed.", spiderAuto: true, autoNote: "ZeroClaw ZC-GAP-CR continuously scans for new control gaps and produces risk ratings." },
+      { id: "CC3.2", title: "Identifies and analyzes risk", summary: "Risk identification and analysis to determine how risks should be managed.", spiderAuto: true, autoNote: "SpiderClaw ZC-GAP-CR continuously scans for new control gaps and produces risk ratings." },
       { id: "CC3.3", title: "Considers fraud potential", summary: "Management considers the potential for fraud in assessing risks to achieving objectives.", spiderAuto: false, melodyNote: "MEFR-CR (GP-#889) seals the quarterly fraud-potential assessment and cross-links to ZC-GAP-CR risk ratings for the same period — correlated fraud-risk posture without manual triage." },
       { id: "CC3.4", title: "Identifies and assesses significant change", summary: "Changes in business, IT, and the external environment are identified and assessed for risk impact.", spiderAuto: true, autoNote: "SpiderClaw SCWV-CR detects configuration drift and version-change events." },
     ],
@@ -69,7 +69,7 @@ const CC_GROUPS: CcGroup[] = [
     icon: <Activity className="w-4 h-4" />,
     controls: [
       { id: "CC4.1", title: "Ongoing and/or separate evaluations", summary: "Ongoing or separate evaluations verify that controls are present and operating effectively.", spiderAuto: true, autoNote: "SpiderClaw Web Verify (SCWV-CR) runs automated integrity passes on schedule." },
-      { id: "CC4.2", title: "Communicates deficiencies", summary: "Control deficiencies are identified, reported to responsible parties, and corrected.", spiderAuto: true, autoNote: "ZeroClaw ZC-PLAN-CR auto-maps deficiencies to POAM line items with risk ratings." },
+      { id: "CC4.2", title: "Communicates deficiencies", summary: "Control deficiencies are identified, reported to responsible parties, and corrected.", spiderAuto: true, autoNote: "SpiderClaw ZC-PLAN-CR auto-maps deficiencies to POAM line items with risk ratings." },
     ],
   },
   {
@@ -88,11 +88,11 @@ const CC_GROUPS: CcGroup[] = [
     icon: <Lock className="w-4 h-4" />,
     controls: [
       { id: "CC6.1", title: "Logical access security controls", summary: "Access to systems and data is restricted to authorized users through implemented security controls.", spiderAuto: true, autoNote: "SpiderClaw SCWV-CR monitors access-control configurations and flags unauthorized changes." },
-      { id: "CC6.2", title: "New user registration and authorization", summary: "Prior to issuance, new internal and external users are registered and authorized.", spiderAuto: true, autoNote: "ZeroClaw ZTA-SR receipts bind every provisioned identity to a chained attestation." },
+      { id: "CC6.2", title: "New user registration and authorization", summary: "Prior to issuance, new internal and external users are registered and authorized.", spiderAuto: true, autoNote: "SpiderClaw ZTA-SR receipts bind every provisioned identity to a chained attestation." },
       { id: "CC6.3", title: "Access revocation", summary: "Access is removed when no longer required or when employment/relationship ends.", spiderAuto: true, autoNote: "SpiderClaw monitors identity-provider events and flags orphan access grants." },
       { id: "CC6.4", title: "Physical access restrictions", summary: "Physical access to facilities and systems is restricted to authorized personnel.", spiderAuto: false, melodyNote: "MECS-CR (GP-#885) seals the cloud-provider SOC2 certification inheritance and physical-access posture declaration into the governance epoch receipt — no on-prem servers; physical infrastructure managed by a SOC2-certified provider." },
       { id: "CC6.5", title: "Terminated/changed user access discontinued", summary: "Access for terminated personnel or role changes is promptly discontinued.", spiderAuto: true, autoNote: "SpiderClaw tracks HR-event webhooks and cross-checks active access grants daily." },
-      { id: "CC6.6", title: "External threat protection", summary: "Logical access controls protect against threats from sources outside system boundaries.", spiderAuto: true, autoNote: "ZeroClaw C2P-CR and ZTA-SR chain every external-boundary crossing." },
+      { id: "CC6.6", title: "External threat protection", summary: "Logical access controls protect against threats from sources outside system boundaries.", spiderAuto: true, autoNote: "SpiderClaw C2P-CR and ZTA-SR chain every external-boundary crossing." },
       { id: "CC6.7", title: "Transmission/movement controls", summary: "Transmission integrity and encryption controls protect information during transport.", spiderAuto: true, autoNote: "Nucleus GQC compression receipts bind every compressed frame in the CRTA chain." },
       { id: "CC6.8", title: "Unauthorized software prevention", summary: "Controls prevent unauthorized software from being installed or run on infrastructure.", spiderAuto: true, autoNote: "SpiderClaw Anchor Web (SCAW-CR) pins software hashes at deployment; SCWV-CR detects drift." },
     ],
@@ -102,9 +102,9 @@ const CC_GROUPS: CcGroup[] = [
     name: "System Operations",
     icon: <Server className="w-4 h-4" />,
     controls: [
-      { id: "CC7.1", title: "Detection and monitoring procedures", summary: "Threat and vulnerability detection tools and monitoring procedures are in place.", spiderAuto: true, autoNote: "ZeroClaw ZC-GAP-CR continuously monitors controls; ZTA-SR fires per-hop attestations." },
+      { id: "CC7.1", title: "Detection and monitoring procedures", summary: "Threat and vulnerability detection tools and monitoring procedures are in place.", spiderAuto: true, autoNote: "SpiderClaw ZC-GAP-CR continuously monitors controls; ZTA-SR fires per-hop attestations." },
       { id: "CC7.2", title: "Monitors system components", summary: "System components are monitored to detect anomalies that may indicate malicious acts or errors.", spiderAuto: true, autoNote: "SpiderClaw SCWV-CR integrity passes flag broken threads across all anchored components." },
-      { id: "CC7.3", title: "Evaluates security events to determine impact", summary: "Security events are evaluated to determine whether they represent a security incident.", spiderAuto: true, autoNote: "ZeroClaw TIA-CR provides provenance receipts for ingested threat-intel events." },
+      { id: "CC7.3", title: "Evaluates security events to determine impact", summary: "Security events are evaluated to determine whether they represent a security incident.", spiderAuto: true, autoNote: "SpiderClaw TIA-CR provides provenance receipts for ingested threat-intel events." },
       { id: "CC7.4", title: "Incident response", summary: "Identified security incidents are responded to according to documented procedures.", spiderAuto: true, autoNote: "SC-POAM-CR auto-generates incident POAM items; SC-CLR-CR seals remediation closure." },
       { id: "CC7.5", title: "Identifies and develops remediations", summary: "Identified vulnerabilities are mitigated through remediation activities.", spiderAuto: true, autoNote: "ZC-PLAN-CR auto-assigns remediation milestones from gap metadata." },
     ],
@@ -141,7 +141,7 @@ const CONFIDENTIALITY_CONTROLS: Control[] = [
 
 const PI_CONTROLS: Control[] = [
   { id: "PI1.1", title: "Complete, accurate, timely processing", summary: "Inputs are processed completely, accurately, and timely per commitments.", spiderAuto: true, autoNote: "Nucleus GQC CRTA chain receipts verify every processed payload end-to-end." },
-  { id: "PI1.2", title: "Monitors system inputs", summary: "System input errors are identified and addressed.", spiderAuto: true, autoNote: "ZeroClaw ZTA-SR anomaly detection flags malformed or out-of-sequence input." },
+  { id: "PI1.2", title: "Monitors system inputs", summary: "System input errors are identified and addressed.", spiderAuto: true, autoNote: "SpiderClaw ZTA-SR anomaly detection flags malformed or out-of-sequence input." },
   { id: "PI1.3", title: "Produces and stores outputs", summary: "Outputs are complete, accurate, and timely per commitments.", spiderAuto: true, autoNote: "VeriGate receipt chain anchors every output frame with a tamper-evident CRTA tag." },
   { id: "PI1.4", title: "Addresses incomplete/inaccurate output", summary: "Output errors are identified, corrected, and communicated.", spiderAuto: false },
   { id: "PI1.5", title: "Stores inputs and processing records", summary: "Inputs, items in processing, and outputs are stored to support meeting commitments.", spiderAuto: true, autoNote: "SOC2-EV Evidence Vault (GP-#602) archives all chain receipts with provenance metadata." },
@@ -216,7 +216,7 @@ function ReceiptPanel({ statuses, activeTsc }: ReceiptPanelProps) {
       </div>
       <p className="text-xs text-foreground/70 leading-relaxed mb-4">
         Generates a browser-local HMAC-SHA256 receipt over your current control status snapshot.
-        Chain-anchor this against your ZeroClaw ZC-AUT-CR audit export for a signed, machine-verifiable SOC 2 readiness epoch.
+        Chain-anchor this against your SpiderClaw ZC-AUT-CR audit export for a signed, machine-verifiable SOC 2 readiness epoch.
       </p>
       <button
         onClick={generate}
@@ -392,7 +392,7 @@ function ControlRow({ control, status, onToggle }: ControlRowProps) {
 // ── Default Readiness Statuses ────────────────────────────────────────────────
 // Reflects Guardian Posse's current posture as of 2026-Q3.
 // Security scope: 30/33 implemented = 90.9% (above 86% target).
-// SpiderClaw/ZeroClaw auto-monitored controls → implemented.
+// SpiderClaw/SpiderClaw auto-monitored controls → implemented.
 // Organisational controls with published evidence → implemented.
 // Three honest gaps held at in_progress: CC2.2, CC3.3, CC9.1.
 const DEFAULT_STATUSES: Record<string, Status> = {
@@ -512,7 +512,7 @@ export default function Soc2Readiness() {
       <ChainPageHero
         title="SOC 2 Type II Continuous Readiness"
         accentWord="Continuous Readiness"
-        subtitle={`Assess your posture across all five Trust Service Criteria. Every control gap feeds directly into ZeroClaw's ZC-GAP-CR pipeline — generating a cryptographically bound POAM automatically. SpiderClaw auto-monitors ${CC_GROUPS.flatMap(g=>g.controls).filter(c=>c.spiderAuto).length} technical controls continuously. MELODY (GP-#885–#894) seals organisational controls into cryptographic epoch receipts that travel with your audit package.`}
+        subtitle={`Assess your posture across all five Trust Service Criteria. Every control gap feeds directly into SpiderClaw's ZC-GAP-CR pipeline — generating a cryptographically bound POAM automatically. SpiderClaw auto-monitors ${CC_GROUPS.flatMap(g=>g.controls).filter(c=>c.spiderAuto).length} technical controls continuously. MELODY (GP-#885–#894) seals organisational controls into cryptographic epoch receipts that travel with your audit package.`}
         family="FAM-S2 · FAM-MELO"
         gp="GP-#601–#604 · GP-#885–#894"
         pcm="PCM-CCCCLXXXVIII–CCCCXCI"
@@ -525,7 +525,7 @@ export default function Soc2Readiness() {
           { icon: <Bot className="w-4 h-4" />, label: `${CC_GROUPS.flatMap(g=>g.controls).filter(c=>c.spiderAuto).length} Auto-Monitored`, sub: "SpiderClaw continuous coverage" },
           { icon: <Music className="w-4 h-4" />, label: "MELODY — 10 org receipts", sub: "GP-#885–#894 · FAM-MELO" },
         ]}
-        tags={["SOC 2 Type II", "AICPA 2017 TSC", "MELODY Governance", "ZeroClaw POAM Pipeline", "SpiderClaw Auto-Monitor", "HMAC-SHA256 Receipts"]}
+        tags={["SOC 2 Type II", "AICPA 2017 TSC", "MELODY Governance", "SpiderClaw POAM Pipeline", "SpiderClaw Auto-Monitor", "HMAC-SHA256 Receipts"]}
       />
 
       <div className="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-8">
@@ -771,15 +771,15 @@ export default function Soc2Readiness() {
             </p>
           </div>
 
-          {/* ZeroClaw bridge note */}
+          {/* SpiderClaw bridge note */}
           <div className="rounded-xl border border-primary/10 bg-card/30 p-4 space-y-2">
-            <div className="text-xs font-mono text-foreground/50 uppercase tracking-wider">ZeroClaw Bridge</div>
+            <div className="text-xs font-mono text-foreground/50 uppercase tracking-wider">SpiderClaw Bridge</div>
             <p className="text-xs text-foreground/70 leading-relaxed">
-              All gaps above are automatically exported to ZeroClaw's <strong className="text-foreground/90">ZC-PLAN-CR</strong> pipeline.
+              All gaps above are automatically exported to SpiderClaw's <strong className="text-foreground/90">ZC-PLAN-CR</strong> pipeline.
               Each POAM line item is risk-rated from receipt metadata — no manual triage. Remediation closures seal via <strong className="text-foreground/90">SC-CLR-CR</strong>.
             </p>
             <a href="/zeroclaw" className="block w-full text-center text-xs font-mono py-1.5 rounded-lg border border-primary/20 text-primary/70 hover:bg-primary/5 transition-colors">
-              Open ZeroClaw POAM Engine →
+              Open SpiderClaw POAM Engine →
             </a>
           </div>
         </div>

@@ -37,33 +37,33 @@ export default function Home() {
         {/* AI Governer Shield */}
         <AiGovernerShield />
 
-        {/* ZeroClaw Compliance Chain + Training Hub */}
+        {/* SpiderClaw Compliance Chain + Training Hub */}
         <section className="py-12 px-6 max-w-4xl mx-auto w-full space-y-6">
           <div className="mb-2">
             <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400/80">
               FAM-ZC · GP-#138–#143
             </p>
-            <h2 className="text-lg font-bold mt-1">ZeroClaw Compliance Chain</h2>
+            <h2 className="text-lg font-bold mt-1">SpiderClaw Compliance Chain</h2>
             <p className="text-sm text-white/50 mt-1">
               Live six-chain governance evidence — command provenance, threat intelligence, rules of engagement, and zero-trust decisions sealed into a unified receipt.
             </p>
           </div>
           <ZeroClawComplianceWidget />
 
-          {/* Train ZeroClaw CTA */}
+          {/* Train SpiderClaw CTA */}
           <div className="rounded-xl border border-violet-500/20 bg-violet-950/10 p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <ShieldCheck className="w-4 h-4 text-violet-400" />
                 <span className="text-sm font-mono font-bold text-violet-400 uppercase tracking-widest">
-                  Train ZeroClaw — Legal AI + Talent Scout
+                  Train SpiderClaw — Legal AI + Talent Scout
                 </span>
               </div>
               <p className="text-sm text-white/50 leading-relaxed">
                 Submit ABA Model Rules, NIST AI RMF, EU AI Act, attorney-client privilege procedures,
                 EEOC guidelines, FCRA, CCPA, and all CUI handling docs. Legal AI and Talent Scout both
                 handle PII — complete regulatory coverage is required. Each submission is sealed with a
-                PCM receipt into the ZeroClaw training chain.
+                PCM receipt into the SpiderClaw training chain.
               </p>
             </div>
             <button
@@ -71,7 +71,7 @@ export default function Home() {
               className="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-violet-500/15 border border-violet-500/40 text-violet-300 font-mono font-bold text-sm hover:bg-violet-500/25 active:scale-[0.99] transition-all"
             >
               <BookOpen className="w-4 h-4" />
-              Train ZeroClaw →
+              Train SpiderClaw →
             </button>
           </div>
         </section>

@@ -184,7 +184,7 @@ function ActivitiesBreakdown({ inp, res }: { inp: Inputs; res: Results }) {
       receipt: 'ZC-AUT-CR',
       manual: `${fmtN(inp.assessorDays)} days × ${fmt$(inp.assessorRate)}/day`,
       cost: res.sapSarCostPerSystem,
-      chain: 'ZeroClaw audit bundle replaces 3PAO',
+      chain: 'SpiderClaw audit bundle replaces 3PAO',
       icon: <ShieldCheck className="w-3 h-3" />,
       color: 'text-cyan-400',
     },

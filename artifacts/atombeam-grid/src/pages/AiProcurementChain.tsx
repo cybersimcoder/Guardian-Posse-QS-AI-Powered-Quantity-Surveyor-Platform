@@ -99,7 +99,7 @@ const APV_INNOVATIONS = [
     title:'Contract Binding CRTA Receipt',
     standard:'EU AI Act Article 25 · OMB M-24-10 · FAR AI provisions',
     desc:'SLA performance terms hash, auditability obligations, model update notification requirements, compliance representations, and contract version sealed at contract signing. When a vendor updates the underlying model without notifying the buyer, a new model applies to real decisions under the original contract\'s terms and compliance representations. The CTR-CR seals the exact contract terms — performance SLA, auditability obligations, model change notification requirements — at signing. Any subsequent model change without a new CTR-CR produces a chain divergence that the buyer can detect: the model artifact hash in the VND-CR no longer matches the model artifact the vendor deployed. COMPAS was updated multiple times during multi-year contracts with jurisdictions — there was no adversarially verifiable way for a jurisdiction to confirm that the model scoring defendants today was the model evaluated at contract signing.',
-    ext:'Extends ZeroClaw GPC-CR deployment attestation (GP-#143)',
+    ext:'Extends SpiderClaw GPC-CR deployment attestation (GP-#143)',
     color:'text-sky-400', border:'border-sky-500/50', bg:'bg-sky-500/12',
     icon:<FileText className="w-5 h-5"/>,
   },

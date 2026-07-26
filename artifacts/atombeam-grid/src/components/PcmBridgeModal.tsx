@@ -84,8 +84,8 @@ function deriveCyberLayers(claims: string[]): CyberLayer[] {
     layers.push({ primitive: 'LONG-CR', role: 'Long-term Archival — 15-year WORM retention anchoring sovereignty declaration', color: 'text-violet-400' });
   if (/ZKAG-CR|ZKAG/i.test(all))
     layers.push({ primitive: 'ZKAG-CR', role: 'Zero-Knowledge Disclosure Gate — tiered evidence release without raw record exposure', color: 'text-emerald-400' });
-  if (/ZeroClaw|ZCR|ZTA/i.test(all))
-    layers.push({ primitive: 'ZeroClaw ZTA', role: 'Zero-Trust C2 posture — cyber chain binding for operational relay receipts', color: 'text-green-400' });
+  if (/SpiderClaw|ZCR|ZTA/i.test(all))
+    layers.push({ primitive: 'SpiderClaw ZTA', role: 'Zero-Trust C2 posture — cyber chain binding for operational relay receipts', color: 'text-green-400' });
   if (/VeriGate/i.test(all))
     layers.push({ primitive: 'VeriGate', role: 'Edge verification gate — field evidence anchored to VeriGate image/video chain', color: 'text-blue-400' });
   return layers;

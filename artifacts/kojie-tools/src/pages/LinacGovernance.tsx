@@ -35,7 +35,7 @@ const BEAM_ENERGIES = ["6 MV", "10 MV", "15 MV", "6 MV FFF", "10 MV FFF"];
 const ZC_CHAINS: ChainEntry[] = [
   { id: "c2p", acronym: "C2P-CR", name: "Command & Control Provenance", color: "#00E5FF", desc: "Every beam-enable command sealed before it reaches the MLC controller. No unauthorized treatment delivery.", standard: "IEC 60601-2-1 §201.14" },
   { id: "zta", acronym: "ZTA-SR", name: "Zero Trust Architecture", color: "#00C8A0", desc: "Continuous identity verification on the treatment control network — every TCS session receipted.", standard: "NIST SP 800-207" },
-  { id: "gpc", acronym: "GPC-CR", name: "Guardian Posse Compliance", color: "#00C8A0", desc: "Cross-chain spine bridging ZeroClaw + VeriGate + LINAC dosimetry governance into one unified receipt.", standard: "FAM-ZC · FAM-PH" },
+  { id: "gpc", acronym: "GPC-CR", name: "Guardian Posse Compliance", color: "#00C8A0", desc: "Cross-chain spine bridging SpiderClaw + VeriGate + LINAC dosimetry governance into one unified receipt.", standard: "FAM-ZC · FAM-PH" },
 ];
 
 const LASER_CHAINS: ChainEntry[] = [
@@ -506,7 +506,7 @@ function ConnectModal({ onClose }: { onClose: () => void }) {
               <div className="rounded-xl border border-border/35 bg-white/2 p-4 space-y-2">
                 <div className="text-[10px] font-mono uppercase tracking-widest text-foreground/40 mb-2">What activates on connect</div>
                 {[
-                  { icon: ShieldCheck, label: "ZeroClaw C2P-CR + ZTA-SR on your control network", color: "#00E5FF" },
+                  { icon: ShieldCheck, label: "SpiderClaw C2P-CR + ZTA-SR on your control network", color: "#00E5FF" },
                   { icon: Waves, label: "PHE-CR + CCS-CR laser alignment governance (FAM-PH)", color: "#E879F9" },
                   { icon: Activity, label: "BPG-CR per-pulse receipt chain (every MU sealed)", color: "#F59E0B" },
                   { icon: Scan, label: "IQA-CR before every image enters the delivery pathway", color: "#00C8A0" },
@@ -532,7 +532,7 @@ function ConnectModal({ onClose }: { onClose: () => void }) {
                 <ArrowRight className="h-4 w-4" />
               </button>
               <p className="text-center text-[10px] text-foreground/30 font-mono">
-                ZeroClaw chains activate on your LINAC control network · PCM receipts issued per pulse
+                SpiderClaw chains activate on your LINAC control network · PCM receipts issued per pulse
               </p>
             </form>
           ) : (
@@ -549,13 +549,13 @@ function ConnectModal({ onClose }: { onClose: () => void }) {
               <div>
                 <h3 className="text-lg font-bold text-foreground">Connection Request Received</h3>
                 <p className="text-sm text-foreground/55 mt-2 leading-relaxed max-w-xs mx-auto">
-                  The Guardian Posse governance team will provision your ZeroClaw chains and schedule a governance onboarding session.
+                  The Guardian Posse governance team will provision your SpiderClaw chains and schedule a governance onboarding session.
                 </p>
               </div>
               <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4 text-left space-y-2">
                 <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 mb-2">Next steps</div>
                 {[
-                  "ZeroClaw chain provisioning for your control network",
+                  "SpiderClaw chain provisioning for your control network",
                   "PCM SDK installation on treatment management system",
                   "Laser alignment PHE-CR calibration session",
                   "IQA-CR integration with your image guidance system",
@@ -643,7 +643,7 @@ export default function LinacGovernance() {
           </h1>
           <p className="text-foreground/70 max-w-2xl leading-relaxed mt-3 text-base">
             Every photon pulse receipted. Every laser alignment sealed. Every image verified before
-            the beam enable fires. Guardian Posse™ brings PCM governance, ZeroClaw network compliance,
+            the beam enable fires. Guardian Posse™ brings PCM governance, SpiderClaw network compliance,
             and FAM-PH photonics attestation to your linear accelerator — the only cryptographic
             receipt chain built for radiation therapy delivery.
           </p>
@@ -730,19 +730,19 @@ export default function LinacGovernance() {
         </div>
       </motion.section>
 
-      {/* ZeroClaw Network Gate */}
+      {/* SpiderClaw Network Gate */}
       <motion.section {...reveal} transition={{ duration: 0.5, delay: 0.08 }}>
         <div className="flex items-center gap-2 mb-3">
           <ShieldCheck className="h-4 w-4 text-cyan-400" />
           <h2 className="text-[11px] font-mono font-bold uppercase tracking-widest text-foreground/55">
-            ZeroClaw™ Network Compliance Gate · Control Network
+            SpiderClaw™ Network Compliance Gate · Control Network
           </h2>
         </div>
         <div className="rounded-xl border border-cyan-400/15 bg-card/30 divide-y divide-border/25 overflow-hidden">
           {ZC_CHAINS.map((c, i) => <ChainRow key={c.id} c={c} delay={i * 0.07} />)}
         </div>
         <p className="text-[10px] text-foreground/35 font-mono mt-2 leading-relaxed">
-          ZeroClaw monitors the LINAC treatment control system (TCS) network — every beam-enable command sealed by C2P-CR, every session receipted by ZTA-SR, full compliance spine via GPC-CR.
+          SpiderClaw monitors the LINAC treatment control system (TCS) network — every beam-enable command sealed by C2P-CR, every session receipted by ZTA-SR, full compliance spine via GPC-CR.
         </p>
       </motion.section>
 
@@ -862,7 +862,7 @@ export default function LinacGovernance() {
               Bring your LINAC into the governance chain
             </h3>
             <p className="text-sm text-foreground/60 leading-relaxed max-w-lg">
-              ZeroClaw watches your control network. PHE-CR seals your laser alignment. BPG-CR receipts every MU.
+              SpiderClaw watches your control network. PHE-CR seals your laser alignment. BPG-CR receipts every MU.
               IQA-CR gates every image. Your compliance evidence is cryptographically provable — not reported, re-derived.
             </p>
           </div>

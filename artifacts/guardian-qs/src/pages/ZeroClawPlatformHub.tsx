@@ -1,5 +1,5 @@
 /**
- * ZeroClaw Platform Hub
+ * SpiderClaw Platform Hub
  *
  * Shows all enrolled GP platforms. Each can be enrolled (gets a real
  * HMAC-keyed token), can fire a live test heartbeat to the backend,
@@ -127,7 +127,7 @@ function SdkModal({ result, onClose }: { result: EnrollResult; onClose: () => vo
             <div className="flex items-center gap-2 mb-1">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-emerald-400">
-                ENROLLED · TOKEN ISSUED · ZeroClaw Active
+                ENROLLED · TOKEN ISSUED · SpiderClaw Active
               </span>
             </div>
             <h2 className="text-lg font-bold text-foreground">{result.name} — SDK Integration</h2>
@@ -144,10 +144,10 @@ function SdkModal({ result, onClose }: { result: EnrollResult; onClose: () => vo
         <div className="px-6 py-5 space-y-4">
           {/* How it works */}
           <div className="rounded-xl border border-border/30 bg-white/2 p-4 space-y-2 text-xs text-foreground/60 leading-relaxed">
-            <div className="font-mono font-bold text-foreground/70 text-[10px] uppercase tracking-widest mb-2">How ZeroClaw Remote PCM Works</div>
+            <div className="font-mono font-bold text-foreground/70 text-[10px] uppercase tracking-widest mb-2">How SpiderClaw Remote PCM Works</div>
             {[
               "Your platform POSTs any event to /zeroclaw/platforms/heartbeat with your token.",
-              "ZeroClaw validates the token, hashes the payload, and mints a PCM receipt.",
+              "SpiderClaw validates the token, hashes the payload, and mints a PCM receipt.",
               "The receipt is chained to your platform's head — tamper-evident, immutable.",
               "Every receipt appears in this hub and in the cross-platform compliance feed.",
             ].map((s, i) => (
@@ -190,9 +190,9 @@ function SdkModal({ result, onClose }: { result: EnrollResult; onClose: () => vo
             </button>
           </div>
 
-          {/* ZeroClaw chains that activate */}
+          {/* SpiderClaw chains that activate */}
           <div className="rounded-xl border border-cyan-400/15 bg-cyan-400/4 p-4">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-3">ZeroClaw Chains Now Watching {result.name}</div>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-3">SpiderClaw Chains Now Watching {result.name}</div>
             <div className="grid grid-cols-3 gap-2">
               {[
                 { id: "C2P-CR", color: "#00E5FF", label: "Command provenance" },
@@ -216,7 +216,7 @@ function SdkModal({ result, onClose }: { result: EnrollResult; onClose: () => vo
             style={{ background: "linear-gradient(135deg, #00C8A0 0%, #00E5FF 100%)" }}
           >
             <ShieldCheck className="h-4 w-4" />
-            Done — ZeroClaw Is Watching
+            Done — SpiderClaw Is Watching
           </button>
         </div>
       </motion.div>
@@ -601,7 +601,7 @@ export default function ZeroClawPlatformHub() {
         <div className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400">
-            ZeroClaw™ Platform Registry · Remote PCM
+            SpiderClaw™ Platform Registry · Remote PCM
           </span>
         </div>
         <h1 className="text-3xl font-black tracking-tight">
@@ -612,7 +612,7 @@ export default function ZeroClawPlatformHub() {
         </h1>
         <p className="text-foreground/65 max-w-2xl leading-relaxed">
           Every Guardian Posse platform enrolled here gets a HMAC-keyed token. That token lets any remote
-          codebase POST events directly to ZeroClaw — which then mints a cryptographic PCM receipt, chains
+          codebase POST events directly to SpiderClaw — which then mints a cryptographic PCM receipt, chains
           it to that platform's head, and makes it verifiable here in real time.
           <strong className="text-foreground/85"> No agent required on the remote side — just a single POST.</strong>
         </p>
@@ -639,11 +639,11 @@ export default function ZeroClawPlatformHub() {
             className="flex items-center gap-2 px-4 py-2 rounded-xl border border-border/30 text-sm font-mono text-foreground/45 hover:text-foreground/70 transition-all"
           >
             {showChainsInfo ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-            Active ZeroClaw Chains
+            Active SpiderClaw Chains
           </button>
         </div>
 
-        {/* ZeroClaw chain pills */}
+        {/* SpiderClaw chain pills */}
         <AnimatePresence>
           {showChainsInfo && (
             <motion.div
@@ -700,7 +700,7 @@ export default function ZeroClawPlatformHub() {
             {[
               { step: "01", label: "Enroll", desc: "Click Enroll on any platform. Backend mints a HMAC-keyed token tied to that platform ID.", color: "#00C8A0", icon: Link2 },
               { step: "02", label: "Integrate", desc: "Drop the one-liner fetch/curl into your remote codebase. POST any event with the token.", color: "#00E5FF", icon: Terminal },
-              { step: "03", label: "ZeroClaw Receipts", desc: "ZeroClaw validates the token, hashes the payload, chains the receipt to your platform head.", color: "#F59E0B", icon: ShieldCheck },
+              { step: "03", label: "SpiderClaw Receipts", desc: "SpiderClaw validates the token, hashes the payload, chains the receipt to your platform head.", color: "#F59E0B", icon: ShieldCheck },
               { step: "04", label: "Verify Here", desc: "Open the Receipts panel — every event is here, in order, tamper-evident, offline-verifiable.", color: "#A78BFA", icon: Eye },
             ].map(s => {
               const Icon = s.icon;

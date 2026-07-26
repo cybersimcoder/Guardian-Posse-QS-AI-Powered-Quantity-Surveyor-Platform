@@ -398,7 +398,7 @@ export function SpiderClawPaywallGate({
               </div>
             </div>
             <ul className="space-y-1.5 text-xs text-zinc-300">
-              {["SpiderClaw unlimited", "ZeroClaw gap analysis", "CMMC L2 evidence spine", "VeriGate receipt chain", "SCADA command authorization"].map(f => (
+              {["SpiderClaw unlimited", "SpiderClaw gap analysis", "CMMC L2 evidence spine", "VeriGate receipt chain", "SCADA command authorization"].map(f => (
                 <li key={f} className="flex items-center gap-2">
                   <ShieldCheck className="w-3 h-3 text-red-400 shrink-0" />
                   {f}

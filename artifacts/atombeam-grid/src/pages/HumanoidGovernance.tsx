@@ -74,7 +74,7 @@ const FRAMEWORKS: Framework[] = [
         id: 'art15',
         title: 'Art. 15 — Accuracy, robustness, cybersecurity',
         text: 'High-risk AI systems shall be designed and developed in such a way that they achieve an appropriate level of accuracy, robustness, and cybersecurity, and perform consistently in those respects throughout their lifecycle.',
-        pcmResponse: 'GPC-CR (GP-#143) bridges ZeroClaw cybersecurity chain receipts with physical-layer safety receipts. LWQP (GP-#57) provides supply-chain weight provenance — detecting adversarial model substitution before deployment.',
+        pcmResponse: 'GPC-CR (GP-#143) bridges SpiderClaw cybersecurity chain receipts with physical-layer safety receipts. LWQP (GP-#57) provides supply-chain weight provenance — detecting adversarial model substitution before deployment.',
         gp: 'GP-#143 / GPC-CR + GP-#57 / LWQP',
         seal: 'Built',
       },

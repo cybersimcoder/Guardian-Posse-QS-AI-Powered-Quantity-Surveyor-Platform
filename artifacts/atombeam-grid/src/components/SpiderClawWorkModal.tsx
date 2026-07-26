@@ -105,7 +105,7 @@ const STEPS: Record<string, WorkStep[]> = {
     { op: 'BIND milestones', detail: 'Each POAM milestone is a specific receipt type — completion is cryptographic', output: '4 POAM items · milestones receipt-bound · status: Open' },
   ],
   'ZC-GAP-CR': [
-    { op: 'SCAN ZTA-SR epochs', detail: 'ZeroClaw reads all micro-segmentation attestation epochs for the target zone', output: 'Zone B: 4 nodes · 2 missing ZTA-SR hop attestations' },
+    { op: 'SCAN ZTA-SR epochs', detail: 'SpiderClaw reads all micro-segmentation attestation epochs for the target zone', output: 'Zone B: 4 nodes · 2 missing ZTA-SR hop attestations' },
     { op: 'CLASSIFY severity', detail: 'SC-7 boundary protection gap · risk derived from node criticality metadata', output: 'risk=Critical · control=SC-7 · affected: node-07, node-09' },
     { op: 'SEAL ZC-GAP-CR', detail: 'ZC-GAP-CR = H(finding_detail ‖ scan_epoch ‖ zone ‖ affected_nodes)', output: 'ZC-GAP-CR: 4a9d7c… · finding sealed · epoch: 2026-07-21' },
     { op: 'FEED POAM queue', detail: 'Gap finding forwarded to SC-POAM-CR ingestion — no unsigned gap possible', output: '→ SC-POAM-CR queue · remediation: ZTA-SR renewal for 2 nodes' },

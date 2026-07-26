@@ -95,7 +95,7 @@ const RR_INNOVATIONS = [
     title:'Defect Position Attestation Receipt',
     standard:'FRA 49 CFR Part 213 · FRA RRTS Defect Reporting',
     desc:'Defect GPS location (lat/lon), milepost, track segment ID, and defect severity class co-bound with the geometry measurement as a wear-epoch-rooted attestation receipt. Post-hoc manipulation of defect location or severity classification changes the POS-AR at the measurement cycle — not when the defect report is filed. A geometry car finding a Class 5 surface defect at MP 312.4 cannot be retroactively moved to MP 312.7 (a lower-traffic segment) without breaking the chain.',
-    ext:'Extends ZeroClaw TIA-CR position attestation (GP-#140)',
+    ext:'Extends SpiderClaw TIA-CR position attestation (GP-#140)',
     color:'text-yellow-400', border:'border-yellow-500/30', bg:'bg-yellow-500/6',
     icon:<FileText className="w-5 h-5"/>,
   },

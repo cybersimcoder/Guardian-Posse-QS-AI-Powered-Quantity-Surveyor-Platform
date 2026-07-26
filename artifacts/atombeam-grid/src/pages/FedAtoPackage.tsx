@@ -64,7 +64,7 @@ const ARTIFACTS: ArtifactConfig[] = [
     id: 'sar', artifact: 'SAR', full: 'Security Assessment Report',
     receiptType: 'ZC-AUT-CR', control: 'CA-2',
     manualPages: 143, manualWeeks: 9,
-    desc: 'ZeroClaw audit bundle covers every hop, every session, every gap finding — machine-verifiable without assessor narrative.',
+    desc: 'SpiderClaw audit bundle covers every hop, every session, every gap finding — machine-verifiable without assessor narrative.',
     color: 'text-orange-400', border: 'border-orange-500/30', bg: 'bg-orange-500/5',
     icon: <ShieldCheck className="w-4 h-4" />,
   },
@@ -565,7 +565,7 @@ export default function FedAtoPackage() {
           {[
             { label: 'Continuous ATO (cATO)',     href: '/continuous-ato',          sub: 'The authorization engine',     color: 'text-emerald-400' },
             { label: 'AutoReport & POAM Engine',  href: '/spiderclaw-autoreport',   sub: 'SC-POAM-CR · POAM source',     color: 'text-orange-400' },
-            { label: 'ZeroClaw™',                 href: '/zeroclaw',                sub: 'ZC-AUT-CR · SAR source',       color: 'text-cyan-400' },
+            { label: 'SpiderClaw™',                 href: '/zeroclaw',                sub: 'ZC-AUT-CR · SAR source',       color: 'text-cyan-400' },
             { label: 'Accreditation Matrix',      href: '/accreditation',           sub: 'CMMC · FedRAMP · NERC CIP',    color: 'text-violet-400' },
           ].map(b => (
             <a key={b.label} href={b.href}

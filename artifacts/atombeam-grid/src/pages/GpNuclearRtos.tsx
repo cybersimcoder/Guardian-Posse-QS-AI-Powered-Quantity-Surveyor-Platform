@@ -949,7 +949,7 @@ export default function GpNuclearRtos() {
               { label: 'ALARA Dose Chain',        href: '/alara-dose-chain',       color: 'text-lime-400 border-lime-400/30 bg-lime-400/5'       },
               { label: 'RTOS Safety + Maritime',  href: '/aigoverner-rtos-maritime', color: 'text-rose-400 border-rose-400/30 bg-rose-400/5'    },
               { label: 'SpiderClaw™ Agent',       href: '/spiderclaw',             color: 'text-orange-400 border-orange-400/30 bg-orange-400/5' },
-              { label: 'ZeroClaw™ PQC Chain',    href: '/zeroclaw',               color: 'text-cyan-400 border-cyan-400/30 bg-cyan-400/5'       },
+              { label: 'SpiderClaw™ PQC Chain',    href: '/zeroclaw',               color: 'text-cyan-400 border-cyan-400/30 bg-cyan-400/5'       },
               { label: 'FIPS Boundary',           href: '/aigoverner-rtos-fips',   color: 'text-emerald-400 border-emerald-400/30 bg-emerald-400/5' },
             ].map(l => (
               <Link key={l.href} href={l.href}

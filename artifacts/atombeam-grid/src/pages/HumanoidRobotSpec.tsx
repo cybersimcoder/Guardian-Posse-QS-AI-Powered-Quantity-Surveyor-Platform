@@ -78,7 +78,7 @@ const HR_INNOVATIONS = [
     color: 'text-cyan-400', border: 'border-cyan-400/25', bg: 'bg-cyan-400/5',
     standard: 'MIL-STD-882E · NIST AI RMF 1.0',
     desc: 'Long-horizon tasks — assembly, caregiving, logistics, inspection — carry a provenance receipt across sessions, power cycles, and robot-to-robot handoffs. Any gap in the receipted task chain surfaces immediately at the next verification event, not in post-incident review days later.',
-    ext: 'Extends ZeroClaw RoE-BR (GP-#141) for embodied handoff chains',
+    ext: 'Extends SpiderClaw RoE-BR (GP-#141) for embodied handoff chains',
   },
   {
     id: 'GP-#165', code: 'WEL-SR', family: 'FAM-HR',
@@ -566,7 +566,7 @@ export default function HumanoidRobotSpec() {
               <p>Guardian Posse, LLC · Verified AI Systems</p>
               <p>GP-DOC-HR-001 · Revision 01 · 2026-07-13</p>
               <p className="text-muted-foreground/50">
-                PCM<sup>bot</sup>, VeriGate, Nucleus, and ZeroClaw are marks of Guardian Posse, LLC.
+                PCM<sup>bot</sup>, VeriGate, Nucleus, and SpiderClaw are marks of Guardian Posse, LLC.
                 Nucleus PCM codec technology is a Guardian Posse governance product.
               </p>
             </div>

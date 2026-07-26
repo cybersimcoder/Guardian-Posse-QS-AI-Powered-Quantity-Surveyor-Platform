@@ -313,7 +313,7 @@ const COMPLIANCE_ROWS = [
 const CHAIN_BRIDGES = [
   { from:'FAM-SC SSR + NFC + SIS', to:'HSB-BR · GP-#148', desc:'Three SCADA receipt families fused into a unified Historian Sync Bridge Receipt. bridgeHash = sha256(ssrRoot ∥ nfcRoot ∥ sisRoot ∥ wearEpoch). One receipt — the complete SCADA posture for NRC inspection or NERC CIP audit.', color:'border-teal-500/30 text-teal-400' },
   { from:'rtosPCM FAM-T STC + FAM-V HAR + FAM-SC SSR', to:'CIP-CR · GP-#149', desc:'Hardware-rooted SCADA receipts cross-mapped to NERC CIP-007 controls. The CIP-CR bridges the rtosPCM hardware chain into the nuclear regulatory compliance posture — filing becomes a chain verification, not a manual audit.', color:'border-sky-500/30 text-sky-400' },
-  { from:'FAM-SC #149 + FAM-NW #137 + FAM-ZC #143', to:'GPC-CR Cross-Domain', desc:'The Guardian Posse Cross-Domain root (GP-#143) spans all three operational domains: SCADA sensor chain + nuclear water wells chain + ZeroClaw cyber chain — one audit-ready root per epoch.', color:'border-violet-500/30 text-violet-400' },
+  { from:'FAM-SC #149 + FAM-NW #137 + FAM-ZC #143', to:'GPC-CR Cross-Domain', desc:'The Guardian Posse Cross-Domain root (GP-#143) spans all three operational domains: SCADA sensor chain + nuclear water wells chain + SpiderClaw cyber chain — one audit-ready root per epoch.', color:'border-violet-500/30 text-violet-400' },
 ];
 
 function ComplianceTicker() {
@@ -385,7 +385,7 @@ export default function ScadaChain() {
               <div>
                 <p className="text-sm font-semibold text-teal-400 mb-1">Same chain — SCADA + water wells + cyber ops</p>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  GPC-CR (#143) fuses the SCADA sensor chain with nuclear water wells (FAM-NW) and the ZeroClaw C2 chain
+                  GPC-CR (#143) fuses the SCADA sensor chain with nuclear water wells (FAM-NW) and the SpiderClaw C2 chain
                   under one Guardian Posse Cross-Domain root per wear epoch.
                 </p>
               </div>

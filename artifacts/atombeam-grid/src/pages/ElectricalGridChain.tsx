@@ -507,7 +507,7 @@ export default function ElectricalGridChain() {
           <span className="text-yellow-400 font-bold">GSB-BR bridge (FAM-PG, GP-#166)</span> — The four FAM-EG receipts feed the existing Grid Stability Bridge Receipt:
           bridgeHash = sha256(fdiTag ∥ casTag ∥ derTag ∥ lmpTag ∥ wearEpoch).
           One bridge receipt covers the complete transmission + market observability posture for NERC or FERC audit.
-          FAM-EG extends FAM-PG (GP-#162–#167) and chains into ZeroClaw GPC-CR cross-domain root (GP-#143).
+          FAM-EG extends FAM-PG (GP-#162–#167) and chains into SpiderClaw GPC-CR cross-domain root (GP-#143).
         </div>
       </div>
     </div>

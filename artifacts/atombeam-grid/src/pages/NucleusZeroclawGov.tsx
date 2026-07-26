@@ -67,14 +67,14 @@ async function runZcGov(scenario: "steady" | "roe_delta"): Promise<ZcResult> {
 }
 
 const FOUNDATION = [
-  { fam: "C2P-CR · ZCR-SR", pcm: "PCM-CXLVIII–CXLIX", gp: "GP-#138–139", title: "C2 Provenance + ZeroClaw Receipt", desc: "Command & control identity chain root and zero-claw posture receipt — the first two links in the FAM-ZC evidence chain." },
+  { fam: "C2P-CR · ZCR-SR", pcm: "PCM-CXLVIII–CXLIX", gp: "GP-#138–139", title: "C2 Provenance + SpiderClaw Receipt", desc: "Command & control identity chain root and zero-claw posture receipt — the first two links in the FAM-ZC evidence chain." },
   { fam: "TIA-CR · RoE-BR", pcm: "PCM-CL–CLI", gp: "GP-#140–141", title: "Threat Intel + Rules of Engagement", desc: "Threat intelligence anchor and mission Rules of Engagement CRTA binding at mission start." },
   { fam: "ZTA-SR · GPC-CR", pcm: "PCM-CLII–CLIII", gp: "GP-#142–143", title: "Zero-Trust Assert + Cross-Domain Root", desc: "Micro-segmentation assertion and GPC-CR — the cross-domain root bridging FAM-NW nuclear wells + FAM-ZC cybersecurity + VeriGate into one receipt." },
 ];
 
 const FAM_ZG = [
   { pcm: "PCM-CCCXXIV", id: "ZCGR-CR", gp: "GP-#437", patent: PATENT_437, icon: Swords, color: "text-primary", border: "border-primary/30", bg: "bg-primary/5",
-    title: "ZeroClaw Governance Root",
+    title: "SpiderClaw Governance Root",
     subtitle: "Aggregates C2P + ZCR + TIA + RoE-BR + ZTA + GPC-CR chain heads into a single GCERT-CR bridge — 6 submitted cybersecurity receipts enter the governance chain",
     what: "FAM-ZC (C2P/ZCR/TIA/RoE-BR/ZTA/GPC, GP-#138–#143) produces a multi-receipt cybersecurity chain: C2 provenance, zero-claw posture, threat intelligence anchors, Rules of Engagement binding, zero-trust assertions, and the GPC-CR cross-domain root (which already bridges FAM-NW nuclear water wells + FAM-ZC + VeriGate). All six are submitted patents. No primitive aggregates the FAM-ZC heads into a Nucleus governance root. ZCGR-CR is that root: binds all six chain heads into a single GCERT-CR bridge, making cybersecurity posture a first-class dimension of the Nucleus governance chain for the first time.",
     claims: ["ZCGR.1 — FAM-ZC aggregation (C2P/ZCR/TIA/RoE/ZTA/GPC heads)", "ZCGR.2 — GPC-CR cross-domain binding (nuclear+cyber+VeriGate in governance)", "ZCGR.3 — temporal alignment (threat intelligence epoch binding)", "ZCGR.4 — GCERT-CR reference path (cybersecurity posture in governance chain)"],
@@ -89,7 +89,7 @@ const FAM_ZG = [
     title: "Cross-Domain Governance Root",
     subtitle: "Wraps GPC-CR (nuclear+cyber+VeriGate cross-domain root) + ZCGR-CR into a FGOV-CR bilateral peer attestation — partners prove cross-domain authority without revealing domain-specific posture",
     what: "GPC-CR (PCM-CLIII, GP-#143) is already the cross-domain root bridging FAM-NW (nuclear water wells), FAM-ZC (cybersecurity), and VeriGate (image/video anchor) into one receipt. But GPC-CR exists outside the Nucleus chain — there is no primitive that surfaces the cross-domain authority boundary as a FGOV-CR peer attestation. XDGR-CR wraps GPC-CR + ZCGR-CR into a cross-domain Nucleus authority artifact, registers it as a FGOV-CR bilateral peer, and enables cross-org governance validation: a partner organisation can prove it holds a valid XDGR-CR without disclosing any domain-specific operational posture.",
-    claims: ["XDGR.1 — GPC-CR binding (nuclear+cyber+VeriGate in cross-domain authority)", "XDGR.2 — ZCGR-CR binding (full ZeroClaw posture in cross-domain root)", "XDGR.3 — FGOV-CR peer attestation (cross-domain bilateral governance)", "XDGR.4 — ZKAG-CR disclosure gating (authority proof without domain reveal)"],
+    claims: ["XDGR.1 — GPC-CR binding (nuclear+cyber+VeriGate in cross-domain authority)", "XDGR.2 — ZCGR-CR binding (full SpiderClaw posture in cross-domain root)", "XDGR.3 — FGOV-CR peer attestation (cross-domain bilateral governance)", "XDGR.4 — ZKAG-CR disclosure gating (authority proof without domain reveal)"],
     standards: ["DoD 5220.22-M · CNSSI 1253 · NIST SP 800-47", "EO 13526 · IC ICD 503 · NATO STANAG 5066 (cross-domain info sharing)"] },
   { pcm: "PCM-CCCXXVII", id: "CZSD-CR", gp: "GP-#440", patent: PATENT_440, icon: Shield, color: "text-violet-400", border: "border-violet-500/30", bg: "bg-violet-500/5",
     title: "Cyber-Zero Sovereignty Declaration",
@@ -129,7 +129,7 @@ function ZcGovDemo() {
         ))}
         <button onClick={run} disabled={running}
           className="ml-auto flex items-center gap-2 px-4 py-1.5 rounded bg-primary text-primary-foreground text-xs font-mono hover:bg-primary/90 disabled:opacity-50 transition-colors">
-          <Play className="w-3 h-3" />{running ? "Running…" : "Run ZeroClaw Gov Demo"}
+          <Play className="w-3 h-3" />{running ? "Running…" : "Run SpiderClaw Gov Demo"}
         </button>
       </div>
       {result && (
@@ -225,7 +225,7 @@ export default function NucleusZeroclawGov() {
         </div>
 
         <div className="space-y-4">
-          <h1 className="text-4xl font-bold tracking-tight">ZeroClaw Governance Bridge</h1>
+          <h1 className="text-4xl font-bold tracking-tight">SpiderClaw Governance Bridge</h1>
           <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl">
             FAM-ZC (GP-#138–#143) is a fully-submitted six-patent cybersecurity chain: C2 provenance, zero-claw posture, threat intelligence anchors, Rules of Engagement binding, zero-trust assertions, and a cross-domain root that already bridges nuclear, cyber, and VeriGate. FAM-ZG bridges all six into the Nucleus governance chain — making cybersecurity posture a first-class governance dimension.
           </p>
@@ -237,7 +237,7 @@ export default function NucleusZeroclawGov() {
             FAM-ZC receipts prove cybersecurity posture, mission Rules of Engagement, and cross-domain authority. All six are submitted patents. But a Nucleus GCERT-CR has no way to reference them — 6 submitted cybersecurity receipts exist completely outside the governance chain.
           </p>
           <div className="font-mono text-[13px] space-y-1">
-            <div><span className="text-muted-foreground">Before FAM-ZG:</span> ZeroClaw receipts prove cyber posture independently. "We have zero-trust and RoE compliance" is not a governance chain fact — it's a parallel audit artifact.</div>
+            <div><span className="text-muted-foreground">Before FAM-ZG:</span> SpiderClaw receipts prove cyber posture independently. "We have zero-trust and RoE compliance" is not a governance chain fact — it's a parallel audit artifact.</div>
             <div><span className="text-primary">After FAM-ZG:</span> ZCGR-CR → GCERT-CR → AUTH-CR. Cybersecurity posture, engagement drift, and cross-domain authority are governed and sealed annually in CZSD-CR.</div>
           </div>
         </div>
@@ -250,7 +250,7 @@ export default function NucleusZeroclawGov() {
         <div>
           <button onClick={() => setFoundOpen(v => !v)} className="w-full flex items-center justify-between py-3 text-left group">
             <div className="space-y-0.5">
-              <div className="font-semibold text-lg flex items-center gap-2">ZeroClaw FAM-ZC Foundation <span className="text-sm font-normal text-muted-foreground">· 6 submitted inventions · GP-#138–#143</span></div>
+              <div className="font-semibold text-lg flex items-center gap-2">SpiderClaw FAM-ZC Foundation <span className="text-sm font-normal text-muted-foreground">· 6 submitted inventions · GP-#138–#143</span></div>
               <div className="text-xs text-muted-foreground font-mono">C2P-CR · ZCR-SR · TIA-CR · RoE-BR · ZTA-SR · GPC-CR</div>
             </div>
             <ChevronRight className={`w-4 h-4 text-muted-foreground transition-transform ${foundOpen ? "rotate-90" : ""}`} />
@@ -275,7 +275,7 @@ export default function NucleusZeroclawGov() {
         </div>
 
         <div className="space-y-3">
-          <h2 className="text-2xl font-bold">FAM-ZG — Four ZeroClaw Governance Bridge Inventions</h2>
+          <h2 className="text-2xl font-bold">FAM-ZG — Four SpiderClaw Governance Bridge Inventions</h2>
           {FAM_ZG.map(inv => {
             const Icon = inv.icon;
             const isOpen = open === inv.id;

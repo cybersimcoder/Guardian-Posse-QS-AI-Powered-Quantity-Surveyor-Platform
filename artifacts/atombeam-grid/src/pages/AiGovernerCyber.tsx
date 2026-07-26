@@ -1,6 +1,6 @@
 /**
  * AI Governer Cybersecurity Stack
- * ZeroClaw VPS³ enforcement → SIEM → compliance posture → AI Governer chain
+ * SpiderClaw VPS³ enforcement → SIEM → compliance posture → AI Governer chain
  */
 import { useState, useEffect } from 'react';
 import { Link } from 'wouter';
@@ -117,12 +117,12 @@ function LiveDot({ color = C.green }: { color?: string }) {
 
 // ── SIEM event stream mock ────────────────────────────────────────────────────
 const SIEM_EVENTS = [
-  { sev: 'INFO',  msg: 'ZeroClaw enforcement node heartbeat — chain head 0xA3F…',   color: 'text-green-400' },
+  { sev: 'INFO',  msg: 'SpiderClaw enforcement node heartbeat — chain head 0xA3F…',   color: 'text-green-400' },
   { sev: 'INFO',  msg: 'CRTA receipt sealed — relay hop 441, latency 0.8ms',        color: 'text-green-400' },
   { sev: 'WARN',  msg: 'Anomalous packet pattern on relay channel 3 — investigating', color: 'text-amber-400' },
   { sev: 'INFO',  msg: 'Compliance posture scan complete — 108/110 CMMC practices satisfied', color: 'text-cyan-400' },
   { sev: 'INFO',  msg: 'VeriGate seal issued — governance receipt GR-20260718-8832', color: 'text-violet-300' },
-  { sev: 'BLOCK', msg: 'ZeroClaw blocked unauthorized C2 command — receipt sealed',  color: 'text-red-400' },
+  { sev: 'BLOCK', msg: 'SpiderClaw blocked unauthorized C2 command — receipt sealed',  color: 'text-red-400' },
   { sev: 'INFO',  msg: 'AI Governer agent: posture delta computed — no regression',  color: 'text-violet-300' },
   { sev: 'INFO',  msg: 'CRTA chain epoch rotation — new prevRelayTag anchored',      color: 'text-green-400' },
 ];
@@ -225,10 +225,10 @@ export default function AiGovernerCyber() {
             </div>
 
             <h1 className="text-xl md:text-2xl font-semibold text-white/80 mb-3">
-              VPS³ ZeroClaw · SIEM · Compliance Posture · AI Governance
+              VPS³ SpiderClaw · SIEM · Compliance Posture · AI Governance
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-8">
-              ZeroClaw enforces at the network layer — <span className="text-white/70 font-semibold">&lt;1ms enforcement</span> per
+              SpiderClaw enforces at the network layer — <span className="text-white/70 font-semibold">&lt;1ms enforcement</span> per
               relay hop. Every enforcement event is HMAC-sealed into the audit chain, continuously mapped to your
               compliance posture, and wrapped in an AI Governer governance receipt.
               The posture agent runs autonomously — no human in the loop required.
@@ -267,9 +267,9 @@ export default function AiGovernerCyber() {
 
           {/* ── Layer 1: Network Perimeter ── */}
           <LayerBox color={C.red} dimColor={C.redDim} icon={<Network className="w-5 h-5" />}
-            title="ZeroClaw VPS³ Enforcement Node" tag="Layer 1 — Network Enforcement" delay={0.05}>
+            title="SpiderClaw VPS³ Enforcement Node" tag="Layer 1 — Network Enforcement" delay={0.05}>
             <p className="text-sm text-muted-foreground/70 leading-relaxed mb-4">
-              ZeroClaw runs on a VPS deployment as the Guardian Posse command-and-control enforcement layer.
+              SpiderClaw runs on a VPS deployment as the Guardian Posse command-and-control enforcement layer.
               Every relay hop is inspected at the packet level. Unauthorized C2 commands are blocked
               before execution — the enforcement decision is sealed into a CRTA chain receipt in the same
               operation, under <strong className="text-white/70">1ms total latency</strong>.
@@ -303,7 +303,7 @@ export default function AiGovernerCyber() {
           <LayerBox color={C.indigo} dimColor={C.indigoDim} icon={<Activity className="w-5 h-5" />}
             title="SIEM — Audit, Monitor, Alert" tag="Layer 2 — Security Information & Event Management" delay={0.1}>
             <p className="text-sm text-muted-foreground/70 leading-relaxed mb-4">
-              Every ZeroClaw enforcement event streams into the SIEM as an HMAC-keyed audit record.
+              Every SpiderClaw enforcement event streams into the SIEM as an HMAC-keyed audit record.
               The HMAC key ties the audit origin to the enforcement node identity — a forged log entry
               fails the key-ring check immediately. The SIEM correlates across all active governance chains,
               surfaces anomalies, and feeds compliance evidence automatically.
@@ -318,7 +318,7 @@ export default function AiGovernerCyber() {
               </div>
               <div className="rounded-lg border border-white/8 bg-white/2 p-3">
                 <div className="text-[13px] font-mono uppercase tracking-widest text-indigo-400/70 mb-2">Monitoring Scope</div>
-                <Spec label="ZeroClaw hops" value="All relay events" color="text-green-400" />
+                <Spec label="SpiderClaw hops" value="All relay events" color="text-green-400" />
                 <Spec label="Governance chains" value="163+ chain heads" color="text-indigo-300" />
                 <Spec label="Drift detection" value="CRTA prevTag delta" color="text-indigo-300" />
                 <Spec label="AI inference" value="Every model call" color="text-indigo-300" />
@@ -341,7 +341,7 @@ export default function AiGovernerCyber() {
             <p className="text-sm text-muted-foreground/70 leading-relaxed mb-4">
               The AI Governer posture agent continuously consumes the SIEM event stream and maps every event to the
               compliance frameworks you operate under. It runs autonomously — no human ticketing required.
-              When a ZeroClaw BLOCK event fires, it automatically satisfies the relevant CMMC IR practice.
+              When a SpiderClaw BLOCK event fires, it automatically satisfies the relevant CMMC IR practice.
               When the SIEM logs a configuration change, it maps to CM. The agent maintains a live posture score
               and generates gap reports on demand.
             </p>
@@ -451,7 +451,7 @@ export default function AiGovernerCyber() {
                 color: C.indigo,
                 title: 'Continuous Collection',
                 items: [
-                  'Polls ZeroClaw enforcement node events',
+                  'Polls SpiderClaw enforcement node events',
                   'Reads HMAC-keyed SIEM audit stream',
                   'Monitors all 163+ governance chain heads for drift',
                   'Consumes AI inference logs from every model in scope',
@@ -524,7 +524,7 @@ export default function AiGovernerCyber() {
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-2 items-center">
             {[
-              { n: '01', label: 'Packet arrives at ZeroClaw VPS', color: C.red },
+              { n: '01', label: 'Packet arrives at SpiderClaw VPS', color: C.red },
               { n: '02', label: 'Rule evaluated + ALLOW or BLOCK decision', color: C.red },
               { n: '03', label: 'CRTA receipt sealed + SIEM event fired', color: C.indigo },
               { n: '04', label: 'Posture agent maps to compliance practice', color: C.teal },
@@ -572,7 +572,7 @@ export default function AiGovernerCyber() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-mono font-bold text-sm uppercase tracking-wider text-white transition-all hover:opacity-90"
                 style={{ background: C.red }}>
                 <Radio className="w-4 h-4" />
-                ZeroClaw Chain
+                SpiderClaw Chain
               </Link>
               <Link href="/ai-governer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-mono font-bold text-sm uppercase tracking-wider border text-white transition-all hover:opacity-90"

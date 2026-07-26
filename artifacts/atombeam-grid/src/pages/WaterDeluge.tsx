@@ -93,7 +93,7 @@ const WD_INNOVATIONS = [
     title:'Ignition Commit CRTA Receipt',
     standard:'FAA 14 CFR §417.113 · MIL-STD-882E',
     desc:'The timing relationship between deluge system active state and engine ignition command sealed as a CRTA receipt. This is the critical safety invariant: deluge must be confirmed active before engine startup is permitted. The IGN-CR receipt makes this invariant adversarially verifiable — a fire suppression system that was bypassed or timed incorrectly changes the receipt at the moment of bypass, not in the post-mishap investigation.',
-    ext:'Extends ZeroClaw C2P-CR command authorization (GP-#138)',
+    ext:'Extends SpiderClaw C2P-CR command authorization (GP-#138)',
     color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/6',
     icon:<Timer className="w-5 h-5"/>,
   },

@@ -23,11 +23,11 @@ const CHAINS = [
   },
   {
     acronym: "ZCR-SR",
-    name: "ZeroClaw Receipt",
+    name: "SpiderClaw Receipt",
     gp: "#139",
     icon: ShieldCheck,
     color: "#00E5FF",
-    desc: "The core ZeroClaw governance receipt — every sealed event is chained to the previous, forming a tamper-evident, hash-linked log that cannot be silently altered or reordered.",
+    desc: "The core SpiderClaw governance receipt — every sealed event is chained to the previous, forming a tamper-evident, hash-linked log that cannot be silently altered or reordered.",
     standards: ["NIST AU-9", "CMMC AU.3.045", "ICS-CERT"],
   },
   {
@@ -63,7 +63,7 @@ const CHAINS = [
     gp: "#143",
     icon: GitMerge,
     color: "#00C8A0",
-    desc: "The compliance spine that bridges FAM-NW (nuclear water governance), FAM-ZC (ZeroClaw), and VeriGate into a single unified receipt. GPC-CR closes the loop across all three chains with a single cross-chain integrity proof.",
+    desc: "The compliance spine that bridges FAM-NW (nuclear water governance), FAM-ZC (SpiderClaw), and VeriGate into a single unified receipt. GPC-CR closes the loop across all three chains with a single cross-chain integrity proof.",
     standards: ["VeriGate v1", "FAM-NW", "FAM-ZC"],
   },
 ];
@@ -88,7 +88,7 @@ export default function ZeroClawCompliance() {
             FAM-ZC · GP-#138–#143
           </span>
         </div>
-        <h1 className="text-3xl font-black tracking-tight">ZeroClaw Compliance</h1>
+        <h1 className="text-3xl font-black tracking-tight">SpiderClaw Compliance</h1>
         <p className="text-muted-foreground max-w-2xl leading-relaxed">
           Six live receipt chains that seal command provenance, threat intelligence, rules of engagement,
           zero-trust access decisions, and cross-domain compliance into a single tamper-evident record.
@@ -114,7 +114,7 @@ export default function ZeroClawCompliance() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20 transition-colors text-sm font-mono font-bold"
           >
             <BookOpen className="w-4 h-4" />
-            Train ZeroClaw
+            Train SpiderClaw
           </button>
         </div>
       </motion.div>
@@ -126,7 +126,7 @@ export default function ZeroClawCompliance() {
             <div className="flex items-center gap-2 mb-1">
               <BookOpen className="w-4 h-4 text-emerald-400" />
               <span className="text-sm font-mono font-bold text-emerald-400 uppercase tracking-widest">
-                Train ZeroClaw — All Verticals
+                Train SpiderClaw — All Verticals
               </span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -219,7 +219,7 @@ export default function ZeroClawCompliance() {
             </span>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            ZeroClaw compliance chains are deployed across Guardian QS, Kojie Tools (nuclear decommissioning),
+            SpiderClaw compliance chains are deployed across Guardian QS, Kojie Tools (nuclear decommissioning),
             and Verified Legal AI. All three platforms share the same backend compliance endpoint —
             one chain head, multiple frontends, unified governance evidence.
           </p>
@@ -228,7 +228,7 @@ export default function ZeroClawCompliance() {
               { label: "Guardian QS", href: "/", color: "#00C8A0" },
               { label: "Kojie Tools", href: "/kojie-tools/", color: "#F59E0B" },
               { label: "Verified Legal AI", href: "/verified-legal-ai/", color: "#8B5CF6" },
-              { label: "ZeroClaw Hub", href: "/guardianposse-grid/zeroclaw", color: "#00E5FF" },
+              { label: "SpiderClaw Hub", href: "/guardianposse-grid/zeroclaw", color: "#00E5FF" },
             ].map(p => (
               <a
                 key={p.label}

@@ -604,12 +604,12 @@ export default function Home() {
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed mb-4">
                 Zero-trust OT/IT cybersecurity from threat ingestion through offline compliance audit pack.
-                ZeroClaw gap analysis, CMMC L2 evidence spine, VeriGate receipt chain, and SCADA command
+                SpiderClaw gap analysis, CMMC L2 evidence spine, VeriGate receipt chain, and SCADA command
                 authorization — fully verified, no vendor lock-in.
               </p>
               <div className="space-y-1.5 mb-5 flex-1">
                 {[
-                  { label: "ZeroClaw Continuous Threat Analysis",   path: "zeroclaw" },
+                  { label: "SpiderClaw Continuous Threat Analysis",   path: "zeroclaw" },
                   { label: "CMMC L2 Evidence Hub (110 practices)", path: "cmmc-evidence" },
                   { label: "OT Compliance L2 — Purdue Zone Map",    path: "ot-compliance-l2" },
                   { label: "OT Network Defense Architecture",        path: "ot-network-defense" },

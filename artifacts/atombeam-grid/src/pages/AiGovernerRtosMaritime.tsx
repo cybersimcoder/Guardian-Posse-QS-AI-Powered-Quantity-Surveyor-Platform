@@ -200,7 +200,7 @@ function FamilyCard({
           <div className="text-[13px] text-muted-foreground leading-relaxed">{item.sub}</div>
           {isQS && extraQS && (
             <div className="text-[9.5px] font-mono px-2 py-1 rounded border border-cyan-500/20 bg-cyan-500/5 text-cyan-400/80">
-              ⤷ ZeroClaw: {extraQS.zcBridge}
+              ⤷ SpiderClaw: {extraQS.zcBridge}
             </div>
           )}
           {isQS && extraQS && (
@@ -378,7 +378,7 @@ export default function AiGovernerRtosMaritime() {
               {
                 title: 'FAM-QD (Foundation)',
                 color: VIOLET,
-                items: ['✓ Task lifecycle sealing (TSOV)', '✓ ISR integrity + WCET (ISRI)', '✓ Memory partition attestation (MSOV)', '✓ Temporal proof (TPRF)', '✓ SHA-384 ZeroClaw chain'],
+                items: ['✓ Task lifecycle sealing (TSOV)', '✓ ISR integrity + WCET (ISRI)', '✓ Memory partition attestation (MSOV)', '✓ Temporal proof (TPRF)', '✓ SHA-384 SpiderClaw chain'],
               },
               {
                 title: 'FAM-QS adds (Safety Grade)',

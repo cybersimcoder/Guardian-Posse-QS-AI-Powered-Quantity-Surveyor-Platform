@@ -419,7 +419,7 @@ export default function CyberInsurance() {
           {[
             { label: 'ATO ROI Calculator',    href: '/ato-roi-calculator', sub: 'Compliance cost model',      color: 'text-cyan-400' },
             { label: 'Continuous ATO (cATO)', href: '/continuous-ato',     sub: 'Authorization engine',       color: 'text-emerald-400' },
-            { label: 'ZeroClaw™',             href: '/zeroclaw',           sub: 'ZC-AUT-CR · audit source',   color: 'text-cyan-400' },
+            { label: 'SpiderClaw™',             href: '/zeroclaw',           sub: 'ZC-AUT-CR · audit source',   color: 'text-cyan-400' },
             { label: 'CMMC Readiness Map',    href: '/cmmc',               sub: 'Control coverage map',       color: 'text-violet-400' },
           ].map(b => (
             <a key={b.label} href={b.href}

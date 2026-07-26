@@ -138,7 +138,7 @@ const LwqpCheckpointVerifier             = lazy(() => import("@/pages/LwqpCheckp
 const CyberAiGovernance                  = lazy(() => import("@/pages/CyberAiGovernance"));
 const WaterConservation                  = lazy(() => import("@/pages/WaterConservation"));
 const NuclearWaterWells                  = lazy(() => import("@/pages/NuclearWaterWells"));
-const ZeroClaw                           = lazy(() => import("@/pages/ZeroClaw"));
+const SpiderClaw                           = lazy(() => import("@/pages/SpiderClaw"));
 const ScadaChain                         = lazy(() => import("@/pages/ScadaChain"));
 const DroneSwarm                         = lazy(() => import("@/pages/DroneSwarm"));
 const MedicalDevice                      = lazy(() => import("@/pages/MedicalDevice"));
@@ -350,7 +350,7 @@ function Router() {
             <Route path="/cyber-ai-governance" component={CyberAiGovernance} />
             <Route path="/water-conservation" component={WaterConservation} />
             <Route path="/nuclear-water-wells" component={NuclearWaterWells} />
-            <Route path="/zeroclaw" component={ZeroClaw} />
+            <Route path="/zeroclaw" component={SpiderClaw} />
             <Route path="/scada-chain" component={ScadaChain} />
             <Route path="/ot-compliance-l2" component={OtComplianceL2} />
             <Route path="/soc2-readiness" component={Soc2Readiness} />

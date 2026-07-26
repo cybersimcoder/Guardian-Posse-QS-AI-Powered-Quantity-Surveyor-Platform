@@ -120,8 +120,8 @@ const MD_INNOVATIONS = [
     id:'GP-#159', code:'ZTA-MR', family:'FAM-MD',
     title:'Zero Trust Medical Attestation Receipt',
     standard:'NIST SP 800-207 §6 · HIPAA §164.312(e)',
-    desc:'Extends ZeroClaw ZTA-SR (GP-#142) for hospital network micro-segmentation. Per-hop attestation from IoT medical device → ward switch → EHR server — each network segment crossing is receipted. No hop can be silently bypassed, satisfying NIST SP 800-207 §6 continuous verification for healthcare networks.',
-    ext:'Extends ZeroClaw ZTA-SR (GP-#142) into healthcare network',
+    desc:'Extends SpiderClaw ZTA-SR (GP-#142) for hospital network micro-segmentation. Per-hop attestation from IoT medical device → ward switch → EHR server — each network segment crossing is receipted. No hop can be silently bypassed, satisfying NIST SP 800-207 §6 continuous verification for healthcare networks.',
+    ext:'Extends SpiderClaw ZTA-SR (GP-#142) into healthcare network',
     color:'text-teal-400', border:'border-teal-500/30', bg:'bg-teal-500/6',
     icon:<Network className="w-5 h-5" />,
   },
@@ -358,8 +358,8 @@ const COMPLIANCE_ROWS = [
 
 const CHAIN_BRIDGES = [
   { from:'FAM-MD VTL + IFP + DIM', to:'EHR-BR · GP-#160', desc:'Three medical device receipt families fused into a unified EHR Bridge Receipt. bridgeHash = sha256(vtlRoot ∥ ifpRoot ∥ dimRoot ∥ wearEpoch). One receipt — complete patient data provenance across vitals, infusion, and imaging for FDA audit or HIPAA compliance review.', color:'border-emerald-500/30 text-emerald-400' },
-  { from:'ZeroClaw ZTA-SR (GP-#142) + FAM-MD ZTA-MR', to:'Healthcare ZTA Chain', desc:'NIST SP 800-207 §6 continuous verification extended into hospital network micro-segmentation. Per-hop receipts from IoT medical device → ward switch → EHR server — same ZTA-SR construction that guards the ZeroClaw C2 relay, now guarding patient data in transit.', color:'border-teal-500/30 text-teal-400' },
-  { from:'FAM-MD FDA-CR #161 + FAM-ZC #143 + FAM-SC #149', to:'GPC-CR Cross-Domain', desc:'Guardian Posse Cross-Domain root spans medical device chain + SCADA sensor chain + ZeroClaw cyber chain. A single GPC receipt covers clinical, industrial control, and cyber operations — one audit-ready root for all three domains per wear epoch.', color:'border-sky-500/30 text-sky-400' },
+  { from:'SpiderClaw ZTA-SR (GP-#142) + FAM-MD ZTA-MR', to:'Healthcare ZTA Chain', desc:'NIST SP 800-207 §6 continuous verification extended into hospital network micro-segmentation. Per-hop receipts from IoT medical device → ward switch → EHR server — same ZTA-SR construction that guards the SpiderClaw C2 relay, now guarding patient data in transit.', color:'border-teal-500/30 text-teal-400' },
+  { from:'FAM-MD FDA-CR #161 + FAM-ZC #143 + FAM-SC #149', to:'GPC-CR Cross-Domain', desc:'Guardian Posse Cross-Domain root spans medical device chain + SCADA sensor chain + SpiderClaw cyber chain. A single GPC receipt covers clinical, industrial control, and cyber operations — one audit-ready root for all three domains per wear epoch.', color:'border-sky-500/30 text-sky-400' },
 ];
 
 function ComplianceTicker() {
@@ -418,7 +418,7 @@ export default function MedicalDevice() {
           </motion.p>
           <motion.div variants={fade} initial="hidden" animate="show" transition={{ delay:0.28 }}
             className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            {['6 FAM-MD Inventions','FDA 21 CFR Part 11','HIPAA §164.312','DICOM PS3.15','ZeroClaw ZTA Bridge'].map(label => (
+            {['6 FAM-MD Inventions','FDA 21 CFR Part 11','HIPAA §164.312','DICOM PS3.15','SpiderClaw ZTA Bridge'].map(label => (
               <span key={label} className="inline-flex items-center gap-1.5 border border-pink-500/40 rounded-full px-3 py-1 text-xs font-mono text-pink-400 bg-pink-500/6">
                 <ShieldCheck className="w-3 h-3" />{label}
               </span>

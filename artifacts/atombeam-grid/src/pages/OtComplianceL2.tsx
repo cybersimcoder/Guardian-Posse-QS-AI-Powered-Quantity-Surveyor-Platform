@@ -695,7 +695,7 @@ export default function OtComplianceL2() {
           </Link>
           <Link href="/zeroclaw"
             className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">
-            ZeroClaw Cybersecurity →
+            SpiderClaw Cybersecurity →
           </Link>
           <a href="/projects"
             className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">

@@ -15,7 +15,7 @@ const INVENTIONS = [
     claims: [
       "DRGR.1 Drone/UAS chain head aggregation — swarm/BVLOS/ASEFR/VLDAR/MEZDR/ISR heads",
       "DRGR.2 Airspace identity binding — UAS tail + waiver + operator identity in governance root",
-      "DRGR.3 FAM-ZC cross-reference — ZeroClaw C2 cyber alignment for drone relay",
+      "DRGR.3 FAM-ZC cross-reference — SpiderClaw C2 cyber alignment for drone relay",
       "DRGR.4 GCERT-CR reference path — drone operational evidence in governance chain",
     ],
     standards: "14 CFR Part 107 · FAA BVLOS ARC · NATO STANAG 4671 · DoD UAS CONOPS",
@@ -158,7 +158,7 @@ export default function NucleusDroneIsrGov() {
             <br /><br />
             FAM-DRG aggregates all chain heads into DRGR-CR, then applies continuous epoch-chaining
             for BVLOS timeline and swarm authorisation — the two highest-risk operational dimensions.
-            Aligns with ZeroClaw C2 cyber chain (GP-#138–143) for drone C2 link security coverage.
+            Aligns with SpiderClaw C2 cyber chain (GP-#138–143) for drone C2 link security coverage.
           </div>
         </div>
 

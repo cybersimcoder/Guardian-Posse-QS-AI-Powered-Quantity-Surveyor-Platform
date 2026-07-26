@@ -328,10 +328,10 @@ export default function MintNetworking() {
                 gp: "FAM-SIEM families",
                 body: "MNTLS/MNTSC receipts forward to the GP SIEM bridge. Existing SOC tooling receives GP-receipted network events without integration rework." },
               { icon: <Database className="w-4 h-4" />, color: "#a78bfa",
-                label: "ZeroClaw OT Compliance",
+                label: "SpiderClaw OT Compliance",
                 link: "/guardian-qs/zeroclaw-platforms",
                 gp: "GP-#138–#143",
-                body: "MNTSD-CR feeds ZeroClaw compliance evidence hub. ISA/IEC 62443 L3 switch governance evidence generated automatically per epoch." },
+                body: "MNTSD-CR feeds SpiderClaw compliance evidence hub. ISA/IEC 62443 L3 switch governance evidence generated automatically per epoch." },
             ].map(t => (
               <Link key={t.label} href={t.link}>
                 <div className="group rounded-xl border border-border/50 bg-background/60 p-4 flex flex-col gap-2 hover:border-teal-500/30 hover:bg-card transition-all cursor-pointer">
@@ -427,7 +427,7 @@ export default function MintNetworking() {
         <section className="flex flex-wrap gap-4">
           <Link href="/zeroclaw-platforms">
             <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/8 text-amber-300 text-sm font-semibold hover:bg-amber-500/15 transition-colors cursor-pointer">
-              <Shield className="w-4 h-4" />ZeroClaw OT Compliance<ArrowRight className="w-3.5 h-3.5" />
+              <Shield className="w-4 h-4" />SpiderClaw OT Compliance<ArrowRight className="w-3.5 h-3.5" />
             </div>
           </Link>
           <Link href="/siem-bridge">

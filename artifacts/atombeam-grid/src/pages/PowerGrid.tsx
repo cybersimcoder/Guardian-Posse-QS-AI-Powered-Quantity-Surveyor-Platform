@@ -103,7 +103,7 @@ const PG_INNOVATIONS = [
     title:'Protective Relay Trip CRTA Receipt',
     standard:'IEEE C37.90 · NERC PRC-002',
     desc:'Relay trip command state (pickup/trip/reset/lockout) sealed as a CRTA receipt before the command is executed. A relay that trips from a spoofed PMU input leaves a chain divergence at the moment of pickup — provable without depending on the relay\'s own event log, which the attacker can access through the same SCADA path.',
-    ext:'Extends ZeroClaw C2P-CR command authorization pattern (GP-#138)',
+    ext:'Extends SpiderClaw C2P-CR command authorization pattern (GP-#138)',
     color:'text-amber-400', border:'border-amber-500/30', bg:'bg-amber-500/6',
     icon:<AlertTriangle className="w-5 h-5" />,
   },
@@ -323,8 +323,8 @@ const COMPLIANCE_ROWS = [
 
 const CHAIN_BRIDGES = [
   { from:'FAM-PG PMU + BRK + RLY', to:'GSB-BR · GP-#166', desc:'Three grid receipt families fused into a unified Grid Stability Bridge Receipt. bridgeHash = sha256(pmuRoot ∥ brkRoot ∥ rlyRoot ∥ wearEpoch). One receipt — complete transmission observability posture for NERC compliance review or FERC audit.', color:'border-teal-500/30 text-teal-400' },
-  { from:'FAM-PG RLY-CR + ZeroClaw C2P-CR', to:'Relay Authorization Chain', desc:'Protective relay trip commands receipted using the same ZeroClaw command authorization pattern — the relay that trips from a spoofed PMU input leaves a chain divergence at pickup, provable without relying on the relay\'s own event log.', color:'border-amber-500/30 text-amber-400' },
-  { from:'FAM-PG CIP-PR #167 + FAM-SC #149 + FAM-ZC #143', to:'GPC-CR Cross-Domain', desc:'Guardian Posse Cross-Domain root now spans bulk electric grid + nuclear plant SCADA + ZeroClaw cyber chain. Power generation and transmission — two distinct regulatory regimes (NERC + NRC) — under one GPC receipt per epoch.', color:'border-sky-500/30 text-sky-400' },
+  { from:'FAM-PG RLY-CR + SpiderClaw C2P-CR', to:'Relay Authorization Chain', desc:'Protective relay trip commands receipted using the same SpiderClaw command authorization pattern — the relay that trips from a spoofed PMU input leaves a chain divergence at pickup, provable without relying on the relay\'s own event log.', color:'border-amber-500/30 text-amber-400' },
+  { from:'FAM-PG CIP-PR #167 + FAM-SC #149 + FAM-ZC #143', to:'GPC-CR Cross-Domain', desc:'Guardian Posse Cross-Domain root now spans bulk electric grid + nuclear plant SCADA + SpiderClaw cyber chain. Power generation and transmission — two distinct regulatory regimes (NERC + NRC) — under one GPC receipt per epoch.', color:'border-sky-500/30 text-sky-400' },
 ];
 
 function ComplianceTicker() {

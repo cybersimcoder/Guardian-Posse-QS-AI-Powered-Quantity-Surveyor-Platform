@@ -252,7 +252,7 @@ export default function NucleusAuthorityBridge() {
         </div>
 
         <div className="flex gap-3 flex-wrap">
-          <Link href="/nucleus-zeroclaw-gov"><span className="px-3 py-1.5 rounded border border-border/40 text-xs font-mono text-muted-foreground hover:border-primary/50 hover:text-foreground transition-colors cursor-pointer">← ZeroClaw Gov</span></Link>
+          <Link href="/nucleus-zeroclaw-gov"><span className="px-3 py-1.5 rounded border border-border/40 text-xs font-mono text-muted-foreground hover:border-primary/50 hover:text-foreground transition-colors cursor-pointer">← SpiderClaw Gov</span></Link>
           <Link href="/nucleus-sap-bridge"><span className="px-3 py-1.5 rounded border border-border/40 text-xs font-mono text-muted-foreground hover:border-primary/50 hover:text-foreground transition-colors cursor-pointer">SAP Bridge →</span></Link>
         </div>
 

@@ -103,7 +103,7 @@ const SL_INNOVATIONS = [
     title:'Ignition Commit Mass Attestation Receipt',
     standard:'FAA 14 CFR §417.307 · NASA-STD-5005D',
     desc:'Propellant mass at the exact moment of ignition commit — the quantity used by the flight computer for engine-out margin calculation — sealed as a PCM wear-epoch-rooted attestation receipt. The ICM-AR attests the mass the trajectory used, not a nominal loading spec. It is the adversarially verifiable answer to: "How much propellant was actually on board when the clamps released?"',
-    ext:'Extends ZeroClaw C2P-CR ignition commit pattern (GP-#138)',
+    ext:'Extends SpiderClaw C2P-CR ignition commit pattern (GP-#138)',
     color:'text-cyan-400', border:'border-cyan-500/30', bg:'bg-cyan-500/6',
     icon:<Gauge className="w-5 h-5"/>,
   },

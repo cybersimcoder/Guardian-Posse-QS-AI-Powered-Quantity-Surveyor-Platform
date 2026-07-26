@@ -100,7 +100,7 @@ const JAG_SCENARIOS = [
     authority: "CJCSI 3121.01B / Standing ROE / SROE",
     problem: "Post-engagement review requires proving that an engagement decision was made under a specific ROE approval state at a specific time. After the engagement, the ROE document may have been updated. The question: 'What ROE was in effect at the moment of engagement, and what did the commander know?'",
     solution: "FAM-ZC RoE-BR (GP-#141): Rules of Engagement bridge receipt — HMAC-SHA-384 tag binding the ROE version hash, commander authorization hash, engagement window timestamps, and applicable SROE/EXORD citation hash. The receipt is issued at decision time, not reconstructed for the review. The ROE version at the moment of engagement is permanently committed.",
-    receipt: "RoE-BR chained to ZeroClaw ZCR-SR (GP-#139) — cross-domain zero-trust authorization",
+    receipt: "RoE-BR chained to SpiderClaw ZCR-SR (GP-#139) — cross-domain zero-trust authorization",
     tag: "BUILT" as const,
   },
   {

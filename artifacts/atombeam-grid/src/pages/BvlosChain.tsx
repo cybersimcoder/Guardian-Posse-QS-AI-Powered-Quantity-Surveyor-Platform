@@ -71,7 +71,7 @@ const BVLOS_INNOVATIONS = [
     title:'Detect-and-Avoid CRTA Receipt',
     standard:'RTCA DO-365 DAA MOPS · ASTM F3442',
     desc:'DAA system activation event, detected traffic type (manned/UAS/obstacle), bearing, and avoidance maneuver command sealed per detection cycle as a wear-epoch-rooted CRTA receipt. The FAA BVLOS Aviation Rulemaking Committee 2022 report identified "flight data integrity" as a primary barrier to BVLOS approvals. An operator claiming 500 DAA events across 50 test flights submits exported PDFs. The DAA-CR is sealed at the sensor bus — the record exists before the ground control software touches it.',
-    ext:'Extends ZeroClaw C2P-CR command authorization (GP-#138)',
+    ext:'Extends SpiderClaw C2P-CR command authorization (GP-#138)',
     color:'text-amber-400', border:'border-amber-500/30', bg:'bg-amber-500/6',
     icon:<Navigation className="w-5 h-5"/>,
   },

@@ -95,7 +95,7 @@ const AV_INNOVATIONS = [
     title:'CAN Bus Command CRTA Receipt',
     standard:'ISO 26262 ASIL-D §8 · SAE J3016 L4',
     desc:'Braking force, steering angle, throttle command, and ABS state sealed as a CRTA receipt before the command is actuated. A phantom braking command or steering injection — an attack class demonstrated against production vehicles in 2015 — changes the CAN-CR tag before the wheel moves. The receipt is the adversarially-verifiable black box.',
-    ext:'Extends ZeroClaw C2P-CR command authorization pattern (GP-#138)',
+    ext:'Extends SpiderClaw C2P-CR command authorization pattern (GP-#138)',
     color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/6',
     icon:<Navigation className="w-5 h-5"/>,
   },
@@ -304,8 +304,8 @@ const COMPLIANCE_ROWS = [
 
 const CHAIN_BRIDGES = [
   { from:'FAM-AV LDR + CAM + CAN + FUS', to:'ADB-BR · GP-#172', desc:'Four AV receipt families fused into a unified Autonomous Decision Bridge Receipt. bridgeHash = sha256(ldrRoot ∥ camRoot ∥ canRoot ∥ fusRoot ∥ wearEpoch). Complete sensor-to-actuator provenance — NHTSA SGO 2021-01 compliance without depending on OEM-controlled event data recorders.', color:'border-teal-500/30 text-teal-400' },
-  { from:'FAM-AV CAN-CR + ZeroClaw C2P-CR', to:'Command Authorization Chain', desc:'CAN bus command receipts use the same ZeroClaw command authorization pattern — a phantom braking command or steering injection changes the CAN-CR tag before the wheel moves, using the same chain construction that guards the ZeroClaw C2 relay.', color:'border-violet-500/30 text-violet-400' },
-  { from:'FAM-AV SAE-CR #173 + FAM-MD #161 + FAM-ZC #143', to:'GPC-CR Cross-Domain', desc:'Guardian Posse Cross-Domain root spans autonomous vehicle chain + medical device chain + ZeroClaw cyber chain. Both safety-critical embedded RTOS domains under one GPC receipt per wear epoch — ISO 26262 and IEC 62304 safety cases sharing a common hardware-rooted root.', color:'border-sky-500/30 text-sky-400' },
+  { from:'FAM-AV CAN-CR + SpiderClaw C2P-CR', to:'Command Authorization Chain', desc:'CAN bus command receipts use the same SpiderClaw command authorization pattern — a phantom braking command or steering injection changes the CAN-CR tag before the wheel moves, using the same chain construction that guards the SpiderClaw C2 relay.', color:'border-violet-500/30 text-violet-400' },
+  { from:'FAM-AV SAE-CR #173 + FAM-MD #161 + FAM-ZC #143', to:'GPC-CR Cross-Domain', desc:'Guardian Posse Cross-Domain root spans autonomous vehicle chain + medical device chain + SpiderClaw cyber chain. Both safety-critical embedded RTOS domains under one GPC receipt per wear epoch — ISO 26262 and IEC 62304 safety cases sharing a common hardware-rooted root.', color:'border-sky-500/30 text-sky-400' },
 ];
 
 function ComplianceTicker() {
@@ -364,7 +364,7 @@ export default function AutonomousVehicle() {
           </motion.p>
           <motion.div variants={fade} initial="hidden" animate="show" transition={{delay:0.28}}
             className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            {['6 FAM-AV Inventions','ISO 26262 ASIL-D','UNECE WP.29 R155','SAE J3016 L4','ZeroClaw CAN Bridge'].map(label=>(
+            {['6 FAM-AV Inventions','ISO 26262 ASIL-D','UNECE WP.29 R155','SAE J3016 L4','SpiderClaw CAN Bridge'].map(label=>(
               <span key={label} className="inline-flex items-center gap-1.5 border border-cyan-500/40 rounded-full px-3 py-1 text-xs font-mono text-cyan-400 bg-cyan-500/6">
                 <ShieldCheck className="w-3 h-3"/>{label}
               </span>

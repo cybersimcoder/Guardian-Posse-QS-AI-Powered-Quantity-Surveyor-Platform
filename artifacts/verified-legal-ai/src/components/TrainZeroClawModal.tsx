@@ -1,7 +1,7 @@
 /**
  * TrainZeroClawModal — verified-legal-ai
  *
- * ZeroClaw compliance training for Legal AI and Talent Scout documentation.
+ * SpiderClaw compliance training for Legal AI and Talent Scout documentation.
  * Legal AI handles PII (privilege, client data) and Talent Scout handles PII
  * (résumés, candidate data) — both require comprehensive regulatory coverage.
  */
@@ -143,7 +143,7 @@ export function TrainZeroClawModal({ onClose, defaultVertical = "legal", default
               <ShieldCheck className="w-4 h-4 text-violet-400" />
             </div>
             <div>
-              <div className="text-sm font-bold text-violet-300">Train ZeroClaw</div>
+              <div className="text-sm font-bold text-violet-300">Train SpiderClaw</div>
               <div className="text-[10px] font-mono text-white/40">Legal AI + Talent Scout · CUI + PII Training · FAM-ZC GP-#138–#143</div>
             </div>
           </div>

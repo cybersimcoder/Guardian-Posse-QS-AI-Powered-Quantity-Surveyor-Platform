@@ -27,9 +27,9 @@ const PAGE_LABELS: Record<string, string> = {
   '/calc/fsr':            'Final Status Report',
   '/calc/unrestricted-use': 'Unrestricted Use',
   '/calc/dcgl':           'DCGL',
-  // ZeroClaw / compliance
-  '/zeroclaw-compliance': 'ZeroClaw Compliance',
-  '/zeroclaw-platforms':  'ZeroClaw Platforms',
+  // SpiderClaw / compliance
+  '/zeroclaw-compliance': 'SpiderClaw Compliance',
+  '/zeroclaw-platforms':  'SpiderClaw Platforms',
   '/cmmc-evidence':       'CMMC Evidence',
   '/security-briefing':   'Security Briefing',
   // Other top-level

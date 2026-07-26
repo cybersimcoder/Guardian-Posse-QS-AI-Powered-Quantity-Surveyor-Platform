@@ -107,9 +107,9 @@ const BRIDGES = [
     color: "text-primary",
   },
   {
-    label: "ZeroClaw C2 (GP-#138–#143)",
+    label: "SpiderClaw C2 (GP-#138–#143)",
     href: "/zeroclaw",
-    desc: "ZeroClaw's ZTA-SR (Zero Trust Architecture session receipt) establishes the cryptographic session before any data flows. WPR PERMIT events bind to the ZTA-SR session head — the authorization chain is anchored to the authenticated session identity, not just a document.",
+    desc: "SpiderClaw's ZTA-SR (Zero Trust Architecture session receipt) establishes the cryptographic session before any data flows. WPR PERMIT events bind to the ZTA-SR session head — the authorization chain is anchored to the authenticated session identity, not just a document.",
     icon: Lock,
     color: "text-cyan-400",
   },
@@ -186,7 +186,7 @@ export default function WorkPermitReceiptChain() {
               ["Issued",  "2026-07-15"],
               ["GP #",    "324"],
               ["PCM",     "CCXI"],
-              ["Bridges", "LES · ZeroClaw · FAM-IT · FAM-DA · PCM-ZTA"],
+              ["Bridges", "LES · SpiderClaw · FAM-IT · FAM-DA · PCM-ZTA"],
             ].map(([k, v]) => (
               <div key={k}><span className="text-muted-foreground/40">{k}: </span><span className="text-foreground/70">{v}</span></div>
             ))}
@@ -487,7 +487,7 @@ export default function WorkPermitReceiptChain() {
           </p>
           <div className="space-y-1.5">
             {[
-              { status: "full", layer: "Zero Trust session establishment",      coverage: "ZeroClaw GP-#138–#143 (C2P-CR/ZCR-SR/TIA-CR/RoE-BR/ZTA-SR/GPC-CR)" },
+              { status: "full", layer: "Zero Trust session establishment",      coverage: "SpiderClaw GP-#138–#143 (C2P-CR/ZCR-SR/TIA-CR/RoE-BR/ZTA-SR/GPC-CR)" },
               { status: "full", layer: "Identity binding to hardware",          coverage: "PCM Family L — IAB (PCM-ZTA-IV): OIDC + PUF non-extractable identity" },
               { status: "full", layer: "IT/OT network boundary controls",       coverage: "FAM-IT GP-#234–#237 (DMZ-CR/IAM-CR/DXF-CR/RAS-CR)" },
               { status: "full", layer: "Ongoing distributed sync receipts",     coverage: "FAM-DA GP-#238–#241 (WAN-CR/SIT-CR/REP-CR/SYN-CR)" },

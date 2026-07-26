@@ -86,8 +86,8 @@ const DS_INNOVATIONS = [
     id:'GP-#150', code:'DST-CR', family:'FAM-DS',
     title:'Drone Swarm Telemetry CRTA Receipt',
     standard:'DoD JAIC AI Principles · STANAG 4671',
-    desc:'Per-node telemetry batch (GPS position, attitude, altitude, velocity, battery) compressed by Nucleus PCM and sealed as a wear-epoch-rooted CRTA receipt before ZeroClaw relay. Spoofed or tampered node telemetry diverges the chain — detected at the next mission log verification, not post-crash forensics.',
-    ext:'Extends ZeroClaw C2P-CR relay chain (GP-#138)',
+    desc:'Per-node telemetry batch (GPS position, attitude, altitude, velocity, battery) compressed by Nucleus PCM and sealed as a wear-epoch-rooted CRTA receipt before SpiderClaw relay. Spoofed or tampered node telemetry diverges the chain — detected at the next mission log verification, not post-crash forensics.',
+    ext:'Extends SpiderClaw C2P-CR relay chain (GP-#138)',
     color:'text-indigo-400', border:'border-indigo-500/30', bg:'bg-indigo-500/6',
     icon:<Navigation className="w-5 h-5" />,
   },
@@ -114,7 +114,7 @@ const DS_INNOVATIONS = [
     title:'Geofence Attestation Receipt',
     standard:'FAA AC 21-50 · DoD JAIC AI Principles',
     desc:'Geofence boundary compliance (within/breach/exclusion-zone) sealed per mission epoch as a PCM wear-epoch-rooted attestation receipt. No geofence constraint can be silently bypassed and removed from the mission log — the GEO-AR receipt chain persists the compliance state across the full mission timeline.',
-    ext:'Extends ZeroClaw RoE-BR authorization pattern (GP-#141)',
+    ext:'Extends SpiderClaw RoE-BR authorization pattern (GP-#141)',
     color:'text-emerald-400', border:'border-emerald-500/30', bg:'bg-emerald-500/6',
     icon:<MapPin className="w-5 h-5" />,
   },
@@ -122,8 +122,8 @@ const DS_INNOVATIONS = [
     id:'GP-#154', code:'ROE-DR', family:'FAM-DS',
     title:'Rules of Engagement Decision Receipt',
     standard:'DoD Directive 3000.09 · JAIC AI Principles',
-    desc:'Extends ZeroClaw RoE-BR (#141) into autonomous swarm decisions. Each RoE-constrained autonomous action (engagement/abort/hold/reacquire) gets a decision receipt sealed before execution — the chain proves what the swarm was authorized to do and what it actually did, per DoD Directive 3000.09 autonomous weapons accountability.',
-    ext:'Extends ZeroClaw RoE-BR (GP-#141) into autonomous execution',
+    desc:'Extends SpiderClaw RoE-BR (#141) into autonomous swarm decisions. Each RoE-constrained autonomous action (engagement/abort/hold/reacquire) gets a decision receipt sealed before execution — the chain proves what the swarm was authorized to do and what it actually did, per DoD Directive 3000.09 autonomous weapons accountability.',
+    ext:'Extends SpiderClaw RoE-BR (GP-#141) into autonomous execution',
     color:'text-red-400', border:'border-red-500/30', bg:'bg-red-500/6',
     icon:<Crosshair className="w-5 h-5" />,
   },
@@ -450,8 +450,8 @@ const COMPLIANCE_ROWS = [
 
 const CHAIN_BRIDGES = [
   { from:'FAM-DS DST + SMR + ISR + GEO', to:'MSL-BR · GP-#155', desc:'Four swarm receipt families fused into a unified Mission Log Bridge Receipt. bridgeHash = sha256(dstRoot ∥ smrRoot ∥ isrRoot ∥ geoRoot ∥ wearEpoch). Complete autonomous mission provenance — telemetry, consensus, imagery, and geofence — in one receipt.', color:'border-sky-500/30 text-sky-400' },
-  { from:'ZeroClaw C2P-CR + RoE-BR + FAM-DS ROE-DR', to:'Autonomous RoE Chain', desc:'ZeroClaw relay authorization chain (GP-#138–141) extended into autonomous execution decisions. Each swarm action receipted by both the C2 authority and the executing node — closing the accountability gap in DoD Directive 3000.09.', color:'border-red-500/30 text-red-400' },
-  { from:'FAM-DS MSL-BR #155 + FAM-SC #149 + FAM-ZC #143', to:'GPC-CR Cross-Domain', desc:'Guardian Posse Cross-Domain root spans drone mission + SCADA sensor + ZeroClaw cyber chains. One receipt for the full operational domain — air, ground, and cyber — per wear epoch.', color:'border-violet-500/30 text-violet-400' },
+  { from:'SpiderClaw C2P-CR + RoE-BR + FAM-DS ROE-DR', to:'Autonomous RoE Chain', desc:'SpiderClaw relay authorization chain (GP-#138–141) extended into autonomous execution decisions. Each swarm action receipted by both the C2 authority and the executing node — closing the accountability gap in DoD Directive 3000.09.', color:'border-red-500/30 text-red-400' },
+  { from:'FAM-DS MSL-BR #155 + FAM-SC #149 + FAM-ZC #143', to:'GPC-CR Cross-Domain', desc:'Guardian Posse Cross-Domain root spans drone mission + SCADA sensor + SpiderClaw cyber chains. One receipt for the full operational domain — air, ground, and cyber — per wear epoch.', color:'border-violet-500/30 text-violet-400' },
 ];
 
 function ComplianceTicker() {
@@ -505,12 +505,12 @@ export default function DroneSwarm() {
           <motion.p variants={fade} initial="hidden" animate="show" transition={{ delay:0.22 }}
             className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Every drone node's telemetry batch compressed by Nucleus PCM and sealed as a CRTA receipt
-            before ZeroClaw relay. Spoofed nodes diverge the chain. Autonomous RoE decisions are
+            before SpiderClaw relay. Spoofed nodes diverge the chain. Autonomous RoE decisions are
             receipted before execution — closing DoD Directive 3000.09 accountability.
           </motion.p>
           <motion.div variants={fade} initial="hidden" animate="show" transition={{ delay:0.28 }}
             className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            {['6 FAM-DS Inventions','DoD JAIC AI','STANAG 4671','DoD Dir. 3000.09','ZeroClaw C2 Bridge'].map(label => (
+            {['6 FAM-DS Inventions','DoD JAIC AI','STANAG 4671','DoD Dir. 3000.09','SpiderClaw C2 Bridge'].map(label => (
               <span key={label} className="inline-flex items-center gap-1.5 border border-indigo-500/40 rounded-full px-3 py-1 text-xs font-mono text-indigo-400 bg-indigo-500/6">
                 <ShieldCheck className="w-3 h-3" />{label}
               </span>

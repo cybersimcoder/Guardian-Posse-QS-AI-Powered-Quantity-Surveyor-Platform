@@ -113,7 +113,7 @@ const CRW_INNOVATIONS = [
     title:'Compact Delivery Attestation Receipt',
     standard:'Colorado River Compact (1922) · Law of the River',
     desc:'State delivery volume, water rights priority verification, and compact compliance state sealed per accounting period as a wear-epoch-rooted attestation receipt. The 1922 Colorado River Compact allocated 7.5 million acre-feet per year to the Upper Basin and 7.5 MAF to the Lower Basin — based on measurements taken during an unusually wet period. The total allocation exceeds average annual flow. The COM-AR attests actual delivery quantities and rights priority per accounting period — the compact compliance record is hardware-rooted before it becomes a Bureau of Reclamation accounting entry.',
-    ext:'Extends ZeroClaw GPC-CR cross-domain attestation (GP-#143)',
+    ext:'Extends SpiderClaw GPC-CR cross-domain attestation (GP-#143)',
     color:'text-sky-400', border:'border-sky-500/30', bg:'bg-sky-500/6',
     icon:<BarChart2 className="w-5 h-5"/>,
   },

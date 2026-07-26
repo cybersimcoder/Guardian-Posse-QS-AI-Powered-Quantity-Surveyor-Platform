@@ -42,7 +42,7 @@ const NAV_MENUS: NavMenu[] = [
           heading: '① Start Here — See It Working',
           items: [
             { label: 'What Gets Sealed & How',   href: '/verigate-first-use-case', desc: 'The original walkthrough — from raw sensor data to a tamper-evident signed receipt, step by step' },
-            { label: 'ZeroClaw C2 Chain',         href: '/zeroclaw',               desc: 'The cybersecurity chain that seals kill-chain evidence before an adversary can rewrite it — live and running' },
+            { label: 'SpiderClaw C2 Chain',         href: '/zeroclaw',               desc: 'The cybersecurity chain that seals kill-chain evidence before an adversary can rewrite it — live and running' },
             { label: 'Full Chain Audit',           href: '/full-chain-audit',       desc: 'End-to-end evidence across all domains — the governance root that ties every chain together, auditor-ready' },
             { label: 'AI Risk Register',           href: '/risk-register',          desc: 'Living AI risk register — every risk assigned, scored, and monitored. ISO 42001 · NIST AI RMF · EU AI Act Art. 9' },
             { label: 'Config & Incidents',         href: '/config-mgmt-evidence',   desc: 'Change management and incident response sealed at the moment they happen — no retroactive edits' },
@@ -57,7 +57,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Governed Distribution',     href: '/governed-distribution',     desc: 'FAM-GDT (GP-#1065–#1074) — server-side installer token chain: subscriber-sealed, replay-defended, lapse-revoked, fully receipted download governance' },
             { label: 'Compliance Posture Hub',    href: '/compliance-hub',            desc: '10-framework dashboard — SOC 2, CMMC L2, NIST CSF 2.0, ISO 27001, SP 800-171, IEC 62443, FedRAMP, NEI 08-09, DOE C2M2, NERC CIP — all with posture scores and GP receipt chains' },
             { label: 'Policy Library',            href: '/policy-library',            desc: 'GP-POL-001–010 — 10 active security policies covering CUI, access control, session management, media protection, physical protection, personnel security, incident response, and air-gap deployment' },
-            { label: 'SOC 2 Type II Readiness',  href: '/soc2-readiness',            desc: 'Self-assess all 5 Trust Service Criteria — SpiderClaw auto-monitors 20 controls, MELODY seals 11 org controls, ZeroClaw feeds gaps to POAM automatically' },
+            { label: 'SOC 2 Type II Readiness',  href: '/soc2-readiness',            desc: 'Self-assess all 5 Trust Service Criteria — SpiderClaw auto-monitors 20 controls, MELODY seals 11 org controls, SpiderClaw feeds gaps to POAM automatically' },
             { label: 'CMMC L2 Evidence Hub',     href: '/guardian-qs/cmmc-evidence', desc: '110 CMMC Level 2 practices mapped to live evidence — show an auditor exactly where each practice is covered' },
             { label: 'Offline Compliance Chain',  href: '/offline-compliance-chain', desc: 'FAM-OCC (GP-#621–#628) — 8 CRTA-bound receipts lifting CMMC posture from 69→~96/110: 5 L1→L2 + 3 L2→L3 families' },
             { label: 'Accreditation Matrix',      href: '/accreditation',            desc: 'CMMC · FedRAMP · NERC CIP · sector-specific — full accreditation evidence in one place' },
@@ -198,7 +198,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: '① Platform — Start Here',
           items: [
-            { label: 'AI Governer Hub',           href: '/ai-governer',              desc: 'The complete AI governance platform overview — ecosystem coverage, receipt chain, and live ZeroClaw scores' },
+            { label: 'AI Governer Hub',           href: '/ai-governer',              desc: 'The complete AI governance platform overview — ecosystem coverage, receipt chain, and live SpiderClaw scores' },
             { label: 'AI Governer Deployment',    href: '/ai-governer-deployment',    desc: 'FAM-GDV (GP-#754–#758) — AGSV-CR sovereignty receipt, AGHM-CR health monitoring, AGFC-CR federation, AGRB-CR rollback authority, AGSC-CR succession binding. End-to-end governer lifecycle governance.' },
             { label: 'RTOS Quadradisic Governer',  href: '/aigoverner-rtos',          desc: 'Four-pillar RTOS governance — Task Sovereignty · ISR Integrity · Memory Sovereignty · Temporal Proof' },
             { label: 'GP-RTOS Core',               href: '/gp-rtos',                  desc: 'FAM-GR (GP-#629–#632) — Guardian Posse\'s own RTOS: FreeRTOS MIT + PCM^RTOS governance baked in at kernel level, free across all verticals, SafeRTOS/VxWorks drop-in for certification' },
@@ -243,10 +243,10 @@ const NAV_MENUS: NavMenu[] = [
           heading: '④ Deployment & Automation',
           items: [
             { label: 'SpiderClaw™',               href: '/spiderclaw',               desc: 'Local deployment agent — crawls the site, laces governance threads, anchors every RTOS node, seals the web' },
-            { label: 'On-Prem + Offline Models',  href: '/on-prem-deploy',           desc: 'SpiderClaw + ZeroClaw fully air-gapped on Linux/macOS/Windows — offline AI models, same receipt chain, no cloud dependency' },
+            { label: 'On-Prem + Offline Models',  href: '/on-prem-deploy',           desc: 'SpiderClaw + SpiderClaw fully air-gapped on Linux/macOS/Windows — offline AI models, same receipt chain, no cloud dependency' },
             { label: 'AutoReport & POAM Engine',  href: '/spiderclaw-autoreport',    desc: 'Calculators → receipts → reports → POAM — the full governance automation pipeline with live NIST CA-5 POAM generator' },
             { label: 'Field Topology',            href: '/nucleus-field-topology',    desc: 'Live VPS field deployment — encoder (OtCOMPLY) → decoder (gpcybersecurity.com) → Nucleus, CRTA chain receipts' },
-            { label: 'AI Governer Cyber Stack',    href: '/ai-governer-cyber',        desc: 'ZeroClaw VPS³ enforcement · SIEM · compliance posture agent — all four layers live and receipted' },
+            { label: 'AI Governer Cyber Stack',    href: '/ai-governer-cyber',        desc: 'SpiderClaw VPS³ enforcement · SIEM · compliance posture agent — all four layers live and receipted' },
             { label: 'PCM Level Cybersecurity',    href: '/pcm-cybersecurity',         desc: 'FAM-PCLC (GP-#860–#869) — V2 platform-native framework: Codebooks → Encoder → Nucleus → GP_RTOS → AI Governer. CL-0 → CL-IV stacked receipt chain. GP Cybersecurity intelligence layer at CL-IV.' },
             { label: 'GP Governer × Hive Mind',    href: '/gp-governer-council',       desc: 'FAM-GPGV (GP-#870–#879) — GP Governer councils the 12-agent GP Cybersecurity Hive Mind. GPGV-CR master receipt chains all twelve GPAG-CR verdicts. SSP · SAR · RAR · POA&M · Scans · Controls · Threat · IR · Config · Compliance · Docs · Audit.' },
             { label: 'AI Governance Chain',        href: '/ai-governance-chain',      desc: 'The core governance chain that wraps any AI system with tamper-evident, always-on oversight' },

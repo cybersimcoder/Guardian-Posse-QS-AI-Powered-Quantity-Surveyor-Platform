@@ -15,7 +15,7 @@ const INVENTIONS = [
     claims: [
       "XDGR.1 Four-domain root aggregation — DRGR/MRGR/VRGR/ISGR into single cross-domain root",
       "XDGR.2 Cross-domain identity binding — mission ID spanning drone/maritime/VR/ISR in one receipt",
-      "XDGR.3 FAM-ZC alignment — ZeroClaw C2 cyber as cross-domain root peer",
+      "XDGR.3 FAM-ZC alignment — SpiderClaw C2 cyber as cross-domain root peer",
       "XDGR.4 GCERT-CR reference path — joint operational evidence in governance chain",
     ],
     standards: "DoD JADC2 · NATO Allied Joint Publication 3.3 · USCG/FAA/NGA joint ops doctrine",

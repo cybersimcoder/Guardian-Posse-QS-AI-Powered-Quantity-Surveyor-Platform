@@ -306,7 +306,7 @@ export const CATEGORIES = [
     fullLabel: "Cybersecurity & Network Security",
     twoCol: true,
     tools: [
-      { label: "ZeroClaw Compliance — GP-#138–#143", path: "/zeroclaw-compliance",  desc: "FAM-ZC · 6 live chains: C2P / ZCR / TIA / RoE-BR / ZTA / GPC-CR · epoch-rotating HMAC tags · command provenance + threat intel + zero-trust evidence" },
+      { label: "SpiderClaw Compliance — GP-#138–#143", path: "/zeroclaw-compliance",  desc: "FAM-ZC · 6 live chains: C2P / ZCR / TIA / RoE-BR / ZTA / GPC-CR · epoch-rotating HMAC tags · command provenance + threat intel + zero-trust evidence" },
       { label: "NIST CSF 2.0 Maturity Assessor",   path: "/nist-csf-assessment",    desc: "Score 22 categories across Govern/Identify/Protect/Detect/Respond/Recover → Implementation Tier 1–4 → gap heatmap · NIST CSF 2.0" },
       { label: "IEC 62443 Security Level Assessor", path: "/iec62443-sl-assessor",  desc: "Zone/conduit Target SL vs Achieved SL · 7 Foundational Requirements · weakest-link zone SL · 10 CFR 73.54 / IEC 62443-3-3" },
       { label: "PQC Inventory & Math-Map",   path: "/pqc-inventory",          desc: "OT/SCADA crypto inventory · Shor/Grover quantum risk · NIST PQC replacement (ML-KEM/ML-DSA/SLH-DSA) · HNDL score · CBOM 1.6 export" },
@@ -398,7 +398,7 @@ export const CATEGORIES = [
       { label: "Nucleus Audit Engine",              path: "/nucleus-audit-engine",   desc: "AI-governed document audit · PCM receipt chain · CMMC L2 / NIST CSF / IEC 62443 / NIST 800-53 · Findings + gaps + control mappings + board summary · verifiable audit bundle" },
       { label: "AuthentiAAD Education Governance", path: "/authentiaad-audit",       desc: "VPS² · authentiaad.com ↔ kojie.works · Education document governance · CMMC AT / DoD 8140 / FERPA / HIPAA Training / Title IV / Section 508 · AI course material receipts · training record audit chain" },
       { label: "AuthentiAAD SDK Install Guide",    path: "/authentiaad-sdk",         desc: "Step-by-step SDK integration guide · session init · document process · chain validate · all document types + frameworks · production checklist" },
-      { label: "AuthentiAAD Speed Accelerator",   path: "/authentiaad-speed",       desc: "VPS³ · ZeroClaw fingerprint cache (instant cache-hit returns) + SpiderClaw local AI (no cloud round-trip) + AIGoverner^RTOS scheduler (TSOV-CR priority gate) · primary metric: evaluation processing speed" },
+      { label: "AuthentiAAD Speed Accelerator",   path: "/authentiaad-speed",       desc: "VPS³ · SpiderClaw fingerprint cache (instant cache-hit returns) + SpiderClaw local AI (no cloud round-trip) + AIGoverner^RTOS scheduler (TSOV-CR priority gate) · primary metric: evaluation processing speed" },
       { label: "PCMrtos Monetization Deck",         path: "/pcmrtos-deck",             desc: "Investor / partner slide deck — AI Governance at RTOS Speed · SDK metering · Nucleus vertical SaaS tiers · patent moat · go-to-market" },
     ],
   },
@@ -408,7 +408,7 @@ export const CATEGORIES = [
     fullLabel: "Biomedical Engineering",
     twoCol: false,
     tools: [
-      { label: "LINAC Governance Hub",            path: "/linac-governance",       desc: "GP · FAM-PH + FAM-ZC · PCM receipt per pulse · ZeroClaw on control network · laser alignment PHE-CR · IQA-CR image gate · DVM-CR dose-volume monitor · IEC 60601-2-1 · AAPM TG-51 · IAEA TRS-398 · HD imagery telemetry" },
+      { label: "LINAC Governance Hub",            path: "/linac-governance",       desc: "GP · FAM-PH + FAM-ZC · PCM receipt per pulse · SpiderClaw on control network · laser alignment PHE-CR · IQA-CR image gate · DVM-CR dose-volume monitor · IEC 60601-2-1 · AAPM TG-51 · IAEA TRS-398 · HD imagery telemetry" },
       { label: "ISO 14971 Risk Matrix",          path: "/iso-14971-risk-matrix",  desc: "Medical device risk acceptability · severity × probability · ALARP region" },
       { label: "ISO 14644-1 Cleanroom Class",    path: "/iso-14644-cleanroom",    desc: "Particle limits ISO 1–9 · sample location count · FED-209E + EU GMP equivalents" },
       { label: "FDA Pathway Selector",           path: "/fda-pathway-selector",   desc: "510(k) · De Novo · PMA · Class I Exempt · 21 CFR 807/814/860" },

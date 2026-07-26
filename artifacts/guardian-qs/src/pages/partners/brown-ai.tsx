@@ -157,7 +157,7 @@ const NRC_PRACTICES = [
     code: "10 CFR 73.54(b)(1)",
     title: "Defense-in-depth",
     desc: "Multi-layer protection against cyber attacks on safety/security systems.",
-    gp: "ZeroClaw 6-chain PQC posture + CMMC L2 evidence",
+    gp: "SpiderClaw 6-chain PQC posture + CMMC L2 evidence",
     receipt: "ZTA-SR / GPC-CR",
     color: "border-amber-500/30 bg-amber-500/5 text-amber-400",
   },

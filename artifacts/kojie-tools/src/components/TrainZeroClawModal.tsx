@@ -1,7 +1,7 @@
 /**
  * TrainZeroClawModal — kojie-tools
  *
- * ZeroClaw compliance training for Nuclear, Defense, Grid, Drone, and Space verticals.
+ * SpiderClaw compliance training for Nuclear, Defense, Grid, Drone, and Space verticals.
  * Covers CUI, CMMC, OT/ICS, NERC CIP, ITAR/EAR, and all relevant domain standards.
  */
 
@@ -143,7 +143,7 @@ export function TrainZeroClawModal({ onClose, defaultVertical = "nuclear", defau
               <ShieldCheck className="w-4 h-4 text-amber-400" />
             </div>
             <div>
-              <div className="text-sm font-bold text-amber-400">Train ZeroClaw</div>
+              <div className="text-sm font-bold text-amber-400">Train SpiderClaw</div>
               <div className="text-[10px] font-mono text-muted-foreground/70">Nuclear + Domain Compliance Training · FAM-ZC GP-#138–#143</div>
             </div>
           </div>
@@ -296,7 +296,7 @@ export function TrainZeroClawModal({ onClose, defaultVertical = "nuclear", defau
                 </button>
 
                 <p className="text-[10px] font-mono text-muted-foreground/40 text-center leading-relaxed">
-                  Each submission creates a tamper-evident PCM receipt bound into the ZeroClaw training chain.
+                  Each submission creates a tamper-evident PCM receipt bound into the SpiderClaw training chain.
                   CUI marking ensures DFARS 252.204-7012 compliance.
                 </p>
               </motion.div>

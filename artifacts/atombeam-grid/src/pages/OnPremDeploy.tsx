@@ -116,7 +116,7 @@ const INSTALL_LINES = [
   { text: '[SpiderClaw] Verifying installer sha256...', delay: 900, type: 'info' },
   { text: '[SpiderClaw] sha256: a3f8c2d19e74b501f6d7a09c3b5e8f2d ✓', delay: 1200, type: 'ok' },
   { text: '[SpiderClaw] Installing v2.4.1 → /usr/local/bin/spiderclaw', delay: 1600, type: 'info' },
-  { text: '[SpiderClaw] ZeroClaw companion: installing...', delay: 2000, type: 'info' },
+  { text: '[SpiderClaw] SpiderClaw companion: installing...', delay: 2000, type: 'info' },
   { text: '[OPLS-CR] Chain-of-custody receipt sealed ✓', delay: 2400, type: 'receipt' },
   { text: '[SpiderClaw] Scanning for offline model backends...', delay: 2800, type: 'info' },
   { text: '[SpiderClaw] Found: Ollama (llama3.3:70b) on localhost:11434 ✓', delay: 3200, type: 'ok' },
@@ -337,7 +337,7 @@ export default function OnPremDeploy() {
             <span className="text-amber-400">Govern Everywhere.</span>
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-4">
-            SpiderClaw and ZeroClaw run fully air-gapped — on Linux, macOS, or Windows — with
+            SpiderClaw and SpiderClaw run fully air-gapped — on Linux, macOS, or Windows — with
             local AI models. The governance receipt chain is identical to the cloud stack.
             No internet required. No cloud dependency. Same compliance artifacts.
           </p>
@@ -677,7 +677,7 @@ export default function OnPremDeploy() {
           <div className="flex flex-wrap gap-3">
             {[
               { label: 'SpiderClaw™ Platform', href: '/spiderclaw',        color: 'text-orange-400 border-orange-400/30 bg-orange-400/5' },
-              { label: 'ZeroClaw™ PQC Chain', href: '/zeroclaw',           color: 'text-primary border-primary/30 bg-primary/5' },
+              { label: 'SpiderClaw™ PQC Chain', href: '/zeroclaw',           color: 'text-primary border-primary/30 bg-primary/5' },
               { label: 'AIGoverner™ RTOS',    href: '/aigoverner-rtos',    color: 'text-cyan-400 border-cyan-400/30 bg-cyan-400/5' },
               { label: 'CMMC C3PAO Evidence', href: '/cmmc-c3pao',         color: 'text-violet-400 border-violet-400/30 bg-violet-400/5' },
               { label: 'Continuous ATO',      href: '/continuous-ato',     color: 'text-emerald-400 border-emerald-400/30 bg-emerald-400/5' },

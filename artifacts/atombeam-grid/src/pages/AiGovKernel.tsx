@@ -425,7 +425,7 @@ export default function AiGovKernel() {
           <div className="mt-4 p-3 rounded border border-border/20 bg-white/2">
             <p className="text-[13px] text-white/55 font-mono leading-relaxed">
               All 36 innovations (GP-#234–#269) filed 2026-07-07 as part of the Guardian Posse™ VeriGate patent portfolio.
-              Stage: submitted. GPC-CR cross-domain root (GP-#143) bridges FAM-AIG through FAM-APV with the Nuclear Water Wells chain (FAM-NW) and ZeroClaw cybersecurity chain (FAM-ZC).
+              Stage: submitted. GPC-CR cross-domain root (GP-#143) bridges FAM-AIG through FAM-APV with the Nuclear Water Wells chain (FAM-NW) and SpiderClaw cybersecurity chain (FAM-ZC).
             </p>
           </div>
         </section>
@@ -470,7 +470,7 @@ export default function AiGovKernel() {
               { label: "Receipt Chain Map", sub: "Interactive radial hub — all 6 modules + GPC-CR root", href: "/ai-gov-graphic-c", icon: Network, color: "text-primary border-primary/30 bg-primary/8" },
               { label: "Full PCM Architecture", sub: "98 interlocking innovations — how it all fits together", href: "/pcm-how-it-works", icon: Layers, color: "text-cyan-400 border-cyan-500/50 bg-cyan-500/14" },
               { label: "Live Testbed", sub: "Browser-runnable PCM innovation testbed", href: "/pcm-testbed", icon: Terminal, color: "text-green-400 border-green-500/50 bg-green-500/14" },
-              { label: "ZeroClaw Cyber Chain", sub: "FAM-ZC + GPC-CR cross-domain root", href: "/zeroclaw", icon: Shield, color: "text-violet-400 border-violet-500/50 bg-violet-500/14" },
+              { label: "SpiderClaw Cyber Chain", sub: "FAM-ZC + GPC-CR cross-domain root", href: "/zeroclaw", icon: Shield, color: "text-violet-400 border-violet-500/50 bg-violet-500/14" },
               { label: "CMMC Readiness", sub: "AI tooling evidence mapped to CMMC controls", href: "/cmmc", icon: BookCheck, color: "text-blue-400 border-blue-500/50 bg-blue-500/14" },
               { label: "VeriGate Spec", sub: "Two-tier verification gate — the enforcement layer", href: "/verigate", icon: Lock, color: "text-pink-400 border-pink-500/50 bg-pink-500/14" },
             ].map(link => {

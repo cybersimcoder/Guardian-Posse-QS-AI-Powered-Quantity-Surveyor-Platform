@@ -61,33 +61,33 @@ const FAM_QD = [
     pcm: 'PCM-CCCCXXXI', id: 'TSOV-CR', gp: 'GP-#544', patent: PATENT_544,
     icon: Cpu, color: VIOLET, border: 'border-violet-500/30', bg: 'bg-violet-500/5',
     title: 'Task Sovereignty Receipt',
-    subtitle: 'Seals every RTOS task lifecycle event (create/start/suspend/delete) into SHA-384 CRTA chain — task identity, priority, stack bound, and parent-task hash bound atomically; extends ZeroClaw C2P-CR into the RTOS scheduler domain',
+    subtitle: 'Seals every RTOS task lifecycle event (create/start/suspend/delete) into SHA-384 CRTA chain — task identity, priority, stack bound, and parent-task hash bound atomically; extends SpiderClaw C2P-CR into the RTOS scheduler domain',
     what: 'Standard RTOS hooks (VxWorks taskCreateHookAdd, FreeRTOS task creation notifications, ARINC 653 partition events) fire silently — there is no cryptographic record that a task was created with the declared priority and stack bound, or that the lifecycle sequence was unbroken. TSOV-CR introduces the ag^RTOSTaskHook API: on every lifecycle event a SHA-384 HMAC tag is computed from task ID, priority, stack bound, parent TSOV tag, and event type, and appended to the task\'s sovereignty chain. The chain head is then available as TSOV-CR input to the QGOV-CR Quadradisic root.',
-    claims: ['TSOV.1 — task identity binding (ID + priority + stack bound → SHA-384 tag)', 'TSOV.2 — lifecycle event sealing (create/start/suspend/delete in chain order)', 'TSOV.3 — parent-task ancestry inheritance at creation time', 'TSOV.4 — ZeroClaw C2P-CR governance bridge'],
+    claims: ['TSOV.1 — task identity binding (ID + priority + stack bound → SHA-384 tag)', 'TSOV.2 — lifecycle event sealing (create/start/suspend/delete in chain order)', 'TSOV.3 — parent-task ancestry inheritance at creation time', 'TSOV.4 — SpiderClaw C2P-CR governance bridge'],
   },
   {
     pcm: 'PCM-CCCCXXXII', id: 'ISRI-CR', gp: 'GP-#545', patent: PATENT_545,
     icon: Zap, color: '#F59E0B', border: 'border-amber-400/30', bg: 'bg-amber-400/5',
     title: 'ISR Integrity Receipt',
-    subtitle: 'Every interrupt service routine invocation attested with heap-free SHA-384 receipt — vector, CPU affinity, nesting depth, and WCET budget sealed without malloc; extends ZeroClaw ZCR-SR into the interrupt domain',
-    what: 'ISR-safe receipt chain: the ag^RTOSIsrHook API binds interrupt vector number, CPU core affinity, nesting depth, and statically-declared WCET budget into a SHA-384 tag computed entirely from a pre-allocated static buffer — zero heap allocation inside the ISR, preserving hard-real-time constraints. Over-budget ISRs produce ISRI_BUDGET_EXCEEDED evidence records, not silent overruns. ISRI-CR enters the QGOV-CR Quadradisic root via the ZeroClaw ZCR-SR bridge.',
-    claims: ['ISRI.1 — vector + CPU affinity + nesting depth binding', 'ISRI.2 — heap-free SHA-384 (pre-allocated static buffer only)', 'ISRI.3 — WCET budget attestation (over-budget → ISRI_BUDGET_EXCEEDED)', 'ISRI.4 — ZeroClaw ZCR-SR governance bridge'],
+    subtitle: 'Every interrupt service routine invocation attested with heap-free SHA-384 receipt — vector, CPU affinity, nesting depth, and WCET budget sealed without malloc; extends SpiderClaw ZCR-SR into the interrupt domain',
+    what: 'ISR-safe receipt chain: the ag^RTOSIsrHook API binds interrupt vector number, CPU core affinity, nesting depth, and statically-declared WCET budget into a SHA-384 tag computed entirely from a pre-allocated static buffer — zero heap allocation inside the ISR, preserving hard-real-time constraints. Over-budget ISRs produce ISRI_BUDGET_EXCEEDED evidence records, not silent overruns. ISRI-CR enters the QGOV-CR Quadradisic root via the SpiderClaw ZCR-SR bridge.',
+    claims: ['ISRI.1 — vector + CPU affinity + nesting depth binding', 'ISRI.2 — heap-free SHA-384 (pre-allocated static buffer only)', 'ISRI.3 — WCET budget attestation (over-budget → ISRI_BUDGET_EXCEEDED)', 'ISRI.4 — SpiderClaw ZCR-SR governance bridge'],
   },
   {
     pcm: 'PCM-CCCCXXXIII', id: 'MSOV-CR', gp: 'GP-#546', patent: PATENT_546,
     icon: Lock, color: '#10B981', border: 'border-emerald-500/30', bg: 'bg-emerald-500/5',
     title: 'Memory Sovereignty Receipt',
-    subtitle: 'MPU/MMU partition grant/revoke sealed into SHA-384 chain per task — region base, size, permissions, and parent TSOV tag bound atomically; extends ZeroClaw ZTA-SR micro-segmentation into RTOS memory isolation',
-    what: 'The ag^RTOSMemHook API intercepts every MPU/MMU partition grant and revoke (VxWorks vmContextCreate/vmStateSet, ARM TrustZone MPU API, FreeRTOS MPU wrappers) and seals region base address, size, permission flags, cause code, and the task\'s current TSOV chain head into a SHA-384 tag. Revoke events bind cause code and the TSOV tag at the moment of revocation. MSOV-CR enters the QGOV-CR Quadradisic root via ZeroClaw ZTA-SR, making memory isolation a dimension of the Nucleus governance chain.',
-    claims: ['MSOV.1 — partition grant sealing (base + size + permissions)', 'MSOV.2 — revoke attestation with cause code + parent TSOV tag', 'MSOV.3 — task-chain binding (MSOV receipt bound to TSOV head)', 'MSOV.4 — ZeroClaw ZTA-SR governance bridge'],
+    subtitle: 'MPU/MMU partition grant/revoke sealed into SHA-384 chain per task — region base, size, permissions, and parent TSOV tag bound atomically; extends SpiderClaw ZTA-SR micro-segmentation into RTOS memory isolation',
+    what: 'The ag^RTOSMemHook API intercepts every MPU/MMU partition grant and revoke (VxWorks vmContextCreate/vmStateSet, ARM TrustZone MPU API, FreeRTOS MPU wrappers) and seals region base address, size, permission flags, cause code, and the task\'s current TSOV chain head into a SHA-384 tag. Revoke events bind cause code and the TSOV tag at the moment of revocation. MSOV-CR enters the QGOV-CR Quadradisic root via SpiderClaw ZTA-SR, making memory isolation a dimension of the Nucleus governance chain.',
+    claims: ['MSOV.1 — partition grant sealing (base + size + permissions)', 'MSOV.2 — revoke attestation with cause code + parent TSOV tag', 'MSOV.3 — task-chain binding (MSOV receipt bound to TSOV head)', 'MSOV.4 — SpiderClaw ZTA-SR governance bridge'],
   },
   {
     pcm: 'PCM-CCCCXXXIV', id: 'TPRF-CR', gp: 'GP-#547', patent: PATENT_547,
     icon: Timer, color: CYAN, border: 'border-cyan-400/30', bg: 'bg-cyan-400/5',
     title: 'Temporal Proof Receipt',
-    subtitle: 'WCET determinism sealed per task per epoch — violations are evidence events, not silent drops; extends ZeroClaw GPC-CR into temporal governance and closes the Quadradisic loop',
-    what: 'The ag^RTOSTemporalHook API measures every task execution interval against its statically-declared WCET bound. Start and end timestamps (hardware cycle counter), declared bound, and measured delta are sealed into a SHA-384 tag. Over-budget executions produce TPRF_VIOLATION records with overage delta and task ID. Per-epoch scheduling summaries aggregate N-task TPRF tags into a single TPRF root. TPRF-CR enters the QGOV-CR Quadradisic root via ZeroClaw GPC-CR — closing the loop from C2 provenance through scheduling determinism.',
-    claims: ['TPRF.1 — WCET measurement seal (start/end timestamps + declared bound)', 'TPRF.2 — violation receipt (over-budget → TPRF_VIOLATION with delta + task ID)', 'TPRF.3 — N-task epoch scheduling proof composition into TPRF root', 'TPRF.4 — ZeroClaw GPC-CR governance bridge'],
+    subtitle: 'WCET determinism sealed per task per epoch — violations are evidence events, not silent drops; extends SpiderClaw GPC-CR into temporal governance and closes the Quadradisic loop',
+    what: 'The ag^RTOSTemporalHook API measures every task execution interval against its statically-declared WCET bound. Start and end timestamps (hardware cycle counter), declared bound, and measured delta are sealed into a SHA-384 tag. Over-budget executions produce TPRF_VIOLATION records with overage delta and task ID. Per-epoch scheduling summaries aggregate N-task TPRF tags into a single TPRF root. TPRF-CR enters the QGOV-CR Quadradisic root via SpiderClaw GPC-CR — closing the loop from C2 provenance through scheduling determinism.',
+    claims: ['TPRF.1 — WCET measurement seal (start/end timestamps + declared bound)', 'TPRF.2 — violation receipt (over-budget → TPRF_VIOLATION with delta + task ID)', 'TPRF.3 — N-task epoch scheduling proof composition into TPRF root', 'TPRF.4 — SpiderClaw GPC-CR governance bridge'],
   },
 ];
 
@@ -116,7 +116,7 @@ export default function NucleusAiGovernerRtos() {
 
       {/* ── breadcrumb ── */}
       <div className="border-b border-border bg-card/30 px-6 py-2.5 flex items-center gap-2 text-[13px] font-mono text-muted-foreground">
-        <Link href="/nucleus-zeroclaw-gov" className="hover:text-foreground transition-colors">ZeroClaw Gov Bridge</Link>
+        <Link href="/nucleus-zeroclaw-gov" className="hover:text-foreground transition-colors">SpiderClaw Gov Bridge</Link>
         <ChevronRight className="w-3 h-3" />
         <span style={{ color: VIOLET_MID }}>AIGoverner^RTOS Quadradisic Governer</span>
       </div>
@@ -138,7 +138,7 @@ export default function NucleusAiGovernerRtos() {
               </h1>
               <p className="text-muted-foreground text-sm max-w-2xl">
                 Guardian Posse's four-pillar RTOS governance chain — TSOV · ISRI · MSOV · TPRF —
-                each extending a ZeroClaw FAM-ZC chain head into a distinct RTOS domain,
+                each extending a SpiderClaw FAM-ZC chain head into a distinct RTOS domain,
                 composing into the QGOV-CR Quadradisic root.
               </p>
             </div>
@@ -256,10 +256,10 @@ export default function NucleusAiGovernerRtos() {
         </div>
       </div>
 
-      {/* ── ZeroClaw foundation ── */}
+      {/* ── SpiderClaw foundation ── */}
       <div className="border-t border-border py-10 px-6">
         <div className="container mx-auto max-w-6xl">
-          <h2 className="text-base font-mono uppercase tracking-widest text-muted-foreground mb-5">ZeroClaw FAM-ZC Foundation</h2>
+          <h2 className="text-base font-mono uppercase tracking-widest text-muted-foreground mb-5">SpiderClaw FAM-ZC Foundation</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {[
               { src: 'C2P-CR', dest: 'TSOV-CR', desc: 'C2 provenance → Task Sovereignty' },
@@ -279,10 +279,10 @@ export default function NucleusAiGovernerRtos() {
           </div>
           <div className="mt-4 flex items-center gap-6">
             <Link href="/zeroclaw" className="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-400 hover:text-cyan-300 transition-colors">
-              ZeroClaw C2 Hub <ChevronRight className="w-3 h-3" />
+              SpiderClaw C2 Hub <ChevronRight className="w-3 h-3" />
             </Link>
             <Link href="/nucleus-zeroclaw-gov" className="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-400 hover:text-cyan-300 transition-colors">
-              ZeroClaw Nucleus Bridge <ChevronRight className="w-3 h-3" />
+              SpiderClaw Nucleus Bridge <ChevronRight className="w-3 h-3" />
             </Link>
           </div>
         </div>

@@ -105,7 +105,7 @@ const AGENTS = [
     name: "Cyber Sentinel",
     role: "OT/IT Cybersecurity Posture",
     description:
-      "CMMC L2 compliance monitoring, SIEM receipt bridge, KEV catalog cross-check, and ZeroClaw platform gap analysis for nuclear OT environments. Feeds directly into NERC CIP evidence packages.",
+      "CMMC L2 compliance monitoring, SIEM receipt bridge, KEV catalog cross-check, and SpiderClaw platform gap analysis for nuclear OT environments. Feeds directly into NERC CIP evidence packages.",
     standard: "CMMC L2 · NIST SP 800-82 Rev 3 · NERC CIP-005",
     status: "active" as const,
     color: "rose",
@@ -144,7 +144,7 @@ const PATENTS = [
 const QUICK_LINKS = [
   { label: "Alignment Hub",      href: "/spiderclaw-agent-hub",   icon: Cpu,        color: "text-emerald-400" },
   { label: "Gov Agent Chain",    href: "/gov-agent-chain",        icon: Network,    color: "text-violet-400" },
-  { label: "ZeroClaw Posture",   href: "/zeroclaw-compliance",    icon: ShieldCheck,color: "text-primary" },
+  { label: "SpiderClaw Posture",   href: "/zeroclaw-compliance",    icon: ShieldCheck,color: "text-primary" },
   { label: "CMMC Evidence",      href: "/cmmc-evidence",          icon: Shield,     color: "text-primary" },
   { label: "SIEM Bridge",        href: "/siem-bridge",            icon: Zap,        color: "text-secondary" },
   { label: "Chain Builder",      href: "/chain-builder",          icon: GitMerge,   color: "text-sky-400" },

@@ -269,8 +269,8 @@ const CALC_CATEGORIES = [
     label: "Cybersecurity",
     tools: [
       { name: "CISA KEV Catalog",          path: "/kev-catalog",                           icon: Radio },
-      { name: "ZeroClaw Platform Hub",      path: "/zeroclaw-platforms",                    icon: Radio },
-      { name: "ZeroClaw Compliance",       path: "/zeroclaw-compliance",                   icon: ShieldAlert },
+      { name: "SpiderClaw Platform Hub",      path: "/zeroclaw-platforms",                    icon: Radio },
+      { name: "SpiderClaw Compliance",       path: "/zeroclaw-compliance",                   icon: ShieldAlert },
       { name: "CMMC L2 Evidence Hub",      path: "/cmmc-evidence",                         icon: ShieldCheck },
       { name: "CMMC Posture Monitor",      path: "/cmmc-monitor",                          icon: Activity },
       { name: "SIEM Receipt Bridge",       path: "/siem-bridge",                           icon: Zap },
@@ -456,8 +456,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       label: "Nuclear Cyberstack",
       color: "amber",
       items: [
-        { name: "ZeroClaw Platform Hub",  path: "/zeroclaw-platforms",       icon: Radio },
-        { name: "ZeroClaw Compliance",    path: "/zeroclaw-compliance",      icon: ShieldAlert },
+        { name: "SpiderClaw Platform Hub",  path: "/zeroclaw-platforms",       icon: Radio },
+        { name: "SpiderClaw Compliance",    path: "/zeroclaw-compliance",      icon: ShieldAlert },
         { name: "CMMC L2 Evidence Hub",   path: "/cmmc-evidence",            icon: ShieldCheck },
         { name: "CMMC Posture Monitor",   path: "/cmmc-monitor",             icon: Activity },
         { name: "SIEM Receipt Bridge",    path: "/siem-bridge",              icon: Zap },

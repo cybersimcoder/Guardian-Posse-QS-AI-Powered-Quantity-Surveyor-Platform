@@ -90,7 +90,7 @@ const RESTRICTIONS = [
     icon: AlertTriangle,
     severity: "restricted",
     title: "No unauthorized trademark use",
-    body: 'The White-Label Partner shall not use the Guardian Posse™, SpiderClaw™, AIGoverner™, ZeroClaw™, VeriGate™, or Nucleus trademarks in external marketing, press releases, investor materials, or regulatory filings without prior written approval, except as required for accurate attribution in technical documentation. The phrase "powered by Guardian Posse" requires written pre-approval.',
+    body: 'The White-Label Partner shall not use the Guardian Posse™, SpiderClaw™, AIGoverner™, SpiderClaw™, VeriGate™, or Nucleus trademarks in external marketing, press releases, investor materials, or regulatory filings without prior written approval, except as required for accurate attribution in technical documentation. The phrase "powered by Guardian Posse" requires written pre-approval.',
   },
   {
     icon: AlertTriangle,

@@ -208,7 +208,7 @@ const DOMAINS: Domain[] = [
         title: "Identify unauthorized use",
         summary: "Identify unauthorized use of the information system.",
         spiderAuto: true,
-        autoNote: "Anomalous-access pattern detection via ZeroClaw behavioral baseline.",
+        autoNote: "Anomalous-access pattern detection via SpiderClaw behavioral baseline.",
         gpReceipt: "L1SI-CR · GP-#1060",
       },
     ],
@@ -552,7 +552,7 @@ export default function CmmcL1Readiness() {
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-3">
-              Export this gap list to ZeroClaw → ZC-PLAN-CR generates your POAM, ZC-AUT-CR signs the self-attestation snapshot for SPRS upload.
+              Export this gap list to SpiderClaw → ZC-PLAN-CR generates your POAM, ZC-AUT-CR signs the self-attestation snapshot for SPRS upload.
             </p>
           </div>
         </section>

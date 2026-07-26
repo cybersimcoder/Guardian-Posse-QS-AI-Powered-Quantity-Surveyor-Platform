@@ -84,7 +84,7 @@ const BR_INNOVATIONS = [
     title:'National Bridge Inventory Rating Sync Receipt',
     standard:'FHWA NBIS · 23 CFR Part 650 Subpart C',
     desc:'Bridge condition rating (0–9 NBI scale), element inspection findings, and fracture-critical member status co-bound with the inspector\'s sensor readings in a sync receipt per inspection cycle. FHWA\'s National Bridge Inspection Standards require inspections every 24 months. States self-report condition ratings into the National Bridge Inventory. A bridge rated 4 (poor condition, action required) rather than 3 (serious condition, immediate action) determines whether FHWA triggers a mandatory review. The NBI-SR co-binds the rating event with SHM sensor data — the rating cannot be changed post-hoc without breaking the chain.',
-    ext:'Extends ZeroClaw TIA-CR attestation pattern (GP-#140)',
+    ext:'Extends SpiderClaw TIA-CR attestation pattern (GP-#140)',
     color:'text-amber-400', border:'border-amber-500/30', bg:'bg-amber-500/6',
     icon:<Navigation className="w-5 h-5"/>,
   },

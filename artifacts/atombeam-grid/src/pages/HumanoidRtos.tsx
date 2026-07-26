@@ -230,11 +230,11 @@ const DOMAINS: Domain[] = [
         tradeoffs: 'Conditional posture — not a default deliverable. Requires customer-specific written validation. Green Hills toolchain and license required.',
         famHrBridge: [
           { gp: 'GP-#141', code: 'RoE-BR',  note: 'Rules-of-Engagement Bridge is architecturally critical for defense robots. RoE constraints (ROE card, threat classification, engagement authority) are cryptographically bound to the actuation receipt chain.', seal: 'Built' },
-          { gp: 'GP-#143', code: 'GPC-CR',  note: 'ZeroClaw cyber chain bridges to physical actuation chain via GPC-CR. In a contested cyber environment, a detected intrusion immediately generates a compliance receipt before any actuation response.', seal: 'Built' },
+          { gp: 'GP-#143', code: 'GPC-CR',  note: 'SpiderClaw cyber chain bridges to physical actuation chain via GPC-CR. In a contested cyber environment, a detected intrusion immediately generates a compliance receipt before any actuation response.', seal: 'Built' },
           { gp: 'GP-#159', code: 'ZTA-MR',  note: 'Zero-trust actuation: every actuator command requires a valid ZTA receipt — no implicit trust in any software component, even within the DoD network.', seal: 'Built' },
           { gp: 'GP-#168', code: 'FUA-SR',  note: 'In-field firmware updates to deployed defense robots require FUA-SR chain continuity — ensuring a mission-abort update cannot corrupt the cognitive state of an active system.', seal: 'Proposed' },
         ],
-        note: 'INTEGRITY-178 is the mandatory RTOS choice for defense humanoids operating under classified networks or DAL A avionics-equivalent safety requirements. The EAL 6+ separation kernel directly enforces the ZeroClaw partition boundary that GPC-CR attests.',
+        note: 'INTEGRITY-178 is the mandatory RTOS choice for defense humanoids operating under classified networks or DAL A avionics-equivalent safety requirements. The EAL 6+ separation kernel directly enforces the SpiderClaw partition boundary that GPC-CR attests.',
       },
       {
         id: 'lynxos-defense',

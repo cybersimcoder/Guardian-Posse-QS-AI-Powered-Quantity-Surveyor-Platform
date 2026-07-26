@@ -140,7 +140,7 @@ const NUCLEAR_BRIDGES = [
   { href: "/ot-network-defense",     label: "OT Network Defense",        sub: "NDR-CR · DMZ-CR · EWT-CR · ZEF-CR receipt chain",               color: BLUE },
   { href: "/isa-62443-loop-chain",   label: "ISA-62443 Loop Chain",      sub: "SL-1/SL-2/SL-3 per loop · IEC 62443-3-3 compliance",           color: PURPLE },
   { href: "/nuclear-ai-governance",  label: "Nuclear AI Governance",     sub: "AI inference sealed to NRC license basis",                       color: ORANGE },
-  { href: "/zeroclaw",               label: "ZeroClaw C2 Cyber",         sub: "Zero-Trust Architecture · GP cyber platform mesh",               color: CORAL },
+  { href: "/zeroclaw",               label: "SpiderClaw C2 Cyber",         sub: "Zero-Trust Architecture · GP cyber platform mesh",               color: CORAL },
   { href: "/fips-readiness",         label: "FIPS 140-3 Readiness",      sub: "Cryptographic module validation for OT environments",            color: AMBER },
   { href: "/nuclear-cap",            label: "Nuclear CAP",               sub: "Corrective action program — condition reports bound to receipts", color: LIME },
   { href: "/sil-functional-safety",  label: "SIL Functional Safety",     sub: "SIF loop receipts for nuclear safety-grade I&C",                 color: T },

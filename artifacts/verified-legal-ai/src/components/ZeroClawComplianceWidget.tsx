@@ -50,7 +50,7 @@ export function ZeroClawComplianceWidget({ compact = false }: { compact?: boolea
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/10 bg-cyan-950/20">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-          <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-cyan-400">ZeroClaw Active</span>
+          <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-cyan-400">SpiderClaw Active</span>
           <span className={`w-1.5 h-1.5 rounded-full ${online ? "bg-emerald-400 animate-pulse" : "bg-amber-400"}`} />
           {online ? <Wifi className="w-3 h-3 text-emerald-400/60" /> : <WifiOff className="w-3 h-3 text-amber-400/60" />}
         </div>

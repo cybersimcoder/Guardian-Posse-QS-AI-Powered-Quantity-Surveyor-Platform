@@ -94,7 +94,7 @@ const RE_INNOVATIONS = [
     title:'Gimbal Actuator CRTA Receipt',
     standard:'FAA 14 CFR §417 · NASA-STD-8739.8',
     desc:'Gimbal angle (pitch/yaw), hydraulic actuator force, and TVC (thrust vector control) command sealed per cycle before actuation. A TVC command injection that steers an engine off-nominal diverges the GMB-CR tag before the vehicle responds — the receipt proves what the flight computer commanded versus what the actuator executed, without relying on the flight computer\'s own event log.',
-    ext:'Extends ZeroClaw C2P-CR command authorization (GP-#138)',
+    ext:'Extends SpiderClaw C2P-CR command authorization (GP-#138)',
     color:'text-amber-400', border:'border-amber-500/30', bg:'bg-amber-500/6',
     icon:<Crosshair className="w-5 h-5"/>,
   },
@@ -298,7 +298,7 @@ const COMPLIANCE_ROWS = [
 
 const CHAIN_BRIDGES = [
   { from:'FAM-RE CCR + TPR + GMB + MIX', to:'FLT-BR · GP-#184', desc:'Four combustion receipt families fused into a unified Flight Record Bridge Receipt per wear epoch. bridgeHash = sha256(ccrRoot ∥ tprRoot ∥ gmbRoot ∥ mixRoot ∥ wearEpoch). 33 Raptor engines × one FLT-BR each = adversarially verifiable booster flight record. FAA 14 CFR Part 460 mishap investigation evidence without relying on the lossy telemetry downlink.', color:'border-rose-500/30 text-rose-400' },
-  { from:'FAM-RE GMB-CR + ZeroClaw C2P-CR', to:'TVC Command Chain', desc:'Gimbal actuator receipts use the same ZeroClaw command authorization pattern — a TVC command injection changes the GMB-CR tag before the vehicle responds. The receipt proves what the flight computer commanded versus what the actuator executed, without depending on the flight computer\'s own event log.', color:'border-amber-500/30 text-amber-400' },
+  { from:'FAM-RE GMB-CR + SpiderClaw C2P-CR', to:'TVC Command Chain', desc:'Gimbal actuator receipts use the same SpiderClaw command authorization pattern — a TVC command injection changes the GMB-CR tag before the vehicle responds. The receipt proves what the flight computer commanded versus what the actuator executed, without depending on the flight computer\'s own event log.', color:'border-amber-500/30 text-amber-400' },
   { from:'FAM-RE FAA-PR #185 + FAM-WD #191 + FAM-SL #197', to:'GPC-CR Cross-Domain', desc:'Guardian Posse Cross-Domain root spans Raptor combustion chain + water deluge chain + propellant loading chain. All three SpaceX operational systems under one GPC receipt per wear epoch — a complete launch event posture from propellant densification through pad water deluge through engine combustion.', color:'border-sky-500/30 text-sky-400' },
 ];
 

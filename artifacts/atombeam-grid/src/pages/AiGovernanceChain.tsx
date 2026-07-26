@@ -88,7 +88,7 @@ const AIG_INNOVATIONS = [
     title:'Model Version Registry Sync Receipt',
     standard:'EU AI Act Article 72 · NYC Local Law 144',
     desc:'Model artifact SHA-256, ONNX export hash, deployment timestamp, and environment configuration hash co-bound in a sync receipt per model deployment event. NYC Local Law 144 (effective 2023) requires employers using automated employment decision tools to conduct bias audits by an "independent" auditor. The independent auditor tests a model the employer provides for testing. There is no adversarially verifiable chain confirming the model provided for audit matches the model deployed in production hiring decisions. The MVR-SR binds artifact hash to deployment event at registry write time.',
-    ext:'Extends ZeroClaw GPC-CR deployment attestation (GP-#143)',
+    ext:'Extends SpiderClaw GPC-CR deployment attestation (GP-#143)',
     color:'text-purple-400', border:'border-purple-500/50', bg:'bg-purple-500/12',
     icon:<Activity className="w-5 h-5"/>,
   },

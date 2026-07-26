@@ -391,7 +391,7 @@ export default function AiGovernerGovernance() {
           <div className="flex items-center gap-3">
             <Shield className="w-4 h-4" style={{ color: VIOLET }} />
             <span className="text-sm text-muted-foreground">
-              AI Governer Governance Layer — evidence sealed at SHA-384. Receipts chained via ZeroClaw PCM.
+              AI Governer Governance Layer — evidence sealed at SHA-384. Receipts chained via SpiderClaw PCM.
             </span>
           </div>
           <div className="flex gap-3">

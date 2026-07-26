@@ -170,7 +170,7 @@ export default function CmmcC3pao() {
             { label:'CMMC Readiness Map',    href:'/cmmc',              sub:'110-practice evidence map', color:'text-violet-400' },
             { label:'Federal ATO Package',   href:'/fed-ato-package',   sub:'FedRAMP/FISMA compression', color:'text-orange-400' },
             { label:'SpiderClaw™',           href:'/spiderclaw',        sub:'C3-SC-CR topology source',  color:'text-red-400'    },
-            { label:'ZeroClaw™',             href:'/zeroclaw',          sub:'AU domain evidence source', color:'text-cyan-400'   },
+            { label:'SpiderClaw™',             href:'/zeroclaw',          sub:'AU domain evidence source', color:'text-cyan-400'   },
           ].map(b => (
             <a key={b.label} href={b.href} className="flex items-center justify-between rounded-xl border border-border/30 p-4 hover:bg-muted/10 transition-colors group">
               <div>

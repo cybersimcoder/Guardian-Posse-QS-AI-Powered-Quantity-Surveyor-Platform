@@ -1,10 +1,10 @@
 /**
  * TrainZeroClawModal — guardian-qs
  *
- * Submit compliance training documentation for ZeroClaw.
+ * Submit compliance training documentation for SpiderClaw.
  * Covers CUI, platform regs, Legal AI regs, Talent Scout regs, and all
  * vertical-specific standards. Each submission creates a PCM receipt
- * bound into the ZeroClaw training chain.
+ * bound into the SpiderClaw training chain.
  */
 
 import { useState, useEffect } from "react";
@@ -179,7 +179,7 @@ export function TrainZeroClawModal({ onClose, defaultVertical, defaultCategory, 
               <ShieldCheck className="w-4 h-4 text-cyan-400" />
             </div>
             <div>
-              <div className="text-sm font-bold text-cyan-400">Train ZeroClaw</div>
+              <div className="text-sm font-bold text-cyan-400">Train SpiderClaw</div>
               <div className="text-[10px] font-mono text-muted-foreground/70">FAM-ZC · Compliance Training Hub · GP-#138–#143</div>
             </div>
           </div>
@@ -422,7 +422,7 @@ export function TrainZeroClawModal({ onClose, defaultVertical, defaultCategory, 
                 </button>
 
                 <p className="text-[10px] font-mono text-muted-foreground/40 text-center leading-relaxed">
-                  Each submission creates a tamper-evident PCM receipt bound into the ZeroClaw training chain.
+                  Each submission creates a tamper-evident PCM receipt bound into the SpiderClaw training chain.
                   Marking CUI ensures this document is handled per FAR 52.204-21 / DFARS 252.204-7012.
                 </p>
               </motion.div>

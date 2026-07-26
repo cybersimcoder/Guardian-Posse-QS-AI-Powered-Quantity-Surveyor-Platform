@@ -79,7 +79,7 @@ const STEPS = [
   {
     n: "3",
     title: "Evidence generates itself",
-    body: "Every scan produces timestamped, HMAC-signed receipts. Gaps feed directly into ZeroClaw's POAM engine. Your self-attestation package is ready on demand.",
+    body: "Every scan produces timestamped, HMAC-signed receipts. Gaps feed directly into SpiderClaw's POAM engine. Your self-attestation package is ready on demand.",
     icon: FileText,
   },
 ];
@@ -88,7 +88,7 @@ const FEATURES = [
   { icon: Lock,       title: "100% local — no cloud",      body: "SpiderClaw runs entirely on your hardware. No data leaves your network. Air-gap safe." },
   { icon: Bot,        title: "Continuous, not point-in-time", body: "Runs on a cron schedule. Your posture is always current — not a snapshot from 6 months ago." },
   { icon: Zap,        title: "HMAC-signed evidence",        body: "Every evidence record is cryptographically bound with HMAC-SHA256. Tamper-evident by default." },
-  { icon: Activity,   title: "ZeroClaw POAM bridge",        body: "Gaps pipe directly into ZeroClaw's ZC-GAP-CR pipeline — POAM lines generated automatically." },
+  { icon: Activity,   title: "SpiderClaw POAM bridge",        body: "Gaps pipe directly into SpiderClaw's ZC-GAP-CR pipeline — POAM lines generated automatically." },
   { icon: ShieldCheck, title: "Multi-profile in one install", body: "CMMC L1 + SOC 2 from a single agent. Add profiles as your client base grows." },
   { icon: BarChart3,  title: "SPRS-ready export",           body: "CMMC L1 evidence formatted for the SPRS self-attestation upload. No reformatting required." },
 ];
@@ -161,7 +161,7 @@ export default function GetSpiderclaw() {
           <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed mb-4">
             SpiderClaw is a <strong className="text-foreground">local agent</strong> that runs on your own hardware.
             It continuously monitors your CMMC L1 and SOC 2 posture, generates
-            cryptographically signed evidence, and feeds gaps into ZeroClaw's POAM engine —
+            cryptographically signed evidence, and feeds gaps into SpiderClaw's POAM engine —
             with zero cloud dependency.
           </p>
           <p className="text-muted-foreground max-w-2xl leading-relaxed mb-10">

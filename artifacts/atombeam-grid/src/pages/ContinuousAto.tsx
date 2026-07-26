@@ -51,7 +51,7 @@ interface AuthLane {
 
 const LANE_CONFIG = [
   { id:'ssp',  artifact:'System Security Plan',    receiptType:'SC-DOC-CR',  control:'PL-2',  desc:'Auto-generated SSP sections from governance web state — every section hash-bound to the chain epoch that produced it.',                          color:'text-violet-400', borderColor:'border-violet-500/30', bgColor:'bg-violet-500/6',  icon: <FileText className="w-4 h-4" />, intervalMs: 7000  },
-  { id:'sar',  artifact:'Security Assessment Report', receiptType:'ZC-AUT-CR', control:'CA-2',  desc:'ZeroClaw audit bundle covers every hop, every session, every threat intel ingestion — packaged as a machine-verifiable SAR.',                  color:'text-cyan-400',   borderColor:'border-cyan-500/30',   bgColor:'bg-cyan-500/6',    icon: <Activity  className="w-4 h-4" />, intervalMs: 9000  },
+  { id:'sar',  artifact:'Security Assessment Report', receiptType:'ZC-AUT-CR', control:'CA-2',  desc:'SpiderClaw audit bundle covers every hop, every session, every threat intel ingestion — packaged as a machine-verifiable SAR.',                  color:'text-cyan-400',   borderColor:'border-cyan-500/30',   bgColor:'bg-cyan-500/6',    icon: <Activity  className="w-4 h-4" />, intervalMs: 9000  },
   { id:'poam', artifact:'Plan of Action & Milestones', receiptType:'SC-POAM-CR', control:'CA-5', desc:'Receipt-driven POAM — every item derived from a governance finding. No item exists without a traceable receipt. Milestones are themselves receipts.', color:'text-orange-400', borderColor:'border-orange-500/30', bgColor:'bg-orange-500/6',  icon: <AlertCircle className="w-4 h-4" />, intervalMs: 11000 },
   { id:'ctrl', artifact:'Security Controls (800-53)', receiptType:'CA-SC-CR',  control:'CA-7',  desc:'Per-control evidence from the receipt chain — each control maps to specific receipt types. Satisfaction verdict updates every epoch automatically.', color:'text-emerald-400',borderColor:'border-emerald-500/30',bgColor:'bg-emerald-500/6', icon: <ShieldCheck className="w-4 h-4" />, intervalMs: 6000  },
 ];
@@ -524,7 +524,7 @@ export default function ContinuousAto() {
           {[
             { label: 'AutoReport & POAM Engine', href: '/spiderclaw-autoreport', sub: 'SC-POAM-CR · the POAM driver', color: 'text-orange-400' },
             { label: 'SpiderClaw™',              href: '/spiderclaw',            sub: 'Evidence pipeline foundation', color: 'text-red-400' },
-            { label: 'ZeroClaw™',               href: '/zeroclaw',              sub: 'ZC-AUT-CR · SAR source',       color: 'text-cyan-400' },
+            { label: 'SpiderClaw™',               href: '/zeroclaw',              sub: 'ZC-AUT-CR · SAR source',       color: 'text-cyan-400' },
             { label: 'CMMC Readiness Map',       href: '/cmmc',                  sub: 'Control satisfaction map',     color: 'text-violet-400' },
           ].map(b => (
             <a key={b.label} href={b.href}

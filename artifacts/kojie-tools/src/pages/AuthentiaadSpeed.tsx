@@ -83,7 +83,7 @@ function ArchDiagram() {
         {[
           { icon: Users,     color: "blue",    title: "Student / Instructor", sub: "Uploads document to authentiaad.com", tag: null, ms: null },
           null,
-          { icon: ShieldCheck, color: "emerald", title: "Stage 1 — ZeroClaw Fingerprint Gate", sub: "SHA-256 fingerprint → cache hit = instant return, 0ms AI", tag: "ZCR-SR", ms: "≤ 5ms" },
+          { icon: ShieldCheck, color: "emerald", title: "Stage 1 — SpiderClaw Fingerprint Gate", sub: "SHA-256 fingerprint → cache hit = instant return, 0ms AI", tag: "ZCR-SR", ms: "≤ 5ms" },
           null,
           { icon: Radio,     color: "violet",  title: "Stage 2 — AIGoverner^RTOS Scheduler", sub: "TSOV receipt · priority 8 · prevents queue starvation", tag: "TSOV-CR", ms: "≤ 2ms" },
           null,
@@ -260,7 +260,7 @@ function TabSpeed() {
             </h3>
             <div className="space-y-3">
               {[
-                { label: "Stage 1 — ZeroClaw Fingerprint Gate", ms: result.speedBreakdown?.stage1_zeroclaw_ms ?? 0, color: "bg-emerald-500" },
+                { label: "Stage 1 — SpiderClaw Fingerprint Gate", ms: result.speedBreakdown?.stage1_zeroclaw_ms ?? 0, color: "bg-emerald-500" },
                 { label: "Stage 2 — AIGoverner^RTOS TSOV",      ms: result.speedBreakdown?.stage2_tsov_ms ?? 0,       color: "bg-violet-500" },
                 { label: "Stage 3 — SpiderClaw Local AI",       ms: result.speedBreakdown?.stage3_spiderclaw_ms ?? 0, color: "bg-cyan-500" },
                 ...(result.speedBreakdown?.paraphrase_check_ms ? [{ label: "Gap 2 — Paraphrase Structural Check", ms: result.speedBreakdown.paraphrase_check_ms, color: "bg-orange-500" }] : []),
@@ -275,7 +275,7 @@ function TabSpeed() {
 
           {/* Receipts */}
           <div className="space-y-2">
-            {result.receipts?.zeroclaw        && <ReceiptCard title="ZeroClaw fingerprint" color="text-emerald-400 bg-emerald-950/60 border-emerald-800" receipt={result.receipts.zeroclaw} />}
+            {result.receipts?.zeroclaw        && <ReceiptCard title="SpiderClaw fingerprint" color="text-emerald-400 bg-emerald-950/60 border-emerald-800" receipt={result.receipts.zeroclaw} />}
             {result.receipts?.aigoverner_rtos && <ReceiptCard title="AIGoverner^RTOS TSOV" color="text-violet-400 bg-violet-950/60 border-violet-800"   receipt={result.receipts.aigoverner_rtos} />}
             {result.receipts?.spiderclaw      && <ReceiptCard title="SpiderClaw inference" color="text-cyan-400 bg-cyan-950/60 border-cyan-800"           receipt={result.receipts.spiderclaw} />}
             {result.receipts?.ferpa           && <ReceiptCard title="FERPA boundary proof" color="text-blue-400 bg-blue-950/60 border-blue-800"           receipt={result.receipts.ferpa} />}
@@ -477,7 +477,7 @@ function TabPrompts() {
     <div className="space-y-6">
       <div className="bg-slate-900/40 border border-violet-900/40 rounded-2xl p-5">
         <div className="flex items-center gap-2 mb-2"><BookMarked className="w-4 h-4 text-violet-400" /><span className="text-violet-300 text-sm font-semibold">Gap 3 — Assignment-Prompt Binding Receipt (APB-CR)</span></div>
-        <p className="text-slate-400 text-xs">Catches recycled essays that pass AI detection and plagiarism checks — because they're original human writing, just from a different assignment. ZeroClaw seals the instructor's prompt. SpiderClaw scores whether the submission actually answers it.</p>
+        <p className="text-slate-400 text-xs">Catches recycled essays that pass AI detection and plagiarism checks — because they're original human writing, just from a different assignment. SpiderClaw seals the instructor's prompt. SpiderClaw scores whether the submission actually answers it.</p>
       </div>
 
       {/* Seal prompt */}
@@ -1134,7 +1134,7 @@ export default function AuthentiaadSpeed() {
                 <span className="text-xl font-bold">AuthentiAAD Speed Accelerator</span>
                 <span className="font-mono text-xs text-cyan-400 bg-cyan-950/60 border border-cyan-800 px-2 py-0.5 rounded">VPS³</span>
               </div>
-              <div className="text-slate-400 text-xs">6 gap inventions · ZeroClaw · SpiderClaw · AIGoverner^RTOS · authentiaad.com</div>
+              <div className="text-slate-400 text-xs">6 gap inventions · SpiderClaw · SpiderClaw · AIGoverner^RTOS · authentiaad.com</div>
             </div>
           </div>
         </div>

@@ -207,7 +207,7 @@ const SUBSYSTEMS: Subsystem[] = [
         family: 'FAM-ZC',
         innovation: 'Guardian Posse Cyber Receipt (GPC-CR)',
         gp: 'GP-#143',
-        desc: 'Cross-domain root that bridges cybersecurity chain (ZeroClaw) with physical safety receipts. For humanoids, this closes the gap between a cyber-intrusion event and a physical safety response.',
+        desc: 'Cross-domain root that bridges cybersecurity chain (SpiderClaw) with physical safety receipts. For humanoids, this closes the gap between a cyber-intrusion event and a physical safety response.',
         seal: 'Built',
         extension: 'GPC-CR is a cross-domain bridge. Humanoid physical-layer binding is a proposed extension.',
       },
@@ -354,7 +354,7 @@ const MATRIX_ROWS = [
   { family: 'FAM-S / FAM-T', domain: 'Codec + CRTA core', subsystems: ['Locomotion', 'Perception'], built: 3, proposed: 0 },
   { family: 'FAM-V / FAM-X', domain: 'Prod bridge + power', subsystems: ['Power', 'Telemetry'], built: 3, proposed: 0 },
   { family: 'FAM-MD', domain: 'Medical device ZTA', subsystems: ['Safety'], built: 1, proposed: 0 },
-  { family: 'FAM-ZC', domain: 'ZeroClaw cyber', subsystems: ['Safety'], built: 2, proposed: 0 },
+  { family: 'FAM-ZC', domain: 'SpiderClaw cyber', subsystems: ['Safety'], built: 2, proposed: 0 },
   { family: 'Nucleus (PCM-XV, XXXVII, XIX, XXII, XXIII)', domain: 'On-board AI + telemetry', subsystems: ['Cognition', 'Telemetry'], built: 5, proposed: 0 },
 ];
 

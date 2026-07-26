@@ -718,7 +718,7 @@ const ZC_REPORT_INVENTIONS = [
     gp: 'GP-#144', code: 'ZC-GAP-CR', pcm: 'PCM-CLIV',
     title: 'Zero Trust Gap Analysis Report',
     standard: 'NIST SP 800-207 §6 · NIST SP 800-53 CA-7 · CMMC L2 CA.L2-3.12.3',
-    desc: 'ZeroClaw continuously scans ZTA-SR receipts and auto-generates gap findings — unanchored assets, stale micro-segmentation, missing hop attestations. Each gap is a sealed ZC-GAP-CR receipt feeding directly into SC-POAM-CR.',
+    desc: 'SpiderClaw continuously scans ZTA-SR receipts and auto-generates gap findings — unanchored assets, stale micro-segmentation, missing hop attestations. Each gap is a sealed ZC-GAP-CR receipt feeding directly into SC-POAM-CR.',
     color: 'text-amber-400', border: 'border-amber-500/30', bg: 'bg-amber-500/5',
     hex: '#fbbf24',
     icon: <Search className="w-4 h-4" />,
@@ -736,7 +736,7 @@ const ZC_REPORT_INVENTIONS = [
     gp: 'GP-#146', code: 'ZC-AUT-CR', pcm: 'PCM-CLVI',
     title: 'Zero Trust Audit Trail Export',
     standard: 'NIST SP 800-53 AU-9 · FISMA § 3544 · CMMC L2 AU.L2-3.3.2',
-    desc: 'Packages the complete ZeroClaw audit trail (C2P/ZCR/TIA/RoE/ZTA/GPC epochs) into a signed audit bundle. Human-readable report + machine-verifiable receipt chain. No Nucleus access required for auditor verification.',
+    desc: 'Packages the complete SpiderClaw audit trail (C2P/ZCR/TIA/RoE/ZTA/GPC epochs) into a signed audit bundle. Human-readable report + machine-verifiable receipt chain. No Nucleus access required for auditor verification.',
     color: 'text-cyan-400', border: 'border-cyan-500/30', bg: 'bg-cyan-500/5',
     hex: '#22d3ee',
     icon: <Archive className="w-4 h-4" />,
@@ -775,7 +775,7 @@ export default function SpiderClawAutoReport() {
           </h1>
           <p className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             Governance receipts drive the full automation pipeline — calculators seal their outputs,
-            artifacts are content-addressed, ZeroClaw scans for gaps, and broken threads
+            artifacts are content-addressed, SpiderClaw scans for gaps, and broken threads
             auto-generate NIST CA-5 POAMs. No manual documentation step.
           </p>
           {/* Receipt codes */}
@@ -873,11 +873,11 @@ export default function SpiderClawAutoReport() {
         </motion.div>
       </section>
 
-      {/* ZeroClaw Reporting Inventions */}
+      {/* SpiderClaw Reporting Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
           <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-ZC Extended</p>
-          <h2 className="text-2xl font-bold">ZeroClaw Gap & Audit Inventions</h2>
+          <h2 className="text-2xl font-bold">SpiderClaw Gap & Audit Inventions</h2>
           <p className="text-sm text-muted-foreground mt-1">GP-#144–#146 · PCM-CLIV–CLVI</p>
         </div>
         <motion.div
@@ -940,7 +940,7 @@ export default function SpiderClawAutoReport() {
               from: 'ZTA-SR epochs',
               to: 'ZC-GAP-CR',
               color: 'border-amber-500/30 bg-amber-500/5',
-              desc: 'ZeroClaw scans every micro-segmentation attestation per epoch. Missing or stale ZTA-SR receipts produce ZC-GAP-CR findings. Gap findings are sealed and chain-linked — no finding is undated or unsigned.',
+              desc: 'SpiderClaw scans every micro-segmentation attestation per epoch. Missing or stale ZTA-SR receipts produce ZC-GAP-CR findings. Gap findings are sealed and chain-linked — no finding is undated or unsigned.',
             },
             {
               from: 'ZC-GAP-CR + SCWV-CR + SC-ART-CR',
@@ -966,7 +966,7 @@ export default function SpiderClawAutoReport() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
             { label: 'SpiderClaw™', href: '/spiderclaw', sub: 'FAM-SW core · 9 inventions', color: 'text-orange-400' },
-            { label: 'ZeroClaw™',   href: '/zeroclaw',   sub: 'FAM-ZC core · 9 inventions', color: 'text-cyan-400' },
+            { label: 'SpiderClaw™',   href: '/zeroclaw',   sub: 'FAM-ZC core · 9 inventions', color: 'text-cyan-400' },
             { label: 'Field Topology', href: '/nucleus-field-topology', sub: 'Live VPS deployment map', color: 'text-violet-400' },
           ].map(b => (
             <a key={b.label} href={b.href}

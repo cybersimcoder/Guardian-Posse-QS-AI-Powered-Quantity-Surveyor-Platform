@@ -437,7 +437,7 @@ const PRACTICE_FAMILIES: PracticeFamily[] = [
       { id:"3.3.2", name:"Trace actions of individual users to those users", status:"met", gp:"actor field on every audit record; Clerk session binding in auditMiddleware; CRTA chain seals actor identity per event — full user traceability without content exposure" },
       { id:"3.3.3", name:"Review and update logged events", status:"met", gp:"GP-POL-009 IR plan + GP-POL-013 BCP formally document the audit review schedule: Security Officer reviews HMAC-keyed audit chain monthly; event category additions are approved at quarterly BCP tabletop exercise per GP-POL-013 §4.2; OCC-AU chain-root seals the current event inventory — review cadence is cryptographically evidenced via MERC-CR (GP-#887) governance receipt" },
       { id:"3.3.4", name:"Alert on audit logging process failure", status:"met", gp:"SpiderClaw SCWV-CR provides dedicated real-time alerting on audit-chain integrity failures — HMAC-keyed chain break creates an immediately-detectable gap; CRTA epoch gap is an automatic chain-level alarm signal; MEFR-CR (GP-#890) seals the continuous monitoring feedback receipt confirming that monitoring is active and alerting is operational; GP-POL-009 IR plan defines response procedures for audit log failures including escalation and POAM creation" },
-      { id:"3.3.5", name:"Correlate audit records for investigation and response", status:"partial", gp:"HMAC-keyed audit chain binds all events to actor + timestamp + session; CRTA epoch tags enable cross-event correlation by session; ZeroClaw POAM correlates SCWV-CR alerts with audit records for investigation — SIEM integration is the active roadmap item" },
+      { id:"3.3.5", name:"Correlate audit records for investigation and response", status:"partial", gp:"HMAC-keyed audit chain binds all events to actor + timestamp + session; CRTA epoch tags enable cross-event correlation by session; SpiderClaw POAM correlates SCWV-CR alerts with audit records for investigation — SIEM integration is the active roadmap item" },
       { id:"3.3.6", name:"Provide audit report generation to support analysis", status:"partial", gp:"OSCAL export (gen:oscal), CMMC Evidence Hub 110-practice export, /api/audit/log endpoint + Compliance Hub posture export — structured audit reports generatable on demand" },
       { id:"3.3.7", name:"Synchronize internal clocks with an authoritative source", status:"partial", gp:"Cloud provider NTP synchronization inherited (CSP SOC 2 Type II covers AU-8); CRTA epoch timestamps are cloud-provider-synchronized; GP-POL-007 CSP inheritance documents this control; formal NTP policy document is the completion item" },
       { id:"3.3.8", name:"Protect audit information from unauthorized access, modification, deletion", status:"met", gp:"HMAC-keyed audit origin + VeriGate hash-chain tamper detection + Clerk RBAC admin gate — unauthorized modification is cryptographically chain-detectable" },
@@ -477,8 +477,8 @@ const PRACTICE_FAMILIES: PracticeFamily[] = [
   {
     code: "IR", name: "Incident Response",
     practices: [
-      { id:"3.6.1", name:"Establish operational incident-handling capability", status:"met", gp:"SCIR-CR (GP-#786) emits sealed incident receipt → ZeroClaw ZC-GAP-CR POAM pipeline → Risk Register; VeriGate REJECTED events; /api/incidents endpoint; OCC-IR (GP-#624)" },
-      { id:"3.6.2", name:"Track, document, and report incidents to designated authorities", status:"met", gp:"ZeroClaw POAM pipeline tracks every SCIR-CR incident with owner assignment; HMAC-keyed audit chain provides post-incident forensics; Compliance Hub surfaces open POAM items" },
+      { id:"3.6.1", name:"Establish operational incident-handling capability", status:"met", gp:"SCIR-CR (GP-#786) emits sealed incident receipt → SpiderClaw ZC-GAP-CR POAM pipeline → Risk Register; VeriGate REJECTED events; /api/incidents endpoint; OCC-IR (GP-#624)" },
+      { id:"3.6.2", name:"Track, document, and report incidents to designated authorities", status:"met", gp:"SpiderClaw POAM pipeline tracks every SCIR-CR incident with owner assignment; HMAC-keyed audit chain provides post-incident forensics; Compliance Hub surfaces open POAM items" },
       { id:"3.6.3", name:"Test the organizational incident response capability", status:"partial", gp:"GP-POL-009 mandates quarterly BCP test with MEBP-CR receipt; MEBP-CR (GP-#891) generates tamper-evident test records; GP-POL-010 air-gap DR test requirement: quarterly network-disconnect verification — first test scheduled per GP-POL-009 cadence" },
     ],
   },
@@ -528,9 +528,9 @@ const PRACTICE_FAMILIES: PracticeFamily[] = [
   {
     code: "RA", name: "Risk Assessment",
     practices: [
-      { id:"3.11.1", name:"Periodically assess risk to operations and assets from CUI processing", status:"met", gp:"AI Risk Register (25 platform-specific risks scored by likelihood × impact); Compliance Hub 8-framework posture dashboard; ZeroClaw POAM — formal risk assessment program fully operational" },
+      { id:"3.11.1", name:"Periodically assess risk to operations and assets from CUI processing", status:"met", gp:"AI Risk Register (25 platform-specific risks scored by likelihood × impact); Compliance Hub 8-framework posture dashboard; SpiderClaw POAM — formal risk assessment program fully operational" },
       { id:"3.11.2", name:"Scan for vulnerabilities in systems periodically", status:"met", gp:"SpiderClaw continuous config-drift scanner (SCWV-CR, real-time) + dep-audit CI gate (blocks merge on CVE discovery) + SAST/dataflow validation workflow — continuous vulnerability scanning operational" },
-      { id:"3.11.3", name:"Remediate vulnerabilities in accordance with risk assessments", status:"partial", gp:"ZeroClaw POAM pipeline tracks findings with owner assignment and remediation status; Risk Register links findings to owners — formal remediation SLA documentation in progress" },
+      { id:"3.11.3", name:"Remediate vulnerabilities in accordance with risk assessments", status:"partial", gp:"SpiderClaw POAM pipeline tracks findings with owner assignment and remediation status; Risk Register links findings to owners — formal remediation SLA documentation in progress" },
     ],
   },
   {
@@ -538,8 +538,8 @@ const PRACTICE_FAMILIES: PracticeFamily[] = [
     practices: [
       { id:"3.12.1", name:"Periodically assess security controls to determine effectiveness", status:"met", gp:"SpiderClaw continuous control assessment (SCWV-CR) + Compliance Hub 8-framework posture dashboard + CMMC Evidence Hub 110-practice map + OSCAL export — continuous assessment program operational" },
       { id:"3.12.2", name:"Develop, document, and periodically update system security plans", status:"partial", gp:"DRAFT SSP exists (downloadable); CMMC Evidence Hub serves as machine-readable SSP proxy; C3PAO assessment and org-level adoption still required for full credit" },
-      { id:"3.12.3", name:"Monitor security controls on an ongoing basis", status:"met", gp:"SpiderClaw SCWV-CR provides real-time continuous monitoring of security controls; Compliance Hub posture dashboard; dep-audit CI gate; ZeroClaw POAM — continuous monitoring program operational" },
-      { id:"3.12.4", name:"Develop and update plans of action for unmet requirements", status:"met", gp:"ZeroClaw POAM pipeline (ZC-GAP-CR chain) provides live POA&M with owner assignment, remediation tracking, and CRTA-sealed closure receipts — active POA&M management operational" },
+      { id:"3.12.3", name:"Monitor security controls on an ongoing basis", status:"met", gp:"SpiderClaw SCWV-CR provides real-time continuous monitoring of security controls; Compliance Hub posture dashboard; dep-audit CI gate; SpiderClaw POAM — continuous monitoring program operational" },
+      { id:"3.12.4", name:"Develop and update plans of action for unmet requirements", status:"met", gp:"SpiderClaw POAM pipeline (ZC-GAP-CR chain) provides live POA&M with owner assignment, remediation tracking, and CRTA-sealed closure receipts — active POA&M management operational" },
     ],
   },
   {
@@ -566,13 +566,13 @@ const PRACTICE_FAMILIES: PracticeFamily[] = [
   {
     code: "SI", name: "System & Information Integrity",
     practices: [
-      { id:"3.14.1", name:"Identify, report, and correct system flaws in a timely manner", status:"met", gp:"SpiderClaw SCWV-CR (real-time config-drift detection) + dep-audit CI gate (blocks merge on CVE) + VeriGate flaw detection + ZeroClaw POAM tracks remediation to closure — continuous flaw identification and correction pipeline operational" },
+      { id:"3.14.1", name:"Identify, report, and correct system flaws in a timely manner", status:"met", gp:"SpiderClaw SCWV-CR (real-time config-drift detection) + dep-audit CI gate (blocks merge on CVE) + VeriGate flaw detection + SpiderClaw POAM tracks remediation to closure — continuous flaw identification and correction pipeline operational" },
       { id:"3.14.2", name:"Provide protection from malicious code at appropriate locations", status:"met", gp:"GP-POL-012 SCRM + cloud provider endpoint protection on hosting infrastructure (CSP SOC 2 Type II); code-layer: dep-audit CI gate + SAST scanner block malicious or vulnerable code from entering build pipeline; VeriGate hash gate detects binary tampering at the output layer" },
-      { id:"3.14.3", name:"Monitor security alerts and take action in response", status:"met", gp:"SpiderClaw SCWV-CR real-time config-drift alerts + VeriGate REJECTED events + ZeroClaw auto-POAM initiation + GP-POL-009 IR plan; continuous 24/7 alert pipeline with documented response procedures" },
+      { id:"3.14.3", name:"Monitor security alerts and take action in response", status:"met", gp:"SpiderClaw SCWV-CR real-time config-drift alerts + VeriGate REJECTED events + SpiderClaw auto-POAM initiation + GP-POL-009 IR plan; continuous 24/7 alert pipeline with documented response procedures" },
       { id:"3.14.4", name:"Update malicious code protection when new releases are available", status:"partial", gp:"GP-POL-012 SCRM: dep-audit CI gate runs on every commit against latest NVD CVE database — protection definitions auto-refresh; cloud provider endpoint AV updates automatically (CSP-managed); SpiderClaw SCWV-CR detects drift from approved baseline in real-time" },
       { id:"3.14.5", name:"Perform periodic and real-time scans for malicious files", status:"met", gp:"Dep-audit CI gate per-commit; SAST scanner per-commit; SpiderClaw SCWV-CR detects integrity anomalies via VeriGate hash comparison; GP-POL-009 IR integration for anomaly escalation" },
-      { id:"3.14.6", name:"Monitor systems to detect attacks and indicators of attack", status:"met", gp:"SpiderClaw SCWV-CR monitors all system activity for indicators of attack (real-time) + audit middleware captures every request with actor binding + VeriGate REJECTED events signal integrity anomalies + SCIR-CR triggers ZeroClaw POAM on detection — continuous attack monitoring operational" },
-      { id:"3.14.7", name:"Identify unauthorized use of organizational systems", status:"met", gp:"VeriGate deterministic gate (any non-canonical response is detectable) + HMAC-keyed audit origin (actor on every record) + Clerk session binding + ZeroClaw POAM captures unauthorized-access findings — unauthorized use is cryptographically chain-detectable" },
+      { id:"3.14.6", name:"Monitor systems to detect attacks and indicators of attack", status:"met", gp:"SpiderClaw SCWV-CR monitors all system activity for indicators of attack (real-time) + audit middleware captures every request with actor binding + VeriGate REJECTED events signal integrity anomalies + SCIR-CR triggers SpiderClaw POAM on detection — continuous attack monitoring operational" },
+      { id:"3.14.7", name:"Identify unauthorized use of organizational systems", status:"met", gp:"VeriGate deterministic gate (any non-canonical response is detectable) + HMAC-keyed audit origin (actor on every record) + Clerk session binding + SpiderClaw POAM captures unauthorized-access findings — unauthorized use is cryptographically chain-detectable" },
     ],
   },
 ];

@@ -4503,11 +4503,11 @@ export const PATENT_435: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_436: PatentStatus = { stage: "preparing" };
 
-// ── FAM-ZG · ZeroClaw Governance Bridge (GP-#437–#440, PCM-CCCXXIV–CCCXXVII) ─
+// ── FAM-ZG · SpiderClaw Governance Bridge (GP-#437–#440, PCM-CCCXXIV–CCCXXVII) ─
 
 /**
- * PCM-CCCXXIV · ZCGR-CR — ZeroClaw Governance Root
- * FAM-ZG ZeroClaw Governance Bridge · GP-#437
+ * PCM-CCCXXIV · ZCGR-CR — SpiderClaw Governance Root
+ * FAM-ZG SpiderClaw Governance Bridge · GP-#437
  * FAM-ZC (C2P/ZCR/TIA/RoE-BR/ZTA/GPC, GP-#138–#143) produces a
  * multi-receipt cybersecurity chain: C2 provenance, zero-claw receipt,
  * threat intelligence anchors, Rules of Engagement binding, zero-trust
@@ -4527,7 +4527,7 @@ export const PATENT_437: PatentStatus = { stage: "preparing" };
 
 /**
  * PCM-CCCXXV · ROED-CR — Rules of Engagement Drift Receipt
- * FAM-ZG ZeroClaw Governance Bridge · GP-#438
+ * FAM-ZG SpiderClaw Governance Bridge · GP-#438
  * RoE-BR (PCM-CLI, GP-#141) binds mission Rules of Engagement parameters
  * into a CRTA receipt at mission start. But mission parameters drift —
  * geo-fences shift, engagement thresholds change, escalation authority
@@ -4547,7 +4547,7 @@ export const PATENT_438: PatentStatus = { stage: "preparing" };
 
 /**
  * PCM-CCCXXVI · XDGR-CR — Cross-Domain Governance Root
- * FAM-ZG ZeroClaw Governance Bridge · GP-#439
+ * FAM-ZG SpiderClaw Governance Bridge · GP-#439
  * GPC-CR (PCM-CLIII, GP-#143) is already the cross-domain root bridging
  * FAM-NW (nuclear water wells), FAM-ZC (cybersecurity), and VeriGate
  * (image/video anchor) into one receipt. But GPC-CR exists outside the
@@ -4558,7 +4558,7 @@ export const PATENT_438: PatentStatus = { stage: "preparing" };
  * governance validation: a partner organisation can prove it holds
  * a valid XDGR-CR without disclosing any domain-specific posture.
  * Claims: XDGR.1 GPC-CR binding (nuclear+cyber+VeriGate in authority),
- * XDGR.2 ZCGR-CR binding (full ZeroClaw posture in cross-domain root),
+ * XDGR.2 ZCGR-CR binding (full SpiderClaw posture in cross-domain root),
  * XDGR.3 FGOV-CR peer attestation (cross-domain bilateral governance),
  * XDGR.4 ZKAG-CR disclosure gating (authority without domain reveal).
  * Standards: DoD 5220.22-M · CNSSI 1253 · NIST SP 800-47 · EO 13526.
@@ -4567,7 +4567,7 @@ export const PATENT_439: PatentStatus = { stage: "preparing" };
 
 /**
  * PCM-CCCXXVII · CZSD-CR — Cyber-Zero Sovereignty Declaration
- * FAM-ZG ZeroClaw Governance Bridge · GP-#440
+ * FAM-ZG SpiderClaw Governance Bridge · GP-#440
  * ZCGR-CR, ROED-CR, and XDGR-CR together prove cybersecurity governance
  * across posture, engagement drift, and cross-domain authority. CZSD-CR
  * is the annual cybersecurity governance seal: chains ZCGR-CR root +
@@ -5248,7 +5248,7 @@ export const PATENT_484: PatentStatus = { stage: "preparing" };
  * events — are now first-class dimensions of the Nucleus governance chain.
  * Claims: DRGR.1 Drone/UAS chain head aggregation (swarm/BVLOS/ASEFR/VLDAR/MEZDR/ISR heads),
  * DRGR.2 airspace identity binding (UAS tail + waiver + operator identity in governance root),
- * DRGR.3 FAM-ZC cross-reference (ZeroClaw C2 cyber alignment for drone relay), DRGR.4 GCERT-CR
+ * DRGR.3 FAM-ZC cross-reference (SpiderClaw C2 cyber alignment for drone relay), DRGR.4 GCERT-CR
  * reference path (drone operational evidence in governance chain).
  * Standards: 14 CFR Part 107 · FAA BVLOS ARC · NATO STANAG 4671 · DoD UAS CONOPS.
  */
@@ -5437,7 +5437,7 @@ export const PATENT_500: PatentStatus = { stage: "preparing" };
  * continuous cross-domain governance stream. Any domain gap propagates to the cross-domain root.
  * Claims: XDGR.1 Four-domain root aggregation (DRGR/MRGR/VRGR/ISGR into single cross-domain root),
  * XDGR.2 Cross-domain identity binding (mission ID spanning drone/maritime/VR/ISR in one receipt),
- * XDGR.3 FAM-ZC alignment (ZeroClaw C2 cyber as cross-domain root peer), XDGR.4 GCERT-CR path.
+ * XDGR.3 FAM-ZC alignment (SpiderClaw C2 cyber as cross-domain root peer), XDGR.4 GCERT-CR path.
  * Standards: DoD JADC2 · NATO Allied Joint Publication 3.3 · USCG/FAA/NGA joint ops doctrine.
  */
 export const PATENT_501: PatentStatus = { stage: "preparing" };
@@ -5791,7 +5791,7 @@ export const PATENT_543: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  FAM-QD — AIGoverner^RTOS Quadradisic Governer
-//  Four-pillar RTOS governance framework extending ZeroClaw C2P/ZCR/ZTA/GPC
+//  Four-pillar RTOS governance framework extending SpiderClaw C2P/ZCR/ZTA/GPC
 //  into the scheduler, interrupt, memory, and temporal domains.
 //  GP-#544–#547 · PCM-CCCCXXXI–CCCCXXXIV · 2026-07-18
 // ─────────────────────────────────────────────────────────────────────────────
@@ -5801,13 +5801,13 @@ export const PATENT_543: PatentStatus = { stage: "preparing" };
  * Every RTOS task lifecycle event (create/start/suspend/delete) is sealed into
  * a SHA-384 CRTA receipt chain. Task identity, priority, stack bound, and
  * parent-task hash are bound atomically. This is the first quadrant of the
- * AIGoverner^RTOS Quadradisic Governer framework and extends ZeroClaw C2P-CR
+ * AIGoverner^RTOS Quadradisic Governer framework and extends SpiderClaw C2P-CR
  * into the RTOS scheduler domain — giving every VxWorks-equivalent task
  * an immutable sovereignty receipt from the moment it is spawned.
  * Claims: TSOV.1 Task identity binding (task ID + priority + stack bound →
  * SHA-384 tag), TSOV.2 Lifecycle event sealing (create/start/suspend/delete
  * each sealed in chain order), TSOV.3 Parent-task inheritance (parent TSOV tag
- * bound at child creation, forming a task ancestry chain), TSOV.4 ZeroClaw
+ * bound at child creation, forming a task ancestry chain), TSOV.4 SpiderClaw
  * C2P-CR bridge (task sovereignty root enters AIGoverner Nucleus chain).
  * Standards: DO-178C §6.4 · IEC 61508-3 §7.4.10 · ARINC 653 partition API ·
  * VxWorks taskCreate/taskHookAdd API surface.
@@ -5820,14 +5820,14 @@ export const PATENT_544: PatentStatus = { stage: "preparing" };
  * SHA-384 receipt chain. Vector number, CPU affinity, nesting depth, and
  * WCET execution budget are bound into a minimal tag computed entirely from a
  * pre-allocated static buffer — no heap allocation inside the ISR. Extends
- * ZeroClaw ZCR-SR posture receipts into the interrupt domain as the second
+ * SpiderClaw ZCR-SR posture receipts into the interrupt domain as the second
  * Quadradisic pillar, giving every hardware interrupt an immutable evidence
  * record without violating hard-real-time constraints.
  * Claims: ISRI.1 ISR vector binding (interrupt vector + CPU affinity + nesting
  * depth → SHA-384 tag), ISRI.2 Heap-free receipt (SHA-384 tag computed from
  * pre-allocated static buffer only), ISRI.3 WCET budget attestation (declared
  * execution budget bound at ISR registration; over-budget events produce
- * ISRI_BUDGET_EXCEEDED), ISRI.4 ZeroClaw ZCR-SR bridge (ISR integrity receipt
+ * ISRI_BUDGET_EXCEEDED), ISRI.4 SpiderClaw ZCR-SR bridge (ISR integrity receipt
  * enters governance chain via ISRI root).
  * Standards: DO-178C §6.4 · IEC 61508-3 §7.4.7 · MISRA C:2012 §8 ·
  * VxWorks intConnect/intLock API surface.
@@ -5838,14 +5838,14 @@ export const PATENT_545: PatentStatus = { stage: "preparing" };
  * FAM-QD · GP-#546 · PCM-CCCCXXXIII · MSOV-CR · Memory Sovereignty Receipt
  * MPU/MMU partition boundary attestation per RTOS task and memory region.
  * Every partition grant and revoke event is sealed with SHA-384 into the task
- * sovereignty chain. Extends ZeroClaw ZTA-SR micro-segmentation into RTOS
+ * sovereignty chain. Extends SpiderClaw ZTA-SR micro-segmentation into RTOS
  * memory isolation as the third Quadradisic pillar — bringing zero-trust
  * memory boundaries to any hardware that exposes an MPU/MMU API.
  * Claims: MSOV.1 Partition grant sealing (region base + size + permissions +
  * timestamp → SHA-384 tag), MSOV.2 Revoke attestation (revoke events sealed
  * with cause code and TSOV parent tag), MSOV.3 Task-chain binding (memory
  * sovereignty receipt bound to the task's TSOV chain head at grant time),
- * MSOV.4 ZeroClaw ZTA-SR bridge (memory boundary evidence enters the
+ * MSOV.4 SpiderClaw ZTA-SR bridge (memory boundary evidence enters the
  * AIGoverner Nucleus micro-segmentation governance layer).
  * Standards: ARM TrustZone MPU API · IEC 61508-3 §7.4.10 · CERT C Rule MEM35 ·
  * VxWorks vmContextCreate/vmStateSet API surface.
@@ -5858,14 +5858,14 @@ export const PATENT_546: PatentStatus = { stage: "preparing" };
  * statically declared WCET bound, and the pass/fail result is sealed into the
  * temporal proof chain with SHA-384. Scheduling determinism violations become
  * evidence events in the governance chain — they cannot be silently dropped.
- * Extends ZeroClaw GPC-CR (Governance Proof Chain) into temporal governance as
+ * Extends SpiderClaw GPC-CR (Governance Proof Chain) into temporal governance as
  * the fourth and final Quadradisic pillar; TPRF-CR is the pillar that closes
  * the loop between real-time correctness and compliance chain integrity.
  * Claims: TPRF.1 WCET measurement seal (task start timestamp + end timestamp +
  * declared WCET bound → SHA-384 tag), TPRF.2 Violation receipt (over-budget
  * events sealed with overage delta + task ID as TPRF_VIOLATION evidence),
  * TPRF.3 Scheduling proof composition (N-task per-epoch temporal receipts
- * aggregated into single TPRF root for period-based audit), TPRF.4 ZeroClaw
+ * aggregated into single TPRF root for period-based audit), TPRF.4 SpiderClaw
  * GPC-CR bridge (temporal proof root enters AIGoverner Nucleus governance chain
  * as the temporal-correctness evidence dimension).
  * Standards: DO-178C §6.4 · IEC 62443-4-2 §CR 2.7 · ARINC 653 §2.3 ·
@@ -7143,7 +7143,7 @@ export const PATENT_595: PatentStatus = { stage: "preparing" };
 export const PATENT_596: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// FAM-ZC EXTENDED — ZeroClaw Gap Analysis & Audit Reporting
+// FAM-ZC EXTENDED — SpiderClaw Gap Analysis & Audit Reporting
 // GP-#144–#146  ·  PCM-CLIV–CLVI  ·  Guardian Posse IP
 // Submitted: preparing
 // ─────────────────────────────────────────────────────────────────────────────
@@ -7152,7 +7152,7 @@ export const PATENT_596: PatentStatus = { stage: "preparing" };
  * ZC-GAP-CR — Zero Trust Gap Analysis Report Receipt
  * FAM-ZC · GP-#144 · PCM-CLIV
  *
- * ZeroClaw continuously monitors the zero-trust policy posture across all governed nodes
+ * SpiderClaw continuously monitors the zero-trust policy posture across all governed nodes
  * and auto-generates gap analysis reports identifying unanchored assets, policy violations,
  * stale receipts, and missing micro-segmentation attestations. Each gap report is a
  * ZC-GAP-CR receipt — sealed, chain-linked, and traceable to the specific receipt epoch
@@ -7160,7 +7160,7 @@ export const PATENT_596: PatentStatus = { stage: "preparing" };
  * POAM generation. No gap goes unrecorded; no finding is undated.
  *
  * Claims:
- * ZCGAP.1 — continuous posture scan: ZeroClaw scans all ZTA-SR receipts per epoch and
+ * ZCGAP.1 — continuous posture scan: SpiderClaw scans all ZTA-SR receipts per epoch and
  *            identifies segments with expired or missing attestations
  * ZCGAP.2 — gap receipt: each gap finding is sealed as ZC-GAP-CR receipt binding the
  *            asset ID, missing attestation type, and detection epoch
@@ -7177,7 +7177,7 @@ export const PATENT_144: PatentStatus = { stage: "preparing" };
  * ZC-PLAN-CR — Zero Trust POAM Planning Receipt
  * FAM-ZC · GP-#145 · PCM-CLV
  *
- * ZeroClaw maps each ZC-GAP-CR gap finding to a structured POAM line item with
+ * SpiderClaw maps each ZC-GAP-CR gap finding to a structured POAM line item with
  * risk rating, responsible office (POC), remediation timeline, and milestone definitions.
  * ZC-PLAN-CR is the zero-trust-specific POAM planning receipt — it bridges the gap
  * analysis layer to the SpiderClaw SC-POAM-CR generation layer. Each planning receipt
@@ -7202,12 +7202,12 @@ export const PATENT_145: PatentStatus = { stage: "preparing" };
  * ZC-AUT-CR — Zero Trust Audit Trail Export Receipt
  * FAM-ZC · GP-#146 · PCM-CLVI
  *
- * ZeroClaw packages the complete audit trail (C2P-CR session epochs, ZCR-SR relay
+ * SpiderClaw packages the complete audit trail (C2P-CR session epochs, ZCR-SR relay
  * records, TIA-CR threat feed ingestions, RoE-BR posture snapshots, ZTA-SR hop
  * attestations, GPC-CR cross-domain roots) into a structured audit export — sealed
  * as a ZC-AUT-CR receipt. The export is both human-readable (audit report) and
  * machine-verifiable (receipt chain). Auditors receive a single receipt root that
- * covers every ZeroClaw exchange in the audit window. No log aggregation required;
+ * covers every SpiderClaw exchange in the audit window. No log aggregation required;
  * the receipt chain IS the audit trail.
  *
  * Claims:
@@ -7234,7 +7234,7 @@ export const PATENT_146: PatentStatus = { stage: "preparing" };
  * OPLS-CR — On-Prem Launcher Seal Receipt
  * FAM-OG · GP-#597 · PCM-CCCCLXXXIV
  *
- * A portable cross-platform binary installer distributes SpiderClaw and ZeroClaw
+ * A portable cross-platform binary installer distributes SpiderClaw and SpiderClaw
  * to any target operating system (Linux x86-64/ARM64/RISC-V, macOS Apple Silicon/
  * Intel, Windows x86-64/ARM64) and produces a cryptographic chain-of-custody receipt
  * (OPLS-CR) for the installation event itself. The receipt captures installer hash,
@@ -7261,7 +7261,7 @@ export const PATENT_597: PatentStatus = { stage: "preparing" };
  * OPMC-CR — Offline Model Chain Receipt
  * FAM-OG · GP-#598 · PCM-CCCCLXXXV
  *
- * When SpiderClaw or ZeroClaw operates with a local AI model backend (Ollama,
+ * When SpiderClaw or SpiderClaw operates with a local AI model backend (Ollama,
  * llama.cpp GGUF, LM Studio, vLLM local, Hugging Face Transformers), every model
  * invocation is wrapped by the Offline Model Chain governance layer. Before the model
  * response is passed to application logic, the governance layer evaluates the output
@@ -7290,7 +7290,7 @@ export const PATENT_598: PatentStatus = { stage: "preparing" };
  * FAM-OG · GP-#599 · PCM-CCCCLXXXVI
  *
  * In air-gapped deployments where the host has no network access, SpiderClaw and
- * ZeroClaw accumulate governance receipts in a local epoch store. Each epoch is sealed
+ * SpiderClaw accumulate governance receipts in a local epoch store. Each epoch is sealed
  * with an OPAG-CR receipt that records: epoch sequence number, epoch start/end timestamp,
  * receipt count, chain root hash, and an air-gap-status flag. When connectivity is
  * restored, the agent generates a compact epoch bundle (Merkle tree of epoch roots)
@@ -11073,7 +11073,7 @@ export const PATENT_745: PatentStatus = { stage: "preparing" };
 /**
  * PATENT_746 — OPHC: On-Prem Hardware Chain Receipt
  *
- * When SpiderClaw or ZeroClaw deploys on-premises, software
+ * When SpiderClaw or SpiderClaw deploys on-premises, software
  * receipts are not bound to the physical hardware. A VM clone
  * of an air-gapped deployment produces identical software
  * receipts — the hardware boundary is unverifiable from the
@@ -16578,7 +16578,7 @@ export const PATENT_1130: PatentStatus = { stage: "preparing" };
  *
  * A relay architecture for distributing CISA KEV ingest results, control-gap
  * events, and scorecard delta notifications to downstream subscribers (SIEM
- * bridges, CMMC monitors, ZeroClaw compliance nodes) without requiring each
+ * bridges, CMMC monitors, SpiderClaw compliance nodes) without requiring each
  * subscriber to maintain its own CISA connection.  The relay: (1) publishes
  * typed event envelopes over an internal message bus; (2) enforces subscriber
  * authentication via HMAC-signed API-key headers; (3) rate-limits per

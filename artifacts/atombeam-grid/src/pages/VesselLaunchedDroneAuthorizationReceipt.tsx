@@ -131,7 +131,7 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
               ["Issued",  "2026-07-15"],
               ["GP #",    "331"],
               ["PCM",     "CCXVIII"],
-              ["Bridges", "WPR · BvlosChain · ZeroClaw RoE-BR · VRC/SCR · ASEFR"],
+              ["Bridges", "WPR · BvlosChain · SpiderClaw RoE-BR · VRC/SCR · ASEFR"],
             ].map(([k, v]) => (
               <div key={k}><span className="text-muted-foreground/40">{k}: </span><span className="text-foreground/70">{v}</span></div>
             ))}

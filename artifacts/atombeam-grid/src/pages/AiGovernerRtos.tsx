@@ -42,7 +42,7 @@ const PILLARS = [
     pcm: 'PCM-CCCCXXXI',
     title: 'Task Sovereignty',
     subtitle: 'Every task lifecycle event sealed into SHA-384 CRTA chain',
-    zeroclawBridge: 'Extends ZeroClaw C2P-CR into RTOS scheduler domain',
+    zeroclawBridge: 'Extends SpiderClaw C2P-CR into RTOS scheduler domain',
     icon: Cpu,
     color: VIOLET,
     events: ['taskCreate', 'taskStart', 'taskSuspend', 'taskDelete'],
@@ -51,7 +51,7 @@ const PILLARS = [
       'TSOV.1 — task identity binding (ID + priority + stack bound)',
       'TSOV.2 — lifecycle event sealing (create/start/suspend/delete)',
       'TSOV.3 — parent-task ancestry chain inheritance',
-      'TSOV.4 — ZeroClaw C2P-CR governance bridge',
+      'TSOV.4 — SpiderClaw C2P-CR governance bridge',
     ],
   },
   {
@@ -61,7 +61,7 @@ const PILLARS = [
     pcm: 'PCM-CCCCXXXII',
     title: 'ISR Integrity',
     subtitle: 'Interrupt service routines attested with heap-free SHA-384',
-    zeroclawBridge: 'Extends ZeroClaw ZCR-SR into the interrupt domain',
+    zeroclawBridge: 'Extends SpiderClaw ZCR-SR into the interrupt domain',
     icon: Zap,
     color: '#F59E0B',
     events: ['isrRegister', 'isrEntry', 'isrExit', 'wcetCheck'],
@@ -70,7 +70,7 @@ const PILLARS = [
       'ISRI.1 — ISR vector + CPU affinity + nesting depth binding',
       'ISRI.2 — heap-free receipt (static buffer only, no malloc)',
       'ISRI.3 — WCET budget attestation (over-budget = ISRI_BUDGET_EXCEEDED)',
-      'ISRI.4 — ZeroClaw ZCR-SR governance bridge',
+      'ISRI.4 — SpiderClaw ZCR-SR governance bridge',
     ],
   },
   {
@@ -80,7 +80,7 @@ const PILLARS = [
     pcm: 'PCM-CCCCXXXIII',
     title: 'Memory Sovereignty',
     subtitle: 'MPU/MMU partition boundary attestation per task',
-    zeroclawBridge: 'Extends ZeroClaw ZTA-SR micro-segmentation into memory isolation',
+    zeroclawBridge: 'Extends SpiderClaw ZTA-SR micro-segmentation into memory isolation',
     icon: Lock,
     color: '#10B981',
     events: ['partitionGrant', 'regionMap', 'accessCheck', 'partitionRevoke'],
@@ -89,7 +89,7 @@ const PILLARS = [
       'MSOV.1 — partition grant sealing (base + size + permissions)',
       'MSOV.2 — revoke attestation with cause code + parent TSOV tag',
       'MSOV.3 — task-chain binding (MSOV receipt bound to TSOV head)',
-      'MSOV.4 — ZeroClaw ZTA-SR governance bridge',
+      'MSOV.4 — SpiderClaw ZTA-SR governance bridge',
     ],
   },
   {
@@ -99,7 +99,7 @@ const PILLARS = [
     pcm: 'PCM-CCCCXXXIV',
     title: 'Temporal Proof',
     subtitle: 'WCET determinism sealed — violations are evidence events',
-    zeroclawBridge: 'Extends ZeroClaw GPC-CR into temporal governance',
+    zeroclawBridge: 'Extends SpiderClaw GPC-CR into temporal governance',
     icon: Timer,
     color: CYAN,
     events: ['taskStart', 'wcetMeasure', 'schedulerEpoch', 'tprfRoot'],
@@ -108,7 +108,7 @@ const PILLARS = [
       'TPRF.1 — WCET measurement seal (start/end timestamps + declared bound)',
       'TPRF.2 — violation receipt (over-budget events sealed with delta)',
       'TPRF.3 — N-task scheduling proof composition into TPRF root',
-      'TPRF.4 — ZeroClaw GPC-CR governance bridge',
+      'TPRF.4 — SpiderClaw GPC-CR governance bridge',
     ],
   },
 ];
@@ -211,7 +211,7 @@ function PillarCard({ p, idx, patent }: { p: typeof PILLARS[0]; idx: number; pat
           <div className="text-[13px] text-muted-foreground leading-relaxed">{p.subtitle}</div>
         </div>
 
-        {/* ZeroClaw bridge */}
+        {/* SpiderClaw bridge */}
         <div className="text-[13px] font-mono px-2.5 py-1.5 rounded border border-cyan-500/20 bg-cyan-500/5 text-cyan-400">
           ⤷ {p.zeroclawBridge}
         </div>
@@ -357,10 +357,10 @@ function QuadTestbed() {
   );
 }
 
-// ── ZeroClaw foundation ──────────────────────────────────────────────────────
+// ── SpiderClaw foundation ──────────────────────────────────────────────────────
 const ZC_BRIDGES = [
   { src: 'C2P-CR', arrow: 'TSOV-CR', desc: 'C2 Command Provenance → Task Sovereignty' },
-  { src: 'ZCR-SR', arrow: 'ISRI-CR', desc: 'ZeroClaw Posture Receipt → ISR Integrity' },
+  { src: 'ZCR-SR', arrow: 'ISRI-CR', desc: 'SpiderClaw Posture Receipt → ISR Integrity' },
   { src: 'ZTA-SR', arrow: 'MSOV-CR', desc: 'Zero-Trust Micro-seg → Memory Sovereignty' },
   { src: 'GPC-CR', arrow: 'TPRF-CR', desc: 'Governance Proof Chain → Temporal Proof' },
 ];
@@ -412,7 +412,7 @@ export default function AiGovernerRtos() {
             <p className="text-lg text-muted-foreground max-w-2xl mb-8 font-mono leading-relaxed">
               Guardian Posse's four-pillar RTOS governance framework — every task creation,
               interrupt invocation, memory grant, and WCET measurement sealed into a{' '}
-              <span style={{ color: VIOLET }}>SHA-384 ZeroClaw chain</span>, making RTOS
+              <span style={{ color: VIOLET }}>SHA-384 SpiderClaw chain</span>, making RTOS
               correctness a first-class evidence dimension in the AIGoverner Nucleus.
             </p>
 
@@ -421,7 +421,7 @@ export default function AiGovernerRtos() {
               {[
                 { label: 'FAM-QD · 4 Pillars', color: VIOLET },
                 { label: 'SHA-384 Chain', color: VIOLET },
-                { label: 'ZeroClaw Bridge', color: CYAN },
+                { label: 'SpiderClaw Bridge', color: CYAN },
                 { label: 'VxWorks-Compatible Hooks', color: VIOLET_MID },
                 { label: 'DO-178C · IEC 61508', color: '#6b7280' },
               ].map(c => (
@@ -439,7 +439,7 @@ export default function AiGovernerRtos() {
                 FIPS 140-3 Closure
               </Link>
               <Link href="/zeroclaw" className="inline-flex items-center gap-2 px-6 py-3 rounded border font-bold text-sm uppercase tracking-wide transition-all hover:bg-muted" style={{ borderColor: `${CYAN}40`, color: CYAN }}>
-                ZeroClaw Foundation
+                SpiderClaw Foundation
               </Link>
               <Link href="/nucleus-rtos-sdk" className="inline-flex items-center gap-2 px-6 py-3 text-muted-foreground hover:text-foreground font-bold text-sm uppercase tracking-wide underline decoration-border underline-offset-4">
                 Nucleus^RTOS SDK
@@ -470,21 +470,21 @@ export default function AiGovernerRtos() {
                 The Quadradisic Governer replaces silent runtime events with{' '}
                 <span className="text-white">governance receipts</span>. Each of the four{' '}
                 <span style={{ color: VIOLET }}>ag*Hook</span> APIs fires a SHA-384 CRTA
-                chain event that enters the ZeroClaw family and propagates into the
+                chain event that enters the SpiderClaw family and propagates into the
                 AIGoverner Nucleus — making RTOS runtime evidence as auditable as
                 network or AI governance evidence.
               </p>
               <p className="text-muted-foreground leading-relaxed">
                 The name <em style={{ color: VIOLET_MID }}>Quadradisic</em> reflects the
-                four-rooted foundation: four ZeroClaw bridges, four chain families,
+                four-rooted foundation: four SpiderClaw bridges, four chain families,
                 four governance dimensions — task, interrupt, memory, and time — composing
                 into a single <span style={{ color: VIOLET }}>QGOV-CR</span> Quadradisic root.
               </p>
             </div>
 
-            {/* ZeroClaw bridge diagram */}
+            {/* SpiderClaw bridge diagram */}
             <div className="rounded-xl border bg-card/60 p-5" style={{ borderColor: `${VIOLET}25` }}>
-              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">ZeroClaw FAM-ZC → FAM-QD bridge</div>
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">SpiderClaw FAM-ZC → FAM-QD bridge</div>
               <div className="space-y-3">
                 {ZC_BRIDGES.map(b => (
                   <div key={b.src} className="flex items-center gap-3">
@@ -499,7 +499,7 @@ export default function AiGovernerRtos() {
                 <div className="flex items-center gap-2 text-[13px] font-mono">
                   <span className="font-bold" style={{ color: VIOLET }}>QGOV-CR</span>
                   <span className="text-muted-foreground/60">=</span>
-                  <span className="text-muted-foreground">SHA-384(TSOV + ISRI + MSOV + TPRF + ZeroClaw GPC-CR)</span>
+                  <span className="text-muted-foreground">SHA-384(TSOV + ISRI + MSOV + TPRF + SpiderClaw GPC-CR)</span>
                 </div>
                 <div className="text-[13px] font-mono text-muted-foreground/50 mt-1">
                   Quadradisic root enters AIGoverner Nucleus as a first-class evidence dimension
@@ -515,7 +515,7 @@ export default function AiGovernerRtos() {
         <div className="container mx-auto px-6 max-w-7xl">
           <div className="mb-10">
             <h2 className="text-3xl font-bold mb-2">Four Governance Pillars</h2>
-            <p className="text-muted-foreground font-mono text-sm">Each pillar is a distinct invention, a distinct ZeroClaw bridge, and a distinct SHA-384 chain family.</p>
+            <p className="text-muted-foreground font-mono text-sm">Each pillar is a distinct invention, a distinct SpiderClaw bridge, and a distinct SHA-384 chain family.</p>
           </div>
           <div className="grid md:grid-cols-2 gap-5">
             {PILLARS.map((p, i) => (
@@ -665,8 +665,8 @@ export default function AiGovernerRtos() {
           <h2 className="text-xl font-bold mb-6 text-muted-foreground uppercase tracking-widest text-sm font-mono">Related in the AIGoverner Ecosystem</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { label: 'ZeroClaw C2 Cyber', href: '/zeroclaw', color: CYAN, desc: 'The FAM-ZC foundation: C2P/ZCR/TIA/RoE/ZTA/GPC — 6 submitted patents' },
-              { label: 'ZeroClaw Gov Bridge', href: '/nucleus-zeroclaw-gov', color: CYAN, desc: 'Nucleus bridge aggregating all 6 FAM-ZC chain heads' },
+              { label: 'SpiderClaw C2 Cyber', href: '/zeroclaw', color: CYAN, desc: 'The FAM-ZC foundation: C2P/ZCR/TIA/RoE/ZTA/GPC — 6 submitted patents' },
+              { label: 'SpiderClaw Gov Bridge', href: '/nucleus-zeroclaw-gov', color: CYAN, desc: 'Nucleus bridge aggregating all 6 FAM-ZC chain heads' },
               { label: 'Nucleus^RTOS SDK', href: '/nucleus-rtos-sdk', color: '#F2A900', desc: 'RTOS SDK posture and accreditation matrix' },
               { label: 'AIGoverner Hub', href: '/ai-governer', color: VIOLET, desc: 'The complete AIGoverner platform — VeriGate · Nucleus · 163+ chains' },
             ].map(l => (

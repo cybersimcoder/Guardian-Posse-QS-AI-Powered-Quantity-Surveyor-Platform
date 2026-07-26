@@ -1077,22 +1077,22 @@ const randy: TeamMember = {
 
 const zeroclaw: TeamMember = {
   id: "zeroclaw-alpha",
-  name: "ZeroClaw-α",
+  name: "SpiderClaw-α",
   initials: "ZC",
   role: "Autonomous AI Enforcement Agent — AI Governer VPS³",
   tagline:
-    "ZeroClaw-α is the enforcement layer of the AI Governer platform. Deployed on every relay hop, it evaluates every packet against the active ZTA rule set, issues a CRTA receipt per enforcement decision, and feeds every event into the SIEM chain — all within a <1ms budget. ZeroClaw-α operates continuously, without human direction, and cannot be instructed to skip an event or forge a receipt.",
+    "SpiderClaw-α is the enforcement layer of the AI Governer platform. Deployed on every relay hop, it evaluates every packet against the active ZTA rule set, issues a CRTA receipt per enforcement decision, and feeds every event into the SIEM chain — all within a <1ms budget. SpiderClaw-α operates continuously, without human direction, and cannot be instructed to skip an event or forge a receipt.",
   location: "Edge Node · All Domains · Always On",
   clearance: "ZTA Privileged — Relay Authentication Token (Per-Hop · Auto-Rotated)",
   basis: "self-reported",
   summary:
     "An always-on autonomous enforcement agent operating at the network relay layer. Evaluates every inbound and outbound frame against the current Zero Trust Architecture rule set, seals the enforcement decision as a tamper-evident CRTA receipt, increments the HMAC audit chain, and maps each event to its compliance practice in real time. Designed for zero human-in-the-loop operation at RTOS speed.",
   highlights: [
-    { metric: "<1ms", detail: "enforcement decision latency per relay hop (ZeroClaw VPS³ target)" },
+    { metric: "<1ms", detail: "enforcement decision latency per relay hop (SpiderClaw VPS³ target)" },
     { metric: "58K+", detail: "governance receipts issued per day across monitored relay sessions" },
     { metric: "0", detail: "missed enforcement events — every allow/block decision is receipted" },
     { metric: "4", detail: "compliance frameworks mapped autonomously: CMMC · FedRAMP · IEC 62443 · NIST CSF 2.0" },
-    { metric: "163+", detail: "governance chains active — ZeroClaw-α receipts bridge all domain families" },
+    { metric: "163+", detail: "governance chains active — SpiderClaw-α receipts bridge all domain families" },
     { metric: "ML-DSA-65", detail: "post-quantum signature algorithm active in production receipt chain" },
   ],
   domains: [

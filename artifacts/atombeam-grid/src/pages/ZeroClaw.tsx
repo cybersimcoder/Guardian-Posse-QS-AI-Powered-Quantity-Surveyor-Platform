@@ -1,5 +1,5 @@
-// ZeroClaw.tsx
-// Guardian Posse ZeroClaw C2 Relay — PCM Cybersecurity Chain
+// SpiderClaw.tsx
+// Guardian Posse SpiderClaw C2 Relay — PCM Cybersecurity Chain
 // FAM-ZC inventions GP-#138–#143 (submitted 2026-07-07)
 
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -122,9 +122,9 @@ const ZC_INNOVATIONS = [
   },
   {
     id: 'GP-#139', code: 'ZCR-SR', family: 'FAM-ZC',
-    title: 'ZeroClaw Relay Session Receipt',
+    title: 'SpiderClaw Relay Session Receipt',
     standard: 'NIST SP 800-53 SC-8 · NIST SP 800-207 §4',
-    desc: 'HMAC-bound relay session boundary receipt anchoring every ZeroClaw exchange in a session epoch. prevRelayTag is declared before initSession() — each relay hop is cryptographically ordered. No session can be silently injected between two receipted exchanges.',
+    desc: 'HMAC-bound relay session boundary receipt anchoring every SpiderClaw exchange in a session epoch. prevRelayTag is declared before initSession() — each relay hop is cryptographically ordered. No session can be silently injected between two receipted exchanges.',
     ext: 'Extends Nucleus C2 sessionId binding (#14)',
     color: 'text-violet-400', border: 'border-violet-500/30', bg: 'bg-violet-500/6',
     icon: <Radio className="w-5 h-5" />,
@@ -160,7 +160,7 @@ const ZC_INNOVATIONS = [
     id: 'GP-#143', code: 'GPC-CR', family: 'FAM-ZC',
     title: 'Guardian Posse Cross-Domain Chain Receipt',
     standard: 'NIST SP 800-53 SC-16 · CMMC L3 SC.3.187',
-    desc: 'Cross-domain chain bridge fusing the nuclear water wells chain + ZeroClaw C2 chain + VeriGate frame chain under a single Guardian Posse Chain root per epoch. GPC bridgeHash = sha256(nwRoot ∥ zcRoot ∥ vgRoot ∥ wearEpoch). One audit-ready root for every PCM receipt domain.',
+    desc: 'Cross-domain chain bridge fusing the nuclear water wells chain + SpiderClaw C2 chain + VeriGate frame chain under a single Guardian Posse Chain root per epoch. GPC bridgeHash = sha256(nwRoot ∥ zcRoot ∥ vgRoot ∥ wearEpoch). One audit-ready root for every PCM receipt domain.',
     ext: 'Bridges FAM-NW #137 + FAM-ZC #141 + VeriGate',
     color: 'text-sky-400', border: 'border-sky-500/30', bg: 'bg-sky-500/6',
     icon: <GitMerge className="w-5 h-5" />,
@@ -169,7 +169,7 @@ const ZC_INNOVATIONS = [
     id: 'GP-#144', code: 'ZC-GAP-CR', family: 'FAM-ZC',
     title: 'Zero Trust Gap Analysis Report Receipt',
     standard: 'NIST SP 800-207 §6 · NIST SP 800-53 CA-7 · CMMC L2 CA.L2-3.12.3',
-    desc: 'ZeroClaw continuously scans ZTA-SR receipts per epoch and auto-generates gap analysis findings — unanchored assets, expired micro-segmentation attestations, missing hop receipts. Each gap is a sealed ZC-GAP-CR receipt feeding directly into the SC-POAM-CR automated POAM engine.',
+    desc: 'SpiderClaw continuously scans ZTA-SR receipts per epoch and auto-generates gap analysis findings — unanchored assets, expired micro-segmentation attestations, missing hop receipts. Each gap is a sealed ZC-GAP-CR receipt feeding directly into the SC-POAM-CR automated POAM engine.',
     ext: 'Feeds FAM-SW SC-POAM-CR (#572) — no gap goes unrecorded',
     color: 'text-amber-400', border: 'border-amber-500/30', bg: 'bg-amber-500/6',
     icon: <Activity className="w-5 h-5" />,
@@ -187,7 +187,7 @@ const ZC_INNOVATIONS = [
     id: 'GP-#146', code: 'ZC-AUT-CR', family: 'FAM-ZC',
     title: 'Zero Trust Audit Trail Export Receipt',
     standard: 'NIST SP 800-53 AU-9 · FISMA § 3544 · CMMC L2 AU.L2-3.3.2',
-    desc: 'Packages the complete ZeroClaw audit trail (C2P-CR · ZCR-SR · TIA-CR · RoE-BR · ZTA-SR · GPC-CR epochs) into a signed audit bundle sealed as ZC-AUT-CR. Human-readable report + machine-verifiable receipt chain. No Nucleus access required for auditor verification.',
+    desc: 'Packages the complete SpiderClaw audit trail (C2P-CR · ZCR-SR · TIA-CR · RoE-BR · ZTA-SR · GPC-CR epochs) into a signed audit bundle sealed as ZC-AUT-CR. Human-readable report + machine-verifiable receipt chain. No Nucleus access required for auditor verification.',
     ext: 'Full FAM-ZC #138–#143 epoch coverage under one signed root',
     color: 'text-violet-400', border: 'border-violet-500/30', bg: 'bg-violet-500/6',
     icon: <Zap className="w-5 h-5" />,
@@ -284,7 +284,7 @@ function C2ChainDemo() {
             <Activity className="w-3 h-3 animate-pulse" />
             C2P-CR · ZCR-SR · TIA-CR chain · browser-simulated
           </div>
-          <h2 className="text-xl font-bold">ZeroClaw Relay — C2 PCM Chain Demo</h2>
+          <h2 className="text-xl font-bold">SpiderClaw Relay — C2 PCM Chain Demo</h2>
           <p className="text-xs text-muted-foreground mt-1">
             Live C2 packets · Nucleus PCM compression · CRTA receipt per relay hop
           </p>
@@ -328,7 +328,7 @@ function C2ChainDemo() {
           <p className="text-xs font-mono text-cyan-400 break-all mb-3">{sessionTag}</p>
           <div className="space-y-1.5 text-[13px] font-mono">
             {[
-              { k: 'relay',    v: 'ZeroClaw → gpcybersecurity.com',  cls: 'text-cyan-400' },
+              { k: 'relay',    v: 'SpiderClaw → gpcybersecurity.com',  cls: 'text-cyan-400' },
               { k: 'standard', v: 'NIST SP 800-207 §6 · SC-8',        cls: '' },
               { k: 'receipt',  v: 'ZCR-SR · FAM-ZC · GP-#139',        cls: 'text-violet-400' },
               { k: 'status',   v: running ? '● LIVE' : '○ PAUSED',    cls: running ? 'text-emerald-400' : 'text-muted-foreground' },
@@ -381,7 +381,7 @@ function C2ChainDemo() {
             C2P-CR chain log
           </span>
           <span className="text-[13px] font-mono text-muted-foreground/40">
-            PCM compressed · CRTA-sealed · ZeroClaw relay
+            PCM compressed · CRTA-sealed · SpiderClaw relay
           </span>
         </div>
         <div className="max-h-52 overflow-y-auto">
@@ -444,7 +444,7 @@ const CHAIN_BRIDGES = [
   },
   {
     from: 'FAM-NW #137 (nuclear water) + FAM-ZC #141 + VeriGate', to: 'GPC-CR · GP-#143',
-    desc: 'The Guardian Posse Cross-Domain Chain fuses the nuclear water wells chain with the ZeroClaw C2 chain and the VeriGate frame chain under one root per epoch. A single GPC receipt spans the operational domain — water compliance, cyber chain, and frame integrity.',
+    desc: 'The Guardian Posse Cross-Domain Chain fuses the nuclear water wells chain with the SpiderClaw C2 chain and the VeriGate frame chain under one root per epoch. A single GPC receipt spans the operational domain — water compliance, cyber chain, and frame integrity.',
     color: 'border-sky-500/30 text-sky-400',
   },
   {
@@ -494,7 +494,7 @@ function ComplianceTicker() {
 
 // ── Main component ─────────────────────────────────────────────────────────────
 
-export default function ZeroClaw() {
+export default function SpiderClaw() {
   return (
     <div className="min-h-screen bg-background text-foreground">
 
@@ -514,7 +514,7 @@ export default function ZeroClaw() {
             variants={fade} initial="hidden" animate="show" transition={{ delay: 0.08 }}
             className="text-4xl sm:text-6xl font-bold tracking-tight mb-4"
           >
-            ZeroClaw{' '}
+            SpiderClaw{' '}
             <span className="text-cyan-400">C2</span>{' '}
             Cyber Chain
           </motion.h1>
@@ -548,7 +548,7 @@ export default function ZeroClaw() {
             variants={fade} initial="hidden" animate="show" transition={{ delay: 0.22 }}
             className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed"
           >
-            Nucleus PCM compresses every C2 command frame. ZeroClaw seals each relay hop as a
+            Nucleus PCM compresses every C2 command frame. SpiderClaw seals each relay hop as a
             wear-epoch-rooted CRTA receipt — the same hardware-bound chain running the nuclear
             water wells network, now spanning the cyber operations domain.
           </motion.p>
@@ -584,7 +584,7 @@ export default function ZeroClaw() {
                 </p>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   GPC-CR (#143) fuses the nuclear water monitoring chain (FAM-NW, GP-#132–#137)
-                  with the ZeroClaw C2 chain and VeriGate frame chain under one Guardian Posse
+                  with the SpiderClaw C2 chain and VeriGate frame chain under one Guardian Posse
                   Cross-Domain root per epoch. One receipt — the full operational posture across
                   water compliance, cyber relay, and frame integrity.
                 </p>
@@ -708,7 +708,7 @@ export default function ZeroClaw() {
         </div>
       </section>
 
-      {/* ZeroClaw relay posture */}
+      {/* SpiderClaw relay posture */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
         <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/4 p-7">
           <div className="flex items-start gap-4">
@@ -717,10 +717,10 @@ export default function ZeroClaw() {
             </div>
             <div>
               <h3 className="text-lg font-semibold text-foreground mb-2">
-                ZeroClaw Relay — Deployment Posture
+                SpiderClaw Relay — Deployment Posture
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                ZeroClaw is the Guardian Posse cybersecurity relay at{' '}
+                SpiderClaw is the Guardian Posse cybersecurity relay at{' '}
                 <a
                   href="https://gpcybersecurity.com"
                   target="_blank"
@@ -739,7 +739,7 @@ export default function ZeroClaw() {
                   { label: 'Ingest',   val: 'Public browser C2 frame submission',  color: 'text-cyan-400' },
                   { label: 'Compact',  val: 'Nucleus PCM · 2.2×–5.8× ratio',       color: 'text-cyan-400' },
                   { label: 'Seal',     val: 'CRTA receipt · wear-epoch-rooted',    color: 'text-violet-400' },
-                  { label: 'Relay',    val: 'ZeroClaw → gpcybersecurity.com',      color: 'text-emerald-400' },
+                  { label: 'Relay',    val: 'SpiderClaw → gpcybersecurity.com',      color: 'text-emerald-400' },
                   { label: 'ZTA hop',  val: 'Per-segment ZTA-SR receipt',          color: 'text-emerald-400' },
                   { label: 'GPC root', val: 'Cross-domain bridge · FAM-ZC #143',   color: 'text-sky-400' },
                 ].map(({ label, val, color }) => (
@@ -763,7 +763,7 @@ export default function ZeroClaw() {
             The C2 chain demo on this page is browser-simulated using the same DJB2-seeded
             deterministic mock used across Nucleus demos — no live gpcybersecurity.com Fleet
             API traffic flows through it (Fleet API returns 403 until licensed deployment).
-            The ZeroClaw Platform Registry is a separate, live mechanism: 6 GP platforms
+            The SpiderClaw Platform Registry is a separate, live mechanism: 6 GP platforms
             enrolled with real HMAC-SHA384 tokens; any enrolled platform POSTs a heartbeat
             and receives a chained PCM receipt in real time — see the{' '}
             <a href="/zeroclaw-platforms" className="text-cyan-400 hover:underline">Platform Hub</a>
@@ -778,7 +778,7 @@ export default function ZeroClaw() {
       </section>
 
       <footer className="border-t border-border/30 mt-8 py-8 text-center text-xs text-muted-foreground/40 font-mono">
-        Guardian Posse™ ZeroClaw C2 Chain · FAM-ZC · GP-#138–#146 ·{' '}
+        Guardian Posse™ SpiderClaw C2 Chain · FAM-ZC · GP-#138–#146 ·{' '}
         <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="hover:text-cyan-400 transition-colors">
           gpcybersecurity.com
         </a>

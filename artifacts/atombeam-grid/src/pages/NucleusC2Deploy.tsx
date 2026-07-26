@@ -28,7 +28,7 @@ import { PATENT_641, PATENT_642, PATENT_643, PATENT_644 } from '@/lib/patent';
 // ── Sample field payloads ──────────────────────────────────────────────────────
 const FIELD_PAYLOADS = [
   { label: 'CMMC Audit', type: 'AUDIT' as const,
-    content: 'AC.L2-3.1.1 VERIFIED — Access control boundary scan complete. 47 assets in scope. Unauthorized access attempts: 0. SPRS delta: +2.4. Timestamp: 2026-07-22T11:30:00Z. ZeroClaw receipt: ZC-0047-PASS.' },
+    content: 'AC.L2-3.1.1 VERIFIED — Access control boundary scan complete. 47 assets in scope. Unauthorized access attempts: 0. SPRS delta: +2.4. Timestamp: 2026-07-22T11:30:00Z. SpiderClaw receipt: ZC-0047-PASS.' },
   { label: 'POAM Item', type: 'POAM' as const,
     content: 'POAM-2026-007: CM.L2-3.4.2 Configuration management — finding: 3 endpoints missing approved baseline config. Remediation: SpiderClaw auto-push baseline within 72h. Status: IN PROGRESS. Owner: ops-team. Due: 2026-08-01.' },
   { label: 'OSCAL Control', type: 'OSCAL' as const,
@@ -40,7 +40,7 @@ const FIELD_PAYLOADS = [
 ];
 
 const VAULT_ITEMS = [
-  { type: 'POAM' as const,   content: 'POAM-001: AC.L2-3.1.1 access control baseline — COMPLETED 2026-07-20. SpiderClaw auto-remediated. ZeroClaw rescan: PASS. Residual risk: LOW.' },
+  { type: 'POAM' as const,   content: 'POAM-001: AC.L2-3.1.1 access control baseline — COMPLETED 2026-07-20. SpiderClaw auto-remediated. SpiderClaw rescan: PASS. Residual risk: LOW.' },
   { type: 'OSCAL' as const,  content: '{"control-id":"cm-6","status":"implemented","implementation":"SpiderClaw config baseline enforcement with CRTA receipt on every push. 47 endpoints covered. Daily drift scan."}' },
   { type: 'CMMC' as const,   content: 'CMMC L2 Practice Summary — Period: 2026-Q3 — 110/110 practices tracked — 108 implemented — 2 in remediation — SPRS score: 86/110 — Next assessment: 2026-10-01' },
   { type: 'RECEIPT' as const, content: 'C2SE EPOCH-3 SEAL: epochTag=d4f8a2c1... encodeCount=2847 firstTag=a3b2c1d0... lastTag=f7e6d5c4... prevEpochTag=8e9f0a1b... keyRotationCommit=3a4b5c6d...' },

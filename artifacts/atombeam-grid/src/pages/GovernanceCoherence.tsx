@@ -54,7 +54,7 @@ const DOMAINS: Domain[] = [
   { id: "verigate",    label: "VeriGate Media Provenance",  family: "FAM-VG",  patent: "GP-#01/#02/#28",
     receipts: ["pHash-C","SHA256-A","MerkleB","SeqD","CRTA-E"], depth: 8400, ratePerEpoch: 600, weight: 3,
     vertical: "Legal/Media" },
-  { id: "fam-zc",      label: "ZeroClaw C2 Chain",          family: "FAM-ZC",  patent: "GP-#138–#143",
+  { id: "fam-zc",      label: "SpiderClaw C2 Chain",          family: "FAM-ZC",  patent: "GP-#138–#143",
     receipts: ["C2P-CR","ZCR-SR","TIA-CR","RoE-BR","ZTA-SR","GPC-CR"], depth: 2200, ratePerEpoch: 48, weight: 3,
     vertical: "Defense" },
   { id: "fam-nw",      label: "Nuclear Water Wells",        family: "FAM-NW",  patent: "GP-#137",

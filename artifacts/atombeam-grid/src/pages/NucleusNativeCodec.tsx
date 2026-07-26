@@ -67,7 +67,7 @@ Offline compliance: CMMC L2 · SOC2 · IEC 62443 · DO-178C · MIL-STD-882.
 No external dependencies. Fully standalone deployment.
 When Nucleus is integrated it plugs into nucleusGovernCodec() — same receipts.
 Training epoch → checkpoint → agentic action: LTRG/LTDP/LTCP/LTAG-CR chain.
-SpiderClaw POAM engine + AutoReport + ZeroClaw gap scanner. Air-gap ready.`,
+SpiderClaw POAM engine + AutoReport + SpiderClaw gap scanner. Air-gap ready.`,
   },
 ];
 

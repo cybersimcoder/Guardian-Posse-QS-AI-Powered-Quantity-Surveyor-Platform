@@ -96,7 +96,7 @@ const MT_INNOVATIONS = [
     title:'Fuel Oil Sulfur Attestation Receipt',
     standard:'MARPOL Annex VI Reg. 14 · IMO 2020 0.5% Global Cap',
     desc:'Bunker delivery note sulfur content, fuel oil consumption rate, and fuel switchover completion time sealed per bunkering event as a wear-epoch-rooted attestation receipt. IMO 2020 requires ≤0.5% sulfur globally, ≤0.1% in ECAs. Fuel oil record book fraud is a documented pattern — ships carrying compliant fuel for inspections and burning non-compliant HFO at sea. The FUE-AR seals the fuel switchover event at the sensor level before any record book entry.',
-    ext:'Extends ZeroClaw TIA-CR attestation chain (GP-#140)',
+    ext:'Extends SpiderClaw TIA-CR attestation chain (GP-#140)',
     color:'text-amber-400', border:'border-amber-500/30', bg:'bg-amber-500/6',
     icon:<BarChart2 className="w-5 h-5"/>,
   },
@@ -264,7 +264,7 @@ const COMPLIANCE_ROWS = [
 
 const CHAIN_BRIDGES = [
   { from:'FAM-MT ORB + SEP + BWM', to:'PSC-BR · GP-#202', desc:'Three engine room receipt families fused into a unified Port State Control Bridge Receipt per voyage. The USCG inspector boards and gets one receipt — hardware-rooted, wear-epoch-sequenced, covering OWS operation, separator ppm, and ballast water treatment from departure port to arrival. No logbook comparison. One chain verification.', color:'border-indigo-500/30 text-indigo-400' },
-  { from:'FAM-MT ORB-CR + ZeroClaw GPC-CR', to:'Cross-Domain Environmental Root', desc:'The Oil Record Book receipt and the Guardian Posse Cross-Domain root create a unified maritime environmental compliance posture. A vessel operating in port state control regimes across Paris MOU, Tokyo MOU, and USCG jurisdictions carries one GPC receipt per voyage — verifiable by any signatory port without proprietary system access.', color:'border-teal-500/30 text-teal-400' },
+  { from:'FAM-MT ORB-CR + SpiderClaw GPC-CR', to:'Cross-Domain Environmental Root', desc:'The Oil Record Book receipt and the Guardian Posse Cross-Domain root create a unified maritime environmental compliance posture. A vessel operating in port state control regimes across Paris MOU, Tokyo MOU, and USCG jurisdictions carries one GPC receipt per voyage — verifiable by any signatory port without proprietary system access.', color:'border-teal-500/30 text-teal-400' },
   { from:'FAM-MT MAR-PR #203 + FAM-CRW + FAM-WT', to:'GPC-CR Cross-Domain Water Root', desc:'Maritime environmental compliance, Colorado River diversion accounting, and water treatment chain all bridge into the GPC-CR. Water integrity across marine discharge, inland river management, and municipal treatment — one Guardian Posse cross-domain root per wear epoch.', color:'border-cyan-500/30 text-cyan-400' },
 ];
 

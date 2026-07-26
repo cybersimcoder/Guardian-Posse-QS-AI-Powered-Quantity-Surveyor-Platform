@@ -77,7 +77,7 @@ interface WorkflowStep {
 }
 
 const CYBERSTACK_ONPREM: WorkflowStep[] = [
-  { n: 1, title: 'ZeroClaw scans local network', detail: 'ZeroClaw crawls every OT/IT node on the local segment, identifying open ports, running services, and CVE exposure — no cloud call, no external telemetry.', tag: 'ZeroClaw' },
+  { n: 1, title: 'SpiderClaw scans local network', detail: 'SpiderClaw crawls every OT/IT node on the local segment, identifying open ports, running services, and CVE exposure — no cloud call, no external telemetry.', tag: 'SpiderClaw' },
   { n: 2, title: 'Nucleus Encoder seals findings (10→4 bit)', detail: 'Each vulnerability finding is fed into the Nucleus Encoder. The GCQ codec compresses from 10-bit codeword space to 4-bit — a 60% reduction — while binding a HMAC-SHA256 CRTA tag to each sealed record.', tag: 'Nucleus Encoder' },
   { n: 3, title: 'CRTA chain anchors the posture state', detail: 'All encoded findings are chained: each new record binds the HMAC of the previous. Retroactive modification of any finding breaks the entire chain and is detected on replay.', tag: 'CRTA Chain' },
   { n: 4, title: 'VeriGate gates each finding', detail: 'VeriGate re-derives the verdict from the raw payload locally — no LLM, no external service. Each finding is stamped VERIFIED / CAVEATED / REJECTED before any action is taken.', tag: 'VeriGate' },
@@ -86,7 +86,7 @@ const CYBERSTACK_ONPREM: WorkflowStep[] = [
 ];
 
 const CYBERSTACK_C2: WorkflowStep[] = [
-  { n: 1, title: 'ZeroClaw scans C2 node', detail: 'ZeroClaw runs at the C2 relay node — scanning the local trust boundary, not the remote operator. Each finding is CRTA-tagged at the source.', tag: 'ZeroClaw' },
+  { n: 1, title: 'SpiderClaw scans C2 node', detail: 'SpiderClaw runs at the C2 relay node — scanning the local trust boundary, not the remote operator. Each finding is CRTA-tagged at the source.', tag: 'SpiderClaw' },
   { n: 2, title: 'Nucleus Encoder compresses telemetry (10→4 bit)', detail: 'Governance telemetry (posture state, CVE delta, CRTA chain root) is compressed from 10-bit to 4-bit at the C2 node before relay. This is Nucleus Encoder — not the Nucleus SDK, which is a future integration.', tag: 'Nucleus Encoder' },
   { n: 3, title: 'Encrypted governance packet relayed', detail: 'The compressed, CRTA-sealed packet is forwarded via the AI Governer relay. The relay sees only ciphertext — it cannot read, modify, or inject data without breaking the CRTA chain.', tag: 'Relay' },
   { n: 4, title: 'VeriGate validates at receiving node', detail: 'The receiving Guardian QS or AI Governer node runs VeriGate locally: re-derives the verdict from the decompressed payload and confirms chain continuity before accepting the posture update.', tag: 'VeriGate' },
@@ -664,11 +664,11 @@ export default function AiGoverner() {
                 </div>
               </div>
               <p className="text-base text-muted-foreground/80 leading-relaxed">
-                ZeroClaw scans → Nucleus Encoder seals findings (10→4 bit) → VeriGate gates each finding →
+                SpiderClaw scans → Nucleus Encoder seals findings (10→4 bit) → VeriGate gates each finding →
                 SpiderClaw auto-reports to POAM. Available in fully air-gapped on-prem or cloud-relay C2 mode.
               </p>
               <div className="flex flex-wrap gap-2">
-                {['ZeroClaw','Nucleus Encoder','VeriGate','SpiderClaw','POAM Engine'].map(t => (
+                {['SpiderClaw','Nucleus Encoder','VeriGate','SpiderClaw','POAM Engine'].map(t => (
                   <span key={t} className="font-mono text-[13px] border border-red-500/25 text-red-300/70 rounded px-1.5 py-0.5">{t}</span>
                 ))}
               </div>
