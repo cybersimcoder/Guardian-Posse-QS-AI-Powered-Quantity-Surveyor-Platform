@@ -73,10 +73,48 @@ const TEAM: Member[] = [
     ],
     coreSkills: ["Risk Management Framework (RMF)", "NIST 800-53 / 800-171", "eMASS", "COMSEC", "Incident Response", "Cybersecurity Operations", "STIG Hardening"],
     certifications: [
-      { abbr: "CISSP", name: "CISSP (pursuing)" },
+      { abbr: "CISM", name: "Certified Information Security Manager" },
+      { abbr: "CRISC", name: "Certified in Risk & Information Systems Control" },
+      { abbr: "CASP+", name: "CompTIA Advanced Security Practitioner" },
       { abbr: "Sec+", name: "CompTIA Security+" },
     ],
     accentColor: sky,
+  },
+  {
+    id: "greg-hyatt",
+    name: "Greg Hyatt",
+    initials: "GH",
+    role: "COO, Guardian Posse · Web & Application Development Leader",
+    tagline:
+      "Web design and application development leader with 20+ years building practical digital solutions — and COO of Guardian Posse, connecting strategy, design, technology, and product execution into clean, useful outcomes.",
+    basis: "resume",
+    highlights: [
+      { metric: "20+", detail: "years in web design and application development" },
+      { metric: "COO", detail: "Chief Operating Officer of Guardian Posse" },
+      { metric: "Hosting", detail: "web hosting architecture and deployment planning" },
+      { metric: "SEO/AEO", detail: "semantic structure and search/answer-engine readiness" },
+    ],
+    coreSkills: ["Web Design", "WordPress", "Web Hosting Architecture", "Semantic Design", "Corporate Branding", "SEO / AEO", "Application Stack Dev", "Deployment Planning", "Data Analysis & Reporting", "Product Roadmapping", "Client Communication"],
+    certifications: [],
+    accentColor: gold,
+  },
+  {
+    id: "jeremy-millen",
+    name: "Jeremy Millen",
+    initials: "JM",
+    role: "Director of Operations · Infrastructure & Design Lead · Electronic Warfare · Business Development",
+    tagline:
+      "Director of Operations for Guardian Posse — an electronic countermeasures and warfare technician with 20+ years across hardware, mechanics, 3D printing, and schematic design, plus a military background in signal intelligence, jammers, and telemetry.",
+    basis: "self-reported",
+    highlights: [
+      { metric: "Dir. Ops", detail: "Director of Operations, Guardian Posse, LLC" },
+      { metric: "EW / ECM", detail: "electronic countermeasures and warfare technician" },
+      { metric: "SIGINT", detail: "signal intelligence, jammers, and telemetry background" },
+      { metric: "20+", detail: "years in hardware, mechanics, 3D printing, and schematics" },
+    ],
+    coreSkills: ["Electronic Warfare (EW)", "Electronic Countermeasures (ECM)", "Jammers / RF Denial", "Signal Intelligence", "Telemetry", "Infrastructure & Design", "Hardware Engineering", "Mechanics", "3D Printing", "Fabrication", "Schematics", "Business Development"],
+    certifications: [],
+    accentColor: violet,
   },
 ];
 

@@ -1359,7 +1359,7 @@ const spiderclaw: TeamMember = {
   ],
 };
 
-export const TEAM: TeamMember[] = [james, randy, travis, jeremy, greg, zeroclaw, spiderclaw];
+export const TEAM: TeamMember[] = [james, travis, jeremy, greg, zeroclaw, spiderclaw];
 
 
 /** A teammate who is joining but whose dossier is not yet filled in. */
