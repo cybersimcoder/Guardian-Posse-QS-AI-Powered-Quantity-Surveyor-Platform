@@ -18496,4 +18496,203 @@ export const PATENT_1217: PatentStatus = { stage: "preparing" };
  *            IEEE 7000-2021 · NSA CNSA 2.0 · US Constitution · ISO/IEC 42001.
  */
 export const PATENT_1218: PatentStatus = { stage: "preparing" };
-// Next free: GP-#1219
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-MNT — MINT · Mission Improvements for Networking Technologies
+// GP-#1219–#1226 · submitted 2026-07-26 · stage: preparing
+//
+// Layer 3 distribution switch governance chain. Receipts every network-layer
+// sovereignty event — VLAN routing, OT/IT boundary crossings, segment changes,
+// relay egress, access control, and firmware state — into a single machine-
+// verifiable Merkle tree readable by FAA, DoD, ISA/IEC 62443, and NIST SP 800-82
+// compliance authorities without proprietary system access.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * FAM-MNT · GP-#1219 · MNTLS-CR · Network Layer Sovereignty Receipt
+ *
+ * Gap: A Layer 3 distribution switch's configuration state is polled by NMS
+ * tools but never cryptographically chained as a per-epoch sovereignty receipt
+ * — unauthorized configuration changes are detectable only if the NMS was
+ * watching at the exact moment of change. Post-event tampering is undetectable
+ * without proprietary platform access.
+ *
+ * Chain: At each epoch, MINT seals (switch_id_hash, config_hash, vlan_table_hash,
+ * acl_hash, routing_table_hash, epoch) via SNMP v3 / SSH / REST + HMAC +
+ * prevMntlsTag. Any config drift beyond tolerance issues CONFIG-DRIFT-CR,
+ * logs the delta, and alerts the GP relay within one epoch window.
+ *
+ * Claims: MNTLS.1 Per-epoch L3 switch sovereignty seal, MNTLS.2 Multi-source
+ * polling (SNMP v3 / SSH / RESTCONF), MNTLS.3 CONFIG-DRIFT-CR on unauthorized
+ * change, MNTLS.4 FAM-MNT cross-family reference (MNTLS feeds MNTSD-CR root).
+ *
+ * Standards: ISA/IEC 62443-3-3 · NIST SP 800-82 Rev.3 · NERC CIP-007 ·
+ *            Cisco IOS-XE RESTCONF · Arista eAPI · NSA CNSA 2.0 · EO 14110.
+ */
+export const PATENT_1219: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-MNT · GP-#1220 · MNTVR-CR · VLAN Routing Attestation Receipt
+ *
+ * Gap: Per-VLAN routing tables define inter-zone reachability in every
+ * manufacturing network but are never receipted — an unauthorized static route
+ * injection or VLAN reassignment creates a persistent lateral movement path
+ * that NMS tools log as a configuration event without governance chain.
+ *
+ * Chain: Seals (vlan_id, route_table_hash, gateway_hash, epoch) per VLAN per
+ * epoch with HMAC + prevMntvr{vlan}Tag. A cross-VLAN route change without a
+ * current MNTVR-CR issues ROUTE-UNAUTH-CR and triggers the GP relay alert.
+ * Bilateral acknowledgment required for inter-zone routing additions.
+ *
+ * Claims: MNTVR.1 Per-VLAN per-epoch routing sovereignty seal, MNTVR.2 Bilateral
+ * acknowledgment for inter-zone additions, MNTVR.3 ROUTE-UNAUTH-CR on
+ * unauthorized route, MNTVR.4 MNTOB-CR cross-reference (routing change at
+ * OT/IT boundary requires OT/IT boundary receipt).
+ *
+ * Standards: ISA/IEC 62443-3-3 SR 5.1 · NIST SP 800-82 · NIST SP 800-53 SC-7 ·
+ *            IEEE 802.1Q · Purdue Model Zone 3/4 boundary · NSA CNSA 2.0.
+ */
+export const PATENT_1220: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-MNT · GP-#1221 · MNTOB-CR · OT/IT Boundary Governance Receipt
+ *
+ * Gap: The OT/IT boundary (IDMZ) is the single most critical governance point
+ * in any manufacturing network — yet every traffic crossing between zones is
+ * logged as a firewall allow/deny event with no cryptographic boundary receipt.
+ * Retroactive proof that a crossing was authorized is impossible without
+ * proprietary system access.
+ *
+ * Chain: Seals (src_zone, dst_zone, traffic_class_hash, authorization_hash,
+ * epoch, crossing_count) per epoch with HMAC + prevMntobTag. Unauthorized zone
+ * crossing (traffic without current authorization receipt) issues BOUNDARY-
+ * BREACH-CR. Machine-readable by ISA/IEC 62443 compliance assessors and NERC
+ * CIP auditors without system access.
+ *
+ * Claims: MNTOB.1 Per-epoch OT/IT boundary sovereignty seal, MNTOB.2 Zone
+ * crossing authorization receipt requirement, MNTOB.3 BOUNDARY-BREACH-CR on
+ * unauthorized crossing, MNTOB.4 MNTVR-CR cross-reference (boundary crossing
+ * anchored to routing table receipt).
+ *
+ * Standards: ISA/IEC 62443-3-3 SR 5.1 · NIST SP 800-82 · NERC CIP-005 ·
+ *            IEC 62351 · Purdue Model IDMZ · NIST SP 800-53 SC-7 · EO 14110.
+ */
+export const PATENT_1221: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-MNT · GP-#1222 · MNTSC-CR · Segment Change Chain Receipt
+ *
+ * Gap: Network segment modifications (VLAN add/remove, ACL change, port
+ * reassignment, STP topology change) are the most common attack vector in
+ * manufacturing networks — yet they are logged as CLI commands without a
+ * chained receipt that binds the change, the authorizing credential, and the
+ * resulting network state into a single machine-verifiable artifact.
+ *
+ * Chain: Every segment modification seals (change_type, change_hash,
+ * authorizing_id_hash, pre_state_hash, post_state_hash, epoch) within a
+ * 60-second receipt window. Missed window issues CHANGE-UNAUTH-CR. prevMntscTag
+ * chains all segment changes into a single auditable sequence per switch.
+ *
+ * Claims: MNTSC.1 Per-change segment sovereignty seal, MNTSC.2 60-second
+ * receipt window requirement, MNTSC.3 CHANGE-UNAUTH-CR on missed window,
+ * MNTSC.4 Pre/post state binding (change is receipted with both states).
+ *
+ * Standards: ISA/IEC 62443-3-3 SR 3.6 · NIST SP 800-82 · NIST SP 800-53
+ *            CM-3 / CM-6 · NERC CIP-010 · IEEE 802.1D STP · NSA CNSA 2.0.
+ */
+export const PATENT_1222: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-MNT · GP-#1223 · MNTRL-CR · Relay Bridge Network Receipt
+ *
+ * Gap: OT networks are deliberately isolated from cloud connectivity — yet
+ * governance reporting requires egress. Existing solutions require VPN tunnels,
+ * DMZ proxy servers, or proprietary cloud agents, all of which add complexity
+ * and create new attack surfaces. No solution provides a cryptographic receipt
+ * for the relay handshake and telemetry transmission itself.
+ *
+ * Chain: MINT issues MNTRL-CR for every GP relay handshake and telemetry batch
+ * egress event: seals (relay_id_hash, telemetry_batch_hash, epoch,
+ * egress_latency_ms) with HMAC + prevMntrlTag. The relay connection itself is
+ * sovereignty-receipted — a broken relay within epoch issues RELAY-GAP-CR.
+ * No VPN required; relay credential provisioned at install time.
+ *
+ * Claims: MNTRL.1 Per-egress relay handshake sovereignty seal, MNTRL.2 Relay
+ * gap detection (RELAY-GAP-CR on missed egress), MNTRL.3 Telemetry batch
+ * integrity hash, MNTRL.4 Zero-VPN architecture (relay credential only).
+ *
+ * Standards: ISA/IEC 62443-2-1 · NIST SP 800-82 · NIST SP 800-53 CA-3 ·
+ *            NERC CIP-005 (ESP boundary) · NSA CNSA 2.0 · EO 14110.
+ */
+export const PATENT_1223: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-MNT · GP-#1224 · MNTAR-CR · Access Control Receipt
+ *
+ * Gap: Port-level MAC/IP access control is enforced by 802.1X or static ACLs
+ * but never receipted as a per-epoch sovereignty event — an unauthorized device
+ * that wins a race condition or exploits a brief policy gap leaves no chained
+ * forensic artifact beyond a syslog entry.
+ *
+ * Chain: Seals (port_id, mac_hash, ip_hash, auth_method, authorization_hash,
+ * epoch) per port per epoch with HMAC + prevMntar{port}Tag. Unauthorized MAC
+ * address (not in authorization receipt) triggers MNTAR-BREACH-CR within one
+ * epoch and quarantines the port in MNTSC-CR. Machine-readable by ISA/IEC 62443
+ * and CMMC Level 2 access control assessors.
+ *
+ * Claims: MNTAR.1 Per-port per-epoch access sovereignty seal, MNTAR.2 MNTAR-
+ * BREACH-CR on unauthorized MAC, MNTAR.3 Port quarantine via MNTSC-CR cross-
+ * reference, MNTAR.4 802.1X / MAB / static ACL agnostic (method hash-bound).
+ *
+ * Standards: ISA/IEC 62443-3-3 SR 1.1 · IEEE 802.1X · NIST SP 800-82 ·
+ *            NIST SP 800-53 AC-3 · NERC CIP-007-6 R4 · CMMC L2 AC.L2-3.1.1.
+ */
+export const PATENT_1224: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-MNT · GP-#1225 · MNTFW-CR · Firmware Version Chain Receipt
+ *
+ * Gap: Switch firmware versions are tracked in asset management databases but
+ * never cryptographically chained — a firmware downgrade attack or unauthorized
+ * update is detectable only if the NMS happened to poll the device at the moment
+ * of change. The resulting firmware state carries no chain of custody.
+ *
+ * Chain: Seals (switch_id_hash, firmware_version_hash, vendor_sig_hash, epoch)
+ * at each boot and each polling epoch with HMAC + prevMntfwTag. Firmware version
+ * change without authorized MNTFW-CR issues FIRMWARE-DRIFT-CR and suspends
+ * automated provisioning via MNTSC-CR until the change is receipted.
+ *
+ * Claims: MNTFW.1 Per-epoch firmware sovereignty seal, MNTFW.2 Boot-time seal
+ * (first MNTFW-CR on power-on), MNTFW.3 FIRMWARE-DRIFT-CR on unauthorized
+ * version change, MNTFW.4 Vendor-signature hash binding (firmware receipt
+ * anchored to vendor-signed image hash for supply chain integrity).
+ *
+ * Standards: ISA/IEC 62443-2-3 · NIST SP 800-193 · NIST SP 800-82 ·
+ *            NERC CIP-007-6 R2 · CMMC L2 SI.L2-3.14.1 · NSA CNSA 2.0.
+ */
+export const PATENT_1225: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-MNT · GP-#1226 · MNTSD-CR · MINT Network Sovereignty Declaration
+ *
+ * 7 FAM-MNT chain roots → Merkle root · dual ML-DSA-65 co-sig
+ * (network_authority + GP_platform) · prevMntsdTag for multi-year network
+ * governance continuity.
+ *
+ * Annual MINT Network Sovereignty Declaration: aggregates all MNTLS/MNTVR/
+ * MNTOB/MNTSC/MNTRL/MNTAR/MNTFW roots into a single machine-verifiable Merkle
+ * tree. Dual co-sig binds the network authority (plant CISO / OT program
+ * manager) and the GP platform attestation (GGAP). Machine-readable by ISA/IEC
+ * 62443, NIST SP 800-82, NERC CIP, and CMMC Level 2 compliance authorities
+ * without proprietary system access.
+ *
+ * Claims: MNTSD.1 7-root Merkle aggregation, MNTSD.2 Network-authority +
+ * platform dual co-sig, MNTSD.3 MNTSC-CR cross-reference (segment sovereignty
+ * feeds declaration root), MNTSD.4 Annual multi-year chain continuity via
+ * prevMntsdTag.
+ *
+ * Standards: ISA/IEC 62443 (all parts) · NIST SP 800-82 Rev.3 · NERC CIP ·
+ *            CMMC Level 2 · NIST SP 800-53 · NSA CNSA 2.0 · EO 14110.
+ */
+export const PATENT_1226: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1227

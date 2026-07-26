@@ -315,7 +315,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   const isAdminUser = isAdminEmail(userEmail);
 
   type NavItem = { name: string; path: string; icon: React.ElementType };
-  type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald" | "cyan";
+  type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald" | "cyan" | "teal";
   type NavGroup = { label: string; color?: GroupColor; items: NavItem[] };
 
   // ── Sidebar palette ──────────────────────────────────────────────────────────
@@ -366,6 +366,12 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       active: "bg-cyan-500/15 text-white border border-cyan-500/40",
       icon: "text-slate-400",   iconHover: "group-hover:text-cyan-400", iconActive: "text-cyan-400",
     },
+    teal: {
+      dot: "bg-teal-400",       label: "text-teal-400",
+      text: "text-white/90",    hover: "hover:bg-teal-500/10 hover:text-white",
+      active: "bg-teal-500/15 text-white border border-teal-500/40",
+      icon: "text-slate-400",   iconHover: "group-hover:text-teal-400", iconActive: "text-teal-400",
+    },
   };
 
   const globalNavGroups: NavGroup[] = [
@@ -410,6 +416,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       items: [
         { name: "Drone Command Hub",       path: "/drone-command",    icon: Navigation },
         { name: "FAM-DAC Comms Chain",     path: "/fam-dac",          icon: Radio },
+      ],
+    },
+    {
+      label: "MINT · Networking",
+      color: "teal",
+      items: [
+        { name: "MINT Networking",         path: "/mint-networking",  icon: Network },
       ],
     },
     {
