@@ -90,7 +90,7 @@ const ECOSYSTEM = [
 // ── Journey milestones ────────────────────────────────────────────────────────
 const MILESTONES = [
   { label: "First 28 Patents Filed",       date: "Jul 7, 2026",  detail: "GP-#01–#28 · Non-provisional utility applications · USPTO" },
-  { label: "NeurPac Batch 2",              date: "Jul 7, 2026",  detail: "GP-#34–#43 · 10 innovations · Second filing" },
+  { label: "Nucleus Batch 2",               date: "Jul 7, 2026",  detail: "GP-#34–#43 · 10 innovations · Second filing" },
   { label: "100 Inventions Milestone",     date: "Jul 2026",     detail: "FAM-ATO · FAM-C2 · FAM-AIPT — governance chains operational" },
   { label: "FAM-GGA: Agent Chain",         date: "Jul 2026",     detail: "GP-#1195–#1202 · First cryptographic agent-watches-agent chain" },
   { label: "FAM-MNT: MINT Networking",     date: "Jul 26, 2026", detail: "GP-#1219–#1226 · Switch-layer network sovereignty · 8 patents" },
