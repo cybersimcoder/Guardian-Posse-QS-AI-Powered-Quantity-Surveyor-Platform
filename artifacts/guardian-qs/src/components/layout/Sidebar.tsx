@@ -315,7 +315,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   const isAdminUser = isAdminEmail(userEmail);
 
   type NavItem = { name: string; path: string; icon: React.ElementType };
-  type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald";
+  type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald" | "cyan";
   type NavGroup = { label: string; color?: GroupColor; items: NavItem[] };
 
   // ── Sidebar palette ──────────────────────────────────────────────────────────
@@ -359,6 +359,12 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       text: "text-white/90",    hover: "hover:bg-primary/10 hover:text-white",
       active: "bg-primary/15 text-white border border-primary/40",
       icon: "text-slate-400",   iconHover: "group-hover:text-primary", iconActive: "text-primary",
+    },
+    cyan: {
+      dot: "bg-cyan-400",       label: "text-cyan-400",
+      text: "text-white/90",    hover: "hover:bg-cyan-500/10 hover:text-white",
+      active: "bg-cyan-500/15 text-white border border-cyan-500/40",
+      icon: "text-slate-400",   iconHover: "group-hover:text-cyan-400", iconActive: "text-cyan-400",
     },
   };
 
