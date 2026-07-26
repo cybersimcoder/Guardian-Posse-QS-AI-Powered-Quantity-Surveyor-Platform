@@ -5,6 +5,7 @@ import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import DonateButton from "@/components/DonateButton";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
+import LinacPsaModal from "@/components/LinacPsaModal";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
@@ -1311,6 +1312,7 @@ export default function Hub() {
   const [govModalOpen, setGovModalOpen] = useState(false);
   const [bfsModalOpen, setBfsModalOpen] = useState(false);
   const [installerModalOpen, setInstallerModalOpen] = useState(false);
+  const [linacPsaOpen, setLinacPsaOpen] = useState(false);
   const [platformScores, setPlatformScores] = useState<PlatformScore[]>([]);
 
   useEffect(() => {
@@ -1597,6 +1599,35 @@ export default function Hub() {
 
           {/* ── Deployment pipeline (process in motion) ── */}
           <DoeDeploymentPipeline />
+
+          {/* ── LINAC Medical Mission PSA ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.42 }}
+            className="rounded-2xl border border-fuchsia-500/25 bg-fuchsia-500/4 px-6 py-5 mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+          >
+            <div className="p-3 rounded-xl bg-fuchsia-500/12 border border-fuchsia-500/25 shrink-0">
+              <Radiation className="h-5 w-5 text-fuchsia-400" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="font-mono text-[10px] uppercase tracking-widest text-fuchsia-500/70 mb-1">
+                FAM-LCC · Medical Mission PSA · GP-#1171–#1178
+              </div>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                The first governance chain that seals every LINAC beam pulse before it reaches a patient.
+                BPG-CR, LCBC-CR, LCIL-CR — <em className="text-fuchsia-300">every photon cryptographically witnessed</em>.
+                PCM<sup className="text-[0.55em]">rtos</sup> at the isocenter.
+              </p>
+            </div>
+            <button
+              onClick={() => setLinacPsaOpen(true)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-fuchsia-500/35 text-fuchsia-300 text-xs font-bold hover:bg-fuchsia-500/12 transition-colors whitespace-nowrap shrink-0 shadow-[0_0_16px_rgba(217,70,239,0.15)]"
+            >
+              <Radiation className="h-3.5 w-3.5 animate-pulse" />
+              Medical Mission PSA — Every Photon Sealed · BROADCAST
+            </button>
+          </motion.div>
 
           {/* ── Capability ticker ── */}
           <DoeTicker />
@@ -2889,6 +2920,11 @@ export default function Hub() {
       {/* ── SpiderClaw Installer modal (admin-only) ── */}
       <AnimatePresence>
         {installerModalOpen && isAdmin && <InstallerModal onClose={() => setInstallerModalOpen(false)} />}
+      </AnimatePresence>
+
+      {/* ── LINAC Medical Mission PSA modal ── */}
+      <AnimatePresence>
+        {linacPsaOpen && <LinacPsaModal onClose={() => setLinacPsaOpen(false)} />}
       </AnimatePresence>
     </div>
   );

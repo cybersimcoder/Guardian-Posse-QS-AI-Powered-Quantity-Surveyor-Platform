@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import DataCenterPsaModal from '@/components/DataCenterPsaModal';
 import { Link } from 'wouter';
 import { API_BASE } from '@/lib/api';
 import { PageMeta } from '@/components/PageMeta';
@@ -456,6 +458,7 @@ function GpBfsBanner() {
 }
 
 export default function Home() {
+  const [showDcPsa, setShowDcPsa] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(() =>
     sessionStorage.getItem('rtos_sdk_admin_token'),
   );
@@ -508,6 +511,40 @@ export default function Home() {
         description="Guardian Posse™ · Nucleus PCM^RTOS: cryptographic AI governance for critical infrastructure. 890+ inventions, 38 USPTO filings. PCM^RTOS real-time AI governance, VeriGate chain-of-custody, Nucleus evidence chain, AI Governer platform, Post-Quantum Secure Messenger. DoD, OT/ICS, nuclear, satellite, maritime, and regulated industries."
         path="/"
       />
+      {/* ── Data Center PSA Banner ─────────────────────────────────────────── */}
+      <div className="w-full border-b border-border/50 bg-gradient-to-r from-blue-950/40 via-background to-amber-950/30 relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-blue-500 via-emerald-500 to-amber-500 opacity-60" />
+        </div>
+        <div className="container mx-auto px-6 max-w-6xl flex flex-col sm:flex-row items-center gap-4 py-4 pl-7">
+          <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
+            <span className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border border-blue-500/40 bg-blue-500/10 text-blue-300 shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />PSA
+            </span>
+            <span className="text-sm font-bold text-foreground/90 shrink-0">Data Center Environmental Sovereignty</span>
+            <span className="hidden sm:block text-muted-foreground/40">·</span>
+            <span className="text-sm text-muted-foreground hidden sm:block">
+              <span className="text-blue-400 font-semibold">Water</span>
+              <span className="text-muted-foreground/30 mx-1.5">·</span>
+              <span className="text-emerald-400 font-semibold">Noise</span>
+              <span className="text-muted-foreground/30 mx-1.5">·</span>
+              <span className="text-sky-400 font-semibold">Air</span>
+              <span className="text-muted-foreground/30 mx-1.5">·</span>
+              <span className="text-amber-400 font-semibold">Power</span>
+              <span className="text-muted-foreground/40 ml-2">— solved by one root: PCM^RTOS</span>
+            </span>
+          </div>
+          <button
+            onClick={() => setShowDcPsa(true)}
+            className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all hover:opacity-90 hover:scale-105 shadow-[0_0_20px_rgba(0,229,255,0.15)]"
+            style={{ background: "linear-gradient(135deg, #1e40af 0%, #0ea5e9 50%, #00E5FF 100%)", color: "#07192c" }}
+          >
+            <span>FAM-DCE · 9 Inventions</span>
+            <span className="text-xs opacity-80">→</span>
+          </button>
+        </div>
+      </div>
+
       <Hero />
       <PlatformCards />
       <GpBfsBanner />
@@ -1310,6 +1347,10 @@ export default function Home() {
         </div>
       </section>
       
+      <AnimatePresence>
+        {showDcPsa && <DataCenterPsaModal onClose={() => setShowDcPsa(false)} />}
+      </AnimatePresence>
+
       <footer className="py-10 border-t border-border bg-background text-center text-xs font-mono text-muted-foreground flex flex-col items-center gap-4">
         <div className="flex items-center gap-3 text-sm uppercase tracking-wider">
           <span className="font-bold text-foreground">Guardian Posse&trade;</span>
