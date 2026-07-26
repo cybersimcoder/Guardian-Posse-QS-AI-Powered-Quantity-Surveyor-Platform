@@ -170,12 +170,12 @@ router.post('/stripe/donate', async (req, res) => {
 const WHITELABEL_TIERS: Record<string, { name: string; amount: number; description: string }> = {
   pilot: {
     name: "Guardian Posse™ White-Label Pilot Partner — 6-Month License Deposit",
-    amount: 450000,
+    amount: 1500000,
     description: "Pilot Partnership deposit: up to 3 nuclear / defense facility deployments, 6-month SpiderClaw + AIGoverner™ RTOS white-label license, VeriGate audit trail included. Signed Partner Agreement delivered within 2 business days.",
   },
   professional: {
     name: "Guardian Posse™ White-Label Professional Partner — 12-Month License Deposit",
-    amount: 950000,
+    amount: 2500000,
     description: "Professional Partnership deposit: up to 15 facility deployments, 12-month license, priority support, OTComply SDK Bridge, PCM^RTOS governance chain. Signed Partner Agreement delivered within 2 business days.",
   },
 };
