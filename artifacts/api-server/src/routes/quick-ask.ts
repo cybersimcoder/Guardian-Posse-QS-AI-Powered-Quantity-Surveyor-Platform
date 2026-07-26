@@ -10,6 +10,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
+import { injectGpKnowledge } from "../lib/gpKnowledgeBase.js";
 import { sanitizeAiInput, sanitizeForPrompt } from "../lib/promptSanitizer.js";
 import { projectsTable, boqItemsTable, riskRegisterTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
@@ -57,14 +58,18 @@ router.post("/projects/:projectId/quick-ask", async (req, res) => {
       });
     }
 
+    const gpContext = injectGpKnowledge(question, { isLocal: endpoint.isLocal });
+
     const systemPrompt = [
-      "You are Kojie — a senior engineering AI partner for Guardian QS, a nuclear decommissioning and industrial project management platform.",
+      "You are Kojie — a senior engineering AI partner for Guardian QS, a nuclear decommissioning and industrial project management platform built by Guardian Posse.",
       "",
       "The user is asking a question while looking at " + pageCtx + " for their project.",
       "Answer directly, specifically, and with expert confidence. Reference their project data when relevant.",
       "Keep your answer to 2-4 sentences — concise but complete. Never pad with unnecessary caveats.",
       "If the question is about nuclear D&D regulations (MARSSIM, ALARA, NRC, DOE), answer with authority.",
+      "If the question is about Guardian Posse products (VeriGate, PCM^RTOS, NeurPac, SpiderClaw, GP-RTOS, Nucleus, Verified Legal AI), answer using the GP Knowledge blocks provided.",
       "Respond in plain text — no markdown, no bullet points, no headers. Just a clear expert answer.",
+      gpContext,
     ].join("\n");
 
     const userMessage = [

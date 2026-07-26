@@ -9,13 +9,14 @@ import LinacPsaModal from "@/components/LinacPsaModal";
 import { PiGovernanceModal } from "@/components/PiGovernanceModal";
 import { DroneSwarmModal } from "@/components/DroneSwarmModal";
 import { DataCenterModal } from "@/components/DataCenterModal";
+import { PiEdgeAIModal } from "@/components/PiEdgeAIModal";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
   ArrowUpRight, Lock, Bot, PenLine, Users, TrendingUp, Sigma, ChevronDown,
   ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
   X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive, FileUp,
-  GraduationCap, BookOpen, Server, ExternalLink, Database,
+  GraduationCap, BookOpen, Server, ExternalLink, Database, BrainCircuit,
   Building2, WifiOff, Satellite, Navigation, Heart, Signal,
   Download, Terminal, Copy, Check, ClipboardList, FileCheck2, Boxes,
   ChevronRight,
@@ -1318,6 +1319,7 @@ export default function Hub() {
   const [showPiGov, setShowPiGov] = useState(false);
   const [showDroneSwarm, setShowDroneSwarm] = useState(false);
   const [showDataCenter, setShowDataCenter] = useState(false);
+  const [showPiEdgeAI, setShowPiEdgeAI] = useState(false);
   const [installerModalOpen, setInstallerModalOpen] = useState(false);
   const [linacPsaOpen, setLinacPsaOpen] = useState(false);
   const [platformScores, setPlatformScores] = useState<PlatformScore[]>([]);
@@ -1997,6 +1999,43 @@ export default function Hub() {
             <div className="mt-3 flex flex-wrap gap-2">
               {["FAM-DCE · 9 Receipts", "GP-RTOS edge node", "Water · DCWC-CR", "Noise · FANR-CR", "Carbon · CARB-CR", "PUE · PUEC-CR", "DCESD-CR bridge"].map(tag => (
                 <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-blue-400/8 border border-blue-400/15 text-blue-400/80">{tag}</span>
+              ))}
+            </div>
+          </button>
+        </div>
+      </section>
+
+      {/* ── Pi Sovereign Edge AI × GP-RTOS ── */}
+      <section className="border-b border-violet-500/15 bg-gradient-to-r from-violet-950/20 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-6">
+          <button
+            onClick={() => setShowPiEdgeAI(true)}
+            className="w-full text-left rounded-xl border border-violet-500/25 bg-violet-500/5 hover:bg-violet-500/10 hover:border-violet-500/40 transition-all p-5 group"
+          >
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+              <div className="flex items-center gap-3 flex-1">
+                <div className="w-9 h-9 rounded-lg bg-violet-500/15 border border-violet-500/30 flex items-center justify-center shrink-0">
+                  <BrainCircuit className="w-4 h-4 text-violet-400" />
+                </div>
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-violet-400 mb-0.5">Pi Edge AI · FAM-GOA GP-#1085–#1124 · SpiderClaw Local AI · GP-RTOS</div>
+                  <p className="text-sm text-foreground font-bold">
+                    Pi Sovereign <span className="text-violet-400">Edge AI</span> × GP-RTOS — Field Intelligence Without the Cloud
+                  </p>
+                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5 max-w-2xl">
+                    Pi 5 clusters run quantized models (Phi-3 mini, Llama 3.1, Mistral 7B) offline. GP-RTOS schedules every inference as a bounded task. SpiderClaw governs quality on-device. CRTA receipt seals every output. Zero cloud dependency — submarine, air-gap, and Faraday-cage ready.
+                  </p>
+                </div>
+              </div>
+              <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-violet-500/15 border border-violet-500/30 text-violet-400 font-bold rounded-lg font-mono text-xs uppercase tracking-widest group-hover:bg-violet-500/25 transition-all whitespace-nowrap">
+                <BrainCircuit className="w-4 h-4" />
+                View Architecture
+                <ChevronRight className="w-3.5 h-3.5" />
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {["FAM-GOA · 40 Inventions", "Phi-3 mini on Pi 5", "GP-RTOS inference task", "CRTA-attested output", "SpiderClaw quality gate", "Submarine · Air-gap · Faraday"].map(tag => (
+                <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-violet-500/8 border border-violet-500/15 text-violet-400/80">{tag}</span>
               ))}
             </div>
           </button>
@@ -3038,6 +3077,7 @@ export default function Hub() {
       <PiGovernanceModal open={showPiGov} onClose={() => setShowPiGov(false)} />
       <DroneSwarmModal open={showDroneSwarm} onClose={() => setShowDroneSwarm(false)} />
       <DataCenterModal open={showDataCenter} onClose={() => setShowDataCenter(false)} />
+      <PiEdgeAIModal open={showPiEdgeAI} onClose={() => setShowPiEdgeAI(false)} />
 
       {/* ── SpiderClaw Installer modal (admin-only) ── */}
       <AnimatePresence>
