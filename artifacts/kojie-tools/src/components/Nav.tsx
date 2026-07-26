@@ -425,6 +425,7 @@ export const CATEGORIES = [
 // Blog and MARSSIM Software intentionally moved to the footer (see App.tsx)
 // to declutter the top bar — they're discovery surfaces, not workspace tools.
 const TOP_LINKS = [
+  { label: "Products", path: "/products" },
   { label: "Team", path: "/team" },
 ];
 

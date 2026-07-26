@@ -289,6 +289,7 @@ import GeodesicTamperMetric from "@/pages/GeodesicTamperMetric";
 import CausalCodecChain from "@/pages/CausalCodecChain";
 import AuditTrail from "@/pages/AuditTrail";
 import About from "@/pages/About";
+import Products from "@/pages/Products";
 import Trust from "@/pages/Trust";
 import Team from "@/pages/Team";
 import PriorArt from "@/pages/PriorArt";
@@ -423,6 +424,7 @@ function Router() {
           <Route path="/causal-codec-chain" component={CausalCodecChain} />
           <Route path="/audit-trail" component={AuditTrail} />
           <Route path="/about" component={About} />
+          <Route path="/products" component={Products} />
           <Route path="/trust" component={Trust} />
           <Route path="/team" component={Team} />
           <Route path="/legal/prior-art" component={PriorArt} />
