@@ -326,20 +326,20 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
           {p.badge}
         </span>
       )}
-      <div className="flex items-start justify-between gap-4 mb-4">
-        <div className={`rounded-2xl ${t.ring} ${t.text} p-3`}>
-          <Icon className="h-7 w-7" />
+      <div className="flex items-start justify-between gap-4 mb-6">
+        <div className={`rounded-2xl ${t.ring} ${t.text} p-4`}>
+          <Icon className="h-9 w-9" />
         </div>
-        <span className="font-display text-4xl font-bold text-muted-foreground/45 leading-none">
+        <span className="font-display text-5xl font-bold text-muted-foreground/45 leading-none">
           {String(i + 1).padStart(2, "0")}
         </span>
       </div>
-      <h3 className="text-xl font-display font-bold text-foreground mb-1">{p.title}</h3>
-      <p className={`text-sm font-medium ${t.text} mb-3`}>{p.tagline}</p>
-      <p className="text-sm text-foreground/75 leading-relaxed flex-1">{p.description}</p>
-      <ul className="mt-4 flex flex-wrap gap-2">
+      <h3 className="text-2xl font-display font-bold text-foreground mb-1">{p.title}</h3>
+      <p className={`text-sm font-medium ${t.text} mb-4`}>{p.tagline}</p>
+      <p className="text-base text-foreground/75 leading-relaxed flex-1">{p.description}</p>
+      <ul className="mt-5 flex flex-wrap gap-2">
         {p.bullets.map((b) => (
-          <li key={b} className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-foreground/65 border border-border/50">
+          <li key={b} className="text-xs px-2.5 py-1.5 rounded-md bg-foreground/5 text-foreground/65 border border-border/50">
             {b}
           </li>
         ))}
@@ -351,11 +351,11 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
     return (
       <motion.div
         {...cardReveal(i)}
-        className="glass-panel relative rounded-xl border border-border p-7 flex flex-col transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)]"
+        className="glass-panel relative rounded-xl border border-border p-9 flex flex-col transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)]"
         data-testid={`hub-product-${p.title.toLowerCase().replace(/\s+/g, "-")}`}
       >
         {body}
-        <div className="mt-5 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap gap-3">
           {p.links.map(l => (
             <a
               key={l.href}
@@ -375,11 +375,11 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
     <motion.a
       {...cardReveal(i)}
       href={p.href}
-      className="glass-panel group relative rounded-xl border border-border p-7 flex flex-col transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)] hover:-translate-y-0.5"
+      className="glass-panel group relative rounded-xl border border-border p-9 flex flex-col transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)] hover:-translate-y-0.5"
       data-testid={`hub-product-${p.title.toLowerCase().replace(/\s+/g, "-")}`}
     >
       {body}
-      <div className={`mt-5 inline-flex items-center gap-1.5 text-sm font-medium ${t.text} group-hover:opacity-80 transition-opacity`}>
+      <div className={`mt-6 inline-flex items-center gap-1.5 text-sm font-medium ${t.text} group-hover:opacity-80 transition-opacity`}>
         Open
         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
       </div>
@@ -2779,7 +2779,7 @@ export default function Hub() {
             every product runs the same receipt-chained verification discipline.
           </p>
         </motion.div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <div className="grid md:grid-cols-2 gap-8">
           {CORE_PRODUCTS.map((p, i) => <ProductCard key={p.title} p={p} i={i} />)}
         </div>
       </section>
@@ -2798,7 +2798,7 @@ export default function Hub() {
             and owned by Guardian Posse, LLC under one verification standard.
           </p>
         </motion.div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <div className="grid md:grid-cols-2 gap-8">
           {GP_PLATFORMS.map((p, i) => <ProductCard key={p.title} p={p} i={i} />)}
         </div>
       </section>

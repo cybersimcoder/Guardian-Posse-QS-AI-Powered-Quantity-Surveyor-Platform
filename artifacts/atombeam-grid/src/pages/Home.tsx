@@ -3,7 +3,6 @@ import { Link } from 'wouter';
 import { API_BASE } from '@/lib/api';
 import { PageMeta } from '@/components/PageMeta';
 import { Hero } from '@/components/Hero';
-import { Explainer } from '@/components/Explainer';
 import { Visualizer } from '@/components/Visualizer';
 import { UseCases } from '@/components/UseCases';
 import { SecurityBenefit } from '@/components/SecurityBenefit';
@@ -972,7 +971,6 @@ export default function Home() {
         </div>
       </section>
 
-      <Explainer />
       <AiGovernanceSection />
       <MaritimeReadiness />
       <Comparison />
