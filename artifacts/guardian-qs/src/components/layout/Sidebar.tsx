@@ -440,7 +440,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     },
     {
       label: "FAM-CRM · GP CRM Chain",
-      color: "yellow",
+      color: "amber",
       items: [
         { name: "CRM Patent Chain",        path: "/crm-patent-chain", icon: Database },
       ],
