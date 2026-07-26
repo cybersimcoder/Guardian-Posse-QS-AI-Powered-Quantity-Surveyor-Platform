@@ -387,11 +387,11 @@ export default function GovAgentChain() {
               <Brain className="w-4 h-4" />AI Governer · Nuclear D&D<ArrowRight className="w-3.5 h-3.5" />
             </div>
           </Link>
-          <Link href="/gp-governer-council">
+          <a href="/guardianposse-grid/gp-governer-council">
             <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-sky-500/30 bg-sky-500/8 text-sky-300 text-sm font-semibold hover:bg-sky-500/15 transition-colors cursor-pointer">
               <Network className="w-4 h-4" />Gov^rnd Council · 12-Agent Hive Mind<ArrowRight className="w-3.5 h-3.5" />
             </div>
-          </Link>
+          </a>
           <a href="/guardianposse-grid/comms-chain" target="_blank">
             <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/8 text-emerald-300 text-sm font-semibold hover:bg-emerald-500/15 transition-colors cursor-pointer">
               <Radio className="w-4 h-4" />Comms Chain Hub<ArrowUpRight className="w-3.5 h-3.5" />
