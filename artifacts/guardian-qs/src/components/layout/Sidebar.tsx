@@ -528,6 +528,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Services & Pricing", path: "/services",  icon: Zap },
         { name: "Blog",           path: "/blogs",     icon: BookOpen },
         { name: "Community Hub",  path: "/community", icon: Users },
+        { name: "Family",         path: "/family",    icon: Heart },
         { name: "Team",           path: "/team",      icon: Users },
         { name: "About",          path: "/about",     icon: Info },
         ...(isAdminUser ? [
