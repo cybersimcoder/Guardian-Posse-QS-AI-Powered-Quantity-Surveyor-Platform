@@ -1870,13 +1870,24 @@ export default function Hub() {
 
             {/* ── CTAs ── */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href="#advantages"
-                className="inline-flex items-center gap-2 rounded-lg border border-primary bg-primary/10 px-6 py-3 text-sm font-semibold text-primary hover:bg-primary/20 transition-all"
-              >
-                <Zap className="w-4 h-4" />
-                7 Strategic Advantages
-              </a>
+              <div className="flex flex-col rounded-xl border border-primary/30 bg-primary/5 overflow-hidden min-w-[190px]">
+                <a
+                  href="/about"
+                  className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/12 transition-colors border-b border-primary/20"
+                >
+                  <Heart className="w-3.5 h-3.5 shrink-0" />
+                  Our Mission
+                  <ArrowRight className="w-3.5 h-3.5 ml-auto" />
+                </a>
+                <a
+                  href="/team"
+                  className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/12 transition-colors"
+                >
+                  <Users className="w-3.5 h-3.5 shrink-0" />
+                  Meet the Team
+                  <ArrowRight className="w-3.5 h-3.5 ml-auto" />
+                </a>
+              </div>
               <a
                 href="#products"
                 className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/10 px-6 py-3 text-sm font-semibold text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all"
