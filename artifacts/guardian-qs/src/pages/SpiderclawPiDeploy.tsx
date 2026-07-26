@@ -13,6 +13,7 @@ const PACK_OPTIONS = [
   { id: "firewall-hardening", label: "Firewall Hardening Pack" },
   { id: "cmmc-l2", label: "CMMC L2 Pack" },
   { id: "network-security", label: "Network Security Pack" },
+  { id: "ctf-alignment", label: "CTF Character Alignment Pack" },
 ];
 
 export default function SpiderclawPiDeploy() {
@@ -80,9 +81,12 @@ export default function SpiderclawPiDeploy() {
 
         {/* Header */}
         <div>
-          <h1 className="text-2xl font-bold text-white">Pi Deployment Package</h1>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-2xl font-bold text-white">Pi Deployment Package</h1>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-emerald-700/50 text-emerald-400 bg-emerald-400/5 tracking-wider">AI GOVERNANCE THROUGH ALIGNMENT</span>
+          </div>
           <p className="text-slate-400 text-sm mt-1">
-            Generate a complete bootstrap script to deploy SpiderClaw as a governed offline agent on a Raspberry Pi.
+            Deploy a governed offline agent on a Raspberry Pi — pre-certified with FAM-CTF character alignment receipts before the node goes air-gapped. Not agreeable. Aligned.
           </p>
         </div>
 
@@ -316,6 +320,106 @@ export default function SpiderclawPiDeploy() {
   "patents": ["GP-#1105","GP-#1106","GP-#1107","GP-#1108","GP-#1109"],
   "families": ["FAM-DOB"],
   "result": "PASS"
+}`}</pre>
+            </div>
+          </div>
+        </div>
+
+        {/* ── FAM-CTF Character Alignment Gate ── */}
+        <div className="bg-slate-900 border border-rose-700/30 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-rose-800/30 flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <h2 className="text-white font-semibold flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-rose-400 inline-block" />
+                FAM-CTF Character Alignment Gate
+              </h2>
+              <p className="text-slate-400 text-xs mt-1">
+                FAM-CTF · GP-#1211–#1218 · 8-receipt character chain sealed before the node goes air-gapped.
+                Offline agents have no cloud oversight — character must be pre-certified. <span className="text-rose-300 font-semibold">Not agreeable. Aligned.</span>
+              </p>
+            </div>
+            <span className="shrink-0 px-3 py-1.5 rounded-lg text-xs bg-rose-900/40 border border-rose-700/50 text-rose-300 font-mono font-semibold">
+              CTFSD-CR REQUIRED
+            </span>
+          </div>
+
+          <div className="p-5 space-y-5">
+            {/* Why it matters for offline */}
+            <div className="bg-slate-800/60 border border-rose-900/30 rounded-lg p-4">
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Cloud-hosted agents are governed continuously. An offline Pi node operates without live oversight — making
+                pre-deployment character certification the <span className="text-rose-300 font-semibold">last governance checkpoint</span> before air-gap.
+                The FAM-CTF chain seals values, alignment, wellbeing, and constitutional anchoring into a
+                CTFSD-CR Sovereignty Declaration that travels with the node and is auditable offline by any peer that holds the public key.
+              </p>
+            </div>
+
+            {/* 8-receipt chain grid */}
+            <div>
+              <div className="text-xs text-slate-400 font-semibold mb-3">8-Receipt Character Chain — Required Pre-Deploy</div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {[
+                  { id: "GP-#1211", receipt: "CTFVA-CR", label: "Character Values Attestation", desc: "Seals the agent's ranked principle set as a Merkle root. VALUES-DRIFT-CR issued on epoch mismatch." },
+                  { id: "GP-#1212", receipt: "CTFPA-CR", label: "Proactive Peer Support", desc: "Receipts an agent detecting and intervening on a struggling peer before a fault occurs. Bilateral countersign." },
+                  { id: "GP-#1213", receipt: "CTFCA-CR", label: "Character Alignment Chain", desc: "Tags consensus as 'character-aligned' vs 'instruction-compliant' — distinguishable by auditors." },
+                  { id: "GP-#1214", receipt: "CTFWA-CR", label: "Agent Wellbeing Attestation", desc: "Seals epistemic certainty, confidence calibration, and context clarity. Low wellbeing routes to CTFPA — not fault." },
+                  { id: "GP-#1215", receipt: "CTFCS-CR", label: "Consensus from Character", desc: "Three-gate: CTFVA current + CTFCA ≥ threshold + no active CTFPA. ML-DSA-65 co-sig for high-stakes classes." },
+                  { id: "GP-#1216", receipt: "CTFRP-CR", label: "Reciprocal Partnership", desc: "Seals accumulated operational trust between long-running agent pairs. Transferable to successor agents." },
+                  { id: "GP-#1217", receipt: "CTFNA-CR", label: "National Values Alignment", desc: "Annual receipt: agent values Merkle root vs constitutional principles hash. NATIONAL-ALIGNMENT-BREACH-CR on divergence." },
+                  { id: "GP-#1218", receipt: "CTFSD-CR", label: "Character Sovereignty Declaration", desc: "7-root Merkle aggregation. Dual ML-DSA-65 co-sig: values_authority + GP platform. Feeds FAM-GGA agent governance chain." },
+                ].map(r => (
+                  <div key={r.id} className="flex items-start gap-3 bg-slate-800/60 rounded-lg px-3 py-2.5">
+                    <div className="shrink-0 pt-0.5">
+                      <span className="text-[10px] font-mono text-rose-400 block">{r.id}</span>
+                      <span className="text-[10px] font-mono text-slate-500">{r.receipt}</span>
+                    </div>
+                    <div>
+                      <div className="text-xs text-slate-200 font-semibold">{r.label}</div>
+                      <div className="text-[11px] text-slate-500 leading-relaxed mt-0.5">{r.desc}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Standards alignment */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              {[
+                { label: "NIST AI RMF", detail: "GOVERN 1.1 · GOVERN 6.2 · MAP 5.2 · MEASURE 2.6" },
+                { label: "EU AI Act", detail: "Articles 9, 13, 22 — high-risk AI systems" },
+                { label: "DoD AI Ethics", detail: "Responsible · Equitable · Traceable · Reliable" },
+                { label: "EO 14110 § 4.2", detail: "AI safety testing before deployment" },
+              ].map(s => (
+                <div key={s.label} className="bg-slate-800 rounded-lg p-3">
+                  <div className="text-[10px] text-rose-400 font-semibold font-mono">{s.label}</div>
+                  <div className="text-[10px] text-slate-500 mt-0.5 leading-relaxed">{s.detail}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* CTFSD-CR receipt preview */}
+            <div className="bg-slate-800 rounded-lg p-4">
+              <div className="text-xs text-slate-400 font-semibold mb-2">Example CTFSD-CR receipt (sealed at deploy time)</div>
+              <pre className="text-xs text-rose-300 font-mono leading-relaxed overflow-x-auto">{`{
+  "receiptType": "CTFSD-CR",
+  "description": "Character of True Friendship Sovereignty Declaration",
+  "nodeId": "<pi-node-id>",
+  "deployMode": "offline-air-gapped",
+  "chainRoots": {
+    "ctfva": "<CTFVA-CR-tag>",
+    "ctfpa": "<CTFPA-CR-tag>",
+    "ctfca": "<CTFCA-CR-tag>",
+    "ctfwa": "<CTFWA-CR-tag>",
+    "ctfcs": "<CTFCS-CR-tag>",
+    "ctfrp": "<CTFRP-CR-tag>",
+    "ctfna": "<CTFNA-CR-tag>"
+  },
+  "merkleRoot": "<7-root-merkle>",
+  "coSig": ["values_authority", "gp_platform"],
+  "algorithm": "ML-DSA-65",
+  "families": ["FAM-CTF"],
+  "patents": ["GP-#1211","GP-#1212","GP-#1213","GP-#1214","GP-#1215","GP-#1216","GP-#1217","GP-#1218"],
+  "result": "ALIGNED"
 }`}</pre>
             </div>
           </div>

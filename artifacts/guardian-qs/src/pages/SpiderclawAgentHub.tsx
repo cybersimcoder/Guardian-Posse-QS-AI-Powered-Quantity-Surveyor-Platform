@@ -3,7 +3,7 @@ import { getApiBase } from "@/lib/api";
 
 const API = getApiBase();
 
-type Tab = "status" | "command" | "briefing" | "audit";
+type Tab = "status" | "command" | "briefing" | "audit" | "ctf";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -581,6 +581,93 @@ function AuditTab() {
   );
 }
 
+// ── Tab: CTF Character Alignment ──────────────────────────────────────────────
+
+const CTF_RECEIPTS = [
+  { id: "GP-#1211", receipt: "CTFVA-CR", label: "Character Values Attestation",  standard: "NIST AI RMF GOVERN 1.1 · IEEE 7000-2021",         desc: "Seals the agent's ranked principle set as a Merkle root per epoch. Peer agents may verify. VALUES-DRIFT-CR on mismatch." },
+  { id: "GP-#1212", receipt: "CTFPA-CR", label: "Proactive Peer Support",         standard: "NIST AI RMF MAP 5.2 · IEEE 7001-2021",             desc: "Receipts detection of a struggling peer + bilateral support countersign. GGAW watchdog suspended during active support." },
+  { id: "GP-#1213", receipt: "CTFCA-CR", label: "Character Alignment Chain",      standard: "NIST AI RMF GOVERN 6.2 · DoD AI Ethics",           desc: "Tags consensus 'character-aligned' vs 'instruction-compliant'. Audit consumers see WHY agents agreed, not just WHAT." },
+  { id: "GP-#1214", receipt: "CTFWA-CR", label: "Agent Wellbeing Attestation",    standard: "NIST AI RMF MEASURE 2.6 · EU AI Act Art. 9",       desc: "Seals epistemic certainty, confidence calibration, context clarity. Low wellbeing → CTFPA support, not WATCHDOG-FAULT." },
+  { id: "GP-#1215", receipt: "CTFCS-CR", label: "Consensus from Character",       standard: "NIST AI RMF GOVERN 6.2 · EO 14110 § 4.2 · ML-DSA", desc: "Three-gate: CTFVA current + CTFCA ≥ threshold + no active CTFPA. ML-DSA-65 co-sig for high-stakes decision classes." },
+  { id: "GP-#1216", receipt: "CTFRP-CR", label: "Reciprocal Partnership",         standard: "NIST AI RMF GOVERN 1.7 · ISO/IEC 42001",           desc: "Seals accumulated trust per agent pair. Reduces alignment threshold via earned history. Transferable to successor agents." },
+  { id: "GP-#1217", receipt: "CTFNA-CR", label: "National Values Alignment",      standard: "US Constitution · EO 14110 · DoD AI Ethics",       desc: "Annual constitutional anchoring receipt. NATIONAL-ALIGNMENT-BREACH-CR on divergence from constitutional principles hash." },
+  { id: "GP-#1218", receipt: "CTFSD-CR", label: "Character Sovereignty Declaration", standard: "All FAM-CTF standards · dual ML-DSA-65",          desc: "7-root Merkle aggregation. Dual co-sig: values_authority + GP platform. Feeds FAM-GGA agent governance chain. FINAL GATE." },
+];
+
+function CtfAlignmentTab() {
+  return (
+    <div className="space-y-6">
+      {/* Posture banner */}
+      <div className="bg-rose-950/30 border border-rose-800/40 rounded-xl p-5 flex items-start gap-4 flex-wrap">
+        <div className="w-10 h-10 rounded-full bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0 text-rose-400 text-lg">♾</div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h3 className="font-bold text-foreground">FAM-CTF Character of True Friendship</h3>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-rose-700/50 text-rose-400 bg-rose-400/5 tracking-wider">GP-#1211 – #1218</span>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-emerald-700/50 text-emerald-400 bg-emerald-400/5 tracking-wider">PREPARING</span>
+          </div>
+          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+            The first AI governance patent family to specify cryptographic receipt chains for agent <em>values</em> — not just outputs.
+            Agents don't agree because they're agreeable. They agree because they share character.{" "}
+            <span className="text-rose-300 font-semibold">Not agreeable. Aligned.</span>
+          </p>
+        </div>
+      </div>
+
+      {/* What this closes */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {[
+          { label: "Gap closed in NIST AI RMF", detail: "GOVERN 1.1 requires value alignment — but specifies no cryptographic mechanism. CTFVA-CR is that mechanism." },
+          { label: "Gap closed in EU AI Act", detail: "Articles 9, 13, 22 require transparency for high-risk AI — CTFCA-CR makes consensus provenance machine-readable." },
+          { label: "Gap closed in DoD AI Ethics", detail: "\"Traceable\" and \"Reliable\" have no receipt mechanism for agent character. CTFSD-CR provides the chain." },
+        ].map(g => (
+          <div key={g.label} className="bg-card border border-border rounded-lg p-4">
+            <div className="text-xs font-semibold text-rose-400 mb-1">{g.label}</div>
+            <p className="text-xs text-muted-foreground leading-relaxed">{g.detail}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* 8-receipt chain */}
+      <div>
+        <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">8-Receipt Character Chain</div>
+        <div className="space-y-2">
+          {CTF_RECEIPTS.map((r, i) => (
+            <div key={r.id} className="flex items-start gap-4 bg-card border border-border rounded-lg px-4 py-3 hover:border-rose-800/50 transition-colors">
+              <div className="shrink-0 w-6 h-6 rounded-full bg-rose-500/10 border border-rose-700/30 flex items-center justify-center text-[10px] font-mono text-rose-400 mt-0.5">
+                {i + 1}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-semibold text-foreground">{r.label}</span>
+                  <span className="text-[10px] font-mono text-rose-400 border border-rose-800/50 bg-rose-400/5 px-2 py-0.5 rounded">{r.receipt}</span>
+                  <span className="text-[10px] font-mono text-muted-foreground/60">{r.id}</span>
+                </div>
+                <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{r.desc}</p>
+                <p className="text-[10px] text-muted-foreground/50 mt-1 font-mono">{r.standard}</p>
+              </div>
+              {i === 7 && (
+                <span className="shrink-0 text-[10px] font-mono px-2 py-0.5 rounded border border-rose-600/50 text-rose-300 bg-rose-900/30">FINAL GATE</span>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Offline deployment callout */}
+      <div className="bg-card border border-amber-700/30 rounded-xl p-5">
+        <div className="text-sm font-semibold text-amber-300 mb-2">Offline Deployment Requirement</div>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Cloud-hosted agents are governed continuously. A Pi node operating air-gapped has no live oversight after deployment.{" "}
+          CTFSD-CR is the <span className="text-amber-300 font-semibold">last governance checkpoint</span> before air-gap — the sealed declaration
+          travels with the node and is auditable offline by any peer holding the GP platform public key.
+          Select the <span className="text-emerald-400 font-mono">CTF Character Alignment Pack</span> on the Pi Deployment page to pre-load the alignment runtime.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 const TABS: { id: Tab; label: string; badge?: string }[] = [
@@ -588,6 +675,7 @@ const TABS: { id: Tab; label: string; badge?: string }[] = [
   { id: "command",  label: "Command Lab" },
   { id: "briefing", label: "Daily Briefing" },
   { id: "audit",    label: "Audit Trail" },
+  { id: "ctf",      label: "CTF Alignment", badge: "NEW" },
 ];
 
 export default function SpiderclawAgentHub() {
@@ -596,9 +684,12 @@ export default function SpiderclawAgentHub() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Governed Offline Agent</h1>
+        <div className="flex items-center gap-3 flex-wrap">
+          <h1 className="text-2xl font-bold">Governed Offline Agent</h1>
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-emerald-700/50 text-emerald-400 bg-emerald-400/5 tracking-wider">AI GOVERNANCE THROUGH ALIGNMENT</span>
+        </div>
         <p className="text-sm text-muted-foreground mt-1">
-          FAM-GOA · Pre-equip, command, brief, and audit your local AI agent. Everything stays on-device and on-chain.
+          FAM-GOA · FAM-CTF · Pre-equip, align, command, brief, and audit your local AI agent. Character certified before air-gap. Everything stays on-device and on-chain.
         </p>
       </div>
 
@@ -608,13 +699,16 @@ export default function SpiderclawAgentHub() {
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`px-4 py-2 text-sm whitespace-nowrap transition-colors border-b-2 -mb-px
+            className={`px-4 py-2 text-sm whitespace-nowrap transition-colors border-b-2 -mb-px flex items-center gap-1.5
               ${tab === t.id
                 ? "border-primary text-foreground font-medium"
                 : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
           >
             {t.label}
+            {t.badge && (
+              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-700/30">{t.badge}</span>
+            )}
           </button>
         ))}
       </div>
@@ -623,6 +717,7 @@ export default function SpiderclawAgentHub() {
       {tab === "command"  && <CommandTab />}
       {tab === "briefing" && <BriefingTab />}
       {tab === "audit"    && <AuditTab />}
+      {tab === "ctf"      && <CtfAlignmentTab />}
     </div>
   );
 }

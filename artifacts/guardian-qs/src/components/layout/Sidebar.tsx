@@ -425,7 +425,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       ],
     },
     {
-      label: "SpiderClaw Local AI",
+      label: "AI Governance through Alignment",
       color: "emerald",
       items: [
         { name: "RAG — Doc Q&A",           path: "/spiderclaw-rag",            icon: BookOpen },
