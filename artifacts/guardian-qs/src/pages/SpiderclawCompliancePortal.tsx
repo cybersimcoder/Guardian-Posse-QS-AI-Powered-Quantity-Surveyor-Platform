@@ -87,8 +87,14 @@ export default function SpiderclawCompliancePortal() {
         {/* Header */}
         <div className="flex items-start justify-between flex-wrap gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-white">Compliance Portal</h1>
-            <p className="text-slate-400 text-sm mt-1">CMMC L1 posture for customers and assessors.</p>
+            <div className="flex items-center gap-3 flex-wrap mb-1">
+              <h1 className="text-2xl font-bold text-white">Compliance Portal</h1>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-emerald-700/50 text-emerald-400 bg-emerald-400/5 tracking-wider">AI GOVERNANCE THROUGH ALIGNMENT</span>
+            </div>
+            <p className="text-slate-400 text-sm">
+              CMMC L1 posture for customers and assessors.{" "}
+              <span className="text-slate-500 text-xs">Compliance measures instruction-following. Character alignment (FAM-CTF) measures whether agents are worth following in the first place.</span>
+            </p>
           </div>
           <div className="flex gap-3">
             <button onClick={loadReport} className="px-4 py-2 rounded-lg bg-slate-700 text-slate-300 text-sm hover:bg-slate-600 transition">

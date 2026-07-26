@@ -78,11 +78,11 @@ const AGENTS = [
   },
   {
     id: "spiderclaw",
-    name: "SpiderClaw Bridge",
-    role: "Local AI Model Routing",
+    name: "Alignment Bridge",
+    role: "AI Governance through Alignment",
     description:
-      "On-premise AI inference via the SpiderClaw GOA hub. Routes regulatory queries to locally-hosted models, measures latency and context headroom, and bridges results into the PCM receipt chain.",
-    standard: "NIST AI RMF GOVERN 1.2 · CMMC L2 CM.2.061",
+      "On-premise AI inference and FAM-CTF character alignment gate. Routes regulatory queries to locally-hosted models, enforces CTFVA-CR / CTFCA-CR receipts before inference is actioned, and bridges character-aligned results into the PCM^RTOS chain. Not agreeable. Aligned.",
+    standard: "NIST AI RMF GOVERN 1.1 · FAM-CTF GP-#1211–#1218 · CMMC L2 CM.2.061",
     status: "ready" as const,
     color: "emerald",
     icon: Cpu,
@@ -141,12 +141,12 @@ const PATENTS = [
 // ── Quick-access links ────────────────────────────────────────────────────────
 
 const QUICK_LINKS = [
-  { label: "SpiderClaw Hub",     href: "/spiderclaw-agent-hub",   icon: Cpu,        color: "text-emerald-400" },
+  { label: "Alignment Hub",      href: "/spiderclaw-agent-hub",   icon: Cpu,        color: "text-emerald-400" },
+  { label: "Gov Agent Chain",    href: "/gov-agent-chain",        icon: Network,    color: "text-violet-400" },
   { label: "ZeroClaw Posture",   href: "/zeroclaw-compliance",    icon: ShieldCheck,color: "text-primary" },
   { label: "CMMC Evidence",      href: "/cmmc-evidence",          icon: Shield,     color: "text-primary" },
   { label: "SIEM Bridge",        href: "/siem-bridge",            icon: Zap,        color: "text-secondary" },
   { label: "Chain Builder",      href: "/chain-builder",          icon: GitMerge,   color: "text-sky-400" },
-  { label: "Site Intelligence",  href: "/site-intelligence",      icon: Brain,      color: "text-sky-400" },
 ];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -232,6 +232,9 @@ export default function AIGoverner() {
             <span className="px-3 py-1.5 rounded-lg bg-secondary/10 border border-secondary/30 text-secondary text-xs font-medium">
               CMMC L2 · AI.3.001
             </span>
+            <span className="px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-medium">
+              FAM-CTF · GP-#1211–#1218 · Character Alignment
+            </span>
           </div>
         </div>
       </div>
@@ -241,7 +244,7 @@ export default function AIGoverner() {
         {/* ── Posture scores ───────────────────────────────────────────────── */}
         <section>
           <h2 className="text-xl font-display font-semibold text-white mb-6">
-            Compliance Posture
+            Governance Posture
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {POSTURE.map(p => (
@@ -371,6 +374,41 @@ export default function AIGoverner() {
                   </div>
                 </div>
                 <ArrowRight className="w-5 h-5 text-violet-500 group-hover:translate-x-1 transition-transform shrink-0 mt-1" />
+              </div>
+            </div>
+          </Link>
+        </section>
+
+        {/* ── FAM-CTF Character Alignment cross-link ───────────────────────── */}
+        <section>
+          <Link href="/spiderclaw-agent-hub">
+            <div className="rounded-2xl border border-rose-500/25 bg-rose-500/4 p-6 group cursor-pointer hover:border-rose-500/40 hover:bg-rose-500/8 transition-all">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/25 shrink-0">
+                    <Lock className="w-5 h-5 text-rose-400" />
+                  </div>
+                  <div>
+                    <div className="font-mono text-[10px] text-rose-400 uppercase tracking-widest mb-1">
+                      FAM-CTF · GP-#1211–#1218 · Character of True Friendship
+                    </div>
+                    <h3 className="text-base font-semibold text-white mb-1.5">
+                      AI Governance through Alignment
+                    </h3>
+                    <p className="text-sm text-slate-400 leading-relaxed max-w-xl">
+                      8 inventions. The first governance patent family that receipts agent <em>values</em> — not just outputs.
+                      CTFVA-CR seals values per epoch. CTFCA-CR distinguishes character-aligned consensus from instruction-compliant consensus.
+                      CTFSD-CR feeds GGASD-CR — character alignment is the foundation agent governance is built on.{" "}
+                      <span className="text-rose-300 font-semibold">Not agreeable. Aligned.</span>
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 mt-3">
+                      {["CTFVA-CR","CTFPA-CR","CTFCA-CR","CTFWA-CR","CTFCS-CR","CTFRP-CR","CTFNA-CR","CTFSD-CR"].map(c => (
+                        <span key={c} className="font-mono text-[10px] px-1.5 py-0.5 rounded text-rose-300 bg-rose-500/10 border border-rose-500/20">{c}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <ArrowRight className="w-5 h-5 text-rose-400 group-hover:translate-x-1 transition-transform shrink-0 mt-1" />
               </div>
             </div>
           </Link>

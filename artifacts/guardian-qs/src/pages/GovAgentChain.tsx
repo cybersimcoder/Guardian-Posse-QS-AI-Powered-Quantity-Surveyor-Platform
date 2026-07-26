@@ -16,7 +16,7 @@ import {
   Brain, Shield, ShieldCheck, Eye, GitBranch, Cpu,
   Lock, Activity, RefreshCw, ArrowRight, ArrowUpRight,
   ChevronDown, ChevronUp, Layers, Network, AlertTriangle,
-  CheckCircle2, GitMerge, Radio, Zap,
+  CheckCircle2, GitMerge, Radio, Zap, Heart,
 } from "lucide-react";
 
 // ── Palette ───────────────────────────────────────────────────────────────────
@@ -26,6 +26,7 @@ const SKY = "#38bdf8";
 const EME = "#34d399";
 const AMB = "#F59E0B";
 const CORAL = "#f87171";
+const ROSE  = "#fb7185";
 
 // ── Invention data ────────────────────────────────────────────────────────────
 interface Inv {
@@ -267,9 +268,9 @@ export default function GovAgentChain() {
         {/* ── The Gap ── */}
         <section className="rounded-2xl border border-violet-500/20 bg-violet-500/4 p-7">
           <div className="font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-4">
-            The gap FAM-GGA closes
+            The gaps FAM-GGA closes — and the gap FAM-CTF closes above it
           </div>
-          <div className="grid sm:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 gap-6">
             {[
               { icon: <Brain className="w-4 h-4" />, color: V,
                 title: "Decisions unreceipted",
@@ -280,6 +281,9 @@ export default function GovAgentChain() {
               { icon: <Cpu className="w-4 h-4" />, color: EME,
                 title: "Platform unattested",
                 body: "Agent governance chains are issued by a platform whose own software version and hardware state is never bound to the receipt. The governance machinery itself is unverified at the moment it governs." },
+              { icon: <Heart className="w-4 h-4" />, color: ROSE,
+                title: "Values unattested — FAM-CTF closes this",
+                body: "FAM-GGA receipts WHAT agents decided and WHETHER they agreed. It cannot receipt WHY they agreed — whether consensus arose from shared values or shared instructions. These produce identical outputs but profoundly different governance quality. FAM-CTF closes this: CTFSD-CR character anchor feeds GGASD-CR, sealing the alignment provenance of every council verdict." },
             ].map(g => (
               <div key={g.title} className="flex flex-col gap-2.5">
                 <div className="flex items-center gap-2" style={{ color: g.color }}>
@@ -378,6 +382,42 @@ export default function GovAgentChain() {
               </div>
             ))}
           </div>
+        </section>
+
+        {/* ── FAM-CTF: the layer above FAM-GGA ── */}
+        <section>
+          <Link href="/spiderclaw-agent-hub">
+            <div className="rounded-2xl border border-rose-500/25 bg-rose-500/4 p-6 group cursor-pointer hover:border-rose-500/40 hover:bg-rose-500/8 transition-all">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/25 shrink-0">
+                    <Heart className="w-5 h-5 text-rose-400" />
+                  </div>
+                  <div>
+                    <div className="font-mono text-[10px] text-rose-400 uppercase tracking-widest mb-1">
+                      FAM-CTF · GP-#1211–#1218 · Character of True Friendship — the layer above FAM-GGA
+                    </div>
+                    <h3 className="text-base font-semibold text-white mb-1.5">
+                      CTFSD-CR feeds GGASD-CR — character alignment is the foundation
+                    </h3>
+                    <p className="text-sm text-slate-400 leading-relaxed max-w-xl">
+                      FAM-GGA proves agents watched each other. FAM-CTF proves agents are worth watching —
+                      because their values are attested, their alignment is receipted, and their consensus
+                      is provably character-based rather than instruction-compliant. CTFSD-CR Sovereignty
+                      Declaration anchors every GGASD-CR council verdict to a constitutional character root.{" "}
+                      <span className="text-rose-300 font-semibold">Not agreeable. Aligned.</span>
+                    </p>
+                    <div className="mt-3">
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded text-rose-300 bg-rose-500/10 border border-rose-500/20">
+                        CTFVA-CR → CTFCA-CR → CTFCS-CR → CTFSD-CR → GGASD-CR
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <ArrowRight className="w-5 h-5 text-rose-400 group-hover:translate-x-1 transition-transform shrink-0 mt-1" />
+              </div>
+            </div>
+          </Link>
         </section>
 
         {/* ── Cross-links ── */}
