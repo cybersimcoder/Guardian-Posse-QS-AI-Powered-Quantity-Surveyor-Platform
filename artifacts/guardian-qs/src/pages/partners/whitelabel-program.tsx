@@ -1,24 +1,225 @@
-import { useState } from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, useReducedMotion, useAnimationControls, type Variants } from "framer-motion";
 import SiteMeta from "@/components/SiteMeta";
 import { getApiBase } from "@/lib/api";
 import {
   Building2, HardDrive, ShieldCheck, Star, Layers, Sparkles,
   CheckCircle2, ArrowLeft, Scale, CalendarDays, ChevronRight,
-  Loader2, ExternalLink, AlertTriangle, X, Lock,
+  Loader2, ExternalLink, AlertTriangle, X, Lock, Cpu, Globe,
+  Zap, FileText, BarChart3, Radio, ArrowRight, Package,
 } from "lucide-react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 22 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
+  show:   { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
 };
 const stagger: Variants = {
   hidden: {},
-  show:   { transition: { staggerChildren: 0.07 } },
+  show:   { transition: { staggerChildren: 0.08 } },
+};
+const fadeIn: Variants = {
+  hidden: { opacity: 0 },
+  show:   { opacity: 1, transition: { duration: 0.6 } },
 };
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+/* ── Animated floating orb ── */
+function Orb({ cx, cy, r, color, delay }: { cx: number; cy: number; r: number; color: string; delay: number }) {
+  return (
+    <motion.g
+      animate={{ y: [0, -18, 10, 0], opacity: [0.6, 1, 0.7, 0.6], scale: [1, 1.12, 0.92, 1] }}
+      transition={{ duration: 6 + delay, repeat: Infinity, ease: "easeInOut", delay }}
+      style={{ originX: cx, originY: cy }}
+    >
+      <circle cx={cx} cy={cy} r={r} fill={color} />
+    </motion.g>
+  );
+}
+
+/* ── Animated shield icon ── */
+function AnimatedShield() {
+  return (
+    <div className="relative w-20 h-20 mx-auto mb-6">
+      {/* outer pulse ring */}
+      <motion.div
+        className="absolute inset-0 rounded-full"
+        style={{ background: "radial-gradient(circle, rgba(167,139,250,0.25) 0%, transparent 70%)" }}
+        animate={{ scale: [1, 1.35, 1], opacity: [0.7, 0, 0.7] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+      />
+      {/* second ring */}
+      <motion.div
+        className="absolute inset-2 rounded-full"
+        style={{ background: "radial-gradient(circle, rgba(167,139,250,0.18) 0%, transparent 70%)" }}
+        animate={{ scale: [1, 1.25, 1], opacity: [0.5, 0, 0.5] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+      />
+      {/* icon core */}
+      <motion.div
+        className="absolute inset-3 rounded-xl border border-violet-500/40 bg-violet-500/10 flex items-center justify-center"
+        animate={{ borderColor: ["rgba(139,92,246,0.4)", "rgba(139,92,246,0.8)", "rgba(139,92,246,0.4)"] }}
+        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <ShieldCheck className="w-6 h-6 text-violet-400" />
+      </motion.div>
+    </div>
+  );
+}
+
+/* ── Ticker: scrolling brand names ── */
+const BRAND_NAMES = [
+  "Brown Federal Services",
+  "Your Company Name",
+  "Nuclear Compliance Platform",
+  "Federal AI Systems",
+  "Your Brand Here",
+];
+function BrandTicker() {
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setIdx(i => (i + 1) % BRAND_NAMES.length), 2200);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="inline-flex items-center gap-2 rounded-lg border border-violet-500/20 bg-violet-500/6 px-4 py-2 text-sm font-mono text-violet-300 overflow-hidden mb-8">
+      <Globe className="w-3.5 h-3.5 shrink-0 text-violet-400" />
+      <span className="text-violet-500/60 text-xs">YOUR BRAND:</span>
+      <div className="relative h-5 w-52 overflow-hidden">
+        {BRAND_NAMES.map((name, i) => (
+          <motion.span
+            key={name}
+            className="absolute inset-0 flex items-center"
+            initial={{ y: 20, opacity: 0 }}
+            animate={i === idx ? { y: 0, opacity: 1 } : { y: -20, opacity: 0 }}
+            transition={{ duration: 0.38, ease: EASE }}
+          >
+            {name}
+          </motion.span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ── Products they receive ── */
+const PRODUCTS = [
+  {
+    color: "cyan",
+    icon: Cpu,
+    name: "SpiderClaw™ Offline Agent",
+    label: "FAM-SW · Local AI Enforcement",
+    tagline: "Your brand. Their premises. Zero cloud.",
+    bullets: [
+      "Raspberry Pi 5 — $120 hardware, no per-seat SaaS",
+      "Ollama + llama3.1:8b offline inference",
+      "SCSL → SCGN → SCAW → SCWV four-phase boot chain",
+      "ECDSA P-256 customer-held keys",
+      "CMMC L2 110-practice receipt mapping",
+    ],
+    accent: "border-cyan-500/30 bg-cyan-500/5",
+    badge: "border-cyan-500/30 bg-cyan-500/8 text-cyan-400",
+    iconBg: "bg-cyan-500/10 border-cyan-500/20",
+    iconColor: "text-cyan-400",
+    barColor: "bg-cyan-400",
+  },
+  {
+    color: "violet",
+    icon: ShieldCheck,
+    name: "AIGoverner™ RTOS SDK",
+    label: "PCM^RTOS · Gov^rnd Certified",
+    tagline: "Every AI action receipted at interrupt priority.",
+    bullets: [
+      "Real-time governance receipts per inference call",
+      "ML-DSA-65 post-quantum signing (CRYSTALS-Dilithium)",
+      "HMAC-SHA384 CNSA 2.0 audit chain",
+      "VPS³ Verify-Proof-Seal enforcement pipeline",
+      "Sub-millisecond decision loop — no GC in hot path",
+    ],
+    accent: "border-violet-500/30 bg-violet-500/5",
+    badge: "border-violet-500/30 bg-violet-500/8 text-violet-400",
+    iconBg: "bg-violet-500/10 border-violet-500/20",
+    iconColor: "text-violet-400",
+    barColor: "bg-violet-400",
+  },
+  {
+    color: "emerald",
+    icon: BarChart3,
+    name: "Guardian QS",
+    label: "MARSSIM · NRC · Nuclear D&D",
+    tagline: "The nuclear decommissioning platform — under your logo.",
+    bullets: [
+      "MARSSIM Class 1/2/3 auto-classification",
+      "DCGL tracking, WRS & Sign Test at α=0.05",
+      "ALARA dose management, NRC-ready FSS reports",
+      "10 CFR 20.1402 / NUREG-1757 compliant exports",
+      "Crypto-signed audit trail from survey to submission",
+    ],
+    accent: "border-emerald-500/30 bg-emerald-500/5",
+    badge: "border-emerald-500/30 bg-emerald-500/8 text-emerald-400",
+    iconBg: "bg-emerald-500/10 border-emerald-500/20",
+    iconColor: "text-emerald-400",
+    barColor: "bg-emerald-400",
+  },
+  {
+    color: "amber",
+    icon: FileText,
+    name: "VeriGate Evidence Archive",
+    label: "CRTA Chain · Offline-Verifiable",
+    tagline: "Your clients' evidence archive — sealed, named, and branded.",
+    bullets: [
+      "Tamper-evident CRTA receipt chain per audit event",
+      "Custom archive name (e.g. 'Brown Federal Evidence Vault')",
+      "NRC 73.54 + CMMC L1+L2 unified bundle",
+      "Offline-verifiable — no GP infrastructure required at audit",
+      "SHA-384 chain with hash-agile auto-detection",
+    ],
+    accent: "border-amber-500/30 bg-amber-500/5",
+    badge: "border-amber-500/30 bg-amber-500/8 text-amber-400",
+    iconBg: "bg-amber-500/10 border-amber-500/20",
+    iconColor: "text-amber-400",
+    barColor: "bg-amber-400",
+  },
+  {
+    color: "sky",
+    icon: Radio,
+    name: "Nucleus Codec Compression",
+    label: "FAM-NCCS · >90% Bandwidth Reduction",
+    tagline: "More data over constrained nuclear site links.",
+    bullets: [
+      ">90% lossless telemetry compression",
+      "Ideal for air-gapped and classified-site networks",
+      "Encoder/decoder pair — field server stays on-prem",
+      "Chain-sealed codec receipts per transmission epoch",
+      "SBOM-backed build provenance on every codec version",
+    ],
+    accent: "border-sky-500/30 bg-sky-500/5",
+    badge: "border-sky-500/30 bg-sky-500/8 text-sky-400",
+    iconBg: "bg-sky-500/10 border-sky-500/20",
+    iconColor: "text-sky-400",
+    barColor: "bg-sky-400",
+  },
+  {
+    color: "rose",
+    icon: Zap,
+    name: "Whitelabel Branding Layer",
+    label: "Custom Domain · Your Identity",
+    tagline: "Guardian Posse powers it. Your brand owns the room.",
+    bullets: [
+      "Custom domain (compliance.yourcompany.com)",
+      "Logo, colors, and evidence archive naming — all yours",
+      "No Guardian Posse branding visible to end clients",
+      "Signed White-Label Partner Agreement within 2 days",
+      "600-patent IP moat backs every client deployment",
+    ],
+    accent: "border-rose-500/30 bg-rose-500/5",
+    badge: "border-rose-500/30 bg-rose-500/8 text-rose-400",
+    iconBg: "bg-rose-500/10 border-rose-500/20",
+    iconColor: "text-rose-400",
+    barColor: "bg-rose-400",
+  },
+];
 
 const FEATURES = [
   { Icon: Building2,   title: "Your brand, your domain",       body: "Brown Federal Services Compliance Platform — powered silently by Guardian Posse. Your logo, your domain, your evidence archive name." },
@@ -26,7 +227,7 @@ const FEATURES = [
   { Icon: ShieldCheck, title: "NRC + CMMC unified evidence",    body: "One tamper-evident archive covers NRC 73.54 and CMMC L1. Auditors from either regulator get the same sealed bundle." },
   { Icon: Star,        title: "600-invention IP moat",         body: "600 filed patent-pending inventions behind the receipt chain. Your clients get that protection without building or maintaining it." },
   { Icon: Layers,      title: "Nucleus >90% compression",      body: "Telemetry compressed >90% before it moves — ideal for bandwidth-limited nuclear facility networks and classified-site constraints." },
-  { Icon: Sparkles,    title: "SpiderClaw Phase 6 lab ready",  body: "FDE curriculum Phase 6 already pairs graduates with the SpiderClaw lab. Every graduate is ready to deploy your white-label stack." },
+  { Icon: Sparkles,    title: "SpiderClaw Phase 6 lab ready",  body: "Every graduate is ready to deploy the white-label stack on day one. No ramp-up time for your technical team." },
 ];
 
 type Tier = "pilot" | "professional";
@@ -63,7 +264,7 @@ const TIERS: PricingTier[] = [
       "NRC 73.54 + CMMC L1 evidence chain",
       "White-label branding overlay",
       "Custom evidence archive naming",
-      "FDE Phase 6 curriculum integration",
+      "SpiderClaw Phase 6 lab ready",
       "Email onboarding support",
     ],
     cta: "Start Pilot Partnership",
@@ -85,7 +286,6 @@ const TIERS: PricingTier[] = [
       "NRC 73.54 + CMMC L1+L2 evidence chain",
       "Full white-label branding overlay",
       "Custom domain + evidence archive name",
-      "FDE Phase 6 curriculum integration",
       "Priority onboarding + deployment support",
       "OTComply SDK Bridge (FAM-OB)",
       "Nucleus codec compression included",
@@ -193,13 +393,14 @@ function CheckoutForm({ tier, onClose }: { tier: Tier; onClose: () => void }) {
 
 export default function WhitelabelProgram() {
   const reduce = useReducedMotion();
-  const [activeTier, setActiveTier] = useState<Tier | null>(null);
 
   const rv = {
     initial: reduce ? undefined : "hidden",
     whileInView: reduce ? undefined : "show",
     viewport: { once: true, margin: "-60px" },
   } as const;
+
+  const [activeTier, setActiveTier] = useState<Tier | null>(null);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -220,44 +421,205 @@ export default function WhitelabelProgram() {
         </div>
       </div>
 
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden border-b border-border/50 py-20 px-6">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-500/10 via-transparent to-transparent" />
-        <div aria-hidden className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "linear-gradient(to right,currentColor 1px,transparent 1px),linear-gradient(to bottom,currentColor 1px,transparent 1px)", backgroundSize: "44px 44px", color: "var(--primary)", maskImage: "radial-gradient(ellipse at top, black, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at top, black, transparent 70%)" }} />
+      {/* ══════════════ HERO ══════════════ */}
+      <section className="relative overflow-hidden border-b border-violet-500/20 bg-[#07050f] py-24 px-6">
+
+        {/* Animated SVG orb field */}
+        {!reduce && (
+          <svg className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden>
+            <defs>
+              <radialGradient id="orb-v" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="rgba(139,92,246,0.35)" />
+                <stop offset="100%" stopColor="transparent" />
+              </radialGradient>
+              <radialGradient id="orb-c" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="rgba(6,182,212,0.25)" />
+                <stop offset="100%" stopColor="transparent" />
+              </radialGradient>
+            </defs>
+            <Orb cx={120} cy={180} r={90} color="url(#orb-v)" delay={0} />
+            <Orb cx={900} cy={100} r={70} color="url(#orb-c)" delay={1.2} />
+            <Orb cx={600} cy={280} r={55} color="url(#orb-v)" delay={2.1} />
+            <Orb cx={200} cy={320} r={40} color="url(#orb-c)" delay={0.7} />
+            <Orb cx={1100} cy={240} r={60} color="url(#orb-v)" delay={1.8} />
+          </svg>
+        )}
+
+        {/* Fine grid */}
+        <div aria-hidden className="absolute inset-0 opacity-[0.035]" style={{ backgroundImage: "linear-gradient(to right,currentColor 1px,transparent 1px),linear-gradient(to bottom,currentColor 1px,transparent 1px)", backgroundSize: "36px 36px", color: "#a78bfa", maskImage: "radial-gradient(ellipse at top center, black 30%, transparent 75%)", WebkitMaskImage: "radial-gradient(ellipse at top center, black 30%, transparent 75%)" }} />
+
+        {/* Glowing bottom border */}
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-2/3 h-px bg-gradient-to-r from-transparent via-violet-500/60 to-transparent" />
+
         <motion.div
           {...rv}
           variants={stagger}
           className="relative mx-auto max-w-3xl text-center"
         >
-          <motion.div variants={fadeUp} className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/8 px-4 py-1.5 text-xs font-mono uppercase tracking-widest text-violet-400 mb-6">
-            <Building2 className="w-3.5 h-3.5" /> White-Label Partner Program
+          {/* Animated badge */}
+          <motion.div variants={fadeUp} className="flex justify-center mb-4">
+            <motion.div
+              className="inline-flex items-center gap-2 rounded-full border border-violet-500/35 bg-violet-500/10 px-4 py-1.5 text-xs font-mono uppercase tracking-widest text-violet-300"
+              animate={{ boxShadow: ["0 0 0px rgba(139,92,246,0)", "0 0 18px rgba(139,92,246,0.4)", "0 0 0px rgba(139,92,246,0)"] }}
+              transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <motion.span
+                className="w-1.5 h-1.5 rounded-full bg-violet-400"
+                animate={{ opacity: [1, 0.2, 1] }}
+                transition={{ duration: 1.4, repeat: Infinity }}
+              />
+              White-Label Partner Program
+            </motion.div>
           </motion.div>
-          <motion.h1 variants={fadeUp} className="font-display text-4xl sm:text-5xl font-bold tracking-tight mb-4">
+
+          {/* Animated shield */}
+          <motion.div variants={fadeIn}>
+            <AnimatedShield />
+          </motion.div>
+
+          {/* Headline */}
+          <motion.h1 variants={fadeUp} className="font-display text-4xl sm:text-6xl font-bold tracking-tight mb-4 leading-[1.05]">
             Deploy Guardian Posse™{" "}
             <span className="text-violet-400">Under Your Brand</span>
           </motion.h1>
-          <motion.p variants={fadeUp} className="text-lg text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
-            The full SpiderClaw + AIGoverner™ RTOS compliance stack — white-labeled for nuclear operators, federal
-            integrators, and defense contractors. Your logo, your domain, your evidence archive. Guardian Posse powers it silently.
+
+          {/* Sub */}
+          <motion.p variants={fadeUp} className="text-lg text-muted-foreground leading-relaxed mb-6 max-w-2xl mx-auto">
+            The full SpiderClaw + AIGoverner™ RTOS compliance stack — white-labeled for nuclear operators,
+            federal integrators, and defense contractors. Your logo, your domain, your evidence archive.
+            <span className="text-foreground font-medium"> Guardian Posse powers it silently.</span>
           </motion.p>
-          <motion.div variants={fadeUp} className="flex flex-wrap gap-3 justify-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/50 px-3 py-1 text-xs text-muted-foreground">
-              <CheckCircle2 className="w-3 h-3 text-primary" /> 600 filed inventions
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/50 px-3 py-1 text-xs text-muted-foreground">
-              <CheckCircle2 className="w-3 h-3 text-primary" /> NRC 73.54 + CMMC L1+L2
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/50 px-3 py-1 text-xs text-muted-foreground">
-              <CheckCircle2 className="w-3 h-3 text-primary" /> Air-gap capable
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/50 px-3 py-1 text-xs text-muted-foreground">
-              <CheckCircle2 className="w-3 h-3 text-primary" /> No GP branding visible to end clients
-            </span>
+
+          {/* Animated brand ticker */}
+          <motion.div variants={fadeUp} className="flex justify-center">
+            <BrandTicker />
+          </motion.div>
+
+          {/* Trust chips */}
+          <motion.div variants={fadeUp} className="flex flex-wrap gap-2.5 justify-center">
+            {[
+              { label: "600+ filed inventions", color: "border-violet-500/30 text-violet-300 bg-violet-500/8" },
+              { label: "NRC 73.54 + CMMC L1+L2", color: "border-emerald-500/30 text-emerald-300 bg-emerald-500/8" },
+              { label: "Air-gap capable", color: "border-cyan-500/30 text-cyan-300 bg-cyan-500/8" },
+              { label: "No GP branding visible to end clients", color: "border-amber-500/30 text-amber-300 bg-amber-500/8" },
+              { label: "Offline-verifiable receipts", color: "border-sky-500/30 text-sky-300 bg-sky-500/8" },
+            ].map(c => (
+              <motion.span
+                key={c.label}
+                whileHover={{ scale: 1.04, y: -1 }}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${c.color}`}
+              >
+                <CheckCircle2 className="w-3 h-3 shrink-0" /> {c.label}
+              </motion.span>
+            ))}
+          </motion.div>
+
+          {/* Hero CTA */}
+          <motion.div variants={fadeUp} className="flex flex-wrap gap-3 justify-center mt-8">
+            <motion.button
+              onClick={() => setActiveTier("professional")}
+              className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-6 py-3 text-sm font-bold text-white hover:bg-violet-500 transition-colors shadow-[0_4px_24px_-4px_rgba(139,92,246,0.6)]"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+            >
+              <Package className="w-4 h-4" /> Start Professional Partnership
+            </motion.button>
+            <motion.button
+              onClick={() => setActiveTier("pilot")}
+              className="inline-flex items-center gap-2 rounded-lg border border-violet-500/35 bg-violet-500/8 px-6 py-3 text-sm font-semibold text-violet-300 hover:bg-violet-500/15 transition-colors"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+            >
+              Start Pilot — $15,000 <ArrowRight className="w-4 h-4" />
+            </motion.button>
           </motion.div>
         </motion.div>
       </section>
 
-      {/* ── What's included ── */}
+      {/* ══════════════ PRODUCT SUITE LAYOUT ══════════════ */}
+      <section className="py-20 px-6 border-b border-border/50 bg-gradient-to-b from-background to-card/30">
+        <div className="mx-auto max-w-6xl">
+          <motion.div {...rv} variants={stagger}>
+            <motion.div variants={fadeUp} className="text-center mb-12">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-2">What your clients receive</div>
+              <h2 className="font-display text-3xl font-bold mb-3">A complete compliance stack — branded as yours</h2>
+              <p className="text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
+                Six production-ready products ship under your brand on day one. No build time.
+                No maintenance overhead. 600 inventions of IP moat protecting every client engagement.
+              </p>
+            </motion.div>
+
+            {/* 3-column product grid */}
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {PRODUCTS.map((p, i) => {
+                const Icon = p.icon;
+                return (
+                  <motion.div
+                    key={p.name}
+                    variants={fadeUp}
+                    whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                    className={`rounded-2xl border p-6 flex flex-col gap-4 cursor-default ${p.accent}`}
+                  >
+                    {/* Header */}
+                    <div className="flex items-start gap-3">
+                      <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${p.iconBg}`}>
+                        <Icon className={`w-5 h-5 ${p.iconColor}`} />
+                      </div>
+                      <div>
+                        <div className={`text-[9px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border mb-1 inline-block ${p.badge}`}>
+                          {p.label}
+                        </div>
+                        <div className="font-display font-bold text-sm leading-tight">{p.name}</div>
+                      </div>
+                    </div>
+
+                    {/* Tagline */}
+                    <p className={`text-xs font-medium ${p.iconColor} leading-snug`}>{p.tagline}</p>
+
+                    {/* Bullet list */}
+                    <ul className="flex flex-col gap-1.5 flex-1">
+                      {p.bullets.map(b => (
+                        <li key={b} className="flex items-start gap-2 text-xs text-muted-foreground">
+                          <div className={`w-1 h-1 rounded-full shrink-0 mt-1.5 ${p.barColor}`} />
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* "Under your name" callout bar */}
+            <motion.div
+              variants={fadeUp}
+              className="mt-8 rounded-2xl border border-violet-500/25 bg-violet-500/5 px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4"
+            >
+              <div className="flex items-center gap-4">
+                <motion.div
+                  className="w-10 h-10 rounded-full border border-violet-500/40 bg-violet-500/10 flex items-center justify-center shrink-0"
+                  animate={{ rotate: [0, 5, -5, 0] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <Globe className="w-5 h-5 text-violet-400" />
+                </motion.div>
+                <div>
+                  <div className="font-semibold text-sm">All six products ship under your brand name</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">No Guardian Posse logo, no GP domain, no GP receipts visible to your end clients.</div>
+                </div>
+              </div>
+              <button
+                onClick={() => setActiveTier("professional")}
+                className="shrink-0 inline-flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-500 transition-colors whitespace-nowrap"
+              >
+                Get the full stack <ChevronRight className="w-4 h-4" />
+              </button>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── What's included (feature grid) ── */}
       <section className="py-16 px-6 border-b border-border/50">
         <div className="mx-auto max-w-5xl">
           <motion.div {...rv} variants={stagger}>
@@ -269,9 +631,14 @@ export default function WhitelabelProgram() {
               {FEATURES.map(f => {
                 const Icon = f.Icon;
                 return (
-                  <motion.div key={f.title} variants={fadeUp} className="rounded-xl border border-border bg-card/50 p-5">
+                  <motion.div
+                    key={f.title}
+                    variants={fadeUp}
+                    whileHover={{ y: -3, transition: { duration: 0.2 } }}
+                    className="rounded-xl border border-border bg-card/50 p-5"
+                  >
                     <div className="w-9 h-9 rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mb-3">
-                      <Icon className="w-4.5 h-4.5 text-violet-400" />
+                      <Icon className="w-4 h-4 text-violet-400" />
                     </div>
                     <div className="font-semibold text-sm mb-1.5">{f.title}</div>
                     <p className="text-xs text-muted-foreground leading-relaxed">{f.body}</p>
@@ -300,13 +667,9 @@ export default function WhitelabelProgram() {
                 <motion.div
                   key={t.id}
                   variants={fadeUp}
-                  className={`rounded-2xl border p-6 flex flex-col ${t.highlight ? `${t.borderColor} ${t.bgColor} ring-1 ring-violet-500/20` : "border-border bg-card/50"}`}
+                  whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                  className={`relative rounded-2xl border p-6 flex flex-col ${t.highlight ? `${t.borderColor} ${t.bgColor} ring-1 ring-violet-500/20` : "border-border bg-card/50"}`}
                 >
-                  {t.highlight && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                      {/* badge handled inline */}
-                    </div>
-                  )}
                   <div className="flex items-start justify-between mb-4">
                     <div>
                       <div className={`text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border mb-2 inline-block ${t.borderColor} ${t.bgColor} ${t.color}`}>
