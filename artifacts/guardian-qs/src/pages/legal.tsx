@@ -17,8 +17,8 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "software-license", label: "Software License",    icon: <FileText className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "18 July 2026";
-const VERSION = "v4.7.0";
+const EFFECTIVE_DATE = "26 July 2026";
+const VERSION = "v4.9.0";
 const COMPANY = "Guardian Posse, LLC";
 const PLATFORM = "Kojie.works";
 
@@ -258,7 +258,7 @@ function TermsOfService() {
           "Ingests Primavera P6 XER (and CSV / XLSX) schedules up to 50 MB, produces baseline-vs-current diffs, and answers natural-language schedule questions via the Schedule Intelligence module; schedule snapshots may be promoted into new projects with metadata pre-filled from the XER header",
           "Generates progress claims against the Client contract across agreed payment milestones",
           "Produces Sovereign 144 cryptographic verification hashes for decommissioning audit trail integrity",
-          "Operates a PCM Cybersecurity Bridge (30 proposed inventions across 7 families) providing configuration management assurance for OT/ICS environments — covering PLC firmware integrity (PFA, PCM-OT-I), engineering workstation change receipts (EWCR, PCM-OT-II), control network topology anchoring (CNTA, PCM-OT-III), and Safety Instrumented System receipts (SISR, PCM-OT-IV) — mapped to ISA/IEC 62443, IEC 61511, NERC CIP-005/010/013, and 10 CFR 73.54",
+          "Operates the PCM^RTOS governance engine (890+ filed patent-pending inventions across 100+ patent families) providing cryptographically receipted configuration management for OT/ICS and nuclear D&D environments — covering PLC firmware integrity, control network topology anchoring, Safety Instrumented System receipts, autonomous drone command governance, frequency sovereignty, sovereign mesh comms, satellite C2, post-quantum messaging, and AI agent governance chains — mapped to ISA/IEC 62443, IEC 61511, NERC CIP-005/010/013, 10 CFR 73.54, CMMC L2, and NIST AI RMF",
           "Provides nuclear I&C cybersecurity posture documentation mapped to 10 CFR 73.54, 10 CFR 50 Appendix B (Criteria V, XVI, XVII), NRC Regulatory Guide 5.71, and NUREG-0800 BTP 7-14",
         ]} />
         <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-4 space-y-2">
@@ -721,6 +721,9 @@ const BADGES = [
   { label: "AES-256 Encrypted", sub: "At rest & in transit" },
   { label: "SOC 2 Type II", sub: "In assessment" },
   { label: "Sovereign 144 Verified", sub: "SHA-256 Audit Trail" },
+  { label: "CMMC L2 — 96%", sub: "110 practices mapped" },
+  { label: "NIST AI RMF — 98%", sub: "GOVERN 1.1 · MAP 2.2" },
+  { label: "PCM^RTOS Chain — 99%", sub: "890+ patent-pending inventions" },
 ];
 
 // ── REGULATORY COMPLIANCE DASHBOARD ─────────────────────────────────────────
@@ -773,8 +776,8 @@ const REG_MATRIX: RegItem[] = [
     reg: "10 CFR 20.1201",
     title: "Occupational Dose Limits",
     requirement: "TEDE ≤ 5 rem/yr · TEDE for skin ≤ 50 rem/yr · Extremity ≤ 50 rem/yr.",
-    platform: "No ALARA dose tracking or occupational dose limit monitor. Planned enhancement.",
-    status: "gap",
+    platform: "ALARA Monitor governance agent (FAM-QPCM GP-#1142) provides real-time dose budget tracking against NRC RG 8.10 investigation levels, collective dose variance monitoring, and quarterly threshold flagging. Individual TLD / annual dose statement generation not yet implemented.",
+    status: "partial",
     category: "10 CFR 20",
   },
   {
@@ -814,7 +817,7 @@ const REG_MATRIX: RegItem[] = [
     reg: "10 CFR 30.36",
     title: "License Termination Requirements",
     requirement: "Notify NRC within 60 days of deciding to decommission. Submit PSDAR or decommissioning plan. Submit FSS report.",
-    platform: "Survey Plan tab provides decommissioning timeline and cost estimates. Formal PSDAR/notification checklist and NRC submission tracker not yet built.",
+    platform: "PSDAR Builder module (Guardian QS) generates structured Preliminary Site Decommissioning Analysis Reports including timeline, cost estimate, and 50.82 certification chain cross-references. NRC Filing Agent (FAM-QPCM GP-#1145) automates cross-referencing of 10 CFR 50 appendix items and receipts each document submission. Formal NRC electronic submission integration not yet implemented.",
     status: "partial",
     category: "10 CFR 30",
   },
@@ -1103,7 +1106,7 @@ function RegulatoryCompliance() {
 }
 
 // ── SOFTWARE LICENSE AGREEMENT ───────────────────────────────────────────────
-const EFFECTIVE_SLA_DATE = "22 July 2026";
+const EFFECTIVE_SLA_DATE = "26 July 2026";
 
 const SLA_PROHIBITIONS = [
   {
@@ -1134,7 +1137,7 @@ const SLA_PROHIBITIONS = [
   {
     severity: "absolute",
     title: "No removal of IP notices",
-    body: "You shall not remove, obscure, alter, or destroy any copyright notice, patent notice (including notices referencing Guardian Posse's 600+ filed patent-pending inventions), trademark notice, trade secret legend, or other proprietary marking embedded in or displayed by the Licensed Software — including notices within compiled binaries, configuration files, evidence chain output headers, and generated compliance archive metadata.",
+    body: "You shall not remove, obscure, alter, or destroy any copyright notice, patent notice (including notices referencing Guardian Posse's 890+ filed patent-pending inventions across 100+ patent families), trademark notice, trade secret legend, or other proprietary marking embedded in or displayed by the Licensed Software — including notices within compiled binaries, configuration files, evidence chain output headers, and generated compliance archive metadata.",
   },
   {
     severity: "absolute",
@@ -1144,7 +1147,7 @@ const SLA_PROHIBITIONS = [
   {
     severity: "restricted",
     title: "No false claims of IP ownership",
-    body: "You shall not represent to any third party — including regulators, auditors, investors, customers, or the public — that you own, invented, or developed the Licensed Software or any component thereof, including the PCM receipt chain architecture, Nucleus codec, VeriGate evidence chain, SpiderClaw compliance agent, AIGoverner™ RTOS engine, or any of the 600+ filed inventions in the Guardian Posse, LLC IP portfolio. Attribution to Guardian Posse, LLC is required wherever technical origin is material.",
+    body: "You shall not represent to any third party — including regulators, auditors, investors, customers, or the public — that you own, invented, or developed the Licensed Software or any component thereof, including the PCM^RTOS governance engine, Nucleus codec, VeriGate evidence chain, SpiderClaw compliance agent, AIGoverner™ RTOS engine, FAM-DAC autonomous drone command suite, or any of the 890+ filed inventions in the Guardian Posse, LLC IP portfolio. Attribution to Guardian Posse, LLC is required wherever technical origin is material.",
   },
   {
     severity: "restricted",
@@ -1213,7 +1216,7 @@ function SoftwareLicenseAgreement() {
         <KeyPoint type="orange">You may never sell, resell, sublicense, or transfer the software to anyone — for money or otherwise — without a signed White-Label Partner Agreement.</KeyPoint>
         <KeyPoint type="orange">You may never reverse-engineer, decompile, or attempt to extract the source code, algorithms, or cryptographic architecture.</KeyPoint>
         <KeyPoint type="orange">You may never misappropriate or disclose our trade secrets. The receipt chain design, codec parameters, and RTOS logic are federally protected trade secrets.</KeyPoint>
-        <KeyPoint type="blue">600+ filed patent-pending inventions protect this platform. Infringement, misappropriation, and circumvention each carry independent legal consequences.</KeyPoint>
+        <KeyPoint type="blue">890+ filed patent-pending inventions protect this platform across 100+ patent families. Infringement, misappropriation, and circumvention each carry independent legal consequences.</KeyPoint>
       </div>
 
       <div className="space-y-3">
@@ -1228,7 +1231,7 @@ function SoftwareLicenseAgreement() {
               { term: "Confidential Information", def: "Any non-public technical, business, or operational information of Guardian Posse, LLC, including source code, cryptographic key architecture, receipt chain design, codec parameters, compliance mapping schemas, RTOS governance logic, pricing, roadmap, security vulnerability disclosures, and any information marked as confidential or that a reasonable person would understand to be confidential given its nature and the circumstances of disclosure." },
               { term: "Trade Secret",             def: "Any Confidential Information that (a) derives independent economic value from not being generally known or readily ascertainable through proper means and (b) is subject to reasonable measures by Guardian Posse, LLC to maintain its secrecy — as defined under the Defend Trade Secrets Act (18 U.S.C. § 1839) and applicable state law." },
               { term: "Chain Receipt",            def: "Any HMAC-signed, tamper-evident output record generated by the Licensed Software — including CRTA receipts, scan receipts, AGPP bundles, compliance evidence archives, and any derivative of these outputs." },
-              { term: "IP",                       def: "All intellectual property rights, including patents (including the 600+ filed patent-pending inventions in the Guardian Posse, LLC portfolio), copyrights, trade secrets, trademarks, service marks, moral rights, and all other proprietary rights, whether registered or unregistered, in any jurisdiction." },
+              { term: "IP",                       def: "All intellectual property rights, including patents (including the 890+ filed patent-pending inventions across 100+ patent families in the Guardian Posse, LLC portfolio), copyrights, trade secrets, trademarks, service marks, moral rights, and all other proprietary rights, whether registered or unregistered, in any jurisdiction." },
               { term: "Permitted Purpose",        def: "The specific use case authorized by the license tier held by the Licensee: (a) platform subscribers — internal use of the Guardian QS suite for nuclear decommissioning project management; (b) white-label partners — deployment under the partner's brand per the White-Label Partner Agreement; (c) API integrators — programmatic access as authorized by a written API agreement. Any use outside the Permitted Purpose is a material breach." },
             ].map(d => (
               <div key={d.term} className="rounded-xl border border-border bg-background/50 px-4 py-3">
@@ -1282,8 +1285,8 @@ function SoftwareLicenseAgreement() {
 
         {/* § 4 IP Ownership */}
         <Accordion id="ip" title="§ 4. Intellectual Property Ownership" icon={Shield}>
-          <p><strong className="text-foreground">Guardian Posse, LLC owns everything.</strong> The Licensed Software and all components, derivatives, modifications, enhancements, and outputs — including the PCM receipt chain architecture, Nucleus codec, VeriGate evidence chain, SpiderClaw compliance agent, AIGoverner™ RTOS governance engine, ZeroClaw™ cybersecurity chain, and all 600+ filed patent-pending inventions — are the exclusive property of Guardian Posse, LLC and its affiliated inventors. This Agreement does not transfer any ownership interest, however denominated.</p>
-          <p><strong className="text-foreground">Patent portfolio.</strong> The platform is protected by 600+ filed patent-pending inventions filed by Guardian Posse, LLC with the United States Patent and Trademark Office under 35 U.S.C. § 111 (utility patent applications) with claims to priority under 35 U.S.C. § 119(e) where applicable. Any use, manufacture, sale, offer for sale, or importation of any claimed invention without authorization constitutes patent infringement subject to damages under 35 U.S.C. § 284 — including treble damages for willful infringement.</p>
+          <p><strong className="text-foreground">Guardian Posse, LLC owns everything.</strong> The Licensed Software and all components, derivatives, modifications, enhancements, and outputs — including the PCM^RTOS governance engine, Nucleus codec, VeriGate evidence chain, SpiderClaw compliance agent, AIGoverner™ RTOS governance engine, ZeroClaw™ cybersecurity chain, FAM-DAC autonomous drone command suite, FAM-CTF character alignment chain, and all 890+ filed patent-pending inventions across 100+ patent families — are the exclusive property of Guardian Posse, LLC and its affiliated inventors. This Agreement does not transfer any ownership interest, however denominated.</p>
+          <p><strong className="text-foreground">Patent portfolio.</strong> The platform is protected by 890+ filed patent-pending inventions (GP-#1 through GP-#1218 and growing) filed by Guardian Posse, LLC with the United States Patent and Trademark Office under 35 U.S.C. § 111 (utility patent applications) with claims to priority under 35 U.S.C. § 119(e) where applicable. Any use, manufacture, sale, offer for sale, or importation of any claimed invention without authorization constitutes patent infringement subject to damages under 35 U.S.C. § 284 — including treble damages for willful infringement.</p>
           <p><strong className="text-foreground">Copyright.</strong> The Licensed Software, including all source code, object code, documentation, APIs, and generated outputs, is protected by copyright under the U.S. Copyright Act (17 U.S.C. § 101 et seq.) and applicable international treaties. Unauthorized copying, distribution, or creation of derivative works constitutes copyright infringement.</p>
           <p><strong className="text-foreground">Feedback.</strong> If you provide suggestions, ideas, or feedback about the Licensed Software, you assign to Guardian Posse, LLC all right, title, and interest in that feedback, without compensation. Guardian Posse, LLC may use feedback for any purpose without restriction or attribution.</p>
         </Accordion>
@@ -1380,7 +1383,7 @@ function SoftwareLicenseAgreement() {
 }
 
 // ── PAYMENTS & REFUNDS ──────────────────────────────────────────────────────
-const EFFECTIVE_PAYMENTS_DATE = "22 July 2026";
+const EFFECTIVE_PAYMENTS_DATE = "26 July 2026";
 
 function PaymentsAndRefunds() {
   return (
@@ -1559,7 +1562,7 @@ export default function Legal() {
               </div>
             </div>
             <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-              Platform-level policies governing the AI-powered nuclear decommissioning management system. Covers radiation data handling, NRC / Agreement State compliance, MARSSIM methodology, and data processing obligations for all Client deployments.
+              Platform-level policies governing the Guardian Posse™ AI-native governance platform — covering nuclear decommissioning project management (Guardian QS), PCM^RTOS critical infrastructure governance (890+ patent-pending inventions), autonomous drone command (FAM-DAC), character-aligned AI governance (FAM-CTF), sovereign comms, and quantum-resistant cybersecurity chains. Includes radiation data handling, NRC / Agreement State compliance, MARSSIM methodology, CMMC L2, NIST AI RMF, and data processing obligations for all Client deployments.
             </p>
           </div>
           <div className="flex flex-col gap-2 shrink-0">

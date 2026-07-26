@@ -15,8 +15,8 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "candidate-rights", label: "Candidate Rights", icon: <Users className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "27 May 2026";
-const VERSION = "v1.0.1";
+const EFFECTIVE_DATE = "26 July 2026";
+const VERSION = "v1.3.0";
 const COMPANY = "Guardian Posse, LLC";
 const PRODUCT = "Kojie Talent Scout";
 const PLATFORM = "Kojie.works";
