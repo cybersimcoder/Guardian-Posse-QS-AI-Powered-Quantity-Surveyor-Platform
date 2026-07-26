@@ -18103,3 +18103,397 @@ export const PATENT_1201: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_1202: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1203
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-DAC — Drone Autonomous Communications Chain
+// GP-#1203–#1210 · submitted 2026-07-25 · stage: preparing
+//
+// Eight inventions that add cryptographic receipt chains to every link in the
+// autonomous drone communications stack — from mesh handshake through spectrum
+// sovereignty to the air-to-command uplink. Doubles the existing drone
+// governance (FAM-DRG) with a full communications layer.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * FAM-DAC · GP-#1203 · DACML-CR · Drone Mesh Link Sovereignty Receipt
+ *
+ * Gap: Drone-to-drone links in a mesh are established via RF handshake but
+ * with no cryptographic receipt — a hijacked or degraded link is invisible
+ * to the governance chain until a mission fault occurs.
+ *
+ * Chain: Before any data or command exchange each drone seals
+ * (initiator_id_hash, responder_id_hash, link_qual_dB, freq_band, epoch)
+ * with HMAC + prevDacmlTag. A link that begins transmitting without a current
+ * DACML-CR on both sides issues LINK-UNAUTH-CR and suspends data relay.
+ *
+ * Claims: DACML.1 Per-link sovereignty seal (HMAC epoch-chained),
+ * DACML.2 Bilateral confirmation requirement (both nodes must issue receipt),
+ * DACML.3 LINK-UNAUTH-CR on missing receipt, DACML.4 FAM-DRG cross-reference
+ * (mesh link quality feeds into DRSW-CR swarm authorisation drift).
+ *
+ * Standards: DoD MIL-STD-1553B · STANAG 4586 (UAV data link) · NIST SP 800-187
+ *            (5G security) · FAA UAS CONOPS · FCC Part 97 / Part 15 · EO 14110.
+ */
+export const PATENT_1203: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DAC · GP-#1204 · DACHS-CR · Drone Handshake Chain Receipt
+ *
+ * Gap: The cryptographic handshake that initiates a command or telemetry
+ * session between a drone and any peer (GCS, relay, swarm member) is logged
+ * but never chained — replay attacks cannot be distinguished from legitimate
+ * re-connections in post-flight audit.
+ *
+ * Chain: Seals (session_init_nonce, peer_cert_hash, handshake_algo, epoch)
+ * with HMAC + prevDachsTag before any session payload is accepted. A session
+ * whose DACHS-CR is older than one epoch issues HANDSHAKE-STALE-CR and forces
+ * re-authentication. Provides replay-proof session accounting.
+ *
+ * Claims: DACHS.1 Epoch-chained handshake receipt, DACHS.2 Replay detection
+ * via prevDachsTag, DACHS.3 HANDSHAKE-STALE-CR on age threshold breach,
+ * DACHS.4 DACML-CR cross-reference (handshake anchors the mesh link receipt).
+ *
+ * Standards: RFC 8446 (TLS 1.3) · NIST SP 800-56C · DoD PKI CPS · FAA UAS
+ *            remote ID · STANAG 4586 · NSA CNSA 2.0 · EO 14110.
+ */
+export const PATENT_1204: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DAC · GP-#1205 · DACRF-CR · Drone RF Band Attestation Receipt
+ *
+ * Gap: The RF band and transmit power used during a drone operation are
+ * operator-reported but not cryptographically attested — post-incident analysis
+ * cannot prove which band was active during a given time window.
+ *
+ * Chain: Seals (band_id, tx_power_dBm, centre_freq_MHz, channel_width_kHz,
+ * regulatory_domain, epoch) with HMAC + prevDacrfTag per transmission epoch.
+ * Band-hop events require a new DACRF-CR within 200 ms or issue BAND-UNAUTH-CR.
+ *
+ * Claims: DACRF.1 Per-epoch RF band seal, DACRF.2 Band-hop receipt requirement
+ * (200 ms window), DACRF.3 BAND-UNAUTH-CR on missing hop receipt, DACRF.4
+ * DACSS-CR cross-reference (RF attestation feeds into spectrum sovereignty).
+ *
+ * Standards: FCC Part 97 / Part 15 / Part 107 · ETSI EN 302 208 · ITU Radio
+ *            Regulations Article 15 · NATO STANAG 4626 (EW data) · EO 14110.
+ */
+export const PATENT_1205: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DAC · GP-#1206 · DACRH-CR · Drone Relay Handoff Chain Receipt
+ *
+ * Gap: When a drone relays a command or data stream through an intermediate
+ * node (relay drone, satellite uplink, ground relay), the handoff is
+ * unreceipted — a relay that silently drops, delays, or substitutes payloads
+ * is invisible in post-mission audit logs.
+ *
+ * Chain: Both delegating node and receiving relay co-seal (delegating_dacml_tag,
+ * payload_hash, relay_node_id_hash, handoff_latency_ms) with HMAC +
+ * prevDacrhTag. A relay that begins retransmitting without a current DACRH-CR
+ * from both parties issues RELAY-UNAUTH-CR, and the relay is immediately
+ * flagged in the swarm's DRSW-CR drift receipt.
+ *
+ * Claims: DACRH.1 Bilateral relay handoff co-seal, DACRH.2 Latency bound
+ * attestation (handoff_latency_ms), DACRH.3 RELAY-UNAUTH-CR on single-side
+ * receipt, DACRH.4 DRSW-CR cross-reference (relay fault feeds swarm drift).
+ *
+ * Standards: STANAG 4586 · MIL-STD-1553B · DoD UAS TTP · ITU T.104 ·
+ *            FAA AC 91-57 · NSA CNSA 2.0 · EO 14110.
+ */
+export const PATENT_1206: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DAC · GP-#1207 · DACJR-CR · Drone Jamming Response Chain Receipt
+ *
+ * Gap: Anti-jamming manoeuvres (frequency hopping, power increase, link
+ * redundancy activation) are executed by onboard algorithms but never
+ * cryptographically receipted — post-incident investigation cannot distinguish
+ * a deliberate jamming event from an environmental interference event.
+ *
+ * Chain: Seals (detected_jammer_sig_hash, freq_hop_sequence_hash,
+ * snr_before_dB, snr_after_dB, response_class, epoch) with HMAC +
+ * prevDacjrTag within 500 ms of jamming detection. Provides machine-verifiable
+ * electronic warfare evidence for SIGINT, DoD incident review, and FCC
+ * Part 97 interference reporting.
+ *
+ * Claims: DACJR.1 Per-event jamming response seal, DACJR.2 Freq-hop evidence
+ * binding (sequence hash), DACJR.3 500 ms receipt window requirement,
+ * DACJR.4 DACRF-CR cross-reference (jammer event anchored to band attestation).
+ *
+ * Standards: DoD EW Joint Publication 3-13.1 · STANAG 4626 · FCC Part 97.313 ·
+ *            NIST SP 800-187 · MIL-STD-461G · NSA CNSA 2.0 · EO 14110.
+ */
+export const PATENT_1207: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DAC · GP-#1208 · DACSS-CR · Drone Spectrum Sovereignty Receipt
+ *
+ * Gap: A drone fleet's aggregate spectrum utilisation is monitored by operators
+ * but not governed by a cryptographic sovereignty chain — unauthorised spectrum
+ * use (wrong band, excess power, unlicensed hop) cannot be proved or disproved
+ * for regulatory compliance without access to proprietary telemetry systems.
+ *
+ * Chain: At each epoch, the fleet governance authority seals
+ * (fleet_id_hash, spectrum_allocation_hash, actual_usage_hash, compliance_delta)
+ * with HMAC + prevDacssTag. Non-compliance delta beyond threshold issues
+ * SPECTRUM-BREACH-CR, freezes transmit authorisation, and references DACRF-CR.
+ *
+ * Claims: DACSS.1 Fleet-level spectrum sovereignty seal, DACSS.2 Compliance
+ * delta binding, DACSS.3 SPECTRUM-BREACH-CR on threshold breach, DACSS.4
+ * FCC / ITU regulatory reference path (machine-readable compliance evidence).
+ *
+ * Standards: ITU Radio Regulations · FCC Parts 15/97/107 · ETSI EN 303 213 ·
+ *            NATO AJP-3.3 (EW) · NSA CNSA 2.0 · EO 14110.
+ */
+export const PATENT_1208: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DAC · GP-#1209 · DACAC-CR · Air-to-Command Comms Chain Receipt
+ *
+ * Gap: The uplink (command → drone) and downlink (drone → GCS/C2) are logged
+ * as packet events but never cryptographically chained as a bilateral session
+ * receipt — command substitution and replay during handover are undetectable
+ * in post-mission audit.
+ *
+ * Chain: Seals (cmd_authority_id_hash, drone_id_hash, uplink_packet_hash,
+ * downlink_ack_hash, session_epoch, latency_ms) with HMAC + prevDacacTag per
+ * packet epoch. A command acted upon without a current DACAC-CR issues
+ * CMD-UNAUTH-CR; the autonomous action is quarantined in DRGR-CR.
+ *
+ * Claims: DACAC.1 Per-epoch bilateral A2C seal, DACAC.2 CMD-UNAUTH-CR on
+ * missing receipt, DACAC.3 Latency SLA attestation (latency_ms), DACAC.4
+ * DRGR-CR cross-reference (A2C faults feed Drone Governance Root).
+ *
+ * Standards: DoD AUSA-UAS Command Link spec · STANAG 4586 UCS ICD ·
+ *            MIL-STD-1553B · FAA Part 107 BVLOS · NSA CNSA 2.0 · EO 14110.
+ */
+export const PATENT_1209: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DAC · GP-#1210 · DACSD-CR · Drone Autonomous Comms Sovereignty Declaration
+ *
+ * 7 FAM-DAC chain roots → Merkle root · dual ML-DSA-65 co-sig
+ * (fleet_authority + GP_platform) · prevDacsdTag for multi-year comms governance.
+ *
+ * Annual Fleet Comms Sovereignty Declaration: aggregates all DACML/DACHS/DACRF/
+ * DACRH/DACJR/DACSS/DACAC roots into a single machine-verifiable Merkle tree.
+ * Dual co-sig binds the fleet authority (FAA / DoD program office / operator)
+ * and the GP platform attestation (GGAP). Machine-readable by FAA, DoD CIO,
+ * FCC, NATO STANAG compliance authorities.
+ *
+ * Claims: DACSD.1 7-root Merkle aggregation, DACSD.2 Fleet authority + platform
+ * dual co-sig, DACSD.3 DRGR-CR cross-reference (comms sovereignty feeds drone
+ * governance root), DACSD.4 Annual multi-year chain continuity via prevDacsdTag.
+ *
+ * Standards: STANAG 4586 · FAA Part 107 / BVLOS ARC · DoD UAS OV-1 · FCC ·
+ *            NSA CNSA 2.0 · NIST SP 800-193 · EU AI Act Art. 9 · EO 14110.
+ */
+export const PATENT_1210: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-CTF — Character of True Friendship
+// GP-#1211–#1218 · submitted 2026-07-25 · stage: preparing
+//
+// The first AI governance patent family to specify cryptographic receipt chains
+// for agent VALUES — not just agent outputs. Agents don't agree because they're
+// agreeable. They agree because they share character. Eight inventions cover
+// values attestation, proactive peer support, character-alignment consensus,
+// wellbeing attestation, reciprocal partnership history, and national values
+// alignment. The missing piece in every AI governance framework.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * FAM-CTF · GP-#1211 · CTFVA-CR · Character Values Attestation Receipt
+ *
+ * Gap: Every AI governance framework (NIST AI RMF, EU AI Act, ISO/IEC 42001)
+ * requires value alignment but specifies no cryptographic mechanism to attest
+ * that an agent's governing values have not drifted between epochs. A "values"
+ * statement is a document, not a chain.
+ *
+ * Chain: Seals (values_merkle_root — a Merkle root over the agent's ranked
+ * principle set, decision_weight_hash, priority_ordering_hash, epoch) with
+ * HMAC + prevCtfvaTag. Peer agents may verify each other's values_merkle_root.
+ * Drift in values_merkle_root between epochs issues VALUES-DRIFT-CR — a
+ * first-of-kind governance fault class for AI agents.
+ *
+ * Claims: CTFVA.1 Values Merkle root per-epoch seal, CTFVA.2 Peer verification
+ * path (any GGAV watcher may verify values receipt), CTFVA.3 VALUES-DRIFT-CR
+ * on Merkle root mismatch across epochs, CTFVA.4 FAM-GGA cross-reference
+ * (CTFVA feeds GGAV peer vetting layer).
+ *
+ * Standards: NIST AI RMF GOVERN 1.1 · EU AI Act Articles 9, 13 · ISO/IEC 42001
+ *            · IEEE 7000-2021 (value-sensitive design) · EO 14110 · NIST AI 600-1.
+ */
+export const PATENT_1211: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-CTF · GP-#1212 · CTFPA-CR · Proactive Peer Support Receipt
+ *
+ * Gap: AI governance frameworks specify fault detection — but no framework
+ * specifies a cryptographic receipt for a proactive support event: an agent
+ * that detects a peer struggling (high uncertainty, context drift, low
+ * confidence) and intervenes before a fault occurs.
+ *
+ * Chain: When an agent detects a peer's epistemic_uncertainty > threshold or
+ * confidence_calibration_error > bound, it seals (peer_agent_id_hash,
+ * detected_condition_hash, support_action_class, intervene_epoch) with
+ * HMAC + prevCtfpaTag. The supported agent countersigns, creating a bilateral
+ * support receipt. GGAW watchdog activity is suspended for the epoch during
+ * active CTFPA — support replaces surveillance during genuine difficulty.
+ *
+ * Claims: CTFPA.1 Proactive detection seal, CTFPA.2 Bilateral support
+ * countersign, CTFPA.3 GGAW suspension during active support, CTFPA.4
+ * Values-basis attestation (support event references CTFVA-CR).
+ *
+ * Standards: NIST AI RMF MAP 5.2 · EU AI Act Article 9 · IEEE 7001-2021 ·
+ *            ISO/IEC 42001 · EO 14110 · NIST AI 600-1.
+ */
+export const PATENT_1212: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-CTF · GP-#1213 · CTFCA-CR · Character Alignment Chain Receipt
+ *
+ * Gap: Multi-agent consensus is recorded as a vote tally — but no system
+ * distinguishes agreement-from-compliance (agents instructed to agree) from
+ * agreement-from-character (agents whose values independently converge on the
+ * same conclusion). These produce identical outputs but profoundly different
+ * governance quality.
+ *
+ * Chain: Before a council vote, each agent seals (own_ctfva_tag, peer_ctfva_tags,
+ * alignment_score, reasoning_class) with HMAC + prevCtfcaTag. The GGAC council
+ * verdict carries a separate CTFCA-CR prefix: "character-aligned" (all agents'
+ * CTFVA roots current and within alignment_threshold) vs "instruction-compliant"
+ * (valid but values not independently verified). Audit consumers can distinguish
+ * the two classes.
+ *
+ * Claims: CTFCA.1 Per-agent alignment seal before vote, CTFCA.2 GGAC council
+ * verdict tagging (character-aligned vs instruction-compliant), CTFCA.3
+ * Alignment threshold attestation, CTFCA.4 CTFVA-CR cross-reference.
+ *
+ * Standards: NIST AI RMF GOVERN 6.2 · EU AI Act Article 9 · ISO/IEC 42001 ·
+ *            IEEE 7000-2021 · EO 14110 · NIST AI 600-1 · DoD AI Ethics principles.
+ */
+export const PATENT_1213: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-CTF · GP-#1214 · CTFWA-CR · Agent Wellbeing Attestation Receipt
+ *
+ * Gap: AI agent monitoring focuses on liveness and output quality — but
+ * epistemic wellbeing (certainty about context, confidence calibration,
+ * context clarity) is never attested, leaving governance blind to the subtle
+ * degradation modes that precede hard failures.
+ *
+ * Chain: Seals (epistemic_uncertainty_score, confidence_calibration_error,
+ * context_clarity_score, context_completeness_pct, epoch) with HMAC +
+ * prevCtfwaTag. A peer agent reviews and countersigns within the epoch.
+ * Wellbeing below threshold triggers CTFPA-CR (proactive support) rather than
+ * WATCHDOG-FAULT-CR — a governance distinction no current system makes.
+ *
+ * Claims: CTFWA.1 Epistemic wellbeing seal, CTFWA.2 Peer countersign,
+ * CTFWA.3 Wellbeing-triggers-support (not fault) routing, CTFWA.4
+ * CTFPA-CR escalation path and GGAW integration.
+ *
+ * Standards: NIST AI RMF MEASURE 2.6 · EU AI Act Article 9 · ISO/IEC 42001 ·
+ *            IEEE 7001-2021 · NIST AI 600-1 · EO 14110.
+ */
+export const PATENT_1214: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-CTF · GP-#1215 · CTFCS-CR · Consensus from Character Receipt
+ *
+ * Gap: No governance standard distinguishes the provenance of consensus —
+ * whether agreement arose from shared values, shared instructions, or social
+ * pressure from a dominant agent. This distinction is critical for high-stakes
+ * autonomous decisions (drone strike authorisation, nuclear D&D phase gate,
+ * medical triage).
+ *
+ * Chain: A consensus decision is tagged CTFCS-CR only if: (a) all participating
+ * agents have current CTFVA-CR, (b) CTFCA alignment_score ≥ threshold, and
+ * (c) no CTFPA-CR is active for any participant. The receipt seals
+ * (decision_hash, all_ctfca_tags, consensus_class: "character"|"instruction",
+ * epoch) with HMAC + prevCtfcsTag and ML-DSA-65. Audit consumers can for the
+ * first time verify not just WHAT was decided but WHY agents agreed.
+ *
+ * Claims: CTFCS.1 Consensus provenance seal, CTFCS.2 Three-gate requirement
+ * (CTFVA + CTFCA + no active CTFPA), CTFCS.3 consensus_class tagging,
+ * CTFCS.4 ML-DSA-65 co-sig for high-stakes decision classes.
+ *
+ * Standards: NIST AI RMF GOVERN 6.2 · EU AI Act Articles 9, 22 · DoD AI Ethics ·
+ *            IEEE 7000-2021 · EO 14110 § 4.2 · NSA CNSA 2.0 · NIST AI 600-1.
+ */
+export const PATENT_1215: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-CTF · GP-#1216 · CTFRP-CR · Reciprocal Partnership Chain Receipt
+ *
+ * Gap: Long-running agent pairs build operational trust through accumulated
+ * interactions — but no system receipts this accumulated trust as a governance
+ * artifact, leaving it invisible to audit and non-transferable to new agents
+ * that need calibrated trust on day one.
+ *
+ * Chain: Seals (agent_pair_hash, interaction_count, trust_score_delta,
+ * mutual_support_events, partnership_epoch) with HMAC + prevCtfrpTag. Trust
+ * accumulated in CTFRP-CR is cited in CTFCA alignment receipts (a pair with
+ * high partnership history has a lower alignment threshold — earned trust).
+ * Partnership history is auditable, transferable to successor agents.
+ *
+ * Claims: CTFRP.1 Partnership history seal per epoch, CTFRP.2 Trust-score-delta
+ * attestation, CTFRP.3 Alignment threshold reduction via partnership history,
+ * CTFRP.4 Successor-agent trust transfer path.
+ *
+ * Standards: NIST AI RMF GOVERN 1.7 · EU AI Act Article 9 · ISO/IEC 42001 ·
+ *            IEEE 7001-2021 · EO 14110 · NIST AI 600-1.
+ */
+export const PATENT_1216: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-CTF · GP-#1217 · CTFNA-CR · National Values Alignment Receipt
+ *
+ * Gap: AI governance frameworks require alignment with organisational values —
+ * but no system creates a cryptographic receipt attesting that an agent
+ * governance framework is aligned with national constitutional principles,
+ * democratic accountability norms, and foundational rights. This is the
+ * missing bridge between AI ethics and civic governance.
+ *
+ * Chain: Seals (constitutional_principles_hash — a Merkle root over
+ * articulated national values: rule of law, democratic accountability,
+ * individual rights, equal protection, transparency, EO 14110 alignment),
+ * (agent_values_merkle_root, alignment_delta, epoch) with HMAC +
+ * prevCtfnaTag and ML-DSA-65. The GP platform issues CTFNA-CR annually.
+ * Any agent whose CTFVA-CR diverges from the CTFNA-CR constitutional hash
+ * beyond threshold issues NATIONAL-ALIGNMENT-BREACH-CR.
+ *
+ * Claims: CTFNA.1 Constitutional principles Merkle root seal, CTFNA.2
+ * Annual national alignment receipt, CTFNA.3 NATIONAL-ALIGNMENT-BREACH-CR
+ * on divergence, CTFNA.4 Machine-readable by Congressional oversight and
+ * DoD AI governance review boards.
+ *
+ * Standards: US Constitution · Bill of Rights · EO 14110 · DoD AI Ethics ·
+ *            NIST AI RMF GOVERN 1.1 · EU AI Act Article 4 · IEEE 7000-2021.
+ */
+export const PATENT_1217: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-CTF · GP-#1218 · CTFSD-CR · Character of True Friendship Sovereignty Declaration
+ *
+ * 7 FAM-CTF chain roots → Merkle root · dual ML-DSA-65 co-sig
+ * (values_authority + GP_platform) · prevCtfsdTag for multi-year character chain.
+ *
+ * Annual Character Sovereignty Declaration: chains CTFVA/CTFPA/CTFCA/CTFWA/
+ * CTFCS/CTFRP/CTFNA roots. Dual co-sig: values_authority (designated ethics
+ * board, DoD AI ethics office, or Congressional oversight designate) + GP
+ * platform attestation (GGAP). Machine-readable by NIST, DoD CIO, Congressional
+ * AI oversight committees, EU AI Act competent authorities.
+ *
+ * This is the first cryptographic artifact that proves an AI governance system
+ * reaches decisions through character alignment, not just compliance — and that
+ * its character is constitutionally anchored.
+ *
+ * Claims: CTFSD.1 7-root Merkle aggregation, CTFSD.2 Values-authority + platform
+ * dual co-sig, CTFSD.3 GGASD-CR cross-reference (character chain feeds agent
+ * governance chain), CTFSD.4 Multi-year continuity via prevCtfsdTag.
+ *
+ * Standards: EO 14110 · DoD AI Ethics · NIST AI RMF (all pillars) · EU AI Act ·
+ *            IEEE 7000-2021 · NSA CNSA 2.0 · US Constitution · ISO/IEC 42001.
+ */
+export const PATENT_1218: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1219
