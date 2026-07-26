@@ -206,6 +206,46 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* ── MARSSIM / MARSAME Quick Access ─────────────────────────────────────
+           Pinned above everything — so the daily workflow is one click away.
+           Pulls the first project ID once loaded; falls back to /projects. */}
+      {(() => {
+        const firstId = !isLoading && projects.length > 0 ? (projects[0] as any).id : null;
+        const marssimHref = firstId ? `/projects/${firstId}/marssim?tab=marssim` : "/projects";
+        const marsameHref = firstId ? `/projects/${firstId}/marssim?tab=marsame` : "/projects";
+        return (
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link
+              href={marssimHref}
+              className="flex-1 flex items-center gap-4 px-5 py-4 rounded-2xl border border-cyan-500/40 bg-cyan-500/8 hover:bg-cyan-500/15 hover:border-cyan-400/60 transition-all group"
+            >
+              <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
+                <HardHat className="w-5 h-5 text-cyan-400" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-bold text-cyan-300 font-mono tracking-wide">MARSSIM Survey</div>
+                <div className="text-[11px] text-muted-foreground/70 mt-0.5">Final Status Survey · NRC NUREG-1575 · WRS / Sign Test</div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-cyan-400/50 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
+
+            <Link
+              href={marsameHref}
+              className="flex-1 flex items-center gap-4 px-5 py-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/8 hover:bg-emerald-500/15 hover:border-emerald-400/60 transition-all group"
+            >
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-bold text-emerald-300 font-mono tracking-wide">MARSAME Planner</div>
+                <div className="text-[11px] text-muted-foreground/70 mt-0.5">Equipment / Materials Release · NUREG-1575 Supplement</div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-emerald-400/50 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
+          </div>
+        );
+      })()}
+
       {/* Nucleus Codec — encoder/decoder liveness indicator + live demo (S-07, DE.CM-1) */}
       <div className="space-y-3 mb-4">
         <NucleusStatus />
