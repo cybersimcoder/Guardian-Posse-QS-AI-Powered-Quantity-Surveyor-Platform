@@ -1,0 +1,57 @@
+import { Switch, Route, Router as WouterRouter } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import NotFound from "@/pages/not-found";
+import { Layout } from "@/components/layout/Layout";
+
+import Dashboard from "@/pages/Dashboard";
+import ContactList from "@/pages/ContactList";
+import ContactDetail from "@/pages/ContactDetail";
+import DealList from "@/pages/DealList";
+import DealDetail from "@/pages/DealDetail";
+import PipelineView from "@/pages/Pipeline";
+import ActivityFeed from "@/pages/ActivityFeed";
+import AuditTrail from "@/pages/AuditTrail";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function Router() {
+  return (
+    <Layout>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/contacts" component={ContactList} />
+        <Route path="/contacts/:id" component={ContactDetail} />
+        <Route path="/deals" component={DealList} />
+        <Route path="/deals/:id" component={DealDetail} />
+        <Route path="/pipeline" component={PipelineView} />
+        <Route path="/activities" component={ActivityFeed} />
+        <Route path="/audit" component={AuditTrail} />
+        <Route component={NotFound} />
+      </Switch>
+    </Layout>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <Router />
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

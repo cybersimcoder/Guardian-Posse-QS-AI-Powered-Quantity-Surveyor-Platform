@@ -8,6 +8,523 @@
 import * as zod from "zod";
 
 /**
+ * @summary List all CRM contacts
+ */
+export const ListCrmContactsQueryParams = zod.object({
+  stage: zod.coerce.string().optional(),
+  search: zod.coerce.string().optional(),
+});
+
+export const ListCrmContactsResponseItem = zod.object({
+  id: zod.number(),
+  firstName: zod.string(),
+  lastName: zod.string(),
+  email: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  company: zod.string().nullish(),
+  title: zod.string().nullish(),
+  stage: zod.enum([
+    "prospect",
+    "qualified",
+    "proposal",
+    "negotiation",
+    "closed_won",
+    "closed_lost",
+  ]),
+  omegaScore: zod.number().describe("Truth Algorithm Omega score 0.0–1.0"),
+  cmmcPosture: zod
+    .union([
+      zod.literal("none"),
+      zod.literal("l1"),
+      zod.literal("l2"),
+      zod.literal("l3"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  tags: zod.array(zod.string()),
+  notes: zod.string().nullish(),
+  crtaReceiptHash: zod
+    .string()
+    .nullish()
+    .describe("SHA256 CRTA receipt hash for last action"),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const ListCrmContactsResponse = zod.array(ListCrmContactsResponseItem);
+
+/**
+ * @summary Create a new CRM contact
+ */
+export const CreateCrmContactBody = zod.object({
+  firstName: zod.string(),
+  lastName: zod.string(),
+  email: zod.string().optional(),
+  phone: zod.string().optional(),
+  company: zod.string().optional(),
+  title: zod.string().optional(),
+  stage: zod
+    .enum([
+      "prospect",
+      "qualified",
+      "proposal",
+      "negotiation",
+      "closed_won",
+      "closed_lost",
+    ])
+    .optional(),
+  cmmcPosture: zod.enum(["none", "l1", "l2", "l3"]).optional(),
+  tags: zod.array(zod.string()).optional(),
+  notes: zod.string().optional(),
+});
+
+/**
+ * @summary Get a contact by ID
+ */
+export const GetCrmContactParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetCrmContactResponse = zod.object({
+  id: zod.number(),
+  firstName: zod.string(),
+  lastName: zod.string(),
+  email: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  company: zod.string().nullish(),
+  title: zod.string().nullish(),
+  stage: zod.enum([
+    "prospect",
+    "qualified",
+    "proposal",
+    "negotiation",
+    "closed_won",
+    "closed_lost",
+  ]),
+  omegaScore: zod.number().describe("Truth Algorithm Omega score 0.0–1.0"),
+  cmmcPosture: zod
+    .union([
+      zod.literal("none"),
+      zod.literal("l1"),
+      zod.literal("l2"),
+      zod.literal("l3"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  tags: zod.array(zod.string()),
+  notes: zod.string().nullish(),
+  crtaReceiptHash: zod
+    .string()
+    .nullish()
+    .describe("SHA256 CRTA receipt hash for last action"),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Update a contact
+ */
+export const UpdateCrmContactParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateCrmContactBody = zod.object({
+  firstName: zod.string().optional(),
+  lastName: zod.string().optional(),
+  email: zod.string().optional(),
+  phone: zod.string().optional(),
+  company: zod.string().optional(),
+  title: zod.string().optional(),
+  stage: zod
+    .enum([
+      "prospect",
+      "qualified",
+      "proposal",
+      "negotiation",
+      "closed_won",
+      "closed_lost",
+    ])
+    .optional(),
+  cmmcPosture: zod.enum(["none", "l1", "l2", "l3"]).optional(),
+  tags: zod.array(zod.string()).optional(),
+  notes: zod.string().optional(),
+});
+
+export const UpdateCrmContactResponse = zod.object({
+  id: zod.number(),
+  firstName: zod.string(),
+  lastName: zod.string(),
+  email: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  company: zod.string().nullish(),
+  title: zod.string().nullish(),
+  stage: zod.enum([
+    "prospect",
+    "qualified",
+    "proposal",
+    "negotiation",
+    "closed_won",
+    "closed_lost",
+  ]),
+  omegaScore: zod.number().describe("Truth Algorithm Omega score 0.0–1.0"),
+  cmmcPosture: zod
+    .union([
+      zod.literal("none"),
+      zod.literal("l1"),
+      zod.literal("l2"),
+      zod.literal("l3"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  tags: zod.array(zod.string()),
+  notes: zod.string().nullish(),
+  crtaReceiptHash: zod
+    .string()
+    .nullish()
+    .describe("SHA256 CRTA receipt hash for last action"),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Delete a contact
+ */
+export const DeleteCrmContactParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List all deals
+ */
+export const ListCrmDealsQueryParams = zod.object({
+  stage: zod.coerce.string().optional(),
+  contactId: zod.coerce.number().optional(),
+});
+
+export const ListCrmDealsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  contactId: zod.number(),
+  contactName: zod.string().nullish(),
+  value: zod.number(),
+  stage: zod.enum([
+    "prospect",
+    "qualified",
+    "proposal",
+    "negotiation",
+    "closed_won",
+    "closed_lost",
+  ]),
+  omegaScore: zod.number(),
+  probability: zod.number(),
+  cmmcRequired: zod
+    .union([
+      zod.literal("none"),
+      zod.literal("l1"),
+      zod.literal("l2"),
+      zod.literal("l3"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  closeDate: zod.string().nullish(),
+  description: zod.string().nullish(),
+  crtaReceiptHash: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const ListCrmDealsResponse = zod.array(ListCrmDealsResponseItem);
+
+/**
+ * @summary Create a deal
+ */
+export const CreateCrmDealBody = zod.object({
+  title: zod.string(),
+  contactId: zod.number(),
+  value: zod.number(),
+  stage: zod
+    .enum([
+      "prospect",
+      "qualified",
+      "proposal",
+      "negotiation",
+      "closed_won",
+      "closed_lost",
+    ])
+    .optional(),
+  probability: zod.number().optional(),
+  cmmcRequired: zod.enum(["none", "l1", "l2", "l3"]).optional(),
+  closeDate: zod.string().optional(),
+  description: zod.string().optional(),
+});
+
+/**
+ * @summary Get a deal by ID
+ */
+export const GetCrmDealParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetCrmDealResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  contactId: zod.number(),
+  contactName: zod.string().nullish(),
+  value: zod.number(),
+  stage: zod.enum([
+    "prospect",
+    "qualified",
+    "proposal",
+    "negotiation",
+    "closed_won",
+    "closed_lost",
+  ]),
+  omegaScore: zod.number(),
+  probability: zod.number(),
+  cmmcRequired: zod
+    .union([
+      zod.literal("none"),
+      zod.literal("l1"),
+      zod.literal("l2"),
+      zod.literal("l3"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  closeDate: zod.string().nullish(),
+  description: zod.string().nullish(),
+  crtaReceiptHash: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Update a deal
+ */
+export const UpdateCrmDealParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateCrmDealBody = zod.object({
+  title: zod.string().optional(),
+  contactId: zod.number().optional(),
+  value: zod.number().optional(),
+  stage: zod
+    .enum([
+      "prospect",
+      "qualified",
+      "proposal",
+      "negotiation",
+      "closed_won",
+      "closed_lost",
+    ])
+    .optional(),
+  probability: zod.number().optional(),
+  cmmcRequired: zod.enum(["none", "l1", "l2", "l3"]).optional(),
+  closeDate: zod.string().optional(),
+  description: zod.string().optional(),
+});
+
+export const UpdateCrmDealResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  contactId: zod.number(),
+  contactName: zod.string().nullish(),
+  value: zod.number(),
+  stage: zod.enum([
+    "prospect",
+    "qualified",
+    "proposal",
+    "negotiation",
+    "closed_won",
+    "closed_lost",
+  ]),
+  omegaScore: zod.number(),
+  probability: zod.number(),
+  cmmcRequired: zod
+    .union([
+      zod.literal("none"),
+      zod.literal("l1"),
+      zod.literal("l2"),
+      zod.literal("l3"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  closeDate: zod.string().nullish(),
+  description: zod.string().nullish(),
+  crtaReceiptHash: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Delete a deal
+ */
+export const DeleteCrmDealParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List activities
+ */
+export const ListCrmActivitiesQueryParams = zod.object({
+  contactId: zod.coerce.number().optional(),
+  dealId: zod.coerce.number().optional(),
+  limit: zod.coerce.number().optional(),
+});
+
+export const ListCrmActivitiesResponseItem = zod.object({
+  id: zod.number(),
+  contactId: zod.number().nullish(),
+  dealId: zod.number().nullish(),
+  type: zod.enum([
+    "call",
+    "email",
+    "meeting",
+    "note",
+    "proposal",
+    "demo",
+    "follow_up",
+  ]),
+  subject: zod.string(),
+  body: zod.string().nullish(),
+  outcome: zod.string().nullish(),
+  crtaReceiptHash: zod
+    .string()
+    .describe(
+      "SHA256 CRTA receipt — every activity is cryptographically anchored",
+    ),
+  govRndCoSig: zod.string().describe("GOV^RND co-signature attestation"),
+  createdAt: zod.string(),
+});
+export const ListCrmActivitiesResponse = zod.array(
+  ListCrmActivitiesResponseItem,
+);
+
+/**
+ * @summary Log an activity
+ */
+export const CreateCrmActivityBody = zod.object({
+  contactId: zod.number().optional(),
+  dealId: zod.number().optional(),
+  type: zod.enum([
+    "call",
+    "email",
+    "meeting",
+    "note",
+    "proposal",
+    "demo",
+    "follow_up",
+  ]),
+  subject: zod.string(),
+  body: zod.string().optional(),
+  outcome: zod.string().optional(),
+});
+
+/**
+ * @summary CRM dashboard summary — pipeline value, Omega score, stage counts
+ */
+export const GetCrmDashboardResponse = zod.object({
+  totalContacts: zod.number(),
+  activeDeals: zod.number(),
+  pipelineValue: zod.number(),
+  weightedValue: zod.number(),
+  avgOmegaScore: zod.number(),
+  closedWonThisMonth: zod.number(),
+  closedWonValue: zod.number(),
+  activitiesThisWeek: zod.number(),
+  recentActivities: zod.array(
+    zod.object({
+      id: zod.number(),
+      contactId: zod.number().nullish(),
+      dealId: zod.number().nullish(),
+      type: zod.enum([
+        "call",
+        "email",
+        "meeting",
+        "note",
+        "proposal",
+        "demo",
+        "follow_up",
+      ]),
+      subject: zod.string(),
+      body: zod.string().nullish(),
+      outcome: zod.string().nullish(),
+      crtaReceiptHash: zod
+        .string()
+        .describe(
+          "SHA256 CRTA receipt — every activity is cryptographically anchored",
+        ),
+      govRndCoSig: zod.string().describe("GOV^RND co-signature attestation"),
+      createdAt: zod.string(),
+    }),
+  ),
+  stageCounts: zod.record(zod.string(), zod.number()),
+});
+
+/**
+ * @summary Deals grouped by stage with Truth Algorithm Omega scores
+ */
+export const GetCrmPipelineResponseItem = zod.object({
+  stage: zod.string(),
+  label: zod.string(),
+  count: zod.number(),
+  totalValue: zod.number(),
+  avgOmegaScore: zod.number(),
+  deals: zod.array(
+    zod.object({
+      id: zod.number(),
+      title: zod.string(),
+      contactId: zod.number(),
+      contactName: zod.string().nullish(),
+      value: zod.number(),
+      stage: zod.enum([
+        "prospect",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "closed_won",
+        "closed_lost",
+      ]),
+      omegaScore: zod.number(),
+      probability: zod.number(),
+      cmmcRequired: zod
+        .union([
+          zod.literal("none"),
+          zod.literal("l1"),
+          zod.literal("l2"),
+          zod.literal("l3"),
+          zod.literal(null),
+        ])
+        .nullish(),
+      closeDate: zod.string().nullish(),
+      description: zod.string().nullish(),
+      crtaReceiptHash: zod.string().nullish(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    }),
+  ),
+});
+export const GetCrmPipelineResponse = zod.array(GetCrmPipelineResponseItem);
+
+/**
+ * @summary Full SHA256-chained audit trail of all CRM actions
+ */
+export const GetCrmAuditTrailQueryParams = zod.object({
+  limit: zod.coerce.number().optional(),
+});
+
+export const GetCrmAuditTrailResponseItem = zod.object({
+  id: zod.number(),
+  action: zod.string(),
+  entityType: zod.string(),
+  entityId: zod.number(),
+  actorLabel: zod.string(),
+  sha256Hash: zod.string(),
+  prevHash: zod.string().nullish(),
+  chainPosition: zod.number(),
+  createdAt: zod.string(),
+});
+export const GetCrmAuditTrailResponse = zod.array(GetCrmAuditTrailResponseItem);
+
+/**
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({

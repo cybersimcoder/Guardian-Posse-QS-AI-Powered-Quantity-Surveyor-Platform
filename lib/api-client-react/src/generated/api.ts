@@ -30,8 +30,23 @@ import type {
   CreateProjectRequest,
   CreateRadiationMeasurementRequest,
   CreateSurveyUnitRequest,
+  CrmActivity,
+  CrmActivityInput,
+  CrmAuditEntry,
+  CrmContact,
+  CrmContactInput,
+  CrmContactUpdate,
+  CrmDashboard,
+  CrmDeal,
+  CrmDealInput,
+  CrmDealUpdate,
+  CrmPipelineStage,
   ErrorEnvelope,
+  GetCrmAuditTrailParams,
   HealthStatus,
+  ListCrmActivitiesParams,
+  ListCrmContactsParams,
+  ListCrmDealsParams,
   ListMeasurementsParams,
   ListPhotosParams,
   MarssimSurvey,
@@ -61,6 +76,1312 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+/**
+ * @summary List all CRM contacts
+ */
+export const getListCrmContactsUrl = (params?: ListCrmContactsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/crm/contacts?${stringifiedParams}`
+    : `/api/crm/contacts`;
+};
+
+export const listCrmContacts = async (
+  params?: ListCrmContactsParams,
+  options?: RequestInit,
+): Promise<CrmContact[]> => {
+  return customFetch<CrmContact[]>(getListCrmContactsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCrmContactsQueryKey = (params?: ListCrmContactsParams) => {
+  return [`/api/crm/contacts`, ...(params ? [params] : [])] as const;
+};
+
+export const getListCrmContactsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCrmContacts>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCrmContactsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCrmContacts>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCrmContactsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCrmContacts>>> = ({
+    signal,
+  }) => listCrmContacts(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCrmContacts>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCrmContactsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCrmContacts>>
+>;
+export type ListCrmContactsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all CRM contacts
+ */
+
+export function useListCrmContacts<
+  TData = Awaited<ReturnType<typeof listCrmContacts>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCrmContactsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCrmContacts>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCrmContactsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new CRM contact
+ */
+export const getCreateCrmContactUrl = () => {
+  return `/api/crm/contacts`;
+};
+
+export const createCrmContact = async (
+  crmContactInput: CrmContactInput,
+  options?: RequestInit,
+): Promise<CrmContact> => {
+  return customFetch<CrmContact>(getCreateCrmContactUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(crmContactInput),
+  });
+};
+
+export const getCreateCrmContactMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCrmContact>>,
+    TError,
+    { data: BodyType<CrmContactInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCrmContact>>,
+  TError,
+  { data: BodyType<CrmContactInput> },
+  TContext
+> => {
+  const mutationKey = ["createCrmContact"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCrmContact>>,
+    { data: BodyType<CrmContactInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCrmContact(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCrmContactMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCrmContact>>
+>;
+export type CreateCrmContactMutationBody = BodyType<CrmContactInput>;
+export type CreateCrmContactMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a new CRM contact
+ */
+export const useCreateCrmContact = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCrmContact>>,
+    TError,
+    { data: BodyType<CrmContactInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCrmContact>>,
+  TError,
+  { data: BodyType<CrmContactInput> },
+  TContext
+> => {
+  return useMutation(getCreateCrmContactMutationOptions(options));
+};
+
+/**
+ * @summary Get a contact by ID
+ */
+export const getGetCrmContactUrl = (id: number) => {
+  return `/api/crm/contacts/${id}`;
+};
+
+export const getCrmContact = async (
+  id: number,
+  options?: RequestInit,
+): Promise<CrmContact> => {
+  return customFetch<CrmContact>(getGetCrmContactUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCrmContactQueryKey = (id: number) => {
+  return [`/api/crm/contacts/${id}`] as const;
+};
+
+export const getGetCrmContactQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCrmContact>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCrmContact>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCrmContactQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCrmContact>>> = ({
+    signal,
+  }) => getCrmContact(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCrmContact>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCrmContactQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCrmContact>>
+>;
+export type GetCrmContactQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Get a contact by ID
+ */
+
+export function useGetCrmContact<
+  TData = Awaited<ReturnType<typeof getCrmContact>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCrmContact>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCrmContactQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a contact
+ */
+export const getUpdateCrmContactUrl = (id: number) => {
+  return `/api/crm/contacts/${id}`;
+};
+
+export const updateCrmContact = async (
+  id: number,
+  crmContactUpdate: CrmContactUpdate,
+  options?: RequestInit,
+): Promise<CrmContact> => {
+  return customFetch<CrmContact>(getUpdateCrmContactUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(crmContactUpdate),
+  });
+};
+
+export const getUpdateCrmContactMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCrmContact>>,
+    TError,
+    { id: number; data: BodyType<CrmContactUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateCrmContact>>,
+  TError,
+  { id: number; data: BodyType<CrmContactUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateCrmContact"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateCrmContact>>,
+    { id: number; data: BodyType<CrmContactUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateCrmContact(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateCrmContactMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateCrmContact>>
+>;
+export type UpdateCrmContactMutationBody = BodyType<CrmContactUpdate>;
+export type UpdateCrmContactMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a contact
+ */
+export const useUpdateCrmContact = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCrmContact>>,
+    TError,
+    { id: number; data: BodyType<CrmContactUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateCrmContact>>,
+  TError,
+  { id: number; data: BodyType<CrmContactUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateCrmContactMutationOptions(options));
+};
+
+/**
+ * @summary Delete a contact
+ */
+export const getDeleteCrmContactUrl = (id: number) => {
+  return `/api/crm/contacts/${id}`;
+};
+
+export const deleteCrmContact = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteCrmContactUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteCrmContactMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCrmContact>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteCrmContact>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteCrmContact"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteCrmContact>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteCrmContact(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteCrmContactMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteCrmContact>>
+>;
+
+export type DeleteCrmContactMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a contact
+ */
+export const useDeleteCrmContact = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCrmContact>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteCrmContact>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteCrmContactMutationOptions(options));
+};
+
+/**
+ * @summary List all deals
+ */
+export const getListCrmDealsUrl = (params?: ListCrmDealsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/crm/deals?${stringifiedParams}`
+    : `/api/crm/deals`;
+};
+
+export const listCrmDeals = async (
+  params?: ListCrmDealsParams,
+  options?: RequestInit,
+): Promise<CrmDeal[]> => {
+  return customFetch<CrmDeal[]>(getListCrmDealsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCrmDealsQueryKey = (params?: ListCrmDealsParams) => {
+  return [`/api/crm/deals`, ...(params ? [params] : [])] as const;
+};
+
+export const getListCrmDealsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCrmDeals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCrmDealsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCrmDeals>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCrmDealsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCrmDeals>>> = ({
+    signal,
+  }) => listCrmDeals(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCrmDeals>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCrmDealsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCrmDeals>>
+>;
+export type ListCrmDealsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all deals
+ */
+
+export function useListCrmDeals<
+  TData = Awaited<ReturnType<typeof listCrmDeals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCrmDealsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCrmDeals>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCrmDealsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a deal
+ */
+export const getCreateCrmDealUrl = () => {
+  return `/api/crm/deals`;
+};
+
+export const createCrmDeal = async (
+  crmDealInput: CrmDealInput,
+  options?: RequestInit,
+): Promise<CrmDeal> => {
+  return customFetch<CrmDeal>(getCreateCrmDealUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(crmDealInput),
+  });
+};
+
+export const getCreateCrmDealMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCrmDeal>>,
+    TError,
+    { data: BodyType<CrmDealInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCrmDeal>>,
+  TError,
+  { data: BodyType<CrmDealInput> },
+  TContext
+> => {
+  const mutationKey = ["createCrmDeal"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCrmDeal>>,
+    { data: BodyType<CrmDealInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCrmDeal(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCrmDealMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCrmDeal>>
+>;
+export type CreateCrmDealMutationBody = BodyType<CrmDealInput>;
+export type CreateCrmDealMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a deal
+ */
+export const useCreateCrmDeal = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCrmDeal>>,
+    TError,
+    { data: BodyType<CrmDealInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCrmDeal>>,
+  TError,
+  { data: BodyType<CrmDealInput> },
+  TContext
+> => {
+  return useMutation(getCreateCrmDealMutationOptions(options));
+};
+
+/**
+ * @summary Get a deal by ID
+ */
+export const getGetCrmDealUrl = (id: number) => {
+  return `/api/crm/deals/${id}`;
+};
+
+export const getCrmDeal = async (
+  id: number,
+  options?: RequestInit,
+): Promise<CrmDeal> => {
+  return customFetch<CrmDeal>(getGetCrmDealUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCrmDealQueryKey = (id: number) => {
+  return [`/api/crm/deals/${id}`] as const;
+};
+
+export const getGetCrmDealQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCrmDeal>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCrmDeal>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCrmDealQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCrmDeal>>> = ({
+    signal,
+  }) => getCrmDeal(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCrmDeal>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCrmDealQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCrmDeal>>
+>;
+export type GetCrmDealQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get a deal by ID
+ */
+
+export function useGetCrmDeal<
+  TData = Awaited<ReturnType<typeof getCrmDeal>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCrmDeal>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCrmDealQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a deal
+ */
+export const getUpdateCrmDealUrl = (id: number) => {
+  return `/api/crm/deals/${id}`;
+};
+
+export const updateCrmDeal = async (
+  id: number,
+  crmDealUpdate: CrmDealUpdate,
+  options?: RequestInit,
+): Promise<CrmDeal> => {
+  return customFetch<CrmDeal>(getUpdateCrmDealUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(crmDealUpdate),
+  });
+};
+
+export const getUpdateCrmDealMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCrmDeal>>,
+    TError,
+    { id: number; data: BodyType<CrmDealUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateCrmDeal>>,
+  TError,
+  { id: number; data: BodyType<CrmDealUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateCrmDeal"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateCrmDeal>>,
+    { id: number; data: BodyType<CrmDealUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateCrmDeal(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateCrmDealMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateCrmDeal>>
+>;
+export type UpdateCrmDealMutationBody = BodyType<CrmDealUpdate>;
+export type UpdateCrmDealMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a deal
+ */
+export const useUpdateCrmDeal = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCrmDeal>>,
+    TError,
+    { id: number; data: BodyType<CrmDealUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateCrmDeal>>,
+  TError,
+  { id: number; data: BodyType<CrmDealUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateCrmDealMutationOptions(options));
+};
+
+/**
+ * @summary Delete a deal
+ */
+export const getDeleteCrmDealUrl = (id: number) => {
+  return `/api/crm/deals/${id}`;
+};
+
+export const deleteCrmDeal = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteCrmDealUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteCrmDealMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCrmDeal>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteCrmDeal>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteCrmDeal"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteCrmDeal>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteCrmDeal(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteCrmDealMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteCrmDeal>>
+>;
+
+export type DeleteCrmDealMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a deal
+ */
+export const useDeleteCrmDeal = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCrmDeal>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteCrmDeal>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteCrmDealMutationOptions(options));
+};
+
+/**
+ * @summary List activities
+ */
+export const getListCrmActivitiesUrl = (params?: ListCrmActivitiesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/crm/activities?${stringifiedParams}`
+    : `/api/crm/activities`;
+};
+
+export const listCrmActivities = async (
+  params?: ListCrmActivitiesParams,
+  options?: RequestInit,
+): Promise<CrmActivity[]> => {
+  return customFetch<CrmActivity[]>(getListCrmActivitiesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCrmActivitiesQueryKey = (
+  params?: ListCrmActivitiesParams,
+) => {
+  return [`/api/crm/activities`, ...(params ? [params] : [])] as const;
+};
+
+export const getListCrmActivitiesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCrmActivities>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCrmActivitiesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCrmActivities>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListCrmActivitiesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCrmActivities>>
+  > = ({ signal }) => listCrmActivities(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCrmActivities>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCrmActivitiesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCrmActivities>>
+>;
+export type ListCrmActivitiesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List activities
+ */
+
+export function useListCrmActivities<
+  TData = Awaited<ReturnType<typeof listCrmActivities>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCrmActivitiesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCrmActivities>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCrmActivitiesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Log an activity
+ */
+export const getCreateCrmActivityUrl = () => {
+  return `/api/crm/activities`;
+};
+
+export const createCrmActivity = async (
+  crmActivityInput: CrmActivityInput,
+  options?: RequestInit,
+): Promise<CrmActivity> => {
+  return customFetch<CrmActivity>(getCreateCrmActivityUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(crmActivityInput),
+  });
+};
+
+export const getCreateCrmActivityMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCrmActivity>>,
+    TError,
+    { data: BodyType<CrmActivityInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCrmActivity>>,
+  TError,
+  { data: BodyType<CrmActivityInput> },
+  TContext
+> => {
+  const mutationKey = ["createCrmActivity"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCrmActivity>>,
+    { data: BodyType<CrmActivityInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCrmActivity(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCrmActivityMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCrmActivity>>
+>;
+export type CreateCrmActivityMutationBody = BodyType<CrmActivityInput>;
+export type CreateCrmActivityMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Log an activity
+ */
+export const useCreateCrmActivity = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCrmActivity>>,
+    TError,
+    { data: BodyType<CrmActivityInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCrmActivity>>,
+  TError,
+  { data: BodyType<CrmActivityInput> },
+  TContext
+> => {
+  return useMutation(getCreateCrmActivityMutationOptions(options));
+};
+
+/**
+ * @summary CRM dashboard summary — pipeline value, Omega score, stage counts
+ */
+export const getGetCrmDashboardUrl = () => {
+  return `/api/crm/dashboard`;
+};
+
+export const getCrmDashboard = async (
+  options?: RequestInit,
+): Promise<CrmDashboard> => {
+  return customFetch<CrmDashboard>(getGetCrmDashboardUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCrmDashboardQueryKey = () => {
+  return [`/api/crm/dashboard`] as const;
+};
+
+export const getGetCrmDashboardQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCrmDashboard>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCrmDashboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCrmDashboardQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCrmDashboard>>> = ({
+    signal,
+  }) => getCrmDashboard({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCrmDashboard>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCrmDashboardQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCrmDashboard>>
+>;
+export type GetCrmDashboardQueryError = ErrorType<unknown>;
+
+/**
+ * @summary CRM dashboard summary — pipeline value, Omega score, stage counts
+ */
+
+export function useGetCrmDashboard<
+  TData = Awaited<ReturnType<typeof getCrmDashboard>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCrmDashboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCrmDashboardQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Deals grouped by stage with Truth Algorithm Omega scores
+ */
+export const getGetCrmPipelineUrl = () => {
+  return `/api/crm/pipeline`;
+};
+
+export const getCrmPipeline = async (
+  options?: RequestInit,
+): Promise<CrmPipelineStage[]> => {
+  return customFetch<CrmPipelineStage[]>(getGetCrmPipelineUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCrmPipelineQueryKey = () => {
+  return [`/api/crm/pipeline`] as const;
+};
+
+export const getGetCrmPipelineQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCrmPipeline>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCrmPipeline>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCrmPipelineQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCrmPipeline>>> = ({
+    signal,
+  }) => getCrmPipeline({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCrmPipeline>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCrmPipelineQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCrmPipeline>>
+>;
+export type GetCrmPipelineQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Deals grouped by stage with Truth Algorithm Omega scores
+ */
+
+export function useGetCrmPipeline<
+  TData = Awaited<ReturnType<typeof getCrmPipeline>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCrmPipeline>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCrmPipelineQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Full SHA256-chained audit trail of all CRM actions
+ */
+export const getGetCrmAuditTrailUrl = (params?: GetCrmAuditTrailParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/crm/audit-trail?${stringifiedParams}`
+    : `/api/crm/audit-trail`;
+};
+
+export const getCrmAuditTrail = async (
+  params?: GetCrmAuditTrailParams,
+  options?: RequestInit,
+): Promise<CrmAuditEntry[]> => {
+  return customFetch<CrmAuditEntry[]>(getGetCrmAuditTrailUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCrmAuditTrailQueryKey = (
+  params?: GetCrmAuditTrailParams,
+) => {
+  return [`/api/crm/audit-trail`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetCrmAuditTrailQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCrmAuditTrail>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetCrmAuditTrailParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCrmAuditTrail>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCrmAuditTrailQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCrmAuditTrail>>
+  > = ({ signal }) => getCrmAuditTrail(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCrmAuditTrail>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCrmAuditTrailQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCrmAuditTrail>>
+>;
+export type GetCrmAuditTrailQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Full SHA256-chained audit trail of all CRM actions
+ */
+
+export function useGetCrmAuditTrail<
+  TData = Awaited<ReturnType<typeof getCrmAuditTrail>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetCrmAuditTrailParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCrmAuditTrail>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCrmAuditTrailQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Health check

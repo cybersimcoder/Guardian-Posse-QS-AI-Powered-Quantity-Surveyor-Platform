@@ -137,6 +137,7 @@ import CtfAlignment from "@/pages/CtfAlignment";
 import FamDac from "@/pages/FamDac";
 import MintNetworking from "@/pages/MintNetworking";
 import PcmFriendChain from "@/pages/PcmFriendChain";
+import CrmPatentChain from "@/pages/CrmPatentChain";
 import SalesAi from "@/pages/SalesAi";
 import DroneCommandHub from "@/pages/DroneCommandHub";
 import SdkConsole from "@/pages/SdkConsole";
@@ -549,6 +550,7 @@ function GatedRouter() {
             <Route path="/fam-dac" component={FamDac} />
             <Route path="/mint-networking" component={MintNetworking} />
             <Route path="/pcm-friend-chain" component={PcmFriendChain} />
+            <Route path="/crm-patent-chain" component={CrmPatentChain} />
             <Route path="/sales-ai" component={SalesAi} />
             <Route path="/drone-command" component={DroneCommandHub} />
             <Route path="/kev-catalog" component={KevCatalog} />

@@ -6,3 +6,4 @@ export * from "./legal-corpus";
 export * from "./verigate";
 export * from "./compliance-receipts";
 export * from "./ai-risk";
+export * from "./crm";

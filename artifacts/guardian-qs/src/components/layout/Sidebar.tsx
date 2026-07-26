@@ -439,6 +439,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       ],
     },
     {
+      label: "FAM-CRM · GP CRM Chain",
+      color: "yellow",
+      items: [
+        { name: "CRM Patent Chain",        path: "/crm-patent-chain", icon: Database },
+      ],
+    },
+    {
       label: "GP Sales AI",
       color: "orange",
       items: [

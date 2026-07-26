@@ -9,6 +9,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: crm
+    description: Guardian Posse CRM — provable business development
   - name: projects
     description: QS Project management
   - name: photosets
@@ -30,6 +32,301 @@ tags:
   - name: marssim
     description: MARSSIM radiation survey operations
 paths:
+  # ── CRM: Contacts ────────────────────────────────────────────────────────────
+  /crm/contacts:
+    get:
+      operationId: listCrmContacts
+      tags: [crm]
+      summary: List all CRM contacts
+      parameters:
+        - name: stage
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of contacts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CrmContact"
+    post:
+      operationId: createCrmContact
+      tags: [crm]
+      summary: Create a new CRM contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrmContactInput"
+      responses:
+        "201":
+          description: Created contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmContact"
+
+  /crm/contacts/{id}:
+    get:
+      operationId: getCrmContact
+      tags: [crm]
+      summary: Get a contact by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmContact"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    patch:
+      operationId: updateCrmContact
+      tags: [crm]
+      summary: Update a contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrmContactUpdate"
+      responses:
+        "200":
+          description: Updated contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmContact"
+    delete:
+      operationId: deleteCrmContact
+      tags: [crm]
+      summary: Delete a contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── CRM: Deals ────────────────────────────────────────────────────────────
+  /crm/deals:
+    get:
+      operationId: listCrmDeals
+      tags: [crm]
+      summary: List all deals
+      parameters:
+        - name: stage
+          in: query
+          schema:
+            type: string
+        - name: contactId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of deals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CrmDeal"
+    post:
+      operationId: createCrmDeal
+      tags: [crm]
+      summary: Create a deal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrmDealInput"
+      responses:
+        "201":
+          description: Created deal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmDeal"
+
+  /crm/deals/{id}:
+    get:
+      operationId: getCrmDeal
+      tags: [crm]
+      summary: Get a deal by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmDeal"
+    patch:
+      operationId: updateCrmDeal
+      tags: [crm]
+      summary: Update a deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrmDealUpdate"
+      responses:
+        "200":
+          description: Updated deal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmDeal"
+    delete:
+      operationId: deleteCrmDeal
+      tags: [crm]
+      summary: Delete a deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── CRM: Activities ────────────────────────────────────────────────────────
+  /crm/activities:
+    get:
+      operationId: listCrmActivities
+      tags: [crm]
+      summary: List activities
+      parameters:
+        - name: contactId
+          in: query
+          schema:
+            type: integer
+        - name: dealId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CrmActivity"
+    post:
+      operationId: createCrmActivity
+      tags: [crm]
+      summary: Log an activity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrmActivityInput"
+      responses:
+        "201":
+          description: Created activity with CRTA receipt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmActivity"
+
+  # ── CRM: Dashboard / Wow endpoints ────────────────────────────────────────
+  /crm/dashboard:
+    get:
+      operationId: getCrmDashboard
+      tags: [crm]
+      summary: CRM dashboard summary — pipeline value, Omega score, stage counts
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmDashboard"
+
+  /crm/pipeline:
+    get:
+      operationId: getCrmPipeline
+      tags: [crm]
+      summary: Deals grouped by stage with Truth Algorithm Omega scores
+      responses:
+        "200":
+          description: Pipeline by stage
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CrmPipelineStage"
+
+  /crm/audit-trail:
+    get:
+      operationId: getCrmAuditTrail
+      tags: [crm]
+      summary: Full SHA256-chained audit trail of all CRM actions
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit trail entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CrmAuditEntry"
+
   /healthz:
     get:
       operationId: healthCheck
@@ -771,6 +1068,356 @@ paths:
 
 components:
   schemas:
+    # ── CRM Schemas ────────────────────────────────────────────────────────────
+    CrmContact:
+      type: object
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        company:
+          type: ["string", "null"]
+        title:
+          type: ["string", "null"]
+        stage:
+          type: string
+          enum: [prospect, qualified, proposal, negotiation, closed_won, closed_lost]
+        omegaScore:
+          type: number
+          description: Truth Algorithm Omega score 0.0–1.0
+        cmmcPosture:
+          type: ["string", "null"]
+          enum: [none, l1, l2, l3, null]
+        tags:
+          type: array
+          items:
+            type: string
+        notes:
+          type: ["string", "null"]
+        crtaReceiptHash:
+          type: ["string", "null"]
+          description: SHA256 CRTA receipt hash for last action
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - firstName
+        - lastName
+        - stage
+        - omegaScore
+        - tags
+        - createdAt
+        - updatedAt
+
+    CrmContactInput:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        company:
+          type: string
+        title:
+          type: string
+        stage:
+          type: string
+          enum: [prospect, qualified, proposal, negotiation, closed_won, closed_lost]
+        cmmcPosture:
+          type: string
+          enum: [none, l1, l2, l3]
+        tags:
+          type: array
+          items:
+            type: string
+        notes:
+          type: string
+      required:
+        - firstName
+        - lastName
+
+    CrmContactUpdate:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        company:
+          type: string
+        title:
+          type: string
+        stage:
+          type: string
+          enum: [prospect, qualified, proposal, negotiation, closed_won, closed_lost]
+        cmmcPosture:
+          type: string
+          enum: [none, l1, l2, l3]
+        tags:
+          type: array
+          items:
+            type: string
+        notes:
+          type: string
+
+    CrmDeal:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        contactId:
+          type: integer
+        contactName:
+          type: ["string", "null"]
+        value:
+          type: number
+        stage:
+          type: string
+          enum: [prospect, qualified, proposal, negotiation, closed_won, closed_lost]
+        omegaScore:
+          type: number
+        probability:
+          type: number
+        cmmcRequired:
+          type: ["string", "null"]
+          enum: [none, l1, l2, l3, null]
+        closeDate:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        crtaReceiptHash:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - title
+        - contactId
+        - value
+        - stage
+        - omegaScore
+        - probability
+        - createdAt
+        - updatedAt
+
+    CrmDealInput:
+      type: object
+      properties:
+        title:
+          type: string
+        contactId:
+          type: integer
+        value:
+          type: number
+        stage:
+          type: string
+          enum: [prospect, qualified, proposal, negotiation, closed_won, closed_lost]
+        probability:
+          type: number
+        cmmcRequired:
+          type: string
+          enum: [none, l1, l2, l3]
+        closeDate:
+          type: string
+        description:
+          type: string
+      required:
+        - title
+        - contactId
+        - value
+
+    CrmDealUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        contactId:
+          type: integer
+        value:
+          type: number
+        stage:
+          type: string
+          enum: [prospect, qualified, proposal, negotiation, closed_won, closed_lost]
+        probability:
+          type: number
+        cmmcRequired:
+          type: string
+          enum: [none, l1, l2, l3]
+        closeDate:
+          type: string
+        description:
+          type: string
+
+    CrmActivity:
+      type: object
+      properties:
+        id:
+          type: integer
+        contactId:
+          type: ["integer", "null"]
+        dealId:
+          type: ["integer", "null"]
+        type:
+          type: string
+          enum: [call, email, meeting, note, proposal, demo, follow_up]
+        subject:
+          type: string
+        body:
+          type: ["string", "null"]
+        outcome:
+          type: ["string", "null"]
+        crtaReceiptHash:
+          type: string
+          description: SHA256 CRTA receipt — every activity is cryptographically anchored
+        govRndCoSig:
+          type: string
+          description: GOV^RND co-signature attestation
+        createdAt:
+          type: string
+      required:
+        - id
+        - type
+        - subject
+        - crtaReceiptHash
+        - govRndCoSig
+        - createdAt
+
+    CrmActivityInput:
+      type: object
+      properties:
+        contactId:
+          type: integer
+        dealId:
+          type: integer
+        type:
+          type: string
+          enum: [call, email, meeting, note, proposal, demo, follow_up]
+        subject:
+          type: string
+        body:
+          type: string
+        outcome:
+          type: string
+      required:
+        - type
+        - subject
+
+    CrmDashboard:
+      type: object
+      properties:
+        totalContacts:
+          type: integer
+        activeDeals:
+          type: integer
+        pipelineValue:
+          type: number
+        weightedValue:
+          type: number
+        avgOmegaScore:
+          type: number
+        closedWonThisMonth:
+          type: integer
+        closedWonValue:
+          type: number
+        activitiesThisWeek:
+          type: integer
+        recentActivities:
+          type: array
+          items:
+            $ref: "#/components/schemas/CrmActivity"
+        stageCounts:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+        - totalContacts
+        - activeDeals
+        - pipelineValue
+        - weightedValue
+        - avgOmegaScore
+        - closedWonThisMonth
+        - closedWonValue
+        - activitiesThisWeek
+        - recentActivities
+        - stageCounts
+
+    CrmPipelineStage:
+      type: object
+      properties:
+        stage:
+          type: string
+        label:
+          type: string
+        count:
+          type: integer
+        totalValue:
+          type: number
+        avgOmegaScore:
+          type: number
+        deals:
+          type: array
+          items:
+            $ref: "#/components/schemas/CrmDeal"
+      required:
+        - stage
+        - label
+        - count
+        - totalValue
+        - avgOmegaScore
+        - deals
+
+    CrmAuditEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        action:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: integer
+        actorLabel:
+          type: string
+        sha256Hash:
+          type: string
+        prevHash:
+          type: ["string", "null"]
+        chainPosition:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - action
+        - entityType
+        - entityId
+        - actorLabel
+        - sha256Hash
+        - chainPosition
+        - createdAt
+
     HealthStatus:
       type: object
       properties:

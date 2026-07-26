@@ -182,6 +182,7 @@ import candidatePacksRouter from "./candidate-packs.js";
 import adminSecretsRouter from "./admin-secrets.js";
 import automationsRouter from "./automations.js";
 import chainEngineRouter from "./chain-engine.js";
+import { crmRouter } from "./crm.js";
 
 const router: IRouter = Router();
 
@@ -451,6 +452,11 @@ router.use("/cmmc", cmmcRouter);
 // per-handler via verifiedEmail(req); all mutations scope to owner_email.
 import aiRiskRouter from "./ai-risk.js";
 router.use(aiRiskRouter);
+
+// Guardian Posse CRM — Provable Business Development (FAM-CRM GP-#1236+)
+// Every action emits a SHA256-chained CRTA receipt co-signed by GOV^RND.
+// Auth handled internally; dashboard + pipeline are public-read; writes require auth.
+router.use("/crm", crmRouter);
 
 // SIEM Receipt Bridge — webhook adapter for Datadog, Sumo Logic, Elastic, etc.
 // Auth handled internally (events=auth, push=admin).

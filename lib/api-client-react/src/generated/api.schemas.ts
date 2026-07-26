@@ -5,6 +5,335 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type CrmContactStage =
+  (typeof CrmContactStage)[keyof typeof CrmContactStage];
+
+export const CrmContactStage = {
+  prospect: "prospect",
+  qualified: "qualified",
+  proposal: "proposal",
+  negotiation: "negotiation",
+  closed_won: "closed_won",
+  closed_lost: "closed_lost",
+} as const;
+
+/**
+ * @nullable
+ */
+export type CrmContactCmmcPosture =
+  | (typeof CrmContactCmmcPosture)[keyof typeof CrmContactCmmcPosture]
+  | null;
+
+export const CrmContactCmmcPosture = {
+  none: "none",
+  l1: "l1",
+  l2: "l2",
+  l3: "l3",
+} as const;
+
+export interface CrmContact {
+  id: number;
+  firstName: string;
+  lastName: string;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  company?: string | null;
+  /** @nullable */
+  title?: string | null;
+  stage: CrmContactStage;
+  /** Truth Algorithm Omega score 0.0–1.0 */
+  omegaScore: number;
+  /** @nullable */
+  cmmcPosture?: CrmContactCmmcPosture;
+  tags: string[];
+  /** @nullable */
+  notes?: string | null;
+  /**
+   * SHA256 CRTA receipt hash for last action
+   * @nullable
+   */
+  crtaReceiptHash?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CrmContactInputStage =
+  (typeof CrmContactInputStage)[keyof typeof CrmContactInputStage];
+
+export const CrmContactInputStage = {
+  prospect: "prospect",
+  qualified: "qualified",
+  proposal: "proposal",
+  negotiation: "negotiation",
+  closed_won: "closed_won",
+  closed_lost: "closed_lost",
+} as const;
+
+export type CrmContactInputCmmcPosture =
+  (typeof CrmContactInputCmmcPosture)[keyof typeof CrmContactInputCmmcPosture];
+
+export const CrmContactInputCmmcPosture = {
+  none: "none",
+  l1: "l1",
+  l2: "l2",
+  l3: "l3",
+} as const;
+
+export interface CrmContactInput {
+  firstName: string;
+  lastName: string;
+  email?: string;
+  phone?: string;
+  company?: string;
+  title?: string;
+  stage?: CrmContactInputStage;
+  cmmcPosture?: CrmContactInputCmmcPosture;
+  tags?: string[];
+  notes?: string;
+}
+
+export type CrmContactUpdateStage =
+  (typeof CrmContactUpdateStage)[keyof typeof CrmContactUpdateStage];
+
+export const CrmContactUpdateStage = {
+  prospect: "prospect",
+  qualified: "qualified",
+  proposal: "proposal",
+  negotiation: "negotiation",
+  closed_won: "closed_won",
+  closed_lost: "closed_lost",
+} as const;
+
+export type CrmContactUpdateCmmcPosture =
+  (typeof CrmContactUpdateCmmcPosture)[keyof typeof CrmContactUpdateCmmcPosture];
+
+export const CrmContactUpdateCmmcPosture = {
+  none: "none",
+  l1: "l1",
+  l2: "l2",
+  l3: "l3",
+} as const;
+
+export interface CrmContactUpdate {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  company?: string;
+  title?: string;
+  stage?: CrmContactUpdateStage;
+  cmmcPosture?: CrmContactUpdateCmmcPosture;
+  tags?: string[];
+  notes?: string;
+}
+
+export type CrmDealStage = (typeof CrmDealStage)[keyof typeof CrmDealStage];
+
+export const CrmDealStage = {
+  prospect: "prospect",
+  qualified: "qualified",
+  proposal: "proposal",
+  negotiation: "negotiation",
+  closed_won: "closed_won",
+  closed_lost: "closed_lost",
+} as const;
+
+/**
+ * @nullable
+ */
+export type CrmDealCmmcRequired =
+  | (typeof CrmDealCmmcRequired)[keyof typeof CrmDealCmmcRequired]
+  | null;
+
+export const CrmDealCmmcRequired = {
+  none: "none",
+  l1: "l1",
+  l2: "l2",
+  l3: "l3",
+} as const;
+
+export interface CrmDeal {
+  id: number;
+  title: string;
+  contactId: number;
+  /** @nullable */
+  contactName?: string | null;
+  value: number;
+  stage: CrmDealStage;
+  omegaScore: number;
+  probability: number;
+  /** @nullable */
+  cmmcRequired?: CrmDealCmmcRequired;
+  /** @nullable */
+  closeDate?: string | null;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  crtaReceiptHash?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CrmDealInputStage =
+  (typeof CrmDealInputStage)[keyof typeof CrmDealInputStage];
+
+export const CrmDealInputStage = {
+  prospect: "prospect",
+  qualified: "qualified",
+  proposal: "proposal",
+  negotiation: "negotiation",
+  closed_won: "closed_won",
+  closed_lost: "closed_lost",
+} as const;
+
+export type CrmDealInputCmmcRequired =
+  (typeof CrmDealInputCmmcRequired)[keyof typeof CrmDealInputCmmcRequired];
+
+export const CrmDealInputCmmcRequired = {
+  none: "none",
+  l1: "l1",
+  l2: "l2",
+  l3: "l3",
+} as const;
+
+export interface CrmDealInput {
+  title: string;
+  contactId: number;
+  value: number;
+  stage?: CrmDealInputStage;
+  probability?: number;
+  cmmcRequired?: CrmDealInputCmmcRequired;
+  closeDate?: string;
+  description?: string;
+}
+
+export type CrmDealUpdateStage =
+  (typeof CrmDealUpdateStage)[keyof typeof CrmDealUpdateStage];
+
+export const CrmDealUpdateStage = {
+  prospect: "prospect",
+  qualified: "qualified",
+  proposal: "proposal",
+  negotiation: "negotiation",
+  closed_won: "closed_won",
+  closed_lost: "closed_lost",
+} as const;
+
+export type CrmDealUpdateCmmcRequired =
+  (typeof CrmDealUpdateCmmcRequired)[keyof typeof CrmDealUpdateCmmcRequired];
+
+export const CrmDealUpdateCmmcRequired = {
+  none: "none",
+  l1: "l1",
+  l2: "l2",
+  l3: "l3",
+} as const;
+
+export interface CrmDealUpdate {
+  title?: string;
+  contactId?: number;
+  value?: number;
+  stage?: CrmDealUpdateStage;
+  probability?: number;
+  cmmcRequired?: CrmDealUpdateCmmcRequired;
+  closeDate?: string;
+  description?: string;
+}
+
+export type CrmActivityType =
+  (typeof CrmActivityType)[keyof typeof CrmActivityType];
+
+export const CrmActivityType = {
+  call: "call",
+  email: "email",
+  meeting: "meeting",
+  note: "note",
+  proposal: "proposal",
+  demo: "demo",
+  follow_up: "follow_up",
+} as const;
+
+export interface CrmActivity {
+  id: number;
+  /** @nullable */
+  contactId?: number | null;
+  /** @nullable */
+  dealId?: number | null;
+  type: CrmActivityType;
+  subject: string;
+  /** @nullable */
+  body?: string | null;
+  /** @nullable */
+  outcome?: string | null;
+  /** SHA256 CRTA receipt — every activity is cryptographically anchored */
+  crtaReceiptHash: string;
+  /** GOV^RND co-signature attestation */
+  govRndCoSig: string;
+  createdAt: string;
+}
+
+export type CrmActivityInputType =
+  (typeof CrmActivityInputType)[keyof typeof CrmActivityInputType];
+
+export const CrmActivityInputType = {
+  call: "call",
+  email: "email",
+  meeting: "meeting",
+  note: "note",
+  proposal: "proposal",
+  demo: "demo",
+  follow_up: "follow_up",
+} as const;
+
+export interface CrmActivityInput {
+  contactId?: number;
+  dealId?: number;
+  type: CrmActivityInputType;
+  subject: string;
+  body?: string;
+  outcome?: string;
+}
+
+export type CrmDashboardStageCounts = { [key: string]: number };
+
+export interface CrmDashboard {
+  totalContacts: number;
+  activeDeals: number;
+  pipelineValue: number;
+  weightedValue: number;
+  avgOmegaScore: number;
+  closedWonThisMonth: number;
+  closedWonValue: number;
+  activitiesThisWeek: number;
+  recentActivities: CrmActivity[];
+  stageCounts: CrmDashboardStageCounts;
+}
+
+export interface CrmPipelineStage {
+  stage: string;
+  label: string;
+  count: number;
+  totalValue: number;
+  avgOmegaScore: number;
+  deals: CrmDeal[];
+}
+
+export interface CrmAuditEntry {
+  id: number;
+  action: string;
+  entityType: string;
+  entityId: number;
+  actorLabel: string;
+  sha256Hash: string;
+  /** @nullable */
+  prevHash?: string | null;
+  chainPosition: number;
+  createdAt: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -831,6 +1160,26 @@ export interface AiAssistResponse {
   recommendations: string[];
   suggestedValues?: AiAssistResponseSuggestedValues;
 }
+
+export type ListCrmContactsParams = {
+  stage?: string;
+  search?: string;
+};
+
+export type ListCrmDealsParams = {
+  stage?: string;
+  contactId?: number;
+};
+
+export type ListCrmActivitiesParams = {
+  contactId?: number;
+  dealId?: number;
+  limit?: number;
+};
+
+export type GetCrmAuditTrailParams = {
+  limit?: number;
+};
 
 export type ListPhotosParams = {
   building?: string;

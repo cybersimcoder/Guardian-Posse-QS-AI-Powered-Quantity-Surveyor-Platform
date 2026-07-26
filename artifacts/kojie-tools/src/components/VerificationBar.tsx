@@ -1,92 +1,183 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// Kojie · VerificationBar — the "math menu bar" that sits directly under Nav.
-//
-// LAYOUT INVARIANTS:
-//   • Sticky offset is bound to `--nav-h` (defined globally in index.css) so a
-//     change to nav height never silently introduces a gap or overlap.
-//   • The bar height itself is exposed as `--vas-h` so `<html>` can derive
-//     `scroll-padding-top` and anchor jumps clear both bars cleanly.
-//   • Below `lg` the long left-side facts strip collapses to a compact badge —
-//     the bar stays single-line on tablet/mobile and never crashes into the
-//     page title beneath it.
-// ─────────────────────────────────────────────────────────────────────────────
-
 import { useLocation } from "wouter";
-import { ToolsMenu } from "./ToolsMenu";
+import { usePcmChain } from "@/context/PcmChainContext";
+
+const teal  = "#00E5FF";
+const gold  = "#F2A900";
+const bg    = "rgba(0,0,0,0.55)";
+const border= "rgba(0,229,255,0.18)";
+const muted = "rgba(255,255,255,0.42)";
+const fg    = "rgba(255,255,255,0.78)";
+const mono  = "'JetBrains Mono', ui-monospace, monospace";
+
+function stripLabel(label: string) {
+  if (!label || label === "/") return "home";
+  return label.replace(/^\//, "").replace(/-/g, " ").slice(0, 18);
+}
+
+function fmtDelta(ms: number) {
+  if (ms < 1000) return `${ms}ms`;
+  return `${(ms / 1000).toFixed(1)}s`;
+}
 
 export function VerificationBar() {
   const [, navigate] = useLocation();
-  const teal = "#00E5FF";
-  const gold = "#F2A900";
+  const { events, chainHead } = usePcmChain();
+
+  const visible = events.slice(0, 3);
 
   return (
     <div
-      className="vas-bar sticky z-40 backdrop-blur-md print:hidden"
       style={{
-        top: "var(--nav-h, 64px)",
-        background: "rgba(8, 12, 18, 0.78)",
-        borderBottom: "1px solid rgba(0,229,255,0.20)",
-        fontFamily: "'JetBrains Mono', ui-monospace, monospace",
-        fontSize: 13,
+        position: "sticky",
+        top: 56,
+        zIndex: 40,
+        background: bg,
+        borderBottom: `1px solid ${border}`,
+        backdropFilter: "blur(8px)",
+        WebkitBackdropFilter: "blur(8px)",
+        fontFamily: mono,
+        fontSize: 10.5,
         letterSpacing: "0.04em",
-        color: "rgba(255,255,255,0.82)",
+        color: fg,
       }}
       data-testid="verification-bar"
     >
       <style>{`
         @keyframes vasPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}
-        .vas-dot{color:rgba(255,255,255,0.55)}
-        .vas-fact{display:none}
-        @media (min-width:1024px){ .vas-fact{display:inline} }
-        .vas-link{background:transparent;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.04em;padding:0}
-        .vas-link:hover{filter:brightness(1.18)}
-        /* Mobile <640px: hide secondary destinations so the bar never page-overflows */
-        @media (max-width:639px){
-          [data-testid="link-audit-chain"], [data-testid="link-trust"]{display:none}
-          [data-testid="link-audit-chain"] + .vas-dot,
-          [data-testid="link-trust"]      + .vas-dot{display:none}
-        }
+        @keyframes pcmSlideIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
       `}</style>
+
+      {/* Row 1 — existing verification claims */}
       <div
-        className="mx-auto flex items-center justify-between gap-3 px-4 py-1.5 max-w-[1600px] overflow-x-auto scrollbar-hide"
-        style={{ scrollbarWidth: "none" }}
+        style={{
+          padding: "6px 16px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 16,
+          flexWrap: "wrap",
+          borderBottom: `1px solid rgba(0,229,255,0.08)`,
+        }}
       >
-        {/* Left: VERIFIED AI badge (always shown) + facts strip (lg+ only) */}
-        <div className="flex items-center gap-3 min-w-0 shrink-0">
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", minWidth: 0 }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
             <span style={{ width: 7, height: 7, borderRadius: "50%", background: teal, boxShadow: `0 0 8px ${teal}`, animation: "vasPulse 1.6s ease-in-out infinite" }} />
             <span style={{ color: teal, fontWeight: 700, letterSpacing: "0.14em" }}>VERIFIED AI</span>
           </span>
-          <span className="vas-fact vas-dot">·</span>
-          <span className="vas-fact"><span style={{ color: gold, fontWeight: 700 }}>4×</span> agent consensus</span>
-          <span className="vas-fact vas-dot">·</span>
-          <span className="vas-fact">CV ≤ <span style={{ color: "#fff", fontWeight: 700 }}>1.0%</span></span>
-          <span className="vas-fact vas-dot">·</span>
-          <span className="vas-fact">Fleiss' κ ≥ <span style={{ color: "#fff", fontWeight: 700 }}>0.75</span></span>
-          <span className="vas-fact vas-dot">·</span>
-          <span className="vas-fact">sha256 receipted</span>
+          <span style={{ color: muted }}>·</span>
+          <span><span style={{ color: gold, fontWeight: 700 }}>4×</span> agent consensus</span>
+          <span style={{ color: muted }}>·</span>
+          <span>CV ≤ <span style={{ color: fg, fontWeight: 700 }}>1.0%</span></span>
+          <span style={{ color: muted }}>·</span>
+          <span>Fleiss' κ ≥ <span style={{ color: fg, fontWeight: 700 }}>0.75</span></span>
+          <span style={{ color: muted }}>·</span>
+          <span>sha256 receipted</span>
         </div>
-
-        {/* Right: navigational links — always single line, never wrap */}
-        <div className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
-          <button onClick={() => navigate("/math-verification")} className="vas-link" style={{ color: teal }} data-testid="link-math-layer">
-            Verified math →
-          </button>
-          <span className="vas-dot">·</span>
-          <ToolsMenu />
-          <span className="vas-dot">·</span>
-          <button onClick={() => navigate("/audit-trail")} className="vas-link" style={{ color: gold }} data-testid="link-audit-chain">
-            sha256 receipts →
-          </button>
-          <span className="vas-dot">·</span>
-          <button onClick={() => navigate("/trust")} className="vas-link" style={{ color: teal }} data-testid="link-trust">
-            Trust & QA →
-          </button>
-          <span className="vas-dot hidden sm:inline">·</span>
-          <button onClick={() => navigate("/about")} className="vas-link hidden sm:inline-block" style={{ color: "rgba(255,255,255,0.82)" }} data-testid="link-about">
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
+          <a
+            href="https://kojie.works/kojie-tools/math-verification"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: teal, textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
+            data-testid="link-math-layer"
+          >
+            Math layer →
+          </a>
+          <span style={{ color: muted }}>·</span>
+          <a
+            href="https://kojie.works/kojie-tools/audit-trail"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: gold, textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
+            data-testid="link-audit-chain"
+          >
+            Audit chain →
+          </a>
+          <span style={{ color: muted }}>·</span>
+          <a
+            href="https://kojie.works/kojie-tools/trust"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: teal, textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
+            data-testid="link-trust"
+          >
+            Trust →
+          </a>
+          <span style={{ color: muted }}>·</span>
+          <a
+            href="/guardianposse-grid/governance-spine"
+            style={{ color: "#a78bfa", textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
+            title="Cross-artifact Nucleus receipt chain — FAM-XD root (GP-#504)"
+          >
+            Nucleus →
+          </a>
+          <span style={{ color: muted }}>·</span>
+          <button
+            onClick={() => navigate("/about")}
+            style={{ background: "transparent", border: "none", color: fg, cursor: "pointer", fontFamily: "inherit", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.04em", padding: 0 }}
+            data-testid="link-about"
+          >
             About →
           </button>
         </div>
+      </div>
+
+      {/* Row 2 — live PCM telemetry strip */}
+      <div
+        style={{
+          padding: "4px 16px",
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+          minHeight: 26,
+          overflowX: "auto",
+        }}
+      >
+        <span style={{ color: teal, fontWeight: 700, letterSpacing: "0.12em", fontSize: 9, flexShrink: 0 }}>
+          ⬡ PCM CHAIN
+        </span>
+        <span style={{ color: muted }}>·</span>
+        <span style={{ color: muted, fontSize: 9, flexShrink: 0 }}>
+          head: <span style={{ color: gold, fontWeight: 700 }}>{chainHead}</span>
+        </span>
+        <span style={{ color: muted }}>·</span>
+
+        {visible.length === 0 && (
+          <span style={{ color: muted, fontSize: 9 }}>initialising…</span>
+        )}
+
+        {visible.map((ev, i) => (
+          <span
+            key={ev.id}
+            title={`fullTag: ${ev.fullTag}`}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
+              background: i === 0
+                ? "rgba(0,229,255,0.10)"
+                : "rgba(255,255,255,0.04)",
+              border: `1px solid ${i === 0 ? "rgba(0,229,255,0.30)" : "rgba(255,255,255,0.08)"}`,
+              borderRadius: 4,
+              padding: "1px 7px",
+              fontSize: 9,
+              letterSpacing: "0.05em",
+              flexShrink: 0,
+              animation: i === 0 ? "pcmSlideIn 0.25s ease" : undefined,
+              opacity: i === 0 ? 1 : i === 1 ? 0.7 : 0.45,
+            }}
+          >
+            <span style={{ color: teal, fontWeight: 700 }}>{ev.tag}</span>
+            <span style={{ color: muted }}>·</span>
+            <span style={{ color: fg }}>{stripLabel(ev.label)}</span>
+            {ev.delta > 0 && (
+              <>
+                <span style={{ color: muted }}>·</span>
+                <span style={{ color: muted }}>Δ{fmtDelta(ev.delta)}</span>
+              </>
+            )}
+          </span>
+        ))}
       </div>
     </div>
   );

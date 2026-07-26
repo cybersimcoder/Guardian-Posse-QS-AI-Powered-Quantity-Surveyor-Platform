@@ -353,11 +353,20 @@ const FIELD_WRITE_PATHS = new Set([
   "/api-server/api/nucleus/field/heartbeat",
   "/api-server/api/nucleus/field/receipt",
 ]);
+// CRM public-read paths bypass Clerk dev-browser check. Writes go through
+// Clerk so they can optionally resolve an authenticated user.
+const CRM_PUBLIC_READ_PREFIX_RE = /^\/(api|api-server\/api)\/crm\/(dashboard|pipeline|contacts|deals|activities|audit-trail)(\/\d+)?(\/|$)?(\?.*)?$/;
+
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "POST" && FIELD_WRITE_PATHS.has(req.path)) {
     const apiKey = process.env.OTCOMPLY_API_KEY;
     const bearer = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
     if (apiKey && bearer && bearer === apiKey) return next();
+  }
+  // CRM read-only routes are public — skip Clerk entirely so the guardian-crm
+  // frontend can call them without a signed-in session.
+  if (req.method === "GET" && CRM_PUBLIC_READ_PREFIX_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
   }
   // Fall through to Clerk for everything else (including unauthenticated field calls)
   return (clerkMiddleware((req) => ({
@@ -373,14 +382,18 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // the auth state to the request. Does NOT enforce auth — individual routes
 // call `getAuth(req)` and 401 themselves. Used by the MPS Time Tracker routes;
 // other artifacts that don't use Clerk are unaffected.
-app.use(
-  clerkMiddleware((req) => ({
+// CRM public-read routes skip both Clerk passes — they are fully anonymous.
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (req.method === "GET" && CRM_PUBLIC_READ_PREFIX_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  return (clerkMiddleware((req) => ({
     publishableKey: publishableKeyFromHost(
       getClerkProxyHost(req) ?? "",
       process.env.CLERK_PUBLISHABLE_KEY,
     ),
-  })),
-);
+  })) as express.RequestHandler)(req, res, next);
+});
 
 // ── Same-origin guard for cookie-auth (MPS Time Tracker) ─────────────────────
 // Global CORS allows broad patterns like `*.replit.app` with credentials so
