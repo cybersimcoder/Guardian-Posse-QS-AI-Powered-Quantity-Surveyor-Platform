@@ -78,40 +78,6 @@ const TEAM: Member[] = [
     ],
     accentColor: sky,
   },
-  {
-    id: "randy-moore",
-    name: "Randy Moore",
-    initials: "RM",
-    role: "Chief Nuclear Safety Officer · Radiation Protection",
-    tagline:
-      "Nuclear safety and radiation protection specialist — extensive hands-on experience in decommissioning, MARSSIM survey execution, ALARA programs, and NRC regulatory compliance across commercial and DOE nuclear facilities.",
-    basis: "self-reported",
-    highlights: [
-      { metric: "RP", detail: "Radiation Protection specialist across commercial & DOE nuclear sites" },
-      { metric: "D&D", detail: "Deactivation & Demolition survey execution and FSS oversight" },
-      { metric: "ALARA", detail: "ALARA program implementation and dose compliance" },
-    ],
-    coreSkills: ["MARSSIM Survey Design", "ALARA Programs", "Radiation Protection", "Nuclear D&D", "FSS Reporting", "NRC Regulatory Compliance", "Dose Assessment"],
-    certifications: [],
-    accentColor: gold,
-  },
-  {
-    id: "shannon-boyce",
-    name: "Shannon Boyce",
-    initials: "SB",
-    role: "Chief Legal & Compliance Officer",
-    tagline:
-      "Legal and regulatory compliance lead — nuclear licensing, NRC regulatory affairs, decommissioning license termination, and environmental compliance across large-scale nuclear programs.",
-    basis: "self-reported",
-    highlights: [
-      { metric: "NRC", detail: "Nuclear regulatory licensing and compliance oversight" },
-      { metric: "D&D", detail: "License termination and decommissioning regulatory affairs" },
-      { metric: "Legal", detail: "Chief Legal Officer, Guardian Posse, LLC" },
-    ],
-    coreSkills: ["NRC Licensing", "Regulatory Compliance", "License Termination", "Environmental Compliance", "Nuclear Law", "Decommissioning Regulatory Affairs"],
-    certifications: [],
-    accentColor: violet,
-  },
 ];
 
 interface AIAgent {
