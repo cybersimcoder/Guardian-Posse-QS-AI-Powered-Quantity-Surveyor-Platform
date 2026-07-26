@@ -1326,9 +1326,9 @@ export default function Home() {
             <div className="shrink-0 grid grid-cols-2 gap-3 md:w-64">
               {[
                 { name: "Kojie Collins", role: "Founder · GP™ Lead" },
-                { name: "Chris Grauel", role: "KAIROS · Ark-Tos" },
                 { name: "Lex Talionis", role: "Sec Ops · Red Team" },
                 { name: "Field Crew", role: "Nuclear D&D · 8 Agents" },
+                { name: "Brown Federal", role: "Trusted Partner · Software Vendor" },
               ].map(m => (
                 <div key={m.name} className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-3">
                   <div className="text-xs font-bold text-foreground leading-tight">{m.name}</div>

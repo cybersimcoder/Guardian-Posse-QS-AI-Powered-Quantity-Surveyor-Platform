@@ -492,6 +492,44 @@ export default function Family() {
           </div>
         </section>
 
+        {/* ── Trusted Partners ──────────────────────────────────────────────── */}
+        <section style={{ marginBottom: 48 }}>
+          <div style={{ textAlign: "center", marginBottom: 28 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 16px", borderRadius: 999, border: `1px solid ${gold}44`, background: `${gold}0D`, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: "0.12em", color: gold, textTransform: "uppercase" }}>
+              Trusted Partners
+            </div>
+            <div style={{ marginTop: 12, fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(20px, 3vw, 28px)", fontWeight: 700, color: fg }}>
+              The Organizations We Stand Behind
+            </div>
+            <div style={{ marginTop: 8, fontSize: 14, color: muted, maxWidth: 560, margin: "8px auto 0", lineHeight: 1.6 }}>
+              Guardian Posse is a lean, purpose-built team. These partners extend our delivery capacity with proven execution.
+            </div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
+            {[
+              {
+                name: "Brown Federal Services",
+                role: "Primary Software Vendor",
+                desc: "Exclusive software delivery partner for Guardian Posse. Brown Federal handles deployment, integration, and field-side technical execution — so the platform reaches the people who need it.",
+                accent: gold,
+              },
+              {
+                name: "Guardian Posse, LLC",
+                role: "Platform Support",
+                desc: "The home organization. All compliance frameworks, patent chains, AI governance tooling, and formal verification proofs originate here — signed, receipted, and auditable.",
+                accent: primary,
+              },
+            ].map(p => (
+              <div key={p.name} style={{ borderRadius: 14, border: `1px solid ${p.accent}28`, background: `${p.accent}08`, padding: "20px 22px", position: "relative", overflow: "hidden" }}>
+                <div style={{ position: "absolute", top: 0, right: 0, width: 120, height: 80, background: `radial-gradient(ellipse, ${p.accent}12 0%, transparent 70%)`, pointerEvents: "none" }} />
+                <div style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: p.accent, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6 }}>{p.role}</div>
+                <div style={{ fontSize: 17, fontWeight: 700, color: fg, marginBottom: 8, fontFamily: "'Cinzel', serif" }}>{p.name}</div>
+                <div style={{ fontSize: 13, color: mutedHi, lineHeight: 1.65 }}>{p.desc}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* ── Closing campfire ──────────────────────────────────────────────── */}
         <div style={{ textAlign: "center", padding: "52px 32px", borderRadius: 20, background: `linear-gradient(135deg, rgba(194,98,42,0.07) 0%, ${cardAlt} 50%, rgba(212,168,67,0.06) 100%)`, border: `1px solid rgba(212,168,67,0.15)`, position: "relative", overflow: "hidden" }}>
           <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 400, height: 200, background: `radial-gradient(ellipse, rgba(194,98,42,0.08) 0%, transparent 70%)`, pointerEvents: "none" }} />
