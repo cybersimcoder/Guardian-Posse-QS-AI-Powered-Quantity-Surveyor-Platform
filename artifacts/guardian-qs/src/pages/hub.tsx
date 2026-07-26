@@ -1234,7 +1234,7 @@ function BFsPartnerModal({ onClose }: { onClose: () => void }) {
             <h2 className="text-xl font-display font-bold text-foreground">
               Guardian Posse™ × Brown Federal Services AI
             </h2>
-            <p className="text-sm text-muted-foreground mt-1">From FDE graduation to governed nuclear deployment — in one install.</p>
+            <p className="text-sm text-muted-foreground mt-1">Serving Critical Infrastructure and Nuclear Customers</p>
           </div>
           <button onClick={onClose} className="shrink-0 w-8 h-8 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
             <X className="w-4 h-4" />
@@ -1432,8 +1432,7 @@ export default function Hub() {
             transition={{ duration: 0.5, delay: 0.22 }}
             className="text-center text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-7 leading-relaxed"
           >
-            From FDE graduation to governed nuclear deployment —{" "}
-            <span className="text-foreground font-medium">in one install.</span>
+            Serving Critical Infrastructure and Nuclear Customers
           </motion.p>
 
           {/* ── Capability chips ── */}
@@ -1499,14 +1498,14 @@ export default function Hub() {
               Nuclear facility deploy
             </a>
 
-            {/* FDE curriculum — external */}
-            <button
-              onClick={() => setBfsModalOpen(true)}
+            {/* Whitelabel Process */}
+            <a
+              href="/whitelabel-program"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border/50 text-muted-foreground font-semibold text-sm hover:border-primary/40 hover:text-foreground transition-colors"
             >
-              FDE curriculum
+              Whitelabel Process
               <ArrowUpRight className="w-4 h-4" />
-            </button>
+            </a>
           </motion.div>
 
           {/* ── "See the full story" micro-link ── */}
