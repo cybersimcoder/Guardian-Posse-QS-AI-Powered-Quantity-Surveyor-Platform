@@ -185,7 +185,7 @@ function PlatformCards() {
       nameSup: 'NUCLEUS',
       tagline: '89% compression. RTOS-portable. Deterministic. The codec that makes governance scale.',
       description:
-        'The Nucleus PCM codec runs freestanding-strict — no heap, no OS symbols — across every RTOS target. 73 NeurPac innovations + 37 rtosPCM compositions. Integrates across nuclear, maritime, SCADA, financial signal, and embedded RTOS verticals. Every command class carries a tamper-evident govern gate.',
+        'The Nucleus PCM codec runs freestanding-strict — no heap, no OS symbols — across every RTOS target. 110 Nucleus PCM^RTOS compositions. Integrates across nuclear, maritime, SCADA, financial signal, and embedded RTOS verticals. Every command class carries a tamper-evident govern gate.',
       borderCls: 'border-emerald-500/40',
       bgCls: 'from-emerald-950/60 via-emerald-950/30 to-transparent',
       glow: '0 0 100px -24px rgba(16,185,129,0.35)',
@@ -200,13 +200,13 @@ function PlatformCards() {
       icon: <Cpu className="w-9 h-9" />,
       process: [
         { step: '01', label: 'Ingest', desc: 'Raw sensor or command data ingested at edge — zero heap allocation, RTOS-safe by construction.' },
-        { step: '02', label: 'PCM Compress', desc: '89%+ reduction using 73 NeurPac innovations — deterministic, round-trip and tamper-detection verified.' },
+        { step: '02', label: 'PCM Compress', desc: '89%+ reduction · Nucleus PCM^RTOS — deterministic, round-trip and tamper-detection verified.' },
         { step: '03', label: 'Govern Gate', desc: 'Every compressed output passes the govern gate — HMAC receipt, CRTA tag sealed per payload.' },
         { step: '04', label: 'Relay & Audit', desc: 'Governed payload relayed across the chain. Auditors verify receipts offline, on any platform.' },
       ],
       capabilities: [
         'Freestanding C++ codec — no heap, no OS symbols',
-        '73 NeurPac + 37 rtosPCM compositions (110 runners)',
+        '110 Nucleus PCM^RTOS compositions (110 runners)',
         'FreeRTOS / SafeRTOS / VxWorks / QNX / Zephyr ready',
         'Nuclear, maritime, SCADA, financial verticals',
         'HMAC receipt + CRTA govern gate per command class',
@@ -506,7 +506,7 @@ export default function Home() {
     <div className="min-h-screen w-full flex flex-col font-sans">
       <PageMeta
         title="Guardian Posse™ — VeriGate · PCM^RTOS AI Governance"
-        description="Guardian Posse™ VeriGate: cryptographic AI governance for critical infrastructure. 819 inventions, 28 USPTO filings. PCM^RTOS real-time AI governance, VeriGate chain-of-custody, Nucleus evidence chain, AI Governer platform, Post-Quantum Secure Messenger. DoD, OT/ICS, nuclear, satellite, maritime, and regulated industries."
+        description="Guardian Posse™ · Nucleus PCM^RTOS: cryptographic AI governance for critical infrastructure. 890+ inventions, 38 USPTO filings. PCM^RTOS real-time AI governance, VeriGate chain-of-custody, Nucleus evidence chain, AI Governer platform, Post-Quantum Secure Messenger. DoD, OT/ICS, nuclear, satellite, maritime, and regulated industries."
         path="/"
       />
       <Hero />

@@ -204,17 +204,24 @@ export function Hero() {
       <div className="absolute inset-0 pointer-events-none"><PcmCellGrid /></div>
       <div className="absolute inset-0 scanlines opacity-40" />
       <div className="absolute inset-0 noise-overlay opacity-40" />
-      <div className="absolute top-1/4 -right-1/4 w-[800px] h-[800px] bg-primary/10 blur-[150px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-primary/8 blur-[160px] rounded-full pointer-events-none" />
+
+      {/* GP logo badge — decorative bottom-right, matching guardian-qs hub style */}
+      <motion.img
+        src="/guardianposse-grid/guardian-posse-logo.png"
+        alt="Guardian Posse"
+        className="absolute bottom-8 right-8 w-36 h-36 object-contain drop-shadow-[0_0_52px_rgba(0,229,255,0.45)] pointer-events-none hidden lg:block z-10"
+        initial={reduce ? false : { opacity: 0, scale: 0.75 }}
+        animate={reduce ? undefined : { opacity: 1, scale: 1 }}
+        transition={reduce ? undefined : { duration: 0.9, delay: 0.4, ease: 'easeOut' }}
+      />
 
       <ScrollCue />
 
-      <div className="container relative z-10 mx-auto px-6 max-w-7xl pt-20 md:pt-24 pb-12">
-        <div className="grid lg:grid-cols-[1fr_420px] gap-12 lg:gap-16 items-center">
-
-          {/* ── Left: copy ── */}
+      <div className="container relative z-10 mx-auto px-6 max-w-6xl pt-20 md:pt-24 pb-16">
           <motion.div
-            initial={reduce ? false : { opacity: 0, x: -20 }}
-            animate={reduce ? undefined : { opacity: 1, x: 0 }}
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            animate={reduce ? undefined : { opacity: 1, y: 0 }}
             transition={reduce ? undefined : { duration: 0.6 }}
           >
             <div className="inline-flex items-center gap-3 mb-4 px-4 py-2 rounded-full border border-border bg-card/50 backdrop-blur-sm">
@@ -241,7 +248,7 @@ export function Hero() {
               </span>
             </div>
 
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.05] mb-8">
+            <h1 className="text-5xl md:text-7xl lg:text-[6.5rem] font-bold tracking-tight leading-[1.02] mb-8">
               {vertical.heroLine.split(' ').slice(0, -1).join(' ')}{' '}
               <span className="text-gradient-volt italic font-serif">
                 {vertical.heroLine.split(' ').slice(-1).join(' ')}
@@ -288,20 +295,13 @@ export function Hero() {
                 <span className="h-1.5 w-1.5 bg-primary" /> EU AI Act · NIST AI RMF · ISO 42001 · CISA mapped
               </span>
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-primary" /> 819 inventions total · 28 USPTO filings
+                <span className="h-1.5 w-1.5 bg-primary" /> 890+ inventions total · 38 USPTO filings
               </span>
               <span className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 bg-[#00FFC8]" style={{ color: '#00FFC8' }} /> PQ Secure Messenger live · ML-KEM-768 · ML-DSA-65
               </span>
             </div>
           </motion.div>
-
-          {/* ── Right: logo + telemetry panel ── */}
-          <div className="hidden lg:block">
-            <SatelliteTelemetryPanel />
-          </div>
-
-        </div>
       </div>
     </section>
   );

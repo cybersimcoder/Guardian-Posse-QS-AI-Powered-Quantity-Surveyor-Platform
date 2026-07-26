@@ -9,7 +9,7 @@ interface PageMetaProps {
 const BASE = "https://kojie.works/guardianposse-grid";
 const SITE = "Guardian Posse™";
 const DEFAULT_DESC =
-  "Guardian Posse™ VeriGate — critical infrastructure AI governance. Cryptographic chain-of-custody for DoD, OT/ICS, and regulated industries. 656 inventions, 28 USPTO filings.";
+  "Guardian Posse™ · Nucleus PCM^RTOS — critical infrastructure AI governance. Cryptographic chain-of-custody for DoD, OT/ICS, and regulated industries. 890+ inventions, 38 USPTO filings.";
 
 export function PageMeta({ title, description = DEFAULT_DESC, path = "" }: PageMetaProps) {
   const full = `${title} | ${SITE}`;
