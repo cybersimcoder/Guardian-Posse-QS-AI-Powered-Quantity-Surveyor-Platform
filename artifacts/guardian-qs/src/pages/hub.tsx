@@ -1872,7 +1872,7 @@ export default function Hub() {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <div className="flex flex-col rounded-xl border border-primary/30 bg-primary/5 overflow-hidden min-w-[190px]">
                 <a
-                  href="/about"
+                  href="/family"
                   className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/12 transition-colors border-b border-primary/20"
                 >
                   <Heart className="w-3.5 h-3.5 shrink-0" />
