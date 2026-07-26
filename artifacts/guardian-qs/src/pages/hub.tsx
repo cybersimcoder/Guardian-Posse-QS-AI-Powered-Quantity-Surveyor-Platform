@@ -13,7 +13,7 @@ import {
   X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive, FileUp,
   GraduationCap, BookOpen, Server, ExternalLink,
   Building2, WifiOff, Satellite, Navigation, Heart,
-  Download, Terminal, Copy, Check, ClipboardList, FileCheck2,
+  Download, Terminal, Copy, Check, ClipboardList, FileCheck2, Boxes,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -1673,6 +1673,13 @@ export default function Hub() {
               Full Capability · 15 Services
             </a>
             <a
+              href="/kojie-tools/products"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-primary/40 text-primary font-bold text-sm hover:bg-primary/10 hover:border-primary/70 transition-all"
+            >
+              <Boxes className="h-4 w-4" />
+              GP Products
+            </a>
+            <a
               href="/drone-command"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-cyan-500/40 text-cyan-400 font-semibold text-sm hover:border-cyan-500/70 hover:bg-cyan-500/8 transition-colors"
             >
@@ -1890,6 +1897,13 @@ export default function Hub() {
               >
                 <Layers className="w-4 h-4" />
                 Services &amp; Pricing
+              </a>
+              <a
+                href="/kojie-tools/products"
+                className="inline-flex items-center gap-2 rounded-lg border border-primary/35 bg-primary/8 px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/15 hover:border-primary/55 transition-all whitespace-nowrap"
+              >
+                <Boxes className="w-4 h-4" />
+                GP Products
               </a>
               <a
                 href="https://www.paycomonline.net/v4/ats/web.php/portal/1FCC9359B4C558ADF97421330EB67CF5/career-page"

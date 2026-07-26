@@ -7,6 +7,7 @@ import {
   Kanban,
   Activity,
   ShieldCheck,
+  Boxes,
 } from "lucide-react";
 
 const navigation = [
@@ -16,6 +17,10 @@ const navigation = [
   { name: "Deals", href: "/deals", icon: Briefcase },
   { name: "Activities", href: "/activities", icon: Activity },
   { name: "Audit Trail", href: "/audit", icon: ShieldCheck },
+];
+
+const externalLinks = [
+  { name: "GP Products", href: "/kojie-tools/products", icon: Boxes },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -52,6 +57,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
+
+        <div className="px-4 pb-2 space-y-1">
+          {externalLinks.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors border text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground border-transparent"
+            >
+              <item.icon className="w-4 h-4" />
+              {item.name}
+            </a>
+          ))}
+        </div>
 
         <div className="p-4 border-t border-border">
           <div className="text-xs font-mono text-muted-foreground flex flex-col gap-1">
