@@ -6,6 +6,7 @@ import DonateButton from "@/components/DonateButton";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
 import LinacPsaModal from "@/components/LinacPsaModal";
+import { PiGovernanceModal } from "@/components/PiGovernanceModal";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
@@ -15,6 +16,7 @@ import {
   GraduationCap, BookOpen, Server, ExternalLink,
   Building2, WifiOff, Satellite, Navigation, Heart,
   Download, Terminal, Copy, Check, ClipboardList, FileCheck2, Boxes,
+  ChevronRight,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -1311,6 +1313,7 @@ export default function Hub() {
   const isAdmin = isAdminEmail(userEmail ?? "");
   const [govModalOpen, setGovModalOpen] = useState(false);
   const [bfsModalOpen, setBfsModalOpen] = useState(false);
+  const [showPiGov, setShowPiGov] = useState(false);
   const [installerModalOpen, setInstallerModalOpen] = useState(false);
   const [linacPsaOpen, setLinacPsaOpen] = useState(false);
   const [platformScores, setPlatformScores] = useState<PlatformScore[]>([]);
@@ -1881,6 +1884,44 @@ export default function Hub() {
               <DonateButton />
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* ── Pi³ × SpiderClaw™ OT/IT Governance ── */}
+      <section className="border-b border-primary/15 bg-gradient-to-r from-primary/5 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-6">
+          <button
+            onClick={() => setShowPiGov(true)}
+            className="w-full text-left rounded-xl border border-primary/25 bg-primary/5 hover:bg-primary/10 hover:border-primary/40 transition-all p-5 group"
+          >
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+              <div className="flex items-center gap-3 flex-1">
+                <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
+                  <Cpu className="w-4 h-4 text-primary" />
+                </div>
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-primary mb-0.5">OT/IT Governance · FAM-PCT GP-#1264–#1271 · FAM-SC2</div>
+                  <p className="text-sm text-foreground font-bold">
+                    Pi³ <span className="text-primary">×</span> SpiderClaw™ — Full End-to-End OT/IT Governance Stack
+                  </p>
+                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5 max-w-2xl">
+                    Raspberry Pi field agents plug into any OT/IT network. SpiderClaw™ runs on-device as the local AI governance agent.
+                    Nucleus Hub aggregates the signed chain. Submarine, sub-sea &amp; air-gap ready — small device, super server power.
+                  </p>
+                </div>
+              </div>
+              <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-primary/15 border border-primary/30 text-primary font-bold rounded-lg font-mono text-xs uppercase tracking-widest group-hover:bg-primary/25 transition-all whitespace-nowrap">
+                <Radio className="w-4 h-4" />
+                View Architecture
+                <ChevronRight className="w-3.5 h-3.5" />
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {["GP-#1264–#1271 FAM-PCT", "SpiderClaw™ V2", "Nucleus Testbed", "Air-Gap Relay", "Sub-Sea / Sub Ready", "DARPA Edge AI"].map(tag => (
+                <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-primary/8 border border-primary/15 text-primary/80">{tag}</span>
+              ))}
+            </div>
+          </button>
         </div>
       </section>
 
@@ -2916,6 +2957,7 @@ export default function Hub() {
       <AnimatePresence>
         {bfsModalOpen && <BFsPartnerModal onClose={() => setBfsModalOpen(false)} />}
       </AnimatePresence>
+      <PiGovernanceModal open={showPiGov} onClose={() => setShowPiGov(false)} />
 
       {/* ── SpiderClaw Installer modal (admin-only) ── */}
       <AnimatePresence>
