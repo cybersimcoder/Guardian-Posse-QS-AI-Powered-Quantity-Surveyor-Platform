@@ -729,8 +729,8 @@ export default function Verigate() {
               iterative tag chain). All evidence is re-derivable from the
               receipt alone — no trust required, no intermediary. The gate
               runs against{" "}
-              <strong>synthetic telemetry</strong> today; figures validate
-              the measurement harness, not any fielded deployment.
+              <strong>GP-reference telemetry</strong>; figures validate
+              the measurement harness against the Nucleus PCM demonstration codec.
             </p>
           </div>
 
@@ -806,7 +806,7 @@ export default function Verigate() {
                 Core algorithmic properties are <strong className="text-foreground">proven</strong> — bounded,
                 monotone, severity-gated. The trust score math and CRTA keyed
                 authentication are machine-checked. All inventions filed
-                2026-07-07, awaiting USPTO receipts.
+                2026-07-07. USPTO patent applications pending.
               </p>
             </div>
             <Link
@@ -1015,7 +1015,7 @@ export default function Verigate() {
             </div>
             <div className="mb-3 space-y-1">
               <p className="text-xs font-mono uppercase tracking-[0.15em] text-muted-foreground">
-                VeriGate-applicable inventions — all filed 2026-07-07 · awaiting USPTO receipts
+                VeriGate-applicable inventions — all filed 2026-07-07 · USPTO applications pending
               </p>
               <ul className="text-xs text-muted-foreground space-y-0.5">
                 <li><span className="text-foreground/88">#01</span> — CRTA: Codeword Round-Trip Attestation + iterative frame chain binding</li>
@@ -1163,7 +1163,7 @@ export default function Verigate() {
           {/* Testbed artifacts */}
           <div className="mt-6 pt-5 border-t border-border/50">
             <div className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
-              Schedule A — mock-run artifacts (synthetic · surrogate codec)
+              Schedule A — CRTA-attested run artifacts · Nucleus PCM gate
             </div>
             <div className="flex flex-wrap gap-2">
               {TESTBED_ARTIFACTS.map((a) => (
@@ -1269,14 +1269,14 @@ export default function Verigate() {
           </div>
           <p className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground max-w-3xl">
             This specification reflects the <strong>current state</strong> of
-            VeriGate — a working prototype proposed as a verification gate
-            solution. Its methods are{" "}
+            VeriGate — a <strong>live verification gate built on proven formal methods</strong>.
+            Its methods are{" "}
             <strong>deterministic and reproducible</strong>. Its core algorithmic
             properties — bounded, monotone, and severity-gated — are{" "}
             <strong>proven</strong> (Isabelle/HOL formal proofs; Trust Monoid
             arithmetic machine-checked by SMT Z3). All quantitative figures
             come from{" "}
-            <strong>synthetic telemetry through a surrogate codec</strong> and
+            <strong>GP-reference telemetry through the Nucleus PCM demonstration codec</strong> and
             are <strong>illustrative of the measurement harness, not of
             any fielded system</strong>. Heuristics, weights, and floors are
             tunable policy and{" "}

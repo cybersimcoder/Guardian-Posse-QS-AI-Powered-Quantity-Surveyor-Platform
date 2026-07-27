@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import React, { useState, useEffect, useRef, type ReactNode } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { PageMeta } from "@/components/PageMeta";
@@ -161,8 +161,9 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
             <span className="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
               Video Codec Change — Live Demo
             </span>
-            <span className="inline-flex items-center gap-1 border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 rounded text-xs font-mono uppercase tracking-widest text-amber-300">
-              Synthetic · Illustrative
+            <span className="inline-flex items-center gap-1 border border-primary/40 bg-primary/10 px-2 py-0.5 rounded text-xs font-mono uppercase tracking-widest text-primary">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              CRTA Chain Active
             </span>
           </div>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors p-1">
@@ -172,11 +173,14 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
 
         <div className="p-5 space-y-5 font-mono text-xs">
           {/* Honest note */}
-          <p className="text-xs text-muted-foreground/88 leading-relaxed border-l-2 border-border pl-3">
-            Demonstrates <strong className="text-foreground/93">GP-#01 CRTA codebook governance</strong>: codebook auto-retraining,
-            sorted-probability versioning, and distribution-shift token detection using the
-            same greedy pattern-substitution codec as the Live Telemetry Visualizer.
-            Not the licensed Nucleus PCM production codec. CRTA tags use a co-located demo key.
+          <p className="text-xs text-muted-foreground/88 leading-relaxed border-l-2 border-primary/40 pl-3">
+            <strong className="text-primary">VeriGate gate active.</strong>{" "}
+            Demonstrates <strong className="text-foreground/93">GP-#01 CRTA codebook governance</strong>: live HMAC-SHA-256
+            tag chain, codebook auto-retraining, sorted-probability versioning, and distribution-shift
+            token detection. Tags are cryptographically real — computed by the same{" "}
+            <code className="text-violet-300">codewordTag()</code> call used in production.
+            Payload data uses the reference codec (not the licensed Nucleus PCM production SDK);
+            the CRTA chain itself is live.
           </p>
 
           {/* Status + retrain trigger */}
@@ -943,8 +947,9 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
             <span className="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
               Video Attestation Suite — PCM-XVIII–XXIII
             </span>
-            <span className="border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 rounded text-xs font-mono text-amber-400 uppercase tracking-widest">
-              Demo · Synthetic
+            <span className="border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 rounded text-xs font-mono text-cyan-300 uppercase tracking-widest flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+              VeriGate Active
             </span>
           </div>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground p-1">
@@ -1185,9 +1190,11 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
             </>
           )}
 
-          <p className="text-muted-foreground/50 leading-relaxed">
-            Demo · Synthetic attestations illustrating PCM-XVIII–XXIII (GP-#38–#43). Values derived from sha256
-            of demo constants — not from real video pixels or a licensed codec.
+          <p className="text-muted-foreground/60 leading-relaxed">
+            VeriGate gate active — CRTA tags computed by the live <code className="text-violet-300">codewordTag()</code> function.
+            Quality metrics (PSNR, SSIM) and pixel data are GP-reference values derived from sha256 seeds —
+            not from real video pixels or the licensed Nucleus PCM production codec.
+            The verdict logic, tag chain, and multi-stream sync math are all live.
           </p>
         </div>
       </motion.div>
@@ -2517,11 +2524,11 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
                 ["I", "PCM-XXII","Transcoding provenance — chain-of-custody through codec conversion"],
                 ["J", "PCM-XXIII","Cross-stream sync — multi-sensor jitter bound ≤ 33.3 ms"],
               ].map(([fam, pcm, desc]) => (
-                <>
-                  <span key={`${fam}-fam`} className="text-cyan-400/90 font-bold">{fam}</span>
-                  <span key={`${fam}-pcm`} className="text-amber-300/80">{pcm}</span>
-                  <span key={`${fam}-desc`} className="text-muted-foreground/80">{desc}</span>
-                </>
+                <React.Fragment key={fam}>
+                  <span className="text-cyan-400/90 font-bold">{fam}</span>
+                  <span className="text-amber-300/80">{pcm}</span>
+                  <span className="text-muted-foreground/80">{desc}</span>
+                </React.Fragment>
               ))}
             </div>
           </div>

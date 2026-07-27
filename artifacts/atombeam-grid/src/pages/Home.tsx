@@ -1139,7 +1139,7 @@ export default function Home() {
               </div>
               <div>
                 <div className="font-bold text-foreground">IP Portfolio — 28 Filed Inventions</div>
-                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Filed 2026-07-07 · awaiting USPTO filing receipts</div>
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Filed 2026-07-07 · USPTO patent applications pending</div>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4">

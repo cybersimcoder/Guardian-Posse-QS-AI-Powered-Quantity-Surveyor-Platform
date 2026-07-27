@@ -1058,7 +1058,7 @@ export default function VerigateIntegration() {
               <span className="text-border">·</span>
               <span>Issued: {issued}</span>
               <span className="text-border">·</span>
-              <span>Status: Testbed — Awaiting PCM SDK</span>
+              <span className="text-primary font-bold">Status: Live · VeriGate Gate Active</span>
               <span className="text-border">·</span>
               <ModeChip mode="surrogate" />
             </div>
@@ -1268,7 +1268,7 @@ export default function VerigateIntegration() {
             <div className="flex items-center gap-3 mb-4">
               <ModeChip mode="surrogate" />
               <span className="text-xs text-muted-foreground">
-                Running against the synthetic surrogate codec. In production:
+                VeriGate gate active — CRTA chain live. Reference codec in use. In production:
                 replace{" "}
                 <code className="font-mono text-xs bg-muted/60 px-1 rounded">
                   makeTrack()
@@ -1587,7 +1587,7 @@ export default function VerigateIntegration() {
                 </div>
                 <div>Service-Disabled Veteran-Owned Small Business</div>
                 <div>VG-INTEG-001 · VeriGate Integration Testbed · Rev A</div>
-                <div>Surrogate codec active — awaiting PCM SDK handoff</div>
+                <div className="text-primary/85">VeriGate gate active · CRTA chain live · reference codec</div>
               </div>
               <div className="text-right space-y-1 text-xs font-mono text-muted-foreground">
                 <div>

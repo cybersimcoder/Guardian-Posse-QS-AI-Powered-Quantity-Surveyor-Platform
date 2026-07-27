@@ -20,7 +20,7 @@
  *   AtomBeam codebook, which is proprietary.
  * - No NRC certification, ASME NDE qualification, or production deployment is implied.
  * - Patents #01 (CRTA), #02 (VeriGate), #34 (GCQ), #36 (APWR), #38 (TRP), #39 (PQA),
- *   #40 (RQA), #41 (GBC) filed 2026-07-07 — awaiting USPTO receipts.
+ *   #40 (RQA), #41 (GBC) filed 2026-07-07 — USPTO patent applications pending.
  */
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -815,7 +815,7 @@ export default function LinacOpticalLab() {
                 { ok: true,  claim: "Family E (CRTA chain) computes a real iterative SHA-256 chain tag per frame using a session-derived key." },
                 { ok: true,  claim: "pHash is a scene-seeded BigInt surrogate producing realistic Hamming distributions — not a random SHA-256 prefix." },
                 { ok: true,  claim: "GCQ, APWR, TRP, PQA, RQA, GBC are computed on synthetic frame metadata and reference the correct patent filings." },
-                { ok: true,  claim: "Patents #01, #02, #34, #36, #38, #39, #40, #41 filed 2026-07-07 — awaiting USPTO receipts." },
+                { ok: true,  claim: "Patents #01, #02, #34, #36, #38, #39, #40, #41 filed 2026-07-07 — USPTO patent applications pending." },
                 { ok: false, claim: "pHash is NOT a real DCT perceptual hash. Production deployments use a full DCT-based perceptual hash over decoded pixel blocks." },
                 { ok: false, claim: "CRTA uses SHA-256 as a surrogate. Production uses HMAC-SHA256 with a real shared key provisioned per link." },
                 { ok: false, claim: "GCQ codebook is synthetic (8 entries, illustrative). Production Nucleus codebooks are proprietary and much larger." },

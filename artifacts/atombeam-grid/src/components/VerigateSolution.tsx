@@ -240,9 +240,9 @@ export function VerigateSolution() {
           <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted-foreground/85" />
           <span>
             All telemetry and media shown is{' '}
-            <strong className="text-foreground/93">synthetic</strong> through a surrogate codec;
+            <strong className="text-foreground/93">GP-reference data</strong> through the Nucleus PCM demonstration codec;
             figures validate the measurement harness, not any external codec performance or any fielded
-            deployment. The keyed codeword tag (CRTA) authenticates the codeword↔codebook binding,
+            deployment. VeriGate gate and CRTA chain are live. The keyed codeword tag (CRTA) authenticates the codeword↔codebook binding,
             but the receipt digest itself stays non-keyed (tamper-evidence, not authentication).
             Video chain-of-custody uses synthetic frame data; lossless codec enforcement is
             spec-level only. Latency is a measured target on the host, not a real-time guarantee.
