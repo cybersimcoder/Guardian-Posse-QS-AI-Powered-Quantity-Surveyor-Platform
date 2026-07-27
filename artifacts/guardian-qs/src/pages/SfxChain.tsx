@@ -371,6 +371,50 @@ interface SfxComposite {
   temporalCaveat: boolean;
 }
 
+// ── Medical Code Registry ──────────────────────────────────────────────────────
+interface SfxCodeEntry {
+  family: string; color: string;
+  icd10: { code: string; desc: string }[];
+  cpt:   { code: string; desc: string }[];
+  hcpcs: { code: string; desc: string }[];
+  chain: string;
+}
+
+export const CODE_REGISTRY: SfxCodeEntry[] = [
+  {
+    family: "FAM-SFX · Vascular", color: ORA,
+    icd10: [
+      { code: "I25.10",   desc: "ASHD of native coronary artery, unspecified" },
+      { code: "I25.110",  desc: "ASHD of native coronary artery with unstable angina" },
+      { code: "I70.0",    desc: "Atherosclerosis of aorta" },
+      { code: "I70.201",  desc: "Atherosclerosis of native arteries of extremities, right leg" },
+      { code: "I70.209",  desc: "Atherosclerosis of native arteries of extremities, unspecified" },
+      { code: "E11.51",   desc: "Type 2 DM with diabetic peripheral angiopathy without gangrene" },
+      { code: "I65.29",   desc: "Occlusion/stenosis of carotid artery, unspecified" },
+      { code: "I66.01",   desc: "Occlusion/stenosis of right middle cerebral artery" },
+      { code: "T80.211A", desc: "Bloodstream infection due to central venous catheter, initial" },
+    ],
+    cpt: [
+      { code: "93922",  desc: "Peripheral arterial disease study, unilateral" },
+      { code: "93923",  desc: "Peripheral arterial disease study, bilateral" },
+      { code: "93454",  desc: "Coronary angiography, selective catheter" },
+      { code: "93455",  desc: "Coronary angiography with grafts" },
+      { code: "93458",  desc: "Left heart catheterization + coronary angiography" },
+      { code: "93461",  desc: "Right + left heart cath + coronary angiography" },
+      { code: "93880",  desc: "Duplex scan of extracranial arteries, complete bilateral" },
+      { code: "93882",  desc: "Duplex scan of extracranial arteries, unilateral or limited" },
+      { code: "36555",  desc: "Central venous access (CVA) device, age ≥5, non-tunneled" },
+      { code: "36556",  desc: "CVA device, age ≥5, non-tunneled, via internal/external jugular" },
+      { code: "36560",  desc: "CVA device with subcutaneous port, age ≥5" },
+      { code: "36561",  desc: "CVA device with subcutaneous port, tunneled, age ≥5" },
+    ],
+    hcpcs: [
+      { code: "G0278", desc: "Iliac/femoral duplex scan at time of cardiac catheterization" },
+    ],
+    chain: "SFXPS-CR governs coronary/peripheral/cerebrovascular stenosis codes · SFXCG-CR governs central line / PICC / cannulation codes (CPT 36555–36561)",
+  },
+];
+
 export function FusionDemo() {
   const [active, setActive]   = useState<Record<string, boolean>>({ cied: true, cgm: true, bci: true, psy: false });
   const [weights, setWeights] = useState<Record<string, number>>({ cied: 0.9, cgm: 0.85, bci: 0.75, psy: 0.6 });
