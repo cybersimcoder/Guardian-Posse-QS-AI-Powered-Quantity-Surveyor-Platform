@@ -165,5 +165,16 @@ describe("BciChain CodeRegistry — CODE_REGISTRY-driven mount smoke test", () =
       renderRegistry();
       expect(screen.getByText(entry.hcpcs[0].code)).toBeTruthy();
     });
+
+    // ── family format guard ───────────────────────────────────────────────────
+    // entry.family MUST match /^FAM-[A-Z0-9]+ · / so that
+    //   entry.family.split(" · ")[0].trim()
+    // returns a valid "FAM-XXX" prefix.  Entries like "FAM-BCI Neural" (no
+    // separator) or "Neural Implants" (no prefix) pass the length check above
+    // but break tab-button lookup silently.  This assertion fails loudly at
+    // data-entry time before any UI assertion is reached.
+    it(`${label}: family matches /^FAM-[A-Z0-9]+ · / (required for tab-label sync)`, () => {
+      expect(/^FAM-[A-Z0-9]+ · /.test(entry.family)).toBe(true);
+    });
   }
 });

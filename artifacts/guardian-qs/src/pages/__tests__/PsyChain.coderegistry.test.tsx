@@ -231,6 +231,16 @@ describe("CODE_REGISTRY — structural integrity (every family has ≥1 ICD-10, 
     it(`${label}: color field is a valid hex color string (starts with #)`, () => {
       expect(entry.color.trim().startsWith("#")).toBe(true);
     });
+    // ── family format guard ───────────────────────────────────────────────────
+    // entry.family MUST match /^FAM-[A-Z0-9]+ · / so that
+    //   entry.family.split(" · ")[0].trim()
+    // returns a valid "FAM-XXX" prefix.  Entries like "FAM-SFX Vascular" (no
+    // separator) or "Vascular" (no prefix) pass the length check above but
+    // break tab-button lookup silently.  This assertion fails loudly at
+    // data-entry time before any UI assertion is reached.
+    it(`${label}: family matches /^FAM-[A-Z0-9]+ · / (required for tab-label sync)`, () => {
+      expect(/^FAM-[A-Z0-9]+ · /.test(entry.family)).toBe(true);
+    });
   }
 });
 
