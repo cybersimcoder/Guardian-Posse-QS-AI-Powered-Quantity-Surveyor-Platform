@@ -41,6 +41,7 @@ interface Inv {
   gap: string; chain: string; std: string;
   icon: React.ReactNode;
   tag: "core" | "novel" | "safety" | "compliance";
+  accentColor?: string;
 }
 
 // ── Inventions ─────────────────────────────────────────────────────────────────
@@ -124,6 +125,28 @@ const INVENTIONS: Inv[] = [
     chain: "PSYSD-CR is the sovereignty declaration anchoring all nine prior receipts. Seals the Merkle root of (PSYDIA-CR + PSYASS-CR + PSYREV-CR + PSYAID-CR + PSYBIL-CR + PSYTRX-CR + PSYMRR-CR + PSYPA-CR + PSYCRC-CR) with tri-signature: (1) treating psychologist/clinician, (2) supervising institution or practice, (3) Guardian Posse chain authority. Patient portable: the PSYSD-CR root is the patient's own audit anchor — they can request their PSYSD-CR roots and independently verify every billing event against their clinical record.",
     std: "21st Century Cures Act (patient data access) · HIPAA Right of Access (45 CFR §164.524) · APA Record Keeping Guidelines 2007 · CMS Blue Button 2.0 · HL7 FHIR R4 Patient/$everything · ONC USCDI v4",
     icon: <ShieldCheck className="w-4 h-4" />,
+  },
+];
+
+// ── FAM-SFX Vascular Gate Inventions ──────────────────────────────────────────
+const SFX_VASCULAR: Inv[] = [
+  {
+    gp: "GP-#1331", code: "SFXPS-CR", title: "Predictive Stenosis Chain Receipt",
+    tag: "novel",
+    accentColor: ORA,
+    gap: "AI models that classify coronary, peripheral-arterial, or cerebrovascular stenosis from fusion composites (duplex-scan waveforms, pressure gradients, angiographic frames) produce a predicted severity grade with no cryptographic binding to the specific fusion inputs that produced it. A model re-run on a different or stale composite can issue the same stenosis grade from a different evidence base — and the resulting CPT angiography or duplex-scan code is submitted with no machine-verifiable link to the composite. This extends the same unattested-AI-output gap addressed by BCIAI-CR (neural stimulation) and PSYAID-CR (behavioral diagnosis) to vascular AI, where a wrong stenosis grade can send a patient to unnecessary catheterization or deny them necessary intervention.",
+    chain: "SFXPS-CR seals the exact SFXMF-CR composite root that was used as model input: (sfxmf_composite_root, model_id, model_version_hash, training_cutoff_date, stenosis_prediction_grade, affected_vessel, confidence_score, uncertainty_band, clinical_threshold_met:bool, caveat:'AI STENOSIS CLASSIFICATION — REQUIRES PHYSICIAN REVIEW BEFORE PROCEDURE AUTHORIZATION', prevSfxpsTag). Gate rule: CPT codes 93454, 93455, 93458, 93461 (coronary angiography), 93880, 93882 (cerebrovascular duplex), 93922, 93923 (peripheral arterial) cannot be released for billing without a valid SFXPS-CR linked to the study composite. The SFXMF-CR composite root is stored in the SFXPS-CR, so any retroactive change to the sensor fusion inputs breaks the prediction receipt. Honest scope: SFXPS-CR attests the AI input/output chain, not the clinical accuracy of the prediction — physician interpretation and procedural decision remain the clinician's judgment.",
+    std: "CPT 93454–93461 (coronary angiography) · CPT 93880, 93882 (extracranial cerebrovascular duplex) · CPT 93922–93923 (peripheral arterial disease studies) · ACC/AHA 2021 Appropriate Use Criteria for Coronary Revascularization · AHA/ACC 2021 Chest Pain Guidelines (doi:10.1161/CIR.0000000000001029) · FDA AI/ML SaMD Action Plan 2021 · NIST AI RMF 1.0 GOVERN 1.1 · EU AI Act Art. 22 (high-risk AI in healthcare) · AHA/ACC/SCAI 2022 Guideline on Coronary Artery Revascularization · ASNC/SNMMI 2022 Appropriate Use Criteria",
+    icon: <Activity className="w-4 h-4" />,
+  },
+  {
+    gp: "GP-#1330", code: "SFXCG-CR", title: "Real-Time Cannulation Guidance Receipt",
+    tag: "safety",
+    accentColor: ORA,
+    gap: "Central venous catheter insertions (non-tunneled, tunneled, implanted port — CPT 36555–36561) lack any cryptographic link between the real-time imaging guidance used during placement, the catheter-tip position verification performed post-insertion, and the CPT procedure code submitted on the claim. A catheter placed in a wrong anatomical site (subclavian instead of internal jugular, or malpositioned tip not confirmed by imaging) can be billed identically to a correctly placed line. There is no standard that requires the imaging-based tip-verification to be cryptographically bound to the procedure billing event. Central-line-associated bloodstream infection (CLABSI) rates correlate with placement technique adherence — and there is currently no machine-verifiable record that sterile technique, anatomical site confirmation, and tip-position verification occurred before the billing code was issued.",
+    chain: "SFXCG-CR is a hard safety gate. Fields sealed: (cannulation_site_hash, device_type:non-tunneled|tunneled|port, insertion_approach:subclavian|IJ|femoral|PICC, insertion_depth_cm, tip_position_verified:bool, tip_verification_method:fluoroscopy|CXR|ECG|ultrasound, imaging_attestation_hash, sterile_technique_checklist_hash, bci_stim_state_at_insertion, prevSfxcgTag). Critical interlock: bci_stim_state_at_insertion MUST be INHIBIT — any active neurostimulator state during cannulation triggers STIM-ACTIVE-DURING-CANNULATION-CR, which is a hard block (not a warning). Gate rule: CPT codes 36555, 36556, 36560, 36561 cannot be submitted without a valid SFXCG-CR that includes tip_position_verified:true. Honest scope: SFXCG-CR attests that the verification steps occurred and were recorded — it does not substitute for physician training, does not guarantee placement accuracy, and is not a medical device.",
+    std: "CPT 36555–36561 (central venous access devices) · CDC CLABSI Prevention Compendium (O'Grady 2011, updated 2017) · AHRQ Patient Safety Indicator PSI 07 (CLABSI) · Joint Commission NPSG 07.04.01 (central line insertion practices) · INS Infusion Therapy Standards of Practice 8th ed. 2021 · CHEST 2022 Guidelines for Vascular Access (doi:10.1016/j.chest.2022.02.015) · Society of Interventional Radiology (SIR) Quality Improvement Standards · HIPAA §164.312(b) audit controls · ICD-10-CM T80.211A (CLABSI, initial encounter)",
+    icon: <Heart className="w-4 h-4" />,
   },
 ];
 
@@ -335,18 +358,21 @@ function fakeReceipt(entry: DsmEntry, score: number) {
 // ── Invention card ─────────────────────────────────────────────────────────────
 function InvCard({ inv }: { inv: Inv }) {
   const [open, setOpen] = useState(false);
+  const accent = inv.accentColor ?? PSY;
+  const accentBg  = accent + "1f"; // ~12% opacity hex
+  const accentBdr = accent + "40"; // ~25% opacity hex
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
       className="rounded-2xl border border-white/8 bg-white/3 overflow-hidden">
       <button type="button" onClick={() => setOpen(o => !o)}
         className="w-full text-left px-5 py-4 flex items-start gap-4 hover:bg-white/3 transition-colors">
         <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
-          style={{ background: "rgba(167,139,250,0.12)", border: "1px solid rgba(167,139,250,0.25)", color: PSY }}>
+          style={{ background: accentBg, border: `1px solid ${accentBdr}`, color: accent }}>
           {inv.icon}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center flex-wrap gap-2 mb-1">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: PSY }}>
+            <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: accent }}>
               {inv.gp}
             </span>
             <span className="text-[9px] font-mono border px-1.5 py-0.5 rounded uppercase tracking-widest text-white/50 border-white/10">
@@ -375,7 +401,7 @@ function InvCard({ inv }: { inv: Inv }) {
                 <p className="text-sm text-white/60 leading-relaxed">{inv.gap}</p>
               </div>
               <div className="space-y-1.5">
-                <div className="flex items-center gap-1.5 text-[9.5px] font-mono uppercase tracking-widest" style={{ color: PSY }}>
+                <div className="flex items-center gap-1.5 text-[9.5px] font-mono uppercase tracking-widest" style={{ color: accent }}>
                   <ShieldCheck className="w-3 h-3" /> Chain mechanism
                 </div>
                 <p className="text-sm text-white/60 leading-relaxed">{inv.chain}</p>
@@ -707,8 +733,34 @@ export default function PsyChain() {
       <div className="px-6 py-8 max-w-5xl mx-auto">
         <AnimatePresence mode="wait">
           {tab === "inventions" && (
-            <motion.div key="inv" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
-              {INVENTIONS.map(inv => <InvCard key={inv.gp} inv={inv} />)}
+            <motion.div key="inv" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+              {/* FAM-PSY inventions */}
+              <div className="space-y-3">
+                {INVENTIONS.map(inv => <InvCard key={inv.gp} inv={inv} />)}
+              </div>
+
+              {/* FAM-SFX Vascular Gates */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-px flex-1" style={{ background: ORA + "30" }} />
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-full"
+                    style={{ background: ORA + "12", border: `1px solid ${ORA}35` }}>
+                    <Activity className="w-3 h-3" style={{ color: ORA }} />
+                    <span className="text-[9px] font-mono uppercase tracking-widest font-bold" style={{ color: ORA }}>
+                      FAM-SFX · Vascular Gates
+                    </span>
+                    <span className="text-[9px] font-mono text-white/30">GP-#1330–#1331</span>
+                  </div>
+                  <div className="h-px flex-1" style={{ background: ORA + "30" }} />
+                </div>
+                <p className="text-xs text-white/40 leading-relaxed px-1">
+                  Two vascular safety gates from FAM-SFX (Sensor Fusion &amp; Clinical Intelligence Chain)
+                  that extend the PSY billing attestation pattern to coronary, peripheral-arterial,
+                  cerebrovascular, and central-line procedures. Both gates must be satisfied before their
+                  respective CPT codes can be released.
+                </p>
+                {SFX_VASCULAR.map(inv => <InvCard key={inv.gp} inv={inv} />)}
+              </div>
             </motion.div>
           )}
 
