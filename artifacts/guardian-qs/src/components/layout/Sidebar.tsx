@@ -525,6 +525,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       label: "Community",
       color: "default",
       items: [
+        { name: "Products",           path: "/products",  icon: Package },
         { name: "Services & Pricing", path: "/services",  icon: Zap },
         { name: "Blog",           path: "/blogs",     icon: BookOpen },
         { name: "Community Hub",  path: "/community", icon: Users },
