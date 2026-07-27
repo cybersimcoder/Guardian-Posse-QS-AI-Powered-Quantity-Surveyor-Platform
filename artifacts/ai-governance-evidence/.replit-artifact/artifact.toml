@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/ai-governance-evidence/"
+title = "AI Governance Evidence"
+version = "1.0.0"
+id = "artifacts/ai-governance-evidence"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/ai-governance-evidence/" ]
+localPort = 22913
+
+[services.development]
+run = "pnpm --filter @workspace/ai-governance-evidence run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ai-governance-evidence", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/ai-governance-evidence/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22913"
+BASE_PATH = "/ai-governance-evidence/"

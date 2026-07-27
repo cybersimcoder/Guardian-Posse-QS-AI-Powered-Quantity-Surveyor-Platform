@@ -380,19 +380,40 @@ export default function LinacOpticalLab() {
 
           {/* ── Hero ──────────────────────────────────────────────────────── */}
           <div className="mb-16">
-            <div className="flex flex-wrap items-center gap-2 mb-6">
+            {/* Primary category badges */}
+            <div className="flex flex-wrap items-center gap-2 mb-3">
               {["GP-PCM-LINAC-001", "VERIGATE · PCM · NDE/NDT", "SYNTHETIC EVIDENCE"].map(t => (
                 <span key={t} className="font-mono text-xs uppercase tracking-widest border rounded px-2 py-0.5"
                   style={{ borderColor: "hsl(var(--primary)/0.3)", color: "hsl(var(--primary)/0.7)" }}>{t}</span>
               ))}
             </div>
+            {/* Connected family breadcrumb */}
+            <div className="flex flex-wrap items-center gap-1.5 mb-6 text-[11px] font-mono">
+              <span className="text-muted-foreground/50 uppercase tracking-widest">Connected families →</span>
+              {[
+                { label: "FAM-LCC · 8", color: "#22d3ee" },
+                { label: "FAM-CIED · 10", color: "#f43f5e" },
+                { label: "FAM-CGM · 10", color: "#10b981" },
+                { label: "FAM-BCI · 10", color: "#a855f7" },
+                { label: "FAM-PSY · 10", color: "#f59e0b" },
+                { label: "FAM-SFX · 10", color: "#f97316" },
+                { label: "FAM-RX · 10", color: "#14b8a6" },
+              ].map(f => (
+                <span key={f.label} className="px-2 py-0.5 rounded-full border font-bold"
+                  style={{ borderColor: `${f.color}35`, color: f.color, background: `${f.color}10` }}>
+                  {f.label}
+                </span>
+              ))}
+              <span className="px-2 py-0.5 rounded-full border border-white/15 text-white/50 font-bold">= 68 inventions</span>
+            </div>
+
             <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-3 leading-tight">
               Optical Laboratory
             </h1>
             <p className="text-2xl sm:text-3xl font-bold mb-6" style={{ color: "hsl(var(--primary))" }}>
               Radiographic Linac — HD Camera Frame Integrity
             </p>
-            <p className="text-muted-foreground/80 max-w-2xl leading-relaxed mb-8">
+            <p className="text-muted-foreground/80 max-w-2xl leading-relaxed mb-5">
               High-energy linear accelerator systems for industrial NDE — nuclear pressure-vessel
               inspection, aerospace weld radiography, pipeline CT — require{" "}
               <strong className="text-foreground">bit-exact lossless frames.</strong>{" "}
@@ -400,6 +421,15 @@ export default function LinacOpticalLab() {
               and traceable from flat-panel capture to NDE workstation. Guardian Posse's PCM codec
               (GCQ · APWR · TRP) compresses the surrounding positioning and control telemetry —
               never the pixel data itself.
+            </p>
+            <p className="text-muted-foreground/70 max-w-2xl leading-relaxed mb-8 text-sm border-l-2 border-primary/30 pl-4">
+              The Linac frame integrity stack is the <strong className="text-foreground/90">foundation layer</strong> for
+              seven downstream medical chain families. FAM-LCC closes the beam-control communications gap (8 inv.).
+              FAM-CIED, FAM-CGM, and FAM-BCI extend the same PCM^RTOS governance root into implantable cardiac devices,
+              closed-loop insulin delivery, and brain-computer interfaces. FAM-PSY adds DSM-5 → ICD-10 diagnostic
+              attestation. FAM-SFX fuses all four device streams into a single attested clinical decision receipt.
+              FAM-RX closes the prescription and dispensing chain. One governance root — 68 inventions across the
+              full clinical continuum.
             </p>
             <div className="flex flex-wrap gap-3">
               <a href={`${BASE}verigate#section-4`}
@@ -409,6 +439,10 @@ export default function LinacOpticalLab() {
               <a href={`${BASE}nuclear-telemetry`}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-foreground/90 text-sm hover:border-primary/30 transition-colors">
                 Nuclear Telemetry <ChevronRight className="w-3 h-3" />
+              </a>
+              <a href={`${BASE}comms-chain`}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-cyan-500/30 text-cyan-400 text-sm hover:bg-cyan-500/10 transition-colors">
+                FAM-LCC · Comms Chain Hub <ChevronRight className="w-3 h-3" />
               </a>
             </div>
           </div>
@@ -816,6 +850,7 @@ export default function LinacOpticalLab() {
                 { ok: true,  claim: "pHash is a scene-seeded BigInt surrogate producing realistic Hamming distributions — not a random SHA-256 prefix." },
                 { ok: true,  claim: "GCQ, APWR, TRP, PQA, RQA, GBC are computed on synthetic frame metadata and reference the correct patent filings." },
                 { ok: true,  claim: "Patents #01, #02, #34, #36, #38, #39, #40, #41 filed 2026-07-07 — USPTO patent applications pending." },
+                { ok: true,  claim: "FAM-LCC (GP-#1171–#1178, 8 inv.), FAM-CIED (GP-#1288–#1297, 10 inv.), FAM-CGM (GP-#1298–#1307, 10 inv.), FAM-BCI (GP-#1308–#1317, 10 inv.), FAM-PSY (GP-#1318–#1327, 10 inv.), FAM-SFX (GP-#1328–#1337, 10 inv.), FAM-RX (GP-#1338–#1347, 10 inv.) — 68 inventions connected to this Linac governance root. All in 'preparing' stage." },
                 { ok: false, claim: "pHash is NOT a real DCT perceptual hash. Production deployments use a full DCT-based perceptual hash over decoded pixel blocks." },
                 { ok: false, claim: "CRTA uses SHA-256 as a surrogate. Production uses HMAC-SHA256 with a real shared key provisioned per link." },
                 { ok: false, claim: "GCQ codebook is synthetic (8 entries, illustrative). Production Nucleus codebooks are proprietary and much larger." },
@@ -971,10 +1006,89 @@ export default function LinacOpticalLab() {
           </section>
 
           {/* ══════════════════════════════════════════════════════════════════
-              §8 — Cross-links
+              §8 — Connected Medical Chain Families
+          ══════════════════════════════════════════════════════════════════ */}
+          <section className="mb-16">
+            <SH n="8" label="PCM^RTOS Medical Breakthroughs · 7 families · 68 inventions"
+              title="From Linac Frame Integrity to the Full Clinical Continuum"
+              sub="The PCM^RTOS governance root first proved in this optical lab now spans seven medical chain families — each closing a cryptographic gap no existing standard addresses." />
+
+            {/* Family tree visual */}
+            <div className="rounded-xl border border-border/50 bg-muted/5 p-5 mb-6">
+              <div className="font-mono text-[10px] text-muted-foreground/50 uppercase tracking-widest mb-4">PCM^RTOS Governance Root → Medical Family Tree</div>
+              <div className="flex flex-col gap-3">
+                {/* Root */}
+                <div className="flex items-center gap-3">
+                  <div className="w-32 shrink-0">
+                    <div className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-center">
+                      <div className="font-mono text-[10px] text-primary/70 uppercase tracking-widest">Foundation</div>
+                      <div className="font-bold text-xs text-primary mt-0.5">Linac Optical Lab</div>
+                      <div className="font-mono text-[9px] text-primary/60 mt-0.5">VeriGate 5-fam · PCM #01–#41</div>
+                    </div>
+                  </div>
+                  <div className="text-muted-foreground/30 text-lg">→</div>
+                  <div className="rounded-lg border border-cyan-500/40 bg-cyan-500/8 px-3 py-2">
+                    <div className="font-mono text-[10px] text-cyan-400/70 uppercase tracking-widest">Treatment Session</div>
+                    <div className="font-bold text-xs text-cyan-300 mt-0.5">FAM-LCC · Linac Comms Chain</div>
+                    <div className="font-mono text-[9px] text-cyan-400/60 mt-0.5">GP-#1171–#1178 · 8 inv · LCBC→LCSD-CR</div>
+                  </div>
+                </div>
+                {/* Medical device row */}
+                <div className="ml-8 border-l border-border/30 pl-5 grid sm:grid-cols-3 gap-3">
+                  {[
+                    { fam: "FAM-CIED", range: "GP-#1288–#1297", inv: "10 inv", color: "#f43f5e", title: "Cardiac Implantable", sub: "Pacemaker · ICD telemetry · CIEDTB cardiac-timing nonce", href: "/guardian-qs/cied-chain" },
+                    { fam: "FAM-CGM",  range: "GP-#1298–#1307", inv: "10 inv", color: "#10b981", title: "Closed-Loop Glucose", sub: "CGM → insulin command derivation receipt · CGMCA-CR", href: "/guardian-qs/cgm-chain" },
+                    { fam: "FAM-BCI",  range: "GP-#1308–#1317", inv: "10 inv", color: "#a855f7", title: "Brain-Computer Interface", sub: "Neural streaming · stim interlock · AI decision receipt", href: "/guardian-qs/bci-chain" },
+                  ].map(f => (
+                    <a key={f.fam} href={f.href}
+                      className="rounded-lg border p-3 flex flex-col gap-1.5 hover:opacity-90 transition-opacity"
+                      style={{ borderColor: `${f.color}30`, background: `${f.color}08` }}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] font-bold" style={{ color: f.color }}>{f.fam}</span>
+                        <span className="font-mono text-[9px] text-muted-foreground/50">{f.range}</span>
+                      </div>
+                      <div className="font-bold text-xs text-foreground/90">{f.title}</div>
+                      <div className="font-mono text-[9px] text-muted-foreground/60 leading-relaxed">{f.sub}</div>
+                      <div className="font-mono text-[9px] mt-auto" style={{ color: f.color }}>VIEW CHAIN →</div>
+                    </a>
+                  ))}
+                </div>
+                {/* Clinical intelligence row */}
+                <div className="ml-8 border-l border-border/30 pl-5 grid sm:grid-cols-3 gap-3">
+                  {[
+                    { fam: "FAM-PSY",  range: "GP-#1318–#1327", inv: "10 inv", color: "#f59e0b", title: "Psychology · DSM-5 Attestation", sub: "ICD-10 binding · DSM-5 diagnosis receipt · PSYREV clinician gate", href: "/guardian-qs/psy-chain" },
+                    { fam: "FAM-SFX",  range: "GP-#1328–#1337", inv: "10 inv", color: "#f97316", title: "Sensor Fusion · Clinical Intelligence", sub: "CIED+CGM+BCI+PSY → SFXMF-CR composite · cannulation guidance · stenosis AI", href: "/guardian-qs/sfx-chain" },
+                    { fam: "FAM-RX",   range: "GP-#1338–#1347", inv: "10 inv", color: "#14b8a6", title: "Pharmacy · Prescription Safety", sub: "DDI hard gate · RXDDI-CR · PBM integrity · RXPBM-CR", href: "/guardian-qs/rx-chain" },
+                  ].map(f => (
+                    <a key={f.fam} href={f.href}
+                      className="rounded-lg border p-3 flex flex-col gap-1.5 hover:opacity-90 transition-opacity"
+                      style={{ borderColor: `${f.color}30`, background: `${f.color}08` }}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] font-bold" style={{ color: f.color }}>{f.fam}</span>
+                        <span className="font-mono text-[9px] text-muted-foreground/50">{f.range}</span>
+                      </div>
+                      <div className="font-bold text-xs text-foreground/90">{f.title}</div>
+                      <div className="font-mono text-[9px] text-muted-foreground/60 leading-relaxed">{f.sub}</div>
+                      <div className="font-mono text-[9px] mt-auto" style={{ color: f.color }}>VIEW CHAIN →</div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+              <div className="mt-4 pt-3 border-t border-border/30 font-mono text-[10px] text-muted-foreground/50 flex items-center justify-between flex-wrap gap-2">
+                <span>7 families · 68 inventions · all rooted in PCM^RTOS governance</span>
+                <a href="/guardian-qs/medical-breakthroughs"
+                  className="text-rose-400/70 hover:text-rose-400 transition-colors">
+                  Medical Breakthroughs Hub → guardian-qs
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* ══════════════════════════════════════════════════════════════════
+              §9 — Cross-links
           ══════════════════════════════════════════════════════════════════ */}
           <section>
-            <SH n="8" label="Adjacent work"
+            <SH n="9" label="Adjacent work"
               title="Nuclear NDE → MARSSIM → VeriGate Chain"
               sub="The optical lab VeriGate layer connects directly to the nuclear decommissioning telemetry bridge." />
 
@@ -982,7 +1096,7 @@ export default function LinacOpticalLab() {
               {[
                 { href: `${BASE}nuclear-telemetry`, icon: <Activity className="w-4 h-4" />, title: "Nuclear Survey Telemetry", desc: "MARSSIM WRS, ALARA dose, FSS receipts — all VeriGate-anchored." },
                 { href: `${BASE}verigate`,           icon: <Shield   className="w-4 h-4" />, title: "VeriGate Spec §4",        desc: "Full lossless video 5-family specification + CRTA frame chain." },
-                { href: `${BASE}cmmc`,               icon: <GitBranch className="w-4 h-4" />, title: "Readiness Dashboard",   desc: "CMMC L2 posture for the full system — MA, MP, SI coverage." },
+                { href: `${BASE}comms-chain`,        icon: <GitBranch className="w-4 h-4" />, title: "Comms Chain Hub",        desc: "FAM-LCC + FAM-SAT + FAM-HRC — 24 inventions closing linac, satellite, and humanoid comms gaps." },
               ].map(l => (
                 <a key={l.href} href={l.href}
                   className="rounded-xl border border-border hover:border-primary/30 bg-muted/5 hover:bg-primary/5 transition-colors p-5 flex flex-col gap-3">

@@ -316,7 +316,7 @@ router.get("/verigate/testbed/export/:runId/csv", async (req: Request, res: Resp
     );
     if (!rows.length) { res.status(404).json({ error: "Run not found" }); return; }
     const header  = "node_id,seq,verdict,confidence,crta_tag,prev_tag,received_at\n";
-    const csvBody = rows
+    const csvBody = (rows as Array<{ node_id: string; seq: number; verdict: string; confidence: string | number; crta_tag: string; prev_tag: string; received_at: string }>)
       .map(r =>
         `${r.node_id},${r.seq},${r.verdict},${(+r.confidence).toFixed(4)},${r.crta_tag},${r.prev_tag},${r.received_at}`
       )

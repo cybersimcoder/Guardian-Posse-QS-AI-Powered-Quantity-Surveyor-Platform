@@ -146,6 +146,9 @@ import CiedChain from "@/pages/CiedChain";
 import CgmChain from "@/pages/CgmChain";
 import BciChain from "@/pages/BciChain";
 import PsyChain from "@/pages/PsyChain";
+import SfxChain from "@/pages/SfxChain";
+import RxChain from "@/pages/RxChain";
+import MedicalBreakthroughs from "@/pages/MedicalBreakthroughs";
 import CrmPatentChain from "@/pages/CrmPatentChain";
 import SalesAi from "@/pages/SalesAi";
 import DroneCommandHub from "@/pages/DroneCommandHub";
@@ -563,6 +566,9 @@ function GatedRouter() {
             <Route path="/cgm-chain" component={CgmChain} />
             <Route path="/bci-chain" component={BciChain} />
             <Route path="/psy-chain" component={PsyChain} />
+            <Route path="/sfx-chain" component={SfxChain} />
+            <Route path="/rx-chain" component={RxChain} />
+            <Route path="/medical-breakthroughs" component={MedicalBreakthroughs} />
             <Route path="/mint-networking" component={MintNetworking} />
             <Route path="/pcm-friend-chain" component={PcmFriendChain} />
             <Route path="/crm-patent-chain" component={CrmPatentChain} />

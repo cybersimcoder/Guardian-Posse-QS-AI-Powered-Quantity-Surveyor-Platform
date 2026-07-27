@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import DataCenterPsaModal from '@/components/DataCenterPsaModal';
 import { Link } from 'wouter';
 import { API_BASE } from '@/lib/api';
@@ -585,6 +585,12 @@ function GpBfsBanner() {
 export default function Home() {
   const [showDcPsa, setShowDcPsa] = useState(false);
   const [showPiGov, setShowPiGov] = useState(false);
+  const [psaIndex, setPsaIndex] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setPsaIndex(i => (i + 1) % 2), 7000);
+    return () => clearInterval(id);
+  }, []);
   const [adminToken, setAdminToken] = useState<string | null>(() =>
     sessionStorage.getItem('rtos_sdk_admin_token'),
   );
@@ -637,37 +643,113 @@ export default function Home() {
         description="Guardian Posse™ · Nucleus PCM^RTOS: cryptographic AI governance for critical infrastructure. 890+ inventions, 38 USPTO filings. PCM^RTOS real-time AI governance, VeriGate chain-of-custody, Nucleus evidence chain, AI Governer platform, Post-Quantum Secure Messenger. DoD, OT/ICS, nuclear, satellite, maritime, and regulated industries."
         path="/"
       />
-      {/* ── Data Center PSA Banner ─────────────────────────────────────────── */}
-      <div className="w-full border-b border-border/50 bg-gradient-to-r from-blue-950/40 via-background to-amber-950/30 relative overflow-hidden">
+      {/* ── Rotating PSA Banner (FAM-DCE / Medical Breakthroughs) ─────────── */}
+      <div className="w-full border-b border-border/50 relative overflow-hidden" style={{
+        background: psaIndex === 0
+          ? "linear-gradient(to right, rgb(23 37 84 / 0.4), var(--background), rgb(120 53 15 / 0.3))"
+          : "linear-gradient(to right, rgb(76 5 25 / 0.45), var(--background), rgb(5 46 22 / 0.35))"
+      }}>
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-blue-500 via-emerald-500 to-amber-500 opacity-60" />
+          <div
+            className="absolute left-0 top-0 bottom-0 w-1.5 transition-all duration-1000"
+            style={{
+              background: psaIndex === 0
+                ? "linear-gradient(to bottom, #3b82f6, #10b981, #f59e0b)"
+                : "linear-gradient(to bottom, #f43f5e, #a855f7, #10b981)",
+              opacity: 0.65
+            }}
+          />
         </div>
-        <div className="container mx-auto px-6 max-w-6xl flex flex-col sm:flex-row items-center gap-4 py-4 pl-7">
-          <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
-            <span className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border border-blue-500/40 bg-blue-500/10 text-blue-300 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />PSA
-            </span>
-            <span className="text-sm font-bold text-foreground/90 shrink-0">Data Center Environmental Sovereignty</span>
-            <span className="hidden sm:block text-muted-foreground/40">·</span>
-            <span className="text-sm text-muted-foreground hidden sm:block">
-              <span className="text-blue-400 font-semibold">Water</span>
-              <span className="text-muted-foreground/30 mx-1.5">·</span>
-              <span className="text-emerald-400 font-semibold">Noise</span>
-              <span className="text-muted-foreground/30 mx-1.5">·</span>
-              <span className="text-sky-400 font-semibold">Air</span>
-              <span className="text-muted-foreground/30 mx-1.5">·</span>
-              <span className="text-amber-400 font-semibold">Power</span>
-              <span className="text-muted-foreground/40 ml-2">— solved by one root: PCM^RTOS</span>
-            </span>
-          </div>
-          <button
-            onClick={() => setShowDcPsa(true)}
-            className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all hover:opacity-90 hover:scale-105 shadow-[0_0_20px_rgba(0,229,255,0.15)]"
-            style={{ background: "linear-gradient(135deg, #1e40af 0%, #0ea5e9 50%, #00E5FF 100%)", color: "#07192c" }}
-          >
-            <span>FAM-DCE · 9 Inventions</span>
-            <span className="text-xs opacity-80">→</span>
-          </button>
+
+        {/* dot indicators */}
+        <div className="absolute right-4 top-1/2 -translate-y-1/2 flex gap-1.5 z-10 pointer-events-none hidden sm:flex">
+          {[0, 1].map(i => (
+            <span
+              key={i}
+              className="w-1.5 h-1.5 rounded-full transition-all duration-500"
+              style={{ background: i === psaIndex ? "#00E5FF" : "rgba(255,255,255,0.2)" }}
+            />
+          ))}
+        </div>
+
+        <div className="container mx-auto px-6 max-w-6xl py-4 pl-7 pr-14 sm:pr-20" style={{ minHeight: 58 }}>
+          <AnimatePresence mode="wait">
+            {psaIndex === 0 ? (
+              <motion.div
+                key="dce"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.35 }}
+                className="flex flex-col sm:flex-row items-center gap-4"
+              >
+                <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
+                  <span className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border border-blue-500/40 bg-blue-500/10 text-blue-300 shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />PSA
+                  </span>
+                  <span className="text-sm font-bold text-foreground/90 shrink-0">Data Center Environmental Sovereignty</span>
+                  <span className="hidden sm:block text-muted-foreground/40">·</span>
+                  <span className="text-sm text-muted-foreground hidden sm:block">
+                    <span className="text-blue-400 font-semibold">Water</span>
+                    <span className="text-muted-foreground/30 mx-1.5">·</span>
+                    <span className="text-emerald-400 font-semibold">Noise</span>
+                    <span className="text-muted-foreground/30 mx-1.5">·</span>
+                    <span className="text-sky-400 font-semibold">Air</span>
+                    <span className="text-muted-foreground/30 mx-1.5">·</span>
+                    <span className="text-amber-400 font-semibold">Power</span>
+                    <span className="text-muted-foreground/40 ml-2">— solved by one root: PCM^RTOS</span>
+                  </span>
+                </div>
+                <button
+                  onClick={() => setShowDcPsa(true)}
+                  className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all hover:opacity-90 hover:scale-105 shadow-[0_0_20px_rgba(0,229,255,0.15)]"
+                  style={{ background: "linear-gradient(135deg, #1e40af 0%, #0ea5e9 50%, #00E5FF 100%)", color: "#07192c" }}
+                >
+                  <span>FAM-DCE · 9 Inventions</span>
+                  <span className="text-xs opacity-80">→</span>
+                </button>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="medical"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.35 }}
+                className="flex flex-col sm:flex-row items-center gap-4"
+              >
+                <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
+                  <span className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border border-rose-500/40 bg-rose-500/10 text-rose-300 shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />NEW
+                  </span>
+                  <span className="text-sm font-bold text-foreground/90 shrink-0">Medical Breakthroughs via PCM^RTOS</span>
+                  <span className="hidden sm:block text-muted-foreground/40">·</span>
+                  <span className="text-sm text-muted-foreground hidden sm:block">
+                    <span className="text-rose-400 font-semibold">CIED</span>
+                    <span className="text-muted-foreground/30 mx-1.5">·</span>
+                    <span className="text-emerald-400 font-semibold">CGM</span>
+                    <span className="text-muted-foreground/30 mx-1.5">·</span>
+                    <span className="text-cyan-400 font-semibold">BCI</span>
+                    <span className="text-muted-foreground/30 mx-1.5">·</span>
+                    <span className="text-violet-400 font-semibold">PSY</span>
+                    <span className="text-muted-foreground/30 mx-1.5">·</span>
+                    <span className="text-orange-400 font-semibold">SFX</span>
+                    <span className="text-muted-foreground/30 mx-1.5">·</span>
+                    <span className="text-teal-400 font-semibold">RX</span>
+                    <span className="text-muted-foreground/40 ml-2">— 60 inventions, one governance root</span>
+                  </span>
+                </div>
+                <a
+                  href="/guardian-qs/medical-breakthroughs"
+                  className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all hover:opacity-90 hover:scale-105 shadow-[0_0_20px_rgba(244,63,94,0.2)]"
+                  style={{ background: "linear-gradient(135deg, #9f1239 0%, #e11d48 50%, #fb7185 100%)", color: "#fff" }}
+                >
+                  <span>Medical · 60 Inventions</span>
+                  <span className="text-xs opacity-80">→</span>
+                </a>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 

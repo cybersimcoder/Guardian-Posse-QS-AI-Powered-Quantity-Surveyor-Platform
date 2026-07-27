@@ -13,6 +13,7 @@ import {
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
   GitMerge, Package, Radio, Swords, Navigation, Heart, Globe,
+  Star, Pill,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -432,6 +433,15 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "FAM-CGM · Closed-Loop Glucose", path: "/cgm-chain",  icon: Activity },
         { name: "FAM-BCI · Neural Implants",     path: "/bci-chain",  icon: Cpu },
         { name: "FAM-PSY · Psychology Codes",    path: "/psy-chain",  icon: Brain },
+      ],
+    },
+    {
+      label: "Clinical Intelligence",
+      color: "orange",
+      items: [
+        { name: "Medical Breakthroughs Hub",      path: "/medical-breakthroughs", icon: Star },
+        { name: "FAM-SFX · Sensor Fusion",        path: "/sfx-chain",  icon: GitMerge },
+        { name: "FAM-RX · Prescription Safety",   path: "/rx-chain",   icon: Pill },
       ],
     },
     {
