@@ -828,11 +828,11 @@ function buildPitchHtml(previewMode = false): string {
         CMMC evidence generation, NERC CIP chain architecture, ATO package structure,
         or nuclear D&D workflow integration. A 60-minute session covers the full scope.
       </div>
-      <a class="cta-btn" href="mailto:kojie@gpcybersecurity.com?subject=BFS%20Technical%20Briefing%20Request">
+      <a class="cta-btn" href="mailto:kojie@guardianposse.com?subject=BFS%20Technical%20Briefing%20Request">
         Request Briefing
       </a>
       <div class="cta-contact">
-        kojie@gpcybersecurity.com &nbsp;·&nbsp; gpcybersecurity.com &nbsp;·&nbsp; Guardian Posse, LLC
+        kojie@guardianposse.com &nbsp;·&nbsp; gpcybersecurity.com &nbsp;·&nbsp; Guardian Posse, LLC
       </div>
     </div>
 
@@ -843,7 +843,8 @@ function buildPitchHtml(previewMode = false): string {
     <p class="footer-text">
       Guardian Posse, LLC &nbsp;·&nbsp; Russellville, AR 72802<br />
       <a href="https://gpcybersecurity.com">gpcybersecurity.com</a>
-      &nbsp;·&nbsp; Verified AI Systems &nbsp;·&nbsp; PCM^RTOS &nbsp;·&nbsp; VeriGate™<br /><br />
+      &nbsp;·&nbsp; <a href="mailto:kojie@guardianposse.com">kojie@guardianposse.com</a><br />
+      Verified AI Systems &nbsp;·&nbsp; PCM^RTOS &nbsp;·&nbsp; VeriGate™<br /><br />
       This briefing contains proprietary and business-sensitive information.
       Distribution is limited to authorized BFS personnel. Not for public release.
     </p>
@@ -953,7 +954,7 @@ NEXT STEP
 ────────────────────────────────────────────────────────────
 
 Schedule a 60-minute technical briefing:
-  kojie@gpcybersecurity.com
+  kojie@guardianposse.com
   https://gpcybersecurity.com
 
 Guardian Posse, LLC · Russellville, AR 72802
@@ -965,14 +966,147 @@ Distribution is limited to authorized BFS personnel.`;
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 
-/** GET /api/partner-bfs/pitch-preview — render HTML in the browser */
+/** GET /api/partner-bfs/pitch-preview — render HTML email + copyable plain-text in the browser */
 router.get(
   "/partner-bfs/pitch-preview",
   requireAuth,
   requireAdmin,
   (_req: Request, res: Response) => {
+    const emailHtml = buildPitchHtml(true);
+    const plainText = buildPitchText();
+
+    const page = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>BFS Pitch Email — Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #060c16; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .toolbar {
+      position: sticky; top: 0; z-index: 100;
+      background: #0f172a; border-bottom: 1px solid #1e2d45;
+      padding: 12px 32px; display: flex; align-items: center;
+      justify-content: space-between; gap: 16px;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 12px; }
+    .toolbar-label {
+      font-size: 11px; font-weight: 700; color: #3b82f6;
+      font-family: monospace; text-transform: uppercase; letter-spacing: 2px;
+    }
+    .toolbar-sub { font-size: 11px; color: #475569; font-family: monospace; }
+    .btn {
+      font-size: 11px; font-weight: 700; font-family: monospace;
+      text-transform: uppercase; letter-spacing: 1px;
+      padding: 7px 16px; border-radius: 5px; cursor: pointer; border: none;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-ghost { background: transparent; color: #64748b; border: 1px solid #1e2d45; }
+    .btn-ghost:hover { color: #e2e8f0; border-color: #3b82f6; }
+    .btn-copy { background: #14532d; color: #4ade80; border: 1px solid #16a34a40; }
+    .btn-copy.copied { background: #1e3a5f; color: #60a5fa; border-color: #2563eb40; }
+    .tabs {
+      display: flex; gap: 0;
+      background: #060c16; border-bottom: 1px solid #1e2d45;
+      padding: 0 32px;
+    }
+    .tab {
+      font-size: 11px; font-weight: 700; font-family: monospace;
+      text-transform: uppercase; letter-spacing: 1.5px;
+      padding: 10px 20px; cursor: pointer; border: none;
+      background: transparent; color: #475569;
+      border-bottom: 2px solid transparent;
+    }
+    .tab.active { color: #3b82f6; border-bottom-color: #3b82f6; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    /* Email preview */
+    #preview-panel { padding: 32px; }
+    /* Plain text */
+    #plaintext-panel { padding: 32px; }
+    .copy-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .copy-header-label {
+      font-size: 11px; font-weight: 700; color: #64748b;
+      font-family: monospace; text-transform: uppercase; letter-spacing: 2px;
+    }
+    #plaintext-box {
+      width: 100%; background: #0d1a2e; border: 1px solid #1e3a5f;
+      border-radius: 8px; padding: 24px; color: #94a3b8;
+      font-family: 'Courier New', monospace; font-size: 12px;
+      line-height: 1.75; white-space: pre-wrap; word-break: break-word;
+      resize: vertical; min-height: 600px;
+      outline: none;
+    }
+    #plaintext-box:focus { border-color: #3b82f6; }
+  </style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-left">
+    <span class="toolbar-label">BFS Pitch Email</span>
+    <span class="toolbar-sub">⚠ Preview — not yet sent</span>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn btn-copy" id="copyBtn" onclick="copyText()">Copy Plain Text</button>
+    <button class="btn btn-ghost" onclick="window.print()">Print</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('preview')">HTML Preview</button>
+  <button class="tab" onclick="showTab('plaintext')">Plain Text (Copy)</button>
+</div>
+
+<div id="preview-panel" class="panel active">
+  <div id="preview-panel-inner">
+${emailHtml}
+  </div>
+</div>
+
+<div id="plaintext-panel" class="panel">
+  <div class="copy-header">
+    <span class="copy-header-label">Select all → Copy, or use the button above</span>
+    <button class="btn btn-copy" id="copyBtn2" onclick="copyText()">Copy Plain Text</button>
+  </div>
+  <textarea id="plaintext-box" spellcheck="false">${plainText.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
+</div>
+
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && name === 'preview') || (i === 1 && name === 'plaintext'));
+    });
+    document.getElementById('preview-panel').classList.toggle('active', name === 'preview');
+    document.getElementById('plaintext-panel').classList.toggle('active', name === 'plaintext');
+  }
+
+  async function copyText() {
+    const box = document.getElementById('plaintext-box');
+    const text = box.value;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      box.select();
+      document.execCommand('copy');
+    }
+    ['copyBtn','copyBtn2'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.textContent = '✓ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy Plain Text'; btn.classList.remove('copied'); }, 2500);
+    });
+  }
+</script>
+</body>
+</html>`;
+
     res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.send(buildPitchHtml(true));
+    res.send(page);
   },
 );
 
@@ -998,7 +1132,7 @@ router.post(
         html: buildPitchHtml(false),
         text: buildPitchText(),
         fromName: "Guardian Posse — Kojie Collins",
-        replyTo: "kojie@gpcybersecurity.com",
+        replyTo: "kojie@guardianposse.com",
       });
       return res.json({
         ok: true,
