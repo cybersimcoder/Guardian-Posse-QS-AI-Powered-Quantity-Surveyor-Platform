@@ -37,7 +37,8 @@
 import React from "react";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, cleanup, fireEvent, act } from "@testing-library/react";
-import { FusionDemo } from "../SfxChain";
+import { FusionDemo, INVENTIONS } from "../SfxChain";
+import SfxChain from "../SfxChain";
 
 // ── Mock framer-motion ─────────────────────────────────────────────────────────
 vi.mock("framer-motion", () => {
@@ -312,5 +313,89 @@ describe("FusionDemo — state reset on unmount/remount", () => {
     renderDemo();
     expect(screen.queryByText(/SFXMF-CR Sealed/i)).toBeNull();
     expect(screen.queryByText(/SFXPS-CR Triggered/i)).toBeNull();
+  });
+});
+
+// ── Invention cards — expand all 10 ───────────────────────────────────────────
+/**
+ * Renders the full SfxChain page (default "inventions" tab) and clicks every
+ * one of the 10 InvCard toggle buttons.  After each click the "Gap this
+ * addresses" section label and the first 120 characters of both the gap text
+ * and the chain-mechanism text must be visible in the document — proving the
+ * expand handler fires and the expanded body reaches the DOM without error.
+ * The card is collapsed again before the next iteration so only one expanded
+ * body is live at a time (mirrors real user behaviour and avoids duplicate-text
+ * false positives on shared words across cards).
+ */
+describe("SfxChain invention cards — expand all 10", () => {
+  it("each of the 10 invention cards opens and exposes gap + chain text", () => {
+    render(<SfxChain />);
+
+    for (const inv of INVENTIONS) {
+      // The toggle button wraps the title text inside the card header.
+      const titleEl = screen.getByText(inv.title);
+      const btn = titleEl.closest("button");
+      expect(btn, `toggle button for ${inv.code} not found`).toBeTruthy();
+
+      // Expand
+      fireEvent.click(btn!);
+
+      // The section heading should be visible once expanded.
+      // There is one "Gap this addresses" label per open card.
+      const gapLabels = screen.getAllByText(/Gap this addresses/i);
+      expect(gapLabels.length, `"Gap this addresses" label missing for ${inv.code}`).toBeGreaterThan(0);
+
+      // Check a leading substring of the gap text so the assertion is robust
+      // against minor whitespace differences but still proves the right card opened.
+      const gapSnippet = inv.gap.slice(0, 80);
+      const gapEls = screen.getAllByText((_, el) =>
+        el != null && (el.textContent ?? "").includes(gapSnippet)
+      );
+      expect(gapEls.length, `gap body not visible for ${inv.code}`).toBeGreaterThan(0);
+
+      // Same for the chain-mechanism paragraph.
+      const chainSnippet = inv.chain.slice(0, 80);
+      const chainEls = screen.getAllByText((_, el) =>
+        el != null && (el.textContent ?? "").includes(chainSnippet)
+      );
+      expect(chainEls.length, `chain body not visible for ${inv.code}`).toBeGreaterThan(0);
+
+      // Collapse before moving to the next card.
+      fireEvent.click(btn!);
+    }
+  });
+
+  it("all 10 cards maintain independent open-state (expand all simultaneously)", () => {
+    // Open every card without closing between iterations.  Because each InvCard
+    // has its own useState(false), the expansions must be independent — opening
+    // card N must not affect card M.
+    render(<SfxChain />);
+
+    for (const inv of INVENTIONS) {
+      const btn = screen.getByText(inv.title).closest("button")!;
+      fireEvent.click(btn);
+    }
+
+    // All 10 "Gap this addresses" section headings must now be visible —
+    // one per expanded card.
+    const labels = screen.queryAllByText(/Gap this addresses/i);
+    expect(labels.length).toBe(INVENTIONS.length);
+
+    // Each card's gap snippet must also be present.
+    for (const inv of INVENTIONS) {
+      const gapSnippet = inv.gap.slice(0, 80);
+      const found = document.body.textContent?.includes(gapSnippet) ?? false;
+      expect(found, `gap text not found for ${inv.code} when all cards are open`).toBe(true);
+    }
+  });
+
+  it("all 10 invention codes are visible in the card list header without expanding", () => {
+    render(<SfxChain />);
+    const expectedCodes = INVENTIONS.map(i => i.code);
+    for (const code of expectedCodes) {
+      // The code badge appears in the collapsed header, so it must be present on mount.
+      const els = screen.getAllByText(code);
+      expect(els.length, `${code} badge not found on page load`).toBeGreaterThan(0);
+    }
   });
 });

@@ -61,7 +61,7 @@ const FAMILY_COLOR: Record<string, string> = {
   "CIED": ROS, "CGM": EME, "BCI": CYA, "PSY": VIO,
 };
 
-const INVENTIONS: Inv[] = [
+export const INVENTIONS: Inv[] = [
   {
     gp: "GP-#1328", code: "SFXMF-CR", title: "Multi-Modal Sensor Fusion Receipt",
     tag: "novel", families: ["CIED","CGM","BCI","PSY"],
