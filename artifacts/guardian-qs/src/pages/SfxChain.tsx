@@ -742,7 +742,7 @@ export function FusionDemo() {
 // ── Alert chain flow ───────────────────────────────────────────────────────────
 type AlertState = "idle" | "predicting" | "alerting" | "delivered" | "acked" | "escalated";
 
-function AlertChain() {
+export function AlertChain() {
   const [state, setState] = useState<AlertState>("idle");
   const [ackMs, setAckMs] = useState<number | null>(null);
   const [escalated, setEscalated] = useState(false);
