@@ -47,6 +47,7 @@ interface Service {
   subline: string;
   price: string;
   priceSub: string;
+  betaPricing?: boolean;
   pillars: string[];
   ctaLabel: string;
   ctaHref: string;
@@ -68,8 +69,9 @@ const SERVICES: Service[] = [
     subline: "Nuclear D&D project management — verified by four independent AI agents.",
     price: "$1,597 / mo",
     priceSub: "$1,497 / yr — save 37%",
+    betaPricing: true,
     pillars: ["MARSSIM surveys", "FSS reports", "4× AI consensus", "PCM chain"],
-    ctaLabel: "Start subscription →",
+    ctaLabel: "Request Beta Pricing →",
     ctaHref: "/?upgrade=1",
     detail: {
       intro: "A full nuclear decommissioning project management platform built clause-by-clause from MARSSIM, NUREG-1575, and 10 CFR 20.1402. Every regulated number is computed from the cited standard — not inferred by an LLM.",
@@ -96,6 +98,7 @@ const SERVICES: Service[] = [
     subline: "Deploy the full Guardian Posse stack under your brand — up to 5 facilities, 12-month license.",
     price: "$15,000",
     priceSub: "annual license · unlimited users per site",
+    betaPricing: true,
     pillars: ["5 facility deployments", "Full GP stack", "SpiderClaw + VeriGate", "Signed agreement 2 BD"],
     ctaLabel: "Engage White Label →",
     ctaHref: "/partners/whitelabel-program",
@@ -125,6 +128,7 @@ const SERVICES: Service[] = [
     subline: "Unlimited facilities, 24-month license, full OTComply SDK Bridge, PCM^RTOS chain, and priority delivery.",
     price: "$25,000",
     priceSub: "annual license · unlimited facilities",
+    betaPricing: true,
     pillars: ["Unlimited deployments", "OTComply SDK Bridge", "PCM^RTOS chain", "4-hr priority support"],
     ctaLabel: "Engage Enterprise →",
     ctaHref: "/partners/whitelabel-program",
@@ -394,6 +398,7 @@ const SERVICES: Service[] = [
     subline: "Full radiological site characterization, MARSAME equipment surveys, Final Status Survey planning, and DCGL computation — clause-by-clause from NUREG-1575 and NUREG-1575, Rev. 1.",
     price: "From $12,500",
     priceSub: "per site assessment · BFS delivery available",
+    betaPricing: true,
     pillars: ["FSS planning & execution", "DCGL calculation", "MARSAME equipment", "NRC license termination"],
     ctaLabel: "Open MARSSIM Tools →",
     ctaHref: "/projects",
@@ -426,6 +431,7 @@ const SERVICES: Service[] = [
     subline: "Earned Value Management dashboards, S-curves, cost/schedule variance, resource histograms, and weekly status packages — purpose-built for nuclear D&D project controls engineers.",
     price: "From $3,500",
     priceSub: "per month · included with Guardian QS Platform",
+    betaPricing: true,
     pillars: ["EVM dashboards", "S-curve exports", "Variance analysis", "Weekly PDF packages"],
     ctaLabel: "Open Project Controls →",
     ctaHref: "/projects",
@@ -458,6 +464,7 @@ const SERVICES: Service[] = [
     subline: "AI-assisted operations management — shift oversight, work control, equipment qualification, operational safety tracking, and regulatory document control for nuclear facilities.",
     price: "From $5,000",
     priceSub: "per month · on-prem available",
+    betaPricing: true,
     pillars: ["Shift management AI", "Work control tracking", "Equip. qualification", "10 CFR 50 App. B"],
     ctaLabel: "Talk to an Expert →",
     ctaHref: "/partners/whitelabel-program",
@@ -490,6 +497,7 @@ const SERVICES: Service[] = [
     subline: "Brown Federal × GP blended AI deployment: on-site AI assistant, document management, meeting governance, and business process automation — deployed at your facility, under your control.",
     price: "From $8,500",
     priceSub: "per deployment · BFS delivery vehicle available",
+    betaPricing: true,
     pillars: ["On-site AI assistant", "Document management AI", "Meeting governance", "Business process AI"],
     ctaLabel: "Visit Brown Federal Services →",
     ctaHref: "https://brownfederalservices.com",
@@ -615,20 +623,40 @@ function ServiceModal({
 
         {/* price block */}
         <div style={{
-          display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap",
           padding: "14px 18px", borderRadius: 10,
           background: `${service.accentColor}08`,
           border: `1px solid ${service.accentColor}20`,
           marginBottom: 24,
         }}>
-          <span style={{
-            fontFamily: "'Cormorant Garamond', serif",
-            fontSize: 30, fontWeight: 700, color: service.accentColor,
-            lineHeight: 1,
-          }}>
-            {service.price}
-          </span>
-          <span style={{ color: muted, fontSize: 13 }}>{service.priceSub}</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 4 }}>
+            <span style={{
+              fontFamily: "'Cormorant Garamond', serif",
+              fontSize: 30, fontWeight: 700, color: service.accentColor,
+              lineHeight: 1,
+            }}>
+              {service.price}
+            </span>
+            {service.betaPricing && (
+              <span style={{
+                fontSize: 10, fontWeight: 700, fontFamily: "ui-monospace, monospace",
+                textTransform: "uppercase", letterSpacing: "0.14em",
+                padding: "3px 9px", borderRadius: 5,
+                background: "#f59e0b18", border: "1px solid #f59e0b45",
+                color: "#f59e0b",
+              }}>
+                Beta Pricing
+              </span>
+            )}
+            <span style={{ color: muted, fontSize: 13 }}>{service.priceSub}</span>
+          </div>
+          {service.betaPricing && (
+            <div style={{
+              fontSize: 11.5, color: "rgba(255,255,255,0.50)",
+              fontFamily: "ui-monospace, monospace", marginTop: 2,
+            }}>
+              Pricing is being finalized. Contact us to request beta access and lock current rates.
+            </div>
+          )}
         </div>
 
         {/* intro */}
@@ -753,13 +781,31 @@ function ServiceCard({ service, index, onOpen }: { service: Service; index: numb
 
       {/* price */}
       <div style={{ marginBottom: 18, position: "relative" }}>
-        <span style={{
-          fontFamily: "'Cormorant Garamond', serif",
-          fontSize: 26, fontWeight: 700, color: service.accentColor,
-        }}>
-          {service.price}
-        </span>
-        <span style={{ fontSize: 12, color: "rgba(255,255,255,0.72)", marginLeft: 8 }}>{service.priceSub}</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <span style={{
+            fontFamily: "'Cormorant Garamond', serif",
+            fontSize: 26, fontWeight: 700, color: service.accentColor,
+          }}>
+            {service.price}
+          </span>
+          {service.betaPricing && (
+            <span style={{
+              fontSize: 9.5, fontWeight: 700, fontFamily: "ui-monospace, monospace",
+              textTransform: "uppercase", letterSpacing: "0.14em",
+              padding: "2px 7px", borderRadius: 5,
+              background: "#f59e0b18", border: "1px solid #f59e0b45",
+              color: "#f59e0b",
+            }}>
+              Beta
+            </span>
+          )}
+        </div>
+        <span style={{ fontSize: 12, color: "rgba(255,255,255,0.72)" }}>{service.priceSub}</span>
+        {service.betaPricing && (
+          <div style={{ fontSize: 11, color: "rgba(255,255,255,0.45)", marginTop: 3, fontFamily: "ui-monospace, monospace" }}>
+            Pricing being finalized — request beta access
+          </div>
+        )}
       </div>
 
       {/* pillars */}
