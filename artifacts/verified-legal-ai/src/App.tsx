@@ -17,6 +17,7 @@ import Certification from "@/pages/Certification";
 import Verify from "@/pages/Verify";
 import AiGovernance from "@/pages/AiGovernance";
 import GovernerBridge from "@/pages/GovernerBridge";
+import SecureLawInfrastructure from "@/pages/SecureLawInfrastructure";
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 
@@ -167,6 +168,7 @@ function Router() {
       <Route path="/replay" component={ReplayGate} />
       <Route path="/ai-governance" component={AiGovernance} />
       <Route path="/governer-bridge" component={GovernerBridge} />
+      <Route path="/secure-law-infrastructure" component={SecureLawInfrastructure} />
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route component={NotFound} />

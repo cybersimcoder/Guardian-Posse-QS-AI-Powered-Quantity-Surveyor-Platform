@@ -47,8 +47,9 @@ const NAV_GROUPS = [
   {
     label: "Legal AI Governance",
     items: [
-      { label: "AI Governance",     href: "/ai-governance",    external: false },
-      { label: "AI Gov^rnd Bridge", href: "/governer-bridge",  external: false },
+      { label: "AI Governance",          href: "/ai-governance",             external: false },
+      { label: "AI Gov^rnd Bridge",      href: "/governer-bridge",           external: false },
+      { label: "Secure Law Infra",       href: "/secure-law-infrastructure", external: false },
     ],
   },
   {

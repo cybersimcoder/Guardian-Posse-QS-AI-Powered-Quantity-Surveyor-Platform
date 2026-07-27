@@ -87,6 +87,36 @@ export const PATENT_12: PatentStatus = { stage: "submitted", filingDate: "2026-0
  */
 export const PATENT_13: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
 
+// ── FAM-SLI — Secure Law Infrastructure (GP-#1280–#1287) ──────────────────
+//  Nucleus codec + PCM^RTOS governance layer for the legal data path.
+//  Every document, every inference step, every privileged channel is
+//  sealed at the infrastructure level — not just at the application layer.
+//  Filing date: 2026-07-27.
+
+/** GP-#1280 · SLNB-CR — Secure Law Nucleus Boundary */
+export const PATENT_SLI_1: PatentStatus = { stage: "submitted", filingDate: "2026-07-27" };
+
+/** GP-#1281 · SLRK-CR — Secure Law RTOS Inference Kernel */
+export const PATENT_SLI_2: PatentStatus = { stage: "submitted", filingDate: "2026-07-27" };
+
+/** GP-#1282 · SLVC-CR — Secure Law Vault Compression */
+export const PATENT_SLI_3: PatentStatus = { stage: "submitted", filingDate: "2026-07-27" };
+
+/** GP-#1283 · SLSI-CR — Secure Law Session Isolation */
+export const PATENT_SLI_4: PatentStatus = { stage: "submitted", filingDate: "2026-07-27" };
+
+/** GP-#1284 · SLAR-CR — Secure Law Audit Receipt */
+export const PATENT_SLI_5: PatentStatus = { stage: "submitted", filingDate: "2026-07-27" };
+
+/** GP-#1285 · SLPQ-CR — Secure Law Post-Quantum Channel */
+export const PATENT_SLI_6: PatentStatus = { stage: "submitted", filingDate: "2026-07-27" };
+
+/** GP-#1286 · SLCC-CR — Secure Law Chain-of-Custody Codec */
+export const PATENT_SLI_7: PatentStatus = { stage: "submitted", filingDate: "2026-07-27" };
+
+/** GP-#1287 · SLISD-CR — FAM-SLI Sovereign Declaration cross-reference */
+export const PATENT_SLI_SD: PatentStatus = { stage: "submitted", filingDate: "2026-07-27" };
+
 /** Default: covers all legal-platform inventions. */
 export const PATENT_STATUS: PatentStatus = PATENT_04;
 
