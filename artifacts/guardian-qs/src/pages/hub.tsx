@@ -991,7 +991,7 @@ const DOE_PIPELINE_NODES = [
   { id: "comms",   label: "Sovereign Comms",sub: "Air-Gap · VeriGate",   color: "#60A5FA", status: "LIVE",      Icon: Radio      },
   { id: "drone",   label: "Drone Command",  sub: "FAM-DAC · 8 Receipts", color: "#22d3ee", status: "ACTIVE",    Icon: Navigation },
   { id: "ctf",     label: "Char. Friendship",sub: "FAM-CTF · Aligned",   color: "#fb7185", status: "LIVE",      Icon: Heart      },
-  { id: "doe",     label: "DOE Facility",   sub: "10 CFR 73.54",         color: "#EF4444", status: "DEPLOYING", Icon: Radiation  },
+  { id: "doe",     label: "DOE Facility",   sub: "10 CFR 73.54",         color: "#f59e0b", status: "READY TO DEPLOY", Icon: Radiation  },
 ] as const;
 
 const DOE_TICKER_ITEMS = [
