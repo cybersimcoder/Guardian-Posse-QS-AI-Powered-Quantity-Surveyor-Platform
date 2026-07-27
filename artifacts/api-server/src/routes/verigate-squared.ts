@@ -16,6 +16,7 @@
 import { Router, type Request, type Response } from "express";
 import { pool } from "@workspace/db";
 import crypto from "crypto";
+import { validateVg2ApiKey } from "./verigate2-subscriptions.js";
 
 const router = Router();
 
@@ -439,9 +440,33 @@ function tag(seq: number, h: string, prev: string, src: string): string {
 router.post("/verigate2/run", async (req: Request, res: Response) => {
   try {
     await ensureTables();
+
+    // ── API key auth & tier resolution ────────────────────────────────────────
+    const authHeader = req.headers["authorization"] as string | undefined;
+    const isKeyAuth  = authHeader?.startsWith("Bearer vg2s_");
+    const FREE_LIMIT = 500;
+    const PAID_LIMIT = 50_000;
+
     const { records: raw, source_label="intake", format="json", csv } = req.body as {
       records?: unknown[]; source_label?: string; format?: string; csv?: string;
     };
+
+    // Determine effective record limit before parsing
+    let effectiveLimit = FREE_LIMIT;
+    let keyContext: { tier: string; keyId: string; email: string } | null = null;
+    if (isKeyAuth) {
+      // Peek at record count for the daily-limit check
+      const peekCount = Array.isArray(raw) ? raw.length : 1;
+      keyContext = await validateVg2ApiKey(authHeader, peekCount);
+      if (keyContext && (keyContext.tier === "standard" || keyContext.tier === "enterprise")) {
+        effectiveLimit = PAID_LIMIT;
+      } else if (isKeyAuth && !keyContext) {
+        // Key present but invalid / daily limit exceeded
+        return res.status(429).json({
+          error: "Invalid or rate-limited API key. Evaluate tier allows 500 records/day.",
+        });
+      }
+    }
 
     let records: Record<string,unknown>[];
 
@@ -458,8 +483,13 @@ router.post("/verigate2/run", async (req: Request, res: Response) => {
     } else {
       if (!Array.isArray(raw)||raw.length===0)
         return res.status(400).json({ error:"records must be a non-empty array" });
-      if (raw.length>500)
-        return res.status(400).json({ error:"max 500 records per run" });
+      if (raw.length > effectiveLimit)
+        return res.status(400).json({
+          error: `max ${effectiveLimit.toLocaleString()} records per run`,
+          tier:  keyContext?.tier ?? "evaluate",
+          upgrade: effectiveLimit === FREE_LIMIT
+            ? "Upgrade to Standard at /verigate-squared for 50,000 records/run" : undefined,
+        });
       records = raw as Record<string,unknown>[];
     }
 

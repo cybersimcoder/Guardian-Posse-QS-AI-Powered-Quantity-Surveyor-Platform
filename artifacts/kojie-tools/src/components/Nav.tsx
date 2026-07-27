@@ -137,7 +137,7 @@ export default function Nav() {
             <div className="relative">
               <button
                 onClick={() => navigate("/regulations-library")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-[10.5px] font-mono font-bold tracking-tight rounded-md transition-all duration-150 border ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-all duration-150 border ${
                   isToolActive("/regulations-library")
                     ? "text-primary bg-primary/10 border-primary/40"
                     : "text-primary border-primary/25 hover:bg-primary/10 hover:border-primary/50"
@@ -159,7 +159,7 @@ export default function Nav() {
                 <button
                   key={l.path}
                   onClick={() => navigate(l.path)}
-                  className={`px-2 py-1.5 text-[10.5px] font-mono font-bold tracking-tight rounded-md transition-all duration-200 whitespace-nowrap ${
+                  className={`px-2 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-all duration-200 whitespace-nowrap ${
                     isTopActive(l.path)
                       ? "text-primary bg-primary/10"
                       : "text-sky-400 hover:text-sky-300 hover:bg-sky-400/10"
@@ -171,7 +171,7 @@ export default function Nav() {
             </div>
             <button
               onClick={(e) => toggleCategory("automation", e as unknown as React.MouseEvent<HTMLButtonElement>)}
-              className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-sky-400/30 text-sky-400 hover:text-sky-300 hover:bg-sky-400/10 hover:border-sky-400/60 transition-all whitespace-nowrap"
+              className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-normal border border-sky-400/30 text-sky-400 hover:text-sky-300 hover:bg-sky-400/10 hover:border-sky-400/60 transition-all whitespace-nowrap"
               title="AutoSpec — Automation Engineering Calculators"
             >
               AUTOSPEC {activeCategory === "automation" ? "▲" : "▼"}
@@ -242,7 +242,7 @@ export default function Nav() {
                 <div key={cat.key} className="relative">
                   <button
                     onClick={(e) => toggleCategory(cat.key, e)}
-                    className={`flex items-center gap-0.5 px-1.5 py-1.5 text-[10.5px] font-mono font-bold tracking-tight rounded-md transition-all duration-150 whitespace-nowrap ${
+                    className={`flex items-center gap-0.5 px-1.5 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-all duration-150 whitespace-nowrap ${
                       isOpen || isCatActive
                         ? "text-primary bg-primary/10"
                         : "text-sky-400 hover:text-sky-300 hover:bg-sky-400/10"

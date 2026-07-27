@@ -124,6 +124,7 @@ import OccupationalDose from "@/pages/occupational-dose";
 import Careers from "@/pages/careers";
 import Services from "@/pages/Services";
 import Products from "@/pages/Products";
+import VeigateSquaredPricing from "@/pages/VeigateSquaredPricing";
 import RecruitingModeration from "@/pages/recruiting-moderation";
 import MonthlyReport from "@/pages/project/monthly-report";
 import PcmCmiiPage from "@/pages/project/pcm-cmii";
@@ -598,6 +599,7 @@ function Router() {
   if (normalized === "/whitelabel-program") return <PublicShell><WhitelabelProgram /></PublicShell>;
   if (normalized === "/careers") return <PublicShell><Careers /></PublicShell>;
   if (normalized === "/products") return <PublicShell><Products /></PublicShell>;
+  if (normalized === "/verigate-squared") return <VeigateSquaredPricing />;
   if (normalized === "/services") return <PublicShell><Services /></PublicShell>;
   if (normalized === "/legal") return <PublicShell><Legal /></PublicShell>;
   if (normalized === "/downloads") return <PublicShell><Downloads /></PublicShell>;
