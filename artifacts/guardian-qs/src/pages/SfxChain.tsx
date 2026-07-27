@@ -371,7 +371,7 @@ interface SfxComposite {
   temporalCaveat: boolean;
 }
 
-function FusionDemo() {
+export function FusionDemo() {
   const [active, setActive]   = useState<Record<string, boolean>>({ cied: true, cgm: true, bci: true, psy: false });
   const [weights, setWeights] = useState<Record<string, number>>({ cied: 0.9, cgm: 0.85, bci: 0.75, psy: 0.6 });
   const [readings, setReadings] = useState<Record<string, number>>({});
