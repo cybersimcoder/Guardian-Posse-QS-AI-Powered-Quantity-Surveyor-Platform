@@ -224,6 +224,13 @@ describe("CODE_REGISTRY — structural integrity (every family has ≥1 ICD-10, 
       expect(typeof entry.chain).toBe("string");
       expect(entry.chain.trim().length).toBeGreaterThan(0);
     });
+    it(`${label}: has a non-empty color field`, () => {
+      expect(typeof entry.color).toBe("string");
+      expect(entry.color.trim().length).toBeGreaterThan(0);
+    });
+    it(`${label}: color field is a valid hex color string (starts with #)`, () => {
+      expect(entry.color.trim().startsWith("#")).toBe(true);
+    });
   }
 });
 
