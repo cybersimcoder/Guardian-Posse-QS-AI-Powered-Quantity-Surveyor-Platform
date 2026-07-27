@@ -24,7 +24,7 @@ import { RTOS_TARGETS } from "@/data/rtosTargets";
 const RTOS_GATE_TOTALS = gateTotals();
 const RTOS_TARGET_COUNT = RTOS_TARGETS.length;
 const PCM_INNOVATION_COUNT = 38; // PCM-I through PCM-XL (Nucleus codec core, not full 208-invention portfolio)
-const PCM_LIB_TEST_COUNT = 180; // @workspace/neurpac-pcm vitest suite, 13 files — re-run to confirm before citing
+const PCM_LIB_TEST_COUNT = 180; // Guardian Posse Nucleus PCM test suite — re-run to confirm before citing
 
 // ─── scenario meta ────────────────────────────────────────────────────────────
 const SCENARIO_META: Record<
@@ -114,44 +114,44 @@ const VERDICT_STYLE: Record<Verdict, string> = {
 // ─── patent reference table ───────────────────────────────────────────────────
 const PATENT_REFS: { id: string; title: string; layer: string }[] = [
   {
-    id: "US11232076B2",
-    title: "Bandwidth-efficient cryptographic data transfer",
-    layer: "Sourceblock → codeword (3–10 bit range), codebook reference",
+    id: "GP-#01 · CRTA",
+    title: "Codeword Round-Trip Attestation — iterative frame chain binding",
+    layer: "PCM chain receipt; HMAC-SHA-256 tag chained across every frame boundary",
   },
   {
-    id: "US11700013B2",
-    title: "Data compaction & security (extended)",
-    layer: "Core encoder/decoder sourceblock-codeword architecture",
+    id: "GP-#02 · VTS",
+    title: "VeriGate Edge Attestation Gate + Trust Score",
+    layer: "Check-family weighted composite; hard/soft severity floor; no-laundering constraint",
   },
   {
-    id: "US12566548B2",
-    title: "Asymmetric data compression with dual codebooks",
-    layer: "Behavior codebook (encoder) / data codebook (decoder) split",
+    id: "GP-#05 · OPM",
+    title: "Orbital Phase Modulator — runtime formal property assertion",
+    layer: "Isabelle-verified invariant injected at the VeriGate gate boundary",
   },
   {
-    id: "US12199643B1",
-    title: "Controllable lossy compression (joint learning)",
-    layer: "VQ-VAE edge encoder + LSTM temporal modeling",
+    id: "GP-#06 · ADF",
+    title: "Adversarial Duality Formal Bound",
+    layer: "Proof that adversarial payload cannot raise a rejected verdict to verified",
   },
   {
-    id: "US12375101B1",
-    title: "Distributed adaptive NN-based compression",
-    layer: "Edge/cloud split, lightweight edge encoder",
+    id: "GP-#28 · ACA",
+    title: "Attestation Composition Algebra (Trust Monoid)",
+    layer: "No-laundering severity floor; composable multi-source receipt chains",
   },
   {
-    id: "US11687241B2",
-    title: "Compaction with mismatch probability estimation",
-    layer: "Statistical profile, mismatch codeword insertion",
+    id: "GP-#38–#43 · PCM-XVIII–XXIII",
+    title: "Image & Video Anchor Inventions (pHash / SHA-256 / Merkle / CRTA chain)",
+    layer: "Evidence families A–E: lossless codec, pHash chain, GOP Merkle, sequence, temporal CRTA",
   },
   {
-    id: "US11422978B2",
-    title: "Storage/transfer/sync with model training",
-    layer: "Codebook auto-retraining from stream distribution",
+    id: "GP-#689–#693 · FAM-GE",
+    title: "Governed Evidence Chain — VeriGate × Nucleus × GP-RTOS × AI Governer",
+    layer: "VGSC / AECC / VRTG / ACAS / NGEV — 4-of-4 governance layers; FRE 901/902 self-authenticating",
   },
   {
-    id: "US20250291485A1",
-    title: "Full binary tree codebooks with minimal resources",
-    layer: "Sorted-probability codebook generation for RPi-class nodes",
+    id: "GP-#01–#02 · SDK-KIT",
+    title: "VeriGate SDK Kit — PCM-standard customer adapter",
+    layer: "createVeriGateConfig / verifyWithSdk; codebook + CRTA wired at one boundary, gate unchanged",
   },
 ];
 
@@ -209,23 +209,23 @@ function ModeChip({ mode }: { mode: "surrogate" | "production" }) {
 }
 
 // ─── interface code strings (displayed as documentation) ─────────────────────
-const ENCODER_IFACE = `// US11700013B2 · US12199643B1 · US12375101B1
+const ENCODER_IFACE = `// GP-#01 (CRTA) · GP-#02 (VTS) · GP-#38–#43 (image/video anchors)
 export interface PcmEncoder {
-  encode(block: NeurPacSourceBlock): Promise<PcmCodeword>;
+  encode(block: NucleusSourceBlock): Promise<NucleusFrame>;
   codebookId(): string;
   codebookVersion(): string;
-  compressionMode(): "lossless" | "lossy";   // US12199643B1
+  compressionMode(): "lossless" | "lossy";
 }`;
 
-const DECODER_IFACE = `// US11700013B2 · US12566548B2
+const DECODER_IFACE = `// GP-#01 (CRTA chain) · GP-#28 (Attestation Composition)
 export interface PcmDecoder {
-  decode(codeword: PcmCodeword): Promise<PcmDecodedFrame>;
+  decode(frame: NucleusFrame): Promise<PcmDecodedFrame>;
   codebookId(): string;
   codebookVersion(): string;
-  isAsymmetric(): boolean;   // US12566548B2: data codebook only
+  isAsymmetric(): boolean;
 }`;
 
-const CODEBOOK_IFACE = `// US11422978B2 · US11687241B2 · US20250291485A1
+const CODEBOOK_IFACE = `// GP-#05 (OPM formal bound) · GP-#06 (Adversarial Duality)
 export interface CodebookProvider {
   load(id: string, version: string): Promise<void>;
   listAvailable(): Promise<{ id: string; version: string;
@@ -374,7 +374,7 @@ const CHECKLIST = [
     step: "09",
     title: "Verify codec-change telemetry continuity",
     detail:
-      "When ab_build_binary_tree_codebook() retrains (US11422978B2), codebookVersion changes in the next AbRtosAttestation. Confirm: (a) first post-retrain frame carries the new version hex; (b) VeriGate emits CAVEATED on that frame — mismatch codewords elevated during distribution shift is expected per US11687241B2 and not a rejection; (c) subsequent frames return to VERIFIED with the new version. The Video Codec Change Demo on the Guardian Posse Path Forward page simulates this live event — same codebookVersion field, CRTA tag chain, and mismatch_count fields visible in the Live Pipeline telemetry stream.",
+      "When nucleus_build_codebook() retrains, codebookVersion changes in the next NucleusPcmAttestation. Confirm: (a) first post-retrain frame carries the new version hex; (b) VeriGate emits CAVEATED on that frame — elevated distribution-shift tokens during retrain are expected and not a rejection; (c) subsequent frames return to VERIFIED with the new version. The Video Codec Change Demo on the Guardian Posse Path Forward page simulates this live event — same codebookVersion field, CRTA tag chain, and mismatch_count fields visible in the Live Pipeline telemetry stream.",
   },
   {
     step: "10",
@@ -435,17 +435,17 @@ const SDK_FILES = [
     size: "~8 KB",
   },
   {
-    name: "@workspace/neurpac-pcm/src/orchestrator.ts",
-    desc: "PCM Geometric Math Card orchestrator: encode, verifyCRTA, PUF key derivation.",
+    name: "@workspace/nucleus-pcm/src/orchestrator.ts",
+    desc: "Nucleus PCM orchestrator: encode, verifyCRTA, PUF key derivation, codebook governance.",
     size: "~10 KB",
   },
   {
-    name: "@workspace/neurpac-pcm/src/innovations.ts",
-    desc: "PCM-I through X: WearOracle, PhaseCoherence, DualPortIsolation, PUFKeyManager, EvolutionEngine, NormBinder, AnalogCodec, GeodesicTileNetwork, WearGatedEvolution, TemporalNormGate — the hardware-enforced wear, KWW forget-gate, and PUF-keyed primitives every codeword is bound through before it reaches the gate.",
+    name: "@workspace/nucleus-pcm/src/innovations.ts",
+    desc: "PCM-I through X: WearOracle, PhaseCoherence, DualPortIsolation, PUFKeyManager, EvolutionEngine, NormBinder, AnalogCodec, GeodesicTileNetwork, WearGatedEvolution, TemporalNormGate — the hardware-enforced wear, KWW forget-gate, and PUF-keyed primitives every frame is bound through before it reaches the gate.",
     size: "~14 KB",
   },
   {
-    name: "@workspace/neurpac-pcm/src/pcmComplianceEvidenceBinding.ts",
+    name: "@workspace/nucleus-pcm/src/pcmComplianceEvidenceBinding.ts",
     desc: "PCM-XXXII / PCEB — classifies each PCM claim against SOC 2 / CMMC / NIST AI RMF evidence families and CRTA-chains the resulting evidence receipt. Backs §0's SOC II TSC mapping with a machine-checkable claim, not prose.",
     size: "~9 KB",
   },
@@ -1513,7 +1513,7 @@ export default function VerigateIntegration() {
             <SectionLabel n="6" title="Current Standing — PCM Attestation + RTOS Portability" />
             <p className="text-sm text-muted-foreground leading-relaxed">
               This testbed sits downstream of two separately-gated, hardware-enforceable layers:
-              the PCM primitives that stamp and CRTA-chain every codeword before it reaches
+              the PCM primitives that stamp and CRTA-chain every frame before it reaches
               VeriGate, and the RTOS portability harness that proves the reference codec's
               freestanding boundary holds on the build host. Neither number below is a UI
               affordance — both are re-derivable from source.
@@ -1557,7 +1557,7 @@ export default function VerigateIntegration() {
             <p className="text-xs text-muted-foreground leading-relaxed">
               PCM figures: {PCM_INNOVATION_COUNT} distinct PCM inventions (PCM-I through PCM-XL)
               are implemented and formally tracked across the Guardian Posse patent portfolio;{" "}
-              <code className="bg-muted/40 px-1 rounded text-xs">@workspace/neurpac-pcm</code> ships
+              <code className="bg-muted/40 px-1 rounded text-xs">@workspace/nucleus-pcm</code> ships
               PCM-I through X as production TypeScript plus PCM-XXXII (PCEB, compliance evidence
               binding), PCM-XXXVI (PLPC, PQC-signed LLM output provenance), PCM-XXXVII (LWQP,
               LLM weight-quantization provenance) and PCM-XL (HACR, CNSA 2.0 hash-agile CRTA

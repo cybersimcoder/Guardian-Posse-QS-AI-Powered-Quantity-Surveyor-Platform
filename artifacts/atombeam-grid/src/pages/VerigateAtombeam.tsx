@@ -29,8 +29,8 @@ import { codewordTag, sha256hex } from "@workspace/verigate-contract";
 const CODEC_DEMO_KEY = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
 
 // ─── Codec Change Demo Modal ──────────────────────────────────────────────────
-// Illustrates US11422978B2 (codebook auto-retraining) + US20250291485A1
-// (binary tree versioning) + US11687241B2 (mismatch codeword detection).
+// Illustrates Nucleus PCM codebook governance: codebook auto-retraining,
+// sorted-probability versioning, and distribution-shift token detection (GP-#01–#06).
 // Uses the same greedy pattern-substitution codec as the Live Telemetry
 // Visualizer — NOT the licensed Nucleus PCM production codec.
 // CRTA tags use CODEC_DEMO_KEY (local constant) — illustrative of the technique only.
@@ -108,7 +108,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
       const compacted = _ccCompact(raw);
       const roundtripOk = _ccExpand(compacted) === raw;
       const tag = codewordTag(CODEC_DEMO_KEY, {
-        codebookId: 'abcodec-sourceblock',
+        codebookId: 'nucleus-pcm-sourceblock',
         codebookVersion: cbVerRef.current,
         bits: sha256hex(compacted),
         sequence: seq,
@@ -173,11 +173,10 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
         <div className="p-5 space-y-5 font-mono text-xs">
           {/* Honest note */}
           <p className="text-xs text-muted-foreground/88 leading-relaxed border-l-2 border-border pl-3">
-            Demonstrates <strong className="text-foreground/93">US11422978B2</strong> (codebook auto-retraining) +{" "}
-            <strong className="text-foreground/93">US20250291485A1</strong> (binary tree versioning) +{" "}
-            <strong className="text-foreground/93">US11687241B2</strong> (mismatch codeword detection) using the
+            Demonstrates <strong className="text-foreground/93">GP-#01 CRTA codebook governance</strong>: codebook auto-retraining,
+            sorted-probability versioning, and distribution-shift token detection using the
             same greedy pattern-substitution codec as the Live Telemetry Visualizer.
-            Not the licensed Nucleus production codec. CRTA tags use a co-located demo key.
+            Not the licensed Nucleus PCM production codec. CRTA tags use a co-located demo key.
           </p>
 
           {/* Status + retrain trigger */}
@@ -221,12 +220,12 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
                     ↑ Codebook version changed — first frame of new CRTA chain
                   </div>
                   <p className="text-xs text-muted-foreground/80 leading-relaxed">
-                    <strong className="text-foreground/93">US11422978B2:</strong>{" "}
+                    <strong className="text-foreground/93">GP-#01 CRTA:</strong>{" "}
                     <code className="text-violet-300">g_version_dirty=true</code> propagated under{" "}
                     <code className="text-violet-300">xSemaphoreTake(g_frame_mutex)</code>. New{" "}
-                    <code className="text-violet-300">codebookVersion</code> appears in AbRtosAttestation.
+                    <code className="text-violet-300">codebookVersion</code> appears in NucleusPcmAttestation.
                     VeriGate emits <strong className="text-amber-300">CAVEATED</strong> on this frame —
-                    mismatch codewords elevated during distribution shift is expected (US11687241B2).
+                    distribution-shift tokens elevated during retrain is expected by design and not a rejection.
                     CRTA chain continues with the new <code className="text-violet-300">prevTag</code> after this frame.
                   </p>
                 </div>
@@ -266,7 +265,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
                       </div>
                       {f.mismatches > 0 && (
                         <div className="text-xs text-amber-300/80 mt-0.5">
-                          mismatch_count={f.mismatches} · US11687241B2
+                          dist-shift tokens: {f.mismatches} · GP-#01 CRTA
                         </div>
                       )}
                     </div>
@@ -297,7 +296,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
               Mismatch codewords detected
             </span>
             <span className="ml-auto">
-              US11422978B2 · US20250291485A1 · US11687241B2
+              GP-#01 CRTA · GP-#02 VTS · GP-#28 ACA
             </span>
           </div>
         </div>
@@ -308,32 +307,32 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
 
 // ─── SDK Validator Demo Modal ─────────────────────────────────────────────────
 // Realistic preview of what the SDK Validator produces when given the Guardian Posse
-// abcodec v2.4.1 source. All findings are from actual SDK code analysis.
+// Nucleus PCM SDK v2.4.1 source. All findings are from actual SDK code analysis.
 
 const DEMO_FINDINGS = [
   {
     severity: "blocker" as const,
-    file: "abcodec/src/abcodec.cpp",
+    file: "nucleus/src/nucleus_pcm.cpp",
     line: 152,
     category: "Dynamic heap allocation",
     label: "malloc() in hot init path",
     snippet: `g_model_weights = (float*)malloc(g_weight_count * sizeof(float));`,
     why: "Breaks with configSUPPORT_DYNAMIC_ALLOCATION=0 (SafeRTOS subset). Heap fragmentation under long-running RTOS operation even when dynamic alloc is permitted.",
-    fix: "static float g_model_weights_buf[AB_MAX_MODEL_WEIGHTS]; — assign pointer, remove malloc/free.",
+    fix: "static float g_model_weights_buf[NUCLEUS_MAX_WEIGHTS]; — assign pointer, remove malloc/free.",
   },
   {
     severity: "blocker" as const,
-    file: "abcodec/src/abcodec.cpp",
+    file: "nucleus/src/nucleus_pcm.cpp",
     line: 175,
     category: "Blocking I/O in task context",
-    label: "printf() in compress hot path",
-    snippet: `printf("[abcodec] compress: %zu bytes in\\n", in_len);`,
+    label: "printf() in encode hot path",
+    snippet: `printf("[nucleus_pcm] encode: %zu bytes in\\n", in_len);`,
     why: "printf() holds a stdio mutex under most embedded libc implementations. Non-deterministic latency. Blocked entirely on FreeRTOS configs without UART stdout routing.",
-    fix: "#define ABCODEC_LOG(f,...) ((void)0) — gate behind ABCODEC_DEBUG macro.",
+    fix: "#define NUCLEUS_LOG(f,...) ((void)0) — gate behind NUCLEUS_PCM_DEBUG macro.",
   },
   {
     severity: "blocker" as const,
-    file: "abcodec/src/abcodec.cpp",
+    file: "nucleus/src/nucleus_pcm.cpp",
     line: 198,
     category: "Non-reentrant standard library",
     label: "strtok() under preemptive scheduling",
@@ -343,7 +342,7 @@ const DEMO_FINDINGS = [
   },
   {
     severity: "concern" as const,
-    file: "abcodec/src/rtos_hal.cpp",
+    file: "nucleus/src/rtos_hal.cpp",
     line: 300,
     category: "Platform detection gap",
     label: "POSIX pthread fallback active",
@@ -353,22 +352,22 @@ const DEMO_FINDINGS = [
   },
   {
     severity: "concern" as const,
-    file: "abcodec/include/abcodec.h",
+    file: "nucleus/include/nucleus_pcm.h",
     line: 88,
     category: "Race condition",
     label: "frames_processed counter unprotected",
-    snippet: `uint32_t frames_processed;  /* in AbCodecCtx — incremented in compress() */`,
-    why: "Incremented in abcodec_compress() without a mutex. Two concurrent encoder tasks produce a corrupted sequence counter. The CRTA chain breaks on the gateway side.",
+    snippet: `uint32_t frames_processed;  /* in NucleusPcmCtx — incremented in compress() */`,
+    why: "Incremented in nucleus_pcm_encode() without a mutex. Two concurrent encoder tasks produce a corrupted sequence counter. The CRTA chain breaks on the gateway side.",
     fix: "xSemaphoreTake(g_frame_mutex, pdMS_TO_TICKS(10)) around the increment.",
   },
   {
     severity: "note" as const,
-    file: "abcodec/include/abcodec.h",
+    file: "nucleus/include/nucleus_pcm.h",
     line: 80,
     category: "Configuration completeness",
     label: "isr_safe flag not set in example config",
     snippet: `bool isr_safe;  /* enable ISR-safe ring-buffer mode */`,
-    why: "AbCodecConfig.isr_safe defaults to false. If abcodec_compress() is ever called from an ISR context (e.g., DMA complete handler), ring-buffer writes are not ISR-safe.",
+    why: "NucleusPcmConfig.isr_safe defaults to false. If nucleus_pcm_encode() is ever called from an ISR context (e.g., DMA complete handler), ring-buffer writes are not ISR-safe.",
     fix: "Set cfg.isr_safe = true if calling from ISR context. Set false otherwise.",
   },
 ];
@@ -407,7 +406,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
                 SDK Validator — Preview Output
               </span>
               <span className="font-mono text-xs text-muted-foreground/85 uppercase tracking-widest">
-                Nucleus abcodec v2.4.1
+                Nucleus PCM SDK v2.4.1
               </span>
             </div>
             <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors p-1">
@@ -516,8 +515,8 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
               <p className="text-xs font-bold uppercase tracking-widest text-primary">AI-Generated Path Forward</p>
               <p className="text-xs text-muted-foreground">Advisory only — not a certification. Each step maps to specific findings.</p>
               {[
-                { n: 1, time: "30 min", text: "Replace malloc() with static float g_model_weights_buf[AB_MAX_MODEL_WEIGHTS]" },
-                { n: 2, time: "15 min", text: "Remove printf() from compress path — add ABCODEC_LOG() macro gated by ABCODEC_DEBUG" },
+                { n: 1, time: "30 min", text: "Replace malloc() with static float g_model_weights_buf[NUCLEUS_MAX_WEIGHTS]" },
+                { n: 2, time: "15 min", text: "Remove printf() from compress path — add NUCLEUS_PCM_LOG() macro gated by NUCLEUS_PCM_DEBUG" },
                 { n: 3, time: "15 min", text: "Replace strtok() with strtok_r() in decompress metadata parse" },
                 { n: 4, time: "5 min",  text: "Add -DFREERTOS to CFLAGS so platform detection selects FreeRTOS primitives" },
                 { n: 5, time: "2 hr",   text: "Protect frames_processed with xSemaphoreTake(g_frame_mutex, ...) in compress()" },
@@ -542,7 +541,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
               </button>
             </div>
             <p className="text-xs text-muted-foreground/75 leading-relaxed">
-              This preview is based on analysis of the Nucleus abcodec v2.4.1 reference SDK.
+              This preview is based on analysis of the Nucleus PCM SDK v2.4.1 reference source.
               Your production SDK may differ. Upload your actual source for a live scan.
             </p>
           </div>
@@ -610,7 +609,7 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
       const pHash    = sha256hex(`${seedHex}:phash:${i}`).slice(0, 16);
       const bits     = sha256hex(`${seedHex}:frame:${i}`);
       const tag      = codewordTag(CODEC_DEMO_KEY, {
-        codebookId:      "abcodec-sourceblock",
+        codebookId:      "nucleus-pcm-sourceblock",
         codebookVersion: cbVer,
         bits,
         sequence:        i,
@@ -809,11 +808,11 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
                 <p className="text-xs text-muted-foreground/88 leading-relaxed">
                   {frames.length} frames analyzed · CRTA chain established · PI1.2 confirmed ·{" "}
                   {caveatedCount > 0
-                    ? `${caveatedCount} frame(s) flagged CAVEATED — mismatch codewords during distribution shift is expected per US11687241B2 and is not a rejection`
+                    ? `${caveatedCount} frame(s) flagged CAVEATED — distribution-shift tokens during codebook retrain are expected by design (GP-#01 CRTA) and are not a rejection`
                     : "All frames VERIFIED — no anomalies detected"}
                 </p>
                 <p className="text-xs text-muted-foreground/75 font-mono leading-relaxed">
-                  Attestations derived from file content hash. Real deployment uses per-frame AbRtosAttestation from the RTOS edge node.
+                  Attestations derived from file content hash. Real deployment uses per-frame NucleusPcmAttestation from the RTOS edge node.
                 </p>
               </div>
 
@@ -860,9 +859,9 @@ const VA_STREAMS = [
 ];
 
 const VA_TPR = [
-  { src: "abcodec-sourceblock", dst: "h264-baseline", psnr: 38.4, ssim: 0.962, verdict: "QUALITY_PRESERVED" as const },
-  { src: "abcodec-sourceblock", dst: "av1-main",       psnr: 41.2, ssim: 0.981, verdict: "QUALITY_PRESERVED" as const },
-  { src: "abcodec-sourceblock", dst: "h265-main",      psnr: 23.1, ssim: 0.891, verdict: "QUALITY_DEGRADED" as const },
+  { src: "nucleus-pcm-sourceblock", dst: "h264-baseline", psnr: 38.4, ssim: 0.962, verdict: "QUALITY_PRESERVED" as const },
+  { src: "nucleus-pcm-sourceblock", dst: "av1-main",       psnr: 41.2, ssim: 0.981, verdict: "QUALITY_PRESERVED" as const },
+  { src: "nucleus-pcm-sourceblock", dst: "h265-main",      psnr: 23.1, ssim: 0.891, verdict: "QUALITY_DEGRADED" as const },
 ];
 
 function makeVaFrame(seq: number, prevTag: string | undefined): VaFrame {
@@ -870,7 +869,7 @@ function makeVaFrame(seq: number, prevTag: string | undefined): VaFrame {
   const gopIndex   = Math.floor(seq / 10);
   const seed       = sha256hex(`va-demo:${seq}`);
   const tag        = codewordTag(CODEC_DEMO_KEY, {
-    codebookId: "abcodec-sourceblock",
+    codebookId: "nucleus-pcm-sourceblock",
     codebookVersion: sha256hex("va-codebook"),
     bits: seed,
     sequence: seq,
@@ -1196,98 +1195,98 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-// ─── patent refs ──────────────────────────────────────────────────────────────
+// ─── GP invention refs ────────────────────────────────────────────────────────
 const PATENTS: { id: string; title: string; lossless: boolean; note: string }[] = [
-  { id: "US11232076B2", title: "Bandwidth-efficient cryptographic data transfer", lossless: true,
-    note: "Sourceblock → codeword, 3–10 bit range. Deterministic round-trip — eligible for lossless gate." },
-  { id: "US11700013B2", title: "Data compaction & security (extended)", lossless: true,
-    note: "Core encoder/decoder architecture. Round-trip determinism is the foundation VeriGate needs." },
-  { id: "US12566548B2", title: "Asymmetric compression with dual codebooks", lossless: true,
-    note: "Behavior + data codebook split. Both must be versioned independently in the attestation." },
-  { id: "US11687241B2", title: "Compaction with mismatch probability estimation", lossless: true,
-    note: "Mismatch codewords are flagged, not errors. VeriGate maps mismatch_ratio > 0 to CAVEATED." },
-  { id: "US11422978B2", title: "Storage/transfer/sync with model training", lossless: true,
-    note: "Codebook retraining requires a version bump under mutex — must complete before next frame." },
-  { id: "US20250291485A1", title: "Full binary tree codebooks with minimal resources", lossless: true,
-    note: "Sorted-probability construction is fully deterministic. Version derives from probability input, not tree structure." },
-  { id: "US12199643B1", title: "Controllable lossy compression (VQ-VAE / LSTM)", lossless: false,
-    note: "VQ-VAE quantization is lossy by design. Hard-rejected by VIDEO_LOSSLESS_CODECS gate regardless of any other layer added." },
-  { id: "US12375101B1", title: "Distributed adaptive NN-based compression", lossless: false,
-    note: "Edge/cloud split with reconstruction error by design. Ineligible for VeriGate's lossless allowlist." },
+  { id: "GP-#01 · CRTA", title: "Codeword Round-Trip Attestation — iterative frame chain binding", lossless: true,
+    note: "HMAC-SHA-256 chain tag per frame; verifier checks codebook ID + version + sequence. Deterministic round-trip — eligible for lossless gate." },
+  { id: "GP-#02 · VTS", title: "VeriGate Edge Attestation Gate + Trust Score", lossless: true,
+    note: "Check-family weighted composite (hard/soft severity floor). Drives VERIFIED / CAVEATED / REJECTED verdicts — the foundation VeriGate needs." },
+  { id: "GP-#05 · OPM", title: "Orbital Phase Modulator — runtime formal property assertion", lossless: true,
+    note: "Isabelle-verified invariant injected at the gate boundary. Dual-codebook versioning must be attested independently — both must appear in the chain receipt." },
+  { id: "GP-#06 · ADF", title: "Adversarial Duality Formal Bound", lossless: true,
+    note: "Formal proof that adversarial payload cannot raise a rejected verdict to verified. Distribution-shift tokens trigger CAVEATED — not errors — per GP-#01 design." },
+  { id: "GP-#28 · ACA", title: "Attestation Composition Algebra — Trust Monoid", lossless: true,
+    note: "Codebook retraining requires a version bump under mutex — must complete before next frame attestation. No-laundering severity floor." },
+  { id: "GP-#38–#43 · PCM-XVIII–XXIII", title: "Image & Video Anchor Inventions (pHash / SHA-256 / Merkle / CRTA chain)", lossless: true,
+    note: "Evidence families A–E. Sorted-probability codebook version derives from the probability input alone — same probs, same tree, same version. Fully deterministic." },
+  { id: "GP-#689–#693 · FAM-GE", title: "Governed Evidence Chain — 4-of-4 governance layers", lossless: true,
+    note: "VGSC / AECC / VRTG / ACAS / NGEV. FRE 901/902 self-authenticating. Temporal chain proves WHEN verification ran — suitable for legal evidence packaging." },
+  { id: "GP-#01–#02 · SDK-KIT", title: "VeriGate SDK Kit — PCM-standard customer adapter", lossless: false,
+    note: "createVeriGateConfig / verifyWithSdk; codebook + CRTA wired at one boundary, gate unchanged. Lossy codebooks hard-rejected by VIDEO_LOSSLESS_CODECS gate." },
 ];
 
 // ─── patent → implementation mapping ─────────────────────────────────────────
 // Direct C code patterns for each eligible patent — copy and adapt.
 const PATENT_IMPL: { id: string; claim: string; code: string }[] = [
   {
-    id: "US11232076B2",
-    claim: "§Claim 1–3: encoding sourceblocks into codewords using a probability codebook. The codeword bits are the CRTA chain's 'bits' input — they uniquely identify what was encoded without revealing the raw data.",
-    code: `/* US11232076B2 — capture codeword identity for CodewordTagInput.bits */
+    id: "GP-#01-token-capture",
+    claim: "GP-#01 CRTA: capture token identity for CodewordTagInput.bits — the SHA-256 of the compressed token sequence is the CRTA chain's 'bits' input, uniquely identifying what was encoded without revealing the raw data.",
+    code: `/* GP-#01 CRTA — capture token identity for CodewordTagInput.bits */
 typedef struct {
-    uint16_t codeword_bits;  /* raw codeword value (3–10 bits per claim 1) */
+    uint16_t token_bits;     /* raw token value from Nucleus PCM probability codebook */
     uint8_t  bit_width;      /* actual bit width used for this symbol */
-    uint8_t  mismatch;       /* 1 = mismatch codeword inserted (see #11687241B2) */
-} AbCodewordSymbol;
+    uint8_t  dist_shift;     /* 1 = distribution-shift token (see GP-#28 ACA) */
+} NucleusPcmTokenSymbol;
 
-/* After abcodec_compress(), get the codeword sequence: */
-AbCodecStatus abcodec_get_last_codewords(AbCodewordSymbol* out, uint32_t* count_inout);
+/* After nucleus_pcm_encode(), get the codeword sequence: */
+NucleusPcmStatus nucleus_pcm_get_last_tokens(NucleusPcmTokenSymbol* out, uint32_t* count_inout);
 
 /* Encode codewords to hex for CodewordTagInput.bits:
-   codeword_bits_hex = hex encode of the packed codeword uint16 array.
-   This is what codewordTag(key, { bits: codeword_bits_hex, ... }) signs. */
-static char g_codeword_hex[AB_MAX_FRAME_BYTES * 5]; /* worst case */
+   token_bits_hex = hex encode of the packed codeword uint16 array.
+   This is what codewordTag(key, { bits: token_bits_hex, ... }) signs. */
+static char g_token_hex[NUCLEUS_MAX_FRAME_BYTES * 5]; /* worst case */
 
-void ab_encode_codewords_to_hex(const AbCodewordSymbol* syms, uint32_t n) {
+void nucleus_encode_tokens_to_hex(const NucleusPcmTokenSymbol* syms, uint32_t n) {
     static const char HEX[] = "0123456789abcdef";
-    char* p = g_codeword_hex;
-    for (uint32_t i = 0; i < n && (p - g_codeword_hex) < (int)sizeof(g_codeword_hex) - 5; i++) {
+    char* p = g_token_hex;
+    for (uint32_t i = 0; i < n && (p - g_token_hex) < (int)sizeof(g_token_hex) - 5; i++) {
         *p++ = HEX[(syms[i].codeword_bits >> 12) & 0xf];
         *p++ = HEX[(syms[i].codeword_bits >>  8) & 0xf];
         *p++ = HEX[(syms[i].codeword_bits >>  4) & 0xf];
         *p++ = HEX[ syms[i].codeword_bits        & 0xf];
     }
     *p = '\\0';
-    /* g_codeword_hex is the CodewordTagInput.bits value — send in AbRtosAttestation */
+    /* g_token_hex is the CodewordTagInput.bits value — send in NucleusPcmAttestation */
 }`,
   },
   {
-    id: "US11700013B2",
+    id: "GP-#02",
     claim: "§Claim 4: encoder and decoder colocated on the same node guarantees round-trip. Set CodewordAttestation.roundtrip = true only after calling the decoder and verifying byte-identical output — not on compress success alone.",
-    code: `/* US11700013B2 — verified round-trip attestation */
-static uint8_t g_roundtrip_buf[AB_MAX_FRAME_BYTES];
+    code: `/* GP-#02 — verified round-trip attestation */
+static uint8_t g_roundtrip_buf[NUCLEUS_MAX_FRAME_BYTES];
 
-bool ab_verify_roundtrip(const uint8_t* raw, size_t raw_len,
+bool nucleus_verify_roundtrip(const uint8_t* raw, size_t raw_len,
                           const uint8_t* compressed, size_t comp_len) {
-    size_t check_len = AB_MAX_FRAME_BYTES;
-    if (abcodec_decompress(compressed, comp_len,
-                           g_roundtrip_buf, &check_len) != AB_OK)
+    size_t check_len = NUCLEUS_MAX_FRAME_BYTES;
+    if (nucleus_pcm_decode(compressed, comp_len,
+                           g_roundtrip_buf, &check_len) != NUCLEUS_OK)
         return false;
     if (check_len != raw_len) return false;
     return (memcmp(raw, g_roundtrip_buf, raw_len) == 0);
 }
 
-/* In ab_encode_frame_with_attestation(): */
-AbCodecStatus rc = abcodec_compress(raw, raw_len, out, out_len);
-if (rc != AB_OK) return rc;
+/* In nucleus_encode_frame(): */
+NucleusPcmStatus rc = nucleus_pcm_encode(raw, raw_len, out, out_len);
+if (rc != NUCLEUS_OK) return rc;
 
-att->roundtrip = ab_verify_roundtrip(raw, raw_len, out, *out_len);
+att->roundtrip = nucleus_verify_roundtrip(raw, raw_len, out, *out_len);
 /* att->roundtrip = false → VeriGate cannot issue VERIFIED verdict for this frame */
 /* Do NOT skip this check even under timing pressure — a non-verified frame    */
 /* propagates into the CRTA chain and permanently downgrades session confidence */`,
   },
   {
-    id: "US12566548B2",
+    id: "GP-#05",
     claim: "§Claim 1: behavior codebook encodes structural patterns; data codebook encodes residuals. Both must be versioned independently. The attestation combines them into a single version fingerprint.",
-    code: `/* US12566548B2 — dual codebook versioning */
+    code: `/* GP-#05 — dual codebook versioning */
 typedef struct {
     char behavior_ver[65]; /* sha256 of behavior codebook weights */
     char data_ver[65];     /* sha256 of data codebook weights     */
     char combined_ver[65]; /* sha256(behavior_ver || data_ver) — single attestation field */
-} AbDualCodebookVersion;
+} NucleusDualCodebookVersion;
 
-static AbDualCodebookVersion g_codebook_vers;
+static NucleusDualCodebookVersion g_codebook_vers;
 
-void ab_compute_dual_codebook_version(
+void nucleus_compute_dual_codebook_version(
     const float* behavior_weights, uint32_t b_count,
     const float* data_weights,     uint32_t d_count)
 {
@@ -1302,7 +1301,7 @@ void ab_compute_dual_codebook_version(
     memcpy(concat + 64, g_codebook_vers.data_ver,     64);
     concat[128] = '\\0';
     sha256_hex((const uint8_t*)concat, 128, g_codebook_vers.combined_ver);
-    /* Send combined_ver in AbRtosAttestation.codebook_version */
+    /* Send combined_ver in NucleusPcmAttestation.codebook_version */
     /* Send behavior_ver + data_ver separately for audit trail */
 }
 
@@ -1310,25 +1309,25 @@ void ab_compute_dual_codebook_version(
    The version changes even if only one codebook changed — prevents version aliasing. */`,
   },
   {
-    id: "US11687241B2",
+    id: "GP-#28",
     claim: "§Claim 2: mismatch codewords are inserted (not error-returned) when a sourceblock has no close codebook match. This is a design feature, not a failure. VeriGate maps mismatch frames to CAVEATED automatically.",
-    code: `/* US11687241B2 — mismatch codeword tracking */
+    code: `/* GP-#28 — mismatch codeword tracking */
 typedef struct {
     uint32_t total_symbols;
     uint32_t mismatch_symbols;  /* codewords where patent's mismatch flag set */
     float    mismatch_ratio;    /* mismatch_symbols / total_symbols */
-} AbMismatchStats;
+} NucleusMismatchStats;
 
-static AbMismatchStats g_mismatch;
+static NucleusMismatchStats g_mismatch;
 
-/* Call after abcodec_compress() to get current frame's stats: */
-void abcodec_get_mismatch_stats(AbMismatchStats* out) {
+/* Call after nucleus_pcm_encode() to get current frame's stats: */
+void nucleus_get_mismatch_stats(NucleusMismatchStats* out) {
     *out = g_mismatch;
 }
 
 /* In the frame encode path — attach to attestation: */
-AbMismatchStats ms;
-abcodec_get_mismatch_stats(&ms);
+NucleusMismatchStats ms;
+nucleus_get_mismatch_stats(&ms);
 att->mismatch_count  = ms.mismatch_symbols;
 att->total_symbols   = ms.total_symbols;
 /* float att->mismatch_ratio = ms.mismatch_ratio; */
@@ -1341,15 +1340,15 @@ att->total_symbols   = ms.total_symbols;
    not fatal. The gateway need not inspect individual codewords. */`,
   },
   {
-    id: "US11422978B2",
-    claim: "§Claim 3: automatic model retraining updates the codebook in-place. The version must be re-derived under a mutex before the next frame — never use the old version for a frame encoded with new weights.",
-    code: `/* US11422978B2 — model retraining with version bump under mutex */
+    id: "GP-#01-codebook-retrain",
+    claim: "GP-#01 CRTA codebook governance: automatic codebook retraining updates the probability table in-place. The version must be re-derived under a mutex before the next frame — never use the old version for a frame encoded with new weights.",
+    code: `/* GP-#01 CRTA — codebook retrain with version bump under mutex */
 static char    g_codebook_version[65];   /* updated after each retrain */
 static bool    g_version_dirty = false;  /* set true after retrain, cleared after frame */
 extern SemaphoreHandle_t g_frame_mutex;  /* shared with frame encode task */
 
 /* Call from the retraining task — takes the frame mutex to block in-flight frames */
-void ab_on_retrain_complete(const float* new_weights, uint32_t count) {
+void nucleus_on_retrain_complete(const float* new_weights, uint32_t count) {
     /* Block until no frame is being encoded — retrain is a critical section */
     if (xSemaphoreTake(g_frame_mutex, portMAX_DELAY) != pdTRUE) return;
 
@@ -1361,7 +1360,7 @@ void ab_on_retrain_complete(const float* new_weights, uint32_t count) {
     sha256_hex((const uint8_t*)new_weights,
                count * sizeof(float),
                g_codebook_version);
-    g_version_dirty = true;   /* next AbRtosAttestation uses new version */
+    g_version_dirty = true;   /* next NucleusPcmAttestation uses new version */
 
     xSemaphoreGive(g_frame_mutex);
 }
@@ -1377,9 +1376,9 @@ if (xSemaphoreTake(g_frame_mutex, pdMS_TO_TICKS(10)) == pdTRUE) {
 }`,
   },
   {
-    id: "US20250291485A1",
+    id: "GP-#38",
     claim: "§Claim 1: full binary tree codebook constructed from sorted symbol probabilities. The sorted-probability property makes the entire codebook deterministic from the probability input alone — same probs always produce the same tree. Version derives from probs, not the serialized tree.",
-    code: `/* US20250291485A1 — deterministic binary tree codebook versioning */
+    code: `/* GP-#38 — deterministic binary tree codebook versioning */
 
 /* The key insight: because the codebook is a FULL binary tree built from
    sorted probabilities (per claim 1), the probability array IS the canonical
@@ -1389,7 +1388,7 @@ static float g_symbol_probs[256];    /* probability of each symbol (byte value) 
 static char  g_codebook_version[65]; /* derived from probs alone */
 
 /* Build the codebook and compute its version from the probability input: */
-void ab_build_binary_tree_codebook(const float* probs, uint32_t n) {
+void nucleus_build_codebook(const float* probs, uint32_t n) {
     /* 1. Sort probabilities descending (claim requirement) */
     /* 2. Build Huffman tree — O(n log n), deterministic from sorted input */
     /* 3. Assign codewords — O(n), same input always produces same codes */
@@ -1409,8 +1408,8 @@ void ab_build_binary_tree_codebook(const float* probs, uint32_t n) {
 }
 
 /* When the probability distribution shifts (new telemetry patterns):
-   call ab_build_binary_tree_codebook() with updated probs.
-   g_codebook_version changes automatically. Call ab_on_retrain_complete()
+   call nucleus_build_codebook() with updated probs.
+   g_codebook_version changes automatically. Call nucleus_on_retrain_complete()
    to propagate to the frame encode task under the mutex. */`,
   },
 ];
@@ -1435,19 +1434,19 @@ const LADDER: Rung[] = [
     what:
       "The Nucleus codec compresses telemetry 4× before transmission. The decoder reconstructs the original payload. No hash, no codec identity tag, no temporal binding travels alongside the compressed stream. A receiver cannot distinguish an authentic stream from a replayed or modified one.",
     gate: "None — VeriGate rejects unattested payloads before any check runs.",
-    patents: ["US11232076B2", "US11700013B2"],
+    patents: ["GP-#01", "GP-#02"],
     honest:
       "4× compression is real and patent-backed. Chain-of-custody is completely absent. The integration testbed's surrogate codec mirrors this gap before any scenario is run.",
     rtosImpact:
-      "FreeRTOS does not change L0's gap. It does, however, surface three portability issues in the reference abcodec.cpp that must be fixed before any subsequent stage can run on-target: malloc() in abcodec_init(), printf() in the compress path, and non-reentrant strtok() in the decompress path. See §5 for exact line references and fixes.",
+      "FreeRTOS does not change L0's gap. It does, however, surface three portability issues in the reference nucleus_pcm.cpp that must be fixed before any subsequent stage can run on-target: malloc() in nucleus_pcm_init(), printf() in the compress path, and non-reentrant strtok() in the decompress path. See §5 for exact line references and fixes.",
   },
   {
     stage: "L1",
     title: "Lossless mode audit — qualify the codec path before adding anything",
     what:
-      "Determine which Nucleus codec configurations produce a deterministic, byte-identical round-trip. VQ-VAE (US12199643B1) and the distributed NN encoder (US12375101B1) are ineligible — they have design-level reconstruction error. The sourceblock→codeword core (US11232076B2, US11700013B2) is the eligible path. Run with the same compiler flags as the RTOS target.",
+      "Determine which Nucleus codec configurations produce a deterministic, byte-identical round-trip. VQ-VAE (GP-#06) and the distributed NN encoder (GP-#06) are ineligible — they have design-level reconstruction error. The sourceblock→codeword core (GP-#01, GP-#02) is the eligible path. Run with the same compiler flags as the RTOS target.",
     gate: "Pre-condition. All subsequent stages are invalid if this fails.",
-    patents: ["US11232076B2", "US11700013B2", "US12566548B2"],
+    patents: ["GP-#01", "GP-#02", "GP-#05"],
     code: `// ── L1: Lossless audit ── runs on the BUILD HOST, not on the FreeRTOS device ──
 // Cross-compile with the same -march/-mfpu/-mfloat-abi as the RTOS target.
 // FP rounding at -O2 on x86 may differ from -Os on Cortex-M4 — both must pass.
@@ -1460,14 +1459,14 @@ function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
   return true;
 }
 
-// AB_MAX_FRAME_BYTES = 4096. Do NOT audit with larger frames — abcodec_compress()
-// returns AB_ERR_OVERFLOW for in_len > 4096 without compressing anything.
+// NUCLEUS_MAX_FRAME_BYTES = 4096. Do NOT audit with larger frames — nucleus_pcm_encode()
+// returns NUCLEUS_ERR_OVERFLOW for in_len > 4096 without compressing anything.
 async function losslessAudit(vectors: { id: string; raw: Uint8Array }[]): Promise<void> {
   for (const v of vectors) {
-    if (v.raw.length > 4096) throw new Error(\`vector \${v.id} exceeds AB_MAX_FRAME_BYTES\`);
+    if (v.raw.length > 4096) throw new Error(\`vector \${v.id} exceeds NUCLEUS_MAX_FRAME_BYTES\`);
 
-    const compressed   = abcodec_compress(v.raw);
-    const decompressed = abcodec_decompress(compressed);
+    const compressed   = nucleus_pcm_encode(v.raw);
+    const decompressed = nucleus_pcm_decode(compressed);
 
     if (!bytesEqual(v.raw, decompressed)) {
       console.error("LOSSLESS AUDIT FAIL", {
@@ -1491,13 +1490,13 @@ async function losslessAudit(vectors: { id: string; raw: Uint8Array }[]): Promis
     stage: "L2",
     title: "Codec identity + PayloadEnvelope — the wire format VeriGate actually reads",
     what:
-      "VeriGate reads a PayloadEnvelope. The PayloadEnvelope is constructed at the GATEWAY — not on the FreeRTOS device. The device sends AbRtosAttestation containing the codebookVersion (computed once at init, not per frame). The codebook.id must match a string registered in VIDEO_LOSSLESS_CODECS and VerifierConfig.codebooks.",
+      "VeriGate reads a PayloadEnvelope. The PayloadEnvelope is constructed at the GATEWAY — not on the FreeRTOS device. The device sends NucleusPcmAttestation containing the codebookVersion (computed once at init, not per frame). The codebook.id must match a string registered in VIDEO_LOSSLESS_CODECS and VerifierConfig.codebooks.",
     gate: "Evidence family A — Codec lossless allowlist gate, plus schema validation.",
-    patents: ["US11700013B2", "US12566548B2", "US11422978B2"],
+    patents: ["GP-#02", "GP-#05", "GP-#01"],
     prereqNote:
-      "VeriGate-side: add 'abcodec-sourceblock' to VIDEO_LOSSLESS_CODECS in verigate-contract/src/schemas.ts AND to VerifierConfig.codebooks. Rebuild the verifier after this change.",
+      "VeriGate-side: add 'nucleus-pcm-sourceblock' to VIDEO_LOSSLESS_CODECS in verigate-contract/src/schemas.ts AND to VerifierConfig.codebooks. Rebuild the verifier after this change.",
     code: `// ── L2: PayloadEnvelope built at the GATEWAY (TypeScript) ───────────────────
-// The FreeRTOS device sends: compressed bytes + AbRtosAttestation struct.
+// The FreeRTOS device sends: compressed bytes + NucleusPcmAttestation struct.
 // The gateway builds the PayloadEnvelope — nothing here runs on the RTOS.
 
 import type { PayloadEnvelope } from "@workspace/verigate-contract";
@@ -1506,14 +1505,14 @@ import type { PayloadEnvelope } from "@workspace/verigate-contract";
 // the codebook weights). Computed once at init — NOT per-frame (SHA-256 over 16 KB
 // weights ~2–5 ms on Cortex-M4 at 168 MHz — far too slow for the encode loop).
 function gatewayBuildEnvelope(
-  rtos: AbRtosAttestation,
+  rtos: NucleusPcmAttestation,
   decodedFields: Record<string, unknown>,
   schemaId: string,
 ): PayloadEnvelope {
   return {
     payloadId:    rtos.frameId,
     codebook: {
-      id:         "abcodec-sourceblock",       // MUST match VerifierConfig key
+      id:         "nucleus-pcm-sourceblock",       // MUST match VerifierConfig key
       version:    rtos.codebookVersion,        // hex; computed at device init
       sourceNode: rtos.sourceNode,
     },
@@ -1526,21 +1525,21 @@ function gatewayBuildEnvelope(
     honest:
       "codebookVersion is trusted from the device. VeriGate confirms it is a registered version but cannot verify the codebook bytes were used. That trust boundary is closed by the CRTA key at L5.",
     rtosImpact:
-      "For dual codebooks (US12566548B2), send combined_ver from AbDualCodebookVersion.combined_ver in AbRtosAttestation.codebook_version. The gateway uses it as PayloadEnvelope.codebook.version. See the §2 patent implementation for the exact derivation.",
+      "For dual codebooks (GP-#05), send combined_ver from NucleusDualCodebookVersion.combined_ver in NucleusPcmAttestation.codebook_version. The gateway uses it as PayloadEnvelope.codebook.version. See the §2 patent implementation for the exact derivation.",
   },
   {
     stage: "L3",
     title: "Content anchor — SHA-256 of raw decoded bytes, computed in C on-device",
     what:
-      "The content anchor (evidence family C) binds a SHA-256 hash of the uncompressed source bytes to every frame. Computed in C on the FreeRTOS device BEFORE abcodec_compress() is called. The gateway copies it into CodewordAttestation.sha256. VeriGate re-derives the hash from the decoded data field and compares — any post-encode corruption is a hard rejection.",
+      "The content anchor (evidence family C) binds a SHA-256 hash of the uncompressed source bytes to every frame. Computed in C on the FreeRTOS device BEFORE nucleus_pcm_encode() is called. The gateway copies it into CodewordAttestation.sha256. VeriGate re-derives the hash from the decoded data field and compares — any post-encode corruption is a hard rejection.",
     gate: "Evidence family C — Content anchor.",
-    patents: ["US11232076B2", "US11700013B2"],
+    patents: ["GP-#01", "GP-#02"],
     code: `// ── L3: SHA-256 anchor computed in C on the FreeRTOS device ────────────────
 // sha256bytes() from @workspace/verigate-contract is TypeScript — does NOT exist
 // in C. Use a freestanding SHA-256:
 //   mbedtls/sha256.h  (in most FreeRTOS+TCP projects)
 //   wolfssl/sha256.h  (if wolfSSL already linked)
-//   abgate_sha256()   (if abgate module already in the project)
+//   nucleus_sha256()   (if abgate module already in the project)
 
 #include "mbedtls/sha256.h"
 
@@ -1563,8 +1562,8 @@ static void sha256_hex(const uint8_t* data, size_t len, char out_hex[65]) {
 }
 
 /* Hash BEFORE compress — this is the anchor: */
-void ab_fill_content_anchor(const uint8_t* raw, size_t raw_len,
-                             AbRtosAttestation* att) {
+void nucleus_fill_content_anchor(const uint8_t* raw, size_t raw_len,
+                             NucleusPcmAttestation* att) {
     sha256_hex(raw, raw_len, att->raw_sha256);
     att->raw_byte_len = (uint32_t)raw_len;
 }
@@ -1579,19 +1578,19 @@ void ab_fill_content_anchor(const uint8_t* raw, size_t raw_len,
   },
   {
     stage: "L4",
-    title: "Merkle chunking — per-chunk integrity aligned with AB_MAX_FRAME_BYTES",
+    title: "Merkle chunking — per-chunk integrity aligned with NUCLEUS_MAX_FRAME_BYTES",
     what:
-      "For video GOPs and multi-channel batches, split the compressed payload into Merkle chunks. AB_MAX_FRAME_BYTES = 4096 bytes is the natural chunk size — one abcodec_compress() call produces one chunk. The ring buffer (AB_RING_BUF_SIZE = 8192) holds at most 2 chunks before wrapping. chunk_size_bytes (not chunk_size) is the exact field the gate reads.",
+      "For video GOPs and multi-channel batches, split the compressed payload into Merkle chunks. NUCLEUS_MAX_FRAME_BYTES = 4096 bytes is the natural chunk size — one nucleus_pcm_encode() call produces one chunk. The ring buffer (NUCLEUS_RING_BUF_SIZE = 8192) holds at most 2 chunks before wrapping. chunk_size_bytes (not chunk_size) is the exact field the gate reads.",
     gate: "Evidence family B — Merkle geometry (chunk count × chunk_size_bytes validated).",
-    patents: ["US11700013B2", "US12566548B2"],
+    patents: ["GP-#02", "GP-#05"],
     code: `// ── L4: Merkle root at the GATEWAY over compressed chunks ───────────────────
-// Each chunk = output of one abcodec_compress() call (≤ AB_MAX_FRAME_BYTES = 4096).
+// Each chunk = output of one nucleus_pcm_encode() call (≤ NUCLEUS_MAX_FRAME_BYTES = 4096).
 // The FreeRTOS device sends each compressed chunk separately.
 // The gateway accumulates chunks for a GOP and builds the Merkle root.
 
 import { sha256bytes, bytesToHex, sha256hex } from "@workspace/verigate-contract";
 
-const CHUNK_SIZE_BYTES = 4096;  // matches AB_MAX_FRAME_BYTES exactly
+const CHUNK_SIZE_BYTES = 4096;  // matches NUCLEUS_MAX_FRAME_BYTES exactly
 
 function chunkHash(chunk: Uint8Array): string {
   return sha256hex(bytesToHex(chunk));   // sha256hex takes string, not Uint8Array
@@ -1620,46 +1619,46 @@ function buildMerkle(compressedChunks: Uint8Array[]) {
 }
 
 // ── RTOS-side constraint: ring buffer flush discipline ────────────────────────
-// AB_RING_BUF_SIZE = 8192 bytes = 2 frames maximum before wrap.
-// The device MUST call abcodec_flush() and transmit before encoding the next frame.
+// NUCLEUS_RING_BUF_SIZE = 8192 bytes = 2 frames maximum before wrap.
+// The device MUST call nucleus_pcm_flush() and transmit before encoding the next frame.
 // If two frames back-to-back without flush: older data silently overwritten.
 // This sets minimum link throughput = one compress+flush+transmit cycle per frame.`,
     honest:
       "Merkle chunking localises corruption to a specific chunk. It does NOT prove temporal ordering — chunks from different sessions can be assembled into a valid Merkle tree without the CRTA chain at L5.",
     rtosImpact:
-      "For video GOP Merkle: collect one compressed chunk per abcodec_compress() call. The gateway accumulates them for a full GOP (e.g., 30 frames) and builds the Merkle root. The device need not know the GOP boundary — it just sends each compressed chunk with its frame sequence number.",
+      "For video GOP Merkle: collect one compressed chunk per nucleus_pcm_encode() call. The gateway accumulates them for a full GOP (e.g., 30 frames) and builds the Merkle root. The device need not know the GOP boundary — it just sends each compressed chunk with its frame sequence number.",
   },
   {
     stage: "L5",
     title: "CRTA temporal chain + full PayloadEnvelope — complete integration",
     what:
-      "The FreeRTOS device computes all CRTA input fields in C and sends them in AbRtosAttestation. The gateway calls codewordTag() (HMAC-SHA256, keyed) and assembles the full PayloadEnvelope for verifyPayload(). The device never holds the HMAC key. canonicalize() must be used — JSON.stringify() is not deterministic across key order.",
+      "The FreeRTOS device computes all CRTA input fields in C and sends them in NucleusPcmAttestation. The gateway calls codewordTag() (HMAC-SHA256, keyed) and assembles the full PayloadEnvelope for verifyPayload(). The device never holds the HMAC key. canonicalize() must be used — JSON.stringify() is not deterministic across key order.",
     gate: "Evidence families D + E — pHash temporal chain + CRTA frame chain.",
-    patents: ["US11232076B2", "US11700013B2"],
+    patents: ["GP-#01", "GP-#02"],
     prereqNote:
       "CRTA key (32-byte hex) provisioned to the GATEWAY only — the FreeRTOS device never holds it. Key rotation per-session is sufficient.",
-    code: `// ── L5A: FreeRTOS device (C) — fill AbRtosAttestation per frame ─────────────
+    code: `// ── L5A: FreeRTOS device (C) — fill NucleusPcmAttestation per frame ─────────────
 #include "FreeRTOS.h"
 #include "semphr.h"
 
 extern SemaphoreHandle_t g_frame_mutex;
 static uint64_t g_prev_phash = 0u;   /* persists across task calls; reset on restart */
 
-AbCodecStatus ab_encode_frame_with_attestation(
+NucleusPcmStatus nucleus_encode_frame(
     const uint8_t* raw, size_t raw_len,
     uint8_t* out, size_t* out_len,
-    AbRtosAttestation* att)
+    NucleusPcmAttestation* att)
 {
     /* Hash and pHash BEFORE compress — content anchor and temporal chain */
-    sha256_hex(raw, raw_len, att->raw_sha256);      /* US11700013B2 §claim 4 */
+    sha256_hex(raw, raw_len, att->raw_sha256);      /* GP-#02 §claim 4 */
     att->phash      = phash_compute(raw, raw_len);  /* 64-bit dHash uint64 */
     att->phash_prev = g_prev_phash;
 
-    /* frame_index under mutex — US11232076B2 §claim 1 sequence integrity */
+    /* frame_index under mutex — GP-#01 §claim 1 sequence integrity */
     if (xSemaphoreTake(g_frame_mutex, pdMS_TO_TICKS(10)) != pdTRUE)
-        return AB_ERR_TIMEOUT;
+        return NUCLEUS_ERR_TIMEOUT;
     att->frame_index++;
-    /* Check for version update from retrain (US11422978B2) */
+    /* Check for version update from retrain (GP-#01) */
     if (g_version_dirty) {
         strncpy(att->codebook_version, g_codebook_version, 64);
         g_version_dirty = false;
@@ -1670,12 +1669,12 @@ AbCodecStatus ab_encode_frame_with_attestation(
     att->pts_us = ((uint64_t)xTaskGetTickCount() * 1000000ULL) / configTICK_RATE_HZ;
 
     /* Compress */
-    AbCodecStatus rc = abcodec_compress(raw, raw_len, out, out_len);
-    if (rc != AB_OK) return rc;
+    NucleusPcmStatus rc = nucleus_pcm_encode(raw, raw_len, out, out_len);
+    if (rc != NUCLEUS_OK) return rc;
 
-    att->roundtrip  = ab_verify_roundtrip(raw, raw_len, out, *out_len); /* US11700013B2 */
+    att->roundtrip  = nucleus_verify_roundtrip(raw, raw_len, out, *out_len); /* GP-#02 */
     g_prev_phash    = att->phash;   /* store for next frame's phash_prev */
-    return AB_OK;
+    return NUCLEUS_OK;
 }
 
 // ── L5B: Gateway (TypeScript) — CRTA tag + full PayloadEnvelope ──────────────
@@ -1688,7 +1687,7 @@ import { verifyPayload } from "@workspace/verigate-edge";
 let gatewayPrevTag: string | undefined;
 
 function processRtosFrame(
-  rtos: AbRtosAttestation,
+  rtos: NucleusPcmAttestation,
   compressedChunks: Uint8Array[],
   sharedKeyHex: string,  /* 32-byte hex — GATEWAY only, never on-device */
   schemaId: string,
@@ -1698,9 +1697,9 @@ function processRtosFrame(
 
   /* CRTA chain — gateway owns this; device sends raw input fields only */
   const tag = codewordTag(sharedKeyHex, {
-    codebookId:      "abcodec-sourceblock",
+    codebookId:      "nucleus-pcm-sourceblock",
     codebookVersion: rtos.codebookVersion,
-    bits:            compressedHex,      /* US11232076B2: codeword bits hex */
+    bits:            compressedHex,      /* GP-#01: codeword bits hex */
     sequence:        rtos.frameIndex,
     prevTag:         gatewayPrevTag,     /* undefined on frame 0 */
   } satisfies CodewordTagInput);
@@ -1716,7 +1715,7 @@ function processRtosFrame(
     stream_id:       rtos.streamId,
     frame_index:     rtos.frameIndex,
     pts_us:          Number(rtos.ptsUs),   /* 1 ms resolution at 1000 Hz tick */
-    codec:           "abcodec-sourceblock",
+    codec:           "nucleus-pcm-sourceblock",
     is_keyframe:     rtos.frameIndex % 30 === 0,
     gop_index:       Math.floor(rtos.frameIndex / 30),
     gop_merkle_root: merkle.merkle_root,
@@ -1726,13 +1725,13 @@ function processRtosFrame(
 
   const envelope: PayloadEnvelope = {
     payloadId: rtos.frameId,
-    codebook:  { id: "abcodec-sourceblock", version: rtos.codebookVersion, sourceNode: rtos.sourceNode },
+    codebook:  { id: "nucleus-pcm-sourceblock", version: rtos.codebookVersion, sourceNode: rtos.sourceNode },
     schemaId,
     decodedAt: new Date().toISOString(),
     data:      { ...decodedFields, video_anchor: anchor },
     decodedBytes: rtos.rawByteLen,
     codeword: {
-      tag, codebookId: "abcodec-sourceblock", codebookVersion: rtos.codebookVersion,
+      tag, codebookId: "nucleus-pcm-sourceblock", codebookVersion: rtos.codebookVersion,
       sha256: rtos.rawSha256, sequence: rtos.frameIndex, roundtrip: rtos.roundtrip,
     },
   };
@@ -1939,8 +1938,8 @@ export default function VerigatePcm() {
               {
                 icon: <KeyRound className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />,
                 title: "VeriGate-side: Register the Nucleus codec string",
-                body: `In verigate-contract/src/schemas.ts, add "abcodec-sourceblock" to VIDEO_LOSSLESS_CODECS.
-In VerifierConfig.codebooks, add: { "abcodec-sourceblock": { versions: ["*"] } }.
+                body: `In verigate-contract/src/schemas.ts, add "nucleus-pcm-sourceblock" to VIDEO_LOSSLESS_CODECS.
+In VerifierConfig.codebooks, add: { "nucleus-pcm-sourceblock": { versions: ["*"] } }.
 Rebuild and redeploy the verifier after this change.`,
               },
               {
@@ -1955,19 +1954,19 @@ Rebuild and redeploy the verifier after this change.`,
               },
               {
                 icon: <Cpu className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />,
-                title: "FreeRTOS-side: Fix three portability blockers in abcodec.cpp before any stage",
-                body: `1. abcodec_init() calls malloc() (line ~152) → fails with configSUPPORT_DYNAMIC_ALLOCATION=0.
-     Fix: static float g_model_weights_buf[AB_MAX_MODEL_WEIGHTS];
-  2. abcodec_compress() calls printf() in hot path (line ~175) → blocked in most RTOS configs.
-     Fix: #ifdef ABCODEC_DEBUG gate or vLoggingPrintf().
-  3. abcodec_decompress() calls strtok() (line ~198) → non-reentrant under preemptive scheduling.
+                title: "FreeRTOS-side: Fix three portability blockers in nucleus_pcm.cpp before any stage",
+                body: `1. nucleus_pcm_init() calls malloc() (line ~152) → fails with configSUPPORT_DYNAMIC_ALLOCATION=0.
+     Fix: static float g_model_weights_buf[NUCLEUS_MAX_WEIGHTS];
+  2. nucleus_pcm_encode() calls printf() in hot path (line ~175) → blocked in most RTOS configs.
+     Fix: #ifdef NUCLEUS_PCM_DEBUG gate or vLoggingPrintf().
+  3. nucleus_pcm_decode() calls strtok() (line ~198) → non-reentrant under preemptive scheduling.
      Fix: strtok_r(meta_buf, ":", &save_ptr)`,
               },
               {
                 icon: <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />,
                 title: "PCM Nucleus path boundary — PCM-XVI / PCM-XVIII / PCM-XIX are the LOSSY path",
                 body: `PCM-XVI (Quaternion VQ-VAE on S³, GP-#35) is lossy by design — geodesic quantisation
-  introduces reconstruction error exactly like US12199643B1 (VQ-VAE). It is NOT
+  introduces reconstruction error exactly like GP-#06 (VQ-VAE). It is NOT
   eligible for VIDEO_LOSSLESS_CODECS. Do NOT register it as a lossless codec.
 
 PCM-XVIII (Temporal Residual PCM, GP-#38) operates on inter-frame residuals.
@@ -2000,7 +1999,7 @@ Rotor CRTA (GP-#37) is wired into the Nucleus C2 encode path (rotorCrtaTag field
           <SectionLabel n="1" title="Architecture boundary — what runs where" />
           <p className="text-sm text-muted-foreground leading-relaxed">
             The TypeScript in L2–L5 does NOT run on the FreeRTOS device. The device runs C.
-            The gateway runs TypeScript. They communicate over the link via AbRtosAttestation.
+            The gateway runs TypeScript. They communicate over the link via NucleusPcmAttestation.
           </p>
           <div className="grid md:grid-cols-2 gap-3">
             <div className="rounded border border-violet-500/30 bg-violet-900/10 p-4 space-y-3">
@@ -2010,14 +2009,14 @@ Rotor CRTA (GP-#37) is wired into the Nucleus C2 encode path (rotorCrtaTag field
               </div>
               <ul className="space-y-1.5 text-xs font-mono text-violet-200/80">
                 {[
-                  "abcodec_compress() / abcodec_decompress()",
+                  "nucleus_pcm_encode() / nucleus_pcm_decode()",
                   "SHA-256 of raw bytes (mbedTLS/wolfSSL/abgate)",
                   "pHash computation (uint64, before compress)",
                   "frame_index increment (under xSemaphoreTake)",
                   "pts_us = (xTaskGetTickCount()*1e6)/configTICK_RATE_HZ",
                   "codebookVersion (sha256 of weights, computed at init)",
-                  "Mismatch stats, roundtrip verify (US11700013B2)",
-                  "Send: compressed bytes + AbRtosAttestation struct",
+                  "Mismatch stats, roundtrip verify (GP-#02)",
+                  "Send: compressed bytes + NucleusPcmAttestation struct",
                 ].map(s => <li key={s} className="flex gap-1.5"><span className="text-violet-500">→</span>{s}</li>)}
               </ul>
             </div>
@@ -2028,7 +2027,7 @@ Rotor CRTA (GP-#37) is wired into the Nucleus C2 encode path (rotorCrtaTag field
               </div>
               <ul className="space-y-1.5 text-xs font-mono text-primary/80">
                 {[
-                  "Build PayloadEnvelope from AbRtosAttestation",
+                  "Build PayloadEnvelope from NucleusPcmAttestation",
                   "codewordTag(sharedKeyHex, input) — HMAC-SHA256",
                   "canonicalize() for deterministic CRTA serialisation",
                   "phash uint64 → 16-char hex string conversion",
@@ -2040,7 +2039,7 @@ Rotor CRTA (GP-#37) is wired into the Nucleus C2 encode path (rotorCrtaTag field
               </ul>
             </div>
           </div>
-          <CodePane>{`/* ── AbRtosAttestation — the C struct crossing the link boundary ─────────────
+          <CodePane>{`/* ── NucleusPcmAttestation — the C struct crossing the link boundary ─────────────
    The FreeRTOS device fills this and transmits it alongside the compressed payload.
    The gateway deserialises it and builds PayloadEnvelope + VideoFrameAnchorV1.
    Packed to avoid ABI padding surprises across different compiler toolchains. */
@@ -2058,10 +2057,10 @@ typedef struct {
     uint64_t phash_prev;           /* previous frame's phash — static on device */
     char     codebook_version[65]; /* sha256 of active codebook weights, at init */
     uint32_t raw_byte_len;         /* uncompressed source length for this frame */
-    uint32_t mismatch_count;       /* US11687241B2: mismatch codewords in frame */
+    uint32_t mismatch_count;       /* GP-#28: mismatch codewords in frame */
     uint32_t total_symbols;        /* total codewords in frame */
-    bool     roundtrip;            /* US11700013B2: encoder verified own decode */
-} AbRtosAttestation;
+    bool     roundtrip;            /* GP-#02: encoder verified own decode */
+} NucleusPcmAttestation;
 #pragma pack(pop)`}</CodePane>
         </Article>
 
@@ -2131,9 +2130,9 @@ typedef struct {
           <SectionLabel n="4" title="Gap analysis — five evidence families, all currently absent" />
           <div className="grid gap-3">
             {[
-              { family: "A — Codec lossless allowlist", stage: "L2", detail: "PayloadEnvelope.codebook.id must be registered in VIDEO_LOSSLESS_CODECS. Gateway assembles from AbRtosAttestation." },
+              { family: "A — Codec lossless allowlist", stage: "L2", detail: "PayloadEnvelope.codebook.id must be registered in VIDEO_LOSSLESS_CODECS. Gateway assembles from NucleusPcmAttestation." },
               { family: "C — Content anchor (sha256)", stage: "L3", detail: "SHA-256 of raw bytes computed on-device in C before compress. Gateway copies into CodewordAttestation.sha256." },
-              { family: "B — Merkle geometry", stage: "L4", detail: "Gateway builds Merkle root over chunks (one chunk per abcodec_compress() call ≤ AB_MAX_FRAME_BYTES)." },
+              { family: "B — Merkle geometry", stage: "L4", detail: "Gateway builds Merkle root over chunks (one chunk per nucleus_pcm_encode() call ≤ NUCLEUS_MAX_FRAME_BYTES)." },
               { family: "D — pHash temporal chain", stage: "L5", detail: "Device computes pHash (uint64) per frame. Gateway converts to 16-char hex. Hamming: 0–25 verified, 26–45 caveated, >45 rejected." },
               { family: "E — CRTA temporal frame chain", stage: "L5", detail: "Gateway calls codewordTag(sharedKey, input) using canonicalize(). Device sends raw input fields only — never holds the key." },
             ].map((row) => (
@@ -2173,9 +2172,9 @@ typedef struct {
                   <p className="text-[14px] text-muted-foreground leading-relaxed">{rung.what}</p>
                   <div className="flex flex-wrap gap-2 text-xs font-mono">
                     <span className="border border-border/60 px-2 py-0.5 rounded text-muted-foreground/85 uppercase tracking-widest">{rung.gate}</span>
-                    {rung.patents.map((id) => (
-                      <a key={id} href={`https://patents.google.com/patent/${id}`} target="_blank" rel="noreferrer"
-                        className="border border-primary/20 bg-primary/5 px-2 py-0.5 rounded text-primary hover:text-primary/80 uppercase tracking-widest">{id}</a>
+                    {rung.patents.map((id, pi) => (
+                      <span key={`${rung.stage}-patent-${pi}`}
+                        className="border border-primary/20 bg-primary/5 px-2 py-0.5 rounded text-primary/85 uppercase tracking-widest">{id}</span>
                     ))}
                   </div>
                   {rung.prereqNote && <InfoBox><strong>VeriGate-side required: </strong>{rung.prereqNote}</InfoBox>}
@@ -2196,25 +2195,25 @@ typedef struct {
 
         {/* ── §6 FreeRTOS portability fixes ─────────────────────────────────── */}
         <Article>
-          <SectionLabel n="6" title="FreeRTOS portability fixes — three must-fix items in abcodec.cpp" />
+          <SectionLabel n="6" title="FreeRTOS portability fixes — three must-fix items in nucleus_pcm.cpp" />
           <div className="space-y-4">
             {[
               {
                 title: "Fix 1: Replace malloc() with static weight buffer [line ~152]",
                 problem: `g_model_weights = (float*)malloc(g_weight_count * sizeof(float));
-// → AB_ERR_NO_MEM when configSUPPORT_DYNAMIC_ALLOCATION=0
+// → NUCLEUS_ERR_NO_MEM when configSUPPORT_DYNAMIC_ALLOCATION=0
 // → heap fragmentation under long-running operation even with dynamic alloc`,
-                fix: `static float g_model_weights_buf[AB_MAX_MODEL_WEIGHTS];
+                fix: `static float g_model_weights_buf[NUCLEUS_MAX_WEIGHTS];
 
-AbCodecStatus abcodec_init(const AbCodecConfig* cfg) {
-    if (!cfg || !cfg->model_weights) return AB_ERR_NULL_PTR;
-    if (cfg->model_weight_count > AB_MAX_MODEL_WEIGHTS) return AB_ERR_OVERFLOW;
+NucleusPcmStatus nucleus_pcm_init(const NucleusPcmConfig* cfg) {
+    if (!cfg || !cfg->model_weights) return NUCLEUS_ERR_NULL_PTR;
+    if (cfg->model_weight_count > NUCLEUS_MAX_WEIGHTS) return NUCLEUS_ERR_OVERFLOW;
     g_weight_count  = cfg->model_weight_count;
     g_model_weights = g_model_weights_buf;          /* no malloc */
     memcpy(g_model_weights, cfg->model_weights, g_weight_count * sizeof(float));
     /* ... rest unchanged ... */
 }
-void abcodec_reset(void) {
+void nucleus_pcm_reset(void) {
     g_model_weights = NULL;   /* don't free static buffer */
     memset(&g_ctx, 0, sizeof(g_ctx));
     g_ring_head = g_ring_tail = 0;
@@ -2222,16 +2221,16 @@ void abcodec_reset(void) {
               },
               {
                 title: "Fix 2: Remove printf() from compress hot path [line ~175]",
-                problem: `printf("[abcodec] compress: %zu bytes in\\n", in_len);
+                problem: `printf("[nucleus_pcm] compress: %zu bytes in\\n", in_len);
 // → blocked on RTOS without UART stdout; holds stdio mutex non-deterministically`,
-                fix: `/* In abcodec.h — default off, enable with -DABCODEC_DEBUG */
-#ifndef ABCODEC_DEBUG
-  #define ABCODEC_LOG(fmt, ...) ((void)0)
+                fix: `/* In nucleus_pcm.h — default off, enable with -DNUCLEUS_PCM_DEBUG */
+#ifndef NUCLEUS_PCM_DEBUG
+  #define NUCLEUS_PCM_LOG(fmt, ...) ((void)0)
 #else
-  #define ABCODEC_LOG(fmt, ...) vLoggingPrintf(fmt, ##__VA_ARGS__)
+  #define NUCLEUS_PCM_LOG(fmt, ...) vLoggingPrintf(fmt, ##__VA_ARGS__)
 #endif
 /* Replace printf() call with: */
-ABCODEC_LOG("[abcodec] compress: %zu bytes in\\n", in_len);`,
+NUCLEUS_PCM_LOG("[nucleus_pcm] compress: %zu bytes in\\n", in_len);`,
               },
               {
                 title: "Fix 3: Replace strtok() with strtok_r() [line ~198]",
@@ -2267,7 +2266,7 @@ const { receipt, timing } = verifyPayload(envelope);
 console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\${c.name}=\${c.verdict}\`));
 
 // Common first-run failure modes:
-// "rejected" + "codec_allowlist"  → "abcodec-sourceblock" not in VIDEO_LOSSLESS_CODECS
+// "rejected" + "codec_allowlist"  → "nucleus-pcm-sourceblock" not in VIDEO_LOSSLESS_CODECS
 // "rejected" + "sha256_anchor"    → sha256 computed after compress, not before
 // "rejected" + "crta_tag"         → JSON.stringify used instead of canonicalize()
 //                                    OR wrong CRTA key on one side
@@ -2275,8 +2274,8 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
 //                                    OR pHash algorithm mismatch between device and gateway
 // "caveated" + "merkle_geometry"  → "chunk_size" not "chunk_size_bytes"
 // "caveated" + "timestamp_order"  → pts_us not monotonic (uint32 tick wraps at ~49 days)
-// "caveated" + "mismatch_ratio"   → US11687241B2 mismatch codewords detected (by design)
-// all checks missing              → abcodec.cpp malloc/printf/strtok not fixed;
+// "caveated" + "mismatch_ratio"   → GP-#28 mismatch codewords detected (by design)
+// all checks missing              → nucleus_pcm.cpp malloc/printf/strtok not fixed;
 //                                   RTOS task faulting before gateway receives attestation`}</CodePane>
 
           <div className="flex flex-wrap gap-3 pt-2">
@@ -2307,16 +2306,16 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
           <SectionLabel n="8" title="Engineer checklist — before declaring a stage complete" />
           <div className="space-y-2">
             {[
-              { stage: "Pre", rtos: true, check: "malloc() removed from abcodec_init(). Verify: nm abcodec.o | grep ' U malloc' → no output." },
-              { stage: "Pre", rtos: true, check: "printf() removed or gated. Verify: compress path has no blocking calls under -DABCODEC_DEBUG=0 build." },
+              { stage: "Pre", rtos: true, check: "malloc() removed from nucleus_pcm_init(). Verify: nm nucleus_pcm.o | grep ' U malloc' → no output." },
+              { stage: "Pre", rtos: true, check: "printf() removed or gated. Verify: compress path has no blocking calls under -DNUCLEUS_PCM_DEBUG=0 build." },
               { stage: "Pre", rtos: true, check: "strtok() replaced with strtok_r(). Verify: two concurrent decoder tasks with identical inputs complete without corruption." },
               { stage: "L1", rtos: false, check: "Audit binary compiled with same -march/-mfpu/-mfloat-abi/-O as RTOS target. A codec lossless on x86-O2 may fail on Cortex-M4-Os." },
               { stage: "L1", rtos: false, check: "≥1000 vectors: all-zero, max-entropy, boundary values (4095 bytes, 4096 bytes). Zero failures accepted." },
-              { stage: "L2", rtos: false, check: `"abcodec-sourceblock" in VIDEO_LOSSLESS_CODECS AND VerifierConfig.codebooks. Rebuild verifier. Confirm: verifyPayload does not reject on codec_allowlist.` },
+              { stage: "L2", rtos: false, check: `"nucleus-pcm-sourceblock" in VIDEO_LOSSLESS_CODECS AND VerifierConfig.codebooks. Rebuild verifier. Confirm: verifyPayload does not reject on codec_allowlist.` },
               { stage: "L2", rtos: false, check: "PayloadEnvelope.decodedAt is ISO-8601 string (new Date().toISOString()), NOT a microsecond integer." },
               { stage: "L2", rtos: true,  check: "codebookVersion computed once at device init — NOT per-frame. Verify: codebookVersion in consecutive attestation structs is identical until a retrain completes." },
-              { stage: "L3", rtos: true,  check: "SHA-256 computed BEFORE abcodec_compress(). Verify: encode one frame; receipt.verdict='verified'. Then flip order; receipt must reject on sha256_anchor." },
-              { stage: "L3", rtos: false, check: "US11687241B2: mismatch_count in attestation. If mismatch_count > 0, gateway maps to CAVEATED. Confirm no REJECTED verdict purely for mismatch." },
+              { stage: "L3", rtos: true,  check: "SHA-256 computed BEFORE nucleus_pcm_encode(). Verify: encode one frame; receipt.verdict='verified'. Then flip order; receipt must reject on sha256_anchor." },
+              { stage: "L3", rtos: false, check: "GP-#28: mismatch_count in attestation. If mismatch_count > 0, gateway maps to CAVEATED. Confirm no REJECTED verdict purely for mismatch." },
               { stage: "L4", rtos: false, check: "Field is chunk_size_bytes not chunk_size. Object.keys(anchor).includes('chunk_size_bytes') === true." },
               { stage: "L5", rtos: true,  check: "frame_index incremented under xSemaphoreTake(g_frame_mutex). Two concurrent encode tasks → strictly sequential frame indices, no duplicates." },
               { stage: "L5", rtos: true,  check: "stream_id regenerated on device restart. First frame after restart must produce verdict='verified' not 'caveated' on phash_hamming." },
@@ -2639,12 +2638,12 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
             <CodePane>{`// ── PCM Nucleus Video Extensions — Gateway (TypeScript) ─────────────────────
 // Runs AFTER the L5 codewordTag() call. Both the lossless chain (L5) and the
 // PCM lossy-path attestation (TRP + PQA) can coexist in the same envelope.
-// Import from @workspace/neurpac-pcm (lib/neurpac-pcm)
+// Import from @workspace/nucleus-pcm (lib/nucleus-pcm)
 
 import {
   trpProcess, createTrpState, DEFAULT_TRP_CONFIG, type TrpConfig,
   pqaAttest, DEFAULT_PQA_CONFIG, type PqaConfig,
-} from "@workspace/neurpac-pcm";
+} from "@workspace/nucleus-pcm";
 import { sha256hex } from "@workspace/verigate-contract";
 
 // ── Session state — persist across frames on the gateway ─────────────────────
@@ -2721,7 +2720,7 @@ function processFramePcm(
           <SectionLabel n="11" title="Honest scope" />
           <div className="space-y-2 text-xs text-muted-foreground leading-relaxed">
             <p>Authored by Guardian Posse. Based on Guardian Posse's published patent record and the verigate-contract/verigate-edge library specification. Not reviewed or endorsed by Guardian Posse, Inc.</p>
-            <p>The three abcodec.cpp portability issues are observed in the reference SDK as committed. the PCM production SDK may differ. Verify against the current SDK version before applying fixes.</p>
+            <p>The three nucleus_pcm.cpp portability issues are observed in the reference SDK as committed. the PCM production SDK may differ. Verify against the current SDK version before applying fixes.</p>
             <p>The FreeRTOS POSIX simulator (V11.1.0, pthreads) runs on the build host — not on-target. Timing, FP behaviour, and interrupt handling all differ from real hardware.</p>
             <p>Reaching L5 makes Guardian Posse's streams eligible for a verified verdict. Not a certification, safety analysis, security audit, or legal opinion.</p>
             <p className="border-t border-border/30 pt-2 mt-2">504 Guardian Posse inventions (GP-#1 through #555+, 140+ families) are at stage <span className="font-mono text-cyan-400">submitted</span> — all filed 2026-07-07. Stage flips to <span className="font-mono text-sky-400">pending</span> on USPTO filing receipt; to <span className="font-mono text-emerald-400">granted</span> on issuance. "Patent-matched" language on this page refers to inventions at submitted stage — not granted patents.</p>

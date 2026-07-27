@@ -354,11 +354,13 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'VeriGate Verticals',
           items: [
             { label: 'VCG SDK',               href: '/vcg-sdk',                  desc: 'VeriGate Codec Governance SDK — embed the edge gate directly into your codec pipeline' },
+            { label: 'VeriGate × Nucleus PCM', href: '/verigate-pcm',            desc: 'Nucleus codec integration with VeriGate — CRTA chain, codebook governance, SDK compatibility gate, and SOC II mapping for PCM^RTOS deployments' },
           ],
         },
         {
-          heading: 'Integration & Tools',
+          heading: 'Integration & Readiness',
           items: [
+            { label: 'Readiness Dashboard',    href: '/readiness',               desc: 'Live compliance posture across CMMC, SOC II, FedRAMP, NERC CIP, and NIST frameworks — current standing in one view' },
             { label: 'SDK Compatibility Gate', href: '/rtos-sdk',                 desc: 'Pre-integration audit for RTOS SDKs — portability blockers, CMMC gaps, and a step-by-step path into PCM^RTOS governance' },
             { label: 'Device Key Provisioning',href: '/rtos-sdk#verigate-key',    desc: 'Provision a per-device API key for live VeriGate attestation receipt ingest — one-time secret, C header download' },
           ],
