@@ -33,6 +33,39 @@ const EME   = "#34d399";
 const AMB   = "#f59e0b";
 const VIO   = "#a78bfa";
 
+// ── Medical Code Registry ─────────────────────────────────────────────────────
+export interface CiedCodeEntry {
+  family: string; color: string;
+  icd10: { code: string; desc: string }[];
+  cpt: { code: string; desc: string }[];
+  hcpcs: { code: string; desc: string }[];
+  chain: string;
+}
+
+export const CODE_REGISTRY: CiedCodeEntry[] = [
+  {
+    family: "FAM-CIED · Pacemaker", color: CRIM,
+    icd10: [
+      { code: "Z45.010",  desc: "Encounter: checking cardiac pacemaker battery" },
+      { code: "Z45.018",  desc: "Encounter: adjustment of cardiac pacemaker" },
+      { code: "T82.111A", desc: "Breakdown of cardiac pacemaker, initial" },
+      { code: "I49.5",    desc: "Sick sinus syndrome" },
+      { code: "I44.2",    desc: "AV block, complete" },
+    ],
+    cpt: [
+      { code: "93279", desc: "Device evaluation, pacemaker, single chamber" },
+      { code: "93288", desc: "Device evaluation, pacemaker, dual chamber" },
+      { code: "93286", desc: "Peri-procedural device evaluation and programming" },
+      { code: "93285", desc: "Device evaluation, subcutaneous cardiac rhythm" },
+    ],
+    hcpcs: [
+      { code: "C1786", desc: "ICD generator, dual chamber" },
+      { code: "C1722", desc: "Catheter, transvenous pacing, temporary" },
+    ],
+    chain: "CIEDTB-CR + CIEDTA-CR binds to CPT 93288 session receipt",
+  },
+];
+
 // ── Invention data ────────────────────────────────────────────────────────────
 interface Inv {
   gp: string; code: string; title: string;

@@ -34,6 +34,38 @@ const ROSE = "#fb7185";
 const SKY  = "#38bdf8";
 const SLATE = "#94a3b8";
 
+// ── Medical Code Registry ─────────────────────────────────────────────────────
+export interface CgmCodeEntry {
+  family: string; color: string;
+  icd10: { code: string; desc: string }[];
+  cpt: { code: string; desc: string }[];
+  hcpcs: { code: string; desc: string }[];
+  chain: string;
+}
+
+export const CODE_REGISTRY: CgmCodeEntry[] = [
+  {
+    family: "FAM-CGM · Closed-Loop Glucose", color: PUR,
+    icd10: [
+      { code: "E11.649", desc: "Type 2 DM with hypoglycemia, without coma" },
+      { code: "E10.65",  desc: "Type 1 DM with hyperglycemia" },
+      { code: "Z13.1",   desc: "Encounter for screening for DM" },
+      { code: "Z79.4",   desc: "Long-term use of insulin" },
+    ],
+    cpt: [
+      { code: "95250", desc: "Ambulatory CGMS; placement, hookup, removal" },
+      { code: "95251", desc: "Ambulatory CGMS; physician interpretation/report" },
+      { code: "99473", desc: "Self-measured BP monitoring, education/training" },
+    ],
+    hcpcs: [
+      { code: "A9278", desc: "External ambulatory insulin delivery system" },
+      { code: "K0553", desc: "Supply allowance for therapeutic CGM" },
+      { code: "E0787", desc: "External ambulatory infusion pump, insulin" },
+    ],
+    chain: "CGMCA-CR (command derivation) binds to CPT 95251 interpretation report",
+  },
+];
+
 // ── Invention data ─────────────────────────────────────────────────────────────
 interface Inv {
   gp: string; code: string; title: string;

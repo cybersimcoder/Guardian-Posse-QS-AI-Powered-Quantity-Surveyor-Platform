@@ -33,6 +33,38 @@ const RED  = "#ef4444";
 const AMB  = "#f59e0b";
 const EME  = "#34d399";
 
+// ── Medical Code Registry ─────────────────────────────────────────────────────
+export interface BciCodeEntry {
+  family: string; color: string;
+  icd10: { code: string; desc: string }[];
+  cpt: { code: string; desc: string }[];
+  hcpcs: { code: string; desc: string }[];
+  chain: string;
+}
+
+export const CODE_REGISTRY: BciCodeEntry[] = [
+  {
+    family: "FAM-BCI · Neural Implants", color: CYA,
+    icd10: [
+      { code: "Z45.42",  desc: "Encounter: adjustment of neurostimulator" },
+      { code: "G82.51",  desc: "Paraplegia, complete" },
+      { code: "G35",     desc: "Multiple sclerosis" },
+      { code: "G20",     desc: "Parkinson's disease" },
+    ],
+    cpt: [
+      { code: "61885", desc: "Insertion, cranial nerve neurostimulator electrode" },
+      { code: "61886", desc: "Insertion, multiple electrode array" },
+      { code: "95836", desc: "Electrocorticography from implanted brain device" },
+      { code: "95970", desc: "Electronic analysis, implanted neurostimulator" },
+    ],
+    hcpcs: [
+      { code: "C1816", desc: "Generator, neurostimulator, implantable" },
+      { code: "L8680", desc: "Implantable neurostimulator electrode, each" },
+    ],
+    chain: "BCISC-CR + BCIAI-CR binds to CPT 95836 session receipt",
+  },
+];
+
 // ── Invention data ─────────────────────────────────────────────────────────────
 interface Inv {
   gp: string; code: string; title: string;
