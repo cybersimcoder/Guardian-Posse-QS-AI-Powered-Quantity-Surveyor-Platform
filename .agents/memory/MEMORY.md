@@ -112,3 +112,5 @@
 - [Relay auto-bootstrap + Zapier push](relay-auto-bootstrap.md) — persistRelayCredentials writes GP_RELAY_ID/GP_RELAY_JWT_SECRET to .env.offline; forceProvision+activateWithCredentials exported; Zapier Bearer-token endpoint at POST /api/relay/zapier/activate.
 - [FAM-DOB Deferred Offline Build](fam-dob-deferred-offline-build.md) — GP-#1105–#1114 complete; DOBSC/DOBF are the space-constrained deferred-tarball inventions; all 10 in harness + sc-pi-deploy.ts.
 - [FAM-CIED Cardiac Implantable Electronic Device Security Chain](fam-cied-cardiac-chain.md) — GP-#1288–#1297; pacemaker telemetry attestation; next free GP-#1298.
+- [FAM-CGM Closed-Loop Glucose/Insulin Chain](fam-cgm-closed-loop-glucose.md) — GP-#1298–#1307; CGMCA-CR is first closed-loop command derivation receipt; next free GP-#1308.
+- [FAM-BCI Brain-Computer Interface Security Chain](fam-bci-neural-implant.md) — GP-#1308–#1317; BCISC-CR hardware interlock + BCIAI-CR AI Medical Decision Receipt; next free GP-#1318.

@@ -428,7 +428,9 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       label: "Medical Device Security",
       color: "rose",
       items: [
-        { name: "FAM-CIED · Pacemaker Chain", path: "/cied-chain", icon: Heart },
+        { name: "FAM-CIED · Pacemaker Chain",    path: "/cied-chain", icon: Heart },
+        { name: "FAM-CGM · Closed-Loop Glucose", path: "/cgm-chain",  icon: Activity },
+        { name: "FAM-BCI · Neural Implants",     path: "/bci-chain",  icon: Cpu },
       ],
     },
     {
