@@ -6,13 +6,15 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 // ── Live agent activity feed ───────────────────────────────────────────────────
 const AGENT_ROWS = [
-  { agent: "Citation Agent",    action: "Source confirmed — 47 U.S.C. § 230",      ok: true  },
-  { agent: "Good-Law Check",    action: "No subsequent negative history found",     ok: true  },
-  { agent: "Adversarial Agent", action: "Counter-argument checked, no conflict",    ok: true  },
-  { agent: "Provenance Agent",  action: "Chain of custody sealed",                  ok: true  },
-  { agent: "Citation Agent",    action: "Flagged: holding vs. dicta — review",      ok: false },
-  { agent: "Good-Law Check",    action: "Statute superseded 2021 — blocked",        ok: false },
-  { agent: "Provenance Agent",  action: "Confidence 94% — within reliance range",  ok: true  },
+  { agent: "Citation Agent",    action: "Source confirmed — 47 U.S.C. § 230",        ok: true  },
+  { agent: "Good-Law Check",    action: "No subsequent negative history found",       ok: true  },
+  { agent: "Adversarial Agent", action: "Counter-argument checked, no conflict",      ok: true  },
+  { agent: "Provenance Agent",  action: "Chain sealed — bundle root committed",       ok: true  },
+  { agent: "Citation Agent",    action: "Flagged: holding vs. dicta — review",        ok: false },
+  { agent: "Good-Law Check",    action: "Statute superseded 2021 — blocked",          ok: false },
+  { agent: "Provenance Agent",  action: "Confidence 94% — LCRA chain verified",       ok: true  },
+  { agent: "Citation Agent",    action: "FDA 524B § confirmed — good law",            ok: true  },
+  { agent: "Adversarial Agent", action: "IEC 81001-5-1 compliance path validated",    ok: true  },
 ];
 
 function AgentFeed() {
@@ -58,6 +60,9 @@ const STATS = [
   { label: "Citations independently re-verified",    value: "Every one" },
   { label: "Avg confidence on verified answers",     value: "0.91"      },
   { label: "Audit trail sealed per run",             value: "Always"    },
+  { label: "Filed innovations across GP chains",     value: "330+"      },
+  { label: "Medical device chain families live",     value: "3"         },
+  { label: "VeriGate-attested FDA submission chains","value": "Active"  },
 ];
 function CyclingStat() {
   const reduce = useReducedMotion();
@@ -200,15 +205,22 @@ export default function Hero() {
             {/* Headline */}
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-medium tracking-tight leading-[1.08] mb-6">
               Legal research{" "}
-              <span className="text-primary">you can stand behind.</span>
+              <span className="text-primary">with a chain of custody.</span>
             </h1>
 
             {/* Sub */}
-            <p className="text-lg md:text-xl text-muted-foreground max-w-xl leading-relaxed mb-6 font-sans">
-              Every citation independently re-checked before it reaches you.
-              Every research session leaves a sealed audit trail — so you always know
-              exactly what was verified, by whom, and when.{" "}
+            <p className="text-lg md:text-xl text-muted-foreground max-w-xl leading-relaxed mb-3 font-sans">
+              Every citation independently re-checked. Every run sealed into a
+              tamper-evident receipt — the same chain-of-custody architecture
+              now deployed in pacemaker telemetry, closed-loop insulin systems,
+              and neural implant security.{" "}
               <span className="text-foreground font-medium">No hallucinated authority ships.</span>
+            </p>
+            <p className="text-sm text-muted-foreground/70 max-w-xl leading-relaxed mb-6 font-sans">
+              330+ filed innovations across legal, medical device, and critical-infrastructure chains.
+              BCIAI-CR (GP-#1312) is where Verified Legal AI meets implantable device AI decisions —
+              every AI-derived stimulation command must carry both a hardware interlock receipt and an
+              inference receipt rooted in the same VeriGate attestation layer used here.
             </p>
 
             {/* Trust claims strip */}
@@ -217,6 +229,8 @@ export default function Hero() {
               <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 bg-primary rounded-sm" /> Permanent audit record</span>
               <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 bg-primary rounded-sm" /> Primary-authority corpus</span>
               <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 bg-primary rounded-sm" /> SOC II · EU AI Act · NIST AI RMF</span>
+              <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 bg-primary rounded-sm" /> Medical device chains (FAM-CIED/CGM/BCI)</span>
+              <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 bg-primary rounded-sm" /> FAM-SLI Secure Law Infrastructure</span>
             </div>
 
             {/* CTAs */}

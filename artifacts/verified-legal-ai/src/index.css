@@ -57,20 +57,20 @@
    type system (Fraunces/Inter) and sharper --radius — only the color
    system is aligned with guardian-qs/kojie-tools/autospec. */
 :root {
-  --background: 211 76% 10%;     /* #06182b Deep Shadow Blue */
+  --background: 214 85% 5%;      /* #030d1c Deeper Void — darkened from #06182b */
   --foreground: 0 0% 100%;       /* pure white */
 
-  --border: 200 45% 22%;
-  --input: 205 45% 16%;
+  --border: 200 40% 18%;
+  --input: 208 48% 11%;
   --ring: 186 100% 50%;
 
-  --card: 211 60% 14%;
+  --card: 212 65% 9%;            /* #07141f — darkened card surface */
   --card-foreground: 0 0% 100%;
-  --card-border: 205 55% 24%;
+  --card-border: 205 50% 18%;
 
-  --popover: 211 60% 14%;
+  --popover: 212 65% 9%;
   --popover-foreground: 0 0% 100%;
-  --popover-border: 205 55% 24%;
+  --popover-border: 205 50% 18%;
 
   --primary: 186 100% 50%;       /* #00E5FF Neon Cyan */
   --primary-foreground: 211 76% 10%;

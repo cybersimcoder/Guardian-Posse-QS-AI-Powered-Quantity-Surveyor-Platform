@@ -9,17 +9,19 @@ import PcmCapabilities from "@/components/PcmCapabilities";
 import Footer from "@/components/Footer";
 import { ZeroClawComplianceWidget } from "@/components/ZeroClawComplianceWidget";
 import { TrainZeroClawModal } from "@/components/TrainZeroClawModal";
+import { LiveVerifyModal } from "@/components/LiveVerifyModal";
 import { AiGovernerShield } from "@/components/AiGovernerShield";
-import { BookOpen, ShieldCheck } from "lucide-react";
+import { BookOpen, ShieldCheck, Zap, Lock, Activity } from "lucide-react";
 
 export default function Home() {
   const [showTrain, setShowTrain] = useState(false);
+  const [showLiveVerify, setShowLiveVerify] = useState(false);
 
   useEffect(() => {
     document.title = "Guardian Posse — Verified Legal AI | Chain of Custody for the Law";
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute("content", "Every citation independently re-derived. Every run sealed into a sha256-chained receipt. SOC II · EU AI Act · NIST AI RMF. A Guardian Posse system — 500+ filed innovations. Backed by FAM-LX, FAM-LP, FAM-LE — 12 filed innovations covering legal AI execution authority, attorney-client privilege preservation, and evidence chain of custody.");
+      metaDescription.setAttribute("content", "Every citation independently re-derived. Every run sealed into a sha256-chained receipt. SOC II · EU AI Act · NIST AI RMF · FDA 524B. 330+ filed innovations across legal AI, medical device security (FAM-CIED/CGM/BCI), and secure law infrastructure (FAM-SLI). BCIAI-CR: the first AI Medical Decision Receipt for implantable devices, rooted in the same VeriGate attestation layer as every legal run.");
     }
   }, []);
 
@@ -36,6 +38,51 @@ export default function Home() {
 
         {/* AI Governer Shield */}
         <AiGovernerShield />
+
+        {/* Live Verification CTA */}
+        <section className="py-12 px-6 max-w-4xl mx-auto w-full">
+          <div className="rounded-2xl border border-cyan-500/20 overflow-hidden"
+            style={{ background: "linear-gradient(135deg, rgba(0,229,255,0.04) 0%, rgba(3,13,28,0.9) 60%)" }}>
+            <div className="px-6 py-8 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center gap-6">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-7 h-7 rounded-lg flex items-center justify-center"
+                    style={{ background: "rgba(0,229,255,0.1)", border: "1px solid rgba(0,229,255,0.25)" }}>
+                    <Activity className="w-3.5 h-3.5 text-cyan-400" />
+                  </div>
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400">
+                    Live Verification · See the Chain Run
+                  </span>
+                </div>
+                <h2 className="text-xl font-serif font-medium text-white mb-2">
+                  Watch four agents verify a legal question in real time.
+                </h2>
+                <p className="text-sm text-white/50 leading-relaxed max-w-lg">
+                  Select a curated scenario, trigger the four-agent pipeline, and see the full receipt —
+                  verdict, confidence, citations checked, LCRA chain head, and the sealed Merkle bundle root.
+                  The verifier file hashes and gate contract are always public, no sign-in required.
+                </p>
+                <div className="flex flex-wrap gap-x-5 gap-y-1.5 mt-3 text-[10px] font-mono uppercase tracking-widest text-white/30">
+                  <span className="flex items-center gap-1"><Lock className="w-2.5 h-2.5" /> Ed25519 signed verifiers</span>
+                  <span className="flex items-center gap-1"><ShieldCheck className="w-2.5 h-2.5" /> Merkle bundle root per run</span>
+                  <span className="flex items-center gap-1"><Zap className="w-2.5 h-2.5" /> Gate contract live</span>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowLiveVerify(true)}
+                className="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-mono font-bold text-sm transition-all hover:-translate-y-0.5 active:scale-[0.99]"
+                style={{
+                  background: "rgba(0,229,255,0.12)",
+                  border: "1px solid rgba(0,229,255,0.35)",
+                  color: "#67e8f9",
+                  boxShadow: "0 0 28px rgba(0,229,255,0.12)"
+                }}>
+                <Zap className="w-4 h-4" />
+                See It Live →
+              </button>
+            </div>
+          </div>
+        </section>
 
         {/* SpiderClaw Compliance Chain + Training Hub */}
         <section className="py-12 px-6 max-w-4xl mx-auto w-full space-y-6">
@@ -83,6 +130,10 @@ export default function Home() {
           onClose={() => setShowTrain(false)}
           defaultVertical="legal"
         />
+      )}
+
+      {showLiveVerify && (
+        <LiveVerifyModal onClose={() => setShowLiveVerify(false)} />
       )}
     </div>
   );
