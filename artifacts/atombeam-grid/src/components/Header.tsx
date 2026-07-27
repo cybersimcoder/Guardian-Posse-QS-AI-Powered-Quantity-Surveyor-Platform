@@ -31,7 +31,7 @@ const NAV_MENUS: NavMenu[] = [
     featured: {
       label: '110 Live Proofs Running Now',
       sub: 'Every formal property proved and runnable in the browser — PCM Integration Testbed',
-      href: '/pcm-testbed',
+      href: '/guardianposse-grid/pcm-testbed',
       color: '#00E5FF',
     },
     width: 1020,
@@ -265,7 +265,7 @@ const NAV_MENUS: NavMenu[] = [
     featured: {
       label: 'PCM Integration Testbed',
       sub: '110 formal-property proofs — runnable in browser, auditor-ready, live right now',
-      href: '/pcm-testbed',
+      href: '/guardianposse-grid/pcm-testbed',
       color: '#00FFC8',
     },
     width: 1080,
@@ -581,8 +581,8 @@ export function Header() {
               <a href="/kojie-tools/vfd-sizer" className="px-2.5 py-0.5 rounded border border-sky-400/30   text-[13px] font-mono font-bold text-sky-400   hover:bg-sky-400/10   transition-all whitespace-nowrap">AUTOSPEC ↗</a>
               <a href="/kojie-tools/products"  className="px-2.5 py-0.5 rounded border border-primary/30    text-[13px] font-mono font-bold text-primary   hover:bg-primary/10   transition-all whitespace-nowrap">PRODUCTS ↗</a>
               <a href="/talent-scout/"   className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[13px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-all whitespace-nowrap">TALENT SCOUT ↗</a>
-              <a href="/pcm-testbed" onClick={handleProofsClick} className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[13px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-all whitespace-nowrap">PROOFS ↗</a>
-              <a href="/get-spiderclaw"  className="px-2.5 py-0.5 rounded border border-green-400/40  text-[13px] font-mono font-bold text-green-400  hover:bg-green-400/10  transition-all whitespace-nowrap">DOWNLOAD ↗</a>
+              <a href="/guardianposse-grid/pcm-testbed" onClick={handleProofsClick} className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[13px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-all whitespace-nowrap">PROOFS ↗</a>
+              <a href="/guardianposse-grid/get-spiderclaw"  className="px-2.5 py-0.5 rounded border border-green-400/40  text-[13px] font-mono font-bold text-green-400  hover:bg-green-400/10  transition-all whitespace-nowrap">DOWNLOAD ↗</a>
               <a href="/kojie-tools/"    className="ml-1 px-3 py-0.5 rounded bg-primary text-[13px] font-mono font-bold text-primary-foreground hover:bg-primary/90 transition-all whitespace-nowrap">Try It →</a>
             </div>
           </div>
@@ -822,8 +822,8 @@ export function Header() {
               <a href="/kojie-tools/vfd-sizer" className="text-[13px] font-mono font-bold text-sky-400 border border-sky-400/30 px-2.5 py-1 rounded hover:bg-sky-400/10 transition-all">AUTOSPEC ↗</a>
               <a href="/kojie-tools/products"  className="text-[13px] font-mono font-bold text-primary  border border-primary/30  px-2.5 py-1 rounded hover:bg-primary/10  transition-all">PRODUCTS ↗</a>
               <a href="/talent-scout/"   className="text-[13px] font-mono font-bold text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded hover:bg-amber-400/10 transition-all">TALENT SCOUT ↗</a>
-              <a href="/pcm-testbed" onClick={handleProofsClick} className="text-[13px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-all">PROOFS ↗</a>
-              <a href="/get-spiderclaw"  className="text-[13px] font-mono font-bold text-green-400  border border-green-400/40  px-2.5 py-1 rounded hover:bg-green-400/10  transition-all">DOWNLOAD ↗</a>
+              <a href="/guardianposse-grid/pcm-testbed" onClick={handleProofsClick} className="text-[13px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-all">PROOFS ↗</a>
+              <a href="/guardianposse-grid/get-spiderclaw"  className="text-[13px] font-mono font-bold text-green-400  border border-green-400/40  px-2.5 py-1 rounded hover:bg-green-400/10  transition-all">DOWNLOAD ↗</a>
             </div>
 
             {/* Accordion nav */}
