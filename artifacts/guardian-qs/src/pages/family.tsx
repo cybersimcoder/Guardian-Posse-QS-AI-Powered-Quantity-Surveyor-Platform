@@ -353,30 +353,97 @@ export default function Family() {
         </div>
 
         {/* ── Mission Statement ─────────────────────────────────────────────── */}
-        <div style={{ margin: "0 auto 80px", maxWidth: 860, padding: "40px 44px", borderRadius: 20, background: `linear-gradient(135deg, rgba(194,98,42,0.08) 0%, ${cardAlt} 60%, rgba(0,200,160,0.06) 100%)`, border: `1px solid rgba(212,168,67,0.18)`, position: "relative", overflow: "hidden" }}>
-          <div style={{ position: "absolute", top: -40, right: -40, width: 200, height: 200, background: `radial-gradient(circle, rgba(212,168,67,0.08) 0%, transparent 70%)`, pointerEvents: "none" }} />
+        <div style={{ margin: "0 auto 80px", maxWidth: 860, position: "relative" }}>
 
-          <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.18em", fontWeight: 700, marginBottom: 24 }}>
-            ◆ MISSION STATEMENT
+          {/* Concise mission — the headline statement */}
+          <div style={{ padding: "44px 48px", borderRadius: 20, background: `linear-gradient(135deg, rgba(194,98,42,0.09) 0%, ${cardAlt} 55%, rgba(0,200,160,0.07) 100%)`, border: `1px solid rgba(212,168,67,0.22)`, position: "relative", overflow: "hidden", marginBottom: 20 }}>
+            <div style={{ position: "absolute", top: -40, right: -40, width: 240, height: 240, background: `radial-gradient(circle, rgba(212,168,67,0.08) 0%, transparent 70%)`, pointerEvents: "none" }} />
+            <div style={{ position: "absolute", bottom: -30, left: -30, width: 180, height: 180, background: `radial-gradient(circle, rgba(0,200,160,0.06) 0%, transparent 70%)`, pointerEvents: "none" }} />
+
+            <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.18em", fontWeight: 700, marginBottom: 28 }}>
+              ◆ MISSION STATEMENT
+            </div>
+
+            {/* The one-liner */}
+            <p style={{ margin: "0 0 0", fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(22px, 3.2vw, 30px)", fontWeight: 700, color: fg, lineHeight: 1.45, position: "relative" }}>
+              Guardian Posse makes AI verifiable in critical infrastructure —<br />
+              <span style={{ color: primary }}>so that every decision carries a receipt,</span>{" "}
+              <span style={{ color: gold }}>every compliance claim carries a proof,</span>{" "}
+              <span style={{ color: sky }}>and every audit has something real to examine.</span>
+            </p>
           </div>
 
-          <blockquote style={{ margin: 0, padding: 0, fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(20px, 3vw, 26px)", fontWeight: 600, color: fg, lineHeight: 1.55 }}>
-            "We exist to build verification systems that hold — in the field, under audit, before a regulatory commission, and in a court of law. Not because we were told to. Because the work that can't be proven shouldn't be signed."
-          </blockquote>
+          {/* Explanatory body — what that actually means */}
+          <div style={{ padding: "36px 48px", borderRadius: 20, background: card, border: `1px solid ${border}`, marginBottom: 20 }}>
+            <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.16em", fontWeight: 700, marginBottom: 22 }}>
+              WHAT THAT MEANS IN PRACTICE
+            </div>
 
-          <div style={{ marginTop: 28, height: 1, background: `linear-gradient(90deg, transparent, rgba(212,168,67,0.25), transparent)` }} />
+            <p style={{ margin: "0 0 18px", fontSize: 15, color: mutedHi, lineHeight: 1.7 }}>
+              Guardian Posse builds the cryptographic trust layer between AI and regulated infrastructure.
+            </p>
 
-          <div style={{ marginTop: 28, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 24 }}>
-            {[
-              { label: "The Way We Work", value: "Full throttle. No shortcuts. Finish what we start.", accent: ember },
-              { label: "The Standard We Hold", value: "If the math can't prove it, the receipt doesn't issue.", accent: primary },
-              { label: "The Promise We Keep", value: "When you're ready to execute — we execute.", accent: gold },
-            ].map((p) => (
-              <div key={p.label}>
-                <div style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: p.accent, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 6 }}>{p.label}</div>
-                <div style={{ fontSize: 13, color: mutedHi, lineHeight: 1.5 }}>{p.value}</div>
-              </div>
-            ))}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20, marginBottom: 22 }}>
+              {[
+                {
+                  accent: primary,
+                  label: "Every AI decision we touch",
+                  value: "produces a tamper-evident, independently verifiable receipt.",
+                },
+                {
+                  accent: gold,
+                  label: "Every compliance claim we score",
+                  value: "has a chain of evidence behind it — not an assertion, a proof.",
+                },
+                {
+                  accent: sky,
+                  label: "Every audit we support",
+                  value: "has something real to examine — not a report, a cryptographic record.",
+                },
+              ].map((p) => (
+                <div key={p.label} style={{ padding: "18px 20px", borderRadius: 12, background: cardAlt, border: `1px solid ${p.accent}22` }}>
+                  <div style={{ width: 28, height: 3, borderRadius: 2, background: p.accent, marginBottom: 12 }} />
+                  <div style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: p.accent, fontWeight: 700, letterSpacing: "0.08em", marginBottom: 8 }}>{p.label}</div>
+                  <div style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6 }}>{p.value}</div>
+                </div>
+              ))}
+            </div>
+
+            <p style={{ margin: 0, fontSize: 14, color: mutedHi, lineHeight: 1.7, borderLeft: `3px solid ${gold}44`, paddingLeft: 18 }}>
+              The goal is to make{" "}
+              <span style={{ color: fg, fontStyle: "italic" }}>"we used AI"</span>{" "}
+              mean the same thing as{" "}
+              <span style={{ color: fg, fontStyle: "italic" }}>"we have documentation"</span>{" "}
+              — not as a legal fiction, but as a verifiable technical fact.
+            </p>
+          </div>
+
+          {/* Founding statement */}
+          <div style={{ padding: "36px 48px", borderRadius: 20, background: `linear-gradient(135deg, rgba(194,98,42,0.06) 0%, ${cardAlt} 100%)`, border: `1px solid rgba(194,98,42,0.18)`, position: "relative", overflow: "hidden" }}>
+            <div style={{ position: "absolute", top: -30, right: -30, width: 160, height: 160, background: `radial-gradient(circle, rgba(194,98,42,0.08) 0%, transparent 70%)`, pointerEvents: "none" }} />
+
+            <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: ember, letterSpacing: "0.16em", fontWeight: 700, marginBottom: 22 }}>
+              THE FOUNDING PRINCIPLE
+            </div>
+
+            <blockquote style={{ margin: "0 0 28px", padding: 0, fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(18px, 2.6vw, 23px)", fontWeight: 600, color: fg, lineHeight: 1.6, fontStyle: "italic" }}>
+              "We exist to build verification systems that hold — in the field, under audit, before a regulatory commission, and in a court of law. Not because we were told to. Because the work that can't be proven shouldn't be signed."
+            </blockquote>
+
+            <div style={{ height: 1, background: `linear-gradient(90deg, transparent, rgba(212,168,67,0.25), transparent)`, marginBottom: 28 }} />
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 24 }}>
+              {[
+                { label: "The Way We Work", value: "Full throttle. No shortcuts. Finish what we start.", accent: ember },
+                { label: "The Standard We Hold", value: "If the math can't prove it, the receipt doesn't issue.", accent: primary },
+                { label: "The Promise We Keep", value: "When you're ready to execute — we execute.", accent: gold },
+              ].map((p) => (
+                <div key={p.label}>
+                  <div style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: p.accent, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 6 }}>{p.label}</div>
+                  <div style={{ fontSize: 13, color: mutedHi, lineHeight: 1.5 }}>{p.value}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
