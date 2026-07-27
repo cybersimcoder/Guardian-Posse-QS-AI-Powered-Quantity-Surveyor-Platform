@@ -256,7 +256,7 @@ function PlatformCards() {
       ],
       standards: ['FreeRTOS', 'POSIX', 'IEC 62443', 'DO-178C', 'FIPS 140-3', 'NIST SP 800-82'],
       ctas: [
-        { label: 'GP^RTOS Platform', href: '/guardian-qs/gp-rtos', primary: true },
+        { label: 'GP^RTOS Platform', href: '/ai-governer', primary: true },
         { label: 'RTOS SDK Validator', href: `${BASE}rtos-sdk`, primary: false },
       ],
     },
@@ -296,7 +296,7 @@ function PlatformCards() {
       ],
       standards: ['NIST AI RMF', 'EU AI Act', 'CNSA 2.0', 'FIPS 204', 'ISO 42001', 'ABA Rules'],
       ctas: [
-        { label: 'VeriGate² Platform', href: '/guardian-qs/verigate-squared', primary: true },
+        { label: 'VeriGate² Platform', href: '/verigate-squared', primary: true },
         { label: 'VeriGate Base', href: `${BASE}verigate`, primary: false },
       ],
     },
@@ -336,8 +336,8 @@ function PlatformCards() {
       ],
       standards: ['ABA Rules', 'NIST AI RMF', 'EU AI Act Art. 13', 'FAM-CTF', 'FAM-GGA', 'GOV^RND'],
       ctas: [
-        { label: 'PCM^Friend Chain', href: '/guardian-qs/pcm-friend-chain', primary: true },
-        { label: 'Character of True Friendship', href: '/guardian-qs/character-of-true-friendship', primary: false },
+        { label: 'PCM^Friend Chain', href: '/pcm-friend-chain', primary: true },
+        { label: 'Character of True Friendship', href: '/ctf-alignment', primary: false },
       ],
     },
   ];
