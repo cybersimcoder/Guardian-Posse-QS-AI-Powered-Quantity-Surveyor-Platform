@@ -678,7 +678,11 @@ export default function NeurPacTestbed() {
                 Browser-safe formal-property harness:{" "}
                 <span className="text-amber-400/80">73 Guardian Posse Nucleus innovations</span> (PCM-I–CVIII incl. PQC × RTOS cross-family) and{" "}
                 <span className="text-lime-400/80">37 Guardian Posse™ PCM<sup className="text-[0.7em] align-super">rtos</sup> innovations</span> (FAM-S–AD hardware-rooted compliance).{" "}
-                <span className="font-mono text-primary/80">{TOTAL_RUNNERS} total</span>.
+                <span className="font-mono text-primary/80">{TOTAL_RUNNERS} browser-runnable proofs</span>.{" "}
+                The full Guardian Posse patent chain spans{" "}
+                <span className="text-violet-400/80">1,347+ GP-numbered inventions</span> across{" "}
+                <span className="text-cyan-400/80">90+ receipt families</span> — VeriGate, Secure Law Infrastructure, Sensor Fusion, CIED, CGM, BCI, PSY, EHR, Pharmacy, SpiderClaw V2, MINT Networking, Sovereign Messenger, and more.
+                Additional families are being ported to browser-runnable harnesses continuously.
               </p>
             </div>
 

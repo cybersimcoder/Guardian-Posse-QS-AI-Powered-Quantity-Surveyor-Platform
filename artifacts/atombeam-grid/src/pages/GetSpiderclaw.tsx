@@ -39,8 +39,8 @@ const PROFILES = [
     id: "hipaa",
     name: "HIPAA Security Rule",
     badge: "45 safeguards",
-    desc: "Healthcare AI, covered entities, and business associates. Administrative, physical, and technical safeguards.",
-    status: "coming",
+    desc: "Healthcare AI, covered entities, and business associates. Administrative, physical, and technical safeguards. Integration underway — receipt chains for PHI access, audit logs, and technical safeguards are being wired to SpiderClaw's evidence engine.",
+    status: "in-progress",
     href: null,
     autoCount: null,
     total: 45,
@@ -52,8 +52,8 @@ const PROFILES = [
     id: "fedramp-li",
     name: "FedRAMP Low/Moderate",
     badge: "325–420 controls",
-    desc: "Cloud services for federal agencies. Low and Moderate baselines from NIST SP 800-53.",
-    status: "coming",
+    desc: "Cloud services for federal agencies. Low and Moderate baselines from NIST SP 800-53. Integration underway — AC, AU, IA, and SC control families are being mapped to SpiderClaw's continuous monitor and PCM receipt chain.",
+    status: "in-progress",
     href: null,
     autoCount: null,
     total: null,
@@ -276,9 +276,11 @@ export default function GetSpiderclaw() {
                   <span className={`text-[13px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full border ${
                     p.status === "available"
                       ? "border-green-500/30 bg-green-500/8 text-green-400"
+                      : p.status === "in-progress"
+                      ? "border-amber-500/35 bg-amber-500/10 text-amber-400"
                       : "border-border bg-card text-muted-foreground"
                   }`}>
-                    {p.status === "available" ? "Available now" : "Coming soon"}
+                    {p.status === "available" ? "Available now" : p.status === "in-progress" ? "In Progress" : "Coming soon"}
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-3">{p.desc}</p>
