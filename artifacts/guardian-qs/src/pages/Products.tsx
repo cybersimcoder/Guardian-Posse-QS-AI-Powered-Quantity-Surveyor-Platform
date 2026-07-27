@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Shield, Cpu, Lock, Radio, Zap, Package,
   ChevronRight, ExternalLink, CheckCircle2, ArrowRight,
-  Layers, Network, Code2, BookOpen, Server, Binary, GitMerge,
+  Layers, Network, Code2, BookOpen, Server, Binary, GitMerge, Globe,
 } from "lucide-react";
 
 /* ── brand tokens ─────────────────────────────────────────── */
@@ -37,6 +37,7 @@ type ProductId =
   | "verigate-squared"
   | "gp-rtos"
   | "spiderclaw"
+  | "spiderclaw-v2"
   | "nucleus-encoder"
   | "nucleus-decoder"
   | "nucleus-codebook"
@@ -207,16 +208,16 @@ const PRODUCTS: Product[] = [
     accent: EMERALD,
     icon: Radio,
     name: "SpiderClaw™",
-    version: "v2 · Cross-Platform",
+    version: "v1 · Offline CMMC Monitor",
     tagline: "Offline-First CMMC Continuous Compliance Monitor",
     oneLiner:
       "SpiderClaw runs continuously inside your network — air-gap capable, no cloud dependency — mapping observed controls to CMMC L1 + L2, auto-generating POA&M artifacts, and signing every report via VeriGate chain.",
     specs: [
-      { label: "Coverage", value: "CMMC L1 (17) + L2 (110) practices — full mapping" },
-      { label: "Operation", value: "Offline-first · air-gap · NISP-compatible" },
-      { label: "Reports", value: "Auto POA&M · evidence bundle · VeriGate-signed PDF" },
+      { label: "Coverage",        value: "CMMC L1 (17) + L2 (110) practices — full mapping" },
+      { label: "Operation",       value: "Offline-first · air-gap · NISP-compatible" },
+      { label: "Reports",         value: "Auto POA&M · evidence bundle · VeriGate-signed PDF" },
       { label: "Drift detection", value: "Config delta flagged between every scan cycle" },
-      { label: "AI layer", value: "RAG, model shootout, relay chat, context meter" },
+      { label: "AI layer",        value: "RAG, model shootout, relay chat, context meter" },
     ],
     bullets: [
       "Continuous CMMC L1 and L2 monitoring — 110-practice mapping runs locally",
@@ -228,10 +229,46 @@ const PRODUCTS: Product[] = [
       "Model Shootout: benchmark any local or hosted model against your compliance questions",
       "Pi Deployment: install SpiderClaw on Raspberry Pi nodes for distributed edge monitoring",
     ],
-    badge: "GP-#1085–#1124 · FAM-GOA / FAM-SC2",
+    badge: "GP-#1085–#1124 · FAM-GOA",
     ctaLabel: "View SpiderClaw Hub",
     ctaHref: "/zeroclaw-platforms",
-    patents: "FAM-SC2 · GP-#1255–#1263 · SpiderClaw V2 cross-platform sovereignty family",
+    patents: "FAM-GOA · GP-#1085–#1124 · offline CMMC monitor family",
+  },
+
+  /* ── 4b · SpiderClaw V2 ─────────────────────────────── */
+  {
+    id: "spiderclaw-v2",
+    category: "SOVEREIGNTY · CROSS-PLATFORM · CMMC",
+    accent: CYAN,
+    icon: Globe,
+    name: "SpiderClaw™ V2",
+    version: "Cross-Platform Sovereignty Suite · FAM-SC2",
+    tagline: "Every Platform. One Cryptographic Handshake.",
+    oneLiner:
+      "SpiderClaw V2 is the cross-platform sovereignty layer that unifies every Guardian Posse artifact — AtomBeam Grid, Guardian QS, Verified Legal AI, Kojie Tools, GPCybersecurity.com — into a single sealed sovereignty chain. Nine inventions. One handshake. No platform left unreceipted.",
+    specs: [
+      { label: "Inventions",    value: "9 · SC2PX/ER/FX/OF/VG/AG/TG/QP/SC2SD-CR" },
+      { label: "Receipt chain", value: "SC2PX-CR through SC2SD-CR · Merkle root sealed" },
+      { label: "Platforms",     value: "6 cross-platform bridges · VCG · AtomBeam · QS · Legal AI · Kojie · GP Cyber" },
+      { label: "Offline mode",  value: "SC2OF-CR · air-gap persisted sovereignty receipt" },
+      { label: "VeriGate bind", value: "SC2VG-CR · every platform binding verified by VeriGate²" },
+      { label: "Deployment",    value: "SaaS · On-Prem · Air-Gap · Offline bundle" },
+    ],
+    bullets: [
+      "SC2PX-CR (PCM^RTOS Extension): seals GP^RTOS task governance state into every cross-platform handshake",
+      "SC2ER-CR (Epoch Reset): deterministic sovereignty epoch reset protocol — no platform left in stale state",
+      "SC2FX-CR (Fallback Executor): ordered fallback chain executes when any platform node is unreachable",
+      "SC2OF-CR (Offline Fallback): air-gap persisted sovereignty receipt — works entirely without network",
+      "SC2VG-CR (VeriGate Bind): every platform binding cryptographically verified by VeriGate² dual-gate",
+      "SC2AG-CR (Agent Governance): AI agent decisions across all platforms sealed under the sovereignty chain",
+      "SC2TG-CR (Telemetry Gate): cross-platform telemetry stream governance — no unattestedreading accepted",
+      "SC2QP-CR (Quorum Proof): multi-platform quorum gate — sovereignty verdict requires 4-of-6 platform echo",
+      "SC2SD-CR (System Disclosure): Merkle root of all 8 chains, ML-DSA-65 co-sig — full audit package",
+    ],
+    badge: "FAM-SC2 · GP-#1255–#1263 · 9 inventions",
+    ctaLabel: "View SpiderClaw V2",
+    ctaHref: "/spiderclaw-v2",
+    patents: "FAM-SC2 · GP-#1255–#1263 · SC2PX/ER/FX/OF/VG/AG/TG/QP/SC2SD-CR · filed 2026",
   },
 
   /* ── 5 · Nucleus Encoder SDK ─────────────────────────── */
@@ -490,9 +527,9 @@ function matchFilter(p: Product, key: string): boolean {
   if (key === "platform")   return p.id === "guardian-qs" || p.id === "pcm-chain";
   if (key === "evidence")   return p.id === "verigate" || p.id === "verigate-squared";
   if (key === "embedded")   return p.id === "gp-rtos";
-  if (key === "compliance") return p.id === "spiderclaw" || p.id === "otcomply-sdk";
+  if (key === "compliance") return p.id === "spiderclaw" || p.id === "spiderclaw-v2" || p.id === "otcomply-sdk";
   if (key === "sdk")        return cat.includes("sdk") || cat.includes("codebook");
-  if (key === "comms")      return p.id === "pq-messenger";
+  if (key === "comms")      return p.id === "pq-messenger" || p.id === "mint-networking";
   return true;
 }
 
@@ -762,8 +799,9 @@ export default function Products() {
             <span style={{ background: `linear-gradient(90deg, ${CYAN}, ${VIOLET})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Product Suite</span>
           </h1>
           <p className="text-lg max-w-2xl mx-auto leading-relaxed" style={{ color: muted }}>
-            Six governed products. Three SDKs. One cryptographic chain that seals every action across
-            nuclear, defense, federal, and OT environments — from embedded RTOS to post-quantum comms.
+            Ten governed products. Three SDKs. One cryptographic chain that seals every action across
+            nuclear, defense, federal, and OT environments — from SpiderClaw V2 cross-platform sovereignty
+            to post-quantum comms and embedded RTOS governance.
           </p>
 
           {/* stat row */}
@@ -772,7 +810,7 @@ export default function Products() {
               { v: "600+", l: "Inventions Filed",    c: CYAN    },
               { v: "90+",  l: "Patent Families",      c: VIOLET  },
               { v: "110",  l: "CMMC L2 Practices",    c: EMERALD },
-              { v: "11",   l: "Products & SDKs",      c: GOLD    },
+              { v: "13",   l: "Products & SDKs",      c: GOLD    },
             ].map(s => (
               <div key={s.l} className="text-center px-4">
                 <div className="font-display font-black text-4xl" style={{ color: s.c }}>{s.v}</div>
