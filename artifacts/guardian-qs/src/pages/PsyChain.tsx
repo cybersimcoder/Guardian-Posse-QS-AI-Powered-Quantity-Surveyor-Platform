@@ -632,7 +632,7 @@ export function CodeRegistry() {
 }
 
 // ── Chain flow diagram ─────────────────────────────────────────────────────────
-const CHAIN_FLOW = [
+export const CHAIN_FLOW = [
   { code: "PSYDIA-CR", label: "DSM-5 → ICD-10",      color: PSY,  family: "FAM-PSY" },
   { code: "PSYASS-CR", label: "Assessment scores",    color: PSY,  family: "FAM-PSY" },
   { code: "PSYREV-CR", label: "Clinician gate",       color: ROS,  family: "FAM-PSY" },
