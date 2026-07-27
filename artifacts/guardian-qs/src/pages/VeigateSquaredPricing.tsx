@@ -778,6 +778,111 @@ export default function VeigateSquaredPricing() {
         )}
       </div>
 
+      {/* Compatible GP receipt chains */}
+      <div style={{ maxWidth: 960, margin: "0 auto 64px", padding: "0 24px" }}>
+        <div style={{ textAlign: "center", marginBottom: 28 }}>
+          <p style={{
+            fontSize: 11, fontWeight: 700, letterSpacing: "0.12em",
+            color: "#64748b", marginBottom: 8,
+          }}>
+            COMPATIBLE GP RECEIPT CHAINS
+          </p>
+          <p style={{ fontSize: 14, color: "#475569", margin: 0 }}>
+            VeriGate² is designed to ingest and dual-gate any GP sovereignty receipt chain.
+          </p>
+        </div>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: 14,
+        }}>
+          {/* MINT — featured */}
+          <a href="/mint-networking" style={{ textDecoration: "none" }}>
+            <div style={{
+              background: "linear-gradient(140deg, rgba(192,38,211,0.12) 0%, rgba(20,184,166,0.08) 100%)",
+              border: `1px solid ${F600}`,
+              borderRadius: 12, padding: "18px 20px",
+              cursor: "pointer", transition: "transform 0.15s",
+              display: "flex", flexDirection: "column", gap: 8,
+            }}
+              onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = "translateY(-3px)"; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = "translateY(0)"; }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <span style={{
+                  fontSize: 10, fontWeight: 700, letterSpacing: "0.1em",
+                  background: `linear-gradient(90deg, ${F600}, #0d9488)`,
+                  WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+                }}>
+                  FEATURED INTEGRATION
+                </span>
+                <span style={{
+                  fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", color: F300,
+                  background: "rgba(192,38,211,0.15)", border: `1px solid ${F600}50`,
+                  borderRadius: 4, padding: "2px 6px",
+                }}>NEW</span>
+              </div>
+              <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "#fff" }}>
+                MINT Networking
+              </p>
+              <p style={{ margin: 0, fontSize: 11, color: "#94a3b8", lineHeight: 1.5 }}>
+                Layer 3 OT switch sovereignty. MNTSD-CR Merkle root of 7 receipt chains → Gate A structural + Gate B ISA/IEC 62443 · NERC CIP · CMMC L2 compliance attestation.
+              </p>
+              <p style={{ margin: 0, fontSize: 10, fontFamily: "monospace", color: "#475569" }}>
+                MNTLS · MNTVR · MNTOB · MNTSC · MNTRL · MNTAR · MNTFW → MNTSD-CR
+              </p>
+            </div>
+          </a>
+
+          {[
+            {
+              href: "/linac-optical-lab",
+              label: "FAM-LCC · Linac Comms Chain",
+              sub: "Beam/interlock/payload governance. LCSD-CR dual ML-DSA-65 co-sig.",
+              tags: "LCBC · LCDI · LCIL · LCSF · LCSD-CR",
+            },
+            {
+              href: "/sovereign-messenger-service",
+              label: "FAM-SMC · Sovereign Messenger",
+              sub: "C2 message governance. SMSA/SMAU receipts per session epoch.",
+              tags: "SMVG · SMRR · SMSA · SMC2 · SMSD-CR",
+            },
+            {
+              href: "/gov-agent-chain",
+              label: "FAM-GGA · Agent Governance",
+              sub: "Cryptographic agent-watches-agent attestation chain.",
+              tags: "GGAD · GGAV · GGAW · GGAP · GGASD-CR",
+            },
+          ].map(c => (
+            <a key={c.href} href={c.href} style={{ textDecoration: "none" }}>
+              <div style={{
+                background: "rgba(255,255,255,0.025)",
+                border: "1px solid rgba(255,255,255,0.07)",
+                borderRadius: 12, padding: "18px 20px",
+                cursor: "pointer", transition: "all 0.15s",
+                display: "flex", flexDirection: "column", gap: 8, height: "100%",
+              }}
+                onMouseEnter={e => {
+                  const d = e.currentTarget as HTMLDivElement;
+                  d.style.borderColor = "rgba(192,38,211,0.3)";
+                  d.style.transform = "translateY(-3px)";
+                }}
+                onMouseLeave={e => {
+                  const d = e.currentTarget as HTMLDivElement;
+                  d.style.borderColor = "rgba(255,255,255,0.07)";
+                  d.style.transform = "translateY(0)";
+                }}
+              >
+                <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#e2e8f0" }}>{c.label}</p>
+                <p style={{ margin: 0, fontSize: 11, color: "#64748b", lineHeight: 1.5 }}>{c.sub}</p>
+                <p style={{ margin: 0, fontSize: 10, fontFamily: "monospace", color: "#334155" }}>{c.tags}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
       {/* Back links */}
       <div style={{ textAlign: "center", paddingBottom: 60, display: "flex", gap: 24, justifyContent: "center", flexWrap: "wrap" }}>
         <a href="/products" style={{ color: "#475569", fontSize: 13, textDecoration: "none" }}>

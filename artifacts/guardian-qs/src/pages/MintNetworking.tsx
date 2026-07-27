@@ -21,6 +21,8 @@ const SKY  = "#38bdf8";
 const EME  = "#34d399";
 const AMB  = "#F59E0B";
 const ROSE = "#fb7185";
+const VG2  = "#c026d3";   // VeriGate² fuchsia
+const VG2L = "#e879f9";   // VeriGate² light
 
 // ── Invention data ────────────────────────────────────────────────────────────
 interface Inv {
@@ -350,6 +352,195 @@ export default function MintNetworking() {
           </div>
         </section>
 
+        {/* ── VeriGate² integration ── */}
+        <section className="rounded-2xl border p-7 overflow-hidden relative"
+          style={{ borderColor: `${VG2}30`, background: `linear-gradient(140deg, ${VG2}07 0%, ${TEAL}04 100%)` }}>
+
+          {/* subtle grid watermark */}
+          <div className="absolute inset-0 pointer-events-none opacity-30"
+            style={{ backgroundImage: `radial-gradient(circle, ${VG2}20 1px, transparent 1px)`, backgroundSize: "28px 28px" }} />
+
+          <div className="relative">
+            {/* header */}
+            <div className="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest"
+                    style={{ color: VG2L }}>
+                    VeriGate² · FAM-VG2 · GP-#1272–#1279
+                  </span>
+                  <span className="font-mono text-[9px] px-2 py-0.5 rounded-full border font-bold"
+                    style={{ color: VG2L, borderColor: `${VG2}50`, background: `${VG2}15` }}>
+                    DUAL GATE
+                  </span>
+                </div>
+                <h2 className="text-2xl font-display font-bold text-white mb-2">
+                  Verify every MINT receipt with{" "}
+                  <span style={{ color: VG2L }}>VeriGate²</span>
+                </h2>
+                <p className="text-sm text-slate-400 leading-relaxed max-w-2xl">
+                  MNTSD-CR produces a Merkle root binding all seven FAM-MNT receipt chains. VeriGate²
+                  runs a two-gate analysis: Gate&nbsp;A verifies the structural integrity of the chain
+                  itself; Gate&nbsp;B attests the compliance mapping against ISA/IEC&nbsp;62443,
+                  NERC&nbsp;CIP, and CMMC&nbsp;L2. A handshake hash binds both gates — producing a
+                  single audit artifact that external assessors can verify without system access.
+                </p>
+              </div>
+            </div>
+
+            {/* 4-step flow */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
+              {[
+                { n: "1", label: "MINT receipts", sub: "7 FAM-MNT chain roots per epoch", color: TEAL },
+                { n: "2", label: "MNTSD-CR", sub: "Merkle root · ML-DSA-65 dual co-sig", color: TEAL },
+                { n: "3", label: "Gate A structural", sub: "7-layer chain integrity check", color: VG2 },
+                { n: "4", label: "Gate B semantic", sub: "6-layer compliance attestation", color: VG2L },
+              ].map((s, i) => (
+                <div key={s.n} className="relative flex flex-col gap-2 rounded-xl border p-4"
+                  style={{ borderColor: `${s.color}30`, background: `${s.color}08` }}>
+                  {i < 3 && (
+                    <div className="hidden sm:block absolute -right-3 top-1/2 -translate-y-1/2 z-10 font-mono text-[10px]"
+                      style={{ color: `${s.color}60` }}>→</div>
+                  )}
+                  <div className="w-6 h-6 rounded-full flex items-center justify-center font-mono text-xs font-bold shrink-0"
+                    style={{ background: `${s.color}18`, border: `1px solid ${s.color}40`, color: s.color }}>
+                    {s.n}
+                  </div>
+                  <p className="text-sm font-semibold text-white leading-snug">{s.label}</p>
+                  <p className="text-[11px] text-slate-500 leading-snug">{s.sub}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Gate A / Gate B detail table */}
+            <div className="grid sm:grid-cols-2 gap-4 mb-7">
+              {/* Gate A */}
+              <div className="rounded-xl border p-5"
+                style={{ borderColor: `${VG2}25`, background: `${VG2}05` }}>
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-5 h-5 rounded flex items-center justify-center font-mono text-[10px] font-bold"
+                    style={{ background: `${VG2}20`, color: VG2L }}>A</div>
+                  <span className="text-sm font-bold text-white">Gate A — Structural</span>
+                  <span className="ml-auto font-mono text-[9px] text-slate-600">7 layers</span>
+                </div>
+                <div className="space-y-2">
+                  {[
+                    ["Merkle root binding", "7 FAM-MNT roots hash into MNTSD-CR correctly"],
+                    ["HMAC chain continuity", "prevMntlsTag → prevMntvr → … → prevMntsd unbroken"],
+                    ["Field schema validation", "All required fields present per receipt type"],
+                    ["Epoch gap detection", "No missing epochs in the MINT sequence"],
+                    ["Co-sig verification", "ML-DSA-65 dual co-sig (network_authority + GP_platform) valid"],
+                    ["Timestamp monotonicity", "Epochs strictly ordered across the full chain"],
+                    ["Receipt type coverage", "All 7 FAM-MNT types represented in the epoch"],
+                  ].map(([label, detail]) => (
+                    <div key={label} className="flex gap-2.5">
+                      <CheckCircle2 className="w-3 h-3 shrink-0 mt-0.5" style={{ color: VG2L }} />
+                      <div>
+                        <span className="text-xs font-semibold text-white">{label}</span>
+                        <span className="text-[11px] text-slate-500"> — {detail}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Gate B */}
+              <div className="rounded-xl border p-5"
+                style={{ borderColor: `${TEAL}25`, background: `${TEAL}05` }}>
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-5 h-5 rounded flex items-center justify-center font-mono text-[10px] font-bold"
+                    style={{ background: `${TEAL}20`, color: TEAL }}>B</div>
+                  <span className="text-sm font-bold text-white">Gate B — Semantic</span>
+                  <span className="ml-auto font-mono text-[9px] text-slate-600">6 layers</span>
+                </div>
+                <div className="space-y-2">
+                  {[
+                    ["ISA/IEC 62443 SR mapping", "MNTOB/MNTSC/MNTLS receipts map to SR 5.1, 3.6, 1.1"],
+                    ["NERC CIP control mapping", "CIP-005/007/010 coverage from boundary + firmware receipts"],
+                    ["CMMC L2 practice mapping", "AC.L2-3.1.1, CM-3/6, SI.L2-3.14.1 practice assertions"],
+                    ["OT/IT boundary governance", "MNTOB-CR coverage asserted for all declared zone crossings"],
+                    ["Receipt completeness", "All epoch-window events have a corresponding receipt"],
+                    ["Regulatory cross-reference", "NIST SP 800-82 ↔ ISA/IEC 62443 dual-mapping validated"],
+                  ].map(([label, detail]) => (
+                    <div key={label} className="flex gap-2.5">
+                      <CheckCircle2 className="w-3 h-3 shrink-0 mt-0.5" style={{ color: TEAL }} />
+                      <div>
+                        <span className="text-xs font-semibold text-white">{label}</span>
+                        <span className="text-[11px] text-slate-500"> — {detail}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* verdicts + handshake */}
+            <div className="flex flex-wrap gap-3 items-center mb-7">
+              <span className="text-xs text-slate-500 font-semibold shrink-0">Possible verdicts:</span>
+              {[
+                { v: "PASS / PASS",  bg: "#16a34a18", border: "#16a34a40", color: "#4ade80" },
+                { v: "PASS / WARN",  bg: "#ca8a0418", border: "#ca8a0440", color: "#fbbf24" },
+                { v: "WARN / PASS",  bg: "#0e7490x18", border: "#0e749040", color: SKY },
+                { v: "WARN / FAIL",  bg: "#c026d318",  border: `${VG2}40`,  color: VG2L },
+                { v: "FAIL / FAIL",  bg: "#dc262618",  border: "#dc262640", color: "#f87171" },
+              ].map(d => (
+                <span key={d.v} className="font-mono text-[10px] font-bold px-2.5 py-1 rounded-md border"
+                  style={{ background: d.bg, borderColor: d.border, color: d.color }}>
+                  {d.v}
+                </span>
+              ))}
+              <span className="text-[11px] text-slate-500 leading-snug">
+                · Gate A result embedded as handshake hash in Gate B input — structural proof is
+                bound to compliance attestation and cannot be separated.
+              </span>
+            </div>
+
+            {/* API snippet */}
+            <div className="rounded-xl p-4 mb-6 font-mono text-[11px] leading-relaxed"
+              style={{ background: `${VG2}08`, border: `1px solid ${VG2}20` }}>
+              <div className="font-bold text-[10px] uppercase tracking-widest mb-3"
+                style={{ color: VG2L }}>
+                Feed MNTSD-CR to VeriGate² — Standard API
+              </div>
+              <pre className="text-slate-400 overflow-x-auto whitespace-pre">{`curl -s -X POST /api/verigate2/run \\
+  -H "Authorization: Bearer vg2s_<your-key>" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "records": [
+      { "receipt": "MNTSD-CR", "merkle_root": "<root>",
+        "epoch": 1721913600, "co_sig": "<ml-dsa-65>" }
+    ],
+    "source_label": "mint-mntsd-cr",
+    "compliance_frameworks": ["ISA-62443","NERC-CIP","CMMC-L2"]
+  }'`}</pre>
+              <div className="mt-3 text-[10px]" style={{ color: `${VG2}90` }}>
+                Response: {"{ \"gateA\": \"PASS\", \"gateB\": \"PASS\", \"handshake_hash\": \"...\", \"verdicts\": [...] }"}
+              </div>
+            </div>
+
+            {/* CTA */}
+            <div className="flex flex-wrap items-center gap-3">
+              <Link href="/verigate-squared">
+                <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white cursor-pointer transition-all hover:opacity-90"
+                  style={{ background: `linear-gradient(135deg, ${VG2}, #9333ea)` }}>
+                  <ShieldCheck className="w-4 h-4" />
+                  Open VeriGate²
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </div>
+              </Link>
+              <a href="/guardianposse-grid/verigate-squared">
+                <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border font-semibold text-sm cursor-pointer transition-all hover:opacity-80"
+                  style={{ borderColor: `${VG2}40`, color: VG2L, background: `${VG2}08` }}>
+                  <GitMerge className="w-4 h-4" />
+                  Run Dual Gate Tool
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </div>
+              </a>
+              <span className="text-xs text-slate-600">Free Evaluate tier — 500 records/day, no credit card</span>
+            </div>
+          </div>
+        </section>
+
         {/* ── 8 Inventions ── */}
         <section>
           <div className="flex items-center justify-between mb-6">
@@ -450,6 +641,14 @@ export default function MintNetworking() {
               <Network className="w-4 h-4" />Guardian Posse PCM^RTOS<ArrowUpRight className="w-3.5 h-3.5" />
             </div>
           </a>
+          <Link href="/verigate-squared">
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors cursor-pointer"
+              style={{ borderColor: `${VG2}40`, background: `${VG2}08`, color: VG2L }}
+              onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = `${VG2}18`; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = `${VG2}08`; }}>
+              <ShieldCheck className="w-4 h-4" />VeriGate² Dual Gate<ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
         </section>
 
         {/* ── Receipt strip ── */}
