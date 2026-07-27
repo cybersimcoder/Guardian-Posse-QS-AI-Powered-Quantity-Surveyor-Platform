@@ -1274,17 +1274,23 @@ export default function Home() {
           {/* Bottom CTA — contact for enterprise pricing */}
           <div className="rounded-2xl border border-border/40 bg-card/60 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
-              <p className="font-bold text-foreground mb-1">Enterprise Bundle Pricing</p>
+              <div className="flex items-center gap-2 mb-1">
+                <p className="font-bold text-foreground">Enterprise Bundle Pricing</p>
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-widest bg-amber-500/15 border border-amber-500/35 text-amber-400">
+                  Beta
+                </span>
+              </div>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-xl">
-                Each bundle is sold as an annual enterprise license — source-auditable code, on-prem deploy option,
-                dedicated integration support, and a compliance evidence package included. Multi-bundle discount available.
+                Pricing is currently in beta — final tiers and terms are being finalized. Each bundle will be sold as
+                an annual enterprise license with source-auditable code, on-prem deploy option, dedicated integration
+                support, and a compliance evidence package. Reach out to discuss your use case and be among the first to lock in beta pricing.
               </p>
             </div>
             <a
               href="mailto:hello@kojie.works?subject=Enterprise Bundle Inquiry"
               className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity whitespace-nowrap"
             >
-              <Zap className="w-4 h-4" /> Contact for Pricing
+              <Zap className="w-4 h-4" /> Request Beta Pricing
             </a>
           </div>
         </section>

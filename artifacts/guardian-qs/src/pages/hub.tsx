@@ -875,7 +875,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
   {
     title: "BFS AI Services",
     tagline: "Brown Federal Services · Federal AI Deployment Partner",
-    desc: "Brown Federal Services deploys AI-governed nuclear D&D solutions directly into DOE program offices — MARSSIM surveys, radiation telemetry, project controls, and VeriGate-sealed compliance evidence.",
+    desc: "Brown Federal Services is positioned to deploy AI-governed nuclear D&D solutions into DOE program offices — MARSSIM surveys, radiation telemetry, project controls, and VeriGate-sealed compliance evidence. Contract in process.",
     href: "/partners/brown-ai",
     badge: "Partner",
     bullets: ["4-phase AI services delivery", "CMMC L1+L2 · FedRAMP · FISMA", "On-prem & air-gap ready"],
@@ -1563,9 +1563,9 @@ export default function Hub() {
             transition={{ duration: 0.5 }}
             className="flex flex-wrap items-center justify-center gap-2 mb-7"
           >
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-500/15 border border-red-500/40 text-red-400 text-[11px] font-mono font-bold uppercase tracking-widest">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
-              Live · DOE Deployment In Motion
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[11px] font-mono font-bold uppercase tracking-widest">
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+              Contract Pending · DOE Deployment Ready
             </span>
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-500/12 border border-cyan-500/35 text-cyan-400 text-[11px] font-mono uppercase tracking-widest">
               <Navigation className="h-3.5 w-3.5" />
@@ -1610,8 +1610,8 @@ export default function Hub() {
           >
             The complete Guardian Posse capability stack — VeriGate-sealed receipts, offline air-gap sovereign relay,
             Nucleus post-quantum compression, autonomous drone communications governance (FAM-DAC), and the first
-            cryptographic values-alignment chain in AI governance (FAM-CTF) — deployed into DOE program offices
-            by Brown Federal Services.
+            cryptographic values-alignment chain in AI governance (FAM-CTF) — ready for deployment into DOE program
+            offices by Brown Federal Services. Contract in process.
             <span className="block mt-2 text-xs font-mono text-primary/75">
               PCM^RTOS · FAM-DAC · FAM-CTF · FAM-GGA · NRC 10 CFR 73.54 · CMMC L2 · FedRAMP Moderate · 890 patents · GP-#1–#1218
             </span>
@@ -2189,7 +2189,7 @@ export default function Hub() {
                 className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-5 py-2.5 text-sm font-semibold text-cyan-300 hover:bg-cyan-500/18 hover:border-cyan-400/55 transition-all whitespace-nowrap"
               >
                 <Layers className="w-4 h-4" />
-                Services &amp; Pricing
+                Services &amp; Beta Pricing
               </a>
               <a
                 href="/kojie-tools/products"
