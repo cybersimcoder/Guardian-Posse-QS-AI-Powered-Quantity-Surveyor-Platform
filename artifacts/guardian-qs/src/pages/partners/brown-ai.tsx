@@ -1444,8 +1444,11 @@ export default function BrownAiPartner() {
             <AiGovernerShield />
           </motion.div>
 
-          <motion.p variants={fadeUp} className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-3">
+          <motion.p variants={fadeUp} className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-2">
             Serving Critical Infrastructure and Nuclear Customers
+          </motion.p>
+          <motion.p variants={fadeUp} className="text-sm sm:text-base text-muted-foreground/75 max-w-2xl mx-auto leading-relaxed italic mb-3">
+            We're the verification layer that makes AI auditable in regulated industries — the receipt that proves what the AI did, so you can actually defend it in an audit.
           </motion.p>
           <motion.p variants={fadeUp} className="text-sm text-muted-foreground/70 max-w-2xl mx-auto leading-relaxed mb-10">
             Brown Federal Services trains the nuclear community's AI practitioners. Nuclear facilities are

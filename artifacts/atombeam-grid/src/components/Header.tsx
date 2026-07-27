@@ -340,6 +340,7 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'VeriGate Core',
           items: [
             { label: 'VeriGate',               href: '/verigate',                desc: 'The edge verdict machine — every payload stamped VERIFIED, CAVEATED, or REJECTED at the boundary before any system acts on it' },
+            { label: 'VeriGate²',              href: '/verigate-squared',        desc: 'Dual mathematical gate stack — 7-layer Structural + 6-layer Semantic, handshake-bound into five verdicts across any data format. GP-#1272–#1279.' },
             { label: 'VeriGate × AIGoverner',  href: '/verigate#verigate-aigoverner', desc: 'VeriGate edge gate wired into the AIGoverner agent layer — coordinated verdict, sovereign chain from edge to cloud' },
             { label: 'VeriGate Reference',     href: '/verigate-reference',      desc: 'Technical reference for integrating VeriGate into your existing systems and workflows' },
             { label: 'VeriGate Integration',   href: '/verigate-integration',    desc: 'Integration patterns for connecting VeriGate to your infrastructure without rearchitecting it' },

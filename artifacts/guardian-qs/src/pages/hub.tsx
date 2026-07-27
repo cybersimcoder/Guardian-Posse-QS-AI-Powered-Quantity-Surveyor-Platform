@@ -1235,6 +1235,7 @@ function BFsPartnerModal({ onClose }: { onClose: () => void }) {
               Guardian Posse™ × Brown Federal Services AI
             </h2>
             <p className="text-sm text-muted-foreground mt-1">Serving Critical Infrastructure and Nuclear Customers</p>
+            <p className="text-xs text-muted-foreground/70 mt-1 leading-relaxed">We're the verification layer that makes AI auditable in regulated industries — the receipt that proves what the AI did, so you can actually defend it in an audit.</p>
           </div>
           <button onClick={onClose} className="shrink-0 w-8 h-8 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
             <X className="w-4 h-4" />
@@ -1433,6 +1434,15 @@ export default function Hub() {
             className="text-center text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-7 leading-relaxed"
           >
             Serving Critical Infrastructure and Nuclear Customers
+          </motion.p>
+
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.28 }}
+            className="text-center text-sm text-muted-foreground/80 max-w-2xl mx-auto -mt-4 mb-7 leading-relaxed italic"
+          >
+            We're the verification layer that makes AI auditable in regulated industries — the receipt that proves what the AI did, so you can actually defend it in an audit.
           </motion.p>
 
           {/* ── Capability chips ── */}
@@ -1941,40 +1951,51 @@ export default function Hub() {
         </div>
       </section>
 
-      {/* ── Drone Swarm × Car Mesh × GP-RTOS ── */}
-      <section className="border-b border-cyan-400/15 bg-gradient-to-r from-cyan-950/20 via-background to-background">
-        <div className="mx-auto max-w-7xl px-6 py-6">
-          <button
-            onClick={() => setShowDroneSwarm(true)}
-            className="w-full text-left rounded-xl border border-cyan-400/25 bg-cyan-400/5 hover:bg-cyan-400/10 hover:border-cyan-400/40 transition-all p-5 group"
-          >
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
-              <div className="flex items-center gap-3 flex-1">
-                <div className="w-9 h-9 rounded-lg bg-cyan-400/15 border border-cyan-400/30 flex items-center justify-center shrink-0">
-                  <Navigation className="w-4 h-4 text-cyan-400" />
-                </div>
-                <div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-0.5">Drone Swarm · Car Mesh · GP-RTOS · FAM-DAC GP-#1203–#1210</div>
-                  <p className="text-sm text-foreground font-bold">
-                    Drone Swarm <span className="text-cyan-400">×</span> Car Mesh — Persistent Governance Network
-                  </p>
-                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5 max-w-2xl">
-                    GP-RTOS drones relay through a car ground mesh to the Drone Command Hub. Amazon Sidewalk pattern with cryptographic chain integrity — packets cache, flush, and chain at every hop. The mesh never forgets.
-                  </p>
-                </div>
-              </div>
-              <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-cyan-400/15 border border-cyan-400/30 text-cyan-400 font-bold rounded-lg font-mono text-xs uppercase tracking-widest group-hover:bg-cyan-400/25 transition-all whitespace-nowrap">
-                <Signal className="w-4 h-4" />
-                View Mesh
-                <ChevronRight className="w-3.5 h-3.5" />
-              </div>
+      {/* ── Why This Matters — Mission Statement ── */}
+      <section className="border-b border-primary/20 bg-gradient-to-br from-primary/8 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-10">
+          <div className="max-w-3xl mx-auto">
+            {/* Label */}
+            <div className="flex items-center gap-2 mb-6">
+              <Heart className="w-4 h-4 text-primary shrink-0" />
+              <span className="text-[10px] font-mono uppercase tracking-widest text-primary font-bold">Why This Matters — What We're Building Toward</span>
             </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {["FAM-DAC · 8 Receipts", "GP-RTOS on drone", "Car rolling relay", "DACJR-CR EW evidence", "BVLOS · ISR chain", "Store-and-forward"].map(tag => (
-                <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-cyan-400/8 border border-cyan-400/15 text-cyan-400/80">{tag}</span>
-              ))}
+
+            {/* Opening vision */}
+            <p className="text-base sm:text-lg text-foreground leading-relaxed mb-5">
+              A future where operating AI in a nuclear facility, a DoD contractor environment, or a power grid{" "}
+              <span className="text-primary font-semibold">isn't an act of institutional faith.</span>
+            </p>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-2">
+              Where an AI-assisted engineering decision is as auditable as an engineer's signature on a drawing.
+            </p>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-7">
+              Where the question{" "}
+              <span className="text-foreground font-medium italic">"can you prove what your AI did?"</span>{" "}
+              has a factual, cryptographic answer instead of a shrug.
+            </p>
+
+            {/* Divider */}
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-primary/30 to-transparent mb-7" />
+
+            {/* The stakes */}
+            <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+              That matters because the alternative isn't that AI doesn't get used in these contexts —
+              it's that AI gets deployed on faith, and when something goes wrong,{" "}
+              <span className="text-foreground font-medium">there is nothing to examine.</span>
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+              That is not a business risk.{" "}
+              <span className="text-foreground font-semibold">That is a systemic risk to infrastructure that millions of people depend on.</span>
+            </p>
+
+            {/* Closing declaration */}
+            <div className="rounded-xl border border-primary/25 bg-primary/5 px-6 py-4">
+              <p className="text-sm sm:text-base text-foreground font-medium leading-relaxed">
+                We are building the audit trail that makes AI accountable in the places where accountability isn't optional.
+              </p>
             </div>
-          </button>
+          </div>
         </div>
       </section>
 

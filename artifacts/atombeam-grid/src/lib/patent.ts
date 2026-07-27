@@ -18906,3 +18906,162 @@ export const PATENT_1234: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_1235: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1236
+
+// ── FAM-VG2 — VeriGate² Dual Gate Chain ──────────────────────────────────────
+
+/**
+ * FAM-VG2 · GP-#1272 · VG2GS · VeriGate² Gate Stack Architecture
+ *
+ * Gap: No existing patent defines a dual independent verification engine
+ * bound by a cryptographic handshake into a single tamper-evident verdict.
+ * Single-gate systems produce one verdict stream; this invention binds two
+ * structurally distinct gate engines — one structural, one semantic — into a
+ * unified five-state verdict space (VERIFIED² / VERIFIED/A / CAVEATED /
+ * CONTESTED / REJECTED) where disagreement between gates produces a distinct
+ * CONTESTED verdict rather than silently collapsing to either gate's result.
+ *
+ * Claims: VG2GS.1 Dual independent gate instantiation on a single data stream,
+ * VG2GS.2 Five-state combined verdict matrix (structural × semantic cross-product),
+ * VG2GS.3 CONTESTED verdict for Gate A PASS + Gate B FAIL asymmetry,
+ * VG2GS.4 Schema-agnostic intake routing to both gates simultaneously.
+ *
+ * Standards: NIST SP 800-53 SI-3 / SI-7 · CMMC SI.L2-3.14.7 ·
+ *            ISA/IEC 62443-3-3 SR 3.2 · NIST AI RMF GOVERN 1.7.
+ */
+export const PATENT_1272: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-VG2 · GP-#1273 · VG2SE · VeriGate² Statistical Engine
+ *
+ * Gap: No patent applies rolling Z-score drift detection, temporal gap
+ * coherence, cross-field correlation stability, and spike/null detection
+ * as a unified semantic gate that operates independently of structural hash
+ * verification — allowing anomalies invisible to hash chains (plausible but
+ * statistically impossible values) to be surfaced without structural failure.
+ *
+ * Claims: VG2SE.1 Rolling 8-frame Z-score per numeric field (Z_SOFT=2.5,
+ * Z_HARD=6.0 hard-fail threshold), VG2SE.2 Temporal gap Z-score coherence
+ * on auto-detected timestamp fields, VG2SE.3 Cross-field ratio stability
+ * (60% deviation threshold), VG2SE.4 Spike detection (>10× rolling mean),
+ * VG2SE.5 INCONCLUSIVE state when insufficient history (< 3 frames).
+ *
+ * Standards: NIST SP 800-137 continuous monitoring · IEC 61511 SIL anomaly
+ *            detection · ISO/IEC 27001 A.12.4 · NERC CIP-007-6 R4.
+ */
+export const PATENT_1273: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-VG2 · GP-#1274 · VG2MR · VeriGate² Merkle Window Root
+ *
+ * Gap: Existing hash-chain patents seal individual frames; no patent defines
+ * a sliding-window Merkle root that provides batch integrity over a moving
+ * 5-frame window without requiring global re-hashing or a fixed-size block.
+ *
+ * Claims: VG2MR.1 Sliding 5-frame window Merkle tree computed at every frame,
+ * VG2MR.2 Partial-window Merkle during window build phase (frames 1–4),
+ * VG2MR.3 Merkle root included as Gate A Layer 5 in every CRTA receipt,
+ * VG2MR.4 Window hash eviction on LIFO basis (oldest frame dropped at 5+1).
+ *
+ * Standards: RFC 6962 (Certificate Transparency) · NIST SP 800-53 AU-9 ·
+ *            CMMC AU.L2-3.3.1 · FRE 901(b)(9) self-authenticating evidence.
+ */
+export const PATENT_1274: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-VG2 · GP-#1275 · VG2TC · VeriGate² Temporal Coherence Gate
+ *
+ * Gap: No patent applies a rolling-mean temporal gap check as a governance
+ * gate layer — treating non-uniform time intervals between records as a
+ * semantic anomaly signal rather than a structural error, with a 3σ threshold
+ * that distinguishes acceptable jitter from a genuine temporal gap attack.
+ *
+ * Claims: VG2TC.1 Auto-detection of timestamp field by key-name scan
+ * (ts/timestamp/time/created_at/event_time), VG2TC.2 Rolling 8-gap
+ * mean/std with 3σ WARN threshold, VG2TC.3 Gap window build phase
+ * returns SKIP (not false negative) until 4 gaps accumulated,
+ * VG2TC.4 Uniform-interval detection (std≈0 → PASS without z-score).
+ *
+ * Standards: NIST SP 800-92 log management · IEC 62443-3-3 SR 6.2 ·
+ *            NERC CIP-007-6 R5 (time synchronization evidence).
+ */
+export const PATENT_1275: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-VG2 · GP-#1276 · VG2UI · VeriGate² Universal Data Intake
+ *
+ * Gap: Existing VeriGate patents are schema-specific (PCM codec, telemetry
+ * frame, ISR payload). No patent defines a schema-agnostic intake layer that
+ * auto-detects field types and routes them to the correct gate sub-checks
+ * without requiring a pre-registered schema.
+ *
+ * Claims: VG2UI.1 JSON array intake with sorted-key SHA-256 normalization,
+ * VG2UI.2 CSV intake with auto-type detection (numeric vs. string per cell),
+ * VG2UI.3 Field-role auto-detection by key-name priority lists (seq/source/
+ * version/timestamp key families), VG2UI.4 Per-source stream context map
+ * (multiple sources in one intake batch get independent Gate B histories),
+ * VG2UI.5 500-record limit with deterministic error on overflow.
+ *
+ * Standards: NIST SP 800-53 SI-12 · CMMC SI.L1-3.14.1 ·
+ *            ISO/IEC 25012 data quality · GDPR Art. 25 data minimization.
+ */
+export const PATENT_1276: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-VG2 · GP-#1277 · VG2BC · VeriGate² Binding Consensus Hash
+ *
+ * Gap: No patent defines a gate-handshake hash that cryptographically links
+ * the output of two independent verification engines into a single receipt,
+ * such that modification of either gate's verdict is detectable without
+ * access to either gate's internal state — only the payload hash and epoch.
+ *
+ * Claims: VG2BC.1 Handshake = SHA-256(A_verdict:B_verdict:payload_hash:epoch:idx),
+ * VG2BC.2 Handshake included in every per-record receipt as primary binding proof,
+ * VG2BC.3 Handshake independently re-derivable from any copy of the payload,
+ * VG2BC.4 Epoch binding prevents pre-computation (handshake is time-anchored).
+ *
+ * Standards: NIST SP 800-107 · FIPS 180-4 · CMMC AU.L2-3.3.2 ·
+ *            FRE 902(13) self-authenticating electronic signatures.
+ */
+export const PATENT_1277: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-VG2 · GP-#1278 · VG2VD · VeriGate² Verdict Display System
+ *
+ * Gap: No patent defines a dual-panel animated verification display that
+ * reveals gate layers progressively with per-gate timing offsets, shows a
+ * visually distinct CONTESTED state (split-color badge), and renders a
+ * binding animation between gate panels at completion.
+ *
+ * Claims: VG2VD.1 Dual animated gate panel with independent layer-reveal
+ * timing (Gate B offset 200ms from Gate A), VG2VD.2 CONTESTED split-color
+ * badge (amber/red bisected), VG2VD.3 Handshake binding animation between
+ * panels at combined-verdict display, VG2VD.4 Progressive receipt reveal
+ * at 60ms/record post-analysis.
+ *
+ * Standards: NIST SP 800-53 AC-2 (visibility of access control decisions) ·
+ *            ISO 9241-110 (dialogue principles for interactive systems).
+ */
+export const PATENT_1278: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-VG2 · GP-#1279 · VG2SD-CR · VeriGate² System Disclosure + Chain Receipt
+ *
+ * 7 FAM-VG2 gate roots (VG2GS/SE/MR/TC/UI/BC/VD) → Merkle root ·
+ * GP platform attestation anchor · prevVg2Tag for multi-year continuity.
+ *
+ * Aggregates the VeriGate² dual-gate architecture into a single machine-
+ * verifiable system disclosure receipt. Gate A (7 structural layers) and
+ * Gate B (6 semantic layers) root hashes plus the handshake binding proof
+ * are Merkle-aggregated. Receipt is independently verifiable without GP
+ * platform access by re-deriving gate-stack behavior from source.
+ *
+ * Claims: VG2SD.1 7-invention Merkle aggregation across FAM-VG2,
+ * VG2SD.2 Gate A + Gate B root hash dual inclusion,
+ * VG2SD.3 Handshake binding proof hash embedded in system disclosure,
+ * VG2SD.4 Annual multi-year chain continuity via prevVg2Tag.
+ *
+ * Standards: CMMC L2 · NIST SP 800-53 · ISA/IEC 62443 · NIST AI RMF ·
+ *            EO 14110 §4.2 · NSA CNSA 2.0.
+ */
+export const PATENT_1279: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1280
