@@ -41,7 +41,8 @@ type ProductId =
   | "nucleus-codebook"
   | "pcm-chain"
   | "otcomply-sdk"
-  | "pq-messenger";
+  | "pq-messenger"
+  | "mint-networking";
 
 interface Spec { label: string; value: string }
 
@@ -402,7 +403,41 @@ const PRODUCTS: Product[] = [
     patents: "FAM-C2X · GP-#1045–#1054 · OTComply SDK Bridge family",
   },
 
-  /* ── 10 · Sovereign Messenger / PQ Comms ─────────────── */
+  /* ── 10 · MINT Networking ────────────────────────────── */
+  {
+    id: "mint-networking",
+    category: "NETWORKING · OT · ICS · ISA 62443",
+    accent: TEAL,
+    icon: Network,
+    name: "MINT Networking",
+    version: "FAM-MNT · GP-#1219–#1226",
+    tagline: "Layer 3 Governance for Manufacturing Networks — 15-Minute Install",
+    oneLiner:
+      "MINT sits adjacent to your L3 distribution switch via SNMP/SSH/REST, issues a GP receipt for every sovereign network event — config change, boundary crossing, firmware state, access control — and reports through the GP relay with no VPN and no proprietary agent on the switch.",
+    specs: [
+      { label: "Standards",    value: "ISA/IEC 62443-2-1/2-3/3-3 · NIST SP 800-82 Rev.3 · NERC CIP-005/007/010 · CMMC L2" },
+      { label: "Receipts",     value: "MNTLS · MNTVR · MNTOB · MNTSC · MNTRL · MNTAR · MNTFW → MNTSD-CR" },
+      { label: "Co-sig",       value: "ML-DSA-65 dual co-sig (network_authority + GP_platform)" },
+      { label: "Deployment",   value: "Raspberry Pi 4 or industrial PC · ~15-minute install · air-gap capable" },
+      { label: "Switch compat",value: "Cisco · Juniper · Arista · HP/Aruba · any SNMP v3 / SSH / RESTCONF switch" },
+    ],
+    bullets: [
+      "MNTLS-CR: seals full L3 switch config state (VLANs, ACLs, routing tables) per epoch via SNMP v3/SSH/RESTCONF",
+      "MNTOB-CR: OT/IT boundary governance — every IDMZ crossing receipted, satisfies NERC CIP-005 ESP requirements",
+      "MNTSC-CR: every segment change (VLAN add/remove, ACL change, port reassign) sealed within a 60-second window",
+      "MNTAR-CR: port-level MAC/IP access sovereignty — unauthorized device triggers BREACH-CR and quarantine",
+      "MNTFW-CR: firmware version chain — downgrade attack or unauthorized update detected within one epoch",
+      "MNTRL-CR: GP relay egress receipted — no VPN, single outbound credential, RELAY-GAP-CR if epoch missed",
+      "MNTSD-CR: Merkle root of all 7 chains, ML-DSA-65 dual co-sig — feeds directly into VeriGate² dual-gate analysis",
+      "Machine-readable by ISA/IEC 62443, NIST SP 800-82, NERC CIP, and CMMC L2 auditors without system access",
+    ],
+    badge: "FAM-MNT · GP-#1219–#1226 · 8 inventions",
+    ctaLabel: "View MINT Networking",
+    ctaHref: "/mint-networking",
+    patents: "FAM-MNT · GP-#1219–#1226 · MNTLS/MNTVR/MNTOB/MNTSC/MNTRL/MNTAR/MNTFW/MNTSD · stage: preparing",
+  },
+
+  /* ── 11 · Sovereign Messenger / PQ Comms ─────────────── */
   {
     id: "pq-messenger",
     category: "COMMS · POST-QUANTUM · CMMC L2",
