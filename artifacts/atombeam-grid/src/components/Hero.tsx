@@ -201,7 +201,10 @@ export function Hero() {
 
   return (
     <section className="relative min-h-[90vh] flex items-center bg-background overflow-hidden border-b border-border">
-      <div className="absolute inset-0 pointer-events-none"><PcmCellGrid /></div>
+      {/* PCM cell grid — full hero height so it flows through H1 and subtitles */}
+      <div className="absolute inset-0 pointer-events-none"><PcmCellGrid maxHeight={1100} /></div>
+      {/* Gradient veil: strong at bottom so text pops, nearly transparent at top */}
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-transparent via-background/30 to-background/80" />
       <div className="absolute inset-0 scanlines opacity-40" />
       <div className="absolute inset-0 noise-overlay opacity-40" />
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-primary/8 blur-[160px] rounded-full pointer-events-none" />

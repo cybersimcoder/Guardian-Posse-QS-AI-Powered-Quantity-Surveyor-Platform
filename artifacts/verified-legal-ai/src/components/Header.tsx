@@ -131,8 +131,8 @@ export default function Header() {
           <Link href="/certification"   className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-certification">Certification</Link>
           <Link href="/verify"         className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-verify">Verify</Link>
           <Link href="/ai-governance"  className="text-primary hover:text-primary/80 transition-colors" title="Legal AI Governance — LAGR receipt, 5-agent chain, ABA Rules">AI Governance</Link>
-          <Link href="/governer-bridge" className="text-primary/70 hover:text-primary/80 transition-colors" title="AI Gov^rnd Bridge — TPRV-CR · TMEM-CR · DLKP-CR training governance">AI Gov^rnd</Link>
-          <a href="/guardianposse-grid/governance-spine"   className="text-primary/50 hover:text-primary/80 transition-colors" title="Cross-artifact Nucleus receipt chain — FAM-XD root (GP-#504)">Governance Spine</a>
+          <Link href="/governer-bridge" className="text-primary hover:text-primary/80 transition-colors" title="AI Gov^rnd Bridge — TPRV-CR · TMEM-CR · DLKP-CR training governance">AI Gov^rnd</Link>
+          <a href="/guardianposse-grid/governance-spine"   className="text-primary hover:text-primary/80 transition-colors" title="Cross-artifact Nucleus receipt chain — FAM-XD root (GP-#504)">Governance Spine</a>
           <a href="/kojie-tools/products" className="text-primary font-semibold hover:text-primary/80 transition-colors" title="Guardian Posse Products">Products</a>
         </nav>
 
