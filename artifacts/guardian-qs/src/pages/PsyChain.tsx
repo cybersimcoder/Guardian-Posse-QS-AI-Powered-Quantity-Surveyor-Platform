@@ -419,7 +419,7 @@ function InvCard({ inv }: { inv: Inv }) {
 }
 
 // ── DSM Demo ───────────────────────────────────────────────────────────────────
-function DsmDemo() {
+export function DsmDemo() {
   const [sel, setSel]     = useState<DsmEntry>(DSM_MAP[0]);
   const [score, setScore] = useState(5);
   const [receipt, setReceipt] = useState<ReturnType<typeof fakeReceipt> | null>(null);
