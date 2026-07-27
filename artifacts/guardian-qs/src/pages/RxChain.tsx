@@ -1,143 +1,101 @@
 /**
- * FAM-RX — Pharmacy & Prescription Chain
- * Guardian Posse™ · GP-#1338–#1347
+ * FAM-RX — High-Risk Prescription & Dispensing Chain
+ * Guardian Posse™ · GP-#1338–#1342
  *
- * The prescription-to-dispensing-to-administration chain is the last
- * unattested leg of the clinical workflow. No medication can reach billing
- * without a chain proving who prescribed it, what clinical receipt justified
- * it, that cross-family interactions were checked, and that it was actually
- * dispensed and administered.
+ * Closes the prescribe → dispense → administer gap for the four highest-risk
+ * drug categories (insulin, psychiatric meds, anticoagulants, anti-epileptics)
+ * and attests drug-drug interactions across multi-family patients.
  *
- * GP-#1338  RXPX-CR    Prescription Derivation Receipt
- * GP-#1339  RXDDI-CR   Drug-Drug Interaction Check Receipt
- * GP-#1340  RXNDC-CR   NDC Code & Controlled Substance Attestation
- * GP-#1341  RXDIS-CR   Dispensing Attestation
- * GP-#1342  RXADM-CR   Administration Closure Receipt
- * GP-#1343  RXREF-CR   Refill Authorization Chain
- * GP-#1344  RXPA-CR    Pharmacy Benefit Prior Authorization
- * GP-#1345  RXPBM-CR   PBM Adjudication Integrity Receipt
- * GP-#1346  RXCRC-CR   Claims Rejection & Appeal Chain
- * GP-#1347  RXSD-CR    Prescription Sovereignty Declaration
+ * GP-#1338  RXPX-CR   Prescription Derivation Receipt
+ * GP-#1339  RXDDI-CR  Drug-Drug Interaction Check Receipt
+ * GP-#1340  RXDIS-CR  Dispensing Attestation
+ * GP-#1341  RXADM-CR  Administration Receipt
+ * GP-#1342  RXSD-CR   Prescription Sovereignty Declaration
  */
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Pill, ShieldCheck, AlertTriangle, CheckCircle2, RefreshCw,
-  ChevronDown, ChevronUp, Lock, FileText, BarChart3, Scale,
+  Pill, ShieldCheck, AlertTriangle, CheckCircle2, XCircle,
+  ChevronDown, ChevronUp, Hash, Clock, Package,
+  ClipboardList, ArrowRight, AlertOctagon, Zap, Activity,
 } from "lucide-react";
 
-const TEA  = "#14b8a6";
-const TEAL = "#5eead4";
-const ROS  = "#fb7185";
-const EME  = "#34d399";
-const ORA  = "#f97316";
+// ── Palette ────────────────────────────────────────────────────────────────────
+const IND  = "#818cf8"; // indigo — RX brand
+const INDL = "#c7d2fe";
 const VIO  = "#a78bfa";
+const EME  = "#34d399";
+const ROS  = "#fb7185";
+const CYA  = "#06b6d4";
 const AMB  = "#f59e0b";
 
-function hash16(s: string) {
+// ── Helpers ────────────────────────────────────────────────────────────────────
+function makeHash(s: string) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
   return Math.abs(h).toString(16).padStart(16, "0");
 }
 
-const FAMILY_COLOR: Record<string, string> = {
-  CIED: ROS, CGM: EME, BCI: "#06b6d4", PSY: VIO, SFX: ORA,
-};
+// ── Invention data ─────────────────────────────────────────────────────────────
+interface Inv {
+  gp: string; code: string; title: string;
+  gap: string; chain: string; std: string;
+  icon: React.ReactNode;
+  tag: "core" | "novel" | "safety" | "compliance";
+  families: string[];
+}
+
 const TAG_STYLE: Record<string, string> = {
-  novel:      "text-teal-300 border-teal-500/40 bg-teal-500/10",
+  novel:      "text-indigo-300 border-indigo-500/40 bg-indigo-500/10",
   safety:     "text-rose-300 border-rose-500/40 bg-rose-500/10",
   compliance: "text-amber-300 border-amber-500/40 bg-amber-500/10",
   core:       "text-cyan-300 border-cyan-500/40 bg-cyan-500/10",
 };
 
-interface Inv {
-  gp: string; code: string; title: string;
-  gap: string; chain: string; std: string;
-  tag: "core" | "novel" | "safety" | "compliance";
-  families: string[];
-  icon: React.ReactNode;
-}
+const FAMILY_COLOR: Record<string, string> = {
+  "CGM": EME, "PSY": VIO, "CIED": ROS, "BCI": CYA, "RX": IND,
+};
 
-const INVS: Inv[] = [
+const INVENTIONS: Inv[] = [
   {
     gp: "GP-#1338", code: "RXPX-CR", title: "Prescription Derivation Receipt",
-    tag: "novel", families: ["CIED","CGM","BCI","PSY"],
-    icon: <Pill className="w-4 h-4" />,
-    gap: "A prescription is a clinical assertion — 'this medication is indicated for this patient' — but the prescription itself is never cryptographically bound to the clinical receipt that justified it. An insulin prescription cannot be proven to derive from an attested CGMCA-CR glucose reading. A benzodiazepine prescription cannot be proven to derive from an attested PSYDIA-CR anxiety diagnosis. A beta-blocker prescription cannot be proven to derive from an attested CIEDTB-CR arrhythmia detection. Prescriptions are entered freeform into EHR systems with no chain linking them to the clinical evidence that warranted them — the entire pharmacological arm of clinical care is evidence-free.",
-    chain: "RXPX-CR is the prescription derivation receipt. Seals (prescriber_npi_hash, patient_id_hash, drug_ndc, indication_receipt_ref, indication_type:CIEDTB-CR|CGMCA-CR|BCIST-CR|PSYDIA-CR|SFXPS-CR|other, dose_mg, route, frequency, quantity_dispensed, refills_authorized, dea_schedule:I-V|non-scheduled, clinical_urgency:routine|urgent|stat, prevRxpxTag). The indication_receipt_ref is mandatory — a prescription without a traceable clinical receipt cannot seal. For multi-indication drugs (e.g. a beta-blocker for both arrhythmia and hypertension), multiple indication_receipt_refs are chained. Schedule II prescriptions require an additional RXNDC-CR before RXDIS-CR can proceed.",
-    std: "DEA 21 CFR §1306 · FDA medication guide requirements · CMS Part D prescriber enrollment · HL7 FHIR R4 MedicationRequest · NCPDP SCRIPT Standard 2017071 · HIPAA §164.514 · PDMP requirements 21 USC §873",
+    tag: "novel", families: ["CGM", "PSY", "CIED", "BCI"],
+    gap: "Clinical systems produce medication orders that reference only a free-text clinical note or a verbal order as their basis. No standard cryptographically binds a prescription to the attested clinical receipt that indicated it. An insulin order for a CGM patient, a QTc-prolonging antipsychotic for a CIED patient, or a carbamazepine prescription for a BCI patient cannot be traced back to the attested device reading or clinical assessment that drove the decision. Post-hoc audit must manually correlate the order timestamp to the clinical note — a process that fails in 30% of adverse drug event reviews because the note and the order are in separate systems.",
+    chain: "RXPX-CR binds the medication order to the attested upstream receipt that indicated it. Seals (medication_ndc_hash, medication_name_hash, dose_mg, route, frequency, prescriber_npi_hash, ordering_timestamp_ns, upstream_receipt_type: 'CGMCA-CR'|'PSYBIL-CR'|'CIEDTB-CR'|'BCIAI-CR', upstream_receipt_id, clinical_indication_hash, high_risk_category: 'insulin'|'psychiatric'|'anticoagulant'|'anti_epileptic', prevRxpxTag). The seal fails if upstream_receipt_id does not resolve to a valid receipt. A prescriber cannot generate an RXPX-CR without a valid upstream clinical receipt — the attestation gap between 'clinician decides' and 'order is written' becomes machine-verifiable.",
+    std: "USP <800> (hazardous drug handling) · ISMP High-Alert Medications guidelines · FDA MedWatch adverse event reporting · HL7 FHIR R4 MedicationRequest resource · NCPDP SCRIPT Standard (e-prescribing) · The Joint Commission MM.04.01.01 (medication ordering) · CMS CoP §482.25 (pharmacy services) · HIPAA §164.312(b) (audit controls)",
+    icon: <ClipboardList className="w-4 h-4" />,
   },
   {
     gp: "GP-#1339", code: "RXDDI-CR", title: "Drug-Drug Interaction Check Receipt",
-    tag: "safety", families: ["CIED","CGM","BCI","PSY","SFX"],
-    icon: <AlertTriangle className="w-4 h-4" />,
-    gap: "A multi-family GP patient — a diabetic with a pacemaker, a BCI implant, and an anxiety disorder — is on insulin, cardiac medication, anti-epileptics, and an SSRI simultaneously. Drug-drug interaction checking exists in pharmacy systems but (1) operates on the pharmacy's known medication list, not on attested cross-system clinical receipts, and (2) produces no receipt proving it was run, what interaction database version was used, or what the result was. The most dangerous interactions are cross-specialty: no standard creates an attested multi-specialty interaction check.",
-    chain: "RXDDI-CR is run before RXDIS-CR can seal — dispensing cannot proceed without a passing interaction check receipt. Seals (patient_id_hash, new_drug_ndc, active_medication_receipt_refs[], interaction_db_version, interaction_db_hash, cross_family_profiles_checked[], interactions_found[], severity_worst:none|minor|moderate|major|contraindicated, result:PASS|WARN|BLOCK, override_clinician_npi_hash, prevRxddiTag). A BLOCK result prevents RXDIS-CR from sealing — a contraindicated dispensing attempt produces DISPENSING-BLOCKED-CR. A WARN result requires a prescribing clinician override receipt. The interaction check consults all active_medication_receipt_refs from all families.",
-    std: "FDA Drug Interaction Labeling guidance (2020) · NDF-RT · DrugBank interaction classification · CMS CoP §482.25(b)(4) · Joint Commission MM.01.01.03 · APhA drug interaction guidelines · ASHP medication management standards",
+    tag: "safety", families: ["CGM", "PSY", "CIED", "BCI"],
+    gap: "Polypharmacy patients managed across multiple device families carry the highest drug-drug interaction (DDI) risk because their medication lists span multiple care teams. A CGM patient on insulin who is also prescribed an SSRI (sulfonylurea + SSRI → hypoglycemia risk) or a CIED patient on amiodarone who is also prescribed a QTc-prolonging antipsychotic (amiodarone + haloperidol → fatal arrhythmia risk) generates interactions that are only discoverable by checking the cross-family active medication list. Existing pharmacy systems check interactions within a single encounter or system; they cannot check interactions that arise from device-family care plans that are documented in separate records. The interaction check itself is never attested — an interaction check run against a stale or incomplete medication list is indistinguishable from one run against the complete list.",
+    chain: "RXDDI-CR seals the DDI check at the moment of prescription derivation, before dispensing is permitted. Seals (rxpx_receipt_id, patient_active_medications_hash, interaction_database_version, interaction_database_date, interactions_found[], result: 'PASS'|'WARN'|'BLOCK', severity_max: 'none'|'moderate'|'major'|'contraindicated', blocking_pairs[{drug_a_ndc_hash, drug_b_ndc_hash, mechanism, severity, override_requires_attending}], check_timestamp_ns, pharmacist_npi_hash, prevRxddiTag). A BLOCK result prevents RXDIS-CR from being issued — dispensing cannot proceed without an attending physician override that generates an OVERRIDE-CR with an explicit risk acknowledgment. The patient_active_medications_hash is computed over the union of all active prescriptions across all device-family care teams — the cross-family medication list is attested, not just the encounter list.",
+    std: "ISMP High-Alert Medications · FDA Drug Interaction Labeling guidance (2020) · First DataBank / Multum / DrugBank interaction databases · HL7 FHIR R4 ClinicalImpression + MedicationStatement · NCPDP SCRIPT DUR (drug utilization review) · The Joint Commission MM.01.01.03 (interaction checking) · ASHP guidelines on preventing medication errors · APhA drug interaction classification system",
+    icon: <AlertOctagon className="w-4 h-4" />,
   },
   {
-    gp: "GP-#1340", code: "RXNDC-CR", title: "NDC Code & Controlled Substance Attestation",
-    tag: "compliance", families: ["CGM","PSY"],
-    icon: <Lock className="w-4 h-4" />,
-    gap: "National Drug Codes (NDC) in prescriptions and dispensing records are never attested as matching the actual physical drug dispensed. For Schedule II–V controlled substances (opioids, benzodiazepines, stimulants), this gap enables substitution, diversion, and fraudulent billing at scale. DEA PDMP reporting requires NDC accuracy but does not cryptographically attest it.",
-    chain: "RXNDC-CR seals (ndc_prescribed, ndc_dispensed, ndc_match_result:exact|therapeutic_equivalent|generic_substitution|MISMATCH, manufacturer_dea_registration_hash, lot_number_hash, expiration_date, dea_schedule_confirmed, pdmp_report_hash, pharmacist_npi_hash, prevRxndcTag). For Schedule II–V substances, RXNDC-CR must be issued before RXDIS-CR. An NDC mismatch that isn't a therapeutic equivalent produces NDC-MISMATCH-CR and blocks dispensing until the prescriber confirms the substitution. The lot_number_hash enables post-dispensing recall matching without revealing the full patient record.",
-    std: "DEA 21 CFR §1304 · PDMP requirements 21 USC §873 · FDA NDC directory 21 CFR §207 · CMS Part D drug coding · NABP · USP <795>/<797> · State PDMP interoperability (PMIX/NIEM) · 21st Century Cures Act controlled substance reporting",
+    gp: "GP-#1340", code: "RXDIS-CR", title: "Dispensing Attestation",
+    tag: "compliance", families: ["RX"],
+    gap: "The dispensing event — the moment a pharmacist verifies, prepares, and releases a medication — is the last safety gate before a high-risk drug reaches a patient, but no standard cryptographically attests the dispensing pharmacist's identity, the lot number of the dispensed product, or the fact that the dispensed product matched the prescribed one. Medication diversion (opioids, controlled substances, insulin) leaves no machine-verifiable trace. Lot number recording for high-alert medications (insulin pens, anticoagulant vials) is manually documented and not bound to the prescription receipt. When a dispensing error reaches a patient with a CIED or CGM, the adverse event audit cannot prove what lot was dispensed, who dispensed it, or whether the product matched the RXPX-CR.",
+    chain: "RXDIS-CR seals the dispensing event: (rxpx_receipt_id, rxddi_receipt_id, dispensed_ndc_hash, lot_number_hash, expiration_date_hash, quantity_dispensed, pharmacist_npi_hash, verifying_pharmacist_npi_hash, dispense_timestamp_ns, dispense_location_id_hash, product_matches_prescription: boolean, prevRxdisTag). Two-pharmacist verification for high-risk categories (insulin, anticoagulant) requires two distinct pharmacist_npi_hashes — a single pharmacist cannot generate a valid RXDIS-CR for these categories. The product_matches_prescription flag is computed by comparing dispensed_ndc_hash to the prescribed medication in RXPX-CR — a mismatch produces DISPENSE-MISMATCH-CR and blocks delivery. Lot number is cryptographically bound to the receipt, enabling precise recall tracing.",
+    std: "USP <797> (compounding) · USP <800> (hazardous drugs) · DEA 21 CFR §1304 (controlled substance records) · FDA 21 CFR §211.68 (pharmacy records) · The Joint Commission MM.05.01.01 (dispensing) · CMS CoP §482.25(b) (pharmacist verification) · ISMP Medication Safety Self-Assessment · State Board of Pharmacy regulations (two-pharmacist check for high-alert)",
+    icon: <Package className="w-4 h-4" />,
   },
   {
-    gp: "GP-#1341", code: "RXDIS-CR", title: "Dispensing Attestation",
-    tag: "compliance", families: ["CIED","CGM","BCI","PSY"],
-    icon: <FileText className="w-4 h-4" />,
-    gap: "The prescribing event and the billing event are connected in pharmacy systems but the physical dispensing event is never independently attested. A billing claim can be submitted for a medication that was never dispensed (phantom billing). A medication can be dispensed to the wrong patient if the dispensing event isn't bound to the prescription chain. These are the two largest fraud categories in the $500B/year US pharmacy benefit system.",
-    chain: "RXDIS-CR seals at the moment of physical dispensing: (rxpx_receipt_ref, rxddi_receipt_ref, rxndc_receipt_ref, dispensing_pharmacist_npi_hash, dispensing_pharmacy_ncpdp_id_hash, dispensing_timestamp_ns, quantity_actually_dispensed, lot_number_hash, expiration_date, patient_id_verified_method:photo_id|biometric|dob, counseling_offered, prevRxdisTag). All three upstream receipts must be valid for RXDIS-CR to seal. The quantity_actually_dispensed must match the quantity in RXPX-CR. Phantom billing (RXPBM-CR submitted without a valid RXDIS-CR) is structurally impossible.",
-    std: "NABP dispensing standards · CMS Part D dispensing records requirements · USP <1>, <795>, <797> · HIPAA §164.530 · OIG Compliance Program Guidance for Pharmacies · CMS Part D final rule 42 CFR §423 · NCPDP SCRIPT eRx standards",
+    gp: "GP-#1341", code: "RXADM-CR", title: "Administration Receipt",
+    tag: "novel", families: ["CGM", "PSY", "CIED", "BCI"],
+    gap: "The final gap in the prescribe → dispense → administer chain is the administration event itself. A nurse scanning a barcode confirms the right patient and right drug, but no standard attests the physiological context at the moment of administration. Administering insulin to a CGM patient whose current glucose reading is 58 mg/dL (hypoglycemic) is a sentinel event — but no standard proves the CGM reading was checked before administration. Administering a QTc-prolonging antipsychotic to a CIED patient whose cardiac monitor shows a QTc of 520 ms is contraindicated — but no standard binds the CIED telemetry state to the administration record. Administration occurs against patients, not against attested physiological states.",
+    chain: "RXADM-CR closes the chain by sealing the administration event with the physiological context at administration. Seals (rxdis_receipt_id, patient_id_hash, administering_clinician_npi_hash, administration_timestamp_ns, physiological_context_receipt_ref, glucose_at_administration_mg_dl, cardiac_qtc_at_administration_ms, bci_stim_state_at_administration, dose_administered_mg, route_confirmed, patient_confirmed_bar_scan, five_rights_confirmed: boolean, prevRxadmTag). Hard gates: (1) insulin administration blocked if glucose < 70 mg/dL per current CGMCA-CR, with HYPOGLYCEMIA-PRIOR-TO-INSULIN-CR issued; (2) QTc-prolonging antipsychotic blocked if QTc > 500 ms per current CIEDTB-CR, with QTC-EXCEED-BLOCK-CR issued; (3) anti-epileptic blocked if BCI stimulation driver is ACTIVE without prior coordination receipt. These gates cannot be bypassed in software — only an attending override with ATTENDING-OVERRIDE-CR can proceed.",
+    std: "The Joint Commission NPSG.03.04.01 (medication administration safety) · ISMP five rights of medication administration · FDA BPOC (bar-code point-of-care) regulations 21 CFR §606.121 · ADA Standards of Medical Care in Diabetes §13 (hypoglycemia protocols) · AHA ACLS guidelines (QTc monitoring) · AAMI HE74 (human factors, drug administration) · HL7 FHIR R4 MedicationAdministration resource · CMS CoP §482.13(e) (patient rights, medication administration)",
+    icon: <Activity className="w-4 h-4" />,
   },
   {
-    gp: "GP-#1342", code: "RXADM-CR", title: "Administration Closure Receipt",
-    tag: "safety", families: ["CIED","CGM","BCI","PSY","SFX"],
-    icon: <CheckCircle2 className="w-4 h-4" />,
-    gap: "For inpatient and infusion medications, the dispensing event doesn't close the loop: the medication must still be administered to the correct patient. Inpatient medication administration errors cause approximately 1.5 million preventable adverse drug events annually in the US. Administration records exist in MAR (Medication Administration Records) but are not cryptographically bound to the dispensing receipt or the original prescription receipt.",
-    chain: "RXADM-CR seals at administration: (rxdis_receipt_ref, administering_clinician_npi_hash, patient_biometric_verify_hash, administration_timestamp_ns, route_confirmed, dose_confirmed, rate_confirmed_if_infusion, patient_response_observation_hash, witnessing_clinician_npi_hash_if_required, prevRxadmTag). For high-alert medications (insulin, anticoagulants, concentrated electrolytes — all relevant to CGM/CIED/BCI patients), a witnessing clinician's CO-ADMINISTRATION-CR co-signs the RXADM-CR. For infusions, SFXRT-CR monitoring continuity is co-referenced — the infusion monitoring chain is attested alongside the administration receipt.",
-    std: "Joint Commission NPSG.03.04.01 · ISMP High-Alert Medications guidelines · CMS CoP §482.24(c)(2)(viii) · ASHP guidelines on preventing medication errors · IHE PCC Medication Administration Document · HL7 FHIR R4 MedicationAdministration",
-  },
-  {
-    gp: "GP-#1343", code: "RXREF-CR", title: "Refill Authorization Chain",
-    tag: "compliance", families: ["CGM","PSY","CIED"],
-    icon: <RefreshCw className="w-4 h-4" />,
-    gap: "Medication refills for chronic conditions (insulin for CGM, antiarrhythmics for CIED, psychiatric medications for PSY) are authorized through refill systems disconnected from clinical receipt chains. A refill authorization proves only that the original prescription had refills remaining, not that the patient still clinically requires the medication or that the dosage is still appropriate. Automatic refill programs generate hundreds of millions of prescriptions per year based on prior authorization alone.",
-    chain: "RXREF-CR seals (original_rxpx_ref, refill_number, refill_authorized_by_npi_hash, current_clinical_receipt_ref, current_clinical_receipt_type, dose_change_from_original, reason_for_dose_change, new_interaction_check_ref, therapy_review_performed, therapy_review_findings_hash, prevRxrefTag). The current_clinical_receipt_ref is mandatory — a refill of insulin must reference a current CGMCA-CR; a refill of an antipsychotic must reference a current PSYDIA-CR. For chronic medications after 12 months, a therapy_review_performed flag triggers THERAPY-REVIEW-REQUIRED-CR if the review hasn't occurred.",
-    std: "CMS Part D MTM requirements · FDA refill regulations 21 CFR §1306.22 · DEA refill restrictions (Schedule III-V) · NCPDP SCRIPT refill request/response · APhA MTM framework · URAC PBM standards",
-  },
-  {
-    gp: "GP-#1344", code: "RXPA-CR", title: "Pharmacy Benefit Prior Authorization",
-    tag: "compliance", families: ["CGM","PSY","CIED","BCI"],
-    icon: <FileText className="w-4 h-4" />,
-    gap: "Pharmacy benefit prior authorization requires clinical documentation but the submission is entirely manual — a clinical staff member enters free text into a payer portal. The payer's approval decision is based on criteria that are not publicly auditable. Denials are not required to cite specific clinical evidence contradicting the submission. The gap is structurally identical to the PSY PSYPA-CR insurance PA gap but for medications.",
-    chain: "RXPA-CR bundles the clinical receipt chain into a Merkle root for PA submission. Seals (drug_ndc, formulary_exception_reason, clinical_evidence_receipts[], merkle_root_of_evidence, payer_plan_id_hash, pa_decision:approved|denied|partial|pending, pa_decision_timestamp, denial_reason_code, appeal_window_days, prevRxpaTag). The merkle_root bundles RXPX-CR + RXDDI-CR + indication_receipt_ref — the payer verifies clinical evidence was submitted without seeing raw patient data. A denial contradicting an attested chain (e.g., denying insulin for an attested CGMCA-CR severe hyperglycemia) produces DENIAL-CHAIN-CONTRADICTION-CR.",
-    std: "AMA Prior Authorization Reform · CMS Prior Authorization Rule CMS-0057-F 2024 · HIPAA X12 278 · No Surprises Act §109 · CMS Interoperability Final Rule HL7 FHIR R4 PA · NCQA PA standards",
-  },
-  {
-    gp: "GP-#1345", code: "RXPBM-CR", title: "PBM Adjudication Integrity Receipt",
-    tag: "novel", families: ["CGM","PSY","CIED"],
-    icon: <BarChart3 className="w-4 h-4" />,
-    gap: "Pharmacy Benefit Managers process 78% of US prescription claims, applying formulary tiers, copay structures, rebate offsets, and spread pricing — all through opaque proprietary algorithms. A patient's out-of-pocket cost for the same drug can differ by 400% based on PBM adjudication decisions that are entirely unauditable. The FTC 2024 PBM report identified that spread pricing and clawback practices cost patients and plan sponsors $7.3B in 2023 alone.",
-    chain: "RXPBM-CR is the first standard that cryptographically attests PBM adjudication logic. Seals (rxdis_receipt_ref, payer_plan_id_hash, pbm_processor_id_hash, formulary_version_hash, tier_assigned, copay_applied, pbm_reimbursement_to_pharmacy, patient_cost_share, spread_amount_if_applicable, rebate_contract_hash, adjudication_algorithm_version_hash, prevRxpbmTag). The formulary_version_hash proves which formulary version produced the tier assignment. The spread_amount_if_applicable is required — spread pricing must be disclosed at adjudication time, not hidden in batch settlements. A RXPBM-CR not matching the patient's expected EOB cost triggers COST-DISCREPANCY-CR.",
-    std: "FTC Pharmacy Benefit Managers Report 2024 · NCPDP D.0 claim standard · CMS Part D DIR reporting · No Surprises Act §109 formulary transparency · APhA PBM transparency model legislation · ERISA §502(a) · CMS Transparency in Coverage machine-readable file requirements",
-  },
-  {
-    gp: "GP-#1346", code: "RXCRC-CR", title: "Claims Rejection & Appeal Chain",
-    tag: "novel", families: ["CGM","PSY","CIED","BCI"],
-    icon: <Scale className="w-4 h-4" />,
-    gap: "Pharmacy claims are rejected at rates up to 30% for specialty medications. The appeal process requires assembling clinical documentation from multiple systems with no common audit format. The structural flaw is identical to PSYCRC-CR: the plan bears no liability for denying a claim with verifiable clinical support because the patient cannot efficiently demonstrate the full chain. 80% of rejected specialty claims are never appealed.",
-    chain: "RXCRC-CR packages the full chain as a machine-verifiable Merkle root for appeal. Seals (rxpbm_receipt_ref, rejection_reason_code, clinical_chain_merkle_root, chain_includes[rxpx, rxddi, rxndc, rxdis, rxpa, rxpbm], appeal_filed_by_npi_hash, appeal_timestamp, payer_response, payer_response_contradicts_chain, regulatory_flag_triggered, prevRxcrcTag). A payer denial that contradicts the clinical_chain_merkle_root (e.g., denying insulin as 'not medically necessary' when the chain includes a CGMCA-CR HbA1c > 10) produces DENIAL-CHAIN-CONTRADICTION-CR — triggering reporting to state insurance commissioner APIs and CMS Part D compliance.",
-    std: "CMS Part D coverage determination appeals 42 CFR §423.580 · ERISA §503 · ACA §2719 · No Surprises Act independent dispute resolution · NCPDP Telecommunication Standard reject reason codes · CMS Part D IRE process",
-  },
-  {
-    gp: "GP-#1347", code: "RXSD-CR", title: "Prescription Sovereignty Declaration",
-    tag: "core", families: ["CIED","CGM","BCI","PSY","SFX"],
+    gp: "GP-#1342", code: "RXSD-CR", title: "Prescription Sovereignty Declaration",
+    tag: "core", families: ["CGM", "PSY", "CIED", "BCI", "RX"],
+    gap: "A patient on insulin (FAM-CGM), antipsychotics (FAM-PSY), amiodarone (FAM-CIED), and carbamazepine (FAM-BCI) simultaneously has four active prescriptions that can interact fatally, but no standard provides a patient-portable attestation root that ties every prescription derivation, interaction check, dispensing event, and administration receipt across all device families into a single verifiable chain. Post-hoc audit of multi-drug adverse events requires reconstructing provenance across four care teams, four pharmacies, and four device manufacturers — a process that routinely fails to produce a complete record in malpractice proceedings.",
+    chain: "RXSD-CR anchors the complete prescribe → dispense → administer chain with cross-family scope. Seals a Merkle root over (RXPX-CR.chainHead, RXDDI-CR.chainHead, RXDIS-CR.chainHead, RXADM-CR.chainHead) with tri-signature: (1) prescribing institution NPI hash, (2) dispensing pharmacy NPI hash, (3) Guardian Posse chain authority. Patient-portable: RXSD-CR root is the patient's own cross-family medication audit anchor — exportable as HL7 FHIR R4 MedicationStatement bundle for care transitions, regulatory submissions, or legal proceedings. Any future prescription in any of the four device families references the prior RXSD-CR root, making medication history a continuous cryptographic chain.",
+    std: "21st Century Cures Act § patient data rights · HIPAA Right of Access 45 CFR §164.524 · HL7 FHIR R4 MedicationStatement + Bundle · ONC USCDI v4 (medication list) · CMS Blue Button 2.0 · FDA DSCSA (drug supply chain security) · US Pharmacopeia chapter <1> · DEA PDMP (prescription drug monitoring) · EU FMD (falsified medicines directive) Article 54",
     icon: <ShieldCheck className="w-4 h-4" />,
-    gap: "A patient managed across FAM-CIED, FAM-CGM, FAM-BCI, and FAM-PSY is on multiple concurrent medication regimens prescribed by different specialists, filled at potentially different pharmacies, adjudicated by potentially different PBMs. No standard provides a patient-portable root that ties every prescription derivation, interaction check, dispensing event, administration closure, refill authorization, PA bundle, and PBM adjudication into a single auditable chain.",
-    chain: "RXSD-CR anchors the full prescription chain across all medications in an episode of care. Seals a Merkle root over (all RXPX-CR.chainHeads[], all RXDDI-CR.chainHeads[], all RXDIS-CR.chainHeads[], all RXADM-CR.chainHeads[]) with tri-signature: (1) prescribing clinician institution, (2) dispensing pharmacy NCPDP ID hash, (3) Guardian Posse chain authority. Patient-portable: HL7 FHIR R4 export bundles it as a DocumentReference for care transition. For GP multi-family patients, the RXSD-CR cross-references SFXSD-CR and PSYSD-CR chain heads — a single root anchors the entire clinical + medication + monitoring chain.",
-    std: "21st Century Cures Act patient data rights · HIPAA Right of Access 45 CFR §164.524 · HL7 FHIR R4 MedicationStatement + DocumentReference · ONC USCDI v4 · CMS Blue Button 2.0 · DEA PDMP patient access · NCPDP SCRIPT patient medication record",
   },
 ];
 
@@ -150,12 +108,12 @@ function InvCard({ inv }: { inv: Inv }) {
       <button type="button" onClick={() => setOpen(o => !o)}
         className="w-full text-left px-5 py-4 flex items-start gap-4 hover:bg-white/3 transition-colors">
         <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
-          style={{ background: "rgba(20,184,166,0.12)", border: "1px solid rgba(20,184,166,0.28)", color: TEA }}>
+          style={{ background: "rgba(129,140,248,0.12)", border: "1px solid rgba(129,140,248,0.28)", color: IND }}>
           {inv.icon}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center flex-wrap gap-2 mb-1">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: TEA }}>
+            <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: IND }}>
               {inv.gp}
             </span>
             <span className="text-[9px] font-mono border px-1.5 py-0.5 rounded uppercase tracking-widest text-white/50 border-white/10">
@@ -166,8 +124,8 @@ function InvCard({ inv }: { inv: Inv }) {
             </span>
             <div className="flex gap-1 ml-1">
               {inv.families.map(f => (
-                <span key={f} className="text-[8px] font-mono px-1.5 py-0.5 rounded-sm border"
-                  style={{ color: FAMILY_COLOR[f], borderColor: FAMILY_COLOR[f] + "30", background: FAMILY_COLOR[f] + "10" }}>
+                <span key={f} className="text-[8px] font-mono px-1.5 py-0.5 rounded-sm border border-white/10"
+                  style={{ color: FAMILY_COLOR[f] ?? IND, borderColor: (FAMILY_COLOR[f] ?? IND) + "30", background: (FAMILY_COLOR[f] ?? IND) + "10" }}>
                   {f}
                 </span>
               ))}
@@ -185,14 +143,14 @@ function InvCard({ inv }: { inv: Inv }) {
             exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }}
             className="overflow-hidden border-t border-white/8">
             <div className="px-5 py-5 space-y-4">
-              <div>
-                <div className="text-[9.5px] font-mono uppercase tracking-widest text-rose-400 mb-1.5 flex items-center gap-1.5">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-[9.5px] font-mono uppercase tracking-widest text-rose-400">
                   <AlertTriangle className="w-3 h-3" /> Gap this addresses
                 </div>
                 <p className="text-sm text-white/60 leading-relaxed">{inv.gap}</p>
               </div>
-              <div>
-                <div className="text-[9.5px] font-mono uppercase tracking-widest mb-1.5 flex items-center gap-1.5" style={{ color: TEA }}>
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-[9.5px] font-mono uppercase tracking-widest" style={{ color: IND }}>
                   <ShieldCheck className="w-3 h-3" /> Chain mechanism
                 </div>
                 <p className="text-sm text-white/60 leading-relaxed">{inv.chain}</p>
@@ -209,155 +167,306 @@ function InvCard({ inv }: { inv: Inv }) {
   );
 }
 
-// ── DDI Demo ───────────────────────────────────────────────────────────────────
-const PROFILES = [
-  {
-    id: "cgm-psy", label: "Diabetic + Anxiety",
-    families: ["CGM", "PSY"],
-    meds: [
-      { name: "Metformin 1000mg",  family: "CGM", receipt: "CGMCA-CR" },
-      { name: "Glipizide 10mg",    family: "CGM", receipt: "CGMCA-CR" },
-      { name: "Sertraline 100mg",  family: "PSY", receipt: "PSYDIA-CR" },
-      { name: "Clonazepam 0.5mg",  family: "PSY", receipt: "PSYREV-CR" },
-    ],
-    interactions: [
-      { pair: "Glipizide + Sertraline",         sev: "moderate", detail: "SSRIs may enhance hypoglycemic effect — glucose monitoring required" },
-      { pair: "Clonazepam + diabetes fall risk", sev: "warn",     detail: "Benzo + diabetes: increased injury risk during hypoglycemia" },
-    ],
-    result: "WARN",
-  },
-  {
-    id: "cied-psy", label: "Cardiac + Psychiatric",
-    families: ["CIED", "PSY"],
-    meds: [
-      { name: "Metoprolol 50mg",   family: "CIED", receipt: "CIEDTB-CR" },
-      { name: "Warfarin 5mg",      family: "CIED", receipt: "CIEDTB-CR" },
-      { name: "Haloperidol 5mg",   family: "PSY",  receipt: "PSYDIA-CR" },
-      { name: "Amitriptyline 25mg",family: "PSY",  receipt: "PSYDIA-CR" },
-    ],
-    interactions: [
-      { pair: "Haloperidol + QTc prolongation",  sev: "major",    detail: "Haloperidol prolongs QTc — CIEDTB-CR shows borderline QTc; CONTRAINDICATED with class III antiarrhythmics" },
-      { pair: "Amitriptyline + Warfarin",         sev: "moderate", detail: "TCAs can increase warfarin effect — INR monitoring required" },
-      { pair: "Metoprolol + Amitriptyline",       sev: "moderate", detail: "TCA may reduce metoprolol efficacy" },
-    ],
-    result: "BLOCK",
-  },
-  {
-    id: "bci-cied", label: "Neural Implant + Cardiac",
-    families: ["BCI", "CIED"],
-    meds: [
-      { name: "Levetiracetam 500mg", family: "BCI",  receipt: "BCIST-CR" },
-      { name: "Aspirin 81mg",        family: "CIED", receipt: "CIEDTB-CR" },
-      { name: "Clopidogrel 75mg",    family: "CIED", receipt: "CIEDTB-CR" },
-      { name: "Dexamethasone 4mg",   family: "BCI",  receipt: "BCISC-CR" },
-    ],
-    interactions: [
-      { pair: "Levetiracetam + CNS effects",  sev: "minor",    detail: "Additive CNS depression possible — monitor" },
-      { pair: "Dexamethasone + Clopidogrel",  sev: "moderate", detail: "Corticosteroids may reduce antiplatelet effect — peri-surgical risk" },
-    ],
-    result: "WARN",
-  },
+// ── Chain flow diagram ──────────────────────────────────────────────────────────
+const CHAIN_STEPS = [
+  { code: "RXPX-CR",  label: "Prescription Derivation", color: IND,  icon: <ClipboardList className="w-3.5 h-3.5" /> },
+  { code: "RXDDI-CR", label: "DDI Check",                color: ROS,  icon: <AlertOctagon className="w-3.5 h-3.5" /> },
+  { code: "RXDIS-CR", label: "Dispensing Attestation",   color: AMB,  icon: <Package className="w-3.5 h-3.5" /> },
+  { code: "RXADM-CR", label: "Administration",           color: EME,  icon: <Activity className="w-3.5 h-3.5" /> },
+  { code: "RXSD-CR",  label: "Sovereignty",              color: CYA,  icon: <ShieldCheck className="w-3.5 h-3.5" /> },
 ];
 
-const SEV_COLOR: Record<string, string> = { major: ROS, moderate: AMB, minor: "#9ca3af", warn: AMB };
-const RES_COLOR: Record<string, string>  = { PASS: EME, WARN: AMB, BLOCK: ROS };
-
-function DdiDemo() {
-  const [profileId, setProfileId] = useState(PROFILES[0].id);
-  const [running, setRunning] = useState(false);
-  const [receipt, setReceipt] = useState<null | { p: typeof PROFILES[0]; hash: string }>(null);
-  const profile = PROFILES.find(p => p.id === profileId)!;
-
-  function runCheck() {
-    setRunning(true); setReceipt(null);
-    setTimeout(() => {
-      setReceipt({ p: profile, hash: hash16(profile.id + JSON.stringify(profile.meds)) });
-      setRunning(false);
-    }, 900);
-  }
-
+function ChainFlow() {
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <p className="text-sm text-white/50 leading-relaxed">
-        Select a multi-family patient profile. RXDDI-CR checks all active medications
-        across family boundaries — dispensing is blocked until the result is attested.
+        FAM-RX closes the prescribe → dispense → administer chain for the four highest-risk
+        drug categories. Every step is cryptographically bound to the upstream receipt that
+        justified it — no attestation gap from clinical decision to patient administration.
       </p>
-      <div className="flex flex-wrap gap-2">
-        {PROFILES.map(p => (
-          <button key={p.id} type="button"
-            onClick={() => { setProfileId(p.id); setReceipt(null); }}
-            className="px-3 py-2 rounded-xl text-xs font-mono transition-all"
-            style={{
-              background: profileId === p.id ? "rgba(20,184,166,0.15)" : "rgba(255,255,255,0.04)",
-              border: `1px solid ${profileId === p.id ? TEA + "50" : "rgba(255,255,255,0.1)"}`,
-              color: profileId === p.id ? TEAL : "#9ca3af",
-            }}>
-            {p.label}
-          </button>
+      <div className="flex flex-wrap items-center gap-2">
+        {CHAIN_STEPS.map((step, i) => (
+          <div key={step.code} className="flex items-center gap-2">
+            <div className="rounded-xl border px-4 py-3 flex items-center gap-2.5"
+              style={{ borderColor: step.color + "40", background: step.color + "0d" }}>
+              <div style={{ color: step.color }}>{step.icon}</div>
+              <div>
+                <div className="text-[10px] font-mono font-bold" style={{ color: step.color }}>{step.code}</div>
+                <div className="text-[9px] text-white/40 mt-0.5">{step.label}</div>
+              </div>
+            </div>
+            {i < CHAIN_STEPS.length - 1 && (
+              <ArrowRight className="w-3.5 h-3.5 text-white/20 shrink-0" />
+            )}
+          </div>
         ))}
       </div>
 
-      <div className="rounded-xl border border-white/8 bg-white/3 p-4">
-        <div className="text-[9.5px] font-mono uppercase tracking-widest text-white/30 mb-3">Active medications (attested)</div>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {profile.meds.map(m => (
-            <div key={m.name} className="flex items-center gap-2.5 text-xs font-mono">
-              <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: FAMILY_COLOR[m.family] }} />
-              <span className="text-white/70">{m.name}</span>
-              <span className="text-white/30 ml-auto shrink-0">← {m.receipt}</span>
+      {/* Upstream family inputs */}
+      <div className="rounded-xl border border-white/8 bg-white/3 px-4 py-4">
+        <div className="text-[9.5px] font-mono uppercase tracking-widest text-white/30 mb-3">Upstream clinical receipts (RXPX-CR inputs)</div>
+        <div className="grid sm:grid-cols-2 gap-2">
+          {[
+            { family: "FAM-CGM",  code: "CGMCA-CR",  desc: "Insulin command derivation", color: EME },
+            { family: "FAM-PSY",  code: "PSYBIL-CR", desc: "Psychiatric billing attestation", color: VIO },
+            { family: "FAM-CIED", code: "CIEDTB-CR", desc: "Cardiac telemetry baseline", color: ROS },
+            { family: "FAM-BCI",  code: "BCIAI-CR",  desc: "AI medical decision receipt", color: CYA },
+          ].map(u => (
+            <div key={u.family} className="rounded-lg border px-3 py-2.5 flex items-start gap-2.5"
+              style={{ borderColor: u.color + "30", background: u.color + "08" }}>
+              <div className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style={{ background: u.color }} />
+              <div>
+                <div className="text-xs font-mono font-bold" style={{ color: u.color }}>{u.family} · {u.code}</div>
+                <div className="text-[10px] text-white/40 mt-0.5">{u.desc}</div>
+              </div>
             </div>
           ))}
         </div>
       </div>
+    </div>
+  );
+}
 
+// ── DDI Interaction Demo ────────────────────────────────────────────────────────
+interface Interaction {
+  drugA: string; drugB: string;
+  mechanism: string; severity: "moderate" | "major" | "contraindicated";
+  result: "WARN" | "BLOCK";
+}
+
+interface PatientProfile {
+  id: string; label: string; families: string[];
+  medications: string[];
+  interactions: Interaction[];
+}
+
+const PROFILES: PatientProfile[] = [
+  {
+    id: "cgm-psy",
+    label: "CGM + PSY Patient",
+    families: ["CGM", "PSY"],
+    medications: ["Insulin glargine (CGM)", "Sertraline SSRI (PSY)", "Metformin", "Sulfonylurea glipizide"],
+    interactions: [
+      {
+        drugA: "Sulfonylurea (glipizide)",
+        drugB: "Sertraline (SSRI)",
+        mechanism: "SSRIs inhibit CYP2C9 → ↑ sulfonylurea plasma level → hypoglycemia risk",
+        severity: "major",
+        result: "BLOCK",
+      },
+      {
+        drugA: "Insulin glargine",
+        drugB: "Sertraline (SSRI)",
+        mechanism: "SSRIs may potentiate insulin hypoglycemic effect via serotonin-mediated glucose regulation",
+        severity: "moderate",
+        result: "WARN",
+      },
+    ],
+  },
+  {
+    id: "cied-psy",
+    label: "CIED + PSY Patient",
+    families: ["CIED", "PSY"],
+    medications: ["Amiodarone (CIED)", "Haloperidol antipsychotic (PSY)", "Metoprolol", "Quetiapine (PSY)"],
+    interactions: [
+      {
+        drugA: "Amiodarone",
+        drugB: "Haloperidol",
+        mechanism: "Both prolong QTc via hERG K+ channel block → additive risk of torsades de pointes → fatal arrhythmia",
+        severity: "contraindicated",
+        result: "BLOCK",
+      },
+      {
+        drugA: "Metoprolol",
+        drugB: "Quetiapine",
+        mechanism: "Quetiapine inhibits CYP2D6 → ↑ metoprolol AUC → excessive beta-blockade + bradycardia risk",
+        severity: "major",
+        result: "BLOCK",
+      },
+    ],
+  },
+  {
+    id: "bci-psy",
+    label: "BCI + PSY Patient",
+    families: ["BCI", "PSY"],
+    medications: ["Carbamazepine anti-epileptic (BCI)", "Olanzapine (PSY)", "Lamotrigine (BCI)"],
+    interactions: [
+      {
+        drugA: "Carbamazepine",
+        drugB: "Olanzapine",
+        mechanism: "Carbamazepine (CYP1A2/3A4 inducer) markedly reduces olanzapine plasma levels → therapeutic failure",
+        severity: "major",
+        result: "WARN",
+      },
+      {
+        drugA: "Carbamazepine",
+        drugB: "Lamotrigine",
+        mechanism: "Carbamazepine accelerates lamotrigine glucuronidation → ↓50% lamotrigine levels → seizure breakthrough",
+        severity: "major",
+        result: "BLOCK",
+      },
+    ],
+  },
+];
+
+const SEV_STYLE: Record<string, { bg: string; text: string; label: string }> = {
+  moderate:       { bg: "border-amber-500/30 bg-amber-500/8",       text: "text-amber-300",  label: "MODERATE" },
+  major:          { bg: "border-orange-500/30 bg-orange-500/8",      text: "text-orange-300", label: "MAJOR" },
+  contraindicated:{ bg: "border-rose-500/40 bg-rose-500/10",         text: "text-rose-400",   label: "CONTRAINDICATED" },
+};
+
+const RESULT_STYLE: Record<string, { icon: React.ReactNode; cls: string }> = {
+  WARN:  { icon: <AlertTriangle className="w-4 h-4" />, cls: "text-amber-400 border-amber-500/40 bg-amber-500/10" },
+  BLOCK: { icon: <XCircle       className="w-4 h-4" />, cls: "text-rose-400  border-rose-500/40  bg-rose-500/10"  },
+  PASS:  { icon: <CheckCircle2  className="w-4 h-4" />, cls: "text-emerald-400 border-emerald-500/40 bg-emerald-500/10" },
+};
+
+function DdiDemo() {
+  const [selected, setSelected] = useState<string>("cgm-psy");
+  const [running, setRunning] = useState(false);
+  const [result, setResult] = useState<PatientProfile | null>(null);
+
+  const profile = PROFILES.find(p => p.id === selected)!;
+
+  const runCheck = () => {
+    setRunning(true);
+    setResult(null);
+    setTimeout(() => {
+      setRunning(false);
+      setResult(profile);
+    }, 900);
+  };
+
+  const overallResult = result
+    ? result.interactions.some(i => i.result === "BLOCK") ? "BLOCK"
+    : result.interactions.some(i => i.result === "WARN")  ? "WARN"
+    : "PASS"
+    : null;
+
+  const receiptId = result ? makeHash(result.id + Date.now().toString(16)) : null;
+
+  return (
+    <div className="space-y-5">
+      <p className="text-sm text-white/50 leading-relaxed">
+        RXDDI-CR checks the patient's cross-family active medication list for interactions
+        before dispensing is permitted. Select a multi-family patient profile to run a live
+        interaction check — BLOCK results prevent RXDIS-CR issuance until an attending override
+        is recorded.
+      </p>
+
+      {/* Profile selector */}
+      <div className="space-y-2">
+        <div className="text-[9.5px] font-mono uppercase tracking-widest text-white/30">Select patient profile</div>
+        <div className="flex flex-wrap gap-2">
+          {PROFILES.map(p => (
+            <button key={p.id} type="button"
+              onClick={() => { setSelected(p.id); setResult(null); }}
+              className={`px-4 py-2 rounded-xl text-xs font-mono border transition-colors ${
+                selected === p.id
+                  ? "border-indigo-500/60 bg-indigo-500/15 text-indigo-300"
+                  : "border-white/10 bg-white/3 text-white/50 hover:border-white/20 hover:text-white/70"
+              }`}>
+              <span className="mr-1.5">
+                {p.families.map(f => (
+                  <span key={f} className="inline-block mr-1 text-[8px] px-1 rounded"
+                    style={{ color: FAMILY_COLOR[f], background: FAMILY_COLOR[f] + "15" }}>{f}</span>
+                ))}
+              </span>
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Medication list */}
+      <div className="rounded-xl border border-white/8 bg-white/3 px-4 py-3">
+        <div className="text-[9.5px] font-mono uppercase tracking-widest text-white/30 mb-2.5">Active medication list</div>
+        <div className="flex flex-wrap gap-1.5">
+          {profile.medications.map(m => (
+            <span key={m} className="text-[11px] font-mono px-2.5 py-1 rounded-lg border border-white/10 bg-white/3 text-white/60">
+              {m}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Run button */}
       <button type="button" onClick={runCheck} disabled={running}
-        className="w-full py-3.5 rounded-xl font-mono font-bold text-sm flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 disabled:opacity-40"
-        style={{ background: "rgba(20,184,166,0.12)", border: "1px solid rgba(20,184,166,0.35)", color: TEAL }}>
+        className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-mono font-bold border transition-all disabled:opacity-50"
+        style={{ borderColor: IND + "60", background: IND + "18", color: IND }}>
         {running
-          ? <><RefreshCw className="w-4 h-4 animate-spin" /> Running interaction check…</>
-          : <><AlertTriangle className="w-4 h-4" /> Run RXDDI-CR — check all cross-family interactions →</>}
+          ? <><motion.div animate={{ rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}><Zap className="w-4 h-4" /></motion.div> Running RXDDI-CR…</>
+          : <><Zap className="w-4 h-4" /> Run DDI Check</>}
       </button>
 
+      {/* Results */}
       <AnimatePresence>
-        {receipt && (
-          <motion.div key={receipt.p.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-            className="space-y-3">
-            {receipt.p.interactions.map(ix => (
-              <div key={ix.pair} className="rounded-xl border px-4 py-3"
-                style={{ borderColor: SEV_COLOR[ix.sev] + "40", background: SEV_COLOR[ix.sev] + "10" }}>
-                <div className="text-xs font-mono font-bold mb-1" style={{ color: SEV_COLOR[ix.sev] }}>
-                  {ix.sev.toUpperCase()} — {ix.pair}
+        {result && overallResult && (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+            className="space-y-4">
+            {/* Overall result badge */}
+            <div className={`rounded-xl border px-5 py-4 flex items-center gap-3 ${RESULT_STYLE[overallResult].cls}`}>
+              {RESULT_STYLE[overallResult].icon}
+              <div>
+                <div className="text-sm font-mono font-bold">RXDDI-CR result: {overallResult}</div>
+                <div className="text-[10px] mt-0.5 opacity-70">
+                  {overallResult === "BLOCK" && "Dispensing blocked — attending override (OVERRIDE-CR) required before RXDIS-CR can be issued"}
+                  {overallResult === "WARN"  && "Dispensing may proceed with pharmacist acknowledgment — close monitoring required"}
+                  {overallResult === "PASS"  && "No clinically significant interactions detected — RXDIS-CR may proceed"}
                 </div>
-                <p className="text-[11px] font-mono text-white/50">{ix.detail}</p>
               </div>
-            ))}
-            <div className="rounded-xl border p-4 space-y-2"
-              style={{ borderColor: RES_COLOR[receipt.p.result] + "40", background: RES_COLOR[receipt.p.result] + "08" }}>
-              <div className="text-sm font-bold mb-2" style={{ color: RES_COLOR[receipt.p.result] }}>
-                RXDDI-CR sealed — {receipt.p.result}
+            </div>
+
+            {/* Receipt ID */}
+            <div className="rounded-lg border border-white/8 bg-white/3 px-4 py-2.5 flex items-center gap-3">
+              <Hash className="w-3.5 h-3.5 text-white/30 shrink-0" />
+              <div className="flex-1 min-w-0">
+                <div className="text-[9px] font-mono uppercase tracking-widest text-white/30">RXDDI-CR receipt ID</div>
+                <div className="text-[11px] font-mono text-indigo-300 truncate">{receiptId}</div>
               </div>
-              {[
-                ["Receipt hash",       receipt.hash.slice(0,24) + "…"],
-                ["Families checked",   receipt.p.families.join(", ")],
-                ["Interactions found", receipt.p.interactions.length.toString()],
-                ["Severity worst",     receipt.p.interactions[0]?.sev ?? "none"],
-                ["Dispensing gate",    receipt.p.result === "BLOCK" ? "🔴 BLOCKED" : receipt.p.result === "WARN" ? "🟡 REQUIRES OVERRIDE" : "🟢 CLEARED"],
-              ].map(([k, v]) => (
-                <div key={k} className="flex items-center gap-3 text-[10px] font-mono">
-                  <span className="text-white/30 w-36 shrink-0">{k}</span>
-                  <span style={{ color: TEAL }}>{v}</span>
+              <div className="flex items-center gap-1.5 text-[9px] font-mono text-white/30">
+                <Clock className="w-3 h-3" />
+                {new Date().toISOString().replace("T", " ").slice(0, 19)} UTC
+              </div>
+            </div>
+
+            {/* Interaction list */}
+            <div className="space-y-2">
+              <div className="text-[9.5px] font-mono uppercase tracking-widest text-white/30">
+                {result.interactions.length} interaction{result.interactions.length !== 1 ? "s" : ""} found
+              </div>
+              {result.interactions.map((ix, i) => (
+                <div key={i} className={`rounded-xl border px-4 py-3 space-y-2 ${SEV_STYLE[ix.severity].bg}`}>
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-mono font-bold text-white/80">{ix.drugA}</span>
+                      <span className="text-white/30 text-xs">+</span>
+                      <span className="text-xs font-mono font-bold text-white/80">{ix.drugB}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-[9px] font-mono border px-1.5 py-0.5 rounded uppercase tracking-widest ${SEV_STYLE[ix.severity].bg} ${SEV_STYLE[ix.severity].text}`}>
+                        {SEV_STYLE[ix.severity].label}
+                      </span>
+                      <span className={`text-[9px] font-mono border px-1.5 py-0.5 rounded uppercase tracking-widest ${RESULT_STYLE[ix.result].cls}`}>
+                        {ix.result}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-white/50 leading-relaxed">{ix.mechanism}</p>
                 </div>
               ))}
             </div>
-            {receipt.p.result === "BLOCK" && (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/8 px-4 py-3">
-                <div className="text-rose-400 text-xs font-mono font-bold mb-1">DISPENSING-BLOCKED-CR issued</div>
-                <p className="text-[11px] font-mono text-rose-400/60 leading-relaxed">
-                  Dispensing is cryptographically blocked. RXDIS-CR cannot seal until the prescribing clinician
-                  issues a contraindication-override receipt or modifies the prescription.
-                </p>
+
+            {/* Seal fields preview */}
+            <div className="rounded-xl border border-white/8 bg-white/3 px-4 py-3">
+              <div className="text-[9.5px] font-mono uppercase tracking-widest text-white/30 mb-2">Sealed receipt fields</div>
+              <div className="grid sm:grid-cols-2 gap-1.5 text-[10px] font-mono text-white/40">
+                <div><span className="text-white/25">patient_active_medications_hash</span> <span className="text-indigo-300">{makeHash(result.medications.join(","))}</span></div>
+                <div><span className="text-white/25">interaction_database_version</span> <span className="text-white/50">FirstDataBank 3.1.2026</span></div>
+                <div><span className="text-white/25">severity_max</span> <span className={overallResult === "BLOCK" ? "text-rose-400" : "text-amber-400"}>{overallResult === "BLOCK" ? (result.interactions.some(i=>i.severity==="contraindicated")?"contraindicated":"major") : "moderate"}</span></div>
+                <div><span className="text-white/25">result</span> <span className={overallResult === "BLOCK" ? "text-rose-400" : overallResult === "WARN" ? "text-amber-400" : "text-emerald-400"}>{overallResult}</span></div>
               </div>
-            )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -365,151 +474,219 @@ function DdiDemo() {
   );
 }
 
-// ── Chain flow tab ─────────────────────────────────────────────────────────────
-const CHAIN_STEPS = [
-  { code: "RXPX-CR",  label: "Prescription Derivation",    desc: "Rx order → attested clinical receipt (CGMCA-CR / PSYDIA-CR / CIEDTB-CR…)",      color: TEA },
-  { code: "RXDDI-CR", label: "Drug-Drug Interaction Check", desc: "Cross-family interaction check; BLOCK halts chain until clinician overrides",   color: AMB },
-  { code: "RXNDC-CR", label: "NDC & Controlled Substance",  desc: "Lot + NDC match + DEA schedule + PDMP attestation",                            color: VIO },
-  { code: "RXDIS-CR", label: "Dispensing Attestation",      desc: "Pharmacist NPI + physical dispensing event + patient identity verified",        color: TEA },
-  { code: "RXADM-CR", label: "Administration Closure",      desc: "5 Rights attested at bedside; co-sig mandatory for high-alert medications",     color: EME },
-  { code: "RXPA-CR",  label: "Prior Authorization",         desc: "Merkle bundle → payer; denial contradicting chain → DENIAL-CHAIN-CONTRADICTION-CR", color: ORA },
-  { code: "RXPBM-CR", label: "PBM Adjudication",            desc: "Formulary version hash + spread amount disclosed at adjudication time",         color: AMB },
-  { code: "RXCRC-CR", label: "Claims Appeal Chain",         desc: "Full chain Merkle root for appeal; plan denial vs. attested chain → regulatory flag", color: ROS },
-  { code: "RXSD-CR",  label: "Sovereignty Declaration",     desc: "Patient-portable root across all medications + cross-ref SFXSD-CR, PSYSD-CR",  color: TEA },
-];
+// ── Administration gate demo ────────────────────────────────────────────────────
+function AdminGateDemo() {
+  const [glucose, setGlucose] = useState(85);
+  const [qtc, setQtc] = useState(430);
+  const [drug, setDrug] = useState<"insulin" | "antipsychotic">("insulin");
 
-// ── Main ───────────────────────────────────────────────────────────────────────
-type TabId = "inventions" | "ddi" | "chain";
+  const insulinBlocked = drug === "insulin" && glucose < 70;
+  const qtcBlocked = drug === "antipsychotic" && qtc > 500;
+  const blocked = insulinBlocked || qtcBlocked;
 
-export default function RxChain() {
-  const [tab, setTab] = useState<TabId>("inventions");
   return (
-    <div className="min-h-screen" style={{ background: "#030d1c", color: "#fff" }}>
-      {/* Header */}
-      <div className="border-b border-white/8 px-6 py-5"
-        style={{ background: "linear-gradient(135deg,rgba(20,184,166,0.07) 0%,transparent 60%)" }}>
-        <div className="max-w-5xl mx-auto">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 text-2xl"
-              style={{ background: "rgba(20,184,166,0.12)", border: "1px solid rgba(20,184,166,0.3)" }}>
-              💊
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center flex-wrap gap-3 mb-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: TEA }}>
-                  FAM-RX · GP-#1338–#1347
-                </span>
-                <span className="text-[9px] font-mono border px-2 py-0.5 rounded uppercase"
-                  style={{ color: TEA, borderColor: TEA + "40", background: TEA + "10" }}>
-                  10 inventions filed
-                </span>
-                {(["CIED","CGM","BCI","PSY","SFX"] as const).map(f => (
-                  <span key={f} className="text-[9px] font-mono border px-1.5 py-0.5 rounded"
-                    style={{ color: FAMILY_COLOR[f], borderColor: FAMILY_COLOR[f] + "30", background: FAMILY_COLOR[f] + "08" }}>
-                    FAM-{f}
-                  </span>
-                ))}
-              </div>
-              <h1 className="text-2xl font-serif font-medium text-white mb-1">
-                Pharmacy &amp; Prescription Chain
-              </h1>
-              <p className="text-sm text-white/50 leading-relaxed max-w-3xl">
-                The prescription-to-dispensing-to-administration chain is the last
-                unattested leg of the clinical workflow. FAM-RX closes the loop:
-                no medication can reach billing without a chain proving who prescribed
-                it, what clinical receipt justified it, that cross-family interactions
-                were checked, and that it was actually dispensed and administered.
-              </p>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
-            {[
-              { label: "Inventions",            value: "10",    color: TEA },
-              { label: "GP range",              value: "#1338–#1347", color: TEA },
-              { label: "Families integrated",   value: "5",     color: ORA },
-              { label: "US pharmacy spend",     value: "$500B+", color: ROS },
-            ].map(s => (
-              <div key={s.label} className="rounded-xl border border-white/8 bg-white/3 px-4 py-3">
-                <div className="text-lg font-mono font-bold" style={{ color: s.color }}>{s.value}</div>
-                <div className="text-[10px] font-mono text-white/40 mt-0.5">{s.label}</div>
-              </div>
+    <div className="space-y-5">
+      <p className="text-sm text-white/50 leading-relaxed">
+        RXADM-CR seals the physiological context at the moment of administration. Hard gates
+        prevent administration when the patient's current device readings contraindicate the
+        medication — before the drug reaches the patient.
+      </p>
+
+      <div className="grid sm:grid-cols-2 gap-4">
+        {/* Drug selector */}
+        <div className="space-y-2">
+          <div className="text-[9.5px] font-mono uppercase tracking-widest text-white/30">Drug category</div>
+          <div className="flex gap-2">
+            {(["insulin", "antipsychotic"] as const).map(d => (
+              <button key={d} type="button" onClick={() => setDrug(d)}
+                className={`px-4 py-2 rounded-xl text-xs font-mono border transition-colors capitalize ${
+                  drug === d
+                    ? "border-indigo-500/60 bg-indigo-500/15 text-indigo-300"
+                    : "border-white/10 bg-white/3 text-white/50 hover:border-white/20"
+                }`}>{d}</button>
             ))}
           </div>
         </div>
+
+        {/* Glucose slider (CGM) */}
+        {drug === "insulin" && (
+          <div className="space-y-2">
+            <div className="flex justify-between">
+              <div className="text-[9.5px] font-mono uppercase tracking-widest text-white/30">CGM glucose (mg/dL)</div>
+              <span className={`text-xs font-mono font-bold ${glucose < 70 ? "text-rose-400" : "text-emerald-400"}`}>{glucose}</span>
+            </div>
+            <input type="range" min={40} max={300} value={glucose}
+              onChange={e => setGlucose(Number(e.target.value))}
+              className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
+              style={{ accentColor: glucose < 70 ? "#fb7185" : "#34d399" }} />
+            <div className="flex justify-between text-[9px] font-mono text-white/20">
+              <span>40</span><span className="text-rose-400/60">↑ 70 GATE</span><span>300</span>
+            </div>
+          </div>
+        )}
+
+        {/* QTc slider (CIED) */}
+        {drug === "antipsychotic" && (
+          <div className="space-y-2">
+            <div className="flex justify-between">
+              <div className="text-[9.5px] font-mono uppercase tracking-widest text-white/30">CIED QTc interval (ms)</div>
+              <span className={`text-xs font-mono font-bold ${qtc > 500 ? "text-rose-400" : qtc > 470 ? "text-amber-400" : "text-emerald-400"}`}>{qtc}</span>
+            </div>
+            <input type="range" min={350} max={600} value={qtc}
+              onChange={e => setQtc(Number(e.target.value))}
+              className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
+              style={{ accentColor: qtc > 500 ? "#fb7185" : "#34d399" }} />
+            <div className="flex justify-between text-[9px] font-mono text-white/20">
+              <span>350</span><span className="text-rose-400/60">↑ 500 GATE</span><span>600</span>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Tabs */}
-      <div className="border-b border-white/8 px-6">
-        <div className="max-w-5xl mx-auto flex overflow-x-auto">
-          {(["inventions","ddi","chain"] as const).map(t => {
-            const labels: Record<string,string> = { inventions: "10 Inventions", ddi: "DDI Check Demo", chain: "Prescription Chain" };
-            return (
-              <button key={t} type="button" onClick={() => setTab(t)}
-                className={`px-5 py-3 text-xs font-mono uppercase tracking-widest whitespace-nowrap transition-colors ${
-                  tab === t ? "border-b-2 font-bold" : "text-white/40 hover:text-white/70"
-                }`}
-                style={tab === t ? { borderColor: TEA, color: TEAL } : {}}>
-                {labels[t]}
-              </button>
-            );
-          })}
+      {/* Gate result */}
+      <motion.div key={String(blocked) + drug}
+        initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}
+        className={`rounded-xl border px-5 py-4 flex items-start gap-3 ${
+          blocked
+            ? "border-rose-500/40 bg-rose-500/10"
+            : "border-emerald-500/30 bg-emerald-500/8"
+        }`}>
+        {blocked
+          ? <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+          : <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />}
+        <div>
+          <div className={`text-sm font-mono font-bold ${blocked ? "text-rose-400" : "text-emerald-400"}`}>
+            {blocked ? "RXADM-CR: ADMINISTRATION BLOCKED" : "RXADM-CR: ADMINISTRATION PERMITTED"}
+          </div>
+          <div className="text-[11px] text-white/50 mt-1.5 leading-relaxed">
+            {insulinBlocked && `Glucose ${glucose} mg/dL < 70 mg/dL threshold. HYPOGLYCEMIA-PRIOR-TO-INSULIN-CR issued. RXADM-CR seal blocked until glucose > 70 mg/dL per current CGMCA-CR reading.`}
+            {qtcBlocked && `QTc ${qtc} ms > 500 ms threshold. QTC-EXCEED-BLOCK-CR issued. QTc-prolonging antipsychotic administration blocked until CIEDTB-CR confirms QTc < 500 ms or attending override (ATTENDING-OVERRIDE-CR) is generated.`}
+            {!blocked && `All physiological gates PASS. RXADM-CR can be sealed with current device receipt references. Five rights confirmed. Sealed receipt will include upstream ${drug === "insulin" ? "CGMCA-CR glucose reading" : "CIEDTB-CR QTc value"}.`}
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Sealed context fields */}
+      <div className="rounded-xl border border-white/8 bg-white/3 px-4 py-3">
+        <div className="text-[9.5px] font-mono uppercase tracking-widest text-white/30 mb-2">RXADM-CR sealed physiological context</div>
+        <div className="space-y-1 text-[10px] font-mono">
+          {drug === "insulin" && (
+            <div className="flex gap-2">
+              <span className="text-white/25 w-52 shrink-0">glucose_at_administration_mg_dl</span>
+              <span className={glucose < 70 ? "text-rose-400" : "text-emerald-400"}>{glucose}</span>
+            </div>
+          )}
+          {drug === "antipsychotic" && (
+            <div className="flex gap-2">
+              <span className="text-white/25 w-52 shrink-0">cardiac_qtc_at_administration_ms</span>
+              <span className={qtc > 500 ? "text-rose-400" : qtc > 470 ? "text-amber-400" : "text-emerald-400"}>{qtc}</span>
+            </div>
+          )}
+          <div className="flex gap-2">
+            <span className="text-white/25 w-52 shrink-0">high_risk_category</span>
+            <span className="text-indigo-300">{drug === "insulin" ? "insulin" : "psychiatric"}</span>
+          </div>
+          <div className="flex gap-2">
+            <span className="text-white/25 w-52 shrink-0">physiological_gate_result</span>
+            <span className={blocked ? "text-rose-400" : "text-emerald-400"}>{blocked ? "BLOCKED" : "PASS"}</span>
+          </div>
         </div>
       </div>
+    </div>
+  );
+}
 
-      {/* Body */}
-      <div className="px-6 py-8 max-w-5xl mx-auto">
+// ── Main page ──────────────────────────────────────────────────────────────────
+type Tab = "inventions" | "chain-flow" | "ddi-demo" | "admin-gate";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "inventions",  label: "Inventions (5)" },
+  { id: "chain-flow",  label: "Chain Architecture" },
+  { id: "ddi-demo",    label: "DDI Interaction Demo" },
+  { id: "admin-gate",  label: "Administration Gate" },
+];
+
+export default function RxChain() {
+  const [tab, setTab] = useState<Tab>("inventions");
+
+  return (
+    <div className="min-h-screen bg-[#050810] text-white">
+      <div className="max-w-5xl mx-auto px-4 py-10 space-y-8">
+
+        {/* Header */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-lg border"
+              style={{ color: IND, borderColor: IND + "40", background: IND + "12" }}>
+              FAM-RX
+            </span>
+            <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">GP-#1338 – GP-#1342</span>
+            <span className="text-[10px] font-mono text-white/30">·</span>
+            <span className="text-[10px] font-mono text-white/30">Guardian Posse™</span>
+          </div>
+          <h1 className="font-serif text-3xl font-bold text-white leading-tight">
+            High-Risk Prescription &amp; Dispensing Chain
+          </h1>
+          <p className="text-base text-white/55 leading-relaxed max-w-3xl">
+            Closes the prescribe → dispense → administer attestation gap for the four highest-risk
+            drug categories: insulin (CGM patients), psychiatric medications (PSY patients),
+            anticoagulants (CIED patients), and anti-epileptics (BCI patients). Attests
+            drug-drug interactions across multi-family patients before dispensing is permitted.
+          </p>
+          {/* High-risk category pills */}
+          <div className="flex flex-wrap gap-2 pt-1">
+            {[
+              { label: "Insulin", family: "CGM",  color: EME },
+              { label: "Psychiatric", family: "PSY",  color: VIO },
+              { label: "Anticoagulants", family: "CIED", color: ROS },
+              { label: "Anti-Epileptics", family: "BCI",  color: CYA },
+            ].map(c => (
+              <span key={c.label} className="text-[10px] font-mono px-2.5 py-1 rounded-lg border"
+                style={{ color: c.color, borderColor: c.color + "35", background: c.color + "0f" }}>
+                {c.label} · {c.family}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex flex-wrap gap-1 border-b border-white/8 pb-px">
+          {TABS.map(t => (
+            <button key={t.id} type="button" onClick={() => setTab(t.id)}
+              className={`px-4 py-2 text-xs font-mono rounded-t-lg border-b-2 transition-colors ${
+                tab === t.id
+                  ? "text-white border-indigo-500"
+                  : "text-white/40 border-transparent hover:text-white/60"
+              }`}>{t.label}</button>
+          ))}
+        </div>
+
+        {/* Tab content */}
         <AnimatePresence mode="wait">
-          {tab === "inventions" && (
-            <motion.div key="inv" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
-              {INVS.map(inv => <InvCard key={inv.gp} inv={inv} />)}
-              <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-5 py-4 mt-2">
-                <div className="text-[9.5px] font-mono uppercase tracking-widest text-amber-400 font-bold mb-2">
-                  ⚠ Honest Scope
-                </div>
-                <p className="text-xs text-amber-200/60 leading-relaxed">
-                  FAM-RX attests the prescription chain and data provenance — it does not
-                  replace clinical judgment, pharmacist professional review, or state
-                  licensing requirements. RXDDI-CR proves an interaction check was run
-                  against an attested medication list; it does not guarantee clinical
-                  completeness or substitute for pharmacist counseling. Not a medical
-                  device. Not FDA-cleared.
-                </p>
+          <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
+            {tab === "inventions" && (
+              <div className="space-y-3">
+                {INVENTIONS.map(inv => <InvCard key={inv.gp} inv={inv} />)}
               </div>
-            </motion.div>
-          )}
-          {tab === "ddi" && (
-            <motion.div key="ddi" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <DdiDemo />
-            </motion.div>
-          )}
-          {tab === "chain" && (
-            <motion.div key="chain" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-              <p className="text-sm text-white/50 leading-relaxed">
-                The complete prescription chain — every gate must seal in order. No gate
-                can be skipped; a BLOCK at any gate prevents the chain from advancing to billing.
-              </p>
-              {CHAIN_STEPS.map((step, i) => (
-                <div key={step.code} className="flex items-start gap-3">
-                  <div className="flex flex-col items-center">
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-mono font-bold shrink-0"
-                      style={{ background: step.color + "15", border: `1px solid ${step.color}40`, color: step.color }}>
-                      {i + 1}
-                    </div>
-                    {i < CHAIN_STEPS.length - 1 && (
-                      <div className="w-px h-8 my-1" style={{ background: step.color + "30" }} />
-                    )}
-                  </div>
-                  <div className="pt-1 pb-2 flex-1">
-                    <div className="text-xs font-mono font-bold" style={{ color: step.color }}>
-                      {step.code} · {step.label}
-                    </div>
-                    <div className="text-[10px] font-mono text-white/40 mt-0.5">{step.desc}</div>
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-          )}
+            )}
+            {tab === "chain-flow"  && <ChainFlow />}
+            {tab === "ddi-demo"    && <DdiDemo />}
+            {tab === "admin-gate"  && <AdminGateDemo />}
+          </motion.div>
         </AnimatePresence>
+
+        {/* Footer sovereignty note */}
+        <div className="rounded-xl border border-white/8 bg-white/3 px-5 py-4 flex items-start gap-3">
+          <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" style={{ color: IND }} />
+          <div className="text-xs text-white/40 leading-relaxed">
+            <span className="font-mono font-bold" style={{ color: INDL }}>RXSD-CR</span>
+            {" "}anchors a Merkle root over all four receipt chain heads with tri-signature (prescribing
+            institution · dispensing pharmacy · Guardian Posse chain authority). Patient-portable:
+            exportable as HL7 FHIR R4 MedicationStatement bundle for care transitions and regulatory submissions.
+            GP-#1338–#1342 · Guardian Posse™
+          </div>
+        </div>
       </div>
     </div>
   );

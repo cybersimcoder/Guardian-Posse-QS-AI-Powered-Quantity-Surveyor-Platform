@@ -441,7 +441,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       items: [
         { name: "Medical Breakthroughs Hub",      path: "/medical-breakthroughs", icon: Star },
         { name: "FAM-SFX · Sensor Fusion",        path: "/sfx-chain",  icon: GitMerge },
-        { name: "FAM-RX · Prescription Safety",   path: "/rx-chain",   icon: Pill },
+        { name: "FAM-RX · Prescription Chain",    path: "/rx-chain",   icon: Pill },
       ],
     },
     {
