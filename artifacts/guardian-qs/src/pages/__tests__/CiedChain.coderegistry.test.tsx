@@ -173,7 +173,7 @@ describe("CiedChain CodeRegistry — CODE_REGISTRY-driven mount smoke test", () 
     // separator) or "Pacemaker" (no prefix) pass the length check above but
     // break tab-button lookup silently.  This assertion fails loudly at
     // data-entry time before any UI assertion is reached.
-    it(`${label}: family matches /^FAM-[A-Z0-9]+ · / (required for tab-label sync)`, () => {
+    it(`${famPrefix}: family matches /^FAM-[A-Z0-9]+ · / (required for tab-label sync)`, () => {
       expect(/^FAM-[A-Z0-9]+ · /.test(entry.family)).toBe(true);
     });
   }
