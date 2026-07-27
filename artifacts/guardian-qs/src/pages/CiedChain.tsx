@@ -468,6 +468,95 @@ function ReceiptPreview() {
   );
 }
 
+export function CodeRegistry() {
+  const [sel, setSel] = useState(0);
+  const entry = CODE_REGISTRY[sel];
+  return (
+    <div className="space-y-5">
+      <p className="text-sm text-slate-400 leading-relaxed">
+        Maps FAM-CIED to the ICD-10-CM, CPT, and HCPCS billing codes covered by the chain
+        and shows how CIEDTA-CR / CIEDTB-CR receipts bind to those billing events.
+      </p>
+
+      {/* Family tabs */}
+      <div className="flex flex-wrap gap-2">
+        {CODE_REGISTRY.map((r, i) => (
+          <button key={r.family} type="button" onClick={() => setSel(i)}
+            className={`text-xs font-mono px-3 py-1.5 rounded-lg border transition-all ${
+              sel === i ? "font-bold" : "text-slate-500 border-slate-700 hover:border-slate-500 hover:text-slate-300"
+            }`}
+            style={sel === i ? { borderColor: r.color + "60", background: r.color + "12", color: r.color } : {}}>
+            {r.family}
+          </button>
+        ))}
+      </div>
+
+      <AnimatePresence mode="wait">
+        <motion.div key={sel} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+          className="space-y-4">
+
+          {/* ICD-10 */}
+          <div className="rounded-xl border border-border/40 bg-card/40 overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-border/30">
+              <span className="text-[9.5px] font-mono uppercase tracking-widest text-slate-500">ICD-10-CM Diagnosis Codes</span>
+            </div>
+            <div className="divide-y divide-border/20">
+              {entry.icd10.map(c => (
+                <div key={c.code} className="flex items-center gap-3 px-4 py-2.5">
+                  <span className="text-xs font-mono font-bold shrink-0" style={{ color: entry.color }}>{c.code}</span>
+                  <span className="text-xs text-slate-400">{c.desc}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* CPT */}
+          <div className="rounded-xl border border-border/40 bg-card/40 overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-border/30">
+              <span className="text-[9.5px] font-mono uppercase tracking-widest text-slate-500">CPT Procedure Codes</span>
+            </div>
+            <div className="divide-y divide-border/20">
+              {entry.cpt.map(c => (
+                <div key={c.code} className="flex items-center gap-3 px-4 py-2.5">
+                  <span className="text-xs font-mono font-bold w-14 shrink-0" style={{ color: entry.color }}>{c.code}</span>
+                  <span className="text-xs text-slate-400">{c.desc}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* HCPCS */}
+          <div className="rounded-xl border border-border/40 bg-card/40 overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-border/30">
+              <span className="text-[9.5px] font-mono uppercase tracking-widest text-slate-500">HCPCS Level II</span>
+            </div>
+            <div className="divide-y divide-border/20">
+              {entry.hcpcs.map(c => (
+                <div key={c.code} className="flex items-center gap-3 px-4 py-2.5">
+                  <span className="text-xs font-mono font-bold w-14 shrink-0" style={{ color: entry.color }}>{c.code}</span>
+                  <span className="text-xs text-slate-400">{c.desc}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Chain binding */}
+          <div className="rounded-xl border px-4 py-3 flex items-start gap-3"
+            style={{ borderColor: entry.color + "30", background: entry.color + "08" }}>
+            <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0" style={{ color: entry.color }} />
+            <div>
+              <div className="text-[9.5px] font-mono uppercase tracking-widest mb-1" style={{ color: entry.color }}>
+                Chain receipt binding
+              </div>
+              <p className="text-[11px] font-mono text-slate-500 leading-relaxed">{entry.chain}</p>
+            </div>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
 // ── Main page ──────────────────────────────────────────────────────────────────
 export default function CiedChain() {
   const [tab, setTab] = useState<"inventions" | "attack" | "demo" | "standards" | "receipts">("inventions");
