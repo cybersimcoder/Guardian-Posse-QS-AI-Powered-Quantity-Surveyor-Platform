@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Shield, Cpu, Lock, Radio, Zap, Package,
@@ -692,15 +693,27 @@ function ProductModal({ p, onClose }: { p: Product; onClose: () => void }) {
             )}
 
             {/* CTA */}
-            <a
-              href={p.ctaHref}
-              {...(p.ctaHref.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-bold text-sm transition-all duration-200"
-              style={{ background: p.accent, color: "#070a0c" }}
-            >
-              {p.ctaLabel}
-              {p.ctaHref.startsWith("http") ? <ExternalLink className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
-            </a>
+            {p.ctaHref.startsWith("http") ? (
+              <a
+                href={p.ctaHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-bold text-sm transition-all duration-200"
+                style={{ background: p.accent, color: "#070a0c" }}
+              >
+                {p.ctaLabel}
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            ) : (
+              <Link
+                href={p.ctaHref}
+                className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-bold text-sm transition-all duration-200"
+                style={{ background: p.accent, color: "#070a0c" }}
+              >
+                {p.ctaLabel}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
           </div>
         </motion.div>
       </motion.div>
