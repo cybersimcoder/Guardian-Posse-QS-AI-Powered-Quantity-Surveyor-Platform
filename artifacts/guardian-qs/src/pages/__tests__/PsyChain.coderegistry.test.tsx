@@ -220,6 +220,10 @@ describe("CODE_REGISTRY — structural integrity (every family has ≥1 ICD-10, 
     it(`${label}: has at least one HCPCS code`, () => {
       expect(entry.hcpcs.length).toBeGreaterThan(0);
     });
+    it(`${label}: has a non-empty chain description`, () => {
+      expect(typeof entry.chain).toBe("string");
+      expect(entry.chain.trim().length).toBeGreaterThan(0);
+    });
   }
 });
 
