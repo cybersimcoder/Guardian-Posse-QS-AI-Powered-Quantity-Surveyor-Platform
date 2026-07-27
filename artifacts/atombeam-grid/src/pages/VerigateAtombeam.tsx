@@ -30,7 +30,7 @@ const CODEC_DEMO_KEY = "00112233445566778899aabbccddeeff00112233445566778899aabb
 
 // ─── Codec Change Demo Modal ──────────────────────────────────────────────────
 // Illustrates Nucleus PCM codebook governance: codebook auto-retraining,
-// sorted-probability versioning, and distribution-shift token detection (GP-#01–#06).
+// sorted-probability versioning, and distribution-shift token detection.
 // Uses the same greedy pattern-substitution codec as the Live Telemetry
 // Visualizer — NOT the licensed Nucleus PCM production codec.
 // CRTA tags use CODEC_DEMO_KEY (local constant) — illustrative of the technique only.
@@ -175,7 +175,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
           {/* Honest note */}
           <p className="text-xs text-muted-foreground/88 leading-relaxed border-l-2 border-primary/40 pl-3">
             <strong className="text-primary">VeriGate gate active.</strong>{" "}
-            Demonstrates <strong className="text-foreground/93">GP-#01 CRTA codebook governance</strong>: live HMAC-SHA-256
+            Demonstrates <strong className="text-foreground/93">CRTA codebook governance</strong>: live HMAC-SHA-256
             tag chain, codebook auto-retraining, sorted-probability versioning, and distribution-shift
             token detection. Tags are cryptographically real — computed by the same{" "}
             <code className="text-violet-300">codewordTag()</code> call used in production.
@@ -224,7 +224,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
                     ↑ Codebook version changed — first frame of new CRTA chain
                   </div>
                   <p className="text-xs text-muted-foreground/80 leading-relaxed">
-                    <strong className="text-foreground/93">GP-#01 CRTA:</strong>{" "}
+                    <strong className="text-foreground/93">CRTA codebook update:</strong>{" "}
                     <code className="text-violet-300">g_version_dirty=true</code> propagated under{" "}
                     <code className="text-violet-300">xSemaphoreTake(g_frame_mutex)</code>. New{" "}
                     <code className="text-violet-300">codebookVersion</code> appears in NucleusPcmAttestation.
@@ -269,7 +269,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
                       </div>
                       {f.mismatches > 0 && (
                         <div className="text-xs text-amber-300/80 mt-0.5">
-                          dist-shift tokens: {f.mismatches} · GP-#01 CRTA
+                          dist-shift tokens: {f.mismatches}
                         </div>
                       )}
                     </div>
@@ -300,7 +300,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
               Mismatch codewords detected
             </span>
             <span className="ml-auto">
-              GP-#01 CRTA · GP-#02 VTS · GP-#28 ACA
+              Guardian Posse · VeriGate Chain-of-Custody
             </span>
           </div>
         </div>
@@ -812,7 +812,7 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
                 <p className="text-xs text-muted-foreground/88 leading-relaxed">
                   {frames.length} frames analyzed · CRTA chain established · PI1.2 confirmed ·{" "}
                   {caveatedCount > 0
-                    ? `${caveatedCount} frame(s) flagged CAVEATED — distribution-shift tokens during codebook retrain are expected by design (GP-#01 CRTA) and are not a rejection`
+                    ? `${caveatedCount} frame(s) flagged CAVEATED — distribution-shift tokens during codebook retrain are expected by design and are not a rejection`
                     : "All frames VERIFIED — no anomalies detected"}
                 </p>
                 <p className="text-xs text-muted-foreground/75 font-mono leading-relaxed">
@@ -945,7 +945,7 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-cyan-400" />
             <span className="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
-              Video Attestation Suite — PCM-XVIII–XXIII
+              Video Attestation Suite
             </span>
             <span className="border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 rounded text-xs font-mono text-cyan-300 uppercase tracking-widest flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
@@ -982,23 +982,21 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
               {/* Evidence family legend */}
               <div className="grid grid-cols-3 md:grid-cols-6 gap-1.5 text-xs">
                 {[
-                  { fam: "F", pcm: "PCM-XIX", label: "PQA",  color: "text-teal-400",   border: "border-teal-500/30" },
-                  { fam: "G", pcm: "PCM-XX",  label: "RQA",  color: "text-amber-400",  border: "border-amber-500/30" },
-                  { fam: "H", pcm: "PCM-XXI", label: "GBC",  color: "text-lime-400",   border: "border-lime-500/30" },
+                  { fam: "F", label: "PQA",  color: "text-teal-400",   border: "border-teal-500/30" },
+                  { fam: "G", label: "RQA",  color: "text-amber-400",  border: "border-amber-500/30" },
+                  { fam: "H", label: "GBC",  color: "text-lime-400",   border: "border-lime-500/30" },
                 ].map((f) => (
                   <div key={f.fam} className={`rounded border ${f.border} bg-muted/10 px-2 py-1 text-center`}>
                     <div className={`font-bold ${f.color}`}>{f.fam} · {f.label}</div>
-                    <div className="text-muted-foreground/60 text-[13px]">{f.pcm}</div>
                   </div>
                 ))}
                 {[
-                  { fam: "E", pcm: "PCM-XVIII", label: "TRP",  color: "text-orange-400",  border: "border-orange-500/30" },
-                  { fam: "C", pcm: "pHash",     label: "PHASH",color: "text-blue-400",    border: "border-blue-500/30" },
-                  { fam: "A", pcm: "codec",     label: "Codec",color: "text-primary",     border: "border-primary/30" },
+                  { fam: "E", label: "TRP",  color: "text-orange-400",  border: "border-orange-500/30" },
+                  { fam: "C", label: "PHASH",color: "text-blue-400",    border: "border-blue-500/30" },
+                  { fam: "A", label: "Codec",color: "text-primary",     border: "border-primary/30" },
                 ].map((f) => (
                   <div key={f.fam} className={`rounded border ${f.border} bg-muted/10 px-2 py-1 text-center`}>
                     <div className={`font-bold ${f.color}`}>{f.fam} · {f.label}</div>
-                    <div className="text-muted-foreground/60 text-[13px]">{f.pcm}</div>
                   </div>
                 ))}
               </div>
@@ -1054,7 +1052,7 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
             <>
               <div className="rounded border border-rose-500/30 bg-rose-500/5 px-4 py-3 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-rose-300 uppercase tracking-widest">PCM-XXIII · CSTB — Cross-Stream Temporal Binding</span>
+                  <span className="font-bold text-rose-300 uppercase tracking-widest">Cross-Stream Temporal Binding</span>
                   <span className={`px-2 py-0.5 rounded text-xs ${jitterUs <= 33_333 ? "border border-emerald-500/40 bg-emerald-500/10 text-emerald-400" : "border border-red-500/40 bg-red-500/10 text-red-400"}`}>
                     {jitterUs <= 33_333 ? "✓ SYNC_BOUND_ADMITTED" : "✗ JITTER_EXCEEDED"}
                   </span>
@@ -1102,8 +1100,7 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
                   {sha256hex("cstb:master-chained-tag-demo").slice(0, 32)}…
                 </div>
                 <p className="text-muted-foreground/65 mt-1 leading-relaxed">
-                  CSTB.2 proved: jitter is monotone-increasing in stream count.
-                  CSTB.3: cstbTag chained off cam-alpha CRTA head.
+                  Jitter bound enforced across all streams. Sync tag chained off master CRTA head.
                 </p>
               </div>
             </>
@@ -1113,7 +1110,7 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
           {tab === "transcoding" && (
             <>
               <p className="text-muted-foreground/80 leading-relaxed">
-                Select a transcoding target to see how PCM-XXII (TPR) binds the original verified chain to the transcoded output.
+                Select a transcoding target to see how the Transcoding Provenance Receipt binds the original verified chain to the transcoded output.
               </p>
               <div className="flex gap-2 flex-wrap">
                 {VA_TPR.map((t, i) => (
@@ -1158,7 +1155,7 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
                     : "border-red-500/40 bg-red-500/8"
                 }`}>
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-violet-300 uppercase tracking-widest">PCM-XXII · TPR Receipt</span>
+                    <span className="font-bold text-violet-300 uppercase tracking-widest">Transcoding Provenance Receipt</span>
                     <span className={`px-2 py-0.5 rounded text-xs border ${
                       tpr.verdict === "QUALITY_PRESERVED"
                         ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
@@ -1172,7 +1169,7 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
                     <div><span className="text-muted-foreground/50">transcoderVersion: </span>v3.7.0</div>
                     <div><span className="text-muted-foreground/50">psnrAtTranscode: </span>
                       <span className={tpr.psnr >= 35 ? "text-teal-400" : "text-red-400"}>{tpr.psnr} dB</span>
-                      {" "}<span className="text-muted-foreground/50">(floor: 35 dB)</span>
+                      {" "}<span className="text-muted-foreground/50">(quality floor)</span>
                     </div>
                     <div><span className="text-muted-foreground/50">ssimAtTranscode: </span>
                       <span className={tpr.ssim >= 0.95 ? "text-teal-400" : "text-red-400"}>{tpr.ssim.toFixed(3)}</span>
@@ -1203,223 +1200,6 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
 }
 
 // ─── GP invention refs ────────────────────────────────────────────────────────
-const PATENTS: { id: string; title: string; lossless: boolean; note: string }[] = [
-  { id: "GP-#01 · CRTA", title: "Codeword Round-Trip Attestation — iterative frame chain binding", lossless: true,
-    note: "HMAC-SHA-256 chain tag per frame; verifier checks codebook ID + version + sequence. Deterministic round-trip — eligible for lossless gate." },
-  { id: "GP-#02 · VTS", title: "VeriGate Edge Attestation Gate + Trust Score", lossless: true,
-    note: "Check-family weighted composite (hard/soft severity floor). Drives VERIFIED / CAVEATED / REJECTED verdicts — the foundation VeriGate needs." },
-  { id: "GP-#05 · OPM", title: "Orbital Phase Modulator — runtime formal property assertion", lossless: true,
-    note: "Isabelle-verified invariant injected at the gate boundary. Dual-codebook versioning must be attested independently — both must appear in the chain receipt." },
-  { id: "GP-#06 · ADF", title: "Adversarial Duality Formal Bound", lossless: true,
-    note: "Formal proof that adversarial payload cannot raise a rejected verdict to verified. Distribution-shift tokens trigger CAVEATED — not errors — per GP-#01 design." },
-  { id: "GP-#28 · ACA", title: "Attestation Composition Algebra — Trust Monoid", lossless: true,
-    note: "Codebook retraining requires a version bump under mutex — must complete before next frame attestation. No-laundering severity floor." },
-  { id: "GP-#38–#43 · PCM-XVIII–XXIII", title: "Image & Video Anchor Inventions (pHash / SHA-256 / Merkle / CRTA chain)", lossless: true,
-    note: "Evidence families A–E. Sorted-probability codebook version derives from the probability input alone — same probs, same tree, same version. Fully deterministic." },
-  { id: "GP-#689–#693 · FAM-GE", title: "Governed Evidence Chain — 4-of-4 governance layers", lossless: true,
-    note: "VGSC / AECC / VRTG / ACAS / NGEV. FRE 901/902 self-authenticating. Temporal chain proves WHEN verification ran — suitable for legal evidence packaging." },
-  { id: "GP-#01–#02 · SDK-KIT", title: "VeriGate SDK Kit — PCM-standard customer adapter", lossless: false,
-    note: "createVeriGateConfig / verifyWithSdk; codebook + CRTA wired at one boundary, gate unchanged. Lossy codebooks hard-rejected by VIDEO_LOSSLESS_CODECS gate." },
-];
-
-// ─── patent → implementation mapping ─────────────────────────────────────────
-// Direct C code patterns for each eligible patent — copy and adapt.
-const PATENT_IMPL: { id: string; claim: string; code: string }[] = [
-  {
-    id: "GP-#01-token-capture",
-    claim: "GP-#01 CRTA: capture token identity for CodewordTagInput.bits — the SHA-256 of the compressed token sequence is the CRTA chain's 'bits' input, uniquely identifying what was encoded without revealing the raw data.",
-    code: `/* GP-#01 CRTA — capture token identity for CodewordTagInput.bits */
-typedef struct {
-    uint16_t token_bits;     /* raw token value from Nucleus PCM probability codebook */
-    uint8_t  bit_width;      /* actual bit width used for this symbol */
-    uint8_t  dist_shift;     /* 1 = distribution-shift token (see GP-#28 ACA) */
-} NucleusPcmTokenSymbol;
-
-/* After nucleus_pcm_encode(), get the codeword sequence: */
-NucleusPcmStatus nucleus_pcm_get_last_tokens(NucleusPcmTokenSymbol* out, uint32_t* count_inout);
-
-/* Encode codewords to hex for CodewordTagInput.bits:
-   token_bits_hex = hex encode of the packed codeword uint16 array.
-   This is what codewordTag(key, { bits: token_bits_hex, ... }) signs. */
-static char g_token_hex[NUCLEUS_MAX_FRAME_BYTES * 5]; /* worst case */
-
-void nucleus_encode_tokens_to_hex(const NucleusPcmTokenSymbol* syms, uint32_t n) {
-    static const char HEX[] = "0123456789abcdef";
-    char* p = g_token_hex;
-    for (uint32_t i = 0; i < n && (p - g_token_hex) < (int)sizeof(g_token_hex) - 5; i++) {
-        *p++ = HEX[(syms[i].codeword_bits >> 12) & 0xf];
-        *p++ = HEX[(syms[i].codeword_bits >>  8) & 0xf];
-        *p++ = HEX[(syms[i].codeword_bits >>  4) & 0xf];
-        *p++ = HEX[ syms[i].codeword_bits        & 0xf];
-    }
-    *p = '\\0';
-    /* g_token_hex is the CodewordTagInput.bits value — send in NucleusPcmAttestation */
-}`,
-  },
-  {
-    id: "GP-#02",
-    claim: "§Claim 4: encoder and decoder colocated on the same node guarantees round-trip. Set CodewordAttestation.roundtrip = true only after calling the decoder and verifying byte-identical output — not on compress success alone.",
-    code: `/* GP-#02 — verified round-trip attestation */
-static uint8_t g_roundtrip_buf[NUCLEUS_MAX_FRAME_BYTES];
-
-bool nucleus_verify_roundtrip(const uint8_t* raw, size_t raw_len,
-                          const uint8_t* compressed, size_t comp_len) {
-    size_t check_len = NUCLEUS_MAX_FRAME_BYTES;
-    if (nucleus_pcm_decode(compressed, comp_len,
-                           g_roundtrip_buf, &check_len) != NUCLEUS_OK)
-        return false;
-    if (check_len != raw_len) return false;
-    return (memcmp(raw, g_roundtrip_buf, raw_len) == 0);
-}
-
-/* In nucleus_encode_frame(): */
-NucleusPcmStatus rc = nucleus_pcm_encode(raw, raw_len, out, out_len);
-if (rc != NUCLEUS_OK) return rc;
-
-att->roundtrip = nucleus_verify_roundtrip(raw, raw_len, out, *out_len);
-/* att->roundtrip = false → VeriGate cannot issue VERIFIED verdict for this frame */
-/* Do NOT skip this check even under timing pressure — a non-verified frame    */
-/* propagates into the CRTA chain and permanently downgrades session confidence */`,
-  },
-  {
-    id: "GP-#05",
-    claim: "§Claim 1: behavior codebook encodes structural patterns; data codebook encodes residuals. Both must be versioned independently. The attestation combines them into a single version fingerprint.",
-    code: `/* GP-#05 — dual codebook versioning */
-typedef struct {
-    char behavior_ver[65]; /* sha256 of behavior codebook weights */
-    char data_ver[65];     /* sha256 of data codebook weights     */
-    char combined_ver[65]; /* sha256(behavior_ver || data_ver) — single attestation field */
-} NucleusDualCodebookVersion;
-
-static NucleusDualCodebookVersion g_codebook_vers;
-
-void nucleus_compute_dual_codebook_version(
-    const float* behavior_weights, uint32_t b_count,
-    const float* data_weights,     uint32_t d_count)
-{
-    sha256_hex((const uint8_t*)behavior_weights, b_count * sizeof(float),
-               g_codebook_vers.behavior_ver);
-    sha256_hex((const uint8_t*)data_weights, d_count * sizeof(float),
-               g_codebook_vers.data_ver);
-
-    /* combined = sha256 of the 128-char concatenation of both hex strings */
-    char concat[129];
-    memcpy(concat,      g_codebook_vers.behavior_ver, 64);
-    memcpy(concat + 64, g_codebook_vers.data_ver,     64);
-    concat[128] = '\\0';
-    sha256_hex((const uint8_t*)concat, 128, g_codebook_vers.combined_ver);
-    /* Send combined_ver in NucleusPcmAttestation.codebook_version */
-    /* Send behavior_ver + data_ver separately for audit trail */
-}
-
-/* If either codebook is retrained: recompute BOTH, then regenerate combined_ver.
-   The version changes even if only one codebook changed — prevents version aliasing. */`,
-  },
-  {
-    id: "GP-#28",
-    claim: "§Claim 2: mismatch codewords are inserted (not error-returned) when a sourceblock has no close codebook match. This is a design feature, not a failure. VeriGate maps mismatch frames to CAVEATED automatically.",
-    code: `/* GP-#28 — mismatch codeword tracking */
-typedef struct {
-    uint32_t total_symbols;
-    uint32_t mismatch_symbols;  /* codewords where patent's mismatch flag set */
-    float    mismatch_ratio;    /* mismatch_symbols / total_symbols */
-} NucleusMismatchStats;
-
-static NucleusMismatchStats g_mismatch;
-
-/* Call after nucleus_pcm_encode() to get current frame's stats: */
-void nucleus_get_mismatch_stats(NucleusMismatchStats* out) {
-    *out = g_mismatch;
-}
-
-/* In the frame encode path — attach to attestation: */
-NucleusMismatchStats ms;
-nucleus_get_mismatch_stats(&ms);
-att->mismatch_count  = ms.mismatch_symbols;
-att->total_symbols   = ms.total_symbols;
-/* float att->mismatch_ratio = ms.mismatch_ratio; */
-
-/* Gateway maps this to VeriGate verdict:
-   mismatch_ratio == 0.0 → eligible for VERIFIED
-   mismatch_ratio  > 0.0 → CAVEATED (patent design — not an error)
-   mismatch_ratio  > 0.5 → REJECTED (too much signal distortion)
-   This aligns exactly with the patent's claim: mismatches are informative,
-   not fatal. The gateway need not inspect individual codewords. */`,
-  },
-  {
-    id: "GP-#01-codebook-retrain",
-    claim: "GP-#01 CRTA codebook governance: automatic codebook retraining updates the probability table in-place. The version must be re-derived under a mutex before the next frame — never use the old version for a frame encoded with new weights.",
-    code: `/* GP-#01 CRTA — codebook retrain with version bump under mutex */
-static char    g_codebook_version[65];   /* updated after each retrain */
-static bool    g_version_dirty = false;  /* set true after retrain, cleared after frame */
-extern SemaphoreHandle_t g_frame_mutex;  /* shared with frame encode task */
-
-/* Call from the retraining task — takes the frame mutex to block in-flight frames */
-void nucleus_on_retrain_complete(const float* new_weights, uint32_t count) {
-    /* Block until no frame is being encoded — retrain is a critical section */
-    if (xSemaphoreTake(g_frame_mutex, portMAX_DELAY) != pdTRUE) return;
-
-    memcpy(g_model_weights_buf, new_weights, count * sizeof(float));
-    g_weight_count = count;
-
-    /* Re-derive version from the new weights — must happen under the mutex
-       so no frame can encode with new weights but old version */
-    sha256_hex((const uint8_t*)new_weights,
-               count * sizeof(float),
-               g_codebook_version);
-    g_version_dirty = true;   /* next NucleusPcmAttestation uses new version */
-
-    xSemaphoreGive(g_frame_mutex);
-}
-
-/* In the frame encode task — check dirty flag BEFORE compress: */
-if (xSemaphoreTake(g_frame_mutex, pdMS_TO_TICKS(10)) == pdTRUE) {
-    if (g_version_dirty) {
-        strncpy(att->codebook_version, g_codebook_version, 64);
-        g_version_dirty = false;
-    }
-    /* ... increment frame_index, get pts_us, then compress ... */
-    xSemaphoreGive(g_frame_mutex);
-}`,
-  },
-  {
-    id: "GP-#38",
-    claim: "§Claim 1: full binary tree codebook constructed from sorted symbol probabilities. The sorted-probability property makes the entire codebook deterministic from the probability input alone — same probs always produce the same tree. Version derives from probs, not the serialized tree.",
-    code: `/* GP-#38 — deterministic binary tree codebook versioning */
-
-/* The key insight: because the codebook is a FULL binary tree built from
-   sorted probabilities (per claim 1), the probability array IS the canonical
-   representation. No need to serialize the tree for versioning. */
-
-static float g_symbol_probs[256];    /* probability of each symbol (byte value) */
-static char  g_codebook_version[65]; /* derived from probs alone */
-
-/* Build the codebook and compute its version from the probability input: */
-void nucleus_build_codebook(const float* probs, uint32_t n) {
-    /* 1. Sort probabilities descending (claim requirement) */
-    /* 2. Build Huffman tree — O(n log n), deterministic from sorted input */
-    /* 3. Assign codewords — O(n), same input always produces same codes */
-
-    memcpy(g_symbol_probs, probs, n * sizeof(float));
-
-    /* Version = sha256 of the probability input array.
-       This is sufficient because the sorted-probability property guarantees
-       identical probs → identical tree → identical codewords (§claim 1).
-       No tree serialization is required. No hash of the tree structure. */
-    sha256_hex((const uint8_t*)probs, n * sizeof(float), g_codebook_version);
-
-    /* On constrained RTOS targets (Cortex-M0+ to M4):
-       - Static arrays only: no dynamic allocation for tree nodes
-       - O(n) memory: 256 nodes × 16 bytes = 4 KB worst case
-       - Fits in 32 KB SRAM with headroom for codec context + ring buffer */
-}
-
-/* When the probability distribution shifts (new telemetry patterns):
-   call nucleus_build_codebook() with updated probs.
-   g_codebook_version changes automatically. Call nucleus_on_retrain_complete()
-   to propagate to the frame encode task under the mutex. */`,
-  },
-];
 
 // ─── integration ladder ───────────────────────────────────────────────────────
 interface Rung {
@@ -1427,7 +1207,6 @@ interface Rung {
   title: string;
   what: string;
   gate: string;
-  patents: string[];
   code?: string;
   honest: string;
   prereqNote?: string;
@@ -1441,9 +1220,8 @@ const LADDER: Rung[] = [
     what:
       "The Nucleus codec compresses telemetry 4× before transmission. The decoder reconstructs the original payload. No hash, no codec identity tag, no temporal binding travels alongside the compressed stream. A receiver cannot distinguish an authentic stream from a replayed or modified one.",
     gate: "None — VeriGate rejects unattested payloads before any check runs.",
-    patents: ["GP-#01", "GP-#02"],
     honest:
-      "4× compression is real and patent-backed. Chain-of-custody is completely absent. The integration testbed's surrogate codec mirrors this gap before any scenario is run.",
+      "4× compression is real. Chain-of-custody is completely absent. The integration testbed's surrogate codec mirrors this gap before any scenario is run.",
     rtosImpact:
       "FreeRTOS does not change L0's gap. It does, however, surface three portability issues in the reference nucleus_pcm.cpp that must be fixed before any subsequent stage can run on-target: malloc() in nucleus_pcm_init(), printf() in the compress path, and non-reentrant strtok() in the decompress path. See §5 for exact line references and fixes.",
   },
@@ -1451,9 +1229,8 @@ const LADDER: Rung[] = [
     stage: "L1",
     title: "Lossless mode audit — qualify the codec path before adding anything",
     what:
-      "Determine which Nucleus codec configurations produce a deterministic, byte-identical round-trip. VQ-VAE (GP-#06) and the distributed NN encoder (GP-#06) are ineligible — they have design-level reconstruction error. The sourceblock→codeword core (GP-#01, GP-#02) is the eligible path. Run with the same compiler flags as the RTOS target.",
+      "Determine which Nucleus codec configurations produce a deterministic, byte-identical round-trip. Codec configurations with design-level reconstruction error are ineligible — only lossless sourceblock→codeword paths qualify. Run with the same compiler flags as the RTOS target.",
     gate: "Pre-condition. All subsequent stages are invalid if this fails.",
-    patents: ["GP-#01", "GP-#02", "GP-#05"],
     code: `// ── L1: Lossless audit ── runs on the BUILD HOST, not on the FreeRTOS device ──
 // Cross-compile with the same -march/-mfpu/-mfloat-abi as the RTOS target.
 // FP rounding at -O2 on x86 may differ from -Os on Cortex-M4 — both must pass.
@@ -1499,7 +1276,6 @@ async function losslessAudit(vectors: { id: string; raw: Uint8Array }[]): Promis
     what:
       "VeriGate reads a PayloadEnvelope. The PayloadEnvelope is constructed at the GATEWAY — not on the FreeRTOS device. The device sends NucleusPcmAttestation containing the codebookVersion (computed once at init, not per frame). The codebook.id must match a string registered in VIDEO_LOSSLESS_CODECS and VerifierConfig.codebooks.",
     gate: "Evidence family A — Codec lossless allowlist gate, plus schema validation.",
-    patents: ["GP-#02", "GP-#05", "GP-#01"],
     prereqNote:
       "VeriGate-side: add 'nucleus-pcm-sourceblock' to VIDEO_LOSSLESS_CODECS in verigate-contract/src/schemas.ts AND to VerifierConfig.codebooks. Rebuild the verifier after this change.",
     code: `// ── L2: PayloadEnvelope built at the GATEWAY (TypeScript) ───────────────────
@@ -1532,7 +1308,7 @@ function gatewayBuildEnvelope(
     honest:
       "codebookVersion is trusted from the device. VeriGate confirms it is a registered version but cannot verify the codebook bytes were used. That trust boundary is closed by the CRTA key at L5.",
     rtosImpact:
-      "For dual codebooks (GP-#05), send combined_ver from NucleusDualCodebookVersion.combined_ver in NucleusPcmAttestation.codebook_version. The gateway uses it as PayloadEnvelope.codebook.version. See the §2 patent implementation for the exact derivation.",
+      "For dual codebooks, send combined_ver from NucleusDualCodebookVersion.combined_ver in NucleusPcmAttestation.codebook_version. The gateway uses it as PayloadEnvelope.codebook.version.",
   },
   {
     stage: "L3",
@@ -1540,7 +1316,6 @@ function gatewayBuildEnvelope(
     what:
       "The content anchor (evidence family C) binds a SHA-256 hash of the uncompressed source bytes to every frame. Computed in C on the FreeRTOS device BEFORE nucleus_pcm_encode() is called. The gateway copies it into CodewordAttestation.sha256. VeriGate re-derives the hash from the decoded data field and compares — any post-encode corruption is a hard rejection.",
     gate: "Evidence family C — Content anchor.",
-    patents: ["GP-#01", "GP-#02"],
     code: `// ── L3: SHA-256 anchor computed in C on the FreeRTOS device ────────────────
 // sha256bytes() from @workspace/verigate-contract is TypeScript — does NOT exist
 // in C. Use a freestanding SHA-256:
@@ -1589,7 +1364,6 @@ void nucleus_fill_content_anchor(const uint8_t* raw, size_t raw_len,
     what:
       "For video GOPs and multi-channel batches, split the compressed payload into Merkle chunks. NUCLEUS_MAX_FRAME_BYTES = 4096 bytes is the natural chunk size — one nucleus_pcm_encode() call produces one chunk. The ring buffer (NUCLEUS_RING_BUF_SIZE = 8192) holds at most 2 chunks before wrapping. chunk_size_bytes (not chunk_size) is the exact field the gate reads.",
     gate: "Evidence family B — Merkle geometry (chunk count × chunk_size_bytes validated).",
-    patents: ["GP-#02", "GP-#05"],
     code: `// ── L4: Merkle root at the GATEWAY over compressed chunks ───────────────────
 // Each chunk = output of one nucleus_pcm_encode() call (≤ NUCLEUS_MAX_FRAME_BYTES = 4096).
 // The FreeRTOS device sends each compressed chunk separately.
@@ -1641,7 +1415,6 @@ function buildMerkle(compressedChunks: Uint8Array[]) {
     what:
       "The FreeRTOS device computes all CRTA input fields in C and sends them in NucleusPcmAttestation. The gateway calls codewordTag() (HMAC-SHA256, keyed) and assembles the full PayloadEnvelope for verifyPayload(). The device never holds the HMAC key. canonicalize() must be used — JSON.stringify() is not deterministic across key order.",
     gate: "Evidence families D + E — pHash temporal chain + CRTA frame chain.",
-    patents: ["GP-#01", "GP-#02"],
     prereqNote:
       "CRTA key (32-byte hex) provisioned to the GATEWAY only — the FreeRTOS device never holds it. Key rotation per-session is sufficient.",
     code: `// ── L5A: FreeRTOS device (C) — fill NucleusPcmAttestation per frame ─────────────
@@ -1657,15 +1430,15 @@ NucleusPcmStatus nucleus_encode_frame(
     NucleusPcmAttestation* att)
 {
     /* Hash and pHash BEFORE compress — content anchor and temporal chain */
-    sha256_hex(raw, raw_len, att->raw_sha256);      /* GP-#02 §claim 4 */
+    sha256_hex(raw, raw_len, att->raw_sha256);      /* hash before compress */
     att->phash      = phash_compute(raw, raw_len);  /* 64-bit dHash uint64 */
     att->phash_prev = g_prev_phash;
 
-    /* frame_index under mutex — GP-#01 §claim 1 sequence integrity */
+    /* frame_index under mutex — sequence integrity */
     if (xSemaphoreTake(g_frame_mutex, pdMS_TO_TICKS(10)) != pdTRUE)
         return NUCLEUS_ERR_TIMEOUT;
     att->frame_index++;
-    /* Check for version update from retrain (GP-#01) */
+    /* Check for version update from retrain */
     if (g_version_dirty) {
         strncpy(att->codebook_version, g_codebook_version, 64);
         g_version_dirty = false;
@@ -1679,7 +1452,7 @@ NucleusPcmStatus nucleus_encode_frame(
     NucleusPcmStatus rc = nucleus_pcm_encode(raw, raw_len, out, out_len);
     if (rc != NUCLEUS_OK) return rc;
 
-    att->roundtrip  = nucleus_verify_roundtrip(raw, raw_len, out, *out_len); /* GP-#02 */
+    att->roundtrip  = nucleus_verify_roundtrip(raw, raw_len, out, *out_len);
     g_prev_phash    = att->phash;   /* store for next frame's phash_prev */
     return NUCLEUS_OK;
 }
@@ -1706,7 +1479,7 @@ function processRtosFrame(
   const tag = codewordTag(sharedKeyHex, {
     codebookId:      "nucleus-pcm-sourceblock",
     codebookVersion: rtos.codebookVersion,
-    bits:            compressedHex,      /* GP-#01: codeword bits hex */
+    bits:            compressedHex,      /* codeword bits hex */
     sequence:        rtos.frameIndex,
     prevTag:         gatewayPrevTag,     /* undefined on frame 0 */
   } satisfies CodewordTagInput);
@@ -1824,7 +1597,7 @@ export default function VerigatePcm() {
       </AnimatePresence>
       <PageMeta
         title="VeriGate × Nucleus PCM — Route to Lossless Chain-of-Custody"
-        description="Guardian Posse patent portfolio mapped against VeriGate's five evidence families. Concrete code against the real verigate-contract API, patent-matched implementations, SafeRTOS/FreeRTOS constraints throughout. Staged roadmap — not a certification."
+        description="Guardian Posse's route to lossless chain-of-custody with VeriGate — five evidence families, FreeRTOS integration, SafeRTOS and LynxOS-178 path forward. Staged roadmap — not a certification."
         path="/verigate-pcm"
       />
       {/* PCM hero glow */}
@@ -1847,10 +1620,9 @@ export default function VerigatePcm() {
             <span className="text-[32px] md:text-[42px] font-black tracking-tight leading-none text-foreground ml-3">Route to Lossless Chain-of-Custody</span>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            This document maps Guardian Posse's published patent portfolio against the five evidence
-            families VeriGate requires. It gives concrete code against the{" "}
+            Guardian Posse's route to lossless chain-of-custody with VeriGate — concrete code against the{" "}
             <strong className="text-foreground">real verigate-contract API</strong>,
-            patent-matched C implementations for each eligible patent, and{" "}
+            with{" "}
             <strong className="text-violet-300">SafeRTOS / FreeRTOS constraints</strong> throughout.
             Staged roadmap — not a certification.
           </p>
@@ -1885,49 +1657,6 @@ export default function VerigatePcm() {
           </div>
         </motion.div>
 
-        {/* ── PCM Video Attestation Families — Hero Feature Strip ──────────── */}
-        <div className="rounded-lg border border-cyan-500/25 bg-cyan-500/5 p-5 space-y-4 mb-6">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <Film className="w-4 h-4 text-cyan-400" />
-              <span className="text-xs font-mono font-bold text-cyan-300 uppercase tracking-widest">
-                New · 6 Video Evidence Families — PCM-XVIII through PCM-XXIII (GP-#38–#43)
-              </span>
-            </div>
-            <button
-              onClick={() => setVideoSuiteOpen(true)}
-              className="inline-flex items-center gap-1.5 border border-cyan-500/50 bg-cyan-500/10 px-3 py-1.5 rounded text-xs font-mono uppercase tracking-widest text-cyan-300 hover:bg-cyan-500/20 transition-colors"
-            >
-              Live Demo <ArrowRight className="w-3 h-3" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
-            {[
-              { fam: "F", pcm: "PCM-XIX", name: "Perceptual Quality Attestation",  inv: "#39", color: "text-teal-400",   border: "border-teal-500/30",   bg: "bg-teal-500/5",
-                desc: "PSNR + SSIM bound in CRTA chain. PERCEPTUAL_LOSSLESS | QUALITY_BOUNDED | REJECTED." },
-              { fam: "G", pcm: "PCM-XX",  name: "Rate-Quality Attestation",         inv: "#40", color: "text-amber-400",  border: "border-amber-500/30",  bg: "bg-amber-500/5",
-                desc: "Compression ratio×1000 in HMAC material. Guardian Posse's 4× claim becomes cryptographically attested." },
-              { fam: "H", pcm: "PCM-XXI", name: "GOP Boundary Commitment",          inv: "#41", color: "text-lime-400",   border: "border-lime-500/30",   bg: "bg-lime-500/5",
-                desc: "I-frame SHA-256 as Merkle leaf 0. GOP-boundary splice attacks become detectable." },
-              { fam: "I", pcm: "PCM-XXII",name: "Transcoding Provenance Receipt",   inv: "#42", color: "text-violet-400", border: "border-violet-500/30", bg: "bg-violet-500/5",
-                desc: "Chain-of-custody through H.264→AV1 and other codec conversions." },
-              { fam: "J", pcm: "PCM-XXIII",name:"Cross-Stream Temporal Binding",   inv: "#43", color: "text-rose-400",   border: "border-rose-500/30",   bg: "bg-rose-500/5",
-                desc: "Multi-sensor sync receipt with proved jitter bound ≤ 33.3 ms." },
-              { fam: "E+", pcm: "PCM-XVIII",name:"Temporal Residual PCM",          inv: "#38", color: "text-orange-400", border: "border-orange-500/30", bg: "bg-orange-500/5",
-                desc: "KWW-gated inter-frame residual codec. Scene cuts detected; PSNR lower bound proved." },
-            ].map((f) => (
-              <div key={f.fam} className={`rounded border ${f.border} ${f.bg} p-3 space-y-1`}>
-                <div className="flex items-center gap-1.5">
-                  <span className={`font-bold text-xs ${f.color}`}>Family {f.fam}</span>
-                  <span className="text-muted-foreground/50 text-[13px] font-mono">{f.pcm} · GP-{f.inv}</span>
-                </div>
-                <div className={`text-xs font-bold ${f.color}/90`}>{f.name}</div>
-                <div className="text-muted-foreground/75 text-[13px] leading-relaxed">{f.desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
 
         {/* ── Prerequisites ───────────────────────────────────────────────── */}
         <section className="border border-amber-500/40 bg-amber-500/5 rounded-lg px-5 md:px-8 py-6 space-y-4 mb-2">
@@ -1971,23 +1700,16 @@ Rebuild and redeploy the verifier after this change.`,
               },
               {
                 icon: <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />,
-                title: "PCM Nucleus path boundary — PCM-XVI / PCM-XVIII / PCM-XIX are the LOSSY path",
-                body: `PCM-XVI (Quaternion VQ-VAE on S³, GP-#35) is lossy by design — geodesic quantisation
-  introduces reconstruction error exactly like GP-#06 (VQ-VAE). It is NOT
-  eligible for VIDEO_LOSSLESS_CODECS. Do NOT register it as a lossless codec.
+                title: "Codec path boundary — lossy codec configurations are not eligible for the lossless chain",
+                body: `Certain Nucleus codec configurations use quantisation or lossy residual coding by design.
+  These are NOT eligible for VIDEO_LOSSLESS_CODECS — do NOT register them as lossless codecs.
 
-PCM-XVIII (Temporal Residual PCM, GP-#38) operates on inter-frame residuals.
-  Lossless mode (losslessEpsilon=0): zero-residual required; qualifies for L5 lossless path.
-  Lossy mode (losslessEpsilon>0): L∞-bounded, NOT byte-identical; use PQA attestation.
+Lossless eligibility requires byte-identical round-trip on every frame.
+  Any codec with design-level reconstruction error must use the attestation path
+  (perceptual quality / rate-quality families) rather than the lossless chain.
 
-PCM-XIX (Perceptual Quality Attestation, GP-#39) is a GATEWAY-SIDE extension to the
-  L5 codewordTag() step. Run pqaAttest() on original vs decoded bytes; include the
-  pqaTag in the envelope. VeriGate's new evidence family F gate reads it.
-  Neither TRP lossy mode nor PQA replaces families A–E for the lossless chain.
-
-Rotor CRTA (GP-#37) is wired into the Nucleus C2 encode path (rotorCrtaTag field).
-  At L5, include rotorCrtaTag in VideoFrameAnchorV1 or as a separate envelope field.
-  The gateway calls rotorCrtaSign() with the frame's unit quaternion if available.`,
+Neither lossy-path attestation nor quality certificates replace evidence families A–E
+  for the lossless chain. Lossless and quality-attested paths can coexist in the envelope.`,
               },
             ].map((item, i) => (
               <div key={i} className="flex gap-3 rounded border border-amber-500/20 bg-amber-900/20 px-4 py-3">
@@ -2022,7 +1744,7 @@ Rotor CRTA (GP-#37) is wired into the Nucleus C2 encode path (rotorCrtaTag field
                   "frame_index increment (under xSemaphoreTake)",
                   "pts_us = (xTaskGetTickCount()*1e6)/configTICK_RATE_HZ",
                   "codebookVersion (sha256 of weights, computed at init)",
-                  "Mismatch stats, roundtrip verify (GP-#02)",
+                  "Mismatch stats, roundtrip verify",
                   "Send: compressed bytes + NucleusPcmAttestation struct",
                 ].map(s => <li key={s} className="flex gap-1.5"><span className="text-violet-500">→</span>{s}</li>)}
               </ul>
@@ -2064,73 +1786,13 @@ typedef struct {
     uint64_t phash_prev;           /* previous frame's phash — static on device */
     char     codebook_version[65]; /* sha256 of active codebook weights, at init */
     uint32_t raw_byte_len;         /* uncompressed source length for this frame */
-    uint32_t mismatch_count;       /* GP-#28: mismatch codewords in frame */
+    uint32_t mismatch_count;       /* mismatch codewords in frame */
     uint32_t total_symbols;        /* total codewords in frame */
-    bool     roundtrip;            /* GP-#02: encoder verified own decode */
+    bool     roundtrip;            /* encoder verified own decode */
 } NucleusPcmAttestation;
 #pragma pack(pop)`}</CodePane>
         </Article>
 
-        {/* ── §2 Patent eligibility ─────────────────────────────────────────── */}
-        <Article>
-          <SectionLabel n="2" title="Patent eligibility — which paths can reach lossless" />
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            VeriGate's codec gate hard-rejects any codec not on the <code className="text-sky-300">VIDEO_LOSSLESS_CODECS</code> allowlist.
-            The two ineligible patents have design-level reconstruction error — no FreeRTOS integration layer changes this.
-          </p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs font-mono border border-border rounded">
-              <thead>
-                <tr className="border-b border-border bg-muted/30">
-                  <th className="text-left px-3 py-2 text-xs uppercase tracking-widest text-muted-foreground">Patent</th>
-                  <th className="text-left px-3 py-2 text-xs uppercase tracking-widest text-muted-foreground">Title</th>
-                  <th className="text-center px-3 py-2 text-xs uppercase tracking-widest text-muted-foreground">Eligible</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PATENTS.map((p) => (
-                  <tr key={p.id} className={`border-b border-border/40 ${p.lossless ? "" : "bg-red-950/20"}`}>
-                    <td className="px-3 py-2">
-                      <a href={`https://patents.google.com/patent/${p.id}`} target="_blank" rel="noreferrer"
-                        className="text-primary hover:text-primary/80 underline underline-offset-2">{p.id}</a>
-                    </td>
-                    <td className="px-3 py-2 text-muted-foreground">{p.title}</td>
-                    <td className="px-3 py-2 text-center">
-                      {p.lossless ? <CheckCircle2 className="w-4 h-4 text-primary inline" /> : <XCircle className="w-4 h-4 text-red-400 inline" />}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Article>
-
-        {/* ── §3 Patent → implementation mapping ───────────────────────────── */}
-        <Article>
-          <SectionLabel n="3" title="Patent → implementation mapping — copy-ready C patterns" />
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            For each eligible patent, the specific claim that enables VeriGate integration and
-            the exact C code pattern to implement it. These patterns run on the FreeRTOS device
-            unless noted. They complement the ladder rungs below — use them as the RTOS-side
-            counterpart to the TypeScript gateway code in §4.
-          </p>
-          <div className="space-y-6 pt-1">
-            {PATENT_IMPL.map((p, i) => (
-              <motion.div key={p.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.04 }} className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <a href={`https://patents.google.com/patent/${p.id}`} target="_blank" rel="noreferrer"
-                    className="text-xs font-mono font-bold text-primary border border-primary/30 bg-primary/5 px-2 py-0.5 rounded hover:text-primary/80 uppercase tracking-widest">
-                    {p.id}
-                  </a>
-                  <span className="text-xs text-muted-foreground">{PATENTS.find(x => x.id === p.id)?.title}</span>
-                </div>
-                <p className="text-xs text-sky-300/90 font-mono leading-relaxed">{p.claim}</p>
-                <CodePane>{p.code}</CodePane>
-              </motion.div>
-            ))}
-          </div>
-        </Article>
 
         {/* ── §4 Gap analysis ───────────────────────────────────────────────── */}
         <Article>
@@ -2179,10 +1841,6 @@ typedef struct {
                   <p className="text-[14px] text-muted-foreground leading-relaxed">{rung.what}</p>
                   <div className="flex flex-wrap gap-2 text-xs font-mono">
                     <span className="border border-border/60 px-2 py-0.5 rounded text-muted-foreground/85 uppercase tracking-widest">{rung.gate}</span>
-                    {rung.patents.map((id, pi) => (
-                      <span key={`${rung.stage}-patent-${pi}`}
-                        className="border border-primary/20 bg-primary/5 px-2 py-0.5 rounded text-primary/85 uppercase tracking-widest">{id}</span>
-                    ))}
                   </div>
                   {rung.prereqNote && <InfoBox><strong>VeriGate-side required: </strong>{rung.prereqNote}</InfoBox>}
                   {rung.code && <CodePane>{rung.code}</CodePane>}
@@ -2281,7 +1939,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
 //                                    OR pHash algorithm mismatch between device and gateway
 // "caveated" + "merkle_geometry"  → "chunk_size" not "chunk_size_bytes"
 // "caveated" + "timestamp_order"  → pts_us not monotonic (uint32 tick wraps at ~49 days)
-// "caveated" + "mismatch_ratio"   → GP-#28 mismatch codewords detected (by design)
+// "caveated" + "mismatch_ratio"   → mismatch codewords detected (by design)
 // all checks missing              → nucleus_pcm.cpp malloc/printf/strtok not fixed;
 //                                   RTOS task faulting before gateway receives attestation`}</CodePane>
 
@@ -2322,9 +1980,9 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
               { stage: "L2", rtos: false, check: "PayloadEnvelope.decodedAt is ISO-8601 string (new Date().toISOString()), NOT a microsecond integer." },
               { stage: "L2", rtos: true,  check: "codebookVersion computed once at device init — NOT per-frame. Verify: codebookVersion in consecutive attestation structs is identical until a retrain completes." },
               { stage: "L3", rtos: true,  check: "SHA-256 computed BEFORE nucleus_pcm_encode(). Verify: encode one frame; receipt.verdict='verified'. Then flip order; receipt must reject on sha256_anchor." },
-              { stage: "L3", rtos: false, check: "GP-#28: mismatch_count in attestation. If mismatch_count > 0, gateway maps to CAVEATED. Confirm no REJECTED verdict purely for mismatch." },
+              { stage: "L3", rtos: false, check: "mismatch_count in attestation. If mismatch_count > 0, gateway maps to CAVEATED. Confirm no REJECTED verdict purely for mismatch — this is by design." },
               { stage: "L4", rtos: false, check: "Field is chunk_size_bytes not chunk_size. Object.keys(anchor).includes('chunk_size_bytes') === true." },
-              { stage: "L5", rtos: true,  check: "frame_index incremented under xSemaphoreTake(g_frame_mutex). Two concurrent encode tasks → strictly sequential frame indices, no duplicates." },
+              { stage: "L5", rtos: true,  check: "frame_index incremented under xSemaphoreTake(g_frame_mutex). Two concurrent encode tasks must produce strictly sequential frame indices, no duplicates." },
               { stage: "L5", rtos: true,  check: "stream_id regenerated on device restart. First frame after restart must produce verdict='verified' not 'caveated' on phash_hamming." },
               { stage: "L5", rtos: true,  check: "pts_us precision documented. Resolution = 1000µs at configTICK_RATE_HZ=1000. Uint32 tick wraps after ~49 days — add overflow detection if sessions exceed 30 days." },
               { stage: "L5", rtos: false, check: "CRTA key is 32-byte hex. Only the gateway holds it. Confirm: device source has zero references to the key hex string." },
@@ -2499,228 +2157,6 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
           </div>
         </Article>
 
-        {/* ── §10 PCM Nucleus Video Extensions ─────────────────────────────── */}
-        <Article>
-          <SectionLabel n="10" title="PCM Nucleus Video Extensions — Six New Evidence Families" />
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            The L0–L5 ladder above is the <strong className="text-foreground/90">byte-identical lossless path</strong>.
-            Six Guardian Posse inventions (GP-#38 through GP-#43, PCM-XVIII–XXIII) add new evidence
-            families covering perceptual quality, compression efficiency, GOP boundary integrity,
-            transcoding chain-of-custody, and multi-stream sync.
-            All six run at the <em>gateway</em> — not on the FreeRTOS device.
-          </p>
-
-          {/* ── Evidence family summary table ───────────────────────────────── */}
-          <div className="rounded border border-border/40 bg-muted/5 px-4 py-3 mb-2">
-            <p className="text-xs font-mono font-bold text-foreground/70 uppercase tracking-widest mb-2">New evidence families (GP-#38–#43)</p>
-            <div className="grid grid-cols-3 gap-x-4 gap-y-1.5 text-xs font-mono">
-              <span className="text-muted-foreground/70">Family</span>
-              <span className="text-muted-foreground/70">PCM</span>
-              <span className="text-muted-foreground/70">What it proves</span>
-              {[
-                ["F", "PCM-XIX", "Perceptual quality scale — PSNR + SSIM in CRTA chain"],
-                ["G", "PCM-XX",  "Rate-quality commitment — compression ratio + quality bound"],
-                ["H", "PCM-XXI", "GOP boundary — I-frame SHA-256 as Merkle leaf 0"],
-                ["I", "PCM-XXII","Transcoding provenance — chain-of-custody through codec conversion"],
-                ["J", "PCM-XXIII","Cross-stream sync — multi-sensor jitter bound ≤ 33.3 ms"],
-              ].map(([fam, pcm, desc]) => (
-                <React.Fragment key={fam}>
-                  <span className="text-cyan-400/90 font-bold">{fam}</span>
-                  <span className="text-amber-300/80">{pcm}</span>
-                  <span className="text-muted-foreground/80">{desc}</span>
-                </React.Fragment>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-3">
-            <div className="rounded border border-orange-500/30 bg-orange-500/8 p-4 space-y-2">
-              <div className="flex items-center gap-2">
-                <Activity className="w-4 h-4 text-orange-400" />
-                <span className="text-xs font-bold text-orange-300 uppercase tracking-widest">PCM-XVIII — Temporal Residual PCM (GP-#38)</span>
-              </div>
-              <p className="text-xs text-orange-200/80 leading-relaxed">
-                Extends Nucleus PCM to inter-frame residuals. Three proved properties: KWW coherence
-                gate detects scene cuts (TRP.1), L∞-bounded residual carries a proved PSNR floor (TRP.2),
-                lossless mode requires exactly zero residual (TRP.3).
-              </p>
-              <div className="mt-2 space-y-1 text-xs font-mono text-orange-300/80">
-                <p>Lossless mode  (losslessEpsilon=0):  LOSSLESS | REJECTED</p>
-                <p>Lossy mode (losslessEpsilon=ε, ε∈1–127):  QUALITY_BOUNDED | REJECTED</p>
-                <p>Scene cut:  φ_t {"<"} θ_scene → SCENE_CUT (state reset)</p>
-              </div>
-            </div>
-            <div className="rounded border border-teal-500/30 bg-teal-500/8 p-4 space-y-2">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-teal-400" />
-                <span className="text-xs font-bold text-teal-300 uppercase tracking-widest">PCM-XIX — Perceptual Quality Attestation (GP-#39)</span>
-              </div>
-              <p className="text-xs text-teal-200/80 leading-relaxed">
-                Binds PSNR + simplified block-SSIM into a CRTA chain tag at the gateway.
-                Extends VeriGate evidence family A from binary lossless/lossy to a continuous
-                quality scale with a cryptographically-bound certificate.
-              </p>
-              <div className="mt-2 space-y-1 text-xs font-mono text-teal-300/80">
-                <p>PSNR ≥ 40 dB ∧ SSIM ≥ 0.97  →  PERCEPTUAL_LOSSLESS</p>
-                <p>PSNR ≥ 30 dB                 →  QUALITY_BOUNDED_LOSSY</p>
-                <p>PSNR {"<"} 30 dB                 →  REJECTED</p>
-              </div>
-            </div>
-          </div>
-
-          {/* PCM-XX through PCM-XXIII cards */}
-          <div className="grid md:grid-cols-2 gap-3 mt-3">
-            <div className="rounded border border-amber-500/30 bg-amber-500/8 p-4 space-y-2">
-              <div className="flex items-center gap-2">
-                <Activity className="w-4 h-4 text-amber-400" />
-                <span className="text-xs font-bold text-amber-300 uppercase tracking-widest">PCM-XX — Rate-Quality Attestation (GP-#40)</span>
-              </div>
-              <p className="text-xs text-amber-200/80 leading-relaxed">
-                Closes the gap that the &quot;4× compression&quot; is unattested. Adds
-                compressedBytes + compressionRatio×1000 to HMAC material. Three proved claims: ratio
-                commitment (RQA.1), PSNR floor antitone in ratio (RQA.2), joint rate-quality chain tag (RQA.3).
-              </p>
-              <div className="mt-2 space-y-1 text-xs font-mono text-amber-300/80">
-                <p>ratio ≥ min ∧ PSNR ≥ floor(ratio)  →  RATE_QUALITY_ADMITTED</p>
-                <p>ratio out of range               →  RATIO_OUT_OF_RANGE</p>
-                <p>PSNR {"<"} floor(ratio)               →  QUALITY_BELOW_FLOOR</p>
-              </div>
-            </div>
-            <div className="rounded border border-lime-500/30 bg-lime-500/8 p-4 space-y-2">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-lime-400" />
-                <span className="text-xs font-bold text-lime-300 uppercase tracking-widest">PCM-XXI — GOP Boundary Commitment (GP-#41)</span>
-              </div>
-              <p className="text-xs text-lime-200/80 leading-relaxed">
-                Enriches the L4 Merkle tree: I-frame SHA-256 is mandatory leaf 0. Proved: splice at GOP
-                boundary changes leaf 0 → Merkle root breaks. GOP sequence strictly monotone — reorder
-                is a hard failure (GBC.2). GBC.3 implies GBC.1.
-              </p>
-              <div className="mt-2 space-y-1 text-xs font-mono text-lime-300/80">
-                <p>gbcLeaves = [iframeSha256 ‖ chunk₁ ‖ … ‖ chunkₙ]</p>
-                <p>gopIndex {">"} prevGopIndex   →  GOP_COMMITTED</p>
-                <p>gopIndex ≤ prevGopIndex   →  SEQUENCE_VIOLATED</p>
-              </div>
-            </div>
-            <div className="rounded border border-violet-500/30 bg-violet-500/8 p-4 space-y-2">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-violet-400" />
-                <span className="text-xs font-bold text-violet-300 uppercase tracking-widest">PCM-XXII — Transcoding Provenance Receipt (GP-#42)</span>
-              </div>
-              <p className="text-xs text-violet-200/80 leading-relaxed">
-                Chain-of-custody through codec format conversion. Transcoding destroys all five families —
-                the TPR receipt binds the output to the source chain head. QUALITY_PRESERVED ↔ PQA.1
-                ADMITTED at matching threshold (TPR.2, proved). Transcoder identity in HMAC material (TPR.3).
-              </p>
-              <div className="mt-2 space-y-1 text-xs font-mono text-violet-300/80">
-                <p>psnr ≥ 35 dB ∧ ssim ≥ 0.95  →  QUALITY_PRESERVED</p>
-                <p>psnr {"<"} floor ∨ ssim {"<"} floor  →  QUALITY_DEGRADED</p>
-                <p>srcChainHead missing         →  SOURCE_CHAIN_MISSING</p>
-              </div>
-            </div>
-            <div className="rounded border border-rose-500/30 bg-rose-500/8 p-4 space-y-2">
-              <div className="flex items-center gap-2">
-                <Activity className="w-4 h-4 text-rose-400" />
-                <span className="text-xs font-bold text-rose-300 uppercase tracking-widest">PCM-XXIII — Cross-Stream Temporal Binding (GP-#43)</span>
-              </div>
-              <p className="text-xs text-rose-200/80 leading-relaxed">
-                Multi-sensor fusion sync receipt. Binds N stream CRTA chain heads with a Merkle root +
-                jitter bound. Proved: jitter is monotone-increasing in stream count (CSTB.2). Sync tag
-                chained off master stream CRTA — inherits temporal ordering (CSTB.3). Default: ≤ 33.3 ms
-                (1 frame at 30 fps).
-              </p>
-              <div className="mt-2 space-y-1 text-xs font-mono text-rose-300/80">
-                <p>jitter ≤ maxJitterUs        →  SYNC_BOUND_ADMITTED</p>
-                <p>jitter {">"} maxJitterUs        →  JITTER_EXCEEDED</p>
-                <p>{"<"} 2 streams               →  TOO_FEW_STREAMS</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Gateway integration code */}
-          <div className="space-y-1 mt-4">
-            <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-2">
-              Gateway integration — add after L5 codewordTag() call
-            </p>
-            <CodePane>{`// ── PCM Nucleus Video Extensions — Gateway (TypeScript) ─────────────────────
-// Runs AFTER the L5 codewordTag() call. Both the lossless chain (L5) and the
-// PCM lossy-path attestation (TRP + PQA) can coexist in the same envelope.
-// Import from @workspace/nucleus-pcm (lib/nucleus-pcm)
-
-import {
-  trpProcess, createTrpState, DEFAULT_TRP_CONFIG, type TrpConfig,
-  pqaAttest, DEFAULT_PQA_CONFIG, type PqaConfig,
-} from "@workspace/nucleus-pcm";
-import { sha256hex } from "@workspace/verigate-contract";
-
-// ── Session state — persist across frames on the gateway ─────────────────────
-const TRP_CONFIG: TrpConfig = {
-  ...DEFAULT_TRP_CONFIG,
-  losslessEpsilon: 4,   // lossy path: allow L∞ ≤ 4 (PSNR floor ≥ 36 dB)
-};
-const trpState = createTrpState(TRP_CONFIG);
-let prevPqaTag = "genesis";   // reset per session
-
-// ── Per-frame processing ──────────────────────────────────────────────────────
-function processFramePcm(
-  originalBytes:  Uint8Array,   // pre-compress raw frame (gateway has this from device)
-  decodedBytes:   Uint8Array,   // post-decompress bytes (gateway decodes the compressed)
-  width:          number,        // frame width in pixels (luma plane)
-  height:         number,        // frame height in pixels
-  nowMs:          number,
-  frameIndex:     number,
-  pqaKeyHex:      string,        // 32-byte hex key — gateway only
-) {
-  // PCM-XVIII: inter-frame residual gate (TRP)
-  const trp = trpProcess(originalBytes, nowMs, trpState, TRP_CONFIG);
-
-  // PCM-XIX: perceptual quality attestation (PQA)
-  const frameHash = sha256hex(Buffer.from(decodedBytes).toString("hex"));
-  const pqa = pqaAttest(
-    originalBytes, decodedBytes, width, height,
-    pqaKeyHex, prevPqaTag, frameHash, frameIndex,
-    (k, m) => hmacSha256Hex(k, m),    // your HMAC-SHA256 helper
-    (s)    => Buffer.from(s).toString("hex"),
-    DEFAULT_PQA_CONFIG,
-  );
-  prevPqaTag = pqa.pqaTag;
-
-  return {
-    // Attach to the VideoFrameAnchorV1 envelope alongside the standard L5 fields
-    trp_verdict:     trp.verdict,         // "LOSSLESS" | "QUALITY_BOUNDED" | "SCENE_CUT" | "REJECTED"
-    trp_phi:         trp.phi,             // KWW coherence value
-    trp_linf:        trp.linf,            // L∞ residual norm
-    trp_psnr_lb_db:  trp.psnrLowerBoundDb, // proved PSNR lower bound from TRP.2
-    trp_scene_cut:   trp.sceneCut,
-    pqa_verdict:     pqa.verdict,         // "PERCEPTUAL_LOSSLESS" | "QUALITY_BOUNDED_LOSSY" | "REJECTED"
-    pqa_psnr_db:     pqa.psnrDb,          // measured PSNR
-    pqa_ssim:        pqa.ssimScore,       // measured SSIM
-    pqa_tag:         pqa.pqaTag,          // HMAC tag — chain link for PQA.3
-  };
-}
-
-// ── Honest posture ────────────────────────────────────────────────────────────
-// trpState.prevFrame is set server-side. The device sends raw bytes but does NOT
-// compute the residual — the gateway does. Scene cuts (trp.sceneCut=true) must
-// trigger a new stream_id, same as g_prev_phash resets at L5.
-// pqaAttest() needs the ORIGINAL pre-compress bytes alongside the decoded bytes.
-// If the gateway only has compressed+decoded, it cannot measure PSNR — it would
-// need the device to send the original alongside compressed (or a hash thereof).
-// The 32-byte pqaKeyHex is gateway-held, never on-device. Rotate per session.`}</CodePane>
-          </div>
-
-          {/* Honest boundary */}
-          <div className="rounded border border-border/40 bg-muted/10 px-4 py-3 space-y-1.5">
-            <p className="text-xs font-mono font-bold text-foreground/80 uppercase tracking-widest">Honest scope of PCM video extensions</p>
-            <ul className="space-y-1 text-xs text-muted-foreground leading-relaxed list-disc list-inside">
-              <li>PCM-XVIII / PCM-XIX do NOT change the VIDEO_LOSSLESS_CODECS allowlist. The lossless gate (evidence family A) still requires byte-identical round-trip — unaffected by these extensions.</li>
-              <li>PCM-XVI (Quaternion VQ-VAE on S³, GP-#35) is <strong className="text-foreground/80">lossy</strong>. It is not eligible for VIDEO_LOSSLESS_CODECS regardless of TRP / PQA attestation.</li>
-              <li>TRP.2&apos;s PSNR lower bound (20·log₁₀(255/linf)) is a mathematical lower bound from the L∞ residual, not a measured PSNR from actual frame pixels — use PQA.1 for measured PSNR.</li>
-              <li>PQA.2 (SSIM continuity) is sorry-marked in Isabelle — the Lipschitz/Cauchy-Schwarz detail is a research-level algebraic claim not yet machine-verified.</li>
-              <li>Perceptual quality is codec-dependent. A 40 dB PSNR gate is appropriate for 8-bit video; HDR or high-bit-depth content requires a higher threshold agreed between gateway and verifier teams.</li>
-            </ul>
-          </div>
-        </Article>
 
         {/* ── §11 Honest scope ──────────────────────────────────────────────── */}
         <Article>
@@ -2730,7 +2166,7 @@ function processFramePcm(
             <p>The three nucleus_pcm.cpp portability issues are observed in the reference SDK as committed. the PCM production SDK may differ. Verify against the current SDK version before applying fixes.</p>
             <p>The FreeRTOS POSIX simulator (V11.1.0, pthreads) runs on the build host — not on-target. Timing, FP behaviour, and interrupt handling all differ from real hardware.</p>
             <p>Reaching L5 makes Guardian Posse's streams eligible for a verified verdict. Not a certification, safety analysis, security audit, or legal opinion.</p>
-            <p className="border-t border-border/30 pt-2 mt-2">504 Guardian Posse inventions (GP-#1 through #555+, 140+ families) are at stage <span className="font-mono text-cyan-400">submitted</span> — all filed 2026-07-07. Stage flips to <span className="font-mono text-sky-400">pending</span> on USPTO filing receipt; to <span className="font-mono text-emerald-400">granted</span> on issuance. "Patent-matched" language on this page refers to inventions at submitted stage — not granted patents.</p>
+            <p className="border-t border-border/30 pt-2 mt-2">Guardian Posse's inventions are at stage <span className="font-mono text-cyan-400">submitted</span> — filed 2026-07-07. Stage flips to <span className="font-mono text-sky-400">pending</span> on USPTO filing receipt; to <span className="font-mono text-emerald-400">granted</span> on issuance. No granted patents exist yet — not a certification, safety analysis, security audit, or legal opinion.</p>
           </div>
         </Article>
 
