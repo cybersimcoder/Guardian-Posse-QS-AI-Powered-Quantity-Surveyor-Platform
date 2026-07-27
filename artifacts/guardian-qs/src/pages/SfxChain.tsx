@@ -318,23 +318,69 @@ function IntegrationMap() {
 interface Stream {
   id: string; label: string; family: string; color: string;
   receiptCode: string; unit: string; value: () => number;
+  riskContrib: (v: number) => number;
 }
 
 const STREAMS: Stream[] = [
-  { id: "cied", label: "Cardiac Pressure Waveform", family: "CIED", color: ROS, receiptCode: "CIEDTB-CR", unit: "mmHg", value: () => 80 + Math.round(Math.random() * 40) },
-  { id: "cgm",  label: "Continuous Glucose",        family: "CGM",  color: EME, receiptCode: "CGMCA-CR",  unit: "mg/dL", value: () => 90 + Math.round(Math.random() * 120) },
-  { id: "bci",  label: "Neural Autonomic Signal",   family: "BCI",  color: CYA, receiptCode: "BCIST-CR",  unit: "µV rms", value: () => Math.round(Math.random() * 80 + 20) },
-  { id: "psy",  label: "HRV / EDA Biometrics",      family: "PSY",  color: VIO, receiptCode: "PSYASS-CR", unit: "ms SDNN", value: () => Math.round(Math.random() * 60 + 20) },
+  {
+    id: "cied", label: "Cardiac Pressure Waveform", family: "CIED", color: ROS,
+    receiptCode: "CIEDTB-CR", unit: "mmHg",
+    value: () => 80 + Math.round(Math.random() * 80),
+    riskContrib: v => Math.min(1, Math.max(0, (v - 80) / 100)),
+  },
+  {
+    id: "cgm",  label: "Continuous Glucose Trend",  family: "CGM",  color: EME,
+    receiptCode: "CGMCA-CR",  unit: "mg/dL",
+    value: () => 90 + Math.round(Math.random() * 180),
+    riskContrib: v => Math.min(1, Math.max(0, (v - 90) / 180)),
+  },
+  {
+    id: "bci",  label: "Neural Autonomic Signal",   family: "BCI",  color: CYA,
+    receiptCode: "BCIST-CR",  unit: "µV rms",
+    value: () => Math.round(Math.random() * 100 + 10),
+    riskContrib: v => Math.min(1, Math.max(0, v / 110)),
+  },
+  {
+    id: "psy",  label: "HRV / EDA Biometrics",      family: "PSY",  color: VIO,
+    receiptCode: "PSYASS-CR", unit: "ms SDNN",
+    value: () => Math.round(Math.random() * 60 + 20),
+    riskContrib: v => Math.min(1, Math.max(0, (80 - v) / 60)),
+  },
 ];
 
+const VESSELS = [
+  { id: "coronary",      label: "Coronary",                cpt: ["93454","93455","93458","93461"] },
+  { id: "peripheral",    label: "Peripheral Arterial",      cpt: ["93922","93923"] },
+  { id: "cerebrovascular", label: "Cerebrovascular",        cpt: ["93880","93882"] },
+];
+
+interface SfxComposite {
+  mfReceipt: string;
+  compositeHash: string;
+  quality: number;
+  alignRef: string;
+  streamCount: number;
+  stenosisRisk: number;
+  psReceipt: string | null;
+  psThresholdMet: boolean;
+  vessel: string;
+  confidenceScore: number;
+  uncertaintyBand: string;
+  modelId: string;
+  trainingCutoff: string;
+  temporalCaveat: boolean;
+}
+
 function FusionDemo() {
-  const [active, setActive] = useState<Record<string, boolean>>({ cied: true, cgm: true, bci: true, psy: false });
+  const [active, setActive]   = useState<Record<string, boolean>>({ cied: true, cgm: true, bci: true, psy: false });
   const [weights, setWeights] = useState<Record<string, number>>({ cied: 0.9, cgm: 0.85, bci: 0.75, psy: 0.6 });
   const [readings, setReadings] = useState<Record<string, number>>({});
-  const [composite, setComposite] = useState<{ hash: string; quality: number; stenosisRisk: number; receipt: string } | null>(null);
+  const [vessel, setVessel]   = useState(VESSELS[0].id);
+  const [threshold, setThreshold] = useState(50);
+  const [composite, setComposite] = useState<SfxComposite | null>(null);
   const [sealing, setSealing] = useState(false);
 
-  // Generate live readings
+  // Live readings every 2.2 s
   useEffect(() => {
     const update = () => {
       const r: Record<string, number> = {};
@@ -346,49 +392,117 @@ function FusionDemo() {
     return () => clearInterval(id);
   }, []);
 
+  // Reset composite when inputs change after a seal
+  useEffect(() => { setComposite(null); }, [active, weights, vessel, threshold]);
+
   function seal() {
     setSealing(true);
     setComposite(null);
     setTimeout(() => {
       const activeStreams = STREAMS.filter(s => active[s.id]);
       if (activeStreams.length === 0) { setSealing(false); return; }
-      const totalWeight = activeStreams.reduce((sum, s) => sum + weights[s.id], 0);
-      const quality = totalWeight / activeStreams.length;
-      // Stenosis risk: high glucose trend + cardiac pressure variability
-      const glucoseRisk = active.cgm ? Math.min(1, (readings.cgm || 100) / 400) : 0;
-      const cardiacRisk = active.cied ? Math.min(1, (readings.cied || 80) / 180) : 0;
-      const stenosisRisk = Math.round((glucoseRisk * 0.55 + cardiacRisk * 0.45) * 100);
-      const seed = JSON.stringify({ active, weights, readings });
+
+      const totalWeight  = activeStreams.reduce((sum, s) => sum + weights[s.id], 0);
+      const quality      = Math.round((totalWeight / activeStreams.length) * 100);
+      const temporalCaveat = quality < 70;
+
+      // Weighted stenosis risk
+      const rawRisk = activeStreams.reduce((acc, s) => {
+        return acc + (s.riskContrib(readings[s.id] ?? 100) * weights[s.id]);
+      }, 0) / (totalWeight || 1);
+      const stenosisRisk = Math.round(rawRisk * 100);
+
+      const psThresholdMet = stenosisRisk >= threshold;
+
+      const seed = JSON.stringify({ active, weights, readings, vessel });
+      const mfReceipt = `SFXMF-${makeHash(seed + "mf").slice(0, 12)}`;
+      const psReceipt = psThresholdMet ? `SFXPS-${makeHash(seed + "ps").slice(0, 12)}` : null;
+      const confidenceScore = Math.round(quality * 0.95);
+      const half = Math.round(stenosisRisk * 0.12);
+
       setComposite({
-        hash: makeHash(seed),
-        quality: Math.round(quality * 100),
+        mfReceipt,
+        compositeHash: makeHash(seed),
+        quality,
+        alignRef: "SFXAL-" + makeHash("align" + seed).slice(0, 10),
+        streamCount: activeStreams.length,
         stenosisRisk,
-        receipt: `SFXMF-${makeHash(seed + "receipt").slice(0, 12)}`,
+        psReceipt,
+        psThresholdMet,
+        vessel,
+        confidenceScore,
+        uncertaintyBand: `±${half}%`,
+        modelId: "GP-VASCULAR-MODEL-v2.4.1",
+        trainingCutoff: "2025-11-01",
+        temporalCaveat,
       });
       setSealing(false);
     }, 900);
   }
 
   const activeCount = Object.values(active).filter(Boolean).length;
+  const vesselObj   = VESSELS.find(v => v.id === vessel)!;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <p className="text-sm text-white/50 leading-relaxed">
-        Toggle sensor streams, adjust confidence weights, then seal a live
-        SFXMF-CR composite. The stenosis risk prediction (SFXPS-CR) is
-        automatically derived from the sealed composite — a prediction from
-        degraded sensors carries a lower assurance level.
+        Toggle sensor streams, adjust confidence weights, choose the target
+        vessel, and set the clinical stenosis threshold. Seal the SFXMF-CR
+        composite — if the AI risk score meets the threshold, SFXPS-CR is
+        automatically triggered and its full receipt is displayed. A prediction
+        from degraded streams inherits a lower confidence score and a temporal
+        caveat flag.
       </p>
 
+      {/* ── Vessel + threshold controls ── */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <label className="text-[10px] font-mono uppercase tracking-widest text-white/40">
+            Target Vessel (SFXPS-CR pathway)
+          </label>
+          <div className="flex flex-col gap-1.5">
+            {VESSELS.map(v => (
+              <button key={v.id} type="button"
+                onClick={() => setVessel(v.id)}
+                className="text-left rounded-lg border px-3 py-2 transition-all"
+                style={vessel === v.id
+                  ? { borderColor: ORA + "50", background: ORA + "0d", color: ORAL }
+                  : { borderColor: "rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.02)", color: "rgba(255,255,255,0.4)" }}>
+                <div className="text-xs font-medium">{v.label}</div>
+                <div className="text-[9px] font-mono mt-0.5 opacity-60">CPT {v.cpt.join(" · ")}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <div className="space-y-2">
+            <label className="text-[10px] font-mono uppercase tracking-widest text-white/40">
+              Clinical threshold: <span style={{ color: ORA }}>{threshold}%</span>
+            </label>
+            <input type="range" min={20} max={80} value={threshold}
+              onChange={e => setThreshold(Number(e.target.value))}
+              className="w-full cursor-pointer"
+              style={{ accentColor: ORA }} />
+            <p className="text-[10px] font-mono text-white/30 leading-relaxed">
+              When computed stenosis risk ≥ {threshold}%, SFXPS-CR is sealed and
+              CPT codes are released for clinical review. Below threshold — no
+              SFXPS-CR is issued.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Sensor stream cards ── */}
       <div className="grid gap-3 sm:grid-cols-2">
         {STREAMS.map(s => {
           const on = active[s.id];
-          const w = weights[s.id];
+          const w  = weights[s.id];
           return (
             <div key={s.id} className="rounded-xl border p-4 transition-all"
               style={{
                 borderColor: on ? s.color + "40" : "rgba(255,255,255,0.08)",
-                background: on ? s.color + "08" : "rgba(255,255,255,0.02)",
+                background:  on ? s.color + "08" : "rgba(255,255,255,0.02)",
               }}>
               <div className="flex items-center justify-between mb-3">
                 <div>
@@ -397,9 +511,14 @@ function FusionDemo() {
                   </div>
                   <div className="text-[10px] text-white/40 mt-0.5">{s.label}</div>
                 </div>
-                <button type="button" onClick={() => setActive(a => ({ ...a, [s.id]: !a[s.id] }))}
+                {/* Toggle */}
+                <button type="button"
+                  onClick={() => setActive(a => ({ ...a, [s.id]: !a[s.id] }))}
                   className="w-9 h-5 rounded-full transition-all relative shrink-0"
-                  style={{ background: on ? s.color + "50" : "rgba(255,255,255,0.1)", border: `1px solid ${on ? s.color + "60" : "rgba(255,255,255,0.15)"}` }}>
+                  style={{
+                    background: on ? s.color + "50" : "rgba(255,255,255,0.1)",
+                    border: `1px solid ${on ? s.color + "60" : "rgba(255,255,255,0.15)"}`,
+                  }}>
                   <div className="absolute top-0.5 w-4 h-4 rounded-full transition-all"
                     style={{ left: on ? "calc(100% - 18px)" : "2px", background: on ? s.color : "#4b5563" }} />
                 </button>
@@ -431,6 +550,7 @@ function FusionDemo() {
         })}
       </div>
 
+      {/* ── Seal button ── */}
       <button type="button" onClick={seal} disabled={sealing || activeCount === 0}
         className="w-full py-3.5 rounded-xl font-mono font-bold text-sm flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 disabled:opacity-40"
         style={{ background: "rgba(249,115,22,0.12)", border: "1px solid rgba(249,115,22,0.35)", color: ORAL }}>
@@ -439,60 +559,135 @@ function FusionDemo() {
           : <><GitMerge className="w-4 h-4" /> Seal SFXMF-CR — {activeCount} stream{activeCount !== 1 ? "s" : ""} active →</>}
       </button>
 
+      {/* ── Results ── */}
       <AnimatePresence>
         {composite && (
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-            className="space-y-3">
-            {/* Fusion composite */}
-            <div className="rounded-xl border border-orange-500/20 bg-orange-500/5 p-4 space-y-2">
+          <motion.div key={composite.mfReceipt} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+            className="space-y-4">
+
+            {/* SFXMF-CR composite */}
+            <div className="rounded-xl border border-orange-500/25 bg-orange-500/5 p-4 space-y-2">
               <div className="flex items-center gap-2 mb-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                 <span className="text-sm font-bold text-emerald-400">SFXMF-CR Sealed</span>
+                {composite.temporalCaveat && (
+                  <span className="text-[9px] font-mono border border-amber-500/40 bg-amber-500/10 text-amber-400 px-1.5 py-0.5 rounded uppercase tracking-widest">
+                    temporal-caveat
+                  </span>
+                )}
               </div>
-              {[
-                ["Receipt ID",   composite.receipt],
-                ["Composite hash", composite.hash.slice(0,24) + "…"],
-                ["Active streams", `${activeCount} / ${STREAMS.length}`],
-                ["Fusion quality", `${composite.quality}%`],
-                ["Temporal alignment", "SFXAL-REF-" + makeHash("align").slice(0,10) + "…"],
-              ].map(([k, v]) => (
-                <div key={k} className="flex items-center gap-3 text-[10px] font-mono">
-                  <span className="text-white/30 w-32 shrink-0">{k}</span>
-                  <span style={{ color: ORAL }}>{v}</span>
+              {([
+                ["Receipt ID",        composite.mfReceipt],
+                ["Composite hash",    composite.compositeHash.slice(0, 24) + "…"],
+                ["Active streams",    `${composite.streamCount} / ${STREAMS.length}`],
+                ["Fusion quality",    `${composite.quality}%`],
+                ["Temporal align ref", composite.alignRef + "…"],
+                ["Alignment quality", composite.quality >= 70 ? "PASS" : "LOW — temporal caveat applied"],
+              ] as [string, string][]).map(([k, v]) => (
+                <div key={k} className="flex items-start gap-3 text-[10px] font-mono">
+                  <span className="text-white/30 w-36 shrink-0">{k}</span>
+                  <span style={{ color: k === "Alignment quality" && composite.quality < 70 ? AMB : ORAL }}>{v}</span>
                 </div>
               ))}
             </div>
 
-            {/* Stenosis prediction */}
-            <div className="rounded-xl border p-4 space-y-2"
-              style={{
-                borderColor: composite.stenosisRisk > 60 ? ROS + "40" : composite.stenosisRisk > 35 ? AMB + "40" : EME + "40",
-                background: composite.stenosisRisk > 60 ? ROS + "08" : composite.stenosisRisk > 35 ? AMB + "08" : EME + "08",
-              }}>
-              <div className="flex items-center gap-2 mb-1">
-                <Activity className="w-3.5 h-3.5" style={{ color: composite.stenosisRisk > 60 ? ROS : composite.stenosisRisk > 35 ? AMB : EME }} />
-                <span className="text-xs font-mono font-bold" style={{ color: composite.stenosisRisk > 60 ? ROS : composite.stenosisRisk > 35 ? AMB : EME }}>
-                  SFXPS-CR · Stenosis Prediction (bound to SFXMF-CR)
-                </span>
-              </div>
-              <div className="flex items-end gap-3">
-                <div className="text-3xl font-mono font-bold" style={{ color: composite.stenosisRisk > 60 ? ROS : composite.stenosisRisk > 35 ? AMB : EME }}>
-                  {composite.stenosisRisk}%
+            {/* SFXPS-CR — threshold met */}
+            {composite.psThresholdMet && composite.psReceipt && (
+              <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
+                className="rounded-xl border p-4 space-y-3"
+                style={{ borderColor: ROS + "50", background: ROS + "07" }}>
+                <div className="flex items-center gap-2">
+                  <Activity className="w-4 h-4 shrink-0" style={{ color: ROS }} />
+                  <span className="text-sm font-bold" style={{ color: ROS }}>SFXPS-CR Triggered</span>
+                  <span className="text-[9px] font-mono border px-1.5 py-0.5 rounded uppercase tracking-widest ml-auto"
+                    style={{ borderColor: ROS + "40", background: ROS + "10", color: ROS }}>
+                    threshold met ≥{threshold}%
+                  </span>
                 </div>
-                <div className="text-sm text-white/40 mb-1">
-                  {composite.stenosisRisk > 60 ? "High risk — coronary/peripheral" : composite.stenosisRisk > 35 ? "Moderate risk — monitoring recommended" : "Low risk — routine follow-up"}
+
+                {/* Risk gauge */}
+                <div>
+                  <div className="flex items-end gap-3 mb-1">
+                    <div className="text-4xl font-mono font-bold" style={{ color: ROS }}>
+                      {composite.stenosisRisk}%
+                    </div>
+                    <div className="text-sm text-white/40 mb-1.5">
+                      stenosis risk · {composite.vessel === "coronary" ? "coronary" : composite.vessel === "peripheral" ? "peripheral arterial" : "cerebrovascular"}
+                    </div>
+                  </div>
+                  <div className="h-2.5 rounded-full bg-white/8 overflow-hidden mb-0.5">
+                    <motion.div className="h-full rounded-full"
+                      initial={{ width: 0 }} animate={{ width: `${composite.stenosisRisk}%` }}
+                      transition={{ duration: 0.7, ease: "easeOut" }}
+                      style={{ background: `linear-gradient(90deg, ${AMB}, ${ROS})` }} />
+                  </div>
+                  <div className="flex justify-between text-[9px] font-mono text-white/20">
+                    <span>0%</span>
+                    <span className="text-white/30">threshold {threshold}%</span>
+                    <span>100%</span>
+                  </div>
                 </div>
-              </div>
-              <div className="h-2 rounded-full bg-white/8 overflow-hidden">
-                <motion.div className="h-full rounded-full"
-                  initial={{ width: 0 }} animate={{ width: `${composite.stenosisRisk}%` }}
-                  transition={{ duration: 0.6, ease: "easeOut" }}
-                  style={{ background: composite.stenosisRisk > 60 ? ROS : composite.stenosisRisk > 35 ? AMB : EME }} />
-              </div>
-              <p className="text-[10px] font-mono text-white/30 mt-1">
-                Fusion quality {composite.quality}% · CAVEAT: AI PREDICTION — REQUIRES CLINICAL REVIEW BEFORE THERAPEUTIC INTERVENTION
-              </p>
-            </div>
+
+                {/* Full SFXPS-CR receipt fields */}
+                <div className="rounded-lg border border-white/8 bg-white/3 px-4 py-3 space-y-1.5">
+                  <div className="text-[9px] font-mono uppercase tracking-widest text-white/25 mb-2">
+                    SFXPS-CR receipt fields (sealed)
+                  </div>
+                  {([
+                    ["receipt_id",           composite.psReceipt],
+                    ["sfxmf_composite_root", composite.compositeHash.slice(0, 20) + "…"],
+                    ["model_id",             composite.modelId],
+                    ["training_cutoff",      composite.trainingCutoff],
+                    ["stenosis_type",        composite.vessel],
+                    ["predicted_severity",   composite.stenosisRisk + "%"],
+                    ["confidence_score",     composite.confidenceScore + "%"],
+                    ["uncertainty_band",     composite.uncertaintyBand],
+                    ["clinical_threshold_met", "true"],
+                    ["temporal_caveat",      composite.temporalCaveat ? "LOW-QUALITY-ALIGNMENT" : "none"],
+                    ["cpt_codes_released",   vesselObj.cpt.join(" · ")],
+                  ] as [string, string][]).map(([k, v]) => (
+                    <div key={k} className="flex items-start gap-3 text-[10px] font-mono">
+                      <span className="text-white/25 w-36 shrink-0">{k}</span>
+                      <span className={k === "clinical_threshold_met" ? "text-emerald-400 font-bold" :
+                        k === "temporal_caveat" && composite.temporalCaveat ? "text-amber-400" :
+                        "text-rose-300"}>{v}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2">
+                  <p className="text-[10px] font-mono text-amber-400/80 leading-relaxed">
+                    ⚠ AI STENOSIS CLASSIFICATION — REQUIRES PHYSICIAN REVIEW BEFORE PROCEDURE AUTHORIZATION
+                    · CPT codes {vesselObj.cpt.join(", ")} held pending clinician confirmation
+                  </p>
+                </div>
+              </motion.div>
+            )}
+
+            {/* SFXPS-CR — threshold NOT met */}
+            {!composite.psThresholdMet && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                className="rounded-xl border border-white/10 bg-white/2 p-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                    style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}>
+                    <Activity className="w-4 h-4 text-white/25" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="text-xs font-mono font-bold text-white/40">SFXPS-CR</span>
+                      <span className="text-[9px] font-mono border border-white/10 text-white/25 px-1.5 py-0.5 rounded uppercase tracking-widest">
+                        not triggered
+                      </span>
+                    </div>
+                    <p className="text-[10px] font-mono text-white/30 leading-relaxed">
+                      Computed risk {composite.stenosisRisk}% is below clinical threshold {threshold}%.
+                      No SFXPS-CR issued — CPT {vesselObj.cpt.join("/")} remain blocked.
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
