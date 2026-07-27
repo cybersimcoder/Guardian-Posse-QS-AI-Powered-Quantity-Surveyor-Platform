@@ -90,6 +90,10 @@ apply_env_update() {
   }
   # SYNC-MARKER-END: env-set-fn
 
+  # REPO_ROOT stub — only used by the Nucleus codec lines below; in the real
+  # installer this is the repository root set at script top-level.
+  local REPO_ROOT="${REPO_ROOT:-$_TMPDIR}"
+
   # SYNC-MARKER-BEGIN: db-port-update (source: install.sh — keep identical)
   _stored_db_url="$(grep '^DATABASE_URL=' "$ENV_FILE" 2>/dev/null | head -1 \
     | sed 's/^DATABASE_URL=//' | tr -d '"' || true)"
@@ -113,6 +117,11 @@ apply_env_update() {
   else
     :
   fi
+  # Nucleus Codec field server configuration (idempotent — safe to re-run)
+  set_env_var "SPIDERCLAW_STATE_DIR"  "$REPO_ROOT/.nucleus/state"
+  set_env_var "NUCLEUS_ENCODER_URL"   "http://localhost:7340"
+  set_env_var "NUCLEUS_DECODER_URL"   "http://localhost:7341"
+  set_env_var "NUCLEUS_CODEBOOK_PATH" "$REPO_ROOT/.nucleus/codebook.json"
   # SYNC-MARKER-END: db-port-update
 }
 
