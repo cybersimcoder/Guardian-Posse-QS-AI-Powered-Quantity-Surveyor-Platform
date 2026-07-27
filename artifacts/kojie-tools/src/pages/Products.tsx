@@ -166,7 +166,7 @@ export const GP_TECH_PRODUCTS = [
     icon: "◈",
     status: "live" as const,
     stats: [{ label: "Coverage", value: "110 practices" }, { label: "Mode", value: "Offline · Air-Gap" }, { label: "Report", value: "Auto POA&M" }],
-    href: "/guardian-qs/zeroclaw-platforms",
+    href: "/guardianposse-grid/spiderclaw",
     linkType: "internal" as const,
     badge: "INCLUDED",
   },
