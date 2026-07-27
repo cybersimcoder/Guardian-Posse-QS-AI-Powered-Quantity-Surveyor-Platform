@@ -141,16 +141,16 @@ export const GP_TECH_PRODUCTS = [
   {
     id: "gp-rtos",
     name: "GP^RTOS",
-    subtitle: "AIGoverner™ RTOS SDK",
-    tag: "Embedded · Real-Time OS · Governance",
-    desc: "Hardware-agnostic RTOS governance wrapper that seals every task dispatch, interrupt boundary, and safety-critical event into the PCM^RTOS patent chain. FreeRTOS, VxWorks, QNX, SafeRTOS, and POSIX compatible.",
+    subtitle: "PCM^RTOS Governance SDK · FAM-GR",
+    tag: "Embedded · FreeRTOS · VxWorks · QNX · SafeRTOS",
+    desc: "Hardware-agnostic RTOS governance wrapper. Seals every task dispatch, interrupt boundary, and safety-critical event into the PCM^RTOS patent chain. Free tier on FreeRTOS MIT. Certified upgrade path to SafeRTOS and VxWorks. Arithmetic core formally verified by SMT (Z3). Deploys on Pi, x86, and ARM bare-metal.",
     accent: "#a78bfa",
     accentDim: "rgba(167,139,250,0.10)",
     accentBorder: "rgba(167,139,250,0.25)",
     icon: "⬡",
     status: "live" as const,
-    stats: [{ label: "RTOS targets", value: "FreeRTOS · QNX · VxWorks" }, { label: "Proofs", value: "SMT (Z3)" }, { label: "Deploy", value: "Pi · x86 · ARM" }],
-    href: "/guardianposse-grid/aigoverner-rtos",
+    stats: [{ label: "RTOS", value: "FreeRTOS · QNX · VxWorks" }, { label: "Proofs", value: "SMT (Z3) verified" }, { label: "Deploy", value: "Pi · x86 · ARM" }],
+    href: "/guardianposse-grid/gp-rtos",
     linkType: "internal" as const,
     badge: "EMBEDDED SDK",
   },
@@ -262,9 +262,25 @@ export const GP_TECH_PRODUCTS = [
     icon: "⬡",
     status: "live" as const,
     stats: [{ label: "Encryption", value: "ML-KEM-768 + ML-DSA-65" }, { label: "Relay", value: "Zero-Knowledge" }, { label: "Standards", value: "NIST FIPS 203/204" }],
-    href: "/guardianposse-grid/sovereign-messenger-service",
+    href: "/guardian-qs/sovereign-messenger-service",
     linkType: "internal" as const,
     badge: "PQC",
+  },
+  {
+    id: "mint-networking",
+    name: "MINT™ Networking",
+    subtitle: "IT/OT Layer 3 Switch Governance · FAM-MNT",
+    tag: "OT · ISA/IEC 62443 · NERC CIP · CMMC L2",
+    desc: "Layer 3 switch governance for manufacturing and OT networks. Sits adjacent to your L3 switch via SNMP v3 / SSH / RESTCONF — no proprietary agent, no firmware change, no forklift upgrade. Issues a GP receipt for every sovereign network event: config state, VLAN routing, OT/IT boundary crossings, segment changes, port access, and firmware. GP relay built in. No VPN. 15-minute install on a Raspberry Pi 4.",
+    accent: "#14b8a6",
+    accentDim: "rgba(20,184,166,0.10)",
+    accentBorder: "rgba(20,184,166,0.25)",
+    icon: "⊙",
+    status: "live" as const,
+    stats: [{ label: "Install", value: "~15 min · Pi 4" }, { label: "Standards", value: "IEC 62443 · NERC CIP" }, { label: "Inventions", value: "8 · GP-#1219–#1226" }],
+    href: "/guardian-qs/mint-networking",
+    linkType: "internal" as const,
+    badge: "NEW",
   },
 ] as const;
 
@@ -304,8 +320,8 @@ export default function Products() {
     <>
       <SiteMeta
         title="Guardian Posse Products — Verified AI, Compliance & Engineering Platforms"
-        description="Every Guardian Posse product ships the same cryptographically-audited AI engine. Platforms: Kojie Tools, Guardian QS, Guardian CRM, Talent Scout, Verified Legal AI, PCM^RTOS Grid. Technology: VeriGate, GP^RTOS, SpiderClaw, Nucleus Encoder/Decoder/Codebook SDKs, PCM^RTOS Chain, OTComply SDK Bridge, Sovereign Messenger."
-        keywords="Guardian Posse products, Kojie Tools, Guardian QS, Guardian CRM, Talent Scout, Verified Legal AI, PCM RTOS, OTComply, VeriGate, GP RTOS, SpiderClaw, Nucleus Encoder, Nucleus Decoder, Nucleus Codebook, OTComply SDK Bridge, Sovereign Messenger, engineering calculators"
+        description="Every Guardian Posse product ships the same cryptographically-audited AI engine. Platforms: Kojie Tools, Guardian QS, Guardian CRM, Talent Scout, Verified Legal AI, PCM^RTOS Grid. Technology: VeriGate, GP^RTOS, SpiderClaw, MINT Networking, Nucleus Encoder/Decoder/Codebook SDKs, PCM^RTOS Chain, OTComply SDK Bridge, Sovereign Messenger."
+        keywords="Guardian Posse products, Kojie Tools, Guardian QS, Guardian CRM, Talent Scout, Verified Legal AI, PCM RTOS, OTComply, VeriGate, GP RTOS, SpiderClaw, MINT Networking, IT OT governance, ISA IEC 62443, NERC CIP, Nucleus Encoder, Nucleus Decoder, Nucleus Codebook, OTComply SDK Bridge, Sovereign Messenger, engineering calculators"
         path="/products"
       />
 
@@ -340,7 +356,7 @@ export default function Products() {
             </div>
             <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(38px, 6vw, 64px)", fontWeight: 700, lineHeight: 1.0, margin: "0 auto 18px", letterSpacing: "-0.015em", maxWidth: 860 }}>
               One engine.<br />
-              <span style={{ color: gold }}>Seven platforms. Nine products.</span>
+              <span style={{ color: gold }}>Seven platforms. Ten products.</span>
             </h1>
             <p style={{ fontSize: 17, color: "rgba(255,255,255,0.75)", lineHeight: 1.6, margin: "0 auto", maxWidth: 680 }}>
               Every platform below runs the same cryptographically-audited AI core — math-gated by 4-model consensus, SHA-256 chained, and audit-ready by construction. The technology products below are what powers them.
