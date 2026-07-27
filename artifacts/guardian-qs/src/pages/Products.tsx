@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Shield, Cpu, Lock, Radio, Zap, Package,
   ChevronRight, ExternalLink, CheckCircle2, ArrowRight,
-  Layers, Network, Code2, BookOpen, Server, Binary,
+  Layers, Network, Code2, BookOpen, Server, Binary, GitMerge,
 } from "lucide-react";
 
 /* ── brand tokens ─────────────────────────────────────────── */
@@ -22,6 +22,7 @@ const BLUE    = "#60a5fa";
 const EMERALD = "#34d399";
 const INDIGO  = "#818cf8";
 const ROSE    = "#f87171";
+const FUCHSIA = "#d946ef";
 
 /* ── product catalogue ───────────────────────────────────────
    Rules:
@@ -32,6 +33,7 @@ const ROSE    = "#f87171";
 type ProductId =
   | "guardian-qs"
   | "verigate"
+  | "verigate-squared"
   | "gp-rtos"
   | "spiderclaw"
   | "nucleus-encoder"
@@ -120,11 +122,46 @@ const PRODUCTS: Product[] = [
       "Image forensics: content anchor → Merkle chunk geometry → sealed audit receipt",
       "API access for external system integration — nuclear sensor feeds, drone ISR, C2 links",
       "Integrated into Guardian QS — every report ships with sealed VeriGate evidence",
+      "Upgrade path: VeriGate² dual-gate live stream analysis available as add-on",
     ],
     badge: "GP-#282+ · 600+ Inventions Filed",
     ctaLabel: "See Verification",
     ctaHref: "/intelligence",
     patents: "VeriGate core chain · GP-#282–#464 · CRTA + Merkle family",
+  },
+
+  /* ── 2b · VeriGate² ─────────────────────────────────────── */
+  {
+    id: "verigate-squared",
+    category: "DUAL GATE · LIVE STREAM ANALYSIS",
+    accent: FUCHSIA,
+    icon: GitMerge,
+    name: "VeriGate²",
+    version: "Dual Gate v1 · GP-#1272–#1279",
+    tagline: "Two Gates. One Handshake. No Ambiguity.",
+    oneLiner:
+      "The only dual-gate mathematical verdict system for live data streams. Every payload — sensor feeds, C2 telemetry, financial records, any JSON or CSV — stamped VERIFIED², CAVEATED, or REJECTED before any downstream system acts on it.",
+    specs: [
+      { label: "Gate A",       value: "7-layer structural integrity chain (schema · range · monotonicity · encoding)" },
+      { label: "Gate B",       value: "6-layer semantic coherence analysis (statistical · temporal · cross-correlation)" },
+      { label: "Binding",      value: "SHA-256(A∶B∶payload∶epoch∶idx) — neither gate alone issues a verdict" },
+      { label: "Verdicts",     value: "VERIFIED² · VERIFIED/A · CAVEATED · CONTESTED · REJECTED" },
+      { label: "Data formats", value: "JSON arrays · CSV streams · nuclear sensors · C2 feeds · any tabular format" },
+      { label: "Deployment",   value: "SaaS API · On-Prem · Air-Gap · Offline bundle" },
+    ],
+    bullets: [
+      "Gate A: 7 structural layers — schema conformance, field completeness, range bounds, monotonicity, reference integrity, encoding validity, version consistency",
+      "Gate B: 6 semantic layers — statistical consistency, temporal coherence, cross-field correlation, outlier consensus, normalization stability, annotation completeness",
+      "Cryptographic handshake binds both gate outputs — a VERIFIED² verdict requires both gates to independently pass",
+      "Five verdicts with deterministic logic: VERIFIED² (both pass) down to REJECTED (critical failure in either gate)",
+      "Per-record audit receipt: every data point gets a handshake hash exportable as a JSON audit package",
+      "Designed for regulated industries: nuclear sensor ingest, defense C2 feeds, financial audit pipelines, healthcare record streams",
+      "Air-gap capable — no cloud dependency; runs fully on-prem with the same cryptographic guarantees",
+    ],
+    badge: "FAM-VG2 · GP-#1272–#1279 · USPTO Pending",
+    ctaLabel: "Run Dual Gate Analysis",
+    ctaHref: "/guardianposse-grid/verigate-squared",
+    patents: "FAM-VG2 · GP-#1272 (gate stack) · #1273 (statistical engine) · #1274 (Merkle window) · #1275 (temporal coherence) · #1276 (universal intake) · #1277 (binding consensus) · #1278 (verdict display) · #1279 (system disclosure)",
   },
 
   /* ── 3 · GP^RTOS / AIGoverner RTOS ───────────────────── */
@@ -415,7 +452,7 @@ function matchFilter(p: Product, key: string): boolean {
   if (key === "all") return true;
   const cat = p.category.toLowerCase();
   if (key === "platform")   return p.id === "guardian-qs" || p.id === "pcm-chain";
-  if (key === "evidence")   return p.id === "verigate";
+  if (key === "evidence")   return p.id === "verigate" || p.id === "verigate-squared";
   if (key === "embedded")   return p.id === "gp-rtos";
   if (key === "compliance") return p.id === "spiderclaw" || p.id === "otcomply-sdk";
   if (key === "sdk")        return cat.includes("sdk") || cat.includes("codebook");
@@ -687,7 +724,7 @@ export default function Products() {
               { v: "600+", l: "Inventions Filed",    c: CYAN    },
               { v: "90+",  l: "Patent Families",      c: VIOLET  },
               { v: "110",  l: "CMMC L2 Practices",    c: EMERALD },
-              { v: "10",   l: "Products & SDKs",      c: GOLD    },
+              { v: "11",   l: "Products & SDKs",      c: GOLD    },
             ].map(s => (
               <div key={s.l} className="text-center px-4">
                 <div className="font-display font-black text-4xl" style={{ color: s.c }}>{s.v}</div>
