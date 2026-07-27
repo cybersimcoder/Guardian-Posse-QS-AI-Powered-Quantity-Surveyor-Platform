@@ -192,12 +192,12 @@ function GatePanel({
   }, [phase, aggResult, gate, layers.length]);
 
   return (
-    <div className={`flex-1 min-w-0 border rounded-xl ${borderColor} bg-[#080f1a] overflow-hidden`}>
+    <div className={`flex-1 min-w-0 border rounded-xl ${borderColor} bg-violet-950/20 overflow-hidden`}>
       {/* Header */}
       <div className={`px-5 py-3 border-b ${borderColor} flex items-center justify-between`}>
         <div className="flex items-center gap-2">
           <span className={`font-mono font-bold text-xs uppercase tracking-widest ${color}`}>Gate {gate}</span>
-          <span className="text-slate-400 font-mono text-xs">— {title}</span>
+          <span className="text-slate-200 font-mono text-xs">— {title}</span>
         </div>
         {aggResult && (
           <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded border ${gateVerdictColor(aggResult.verdict)}`}>
@@ -205,7 +205,7 @@ function GatePanel({
           </span>
         )}
         {phase==="running" && (
-          <span className="text-xs font-mono text-slate-500 animate-pulse">SCANNING…</span>
+          <span className="text-xs font-mono text-violet-300 animate-pulse">SCANNING…</span>
         )}
       </div>
       {/* Layers */}
@@ -216,15 +216,15 @@ function GatePanel({
           return (
             <div key={layer.id}
               className={`flex items-start gap-2 px-3 py-2 rounded-lg font-mono text-xs transition-all duration-300 ${
-                phase==="running" ? "bg-[#0d1926] border border-slate-800/50 animate-pulse" :
-                shown ? "bg-[#0d1926] border border-slate-800/50" : "bg-[#090f1a] border border-slate-900/30"
+                phase==="running" ? "bg-violet-900/20 border border-violet-500/20 animate-pulse" :
+                shown ? "bg-violet-900/20 border border-violet-500/20" : "bg-violet-950/30 border border-violet-900/30"
               }`}
             >
               {/* Layer index */}
-              <span className="text-slate-600 shrink-0 w-4">L{i}</span>
+              <span className="text-violet-400/70 shrink-0 w-4">L{i}</span>
               {/* Status dot */}
               {phase==="running" && (
-                <span className="text-slate-600 shrink-0">·</span>
+                <span className="text-violet-400 shrink-0">·</span>
               )}
               {phase==="done" && shown && result && (
                 <span className={`shrink-0 font-bold text-[10px] ${layerColor(result.verdict)}`}>
@@ -232,21 +232,21 @@ function GatePanel({
                 </span>
               )}
               {phase==="done" && !shown && (
-                <span className="shrink-0 text-slate-700 text-[10px]">···</span>
+                <span className="shrink-0 text-slate-400 text-[10px]">···</span>
               )}
               {phase==="idle" && (
-                <span className="shrink-0 text-slate-700 text-[10px]">···</span>
+                <span className="shrink-0 text-slate-400 text-[10px]">···</span>
               )}
               {/* Name + note */}
               <div className="flex-1 min-w-0">
-                <span className={`${shown && result ? layerColor(result.verdict) : "text-slate-600"}`}>{layer.name}</span>
+                <span className={`${shown && result ? layerColor(result.verdict) : "text-slate-100"}`}>{layer.name}</span>
                 {shown && result?.note && (
-                  <div className="text-slate-500 text-[10px] mt-0.5 truncate" title={result.note}>{result.note}</div>
+                  <div className="text-violet-300 text-[10px] mt-0.5 truncate" title={result.note}>{result.note}</div>
                 )}
               </div>
               {/* Value */}
               {shown && result?.value && (
-                <span className="text-slate-500 text-[10px] shrink-0 font-mono">{result.value}</span>
+                <span className="text-violet-200 text-[10px] shrink-0 font-mono">{result.value}</span>
               )}
             </div>
           );
@@ -268,11 +268,11 @@ function BindingBadge({ phase, receipts }: { phase: Phase; receipts: V2Receipt[]
 
   if (phase!=="done") return (
     <div className="flex flex-col items-center justify-center py-6 gap-3">
-      <div className="w-px h-8 bg-slate-800"/>
-      <div className="border border-slate-800 rounded-lg px-4 py-2 text-slate-700 font-mono text-xs">
+      <div className="w-px h-8 bg-violet-500/30"/>
+      <div className="border border-violet-500/30 rounded-lg px-4 py-2 text-violet-300 font-mono text-xs">
         {phase==="running" ? "binding…" : "HANDSHAKE PENDING"}
       </div>
-      <div className="w-px h-8 bg-slate-800"/>
+      <div className="w-px h-8 bg-violet-500/30"/>
     </div>
   );
 
@@ -291,7 +291,7 @@ function BindingBadge({ phase, receipts }: { phase: Phase; receipts: V2Receipt[]
               <GitMerge className="w-3.5 h-3.5 text-violet-400"/>
               <span className="text-violet-400 font-mono text-[10px] uppercase tracking-widest font-bold">Gate Handshake Bound</span>
             </div>
-            <div className="text-slate-400 font-mono text-[10px]">
+            <div className="text-violet-200 font-mono text-[10px]">
               SHA-256(A∶B∶payload∶epoch∶idx)
             </div>
             <div className="text-violet-300/60 font-mono text-[10px] mt-1">{handshake.slice(0,24)}…</div>
@@ -330,12 +330,12 @@ function SummaryBar({ summary }: { summary: RunSummary }) {
       {items.map(x=>(
         <div key={x.label} className="flex items-baseline gap-1.5">
           <span className={`font-mono font-bold text-lg ${x.color}`}>{x.val}</span>
-          <span className="font-mono text-xs text-slate-500">{x.label}</span>
+          <span className="font-mono text-xs text-slate-200">{x.label}</span>
         </div>
       ))}
       <div className="ml-auto flex items-baseline gap-1.5">
-        <span className="font-mono font-bold text-lg text-slate-300">{(summary.avg_confidence*100).toFixed(1)}%</span>
-        <span className="font-mono text-xs text-slate-500">avg confidence</span>
+        <span className="font-mono font-bold text-lg text-white">{(summary.avg_confidence*100).toFixed(1)}%</span>
+        <span className="font-mono text-xs text-slate-200">avg confidence</span>
       </div>
     </div>
   );
@@ -345,13 +345,13 @@ function SummaryBar({ summary }: { summary: RunSummary }) {
 function ReceiptRow({ r, idx }: { r: V2Receipt; idx: number }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border border-slate-800/60 rounded-lg overflow-hidden">
+    <div className="border border-violet-500/20 rounded-lg overflow-hidden">
       <button
         onClick={()=>setOpen(o=>!o)}
-        className="w-full flex items-center gap-3 px-4 py-2.5 bg-[#080f1a] hover:bg-[#0d1926] transition-colors text-left"
+        className="w-full flex items-center gap-3 px-4 py-2.5 bg-violet-950/30 hover:bg-violet-900/30 transition-colors text-left"
       >
-        <span className="text-slate-600 font-mono text-xs w-6">{idx}</span>
-        <span className="text-slate-400 font-mono text-xs">{r.source_id}</span>
+        <span className="text-violet-400/60 font-mono text-xs w-6">{idx}</span>
+        <span className="text-slate-100 font-mono text-xs">{r.source_id}</span>
         <VerdictBadge v={r.combined_verdict} size="sm"/>
         {/* Confidence bar */}
         <div className="flex-1 flex items-center gap-2">
@@ -366,10 +366,10 @@ function ReceiptRow({ r, idx }: { r: V2Receipt; idx: number }) {
               style={{width:`${r.confidence*100}%`}}
             />
           </div>
-          <span className="text-slate-500 font-mono text-[10px]">{(r.confidence*100).toFixed(0)}%</span>
+          <span className="text-slate-200 font-mono text-[10px]">{(r.confidence*100).toFixed(0)}%</span>
         </div>
-        <span className="text-slate-600 font-mono text-[10px]">{r.handshake_hash.slice(0,12)}…</span>
-        <ChevronDown className={`w-3.5 h-3.5 text-slate-600 transition-transform ${open?"rotate-180":""}`}/>
+        <span className="text-violet-300/70 font-mono text-[10px]">{r.handshake_hash.slice(0,12)}…</span>
+        <ChevronDown className={`w-3.5 h-3.5 text-violet-300 transition-transform ${open?"rotate-180":""}`}/>
       </button>
       <AnimatePresence>
         {open && (
@@ -378,44 +378,44 @@ function ReceiptRow({ r, idx }: { r: V2Receipt; idx: number }) {
             transition={{duration:0.2}}
             className="overflow-hidden"
           >
-            <div className="px-4 pb-4 pt-2 grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#060c16]">
+            <div className="px-4 pb-4 pt-2 grid grid-cols-1 md:grid-cols-2 gap-4 bg-violet-950/30">
               {/* Gate A */}
               <div>
-                <div className="text-[10px] font-mono text-cyan-500/70 uppercase tracking-widest mb-2">Gate A — Structural</div>
+                <div className="text-[10px] font-mono text-violet-300 uppercase tracking-widest mb-2">Gate A — Structural</div>
                 <div className="space-y-1">
                   {r.gate_a.layers.map(l=>(
                     <div key={l.id} className="flex items-start gap-2 text-[10px] font-mono">
                       <span className={`shrink-0 font-bold ${layerColor(l.verdict)}`}>{l.verdict}</span>
-                      <span className="text-slate-400">{l.name}</span>
-                      {l.note && <span className="text-slate-600 truncate ml-auto" title={l.note}>{l.note.slice(0,50)}{l.note.length>50?"…":""}</span>}
+                      <span className="text-slate-100">{l.name}</span>
+                      {l.note && <span className="text-violet-300/80 truncate ml-auto" title={l.note}>{l.note.slice(0,50)}{l.note.length>50?"…":""}</span>}
                     </div>
                   ))}
                 </div>
               </div>
               {/* Gate B */}
               <div>
-                <div className="text-[10px] font-mono text-violet-500/70 uppercase tracking-widest mb-2">Gate B — Semantic</div>
+                <div className="text-[10px] font-mono text-violet-300 uppercase tracking-widest mb-2">Gate B — Semantic</div>
                 <div className="space-y-1">
                   {r.gate_b.layers.map(l=>(
                     <div key={l.id} className="flex items-start gap-2 text-[10px] font-mono">
                       <span className={`shrink-0 font-bold ${layerColor(l.verdict)}`}>{l.verdict}</span>
-                      <span className="text-slate-400">{l.name}</span>
-                      {l.note && <span className="text-slate-600 truncate ml-auto" title={l.note}>{l.note.slice(0,50)}{l.note.length>50?"…":""}</span>}
+                      <span className="text-slate-100">{l.name}</span>
+                      {l.note && <span className="text-violet-300/80 truncate ml-auto" title={l.note}>{l.note.slice(0,50)}{l.note.length>50?"…":""}</span>}
                     </div>
                   ))}
                 </div>
               </div>
               {/* Handshake */}
-              <div className="md:col-span-2 border-t border-slate-800/40 pt-3">
-                <div className="flex items-center gap-3 font-mono text-[10px] text-slate-500">
+              <div className="md:col-span-2 border-t border-violet-500/20 pt-3">
+                <div className="flex items-center gap-3 font-mono text-[10px] text-slate-200">
                   <GitMerge className="w-3 h-3 text-violet-400"/>
                   <span className="text-violet-400/70">handshake</span>
-                  <span className="text-slate-600">{r.handshake_hash}</span>
+                  <span className="text-violet-300/70">{r.handshake_hash}</span>
                 </div>
                 <div className="flex items-center gap-3 font-mono text-[10px] text-slate-500 mt-1">
-                  <span className="text-slate-600 w-3"/>
-                  <span className="text-slate-600">payload</span>
-                  <span className="text-slate-700">{r.payload_hash}</span>
+                  <span className="text-violet-400/50 w-3"/>
+                  <span className="text-slate-200">payload</span>
+                  <span className="text-violet-300/50">{r.payload_hash}</span>
                 </div>
               </div>
             </div>
@@ -440,16 +440,16 @@ function RunHistory() {
   },[]);
   useEffect(()=>{ void load(); },[load]);
 
-  if (loading) return <div className="text-slate-600 font-mono text-xs py-4 text-center">loading history…</div>;
-  if (runs.length===0) return <div className="text-slate-700 font-mono text-xs py-4 text-center">no prior runs</div>;
+  if (loading) return <div className="text-violet-300 font-mono text-xs py-4 text-center">loading history…</div>;
+  if (runs.length===0) return <div className="text-slate-200 font-mono text-xs py-4 text-center">no prior runs</div>;
 
   return (
     <div className="space-y-2">
       {runs.map(row=>(
-        <div key={row.run_id} className="flex items-center gap-3 px-4 py-2.5 bg-[#080f1a] border border-slate-800/60 rounded-lg font-mono text-xs">
-          <span className="text-slate-500">{new Date(row.started_at).toLocaleTimeString()}</span>
-          <span className="text-slate-400">{row.source_label}</span>
-          <span className="text-slate-600">{row.record_count} records</span>
+        <div key={row.run_id} className="flex items-center gap-3 px-4 py-2.5 bg-violet-950/30 border border-violet-500/20 rounded-lg font-mono text-xs">
+          <span className="text-slate-200">{new Date(row.started_at).toLocaleTimeString()}</span>
+          <span className="text-slate-100">{row.source_label}</span>
+          <span className="text-slate-200">{row.record_count} records</span>
           <div className="flex items-center gap-2 ml-auto">
             {row.summary.verified_sq>0 && <span className="text-emerald-400">{row.summary.verified_sq} V²</span>}
             {row.summary.caveated>0    && <span className="text-amber-400">{row.summary.caveated} CAV</span>}
@@ -458,7 +458,7 @@ function RunHistory() {
           </div>
           <a
             href={`${API_BASE}verigate2/export/${row.run_id}`}
-            download className="text-slate-600 hover:text-cyan-400 transition-colors"
+            download className="text-violet-300 hover:text-violet-100 transition-colors"
           >
             <Download className="w-3.5 h-3.5"/>
           </a>
@@ -567,27 +567,27 @@ export default function VeigateSquared() {
       <div className="max-w-6xl mx-auto px-4 py-12">
 
         {/* ── Breadcrumb ── */}
-        <div className="flex items-center gap-2 text-xs font-mono text-slate-600 mb-8">
-          <Link href="/verigate" className="hover:text-cyan-400 transition-colors">VeriGate</Link>
+        <div className="flex items-center gap-2 text-xs font-mono text-violet-400/60 mb-8">
+          <Link href="/verigate" className="hover:text-violet-300 transition-colors">VeriGate</Link>
           <span>›</span>
-          <span className="text-slate-400">VeriGate²</span>
+          <span className="text-slate-200">VeriGate²</span>
         </div>
 
         {/* ── Hero ── */}
         <div className="mb-10">
           {/* Badges */}
           <div className="flex flex-wrap gap-2 mb-5">
-            <span className="bg-[#0d1926] border border-cyan-500/30 text-cyan-400 font-mono text-xs px-3 py-1 rounded-full">VG2-001</span>
-            <span className="bg-[#0d1926] border border-violet-500/30 text-violet-400 font-mono text-xs px-3 py-1 rounded-full">DUAL GATE ACTIVE</span>
-            <span className="bg-[#0d1926] border border-slate-700 text-slate-400 font-mono text-xs px-3 py-1 rounded-full">13 LAYERS · GP-#1272–#1279</span>
-            <span className="bg-[#0d1926] border border-emerald-500/30 text-emerald-400 font-mono text-xs px-3 py-1 rounded-full">ANY DATA FORMAT</span>
+            <span className="bg-violet-950/50 border border-cyan-500/30 text-cyan-400 font-mono text-xs px-3 py-1 rounded-full">VG2-001</span>
+            <span className="bg-violet-950/50 border border-violet-500/30 text-violet-400 font-mono text-xs px-3 py-1 rounded-full">DUAL GATE ACTIVE</span>
+            <span className="bg-violet-950/50 border border-violet-500/30 text-violet-300 font-mono text-xs px-3 py-1 rounded-full">13 LAYERS · GP-#1272–#1279</span>
+            <span className="bg-violet-950/50 border border-emerald-500/30 text-emerald-400 font-mono text-xs px-3 py-1 rounded-full">ANY DATA FORMAT</span>
           </div>
           {/* Title */}
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
             <span className="text-white">VeriGate</span>
             <span className="bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">²</span>
           </h1>
-          <p className="text-slate-400 text-lg max-w-2xl leading-relaxed">
+          <p className="text-slate-100 text-lg max-w-2xl leading-relaxed">
             Two independent mathematical gates bound by a cryptographic handshake.
             Gate&nbsp;A seals structural integrity across a 7-layer chain.
             Gate&nbsp;B enforces semantic coherence with 6 statistical checks.
@@ -598,30 +598,30 @@ export default function VeigateSquared() {
         {/* ── Gate architecture diagram ── */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10 font-mono text-xs">
           {[
-            { title:"Gate A", sub:"Structural Integrity", color:"text-cyan-400", border:"border-cyan-500/30", layers:GATE_A_LAYERS, icon:<Layers className="w-4 h-4"/> },
-            { title:"Binding", sub:"Handshake Consensus", color:"text-violet-400", border:"border-violet-500/30", layers:null, icon:<GitMerge className="w-4 h-4"/> },
-            { title:"Gate B", sub:"Semantic Coherence",   color:"text-violet-400", border:"border-violet-500/30", layers:GATE_B_LAYERS, icon:<BarChart2 className="w-4 h-4"/> },
+            { title:"Gate A", sub:"Structural Integrity", color:"text-violet-300", border:"border-violet-500/40 bg-violet-500/5", layers:GATE_A_LAYERS, icon:<Layers className="w-4 h-4"/> },
+            { title:"Binding", sub:"Handshake Consensus", color:"text-violet-200", border:"border-violet-400/50 bg-violet-500/8", layers:null, icon:<GitMerge className="w-4 h-4"/> },
+            { title:"Gate B", sub:"Semantic Coherence",   color:"text-violet-300", border:"border-violet-500/40 bg-violet-500/5", layers:GATE_B_LAYERS, icon:<BarChart2 className="w-4 h-4"/> },
           ].map((col,ci)=>(
-            <div key={ci} className={`border ${col.border} rounded-xl p-4 bg-[#080f1a]`}>
+            <div key={ci} className={`border ${col.border} rounded-xl p-4`}>
               <div className={`flex items-center gap-2 ${col.color} mb-3`}>
                 {col.icon}
                 <span className="font-bold uppercase tracking-wider">{col.title}</span>
-                <span className="text-slate-500 normal-case font-normal">— {col.sub}</span>
+                <span className="text-slate-300 normal-case font-normal">— {col.sub}</span>
               </div>
               {col.layers ? (
                 <ul className="space-y-1">
                   {col.layers.map((l,li)=>(
-                    <li key={l.id} className="flex items-center gap-2 text-slate-500">
-                      <span className="text-slate-700">L{li}</span>
+                    <li key={l.id} className="flex items-center gap-2 text-slate-100">
+                      <span className="text-violet-400/70">L{li}</span>
                       <span>{l.name}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <div className="space-y-3 text-slate-500">
-                  <div>SHA-256(A∶B∶payload∶epoch∶idx)</div>
-                  <div className="text-slate-600">Links Gate A and Gate B output into a single tamper-evident receipt.</div>
-                  <div className="pt-2 space-y-1 text-slate-600 text-[10px]">
+                <div className="space-y-3 text-slate-100">
+                  <div className="text-violet-200 font-semibold">SHA-256(A∶B∶payload∶epoch∶idx)</div>
+                  <div className="text-slate-200">Links Gate A and Gate B output into a single tamper-evident receipt.</div>
+                  <div className="pt-2 space-y-1 text-[10px]">
                     <div className="text-emerald-400 font-bold">VERIFIED²</div>
                     <div className="text-cyan-400">VERIFIED/A</div>
                     <div className="text-amber-400">CAVEATED</div>
@@ -635,13 +635,13 @@ export default function VeigateSquared() {
         </div>
 
         {/* ── Data Intake ── */}
-        <div className="border border-slate-800 rounded-xl bg-[#080f1a] mb-8 overflow-hidden">
-          <div className="border-b border-slate-800 px-5 py-3 flex items-center gap-4">
-            <span className="text-xs font-mono text-slate-500 uppercase tracking-widest">Data Intake</span>
+        <div className="border border-violet-500/25 rounded-xl bg-violet-950/20 mb-8 overflow-hidden">
+          <div className="border-b border-violet-500/25 px-5 py-3 flex items-center gap-4">
+            <span className="text-xs font-mono text-violet-300 uppercase tracking-widest">Data Intake</span>
             <div className="flex gap-1 ml-2">
               {(["demo","json","csv"] as Tab[]).map(t=>(
                 <button key={t} onClick={()=>setTab(t)}
-                  className={`px-3 py-1 rounded font-mono text-xs transition-colors ${tab===t ? "bg-slate-700 text-white" : "text-slate-500 hover:text-slate-300"}`}
+                  className={`px-3 py-1 rounded font-mono text-xs transition-colors ${tab===t ? "bg-violet-600 text-white" : "text-slate-200 hover:text-white"}`}
                 >
                   {t==="demo"?"Demo Datasets":t.toUpperCase()}
                 </button>
@@ -660,15 +660,15 @@ export default function VeigateSquared() {
                     className={`text-left p-4 rounded-xl border transition-all ${
                       selectedDemo===ds.id
                         ? "border-cyan-500/50 bg-cyan-500/5"
-                        : "border-slate-800 bg-[#060c16] hover:border-slate-700"
+                        : "border-violet-500/20 bg-violet-950/30 hover:border-violet-400/40"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="font-mono font-bold text-sm text-slate-200">{ds.label}</span>
                       <span className={`font-mono text-[10px] ${ds.tagColor}`}>{ds.tag}</span>
                     </div>
-                    <div className="text-slate-500 text-xs">{ds.desc}</div>
-                    <div className="text-slate-600 text-[10px] font-mono mt-2">{ds.data.length} records · {Object.keys(ds.data[0]).join(" / ")}</div>
+                    <div className="text-slate-100 text-xs">{ds.desc}</div>
+                    <div className="text-violet-300/70 text-[10px] font-mono mt-2">{ds.data.length} records · {Object.keys(ds.data[0]).join(" / ")}</div>
                   </button>
                 ))}
               </div>
@@ -677,12 +677,12 @@ export default function VeigateSquared() {
             {/* JSON tab */}
             {tab==="json" && (
               <div className="space-y-2">
-                <div className="text-xs text-slate-500 font-mono">Paste a JSON array of objects. Any shape accepted — the gates auto-detect numeric, timestamp, and version fields.</div>
+                <div className="text-xs text-slate-100 font-mono">Paste a JSON array of objects. Any shape accepted — the gates auto-detect numeric, timestamp, and version fields.</div>
                 <textarea
                   value={jsonInput}
                   onChange={e=>setJsonInput(e.target.value)}
                   placeholder='[{"seq":0,"source":"node-a","ts":1700000000,"temp":72.3,"pressure":14.7},...]'
-                  className="w-full h-40 bg-[#060c16] border border-slate-700 rounded-lg p-3 font-mono text-xs text-slate-300 placeholder-slate-700 focus:outline-none focus:border-cyan-500/50 resize-y"
+                  className="w-full h-40 bg-[#060c16] border border-violet-500/30 rounded-lg p-3 font-mono text-xs text-slate-100 placeholder-violet-500/40 focus:outline-none focus:border-violet-400 resize-y"
                 />
               </div>
             )}
@@ -690,24 +690,24 @@ export default function VeigateSquared() {
             {/* CSV tab */}
             {tab==="csv" && (
               <div className="space-y-2">
-                <div className="text-xs text-slate-500 font-mono">First row = headers. Numeric values auto-detected. Timestamp columns: ts, timestamp, time, created_at.</div>
+                <div className="text-xs text-slate-100 font-mono">First row = headers. Numeric values auto-detected. Timestamp columns: ts, timestamp, time, created_at.</div>
                 <textarea
                   value={csvInput}
                   onChange={e=>setCsvInput(e.target.value)}
                   placeholder={"seq,source,ts,temp,pressure\n0,sensor-a,1700000000000,72.3,14.7\n1,sensor-a,1700000005000,71.9,14.69"}
-                  className="w-full h-40 bg-[#060c16] border border-slate-700 rounded-lg p-3 font-mono text-xs text-slate-300 placeholder-slate-700 focus:outline-none focus:border-cyan-500/50 resize-y"
+                  className="w-full h-40 bg-[#060c16] border border-violet-500/30 rounded-lg p-3 font-mono text-xs text-slate-100 placeholder-violet-500/40 focus:outline-none focus:border-violet-400 resize-y"
                 />
               </div>
             )}
           </div>
 
           {/* Run bar */}
-          <div className="border-t border-slate-800 px-5 py-3 flex items-center gap-3">
+          <div className="border-t border-violet-500/25 px-5 py-3 flex items-center gap-3">
             {error && <span className="text-red-400 font-mono text-xs">{error}</span>}
             <div className="flex items-center gap-2 ml-auto">
               {result && (
                 <button onClick={reset}
-                  className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-700 text-slate-400 hover:text-white rounded font-mono text-xs transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 border border-violet-500/40 text-violet-300 hover:text-white rounded font-mono text-xs transition-colors"
                 >
                   <RotateCcw className="w-3 h-3"/> Reset
                 </button>
