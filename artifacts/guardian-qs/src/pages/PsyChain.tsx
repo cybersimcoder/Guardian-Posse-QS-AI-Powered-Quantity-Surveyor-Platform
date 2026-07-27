@@ -541,7 +541,7 @@ function DsmDemo() {
 }
 
 // ── Code Registry panel ────────────────────────────────────────────────────────
-function CodeRegistry() {
+export function CodeRegistry() {
   const [sel, setSel] = useState(0);
   const entry = CODE_REGISTRY[sel];
   return (
