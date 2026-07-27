@@ -142,6 +142,7 @@ import CtfAlignment from "@/pages/CtfAlignment";
 import FamDac from "@/pages/FamDac";
 import MintNetworking from "@/pages/MintNetworking";
 import PcmFriendChain from "@/pages/PcmFriendChain";
+import CiedChain from "@/pages/CiedChain";
 import CrmPatentChain from "@/pages/CrmPatentChain";
 import SalesAi from "@/pages/SalesAi";
 import DroneCommandHub from "@/pages/DroneCommandHub";
@@ -555,6 +556,7 @@ function GatedRouter() {
             <Route path="/gov-agent-chain" component={GovAgentChain} />
             <Route path="/ctf-alignment" component={CtfAlignment} />
             <Route path="/fam-dac" component={FamDac} />
+            <Route path="/cied-chain" component={CiedChain} />
             <Route path="/mint-networking" component={MintNetworking} />
             <Route path="/pcm-friend-chain" component={PcmFriendChain} />
             <Route path="/crm-patent-chain" component={CrmPatentChain} />

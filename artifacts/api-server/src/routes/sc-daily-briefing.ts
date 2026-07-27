@@ -1,7 +1,22 @@
 /**
- * Daily Operations Briefing — FAM-DOB · Invention DOBS (GP-#1105)
- * AI-generated system health narrative. Collects OS + DB + security signals,
- * passes to local model, stores the result. Driven by Scheduled AI Jobs (#8).
+ * Daily Operations Briefing Synthesis — FAM-DOB · GP-#1105 (DOBS)
+ *
+ * DOBS is the first invention in the FAM-DOB chain (GP-#1105–#1114).
+ * It generates an AI-composed system health narrative from OS, DB, and
+ * security signals, seals the result with a timestamped receipt, and
+ * stores it for compliance export. Driven by Scheduled AI Jobs.
+ *
+ * Full FAM-DOB family:
+ *   GP-#1105 DOBS  Daily Ops Briefing Synthesis          (this file)
+ *   GP-#1106 DOBF  Deferred Offline Build Fetcher        (harness script)
+ *   GP-#1107 DOBV  Own-Harness Isabelle Splice           (harness script)
+ *   GP-#1108 DOBP  Governed Proof Gate Pipeline          (harness script)
+ *   GP-#1109 DOBO  OPHV-CR Receipt Emitter               (harness script)
+ *   GP-#1110 DOBX  Cross-Platform Harness Adapter        (harness script)
+ *   GP-#1111 DOBR  Reproducible Proof Re-run Scheduler   (harness script)
+ *   GP-#1112 DOBIA Isabelle-Agnostic Audit Bridge        (harness script)
+ *   GP-#1113 DOBSC Space-Constrained Bootstrap Protocol  (harness script)
+ *   GP-#1114 DOBSD FAM-DOB Sovereignty Declaration       (sc-pi-deploy.ts)
  */
 import { Router } from "express";
 import { exec as nodeExec } from "node:child_process";

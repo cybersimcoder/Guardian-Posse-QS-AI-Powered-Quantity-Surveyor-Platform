@@ -425,6 +425,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       ],
     },
     {
+      label: "Medical Device Security",
+      color: "rose",
+      items: [
+        { name: "FAM-CIED · Pacemaker Chain", path: "/cied-chain", icon: Heart },
+      ],
+    },
+    {
       label: "MINT · Networking",
       color: "teal",
       items: [

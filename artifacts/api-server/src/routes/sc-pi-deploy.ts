@@ -1,3 +1,17 @@
+/**
+ * SpiderClaw Pi Deployment Package — FAM-DOB GP-#1105–#1114
+ *
+ *   GP-#1105 DOBS  Daily Operations Briefing Synthesis
+ *   GP-#1106 DOBF  Deferred Offline Build Fetcher
+ *   GP-#1107 DOBV  Own-Harness Isabelle Splice
+ *   GP-#1108 DOBP  Governed Proof Gate Pipeline
+ *   GP-#1109 DOBO  OPHV-CR Receipt Emitter
+ *   GP-#1110 DOBX  Cross-Platform Harness Adapter
+ *   GP-#1111 DOBR  Reproducible Proof Re-run Scheduler
+ *   GP-#1112 DOBIA Isabelle-Agnostic Audit Bridge
+ *   GP-#1113 DOBSC Space-Constrained Bootstrap Protocol
+ *   GP-#1114 DOBSD FAM-DOB Sovereignty Declaration
+ */
 import { Router } from "express";
 import { pool } from "@workspace/db";
 import os from "os";
@@ -7,7 +21,7 @@ import { fileURLToPath } from "url";
 
 const router = Router();
 
-// ── DB table ──────────────────────────────────────────────────────────────────
+// ── DB tables ─────────────────────────────────────────────────────────────────
 async function ensureTable(): Promise<void> {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS sc_pi_deployments (
@@ -19,7 +33,25 @@ async function ensureTable(): Promise<void> {
       script_hash   TEXT,
       deployed_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       last_checkin  TIMESTAMPTZ
-    )
+    );
+    CREATE TABLE IF NOT EXISTS sc_dob_receipts (
+      id            SERIAL PRIMARY KEY,
+      node_id       TEXT,
+      receipt_type  TEXT NOT NULL,
+      receipt_ts    TIMESTAMPTZ NOT NULL,
+      run_counter   INTEGER NOT NULL DEFAULT 1,
+      platform      TEXT,
+      proof_mode    TEXT,
+      gates_passed  INTEGER NOT NULL DEFAULT 0,
+      gates_failed  INTEGER NOT NULL DEFAULT 0,
+      gates_skipped INTEGER NOT NULL DEFAULT 0,
+      space_gate    TEXT NOT NULL DEFAULT 'PASS',
+      tarball_source TEXT,
+      dobia_mode    BOOLEAN NOT NULL DEFAULT FALSE,
+      result        TEXT NOT NULL DEFAULT 'PASS',
+      raw_receipt   JSONB,
+      created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
   `);
 }
 
@@ -230,7 +262,7 @@ router.get("/pi-deploy/verification-url", (req, res) => {
 });
 
 // ── GET /pi-deploy/isabelle-harness ──────────────────────────────────────────
-// Serves the Isabelle full-chain auto-install script as a downloadable .sh file
+// FAM-DOB GP-#1106–#1113: serves the full harness script as a downloadable .sh
 router.get("/pi-deploy/isabelle-harness", (_req, res) => {
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
   const scriptPath = path.resolve(__dirname, "../../../../../../scripts/spiderclaw-pi/install-isabelle-harness.sh");
@@ -241,6 +273,88 @@ router.get("/pi-deploy/isabelle-harness", (_req, res) => {
   res.setHeader("Content-Type", "text/x-shellscript");
   res.setHeader("Content-Disposition", 'attachment; filename="install-isabelle-harness.sh"');
   res.sendFile(scriptPath);
+});
+
+// ── GET /pi-deploy/fam-dob-inventions ────────────────────────────────────────
+// Returns the full FAM-DOB invention manifest (GP-#1105–#1114)
+router.get("/pi-deploy/fam-dob-inventions", (_req, res) => {
+  res.json({
+    family: "FAM-DOB",
+    range: "GP-#1105–#1114",
+    description: "Deferred Offline Build — space-aware Isabelle harness chain",
+    inventions: [
+      { gp: "GP-#1105", code: "DOBS",  title: "Daily Operations Briefing Synthesis",      receipt: "DOBS-CR",  file: "sc-daily-briefing.ts" },
+      { gp: "GP-#1106", code: "DOBF",  title: "Deferred Offline Build Fetcher",            receipt: "DOBF-CR",  file: "install-isabelle-harness.sh" },
+      { gp: "GP-#1107", code: "DOBV",  title: "Own-Harness Isabelle Splice",               receipt: "DOBV-CR",  file: "install-isabelle-harness.sh" },
+      { gp: "GP-#1108", code: "DOBP",  title: "Governed Proof Gate Pipeline",              receipt: "DOBP-CR",  file: "install-isabelle-harness.sh" },
+      { gp: "GP-#1109", code: "DOBO",  title: "OPHV-CR Receipt Emitter",                  receipt: "OPHV-CR",  file: "install-isabelle-harness.sh" },
+      { gp: "GP-#1110", code: "DOBX",  title: "Cross-Platform Harness Adapter",            receipt: "DOBX-CR",  file: "install-isabelle-harness.sh" },
+      { gp: "GP-#1111", code: "DOBR",  title: "Reproducible Proof Re-run Scheduler",       receipt: "DOBR-CR",  file: "install-isabelle-harness.sh" },
+      { gp: "GP-#1112", code: "DOBIA", title: "Isabelle-Agnostic Audit Bridge",            receipt: "DOBIA-CR", file: "install-isabelle-harness.sh" },
+      { gp: "GP-#1113", code: "DOBSC", title: "Space-Constrained Bootstrap Protocol",      receipt: "DOBSC-CR", file: "install-isabelle-harness.sh" },
+      { gp: "GP-#1114", code: "DOBSD", title: "FAM-DOB Sovereignty Declaration",           receipt: "DOBSD-CR", file: "sc-pi-deploy.ts" },
+    ],
+    submitted: "2026-07-07",
+    stage: "submitted",
+  });
+});
+
+// ── POST /pi-deploy/dob-receipt ───────────────────────────────────────────────
+// Store an OPHV-CR or DOBSD-CR receipt uploaded from a Pi node after harness run
+router.post("/pi-deploy/dob-receipt", async (req, res) => {
+  const {
+    nodeId, receiptType, receiptTs, runCounter = 1,
+    platform, proofMode, gatesPassed = 0, gatesFailed = 0, gatesSkipped = 0,
+    spaceGate = "PASS", tarballSource, dobiaMode = false,
+    result = "PASS", rawReceipt,
+  } = req.body as {
+    nodeId?: string; receiptType: string; receiptTs: string; runCounter?: number;
+    platform?: string; proofMode?: string; gatesPassed?: number; gatesFailed?: number;
+    gatesSkipped?: number; spaceGate?: string; tarballSource?: string; dobiaMode?: boolean;
+    result?: string; rawReceipt?: unknown;
+  };
+
+  if (!receiptType || !receiptTs) {
+    res.status(400).json({ error: "receiptType and receiptTs are required" });
+    return;
+  }
+
+  try {
+    await ensureTable();
+    const { rows: [saved] } = await pool.query(
+      `INSERT INTO sc_dob_receipts
+         (node_id, receipt_type, receipt_ts, run_counter, platform, proof_mode,
+          gates_passed, gates_failed, gates_skipped, space_gate, tarball_source,
+          dobia_mode, result, raw_receipt)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+       RETURNING *`,
+      [nodeId ?? null, receiptType, receiptTs, runCounter, platform ?? null,
+       proofMode ?? null, gatesPassed, gatesFailed, gatesSkipped, spaceGate,
+       tarballSource ?? null, dobiaMode, result, rawReceipt ? JSON.stringify(rawReceipt) : null]
+    );
+    res.json({ ok: true, receipt: saved });
+  } catch (err) {
+    console.error("[dob-receipt]", err);
+    res.status(500).json({ error: "Failed to store receipt" });
+  }
+});
+
+// ── GET /pi-deploy/dob-receipts ───────────────────────────────────────────────
+// List stored OPHV-CR / DOBSD-CR receipts for the compliance evidence panel
+router.get("/pi-deploy/dob-receipts", async (_req, res) => {
+  try {
+    await ensureTable();
+    const { rows } = await pool.query(
+      `SELECT id, node_id, receipt_type, receipt_ts, run_counter, platform,
+              proof_mode, gates_passed, gates_failed, gates_skipped,
+              space_gate, dobia_mode, result, created_at
+       FROM sc_dob_receipts ORDER BY created_at DESC LIMIT 50`
+    );
+    res.json({ receipts: rows, total: rows.length });
+  } catch (err) {
+    console.error("[dob-receipts]", err);
+    res.status(500).json({ error: "Failed" });
+  }
 });
 
 // ── GET /pi-deploy/server-info ────────────────────────────────────────────────

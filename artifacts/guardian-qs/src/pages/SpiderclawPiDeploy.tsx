@@ -228,17 +228,18 @@ export default function SpiderclawPiDeploy() {
           </div>
         )}
 
-        {/* ── Isabelle Formal Verification Harness ── */}
+        {/* ── FAM-DOB Isabelle Full-Chain Harness ── */}
         <div className="bg-slate-900 border border-violet-700/30 rounded-xl overflow-hidden">
           <div className="px-5 py-4 border-b border-violet-800/30 flex items-start justify-between gap-4 flex-wrap">
             <div>
-              <h2 className="text-white font-semibold flex items-center gap-2">
+              <div className="flex items-center gap-2 mb-1">
                 <span className="w-2 h-2 rounded-full bg-violet-400 inline-block" />
-                Isabelle Full-Chain Formal Verification Harness
-              </h2>
-              <p className="text-slate-400 text-xs mt-1">
-                FAM-DOB · GP-#1105–#1114 · Auto-installs Isabelle2024 + runs all GP proof gates on-device.
-                Emits a signed OPHV-CR governance receipt on success.
+                <h2 className="text-white font-semibold">Isabelle Full-Chain Formal Verification Harness</h2>
+                <span className="text-[10px] font-mono text-violet-400 border border-violet-700/50 bg-violet-900/30 px-2 py-0.5 rounded">FAM-DOB</span>
+                <span className="text-[10px] font-mono text-slate-400 border border-slate-700 bg-slate-800/60 px-2 py-0.5 rounded">GP-#1105–#1114</span>
+              </div>
+              <p className="text-slate-400 text-xs">
+                10-invention chain covering deferred offline build, space-constrained install, own-harness Isabelle splice, governed proof pipeline, and OPHV-CR + DOBSD-CR receipts.
               </p>
             </div>
             <a
@@ -250,52 +251,92 @@ export default function SpiderclawPiDeploy() {
             </a>
           </div>
 
-          <div className="p-5 space-y-5">
-            {/* What it does */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {[
-                { step: "01", title: "Install Isabelle2024", color: "text-violet-400 bg-violet-400/10", desc: "Downloads the correct Isabelle build for your Pi's architecture (Linux ARM64), verifies sha256 before extracting." },
-                { step: "02", title: "Build Proof Session", color: "text-sky-400 bg-sky-400/10", desc: "Builds the GP_Proofs Isabelle session (with SMT Z3 layer) and runs all 6 formal proof gates — CRTA chain, trust monoid, HMAC-SHA256 derivation." },
-                { step: "03", title: "Emit OPHV-CR Receipt", color: "text-emerald-400 bg-emerald-400/10", desc: "On all-PASS, writes a signed On-Prem Harnessed Verification receipt that can be included in CMMC L2 / FedRAMP compliance exports." },
-              ].map(s => (
-                <div key={s.step} className="bg-slate-800 rounded-lg p-4">
-                  <div className={`inline-flex items-center justify-center w-8 h-8 rounded-lg font-mono font-bold text-xs mb-2 ${s.color}`}>
-                    {s.step}
+          <div className="p-5 space-y-6">
+
+            {/* ── DOBSC + DOBF: Space-Constrained Install (the core novel piece) ── */}
+            <div className="rounded-lg border border-amber-600/30 bg-amber-500/5 p-4 space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="shrink-0 pt-0.5">
+                  <span className="block text-[10px] font-mono text-amber-400">GP-#1113</span>
+                  <span className="block text-[10px] font-mono text-slate-500">DOBSC</span>
+                </div>
+                <div>
+                  <div className="text-sm text-white font-semibold">Space-Constrained Bootstrap Protocol</div>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    Isabelle2024 requires ~8 GB when extracted. DOBSC gates on free disk space <strong className="text-amber-300">before any download or extraction begins</strong> — preventing the partial-extract corruption that otherwise makes subsequent runs fail silently.
+                    If space is insufficient it aborts with actionable guidance rather than leaving a broken install.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="shrink-0 pt-0.5">
+                  <span className="block text-[10px] font-mono text-amber-400">GP-#1106</span>
+                  <span className="block text-[10px] font-mono text-slate-500">DOBF</span>
+                </div>
+                <div>
+                  <div className="text-sm text-white font-semibold">Deferred Offline Build Fetcher</div>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    When the environment cannot hold the tarball download, the operator stages it on external media (USB/SSD) and points the harness to it.
+                    DOBF verifies SHA-256 <em>before extraction</em>, checks that the expanded tarball fits in the destination, and only then unpacks — never the reverse.
+                  </p>
+                </div>
+              </div>
+              <div className="bg-slate-950 rounded p-3 space-y-2">
+                <div className="text-[10px] text-slate-500 uppercase tracking-wider">Offline / space-constrained deployment (DOBF + DOBSC)</div>
+                {[
+                  { label: "Check free space + dry-run only", cmd: "bash install-isabelle-harness.sh --dry-run" },
+                  { label: "Pre-staged tarball on USB (SHA-256 verified before extract)", cmd: "ISABELLE_TARBALL=/mnt/usb/Isabelle2024_linux_arm.tar.gz \\\n  ISABELLE_SHA256=<hash> bash install-isabelle-harness.sh" },
+                  { label: "Skip Isabelle — source-audit + SMT only (no download at all)", cmd: "bash install-isabelle-harness.sh --skip-proofs" },
+                ].map(({ label, cmd }) => (
+                  <div key={label}>
+                    <div className="text-[10px] text-slate-600 mb-0.5">{label}</div>
+                    <code className="text-xs text-emerald-300 font-mono whitespace-pre">{cmd}</code>
                   </div>
-                  <div className="text-sm text-white font-semibold mb-1">{s.title}</div>
-                  <div className="text-xs text-slate-400 leading-relaxed">{s.desc}</div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
-            {/* Run commands */}
-            <div className="bg-slate-950 rounded-lg border border-slate-700 p-4 space-y-2">
-              <div className="text-xs text-slate-400 font-semibold mb-2">Run on your Pi:</div>
-              {[
-                { label: "Full install + proofs", cmd: "bash install-isabelle-harness.sh" },
-                { label: "Install Isabelle only", cmd: "bash install-isabelle-harness.sh --isabelle-only" },
-                { label: "Source audit mode (offline, no download)", cmd: "bash install-isabelle-harness.sh --skip-proofs" },
-                { label: "Skip JDK install (Java 21 already present)", cmd: "bash install-isabelle-harness.sh --no-jdk" },
-                { label: "Schedule monthly re-run", cmd: "echo '0 2 1 * * bash ~/install-isabelle-harness.sh --no-jdk' | crontab -" },
-              ].map(({ label, cmd }) => (
-                <div key={label}>
-                  <div className="text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">{label}</div>
-                  <code className="text-xs text-emerald-300 font-mono">{cmd}</code>
-                </div>
-              ))}
-            </div>
-
-            {/* Proof gates */}
+            {/* ── All 10 inventions grid ── */}
             <div>
-              <div className="text-xs text-slate-400 font-semibold mb-2">6 Formal Proof Gates</div>
+              <div className="text-xs text-slate-400 font-semibold mb-3">10-Invention Chain — GP-#1105–#1114</div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {[
-                  { id: "GATE-01", label: "Isabelle session build", status: "automated" },
-                  { id: "GATE-02", label: "SMT Z3 arithmetic core", status: "machine-checked" },
-                  { id: "GATE-03", label: "CRTA chain source audit", status: "automated" },
-                  { id: "GATE-04", label: "Trust monoid non-vacuity", status: "machine-checked" },
-                  { id: "GATE-05", label: "HMAC-SHA256 key derivation", status: "automated" },
-                  { id: "GATE-06", label: "Formal proof coverage", status: "source-audit" },
+                  { gp: "GP-#1105", code: "DOBS",  color: "text-sky-400",     border: "border-sky-800/40",     title: "Daily Ops Briefing Synthesis",        desc: "AI-generated system health narrative from OS + DB + security signals. First receipt in the chain." },
+                  { gp: "GP-#1106", code: "DOBF",  color: "text-amber-400",   border: "border-amber-800/40",   title: "Deferred Offline Build Fetcher",       desc: "Delays Isabelle download until space confirmed. Accepts operator-supplied tarball; SHA-256 gates before extraction." },
+                  { gp: "GP-#1107", code: "DOBV",  color: "text-violet-400",  border: "border-violet-800/40",  title: "Own-Harness Isabelle Splice",          desc: "Connects GP's SMT + source-audit runner to Isabelle without depending on Isabelle at build time." },
+                  { gp: "GP-#1108", code: "DOBP",  color: "text-blue-400",    border: "border-blue-800/40",    title: "Governed Proof Gate Pipeline",         desc: "Structured N-gate PASS/FAIL chain. Each gate individually skippable and independently auditable." },
+                  { gp: "GP-#1109", code: "DOBO",  color: "text-emerald-400", border: "border-emerald-800/40", title: "OPHV-CR Receipt Emitter",              desc: "Signs On-Prem Harnessed Verification receipt: platform, arch, proof mode, gate results, run counter." },
+                  { gp: "GP-#1110", code: "DOBX",  color: "text-teal-400",    border: "border-teal-800/40",    title: "Cross-Platform Harness Adapter",       desc: "Single script detects Linux x86_64, ARM64, macOS — routes correct tarball + JDK path, zero user input." },
+                  { gp: "GP-#1111", code: "DOBR",  color: "text-lime-400",    border: "border-lime-800/40",    title: "Reproducible Proof Re-run Scheduler",  desc: "Cron-safe monthly re-run: skips JDK reinstall, verifies existing Isabelle binary, monotonic run counter." },
+                  { gp: "GP-#1112", code: "DOBIA", color: "text-orange-400",  border: "border-orange-800/40",  title: "Isabelle-Agnostic Audit Bridge",       desc: "Source-audit mode without Isabelle present. Produces a partial OPHV-CR with honest gap labeling." },
+                  { gp: "GP-#1113", code: "DOBSC", color: "text-amber-300",   border: "border-amber-700/50",   title: "Space-Constrained Bootstrap Protocol", desc: "Pre-extraction space + SHA-256 gate. Aborts cleanly on failure; never leaves partial extractions." },
+                  { gp: "GP-#1114", code: "DOBSD", color: "text-rose-400",    border: "border-rose-800/40",    title: "FAM-DOB Sovereignty Declaration",      desc: "9-root Merkle aggregating all DOB receipts. Dual-signed at deploy time; auditable offline." },
+                ].map(inv => (
+                  <div key={inv.gp} className={`flex items-start gap-3 rounded-lg border ${inv.border} bg-slate-800/40 px-3 py-2.5`}>
+                    <div className="shrink-0 pt-0.5">
+                      <span className={`block text-[10px] font-mono ${inv.color}`}>{inv.gp}</span>
+                      <span className="block text-[10px] font-mono text-slate-500">{inv.code}</span>
+                    </div>
+                    <div>
+                      <div className="text-xs text-slate-200 font-semibold">{inv.title}</div>
+                      <div className="text-[11px] text-slate-500 leading-relaxed mt-0.5">{inv.desc}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ── Proof gates ── */}
+            <div>
+              <div className="text-xs text-slate-400 font-semibold mb-2">6 Formal Proof Gates (DOBP — GP-#1108)</div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {[
+                  { id: "GATE-01", label: "Isabelle session build",       mode: "isabelle+smt",  status: "automated" },
+                  { id: "GATE-02", label: "SMT Z3 arithmetic core",        mode: "both",          status: "machine-checked" },
+                  { id: "GATE-03", label: "CRTA chain source audit",        mode: "both",          status: "automated" },
+                  { id: "GATE-04", label: "Trust monoid non-vacuity",       mode: "both",          status: "machine-checked" },
+                  { id: "GATE-05", label: "HMAC-SHA256 key derivation",     mode: "both",          status: "automated" },
+                  { id: "GATE-06", label: "Formal proof coverage",          mode: "both",          status: "source-audit" },
                 ].map(g => (
                   <div key={g.id} className="flex items-center gap-3 bg-slate-800/60 rounded px-3 py-2">
                     <span className="text-xs font-mono text-violet-400 w-16 shrink-0">{g.id}</span>
@@ -304,24 +345,81 @@ export default function SpiderclawPiDeploy() {
                   </div>
                 ))}
               </div>
+              <p className="text-[11px] text-slate-600 mt-2">
+                DOBIA (GP-#1112): when Isabelle is absent GATE-01 is skipped and labeled — not silently passed. All other gates still run.
+              </p>
             </div>
 
-            {/* Receipt preview */}
-            <div className="bg-slate-800 rounded-lg p-4">
-              <div className="text-xs text-slate-400 font-semibold mb-2">Example OPHV-CR receipt (on PASS)</div>
-              <pre className="text-xs text-violet-300 font-mono leading-relaxed overflow-x-auto">{`{
+            {/* ── All run modes ── */}
+            <div className="bg-slate-950 rounded-lg border border-slate-700 p-4 space-y-2.5">
+              <div className="text-xs text-slate-400 font-semibold mb-1">Run modes (DOBX cross-platform, DOBR re-run safe)</div>
+              {[
+                { label: "Full install + proofs",                          cmd: "bash install-isabelle-harness.sh" },
+                { label: "Check space + prerequisites only",               cmd: "bash install-isabelle-harness.sh --dry-run" },
+                { label: "Install Isabelle binary only",                   cmd: "bash install-isabelle-harness.sh --isabelle-only" },
+                { label: "Source audit + SMT only (DOBIA — no download)", cmd: "bash install-isabelle-harness.sh --skip-proofs" },
+                { label: "Re-run without reinstalling JDK (DOBR)",        cmd: "bash install-isabelle-harness.sh --no-jdk" },
+                { label: "Schedule monthly re-run (DOBR cron)",           cmd: "echo '0 2 1 * * bash ~/install-isabelle-harness.sh --no-jdk' | crontab -" },
+              ].map(({ label, cmd }) => (
+                <div key={label}>
+                  <div className="text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">{label}</div>
+                  <code className="text-xs text-emerald-300 font-mono">{cmd}</code>
+                </div>
+              ))}
+            </div>
+
+            {/* ── Receipt previews ── */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="bg-slate-800 rounded-lg p-4">
+                <div className="text-xs text-slate-400 font-semibold mb-2">OPHV-CR receipt (DOBO — GP-#1109)</div>
+                <pre className="text-xs text-violet-300 font-mono leading-relaxed overflow-x-auto">{`{
   "receiptType": "OPHV-CR",
-  "description": "On-Prem Harnessed Verification — Isabelle full-chain",
+  "runCounter": 1,
   "platform": "linux_arm",
   "isabelleVersion": "Isabelle2024",
-  "gatesPassed": 6,
-  "gatesFailed": 0,
+  "tarballSource": "operator-supplied",
+  "spaceGate": "PASS",
   "proofMode": "isabelle+smt",
-  "patents": ["GP-#1105","GP-#1106","GP-#1107","GP-#1108","GP-#1109"],
+  "gates": {
+    "GATE-01": "PASS", "GATE-02": "PASS",
+    "GATE-03": "PASS", "GATE-04": "PASS",
+    "GATE-05": "PASS", "GATE-06": "PASS"
+  },
+  "gatesPassed": 6, "gatesFailed": 0,
+  "dobscPreVerified": true,
+  "dobiaMode": false,
+  "inventions": [
+    "GP-#1105","GP-#1106","GP-#1107",
+    "GP-#1108","GP-#1109","GP-#1110",
+    "GP-#1111","GP-#1112","GP-#1113","GP-#1114"
+  ],
   "families": ["FAM-DOB"],
   "result": "PASS"
 }`}</pre>
+              </div>
+              <div className="bg-slate-800 rounded-lg p-4">
+                <div className="text-xs text-slate-400 font-semibold mb-2">DOBSD-CR declaration (GP-#1114)</div>
+                <pre className="text-xs text-rose-300 font-mono leading-relaxed overflow-x-auto">{`{
+  "receiptType": "DOBSD-CR",
+  "description": "FAM-DOB Sovereignty Declaration",
+  "runCounter": 1,
+  "chainRoots": {
+    "dobs":  "daily-ops-briefing-synthesis",
+    "dobf":  "deferred-offline-build-fetcher:operator-supplied",
+    "dobv":  "own-harness-isabelle-splice:isabelle+smt",
+    "dobp":  "governed-proof-gate-pipeline:6pass/0fail/0skip",
+    "dobo":  "ophv-cr-receipt-emitter:2026-...",
+    "dobx":  "cross-platform-harness-adapter:linux_arm",
+    "dobr":  "reproducible-proof-rerun-scheduler:run-1",
+    "dobia": "isabelle-agnostic-audit-bridge:passthrough",
+    "dobsc": "space-constrained-bootstrap-protocol:PASS"
+  },
+  "families": ["FAM-DOB"],
+  "result": "PASS"
+}`}</pre>
+              </div>
             </div>
+
           </div>
         </div>
 

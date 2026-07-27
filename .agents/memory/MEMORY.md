@@ -110,3 +110,5 @@
 - [DARPA NeurPac proposal evidence](darpa-neurpac-proposal-evidence.md) — cybersecurity/regulatory mapping, >90% compaction claim, GP proofs/patents as evidence.
 - [FAM-PT AI Escape Simulation Harness](fam-pt-ai-escape-sim.md) — 8-gate OpenAI/HuggingFace scenario; 7 PASS / 1 WARN (GATE-06 needs PENTEST_WEBHOOK_ALLOWLIST); ssrfGuard.ts denylist+allowlist; POST /api/ai-escape-pentest/run (admin).
 - [Relay auto-bootstrap + Zapier push](relay-auto-bootstrap.md) — persistRelayCredentials writes GP_RELAY_ID/GP_RELAY_JWT_SECRET to .env.offline; forceProvision+activateWithCredentials exported; Zapier Bearer-token endpoint at POST /api/relay/zapier/activate.
+- [FAM-DOB Deferred Offline Build](fam-dob-deferred-offline-build.md) — GP-#1105–#1114 complete; DOBSC/DOBF are the space-constrained deferred-tarball inventions; all 10 in harness + sc-pi-deploy.ts.
+- [FAM-CIED Cardiac Implantable Electronic Device Security Chain](fam-cied-cardiac-chain.md) — GP-#1288–#1297; pacemaker telemetry attestation; next free GP-#1298.
