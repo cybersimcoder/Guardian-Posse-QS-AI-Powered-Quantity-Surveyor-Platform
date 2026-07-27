@@ -393,6 +393,110 @@
         "chain_reorder_detectable",
         "chain_genesis_distinct"
       ]
+    },
+    "GPRTOS_Properties": {
+      "name": "GP^RTOS Governance Formal Properties",
+      "files": [
+        "formal/GPRTOS/TaskDeadline_Properties.thy",
+        "formal/GPRTOS/EpochSeal_Properties.thy",
+        "formal/GPRTOS/RtosChain_Properties.thy"
+      ],
+      "description": "Isabelle/HOL formalisation of the three core GP^RTOS governance invariants: (1) fail-closed deadline safety — one overrun voids an epoch, no recovery; (2) epoch seal and sovereignty composition — sovereignty holds iff ALL epoch seals are True, one invalid seal fails the session; (3) CRTA chain sequence integrity — gap-free chain is strictly monotone, any dropped receipt is detectable, the unique valid extension is last+1. Corresponds to native/gp-rtos-harness (gp_rtos_demo.c, gp_crta.h): NLEN -> NLDE -> GPRTOS-SD-CR. 5/5 PASS on FreeRTOS POSIX simulator + Raspberry Pi.",
+      "verificationStatus": "pending-machine-check",
+      "gated": false,
+      "verificationNote": "All three theories are sorry-free (source-audited by scripts/src/check-formal-proofs.ts) but NOT yet kernel-built. Isabelle is absent from the authoring environment (removed to keep the deployment image under 8 GiB). Build with a standard Isabelle/HOL install (isabelle build -d formal GPRTOS_Properties) and promote into SESSIONS/HONESTY_THEORIES in check-formal-proofs.ts before describing these theorems as 'machine-checked'.",
+      "theorems": [
+        {
+          "id": "TaskDeadline_Properties.halt_monotone",
+          "claim": "task_overrun(budget, elapsed) implies task_overrun(budget, elapsed + delta) — once a task has overrun its budget, additional elapsed ticks cannot bring it back within budget",
+          "sorryFree": true,
+          "gprtos": "D1 Halt Monotone"
+        },
+        {
+          "id": "TaskDeadline_Properties.halt_monotone_le",
+          "claim": "task_overrun(budget, e1) and e1 <= e2 implies task_overrun(budget, e2) — overrun is monotone under elapsed-time ordering",
+          "sorryFree": true,
+          "gprtos": "D1 Halt Monotone (generalised)"
+        },
+        {
+          "id": "TaskDeadline_Properties.overrun_not_on_time",
+          "claim": "task_overrun t implies NOT task_on_time t — on-time and overrun are mutually exclusive governance classes",
+          "sorryFree": true,
+          "gprtos": "D2 Mutual Exclusion"
+        },
+        {
+          "id": "TaskDeadline_Properties.task_on_time_or_overrun",
+          "claim": "task_on_time t OR task_overrun t — every task falls into exactly one governance class (follows from nat trichotomy)",
+          "sorryFree": true,
+          "gprtos": "D2 Completeness"
+        },
+        {
+          "id": "TaskDeadline_Properties.one_overrun_fails_epoch",
+          "claim": "t in set ts AND task_overrun t implies NOT epoch_safe ts — one overrun voids the epoch regardless of other tasks (strict ALL-gate)",
+          "sorryFree": true,
+          "gprtos": "D3 Strict ALL-Gate (fail-closed)"
+        },
+        {
+          "id": "TaskDeadline_Properties.epoch_safe_append_iff",
+          "claim": "epoch_safe(ts @ ts') iff epoch_safe(ts) AND epoch_safe(ts') — concatenation law: safe composite epoch iff both sub-epochs are safe",
+          "sorryFree": true,
+          "gprtos": "D4 Extension Monotone (append)"
+        },
+        {
+          "id": "EpochSeal_Properties.seal_valid_iff_epoch_safe",
+          "claim": "seal_valid ts iff epoch_safe ts — the boolean epoch seal precisely captures the epoch governance state",
+          "sorryFree": true,
+          "gprtos": "ES1 Seal iff Safe"
+        },
+        {
+          "id": "EpochSeal_Properties.one_overrun_invalidates_seal",
+          "claim": "t in set ts AND task_overrun t implies NOT seal_valid ts — one overrun invalidates the epoch seal",
+          "sorryFree": true,
+          "gprtos": "ES2 One Overrun Invalidates Seal"
+        },
+        {
+          "id": "EpochSeal_Properties.sovereignty_valid_iff",
+          "claim": "sovereignty_valid seals iff (forall s in set seals. s) — sovereignty holds iff ALL epoch seals in the session are True",
+          "sorryFree": true,
+          "gprtos": "ES3 Sovereignty Composition"
+        },
+        {
+          "id": "EpochSeal_Properties.sovereignty_fail_closed",
+          "claim": "s in set seals AND s = False implies NOT sovereignty_valid seals — one invalid epoch seal voids the sovereignty declaration; no outvoting",
+          "sorryFree": true,
+          "gprtos": "ES4 Sovereignty Fail-Closed"
+        },
+        {
+          "id": "EpochSeal_Properties.epoch_unsafe_left_fails_concat",
+          "claim": "NOT epoch_safe ts implies NOT epoch_safe(ts @ ts') — strict gate cannot be laundered by appending safe sub-epochs",
+          "sorryFree": true,
+          "gprtos": "ES5 No-Laundering under Concatenation"
+        },
+        {
+          "id": "RtosChain_Properties.crta_strictly_monotone",
+          "claim": "crta_gap_free xs AND i < j AND j < length xs implies xs!i < xs!j — a gap-free CRTA chain has strictly increasing sequence numbers",
+          "sorryFree": true,
+          "gprtos": "RC1 Strictly Monotone"
+        },
+        {
+          "id": "RtosChain_Properties.crta_gap_detectable",
+          "claim": "i < length xs - 1 AND xs!(i+1) != xs!i + 1 implies NOT crta_gap_free xs — any deviation from the +1 increment proves a dropped receipt",
+          "sorryFree": true,
+          "gprtos": "RC2 Gap Detectable"
+        },
+        {
+          "id": "RtosChain_Properties.crta_nth_eq_head_plus",
+          "claim": "crta_gap_free xs AND xs != [] AND i < length xs implies xs!i = xs!0 + i — span identity: every element equals head plus its index",
+          "sorryFree": true,
+          "gprtos": "RC3 Span Identity"
+        },
+        {
+          "id": "RtosChain_Properties.crta_extension_unique",
+          "claim": "crta_gap_free xs AND xs != [] AND gap_free(xs@[v]) AND gap_free(xs@[w]) implies v = w — the only valid next CRTA sequence number is uniquely determined",
+          "sorryFree": true,
+          "gprtos": "RC4 Extension Unique"
+        }
+      ]
     }
   }
 }
