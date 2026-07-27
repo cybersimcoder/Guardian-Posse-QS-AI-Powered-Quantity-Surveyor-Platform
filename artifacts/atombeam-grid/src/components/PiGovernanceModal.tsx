@@ -463,7 +463,7 @@ export function PiGovernanceModal({ open, onClose }: Props) {
                   <Activity className="w-4 h-4" />
                   Pi Cubed™ Telemetry
                 </a>
-                <a href="/mint-networking" className="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-400/10 border border-teal-400/30 text-teal-400 font-bold rounded-lg hover:bg-teal-400/20 transition-all font-mono text-xs uppercase tracking-widest">
+                <a href="/guardian-qs/mint-networking" className="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-400/10 border border-teal-400/30 text-teal-400 font-bold rounded-lg hover:bg-teal-400/20 transition-all font-mono text-xs uppercase tracking-widest">
                   <Layers className="w-4 h-4" />
                   MINT™ Networking
                 </a>

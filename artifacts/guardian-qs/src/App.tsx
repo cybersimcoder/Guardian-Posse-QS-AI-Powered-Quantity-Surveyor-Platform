@@ -574,7 +574,14 @@ function GatedRouter() {
 
 function Router() {
   const [location] = useLocation();
-  const normalized = location.replace(/\/+$/, "") || "/";
+  // Strip the /guardian-qs artifact prefix when guardian-qs is accessed via
+  // cross-artifact links (e.g. from kojie-tools at /guardian-qs/mint-networking).
+  // The Replit proxy redirects root-relative paths back under /guardian-qs/ but
+  // WouterRouter has no base stripping, so we do it here.
+  const _raw = location.replace(/\/+$/, "") || "/";
+  const normalized = _raw.startsWith("/guardian-qs/") || _raw === "/guardian-qs"
+    ? _raw.slice("/guardian-qs".length) || "/"
+    : _raw;
 
   // aigoverner.com brand domain — send visitors to the AI Governer hub
   if (

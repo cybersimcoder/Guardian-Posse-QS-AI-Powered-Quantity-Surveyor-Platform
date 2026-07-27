@@ -83,7 +83,7 @@ const ECOSYSTEM = [
   { name: "GPCybersecurity.com",  color: CYAN,    href: "https://gpcybersecurity.com", external: true,  gp: "FRCS-CR anchor",       desc: "C2 trust root — all FRIEND receipts anchored here. Absent anchor = ORPHAN-CR." },
   { name: "GOV^RND Council",      color: "#818cf8", href: "/gov-agent-chain",           external: false, gp: "FAM-GGA #1195–#1202",  desc: "8-agent co-sig required for every FRGV gate pass. Clones are council-invisible." },
   { name: "SecureCommsHub",       color: "#60a5fa", href: "/secure-comms-hub",          external: false, gp: "FAM-SMC #1161–#1170",  desc: "ML-KEM-768 + ML-DSA-65 sovereign comms bridge. FRCS co-ref: SMVG-CR." },
-  { name: "MINT · Networking",    color: TEAL,    href: "/mint-networking",            external: false, gp: "FAM-MNT #1219–#1226",  desc: "MNTSD-CR is FRAI gate co-prerequisite. No MINT declaration = FRAI fails closed." },
+  { name: "MINT · Networking",    color: TEAL,    href: "/guardian-qs/mint-networking", external: false, gp: "FAM-MNT #1219–#1226",  desc: "MNTSD-CR is FRAI gate co-prerequisite. No MINT declaration = FRAI fails closed." },
   { name: "BFS AI Services",      color: "#34d399", href: "/services",                  external: false, gp: "FRAI-CR co-sig",       desc: "Federal deployment partner. BFS deployments carry FRAI-CR as AI + network co-seal proof." },
 ];
 

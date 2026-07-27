@@ -798,7 +798,7 @@ export default function VeigateSquaredPricing() {
           gap: 14,
         }}>
           {/* MINT — featured */}
-          <a href="/mint-networking" style={{ textDecoration: "none" }}>
+          <a href="/guardian-qs/mint-networking" style={{ textDecoration: "none" }}>
             <div style={{
               background: "linear-gradient(140deg, rgba(192,38,211,0.12) 0%, rgba(20,184,166,0.08) 100%)",
               border: `1px solid ${F600}`,
