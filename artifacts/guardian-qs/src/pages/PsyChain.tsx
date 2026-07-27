@@ -607,16 +607,18 @@ function CodeRegistry() {
 
 // ── Chain flow diagram ─────────────────────────────────────────────────────────
 const CHAIN_FLOW = [
-  { code: "PSYDIA-CR", label: "DSM-5 → ICD-10", color: PSY },
-  { code: "PSYASS-CR", label: "Assessment scores",  color: PSY },
-  { code: "PSYREV-CR", label: "Clinician gate",     color: ROS },
-  { code: "PSYAID-CR", label: "AI suggestion",      color: CYA },
-  { code: "PSYBIL-CR", label: "CPT code bridge",    color: AMB },
-  { code: "PSYTRX-CR", label: "Treatment plan",     color: PSY },
-  { code: "PSYMRR-CR", label: "Record reconcile",   color: EME },
-  { code: "PSYPA-CR",  label: "Prior auth",         color: CYA },
-  { code: "PSYCRC-CR", label: "Appeal chain",       color: ROS },
-  { code: "PSYSD-CR",  label: "Sovereignty decl.",  color: PSY },
+  { code: "PSYDIA-CR", label: "DSM-5 → ICD-10",      color: PSY,  family: "FAM-PSY" },
+  { code: "PSYASS-CR", label: "Assessment scores",    color: PSY,  family: "FAM-PSY" },
+  { code: "PSYREV-CR", label: "Clinician gate",       color: ROS,  family: "FAM-PSY" },
+  { code: "PSYAID-CR", label: "AI suggestion",        color: CYA,  family: "FAM-PSY" },
+  { code: "PSYBIL-CR", label: "CPT code bridge",      color: AMB,  family: "FAM-PSY" },
+  { code: "PSYTRX-CR", label: "Treatment plan",       color: PSY,  family: "FAM-PSY" },
+  { code: "PSYMRR-CR", label: "Record reconcile",     color: EME,  family: "FAM-PSY" },
+  { code: "PSYPA-CR",  label: "Prior auth",           color: CYA,  family: "FAM-PSY" },
+  { code: "PSYCRC-CR", label: "Appeal chain",         color: ROS,  family: "FAM-PSY" },
+  { code: "PSYSD-CR",  label: "Sovereignty decl.",    color: PSY,  family: "FAM-PSY" },
+  { code: "SFXPS-CR",  label: "Stenosis AI gate",     color: ORA,  family: "FAM-SFX" },
+  { code: "SFXCG-CR",  label: "Cannulation gate",     color: ORA,  family: "FAM-SFX" },
 ];
 
 // ── Main page ──────────────────────────────────────────────────────────────────
@@ -728,30 +730,47 @@ export default function PsyChain() {
                 Every behavioral health encounter passes through this chain before a billing claim
                 is submitted. Each receipt node seals the previous one via <code className="font-mono text-violet-300 text-xs">prevTag</code> — 
                 breaking any node invalidates all downstream receipts and halts the claim.
+                FAM-SFX vascular receipts extend the chain for coronary, peripheral, and central-line encounters.
               </p>
 
               {/* Flow */}
               <div className="flex flex-col gap-0 max-w-lg">
-                {CHAIN_FLOW.map((node, i) => (
-                  <div key={node.code} className="flex items-start gap-3">
-                    <div className="flex flex-col items-center">
-                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0"
-                        style={{ background: node.color + "15", border: `1px solid ${node.color}40`, color: node.color }}>
-                        {i + 1}
-                      </div>
-                      {i < CHAIN_FLOW.length - 1 && (
-                        <div className="w-px flex-1 my-1 min-h-[28px]"
-                          style={{ background: `linear-gradient(to bottom, ${node.color}40, ${CHAIN_FLOW[i+1].color}40)` }} />
+                {CHAIN_FLOW.map((node, i) => {
+                  const prevFamily = i > 0 ? CHAIN_FLOW[i - 1].family : null;
+                  const showFamilyHeader = node.family !== prevFamily;
+                  return (
+                    <div key={node.code}>
+                      {showFamilyHeader && (
+                        <div className="flex items-center gap-2 mb-2 mt-1">
+                          <div className="h-px flex-1" style={{ background: node.color + "30" }} />
+                          <span className="text-[9px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full"
+                            style={{ color: node.color, background: node.color + "15", border: `1px solid ${node.color}30` }}>
+                            {node.family}
+                          </span>
+                          <div className="h-px flex-1" style={{ background: node.color + "30" }} />
+                        </div>
                       )}
-                    </div>
-                    <div className="pb-1 pt-1 flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold" style={{ color: node.color }}>{node.code}</span>
-                        <span className="text-xs text-white/50">{node.label}</span>
+                      <div className="flex items-start gap-3">
+                        <div className="flex flex-col items-center">
+                          <div className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0"
+                            style={{ background: node.color + "15", border: `1px solid ${node.color}40`, color: node.color }}>
+                            {i + 1}
+                          </div>
+                          {i < CHAIN_FLOW.length - 1 && (
+                            <div className="w-px flex-1 my-1 min-h-[28px]"
+                              style={{ background: `linear-gradient(to bottom, ${node.color}40, ${CHAIN_FLOW[i+1].color}40)` }} />
+                          )}
+                        </div>
+                        <div className="pb-1 pt-1 flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-mono font-bold" style={{ color: node.color }}>{node.code}</span>
+                            <span className="text-xs text-white/50">{node.label}</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Gate rules */}
@@ -763,6 +782,8 @@ export default function PsyChain() {
                   ["Duration enforcement",       "PSYBIL-CR enforces CPT time-based code thresholds at seal time. Mismatch triggers UPCODE-WARN-CR."],
                   ["Record reconciliation gate", "PSYMRR-CR holds the claim if billing codes don't match the clinical note hash. Clinician must explicitly confirm."],
                   ["Appeal anchor",              "PSYCRC-CR bundles the full prior chain as a Merkle root — payer denial contradicting the chain triggers regulatory reporting."],
+                  ["SFXPS-CR stenosis gate",     "Governs coronary, peripheral, and cerebrovascular stenosis codes (CPT 93454–93882). AI stenosis classification requires SFXPS-CR before any catheterization or duplex-scan billing code is released."],
+                  ["SFXCG-CR cannulation gate",  "Governs central line, PICC, and port insertion codes (CPT 36555–36561). Seals cannulation site, device type, and placement-verification hash — catheter tip position must be attested before procedure code is submitted."],
                 ].map(([k, v]) => (
                   <div key={k} className="flex items-start gap-3 text-xs">
                     <span className="font-mono font-bold shrink-0" style={{ color: PSY }}>{k}</span>
