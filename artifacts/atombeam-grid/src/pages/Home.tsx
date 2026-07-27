@@ -220,6 +220,126 @@ function PlatformCards() {
         { label: 'SDK Validator', href: `${BASE}rtos-sdk`, primary: false },
       ],
     },
+    {
+      id: 'gp-rtos',
+      badge: 'Platform 04 · Real-Time OS',
+      name: 'GP\u02C6RTOS',
+      nameSup: '',
+      tagline: "Guardian Posse's own RTOS governance layer. Bounded. Receipted. Formally verified.",
+      description:
+        'GP^RTOS is Guardian Posse\'s purpose-built real-time operating system governance layer — not a port, not a wrapper. Every task dispatch is a bounded PCM epoch with a hard deadline. Inference steps, receipt chains, and sensor reads each run as governed tasks. If a task misses its window, it issues a halt receipt and fails closed. SMT (Z3) machine-checks the arithmetic core. 5/5 PASS on FreeRTOS POSIX simulator and Raspberry Pi.',
+      borderCls: 'border-amber-500/40',
+      bgCls: 'from-amber-950/60 via-amber-950/30 to-transparent',
+      glow: '0 0 100px -24px rgba(245,158,11,0.35)',
+      accent: 'text-amber-300',
+      dotCls: 'bg-amber-400',
+      chipBorder: 'border-amber-500/30',
+      chipBg: 'bg-amber-500/10',
+      chipText: 'text-amber-300',
+      badgeCls: 'border-amber-500/50 bg-amber-500/15 text-amber-300',
+      ctaPrimary: 'border-amber-400 bg-amber-700 hover:bg-amber-600 text-white',
+      ctaSecondary: 'border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20',
+      icon: <Zap className="w-9 h-9" />,
+      process: [
+        { step: '01', label: 'Task Dispatch', desc: 'Every inference step, receipt chain, or sensor read dispatched as a bounded RTOS task with a hard deadline.' },
+        { step: '02', label: 'Epoch Seal', desc: 'PCM epoch closes within the window — deterministic receipt issued. Miss the deadline: halt receipt, fail closed.' },
+        { step: '03', label: 'SMT Verify', desc: 'Arithmetic core machine-checked by Z3 SMT solver — not tested, formally verified. No vacuous proofs.' },
+        { step: '04', label: 'Cross-Platform', desc: 'FreeRTOS · SafeRTOS · VxWorks · QNX · Zephyr — portability boundary proven, not certified.' },
+      ],
+      capabilities: [
+        'Purpose-built GP governance layer — not a generic RTOS',
+        'Bounded task dispatch — halt receipt on deadline miss',
+        'SMT (Z3) machine-checked arithmetic core',
+        '5/5 PASS: FreeRTOS POSIX simulator + Raspberry Pi',
+        'Governs legal inference, sensor chains, and C2 commands',
+        'FreeRTOS MIT free tier · SafeRTOS / VxWorks upgrade path',
+      ],
+      standards: ['FreeRTOS', 'POSIX', 'IEC 62443', 'DO-178C', 'FIPS 140-3', 'NIST SP 800-82'],
+      ctas: [
+        { label: 'GP^RTOS Platform', href: '/guardian-qs/gp-rtos', primary: true },
+        { label: 'RTOS SDK Validator', href: `${BASE}rtos-sdk`, primary: false },
+      ],
+    },
+    {
+      id: 'verigate-squared',
+      badge: 'Platform 05 · Dual-Gate Verification',
+      name: 'VeriGate\u00B2',
+      nameSup: '',
+      tagline: 'Gate A: 7-layer structural. Gate B: 6-layer semantic. Handshake-bound. No output escapes both gates.',
+      description:
+        'VeriGate² extends the original VeriGate chain with a second, semantically distinct verification gate. Gate A applies seven structural integrity checks — hash continuity, frame gap, codec allowlist, GOP Merkle, and more. Gate B applies six semantic checks — meaning alignment, adversarial probing, calibration, and verdict binding. Both gates must issue a passing receipt before any output is released. The two gate receipts are handshake-bound into a single VGSD-CR sovereignty declaration. GP-#1272–#1279.',
+      borderCls: 'border-sky-500/40',
+      bgCls: 'from-sky-950/60 via-sky-950/30 to-transparent',
+      glow: '0 0 100px -24px rgba(14,165,233,0.35)',
+      accent: 'text-sky-300',
+      dotCls: 'bg-sky-400',
+      chipBorder: 'border-sky-500/30',
+      chipBg: 'bg-sky-500/10',
+      chipText: 'text-sky-300',
+      badgeCls: 'border-sky-500/50 bg-sky-500/15 text-sky-300',
+      ctaPrimary: 'border-sky-400 bg-sky-700 hover:bg-sky-600 text-white',
+      ctaSecondary: 'border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20',
+      icon: <Network className="w-9 h-9" />,
+      process: [
+        { step: '01', label: 'Gate A Structural', desc: 'Seven-layer structural check: hash continuity, frame gap, codec allowlist, GOP Merkle, sequence integrity, anchor hash, chain link.' },
+        { step: '02', label: 'Gate B Semantic', desc: 'Six-layer semantic check: meaning alignment, adversarial probe, calibration verify, source attribution, temporal coherence, verdict binding.' },
+        { step: '03', label: 'Handshake', desc: 'Gate A and Gate B receipts are handshake-bound — one cannot pass without the other. No partial clearance.' },
+        { step: '04', label: 'VGSD-CR Root', desc: 'VeriGate² Sovereign Declaration binds both gate receipt roots. GOV^RND co-signed. GP-#1279.' },
+      ],
+      capabilities: [
+        'Gate A: 7-layer structural integrity chain',
+        'Gate B: 6-layer semantic verification chain',
+        'Handshake-binding — both gates must pass before release',
+        'VGSD-CR sovereignty declaration (GP-#1272–#1279)',
+        'Adversarial probe gate catches hallucinated outputs',
+        'Extends base VeriGate — same CRTA chain, double gate',
+      ],
+      standards: ['NIST AI RMF', 'EU AI Act', 'CNSA 2.0', 'FIPS 204', 'ISO 42001', 'ABA Rules'],
+      ctas: [
+        { label: 'VeriGate² Platform', href: '/guardian-qs/verigate-squared', primary: true },
+        { label: 'VeriGate Base', href: `${BASE}verigate`, primary: false },
+      ],
+    },
+    {
+      id: 'pcm-friend',
+      badge: 'Platform 06 · Family Governance',
+      name: 'PCM\u02C6Friend',
+      nameSup: '',
+      tagline: 'AI that governs from character, not compliance. A personalized, receipt-chained demonstration of our Family.',
+      description:
+        "PCM^Friend is GP's values-grounded companion platform — FAM-FRIEND, eight inventions that prove an AI system can agree from character rather than agreeable compliance. It's also the live demonstration of the Family: eight receipt-chained interactions, each sealed by a mathematical gate, co-signed by GOV^RND, GPCybersecurity.com, and MINT. Experience the Character of True Friendship (FAM-CTF) chain, the GP governance backbone, and what governed AI feels like when the receipts reflect conviction, not convenience.",
+      borderCls: 'border-rose-500/40',
+      bgCls: 'from-rose-950/60 via-rose-950/30 to-transparent',
+      glow: '0 0 100px -24px rgba(244,63,94,0.35)',
+      accent: 'text-rose-300',
+      dotCls: 'bg-rose-400',
+      chipBorder: 'border-rose-500/30',
+      chipBg: 'bg-rose-500/10',
+      chipText: 'text-rose-300',
+      badgeCls: 'border-rose-500/50 bg-rose-500/15 text-rose-300',
+      ctaPrimary: 'border-rose-400 bg-rose-700 hover:bg-rose-600 text-white',
+      ctaSecondary: 'border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20',
+      icon: <Users className="w-9 h-9" />,
+      process: [
+        { step: '01', label: 'Character Gate', desc: 'Every response is evaluated against the Character of True Friendship chain — agreement from conviction, not compliance.' },
+        { step: '02', label: 'Mathematical Gate', desc: 'Eight FAM-FRIEND receipt gates bound each interaction — values attestation, not just output logging.' },
+        { step: '03', label: 'Family Demo', desc: 'Live personalized demonstration: eight governed interactions, each carrying a receipt sealed by the GP governance backbone.' },
+        { step: '04', label: 'Triple Co-Sign', desc: 'GOV^RND + GPCybersecurity.com + MINT co-sign each FRSD-CR — three independent signers, one governed declaration.' },
+      ],
+      capabilities: [
+        'FAM-FRIEND: 8 patent-pending inventions (GP-#1227–#1235)',
+        'Character-first AI — agrees from conviction, not agreeableness',
+        'Live Family demonstration with receipt chain',
+        'FAM-CTF Constitutional Values Anchor (CTFNA-CR)',
+        'GOV^RND + GPCybersecurity.com + MINT triple co-sign',
+        'FRSD-CR Sovereign Declaration — celebration modal on completion',
+      ],
+      standards: ['ABA Rules', 'NIST AI RMF', 'EU AI Act Art. 13', 'FAM-CTF', 'FAM-GGA', 'GOV^RND'],
+      ctas: [
+        { label: 'PCM^Friend Chain', href: '/guardian-qs/pcm-friend-chain', primary: true },
+        { label: 'Character of True Friendship', href: '/guardian-qs/character-of-true-friendship', primary: false },
+      ],
+    },
   ];
 
   return (
@@ -238,13 +358,14 @@ function PlatformCards() {
             Critical Infrastructure Platforms
           </div>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight mb-5 leading-[1.05]">
-            Three platforms.{' '}
+            Six platforms.{' '}
             <span className="text-gradient-volt">One governed chain.</span>
           </h2>
           <p className="text-muted-foreground text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
             AI Governer^RTOS gates every decision. VeriGate seals every output. Nucleus PCM carries
-            every payload at edge speed. Together they form an unbroken chain of custody across every
-            critical infrastructure vertical we operate in.
+            every payload. GP^RTOS governs the kernel. VeriGate² adds a second semantic gate.
+            PCM^Friend demonstrates governed AI from character. Together: an unbroken chain of custody
+            across every critical infrastructure vertical we operate in.
           </p>
         </div>
 
@@ -343,6 +464,9 @@ function PlatformCards() {
             { color: 'bg-violet-400', label: 'AI Governer^RTOS', sub: 'Gates every decision' },
             { color: 'bg-cyan-400',   label: 'VeriGate',          sub: 'Seals every output' },
             { color: 'bg-emerald-400',label: 'PCM^RTOS Nucleus',  sub: 'Carries every payload' },
+            { color: 'bg-amber-400',  label: 'GP^RTOS',           sub: 'Governs the kernel' },
+            { color: 'bg-sky-400',    label: 'VeriGate²',         sub: 'Dual semantic gate' },
+            { color: 'bg-rose-400',   label: 'PCM^Friend',        sub: 'Governed from character' },
             { color: 'bg-primary animate-pulse', label: 'Unbroken Governed Chain', sub: 'Edge → Cloud → Audit', bold: true },
           ].map((item, i) => (
             <div key={item.label} className="flex items-center gap-0">
