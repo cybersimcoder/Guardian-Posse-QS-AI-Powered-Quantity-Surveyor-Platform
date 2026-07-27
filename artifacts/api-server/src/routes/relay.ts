@@ -361,4 +361,50 @@ router.post("/relay/zapier/activate", (req, res) => {
   res.json({ ...result, relay_id });
 });
 
+// ── GP Live relay proxy — outbound reads from gpcybersecurity.com ────────────
+// Five read-only endpoints gpcybersecurity.com exposed for PCM^RTOS telemetry
+// and VeriGate² governance. Proxied here so the frontend never holds the key.
+// Auth: HMAC-SHA256 signed with KOJIE_API_KEY (ZeroClaw cross-platform brief).
+
+const GP_CYBER_BASE = "https://gpcybersecurity.com";
+const KOJIE_KEY     = process.env.KOJIE_API_KEY ?? "";
+
+function gpHmac(method: string, path: string): string {
+  const ts  = Math.floor(Date.now() / 1000).toString();
+  const sig = createHmac("sha256", KOJIE_KEY)
+    .update(`${method}\n${path}\n${ts}`)
+    .digest("hex");
+  return `HMAC-SHA256 ts=${ts},sig=${sig}`;
+}
+
+async function proxyGp(
+  endpoint: string,
+  res: import("express").Response,
+): Promise<void> {
+  const path = `/api/relay/${endpoint}`;
+  try {
+    const r = await fetch(`${GP_CYBER_BASE}${path}`, {
+      headers: {
+        Authorization:  gpHmac("GET", path),
+        "X-Relay-ID":   process.env.GP_RELAY_ID ?? "",
+        "Content-Type": "application/json",
+      },
+      signal: AbortSignal.timeout(10_000),
+    });
+    const data = await r.json() as unknown;
+    res.status(r.ok ? 200 : r.status).json(data);
+  } catch (err: any) {
+    res.status(502).json({
+      error:  "gp_relay_unreachable",
+      detail: err?.message ?? "timeout",
+    });
+  }
+}
+
+router.get("/relay/gp/manifest",        (_req, res) => proxyGp("manifest",        res));
+router.get("/relay/gp/ot-intelligence", (_req, res) => proxyGp("ot-intelligence", res));
+router.get("/relay/gp/governance",      (_req, res) => proxyGp("governance",      res));
+router.get("/relay/gp/pcm-telemetry",   (_req, res) => proxyGp("pcm-telemetry",   res));
+router.get("/relay/gp/portfolio",       (_req, res) => proxyGp("portfolio",       res));
+
 export default router;

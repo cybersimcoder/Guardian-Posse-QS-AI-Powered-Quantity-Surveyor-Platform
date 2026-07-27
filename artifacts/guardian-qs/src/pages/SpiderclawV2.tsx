@@ -2,7 +2,8 @@
 // SpiderClaw V2: Cross-Platform Sovereignty Layer
 // FAM-SC2 · GP-#1255–#1263 · Everything we've built, unified into one V2 solution
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { getApiBase } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Spider, Globe, ShieldCheck, Zap, Wifi, WifiOff, Activity,
@@ -237,48 +238,133 @@ function ErrorFixFeed() {
 }
 
 // ── Platform connection status ─────────────────────────────────────────────────
+interface GpGovernance {
+  govround_chain?:     unknown;
+  pcm_rtos?:           unknown;
+  compliance_posture?: unknown;
+  ai_containment?:     unknown;
+  incident_phase?:     unknown;
+  pqc_readiness?:      unknown;
+}
+
+function shortVal(v: unknown): string {
+  if (v === null || v === undefined) return "—";
+  if (typeof v === "boolean") return v ? "✓" : "✗";
+  if (typeof v === "object") {
+    const keys = Object.keys(v as object);
+    return keys.length ? `{${keys.slice(0, 2).join(", ")}…}` : "{}";
+  }
+  const s = String(v);
+  return s.length > 22 ? s.slice(0, 22) + "…" : s;
+}
+
 function PlatformStatus() {
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setTick(n => n + 1), 4000);
-    return () => clearInterval(t);
+  const [governance, setGovernance] = useState<GpGovernance | null>(null);
+  const [gpOnline, setGpOnline]     = useState<boolean | null>(null);
+  const [lastSeen, setLastSeen]     = useState<string | null>(null);
+
+  const fetchGov = useCallback(async () => {
+    try {
+      const base = getApiBase();
+      const r = await fetch(`${base}/api/relay/gp/governance`, { credentials: "include" });
+      if (r.ok) {
+        const d: GpGovernance = await r.json();
+        setGovernance(d);
+        setGpOnline(true);
+        setLastSeen(new Date().toLocaleTimeString());
+      } else {
+        setGpOnline(false);
+      }
+    } catch {
+      setGpOnline(false);
+    }
   }, []);
 
+  useEffect(() => {
+    fetchGov();
+    const t = setInterval(fetchGov, 30_000);
+    return () => clearInterval(t);
+  }, [fetchGov]);
+
   const platforms = [
-    { name: "Velocity Capital Growth", url: "vcg", status: "connected", receipt: "SC2VG-CR", color: "#F59E0B", uptime: "99.97%" },
-    { name: "AtomBeam Grid / PCM^RTOS", url: "ab", status: "connected", receipt: "SC2PX-CR", color: "#34D399", uptime: "100%" },
-    { name: "Guardian QS Platform", url: "qs", status: "connected", receipt: "SC2PX-CR", color: "#A78BFA", uptime: "99.99%" },
-    { name: "Verified Legal AI", url: "vl", status: "connected", receipt: "SC2PX-CR", color: "#D946EF", uptime: "99.95%" },
-    { name: "Kojie AI Tools", url: "kt", status: "connected", receipt: "SC2PX-CR", color: "#FB7185", uptime: "99.98%" },
-    { name: "GPCybersecurity.com", url: "gc", status: "offline-persisted", receipt: "SC2OF-CR", color: "#22D3EE", uptime: "air-gap" },
+    { name: "Velocity Capital Growth",   url: "vcg", status: "connected",        receipt: "SC2VG-CR", color: "#F59E0B", uptime: "99.97%" },
+    { name: "AtomBeam Grid / PCM^RTOS",  url: "ab",  status: "connected",        receipt: "SC2PX-CR", color: "#34D399", uptime: "100%"   },
+    { name: "Guardian QS Platform",      url: "qs",  status: "connected",        receipt: "SC2PX-CR", color: "#A78BFA", uptime: "99.99%" },
+    { name: "Verified Legal AI",         url: "vl",  status: "connected",        receipt: "SC2PX-CR", color: "#D946EF", uptime: "99.95%" },
+    { name: "Kojie AI Tools",            url: "kt",  status: "connected",        receipt: "SC2PX-CR", color: "#FB7185", uptime: "99.98%" },
+    {
+      name:    "GPCybersecurity.com",
+      url:     "gc",
+      status:  gpOnline === true ? "connected" : gpOnline === false ? "offline" : "checking",
+      receipt: "SC2OF-CR",
+      color:   "#22D3EE",
+      uptime:  lastSeen ? `↻ ${lastSeen}` : "checking…",
+    },
+  ];
+
+  const govFields: { key: keyof GpGovernance; label: string }[] = [
+    { key: "govround_chain",     label: "Gov Round" },
+    { key: "pcm_rtos",           label: "PCM^RTOS"  },
+    { key: "compliance_posture", label: "Compliance" },
+    { key: "ai_containment",     label: "AI Contain" },
+    { key: "incident_phase",     label: "Incident"   },
+    { key: "pqc_readiness",      label: "PQC Ready"  },
   ];
 
   return (
-    <div className="rounded-xl border border-border/40 overflow-hidden">
-      <div className="grid grid-cols-12 px-4 py-2 border-b border-border/40 bg-muted/10 text-[11px] font-mono uppercase tracking-widest text-muted-foreground/60">
-        <span className="col-span-4">Platform</span>
-        <span className="col-span-2">Status</span>
-        <span className="col-span-3">Receipt</span>
-        <span className="col-span-3 text-right">Uptime</span>
-      </div>
-      {platforms.map((p, i) => (
-        <div key={p.url} className={`grid grid-cols-12 px-4 py-3 text-[12px] border-b border-border/20 last:border-0 items-center ${i % 2 === 0 ? "bg-muted/3" : ""}`}>
-          <span className="col-span-4 font-medium text-foreground/80">{p.name}</span>
-          <span className="col-span-2">
-            {p.status === "connected" ? (
-              <span className="flex items-center gap-1 text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />live
-              </span>
-            ) : (
-              <span className="flex items-center gap-1 text-sky-400">
-                <WifiOff className="w-3 h-3" />sealed
-              </span>
-            )}
-          </span>
-          <span className="col-span-3 font-mono font-bold" style={{ color: p.color }}>{p.receipt}</span>
-          <span className="col-span-3 text-right font-mono text-foreground/60">{p.uptime}</span>
+    <div className="space-y-3">
+      <div className="rounded-xl border border-border/40 overflow-hidden">
+        <div className="grid grid-cols-12 px-4 py-2 border-b border-border/40 bg-muted/10 text-[11px] font-mono uppercase tracking-widest text-muted-foreground/60">
+          <span className="col-span-4">Platform</span>
+          <span className="col-span-2">Status</span>
+          <span className="col-span-3">Receipt</span>
+          <span className="col-span-3 text-right">Uptime / Last Seen</span>
         </div>
-      ))}
+        {platforms.map((p, i) => (
+          <div key={p.url} className={`grid grid-cols-12 px-4 py-3 text-[12px] border-b border-border/20 last:border-0 items-center ${i % 2 === 0 ? "bg-muted/3" : ""}`}>
+            <span className="col-span-4 font-medium text-foreground/80">{p.name}</span>
+            <span className="col-span-2">
+              {p.status === "connected" ? (
+                <span className="flex items-center gap-1 text-emerald-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />live
+                </span>
+              ) : p.status === "checking" ? (
+                <span className="flex items-center gap-1 text-white/30">
+                  <RefreshCw className="w-3 h-3 animate-spin" />…
+                </span>
+              ) : (
+                <span className="flex items-center gap-1 text-sky-400">
+                  <WifiOff className="w-3 h-3" />sealed
+                </span>
+              )}
+            </span>
+            <span className="col-span-3 font-mono font-bold" style={{ color: p.color }}>{p.receipt}</span>
+            <span className="col-span-3 text-right font-mono text-foreground/60 text-[11px]">{p.uptime}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Live governance snapshot from gpcybersecurity.com */}
+      {governance && (
+        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/4 p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400/70">
+              GPCybersecurity.com · Live Governance Snapshot
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {govFields.filter(f => f.key in governance).map(f => (
+              <div key={f.key} className="rounded-lg border border-cyan-500/15 bg-cyan-500/6 px-3 py-2">
+                <div className="text-[9px] font-mono text-cyan-400/50 mb-0.5">{f.label}</div>
+                <div className="text-[11px] font-mono text-cyan-200/80 truncate">
+                  {shortVal(governance[f.key])}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

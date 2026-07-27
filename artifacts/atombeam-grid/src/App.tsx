@@ -289,6 +289,7 @@ const SecureMeetRoom                     = lazy(() => import("@/pages/SecureMeet
 const RiskRegister                       = lazy(() => import("@/pages/RiskRegister"));
 const ComplianceHub                      = lazy(() => import("@/pages/ComplianceHub"));
 const PolicyLibrary                      = lazy(() => import("@/pages/PolicyLibrary"));
+const GpRelayLive                        = lazy(() => import("@/pages/GpRelayLive"));
 
 // ── Shared query client ────────────────────────────────────────────────────────
 const queryClient = new QueryClient();
@@ -597,6 +598,7 @@ function Router() {
             <Route path="/risk-register" component={RiskRegister} />
             <Route path="/compliance-hub" component={ComplianceHub} />
             <Route path="/policy-library" component={PolicyLibrary} />
+            <Route path="/gp-relay-live" component={GpRelayLive} />
             <Route component={NotFound} />
           </Switch>
         </Suspense>

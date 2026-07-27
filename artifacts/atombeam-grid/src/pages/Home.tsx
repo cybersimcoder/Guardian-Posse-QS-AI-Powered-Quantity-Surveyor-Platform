@@ -811,6 +811,7 @@ export default function Home() {
                   { label: "SOC 2 Continuous Readiness",              path: "soc2-readiness" },
                   { label: "OT SCADA Command Authorization Gate",     path: "ot-govern" },
                   { label: "AI Governance Proof Chain",               path: "nucleus-ai-gov-chain" },
+                  { label: "GP Relay Live — gpcybersecurity.com",     path: "gp-relay-live" },
                 ].map(({ label, path }) => (
                   <a key={path} href={`${BASE}${path}`} className="flex items-center gap-2 group">
                     <ChevronRight className="w-3 h-3 text-violet-400/50 shrink-0 group-hover:text-violet-300 transition-colors" />
