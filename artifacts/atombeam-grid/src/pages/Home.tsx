@@ -740,7 +740,7 @@ export default function Home() {
                   </span>
                 </div>
                 <a
-                  href="/guardian-qs/medical-breakthroughs"
+                  href="/medical-breakthroughs"
                   className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all hover:opacity-90 hover:scale-105 shadow-[0_0_20px_rgba(244,63,94,0.2)]"
                   style={{ background: "linear-gradient(135deg, #9f1239 0%, #e11d48 50%, #fb7185 100%)", color: "#fff" }}
                 >

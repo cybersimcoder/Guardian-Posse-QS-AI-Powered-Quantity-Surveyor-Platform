@@ -1076,7 +1076,7 @@ export default function LinacOpticalLab() {
               </div>
               <div className="mt-4 pt-3 border-t border-border/30 font-mono text-[10px] text-muted-foreground/50 flex items-center justify-between flex-wrap gap-2">
                 <span>7 families · 68 inventions · all rooted in PCM^RTOS governance</span>
-                <a href="/guardian-qs/medical-breakthroughs"
+                <a href="/medical-breakthroughs"
                   className="text-rose-400/70 hover:text-rose-400 transition-colors">
                   Medical Breakthroughs Hub → guardian-qs
                 </a>
