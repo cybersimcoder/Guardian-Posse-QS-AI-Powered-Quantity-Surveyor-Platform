@@ -360,6 +360,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Integration & Readiness',
           items: [
+            { label: 'Pi Testbed',             href: '/verigate-pi-testbed',      desc: 'Two simulated Raspberry Pi field agents posting to the cloud Hub — run Clean, Drift, and Replay scenarios with persisted CRTA receipts' },
             { label: 'Readiness Dashboard',    href: '/readiness',               desc: 'Live compliance posture across CMMC, SOC II, FedRAMP, NERC CIP, and NIST frameworks — current standing in one view' },
             { label: 'SDK Compatibility Gate', href: '/rtos-sdk',                 desc: 'Pre-integration audit for RTOS SDKs — portability blockers, CMMC gaps, and a step-by-step path into PCM^RTOS governance' },
             { label: 'Device Key Provisioning',href: '/rtos-sdk#verigate-key',    desc: 'Provision a per-device API key for live VeriGate attestation receipt ingest — one-time secret, C header download' },

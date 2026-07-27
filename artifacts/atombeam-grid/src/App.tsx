@@ -26,6 +26,7 @@ const Drones                             = lazy(() => import("@/pages/Drones"));
 const TeamMatrix                         = lazy(() => import("@/pages/TeamMatrix"));
 const LivePipeline                       = lazy(() => import("@/pages/LivePipeline"));
 const VerigateIntegration                = lazy(() => import("@/pages/VerigateIntegration"));
+const VerigatePiTestbed                  = lazy(() => import("@/pages/VerigatePiTestbed"));
 const VerigateAtombeam                   = lazy(() => import("@/pages/VerigateAtombeam"));
 const NeurPacTelemetry                   = lazy(() => import("@/pages/NeurPacTelemetry"));
 const NeurPacHowItWorks                  = lazy(() => import("@/pages/NeurPacHowItWorks"));
@@ -318,6 +319,7 @@ function Router() {
             <Route path="/" component={Home} />
             <Route path="/verigate" component={Verigate} />
             <Route path="/verigate-integration" component={VerigateIntegration} />
+            <Route path="/verigate-pi-testbed" component={VerigatePiTestbed} />
             <Route path="/verigate-pcm" component={VerigateAtombeam} />
             <Route path="/pcm-telemetry" component={NeurPacTelemetry} />
             <Route path="/pcm-how-it-works" component={NeurPacHowItWorks} />
