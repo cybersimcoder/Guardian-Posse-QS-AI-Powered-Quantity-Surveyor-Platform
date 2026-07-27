@@ -252,3 +252,50 @@ describe("CodeRegistry — all five family tabs render without error", () => {
     });
   }
 });
+
+// ── New: mount-only smoke tests driven directly from CODE_REGISTRY ─────────────
+//
+// These tests iterate CODE_REGISTRY (the exported data array) itself rather than
+// a separate fixtures constant.  For each entry at index `i`:
+//   - Render <CodeRegistry /> fresh (useState resets to 0 on every render call)
+//   - If i > 0, click the tab whose button text contains the FAM-XXX prefix so
+//     the component switches to that family
+//   - Assert the first ICD-10 code in entry.icd10[0].code appears in the DOM
+//
+// This catches a class of bug where CODE_REGISTRY gains a new entry whose first
+// icd10/cpt/hcpcs element is missing or malformed — the structural integrity
+// tests above would pass (length > 0) while the rendered component throws.
+describe("CodeRegistry — CODE_REGISTRY-driven mount smoke test (no click for index 0)", () => {
+  for (let i = 0; i < CODE_REGISTRY.length; i++) {
+    const entry = CODE_REGISTRY[i];
+    // Extract "FAM-PSY" from "FAM-PSY · Psychology" for the tab-button matcher
+    const famPrefix = entry.family.split(" · ")[0].trim(); // e.g. "FAM-PSY"
+    const tabLabel = new RegExp(famPrefix);
+
+    it(`index ${i} (${famPrefix}): first ICD-10 code visible on mount/click`, () => {
+      renderRegistry();
+      // Index 0 is already active by default; click for every other index
+      if (i > 0) {
+        clickFamilyTab(tabLabel);
+      }
+      // The first code in the family's icd10 array must appear without error
+      expect(screen.getByText(entry.icd10[0].code)).toBeTruthy();
+    });
+
+    it(`index ${i} (${famPrefix}): first CPT code visible on mount/click`, () => {
+      renderRegistry();
+      if (i > 0) {
+        clickFamilyTab(tabLabel);
+      }
+      expect(screen.getByText(entry.cpt[0].code)).toBeTruthy();
+    });
+
+    it(`index ${i} (${famPrefix}): first HCPCS code visible on mount/click`, () => {
+      renderRegistry();
+      if (i > 0) {
+        clickFamilyTab(tabLabel);
+      }
+      expect(screen.getByText(entry.hcpcs[0].code)).toBeTruthy();
+    });
+  }
+});
