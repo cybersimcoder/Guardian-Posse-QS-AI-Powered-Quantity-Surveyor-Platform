@@ -299,3 +299,33 @@ describe("CodeRegistry — CODE_REGISTRY-driven mount smoke test (no click for i
     });
   }
 });
+
+// ── New: tab-label sync guard ──────────────────────────────────────────────────
+//
+// For every CODE_REGISTRY entry, assert that a tab button whose accessible
+// name matches /FAM-XXX/ (extracted by splitting entry.family on " · ") is
+// actually present in the DOM.  getByRole throws when the element is not
+// found, so a family-name reformatting (e.g. "FAM-PSY — Psychology" or just
+// "PSY") causes an explicit test failure instead of silently passing because
+// the regex matched nothing and the assertion was never reached.
+//
+// This covers index 0 (FAM-PSY) too — the CODE_REGISTRY-driven smoke tests
+// above skip the click for index 0, so they never exercise the button itself.
+describe("CodeRegistry — tab button exists for every CODE_REGISTRY entry (label-sync guard)", () => {
+  for (let i = 0; i < CODE_REGISTRY.length; i++) {
+    const entry = CODE_REGISTRY[i];
+    // Derive the FAM-XXX prefix the same way clickFamilyTab does so any
+    // format drift between CODE_REGISTRY and the rendered button text is
+    // caught here, not buried in a content assertion.
+    const famPrefix = entry.family.split(" · ")[0].trim(); // e.g. "FAM-PSY"
+    const tabLabel = new RegExp(famPrefix);
+
+    it(`index ${i} (${famPrefix}): tab button with label /${famPrefix}/ is present in the DOM`, () => {
+      renderRegistry();
+      // getByRole throws (not returns null) when the element is absent,
+      // so this assertion fails loudly if the family label drifts.
+      const btn = screen.getByRole("button", { name: tabLabel });
+      expect(btn).toBeTruthy();
+    });
+  }
+});
