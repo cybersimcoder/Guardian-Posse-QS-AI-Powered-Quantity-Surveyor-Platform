@@ -21,7 +21,7 @@
 import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
-import { CodeRegistry } from "../PsyChain";
+import { CodeRegistry, CODE_REGISTRY } from "../PsyChain";
 
 // ── Mock framer-motion ─────────────────────────────────────────────────────────
 // AnimatePresence with mode="wait" and motion.div both render as plain divs in
@@ -202,6 +202,25 @@ describe("CodeRegistry — state reset on unmount/remount (navigate-away-and-bac
     expect(screen.getByText(/CPT Procedure Codes/i)).toBeTruthy();
     expect(screen.getByText(/HCPCS Level II/i)).toBeTruthy();
   });
+});
+
+describe("CODE_REGISTRY — structural integrity (every family has ≥1 ICD-10, CPT, and HCPCS)", () => {
+  it("CODE_REGISTRY is non-empty", () => {
+    expect(CODE_REGISTRY.length).toBeGreaterThan(0);
+  });
+
+  for (const entry of CODE_REGISTRY) {
+    const label = entry.family;
+    it(`${label}: has at least one ICD-10 code`, () => {
+      expect(entry.icd10.length).toBeGreaterThan(0);
+    });
+    it(`${label}: has at least one CPT code`, () => {
+      expect(entry.cpt.length).toBeGreaterThan(0);
+    });
+    it(`${label}: has at least one HCPCS code`, () => {
+      expect(entry.hcpcs.length).toBeGreaterThan(0);
+    });
+  }
 });
 
 describe("CodeRegistry — all five family tabs render without error", () => {

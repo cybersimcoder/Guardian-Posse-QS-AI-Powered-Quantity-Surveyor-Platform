@@ -159,7 +159,7 @@ interface CodeEntry {
   chain: string;
 }
 
-const CODE_REGISTRY: CodeEntry[] = [
+export const CODE_REGISTRY: CodeEntry[] = [
   {
     family: "FAM-PSY · Psychology", color: PSY,
     icd10: [
