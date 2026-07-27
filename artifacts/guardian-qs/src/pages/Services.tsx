@@ -14,12 +14,12 @@ const indigo  = "#818cf8";
 const amber   = "#f59e0b";
 const crimson = "#ef4444";
 const emerald = "#34d399";
-const bg     = "#080b0d";
-const card   = "#0f1316";
-const cardDp = "#0a0d10";
-const border = "rgba(255,255,255,0.08)";
-const muted  = "rgba(255,255,255,0.55)";
-const text   = "rgba(255,255,255,0.92)";
+const bg     = "#04080e";
+const card   = "#0a0f18";
+const cardDp = "#070b14";
+const border = "rgba(255,255,255,0.14)";
+const muted  = "rgba(255,255,255,0.82)";
+const text   = "#ffffff";
 
 type ServiceId =
   | "platform"
@@ -632,7 +632,7 @@ function ServiceModal({
         </div>
 
         {/* intro */}
-        <p style={{ color: muted, fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
+        <p style={{ color: "rgba(255,255,255,0.88)", fontSize: 14, lineHeight: 1.75, marginBottom: 20 }}>
           {service.detail.intro}
         </p>
 
@@ -647,7 +647,7 @@ function ServiceModal({
               style={{ display: "flex", gap: 10, alignItems: "flex-start" }}
             >
               <CheckCircle2 size={14} style={{ color: service.accentColor, marginTop: 3, flexShrink: 0 }} />
-              <span style={{ color: muted, fontSize: 13.5, lineHeight: 1.55 }}>{b}</span>
+              <span style={{ color: "rgba(255,255,255,0.86)", fontSize: 13.5, lineHeight: 1.6 }}>{b}</span>
             </motion.li>
           ))}
         </ul>
@@ -656,8 +656,8 @@ function ServiceModal({
         {service.detail.note && (
           <div style={{
             padding: "12px 16px", borderRadius: 8,
-            background: "rgba(255,255,255,0.03)", border: `1px solid ${border}`,
-            fontSize: 12.5, color: muted, lineHeight: 1.6, marginBottom: 24,
+            background: `${service.accentColor}0a`, border: `1px solid ${service.accentColor}25`,
+            fontSize: 12.5, color: "rgba(255,255,255,0.72)", lineHeight: 1.65, marginBottom: 24,
             fontStyle: "italic",
           }}>
             {service.detail.note}
@@ -700,37 +700,38 @@ function ServiceCard({ service, index, onOpen }: { service: Service; index: numb
       onHoverEnd={() => setHovered(false)}
       onClick={onOpen}
       style={{
-        background: card, border: `1px solid ${hovered ? service.accentColor + "35" : border}`,
-        borderTop: `2px solid ${hovered ? service.accentColor + "70" : service.accentColor + "28"}`,
+        background: `linear-gradient(145deg, ${service.accentColor}12 0%, ${card} 55%, ${service.accentColor}07 100%)`,
+        border: `1px solid ${hovered ? service.accentColor + "65" : service.accentColor + "35"}`,
+        borderTop: `3px solid ${hovered ? service.accentColor + "90" : service.accentColor + "55"}`,
         borderRadius: 14, padding: "26px 24px 22px",
         cursor: "pointer", position: "relative", overflow: "hidden",
-        transition: "border-color 0.2s",
+        transition: "border-color 0.2s, box-shadow 0.2s",
+        boxShadow: hovered ? `0 0 28px ${service.accentColor}18` : "none",
       }}
     >
-      {/* glow */}
-      <motion.div
-        animate={{ opacity: hovered ? 1 : 0 }}
-        transition={{ duration: 0.3 }}
+      {/* ambient glow — always faint, brighter on hover */}
+      <div
         style={{
           position: "absolute", top: 0, left: 0, right: 0,
-          height: 120,
-          background: `radial-gradient(ellipse at 50% 0%, ${service.accentColor}14 0%, transparent 70%)`,
+          height: 140,
+          background: `radial-gradient(ellipse at 50% 0%, ${service.accentColor}${hovered ? "22" : "0e"} 0%, transparent 70%)`,
           pointerEvents: "none",
+          transition: "background 0.3s",
         }}
       />
 
       {/* tag + icon */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, position: "relative" }}>
         <div style={{
           fontSize: 9.5, fontFamily: "ui-monospace, monospace", letterSpacing: "0.18em",
-          color: service.accentColor, textTransform: "uppercase", opacity: 0.8,
+          color: service.accentColor, textTransform: "uppercase", fontWeight: 700,
         }}>
           {service.tag}
         </div>
         <div style={{
-          padding: 8, borderRadius: 9,
-          background: `${service.accentColor}10`,
-          border: `1px solid ${service.accentColor}20`,
+          padding: 9, borderRadius: 10,
+          background: `${service.accentColor}22`,
+          border: `1.5px solid ${service.accentColor}50`,
           color: service.accentColor,
         }}>
           <Icon size={16} />
@@ -742,33 +743,34 @@ function ServiceCard({ service, index, onOpen }: { service: Service; index: numb
         fontFamily: "'Cormorant Garamond', serif",
         fontSize: 22, fontWeight: 600,
         margin: "0 0 6px", lineHeight: 1.2, color: text,
+        position: "relative",
       }}>
         {service.headline}
       </h3>
-      <p style={{ color: muted, fontSize: 13, lineHeight: 1.55, margin: "0 0 18px" }}>
+      <p style={{ color: muted, fontSize: 13, lineHeight: 1.55, margin: "0 0 18px", position: "relative" }}>
         {service.subline}
       </p>
 
       {/* price */}
-      <div style={{ marginBottom: 18 }}>
+      <div style={{ marginBottom: 18, position: "relative" }}>
         <span style={{
           fontFamily: "'Cormorant Garamond', serif",
-          fontSize: 24, fontWeight: 700, color: service.accentColor,
+          fontSize: 26, fontWeight: 700, color: service.accentColor,
         }}>
           {service.price}
         </span>
-        <span style={{ fontSize: 12, color: muted, marginLeft: 8 }}>{service.priceSub}</span>
+        <span style={{ fontSize: 12, color: "rgba(255,255,255,0.72)", marginLeft: 8 }}>{service.priceSub}</span>
       </div>
 
       {/* pillars */}
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20, position: "relative" }}>
         {service.pillars.map(p => (
           <span key={p} style={{
-            padding: "2px 8px", borderRadius: 5,
-            border: `1px solid ${service.accentColor}20`,
-            background: `${service.accentColor}07`,
+            padding: "3px 9px", borderRadius: 6,
+            border: `1px solid ${service.accentColor}40`,
+            background: `${service.accentColor}14`,
             fontSize: 10.5, fontFamily: "ui-monospace, monospace",
-            color: service.accentColor, letterSpacing: "0.04em",
+            color: service.accentColor, letterSpacing: "0.04em", fontWeight: 600,
           }}>
             {p}
           </span>
@@ -777,11 +779,11 @@ function ServiceCard({ service, index, onOpen }: { service: Service; index: numb
 
       {/* detail link */}
       <motion.div
-        animate={{ x: hovered ? 4 : 0 }}
+        animate={{ x: hovered ? 5 : 0 }}
         transition={{ type: "spring", stiffness: 400, damping: 28 }}
         style={{
           display: "inline-flex", alignItems: "center", gap: 5,
-          fontSize: 12.5, color: service.accentColor, fontWeight: 600,
+          fontSize: 12.5, color: service.accentColor, fontWeight: 700, position: "relative",
         }}
       >
         See details <ArrowRight size={13} />
@@ -805,15 +807,16 @@ export default function Services() {
     <div style={{ background: bg, minHeight: "100vh", fontFamily: "'Raleway', system-ui, sans-serif", color: text }}>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Raleway:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" />
 
-      {/* top rule */}
-      <div style={{ height: 3, background: `linear-gradient(90deg, transparent 0%, ${teal} 30%, ${gold} 70%, transparent 100%)` }} />
+      {/* top rule — full spectrum */}
+      <div style={{ height: 4, background: `linear-gradient(90deg, ${violet} 0%, ${teal} 35%, ${gold} 65%, ${indigo} 100%)` }} />
 
-      {/* ambient glow */}
-      <div style={{ position: "absolute", top: 80, right: -100, width: 700, height: 440, background: `radial-gradient(ellipse, ${gold}09 0%, transparent 65%)`, pointerEvents: "none" }} />
-      <div style={{ position: "absolute", top: 340, left: -120, width: 560, height: 380, background: `radial-gradient(ellipse, ${teal}07 0%, transparent 65%)`, pointerEvents: "none" }} />
+      {/* ambient glows — stronger and more colorful */}
+      <div style={{ position: "absolute", top: 60, right: -80, width: 700, height: 480, background: `radial-gradient(ellipse, ${gold}14 0%, transparent 65%)`, pointerEvents: "none" }} />
+      <div style={{ position: "absolute", top: 300, left: -100, width: 580, height: 400, background: `radial-gradient(ellipse, ${teal}12 0%, transparent 65%)`, pointerEvents: "none" }} />
+      <div style={{ position: "absolute", top: 0, left: "30%", width: 600, height: 300, background: `radial-gradient(ellipse, ${violet}10 0%, transparent 65%)`, pointerEvents: "none" }} />
 
       {/* ── HERO ───────────────────────────────────────── */}
-      <section style={{ padding: "72px 28px 52px", maxWidth: 1100, margin: "0 auto" }}>
+      <section style={{ padding: "72px 28px 52px", maxWidth: 1100, margin: "0 auto", position: "relative" }}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -821,28 +824,25 @@ export default function Services() {
         >
           <div style={{
             display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 18,
-            padding: "4px 12px", borderRadius: 999,
-            border: `1px solid ${teal}30`, background: `${teal}0a`,
+            padding: "5px 14px", borderRadius: 999,
+            border: `1px solid ${teal}50`, background: `${teal}14`,
             fontSize: 10.5, fontFamily: "ui-monospace, monospace",
-            letterSpacing: "0.2em", color: teal, textTransform: "uppercase",
+            letterSpacing: "0.2em", color: teal, textTransform: "uppercase", fontWeight: 700,
           }}>
-            ● Services &amp; Pricing · Live Today
+            <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#ef4444", boxShadow: "0 0 8px #ef444480", display: "inline-block", flexShrink: 0 }} />
+            Services &amp; Pricing · Live Today
           </div>
 
           {/* DOE PSA callout */}
           <div style={{
-            display: "flex", alignItems: "flex-start", gap: 14, marginBottom: 28,
-            padding: "14px 18px", borderRadius: 12,
-            border: `1px solid ${teal}25`, background: `${teal}08`,
+            display: "flex", alignItems: "flex-start", gap: 14, marginBottom: 32,
+            padding: "16px 20px", borderRadius: 14,
+            border: `1px solid ${teal}40`, background: `linear-gradient(135deg, ${teal}12 0%, ${gold}08 100%)`,
           }}>
-            <span style={{
-              flexShrink: 0, marginTop: 2,
-              width: 8, height: 8, borderRadius: "50%",
-              background: "#ef4444", boxShadow: "0 0 8px #ef444480",
-              animation: "pulse 2s ease-in-out infinite",
-              display: "inline-block",
-            }} />
-            <p style={{ color: muted, fontSize: 13, lineHeight: 1.55, margin: 0 }}>
+            <div style={{ flexShrink: 0, marginTop: 2 }}>
+              <ShieldCheck size={18} style={{ color: teal }} />
+            </div>
+            <p style={{ color: muted, fontSize: 13.5, lineHeight: 1.6, margin: 0 }}>
               <span style={{ color: teal, fontWeight: 700 }}>DOE × Brown Federal Services × Guardian Posse — 15 services live.</span>{" "}
               MARSSIM/MARSAME Site Services, Project Controls Reporting, Nuclear Operations Management, and AI Onsite Business Ops now added.
               PCM<sup>RTOS</sup> nuclear governance entering DOE program offices — and now on-site.
@@ -851,30 +851,30 @@ export default function Services() {
 
           <h1 style={{
             fontFamily: "'Cormorant Garamond', serif",
-            fontSize: "clamp(36px, 5vw, 58px)", fontWeight: 700,
-            margin: "0 0 16px", lineHeight: 1.1, maxWidth: 760,
+            fontSize: "clamp(38px, 5vw, 62px)", fontWeight: 700,
+            margin: "0 0 18px", lineHeight: 1.05, maxWidth: 820,
           }}>
             What We Deliver.{" "}
-            <span style={{ color: gold }}>Right now.</span>
+            <span style={{ background: `linear-gradient(90deg, ${gold}, ${amber})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Right now.</span>
           </h1>
 
-          <p style={{ color: muted, fontSize: 16, lineHeight: 1.65, maxWidth: 600, margin: "0 0 32px" }}>
+          <p style={{ color: muted, fontSize: 16, lineHeight: 1.7, maxWidth: 620, margin: "0 0 36px" }}>
             No vaporware. No slide-deck features. 15 services — live, priced, and ready to
             engage. Built clause-by-clause from the standards that govern nuclear, federal, DOE, and
             industrial work. Every claim independently re-derived.
           </p>
 
-          {/* stats strip */}
-          <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
+          {/* stats strip — each with its own signature color */}
+          <div style={{ display: "flex", gap: 40, flexWrap: "wrap" }}>
             {[
-              { n: "15", label: "Services · live today" },
-              { n: "$1,597", label: "Platform · per month" },
-              { n: "4×", label: "AI agent consensus" },
-              { n: "110", label: "CMMC practices mapped" },
-            ].map(({ n, label }) => (
+              { n: "15",     label: "Services · live today",  c: teal   },
+              { n: "$1,597", label: "Platform · per month",    c: gold   },
+              { n: "4×",     label: "AI agent consensus",      c: violet },
+              { n: "110",    label: "CMMC practices mapped",   c: emerald},
+            ].map(({ n, label, c }) => (
               <div key={label}>
-                <div style={{ fontSize: 26, fontFamily: "'Cormorant Garamond', serif", fontWeight: 700, color: teal, lineHeight: 1 }}>{n}</div>
-                <div style={{ fontSize: 11, color: muted, marginTop: 3, fontFamily: "ui-monospace, monospace", letterSpacing: "0.06em" }}>{label}</div>
+                <div style={{ fontSize: 30, fontFamily: "'Cormorant Garamond', serif", fontWeight: 700, color: c, lineHeight: 1 }}>{n}</div>
+                <div style={{ fontSize: 11, color: "rgba(255,255,255,0.70)", marginTop: 4, fontFamily: "ui-monospace, monospace", letterSpacing: "0.06em" }}>{label}</div>
               </div>
             ))}
           </div>
@@ -906,15 +906,15 @@ export default function Services() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.7, duration: 0.5 }}
           style={{
-            background: `linear-gradient(135deg, rgba(0,200,160,0.06) 0%, ${card} 50%, rgba(212,168,67,0.04) 100%)`,
-            border: `1px solid ${border}`, borderRadius: 16,
+            background: `linear-gradient(135deg, ${teal}10 0%, ${card} 45%, ${gold}08 100%)`,
+            border: `1px solid ${teal}35`, borderRadius: 16,
             padding: "36px 32px",
           }}
         >
           <div style={{
             fontSize: 10, fontFamily: "ui-monospace, monospace",
-            letterSpacing: "0.2em", color: gold,
-            textTransform: "uppercase", marginBottom: 14,
+            letterSpacing: "0.2em", color: gold, fontWeight: 700,
+            textTransform: "uppercase", marginBottom: 18,
           }}>
             Quick compare — what's in each tier
           </div>
@@ -923,42 +923,51 @@ export default function Services() {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr>
-                  {["", "Platform $1,597/mo", "WL Essentials $15k/yr", "WL Enterprise $25k/yr", "Via BFS"].map((h, i) => (
+                  {[
+                    { label: "",                     col: null     },
+                    { label: "Platform $1,597/mo",   col: teal     },
+                    { label: "WL Essentials $15k/yr", col: gold     },
+                    { label: "WL Enterprise $25k/yr", col: violet   },
+                    { label: "Via BFS",               col: emerald  },
+                  ].map(({ label, col }, i) => (
                     <th key={i} style={{
                       textAlign: i === 0 ? "left" : "center",
-                      padding: "8px 12px", color: i === 0 ? muted : text,
-                      fontWeight: i === 0 ? 400 : 600,
+                      padding: "10px 12px",
+                      color: i === 0 ? "rgba(255,255,255,0.65)" : col ?? text,
+                      fontWeight: i === 0 ? 400 : 700,
                       fontFamily: i === 0 ? "inherit" : "'Cormorant Garamond', serif",
-                      fontSize: i === 0 ? 12 : 15,
-                      borderBottom: `1px solid ${border}`,
-                    }}>{h}</th>
+                      fontSize: i === 0 ? 12 : 16,
+                      borderBottom: `1px solid ${teal}25`,
+                    }}>{label}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {[
-                  ["Guardian QS platform", "✓", "✓ white-label", "✓ white-label", "✓"],
-                  ["SpiderClaw monitor", "✓", "✓", "✓", "✓"],
-                  ["VeriGate evidence chain", "✓", "✓", "✓", "✓"],
-                  ["PCM^RTOS governance", "✓", "✓", "✓", "✓"],
-                  ["Facility deployments", "1", "Up to 3", "Up to 15", "Custom"],
-                  ["OTComply SDK Bridge", "—", "—", "✓", "✓"],
-                  ["AIGoverner™ RTOS", "—", "✓ 6 mo", "✓ 12 mo", "✓"],
-                  ["White-label branding", "—", "✓", "✓", "BFS brand"],
-                  ["Priority support", "—", "—", "✓", "—"],
-                  ["Federal contracting vehicle", "—", "—", "—", "✓ via BFS"],
+                  ["Guardian QS platform",         "✓", "✓ white-label", "✓ white-label", "✓"],
+                  ["SpiderClaw monitor",            "✓", "✓", "✓", "✓"],
+                  ["VeriGate evidence chain",       "✓", "✓", "✓", "✓"],
+                  ["PCM^RTOS governance",           "✓", "✓", "✓", "✓"],
+                  ["Facility deployments",          "1", "Up to 3", "Up to 15", "Custom"],
+                  ["OTComply SDK Bridge",           "—", "—", "✓", "✓"],
+                  ["AIGoverner™ RTOS",              "—", "✓ 6 mo", "✓ 12 mo", "✓"],
+                  ["White-label branding",          "—", "✓", "✓", "BFS brand"],
+                  ["Priority support",              "—", "—", "✓", "—"],
+                  ["Federal contracting vehicle",   "—", "—", "—", "✓ via BFS"],
                 ].map(([feature, ...cells], ri) => (
-                  <tr key={ri}>
-                    <td style={{ padding: "9px 12px", color: muted, borderBottom: `1px solid ${border}`, fontSize: 13 }}>
+                  <tr key={ri} style={{ background: ri % 2 === 0 ? "rgba(255,255,255,0.015)" : "transparent" }}>
+                    <td style={{ padding: "10px 12px", color: "rgba(255,255,255,0.85)", borderBottom: `1px solid ${border}`, fontSize: 13 }}>
                       {feature}
                     </td>
                     {cells.map((c, ci) => (
                       <td key={ci} style={{
-                        padding: "9px 12px", textAlign: "center",
+                        padding: "10px 12px", textAlign: "center",
                         borderBottom: `1px solid ${border}`,
-                        color: c === "—" ? "rgba(255,255,255,0.2)" : c.startsWith("✓") ? teal : text,
+                        color: c === "—" ? "rgba(255,255,255,0.20)"
+                          : c.startsWith("✓") ? (ci === 0 ? teal : ci === 1 ? gold : ci === 2 ? violet : emerald)
+                          : text,
                         fontFamily: c === "—" ? "inherit" : "ui-monospace, monospace",
-                        fontSize: 12.5,
+                        fontSize: 13, fontWeight: c === "—" ? 400 : 600,
                       }}>
                         {c}
                       </td>
@@ -979,59 +988,67 @@ export default function Services() {
           transition={{ delay: 0.9, duration: 0.5 }}
           style={{
             textAlign: "center",
-            padding: "48px 32px",
-            background: `linear-gradient(135deg, ${card} 0%, ${bg} 100%)`,
-            border: `1px solid ${gold}25`, borderRadius: 18,
+            padding: "56px 32px",
+            background: `linear-gradient(135deg, ${violet}12 0%, ${card} 40%, ${teal}10 100%)`,
+            border: `1px solid ${violet}40`, borderRadius: 20,
+            position: "relative", overflow: "hidden",
           }}
         >
-          <div style={{ fontSize: 11, letterSpacing: "0.2em", color: gold, marginBottom: 12, fontFamily: "ui-monospace, monospace", textTransform: "uppercase" }}>
-            Not sure which tier fits?
-          </div>
-          <h2 style={{
-            fontFamily: "'Cormorant Garamond', serif",
-            fontSize: 36, fontWeight: 600, margin: "0 0 14px", lineHeight: 1.15,
-          }}>
-            Start with the live demo.
-          </h2>
-          <p style={{ color: muted, fontSize: 14, lineHeight: 1.65, maxWidth: 520, margin: "0 auto 28px" }}>
-            Full Guardian QS platform — no signup, no credit card. Walk through
-            verified MARSSIM surveys, the AI consensus layer, and the PCM^RTOS
-            audit chain on real fixtures.
-          </p>
-          <div style={{ display: "inline-flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
-            <a
-              href="/?demo=1"
-              style={{
-                display: "inline-flex", alignItems: "center", gap: 8,
-                padding: "12px 24px", borderRadius: 10,
-                background: teal, color: bg,
-                fontWeight: 700, fontSize: 14, textDecoration: "none",
-              }}
-            >
-              <Zap size={15} /> Launch Live Demo
-            </a>
-            <a
-              href="/?upgrade=1"
-              style={{
-                display: "inline-flex", alignItems: "center", gap: 8,
-                padding: "12px 24px", borderRadius: 10,
-                background: "transparent", border: `1px solid ${gold}40`,
-                color: gold, fontWeight: 600, fontSize: 14, textDecoration: "none",
-              }}
-            >
-              Subscribe — $1,597/mo <ArrowRight size={14} />
-            </a>
-            <a
-              href="/partners/whitelabel-program"
-              style={{
-                display: "inline-flex", alignItems: "center", gap: 8,
-                padding: "12px 24px", borderRadius: 10,
-                background: "transparent", border: `1px solid ${border}`,
-                color: muted, fontWeight: 600, fontSize: 14, textDecoration: "none",
-              }}
-            >
-              Partner program →
-            </a>
+          {/* ambient glow */}
+          <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse 70% 60% at 50% 50%, ${violet}12 0%, transparent 70%)`, pointerEvents: "none" }} />
+
+          <div style={{ position: "relative", zIndex: 1 }}>
+            <div style={{ fontSize: 11, letterSpacing: "0.2em", color: gold, marginBottom: 14, fontFamily: "ui-monospace, monospace", textTransform: "uppercase", fontWeight: 700 }}>
+              Not sure which tier fits?
+            </div>
+            <h2 style={{
+              fontFamily: "'Cormorant Garamond', serif",
+              fontSize: 40, fontWeight: 600, margin: "0 0 16px", lineHeight: 1.1, color: text,
+            }}>
+              Start with the{" "}
+              <span style={{ background: `linear-gradient(90deg, ${teal}, ${violet})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>live demo.</span>
+            </h2>
+            <p style={{ color: muted, fontSize: 15, lineHeight: 1.7, maxWidth: 540, margin: "0 auto 32px" }}>
+              Full Guardian QS platform — no signup, no credit card. Walk through
+              verified MARSSIM surveys, the AI consensus layer, and the PCM^RTOS
+              audit chain on real fixtures.
+            </p>
+            <div style={{ display: "inline-flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
+              <a
+                href="/?demo=1"
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: 8,
+                  padding: "13px 26px", borderRadius: 12,
+                  background: `linear-gradient(135deg, ${teal}, #00a882)`, color: "#04080e",
+                  fontWeight: 700, fontSize: 14, textDecoration: "none",
+                  boxShadow: `0 0 20px ${teal}35`,
+                }}
+              >
+                <Zap size={15} /> Launch Live Demo
+              </a>
+              <a
+                href="/?upgrade=1"
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: 8,
+                  padding: "13px 26px", borderRadius: 12,
+                  background: `${gold}18`, border: `1px solid ${gold}55`,
+                  color: gold, fontWeight: 600, fontSize: 14, textDecoration: "none",
+                }}
+              >
+                Subscribe — $1,597/mo <ArrowRight size={14} />
+              </a>
+              <a
+                href="/partners/whitelabel-program"
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: 8,
+                  padding: "13px 26px", borderRadius: 12,
+                  background: `${violet}14`, border: `1px solid ${violet}45`,
+                  color: violet, fontWeight: 600, fontSize: 14, textDecoration: "none",
+                }}
+              >
+                Partner program →
+              </a>
+            </div>
           </div>
         </motion.div>
       </section>

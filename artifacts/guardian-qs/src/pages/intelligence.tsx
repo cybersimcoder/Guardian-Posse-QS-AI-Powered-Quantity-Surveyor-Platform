@@ -12,10 +12,10 @@ const BLOG_COUNT = POSTS.length;
 const teal = "#00c8a0";
 const gold = "#d4a843";
 const bg = "#080b0d";
-const card = "#0f1316";
-const border = "rgba(255,255,255,0.08)";
-const muted = "rgba(255,255,255,0.55)";
-const text = "rgba(255,255,255,0.92)";
+const card = "#111618";
+const border = "rgba(255,255,255,0.13)";
+const muted = "rgba(255,255,255,0.80)";
+const text = "rgba(255,255,255,0.96)";
 
 // ── Headline counts (sourced from real fixtures elsewhere in the codebase) ──
 const STATS = [
@@ -253,14 +253,26 @@ export default function IntelligenceShowcase() {
   return (
     <div style={{ background: bg, minHeight: "100vh", color: text, fontFamily: "system-ui, -apple-system, sans-serif" }}>
       {/* ── Hero ───────────────────────────────────────────────────────── */}
-      <section style={{ padding: "64px 32px 40px", maxWidth: 1180, margin: "0 auto" }}>
+      <section style={{ position: "relative", overflow: "hidden", paddingBottom: 0 }}>
+        {/* Top spectrum bar */}
+        <div style={{
+          position: "absolute", top: 0, left: 0, right: 0, height: 3,
+          background: `linear-gradient(90deg, ${teal}, ${gold}, ${teal})`,
+        }} />
+        {/* Ambient radial glow behind the hero text */}
+        <div style={{
+          position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)",
+          width: 900, height: 400, pointerEvents: "none",
+          background: `radial-gradient(ellipse 70% 60% at 50% -10%, ${teal}1a 0%, transparent 65%)`,
+        }} />
+        <div style={{ position: "relative", zIndex: 1, padding: "72px 32px 44px", maxWidth: 1180, margin: "0 auto" }}>
         <div style={{
           display: "inline-flex", alignItems: "center", gap: 10,
           padding: "6px 14px", borderRadius: 999,
-          border: `1px solid ${gold}40`, background: `${gold}0c`,
+          border: `1px solid ${gold}55`, background: `${gold}12`,
           fontSize: 11, letterSpacing: "0.18em", color: gold, marginBottom: 28,
         }}>
-          <span style={{ width: 6, height: 6, borderRadius: 999, background: gold }} />
+          <span style={{ width: 6, height: 6, borderRadius: 999, background: gold, boxShadow: `0 0 8px ${gold}` }} />
           GUARDIAN POSSE™ · NUCLEAR D&D INTELLIGENCE LAYER
         </div>
 
@@ -318,6 +330,7 @@ export default function IntelligenceShowcase() {
             </div>
           ))}
         </div>
+        </div>{/* /inner hero wrapper */}
       </section>
 
       {/* ── Circular flow diagram ─────────────────────────────────────── */}

@@ -7,12 +7,12 @@ import {
 } from "lucide-react";
 
 /* ── brand tokens ─────────────────────────────────────────── */
-const bg      = "#070a0c";
-const card    = "#0d1014";
-const cardDp  = "#090c0f";
-const border  = "rgba(255,255,255,0.07)";
-const muted   = "rgba(255,255,255,0.50)";
-const text    = "rgba(255,255,255,0.91)";
+const bg      = "#04080e";
+const card    = "#0a0f18";
+const cardDp  = "#070b14";
+const border  = "rgba(255,255,255,0.13)";
+const muted   = "rgba(255,255,255,0.78)";
+const text    = "#ffffff";
 
 const CYAN    = "#00E5FF";
 const VIOLET  = "#a78bfa";
@@ -436,21 +436,26 @@ function ProductCard({ p, onClick }: { p: Product; onClick: () => void }) {
       onClick={onClick}
       className="group cursor-pointer rounded-2xl border transition-all duration-200 overflow-hidden"
       style={{
-        background: card,
-        borderColor: border,
+        background: `linear-gradient(145deg, ${p.accent}10 0%, ${card} 55%, ${p.accent}06 100%)`,
+        borderColor: p.accent + "40",
+        boxShadow: `0 0 0 0 ${p.accent}00`,
       }}
-      whileHover={{ borderColor: p.accent + "55", scale: 1.012 }}
+      whileHover={{
+        borderColor: p.accent + "80",
+        boxShadow: `0 0 28px ${p.accent}18`,
+        scale: 1.012,
+      }}
     >
-      {/* accent stripe */}
-      <div className="h-0.5 w-full" style={{ background: `linear-gradient(90deg, ${p.accent}, transparent)` }} />
+      {/* accent stripe — full gradient */}
+      <div className="h-[3px] w-full" style={{ background: `linear-gradient(90deg, ${p.accent}, ${p.accent}60, transparent)` }} />
 
       <div className="p-6">
         {/* header row */}
         <div className="flex items-start justify-between gap-4 mb-4">
           <div className="flex items-center gap-3">
             <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: p.accent + "18", border: `1px solid ${p.accent}40` }}
+              className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+              style={{ background: p.accent + "22", border: `1.5px solid ${p.accent}60` }}
             >
               <Icon className="w-5 h-5" style={{ color: p.accent }} />
             </div>
@@ -463,19 +468,19 @@ function ProductCard({ p, onClick }: { p: Product; onClick: () => void }) {
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 mt-1 shrink-0 opacity-30 group-hover:opacity-80 transition-opacity" style={{ color: p.accent }} />
+          <ChevronRight className="w-4 h-4 mt-1 shrink-0 opacity-40 group-hover:opacity-100 transition-opacity" style={{ color: p.accent }} />
         </div>
 
         {/* version pill */}
         <div
-          className="inline-block text-[10px] font-mono px-2 py-0.5 rounded-full mb-3"
-          style={{ background: p.accent + "14", color: p.accent, border: `1px solid ${p.accent}30` }}
+          className="inline-block text-[10px] font-mono px-2.5 py-1 rounded-full mb-3"
+          style={{ background: p.accent + "20", color: p.accent, border: `1px solid ${p.accent}50` }}
         >
           {p.version}
         </div>
 
         {/* tagline */}
-        <div className="text-sm font-semibold mb-2" style={{ color: text }}>
+        <div className="text-sm font-bold mb-2" style={{ color: text }}>
           {p.tagline}
         </div>
 
@@ -485,27 +490,33 @@ function ProductCard({ p, onClick }: { p: Product; onClick: () => void }) {
         </div>
 
         {/* specs grid */}
-        <div className="space-y-1.5 mb-4">
+        <div className="space-y-2 mb-4">
           {p.specs.slice(0, 3).map(s => (
-            <div key={s.label} className="flex gap-2 text-xs">
-              <span className="shrink-0 font-mono font-bold" style={{ color: p.accent, minWidth: 80 }}>{s.label}</span>
-              <span style={{ color: muted }}>{s.value}</span>
+            <div key={s.label} className="flex gap-2 text-xs items-start">
+              <span className="shrink-0 font-mono font-bold" style={{ color: p.accent, minWidth: 84 }}>{s.label}</span>
+              <span style={{ color: "rgba(255,255,255,0.90)" }}>{s.value}</span>
             </div>
           ))}
         </div>
 
         {/* badge */}
         {p.badge && (
-          <div className="text-[10px] font-mono px-2 py-0.5 rounded border inline-block mt-1" style={{ color: p.accent, borderColor: p.accent + "30", background: p.accent + "0a" }}>
+          <div
+            className="text-[10px] font-mono px-2.5 py-1 rounded-lg border inline-block mt-1"
+            style={{ color: p.accent, borderColor: p.accent + "45", background: p.accent + "12" }}
+          >
             {p.badge}
           </div>
         )}
       </div>
 
       {/* CTA footer */}
-      <div className="px-6 py-3 border-t flex items-center justify-between" style={{ borderColor: border, background: cardDp }}>
-        <span className="text-xs font-semibold" style={{ color: p.accent }}>{p.ctaLabel}</span>
-        <ArrowRight className="w-3.5 h-3.5" style={{ color: p.accent }} />
+      <div
+        className="px-6 py-3 border-t flex items-center justify-between"
+        style={{ borderColor: p.accent + "30", background: `linear-gradient(90deg, ${p.accent}10, transparent)` }}
+      >
+        <span className="text-xs font-bold" style={{ color: p.accent }}>{p.ctaLabel}</span>
+        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" style={{ color: p.accent }} />
       </div>
     </motion.div>
   );
@@ -636,27 +647,34 @@ export default function Products() {
     <div className="min-h-screen" style={{ background: bg, color: text }}>
 
       {/* ── hero ──────────────────────────────────────────── */}
-      <div className="relative overflow-hidden border-b" style={{ borderColor: border }}>
-        {/* background grid */}
+      <div className="relative overflow-hidden border-b" style={{ borderColor: CYAN + "25" }}>
+        {/* rich layered background */}
+        <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse 80% 60% at 50% -10%, ${VIOLET}18 0%, transparent 65%)` }} />
+        <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse 50% 40% at 0% 100%, ${TEAL}10 0%, transparent 60%)` }} />
+        <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse 40% 40% at 100% 80%, ${INDIGO}10 0%, transparent 60%)` }} />
+        {/* dot grid */}
         <div
-          className="absolute inset-0 opacity-[0.035]"
+          className="absolute inset-0 opacity-[0.06]"
           style={{
-            backgroundImage: "linear-gradient(rgba(0,229,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,1) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
+            backgroundImage: `radial-gradient(circle, ${CYAN} 1px, transparent 1px)`,
+            backgroundSize: "36px 36px",
           }}
         />
+        {/* top accent bar */}
+        <div className="h-[3px] w-full absolute top-0" style={{ background: `linear-gradient(90deg, ${VIOLET}, ${CYAN}, ${TEAL}, ${GOLD})` }} />
+
         <div className="relative z-10 max-w-6xl mx-auto px-6 py-20 text-center">
           <div
             className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-mono font-bold uppercase tracking-widest mb-6 border"
-            style={{ background: CYAN + "10", borderColor: CYAN + "40", color: CYAN }}
+            style={{ background: VIOLET + "20", borderColor: VIOLET + "60", color: VIOLET }}
           >
-            <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: CYAN }} />
+            <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: VIOLET }} />
             Guardian Posse™ Products
           </div>
 
-          <h1 className="font-display font-black text-5xl md:text-6xl leading-none tracking-tight mb-4">
+          <h1 className="font-display font-black text-5xl md:text-6xl leading-none tracking-tight mb-5">
             <span style={{ color: text }}>The GP</span>{" "}
-            <span style={{ color: CYAN }}>Product Suite</span>
+            <span style={{ background: `linear-gradient(90deg, ${CYAN}, ${VIOLET})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Product Suite</span>
           </h1>
           <p className="text-lg max-w-2xl mx-auto leading-relaxed" style={{ color: muted }}>
             Six governed products. Three SDKs. One cryptographic chain that seals every action across
@@ -664,16 +682,16 @@ export default function Products() {
           </p>
 
           {/* stat row */}
-          <div className="flex flex-wrap justify-center gap-6 mt-10">
+          <div className="flex flex-wrap justify-center gap-8 mt-12">
             {[
-              { v: "600+", l: "Inventions Filed" },
-              { v: "90+",  l: "Patent Families" },
-              { v: "110",  l: "CMMC L2 Practices" },
-              { v: "10",   l: "Products & SDKs" },
+              { v: "600+", l: "Inventions Filed",    c: CYAN    },
+              { v: "90+",  l: "Patent Families",      c: VIOLET  },
+              { v: "110",  l: "CMMC L2 Practices",    c: EMERALD },
+              { v: "10",   l: "Products & SDKs",      c: GOLD    },
             ].map(s => (
-              <div key={s.l} className="text-center">
-                <div className="font-display font-black text-3xl" style={{ color: CYAN }}>{s.v}</div>
-                <div className="text-xs font-mono mt-0.5" style={{ color: muted }}>{s.l}</div>
+              <div key={s.l} className="text-center px-4">
+                <div className="font-display font-black text-4xl" style={{ color: s.c }}>{s.v}</div>
+                <div className="text-xs font-mono mt-1 uppercase tracking-wider" style={{ color: muted }}>{s.l}</div>
               </div>
             ))}
           </div>
@@ -681,7 +699,7 @@ export default function Products() {
       </div>
 
       {/* ── filter bar ────────────────────────────────────── */}
-      <div className="sticky top-0 z-30 border-b" style={{ background: bg + "ee", borderColor: border, backdropFilter: "blur(12px)" }}>
+      <div className="sticky top-0 z-30 border-b" style={{ background: bg + "f0", borderColor: CYAN + "20", backdropFilter: "blur(14px)" }}>
         <div className="max-w-6xl mx-auto px-6 py-3 flex gap-2 overflow-x-auto scrollbar-none">
           {FILTERS.map(f => (
             <button
@@ -690,8 +708,8 @@ export default function Products() {
               className="shrink-0 px-4 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider border transition-all duration-200"
               style={
                 activeFilter === f.key
-                  ? { background: CYAN + "20", borderColor: CYAN + "60", color: CYAN }
-                  : { background: "transparent", borderColor: border, color: muted }
+                  ? { background: VIOLET + "28", borderColor: VIOLET + "70", color: VIOLET, boxShadow: `0 0 12px ${VIOLET}22` }
+                  : { background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.15)", color: muted }
               }
             >
               {f.label}
@@ -722,30 +740,43 @@ export default function Products() {
       </div>
 
       {/* ── bottom CTA strip ──────────────────────────────── */}
-      <div className="border-t" style={{ borderColor: border }}>
-        <div className="max-w-6xl mx-auto px-6 py-16 text-center">
-          <div className="font-display font-black text-3xl mb-3" style={{ color: text }}>
-            Ready to deploy the full stack?
-          </div>
-          <p className="text-sm mb-8 max-w-xl mx-auto" style={{ color: muted }}>
-            Every product in the Guardian Posse suite ships under your brand via the White Label Program —
-            nuclear operators, federal integrators, and defense contractors welcome.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <a
-              href="/partners/whitelabel-program"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all duration-200"
-              style={{ background: CYAN, color: "#070a0c" }}
+      <div className="border-t" style={{ borderColor: CYAN + "25" }}>
+        <div
+          className="max-w-6xl mx-auto px-6 py-16 text-center relative overflow-hidden"
+        >
+          {/* ambient glow */}
+          <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse 70% 60% at 50% 50%, ${VIOLET}12 0%, transparent 70%)` }} />
+          <div className="relative z-10">
+            <div
+              className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-mono font-bold uppercase tracking-widest mb-5 border"
+              style={{ background: GOLD + "18", borderColor: GOLD + "50", color: GOLD }}
             >
-              White Label Program <ArrowRight className="w-4 h-4" />
-            </a>
-            <a
-              href="/services"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm border transition-all duration-200"
-              style={{ borderColor: CYAN + "40", color: CYAN, background: CYAN + "0a" }}
-            >
-              Services & Pricing <ExternalLink className="w-4 h-4" />
-            </a>
+              White Label Program
+            </div>
+            <div className="font-display font-black text-4xl mb-4" style={{ color: text }}>
+              Deploy the full stack{" "}
+              <span style={{ color: CYAN }}>under your brand</span>
+            </div>
+            <p className="text-base mb-10 max-w-xl mx-auto leading-relaxed" style={{ color: muted }}>
+              Every product in the Guardian Posse suite ships under your brand via the White Label Program —
+              nuclear operators, federal integrators, and defense contractors welcome.
+            </p>
+            <div className="flex flex-wrap justify-center gap-4">
+              <a
+                href="/partners/whitelabel-program"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm transition-all duration-200"
+                style={{ background: `linear-gradient(135deg, ${VIOLET}, ${INDIGO})`, color: "#ffffff", boxShadow: `0 0 20px ${VIOLET}40` }}
+              >
+                White Label Program <ArrowRight className="w-4 h-4" />
+              </a>
+              <a
+                href="/services"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm border transition-all duration-200"
+                style={{ borderColor: CYAN + "55", color: CYAN, background: CYAN + "12" }}
+              >
+                Services & Pricing <ExternalLink className="w-4 h-4" />
+              </a>
+            </div>
           </div>
         </div>
       </div>
