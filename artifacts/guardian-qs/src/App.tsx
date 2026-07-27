@@ -147,6 +147,7 @@ import CgmChain from "@/pages/CgmChain";
 import BciChain from "@/pages/BciChain";
 import PsyChain from "@/pages/PsyChain";
 import SfxChain from "@/pages/SfxChain";
+import EhrChain from "@/pages/EhrChain";
 import RxChain from "@/pages/RxChain";
 import MedicalBreakthroughs from "@/pages/MedicalBreakthroughs";
 import CrmPatentChain from "@/pages/CrmPatentChain";
@@ -567,6 +568,7 @@ function GatedRouter() {
             <Route path="/bci-chain" component={BciChain} />
             <Route path="/psy-chain" component={PsyChain} />
             <Route path="/sfx-chain" component={SfxChain} />
+            <Route path="/ehr-chain" component={EhrChain} />
             <Route path="/rx-chain" component={RxChain} />
             <Route path="/medical-breakthroughs" component={MedicalBreakthroughs} />
             <Route path="/mint-networking" component={MintNetworking} />
