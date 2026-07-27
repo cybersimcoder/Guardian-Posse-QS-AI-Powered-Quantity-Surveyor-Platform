@@ -187,7 +187,7 @@ export const CODE_REGISTRY: CodeEntry[] = [
     chain: "PSYDIA-CR → PSYASS-CR → PSYREV-CR → PSYBIL-CR → PSYMRR-CR",
   },
   {
-    family: "FAM-CIED · Pacemaker", color: ROS,
+    family: "FAM-CIED · Pacemaker", color: "#e11d48",
     icd10: [
       { code: "Z45.010", desc: "Encounter: checking cardiac pacemaker battery" },
       { code: "Z45.018", desc: "Encounter: adjustment of cardiac pacemaker" },
@@ -208,7 +208,7 @@ export const CODE_REGISTRY: CodeEntry[] = [
     chain: "CIEDTB-CR + CIEDEC-CR binds to CPT 93288 session receipt",
   },
   {
-    family: "FAM-CGM · Closed-Loop Glucose", color: EME,
+    family: "FAM-CGM · Closed-Loop Glucose", color: "#9333ea",
     icd10: [
       { code: "E11.649", desc: "Type 2 DM with hypoglycemia, without coma" },
       { code: "E10.65",  desc: "Type 1 DM with hyperglycemia" },
