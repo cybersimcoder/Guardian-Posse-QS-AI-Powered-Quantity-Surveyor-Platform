@@ -113,4 +113,5 @@
 - [FAM-DOB Deferred Offline Build](fam-dob-deferred-offline-build.md) — GP-#1105–#1114 complete; DOBSC/DOBF are the space-constrained deferred-tarball inventions; all 10 in harness + sc-pi-deploy.ts.
 - [FAM-CIED Cardiac Implantable Electronic Device Security Chain](fam-cied-cardiac-chain.md) — GP-#1288–#1297; pacemaker telemetry attestation; next free GP-#1298.
 - [FAM-CGM Closed-Loop Glucose/Insulin Chain](fam-cgm-closed-loop-glucose.md) — GP-#1298–#1307; CGMCA-CR is first closed-loop command derivation receipt; next free GP-#1308.
-- [FAM-BCI Brain-Computer Interface Security Chain](fam-bci-neural-implant.md) — GP-#1308–#1317; BCISC-CR hardware interlock + BCIAI-CR AI Medical Decision Receipt; next free GP-#1318.
+- [FAM-PSY Psychology Medical Code Attestation Chain](fam-psy-psychology-codes.md) — GP-#1318–#1327; PSYDIA-CR binds DSM-5→ICD-10; PSYREV-CR mandatory clinician gate; medical code registry for CIED/CGM/BCI/PSY; next free GP-#1328.
+- [FAM-BCI Brain-Computer Interface Security Chain](fam-bci-neural-implant.md) — GP-#1308–#1317; BCISC-CR hardware interlock + BCIAI-CR AI Medical Decision Receipt; next free GP-#1318 (consumed by FAM-PSY).

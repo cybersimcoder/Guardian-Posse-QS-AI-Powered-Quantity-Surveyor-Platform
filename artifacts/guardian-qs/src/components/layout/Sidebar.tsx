@@ -431,6 +431,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "FAM-CIED · Pacemaker Chain",    path: "/cied-chain", icon: Heart },
         { name: "FAM-CGM · Closed-Loop Glucose", path: "/cgm-chain",  icon: Activity },
         { name: "FAM-BCI · Neural Implants",     path: "/bci-chain",  icon: Cpu },
+        { name: "FAM-PSY · Psychology Codes",    path: "/psy-chain",  icon: Brain },
       ],
     },
     {
