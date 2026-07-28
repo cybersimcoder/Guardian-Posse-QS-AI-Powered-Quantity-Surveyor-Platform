@@ -277,6 +277,94 @@ human tester completes the checklist.
 
 ---
 
+## Raspberry Pi production smoke-test framework added — 2026-07-28
+
+Two new files close the real-hardware testing gap that has been marked PENDING
+since the original static analysis pass.
+
+### Files added
+
+| File | Purpose |
+|------|---------|
+| `scripts/spiderclaw-pi/smoke-test.sh` | Runs **on the Pi** after install; validates all 12 check areas |
+| `scripts/spiderclaw-pi/SMOKE_TEST_RUNBOOK.md` | Step-by-step human runbook for 2-Pi production sign-off |
+
+### What smoke-test.sh validates
+
+The script runs 12 numbered sections covering every install phase:
+
+| Section | Checks |
+|---------|--------|
+| 1 — Site Lace receipts | SCSL-CR arch matches kernel; model recorded in receipt; STATUS=READY |
+| 2 — Dependencies | Node ≥ 20; PostgreSQL active; Ollama responding; nginx active; spiderclaw systemd active |
+| 3 — Offline model | Expected model present in `ollama list` |
+| 4 — SCGN key material | Private key (600), public key, genesis bundle, `.env.keys` (600), governance key (600); genesis hostname matches running node |
+| 5 — .env integrity | AI_PROVIDER_DEFAULT=local; ENCLAVE_OFFLINE=1; NODE_ENV=production; DATABASE_URL present; file mode 600 |
+| 6 — Web apps (nginx) | HTTP 200 on `/`, `/guardianposse-grid/`, `/nuclear/`; nginx config syntax valid |
+| 7 — SpiderClaw API | `/health` HTTP 200; `/api/spiderclaw/field/status` returns JSON with `model`, `keyStatus`, `bootPhase` |
+| 8 — AI inference | Ollama generates a response for the installed model (skippable with `--no-inference`) |
+| 9 — Egress guard | ENCLAVE_OFFLINE=1 in .env; `/api/enclave/posture` confirms `default-deny` |
+| 10 — Database | `pg_isready` against the exact host:port in DATABASE_URL |
+| 11 — Source audit | Isabelle harness `--skip-proofs` PASSED |
+| 12 — Auto-start | spiderclaw, nginx, ollama all `systemctl is-enabled` |
+
+**Exit codes:** 0 = all pass; 1 = one or more failures.
+**Flags:** `--no-inference`, `--no-egress`, `--json` (writes `/tmp/sc-smoke-<ts>.json`), `--api-only`, `--quiet`.
+
+### What the runbook covers
+
+Nine steps from build machine through real-hardware sign-off:
+
+1. Pre-flight checklist (build machine)
+2. Build the app bundle (`bundle-app.sh`)
+3. Copy bundle + scripts to both Pis via `scp`
+4. Install on Pi 1 with per-phase result table
+5. Install on Pi 2 with per-phase result table
+6. Run `smoke-test.sh` on both Pis — 33-check result table per node
+7. Reboot test (auto-start verification)
+8. Key isolation check (genesis hostnames must differ between nodes)
+9. Offline air-gap test (ethernet disconnected, full offline operation confirmed)
++ Optional Step 9: Full Isabelle proof gates → OPHV-CR receipt
+
+Final sign-off table captures: board serial, hostname, IP, RAM, model, genesis
+key fingerprint, install date/time, smoke test pass count, and tester sign-off.
+
+### Real-hardware Pi test results
+
+> **Status as of 2026-07-28: framework complete — hardware runs PENDING.**
+> Fill in the tables below once tests are run on physical Pi hardware.
+
+#### Pi 1
+
+| # | Checklist item | Status | Notes |
+|---|----------------|--------|-------|
+| 1 | `install.sh` runs to completion | PENDING | — |
+| 2 | `smoke-test.sh` passes (all sections) | PENDING | — |
+| 3 | Reboot — SpiderClaw auto-starts | PENDING | — |
+| 4 | Offline air-gap — full operation without ethernet | PENDING | — |
+| 5 | Key isolation — genesis hostname unique to this node | PENDING | — |
+| 6 | Isabelle OPHV-CR receipt obtained | PENDING | Optional |
+
+**Smoke test totals: ___ PASS / ___ FAIL / ___ SKIP**
+
+#### Pi 2
+
+| # | Checklist item | Status | Notes |
+|---|----------------|--------|-------|
+| 1 | `install.sh` runs to completion | PENDING | — |
+| 2 | `smoke-test.sh` passes (all sections) | PENDING | — |
+| 3 | Reboot — SpiderClaw auto-starts | PENDING | — |
+| 4 | Offline air-gap — full operation without ethernet | PENDING | — |
+| 5 | Key isolation — genesis hostname unique to this node | PENDING | — |
+| 6 | Isabelle OPHV-CR receipt obtained | PENDING | Optional |
+
+**Smoke test totals: ___ PASS / ___ FAIL / ___ SKIP**
+
+Update these rows with real results once physical hardware has been tested.
+Record the JSON report path (`/tmp/sc-smoke-<ts>.json`) alongside each entry.
+
+---
+
 ## Automated idempotency test added — 2026-07-05
 
 `scripts/offline/test-install-idempotent.sh` was added to give automated
