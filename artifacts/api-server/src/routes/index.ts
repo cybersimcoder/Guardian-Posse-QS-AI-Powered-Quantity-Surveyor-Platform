@@ -514,6 +514,8 @@ import authentiaadSectionsRouter from "./authentiaad-sections.js";
 router.use(authentiaadSectionsRouter);
 import authentiaadCalibrationRouter from "./authentiaad-calibration.js";
 router.use(authentiaadCalibrationRouter);
+import kojieHubRouter from "./kojie-hub.js";
+router.use(kojieHubRouter);
 
 // ── SpiderClaw Local AI Inventions #6–#10 ─────────────────────────────────────
 // #10 RAG · #9 Model Shootout · #8 Scheduled Jobs · #7 Relay Chat · #6 Context Meter

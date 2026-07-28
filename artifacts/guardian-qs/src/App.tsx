@@ -154,6 +154,7 @@ import SfxChain from "@/pages/SfxChain";
 import EhrChain from "@/pages/EhrChain";
 import RxChain from "@/pages/RxChain";
 import MedicalBreakthroughs from "@/pages/MedicalBreakthroughs";
+import KojieHub from "@/pages/KojieHub";
 import CrmPatentChain from "@/pages/CrmPatentChain";
 import SalesAi from "@/pages/SalesAi";
 import DroneCommandHub from "@/pages/DroneCommandHub";
@@ -579,6 +580,7 @@ function GatedRouter() {
             <Route path="/ehr-chain" component={EhrChain} />
             <Route path="/rx-chain" component={RxChain} />
             <Route path="/medical-breakthroughs" component={MedicalBreakthroughs} />
+            <Route path="/kojie" component={KojieHub} />
             <Route path="/mint-networking" component={MintNetworking} />
             <Route path="/pcm-friend-chain" component={PcmFriendChain} />
             <Route path="/crm-patent-chain" component={CrmPatentChain} />

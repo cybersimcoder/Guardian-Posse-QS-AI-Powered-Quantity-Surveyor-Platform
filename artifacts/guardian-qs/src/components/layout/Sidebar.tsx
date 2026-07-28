@@ -382,6 +382,19 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   };
 
   const globalNavGroups: NavGroup[] = [
+    ...(["cpweaeo@gmail.com","kojie@kojie.works","kojie@guardianposse.com"].includes((userEmail ?? "").toLowerCase()) ? [{
+      label: "⌘ Kojie Command",
+      color: "amber" as GroupColor,
+      items: [
+        { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
+        { name: "PCM Testbed",            path: "/neurpac-testbed",            icon: FlaskConical },
+        { name: "SpiderClaw V2",          path: "/spiderclaw-v2",              icon: Shield },
+        { name: "Pi Telemetry Mesh",      path: "/pi-telemetry",               icon: Cpu },
+        { name: "Compliance Command",     path: "/spiderclaw-compliance-portal", icon: ShieldCheck },
+        { name: "Sovereign Messenger",    path: "/sovereign-messenger-service",icon: Lock },
+        { name: "Automations",            path: "/automations",                icon: Zap },
+      ],
+    }] : []),
     {
       // Schedules are the primary source-of-truth document for every project.
       // Keep these tools surfaced above everything else in the outer menu.

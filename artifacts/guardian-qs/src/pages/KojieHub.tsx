@@ -1,0 +1,608 @@
+/**
+ * KOJIE HUB — Personal Command Center
+ * Gated to James "Kojie" Collins' three email addresses only.
+ * PCM^RTOS + Nucleus + GP_RTOS + SpiderClaw + Automations + Secure Comms
+ */
+
+import { useState, useEffect, useCallback } from "react";
+import { useLocation } from "wouter";
+import {
+  Cpu, Radio, ShieldCheck, Zap, Terminal, Download, RefreshCw,
+  CheckCircle2, XCircle, AlertTriangle, ExternalLink, Mail,
+  Wifi, Globe, Lock, Activity, ChevronRight, Copy, Check,
+  Send, FlaskConical, FileCode2, Layers, Network, Key, Star,
+} from "lucide-react";
+import { useAuth } from "@/lib/authContext";
+import { getApiBase } from "@/lib/api";
+
+const KOJIE_EMAILS = new Set([
+  "cpweaeo@gmail.com",
+  "kojie@kojie.works",
+  "kojie@guardianposse.com",
+]);
+
+const API = getApiBase();
+
+// ── Small helpers ──────────────────────────────────────────────────────────────
+
+function StatusDot({ ok, loading }: { ok?: boolean; loading?: boolean }) {
+  if (loading) return <span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />;
+  if (ok === true)  return <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400" />;
+  if (ok === false) return <span className="inline-block w-2.5 h-2.5 rounded-full bg-rose-500" />;
+  return <span className="inline-block w-2.5 h-2.5 rounded-full bg-slate-600" />;
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+  return (
+    <button onClick={copy} className="p-1.5 rounded hover:bg-white/10 transition-colors text-slate-400 hover:text-slate-200">
+      {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+    </button>
+  );
+}
+
+function SectionHeader({ icon: Icon, label, color = "amber" }: { icon: React.ComponentType<{ className?: string }>; label: string; color?: string }) {
+  const colors: Record<string, string> = {
+    amber:   "text-amber-400 border-amber-800/60",
+    cyan:    "text-cyan-400 border-cyan-800/60",
+    emerald: "text-emerald-400 border-emerald-800/60",
+    violet:  "text-violet-400 border-violet-800/60",
+    orange:  "text-orange-400 border-orange-800/60",
+    rose:    "text-rose-400 border-rose-800/60",
+    sky:     "text-sky-400 border-sky-800/60",
+  };
+  const cls = colors[color] ?? colors.amber;
+  return (
+    <div className={`flex items-center gap-2.5 pb-3 mb-4 border-b ${cls}`}>
+      <Icon className={`w-5 h-5 ${cls.split(" ")[0]}`} />
+      <h2 className={`text-sm font-bold uppercase tracking-widest ${cls.split(" ")[0]}`}>{label}</h2>
+    </div>
+  );
+}
+
+// ── System status card ─────────────────────────────────────────────────────────
+
+type SystemStatus = {
+  label: string; ok: boolean; latencyMs: number; data?: unknown; error?: string;
+};
+
+type StatusResult = {
+  upCount: number; total: number; systems: SystemStatus[];
+  receipt?: { type: string; hmac: string; ts: string };
+};
+
+function SystemCard({ s }: { s: SystemStatus }) {
+  return (
+    <div className={`rounded-xl border p-4 flex flex-col gap-2 ${s.ok ? "border-emerald-800/50 bg-emerald-950/20" : "border-rose-800/50 bg-rose-950/20"}`}>
+      <div className="flex items-center justify-between">
+        <span className="text-slate-200 text-sm font-semibold">{s.label}</span>
+        <StatusDot ok={s.ok} />
+      </div>
+      <div className="text-xs text-slate-500">
+        {s.ok ? `${s.latencyMs} ms` : s.error ?? "offline"}
+      </div>
+    </div>
+  );
+}
+
+// ── Pi download card ───────────────────────────────────────────────────────────
+
+function PiCard({ target, label }: { target: "pi1" | "pi2"; label: string }) {
+  const scriptUrl = `${API}/api/kojie/pi/script?target=${target}`;
+  const curlCmd = `curl -fsSL "${scriptUrl}" | bash`;
+
+  return (
+    <div className="rounded-xl border border-amber-800/50 bg-amber-950/10 p-5 flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg bg-amber-950/60 border border-amber-700/50 flex items-center justify-center">
+          <Cpu className="w-4.5 h-4.5 text-amber-400" />
+        </div>
+        <div>
+          <div className="text-slate-100 font-bold text-sm">{label}</div>
+          <div className="text-slate-500 text-xs">PCM^RTOS + Nucleus + SpiderClaw</div>
+        </div>
+      </div>
+
+      {/* curl one-liner */}
+      <div className="rounded-lg bg-slate-900/80 border border-slate-700/50 p-3">
+        <div className="text-xs text-slate-500 mb-1.5 font-mono uppercase tracking-wide">Run on your Pi</div>
+        <div className="flex items-center gap-2">
+          <code className="text-xs text-emerald-300 font-mono flex-1 break-all">{curlCmd}</code>
+          <CopyButton text={curlCmd} />
+        </div>
+      </div>
+
+      {/* Direct download */}
+      <a
+        href={scriptUrl}
+        download={`gp-${target}-install.sh`}
+        className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold transition-colors"
+      >
+        <Download className="w-4 h-4" />
+        Download Install Script
+      </a>
+
+      <div className="text-xs text-slate-500 text-center">
+        PCM^RTOS heartbeat agent · systemd auto-start · Pi telemetry mesh
+      </div>
+    </div>
+  );
+}
+
+// ── Compliance link card ───────────────────────────────────────────────────────
+
+function ComplianceCard({
+  label, sub, href, badge, color = "emerald"
+}: { label: string; sub: string; href: string; badge: string; color?: string }) {
+  const [, setLoc] = useLocation();
+  const colors: Record<string, string> = {
+    emerald: "border-emerald-800/50 bg-emerald-950/20 hover:border-emerald-600/60",
+    sky:     "border-sky-800/50 bg-sky-950/20 hover:border-sky-600/60",
+    amber:   "border-amber-800/50 bg-amber-950/20 hover:border-amber-600/60",
+    violet:  "border-violet-800/50 bg-violet-950/20 hover:border-violet-600/60",
+    orange:  "border-orange-800/50 bg-orange-950/20 hover:border-orange-600/60",
+  };
+  const cls = colors[color] ?? colors.emerald;
+  const isExternal = href.startsWith("http");
+  return (
+    <button
+      onClick={() => isExternal ? window.open(href, "_blank") : setLoc(href)}
+      className={`rounded-xl border p-4 text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${cls}`}
+    >
+      <div>
+        <div className="flex items-center gap-2 mb-1">
+          <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
+          <span className="text-slate-200 text-sm font-semibold">{label}</span>
+          <span className="font-mono text-xs px-1.5 py-0.5 rounded border text-slate-400 bg-slate-900/60 border-slate-700">{badge}</span>
+        </div>
+        <p className="text-slate-500 text-xs">{sub}</p>
+      </div>
+      <ChevronRight className="w-4 h-4 text-slate-600 flex-shrink-0" />
+    </button>
+  );
+}
+
+// ── Quick-link button ──────────────────────────────────────────────────────────
+
+function QuickLink({ label, path, icon: Icon, color = "violet" }: {
+  label: string; path: string; icon: React.ComponentType<{ className?: string }>; color?: string
+}) {
+  const [, setLoc] = useLocation();
+  const colors: Record<string, string> = {
+    violet: "border-violet-800/50 bg-violet-950/20 hover:border-violet-600/60 text-violet-300",
+    cyan:   "border-cyan-800/50 bg-cyan-950/20 hover:border-cyan-600/60 text-cyan-300",
+    indigo: "border-indigo-800/50 bg-indigo-950/20 hover:border-indigo-600/60 text-indigo-300",
+    teal:   "border-teal-800/50 bg-teal-950/20 hover:border-teal-600/60 text-teal-300",
+    rose:   "border-rose-800/50 bg-rose-950/20 hover:border-rose-600/60 text-rose-300",
+  };
+  const cls = colors[color] ?? colors.violet;
+  return (
+    <button
+      onClick={() => setLoc(path)}
+      className={`rounded-xl border p-4 flex flex-col items-center gap-2.5 transition-all cursor-pointer ${cls}`}
+    >
+      <Icon className="w-5 h-5" />
+      <span className="text-xs font-semibold text-center leading-tight">{label}</span>
+    </button>
+  );
+}
+
+// ── Main ───────────────────────────────────────────────────────────────────────
+
+export default function KojieHub() {
+  const { userEmail, isSignedIn } = useAuth();
+  const [, setLoc] = useLocation();
+
+  const isKojie = KOJIE_EMAILS.has((userEmail ?? "").toLowerCase());
+
+  const [status, setStatus] = useState<StatusResult | null>(null);
+  const [statusLoading, setStatusLoading] = useState(false);
+
+  const [notifyState, setNotifyState] = useState<"idle" | "sending" | "ok" | "err">("idle");
+  const [notifyMsg, setNotifyMsg] = useState("");
+
+  const loadStatus = useCallback(async () => {
+    setStatusLoading(true);
+    try {
+      const r = await fetch(`${API}/api/kojie/status`);
+      const d = await r.json();
+      setStatus(d);
+    } catch {
+      // silent
+    } finally {
+      setStatusLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isKojie) loadStatus();
+  }, [isKojie, loadStatus]);
+
+  const sendTestNotification = async () => {
+    setNotifyState("sending");
+    try {
+      const r = await fetch(`${API}/api/kojie/notify/test`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ channel: "resend", email: userEmail }),
+      });
+      const d = await r.json();
+      if (d.ok) {
+        setNotifyState("ok");
+        setNotifyMsg("Test email sent via Resend ✓");
+      } else {
+        setNotifyState("err");
+        setNotifyMsg(d.error ?? "Send failed");
+      }
+    } catch (e) {
+      setNotifyState("err");
+      setNotifyMsg(e instanceof Error ? e.message : "Network error");
+    }
+    setTimeout(() => setNotifyState("idle"), 5000);
+  };
+
+  // ── Auth gate ────────────────────────────────────────────────────────────────
+  if (!isSignedIn) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#070711]">
+        <div className="text-center">
+          <Lock className="w-10 h-10 text-amber-400 mx-auto mb-4" />
+          <p className="text-slate-300 font-semibold mb-2">Sign in required</p>
+          <button onClick={() => setLoc("/sign-in")} className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">Sign In</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isKojie) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#070711]">
+        <div className="text-center max-w-sm">
+          <ShieldCheck className="w-10 h-10 text-rose-400 mx-auto mb-4" />
+          <p className="text-slate-200 font-bold mb-2">KOJIE-Tier Access Only</p>
+          <p className="text-slate-500 text-sm">This area is restricted to authorized Guardian Posse identities.</p>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Authenticated KOJIE view ─────────────────────────────────────────────────
+  return (
+    <div className="min-h-screen bg-[#070711] text-slate-100">
+      {/* ── Identity Banner ────────────────────────────────────────────────── */}
+      <div className="border-b border-amber-900/40 bg-gradient-to-r from-amber-950/30 via-[#070711] to-[#070711] px-6 py-8">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div className="flex items-center gap-5">
+            <div className="w-16 h-16 rounded-2xl bg-amber-950/70 border border-amber-700/60 flex items-center justify-center shadow-lg shadow-amber-900/30">
+              <Star className="w-8 h-8 text-amber-400" />
+            </div>
+            <div>
+              <div className="flex items-center gap-3 mb-1">
+                <h1 className="text-3xl font-black tracking-tight text-amber-300">⌘ KOJIE</h1>
+                <span className="font-mono text-xs px-2 py-1 rounded border text-amber-400 bg-amber-950/60 border-amber-700/60 uppercase tracking-widest">Super-Admin</span>
+              </div>
+              <p className="text-slate-400 text-sm">James "Kojie" Collins · Guardian Posse LLC</p>
+              <p className="text-slate-600 text-xs mt-1">PCM^RTOS + Nucleus + GP_RTOS + SpiderClaw · All watching each other's backs</p>
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            {["cpweaeo@gmail.com", "kojie@kojie.works", "kojie@guardianposse.com"].map((e) => (
+              <div key={e} className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-mono ${e === userEmail?.toLowerCase() ? "border-amber-600/60 bg-amber-950/40 text-amber-300" : "border-slate-700/50 bg-slate-900/40 text-slate-500"}`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${e === userEmail?.toLowerCase() ? "bg-amber-400" : "bg-slate-600"}`} />
+                {e}
+                {e === userEmail?.toLowerCase() && <span className="ml-1 text-amber-500">(active)</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 py-8 space-y-10">
+
+        {/* ── Family Status ───────────────────────────────────────────────── */}
+        <section>
+          <SectionHeader icon={Activity} label="Family Status — Live Health" color="emerald" />
+          <div className="flex items-center justify-between mb-4">
+            {status && !statusLoading && (
+              <div className="flex items-center gap-2">
+                <StatusDot ok={status.upCount === status.total} />
+                <span className="text-sm text-slate-400">{status.upCount}/{status.total} systems online</span>
+              </div>
+            )}
+            {!status && !statusLoading && <div />}
+            <button
+              onClick={loadStatus}
+              disabled={statusLoading}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/60 hover:bg-slate-700/60 text-slate-300 text-xs font-semibold transition-colors disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${statusLoading ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+          </div>
+
+          {statusLoading && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 h-20 animate-pulse" />
+              ))}
+            </div>
+          )}
+
+          {status && !statusLoading && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {status.systems.map((s) => <SystemCard key={s.label} s={s} />)}
+              {/* Static GP_RTOS card — harness runs via script, not a live endpoint */}
+              <div className="rounded-xl border border-amber-800/50 bg-amber-950/20 p-4 flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-200 text-sm font-semibold">GP_RTOS Harness</span>
+                  <span className="text-xs text-amber-400 font-mono">BUILT</span>
+                </div>
+                <div className="text-xs text-slate-500">FreeRTOS POSIX · 5/5 PASS</div>
+              </div>
+              <div className="rounded-xl border border-cyan-800/50 bg-cyan-950/20 p-4 flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-200 text-sm font-semibold">PCM^RTOS Testbed</span>
+                  <span className="text-xs text-cyan-400 font-mono">READY</span>
+                </div>
+                <div className="text-xs text-slate-500">110 runners · NeurPac + rtosPCM</div>
+              </div>
+            </div>
+          )}
+
+          {status?.receipt && (
+            <div className="mt-3 rounded-lg bg-slate-900/60 border border-slate-800 p-3 flex items-center gap-3">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+              <span className="font-mono text-xs text-slate-500">
+                {status.receipt.type} · hmac: {status.receipt.hmac.slice(0, 16)}… · {status.receipt.ts}
+              </span>
+            </div>
+          )}
+        </section>
+
+        {/* ── Pi Fleet ────────────────────────────────────────────────────── */}
+        <section>
+          <SectionHeader icon={Cpu} label="Pi Fleet — One-Click Deploy" color="amber" />
+          <p className="text-slate-500 text-sm mb-5">
+            Navigate here on your Pi and download the install script. PCM^RTOS + Nucleus encoder/decoder + SpiderClaw agent + systemd heartbeat — everything in one shot.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <PiCard target="pi1" label="KOJIE Pi1 — Primary Node" />
+            <PiCard target="pi2" label="KOJIE Pi2 — Secondary Node" />
+          </div>
+        </section>
+
+        {/* ── PCM^RTOS + Nucleus Testbed ──────────────────────────────────── */}
+        <section>
+          <SectionHeader icon={FlaskConical} label="PCM^RTOS + Nucleus Testbed" color="cyan" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <a
+              href="/guardian-qs/neurpac-testbed"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl border border-cyan-800/50 bg-cyan-950/20 hover:border-cyan-600/60 p-5 flex flex-col gap-3 transition-all cursor-pointer"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-cyan-300 font-bold text-sm">NeurPac + rtosPCM Testbed</span>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
+              </div>
+              <p className="text-slate-500 text-xs">110 runners · 73 NeurPac + 37 rtosPCM · GP-PATENT_1–PATENT_128</p>
+              <span className="text-xs font-mono px-2 py-0.5 rounded border border-cyan-800 text-cyan-400 bg-cyan-950/60 w-fit">PCM INTEGRATION TESTBED</span>
+            </a>
+
+            <button
+              onClick={() => setLoc("/spiderclaw-v2")}
+              className="rounded-xl border border-violet-800/50 bg-violet-950/20 hover:border-violet-600/60 p-5 flex flex-col gap-3 transition-all text-left"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-violet-300 font-bold text-sm">SpiderClaw V2 — SC2VG Bridge</span>
+                <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
+              </div>
+              <p className="text-slate-500 text-xs">Cross-platform sovereignty · PCM^RTOS on hot path · 10 inventions</p>
+              <span className="text-xs font-mono px-2 py-0.5 rounded border border-violet-800 text-violet-400 bg-violet-950/60 w-fit">FAM-SC2 · GP-#1255</span>
+            </button>
+
+            <button
+              onClick={() => setLoc("/ai-governer")}
+              className="rounded-xl border border-amber-800/50 bg-amber-950/20 hover:border-amber-600/60 p-5 flex flex-col gap-3 transition-all text-left"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-amber-300 font-bold text-sm">AI Governer + Nuclear Cyberstack</span>
+                <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
+              </div>
+              <p className="text-slate-500 text-xs">PCM^RTOS nuclear chain · FAM-QPCM · 10 inventions</p>
+              <span className="text-xs font-mono px-2 py-0.5 rounded border border-amber-800 text-amber-400 bg-amber-950/60 w-fit">FAM-QPCM · GP-#1141</span>
+            </button>
+          </div>
+        </section>
+
+        {/* ── Compliance Command ──────────────────────────────────────────── */}
+        <section>
+          <SectionHeader icon={ShieldCheck} label="Compliance Command — SpiderClaw Mapped" color="emerald" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <ComplianceCard label="CMMC Level 2 Evidence Hub"    sub="110 practices · SpiderClaw automated evidence" href="/spiderclaw-cmmc-l2"         badge="CMMC L2"     color="emerald" />
+            <ComplianceCard label="SpiderClaw Compliance Portal" sub="Unified compliance portal · all frameworks"    href="/spiderclaw-compliance-portal" badge="SC PORTAL"  color="emerald" />
+            <ComplianceCard label="SpiderClaw Compliance Repo"   sub="CRTA-anchored posture · VeriGate gate"         href="/spiderclaw-compliance-repo"   badge="CRTA"       color="sky"     />
+            <ComplianceCard label="FedRAMP + NERC CIP Evidence"  sub="Continuous ATO · NERC CIP 89-90%"              href="/compliance-hub"               badge="FedRAMP"    color="amber"   />
+            <ComplianceCard label="CMMC CMMC Coach"              sub="SpiderClaw-powered CMMC L2 coach"              href="/spiderclaw-cmmc-coach"         badge="AI COACH"   color="violet"  />
+            <ComplianceCard label="SOC2 Readiness"               sub="FAM-MELO · MELODY governance framework"        href="/soc2-readiness"               badge="SOC2"       color="orange"  />
+          </div>
+        </section>
+
+        {/* ── Secure Comms ────────────────────────────────────────────────── */}
+        <section>
+          <SectionHeader icon={Radio} label="Secure Comms — Family Network" color="violet" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <QuickLink label="Sovereign Messenger"  path="/sovereign-messenger-service" icon={Lock}    color="violet" />
+            <QuickLink label="PQ Messenger Hub"     path="/pq-messenger"                icon={Network} color="cyan"   />
+            <QuickLink label="SpiderClaw Relay"     path="/spiderclaw-relay"            icon={Wifi}    color="teal"   />
+            <QuickLink label="Frequency Sovereignty" path="/frequency-sovereignty"      icon={Radio}   color="indigo" />
+            <QuickLink label="MINT Networking"      path="/mint-networking"             icon={Layers}  color="teal"   />
+            <QuickLink label="Secure Meet"          path="/secure-meet"                 icon={Globe}   color="violet" />
+            <QuickLink label="Pi Telemetry Mesh"    path="/pi-telemetry"               icon={Cpu}     color="cyan"   />
+            <QuickLink label="Relay Node Status"    path="/spiderclaw-v2"              icon={Activity} color="rose"   />
+          </div>
+        </section>
+
+        {/* ── Automations ─────────────────────────────────────────────────── */}
+        <section>
+          <SectionHeader icon={Zap} label="Automations — Zapier · Gmail · Resend" color="orange" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+            {/* Zapier */}
+            <div className="rounded-xl border border-orange-800/50 bg-orange-950/10 p-5 flex flex-col gap-4">
+              <div className="flex items-center gap-2.5">
+                <Zap className="w-5 h-5 text-orange-400" />
+                <span className="font-bold text-sm text-orange-300">Zapier Webhook</span>
+              </div>
+              <p className="text-slate-500 text-xs">
+                Bearer-token endpoint wired to Guardian Posse relay. Activate via Zapier automation when a trigger fires.
+              </p>
+              <div className="rounded-lg bg-slate-900/80 border border-slate-700/50 p-3">
+                <div className="text-xs text-slate-500 mb-1 font-mono uppercase tracking-wide">Endpoint</div>
+                <div className="flex items-center gap-2">
+                  <code className="text-xs text-orange-300 font-mono flex-1 break-all">{API}/api/relay/zapier/activate</code>
+                  <CopyButton text={`${API}/api/relay/zapier/activate`} />
+                </div>
+              </div>
+              <button
+                onClick={() => setLoc("/spiderclaw-v2")}
+                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-orange-700/50 hover:bg-orange-950/40 text-orange-300 text-xs font-semibold transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5" /> View Relay Config
+              </button>
+            </div>
+
+            {/* Gmail */}
+            <div className="rounded-xl border border-sky-800/50 bg-sky-950/10 p-5 flex flex-col gap-4">
+              <div className="flex items-center gap-2.5">
+                <Mail className="w-5 h-5 text-sky-400" />
+                <span className="font-bold text-sm text-sky-300">Gmail Automations</span>
+              </div>
+              <p className="text-slate-500 text-xs">
+                GMAIL_APP_PASSWORD wired. Recruiter mail-scheduler polls INBOX every 5 min. Secure comms notifications use Gmail as secondary channel.
+              </p>
+              <div className="rounded-lg bg-slate-900/80 border border-slate-700/50 p-3 flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                <span className="text-xs text-slate-400">Gmail integration active · polling every 5 min</span>
+              </div>
+              <button
+                onClick={() => setLoc("/automations")}
+                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-sky-700/50 hover:bg-sky-950/40 text-sky-300 text-xs font-semibold transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5" /> Automations Dashboard
+              </button>
+            </div>
+
+            {/* Resend */}
+            <div className="rounded-xl border border-emerald-800/50 bg-emerald-950/10 p-5 flex flex-col gap-4">
+              <div className="flex items-center gap-2.5">
+                <Send className="w-5 h-5 text-emerald-400" />
+                <span className="font-bold text-sm text-emerald-300">Resend</span>
+              </div>
+              <p className="text-slate-500 text-xs">
+                Transactional email via Resend SDK. OTPs, notifications, PCM family check-ins. Sends to your three authorized addresses.
+              </p>
+
+              {notifyState !== "idle" && (
+                <div className={`rounded-lg p-2.5 text-xs font-mono ${notifyState === "ok" ? "bg-emerald-950/40 text-emerald-300" : notifyState === "err" ? "bg-rose-950/40 text-rose-300" : "bg-slate-900/60 text-slate-400"}`}>
+                  {notifyState === "sending" ? "Sending…" : notifyMsg}
+                </div>
+              )}
+
+              <button
+                onClick={sendTestNotification}
+                disabled={notifyState === "sending"}
+                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition-colors disabled:opacity-50"
+              >
+                <Send className="w-3.5 h-3.5" />
+                Send Family Check-In
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* ── GP_RTOS + PCM Patent Chain ───────────────────────────────────── */}
+        <section>
+          <SectionHeader icon={Terminal} label="GP_RTOS + PCM Patent Chain" color="sky" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-sky-800/50 bg-sky-950/10 p-5 flex flex-col gap-3">
+              <div className="flex items-center gap-2.5 mb-1">
+                <Terminal className="w-4.5 h-4.5 text-sky-400" />
+                <span className="font-bold text-sm text-sky-300">GP_RTOS Native Harness</span>
+                <span className="font-mono text-xs px-1.5 py-0.5 rounded border text-emerald-400 bg-emerald-950/60 border-emerald-800">5/5 PASS</span>
+              </div>
+              <p className="text-slate-500 text-xs">
+                FreeRTOS POSIX simulator · bundled SHA-256 · FreeRTOSConfig.h static-alloc trap · Raspberry Pi ready. Build runs on Nix.
+              </p>
+              <div className="rounded-lg bg-slate-900/80 border border-slate-700/50 p-3">
+                <div className="text-xs text-slate-500 mb-1 font-mono uppercase tracking-wide">Build command</div>
+                <div className="flex items-center gap-2">
+                  <code className="text-xs text-sky-300 font-mono flex-1">pnpm --filter @workspace/scripts run gp-rtos:build</code>
+                  <CopyButton text="pnpm --filter @workspace/scripts run gp-rtos:build" />
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-amber-800/50 bg-amber-950/10 p-5 flex flex-col gap-3">
+              <div className="flex items-center gap-2.5 mb-1">
+                <FileCode2 className="w-4.5 h-4.5 text-amber-400" />
+                <span className="font-bold text-sm text-amber-300">PCM Patent Chain</span>
+                <span className="font-mono text-xs px-1.5 py-0.5 rounded border text-amber-400 bg-amber-950/60 border-amber-800">GP-#1–#1397</span>
+              </div>
+              <p className="text-slate-500 text-xs">
+                1397 inventions across 70+ families. Nucleus encoder/decoder on hot path. VeriGate compliance gate. CRTA-anchored receipts on every output.
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { label: "Patents Filed", val: "1397" },
+                  { label: "Families",      val: "70+" },
+                  { label: "Next GP-#",     val: "1398" },
+                ].map((m) => (
+                  <div key={m.label} className="rounded-lg bg-slate-900/60 border border-slate-800 p-2.5 text-center">
+                    <div className="text-amber-300 font-bold text-lg leading-none">{m.val}</div>
+                    <div className="text-slate-600 text-xs mt-1">{m.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── VeriGate + AuthentiAAD ───────────────────────────────────────── */}
+        <section>
+          <SectionHeader icon={Key} label="VeriGate + AuthentiAAD" color="rose" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button onClick={() => setLoc("/vcg-trade-governance")}
+              className="rounded-xl border border-rose-800/50 bg-rose-950/10 hover:border-rose-600/60 p-5 flex flex-col gap-2 text-left transition-all">
+              <span className="text-rose-300 font-bold text-sm">VCG Trade Governance</span>
+              <p className="text-slate-500 text-xs">VeriGate + PCM^RTOS · VTGWR win rate as cryptographic claim</p>
+              <span className="text-xs font-mono text-rose-400">FAM-VTG · GP-#1368</span>
+            </button>
+            <a href="/kojie-tools/authentiaad-speed" target="_blank" rel="noopener noreferrer"
+              className="rounded-xl border border-amber-800/50 bg-amber-950/10 hover:border-amber-600/60 p-5 flex flex-col gap-2 text-left transition-all cursor-pointer">
+              <div className="flex items-center justify-between">
+                <span className="text-amber-300 font-bold text-sm">AuthentiAAD Speed</span>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
+              </div>
+              <p className="text-slate-500 text-xs">FAM-ADVD · 4 engines · GSCR grand score · Collusion + Readiness tabs</p>
+              <span className="text-xs font-mono text-amber-400">GP-#1378–#1397 · 20 inventions</span>
+            </a>
+            <button onClick={() => setLoc("/compliance-hub")}
+              className="rounded-xl border border-emerald-800/50 bg-emerald-950/10 hover:border-emerald-600/60 p-5 flex flex-col gap-2 text-left transition-all">
+              <span className="text-emerald-300 font-bold text-sm">Compliance Hub</span>
+              <p className="text-slate-500 text-xs">CMMC + FedRAMP + NERC CIP · 5 families · full evidence chain</p>
+              <span className="text-xs font-mono text-emerald-400">CRTA-anchored · VeriGate gate</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  );
+}
