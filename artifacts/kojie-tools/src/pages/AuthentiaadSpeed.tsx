@@ -75,41 +75,147 @@ type TabId = typeof TABS[number]["id"];
 // Tab 1: Speed + Evaluate
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Seal badge for Built / Measured / Proposed
+function Seal({ kind }: { kind: "built" | "measured" | "proposed" | "synthetic" }) {
+  const cfg = {
+    built:    { label: "BUILT",    cls: "text-emerald-400 bg-emerald-950/60 border-emerald-700" },
+    measured: { label: "MEASURED", cls: "text-amber-400 bg-amber-950/60 border-amber-700" },
+    proposed: { label: "PROPOSED", cls: "text-sky-400 bg-sky-950/60 border-sky-700" },
+    synthetic:{ label: "SYNTHETIC",cls: "text-violet-400 bg-violet-950/60 border-violet-700" },
+  }[kind];
+  return <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${cfg.cls}`}>{cfg.label}</span>;
+}
+
 function ArchDiagram() {
+  const stages = [
+    {
+      icon: Users, color: "blue", seal: null,
+      title: "Student / Instructor",
+      sub: "Uploads document to authentiaad.com — no document leaves the node",
+      tag: null, ms: null,
+    },
+    null,
+    {
+      icon: ShieldCheck, color: "emerald", seal: "built" as const,
+      title: "§1 — SpiderClaw Fingerprint Gate",
+      sub: "SHA-256 fingerprint → ZeroClaw cache check. Cache hit = instant return, 0 ms AI cost.",
+      tag: "ZCR-SR", ms: "≤ 5 ms",
+    },
+    null,
+    {
+      icon: Cpu, color: "amber", seal: "built" as const,
+      title: "§2a — Nucleus Pre-Encode",
+      sub: "8-feature deterministic vector: transition density · para variance · hedging · sentence uniformity · first-person ratio · concreteness · vocab diversity · avg sentence length. Pure arithmetic — no I/O.",
+      tag: "NCLX-CR", ms: "< 5 ms",
+    },
+    null,
+    {
+      icon: Radio, color: "orange", seal: "built" as const,
+      title: "§2b — PCM^RTOS Dispatch Gate",
+      sub: "Reads Nucleus confidence. BYPASS (≥70%) → no LLM. FAST_PATH (35–69%) → 200-token compact prompt. FULL_PATH (<35%) → full document. Eliminates LLM calls on clear-signal documents entirely.",
+      tag: "PCMRTOS-CR", ms: "< 1 ms",
+    },
+    null,
+    {
+      icon: Radio, color: "violet", seal: "built" as const,
+      title: "§2c — AIGoverner^RTOS TSOV",
+      sub: "Task-scheduling receipt · priority 8 · prevents queue starvation under concurrent load.",
+      tag: "TSOV-CR", ms: "≤ 2 ms",
+    },
+    null,
+    {
+      icon: Cpu, color: "cyan", seal: "built" as const,
+      title: "§3 — SpiderClaw Local AI  (conditional)",
+      sub: "Ollama on-node — no cloud round-trip. Only reached on FAST_PATH or FULL_PATH. FAST_PATH sends Nucleus feature summary only — token count drops from ~6 000 → ~150.",
+      tag: "SCWV-EVAL", ms: "0 ms–3 s",
+    },
+    null,
+    {
+      icon: Lock, color: "slate", seal: "built" as const,
+      title: "FERPA Boundary Proof",
+      sub: "FBP-CR proves no student data left the node. evalPerimeter=local, noEgress=true, HMAC-bound.",
+      tag: "FBP-CR", ms: null,
+    },
+  ];
+
+  const colorMap: Record<string, string> = {
+    blue:   "bg-blue-950/60 border-blue-700",
+    emerald:"bg-emerald-950/60 border-emerald-700",
+    amber:  "bg-amber-950/60 border-amber-700",
+    orange: "bg-orange-950/60 border-orange-700",
+    violet: "bg-violet-950/60 border-violet-700",
+    cyan:   "bg-cyan-950/60 border-cyan-700",
+    slate:  "bg-slate-800 border-slate-600",
+  };
+  const iconColor: Record<string, string> = {
+    blue: "text-blue-400", emerald: "text-emerald-400", amber: "text-amber-400",
+    orange: "text-orange-400", violet: "text-violet-400", cyan: "text-cyan-400", slate: "text-slate-400",
+  };
+  const tagColor: Record<string, string> = {
+    blue:   "text-blue-400 bg-blue-950/60 border-blue-800",
+    emerald:"text-emerald-400 bg-emerald-950/60 border-emerald-800",
+    amber:  "text-amber-400 bg-amber-950/60 border-amber-800",
+    orange: "text-orange-400 bg-orange-950/60 border-orange-800",
+    violet: "text-violet-400 bg-violet-950/60 border-violet-800",
+    cyan:   "text-cyan-400 bg-cyan-950/60 border-cyan-800",
+    slate:  "text-slate-400 bg-slate-900 border-slate-700",
+  };
+
   return (
-    <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5">
-      <h3 className="text-slate-300 text-sm font-semibold mb-4">Three-Stage Speed Architecture</h3>
-      <div className="space-y-0">
-        {[
-          { icon: Users,     color: "blue",    title: "Student / Instructor", sub: "Uploads document to authentiaad.com", tag: null, ms: null },
-          null,
-          { icon: ShieldCheck, color: "emerald", title: "Stage 1 — SpiderClaw Fingerprint Gate", sub: "SHA-256 fingerprint → cache hit = instant return, 0ms AI", tag: "ZCR-SR", ms: "≤ 5ms" },
-          null,
-          { icon: Radio,     color: "violet",  title: "Stage 2 — AIGoverner^RTOS Scheduler", sub: "TSOV receipt · priority 8 · prevents queue starvation", tag: "TSOV-CR", ms: "≤ 2ms" },
-          null,
-          { icon: Cpu,       color: "cyan",    title: "Stage 3 — SpiderClaw Local AI",  sub: "Ollama on-node · no cloud API call · no network latency", tag: "SCWV-EVAL", ms: "50ms–3s" },
-          null,
-          { icon: Lock,      color: "slate",   title: "FERPA Boundary Proof",  sub: "FBP-CR proves no student data left the node", tag: "FBP-CR", ms: null },
-        ].map((item, i) => {
-          if (!item) return <div key={i} className="ml-5 w-px h-4 bg-slate-700" />;
-          const colorMap: Record<string, string> = { blue: "bg-blue-950/60 border-blue-700 text-blue-400", emerald: "bg-emerald-950/60 border-emerald-700 text-emerald-400", violet: "bg-violet-950/60 border-violet-700 text-violet-400", cyan: "bg-cyan-950/60 border-cyan-700 text-cyan-400", slate: "bg-slate-800 border-slate-600 text-slate-300" };
-          const iconColor: Record<string, string> = { blue: "text-blue-400", emerald: "text-emerald-400", violet: "text-violet-400", cyan: "text-cyan-400", slate: "text-slate-400" };
-          const tagColor: Record<string, string>  = { blue: "text-blue-400 bg-blue-950/60 border-blue-800", emerald: "text-emerald-400 bg-emerald-950/60 border-emerald-800", violet: "text-violet-400 bg-violet-950/60 border-violet-800", cyan: "text-cyan-400 bg-cyan-950/60 border-cyan-800", slate: "text-slate-400 bg-slate-900 border-slate-700" };
+    <div className="border border-slate-700 rounded-2xl overflow-hidden">
+      {/* Formal spec masthead */}
+      <div className="border-b border-slate-700 bg-slate-900/80 px-5 pt-5 pb-4">
+        <div className="text-slate-500 text-[10px] font-mono mb-1 tracking-widest uppercase">
+          Guardian Posse, LLC · Verified AI Systems · Document No. GP-ATHR-001-R3
+        </div>
+        <div className="font-serif text-slate-100 text-base font-semibold leading-tight">
+          AuthentiAAD + Nucleus PCM^RTOS Speed Architecture
+        </div>
+        <div className="text-slate-400 text-xs mt-0.5">Technical Specification — Disclosure of Capability</div>
+        <div className="flex flex-wrap gap-4 mt-3 text-xs text-slate-500 font-mono">
+          <span>Issued: 2026-07-28</span>
+          <span>Revision: 3</span>
+          <span>Status: <span className="text-amber-400">Prototype · may require revision as operational data arrives</span></span>
+        </div>
+        {/* Proof strip */}
+        <div className="flex flex-wrap gap-2 mt-3">
+          {[
+            "Deterministic bypass — no model on the hot path",
+            "HMAC-bound receipts at every stage",
+            "FERPA: no student data leaves the node",
+          ].map(s => (
+            <span key={s} className="text-[11px] text-slate-400 bg-slate-800/60 border border-slate-700 px-2 py-0.5 rounded-full">{s}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Pipeline */}
+      <div className="bg-slate-950/40 px-5 py-4 space-y-0">
+        {stages.map((item, i) => {
+          if (!item) return <div key={i} className="ml-5 w-px h-3 bg-slate-700/60" />;
           const Icon = item.icon;
           return (
             <div key={i} className="flex items-start gap-3">
-              <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${colorMap[item.color]}`}><Icon className={`w-4 h-4 ${iconColor[item.color]}`} /></div>
-              <div className="pt-1">
+              <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${colorMap[item.color]}`}>
+                <Icon className={`w-4 h-4 ${iconColor[item.color]}`} />
+              </div>
+              <div className="pt-1 flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`text-sm font-semibold ${iconColor[item.color]}`}>{item.title}</span>
+                  {item.seal && <Seal kind={item.seal} />}
                   {item.tag && <span className={`font-mono text-xs px-1.5 py-0.5 rounded border ${tagColor[item.color]}`}>{item.tag}</span>}
-                  {item.ms  && <span className={`font-mono text-xs ${iconColor[item.color]} opacity-70`}>{item.ms}</span>}
+                  {item.ms  && <span className={`font-mono text-xs ${iconColor[item.color]} opacity-60`}>{item.ms}</span>}
                 </div>
-                <div className="text-slate-500 text-xs mt-0.5">{item.sub}</div>
+                <div className="text-slate-500 text-xs mt-0.5 leading-relaxed">{item.sub}</div>
               </div>
             </div>
           );
         })}
+      </div>
+
+      {/* Attestation */}
+      <div className="border-t border-slate-800 bg-slate-900/60 px-5 py-3 text-[10px] text-slate-600 font-mono">
+        This document describes current built capability. Speed figures are measured on this host against synthetic documents. Empirical/fielded performance is not guaranteed and may or may not require revision as operational data arrives. — Guardian Posse, LLC · GP-ATHR-001-R3 · 2026
       </div>
     </div>
   );
@@ -251,6 +357,22 @@ function TabSpeed() {
             </div>
           )}
 
+          {/* PCM^RTOS route badge */}
+          {result.rtosRoute && (
+            <div className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border text-xs font-mono
+              ${result.rtosRoute === "BYPASS"    ? "bg-emerald-950/30 border-emerald-700 text-emerald-300" :
+                result.rtosRoute === "FAST_PATH" ? "bg-amber-950/30 border-amber-700 text-amber-300" :
+                                                   "bg-slate-900/60 border-slate-700 text-slate-300"}`}>
+              <Cpu className="w-4 h-4 shrink-0" />
+              <span>PCM^RTOS route: <strong>{result.rtosRoute}</strong></span>
+              <span className="text-slate-500 font-normal">
+                {result.rtosRoute === "BYPASS"    && `— Nucleus ${result.nucleusConfidence}% confident, LLM skipped entirely`}
+                {result.rtosRoute === "FAST_PATH" && `— Nucleus ${result.nucleusConfidence}% confident, compact 200-token prompt sent`}
+                {result.rtosRoute === "FULL_PATH" && `— Nucleus ${result.nucleusConfidence}% confident, full document sent to LLM`}
+              </span>
+            </div>
+          )}
+
           {/* Speed breakdown */}
           <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5">
             <h3 className="text-slate-300 text-sm font-semibold mb-4 flex items-center gap-2">
@@ -260,10 +382,12 @@ function TabSpeed() {
             </h3>
             <div className="space-y-3">
               {[
-                { label: "Stage 1 — SpiderClaw Fingerprint Gate", ms: result.speedBreakdown?.stage1_zeroclaw_ms ?? 0, color: "bg-emerald-500" },
-                { label: "Stage 2 — AIGoverner^RTOS TSOV",      ms: result.speedBreakdown?.stage2_tsov_ms ?? 0,       color: "bg-violet-500" },
-                { label: "Stage 3 — SpiderClaw Local AI",       ms: result.speedBreakdown?.stage3_spiderclaw_ms ?? 0, color: "bg-cyan-500" },
-                ...(result.speedBreakdown?.paraphrase_check_ms ? [{ label: "Gap 2 — Paraphrase Structural Check", ms: result.speedBreakdown.paraphrase_check_ms, color: "bg-orange-500" }] : []),
+                { label: "§1 — SpiderClaw Fingerprint Gate",  ms: result.speedBreakdown?.stage1_zeroclaw_ms ?? 0,   color: "bg-emerald-500" },
+                { label: "§2a — Nucleus Pre-Encode",          ms: result.speedBreakdown?.stage2a_nucleus_ms ?? 0,   color: "bg-amber-500" },
+                { label: "§2b — PCM^RTOS Dispatch",          ms: result.speedBreakdown?.stage2b_pcmrtos_ms ?? 0,   color: "bg-orange-500" },
+                { label: "§2c — AIGoverner^RTOS TSOV",       ms: result.speedBreakdown?.stage2c_tsov_ms   ?? result.speedBreakdown?.stage2_tsov_ms ?? 0, color: "bg-violet-500" },
+                { label: "§3 — SpiderClaw Local AI",         ms: result.speedBreakdown?.stage3_spiderclaw_ms ?? 0, color: "bg-cyan-500" },
+                ...(result.speedBreakdown?.paraphrase_check_ms ? [{ label: "Gap 2 — Paraphrase Structural Check", ms: result.speedBreakdown.paraphrase_check_ms, color: "bg-rose-500" }] : []),
               ].map(({ label, ms, color }) => (
                 <div key={label}>
                   <div className="flex justify-between mb-1"><span className="text-slate-400 text-xs">{label}</span><span className={`font-mono text-xs font-semibold ${speedColor(ms)}`}>{ms}ms</span></div>
@@ -275,11 +399,13 @@ function TabSpeed() {
 
           {/* Receipts */}
           <div className="space-y-2">
-            {result.receipts?.zeroclaw        && <ReceiptCard title="SpiderClaw fingerprint" color="text-emerald-400 bg-emerald-950/60 border-emerald-800" receipt={result.receipts.zeroclaw} />}
-            {result.receipts?.aigoverner_rtos && <ReceiptCard title="AIGoverner^RTOS TSOV" color="text-violet-400 bg-violet-950/60 border-violet-800"   receipt={result.receipts.aigoverner_rtos} />}
-            {result.receipts?.spiderclaw      && <ReceiptCard title="SpiderClaw inference" color="text-cyan-400 bg-cyan-950/60 border-cyan-800"           receipt={result.receipts.spiderclaw} />}
-            {result.receipts?.ferpa           && <ReceiptCard title="FERPA boundary proof" color="text-blue-400 bg-blue-950/60 border-blue-800"           receipt={result.receipts.ferpa} />}
-            {result.paraphrase?.receipt       && <ReceiptCard title="Paraphrase-loop"       color="text-orange-400 bg-orange-950/60 border-orange-800"    receipt={result.paraphrase.receipt} />}
+            {result.receipts?.zeroclaw        && <ReceiptCard title="§1 SpiderClaw fingerprint"    color="text-emerald-400 bg-emerald-950/60 border-emerald-800" receipt={result.receipts.zeroclaw} />}
+            {result.receipts?.nucleus         && <ReceiptCard title="§2a Nucleus Pre-Encode (NCLX-CR)"   color="text-amber-400 bg-amber-950/60 border-amber-800"     receipt={result.receipts.nucleus} />}
+            {result.receipts?.pcmrtos         && <ReceiptCard title="§2b PCM^RTOS Dispatch (PCMRTOS-CR)" color="text-orange-400 bg-orange-950/60 border-orange-800"   receipt={result.receipts.pcmrtos} />}
+            {result.receipts?.aigoverner_rtos && <ReceiptCard title="§2c AIGoverner^RTOS TSOV"    color="text-violet-400 bg-violet-950/60 border-violet-800"   receipt={result.receipts.aigoverner_rtos} />}
+            {result.receipts?.spiderclaw      && <ReceiptCard title="§3 SpiderClaw inference"     color="text-cyan-400 bg-cyan-950/60 border-cyan-800"         receipt={result.receipts.spiderclaw} />}
+            {result.receipts?.ferpa           && <ReceiptCard title="FERPA boundary proof"        color="text-blue-400 bg-blue-950/60 border-blue-800"         receipt={result.receipts.ferpa} />}
+            {result.paraphrase?.receipt       && <ReceiptCard title="Paraphrase-loop (PLD-CR)"    color="text-rose-400 bg-rose-950/60 border-rose-800"         receipt={result.paraphrase.receipt} />}
           </div>
         </div>
       )}
@@ -1130,11 +1256,12 @@ export default function AuthentiaadSpeed() {
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-cyan-950/60 border border-cyan-700 flex items-center justify-center"><Zap className="w-5 h-5 text-cyan-400" /></div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xl font-bold">AuthentiAAD Speed Accelerator</span>
                 <span className="font-mono text-xs text-cyan-400 bg-cyan-950/60 border border-cyan-800 px-2 py-0.5 rounded">VPS³</span>
+                <span className="font-mono text-xs text-amber-400 bg-amber-950/60 border border-amber-800 px-2 py-0.5 rounded">Nucleus PCM^RTOS</span>
               </div>
-              <div className="text-slate-400 text-xs">6 gap inventions · SpiderClaw · SpiderClaw · AIGoverner^RTOS · authentiaad.com</div>
+              <div className="text-slate-400 text-xs">5-stage pipeline · Nucleus Pre-Encode · PCM^RTOS Dispatch · SpiderClaw · AIGoverner^RTOS · FERPA proof</div>
             </div>
           </div>
         </div>

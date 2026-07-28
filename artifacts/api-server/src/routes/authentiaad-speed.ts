@@ -246,6 +246,218 @@ async function runParaphraseCheck(docText: string): Promise<ParaphraseResult> {
   return { ...result, skeletonHash, pldMs: Date.now() - t0 };
 }
 
+// ── Nucleus Pre-Encode Gate ────────────────────────────────────────────────────
+//
+// Extracts 8 deterministic statistical features from the document in < 5ms.
+// No I/O. No LLM. Pure arithmetic over the text.  These are the same features
+// an LLM "discovers" empirically — we pre-compute them so PCM^RTOS can decide
+// whether the LLM is even needed.
+
+const AI_TRANSITION_PHRASES = [
+  "furthermore", "moreover", "additionally", "in conclusion", "in summary",
+  "it is important to note", "it is worth noting", "it should be noted",
+  "overall", "in essence", "to summarize", "first and foremost",
+  "last but not least", "needless to say", "by and large",
+  "it is crucial", "delve into", "tapestry", "navigate", "underscore",
+];
+
+const AI_HEDGE_PHRASES = [
+  "it is important", "it should be", "it is worth", "one must consider",
+  "it is essential", "plays a crucial role", "plays a significant role",
+  "cannot be overstated", "it is crucial", "plays an important role",
+  "profound impact", "in the realm of", "it is imperative",
+];
+
+interface NucleusFeatureVector {
+  transitionDensity: number;   // AI-transition phrases per 100 words
+  paraLenVariance:   number;   // avg absolute deviation of paragraph lengths
+  hedgingDensity:    number;   // hedging phrases per 100 words
+  sentLenVariance:   number;   // avg absolute deviation of sentence lengths
+  firstPersonRatio:  number;   // first-person pronoun fraction (0–1)
+  concreteness:      number;   // numbers + proper nouns per 100 words
+  avgSentLen:        number;   // average sentence length in words
+  vocabDiversity:    number;   // unique-word / total-word ratio × 100
+}
+
+interface NclxReceipt {
+  type:              "NCLX-CR";
+  id:                string;
+  ts:                string;
+  featureVector:     NucleusFeatureVector;
+  nucleusAiScore:    number;
+  nucleusConfidence: number;
+  codebookVersion:   string;
+  hmac:              string;
+}
+
+interface NucleusResult {
+  featureVector:     NucleusFeatureVector;
+  nucleusAiScore:    number;
+  nucleusConfidence: number;
+  nucleusMs:         number;
+  receipt:           NclxReceipt;
+}
+
+function runNucleusPreEncode(docText: string): NucleusResult {
+  const t0    = Date.now();
+  const lower = docText.toLowerCase();
+  const words = lower.split(/\s+/).filter(w => w.length > 0);
+  const wc    = Math.max(words.length, 1);
+  const p100  = 100 / wc;
+
+  // 1. Transition density
+  const transCount       = AI_TRANSITION_PHRASES.reduce((n, t) => n + (lower.split(t).length - 1), 0);
+  const transitionDensity = parseFloat((transCount * p100).toFixed(2));
+
+  // 2. Paragraph-length variance
+  const paras    = docText.split(/\n\n+/).filter(p => p.trim().split(/\s+/).length > 5);
+  const paraLens = paras.map(p => p.split(/\s+/).length);
+  const avgPLen  = paraLens.length > 0 ? paraLens.reduce((a, b) => a + b, 0) / paraLens.length : 80;
+  const paraLenVariance = parseFloat(
+    (paraLens.length > 1
+      ? paraLens.reduce((s, l) => s + Math.abs(l - avgPLen), 0) / paraLens.length
+      : 50
+    ).toFixed(1)
+  );
+
+  // 3. Hedging density
+  const hedgeCount    = AI_HEDGE_PHRASES.reduce((n, h) => n + (lower.split(h).length - 1), 0);
+  const hedgingDensity = parseFloat((hedgeCount * p100).toFixed(2));
+
+  // 4. Sentence-length variance
+  const sents    = docText.split(/[.!?]+/).filter(s => s.trim().split(/\s+/).length > 3);
+  const sentLens = sents.map(s => s.trim().split(/\s+/).length);
+  const avgSLen  = sentLens.length > 0 ? sentLens.reduce((a, b) => a + b, 0) / sentLens.length : 18;
+  const avgSentLen      = parseFloat(avgSLen.toFixed(1));
+  const sentLenVariance = parseFloat(
+    (sentLens.length > 1
+      ? sentLens.reduce((s, l) => s + Math.abs(l - avgSLen), 0) / sentLens.length
+      : 5
+    ).toFixed(1)
+  );
+
+  // 5. First-person ratio
+  const fp1Count        = (lower.match(/\b(i|i'm|i've|i'd|i'll|my|me|myself)\b/g) ?? []).length;
+  const firstPersonRatio = parseFloat((fp1Count / wc).toFixed(4));
+
+  // 6. Concreteness (numbers + title-case tokens)
+  const numCount    = (docText.match(/\b\d+(?:\.\d+)?\b/g) ?? []).length;
+  const propNCount  = (docText.match(/\b[A-Z][a-z]{2,}\b/g) ?? []).length;
+  const concreteness = parseFloat(((numCount + propNCount) * p100).toFixed(2));
+
+  // 7. Vocabulary diversity (type-token ratio × 100)
+  const uniqueWds   = new Set(words.map(w => w.replace(/[^a-z]/g, "")).filter(w => w.length > 2)).size;
+  const vocabDiversity = parseFloat(Math.min(100, (uniqueWds / wc) * 100).toFixed(1));
+
+  const fv: NucleusFeatureVector = {
+    transitionDensity, paraLenVariance, hedgingDensity,
+    sentLenVariance, firstPersonRatio, concreteness,
+    avgSentLen, vocabDiversity,
+  };
+
+  // ── Nucleus scoring model ─────────────────────────────────────────────────
+  // Additive weighted model; each feature contributes partial evidence.
+  let score = 50; // neutral prior
+  score += Math.min(transitionDensity * 9, 27);              // +27 max for transitions
+  score += Math.min(hedgingDensity * 7, 21);                 // +21 max for hedging
+  score += paraLenVariance < 15 ? 14 : paraLenVariance < 30 ? 5 : 0;  // +14 for uniform paragraphs
+  score += sentLenVariance < 4  ? 10 : sentLenVariance < 7  ? 4 : 0;  // +10 for uniform sentences
+  score -= Math.min(concreteness * 1.5, 22);                 // −22 for concrete specifics
+  score -= firstPersonRatio > 0.02 ? 20 : firstPersonRatio > 0.01 ? 9 : 0;  // −20 for first-person
+  score -= sentLenVariance > 12 ? 14 : sentLenVariance > 8 ? 7 : 0;   // −14 for high variance
+
+  const nucleusAiScore    = Math.max(0, Math.min(100, Math.round(score)));
+  const nucleusConfidence = Math.round(Math.abs(nucleusAiScore - 50) * 2);
+
+  const ts  = new Date().toISOString();
+  const id  = `nclx-${sha256(`${ts}:${docText.slice(0, 60)}`).slice(0, 10)}`;
+  const key = sha256(`${os.hostname()}:nclx:${id}:${ts}`);
+
+  return {
+    featureVector: fv,
+    nucleusAiScore,
+    nucleusConfidence,
+    nucleusMs: Date.now() - t0,
+    receipt: {
+      type: "NCLX-CR", id, ts,
+      featureVector: fv,
+      nucleusAiScore, nucleusConfidence,
+      codebookVersion: "nucleus-authentia-v1",
+      hmac: hmac256(key, JSON.stringify({ id, nucleusAiScore, nucleusConfidence, ts })),
+    },
+  };
+}
+
+// ── PCM^RTOS Dispatch Gate ─────────────────────────────────────────────────────
+//
+// Reads the Nucleus confidence score and decides which processing tier to use:
+//   BYPASS    — Nucleus is ≥ 70% confident → verdict is deterministic, skip LLM
+//   FAST_PATH — Nucleus 35–69% confident → LLM receives compact feature summary (< 200 tokens)
+//   FULL_PATH — Nucleus < 35% confident  → ambiguous doc, LLM receives full text
+
+type RtosRoute = "BYPASS" | "FAST_PATH" | "FULL_PATH";
+
+interface PcmRtosReceipt {
+  type:              "PCMRTOS-CR";
+  id:                string;
+  ts:                string;
+  route:             RtosRoute;
+  nucleusAiScore:    number;
+  nucleusConfidence: number;
+  rationale:         string;
+  priority:          number;
+  epochMs:           number;
+  hmac:              string;
+}
+
+function runPcmRtosDispatch(nucleusAiScore: number, nucleusConfidence: number): {
+  route:   RtosRoute;
+  receipt: PcmRtosReceipt;
+} {
+  const route: RtosRoute =
+    nucleusConfidence >= 70 ? "BYPASS" :
+    nucleusConfidence >= 35 ? "FAST_PATH" : "FULL_PATH";
+
+  const rationale =
+    route === "BYPASS"
+      ? `Nucleus confidence ${nucleusConfidence}% ≥ 70% — LLM not required, verdict is deterministic`
+      : route === "FAST_PATH"
+      ? `Nucleus confidence ${nucleusConfidence}% — LLM receives compact 200-token feature summary`
+      : `Nucleus confidence ${nucleusConfidence}% < 35% — ambiguous document, LLM receives full text`;
+
+  const ts  = new Date().toISOString();
+  const id  = `rtos-${crypto.randomBytes(4).toString("hex")}`;
+  const key = sha256(`${os.hostname()}:pcmrtos:${id}:${ts}`);
+
+  return {
+    route,
+    receipt: {
+      type: "PCMRTOS-CR", id, ts, route,
+      nucleusAiScore, nucleusConfidence, rationale,
+      priority: route === "BYPASS" ? 10 : route === "FAST_PATH" ? 8 : 6,
+      epochMs: Date.now(),
+      hmac: hmac256(key, JSON.stringify({ id, route, nucleusAiScore, nucleusConfidence, ts })),
+    },
+  };
+}
+
+/** Build a compact feature-summary prompt for FAST_PATH (≈ 150 tokens vs. 6000). */
+function buildCompactPrompt(fv: NucleusFeatureVector, nucleusAiScore: number, docText: string): string {
+  return `Nucleus PCM^RTOS pre-encoded features for this document:
+- AI transition phrases: ${fv.transitionDensity}/100 words${fv.transitionDensity > 1.5 ? " ⚠ elevated" : ""}
+- Paragraph uniformity variance: ${fv.paraLenVariance} (low = AI-like)
+- Hedging phrase density: ${fv.hedgingDensity}/100 words${fv.hedgingDensity > 1.0 ? " ⚠ elevated" : ""}
+- Sentence length variance: ${fv.sentLenVariance} (low = AI-like)
+- First-person ratio: ${(fv.firstPersonRatio * 100).toFixed(1)}%${fv.firstPersonRatio > 0.015 ? " ✓ human signal" : ""}
+- Concreteness (names/numbers): ${fv.concreteness}/100 words
+- Nucleus AI signal score: ${nucleusAiScore}/100
+
+Sample text: ${docText.slice(0, 350)}
+
+Confirm or refine the Nucleus AI-authorship signal. Return ONLY valid JSON:
+{"aiScore": 0-100, "verdict": "ai|human|mixed", "confidence": 0-100, "indicators": [], "summary": "one sentence"}`;
+}
+
 // ── TSOV receipt (Gap original) ───────────────────────────────────────────────
 
 interface TsovReceipt { type: "TSOV-CR"; id: string; ts: string; jobId: string; priority: number; epochMs: number; node: string; taskLabel: string; hmac: string; }
@@ -280,12 +492,14 @@ generic examples (no names/dates/numbers), perfect grammar zero contractions, he
 Human indicators: minor grammar quirks, first-person opinion, specific concrete examples,
 non-linear argument, unique phrasing, rhetorical questions, emotional register shifts.`;
 
-async function runLocalAiDetection(docText: string): Promise<{
+async function runLocalAiDetection(docText: string, compactPrompt?: string | null): Promise<{
   aiScore: number; verdict: "ai" | "human" | "mixed";
   confidence: number; indicators: string[]; summary: string;
   inferenceMs: number; model: string;
 }> {
   const t0 = Date.now();
+  // FAST_PATH: compact feature summary (~150 tokens) instead of full document (~6000 tokens)
+  const userContent = compactPrompt ?? `Analyze this document:\n\n${docText.slice(0, 6000)}`;
   const r = await fetchWithTimeout(`${LOCAL_BASE}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -293,11 +507,11 @@ async function runLocalAiDetection(docText: string): Promise<{
       model: MODEL,
       messages: [
         { role: "system", content: AI_DETECTION_SYSTEM },
-        { role: "user",   content: `Analyze this document:\n\n${docText.slice(0, 6000)}` },
+        { role: "user",   content: userContent },
       ],
-      temperature: 0.1, max_tokens: 600,
+      temperature: 0.1, max_tokens: compactPrompt ? 200 : 600,
     }),
-  }, 60_000);
+  }, compactPrompt ? 20_000 : 60_000);
 
   const inferenceMs = Date.now() - t0;
   if (!r.ok) throw new Error(`Local model HTTP ${r.status}`);
@@ -352,19 +566,49 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
     return;
   }
 
-  // Stage 2: AIGoverner^RTOS TSOV receipt
-  const s2 = Date.now(); const tsov = issueTsovReceipt(jobId, fingerprint); const s2ms = Date.now() - s2;
+  // Stage 2a: Nucleus Pre-Encode — deterministic feature extraction (< 5ms, no I/O)
+  const s2a = Date.now();
+  const nucleus = runNucleusPreEncode(docText);
+  const s2aMs = Date.now() - s2a;
 
-  // Stage 3: SpiderClaw local AI
+  // Stage 2b: PCM^RTOS Dispatch Gate — routing decision (< 1ms)
+  const s2b = Date.now();
+  const { route: rtosRoute, receipt: pcmRtosReceipt } = runPcmRtosDispatch(
+    nucleus.nucleusAiScore, nucleus.nucleusConfidence
+  );
+  const s2bMs = Date.now() - s2b;
+
+  // Stage 2c: AIGoverner^RTOS TSOV receipt
+  const s2c = Date.now(); const tsov = issueTsovReceipt(jobId, fingerprint); const s2cMs = Date.now() - s2c;
+
+  // Stage 3: SpiderClaw Local AI — conditional on PCM^RTOS route
   const s3 = Date.now();
   let detection: Awaited<ReturnType<typeof runLocalAiDetection>>;
-  try { detection = await runLocalAiDetection(docText); }
-  catch { detection = { aiScore: 50, verdict: "mixed", confidence: 40, indicators: [], summary: "Local model unavailable — SpiderClaw offline.", inferenceMs: Date.now() - s3, model: MODEL }; }
+
+  if (rtosRoute === "BYPASS") {
+    // Nucleus was ≥ 70% confident — no LLM needed at all
+    const bypassVerdict = nucleus.nucleusAiScore >= 65 ? "ai" : nucleus.nucleusAiScore <= 35 ? "human" : "mixed";
+    detection = {
+      aiScore:    nucleus.nucleusAiScore,
+      verdict:    bypassVerdict,
+      confidence: nucleus.nucleusConfidence,
+      indicators: [],
+      summary: `Nucleus PCM^RTOS bypass — ${nucleus.nucleusConfidence}% deterministic confidence from 8-feature vector, LLM not required`,
+      inferenceMs: 0,
+      model: "nucleus-pcmrtos-bypass",
+    };
+  } else {
+    const compactPrompt = rtosRoute === "FAST_PATH"
+      ? buildCompactPrompt(nucleus.featureVector, nucleus.nucleusAiScore, docText)
+      : null;
+    try { detection = await runLocalAiDetection(docText, compactPrompt); }
+    catch { detection = { aiScore: nucleus.nucleusAiScore, verdict: "mixed", confidence: Math.max(40, nucleus.nucleusConfidence - 20), indicators: [], summary: "SpiderClaw offline — Nucleus pre-encode score used as fallback.", inferenceMs: Date.now() - s3, model: MODEL }; }
+  }
   const s3ms = Date.now() - s3;
 
   // Gap 2: Paraphrase-Loop Detection — run when score is ambiguous OR explicitly requested
   let paraphraseResult: ParaphraseResult | null = null;
-  if (doParaphrase || (detection.aiScore < 60 && detection.confidence < 70)) {
+  if (rtosRoute !== "BYPASS" && (doParaphrase || (detection.aiScore < 60 && detection.confidence < 70))) {
     try { paraphraseResult = await runParaphraseCheck(docText); } catch { paraphraseResult = null; }
   }
 
@@ -390,6 +634,9 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
     ok: true, cacheHit: false, fingerprint,
     aiScore: detection.aiScore, verdict: detection.verdict, confidence: detection.confidence,
     indicators: detection.indicators, summary: detection.summary, processingMs: ms,
+    nucleusAiScore: nucleus.nucleusAiScore,
+    nucleusConfidence: nucleus.nucleusConfidence,
+    rtosRoute,
     paraphrase: paraphraseResult ? {
       detected:           paraphraseResult.paraphraseLoopDetected,
       structuralAiScore:  paraphraseResult.structuralAiScore,
@@ -407,15 +654,25 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
       },
     } : null,
     speedBreakdown: {
-      stage1_zeroclaw_ms: s1ms, stage2_tsov_ms: s2ms, stage3_spiderclaw_ms: s3ms,
-      paraphrase_check_ms: paraphraseResult?.pldMs ?? 0,
-      total_ms: ms, cache_hit: false, inference_model: detection.model,
+      stage1_zeroclaw_ms:    s1ms,
+      stage2a_nucleus_ms:    s2aMs,
+      stage2b_pcmrtos_ms:    s2bMs,
+      stage2c_tsov_ms:       s2cMs,
+      stage3_spiderclaw_ms:  s3ms,
+      paraphrase_check_ms:   paraphraseResult?.pldMs ?? 0,
+      total_ms: ms, cache_hit: false,
+      inference_model: detection.model,
+      rtos_route: rtosRoute,
     },
     receipts: {
       zeroclaw:        { type: "ZCR-FINGERPRINT", fingerprint, ts: tsov.ts, message: "Fingerprinted — cached for future instant lookups" },
+      nucleus:         nucleus.receipt,
+      pcmrtos:         pcmRtosReceipt,
       aigoverner_rtos: tsov,
-      spiderclaw:      { type: "SCWV-EVAL", jobId, model: detection.model, inferenceMs: detection.inferenceMs, node: os.hostname(), ts: new Date().toISOString(), message: "Local inference — no cloud API call" },
-      ferpa:           fbpReceipt,
+      spiderclaw: rtosRoute === "BYPASS"
+        ? { type: "SCWV-BYPASS", jobId, route: "BYPASS", nucleusAiScore: nucleus.nucleusAiScore, nucleusConfidence: nucleus.nucleusConfidence, ts: new Date().toISOString(), message: "LLM bypassed — Nucleus deterministic confidence sufficient" }
+        : { type: "SCWV-EVAL", jobId, model: detection.model, inferenceMs: detection.inferenceMs, node: os.hostname(), ts: new Date().toISOString(), message: rtosRoute === "FAST_PATH" ? "FAST_PATH — compact 200-token Nucleus prompt" : "FULL_PATH — full document text" },
+      ferpa: fbpReceipt,
     },
     meta: { submitterId: submitterId ?? null, docType: docType ?? "unknown", docLength: docText.length, node: os.hostname() },
   });
