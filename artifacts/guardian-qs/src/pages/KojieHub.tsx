@@ -464,7 +464,7 @@ export default function KojieHub() {
             <QuickLink label="Sovereign Messenger"  href="/guardianposse-grid/sovereign-messenger-service" icon={Lock}    color="violet" />
             <QuickLink label="PQ Messenger Hub"     href="/guardianposse-grid/pq-messenger"                icon={Network} color="cyan"   />
             <QuickLink label="SpiderClaw Relay"     path="/spiderclaw-relay"                               icon={Wifi}    color="teal"   />
-            <QuickLink label="Frequency Sovereignty" href="/guardianposse-grid/secure-comms"               icon={Radio}   color="indigo" />
+            <QuickLink label="Frequency Sovereignty" href="/guardianposse-grid/secure-comms#fam-fs"        icon={Radio}   color="indigo" />
             <QuickLink label="MINT Networking"      path="/mint-networking"                                icon={Layers}  color="teal"   />
             <QuickLink label="Secure Meet"          href="/guardianposse-grid/secure-meet"                 icon={Globe}   color="violet" />
             <QuickLink label="Pi Telemetry Mesh"    path="/pi-telemetry"                                   icon={Cpu}     color="cyan"   />
