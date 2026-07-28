@@ -1513,6 +1513,8 @@ export const vcgTradeReceiptsTable = pgTable("vcg_trade_receipts", {
   sourceId: text("source_id").notNull(),
   notional: text("notional"),              // optional USD value
   signalAgeMs: integer("signal_age_ms"),   // optional staleness
+  entryPrice: text("entry_price"),         // optional execution price (BUY)
+  exitPrice: text("exit_price"),           // optional execution price (SELL/SHORT)
   policyPassed: boolean("policy_passed").notNull(),
   policyReason: text("policy_reason").notNull(),
   policyTag: text("policy_tag"),
@@ -1522,6 +1524,11 @@ export const vcgTradeReceiptsTable = pgTable("vcg_trade_receipts", {
   provenancePassed: boolean("provenance_passed").notNull(),
   provenanceReason: text("provenance_reason").notNull(),
   provenanceTag: text("provenance_tag"),
+  positionPassed: boolean("position_passed"),  // Gate 4 — null on legacy receipts
+  positionReason: text("position_reason"),
+  positionTag: text("position_tag"),
+  signalTier: text("signal_tier"),             // "hot" | "warm" | "stale"
+  nucleusSignalHash: text("nucleus_signal_hash"), // PCM compaction integrity hash
   approved: boolean("approved").notNull(),
   verdict: text("verdict").notNull(),
   tgrTag: text("tgr_tag"),                 // null when key not configured
@@ -1533,6 +1540,28 @@ export const vcgTradeReceiptsTable = pgTable("vcg_trade_receipts", {
 export const insertVcgTradeReceiptSchema = createInsertSchema(vcgTradeReceiptsTable).omit({ id: true, createdAt: true });
 export type InsertVcgTradeReceipt = z.infer<typeof insertVcgTradeReceiptSchema>;
 export type VcgTradeReceipt = typeof vcgTradeReceiptsTable.$inferSelect;
+
+// ── VCG Intraday Position State ───────────────────────────────────────────────
+// One row per (symbol, trade_date). Persists position state across process
+// restarts within the same trading day. The in-memory cache in vcgPositionTracker
+// is authoritative at runtime; this table is the crash-recovery source.
+//
+// Gate 4 (Position History Gate) reads this to enforce:
+//   • Loss cooldown  — block re-entry after same-day loss
+//   • Underwater add — optionally block adding to a losing position
+export const vcgIntradayPositionsTable = pgTable("vcg_intraday_positions", {
+  id: serial("id").primaryKey(),
+  symbol: text("symbol").notNull(),
+  tradeDate: text("trade_date").notNull(),          // YYYY-MM-DD (ET)
+  openQty: text("open_qty").notNull().default("0"), // string, avoid float precision
+  avgEntryPrice: text("avg_entry_price"),           // null = no open position
+  realizedPnl: text("realized_pnl").notNull().default("0"),
+  lossCount: integer("loss_count").notNull().default(0),
+  lastLossAt: text("last_loss_at"),                 // ISO timestamp of most recent loss
+  lossCooldownUntil: text("loss_cooldown_until"),   // ISO timestamp; null = no cooldown
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+export type VcgIntradayPosition = typeof vcgIntradayPositionsTable.$inferSelect;
 
 // ── PCM-CVI: Quantum-Safe Receipt (QSR) ──────────────────────────────────────
 // ML-DSA-65 (FIPS 204 / Dilithium) signature over any CRTA chain tag.
