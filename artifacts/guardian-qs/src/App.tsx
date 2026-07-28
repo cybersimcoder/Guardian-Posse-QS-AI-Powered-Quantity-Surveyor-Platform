@@ -29,6 +29,8 @@ import SpiderclawAgentHub from "@/pages/SpiderclawAgentHub";
 import SpiderclawCmmcCoach from "@/pages/SpiderclawCmmcCoach";
 import SpiderclawSkillPacks from "@/pages/SpiderclawSkillPacks";
 import SpiderclawCompliancePortal from "@/pages/SpiderclawCompliancePortal";
+import SpiderclawComplianceRepo from "@/pages/SpiderclawComplianceRepo";
+import SpiderclawOfflineOps from "@/pages/SpiderclawOfflineOps";
 import SpiderclawCmmcL2 from "@/pages/SpiderclawCmmcL2";
 import SpiderclawPiDeploy from "@/pages/SpiderclawPiDeploy";
 import SpiderclawV2 from "@/pages/SpiderclawV2";
@@ -557,6 +559,8 @@ function GatedRouter() {
             <Route path="/spiderclaw-cmmc-coach" component={SpiderclawCmmcCoach} />
             <Route path="/spiderclaw-skill-packs" component={SpiderclawSkillPacks} />
             <Route path="/spiderclaw-compliance-portal" component={SpiderclawCompliancePortal} />
+            <Route path="/spiderclaw-compliance-repo" component={SpiderclawComplianceRepo} />
+            <Route path="/spiderclaw-offline-ops" component={SpiderclawOfflineOps} />
             <Route path="/spiderclaw-cmmc-l2" component={SpiderclawCmmcL2} />
             <Route path="/spiderclaw-pi-deploy" component={SpiderclawPiDeploy} />
             <Route path="/spiderclaw-v2" component={SpiderclawV2} />

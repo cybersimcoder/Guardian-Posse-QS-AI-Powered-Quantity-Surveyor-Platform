@@ -596,6 +596,18 @@ router.use("/attestation", attestationRouter);
 import piTelemetryRouter from "./pi-telemetry.js";
 router.use(piTelemetryRouter);
 
+// ── SpiderClaw Offline Business Ops — Agentic automation hub ─────────────────
+// Offline: local Ollama AI; Online: Zapier + GP MCP server; N8N-style workflows
+// Passive network security scan → human approval queue before any remediation
+import scOfflineOpsRouter from "./sc-offline-ops.js";
+router.use("/spiderclaw", scOfflineOpsRouter);
+
+// ── Compliance Posture Repository — VeriGate CRTA document integrity ──────────
+// Hash-anchors SpiderClaw + OTComply evidence docs; enforces Change Order gate
+// before re-anchor; GP sync via MARKETING_API_KEY → gpcybersecurity.com
+import complianceRepoRouter from "./compliance-repo.js";
+router.use("/compliance-repo", complianceRepoRouter);
+
 router.use(protectedRouter);
 
 export default router;
