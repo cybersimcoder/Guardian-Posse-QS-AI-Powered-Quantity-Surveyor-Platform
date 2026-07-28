@@ -66,6 +66,7 @@ const TABS = [
   { id: "revisions",  label: "Revision Chain",      icon: GitBranch },
   { id: "paraphrase", label: "Paraphrase Loop",     icon: Search },
   { id: "collusion",  label: "Collusion Detection", icon: Users },
+  { id: "readiness",  label: "Model Readiness",     icon: ShieldCheck },
   { id: "prompts",    label: "Prompt Binding",      icon: BookMarked },
   { id: "sections",   label: "Section Mesh",        icon: Layers },
   { id: "calibration",label: "Calibration",         icon: Gauge },
@@ -1100,7 +1101,280 @@ function TabSections() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Tab 6: Calibration (Gap 6)
+// Tab 6: Model Readiness (FAM-ADR GP-#1388–#1397)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function ReadinessMeter({ label, value, target = 90 }: { label: string; value: number; target?: number }) {
+  const pct   = Math.min(100, Math.max(0, value));
+  const meets = pct >= target;
+  const color = pct >= target ? "bg-emerald-500" : pct >= target - 10 ? "bg-amber-500" : "bg-rose-500";
+  const text  = pct >= target ? "text-emerald-400" : pct >= target - 10 ? "text-amber-400" : "text-rose-400";
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-1">
+        <span className="text-xs text-slate-400 font-mono">{label}</span>
+        <span className={`text-xs font-bold ${text}`}>{pct.toFixed(1)}% {meets ? "✓" : "✗"}</span>
+      </div>
+      <div className="h-2 rounded-full bg-slate-700 overflow-hidden">
+        <div className={`h-full rounded-full transition-all ${color}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function EngineCard({ cal, target = 90 }: { cal: any; target?: number }) {
+  const curF1  = parseFloat((cal.current.f1 * 100).toFixed(1));
+  const optF1  = parseFloat((cal.optimal.f1 * 100).toFixed(1));
+  const curAcc = parseFloat((cal.current.accuracy * 100).toFixed(1));
+  const optAcc = parseFloat((cal.optimal.accuracy * 100).toFixed(1));
+  return (
+    <div className={`border rounded-xl p-4 ${cal.meetsTarget ? "border-emerald-800/50 bg-emerald-950/10" : "border-amber-800/50 bg-amber-950/10"}`}>
+      <div className="flex items-center justify-between mb-3">
+        <span className="font-mono text-sm font-bold text-slate-200 uppercase">{cal.name}</span>
+        <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${cal.meetsTarget ? "bg-emerald-900/60 text-emerald-300" : "bg-amber-900/60 text-amber-300"}`}>
+          {cal.meetsTarget ? "READY" : `−${cal.gapToTarget.toFixed(1)}pp`}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-2 text-xs mb-3">
+        <div className="bg-slate-800/60 rounded-lg p-2">
+          <div className="text-slate-500 mb-0.5">Current (t=50)</div>
+          <div className="font-bold text-slate-300">F1 {curF1}%</div>
+          <div className="text-slate-500">Acc {curAcc}%</div>
+        </div>
+        <div className="bg-slate-800/60 rounded-lg p-2">
+          <div className="text-slate-500 mb-0.5">Optimal (t={cal.optimal.threshold})</div>
+          <div className={`font-bold ${cal.meetsTarget ? "text-emerald-400" : "text-amber-400"}`}>F1 {optF1}%</div>
+          <div className="text-slate-500">Acc {optAcc}%</div>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-1 text-[10px] text-center">
+        {[["TP", cal.optimal.tp], ["FP", cal.optimal.fp], ["TN", cal.optimal.tn], ["FN", cal.optimal.fn],
+          ["Prec", (cal.optimal.precision*100).toFixed(0)+"%"], ["Rec", (cal.optimal.recall*100).toFixed(0)+"%"]].map(([k, v]) => (
+          <div key={String(k)} className="bg-slate-900/60 rounded px-1 py-1">
+            <div className="text-slate-600">{k}</div>
+            <div className="text-slate-300 font-mono font-semibold">{v}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TabReadiness() {
+  const [loading, setLoading] = useState(false);
+  const [report, setReport]   = useState<any>(null);
+  const [error, setError]     = useState<string | null>(null);
+
+  async function runCheck() {
+    setError(null);
+    setLoading(true);
+    try {
+      const r = await fetch(`${API_BASE}/api/authentiaad/readiness`);
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error ?? "Readiness check failed");
+      setReport(d);
+    } catch (e: any) {
+      setError(e.message ?? "Request failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const TARGET = 90;
+
+  return (
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="bg-slate-900/40 border border-violet-900/40 rounded-2xl p-5">
+        <div className="flex items-center gap-2 mb-2 flex-wrap">
+          <ShieldCheck className="w-5 h-5 text-violet-400" />
+          <span className="text-violet-300 text-sm font-semibold">FAM-ADR — Authentia Detection Readiness</span>
+          <span className="font-mono text-xs px-1.5 py-0.5 rounded border text-violet-400 bg-violet-950/60 border-violet-800">RDNS-CR</span>
+          <span className="font-mono text-xs text-slate-500 ml-auto">GP-#1388–#1397</span>
+        </div>
+        <p className="text-slate-400 text-xs mb-4">
+          Runs the full calibration suite against the 80-sample labeled corpus (40 AI · 40 human).
+          Finds the Youden-optimal decision threshold for each engine, optimizes GSCR ensemble weights,
+          computes per-engine F1/precision/recall, and emits an overall readiness score.
+          A score ≥90 marks the system production-ready and caches the adaptive thresholds into live evaluation.
+        </p>
+        <div className="flex flex-wrap gap-3 items-center">
+          <button
+            onClick={runCheck}
+            disabled={loading}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-violet-700 hover:bg-violet-600 disabled:opacity-40 text-white"
+          >
+            {loading
+              ? <><Loader2 className="w-4 h-4 animate-spin" /> Running calibration…</>
+              : <><ShieldCheck className="w-4 h-4" /> Run Readiness Check</>}
+          </button>
+          {report && (
+            <span className="text-xs text-slate-500">
+              Corpus: {report.corpusSize} samples · {report.processingMs}ms · {report.receipt?.ts?.slice(0,19).replace("T"," ")} UTC
+            </span>
+          )}
+        </div>
+        {error && <p className="mt-2 text-rose-400 text-xs">{error}</p>}
+      </div>
+
+      {report && (
+        <>
+          {/* Overall readiness score */}
+          <div className={`border rounded-2xl p-6 text-center ${report.readyForProduction ? "border-emerald-700/60 bg-emerald-950/20" : "border-amber-700/60 bg-amber-950/20"}`}>
+            <div className={`text-6xl font-black mb-1 ${report.readyForProduction ? "text-emerald-400" : "text-amber-400"}`}>{report.readinessScore}</div>
+            <div className="text-slate-400 text-sm mb-3">Readiness Score / 100 (target: {TARGET})</div>
+            <div className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-bold text-sm ${report.readyForProduction ? "bg-emerald-900/60 text-emerald-300" : "bg-amber-900/60 text-amber-300"}`}>
+              {report.readyForProduction
+                ? <><CheckCircle2 className="w-4 h-4" /> PRODUCTION READY — adaptive thresholds wired into live eval</>
+                : <><AlertTriangle className="w-4 h-4" /> NOT YET READY — {report.topWeakness}</>}
+            </div>
+          </div>
+
+          {/* Per-engine cards */}
+          <div>
+            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide mb-3">Per-Engine Calibration (CALI-CR · THRX-CR)</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {["nucleus","dtop","sskl","ciag","grand"].map(eng => (
+                <EngineCard key={eng} cal={report.engines[eng]} target={TARGET} />
+              ))}
+            </div>
+          </div>
+
+          {/* Ensemble weights */}
+          <div className="border border-slate-700 rounded-xl p-4 bg-slate-900/40">
+            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide mb-3">ENSB-CR — Ensemble Weight Optimizer</p>
+            <div className="grid grid-cols-2 gap-4 text-xs">
+              <div>
+                <div className="text-slate-500 mb-2">Current weights (30/25/25/20)</div>
+                {["Nucleus","DTOP","SSKL","CIAG"].map((e, i) => (
+                  <div key={e} className="flex justify-between mb-1">
+                    <span className="text-slate-400 font-mono">{e}</span>
+                    <span className="text-slate-300 font-bold">{report.ensemble.currentWeights[i]}%</span>
+                  </div>
+                ))}
+                <div className="text-slate-600 mt-1">F1: {report.ensemble.currentF1}%</div>
+              </div>
+              <div>
+                <div className="text-emerald-500 mb-2">Optimized weights (+{report.ensemble.improvement > 0 ? report.ensemble.improvement : 0}pp F1)</div>
+                {["Nucleus","DTOP","SSKL","CIAG"].map((e, i) => {
+                  const changed = report.ensemble.optimizedWeights[i] !== report.ensemble.currentWeights[i];
+                  return (
+                    <div key={e} className="flex justify-between mb-1">
+                      <span className="text-slate-400 font-mono">{e}</span>
+                      <span className={`font-bold ${changed ? "text-amber-400" : "text-slate-300"}`}>{report.ensemble.optimizedWeights[i]}%</span>
+                    </div>
+                  );
+                })}
+                <div className="text-emerald-400 mt-1 font-bold">F1: {report.ensemble.optimizedF1}%</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Adaptive thresholds */}
+          <div className="border border-slate-700 rounded-xl p-4 bg-slate-900/40">
+            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide mb-3">ADPT-CR — Adaptive Thresholds (live eval)</p>
+            <div className="grid grid-cols-5 gap-2">
+              {Object.entries(report.adaptiveThresholds as Record<string,number>).map(([eng, thr]) => (
+                <div key={eng} className="bg-slate-800/60 rounded-lg p-3 text-center">
+                  <div className="text-slate-500 text-[10px] uppercase font-mono mb-1">{eng}</div>
+                  <div className={`font-mono font-bold text-lg ${thr !== 50 ? "text-violet-400" : "text-slate-400"}`}>{thr}</div>
+                  {thr !== 50 && <div className="text-[9px] text-violet-500">calibrated</div>}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Benchmark comparison */}
+          <div className="border border-slate-700 rounded-xl p-4 bg-slate-900/40">
+            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide mb-3">BNCM-CR — Benchmark Comparison vs Naive Baseline</p>
+            <div className="grid grid-cols-2 gap-4 text-xs">
+              {[
+                { label: "Naive baseline (transition-word count)", m: report.benchmark.baseline },
+                { label: "GP Grand Engine (GSCR @ optimal threshold)", m: report.benchmark.grandOptimal },
+              ].map(({ label, m }) => (
+                <div key={label} className="bg-slate-800/50 rounded-lg p-3">
+                  <div className="text-slate-500 text-[10px] mb-2">{label}</div>
+                  {[["F1",`${(m.f1*100).toFixed(1)}%`],["Acc",`${(m.accuracy*100).toFixed(1)}%`],
+                    ["Prec",`${(m.precision*100).toFixed(1)}%`],["Rec",`${(m.recall*100).toFixed(1)}%`]].map(([k,v]) => (
+                    <div key={String(k)} className="flex justify-between mb-0.5">
+                      <span className="text-slate-500">{k}</span><span className="text-slate-300 font-semibold">{v}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 text-center text-xs">
+              <span className="text-emerald-400 font-semibold">GP engines outperform naive baseline by +{report.benchmark.improvementF1}pp F1 · +{report.benchmark.improvementAccuracy}pp accuracy</span>
+            </div>
+          </div>
+
+          {/* F1 summary meters */}
+          <div className="border border-slate-700 rounded-xl p-4 bg-slate-900/40 space-y-2">
+            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide mb-3">PREC-CR — Precision · Recall Audit</p>
+            <ReadinessMeter label="Grand engine precision @ optimal threshold" value={report.precisionAudit.grandPrecisionAtOptimal} target={80} />
+            <ReadinessMeter label="Grand engine recall @ optimal threshold"    value={report.precisionAudit.grandRecallAtOptimal}    target={80} />
+            <ReadinessMeter label="Grand engine F1 @ optimal threshold"        value={report.engines.grand.optimal.f1 * 100}         target={TARGET} />
+            {(report.precisionAudit.precisionBelowFloor || report.precisionAudit.recallBelowFloor) && (
+              <div className="flex items-center gap-2 text-rose-400 text-xs mt-2 bg-rose-950/20 border border-rose-800/40 rounded-lg px-3 py-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                Precision or recall below 80% floor — production use blocked by PREC-CR gate until resolved.
+              </div>
+            )}
+          </div>
+
+          {/* Confidence bands sample table */}
+          <div className="border border-slate-700 rounded-xl p-4 bg-slate-900/40">
+            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide mb-3">CNFD-CR — Confidence Bands (first 20 samples)</p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="text-slate-500 border-b border-slate-700">
+                    <th className="text-left pb-2 font-mono">ID</th>
+                    <th className="text-right pb-2">Score</th>
+                    <th className="text-center pb-2">Label</th>
+                    <th className="text-center pb-2">Pred</th>
+                    <th className="text-center pb-2">Band</th>
+                    <th className="text-center pb-2">✓/✗</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(report.bands as any[]).slice(0, 20).map((b: any) => (
+                    <tr key={b.sampleId} className="border-b border-slate-800/50">
+                      <td className="py-1 font-mono text-slate-400">{b.sampleId}</td>
+                      <td className="py-1 text-right font-mono">{b.score}</td>
+                      <td className="py-1 text-center">
+                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${b.label === "ai" ? "bg-rose-900/60 text-rose-300" : "bg-emerald-900/60 text-emerald-300"}`}>{b.label}</span>
+                      </td>
+                      <td className="py-1 text-center">
+                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${b.prediction === "ai" ? "bg-rose-900/40 text-rose-400" : "bg-emerald-900/40 text-emerald-400"}`}>{b.prediction}</span>
+                      </td>
+                      <td className="py-1 text-center">
+                        <span className={`text-[10px] font-mono ${b.band === "high" ? "text-emerald-400" : b.band === "medium" ? "text-amber-400" : "text-slate-500"}`}>{b.band}</span>
+                      </td>
+                      <td className="py-1 text-center text-base">{b.correct ? "✓" : <span className="text-rose-400">✗</span>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* RDNS-CR receipt */}
+          {report.receipt && (
+            <ReceiptCard
+              title="RDNS-CR — Readiness Score Gate (FAM-ADR GP-#1392)"
+              color="text-violet-400 bg-violet-950/60 border-violet-800"
+              receipt={report.receipt}
+            />
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab 7: Calibration (Gap 6)
 // ─────────────────────────────────────────────────────────────────────────────
 
 function TabCalibration() {
@@ -1558,6 +1832,7 @@ export default function AuthentiaadSpeed() {
         {tab === "revisions"   && <TabRevisions />}
         {tab === "paraphrase"  && <TabParaphrase />}
         {tab === "collusion"   && <TabCollusion />}
+        {tab === "readiness"   && <TabReadiness />}
         {tab === "prompts"     && <TabPrompts />}
         {tab === "sections"    && <TabSections />}
         {tab === "calibration" && <TabCalibration />}

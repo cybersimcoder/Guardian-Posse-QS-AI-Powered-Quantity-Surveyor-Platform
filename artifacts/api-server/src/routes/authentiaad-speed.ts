@@ -37,12 +37,28 @@
  *   POST   /api/authentiaad/revisions/link      (Gap 1)
  *   GET    /api/authentiaad/revisions/:id       (Gap 1)
  *   POST   /api/authentiaad/collusion           (FAM-ADVD CDCG-CR GP-#1382)
+ *
+ * FAM-ADR — Authentia Detection Readiness (GP-#1388–#1397)
+ *   GP-#1388 CALI-CR  Calibration Receipt Gate
+ *   GP-#1389 THRX-CR  Threshold Optimizer Gate (Youden's J)
+ *   GP-#1390 ENSB-CR  Ensemble Weight Optimizer
+ *   GP-#1391 CORP-CR  Corpus Integrity Gate (SHA-256 sample chain)
+ *   GP-#1392 RDNS-CR  Readiness Score Gate (≥90 = production ready)
+ *   GP-#1393 ADPT-CR  Adaptive Threshold Gate (live eval uses calibrated thresholds)
+ *   GP-#1394 BNCM-CR  Benchmark Comparison Gate
+ *   GP-#1395 CNFD-CR  Confidence Banding Gate (high/medium/low)
+ *   GP-#1396 PREC-CR  Precision-Recall Audit Gate
+ *   GP-#1397 RDSD-CR  Readiness System Descriptor
+ *
+ *   GET    /api/authentiaad/readiness           (FAM-ADR RDNS-CR GP-#1392)
  */
 import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { CORPUS } from "../data/authentiaad-corpus.js";
+import { runCalibration, getCachedAdaptiveThresholds } from "../lib/authentiaad-calibration.js";
 
 const router = Router();
 
@@ -1089,9 +1105,12 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
   const s2bMs = Date.now() - s2b;
 
   // Stage 2c: PCM^RTOS Dispatch Gate — routes using ESL-adjusted Grand Score (< 1ms)
+  // ADPT-CR (GP-#1393): use calibrated adaptive threshold if available, else fall back to 50
   const s2c = Date.now();
+  const _adaptive        = getCachedAdaptiveThresholds();
+  const adaptiveThresh   = _adaptive?.grand ?? 50;
   const adjConfidence = esl.eslDetected
-    ? Math.round(Math.abs(esl.adjustedNucleusScore - 50) * 2)
+    ? Math.round(Math.abs(esl.adjustedNucleusScore - adaptiveThresh) * 2)
     : grand.grandConfidence;
   const { route: rtosRoute, receipt: pcmRtosReceipt } = runPcmRtosDispatch(
     esl.adjustedNucleusScore, adjConfidence
@@ -1107,7 +1126,10 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
 
   if (rtosRoute === "BYPASS") {
     // ESL-adjusted score was still ≥ 70% confident — no LLM needed
-    const bypassVerdict = esl.adjustedNucleusScore >= 65 ? "ai" : esl.adjustedNucleusScore <= 35 ? "human" : "mixed";
+    // ADPT-CR: use calibrated threshold ±15 band instead of hardcoded 65/35
+    const hiCut = adaptiveThresh + 15;
+    const loCut = adaptiveThresh - 15;
+    const bypassVerdict = esl.adjustedNucleusScore >= hiCut ? "ai" : esl.adjustedNucleusScore <= loCut ? "human" : "mixed";
     const bypassNote = esl.eslDetected
       ? `ESL markers found but confidence still ${adjConfidence}% after −${esl.nucleusAdjustment}pt ESL adjustment — LLM not required`
       : `Nucleus ${nucleus.nucleusConfidence}% deterministic confidence — LLM not required`;
@@ -1336,6 +1358,33 @@ router.post("/authentiaad/collusion", (req: Request, res: Response) => {
     },
     note: "CDCG-CR GP-#1382: 8D skeleton-vector clustering at Euclidean threshold 0.30. Clusters of 2+ submissions with similar discourse topology and semantic skeleton patterns indicate shared AI origin.",
   });
+});
+
+// ── GET /api/authentiaad/readiness ─────────────────────────────────────────────
+//
+// FAM-ADR GP-#1392 RDNS-CR — Readiness Score Gate
+// Runs the full calibration suite against the 80-sample labeled corpus.
+// Emits per-engine F1/precision/recall at current (50) and Youden-optimal thresholds,
+// ensemble weight optimization, confidence bands, naive baseline comparison,
+// and an overall readiness score (≥90 = production ready).
+// Side-effect: caches adaptive thresholds for live evaluation (ADPT-CR GP-#1393).
+
+router.get("/authentiaad/readiness", (_req: Request, res: Response) => {
+  try {
+    const report = runCalibration(
+      CORPUS,
+      {
+        nucleus: (text) => runNucleusPreEncode(text),
+        dtop:    (text) => runDiscourseTopology(text),
+        sskl:    (text) => runSemanticSkeleton(text),
+        ciag:    (text) => runCitationAuthenticity(text),
+      },
+      90,
+    );
+    res.json({ ok: true, ...report });
+  } catch (err: any) {
+    res.status(500).json({ ok: false, error: err?.message ?? "Calibration failed" });
+  }
 });
 
 // ── GET /api/authentiaad/stats ─────────────────────────────────────────────────
