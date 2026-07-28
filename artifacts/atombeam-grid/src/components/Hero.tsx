@@ -200,108 +200,109 @@ export function Hero() {
   const reduce = useReducedMotion();
 
   return (
-    <section className="relative min-h-[90vh] flex items-center bg-background overflow-hidden border-b border-border">
+    <section className="relative min-h-screen flex items-center bg-background overflow-hidden border-b border-border">
       {/* PCM cell grid — full hero height so it flows through H1 and subtitles */}
-      <div className="absolute inset-0 pointer-events-none"><PcmCellGrid maxHeight={1100} /></div>
-      {/* Gradient veil: strong at bottom so text pops, nearly transparent at top */}
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-transparent via-background/30 to-background/80" />
-      <div className="absolute inset-0 scanlines opacity-40" />
-      <div className="absolute inset-0 noise-overlay opacity-40" />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-primary/8 blur-[160px] rounded-full pointer-events-none" />
+      <div className="absolute inset-0 pointer-events-none"><PcmCellGrid maxHeight={900} /></div>
+      {/* Gradient veil */}
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-transparent via-background/30 to-background/85" />
+      <div className="absolute inset-0 scanlines opacity-30" />
+      <div className="absolute inset-0 noise-overlay opacity-30" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/6 blur-[140px] rounded-full pointer-events-none" />
 
-      {/* GP logo badge — decorative bottom-right, matching guardian-qs hub style */}
+      {/* GP logo badge — decorative bottom-right */}
       <motion.img
         src="/guardianposse-grid/guardian-posse-logo.png"
         alt="Guardian Posse"
-        className="absolute bottom-8 right-8 w-36 h-36 object-contain drop-shadow-[0_0_52px_rgba(0,229,255,0.45)] pointer-events-none hidden lg:block z-10"
+        className="absolute bottom-8 right-8 w-24 h-24 object-contain drop-shadow-[0_0_40px_rgba(0,229,255,0.35)] pointer-events-none hidden lg:block z-10 opacity-70"
         initial={reduce ? false : { opacity: 0, scale: 0.75 }}
-        animate={reduce ? undefined : { opacity: 1, scale: 1 }}
+        animate={reduce ? undefined : { opacity: 0.7, scale: 1 }}
         transition={reduce ? undefined : { duration: 0.9, delay: 0.4, ease: 'easeOut' }}
       />
 
       <ScrollCue />
 
-      <div className="container relative z-10 mx-auto px-6 max-w-6xl pt-20 md:pt-24 pb-16">
+      <div className="container relative z-10 mx-auto px-6 max-w-6xl pt-16 md:pt-20 pb-12">
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 20 }}
             animate={reduce ? undefined : { opacity: 1, y: 0 }}
             transition={reduce ? undefined : { duration: 0.6 }}
           >
-            <div className="inline-flex items-center gap-3 mb-4 px-4 py-2 rounded-full border border-border bg-card/50 backdrop-blur-sm">
-              <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
-              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+            {/* Hub-style eyebrow label */}
+            <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/5 backdrop-blur-sm">
+              <span className="flex h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary">
                 Guardian Posse™ · Critical Infrastructure AI Governance
               </span>
             </div>
 
             {/* PQC governance status chips */}
-            <div className="flex flex-wrap items-center gap-2 mb-6">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[13px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: 'rgba(139,92,246,0.5)', background: 'rgba(139,92,246,0.12)', color: '#8B5CF6' }}>
+            <div className="flex flex-wrap items-center gap-2 mb-5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: 'rgba(139,92,246,0.5)', background: 'rgba(139,92,246,0.12)', color: '#8B5CF6' }}>
                 <span className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" style={{ background: '#8B5CF6' }} />
                 PQC Governance Active
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[13px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: 'rgba(139,92,246,0.4)', background: 'rgba(139,92,246,0.08)', color: '#a78bfa' }}>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: 'rgba(139,92,246,0.4)', background: 'rgba(139,92,246,0.08)', color: '#a78bfa' }}>
                 ML-DSA-65 · FIPS 204
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[13px] font-mono uppercase tracking-widest text-muted-foreground" style={{ borderColor: 'rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.05)' }}>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono uppercase tracking-widest text-muted-foreground" style={{ borderColor: 'rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.05)' }}>
                 SHA-384 · CNSA 2.0
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[13px] font-mono uppercase tracking-widest text-muted-foreground" style={{ borderColor: 'rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.05)' }}>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono uppercase tracking-widest text-muted-foreground" style={{ borderColor: 'rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.05)' }}>
                 AGCS v1 · FIPS 140-3
               </span>
             </div>
 
-            <h1 className="text-5xl md:text-7xl lg:text-[6.5rem] font-bold tracking-tight leading-[1.02] mb-8">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold tracking-tight leading-tight mb-5">
               {vertical.heroLine.split(' ').slice(0, -1).join(' ')}{' '}
-              <span className="text-gradient-volt italic font-serif">
+              <span className="text-gradient-volt italic">
                 {vertical.heroLine.split(' ').slice(-1).join(' ')}
               </span>
               <br />
-              {vertical.heroAccent}
+              <span className="text-foreground/90">{vertical.heroAccent}</span>
             </h1>
 
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-8 font-mono leading-relaxed">
+            <p className="text-sm md:text-base text-muted-foreground max-w-2xl mb-6 leading-relaxed">
               {vertical.positioning}
             </p>
 
-            <div className="mb-10">
-              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Switch Vertical</div>
+            <div className="mb-8">
+              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-3">Switch Vertical</div>
               <VerticalSwitcher compact />
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex flex-col sm:flex-row gap-3">
               <a
                 href="#markets"
-                className="px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all text-center uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(0,229,255,0.2)] hover:shadow-[0_0_45px_rgba(0,229,255,0.35)]"
+                className="px-6 py-3 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all text-center uppercase tracking-wide text-xs shadow-[0_0_24px_rgba(0,229,255,0.2)] hover:shadow-[0_0_36px_rgba(0,229,255,0.35)]"
               >
                 See Governance Demos
               </a>
               <a
                 href="#calculator"
-                className="px-8 py-4 bg-card border border-border text-foreground font-bold rounded hover:bg-muted transition-all text-center uppercase tracking-wide text-sm"
+                className="px-6 py-3 bg-card border border-border text-foreground font-bold rounded hover:bg-muted transition-all text-center uppercase tracking-wide text-xs"
               >
                 Calculate ROI
               </a>
               <a
                 href={`${import.meta.env.BASE_URL}cyber-ai-governance`}
-                className="px-8 py-4 text-muted-foreground hover:text-foreground font-bold transition-all text-center uppercase tracking-wide text-sm underline decoration-border underline-offset-4"
+                className="px-6 py-3 text-muted-foreground hover:text-foreground font-bold transition-all text-center uppercase tracking-wide text-xs underline decoration-border underline-offset-4"
               >
                 AI Governance Bridge →
               </a>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-primary" /> FAM-AG live · MIA → IAR → ACL → RDP receipt chain
+                <span className="h-1.5 w-1.5 bg-primary shrink-0" /> FAM-AG live · MIA → IAR → ACL → RDP
               </span>
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-primary" /> EU AI Act · NIST AI RMF · ISO 42001 · CISA mapped
+                <span className="h-1.5 w-1.5 bg-primary shrink-0" /> EU AI Act · NIST AI RMF · ISO 42001
               </span>
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-primary" /> 890+ inventions total · 38 USPTO filings
+                <span className="h-1.5 w-1.5 bg-primary shrink-0" /> 890+ inventions · 38 USPTO filings
               </span>
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-[#00FFC8]" style={{ color: '#00FFC8' }} /> PQ Secure Messenger live · ML-KEM-768 · ML-DSA-65
+                <span className="h-1.5 w-1.5 shrink-0" style={{ background: '#00FFC8' }} /> PQ Messenger live · ML-KEM-768
               </span>
             </div>
           </motion.div>

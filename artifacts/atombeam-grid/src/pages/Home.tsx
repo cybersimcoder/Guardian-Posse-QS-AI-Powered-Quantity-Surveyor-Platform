@@ -357,11 +357,11 @@ function PlatformCards() {
             <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
             Critical Infrastructure Platforms
           </div>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight mb-5 leading-[1.05]">
+          <h2 className="text-2xl md:text-3xl lg:text-4xl font-display font-bold tracking-tight mb-4 leading-tight">
             Six platforms.{' '}
             <span className="text-gradient-volt">One governed chain.</span>
           </h2>
-          <p className="text-muted-foreground text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
+          <p className="text-muted-foreground text-sm md:text-base max-w-3xl mx-auto leading-relaxed">
             AI Governer^RTOS gates every decision. VeriGate seals every output. Nucleus PCM carries
             every payload. GP^RTOS governs the kernel. VeriGate² adds a second semantic gate.
             PCM^Friend demonstrates governed AI from character. Together: an unbroken chain of custody
@@ -392,10 +392,10 @@ function PlatformCards() {
 
                 {/* Platform name */}
                 <div className="mb-2">
-                  <h3 className={`text-4xl md:text-5xl font-black tracking-tight leading-none ${p.accent}`}>
+                  <h3 className={`text-2xl md:text-3xl font-display font-bold tracking-tight leading-tight ${p.accent}`}>
                     {p.name}
                     {p.nameSup && (
-                      <sup className="text-lg md:text-xl font-mono ml-1 opacity-70">{p.nameSup}</sup>
+                      <sup className="text-sm font-mono ml-1 opacity-70">{p.nameSup}</sup>
                     )}
                   </h3>
                 </div>
