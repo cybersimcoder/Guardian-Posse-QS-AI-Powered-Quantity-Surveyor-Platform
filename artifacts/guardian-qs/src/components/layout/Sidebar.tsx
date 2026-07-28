@@ -391,7 +391,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "SpiderClaw V2",          path: "/spiderclaw-v2",              icon: Shield },
         { name: "Pi Telemetry Mesh",      path: "/pi-telemetry",               icon: Cpu },
         { name: "Compliance Command",     path: "/spiderclaw-compliance-portal", icon: ShieldCheck },
-        { name: "Sovereign Messenger",    path: "/sovereign-messenger-service",icon: Lock },
+        { name: "Sovereign Messenger",    path: "/guardianposse-grid/sovereign-messenger-service", icon: Lock },
         { name: "Automations",            path: "/automations",                icon: Zap },
       ],
     }] : []),
