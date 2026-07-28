@@ -151,9 +151,15 @@ function ComplianceCard({
   };
   const cls = colors[color] ?? colors.emerald;
   const isExternal = href.startsWith("http");
+  const isCrossArtifact = href.startsWith("/guardianposse-grid/");
+  const handleClick = () => {
+    if (isExternal) window.open(href, "_blank");
+    else if (isCrossArtifact) window.location.href = href;
+    else setLoc(href);
+  };
   return (
     <button
-      onClick={() => isExternal ? window.open(href, "_blank") : setLoc(href)}
+      onClick={handleClick}
       className={`rounded-xl border p-4 text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${cls}`}
     >
       <div>
@@ -171,8 +177,8 @@ function ComplianceCard({
 
 // ── Quick-link button ──────────────────────────────────────────────────────────
 
-function QuickLink({ label, path, icon: Icon, color = "violet" }: {
-  label: string; path: string; icon: React.ComponentType<{ className?: string }>; color?: string
+function QuickLink({ label, path, href, icon: Icon, color = "violet" }: {
+  label: string; path?: string; href?: string; icon: React.ComponentType<{ className?: string }>; color?: string
 }) {
   const [, setLoc] = useLocation();
   const colors: Record<string, string> = {
@@ -183,9 +189,13 @@ function QuickLink({ label, path, icon: Icon, color = "violet" }: {
     rose:   "border-rose-800/50 bg-rose-950/20 hover:border-rose-600/60 text-rose-300",
   };
   const cls = colors[color] ?? colors.violet;
+  const handleClick = () => {
+    if (href) { window.location.href = href; }
+    else if (path) { setLoc(path); }
+  };
   return (
     <button
-      onClick={() => setLoc(path)}
+      onClick={handleClick}
       className={`rounded-xl border p-4 flex flex-col items-center gap-2.5 transition-all cursor-pointer ${cls}`}
     >
       <Icon className="w-5 h-5" />
@@ -395,7 +405,7 @@ export default function KojieHub() {
           <SectionHeader icon={FlaskConical} label="PCM^RTOS + Nucleus Testbed" color="cyan" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <a
-              href="/guardianposse-grid/neurpac-testbed"
+              href="/guardianposse-grid/pcm-testbed"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-xl border border-cyan-800/50 bg-cyan-950/20 hover:border-cyan-600/60 p-5 flex flex-col gap-3 transition-all cursor-pointer"
@@ -441,9 +451,9 @@ export default function KojieHub() {
             <ComplianceCard label="CMMC Level 2 Evidence Hub"    sub="110 practices · SpiderClaw automated evidence" href="/spiderclaw-cmmc-l2"         badge="CMMC L2"     color="emerald" />
             <ComplianceCard label="SpiderClaw Compliance Portal" sub="Unified compliance portal · all frameworks"    href="/spiderclaw-compliance-portal" badge="SC PORTAL"  color="emerald" />
             <ComplianceCard label="SpiderClaw Compliance Repo"   sub="CRTA-anchored posture · VeriGate gate"         href="/spiderclaw-compliance-repo"   badge="CRTA"       color="sky"     />
-            <ComplianceCard label="FedRAMP + NERC CIP Evidence"  sub="Continuous ATO · NERC CIP 89-90%"              href="/compliance-hub"               badge="FedRAMP"    color="amber"   />
-            <ComplianceCard label="CMMC CMMC Coach"              sub="SpiderClaw-powered CMMC L2 coach"              href="/spiderclaw-cmmc-coach"         badge="AI COACH"   color="violet"  />
-            <ComplianceCard label="SOC2 Readiness"               sub="FAM-MELO · MELODY governance framework"        href="/soc2-readiness"               badge="SOC2"       color="orange"  />
+            <ComplianceCard label="FedRAMP + NERC CIP Evidence"  sub="Continuous ATO · NERC CIP 89-90%"              href="/guardianposse-grid/compliance-hub"   badge="FedRAMP"    color="amber"   />
+            <ComplianceCard label="CMMC Coach"                   sub="SpiderClaw-powered CMMC L2 coach"              href="/spiderclaw-cmmc-coach"               badge="AI COACH"   color="violet"  />
+            <ComplianceCard label="SOC2 Readiness"               sub="FAM-MELO · MELODY governance framework"        href="/guardianposse-grid/soc2-readiness"   badge="SOC2"       color="orange"  />
           </div>
         </section>
 
@@ -451,14 +461,14 @@ export default function KojieHub() {
         <section>
           <SectionHeader icon={Radio} label="Secure Comms — Family Network" color="violet" />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <QuickLink label="Sovereign Messenger"  path="/sovereign-messenger-service" icon={Lock}    color="violet" />
-            <QuickLink label="PQ Messenger Hub"     path="/pq-messenger"                icon={Network} color="cyan"   />
-            <QuickLink label="SpiderClaw Relay"     path="/spiderclaw-relay"            icon={Wifi}    color="teal"   />
-            <QuickLink label="Frequency Sovereignty" path="/frequency-sovereignty"      icon={Radio}   color="indigo" />
-            <QuickLink label="MINT Networking"      path="/mint-networking"             icon={Layers}  color="teal"   />
-            <QuickLink label="Secure Meet"          path="/secure-meet"                 icon={Globe}   color="violet" />
-            <QuickLink label="Pi Telemetry Mesh"    path="/pi-telemetry"               icon={Cpu}     color="cyan"   />
-            <QuickLink label="Relay Node Status"    path="/spiderclaw-v2"              icon={Activity} color="rose"   />
+            <QuickLink label="Sovereign Messenger"  href="/guardianposse-grid/sovereign-messenger-service" icon={Lock}    color="violet" />
+            <QuickLink label="PQ Messenger Hub"     href="/guardianposse-grid/pq-messenger"                icon={Network} color="cyan"   />
+            <QuickLink label="SpiderClaw Relay"     path="/spiderclaw-relay"                               icon={Wifi}    color="teal"   />
+            <QuickLink label="Frequency Sovereignty" href="/guardianposse-grid/secure-comms"               icon={Radio}   color="indigo" />
+            <QuickLink label="MINT Networking"      path="/mint-networking"                                icon={Layers}  color="teal"   />
+            <QuickLink label="Secure Meet"          href="/guardianposse-grid/secure-meet"                 icon={Globe}   color="violet" />
+            <QuickLink label="Pi Telemetry Mesh"    path="/pi-telemetry"                                   icon={Cpu}     color="cyan"   />
+            <QuickLink label="Relay Node Status"    path="/spiderclaw-v2"                                  icon={Activity} color="rose"   />
           </div>
         </section>
 
