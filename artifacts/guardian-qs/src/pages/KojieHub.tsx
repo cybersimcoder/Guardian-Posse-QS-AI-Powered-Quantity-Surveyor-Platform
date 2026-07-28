@@ -214,7 +214,10 @@ export default function KojieHub() {
     try {
       const r = await fetch(`${API}/api/kojie/status`);
       const d = await r.json();
-      setStatus(d);
+      // Only accept a well-shaped response
+      if (d && Array.isArray(d.systems)) {
+        setStatus(d);
+      }
     } catch {
       // silent
     } finally {
