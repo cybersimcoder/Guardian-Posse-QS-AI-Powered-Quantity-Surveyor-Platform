@@ -322,7 +322,7 @@ export default function KojieHub() {
         <section>
           <SectionHeader icon={Activity} label="Family Status — Live Health" color="emerald" />
           <div className="flex items-center justify-between mb-4">
-            {status && !statusLoading && (
+            {status && !statusLoading && Array.isArray(status.systems) && (
               <div className="flex items-center gap-2">
                 <StatusDot ok={status.upCount === status.total} />
                 <span className="text-sm text-slate-400">{status.upCount}/{status.total} systems online</span>
@@ -347,7 +347,7 @@ export default function KojieHub() {
             </div>
           )}
 
-          {status && !statusLoading && (
+          {status && !statusLoading && Array.isArray(status.systems) && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {status.systems.map((s) => <SystemCard key={s.label} s={s} />)}
               {/* Static GP_RTOS card — harness runs via script, not a live endpoint */}
