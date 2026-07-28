@@ -6,9 +6,10 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
+import { useUser } from "@clerk/react";
 import {
   Cpu, Radio, ShieldCheck, Zap, Terminal, Download, RefreshCw,
-  CheckCircle2, XCircle, AlertTriangle, ExternalLink, Mail,
+  CheckCircle2, ExternalLink, Mail,
   Wifi, Globe, Lock, Activity, ChevronRight, Copy, Check,
   Send, FlaskConical, FileCode2, Layers, Network, Key, Star,
 } from "lucide-react";
@@ -196,7 +197,8 @@ function QuickLink({ label, path, icon: Icon, color = "violet" }: {
 // ── Main ───────────────────────────────────────────────────────────────────────
 
 export default function KojieHub() {
-  const { userEmail, isSignedIn } = useAuth();
+  const { userEmail } = useAuth();
+  const { isLoaded, isSignedIn } = useUser();
   const [, setLoc] = useLocation();
 
   const isKojie = KOJIE_EMAILS.has((userEmail ?? "").toLowerCase());
@@ -248,6 +250,14 @@ export default function KojieHub() {
   };
 
   // ── Auth gate ────────────────────────────────────────────────────────────────
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#070711]">
+        <div className="w-8 h-8 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
   if (!isSignedIn) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#070711]">
