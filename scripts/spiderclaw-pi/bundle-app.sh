@@ -45,18 +45,15 @@ cd "$REPO_ROOT"
 pnpm --filter @workspace/api-server run build
 ok "API server build complete"
 
-step "Staging API server + production dependencies"
+step "Staging API server"
 STAGE="$OUT_DIR/stage"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/app"
 
+# The API server is built by esbuild with splitting:true — the dist/ folder is
+# fully self-contained. No node_modules install needed on the Pi.
 cp -r "$APP_DIR/dist" "$STAGE/app/"
-cp "$APP_DIR/package.json" "$STAGE/app/"
-
-cd "$STAGE/app"
-npm install --omit=dev --ignore-scripts 2>/dev/null || \
-  pnpm install --prod --ignore-scripts
-ok "Production dependencies staged"
+ok "API server dist staged (esbuild bundle — no node_modules needed)"
 
 # Copy Pi env template
 cd "$REPO_ROOT"
@@ -91,19 +88,19 @@ else
   ok "guardian-qs → $WEB_STAGE/guardian-qs"
 
   step "Building Guardian Posse PCM^RTOS (BASE_PATH=/guardianposse-grid/)"
-  BASE_PATH=/guardianposse-grid/ pnpm --filter @workspace/atombeam-grid run build
+  BASE_PATH=/guardianposse-grid/ PORT=8081 pnpm --filter @workspace/atombeam-grid run build
   mkdir -p "$WEB_STAGE/guardianposse-grid"
   cp -r artifacts/atombeam-grid/dist/public/. "$WEB_STAGE/guardianposse-grid/"
   ok "atombeam-grid → $WEB_STAGE/guardianposse-grid"
 
   step "Building Nuclear Decommissioning Tools (BASE_PATH=/nuclear/)"
-  BASE_PATH=/nuclear/ pnpm --filter @workspace/kojie-tools run build
+  BASE_PATH=/nuclear/ PORT=8082 pnpm --filter @workspace/kojie-tools run build
   mkdir -p "$WEB_STAGE/nuclear"
   cp -r artifacts/kojie-tools/dist/public/. "$WEB_STAGE/nuclear/"
   ok "kojie-tools (nuclear) → $WEB_STAGE/nuclear"
 
   step "Building Verified Legal AI (BASE_PATH=/verified-legal-ai/)"
-  BASE_PATH=/verified-legal-ai/ pnpm --filter @workspace/verified-legal-ai run build
+  BASE_PATH=/verified-legal-ai/ PORT=8083 pnpm --filter @workspace/verified-legal-ai run build
   mkdir -p "$WEB_STAGE/verified-legal-ai"
   cp -r artifacts/verified-legal-ai/dist/public/. "$WEB_STAGE/verified-legal-ai/"
   ok "verified-legal-ai → $WEB_STAGE/verified-legal-ai"
