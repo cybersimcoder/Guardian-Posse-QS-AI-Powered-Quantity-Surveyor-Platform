@@ -505,6 +505,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Pi Deployment",           path: "/spiderclaw-pi-deploy",      icon: Cpu },
         { name: "Offline Business Ops",    path: "/spiderclaw-offline-ops",    icon: Cpu },
         { name: "SpiderClaw™ V2",          path: "/spiderclaw-v2",             icon: Globe },
+        { name: "VCG Trade Governance",    path: "/vcg-trade-governance",      icon: TrendingUp },
         { name: "Pi Cubed™ Telemetry",     path: "/pi-telemetry",              icon: Activity },
       ],
     },

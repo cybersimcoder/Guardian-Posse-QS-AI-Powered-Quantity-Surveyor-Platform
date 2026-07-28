@@ -1,4 +1,5 @@
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
+- [FAM-VTG VeriGate Trade Governance Chain](fam-vtg-verigate-trade-governance.md) — GP-#1368–#1377; 10 inventions inside SC2VG-CR bridge; PCM^RTOS on hot path (VTGPP+VTGSC); VTGWR makes win rate a cryptographic claim; next free GP-#1378.
 - [FAM-ZAP + FAM-MCP Platform Automation Network](fam-auto-platform-automation.md) — GP-#1348–#1367; Zapier webhook governance + GP MCP server chain; BartrBarn 18th platform; next free GP-#1368.
 - [FAM-SLI Secure Law Infrastructure](fam-sli-secure-law-infra.md) — GP-#1280–#1287 (SLNB/SLRK/SLVC/SLSI/SLAR/SLPQ/SLCC/SLISD-CR); Nucleus+PCM^RTOS on full legal data path; /secure-law-infrastructure in verified-legal-ai; next free GP-#1288.
 - [FAM-VG2 VeriGate² Dual Gate](fam-vg2-verigate-squared.md) — GP-#1272–#1279; Gate A 7-layer structural + Gate B 6-layer semantic; handshake-bound; /verigate-squared; next free GP-#1280 (consumed by FAM-SLI).

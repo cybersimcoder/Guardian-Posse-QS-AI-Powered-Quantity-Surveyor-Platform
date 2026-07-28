@@ -107,7 +107,7 @@ export default function VcgSupercharge() {
               </div>
               <div className="text-right text-[10px] font-mono text-muted-foreground/50">
                 <p>Doc No. GP-VCG-SC2-001</p>
-                <p>Rev 1.0 · Issued 2026-07-26</p>
+                <p>Rev 2.0 · Issued 2026-07-28</p>
                 <p>Status: <span className="text-amber-400">Prototype / Preparing</span></p>
               </div>
             </div>
@@ -213,11 +213,11 @@ export default function VcgSupercharge() {
           </div>
           <div className="space-y-2 mt-4">
             {[
-              { step: "1", label: "SC2VG-CR", desc: "SpiderClaw V2 seals the VCG trade event — trade ID, 3-agent consensus hash, strategy ID, signal scores", color: "#F59E0B" },
-              { step: "2", label: "PLCY-CR", desc: "Policy gate receipt — all 6 scoring strategy rules evaluated and sealed before execution reaches Alpaca", color: "#34D399" },
-              { step: "3", label: "RISK-CR", desc: "Risk gate receipt — position size, drawdown cap, and exposure limit sealed before order submission", color: "#F87171" },
-              { step: "4", label: "PROV-CR", desc: "Provenance receipt — Finnhub/FRED/SEC EDGAR data source hashes sealed, binding signal lineage", color: "#A78BFA" },
-              { step: "5", label: "VTG-SD-CR", desc: "bridgeHash = sha256(SC2VG ∥ PLCY ∥ RISK ∥ PROV ∥ epoch) — one sovereign root per trade", color: "#00E5FF" },
+              { step: "1", label: "SC2VG-CR", desc: "SpiderClaw V2 seals the VCG trade event — trade ID, 3-agent consensus hash, strategy ID, signal scores (GP-#1259)", color: "#F59E0B" },
+              { step: "2", label: "VTGPL-CR", desc: "Policy gate receipt — all 6 scoring strategy rules evaluated and sealed before execution reaches Alpaca (FAM-VTG GP-#1369)", color: "#34D399" },
+              { step: "3", label: "VTGRK-CR", desc: "Risk gate receipt — position size, drawdown cap, and exposure limit sealed before order submission (FAM-VTG GP-#1370)", color: "#F87171" },
+              { step: "4", label: "VTGPR-CR", desc: "Provenance receipt — Finnhub/FRED/SEC EDGAR data source hashes sealed, binding signal lineage (FAM-VTG GP-#1371)", color: "#A78BFA" },
+              { step: "5", label: "VTGSD-CR", desc: "bridgeHash = sha256(VTGPP ∥ VTGPL ∥ VTGRK ∥ VTGPR ∥ VTGSC ∥ VTGAI ∥ VTGOF ∥ VTGPQ ∥ VTGWR ∥ epoch) — one sovereign root per trading session (FAM-VTG GP-#1377)", color: "#00E5FF" },
             ].map(s => (
               <div key={s.step} className="flex items-start gap-3 text-[12px]">
                 <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5" style={{ background: `${s.color}20`, color: s.color }}>{s.step}</span>
