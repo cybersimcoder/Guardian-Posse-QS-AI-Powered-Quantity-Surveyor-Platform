@@ -1,3 +1,4 @@
+- [FAM-ZAP + FAM-MCP Platform Automation Network](fam-auto-platform-automation.md) — GP-#1348–#1367; Zapier webhook governance + GP MCP server chain; BartrBarn 18th platform; next free GP-#1368.
 - [FAM-SLI Secure Law Infrastructure](fam-sli-secure-law-infra.md) — GP-#1280–#1287 (SLNB/SLRK/SLVC/SLSI/SLAR/SLPQ/SLCC/SLISD-CR); Nucleus+PCM^RTOS on full legal data path; /secure-law-infrastructure in verified-legal-ai; next free GP-#1288.
 - [FAM-VG2 VeriGate² Dual Gate](fam-vg2-verigate-squared.md) — GP-#1272–#1279; Gate A 7-layer structural + Gate B 6-layer semantic; handshake-bound; /verigate-squared; next free GP-#1280 (consumed by FAM-SLI).
 - [Nucleus Local Production Build](nucleus-local-prod-build.md) — field servers encoder:7340 decoder:7341; build-codebook.sh → .nucleus/codebook.json; proxy at /api/nucleus/*; NucleusStatus on dashboard; start.sh now 4 services.

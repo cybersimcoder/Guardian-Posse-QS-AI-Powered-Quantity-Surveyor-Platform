@@ -20,7 +20,7 @@ import {
   GraduationCap, BookOpen, Server, ExternalLink, Database, BrainCircuit,
   Building2, WifiOff, Satellite, Navigation, Heart, Signal,
   Download, Terminal, Copy, Check, ClipboardList, FileCheck2, Boxes,
-  ChevronRight,
+  ChevronRight, ArrowLeftRight, Webhook,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -319,6 +319,17 @@ const GP_PLATFORMS: Product[] = [
     badge: "Engine",
     bullets: ["CV · Z-score · Fleiss κ", "sha256-chained receipts", "Multi-agent consensus"],
   },
+  {
+    title: "BartrBarn",
+    tagline: "Governed peer-to-peer trade-up marketplace",
+    description:
+      "Trade what you have for what you need — a receipt-governed barter marketplace where every offer is sealed and every completed trade is provably fair. Built and owned by Guardian Posse, LLC. Canonical domain: bartrbarn.com.",
+    href: "https://bartrbarn.com",
+    icon: ArrowLeftRight,
+    tone: "emerald",
+    badge: "Platform",
+    bullets: ["Peer trade-up chain", "Receipt-governed offers", "bartrbarn.com"],
+  },
 ];
 
 // ─── Product card ─────────────────────────────────────────────────────────────
@@ -439,6 +450,7 @@ const ECOSYSTEM_COVERAGE_STATIC = [
   { id: "kojie-tools",       name: "Kojie Tools",       verticals: "Nuclear · Defense · Drone",     href: "/kojie-tools/" },
   { id: "verified-legal-ai", name: "Verified Legal AI", verticals: "Legal · Talent Scout",          href: "/verified-legal-ai/" },
   { id: "verigate",          name: "VeriGate",          verticals: "Cross-domain sovereignty",      href: "/guardianposse-grid/" },
+  { id: "bartrbarn",         name: "BartrBarn",         verticals: "Consumer · Trade · Commerce",   href: "https://bartrbarn.com" },
 ];
 
 interface PlatformScore {
@@ -905,6 +917,17 @@ const ALL_PLATFORMS: AllPlatform[] = [
     iconBg: "bg-emerald-400/10",
     iconColor: "text-emerald-400",
   },
+  {
+    title: "BartrBarn",
+    tagline: "Governed peer-to-peer trade-up marketplace",
+    desc: "Trade what you have for what you need — a receipt-governed barter marketplace. Every offer sealed with a CRTA receipt, every trade provably fair. A Guardian Posse™ platform. bartrbarn.com",
+    href: "https://bartrbarn.com",
+    badge: "Platform",
+    bullets: ["Peer trade-up chain", "Receipt-governed offers", "bartrbarn.com"],
+    Icon: ArrowLeftRight,
+    iconBg: "bg-emerald-400/10",
+    iconColor: "text-emerald-400",
+  },
 ];
 
 // ─── Who we serve ─────────────────────────────────────────────────────────────
@@ -1012,6 +1035,10 @@ const DOE_TICKER_ITEMS = [
   "FAM-CTF CTFNA-CR · Constitutional Values Anchor · Rule of Law · Democratic Accountability",
   "890 Guardian Posse\u2122 Patents · GP-#1\u2013#1218 · Preparing + Submitted",
   "Brown Federal Services · Federal Delivery Vehicle",
+  "BartrBarn\u2122 · Governed Peer-to-Peer Trade-Up · bartrbarn.com · GP-built",
+  "FAM-ZAP · Zapier Webhook Governance Chain · GP-#1348\u2013#1357 · ZAPWH-CR · ZAPSD-CR",
+  "FAM-MCP · GP MCP Server Chain · GP-#1358\u2013#1367 · MCPTOOL-CR · gpcybersecurity.com",
+  "Platform Automation Network · Zapier + GP MCP · All 18 Platforms Connected \u00B7 Every Action Receipted",
 ];
 
 function DoeDeploymentPipeline() {
@@ -2366,10 +2393,10 @@ export default function Hub() {
               The full platform · Everything we build
             </div>
             <h2 className="text-2xl md:text-4xl font-display font-bold">
-              One company. Sixteen platforms.
+              One company. Eighteen platforms.
             </h2>
             <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
-              All governed by the same receipt chain — from safety-critical RTOS to legal AI to free engineering calculators.
+              All governed by the same receipt chain — from safety-critical RTOS to legal AI to barter marketplaces.
             </p>
           </motion.div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -2411,6 +2438,349 @@ export default function Hub() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════════════════
+          PLATFORM AUTOMATION NETWORK
+          FAM-ZAP · Zapier Webhook Governance Chain · GP-#1348–#1357
+          FAM-MCP · GP MCP Server Chain · GP-#1358–#1367
+          "Every automation receipted. Every platform connected."
+      ════════════════════════════════════════════════════════════════════ */}
+      <section className="border-b border-[#F97316]/20 bg-gradient-to-br from-[#F97316]/4 via-background to-background py-20">
+        <div className="mx-auto max-w-7xl px-6">
+
+          {/* ── Header ── */}
+          <motion.div {...reveal} className="mb-12">
+            <div className="flex flex-wrap items-center gap-3 mb-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#F97316]/35 bg-[#F97316]/10 text-[#F97316] text-[11px] font-mono uppercase tracking-widest">
+                <Zap className="w-3 h-3" />
+                FAM-ZAP · GP-#1348–#1357
+              </div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-violet-500/35 bg-violet-500/10 text-violet-300 text-[11px] font-mono uppercase tracking-widest">
+                <Webhook className="w-3 h-3" />
+                FAM-MCP · GP-#1358–#1367
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/8 text-emerald-400 text-[11px] font-mono">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                20 Inventions Filed · All Platforms Connected
+              </div>
+            </div>
+            <h2 className="text-2xl md:text-4xl font-display font-bold mb-2">
+              Platform Automation Network
+            </h2>
+            <p className="text-muted-foreground text-sm max-w-3xl leading-relaxed">
+              PCM^RTOS connects, protects, and optimizes every Guardian Posse platform through two
+              governed automation channels — <span className="text-[#F97316] font-semibold">Zapier webhook governance</span> (FAM-ZAP)
+              and the <span className="text-violet-300 font-semibold">GP MCP Server at gpcybersecurity.com</span> (FAM-MCP).
+              Every automation trigger, every cross-platform action, and every AI tool call is sealed
+              with a PCM^RTOS receipt before it executes. Automation without accountability ends here.
+            </p>
+          </motion.div>
+
+          {/* ── Automation topology diagram ── */}
+          <motion.div {...reveal} className="glass-panel rounded-2xl border border-border p-5 mb-8 overflow-x-auto">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-5">
+              Platform Automation Topology · All 18 Platforms · PCM^RTOS receipts on every hop
+            </div>
+
+            {/* Top row: platforms feeding in */}
+            <div className="flex flex-wrap gap-2 justify-center mb-4">
+              {[
+                { label: "Guardian QS",      color: "#00C8A0" },
+                { label: "Verified Legal AI", color: "#818CF8" },
+                { label: "BartrBarn",         color: "#34D399" },
+                { label: "kojie.works",       color: "#60A5FA" },
+                { label: "gpcybersecurity.com", color: "#F59E0B" },
+                { label: "otcomply.com",      color: "#F97316" },
+              ].map(({ label, color }) => (
+                <div key={label} className="flex flex-col items-center gap-1">
+                  <div
+                    className="px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold border"
+                    style={{ color, borderColor: `${color}40`, background: `${color}12` }}
+                  >
+                    {label}
+                  </div>
+                  <motion.div
+                    animate={{ opacity: [0.3, 1, 0.3] }}
+                    transition={{ duration: 1.8, repeat: Infinity, delay: Math.random() * 1.5, ease: "easeInOut" }}
+                    className="w-px h-4"
+                    style={{ background: `linear-gradient(to bottom, ${color}80, transparent)` }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Two gateway nodes */}
+            <div className="flex items-stretch gap-4 min-w-[640px]">
+
+              {/* Zapier Gateway */}
+              <div className="flex-1 rounded-xl border border-[#F97316]/40 bg-[#F97316]/8 p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-7 h-7 rounded-lg bg-[#F97316]/20 border border-[#F97316]/35 flex items-center justify-center">
+                    <Zap className="w-3.5 h-3.5 text-[#F97316]" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-[#F97316]">Zapier Webhook Gateway</div>
+                    <div className="text-[9px] font-mono text-[#F97316]/60">hooks.zapier.com · HMAC-verified</div>
+                  </div>
+                  <span className="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded border border-[#F97316]/30 text-[#F97316]/70">FAM-ZAP</span>
+                </div>
+                <div className="space-y-1">
+                  {[
+                    { code: "ZAPWH-CR",   label: "Webhook Integrity Receipt",      gp: "#1348" },
+                    { code: "ZAPTRIG-CR", label: "Trigger Attestation",            gp: "#1349" },
+                    { code: "ZAPACT-CR",  label: "Action Governance Receipt",      gp: "#1350" },
+                    { code: "ZAPAI-CR",   label: "AI Automation Receipt",          gp: "#1351" },
+                    { code: "ZAPXP-CR",   label: "Cross-Platform Propagation",     gp: "#1352" },
+                    { code: "ZAPRP-CR",   label: "Relay Push Receipt",             gp: "#1353" },
+                    { code: "ZAPKV-CR",   label: "Key-Value Sanitization",         gp: "#1354" },
+                    { code: "ZAPERR-CR",  label: "Error Recovery Receipt",         gp: "#1355" },
+                    { code: "ZAPAU-CR",   label: "Audit Chain Receipt",            gp: "#1356" },
+                    { code: "ZAPSD-CR",   label: "Zapier Sovereignty Declaration", gp: "#1357" },
+                  ].map(({ code, label, gp }) => (
+                    <div key={code} className="flex items-center gap-2 rounded px-2 py-1 bg-background/30 border border-[#F97316]/10">
+                      <span className="text-[9px] font-mono font-bold text-[#F97316]/80 w-[76px] shrink-0">{code}</span>
+                      <span className="text-[9px] text-muted-foreground/70 flex-1 truncate">{label}</span>
+                      <span className="text-[9px] font-mono text-muted-foreground/35 shrink-0">GP-{gp}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Center — PCM^RTOS receipt engine */}
+              <div className="flex flex-col items-center justify-center gap-2 px-2 shrink-0">
+                <motion.div
+                  animate={{ rotate: [0, 360] }}
+                  transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
+                  className="w-10 h-10 rounded-full border-2 border-dashed border-primary/40 flex items-center justify-center"
+                >
+                  <Cpu className="w-4 h-4 text-primary" />
+                </motion.div>
+                <span className="text-[9px] font-mono text-primary/60 text-center leading-tight">PCM^RTOS<br/>Receipt Engine</span>
+                <div className="flex flex-col gap-1">
+                  {["CRTA-CR", "HMAC-256", "Chain-bind"].map(t => (
+                    <span key={t} className="text-[8px] font-mono text-muted-foreground/30 text-center">{t}</span>
+                  ))}
+                </div>
+              </div>
+
+              {/* MCP Server Gateway */}
+              <div className="flex-1 rounded-xl border border-violet-500/40 bg-violet-500/8 p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-7 h-7 rounded-lg bg-violet-500/20 border border-violet-500/35 flex items-center justify-center">
+                    <Webhook className="w-3.5 h-3.5 text-violet-400" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-violet-400">GP MCP Server</div>
+                    <div className="text-[9px] font-mono text-violet-400/60">gpcybersecurity.com · mTLS</div>
+                  </div>
+                  <span className="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded border border-violet-500/30 text-violet-400/70">FAM-MCP</span>
+                </div>
+                <div className="space-y-1">
+                  {[
+                    { code: "MCPTOOL-CR",  label: "Tool Call Receipt",             gp: "#1358" },
+                    { code: "MCPAUTH-CR",  label: "Authentication Attestation",    gp: "#1359" },
+                    { code: "MCPRES-CR",   label: "Resource Access Receipt",       gp: "#1360" },
+                    { code: "MCPPROM-CR",  label: "Prompt Injection Guard",        gp: "#1361" },
+                    { code: "MCPCHAIN-CR", label: "Cross-Platform Chain Receipt",  gp: "#1362" },
+                    { code: "MCPMON-CR",   label: "Monitoring Telemetry Receipt",  gp: "#1363" },
+                    { code: "MCPRATE-CR",  label: "Rate & Policy Limit Receipt",   gp: "#1364" },
+                    { code: "MCPUPD-CR",   label: "Platform Update Propagation",   gp: "#1365" },
+                    { code: "MCPEMRG-CR",  label: "Emergency Kill Receipt",        gp: "#1366" },
+                    { code: "MCPSD-CR",    label: "MCP Sovereignty Declaration",   gp: "#1367" },
+                  ].map(({ code, label, gp }) => (
+                    <div key={code} className="flex items-center gap-2 rounded px-2 py-1 bg-background/30 border border-violet-500/10">
+                      <span className="text-[9px] font-mono font-bold text-violet-400/80 w-[80px] shrink-0">{code}</span>
+                      <span className="text-[9px] text-muted-foreground/70 flex-1 truncate">{label}</span>
+                      <span className="text-[9px] font-mono text-muted-foreground/35 shrink-0">GP-{gp}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Protocol legend */}
+            <div className="flex items-center gap-5 mt-5 pt-4 border-t border-border/30 flex-wrap">
+              {[
+                { label: "HMAC-SHA256 webhook verify",   color: "text-[#F97316]" },
+                { label: "mTLS on all MCP tool calls",   color: "text-violet-400" },
+                { label: "CRTA chain receipt per action", color: "text-primary" },
+                { label: "PCM^RTOS receipt before exec", color: "text-emerald-400" },
+                { label: "ZAPSD-CR / MCPSD-CR sovereignty", color: "text-muted-foreground/50" },
+              ].map(({ label, color }) => (
+                <div key={label} className="flex items-center gap-1.5">
+                  <span className={`w-1.5 h-1.5 rounded-full ${color.replace("text-", "bg-").replace("[", "[").replace("/50","")}`} />
+                  <span className={`text-[9px] font-mono ${color}`}>{label}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* ── FAM-ZAP + FAM-MCP side-by-side detail cards ── */}
+          <div className="grid md:grid-cols-2 gap-6 mb-8">
+
+            {/* FAM-ZAP */}
+            <motion.div {...reveal} className="rounded-2xl border border-[#F97316]/30 bg-[#F97316]/5 p-6">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl bg-[#F97316]/15 border border-[#F97316]/30 flex items-center justify-center shrink-0">
+                  <Zap className="w-5 h-5 text-[#F97316]" />
+                </div>
+                <div className="flex-1">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-[#F97316]/70 mb-0.5">FAM-ZAP · GP-#1348–#1357 · 10 Inventions</div>
+                  <h3 className="text-base font-display font-bold">Zapier Webhook Governance Chain</h3>
+                  <p className="text-xs text-muted-foreground/70 mt-1 leading-relaxed">
+                    Every Zapier webhook arriving at any Guardian Posse platform is HMAC-verified (ZAPWH-CR)
+                    before it triggers any action. Each downstream automation step — trigger, action, relay push,
+                    AI suggestion — is sealed with its own PCM^RTOS receipt before execution.
+                    No unreceipted automation exits the governance boundary.
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-[10px] mb-4">
+                {[
+                  { k: "Webhook auth",    v: "HMAC-SHA256 · X-GP-Sig" },
+                  { k: "Trigger gate",    v: "ZAPTRIG-CR pre-fire" },
+                  { k: "AI zap actions",  v: "ZAPAI-CR governed" },
+                  { k: "Relay push",      v: "ZAPRP-CR · GP relay" },
+                  { k: "Error recovery",  v: "ZAPERR-CR intent-sealed" },
+                  { k: "Sovereignty",     v: "ZAPSD-CR system level" },
+                ].map(({ k, v }) => (
+                  <div key={k} className="rounded bg-background/40 border border-[#F97316]/10 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">{k}</div>
+                    <div className="font-medium text-muted-foreground/80">{v}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {["BartrBarn trades", "Legal AI outputs", "CRM lead events", "Guardian QS alerts", "Relay credentials", "Cross-platform sync"].map(tag => (
+                  <span key={tag} className="text-[9px] font-mono px-2 py-0.5 rounded border border-[#F97316]/20 text-[#F97316]/70 bg-[#F97316]/5">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* FAM-MCP */}
+            <motion.div {...reveal} className="rounded-2xl border border-violet-500/30 bg-violet-500/5 p-6">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center shrink-0">
+                  <Webhook className="w-5 h-5 text-violet-400" />
+                </div>
+                <div className="flex-1">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-violet-400/70 mb-0.5">FAM-MCP · GP-#1358–#1367 · 10 Inventions</div>
+                  <h3 className="text-base font-display font-bold">GP MCP Server Governance Chain</h3>
+                  <p className="text-xs text-muted-foreground/70 mt-1 leading-relaxed">
+                    The Guardian Posse MCP server at <span className="text-violet-300 font-mono">gpcybersecurity.com</span> exposes
+                    governed tool calls to any MCP-compatible client (Claude, Cursor, Windsurf, custom agents).
+                    Every tool invocation is receipted (MCPTOOL-CR), every resource access gated (MCPRES-CR),
+                    and adversarial prompt injection is blocked before execution (MCPPROM-CR).
+                    One MCPEMRG-CR can hard-stop the entire server and seal the chain.
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-[10px] mb-4">
+                {[
+                  { k: "Tool auth",        v: "MCPAUTH-CR · mTLS" },
+                  { k: "Prompt guard",     v: "MCPPROM-CR · pre-exec" },
+                  { k: "Resource gate",    v: "MCPRES-CR per access" },
+                  { k: "Cross-platform",   v: "MCPCHAIN-CR chain" },
+                  { k: "Rate gov",         v: "MCPRATE-CR enforced" },
+                  { k: "Emergency kill",   v: "MCPEMRG-CR chain-sealed" },
+                ].map(({ k, v }) => (
+                  <div key={k} className="rounded bg-background/40 border border-violet-500/10 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">{k}</div>
+                    <div className="font-medium text-muted-foreground/80">{v}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {["Claude · Cursor · Windsurf", "Guardian QS tool calls", "CMMC evidence gen", "Legal AI queries", "BartrBarn trade ops", "Nucleus codec calls"].map(tag => (
+                  <span key={tag} className="text-[9px] font-mono px-2 py-0.5 rounded border border-violet-500/20 text-violet-400/70 bg-violet-500/5">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+
+          {/* ── What each platform gets ── */}
+          <motion.div {...reveal} className="glass-panel rounded-xl border border-border p-6">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-4">
+              How FAM-ZAP + FAM-MCP protect every platform · Per-platform automation governance
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {[
+                {
+                  platform: "BartrBarn",
+                  domain: "bartrbarn.com",
+                  color: "text-emerald-400 border-emerald-400/25 bg-emerald-400/5",
+                  dot: "bg-emerald-400",
+                  zap: "Trade-completed webhook → ZAPACT-CR",
+                  mcp: "Offer valuation tool → MCPTOOL-CR",
+                },
+                {
+                  platform: "Guardian QS",
+                  domain: "kojie.works",
+                  color: "text-primary border-primary/25 bg-primary/5",
+                  dot: "bg-primary",
+                  zap: "Compliance alert push → ZAPTRIG-CR",
+                  mcp: "CMMC evidence gen → MCPCHAIN-CR",
+                },
+                {
+                  platform: "Verified Legal AI",
+                  domain: "verified-legal-ai",
+                  color: "text-violet-400 border-violet-400/25 bg-violet-400/5",
+                  dot: "bg-violet-400",
+                  zap: "Legal run → ZAPAI-CR AI receipt",
+                  mcp: "Statute lookup tool → MCPRES-CR",
+                },
+                {
+                  platform: "GPCybersecurity",
+                  domain: "gpcybersecurity.com",
+                  color: "text-amber-400 border-amber-400/25 bg-amber-400/5",
+                  dot: "bg-amber-400",
+                  zap: "Pentest result push → ZAPRP-CR",
+                  mcp: "MCP server host · MCPSD-CR root",
+                },
+                {
+                  platform: "Guardian CRM",
+                  domain: "guardian-crm",
+                  color: "text-rose-400 border-rose-400/25 bg-rose-400/5",
+                  dot: "bg-rose-400",
+                  zap: "Lead event → ZAPXP-CR cross-platform",
+                  mcp: "Contact enrich tool → MCPTOOL-CR",
+                },
+                {
+                  platform: "OTComply SDK",
+                  domain: "otcomply.com",
+                  color: "text-orange-400 border-orange-400/25 bg-orange-400/5",
+                  dot: "bg-orange-400",
+                  zap: "Doc ingest → ZAPWH-CR verify",
+                  mcp: "DOC-COMP-CR tool → MCPCHAIN-CR",
+                },
+              ].map(({ platform, domain, color, dot, zap, mcp }) => (
+                <div key={platform} className={`rounded-xl border ${color} p-3.5`}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className={`w-1.5 h-1.5 rounded-full ${dot} shrink-0`} />
+                    <span className={`text-[11px] font-bold ${color.split(" ")[0]}`}>{platform}</span>
+                    <span className="text-[9px] font-mono text-muted-foreground/40 ml-auto">{domain}</span>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-start gap-1.5">
+                      <Zap className="w-2.5 h-2.5 text-[#F97316]/60 shrink-0 mt-0.5" />
+                      <span className="text-[9px] text-muted-foreground/65 leading-relaxed">{zap}</span>
+                    </div>
+                    <div className="flex items-start gap-1.5">
+                      <Webhook className="w-2.5 h-2.5 text-violet-400/60 shrink-0 mt-0.5" />
+                      <span className="text-[9px] text-muted-foreground/65 leading-relaxed">{mcp}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
         </div>
       </section>
 
