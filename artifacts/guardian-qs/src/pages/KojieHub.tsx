@@ -254,7 +254,7 @@ export default function KojieHub() {
         <div className="text-center">
           <Lock className="w-10 h-10 text-amber-400 mx-auto mb-4" />
           <p className="text-slate-300 font-semibold mb-2">Sign in required</p>
-          <button onClick={() => setLoc("/sign-in")} className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">Sign In</button>
+          <button onClick={() => setLoc("/sign-in?redirect_url=/kojie")} className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">Sign In</button>
         </div>
       </div>
     );
