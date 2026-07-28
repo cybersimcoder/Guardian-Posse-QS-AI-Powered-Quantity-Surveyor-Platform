@@ -17,8 +17,8 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "software-license", label: "Software License",    icon: <FileText className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "26 July 2026";
-const VERSION = "v4.9.0";
+const EFFECTIVE_DATE = "28 July 2026";
+const VERSION = "v4.10.0";
 const COMPANY = "Guardian Posse, LLC";
 const PLATFORM = "Kojie.works";
 
@@ -112,6 +112,9 @@ function PrivacyPolicy() {
             { label: "Account & Usage Data", detail: "Authorised user name, work email, role, organization, and session metadata (browser type, IP address anonymised after 90 days, pages visited, feature usage). Used for platform security, access control, and improvement only.", sensitive: false },
             { label: "Project Site Address (EPA Facility Search)", detail: "When a Guardian QS user clicks the 'EPA Facility Search' button in the New Project modal, the address or ZIP code they have typed is transmitted to two external US government services: (1) the US Census Bureau Geocoder (geocoding.geo.census.gov) to resolve the address to a geographic coordinate, and (2) the EPA ECHO system (echo.epa.gov) to retrieve nearby regulated facility records. No personal identity information accompanies this lookup — only the location (address / ZIP) is transmitted. The facility results returned are displayed in the modal for the user's convenience and are not stored on platform servers unless the user proceeds to save the project. This lookup is initiated solely by the user clicking the EPA button and does not occur automatically.", sensitive: false },
             { label: "Project Schedules (Primavera P6 XER, CSV, XLSX)", detail: "Schedule files up to 50 MB are accepted by the Schedule Intelligence module. The platform parses the XER tables (PROJECT, TASK, TASKPRED, WBS, RSRC) and persists per-activity records — task codes, names, planned/actual start and finish dates, durations, float, percent complete, WBS path, and any resource assignment labels present in the file. The original parsed text is retained alongside a structured snapshot row. Snapshots may be 'global' (uploader-only access) or attached to a specific project (project access rules apply). Schedule files frequently contain personnel resource names, contractor company names, and facility-specific activity descriptions — uploaders are responsible for ensuring they have authority to share this content with the platform and its AI sub-processors. Schedules can be promoted into a new project (creating a qs_projects row whose owner is the authenticated uploader); no other personal data is derived from the file in that flow.", sensitive: true },
+            { label: "Compliance Posture Repository — CRTA-Anchored Documents", detail: "When the Compliance Posture Repository feature is used, the platform stores: the document identifier and source system (SpiderClaw, OTComply, or Manual), a SHA-256 content hash of the compliance document, a VeriGate CRTA cryptographic receipt (HMAC-SHA256 chain anchoring the hash to a tamper-evident sequence), and Engineering Change Order (ECO) records including the requestor description, approver identity, and approval/rejection timestamp. The raw document body is not stored by the server — only the content hash and associated CRTA receipt chain are persisted. CRTA receipts are immutable once written; any modification requires a formal ECO workflow with admin approval. Receipt data may be synced to gpcybersecurity.com via the MARKETING_API_KEY credential (same Guardian Posse, LLC legal entity) as disclosed in the GP Relay section of the DPA tab.", sensitive: false },
+            { label: "On-Premises Pi Network Scan Data — Device Discovery", detail: "When the SpiderClaw Offline Business Ops module is deployed on a Raspberry Pi, the Pi agent reads the OS ARP table (/proc/net/arp) to discover devices on the local network segment. For each device found, the following is recorded in the local database on the Pi: IP address, MAC address (if present), and inferred network interface. The Pi also performs passive TCP SYN port probes on eight known-risk ports (Telnet/23, FTP/21, HTTP/80, HTTP-alt/8080, SMB/445, RDP/3389, VNC/5900, SNMP/161) — no data payload is sent beyond the SYN; the probe only tests reachability. Resulting security findings (device IP, MAC, port, severity, recommendation) are stored locally on the Pi. No raw packet capture or deep-packet inspection is performed. This data is never transmitted off the Pi unless an administrator explicitly uses the GP Sync or Zapier outbound features. The operator deploying a Pi is responsible for ensuring they own or have explicit written authorization to perform passive network discovery on that network segment — see Acceptable Use §4 and Terms §3.", sensitive: true },
+            { label: "Offline Business Ops — Task Queue & Workflow Logs", detail: "The Offline Business Ops module stores locally: task title, type (ai_local, zapier, mcp, network_scan, etc.), execution status, priority, source, and the result payload. Workflow definitions (name, trigger type, step configuration) and Zapier webhook registry entries (name, event type, fire count — not payload contents) are also stored. Task payloads submitted to the local Ollama AI agent never leave the Pi. Payloads sent via Zapier outbound webhooks are transmitted to the operator-configured third-party webhook URL as disclosed below.", sensitive: false },
           ].map(({ label, detail, sensitive }) => (
             <div key={label} className="bg-background/50 rounded-lg border border-border p-3">
               <div className="flex items-center gap-2 mb-1.5">
@@ -207,6 +210,9 @@ function PrivacyPolicy() {
                 { type: "AI Consensus Logs", period: "10 years", basis: "NRC decommissioning record requirements" },
                 { type: "Account & Access Data", period: "Project lifetime + 24 months", basis: "Contractual necessity / security audit" },
                 { type: "Anonymised Usage Data", period: "Indefinite", basis: "Legitimate interest — platform improvement" },
+                { type: "Compliance Posture Repository — CRTA Receipts & ECO Records", period: "Indefinite (immutable audit chain)", basis: "Contractual necessity — compliance evidence integrity; tamper-evident chain cannot be truncated without breaking chain continuity" },
+                { type: "Pi Network Scan Findings (device IP/MAC, open ports)", period: "Project lifetime + 24 months (deletable by admin)", basis: "Operational security necessity — network posture record; personal data component (MAC address) deletable on request" },
+                { type: "Offline Task Queue & Workflow Run Logs", period: "90 days rolling (auto-purged)", basis: "Operational necessity — task audit trail; no regulatory retention requirement" },
               ].map(row => (
                 <tr key={row.type}>
                   <td className="py-2 pr-4 text-foreground font-medium">{row.type}</td>
@@ -281,6 +287,10 @@ function TermsOfService() {
           "Maintaining the security of platform credentials — access is limited to personnel with a documented need-to-know for the specific project",
           "Ensuring site photographs comply with Client facility biosafety and radiation safety protocols",
           "Notifying {COMPANY} immediately of any security breach or unauthorised access",
+          "Ensuring that any Raspberry Pi running SpiderClaw Offline Business Ops is deployed only on networks that the operator owns or for which the operator holds explicit written authorization from the network owner — passive network scanning, even without sending data payloads, constitutes network activity that may be regulated or prohibited without authorization",
+          "Ensuring that Zapier webhook URLs registered in the Offline Business Ops module do not transmit regulated data categories (MARSSIM radiation survey records, personally identifiable information, HIPAA-regulated health data, or classified information) unless the Zapier automation is separately reviewed and authorized for those data types",
+          "Reviewing and approving all network security findings and agentic task queue items before execution — the platform surfaces these in the Approvals tab and requires explicit human approval before any network-touching action is taken; approvals constitute the operator's authorization for those actions",
+          "Understanding that agentic tasks executed by a local Ollama model on a Pi are not reviewed, moderated, or audited by {COMPANY} — the operator accepts full responsibility for the outputs of locally-running AI agents",
         ]} />
       </SectionBlock>
 
@@ -313,6 +323,9 @@ function TermsOfService() {
             "Loss of data due to circumstances beyond our reasonable control",
             "Third-party AI model provider outages affecting 4-Agent Consensus analysis",
             "Indirect, consequential, or punitive damages of any kind under Arkansas law",
+            "Any legal, regulatory, or civil liability arising from network scanning performed on a network the operator did not own or did not have explicit written authorization to scan — the operator's decision to deploy a Pi on a network constitutes a representation that such authorization exists",
+            "Actions taken by a locally-running Ollama agent on a Pi, including any task output, automation result, or downstream effect of an AI decision made in offline mode without platform oversight",
+            "Zapier payload contents or downstream effects of Zapier automations triggered by the Offline Business Ops module — the operator is solely responsible for their Zapier workflow design, the data it processes, and any third-party terms implicated by that data",
           ]} />
           <P>The Consultant agrees to <Highlight>indemnify and hold harmless</Highlight> {COMPANY} from claims arising from regulatory submissions made using Platform data that has not been independently verified and certified by a licensed RPS per the applicable Agreement State regulations.</P>
         </div>
@@ -552,6 +565,29 @@ function AcceptableUse() {
         </div>
       </SectionBlock>
 
+      <SectionBlock title="On-Premises Pi Deployment & Network Scanning" icon={<Shield className="w-4 h-4" />}>
+        <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-lg p-4 mb-3">
+          <p className="text-xs font-bold text-cyan-400 mb-2 flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5" /> Network Authorization Requirement</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">The SpiderClaw Offline Business Ops Pi agent performs passive network discovery (ARP table read + TCP SYN port probes) on the local network segment it is connected to. This is a network activity. <Highlight>You must own the network or hold explicit written authorization from the network owner before deploying a Pi.</Highlight> Scanning a network without authorization may violate the Computer Fraud and Abuse Act (18 U.S.C. § 1030), state computer crime statutes, or contractual network-use agreements. Guardian Posse, LLC assumes no liability for unauthorized network scanning.</p>
+        </div>
+        <P>Permitted Pi and network scanning uses:</P>
+        <Ul items={[
+          "Deploying a Pi on a network you own (home, office, lab, or data center under your management)",
+          "Deploying a Pi on a client network where a written service agreement or penetration testing authorization letter explicitly covers passive network discovery",
+          "Using network scan findings solely for security improvement purposes on the authorized network",
+          "Registering Zapier webhooks for internal business automation events (task completion, daily briefing, compliance notifications) that do not transmit regulated or sensitive data categories",
+          "Invoking GP MCP tools for legitimate business automation tasks within the scope of your Guardian Posse platform agreement",
+        ]} />
+        <P>Prohibited Pi and network scanning uses:</P>
+        <Ul items={[
+          "Deploying a Pi on any network you do not own and do not have written authorization to scan — this includes employer networks, client networks, cloud provider networks, and ISP infrastructure without explicit written permission",
+          "Using network scan findings to plan or execute unauthorized network access, lateral movement, or exploitation",
+          "Transmitting MARSSIM radiation survey records, HIPAA-regulated health data, classified information, or other regulated data categories through Zapier outbound webhooks unless that Zapier automation is separately reviewed and authorized for those data types",
+          "Configuring MCP tool invocations to include personal data, credentials, or regulated content in the tool argument payload",
+          "Using the offline AI agent (local Ollama) to generate content that would be prohibited under the Platform Abuse or Fraud categories of this Acceptable Use Policy",
+        ]} />
+      </SectionBlock>
+
       <SectionBlock title="Radiation Survey Regulatory Obligations" icon={<Shield className="w-4 h-4" />}>
         <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-4">
           <p className="text-xs font-bold text-orange-400 mb-2">Agreement State / NRC Compliance Requirement</p>
@@ -677,6 +713,9 @@ function DataProcessingAgreement() {
                 { dir: "kojie.works → gpcybersecurity.com (30-second heartbeat)", data: "Relay status (online), active job count, queue depth, system metrics (CPU%, memory MB, uptime seconds). No personal or project data.", personal: "No" },
                 { dir: "kojie.works → gpcybersecurity.com (task results)", data: "When tasks are dispatched by the Agent Guild: dispatch ID, measurement type, consensus value, agent results (model name, value, confidence, reasoning text), agreement level, Sovereign 144 hash, and photo file reference paths. Reasoning text may reference physical characteristics of items visible in a project photo.", personal: "Sensitive (project measurement data)" },
                 { dir: "gpcybersecurity.com → kojie.works (task dispatch)", data: "Vision analysis tasks: photo URL (internal platform URL), target item description, measurement category, is-panorama flag.", personal: "Sensitive (photo reference)" },
+                { dir: "Pi (offline-ops) → gpcybersecurity.com (compliance repo sync)", data: "When the GP Sync button is used in the Compliance Posture Repository: compliance document identifier, content hash, CRTA receipt JSON (serial, root, tag, prevTag, issuedAt), and framework label. No raw document body transmitted. Authenticated via MARKETING_API_KEY Bearer token. Same legal entity (Guardian Posse, LLC).", personal: "No" },
+                { dir: "Pi (offline-ops) → gpcybersecurity.com/api/mcp (MCP tool invocations)", data: "When the Pi is online and an MCP-type workflow step executes: tool name, argument payload (operator-defined), and a timestamp. The payload content is defined by the operator's workflow configuration — operators must not include personal data in MCP tool arguments unless disclosed. Authenticated via MARKETING_API_KEY Bearer token. Same legal entity (Guardian Posse, LLC).", personal: "Operator-defined" },
+                { dir: "Pi (offline-ops) → operator-configured Zapier webhook URL", data: "When a Zapier outbound trigger fires: JSON event object containing event type, timestamp, GP source identifier, and the task/workflow result payload. The payload content is defined by the operator's workflow configuration and the data produced by the triggering task. No GP platform personal data is included in the Zapier payload by default; operators are responsible for payload content if they configure custom data in workflow steps.", personal: "Operator-defined" },
               ].map(row => (
                 <tr key={row.dir}>
                   <td className="py-2 pr-4 text-foreground font-medium font-mono text-[10px]">{row.dir}</td>
