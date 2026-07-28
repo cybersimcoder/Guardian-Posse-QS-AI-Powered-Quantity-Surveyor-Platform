@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   Activity,
   AlertTriangle,
@@ -220,7 +220,9 @@ export default function CmmcMonitor() {
   const { data, isLoading, isError, dataUpdatedAt, refetch, isFetching } = useQuery<HeartbeatResponse>({
     queryKey: ["cmmc-heartbeat"],
     queryFn: async () => {
-      const r = await fetch(`${getApiBase()}/api/cmmc/heartbeat`, { credentials: "include" });
+      const r = await fetch(`${getApiBase()}/api/cmmc/heartbeat`, {
+        headers: apiHeaders(),
+      });
       if (!r.ok) throw new Error("heartbeat_unavailable");
       return r.json();
     },

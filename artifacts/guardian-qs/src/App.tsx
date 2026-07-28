@@ -9,7 +9,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { OllamaBanner } from "@/components/OllamaBanner";
 import { AuthProvider } from "@/lib/authContext";
-import { logNav, getApiBase } from "@/lib/api";
+import { logNav, getApiBase, apiHeaders } from "@/lib/api";
 import { isAdminEmail } from "@workspace/admin-emails";
 import NotFound from "@/pages/not-found";
 import NuclearHubPreview from "@/pages/NuclearHubPreview";
@@ -289,7 +289,7 @@ function SubscriptionPending({ email, onSignOut }: { email: string; onSignOut: (
     setError(null);
     try {
       // Fetch live plans first to get a real Stripe priceId
-      const plansRes = await fetch(`${API_BASE}/api/stripe/plans`, { credentials: "include" });
+      const plansRes = await fetch(`${API_BASE}/api/stripe/plans`, { headers: apiHeaders() });
       let priceId: string | null = null;
       if (plansRes.ok) {
         const plans: { price_id: string; interval: string; amount: number }[] = await plansRes.json();

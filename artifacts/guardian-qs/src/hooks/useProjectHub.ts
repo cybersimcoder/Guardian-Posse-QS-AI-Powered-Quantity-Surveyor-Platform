@@ -10,7 +10,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import { bridgeGuardianContext } from "@/lib/guardianBridge";
 
 const API_BASE = getApiBase();
@@ -113,7 +113,7 @@ export function useProjectHub(projectId?: number | null) {
   const query = useQuery({
     queryKey: ["project-hub", projectId ?? "global"],
     queryFn: async () => {
-      const res = await fetch(`${API_BASE}/api/site-brief${params}`, { credentials: "include" });
+      const res = await fetch(`${API_BASE}/api/site-brief${params}`, { headers: apiHeaders() });
       if (!res.ok) return EMPTY_HUB;
       const data = await res.json();
       return normalize(data.brief);

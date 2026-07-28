@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   Activity,
   AlertTriangle,
@@ -267,7 +267,7 @@ function InstallPanel({ manifest }: { manifest: SdkManifest }) {
   const guideQ = useQuery<InstallGuide>({
     queryKey: ["sdk-install", selectedId],
     queryFn: async () => {
-      const r = await fetch(`${getApiBase()}/api/gp-sdk/install/${selectedId}`, { credentials: "include" });
+      const r = await fetch(`${getApiBase()}/api/gp-sdk/install/${selectedId}`, { headers: apiHeaders() });
       if (!r.ok) throw new Error("guide_unavailable");
       return r.json();
     },
@@ -674,7 +674,7 @@ export default function SdkConsole() {
   const manifestQ = useQuery<SdkManifest>({
     queryKey: ["gp-sdk-manifest"],
     queryFn: async () => {
-      const r = await fetch(`${getApiBase()}/api/gp-sdk/manifest`, { credentials: "include" });
+      const r = await fetch(`${getApiBase()}/api/gp-sdk/manifest`, { headers: apiHeaders() });
       if (!r.ok) throw new Error("manifest_unavailable");
       return r.json();
     },

@@ -6,7 +6,7 @@
  * Network security is passive-first — every remediation requires human approval.
  */
 import { useState, useEffect, useCallback } from "react";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   Wifi, WifiOff, Zap, Bot, Shield, GitBranch,
   CheckCircle, XCircle, Clock, AlertTriangle,
@@ -120,11 +120,11 @@ export default function SpiderclawOfflineOps() {
   const load = useCallback(async () => {
     try {
       const [sr, tr, wr, fr, hr] = await Promise.all([
-        fetch(`${API}api/spiderclaw/offline-ops/status`,       { credentials: "include" }),
-        fetch(`${API}api/spiderclaw/offline-ops/tasks`,        { credentials: "include" }),
-        fetch(`${API}api/spiderclaw/offline-ops/workflows`,    { credentials: "include" }),
-        fetch(`${API}api/spiderclaw/offline-ops/network-scan`, { credentials: "include" }),
-        fetch(`${API}api/spiderclaw/offline-ops/zapier-hooks`, { credentials: "include" }),
+        fetch(`${API}api/spiderclaw/offline-ops/status`,       { headers: apiHeaders() }),
+        fetch(`${API}api/spiderclaw/offline-ops/tasks`,        { headers: apiHeaders() }),
+        fetch(`${API}api/spiderclaw/offline-ops/workflows`,    { headers: apiHeaders() }),
+        fetch(`${API}api/spiderclaw/offline-ops/network-scan`, { headers: apiHeaders() }),
+        fetch(`${API}api/spiderclaw/offline-ops/zapier-hooks`, { headers: apiHeaders() }),
       ]);
       if (sr.ok) setStatus(await sr.json());
       if (tr.ok) setTasks((await tr.json()).tasks ?? []);

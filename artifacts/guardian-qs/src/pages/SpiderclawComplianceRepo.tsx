@@ -6,7 +6,7 @@
  * a formal Change Order — proven via hash-chain replay at any time.
  */
 import { useState, useEffect, useCallback } from "react";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 
 const API = getApiBase();
 
@@ -115,8 +115,8 @@ export default function SpiderclawComplianceRepo() {
   const load = useCallback(async () => {
     try {
       const [dr, cr] = await Promise.all([
-        fetch(`${API}api/compliance-repo/docs`,          { credentials: "include" }),
-        fetch(`${API}api/compliance-repo/change-orders`, { credentials: "include" }),
+        fetch(`${API}api/compliance-repo/docs`,          { headers: apiHeaders() }),
+        fetch(`${API}api/compliance-repo/change-orders`, { headers: apiHeaders() }),
       ]);
       if (dr.ok) { const d = await dr.json(); setDocs(d.docs ?? []); }
       if (cr.ok) { const d = await cr.json(); setOrders(d.changeOrders ?? []); }

@@ -3,7 +3,7 @@
 // FAM-SC2 · GP-#1255–#1263 · Everything we've built, unified into one V2 solution
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Spider, Globe, ShieldCheck, Zap, Wifi, WifiOff, Activity,
@@ -266,7 +266,7 @@ function PlatformStatus() {
   const fetchGov = useCallback(async () => {
     try {
       const base = getApiBase();
-      const r = await fetch(`${base}/api/relay/gp/governance`, { credentials: "include" });
+      const r = await fetch(`${base}/api/relay/gp/governance`, { headers: apiHeaders() });
       if (r.ok) {
         const d: GpGovernance = await r.json();
         setGovernance(d);

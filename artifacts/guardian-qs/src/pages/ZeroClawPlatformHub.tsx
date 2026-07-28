@@ -13,7 +13,7 @@ import {
   PenLine, Lock, Users, TrendingUp, Sigma, Briefcase,
   AlertCircle, ChevronDown, ChevronUp,
 } from "lucide-react";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -236,7 +236,7 @@ function ReceiptFeed({ platformId, platformName, onClose }: { platformId: string
 
   const fetchReceipts = useCallback(async () => {
     try {
-      const r = await fetch(`${API_BASE}/api/zeroclaw/platforms/${platformId}/receipts`, { credentials: "include" });
+      const r = await fetch(`${API_BASE}/api/zeroclaw/platforms/${platformId}/receipts`, { headers: apiHeaders() });
       if (!r.ok) return;
       const d = await r.json();
       setReceipts(d.receipts ?? []);
@@ -550,7 +550,7 @@ export default function ZeroClawPlatformHub() {
 
   const fetchPlatforms = useCallback(async () => {
     try {
-      const r = await fetch(`${API_BASE}/api/zeroclaw/platforms`, { credentials: "include" });
+      const r = await fetch(`${API_BASE}/api/zeroclaw/platforms`, { headers: apiHeaders() });
       if (!r.ok) return;
       const d = await r.json();
       setPlatforms(d.platforms ?? []);
