@@ -1,4 +1,5 @@
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
+- [FAM-ADVD Advanced Detection Chain](fam-advd-advanced-detection.md) — GP-#1378–#1387; 4 deterministic engines (DTOP/SSKL/CIAG/GSCR) replace single Nucleus signal; collusion clustering endpoint; next free GP-#1388.
 - [FAM-VTG VeriGate Trade Governance Chain](fam-vtg-verigate-trade-governance.md) — GP-#1368–#1377; 10 inventions inside SC2VG-CR bridge; PCM^RTOS on hot path (VTGPP+VTGSC); VTGWR makes win rate a cryptographic claim; next free GP-#1378.
 - [VCG Gate 4 — Position History & Loss Cooldown](vcg-gate4-position-tracker.md) — churn-loop fix: 30-min loss cooldown after SELL-at-loss; in-memory Map + vcg_intraday_positions DB; signal tiers hot/warm/stale; Nucleus hash on every receipt.
 - [FAM-ZAP + FAM-MCP Platform Automation Network](fam-auto-platform-automation.md) — GP-#1348–#1367; Zapier webhook governance + GP MCP server chain; BartrBarn 18th platform; next free GP-#1368.

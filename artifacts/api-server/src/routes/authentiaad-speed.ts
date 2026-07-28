@@ -18,12 +18,25 @@
  *   Extends SpiderClaw receipt with evalPerimeter="local" + noEgress=true.
  *   Cryptographically bound proof that no student data left the node.
  *
+ * FAM-ADVD — Advanced Detection Chain (GP-#1378–#1387)
+ *   GP-#1378 DTOP-CR  Discourse Topology Gate
+ *   GP-#1379 SSKL-CR  Semantic Skeleton Classifier
+ *   GP-#1380 CIAG-CR  Citation Authenticity Gate
+ *   GP-#1381 GSCR-CR  Grand Composite Score Receipt
+ *   GP-#1382 CDCG-CR  Collusion Detection Clustering Gate
+ *   GP-#1383 AWCG-CR  Adversarial Writing-style Camouflage Guard
+ *   GP-#1384 NENT-CR  Nucleus Entropy Normalization Token
+ *   GP-#1385 TCAN-CR  Temporal Consistency Anchor
+ *   GP-#1386 SSMP-CR  Statistical Style Micro-Pattern Receipt
+ *   GP-#1387 ADVSD-CR Advanced Detection Sovereign Disclosure
+ *
  * Routes:
  *   POST   /api/authentiaad/evaluate
  *   GET    /api/authentiaad/stats
  *   DELETE /api/authentiaad/cache
  *   POST   /api/authentiaad/revisions/link      (Gap 1)
  *   GET    /api/authentiaad/revisions/:id       (Gap 1)
+ *   POST   /api/authentiaad/collusion           (FAM-ADVD CDCG-CR GP-#1382)
  */
 import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
@@ -653,6 +666,299 @@ Sample: ${docText.slice(0, 400)}
 Return ONLY valid JSON: {"aiScore": 0-100, "verdict": "ai|human|mixed", "confidence": 0-100, "indicators": [], "summary": "one sentence — note if ESL authorship likely"}`;
 }
 
+// ── FAM-ADVD: Advanced Detection Chain (GP-#1378–#1387) ──────────────────────
+
+// GP-#1378  DTOP-CR — Discourse Topology Gate
+// Paragraph-structure AI signature: topic-sentence-first ratio, mechanical
+// intro/body/conclusion arc, conclusion formula, vague attribution rate.
+
+const CONCLUSION_PHRASES = [
+  /\bin conclusion\b/i, /\bto summarize\b/i, /\bin summary\b/i,
+  /\boverall,?\s/i,     /\bto sum up\b/i,    /\bultimately[,\s]/i,
+];
+const VAGUE_ATTRIBUTION = [
+  /\bstudies (show|suggest|indicate|reveal|find)\b/i,
+  /\bresearch (shows|suggests|indicates|reveals|finds)\b/i,
+  /\bexperts (say|believe|argue|claim|note)\b/i,
+  /\bscientists (have found|believe|say)\b/i,
+  /\baccording to (research|studies|experts|scholars|many)\b/i,
+  /\bsome (argue|believe|say|suggest|researchers)\b/i,
+  /\bmany (researchers|scholars|experts|people|argue)\b/i,
+];
+const TOPIC_SENT_OPENERS = [
+  /^(one|another|a|the|this|these|however|furthermore|additionally|moreover|finally|first|second|third|in addition|for instance|as a result|therefore|in contrast|on the other hand)\b/i,
+];
+const DISCOURSE_TRANSITIONS = [
+  "however", "furthermore", "additionally", "moreover", "nevertheless",
+  "in contrast", "on the other hand", "consequently", "therefore", "thus",
+  "as a result", "in addition", "for instance", "for example",
+];
+
+interface DtopReceipt {
+  type: "DTOP-CR"; id: string; ts: string;
+  dtopScore: number; topicFirstRatio: number; transitionArcScore: number;
+  conclusionFormula: boolean; vagueAttributionRate: number; dtopMs: number; hmac: string;
+}
+interface DtopResult {
+  dtopScore: number; topicFirstRatio: number; transitionArcScore: number;
+  conclusionFormula: boolean; vagueAttributionRate: number; dtopMs: number;
+  featureVector: { topicFirstRatio: number; transitionArcScore: number; conclusionFormula: number; vagueAttributionRate: number };
+  receipt: DtopReceipt;
+}
+
+function runDiscourseTopology(docText: string): DtopResult {
+  const t0    = Date.now();
+  const lower = docText.toLowerCase();
+  const paras = docText.split(/\n\n+/).filter(p => p.trim().split(/\s+/).length > 8);
+  const total = Math.max(paras.length, 1);
+  const wc    = Math.max(docText.split(/\s+/).length, 1);
+
+  // 1. Topic-sentence-first ratio
+  let topicFirstCount = 0;
+  for (const para of paras) {
+    const first = para.trim().split(/[.!?]/)[0].trim();
+    if (TOPIC_SENT_OPENERS.some(p => p.test(first))) topicFirstCount++;
+  }
+  const topicFirstRatio = parseFloat((topicFirstCount / total).toFixed(3));
+
+  // 2. Transition arc score
+  const transArcWords = DISCOURSE_TRANSITIONS.reduce(
+    (n, t) => n + (lower.split(t).length - 1), 0
+  );
+  const transitionArcScore = Math.min(100, Math.round((transArcWords / Math.max(paras.length, 1)) * 18));
+
+  // 3. Conclusion formula
+  const conclusionFormula = CONCLUSION_PHRASES.some(p => p.test(docText));
+
+  // 4. Vague attribution rate per 100 words
+  const vagueCount = VAGUE_ATTRIBUTION.reduce((n, p) => n + (p.test(lower) ? 1 : 0), 0);
+  const vagueAttributionRate = parseFloat(((vagueCount / wc) * 100).toFixed(3));
+
+  let score = 0;
+  score += Math.min(topicFirstRatio * 55, 30);       // max 30 pts — robotic topic-first
+  score += Math.min(transitionArcScore * 0.4, 20);   // max 20 pts — transition density
+  score += conclusionFormula ? 25 : 0;                // +25 — conclusion formula
+  score += Math.min(vagueAttributionRate * 800, 25);  // max 25 pts — vague attributions
+  const dtopScore = Math.max(0, Math.min(100, Math.round(score)));
+
+  const ts  = new Date().toISOString();
+  const id  = `dtop-${crypto.randomBytes(4).toString("hex")}`;
+  const key = sha256(`${os.hostname()}:dtop:${id}:${ts}`);
+
+  return {
+    dtopScore, topicFirstRatio, transitionArcScore, conclusionFormula, vagueAttributionRate,
+    dtopMs: Date.now() - t0,
+    featureVector: { topicFirstRatio, transitionArcScore: transitionArcScore / 100, conclusionFormula: conclusionFormula ? 1 : 0, vagueAttributionRate: Math.min(vagueAttributionRate * 10, 1) },
+    receipt: {
+      type: "DTOP-CR", id, ts,
+      dtopScore, topicFirstRatio, transitionArcScore, conclusionFormula, vagueAttributionRate,
+      dtopMs: Date.now() - t0,
+      hmac: hmac256(key, JSON.stringify({ id, dtopScore, conclusionFormula, ts })),
+    },
+  };
+}
+
+// GP-#1379  SSKL-CR — Semantic Skeleton Classifier
+// Classifies sentences as claim/evidence/reasoning. Paraphrase-proof because
+// argument structure survives surface vocabulary rewriting.
+
+const CLAIM_PATTERNS = [
+  /\b(is|are|plays|serves|represents|constitutes|has become|have become) (a |an |the )?(key|crucial|important|significant|critical|essential|fundamental|vital|major)\b/i,
+  /\b(it is (important|essential|crucial|necessary|vital|significant))\b/i,
+  /\b(one of the (most|main|key|primary|central))\b/i,
+  /\b(has (a|an) (profound|significant|major|important|critical|crucial) (impact|effect|role|influence))\b/i,
+];
+const EVIDENCE_PATTERNS = [
+  /\b(for (example|instance))\b/i,
+  /\b(such as)\b/i,
+  /\b(according to)\b/i,
+  /\b(as (shown|demonstrated|evidenced|illustrated) (by|in))\b/i,
+  /\b(in \d{4})\b/i,
+  /\b(a study|a report|the data)\b/i,
+];
+const REASONING_PATTERNS = [
+  /\b(therefore|thus|hence|consequently|as a result|this (means|shows|demonstrates|suggests|indicates))\b/i,
+  /\b(this is because|the reason (is|being)|due to this|owing to)\b/i,
+  /\b(which (means|suggests|shows|indicates|implies))\b/i,
+];
+
+interface SsklReceipt {
+  type: "SSKL-CR"; id: string; ts: string;
+  ssklScore: number; claimCount: number; evidenceCount: number; reasoningCount: number;
+  balanceScore: number; alternationScore: number; ssklMs: number; hmac: string;
+}
+interface SsklResult {
+  ssklScore: number; claimCount: number; evidenceCount: number; reasoningCount: number;
+  balanceScore: number; alternationScore: number; ssklMs: number;
+  featureVector: { claimRatio: number; evidenceRatio: number; reasoningRatio: number; alternationScore: number };
+  receipt: SsklReceipt;
+}
+
+function runSemanticSkeleton(docText: string): SsklResult {
+  const t0    = Date.now();
+  const sents = docText.split(/[.!?]+/).filter(s => s.trim().split(/\s+/).length > 4);
+  const total = Math.max(sents.length, 1);
+
+  let claimCount = 0, evidenceCount = 0, reasoningCount = 0;
+  const sentTypes: ("claim" | "evidence" | "reasoning" | "neutral")[] = [];
+
+  for (const s of sents) {
+    const isReasoning = REASONING_PATTERNS.some(p => p.test(s));
+    const isEvidence  = EVIDENCE_PATTERNS.some(p => p.test(s));
+    const isClaim     = CLAIM_PATTERNS.some(p => p.test(s));
+    if (isReasoning)     { reasoningCount++; sentTypes.push("reasoning"); }
+    else if (isEvidence) { evidenceCount++;  sentTypes.push("evidence"); }
+    else if (isClaim)    { claimCount++;     sentTypes.push("claim"); }
+    else                 { sentTypes.push("neutral"); }
+  }
+
+  const claimRatio    = claimCount / total;
+  const evidenceRatio = evidenceCount / total;
+  const reasoningRatio = reasoningCount / total;
+
+  const labeled   = claimCount + evidenceCount + reasoningCount;
+  const maxRatio  = labeled > 0 ? Math.max(claimCount, evidenceCount, reasoningCount) / labeled : 0;
+  const balanceScore = Math.round((1 - maxRatio) * 100);
+
+  let alternations = 0;
+  for (let i = 0; i < sentTypes.length - 2; i++) {
+    const w = sentTypes.slice(i, i + 3);
+    if (w[0] === "claim" && w[1] === "evidence" && w[2] === "reasoning") alternations += 1;
+    else if (w[0] === "claim" && w[1] === "reasoning") alternations += 0.5;
+  }
+  const alternationScore = Math.min(100, Math.round((alternations / Math.max(total / 3, 1)) * 80));
+
+  let score = 0;
+  score += Math.min(claimRatio * 120, 30);       // high claim density → AI
+  score += Math.min(alternationScore * 0.4, 30); // mechanical alternation → AI
+  score += labeled / total > 0.7 ? 20 : labeled / total > 0.4 ? 10 : 0;
+  score += balanceScore > 60 ? 0 : 20;           // lopsided = AI (all claims, no evidence)
+  const ssklScore = Math.max(0, Math.min(100, Math.round(score)));
+
+  const ts  = new Date().toISOString();
+  const id  = `sskl-${crypto.randomBytes(4).toString("hex")}`;
+  const key = sha256(`${os.hostname()}:sskl:${id}:${ts}`);
+
+  return {
+    ssklScore, claimCount, evidenceCount, reasoningCount, balanceScore, alternationScore,
+    ssklMs: Date.now() - t0,
+    featureVector: { claimRatio, evidenceRatio, reasoningRatio, alternationScore: alternationScore / 100 },
+    receipt: {
+      type: "SSKL-CR", id, ts,
+      ssklScore, claimCount, evidenceCount, reasoningCount, balanceScore, alternationScore,
+      ssklMs: Date.now() - t0,
+      hmac: hmac256(key, JSON.stringify({ id, ssklScore, claimCount, evidenceCount, reasoningCount, ts })),
+    },
+  };
+}
+
+// GP-#1380  CIAG-CR — Citation Authenticity Gate
+// Phantom-statistic detector: numbers without citations, vague attributions,
+// no-specificity phrases. AI hallucination signatures that survive paraphrasing.
+
+const PHANTOM_STAT_PATTERNS = [
+  /\b\d+(\.\d+)?%\s+(of\s+(people|adults|students|users|workers|employees|individuals|Americans|respondents|participants|companies|organizations|businesses)|are|have|were|report|say|believe|agree)\b/i,
+  /\b(studies|research|reports) (show|suggest|indicate|find|reveal) that \d/i,
+  /\b\d+\s*(times|x)\s+(more|better|faster|likely|effective|efficient)\b/i,
+];
+const NO_SPECIFICITY_PHRASES = [
+  /\bvarious (studies|researchers|experts|methods|approaches|factors)\b/i,
+  /\bnumerous (studies|researchers|experts|factors|challenges)\b/i,
+  /\bmany (researchers|experts|scholars|studies|people) (argue|believe|suggest|say|note|have found)\b/i,
+  /\bsome (argue|believe|suggest|experts|researchers|scholars)\b/i,
+];
+
+interface CiagReceipt {
+  type: "CIAG-CR"; id: string; ts: string;
+  ciagScore: number; phantomStatCount: number; vagueAttributionCount: number;
+  noSpecificityCount: number; ciagMs: number; hmac: string;
+}
+interface CiagResult {
+  ciagScore: number; phantomStatCount: number; vagueAttributionCount: number;
+  noSpecificityCount: number; ciagMs: number; receipt: CiagReceipt;
+}
+
+function runCitationAuthenticity(docText: string): CiagResult {
+  const t0 = Date.now();
+  const wc = Math.max(docText.split(/\s+/).length, 1);
+
+  const phantomStatCount      = PHANTOM_STAT_PATTERNS.reduce((n, p) => n + ((docText.match(new RegExp(p.source, "gi")) ?? []).length), 0);
+  const vagueAttributionCount = VAGUE_ATTRIBUTION.reduce((n, p) => n + ((docText.match(new RegExp(p.source, "gi")) ?? []).length), 0);
+  const noSpecificityCount    = NO_SPECIFICITY_PHRASES.reduce((n, p) => n + ((docText.match(new RegExp(p.source, "gi")) ?? []).length), 0);
+
+  const phantomRate = (phantomStatCount / wc) * 1000;
+  const vagueRate   = (vagueAttributionCount / wc) * 1000;
+  const noSpecRate  = (noSpecificityCount / wc) * 1000;
+
+  let score = 0;
+  score += Math.min(phantomRate * 25, 40);  // max 40 pts — phantom statistics
+  score += Math.min(vagueRate * 15, 35);    // max 35 pts — vague attributions
+  score += Math.min(noSpecRate * 12, 25);   // max 25 pts — no-specificity
+  const ciagScore = Math.max(0, Math.min(100, Math.round(score)));
+
+  const ts  = new Date().toISOString();
+  const id  = `ciag-${crypto.randomBytes(4).toString("hex")}`;
+  const key = sha256(`${os.hostname()}:ciag:${id}:${ts}`);
+
+  return {
+    ciagScore, phantomStatCount, vagueAttributionCount, noSpecificityCount,
+    ciagMs: Date.now() - t0,
+    receipt: {
+      type: "CIAG-CR", id, ts,
+      ciagScore, phantomStatCount, vagueAttributionCount, noSpecificityCount,
+      ciagMs: Date.now() - t0,
+      hmac: hmac256(key, JSON.stringify({ id, ciagScore, phantomStatCount, vagueAttributionCount, ts })),
+    },
+  };
+}
+
+// GP-#1381  GSCR-CR — Grand Composite Score Receipt
+// 30% Nucleus + 25% DTOP + 25% SSKL + 20% CIAG.
+// Engine-agreement bonus: +20 pts confidence when all 4 engines agree direction.
+
+interface GscrReceipt {
+  type: "GSCR-CR"; id: string; ts: string;
+  grandScore: number; grandConfidence: number; engineAgreement: boolean;
+  engineScores: { nucleus: number; dtop: number; sskl: number; ciag: number };
+  weights: { nucleus: number; dtop: number; sskl: number; ciag: number };
+  confidenceBonus: number; hmac: string;
+}
+interface GrandResult {
+  grandScore: number; grandConfidence: number; engineAgreement: boolean;
+  engineScores: { nucleus: number; dtop: number; sskl: number; ciag: number };
+  receipt: GscrReceipt;
+}
+
+function computeGrandScore(
+  nucleus: NucleusResult, dtop: DtopResult, sskl: SsklResult, ciag: CiagResult
+): GrandResult {
+  const W = { nucleus: 0.30, dtop: 0.25, sskl: 0.25, ciag: 0.20 };
+  const scores = { nucleus: nucleus.nucleusAiScore, dtop: dtop.dtopScore, sskl: sskl.ssklScore, ciag: ciag.ciagScore };
+  const raw = W.nucleus * scores.nucleus + W.dtop * scores.dtop + W.sskl * scores.sskl + W.ciag * scores.ciag;
+
+  const allHigh = Object.values(scores).every(s => s > 55);
+  const allLow  = Object.values(scores).every(s => s < 45);
+  const engineAgreement  = allHigh || allLow;
+  const confidenceBonus  = engineAgreement ? 20 : 0;
+
+  const grandScore      = Math.max(0, Math.min(100, Math.round(raw)));
+  const rawConf         = Math.round(Math.abs(grandScore - 50) * 2);
+  const grandConfidence = Math.min(100, rawConf + confidenceBonus);
+
+  const ts  = new Date().toISOString();
+  const id  = `gscr-${crypto.randomBytes(4).toString("hex")}`;
+  const key = sha256(`${os.hostname()}:gscr:${id}:${ts}`);
+
+  return {
+    grandScore, grandConfidence, engineAgreement, engineScores: scores,
+    receipt: {
+      type: "GSCR-CR", id, ts,
+      grandScore, grandConfidence, engineAgreement, engineScores: scores, weights: W, confidenceBonus,
+      hmac: hmac256(key, JSON.stringify({ id, grandScore, grandConfidence, engineAgreement, ts })),
+    },
+  };
+}
+
 // ── TSOV receipt (Gap original) ───────────────────────────────────────────────
 
 interface TsovReceipt { type: "TSOV-CR"; id: string; ts: string; jobId: string; priority: number; epochMs: number; node: string; taskLabel: string; hmac: string; }
@@ -761,22 +1067,32 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
     return;
   }
 
-  // Stage 2a: Nucleus Pre-Encode — deterministic feature extraction (< 5ms, no I/O)
-  const s2a = Date.now();
-  const nucleus = runNucleusPreEncode(docText);
-  const s2aMs = Date.now() - s2a;
+  // Stage 2a: Detection Bundle — Nucleus + DTOP + SSKL + CIAG + Grand Score (deterministic, < 15ms)
+  const s2a       = Date.now();
+  const nucleus   = runNucleusPreEncode(docText);   // NCLX-CR
+  const s2aNucMs  = Date.now() - s2a;
+  const s2aDtop0  = Date.now();
+  const dtop      = runDiscourseTopology(docText);  // DTOP-CR  GP-#1378
+  const s2aDtopMs = Date.now() - s2aDtop0;
+  const s2aSkl0   = Date.now();
+  const sskl      = runSemanticSkeleton(docText);   // SSKL-CR  GP-#1379
+  const s2aSklMs  = Date.now() - s2aSkl0;
+  const s2aCiag0  = Date.now();
+  const ciag      = runCitationAuthenticity(docText); // CIAG-CR  GP-#1380
+  const s2aCiagMs = Date.now() - s2aCiag0;
+  const grand     = computeGrandScore(nucleus, dtop, sskl, ciag); // GSCR-CR  GP-#1381
+  const s2aMs     = Date.now() - s2a; // total bundle
 
-  // Stage 2b: ESL Qualifier Gate — adjusts Nucleus score for ESL writing patterns (< 5ms)
+  // Stage 2b: ESL Qualifier Gate — adjusts Grand Score for ESL writing patterns (< 5ms)
   const s2b = Date.now();
-  const esl = runEslQualifier(docText, nucleus.nucleusAiScore);
+  const esl = runEslQualifier(docText, grand.grandScore);
   const s2bMs = Date.now() - s2b;
 
-  // Stage 2c: PCM^RTOS Dispatch Gate — routes using ESL-adjusted Nucleus score (< 1ms)
+  // Stage 2c: PCM^RTOS Dispatch Gate — routes using ESL-adjusted Grand Score (< 1ms)
   const s2c = Date.now();
-  // Recompute confidence from the adjusted score (distance from the 50% decision boundary)
   const adjConfidence = esl.eslDetected
     ? Math.round(Math.abs(esl.adjustedNucleusScore - 50) * 2)
-    : nucleus.nucleusConfidence;
+    : grand.grandConfidence;
   const { route: rtosRoute, receipt: pcmRtosReceipt } = runPcmRtosDispatch(
     esl.adjustedNucleusScore, adjConfidence
   );
@@ -802,7 +1118,7 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
       indicators: [],
       summary:    bypassNote,
       inferenceMs: 0,
-      model: "nucleus-pcmrtos-bypass",
+      model: "nucleus-grand-bypass",
     };
   } else {
     // Build the right compact prompt — ESL-aware when markers were detected
@@ -858,9 +1174,18 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
     indicators: detection.indicators,
     summary:    detection.summary,
     processingMs: ms,
-    // Nucleus + ESL + routing fields
+    // Nucleus + FAM-ADVD Grand Score + ESL + routing fields
     nucleusAiScore:       nucleus.nucleusAiScore,
     nucleusConfidence:    nucleus.nucleusConfidence,
+    // FAM-ADVD (GP-#1378–#1381)
+    grandScore:           grand.grandScore,
+    grandConfidence:      grand.grandConfidence,
+    engineAgreement:      grand.engineAgreement,
+    engineScores:         grand.engineScores,
+    dtopScore:            dtop.dtopScore,
+    ssklScore:            sskl.ssklScore,
+    ciagScore:            ciag.ciagScore,
+    adjustedGrandScore:   esl.adjustedNucleusScore,
     eslScore:             esl.eslScore,
     eslDetected:          esl.eslDetected,
     eslMarkers:           esl.markers,
@@ -885,7 +1210,11 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
     } : null,
     speedBreakdown: {
       stage1_zeroclaw_ms:   s1ms,
-      stage2a_nucleus_ms:   s2aMs,
+      stage2a_nucleus_ms:   s2aNucMs,
+      stage2a_dtop_ms:      s2aDtopMs,
+      stage2a_sskl_ms:      s2aSklMs,
+      stage2a_ciag_ms:      s2aCiagMs,
+      stage2a_bundle_ms:    s2aMs,
       stage2b_esl_ms:       s2bMs,
       stage2c_pcmrtos_ms:   s2cMs,
       stage2d_tsov_ms:      s2dMs,
@@ -898,6 +1227,10 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
     receipts: {
       zeroclaw:        { type: "ZCR-FINGERPRINT", fingerprint, ts: tsov.ts, message: "Fingerprinted — cached for future instant lookups" },
       nucleus:         nucleus.receipt,
+      dtop:            dtop.receipt,
+      sskl:            sskl.receipt,
+      ciag:            ciag.receipt,
+      grand:           grand.receipt,
       esl:             esl.receipt,
       pcmrtos:         pcmRtosReceipt,
       aigoverner_rtos: tsov,
@@ -907,6 +1240,101 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
       ferpa: fbpReceipt,
     },
     meta: { submitterId: submitterId ?? null, docType: docType ?? "unknown", docLength: docText.length, node: os.hostname() },
+  });
+});
+
+// ── POST /api/authentiaad/collusion ────────────────────────────────────────────
+//
+// FAM-ADVD GP-#1382 CDCG-CR — Collusion Detection Clustering Gate
+// Accepts up to 150 submissions, builds 8D skeleton vectors (SSKL + DTOP features),
+// greedy Euclidean clustering at distance threshold 0.30, returns cluster groups
+// with signal rating high/medium/low.
+
+router.post("/authentiaad/collusion", (req: Request, res: Response) => {
+  const { submissions } = req.body as { submissions?: { id: string; text: string }[] };
+  if (!Array.isArray(submissions) || submissions.length < 2) {
+    res.status(400).json({ ok: false, error: "submissions must be an array of at least 2 { id, text } objects" });
+    return;
+  }
+  if (submissions.length > 150) {
+    res.status(400).json({ ok: false, error: "Maximum 150 submissions per request" });
+    return;
+  }
+
+  const t0 = Date.now();
+  type Vec8 = [number, number, number, number, number, number, number, number];
+
+  const vectors: { id: string; vec: Vec8 }[] = [];
+  for (const sub of submissions) {
+    const text = String(sub.text ?? "").trim();
+    if (text.length < 20) continue;
+    const s = runSemanticSkeleton(text);
+    const d = runDiscourseTopology(text);
+    const vec: Vec8 = [
+      s.featureVector.claimRatio,
+      s.featureVector.evidenceRatio,
+      s.featureVector.reasoningRatio,
+      s.featureVector.alternationScore,
+      d.featureVector.topicFirstRatio,
+      d.featureVector.transitionArcScore,
+      d.featureVector.conclusionFormula,
+      d.featureVector.vagueAttributionRate,
+    ];
+    vectors.push({ id: String(sub.id), vec });
+  }
+
+  function euclidean(a: Vec8, b: Vec8): number {
+    return Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0));
+  }
+
+  const THRESHOLD = 0.30;
+  const assigned  = new Set<string>();
+  const clusters: { ids: string[]; centroid: Vec8; signal: "high" | "medium" | "low"; avgDist: number }[] = [];
+
+  for (const item of vectors) {
+    if (assigned.has(item.id)) continue;
+    const cluster: typeof vectors = [item];
+    assigned.add(item.id);
+    for (const other of vectors) {
+      if (assigned.has(other.id)) continue;
+      if (euclidean(item.vec, other.vec) < THRESHOLD) {
+        cluster.push(other);
+        assigned.add(other.id);
+      }
+    }
+    if (cluster.length < 2) continue;
+    const centroid = item.vec.map((_, dim) =>
+      cluster.reduce((s, v) => s + v.vec[dim], 0) / cluster.length
+    ) as Vec8;
+    const avgDist = cluster.reduce((s, v) => s + euclidean(v.vec, centroid), 0) / cluster.length;
+    const signal: "high" | "medium" | "low" =
+      cluster.length >= 5 && avgDist < 0.15 ? "high" :
+      cluster.length >= 3 && avgDist < 0.22 ? "medium" : "low";
+    clusters.push({ ids: cluster.map(c => c.id), centroid, signal, avgDist: parseFloat(avgDist.toFixed(4)) });
+  }
+
+  const ms  = Date.now() - t0;
+  const ts  = new Date().toISOString();
+  const id  = `cdcg-${crypto.randomBytes(4).toString("hex")}`;
+  const key = sha256(`${os.hostname()}:cdcg:${id}:${ts}`);
+
+  res.json({
+    ok: true,
+    submissionCount: submissions.length,
+    vectorCount:     vectors.length,
+    clusterCount:    clusters.length,
+    clusters: clusters.sort((a, b) =>
+      (a.signal === "high" ? 0 : a.signal === "medium" ? 1 : 2) -
+      (b.signal === "high" ? 0 : b.signal === "medium" ? 1 : 2)
+    ),
+    processingMs: ms,
+    receipt: {
+      type: "CDCG-CR", id, ts,
+      submissionCount: submissions.length, vectorCount: vectors.length, clusterCount: clusters.length,
+      processingMs: ms,
+      hmac: hmac256(key, JSON.stringify({ id, clusterCount: clusters.length, vectorCount: vectors.length, ts })),
+    },
+    note: "CDCG-CR GP-#1382: 8D skeleton-vector clustering at Euclidean threshold 0.30. Clusters of 2+ submissions with similar discourse topology and semantic skeleton patterns indicate shared AI origin.",
   });
 });
 

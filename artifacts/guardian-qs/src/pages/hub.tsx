@@ -184,7 +184,7 @@ const CORE_PRODUCTS: Product[] = [
     tagline: "Automation engineering calculators",
     description:
       "SIL/PFD, LOPA, hazardous area classification, PSM/RMP, VFD sizing, alarm rationalization (ISA-18.2), robot safety distance, and PID tuning — for process and discrete automation engineers.",
-    href: "/autospec/",
+    href: "/kojie-tools/",
     icon: Cog,
     tone: "gold",
     badge: "Free",
@@ -800,7 +800,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "AutoSpec Calculators",
     tagline: "Free automation engineering calculators",
     desc: "Loop tuning, ISA-5 tag validation, wire sizing, 4-20 mA scaling, alarm management, and more. Calculators for automation and control engineers.",
-    href: "/autospec/",
+    href: "/kojie-tools/",
     badge: "Free",
     bullets: ["ISA-5 · ISA-18.2", "Loop tuning", "Wire sizing"],
     Icon: Calculator,

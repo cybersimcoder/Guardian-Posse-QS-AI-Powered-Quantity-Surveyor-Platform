@@ -24,7 +24,7 @@ import KevAlertBanner from "@/components/KevAlertBanner";
 const API_BASE = getApiBase();
 const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
 const KOJIE_BASE = `${window.location.origin}/kojie-tools`;
-const AUTOSPEC_BASE = `${window.location.origin}/autospec`;
+const AUTOSPEC_BASE = `${window.location.origin}/kojie-tools`;
 
 const AUTOSPEC_TOOLS = [
   { key: "sil-pfd",             label: "SIL / PFD",            iconColor: "text-red-400",    iconBg: "bg-red-400/10",    tools: ["ISA-61511 SIL Levels", "PFDavg Architectures", "HFT Constraint Check"] },

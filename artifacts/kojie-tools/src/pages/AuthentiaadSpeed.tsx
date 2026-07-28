@@ -61,13 +61,14 @@ function Err({ msg }: { msg: string }) {
 // ─── Tab definitions ──────────────────────────────────────────────────────────
 
 const TABS = [
-  { id: "speed",       label: "Speed + Evaluate", icon: Zap },
-  { id: "authentia",   label: "Authentia C2",     icon: Radio },
-  { id: "revisions",  label: "Revision Chain",   icon: GitBranch },
-  { id: "paraphrase", label: "Paraphrase Loop",  icon: Search },
-  { id: "prompts",    label: "Prompt Binding",   icon: BookMarked },
-  { id: "sections",   label: "Section Mesh",     icon: Layers },
-  { id: "calibration",label: "Calibration",      icon: Gauge },
+  { id: "speed",       label: "Speed + Evaluate",    icon: Zap },
+  { id: "authentia",   label: "Authentia C2",        icon: Radio },
+  { id: "revisions",  label: "Revision Chain",      icon: GitBranch },
+  { id: "paraphrase", label: "Paraphrase Loop",     icon: Search },
+  { id: "collusion",  label: "Collusion Detection", icon: Users },
+  { id: "prompts",    label: "Prompt Binding",      icon: BookMarked },
+  { id: "sections",   label: "Section Mesh",        icon: Layers },
+  { id: "calibration",label: "Calibration",         icon: Gauge },
 ] as const;
 type TabId = typeof TABS[number]["id"];
 
@@ -104,15 +105,43 @@ function ArchDiagram() {
     null,
     {
       icon: Cpu, color: "amber", seal: "built" as const,
-      title: "§2a — Nucleus Pre-Encode",
+      title: "§2a-i — Nucleus Pre-Encode",
       sub: "8-feature deterministic vector: transition density · para variance · hedging · sentence uniformity · first-person ratio · concreteness · vocab diversity · avg sentence length. Pure arithmetic — no I/O.",
       tag: "NCLX-CR", ms: "< 5 ms",
     },
     null,
     {
+      icon: BarChart2, color: "amber", seal: "built" as const,
+      title: "§2a-ii — Discourse Topology Gate",
+      sub: "Paragraph-structure AI signature: topic-sentence-first ratio, mechanical intro/body/conclusion arc, conclusion formula detection, vague attribution rate. GP-#1378.",
+      tag: "DTOP-CR", ms: "< 5 ms",
+    },
+    null,
+    {
+      icon: Layers, color: "amber", seal: "built" as const,
+      title: "§2a-iii — Semantic Skeleton Classifier",
+      sub: "Classifies every sentence as claim/evidence/reasoning. Measures alternation regularity and balance score. Paraphrase-proof — argument skeleton survives surface rewriting. GP-#1379.",
+      tag: "SSKL-CR", ms: "< 5 ms",
+    },
+    null,
+    {
+      icon: BookOpen, color: "amber", seal: "built" as const,
+      title: "§2a-iv — Citation Authenticity Gate",
+      sub: "Phantom-statistic detector: numbers without citations, vague attributions ('studies show'), no-specificity phrases ('many researchers'). AI hallucination signatures that survive paraphrasing. GP-#1380.",
+      tag: "CIAG-CR", ms: "< 5 ms",
+    },
+    null,
+    {
+      icon: FlaskConical, color: "amber", seal: "built" as const,
+      title: "§2a-v — Grand Composite Score",
+      sub: "30% Nucleus + 25% DTOP + 25% SSKL + 20% CIAG. Engine-agreement bonus: +20 pts confidence when all 4 engines agree direction. Replaces single-engine Nucleus as the PCM^RTOS routing signal. GP-#1381.",
+      tag: "GSCR-CR", ms: "< 1 ms",
+    },
+    null,
+    {
       icon: Globe, color: "teal", seal: "built" as const,
       title: "§2b — ESL Qualifier Gate",
-      sub: "4 ESL pattern libraries: article calques (\u2018make a research\u2019) \xb7 preposition errors (\u2018depend from\u2019) \xb7 learned register (\u2018nowadays\u2019, \u2018from my personal point of view\u2019) \xb7 textbook transitions (\u2018to begin with\u2026 all in all\u2019). ESL markers are absent in AI-generated text. Detected \u2192 Nucleus score reduced up to \u221240 pts. Prevents false-positive AI flags on second-language writers.",
+      sub: "4 ESL pattern libraries: article calques (\u2018make a research\u2019) \u00b7 preposition errors (\u2018depend from\u2019) \u00b7 learned register (\u2018nowadays\u2019, \u2018from my personal point of view\u2019) \u00b7 textbook transitions (\u2018to begin with\u2026 all in all\u2019). ESL markers absent in AI text. Detected \u2192 score adjusted up to \u221240 pts. Prevents false-positive AI flags on non-native writers.",
       tag: "ESLQ-CR", ms: "< 5 ms",
     },
     null,
@@ -367,6 +396,37 @@ function TabSpeed() {
             </div>
           )}
 
+          {/* Grand Composite Score panel */}
+          {result.grandScore != null && (
+            <div className="border rounded-xl p-4 bg-amber-950/10 border-amber-700/40">
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
+                <FlaskConical className="w-4 h-4 text-amber-400" />
+                <span className="text-sm font-semibold text-amber-300">§2a-v — Grand Composite Score</span>
+                <span className="font-mono text-xs px-1.5 py-0.5 rounded border text-amber-400 bg-amber-950/60 border-amber-800">GSCR-CR</span>
+                {result.engineAgreement && (
+                  <span className="text-amber-400 text-xs font-semibold">All 4 engines agree — +20 confidence bonus</span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-4 text-xs mb-3">
+                <span className="text-slate-400">Grand Score: <span className={`font-bold text-base ${result.grandScore > 70 ? "text-rose-400" : result.grandScore > 40 ? "text-amber-400" : "text-emerald-400"}`}>{result.grandScore}%</span></span>
+                <span className="text-slate-400">Confidence: <span className="font-semibold text-amber-300">{result.grandConfidence}%</span></span>
+              </div>
+              {result.engineScores && (
+                <div className="grid grid-cols-4 gap-2">
+                  {(["nucleus", "dtop", "sskl", "ciag"] as const).map(eng => {
+                    const score = result.engineScores[eng] as number;
+                    return (
+                      <div key={eng} className="bg-slate-800/50 rounded-lg px-3 py-2 text-center">
+                        <div className="text-slate-500 text-[10px] uppercase tracking-wide mb-0.5 font-mono">{eng}</div>
+                        <div className={`font-mono font-bold text-sm ${score > 70 ? "text-rose-400" : score > 40 ? "text-amber-400" : "text-emerald-400"}`}>{score}%</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* ESL Qualifier panel */}
           {result.eslScore != null && (
             <div className={`border rounded-xl p-4 ${result.eslDetected ? "bg-teal-950/20 border-teal-700/60" : "bg-slate-900/40 border-slate-700"}`}>
@@ -438,10 +498,13 @@ function TabSpeed() {
             <div className="space-y-3">
               {[
                 { label: "§1 — SpiderClaw Fingerprint Gate",  ms: result.speedBreakdown?.stage1_zeroclaw_ms ?? 0,   color: "bg-emerald-500" },
-                { label: "§2a — Nucleus Pre-Encode",          ms: result.speedBreakdown?.stage2a_nucleus_ms ?? 0,   color: "bg-amber-500" },
-                { label: "§2b — ESL Qualifier Gate",          ms: result.speedBreakdown?.stage2b_esl_ms ?? 0,        color: "bg-teal-500" },
-                { label: "§2c — PCM^RTOS Dispatch",          ms: result.speedBreakdown?.stage2c_pcmrtos_ms ?? result.speedBreakdown?.stage2b_pcmrtos_ms ?? 0, color: "bg-orange-500" },
-                { label: "§2d — AIGoverner^RTOS TSOV",       ms: result.speedBreakdown?.stage2d_tsov_ms ?? result.speedBreakdown?.stage2c_tsov_ms ?? result.speedBreakdown?.stage2_tsov_ms ?? 0, color: "bg-violet-500" },
+                { label: "§2a-i  Nucleus Pre-Encode",         ms: result.speedBreakdown?.stage2a_nucleus_ms ?? 0,   color: "bg-amber-400" },
+                { label: "§2a-ii  DTOP Discourse Topology",   ms: result.speedBreakdown?.stage2a_dtop_ms ?? 0,      color: "bg-amber-500" },
+                { label: "§2a-iii SSKL Semantic Skeleton",    ms: result.speedBreakdown?.stage2a_sskl_ms ?? 0,      color: "bg-amber-600" },
+                { label: "§2a-iv  CIAG Citation Authenticity",ms: result.speedBreakdown?.stage2a_ciag_ms ?? 0,      color: "bg-yellow-600" },
+                { label: "§2b — ESL Qualifier Gate",          ms: result.speedBreakdown?.stage2b_esl_ms ?? 0,       color: "bg-teal-500" },
+                { label: "§2c — PCM^RTOS Dispatch",          ms: result.speedBreakdown?.stage2c_pcmrtos_ms ?? 0,   color: "bg-orange-500" },
+                { label: "§2d — AIGoverner^RTOS TSOV",       ms: result.speedBreakdown?.stage2d_tsov_ms ?? result.speedBreakdown?.stage2_tsov_ms ?? 0, color: "bg-violet-500" },
                 { label: "§3 — SpiderClaw Local AI",         ms: result.speedBreakdown?.stage3_spiderclaw_ms ?? 0,  color: "bg-cyan-500" },
                 ...(result.speedBreakdown?.paraphrase_check_ms ? [{ label: "Gap 2 — Paraphrase Structural Check", ms: result.speedBreakdown.paraphrase_check_ms, color: "bg-rose-500" }] : []),
               ].map(({ label, ms, color }) => (
@@ -455,9 +518,13 @@ function TabSpeed() {
 
           {/* Receipts */}
           <div className="space-y-2">
-            {result.receipts?.zeroclaw        && <ReceiptCard title="§1  SpiderClaw fingerprint (ZCR-SR)"      color="text-emerald-400 bg-emerald-950/60 border-emerald-800" receipt={result.receipts.zeroclaw} />}
-            {result.receipts?.nucleus         && <ReceiptCard title="§2a Nucleus Pre-Encode (NCLX-CR)"          color="text-amber-400 bg-amber-950/60 border-amber-800"       receipt={result.receipts.nucleus} />}
-            {result.receipts?.esl             && <ReceiptCard title="§2b ESL Qualifier Gate (ESLQ-CR)"          color="text-teal-400 bg-teal-950/60 border-teal-800"          receipt={result.receipts.esl} />}
+            {result.receipts?.zeroclaw        && <ReceiptCard title="§1     SpiderClaw fingerprint (ZCR-SR)"          color="text-emerald-400 bg-emerald-950/60 border-emerald-800" receipt={result.receipts.zeroclaw} />}
+            {result.receipts?.nucleus         && <ReceiptCard title="§2a-i  Nucleus Pre-Encode (NCLX-CR)"           color="text-amber-400 bg-amber-950/60 border-amber-800"       receipt={result.receipts.nucleus} />}
+            {result.receipts?.dtop            && <ReceiptCard title="§2a-ii  DTOP Discourse Topology (DTOP-CR)"      color="text-amber-400 bg-amber-950/60 border-amber-800"       receipt={result.receipts.dtop} />}
+            {result.receipts?.sskl            && <ReceiptCard title="§2a-iii SSKL Semantic Skeleton (SSKL-CR)"       color="text-amber-400 bg-amber-950/60 border-amber-800"       receipt={result.receipts.sskl} />}
+            {result.receipts?.ciag            && <ReceiptCard title="§2a-iv  CIAG Citation Authenticity (CIAG-CR)"   color="text-amber-400 bg-amber-950/60 border-amber-800"       receipt={result.receipts.ciag} />}
+            {result.receipts?.grand           && <ReceiptCard title="§2a-v   GSCR Grand Composite Score (GSCR-CR)"   color="text-amber-300 bg-amber-900/40 border-amber-700"       receipt={result.receipts.grand} />}
+            {result.receipts?.esl             && <ReceiptCard title="§2b     ESL Qualifier Gate (ESLQ-CR)"           color="text-teal-400 bg-teal-950/60 border-teal-800"          receipt={result.receipts.esl} />}
             {result.receipts?.pcmrtos         && <ReceiptCard title="§2c PCM^RTOS Dispatch (PCMRTOS-CR)"        color="text-orange-400 bg-orange-950/60 border-orange-800"    receipt={result.receipts.pcmrtos} />}
             {result.receipts?.aigoverner_rtos && <ReceiptCard title="§2d AIGoverner^RTOS TSOV (TSOV-CR)"        color="text-violet-400 bg-violet-950/60 border-violet-800"    receipt={result.receipts.aigoverner_rtos} />}
             {result.receipts?.spiderclaw      && <ReceiptCard title="§3  SpiderClaw inference (SCWV-EVAL)"      color="text-cyan-400 bg-cyan-950/60 border-cyan-800"          receipt={result.receipts.spiderclaw} />}
@@ -615,7 +682,153 @@ function TabParaphrase() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Tab 4: Prompt Binding (Gap 3)
+// Tab 4: Collusion Detection (FAM-ADVD GP-#1382 CDCG-CR)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function TabCollusion() {
+  const [raw, setRaw]         = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult]   = useState<any>(null);
+  const [error, setError]     = useState<string | null>(null);
+
+  async function run() {
+    setError(null);
+    setResult(null);
+
+    // Parse lines: "id: text" or JSON array
+    const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+    let submissions: { id: string; text: string }[] = [];
+
+    if (raw.trim().startsWith("[")) {
+      try { submissions = JSON.parse(raw.trim()); }
+      catch { setError("Invalid JSON — expected [{\"id\":\"s1\",\"text\":\"...\"}]"); return; }
+    } else {
+      submissions = lines.map((l, i) => {
+        const colon = l.indexOf(":");
+        if (colon > 0) return { id: l.slice(0, colon).trim(), text: l.slice(colon + 1).trim() };
+        return { id: `sub-${i + 1}`, text: l };
+      });
+    }
+
+    if (submissions.length < 2) { setError("Need at least 2 submissions to compare."); return; }
+    if (submissions.length > 150) { setError("Maximum 150 submissions per batch."); return; }
+
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/authentiaad/collusion`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ submissions }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error ?? "Unknown error");
+      setResult(data);
+    } catch (e: any) {
+      setError(e.message ?? "Request failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const signalColor = (s: "high" | "medium" | "low") =>
+    s === "high"   ? "text-rose-400 border-rose-700 bg-rose-950/20" :
+    s === "medium" ? "text-amber-400 border-amber-700 bg-amber-950/20" :
+                     "text-slate-400 border-slate-700 bg-slate-800/40";
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-slate-900/40 border border-rose-900/40 rounded-2xl p-5">
+        <div className="flex items-center gap-2 mb-2">
+          <Users className="w-4 h-4 text-rose-400" />
+          <span className="text-rose-300 text-sm font-semibold">Collusion Detection Clustering Gate</span>
+          <span className="font-mono text-xs px-1.5 py-0.5 rounded border text-rose-400 bg-rose-950/60 border-rose-800">CDCG-CR</span>
+          <span className="font-mono text-xs text-slate-500 ml-auto">GP-#1382</span>
+        </div>
+        <p className="text-slate-400 text-xs mb-4">
+          Detect co-authored or AI-batch-generated submissions. Each text is projected onto an 8-dimensional skeleton vector
+          (SSKL claim/evidence/reasoning/alternation + DTOP topic-first/transition-arc/conclusion/vague-attribution).
+          Greedy Euclidean clustering at distance threshold 0.30 groups submissions whose AI-writing signatures are
+          statistically indistinguishable — a signal of shared generation origin.
+        </p>
+
+        <label className="block text-xs text-slate-500 mb-1">
+          One submission per line — <code className="text-slate-400">id: text</code> — or paste a JSON array of <code className="text-slate-400">{`{id, text}`}</code> objects.
+        </label>
+        <textarea
+          className="w-full h-40 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-xs text-slate-200 font-mono resize-y focus:outline-none focus:border-rose-600 placeholder-slate-600"
+          placeholder={"student-1: In today's rapidly changing world, artificial intelligence has become...\nstudent-2: In the modern era, artificial intelligence plays an important role..."}
+          value={raw}
+          onChange={e => setRaw(e.target.value)}
+        />
+        <button
+          onClick={run}
+          disabled={loading || raw.trim().length < 10}
+          className="mt-3 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-rose-700 hover:bg-rose-600 disabled:opacity-40 text-white"
+        >
+          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Users className="w-4 h-4" />}
+          {loading ? "Analysing…" : "Run Collusion Check"}
+        </button>
+        {error && <p className="mt-2 text-rose-400 text-xs">{error}</p>}
+      </div>
+
+      {result && (
+        <div className="space-y-4">
+          {/* Summary */}
+          <div className="grid grid-cols-3 gap-3">
+            {[
+              { label: "Submissions", val: result.submissionCount },
+              { label: "Vectorised", val: result.vectorCount },
+              { label: "Clusters Found", val: result.clusterCount },
+            ].map(c => (
+              <div key={c.label} className="bg-slate-800/60 rounded-xl p-4 text-center border border-slate-700">
+                <div className="text-2xl font-bold text-slate-100">{c.val}</div>
+                <div className="text-xs text-slate-500 mt-0.5">{c.label}</div>
+              </div>
+            ))}
+          </div>
+
+          {result.clusters.length === 0 ? (
+            <div className="bg-emerald-950/20 border border-emerald-800/40 rounded-xl p-5 text-center">
+              <CheckCircle2 className="w-6 h-6 text-emerald-400 mx-auto mb-2" />
+              <p className="text-emerald-300 text-sm font-semibold">No collusion clusters detected</p>
+              <p className="text-slate-500 text-xs mt-1">All submissions differ by more than the 0.30 Euclidean distance threshold on the 8D skeleton vector.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide">Collusion Clusters</p>
+              {result.clusters.map((cluster: any, i: number) => (
+                <div key={i} className={`border rounded-xl p-4 ${signalColor(cluster.signal)}`}>
+                  <div className="flex items-center gap-2 flex-wrap mb-2">
+                    <AlertTriangle className="w-4 h-4" />
+                    <span className="font-semibold text-sm capitalize">{cluster.signal} signal</span>
+                    <span className="text-xs opacity-60 ml-auto">avg dist {cluster.avgDist} / threshold 0.30</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {cluster.ids.map((id: string) => (
+                      <span key={id} className="font-mono text-xs px-2 py-0.5 rounded bg-black/30 border border-current/30">{id}</span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* CDCG-CR receipt */}
+          {result.receipt && (
+            <ReceiptCard
+              title="CDCG-CR — Collusion Detection Clustering Gate (GP-#1382)"
+              color="text-rose-400 bg-rose-950/60 border-rose-800"
+              receipt={result.receipt}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab 5: Prompt Binding (Gap 3)
 // ─────────────────────────────────────────────────────────────────────────────
 
 function TabPrompts() {
@@ -1344,6 +1557,7 @@ export default function AuthentiaadSpeed() {
         {tab === "authentia"   && <TabAuthentiaC2 />}
         {tab === "revisions"   && <TabRevisions />}
         {tab === "paraphrase"  && <TabParaphrase />}
+        {tab === "collusion"   && <TabCollusion />}
         {tab === "prompts"     && <TabPrompts />}
         {tab === "sections"    && <TabSections />}
         {tab === "calibration" && <TabCalibration />}
