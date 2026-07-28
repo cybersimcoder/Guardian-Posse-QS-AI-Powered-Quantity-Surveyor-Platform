@@ -1612,7 +1612,7 @@ function TabAuthentiaC2() {
         {/* Architecture flow */}
         <div className="space-y-0">
           {[
-            { icon: Globe,      color: "blue",    title: "Authentia AI-Writing Detection",    sub: "ai-document-sentinel.replit.app · X-API-Key auth · /api/analyze", tag: "LIVE" },
+            { icon: Globe,      color: "blue",    title: "Authentia AI-Writing Detection",    sub: `${status?.baseUrl ?? "authentiaad.com"} · X-API-Key auth · /api/analyze`, tag: "LIVE" },
             null,
             { icon: ShieldCheck,color: "emerald", title: "ATHR-CR — Authentia Receipt",       sub: "verdict + score + text-hash · HMAC-sealed", tag: "ATHR-CR" },
             null,
