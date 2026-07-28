@@ -110,15 +110,22 @@ function ArchDiagram() {
     },
     null,
     {
+      icon: Globe, color: "teal", seal: "built" as const,
+      title: "§2b — ESL Qualifier Gate",
+      sub: "4 ESL pattern libraries: article calques (\u2018make a research\u2019) \xb7 preposition errors (\u2018depend from\u2019) \xb7 learned register (\u2018nowadays\u2019, \u2018from my personal point of view\u2019) \xb7 textbook transitions (\u2018to begin with\u2026 all in all\u2019). ESL markers are absent in AI-generated text. Detected \u2192 Nucleus score reduced up to \u221240 pts. Prevents false-positive AI flags on second-language writers.",
+      tag: "ESLQ-CR", ms: "< 5 ms",
+    },
+    null,
+    {
       icon: Radio, color: "orange", seal: "built" as const,
-      title: "§2b — PCM^RTOS Dispatch Gate",
-      sub: "Reads Nucleus confidence. BYPASS (≥70%) → no LLM. FAST_PATH (35–69%) → 200-token compact prompt. FULL_PATH (<35%) → full document. Eliminates LLM calls on clear-signal documents entirely.",
+      title: "§2c — PCM^RTOS Dispatch Gate",
+      sub: "Reads ESL-adjusted Nucleus confidence. BYPASS (≥70%) → no LLM. FAST_PATH (35–69%) → 150-token compact prompt (ESL-aware when markers found). FULL_PATH (<35%) → full document. Eliminates LLM calls on clear-signal documents entirely.",
       tag: "PCMRTOS-CR", ms: "< 1 ms",
     },
     null,
     {
       icon: Radio, color: "violet", seal: "built" as const,
-      title: "§2c — AIGoverner^RTOS TSOV",
+      title: "§2d — AIGoverner^RTOS TSOV",
       sub: "Task-scheduling receipt · priority 8 · prevents queue starvation under concurrent load.",
       tag: "TSOV-CR", ms: "≤ 2 ms",
     },
@@ -126,7 +133,7 @@ function ArchDiagram() {
     {
       icon: Cpu, color: "cyan", seal: "built" as const,
       title: "§3 — SpiderClaw Local AI  (conditional)",
-      sub: "Ollama on-node — no cloud round-trip. Only reached on FAST_PATH or FULL_PATH. FAST_PATH sends Nucleus feature summary only — token count drops from ~6 000 → ~150.",
+      sub: "Ollama on-node — no cloud round-trip. Only reached on FAST_PATH or FULL_PATH. FAST_PATH sends compact Nucleus summary or ESL-aware prompt — token count ~150 vs ~6 000.",
       tag: "SCWV-EVAL", ms: "0 ms–3 s",
     },
     null,
@@ -145,11 +152,13 @@ function ArchDiagram() {
     orange: "bg-orange-950/60 border-orange-700",
     violet: "bg-violet-950/60 border-violet-700",
     cyan:   "bg-cyan-950/60 border-cyan-700",
+    teal:   "bg-teal-950/60 border-teal-700",
     slate:  "bg-slate-800 border-slate-600",
   };
   const iconColor: Record<string, string> = {
     blue: "text-blue-400", emerald: "text-emerald-400", amber: "text-amber-400",
-    orange: "text-orange-400", violet: "text-violet-400", cyan: "text-cyan-400", slate: "text-slate-400",
+    orange: "text-orange-400", violet: "text-violet-400", cyan: "text-cyan-400",
+    teal: "text-teal-400", slate: "text-slate-400",
   };
   const tagColor: Record<string, string> = {
     blue:   "text-blue-400 bg-blue-950/60 border-blue-800",
@@ -158,6 +167,7 @@ function ArchDiagram() {
     orange: "text-orange-400 bg-orange-950/60 border-orange-800",
     violet: "text-violet-400 bg-violet-950/60 border-violet-800",
     cyan:   "text-cyan-400 bg-cyan-950/60 border-cyan-800",
+    teal:   "text-teal-400 bg-teal-950/60 border-teal-800",
     slate:  "text-slate-400 bg-slate-900 border-slate-700",
   };
 
@@ -357,6 +367,51 @@ function TabSpeed() {
             </div>
           )}
 
+          {/* ESL Qualifier panel */}
+          {result.eslScore != null && (
+            <div className={`border rounded-xl p-4 ${result.eslDetected ? "bg-teal-950/20 border-teal-700/60" : "bg-slate-900/40 border-slate-700"}`}>
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                <Globe className={`w-4 h-4 ${result.eslDetected ? "text-teal-400" : "text-slate-500"}`} />
+                <span className={`text-sm font-semibold ${result.eslDetected ? "text-teal-300" : "text-slate-400"}`}>
+                  §2b ESL Qualifier Gate
+                </span>
+                <span className={`font-mono text-xs px-1.5 py-0.5 rounded border ${result.eslDetected ? "text-teal-400 bg-teal-950/60 border-teal-800" : "text-slate-500 bg-slate-900 border-slate-700"}`}>
+                  ESLQ-CR
+                </span>
+                {result.eslDetected
+                  ? <span className="text-teal-400 text-xs font-semibold">⚑ ESL MARKERS DETECTED — score adjusted</span>
+                  : <span className="text-slate-500 text-xs">No ESL markers — Nucleus score unchanged</span>
+                }
+              </div>
+
+              <div className="flex flex-wrap gap-4 text-xs mb-2">
+                <span className="text-slate-400">ESL score: <span className={`font-semibold ${result.eslScore >= 35 ? "text-teal-400" : "text-slate-300"}`}>{result.eslScore}%</span></span>
+                {result.eslDetected && <>
+                  <span className="text-slate-400">Nucleus raw: <span className="font-semibold text-slate-300">{result.nucleusAiScore}%</span></span>
+                  <span className="text-slate-400">ESL adjustment: <span className="font-semibold text-teal-400">−{result.eslAdjustment} pts</span></span>
+                  <span className="text-slate-400">Adjusted score: <span className="font-semibold text-teal-300">{result.adjustedNucleusScore}%</span></span>
+                </>}
+              </div>
+
+              {result.eslDetected && result.eslMarkers?.length > 0 && (
+                <div className="mt-2 pt-2 border-t border-teal-900/40">
+                  <div className="text-teal-500 text-[11px] mb-1 font-semibold uppercase tracking-wide">ESL markers found:</div>
+                  <div className="flex flex-wrap gap-2">
+                    {result.eslMarkers.map((m: string, i: number) => (
+                      <span key={i} className="font-mono text-xs text-teal-300 bg-teal-950/50 border border-teal-900 px-2 py-0.5 rounded">{m}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {result.eslDetected && (
+                <div className="mt-2 text-teal-600 text-xs italic">
+                  ESL patterns are absent in AI-generated text (which uses perfect idiomatic grammar). Their presence reduces the AI probability score before routing — preventing false-positive flags on second-language writers.
+                </div>
+              )}
+            </div>
+          )}
+
           {/* PCM^RTOS route badge */}
           {result.rtosRoute && (
             <div className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border text-xs font-mono
@@ -366,9 +421,9 @@ function TabSpeed() {
               <Cpu className="w-4 h-4 shrink-0" />
               <span>PCM^RTOS route: <strong>{result.rtosRoute}</strong></span>
               <span className="text-slate-500 font-normal">
-                {result.rtosRoute === "BYPASS"    && `— Nucleus ${result.nucleusConfidence}% confident, LLM skipped entirely`}
-                {result.rtosRoute === "FAST_PATH" && `— Nucleus ${result.nucleusConfidence}% confident, compact 200-token prompt sent`}
-                {result.rtosRoute === "FULL_PATH" && `— Nucleus ${result.nucleusConfidence}% confident, full document sent to LLM`}
+                {result.rtosRoute === "BYPASS"    && `— ESL-adjusted score ${result.adjustedNucleusScore ?? result.nucleusAiScore}%, LLM skipped`}
+                {result.rtosRoute === "FAST_PATH" && `— ${result.eslDetected ? "ESL-aware" : "compact Nucleus"} 150-token prompt sent to LLM`}
+                {result.rtosRoute === "FULL_PATH" && `— ambiguous signal, full document sent to LLM`}
               </span>
             </div>
           )}
@@ -384,9 +439,10 @@ function TabSpeed() {
               {[
                 { label: "§1 — SpiderClaw Fingerprint Gate",  ms: result.speedBreakdown?.stage1_zeroclaw_ms ?? 0,   color: "bg-emerald-500" },
                 { label: "§2a — Nucleus Pre-Encode",          ms: result.speedBreakdown?.stage2a_nucleus_ms ?? 0,   color: "bg-amber-500" },
-                { label: "§2b — PCM^RTOS Dispatch",          ms: result.speedBreakdown?.stage2b_pcmrtos_ms ?? 0,   color: "bg-orange-500" },
-                { label: "§2c — AIGoverner^RTOS TSOV",       ms: result.speedBreakdown?.stage2c_tsov_ms   ?? result.speedBreakdown?.stage2_tsov_ms ?? 0, color: "bg-violet-500" },
-                { label: "§3 — SpiderClaw Local AI",         ms: result.speedBreakdown?.stage3_spiderclaw_ms ?? 0, color: "bg-cyan-500" },
+                { label: "§2b — ESL Qualifier Gate",          ms: result.speedBreakdown?.stage2b_esl_ms ?? 0,        color: "bg-teal-500" },
+                { label: "§2c — PCM^RTOS Dispatch",          ms: result.speedBreakdown?.stage2c_pcmrtos_ms ?? result.speedBreakdown?.stage2b_pcmrtos_ms ?? 0, color: "bg-orange-500" },
+                { label: "§2d — AIGoverner^RTOS TSOV",       ms: result.speedBreakdown?.stage2d_tsov_ms ?? result.speedBreakdown?.stage2c_tsov_ms ?? result.speedBreakdown?.stage2_tsov_ms ?? 0, color: "bg-violet-500" },
+                { label: "§3 — SpiderClaw Local AI",         ms: result.speedBreakdown?.stage3_spiderclaw_ms ?? 0,  color: "bg-cyan-500" },
                 ...(result.speedBreakdown?.paraphrase_check_ms ? [{ label: "Gap 2 — Paraphrase Structural Check", ms: result.speedBreakdown.paraphrase_check_ms, color: "bg-rose-500" }] : []),
               ].map(({ label, ms, color }) => (
                 <div key={label}>
@@ -399,13 +455,14 @@ function TabSpeed() {
 
           {/* Receipts */}
           <div className="space-y-2">
-            {result.receipts?.zeroclaw        && <ReceiptCard title="§1 SpiderClaw fingerprint"    color="text-emerald-400 bg-emerald-950/60 border-emerald-800" receipt={result.receipts.zeroclaw} />}
-            {result.receipts?.nucleus         && <ReceiptCard title="§2a Nucleus Pre-Encode (NCLX-CR)"   color="text-amber-400 bg-amber-950/60 border-amber-800"     receipt={result.receipts.nucleus} />}
-            {result.receipts?.pcmrtos         && <ReceiptCard title="§2b PCM^RTOS Dispatch (PCMRTOS-CR)" color="text-orange-400 bg-orange-950/60 border-orange-800"   receipt={result.receipts.pcmrtos} />}
-            {result.receipts?.aigoverner_rtos && <ReceiptCard title="§2c AIGoverner^RTOS TSOV"    color="text-violet-400 bg-violet-950/60 border-violet-800"   receipt={result.receipts.aigoverner_rtos} />}
-            {result.receipts?.spiderclaw      && <ReceiptCard title="§3 SpiderClaw inference"     color="text-cyan-400 bg-cyan-950/60 border-cyan-800"         receipt={result.receipts.spiderclaw} />}
-            {result.receipts?.ferpa           && <ReceiptCard title="FERPA boundary proof"        color="text-blue-400 bg-blue-950/60 border-blue-800"         receipt={result.receipts.ferpa} />}
-            {result.paraphrase?.receipt       && <ReceiptCard title="Paraphrase-loop (PLD-CR)"    color="text-rose-400 bg-rose-950/60 border-rose-800"         receipt={result.paraphrase.receipt} />}
+            {result.receipts?.zeroclaw        && <ReceiptCard title="§1  SpiderClaw fingerprint (ZCR-SR)"      color="text-emerald-400 bg-emerald-950/60 border-emerald-800" receipt={result.receipts.zeroclaw} />}
+            {result.receipts?.nucleus         && <ReceiptCard title="§2a Nucleus Pre-Encode (NCLX-CR)"          color="text-amber-400 bg-amber-950/60 border-amber-800"       receipt={result.receipts.nucleus} />}
+            {result.receipts?.esl             && <ReceiptCard title="§2b ESL Qualifier Gate (ESLQ-CR)"          color="text-teal-400 bg-teal-950/60 border-teal-800"          receipt={result.receipts.esl} />}
+            {result.receipts?.pcmrtos         && <ReceiptCard title="§2c PCM^RTOS Dispatch (PCMRTOS-CR)"        color="text-orange-400 bg-orange-950/60 border-orange-800"    receipt={result.receipts.pcmrtos} />}
+            {result.receipts?.aigoverner_rtos && <ReceiptCard title="§2d AIGoverner^RTOS TSOV (TSOV-CR)"        color="text-violet-400 bg-violet-950/60 border-violet-800"    receipt={result.receipts.aigoverner_rtos} />}
+            {result.receipts?.spiderclaw      && <ReceiptCard title="§3  SpiderClaw inference (SCWV-EVAL)"      color="text-cyan-400 bg-cyan-950/60 border-cyan-800"          receipt={result.receipts.spiderclaw} />}
+            {result.receipts?.ferpa           && <ReceiptCard title="    FERPA boundary proof (FBP-CR)"         color="text-blue-400 bg-blue-950/60 border-blue-800"          receipt={result.receipts.ferpa} />}
+            {result.paraphrase?.receipt       && <ReceiptCard title="    Paraphrase-loop (PLD-CR)"              color="text-rose-400 bg-rose-950/60 border-rose-800"          receipt={result.paraphrase.receipt} />}
           </div>
         </div>
       )}

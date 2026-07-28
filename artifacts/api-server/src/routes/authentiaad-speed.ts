@@ -458,6 +458,201 @@ Confirm or refine the Nucleus AI-authorship signal. Return ONLY valid JSON:
 {"aiScore": 0-100, "verdict": "ai|human|mixed", "confidence": 0-100, "indicators": [], "summary": "one sentence"}`;
 }
 
+// ── ESL Qualifier Gate ──────────────────────────────────────────────────────────
+//
+// GP Invention: ESLQ-CR — ESL Qualifier Receipt
+//
+// Problem: Non-native English (ESL) writers often score high on the Nucleus AI
+// model because they write formally, use more transition phrases, hedge more,
+// and avoid first-person — the same surface features as AI output.
+//
+// Key discriminator: ESL writers make SYSTEMATIC ERRORS that AI never makes:
+//   - Article calques ("make a research", "discuss about")
+//   - Preposition errors ("depend from", "arrived to")
+//   - Learned register phrases ("nowadays", "from my personal point of view",
+//     "more and more people")
+//   - Textbook-learned transition patterns ("to begin with ... all in all")
+//
+// These patterns are ABSENT in AI-generated text (which uses perfect idiomatic
+// native-speaker grammar).  Therefore ESL marker presence is strong evidence
+// AGAINST AI authorship and warrants a score reduction before PCM^RTOS dispatch.
+//
+// Safety cap: maximum −40-point reduction.  A genuinely AI-generated document
+// with zero ESL markers is unaffected — the 99% score stays at 99%.
+
+// ── ESL pattern libraries ─────────────────────────────────────────────────────
+
+const ESL_ARTICLE_CALQUES = [
+  /\b(make|do|conduct)\s+(a\s+)?research\b/i,           // "make a research"
+  /\baccording to my\s+(personal\s+)?(opinion|point of view|view)\b/i,
+  /\b(discuss|explain|talk)\s+about\b/i,                // "discuss about" (hypercorrection)
+  /\bunderline\s+the\s+(importance|significance|fact)\b/i,
+  /\bmake\s+an?\s+(analysis|study|survey|investigation)\b/i,
+  /\bdo\s+(a\s+)?mistake(s)?\b/i,                       // "do a mistake"
+  /\bpay\s+attention\s+(on|at)\b/i,                     // "pay attention on"
+  /\bfollowing\s+the\s+words\s+of\b/i,
+];
+
+const ESL_PREPOSITION_ERRORS = [
+  /\bdepend\s+(from|of)\s+\b/i,       // → should be "depend on"
+  /\barrived?\s+to\s+(the|a|[A-Z])\b/, // → "arrived at/in"
+  /\bsimilar\s+(with|of)\s+\b/i,      // → "similar to"
+  /\brelated\s+(about|of)\s+\b/i,     // → "related to"
+  /\bmarried\s+with\b/i,              // → "married to"
+  /\bafraid\s+from\b/i,               // → "afraid of"
+  /\binterested\s+on\b/i,             // → "interested in"
+  /\bsuffer\s+(of)\s+(the|a)\b/i,     // → "suffer from"
+  /\binvest\s+(on)\b/i,               // → "invest in"
+];
+
+const ESL_REGISTER_PHRASES = [
+  /\bnowadays\b/i,
+  /\bthe\s+modern\s+society\b/i,
+  /\bthe\s+whole\s+world\b/i,
+  /\bmore\s+and\s+more\s+(people|students|individuals|countries|organizations)\b/i,
+  /\bin\s+(my|our)\s+daily\s+(life|lives)\b/i,
+  /\bhas\s+a?\s+(great|huge|significant|big)\s+(influence|impact|effect)\s+on\b/i,
+  /\bthe\s+developed\s+countries\b/i,
+  /\bsince\s+(the\s+)?(ancient\s+times?|old\s+times?|beginning)\b/i,
+  /\bin\s+today'?s?\s+(society|world|era|digital\s+age)\b/i,
+  /\b(as\s+we\s+all\s+know|as\s+is\s+well\s+known|as\s+everybody\s+knows)\b/i,
+  /\bpeople\s+all\s+over\s+the\s+world\b/i,
+  /\bit\s+is\s+(obvious|clear|evident)\s+that\b/i,
+  /\bwe\s+can\s+(see|observe|notice|find)\s+that\b/i,
+  /\bplay\s+(a\s+)?(very\s+)?(important|crucial|vital|significant)\s+role\s+in\b/i,
+  /\bthe\s+number\s+of\s+.{3,30}\s+is\s+(increasing|growing|rising)\b/i,
+];
+
+const ESL_LEARNED_TRANSITIONS = [
+  /\bto\s+begin\s+with[,.]?\s/i,
+  /\ball\s+in\s+all[,.]?\s/i,
+  /\bto\s+sum\s+up[,.]?\s/i,
+  /\bfrom\s+my\s+(personal\s+)?point\s+of\s+view\b/i,
+  /\btaking\s+(everything\s+)?into\s+(account|consideration)\b/i,
+  /\bin\s+a\s+word[,.]?\s/i,
+  /\bon\s+the\s+contrary[,.]?\s/i,
+  /\bto\s+put\s+it\s+(simply|briefly|differently)\b/i,
+  /\bon\s+one\s+hand[,.]\s.{5,80}\s+on\s+the\s+other\s+hand\b/i,
+];
+
+interface EslQualifierResult {
+  eslScore:             number;    // 0-100, 100 = strong ESL evidence
+  eslDetected:          boolean;   // true when eslScore ≥ 35
+  articleCalqueCount:   number;
+  prepErrorCount:       number;
+  registerPhraseCount:  number;
+  learnedTransitionCount: number;
+  markers:              string[];  // up to 4 concrete examples found in the text
+  nucleusAdjustment:    number;    // points subtracted from nucleusAiScore
+  adjustedNucleusScore: number;
+  eslMs:                number;
+}
+
+interface EslqReceipt {
+  type:                 "ESLQ-CR";
+  id:                   string;
+  ts:                   string;
+  eslScore:             number;
+  eslDetected:          boolean;
+  markers:              string[];
+  nucleusAdjustment:    number;
+  adjustedNucleusScore: number;
+  rationale:            string;
+  hmac:                 string;
+}
+
+function runEslQualifier(docText: string, nucleusAiScore: number): EslQualifierResult & { receipt: EslqReceipt } {
+  const t0 = Date.now();
+
+  const articleCalqueCount      = ESL_ARTICLE_CALQUES.filter(p => p.test(docText)).length;
+  const prepErrorCount          = ESL_PREPOSITION_ERRORS.filter(p => p.test(docText)).length;
+  const registerPhraseCount     = ESL_REGISTER_PHRASES.filter(p => p.test(docText)).length;
+  const learnedTransitionCount  = ESL_LEARNED_TRANSITIONS.filter(p => p.test(docText)).length;
+
+  // Weighted total: hard errors count more than soft register patterns
+  const totalSignals =
+    articleCalqueCount  * 2.5 +
+    prepErrorCount      * 2.5 +
+    registerPhraseCount * 1.0 +
+    learnedTransitionCount * 0.8;
+
+  const eslScore   = Math.min(100, Math.round(totalSignals * 11));
+  const eslDetected = eslScore >= 35;
+
+  // Collect concrete examples found in the text
+  const markers: string[] = [];
+  for (const pat of ESL_ARTICLE_CALQUES) {
+    const m = docText.match(pat);
+    if (m) { markers.push(`calque: "${m[0].slice(0, 60)}"`); break; }
+  }
+  for (const pat of ESL_PREPOSITION_ERRORS) {
+    const m = docText.match(pat);
+    if (m) { markers.push(`preposition: "${m[0].slice(0, 60)}"`); break; }
+  }
+  for (const pat of ESL_REGISTER_PHRASES) {
+    const m = docText.match(pat);
+    if (m) { markers.push(`register: "${m[0].slice(0, 60)}"`); break; }
+  }
+  for (const pat of ESL_LEARNED_TRANSITIONS) {
+    const m = docText.match(pat);
+    if (m) { markers.push(`transition: "${m[0].slice(0, 60)}"`); break; }
+  }
+
+  // Safety cap at 40 points — prevents ESL markers from masking genuine AI content
+  const nucleusAdjustment    = eslDetected ? Math.min(40, Math.round(eslScore * 0.45)) : 0;
+  const adjustedNucleusScore = Math.max(0, nucleusAiScore - nucleusAdjustment);
+
+  const rationale = eslDetected
+    ? `ESL score ${eslScore}% — ${markers.length} marker(s) found; Nucleus AI score reduced ${nucleusAiScore}→${adjustedNucleusScore} to prevent ESL false-positive`
+    : `ESL score ${eslScore}% — no significant ESL markers; Nucleus score unchanged (${nucleusAiScore})`;
+
+  const ts  = new Date().toISOString();
+  const id  = `eslq-${crypto.randomBytes(4).toString("hex")}`;
+  const key = sha256(`${os.hostname()}:eslq:${id}:${ts}`);
+
+  return {
+    eslScore, eslDetected,
+    articleCalqueCount, prepErrorCount, registerPhraseCount, learnedTransitionCount,
+    markers: markers.slice(0, 4),
+    nucleusAdjustment, adjustedNucleusScore,
+    eslMs: Date.now() - t0,
+    receipt: {
+      type: "ESLQ-CR", id, ts,
+      eslScore, eslDetected,
+      markers: markers.slice(0, 4),
+      nucleusAdjustment, adjustedNucleusScore,
+      rationale,
+      hmac: hmac256(key, JSON.stringify({ id, eslScore, eslDetected, nucleusAdjustment, adjustedNucleusScore, ts })),
+    },
+  };
+}
+
+/** ESL-aware compact prompt — tells the LLM about ESL markers found so it can distinguish ESL from AI. */
+function buildEslAwarePrompt(
+  fv: NucleusFeatureVector, rawNucleusScore: number,
+  esl: EslQualifierResult, docText: string,
+): string {
+  return `Nucleus+ESL pre-analysis for this document:
+- Raw AI signal: ${rawNucleusScore}/100 → ESL-adjusted: ${esl.adjustedNucleusScore}/100 (−${esl.nucleusAdjustment} pts ESL modifier)
+- ESL markers detected (${esl.eslScore}%): ${esl.markers.length > 0 ? esl.markers.join(" | ") : "none"}
+- Transition density: ${fv.transitionDensity}/100 words — MAY reflect ESL textbook learning, not AI
+- First-person ratio: ${(fv.firstPersonRatio * 100).toFixed(1)}% — some ESL cultural styles avoid first-person
+- Hedging density: ${fv.hedgingDensity}/100 words — ESL writers hedge due to language uncertainty
+
+CRITICAL INSTRUCTION: This document contains ESL writing markers. Non-native English speakers
+often write more formally and use more transitions and hedges than native speakers — traits that
+can falsely resemble AI output. Weigh actual ESL error patterns (article errors, preposition
+misuse, calque phrases) as STRONG evidence of human ESL authorship.
+
+Key distinction:
+  AI-generated: perfect idiomatic grammar, no article/preposition errors, polished phrasing
+  ESL human:    characteristic systematic errors, learned register, non-idiomatic word choices
+
+Sample: ${docText.slice(0, 400)}
+
+Return ONLY valid JSON: {"aiScore": 0-100, "verdict": "ai|human|mixed", "confidence": 0-100, "indicators": [], "summary": "one sentence — note if ESL authorship likely"}`;
+}
+
 // ── TSOV receipt (Gap original) ───────────────────────────────────────────────
 
 interface TsovReceipt { type: "TSOV-CR"; id: string; ts: string; jobId: string; priority: number; epochMs: number; node: string; taskLabel: string; hmac: string; }
@@ -571,42 +766,69 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
   const nucleus = runNucleusPreEncode(docText);
   const s2aMs = Date.now() - s2a;
 
-  // Stage 2b: PCM^RTOS Dispatch Gate — routing decision (< 1ms)
+  // Stage 2b: ESL Qualifier Gate — adjusts Nucleus score for ESL writing patterns (< 5ms)
   const s2b = Date.now();
-  const { route: rtosRoute, receipt: pcmRtosReceipt } = runPcmRtosDispatch(
-    nucleus.nucleusAiScore, nucleus.nucleusConfidence
-  );
+  const esl = runEslQualifier(docText, nucleus.nucleusAiScore);
   const s2bMs = Date.now() - s2b;
 
-  // Stage 2c: AIGoverner^RTOS TSOV receipt
-  const s2c = Date.now(); const tsov = issueTsovReceipt(jobId, fingerprint); const s2cMs = Date.now() - s2c;
+  // Stage 2c: PCM^RTOS Dispatch Gate — routes using ESL-adjusted Nucleus score (< 1ms)
+  const s2c = Date.now();
+  // Recompute confidence from the adjusted score (distance from the 50% decision boundary)
+  const adjConfidence = esl.eslDetected
+    ? Math.round(Math.abs(esl.adjustedNucleusScore - 50) * 2)
+    : nucleus.nucleusConfidence;
+  const { route: rtosRoute, receipt: pcmRtosReceipt } = runPcmRtosDispatch(
+    esl.adjustedNucleusScore, adjConfidence
+  );
+  const s2cMs = Date.now() - s2c;
+
+  // Stage 2d: AIGoverner^RTOS TSOV receipt
+  const s2d = Date.now(); const tsov = issueTsovReceipt(jobId, fingerprint); const s2dMs = Date.now() - s2d;
 
   // Stage 3: SpiderClaw Local AI — conditional on PCM^RTOS route
   const s3 = Date.now();
   let detection: Awaited<ReturnType<typeof runLocalAiDetection>>;
 
   if (rtosRoute === "BYPASS") {
-    // Nucleus was ≥ 70% confident — no LLM needed at all
-    const bypassVerdict = nucleus.nucleusAiScore >= 65 ? "ai" : nucleus.nucleusAiScore <= 35 ? "human" : "mixed";
+    // ESL-adjusted score was still ≥ 70% confident — no LLM needed
+    const bypassVerdict = esl.adjustedNucleusScore >= 65 ? "ai" : esl.adjustedNucleusScore <= 35 ? "human" : "mixed";
+    const bypassNote = esl.eslDetected
+      ? `ESL markers found but confidence still ${adjConfidence}% after −${esl.nucleusAdjustment}pt ESL adjustment — LLM not required`
+      : `Nucleus ${nucleus.nucleusConfidence}% deterministic confidence — LLM not required`;
     detection = {
-      aiScore:    nucleus.nucleusAiScore,
+      aiScore:    esl.adjustedNucleusScore,
       verdict:    bypassVerdict,
-      confidence: nucleus.nucleusConfidence,
+      confidence: adjConfidence,
       indicators: [],
-      summary: `Nucleus PCM^RTOS bypass — ${nucleus.nucleusConfidence}% deterministic confidence from 8-feature vector, LLM not required`,
+      summary:    bypassNote,
       inferenceMs: 0,
       model: "nucleus-pcmrtos-bypass",
     };
   } else {
+    // Build the right compact prompt — ESL-aware when markers were detected
     const compactPrompt = rtosRoute === "FAST_PATH"
-      ? buildCompactPrompt(nucleus.featureVector, nucleus.nucleusAiScore, docText)
+      ? (esl.eslDetected
+          ? buildEslAwarePrompt(nucleus.featureVector, nucleus.nucleusAiScore, esl, docText)
+          : buildCompactPrompt(nucleus.featureVector, esl.adjustedNucleusScore, docText))
       : null;
     try { detection = await runLocalAiDetection(docText, compactPrompt); }
-    catch { detection = { aiScore: nucleus.nucleusAiScore, verdict: "mixed", confidence: Math.max(40, nucleus.nucleusConfidence - 20), indicators: [], summary: "SpiderClaw offline — Nucleus pre-encode score used as fallback.", inferenceMs: Date.now() - s3, model: MODEL }; }
+    catch {
+      detection = {
+        aiScore:    esl.adjustedNucleusScore,
+        verdict:    "mixed",
+        confidence: Math.max(40, adjConfidence - 20),
+        indicators: [],
+        summary:    esl.eslDetected
+          ? "SpiderClaw offline — ESL-adjusted Nucleus score used as fallback"
+          : "SpiderClaw offline — Nucleus score used as fallback",
+        inferenceMs: Date.now() - s3,
+        model: MODEL,
+      };
+    }
   }
   const s3ms = Date.now() - s3;
 
-  // Gap 2: Paraphrase-Loop Detection — run when score is ambiguous OR explicitly requested
+  // Gap 2: Paraphrase-Loop Detection — skip on BYPASS; run on ambiguous or explicit request
   let paraphraseResult: ParaphraseResult | null = null;
   if (rtosRoute !== "BYPASS" && (doParaphrase || (detection.aiScore < 60 && detection.confidence < 70))) {
     try { paraphraseResult = await runParaphraseCheck(docText); } catch { paraphraseResult = null; }
@@ -614,7 +836,6 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
 
   const ms = Date.now() - t0;
 
-  // Cache result
   cacheSet({ fingerprint, aiScore: detection.aiScore, verdict: detection.verdict, confidence: detection.confidence, indicators: detection.indicators, summary: detection.summary, cachedAt: new Date().toISOString(), hitCount: 0 });
   recordStats(ms, false);
 
@@ -623,43 +844,53 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
   const fbpKey = sha256(`${os.hostname()}:fbp:${fbpTs}`);
   const fbpPayload = JSON.stringify({ node: os.hostname(), evalPerimeter: "local", noEgress: true, ts: fbpTs, jobId });
   const fbpReceipt = {
-    type: "FBP-CR", jobId, ts: fbpTs,
-    node: os.hostname(), evalPerimeter: "local", noEgress: true,
-    ferpaCompliant: true,
+    type: "FBP-CR", jobId, ts: fbpTs, node: os.hostname(),
+    evalPerimeter: "local", noEgress: true, ferpaCompliant: true,
     hmac: hmac256(fbpKey, fbpPayload),
     message: "AI evaluation ran entirely on-node — no student data transmitted to external servers",
   };
 
   res.json({
     ok: true, cacheHit: false, fingerprint,
-    aiScore: detection.aiScore, verdict: detection.verdict, confidence: detection.confidence,
-    indicators: detection.indicators, summary: detection.summary, processingMs: ms,
-    nucleusAiScore: nucleus.nucleusAiScore,
-    nucleusConfidence: nucleus.nucleusConfidence,
+    aiScore:    detection.aiScore,
+    verdict:    detection.verdict,
+    confidence: detection.confidence,
+    indicators: detection.indicators,
+    summary:    detection.summary,
+    processingMs: ms,
+    // Nucleus + ESL + routing fields
+    nucleusAiScore:       nucleus.nucleusAiScore,
+    nucleusConfidence:    nucleus.nucleusConfidence,
+    eslScore:             esl.eslScore,
+    eslDetected:          esl.eslDetected,
+    eslMarkers:           esl.markers,
+    eslAdjustment:        esl.nucleusAdjustment,
+    adjustedNucleusScore: esl.adjustedNucleusScore,
     rtosRoute,
     paraphrase: paraphraseResult ? {
-      detected:           paraphraseResult.paraphraseLoopDetected,
-      structuralAiScore:  paraphraseResult.structuralAiScore,
-      skeletonHash:       paraphraseResult.skeletonHash,
-      indicators:         paraphraseResult.structuralIndicators,
-      summary:            paraphraseResult.skeletonSummary,
-      pldMs:              paraphraseResult.pldMs,
+      detected:          paraphraseResult.paraphraseLoopDetected,
+      structuralAiScore: paraphraseResult.structuralAiScore,
+      skeletonHash:      paraphraseResult.skeletonHash,
+      indicators:        paraphraseResult.structuralIndicators,
+      summary:           paraphraseResult.skeletonSummary,
+      pldMs:             paraphraseResult.pldMs,
       receipt: {
         type: "PLD-CR", jobId, fingerprint,
-        skeletonHash:       paraphraseResult.skeletonHash,
-        structuralAiScore:  paraphraseResult.structuralAiScore,
-        detected:           paraphraseResult.paraphraseLoopDetected,
-        ts:                 new Date().toISOString(),
+        skeletonHash:      paraphraseResult.skeletonHash,
+        structuralAiScore: paraphraseResult.structuralAiScore,
+        detected:          paraphraseResult.paraphraseLoopDetected,
+        ts:                new Date().toISOString(),
         hmac: hmac256(sha256(`${os.hostname()}:pld:${fingerprint}`), JSON.stringify(paraphraseResult)),
       },
     } : null,
     speedBreakdown: {
-      stage1_zeroclaw_ms:    s1ms,
-      stage2a_nucleus_ms:    s2aMs,
-      stage2b_pcmrtos_ms:    s2bMs,
-      stage2c_tsov_ms:       s2cMs,
-      stage3_spiderclaw_ms:  s3ms,
-      paraphrase_check_ms:   paraphraseResult?.pldMs ?? 0,
+      stage1_zeroclaw_ms:   s1ms,
+      stage2a_nucleus_ms:   s2aMs,
+      stage2b_esl_ms:       s2bMs,
+      stage2c_pcmrtos_ms:   s2cMs,
+      stage2d_tsov_ms:      s2dMs,
+      stage3_spiderclaw_ms: s3ms,
+      paraphrase_check_ms:  paraphraseResult?.pldMs ?? 0,
       total_ms: ms, cache_hit: false,
       inference_model: detection.model,
       rtos_route: rtosRoute,
@@ -667,11 +898,12 @@ router.post("/authentiaad/evaluate", async (req: Request, res: Response) => {
     receipts: {
       zeroclaw:        { type: "ZCR-FINGERPRINT", fingerprint, ts: tsov.ts, message: "Fingerprinted — cached for future instant lookups" },
       nucleus:         nucleus.receipt,
+      esl:             esl.receipt,
       pcmrtos:         pcmRtosReceipt,
       aigoverner_rtos: tsov,
       spiderclaw: rtosRoute === "BYPASS"
-        ? { type: "SCWV-BYPASS", jobId, route: "BYPASS", nucleusAiScore: nucleus.nucleusAiScore, nucleusConfidence: nucleus.nucleusConfidence, ts: new Date().toISOString(), message: "LLM bypassed — Nucleus deterministic confidence sufficient" }
-        : { type: "SCWV-EVAL", jobId, model: detection.model, inferenceMs: detection.inferenceMs, node: os.hostname(), ts: new Date().toISOString(), message: rtosRoute === "FAST_PATH" ? "FAST_PATH — compact 200-token Nucleus prompt" : "FULL_PATH — full document text" },
+        ? { type: "SCWV-BYPASS", jobId, route: "BYPASS", adjustedNucleusScore: esl.adjustedNucleusScore, eslDetected: esl.eslDetected, ts: new Date().toISOString(), message: "LLM bypassed — Nucleus+ESL confidence sufficient" }
+        : { type: "SCWV-EVAL", jobId, model: detection.model, inferenceMs: detection.inferenceMs, node: os.hostname(), ts: new Date().toISOString(), message: rtosRoute === "FAST_PATH" ? (esl.eslDetected ? "FAST_PATH — ESL-aware compact prompt" : "FAST_PATH — compact Nucleus prompt") : "FULL_PATH — full document text" },
       ferpa: fbpReceipt,
     },
     meta: { submitterId: submitterId ?? null, docType: docType ?? "unknown", docLength: docText.length, node: os.hostname() },
