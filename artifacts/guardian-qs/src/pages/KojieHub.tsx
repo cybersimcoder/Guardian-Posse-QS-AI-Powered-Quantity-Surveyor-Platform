@@ -382,16 +382,16 @@ export default function KojieHub() {
           <SectionHeader icon={FlaskConical} label="PCM^RTOS + Nucleus Testbed" color="cyan" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <a
-              href="/guardian-qs/neurpac-testbed"
+              href="/guardianposse-grid/neurpac-testbed"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-xl border border-cyan-800/50 bg-cyan-950/20 hover:border-cyan-600/60 p-5 flex flex-col gap-3 transition-all cursor-pointer"
             >
               <div className="flex items-center justify-between">
-                <span className="text-cyan-300 font-bold text-sm">NeurPac + rtosPCM Testbed</span>
+                <span className="text-cyan-300 font-bold text-sm">PCM Integration Testbed</span>
                 <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
               </div>
-              <p className="text-slate-500 text-xs">110 runners · 73 NeurPac + 37 rtosPCM · GP-PATENT_1–PATENT_128</p>
+              <p className="text-slate-500 text-xs">110 runners · PCM^RTOS + rtosPCM · GP-PATENT_1–PATENT_128</p>
               <span className="text-xs font-mono px-2 py-0.5 rounded border border-cyan-800 text-cyan-400 bg-cyan-950/60 w-fit">PCM INTEGRATION TESTBED</span>
             </a>
 

@@ -387,7 +387,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       color: "amber" as GroupColor,
       items: [
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
-        { name: "PCM Testbed",            path: "/neurpac-testbed",            icon: FlaskConical },
+        { name: "PCM Testbed",            path: "/kojie#testbed",              icon: FlaskConical },
         { name: "SpiderClaw V2",          path: "/spiderclaw-v2",              icon: Shield },
         { name: "Pi Telemetry Mesh",      path: "/pi-telemetry",               icon: Cpu },
         { name: "Compliance Command",     path: "/spiderclaw-compliance-portal", icon: ShieldCheck },
