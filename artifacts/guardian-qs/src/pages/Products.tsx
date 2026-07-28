@@ -433,7 +433,7 @@ const PRODUCTS: Product[] = [
       "Integrates with SpiderClaw for continuous drift detection — API reflects live scan state",
       "ICS/OT zone-conduit governance: IEC 62443 segmentation events mapped per conduit",
       "NERC CIP Electronic Security Perimeter monitoring via SMCC-CR receipt integration",
-      "Available in Professional Partnership ($25,000) and White Label Enterprise tiers",
+      "Available in Professional Partnership and White Label Enterprise tiers — contact BFS for pricing",
     ],
     badge: "FAM-C2X · GP-#1045–#1054",
     ctaLabel: "View Compliance Hub",

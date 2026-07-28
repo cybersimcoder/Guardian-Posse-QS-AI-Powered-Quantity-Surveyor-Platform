@@ -251,8 +251,8 @@ const TIERS: PricingTier[] = [
     id: "pilot",
     name: "Pilot Partner",
     badge: "Start here",
-    price: "$15,000",
-    priceNote: "one-time deposit · 6-month license",
+    price: "Contact BFS",
+    priceNote: "pricing confirmed soon · 6-month license",
     color: "text-cyan-400",
     borderColor: "border-cyan-500/30",
     bgColor: "bg-cyan-500/5",
@@ -273,8 +273,8 @@ const TIERS: PricingTier[] = [
     id: "professional",
     name: "Professional Partner",
     badge: "Most popular",
-    price: "$25,000",
-    priceNote: "one-time deposit · 12-month license",
+    price: "Contact BFS",
+    priceNote: "pricing confirmed soon · 12-month license",
     color: "text-violet-400",
     borderColor: "border-violet-500/40",
     bgColor: "bg-violet-500/8",
@@ -357,7 +357,7 @@ function CheckoutForm({ tier, onClose }: { tier: Tier; onClose: () => void }) {
         <div className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded border mb-3 inline-block ${tierObj.borderColor} ${tierObj.bgColor} ${tierObj.color}`}>
           {tierObj.name}
         </div>
-        <h2 className="text-lg font-display font-bold mb-1">{tierObj.price} Deposit</h2>
+        <h2 className="text-lg font-display font-bold mb-1">{tierObj.price}</h2>
         <p className="text-xs text-muted-foreground mb-5">{tierObj.priceNote} — initiates the partner agreement process. You will receive a signed partnership agreement after checkout.</p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <input
@@ -530,7 +530,7 @@ export default function WhitelabelProgram() {
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
             >
-              Start Pilot — $15,000 <ArrowRight className="w-4 h-4" />
+              Contact BFS — Start Pilot <ArrowRight className="w-4 h-4" />
             </motion.button>
           </motion.div>
         </motion.div>

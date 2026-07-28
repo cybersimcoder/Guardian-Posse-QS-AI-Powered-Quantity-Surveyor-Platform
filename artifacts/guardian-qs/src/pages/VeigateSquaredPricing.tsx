@@ -45,8 +45,8 @@ const TIERS = [
   {
     id: "standard",
     name: "Standard",
-    price: "$299",
-    sub: "/ month",
+    price: "Contact BFS",
+    sub: "pricing confirmed soon",
     accent: F600,
     accentLight: F400,
     badge: "Most Popular",

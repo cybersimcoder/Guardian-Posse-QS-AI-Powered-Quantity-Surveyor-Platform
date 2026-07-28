@@ -67,11 +67,10 @@ const SERVICES: Service[] = [
     accentColor: teal,
     headline: "Guardian QS Platform",
     subline: "Nuclear D&D project management — verified by four independent AI agents.",
-    price: "$1,597 / mo",
-    priceSub: "$1,497 / yr — save 37%",
-    betaPricing: true,
+    price: "Contact BFS",
+    priceSub: "pricing confirmed soon",
     pillars: ["MARSSIM surveys", "FSS reports", "4× AI consensus", "PCM chain"],
-    ctaLabel: "Request Beta Pricing →",
+    ctaLabel: "Contact BFS →",
     ctaHref: "/?upgrade=1",
     detail: {
       intro: "A full nuclear decommissioning project management platform built clause-by-clause from MARSSIM, NUREG-1575, and 10 CFR 20.1402. Every regulated number is computed from the cited standard — not inferred by an LLM.",
@@ -96,9 +95,8 @@ const SERVICES: Service[] = [
     accentColor: gold,
     headline: "White Label Essentials",
     subline: "Deploy the full Guardian Posse stack under your brand — up to 5 facilities, 12-month license.",
-    price: "$15,000",
+    price: "Contact BFS",
     priceSub: "annual license · unlimited users per site",
-    betaPricing: true,
     pillars: ["5 facility deployments", "Full GP stack", "SpiderClaw + VeriGate", "Signed agreement 2 BD"],
     ctaLabel: "Engage White Label →",
     ctaHref: "/partners/whitelabel-program",
@@ -116,7 +114,7 @@ const SERVICES: Service[] = [
         "Signed Partner Agreement within 2 business days",
         "Upgrade path to Enterprise at any time — license value credited",
       ],
-      note: "Market rate for equivalent federal AI governance consulting engagements ranges $30k–$80k/year. White Label Essentials provides the full technology stack at a fixed annual license.",
+      note: "White Label Essentials provides the full technology stack at a fixed annual license. Contact BFS for current pricing.",
     },
   },
   {
@@ -126,9 +124,8 @@ const SERVICES: Service[] = [
     accentColor: violet,
     headline: "White Label Enterprise",
     subline: "Unlimited facilities, 24-month license, full OTComply SDK Bridge, PCM^RTOS chain, and priority delivery.",
-    price: "$25,000",
+    price: "Contact BFS",
     priceSub: "annual license · unlimited facilities",
-    betaPricing: true,
     pillars: ["Unlimited deployments", "OTComply SDK Bridge", "PCM^RTOS chain", "4-hr priority support"],
     ctaLabel: "Engage Enterprise →",
     ctaHref: "/partners/whitelabel-program",
@@ -147,7 +144,7 @@ const SERVICES: Service[] = [
         "DOE / NRC / CMMC / FedRAMP alignment documentation package included",
         "Signed Partner Agreement within 2 business days of engagement",
       ],
-      note: "Market rate for equivalent federal AI governance program support ranges $80k–$250k/year. White Label Enterprise delivers the full stack at a fixed annual license with unlimited site coverage.",
+      note: "White Label Enterprise delivers the full stack at a fixed annual license with unlimited site coverage. Contact BFS for current pricing.",
     },
   },
   {
@@ -396,9 +393,8 @@ const SERVICES: Service[] = [
     accentColor: emerald,
     headline: "MARSSIM / MARSAME Site Services",
     subline: "Full radiological site characterization, MARSAME equipment surveys, Final Status Survey planning, and DCGL computation — clause-by-clause from NUREG-1575 and NUREG-1575, Rev. 1.",
-    price: "From $12,500",
+    price: "Contact BFS",
     priceSub: "per site assessment · BFS delivery available",
-    betaPricing: true,
     pillars: ["FSS planning & execution", "DCGL calculation", "MARSAME equipment", "NRC license termination"],
     ctaLabel: "Open MARSSIM Tools →",
     ctaHref: "/projects",
@@ -429,9 +425,8 @@ const SERVICES: Service[] = [
     accentColor: blue,
     headline: "Project Controls Charts & Reports",
     subline: "Earned Value Management dashboards, S-curves, cost/schedule variance, resource histograms, and weekly status packages — purpose-built for nuclear D&D project controls engineers.",
-    price: "From $3,500",
+    price: "Contact BFS",
     priceSub: "per month · included with Guardian QS Platform",
-    betaPricing: true,
     pillars: ["EVM dashboards", "S-curve exports", "Variance analysis", "Weekly PDF packages"],
     ctaLabel: "Open Project Controls →",
     ctaHref: "/projects",
@@ -451,7 +446,7 @@ const SERVICES: Service[] = [
         "MARSSIM survey progress integration: survey unit completion overlaid on cost S-curve",
         "Export to Primavera P6 / MS Project compatible format on request",
       ],
-      note: "Project controls reporting is included in the Guardian QS Platform subscription ($1,597/mo). Standalone reporting engagements and custom dashboard builds are available as professional services.",
+      note: "Project controls reporting is included with the Guardian QS Platform subscription. Standalone reporting engagements and custom dashboard builds are available as professional services. Contact BFS for pricing.",
     },
   },
 
@@ -462,9 +457,8 @@ const SERVICES: Service[] = [
     accentColor: amber,
     headline: "Nuclear Operations Management",
     subline: "AI-assisted operations management — shift oversight, work control, equipment qualification, operational safety tracking, and regulatory document control for nuclear facilities.",
-    price: "From $5,000",
+    price: "Contact BFS",
     priceSub: "per month · on-prem available",
-    betaPricing: true,
     pillars: ["Shift management AI", "Work control tracking", "Equip. qualification", "10 CFR 50 App. B"],
     ctaLabel: "Talk to an Expert →",
     ctaHref: "/partners/whitelabel-program",
@@ -495,9 +489,8 @@ const SERVICES: Service[] = [
     accentColor: indigo,
     headline: "AI Onsite — Business Operations",
     subline: "Brown Federal × GP blended AI deployment: on-site AI assistant, document management, meeting governance, and business process automation — deployed at your facility, under your control.",
-    price: "From $8,500",
+    price: "Contact BFS",
     priceSub: "per deployment · BFS delivery vehicle available",
-    betaPricing: true,
     pillars: ["On-site AI assistant", "Document management AI", "Meeting governance", "Business process AI"],
     ctaLabel: "Visit Brown Federal Services →",
     ctaHref: "https://brownfederalservices.com",
@@ -905,7 +898,7 @@ export default function Services() {
           </h1>
 
           <p style={{ color: muted, fontSize: 16, lineHeight: 1.7, maxWidth: 620, margin: "0 0 36px" }}>
-            No vaporware. No slide-deck features. 15 services — live, priced, and ready to
+            No vaporware. No slide-deck features. 15 services — live and ready to
             engage. Built clause-by-clause from the standards that govern nuclear, federal, DOE, and
             industrial work. Every claim independently re-derived.
           </p>
@@ -913,8 +906,8 @@ export default function Services() {
           {/* stats strip — each with its own signature color */}
           <div style={{ display: "flex", gap: 40, flexWrap: "wrap" }}>
             {[
-              { n: "15",     label: "Services · live today",  c: teal   },
-              { n: "$1,597", label: "Platform · per month",    c: gold   },
+              { n: "15",      label: "Services · live today",  c: teal   },
+              { n: "1,347+", label: "GP inventions filed",     c: gold   },
               { n: "4×",     label: "AI agent consensus",      c: violet },
               { n: "110",    label: "CMMC practices mapped",   c: emerald},
             ].map(({ n, label, c }) => (
@@ -971,9 +964,9 @@ export default function Services() {
                 <tr>
                   {[
                     { label: "",                     col: null     },
-                    { label: "Platform $1,597/mo",   col: teal     },
-                    { label: "WL Essentials $15k/yr", col: gold     },
-                    { label: "WL Enterprise $25k/yr", col: violet   },
+                    { label: "Platform",       col: teal     },
+                    { label: "WL Essentials", col: gold     },
+                    { label: "WL Enterprise", col: violet   },
                     { label: "Via BFS",               col: emerald  },
                   ].map(({ label, col }, i) => (
                     <th key={i} style={{
@@ -1081,7 +1074,7 @@ export default function Services() {
                   color: gold, fontWeight: 600, fontSize: 14, textDecoration: "none",
                 }}
               >
-                Subscribe — $1,597/mo <ArrowRight size={14} />
+                Contact BFS <ArrowRight size={14} />
               </a>
               <a
                 href="/partners/whitelabel-program"
