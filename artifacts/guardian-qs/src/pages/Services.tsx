@@ -3,8 +3,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   X, ArrowRight, CheckCircle2, ExternalLink,
   ShieldCheck, Cpu, Network, Layers, Zap, Building2,
-  Star, Lock, Globe, Radio, WifiOff, Atom, Shield,
+  Star, Lock, Globe, Radio, WifiOff, Atom, Shield, Download,
 } from "lucide-react";
+import { useUser } from "@clerk/react";
+import { getApiBase } from "@/lib/api";
 
 const teal    = "#00c8a0";
 const gold    = "#d4a843";
@@ -48,6 +50,7 @@ interface Service {
   price: string;
   priceSub: string;
   betaPricing?: boolean;
+  evidenceDomain?: string; // links to /api/evidence-packages/:domain
   pillars: string[];
   ctaLabel: string;
   ctaHref: string;
@@ -70,6 +73,7 @@ const SERVICES: Service[] = [
     price: "Contact BFS",
     priceSub: "pricing confirmed soon",
     pillars: ["MARSSIM surveys", "FSS reports", "4× AI consensus", "PCM chain"],
+    evidenceDomain: "cmmc-l2",
     ctaLabel: "Contact BFS →",
     ctaHref: "/?upgrade=1",
     detail: {
@@ -98,6 +102,7 @@ const SERVICES: Service[] = [
     price: "Contact BFS",
     priceSub: "annual license · unlimited users per site",
     pillars: ["5 facility deployments", "Full GP stack", "SpiderClaw + VeriGate", "Signed agreement 2 BD"],
+    evidenceDomain: "platform-full",
     ctaLabel: "Engage White Label →",
     ctaHref: "/partners/whitelabel-program",
     detail: {
@@ -127,6 +132,7 @@ const SERVICES: Service[] = [
     price: "Contact BFS",
     priceSub: "annual license · unlimited facilities",
     pillars: ["Unlimited deployments", "OTComply SDK Bridge", "PCM^RTOS chain", "4-hr priority support"],
+    evidenceDomain: "platform-full",
     ctaLabel: "Engage Enterprise →",
     ctaHref: "/partners/whitelabel-program",
     detail: {
@@ -157,6 +163,7 @@ const SERVICES: Service[] = [
     price: "Included",
     priceSub: "with Guardian QS · enterprise pricing available",
     pillars: ["CMMC L1 auto-scan", "Offline-capable", "Auto-report PDF", "POAM tracking"],
+    evidenceDomain: "cmmc-l2",
     ctaLabel: "Learn more →",
     ctaHref: "/spiderclaw-autoreport",
     detail: {
@@ -183,6 +190,7 @@ const SERVICES: Service[] = [
     price: "Included",
     priceSub: "with Guardian QS · API access on request",
     pillars: ["SHA-256 video chain", "pHash image gate", "CRTA receipts", "Offline verifier"],
+    evidenceDomain: "fedramp-moderate",
     ctaLabel: "See verification demo →",
     ctaHref: "/intelligence",
     detail: {
@@ -209,6 +217,7 @@ const SERVICES: Service[] = [
     price: "Engage via BFS",
     priceSub: "brownfederalservices.com",
     pillars: ["DOE · NRC delivery", "CMMC L1 + L2", "FedRAMP · FISMA", "On-prem & air-gap", "MINT · Networking"],
+    evidenceDomain: "ato-continuous",
     ctaLabel: "Visit Brown Federal Services →",
     ctaHref: "https://brownfederalservices.com",
     ctaExternal: true,
@@ -242,6 +251,7 @@ const SERVICES: Service[] = [
     price: "Managed service",
     priceSub: "3 tiers: Essential · Professional · Enterprise",
     pillars: ["ML-KEM-768 + ML-DSA-65", "VeriGate thread seal", "Air-gap bridge", "CMMC L2 receipts"],
+    evidenceDomain: "fedramp-moderate",
     ctaLabel: "View Sovereign Messenger →",
     ctaHref: "/guardian-posse-grid/sovereign-messenger-service",
     detail: {
@@ -272,6 +282,7 @@ const SERVICES: Service[] = [
     price: "On-prem / managed",
     priceSub: "encoder:7340 · decoder:7341",
     pillars: ["Nucleus PQ codec", ">90% compaction", "C2 link ready", "Nuclear sensor feeds"],
+    evidenceDomain: "fedramp-moderate",
     ctaLabel: "View Nucleus Platform →",
     ctaHref: "/guardian-posse-grid/nucleus-pq-evidence",
     detail: {
@@ -302,6 +313,7 @@ const SERVICES: Service[] = [
     price: "Program engagement",
     priceSub: "via Guardian Posse or BFS",
     pillars: ["VeriGate aerial receipts", "ISR intel chain", "FAM-XD cross-domain", "GCERT-CR annual cert"],
+    evidenceDomain: "cmmc-l2",
     ctaLabel: "View Drone Governance →",
     ctaHref: "/guardian-posse-grid/drone-isr-chain",
     detail: {
@@ -332,6 +344,7 @@ const SERVICES: Service[] = [
     price: "Site assessment",
     priceSub: "via Professional Partnership or BFS",
     pillars: ["NERC CIP-005 ESP", "IEC 62443 OT", "Data center DOE", "SpiderClaw offline scan"],
+    evidenceDomain: "nerc-cip",
     ctaLabel: "View Compliance Hub →",
     ctaHref: "/compliance-hub",
     detail: {
@@ -362,6 +375,7 @@ const SERVICES: Service[] = [
     price: "Engage via BFS",
     priceSub: "4-phase delivery model",
     pillars: ["10 CFR 73.54", "CMMC L2 + FedRAMP", "FISMA alignment", "BFS delivery vehicle"],
+    evidenceDomain: "ato-continuous",
     ctaLabel: "Visit Brown Federal Services →",
     ctaHref: "https://brownfederalservices.com",
     ctaExternal: true,
@@ -396,6 +410,7 @@ const SERVICES: Service[] = [
     price: "Contact BFS",
     priceSub: "per site assessment · BFS delivery available",
     pillars: ["FSS planning & execution", "DCGL calculation", "MARSAME equipment", "NRC license termination"],
+    evidenceDomain: "nuclear-nrc",
     ctaLabel: "Open MARSSIM Tools →",
     ctaHref: "/projects",
     detail: {
@@ -428,6 +443,7 @@ const SERVICES: Service[] = [
     price: "Contact BFS",
     priceSub: "per month · included with Guardian QS Platform",
     pillars: ["EVM dashboards", "S-curve exports", "Variance analysis", "Weekly PDF packages"],
+    evidenceDomain: "cmmc-l2",
     ctaLabel: "Open Project Controls →",
     ctaHref: "/projects",
     detail: {
@@ -460,6 +476,7 @@ const SERVICES: Service[] = [
     price: "Contact BFS",
     priceSub: "per month · on-prem available",
     pillars: ["Shift management AI", "Work control tracking", "Equip. qualification", "10 CFR 50 App. B"],
+    evidenceDomain: "nuclear-nrc",
     ctaLabel: "Talk to an Expert →",
     ctaHref: "/partners/whitelabel-program",
     detail: {
@@ -492,6 +509,7 @@ const SERVICES: Service[] = [
     price: "Contact BFS",
     priceSub: "per deployment · BFS delivery vehicle available",
     pillars: ["On-site AI assistant", "Document management AI", "Meeting governance", "Business process AI"],
+    evidenceDomain: "platform-full",
     ctaLabel: "Visit Brown Federal Services →",
     ctaHref: "https://brownfederalservices.com",
     ctaExternal: true,
@@ -685,25 +703,94 @@ function ServiceModal({
           </div>
         )}
 
-        {/* CTA */}
-        <a
-          href={service.ctaHref}
-          target={service.ctaExternal ? "_blank" : undefined}
-          rel={service.ctaExternal ? "noopener noreferrer" : undefined}
-          style={{
-            display: "inline-flex", alignItems: "center", gap: 8,
-            padding: "11px 22px", borderRadius: 10,
-            background: `${service.accentColor}18`,
-            border: `1px solid ${service.accentColor}40`,
-            color: service.accentColor, fontWeight: 600, fontSize: 14,
-            textDecoration: "none",
-          }}
-        >
-          {service.ctaLabel}
-          {service.ctaExternal ? <ExternalLink size={14} /> : <ArrowRight size={14} />}
-        </a>
+        {/* CTAs row */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <a
+            href={service.ctaHref}
+            target={service.ctaExternal ? "_blank" : undefined}
+            rel={service.ctaExternal ? "noopener noreferrer" : undefined}
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 8,
+              padding: "11px 22px", borderRadius: 10,
+              background: `${service.accentColor}18`,
+              border: `1px solid ${service.accentColor}40`,
+              color: service.accentColor, fontWeight: 600, fontSize: 14,
+              textDecoration: "none",
+            }}
+          >
+            {service.ctaLabel}
+            {service.ctaExternal ? <ExternalLink size={14} /> : <ArrowRight size={14} />}
+          </a>
+
+          {service.evidenceDomain && (
+            <EvidenceDownloadChip
+              domain={service.evidenceDomain}
+              accentColor={service.accentColor}
+            />
+          )}
+        </div>
       </motion.div>
     </motion.div>
+  );
+}
+
+function EvidenceDownloadChip({ domain, accentColor }: { domain: string; accentColor: string }) {
+  const { user, isLoaded } = useUser();
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
+  const [err, setErr] = useState(false);
+
+  async function handleDownload(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!isLoaded || !user) {
+      window.location.href = "/signin";
+      return;
+    }
+    setErr(false);
+    setLoading(true);
+    try {
+      // @ts-expect-error clerk type
+      const token: string | null = await user.getToken?.() ?? null;
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const res = await fetch(`${getApiBase()}/api/evidence-packages/${domain}`, { headers });
+      if (!res.ok) throw new Error(`${res.status}`);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gp-evidence-${domain}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setDone(true);
+      setTimeout(() => setDone(false), 3000);
+    } catch {
+      setErr(true);
+      setTimeout(() => setErr(false), 3000);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <button
+      onClick={handleDownload}
+      disabled={loading}
+      title={`Download ${domain} evidence package`}
+      style={{
+        display: "inline-flex", alignItems: "center", gap: 6,
+        padding: "11px 16px", borderRadius: 10,
+        background: done ? "#34d39918" : err ? "#ef444418" : "rgba(255,255,255,0.05)",
+        border: `1px solid ${done ? "#34d39940" : err ? "#ef444440" : "rgba(255,255,255,0.18)"}`,
+        color: done ? "#34d399" : err ? "#ef4444" : "rgba(255,255,255,0.65)",
+        fontSize: 12.5, fontWeight: 600, fontFamily: "ui-monospace, monospace",
+        cursor: loading ? "wait" : "pointer",
+        transition: "all 0.2s",
+      }}
+    >
+      <Download size={12} style={loading ? { animation: "spin 1s linear infinite" } : undefined} />
+      {done ? "Downloaded" : err ? "Try again" : loading ? "Generating…" : "Evidence Package"}
+    </button>
   );
 }
 

@@ -130,6 +130,7 @@ import MonthlyReport from "@/pages/project/monthly-report";
 import PcmCmiiPage from "@/pages/project/pcm-cmii";
 import PcmSpinePage from "@/pages/project/pcm-spine";
 import CmmcEvidence from "@/pages/CmmcEvidence";
+import EvidencePackages from "@/pages/EvidencePackages";
 import AiRiskRegister from "@/pages/AiRiskRegister";
 import CmmcMonitor from "@/pages/CmmcMonitor";
 import SiemBridge from "@/pages/SiemBridge";
@@ -537,6 +538,7 @@ function GatedRouter() {
             <Route path="/recruiting-moderation" component={RecruitingModeration} />
             <Route path="/admin" component={AdminPanel} />
             <Route path="/cmmc-evidence" component={CmmcEvidence} />
+            <Route path="/evidence-packages" component={EvidencePackages} />
             <Route path="/ai-risk-register" component={AiRiskRegister} />
             <Route path="/cmmc-monitor" component={CmmcMonitor} />
             <Route path="/siem-bridge" component={SiemBridge} />
