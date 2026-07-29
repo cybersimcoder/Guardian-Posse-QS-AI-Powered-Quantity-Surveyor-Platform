@@ -18,8 +18,6 @@ const staggerContainer = {
 };
 
 export default function Home() {
-  const base = import.meta.env.BASE_URL;
-
   return (
     <div className="min-h-screen pt-16">
       {/* Hero Section */}
@@ -62,13 +60,13 @@ export default function Home() {
             className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
             <Link
-              href={`${base}verticals`}
+              href="/verticals"
               className="px-8 py-4 bg-primary text-primary-foreground rounded font-semibold hover:bg-primary/90 transition-all shadow-lg hover:shadow-xl hover:scale-105"
             >
               Explore Evidence Packages
             </Link>
             <Link
-              href={`${base}primitives`}
+              href="/primitives"
               className="px-8 py-4 bg-card border border-border text-foreground rounded font-semibold hover:bg-muted/50 transition-all"
             >
               View IP Primitives
@@ -357,7 +355,7 @@ export default function Home() {
             className="mt-12 text-center"
           >
             <Link
-              href={`${base}verticals`}
+              href="/verticals"
               className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded font-semibold hover:bg-primary/90 transition-all shadow-lg hover:shadow-xl"
             >
               Explore Evidence Packages
@@ -384,13 +382,13 @@ export default function Home() {
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
-                href={`${base}verticals`}
+                href="/verticals"
                 className="px-8 py-4 bg-primary text-primary-foreground rounded font-semibold hover:bg-primary/90 transition-all shadow-lg hover:shadow-xl"
               >
                 View Evidence Packages
               </Link>
               <Link
-                href={`${base}primitives`}
+                href="/primitives"
                 className="px-8 py-4 bg-card border border-border text-foreground rounded font-semibold hover:bg-muted/50 transition-all"
               >
                 Read the Specification

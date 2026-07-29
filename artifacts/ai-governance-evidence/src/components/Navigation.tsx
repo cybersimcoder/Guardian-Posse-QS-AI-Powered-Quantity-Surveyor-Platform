@@ -3,21 +3,23 @@ import { Shield, FileText, Box, Info, Package } from 'lucide-react';
 
 export default function Navigation() {
   const [location] = useLocation();
-  const base = import.meta.env.BASE_URL;
 
+  // In wouter v3 with a base configured on WouterRouter, useLocation() returns
+  // paths already stripped of the base (e.g. "/" not "/ai-governance-evidence/").
+  // Link hrefs must therefore NOT include the base — wouter prepends it automatically.
   const navItems = [
-    { href: `${base}`, label: 'Evidence', icon: Shield },
-    { href: `${base}packages`, label: 'Packages', icon: Package },
-    { href: `${base}verticals`, label: 'Verticals', icon: FileText },
-    { href: `${base}primitives`, label: 'Primitives', icon: Box },
-    { href: `${base}about`, label: 'About', icon: Info },
+    { href: '/', label: 'Evidence', icon: Shield },
+    { href: '/packages', label: 'Packages', icon: Package },
+    { href: '/verticals', label: 'Verticals', icon: FileText },
+    { href: '/primitives', label: 'Primitives', icon: Box },
+    { href: '/about', label: 'About', icon: Info },
   ];
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link href={base} className="flex items-center gap-3 group">
+          <Link href="/" className="flex items-center gap-3 group">
             <Shield className="w-6 h-6 text-primary transition-transform group-hover:scale-110" />
             <div className="flex flex-col">
               <span className="text-sm font-semibold tracking-tight text-foreground">
@@ -32,7 +34,7 @@ export default function Navigation() {
           <div className="hidden md:flex items-center gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = location === item.href || (item.href !== base && location.startsWith(item.href));
+              const isActive = location === item.href || (item.href !== '/' && location.startsWith(item.href));
               
               return (
                 <Link
@@ -54,7 +56,7 @@ export default function Navigation() {
           <div className="md:hidden flex items-center gap-2">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = location === item.href || (item.href !== base && location.startsWith(item.href));
+              const isActive = location === item.href || (item.href !== '/' && location.startsWith(item.href));
               
               return (
                 <Link
