@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getApiBase } from "@/lib/api";
+import { bridgeEvidence } from "@/lib/evcBridge";
 import SiteMeta from "@/components/SiteMeta";
 import {
   Shield, Search, AlertTriangle, ChevronDown, ChevronRight,
@@ -81,11 +82,29 @@ function ControlRow({ cveId }: { cveId: string }) {
 
 function KevRow({ item }: { item: KevItem }) {
   const [open, setOpen] = useState(false);
+
+  function handleToggle() {
+    const nowOpen = !open;
+    setOpen(nowOpen);
+    // Bridge KEV review as threat-intel evidence (EVBR-CR GP-#1458, inbound)
+    if (nowOpen) {
+      void bridgeEvidence({
+        controlId:    "SI.L2-3.11.1",
+        artifact:     `${item.cve_id}: ${item.vuln_name.slice(0, 100)}`,
+        artifactType: "note",
+        author:       "CISA KEV Catalog",
+        note:         `KEV review: ${item.cve_id} — ${item.vendor_project}/${item.product}. Ransomware: ${item.known_ransomware}. Due: ${item.due_date ?? "N/A"}`,
+        source:       "kev-catalog",
+        sourcePage:   "kev-catalog",
+      });
+    }
+  }
+
   return (
     <>
       <tr
         className="border-b border-border/40 hover:bg-card/60 transition-colors cursor-pointer"
-        onClick={() => setOpen(o => !o)}
+        onClick={handleToggle}
       >
         <td className="px-4 py-3 align-top">
           <div className="flex items-center gap-2">

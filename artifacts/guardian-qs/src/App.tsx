@@ -37,6 +37,7 @@ import SpiderclawV2 from "@/pages/SpiderclawV2";
 import VcgTradeGovernance from "@/pages/VcgTradeGovernance";
 import PiTelemetry from "@/pages/PiTelemetry";
 import KevCatalog from "@/pages/KevCatalog";
+import EvidenceRelayDashboard from "@/pages/EvidenceRelayDashboard";
 import ScoreCard from "@/pages/ScoreCard";
 import AttestationPage from "@/pages/AttestationPage";
 import Roles from "@/pages/Roles";
@@ -587,6 +588,7 @@ function GatedRouter() {
             <Route path="/sales-ai" component={SalesAi} />
             <Route path="/drone-command" component={DroneCommandHub} />
             <Route path="/kev-catalog" component={KevCatalog} />
+            <Route path="/evidence-relay" component={EvidenceRelayDashboard} />
             <Route path="/score/:token" component={ScoreCard} />
             <Route path="/attest/:receiptId" component={AttestationPage} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>

@@ -13,6 +13,7 @@ import Verticals from '@/pages/Verticals';
 import Primitives from '@/pages/Primitives';
 import About from '@/pages/About';
 import Collect from '@/pages/Collect';
+import RelayPacks from '@/pages/RelayPacks';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
@@ -29,6 +30,7 @@ function Router() {
         <Route path="/verticals" component={Verticals} />
         <Route path="/primitives" component={Primitives} />
         <Route path="/collect" component={Collect} />
+        <Route path="/packs" component={RelayPacks} />
         <Route path="/about" component={About} />
         <Route component={NotFound} />
       </Switch>

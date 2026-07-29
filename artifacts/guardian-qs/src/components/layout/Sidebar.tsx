@@ -270,6 +270,7 @@ const CALC_CATEGORIES = [
     label: "Cybersecurity",
     tools: [
       { name: "CISA KEV Catalog",          path: "/kev-catalog",                           icon: Radio },
+      { name: "Evidence Relay Bridge",     path: "/evidence-relay",                        icon: Radio },
       { name: "SpiderClaw Platform Hub",      path: "/zeroclaw-platforms",                    icon: Radio },
       { name: "SpiderClaw Compliance",       path: "/zeroclaw-compliance",                   icon: ShieldAlert },
       { name: "CMMC L2 Evidence Hub",      path: "/cmmc-evidence",                         icon: ShieldCheck },
@@ -496,6 +497,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "CMMC Posture Monitor",   path: "/cmmc-monitor",             icon: Activity },
         { name: "SIEM Receipt Bridge",    path: "/siem-bridge",              icon: Zap },
         { name: "KEV Catalog",            path: "/kev-catalog",              icon: Database },
+        { name: "Evidence Relay",         path: "/evidence-relay",           icon: Radio },
         { name: "Chain Builder",          path: "/chain-builder",            icon: GitMerge },
         { name: "Cyber Doc Upload",       path: "/cyber-doc-upload",         icon: FileCode2 },
       ],

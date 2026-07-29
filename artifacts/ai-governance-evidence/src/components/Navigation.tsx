@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Shield, FileText, Info, Package, LayoutDashboard, Database, LogIn, LogOut, User, AlertTriangle, Zap } from 'lucide-react';
+import { Shield, FileText, Info, Package, LayoutDashboard, Database, LogIn, LogOut, User, AlertTriangle, Zap, Radio } from 'lucide-react';
 import { getToken, clearToken, decodeTokenPayload, tokenSecondsUntilExpiry } from '@/lib/auth';
 import SignInModal from './SignInModal';
 
@@ -41,6 +41,7 @@ export default function Navigation() {
     { href: '/registry',  label: 'Registry',  icon: Database },
     { href: '/packages',  label: 'Packages',  icon: Package },
     { href: '/collect',   label: 'Collect',   icon: Zap },
+    { href: '/packs',     label: 'Packs',     icon: Radio },
     { href: '/verticals', label: 'Verticals', icon: FileText },
     { href: '/about',     label: 'About',     icon: Info },
   ];
