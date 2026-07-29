@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import React, { useState, useEffect, useRef } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield, CheckCircle2, AlertCircle, Loader2, RefreshCw,
   ExternalLink, Activity, ClipboardList, BookOpen, Hash,
   TrendingUp, AlertTriangle, Clock, ChevronDown, ChevronRight,
-  MessageSquare, User,
+  MessageSquare, User, Send, Lock,
 } from 'lucide-react';
 import { getApiBase } from '@/lib/api';
 import { Link } from 'wouter';
@@ -176,10 +176,176 @@ function PercentBar({ pct }: { pct: number }) {
   );
 }
 
+// ── Admin probe ───────────────────────────────────────────────────────────────
+
+function useIsAdmin(): boolean | null {
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  useEffect(() => {
+    const base = getApiBase();
+    fetch(`${base}/api/otcomply/intelligence/poams/admin-probe`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('gp_session_token') ?? ''}` },
+    })
+      .then(r => setIsAdmin(r.ok))
+      .catch(() => setIsAdmin(false));
+  }, []);
+  return isAdmin;
+}
+
+// ── Inline POAM note form ─────────────────────────────────────────────────────
+
+interface NoteFormProps {
+  poamId: string;
+  currentPct: number;
+  onSaved: () => void;
+}
+
+function PoamNoteForm({ poamId, currentPct, onSaved }: NoteFormProps) {
+  const [note, setNote]       = useState('');
+  const [author, setAuthor]   = useState('');
+  const [pct, setPct]         = useState(currentPct);
+  const [saving, setSaving]   = useState(false);
+  const [error, setError]     = useState<string | null>(null);
+  const [saved, setSaved]     = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!note.trim() || !author.trim()) {
+      setError('Note and author are required.');
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/otcomply/intelligence/poams/${poamId}/notes`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('gp_session_token') ?? ''}`,
+        },
+        body: JSON.stringify({ note: note.trim(), author: author.trim(), percentComplete: pct }),
+      });
+      if (res.status === 401 || res.status === 403) {
+        setError('Admin authentication required. Sign in with an admin account to add notes.');
+        return;
+      }
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({})) as { error?: string };
+        setError(body.error ?? `Server error (HTTP ${res.status})`);
+        return;
+      }
+      setSaved(true);
+      setNote('');
+      setAuthor('');
+      setTimeout(() => { setSaved(false); onSaved(); }, 1200);
+    } catch {
+      setError('Network error — could not reach the API.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="mt-3 bg-card border border-primary/20 rounded-lg p-4 space-y-3"
+    >
+      <div className="text-[10px] font-mono text-primary uppercase tracking-wider flex items-center gap-1.5">
+        <Send className="w-3 h-3" />
+        Add Remediation Note
+      </div>
+
+      {/* Note textarea */}
+      <div>
+        <label className="block text-[10px] text-muted-foreground font-mono uppercase tracking-wider mb-1">
+          Note
+        </label>
+        <textarea
+          ref={textareaRef}
+          value={note}
+          onChange={e => setNote(e.target.value)}
+          rows={3}
+          placeholder="Describe the remediation progress, blockers, or next steps…"
+          className="w-full bg-background border border-border/60 rounded px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 resize-y focus:outline-none focus:border-primary/50 transition-colors"
+          disabled={saving}
+        />
+      </div>
+
+      {/* Author + slider row */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex-1">
+          <label className="block text-[10px] text-muted-foreground font-mono uppercase tracking-wider mb-1">
+            Author
+          </label>
+          <div className="relative">
+            <User className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground/50" />
+            <input
+              type="text"
+              value={author}
+              onChange={e => setAuthor(e.target.value)}
+              placeholder="engineer@company.example"
+              className="w-full pl-7 pr-3 py-2 bg-background border border-border/60 rounded text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/50 transition-colors"
+              disabled={saving}
+            />
+          </div>
+        </div>
+
+        <div className="sm:w-56">
+          <label className="block text-[10px] text-muted-foreground font-mono uppercase tracking-wider mb-1">
+            Percent Complete — <span className="text-primary">{pct}%</span>
+          </label>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            value={pct}
+            onChange={e => setPct(Number(e.target.value))}
+            className="w-full accent-primary"
+            disabled={saving}
+          />
+          <div className="flex justify-between text-[9px] font-mono text-muted-foreground/50 mt-0.5">
+            <span>0%</span><span>50%</span><span>100%</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Error / success feedback */}
+      {error && (
+        <div className="flex items-start gap-2 text-xs text-red-400 bg-red-900/20 border border-red-700/30 rounded px-3 py-2">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+          {error}
+        </div>
+      )}
+      {saved && (
+        <div className="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-900/20 border border-emerald-700/30 rounded px-3 py-2">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          Note saved successfully.
+        </div>
+      )}
+
+      {/* Submit */}
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={saving || !note.trim() || !author.trim()}
+          className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-primary text-primary-foreground rounded hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+        >
+          {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
+          {saving ? 'Saving…' : 'Save Note'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function Dashboard() {
   const [expandedPoam, setExpandedPoam] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const isAdmin = useIsAdmin();
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['otcomply-posture'],
     queryFn: fetchPosture,
@@ -427,11 +593,11 @@ export default function Dashboard() {
                                         <PercentBar pct={poam.percentComplete} />
                                       </div>
 
-                                      {/* Notes */}
+                                      {/* Notes list */}
                                       {poam.notes.length === 0 ? (
                                         <div className="flex items-center gap-2 text-xs text-muted-foreground/60 italic py-1">
                                           <MessageSquare className="w-3.5 h-3.5" />
-                                          No remediation notes yet. POST to /api/otcomply/intelligence/poams/{poam.id}/notes to add one.
+                                          No remediation notes yet.
                                         </div>
                                       ) : (
                                         <div className="space-y-2">
@@ -454,6 +620,27 @@ export default function Dashboard() {
                                               <p className="text-xs text-foreground/80 leading-relaxed">{n.note}</p>
                                             </div>
                                           ))}
+                                        </div>
+                                      )}
+
+                                      {/* Inline note form — admins only */}
+                                      {isAdmin === null ? (
+                                        <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground/50">
+                                          <Loader2 className="w-3 h-3 animate-spin" />
+                                          Checking permissions…
+                                        </div>
+                                      ) : isAdmin ? (
+                                        <PoamNoteForm
+                                          poamId={poam.id}
+                                          currentPct={poam.percentComplete}
+                                          onSaved={() => {
+                                            queryClient.invalidateQueries({ queryKey: ['otcomply-posture'] });
+                                          }}
+                                        />
+                                      ) : (
+                                        <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground/50 border border-border/30 rounded px-3 py-2">
+                                          <Lock className="w-3.5 h-3.5 shrink-0" />
+                                          Notes are read-only — admin authentication required to add progress updates.
                                         </div>
                                       )}
                                     </div>

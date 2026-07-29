@@ -30,7 +30,7 @@ import {
   resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
-import { requireAdmin } from "../middleware/security.js";
+import { requireAdmin, requireAuth } from "../middleware/security.js";
 
 const router = Router();
 
@@ -1022,7 +1022,15 @@ router.get("/poams", (_req: Request, res: Response) => {
 // (mounted at /otcomply/intelligence → full path /api/otcomply/intelligence/poams/:id/notes)
 // Append a remediation progress note to a POAM. requireAdmin gated.
 
-router.post("/poams/:id/notes", requireAdmin, (req: Request, res: Response) => {
+// ── GET /poams/admin-probe ────────────────────────────────────────────────────
+// Lightweight 200/403 probe — lets the dashboard frontend detect admin status
+// without exposing any data.  Same auth chain as the POST note endpoint.
+
+router.get("/poams/admin-probe", requireAuth, requireAdmin, (_req: Request, res: Response) => {
+  return res.json({ ok: true, isAdmin: true });
+});
+
+router.post("/poams/:id/notes", requireAuth, requireAdmin, (req: Request, res: Response) => {
   const id = req.params["id"] as string;
   const { note, author, percentComplete } = req.body as {
     note?:            string;
