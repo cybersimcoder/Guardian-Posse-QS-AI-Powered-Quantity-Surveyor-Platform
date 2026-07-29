@@ -62,7 +62,7 @@ function AwrtTicker() {
       const entry = OPS[c.current % OPS.length];
       const kernel = KERNELS[Math.floor(c.current / 3) % KERNELS.length];
       const tag = shortTag(`${entry.op}${entry.resource}${c.current}`);
-      setRows(prev => [{ ...entry, tag, kernel }, ...prev].slice(0, 7));
+      setRows(prev => [{ op: entry.op, res: entry.resource, color: entry.color, tag, kernel }, ...prev].slice(0, 7));
     }, 750);
     return () => clearInterval(id);
   }, []);

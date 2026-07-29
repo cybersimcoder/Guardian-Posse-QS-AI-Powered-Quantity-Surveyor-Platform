@@ -6,8 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { getApiBase } from "@/lib/api";
-import { useAuth } from "@/lib/authContext";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   Mail, Calendar, Table, Workflow, Play, RefreshCw, CheckCircle2,
   AlertTriangle, Loader2, ChevronDown, ChevronUp, ExternalLink, Settings,
@@ -32,8 +31,8 @@ type RunResult = {
 };
 
 export default function Automations() {
-  const { headers } = useAuth();
   const { toast } = useToast();
+  const headers = apiHeaders();
   const [automations, setAutomations] = useState<AutomationStatus[]>([]);
   const [canSendEmail, setCanSendEmail] = useState(false);
   const [loading, setLoading] = useState(true);

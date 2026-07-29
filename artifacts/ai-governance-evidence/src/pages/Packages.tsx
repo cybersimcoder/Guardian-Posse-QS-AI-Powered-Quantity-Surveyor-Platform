@@ -161,7 +161,7 @@ function ContentSection({ content }: { content: Record<string, unknown> }) {
                 <span className="text-primary font-mono font-bold shrink-0">{String(chain.family ?? '')}</span>
                 <div className="min-w-0">
                   <span className="text-muted-foreground">{String(chain.patents ?? chain.standards ?? '')}</span>
-                  {chain.note && <p className="text-foreground/70 mt-1">{String(chain.note)}</p>}
+                  {!!chain.note && <p className="text-foreground/70 mt-1">{String(chain.note)}</p>}
                 </div>
               </div>
             ))}

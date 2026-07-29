@@ -17,7 +17,7 @@ const enc = new TextEncoder();
 
 async function sha256hex(data: string | Uint8Array): Promise<string> {
   const b = typeof data === 'string' ? enc.encode(data) : data;
-  const buf = await crypto.subtle.digest('SHA-256', b);
+  const buf = await crypto.subtle.digest('SHA-256', b as BufferSource);
   return Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, '0')).join('');
 }
 
@@ -189,7 +189,7 @@ export async function acasSentinel(
     finding = `pHash Hamming delta ${vrtg.hammingDelta} exceeds threshold — structural content change detected. Possible gradual frame substitution.`;
   } else if (frameHistory.length > 2) {
     const recent = frameHistory.slice(-3).reduce((sum, f) => sum + f.hammingDelta, 0) / 3;
-    if (recent > vrtg.thresholds?.pHashMaxDelta ?? 8) {
+    if (recent > 8) {
       anomalyType = 'pHash_drift';
       anomalyScore = recent / 20;
       finding = `Sustained pHash drift (avg Hamming ${recent.toFixed(1)}) across last 3 frames — drift pattern consistent with gradual forgery.`;

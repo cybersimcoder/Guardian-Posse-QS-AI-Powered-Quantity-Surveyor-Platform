@@ -111,8 +111,6 @@ export default function AiGovernerCodec() {
       <PageMeta
         title="AI-Governed Compression — FAM-AG | Guardian Posse Nucleus"
         description="AI Governer + GP-RTOS close the loop with the NC2-LZ77 compression engine. 8 inventions: AGCP, RTCA, AICB, AGSS, PPAC, ATCE, CGFB, AGSD-CR. Every codec parameter change is a CRTA-receipted governance event. GP-#665–#672, PCM-DLII–DLIX."
-        canonical="https://kojie.works/guardianposse-grid/ai-governed-compression"
-        keywords="AI-governed compression, GP-RTOS codec, LZ77 AI parameters, CRTA-receipted compression, AGCP RTCA AICB PPAC CGFB, compression governance, FAM-AG"
       />
       <Header />
 

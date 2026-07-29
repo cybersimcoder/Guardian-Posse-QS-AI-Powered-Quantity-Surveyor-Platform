@@ -240,7 +240,7 @@ function StreamingDemo() {
     const prevTag = type === "gap" ? fakeHmac("MISSING_WINDOW") : lastRoot;
     const root = fakeHmac(`${prevTag}:${n}:${windowHash}`);
     const tamperedRoot = type === "tampered" ? fakeHmac("TAMPERED") : root;
-    setWindows(ws => [{ id: Date.now(), windowId: n, samples, root: tamperedRoot, prev: prevTag, status: type === "normal" ? "ok" : type }, ...ws].slice(0, 8));
+    setWindows(ws => [{ id: Date.now(), windowId: n, samples, root: tamperedRoot, prev: prevTag, status: (type === "normal" ? "ok" : type) as "ok" | "gap" | "tampered" }, ...ws].slice(0, 8));
     if (type === "normal") { setWid(n); setLastRoot(root); }
     else setWid(n);
   }

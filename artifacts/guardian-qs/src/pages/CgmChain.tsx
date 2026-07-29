@@ -250,7 +250,7 @@ function CommandDerivationDemo() {
     const cgmcaTag = fakeHmac(`${derivationInput}:algoV2:dose`);
     const dose = type === "spoofed" ? "0.0U (susp)" : `${(g * 0.012).toFixed(2)}U`;
     const status = type === "broken-chain" ? "broken-chain" : type === "spoofed" ? "spoofed" : "ok";
-    setFrames(f => [{ id: Date.now(), glucose: g, counter: c, cgmtaTag, cgmcaTag, dose, status }, ...f].slice(0, 10));
+    setFrames(f => [{ id: Date.now(), glucose: g, counter: c, cgmtaTag, cgmcaTag, dose, status: status as "ok" | "spoofed" | "broken-chain" }, ...f].slice(0, 10));
     if (type === "normal" || type === "spoofed") {
       setCounter(c);
       setLastCgmtaTag(cgmtaTag);

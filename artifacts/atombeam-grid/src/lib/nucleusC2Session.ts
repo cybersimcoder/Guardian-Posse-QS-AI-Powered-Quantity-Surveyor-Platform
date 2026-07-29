@@ -39,7 +39,7 @@ import {
 const DEMO_KEY = new Uint8Array(32); // zero demo key — same as nucleusLz77.ts
 
 async function sha256hex(data: Uint8Array): Promise<string> {
-  const buf = await crypto.subtle.digest('SHA-256', data);
+  const buf = await crypto.subtle.digest('SHA-256', data as BufferSource);
   return Array.from(new Uint8Array(buf))
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
@@ -403,7 +403,7 @@ export async function issueC2SovereigntyDeclaration(opts: {
     c2lcHead, c2seHead, c2evRoot, nlsdTag, grsdTag,
     ts: Date.now(),
   });
-  const declarationTag = await hmac32(material, key);
+  const declarationTag = await hmac32(material, key as Uint8Array<ArrayBuffer>);
 
   return {
     deploymentId, sessionId, periodLabel, epochCount, packetCount, vaultCount,

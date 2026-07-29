@@ -148,8 +148,6 @@ export default function GovernedEvidenceChain() {
       <PageMeta
         title="Governed Evidence Chain — FAM-GE | Guardian Posse Nucleus"
         description="VeriGate × Nucleus × GP-RTOS × AI Governer unified into one sensor-to-courtroom chain. Nine inventions: VGSC, AECC, VRTG, ACAS, NGEV, VGMT, NLCR, CHWR, VGCP. GP-#689–#718, PCM-DLXXVI–DCV. FRE 901/902 self-authenticating evidence."
-        canonical="https://kojie.works/guardianposse-grid/governed-evidence-chain"
-        keywords="governed evidence chain, VeriGate RTOS, AI evidence classification, sensor to courtroom, FRE 901 902 evidence, chain of custody AI, VGSC AECC VRTG ACAS NGEV, FAM-GE"
       />
       <Header />
 

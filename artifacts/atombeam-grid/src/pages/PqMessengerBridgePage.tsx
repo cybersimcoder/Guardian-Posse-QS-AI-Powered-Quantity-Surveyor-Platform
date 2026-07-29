@@ -26,7 +26,7 @@ type PatentMap = {
   id: string;
   icon: React.ElementType;
   color: string;
-  title: string;
+  title?: string;
   family: "FAM-PQM" | "FAM-SC" | "FAM-SC2" | "FAM-VC";
   feature: string;        // live messenger feature name
   featureDesc: string;    // what the user sees in the app
@@ -281,6 +281,7 @@ const MAPPINGS: PatentMap[] = [
   },
   {
     gp: "GP-#799", id: "VC2D-CR", icon: Globe, color: "#00FFC8",
+    title: "Video Sovereignty Declaration",
     family: "FAM-VC",
     feature: "Video Sovereignty Declaration (Master)",
     featureDesc: "Master cross-capability seal binding all 9 FAM-VC chain roots + Nucleus codec suite hash — the full video streaming posture in one receipt.",

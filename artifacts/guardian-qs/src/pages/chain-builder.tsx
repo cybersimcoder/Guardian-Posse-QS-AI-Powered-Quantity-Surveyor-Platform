@@ -6,8 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { getApiBase } from "@/lib/api";
-import { useAuth } from "@/lib/authContext";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   Plus, Trash2, Play, Save, ChevronDown, ChevronUp, Loader2,
   CheckCircle2, AlertTriangle, GripVertical, ArrowRight, RefreshCw,
@@ -180,8 +179,8 @@ function StepCard({ step, index, total, onUpdate, onRemove, onMove }: {
 }
 
 export default function ChainBuilder() {
-  const { headers } = useAuth();
   const { toast } = useToast();
+  const headers = apiHeaders();
 
   const [stepTypes, setStepTypes] = useState<StepType[]>([]);
   const [chains, setChains] = useState<Chain[]>([]);

@@ -210,8 +210,7 @@ export default function GovernedDistribution() {
       <ChainPageHero
         title="Governed Distribution Token Chain"
         subtitle="FAM-GDT · GP-#1065–#1074 · PCM-CXXXVIII–CXLVII"
-        description="Every SpiderClaw installer download is a governed evidence event. Subscriber identity is cryptographically bound to every token, every redemption is receipted, and every subscription lapse triggers automatic revocation — server-side, not UI-side."
-        accentColor="primary"
+        accent="primary"
       />
 
       <div className="max-w-6xl mx-auto px-4 py-12 space-y-16">

@@ -109,8 +109,10 @@ export default function SpiderclawComplianceRepo() {
   const adminKey = () =>
     (document.cookie.match(/gp_admin_key=([^;]+)/) ?? [])[1] ?? "";
 
-  const adminHeaders = () =>
-    adminKey() ? { "x-admin-key": adminKey() } : {};
+  const adminHeaders = (): Record<string, string> => {
+    const key = adminKey();
+    return key ? { "x-admin-key": key } : {};
+  };
 
   const load = useCallback(async () => {
     try {

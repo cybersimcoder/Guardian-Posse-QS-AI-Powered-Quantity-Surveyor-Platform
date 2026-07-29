@@ -6,7 +6,7 @@
  * Guardian Posse platform design system.
  */
 import { useState, useEffect } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 
 export type ChainAccent = "primary" | "cyan" | "violet" | "amber" | "emerald" | "blue" | "red";
 
@@ -130,8 +130,8 @@ function ChainLines({ accentHex, reduced }: { accentHex: string; reduced: boolea
   );
 }
 
-const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };
-const item = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } } };
+const stagger: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };
+const item: Variants = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } } };
 
 export function ChainPageHero({
   title,

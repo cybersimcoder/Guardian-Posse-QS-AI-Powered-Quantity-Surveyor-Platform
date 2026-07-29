@@ -4,16 +4,22 @@ import { ReactNode } from 'react';
 
 export interface InnovationItem {
   id: string;
-  code: string;
-  family: string;
+  code?: string;
+  family?: string;
   title: string;
-  standard: string;
-  desc: string;
-  ext: string;
+  standard?: string;
+  desc?: string;
+  ext?: string;
   color: string;
-  border: string;
-  bg: string;
+  border?: string;
+  bg?: string;
   icon?: ReactNode;
+  // Extended fields used by RTOS / chain-page variants
+  stage?: string;
+  subtitle?: string;
+  description?: string;
+  claims?: string[];
+  standards?: string[];
 }
 
 /**

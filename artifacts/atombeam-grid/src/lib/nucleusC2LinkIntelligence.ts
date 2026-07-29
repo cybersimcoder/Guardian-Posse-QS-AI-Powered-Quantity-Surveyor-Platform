@@ -20,7 +20,7 @@ const enc = new TextEncoder();
 
 async function sha256hex(data: string | Uint8Array): Promise<string> {
   const bytes = typeof data === 'string' ? enc.encode(data) : data;
-  const buf = await crypto.subtle.digest('SHA-256', bytes);
+  const buf = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
@@ -67,7 +67,7 @@ export function selectC2Params(link: LinkConditions, tier: MissionTier): C2Codec
     return { windowKB: 8,  chainDepth: 4,  minMatch: 3, strategy: 'speed-first',  maxLatencyMs: 10  };
   }
   if (tier === 'PRIORITY') {
-    return { windowKB: 16, chainDepth: 12, minMatch: 3, strategy: 'balanced',     maxLatencyMs: 50  };
+    return { windowKB: 16, chainDepth: 16, minMatch: 3, strategy: 'balanced',     maxLatencyMs: 50  };
   }
   return { windowKB: 64, chainDepth: 32, minMatch: 3, strategy: 'ratio-max', maxLatencyMs: 500 };
 }

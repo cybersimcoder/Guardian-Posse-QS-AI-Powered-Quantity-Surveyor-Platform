@@ -5,7 +5,7 @@
  * Includes animated PCM squares background grid.
  */
 import { useState, useEffect } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 
 export type HeroAccent = "cyan" | "violet" | "amber" | "emerald" | "blue" | "red";
 
@@ -104,11 +104,11 @@ export function VerticalSectorHero({
   const reduced = useReducedMotion() ?? false;
   const c = ACCENT_COLORS[accent];
 
-  const container = {
+  const container: Variants = {
     hidden: {},
     show: { transition: { staggerChildren: reduced ? 0 : 0.09 } },
   };
-  const item = {
+  const item: Variants = {
     hidden: { opacity: 0, y: reduced ? 0 : 18 },
     show:   { opacity: 1, y: 0, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } },
   };

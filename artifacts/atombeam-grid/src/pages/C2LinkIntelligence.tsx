@@ -94,8 +94,6 @@ export default function C2LinkIntelligence() {
       <PageMeta
         title="C2 Link Intelligence — FAM-C3 | Guardian Posse Nucleus"
         description="AI Governer adapts the compression layer to live C2 link conditions before the first packet is sent. 8 inventions: LACG, JAMR, MTCG, LBCE, CLAS, DLTG, CAMA, C3SD-CR. GP-#673–#680, PCM-DLX–DLXVII."
-        canonical="https://kojie.works/guardianposse-grid/c2-link-intelligence"
-        keywords="C2 link intelligence, jamming-resistant compression, mission-tier codec, link-adaptive compression, LACG JAMR MTCG CAMA DLTG, FAM-C3, GP-RTOS C2"
       />
       <Header />
 

@@ -281,7 +281,7 @@ function TelemetryDemo() {
     const tag = fakeHmac(`${prevTag}:${c}:${rr}`);
     const status = type === "replay" ? "replay" : type === "tampered" ? "tampered" : "ok";
     setFrames(f => [{
-      id: Date.now(), rr, tag, counter: c, status
+      id: Date.now(), rr, tag, counter: c, status: status as "ok" | "tampered" | "replay"
     }, ...f].slice(0, 12));
     if (type === "normal") {
       setCounter(c);

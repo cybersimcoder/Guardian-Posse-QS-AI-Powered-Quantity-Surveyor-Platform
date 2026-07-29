@@ -97,8 +97,6 @@ export default function OnPremAiInference() {
       <PageMeta
         title="On-Prem AI Inference Governance — FAM-OP | Guardian Posse Nucleus"
         description="AI Governer inference runs on-prem without cloud connectivity. Model weights hashed before every call. Fallbacks are governance events. 8 inventions: OPIG, MSRG, CGDS, FBIA, AIDB, MUVG, LAIR, OPSD-CR. GP-#681–#688."
-        canonical="https://kojie.works/guardianposse-grid/on-prem-ai-inference"
-        keywords="on-premises AI inference, model state receipt, disconnected AI governance, OPIG MSRG CGDS FBIA AIDB MUVG, FAM-OP, air-gap AI"
       />
       <Header />
 

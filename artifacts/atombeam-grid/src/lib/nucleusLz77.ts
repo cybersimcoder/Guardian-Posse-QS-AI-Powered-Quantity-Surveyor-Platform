@@ -197,7 +197,7 @@ function lz77Decode(compressed: Uint8Array): Uint8Array {
 
 // ── WebCrypto helpers ─────────────────────────────────────────────────────────
 async function sha256hex(data: Uint8Array): Promise<string> {
-  const buf = await crypto.subtle.digest('SHA-256', data);
+  const buf = await crypto.subtle.digest('SHA-256', data as BufferSource);
   return Array.from(new Uint8Array(buf))
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
@@ -208,7 +208,7 @@ const DEMO_KEY = new Uint8Array(32);
 
 async function hmacTag(payload: string, key: Uint8Array = DEMO_KEY): Promise<string> {
   const k = await crypto.subtle.importKey(
-    'raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'],
+    'raw', key as BufferSource, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'],
   );
   const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(payload));
   return Array.from(new Uint8Array(sig))

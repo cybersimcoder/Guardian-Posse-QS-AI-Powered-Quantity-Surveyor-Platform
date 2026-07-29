@@ -6,7 +6,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Spider, Globe, ShieldCheck, Zap, Wifi, WifiOff, Activity,
+  Bug, Globe, ShieldCheck, Zap, Wifi, WifiOff, Activity,
   GitMerge, AlertTriangle, CheckCircle2, XCircle, ArrowRight,
   Server, Lock, Eye, Cpu, Radio, Terminal, RefreshCw, Network,
 } from "lucide-react";

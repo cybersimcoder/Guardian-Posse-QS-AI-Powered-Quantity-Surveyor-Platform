@@ -197,7 +197,7 @@ function EndpointPanel({ tab }: { tab: Tab }) {
             <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
           )}
           <span className="text-[11px] font-mono text-white/40">
-            {loading ? "fetching…" : error ? error : `HTTP ${status ?? "—"}`}
+            {loading ? "fetching…" : error ? String(error) : `HTTP ${status ?? "—"}`}
           </span>
           {fetchedAt && (
             <span className="text-[10px] font-mono text-white/20 flex items-center gap-1">
@@ -216,8 +216,8 @@ function EndpointPanel({ tab }: { tab: Tab }) {
       </div>
 
       {/* summary cards for structured endpoints */}
-      {!loading && !error && data && tab.id === "governance" && <GovernanceSummary data={data} />}
-      {!loading && !error && data && tab.id === "pcm-telemetry" && <PcmSummary data={data} />}
+      {!loading && !error && !!data && tab.id === "governance" && <GovernanceSummary data={data} />}
+      {!loading && !error && !!data && tab.id === "pcm-telemetry" && <PcmSummary data={data} />}
 
       {/* raw JSON */}
       {loading && !data && (
@@ -227,10 +227,10 @@ function EndpointPanel({ tab }: { tab: Tab }) {
       )}
       {!loading && error && !data && (
         <div className="flex items-center justify-center h-40 rounded-xl border border-red-500/20 bg-red-500/5 text-red-400 font-mono text-sm gap-2">
-          <AlertCircle className="w-4 h-4" /> {error}
+          <AlertCircle className="w-4 h-4" /> {String(error)}
         </div>
       )}
-      {data && <JsonBlock data={data} color={tab.color} />}
+      {!!data && <JsonBlock data={data} color={tab.color} />}
     </div>
   );
 }

@@ -130,8 +130,7 @@ function Heatmap({ risks, onFilter }: { risks: Risk[]; onFilter: (l: number, i: 
             </div>
           ))}
           <div className="flex gap-3 mt-2 text-[13px] font-mono text-muted-foreground/60">
-            {(["Low","bg-emerald-500/30"],["Medium","bg-amber-500/30"],["High","bg-orange-500/30"],["Critical","bg-red-500/30"]) &&
-              [["Low","bg-emerald-500/30"],["Medium","bg-amber-500/30"],["High","bg-orange-500/30"],["Critical","bg-red-500/30"]].map(([l,c]) => (
+            {[["Low","bg-emerald-500/30"],["Medium","bg-amber-500/30"],["High","bg-orange-500/30"],["Critical","bg-red-500/30"]].map(([l,c]) => (
                 <span key={l} className="flex items-center gap-1">
                   <span className={`w-2.5 h-2.5 rounded-sm border ${c}`} />{l}
                 </span>
@@ -188,7 +187,7 @@ export default function RiskRegister() {
   const [seeding,         setSeeding]         = useState(false);
   const [delConfirm,      setDelConfirm]      = useState<Risk | null>(null);
 
-  const authHdr = async () => {
+  const authHdr = async (): Promise<Record<string, string>> => {
     const token = await getToken();
     return token ? { "Authorization": `Bearer ${token}` } : {};
   };

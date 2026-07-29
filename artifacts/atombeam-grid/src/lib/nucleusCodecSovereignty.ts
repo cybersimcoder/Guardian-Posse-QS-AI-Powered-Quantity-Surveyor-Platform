@@ -22,7 +22,7 @@ const enc = new TextEncoder();
 
 async function sha256hex(data: Uint8Array | string): Promise<string> {
   const bytes = typeof data === 'string' ? enc.encode(data) : data;
-  const buf = await crypto.subtle.digest('SHA-256', bytes);
+  const buf = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 

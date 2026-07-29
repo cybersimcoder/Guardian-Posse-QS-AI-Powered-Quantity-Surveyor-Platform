@@ -337,7 +337,7 @@ export default function AiGovernerDeployment() {
               <FileText className="w-4 h-4" /> AIGR reference
             </Link>
           </div>
-          <IPNotice className="mt-6" />
+          <IPNotice />
         </div>
 
       </div>
