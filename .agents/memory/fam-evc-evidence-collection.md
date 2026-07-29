@@ -4,7 +4,7 @@ description: GP-#1448–#1457; Evidence Collector page in ai-governance-evidence
 ---
 
 ## GP Range
-GP-#1448–#1457. Next free: **GP-#1458**.
+GP-#1448–#1462 (core chain #1448–#1457, bridge extension #1458–#1462). Next free: **GP-#1463**.
 
 ## Receipts
 | ID | GP | Route | Auth |
@@ -36,4 +36,21 @@ Chain state: `evccPrevTag`, `evssPrevTag` in module scope, loaded at startup.
 - Author persisted to localStorage under key `evc-author`
 - Feed auto-refreshes every 20s
 
+## Bridge Extension (GP-#1458–#1462)
+| ID | GP | Route |
+|---|---|---|
+| EVBR-CR | #1458 | POST /evidence/bridge — no-JWT, validates controlId in registry, tags source |
+| EVBS-CR | #1459 | GET  /evidence/bridge/status — online probe |
+| EVBQ-CR | #1460 | frontend offline queue pattern (localStorage, max 50) |
+| EVBM-CR | #1461 | GET  /evidence/bridge/manifest — grouped by source |
+| EVBA-CR | #1462 | GET  /evidence/bridge/attestation — chain integrity walk |
+
+Bridge util: `artifacts/guardian-qs/src/lib/evcBridge.ts`
+- `bridgeEvidence(payload)` — fire-and-forget; queues to localStorage on network failure
+- `flushBridgeQueue()` — retries queued items; called on mount in both SpiderClaw pages
+- `isBridgeOnline()` — 3s-timeout probe of /bridge/status
+Wired into: SpiderclawCmmcL2.tsx `submitEvidence()` + SpiderclawCmmcCoach.tsx `saveEvidence()`
+Feed badge: emerald `↗ SC · coach` chip when `source === 'spiderclaw'`
+
 **Why:** Evidence capture needed to be sub-5-second friction; control autocomplete, gap pre-fill, and author persistence eliminate the three biggest slow-downs in audit prep.
+Bridge is no-JWT because evidence captures are non-sensitive audit data; controlId validation against the live registry prevents garbage ingestion.
