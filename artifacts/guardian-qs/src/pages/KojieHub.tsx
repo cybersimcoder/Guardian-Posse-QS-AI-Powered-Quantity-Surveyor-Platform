@@ -122,9 +122,27 @@ function SystemCard({ s }: { s: SystemStatus }) {
 
 // ── Pi download card ───────────────────────────────────────────────────────────
 
+const PI_META: Record<"pi1" | "pi2", { subtitle: string; badge: string; curlPrefix: string; footer: string; color: string }> = {
+  pi1: {
+    subtitle: "Full Hub — Node.js · PostgreSQL · Ollama · SpiderClaw · nginx",
+    badge: "HUB",
+    curlPrefix: "sudo",
+    footer: "Installs full GP stack · auto-selects AI model by RAM · auto-starts on boot",
+    color: "bg-amber-600 hover:bg-amber-500",
+  },
+  pi2: {
+    subtitle: "Field Agent — CRTA-signed telemetry → Pi1 hub",
+    badge: "SENSOR",
+    curlPrefix: "sudo",
+    footer: "Lightweight · 4 system packages · sends sensor data to Pi1 every 10 s",
+    color: "bg-sky-700 hover:bg-sky-600",
+  },
+};
+
 function PiCard({ target, label }: { target: "pi1" | "pi2"; label: string }) {
   const scriptUrl = `${API}/api/kojie/pi/script?target=${target}`;
-  const curlCmd = `curl -fsSL "${scriptUrl}" | bash`;
+  const meta = PI_META[target];
+  const curlCmd = `curl -fsSL "${scriptUrl}" | ${meta.curlPrefix} bash`;
 
   return (
     <div className="rounded-xl border border-amber-800/50 bg-amber-950/10 p-5 flex flex-col gap-4">
@@ -132,34 +150,52 @@ function PiCard({ target, label }: { target: "pi1" | "pi2"; label: string }) {
         <div className="w-9 h-9 rounded-lg bg-amber-950/60 border border-amber-700/50 flex items-center justify-center">
           <Cpu className="w-4.5 h-4.5 text-amber-400" />
         </div>
-        <div>
-          <div className="text-slate-100 font-bold text-sm">{label}</div>
-          <div className="text-slate-500 text-xs">PCM^RTOS + Nucleus + SpiderClaw</div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <div className="text-slate-100 font-bold text-sm">{label}</div>
+            <span className="px-1.5 py-0.5 rounded text-xs font-mono bg-amber-900/50 text-amber-300 border border-amber-700/40">{meta.badge}</span>
+          </div>
+          <div className="text-slate-500 text-xs mt-0.5 truncate">{meta.subtitle}</div>
         </div>
       </div>
 
       {/* curl one-liner */}
       <div className="rounded-lg bg-slate-900/80 border border-slate-700/50 p-3">
-        <div className="text-xs text-slate-500 mb-1.5 font-mono uppercase tracking-wide">Run on your Pi</div>
+        <div className="text-xs text-slate-500 mb-1.5 font-mono uppercase tracking-wide">Run on your Pi (as root)</div>
         <div className="flex items-center gap-2">
           <code className="text-xs text-emerald-300 font-mono flex-1 break-all">{curlCmd}</code>
           <CopyButton text={curlCmd} />
         </div>
       </div>
 
+      {/* What gets installed */}
+      {target === "pi1" && (
+        <div className="rounded-lg bg-slate-900/40 border border-slate-800/60 p-3 text-xs text-slate-400 space-y-1">
+          <div className="font-semibold text-slate-300 mb-1">Installs automatically:</div>
+          <div>① Node.js 20 LTS + pnpm &nbsp;② PostgreSQL + schema</div>
+          <div>③ Ollama + AI model (auto-sized by RAM)</div>
+          <div>④ GP repo clone + full build</div>
+          <div>⑤ nginx web UI on :80 &nbsp;⑥ systemd auto-start</div>
+        </div>
+      )}
+      {target === "pi2" && (
+        <div className="rounded-lg bg-slate-900/40 border border-slate-800/60 p-3 text-xs text-slate-400">
+          <div className="font-semibold text-slate-300 mb-1">Before running:</div>
+          Set <code className="text-emerald-300">HUB_URL=http://&lt;PI1-IP&gt;:8080</code> or pass <code className="text-emerald-300">--hub-url=</code>
+        </div>
+      )}
+
       {/* Direct download */}
       <a
         href={scriptUrl}
         download={`gp-${target}-install.sh`}
-        className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold transition-colors"
+        className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg ${meta.color} text-white text-sm font-semibold transition-colors`}
       >
         <Download className="w-4 h-4" />
         Download Install Script
       </a>
 
-      <div className="text-xs text-slate-500 text-center">
-        PCM^RTOS heartbeat agent · systemd auto-start · Pi telemetry mesh
-      </div>
+      <div className="text-xs text-slate-500 text-center">{meta.footer}</div>
     </div>
   );
 }
@@ -532,8 +568,8 @@ export default function KojieHub() {
               <span className="ml-auto text-xs font-mono text-slate-500">GP-#1398–#1407</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <PiCard target="pi1" label="KOJIE Pi1 — Primary Node" />
-              <PiCard target="pi2" label="KOJIE Pi2 — Secondary Node" />
+              <PiCard target="pi1" label="KOJIE Pi1 — Full Hub" />
+              <PiCard target="pi2" label="KOJIE Pi2 — Field Agent" />
             </div>
           </div>
 

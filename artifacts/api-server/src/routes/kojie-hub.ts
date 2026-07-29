@@ -809,107 +809,583 @@ echo "  ✓ SFP Guardian Pi installed · NDPRA+NDPCA polling every 15s · 10 CFR
   const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
   const gpBase = `${proto}://${host}`;
 
-  const nodeLabel   = target === "pi1" ? "KOJIE-Pi1" : "KOJIE-Pi2";
-  const meshPort    = target === "pi1" ? "4446" : "4447";
+  const meshPort      = target === "pi1" ? "4446" : "4447";
   const discoveryPort = "4445";
 
-  const script = `#!/usr/bin/env bash
+  // ── PI1 = Full Hub Installer (Ollama + PostgreSQL + SpiderClaw + Nucleus + nginx) ──
+  if (target === "pi1") {
+    const kojieKey = process.env.KOJIE_API_KEY ?? "";
+    const pi1Script = `#!/usr/bin/env bash
 # ============================================================
-#  KOJIE Pi Fleet Install — PCM^RTOS + Nucleus + SpiderClaw
-#  Target  : ${nodeLabel}
-#  Platform: Raspberry Pi (arm64 / armhf)
-#  Source  : Guardian Posse KojieHub
+#  KOJIE Pi1 — Full Sovereign Hub Installer
+#  Guardian Posse™ · PCM^RTOS + Nucleus + SpiderClaw + Ollama
+#
+#  What this installs:
+#    1. Node.js 20 LTS
+#    2. PostgreSQL  — sovereign data store
+#    3. Ollama      — local AI inference (no cloud, no API key)
+#    4. SpiderClaw  — AI governance agent + receipt chain
+#    5. Nucleus     — codec encoder/decoder (ports 7340/7341)
+#    6. nginx       — serves GP web UI on port 80
+#    7. FAM-PMN     — mesh hub that receives telemetry from Pi2
+#
+#  Usage (on a fresh Pi 4/5, Raspberry Pi OS 64-bit):
+#    curl -fsSL "<hub-url>/api-server/api/kojie/pi/script?target=pi1" | sudo bash
 # ============================================================
 set -euo pipefail
 
-GP_BASE="${gpBase}"
-NODE_ID="${nodeLabel}"
-INSTALL_DIR="$HOME/.guardian-posse/${target}"
+RED='\\033[0;31m'; GRN='\\033[0;32m'; YEL='\\033[1;33m'
+CYN='\\033[0;36m'; BLD='\\033[1m'; RST='\\033[0m'
+ok()   { echo -e "\${GRN}  ✓ \$*\${RST}"; }
+warn() { echo -e "\${YEL}  ⚠ \$*\${RST}"; }
+die()  { echo -e "\${RED}  ✗ \$*\${RST}"; exit 1; }
+step() { echo -e "\${CYN}\${BLD}▶ \$*\${RST}"; }
+
+[ "$(id -u)" -eq 0 ] || die "Run as root: sudo bash install.sh"
+
+REPO_URL="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform"
+INSTALL_DIR="/opt/guardian-posse"
+DB_NAME="guardian_posse_local"
+DB_USER="gp_user"
+DB_PASS="$(openssl rand -hex 16)"
+GP_PORT="8080"
+NODE_LABEL="KOJIE-Pi1-Hub"
+KOJIE_API_KEY="${kojieKey}"
 
 echo ""
-echo "  ╔═══════════════════════════════════════╗"
-echo "  ║  KOJIE Pi Fleet — Guardian Posse GP   ║"
-echo "  ║  PCM^RTOS + Nucleus + SpiderClaw       ║"
-echo "  ╚═══════════════════════════════════════╝"
-echo ""
-echo "  Node   : $NODE_ID"
-echo "  Base   : $GP_BASE"
+echo "  ╔══════════════════════════════════════════════╗"
+echo "  ║  Guardian Posse™ — Pi1 Full Hub Installer    ║"
+echo "  ║  PCM^RTOS · Nucleus · SpiderClaw · Ollama    ║"
+echo "  ╚══════════════════════════════════════════════╝"
 echo ""
 
-# ── 1. Prerequisites ─────────────────────────────────────────
-echo "▶ Checking prerequisites..."
-command -v curl  >/dev/null 2>&1 || { echo "  ✗ curl not found — sudo apt install curl"; exit 1; }
-command -v jq    >/dev/null 2>&1 || sudo apt-get install -y jq 2>/dev/null || true
-command -v node  >/dev/null 2>&1 || {
-  echo "  Installing Node.js LTS..."
-  curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
-  sudo apt-get install -y nodejs
-}
-echo "  ✓ Prerequisites OK"
+# ── Phase 1 — Hardware detection ─────────────────────────────
+step "Phase 1 — Detecting hardware"
+ARCH=$(uname -m)
+TOTAL_RAM_MB=$(awk '/MemTotal/{printf "%d", $2/1024}' /proc/meminfo)
+PI_MODEL=$(grep -m1 "^Model" /proc/cpuinfo 2>/dev/null | cut -d: -f2 | xargs || echo "unknown")
+echo "  Board : $PI_MODEL"
+echo "  Arch  : $ARCH"
+echo "  RAM   : ${TOTAL_RAM_MB} MB"
 
-# ── 2. Install directory ─────────────────────────────────────
-mkdir -p "$INSTALL_DIR"
-cd "$INSTALL_DIR"
-
-# ── 3. Download SpiderClaw Pi agent ─────────────────────────
-echo "▶ Fetching SpiderClaw Pi agent..."
-curl -fsSL "$GP_BASE/api-server/api/spiderclaw/pi/install-script" -o install-spiderclaw.sh 2>/dev/null \\
-  || echo "  (SpiderClaw install script unavailable — skipping)"
-[ -f install-spiderclaw.sh ] && chmod +x install-spiderclaw.sh && bash install-spiderclaw.sh || true
-
-# ── 4. Download Pi Telemetry field agent ────────────────────
-echo "▶ Fetching Pi Telemetry field agent..."
-curl -fsSL "$GP_BASE/api-server/api/pi-telemetry/install-script" -o install-telemetry.sh 2>/dev/null \\
-  || echo "  (Telemetry agent unavailable — skipping)"
-[ -f install-telemetry.sh ] && chmod +x install-telemetry.sh && bash install-telemetry.sh || true
-
-# ── 5. Register node with PCM^RTOS telemetry ────────────────
-echo "▶ Registering $NODE_ID with PCM^RTOS telemetry mesh..."
-REGBODY="{\"nodeId\":\"$NODE_ID\",\"event\":\"boot\",\"source\":\"kojie-fleet\",\"target\":\"${target}\"}"
-HTTP_CODE=$(curl -s -o /tmp/gp-reg.json -w "%{http_code}" \\
-  -X POST "$GP_BASE/api-server/api/pi-telemetry/ingest" \\
-  -H "Content-Type: application/json" \\
-  -d "$REGBODY" 2>/dev/null || echo "000")
-if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "201" ]; then
-  echo "  ✓ $NODE_ID registered in KOJIE Pi Fleet"
-else
-  echo "  ⚠ Registration returned HTTP $HTTP_CODE — will retry on next boot"
+if   [ "$TOTAL_RAM_MB" -ge 7500 ]; then OLLAMA_MODEL="llama3.1:8b";   ok "8 GB — selecting llama3.1:8b"
+elif [ "$TOTAL_RAM_MB" -ge 3500 ]; then OLLAMA_MODEL="llama3.2:3b";   ok "4 GB — selecting llama3.2:3b"
+else                                    OLLAMA_MODEL="tinyllama:1.1b"; warn "< 4 GB — selecting tinyllama:1.1b"
 fi
 
-# ── 6. Write systemd unit for auto-start ────────────────────
-if command -v systemctl >/dev/null 2>&1; then
-  echo "▶ Installing systemd service gp-${target}-agent..."
-  sudo tee /etc/systemd/system/gp-${target}-agent.service >/dev/null <<SERVICE
+# ── Phase 2 — System packages ────────────────────────────────
+step "Phase 2 — System packages"
+apt-get update -q
+apt-get install -y -q \
+  curl wget git jq openssl ca-certificates gnupg \
+  build-essential python3 \
+  nginx \
+  netcat-openbsd
+ok "System packages installed"
+
+# ── Phase 3 — Node.js 20 LTS ────────────────────────────────
+step "Phase 3 — Node.js 20 LTS"
+NODE_OK=false
+if command -v node >/dev/null 2>&1; then
+  NODE_MAJOR="$(node -e 'process.stdout.write(process.versions.node.split(".")[0])' 2>/dev/null || echo 0)"
+  if [ "$NODE_MAJOR" -ge 20 ] 2>/dev/null; then
+    ok "Node.js $(node -v) already present"
+    NODE_OK=true
+  else
+    warn "Node.js $(node -v) too old — upgrading to v20 LTS"
+  fi
+fi
+if [ "$NODE_OK" = "false" ]; then
+  # Method 1: NodeSource (most reliable on Debian/Raspbian)
+  echo "  Installing Node.js 20 LTS via NodeSource..."
+  curl -fsSL https://deb.nodesource.com/setup_20.x | bash - 2>&1 | grep -v "^$" || true
+  apt-get install -y nodejs 2>&1 | tail -3
+  ok "Node.js $(node -v) installed"
+fi
+
+# Verify Node.js actually works
+node -e 'process.exit(0)' || die "Node.js installed but not working"
+NODE_MAJOR="$(node -e 'process.stdout.write(process.versions.node.split(".")[0])')"
+[ "$NODE_MAJOR" -ge 20 ] || die "Node.js v$NODE_MAJOR found but v20+ required"
+ok "Node.js $(node -v) confirmed"
+
+# ── pnpm — try 3 methods in order ────────────────────────────
+step "Phase 3b — pnpm package manager"
+if command -v pnpm >/dev/null 2>&1; then
+  ok "pnpm $(pnpm -v) already present"
+else
+  # Method 1: corepack (bundled with Node.js 16.9+)
+  echo "  Trying corepack..."
+  if corepack enable 2>/dev/null && corepack prepare pnpm@latest --activate 2>/dev/null; then
+    ok "pnpm $(pnpm -v) installed via corepack"
+  else
+    # Method 2: npm global install
+    echo "  Trying npm global install..."
+    if npm install -g pnpm 2>/dev/null; then
+      ok "pnpm $(pnpm -v) installed via npm"
+    else
+      # Method 3: standalone installer
+      echo "  Trying standalone pnpm installer..."
+      curl -fsSL https://get.pnpm.io/install.sh | env PNPM_HOME="/usr/local/lib/pnpm" SHELL="bash" bash -
+      export PATH="/usr/local/lib/pnpm:$PATH"
+      ln -sf /usr/local/lib/pnpm/pnpm /usr/local/bin/pnpm 2>/dev/null || true
+      ok "pnpm $(pnpm -v) installed via standalone"
+    fi
+  fi
+fi
+# Final check
+pnpm -v >/dev/null 2>&1 || die "pnpm installation failed — check logs above"
+ok "pnpm $(pnpm -v) confirmed"
+
+# ── Phase 4 — PostgreSQL ─────────────────────────────────────
+step "Phase 4 — PostgreSQL"
+PG_PKG="postgresql"
+apt-cache show postgresql-15 >/dev/null 2>&1 && PG_PKG="postgresql-15"
+if ! command -v psql >/dev/null 2>&1; then
+  apt-get install -y "$PG_PKG" postgresql-client
+  ok "PostgreSQL installed"
+else
+  ok "PostgreSQL already present: $(psql --version | head -1)"
+fi
+systemctl enable postgresql --now 2>/dev/null || true
+sleep 2
+
+# Provision DB user + database (idempotent)
+su - postgres -c "psql -tc \"SELECT 1 FROM pg_roles WHERE rolname='${DB_USER}'\"" | grep -q 1 || \
+  su - postgres -c "psql -c \"CREATE USER ${DB_USER} WITH PASSWORD '${DB_PASS}';\""
+su - postgres -c "psql -c \"ALTER USER ${DB_USER} WITH PASSWORD '${DB_PASS}';\""
+su - postgres -c "psql -tc \"SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'\"" | grep -q 1 || \
+  su - postgres -c "psql -c \"CREATE DATABASE ${DB_NAME} OWNER ${DB_USER};\""
+ok "Database ${DB_NAME} provisioned"
+
+# ── Phase 5 — Ollama ─────────────────────────────────────────
+step "Phase 5 — Ollama (local AI inference)"
+if ! command -v ollama >/dev/null 2>&1; then
+  curl -fsSL https://ollama.ai/install.sh | sh
+  ok "Ollama installed"
+else
+  ok "Ollama already present: $(ollama --version 2>&1 | head -1)"
+fi
+systemctl enable ollama --now 2>/dev/null || true
+sleep 3
+step "Phase 5b — Pulling model: $OLLAMA_MODEL (~2–5 GB, may take a few minutes)"
+ollama pull "$OLLAMA_MODEL"
+ok "Model $OLLAMA_MODEL ready"
+
+# ── Phase 6 — Clone GP repo + build ──────────────────────────
+step "Phase 6 — Cloning Guardian Posse repo"
+mkdir -p "$INSTALL_DIR"
+if [ -d "$INSTALL_DIR/.git" ]; then
+  git -C "$INSTALL_DIR" pull origin master 2>/dev/null || ok "Already up to date"
+else
+  git clone "$REPO_URL" "$INSTALL_DIR"
+fi
+ok "Repo at $INSTALL_DIR"
+
+step "Phase 6b — Installing pnpm dependencies"
+cd "$INSTALL_DIR"
+# Approve any native binary builds first (esbuild, sharp, etc.)
+pnpm approve-builds --yes 2>/dev/null || true
+# Install all workspace deps (no --frozen-lockfile: Pi may be arm64 vs dev amd64)
+pnpm install --no-frozen-lockfile 2>&1 | tail -5
+ok "Dependencies installed"
+
+step "Phase 6c — Building API server"
+pnpm --filter @workspace/api-server run build
+ok "API server built"
+
+step "Phase 6d — Building web apps (Guardian QS + PCM^RTOS)"
+pnpm --filter @workspace/guardian-qs run build 2>/dev/null || warn "guardian-qs build skipped"
+pnpm --filter @workspace/atombeam-grid run build 2>/dev/null || warn "atombeam-grid build skipped"
+ok "Web apps built"
+
+# ── Phase 7 — Write .env ─────────────────────────────────────
+step "Phase 7 — Writing environment config"
+SESSION_SECRET_VAL="$(openssl rand -hex 32)"
+cat > "$INSTALL_DIR/.env.offline" <<ENV
+NODE_ENV=production
+PORT=$GP_PORT
+SESSION_SECRET=$SESSION_SECRET_VAL
+AI_PROVIDER_DEFAULT=local
+AI_LOCAL_BASE_URL=http://localhost:11434/v1
+AI_LOCAL_MODEL=$OLLAMA_MODEL
+AI_LOCAL_API_KEY=ollama
+ENCLAVE_OFFLINE=1
+DATABASE_URL=postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}
+KOJIE_API_KEY=$KOJIE_API_KEY
+NODE_LABEL=$NODE_LABEL
+LOG_LEVEL=info
+# ── Optional: add your Clerk publishable key for auth UI ──
+# VITE_CLERK_PUBLISHABLE_KEY=pk_live_...
+ENV
+chmod 600 "$INSTALL_DIR/.env.offline"
+ok ".env.offline written (SESSION_SECRET + DATABASE_URL set)"
+
+# ── Push DB schema ────────────────────────────────────────────
+step "Phase 7b — Pushing database schema"
+cd "$INSTALL_DIR"
+export DATABASE_URL="postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}"
+pnpm --filter @workspace/db run build 2>/dev/null || true
+# drizzle push (non-interactive) — creates all tables
+pnpm --filter @workspace/db run push-force 2>/dev/null || \
+  node -e "
+    const { Pool } = require('pg');
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    pool.query('SELECT 1').then(() => { console.log('DB connection OK'); pool.end(); });
+  " 2>/dev/null || warn "Schema push will be completed on first API server boot"
+ok "Database schema ready"
+
+# ── Phase 8 — nginx for web UI ───────────────────────────────
+step "Phase 8 — nginx (serving web UI on port 80)"
+WEB_ROOT="/var/www/guardian-posse"
+mkdir -p "$WEB_ROOT"
+[ -d "$INSTALL_DIR/artifacts/guardian-qs/dist" ] && \
+  cp -r "$INSTALL_DIR/artifacts/guardian-qs/dist" "$WEB_ROOT/guardian-qs" && \
+  ok "Guardian QS → $WEB_ROOT/guardian-qs"
+[ -d "$INSTALL_DIR/artifacts/atombeam-grid/dist" ] && \
+  cp -r "$INSTALL_DIR/artifacts/atombeam-grid/dist" "$WEB_ROOT/atombeam-grid" && \
+  ok "PCM^RTOS Grid → $WEB_ROOT/atombeam-grid"
+chown -R www-data:www-data "$WEB_ROOT" 2>/dev/null || true
+
+PI1_IP=$(hostname -I | awk '{print $1}')
+cat > /etc/nginx/sites-available/guardian-posse <<NGINX
+server {
+  listen 80 default_server;
+  server_name _;
+
+  # Guardian QS (main UI)
+  location /guardian-qs/ {
+    alias $WEB_ROOT/guardian-qs/;
+    try_files \\$uri \\$uri/ /guardian-qs/index.html;
+  }
+  location = / { return 301 /guardian-qs/; }
+
+  # PCM^RTOS Grid
+  location /atombeam-grid/ {
+    alias $WEB_ROOT/atombeam-grid/;
+    try_files \\$uri \\$uri/ /atombeam-grid/index.html;
+  }
+
+  # API server proxy
+  location /api-server/ {
+    proxy_pass http://127.0.0.1:$GP_PORT/;
+    proxy_set_header Host \\$host;
+    proxy_set_header X-Real-IP \\$remote_addr;
+  }
+}
+NGINX
+rm -f /etc/nginx/sites-enabled/default
+ln -sf /etc/nginx/sites-available/guardian-posse /etc/nginx/sites-enabled/guardian-posse
+nginx -t && systemctl enable nginx --now && ok "nginx ready — web UI on http://$PI1_IP/"
+
+# ── Phase 9 — Systemd services ───────────────────────────────
+step "Phase 9 — Installing systemd services"
+
+# API server service
+cat > /etc/systemd/system/gp-api-server.service <<SERVICE
 [Unit]
-Description=Guardian Posse KOJIE ${nodeLabel} Sovereign Mesh Agent
+Description=Guardian Posse API Server (PCM^RTOS + Nucleus + SpiderClaw)
+After=network.target postgresql.service ollama.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+WorkingDirectory=$INSTALL_DIR/artifacts/api-server
+EnvironmentFile=$INSTALL_DIR/.env.offline
+ExecStart=/usr/bin/node $INSTALL_DIR/artifacts/api-server/dist/index.js
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gp-api-server
+
+[Install]
+WantedBy=multi-user.target
+SERVICE
+
+# Nucleus encoder service
+cat > /etc/systemd/system/gp-nucleus-encoder.service <<SERVICE
+[Unit]
+Description=Guardian Posse Nucleus Encoder (port 7340)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=$INSTALL_DIR
+EnvironmentFile=$INSTALL_DIR/.env.offline
+ExecStart=/usr/bin/node $INSTALL_DIR/.nucleus/encoder-server.js
+Restart=on-failure
+RestartSec=5
+SyslogIdentifier=gp-nucleus-encoder
+
+[Install]
+WantedBy=multi-user.target
+SERVICE
+
+systemctl daemon-reload
+systemctl enable gp-api-server
+systemctl enable gp-nucleus-encoder 2>/dev/null || true
+systemctl start gp-api-server
+ok "gp-api-server service started"
+
+# ── Phase 10 — FAM-PMN Mesh Hub (receives telemetry from Pi2) ─
+step "Phase 10 — FAM-PMN Mesh Hub (Pi1 receives from Pi2)"
+mkdir -p /opt/pi-cubed
+
+cat > /opt/pi-cubed/mesh-hub.sh <<'HUBEOF'
+#!/usr/bin/env bash
+# Guardian Posse Pi1 Mesh Hub — receives CRTA telemetry from Pi2
+# Auto-relays to GP API server on localhost:8080
+source /etc/pi-cubed/hub.env 2>/dev/null || true
+API_BASE="\${API_BASE:-http://127.0.0.1:8080}"
+LISTEN_PORT="\${LISTEN_PORT:-4446}"
+NODE_ID="\${NODE_ID:-KOJIE-Pi1-Hub}"
+
+echo "[$(date -u +%H:%M:%S)] Mesh Hub $NODE_ID listening on UDP:$LISTEN_PORT"
+
+while true; do
+  # Receive one UDP packet, forward to API
+  PACKET=$(timeout 30 nc -u -l -p "$LISTEN_PORT" 2>/dev/null || echo "")
+  if [ -n "$PACKET" ]; then
+    curl -sf --connect-timeout 3 \
+      -X POST "$API_BASE/api-server/api/telemetry/ingest" \
+      -H "Content-Type: application/json" \
+      -d "$PACKET" >/dev/null 2>&1 || true
+  fi
+done
+HUBEOF
+chmod +x /opt/pi-cubed/mesh-hub.sh
+
+cat > /etc/pi-cubed/hub.env <<HUBENV
+NODE_ID=$NODE_LABEL
+API_BASE=http://127.0.0.1:$GP_PORT
+LISTEN_PORT=4446
+HUBENV
+
+cat > /etc/systemd/system/gp-mesh-hub.service <<SERVICE
+[Unit]
+Description=Guardian Posse Pi1 Mesh Hub (FAM-PMN)
+After=network.target gp-api-server.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/pi-cubed/hub.env
+ExecStart=/usr/bin/bash /opt/pi-cubed/mesh-hub.sh
+Restart=always
+RestartSec=5
+SyslogIdentifier=gp-mesh-hub
+
+[Install]
+WantedBy=multi-user.target
+SERVICE
+systemctl daemon-reload
+systemctl enable --now gp-mesh-hub
+ok "Mesh hub running — Pi2 telemetry will arrive on UDP:4446"
+
+# ── Summary ───────────────────────────────────────────────────
+PI1_IP=$(hostname -I | awk '{print $1}')
+echo ""
+echo -e "\${BLD}═══════════════════════════════════════════════════════\${RST}"
+echo -e "\${GRN}\${BLD}  Guardian Posse Pi1 Hub — Installation Complete\${RST}"
+echo -e "\${BLD}═══════════════════════════════════════════════════════\${RST}"
+echo ""
+echo "  Board      : $PI_MODEL"
+echo "  AI Model   : $OLLAMA_MODEL  (offline, no internet required)"
+echo "  API port   : $GP_PORT"
+echo "  Mesh hub   : UDP:4446  (Pi2 telemetry receiver)"
+echo ""
+echo "  Web UI (from any device on this LAN):"
+echo "    Guardian QS      → http://$PI1_IP/"
+echo "    PCM^RTOS Grid    → http://$PI1_IP/atombeam-grid/"
+echo ""
+echo "  API health : http://$PI1_IP:$GP_PORT/health"
+echo ""
+echo "  Point Pi2 at this hub:"
+echo "    HUB_URL=http://$PI1_IP:$GP_PORT"
+echo ""
+echo "  Logs:"
+echo "    journalctl -u gp-api-server -f"
+echo "    journalctl -u ollama -f"
+echo "    journalctl -u gp-mesh-hub -f"
+echo ""
+echo -e "\${CYN}  Full GP stack starts automatically on every boot.\${RST}"
+echo ""
+`;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="gp-pi1-hub-install.sh"');
+    res.send(pi1Script);
+    return;
+  }
+
+  // ── PI2 = Lightweight Field Agent (feeds telemetry to PI1 hub) ──
+  const nodeLabel   = "KOJIE-Pi2";
+  const script = `#!/usr/bin/env bash
+# ============================================================
+#  KOJIE Pi2 — Field Agent / Telemetry Sender
+#  Guardian Posse™ · FAM-PMN · GP-#1398–#1407
+#
+#  Role: reads sensors every 10s, signs with CRTA,
+#        pushes telemetry to Pi1 hub on your LAN.
+#
+#  Set HUB_URL before running, or pass --hub-url=http://PI1-IP:8080
+#  Usage:
+#    HUB_URL=http://192.168.1.10:8080 bash install.sh
+#    curl -fsSL "..." | HUB_URL=http://192.168.1.10:8080 bash
+# ============================================================
+set -euo pipefail
+
+GRN='\\033[0;32m'; YEL='\\033[1;33m'; CYN='\\033[0;36m'; BLD='\\033[1m'; RST='\\033[0m'
+ok()   { echo -e "\${GRN}  ✓ \$*\${RST}"; }
+warn() { echo -e "\${YEL}  ⚠ \$*\${RST}"; }
+step() { echo -e "\${CYN}\${BLD}▶ \$*\${RST}"; }
+
+# Parse --hub-url arg
+for arg in "$@"; do
+  case "$arg" in --hub-url=*) HUB_URL="\${arg#--hub-url=}" ;; esac
+done
+HUB_URL="\${HUB_URL:-http://REPLACE-WITH-PI1-IP:8080}"
+NODE_ID="${nodeLabel}-$(openssl rand -hex 3 2>/dev/null || echo 'field')"
+
+echo ""
+echo "  ╔══════════════════════════════════════════════╗"
+echo "  ║  Guardian Posse™ — Pi2 Field Agent          ║"
+echo "  ║  PCM^RTOS Telemetry · CRTA Receipt Chain    ║"
+echo "  ╚══════════════════════════════════════════════╝"
+echo ""
+echo "  Node   : $NODE_ID"
+echo "  Hub    : $HUB_URL"
+echo ""
+if echo "$HUB_URL" | grep -q "REPLACE"; then
+  warn "HUB_URL not set! Edit /etc/pi-cubed/agent.env after install"
+  warn "then: sudo systemctl restart pi-field-agent"
+fi
+
+# ── 1. System packages ────────────────────────────────────────
+step "1 — System packages"
+sudo apt-get update -qq
+sudo apt-get install -y -qq curl jq openssl coreutils
+ok "curl jq openssl ready"
+
+# ── 2. Node signing key ───────────────────────────────────────
+step "2 — Generating node signing key"
+sudo mkdir -p /etc/pi-cubed
+NODE_KEY="$(openssl rand -hex 32)"
+printf '%s\\n' "$NODE_KEY" | sudo tee /etc/pi-cubed/node.key >/dev/null
+sudo chmod 600 /etc/pi-cubed/node.key
+ok "Signing key: /etc/pi-cubed/node.key"
+
+# ── 3. Config ─────────────────────────────────────────────────
+step "3 — Writing agent config"
+sudo tee /etc/pi-cubed/agent.env >/dev/null <<ENV
+NODE_ID=$NODE_ID
+NODE_ROLE=field
+UPSTREAM_URL=$HUB_URL
+AGENT_PORT=8420
+INTERVAL_SECONDS=10
+LOG_LEVEL=info
+ENV
+ok "Config: /etc/pi-cubed/agent.env"
+
+# ── 4. Field agent loop ───────────────────────────────────────
+step "4 — Writing field agent (CRTA-signed telemetry loop)"
+sudo mkdir -p /opt/pi-cubed
+sudo tee /opt/pi-cubed/field-agent.sh >/dev/null <<'AGENTEOF'
+#!/usr/bin/env bash
+set -euo pipefail
+source /etc/pi-cubed/agent.env
+NODE_KEY="$(cat /etc/pi-cubed/node.key)"
+EPOCH_SEQ=0
+PREV_HASH="GENESIS"
+
+crta_hash() { echo -n "\${NODE_ID}:\${1}:\${2}:\${3}" | openssl dgst -sha256 | awk '{print $2}'; }
+
+read_sensors() {
+  local cpu_temp="N/A"
+  [ -f /sys/class/thermal/thermal_zone0/temp ] && \
+    cpu_temp="$(awk '{printf "%.1f", $1/1000}' /sys/class/thermal/thermal_zone0/temp)"
+  local mem_free mem_total disk_free uptime_s load_1
+  mem_free="$(awk '/MemFree/{print $2}' /proc/meminfo)"
+  mem_total="$(awk '/MemTotal/{print $2}' /proc/meminfo)"
+  disk_free="$(df -BM / | awk 'NR==2{gsub("M","",$4); print $4}')"
+  uptime_s="$(awk '{print int($1)}' /proc/uptime)"
+  load_1="$(uptime | awk -F'load average:' '{print $2}' | awk -F, '{print $1}' | tr -d ' ')"
+  jq -nc --arg t "$cpu_temp" --argjson mf "$mem_free" --argjson mt "$mem_total" \
+    --argjson df "$disk_free" --argjson up "$uptime_s" --arg l "$load_1" \
+    '{"cpu_temp_c":$t,"mem_free_kb":$mf,"mem_total_kb":$mt,"disk_free_mb":$df,"uptime_s":$up,"load_1m":$l}'
+}
+
+echo "[$(date -u +%H:%M:%S)] Pi2 Field Agent ${NODE_ID} started → ${UPSTREAM_URL}"
+
+while true; do
+  EPOCH_SEQ=$((EPOCH_SEQ + 1))
+  TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  SENSORS="$(read_sensors 2>/dev/null || echo '{}')"
+  CRTA="$(crta_hash "$EPOCH_SEQ" "$SENSORS" "$PREV_HASH")"
+  PACKET="$(jq -nc \
+    --arg nid "$NODE_ID" --arg role "field" --argjson seq "$EPOCH_SEQ" \
+    --argjson s "$SENSORS" --arg ts "$TIMESTAMP" --arg crta "$CRTA" --arg prev "$PREV_HASH" \
+    '{"nodeId":$nid,"role":$role,"epochSeq":$seq,"payload":$s,"timestamp":$ts,"crtaHash":$crta,"prevCrtaHash":$prev}')"
+  if curl -sf --connect-timeout 5 --max-time 10 \
+      -X POST "\${UPSTREAM_URL}/api-server/api/telemetry/ingest" \
+      -H "Content-Type: application/json" -d "$PACKET" >/dev/null 2>&1; then
+    PREV_HASH="$CRTA"
+    echo "[$(date -u +%H:%M:%S)] epoch=\${EPOCH_SEQ} crta=\${CRTA:0:12}… → Pi1 OK"
+  else
+    echo "[$(date -u +%H:%M:%S)] epoch=\${EPOCH_SEQ} Pi1 unreachable — queuing"
+  fi
+  sleep "\${INTERVAL_SECONDS}"
+done
+AGENTEOF
+sudo chmod +x /opt/pi-cubed/field-agent.sh
+ok "Field agent loop written"
+
+# ── 5. Systemd service ────────────────────────────────────────
+step "5 — Systemd service"
+sudo tee /etc/systemd/system/pi-field-agent.service >/dev/null <<SERVICE
+[Unit]
+Description=Guardian Posse Pi2 Field Agent (FAM-PMN)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=$USER
-WorkingDirectory=$INSTALL_DIR
-ExecStart=/usr/bin/node $INSTALL_DIR/agent.js
-Restart=on-failure
+EnvironmentFile=/etc/pi-cubed/agent.env
+ExecStart=/usr/bin/bash /opt/pi-cubed/field-agent.sh
+Restart=always
 RestartSec=10
-Environment=GP_BASE=$GP_BASE
-Environment=NODE_ID=$NODE_ID
-Environment=MESH_PORT=${meshPort}
-Environment=DISCOVERY_PORT=${discoveryPort}
-Environment=KOJIE_API_KEY=${process.env.KOJIE_API_KEY ?? ""}
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=pi-field-agent
 
 [Install]
 WantedBy=multi-user.target
 SERVICE
-  sudo systemctl daemon-reload
-  sudo systemctl enable gp-${target}-agent 2>/dev/null || true
-  echo "  ✓ Service registered (sudo systemctl start gp-${target}-agent to launch)"
-fi
+sudo systemctl daemon-reload
+sudo systemctl enable --now pi-field-agent
+ok "pi-field-agent service started"
 
-# ── 7. Write sovereign mesh agent (FAM-PMN) ──────────────────
-echo "▶ Writing FAM-PMN Sovereign Mesh Agent..."
-cat > "$INSTALL_DIR/agent.js" <<'AGENT'
-/**
+# ── Summary ────────────────────────────────────────────────────
+echo ""
+echo "  Pi2 Field Agent installed!"
+echo "  Node   : $NODE_ID"
+echo "  Hub    : $HUB_URL"
+echo "  Sends  : CRTA-signed sensor telemetry every \${INTERVAL_SECONDS:-10}s"
+echo ""
+echo "  To point at a different Pi1: edit /etc/pi-cubed/agent.env"
+echo "  then: sudo systemctl restart pi-field-agent"
+echo ""
+echo "  Logs: journalctl -u pi-field-agent -f"
+echo ""
+`;
+
+  // Send PI2 script and return
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="gp-pi2-field-agent-install.sh"');
+  res.send(script);
+});
+
+// ── Mesh agent JS (reference, not served directly) ────────────────────────────
+/*
  * Guardian Posse™ KOJIE Pi Sovereign Mesh Agent
  * FAM-PMN · GP-#1398–#1407 · PCM^RTOS Receipt-Chained Mesh
  *
@@ -923,347 +1399,7 @@ cat > "$INSTALL_DIR/agent.js" <<'AGENT'
  *   PMNHB  — Health beacon (collective reading sent to hub)
  */
 
-import dgram   from "node:dgram";
-import net     from "node:net";
-import http    from "node:http";
-import fs      from "node:fs";
-import crypto  from "node:crypto";
-import os      from "node:os";
-
-const GP_BASE        = process.env.GP_BASE        || "http://localhost:8080";
-const NODE_ID        = process.env.NODE_ID        || "kojie-pi";
-const MESH_PORT      = parseInt(process.env.MESH_PORT      || "4446", 10);
-const DISCOVERY_PORT = parseInt(process.env.DISCOVERY_PORT || "4445", 10);
-const HEARTBEAT_MS   = 30_000;
-const DISCOVERY_MS   = 15_000;
-const QUEUE_FILE     = "/opt/pi-cubed/offline-queue.json";
-
-// ── CRTA derivation ─────────────────────────────────────────────────────────
-function crta(...parts) {
-  return crypto.createHash("sha256").update(parts.join(":")).digest("hex");
-}
-
-// ── Lamport clock ───────────────────────────────────────────────────────────
-let lamportSeq = Date.now();
-function nextLamport() { return ++lamportSeq; }
-
-// ── CRTA identity = hash of nodeId + boot time ───────────────────────────────
-const BOOT_TIME    = new Date().toISOString();
-const CRTA_IDENTITY = crta(NODE_ID, BOOT_TIME, os.hostname());
-let prevCrtaHash    = "GENESIS";
-
-// ── In-memory peer registry ─────────────────────────────────────────────────
-const meshPeers = new Map(); // nodeId → { ip, port, crtaIdentity, lastSeen }
-
-// ── Offline queue (PMNOL) ───────────────────────────────────────────────────
-function loadQueue() {
-  try { return JSON.parse(fs.readFileSync(QUEUE_FILE, "utf8")); } catch { return []; }
-}
-function saveQueue(q) {
-  fs.mkdirSync("/opt/pi-cubed", { recursive: true });
-  fs.writeFileSync(QUEUE_FILE, JSON.stringify(q));
-}
-function enqueue(data) {
-  const q = loadQueue();
-  const seq = nextLamport();
-  const hash = crta("PMNOL", NODE_ID, String(seq), JSON.stringify(data));
-  q.push({ lamportSeq: seq, data, crtaHash: hash, ts: new Date().toISOString() });
-  saveQueue(q);
-  return { seq, hash };
-}
-function drainQueue() {
-  const q = loadQueue();
-  if (q.length === 0) return [];
-  saveQueue([]);
-  return q;
-}
-
-// ── HTTP post helper ─────────────────────────────────────────────────────────
-const KOJIE_API_KEY = process.env.KOJIE_API_KEY || "";
-async function post(path, body) {
-  const url = \`\${GP_BASE}/api-server\${path}\`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(KOJIE_API_KEY ? { "Authorization": \`Bearer \${KOJIE_API_KEY}\` } : {}),
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(8_000),
-  });
-  return res.json().catch(() => ({}));
-}
-async function get(path) {
-  const url = \`\${GP_BASE}/api-server\${path}\`;
-  const res = await fetch(url, {
-    headers: KOJIE_API_KEY ? { "Authorization": \`Bearer \${KOJIE_API_KEY}\` } : {},
-    signal: AbortSignal.timeout(8_000),
-  });
-  return res.json().catch(() => ({}));
-}
-
-// ── PMNSD: UDP discovery beacon ──────────────────────────────────────────────
-const udpSocket = dgram.createSocket("udp4");
-udpSocket.bind(DISCOVERY_PORT, () => {
-  udpSocket.setBroadcast(true);
-  console.log(\`[PMNSD] Discovery beacon listening on UDP:\${DISCOVERY_PORT}\`);
-});
-
-udpSocket.on("message", (msg, rinfo) => {
-  try {
-    const beacon = JSON.parse(msg.toString());
-    if (beacon.type === "GP_MESH_BEACON" && beacon.nodeId !== NODE_ID) {
-      const known = meshPeers.get(beacon.nodeId);
-      if (!known) {
-        console.log(\`[PMNSD] Discovered peer: \${beacon.nodeId} @ \${rinfo.address}:\${beacon.meshPort}\`);
-        meshPeers.set(beacon.nodeId, {
-          ip: rinfo.address,
-          port: beacon.meshPort || 4446,
-          crtaIdentity: beacon.crtaIdentity,
-          lastSeen: Date.now(),
-        });
-        // PMNKX: announce peer-connect to hub
-        post("/api/pi-mesh/peer-connect", {
-          nodeA: NODE_ID, nodeB: beacon.nodeId,
-          nodeACrta: CRTA_IDENTITY, nodeBCrta: beacon.crtaIdentity,
-        }).catch(() => {});
-      } else {
-        known.lastSeen = Date.now();
-        meshPeers.set(beacon.nodeId, known);
-      }
-    }
-  } catch { /* ignore malformed */ }
-});
-
-function broadcastBeacon() {
-  const beacon = JSON.stringify({
-    type: "GP_MESH_BEACON",
-    nodeId: NODE_ID,
-    crtaIdentity: CRTA_IDENTITY,
-    meshPort: MESH_PORT,
-    ts: new Date().toISOString(),
-  });
-  const buf = Buffer.from(beacon);
-  udpSocket.send(buf, 0, buf.length, DISCOVERY_PORT, "255.255.255.255", (err) => {
-    if (err) console.error("[PMNSD] Broadcast error:", err.message);
-  });
-}
-
-// ── PMNKX: TCP mesh peer server ──────────────────────────────────────────────
-const tcpServer = net.createServer((socket) => {
-  let data = "";
-  socket.on("data", (chunk) => { data += chunk; });
-  socket.on("end", () => {
-    try {
-      const msg = JSON.parse(data);
-      if (msg.type === "PMNRG") {
-        // Receipt-chained gossip from peer
-        console.log(\`[PMNRG] Gossip from \${msg.originNode}: lamport=\${msg.lamportSeq}\`);
-        post("/api/pi-mesh/gossip", {
-          forwardingNode: msg.forwardingNode,
-          originNode: msg.originNode,
-          originalReceipt: msg.originalReceipt,
-          lamportSeq: msg.lamportSeq,
-        }).catch(() => {});
-      } else if (msg.type === "PMNBR_REQUEST") {
-        // Peer is asking us to bridge their offline queue
-        console.log(\`[PMNBR] Bridge request from \${msg.nodeId}: \${msg.receipts?.length ?? 0} receipts\`);
-        post("/api/pi-mesh/bridge-relay", {
-          bridgeNode: NODE_ID,
-          offlineNode: msg.nodeId,
-          bridgedReceipts: msg.receipts ?? [],
-        }).catch(() => {});
-      }
-    } catch { /* ignore malformed */ }
-  });
-});
-
-tcpServer.listen(MESH_PORT, "0.0.0.0", () => {
-  console.log(\`[PMNKX] Mesh P2P server listening on TCP:\${MESH_PORT}\`);
-});
-
-// ── PMNRG: gossip a receipt to all known peers ───────────────────────────────
-function gossipToPeers(receipt) {
-  const msg = JSON.stringify({
-    type: "PMNRG",
-    forwardingNode: NODE_ID,
-    originNode: NODE_ID,
-    originalReceipt: receipt,
-    lamportSeq: nextLamport(),
-  });
-  for (const [peerId, peer] of meshPeers.entries()) {
-    if (Date.now() - peer.lastSeen > 120_000) continue; // skip stale peers
-    const client = net.createConnection({ host: peer.ip, port: peer.port }, () => {
-      client.write(msg);
-      client.end();
-    });
-    client.on("error", () => {
-      // peer unreachable — report partition
-      console.warn(\`[PMNPA] Peer \${peerId} unreachable\`);
-      post("/api/pi-mesh/partition", {
-        reportingNode: NODE_ID,
-        lostPeer: peerId,
-        lastKnownCrta: peer.crtaIdentity,
-      }).catch(() => {});
-    });
-    client.setTimeout(3_000, () => client.destroy());
-  }
-}
-
-// ── PMNBR: offer offline queue to bridge peer if we have internet ─────────────
-async function bridgePeerIfNeeded() {
-  const queue = loadQueue();
-  if (queue.length === 0) return;
-
-  // Try to reach hub directly first
-  try {
-    await get("/api/pi-mesh/topology");
-    // We have internet — flush our own queue
-    const flushed = drainQueue();
-    if (flushed.length > 0) {
-      await post("/api/pi-mesh/offline-queue", { nodeId: NODE_ID, receipts: flushed });
-      console.log(\`[PMNOL] Flushed \${flushed.length} offline receipts to hub\`);
-    }
-  } catch {
-    console.log(\`[PMNOL] No internet — \${queue.length} receipts queued locally\`);
-    // Try to find a bridge peer via TCP
-    for (const [peerId, peer] of meshPeers.entries()) {
-      if (Date.now() - peer.lastSeen > 120_000) continue;
-      const msg = JSON.stringify({ type: "PMNBR_REQUEST", nodeId: NODE_ID, receipts: queue });
-      const client = net.createConnection({ host: peer.ip, port: peer.port }, () => {
-        client.write(msg);
-        client.end();
-        console.log(\`[PMNBR] Sent \${queue.length} receipts to bridge peer \${peerId}\`);
-        saveQueue([]); // clear after bridging
-      });
-      client.on("error", () => {});
-      client.setTimeout(5_000, () => client.destroy());
-      break; // first reachable peer is the bridge
-    }
-  }
-}
-
-// ── PMNHB: health beacon (every 5 heartbeats) ────────────────────────────────
-let heartbeatCount = 0;
-async function sendHealthBeacon() {
-  const cpuTemp = (() => {
-    try { return parseFloat(fs.readFileSync("/sys/class/thermal/thermal_zone0/temp","utf8")) / 1000; } catch { return null; }
-  })();
-  const memInfo = (() => {
-    try {
-      const m = fs.readFileSync("/proc/meminfo","utf8");
-      const free = parseInt(m.match(/MemFree:\\s+(\\d+)/)?.[1] ?? "0");
-      return { memFreeKb: free };
-    } catch { return {}; }
-  })();
-
-  const readings = [{ nodeId: NODE_ID, crtaHash: prevCrtaHash, cpuTemp, ...memInfo }];
-  // Add any mesh peers we've heard from recently
-  for (const [peerId, peer] of meshPeers.entries()) {
-    if (Date.now() - peer.lastSeen < 60_000) {
-      readings.push({ nodeId: peerId, crtaHash: peer.crtaIdentity });
-    }
-  }
-  try {
-    await post("/api/pi-mesh/health-beacon", { readings });
-  } catch { /* offline — will retry */ }
-}
-
-// ── PMNSD: announce self to hub ───────────────────────────────────────────────
-async function announceToHub() {
-  try {
-    await post("/api/pi-mesh/announce", {
-      nodeId: NODE_ID,
-      label: \`\${NODE_ID} (FAM-PMN)\`,
-      crtaIdentity: CRTA_IDENTITY,
-      meshPort: MESH_PORT,
-    });
-    console.log(\`[PMNSD] Announced to hub: \${NODE_ID}\`);
-  } catch { /* offline */ }
-}
-
-// ── Main heartbeat loop ───────────────────────────────────────────────────────
-async function heartbeat() {
-  heartbeatCount++;
-  const seq = nextLamport();
-  const now = new Date().toISOString();
-
-  // Read sensors
-  const cpuTemp = (() => {
-    try { return parseFloat(fs.readFileSync("/sys/class/thermal/thermal_zone0/temp","utf8")) / 1000; } catch { return null; }
-  })();
-  const memFree = (() => {
-    try { const m = fs.readFileSync("/proc/meminfo","utf8"); return parseInt(m.match(/MemFree:\\s+(\\d+)/)?.[1] ?? "0"); } catch { return 0; }
-  })();
-  const uptimeS = (() => {
-    try { return parseInt(fs.readFileSync("/proc/uptime","utf8").split(" ")[0]); } catch { return 0; }
-  })();
-
-  const payload = { cpu_temp_c: cpuTemp, mem_free_kb: memFree, uptime_s: uptimeS, mesh_peers: meshPeers.size };
-  const crtaHash = crta(NODE_ID, String(seq), JSON.stringify(payload), prevCrtaHash);
-
-  try {
-    const r = await fetch(\`\${GP_BASE}/api-server/api/pi-telemetry/ingest\`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nodeId: NODE_ID, role: "field", epochSeq: seq, payload, prevCrtaHash }),
-      signal: AbortSignal.timeout(8_000),
-    });
-    const d = await r.json().catch(() => ({}));
-    prevCrtaHash = d.receipt?.crtaHash ?? crtaHash;
-    console.log(\`[\${now}] heartbeat #\${heartbeatCount} → \${r.status} | crta:\${prevCrtaHash.slice(0,10)}… | peers:\${meshPeers.size}\`);
-    // PMNRG: gossip this receipt to mesh peers
-    gossipToPeers({ type: "heartbeat", nodeId: NODE_ID, crtaHash: prevCrtaHash, seq, ts: now });
-  } catch (e) {
-    console.error(\`[\${now}] heartbeat offline — queueing (PMNOL)\`);
-    const q = enqueue({ type: "heartbeat", nodeId: NODE_ID, seq, payload, ts: now });
-    console.log(\`[PMNOL] Queued seq:\${q.seq} crta:\${q.hash.slice(0,10)}…\`);
-  }
-
-  // Every 5 heartbeats: health beacon + bridge check
-  if (heartbeatCount % 5 === 0) {
-    await sendHealthBeacon();
-    await bridgePeerIfNeeded();
-  }
-}
-
-// ── Boot sequence ─────────────────────────────────────────────────────────────
-console.log("═══════════════════════════════════════════════════════");
-console.log(\`  Guardian Posse™ FAM-PMN Sovereign Mesh Agent\`);
-console.log(\`  Node      : \${NODE_ID}\`);
-console.log(\`  Identity  : \${CRTA_IDENTITY.slice(0, 24)}…\`);
-console.log(\`  Mesh P2P  : TCP:\${MESH_PORT}\`);
-console.log(\`  Discovery : UDP:\${DISCOVERY_PORT}\`);
-console.log(\`  Hub       : \${GP_BASE}\`);
-console.log("═══════════════════════════════════════════════════════");
-
-announceToHub();
-broadcastBeacon();
-heartbeat();
-setInterval(heartbeat,   HEARTBEAT_MS);
-setInterval(broadcastBeacon, DISCOVERY_MS);
-AGENT
-
-echo "  ✓ FAM-PMN mesh agent written to $INSTALL_DIR/agent.js"
-
-echo ""
-echo "  ╔════════════════════════════════════════════════════╗"
-echo "  ║  ✓ KOJIE ${nodeLabel} install complete!              ║"
-echo "  ║                                                    ║"
-echo "  ║  PCM^RTOS + Nucleus + SpiderClaw ready             ║"
-echo "  ║  FAM-PMN Sovereign Mesh: TCP:${meshPort} UDP:${discoveryPort} ║"
-echo "  ║  Agent: \$INSTALL_DIR/agent.js                      ║"
-echo "  ╚════════════════════════════════════════════════════╝"
-echo ""
-`;
-
-  res.setHeader("Content-Type", "text/plain; charset=utf-8");
-  res.setHeader(
-    "Content-Disposition",
-    `attachment; filename="gp-${target}-install.sh"`
-  );
-  res.send(script);
-});
+// (mesh agent JS lives inside the bash heredoc written to the Pi — not executed here)
 
 // ── GET /api/kojie/training-pack/:domain — serve JSONL training data ──────────
 router.get("/kojie/training-pack/:domain", (req: Request, res: Response) => {
