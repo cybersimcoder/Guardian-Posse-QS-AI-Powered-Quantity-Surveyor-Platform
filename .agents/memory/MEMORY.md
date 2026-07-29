@@ -1,5 +1,6 @@
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
-- [FAM-EVC Evidence Collection Chain](fam-evc-evidence-collection.md) — GP-#1448–#1462; /collect page + SpiderClaw bridge; evcBridge.ts offline queue; next free GP-#1463.
+- [FAM-EVC Evidence Collection Chain](fam-evc-evidence-collection.md) — GP-#1448–#1462; /collect page + SpiderClaw bridge; evcBridge.ts offline queue; next free GP-#1463 (consumed).
+- [FAM-ERB + FAM-EPK + FAM-EPS Evidence Relay Suite](fam-erb-epk-eps-relay-suite.md) — GP-#1463–#1492; relay bridge + sealed packs + posture stream; services/evidenceRelay.ts + evidencePack.ts; next free GP-#1493.
 - [FAM-OIC OTComply Compliance Intelligence Hub](fam-oic-otcomply-intelligence.md) — GP-#1438–#1447; CMMC L2 95.5% dashboard + 110-control registry in ai-governance-evidence; Express mount path-stripping gotcha; next free GP-#1448 (consumed by FAM-EVC).
 - [FAM-DCSA Desktop Cybersecurity Sovereign Agent](fam-dcsa-desktop-sovereign.md) — GP-#1428–#1437; 3-platform install scripts (Linux systemd / macOS launchd / Win Task Scheduler); DCSAI–DCSAOF sub-receipts; next free GP-#1438.
 - [FAM-NDP + FAM-DFI Nuclear D&D Pi & DOE Facility Intelligence](fam-ndp-dfi-nuclear-doe.md) — GP-#1408–#1427; 4 Pi types + 3 JSONL training packs; Pi Deploy Center in KojieHub; next free GP-#1428 (consumed by FAM-DCSA).
