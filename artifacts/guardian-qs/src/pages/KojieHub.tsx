@@ -23,6 +23,7 @@ const KOJIE_EMAILS = new Set([
   "cpweaeo@gmail.com",
   "kojie@kojie.works",
   "kojie@guardianposse.com",
+  "travis@guardianposse.com",
 ]);
 
 const API = getApiBase();
@@ -479,7 +480,7 @@ export default function KojieHub() {
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
-            {["cpweaeo@gmail.com", "kojie@kojie.works", "kojie@guardianposse.com"].map((e) => (
+            {["cpweaeo@gmail.com", "kojie@kojie.works", "kojie@guardianposse.com", "travis@guardianposse.com"].map((e) => (
               <div key={e} className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-mono ${e === userEmail?.toLowerCase() ? "border-amber-600/60 bg-amber-950/40 text-amber-300" : "border-slate-700/50 bg-slate-900/40 text-slate-500"}`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${e === userEmail?.toLowerCase() ? "bg-amber-400" : "bg-slate-600"}`} />
                 {e}
