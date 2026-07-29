@@ -33,7 +33,7 @@ export default function Home() {
         >
           <motion.div variants={fadeUpVariants} className="mb-6">
             <span className="inline-block px-4 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-mono uppercase tracking-wider">
-              Guardian Posse® Wrapper-Agnostic IP
+              OTComply Intelligence Layer · FAM-OIC GP-#1438–#1447
             </span>
           </motion.div>
 
@@ -49,10 +49,17 @@ export default function Home() {
 
           <motion.p
             variants={fadeUpVariants}
-            className="text-lg sm:text-xl text-muted-foreground max-w-4xl mx-auto mb-12 italic"
+            className="text-lg sm:text-xl text-muted-foreground max-w-4xl mx-auto mb-4 italic"
             style={{ fontFamily: 'Georgia, serif' }}
           >
             Proving what the model was, what it was asked, who authorized it, and what the regulatory posture was — at the exact tick of the inference.
+          </motion.p>
+
+          <motion.p
+            variants={fadeUpVariants}
+            className="text-sm text-muted-foreground/70 font-mono mb-12"
+          >
+            CMMC Level 2 · 105/110 controls · 95.5% posture · 5 open POAMs tracked · OTComply passthrough active
           </motion.p>
 
           <motion.div
@@ -60,16 +67,16 @@ export default function Home() {
             className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
             <Link
-              href="/verticals"
+              href="/dashboard"
               className="px-8 py-4 bg-primary text-primary-foreground rounded font-semibold hover:bg-primary/90 transition-all shadow-lg hover:shadow-xl hover:scale-105"
             >
-              Explore Evidence Packages
+              Compliance Dashboard
             </Link>
             <Link
-              href="/primitives"
+              href="/registry"
               className="px-8 py-4 bg-card border border-border text-foreground rounded font-semibold hover:bg-muted/50 transition-all"
             >
-              View IP Primitives
+              Evidence Registry
             </Link>
           </motion.div>
         </motion.div>

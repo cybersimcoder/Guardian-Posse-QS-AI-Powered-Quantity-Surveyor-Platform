@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'wouter';
-import { Shield, FileText, Box, Info, Package } from 'lucide-react';
+import { Shield, FileText, Box, Info, Package, LayoutDashboard, Database } from 'lucide-react';
 
 export default function Navigation() {
   const [location] = useLocation();
@@ -8,11 +8,12 @@ export default function Navigation() {
   // paths already stripped of the base (e.g. "/" not "/ai-governance-evidence/").
   // Link hrefs must therefore NOT include the base — wouter prepends it automatically.
   const navItems = [
-    { href: '/', label: 'Evidence', icon: Shield },
-    { href: '/packages', label: 'Packages', icon: Package },
+    { href: '/',          label: 'Evidence',  icon: Shield },
+    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/registry',  label: 'Registry',  icon: Database },
+    { href: '/packages',  label: 'Packages',  icon: Package },
     { href: '/verticals', label: 'Verticals', icon: FileText },
-    { href: '/primitives', label: 'Primitives', icon: Box },
-    { href: '/about', label: 'About', icon: Info },
+    { href: '/about',     label: 'About',     icon: Info },
   ];
 
   return (

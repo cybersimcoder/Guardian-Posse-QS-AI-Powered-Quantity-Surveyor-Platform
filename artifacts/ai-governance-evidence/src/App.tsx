@@ -6,6 +6,8 @@ import { Route, Switch, Router as WouterRouter } from 'wouter';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import Home from '@/pages/Home';
+import Dashboard from '@/pages/Dashboard';
+import Registry from '@/pages/Registry';
 import Packages from '@/pages/Packages';
 import Verticals from '@/pages/Verticals';
 import Primitives from '@/pages/Primitives';
@@ -20,6 +22,8 @@ function Router() {
       <Navigation />
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/dashboard" component={Dashboard} />
+        <Route path="/registry" component={Registry} />
         <Route path="/packages" component={Packages} />
         <Route path="/verticals" component={Verticals} />
         <Route path="/primitives" component={Primitives} />

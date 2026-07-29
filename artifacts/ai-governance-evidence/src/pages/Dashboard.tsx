@@ -1,0 +1,409 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import {
+  Shield, CheckCircle2, AlertCircle, Loader2, RefreshCw,
+  ExternalLink, Activity, ClipboardList, BookOpen, Hash,
+  TrendingUp, AlertTriangle, Clock,
+} from 'lucide-react';
+import { getApiBase } from '@/lib/api';
+import { Link } from 'wouter';
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface ControlFamily {
+  abbrev: string;
+  name: string;
+  practices: number;
+  met: number;
+  score: number;
+  poams: number;
+  gpReceipt: string;
+}
+
+interface OpenPoam {
+  id: string;
+  control: string;
+  title: string;
+  priority: 'High' | 'Medium' | 'Low';
+  dueDate: string;
+  owner: string;
+  status: 'Open';
+  gpReceipt: string;
+}
+
+interface OicReceipt {
+  id: string;
+  gp: string;
+  desc: string;
+  tag: string;
+}
+
+interface PostureData {
+  otcomply: { synced: boolean; lastSync: string; source: string };
+  score: { met: number; total: number; percent: number };
+  families: ControlFamily[];
+  poams: { open: OpenPoam[]; closedCount: number };
+  gpChainIntegrity: { chainRoot: string; verifiedAt: string };
+  famOic: OicReceipt[];
+}
+
+// ── Fetcher ───────────────────────────────────────────────────────────────────
+
+async function fetchPosture(): Promise<PostureData> {
+  const base = getApiBase();
+  const res = await fetch(`${base}/api/otcomply/intelligence/posture`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json() as { ok: boolean } & PostureData;
+  return data;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function ScoreRing({ met, total }: { met: number; total: number }) {
+  const pct = Math.round((met / total) * 1000) / 10;
+  const r = 52;
+  const circ = 2 * Math.PI * r;
+  const fill = (pct / 100) * circ;
+  const color = pct >= 95 ? '#10b981' : pct >= 80 ? '#f59e0b' : '#ef4444';
+
+  return (
+    <div className="relative inline-flex items-center justify-center">
+      <svg width="140" height="140" className="-rotate-90">
+        <circle cx="70" cy="70" r={r} fill="none" stroke="currentColor" strokeWidth="10" className="text-border" />
+        <circle
+          cx="70" cy="70" r={r} fill="none"
+          stroke={color} strokeWidth="10"
+          strokeDasharray={`${fill} ${circ}`}
+          strokeLinecap="round"
+          style={{ transition: 'stroke-dasharray 1s ease' }}
+        />
+      </svg>
+      <div className="absolute text-center">
+        <div className="text-3xl font-bold text-foreground">{pct}%</div>
+        <div className="text-xs text-muted-foreground font-mono">{met}/{total}</div>
+      </div>
+    </div>
+  );
+}
+
+function FamilyCard({ family }: { family: ControlFamily }) {
+  const color = family.score >= 95 ? 'bg-emerald-500' : family.score >= 80 ? 'bg-yellow-500' : 'bg-red-500';
+  const textColor = family.score >= 95 ? 'text-emerald-400' : family.score >= 80 ? 'text-yellow-400' : 'text-red-400';
+  const borderColor = family.score >= 95 ? 'border-emerald-500/20' : family.score >= 80 ? 'border-yellow-500/20' : 'border-red-500/20';
+
+  return (
+    <div className={`bg-card border ${borderColor} rounded-lg p-4 hover:border-primary/30 transition-all`}>
+      <div className="flex items-start justify-between mb-3">
+        <div>
+          <div className="font-mono text-sm font-bold text-primary">{family.abbrev}</div>
+          <div className="text-xs text-muted-foreground mt-0.5 leading-tight">{family.name}</div>
+        </div>
+        <span className={`text-sm font-bold font-mono ${textColor}`}>{family.score}%</span>
+      </div>
+      <div className="h-1.5 bg-border/60 rounded-full overflow-hidden mb-2">
+        <div className={`h-full rounded-full ${color} transition-all`} style={{ width: `${family.score}%` }} />
+      </div>
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span className="font-mono">{family.met}/{family.practices} met</span>
+        {family.poams > 0 && (
+          <span className="flex items-center gap-1 text-yellow-400">
+            <AlertTriangle className="w-3 h-3" />
+            {family.poams} POAM
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PriorityBadge({ p }: { p: string }) {
+  const cls = p === 'High'
+    ? 'bg-red-900/40 text-red-400 border border-red-700/30'
+    : p === 'Medium'
+    ? 'bg-yellow-900/40 text-yellow-400 border border-yellow-700/30'
+    : 'bg-blue-900/40 text-blue-400 border border-blue-700/30';
+  return <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${cls}`}>{p}</span>;
+}
+
+// ── Page ──────────────────────────────────────────────────────────────────────
+
+export default function Dashboard() {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['otcomply-posture'],
+    queryFn: fetchPosture,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  return (
+    <div className="min-h-screen pt-16">
+      {/* Hero */}
+      <section className="py-12 border-b border-border/50 bg-card/20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+          >
+            <div>
+              <span className="inline-block px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-mono uppercase tracking-wider mb-3">
+                OTComply Intelligence Layer
+              </span>
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">
+                Compliance <span className="text-primary italic" style={{ fontFamily: 'Georgia, serif' }}>Dashboard</span>
+              </h1>
+              <p className="text-muted-foreground text-sm max-w-xl">
+                CMMC Level 2 posture — 110 controls tracked, cryptographically sealed via FAM-OIC chain. OTComply passthrough feeds this layer directly.
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              {data && (
+                <div className={`flex items-center gap-2 px-3 py-2 rounded border text-xs font-mono ${
+                  data.otcomply.synced
+                    ? 'border-emerald-500/30 bg-emerald-900/20 text-emerald-400'
+                    : 'border-yellow-500/30 bg-yellow-900/20 text-yellow-400'
+                }`}>
+                  <Activity className="w-3.5 h-3.5" />
+                  {data.otcomply.synced ? 'OTComply Synced' : 'Sync Pending'}
+                </div>
+              )}
+              <button
+                onClick={() => refetch()}
+                className="flex items-center gap-1.5 px-3 py-2 text-xs text-muted-foreground border border-border/50 rounded hover:bg-muted/40 transition-all"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> Refresh
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {isLoading && (
+        <div className="flex items-center justify-center py-32 gap-3 text-muted-foreground">
+          <Loader2 className="w-6 h-6 animate-spin" />
+          <span>Loading compliance intelligence…</span>
+        </div>
+      )}
+
+      {isError && (
+        <div className="max-w-6xl mx-auto px-4 py-16 text-center">
+          <AlertCircle className="w-10 h-10 text-red-400 mx-auto mb-4" />
+          <p className="text-muted-foreground">Failed to load dashboard data.</p>
+          <button onClick={() => refetch()} className="mt-4 px-4 py-2 text-sm bg-primary text-primary-foreground rounded hover:bg-primary/90">
+            Retry
+          </button>
+        </div>
+      )}
+
+      {data && (
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+
+          {/* Score + sync strip */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="grid sm:grid-cols-3 gap-6"
+          >
+            {/* Score ring */}
+            <div className="sm:col-span-1 bg-card border border-border rounded-lg p-6 flex flex-col items-center justify-center">
+              <div className="text-xs text-muted-foreground uppercase tracking-wider font-mono mb-4">CMMC Level 2 Score</div>
+              <ScoreRing met={data.score.met} total={data.score.total} />
+              <div className="mt-4 text-center">
+                <div className="text-sm font-semibold text-foreground">{data.score.met} of {data.score.total} controls</div>
+                <div className="text-xs text-muted-foreground mt-1">32 CFR Part 170 · NIST SP 800-171 Rev 2</div>
+              </div>
+            </div>
+
+            {/* Stats strip */}
+            <div className="sm:col-span-2 grid grid-cols-2 gap-4">
+              {[
+                { label: 'Controls Met', value: String(data.score.met), icon: CheckCircle2, color: 'text-emerald-400' },
+                { label: 'Open POAMs', value: String(data.poams.open.length), icon: ClipboardList, color: 'text-yellow-400' },
+                { label: 'Closed POAMs', value: String(data.poams.closedCount), icon: CheckCircle2, color: 'text-primary' },
+                { label: 'FAM-OIC Receipts', value: String(data.famOic.length), icon: Shield, color: 'text-primary' },
+              ].map((stat) => {
+                const Icon = stat.icon;
+                return (
+                  <div key={stat.label} className="bg-card border border-border rounded-lg p-5 flex flex-col justify-between">
+                    <div className="flex items-start justify-between">
+                      <span className="text-xs text-muted-foreground uppercase tracking-wider font-mono">{stat.label}</span>
+                      <Icon className={`w-4 h-4 ${stat.color}`} />
+                    </div>
+                    <div className={`text-3xl font-bold font-mono mt-3 ${stat.color}`}>{stat.value}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+
+          {/* OTComply + GP Chain integrity row */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="grid sm:grid-cols-2 gap-4"
+          >
+            <div className="bg-card border border-emerald-500/20 rounded-lg p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <Activity className="w-4 h-4 text-emerald-400" />
+                <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">OTComply Passthrough</span>
+              </div>
+              <div className="text-sm text-foreground font-medium mb-1">{data.otcomply.source}</div>
+              <div className="text-xs text-muted-foreground font-mono">
+                Last sync: {new Date(data.otcomply.lastSync).toLocaleString()}
+              </div>
+            </div>
+            <div className="bg-card border border-primary/20 rounded-lg p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <Hash className="w-4 h-4 text-primary" />
+                <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">GP Chain Integrity</span>
+              </div>
+              <div className="font-mono text-xs text-primary/80 break-all mb-1">{data.gpChainIntegrity.chainRoot.slice(0, 48)}…</div>
+              <div className="text-xs text-muted-foreground font-mono">
+                Verified: {new Date(data.gpChainIntegrity.verifiedAt).toLocaleString()}
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Control Family Heatmap */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2 className="text-xl font-bold text-foreground">Control Family Heatmap</h2>
+                <p className="text-xs text-muted-foreground mt-1">14 NIST SP 800-171 families · color = score tier</p>
+              </div>
+              <Link href="/registry" className="flex items-center gap-1.5 text-xs text-primary hover:underline font-mono">
+                View Registry <ExternalLink className="w-3 h-3" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
+              {data.families.map((f) => (
+                <FamilyCard key={f.abbrev} family={f} />
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Open POAMs */}
+          {data.poams.open.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.25 }}
+            >
+              <div className="flex items-center gap-2 mb-5">
+                <ClipboardList className="w-5 h-5 text-yellow-400" />
+                <h2 className="text-xl font-bold text-foreground">Open POAMs</h2>
+                <span className="text-xs font-mono text-yellow-400 bg-yellow-900/20 border border-yellow-700/30 px-2 py-0.5 rounded">
+                  {data.poams.open.length} active
+                </span>
+              </div>
+              <div className="bg-card border border-border rounded-lg overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border/60 bg-muted/30">
+                      <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">ID</th>
+                      <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">Control</th>
+                      <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider hidden sm:table-cell">Title</th>
+                      <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">Priority</th>
+                      <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider hidden md:table-cell">Due</th>
+                      <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider hidden lg:table-cell">Receipt</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.poams.open.map((poam, i) => (
+                      <tr key={poam.id} className={`border-b border-border/30 hover:bg-muted/20 transition-colors ${i === data.poams.open.length - 1 ? 'border-b-0' : ''}`}>
+                        <td className="py-3 px-4 font-mono text-xs text-primary">{poam.id}</td>
+                        <td className="py-3 px-4 font-mono text-xs text-foreground">{poam.control}</td>
+                        <td className="py-3 px-4 text-xs text-muted-foreground hidden sm:table-cell">{poam.title}</td>
+                        <td className="py-3 px-4"><PriorityBadge p={poam.priority} /></td>
+                        <td className="py-3 px-4 text-xs text-muted-foreground font-mono hidden md:table-cell">{poam.dueDate}</td>
+                        <td className="py-3 px-4 font-mono text-[10px] text-primary/70 hidden lg:table-cell">{poam.gpReceipt}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2 font-mono">
+                {data.poams.closedCount} POAMs closed · each sealed with OICPM-CR receipt
+              </p>
+            </motion.div>
+          )}
+
+          {/* FAM-OIC Receipt Strip */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            <div className="flex items-center gap-2 mb-5">
+              <Shield className="w-5 h-5 text-primary" />
+              <h2 className="text-xl font-bold text-foreground">FAM-OIC Receipt Chain</h2>
+              <span className="text-xs font-mono text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded">
+                GP-#1438–#1447
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {data.famOic.map((receipt) => (
+                <div
+                  key={receipt.id}
+                  className="bg-card border border-primary/15 rounded-lg p-4 hover:border-primary/40 transition-all"
+                >
+                  <div className="font-mono text-xs font-bold text-primary mb-1">{receipt.id}</div>
+                  <div className="text-[10px] text-muted-foreground mb-2 leading-snug">{receipt.desc}</div>
+                  <div className="text-[10px] font-mono text-primary/60">{receipt.gp}</div>
+                  <div className="text-[9px] font-mono text-muted-foreground/50 mt-1 break-all">{receipt.tag.slice(0, 16)}…</div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* CyberDocs CTA */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.35 }}
+            className="bg-gradient-to-br from-card to-card/50 border border-primary/20 rounded-lg p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6"
+          >
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <BookOpen className="w-5 h-5 text-primary" />
+                <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">CyberDocs</span>
+              </div>
+              <h3 className="text-xl font-bold text-foreground mb-2">Cybersecurity Documentation Hub</h3>
+              <p className="text-sm text-muted-foreground max-w-lg">
+                Every CMMC L2 control maps to a CyberDoc policy, procedure, or evidence artifact. The CyberDocs hub in Guardian QS maintains the doc-to-control cross-reference sealed by OICCD-CR.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 shrink-0">
+              <a
+                href="/guardian-qs/cyberdocs"
+                className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded hover:bg-primary/90 transition-all whitespace-nowrap"
+              >
+                Open CyberDocs <ExternalLink className="w-4 h-4" />
+              </a>
+              <Link
+                href="/registry"
+                className="flex items-center gap-2 px-5 py-2.5 bg-card border border-border text-foreground text-sm font-medium rounded hover:bg-muted/50 transition-all whitespace-nowrap"
+              >
+                Evidence Registry <TrendingUp className="w-4 h-4" />
+              </Link>
+            </div>
+          </motion.div>
+
+          {/* Last sync note */}
+          <div className="text-xs text-muted-foreground/60 text-center font-mono pb-4">
+            OTComply Intelligence Layer · FAM-OIC (GP-#1438–#1447) · OICIL-CR master receipt ·{' '}
+            <span className="text-primary/60">OICSV-CR score validation: {data.score.percent}%</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
