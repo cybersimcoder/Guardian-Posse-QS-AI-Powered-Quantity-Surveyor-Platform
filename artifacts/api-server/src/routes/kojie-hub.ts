@@ -1021,6 +1021,26 @@ ENV
 chmod 600 "$INSTALL_DIR/.env.offline"
 ok ".env.offline written (SESSION_SECRET + DATABASE_URL set)"
 
+# ── Phase 7c — Hardware binding token ────────────────────────
+step "Phase 7c — Binding this install to this Pi's hardware serial"
+PI_SERIAL=$(grep -m1 '^Serial' /proc/cpuinfo 2>/dev/null | awk '{print $NF}' | tr '[:upper:]' '[:lower:]')
+if [ -z "$PI_SERIAL" ] || [ "$PI_SERIAL" = "0000000000000000" ]; then
+  warn "Could not read unique Pi serial — hardware binding skipped"
+  warn "  (This Pi may be a clone or running in a VM; re-run on real hardware)"
+else
+  # HMAC-SHA256(serial, KOJIE_API_KEY) — same derivation used by the API server
+  HW_BIND_TOKEN=$(echo -n "$PI_SERIAL" | \
+    openssl dgst -sha256 -hmac "$KOJIE_API_KEY" 2>/dev/null | \
+    awk '{print $NF}')
+  echo "HW_BIND_TOKEN=$HW_BIND_TOKEN" >> "$INSTALL_DIR/.env.offline"
+  ok "Hardware binding set ✓"
+  echo "  Serial (last 8)  : ...\${PI_SERIAL: -8}"
+  echo "  Token  (first 16): \${HW_BIND_TOKEN:0:16}..."
+  echo ""
+  warn "IMPORTANT: If you clone this SD card to a different Pi, the API server"
+  warn "           will refuse to start. Run the install script fresh on the new Pi."
+fi
+
 # ── Push DB schema ────────────────────────────────────────────
 step "Phase 7b — Pushing database schema"
 cd "$INSTALL_DIR"

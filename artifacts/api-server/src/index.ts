@@ -159,6 +159,13 @@ server.listen(port, "0.0.0.0", () => {
 // loudly instead of false-greening.
 async function loadApp() {
   try {
+    // ── Hardware-binding check (Option A IP protection) ──────────────────
+    // Runs synchronously before any app code loads. On a Pi with HW_BIND_TOKEN
+    // set, a serial mismatch (cloned SD card) exits the process immediately.
+    // On dev / Mac / Replit the token is never set so this is a no-op.
+    const { checkHardwareBinding } = await import("./lib/hwBind.js");
+    checkHardwareBinding();
+
     const { default: app } = await import("./app.js");
 
     // Twilio Media Streams WebSocket — attaches to the same http.Server via the
