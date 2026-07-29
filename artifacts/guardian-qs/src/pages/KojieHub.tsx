@@ -828,10 +828,16 @@ export default function KojieHub() {
               <p className="text-slate-400 text-xs font-bold mb-1.5">
                 <span className="text-slate-600 mr-2">Step 0</span> Get the repo
               </p>
-              <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
-                <p className="text-slate-600 text-xs font-mono mb-1"># clone once — all scripts live inside it:</p>
-                <p className="text-slate-300 text-xs font-mono break-all select-all">git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform</p>
-                <p className="text-slate-300 text-xs font-mono mt-1 select-all">cd guardian-qs</p>
+              <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3 flex flex-col gap-2">
+                <div>
+                  <p className="text-slate-600 text-xs font-mono mb-1"># first time — clones into a folder named guardian-qs:</p>
+                  <p className="text-slate-300 text-xs font-mono break-all select-all">git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform guardian-qs</p>
+                  <p className="text-slate-300 text-xs font-mono mt-0.5 select-all">cd guardian-qs</p>
+                </div>
+                <div className="border-t border-slate-800 pt-2">
+                  <p className="text-slate-600 text-xs font-mono mb-1"># already cloned — just pull the latest:</p>
+                  <p className="text-slate-300 text-xs font-mono select-all">cd guardian-qs &amp;&amp; git pull</p>
+                </div>
               </div>
             </div>
 
