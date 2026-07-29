@@ -15,9 +15,25 @@
 // or OPEN_POAMS (new gap, POAM closure) that does not update these numbers in
 // lockstep will fail this test and force the author to make the update
 // deliberate and visible.
+//
+// Also covers: POAM note input validation — whitespace-only author or note must
+// be rejected by the server-side validation logic (mirrors the route guard at
+// POST /poams/:id/notes lines 1041-1046).
 
 import { describe, it, expect } from "vitest";
 import { CMMC_L2_FAMILIES, OPEN_POAMS } from "../routes/otcomply-intelligence.js";
+
+// ── POAM note validation helpers (mirrors the route guard) ───────────────────
+
+function validatePoamNote(note: unknown, author: unknown): { ok: true } | { ok: false; error: string } {
+  if (!note || typeof note !== "string" || note.trim().length === 0) {
+    return { ok: false, error: "note is required" };
+  }
+  if (!author || typeof author !== "string" || author.trim().length === 0) {
+    return { ok: false, error: "author is required" };
+  }
+  return { ok: true };
+}
 
 // ── Mirror the computation the /posture route handler performs ────────────────
 
@@ -61,5 +77,49 @@ describe("OTComply posture smoke — headline numbers match the Dashboard", () =
 
   it("FAM-OIC receipt chain has 10 entries (GP-#1438–#1447)", () => {
     expect(FAM_OIC_COUNT).toBe(10);
+  });
+});
+
+// ── POAM note input validation smoke tests ────────────────────────────────────
+
+describe("POAM note POST validation — whitespace-only inputs rejected", () => {
+  it("rejects a note that is only spaces", () => {
+    const result = validatePoamNote("   ", "engineer@example.com");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe("note is required");
+  });
+
+  it("rejects a note that is only tabs and newlines", () => {
+    const result = validatePoamNote("\t\n\r", "engineer@example.com");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe("note is required");
+  });
+
+  it("rejects an author that is only spaces", () => {
+    const result = validatePoamNote("Remediation in progress.", "   ");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe("author is required");
+  });
+
+  it("rejects an author that is only tabs", () => {
+    const result = validatePoamNote("Remediation in progress.", "\t\t");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe("author is required");
+  });
+
+  it("rejects when both note and author are whitespace-only (note checked first)", () => {
+    const result = validatePoamNote("  ", "  ");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe("note is required");
+  });
+
+  it("accepts a note and author with non-whitespace content", () => {
+    const result = validatePoamNote("Remediation in progress.", "engineer@example.com");
+    expect(result.ok).toBe(true);
+  });
+
+  it("accepts a note with leading/trailing whitespace (trimmed before save)", () => {
+    const result = validatePoamNote("  Valid note.  ", "  engineer@example.com  ");
+    expect(result.ok).toBe(true);
   });
 });

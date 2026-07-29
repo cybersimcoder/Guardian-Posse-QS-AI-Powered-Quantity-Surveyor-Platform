@@ -279,6 +279,7 @@ function PoamNoteForm({ poamId, currentPct, onSaved }: NoteFormProps) {
           value={note}
           onChange={e => setNote(e.target.value)}
           rows={3}
+          maxLength={2000}
           placeholder="Describe the remediation progress, blockers, or next steps…"
           className="w-full bg-background border border-border/60 rounded px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 resize-y focus:outline-none focus:border-primary/50 transition-colors"
           disabled={saving}
@@ -297,6 +298,7 @@ function PoamNoteForm({ poamId, currentPct, onSaved }: NoteFormProps) {
               type="text"
               value={author}
               onChange={e => setAuthor(e.target.value)}
+              maxLength={120}
               placeholder="engineer@company.example"
               className="w-full pl-7 pr-3 py-2 bg-background border border-border/60 rounded text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/50 transition-colors"
               disabled={saving}
