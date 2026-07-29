@@ -14,6 +14,7 @@ import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
 
 const __dirnameHub = path.dirname(fileURLToPath(import.meta.url));
 
@@ -281,7 +282,7 @@ async function flushQueue() {
 // ── Boot ──────────────────────────────────────────────────────────────────
 console.log("════════════════════════════════════════════════════════");
 console.log(\`  Guardian Posse™ Nuclear D&D Pi Agent — FAM-NDP\`);
-console.log(\`  Node     : \${NODE_ID}\`);
+console.log(\`  Node     : \\\${NODE_ID}\`);
 console.log(\`  Hub      : \${GP_BASE}\`);
 console.log(\`  Readings : Radiation (30s) + Contamination Survey (60s)\`);
 console.log(\`  Offline  : NDPOF queue at \${QUEUE_FILE}\`);
@@ -456,7 +457,7 @@ async function scanOtNetwork() {
 
 console.log("════════════════════════════════════════════════════════");
 console.log(\`  Guardian Posse™ DOE Facility Intelligence Pi — FAM-DFI\`);
-console.log(\`  Node     : \${NODE_ID}\`);
+console.log(\`  Node     : \\\${NODE_ID}\`);
 console.log(\`  Zone     : \${ZONE}\`);
 console.log(\`  Hub      : \${GP_BASE}\`);
 console.log(\`  Active   : DFICA + DFIOT + DFITM + DFIEE + DFICM\`);
@@ -598,7 +599,7 @@ async function runOtScan() {
 
 console.log("════════════════════════════════════════════════════════");
 console.log(\`  Guardian Posse™ OT Security Sensor Pi — FAM-DFI\`);
-console.log(\`  Node      : \${NODE_ID}\`);
+console.log(\`  Node      : \\\${NODE_ID}\`);
 console.log(\`  Interface : \${IFACE}\`);
 console.log(\`  Monitors  : Modbus(502) DNP3(20000) IEC61850(102)\`);
 console.log(\`  Standard  : NERC CIP-007 + DOE Order 205.1C\`);
@@ -762,7 +763,7 @@ async function pollSfp() {
 
 console.log("════════════════════════════════════════════════════════");
 console.log(\`  Guardian Posse™ Spent Fuel Pool Guardian Pi — FAM-NDP\`);
-console.log(\`  Node     : \${NODE_ID}\`);
+console.log(\`  Node     : \\\${NODE_ID}\`);
 console.log(\`  Hub      : \${GP_BASE}\`);
 console.log(\`  Poll     : every 15s (safety-critical interval)\`);
 console.log(\`  Regs     : 10 CFR 50.65 + GDC-44 + ANSI/ANS-8.1\`);
@@ -843,8 +844,9 @@ step() { echo -e "\${CYN}\${BLD}▶ \$*\${RST}"; }
 
 [ "$(id -u)" -eq 0 ] || die "Run as root: sudo bash install.sh"
 
-REPO_URL="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform"
 INSTALL_DIR="/opt/guardian-posse"
+# Pre-built bundle served by the GP hub (no source code ships to the Pi)
+GP_BUNDLE_URL="${gpBase}/api-server/api/kojie/pi/dist-bundle"
 DB_NAME="guardian_posse_local"
 DB_USER="gp_user"
 DB_PASS="$(openssl rand -hex 16)"
@@ -866,7 +868,7 @@ TOTAL_RAM_MB=$(awk '/MemTotal/{printf "%d", $2/1024}' /proc/meminfo)
 PI_MODEL=$(grep -m1 "^Model" /proc/cpuinfo 2>/dev/null | cut -d: -f2 | xargs || echo "unknown")
 echo "  Board : $PI_MODEL"
 echo "  Arch  : $ARCH"
-echo "  RAM   : ${TOTAL_RAM_MB} MB"
+echo "  RAM   : \${TOTAL_RAM_MB} MB"
 
 if   [ "$TOTAL_RAM_MB" -ge 7500 ]; then OLLAMA_MODEL="llama3.1:8b";   ok "8 GB — selecting llama3.1:8b"
 elif [ "$TOTAL_RAM_MB" -ge 3500 ]; then OLLAMA_MODEL="llama3.2:3b";   ok "4 GB — selecting llama3.2:3b"
@@ -909,33 +911,7 @@ NODE_MAJOR="$(node -e 'process.stdout.write(process.versions.node.split(".")[0])
 [ "$NODE_MAJOR" -ge 20 ] || die "Node.js v$NODE_MAJOR found but v20+ required"
 ok "Node.js $(node -v) confirmed"
 
-# ── pnpm — try 3 methods in order ────────────────────────────
-step "Phase 3b — pnpm package manager"
-if command -v pnpm >/dev/null 2>&1; then
-  ok "pnpm $(pnpm -v) already present"
-else
-  # Method 1: corepack (bundled with Node.js 16.9+)
-  echo "  Trying corepack..."
-  if corepack enable 2>/dev/null && corepack prepare pnpm@latest --activate 2>/dev/null; then
-    ok "pnpm $(pnpm -v) installed via corepack"
-  else
-    # Method 2: npm global install
-    echo "  Trying npm global install..."
-    if npm install -g pnpm 2>/dev/null; then
-      ok "pnpm $(pnpm -v) installed via npm"
-    else
-      # Method 3: standalone installer
-      echo "  Trying standalone pnpm installer..."
-      curl -fsSL https://get.pnpm.io/install.sh | env PNPM_HOME="/usr/local/lib/pnpm" SHELL="bash" bash -
-      export PATH="/usr/local/lib/pnpm:$PATH"
-      ln -sf /usr/local/lib/pnpm/pnpm /usr/local/bin/pnpm 2>/dev/null || true
-      ok "pnpm $(pnpm -v) installed via standalone"
-    fi
-  fi
-fi
-# Final check
-pnpm -v >/dev/null 2>&1 || die "pnpm installation failed — check logs above"
-ok "pnpm $(pnpm -v) confirmed"
+# pnpm not needed — we download a pre-built dist bundle (no source/build on Pi)
 
 # ── Phase 4 — PostgreSQL ─────────────────────────────────────
 step "Phase 4 — PostgreSQL"
@@ -951,12 +927,12 @@ systemctl enable postgresql --now 2>/dev/null || true
 sleep 2
 
 # Provision DB user + database (idempotent)
-su - postgres -c "psql -tc \"SELECT 1 FROM pg_roles WHERE rolname='${DB_USER}'\"" | grep -q 1 || \
-  su - postgres -c "psql -c \"CREATE USER ${DB_USER} WITH PASSWORD '${DB_PASS}';\""
-su - postgres -c "psql -c \"ALTER USER ${DB_USER} WITH PASSWORD '${DB_PASS}';\""
-su - postgres -c "psql -tc \"SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'\"" | grep -q 1 || \
-  su - postgres -c "psql -c \"CREATE DATABASE ${DB_NAME} OWNER ${DB_USER};\""
-ok "Database ${DB_NAME} provisioned"
+su - postgres -c "psql -tc \"SELECT 1 FROM pg_roles WHERE rolname='\${DB_USER}'\"" | grep -q 1 || \
+  su - postgres -c "psql -c \"CREATE USER \${DB_USER} WITH PASSWORD '\${DB_PASS}';\""
+su - postgres -c "psql -c \"ALTER USER \${DB_USER} WITH PASSWORD '\${DB_PASS}';\""
+su - postgres -c "psql -tc \"SELECT 1 FROM pg_database WHERE datname='\${DB_NAME}'\"" | grep -q 1 || \
+  su - postgres -c "psql -c \"CREATE DATABASE \${DB_NAME} OWNER \${DB_USER};\""
+ok "Database \${DB_NAME} provisioned"
 
 # ── Phase 5 — Ollama ─────────────────────────────────────────
 step "Phase 5 — Ollama (local AI inference)"
@@ -972,32 +948,28 @@ step "Phase 5b — Pulling model: $OLLAMA_MODEL (~2–5 GB, may take a few minut
 ollama pull "$OLLAMA_MODEL"
 ok "Model $OLLAMA_MODEL ready"
 
-# ── Phase 6 — Clone GP repo + build ──────────────────────────
-step "Phase 6 — Cloning Guardian Posse repo"
+# ── Phase 6 — Download pre-built GP bundle (no source code) ──
+step "Phase 6 — Downloading GP pre-built bundle"
 mkdir -p "$INSTALL_DIR"
-if [ -d "$INSTALL_DIR/.git" ]; then
-  git -C "$INSTALL_DIR" pull origin master 2>/dev/null || ok "Already up to date"
-else
-  git clone "$REPO_URL" "$INSTALL_DIR"
-fi
-ok "Repo at $INSTALL_DIR"
+echo "  Source: $GP_BUNDLE_URL"
+curl -fsSL --connect-timeout 30 --max-time 600 \
+  -H "x-api-key: $KOJIE_API_KEY" \
+  -o /tmp/gp-bundle.tar.gz "$GP_BUNDLE_URL" \
+  || die "Bundle download failed — is the GP server reachable from this Pi?"
+BUNDLE_SIZE=$(du -sh /tmp/gp-bundle.tar.gz | cut -f1)
+ok "Bundle downloaded ($BUNDLE_SIZE)"
 
-step "Phase 6b — Installing pnpm dependencies"
-cd "$INSTALL_DIR"
-# Approve any native binary builds first (esbuild, sharp, etc.)
-pnpm approve-builds --yes 2>/dev/null || true
-# Install all workspace deps (no --frozen-lockfile: Pi may be arm64 vs dev amd64)
-pnpm install --no-frozen-lockfile 2>&1 | tail -5
-ok "Dependencies installed"
+step "Phase 6b — Extracting bundle (no TypeScript source on this Pi)"
+tar xzf /tmp/gp-bundle.tar.gz -C "$INSTALL_DIR"
+rm /tmp/gp-bundle.tar.gz
+ok "Bundle extracted to $INSTALL_DIR"
+echo "  Contents: api-server/dist/ + web/guardian-qs/ + web/atombeam-grid/"
+echo "  TypeScript source: NOT present ✓"
 
-step "Phase 6c — Building API server"
-pnpm --filter @workspace/api-server run build
-ok "API server built"
-
-step "Phase 6d — Building web apps (Guardian QS + PCM^RTOS)"
-pnpm --filter @workspace/guardian-qs run build 2>/dev/null || warn "guardian-qs build skipped"
-pnpm --filter @workspace/atombeam-grid run build 2>/dev/null || warn "atombeam-grid build skipped"
-ok "Web apps built"
+step "Phase 6c — Installing runtime Node.js dependencies (arm64-native)"
+cd "$INSTALL_DIR/api-server"
+npm install --omit=dev --no-audit --no-fund 2>&1 | tail -5
+ok "Runtime dependencies installed (arm64-native builds)"
 
 # ── Phase 7 — Write .env ─────────────────────────────────────
 step "Phase 7 — Writing environment config"
@@ -1011,7 +983,7 @@ AI_LOCAL_BASE_URL=http://localhost:11434/v1
 AI_LOCAL_MODEL=$OLLAMA_MODEL
 AI_LOCAL_API_KEY=ollama
 ENCLAVE_OFFLINE=1
-DATABASE_URL=postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}
+DATABASE_URL=postgresql://\${DB_USER}:\${DB_PASS}@127.0.0.1:5432/\${DB_NAME}
 KOJIE_API_KEY=$KOJIE_API_KEY
 NODE_LABEL=$NODE_LABEL
 LOG_LEVEL=info
@@ -1041,29 +1013,28 @@ else
   warn "           will refuse to start. Run the install script fresh on the new Pi."
 fi
 
-# ── Push DB schema ────────────────────────────────────────────
-step "Phase 7b — Pushing database schema"
-cd "$INSTALL_DIR"
-export DATABASE_URL="postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}"
-pnpm --filter @workspace/db run build 2>/dev/null || true
-# drizzle push (non-interactive) — creates all tables
-pnpm --filter @workspace/db run push-force 2>/dev/null || \
-  node -e "
-    const { Pool } = require('pg');
-    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-    pool.query('SELECT 1').then(() => { console.log('DB connection OK'); pool.end(); });
-  " 2>/dev/null || warn "Schema push will be completed on first API server boot"
-ok "Database schema ready"
+# ── Verify DB connection (schema migrated on first API server boot) ───────────
+step "Phase 7b — Verifying database connection"
+export DATABASE_URL="postgresql://\${DB_USER}:\${DB_PASS}@127.0.0.1:5432/\${DB_NAME}"
+node -e "
+  const { Pool } = require('pg');
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  pool.query('SELECT 1').then(() => {
+    console.log('  DB connection OK');
+    pool.end();
+  }).catch(e => { console.error('  DB error:', e.message); pool.end(); process.exit(1); });
+" && ok "Database connection verified — schema will be created on first boot" \
+  || warn "DB connection failed — check PostgreSQL is running"
 
 # ── Phase 8 — nginx for web UI ───────────────────────────────
 step "Phase 8 — nginx (serving web UI on port 80)"
 WEB_ROOT="/var/www/guardian-posse"
 mkdir -p "$WEB_ROOT"
-[ -d "$INSTALL_DIR/artifacts/guardian-qs/dist" ] && \
-  cp -r "$INSTALL_DIR/artifacts/guardian-qs/dist" "$WEB_ROOT/guardian-qs" && \
+[ -d "$INSTALL_DIR/web/guardian-qs" ] && \
+  cp -r "$INSTALL_DIR/web/guardian-qs" "$WEB_ROOT/guardian-qs" && \
   ok "Guardian QS → $WEB_ROOT/guardian-qs"
-[ -d "$INSTALL_DIR/artifacts/atombeam-grid/dist" ] && \
-  cp -r "$INSTALL_DIR/artifacts/atombeam-grid/dist" "$WEB_ROOT/atombeam-grid" && \
+[ -d "$INSTALL_DIR/web/atombeam-grid" ] && \
+  cp -r "$INSTALL_DIR/web/atombeam-grid" "$WEB_ROOT/atombeam-grid" && \
   ok "PCM^RTOS Grid → $WEB_ROOT/atombeam-grid"
 chown -R www-data:www-data "$WEB_ROOT" 2>/dev/null || true
 
@@ -1110,9 +1081,9 @@ Requires=postgresql.service
 
 [Service]
 Type=simple
-WorkingDirectory=$INSTALL_DIR/artifacts/api-server
+WorkingDirectory=$INSTALL_DIR/api-server
 EnvironmentFile=$INSTALL_DIR/.env.offline
-ExecStart=/usr/bin/node $INSTALL_DIR/artifacts/api-server/dist/index.js
+ExecStart=/usr/bin/node $INSTALL_DIR/api-server/dist/index.mjs
 Restart=always
 RestartSec=10
 StandardOutput=journal
@@ -1317,7 +1288,7 @@ NODE_KEY="$(cat /etc/pi-cubed/node.key)"
 EPOCH_SEQ=0
 PREV_HASH="GENESIS"
 
-crta_hash() { echo -n "\${NODE_ID}:\${1}:\${2}:\${3}" | openssl dgst -sha256 | awk '{print $2}'; }
+crta_hash() { echo -n "\\\${NODE_ID}:\${1}:\${2}:\${3}" | openssl dgst -sha256 | awk '{print $2}'; }
 
 read_sensors() {
   local cpu_temp="N/A"
@@ -1334,7 +1305,7 @@ read_sensors() {
     '{"cpu_temp_c":$t,"mem_free_kb":$mf,"mem_total_kb":$mt,"disk_free_mb":$df,"uptime_s":$up,"load_1m":$l}'
 }
 
-echo "[$(date -u +%H:%M:%S)] Pi2 Field Agent ${NODE_ID} started → ${UPSTREAM_URL}"
+echo "[$(date -u +%H:%M:%S)] Pi2 Field Agent \${NODE_ID} started → \${UPSTREAM_URL}"
 
 while true; do
   EPOCH_SEQ=$((EPOCH_SEQ + 1))
@@ -1346,7 +1317,7 @@ while true; do
     --argjson s "$SENSORS" --arg ts "$TIMESTAMP" --arg crta "$CRTA" --arg prev "$PREV_HASH" \
     '{"nodeId":$nid,"role":$role,"epochSeq":$seq,"payload":$s,"timestamp":$ts,"crtaHash":$crta,"prevCrtaHash":$prev}')"
   if curl -sf --connect-timeout 5 --max-time 10 \
-      -X POST "\${UPSTREAM_URL}/api-server/api/telemetry/ingest" \
+      -X POST "\\\${UPSTREAM_URL}/api-server/api/telemetry/ingest" \
       -H "Content-Type: application/json" -d "$PACKET" >/dev/null 2>&1; then
     PREV_HASH="$CRTA"
     echo "[$(date -u +%H:%M:%S)] epoch=\${EPOCH_SEQ} crta=\${CRTA:0:12}… → Pi1 OK"
@@ -1420,6 +1391,88 @@ echo ""
  */
 
 // (mesh agent JS lives inside the bash heredoc written to the Pi — not executed here)
+
+// ── GET /api/kojie/pi/dist-bundle — stream pre-built dist tarball ─────────────
+// Streams a .tar.gz of the built artifacts — NO TypeScript source code included.
+// The Pi downloads this and runs `npm install --omit=dev` to get arm64-native deps.
+//
+// Bundle layout:
+//   api-server/dist/          ← esbuild chunks (index.mjs + splits)
+//   api-server/package.json   ← for `npm install --omit=dev`
+//   api-server/src/data/training-packs/  ← runtime JSONL files
+//   web/guardian-qs/          ← Vite static build
+//   web/atombeam-grid/        ← Vite static build
+router.get("/kojie/pi/dist-bundle", (req: Request, res: Response) => {
+  const providedKey =
+    (req.headers["x-api-key"] as string | undefined) ||
+    (req.query["key"] as string | undefined) ||
+    "";
+  const expectedKey = process.env["KOJIE_API_KEY"] ?? "";
+  if (!expectedKey || providedKey !== expectedKey) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+
+  // Workspace root: src/routes/ → artifacts/api-server/src/routes → ../../../../
+  const workspaceRoot = path.resolve(__dirnameHub, "../../../..");
+
+  // Verify dist has been built
+  const distIndex = path.join(workspaceRoot, "artifacts/api-server/dist/index.mjs");
+  if (!fs.existsSync(distIndex)) {
+    res.status(503).json({
+      error: "dist not built — run `pnpm --filter @workspace/api-server run build` first",
+    });
+    return;
+  }
+
+  // Paths to include in the bundle (relative to workspace root)
+  const entries = [
+    "artifacts/api-server/dist",
+    "artifacts/api-server/package.json",
+    "artifacts/api-server/src/data/training-packs",
+    "artifacts/guardian-qs/dist",
+    "artifacts/atombeam-grid/dist",
+  ];
+
+  // GNU tar --transform rewrites paths before they go into the archive
+  const transforms = [
+    "s|^artifacts/api-server/dist|api-server/dist|",
+    "s|^artifacts/api-server/package.json|api-server/package.json|",
+    "s|^artifacts/api-server/src/data/training-packs|api-server/src/data/training-packs|",
+    "s|^artifacts/guardian-qs/dist|web/guardian-qs|",
+    "s|^artifacts/atombeam-grid/dist|web/atombeam-grid|",
+  ];
+
+  const args = [
+    "-czf",
+    "-",
+    "-C",
+    workspaceRoot,
+    ...transforms.flatMap((t) => ["--transform", t]),
+    ...entries,
+  ];
+
+  const proc = spawn("tar", args);
+
+  res.setHeader("Content-Type", "application/gzip");
+  res.setHeader(
+    "Content-Disposition",
+    'attachment; filename="gp-dist-bundle.tar.gz"',
+  );
+
+  proc.stdout.pipe(res);
+  proc.stderr.on("data", (d: Buffer) =>
+    console.error("[dist-bundle]", d.toString().trim()),
+  );
+  proc.on("error", (err: Error) => {
+    console.error("[dist-bundle] spawn error:", err);
+    if (!res.headersSent) res.status(500).json({ error: "tar spawn failed" });
+  });
+  proc.on("close", (code: number | null) => {
+    if (code !== 0 && code !== null)
+      console.error("[dist-bundle] tar exited with code", code);
+  });
+});
 
 // ── GET /api/kojie/training-pack/:domain — serve JSONL training data ──────────
 router.get("/kojie/training-pack/:domain", (req: Request, res: Response) => {
