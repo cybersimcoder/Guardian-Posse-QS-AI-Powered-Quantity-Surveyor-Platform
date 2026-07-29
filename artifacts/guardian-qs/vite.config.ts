@@ -67,10 +67,17 @@ export default defineConfig({
     host: "0.0.0.0",
     allowedHosts: true,
     proxy: {
+      // Replit path-based routing: /guardian-qs/* → /api-server/api/*
       "/api-server/api": {
         target: "http://localhost:8080",
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api-server/, ""),
+      },
+      // Local / offline install: BASE_PATH not set so getApiBase() returns ""
+      // and all API calls land at /api/*. Proxy them directly to the API server.
+      "/api": {
+        target: "http://localhost:8080",
+        changeOrigin: true,
       },
     },
     fs: {

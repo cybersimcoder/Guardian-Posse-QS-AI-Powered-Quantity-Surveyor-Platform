@@ -543,6 +543,13 @@ PORT=${PORT_OVERRIDE:-8080}
 # Set a strong random secret before exposing this instance to a network:
 #   echo "SESSION_SECRET=$(openssl rand -hex 32)" >> $ENV_FILE
 #
+# ── Guardian QS frontend auth (Clerk) ────────────────────────────────────────
+# Required to display the Guardian QS browser UI at http://localhost:5173.
+# Copy your publishable key from https://dashboard.clerk.com → API Keys,
+# or from your Replit project Secrets (VITE_CLERK_PUBLISHABLE_KEY).
+# Development keys (pk_test_…) work on localhost without any extra config.
+VITE_CLERK_PUBLISHABLE_KEY=
+#
 # ── gpcybersecurity.com relay credentials ─────────────────────────────────────
 # Leave blank for local-only mode. Contact kojie@guardianposse.com or visit
 # gpcybersecurity.com to obtain credentials for your node. Once set, restart

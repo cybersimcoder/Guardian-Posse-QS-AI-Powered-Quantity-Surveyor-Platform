@@ -884,6 +884,21 @@ export default function KojieHub() {
                 ))}
               </div>
               <p className="text-slate-600 text-xs">After a few seconds open <span className="font-mono text-slate-400">http://localhost:5173</span> in your browser.</p>
+
+              {/* Clerk key notice */}
+              <div className="mt-3 rounded-md border border-amber-800/40 bg-amber-950/20 p-3">
+                <p className="text-amber-300 text-xs font-bold mb-1">⚠ Before starting — add your Clerk key</p>
+                <p className="text-slate-500 text-xs mb-2">
+                  The browser UI requires a Clerk publishable key to show the login page.
+                  Open <span className="font-mono text-slate-400">.env.offline</span> in the repo root and fill in:
+                </p>
+                <p className="text-slate-300 text-xs font-mono bg-slate-950/60 rounded px-2 py-1 select-all">
+                  VITE_CLERK_PUBLISHABLE_KEY=pk_test_…
+                </p>
+                <p className="text-slate-600 text-xs mt-2">
+                  Get your key at <span className="text-slate-400">dashboard.clerk.com → API Keys</span>, or copy it from Replit Secrets. Development keys (<span className="font-mono">pk_test_…</span>) work on localhost with no extra config.
+                </p>
+              </div>
             </div>
           </div>
         </section>
