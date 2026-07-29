@@ -1092,6 +1092,160 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ── Platform Announcement ────────────────────────────────────────── */}
+        <section className="relative overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/[0.07] via-background to-emerald-500/[0.05] p-7 sm:p-10">
+          {/* ambient glow */}
+          <div aria-hidden className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-primary/[0.12] blur-[90px] pointer-events-none" />
+          <div aria-hidden className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-emerald-500/[0.10] blur-[80px] pointer-events-none" />
+
+          <div className="relative">
+            {/* badge row */}
+            <div className="flex flex-wrap items-center gap-3 mb-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary text-[10px] font-mono uppercase tracking-widest">
+                <span className="relative inline-flex w-1.5 h-1.5">
+                  <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-70" />
+                  <span className="relative w-1.5 h-1.5 rounded-full bg-primary" />
+                </span>
+                Platform Announcement · July 2026
+              </div>
+              <div className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[10px] font-mono uppercase tracking-widest">
+                Pi1 Operational
+              </div>
+              <div className="px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-400 text-[10px] font-mono uppercase tracking-widest">
+                Evidence Collection Live
+              </div>
+            </div>
+
+            {/* headline */}
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground leading-snug mb-3 max-w-3xl">
+              The Platform Is Sovereign,{" "}
+              <span className="text-primary">Verifiable, and Ready to Scale</span>
+            </h2>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-3xl mb-8">
+              Guardian Posse has reached a milestone we've been building toward for two years.
+              Pi1 is live — a full-stack AI governance platform running entirely offline on a
+              Raspberry Pi, no cloud dependency, no compromise. The Evidence Collection Suite
+              is now in production, turning every compliance action into a cryptographically
+              sealed, relay-verified, OSCAL-ready proof. The work speaks for itself.
+            </p>
+
+            {/* four pillar cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+
+              {/* Pi1 */}
+              <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.07] p-4 flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400 shrink-0">
+                    <Cpu className="w-4 h-4" />
+                  </div>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400/80">Pi1 · Sovereign Node</span>
+                </div>
+                <p className="text-sm font-bold text-emerald-200 leading-snug">
+                  Full platform. Offline. Air-gapped.
+                </p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  SpiderClaw + Ollama AI governance models running on a $35 board. UDP mesh
+                  discovery, TCP P2P sync, offline evidence queue. Pi1 is production — not a demo.
+                </p>
+                <p className="text-[9px] font-mono uppercase tracking-wider text-emerald-500/60 mt-auto pt-1">
+                  FAM-PMN · FAM-PCT · FAM-NDP · FAM-DCSA
+                </p>
+              </div>
+
+              {/* Evidence Collection */}
+              <div className="rounded-2xl border border-sky-500/25 bg-sky-500/[0.07] p-4 flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-lg bg-sky-500/15 text-sky-400 shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-sky-400/80">Evidence Suite · GP-#1448+</span>
+                </div>
+                <p className="text-sm font-bold text-sky-200 leading-snug">
+                  Every action becomes proof.
+                </p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Capture, seal, relay, and deliver compliance evidence across all 110 CMMC L2
+                  controls. OSCAL output. Relay co-signatures. Offline verifier embedded in
+                  every downloadable pack.
+                </p>
+                <p className="text-[9px] font-mono uppercase tracking-wider text-sky-500/60 mt-auto pt-1">
+                  FAM-EVC · FAM-ERB · FAM-EPK · FAM-EPS
+                </p>
+              </div>
+
+              {/* Inbound Bridges */}
+              <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] p-4 flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-lg bg-amber-500/15 text-amber-400 shrink-0">
+                    <GitBranch className="w-4 h-4" />
+                  </div>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400/80">Live Bridges · Always On</span>
+                </div>
+                <p className="text-sm font-bold text-amber-200 leading-snug">
+                  Evidence flows in from everywhere.
+                </p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  SpiderClaw CMMC Coach, CISA KEV Catalog reviews, VeriGate verifications,
+                  and pen test results all bridge automatically — fire-and-forget with
+                  offline queue so nothing is ever lost.
+                </p>
+                <p className="text-[9px] font-mono uppercase tracking-wider text-amber-500/60 mt-auto pt-1">
+                  SI.L2-3.11.1 · EVBR-CR · EVBS-CR · EVBM-CR
+                </p>
+              </div>
+
+              {/* White-label scale */}
+              <div className="rounded-2xl border border-violet-500/25 bg-violet-500/[0.07] p-4 flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-lg bg-violet-500/15 text-violet-400 shrink-0">
+                    <Layers className="w-4 h-4" />
+                  </div>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-violet-400/80">White-Label · Any Scale</span>
+                </div>
+                <p className="text-sm font-bold text-violet-200 leading-snug">
+                  Swiss Army knife. Deploys anywhere.
+                </p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Pi to data center. SaaS to air-gap. CMMC to FedRAMP to NERC CIP.
+                  Every receipt chain traces to the GP patent portfolio regardless of
+                  how or where it's deployed.
+                </p>
+                <p className="text-[9px] font-mono uppercase tracking-wider text-violet-500/60 mt-auto pt-1">
+                  GP-#1–#1492 FILED · PCM^RTOS · VERIGATE · NUCLEUS
+                </p>
+              </div>
+            </div>
+
+            {/* bottom CTA strip */}
+            <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-border/40">
+              <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider">
+                1,492 GP inventions filed · CMMC L2 · FedRAMP · NERC CIP · NIST AI RMF · Nuclear D&D
+              </p>
+              <div className="flex flex-wrap gap-2 ml-auto">
+                <a
+                  href={`${PLATFORM_URL}guardian-qs/`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-primary text-xs font-mono hover:bg-primary/20 transition-colors"
+                >
+                  <Radio className="w-3 h-3" /> Guardian QS
+                </a>
+                <a
+                  href={`${PLATFORM_URL}ai-governance-evidence/`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-mono hover:bg-sky-500/20 transition-colors"
+                >
+                  <ShieldCheck className="w-3 h-3" /> Evidence Hub
+                </a>
+                <a
+                  href="https://gpcybersecurity.com"
+                  target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono hover:bg-emerald-500/20 transition-colors"
+                >
+                  <Cpu className="w-3 h-3" /> GPCyber ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ── Stats ────────────────────────────────────────────────────────── */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {STATS.map(s => (
