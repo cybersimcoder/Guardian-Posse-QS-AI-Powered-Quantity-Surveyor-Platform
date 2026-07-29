@@ -819,6 +819,12 @@ const CLOSED_POAMS = [
 export { CMMC_L2_FAMILIES, OPEN_POAMS };
 export type { FamilyDef };
 
+// POAM notes helpers and path exported so the persistence smoke test can
+// call appendPoamNote(), then re-read with readPoamNotes() to confirm that
+// notes survive a simulated server restart (i.e. a cold read from disk).
+export { readPoamNotes, appendPoamNote, POAM_NOTES_PATH };
+export type { PoamNote, PoamNotesStore };
+
 // ── Registry sync invariants ──────────────────────────────────────────────────
 //
 // These assertions run at module load time — which means they fire on every
