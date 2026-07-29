@@ -810,6 +810,13 @@ const CLOSED_POAMS = [
   { id: "POAM-010", control: "CM.L2-3.4.2",  title: "Security Config Baseline",      closedDate: "2026-07-01", gpReceipt: "OICVL-CR" },
 ];
 
+// ── Exports for test suites ───────────────────────────────────────────────────
+// These are the canonical data sources for the /posture endpoint.
+// Smoke and drift tests import these directly so the assertions can never
+// silently diverge from what the endpoint actually serves.
+export { CMMC_L2_FAMILIES, OPEN_POAMS };
+export type { FamilyDef };
+
 // ── FAM-OIC Receipt Generator ─────────────────────────────────────────────────
 
 function buildFamOicReceipts(): Array<{ id: string; gp: string; desc: string; tag: string }> {
