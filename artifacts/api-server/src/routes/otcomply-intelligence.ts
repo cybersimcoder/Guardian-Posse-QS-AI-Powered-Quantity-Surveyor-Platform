@@ -439,7 +439,7 @@ router.post("/otcomply/intelligence/parse", async (req: Request, res: Response) 
 // ── GET /otcomply/intelligence/parsed ─────────────────────────────────────────
 
 router.get("/otcomply/intelligence/parsed", (_req: Request, res: Response) => {
-  const records = (readJson<ParsedRecord[]>(PARSED_PATH) ?? []).slice().reverse();
+  const records = readJson<ParsedRecord[]>(PARSED_PATH) ?? [];
   return res.json({
     ok:    true,
     count: records.length,
@@ -817,6 +817,63 @@ const CLOSED_POAMS = [
 export { CMMC_L2_FAMILIES, OPEN_POAMS };
 export type { FamilyDef };
 
+// ── Registry sync invariants ──────────────────────────────────────────────────
+//
+// These assertions run at module load time — which means they fire on every
+// server start AND on every `vitest` / `test:ci` run that imports this module.
+// That makes them an effective build gate: any engineer who edits CMMC_L2_FAMILIES
+// or OPEN_POAMS without keeping both in sync will see an immediate hard failure
+// before any request is ever served.
+//
+// Three invariants enforced:
+//   (A) #OPEN-POAM controls in CMMC_L2_FAMILIES === OPEN_POAMS.length
+//   (B) Σ family.met                            === total − OPEN_POAMS.length
+//   (C) Every OPEN-POAM control has a poamId ∈ OPEN_POAMS
+
+(function assertRegistrySync(): void {
+  const allControls     = CMMC_L2_FAMILIES.flatMap(f => f.controls);
+  const openPoamCtrls   = allControls.filter(c => c.status === "OPEN-POAM");
+  const total           = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.practices, 0);
+  const metSum          = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.met, 0);
+  const expectedMet     = total - openPoamCtrls.length;
+
+  // ── Invariant A ──────────────────────────────────────────────────────────────
+  if (openPoamCtrls.length !== OPEN_POAMS.length) {
+    throw new Error(
+      `[REGISTRY SYNC] OPEN_POAMS.length=${OPEN_POAMS.length} but ` +
+      `OPEN-POAM controls in CMMC_L2_FAMILIES=${openPoamCtrls.length}. ` +
+      `When adding or closing a POAM, update BOTH the control status in CMMC_L2_FAMILIES ` +
+      `AND the OPEN_POAMS / CLOSED_POAMS arrays together.`,
+    );
+  }
+
+  // ── Invariant B ──────────────────────────────────────────────────────────────
+  if (metSum !== expectedMet) {
+    throw new Error(
+      `[REGISTRY SYNC] CMMC_L2_FAMILIES met sum=${metSum} but ` +
+      `expected total(${total}) − openPoams(${openPoamCtrls.length})=${expectedMet}. ` +
+      `Update the affected family's 'met' count whenever a control status changes.`,
+    );
+  }
+
+  // ── Invariant C ──────────────────────────────────────────────────────────────
+  const openPoamIds = new Set(OPEN_POAMS.map(p => p.id));
+  for (const ctl of openPoamCtrls) {
+    if (!ctl.poamId) {
+      throw new Error(
+        `[REGISTRY SYNC] Control ${ctl.id} has status OPEN-POAM but is missing a poamId field. ` +
+        `Add a poamId that matches an entry in OPEN_POAMS.`,
+      );
+    }
+    if (!openPoamIds.has(ctl.poamId)) {
+      throw new Error(
+        `[REGISTRY SYNC] Control ${ctl.id} references poamId="${ctl.poamId}" ` +
+        `which does not exist in OPEN_POAMS. Add the POAM entry or correct the poamId.`,
+      );
+    }
+  }
+})();
+
 // ── FAM-OIC Receipt Generator ─────────────────────────────────────────────────
 
 function buildFamOicReceipts(): Array<{ id: string; gp: string; desc: string; tag: string }> {
@@ -844,9 +901,11 @@ function buildFamOicReceipts(): Array<{ id: string; gp: string; desc: string; ta
 // OICCP-CR dashboard payload — CMMC L2 posture, FAM-OIC receipts, POAM summary
 
 router.get("/posture", (_req: Request, res: Response) => {
-  const ts   = new Date().toISOString();
-  const met  = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.met, 0);          // 105
-  const total = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.practices, 0);   // 110
+  const ts = new Date().toISOString();
+  const met   = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.met, 0);
+  const total = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.practices, 0);
+
+  const metSum          = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.met, 0);
   const pct  = Math.round((met / total) * 1000) / 10;                         // 95.5
 
   const chainInput  = JSON.stringify({ met, total, pct, ts, families: CMMC_L2_FAMILIES.map(f => ({ abbrev: f.abbrev, score: f.score })) });
@@ -927,4 +986,3 @@ router.get("/control-registry", (_req: Request, res: Response) => {
 });
 
 export default router;
-
