@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'wouter';
-import { Shield, FileText, Box, Info } from 'lucide-react';
+import { Shield, FileText, Box, Info, Package } from 'lucide-react';
 
 export default function Navigation() {
   const [location] = useLocation();
@@ -7,6 +7,7 @@ export default function Navigation() {
 
   const navItems = [
     { href: `${base}`, label: 'Evidence', icon: Shield },
+    { href: `${base}packages`, label: 'Packages', icon: Package },
     { href: `${base}verticals`, label: 'Verticals', icon: FileText },
     { href: `${base}primitives`, label: 'Primitives', icon: Box },
     { href: `${base}about`, label: 'About', icon: Info },

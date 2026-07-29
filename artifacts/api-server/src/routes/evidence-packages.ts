@@ -322,13 +322,13 @@ function buildPlatformFull(auditCount: number) {
   };
 }
 
-// ── GET /api/evidence-packages — list ─────────────────────────────────────────
-router.get("/", requireAuth, (_req, res) => {
+// ── GET /api/evidence-packages — list (public — posture artifact) ─────────────
+router.get("/", (_req, res) => {
   res.json({ packages: DOMAINS });
 });
 
-// ── GET /api/evidence-packages/:domain — download ─────────────────────────────
-router.get("/:domain", requireAuth, async (req, res) => {
+// ── GET /api/evidence-packages/:domain — download (preview=1 public) ──────────
+router.get("/:domain", async (req, res) => {
   const { domain } = req.params as { domain: string };
   const preview = req.query["preview"] === "1";
 
