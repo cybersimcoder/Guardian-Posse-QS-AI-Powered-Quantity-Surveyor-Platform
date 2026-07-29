@@ -350,7 +350,7 @@ chmod +x "$MOCK_BIN/createdb"
 rm -f "$CALL_LOG"
 run_installer "D: re-run does not call createdb for existing DB"
 
-CREATEDB_CALLS="$(wc -l < "$CALL_LOG" 2>/dev/null || echo 0)"
+CREATEDB_CALLS="$(cat "$CALL_LOG" 2>/dev/null | wc -l || echo 0)"
 # Strip leading whitespace (wc output can vary).
 CREATEDB_CALLS="${CREATEDB_CALLS// /}"
 if [ "$CREATEDB_CALLS" -eq 0 ]; then
