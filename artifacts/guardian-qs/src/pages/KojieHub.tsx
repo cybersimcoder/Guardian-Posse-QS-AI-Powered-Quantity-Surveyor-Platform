@@ -835,6 +835,31 @@ export default function KojieHub() {
             <p className="text-slate-600 text-xs mt-3 text-center">
               Idempotent — safe to re-run · Supports --db-url, --port, --repair flags
             </p>
+
+            {/* ── Step 10 — Start the platform ───────────────────────────── */}
+            <div className="mt-4 rounded-lg border border-slate-700/60 bg-slate-900/50 p-4">
+              <p className="text-slate-300 text-xs font-bold mb-2 uppercase tracking-wide">Step 10 — Start the platform</p>
+              <div className="rounded-md bg-slate-950/70 border border-slate-800 px-3 py-2 mb-3">
+                <span className="text-emerald-400 font-mono text-xs">bash</span>
+                <span className="text-slate-300 font-mono text-xs"> scripts/offline/start.sh</span>
+              </div>
+              <p className="text-slate-500 text-xs mb-3">This starts <span className="text-slate-200 font-semibold">four services</span> at once:</p>
+              <div className="flex flex-col gap-2 mb-3">
+                {[
+                  { label: "API server",          url: "http://localhost:8080", desc: "handles data, relay, AI, and PCM^RTOS receipts" },
+                  { label: "Nucleus Encoder",     url: "http://localhost:7340", desc: "GCQ codec encoder with CRTA receipt chain" },
+                  { label: "Nucleus Decoder",     url: "http://localhost:7341", desc: "GCQ codec decoder with CRTA chain verification" },
+                  { label: "Guardian QS interface", url: "http://localhost:5173", desc: "the main browser UI" },
+                ].map(({ label, url, desc }) => (
+                  <div key={url} className="flex items-baseline gap-2 text-xs">
+                    <span className="text-slate-300 font-semibold w-36 flex-shrink-0">{label}</span>
+                    <span className="font-mono text-slate-400 flex-shrink-0">{url}</span>
+                    <span className="text-slate-600">— {desc}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-slate-600 text-xs">After a few seconds open <span className="font-mono text-slate-400">http://localhost:5173</span> in your browser.</p>
+            </div>
           </div>
         </section>
 
