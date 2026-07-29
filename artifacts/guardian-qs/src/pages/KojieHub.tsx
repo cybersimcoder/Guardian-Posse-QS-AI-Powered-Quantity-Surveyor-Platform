@@ -12,6 +12,7 @@ import {
   CheckCircle2, ExternalLink, Mail,
   Wifi, Globe, Lock, Activity, ChevronRight, Copy, Check,
   Send, FlaskConical, FileCode2, Layers, Network, Key, Star,
+  GitMerge, AlertTriangle, WifiOff, ArrowLeftRight,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
@@ -76,6 +77,31 @@ type SystemStatus = {
 type StatusResult = {
   upCount: number; total: number; systems: SystemStatus[];
   receipt?: { type: string; hmac: string; ts: string };
+};
+
+// ── Mesh topology types ────────────────────────────────────────────────────────
+type MeshPeer = {
+  node_id: string; label: string; crta_identity: string;
+  ip_address: string | null; mesh_port: number; status: string;
+  last_seen: string | null;
+};
+type MeshLink = {
+  node_a: string; node_b: string; kx_receipt: string;
+  status: string; established_at: string; last_active: string | null;
+};
+type MeshPartition = {
+  id: number; reporting_node: string; lost_peer: string;
+  partition_hash: string; detected_at: string; rejoined_at: string | null;
+};
+type MeshTopology = {
+  ok: boolean; meshHealthy: boolean;
+  peers: MeshPeer[]; links: MeshLink[]; partitions: MeshPartition[];
+  offlineQueue: Array<{ node_id: string; total: string }>;
+  summary: {
+    totalPeers: number; activePeers: number; activeLinks: number;
+    pendingOfflineReceipts: number; openPartitions: number;
+  };
+  receipt?: { type: string; topologyHash: string; sdReceipt: string; ts: string };
 };
 
 function SystemCard({ s }: { s: SystemStatus }) {
@@ -216,6 +242,9 @@ export default function KojieHub() {
   const [status, setStatus] = useState<StatusResult | null>(null);
   const [statusLoading, setStatusLoading] = useState(false);
 
+  const [mesh, setMesh] = useState<MeshTopology | null>(null);
+  const [meshLoading, setMeshLoading] = useState(false);
+
   const [notifyState, setNotifyState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [notifyMsg, setNotifyMsg] = useState("");
 
@@ -224,20 +253,22 @@ export default function KojieHub() {
     try {
       const r = await fetch(`${API}/api/kojie/status`);
       const d = await r.json();
-      // Only accept a well-shaped response
-      if (d && Array.isArray(d.systems)) {
-        setStatus(d);
-      }
-    } catch {
-      // silent
-    } finally {
-      setStatusLoading(false);
-    }
+      if (d && Array.isArray(d.systems)) setStatus(d);
+    } catch { /* silent */ } finally { setStatusLoading(false); }
+  }, []);
+
+  const loadMesh = useCallback(async () => {
+    setMeshLoading(true);
+    try {
+      const r = await fetch(`${API}/api/pi-mesh/topology`);
+      const d = await r.json();
+      if (d && Array.isArray(d.peers)) setMesh(d);
+    } catch { /* silent */ } finally { setMeshLoading(false); }
   }, []);
 
   useEffect(() => {
-    if (isKojie) loadStatus();
-  }, [isKojie, loadStatus]);
+    if (isKojie) { loadStatus(); loadMesh(); }
+  }, [isKojie, loadStatus, loadMesh]);
 
   const sendTestNotification = async () => {
     setNotifyState("sending");
@@ -398,6 +429,152 @@ export default function KojieHub() {
             <PiCard target="pi1" label="KOJIE Pi1 — Primary Node" />
             <PiCard target="pi2" label="KOJIE Pi2 — Secondary Node" />
           </div>
+        </section>
+
+        {/* ── Pi Sovereign Mesh Network — FAM-PMN ─────────────────────────── */}
+        <section>
+          <SectionHeader icon={GitMerge} label="Pi Sovereign Mesh — FAM-PMN · GP-#1398–#1407" color="cyan" />
+
+          {/* Mesh status bar */}
+          <div className="flex items-center justify-between mb-4">
+            {mesh && !meshLoading && (
+              <div className="flex items-center gap-3">
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${mesh.meshHealthy ? "bg-emerald-950/60 text-emerald-300 border border-emerald-700/50" : mesh.summary.totalPeers > 0 ? "bg-amber-950/60 text-amber-300 border border-amber-700/50" : "bg-slate-900/60 text-slate-400 border border-slate-700"}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${mesh.meshHealthy ? "bg-emerald-400" : mesh.summary.totalPeers > 0 ? "bg-amber-400" : "bg-slate-500"}`} />
+                  {mesh.meshHealthy ? "MESH HEALTHY" : mesh.summary.totalPeers > 0 ? "MESH DEGRADED" : "NO PEERS YET"}
+                </span>
+                <span className="text-slate-500 text-xs">{mesh.summary.activePeers} peers · {mesh.summary.activeLinks} links</span>
+                {mesh.summary.pendingOfflineReceipts > 0 && (
+                  <span className="text-amber-400 text-xs font-mono">{mesh.summary.pendingOfflineReceipts} offline receipts queued</span>
+                )}
+              </div>
+            )}
+            {!mesh && !meshLoading && <div />}
+            <button
+              onClick={loadMesh}
+              disabled={meshLoading}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/60 hover:bg-slate-700/60 text-slate-300 text-xs font-semibold transition-colors disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${meshLoading ? "animate-spin" : ""}`} />
+              Refresh Mesh
+            </button>
+          </div>
+
+          {/* Topology diagram */}
+          {(meshLoading || !mesh) ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+              {[...Array(3)].map((_, i) => <div key={i} className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 h-24 animate-pulse" />)}
+            </div>
+          ) : (
+            <div className="mb-4">
+              {/* Live topology: peers + links */}
+              {mesh.peers.length === 0 ? (
+                <div className="rounded-xl border border-slate-800 bg-slate-900/20 p-6 text-center">
+                  <WifiOff className="w-8 h-8 text-slate-600 mx-auto mb-3" />
+                  <p className="text-slate-400 text-sm font-semibold mb-1">No mesh peers registered yet</p>
+                  <p className="text-slate-600 text-xs">Install Pi1 and Pi2 using the scripts below. They will auto-discover each other via UDP broadcast on boot.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {mesh.peers.map(p => (
+                    <div key={p.node_id} className={`rounded-xl border p-4 flex flex-col gap-2 ${p.status === "active" ? "border-emerald-800/50 bg-emerald-950/10" : "border-slate-700/50 bg-slate-900/20"}`}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-200 text-sm font-bold">{p.label || p.node_id}</span>
+                        <span className={`text-xs font-mono px-1.5 py-0.5 rounded border ${p.status === "active" ? "text-emerald-400 bg-emerald-950/60 border-emerald-800" : "text-slate-500 bg-slate-900/40 border-slate-700"}`}>
+                          {p.status.toUpperCase()}
+                        </span>
+                      </div>
+                      <div className="text-slate-500 text-xs font-mono truncate">{p.node_id}</div>
+                      {p.ip_address && <div className="text-slate-600 text-xs">IP: {p.ip_address} · Port: {p.mesh_port}</div>}
+                      <div className="text-slate-700 text-xs font-mono">CRTA: {p.crta_identity?.slice(0, 16)}…</div>
+                      {p.last_seen && <div className="text-slate-600 text-xs">Last seen: {new Date(p.last_seen).toLocaleTimeString()}</div>}
+                    </div>
+                  ))}
+
+                  {/* Hub node (always present) */}
+                  <div className="rounded-xl border border-cyan-800/50 bg-cyan-950/10 p-4 flex flex-col gap-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-200 text-sm font-bold">Guardian Posse Hub</span>
+                      <span className="text-xs font-mono px-1.5 py-0.5 rounded border text-cyan-400 bg-cyan-950/60 border-cyan-800">ONLINE</span>
+                    </div>
+                    <div className="text-slate-500 text-xs font-mono">hub-server</div>
+                    <div className="text-slate-600 text-xs">Cloud relay point · PMNBR bridge target</div>
+                  </div>
+                </div>
+              )}
+
+              {/* Active links */}
+              {mesh.links.length > 0 && (
+                <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {mesh.links.map(l => (
+                    <div key={`${l.node_a}-${l.node_b}`} className={`rounded-lg border p-3 flex items-center gap-3 ${l.status === "active" ? "border-emerald-800/40 bg-emerald-950/10" : l.status === "partitioned" ? "border-rose-800/40 bg-rose-950/10" : "border-slate-700/40 bg-slate-900/20"}`}>
+                      <ArrowLeftRight className={`w-4 h-4 flex-shrink-0 ${l.status === "active" ? "text-emerald-400" : l.status === "partitioned" ? "text-rose-400" : "text-slate-500"}`} />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-slate-200 text-xs font-mono">{l.node_a} ↔ {l.node_b}</div>
+                        <div className="text-slate-600 text-xs">KX: {l.kx_receipt?.slice(0, 12)}… · {l.status}</div>
+                      </div>
+                      <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${l.status === "active" ? "text-emerald-400" : l.status === "partitioned" ? "text-rose-400" : "text-slate-500"}`}>
+                        {l.status === "active" ? "DIRECT" : l.status === "partitioned" ? "SPLIT" : l.status.toUpperCase()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Partition history */}
+              {mesh.partitions.filter(p => !p.rejoined_at).length > 0 && (
+                <div className="mt-3 rounded-xl border border-rose-800/40 bg-rose-950/10 p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <AlertTriangle className="w-4 h-4 text-rose-400" />
+                    <span className="text-rose-300 text-xs font-bold">Open Partitions (PMNPA)</span>
+                  </div>
+                  {mesh.partitions.filter(p => !p.rejoined_at).map(p => (
+                    <div key={p.id} className="text-xs text-slate-400 font-mono">
+                      {p.reporting_node} lost {p.lost_peer} · {new Date(p.detected_at).toLocaleString()}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 10-invention patent grid */}
+          <div className="rounded-xl border border-cyan-800/40 bg-cyan-950/10 p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Network className="w-4 h-4 text-cyan-400" />
+              <span className="text-cyan-300 text-sm font-bold">FAM-PMN — 10 Inventions · GP-#1398–#1407</span>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+              {[
+                { code: "PMNSD",     gp: 1398, label: "Node Discovery" },
+                { code: "PMNKX",     gp: 1399, label: "Key Exchange" },
+                { code: "PMNRG",     gp: 1400, label: "Gossip Chain" },
+                { code: "PMNOL",     gp: 1401, label: "Offline Queue" },
+                { code: "PMNBR",     gp: 1402, label: "Bridge Relay" },
+                { code: "PMNQS",     gp: 1403, label: "Quorum Gate" },
+                { code: "PMNHB",     gp: 1404, label: "Health Beacon" },
+                { code: "PMNPA",     gp: 1405, label: "Partition Alert" },
+                { code: "PMNRM",     gp: 1406, label: "Receipt Merge" },
+                { code: "PMNSD-CR",  gp: 1407, label: "Sovereignty Desc" },
+              ].map(inv => (
+                <div key={inv.code} className="rounded-lg bg-slate-900/60 border border-slate-800 p-2 text-center">
+                  <div className="text-cyan-300 font-bold text-xs leading-none">{inv.code}</div>
+                  <div className="text-slate-600 text-xs mt-0.5">GP-#{inv.gp}</div>
+                  <div className="text-slate-500 text-xs mt-0.5 leading-tight">{inv.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Mesh receipt */}
+          {mesh?.receipt && (
+            <div className="mt-3 rounded-lg bg-slate-900/60 border border-slate-800 p-3 flex items-center gap-3">
+              <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
+              <span className="font-mono text-xs text-slate-500">
+                {mesh.receipt.type} · topo:{mesh.receipt.topologyHash.slice(0, 12)}… · {mesh.receipt.ts}
+              </span>
+            </div>
+          )}
         </section>
 
         {/* ── PCM^RTOS + Nucleus Testbed ──────────────────────────────────── */}
@@ -576,16 +753,16 @@ export default function KojieHub() {
               <div className="flex items-center gap-2.5 mb-1">
                 <FileCode2 className="w-4.5 h-4.5 text-amber-400" />
                 <span className="font-bold text-sm text-amber-300">PCM Patent Chain</span>
-                <span className="font-mono text-xs px-1.5 py-0.5 rounded border text-amber-400 bg-amber-950/60 border-amber-800">GP-#1–#1397</span>
+                <span className="font-mono text-xs px-1.5 py-0.5 rounded border text-amber-400 bg-amber-950/60 border-amber-800">GP-#1–#1407</span>
               </div>
               <p className="text-slate-500 text-xs">
                 1397 inventions across 70+ families. Nucleus encoder/decoder on hot path. VeriGate compliance gate. CRTA-anchored receipts on every output.
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { label: "Patents Filed", val: "1397" },
-                  { label: "Families",      val: "70+" },
-                  { label: "Next GP-#",     val: "1398" },
+                  { label: "Patents Filed", val: "1407" },
+                  { label: "Families",      val: "71+" },
+                  { label: "Next GP-#",     val: "1408" },
                 ].map((m) => (
                   <div key={m.label} className="rounded-lg bg-slate-900/60 border border-slate-800 p-2.5 text-center">
                     <div className="text-amber-300 font-bold text-lg leading-none">{m.val}</div>
@@ -614,7 +791,7 @@ export default function KojieHub() {
                 <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
               </div>
               <p className="text-slate-500 text-xs">FAM-ADVD · 4 engines · GSCR grand score · Collusion + Readiness tabs</p>
-              <span className="text-xs font-mono text-amber-400">GP-#1378–#1397 · 20 inventions</span>
+              <span className="text-xs font-mono text-amber-400">GP-#1378–#1407 · 30 inventions</span>
             </a>
             <button onClick={() => setLoc("/compliance-hub")}
               className="rounded-xl border border-emerald-800/50 bg-emerald-950/10 hover:border-emerald-600/60 p-5 flex flex-col gap-2 text-left transition-all">

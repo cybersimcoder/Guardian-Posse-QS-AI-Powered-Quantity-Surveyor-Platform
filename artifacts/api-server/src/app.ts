@@ -353,6 +353,10 @@ const FIELD_WRITE_PATHS = new Set([
   "/api-server/api/nucleus/field/heartbeat",
   "/api-server/api/nucleus/field/receipt",
 ]);
+
+// Pi Fleet write paths — FAM-PCT + FAM-PMN nodes authenticate with KOJIE_API_KEY.
+// Pi nodes have no browser session; they carry a pre-shared Bearer token.
+const PI_WRITE_PATHS_RE = /^\/(api|api-server\/api)\/(pi-telemetry\/ingest|pi-mesh\/(announce|peer-connect|gossip|offline-queue|bridge-relay|quorum|health-beacon|partition|merge))(\/|$)?(\?.*)?$/;
 // CRM public-read paths bypass Clerk dev-browser check. Writes go through
 // Clerk so they can optionally resolve an authenticated user.
 const CRM_PUBLIC_READ_PREFIX_RE = /^\/(api|api-server\/api)\/crm\/(dashboard|pipeline|contacts|deals|activities|audit-trail)(\/\d+)?(\/|$)?(\?.*)?$/;
@@ -360,6 +364,12 @@ const CRM_PUBLIC_READ_PREFIX_RE = /^\/(api|api-server\/api)\/crm\/(dashboard|pip
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "POST" && FIELD_WRITE_PATHS.has(req.path)) {
     const apiKey = process.env.OTCOMPLY_API_KEY;
+    const bearer = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
+    if (apiKey && bearer && bearer === apiKey) return next();
+  }
+  // Pi Fleet write paths (FAM-PCT + FAM-PMN) — authenticated with KOJIE_API_KEY
+  if (req.method === "POST" && PI_WRITE_PATHS_RE.test(req.originalUrl.split("?")[0])) {
+    const apiKey = process.env.KOJIE_API_KEY;
     const bearer = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
     if (apiKey && bearer && bearer === apiKey) return next();
   }

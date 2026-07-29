@@ -138,7 +138,9 @@ router.get("/kojie/pi/script", (req: Request, res: Response) => {
   const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
   const gpBase = `${proto}://${host}`;
 
-  const nodeLabel = target === "pi1" ? "KOJIE-Pi1" : "KOJIE-Pi2";
+  const nodeLabel   = target === "pi1" ? "KOJIE-Pi1" : "KOJIE-Pi2";
+  const meshPort    = target === "pi1" ? "4446" : "4447";
+  const discoveryPort = "4445";
 
   const script = `#!/usr/bin/env bash
 # ============================================================
@@ -208,7 +210,7 @@ if command -v systemctl >/dev/null 2>&1; then
   echo "▶ Installing systemd service gp-${target}-agent..."
   sudo tee /etc/systemd/system/gp-${target}-agent.service >/dev/null <<SERVICE
 [Unit]
-Description=Guardian Posse KOJIE ${nodeLabel} Agent
+Description=Guardian Posse KOJIE ${nodeLabel} Sovereign Mesh Agent
 After=network-online.target
 Wants=network-online.target
 
@@ -221,6 +223,9 @@ Restart=on-failure
 RestartSec=10
 Environment=GP_BASE=$GP_BASE
 Environment=NODE_ID=$NODE_ID
+Environment=MESH_PORT=${meshPort}
+Environment=DISCOVERY_PORT=${discoveryPort}
+Environment=KOJIE_API_KEY=${process.env.KOJIE_API_KEY ?? ""}
 
 [Install]
 WantedBy=multi-user.target
@@ -230,37 +235,354 @@ SERVICE
   echo "  ✓ Service registered (sudo systemctl start gp-${target}-agent to launch)"
 fi
 
-# ── 7. Write a minimal heartbeat agent ──────────────────────
+# ── 7. Write sovereign mesh agent (FAM-PMN) ──────────────────
+echo "▶ Writing FAM-PMN Sovereign Mesh Agent..."
 cat > "$INSTALL_DIR/agent.js" <<'AGENT'
-const GP_BASE  = process.env.GP_BASE  || "http://localhost:8080";
-const NODE_ID  = process.env.NODE_ID  || "kojie-pi";
-const INTERVAL = 30_000;
+/**
+ * Guardian Posse™ KOJIE Pi Sovereign Mesh Agent
+ * FAM-PMN · GP-#1398–#1407 · PCM^RTOS Receipt-Chained Mesh
+ *
+ * Implements on the Pi:
+ *   PMNSD  — UDP discovery beacon on LAN (no central DNS)
+ *   PMNKX  — ECDH-style peer identity exchange over TCP
+ *   PMNRG  — Receipt-chained gossip (every relayed packet is receipted)
+ *   PMNOL  — Offline receipt accumulator (local file queue + Lamport clock)
+ *   PMNBR  — Bridge relay (this Pi proxies offline peer's queue if it has internet)
+ *   PMNPA  — Partition detection (reports lost peer to hub when internet returns)
+ *   PMNHB  — Health beacon (collective reading sent to hub)
+ */
 
+import dgram   from "node:dgram";
+import net     from "node:net";
+import http    from "node:http";
+import fs      from "node:fs";
+import crypto  from "node:crypto";
+import os      from "node:os";
+
+const GP_BASE        = process.env.GP_BASE        || "http://localhost:8080";
+const NODE_ID        = process.env.NODE_ID        || "kojie-pi";
+const MESH_PORT      = parseInt(process.env.MESH_PORT      || "4446", 10);
+const DISCOVERY_PORT = parseInt(process.env.DISCOVERY_PORT || "4445", 10);
+const HEARTBEAT_MS   = 30_000;
+const DISCOVERY_MS   = 15_000;
+const QUEUE_FILE     = "/opt/pi-cubed/offline-queue.json";
+
+// ── CRTA derivation ─────────────────────────────────────────────────────────
+function crta(...parts) {
+  return crypto.createHash("sha256").update(parts.join(":")).digest("hex");
+}
+
+// ── Lamport clock ───────────────────────────────────────────────────────────
+let lamportSeq = Date.now();
+function nextLamport() { return ++lamportSeq; }
+
+// ── CRTA identity = hash of nodeId + boot time ───────────────────────────────
+const BOOT_TIME    = new Date().toISOString();
+const CRTA_IDENTITY = crta(NODE_ID, BOOT_TIME, os.hostname());
+let prevCrtaHash    = "GENESIS";
+
+// ── In-memory peer registry ─────────────────────────────────────────────────
+const meshPeers = new Map(); // nodeId → { ip, port, crtaIdentity, lastSeen }
+
+// ── Offline queue (PMNOL) ───────────────────────────────────────────────────
+function loadQueue() {
+  try { return JSON.parse(fs.readFileSync(QUEUE_FILE, "utf8")); } catch { return []; }
+}
+function saveQueue(q) {
+  fs.mkdirSync("/opt/pi-cubed", { recursive: true });
+  fs.writeFileSync(QUEUE_FILE, JSON.stringify(q));
+}
+function enqueue(data) {
+  const q = loadQueue();
+  const seq = nextLamport();
+  const hash = crta("PMNOL", NODE_ID, String(seq), JSON.stringify(data));
+  q.push({ lamportSeq: seq, data, crtaHash: hash, ts: new Date().toISOString() });
+  saveQueue(q);
+  return { seq, hash };
+}
+function drainQueue() {
+  const q = loadQueue();
+  if (q.length === 0) return [];
+  saveQueue([]);
+  return q;
+}
+
+// ── HTTP post helper ─────────────────────────────────────────────────────────
+const KOJIE_API_KEY = process.env.KOJIE_API_KEY || "";
+async function post(path, body) {
+  const url = \`\${GP_BASE}/api-server\${path}\`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(KOJIE_API_KEY ? { "Authorization": \`Bearer \${KOJIE_API_KEY}\` } : {}),
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(8_000),
+  });
+  return res.json().catch(() => ({}));
+}
+async function get(path) {
+  const url = \`\${GP_BASE}/api-server\${path}\`;
+  const res = await fetch(url, {
+    headers: KOJIE_API_KEY ? { "Authorization": \`Bearer \${KOJIE_API_KEY}\` } : {},
+    signal: AbortSignal.timeout(8_000),
+  });
+  return res.json().catch(() => ({}));
+}
+
+// ── PMNSD: UDP discovery beacon ──────────────────────────────────────────────
+const udpSocket = dgram.createSocket("udp4");
+udpSocket.bind(DISCOVERY_PORT, () => {
+  udpSocket.setBroadcast(true);
+  console.log(\`[PMNSD] Discovery beacon listening on UDP:\${DISCOVERY_PORT}\`);
+});
+
+udpSocket.on("message", (msg, rinfo) => {
+  try {
+    const beacon = JSON.parse(msg.toString());
+    if (beacon.type === "GP_MESH_BEACON" && beacon.nodeId !== NODE_ID) {
+      const known = meshPeers.get(beacon.nodeId);
+      if (!known) {
+        console.log(\`[PMNSD] Discovered peer: \${beacon.nodeId} @ \${rinfo.address}:\${beacon.meshPort}\`);
+        meshPeers.set(beacon.nodeId, {
+          ip: rinfo.address,
+          port: beacon.meshPort || 4446,
+          crtaIdentity: beacon.crtaIdentity,
+          lastSeen: Date.now(),
+        });
+        // PMNKX: announce peer-connect to hub
+        post("/api/pi-mesh/peer-connect", {
+          nodeA: NODE_ID, nodeB: beacon.nodeId,
+          nodeACrta: CRTA_IDENTITY, nodeBCrta: beacon.crtaIdentity,
+        }).catch(() => {});
+      } else {
+        known.lastSeen = Date.now();
+        meshPeers.set(beacon.nodeId, known);
+      }
+    }
+  } catch { /* ignore malformed */ }
+});
+
+function broadcastBeacon() {
+  const beacon = JSON.stringify({
+    type: "GP_MESH_BEACON",
+    nodeId: NODE_ID,
+    crtaIdentity: CRTA_IDENTITY,
+    meshPort: MESH_PORT,
+    ts: new Date().toISOString(),
+  });
+  const buf = Buffer.from(beacon);
+  udpSocket.send(buf, 0, buf.length, DISCOVERY_PORT, "255.255.255.255", (err) => {
+    if (err) console.error("[PMNSD] Broadcast error:", err.message);
+  });
+}
+
+// ── PMNKX: TCP mesh peer server ──────────────────────────────────────────────
+const tcpServer = net.createServer((socket) => {
+  let data = "";
+  socket.on("data", (chunk) => { data += chunk; });
+  socket.on("end", () => {
+    try {
+      const msg = JSON.parse(data);
+      if (msg.type === "PMNRG") {
+        // Receipt-chained gossip from peer
+        console.log(\`[PMNRG] Gossip from \${msg.originNode}: lamport=\${msg.lamportSeq}\`);
+        post("/api/pi-mesh/gossip", {
+          forwardingNode: msg.forwardingNode,
+          originNode: msg.originNode,
+          originalReceipt: msg.originalReceipt,
+          lamportSeq: msg.lamportSeq,
+        }).catch(() => {});
+      } else if (msg.type === "PMNBR_REQUEST") {
+        // Peer is asking us to bridge their offline queue
+        console.log(\`[PMNBR] Bridge request from \${msg.nodeId}: \${msg.receipts?.length ?? 0} receipts\`);
+        post("/api/pi-mesh/bridge-relay", {
+          bridgeNode: NODE_ID,
+          offlineNode: msg.nodeId,
+          bridgedReceipts: msg.receipts ?? [],
+        }).catch(() => {});
+      }
+    } catch { /* ignore malformed */ }
+  });
+});
+
+tcpServer.listen(MESH_PORT, "0.0.0.0", () => {
+  console.log(\`[PMNKX] Mesh P2P server listening on TCP:\${MESH_PORT}\`);
+});
+
+// ── PMNRG: gossip a receipt to all known peers ───────────────────────────────
+function gossipToPeers(receipt) {
+  const msg = JSON.stringify({
+    type: "PMNRG",
+    forwardingNode: NODE_ID,
+    originNode: NODE_ID,
+    originalReceipt: receipt,
+    lamportSeq: nextLamport(),
+  });
+  for (const [peerId, peer] of meshPeers.entries()) {
+    if (Date.now() - peer.lastSeen > 120_000) continue; // skip stale peers
+    const client = net.createConnection({ host: peer.ip, port: peer.port }, () => {
+      client.write(msg);
+      client.end();
+    });
+    client.on("error", () => {
+      // peer unreachable — report partition
+      console.warn(\`[PMNPA] Peer \${peerId} unreachable\`);
+      post("/api/pi-mesh/partition", {
+        reportingNode: NODE_ID,
+        lostPeer: peerId,
+        lastKnownCrta: peer.crtaIdentity,
+      }).catch(() => {});
+    });
+    client.setTimeout(3_000, () => client.destroy());
+  }
+}
+
+// ── PMNBR: offer offline queue to bridge peer if we have internet ─────────────
+async function bridgePeerIfNeeded() {
+  const queue = loadQueue();
+  if (queue.length === 0) return;
+
+  // Try to reach hub directly first
+  try {
+    await get("/api/pi-mesh/topology");
+    // We have internet — flush our own queue
+    const flushed = drainQueue();
+    if (flushed.length > 0) {
+      await post("/api/pi-mesh/offline-queue", { nodeId: NODE_ID, receipts: flushed });
+      console.log(\`[PMNOL] Flushed \${flushed.length} offline receipts to hub\`);
+    }
+  } catch {
+    console.log(\`[PMNOL] No internet — \${queue.length} receipts queued locally\`);
+    // Try to find a bridge peer via TCP
+    for (const [peerId, peer] of meshPeers.entries()) {
+      if (Date.now() - peer.lastSeen > 120_000) continue;
+      const msg = JSON.stringify({ type: "PMNBR_REQUEST", nodeId: NODE_ID, receipts: queue });
+      const client = net.createConnection({ host: peer.ip, port: peer.port }, () => {
+        client.write(msg);
+        client.end();
+        console.log(\`[PMNBR] Sent \${queue.length} receipts to bridge peer \${peerId}\`);
+        saveQueue([]); // clear after bridging
+      });
+      client.on("error", () => {});
+      client.setTimeout(5_000, () => client.destroy());
+      break; // first reachable peer is the bridge
+    }
+  }
+}
+
+// ── PMNHB: health beacon (every 5 heartbeats) ────────────────────────────────
+let heartbeatCount = 0;
+async function sendHealthBeacon() {
+  const cpuTemp = (() => {
+    try { return parseFloat(fs.readFileSync("/sys/class/thermal/thermal_zone0/temp","utf8")) / 1000; } catch { return null; }
+  })();
+  const memInfo = (() => {
+    try {
+      const m = fs.readFileSync("/proc/meminfo","utf8");
+      const free = parseInt(m.match(/MemFree:\\s+(\\d+)/)?.[1] ?? "0");
+      return { memFreeKb: free };
+    } catch { return {}; }
+  })();
+
+  const readings = [{ nodeId: NODE_ID, crtaHash: prevCrtaHash, cpuTemp, ...memInfo }];
+  // Add any mesh peers we've heard from recently
+  for (const [peerId, peer] of meshPeers.entries()) {
+    if (Date.now() - peer.lastSeen < 60_000) {
+      readings.push({ nodeId: peerId, crtaHash: peer.crtaIdentity });
+    }
+  }
+  try {
+    await post("/api/pi-mesh/health-beacon", { readings });
+  } catch { /* offline — will retry */ }
+}
+
+// ── PMNSD: announce self to hub ───────────────────────────────────────────────
+async function announceToHub() {
+  try {
+    await post("/api/pi-mesh/announce", {
+      nodeId: NODE_ID,
+      label: \`\${NODE_ID} (FAM-PMN)\`,
+      crtaIdentity: CRTA_IDENTITY,
+      meshPort: MESH_PORT,
+    });
+    console.log(\`[PMNSD] Announced to hub: \${NODE_ID}\`);
+  } catch { /* offline */ }
+}
+
+// ── Main heartbeat loop ───────────────────────────────────────────────────────
 async function heartbeat() {
+  heartbeatCount++;
+  const seq = nextLamport();
+  const now = new Date().toISOString();
+
+  // Read sensors
+  const cpuTemp = (() => {
+    try { return parseFloat(fs.readFileSync("/sys/class/thermal/thermal_zone0/temp","utf8")) / 1000; } catch { return null; }
+  })();
+  const memFree = (() => {
+    try { const m = fs.readFileSync("/proc/meminfo","utf8"); return parseInt(m.match(/MemFree:\\s+(\\d+)/)?.[1] ?? "0"); } catch { return 0; }
+  })();
+  const uptimeS = (() => {
+    try { return parseInt(fs.readFileSync("/proc/uptime","utf8").split(" ")[0]); } catch { return 0; }
+  })();
+
+  const payload = { cpu_temp_c: cpuTemp, mem_free_kb: memFree, uptime_s: uptimeS, mesh_peers: meshPeers.size };
+  const crtaHash = crta(NODE_ID, String(seq), JSON.stringify(payload), prevCrtaHash);
+
   try {
     const r = await fetch(\`\${GP_BASE}/api-server/api/pi-telemetry/ingest\`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nodeId: NODE_ID, event: "heartbeat", source: "kojie-fleet" }),
+      body: JSON.stringify({ nodeId: NODE_ID, role: "field", epochSeq: seq, payload, prevCrtaHash }),
+      signal: AbortSignal.timeout(8_000),
     });
     const d = await r.json().catch(() => ({}));
-    console.log(\`[\${new Date().toISOString()}] heartbeat → \${r.status}\`, d.ok ?? "");
+    prevCrtaHash = d.receipt?.crtaHash ?? crtaHash;
+    console.log(\`[\${now}] heartbeat #\${heartbeatCount} → \${r.status} | crta:\${prevCrtaHash.slice(0,10)}… | peers:\${meshPeers.size}\`);
+    // PMNRG: gossip this receipt to mesh peers
+    gossipToPeers({ type: "heartbeat", nodeId: NODE_ID, crtaHash: prevCrtaHash, seq, ts: now });
   } catch (e) {
-    console.error(\`[\${new Date().toISOString()}] heartbeat fail:\`, e.message);
+    console.error(\`[\${now}] heartbeat offline — queueing (PMNOL)\`);
+    const q = enqueue({ type: "heartbeat", nodeId: NODE_ID, seq, payload, ts: now });
+    console.log(\`[PMNOL] Queued seq:\${q.seq} crta:\${q.hash.slice(0,10)}…\`);
+  }
+
+  // Every 5 heartbeats: health beacon + bridge check
+  if (heartbeatCount % 5 === 0) {
+    await sendHealthBeacon();
+    await bridgePeerIfNeeded();
   }
 }
 
+// ── Boot sequence ─────────────────────────────────────────────────────────────
+console.log("═══════════════════════════════════════════════════════");
+console.log(\`  Guardian Posse™ FAM-PMN Sovereign Mesh Agent\`);
+console.log(\`  Node      : \${NODE_ID}\`);
+console.log(\`  Identity  : \${CRTA_IDENTITY.slice(0, 24)}…\`);
+console.log(\`  Mesh P2P  : TCP:\${MESH_PORT}\`);
+console.log(\`  Discovery : UDP:\${DISCOVERY_PORT}\`);
+console.log(\`  Hub       : \${GP_BASE}\`);
+console.log("═══════════════════════════════════════════════════════");
+
+announceToHub();
+broadcastBeacon();
 heartbeat();
-setInterval(heartbeat, INTERVAL);
+setInterval(heartbeat,   HEARTBEAT_MS);
+setInterval(broadcastBeacon, DISCOVERY_MS);
 AGENT
 
+echo "  ✓ FAM-PMN mesh agent written to $INSTALL_DIR/agent.js"
+
 echo ""
-echo "  ╔════════════════════════════════════════╗"
-echo "  ║  ✓ KOJIE ${nodeLabel} install complete!   ║"
-echo "  ║                                         ║"
-echo "  ║  PCM^RTOS + Nucleus + SpiderClaw ready  ║"
-echo "  ║  Heartbeat agent: $INSTALL_DIR/agent.js ║"
-echo "  ╚════════════════════════════════════════╝"
+echo "  ╔════════════════════════════════════════════════════╗"
+echo "  ║  ✓ KOJIE ${nodeLabel} install complete!              ║"
+echo "  ║                                                    ║"
+echo "  ║  PCM^RTOS + Nucleus + SpiderClaw ready             ║"
+echo "  ║  FAM-PMN Sovereign Mesh: TCP:${meshPort} UDP:${discoveryPort} ║"
+echo "  ║  Agent: \$INSTALL_DIR/agent.js                      ║"
+echo "  ╚════════════════════════════════════════════════════╝"
 echo ""
 `;
 
