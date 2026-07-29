@@ -961,8 +961,14 @@ curl -fsSL --connect-timeout 30 --max-time 600 \
 BUNDLE_SIZE=$(du -sh /tmp/gp-bundle.tar.gz | cut -f1)
 ok "Bundle downloaded ($BUNDLE_SIZE)"
 
+step "Phase 6a — Verifying bundle integrity"
+gzip -t /tmp/gp-bundle.tar.gz 2>/dev/null \
+  || die "Bundle integrity check failed — the download was incomplete or the server returned an error instead of a tarball. Re-run the installer to retry."
+ok "Bundle is a valid gzip archive ✓"
+
 step "Phase 6b — Extracting bundle (no TypeScript source on this Pi)"
-tar xzf /tmp/gp-bundle.tar.gz -C "$INSTALL_DIR"
+tar xzf /tmp/gp-bundle.tar.gz -C "$INSTALL_DIR" \
+  || die "Bundle extraction failed — archive may be corrupt. Re-run the installer to retry."
 rm /tmp/gp-bundle.tar.gz
 ok "Bundle extracted to $INSTALL_DIR"
 echo "  Contents: api-server/dist/ + web/guardian-qs/ + web/atombeam-grid/"
@@ -1427,23 +1433,38 @@ router.get("/kojie/pi/dist-bundle", (req: Request, res: Response) => {
     return;
   }
 
-  // Paths to include in the bundle (relative to workspace root)
-  const entries = [
-    "artifacts/api-server/dist",
-    "artifacts/api-server/package.json",
-    "artifacts/api-server/src/data/training-packs",
-    "artifacts/guardian-qs/dist",
-    "artifacts/atombeam-grid/dist",
+  // Required entries — 503 if any of these are missing
+  const requiredEntries: Array<{ src: string; transform: string }> = [
+    { src: "artifacts/api-server/dist",                        transform: "s|^artifacts/api-server/dist|api-server/dist|" },
+    { src: "artifacts/api-server/package.json",                transform: "s|^artifacts/api-server/package.json|api-server/package.json|" },
+    { src: "artifacts/api-server/src/data/training-packs",     transform: "s|^artifacts/api-server/src/data/training-packs|api-server/src/data/training-packs|" },
+  ];
+  // Optional entries — included only when built; Pi still works without them
+  const optionalEntries: Array<{ src: string; transform: string }> = [
+    { src: "artifacts/guardian-qs/dist",    transform: "s|^artifacts/guardian-qs/dist|web/guardian-qs|" },
+    { src: "artifacts/atombeam-grid/dist",  transform: "s|^artifacts/atombeam-grid/dist|web/atombeam-grid|" },
   ];
 
-  // GNU tar --transform rewrites paths before they go into the archive
-  const transforms = [
-    "s|^artifacts/api-server/dist|api-server/dist|",
-    "s|^artifacts/api-server/package.json|api-server/package.json|",
-    "s|^artifacts/api-server/src/data/training-packs|api-server/src/data/training-packs|",
-    "s|^artifacts/guardian-qs/dist|web/guardian-qs|",
-    "s|^artifacts/atombeam-grid/dist|web/atombeam-grid|",
+  // Fail fast if any required path is missing — before headers are sent
+  const missingRequired = requiredEntries.filter(
+    e => !fs.existsSync(path.join(workspaceRoot, e.src))
+  );
+  if (missingRequired.length > 0) {
+    res.status(503).json({
+      error: "required build artifacts missing — run `pnpm --filter @workspace/api-server run build` first",
+      missing: missingRequired.map(e => e.src),
+    });
+    return;
+  }
+
+  // Build the final entry list: all required + optional ones that exist
+  const activeEntries = [
+    ...requiredEntries,
+    ...optionalEntries.filter(e => fs.existsSync(path.join(workspaceRoot, e.src))),
   ];
+
+  const entries   = activeEntries.map(e => e.src);
+  const transforms = activeEntries.map(e => e.transform);
 
   const args = [
     "-czf",
