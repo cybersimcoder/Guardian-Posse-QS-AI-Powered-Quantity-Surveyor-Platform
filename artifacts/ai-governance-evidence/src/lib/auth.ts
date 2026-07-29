@@ -33,13 +33,24 @@ export function clearToken(): void {
 }
 
 /** Decode the stored JWT payload without verifying the signature (client-side only). */
-export function decodeTokenPayload(token: string): { email?: string; isAdmin?: boolean } | null {
+export function decodeTokenPayload(token: string): { email?: string; isAdmin?: boolean; exp?: number } | null {
   try {
     const parts = token.split('.');
     if (parts.length !== 3) return null;
     const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-    return payload as { email?: string; isAdmin?: boolean };
+    return payload as { email?: string; isAdmin?: boolean; exp?: number };
   } catch {
     return null;
   }
+}
+
+/**
+ * Returns the number of seconds until the token expires.
+ * Returns null if the token has no exp claim.
+ * Returns a negative number if already expired.
+ */
+export function tokenSecondsUntilExpiry(token: string): number | null {
+  const payload = decodeTokenPayload(token);
+  if (!payload?.exp) return null;
+  return payload.exp - Math.floor(Date.now() / 1000);
 }

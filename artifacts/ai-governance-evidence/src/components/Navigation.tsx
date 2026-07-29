@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Shield, FileText, Box, Info, Package, LayoutDashboard, Database, LogIn, LogOut, User } from 'lucide-react';
-import { getToken, clearToken, decodeTokenPayload } from '@/lib/auth';
+import { Shield, FileText, Info, Package, LayoutDashboard, Database, LogIn, LogOut, User, AlertTriangle } from 'lucide-react';
+import { getToken, clearToken, decodeTokenPayload, tokenSecondsUntilExpiry } from '@/lib/auth';
 import SignInModal from './SignInModal';
+
+const EXPIRY_WARNING_SECONDS = 3 * 24 * 60 * 60; // 3 days
 
 export default function Navigation() {
   const [location] = useLocation();
@@ -23,6 +25,15 @@ export default function Navigation() {
   const payload = token ? decodeTokenPayload(token) : null;
   const email = payload?.email ?? null;
   const isAdmin = payload?.isAdmin ?? false;
+
+  // Compute days until expiry for the warning banner
+  const secondsUntilExpiry = token ? tokenSecondsUntilExpiry(token) : null;
+  const showExpiryWarning =
+    secondsUntilExpiry !== null &&
+    secondsUntilExpiry > 0 &&
+    secondsUntilExpiry < EXPIRY_WARNING_SECONDS;
+  const daysUntilExpiry =
+    secondsUntilExpiry !== null ? Math.ceil(secondsUntilExpiry / 86400) : null;
 
   const navItems = [
     { href: '/',          label: 'Evidence',  icon: Shield },
@@ -129,6 +140,26 @@ export default function Navigation() {
           </div>
         </div>
       </nav>
+
+      {/* Token-expiry warning banner */}
+      {showExpiryWarning && (
+        <div className="fixed top-16 left-0 right-0 z-40 flex items-center justify-center gap-2 px-4 py-2 bg-amber-500/10 border-b border-amber-500/30 text-amber-400 text-xs font-medium">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+          <span>
+            Your admin session expires in{' '}
+            <strong>
+              {daysUntilExpiry === 1 ? '1 day' : `${daysUntilExpiry} days`}
+            </strong>
+            . Sign in again to stay authenticated.
+          </span>
+          <button
+            onClick={() => setModalOpen(true)}
+            className="ml-2 underline underline-offset-2 hover:text-amber-300 transition-colors"
+          >
+            Re-authenticate
+          </button>
+        </div>
+      )}
 
       <SignInModal open={modalOpen} onClose={() => { setModalOpen(false); syncToken(); }} />
     </>
