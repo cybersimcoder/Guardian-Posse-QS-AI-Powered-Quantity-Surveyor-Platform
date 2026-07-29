@@ -201,7 +201,7 @@ git clone <the URL you copied>
 ```
 
 For example, it would look something like:
-`git clone https://github.com/guardian-posse/guardian-qs`
+`git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`
 
 Press Return. You'll see lines of text as the download happens. When it
 finishes, Terminal shows the prompt again.

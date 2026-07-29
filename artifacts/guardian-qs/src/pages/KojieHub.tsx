@@ -830,7 +830,7 @@ export default function KojieHub() {
               </p>
               <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
                 <p className="text-slate-600 text-xs font-mono mb-1"># clone once — all scripts live inside it:</p>
-                <p className="text-slate-300 text-xs font-mono break-all select-all">git clone https://github.com/guardian-posse/guardian-qs</p>
+                <p className="text-slate-300 text-xs font-mono break-all select-all">git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform</p>
                 <p className="text-slate-300 text-xs font-mono mt-1 select-all">cd guardian-qs</p>
               </div>
             </div>
