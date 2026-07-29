@@ -1098,4 +1098,424 @@ router.get("/control-registry", (_req: Request, res: Response) => {
   });
 });
 
+// ═══════════════════════════════════════════════════════════════════════════════
+// FAM-EVC — Evidence Collection Chain  (GP-#1448–#1457)
+//
+// EVCC-CR (#1448) — Evidence Capture Confirm Receipt
+//   POST /otcomply/intelligence/evidence/capture
+//
+// EVFD-CR (#1449) — Evidence Feed Receipt
+//   GET  /otcomply/intelligence/evidence/feed
+//
+// EVHL-CR (#1450) — Evidence Health Ledger Receipt
+//   GET  /otcomply/intelligence/evidence/health
+//
+// EVGP-CR (#1451) — Evidence Gap Patrol Receipt
+//   GET  /otcomply/intelligence/evidence/gaps
+//
+// EVSS-CR (#1452) — Evidence Snapshot Receipt
+//   POST /otcomply/intelligence/evidence/snapshot
+//
+// EVPK-CR (#1453) — Evidence Pack Receipt
+//   GET  /otcomply/intelligence/evidence/pack
+//
+// EVSF-CR (#1454) — Evidence Search & Filter Receipt
+//   GET  /otcomply/intelligence/evidence/search
+//
+// EVTL-CR (#1455) — Evidence Timeline Receipt
+//   GET  /otcomply/intelligence/evidence/timeline/:controlId
+//
+// EVDS-CR (#1456) — Evidence Display Standard Receipt
+//   GET  /otcomply/intelligence/evidence/display-spec
+//
+// EVCR-SD (#1457) — Evidence Collection Chain Standard Declaration
+//   GET  /otcomply/intelligence/evidence/chain-declaration
+// ═══════════════════════════════════════════════════════════════════════════════
+
+const EVIDENCE_PATH    = path.join(STATE_DIR, "evidence-captures.json");
+const SNAPSHOTS_PATH   = path.join(STATE_DIR, "evidence-snapshots.json");
+
+let evccPrevTag = "genesis";
+let evssPrevTag = "genesis";
+(function loadEvState() {
+  const caps = readJson<EvidenceCapture[]>(EVIDENCE_PATH);
+  if (caps?.length) evccPrevTag = caps[caps.length - 1].evccTag;
+  const snaps = readJson<EvidenceSnapshot[]>(SNAPSHOTS_PATH);
+  if (snaps?.length) evssPrevTag = snaps[snaps.length - 1].evssTag;
+})();
+
+type ArtifactType = "note" | "screenshot" | "log" | "config" | "procedure" | "test-result" | "policy";
+
+interface EvidenceCapture {
+  id:            string;
+  controlId:     string;
+  controlTitle:  string;
+  family:        string;
+  artifact:      string;
+  artifactType:  ArtifactType;
+  author:        string;
+  note:          string;
+  ts:            string;
+  gpReceipt:     string;
+  hash:          string;
+  evccTag:       string;
+  prevEvccTag:   string;
+}
+
+interface EvidenceSnapshot {
+  snapshotId:   string;
+  ts:           string;
+  captureCount: number;
+  controlsCovered: number;
+  healthPct:    number;
+  evssTag:      string;
+  prevEvssTag:  string;
+}
+
+function readCaptures(): EvidenceCapture[] {
+  return readJson<EvidenceCapture[]>(EVIDENCE_PATH) ?? [];
+}
+
+function writeCaptures(caps: EvidenceCapture[]): void {
+  writeJson(EVIDENCE_PATH, caps.slice(-2000));
+}
+
+/** Compute the family abbreviation from a CMMC control ID like "AC.L2-3.1.1" */
+function controlFamily(controlId: string): string {
+  return controlId.split(".")[0] ?? "XX";
+}
+
+/** All 110 unique control IDs from the registry */
+function allControlIds(): Set<string> {
+  const ids = new Set<string>();
+  for (const f of CMMC_L2_FAMILIES) for (const c of f.controls) ids.add(c.id);
+  return ids;
+}
+
+/** Health: fraction of the 110 controls that have at least one capture in the last 90 days */
+function computeHealth(caps: EvidenceCapture[]): {
+  controlsCovered: number; total: number; percent: number;
+  familyHealth: { abbrev: string; covered: number; total: number }[];
+} {
+  const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
+  const recentIds = new Set(caps.filter(c => new Date(c.ts).getTime() > cutoff).map(c => c.controlId));
+
+  const familyHealth = CMMC_L2_FAMILIES.map(f => ({
+    abbrev:  f.abbrev,
+    covered: f.controls.filter(c => recentIds.has(c.id)).length,
+    total:   f.controls.length,
+  }));
+
+  const total = CMMC_L2_FAMILIES.reduce((a, f) => a + f.controls.length, 0);
+  const covered = familyHealth.reduce((a, fh) => a + fh.covered, 0);
+  return { controlsCovered: covered, total, percent: Math.round((covered / total) * 100), familyHealth };
+}
+
+// ── POST /evidence/capture  (EVCC-CR, GP-#1448) ───────────────────────────────
+
+router.post("/evidence/capture", requireAuth, requireAdmin, (req: Request, res: Response) => {
+  const { controlId, artifact, artifactType, author, note } = req.body as {
+    controlId?:    string;
+    artifact?:     string;
+    artifactType?: string;
+    author?:       string;
+    note?:         string;
+  };
+
+  if (!controlId?.trim()) return res.status(400).json({ ok: false, error: "controlId required" });
+  if (!artifact?.trim())  return res.status(400).json({ ok: false, error: "artifact required" });
+  if (!author?.trim())    return res.status(400).json({ ok: false, error: "author required" });
+
+  const VALID_TYPES: ArtifactType[] = ["note","screenshot","log","config","procedure","test-result","policy"];
+  const atype: ArtifactType = VALID_TYPES.includes(artifactType as ArtifactType)
+    ? (artifactType as ArtifactType) : "note";
+
+  // Look up control metadata
+  let controlTitle = controlId.trim();
+  let family = controlFamily(controlId.trim());
+  for (const f of CMMC_L2_FAMILIES) {
+    const ctrl = f.controls.find(c => c.id === controlId.trim());
+    if (ctrl) { controlTitle = ctrl.title; family = f.abbrev; break; }
+  }
+
+  const ts    = new Date().toISOString();
+  const id    = crypto.randomUUID();
+  const hash  = sha256hex(`${controlId}|${artifact}|${author}|${ts}|${id}`);
+  const evccTag = hmacHex(
+    sha256hex(`evc:evcc:${os.hostname()}`),
+    JSON.stringify({ id, controlId, hash, prevEvccTag: evccPrevTag, ts }),
+  );
+
+  const cap: EvidenceCapture = {
+    id, controlId: controlId.trim(), controlTitle, family,
+    artifact: artifact.trim(), artifactType: atype,
+    author: author.trim(), note: (note ?? "").trim(),
+    ts, gpReceipt: "EVCC-CR", hash, evccTag, prevEvccTag: evccPrevTag,
+  };
+
+  const all = readCaptures();
+  all.push(cap);
+  writeCaptures(all);
+  evccPrevTag = evccTag;
+
+  return res.status(201).json({
+    ok:   true,
+    capture: cap,
+    receipt: { id: "EVCC-CR", gp: "GP-#1448", tag: evccTag, prev: cap.prevEvccTag },
+    invention: "FAM-EVC · GP-#1448 · EVCC-CR Evidence Capture Confirm Receipt",
+  });
+});
+
+// ── GET /evidence/feed  (EVFD-CR, GP-#1449) ───────────────────────────────────
+
+router.get("/evidence/feed", (_req: Request, res: Response) => {
+  const caps   = readCaptures();
+  const recent = caps.slice().reverse().slice(0, 50);
+  const ts     = new Date().toISOString();
+  const tag    = hmacHex(
+    sha256hex(`evc:evfd:${os.hostname()}`),
+    JSON.stringify({ count: recent.length, total: caps.length, ts }),
+  );
+  return res.json({
+    ok: true, total: caps.length, feed: recent,
+    receipt: { id: "EVFD-CR", gp: "GP-#1449", tag },
+    invention: "FAM-EVC · GP-#1449 · EVFD-CR Evidence Feed Receipt",
+  });
+});
+
+// ── GET /evidence/health  (EVHL-CR, GP-#1450) ────────────────────────────────
+
+router.get("/evidence/health", (_req: Request, res: Response) => {
+  const caps   = readCaptures();
+  const health = computeHealth(caps);
+  const ts     = new Date().toISOString();
+  const tag    = hmacHex(
+    sha256hex(`evc:evhl:${os.hostname()}`),
+    JSON.stringify({ ...health, ts }),
+  );
+  return res.json({
+    ok: true, ...health, ts,
+    receipt: { id: "EVHL-CR", gp: "GP-#1450", tag },
+    invention: "FAM-EVC · GP-#1450 · EVHL-CR Evidence Health Ledger Receipt",
+  });
+});
+
+// ── GET /evidence/gaps  (EVGP-CR, GP-#1451) ──────────────────────────────────
+
+router.get("/evidence/gaps", (_req: Request, res: Response) => {
+  const caps   = readCaptures();
+  const DAYS   = 30;
+  const cutoff = Date.now() - DAYS * 24 * 60 * 60 * 1000;
+
+  // Most recent capture ts per control
+  const lastCap: Record<string, number> = {};
+  for (const c of caps) {
+    const t = new Date(c.ts).getTime();
+    if (!lastCap[c.controlId] || t > lastCap[c.controlId]) lastCap[c.controlId] = t;
+  }
+
+  const gaps = CMMC_L2_FAMILIES.flatMap(f =>
+    f.controls
+      .filter(c => !lastCap[c.id] || lastCap[c.id] < cutoff)
+      .map(c => ({
+        controlId:    c.id,
+        controlTitle: c.title,
+        family:       f.abbrev,
+        status:       c.status,
+        daysSince:    lastCap[c.id]
+          ? Math.floor((Date.now() - lastCap[c.id]) / 86_400_000)
+          : null,
+      }))
+  ).sort((a, b) => {
+    // Never-captured first, then most stale
+    if (a.daysSince === null && b.daysSince !== null) return -1;
+    if (a.daysSince !== null && b.daysSince === null) return 1;
+    return (b.daysSince ?? 9999) - (a.daysSince ?? 9999);
+  });
+
+  const ts  = new Date().toISOString();
+  const tag = hmacHex(
+    sha256hex(`evc:evgp:${os.hostname()}`),
+    JSON.stringify({ gapCount: gaps.length, threshold: DAYS, ts }),
+  );
+  return res.json({
+    ok: true, gapCount: gaps.length, thresholdDays: DAYS, gaps, ts,
+    receipt: { id: "EVGP-CR", gp: "GP-#1451", tag },
+    invention: "FAM-EVC · GP-#1451 · EVGP-CR Evidence Gap Patrol Receipt",
+  });
+});
+
+// ── POST /evidence/snapshot  (EVSS-CR, GP-#1452) ─────────────────────────────
+
+router.post("/evidence/snapshot", requireAuth, requireAdmin, (_req: Request, res: Response) => {
+  const caps     = readCaptures();
+  const health   = computeHealth(caps);
+  const ts       = new Date().toISOString();
+  const snapshotId = crypto.randomUUID();
+  const evssTag  = hmacHex(
+    sha256hex(`evc:evss:${os.hostname()}`),
+    JSON.stringify({ snapshotId, ...health, captureCount: caps.length, prevEvssTag: evssPrevTag, ts }),
+  );
+  const snap: EvidenceSnapshot = {
+    snapshotId, ts, captureCount: caps.length,
+    controlsCovered: health.controlsCovered, healthPct: health.percent,
+    evssTag, prevEvssTag: evssPrevTag,
+  };
+  const all = (readJson<EvidenceSnapshot[]>(SNAPSHOTS_PATH) ?? []);
+  all.push(snap);
+  writeJson(SNAPSHOTS_PATH, all.slice(-200));
+  evssPrevTag = evssTag;
+
+  return res.json({
+    ok: true, snapshot: snap,
+    receipt: { id: "EVSS-CR", gp: "GP-#1452", tag: evssTag },
+    invention: "FAM-EVC · GP-#1452 · EVSS-CR Evidence Snapshot Receipt",
+  });
+});
+
+// ── GET /evidence/pack  (EVPK-CR, GP-#1453) ──────────────────────────────────
+
+router.get("/evidence/pack", requireAuth, requireAdmin, (_req: Request, res: Response) => {
+  const caps   = readCaptures();
+  const snaps  = readJson<EvidenceSnapshot[]>(SNAPSHOTS_PATH) ?? [];
+  const health = computeHealth(caps);
+  const ts     = new Date().toISOString();
+
+  const manifest = {
+    packVersion:  "EVPK-v1.0",
+    generatedAt:  ts,
+    framework:    "CMMC Level 2 — NIST SP 800-171 Rev 2",
+    captureCount: caps.length,
+    health,
+    snapshots:    snaps.slice(-10),
+    captures:     caps,
+    inventions: [
+      "EVCC-CR GP-#1448","EVFD-CR GP-#1449","EVHL-CR GP-#1450",
+      "EVGP-CR GP-#1451","EVSS-CR GP-#1452","EVPK-CR GP-#1453",
+      "EVSF-CR GP-#1454","EVTL-CR GP-#1455","EVDS-CR GP-#1456","EVCR-SD GP-#1457",
+    ],
+    packHash: sha256hex(JSON.stringify(caps) + ts),
+  };
+
+  const tag = hmacHex(
+    sha256hex(`evc:evpk:${os.hostname()}`),
+    JSON.stringify({ packHash: manifest.packHash, captureCount: caps.length, ts }),
+  );
+
+  res.setHeader("Content-Type", "application/json");
+  res.setHeader("Content-Disposition", `attachment; filename="evidence-pack-${ts.slice(0,10)}.json"`);
+  return res.json({ ...manifest, receipt: { id: "EVPK-CR", gp: "GP-#1453", tag } });
+});
+
+// ── GET /evidence/search  (EVSF-CR, GP-#1454) ────────────────────────────────
+
+router.get("/evidence/search", (req: Request, res: Response) => {
+  const { q, family, type, limit } = req.query as Record<string, string | undefined>;
+
+  let results = readCaptures();
+  if (q?.trim()) {
+    const lq = q.trim().toLowerCase();
+    results = results.filter(c =>
+      c.controlId.toLowerCase().includes(lq) ||
+      c.controlTitle.toLowerCase().includes(lq) ||
+      c.artifact.toLowerCase().includes(lq) ||
+      c.author.toLowerCase().includes(lq) ||
+      c.note.toLowerCase().includes(lq),
+    );
+  }
+  if (family?.trim()) results = results.filter(c => c.family === family.trim().toUpperCase());
+  if (type?.trim())   results = results.filter(c => c.artifactType === type.trim());
+
+  const n       = Math.min(200, Math.max(1, parseInt(limit ?? "50", 10) || 50));
+  const page    = results.slice().reverse().slice(0, n);
+  const ts      = new Date().toISOString();
+  const tag     = hmacHex(
+    sha256hex(`evc:evsf:${os.hostname()}`),
+    JSON.stringify({ q, family, type, resultCount: page.length, ts }),
+  );
+  return res.json({
+    ok: true, total: results.length, returned: page.length, results: page,
+    receipt: { id: "EVSF-CR", gp: "GP-#1454", tag },
+    invention: "FAM-EVC · GP-#1454 · EVSF-CR Evidence Search & Filter Receipt",
+  });
+});
+
+// ── GET /evidence/timeline/:controlId  (EVTL-CR, GP-#1455) ───────────────────
+
+router.get("/evidence/timeline/:controlId", (req: Request, res: Response) => {
+  const { controlId } = req.params;
+  const caps   = readCaptures().filter(c => c.controlId === controlId);
+  const sorted = caps.sort((a, b) => a.ts.localeCompare(b.ts));
+  const ts     = new Date().toISOString();
+  const tag    = hmacHex(
+    sha256hex(`evc:evtl:${os.hostname()}`),
+    JSON.stringify({ controlId, count: sorted.length, ts }),
+  );
+  return res.json({
+    ok: true, controlId, count: sorted.length, timeline: sorted,
+    receipt: { id: "EVTL-CR", gp: "GP-#1455", tag },
+    invention: "FAM-EVC · GP-#1455 · EVTL-CR Evidence Timeline Receipt",
+  });
+});
+
+// ── GET /evidence/display-spec  (EVDS-CR, GP-#1456) ──────────────────────────
+
+router.get("/evidence/display-spec", (_req: Request, res: Response) => {
+  return res.json({
+    ok: true,
+    spec: {
+      version:    "EVDS-v1.0",
+      healthRing: { colors: { healthy: "#22c55e", partial: "#f59e0b", critical: "#ef4444" }, thresholds: { healthy: 70, partial: 30 } },
+      feedItem:   { fields: ["controlId","family","artifactType","author","ts","hash"], hashDisplay: "first-8-chars" },
+      gapItem:    { fields: ["controlId","controlTitle","family","status","daysSince"], sortBy: "daysSince-desc-nullsFirst" },
+      artifactTypes: ["note","screenshot","log","config","procedure","test-result","policy"],
+      familyColors: {
+        AC:"#6366f1",AU:"#8b5cf6",AT:"#a78bfa",CM:"#3b82f6",CA:"#0ea5e9",
+        IA:"#14b8a6",IR:"#22c55e",MA:"#84cc16",MP:"#eab308",PE:"#f97316",
+        PS:"#ef4444",RA:"#ec4899",SC:"#f43f5e",SI:"#06b6d4",
+      },
+    },
+    receipt: { id: "EVDS-CR", gp: "GP-#1456" },
+    invention: "FAM-EVC · GP-#1456 · EVDS-CR Evidence Display Standard Receipt",
+  });
+});
+
+// ── GET /evidence/chain-declaration  (EVCR-SD, GP-#1457) ─────────────────────
+
+router.get("/evidence/chain-declaration", (_req: Request, res: Response) => {
+  const caps  = readCaptures();
+  const snaps = readJson<EvidenceSnapshot[]>(SNAPSHOTS_PATH) ?? [];
+  const ts    = new Date().toISOString();
+  const tag   = hmacHex(
+    sha256hex(`evc:evcr-sd:${os.hostname()}`),
+    JSON.stringify({
+      family: "FAM-EVC", gpRange: "GP-#1448–#1457", captureCount: caps.length,
+      snapshotCount: snaps.length, nextFree: "GP-#1458", ts,
+    }),
+  );
+  return res.json({
+    ok:           true,
+    chainName:    "FAM-EVC — Evidence Collection Chain",
+    gpRange:      "GP-#1448–#1457",
+    nextFree:     "GP-#1458",
+    captureCount: caps.length,
+    snapshotCount: snaps.length,
+    inventions: [
+      { id: "EVCC-CR", gp: "GP-#1448", name: "Evidence Capture Confirm Receipt" },
+      { id: "EVFD-CR", gp: "GP-#1449", name: "Evidence Feed Receipt" },
+      { id: "EVHL-CR", gp: "GP-#1450", name: "Evidence Health Ledger Receipt" },
+      { id: "EVGP-CR", gp: "GP-#1451", name: "Evidence Gap Patrol Receipt" },
+      { id: "EVSS-CR", gp: "GP-#1452", name: "Evidence Snapshot Receipt" },
+      { id: "EVPK-CR", gp: "GP-#1453", name: "Evidence Pack Receipt" },
+      { id: "EVSF-CR", gp: "GP-#1454", name: "Evidence Search & Filter Receipt" },
+      { id: "EVTL-CR", gp: "GP-#1455", name: "Evidence Timeline Receipt" },
+      { id: "EVDS-CR", gp: "GP-#1456", name: "Evidence Display Standard Receipt" },
+      { id: "EVCR-SD", gp: "GP-#1457", name: "Evidence Collection Chain Standard Declaration" },
+    ],
+    receipt: { id: "EVCR-SD", gp: "GP-#1457", tag },
+    invention: "FAM-EVC · GP-#1457 · EVCR-SD Evidence Collection Chain Standard Declaration",
+  });
+});
+
 export default router;
+
