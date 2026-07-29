@@ -822,19 +822,38 @@ export default function KojieHub() {
               Ollama runs local AI inference, Nucleus encoder/decoder runs alongside the API server. Every capability you see in this Hub,
               fully air-gapped. Tested on Ubuntu 22.04 LTS, macOS 13+, Raspberry Pi OS.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+            {/* Step 0 — clone repo */}
+            <div className="mb-3">
+              <p className="text-slate-400 text-xs font-bold mb-1.5">
+                <span className="text-slate-600 mr-2">Step 0</span> Get the repo
+              </p>
               <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
-                <p className="text-slate-500 text-xs font-mono mb-1.5"># Linux / macOS full stack:</p>
-                <p className="text-slate-300 text-xs font-mono break-all select-all">bash scripts/offline/install.sh</p>
-              </div>
-              <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
-                <p className="text-slate-500 text-xs font-mono mb-1.5"># Windows full stack (PowerShell Admin):</p>
-                <p className="text-slate-300 text-xs font-mono break-all select-all">.\scripts\install-windows.ps1</p>
+                <p className="text-slate-600 text-xs font-mono mb-1"># clone once — all scripts live inside it:</p>
+                <p className="text-slate-300 text-xs font-mono break-all select-all">git clone https://github.com/guardian-posse/guardian-qs</p>
+                <p className="text-slate-300 text-xs font-mono mt-1 select-all">cd guardian-qs</p>
               </div>
             </div>
-            <p className="text-slate-600 text-xs mt-3 text-center">
-              Idempotent — safe to re-run · Supports --db-url, --port, --repair flags
-            </p>
+
+            {/* Step 1 — install */}
+            <div className="mb-3">
+              <p className="text-slate-400 text-xs font-bold mb-1.5">
+                <span className="text-slate-600 mr-2">Step 1</span> Install dependencies &amp; configure
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+                  <p className="text-slate-500 text-xs font-mono mb-1.5"># Linux / macOS:</p>
+                  <p className="text-slate-300 text-xs font-mono break-all select-all">bash scripts/offline/install.sh</p>
+                </div>
+                <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+                  <p className="text-slate-500 text-xs font-mono mb-1.5"># Windows (PowerShell Admin):</p>
+                  <p className="text-slate-300 text-xs font-mono break-all select-all">.\scripts\install-windows.ps1</p>
+                </div>
+              </div>
+              <p className="text-slate-600 text-xs mt-2 text-center">
+                Idempotent — safe to re-run · Supports --db-url, --port, --repair flags
+              </p>
+            </div>
 
             {/* ── Step 10 — Start the platform ───────────────────────────── */}
             <div className="mt-4 rounded-lg border border-slate-700/60 bg-slate-900/50 p-4">
