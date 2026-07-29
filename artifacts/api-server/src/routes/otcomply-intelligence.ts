@@ -933,11 +933,15 @@ router.get("/posture", (_req: Request, res: Response) => {
     poams: {
       open: ((): typeof OPEN_POAMS => {
         const notes = readPoamNotes();
+        const now   = Date.now();
         return OPEN_POAMS.map(p => {
           const poamNotes       = notes[p.id] ?? [];
           const lastNote        = poamNotes[poamNotes.length - 1];
           const percentComplete = lastNote?.percentComplete ?? 0;
-          return { ...p, notes: poamNotes, percentComplete } as any;
+          const staleDays: number | null = lastNote
+            ? Math.floor((now - new Date(lastNote.ts).getTime()) / (1000 * 60 * 60 * 24))
+            : null;
+          return { ...p, notes: poamNotes, percentComplete, staleDays } as any;
         });
       })(),
       closedCount: CLOSED_POAMS.length,
@@ -984,12 +988,17 @@ function appendPoamNote(poamId: string, note: PoamNote): void {
 router.get("/poams", (_req: Request, res: Response) => {
   const ts    = new Date().toISOString();
   const notes = readPoamNotes();
+  const now   = Date.now();
 
   const openWithNotes = OPEN_POAMS.map(p => {
     const poamNotes    = notes[p.id] ?? [];
     const lastNote     = poamNotes[poamNotes.length - 1];
     const percentComplete = lastNote?.percentComplete ?? 0;
-    return { ...p, notes: poamNotes, percentComplete };
+    // staleDays: days since last note, or null if no notes exist
+    const staleDays: number | null = lastNote
+      ? Math.floor((now - new Date(lastNote.ts).getTime()) / (1000 * 60 * 60 * 24))
+      : null;
+    return { ...p, notes: poamNotes, percentComplete, staleDays };
   });
 
   return res.json({

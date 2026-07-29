@@ -42,6 +42,7 @@ interface OpenPoam {
   gpReceipt: string;
   notes: PoamNote[];
   percentComplete: number;
+  staleDays: number | null;
 }
 
 interface OicReceipt {
@@ -136,6 +137,31 @@ function PriorityBadge({ p }: { p: string }) {
     ? 'bg-yellow-900/40 text-yellow-400 border border-yellow-700/30'
     : 'bg-blue-900/40 text-blue-400 border border-blue-700/30';
   return <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${cls}`}>{p}</span>;
+}
+
+function StaleBadge({ poam }: { poam: OpenPoam }) {
+  const now        = new Date();
+  const due        = new Date(poam.dueDate);
+  const isPastDue  = due < now;
+  const daysUntilDue = Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  const isStale    = poam.staleDays === null || poam.staleDays >= 30;
+  const withinWindow = daysUntilDue <= 60;
+
+  if (isPastDue) {
+    return (
+      <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-red-900/40 text-red-400 border border-red-700/30 whitespace-nowrap">
+        <AlertTriangle className="w-2.5 h-2.5" /> Past due
+      </span>
+    );
+  }
+  if (isStale && withinWindow) {
+    return (
+      <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-yellow-900/40 text-yellow-400 border border-yellow-700/30 whitespace-nowrap">
+        <Clock className="w-2.5 h-2.5" /> Stale — no update in 30d
+      </span>
+    );
+  }
+  return null;
 }
 
 function PercentBar({ pct }: { pct: number }) {
@@ -360,7 +386,12 @@ export default function Dashboard() {
                             <td className="py-3 px-4 font-mono text-xs text-foreground">{poam.control}</td>
                             <td className="py-3 px-4 text-xs text-muted-foreground hidden sm:table-cell">{poam.title}</td>
                             <td className="py-3 px-4"><PriorityBadge p={poam.priority} /></td>
-                            <td className="py-3 px-4 text-xs text-muted-foreground font-mono hidden md:table-cell">{poam.dueDate}</td>
+                            <td className="py-3 px-4 hidden md:table-cell">
+                              <div className="flex flex-col gap-1">
+                                <span className="text-xs text-muted-foreground font-mono">{poam.dueDate}</span>
+                                <StaleBadge poam={poam} />
+                              </div>
+                            </td>
                             <td className="py-3 px-4 hidden lg:table-cell">
                               <PercentBar pct={poam.percentComplete} />
                             </td>
@@ -381,6 +412,13 @@ export default function Dashboard() {
                                       <div className="text-xs text-muted-foreground bg-card border border-border/40 rounded p-3">
                                         <span className="font-mono text-primary/70 uppercase tracking-wider text-[10px]">Remediation Plan · </span>
                                         {(poam as any).remediation ?? '—'}
+                                      </div>
+
+                                      {/* Due date + staleness badge (md: column hidden on small screens) */}
+                                      <div className="flex items-center gap-3 md:hidden">
+                                        <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Due</span>
+                                        <span className="text-xs font-mono text-muted-foreground">{poam.dueDate}</span>
+                                        <StaleBadge poam={poam} />
                                       </div>
 
                                       {/* Progress bar (lg visible here on mobile) */}
