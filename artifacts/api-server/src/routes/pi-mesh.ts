@@ -635,14 +635,14 @@ router.get("/pi-mesh/topology", async (_req: Request, res: Response) => {
     const queued  = queueRes.rows;
     const partitions = partitionsRes.rows;
 
-    const activeLinks = links.filter(l => l.status === "active").length;
-    const offlinePeers = peers.filter(p => p.status !== "active").length;
+    const activeLinks = links.filter((l: {status: string}) => l.status === "active").length;
+    const offlinePeers = peers.filter((p: {status: string}) => p.status !== "active").length;
     const meshHealthy  = peers.length > 0 && offlinePeers === 0 && activeLinks >= Math.max(0, peers.length - 1);
 
     // Generate sovereignty descriptor receipt
     const topologyHash = deriveCrta([
-      ...peers.map(p => p.node_id + p.status),
-      ...links.map(l => l.node_a + l.node_b + l.status),
+      ...peers.map((p: {node_id: string; status: string}) => p.node_id + p.status),
+      ...links.map((l: {node_a: string; node_b: string; status: string}) => l.node_a + l.node_b + l.status),
     ]);
     const sdReceipt = deriveCrta(["PMNSD-CR", topologyHash, now.toISOString()]);
 
@@ -655,10 +655,10 @@ router.get("/pi-mesh/topology", async (_req: Request, res: Response) => {
       partitions,
       summary: {
         totalPeers: peers.length,
-        activePeers: peers.filter(p => p.status === "active").length,
+        activePeers: peers.filter((p: {status: string}) => p.status === "active").length,
         activeLinks,
-        pendingOfflineReceipts: queued.reduce((s, q) => s + Number(q.total), 0),
-        openPartitions: partitions.filter(p => !p.rejoined_at).length,
+        pendingOfflineReceipts: queued.reduce((s: number, q: {total: unknown}) => s + Number(q.total), 0),
+        openPartitions: partitions.filter((p: {rejoined_at: unknown}) => !p.rejoined_at).length,
       },
       receipt: {
         type: "PMNSD-CR",

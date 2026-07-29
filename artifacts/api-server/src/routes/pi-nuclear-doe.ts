@@ -580,7 +580,7 @@ router.get("/pi-nuclear/topology", async (_req: Request, res: Response) => {
     ]);
 
     const topologyHash = crta(
-      ...nodeCountRes.rows.map(n => n.node_id + n.total),
+      ...nodeCountRes.rows.map((n: {node_id: string; total: unknown}) => n.node_id + String(n.total)),
       now.toISOString()
     );
 
@@ -591,9 +591,9 @@ router.get("/pi-nuclear/topology", async (_req: Request, res: Response) => {
       wastePackages: wasteRes.rows,
       recentReadings: recentRes.rows,
       summary: {
-        totalNuclearReadings: nodeCountRes.rows.reduce((s, r) => s + Number(r.total), 0),
-        totalDoeEvents: doeRes.rows.reduce((s, r) => s + Number(r.total), 0),
-        totalWasteEvents: wasteRes.rows.reduce((s, r) => s + Number(r.total), 0),
+        totalNuclearReadings: nodeCountRes.rows.reduce((s: number, r: {total: unknown}) => s + Number(r.total), 0),
+        totalDoeEvents: doeRes.rows.reduce((s: number, r: {total: unknown}) => s + Number(r.total), 0),
+        totalWasteEvents: wasteRes.rows.reduce((s: number, r: {total: unknown}) => s + Number(r.total), 0),
       },
       receipt: {
         type: "NDPSD-CR",

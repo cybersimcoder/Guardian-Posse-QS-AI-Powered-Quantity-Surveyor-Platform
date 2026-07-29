@@ -139,6 +139,11 @@ router.get("/kojie/pi/script", (req: Request, res: Response) => {
     return;
   }
 
+  // Derive the public base from the request so scripts work in both dev and prod
+  const proto = req.headers["x-forwarded-proto"] ?? "https";
+  const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
+  const gpBase = `${proto}://${host}`;
+
   // ── Domain-specific Pi scripts (nuclear / DOE / OT / SFP) ────────────────
   if (!["pi1", "pi2"].includes(target)) {
     const apiKey = process.env.KOJIE_API_KEY ?? "";
@@ -753,7 +758,7 @@ async function pollSfp() {
 
   // 3. Temperature alert check — 10 CFR 50.65(a)(2)
   if (tempC > 60) {
-    console.log(\`  ⚠ SFP TEMP HIGH: \${tempC}°C (${(tempC * 9/5 + 32).toFixed(1)}°F) | 10 CFR 50.65(a)(2) threshold approach\`);
+    console.log(\`  ⚠ SFP TEMP HIGH: \${tempC}°C (\${(tempC * 9/5 + 32).toFixed(1)}°F) | 10 CFR 50.65(a)(2) threshold approach\`);
   }
   // 4. Level alert check — GDC-44
   if (levelFt < 20) {
@@ -804,11 +809,6 @@ echo "  ✓ SFP Guardian Pi installed · NDPRA+NDPCA polling every 15s · 10 CFR
     res.send(domainScript);
     return;
   }
-
-  // Derive the public base from the request so the script works in both dev and prod
-  const proto = req.headers["x-forwarded-proto"] ?? "https";
-  const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
-  const gpBase = `${proto}://${host}`;
 
   const meshPort      = target === "pi1" ? "4446" : "4447";
   const discoveryPort = "4445";
@@ -928,7 +928,7 @@ sleep 2
 
 # Provision DB user + database (idempotent)
 # runuser -u postgres -- executes psql directly (no shell in between), so bash
-# expands ${VAR} cleanly before handoff — avoids the su -c nested-quoting trap.
+# expands \${VAR} cleanly before handoff — avoids the su -c nested-quoting trap.
 runuser -u postgres -- psql -tc "SELECT 1 FROM pg_roles WHERE rolname='\${DB_USER}'" | grep -q 1 || \
   runuser -u postgres -- psql -c "CREATE USER \${DB_USER} WITH PASSWORD '\${DB_PASS}';"
 runuser -u postgres -- psql -c "ALTER USER \${DB_USER} WITH PASSWORD '\${DB_PASS}';"
@@ -1478,7 +1478,7 @@ router.get("/kojie/pi/dist-bundle", (req: Request, res: Response) => {
 
 // ── GET /api/kojie/training-pack/:domain — serve JSONL training data ──────────
 router.get("/kojie/training-pack/:domain", (req: Request, res: Response) => {
-  const { domain } = req.params;
+  const domain = String(req.params.domain);
   const allowed = ["nuclear-dnd", "doe-facility", "ot-security"];
   if (!allowed.includes(domain)) {
     res.status(400).json({ ok: false, error: "domain must be one of: " + allowed.join(", ") });

@@ -1,4 +1,5 @@
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
+- [FAM-OIC OTComply Compliance Intelligence Hub](fam-oic-otcomply-intelligence.md) — GP-#1438–#1447; CMMC L2 95.5% dashboard + 110-control registry in ai-governance-evidence; Express mount path-stripping gotcha; next free GP-#1448.
 - [FAM-DCSA Desktop Cybersecurity Sovereign Agent](fam-dcsa-desktop-sovereign.md) — GP-#1428–#1437; 3-platform install scripts (Linux systemd / macOS launchd / Win Task Scheduler); DCSAI–DCSAOF sub-receipts; next free GP-#1438.
 - [FAM-NDP + FAM-DFI Nuclear D&D Pi & DOE Facility Intelligence](fam-ndp-dfi-nuclear-doe.md) — GP-#1408–#1427; 4 Pi types + 3 JSONL training packs; Pi Deploy Center in KojieHub; next free GP-#1428 (consumed by FAM-DCSA).
 - [FAM-PMN Sovereign Pi Mesh Network](fam-pmn-pi-mesh.md) — GP-#1398–#1407; UDP discovery + TCP P2P + offline queue + bridge relay; KOJIE_API_KEY bypass in app.ts; next free GP-#1408 (consumed by FAM-NDP).
