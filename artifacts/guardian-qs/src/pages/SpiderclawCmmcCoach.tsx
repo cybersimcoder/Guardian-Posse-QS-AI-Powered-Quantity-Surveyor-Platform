@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
+import { bridgeEvidence, flushBridgeQueue } from "@/lib/evcBridge";
 
 const API = getApiBase();
 
@@ -113,6 +114,16 @@ function ControlDetail({ control, onClose, onEvidenceSaved }: {
       if (!r.ok) throw new Error((await r.json()).error);
       setSaved(true);
       onEvidenceSaved();
+      // Bridge to FAM-EVC Evidence Collector (fire-and-forget, EVBR-CR GP-#1458)
+      void bridgeEvidence({
+        controlId:    control.id,
+        artifact:     evidenceText.trim().slice(0, 120),
+        artifactType: "note",
+        author:       "SpiderClaw Coach",
+        note:         evidenceText.trim(),
+        source:       "spiderclaw",
+        sourcePage:   "cmmc-coach",
+      });
     } catch (e) { setError((e as Error).message); }
     finally { setSaving(false); }
   }
@@ -346,6 +357,8 @@ export default function SpiderclawCmmcCoach() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+  // Flush any offline-queued bridge payloads now that we're online
+  useEffect(() => { void flushBridgeQueue(); }, []);
 
   const domains = ["ALL", "AC", "IA", "MP", "PE", "SC", "SI"];
   const controls = data?.controls ?? [];

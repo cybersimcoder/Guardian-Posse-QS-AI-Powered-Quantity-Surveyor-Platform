@@ -37,6 +37,8 @@ interface EvidenceCapture {
   ts:           string;
   hash:         string;
   evccTag:      string;
+  source?:      string;
+  sourcePage?:  string;
 }
 
 interface GapItem {
@@ -160,6 +162,18 @@ function TypeChip({ type }: { type: ArtifactType }) {
   );
 }
 
+function SourceBadge({ source, sourcePage }: { source?: string; sourcePage?: string }) {
+  if (!source || source === 'manual') return null;
+  const label = source === 'spiderclaw'
+    ? `SC${sourcePage ? ` · ${sourcePage.replace('cmmc-', '').replace('-coach', '')}` : ''}`
+    : source;
+  return (
+    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+      ↗ {label}
+    </span>
+  );
+}
+
 function FeedItem({ cap, flash }: { cap: EvidenceCapture; flash: boolean }) {
   return (
     <div className={`group px-3 py-2.5 border-b border-white/5 hover:bg-white/[0.03] transition-all ${
@@ -171,6 +185,7 @@ function FeedItem({ cap, flash }: { cap: EvidenceCapture; flash: boolean }) {
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-mono text-white/70 truncate">{cap.controlId}</span>
             <TypeChip type={cap.artifactType} />
+            <SourceBadge source={cap.source} sourcePage={cap.sourcePage} />
           </div>
           <p className="text-xs text-white/50 truncate mt-0.5">{cap.artifact}</p>
           <div className="flex items-center gap-2 mt-1">

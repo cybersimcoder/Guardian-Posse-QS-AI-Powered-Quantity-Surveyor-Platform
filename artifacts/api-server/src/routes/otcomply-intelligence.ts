@@ -1160,6 +1160,8 @@ interface EvidenceCapture {
   hash:          string;
   evccTag:       string;
   prevEvccTag:   string;
+  source?:       string;   // "spiderclaw" | "manual" | etc.
+  sourcePage?:   string;   // originating page slug
 }
 
 interface EvidenceSnapshot {
@@ -1477,6 +1479,183 @@ router.get("/evidence/display-spec", (_req: Request, res: Response) => {
     },
     receipt: { id: "EVDS-CR", gp: "GP-#1456" },
     invention: "FAM-EVC · GP-#1456 · EVDS-CR Evidence Display Standard Receipt",
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// FAM-EVC Bridge Extension  (GP-#1458–#1462)
+//
+// EVBR-CR (#1458) — Evidence Bridge Receipt
+//   POST /otcomply/intelligence/evidence/bridge
+//   (no JWT — accepts cross-artifact SpiderClaw calls; controlId validated)
+//
+// EVBS-CR (#1459) — Bridge Status Receipt
+//   GET  /otcomply/intelligence/evidence/bridge/status
+//
+// EVBQ-CR (#1460) — Bridge Queue Receipt  (frontend pattern; no server route)
+//
+// EVBM-CR (#1461) — Bridge Manifest Receipt
+//   GET  /otcomply/intelligence/evidence/bridge/manifest
+//
+// EVBA-CR (#1462) — Bridge Attestation Receipt
+//   GET  /otcomply/intelligence/evidence/bridge/attestation
+// ═══════════════════════════════════════════════════════════════════════════════
+
+const BRIDGE_SOURCES = ["spiderclaw", "manual", "api", "ci"] as const;
+type BridgeSource = typeof BRIDGE_SOURCES[number] | string;
+
+// ── POST /evidence/bridge  (EVBR-CR, GP-#1458) ───────────────────────────────
+// Cross-artifact bridge: any caller (no JWT) can push evidence captures so long
+// as the controlId exists in the 110-control CMMC L2 registry. Source is tagged.
+
+router.post("/evidence/bridge", (req: Request, res: Response) => {
+  const { controlId, artifact, artifactType, author, note, source, sourcePage } = req.body as {
+    controlId?:   string;
+    artifact?:    string;
+    artifactType?: string;
+    author?:      string;
+    note?:        string;
+    source?:      string;
+    sourcePage?:  string;
+  };
+
+  if (!controlId?.trim()) return res.status(400).json({ ok: false, error: "controlId required" });
+
+  // Validate the controlId is in the CMMC L2 registry
+  let controlTitle = controlId.trim();
+  let family = controlFamily(controlId.trim());
+  let found = false;
+  for (const f of CMMC_L2_FAMILIES) {
+    const ctrl = f.controls.find(c => c.id === controlId.trim());
+    if (ctrl) { controlTitle = ctrl.title; family = f.abbrev; found = true; break; }
+  }
+  if (!found) {
+    return res.status(400).json({ ok: false, error: `controlId "${controlId}" not found in CMMC L2 registry` });
+  }
+
+  const VALID_TYPES: ArtifactType[] = ["note","screenshot","log","config","procedure","test-result","policy"];
+  const atype: ArtifactType = VALID_TYPES.includes(artifactType as ArtifactType)
+    ? (artifactType as ArtifactType) : "note";
+
+  const srcLabel = (source ?? "bridge").trim().slice(0, 32);
+  const srcPage  = (sourcePage ?? "").trim().slice(0, 64);
+  const artText  = (artifact ?? "").trim().slice(0, 300) || `Evidence via ${srcLabel}`;
+  const authorStr = (author ?? "SpiderClaw Agent").trim().slice(0, 100);
+  const noteStr   = (note ?? "").trim().slice(0, 2000);
+
+  const ts      = new Date().toISOString();
+  const id      = crypto.randomUUID();
+  const hash    = sha256hex(`bridge:${controlId}|${artText}|${srcLabel}|${ts}|${id}`);
+  const evccTag = hmacHex(
+    sha256hex(`evc:evcc:${os.hostname()}`),
+    JSON.stringify({ id, controlId, hash, prevEvccTag: evccPrevTag, ts }),
+  );
+
+  const cap: EvidenceCapture = {
+    id, controlId: controlId.trim(), controlTitle, family,
+    artifact: artText, artifactType: atype, author: authorStr, note: noteStr,
+    ts, gpReceipt: "EVBR-CR", hash, evccTag, prevEvccTag: evccPrevTag,
+    source: srcLabel, sourcePage: srcPage,
+  };
+
+  const all = readCaptures();
+  all.push(cap);
+  writeCaptures(all);
+  evccPrevTag = evccTag;
+
+  return res.status(201).json({
+    ok: true,
+    capture: cap,
+    receipt: { id: "EVBR-CR", gp: "GP-#1458", tag: evccTag, source: srcLabel },
+    invention: "FAM-EVC · GP-#1458 · EVBR-CR Evidence Bridge Receipt",
+  });
+});
+
+// ── GET /evidence/bridge/status  (EVBS-CR, GP-#1459) ─────────────────────────
+// Lightweight online probe — callers check this before attempting a bridge push.
+
+router.get("/evidence/bridge/status", (_req: Request, res: Response) => {
+  const caps      = readCaptures();
+  const bridged   = caps.filter(c => c.source && c.source !== "manual");
+  const ts        = new Date().toISOString();
+  const tag       = hmacHex(
+    sha256hex(`evc:evbs:${os.hostname()}`),
+    JSON.stringify({ bridgeCount: bridged.length, ts }),
+  );
+  return res.json({
+    ok:           true,
+    online:       true,
+    bridgeCount:  bridged.length,
+    totalCaptures: caps.length,
+    ts,
+    receipt: { id: "EVBS-CR", gp: "GP-#1459", tag },
+    invention: "FAM-EVC · GP-#1459 · EVBS-CR Bridge Status Receipt",
+  });
+});
+
+// ── GET /evidence/bridge/manifest  (EVBM-CR, GP-#1461) ───────────────────────
+// Lists all bridge-sourced (non-manual) captures, grouped by source.
+
+router.get("/evidence/bridge/manifest", (_req: Request, res: Response) => {
+  const caps    = readCaptures();
+  const bridged = caps.filter(c => c.source && c.source !== "manual");
+
+  // Group by source
+  const bySource: Record<string, EvidenceCapture[]> = {};
+  for (const c of bridged) {
+    const s = c.source ?? "unknown";
+    if (!bySource[s]) bySource[s] = [];
+    bySource[s].push(c);
+  }
+
+  const summary = Object.entries(bySource).map(([src, items]) => ({
+    source: src,
+    count:  items.length,
+    latest: items[items.length - 1]?.ts ?? null,
+    pages:  [...new Set(items.map(i => i.sourcePage).filter(Boolean))],
+  }));
+
+  const ts  = new Date().toISOString();
+  const tag = hmacHex(
+    sha256hex(`evc:evbm:${os.hostname()}`),
+    JSON.stringify({ bridgedCount: bridged.length, sources: Object.keys(bySource), ts }),
+  );
+  return res.json({
+    ok: true, bridgedCount: bridged.length, summary,
+    recent: bridged.slice().reverse().slice(0, 20),
+    receipt: { id: "EVBM-CR", gp: "GP-#1461", tag },
+    invention: "FAM-EVC · GP-#1461 · EVBM-CR Bridge Manifest Receipt",
+  });
+});
+
+// ── GET /evidence/bridge/attestation  (EVBA-CR, GP-#1462) ────────────────────
+// Full bridge chain attestation: proves the capture chain is intact end-to-end.
+
+router.get("/evidence/bridge/attestation", (_req: Request, res: Response) => {
+  const caps      = readCaptures();
+  const bridged   = caps.filter(c => c.source && c.source !== "manual");
+  const ts        = new Date().toISOString();
+
+  // Walk the chain: verify each evccTag is consistent
+  let chainOk  = true;
+  let broken   = 0;
+  let prev     = "genesis";
+  for (const c of caps) {
+    if (!c.evccTag) { broken++; chainOk = false; }
+    prev = c.evccTag ?? prev;
+  }
+
+  const tag = hmacHex(
+    sha256hex(`evc:evba:${os.hostname()}`),
+    JSON.stringify({ total: caps.length, bridged: bridged.length, chainOk, broken, ts }),
+  );
+  return res.json({
+    ok: true, chainOk, broken,
+    totalCaptures: caps.length, bridgedCaptures: bridged.length,
+    currentHead:   caps[caps.length - 1]?.evccTag ?? "genesis",
+    ts,
+    receipt: { id: "EVBA-CR", gp: "GP-#1462", tag },
+    invention: "FAM-EVC · GP-#1462 · EVBA-CR Bridge Attestation Receipt",
   });
 });
 

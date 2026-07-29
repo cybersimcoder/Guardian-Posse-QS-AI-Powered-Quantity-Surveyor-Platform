@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
+import { bridgeEvidence, flushBridgeQueue } from "@/lib/evcBridge";
 
 const API = getApiBase();
 
@@ -60,17 +61,34 @@ export default function SpiderclawCmmcL2() {
 
   useEffect(() => { loadAll(); }, [loadAll]);
   useEffect(() => { loadControls(domainFilter); }, [loadControls, domainFilter]);
+  // Flush any queued bridge payloads once the page is online
+  useEffect(() => { void flushBridgeQueue(); }, []);
 
   async function submitEvidence() {
     if (!selected || !evidenceText.trim()) return;
     setSaving(true);
+    // Capture values before state resets
+    const capturedId   = selected.id;
+    const capturedText = evidenceText;
     try {
-      await fetch(`${API}api/spiderclaw/cmmc-l2/evidence`, {
+      const r = await fetch(`${API}api/spiderclaw/cmmc-l2/evidence`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ controlId: selected.id, evidenceType: "operator_note", content: evidenceText }),
+        body: JSON.stringify({ controlId: capturedId, evidenceType: "operator_note", content: capturedText }),
       });
       setEvidenceText(""); setSelected(null); setPolicy("");
       await loadAll(); await loadControls(domainFilter);
+      // Bridge to FAM-EVC Evidence Collector (fire-and-forget, EVBR-CR GP-#1458)
+      if (r.ok) {
+        void bridgeEvidence({
+          controlId:   capturedId,
+          artifact:    capturedText.trim().slice(0, 120),
+          artifactType:"note",
+          author:      "SpiderClaw L2 Coach",
+          note:        capturedText.trim(),
+          source:      "spiderclaw",
+          sourcePage:  "cmmc-l2-coach",
+        });
+      }
     } finally { setSaving(false); }
   }
 
