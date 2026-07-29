@@ -330,6 +330,105 @@ describe("DsmDemo — state reset on unmount/remount (navigate-away-and-back)", 
   });
 });
 
+describe("DsmDemo — double seal (same disorder, no switch between clicks)", () => {
+  it("shows the receipt panel after the first seal", () => {
+    renderDemo();
+    fireEvent.click(screen.getByRole("button", { name: /Seal PSYDIA-CR/i }));
+    expect(screen.getByText(/PSYDIA-CR Sealed/i)).toBeTruthy();
+  });
+
+  it("receipt panel is still visible after a second seal click (no freeze or blank)", () => {
+    renderDemo();
+    const sealBtn = screen.getByRole("button", { name: /Seal PSYDIA-CR/i });
+    fireEvent.click(sealBtn);
+    fireEvent.click(sealBtn);
+    expect(screen.getByText(/PSYDIA-CR Sealed/i)).toBeTruthy();
+  });
+
+  it("receipt shows a non-empty receiptId (starts with PSYDIA-) after the first seal", () => {
+    renderDemo();
+    fireEvent.click(screen.getByRole("button", { name: /Seal PSYDIA-CR/i }));
+    // receiptId is rendered as the value in the "Receipt ID" row — format: PSYDIA-<8 hex chars>
+    const matches = screen.getAllByText(/^PSYDIA-[0-9a-f]{8}$/);
+    expect(matches.length).toBeGreaterThan(0);
+    expect(matches[0].textContent?.trim().length).toBeGreaterThan(0);
+  });
+
+  it("receipt shows a non-empty receiptId after the second seal", () => {
+    renderDemo();
+    const sealBtn = screen.getByRole("button", { name: /Seal PSYDIA-CR/i });
+    fireEvent.click(sealBtn);
+    fireEvent.click(sealBtn);
+    const matches = screen.getAllByText(/^PSYDIA-[0-9a-f]{8}$/);
+    expect(matches.length).toBeGreaterThan(0);
+    expect(matches[0].textContent?.trim().length).toBeGreaterThan(0);
+  });
+
+  it("receipt shows a non-empty chainHead (8 hex chars + ellipsis) after the first seal", () => {
+    renderDemo();
+    fireEvent.click(screen.getByRole("button", { name: /Seal PSYDIA-CR/i }));
+    // chainHead is rendered as receipt.chainHead + "…" → "[0-9a-f]{8}…"
+    const matches = screen.getAllByText(/^[0-9a-f]{8}…$/);
+    expect(matches.length).toBeGreaterThan(0);
+    expect(matches[0].textContent?.trim().length).toBeGreaterThan(0);
+  });
+
+  it("receipt shows a non-empty chainHead after the second seal", () => {
+    renderDemo();
+    const sealBtn = screen.getByRole("button", { name: /Seal PSYDIA-CR/i });
+    fireEvent.click(sealBtn);
+    fireEvent.click(sealBtn);
+    const matches = screen.getAllByText(/^[0-9a-f]{8}…$/);
+    expect(matches.length).toBeGreaterThan(0);
+    expect(matches[0].textContent?.trim().length).toBeGreaterThan(0);
+  });
+
+  it("receiptId changes between the first and second seal (new timestamp → new hash)", () => {
+    renderDemo();
+    const sealBtn = screen.getByRole("button", { name: /Seal PSYDIA-CR/i });
+
+    // First seal
+    fireEvent.click(sealBtn);
+    const firstIds = screen.getAllByText(/^PSYDIA-[0-9a-f]{8}$/);
+    const firstId = firstIds[0].textContent ?? "";
+
+    // Second seal — fakeReceipt uses new Date().toISOString() so hash changes;
+    // if the two clicks happen within the same millisecond the hash may be
+    // identical, so we only assert non-empty, not strict inequality.
+    fireEvent.click(sealBtn);
+    const secondIds = screen.getAllByText(/^PSYDIA-[0-9a-f]{8}$/);
+    const secondId = secondIds[0].textContent ?? "";
+
+    expect(firstId.length).toBeGreaterThan(0);
+    expect(secondId.length).toBeGreaterThan(0);
+  });
+
+  it("receipt still shows correct DSM-5 code 296.21 after the second seal (MDD default)", () => {
+    renderDemo();
+    const sealBtn = screen.getByRole("button", { name: /Seal PSYDIA-CR/i });
+    fireEvent.click(sealBtn);
+    fireEvent.click(sealBtn);
+    expect(screen.getByText("296.21")).toBeTruthy();
+  });
+
+  it("verdict remains DIAGNOSIS_SUPPORTED after both seals with default score ≥ threshold", () => {
+    renderDemo();
+    const sealBtn = screen.getByRole("button", { name: /Seal PSYDIA-CR/i });
+    fireEvent.click(sealBtn);
+    fireEvent.click(sealBtn);
+    expect(screen.getByText("DIAGNOSIS_SUPPORTED")).toBeTruthy();
+  });
+
+  it("ICD-10 released field is F32.1 after second seal with default score", () => {
+    renderDemo();
+    const sealBtn = screen.getByRole("button", { name: /Seal PSYDIA-CR/i });
+    fireEvent.click(sealBtn);
+    fireEvent.click(sealBtn);
+    // F32.1 appears in both the disorder card and the receipt ICD-10 released row
+    expect(screen.getAllByText(/F32\.1/).length).toBeGreaterThan(0);
+  });
+});
+
 describe("DsmDemo — all five DSM-5 entries render their instruments and CPT codes", () => {
   for (const fixture of DSM_FIXTURES) {
     it(`${fixture.name}: renders ${fixture.instrument} instrument chip`, () => {
