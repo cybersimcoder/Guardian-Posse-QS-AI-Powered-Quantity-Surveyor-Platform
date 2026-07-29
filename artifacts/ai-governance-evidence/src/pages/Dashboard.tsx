@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield, CheckCircle2, AlertCircle, Loader2, RefreshCw,
   ExternalLink, Activity, ClipboardList, BookOpen, Hash,
-  TrendingUp, AlertTriangle, Clock,
+  TrendingUp, AlertTriangle, Clock, ChevronDown, ChevronRight,
+  MessageSquare, User,
 } from 'lucide-react';
 import { getApiBase } from '@/lib/api';
 import { Link } from 'wouter';
@@ -21,6 +22,15 @@ interface ControlFamily {
   gpReceipt: string;
 }
 
+interface PoamNote {
+  noteId: string;
+  poamId: string;
+  note: string;
+  author: string;
+  percentComplete: number;
+  ts: string;
+}
+
 interface OpenPoam {
   id: string;
   control: string;
@@ -30,6 +40,8 @@ interface OpenPoam {
   owner: string;
   status: 'Open';
   gpReceipt: string;
+  notes: PoamNote[];
+  percentComplete: number;
 }
 
 interface OicReceipt {
@@ -126,10 +138,22 @@ function PriorityBadge({ p }: { p: string }) {
   return <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${cls}`}>{p}</span>;
 }
 
+function PercentBar({ pct }: { pct: number }) {
+  const color = pct >= 80 ? 'bg-emerald-500' : pct >= 40 ? 'bg-yellow-500' : 'bg-red-500';
+  return (
+    <div className="flex items-center gap-2 min-w-[100px]">
+      <div className="flex-1 h-1.5 bg-border/60 rounded-full overflow-hidden">
+        <div className={`h-full rounded-full ${color} transition-all`} style={{ width: `${pct}%` }} />
+      </div>
+      <span className="text-[10px] font-mono text-muted-foreground w-8 text-right">{pct}%</span>
+    </div>
+  );
+}
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function Dashboard() {
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [expandedPoam, setExpandedPoam] = useState<string | null>(null);
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['otcomply-posture'],
     queryFn: fetchPosture,
@@ -308,30 +332,106 @@ export default function Dashboard() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border/60 bg-muted/30">
+                      <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider w-6"></th>
                       <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">ID</th>
                       <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">Control</th>
                       <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider hidden sm:table-cell">Title</th>
                       <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">Priority</th>
                       <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider hidden md:table-cell">Due</th>
-                      <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider hidden lg:table-cell">Receipt</th>
+                      <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider hidden lg:table-cell">Progress</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {data.poams.open.map((poam, i) => (
-                      <tr key={poam.id} className={`border-b border-border/30 hover:bg-muted/20 transition-colors ${i === data.poams.open.length - 1 ? 'border-b-0' : ''}`}>
-                        <td className="py-3 px-4 font-mono text-xs text-primary">{poam.id}</td>
-                        <td className="py-3 px-4 font-mono text-xs text-foreground">{poam.control}</td>
-                        <td className="py-3 px-4 text-xs text-muted-foreground hidden sm:table-cell">{poam.title}</td>
-                        <td className="py-3 px-4"><PriorityBadge p={poam.priority} /></td>
-                        <td className="py-3 px-4 text-xs text-muted-foreground font-mono hidden md:table-cell">{poam.dueDate}</td>
-                        <td className="py-3 px-4 font-mono text-[10px] text-primary/70 hidden lg:table-cell">{poam.gpReceipt}</td>
-                      </tr>
-                    ))}
+                    {data.poams.open.map((poam, i) => {
+                      const isOpen = expandedPoam === poam.id;
+                      const isLast = i === data.poams.open.length - 1;
+                      return (
+                        <React.Fragment key={poam.id}>
+                          <tr
+                            onClick={() => setExpandedPoam(isOpen ? null : poam.id)}
+                            className={`border-b border-border/30 hover:bg-muted/20 transition-colors cursor-pointer ${isLast && !isOpen ? 'border-b-0' : ''}`}
+                          >
+                            <td className="py-3 px-4 text-muted-foreground">
+                              {isOpen
+                                ? <ChevronDown className="w-3.5 h-3.5" />
+                                : <ChevronRight className="w-3.5 h-3.5" />}
+                            </td>
+                            <td className="py-3 px-4 font-mono text-xs text-primary">{poam.id}</td>
+                            <td className="py-3 px-4 font-mono text-xs text-foreground">{poam.control}</td>
+                            <td className="py-3 px-4 text-xs text-muted-foreground hidden sm:table-cell">{poam.title}</td>
+                            <td className="py-3 px-4"><PriorityBadge p={poam.priority} /></td>
+                            <td className="py-3 px-4 text-xs text-muted-foreground font-mono hidden md:table-cell">{poam.dueDate}</td>
+                            <td className="py-3 px-4 hidden lg:table-cell">
+                              <PercentBar pct={poam.percentComplete} />
+                            </td>
+                          </tr>
+                          <AnimatePresence>
+                            {isOpen && (
+                              <tr key={`${poam.id}-notes`} className={`${isLast ? 'border-b-0' : 'border-b border-border/30'}`}>
+                                <td colSpan={7} className="px-4 pb-4 pt-0 bg-muted/10">
+                                  <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="overflow-hidden"
+                                  >
+                                    <div className="pt-3 space-y-3">
+                                      {/* Remediation target */}
+                                      <div className="text-xs text-muted-foreground bg-card border border-border/40 rounded p-3">
+                                        <span className="font-mono text-primary/70 uppercase tracking-wider text-[10px]">Remediation Plan · </span>
+                                        {(poam as any).remediation ?? '—'}
+                                      </div>
+
+                                      {/* Progress bar (lg visible here on mobile) */}
+                                      <div className="flex items-center gap-3 lg:hidden">
+                                        <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Progress</span>
+                                        <PercentBar pct={poam.percentComplete} />
+                                      </div>
+
+                                      {/* Notes */}
+                                      {poam.notes.length === 0 ? (
+                                        <div className="flex items-center gap-2 text-xs text-muted-foreground/60 italic py-1">
+                                          <MessageSquare className="w-3.5 h-3.5" />
+                                          No remediation notes yet. POST to /api/otcomply/intelligence/poams/{poam.id}/notes to add one.
+                                        </div>
+                                      ) : (
+                                        <div className="space-y-2">
+                                          <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+                                            Remediation Notes ({poam.notes.length})
+                                          </div>
+                                          {poam.notes.map((n) => (
+                                            <div key={n.noteId} className="bg-card border border-border/40 rounded p-3 space-y-1">
+                                              <div className="flex items-center justify-between gap-2">
+                                                <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono">
+                                                  <User className="w-3 h-3" />
+                                                  {n.author}
+                                                  <span className="text-muted-foreground/50">·</span>
+                                                  {new Date(n.ts).toLocaleString()}
+                                                </div>
+                                                <div className="flex items-center gap-1.5">
+                                                  <PercentBar pct={n.percentComplete} />
+                                                </div>
+                                              </div>
+                                              <p className="text-xs text-foreground/80 leading-relaxed">{n.note}</p>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </motion.div>
+                                </td>
+                              </tr>
+                            )}
+                          </AnimatePresence>
+                        </React.Fragment>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
               <p className="text-xs text-muted-foreground mt-2 font-mono">
-                {data.poams.closedCount} POAMs closed · each sealed with OICPM-CR receipt
+                {data.poams.closedCount} POAMs closed · each sealed with OICPM-CR receipt · click a row to view remediation notes
               </p>
             </motion.div>
           )}

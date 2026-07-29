@@ -30,15 +30,17 @@ import {
   resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { requireAdmin } from "../middleware/security.js";
 
 const router = Router();
 
 // ── Storage ───────────────────────────────────────────────────────────────────
 
-const STATE_DIR   = path.join(os.homedir(), ".local", "state", "otcomply-intelligence");
-const PARSED_PATH = path.join(STATE_DIR, "parsed.json");
-const GRAPH_PATH  = path.join(STATE_DIR, "citation-graph.json");
-const DRIFT_PATH  = path.join(STATE_DIR, "drift-history.json");
+const STATE_DIR        = path.join(os.homedir(), ".local", "state", "otcomply-intelligence");
+const PARSED_PATH      = path.join(STATE_DIR, "parsed.json");
+const GRAPH_PATH       = path.join(STATE_DIR, "citation-graph.json");
+const DRIFT_PATH       = path.join(STATE_DIR, "drift-history.json");
+const POAM_NOTES_PATH  = path.join(STATE_DIR, "poam-notes.json");
 
 fs.mkdirSync(STATE_DIR, { recursive: true });
 
@@ -929,11 +931,15 @@ router.get("/posture", (_req: Request, res: Response) => {
       gpReceipt: f.gpReceipt,
     })),
     poams: {
-      open: OPEN_POAMS.map(p => ({
-        id: p.id, control: p.control, title: p.title,
-        priority: p.priority, status: p.status,
-        dueDate: p.dueDate, owner: p.owner, gpReceipt: p.gpReceipt,
-      })),
+      open: ((): typeof OPEN_POAMS => {
+        const notes = readPoamNotes();
+        return OPEN_POAMS.map(p => {
+          const poamNotes       = notes[p.id] ?? [];
+          const lastNote        = poamNotes[poamNotes.length - 1];
+          const percentComplete = lastNote?.percentComplete ?? 0;
+          return { ...p, notes: poamNotes, percentComplete } as any;
+        });
+      })(),
       closedCount: CLOSED_POAMS.length,
     },
     gpChainIntegrity: {
@@ -945,15 +951,50 @@ router.get("/posture", (_req: Request, res: Response) => {
   });
 });
 
+// ── POAM Notes types + helpers ────────────────────────────────────────────────
+
+interface PoamNote {
+  noteId:    string;
+  poamId:    string;
+  note:      string;
+  author:    string;
+  percentComplete: number;   // 0–100, defaults to previous value or 0
+  ts:        string;
+}
+
+interface PoamNotesStore {
+  [poamId: string]: PoamNote[];
+}
+
+function readPoamNotes(): PoamNotesStore {
+  return readJson<PoamNotesStore>(POAM_NOTES_PATH) ?? {};
+}
+
+function appendPoamNote(poamId: string, note: PoamNote): void {
+  const store = readPoamNotes();
+  if (!store[poamId]) store[poamId] = [];
+  store[poamId].push(note);
+  writeJson(POAM_NOTES_PATH, store);
+}
+
 // ── GET /poams ────────────────────────────────────────────────────────────────
 // (mounted at /otcomply/intelligence → full path /api/otcomply/intelligence/poams)
-// OICPM-CR full POAM list (open + closed) with lifecycle seals
+// OICPM-CR full POAM list (open + closed) with lifecycle seals and notes
 
 router.get("/poams", (_req: Request, res: Response) => {
-  const ts = new Date().toISOString();
+  const ts    = new Date().toISOString();
+  const notes = readPoamNotes();
+
+  const openWithNotes = OPEN_POAMS.map(p => {
+    const poamNotes    = notes[p.id] ?? [];
+    const lastNote     = poamNotes[poamNotes.length - 1];
+    const percentComplete = lastNote?.percentComplete ?? 0;
+    return { ...p, notes: poamNotes, percentComplete };
+  });
+
   return res.json({
     ok: true,
-    open:   OPEN_POAMS,
+    open:   openWithNotes,
     closed: CLOSED_POAMS,
     summary: {
       openCount:   OPEN_POAMS.length,
@@ -964,6 +1005,55 @@ router.get("/poams", (_req: Request, res: Response) => {
       sha256hex(`oic:poams:${os.hostname()}`),
       JSON.stringify({ openCount: OPEN_POAMS.length, closedCount: CLOSED_POAMS.length, ts }),
     ),
+    invention: "FAM-OIC · GP-#1440 · OICPM-CR POAM Management Receipt",
+  });
+});
+
+// ── POST /poams/:id/notes ─────────────────────────────────────────────────────
+// (mounted at /otcomply/intelligence → full path /api/otcomply/intelligence/poams/:id/notes)
+// Append a remediation progress note to a POAM. requireAdmin gated.
+
+router.post("/poams/:id/notes", requireAdmin, (req: Request, res: Response) => {
+  const id = req.params["id"] as string;
+  const { note, author, percentComplete } = req.body as {
+    note?:            string;
+    author?:          string;
+    percentComplete?: number;
+  };
+
+  if (!note || typeof note !== "string" || note.trim().length === 0) {
+    return res.status(400).json({ ok: false, error: "note is required" });
+  }
+  if (!author || typeof author !== "string" || author.trim().length === 0) {
+    return res.status(400).json({ ok: false, error: "author is required" });
+  }
+
+  const knownPoam = OPEN_POAMS.find(p => p.id === id);
+  if (!knownPoam) {
+    return res.status(404).json({ ok: false, error: `POAM ${id} not found or not open` });
+  }
+
+  // Resolve percentComplete: use provided value, fall back to last note's value, else 0
+  const existingNotes = readPoamNotes()[id] ?? [];
+  const prevPct       = existingNotes[existingNotes.length - 1]?.percentComplete ?? 0;
+  const pct           = typeof percentComplete === "number"
+    ? Math.min(100, Math.max(0, Math.round(percentComplete)))
+    : prevPct;
+
+  const entry: PoamNote = {
+    noteId:          crypto.randomUUID(),
+    poamId:          id,
+    note:            note.trim(),
+    author:          author.trim(),
+    percentComplete: pct,
+    ts:              new Date().toISOString(),
+  };
+
+  appendPoamNote(id, entry);
+
+  return res.status(201).json({
+    ok:   true,
+    note: entry,
     invention: "FAM-OIC · GP-#1440 · OICPM-CR POAM Management Receipt",
   });
 });
