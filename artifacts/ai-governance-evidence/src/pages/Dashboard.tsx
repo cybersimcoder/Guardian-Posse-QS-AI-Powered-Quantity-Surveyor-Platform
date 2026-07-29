@@ -180,14 +180,27 @@ function PercentBar({ pct }: { pct: number }) {
 
 function useIsAdmin(): boolean | null {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  useEffect(() => {
+
+  function probe() {
+    const token = localStorage.getItem('gp_session_token') ?? '';
+    if (!token) {
+      setIsAdmin(false);
+      return;
+    }
     const base = getApiBase();
     fetch(`${base}/api/otcomply/intelligence/poams/admin-probe`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('gp_session_token') ?? ''}` },
+      headers: { Authorization: `Bearer ${token}` },
     })
       .then(r => setIsAdmin(r.ok))
       .catch(() => setIsAdmin(false));
+  }
+
+  useEffect(() => {
+    probe();
+    window.addEventListener('gp-auth-changed', probe);
+    return () => window.removeEventListener('gp-auth-changed', probe);
   }, []);
+
   return isAdmin;
 }
 
