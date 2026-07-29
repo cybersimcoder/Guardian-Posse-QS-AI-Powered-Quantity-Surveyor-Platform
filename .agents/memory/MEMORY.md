@@ -1,5 +1,6 @@
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
-- [FAM-NDP + FAM-DFI Nuclear D&D Pi & DOE Facility Intelligence](fam-ndp-dfi-nuclear-doe.md) — GP-#1408–#1427; 4 Pi types + 3 JSONL training packs; Pi Deploy Center in KojieHub; next free GP-#1428.
+- [FAM-DCSA Desktop Cybersecurity Sovereign Agent](fam-dcsa-desktop-sovereign.md) — GP-#1428–#1437; 3-platform install scripts (Linux systemd / macOS launchd / Win Task Scheduler); DCSAI–DCSAOF sub-receipts; next free GP-#1438.
+- [FAM-NDP + FAM-DFI Nuclear D&D Pi & DOE Facility Intelligence](fam-ndp-dfi-nuclear-doe.md) — GP-#1408–#1427; 4 Pi types + 3 JSONL training packs; Pi Deploy Center in KojieHub; next free GP-#1428 (consumed by FAM-DCSA).
 - [FAM-PMN Sovereign Pi Mesh Network](fam-pmn-pi-mesh.md) — GP-#1398–#1407; UDP discovery + TCP P2P + offline queue + bridge relay; KOJIE_API_KEY bypass in app.ts; next free GP-#1408 (consumed by FAM-NDP).
 - [FAM-ADR Authentia Detection Readiness](fam-adr-detection-readiness.md) — GP-#1388–#1397; 80-sample corpus; Youden threshold optimizer; ensemble weight grid search; RDNS-CR ≥90 gates production; ADPT-CR wires calibrated thresholds into live eval; next free GP-#1398.
 - [FAM-ADVD Advanced Detection Chain](fam-advd-advanced-detection.md) — GP-#1378–#1387; 4 deterministic engines (DTOP/SSKL/CIAG/GSCR) replace single Nucleus signal; collusion clustering endpoint; next free GP-#1388.

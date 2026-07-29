@@ -604,6 +604,12 @@ router.use(piMeshRouter);
 import piNuclearDoeRouter from "./pi-nuclear-doe.js";
 router.use(piNuclearDoeRouter);
 
+// ── Desktop Cybersecurity Sovereign Agent — FAM-DCSA GP-#1428–#1437 ──────────
+// KOJIE_API_KEY bypass covers /api/desktop/agent/* POST paths (app.ts).
+// Script download + agent list + topology require Clerk session.
+import desktopAgentRouter from "./desktop-agent.js";
+router.use(desktopAgentRouter);
+
 // ── SpiderClaw Offline Business Ops — Agentic automation hub ─────────────────
 // Offline: local Ollama AI; Online: Zapier + GP MCP server; N8N-style workflows
 // Passive network security scan → human approval queue before any remediation

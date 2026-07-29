@@ -354,9 +354,9 @@ const FIELD_WRITE_PATHS = new Set([
   "/api-server/api/nucleus/field/receipt",
 ]);
 
-// Pi Fleet write paths — FAM-PCT + FAM-PMN + FAM-NDP + FAM-DFI nodes authenticate
-// with KOJIE_API_KEY. Pi nodes have no browser session; they carry a Bearer token.
-const PI_WRITE_PATHS_RE = /^\/(api|api-server\/api)\/(pi-telemetry\/ingest|pi-mesh\/(announce|peer-connect|gossip|offline-queue|bridge-relay|quorum|health-beacon|partition|merge)|pi-nuclear\/(radiation-reading|contamination-survey|waste-package|free-release|criticality-alert|dose-projection|remediation-milestone)|pi-doe\/(access-event|ot-anomaly|emission-reading|environment-reading|power-reading|backup-power-state|cui-boundary-event|cmmc-reading|physical-security))(\/|$)?(\?.*)?$/;
+// Pi Fleet + Desktop Agent write paths — FAM-PCT / FAM-PMN / FAM-NDP / FAM-DFI / FAM-DCSA
+// nodes authenticate with KOJIE_API_KEY Bearer token (no browser session available).
+const PI_WRITE_PATHS_RE = /^\/(api|api-server\/api)\/(pi-telemetry\/ingest|pi-mesh\/(announce|peer-connect|gossip|offline-queue|bridge-relay|quorum|health-beacon|partition|merge)|pi-nuclear\/(radiation-reading|contamination-survey|waste-package|free-release|criticality-alert|dose-projection|remediation-milestone)|pi-doe\/(access-event|ot-anomaly|emission-reading|environment-reading|power-reading|backup-power-state|cui-boundary-event|cmmc-reading|physical-security)|desktop\/agent\/(boot|telemetry|offline-drain))(\/|$)?(\?.*)?$/;
 // CRM public-read paths bypass Clerk dev-browser check. Writes go through
 // Clerk so they can optionally resolve an authenticated user.
 const CRM_PUBLIC_READ_PREFIX_RE = /^\/(api|api-server\/api)\/crm\/(dashboard|pipeline|contacts|deals|activities|audit-trail)(\/\d+)?(\/|$)?(\?.*)?$/;

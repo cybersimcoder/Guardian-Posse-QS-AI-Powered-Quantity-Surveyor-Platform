@@ -14,6 +14,7 @@ import {
   Send, FlaskConical, FileCode2, Layers, Network, Key, Star,
   GitMerge, AlertTriangle, WifiOff, ArrowLeftRight,
   BookOpen, Atom, Thermometer, Droplets, Gauge, ShieldAlert,
+  Monitor, Laptop, HardDrive, Server as ServerIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
@@ -646,6 +647,197 @@ export default function KojieHub() {
           </div>
         </section>
 
+        {/* ── Desktop Cybersecurity Sovereign ──────────────────────────────── */}
+        <section className="flex flex-col gap-8">
+          <SectionHeader icon={Monitor} label="Desktop Cybersecurity Sovereign — FAM-DCSA · GP-#1428–#1437" color="violet" />
+          <p className="text-slate-500 text-sm -mt-4">
+            One-script, end-to-end install. When this machine connects to the network it becomes your cybersecurity command post —
+            PCM^RTOS receipts every 5 minutes, Nucleus-compressed telemetry, network topology mapping, firewall attestation, admin
+            privilege audit, and process baseline. Fully offline-capable. <span className="text-violet-400">Choose your platform below.</span>
+          </p>
+
+          {/* ── Platform cards ─────────────────────────────────────────────── */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {/* Linux */}
+            {(() => {
+              const platform = "linux";
+              const scriptUrl = `${API}/api/kojie/desktop/script?platform=${platform}`;
+              return (
+                <div className="flex flex-col gap-3 rounded-xl border border-slate-700/60 bg-slate-900/40 p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-orange-950/60 border border-orange-700/40 flex items-center justify-center flex-shrink-0">
+                      <HardDrive className="w-5 h-5 text-orange-400" />
+                    </div>
+                    <div>
+                      <div className="text-slate-100 font-bold text-sm">Linux</div>
+                      <div className="text-slate-500 text-xs">bash + systemd · Debian/Ubuntu/RHEL/Arch</div>
+                    </div>
+                  </div>
+                  <div className="text-slate-500 text-xs leading-relaxed">
+                    Installs Node.js (auto-detects apt/dnf/yum/pacman), writes the DCSA agent, submits a DCSAI boot receipt, and
+                    registers a <span className="font-mono text-orange-400">systemd</span> service that auto-starts on every reboot.
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {["NIST 800-53", "CMMC L2", "CIS v8", "NERC CIP-007"].map(r => (
+                      <span key={r} className="text-xs font-mono px-1.5 py-0.5 rounded border text-orange-300 bg-orange-950/40 border-orange-800/50">{r}</span>
+                    ))}
+                  </div>
+                  <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-2.5">
+                    <p className="text-slate-600 text-xs font-mono mb-1"># one-liner (requires KOJIE session or API key):</p>
+                    <p className="text-slate-300 text-xs font-mono break-all select-all">
+                      curl -fsSL "{scriptUrl}" | bash
+                    </p>
+                  </div>
+                  <a href={scriptUrl} download="gp-desktop-linux-install.sh"
+                    className="flex items-center justify-center gap-2 py-2 rounded-lg bg-orange-950/40 border border-orange-800/50 hover:bg-orange-900/40 transition-colors text-orange-300 text-sm font-semibold">
+                    <Download className="w-4 h-4" />
+                    Download Linux Script
+                  </a>
+                </div>
+              );
+            })()}
+
+            {/* macOS */}
+            {(() => {
+              const platform = "macos";
+              const scriptUrl = `${API}/api/kojie/desktop/script?platform=${platform}`;
+              return (
+                <div className="flex flex-col gap-3 rounded-xl border border-slate-700/60 bg-slate-900/40 p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-blue-950/60 border border-blue-700/40 flex items-center justify-center flex-shrink-0">
+                      <Laptop className="w-5 h-5 text-blue-400" />
+                    </div>
+                    <div>
+                      <div className="text-slate-100 font-bold text-sm">macOS</div>
+                      <div className="text-slate-500 text-xs">bash + launchd · Intel & Apple Silicon</div>
+                    </div>
+                  </div>
+                  <div className="text-slate-500 text-xs leading-relaxed">
+                    Installs Node.js via Homebrew/MacPorts or direct download, writes the DCSA agent, submits a DCSAI boot receipt,
+                    and creates a <span className="font-mono text-blue-400">launchd</span> agent plist so the monitor starts at login.
+                    pfctl firewall posture included.
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {["NIST 800-53", "CMMC L2", "CIS v8", "macOS pfctl"].map(r => (
+                      <span key={r} className="text-xs font-mono px-1.5 py-0.5 rounded border text-blue-300 bg-blue-950/40 border-blue-800/50">{r}</span>
+                    ))}
+                  </div>
+                  <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-2.5">
+                    <p className="text-slate-600 text-xs font-mono mb-1"># one-liner:</p>
+                    <p className="text-slate-300 text-xs font-mono break-all select-all">
+                      curl -fsSL "{scriptUrl}" | bash
+                    </p>
+                  </div>
+                  <a href={scriptUrl} download="gp-desktop-macos-install.sh"
+                    className="flex items-center justify-center gap-2 py-2 rounded-lg bg-blue-950/40 border border-blue-800/50 hover:bg-blue-900/40 transition-colors text-blue-300 text-sm font-semibold">
+                    <Download className="w-4 h-4" />
+                    Download macOS Script
+                  </a>
+                </div>
+              );
+            })()}
+
+            {/* Windows */}
+            {(() => {
+              const platform = "windows";
+              const scriptUrl = `${API}/api/kojie/desktop/script?platform=${platform}`;
+              return (
+                <div className="flex flex-col gap-3 rounded-xl border border-slate-700/60 bg-slate-900/40 p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-cyan-950/60 border border-cyan-700/40 flex items-center justify-center flex-shrink-0">
+                      <Monitor className="w-5 h-5 text-cyan-400" />
+                    </div>
+                    <div>
+                      <div className="text-slate-100 font-bold text-sm">Windows</div>
+                      <div className="text-slate-500 text-xs">PowerShell + Task Scheduler · Windows 10/11</div>
+                    </div>
+                  </div>
+                  <div className="text-slate-500 text-xs leading-relaxed">
+                    Installs Node.js via winget (or MSI fallback), writes the DCSA agent, submits a DCSAI boot receipt, and creates a
+                    <span className="font-mono text-cyan-400"> Scheduled Task</span> (run as administrator) that starts at logon and system startup.
+                    Windows Defender Firewall posture and UAC audit included.
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {["NIST 800-53", "CMMC L2", "CIS v8", "Windows Defender FW"].map(r => (
+                      <span key={r} className="text-xs font-mono px-1.5 py-0.5 rounded border text-cyan-300 bg-cyan-950/40 border-cyan-800/50">{r}</span>
+                    ))}
+                  </div>
+                  <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-2.5">
+                    <p className="text-slate-600 text-xs font-mono mb-1"># PowerShell (run as Admin):</p>
+                    <p className="text-slate-300 text-xs font-mono break-all select-all">
+                      iwr "{scriptUrl}" -OutFile gp-install.ps1; .\gp-install.ps1
+                    </p>
+                  </div>
+                  <a href={scriptUrl} download="gp-desktop-windows-install.ps1"
+                    className="flex items-center justify-center gap-2 py-2 rounded-lg bg-cyan-950/40 border border-cyan-800/50 hover:bg-cyan-900/40 transition-colors text-cyan-300 text-sm font-semibold">
+                    <Download className="w-4 h-4" />
+                    Download PowerShell Script
+                  </a>
+                </div>
+              );
+            })()}
+          </div>
+
+          {/* ── FAM-DCSA patent strip ────────────────────────────────────────── */}
+          <div className="rounded-xl border border-violet-800/30 bg-violet-950/10 p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <ServerIcon className="w-4 h-4 text-violet-400" />
+              <span className="text-violet-300 text-xs font-bold uppercase tracking-wide">FAM-DCSA · GP-#1428–#1437 · 10 Patents</span>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+              {[
+                { code: "DCSAI",    gp: 1428, label: "Boot Attestation" },
+                { code: "DCSANET",  gp: 1429, label: "Network Topology" },
+                { code: "DCSAKEV",  gp: 1430, label: "KEV Intersection" },
+                { code: "DCSAFP",   gp: 1431, label: "Firewall Posture" },
+                { code: "DCSATC",   gp: 1432, label: "Nucleus Compress" },
+                { code: "DCSACL",   gp: 1433, label: "TLS Cert Ledger" },
+                { code: "DCSAAD",   gp: 1434, label: "Admin Privilege" },
+                { code: "DCSAML",   gp: 1435, label: "Process Baseline" },
+                { code: "DCSAOF",   gp: 1436, label: "Offline Queue" },
+                { code: "DCSASD",   gp: 1437, label: "Sovereignty Desc" },
+              ].map(({ code, gp, label }) => (
+                <div key={code} className="flex flex-col gap-0.5 p-2 rounded-lg bg-slate-900/50 border border-slate-800">
+                  <span className="text-violet-300 text-xs font-mono font-bold">{code}-CR</span>
+                  <span className="text-slate-500 text-xs">GP-#{gp}</span>
+                  <span className="text-slate-400 text-xs">{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ── Full offline stack option ────────────────────────────────────── */}
+          <div className="rounded-xl border border-slate-700/50 bg-slate-900/20 p-5">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center">
+                <ServerIcon className="w-4 h-4 text-slate-400" />
+              </div>
+              <div>
+                <div className="text-slate-200 font-bold text-sm">Full Offline Stack Install</div>
+                <div className="text-slate-500 text-xs">Complete self-hosted GP platform · PostgreSQL · API Server · Ollama · Nucleus · SpiderClaw</div>
+              </div>
+            </div>
+            <p className="text-slate-500 text-xs mb-4 leading-relaxed">
+              Beyond the agent — install the entire Guardian Posse platform locally. Postgres handles all evidence receipts on-prem,
+              Ollama runs local AI inference, Nucleus encoder/decoder runs alongside the API server. Every capability you see in this Hub,
+              fully air-gapped. Tested on Ubuntu 22.04 LTS, macOS 13+, Raspberry Pi OS.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+                <p className="text-slate-500 text-xs font-mono mb-1.5"># Linux / macOS full stack:</p>
+                <p className="text-slate-300 text-xs font-mono break-all select-all">bash scripts/offline/install.sh</p>
+              </div>
+              <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+                <p className="text-slate-500 text-xs font-mono mb-1.5"># Windows full stack (PowerShell Admin):</p>
+                <p className="text-slate-300 text-xs font-mono break-all select-all">.\scripts\install-windows.ps1</p>
+              </div>
+            </div>
+            <p className="text-slate-600 text-xs mt-3 text-center">
+              Idempotent — safe to re-run · Supports --db-url, --port, --repair flags
+            </p>
+          </div>
+        </section>
+
         {/* ── Pi Sovereign Mesh Network — FAM-PMN ─────────────────────────── */}
         <section>
           <SectionHeader icon={GitMerge} label="Pi Sovereign Mesh — FAM-PMN · GP-#1398–#1407" color="cyan" />
@@ -968,15 +1160,15 @@ export default function KojieHub() {
               <div className="flex items-center gap-2.5 mb-1">
                 <FileCode2 className="w-4.5 h-4.5 text-amber-400" />
                 <span className="font-bold text-sm text-amber-300">PCM Patent Chain</span>
-                <span className="font-mono text-xs px-1.5 py-0.5 rounded border text-amber-400 bg-amber-950/60 border-amber-800">GP-#1–#1427</span>
+                <span className="font-mono text-xs px-1.5 py-0.5 rounded border text-amber-400 bg-amber-950/60 border-amber-800">GP-#1–#1437</span>
               </div>
               <p className="text-slate-500 text-xs">
-                1427 inventions across 74+ families. Nucleus encoder/decoder on hot path. VeriGate compliance gate. CRTA-anchored receipts on every output.
+                1437 inventions across 75+ families. Nucleus encoder/decoder on hot path. VeriGate compliance gate. CRTA-anchored receipts on every output.
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { label: "Patents Filed", val: "1427" },
-                  { label: "Families",      val: "74+" },
+                  { label: "Patents Filed", val: "1437" },
+                  { label: "Families",      val: "75+" },
                   { label: "Next GP-#",     val: "1408" },
                 ].map((m) => (
                   <div key={m.label} className="rounded-lg bg-slate-900/60 border border-slate-800 p-2.5 text-center">
@@ -1006,7 +1198,7 @@ export default function KojieHub() {
                 <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
               </div>
               <p className="text-slate-500 text-xs">FAM-ADVD · 4 engines · GSCR grand score · Collusion + Readiness tabs</p>
-              <span className="text-xs font-mono text-amber-400">GP-#1378–#1427 · 50 inventions</span>
+              <span className="text-xs font-mono text-amber-400">GP-#1378–#1437 · 60 inventions</span>
             </a>
             <button onClick={() => setLoc("/compliance-hub")}
               className="rounded-xl border border-emerald-800/50 bg-emerald-950/10 hover:border-emerald-600/60 p-5 flex flex-col gap-2 text-left transition-all">
