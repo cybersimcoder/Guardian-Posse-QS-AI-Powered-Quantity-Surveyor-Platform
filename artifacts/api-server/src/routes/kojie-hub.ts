@@ -927,11 +927,13 @@ systemctl enable postgresql --now 2>/dev/null || true
 sleep 2
 
 # Provision DB user + database (idempotent)
-su - postgres -c "psql -tc \"SELECT 1 FROM pg_roles WHERE rolname='\${DB_USER}'\"" | grep -q 1 || \
-  su - postgres -c "psql -c \"CREATE USER \${DB_USER} WITH PASSWORD '\${DB_PASS}';\""
-su - postgres -c "psql -c \"ALTER USER \${DB_USER} WITH PASSWORD '\${DB_PASS}';\""
-su - postgres -c "psql -tc \"SELECT 1 FROM pg_database WHERE datname='\${DB_NAME}'\"" | grep -q 1 || \
-  su - postgres -c "psql -c \"CREATE DATABASE \${DB_NAME} OWNER \${DB_USER};\""
+# runuser -u postgres -- executes psql directly (no shell in between), so bash
+# expands ${VAR} cleanly before handoff — avoids the su -c nested-quoting trap.
+runuser -u postgres -- psql -tc "SELECT 1 FROM pg_roles WHERE rolname='\${DB_USER}'" | grep -q 1 || \
+  runuser -u postgres -- psql -c "CREATE USER \${DB_USER} WITH PASSWORD '\${DB_PASS}';"
+runuser -u postgres -- psql -c "ALTER USER \${DB_USER} WITH PASSWORD '\${DB_PASS}';"
+runuser -u postgres -- psql -tc "SELECT 1 FROM pg_database WHERE datname='\${DB_NAME}'" | grep -q 1 || \
+  runuser -u postgres -- psql -c "CREATE DATABASE \${DB_NAME} OWNER \${DB_USER};"
 ok "Database \${DB_NAME} provisioned"
 
 # ── Phase 5 — Ollama ─────────────────────────────────────────
