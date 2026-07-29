@@ -13,6 +13,7 @@ import {
   Wifi, Globe, Lock, Activity, ChevronRight, Copy, Check,
   Send, FlaskConical, FileCode2, Layers, Network, Key, Star,
   GitMerge, AlertTriangle, WifiOff, ArrowLeftRight,
+  BookOpen, Atom, Thermometer, Droplets, Gauge, ShieldAlert,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
@@ -157,6 +158,101 @@ function PiCard({ target, label }: { target: "pi1" | "pi2"; label: string }) {
 
       <div className="text-xs text-slate-500 text-center">
         PCM^RTOS heartbeat agent · systemd auto-start · Pi telemetry mesh
+      </div>
+    </div>
+  );
+}
+
+// ── Specialized Pi Deploy Card ─────────────────────────────────────────────────
+
+type DomainTarget = "nuclear-dnd" | "doe-facility" | "ot-sensor" | "sfp-guardian";
+
+interface DeployCardProps {
+  target: DomainTarget;
+  label: string;
+  description: string;
+  family: string;
+  gpRange: string;
+  useCase: string;
+  regulations: string[];
+  trainingPack?: string;
+  color: "red" | "blue" | "violet" | "orange";
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+function DeployCard({ target, label, description, family, gpRange, useCase, regulations, trainingPack, color, icon: Icon }: DeployCardProps) {
+  const scriptUrl = `${API}/api/kojie/pi/script?target=${target}`;
+  const curlCmd   = `curl -fsSL "${scriptUrl}" | bash`;
+  const packUrl   = trainingPack ? `${API}/api/kojie/training-pack/${trainingPack}` : null;
+
+  const palette: Record<string, { border: string; bg: string; icon: string; badge: string; btn: string }> = {
+    red:    { border: "border-red-800/50",    bg: "bg-red-950/10",    icon: "bg-red-950/60 border-red-700/50 text-red-400",    badge: "bg-red-950/40 text-red-300 border-red-700/40",    btn: "bg-red-700 hover:bg-red-600" },
+    blue:   { border: "border-blue-800/50",   bg: "bg-blue-950/10",   icon: "bg-blue-950/60 border-blue-700/50 text-blue-400",  badge: "bg-blue-950/40 text-blue-300 border-blue-700/40",  btn: "bg-blue-700 hover:bg-blue-600" },
+    violet: { border: "border-violet-800/50", bg: "bg-violet-950/10", icon: "bg-violet-950/60 border-violet-700/50 text-violet-400", badge: "bg-violet-950/40 text-violet-300 border-violet-700/40", btn: "bg-violet-700 hover:bg-violet-600" },
+    orange: { border: "border-orange-800/50", bg: "bg-orange-950/10", icon: "bg-orange-950/60 border-orange-700/50 text-orange-400", badge: "bg-orange-950/40 text-orange-300 border-orange-700/40", btn: "bg-orange-700 hover:bg-orange-600" },
+  };
+  const p = palette[color];
+
+  return (
+    <div className={`rounded-xl border ${p.border} ${p.bg} p-5 flex flex-col gap-4`}>
+      {/* Header */}
+      <div className="flex items-start gap-3">
+        <div className={`w-10 h-10 rounded-lg border flex items-center justify-center flex-shrink-0 ${p.icon}`}>
+          <Icon className="w-5 h-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="text-slate-100 font-bold text-sm">{label}</div>
+          <div className="text-slate-400 text-xs mt-0.5">{description}</div>
+        </div>
+      </div>
+
+      {/* Patent badge */}
+      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${p.badge} text-xs`}>
+        <span className="font-bold">{family}</span>
+        <span className="text-slate-500">·</span>
+        <span className="font-mono">{gpRange}</span>
+      </div>
+
+      {/* Use case */}
+      <div className="text-xs text-slate-400 leading-relaxed">{useCase}</div>
+
+      {/* Regulations */}
+      <div className="flex flex-wrap gap-1.5">
+        {regulations.map(r => (
+          <span key={r} className="px-2 py-0.5 rounded-full bg-slate-800/60 border border-slate-700/40 text-xs font-mono text-slate-400">{r}</span>
+        ))}
+      </div>
+
+      {/* Install command */}
+      <div className="rounded-lg bg-slate-900/80 border border-slate-700/50 p-3">
+        <div className="text-xs text-slate-500 mb-1.5 font-mono uppercase tracking-wide">Run on your Pi</div>
+        <div className="flex items-center gap-2">
+          <code className="text-xs text-emerald-300 font-mono flex-1 break-all">{curlCmd}</code>
+          <CopyButton text={curlCmd} />
+        </div>
+      </div>
+
+      {/* Buttons */}
+      <div className="flex gap-2">
+        <a
+          href={scriptUrl}
+          download={`gp-${target}-install.sh`}
+          className={`flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg ${p.btn} text-white text-xs font-semibold transition-colors`}
+        >
+          <Download className="w-3.5 h-3.5" />
+          Install Script
+        </a>
+        {packUrl && (
+          <a
+            href={packUrl}
+            download={`gp-training-${trainingPack}.jsonl`}
+            className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition-colors"
+            title="Download JSONL training pack for this domain"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            Training Data
+          </a>
+        )}
       </div>
     </div>
   );
@@ -419,15 +515,134 @@ export default function KojieHub() {
           )}
         </section>
 
-        {/* ── Pi Fleet ────────────────────────────────────────────────────── */}
-        <section>
-          <SectionHeader icon={Cpu} label="Pi Fleet — One-Click Deploy" color="amber" />
-          <p className="text-slate-500 text-sm mb-5">
-            Navigate here on your Pi and download the install script. PCM^RTOS + Nucleus encoder/decoder + SpiderClaw agent + systemd heartbeat — everything in one shot.
+        {/* ── Pi Deploy Center ─────────────────────────────────────────────── */}
+        <section className="flex flex-col gap-8">
+          <SectionHeader icon={Cpu} label="Pi Deploy Center — Sovereign Edge Intelligence" color="amber" />
+          <p className="text-slate-500 text-sm -mt-4">
+            One-click install scripts for every Pi deployment type. Each script installs the domain-specific PCM^RTOS agent, wires systemd auto-start, and begins generating patent-chain receipts immediately.
+            Navigate here on your Pi to download — or copy the curl one-liner.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <PiCard target="pi1" label="KOJIE Pi1 — Primary Node" />
-            <PiCard target="pi2" label="KOJIE Pi2 — Secondary Node" />
+
+          {/* ── General Fleet ─────────────────────────────────────────────── */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Cpu className="w-4 h-4 text-amber-400" />
+              <span className="text-amber-300 font-bold text-sm uppercase tracking-wide">General Fleet — FAM-PMN</span>
+              <span className="ml-auto text-xs font-mono text-slate-500">GP-#1398–#1407</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <PiCard target="pi1" label="KOJIE Pi1 — Primary Node" />
+              <PiCard target="pi2" label="KOJIE Pi2 — Secondary Node" />
+            </div>
+          </div>
+
+          {/* ── Nuclear D&D Monitor ────────────────────────────────────────── */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Atom className="w-4 h-4 text-red-400" />
+              <span className="text-red-300 font-bold text-sm uppercase tracking-wide">Nuclear D&D Monitor — FAM-NDP</span>
+              <span className="ml-auto text-xs font-mono text-slate-500">GP-#1408–#1417</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <DeployCard
+                target="nuclear-dnd"
+                label="Nuclear D&D Pi — Radiation Monitor"
+                description="Geiger counter + contamination detector + waste package chain"
+                family="FAM-NDP"
+                gpRange="GP-#1408–#1417"
+                useCase="Deploy at a D&D site to generate NRC-ready evidence chains: NDPRA radiation area receipts (10 CFR 835), NDPCS MARSSIM contamination survey anchors, NDPWP waste package custody chain (10 CFR 61), and NDPCA criticality monitoring attestation (ANSI/ANS-8.1). Fully offline-capable via NDPOF queue."
+                regulations={["10 CFR 835", "10 CFR 61", "MARSSIM", "ANSI/ANS-8.1"]}
+                trainingPack="nuclear-dnd"
+                color="red"
+                icon={Atom}
+              />
+              <DeployCard
+                target="sfp-guardian"
+                label="Spent Fuel Pool Guardian Pi"
+                description="SFP temp · level · dose rate · neutron flux — 15-second safety poll"
+                family="FAM-NDP"
+                gpRange="GP-#1408, #1412"
+                useCase="Safety-critical 15-second polling for Spent Fuel Pool parameters per post-Fukushima requirements. Generates NDPRA dose rate receipts citing 10 CFR 50.65(a)(2) and NDPCA neutron flux attestations per ANSI/ANS-8.1. Alerts on temperature >60°C (GDC-44) and level below minimum shielding depth."
+                regulations={["10 CFR 50.65", "GDC-44", "10 CFR 50.54(hh)(2)", "ANSI/ANS-8.1"]}
+                color="orange"
+                icon={Droplets}
+              />
+            </div>
+          </div>
+
+          {/* ── DOE Facility Intelligence ──────────────────────────────────── */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Thermometer className="w-4 h-4 text-blue-400" />
+              <span className="text-blue-300 font-bold text-sm uppercase tracking-wide">DOE Facility Intelligence — FAM-DFI</span>
+              <span className="ml-auto text-xs font-mono text-slate-500">GP-#1418–#1427</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <DeployCard
+                target="doe-facility"
+                label="DOE Facility Intelligence Pi"
+                description="OT monitoring · temperature/humidity · stack emissions · CMMC L2"
+                family="FAM-DFI"
+                gpRange="GP-#1418–#1427"
+                useCase="Continuous DOE facility compliance: DFICA controlled-area access receipts (DOE Order 473.3), DFIOT OT network anomaly attestation (NERC CIP-007 + DOE 205.1C), DFITM environmental monitoring (10 CFR 50.65), DFIEE stack emission chain (DOE Order 450.2), and DFICM CMMC L2 continuous monitoring receipts — all anchored to PCM^RTOS."
+                regulations={["DOE O 473.3", "DOE O 450.2", "DOE O 205.1C", "NERC CIP-007", "CMMC L2"]}
+                trainingPack="doe-facility"
+                color="blue"
+                icon={Thermometer}
+              />
+              <DeployCard
+                target="ot-sensor"
+                label="OT Security Sensor Pi"
+                description="Passive Modbus · DNP3 · IEC 61850 monitoring · scan detection"
+                family="FAM-DFI"
+                gpRange="GP-#1419"
+                useCase="Passive industrial protocol monitoring using tcpdump on the OT network interface. Detects unexpected Modbus master IPs, DNP3 SAv5 bypass attempts, port scan patterns, and multi-protocol reconnaissance campaigns. Generates DFIOT-CR receipts citing NERC CIP-007 and CISA CPG 2.O before any alert action is taken — pre-incident evidence chain."
+                regulations={["NERC CIP-007", "CISA CPG 2.O", "DOE O 205.1C", "10 CFR 73.54"]}
+                trainingPack="ot-security"
+                color="violet"
+                icon={ShieldAlert}
+              />
+            </div>
+          </div>
+
+          {/* ── Training Data Hub ──────────────────────────────────────────── */}
+          <div className="rounded-xl border border-emerald-800/40 bg-emerald-950/10 p-5">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-9 h-9 rounded-lg bg-emerald-950/60 border border-emerald-700/50 flex items-center justify-center">
+                <BookOpen className="w-4.5 h-4.5 text-emerald-400" />
+              </div>
+              <div>
+                <div className="text-slate-100 font-bold text-sm">Training Data Hub — Model Fine-Tuning Packs</div>
+                <div className="text-slate-500 text-xs">JSONL Q&A pairs for domain-specific model training · NRC · DOE · NERC CIP</div>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {[
+                { domain: "nuclear-dnd",   label: "Nuclear D&D",        desc: "10 CFR 835, MARSSIM, free-release, criticality", family: "FAM-NDP", count: "10 Q&A pairs" },
+                { domain: "doe-facility",  label: "DOE Facility",        desc: "DOE Orders, NERC CIP, CMMC L2, OT security",   family: "FAM-DFI", count: "10 Q&A pairs" },
+                { domain: "ot-security",   label: "OT Security",         desc: "Modbus, DNP3, ICS anomaly, CISA guidance",     family: "FAM-DFI", count: "10 Q&A pairs" },
+              ].map(({ domain, label, desc, family, count }) => (
+                <a
+                  key={domain}
+                  href={`${API}/api/kojie/training-pack/${domain}`}
+                  download={`gp-training-${domain}.jsonl`}
+                  className="flex flex-col gap-2 p-3 rounded-lg bg-slate-900/60 border border-slate-700/50 hover:border-emerald-600/50 transition-colors group"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-100 text-xs font-bold">{label}</span>
+                    <span className="text-xs font-mono text-slate-500">{family}</span>
+                  </div>
+                  <div className="text-slate-500 text-xs">{desc}</div>
+                  <div className="flex items-center gap-1.5 text-emerald-400 text-xs group-hover:text-emerald-300 transition-colors">
+                    <Download className="w-3 h-3" />
+                    <span>{count} · .jsonl</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+            <div className="mt-3 text-xs text-slate-600 text-center">
+              Each pack is instruction-tuned JSONL format · drop directly into Axolotl / LLaMA-Factory / Unsloth
+            </div>
           </div>
         </section>
 
@@ -753,15 +968,15 @@ export default function KojieHub() {
               <div className="flex items-center gap-2.5 mb-1">
                 <FileCode2 className="w-4.5 h-4.5 text-amber-400" />
                 <span className="font-bold text-sm text-amber-300">PCM Patent Chain</span>
-                <span className="font-mono text-xs px-1.5 py-0.5 rounded border text-amber-400 bg-amber-950/60 border-amber-800">GP-#1–#1407</span>
+                <span className="font-mono text-xs px-1.5 py-0.5 rounded border text-amber-400 bg-amber-950/60 border-amber-800">GP-#1–#1427</span>
               </div>
               <p className="text-slate-500 text-xs">
-                1397 inventions across 70+ families. Nucleus encoder/decoder on hot path. VeriGate compliance gate. CRTA-anchored receipts on every output.
+                1427 inventions across 74+ families. Nucleus encoder/decoder on hot path. VeriGate compliance gate. CRTA-anchored receipts on every output.
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { label: "Patents Filed", val: "1407" },
-                  { label: "Families",      val: "71+" },
+                  { label: "Patents Filed", val: "1427" },
+                  { label: "Families",      val: "74+" },
                   { label: "Next GP-#",     val: "1408" },
                 ].map((m) => (
                   <div key={m.label} className="rounded-lg bg-slate-900/60 border border-slate-800 p-2.5 text-center">
@@ -791,7 +1006,7 @@ export default function KojieHub() {
                 <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
               </div>
               <p className="text-slate-500 text-xs">FAM-ADVD · 4 engines · GSCR grand score · Collusion + Readiness tabs</p>
-              <span className="text-xs font-mono text-amber-400">GP-#1378–#1407 · 30 inventions</span>
+              <span className="text-xs font-mono text-amber-400">GP-#1378–#1427 · 50 inventions</span>
             </a>
             <button onClick={() => setLoc("/compliance-hub")}
               className="rounded-xl border border-emerald-800/50 bg-emerald-950/10 hover:border-emerald-600/60 p-5 flex flex-col gap-2 text-left transition-all">

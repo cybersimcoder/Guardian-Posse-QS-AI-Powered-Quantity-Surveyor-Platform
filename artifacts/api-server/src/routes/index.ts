@@ -601,6 +601,9 @@ router.use(piTelemetryRouter);
 import piMeshRouter from "./pi-mesh.js";
 router.use(piMeshRouter);
 
+import piNuclearDoeRouter from "./pi-nuclear-doe.js";
+router.use(piNuclearDoeRouter);
+
 // ── SpiderClaw Offline Business Ops — Agentic automation hub ─────────────────
 // Offline: local Ollama AI; Online: Zapier + GP MCP server; N8N-style workflows
 // Passive network security scan → human approval queue before any remediation
