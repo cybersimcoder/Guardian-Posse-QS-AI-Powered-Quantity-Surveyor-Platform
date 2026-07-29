@@ -650,6 +650,14 @@ fi
 bold "5. Installing dependencies"
 cd "$REPO_ROOT"
 pnpm install
+# Approve native build scripts (esbuild, sharp, protobufjs, etc.) that pnpm
+# blocks by default. The root package.json onlyBuiltDependencies list covers
+# the known set; this catches any extras added in future without re-prompting.
+if pnpm approve-builds --yes 2>/dev/null; then
+  ok "Native build scripts approved"
+else
+  warn "pnpm approve-builds not available (pnpm < 10) — skipping"
+fi
 echo
 
 bold "6. Applying database schema"
