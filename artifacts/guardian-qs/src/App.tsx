@@ -186,9 +186,9 @@ function stripBase(path: string): string {
     : path;
 }
 
-if (!clerkPubKey) {
-  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY");
-}
+// When VITE_CLERK_PUBLISHABLE_KEY is absent (e.g. offline Pi deployment) the
+// app renders without Clerk auth — the API server bypasses auth via ENCLAVE_OFFLINE=1.
+const isOfflineMode = !clerkPubKey;
 
 const clerkAppearance = {
   theme: shadcn,
@@ -451,9 +451,8 @@ function PublicShell({ children }: { children: React.ReactNode }) {
 }
 
 function GatedRouter() {
-  return (
-    <ClerkGate>
-      <AuthProvider>
+  const content = (
+    <AuthProvider>
         <AppLayout>
           <NavLogger />
           <Switch>
@@ -600,8 +599,10 @@ function GatedRouter() {
           </Switch>
         </AppLayout>
       </AuthProvider>
-    </ClerkGate>
   );
+  // Offline Pi: skip ClerkGate (no Clerk key, no internet — pass straight through)
+  if (isOfflineMode) return content;
+  return <ClerkGate>{content}</ClerkGate>;
 }
 
 function Router() {
@@ -646,8 +647,10 @@ function Router() {
   if (normalized === "/preview/nuclear-hub-current") return <NuclearHubPreview variant="current" />;
   if (normalized === "/preview/nuclear-hub-sharpened") return <NuclearHubPreview variant="sharpened" />;
   if (normalized === "/recruiting") { window.location.href = "/kojie-tools/recruiting"; return null; }
-  if (normalized.startsWith("/sign-in")) return <SignInPage />;
-  if (normalized.startsWith("/sign-up")) return <SignUpPage />;
+  // In offline mode there is no Clerk — skip sign-in/up pages (they crash
+  // without ClerkProvider) and send users straight to the gated app.
+  if (!isOfflineMode && normalized.startsWith("/sign-in")) return <SignInPage />;
+  if (!isOfflineMode && normalized.startsWith("/sign-up")) return <SignUpPage />;
 
   return <GatedRouter />;
 }
@@ -695,10 +698,24 @@ function ClerkProviderWithRoutes() {
   );
 }
 
+function OfflineApp() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <OllamaBanner />
+        <Switch>
+          <Route><Router /></Route>
+        </Switch>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
 function App() {
   return (
     <WouterRouter base={basePath}>
-      <ClerkProviderWithRoutes />
+      {isOfflineMode ? <OfflineApp /> : <ClerkProviderWithRoutes />}
     </WouterRouter>
   );
 }

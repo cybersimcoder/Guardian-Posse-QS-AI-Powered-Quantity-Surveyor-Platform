@@ -1117,8 +1117,9 @@ server {
 NGINXEOF
 rm -f /etc/nginx/sites-enabled/default
 ln -sf /etc/nginx/sites-available/guardian-posse /etc/nginx/sites-enabled/guardian-posse
-nginx -t 2>&1 | grep -v '^$' || die "nginx config test failed"
-systemctl enable nginx --now
+nginx -t || die "nginx config test failed"
+systemctl enable nginx
+systemctl restart nginx
 ok "nginx ready -> http://\$PI1_IP/"
 
 # ---- phase 9: systemd services ----------------------------------------------
