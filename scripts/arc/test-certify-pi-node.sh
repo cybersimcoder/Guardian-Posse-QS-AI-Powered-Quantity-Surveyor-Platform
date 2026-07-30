@@ -622,6 +622,126 @@ JSEOF
   fi
 fi
 
+# ══════════════════════════════════════════════════════════════════════════════
+# SCENARIO 4 — psql exits non-zero (Postgres unreachable)
+# Confirms: exit 0 (non-blocking), ARCSD-CR receipt produced, assuranceScore present
+# ══════════════════════════════════════════════════════════════════════════════
+echo
+echo "=== Scenario 4: psql exits non-zero (Postgres unreachable) ==="
+echo
+
+TMPDIR_PG="$(mktemp -d)"
+trap 'rm -rf "$TMPDIR_PG"' EXIT
+
+GP_OFFLINE_PG="$TMPDIR_PG/opt/gp-offline"
+GP_ARC_PG="$TMPDIR_PG/var/lib/gp-arc"
+MOCK_BIN_PG="$TMPDIR_PG/mockbin"
+
+mkdir -p "$GP_OFFLINE_PG" "$GP_ARC_PG" "$MOCK_BIN_PG"
+
+# .env.offline
+cat > "$GP_OFFLINE_PG/.env.offline" <<'EOF'
+SESSION_SECRET=arcs-pg-down-test-secret
+DATABASE_URL="postgresql://localhost:5432/gpdb"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+# Valid bundle hash so integrity passes cleanly
+ENV_FILE_PG="$GP_OFFLINE_PG/.env.offline"
+ENV_HASH_PG=$(sha256sum "$ENV_FILE_PG" | awk '{print $1}')
+echo "${ENV_HASH_PG}  ${ENV_FILE_PG}" > "$GP_OFFLINE_PG/bundle-sha256.txt"
+
+# Proof files (so proof score is populated)
+mkdir -p "$GP_OFFLINE_PG/proofs"
+cat > "$GP_OFFLINE_PG/proofs/arcs-smt-core.proof.json" <<'EOF'
+{"name":"ARCS SMT arithmetic core","tool":"Z3","status":"PASS","claim":"arithmetic-core-machine-checked-by-SMT","ts":"2026-01-01T00:00:00Z"}
+EOF
+
+# Receipt dirs
+mkdir -p "$GP_OFFLINE_PG/receipts" "$GP_ARC_PG/receipts"
+echo '{"receiptId":"ARCEC-CR","gp":"GP-#1496"}' > "$GP_OFFLINE_PG/receipts/arcec-cr.json"
+
+# Mock system commands (healthy services)
+for cmd in systemctl pg_isready pgrep nginx; do
+  cat > "$MOCK_BIN_PG/$cmd" <<'STUB'
+#!/usr/bin/env bash
+exit 0
+STUB
+  chmod +x "$MOCK_BIN_PG/$cmd"
+done
+
+cat > "$MOCK_BIN_PG/journalctl" <<'STUB'
+#!/usr/bin/env bash
+printf 'Jul 30 00:00:01 pi guardian-qs[1]: started\n'
+STUB
+chmod +x "$MOCK_BIN_PG/journalctl"
+
+# KEY MOCK: psql exits non-zero to simulate Postgres being unreachable
+cat > "$MOCK_BIN_PG/psql" <<'STUB'
+#!/usr/bin/env bash
+echo "psql: error: connection to server on socket \"/var/run/postgresql/.s.PGSQL.5432\" failed: No such file or directory" >&2
+exit 2
+STUB
+chmod +x "$MOCK_BIN_PG/psql"
+
+# Run certify-pi-node.sh with the pg-down environment
+RUN_OUTPUT_PG="$TMPDIR_PG/certify-output-pg.txt"
+RUN_RC_PG=0
+
+env \
+  PATH="$MOCK_BIN_PG:$PATH" \
+  GP_OFFLINE_ROOT="$GP_OFFLINE_PG" \
+  GP_ARC_ROOT="$GP_ARC_PG" \
+  CERT_DIR="$GP_ARC_PG" \
+  THRESHOLD="75" \
+  bash "$CERTIFY_SCRIPT" 2>&1 | tee "$RUN_OUTPUT_PG" || RUN_RC_PG=$?
+
+echo
+echo "=== Scenario 4 exited with code $RUN_RC_PG ==="
+echo
+
+# T44: script must exit 0 even when psql is unavailable
+if [[ $RUN_RC_PG -eq 0 ]]; then
+  ok "T44: script exits 0 when psql exits non-zero (Postgres unreachable)"
+else
+  fail "T44: script exits 0 when psql exits non-zero (Postgres unreachable)"
+  printf '       exit code was: %d\n' "$RUN_RC_PG" >&2
+fi
+
+# T45: ARCSD-CR receipt must still be produced
+RECEIPT_FILE_PG=$(find "$GP_ARC_PG" -maxdepth 1 -name "arcsd-cr-*.json" | head -1)
+
+if [[ -n "$RECEIPT_FILE_PG" ]]; then
+  ok "T45: ARCSD-CR receipt produced despite Postgres being unreachable"
+
+  assert_json_valid "T46: receipt is valid JSON (pg-down run)" "$RECEIPT_FILE_PG"
+
+  # T47: assuranceScore must be present and numeric (pipeline ran to completion)
+  SCORE_PG=""
+  if command -v python3 >/dev/null 2>&1; then
+    SCORE_PG=$(python3 -c "import json; d=json.load(open('$RECEIPT_FILE_PG')); print(d.get('assuranceScore',''))" 2>/dev/null || echo "")
+  else
+    SCORE_PG=$(node -e "const d=JSON.parse(require('fs').readFileSync('$RECEIPT_FILE_PG','utf8')); console.log(d.assuranceScore??'')" 2>/dev/null || echo "")
+  fi
+  assert_nonempty "T47: assuranceScore is populated when Postgres is unreachable" "$SCORE_PG"
+
+  # T48: status must be CERTIFIED or CERTIFIED_WITH_WARNINGS (not empty / not error)
+  STATUS_PG=$(python3 -c "import json; d=json.load(open('$RECEIPT_FILE_PG')); print(d.get('status',''))" 2>/dev/null \
+              || node -e "const d=JSON.parse(require('fs').readFileSync('$RECEIPT_FILE_PG','utf8')); console.log(d.status??'')" 2>/dev/null \
+              || echo "")
+  if [[ "$STATUS_PG" == "CERTIFIED" || "$STATUS_PG" == "CERTIFIED_WITH_WARNINGS" ]]; then
+    ok "T48: status is CERTIFIED or CERTIFIED_WITH_WARNINGS (got: $STATUS_PG)"
+  else
+    fail "T48: status is CERTIFIED or CERTIFIED_WITH_WARNINGS (got: $STATUS_PG)"
+  fi
+else
+  fail "T45: ARCSD-CR receipt produced despite Postgres being unreachable"
+  for n in T46 T47 T48; do
+    fail "$n: (skipped — no receipt file found)"
+  done
+fi
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo
 printf 'Results: %d passed, %d failed\n' "$PASS" "$FAIL"
