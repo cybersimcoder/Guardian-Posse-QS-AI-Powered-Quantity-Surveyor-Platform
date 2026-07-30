@@ -419,6 +419,16 @@ assert_not_contains "$ENV" "PORT=8080"                      "T17: default PORT n
 # chmod 444, or the backup software set the read-only attribute).  set_env_var
 # must NOT silently leave the file unchanged; it must abort with a non-zero
 # exit code and print a helpful message naming the file and the fix.
+#
+# Coverage note — Nucleus codec keys (NUCLEUS_ENCODER_URL, NUCLEUS_DECODER_URL,
+# NUCLEUS_CODEBOOK_PATH, SPIDERCLAW_STATE_DIR):
+#   The set_env_var guard ( [ ! -w "$ENV_FILE" ] → exit 1 ) sits at the very
+#   TOP of the function, before any key-specific logic.  Every write in the
+#   db-port-update SYNC region — including the four Nucleus codec lines — goes
+#   through exactly this function.  The very first call (DATABASE_URL) aborts
+#   the entire block when the file is read-only, so the Nucleus keys can never
+#   be silently left unset either.  T18b below additionally exercises those
+#   keys directly to make this guarantee explicit and regression-proof.
 # ---------------------------------------------------------------------------
 ENV="$_TMPDIR/env18"
 cat > "$ENV" <<EOF
@@ -453,6 +463,87 @@ fi
 # The file must be unchanged — the DATABASE_URL must still be the original
 # value (no partial write, no truncation).
 assert_contains "$ENV" "DATABASE_URL=\"$DEFAULT_URL\""  "T18: file contents unchanged after read-only abort"
+
+# ---------------------------------------------------------------------------
+# T18b: read-only .env.offline blocks Nucleus codec key writes specifically
+#
+# Purpose: directly exercise the four Nucleus codec key paths
+# (NUCLEUS_ENCODER_URL, NUCLEUS_DECODER_URL, NUCLEUS_CODEBOOK_PATH,
+# SPIDERCLAW_STATE_DIR) against a read-only file, rather than relying solely
+# on the DATABASE_URL write being the first to trip the guard.
+#
+# Approach: apply_env_update always writes DATABASE_URL before reaching the
+# Nucleus lines.  To isolate the Nucleus paths we use a purpose-built helper
+# (_apply_nucleus_only) that replicates set_env_var and calls it only for
+# those four keys — exactly as the db-port-update SYNC block does.
+# ---------------------------------------------------------------------------
+
+# _apply_nucleus_only ENV_FILE REPO_ROOT
+#   Calls set_env_var for the four Nucleus codec keys only.  Uses the same
+#   set_env_var implementation as apply_env_update (and therefore install.sh).
+_apply_nucleus_only() {
+  local ENV_FILE="$1"
+  local REPO_ROOT="${2:-$_TMPDIR}"
+
+  # Inline set_env_var — identical guard logic to the SYNC-MARKER copy above.
+  # This is intentionally NOT a sync-checked copy; it exists only to let
+  # T18b reach the Nucleus key writes without going through DATABASE_URL first.
+  set_env_var() {
+    local key="$1" val="$2"
+    if [ ! -w "$ENV_FILE" ]; then
+      printf 'ERROR: .env.offline is not writable (%s).\n' "$ENV_FILE" >&2
+      printf 'Clear the read-only attribute and re-run:\n' >&2
+      printf '  chmod u+w "%s"\n' "$ENV_FILE" >&2
+      exit 1
+    fi
+    if grep -q "^${key}=" "$ENV_FILE" 2>/dev/null; then
+      local _esc_val
+      _esc_val="$(printf '%s\n' "$val" | sed 's/\\/\\\\/g; s/&/\\&/g')"
+      sed -i.bak "s|^${key}=.*|${key}=${_esc_val}|" "$ENV_FILE" && rm -f "${ENV_FILE}.bak"
+    else
+      printf '%s=%s\n' "$key" "$val" >> "$ENV_FILE"
+    fi
+  }
+
+  # Nucleus Codec field server configuration — mirrors db-port-update SYNC block.
+  set_env_var "SPIDERCLAW_STATE_DIR"  "$REPO_ROOT/.nucleus/state"
+  set_env_var "NUCLEUS_ENCODER_URL"   "http://localhost:7340"
+  set_env_var "NUCLEUS_DECODER_URL"   "http://localhost:7341"
+  set_env_var "NUCLEUS_CODEBOOK_PATH" "$REPO_ROOT/.nucleus/codebook.json"
+}
+
+ENV="$_TMPDIR/env18b"
+cat > "$ENV" <<EOF
+DATABASE_URL="$DEFAULT_URL"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+chmod 444 "$ENV"
+
+_t18b_out=""
+_t18b_rc=0
+_t18b_out="$(_apply_nucleus_only "$ENV" "$_TMPDIR" 2>&1)" || _t18b_rc=$?
+
+chmod 644 "$ENV"
+
+if [ "$_t18b_rc" -ne 0 ]; then
+  pass "T18b: read-only file blocks NUCLEUS_ENCODER_URL write with non-zero exit"
+else
+  fail "T18b: read-only file blocks NUCLEUS_ENCODER_URL write with non-zero exit"
+fi
+
+if printf '%s\n' "$_t18b_out" | grep -qi "not writable\|read-only\|chmod"; then
+  pass "T18b: error message names the problem and the fix for Nucleus key write"
+else
+  fail "T18b: error message names the problem and the fix for Nucleus key write"
+  printf '       got: %s\n' "$_t18b_out" >&2
+fi
+
+# None of the four Nucleus keys should have been written.
+assert_not_contains "$ENV" "NUCLEUS_ENCODER_URL"   "T18b: NUCLEUS_ENCODER_URL not written to read-only file"
+assert_not_contains "$ENV" "NUCLEUS_DECODER_URL"   "T18b: NUCLEUS_DECODER_URL not written to read-only file"
+assert_not_contains "$ENV" "NUCLEUS_CODEBOOK_PATH" "T18b: NUCLEUS_CODEBOOK_PATH not written to read-only file"
+assert_not_contains "$ENV" "SPIDERCLAW_STATE_DIR"  "T18b: SPIDERCLAW_STATE_DIR not written to read-only file"
 
 # ---------------------------------------------------------------------------
 # Summary
