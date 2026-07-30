@@ -1213,6 +1213,44 @@ systemctl daemon-reload
 systemctl enable --now gp-mesh-hub
 ok "Mesh hub active"
 
+# ---- phase 11: ARCS™ self-certification (FAM-ARC GP-#1493–#1502) ------------
+step "Phase 11 -- ARCS™ Automated Rapid Certification"
+CERT_DIR="/var/lib/gp-arc"
+CERTIFY_SCRIPT="/tmp/certify-pi-node.sh"
+ARCS_SCORE=0
+ARCS_SEAL="(not-run)"
+ARCS_STATUS="SKIPPED"
+ARCS_RECEIPT="(none)"
+
+if curl -sf --connect-timeout 15 \\
+    -H "x-api-key: \$KOJIE_API_KEY" \\
+    -o "\$CERTIFY_SCRIPT" \\
+    "${gpBase}/api/arc/certify-script" 2>/dev/null; then
+  chmod +x "\$CERTIFY_SCRIPT"
+  ok "ARCS certifier downloaded"
+  # Run certifier — non-blocking so a low score never aborts the install
+  bash "\$CERTIFY_SCRIPT" --hub-url="http://127.0.0.1:\$GP_PORT" --threshold=75 || true
+  NODE_DATE="\$(hostname)-\$(date +%Y%m%d)"
+  RECEIPT_FILE="\${CERT_DIR}/arcsd-cr-\${NODE_DATE}.json"
+  if [ -f "\$RECEIPT_FILE" ]; then
+    ARCS_SCORE="\$(jq -r '.assuranceScore // 0'  "\$RECEIPT_FILE" 2>/dev/null || echo 0)"
+    ARCS_SEAL="\$(jq  -r '.arcamSeal    // ""'   "\$RECEIPT_FILE" 2>/dev/null || echo '')"
+    ARCS_STATUS="\$(jq -r '.status       // "UNKNOWN"' "\$RECEIPT_FILE" 2>/dev/null || echo UNKNOWN)"
+    ARCS_RECEIPT="\$RECEIPT_FILE"
+    if [ "\$ARCS_SCORE" -lt 75 ] 2>/dev/null; then
+      warn "ARCS score \${ARCS_SCORE}% < 75% threshold -- cert issued with WARNING (non-blocking)"
+      warn "Receipt path: \$ARCS_RECEIPT"
+    else
+      ok "ARCS certified -- score \${ARCS_SCORE}%  seal: \${ARCS_SEAL}"
+    fi
+  else
+    warn "ARCS receipt not found at \$CERT_DIR -- certifier ran but no receipt written"
+  fi
+else
+  warn "ARCS certifier download failed (hub not reachable at install time) -- non-blocking"
+  warn "Run manually after boot: curl -fsSL '${gpBase}/api/arc/certify-script' | sudo bash"
+fi
+
 # ---- summary ----------------------------------------------------------------
 PI1_IP="\$(hostname -I | awk '{print \$1}')"
 echo ""
@@ -1222,6 +1260,12 @@ echo "  AI Model : \$OLLAMA_MODEL (offline)"
 echo "  Web UI   : http://\$PI1_IP/"
 echo "  API      : http://\$PI1_IP:\$GP_PORT/health"
 echo "  Pi2 hub  : HUB_URL=http://\$PI1_IP:\$GP_PORT"
+echo ""
+echo "  ARCS™ Certification (FAM-ARC GP-#1493–#1502)"
+echo "  Score    : \${ARCS_SCORE}%"
+echo "  Seal     : \${ARCS_SEAL}"
+echo "  Status   : \${ARCS_STATUS}"
+echo "  Receipt  : \${ARCS_RECEIPT}"
 echo ""
 echo "  Logs:"
 echo "    journalctl -u gp-api-server -f"
@@ -1382,12 +1426,55 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now pi-field-agent
 ok "pi-field-agent service started"
 
+# ── 6. ARCS™ self-certification (FAM-ARC GP-#1493–#1502) ─────
+step "6 — ARCS™ Automated Rapid Certification"
+CERT_DIR="/var/lib/gp-arc"
+CERTIFY_SCRIPT="/tmp/certify-pi-node.sh"
+ARCS_SCORE=0
+ARCS_SEAL="(not-run)"
+ARCS_STATUS="SKIPPED"
+ARCS_RECEIPT="(none)"
+
+if curl -sf --connect-timeout 15 \\
+    -o "\$CERTIFY_SCRIPT" \\
+    "${gpBase}/api/arc/certify-script" 2>/dev/null; then
+  chmod +x "\$CERTIFY_SCRIPT"
+  ok "ARCS certifier downloaded"
+  # Run certifier non-blocking — low score must never abort the install
+  bash "\$CERTIFY_SCRIPT" --hub-url="\$HUB_URL" --threshold=75 || true
+  NODE_DATE="\$(hostname)-\$(date +%Y%m%d)"
+  RECEIPT_FILE="\${CERT_DIR}/arcsd-cr-\${NODE_DATE}.json"
+  if [ -f "\$RECEIPT_FILE" ]; then
+    ARCS_SCORE="\$(jq -r '.assuranceScore // 0'       "\$RECEIPT_FILE" 2>/dev/null || echo 0)"
+    ARCS_SEAL="\$(jq  -r '.arcamSeal    // ""'        "\$RECEIPT_FILE" 2>/dev/null || echo '')"
+    ARCS_STATUS="\$(jq -r '.status       // "UNKNOWN"' "\$RECEIPT_FILE" 2>/dev/null || echo UNKNOWN)"
+    ARCS_RECEIPT="\$RECEIPT_FILE"
+    if [ "\$ARCS_SCORE" -lt 75 ] 2>/dev/null; then
+      warn "ARCS score \${ARCS_SCORE}% < 75% threshold -- cert issued with WARNING (non-blocking)"
+      warn "Receipt path: \$ARCS_RECEIPT"
+    else
+      ok "ARCS certified -- score \${ARCS_SCORE}%  seal: \${ARCS_SEAL}"
+    fi
+  else
+    warn "ARCS receipt not found at \$CERT_DIR -- certifier ran but no receipt written"
+  fi
+else
+  warn "ARCS certifier download failed (hub not reachable at install time) -- non-blocking"
+  warn "Run manually: curl -fsSL '${gpBase}/api/arc/certify-script' | sudo bash"
+fi
+
 # ── Summary ────────────────────────────────────────────────────
 echo ""
 echo "  Pi2 Field Agent installed!"
 echo "  Node   : $NODE_ID"
 echo "  Hub    : $HUB_URL"
 echo "  Sends  : CRTA-signed sensor telemetry every \${INTERVAL_SECONDS:-10}s"
+echo ""
+echo "  ARCS™ Certification (FAM-ARC GP-#1493–#1502)"
+echo "  Score    : \${ARCS_SCORE}%"
+echo "  Seal     : \${ARCS_SEAL}"
+echo "  Status   : \${ARCS_STATUS}"
+echo "  Receipt  : \${ARCS_RECEIPT}"
 echo ""
 echo "  To point at a different Pi1: edit /etc/pi-cubed/agent.env"
 echo "  then: sudo systemctl restart pi-field-agent"

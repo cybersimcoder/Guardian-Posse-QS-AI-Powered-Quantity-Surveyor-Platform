@@ -70,6 +70,39 @@ router.get("/arc/node-cert", (_req: Request, res: Response) => {
   });
 });
 
+// ── POST /arc/node-cert  (ARCMN-CR GP-#1495) — mesh coordinator receipt upload ─
+router.post("/arc/node-cert", (req: Request, res: Response) => {
+  const ts = new Date().toISOString();
+  const body = req.body as Record<string, unknown>;
+  const node = (body?.node as string) ?? os.hostname();
+  const receiptId = (body?.receiptId as string) ?? "ARCSD-CR";
+
+  // Persist the uploaded receipt locally (best-effort)
+  try {
+    fs.mkdirSync(CERT_DIR, { recursive: true });
+    const safeNode = String(node).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64);
+    const file = path.join(CERT_DIR, `arcsd-cr-${safeNode}.json`);
+    fs.writeFileSync(file, JSON.stringify({ ...body, uploadedAt: ts }, null, 2));
+  } catch { /* non-fatal — coordinator stores what it can */ }
+
+  const tag = hmacHex(
+    sha256hex(`arcmn:node-cert:${node}:${receiptId}:${ts}`),
+    ARC_HMAC_KEY,
+  );
+
+  return res.json({
+    ok: true,
+    receiptId: "ARCMN-CR",
+    gp: "GP-#1495",
+    family: "FAM-ARC",
+    node,
+    accepted: true,
+    ts,
+    tag,
+    invention: "FAM-ARC · GP-#1495 · ARCMN-CR Mesh Certification Coordinator",
+  });
+});
+
 // ── GET /arc/evidence-harvest  (ARCEC-CR GP-#1496) ────────────────────────────
 router.get("/arc/evidence-harvest", (_req: Request, res: Response) => {
   const ts = new Date().toISOString();

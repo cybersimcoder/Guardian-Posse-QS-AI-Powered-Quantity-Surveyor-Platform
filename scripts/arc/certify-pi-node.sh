@@ -129,7 +129,7 @@ sep
 
 PROOF_DIR="/opt/gp-offline/proofs"
 PROOFS_FOUND=0
-for proof_file in "${PROOF_DIR}"/*.proof.json 2>/dev/null; do
+for proof_file in "${PROOF_DIR}"/*.proof.json; do
   [[ -f "$proof_file" ]] || continue
   PROOFS_FOUND=$((PROOFS_FOUND+1))
   proof_name=$(basename "$proof_file" .proof.json)
