@@ -1013,7 +1013,7 @@ const DOE_PIPELINE_NODES = [
   { id: "nucleus", label: "Nucleus Codec",  sub: "PQ Compression",       color: "#818CF8", status: "LIVE",      Icon: Cpu        },
   { id: "comms",   label: "Sovereign Comms",sub: "Air-Gap · VeriGate",   color: "#60A5FA", status: "LIVE",      Icon: Radio      },
   { id: "drone",   label: "Drone Command",  sub: "FAM-DAC · 8 Receipts", color: "#22d3ee", status: "ACTIVE",    Icon: Navigation },
-  { id: "ctf",     label: "Char. Friendship",sub: "FAM-CTF · Aligned",   color: "#fb7185", status: "LIVE",      Icon: Heart      },
+  { id: "evidence", label: "Evidence Collect", sub: "FAM-EVC · Verified", color: "#34D399", status: "LIVE",     Icon: Zap        },
   { id: "doe",     label: "DOE Facility",   sub: "10 CFR 73.54",         color: "#f59e0b", status: "READY TO DEPLOY", Icon: Radiation  },
 ] as const;
 
@@ -1718,7 +1718,7 @@ export default function Hub() {
             {[
               { icon: Atom,       color: "#00C8A0", label: "Nuclear Governance",  sub: "PCM^RTOS chain" },
               { icon: Navigation, color: "#22d3ee", label: "Drone Command",       sub: "FAM-DAC · 8 receipts" },
-              { icon: Heart,      color: "#fb7185", label: "Char. Friendship",    sub: "Not agreeable. Aligned." },
+              { icon: Zap,        color: "#34D399", label: "Evidence Collection",  sub: "FAM-EVC · Verified" },
               { icon: Network,    color: "#a78bfa", label: "Agent Chain",         sub: "FAM-GGA · Gov^rnd" },
               { icon: Radio,      color: "#60A5FA", label: "Sovereign Comms",     sub: "Air-gap · relay" },
               { icon: ShieldCheck,color: "#34D399", label: "DOE Readiness",       sub: "10 CFR compliance" },
@@ -1736,31 +1736,32 @@ export default function Hub() {
             ))}
           </motion.div>
 
-          {/* ── Character of True Friendship brand callout ── */}
+          {/* ── Evidence Collection brand callout ── */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
-            className="rounded-2xl border border-rose-500/20 bg-rose-500/4 px-6 py-5 mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+            className="rounded-2xl border border-emerald-500/20 bg-emerald-500/4 px-6 py-5 mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4"
           >
-            <div className="p-3 rounded-xl bg-rose-500/12 border border-rose-500/25 shrink-0">
-              <Heart className="h-5 w-5 text-rose-400" />
+            <div className="p-3 rounded-xl bg-emerald-500/12 border border-emerald-500/25 shrink-0">
+              <Zap className="h-5 w-5 text-emerald-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="font-mono text-[10px] uppercase tracking-widest text-rose-500/70 mb-1">
-                FAM-CTF · Character of True Friendship · GP-#1211–#1218
+              <div className="font-mono text-[10px] uppercase tracking-widest text-emerald-500/70 mb-1">
+                FAM-EVC · Evidence Collection Chain · GP-#1448–#1462
               </div>
               <p className="text-sm text-slate-300 leading-relaxed">
-                The first AI governance chain where agents attest to <em>shared values</em>, not just outputs.
-                Agents agree because they share character — proactive peer support, constitutional anchor,
-                and consensus receipts that prove <em className="text-rose-300">why</em> they agreed.
+                Capture control evidence instantly — no secrets, no confidential data, only{" "}
+                <em>re-derivable proof</em>. Every artifact is hash-sealed, receipted via
+                SpiderClaw, and verifiable offline. Evidence speaks.{" "}
+                <em className="text-emerald-300">Surveillance stays out.</em>
               </p>
             </div>
             <a
-              href="/drone-command"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-rose-500/30 text-rose-300 text-xs font-semibold hover:bg-rose-500/10 transition-colors whitespace-nowrap shrink-0"
+              href="/ai-governance-evidence/collect"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-emerald-500/30 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/10 transition-colors whitespace-nowrap shrink-0"
             >
-              Drone Command Hub
+              Evidence Collection
               <ArrowRight className="h-3.5 w-3.5" />
             </a>
           </motion.div>

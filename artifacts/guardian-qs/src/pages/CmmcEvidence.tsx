@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as XLSXLib from "xlsx";
 import { useQuery } from "@tanstack/react-query";
 import { getApiBase } from "@/lib/api";
 import {
@@ -372,6 +373,40 @@ export default function CmmcEvidence() {
     a.click();
   };
 
+  const handlePoamDownload = () => {
+    const today = new Date();
+    const practices = CMMC_L2_PRACTICES.filter(p => p.poamMilestone);
+    const rows = practices.map((p, i) => {
+      const match = p.poamMilestone!.match(/(\d+)\s*days?/i);
+      const days = match ? parseInt(match[1]) : 180;
+      const target = new Date(today.getTime() + days * 86_400_000);
+      const targetStr = target.toISOString().slice(0, 10);
+      return {
+        "Item #": i + 1,
+        "Control ID": p.id,
+        "Control Name": p.name,
+        "Domain": p.domain,
+        "Status": p.status,
+        "Weakness / Gap": p.gap ?? "",
+        "Plan of Action (Milestone)": p.poamMilestone ?? "",
+        "Responsible Entity": "Guardian Posse",
+        "Resources Required": "Platform engineering + policy team",
+        "Scheduled Completion Date": targetStr,
+        "Milestone Changes": "",
+        "Risk Level": p.status === "NOT_MET" ? "HIGH" : "MEDIUM",
+      };
+    });
+    const ws = XLSXLib.utils.json_to_sheet(rows);
+    // Auto-width columns
+    const colWidths = Object.keys(rows[0] ?? {}).map(k => ({
+      wch: Math.max(k.length, ...rows.map(r => String((r as Record<string, unknown>)[k] ?? "").length)) + 2,
+    }));
+    ws["!cols"] = colWidths;
+    const wb = XLSXLib.utils.book_new();
+    XLSXLib.utils.book_append_sheet(wb, ws, "CMMC L2 POA&M");
+    XLSXLib.writeFile(wb, `gp-cmmc-poam-${today.toISOString().slice(0, 10)}.xlsx`);
+  };
+
   const counts = statusCounts();
 
   return (
@@ -440,6 +475,9 @@ export default function CmmcEvidence() {
             ))}
             <Button size="sm" variant="outline" className="h-7 text-xs ml-auto gap-1" onClick={handleDownload}>
               <ArrowDownToLine className="h-3 w-3" />Evidence Pack
+            </Button>
+            <Button size="sm" variant="outline" className="h-7 text-xs gap-1 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10" onClick={handlePoamDownload}>
+              <ArrowDownToLine className="h-3 w-3" />POA&amp;M (.xlsx)
             </Button>
           </div>
 

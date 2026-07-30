@@ -13,7 +13,7 @@ import {
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
   GitMerge, Package, Radio, Swords, Navigation, Heart, Globe,
-  Star, Pill,
+  Star, Pill, EyeOff,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -522,6 +522,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "SpiderClaw™ V2",          path: "/spiderclaw-v2",             icon: Globe },
         { name: "VCG Trade Governance",    path: "/vcg-trade-governance",      icon: TrendingUp },
         { name: "Pi Cubed™ Telemetry",     path: "/pi-telemetry",              icon: Activity },
+        { name: "ARCS™ Certification",     path: "/arc-certification",         icon: ShieldCheck },
+        { name: "Sovereign Visibility",    path: "/sovereign-visibility",      icon: EyeOff },
       ],
     },
     {

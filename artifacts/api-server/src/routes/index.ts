@@ -188,6 +188,7 @@ import adminSecretsRouter from "./admin-secrets.js";
 import automationsRouter from "./automations.js";
 import chainEngineRouter from "./chain-engine.js";
 import { crmRouter } from "./crm.js";
+import arcRouter from "./arc.js";
 
 const router: IRouter = Router();
 
@@ -465,6 +466,7 @@ router.use(aiRiskRouter);
 // Every action emits a SHA256-chained CRTA receipt co-signed by GOV^RND.
 // Auth handled internally; dashboard + pipeline are public-read; writes require auth.
 router.use("/crm", crmRouter);
+router.use(arcRouter);
 
 // SIEM Receipt Bridge — webhook adapter for Datadog, Sumo Logic, Elastic, etc.
 // Auth handled internally (events=auth, push=admin).

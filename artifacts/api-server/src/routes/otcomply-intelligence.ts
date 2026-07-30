@@ -2268,6 +2268,43 @@ router.get("/evidence/posture/chain-declaration", (_req: Request, res: Response)
   });
 });
 
+// ── FAM-ARC — Automated Rapid Certification Suite (GP-#1493–#1502) ───────────
+// Full routes are in arc.ts; this provides a chain-declaration entry in the
+// OTComply receipt chain for cross-reference.
+router.get("/arc/suite-receipt", (_req: Request, res: Response) => {
+  const ts  = new Date().toISOString();
+  const tag = hmacHexER(
+    sha256hexER(`arc:suite-receipt:${os.hostname()}`),
+    JSON.stringify({ family: "FAM-ARC", gpRange: "GP-#1493–#1502", ts }),
+  );
+  return res.json({
+    ok: true,
+    chainName: "FAM-ARC — Automated Rapid Certification Suite",
+    gpRange:   "GP-#1493–#1502",
+    framework: {
+      darpaArcos:    "BAA-HR001119S0013 — Automated Rapid Certification of Software",
+      do178c:        "Table A-2 §6.4.4 software verification evidence",
+      commonCriteria:"EAL4+ augmented ADV_ARC.1 ATE_COV.2 AVA_VAN.3",
+      cmmc:          "CA.2.157 CA.3.161 CA.3.162 CA.3.163",
+    },
+    inventions: [
+      { id: "ARCMR-CR", gp: "GP-#1493", name: "Machine-Readable Assurance Case Generator" },
+      { id: "ARCPI-CR", gp: "GP-#1494", name: "Pi Node Self-Certification Boot Attestation" },
+      { id: "ARCMN-CR", gp: "GP-#1495", name: "Mesh Certification Coordinator" },
+      { id: "ARCEC-CR", gp: "GP-#1496", name: "Automated Evidence Harvester" },
+      { id: "ARCDV-CR", gp: "GP-#1497", name: "Delta Verification Engine" },
+      { id: "ARCOC-CR", gp: "GP-#1498", name: "Offline Certification Bundle" },
+      { id: "ARCBV-CR", gp: "GP-#1499", name: "Formal Proof Bridge" },
+      { id: "ARCRP-CR", gp: "GP-#1500", name: "Rapid Re-Certification Pipeline" },
+      { id: "ARCAM-CR", gp: "GP-#1501", name: "Assurance Manifest Seal" },
+      { id: "ARCSD-CR", gp: "GP-#1502", name: "ARCS Suite Definition Compliance Receipt" },
+    ],
+    receipt:   { id: "ARCSD-CR", gp: "GP-#1502", tag },
+    ts,
+    invention: "FAM-ARC · GP-#1502 · ARCSD-CR ARCS Suite Definition Compliance Receipt",
+  });
+});
+
 export default router;
 
 

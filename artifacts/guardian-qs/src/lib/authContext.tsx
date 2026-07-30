@@ -2,6 +2,10 @@ import { createContext, useContext, useEffect, useRef } from "react";
 import { useClerk, useUser } from "@clerk/react";
 import { getApiBase } from "./api";
 
+// Offline Pi: no VITE_CLERK_PUBLISHABLE_KEY → skip all Clerk hooks entirely.
+// The API server bypasses auth via ENCLAVE_OFFLINE=1 in that mode.
+const isOfflineMode = !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+
 interface AuthContextValue {
   userEmail: string;
   signOut: () => void;
@@ -31,7 +35,8 @@ async function exchangeClerkToken(clerkUserId: string, apiBase: string): Promise
   }
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+// ── Online inner component — only ever rendered when ClerkProvider is present ─
+function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   const { signOut: clerkSignOut } = useClerk();
   const { user, isLoaded } = useUser();
   const email = user?.primaryEmailAddress?.emailAddress ?? "";
@@ -40,7 +45,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isLoaded || !user?.id) return;
-    // Only exchange once per user ID session
     if (exchangedRef.current === user.id) return;
     exchangedRef.current = user.id;
     const apiBase = getApiBase();
@@ -77,6 +81,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
+}
+
+// ── Public export — safe to render with or without ClerkProvider ──────────────
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  if (isOfflineMode) {
+    // No ClerkProvider ancestor on the Pi — provide safe stub values.
+    return (
+      <AuthContext.Provider value={{ userEmail: "", signOut: () => {}, openBillingPortal: undefined }}>
+        {children}
+      </AuthContext.Provider>
+    );
+  }
+  return <OnlineAuthProvider>{children}</OnlineAuthProvider>;
 }
 
 export function useAuth() {

@@ -164,6 +164,8 @@ import SdkConsole from "@/pages/SdkConsole";
 import Automations from "@/pages/automations";
 import ChainBuilder from "@/pages/chain-builder";
 import SovereignMessengerService from "@/pages/SovereignMessengerService";
+import ArcCertification from "@/pages/ArcCertification";
+import SovereignVisibility from "@/pages/SovereignVisibility";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
 if (typeof console !== "undefined") {
@@ -594,6 +596,8 @@ function GatedRouter() {
             <Route path="/sovereign-messenger-service" component={SovereignMessengerService} />
             <Route path="/score/:token" component={ScoreCard} />
             <Route path="/attest/:receiptId" component={AttestationPage} />
+            <Route path="/arc-certification" component={ArcCertification} />
+            <Route path="/sovereign-visibility" component={SovereignVisibility} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>
