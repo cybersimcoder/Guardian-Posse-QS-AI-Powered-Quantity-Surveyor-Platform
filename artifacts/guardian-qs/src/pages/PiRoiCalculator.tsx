@@ -1,7 +1,8 @@
 import { useState, useMemo } from "react";
 import {
   Cpu, Zap, DollarSign, TrendingDown, Server, Activity,
-  BarChart3, CheckCircle, AlertTriangle, Info, Download
+  BarChart3, CheckCircle, AlertTriangle, Info, Download,
+  BookmarkPlus, GitCompare, X
 } from "lucide-react";
 import { openPrintReport } from "../lib/print-report";
 
@@ -28,6 +29,29 @@ interface CalcResult {
   nodeCount: number;
   compressedGB: number;
   rawGB: number;
+}
+
+interface SavedScenario {
+  label: string;
+  // inputs
+  clusters: number;
+  dataRateMbps: number;
+  electricRate: number;
+  bwCostPerGB: number;
+  opsRate: number;
+  piModelLabel: string;
+  siModelLabel: string;
+  rawGB: number;
+  // results (best TCO config only — Pi, Silicon, Hybrid)
+  rA: CalcResult;
+  rB: CalcResult;
+  rC: CalcResult;
+  bestTCO: number;
+  beBvsA: string | null;
+  beCvsA: string | null;
+  effA: string;
+  effB: string;
+  effC: string;
 }
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -304,6 +328,209 @@ function BreakEvenBadge({ label, months }: { label: string; months: string | nul
   );
 }
 
+// ── Scenario comparison helpers ───────────────────────────────────────────────
+function scenarioBestResult(s: SavedScenario): { name: string; r: CalcResult } {
+  const opts = [
+    { name: "Pi Cluster Only",          r: s.rA },
+    { name: "Silicon Edge Only",         r: s.rB },
+    { name: "Hybrid (Silicon Hub + Pi)", r: s.rC },
+  ];
+  return opts.reduce((best, cur) => cur.r.year3TCO < best.r.year3TCO ? cur : best);
+}
+
+function ScenarioComparePanel({
+  scA, scB, onClearA, onClearB,
+}: {
+  scA: SavedScenario; scB: SavedScenario;
+  onClearA: () => void; onClearB: () => void;
+}) {
+  const bestA = scenarioBestResult(scA);
+  const bestB = scenarioBestResult(scB);
+
+  const rows: { label: string; keyA: (s: SavedScenario) => string; keyB?: (s: SavedScenario) => string }[] = [
+    { label: "Clusters", keyA: s => `${s.clusters}` },
+    { label: "Data rate / cluster", keyA: s => `${s.dataRateMbps.toFixed(1)} Mbps` },
+    { label: "Electricity rate", keyA: s => `$${s.electricRate.toFixed(2)}/kWh` },
+    { label: "Bandwidth cost", keyA: s => `$${s.bwCostPerGB.toFixed(2)}/GB` },
+    { label: "Ops labor rate", keyA: s => `$${s.opsRate}/hr` },
+    { label: "Pi model", keyA: s => s.piModelLabel },
+    { label: "Silicon model", keyA: s => s.siModelLabel },
+    { label: "Raw monthly data", keyA: s => fmtGB(s.rawGB) },
+  ];
+
+  const metricRows: { label: string; fn: (s: SavedScenario) => { val: string; color?: string }; highlight?: boolean }[] = [
+    {
+      label: "Best config",
+      fn: s => ({ val: scenarioBestResult(s).name, color: "text-emerald-300" }),
+      highlight: true,
+    },
+    {
+      label: "3-yr TCO (best config)",
+      fn: s => {
+        const b = scenarioBestResult(s);
+        return { val: fmt$(b.r.year3TCO), color: "text-white font-bold" };
+      },
+      highlight: true,
+    },
+    { label: "Pi Cluster — 3yr TCO",     fn: s => ({ val: fmt$(s.rA.year3TCO) }) },
+    { label: "Silicon Edge — 3yr TCO",   fn: s => ({ val: fmt$(s.rB.year3TCO) }) },
+    { label: "Hybrid — 3yr TCO",         fn: s => ({ val: fmt$(s.rC.year3TCO) }) },
+    { label: "Break-even: Silicon vs Pi", fn: s => ({ val: s.beBvsA ?? "Never" }) },
+    { label: "Break-even: Hybrid vs Pi", fn: s => ({ val: s.beCvsA ?? "Never" }) },
+    { label: "Pi efficiency (GB/kWh)",   fn: s => ({ val: `${s.effA} GB/kWh` }) },
+    { label: "Silicon efficiency",        fn: s => ({ val: `${s.effB} GB/kWh` }) },
+    { label: "Hybrid efficiency",         fn: s => ({ val: `${s.effC} GB/kWh` }) },
+    { label: "Monthly total (best)",      fn: s => ({ val: fmt$(scenarioBestResult(s).r.monthlyTotal) + "/mo" }) },
+  ];
+
+  const tco3A = bestA.r.year3TCO;
+  const tco3B = bestB.r.year3TCO;
+  const cheaper = tco3A < tco3B ? "A" : tco3B < tco3A ? "B" : null;
+  const diff = Math.abs(tco3A - tco3B);
+
+  return (
+    <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-indigo-950/60 to-purple-950/60 border-b border-white/10 p-5">
+        <div className="flex items-center gap-2 mb-4">
+          <GitCompare className="w-5 h-5 text-indigo-300" />
+          <h2 className="text-sm font-bold text-white uppercase tracking-widest">Scenario Comparison</h2>
+        </div>
+
+        {/* Scenario name headers */}
+        <div className="grid grid-cols-[1fr_1fr_1fr] gap-3">
+          <div /> {/* label column spacer */}
+          {[
+            { sc: scA, label: "Scenario A", color: "bg-indigo-600/30 border-indigo-500/40 text-indigo-200", onClear: onClearA },
+            { sc: scB, label: "Scenario B", color: "bg-purple-600/30 border-purple-500/40 text-purple-200", onClear: onClearB },
+          ].map(({ sc, label, color, onClear }) => (
+            <div key={label} className={`rounded-xl border px-4 py-3 ${color}`}>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-widest">{label}</span>
+                <button
+                  onClick={onClear}
+                  className="text-white/30 hover:text-white/70 transition-colors"
+                  title={`Clear ${label}`}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="text-xs text-white/50 mt-1">{sc.clusters} clusters · ${sc.electricRate.toFixed(2)}/kWh</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Summary winner banner */}
+      {cheaper && (
+        <div className={`px-5 py-3 border-b border-white/10 flex items-center gap-3
+          ${cheaper === "A" ? "bg-indigo-950/40" : "bg-purple-950/40"}`}>
+          <TrendingDown className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span className="text-sm text-emerald-300 font-medium">
+            Scenario {cheaper} saves <strong>{fmt$(diff)}</strong> over 3 years on the best config
+            <span className="text-emerald-500 ml-1">
+              ({cheaper === "A" ? scA.label : scB.label})
+            </span>
+          </span>
+        </div>
+      )}
+      {!cheaper && (
+        <div className="px-5 py-3 border-b border-white/10 bg-white/5">
+          <span className="text-sm text-white/50">Both scenarios have identical 3-yr TCO on the best config.</span>
+        </div>
+      )}
+
+      {/* Inputs section */}
+      <div className="p-5 space-y-1">
+        <h3 className="text-xs font-bold text-white/40 uppercase tracking-widest mb-3">Input Parameters</h3>
+        {rows.map(({ label, keyA }) => {
+          const vA = keyA(scA);
+          const vB = keyA(scB);
+          const differs = vA !== vB;
+          return (
+            <div key={label} className={`grid grid-cols-[1fr_1fr_1fr] gap-3 py-1.5 rounded-lg px-2
+              ${differs ? "bg-amber-950/20 border border-amber-700/20" : ""}`}>
+              <div className="text-xs text-white/40">{label}</div>
+              <div className={`text-xs font-semibold ${differs ? "text-indigo-200" : "text-white/70"}`}>{vA}</div>
+              <div className={`text-xs font-semibold ${differs ? "text-purple-200" : "text-white/70"}`}>{vB}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Metrics section */}
+      <div className="border-t border-white/10 p-5 space-y-1">
+        <h3 className="text-xs font-bold text-white/40 uppercase tracking-widest mb-3">Results</h3>
+        {metricRows.map(({ label, fn, highlight }) => {
+          const rA = fn(scA);
+          const rB = fn(scB);
+          return (
+            <div key={label} className={`grid grid-cols-[1fr_1fr_1fr] gap-3 py-2 rounded-lg px-2
+              ${highlight ? "bg-white/5 border border-white/10" : ""}`}>
+              <div className={`text-xs ${highlight ? "text-white/60 font-semibold" : "text-white/40"}`}>{label}</div>
+              <div className={`text-xs font-semibold ${rA.color ?? "text-white/70"}`}>{rA.val}</div>
+              <div className={`text-xs font-semibold ${rB.color ?? "text-white/70"}`}>{rB.val}</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── Scenario HTML for PDF ─────────────────────────────────────────────────────
+function scenarioHtml(s: SavedScenario, label: string): string {
+  const best = scenarioBestResult(s);
+  const configRows = (
+    [
+      { name: "Pi Cluster Only",           r: s.rA, be: null,      eff: s.effA },
+      { name: "Silicon Edge Only",          r: s.rB, be: s.beBvsA ?? "never", eff: s.effB },
+      { name: "Hybrid (Silicon Hub + Pi)",  r: s.rC, be: s.beCvsA ?? "never", eff: s.effC },
+    ] as const
+  ).map(({ name, r, be, eff }) => {
+    const isBest = r.year3TCO === s.bestTCO;
+    return `
+      <tr style="${isBest ? "background:#e6f9ef" : ""}">
+        <td><strong>${name}</strong>${isBest ? ' <span style="color:#0a7a3d;font-size:9px">[BEST VALUE]</span>' : ""}</td>
+        <td>${fmt$(r.hardwareCost)}</td>
+        <td>${r.nodeCount}</td>
+        <td>${fmt$(r.monthlyPower)}</td>
+        <td>${fmt$(r.monthlyBandwidth)}</td>
+        <td>${fmt$(r.monthlyOps)}</td>
+        <td><strong>${fmt$(r.monthlyTotal)}</strong></td>
+        <td>${fmt$(r.year1TCO)}</td>
+        <td><strong>${fmt$(r.year3TCO)}</strong></td>
+        <td>${fmt$(r.year5TCO)}</td>
+        <td>${be !== null ? be : "—"}</td>
+        <td>${eff} GB/kWh</td>
+      </tr>`;
+  }).join("");
+
+  return `
+    <h2>${label}: ${s.label}</h2>
+    <div class="grid">
+      <div class="stat"><div class="label">Sensor Clusters</div><div class="value">${s.clusters}</div></div>
+      <div class="stat"><div class="label">Data Rate / Cluster</div><div class="value">${s.dataRateMbps.toFixed(1)} Mbps</div></div>
+      <div class="stat"><div class="label">Raw Monthly Data</div><div class="value">${fmtGB(s.rawGB)}</div></div>
+      <div class="stat"><div class="label">Electricity Rate</div><div class="value">$${s.electricRate.toFixed(2)}/kWh</div></div>
+      <div class="stat"><div class="label">Bandwidth Cost</div><div class="value">$${s.bwCostPerGB.toFixed(2)}/GB</div></div>
+      <div class="stat"><div class="label">Ops Labor Rate</div><div class="value">$${s.opsRate}/hr</div></div>
+      <div class="stat"><div class="label">Pi Model</div><div class="value">${s.piModelLabel}</div></div>
+      <div class="stat"><div class="label">Silicon Model</div><div class="value">${s.siModelLabel}</div></div>
+      <div class="stat"><div class="label">Best Config</div><div class="value pass">${best.name}</div></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Configuration</th><th>Hardware</th><th>Nodes</th>
+          <th>Monthly Power</th><th>Monthly BW</th><th>Monthly Ops</th><th>Monthly Total</th>
+          <th>1-yr TCO</th><th>3-yr TCO</th><th>5-yr TCO</th><th>Break-Even vs Pi</th><th>Efficiency</th>
+        </tr>
+      </thead>
+      <tbody>${configRows}</tbody>
+    </table>`;
+}
+
 // ── Main component ─────────────────────────────────────────────────────────────
 export default function PiRoiCalculator() {
   const [clusters,      setClusters]      = useState(10);
@@ -313,6 +540,8 @@ export default function PiRoiCalculator() {
   const [opsRate,       setOpsRate]       = useState(75);
   const [piModelIdx,    setPiModelIdx]    = useState(0);
   const [siModelIdx,    setSiModelIdx]    = useState(0);
+
+  const [savedScenarios, setSavedScenarios] = useState<[SavedScenario | null, SavedScenario | null]>([null, null]);
 
   const piModel = PI_MODELS[piModelIdx];
   const siModel = SI_MODELS[siModelIdx];
@@ -333,6 +562,49 @@ export default function PiRoiCalculator() {
   const bestTCO  = Math.min(rA.year3TCO, rB.year3TCO, rC.year3TCO);
   const beBvsA   = breakEven(rA, rB);
   const beCvsA   = breakEven(rA, rC);
+
+  const effA = rA.powerKwh > 0 ? (rawGB / rA.powerKwh).toFixed(1) : "—";
+  const effB = rB.powerKwh > 0 ? (rA.rawGB / rB.powerKwh).toFixed(1) : "—";
+  const effC = rC.powerKwh > 0 ? (rA.rawGB / rC.powerKwh).toFixed(1) : "—";
+
+  function buildCurrentScenario(label: string): SavedScenario {
+    return {
+      label,
+      clusters, dataRateMbps, electricRate, bwCostPerGB, opsRate,
+      piModelLabel: piModel.label,
+      siModelLabel: siModel.label,
+      rawGB,
+      rA, rB, rC,
+      bestTCO,
+      beBvsA,
+      beCvsA,
+      effA,
+      effB,
+      effC,
+    };
+  }
+
+  function saveScenario(slot: 0 | 1) {
+    const label = slot === 0
+      ? `${clusters} clusters · $${electricRate.toFixed(2)}/kWh`
+      : `${clusters} clusters · $${electricRate.toFixed(2)}/kWh`;
+    setSavedScenarios(prev => {
+      const next: [SavedScenario | null, SavedScenario | null] = [...prev] as [SavedScenario | null, SavedScenario | null];
+      next[slot] = buildCurrentScenario(label);
+      return next;
+    });
+  }
+
+  function clearScenario(slot: 0 | 1) {
+    setSavedScenarios(prev => {
+      const next: [SavedScenario | null, SavedScenario | null] = [...prev] as [SavedScenario | null, SavedScenario | null];
+      next[slot] = null;
+      return next;
+    });
+  }
+
+  const [scA, scB] = savedScenarios;
+  const bothSaved = scA !== null && scB !== null;
 
   const configs: Config[] = [
     {
@@ -359,11 +631,6 @@ export default function PiRoiCalculator() {
   ];
 
   const results = [rA, rB, rC];
-
-  // Per-watt efficiency
-  const effA = rA.powerKwh > 0 ? (rawGB / rA.powerKwh).toFixed(1) : "—";
-  const effB = rB.powerKwh > 0 ? (rA.rawGB / rB.powerKwh).toFixed(1) : "—";
-  const effC = rC.powerKwh > 0 ? (rA.rawGB / rC.powerKwh).toFixed(1) : "—";
 
   function handleDownloadPdf() {
     const beB = beBvsA ?? "never";
@@ -394,7 +661,8 @@ export default function PiRoiCalculator() {
         </tr>`;
     }).join("");
 
-    const body = `
+    // Current scenario section
+    const currentSection = `
       <h2>Input Parameters</h2>
       <div class="grid">
         <div class="stat"><div class="label">Sensor Clusters</div><div class="value">${clusters}</div></div>
@@ -473,8 +741,57 @@ export default function PiRoiCalculator() {
           <div class="label">Silicon Edge CO₂/mo</div>
           <div class="value">${rB.co2KgPerMonth.toFixed(1)} kg</div>
         </div>
-      </div>
+      </div>`;
 
+    // Saved scenario comparison section (only if both saved)
+    let comparisonSection = "";
+    if (scA && scB) {
+      const bestA = scenarioBestResult(scA);
+      const bestB = scenarioBestResult(scB);
+      const diff = Math.abs(bestA.r.year3TCO - bestB.r.year3TCO);
+      const cheaper = bestA.r.year3TCO < bestB.r.year3TCO ? "A" : bestB.r.year3TCO < bestA.r.year3TCO ? "B" : null;
+
+      comparisonSection = `
+        <div style="page-break-before:always"></div>
+        <h2 style="font-size:14px;color:#3730a3">Scenario Comparison</h2>
+        ${cheaper ? `<p style="color:#0a7a3d;font-weight:bold">Scenario ${cheaper} saves ${fmt$(diff)} over 3 years on the best configuration.</p>` : "<p>Both scenarios have identical 3-yr TCO on the best config.</p>"}
+
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th style="background:#eef2ff">Scenario A — ${scA.label}</th>
+              <th style="background:#f5f3ff">Scenario B — ${scB.label}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Clusters</td><td>${scA.clusters}</td><td>${scB.clusters}</td></tr>
+            <tr><td>Data rate / cluster</td><td>${scA.dataRateMbps.toFixed(1)} Mbps</td><td>${scB.dataRateMbps.toFixed(1)} Mbps</td></tr>
+            <tr><td>Electricity rate</td><td>$${scA.electricRate.toFixed(2)}/kWh</td><td>$${scB.electricRate.toFixed(2)}/kWh</td></tr>
+            <tr><td>Bandwidth cost</td><td>$${scA.bwCostPerGB.toFixed(2)}/GB</td><td>$${scB.bwCostPerGB.toFixed(2)}/GB</td></tr>
+            <tr><td>Ops labor rate</td><td>$${scA.opsRate}/hr</td><td>$${scB.opsRate}/hr</td></tr>
+            <tr><td>Pi model</td><td>${scA.piModelLabel}</td><td>${scB.piModelLabel}</td></tr>
+            <tr><td>Silicon model</td><td>${scA.siModelLabel}</td><td>${scB.siModelLabel}</td></tr>
+            <tr style="background:#f0f9ff"><td><strong>Best config</strong></td><td><strong>${bestA.name}</strong></td><td><strong>${bestB.name}</strong></td></tr>
+            <tr style="background:#f0f9ff"><td><strong>Best 3-yr TCO</strong></td><td><strong>${fmt$(bestA.r.year3TCO)}</strong></td><td><strong>${fmt$(bestB.r.year3TCO)}</strong></td></tr>
+            <tr><td>Pi Cluster 3-yr TCO</td><td>${fmt$(scA.rA.year3TCO)}</td><td>${fmt$(scB.rA.year3TCO)}</td></tr>
+            <tr><td>Silicon Edge 3-yr TCO</td><td>${fmt$(scA.rB.year3TCO)}</td><td>${fmt$(scB.rB.year3TCO)}</td></tr>
+            <tr><td>Hybrid 3-yr TCO</td><td>${fmt$(scA.rC.year3TCO)}</td><td>${fmt$(scB.rC.year3TCO)}</td></tr>
+            <tr><td>Break-even: Silicon vs Pi</td><td>${scA.beBvsA ?? "Never"}</td><td>${scB.beBvsA ?? "Never"}</td></tr>
+            <tr><td>Break-even: Hybrid vs Pi</td><td>${scA.beCvsA ?? "Never"}</td><td>${scB.beCvsA ?? "Never"}</td></tr>
+            <tr><td>Pi efficiency</td><td>${scA.effA} GB/kWh</td><td>${scB.effA} GB/kWh</td></tr>
+            <tr><td>Silicon efficiency</td><td>${scA.effB} GB/kWh</td><td>${scB.effB} GB/kWh</td></tr>
+            <tr><td>Hybrid efficiency</td><td>${scA.effC} GB/kWh</td><td>${scB.effC} GB/kWh</td></tr>
+          </tbody>
+        </table>
+
+        <div style="page-break-before:always"></div>
+        ${scenarioHtml(scA, "Scenario A Detail")}
+        <div style="page-break-before:always"></div>
+        ${scenarioHtml(scB, "Scenario B Detail")}`;
+    }
+
+    const body = currentSection + comparisonSection + `
       <p style="font-size:9px;color:#888;margin-top:16px">
         * Calculations use measured Nucleus + AI Governor compression (82%) on governed telemetry streams.
         Power efficiency figures use US average grid intensity (0.386 kg CO₂/kWh). Op labor reflects fully-loaded cost.
@@ -506,16 +823,65 @@ export default function PiRoiCalculator() {
                 measured {Math.round(COMPRESSION_RATIO * 100)}% governed-telemetry compression built in.
               </p>
             </div>
-            <button
-              onClick={handleDownloadPdf}
-              className="shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-sm font-semibold transition-colors shadow-lg shadow-emerald-900/30"
-            >
-              <Download className="w-4 h-4" />
-              Download PDF
-            </button>
+            <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+              {/* Save scenario buttons */}
+              <button
+                onClick={() => saveScenario(0)}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all
+                  ${scA ? "border-indigo-500/60 bg-indigo-900/40 text-indigo-200 hover:bg-indigo-900/60" : "border-white/15 bg-white/5 text-white/60 hover:border-indigo-500/40 hover:text-indigo-300"}`}
+                title="Save current inputs as Scenario A"
+              >
+                <BookmarkPlus className="w-3.5 h-3.5" />
+                {scA ? "Update A" : "Save as A"}
+              </button>
+              <button
+                onClick={() => saveScenario(1)}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all
+                  ${scB ? "border-purple-500/60 bg-purple-900/40 text-purple-200 hover:bg-purple-900/60" : "border-white/15 bg-white/5 text-white/60 hover:border-purple-500/40 hover:text-purple-300"}`}
+                title="Save current inputs as Scenario B"
+              >
+                <BookmarkPlus className="w-3.5 h-3.5" />
+                {scB ? "Update B" : "Save as B"}
+              </button>
+              <button
+                onClick={handleDownloadPdf}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-sm font-semibold transition-colors shadow-lg shadow-emerald-900/30"
+              >
+                <Download className="w-4 h-4" />
+                {bothSaved ? "Download PDF (A+B)" : "Download PDF"}
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Saved scenario status pills */}
+      {(scA || scB) && (
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs text-white/40">Saved:</span>
+          {scA && (
+            <span className="flex items-center gap-1.5 text-xs bg-indigo-900/40 border border-indigo-600/30 text-indigo-300 px-2.5 py-1 rounded-full">
+              <span className="font-bold">A</span> {scA.label}
+              <button onClick={() => clearScenario(0)} className="text-indigo-400/60 hover:text-indigo-200 ml-0.5">
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          )}
+          {scB && (
+            <span className="flex items-center gap-1.5 text-xs bg-purple-900/40 border border-purple-600/30 text-purple-300 px-2.5 py-1 rounded-full">
+              <span className="font-bold">B</span> {scB.label}
+              <button onClick={() => clearScenario(1)} className="text-purple-400/60 hover:text-purple-200 ml-0.5">
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          )}
+          {!bothSaved && (
+            <span className="text-xs text-white/30 italic">
+              Save {scA ? "Scenario B" : "Scenario A"} to unlock side-by-side comparison
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Inputs */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -644,6 +1010,16 @@ export default function PiRoiCalculator() {
           />
         ))}
       </div>
+
+      {/* Scenario comparison panel */}
+      {bothSaved && (
+        <ScenarioComparePanel
+          scA={scA!}
+          scB={scB!}
+          onClearA={() => clearScenario(0)}
+          onClearB={() => clearScenario(1)}
+        />
+      )}
 
       {/* Per-watt efficiency table */}
       <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
