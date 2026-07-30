@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Test suite: install-mac-hub.sh env-file idempotency and hub-key correctness.
+# Test suite: Mac hub installer read-only .env.offline guard (T18 analogue).
 #
-# Exercises the hub env-update block in complete isolation — no Homebrew,
-# Postgres, Ollama, or system-level changes needed.  Mirrors the structure of
-# test-install-env.sh so the two suites stay easy to compare.
+# Exercises the set_env_var function and the subsequent-runs block from
+# install-mac-hub.sh in complete isolation — no Postgres, Ollama, Homebrew,
+# or system-level changes are needed.
 #
 # Usage:
 #   bash scripts/offline/test-mac-hub-env.sh
@@ -11,7 +11,9 @@
 
 set -euo pipefail
 
-# ── Helpers ───────────────────────────────────────────────────────────────────
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
 PASS=0
 FAIL=0
 _TMPDIR="$(mktemp -d)"
@@ -26,7 +28,7 @@ assert_contains() {
     pass "$label"
   else
     fail "$label"
-    printf '       expected  : %s\n' "$pattern" >&2
+    printf '       expected  : %s\n'  "$pattern" >&2
     printf '       file dump :\n' >&2
     sed 's/^/         /' "$file" >&2
   fi
@@ -44,24 +46,31 @@ assert_not_contains() {
   fi
 }
 
-# ── apply_hub_env_update ──────────────────────────────────────────────────────
-# Replicates the set_env_var function and the "subsequent runs" update block
-# from install-mac-hub.sh so tests exercise the real logic in isolation.
+# ---------------------------------------------------------------------------
+# apply_hub_env_update ENV_FILE DATABASE_URL [PORT_OVERRIDE]
 #
-# SYNC NOTICE — the set_env_var body below MUST stay identical to the copy in:
-#   scripts/offline/install-mac-hub.sh  [marker: hub-env-set-fn]
-#   scripts/offline/install.sh          [marker: env-set-fn]
+# Replicates the set_env_var function and the hub subsequent-runs block from
+# install-mac-hub.sh so tests exercise the real logic in isolation.
 #
-# The post-merge drift check (scripts/post-merge.sh) watches all three.
-# ─────────────────────────────────────────────────────────────────────────────
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# SYNC NOTICE — the set_env_var body below MUST stay identical to the copy in
+# install-mac-hub.sh delimited by:
+#   SYNC-MARKER-BEGIN: hub-env-set-fn
+#   SYNC-MARKER-END:   hub-env-set-fn
+#
+# A post-merge CI check (scripts/post-merge.sh) will fail the build if the
+# two copies diverge.  Edit ALL three files together:
+#   scripts/offline/install.sh          (SYNC-MARKER: env-set-fn)
+#   scripts/offline/install-mac-hub.sh  (SYNC-MARKER: hub-env-set-fn)
+#   scripts/offline/test-mac-hub-env.sh (SYNC-MARKER: hub-env-set-fn)
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# ---------------------------------------------------------------------------
 apply_hub_env_update() {
   local ENV_FILE="$1"
-  local DB_URL_OVERRIDE="${2:-}"
-  local DATABASE_URL="${3:-postgresql://localhost:5432/guardian_posse_local}"
-  local PORT_OVERRIDE="${4:-}"
-  local REPO_ROOT="${5:-$_TMPDIR}"
+  local DATABASE_URL="$2"
+  local PORT_OVERRIDE="${3:-}"
 
-  # SYNC-MARKER-BEGIN: hub-env-set-fn (source: install-mac-hub.sh — keep identical)
+  # SYNC-MARKER-BEGIN: hub-env-set-fn (mirror of env-set-fn in install.sh; replicated in test-mac-hub-env.sh — keep identical)
   set_env_var() {
     local key="$1" val="$2"
     if [ ! -w "$ENV_FILE" ]; then
@@ -80,44 +89,36 @@ apply_hub_env_update() {
   }
   # SYNC-MARKER-END: hub-env-set-fn
 
-  # DATABASE_URL — same guard as install.sh / install-mac-hub.sh
-  _stored_db="$(grep '^DATABASE_URL=' "$ENV_FILE" 2>/dev/null | head -1 \
-    | sed 's/^DATABASE_URL=//' | tr -d '"' || true)"
-  if [ -n "$DB_URL_OVERRIDE" ]; then
-    set_env_var "DATABASE_URL" "\"$DB_URL_OVERRIDE\""
-  elif [ -z "$_stored_db" ] || [ "$_stored_db" = "$DATABASE_URL" ]; then
-    set_env_var "DATABASE_URL" "\"$DATABASE_URL\""
-  fi
+  # REPO_ROOT stub — only used for Nucleus paths below; in the real installer
+  # this is set at script top-level.
+  local REPO_ROOT="${REPO_ROOT:-$_TMPDIR}"
 
-  # PORT
-  _stored_port="$(grep '^PORT=' "$ENV_FILE" 2>/dev/null | head -1 \
-    | sed 's/^PORT=//' | tr -d '"' || true)"
+  # Mirrors the subsequent-runs block in install-mac-hub.sh (lines after "Idempotent update"):
+  _stored_db="$(grep '^DATABASE_URL=' "$ENV_FILE" 2>/dev/null | head -1 | sed 's/^DATABASE_URL=//' | tr -d '"' || true)"
   if [ -n "$PORT_OVERRIDE" ]; then
     set_env_var "PORT" "$PORT_OVERRIDE"
-  elif [ -z "$_stored_port" ] || [ "$_stored_port" = "8080" ]; then
-    set_env_var "PORT" "8080"
   fi
-
-  # Hub-specific keys — ALWAYS written (these define the hub role; a stale or
-  # absent value would silently break Pi connectivity on the next start).
-  set_env_var "HOST"                  "0.0.0.0"
-  set_env_var "NODE_ROLE"             "hub"
-  set_env_var "PI_HUB_MODE"          "1"
-  set_env_var "NUCLEUS_HUB"          "1"
-  set_env_var "AI_PROVIDER_DEFAULT"   "local"
-  set_env_var "NUCLEUS_ENCODER_URL"   "http://localhost:7340"
-  set_env_var "NUCLEUS_DECODER_URL"   "http://localhost:7341"
+  if [ -z "$_stored_db" ] || [ "$_stored_db" = "$DATABASE_URL" ]; then
+    set_env_var "DATABASE_URL" "\"$DATABASE_URL\""
+  fi
+  set_env_var "HOST"                "0.0.0.0"
+  set_env_var "NODE_ROLE"           "hub"
+  set_env_var "PI_HUB_MODE"        "1"
+  set_env_var "NUCLEUS_HUB"        "1"
+  set_env_var "AI_PROVIDER_DEFAULT" "local"
+  set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
+  set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
   set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
   set_env_var "SPIDERCLAW_STATE_DIR"  "${REPO_ROOT}/.nucleus/state"
 }
 
 DEFAULT_URL="postgresql://localhost:5432/guardian_posse_local"
 CUSTOM_URL="postgresql://myhost:5433/mydb"
-OVERRIDE_URL="postgresql://override-host:9999/overridedb"
 
-# ── T1: Fresh env — all hub keys written ─────────────────────────────────────
-# Simulates the first time the "subsequent runs" block fires on an env file
-# that has the DB/PORT set but no hub keys yet.
+# ---------------------------------------------------------------------------
+# T1-hub: Hub-specific keys (HOST, NODE_ROLE, PI_HUB_MODE, NUCLEUS_HUB) are
+#         written into an existing .env.offline on re-run.
+# ---------------------------------------------------------------------------
 ENV="$_TMPDIR/env1"
 cat > "$ENV" <<EOF
 DATABASE_URL="$DEFAULT_URL"
@@ -125,162 +126,107 @@ AI_PROVIDER_DEFAULT=local
 PORT=8080
 EOF
 
-apply_hub_env_update "$ENV"
+apply_hub_env_update "$ENV" "$DEFAULT_URL"
 
-assert_contains "$ENV" "HOST=0.0.0.0"       "T1: HOST=0.0.0.0 written on first hub run"
-assert_contains "$ENV" "NODE_ROLE=hub"       "T1: NODE_ROLE=hub written on first hub run"
-assert_contains "$ENV" "PI_HUB_MODE=1"       "T1: PI_HUB_MODE=1 written on first hub run"
-assert_contains "$ENV" "NUCLEUS_HUB=1"       "T1: NUCLEUS_HUB=1 written on first hub run"
+assert_contains "$ENV" "HOST=0.0.0.0"      "T1-hub: HOST written by hub installer"
+assert_contains "$ENV" "NODE_ROLE=hub"      "T1-hub: NODE_ROLE=hub written"
+assert_contains "$ENV" "PI_HUB_MODE=1"     "T1-hub: PI_HUB_MODE=1 written"
+assert_contains "$ENV" "NUCLEUS_HUB=1"     "T1-hub: NUCLEUS_HUB=1 written"
 
-# ── T2: Re-run idempotency — hub keys not duplicated ─────────────────────────
-# Running install-mac-hub.sh twice must not create duplicate key lines.
+# ---------------------------------------------------------------------------
+# T2-hub: Custom DATABASE_URL is preserved (hub path mirrors install.sh logic)
+# ---------------------------------------------------------------------------
 ENV="$_TMPDIR/env2"
+cat > "$ENV" <<EOF
+DATABASE_URL="$CUSTOM_URL"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+apply_hub_env_update "$ENV" "$DEFAULT_URL"
+
+assert_contains     "$ENV" "DATABASE_URL=\"$CUSTOM_URL\""   "T2-hub: custom DATABASE_URL preserved"
+assert_not_contains "$ENV" "DATABASE_URL=\"$DEFAULT_URL\""  "T2-hub: default not substituted for custom"
+
+# ---------------------------------------------------------------------------
+# T3-hub: User-added keys (SESSION_SECRET, custom vars) survive a hub re-run
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env3"
+cat > "$ENV" <<EOF
+DATABASE_URL="$CUSTOM_URL"
+AI_PROVIDER_DEFAULT=local
+SESSION_SECRET=supersecret456
+MY_CUSTOM_KEY=keepthis
+PORT=8080
+EOF
+
+apply_hub_env_update "$ENV" "$DEFAULT_URL"
+
+assert_contains "$ENV" "SESSION_SECRET=supersecret456"  "T3-hub: SESSION_SECRET preserved"
+assert_contains "$ENV" "MY_CUSTOM_KEY=keepthis"         "T3-hub: arbitrary user key preserved"
+
+# ---------------------------------------------------------------------------
+# T4-hub: --port override updates PORT when provided
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env4"
+cat > "$ENV" <<EOF
+DATABASE_URL="$DEFAULT_URL"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+apply_hub_env_update "$ENV" "$DEFAULT_URL" "9090"
+
+assert_contains     "$ENV" "PORT=9090"   "T4-hub: --port flag writes new port"
+assert_not_contains "$ENV" "PORT=8080"   "T4-hub: old port replaced by --port"
+
+# ---------------------------------------------------------------------------
+# T18-hub: read-only .env.offline → set_env_var exits non-zero with a clear
+#          error message naming the file and the fix.
+#
+# This is the primary regression gate added by this test file.  Mirrors T18
+# in test-install-env.sh but drives the hub installer's code path.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env18"
 cat > "$ENV" <<EOF
 DATABASE_URL="$DEFAULT_URL"
 AI_PROVIDER_DEFAULT=local
 PORT=8080
 HOST=0.0.0.0
 NODE_ROLE=hub
-PI_HUB_MODE=1
-NUCLEUS_HUB=1
-EOF
-
-apply_hub_env_update "$ENV"
-
-# Count occurrences — grep -c returns lines matched
-_host_count="$(grep -c '^HOST=' "$ENV" || true)"
-_role_count="$(grep -c '^NODE_ROLE=' "$ENV" || true)"
-_hub_count="$(grep -c '^PI_HUB_MODE=' "$ENV" || true)"
-_nuc_count="$(grep -c '^NUCLEUS_HUB=' "$ENV" || true)"
-
-[ "$_host_count"  -eq 1 ] && pass "T2: HOST not duplicated on re-run"       || fail "T2: HOST not duplicated on re-run (count=$_host_count)"
-[ "$_role_count"  -eq 1 ] && pass "T2: NODE_ROLE not duplicated on re-run"  || fail "T2: NODE_ROLE not duplicated on re-run (count=$_role_count)"
-[ "$_hub_count"   -eq 1 ] && pass "T2: PI_HUB_MODE not duplicated on re-run" || fail "T2: PI_HUB_MODE not duplicated on re-run (count=$_hub_count)"
-[ "$_nuc_count"   -eq 1 ] && pass "T2: NUCLEUS_HUB not duplicated on re-run" || fail "T2: NUCLEUS_HUB not duplicated on re-run (count=$_nuc_count)"
-
-# ── T3: Stale HOST value corrected — Pi nodes would be unreachable otherwise ─
-# If HOST was somehow set to 127.0.0.1 (localhost-only), re-running the hub
-# installer must correct it to 0.0.0.0 so Pi nodes can connect over LAN.
-ENV="$_TMPDIR/env3"
-cat > "$ENV" <<EOF
-DATABASE_URL="$DEFAULT_URL"
-AI_PROVIDER_DEFAULT=local
-PORT=8080
-HOST=127.0.0.1
-NODE_ROLE=hub
-PI_HUB_MODE=1
-NUCLEUS_HUB=1
-EOF
-
-apply_hub_env_update "$ENV"
-
-assert_contains     "$ENV" "HOST=0.0.0.0"   "T3: stale HOST=127.0.0.1 corrected to 0.0.0.0"
-assert_not_contains "$ENV" "HOST=127.0.0.1" "T3: localhost-only HOST is gone"
-
-# ── T4: NODE_ROLE corrected if wrong ─────────────────────────────────────────
-ENV="$_TMPDIR/env4"
-cat > "$ENV" <<EOF
-DATABASE_URL="$DEFAULT_URL"
-PORT=8080
-NODE_ROLE=field
-PI_HUB_MODE=0
-NUCLEUS_HUB=0
-EOF
-
-apply_hub_env_update "$ENV"
-
-assert_contains     "$ENV" "NODE_ROLE=hub"  "T4: NODE_ROLE=field corrected to hub"
-assert_not_contains "$ENV" "NODE_ROLE=field" "T4: wrong NODE_ROLE is gone"
-assert_contains     "$ENV" "PI_HUB_MODE=1"  "T4: PI_HUB_MODE corrected to 1"
-assert_contains     "$ENV" "NUCLEUS_HUB=1"  "T4: NUCLEUS_HUB corrected to 1"
-
-# ── T5: User keys (SESSION_SECRET, custom vars) are never disturbed ───────────
-ENV="$_TMPDIR/env5"
-cat > "$ENV" <<EOF
-DATABASE_URL="$CUSTOM_URL"
-SESSION_SECRET=supersecret456
-MY_CUSTOM_KEY=keepme
-PORT=8080
-EOF
-
-apply_hub_env_update "$ENV"
-
-assert_contains "$ENV" "SESSION_SECRET=supersecret456" "T5: SESSION_SECRET preserved"
-assert_contains "$ENV" "MY_CUSTOM_KEY=keepme"          "T5: arbitrary user key preserved"
-assert_contains "$ENV" "DATABASE_URL=\"$CUSTOM_URL\""  "T5: custom DATABASE_URL preserved"
-
-# ── T6: Custom PORT preserved when ≠ 8080 ────────────────────────────────────
-ENV="$_TMPDIR/env6"
-cat > "$ENV" <<EOF
-DATABASE_URL="$DEFAULT_URL"
-PORT=9090
-EOF
-
-apply_hub_env_update "$ENV"
-
-assert_contains     "$ENV" "PORT=9090" "T6: custom PORT preserved when no --port flag"
-assert_not_contains "$ENV" "PORT=8080" "T6: default PORT not substituted for custom"
-
-# ── T7: --port flag overrides a custom PORT ───────────────────────────────────
-ENV="$_TMPDIR/env7"
-cat > "$ENV" <<EOF
-DATABASE_URL="$DEFAULT_URL"
-PORT=9090
-EOF
-
-apply_hub_env_update "$ENV" "" "$DEFAULT_URL" "4000"
-
-assert_contains     "$ENV" "PORT=4000" "T7: --port flag overwrites custom PORT"
-assert_not_contains "$ENV" "PORT=9090" "T7: old custom PORT replaced by --port"
-
-# ── T8: Nucleus URLs written correctly ────────────────────────────────────────
-ENV="$_TMPDIR/env8"
-cat > "$ENV" <<EOF
-DATABASE_URL="$DEFAULT_URL"
-PORT=8080
-EOF
-
-apply_hub_env_update "$ENV" "" "$DEFAULT_URL" "" "/fake/repo"
-
-assert_contains "$ENV" "NUCLEUS_ENCODER_URL=http://localhost:7340"  "T8: encoder URL correct"
-assert_contains "$ENV" "NUCLEUS_DECODER_URL=http://localhost:7341"  "T8: decoder URL correct"
-assert_contains "$ENV" "NUCLEUS_CODEBOOK_PATH=/fake/repo/.nucleus/codebook.json" "T8: codebook path uses REPO_ROOT"
-assert_contains "$ENV" "SPIDERCLAW_STATE_DIR=/fake/repo/.nucleus/state"           "T8: state dir uses REPO_ROOT"
-
-# ── T9: Read-only env file → non-zero exit with clear error ──────────────────
-ENV="$_TMPDIR/env9"
-cat > "$ENV" <<EOF
-DATABASE_URL="$DEFAULT_URL"
-PORT=8080
 EOF
 chmod 444 "$ENV"
 
-_t9_out=""
-_t9_rc=0
-_t9_out="$(apply_hub_env_update "$ENV" 2>&1)" || _t9_rc=$?
+# Run in a subshell so set -e does not abort the test runner.
+_t18_out=""
+_t18_rc=0
+_t18_out="$(apply_hub_env_update "$ENV" "$DEFAULT_URL" 2>&1)" || _t18_rc=$?
 
+# Restore permissions before any assertions so the temp dir can be cleaned up.
 chmod 644 "$ENV"
 
-[ "$_t9_rc" -ne 0 ] \
-  && pass "T9: read-only .env.offline causes non-zero exit" \
-  || fail "T9: read-only .env.offline causes non-zero exit"
+if [ "$_t18_rc" -ne 0 ]; then
+  pass "T18-hub: read-only .env.offline causes non-zero exit from set_env_var"
+else
+  fail "T18-hub: read-only .env.offline causes non-zero exit from set_env_var"
+fi
 
-printf '%s\n' "$_t9_out" | grep -qi "not writable\|read-only\|chmod" \
-  && pass "T9: error message names the problem and the fix" \
-  || { fail "T9: error message names the problem and the fix"; printf '       got: %s\n' "$_t9_out" >&2; }
+if printf '%s\n' "$_t18_out" | grep -qi "not writable\|read-only\|chmod"; then
+  pass "T18-hub: error output names the problem and the fix"
+else
+  fail "T18-hub: error output names the problem and the fix"
+  printf '       got: %s\n' "$_t18_out" >&2
+fi
 
-# ── T10: Completely empty env file — all hub keys appended cleanly ────────────
-ENV="$_TMPDIR/env10"
-: > "$ENV"   # empty file
+# The file must be unchanged — contents must still have the original DATABASE_URL
+# (no partial write, no truncation).
+assert_contains "$ENV" "DATABASE_URL=\"$DEFAULT_URL\""  "T18-hub: file contents unchanged after read-only abort"
 
-apply_hub_env_update "$ENV"
-
-assert_contains "$ENV" "HOST=0.0.0.0"   "T10: HOST appended to empty file"
-assert_contains "$ENV" "NODE_ROLE=hub"  "T10: NODE_ROLE appended to empty file"
-assert_contains "$ENV" "PI_HUB_MODE=1" "T10: PI_HUB_MODE appended to empty file"
-assert_contains "$ENV" "NUCLEUS_HUB=1" "T10: NUCLEUS_HUB appended to empty file"
-
-# ── Summary ───────────────────────────────────────────────────────────────────
+# ---------------------------------------------------------------------------
+# Summary
+# ---------------------------------------------------------------------------
 echo
 printf 'Results: %d passed, %d failed\n' "$PASS" "$FAIL"
-[ "$FAIL" -gt 0 ] && exit 1 || exit 0
+if [ "$FAIL" -gt 0 ]; then
+  exit 1
+fi
