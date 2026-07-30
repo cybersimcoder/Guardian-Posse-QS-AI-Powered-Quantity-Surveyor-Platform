@@ -84,10 +84,74 @@ fi
 echo "sync-check: db-port-update identical in install.sh and test-install-env.sh — OK"
 
 # ---------------------------------------------------------------------------
+# Sync check: hub-env-set-fn in install-mac-hub.sh vs test-mac-hub-env.sh
+#
+# install-mac-hub.sh carries its own copy of set_env_var delimited by:
+#   # SYNC-MARKER-BEGIN: hub-env-set-fn
+#   # SYNC-MARKER-END:   hub-env-set-fn
+#
+# test-mac-hub-env.sh replicates it inside apply_hub_env_update using the
+# same delimiters.  Both copies and the canonical env-set-fn in install.sh
+# must stay identical — a fix to one must propagate to all three.
+# ---------------------------------------------------------------------------
+_extract_hub_env_set_fn() {
+  # Match "hub-env-set-fn (" (space + open-paren) so comment lines that merely
+  # reference the marker name without the trailing ( are not treated as range starts.
+  sed -n '/SYNC-MARKER-BEGIN: hub-env-set-fn (/,/SYNC-MARKER-END: hub-env-set-fn/p' "$1" \
+    | grep -v 'SYNC-MARKER' \
+    | sed 's/^[[:space:]]*//' \
+    | grep -v '^#'
+}
+
+# 1. hub-env-set-fn in install-mac-hub.sh vs test-mac-hub-env.sh
+if ! diff \
+    <(_extract_hub_env_set_fn scripts/offline/install-mac-hub.sh) \
+    <(_extract_hub_env_set_fn scripts/offline/test-mac-hub-env.sh) \
+    > /dev/null 2>&1; then
+  echo "" >&2
+  echo "SYNC ERROR: hub-env-set-fn in install-mac-hub.sh and test-mac-hub-env.sh have diverged." >&2
+  echo "  Edit BOTH files together — see the SYNC-MARKER-BEGIN: hub-env-set-fn comments." >&2
+  echo "  Diff (install-mac-hub.sh vs test-mac-hub-env.sh):" >&2
+  diff \
+    <(_extract_hub_env_set_fn scripts/offline/install-mac-hub.sh) \
+    <(_extract_hub_env_set_fn scripts/offline/test-mac-hub-env.sh) >&2 || true
+  echo "" >&2
+  exit 1
+fi
+echo "sync-check: hub-env-set-fn identical in install-mac-hub.sh and test-mac-hub-env.sh — OK"
+
+# 2. hub-env-set-fn (install-mac-hub.sh) vs env-set-fn (install.sh)
+#    All three copies of set_env_var must stay byte-for-byte identical.
+if ! diff \
+    <(_extract_env_set_fn scripts/offline/install.sh) \
+    <(_extract_hub_env_set_fn scripts/offline/install-mac-hub.sh) \
+    > /dev/null 2>&1; then
+  echo "" >&2
+  echo "SYNC ERROR: set_env_var in install.sh and install-mac-hub.sh have diverged." >&2
+  echo "  A fix to set_env_var must be applied to ALL three files:" >&2
+  echo "    scripts/offline/install.sh          (SYNC-MARKER: env-set-fn)" >&2
+  echo "    scripts/offline/install-mac-hub.sh  (SYNC-MARKER: hub-env-set-fn)" >&2
+  echo "    scripts/offline/test-mac-hub-env.sh (SYNC-MARKER: hub-env-set-fn)" >&2
+  echo "  Diff (install.sh vs install-mac-hub.sh):" >&2
+  diff \
+    <(_extract_env_set_fn scripts/offline/install.sh) \
+    <(_extract_hub_env_set_fn scripts/offline/install-mac-hub.sh) >&2 || true
+  echo "" >&2
+  exit 1
+fi
+echo "sync-check: set_env_var identical across install.sh, install-mac-hub.sh, test-mac-hub-env.sh — OK"
+
+# ---------------------------------------------------------------------------
 # Offline-installer env-file unit tests (fast, no system deps)
 # ---------------------------------------------------------------------------
 bash scripts/offline/test-install-env.sh
 echo "offline-installer: env-file unit tests passed"
+
+# ---------------------------------------------------------------------------
+# Mac hub env-file unit tests (fast, no system deps)
+# ---------------------------------------------------------------------------
+bash scripts/offline/test-mac-hub-env.sh
+echo "mac-hub: env-file unit tests passed"
 
 # ---------------------------------------------------------------------------
 # Windows-installer pure derivation/parsing tests (pwsh, cross-platform)

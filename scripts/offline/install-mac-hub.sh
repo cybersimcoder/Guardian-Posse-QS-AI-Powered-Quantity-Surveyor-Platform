@@ -279,12 +279,13 @@ fi
 step "5. Env file (.env.offline)"
 
 # Idempotent set_env_var — identical contract to install.sh
-# SYNC-MARKER-BEGIN: hub-env-set-fn
+# SYNC-MARKER-BEGIN: hub-env-set-fn (replicated in test-mac-hub-env.sh — keep identical)
 set_env_var() {
   local key="$1" val="$2"
   if [ ! -w "$ENV_FILE" ]; then
     printf 'ERROR: .env.offline is not writable (%s).\n' "$ENV_FILE" >&2
-    printf 'Fix: chmod u+w "%s"\n' "$ENV_FILE" >&2
+    printf 'Clear the read-only attribute and re-run:\n' >&2
+    printf '  chmod u+w "%s"\n' "$ENV_FILE" >&2
     exit 1
   fi
   if grep -q "^${key}=" "$ENV_FILE" 2>/dev/null; then
