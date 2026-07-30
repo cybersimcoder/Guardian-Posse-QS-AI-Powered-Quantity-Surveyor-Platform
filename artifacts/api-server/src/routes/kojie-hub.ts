@@ -850,7 +850,7 @@ step() { echo ""; echo -e "\${CYN}\${BLD}>>> \$*\${RST}"; }
 
 # ---- configuration ----------------------------------------------------------
 INSTALL_DIR="/opt/guardian-posse"
-GP_BUNDLE_URL="${gpBase}/api-server/api/kojie/pi/dist-bundle"
+GP_BUNDLE_URL="${gpBase}/api/kojie/pi/dist-bundle"
 KOJIE_API_KEY="${kojieKey}"
 DB_NAME="guardian_posse_local"
 DB_USER="gp_user"
