@@ -1,0 +1,557 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Guardian Posse™ Mac Hub Installer
+#  FAM-PCT · FAM-ARC · Nucleus PCM · SpiderClaw Pi Mesh
+#
+#  Configures a macOS machine as the Pi mesh hub — the edge device that up to
+#  16 Raspberry Pi nodes register with, ship telemetry to, and receive ARCS
+#  certifications from.
+#
+#  Optimised for Apple Silicon (M-series) with 16 GB+ unified memory.
+#  On M5 Max 48 GB the default model is llama3.1:32b; pass --model large to
+#  pull llama3.1:70b (~42 GB) for full capability.
+#
+#  Usage:
+#    bash scripts/offline/install-mac-hub.sh
+#    bash scripts/offline/install-mac-hub.sh [OPTIONS]
+#
+#  Options:
+#    --port <n>          HTTP port for the hub API (default: 8080)
+#    --model <tag>       Ollama model tag  (default: llama3.1:32b)
+#    --model large       Shorthand → llama3.1:70b  (requires 48 GB+ VRAM)
+#    --hub-ip <ip>       Override the auto-detected local IP that Pi nodes
+#                        should use to reach this hub (useful on multi-NIC Macs)
+#    --skip-model        Skip model pull (if already pulled outside this script)
+#    --with-isabelle     Run full Isabelle formal-proof verification after setup
+#    --update-url        Re-detect DATABASE_URL and update .env.offline, then exit
+#    --repair            Alias for --update-url
+#    --remove-autostart  Remove the hub launchd service and exit
+#
+#  What this script does (safe to re-run — every step is idempotent):
+#    1.  macOS + Homebrew guard
+#    2.  Node.js 20+ and pnpm
+#    3.  PostgreSQL via Homebrew
+#    4.  Ollama via Homebrew — model sized for Apple Silicon unified memory
+#    5.  .env.offline — hub additions: HOST=0.0.0.0, NODE_ROLE=hub, Nucleus URLs
+#    6.  pnpm install + database schema push
+#    7.  Hub launchd plist (com.guardianposse.hub) — survives reboots
+#    8.  Local network IP detection → hub-info.env + Pi connection commands
+#
+#  After install: double-click scripts/offline/start.command, or
+#                   bash scripts/offline/start.sh
+# ═══════════════════════════════════════════════════════════════════════════════
+
+set -euo pipefail
+
+# ── Argument parsing ──────────────────────────────────────────────────────────
+PORT_OVERRIDE=""
+MODEL_OVERRIDE=""
+HUB_IP_OVERRIDE=""
+SKIP_MODEL=0
+WITH_ISABELLE=0
+UPDATE_URL_ONLY=0
+REMOVE_AUTOSTART=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --port)       [[ $# -ge 2 ]] || { echo "ERROR: --port requires a value" >&2; exit 1; }
+                  PORT_OVERRIDE="$2"; shift 2 ;;
+    --port=*)     PORT_OVERRIDE="${1#*=}"; shift ;;
+    --model)      [[ $# -ge 2 ]] || { echo "ERROR: --model requires a value" >&2; exit 1; }
+                  MODEL_OVERRIDE="$2"; shift 2 ;;
+    --model=*)    MODEL_OVERRIDE="${1#*=}"; shift ;;
+    --hub-ip)     [[ $# -ge 2 ]] || { echo "ERROR: --hub-ip requires a value" >&2; exit 1; }
+                  HUB_IP_OVERRIDE="$2"; shift 2 ;;
+    --hub-ip=*)   HUB_IP_OVERRIDE="${1#*=}"; shift ;;
+    --skip-model)        SKIP_MODEL=1; shift ;;
+    --with-isabelle)     WITH_ISABELLE=1; shift ;;
+    --update-url|--repair) UPDATE_URL_ONLY=1; shift ;;
+    --remove-autostart)  REMOVE_AUTOSTART=1; shift ;;
+    -h|--help)
+      sed -n '2,/^[^#]/p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'
+      exit 0 ;;
+    *)
+      echo "ERROR: unknown option '$1'" >&2
+      echo "Run with --help to see available options." >&2
+      exit 1 ;;
+  esac
+done
+
+# ── Paths ─────────────────────────────────────────────────────────────────────
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ENV_FILE="$REPO_ROOT/.env.offline"
+HUB_INFO_FILE="$REPO_ROOT/hub-info.env"
+DB_NAME="${OFFLINE_DB_NAME:-guardian_posse_local}"
+
+# ── Model selection for Apple Silicon ─────────────────────────────────────────
+# Defaults by expected unified memory:
+#   ≥ 48 GB (M3 Max / M4 Max / M5 Max)  → llama3.1:32b  (safe default)
+#   large flag                           → llama3.1:70b  (~42 GB — needs 48 GB+)
+#   ≥ 32 GB (M2 Ultra / M3 Ultra)        → llama3.1:32b
+#   ≥ 16 GB (M2 Pro / M3 Pro)           → llama3.2:8b
+#   < 16 GB                              → llama3.2:3b
+if [ -z "$MODEL_OVERRIDE" ] || [ "$MODEL_OVERRIDE" = "large" ]; then
+  if [ "$MODEL_OVERRIDE" = "large" ]; then
+    OLLAMA_MODEL="llama3.1:70b"
+  else
+    # Detect physical memory (sysctl on macOS)
+    MEM_BYTES="$(sysctl -n hw.memsize 2>/dev/null || echo 0)"
+    MEM_GB="$(( MEM_BYTES / 1073741824 ))"
+    if   [ "$MEM_GB" -ge 40 ]; then OLLAMA_MODEL="llama3.1:32b"
+    elif [ "$MEM_GB" -ge 24 ]; then OLLAMA_MODEL="llama3.1:32b"
+    elif [ "$MEM_GB" -ge 14 ]; then OLLAMA_MODEL="llama3.2:8b"
+    else                             OLLAMA_MODEL="llama3.2:3b"
+    fi
+  fi
+else
+  OLLAMA_MODEL="$MODEL_OVERRIDE"
+fi
+
+# ── Helpers ───────────────────────────────────────────────────────────────────
+RED='\033[0;31m'; GRN='\033[0;32m'; YEL='\033[1;33m'
+CYN='\033[0;36m'; BLD='\033[1m'; RST='\033[0m'
+
+step()  { echo -e "\n${CYN}${BLD}▶  $*${RST}"; }
+ok()    { echo -e "${GRN}  ✓  $*${RST}"; }
+info()  { echo -e "     $*"; }
+warn()  { echo -e "${YEL}  ⚠  $*${RST}"; }
+die()   { echo -e "${RED}  ✗  $*${RST}" >&2; echo "Questions? Email kojie@guardianposse.com" >&2; exit 1; }
+sep()   { echo -e "${BLD}────────────────────────────────────────────────────────────${RST}"; }
+
+# ── macOS guard ────────────────────────────────────────────────────────────────
+[ "$(uname -s)" = Darwin ] || die "This script is macOS only. For Linux, use scripts/offline/install.sh instead."
+
+sep
+echo -e "${BLD}  Guardian Posse™ — Mac Hub Installer${RST}"
+echo   "  Role   : Pi Mesh Hub (edge device — Pi nodes connect to this Mac)"
+echo   "  Model  : $OLLAMA_MODEL"
+echo   "  Repo   : $REPO_ROOT"
+sep
+echo
+
+# ── Remove autostart (--remove-autostart) ─────────────────────────────────────
+if [ "$REMOVE_AUTOSTART" = 1 ]; then
+  PLIST_FILE="$HOME/Library/LaunchAgents/com.guardianposse.hub.plist"
+  if [ -f "$PLIST_FILE" ]; then
+    launchctl unload "$PLIST_FILE" 2>/dev/null || true
+    rm -f "$PLIST_FILE"
+    ok "Hub launchd service removed."
+  else
+    info "No hub launchd plist found at $PLIST_FILE — nothing to remove."
+  fi
+  exit 0
+fi
+
+# ── 1. Homebrew ───────────────────────────────────────────────────────────────
+step "1. Homebrew"
+_BREW_BIN=""
+for _candidate in /opt/homebrew/bin /usr/local/bin; do
+  if [ -x "${_candidate}/brew" ]; then
+    _BREW_BIN="$_candidate"
+    break
+  fi
+done
+[ -n "$_BREW_BIN" ] || die "Homebrew not found. Install it from https://brew.sh, then re-run this script."
+
+case ":${PATH}:" in
+  *":${_BREW_BIN}:"*) ;;
+  *)
+    warn "Homebrew's bin dir ($_BREW_BIN) not in PATH — adding it for this run."
+    warn "Permanent fix: add to ~/.zprofile:  eval \"\$(${_BREW_BIN}/brew shellenv)\""
+    export PATH="${_BREW_BIN}:${PATH}"
+    ;;
+esac
+ok "Homebrew found at $_BREW_BIN"
+
+# ── 2. Node + pnpm ────────────────────────────────────────────────────────────
+step "2. Node.js and pnpm"
+if ! command -v node >/dev/null 2>&1; then
+  die "Node.js not found. Install Node.js 20+ from https://nodejs.org then re-run."
+fi
+NODE_MAJOR="$(node -e 'console.log(process.versions.node.split(".")[0])')"
+[ "$NODE_MAJOR" -ge 20 ] || die "Node.js 20+ required (found $(node -v)). Upgrade and re-run."
+ok "Node $(node -v)"
+
+if ! command -v pnpm >/dev/null 2>&1; then
+  info "pnpm not found — installing via corepack"
+  corepack enable >/dev/null 2>&1 || true
+  corepack prepare pnpm@latest --activate || npm install -g pnpm
+fi
+ok "pnpm $(pnpm -v)"
+
+# ── PostgreSQL helpers (macOS TCP path) ───────────────────────────────────────
+_pg_brew_svc() {
+  local maj
+  maj=$(psql --version 2>/dev/null | grep -oE '[0-9]+' | head -1 || true)
+  if [ -n "$maj" ] && [ "$maj" -ge 10 ] 2>/dev/null; then
+    echo "postgresql@${maj}"
+  else
+    echo "postgresql@15"
+  fi
+}
+
+_pg_isready() { pg_isready >/dev/null 2>&1; }
+
+# ── 3. PostgreSQL ─────────────────────────────────────────────────────────────
+step "3. PostgreSQL"
+if ! command -v psql >/dev/null 2>&1; then
+  info "Installing postgresql@15 via Homebrew..."
+  brew install postgresql@15
+  brew services start postgresql@15
+  export PATH="$(brew --prefix postgresql@15)/bin:$PATH"
+else
+  ok "PostgreSQL already installed ($(psql --version))"
+  if _pg_isready; then
+    info "Already running — skipping service start"
+  else
+    PG_SVC="$(_pg_brew_svc)"
+    info "Starting brew service: $PG_SVC"
+    brew services start "$PG_SVC" >/dev/null 2>&1 \
+      || brew services start postgresql >/dev/null 2>&1 \
+      || true
+  fi
+fi
+
+info "Waiting for PostgreSQL..."
+for i in $(seq 1 20); do
+  if _pg_isready; then break; fi
+  sleep 1
+  [ "$i" -lt 20 ] || warn "PostgreSQL did not respond after 20s — createdb may fail."
+done
+
+if psql -lqt 2>/dev/null | cut -d'|' -f1 | grep -qw "$DB_NAME"; then
+  ok "Database '$DB_NAME' already exists"
+else
+  info "Creating database '$DB_NAME'..."
+  createdb "$DB_NAME" || die "Failed to create '$DB_NAME'. Try: createdb $DB_NAME"
+fi
+
+DATABASE_URL="postgresql://localhost:5432/$DB_NAME"
+
+# ── 4. Ollama (macOS / Apple Silicon) ─────────────────────────────────────────
+step "4. Ollama — local AI (Apple Silicon)"
+
+if [ "$UPDATE_URL_ONLY" = 1 ]; then
+  info "Skipped (--update-url mode)"
+else
+  MEM_BYTES="$(sysctl -n hw.memsize 2>/dev/null || echo 0)"
+  MEM_GB="$(( MEM_BYTES / 1073741824 ))"
+  CHIP="$(sysctl -n machdep.cpu.brand_string 2>/dev/null || uname -p)"
+
+  info "Chip   : $CHIP"
+  info "Memory : ${MEM_GB} GB unified"
+  info "Model  : $OLLAMA_MODEL"
+  echo
+
+  if ! command -v ollama >/dev/null 2>&1; then
+    info "Installing Ollama via Homebrew..."
+    brew install ollama
+    brew services start ollama
+  else
+    ok "Ollama already installed"
+    brew services start ollama >/dev/null 2>&1 || true
+  fi
+
+  info "Waiting for Ollama..."
+  for i in $(seq 1 30); do
+    if curl -sf http://localhost:11434/api/version >/dev/null 2>&1; then break; fi
+    sleep 1
+    [ "$i" -lt 30 ] || warn "Ollama did not respond after 30s."
+  done
+
+  if [ "$SKIP_MODEL" = 1 ]; then
+    info "Skipping model pull (--skip-model)"
+  elif ollama list 2>/dev/null | awk '{print $1}' | grep -q "^${OLLAMA_MODEL}"; then
+    ok "Model '$OLLAMA_MODEL' already pulled"
+  else
+    info "Pulling $OLLAMA_MODEL — this may take a few minutes on first run..."
+    if [ "$OLLAMA_MODEL" = "llama3.1:70b" ]; then
+      warn "llama3.1:70b is ~42 GB — ensure you have 48 GB+ unified memory and ~50 GB disk."
+      warn "Press Ctrl-C within 5 seconds to abort and choose a smaller model with --model."
+      sleep 5
+    fi
+    ollama pull "$OLLAMA_MODEL" \
+      || warn "Model pull failed. Pull manually later: ollama pull $OLLAMA_MODEL"
+  fi
+fi
+
+# ── 5. Env file ────────────────────────────────────────────────────────────────
+step "5. Env file (.env.offline)"
+
+# Idempotent set_env_var — identical contract to install.sh
+# SYNC-MARKER-BEGIN: hub-env-set-fn
+set_env_var() {
+  local key="$1" val="$2"
+  if [ ! -w "$ENV_FILE" ]; then
+    printf 'ERROR: .env.offline is not writable (%s).\n' "$ENV_FILE" >&2
+    printf 'Fix: chmod u+w "%s"\n' "$ENV_FILE" >&2
+    exit 1
+  fi
+  if grep -q "^${key}=" "$ENV_FILE" 2>/dev/null; then
+    local _esc_val
+    _esc_val="$(printf '%s\n' "$val" | sed 's/\\/\\\\/g; s/&/\\&/g')"
+    sed -i.bak "s|^${key}=.*|${key}=${_esc_val}|" "$ENV_FILE" && rm -f "${ENV_FILE}.bak"
+  else
+    printf '%s=%s\n' "$key" "$val" >> "$ENV_FILE"
+  fi
+}
+# SYNC-MARKER-END: hub-env-set-fn
+
+HUB_PORT="${PORT_OVERRIDE:-8080}"
+
+if [ ! -f "$ENV_FILE" ]; then
+  cat > "$ENV_FILE" <<ENVEOF
+# Created by scripts/offline/install-mac-hub.sh on $(date -u +"%Y-%m-%dT%H:%M:%SZ").
+# Loaded automatically by scripts/offline/start.sh / start.command.
+# Re-running install-mac-hub.sh is idempotent — user-added keys are preserved.
+#
+# ── Core ────────────────────────────────────────────────────────────────────
+DATABASE_URL="${DATABASE_URL}"
+AI_PROVIDER_DEFAULT=local
+AI_LOCAL_BASE_URL=http://localhost:11434/v1
+AI_LOCAL_API_KEY=ollama
+AI_LOCAL_MODEL=${OLLAMA_MODEL}
+PORT=${HUB_PORT}
+# Hub role — binds to 0.0.0.0 so Pi nodes can reach this Mac over the LAN.
+HOST=0.0.0.0
+NODE_ROLE=hub
+PI_HUB_MODE=1
+#
+# ── Nucleus codec field servers ───────────────────────────────────────────────
+NUCLEUS_ENCODER_URL=http://localhost:7340
+NUCLEUS_DECODER_URL=http://localhost:7341
+NUCLEUS_CODEBOOK_PATH=${REPO_ROOT}/.nucleus/codebook.json
+SPIDERCLAW_STATE_DIR=${REPO_ROOT}/.nucleus/state
+NUCLEUS_HUB=1
+#
+# ── Session security ──────────────────────────────────────────────────────────
+# Generate a strong secret before exposing this hub to the network:
+#   echo "SESSION_SECRET=\$(openssl rand -hex 32)" >> ${ENV_FILE}
+#
+# ── Clerk (Guardian QS browser UI) ───────────────────────────────────────────
+# Copy from https://dashboard.clerk.com → API Keys (pk_test_… for local dev).
+VITE_CLERK_PUBLISHABLE_KEY=
+#
+# ── Guardian Posse relay ──────────────────────────────────────────────────────
+# Leave blank for LAN-only mode.  Contact kojie@guardianposse.com for credentials.
+CROSS_PLATFORM_SSO_SECRET=
+GP_RELAY_ID=
+GP_RELAY_JWT_SECRET=
+RELAY_OPERATOR_KEY=
+#
+# ── Email (optional) ──────────────────────────────────────────────────────────
+GMAIL_EMAIL=
+GMAIL_APP_PASSWORD=
+GMAIL_LABEL=Notebook
+GOOGLE_SHEETS_CREDENTIALS=
+GOOGLE_CALENDAR_CREDENTIALS=
+RESEND_API_KEY=
+ENVEOF
+  ok "Created $ENV_FILE"
+else
+  # Idempotent update — preserve user keys
+  _stored_db="$(grep '^DATABASE_URL=' "$ENV_FILE" 2>/dev/null | head -1 | sed 's/^DATABASE_URL=//' | tr -d '"' || true)"
+  if [ -n "$PORT_OVERRIDE" ]; then
+    set_env_var "PORT" "$HUB_PORT"
+    ok "PORT updated → $HUB_PORT"
+  fi
+  if [ "$UPDATE_URL_ONLY" = 1 ] || [ -z "$_stored_db" ] || [ "$_stored_db" = "$DATABASE_URL" ]; then
+    set_env_var "DATABASE_URL" "\"$DATABASE_URL\""
+    ok "DATABASE_URL updated"
+  else
+    info "DATABASE_URL already customised — keeping your value"
+  fi
+  # Always ensure hub-specific keys are present
+  set_env_var "HOST"                "0.0.0.0"
+  set_env_var "NODE_ROLE"           "hub"
+  set_env_var "PI_HUB_MODE"        "1"
+  set_env_var "NUCLEUS_HUB"        "1"
+  set_env_var "AI_PROVIDER_DEFAULT" "local"
+  set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
+  set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
+  set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
+  set_env_var "SPIDERCLAW_STATE_DIR"  "${REPO_ROOT}/.nucleus/state"
+  ok "Updated managed keys in existing $ENV_FILE"
+fi
+
+# Early exit for --update-url mode
+if [ "$UPDATE_URL_ONLY" = 1 ]; then
+  echo
+  ok "DATABASE_URL updated → $DATABASE_URL"
+  echo "   Restart the hub: bash scripts/offline/start.sh"
+  exit 0
+fi
+
+# ── 6. Dependencies + schema ──────────────────────────────────────────────────
+step "6. Installing workspace dependencies"
+cd "$REPO_ROOT"
+pnpm install
+if pnpm approve-builds --yes 2>/dev/null; then
+  ok "Native build scripts approved"
+else
+  warn "pnpm approve-builds not available (pnpm < 10) — skipping"
+fi
+
+step "6b. Applying database schema"
+set -a
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+set +a
+pnpm --filter @workspace/db run push
+ok "Schema up to date"
+
+# ── 7. Hub launchd plist (com.guardianposse.hub) ──────────────────────────────
+step "7. Hub autostart (launchd)"
+
+PLIST_DIR="$HOME/Library/LaunchAgents"
+PLIST_FILE="$PLIST_DIR/com.guardianposse.hub.plist"
+LABEL="com.guardianposse.hub"
+START_SH="$REPO_ROOT/scripts/offline/start.sh"
+
+# Resolve Homebrew bin for the plist PATH
+BREW_BIN="/opt/homebrew/bin"
+[ -x "/usr/local/bin/brew" ] && BREW_BIN="/usr/local/bin"
+
+mkdir -p "$PLIST_DIR"
+
+# Unload before rewriting so changes take effect immediately on re-runs
+launchctl unload "$PLIST_FILE" 2>/dev/null || true
+
+cat > "$PLIST_FILE" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>${LABEL}</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>${START_SH}</string>
+    <string>--no-open</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+
+  <!-- Ensure Homebrew, node, pnpm are on the PATH inside the service -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>${HOME}</string>
+  </dict>
+
+  <key>WorkingDirectory</key>
+  <string>${REPO_ROOT}</string>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/guardianposse-hub.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/guardianposse-hub-err.log</string>
+</dict>
+</plist>
+PLIST
+
+launchctl load -w "$PLIST_FILE"
+ok "Hub launchd service installed → $LABEL"
+info "Logs: /tmp/guardianposse-hub.log"
+
+# ── 8. Formal verification (optional) ─────────────────────────────────────────
+HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
+if [ -f "$HARNESS" ]; then
+  step "8. Formal verification (Isabelle)"
+  if [ "$WITH_ISABELLE" = 1 ]; then
+    info "Running full Isabelle install + all 6 proof gates..."
+    bash "$HARNESS" || warn "Isabelle harness reported failures — see /tmp/isabelle-*.log"
+  else
+    info "Running lightweight source-audit + SMT check..."
+    bash "$HARNESS" --skip-proofs || warn "Source-audit check failed — see /tmp/gp-proofs.log"
+  fi
+fi
+
+# ── 9. Detect local IP + write hub-info.env ────────────────────────────────────
+step "9. Network detection — Pi connection info"
+
+# Prefer the user-supplied IP; otherwise probe en0 (Wi-Fi) then en1 (Ethernet)
+# then fall back to the first non-loopback from ifconfig.
+if [ -n "$HUB_IP_OVERRIDE" ]; then
+  HUB_IP="$HUB_IP_OVERRIDE"
+else
+  HUB_IP=""
+  for _iface in en0 en1 en2 en3; do
+    _ip="$(ipconfig getifaddr "$_iface" 2>/dev/null || true)"
+    if [ -n "$_ip" ]; then HUB_IP="$_ip"; break; fi
+  done
+  if [ -z "$HUB_IP" ]; then
+    HUB_IP="$(ifconfig 2>/dev/null \
+      | grep 'inet ' \
+      | awk '{print $2}' \
+      | grep -v '^127\.' \
+      | head -1 || echo "127.0.0.1")"
+  fi
+fi
+
+HUB_URL="http://${HUB_IP}:${HUB_PORT}"
+
+# Write hub-info.env — copy this file to each Pi or paste the commands below
+cat > "$HUB_INFO_FILE" <<HUBENV
+# Guardian Posse™ — Hub Connection Info
+# Generated: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+# Hub machine: $(hostname)
+#
+# Source this file on each Pi before running the Pi installer, or pass
+# HUB_URL directly as shown in the commands below.
+#
+HUB_URL=${HUB_URL}
+HUB_IP=${HUB_IP}
+HUB_PORT=${HUB_PORT}
+HUB_HOSTNAME=$(hostname)
+HUBENV
+ok "hub-info.env written → $HUB_INFO_FILE"
+
+# ── Done ──────────────────────────────────────────────────────────────────────
+sep
+echo
+echo -e "${BLD}${GRN}  ✓  Mac Hub ready.${RST}"
+echo
+echo -e "${BLD}  Hub URL:${RST}  ${CYN}${HUB_URL}${RST}"
+echo -e "  API health:  ${HUB_URL}/api/health"
+echo -e "  Logs:        /tmp/guardianposse-hub.log"
+echo -e "  Model:       ${OLLAMA_MODEL} (Ollama · Apple Silicon)"
+echo
+echo -e "${BLD}  Pi Node Connection Commands${RST}"
+echo -e "  Copy and run on each Raspberry Pi (replace NODE_ID as needed):"
+echo
+echo -e "  ${BLD}Pi Field Node (direct sensor / data source):${RST}"
+echo -e "  ${CYN}bash scripts/pi-telemetry/install-field-agent.sh \\${RST}"
+echo -e "  ${CYN}    --hub-url=${HUB_URL} \\${RST}"
+echo -e "  ${CYN}    --node-id=pi-field-1${RST}"
+echo
+echo -e "  ${BLD}Pi Relay Node (mesh bridge — forwards to hub):${RST}"
+echo -e "  ${CYN}bash scripts/pi-telemetry/install-relay-agent.sh \\${RST}"
+echo -e "  ${CYN}    --hub-url=${HUB_URL}${RST}"
+echo
+echo -e "  ${BLD}ARCS Certification (on each Pi, after install):${RST}"
+echo -e "  ${CYN}HUB_URL=${HUB_URL} bash scripts/arc/certify-pi-node.sh${RST}"
+echo
+echo -e "  ${BLD}SpiderClaw full install (Pi as full edge node):${RST}"
+echo -e "  ${CYN}sudo bash scripts/spiderclaw-pi/install.sh${RST}"
+echo
+echo -e "${BLD}  Apple Silicon MLX fine-tuning (M5 Max — optional):${RST}"
+echo -e "  ${CYN}bash scripts/offline/mlx-lora-finetune.sh${RST}"
+echo -e "  (Uses Metal GPU acceleration — generates domain-specific LoRA adapters)"
+echo
+echo -e "${BLD}  To remove hub autostart:${RST}"
+echo -e "  bash scripts/offline/install-mac-hub.sh --remove-autostart"
+echo
+sep
+echo -e "  hub-info.env → ${HUB_INFO_FILE}"
+echo -e "  Copy to each Pi: scp ${HUB_INFO_FILE} pi@<PI_IP>:~/hub-info.env"
+sep
+echo
