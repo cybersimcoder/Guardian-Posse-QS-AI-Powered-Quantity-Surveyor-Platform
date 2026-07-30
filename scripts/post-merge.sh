@@ -237,17 +237,12 @@ echo "sync-check: hub-keys-update identical in install-mac-hub.sh and test-insta
 #
 # A divergence here means a bug fix applied to one copy was not applied to
 # the other — exactly the class of drift this check prevents.
+#
+# _extract_set_env_var_win is defined in the shared library below so the
+# negative-path test exercises the exact same function, not a duplicate.
 # ---------------------------------------------------------------------------
-_extract_set_env_var_win() {
-  sed -n '/SYNC-MARKER-BEGIN: set-env-var-win/,/SYNC-MARKER-END: set-env-var-win/p' "$1" \
-    | grep -v 'SYNC-MARKER' \
-    | sed 's/^[[:space:]]*//' \
-    | grep -v '^#' \
-    | grep -E '(-match|-replace|Set-Content|Add-Content)' \
-    | sed 's/ -ErrorAction Stop//' \
-    | sed 's/\$EnvFile/\$_ef_/g' \
-    | sed 's/\$File/\$_ef_/g'
-}
+# shellcheck source=scripts/offline/lib-sync-set-env-var-win.sh
+. scripts/offline/lib-sync-set-env-var-win.sh
 if ! diff \
     <(_extract_set_env_var_win scripts/offline/install-windows.ps1) \
     <(_extract_set_env_var_win scripts/offline/test-install-windows-pure.ps1) \
@@ -266,6 +261,14 @@ if ! diff \
   exit 1
 fi
 echo "sync-check: Set-EnvVar core patterns identical in install-windows.ps1 and test-install-windows-pure.ps1 — OK"
+
+# ---------------------------------------------------------------------------
+# Negative-path test: confirm the Set-EnvVar sync check above actually catches
+# a deliberate divergence (guards against trivial bypass via an over-stripping
+# normaliser or a missing SYNC-MARKER region).
+# ---------------------------------------------------------------------------
+bash scripts/offline/test-sync-set-env-var-win.sh
+echo "sync-set-env-var-win: negative-path guard tests passed"
 
 # ---------------------------------------------------------------------------
 # Offline-installer env-file unit tests (fast, no system deps)
