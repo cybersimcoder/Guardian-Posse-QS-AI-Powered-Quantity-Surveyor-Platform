@@ -363,12 +363,14 @@ else
     set_env_var "PORT" "$HUB_PORT"
     ok "PORT updated → $HUB_PORT"
   fi
+  # SYNC-MARKER-BEGIN: hub-db-url-force (forced-overwrite condition used by --update-url; replicated in test-mac-hub-env.sh — keep identical)
   if [ "$UPDATE_URL_ONLY" = 1 ] || [ -z "$_stored_db" ] || [ "$_stored_db" = "$DATABASE_URL" ]; then
     set_env_var "DATABASE_URL" "\"$DATABASE_URL\""
     ok "DATABASE_URL updated"
   else
     info "DATABASE_URL already customised — keeping your value"
   fi
+  # SYNC-MARKER-END: hub-db-url-force
   # Always ensure hub-specific keys are present
   # SYNC-MARKER-BEGIN: hub-keys-update (source: install-mac-hub.sh — keep identical)
   set_env_var "HOST"                "0.0.0.0"

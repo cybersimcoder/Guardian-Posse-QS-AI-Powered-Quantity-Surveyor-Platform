@@ -212,6 +212,50 @@ fi
 echo "sync-check: hub-keys-update identical in install-mac-hub.sh and test-install-mac-hub-env.sh — OK"
 
 # ---------------------------------------------------------------------------
+# Sync check: hub-db-url-force condition in install-mac-hub.sh vs
+# test-install-mac-hub-env.sh
+#
+# The forced-overwrite DATABASE_URL condition (the --update-url / --repair
+# repair path) is delimited by:
+#   # SYNC-MARKER-BEGIN: hub-db-url-force
+#   # SYNC-MARKER-END:   hub-db-url-force
+#
+# The extractor strips:
+#   - SYNC-MARKER delimiter lines
+#   - leading whitespace
+#   - comment-only lines
+#   - "ok " / "info " logging lines (installer-only)
+#   - bare ":" no-op lines (test harness placeholder for logging-only branches)
+#
+# A divergence here means the repair path condition was changed in the installer
+# without updating the test harness, or vice versa.
+# ---------------------------------------------------------------------------
+_extract_hub_db_url_force() {
+  sed -n '/SYNC-MARKER-BEGIN: hub-db-url-force (/,/SYNC-MARKER-END: hub-db-url-force/p' "$1" \
+    | grep -v 'SYNC-MARKER' \
+    | sed 's/^[[:space:]]*//' \
+    | grep -v '^#' \
+    | grep -v '^ok ' \
+    | grep -v '^info ' \
+    | grep -v '^:$'
+}
+if ! diff \
+    <(_extract_hub_db_url_force scripts/offline/install-mac-hub.sh) \
+    <(_extract_hub_db_url_force scripts/offline/test-mac-hub-env.sh) \
+    > /dev/null 2>&1; then
+  echo "" >&2
+  echo "SYNC ERROR: hub-db-url-force condition in install-mac-hub.sh and test-mac-hub-env.sh have diverged." >&2
+  echo "  Edit BOTH files together — see the SYNC-MARKER-BEGIN: hub-db-url-force comments." >&2
+  echo "  Diff (install-mac-hub.sh vs test-mac-hub-env.sh):" >&2
+  diff \
+    <(_extract_hub_db_url_force scripts/offline/install-mac-hub.sh) \
+    <(_extract_hub_db_url_force scripts/offline/test-mac-hub-env.sh) >&2 || true
+  echo "" >&2
+  exit 1
+fi
+echo "sync-check: hub-db-url-force identical in install-mac-hub.sh and test-mac-hub-env.sh — OK"
+
+# ---------------------------------------------------------------------------
 # Sync check: Set-EnvVar in install-windows.ps1 vs Set-EnvVarInFile in
 # test-install-windows-pure.ps1
 #

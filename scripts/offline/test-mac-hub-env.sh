@@ -69,6 +69,7 @@ apply_hub_env_update() {
   local ENV_FILE="$1"
   local DATABASE_URL="$2"
   local PORT_OVERRIDE="${3:-}"
+  local UPDATE_URL_ONLY="${4:-0}"
 
   # SYNC-MARKER-BEGIN: hub-env-set-fn (mirror of env-set-fn in install.sh; replicated in test-mac-hub-env.sh — keep identical)
   set_env_var() {
@@ -98,9 +99,14 @@ apply_hub_env_update() {
   if [ -n "$PORT_OVERRIDE" ]; then
     set_env_var "PORT" "$PORT_OVERRIDE"
   fi
-  if [ -z "$_stored_db" ] || [ "$_stored_db" = "$DATABASE_URL" ]; then
+  # SYNC-MARKER-BEGIN: hub-db-url-force (forced-overwrite condition used by --update-url; replicated in test-mac-hub-env.sh — keep identical)
+  if [ "$UPDATE_URL_ONLY" = 1 ] || [ -z "$_stored_db" ] || [ "$_stored_db" = "$DATABASE_URL" ]; then
     set_env_var "DATABASE_URL" "\"$DATABASE_URL\""
+    :
+  else
+    :
   fi
+  # SYNC-MARKER-END: hub-db-url-force
   set_env_var "HOST"                "0.0.0.0"
   set_env_var "NODE_ROLE"           "hub"
   set_env_var "PI_HUB_MODE"        "1"
@@ -221,6 +227,46 @@ fi
 # The file must be unchanged — contents must still have the original DATABASE_URL
 # (no partial write, no truncation).
 assert_contains "$ENV" "DATABASE_URL=\"$DEFAULT_URL\""  "T18-hub: file contents unchanged after read-only abort"
+
+# ---------------------------------------------------------------------------
+# W-U1-hub: --update-url (repair) overwrites a previously customised
+#           DATABASE_URL — the force-overwrite condition must be honoured.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env-wu1"
+NEW_URL="postgresql://newhost:5432/newdb"
+cat > "$ENV" <<EOF
+DATABASE_URL="$CUSTOM_URL"
+AI_PROVIDER_DEFAULT=local
+SESSION_SECRET=mysecret
+PORT=8080
+EOF
+
+apply_hub_env_update "$ENV" "$NEW_URL" "" "1"
+
+assert_contains     "$ENV" "DATABASE_URL=\"$NEW_URL\""    "W-U1-hub: --update-url writes newly detected DATABASE_URL"
+assert_not_contains "$ENV" "DATABASE_URL=\"$CUSTOM_URL\"" "W-U1-hub: old DATABASE_URL replaced by --update-url"
+
+# ---------------------------------------------------------------------------
+# W-U2-hub: --update-url leaves SESSION_SECRET, custom PORT, and other user
+#           keys untouched — only DATABASE_URL and managed hub keys change.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env-wu2"
+cat > "$ENV" <<EOF
+DATABASE_URL="$CUSTOM_URL"
+AI_PROVIDER_DEFAULT=local
+SESSION_SECRET=supersecret789
+MY_CUSTOM_KEY=keepme
+PORT=9191
+EOF
+
+apply_hub_env_update "$ENV" "$NEW_URL" "" "1"
+
+assert_contains     "$ENV" "DATABASE_URL=\"$NEW_URL\""    "W-U2-hub: --update-url writes the new DATABASE_URL"
+assert_not_contains "$ENV" "DATABASE_URL=\"$CUSTOM_URL\"" "W-U2-hub: old DATABASE_URL is gone after --update-url"
+assert_contains     "$ENV" "SESSION_SECRET=supersecret789" "W-U2-hub: SESSION_SECRET untouched by --update-url"
+assert_contains     "$ENV" "MY_CUSTOM_KEY=keepme"          "W-U2-hub: MY_CUSTOM_KEY untouched by --update-url"
+# PORT was not passed as PORT_OVERRIDE so it must be unchanged
+assert_contains     "$ENV" "PORT=9191"                     "W-U2-hub: customised PORT untouched by --update-url"
 
 # ---------------------------------------------------------------------------
 # Summary
