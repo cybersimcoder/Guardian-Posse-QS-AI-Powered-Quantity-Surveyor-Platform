@@ -202,6 +202,7 @@ const RoiAutomotive                      = lazy(() => import("@/pages/RoiAutomot
 const RoiSubsea                          = lazy(() => import("@/pages/RoiSubsea"));
 const RoiVr                              = lazy(() => import("@/pages/RoiVr"));
 const RoiRecruiting                      = lazy(() => import("@/pages/RoiRecruiting"));
+const GridRoiCalculator                  = lazy(() => import("@/pages/GridRoiCalculator"));
 const UnderwaterRov                      = lazy(() => import("@/pages/UnderwaterRov"));
 const AuthorityContinuity                = lazy(() => import("@/pages/AuthorityContinuity"));
 const OtComplianceL2                     = lazy(() => import("@/pages/OtComplianceL2"));
@@ -498,6 +499,7 @@ function Router() {
             <Route path="/pcm-bot-roi" component={PcmBotRoi} />
             <Route path="/roi-space" component={RoiSpace} />
             <Route path="/roi-nuclear" component={RoiNuclear} />
+            <Route path="/grid-roi-calculator" component={GridRoiCalculator} />
             <Route path="/roi-automotive" component={RoiAutomotive} />
             <Route path="/roi-subsea" component={RoiSubsea} />
             <Route path="/roi-vr" component={RoiVr} />

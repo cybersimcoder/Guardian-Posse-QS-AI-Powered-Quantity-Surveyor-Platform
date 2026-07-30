@@ -441,7 +441,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Infrastructure & Energy',
           items: [
-            { label: 'Grid ROI Calculator',  href: '/#calculator',    desc: 'Model avoided incident cost vs governance deployment cost for electric grid operators' },
+            { label: 'Grid ROI Calculator',  href: '/grid-roi-calculator', desc: 'Model avoided incident cost vs governance deployment cost for electric grid operators' },
             { label: 'Nuclear Ops',          href: '/roi-nuclear',    desc: 'Regulatory cost avoidance and audit liability reduction for nuclear facility operators' },
           ],
         },
