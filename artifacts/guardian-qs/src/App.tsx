@@ -162,6 +162,7 @@ import DroneCommandHub from "@/pages/DroneCommandHub";
 import SdkConsole from "@/pages/SdkConsole";
 import Automations from "@/pages/automations";
 import ChainBuilder from "@/pages/chain-builder";
+import SovereignMessengerService from "@/pages/SovereignMessengerService";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
 if (typeof console !== "undefined") {
@@ -589,6 +590,7 @@ function GatedRouter() {
             <Route path="/drone-command" component={DroneCommandHub} />
             <Route path="/kev-catalog" component={KevCatalog} />
             <Route path="/evidence-relay" component={EvidenceRelayDashboard} />
+            <Route path="/sovereign-messenger-service" component={SovereignMessengerService} />
             <Route path="/score/:token" component={ScoreCard} />
             <Route path="/attest/:receiptId" component={AttestationPage} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>

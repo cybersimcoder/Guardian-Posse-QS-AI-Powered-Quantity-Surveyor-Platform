@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Link } from 'wouter';
-import { Shield, Zap, AtSign, Target, ArrowUp, CheckCircle2, Lock, FileCheck, Users, Building2, Hospital, Landmark, Gavel, DollarSign, Icon } from 'lucide-react';
+import { Shield, Zap, AtSign, Target, ArrowUp, CheckCircle2, Lock, FileCheck, Users, Building2, Hospital, Landmark, Gavel, DollarSign, Radio, GitBranch, Package, Activity, Layers, Database } from 'lucide-react';
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 24 },
@@ -155,6 +155,223 @@ export default function Home() {
               </div>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* ── Evidence Collection Suite — GP-style info card ───────────── */}
+      <section id="evidence-suite" className="py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div>
+            {/* scrolling receipt ticker */}
+            <div className="overflow-hidden mb-8 border-y border-border/40 py-2.5">
+              <div className="flex items-center gap-6 text-[11px] font-mono text-muted-foreground/60 whitespace-nowrap animate-none">
+                {[
+                  { dot: "bg-emerald-400", text: "FAM-EVC · Evidence Collection Chain · GP-#1448–#1462" },
+                  { dot: "bg-sky-400",     text: "FAM-ERB · Evidence Relay Bridge · GP-#1463–#1472" },
+                  { dot: "bg-violet-400",  text: "FAM-EPK · Evidence Pack Keeper · GP-#1473–#1482" },
+                  { dot: "bg-amber-400",   text: "FAM-EPS · Posture Stream · GP-#1483–#1492" },
+                  { dot: "bg-cyan-400",    text: "EVBR-CR · EVBS-CR · EVBQ-CR · EVBM-CR · EVBA-CR" },
+                  { dot: "bg-purple-400",  text: "ERBP-CR · ERBA-CR · ERBR-CR · ERBV-CR · ERBI-CR" },
+                ].map((item, i) => (
+                  <span key={i} className="inline-flex items-center gap-2 shrink-0">
+                    <span className={`w-1.5 h-1.5 rounded-full ${item.dot}`} />
+                    {item.text}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* main card */}
+            <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/[0.06] via-background to-sky-500/[0.04] overflow-hidden">
+
+              {/* card header */}
+              <div className="border-b border-border/40 px-6 sm:px-8 py-5 flex flex-wrap items-center gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400">
+                    <Shield className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-400/80 mb-0.5">
+                      FAM-EVC · FAM-ERB · FAM-EPK · FAM-EPS · GP-#1448–#1492
+                    </div>
+                    <h2 className="text-xl font-bold text-foreground leading-none">
+                      Guardian Posse Evidence Collection Suite
+                    </h2>
+                  </div>
+                </div>
+                <div className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-mono">
+                  <span className="relative flex w-2 h-2">
+                    <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
+                    <span className="relative w-2 h-2 rounded-full bg-emerald-400" />
+                  </span>
+                  LIVE · OPERATIONAL
+                </div>
+              </div>
+
+              {/* body */}
+              <div className="px-6 sm:px-8 py-7 space-y-8">
+
+                {/* description + relay diagram */}
+                <div className="grid lg:grid-cols-2 gap-8 items-start">
+                  <div className="space-y-4">
+                    <p className="text-muted-foreground leading-relaxed">
+                      Every compliance action — a CMMC coach session, a CISA KEV review, a VeriGate
+                      verification — automatically becomes a <em className="text-foreground not-italic font-semibold">cryptographically sealed,
+                      relay-co-signed, OSCAL-ready evidence record</em>. Nothing is lost. Nothing is
+                      anonymous. Nothing is deniable.
+                    </p>
+                    <p className="text-muted-foreground leading-relaxed">
+                      Evidence flows in from five independent inbound bridges
+                      (<span className="font-mono text-xs text-emerald-400">EVBR-CR</span>),
+                      is sealed and relayed through{' '}
+                      <span className="text-foreground font-medium">gpcybersecurity.com</span> with a relay
+                      operator co-signature (<span className="font-mono text-xs text-sky-400">ERBP-CR</span>),
+                      and packaged as downloadable JSON + OSCAL audit packs with embedded offline verifiers
+                      (<span className="font-mono text-xs text-violet-400">EPKG-CR</span>).
+                      Auditors verify via relay — <em className="text-foreground">never against this server.</em>
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {["SHA-256 sealed", "OSCAL v1.0.4", "Relay co-signed", "Offline verifier embedded", "Chain-of-custody", "45 GP inventions"].map(tag => (
+                        <span key={tag} className="px-2 py-0.5 rounded text-[11px] font-mono bg-border/40 text-muted-foreground border border-border/60">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* relay flow diagram */}
+                  <div className="rounded-xl border border-border/50 bg-card/50 p-5 space-y-3 text-xs font-mono">
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground/60 mb-4">Evidence flow · ERBS-CR GP-#1463</div>
+                    {[
+                      { from: "SpiderClaw CMMC Coach",  arrow: "bridgeEvidence()",  to: "Evidence Collector",  color: "text-emerald-400" },
+                      { from: "CISA KEV Catalog",        arrow: "SI.L2-3.11.1",      to: "Evidence Collector",  color: "text-amber-400" },
+                      { from: "VeriGate Verification",   arrow: "EVBR-CR receipt",   to: "Evidence Collector",  color: "text-sky-400" },
+                      { from: "Evidence Collector",      arrow: "relay/push",         to: "GP Relay Operator",   color: "text-violet-400" },
+                      { from: "GP Relay Operator",       arrow: "co-sign + ERBP-CR", to: "Auditor Download",    color: "text-cyan-400" },
+                    ].map((row, i) => (
+                      <div key={i} className="flex items-center gap-2">
+                        <span className="text-muted-foreground/50 w-44 shrink-0 truncate">{row.from}</span>
+                        <span className="text-muted-foreground/30">→</span>
+                        <span className={`${row.color} shrink-0`}>{row.arrow}</span>
+                        <span className="text-muted-foreground/30">→</span>
+                        <span className="text-foreground/70 truncate">{row.to}</span>
+                      </div>
+                    ))}
+                    <div className="border-t border-border/30 pt-3 text-[10px] text-muted-foreground/40">
+                      Offline queue (localStorage) · max 50 · auto-flush on reconnect · EVBQ-CR GP-#1460
+                    </div>
+                  </div>
+                </div>
+
+                {/* 6-cell capability grid */}
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-3">
+                    Six capabilities · all production
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    {[
+                      { icon: Database,    label: "Collect",   sub: "110 CMMC controls",   color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20", receipt: "EVCC-CR" },
+                      { icon: GitBranch,   label: "Bridge",    sub: "5 inbound sources",   color: "text-amber-400 bg-amber-500/10 border-amber-500/20",   receipt: "EVBR-CR" },
+                      { icon: Radio,       label: "Relay",     sub: "GP co-signature",     color: "text-sky-400 bg-sky-500/10 border-sky-500/20",       receipt: "ERBP-CR" },
+                      { icon: Package,     label: "Pack",      sub: "JSON + OSCAL",        color: "text-violet-400 bg-violet-500/10 border-violet-500/20", receipt: "EPKG-CR" },
+                      { icon: Activity,    label: "Stream",    sub: "SSE posture feed",    color: "text-cyan-400 bg-cyan-500/10 border-cyan-500/20",     receipt: "EPSF-CR" },
+                      { icon: Layers,      label: "Certify",   sub: "Point-in-time attest",color: "text-purple-400 bg-purple-500/10 border-purple-500/20", receipt: "EPSC-CR" },
+                    ].map(cap => {
+                      const Icon = cap.icon;
+                      return (
+                        <div key={cap.label} className={`rounded-xl border p-4 text-center ${cap.color} space-y-1.5 hover:scale-[1.03] transition-transform`}>
+                          <Icon className="w-6 h-6 mx-auto" />
+                          <div className="text-sm font-bold text-foreground">{cap.label}</div>
+                          <div className="text-[11px] text-muted-foreground leading-tight">{cap.sub}</div>
+                          <div className="text-[9px] font-mono opacity-60 pt-0.5">{cap.receipt}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* two spotlight cards */}
+                <div className="grid sm:grid-cols-2 gap-4">
+
+                  {/* Relay spotlight */}
+                  <div className="rounded-xl border border-sky-500/20 bg-sky-500/[0.05] p-5 space-y-3">
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-sky-400/80">
+                      FAM-ERB · RELAY BRIDGE · GP-#1463–#1472
+                    </div>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      When your posture is ready for external inspection, push a sealed evidence bundle
+                      through the GP relay. The relay operator <em className="text-sky-300">co-signs the bundle.</em>{' '}
+                      Your auditor verifies independently — cryptographically, not by trust.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {["30-day TTL", "Revocation", "Pre-signed URLs", "Delivery webhooks"].map(f => (
+                        <span key={f} className="px-2 py-0.5 rounded text-[10px] font-mono bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                          {f}
+                        </span>
+                      ))}
+                    </div>
+                    <Link
+                      href="/packs"
+                      className="inline-flex items-center gap-1.5 text-xs text-sky-400 hover:text-sky-300 font-mono transition-colors"
+                    >
+                      Open Pack Keeper →
+                    </Link>
+                  </div>
+
+                  {/* Posture stream spotlight */}
+                  <div className="rounded-xl border border-violet-500/20 bg-violet-500/[0.05] p-5 space-y-3">
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-violet-400/80">
+                      FAM-EPS · POSTURE STREAM · GP-#1483–#1492
+                    </div>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      A live SSE posture feed at 15-second intervals. Real-time delta receipts,
+                      alert channel below 80% threshold, velocity metrics, formal{' '}
+                      <em className="text-violet-300">certification receipts</em> for point-in-time
+                      attestations, history playback, and multi-org comparison.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {["SSE · 15s", "Alert < 80%", "Velocity tracking", "Posture cert"].map(f => (
+                        <span key={f} className="px-2 py-0.5 rounded text-[10px] font-mono bg-violet-500/10 text-violet-400 border border-violet-500/20">
+                          {f}
+                        </span>
+                      ))}
+                    </div>
+                    <Link
+                      href="/collect"
+                      className="inline-flex items-center gap-1.5 text-xs text-violet-400 hover:text-violet-300 font-mono transition-colors"
+                    >
+                      View Collect Feed →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* card footer CTA strip */}
+              <div className="border-t border-border/40 px-6 sm:px-8 py-4 bg-card/30 flex flex-wrap items-center gap-3">
+                <span className="text-[11px] font-mono text-muted-foreground/50 uppercase tracking-wider mr-auto">
+                  45 GP inventions · CMMC L2 · FedRAMP · NERC CIP · NIST AI RMF
+                </span>
+                <Link
+                  href="/collect"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-mono hover:bg-emerald-500/20 transition-colors"
+                >
+                  <Database className="w-3.5 h-3.5" /> Collect Evidence
+                </Link>
+                <Link
+                  href="/packs"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sky-500/10 border border-sky-500/25 text-sky-400 text-xs font-mono hover:bg-sky-500/20 transition-colors"
+                >
+                  <Package className="w-3.5 h-3.5" /> Relay Packs
+                </Link>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary/10 border border-primary/25 text-primary text-xs font-mono hover:bg-primary/20 transition-colors"
+                >
+                  <Activity className="w-3.5 h-3.5" /> Live Posture
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

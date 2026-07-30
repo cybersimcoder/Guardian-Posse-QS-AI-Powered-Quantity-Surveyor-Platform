@@ -48,17 +48,23 @@ ok "API server build complete"
 step "Staging API server"
 STAGE="$OUT_DIR/stage"
 rm -rf "$STAGE"
-mkdir -p "$STAGE/app"
+mkdir -p "$STAGE"
 
 # The API server is built by esbuild with splitting:true — the dist/ folder is
 # fully self-contained. No node_modules install needed on the Pi.
-cp -r "$APP_DIR/dist" "$STAGE/app/"
+# Place dist/ at the root of STAGE so it lands at $INSTALL_DIR/dist/index.js,
+# matching the path in spiderclaw.service and smoke-test.sh.
+cp -r "$APP_DIR/dist" "$STAGE/"
 ok "API server dist staged (esbuild bundle — no node_modules needed)"
 
-# Copy Pi env template
+# Copy Pi env template — placed at root so firstboot finds it at
+# $INSTALL_DIR/.env.template and writes $INSTALL_DIR/.env (what the
+# service EnvironmentFile and smoke-test.sh both expect).
 cd "$REPO_ROOT"
-cp scripts/spiderclaw-pi/.env.pi "$STAGE/app/.env.template" 2>/dev/null || \
-cat > "$STAGE/app/.env.template" <<'EOF'
+if [ -f "scripts/spiderclaw-pi/.env.pi" ]; then
+  cp "scripts/spiderclaw-pi/.env.pi" "$STAGE/.env.template"
+else
+  cat > "$STAGE/.env.template" <<'EOF'
 NODE_ENV=production
 PORT=8080
 AI_PROVIDER_DEFAULT=local
@@ -68,9 +74,12 @@ AI_LOCAL_API_KEY=ollama
 ENCLAVE_OFFLINE=1
 SPIDERCLAW_KEYS_DIR=/etc/spiderclaw/keys
 LOG_LEVEL=info
+# DATABASE_URL is appended by firstboot-setup.sh after PostgreSQL provisioning
+DATABASE_URL=postgresql://spiderclaw_db:__DBPASS__@127.0.0.1:5432/spiderclaw
 EOF
+fi
 
-# Copy nginx config and service file into stage
+# Copy nginx config, service file, and helper into stage
 cp "$SCRIPT_DIR/spiderclaw-nginx.conf" "$STAGE/spiderclaw-nginx.conf"
 cp "$SCRIPT_DIR/spiderclaw.service"    "$STAGE/spiderclaw.service"
 cp "$SCRIPT_DIR/wait-for-ollama.sh"   "$STAGE/wait-for-ollama.sh"
@@ -84,6 +93,7 @@ else
   step "Building Guardian Posse QS (BASE_PATH=/)"
   cd "$REPO_ROOT"
   BASE_PATH=/ pnpm --filter @workspace/guardian-qs run build
+  mkdir -p "$WEB_STAGE/guardian-qs"
   cp -r artifacts/guardian-qs/dist/public/. "$WEB_STAGE/guardian-qs/"
   ok "guardian-qs → $WEB_STAGE/guardian-qs"
 
@@ -118,6 +128,11 @@ rm -rf "$STAGE"
 
 BUNDLE_MB=$(du -m "$BUNDLE" | cut -f1)
 ok "Bundle: $BUNDLE ($BUNDLE_MB MB)"
+
+# Generate SHA-256 checksum alongside the tarball so firstboot-setup.sh
+# can verify integrity before extraction (step 6 tarball verify).
+sha256sum "$BUNDLE" | awk '{print $1}' > "${BUNDLE}.sha256"
+ok "Checksum: ${BUNDLE}.sha256 — $(cat "${BUNDLE}.sha256")"
 
 echo ""
 echo -e "${BOLD}Includes:${RESET}"

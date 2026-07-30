@@ -142,6 +142,25 @@ log "Model $OLLAMA_MODEL ready"
 status "PHASE_3_APP_DEPLOY"
 if [ -f "$BUNDLE_PATH" ]; then
   log "Deploying SpiderClaw bundle from $BUNDLE_PATH…"
+
+  # ── Step 6: Verify tarball integrity before extraction ──────────────────────
+  CHECKSUM_FILE="${BUNDLE_PATH}.sha256"
+  if [ -f "$CHECKSUM_FILE" ]; then
+    EXPECTED_SUM="$(cat "$CHECKSUM_FILE" | tr -d '[:space:]')"
+    ACTUAL_SUM="$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')"
+    if [ "$EXPECTED_SUM" = "$ACTUAL_SUM" ]; then
+      log "Bundle SHA-256 verified: $ACTUAL_SUM"
+    else
+      log "ERROR: Bundle checksum mismatch — aborting deployment"
+      log "  Expected: $EXPECTED_SUM"
+      log "  Actual:   $ACTUAL_SUM"
+      status "PHASE_3_APP_DEPLOY_FAILED_CHECKSUM"
+      exit 1
+    fi
+  else
+    log "No .sha256 file found — skipping checksum verification (older bundle)"
+  fi
+
   mkdir -p "$INSTALL_DIR"
   tar -xzf "$BUNDLE_PATH" -C "$INSTALL_DIR"
   log "Bundle extracted to $INSTALL_DIR"
@@ -173,11 +192,23 @@ else
   log "No bundle found at $BUNDLE_PATH — app will need to be deployed separately"
 fi
 
-# Write .env from template, substituting the selected model
-if [ -f "$INSTALL_DIR/app/.env.template" ]; then
-  sed "s/__MODEL__/$OLLAMA_MODEL/g" "$INSTALL_DIR/app/.env.template" > "$INSTALL_DIR/app/.env"
-  chmod 600 "$INSTALL_DIR/app/.env"
-  log ".env written with model=$OLLAMA_MODEL"
+# Write .env at $INSTALL_DIR/.env — the canonical location expected by
+# spiderclaw.service (EnvironmentFile=) and smoke-test.sh (Section 5).
+# The template lives at $INSTALL_DIR/.env.template (root, not under app/).
+ENV_TEMPLATE=""
+for candidate in "$INSTALL_DIR/.env.template" "$INSTALL_DIR/app/.env.template"; do
+  [ -f "$candidate" ] && { ENV_TEMPLATE="$candidate"; break; }
+done
+
+if [ -n "$ENV_TEMPLATE" ]; then
+  sed "s/__MODEL__/$OLLAMA_MODEL/g; s/__DBPASS__/$DB_PASSWORD/g" \
+    "$ENV_TEMPLATE" > "$INSTALL_DIR/.env"
+  # Ensure DATABASE_URL is present (older templates may omit it)
+  grep -q "^DATABASE_URL=" "$INSTALL_DIR/.env" || \
+    echo "DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@127.0.0.1:5432/${DB_NAME}" \
+    >> "$INSTALL_DIR/.env"
+  chmod 600 "$INSTALL_DIR/.env"
+  log ".env written from template with model=$OLLAMA_MODEL and DATABASE_URL"
 else
   cat > "$INSTALL_DIR/.env" <<EOF
 NODE_ENV=production
@@ -192,6 +223,7 @@ LOG_LEVEL=info
 DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@127.0.0.1:5432/${DB_NAME}
 EOF
   chmod 600 "$INSTALL_DIR/.env"
+  log ".env written (no template found, used inline defaults)"
 fi
 
 # ── Provision keys ────────────────────────────────────────────────────────────
