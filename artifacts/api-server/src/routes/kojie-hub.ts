@@ -1407,12 +1407,16 @@ echo ""
 //   web/guardian-qs/                  ← Vite static build (included if built)
 //   web/atombeam-grid/                ← Vite static build (included if built)
 
-const _PI_BUNDLE_CACHE = path.resolve(__dirnameHub, "../../../../.pi-bundle-cache.tar.gz");
+// NOTE: __dirnameHub is src/routes/ in dev (tsx) and dist/ in compiled prod.
+// To get a stable workspace-root reference in both modes, walk up from CWD
+// (always artifacts/api-server/) rather than from __dirnameHub.
+const _WORKSPACE_ROOT  = path.resolve(process.cwd(), "../..");
+const _PI_BUNDLE_CACHE = path.join(_WORKSPACE_ROOT, ".pi-bundle-cache.tar.gz");
 const _PI_BUNDLE_MIN   = 1_000_000; // 1 MB floor — a real bundle is always > 20 MB
 let   _piBundleBuild: Promise<string> | null = null;
 
 function _buildPiBundle(): Promise<string> {
-  const workspaceRoot = path.resolve(__dirnameHub, "../../../..");
+  const workspaceRoot = _WORKSPACE_ROOT;
   const tmpPath = _PI_BUNDLE_CACHE + ".tmp";
 
   return new Promise<string>((resolve, reject) => {
@@ -1493,7 +1497,7 @@ function _getPiBundle(): Promise<string> {
 
 // ── Pre-warm at module load so the first Pi download is instant ───────────────
 {
-  const _warmDistIdx = path.join(path.resolve(__dirnameHub, "../../../.."), "artifacts/api-server/dist/index.mjs");
+  const _warmDistIdx = path.join(_WORKSPACE_ROOT, "artifacts/api-server/dist/index.mjs");
   if (fs.existsSync(_warmDistIdx)) {
     _getPiBundle()
       .then(() => console.log("[pi-bundle] startup warm complete"))
