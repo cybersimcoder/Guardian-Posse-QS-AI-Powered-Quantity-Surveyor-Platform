@@ -1925,7 +1925,7 @@ export default function Hub() {
                   <ArrowUpRight className="w-3 h-3" />
                 </a>
                 <a
-                  href="/guardianposse-grid/readiness"
+                  href="/guardianposse-grid/pcm-testbed"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <Globe className="w-3.5 h-3.5" />
