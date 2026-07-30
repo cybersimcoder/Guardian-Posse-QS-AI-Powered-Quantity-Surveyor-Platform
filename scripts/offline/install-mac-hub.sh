@@ -284,7 +284,7 @@ step "5. Env file (.env.offline)"
 # Edit BOTH files together; the replicated region is delimited by:
 #   SYNC-MARKER-BEGIN: hub-env-set-fn
 #   SYNC-MARKER-END:   hub-env-set-fn
-# SYNC-MARKER-BEGIN: hub-env-set-fn (mirror of env-set-fn in install.sh; replicated in test-mac-hub-env.sh — keep identical)
+# SYNC-MARKER-BEGIN: hub-env-set-fn (mirror of env-set-fn in install.sh; replicated in test-install-mac-hub-env.sh — keep identical)
 set_env_var() {
   local key="$1" val="$2"
   # Fail fast with a clear message when the file is not writable so the caller
@@ -370,6 +370,7 @@ else
     info "DATABASE_URL already customised — keeping your value"
   fi
   # Always ensure hub-specific keys are present
+  # SYNC-MARKER-BEGIN: hub-keys-update (source: install-mac-hub.sh — keep identical)
   set_env_var "HOST"                "0.0.0.0"
   set_env_var "NODE_ROLE"           "hub"
   set_env_var "PI_HUB_MODE"        "1"
@@ -379,6 +380,7 @@ else
   set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
   set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
   set_env_var "SPIDERCLAW_STATE_DIR"  "${REPO_ROOT}/.nucleus/state"
+  # SYNC-MARKER-END: hub-keys-update
   ok "Updated managed keys in existing $ENV_FILE"
 fi
 
