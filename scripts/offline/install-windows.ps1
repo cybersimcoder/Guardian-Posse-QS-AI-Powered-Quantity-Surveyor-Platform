@@ -104,6 +104,14 @@ function Test-Command([string]$Name) {
 #   Aborts with a clear error when the file exists but is not writable
 #   (read-only attribute set, ACL restriction, etc.) so that the caller
 #   never sees a silent no-op followed by a misleading "updated" message.
+#
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# SYNC NOTICE — The core env-write logic below (match regex, replace regex,
+# Set-Content -NoNewline, Add-Content) MUST stay identical to
+# Set-EnvVarInFile in test-install-windows-pure.ps1.
+# scripts/post-merge.sh enforces this automatically.
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# SYNC-MARKER-BEGIN: set-env-var-win (core: keep in sync with Set-EnvVarInFile in test-install-windows-pure.ps1)
 function Set-EnvVar([string]$Key, [string]$Value) {
     if (Test-Path $EnvFile) {
         # Detect read-only / non-writable before attempting any write so the
@@ -130,6 +138,7 @@ function Set-EnvVar([string]$Key, [string]$Value) {
         }
     }
 }
+# SYNC-MARKER-END: set-env-var-win
 
 # Detect-DatabaseUrl
 #   Probes TCP and named-pipe transports and returns the appropriate

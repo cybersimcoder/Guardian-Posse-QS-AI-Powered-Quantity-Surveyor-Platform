@@ -183,6 +183,62 @@ fi
 echo "sync-check: set_env_var identical across install.sh, install-mac-hub.sh, test-mac-hub-env.sh — OK"
 
 # ---------------------------------------------------------------------------
+# Sync check: Set-EnvVar in install-windows.ps1 vs Set-EnvVarInFile in
+# test-install-windows-pure.ps1
+#
+# Both functions are delimited by:
+#   # SYNC-MARKER-BEGIN: set-env-var-win
+#   # SYNC-MARKER-END: set-env-var-win
+#
+# Because PowerShell syntax differs from bash, an exact byte comparison is
+# not possible.  Instead we compare only the critical semantic lines:
+#   -match (the key-lookup regex)
+#   -replace (the in-place replacement regex)
+#   Set-Content (the write-back command)
+#   Add-Content (the append command)
+#
+# Normalisation strips:
+#   • SYNC-MARKER delimiter lines themselves
+#   • Comment-only lines
+#   • try { / } catch { blocks and Abort calls (installer-only error handling)
+#   • -ErrorAction Stop (installer adds it; test copy omits it for brevity)
+#   • The installer uses module-level $EnvFile; the test uses parameter $File —
+#     both are renamed to $_ef_ before diffing.
+#   • Leading whitespace and blank lines
+#
+# A divergence here means a bug fix applied to one copy was not applied to
+# the other — exactly the class of drift this check prevents.
+# ---------------------------------------------------------------------------
+_extract_set_env_var_win() {
+  sed -n '/SYNC-MARKER-BEGIN: set-env-var-win/,/SYNC-MARKER-END: set-env-var-win/p' "$1" \
+    | grep -v 'SYNC-MARKER' \
+    | sed 's/^[[:space:]]*//' \
+    | grep -v '^#' \
+    | grep -E '(-match|-replace|Set-Content|Add-Content)' \
+    | sed 's/ -ErrorAction Stop//' \
+    | sed 's/\$EnvFile/\$_ef_/g' \
+    | sed 's/\$File/\$_ef_/g'
+}
+if ! diff \
+    <(_extract_set_env_var_win scripts/offline/install-windows.ps1) \
+    <(_extract_set_env_var_win scripts/offline/test-install-windows-pure.ps1) \
+    > /dev/null 2>&1; then
+  echo "" >&2
+  echo "SYNC ERROR: Set-EnvVar in install-windows.ps1 and Set-EnvVarInFile in" >&2
+  echo "  test-install-windows-pure.ps1 have diverged." >&2
+  echo "  A fix to the match regex, replace regex, Set-Content, or Add-Content" >&2
+  echo "  call in either file must be applied to both." >&2
+  echo "  See the SYNC-MARKER-BEGIN: set-env-var-win blocks in both files." >&2
+  echo "  Diff (install-windows.ps1 vs test-install-windows-pure.ps1):" >&2
+  diff \
+    <(_extract_set_env_var_win scripts/offline/install-windows.ps1) \
+    <(_extract_set_env_var_win scripts/offline/test-install-windows-pure.ps1) >&2 || true
+  echo "" >&2
+  exit 1
+fi
+echo "sync-check: Set-EnvVar core patterns identical in install-windows.ps1 and test-install-windows-pure.ps1 — OK"
+
+# ---------------------------------------------------------------------------
 # Offline-installer env-file unit tests (fast, no system deps)
 # ---------------------------------------------------------------------------
 bash scripts/offline/test-install-env.sh
