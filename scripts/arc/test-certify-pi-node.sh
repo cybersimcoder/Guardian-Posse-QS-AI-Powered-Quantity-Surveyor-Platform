@@ -742,6 +742,137 @@ else
   done
 fi
 
+# ══════════════════════════════════════════════════════════════════════════════
+# SCENARIO 3 — Empty proofs/ directory (no *.proof.json files present)
+# Confirms: exit 0 (non-blocking), valid receipt, assuranceScore present,
+#           status is CERTIFIED or CERTIFIED_WITH_WARNINGS,
+#           and the NOT_PRESENT_ON_NODE fallback is logged (PROOF_SCORE=60)
+# ══════════════════════════════════════════════════════════════════════════════
+echo
+echo "=== Scenario 3: empty proofs/ directory (no proof files present) ==="
+echo
+
+TMPDIR_NOPROOF="$(mktemp -d)"
+trap 'rm -rf "$TMPDIR_NOPROOF"' EXIT
+
+GP_OFFLINE_NP="$TMPDIR_NOPROOF/opt/gp-offline"
+GP_ARC_NP="$TMPDIR_NOPROOF/var/lib/gp-arc"
+MOCK_BIN_NP="$TMPDIR_NOPROOF/mockbin"
+
+mkdir -p "$GP_OFFLINE_NP" "$GP_ARC_NP" "$MOCK_BIN_NP"
+
+# .env.offline
+cat > "$GP_OFFLINE_NP/.env.offline" <<'EOF'
+SESSION_SECRET=arcs-noproof-test-secret
+DATABASE_URL="postgresql://localhost:5432/gpdb"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+# Valid hash for bundle-sha256.txt so integrity passes cleanly
+ENV_NP="$GP_OFFLINE_NP/.env.offline"
+ENV_HASH_NP=$(sha256sum "$ENV_NP" | awk '{print $1}')
+echo "${ENV_HASH_NP}  ${ENV_NP}" > "$GP_OFFLINE_NP/bundle-sha256.txt"
+
+# Empty proofs/ directory — no *.proof.json files
+mkdir -p "$GP_OFFLINE_NP/proofs"
+
+# Receipt dirs so RECEIPT_COUNT > 0
+mkdir -p "$GP_OFFLINE_NP/receipts" "$GP_ARC_NP/receipts"
+echo '{"receiptId":"ARCEC-CR","gp":"GP-#1496"}' > "$GP_OFFLINE_NP/receipts/arcec-cr.json"
+
+# Mock system commands (same pattern as Scenario 1/2)
+for cmd in systemctl pg_isready pgrep nginx; do
+  cat > "$MOCK_BIN_NP/$cmd" <<'STUB'
+#!/usr/bin/env bash
+exit 0
+STUB
+  chmod +x "$MOCK_BIN_NP/$cmd"
+done
+
+cat > "$MOCK_BIN_NP/journalctl" <<'STUB'
+#!/usr/bin/env bash
+printf 'Jul 30 00:00:01 pi guardian-qs[1]: started\n'
+STUB
+chmod +x "$MOCK_BIN_NP/journalctl"
+
+cat > "$MOCK_BIN_NP/psql" <<'STUB'
+#!/usr/bin/env bash
+echo "10"
+STUB
+chmod +x "$MOCK_BIN_NP/psql"
+
+# Run certify-pi-node.sh with no proof files
+RUN_OUTPUT_NP="$TMPDIR_NOPROOF/certify-output-noproof.txt"
+RUN_RC_NP=0
+
+env \
+  PATH="$MOCK_BIN_NP:$PATH" \
+  GP_OFFLINE_ROOT="$GP_OFFLINE_NP" \
+  GP_ARC_ROOT="$GP_ARC_NP" \
+  CERT_DIR="$GP_ARC_NP" \
+  THRESHOLD="75" \
+  bash "$CERTIFY_SCRIPT" 2>&1 | tee "$RUN_OUTPUT_NP" || RUN_RC_NP=$?
+
+echo
+echo "=== Scenario 3 exited with code $RUN_RC_NP ==="
+echo
+
+# T49: script must exit 0 even with no proof files
+if [[ $RUN_RC_NP -eq 0 ]]; then
+  ok "T49: script exits 0 when proofs/ directory is empty (non-blocking)"
+else
+  fail "T49: script exits 0 when proofs/ directory is empty (non-blocking)"
+  printf '       exit code was: %d\n' "$RUN_RC_NP" >&2
+fi
+
+# T50: Phase 3 must emit the NOT_PRESENT_ON_NODE fallback log line
+if grep -q "NOT_PRESENT_ON_NODE" "$RUN_OUTPUT_NP" 2>/dev/null || \
+   grep -q "proofs optional" "$RUN_OUTPUT_NP" 2>/dev/null; then
+  ok "T50: Phase 3 logs NOT_PRESENT_ON_NODE / proofs-optional fallback"
+else
+  fail "T50: Phase 3 logs NOT_PRESENT_ON_NODE / proofs-optional fallback"
+fi
+
+# T51: ARCSD-CR receipt must still be produced
+RECEIPT_FILE_NP=$(find "$GP_ARC_NP" -maxdepth 1 -name "arcsd-cr-*.json" | head -1)
+
+if [[ -n "$RECEIPT_FILE_NP" ]]; then
+  ok "T51: ARCSD-CR receipt produced despite empty proofs/ directory"
+
+  assert_json_valid "T52: receipt is valid JSON (no-proof run)" "$RECEIPT_FILE_NP"
+
+  # T53: assuranceScore must be present
+  assert_json_field_nonempty "T53: assuranceScore present in receipt" \
+                             "$RECEIPT_FILE_NP" "assuranceScore"
+
+  # T54: status must be CERTIFIED or CERTIFIED_WITH_WARNINGS
+  STATUS_NP=$(python3 -c "import json; d=json.load(open('$RECEIPT_FILE_NP')); print(d.get('status',''))" 2>/dev/null \
+              || node -e "const d=JSON.parse(require('fs').readFileSync('$RECEIPT_FILE_NP','utf8')); console.log(d.status??'')" 2>/dev/null \
+              || echo "")
+  if [[ "$STATUS_NP" == "CERTIFIED" || "$STATUS_NP" == "CERTIFIED_WITH_WARNINGS" ]]; then
+    ok "T54: status is CERTIFIED or CERTIFIED_WITH_WARNINGS (got: $STATUS_NP)"
+  else
+    fail "T54: status is CERTIFIED or CERTIFIED_WITH_WARNINGS (got: $STATUS_NP)"
+  fi
+
+  # T55: proof score of 60 (fallback) should not block certification —
+  #      verify the composite assuranceScore is still a positive integer
+  SCORE_NP=$(python3 -c "import json; d=json.load(open('$RECEIPT_FILE_NP')); print(int(d.get('assuranceScore',0)))" 2>/dev/null \
+             || node -e "const d=JSON.parse(require('fs').readFileSync('$RECEIPT_FILE_NP','utf8')); console.log(d.assuranceScore??0)" 2>/dev/null \
+             || echo "0")
+  if [[ "$SCORE_NP" -gt 0 ]] 2>/dev/null; then
+    ok "T55: assuranceScore > 0 confirming 60% proof fallback did not zero out composite"
+  else
+    fail "T55: assuranceScore > 0 confirming 60% proof fallback did not zero out composite"
+  fi
+else
+  fail "T51: ARCSD-CR receipt produced despite empty proofs/ directory"
+  for n in T52 T53 T54 T55; do
+    fail "$n: (skipped — no receipt file found)"
+  done
+fi
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo
 printf 'Results: %d passed, %d failed\n' "$PASS" "$FAIL"
