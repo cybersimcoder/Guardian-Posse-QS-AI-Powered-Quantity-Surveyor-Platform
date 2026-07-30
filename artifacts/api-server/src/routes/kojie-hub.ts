@@ -944,51 +944,78 @@ mkdir -p "\$INSTALL_DIR"
 echo "  URL  : \$GP_BUNDLE_URL"
 echo "  File : \$BUNDLE_FINAL"
 
-# Retry up to 3 times.
-# Downloads to BUNDLE_TMP first so a partial file never replaces a good one.
-# Checks BOTH curl exit code AND file size -- catches silent truncated-200s.
-MAX_TRIES=3
+# Retry up to 5 times with progressive backoff.
+# Downloads headers + body separately so we can detect server-side errors
+# (HTML responses from load balancer, auth errors) immediately without
+# wasting retry attempts on responses that will never be a gzip tarball.
+MAX_TRIES=5
 ATTEMPT=0
 BUNDLE_OK=false
+WAIT_SECS=15
 
 while [ "\$ATTEMPT" -lt "\$MAX_TRIES" ]; do
   ATTEMPT=\$(( ATTEMPT + 1 ))
-  [ "\$ATTEMPT" -gt 1 ] && { warn "Retry \$ATTEMPT/\$MAX_TRIES in 10 s..."; sleep 10; }
+  if [ "\$ATTEMPT" -gt 1 ]; then
+    warn "Retry \$ATTEMPT/\$MAX_TRIES in \${WAIT_SECS}s..."
+    sleep "\$WAIT_SECS"
+    WAIT_SECS=\$(( WAIT_SECS + 15 ))   # 15 → 30 → 45 → 60 s
+  fi
 
-  rm -f "\$BUNDLE_TMP"
+  rm -f "\$BUNDLE_TMP" /tmp/gp-bundle-hdr.txt /tmp/gp-curl-err.txt
   CURL_EXIT=0
 
-  # -f : exit 22 on HTTP 4xx/5xx (writes nothing to the output file)
-  # -L : follow redirects
-  # -S : show error detail even with -s
-  # --connect-timeout 30 : bail if server unreachable in 30 s
-  # --max-time 600       : 10-min hard cap on the full transfer
-  curl -fLS \
+  # --dump-header captures response headers to a separate file so we can
+  # inspect content-type before trusting the body.
+  curl -LS \
     --connect-timeout 30 \
     --max-time 600 \
+    --dump-header /tmp/gp-bundle-hdr.txt \
     -H "x-api-key: \$KOJIE_API_KEY" \
     -o "\$BUNDLE_TMP" \
     "\$GP_BUNDLE_URL" \
     2>/tmp/gp-curl-err.txt || CURL_EXIT=\$?
 
+  # ── Check HTTP status from header dump ───────────────────────────────────
+  HTTP_STATUS="\$(grep -i '^HTTP/' /tmp/gp-bundle-hdr.txt 2>/dev/null | tail -1 | awk '{print \$2}')"
+  if [ -n "\$HTTP_STATUS" ] && [ "\$HTTP_STATUS" -ge 400 ] 2>/dev/null; then
+    warn "Attempt \$ATTEMPT: server returned HTTP \$HTTP_STATUS"
+    rm -f "\$BUNDLE_TMP"
+    continue
+  fi
+
+  # ── Bail immediately on HTML response (load-balancer error page) ─────────
+  CONTENT_TYPE="\$(grep -i '^content-type:' /tmp/gp-bundle-hdr.txt 2>/dev/null | tail -1)"
+  if echo "\$CONTENT_TYPE" | grep -qi 'text/html'; then
+    SNIPPET="\$(head -c 120 "\$BUNDLE_TMP" 2>/dev/null | strings | head -3 | tr '\\n' ' ')"
+    warn "Attempt \$ATTEMPT: server returned HTML instead of bundle (content-type: \$CONTENT_TYPE)"
+    warn "  Server may not be published yet or an older build is live."
+    warn "  Snippet: \$SNIPPET"
+    rm -f "\$BUNDLE_TMP"
+    # HTML won't become a tarball — use full backoff but keep retrying
+    # in case the server is mid-deploy and will serve the correct bundle soon.
+    continue
+  fi
+
+  # ── curl transport error ─────────────────────────────────────────────────
   if [ "\$CURL_EXIT" -ne 0 ]; then
-    CURL_ERR="\$(cat /tmp/gp-curl-err.txt 2>/dev/null || echo no detail)"
+    CURL_ERR="\$(cat /tmp/gp-curl-err.txt 2>/dev/null | head -3 | tr '\\n' ' ')"
     warn "Attempt \$ATTEMPT: curl exit \$CURL_EXIT -- \$CURL_ERR"
     rm -f "\$BUNDLE_TMP"
     continue
   fi
 
-  # Must be > 5 MB (real bundle is ~23 MB compressed)
+  # ── Size floor: real bundle is ~23 MB compressed ─────────────────────────
   BYTES="\$(stat -c%s "\$BUNDLE_TMP" 2>/dev/null || stat -f%z "\$BUNDLE_TMP" 2>/dev/null || echo 0)"
   if [ "\$BYTES" -lt 5000000 ]; then
-    warn "Attempt \$ATTEMPT: \$BYTES bytes -- expected > 5 MB (server may still be warming)"
+    warn "Attempt \$ATTEMPT: only \$BYTES bytes received -- expected > 5 MB"
+    warn "  Content-Type was: \$CONTENT_TYPE"
     rm -f "\$BUNDLE_TMP"
     continue
   fi
 
-  # gzip integrity
+  # ── gzip integrity ────────────────────────────────────────────────────────
   if ! gzip -t "\$BUNDLE_TMP" 2>/dev/null; then
-    warn "Attempt \$ATTEMPT: gzip integrity failed on \$BYTES-byte file"
+    warn "Attempt \$ATTEMPT: gzip integrity check failed on \$BYTES-byte file"
     rm -f "\$BUNDLE_TMP"
     continue
   fi
@@ -999,9 +1026,13 @@ while [ "\$ATTEMPT" -lt "\$MAX_TRIES" ]; do
   break
 done
 
-\$BUNDLE_OK || die "Bundle download failed after \$MAX_TRIES attempts.
-  Check connectivity: curl -I -H 'x-api-key: \$KOJIE_API_KEY' '\$GP_BUNDLE_URL'
-  Then re-run this installer."
+if ! \$BUNDLE_OK; then
+  echo ""
+  echo "  Diagnostic — run this on your Pi to inspect the raw server response:"
+  echo "  curl -I -H 'x-api-key: \$KOJIE_API_KEY' '\$GP_BUNDLE_URL'"
+  echo ""
+  die "Bundle download failed after \$MAX_TRIES attempts. Check the diagnostic above."
+fi
 
 # ---- phase 6b: extract ------------------------------------------------------
 step "Phase 6b -- Extracting bundle"
