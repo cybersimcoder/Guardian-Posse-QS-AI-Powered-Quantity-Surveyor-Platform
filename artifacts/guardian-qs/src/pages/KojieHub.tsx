@@ -6,7 +6,9 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
-import { useUser } from "@clerk/react";
+// NOTE: Do NOT import useClerk/useUser from @clerk/react directly in page
+// components — those hooks throw on the Pi (no ClerkProvider). Use useAuth()
+// from @/lib/authContext instead, which is always safe.
 import {
   Cpu, Radio, ShieldCheck, Zap, Terminal, Download, RefreshCw,
   CheckCircle2, ExternalLink, Mail,
@@ -368,7 +370,7 @@ function QuickLink({ label, path, href, icon: Icon, color = "violet" }: {
 
 export default function KojieHub() {
   const { userEmail } = useAuth();
-  const { isLoaded, isSignedIn } = useUser();
+  const { isLoaded, isSignedIn } = useAuth();
   const [, setLoc] = useLocation();
 
   const isKojie = KOJIE_EMAILS.has((userEmail ?? "").toLowerCase());

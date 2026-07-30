@@ -384,7 +384,7 @@ export default function CmmcEvidence() {
       return {
         "Item #": i + 1,
         "Control ID": p.id,
-        "Control Name": p.name,
+        "Control Name": p.requirement,
         "Domain": p.domain,
         "Status": p.status,
         "Weakness / Gap": p.gap ?? "",

@@ -5,7 +5,10 @@ import {
   ShieldCheck, Cpu, Network, Layers, Zap, Building2,
   Star, Lock, Globe, Radio, WifiOff, Atom, Shield, Download,
 } from "lucide-react";
-import { useUser } from "@clerk/react";
+// NOTE: Do NOT import useClerk/useUser from @clerk/react directly in page
+// components — those hooks throw on the Pi (no ClerkProvider). Use useAuth()
+// from @/lib/authContext instead, which is always safe.
+import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
 
 const teal    = "#00c8a0";
@@ -735,22 +738,22 @@ function ServiceModal({
 }
 
 function EvidenceDownloadChip({ domain, accentColor }: { domain: string; accentColor: string }) {
-  const { user, isLoaded } = useUser();
+  const { isLoaded, isSignedIn } = useAuth();
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [err, setErr] = useState(false);
 
   async function handleDownload(e: React.MouseEvent) {
     e.stopPropagation();
-    if (!isLoaded || !user) {
+    if (!isLoaded || !isSignedIn) {
       window.location.href = "/signin";
       return;
     }
     setErr(false);
     setLoading(true);
     try {
-      // @ts-expect-error clerk type
-      const token: string | null = await user.getToken?.() ?? null;
+      // Use the session token exchanged by OnlineAuthProvider (null in offline/Pi mode)
+      const token: string | null = localStorage.getItem("gp_token");
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
       const res = await fetch(`${getApiBase()}/api/evidence-packages/${domain}`, { headers });

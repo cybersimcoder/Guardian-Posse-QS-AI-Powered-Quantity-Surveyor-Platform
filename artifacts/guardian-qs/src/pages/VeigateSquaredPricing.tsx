@@ -4,7 +4,10 @@
  * GP-#1272–#1279 · FAM-VG2
  */
 import { useState, useEffect, useRef } from "react";
-import { useUser } from "@clerk/react";
+// NOTE: Do NOT import useClerk/useUser from @clerk/react directly in page
+// components — those hooks throw on the Pi (no ClerkProvider). Use useAuth()
+// from @/lib/authContext instead, which is always safe.
+import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
 import {
   CheckCircle, Copy, Eye, EyeOff, GitMerge, Key, Plus, RefreshCw,
@@ -534,8 +537,7 @@ function ApiKeyManager({ email }: { email: string }) {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function VeigateSquaredPricing() {
-  const { user, isLoaded } = useUser();
-  const email = user?.primaryEmailAddress?.emailAddress ?? "";
+  const { userEmail: email, isLoaded, isSignedIn } = useAuth();
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const keysSectionRef = useRef<HTMLDivElement>(null);
@@ -749,7 +751,7 @@ export default function VeigateSquaredPricing() {
 
         {!isLoaded ? (
           <p style={{ textAlign: "center", color: "#475569" }}>Loading…</p>
-        ) : !user ? (
+        ) : !isSignedIn ? (
           <div style={{
             textAlign: "center",
             background: "rgba(10,6,20,0.8)",

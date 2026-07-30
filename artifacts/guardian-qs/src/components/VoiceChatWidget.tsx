@@ -1,7 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Mic, MicOff, X, Send, Volume2, VolumeX, MessageSquare, Loader2, ShieldCheck, FolderOpen, LogIn } from "lucide-react";
 import { getApiBase, apiHeaders } from "@/lib/api";
-import { useUser } from "@clerk/react";
+// NOTE: Do NOT import useClerk/useUser from @clerk/react directly in components
+// rendered inside AppLayout — those hooks throw on the Pi (no ClerkProvider).
+// Use useAuth() from @/lib/authContext instead, which is always safe.
+import { useAuth } from "@/lib/authContext";
 import { useAiLoadingMessage, AI_SLOW_MODEL_NOTICE } from "@/lib/aiConfig";
 
 const API_BASE = getApiBase();
@@ -89,8 +92,8 @@ function getSpeakVoice(): SpeechSynthesisVoice | null {
 
 export function VoiceChatWidget({ projectId }: { projectId?: string }) {
   const [open, setOpen] = useState(false);
-  const { user } = useUser();
-  const isLoggedIn = !!user;
+  const { isSignedIn } = useAuth();
+  const isLoggedIn = isSignedIn;
   const [projectContext, setProjectContext] = useState<ProjectContext | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {

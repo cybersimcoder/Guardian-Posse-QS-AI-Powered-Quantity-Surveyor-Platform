@@ -880,6 +880,8 @@ export function PaywallGate({ children }: PaywallGateProps) {
     userEmail: email,
     signOut: handleSignOut,
     openBillingPortal,
+    isLoaded: true,
+    isSignedIn: !!email,
   }), [email, handleSignOut, openBillingPortal]);
 
   // Public hub bypass: the root "/" is the kojie.works marketing hub linking

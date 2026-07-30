@@ -3,7 +3,10 @@
  * Downloadable compliance posture packages for every framework GP supports.
  */
 import { useState } from "react";
-import { useUser } from "@clerk/react";
+// NOTE: Do NOT import useClerk/useUser from @clerk/react directly in page
+// components — those hooks throw on the Pi (no ClerkProvider). Use useAuth()
+// from @/lib/authContext instead, which is always safe.
+import { useAuth } from "@/lib/authContext";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Download, ShieldCheck, FileText, Zap, Lock,
@@ -346,9 +349,9 @@ function PackageCard({ pkg, token }: { pkg: typeof PACKAGES[number]; token: stri
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function EvidencePackages() {
-  const { user, isLoaded } = useUser();
-  // @ts-expect-error clerk type
-  const token: string | null = isLoaded && user ? (user.getIdToken?.() ?? null) : null;
+  const { isLoaded, isSignedIn } = useAuth();
+  // Use the session token exchanged by OnlineAuthProvider (null in offline/Pi mode)
+  const token: string | null = isLoaded && isSignedIn ? (localStorage.getItem("gp_token")) : null;
 
   return (
     <div style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "'Raleway', sans-serif" }}>
@@ -403,7 +406,7 @@ export default function EvidencePackages() {
       </section>
 
       {/* Auth notice if needed */}
-      {isLoaded && !user && (
+      {isLoaded && !isSignedIn && (
         <div style={{ maxWidth: 900, margin: "0 auto 24px", padding: "0 28px" }}>
           <div style={{
             padding: "12px 18px", borderRadius: 10,

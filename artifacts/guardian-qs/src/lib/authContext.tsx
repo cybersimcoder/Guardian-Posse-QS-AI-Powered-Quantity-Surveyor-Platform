@@ -10,12 +10,22 @@ interface AuthContextValue {
   userEmail: string;
   signOut: () => void;
   openBillingPortal?: () => void;
+  /** true once Clerk has finished its initial load (always true in offline mode) */
+  isLoaded: boolean;
+  /** true when a user is actively signed in (always false in offline mode) */
+  isSignedIn: boolean;
 }
+
+// Exported so page components can guard bare Clerk hook calls without importing
+// from @clerk/react directly — which would crash on the Pi (no ClerkProvider).
+export { isOfflineMode };
 
 export const AuthContext = createContext<AuthContextValue>({
   userEmail: "",
   signOut: () => {},
   openBillingPortal: undefined,
+  isLoaded: true,
+  isSignedIn: false,
 });
 
 async function exchangeClerkToken(clerkUserId: string, apiBase: string): Promise<void> {
@@ -40,6 +50,7 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   const { signOut: clerkSignOut } = useClerk();
   const { user, isLoaded } = useUser();
   const email = user?.primaryEmailAddress?.emailAddress ?? "";
+  const isSignedIn = isLoaded && !!user;
   const basePath = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
   const exchangedRef = useRef<string | null>(null);
 
@@ -77,7 +88,7 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ userEmail: email, signOut, openBillingPortal }}>
+    <AuthContext.Provider value={{ userEmail: email, signOut, openBillingPortal, isLoaded, isSignedIn }}>
       {children}
     </AuthContext.Provider>
   );
@@ -88,7 +99,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   if (isOfflineMode) {
     // No ClerkProvider ancestor on the Pi — provide safe stub values.
     return (
-      <AuthContext.Provider value={{ userEmail: "", signOut: () => {}, openBillingPortal: undefined }}>
+      <AuthContext.Provider value={{ userEmail: "", signOut: () => {}, openBillingPortal: undefined, isLoaded: true, isSignedIn: false }}>
         {children}
       </AuthContext.Provider>
     );

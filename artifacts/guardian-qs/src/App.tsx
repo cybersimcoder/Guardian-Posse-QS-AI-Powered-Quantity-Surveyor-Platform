@@ -192,6 +192,11 @@ function stripBase(path: string): string {
 // app renders without Clerk auth — the API server bypasses auth via ENCLAVE_OFFLINE=1.
 const isOfflineMode = !clerkPubKey;
 
+// ⚠️  IMPORTANT: Do NOT call useClerk() or useUser() directly in page components.
+//    Those hooks throw when there is no ClerkProvider ancestor (Pi / offline mode).
+//    Use useAuth() from @/lib/authContext instead — it is always safe and exposes
+//    { userEmail, isLoaded, isSignedIn, signOut, openBillingPortal }.
+
 const clerkAppearance = {
   theme: shadcn,
   cssLayerName: "clerk",
@@ -643,8 +648,8 @@ function Router() {
   if (normalized === "/whitelabel-program") return <PublicShell><WhitelabelProgram /></PublicShell>;
   if (normalized === "/careers") return <PublicShell><Careers /></PublicShell>;
   if (normalized === "/products") return <PublicShell><Products /></PublicShell>;
-  if (normalized === "/verigate-squared") return <VeigateSquaredPricing />;
-  if (normalized === "/services") return <PublicShell><Services /></PublicShell>;
+  if (normalized === "/verigate-squared") return <AuthProvider><VeigateSquaredPricing /></AuthProvider>;
+  if (normalized === "/services") return <PublicShell><AuthProvider><Services /></AuthProvider></PublicShell>;
   if (normalized === "/legal") return <PublicShell><Legal /></PublicShell>;
   if (normalized === "/downloads") return <PublicShell><Downloads /></PublicShell>;
   if (normalized === "/ai-console") return <PublicShell><AIConsole /></PublicShell>;
