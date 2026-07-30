@@ -818,361 +818,354 @@ echo "  ✓ SFP Guardian Pi installed · NDPRA+NDPCA polling every 15s · 10 CFR
   if (target === "pi1") {
     const kojieKey = process.env.KOJIE_API_KEY ?? "";
     const pi1Script = `#!/usr/bin/env bash
-# ============================================================
-#  KOJIE Pi1 — Full Sovereign Hub Installer
-#  Guardian Posse™ · PCM^RTOS + Nucleus + SpiderClaw + Ollama
+# ================================================================
+#  Guardian Posse(tm)  Pi1 -- Full Sovereign Hub Installer  v2
+#  PCM^RTOS . Nucleus . SpiderClaw . Ollama
 #
-#  What this installs:
-#    1. Node.js 20 LTS
-#    2. PostgreSQL  — sovereign data store
-#    3. Ollama      — local AI inference (no cloud, no API key)
-#    4. SpiderClaw  — AI governance agent + receipt chain
-#    5. Nucleus     — codec encoder/decoder (ports 7340/7341)
-#    6. nginx       — serves GP web UI on port 80
-#    7. FAM-PMN     — mesh hub that receives telemetry from Pi2
+#  Phases:
+#   1  Hardware detection + RAM-based model selection
+#   2  System packages
+#   3  Node.js 20 LTS
+#   4  PostgreSQL
+#   5  Ollama (local AI, no cloud)
+#   6  Download + verify pre-built GP bundle (retry loop)
+#   7  Write .env.offline + hardware binding token
+#   8  nginx (Guardian QS on port 80)
+#   9  Systemd services (api-server + nucleus-encoder)
+#  10  FAM-PMN mesh hub (Pi1 receives telemetry from Pi2)
 #
-#  Usage (on a fresh Pi 4/5, Raspberry Pi OS 64-bit):
+#  Usage:
 #    curl -fsSL "<hub-url>/api-server/api/kojie/pi/script?target=pi1" | sudo bash
-# ============================================================
+# ================================================================
 set -euo pipefail
 
-RED='\\033[0;31m'; GRN='\\033[0;32m'; YEL='\\033[1;33m'
-CYN='\\033[0;36m'; BLD='\\033[1m'; RST='\\033[0m'
-ok()   { echo -e "\${GRN}  ✓ \$*\${RST}"; }
-warn() { echo -e "\${YEL}  ⚠ \$*\${RST}"; }
-die()  { echo -e "\${RED}  ✗ \$*\${RST}"; exit 1; }
-step() { echo -e "\${CYN}\${BLD}▶ \$*\${RST}"; }
+RED='\\033[0;31m' GRN='\\033[0;32m' YEL='\\033[1;33m'
+CYN='\\033[0;36m' BLD='\\033[1m'    RST='\\033[0m'
+ok()   { echo -e "\${GRN}  ok  \$*\${RST}"; }
+warn() { echo -e "\${YEL}  WARN \$*\${RST}"; }
+die()  { echo -e "\${RED}  FAIL \$*\${RST}" >&2; exit 1; }
+step() { echo ""; echo -e "\${CYN}\${BLD}>>> \$*\${RST}"; }
 
-[ "$(id -u)" -eq 0 ] || die "Run as root: sudo bash install.sh"
+[ "\$(id -u)" -eq 0 ] || die "Must run as root -- prefix with: sudo bash"
 
+# ---- configuration ----------------------------------------------------------
 INSTALL_DIR="/opt/guardian-posse"
-# Pre-built bundle served by the GP hub (no source code ships to the Pi)
 GP_BUNDLE_URL="${gpBase}/api-server/api/kojie/pi/dist-bundle"
+KOJIE_API_KEY="${kojieKey}"
 DB_NAME="guardian_posse_local"
 DB_USER="gp_user"
-DB_PASS="$(openssl rand -hex 16)"
+DB_PASS="\$(openssl rand -hex 16)"
 GP_PORT="8080"
 NODE_LABEL="KOJIE-Pi1-Hub"
-KOJIE_API_KEY="${kojieKey}"
+BUNDLE_TMP="/tmp/gp-bundle-\$\$.tar.gz"
+BUNDLE_FINAL="/tmp/gp-bundle.tar.gz"
 
 echo ""
-echo "  ╔══════════════════════════════════════════════╗"
-echo "  ║  Guardian Posse™ — Pi1 Full Hub Installer    ║"
-echo "  ║  PCM^RTOS · Nucleus · SpiderClaw · Ollama    ║"
-echo "  ╚══════════════════════════════════════════════╝"
+echo "  Guardian Posse(tm) Pi1 Full Hub Installer v2"
+echo "  PCM^RTOS . Nucleus . SpiderClaw . Ollama"
+echo "  Bundle URL: \$GP_BUNDLE_URL"
 echo ""
 
-# ── Phase 1 — Hardware detection ─────────────────────────────
-step "Phase 1 — Detecting hardware"
-ARCH=$(uname -m)
-TOTAL_RAM_MB=$(awk '/MemTotal/{printf "%d", $2/1024}' /proc/meminfo)
-PI_MODEL=$(grep -m1 "^Model" /proc/cpuinfo 2>/dev/null | cut -d: -f2 | xargs || echo "unknown")
-echo "  Board : $PI_MODEL"
-echo "  Arch  : $ARCH"
+# ---- phase 1: hardware ------------------------------------------------------
+step "Phase 1 -- Hardware detection"
+ARCH="\$(uname -m)"
+TOTAL_RAM_MB="\$(awk '/MemTotal/{printf "%d", \$2/1024}' /proc/meminfo)"
+PI_MODEL="\$(grep -m1 '^Model' /proc/cpuinfo 2>/dev/null | cut -d: -f2 | xargs || echo unknown)"
+echo "  Board : \$PI_MODEL"
+echo "  Arch  : \$ARCH"
 echo "  RAM   : \${TOTAL_RAM_MB} MB"
 
-if   [ "$TOTAL_RAM_MB" -ge 7500 ]; then OLLAMA_MODEL="llama3.1:8b";   ok "8 GB — selecting llama3.1:8b"
-elif [ "$TOTAL_RAM_MB" -ge 3500 ]; then OLLAMA_MODEL="llama3.2:3b";   ok "4 GB — selecting llama3.2:3b"
-else                                    OLLAMA_MODEL="tinyllama:1.1b"; warn "< 4 GB — selecting tinyllama:1.1b"
+if   [ "\$TOTAL_RAM_MB" -ge 7500 ]; then OLLAMA_MODEL="llama3.1:8b";   ok "8 GB RAM -> llama3.1:8b"
+elif [ "\$TOTAL_RAM_MB" -ge 3500 ]; then OLLAMA_MODEL="llama3.2:3b";   ok "4 GB RAM -> llama3.2:3b"
+else                                     OLLAMA_MODEL="tinyllama:1.1b"; warn "< 4 GB RAM -> tinyllama:1.1b"
 fi
 
-# ── Phase 2 — System packages ────────────────────────────────
-step "Phase 2 — System packages"
-apt-get update -q
-apt-get install -y -q \
-  curl wget git jq openssl ca-certificates gnupg \
-  build-essential python3 \
-  nginx \
-  netcat-openbsd
+# ---- phase 2: system packages -----------------------------------------------
+step "Phase 2 -- System packages"
+apt-get update -qq
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \\
+  curl wget git jq openssl ca-certificates gnupg \\
+  build-essential python3 nginx netcat-openbsd
 ok "System packages installed"
 
-# ── Phase 3 — Node.js 20 LTS ────────────────────────────────
-step "Phase 3 — Node.js 20 LTS"
+# ---- phase 3: node.js 20 lts ------------------------------------------------
+step "Phase 3 -- Node.js 20 LTS"
 NODE_OK=false
 if command -v node >/dev/null 2>&1; then
-  NODE_MAJOR="$(node -e 'process.stdout.write(process.versions.node.split(".")[0])' 2>/dev/null || echo 0)"
-  if [ "$NODE_MAJOR" -ge 20 ] 2>/dev/null; then
-    ok "Node.js $(node -v) already present"
+  NMAJ="\$(node -e 'process.stdout.write(process.versions.node.split(".")[0])' 2>/dev/null || echo 0)"
+  if [ "\$NMAJ" -ge 20 ] 2>/dev/null; then
+    ok "Node.js \$(node -v) already present"
     NODE_OK=true
   else
-    warn "Node.js $(node -v) too old — upgrading to v20 LTS"
+    warn "Node.js \$(node -v) too old -- upgrading"
   fi
 fi
-if [ "$NODE_OK" = "false" ]; then
-  # Method 1: NodeSource (most reliable on Debian/Raspbian)
-  echo "  Installing Node.js 20 LTS via NodeSource..."
-  curl -fsSL https://deb.nodesource.com/setup_20.x | bash - 2>&1 | grep -v "^$" || true
-  apt-get install -y nodejs 2>&1 | tail -3
-  ok "Node.js $(node -v) installed"
+if [ "\$NODE_OK" = "false" ]; then
+  curl -fsSL https://deb.nodesource.com/setup_20.x | bash - 2>&1 | grep -E '(error|Error|WARN)' || true
+  DEBIAN_FRONTEND=noninteractive apt-get install -y nodejs 2>&1 | tail -3
 fi
+node -e 'process.exit(0)' || die "Node.js installed but not functional"
+NMAJ="\$(node -e 'process.stdout.write(process.versions.node.split(".")[0])')"
+[ "\$NMAJ" -ge 20 ] || die "Node.js v\$NMAJ found but v20+ required"
+ok "Node.js \$(node -v) confirmed"
 
-# Verify Node.js actually works
-node -e 'process.exit(0)' || die "Node.js installed but not working"
-NODE_MAJOR="$(node -e 'process.stdout.write(process.versions.node.split(".")[0])')"
-[ "$NODE_MAJOR" -ge 20 ] || die "Node.js v$NODE_MAJOR found but v20+ required"
-ok "Node.js $(node -v) confirmed"
-
-# pnpm not needed — we download a pre-built dist bundle (no source/build on Pi)
-
-# ── Phase 4 — PostgreSQL ─────────────────────────────────────
-step "Phase 4 — PostgreSQL"
-PG_PKG="postgresql"
-apt-cache show postgresql-15 >/dev/null 2>&1 && PG_PKG="postgresql-15"
+# ---- phase 4: postgresql ----------------------------------------------------
+step "Phase 4 -- PostgreSQL"
 if ! command -v psql >/dev/null 2>&1; then
-  apt-get install -y "$PG_PKG" postgresql-client
-  ok "PostgreSQL installed"
-else
-  ok "PostgreSQL already present: $(psql --version | head -1)"
+  PG_PKG="postgresql"
+  apt-cache show postgresql-15 >/dev/null 2>&1 && PG_PKG="postgresql-15"
+  DEBIAN_FRONTEND=noninteractive apt-get install -y "\$PG_PKG" postgresql-client
 fi
+ok "PostgreSQL: \$(psql --version | head -1)"
 systemctl enable postgresql --now 2>/dev/null || true
 sleep 2
-
-# Provision DB user + database (idempotent)
-# runuser -u postgres -- executes psql directly (no shell in between), so bash
-# expands \${VAR} cleanly before handoff — avoids the su -c nested-quoting trap.
 runuser -u postgres -- psql -tc "SELECT 1 FROM pg_roles WHERE rolname='\${DB_USER}'" | grep -q 1 || \
   runuser -u postgres -- psql -c "CREATE USER \${DB_USER} WITH PASSWORD '\${DB_PASS}';"
 runuser -u postgres -- psql -c "ALTER USER \${DB_USER} WITH PASSWORD '\${DB_PASS}';"
 runuser -u postgres -- psql -tc "SELECT 1 FROM pg_database WHERE datname='\${DB_NAME}'" | grep -q 1 || \
   runuser -u postgres -- psql -c "CREATE DATABASE \${DB_NAME} OWNER \${DB_USER};"
-ok "Database \${DB_NAME} provisioned"
+ok "Database \${DB_NAME} ready"
 
-# ── Phase 5 — Ollama ─────────────────────────────────────────
-step "Phase 5 — Ollama (local AI inference)"
+# ---- phase 5: ollama --------------------------------------------------------
+step "Phase 5 -- Ollama (local AI)"
 if ! command -v ollama >/dev/null 2>&1; then
   curl -fsSL https://ollama.ai/install.sh | sh
-  ok "Ollama installed"
-else
-  ok "Ollama already present: $(ollama --version 2>&1 | head -1)"
 fi
+ok "Ollama: \$(ollama --version 2>&1 | head -1)"
 systemctl enable ollama --now 2>/dev/null || true
 sleep 3
-step "Phase 5b — Pulling model: $OLLAMA_MODEL (~2–5 GB, may take a few minutes)"
-ollama pull "$OLLAMA_MODEL"
-ok "Model $OLLAMA_MODEL ready"
+step "Phase 5b -- Pulling \$OLLAMA_MODEL (~2-5 GB, may take several minutes)"
+ollama pull "\$OLLAMA_MODEL"
+ok "Model \$OLLAMA_MODEL ready"
 
-# ── Phase 6 — Download pre-built GP bundle (no source code) ──
-step "Phase 6 — Downloading GP pre-built bundle"
-mkdir -p "$INSTALL_DIR"
-echo "  Source: $GP_BUNDLE_URL"
-curl -fsSL --connect-timeout 30 --max-time 600 \
-  -H "x-api-key: $KOJIE_API_KEY" \
-  -o /tmp/gp-bundle.tar.gz "$GP_BUNDLE_URL" \
-  || die "Bundle download failed — is the GP server reachable from this Pi?"
-BUNDLE_SIZE=$(du -sh /tmp/gp-bundle.tar.gz | cut -f1)
-ok "Bundle downloaded ($BUNDLE_SIZE)"
+# ---- phase 6: download pre-built gp bundle ----------------------------------
+step "Phase 6 -- Download pre-built GP bundle"
+mkdir -p "\$INSTALL_DIR"
+echo "  URL  : \$GP_BUNDLE_URL"
+echo "  File : \$BUNDLE_FINAL"
 
-step "Phase 6a — Verifying bundle integrity"
-# Size check first: a real bundle is always > 5 MB.
-# If the server returned a JSON error with HTTP 200 (shouldn't happen with
-# Content-Length now set, but belt-and-suspenders), the file will be tiny.
-BUNDLE_BYTES=$(stat -c%s /tmp/gp-bundle.tar.gz 2>/dev/null || stat -f%z /tmp/gp-bundle.tar.gz 2>/dev/null || echo 0)
-[ "$BUNDLE_BYTES" -gt 5000000 ] \
-  || die "Bundle integrity check failed — file is only \${BUNDLE_BYTES} bytes (expected > 5 MB). The download was incomplete or the server returned an error. Re-run the installer to retry."
-gzip -t /tmp/gp-bundle.tar.gz 2>/dev/null \
-  || die "Bundle integrity check failed — gzip validation failed. The download was incomplete or corrupt. Re-run the installer to retry."
-ok "Bundle integrity verified ✓ (\${BUNDLE_BYTES} bytes)"
+# Retry up to 3 times.
+# Downloads to BUNDLE_TMP first so a partial file never replaces a good one.
+# Checks BOTH curl exit code AND file size -- catches silent truncated-200s.
+MAX_TRIES=3
+ATTEMPT=0
+BUNDLE_OK=false
 
-step "Phase 6b — Extracting bundle (no TypeScript source on this Pi)"
-tar xzf /tmp/gp-bundle.tar.gz -C "$INSTALL_DIR" \
-  || die "Bundle extraction failed — archive may be corrupt. Re-run the installer to retry."
-rm /tmp/gp-bundle.tar.gz
-ok "Bundle extracted to $INSTALL_DIR"
-echo "  Contents: api-server/dist/ + web/guardian-qs/ + web/atombeam-grid/"
-echo "  TypeScript source: NOT present ✓"
+while [ "\$ATTEMPT" -lt "\$MAX_TRIES" ]; do
+  ATTEMPT=\$(( ATTEMPT + 1 ))
+  [ "\$ATTEMPT" -gt 1 ] && { warn "Retry \$ATTEMPT/\$MAX_TRIES in 10 s..."; sleep 10; }
 
-step "Phase 6c — Installing runtime Node.js dependencies (arm64-native)"
-cd "$INSTALL_DIR/api-server"
+  rm -f "\$BUNDLE_TMP"
+  CURL_EXIT=0
+
+  # -f : exit 22 on HTTP 4xx/5xx (writes nothing to the output file)
+  # -L : follow redirects
+  # -S : show error detail even with -s
+  # --connect-timeout 30 : bail if server unreachable in 30 s
+  # --max-time 600       : 10-min hard cap on the full transfer
+  curl -fLS \
+    --connect-timeout 30 \
+    --max-time 600 \
+    -H "x-api-key: \$KOJIE_API_KEY" \
+    -o "\$BUNDLE_TMP" \
+    "\$GP_BUNDLE_URL" \
+    2>/tmp/gp-curl-err.txt || CURL_EXIT=\$?
+
+  if [ "\$CURL_EXIT" -ne 0 ]; then
+    CURL_ERR="\$(cat /tmp/gp-curl-err.txt 2>/dev/null || echo no detail)"
+    warn "Attempt \$ATTEMPT: curl exit \$CURL_EXIT -- \$CURL_ERR"
+    rm -f "\$BUNDLE_TMP"
+    continue
+  fi
+
+  # Must be > 5 MB (real bundle is ~23 MB compressed)
+  BYTES="\$(stat -c%s "\$BUNDLE_TMP" 2>/dev/null || stat -f%z "\$BUNDLE_TMP" 2>/dev/null || echo 0)"
+  if [ "\$BYTES" -lt 5000000 ]; then
+    warn "Attempt \$ATTEMPT: \$BYTES bytes -- expected > 5 MB (server may still be warming)"
+    rm -f "\$BUNDLE_TMP"
+    continue
+  fi
+
+  # gzip integrity
+  if ! gzip -t "\$BUNDLE_TMP" 2>/dev/null; then
+    warn "Attempt \$ATTEMPT: gzip integrity failed on \$BYTES-byte file"
+    rm -f "\$BUNDLE_TMP"
+    continue
+  fi
+
+  mv "\$BUNDLE_TMP" "\$BUNDLE_FINAL"
+  BUNDLE_OK=true
+  ok "Bundle verified -- \$BYTES bytes"
+  break
+done
+
+\$BUNDLE_OK || die "Bundle download failed after \$MAX_TRIES attempts.
+  Check connectivity: curl -I -H 'x-api-key: \$KOJIE_API_KEY' '\$GP_BUNDLE_URL'
+  Then re-run this installer."
+
+# ---- phase 6b: extract ------------------------------------------------------
+step "Phase 6b -- Extracting bundle"
+tar xzf "\$BUNDLE_FINAL" -C "\$INSTALL_DIR" || die "Extraction failed -- re-run installer"
+rm -f "\$BUNDLE_FINAL"
+ok "Extracted to \$INSTALL_DIR"
+
+# ---- phase 6c: npm install (arm64-native) ------------------------------------
+step "Phase 6c -- npm install (arm64-native)"
+cd "\$INSTALL_DIR/api-server"
 npm install --omit=dev --no-audit --no-fund 2>&1 | tail -5
-ok "Runtime dependencies installed (arm64-native builds)"
+ok "npm install complete"
 
-# ── Phase 7 — Write .env ─────────────────────────────────────
-step "Phase 7 — Writing environment config"
-SESSION_SECRET_VAL="$(openssl rand -hex 32)"
-cat > "$INSTALL_DIR/.env.offline" <<ENV
+# ---- phase 7: env config + hw binding --------------------------------------
+step "Phase 7 -- Writing .env.offline"
+SESSION_SECRET_VAL="\$(openssl rand -hex 32)"
+cat > "\$INSTALL_DIR/.env.offline" <<ENVEOF
 NODE_ENV=production
-PORT=$GP_PORT
-SESSION_SECRET=$SESSION_SECRET_VAL
+PORT=\$GP_PORT
+SESSION_SECRET=\$SESSION_SECRET_VAL
 AI_PROVIDER_DEFAULT=local
 AI_LOCAL_BASE_URL=http://localhost:11434/v1
-AI_LOCAL_MODEL=$OLLAMA_MODEL
+AI_LOCAL_MODEL=\$OLLAMA_MODEL
 AI_LOCAL_API_KEY=ollama
 ENCLAVE_OFFLINE=1
 DATABASE_URL=postgresql://\${DB_USER}:\${DB_PASS}@127.0.0.1:5432/\${DB_NAME}
-KOJIE_API_KEY=$KOJIE_API_KEY
-NODE_LABEL=$NODE_LABEL
+KOJIE_API_KEY=\$KOJIE_API_KEY
+NODE_LABEL=\$NODE_LABEL
 LOG_LEVEL=info
-# ── Optional: add your Clerk publishable key for auth UI ──
-# VITE_CLERK_PUBLISHABLE_KEY=pk_live_...
-ENV
-chmod 600 "$INSTALL_DIR/.env.offline"
-ok ".env.offline written (SESSION_SECRET + DATABASE_URL set)"
+ENVEOF
+chmod 600 "\$INSTALL_DIR/.env.offline"
+ok ".env.offline written (mode 600)"
 
-# ── Phase 7c — Hardware binding token ────────────────────────
-step "Phase 7c — Binding this install to this Pi's hardware serial"
-PI_SERIAL=$(grep -m1 '^Serial' /proc/cpuinfo 2>/dev/null | awk '{print $NF}' | tr '[:upper:]' '[:lower:]')
-if [ -z "$PI_SERIAL" ] || [ "$PI_SERIAL" = "0000000000000000" ]; then
-  warn "Could not read unique Pi serial — hardware binding skipped"
-  warn "  (This Pi may be a clone or running in a VM; re-run on real hardware)"
+PI_SERIAL="\$(grep -m1 '^Serial' /proc/cpuinfo 2>/dev/null | awk '{print \$NF}' | tr '[:upper:]' '[:lower:]' || true)"
+if [ -n "\$PI_SERIAL" ] && [ "\$PI_SERIAL" != "0000000000000000" ]; then
+  HW_TOKEN="\$(echo -n "\$PI_SERIAL" | openssl dgst -sha256 -hmac "\$KOJIE_API_KEY" 2>/dev/null | awk '{print \$NF}')"
+  echo "HW_BIND_TOKEN=\$HW_TOKEN" >> "\$INSTALL_DIR/.env.offline"
+  ok "Hardware binding token written (serial ....\${PI_SERIAL: -8})"
+  warn "Do NOT clone this SD card -- token is tied to this Pi serial"
 else
-  # HMAC-SHA256(serial, KOJIE_API_KEY) — same derivation used by the API server
-  HW_BIND_TOKEN=$(echo -n "$PI_SERIAL" | \
-    openssl dgst -sha256 -hmac "$KOJIE_API_KEY" 2>/dev/null | \
-    awk '{print $NF}')
-  echo "HW_BIND_TOKEN=$HW_BIND_TOKEN" >> "$INSTALL_DIR/.env.offline"
-  ok "Hardware binding set ✓"
-  echo "  Serial (last 8)  : ...\${PI_SERIAL: -8}"
-  echo "  Token  (first 16): \${HW_BIND_TOKEN:0:16}..."
-  echo ""
-  warn "IMPORTANT: If you clone this SD card to a different Pi, the API server"
-  warn "           will refuse to start. Run the install script fresh on the new Pi."
+  warn "Pi serial not found -- hardware binding skipped"
 fi
 
-# ── Verify DB connection (schema migrated on first API server boot) ───────────
-step "Phase 7b — Verifying database connection"
 export DATABASE_URL="postgresql://\${DB_USER}:\${DB_PASS}@127.0.0.1:5432/\${DB_NAME}"
 node -e "
-  const { Pool } = require('pg');
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-  pool.query('SELECT 1').then(() => {
-    console.log('  DB connection OK');
-    pool.end();
-  }).catch(e => { console.error('  DB error:', e.message); pool.end(); process.exit(1); });
-" && ok "Database connection verified — schema will be created on first boot" \
-  || warn "DB connection failed — check PostgreSQL is running"
+  const {Pool}=require('pg');
+  new Pool({connectionString:process.env.DATABASE_URL})
+    .query('SELECT 1')
+    .then(()=>{console.log('  DB ping OK');process.exit(0);})
+    .catch(e=>{console.error('  DB ping FAIL:',e.message);process.exit(1);});
+" && ok "Database reachable" || warn "DB not responding -- check PostgreSQL"
 
-# ── Phase 8 — nginx for web UI ───────────────────────────────
-step "Phase 8 — nginx (serving web UI on port 80)"
+# ---- phase 8: nginx ---------------------------------------------------------
+step "Phase 8 -- nginx (port 80)"
 WEB_ROOT="/var/www/guardian-posse"
-mkdir -p "$WEB_ROOT"
-[ -d "$INSTALL_DIR/web/guardian-qs" ] && \
-  cp -r "$INSTALL_DIR/web/guardian-qs" "$WEB_ROOT/guardian-qs" && \
-  ok "Guardian QS → $WEB_ROOT/guardian-qs"
-[ -d "$INSTALL_DIR/web/atombeam-grid" ] && \
-  cp -r "$INSTALL_DIR/web/atombeam-grid" "$WEB_ROOT/atombeam-grid" && \
-  ok "PCM^RTOS Grid → $WEB_ROOT/atombeam-grid"
-chown -R www-data:www-data "$WEB_ROOT" 2>/dev/null || true
+mkdir -p "\$WEB_ROOT"
+[ -d "\$INSTALL_DIR/web/guardian-qs" ]   && cp -r "\$INSTALL_DIR/web/guardian-qs"   "\$WEB_ROOT/" && ok "Guardian QS copied"
+[ -d "\$INSTALL_DIR/web/atombeam-grid" ] && cp -r "\$INSTALL_DIR/web/atombeam-grid" "\$WEB_ROOT/" && ok "PCM^RTOS Grid copied"
+chown -R www-data:www-data "\$WEB_ROOT" 2>/dev/null || true
+PI1_IP="\$(hostname -I | awk '{print \$1}')"
 
-PI1_IP=$(hostname -I | awk '{print $1}')
-cat > /etc/nginx/sites-available/guardian-posse <<NGINX
+cat > /etc/nginx/sites-available/guardian-posse <<NGINXEOF
 server {
   listen 80 default_server;
   server_name _;
-
-  # Guardian QS (main UI)
   location /guardian-qs/ {
-    alias $WEB_ROOT/guardian-qs/;
+    alias \$WEB_ROOT/guardian-qs/;
     try_files \\$uri \\$uri/ /guardian-qs/index.html;
   }
   location = / { return 301 /guardian-qs/; }
-
-  # PCM^RTOS Grid
   location /atombeam-grid/ {
-    alias $WEB_ROOT/atombeam-grid/;
+    alias \$WEB_ROOT/atombeam-grid/;
     try_files \\$uri \\$uri/ /atombeam-grid/index.html;
   }
-
-  # API server proxy
   location /api-server/ {
-    proxy_pass http://127.0.0.1:$GP_PORT/;
+    proxy_pass http://127.0.0.1:\$GP_PORT/;
     proxy_set_header Host \\$host;
     proxy_set_header X-Real-IP \\$remote_addr;
+    proxy_read_timeout 300;
   }
 }
-NGINX
+NGINXEOF
 rm -f /etc/nginx/sites-enabled/default
 ln -sf /etc/nginx/sites-available/guardian-posse /etc/nginx/sites-enabled/guardian-posse
-nginx -t && systemctl enable nginx --now && ok "nginx ready — web UI on http://$PI1_IP/"
+nginx -t 2>&1 | grep -v '^$' || die "nginx config test failed"
+systemctl enable nginx --now
+ok "nginx ready -> http://\$PI1_IP/"
 
-# ── Phase 9 — Systemd services ───────────────────────────────
-step "Phase 9 — Installing systemd services"
+# ---- phase 9: systemd services ----------------------------------------------
+step "Phase 9 -- Systemd services"
 
-# API server service
-cat > /etc/systemd/system/gp-api-server.service <<SERVICE
+cat > /etc/systemd/system/gp-api-server.service <<SVCEOF
 [Unit]
-Description=Guardian Posse API Server (PCM^RTOS + Nucleus + SpiderClaw)
+Description=Guardian Posse API Server
 After=network.target postgresql.service ollama.service
 Requires=postgresql.service
-
 [Service]
 Type=simple
-WorkingDirectory=$INSTALL_DIR/api-server
-EnvironmentFile=$INSTALL_DIR/.env.offline
-ExecStart=/usr/bin/node $INSTALL_DIR/api-server/dist/index.mjs
+WorkingDirectory=\$INSTALL_DIR/api-server
+EnvironmentFile=\$INSTALL_DIR/.env.offline
+ExecStart=/usr/bin/node \$INSTALL_DIR/api-server/dist/index.mjs
 Restart=always
 RestartSec=10
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=gp-api-server
-
 [Install]
 WantedBy=multi-user.target
-SERVICE
+SVCEOF
 
-# Nucleus encoder service
-cat > /etc/systemd/system/gp-nucleus-encoder.service <<SERVICE
+cat > /etc/systemd/system/gp-nucleus-encoder.service <<SVCEOF
 [Unit]
 Description=Guardian Posse Nucleus Encoder (port 7340)
 After=network.target
-
 [Service]
 Type=simple
-WorkingDirectory=$INSTALL_DIR
-EnvironmentFile=$INSTALL_DIR/.env.offline
-ExecStart=/usr/bin/node $INSTALL_DIR/.nucleus/encoder-server.js
+WorkingDirectory=\$INSTALL_DIR
+EnvironmentFile=\$INSTALL_DIR/.env.offline
+ExecStart=/usr/bin/node \$INSTALL_DIR/.nucleus/encoder-server.js
 Restart=on-failure
 RestartSec=5
 SyslogIdentifier=gp-nucleus-encoder
-
 [Install]
 WantedBy=multi-user.target
-SERVICE
+SVCEOF
 
 systemctl daemon-reload
 systemctl enable gp-api-server
 systemctl enable gp-nucleus-encoder 2>/dev/null || true
 systemctl start gp-api-server
-ok "gp-api-server service started"
+sleep 2
+systemctl is-active gp-api-server >/dev/null && ok "gp-api-server started" || warn "gp-api-server not yet active -- check: journalctl -u gp-api-server -n 30"
 
-# ── Phase 10 — FAM-PMN Mesh Hub (receives telemetry from Pi2) ─
-step "Phase 10 — FAM-PMN Mesh Hub (Pi1 receives from Pi2)"
-mkdir -p /opt/pi-cubed
+# ---- phase 10: fam-pmn mesh hub ---------------------------------------------
+step "Phase 10 -- FAM-PMN mesh hub (UDP:4446)"
+mkdir -p /opt/pi-cubed /etc/pi-cubed
+
+cat > /etc/pi-cubed/hub.env <<HUBENV
+NODE_ID=\$NODE_LABEL
+API_BASE=http://127.0.0.1:\$GP_PORT
+LISTEN_PORT=4446
+HUBENV
 
 cat > /opt/pi-cubed/mesh-hub.sh <<'HUBEOF'
 #!/usr/bin/env bash
-# Guardian Posse Pi1 Mesh Hub — receives CRTA telemetry from Pi2
-# Auto-relays to GP API server on localhost:8080
 source /etc/pi-cubed/hub.env 2>/dev/null || true
 API_BASE="\${API_BASE:-http://127.0.0.1:8080}"
 LISTEN_PORT="\${LISTEN_PORT:-4446}"
 NODE_ID="\${NODE_ID:-KOJIE-Pi1-Hub}"
-
-echo "[$(date -u +%H:%M:%S)] Mesh Hub $NODE_ID listening on UDP:$LISTEN_PORT"
-
+echo "[\$(date -u +%H:%M:%SZ)] Mesh hub \$NODE_ID on UDP:\$LISTEN_PORT"
 while true; do
-  # Receive one UDP packet, forward to API
-  PACKET=$(timeout 30 nc -u -l -p "$LISTEN_PORT" 2>/dev/null || echo "")
-  if [ -n "$PACKET" ]; then
-    curl -sf --connect-timeout 3 \
-      -X POST "$API_BASE/api-server/api/telemetry/ingest" \
-      -H "Content-Type: application/json" \
-      -d "$PACKET" >/dev/null 2>&1 || true
-  fi
+  PKT=\$(timeout 30 nc -u -l -p "\$LISTEN_PORT" 2>/dev/null || echo "")
+  [ -n "\$PKT" ] && curl -sf --connect-timeout 3 \
+    -X POST "\$API_BASE/api-server/api/telemetry/ingest" \
+    -H "Content-Type: application/json" \
+    -d "\$PKT" >/dev/null 2>&1 || true
 done
 HUBEOF
 chmod +x /opt/pi-cubed/mesh-hub.sh
 
-cat > /etc/pi-cubed/hub.env <<HUBENV
-NODE_ID=$NODE_LABEL
-API_BASE=http://127.0.0.1:$GP_PORT
-LISTEN_PORT=4446
-HUBENV
-
-cat > /etc/systemd/system/gp-mesh-hub.service <<SERVICE
+cat > /etc/systemd/system/gp-mesh-hub.service <<SVCEOF
 [Unit]
 Description=Guardian Posse Pi1 Mesh Hub (FAM-PMN)
 After=network.target gp-api-server.service
-
 [Service]
 Type=simple
 EnvironmentFile=/etc/pi-cubed/hub.env
@@ -1180,41 +1173,28 @@ ExecStart=/usr/bin/bash /opt/pi-cubed/mesh-hub.sh
 Restart=always
 RestartSec=5
 SyslogIdentifier=gp-mesh-hub
-
 [Install]
 WantedBy=multi-user.target
-SERVICE
+SVCEOF
+
 systemctl daemon-reload
 systemctl enable --now gp-mesh-hub
-ok "Mesh hub running — Pi2 telemetry will arrive on UDP:4446"
+ok "Mesh hub active"
 
-# ── Summary ───────────────────────────────────────────────────
-PI1_IP=$(hostname -I | awk '{print $1}')
+# ---- summary ----------------------------------------------------------------
+PI1_IP="\$(hostname -I | awk '{print \$1}')"
 echo ""
-echo -e "\${BLD}═══════════════════════════════════════════════════════\${RST}"
-echo -e "\${GRN}\${BLD}  Guardian Posse Pi1 Hub — Installation Complete\${RST}"
-echo -e "\${BLD}═══════════════════════════════════════════════════════\${RST}"
-echo ""
-echo "  Board      : $PI_MODEL"
-echo "  AI Model   : $OLLAMA_MODEL  (offline, no internet required)"
-echo "  API port   : $GP_PORT"
-echo "  Mesh hub   : UDP:4446  (Pi2 telemetry receiver)"
-echo ""
-echo "  Web UI (from any device on this LAN):"
-echo "    Guardian QS      → http://$PI1_IP/"
-echo "    PCM^RTOS Grid    → http://$PI1_IP/atombeam-grid/"
-echo ""
-echo "  API health : http://$PI1_IP:$GP_PORT/health"
-echo ""
-echo "  Point Pi2 at this hub:"
-echo "    HUB_URL=http://$PI1_IP:$GP_PORT"
+echo "  Guardian Posse Pi1 -- Installation Complete"
+echo "  Board    : \$PI_MODEL"
+echo "  AI Model : \$OLLAMA_MODEL (offline)"
+echo "  Web UI   : http://\$PI1_IP/"
+echo "  API      : http://\$PI1_IP:\$GP_PORT/health"
+echo "  Pi2 hub  : HUB_URL=http://\$PI1_IP:\$GP_PORT"
 echo ""
 echo "  Logs:"
 echo "    journalctl -u gp-api-server -f"
-echo "    journalctl -u ollama -f"
-echo "    journalctl -u gp-mesh-hub -f"
-echo ""
-echo -e "\${CYN}  Full GP stack starts automatically on every boot.\${RST}"
+echo "    journalctl -u gp-mesh-hub   -f"
+echo "    journalctl -u ollama        -f"
 echo ""
 `;
     res.setHeader("Content-Type", "text/plain; charset=utf-8");

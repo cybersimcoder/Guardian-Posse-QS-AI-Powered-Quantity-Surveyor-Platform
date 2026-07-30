@@ -3,27 +3,61 @@ name: Pi1 dist-bundle route fix
 description: Root cause and permanent fix for Phase 6a "bundle integrity check failed" on Pi installer
 ---
 
-## Root Cause
-`proc.stdout.pipe(res)` in the old dist-bundle route committed HTTP 200 on the first byte. Any mid-transfer truncation (proxy timeout, slow Pi link, server restart) produced a partial 200 response. `curl -fsSL` exits 0 for HTTP 200 regardless of bytes received — only HTTP 4xx/5xx trigger non-zero exit. So `gzip -t` was the only failure signal, and users saw "Phase 6a bundle integrity check failed."
+## Root Cause (two-layer problem)
 
-## Permanent Fix (implemented)
-The route now uses a **module-level singleton build** at startup:
+### Layer 1 — stale compiled dist (the real culprit)
+The API server runs from a compiled `dist/index.mjs` (esbuild output). Publishing ships
+whatever `dist/` is in the workspace at publish time. When `dist/index.mjs` is older than
+`src/routes/kojie-hub.ts`, ALL TypeScript changes (installer template, bundle route, etc.)
+are invisible to production. The symptom: script size unchanged after publish.
 
-1. `_buildPiBundle()` — writes tar to `<tmpPath>.tmp`, then atomically `rename`s to `_PI_BUNDLE_CACHE` (workspace root `.pi-bundle-cache.tar.gz`). Includes 1 MB sanity floor.
-2. `_getPiBundle()` — checks if cache exists and is valid → returns immediately. Otherwise deduplicates concurrent requests behind a single `_piBundleBuild` Promise.
-3. **Pre-warm at module load** — if `dist/index.mjs` exists, `_getPiBundle()` is called immediately. Server logs `[pi-bundle] startup warm complete`.
-4. Route handler awaits `_getPiBundle()`, then serves the pre-built file with `Content-Length` set. curl detects truncation as CURLE_PARTIAL_FILE (exit 18).
+**Fix: always run `pnpm --filter @workspace/api-server run build` BEFORE publishing.**
+The dist mtime must be newer than kojie-hub.ts. Verify with:
+```
+stat -c "%y" artifacts/api-server/dist/index.mjs artifacts/api-server/src/routes/kojie-hub.ts
+```
 
-**Why atomic rename matters**: serving from the `.tmp` file while tar is still writing would re-introduce the truncation bug. Only rename after tar exits 0 AND file size ≥ 1 MB.
+### Layer 2 — streaming tar to response (original bug)
+`proc.stdout.pipe(res)` committed HTTP 200 on the first byte. Truncated responses returned
+HTTP 200 — `curl -fsSL` exits 0 — `gzip -t` failed. Phase 6a error.
 
-**Why "finish" before pipe()**: `proc.stdout.pipe(writeStream)` auto-calls `writeStream.end()` when stdout closes. `writeStream "finish"` fires BEFORE `proc "close"`. Registering the listener after pipe() can miss it and hang forever.
+## Permanent Fix
 
-## Cache file location
-`/home/runner/workspace/.pi-bundle-cache.tar.gz` (workspace root, 23,486,782 bytes in current build).
-Pre-built manually with `tar -czf .pi-bundle-cache.tar.gz.tmp ... && mv ... .pi-bundle-cache.tar.gz`.
+### Bundle route (kojie-hub.ts ~line 1410)
+Module-level singleton build + disk cache:
+1. `_buildPiBundle()` — writes tar to `<path>.tmp`, atomic `rename` to `_PI_BUNDLE_CACHE`
+   = `/home/runner/workspace/.pi-bundle-cache.tar.gz`. Includes 1 MB sanity floor.
+2. `_getPiBundle()` — checks cache first (returns immediately if valid). Deduplicates
+   concurrent requests behind one Promise. Resets `_piBundleBuild = null` on failure (retry).
+3. Pre-warm at module load: if `dist/index.mjs` exists, calls `_getPiBundle()` immediately.
+   Server logs `[pi-bundle] startup warm complete`.
+4. Route sets `Content-Length` — curl detects truncation as CURLE_PARTIAL_FILE (exit 18).
 
-## Production note
-Production still runs old code until next deployment. Workaround: use the Replit dev URL for the installer (generates gpBase pointing to dev server). After deploying, production server runs startup warm and serves from cache.
+### Installer script (pi1Script template, ~line 818)
+Phase 6 rewritten with retry loop (MAX_TRIES=3, 10 s between attempts):
+- Downloads to `/tmp/gp-bundle-$$.tar.gz` (temp) — never overwrites good file with partial
+- Checks: curl exit code + file size (> 5 MB) + `gzip -t` — retries on any failure
+- Failure message includes exact curl diagnostic command for manual debugging
 
-## Key files
-- `artifacts/api-server/src/routes/kojie-hub.ts` — `_PI_BUNDLE_CACHE`, `_buildPiBundle()`, `_getPiBundle()`, startup warm block, route handler (~line 1410–1560)
+### Bundle cache pre-build
+After every `dist` rebuild, also rebuild the cache:
+```bash
+tar -czf .pi-bundle-cache.tar.gz.tmp \
+  -C . \
+  --transform 's|^artifacts/api-server/dist|api-server/dist|' \
+  --transform 's|^artifacts/api-server/package.json|api-server/package.json|' \
+  --transform 's|^artifacts/api-server/src/data/training-packs|api-server/src/data/training-packs|' \
+  --transform 's|^artifacts/guardian-qs/dist|web/guardian-qs|' \
+  --transform 's|^artifacts/atombeam-grid/dist|web/atombeam-grid|' \
+  artifacts/api-server/dist artifacts/api-server/package.json \
+  artifacts/api-server/src/data/training-packs \
+  artifacts/guardian-qs/dist artifacts/atombeam-grid/dist
+mv .pi-bundle-cache.tar.gz.tmp .pi-bundle-cache.tar.gz
+```
+Cache is at workspace root. On production startup, if cache is missing it rebuilds automatically.
+
+## Pre-publish checklist
+1. `pnpm --filter @workspace/api-server run build` (rebuilds dist)
+2. Rebuild `.pi-bundle-cache.tar.gz` (optional — auto-rebuilds at startup if missing)
+3. Verify dist mtime is AFTER kojie-hub.ts mtime
+4. Publish
