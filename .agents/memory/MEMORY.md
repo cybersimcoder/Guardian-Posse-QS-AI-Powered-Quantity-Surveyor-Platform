@@ -1,5 +1,6 @@
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
 - [Pi1 dist-bundle route fix](pi1-dist-bundle-fix.md) — stream-before-verify race: pipe stdout directly to res → truncated 200 gzip -t failure; fix = temp file + Content-Length; register "finish" listener BEFORE pipe().
+- [Pi bundle _WORKSPACE_ROOT calculation](pi-bundle-workspace-root.md) — pnpm sets CWD to package dir; process.cwd()+"../.." is correct; testing from shell workspace root is a false diagnostic.
 - [FAM-EVC Evidence Collection Chain](fam-evc-evidence-collection.md) — GP-#1448–#1462; /collect page + SpiderClaw bridge; evcBridge.ts offline queue; next free GP-#1463 (consumed).
 - [FAM-ERB + FAM-EPK + FAM-EPS Evidence Relay Suite](fam-erb-epk-eps-relay-suite.md) — GP-#1463–#1492; relay bridge + sealed packs + posture stream; services/evidenceRelay.ts + evidencePack.ts; next free GP-#1493.
 - [FAM-OIC OTComply Compliance Intelligence Hub](fam-oic-otcomply-intelligence.md) — GP-#1438–#1447; CMMC L2 95.5% dashboard + 110-control registry in ai-governance-evidence; Express mount path-stripping gotcha; next free GP-#1448 (consumed by FAM-EVC).

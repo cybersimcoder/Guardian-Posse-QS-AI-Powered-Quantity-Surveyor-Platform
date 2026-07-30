@@ -1,0 +1,47 @@
+>>> Phase 4 -- PostgreSQL
+  ok  PostgreSQL: psql (PostgreSQL) 17.10 (Debian 17.10-0+deb13u1)
+ALTER ROLE
+  ok  Database guardian_posse_local ready
+
+>>> Phase 5 -- Ollama (local AI)
+  ok  Ollama: ollama version is 0.32.5
+
+>>> Phase 5b -- Pulling llama3.1:8b (~2-5 GB, may take several minutes)
+pulling manifest 
+pulling 667b0c1932bc: 100% ▕██████████████████▏ 4.9 GB                         
+pulling 948af2743fc7: 100% ▕██████████████████▏ 1.5 KB                         
+pulling 0ba8f0e314b4: 100% ▕██████████████████▏  12 KB                         
+pulling 56bb8bd477a5: 100% ▕██████████████████▏   96 B                         
+pulling 455f34728c9b: 100% ▕██████████████████▏  487 B                         
+verifying sha256 digest 
+writing manifest 
+success 
+  ok  Model llama3.1:8b ready
+
+>>> Phase 6 -- Download pre-built GP bundle
+  URL  : https://kojie.works/api-server/api/kojie/pi/dist-bundle
+  File : /tmp/gp-bundle.tar.gz
+  WARN Attempt 1: server returned HTML instead of bundle (content-type: content-)ype: text/html; charset=utf-8
+  WARN   Server may not be published yet or an older build is live.
+  WARN   Snippet: <!DOCTYPE html> <html lang="en">   <head> 
+  WARN Retry 2/5 in 15s...
+  WARN Attempt 2: server returned HTML instead of bundle (content-type: content-)ype: text/html; charset=utf-8
+  WARN   Server may not be published yet or an older build is live.
+  WARN   Snippet: <!DOCTYPE html> <html lang="en">   <head> 
+  WARN Retry 3/5 in 30s...
+  WARN Attempt 3: server returned HTML instead of bundle (content-type: content-)ype: text/html; charset=utf-8
+  WARN   Server may not be published yet or an older build is live.
+  WARN   Snippet: <!DOCTYPE html> <html lang="en">   <head> 
+  WARN Retry 4/5 in 45s...
+  WARN Attempt 4: server returned HTML instead of bundle (content-type: content-)ype: text/html; charset=utf-8
+  WARN   Server may not be published yet or an older build is live.
+  WARN   Snippet: <!DOCTYPE html> <html lang="en">   <head> 
+  WARN Retry 5/5 in 60s...
+  WARN Attempt 5: server returned HTML instead of bundle (content-type: content-)ype: text/html; charset=utf-8
+  WARN   Server may not be published yet or an older build is live.
+  WARN   Snippet: <!DOCTYPE html> <html lang="en">   <head> 
+
+  Diagnostic — run this on your Pi to inspect the raw server response:
+  curl -I -H 'x-api-key: kojie_api_7Rx5AC_1Y1PuDAVTUx1R_65I_m3CwyPgumeJqjj-o7Y' 'https://kojie.works/api-server/api/kojie/pi/dist-bundle'
+
+  FAIL Bundle download failed after 5 attempts. Check the diagnostic abo

@@ -1439,8 +1439,9 @@ echo ""
 //   web/atombeam-grid/                ← Vite static build (included if built)
 
 // NOTE: __dirnameHub is src/routes/ in dev (tsx) and dist/ in compiled prod.
-// To get a stable workspace-root reference in both modes, walk up from CWD
-// (always artifacts/api-server/) rather than from __dirnameHub.
+// pnpm --filter sets CWD to the package dir (artifacts/api-server/) before running
+// the dev/start script, so process.cwd() == artifacts/api-server/ in both dev and
+// prod. Walk up two levels to reach the monorepo workspace root.
 const _WORKSPACE_ROOT  = path.resolve(process.cwd(), "../..");
 const _PI_BUNDLE_CACHE = path.join(_WORKSPACE_ROOT, ".pi-bundle-cache.tar.gz");
 const _PI_BUNDLE_MIN   = 1_000_000; // 1 MB floor — a real bundle is always > 20 MB
