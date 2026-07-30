@@ -369,6 +369,123 @@ else
   fail "T28: Phase 2 ran bundle integrity check"
 fi
 
+# ══════════════════════════════════════════════════════════════════════════════
+# SCENARIO 2 — Bad hash in bundle-sha256.txt
+# Confirms: exit 0 (non-blocking), CERTIFIED_WITH_WARNINGS, assuranceScore present
+# ══════════════════════════════════════════════════════════════════════════════
+echo
+echo "=== Scenario 2: injecting bad hash into bundle-sha256.txt ==="
+echo
+
+TMPDIR_BAD="$(mktemp -d)"
+trap 'rm -rf "$TMPDIR_BAD"' EXIT
+
+GP_OFFLINE_BAD="$TMPDIR_BAD/opt/gp-offline"
+GP_ARC_BAD="$TMPDIR_BAD/var/lib/gp-arc"
+MOCK_BIN_BAD="$TMPDIR_BAD/mockbin"
+
+mkdir -p "$GP_OFFLINE_BAD" "$GP_ARC_BAD" "$MOCK_BIN_BAD"
+
+# .env.offline
+cat > "$GP_OFFLINE_BAD/.env.offline" <<'EOF'
+SESSION_SECRET=arcs-bad-hash-test-secret
+DATABASE_URL="postgresql://localhost:5432/gpdb"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+# Deliberately bad hash — wrong checksum for the .env.offline file
+echo "0000000000000000000000000000000000000000000000000000000000000000  ${GP_OFFLINE_BAD}/.env.offline" \
+  > "$GP_OFFLINE_BAD/bundle-sha256.txt"
+
+# Proof files (so proof score is populated)
+mkdir -p "$GP_OFFLINE_BAD/proofs"
+cat > "$GP_OFFLINE_BAD/proofs/arcs-smt-core.proof.json" <<'EOF'
+{"name":"ARCS SMT arithmetic core","tool":"Z3","status":"PASS","claim":"arithmetic-core-machine-checked-by-SMT","ts":"2026-01-01T00:00:00Z"}
+EOF
+
+# Receipt dirs
+mkdir -p "$GP_OFFLINE_BAD/receipts" "$GP_ARC_BAD/receipts"
+echo '{"receiptId":"ARCEC-CR","gp":"GP-#1496"}' > "$GP_OFFLINE_BAD/receipts/arcec-cr.json"
+
+# Mock system commands (same as Scenario 1)
+for cmd in systemctl pg_isready pgrep nginx; do
+  cat > "$MOCK_BIN_BAD/$cmd" <<'STUB'
+#!/usr/bin/env bash
+exit 0
+STUB
+  chmod +x "$MOCK_BIN_BAD/$cmd"
+done
+
+cat > "$MOCK_BIN_BAD/journalctl" <<'STUB'
+#!/usr/bin/env bash
+printf 'Jul 30 00:00:01 pi guardian-qs[1]: started\n'
+STUB
+chmod +x "$MOCK_BIN_BAD/journalctl"
+
+cat > "$MOCK_BIN_BAD/psql" <<'STUB'
+#!/usr/bin/env bash
+echo "5"
+STUB
+chmod +x "$MOCK_BIN_BAD/psql"
+
+# Run certify-pi-node.sh with the bad hash environment
+RUN_OUTPUT_BAD="$TMPDIR_BAD/certify-output-bad.txt"
+RUN_RC_BAD=0
+
+env \
+  PATH="$MOCK_BIN_BAD:$PATH" \
+  GP_OFFLINE_ROOT="$GP_OFFLINE_BAD" \
+  GP_ARC_ROOT="$GP_ARC_BAD" \
+  CERT_DIR="$GP_ARC_BAD" \
+  THRESHOLD="90" \
+  bash "$CERTIFY_SCRIPT" 2>&1 | tee "$RUN_OUTPUT_BAD" || RUN_RC_BAD=$?
+
+echo
+echo "=== Scenario 2 exited with code $RUN_RC_BAD ==="
+echo
+
+# T29: script must exit 0 even when hashes are wrong
+if [[ $RUN_RC_BAD -eq 0 ]]; then
+  ok "T29: script exits 0 when bundle hash mismatches (non-blocking)"
+else
+  fail "T29: script exits 0 when bundle hash mismatches (non-blocking)"
+  printf '       exit code was: %d\n' "$RUN_RC_BAD" >&2
+fi
+
+# T30: output must contain the hash-mismatch WARN line
+if grep -q "Hash mismatch" "$RUN_OUTPUT_BAD" 2>/dev/null || \
+   grep -q "mismatches found" "$RUN_OUTPUT_BAD" 2>/dev/null; then
+  ok "T30: output contains hash-mismatch warning"
+else
+  fail "T30: output contains hash-mismatch warning"
+fi
+
+# Locate the receipt produced by the bad-hash run
+RECEIPT_FILE_BAD=$(find "$GP_ARC_BAD" -maxdepth 1 -name "arcsd-cr-*.json" | head -1)
+
+if [[ -n "$RECEIPT_FILE_BAD" ]]; then
+  ok "T31: ARCSD-CR receipt produced despite hash mismatch"
+
+  assert_json_valid "T32: receipt is valid JSON (bad-hash run)" "$RECEIPT_FILE_BAD"
+
+  # T33: status must be CERTIFIED_WITH_WARNINGS
+  STATUS_BAD=$(python3 -c "import json; d=json.load(open('$RECEIPT_FILE_BAD')); print(d.get('status',''))" 2>/dev/null \
+               || node -e "const d=JSON.parse(require('fs').readFileSync('$RECEIPT_FILE_BAD','utf8')); console.log(d.status??'')" 2>/dev/null \
+               || echo "")
+  assert_eq "T33: status is CERTIFIED_WITH_WARNINGS on hash mismatch" \
+            "CERTIFIED_WITH_WARNINGS" "$STATUS_BAD"
+
+  # T34: assuranceScore must be present (pipeline ran to completion)
+  assert_json_field_nonempty "T34: assuranceScore present in receipt (pipeline ran to completion)" \
+                             "$RECEIPT_FILE_BAD" "assuranceScore"
+else
+  fail "T31: ARCSD-CR receipt produced despite hash mismatch"
+  for n in T32 T33 T34; do
+    fail "$n: (skipped — no receipt file found)"
+  done
+fi
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo
 printf 'Results: %d passed, %d failed\n' "$PASS" "$FAIL"
