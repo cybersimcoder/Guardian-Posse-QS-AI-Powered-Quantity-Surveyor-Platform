@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ============================================================================
+# ----------------------------------------------------------------------------
 #  ARCS™ smoke test — certify-pi-node.sh end-to-end on a mocked Pi layout
 #  FAM-ARC · GP-#1493–#1502 · Guardian Posse, LLC
 #
@@ -19,7 +19,7 @@
 #    6. status field is CERTIFIED or CERTIFIED_WITH_WARNINGS
 #    7. Assurance case file also produced at GP_ARC_ROOT/assurance-case-*.json
 #    8. arcamSeal field is non-empty (Phase 6 ARCAM seal)
-# ============================================================================
+# ----------------------------------------------------------------------------
 
 set -euo pipefail
 
@@ -484,6 +484,64 @@ else
   for n in T32 T33 T34; do
     fail "$n: (skipped — no receipt file found)"
   done
+fi
+
+# ── 17. Test: offline hub — script completes quickly and receipt still written ─
+#
+# Pick a high-numbered port that has no listener.  A refused TCP connection
+# returns immediately; --connect-timeout 5 --max-time 10 in the script ensures
+# that even a dead-but-open port cannot stall the run indefinitely.
+#
+echo
+echo "=== T35–T38: offline hub (no listener) — non-blocking upload test ==="
+
+DEAD_PORT=$(( (RANDOM % 10000) + 50000 ))
+
+# Fresh cert dir so this run's receipt is unambiguous.
+HUB_ARC="$TMPDIR_ROOT/var/lib/gp-arc-hub-test"
+mkdir -p "$HUB_ARC"
+
+HUB_OUTPUT="$TMPDIR_ROOT/certify-hub-output.txt"
+HUB_RC=0
+
+HUB_START=$SECONDS
+timeout 30 env \
+  PATH="$MOCK_BIN:$PATH" \
+  GP_OFFLINE_ROOT="$GP_OFFLINE" \
+  GP_ARC_ROOT="$HUB_ARC" \
+  CERT_DIR="$HUB_ARC" \
+  THRESHOLD="75" \
+  bash "$CERTIFY_SCRIPT" "--hub-url=http://127.0.0.1:${DEAD_PORT}" \
+  >"$HUB_OUTPUT" 2>&1 || HUB_RC=$?
+HUB_ELAPSED=$(( SECONDS - HUB_START ))
+
+# T35: script must exit 0 (upload failure is non-blocking)
+if [[ $HUB_RC -eq 0 ]]; then
+  ok "T35: script exits 0 when hub is unreachable (upload is non-blocking)"
+else
+  fail "T35: script exits 0 when hub is unreachable (got exit code $HUB_RC)"
+fi
+
+# T36: must complete in < 15 s (connect-timeout 5 + max-time 10 caps the curl)
+if [[ $HUB_ELAPSED -lt 15 ]]; then
+  ok "T36: script completed in ${HUB_ELAPSED}s (< 15 s) with offline hub"
+else
+  fail "T36: script took ${HUB_ELAPSED}s — should complete in < 15 s with offline hub"
+fi
+
+# T37: ARCSD-CR receipt must still be written locally despite upload failure
+HUB_RECEIPT=$(find "$HUB_ARC" -maxdepth 1 -name "arcsd-cr-*.json" | head -1)
+if [[ -n "$HUB_RECEIPT" ]]; then
+  ok "T37: ARCSD-CR receipt written locally even when hub upload failed"
+else
+  fail "T37: ARCSD-CR receipt written locally even when hub upload failed"
+fi
+
+# T38: output must contain the non-blocking warn message
+if grep -q "Upload failed" "$HUB_OUTPUT" 2>/dev/null; then
+  ok "T38: output contains 'Upload failed' warn (non-blocking) message"
+else
+  fail "T38: output contains 'Upload failed' warn (non-blocking) message"
 fi
 
 # ── Summary ───────────────────────────────────────────────────────────────────

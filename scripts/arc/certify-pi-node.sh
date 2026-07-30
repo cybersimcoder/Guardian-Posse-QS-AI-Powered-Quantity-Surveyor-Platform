@@ -330,7 +330,7 @@ sep
 # ── Optional: push receipt to mesh coordinator (ARCMN) ───────────────────────
 if [[ -n "$HUB_URL" ]]; then
   echo -e "\n${BLD}Uploading to mesh coordinator (ARCMN GP-#1495)…${RST}"
-  if curl -sf -X POST "${HUB_URL}/api/arc/node-cert" \
+  if curl -sf --connect-timeout 5 --max-time 10 -X POST "${HUB_URL}/api/arc/node-cert" \
        -H "Content-Type: application/json" \
        -d @"$RECEIPT_FILE" >/dev/null 2>&1; then
     pass "Receipt uploaded to mesh coordinator at ${HUB_URL}"
