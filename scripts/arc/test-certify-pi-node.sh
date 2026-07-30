@@ -544,6 +544,84 @@ else
   fail "T38: output contains 'Upload failed' warn (non-blocking) message"
 fi
 
+# ── 18. Verifier smoke test ───────────────────────────────────────────────────
+# Locate verify-arcsd-receipt.sh alongside this test script.
+VERIFY_SCRIPT="${SCRIPT_DIR}/verify-arcsd-receipt.sh"
+
+if [[ ! -f "$VERIFY_SCRIPT" ]]; then
+  fail "T39: verify-arcsd-receipt.sh exists at $VERIFY_SCRIPT"
+  fail "T40: verifier exits 0 on fresh receipt (skipped — verifier not found)"
+  fail "T41: verifier outputs VERIFICATION RESULT: PASS (skipped)"
+  fail "T42: verifier exits non-zero on tampered receipt (skipped)"
+  fail "T43: verifier outputs FAIL on tampered receipt (skipped)"
+else
+  ok "T39: verify-arcsd-receipt.sh exists at $VERIFY_SCRIPT"
+
+  if [[ -n "$RECEIPT_FILE" ]]; then
+    # T40: verifier exits 0 (PASS) on the freshly-issued receipt
+    VERIFY_OUT="$TMPDIR_ROOT/verify-output.txt"
+    VERIFY_RC=0
+    bash "$VERIFY_SCRIPT" "$RECEIPT_FILE" 2>&1 | tee "$VERIFY_OUT" || VERIFY_RC=$?
+
+    if [[ $VERIFY_RC -eq 0 ]]; then
+      ok "T40: verifier exits 0 on fresh receipt"
+    else
+      fail "T40: verifier exits 0 on fresh receipt (exit code: $VERIFY_RC)"
+    fi
+
+    # T41: verifier output contains "VERIFICATION RESULT: PASS"
+    if grep -q "VERIFICATION RESULT: PASS" "$VERIFY_OUT" 2>/dev/null; then
+      ok "T41: verifier outputs 'VERIFICATION RESULT: PASS'"
+    else
+      fail "T41: verifier outputs 'VERIFICATION RESULT: PASS'"
+      printf '       verifier output:\n' >&2
+      tail -10 "$VERIFY_OUT" >&2 || true
+    fi
+
+    # T42/T43: tamper with arcamSeal and confirm verifier rejects it
+    TAMPERED_RECEIPT="$TMPDIR_ROOT/tampered-arcsd-cr.json"
+    if command -v python3 >/dev/null 2>&1; then
+      python3 - "$RECEIPT_FILE" "$TAMPERED_RECEIPT" <<'PYEOF'
+import json, sys
+d = json.load(open(sys.argv[1]))
+# Flip the last char of the seal to simulate tampering
+seal = d.get("arcamSeal", "")
+if seal:
+    d["arcamSeal"] = seal[:-1] + ("0" if seal[-1] != "0" else "1")
+json.dump(d, open(sys.argv[2], "w"), indent=2)
+PYEOF
+    else
+      node - "$RECEIPT_FILE" "$TAMPERED_RECEIPT" <<'JSEOF'
+const [,, src, dst] = process.argv;
+const d = JSON.parse(require('fs').readFileSync(src,'utf8'));
+const seal = d.arcamSeal ?? '';
+if (seal) d.arcamSeal = seal.slice(0,-1) + (seal.slice(-1) !== '0' ? '0' : '1');
+require('fs').writeFileSync(dst, JSON.stringify(d, null, 2));
+JSEOF
+    fi
+
+    TAMPER_RC=0
+    TAMPER_OUT="$TMPDIR_ROOT/tamper-verify-output.txt"
+    bash "$VERIFY_SCRIPT" "$TAMPERED_RECEIPT" 2>&1 | tee "$TAMPER_OUT" || TAMPER_RC=$?
+
+    if [[ $TAMPER_RC -ne 0 ]]; then
+      ok "T42: verifier exits non-zero on tampered receipt"
+    else
+      fail "T42: verifier exits non-zero on tampered receipt (exit code was 0)"
+    fi
+
+    if grep -q "VERIFICATION RESULT: FAIL" "$TAMPER_OUT" 2>/dev/null; then
+      ok "T43: verifier outputs 'VERIFICATION RESULT: FAIL' on tampered receipt"
+    else
+      fail "T43: verifier outputs 'VERIFICATION RESULT: FAIL' on tampered receipt"
+    fi
+  else
+    for n in T40 T41 T42 T43; do
+      fail "$n: (skipped — no receipt file found)"
+    done
+  fi
+fi
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo
 printf 'Results: %d passed, %d failed\n' "$PASS" "$FAIL"
