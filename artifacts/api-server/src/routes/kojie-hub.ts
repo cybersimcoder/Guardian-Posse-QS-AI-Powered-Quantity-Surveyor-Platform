@@ -835,7 +835,7 @@ echo "  ✓ SFP Guardian Pi installed · NDPRA+NDPCA polling every 15s · 10 CFR
 #  10  FAM-PMN mesh hub (Pi1 receives telemetry from Pi2)
 #
 #  Usage:
-#    curl -fsSL "<hub-url>/api-server/api/kojie/pi/script?target=pi1" | sudo bash
+#    curl -fsSL "<hub-url>/api/kojie/pi/script?target=pi1" | sudo bash
 # ================================================================
 set -euo pipefail
 
@@ -1186,7 +1186,7 @@ echo "[\$(date -u +%H:%M:%SZ)] Mesh hub \$NODE_ID on UDP:\$LISTEN_PORT"
 while true; do
   PKT=\$(timeout 30 nc -u -l -p "\$LISTEN_PORT" 2>/dev/null || echo "")
   [ -n "\$PKT" ] && curl -sf --connect-timeout 3 \
-    -X POST "\$API_BASE/api-server/api/telemetry/ingest" \
+    -X POST "\$API_BASE/api/telemetry/ingest" \
     -H "Content-Type: application/json" \
     -d "\$PKT" >/dev/null 2>&1 || true
 done
@@ -1343,7 +1343,7 @@ while true; do
     --argjson s "$SENSORS" --arg ts "$TIMESTAMP" --arg crta "$CRTA" --arg prev "$PREV_HASH" \
     '{"nodeId":$nid,"role":$role,"epochSeq":$seq,"payload":$s,"timestamp":$ts,"crtaHash":$crta,"prevCrtaHash":$prev}')"
   if curl -sf --connect-timeout 5 --max-time 10 \
-      -X POST "\\\${UPSTREAM_URL}/api-server/api/telemetry/ingest" \
+      -X POST "\\\${UPSTREAM_URL}/api/telemetry/ingest" \
       -H "Content-Type: application/json" -d "$PACKET" >/dev/null 2>&1; then
     PREV_HASH="$CRTA"
     echo "[$(date -u +%H:%M:%S)] epoch=\${EPOCH_SEQ} crta=\${CRTA:0:12}… → Pi1 OK"
