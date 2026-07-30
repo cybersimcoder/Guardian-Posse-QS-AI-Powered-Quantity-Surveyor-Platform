@@ -1468,20 +1468,46 @@ function _buildPiBundle(): Promise<string> {
       reject(new Error("dist/index.mjs not found — build the API server first")); return;
     }
 
-    // Strip workspace:* deps — they are compiled into dist/index.mjs by esbuild.
-    // npm on the Pi does not understand the workspace: protocol and will error.
+    // Produce a package.json that npm (on the Pi) can consume:
+    //   • workspace:* deps  → strip entirely (compiled into dist/index.mjs by esbuild)
+    //   • catalog: deps     → resolve to real semver from pnpm-workspace.yaml catalog
+    // Both protocols are pnpm-only; npm rejects them with EUNSUPPORTEDPROTOCOL.
     try {
+      // Parse the pnpm catalog from pnpm-workspace.yaml (simple line scan — no full YAML parser needed)
+      const catalog: Record<string, string> = {};
+      const wsYaml = fs.readFileSync(path.join(workspaceRoot, "pnpm-workspace.yaml"), "utf8");
+      let inCatalog = false;
+      for (const line of wsYaml.split("\n")) {
+        if (/^catalog\s*:/.test(line)) { inCatalog = true; continue; }
+        if (inCatalog) {
+          if (/^\S/.test(line) && !/^\s/.test(line)) { inCatalog = false; continue; } // new top-level key
+          const m = line.match(/^\s{1,4}'?([^':]+)'?\s*:\s*(.+)/);
+          if (m) catalog[m[1].trim()] = m[2].trim();
+        }
+      }
+
       const rawPkg = JSON.parse(
         fs.readFileSync(path.join(workspaceRoot, "artifacts/api-server/package.json"), "utf8")
       );
-      const stripWorkspace = (deps: Record<string, string> | undefined) => {
+
+      const cleanDeps = (deps: Record<string, string> | undefined) => {
         if (!deps) return deps;
-        return Object.fromEntries(
-          Object.entries(deps).filter(([, v]) => !String(v).startsWith("workspace:"))
-        );
+        const out: Record<string, string> = {};
+        for (const [name, ver] of Object.entries(deps)) {
+          if (String(ver).startsWith("workspace:")) continue;          // compiled in; skip
+          if (String(ver).startsWith("catalog:")) {
+            const resolved = catalog[name];
+            if (resolved) { out[name] = resolved; }
+            // if not in catalog (shouldn't happen), skip rather than ship broken entry
+          } else {
+            out[name] = ver;
+          }
+        }
+        return out;
       };
-      rawPkg.dependencies    = stripWorkspace(rawPkg.dependencies);
-      rawPkg.devDependencies = stripWorkspace(rawPkg.devDependencies);
+
+      rawPkg.dependencies    = cleanDeps(rawPkg.dependencies);
+      rawPkg.devDependencies = cleanDeps(rawPkg.devDependencies);
       fs.writeFileSync(cleanedPkgPath, JSON.stringify(rawPkg, null, 2));
     } catch (e) {
       reject(new Error("Failed to generate cleaned package.json: " + (e as Error).message)); return;
