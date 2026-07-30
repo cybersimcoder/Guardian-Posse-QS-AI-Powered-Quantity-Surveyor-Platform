@@ -50,6 +50,10 @@ function Fail([string]$label) {
     $script:FAIL++
 }
 
+# Abort stub — in the pure-test context Abort throws so tests can catch
+# the error with try/catch.  The real installer calls exit 1 instead.
+function Abort([string]$msg) { throw "ABORT: $msg" }
+
 # Dot-source the shared module — the same file install-windows.ps1 uses.
 # This guarantees test and installer are always testing the same code.
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -168,12 +172,24 @@ if ($urlPipe -notmatch [regex]::Escape("//.//$custom")) {
 # SYNC-MARKER-BEGIN: set-env-var-win (source: install-windows.ps1 Set-EnvVar — keep identical logic)
 function Set-EnvVarInFile([string]$File, [string]$Key, [string]$Value) {
     if (Test-Path $File) {
+        $fileInfo = Get-Item $File
+        if ($fileInfo.IsReadOnly) {
+            Abort ".env.offline is read-only and cannot be updated.`nClear the read-only attribute and re-run:`n  attrib -R `"$File`"`nOr right-click the file → Properties → uncheck 'Read-only'."
+        }
         $content = Get-Content $File -Raw
         if ($content -match "(?m)^$([regex]::Escape($Key))=") {
             $content = $content -replace "(?m)^$([regex]::Escape($Key))=.*", "$Key=$Value"
-            Set-Content -Path $File -Value $content -NoNewline
+            try {
+                Set-Content -Path $File -Value $content -NoNewline -ErrorAction Stop
+            } catch {
+                Abort "Failed to write '$Key' to .env.offline: $_`nCheck file permissions and try again."
+            }
         } else {
-            Add-Content -Path $File -Value "$Key=$Value"
+            try {
+                Add-Content -Path $File -Value "$Key=$Value" -ErrorAction Stop
+            } catch {
+                Abort "Failed to append '$Key' to .env.offline: $_`nCheck file permissions and try again."
+            }
         }
     }
 }
@@ -266,6 +282,93 @@ if ($content2 -match "PORT=3001") {
 }
 
 Remove-Item -Recurse -Force $TmpDir
+
+# ---------------------------------------------------------------------------
+# W-RO1: Set-EnvVar aborts when .env.offline is read-only (existing key)
+#
+# Simulates the hub installer trying to write DATABASE_URL (or any other
+# key it always writes, such as SESSION_SECRET or AI_PROVIDER_DEFAULT) when
+# the user's .env.offline already has that key but the file is read-only.
+#
+# Expected:
+#   • Abort is called  → the function throws (caught here by try/catch)
+#   • The error message contains "read-only"
+#   • The file content is byte-for-byte unchanged
+# ---------------------------------------------------------------------------
+$TmpDirRO = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), [System.IO.Path]::GetRandomFileName())
+New-Item -ItemType Directory -Path $TmpDirRO | Out-Null
+
+$roFile1 = Join-Path $TmpDirRO "env_ro1.offline"
+$roContent1 = "DATABASE_URL=`"postgresql://localhost:5432/guardian_posse_local`"`nSESSION_SECRET=abc123`n"
+Set-Content -Path $roFile1 -Value $roContent1 -NoNewline
+Set-ItemProperty -Path $roFile1 -Name IsReadOnly -Value $true
+
+$abortFired1 = $false
+try {
+    Set-EnvVarInFile -File $roFile1 -Key "DATABASE_URL" -Value "`"postgresql://./guardian_posse_local`""
+} catch {
+    if ("$_" -match "read-only") { $abortFired1 = $true }
+}
+
+if ($abortFired1) {
+    Pass "W-RO1: Set-EnvVar aborts with read-only error when file is read-only (existing key)"
+} else {
+    Fail "W-RO1: Set-EnvVar aborts with read-only error when file is read-only (existing key)"
+}
+
+# Reset read-only so we can read/compare without triggering a second guard
+Set-ItemProperty -Path $roFile1 -Name IsReadOnly -Value $false
+$afterRO1 = Get-Content $roFile1 -Raw
+if ($afterRO1 -eq $roContent1) {
+    Pass "W-RO1: read-only .env.offline is byte-for-byte unchanged after aborted write"
+} else {
+    Fail "W-RO1: read-only .env.offline is byte-for-byte unchanged after aborted write"
+    Write-Host "       expected: $roContent1" -ForegroundColor DarkGray
+    Write-Host "       got:      $afterRO1" -ForegroundColor DarkGray
+}
+
+# ---------------------------------------------------------------------------
+# W-RO2: Set-EnvVar aborts when .env.offline is read-only (new/append key)
+#
+# Simulates the hub installer trying to append a key that does not yet exist
+# (e.g. KOJIE_API_KEY added on first run) when the file is read-only.  This
+# exercises the Add-Content branch, which must also fail fast rather than
+# silently leaving the key unset.
+#
+# Expected:
+#   • Abort is called  → the function throws
+#   • The error message contains "read-only"
+#   • The file content is byte-for-byte unchanged (key was NOT appended)
+# ---------------------------------------------------------------------------
+$roFile2 = Join-Path $TmpDirRO "env_ro2.offline"
+$roContent2 = "AI_PROVIDER_DEFAULT=local`nPORT=8080`n"
+Set-Content -Path $roFile2 -Value $roContent2 -NoNewline
+Set-ItemProperty -Path $roFile2 -Name IsReadOnly -Value $true
+
+$abortFired2 = $false
+try {
+    Set-EnvVarInFile -File $roFile2 -Key "KOJIE_API_KEY" -Value "test-key-value"
+} catch {
+    if ("$_" -match "read-only") { $abortFired2 = $true }
+}
+
+if ($abortFired2) {
+    Pass "W-RO2: Set-EnvVar aborts with read-only error for new key (append path)"
+} else {
+    Fail "W-RO2: Set-EnvVar aborts with read-only error for new key (append path)"
+}
+
+Set-ItemProperty -Path $roFile2 -Name IsReadOnly -Value $false
+$afterRO2 = Get-Content $roFile2 -Raw
+if ($afterRO2 -eq $roContent2) {
+    Pass "W-RO2: read-only .env.offline is byte-for-byte unchanged after aborted append"
+} else {
+    Fail "W-RO2: read-only .env.offline is byte-for-byte unchanged after aborted append"
+    Write-Host "       expected: $roContent2" -ForegroundColor DarkGray
+    Write-Host "       got:      $afterRO2" -ForegroundColor DarkGray
+}
+
+Remove-Item -Recurse -Force $TmpDirRO
 
 # ---------------------------------------------------------------------------
 # Summary
