@@ -1438,11 +1438,20 @@ echo ""
 //   web/guardian-qs/                  ← Vite static build (included if built)
 //   web/atombeam-grid/                ← Vite static build (included if built)
 
-// NOTE: __dirnameHub is src/routes/ in dev (tsx) and dist/ in compiled prod.
-// pnpm --filter sets CWD to the package dir (artifacts/api-server/) before running
-// the dev/start script, so process.cwd() == artifacts/api-server/ in both dev and
-// prod. Walk up two levels to reach the monorepo workspace root.
-const _WORKSPACE_ROOT  = path.resolve(process.cwd(), "../..");
+// NOTE: CWD differs between dev and prod:
+//   dev  — pnpm --filter sets CWD to the package dir (artifacts/api-server/);
+//           walking up two levels reaches the monorepo workspace root.
+//   prod — Replit runs `node artifacts/api-server/dist/index.mjs` from the
+//           workspace root directly; process.cwd() IS already the workspace root.
+// We detect which case we're in by checking whether artifacts/api-server exists
+// as a child of process.cwd() (true in prod) or not (true in dev).
+const _WORKSPACE_ROOT: string = (() => {
+  const cwd = process.cwd();
+  if (fs.existsSync(path.join(cwd, "artifacts", "api-server"))) {
+    return cwd;                          // prod: CWD is already workspace root
+  }
+  return path.resolve(cwd, "../..");     // dev:  CWD is package dir, walk up
+})();
 const _PI_BUNDLE_CACHE = path.join(_WORKSPACE_ROOT, ".pi-bundle-cache.tar.gz");
 const _PI_BUNDLE_MIN   = 1_000_000; // 1 MB floor — a real bundle is always > 20 MB
 let   _piBundleBuild: Promise<string> | null = null;
