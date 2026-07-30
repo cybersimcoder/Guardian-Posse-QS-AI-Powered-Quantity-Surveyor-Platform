@@ -1,8 +1,9 @@
 import { useState, useMemo } from "react";
 import {
   Cpu, Zap, DollarSign, TrendingDown, Server, Activity,
-  BarChart3, CheckCircle, AlertTriangle, Info
+  BarChart3, CheckCircle, AlertTriangle, Info, Download
 } from "lucide-react";
+import { openPrintReport } from "../lib/print-report";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Config {
@@ -364,6 +365,128 @@ export default function PiRoiCalculator() {
   const effB = rB.powerKwh > 0 ? (rA.rawGB / rB.powerKwh).toFixed(1) : "—";
   const effC = rC.powerKwh > 0 ? (rA.rawGB / rC.powerKwh).toFixed(1) : "—";
 
+  function handleDownloadPdf() {
+    const beB = beBvsA ?? "never";
+    const beC = beCvsA ?? "never";
+
+    const configRows = (
+      [
+        { label: "Pi Cluster Only",           r: rA, be: null,  eff: effA },
+        { label: "Silicon Edge Only",          r: rB, be: beB,   eff: effB },
+        { label: "Hybrid (Silicon Hub + Pi)",  r: rC, be: beC,   eff: effC },
+      ] as const
+    ).map(({ label, r, be, eff }) => {
+      const isBest = r.year3TCO === bestTCO;
+      return `
+        <tr style="${isBest ? "background:#e6f9ef" : ""}">
+          <td><strong>${label}</strong>${isBest ? ' <span style="color:#0a7a3d;font-size:9px">[BEST VALUE]</span>' : ""}</td>
+          <td>${fmt$(r.hardwareCost)}</td>
+          <td>${r.nodeCount}</td>
+          <td>${fmt$(r.monthlyPower)}</td>
+          <td>${fmt$(r.monthlyBandwidth)}</td>
+          <td>${fmt$(r.monthlyOps)}</td>
+          <td><strong>${fmt$(r.monthlyTotal)}</strong></td>
+          <td>${fmt$(r.year1TCO)}</td>
+          <td><strong>${fmt$(r.year3TCO)}</strong></td>
+          <td>${fmt$(r.year5TCO)}</td>
+          <td>${be !== null ? be : "—"}</td>
+          <td>${eff} GB/kWh</td>
+        </tr>`;
+    }).join("");
+
+    const body = `
+      <h2>Input Parameters</h2>
+      <div class="grid">
+        <div class="stat"><div class="label">Sensor Clusters</div><div class="value">${clusters}</div></div>
+        <div class="stat"><div class="label">Data Rate / Cluster</div><div class="value">${dataRateMbps.toFixed(1)} Mbps</div></div>
+        <div class="stat"><div class="label">Raw Monthly Data</div><div class="value">${fmtGB(rawGB)}</div></div>
+        <div class="stat"><div class="label">Electricity Rate</div><div class="value">$${electricRate.toFixed(2)}/kWh</div></div>
+        <div class="stat"><div class="label">Bandwidth Cost</div><div class="value">$${bwCostPerGB.toFixed(2)}/GB</div></div>
+        <div class="stat"><div class="label">Ops Labor Rate</div><div class="value">$${opsRate}/hr</div></div>
+        <div class="stat"><div class="label">Pi Model</div><div class="value">${piModel.label}</div></div>
+        <div class="stat"><div class="label">Silicon Model</div><div class="value">${siModel.label}</div></div>
+        <div class="stat"><div class="label">Compression (fixed)</div><div class="value">${Math.round(COMPRESSION_RATIO * 100)}%</div></div>
+      </div>
+
+      <h2>3-Configuration Cost Comparison</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Configuration</th>
+            <th>Hardware (upfront)</th>
+            <th>Nodes</th>
+            <th>Monthly Power</th>
+            <th>Monthly BW</th>
+            <th>Monthly Ops</th>
+            <th>Monthly Total</th>
+            <th>1-yr TCO</th>
+            <th>3-yr TCO</th>
+            <th>5-yr TCO</th>
+            <th>Break-Even vs Pi</th>
+            <th>Efficiency</th>
+          </tr>
+        </thead>
+        <tbody>${configRows}</tbody>
+      </table>
+
+      <h2>Break-Even vs Pi-Only Baseline</h2>
+      <table>
+        <thead><tr><th>Configuration</th><th>Break-Even</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Silicon Edge Only</td>
+            <td>${beB}</td>
+            <td>${beBvsA ? (beBvsA === "Immediate" || beBvsA.includes("month") ? '<span class="pass">Fast payback</span>' : '<span class="warn">Longer payback</span>') : '<span class="fail">Never (Pi cheaper at these settings)</span>'}</td>
+          </tr>
+          <tr>
+            <td>Hybrid (Silicon Hub + Pi)</td>
+            <td>${beC}</td>
+            <td>${beCvsA ? (beCvsA === "Immediate" || beCvsA.includes("month") ? '<span class="pass">Fast payback</span>' : '<span class="warn">Longer payback</span>') : '<span class="fail">Never (Pi cheaper at these settings)</span>'}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Power Efficiency — GB Governed per kWh/month</h2>
+      <div class="grid">
+        <div class="stat"><div class="label">Pi Cluster Only</div><div class="value">${effA} GB/kWh</div><div style="font-size:9px;color:#666">No compression</div></div>
+        <div class="stat"><div class="label">Silicon Edge Only</div><div class="value">${effB} GB/kWh</div><div style="font-size:9px;color:#666">${Math.round(COMPRESSION_RATIO*100)}% compressed</div></div>
+        <div class="stat"><div class="label">Hybrid</div><div class="value">${effC} GB/kWh</div><div style="font-size:9px;color:#666">${Math.round(COMPRESSION_RATIO*100)}% compressed</div></div>
+      </div>
+
+      <h2>Environmental Impact (vs Pi-Only Baseline)</h2>
+      <div class="grid">
+        <div class="stat">
+          <div class="label">Silicon Edge — CO₂ Saved/mo</div>
+          <div class="value pass">${(rA.co2KgPerMonth - rB.co2KgPerMonth).toFixed(1)} kg</div>
+          <div style="font-size:9px;color:#666">${((rA.co2KgPerMonth - rB.co2KgPerMonth)*12).toFixed(0)} kg/year</div>
+        </div>
+        <div class="stat">
+          <div class="label">Bandwidth Saved (compressed)</div>
+          <div class="value">${fmtGB(rA.rawGB - rB.compressedGB)}/mo</div>
+          <div style="font-size:9px;color:#666">${Math.round(COMPRESSION_RATIO*100)}% reduction on the wire</div>
+        </div>
+        <div class="stat">
+          <div class="label">Pi Cluster CO₂/mo</div>
+          <div class="value">${rA.co2KgPerMonth.toFixed(1)} kg</div>
+        </div>
+        <div class="stat">
+          <div class="label">Silicon Edge CO₂/mo</div>
+          <div class="value">${rB.co2KgPerMonth.toFixed(1)} kg</div>
+        </div>
+      </div>
+
+      <p style="font-size:9px;color:#888;margin-top:16px">
+        * Calculations use measured Nucleus + AI Governor compression (82%) on governed telemetry streams.
+        Power efficiency figures use US average grid intensity (0.386 kg CO₂/kWh). Op labor reflects fully-loaded cost.
+        All figures are estimates — actual results depend on sensor data characteristics, workload mix, and local rates.
+      </p>`;
+
+    openPrintReport(
+      "Guardian Posse — Nucleus + AI Governor Deployment ROI Calculator",
+      body,
+    );
+  }
+
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-8">
 
@@ -372,14 +495,25 @@ export default function PiRoiCalculator() {
         <div className="p-3 rounded-xl bg-emerald-900/40 border border-emerald-700/30">
           <BarChart3 className="w-7 h-7 text-emerald-400" />
         </div>
-        <div>
-          <h1 className="text-2xl font-bold text-white">
-            Nucleus + AI Governor — Deployment ROI Calculator
-          </h1>
-          <p className="text-white/50 text-sm mt-0.5">
-            Pi cluster vs. Silicon edge server vs. Hybrid — 3-year total cost of ownership with
-            measured {Math.round(COMPRESSION_RATIO * 100)}% governed-telemetry compression built in.
-          </p>
+        <div className="flex-1">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-white">
+                Nucleus + AI Governor — Deployment ROI Calculator
+              </h1>
+              <p className="text-white/50 text-sm mt-0.5">
+                Pi cluster vs. Silicon edge server vs. Hybrid — 3-year total cost of ownership with
+                measured {Math.round(COMPRESSION_RATIO * 100)}% governed-telemetry compression built in.
+              </p>
+            </div>
+            <button
+              onClick={handleDownloadPdf}
+              className="shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-sm font-semibold transition-colors shadow-lg shadow-emerald-900/30"
+            >
+              <Download className="w-4 h-4" />
+              Download PDF
+            </button>
+          </div>
         </div>
       </div>
 
