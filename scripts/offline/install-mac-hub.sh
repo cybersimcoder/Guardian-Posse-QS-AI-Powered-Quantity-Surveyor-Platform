@@ -278,10 +278,17 @@ fi
 # ── 5. Env file ────────────────────────────────────────────────────────────────
 step "5. Env file (.env.offline)"
 
-# Idempotent set_env_var — identical contract to install.sh
-# SYNC-MARKER-BEGIN: hub-env-set-fn (replicated in test-mac-hub-env.sh — keep identical)
+# Idempotent set_env_var — kept byte-for-byte identical to the env-set-fn region
+# in scripts/offline/install.sh.  A post-merge CI check (scripts/post-merge.sh)
+# compares these two regions and will fail the build if they diverge.
+# Edit BOTH files together; the replicated region is delimited by:
+#   SYNC-MARKER-BEGIN: hub-env-set-fn
+#   SYNC-MARKER-END:   hub-env-set-fn
+# SYNC-MARKER-BEGIN: hub-env-set-fn (mirror of env-set-fn in install.sh; replicated in test-mac-hub-env.sh — keep identical)
 set_env_var() {
   local key="$1" val="$2"
+  # Fail fast with a clear message when the file is not writable so the caller
+  # never sees a silent no-op followed by a misleading "updated" message.
   if [ ! -w "$ENV_FILE" ]; then
     printf 'ERROR: .env.offline is not writable (%s).\n' "$ENV_FILE" >&2
     printf 'Clear the read-only attribute and re-run:\n' >&2

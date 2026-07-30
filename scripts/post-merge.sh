@@ -47,6 +47,47 @@ fi
 echo "sync-check: env-set-fn identical in install.sh and test-install-env.sh — OK"
 
 # ---------------------------------------------------------------------------
+# Sync check: set_env_var in install.sh vs install-mac-hub.sh
+#
+# install-mac-hub.sh contains its own copy of set_env_var delimited by:
+#   # SYNC-MARKER-BEGIN: hub-env-set-fn
+#   # SYNC-MARKER-END:   hub-env-set-fn
+#
+# The canonical source is the env-set-fn region in install.sh.  If a bug is
+# fixed in install.sh (e.g. the Windows line-ending fix) the hub copy must
+# be updated in the same commit.  This check enforces that.
+#
+# The same extractor (_extract_env_set_fn) is reused: it strips SYNC-MARKER
+# delimiter lines, leading whitespace, and comment-only lines so only the
+# executable logic is compared.
+# ---------------------------------------------------------------------------
+_extract_hub_env_set_fn() {
+  # Match "SYNC-MARKER-BEGIN: hub-env-set-fn (" so that the explanatory
+  # comment lines that merely reference the marker name are NOT treated as
+  # range starts.  The real begin marker always ends with "hub-env-set-fn ("
+  # followed by a parenthetical note.
+  sed -n '/SYNC-MARKER-BEGIN: hub-env-set-fn (/,/SYNC-MARKER-END: hub-env-set-fn/p' "$1" \
+    | grep -v 'SYNC-MARKER' \
+    | sed 's/^[[:space:]]*//' \
+    | grep -v '^#'
+}
+if ! diff \
+    <(_extract_env_set_fn scripts/offline/install.sh) \
+    <(_extract_hub_env_set_fn scripts/offline/install-mac-hub.sh) \
+    > /dev/null 2>&1; then
+  echo "" >&2
+  echo "SYNC ERROR: set_env_var in install.sh and install-mac-hub.sh have diverged." >&2
+  echo "  Edit BOTH files together — see the SYNC-MARKER-BEGIN: hub-env-set-fn comments." >&2
+  echo "  Diff (install.sh vs install-mac-hub.sh):" >&2
+  diff \
+    <(_extract_env_set_fn scripts/offline/install.sh) \
+    <(_extract_hub_env_set_fn scripts/offline/install-mac-hub.sh) >&2 || true
+  echo "" >&2
+  exit 1
+fi
+echo "sync-check: hub-env-set-fn identical in install-mac-hub.sh and install.sh — OK"
+
+# ---------------------------------------------------------------------------
 # Sync check: db-port-update block in install.sh vs test-install-env.sh
 #
 # The subsequent-runs DATABASE_URL/PORT guard is delimited by:
