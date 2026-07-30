@@ -66,6 +66,10 @@ args = "proofs-smt"
 task = "workflow.run"
 args = "offline-installer-tests"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "pi-bundle-freshness"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -172,6 +176,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "bash scripts/offline/test-postgres-version.sh && bash scripts/offline/test-install-env.sh && bash scripts/offline/test-install-args.sh && bash scripts/offline/test-install-idempotent.sh && bash scripts/offline/test-peer-auth-warning.sh"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "pi-bundle-freshness"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/check-pi-bundle-freshness.sh"
 
 [workflows.workflow.metadata]
 isValidation = true
