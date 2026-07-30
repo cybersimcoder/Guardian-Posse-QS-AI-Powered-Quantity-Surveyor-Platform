@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ============================================================================
+# ────────────────────────────────────────────────────────────────────────────
 #  ARCS™ — Automated Rapid Certification Suite — Pi Node Certifier
 #  FAM-ARC · GP-#1493–#1502 · Guardian Posse, LLC
 #
@@ -11,7 +11,7 @@
 #    sudo bash certify-pi-node.sh [--hub-url http://PI1:3000] [--threshold 75]
 #
 #  Air-gap safe: all checks run locally. --hub-url optional.
-# ============================================================================
+# ────────────────────────────────────────────────────────────────────────────
 
 set -euo pipefail
 
@@ -28,7 +28,11 @@ sep()  { echo -e "${CYN}──────────────────�
 # ── Args ─────────────────────────────────────────────────────────────────────
 HUB_URL="${HUB_URL:-}"
 THRESHOLD="${THRESHOLD:-75}"
-CERT_DIR="/var/lib/gp-arc"
+# Allow env-based path overrides so test harnesses can redirect to temp dirs
+# without needing root or real Pi hardware.
+GP_OFFLINE_ROOT="${GP_OFFLINE_ROOT:-/opt/gp-offline}"
+GP_ARC_ROOT="${GP_ARC_ROOT:-/var/lib/gp-arc}"
+CERT_DIR="$GP_ARC_ROOT"
 NODE_ID="$(hostname)-$(date +%Y%m%d)"
 
 for arg in "$@"; do
@@ -71,7 +75,7 @@ check "systemd active"           "systemctl is-active --quiet systemd 2>/dev/nul
 check "guardian-qs service"      "systemctl is-active --quiet guardian-qs 2>/dev/null || pgrep -x node >/dev/null 2>&1"
 check "nginx service"            "systemctl is-active --quiet nginx 2>/dev/null"
 check "postgresql service"       "systemctl is-active --quiet postgresql 2>/dev/null || pg_isready -q 2>/dev/null"
-check "gp_token in .env.offline" "grep -q 'SESSION_SECRET' /opt/gp-offline/.env.offline 2>/dev/null"
+check "gp_token in .env.offline" "grep -q 'SESSION_SECRET' ${GP_OFFLINE_ROOT}/.env.offline 2>/dev/null"
 
 # ═══════════════════════════════════════════════════════════════════════════
 # PHASE 2 — ARCEC: Automated Evidence Harvest (GP-#1496)
@@ -80,7 +84,7 @@ echo -e "\n${BLD}Phase 2 · ARCEC — Automated Evidence Harvest${RST}"
 sep
 
 # Binary integrity — hash installed artifacts
-BUNDLE_MANIFEST="/opt/gp-offline/bundle-sha256.txt"
+BUNDLE_MANIFEST="${GP_OFFLINE_ROOT}/bundle-sha256.txt"
 if [[ -f "$BUNDLE_MANIFEST" ]]; then
   info "Verifying artifact hashes against bundle manifest…"
   BAD=0
@@ -104,7 +108,7 @@ if [[ -f "$BUNDLE_MANIFEST" ]]; then
   fi
 else
   warn "Bundle manifest not found at ${BUNDLE_MANIFEST} — skipping integrity check"
-  info "To generate: sha256sum /opt/gp-offline/**/* > ${BUNDLE_MANIFEST}"
+  info "To generate: sha256sum ${GP_OFFLINE_ROOT}/**/* > ${BUNDLE_MANIFEST}"
 fi
 
 # Collect systemd journal evidence
@@ -127,7 +131,7 @@ fi
 echo -e "\n${BLD}Phase 3 · ARCBV — Formal Proof Bridge${RST}"
 sep
 
-PROOF_DIR="/opt/gp-offline/proofs"
+PROOF_DIR="${GP_OFFLINE_ROOT}/proofs"
 PROOFS_FOUND=0
 for proof_file in "${PROOF_DIR}"/*.proof.json; do
   [[ -f "$proof_file" ]] || continue
@@ -153,7 +157,7 @@ fi
 
 # GP Compliance Receipts
 RECEIPT_COUNT=0
-for receipt_dir in "/opt/gp-offline/receipts" "/var/lib/gp-arc/receipts"; do
+for receipt_dir in "${GP_OFFLINE_ROOT}/receipts" "${GP_ARC_ROOT}/receipts"; do
   if [[ -d "$receipt_dir" ]]; then
     COUNT=$(find "$receipt_dir" -name "*.json" | wc -l)
     RECEIPT_COUNT=$((RECEIPT_COUNT + COUNT))
