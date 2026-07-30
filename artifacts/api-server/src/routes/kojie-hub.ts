@@ -1459,6 +1459,8 @@ let   _piBundleBuild: Promise<string> | null = null;
 function _buildPiBundle(): Promise<string> {
   const workspaceRoot = _WORKSPACE_ROOT;
   const tmpPath = _PI_BUNDLE_CACHE + ".tmp";
+  // Cleaned package.json (workspace:* deps stripped) written before tar runs
+  const cleanedPkgPath = path.join(workspaceRoot, ".pi-bundle-package.json");
 
   return new Promise<string>((resolve, reject) => {
     const distIndex = path.join(workspaceRoot, "artifacts/api-server/dist/index.mjs");
@@ -1466,9 +1468,31 @@ function _buildPiBundle(): Promise<string> {
       reject(new Error("dist/index.mjs not found — build the API server first")); return;
     }
 
+    // Strip workspace:* deps — they are compiled into dist/index.mjs by esbuild.
+    // npm on the Pi does not understand the workspace: protocol and will error.
+    try {
+      const rawPkg = JSON.parse(
+        fs.readFileSync(path.join(workspaceRoot, "artifacts/api-server/package.json"), "utf8")
+      );
+      const stripWorkspace = (deps: Record<string, string> | undefined) => {
+        if (!deps) return deps;
+        return Object.fromEntries(
+          Object.entries(deps).filter(([, v]) => !String(v).startsWith("workspace:"))
+        );
+      };
+      rawPkg.dependencies    = stripWorkspace(rawPkg.dependencies);
+      rawPkg.devDependencies = stripWorkspace(rawPkg.devDependencies);
+      fs.writeFileSync(cleanedPkgPath, JSON.stringify(rawPkg, null, 2));
+    } catch (e) {
+      reject(new Error("Failed to generate cleaned package.json: " + (e as Error).message)); return;
+    }
+
+    const cleanup = () => { try { fs.unlinkSync(cleanedPkgPath); } catch { /* ignore */ } };
+
     const required = [
       { src: "artifacts/api-server/dist",                    xform: "s|^artifacts/api-server/dist|api-server/dist|" },
-      { src: "artifacts/api-server/package.json",            xform: "s|^artifacts/api-server/package.json|api-server/package.json|" },
+      // Use cleaned package.json (workspace:* stripped) so `npm install` works on the Pi
+      { src: ".pi-bundle-package.json",                      xform: "s|^\\.pi-bundle-package\\.json|api-server/package.json|" },
       { src: "artifacts/api-server/src/data/training-packs", xform: "s|^artifacts/api-server/src/data/training-packs|api-server/src/data/training-packs|" },
     ];
     const optional = [
@@ -1478,6 +1502,7 @@ function _buildPiBundle(): Promise<string> {
 
     const missingReq = required.filter(e => !fs.existsSync(path.join(workspaceRoot, e.src)));
     if (missingReq.length) {
+      cleanup();
       reject(new Error("required entries missing: " + missingReq.map(e => e.src).join(", "))); return;
     }
 
@@ -1495,10 +1520,12 @@ function _buildPiBundle(): Promise<string> {
 
     proc.stderr.on("data", (d: Buffer) => errLines.push(d.toString().trim()));
     proc.on("error", (e: Error) => {
+      cleanup();
       try { fs.unlinkSync(tmpPath); } catch { /* ignore */ }
       reject(new Error("tar spawn: " + e.message));
     });
     proc.on("close", (code: number | null) => {
+      cleanup();
       if (code !== 0) {
         try { fs.unlinkSync(tmpPath); } catch { /* ignore */ }
         reject(new Error(`tar exit ${code ?? "?"}: ${errLines.join(" ") || "(no stderr)"}`)); return;
