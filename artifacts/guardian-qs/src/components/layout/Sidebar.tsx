@@ -518,7 +518,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Posture Repository",      path: "/spiderclaw-compliance-repo",   icon: ShieldCheck },
         { name: "CMMC L2 Coach",           path: "/spiderclaw-cmmc-l2",        icon: ShieldCheck },
         { name: "Pi Deployment",           path: "/spiderclaw-pi-deploy",      icon: Cpu },
-        { name: "Pi ROI Calculator",       path: "/pi-roi-calculator",         icon: DollarSign },
         { name: "Offline Business Ops",    path: "/spiderclaw-offline-ops",    icon: Cpu },
         { name: "SpiderClaw™ V2",          path: "/spiderclaw-v2",             icon: Globe },
         { name: "VCG Trade Governance",    path: "/vcg-trade-governance",      icon: TrendingUp },

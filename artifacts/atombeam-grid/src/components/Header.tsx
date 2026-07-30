@@ -470,6 +470,7 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'Federal & Defense',
           items: [
             { label: 'ATO ROI Calculator',   href: '/ato-roi-calculator', desc: 'Model manual ATO cost — SSP assembly, 3PAO assessments, POAM management — against chain-native platform cost. Adjust sliders, see live savings and payback period.' },
+            { label: 'Pi vs Edge Server ROI', href: '/guardian-qs/pi-roi-calculator', desc: 'Compare Pi cluster, Silicon edge server, and Hybrid deployments — power savings, bandwidth cost, and 3-year TCO using measured Nucleus + AI Governor compression numbers.' },
           ],
         },
       ],
