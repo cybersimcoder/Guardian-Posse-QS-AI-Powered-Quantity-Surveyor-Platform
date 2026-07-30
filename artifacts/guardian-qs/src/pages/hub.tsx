@@ -9,6 +9,7 @@ import LinacPsaModal from "@/components/LinacPsaModal";
 import { PiGovernanceModal } from "@/components/PiGovernanceModal";
 import { DroneSwarmModal } from "@/components/DroneSwarmModal";
 import { DataCenterModal } from "@/components/DataCenterModal";
+import { DataCenterMeshModal } from "@/components/DataCenterMeshModal";
 import { PiEdgeAIModal } from "@/components/PiEdgeAIModal";
 import { SecureLawInfraModal } from "@/components/SecureLawInfraModal";
 import {
@@ -18,7 +19,7 @@ import {
   ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
   X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive, FileUp,
   GraduationCap, BookOpen, Server, ExternalLink, Database, BrainCircuit,
-  Building2, WifiOff, Satellite, Navigation, Heart, Signal,
+  Building2, WifiOff, Satellite, Navigation, Heart, Signal, TrendingDown,
   Download, Terminal, Copy, Check, ClipboardList, FileCheck2, Boxes,
   ChevronRight, ArrowLeftRight, Webhook,
 } from "lucide-react";
@@ -1348,6 +1349,7 @@ export default function Hub() {
   const [showPiGov, setShowPiGov] = useState(false);
   const [showDroneSwarm, setShowDroneSwarm] = useState(false);
   const [showDataCenter, setShowDataCenter] = useState(false);
+  const [showDcMesh, setShowDcMesh] = useState(false);
   const [showPiEdgeAI, setShowPiEdgeAI] = useState(false);
   const [showSLI, setShowSLI] = useState(false);
   const [installerModalOpen, setInstallerModalOpen] = useState(false);
@@ -2004,6 +2006,47 @@ export default function Hub() {
             <div className="mt-3 flex flex-wrap gap-2">
               {["GP-#1264–#1271 FAM-PCT", "SpiderClaw™ V2", "Nucleus Testbed", "Air-Gap Relay", "Sub-Sea / Sub Ready", "DARPA Edge AI"].map(tag => (
                 <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-primary/8 border border-primary/15 text-primary/80">{tag}</span>
+              ))}
+            </div>
+          </button>
+        </div>
+      </section>
+
+      {/* ── Data Center Mesh Network · 82% Compression · Cost Savings ── */}
+      <section className="border-b border-emerald-500/15 bg-gradient-to-r from-emerald-950/20 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-6">
+          <button
+            onClick={() => setShowDcMesh(true)}
+            className="w-full text-left rounded-xl border border-emerald-500/25 bg-emerald-500/5 hover:bg-emerald-500/10 hover:border-emerald-500/40 transition-all p-5 group"
+          >
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+              <div className="flex items-center gap-3 flex-1">
+                <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                  <Network className="w-4 h-4 text-emerald-400" />
+                </div>
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 mb-0.5">Cost Savings · Nucleus PCM · AI Governer · Up to 16 Pi Nodes</div>
+                  <p className="text-sm text-foreground font-bold">
+                    Data Center Mesh Network —{" "}
+                    <span className="text-emerald-400">82% Compression</span>
+                    {" "}<span className="text-cyan-400">×</span>{" "}
+                    <span className="text-violet-400">AI Governer E2E Governance</span>
+                  </p>
+                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5 max-w-2xl">
+                    One edge device compresses 82% before data enters the mesh. Up to 16 Pi nodes governed
+                    end-to-end by AI Governer — receipted, auditable, tamper-evident. The math on savings is in the modal.
+                  </p>
+                </div>
+              </div>
+              <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold rounded-lg font-mono text-xs uppercase tracking-widest group-hover:bg-emerald-500/25 transition-all whitespace-nowrap">
+                <TrendingDown className="w-4 h-4" />
+                View Savings
+                <ChevronRight className="w-3.5 h-3.5" />
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {["82% Compression · Locked In", "Up to 16 Pi Nodes", "AI Governer · E2E", "Nucleus PCM Edge", "SpiderClaw™ On-Device", "Air-Gap Ready"].map(tag => (
+                <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-emerald-500/8 border border-emerald-500/15 text-emerald-400/80">{tag}</span>
               ))}
             </div>
           </button>
@@ -3554,6 +3597,7 @@ export default function Hub() {
       <DataCenterModal open={showDataCenter} onClose={() => setShowDataCenter(false)} />
       <PiEdgeAIModal open={showPiEdgeAI} onClose={() => setShowPiEdgeAI(false)} />
       <SecureLawInfraModal open={showSLI} onClose={() => setShowSLI(false)} />
+      <DataCenterMeshModal open={showDcMesh} onClose={() => setShowDcMesh(false)} />
 
       {/* ── SpiderClaw Installer modal (admin-only) ── */}
       <AnimatePresence>
