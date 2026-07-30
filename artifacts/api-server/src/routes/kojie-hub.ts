@@ -1407,21 +1407,121 @@ echo ""
 
 // (mesh agent JS lives inside the bash heredoc written to the Pi — not executed here)
 
-// ── GET /api/kojie/pi/dist-bundle — serve pre-built dist tarball ──────────────
-// Builds the bundle into a temp file FIRST, then serves it with Content-Length.
-// This is critical: the old approach piped tar stdout directly to the response,
-// so any mid-transfer interruption (proxy timeout, slow Pi link) produced a
-// truncated 200 response — curl exited 0, gzip -t failed, Phase 6a error.
-// Writing to a temp file first means:
-//   • tar failures return a proper 503 BEFORE any headers are sent
-//   • Content-Length lets curl detect truncation and fail with non-zero exit
+// ── Pi bundle cache — built ONCE at startup, served as a static file ─────────
 //
-// Bundle layout on extraction:
+// ROOT CAUSE of Phase 6a "bundle integrity check failed":
+//   OLD code: proc.stdout.pipe(res) — HTTP 200 committed on first byte.
+//   Any truncation (proxy timeout, slow Pi link, server restart mid-stream)
+//   produces a partial 200 that curl -fsSL cannot detect (exits 0). gzip -t fails.
+//
+// THIS FIX:
+//   1. Build the full bundle to disk ONCE at module load (atomic write via tmp→rename).
+//   2. Concurrent requests share a single build Promise (no duplicate tar processes).
+//   3. Route serves the pre-built file with Content-Length set — curl detects any
+//      truncation as CURLE_PARTIAL_FILE (exit 18) → installer retries cleanly.
+//
+// Bundle layout:
 //   api-server/dist/                  ← esbuild chunks (index.mjs + splits)
 //   api-server/package.json           ← for `npm install --omit=dev` on Pi
 //   api-server/src/data/training-packs/  ← runtime JSONL files
-//   web/guardian-qs/public/           ← Vite static build
-//   web/atombeam-grid/public/         ← Vite static build
+//   web/guardian-qs/                  ← Vite static build (included if built)
+//   web/atombeam-grid/                ← Vite static build (included if built)
+
+const _PI_BUNDLE_CACHE = path.resolve(__dirnameHub, "../../../../.pi-bundle-cache.tar.gz");
+const _PI_BUNDLE_MIN   = 1_000_000; // 1 MB floor — a real bundle is always > 20 MB
+let   _piBundleBuild: Promise<string> | null = null;
+
+function _buildPiBundle(): Promise<string> {
+  const workspaceRoot = path.resolve(__dirnameHub, "../../../..");
+  const tmpPath = _PI_BUNDLE_CACHE + ".tmp";
+
+  return new Promise<string>((resolve, reject) => {
+    const distIndex = path.join(workspaceRoot, "artifacts/api-server/dist/index.mjs");
+    if (!fs.existsSync(distIndex)) {
+      reject(new Error("dist/index.mjs not found — build the API server first")); return;
+    }
+
+    const required = [
+      { src: "artifacts/api-server/dist",                    xform: "s|^artifacts/api-server/dist|api-server/dist|" },
+      { src: "artifacts/api-server/package.json",            xform: "s|^artifacts/api-server/package.json|api-server/package.json|" },
+      { src: "artifacts/api-server/src/data/training-packs", xform: "s|^artifacts/api-server/src/data/training-packs|api-server/src/data/training-packs|" },
+    ];
+    const optional = [
+      { src: "artifacts/guardian-qs/dist",   xform: "s|^artifacts/guardian-qs/dist|web/guardian-qs|" },
+      { src: "artifacts/atombeam-grid/dist", xform: "s|^artifacts/atombeam-grid/dist|web/atombeam-grid|" },
+    ];
+
+    const missingReq = required.filter(e => !fs.existsSync(path.join(workspaceRoot, e.src)));
+    if (missingReq.length) {
+      reject(new Error("required entries missing: " + missingReq.map(e => e.src).join(", "))); return;
+    }
+
+    const active = [...required, ...optional.filter(e => fs.existsSync(path.join(workspaceRoot, e.src)))];
+    const args = [
+      "-czf", tmpPath,
+      "-C",   workspaceRoot,
+      ...active.flatMap(e => ["--transform", e.xform]),
+      ...active.map(e => e.src),
+    ];
+
+    console.log("[pi-bundle] building...");
+    const proc = spawn("tar", args);
+    const errLines: string[] = [];
+
+    proc.stderr.on("data", (d: Buffer) => errLines.push(d.toString().trim()));
+    proc.on("error", (e: Error) => {
+      try { fs.unlinkSync(tmpPath); } catch { /* ignore */ }
+      reject(new Error("tar spawn: " + e.message));
+    });
+    proc.on("close", (code: number | null) => {
+      if (code !== 0) {
+        try { fs.unlinkSync(tmpPath); } catch { /* ignore */ }
+        reject(new Error(`tar exit ${code ?? "?"}: ${errLines.join(" ") || "(no stderr)"}`)); return;
+      }
+      try {
+        const { size } = fs.statSync(tmpPath);
+        if (size < _PI_BUNDLE_MIN) {
+          fs.unlinkSync(tmpPath);
+          reject(new Error(`bundle too small: ${size} bytes — tar may have silently failed`)); return;
+        }
+        fs.renameSync(tmpPath, _PI_BUNDLE_CACHE);
+        console.log(`[pi-bundle] cache ready: ${size.toLocaleString()} bytes → ${_PI_BUNDLE_CACHE}`);
+        resolve(_PI_BUNDLE_CACHE);
+      } catch (statErr) { reject(statErr); }
+    });
+  });
+}
+
+/** Returns a Promise that resolves to the path of a valid cached bundle. */
+function _getPiBundle(): Promise<string> {
+  // Already building? Piggyback on the in-flight build.
+  if (_piBundleBuild) return _piBundleBuild;
+
+  // Valid cache already on disk? Serve immediately — no build needed.
+  try {
+    const { size } = fs.statSync(_PI_BUNDLE_CACHE);
+    if (size >= _PI_BUNDLE_MIN) return Promise.resolve(_PI_BUNDLE_CACHE);
+  } catch { /* not yet built */ }
+
+  // Kick off a new build. Concurrent requests share this single Promise.
+  _piBundleBuild = _buildPiBundle().catch(err => {
+    _piBundleBuild = null; // reset so next request can retry
+    throw err;
+  });
+  return _piBundleBuild;
+}
+
+// ── Pre-warm at module load so the first Pi download is instant ───────────────
+{
+  const _warmDistIdx = path.join(path.resolve(__dirnameHub, "../../../.."), "artifacts/api-server/dist/index.mjs");
+  if (fs.existsSync(_warmDistIdx)) {
+    _getPiBundle()
+      .then(() => console.log("[pi-bundle] startup warm complete"))
+      .catch(e  => console.error("[pi-bundle] startup warm failed:", e));
+  }
+}
+
+// ── GET /api/kojie/pi/dist-bundle ─────────────────────────────────────────────
 router.get("/kojie/pi/dist-bundle", (req: Request, res: Response) => {
   const providedKey =
     (req.headers["x-api-key"] as string | undefined) ||
@@ -1433,131 +1533,33 @@ router.get("/kojie/pi/dist-bundle", (req: Request, res: Response) => {
     return;
   }
 
-  // Workspace root: src/routes/ (dev/tsx) or dist/ (esbuild) → ../../../../
-  const workspaceRoot = path.resolve(__dirnameHub, "../../../..");
+  _getPiBundle()
+    .then(bundlePath => {
+      let size: number;
+      try {
+        size = fs.statSync(bundlePath).size;
+      } catch {
+        // Cache disappeared between build and serve (rare) — reset and ask client to retry
+        _piBundleBuild = null;
+        if (!res.headersSent)
+          res.status(503).json({ error: "Bundle cache missing — retry in 10 s" });
+        return;
+      }
 
-  // Verify dist has been built — 503 before touching the response
-  const distIndex = path.join(workspaceRoot, "artifacts/api-server/dist/index.mjs");
-  if (!fs.existsSync(distIndex)) {
-    res.status(503).json({
-      error: "dist not built — run `pnpm --filter @workspace/api-server run build` first",
+      res.setHeader("Content-Type", "application/gzip");
+      res.setHeader("Content-Disposition", 'attachment; filename="gp-dist-bundle.tar.gz"');
+      res.setHeader("Content-Length", size);
+      res.setHeader("X-Bundle-Size-Bytes", size);
+
+      const rs = fs.createReadStream(bundlePath);
+      rs.pipe(res);
+      rs.on("error", (e: Error) => console.error("[pi-bundle] read error:", e));
+    })
+    .catch(err => {
+      console.error("[pi-bundle]", err);
+      if (!res.headersSent)
+        res.status(503).json({ error: "Bundle unavailable — " + String(err) });
     });
-    return;
-  }
-
-  // Required entries — 503 if any are missing
-  const requiredEntries: Array<{ src: string; transform: string }> = [
-    { src: "artifacts/api-server/dist",                    transform: "s|^artifacts/api-server/dist|api-server/dist|" },
-    { src: "artifacts/api-server/package.json",            transform: "s|^artifacts/api-server/package.json|api-server/package.json|" },
-    { src: "artifacts/api-server/src/data/training-packs", transform: "s|^artifacts/api-server/src/data/training-packs|api-server/src/data/training-packs|" },
-  ];
-  // Optional entries — included only when built
-  const optionalEntries: Array<{ src: string; transform: string }> = [
-    { src: "artifacts/guardian-qs/dist",   transform: "s|^artifacts/guardian-qs/dist|web/guardian-qs|" },
-    { src: "artifacts/atombeam-grid/dist", transform: "s|^artifacts/atombeam-grid/dist|web/atombeam-grid|" },
-  ];
-
-  const missingRequired = requiredEntries.filter(
-    e => !fs.existsSync(path.join(workspaceRoot, e.src))
-  );
-  if (missingRequired.length > 0) {
-    res.status(503).json({
-      error: "required build artifacts missing",
-      missing: missingRequired.map(e => e.src),
-    });
-    return;
-  }
-
-  const activeEntries = [
-    ...requiredEntries,
-    ...optionalEntries.filter(e => fs.existsSync(path.join(workspaceRoot, e.src))),
-  ];
-
-  const entries    = activeEntries.map(e => e.src);
-  const transforms = activeEntries.map(e => e.transform);
-
-  const args = [
-    "-czf", "-",
-    "-C", workspaceRoot,
-    ...transforms.flatMap(t => ["--transform", t]),
-    ...entries,
-  ];
-
-  // ── Write bundle to temp file BEFORE sending any HTTP headers ────────────────
-  // If tar fails, res is still untouched and we can return a clean 503.
-  //
-  // IMPORTANT event-ordering notes:
-  //   proc.stdout.pipe(writeStream) auto-calls writeStream.end() when stdout
-  //   closes.  writeStream "finish" fires BEFORE proc "close" (proc waits for
-  //   all stdio streams including the now-ended stdout).  Therefore we set up
-  //   the "finish" listener FIRST, before calling pipe(), so we never miss it.
-  //
-  //   We use two boolean flags (writeDone, procDone) so that serve() is called
-  //   only once both have fired, regardless of which fires first.
-  const tmpFile = path.join(os.tmpdir(), `gp-dist-bundle-${Date.now()}.tar.gz`);
-  const writeStream = fs.createWriteStream(tmpFile);
-
-  let writeDone   = false;
-  let procDone    = false;
-  let procExitCode: number | null = null;
-  let errored     = false;
-
-  const fail = (msg: string) => {
-    if (errored) return;
-    errored = true;
-    console.error("[dist-bundle]", msg);
-    writeStream.destroy();
-    try { fs.unlinkSync(tmpFile); } catch { /* ignore */ }
-    if (!res.headersSent) res.status(503).json({ error: msg });
-  };
-
-  const serve = () => {
-    if (!writeDone || !procDone || errored) return;   // wait for both
-    if (procExitCode !== null && procExitCode !== 0) {
-      fail(`tar exited with code ${procExitCode}`);
-      return;
-    }
-    let fileSize: number;
-    try { fileSize = fs.statSync(tmpFile).size; }
-    catch (e) { fail("Failed to stat completed bundle"); return; }
-
-    if (fileSize < 1_000_000) {
-      fail(`Bundle too small (${fileSize} bytes) — tar may have silently failed`);
-      return;
-    }
-
-    console.log(`[dist-bundle] bundle ready: ${fileSize} bytes — serving`);
-    res.setHeader("Content-Type", "application/gzip");
-    res.setHeader("Content-Disposition", 'attachment; filename="gp-dist-bundle.tar.gz"');
-    res.setHeader("Content-Length", fileSize);
-    res.setHeader("X-Bundle-Size-Bytes", fileSize);
-
-    const readStream = fs.createReadStream(tmpFile);
-    readStream.pipe(res);
-
-    const cleanup = () => { try { fs.unlinkSync(tmpFile); } catch { /* ignore */ } };
-    res.on("finish", cleanup);
-    res.on("close", cleanup);
-    readStream.on("error", (e: Error) => { console.error("[dist-bundle] read error:", e); cleanup(); });
-  };
-
-  // Register listeners BEFORE pipe() so we never miss an event
-  writeStream.on("finish", () => { writeDone = true; serve(); });
-  writeStream.on("error",  (e: Error) => fail("writeStream error: " + e.message));
-
-  const proc = spawn("tar", args);
-
-  proc.stderr.on("data", (d: Buffer) =>
-    console.error("[dist-bundle] tar stderr:", d.toString().trim())
-  );
-  proc.on("error", (e: Error) => fail("tar spawn error: " + e.message));
-  proc.on("close", (code: number | null) => {
-    procExitCode = code;
-    procDone = true;
-    serve();  // will no-op if writeDone is still false; write "finish" will call it again
-  });
-
-  proc.stdout.pipe(writeStream);  // auto-ends writeStream when stdout closes
 });
 
 // ── GET /api/kojie/training-pack/:domain — serve JSONL training data ──────────
