@@ -266,33 +266,35 @@ output12=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP12" 2>&1)
 echo "$output12" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' for bullet-template violation."
 pass "Guard correctly caught 'AtomBeam' on a bullet-prefixed line inside a template literal."
 
-# ── Test 9: bullet-prefixed line inside a template literal is NOT skipped ─────
-# Ensures the guard does not misclassify rendered content that starts with •
-# (a common block-comment bullet) as a comment when it appears in code.
+# ── Test 13: violation inside verified-legal-ai src/components is caught ───────
+# Confirms the fully-recursive VLA scan reaches the components/ subdirectory,
+# not just pages/ or top-level src files.
 echo ""
-echo "── Test 9: 'AtomBeam' on a bullet-prefixed line in a template literal, expect exit 1 ──"
+echo "── Test 13: inject 'AtomBeam' in verified-legal-ai src/components, expect exit 1 ─────────"
 
-cat > "$SCRATCH" <<'EOF'
-// Synthetic scratch file — brand-guard bullet-in-template-literal regression test
-const DESCRIPTION = `
-  • Powered by AtomBeam codec
-`;
-export default function ScratchBulletViolation() {
-  return <p>{DESCRIPTION}</p>;
-}
-EOF
+TMP13=$(mktemp -d)
+trap "rm -rf '$TMP13'" EXIT
+mkdir -p "$TMP13/components"
+inject_violation "$TMP13/components" "__brand_guard_test_scratch__.tsx"
 
-output9=$(bash "$GUARD" 2>&1) && exit_code9=$? || exit_code9=$?
+output13=$(run_guard_with_override _BRAND_GUARD_VLA_SRC "$TMP13" 2>&1) && ec13=$? || ec13=$?
 
-if [ "$exit_code9" -ne 1 ]; then
-  fail "Expected exit code 1 for bullet-prefixed AtomBeam in template literal, got $exit_code9. Guard did not detect it."
-fi
+[ "$ec13" -ne 1 ] && fail "Expected exit code 1, got $ec13. Guard did not detect violation in verified-legal-ai/components."
+echo "$output13" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output13" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected violation in verified-legal-ai src/components."
 
-if ! echo "$output9" | grep -q "BRAND GUARD FAILED"; then
-  fail "Expected 'BRAND GUARD FAILED' in output for bullet-template violation. Got:\n$output9"
-fi
+# ── Test 14: guard passes once verified-legal-ai/components scratch is removed ─
+echo ""
+echo "── Test 14: after removing the violation, guard must pass ───────────────────────────────"
 
-pass "Guard correctly caught 'AtomBeam' on a bullet-prefixed line inside a template literal."
+rm -rf "$TMP13"
+mkdir -p "$TMP13"
+
+output14=$(run_guard_with_override _BRAND_GUARD_VLA_SRC "$TMP13" 2>&1) && ec14=$? || ec14=$?
+
+[ "$ec14" -ne 0 ] && fail "Guard failed after verified-legal-ai/components scratch removed (exit $ec14)."
+pass "Guard correctly returned exit code 0 on clean verified-legal-ai src."
 
 echo ""
 echo "✅  All brand-guard regression tests passed."
