@@ -10,7 +10,11 @@ import {
   CheckCircle2, Circle, Zap, Lock, Globe, Package, RefreshCw,
   ChevronRight, Layers, Cpu, AlertTriangle, BarChart3, Building2,
   Siren, Brain, Radio, FileText, Download, GitMerge, Network,
+  X, Send, KeyRound, Clock, BadgeCheck,
 } from "lucide-react";
+import { useAuth } from "@/lib/authContext";
+import { isAdminEmail } from "@workspace/admin-emails";
+import { getApiBase } from "@/lib/api";
 
 // ── Bundle-size arithmetic helper ────────────────────────────────────────────
 const BG   = "#070711";
@@ -348,6 +352,60 @@ export default function SovereignSiteComposer() {
 
   const profile = PROFILES.find(p => p.id === activeId) ?? null;
 
+  // ── Download-access gate ─────────────────────────────────────────────────
+  const { userEmail } = useAuth();
+  const isAdmin = isAdminEmail(userEmail ?? "");
+  type AccessStatus = "checking" | "none" | "pending" | "approved";
+  const [accessStatus, setAccessStatus] = useState<AccessStatus>(isAdmin ? "approved" : "checking");
+  const [showRequestModal, setShowRequestModal] = useState(false);
+  const [reqEmail, setReqEmail] = useState(userEmail ?? "");
+  const [reqOrg,   setReqOrg]   = useState("");
+  const [reqReason, setReqReason] = useState("");
+  const [reqSubmitting, setReqSubmitting] = useState(false);
+  const [reqDone, setReqDone] = useState(false);
+
+  // Admins are always approved; for everyone else check the API.
+  useEffect(() => {
+    if (isAdmin) { setAccessStatus("approved"); return; }
+    if (!userEmail) { setAccessStatus("none"); return; }
+    const token = localStorage.getItem("gp_token");
+    fetch(`${getApiBase()}/api/ssc/bundle-access-check`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+      .then(r => r.json())
+      .then((d: { ok: boolean; status?: string }) => {
+        if (d.ok && d.status) setAccessStatus(d.status as AccessStatus);
+        else setAccessStatus("none");
+      })
+      .catch(() => setAccessStatus("none"));
+  }, [userEmail, isAdmin]);
+
+  async function submitAccessRequest() {
+    setReqSubmitting(true);
+    try {
+      const token = localStorage.getItem("gp_token");
+      const r = await fetch(`${getApiBase()}/api/ssc/bundle-access-request`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          email: reqEmail,
+          org: reqOrg,
+          profileId: activeId ?? "",
+          reason: reqReason,
+        }),
+      });
+      const d = await r.json() as { ok: boolean; status?: string };
+      if (d.ok) {
+        setAccessStatus((d.status ?? "pending") as AccessStatus);
+        setReqDone(true);
+      }
+    } catch { /* network error — keep modal open */ }
+    finally { setReqSubmitting(false); }
+  }
+
   return (
     <div style={{ background: BG, minHeight: "100vh", color: "#e2e8f0", fontFamily: "system-ui, sans-serif" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "2rem 1.5rem 4rem" }}>
@@ -663,20 +721,47 @@ export default function SovereignSiteComposer() {
               </div>
             </div>
 
-            {/* Deploy button row */}
+            {/* Deploy button row — gated until admin approves */}
             <div className="border-t px-6 py-4 flex flex-wrap gap-3 items-center" style={{ borderColor: BORDER, background: `${profile.color}07` }}>
-              <button className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm transition-all" style={{ background: profile.color, color: "#000" }}>
-                <Download size={14} />
-                Generate Air-Gap Bundle
-              </button>
-              <button className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all" style={{ borderColor: profile.color + "60", color: profile.color }}>
-                <FileText size={14} />
-                Export Evidence Pack
-              </button>
-              <button className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all" style={{ borderColor: profile.color + "60", color: profile.color }}>
-                <RefreshCw size={14} />
-                VSFUL-CR — Verify Update
-              </button>
+              {accessStatus === "approved" ? (
+                <>
+                  <button className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm transition-all" style={{ background: profile.color, color: "#000" }}>
+                    <Download size={14} />
+                    Generate Air-Gap Bundle
+                  </button>
+                  <button className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all" style={{ borderColor: profile.color + "60", color: profile.color }}>
+                    <FileText size={14} />
+                    Export Evidence Pack
+                  </button>
+                  <button className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all" style={{ borderColor: profile.color + "60", color: profile.color }}>
+                    <RefreshCw size={14} />
+                    VSFUL-CR — Verify Update
+                  </button>
+                </>
+              ) : accessStatus === "pending" ? (
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm border" style={{ borderColor: "#f59e0b60", color: "#f59e0b", background: "#f59e0b0a" }}>
+                    <Clock size={14} />
+                    Request pending admin approval
+                  </div>
+                  <span className="text-xs text-muted-foreground/50">You'll be notified when access is granted.</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-3 flex-wrap">
+                  <button
+                    onClick={() => setShowRequestModal(true)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all hover:opacity-80"
+                    style={{ borderColor: "#8b5cf660", color: "#8b5cf6", background: "#8b5cf60a" }}
+                  >
+                    <KeyRound size={14} />
+                    Request Bundle Access
+                  </button>
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground/50">
+                    <Lock size={11} />
+                    Downloads gated — admin approval required
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -992,6 +1077,129 @@ export default function SovereignSiteComposer() {
         </div>
 
       </div>
+      {/* ── Bundle Access Request Modal ─────────────────────────────────── */}
+      {showRequestModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)" }}
+          onClick={e => { if (e.target === e.currentTarget) setShowRequestModal(false); }}
+        >
+          <div className="w-full max-w-md rounded-2xl border overflow-hidden" style={{ background: "#0a0f1e", borderColor: "#8b5cf660" }}>
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: "#8b5cf620", background: "#8b5cf60a" }}>
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "#8b5cf620", border: "1px solid #8b5cf640" }}>
+                  <KeyRound size={16} style={{ color: "#8b5cf6" }} />
+                </div>
+                <div>
+                  <div className="font-bold text-white text-sm">Request Bundle Access</div>
+                  <div className="text-[11px] font-mono text-violet-400/70">Sovereign Site Composer™ · VSFBP-CR</div>
+                </div>
+              </div>
+              <button onClick={() => setShowRequestModal(false)} className="text-muted-foreground hover:text-white transition-colors">
+                <X size={18} />
+              </button>
+            </div>
+
+            {reqDone ? (
+              /* Success state */
+              <div className="px-6 py-10 text-center">
+                <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: "#22c55e15", border: "1px solid #22c55e40" }}>
+                  <BadgeCheck size={28} style={{ color: "#22c55e" }} />
+                </div>
+                <div className="font-bold text-white text-base mb-2">Request submitted</div>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Your access request has been sent to the Guardian Posse admin. You'll be notified at <span className="text-violet-300">{reqEmail}</span> when it's reviewed.
+                </p>
+                <button
+                  onClick={() => setShowRequestModal(false)}
+                  className="px-6 py-2 rounded-lg font-bold text-sm"
+                  style={{ background: "#8b5cf6", color: "white" }}
+                >
+                  Close
+                </button>
+              </div>
+            ) : (
+              /* Form state */
+              <div className="px-6 py-6 space-y-4">
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Air-gap bundle generation and evidence pack exports require admin approval.
+                  Describe your intended use and we'll review within one business day.
+                </p>
+
+                <div>
+                  <label className="block text-xs font-mono text-muted-foreground/70 mb-1.5">Email address *</label>
+                  <input
+                    type="email"
+                    value={reqEmail}
+                    onChange={e => setReqEmail(e.target.value)}
+                    placeholder="you@yourorg.com"
+                    className="w-full px-3 py-2 rounded-lg text-sm text-white outline-none"
+                    style={{ background: "#ffffff08", border: "1px solid #ffffff15" }}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-mono text-muted-foreground/70 mb-1.5">Organisation</label>
+                  <input
+                    type="text"
+                    value={reqOrg}
+                    onChange={e => setReqOrg(e.target.value)}
+                    placeholder="Your org or agency name"
+                    className="w-full px-3 py-2 rounded-lg text-sm text-white outline-none"
+                    style={{ background: "#ffffff08", border: "1px solid #ffffff15" }}
+                  />
+                </div>
+
+                {activeId && (
+                  <div>
+                    <label className="block text-xs font-mono text-muted-foreground/70 mb-1.5">Requested profile</label>
+                    <div className="px-3 py-2 rounded-lg text-sm font-mono" style={{ background: "#8b5cf610", border: "1px solid #8b5cf630", color: "#a78bfa" }}>
+                      {profile?.name ?? activeId}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-mono text-muted-foreground/70 mb-1.5">Intended use</label>
+                  <textarea
+                    rows={3}
+                    value={reqReason}
+                    onChange={e => setReqReason(e.target.value)}
+                    placeholder="Briefly describe your deployment context and why you need the air-gap bundle…"
+                    className="w-full px-3 py-2 rounded-lg text-sm text-white outline-none resize-none"
+                    style={{ background: "#ffffff08", border: "1px solid #ffffff15" }}
+                  />
+                </div>
+
+                <div className="flex gap-3 pt-1">
+                  <button
+                    onClick={() => setShowRequestModal(false)}
+                    className="flex-1 px-4 py-2.5 rounded-lg text-sm border font-semibold transition-colors"
+                    style={{ borderColor: "#ffffff15", color: "#94a3b8" }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={submitAccessRequest}
+                    disabled={!reqEmail.includes("@") || reqSubmitting}
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all disabled:opacity-50"
+                    style={{ background: "#8b5cf6", color: "white" }}
+                  >
+                    {reqSubmitting ? (
+                      <RefreshCw size={14} className="animate-spin" />
+                    ) : (
+                      <Send size={14} />
+                    )}
+                    {reqSubmitting ? "Submitting…" : "Submit Request"}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

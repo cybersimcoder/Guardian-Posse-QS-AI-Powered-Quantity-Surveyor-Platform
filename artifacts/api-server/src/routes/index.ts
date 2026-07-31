@@ -473,6 +473,11 @@ router.use("/crm", crmRouter);
 router.use(arcRouter);
 router.use(qgxComputePathRouter);
 
+// FAM-VSF — Sovereign Site Composer download-access gate (GP-#1563–#1572)
+// bundle-access-request (public) · bundle-access-check (auth) · approve (admin)
+import sscRouter from "./ssc.js";
+router.use(sscRouter);
+
 // FAM-AIT — AI Transparency & Explainability Chain (GP-#1513–#1522)
 // NIST AI RMF 2.0 · EU AI Act 2024/1689 · ISO/IEC 42001 · IEEE 7001/7003
 router.use(aitRouter);
