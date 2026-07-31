@@ -41,13 +41,14 @@ function getApiBase() {
 }
 
 const TYPE_META: Record<string, { label: string; icon: React.ElementType; color: string }> = {
-  notification:   { label: "Change Notification",       icon: Bell,          color: "text-blue-400" },
-  confirmation:   { label: "Implementation Confirmation", icon: CheckCircle2,  color: "text-emerald-400" },
-  status_update:  { label: "Status Update",              icon: Clock,         color: "text-yellow-400" },
-  formal_notice:  { label: "Formal Notice",              icon: FileText,      color: "text-purple-400" },
-  email:          { label: "Email Record",               icon: Mail,          color: "text-primary" },
-  call:           { label: "Call Record",                icon: Phone,         color: "text-orange-400" },
-  memo:           { label: "Internal Memo",              icon: MessageSquare, color: "text-muted-foreground" },
+  notification:    { label: "Change Notification",       icon: Bell,          color: "text-blue-400" },
+  confirmation:    { label: "Implementation Confirmation", icon: CheckCircle2, color: "text-emerald-400" },
+  status_update:   { label: "Status Update",             icon: Clock,         color: "text-yellow-400" },
+  formal_notice:   { label: "Formal Notice",             icon: FileText,      color: "text-purple-400" },
+  email:           { label: "Email Record",              icon: Mail,          color: "text-primary" },
+  call:            { label: "Call Record",               icon: Phone,         color: "text-orange-400" },
+  memo:            { label: "Internal Memo",             icon: MessageSquare, color: "text-muted-foreground" },
+  meeting_minutes: { label: "Meeting Minutes",           icon: Users,         color: "text-teal-400" },
 };
 
 function fmt(iso: string) { return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }); }

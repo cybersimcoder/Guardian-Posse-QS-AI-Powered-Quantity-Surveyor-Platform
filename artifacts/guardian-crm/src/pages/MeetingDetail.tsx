@@ -3,7 +3,7 @@ import { useParams, Link } from "wouter";
 import {
   ArrowLeft, Video, Calendar, Clock, Users, MapPin, FileText,
   Loader2, AlertCircle, Check, Edit2, Save, X, Upload, Download,
-  ChevronDown, ChevronUp, Lock, Zap,
+  ChevronDown, ChevronUp, Lock, Zap, Sparkles, ExternalLink,
 } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -335,8 +335,124 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
   );
 }
 
-// ── Page ──────────────────────────────────────────────────────────────────────
+function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
+  const [status, setStatus] = useState<"idle" | "generating" | "done" | "error">("idle");
+  const [result, setResult] = useState<{ id: number; referenceNumber: string; subject: string } | null>(null);
+  const [errorMsg, setErrorMsg] = useState("");
 
+  async function generate() {
+    if (!meeting.workOrderId) {
+      setErrorMsg("This meeting is not linked to a Work Order. Link it first to generate formal minutes.");
+      setStatus("error");
+      return;
+    }
+    setStatus("generating");
+    setErrorMsg("");
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/crm/meetings/${meeting.id}/generate-minutes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error((json as { error?: string }).error ?? `HTTP ${res.status}`);
+      }
+      const data = await res.json() as { id: number; referenceNumber: string; subject: string };
+      setResult(data);
+      setStatus("done");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Unknown error");
+      setStatus("error");
+    }
+  }
+
+  return (
+    <div className="border border-border/40 bg-card/10">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border/30">
+        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+          <Sparkles className="w-3.5 h-3.5 text-teal-400" />
+          Formal Meeting Minutes
+        </div>
+        {status === "done" && result && (
+          <a
+            href={`${getApiBase()}/../communication-hub`}
+            className="flex items-center gap-1.5 text-[10px] font-mono text-teal-400 hover:text-teal-300 transition-colors"
+          >
+            <ExternalLink className="w-3 h-3" /> VIEW IN REGISTER
+          </a>
+        )}
+      </div>
+
+      <div className="p-4 space-y-3">
+        {status === "idle" && (
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Generate an AI-drafted formal minutes document from the meeting notes, outcome, and transcript.
+              The document will be saved to the Communication Register with a CRTA receipt.
+            </p>
+            {!meeting.workOrderId && (
+              <div className="flex items-center gap-2 text-[10px] font-mono text-yellow-400 border border-yellow-700/30 bg-yellow-900/10 px-3 py-2">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                Meeting must be linked to a Work Order before minutes can be filed.
+              </div>
+            )}
+            <button
+              onClick={generate}
+              disabled={!meeting.workOrderId}
+              className="flex items-center gap-2 px-4 py-2 bg-teal-900/40 border border-teal-700/50 text-teal-300 text-xs font-mono hover:bg-teal-900/60 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              GENERATE MEETING MINUTES
+            </button>
+          </div>
+        )}
+
+        {status === "generating" && (
+          <div className="flex items-center gap-3 text-sm font-mono text-teal-400 animate-pulse py-2">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            AI is drafting formal minutes… this may take up to 30 seconds
+          </div>
+        )}
+
+        {status === "done" && result && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-mono text-teal-400">
+              <Check className="w-4 h-4" /> Minutes generated and filed in the Communication Register
+            </div>
+            <div className="border border-teal-700/30 bg-teal-900/10 px-4 py-3 space-y-1">
+              <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wide">Document Filed</div>
+              <div className="text-sm font-mono text-foreground/90">{result.subject}</div>
+              <div className="text-[10px] font-mono text-muted-foreground/60">
+                Ref: {result.referenceNumber} · Comm ID: {result.id}
+              </div>
+            </div>
+            <button
+              onClick={() => setStatus("idle")}
+              className="text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+            >
+              Generate again
+            </button>
+          </div>
+        )}
+
+        {status === "error" && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-mono text-red-400">
+              <AlertCircle className="w-4 h-4" /> {errorMsg}
+            </div>
+            <button
+              onClick={() => setStatus("idle")}
+              className="text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+            >
+              Try again
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 export default function MeetingDetail() {
   const params = useParams<{ id: string }>();
   const id = parseInt(params.id ?? "0");
@@ -493,6 +609,11 @@ export default function MeetingDetail() {
       {/* Transcript */}
       <div className="flex-shrink-0">
         <TranscriptSection meeting={meeting} onRefresh={load} />
+      </div>
+
+      {/* Generate Meeting Minutes */}
+      <div className="flex-shrink-0">
+        <MeetingMinutesSection meeting={meeting} />
       </div>
 
       {/* CRTA Footer */}

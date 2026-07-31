@@ -1264,6 +1264,139 @@ Generate the pre-meeting intelligence brief for this contact.`;
   res.json({ ok: true, contact: { id, firstName: contact.firstName, lastName: contact.lastName, company: contact.company, title: contact.title, stage: contact.stage }, brief, crmplReceipt });
 });
 
+// ── Meeting Minutes Generator ─────────────────────────────────────────────────
+
+/** AI-generated formal meeting minutes — saved to crm_communications as meeting_minutes */
+crmRouter.post("/meetings/:id/generate-minutes", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const [row] = await db.select().from(crmMeetings).where(eq(crmMeetings.id, id));
+    if (!row) return res.status(404).json({ error: "Meeting not found" });
+
+    // Load linked contact and work order for context
+    const [contact, workOrder] = await Promise.all([
+      row.contactId
+        ? db.select().from(crmContacts).where(eq(crmContacts.id, row.contactId)).then(r => r[0])
+        : null,
+      row.workOrderId
+        ? db.select().from(crmWorkOrders).where(eq(crmWorkOrders.id, row.workOrderId)).then(r => r[0])
+        : null,
+    ]);
+
+    // Require a work order so there is somewhere to attach the communication
+    if (!row.workOrderId || !workOrder) {
+      return res.status(400).json({
+        error: "Meeting must be linked to a Work Order before generating minutes. Update the meeting record first.",
+      });
+    }
+
+    const systemPrompt = `You are the official Minutes Secretary and HR/CM Documentation Officer for Guardian Posse.
+Your task is to produce formal, post-meeting Minutes in the style of an official HR or configuration-management record.
+
+Requirements:
+- Tone: Formal, professional, precise. Minutes are a legal record — no casual language.
+- Every section must be present even if the source data is sparse; mark absent data as "Not recorded".
+- Structure the document with clearly labelled sections: Meeting Details, Attendees, Agenda Items Covered, Decisions Made, Action Items Assigned, Next Meeting / Follow-Up, and a Record-Keeping Notice.
+- Use past tense throughout — the meeting has already occurred.
+- Action items must be formatted as numbered lines: "1. [Owner] — [Action] — Due: [date or TBD]"
+
+Respond ONLY with valid JSON matching this exact schema:
+{
+  "documentType": "string",
+  "subject": "string (formal subject line, e.g. 'Meeting Minutes — Discovery Call — 2026-07-31')",
+  "body": "string (full formal minutes body — all sections, \\n\\n between sections)",
+  "distributionNote": "string",
+  "recordKeepingNote": "string"
+}`;
+
+    const heldAt = new Date(row.heldAt).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    const transcriptExcerpt = row.transcriptText ? row.transcriptText.slice(0, 2000) : null;
+
+    const userContent = `MEETING RECORD:
+- Title: ${row.title}
+- Type: ${row.meetingType}
+- Date/Time: ${heldAt}
+- Duration: ${row.durationMinutes ? `${row.durationMinutes} minutes` : "Not recorded"}
+- Location: ${row.location ?? "Not recorded"}
+- Attendees: ${row.attendees ?? "Not recorded"}
+- Contact: ${contact ? `${contact.firstName} ${contact.lastName}${contact.title ? `, ${contact.title}` : ""}${contact.company ? `, ${contact.company}` : ""}` : "Not linked"}
+- Work Order: ${workOrder ? `WO-${workOrder.id} — ${workOrder.title}` : "Not linked"}
+- Follow-Up Required: ${row.followUpRequired ? "Yes" : "No"}
+
+MEETING NOTES:
+${row.notes ?? "No notes recorded."}
+
+OUTCOME & NEXT STEPS (as entered):
+${row.outcome ?? "No outcome recorded."}
+${transcriptExcerpt ? `\nTRANSCRIPT EXCERPT (first 2000 chars):\n${transcriptExcerpt}` : ""}
+
+Produce formal Meeting Minutes from the above record.`;
+
+    const openaiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+    const openaiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "";
+    const aiRes = await fetch(`${openaiBase}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user",   content: userContent },
+        ],
+        temperature: 0.2,
+        max_tokens: 1500,
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+
+    const aiJson = (await aiRes.json()) as { choices?: { message?: { content?: string } }[] };
+    const doc = JSON.parse(aiJson.choices?.[0]?.message?.content ?? "{}") as {
+      documentType?: string; subject?: string; body?: string;
+      distributionNote?: string; recordKeepingNote?: string;
+    };
+
+    if (!doc.body) return res.status(502).json({ error: "AI generation failed — no body returned" });
+
+    const fullBody = [
+      doc.body,
+      "\n---\n",
+      `Distribution: ${doc.distributionNote ?? "Contact Representative, Guardian Posse Account Lead, CM Record"}`,
+      `Record: ${doc.recordKeepingNote ?? "These minutes are permanently logged in the Guardian Posse CRM audit chain."}`,
+    ].join("\n");
+
+    const refNum = `GP-MIN-MTG${id}-${Date.now().toString(36).toUpperCase()}`;
+    const { hash } = await mintCrtaReceipt("meeting_minutes.generated", { meetingId: id, workOrderId: row.workOrderId });
+
+    const [saved] = await db.insert(crmCommunications).values({
+      workOrderId: row.workOrderId,
+      contactId: row.contactId ?? null,
+      commType: "meeting_minutes",
+      direction: "outbound",
+      subject: doc.subject ?? `Meeting Minutes — ${row.title} — ${heldAt}`,
+      body: fullBody,
+      documentType: doc.documentType ?? "Formal Meeting Minutes",
+      generatedBy: "ai",
+      sentTo: contact
+        ? `${contact.firstName} ${contact.lastName}` + (contact.email ? ` <${contact.email}>` : "")
+        : null,
+      sentBy: "Guardian Posse CM Office",
+      effectiveDate: new Date(row.heldAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      referenceNumber: refNum,
+      crtaReceiptHash: hash,
+    }).returning();
+
+    await appendAuditLog("meeting_minutes.generated", "communication", saved.id, {
+      meetingId: id, workOrderId: row.workOrderId, subject: saved.subject,
+    });
+
+    res.status(201).json({ ...saved, _generated: true });
+  } catch (err) {
+    console.error("[CRM] generate-minutes error:", err);
+    res.status(502).json({ error: "Failed to generate meeting minutes" });
+  }
+});
+
 // ── Audit Trail ───────────────────────────────────────────────────────────────
 
 crmRouter.get("/audit-trail", async (req, res) => {
