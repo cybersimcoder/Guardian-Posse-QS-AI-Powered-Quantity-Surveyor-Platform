@@ -566,7 +566,12 @@ export default function SovereignSiteComposer() {
                 <span className="text-xs font-bold text-gray-300 uppercase tracking-wider">
                   Air-Gap Bundle — VSFBP-CR Signed Manifest
                 </span>
-                <span className="ml-auto text-xs font-mono" style={{ color: profile.color }}>{profile.bundleSize}</span>
+                <span className="ml-auto text-xs font-mono" style={{ color: profile.color }}>
+                  {computeTierActive
+                    ? `~${(parseFloat(profile.bundleSize.replace(/[^0-9.]/g, "")) + 0.4).toFixed(1)} GB`
+                    : profile.bundleSize}
+                  {computeTierActive && <span className="ml-1 text-gray-500">(+0.4 GB compute tier)</span>}
+                </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                 {profile.bundle.map((item, i) => (
@@ -575,14 +580,30 @@ export default function SovereignSiteComposer() {
                     {item}
                   </div>
                 ))}
+                {computeTierActive && (
+                  <div className="flex items-center gap-2 text-xs font-mono px-3 py-2 rounded-lg transition-all duration-500"
+                    style={{ background: "rgba(139,92,246,0.08)", border: "1px solid #8b5cf660", color: "#8b5cf6" }}>
+                    <CheckCircle2 size={10} style={{ color: "#8b5cf6", flexShrink: 0 }} />
+                    QGXGF-CR compute firmware
+                  </div>
+                )}
               </div>
 
               {/* Receipt chain strip */}
               <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-mono">
                 <span className="text-gray-500">Receipt chain:</span>
-                {["VSFSM-CR", "VSFCR-CR", "VSFRM-CR", "VSFBP-CR", "VSFGF-CR", "VSFSD-CR"].map((r, i, a) => (
+                {(computeTierActive
+                  ? ["VSFSM-CR", "VSFCR-CR", "VSFRM-CR", "VSFBP-CR", "QGXGF-CR", "VSFGF-CR", "VSFSD-CR"]
+                  : ["VSFSM-CR", "VSFCR-CR", "VSFRM-CR", "VSFBP-CR", "VSFGF-CR", "VSFSD-CR"]
+                ).map((r, i, a) => (
                   <span key={r} className="flex items-center gap-1">
-                    <span className="px-2 py-0.5 rounded" style={{ background: `${profile.color}18`, color: profile.color }}>{r}</span>
+                    <span
+                      className="px-2 py-0.5 rounded transition-all duration-300"
+                      style={{
+                        background: r === "QGXGF-CR" ? "rgba(139,92,246,0.18)" : `${profile.color}18`,
+                        color:      r === "QGXGF-CR" ? "#8b5cf6"               : profile.color,
+                      }}
+                    >{r}</span>
                     {i < a.length - 1 && <ChevronRight size={10} style={{ color: "#4b5563" }} />}
                   </span>
                 ))}
