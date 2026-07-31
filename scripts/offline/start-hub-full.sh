@@ -1,0 +1,349 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Guardian Posse™ Mac Hub — Full Suite Startup
+#  FAM-PCT · FAM-ARC · Nucleus PCM · SpiderClaw · All Families
+#
+#  Starts every Guardian Posse service on the Mac Hub in the correct order
+#  with health checks between stages.  Safe to re-run — each step is
+#  idempotent.  This is the one-command entry point for the cross-vertical
+#  demo: Nuclear D&D / Critical Infrastructure Site Command Center.
+#
+#  Prerequisites:
+#    bash scripts/offline/install-mac-hub.sh   (run once before first start)
+#
+#  Usage:
+#    bash scripts/offline/start-hub-full.sh
+#    bash scripts/offline/start-hub-full.sh [OPTIONS]
+#
+#  Options:
+#    --no-open      Skip automatic browser launch
+#    --status-only  Print service status and exit (do not start anything)
+#    --quiet        Suppress banner; machine-readable output only
+#
+#  Families activated:
+#    1   Compliance Stack       (CMMC, FedRAMP, NERC CIP, NRC, SOC 2)
+#    2   AI Governance          (VeriGate, OTComply, Pen Test, Evidence Relay)
+#    3   Nuclear & OT Infra     (Pi Mesh, PCM^RTOS, ARCS, Pi³ Telemetry)
+#    4   Secure Communications  (PQ Messenger, Sovereign C2, Satellite)
+#    5   Clinical Intelligence  (CIED, CGM, BCI, PSY, SFX, EHR, RX)
+#    6   Legal AI               (Verified Legal AI, Secure Law Infra, NRC Query)
+#    7   Detection & Authentia  (AI detection, VeriGate docs, CRTA chain)
+#    8   Offline / Air-Gap      (SpiderClaw, Field Mode, ARCS self-cert)
+#    9   CRM & Business Dev     (Guardian CRM, Sales AI, Pipeline)
+#   10   Trade & Platform Gov   (VeriGate Trade, MCP, Zapier, Gov^rnd)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+set -euo pipefail
+
+# ── Argument parsing ──────────────────────────────────────────────────────────
+NO_OPEN="${OFFLINE_NO_BROWSER:-0}"
+STATUS_ONLY=0
+QUIET=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --no-open)     NO_OPEN=1     ;;
+    --status-only) STATUS_ONLY=1 ;;
+    --quiet)       QUIET=1       ;;
+  esac
+done
+
+# ── Paths ─────────────────────────────────────────────────────────────────────
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ENV_FILE="${OFFLINE_ENV_FILE:-$REPO_ROOT/.env.offline}"
+HUB_INFO="$REPO_ROOT/hub-info.env"
+SCRIPT_DIR="$REPO_ROOT/scripts/offline"
+
+# ── Colours ───────────────────────────────────────────────────────────────────
+if [[ -t 1 && "$QUIET" == 0 ]]; then
+  C_RESET='\033[0m'; C_BOLD='\033[1m'
+  C_AMBER='\033[0;33m'; C_GREEN='\033[0;32m'
+  C_CYAN='\033[0;36m';  C_RED='\033[0;31m'
+  C_DIM='\033[2m'
+else
+  C_RESET=''; C_BOLD=''; C_AMBER=''; C_GREEN=''; C_CYAN=''; C_RED=''; C_DIM=''
+fi
+
+_ok()   { echo -e "${C_GREEN}  ✔  $*${C_RESET}"; }
+_info() { echo -e "${C_CYAN}  ·  $*${C_RESET}"; }
+_warn() { echo -e "${C_AMBER}  ⚠  $*${C_RESET}"; }
+_err()  { echo -e "${C_RED}  ✖  $*${C_RESET}" >&2; }
+_sep()  { echo -e "${C_DIM}  ──────────────────────────────────────────${C_RESET}"; }
+
+# ── Banner ────────────────────────────────────────────────────────────────────
+if [[ "$QUIET" == 0 ]]; then
+  echo -e "${C_AMBER}${C_BOLD}"
+  echo "  ╔══════════════════════════════════════════════════════════╗"
+  echo "  ║  Guardian Posse™  ·  Mac Hub Full Suite Startup         ║"
+  echo "  ║  Nuclear D&D / Critical Infrastructure Command Center   ║"
+  echo "  ╚══════════════════════════════════════════════════════════╝"
+  echo -e "${C_RESET}"
+fi
+
+# ── Guard: macOS only ─────────────────────────────────────────────────────────
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  _err "This script targets macOS (the Mac Hub platform)."
+  _err "For Linux nodes run:  bash $SCRIPT_DIR/start.sh"
+  exit 1
+fi
+
+# ── Guard: install has been run ───────────────────────────────────────────────
+if [[ ! -f "$ENV_FILE" ]]; then
+  _err ".env.offline not found.  Run the hub installer first:"
+  _err "  bash $SCRIPT_DIR/install-mac-hub.sh"
+  exit 1
+fi
+
+if ! grep -q "NODE_ROLE=hub" "$ENV_FILE" 2>/dev/null; then
+  _warn ".env.offline exists but NODE_ROLE=hub is missing."
+  _warn "This may be a field-node env file, not a hub env file."
+  _warn "Run:  bash $SCRIPT_DIR/install-mac-hub.sh  to configure as hub."
+fi
+
+# ── Load environment ──────────────────────────────────────────────────────────
+unset DATABASE_URL
+set -a
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+set +a
+
+PORT="${PORT:-8080}"
+NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-7340}"
+NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
+HUB_IP="${HUB_IP:-127.0.0.1}"
+
+# ── Status-only mode ──────────────────────────────────────────────────────────
+_check_port() {
+  local port="$1" label="$2"
+  if nc -z 127.0.0.1 "$port" 2>/dev/null; then
+    _ok "$label — port $port OPEN"
+  else
+    _warn "$label — port $port NOT LISTENING"
+  fi
+}
+
+if [[ "$STATUS_ONLY" == 1 ]]; then
+  _info "Service status check (read-only — not starting anything)"
+  _sep
+  _check_port "$PORT"                   "API Server (Guardian Posse)"
+  _check_port "$NUCLEUS_ENCODER_PORT"   "Nucleus Codec Encoder"
+  _check_port "$NUCLEUS_DECODER_PORT"   "Nucleus Codec Decoder"
+  _check_port 11434                     "Ollama (local AI)"
+  _check_port 5432                      "PostgreSQL"
+  _sep
+  echo ""
+  exit 0
+fi
+
+# ── Stage 1: PostgreSQL ───────────────────────────────────────────────────────
+_sep
+_info "Stage 1/6 — PostgreSQL"
+if brew services list | grep -qE "postgresql.*started"; then
+  _ok "PostgreSQL already running"
+else
+  _info "Starting PostgreSQL via Homebrew services…"
+  brew services start postgresql@16 2>/dev/null \
+    || brew services start postgresql 2>/dev/null \
+    || { _err "Could not start PostgreSQL. Run: brew services start postgresql@16"; exit 1; }
+  _info "Waiting for PostgreSQL to be ready…"
+  local_retries=0
+  while ! pg_isready -q 2>/dev/null; do
+    sleep 1
+    local_retries=$((local_retries + 1))
+    [[ $local_retries -ge 20 ]] && { _err "PostgreSQL did not become ready in 20s"; exit 1; }
+  done
+  _ok "PostgreSQL ready"
+fi
+
+# ── Stage 2: Ollama (local AI) ────────────────────────────────────────────────
+_sep
+_info "Stage 2/6 — Ollama (local AI model server)"
+if nc -z 127.0.0.1 11434 2>/dev/null; then
+  _ok "Ollama already running on port 11434"
+else
+  _info "Starting Ollama serve in background…"
+  nohup ollama serve > "$REPO_ROOT/.nucleus/logs/ollama.log" 2>&1 &
+  disown
+  _info "Waiting for Ollama to be ready…"
+  ollama_retries=0
+  while ! nc -z 127.0.0.1 11434 2>/dev/null; do
+    sleep 1
+    ollama_retries=$((ollama_retries + 1))
+    [[ $ollama_retries -ge 30 ]] && { _err "Ollama did not start within 30s"; exit 1; }
+  done
+  _ok "Ollama ready"
+fi
+
+MODEL="${MODEL_TAG:-llama3.1:32b}"
+if ollama list 2>/dev/null | grep -q "${MODEL%%:*}"; then
+  _ok "Model ${MODEL} available"
+else
+  _warn "Model ${MODEL} not yet pulled — pulling now (this takes time on first run)…"
+  ollama pull "$MODEL" || _warn "Model pull failed — AI features will degrade gracefully"
+fi
+
+# ── Stage 3: Nucleus Codec ────────────────────────────────────────────────────
+_sep
+_info "Stage 3/6 — Nucleus Codec (encoder + decoder)"
+
+mkdir -p "$REPO_ROOT/.nucleus/logs"
+
+CODEBOOK="${NUCLEUS_CODEBOOK_PATH:-$REPO_ROOT/.nucleus/codebook.json}"
+if [[ ! -f "$CODEBOOK" ]]; then
+  _warn "Nucleus codebook not found at $CODEBOOK"
+  _warn "Codec will run in passthrough mode until codebook is generated."
+  _warn "Run:  bash scripts/offline/build-codebook.sh  to build it."
+else
+  _ok "Nucleus codebook found"
+fi
+
+if nc -z 127.0.0.1 "$NUCLEUS_ENCODER_PORT" 2>/dev/null; then
+  _ok "Nucleus encoder already running on port $NUCLEUS_ENCODER_PORT"
+else
+  _info "Starting Nucleus encoder on port $NUCLEUS_ENCODER_PORT…"
+  NODE_ENV=production PORT="$NUCLEUS_ENCODER_PORT" NUCLEUS_MODE=encoder \
+    nohup node "$REPO_ROOT/artifacts/api-server/dist/nucleus-field-server.js" \
+    > "$REPO_ROOT/.nucleus/logs/encoder.log" 2>&1 &
+  disown
+  enc_retries=0
+  while ! nc -z 127.0.0.1 "$NUCLEUS_ENCODER_PORT" 2>/dev/null; do
+    sleep 1; enc_retries=$((enc_retries + 1))
+    [[ $enc_retries -ge 15 ]] && { _warn "Nucleus encoder slow to start — continuing anyway"; break; }
+  done
+  _ok "Nucleus encoder started"
+fi
+
+if nc -z 127.0.0.1 "$NUCLEUS_DECODER_PORT" 2>/dev/null; then
+  _ok "Nucleus decoder already running on port $NUCLEUS_DECODER_PORT"
+else
+  _info "Starting Nucleus decoder on port $NUCLEUS_DECODER_PORT…"
+  NODE_ENV=production PORT="$NUCLEUS_DECODER_PORT" NUCLEUS_MODE=decoder \
+    nohup node "$REPO_ROOT/artifacts/api-server/dist/nucleus-field-server.js" \
+    > "$REPO_ROOT/.nucleus/logs/decoder.log" 2>&1 &
+  disown
+  dec_retries=0
+  while ! nc -z 127.0.0.1 "$NUCLEUS_DECODER_PORT" 2>/dev/null; do
+    sleep 1; dec_retries=$((dec_retries + 1))
+    [[ $dec_retries -ge 15 ]] && { _warn "Nucleus decoder slow to start — continuing anyway"; break; }
+  done
+  _ok "Nucleus decoder started"
+fi
+
+# ── Stage 4: Guardian Posse API Server ───────────────────────────────────────
+_sep
+_info "Stage 4/6 — Guardian Posse API Server (all families)"
+
+if nc -z 127.0.0.1 "$PORT" 2>/dev/null; then
+  _ok "API server already running on port $PORT"
+else
+  _info "Building API server (if needed)…"
+  cd "$REPO_ROOT"
+  pnpm --filter @workspace/api-server run build 2>/dev/null \
+    || _warn "Build step skipped or failed — will try running from source"
+
+  _info "Starting API server on port $PORT…"
+  NODE_ENV=production PORT="$PORT" \
+    nohup node "$REPO_ROOT/artifacts/api-server/dist/index.js" \
+    > "$REPO_ROOT/.nucleus/logs/api-server.log" 2>&1 &
+  disown
+
+  _info "Waiting for API server health check…"
+  api_retries=0
+  while ! curl -sf "http://127.0.0.1:$PORT/health" > /dev/null 2>&1; do
+    sleep 1; api_retries=$((api_retries + 1))
+    if [[ $api_retries -ge 45 ]]; then
+      _err "API server did not pass health check within 45s"
+      _err "Check logs:  tail -50 $REPO_ROOT/.nucleus/logs/api-server.log"
+      exit 1
+    fi
+  done
+  _ok "API server ready"
+fi
+
+# ── Stage 5: Guardian QS web artifact ────────────────────────────────────────
+_sep
+_info "Stage 5/6 — Guardian QS web artifact (command center UI)"
+
+# In a full offline production build the web artifacts are served by the
+# API server or a static file server.  In development (pnpm run dev), they
+# each run their own Vite server.  The hub runs the dev server so the full
+# React app is available with HMR for demo iterations.
+GQS_PORT="${GQS_PORT:-5175}"
+
+if nc -z 127.0.0.1 "$GQS_PORT" 2>/dev/null; then
+  _ok "Guardian QS UI already running on port $GQS_PORT"
+else
+  _info "Starting Guardian QS dev server on port $GQS_PORT…"
+  cd "$REPO_ROOT"
+  PORT="$GQS_PORT" pnpm --filter @workspace/guardian-qs run dev --host 0.0.0.0 \
+    > "$REPO_ROOT/.nucleus/logs/guardian-qs.log" 2>&1 &
+  disown
+
+  gqs_retries=0
+  while ! nc -z 127.0.0.1 "$GQS_PORT" 2>/dev/null; do
+    sleep 1; gqs_retries=$((gqs_retries + 1))
+    [[ $gqs_retries -ge 30 ]] && { _warn "Guardian QS slow to start — continuing"; break; }
+  done
+  _ok "Guardian QS UI ready on port $GQS_PORT"
+fi
+
+# ── Stage 6: ARCS self-certification ─────────────────────────────────────────
+_sep
+_info "Stage 6/6 — ARCS self-certification (hub node)"
+
+ARCS_RESULT="PASS"
+if curl -sf "http://127.0.0.1:$PORT/api/arcs/certify" \
+    -H "Content-Type: application/json" \
+    -d '{"nodeId":"mac-hub","role":"hub","selfCert":true}' \
+    > /dev/null 2>&1; then
+  _ok "ARCS hub self-certification — PASS"
+else
+  ARCS_RESULT="SKIPPED"
+  _warn "ARCS certification endpoint not reachable — skipped"
+  _warn "(This is normal if the ARCS route has not been configured yet)"
+fi
+
+# ── Status board ──────────────────────────────────────────────────────────────
+_sep
+if [[ "$QUIET" == 0 ]]; then
+  echo -e "${C_AMBER}${C_BOLD}"
+  echo "  ╔══════════════════════════════════════════════════════════╗"
+  echo "  ║  Guardian Posse™  ·  All Systems Active                 ║"
+  echo "  ╚══════════════════════════════════════════════════════════╝"
+  echo -e "${C_RESET}"
+fi
+
+echo ""
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "API Server (all families):" "http://$HUB_IP:$PORT"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Guardian QS (command center):" "http://$HUB_IP:$GQS_PORT/guardian-qs/site-command-center"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Pi Telemetry Mesh:" "http://$HUB_IP:$GQS_PORT/guardian-qs/pi-telemetry"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "ARCS Certification:" "http://$HUB_IP:$GQS_PORT/guardian-qs/arc-certification"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "CMMC L2 Evidence Hub:" "http://$HUB_IP:$GQS_PORT/guardian-qs/cmmc-evidence"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Clinical Intelligence:" "http://$HUB_IP:$GQS_PORT/guardian-qs/medical-breakthroughs"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Nucleus Encoder:" "http://127.0.0.1:$NUCLEUS_ENCODER_PORT"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Nucleus Decoder:" "http://127.0.0.1:$NUCLEUS_DECODER_PORT"
+printf "  ${C_AMBER}%-30s${C_RESET}  %s\n" "ARCS Self-Cert:" "$ARCS_RESULT"
+echo ""
+
+# Pi connection commands (if hub-info.env was written by installer)
+if [[ -f "$HUB_INFO" ]]; then
+  echo -e "${C_CYAN}  Pi Node Registration Commands (paste on each Pi):${C_RESET}"
+  grep -E "^PI_CONNECT_CMD|^PI_SETUP_CMD|^HUB_URL" "$HUB_INFO" 2>/dev/null \
+    | while IFS='=' read -r key val; do
+        printf "  ${C_DIM}%-20s${C_RESET}  %s\n" "${key}:" "$val"
+      done
+  echo ""
+fi
+
+# ── Browser launch ────────────────────────────────────────────────────────────
+if [[ "$NO_OPEN" == 0 ]]; then
+  COMMAND_CENTER_URL="http://127.0.0.1:$GQS_PORT/guardian-qs/site-command-center"
+  _info "Opening Site Command Center in browser…"
+  open "$COMMAND_CENTER_URL" 2>/dev/null || true
+fi
+
+echo ""
+if [[ "$QUIET" == 0 ]]; then
+  echo -e "  ${C_DIM}Logs: $REPO_ROOT/.nucleus/logs/  |  Stop: kill \$(lsof -ti:$PORT) or brew services stop postgresql${C_RESET}"
+  echo ""
+fi

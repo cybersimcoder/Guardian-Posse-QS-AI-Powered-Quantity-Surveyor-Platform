@@ -12,7 +12,7 @@ import {
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
-  GitMerge, Package, Radio, Swords, Navigation, Heart, Globe,
+  GitMerge, Package, Radio, Swords, Navigation, Heart, Globe, Crosshair,
   Star, Pill, EyeOff,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
@@ -387,6 +387,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       label: "⌘ Kojie Command",
       color: "amber" as GroupColor,
       items: [
+        { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
         { name: "PCM Testbed",            path: "/guardianposse-grid/pcm-testbed", icon: FlaskConical },
         { name: "SpiderClaw V2",          path: "/spiderclaw-v2",              icon: Shield },

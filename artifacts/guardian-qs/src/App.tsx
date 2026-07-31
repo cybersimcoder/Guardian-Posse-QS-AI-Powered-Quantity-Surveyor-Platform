@@ -13,6 +13,7 @@ import { logNav, getApiBase, apiHeaders } from "@/lib/api";
 import { isAdminEmail } from "@workspace/admin-emails";
 import NotFound from "@/pages/not-found";
 import NuclearHubPreview from "@/pages/NuclearHubPreview";
+import SiteCommandCenter from "@/pages/SiteCommandCenter";
 
 import Dashboard from "@/pages/dashboard";
 import Hub from "@/pages/hub";
@@ -603,6 +604,7 @@ function GatedRouter() {
             <Route path="/attest/:receiptId" component={AttestationPage} />
             <Route path="/arc-certification" component={ArcCertification} />
             <Route path="/sovereign-visibility" component={SovereignVisibility} />
+            <Route path="/site-command-center" component={SiteCommandCenter} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>
