@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, XCircle, RefreshCw, ExternalLink } from "lucide-react";
-import { getApiBase, apiHeaders } from "@/lib/api";
-import { RecruitingNav } from "@/components/RecruitingNav";
 
-const API_BASE = getApiBase();
+function getApiBase() {
+  return (import.meta.env.VITE_API_BASE as string) ?? "";
+}
+function apiHeaders(): Record<string, string> {
+  return { "Content-Type": "application/json" };
+}
 
 type Job = {
   id: number;
@@ -34,6 +37,8 @@ export default function RecruitingModeration() {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const API_BASE = getApiBase();
+
   const reload = async (f: Filter = filter) => {
     setLoading(true);
     setError(null);
@@ -41,7 +46,7 @@ export default function RecruitingModeration() {
       const r = await fetch(`${API_BASE}/api/recruiting/jobs?moderation=${f}`, { headers: apiHeaders() });
       if (!r.ok) {
         const body = await r.json().catch(() => ({}));
-        throw new Error(body.error || `HTTP ${r.status}`);
+        throw new Error((body as any).error || `HTTP ${r.status}`);
       }
       const d = await r.json();
       setJobs(Array.isArray(d) ? d : []);
@@ -68,7 +73,7 @@ export default function RecruitingModeration() {
       });
       if (!r.ok) {
         const b = await r.json().catch(() => ({}));
-        throw new Error(b.error || `HTTP ${r.status}`);
+        throw new Error((b as any).error || `HTTP ${r.status}`);
       }
       await reload(filter);
     } catch (e: any) {
@@ -79,25 +84,26 @@ export default function RecruitingModeration() {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-5xl mx-auto">
-      <RecruitingNav current="moderation" />
-      <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
+    <div className="max-w-5xl mx-auto space-y-6">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <div className="text-[11px] tracking-[0.18em] text-amber-400/90 font-mono">RECRUITING & TALENT</div>
-          <h1 className="text-2xl font-semibold text-foreground">Job posting moderation</h1>
+          <div className="text-[11px] tracking-[0.18em] text-amber-400/90 font-mono mb-1">RECRUITING &amp; TALENT</div>
+          <h1 className="text-2xl font-bold text-foreground">Job Posting Moderation</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Approve or reject postings submitted from the public Kojie.works recruiting tool. Only approved postings show on the public job board.
+            Approve or reject postings submitted from the public Kojie.works recruiting tool.
+            Only approved postings show on the public job board.
           </p>
         </div>
         <button
           onClick={() => reload(filter)}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/60 text-sm hover:bg-white/5"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/60 text-sm hover:bg-white/5 transition-colors"
         >
           <RefreshCw className="w-3.5 h-3.5" /> Refresh
         </button>
       </div>
 
-      <div className="flex gap-2 mb-4 flex-wrap">
+      {/* Filter tabs */}
+      <div className="flex gap-2 flex-wrap">
         {(["pending", "approved", "rejected", "all"] as Filter[]).map((f) => (
           <button
             key={f}
@@ -114,7 +120,7 @@ export default function RecruitingModeration() {
       </div>
 
       {error && (
-        <div className="mb-4 p-3 rounded-lg border border-red-500/30 bg-red-500/5 text-sm text-red-300">
+        <div className="p-3 rounded-lg border border-red-500/30 bg-red-500/5 text-sm text-red-300">
           {error === "admin_required"
             ? "You need to be signed in as an admin to use this page."
             : error}
@@ -180,7 +186,7 @@ export default function RecruitingModeration() {
                     <button
                       onClick={() => decide(j, "approved")}
                       disabled={busyId === j.id}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/25 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/25 disabled:opacity-50 transition-colors"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" /> Approve
                     </button>
@@ -189,7 +195,7 @@ export default function RecruitingModeration() {
                     <button
                       onClick={() => decide(j, "rejected")}
                       disabled={busyId === j.id}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 text-red-300 border border-red-400/40 hover:bg-red-500/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 text-red-300 border border-red-400/40 hover:bg-red-500/20 disabled:opacity-50 transition-colors"
                     >
                       <XCircle className="w-3.5 h-3.5" /> Reject
                     </button>

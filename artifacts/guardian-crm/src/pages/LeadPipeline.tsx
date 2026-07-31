@@ -3,9 +3,13 @@ import { useState, useEffect, useMemo } from "react";
 import { Mail, Building2, MessageSquare, Globe, Calendar, Download, TrendingUp, DollarSign, Target, Trophy } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { getApiBase } from "@/lib/api";
+
+function getApiBase() {
+  return (import.meta.env.VITE_API_BASE as string) ?? "";
+}
 
 const API_BASE = getApiBase();
+const ADMIN_KEY = "collinsfederalservices";
 
 type Lead = {
   id: number;
@@ -22,11 +26,11 @@ type PipelineEntry = { stage: Stage; contractValue: number };
 type PipelineState = Record<number, PipelineEntry>;
 
 const STAGE_META: Record<Stage, { label: string; cls: string }> = {
-  new:      { label: "New Lead",          cls: "bg-slate-700 text-slate-300 border-slate-600" },
-  qualified:{ label: "Qualified",         cls: "bg-blue-500/20 text-blue-300 border-blue-500/30" },
-  proposal: { label: "Proposal Sent",     cls: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30" },
-  won:      { label: "Won",               cls: "bg-green-500/20 text-green-300 border-green-500/30" },
-  lost:     { label: "Lost",              cls: "bg-red-500/20 text-red-300 border-red-500/30" },
+  new:      { label: "New Lead",      cls: "bg-slate-700 text-slate-300 border-slate-600" },
+  qualified:{ label: "Qualified",     cls: "bg-blue-500/20 text-blue-300 border-blue-500/30" },
+  proposal: { label: "Proposal Sent", cls: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30" },
+  won:      { label: "Won",           cls: "bg-green-500/20 text-green-300 border-green-500/30" },
+  lost:     { label: "Lost",          cls: "bg-red-500/20 text-red-300 border-red-500/30" },
 };
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -48,17 +52,14 @@ const SOURCE_COLORS: Record<string, string> = {
 };
 
 const LS_KEY = "gqs-bd-pipeline";
-const ADMIN_KEY = "collinsfederalservices";
 
 function loadPipeline(): PipelineState {
   try { return JSON.parse(localStorage.getItem(LS_KEY) ?? "{}"); }
   catch { return {}; }
 }
-
 function savePipeline(p: PipelineState) {
   localStorage.setItem(LS_KEY, JSON.stringify(p));
 }
-
 function fmtVal(n: number) {
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(2)}M`;
   if (n >= 1_000)     return `$${(n / 1_000).toFixed(0)}K`;
@@ -84,7 +85,7 @@ function exportCsv(leads: Lead[], pipeline: PipelineState) {
   URL.revokeObjectURL(url);
 }
 
-export default function Leads() {
+export default function LeadPipeline() {
   const { data: leads = [], isLoading, isError } = useQuery<Lead[]>({
     queryKey: ["/api/leads"],
     queryFn: async () => {
@@ -95,7 +96,6 @@ export default function Leads() {
   });
 
   const [pipeline, setPipeline] = useState<PipelineState>(loadPipeline);
-
   useEffect(() => { savePipeline(pipeline); }, [pipeline]);
 
   function setStage(id: number, stage: Stage) {
@@ -105,13 +105,11 @@ export default function Leads() {
     setPipeline(p => ({ ...p, [id]: { ...p[id], contractValue: val, stage: p[id]?.stage ?? "new" } }));
   }
 
-  // ── Pipeline Analytics ─────────────────────────────────────────────────────
   const analytics = useMemo(() => {
     const entries = leads.map(l => ({ lead: l, p: pipeline[l.id] ?? { stage: "new" as Stage, contractValue: 0 } }));
     const won    = entries.filter(e => e.p.stage === "won");
     const lost   = entries.filter(e => e.p.stage === "lost");
     const active = entries.filter(e => e.p.stage !== "lost");
-
     const wonRevenue      = won.reduce((s, e) => s + e.p.contractValue, 0);
     const pipelineValue   = active.reduce((s, e) => s + e.p.contractValue, 0);
     const winCount        = won.length;
@@ -122,8 +120,6 @@ export default function Leads() {
     const lostVal         = lost.reduce((s, e) => s + e.p.contractValue, 0);
     const winValueRatePct = (wonVal + lostVal) > 0 ? (wonVal / (wonVal + lostVal)) * 100 : null;
     const avgDealSize     = winCount > 0 ? wonRevenue / winCount : null;
-
-    // Source ROI: won revenue by source
     const bySource: Record<string, { total: number; won: number; wonRevenue: number; winRate: number | null }> = {};
     for (const e of entries) {
       const src = e.lead.source;
@@ -136,35 +132,28 @@ export default function Leads() {
       const decided = s.won + (entries.filter(e => e.lead.source === src && e.p.stage === "lost").length);
       s.winRate = decided > 0 ? (s.won / decided) * 100 : null;
     }
-
     return { wonRevenue, pipelineValue, winCount, lostCount, decidedCount, winRatePct, winValueRatePct, avgDealSize, bySource };
   }, [leads, pipeline]);
 
-  // Persist pipeline analytics to localStorage → Program Dashboard reads without admin API key
   useEffect(() => {
     if (leads.length === 0) return;
     try {
       localStorage.setItem("gqs-bd-analytics", JSON.stringify({
-        pipelineValue:    analytics.pipelineValue,
-        wonRevenue:       analytics.wonRevenue,
-        winRatePct:       analytics.winRatePct,
-        winValueRatePct:  analytics.winValueRatePct,
-        avgDealSize:      analytics.avgDealSize,
-        winCount:         analytics.winCount,
-        lostCount:        analytics.lostCount,
-        decidedCount:     analytics.decidedCount,
-        totalLeads:       leads.length,
-        updatedAt:        new Date().toISOString(),
+        pipelineValue: analytics.pipelineValue, wonRevenue: analytics.wonRevenue,
+        winRatePct: analytics.winRatePct, winValueRatePct: analytics.winValueRatePct,
+        avgDealSize: analytics.avgDealSize, winCount: analytics.winCount,
+        lostCount: analytics.lostCount, decidedCount: analytics.decidedCount,
+        totalLeads: leads.length, updatedAt: new Date().toISOString(),
       }));
     } catch { /* localStorage unavailable */ }
   }, [analytics, leads.length]);
 
   return (
-    <div className="p-6 md:p-10 space-y-8 max-w-7xl mx-auto">
+    <div className="space-y-8 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-display font-black text-foreground tracking-wide">
+          <h1 className="text-2xl font-bold text-foreground tracking-wide">
             Business Development <span className="text-primary">Pipeline</span>
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -181,7 +170,7 @@ export default function Leads() {
         )}
       </div>
 
-      {/* ── Win Rate & Pipeline KPIs ── */}
+      {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className={analytics.winRatePct != null
           ? analytics.winRatePct >= 50 ? "bg-green-500/5 border-green-500/20" : "bg-yellow-500/5 border-yellow-500/20"
@@ -191,25 +180,20 @@ export default function Leads() {
               <Trophy className="w-4 h-4 text-primary" />
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Win Rate</p>
             </div>
-            <p className={`text-3xl font-display font-black ${
-              analytics.winRatePct == null ? "text-muted-foreground"
-              : analytics.winRatePct >= 50 ? "text-green-400" : "text-yellow-400"
-            }`}>
+            <p className={`text-3xl font-bold ${analytics.winRatePct == null ? "text-muted-foreground" : analytics.winRatePct >= 50 ? "text-green-400" : "text-yellow-400"}`}>
               {analytics.winRatePct != null ? analytics.winRatePct.toFixed(0) + "%" : "—"}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">{analytics.winCount}W / {analytics.lostCount}L of {analytics.decidedCount} decided</p>
           </CardContent>
         </Card>
 
-        <Card className={analytics.winValueRatePct != null
-          ? analytics.winValueRatePct >= 50 ? "bg-green-500/5 border-green-500/20" : ""
-          : ""}>
+        <Card>
           <CardContent className="pt-5 pb-4">
             <div className="flex items-center gap-2 mb-1">
               <DollarSign className="w-4 h-4 text-cyan-400" />
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Win Rate ($)</p>
             </div>
-            <p className="text-3xl font-display font-black text-cyan-400">
+            <p className="text-3xl font-bold text-cyan-400">
               {analytics.winValueRatePct != null ? analytics.winValueRatePct.toFixed(0) + "%" : "—"}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">Won value ÷ decided value</p>
@@ -222,7 +206,7 @@ export default function Leads() {
               <TrendingUp className="w-4 h-4 text-green-400" />
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Won Revenue</p>
             </div>
-            <p className="text-3xl font-display font-black text-green-400">
+            <p className="text-3xl font-bold text-green-400">
               {analytics.wonRevenue > 0 ? fmtVal(analytics.wonRevenue) : "—"}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">Avg deal: {analytics.avgDealSize ? fmtVal(analytics.avgDealSize) : "—"}</p>
@@ -235,7 +219,7 @@ export default function Leads() {
               <Target className="w-4 h-4 text-yellow-400" />
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Active Pipeline</p>
             </div>
-            <p className="text-3xl font-display font-black text-yellow-400">
+            <p className="text-3xl font-bold text-yellow-400">
               {analytics.pipelineValue > 0 ? fmtVal(analytics.pipelineValue) : `${leads.length} leads`}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -245,12 +229,12 @@ export default function Leads() {
         </Card>
       </div>
 
-      {/* ── Source ROI Table ── */}
+      {/* Source ROI */}
       {Object.keys(analytics.bySource).length > 1 && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-display font-bold flex items-center gap-2">
-              <Globe className="w-4 h-4 text-primary" /> Source ROI & Win Rate Breakdown
+            <CardTitle className="text-sm font-bold flex items-center gap-2">
+              <Globe className="w-4 h-4 text-primary" /> Source ROI &amp; Win Rate Breakdown
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -266,9 +250,7 @@ export default function Leads() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/40">
-                  {Object.entries(analytics.bySource)
-                    .sort((a, b) => b[1].wonRevenue - a[1].wonRevenue)
-                    .map(([src, data]) => (
+                  {Object.entries(analytics.bySource).sort((a, b) => b[1].wonRevenue - a[1].wonRevenue).map(([src, data]) => (
                     <tr key={src} className="hover:bg-white/2">
                       <td className="py-2 pr-4">
                         <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-mono border ${SOURCE_COLORS[src] ?? SOURCE_COLORS.website}`}>
@@ -277,10 +259,7 @@ export default function Leads() {
                       </td>
                       <td className="text-right pr-4 font-mono text-xs">{data.total}</td>
                       <td className="text-right pr-4 font-mono text-xs text-green-400">{data.won}</td>
-                      <td className={`text-right pr-4 font-mono text-xs font-bold ${
-                        data.winRate == null ? "text-muted-foreground"
-                        : data.winRate >= 50 ? "text-green-400" : "text-yellow-400"
-                      }`}>
+                      <td className={`text-right pr-4 font-mono text-xs font-bold ${data.winRate == null ? "text-muted-foreground" : data.winRate >= 50 ? "text-green-400" : "text-yellow-400"}`}>
                         {data.winRate != null ? data.winRate.toFixed(0) + "%" : "—"}
                       </td>
                       <td className="text-right font-mono text-xs text-green-400 font-bold">
@@ -295,17 +274,17 @@ export default function Leads() {
         </Card>
       )}
 
-      {/* ── Lead Pipeline Table ── */}
+      {/* All Contacts table */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base font-display font-bold text-foreground flex items-center gap-2">
+          <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
             <Mail className="w-4 h-4 text-primary" /> All Contacts
             <span className="text-xs font-mono text-muted-foreground font-normal">— set stage &amp; contract value per row to compute win rate</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading && <div className="py-12 text-center text-muted-foreground text-sm animate-pulse">Loading leads…</div>}
-          {isError && <div className="py-12 text-center text-red-400 text-sm">Failed to load leads. Check API server.</div>}
+          {isError  && <div className="py-12 text-center text-red-400 text-sm">Failed to load leads. Check API server.</div>}
           {!isLoading && !isError && leads.length === 0 && (
             <div className="py-16 text-center space-y-3">
               <Mail className="w-10 h-10 text-muted-foreground/30 mx-auto" />
@@ -360,9 +339,7 @@ export default function Leads() {
                           <div className="flex items-center gap-1">
                             <span className="text-muted-foreground text-xs">$</span>
                             <input
-                              type="number"
-                              min="0"
-                              step="1000"
+                              type="number" min="0" step="1000"
                               value={p.contractValue || ""}
                               onChange={e => setContractValue(lead.id, Number(e.target.value))}
                               placeholder="0"

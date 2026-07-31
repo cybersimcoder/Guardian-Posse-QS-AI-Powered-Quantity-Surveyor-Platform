@@ -20,6 +20,9 @@ import CommunicationHub from "@/pages/CommunicationHub";
 import CMProcess from "@/pages/CMProcess";
 import MeetingLog from "@/pages/MeetingLog";
 import MeetingDetail from "@/pages/MeetingDetail";
+import LeadPipeline from "@/pages/LeadPipeline";
+import SalesAi from "@/pages/SalesAi";
+import RecruitingModeration from "@/pages/RecruitingModeration";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -49,6 +52,9 @@ function Router() {
         <Route path="/meetings/:id" component={MeetingDetail} />
         <Route path="/communications" component={CommunicationHub} />
         <Route path="/cm-process" component={CMProcess} />
+        <Route path="/leads" component={LeadPipeline} />
+        <Route path="/sales-ai" component={SalesAi} />
+        <Route path="/recruiting-moderation" component={RecruitingModeration} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

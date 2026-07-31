@@ -80,7 +80,6 @@ import NLSPartner from "@/pages/partners/nls";
 import BrownAiPartner from "@/pages/partners/brown-ai";
 import WhitelabelPolicy from "@/pages/partners/whitelabel-policy";
 import WhitelabelProgram from "@/pages/partners/whitelabel-program";
-import Leads from "@/pages/leads";
 import Blogs from "@/pages/blogs";
 import Community from "@/pages/community";
 import SiteIntelligenceBrief from "@/pages/site-intelligence";
@@ -131,7 +130,6 @@ import Careers from "@/pages/careers";
 import Services from "@/pages/Services";
 import Products from "@/pages/Products";
 import VeigateSquaredPricing from "@/pages/VeigateSquaredPricing";
-import RecruitingModeration from "@/pages/recruiting-moderation";
 import MonthlyReport from "@/pages/project/monthly-report";
 import PcmCmiiPage from "@/pages/project/pcm-cmii";
 import PcmSpinePage from "@/pages/project/pcm-spine";
@@ -160,7 +158,6 @@ import RxChain from "@/pages/RxChain";
 import MedicalBreakthroughs from "@/pages/MedicalBreakthroughs";
 import KojieHub from "@/pages/KojieHub";
 import CrmPatentChain from "@/pages/CrmPatentChain";
-import SalesAi from "@/pages/SalesAi";
 import DroneCommandHub from "@/pages/DroneCommandHub";
 import SdkConsole from "@/pages/SdkConsole";
 import Automations from "@/pages/automations";
@@ -537,7 +534,6 @@ function GatedRouter() {
             <Route path="/reports" component={Reports} />
             <Route path="/documents" component={Documents} />
             <Route path="/settings" component={Settings} />
-            <Route path="/leads" component={Leads} />
             <Route path="/blogs" component={Blogs} />
             <Route path="/community" component={Community} />
             <Route path="/site-intelligence" component={SiteIntelligenceBrief} />
@@ -550,7 +546,6 @@ function GatedRouter() {
             <Route path="/adams-search" component={AdamsSearch} />
             <Route path="/occupational-dose" component={OccupationalDose} />
             <Route path="/recruiting">{() => { window.location.href = "/kojie-tools/recruiting"; return null; }}</Route>
-            <Route path="/recruiting-moderation" component={RecruitingModeration} />
             <Route path="/admin" component={AdminPanel} />
             <Route path="/evidence-collection-center" component={EvidenceCollectionCenter} />
             <Route path="/cmmc-evidence" component={CmmcEvidence} />
@@ -597,7 +592,6 @@ function GatedRouter() {
             <Route path="/mint-networking" component={MintNetworking} />
             <Route path="/pcm-friend-chain" component={PcmFriendChain} />
             <Route path="/crm-patent-chain" component={CrmPatentChain} />
-            <Route path="/sales-ai" component={SalesAi} />
             <Route path="/drone-command" component={DroneCommandHub} />
             <Route path="/kev-catalog" component={KevCatalog} />
             <Route path="/evidence-relay" component={EvidenceRelayDashboard} />

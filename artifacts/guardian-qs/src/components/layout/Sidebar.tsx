@@ -424,8 +424,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       label: "Admin",
       color: "default" as GroupColor,
       items: [
-        { name: "Lead Capture",          path: "/leads",                  icon: Mail },
-        { name: "Recruiting Moderation", path: "/recruiting-moderation",  icon: Briefcase },
         { name: "Admin Panel",           path: "/admin",                  icon: Lock },
         { name: "Settings",              path: "/settings",               icon: Settings },
         { name: "Legal & Compliance",    path: "/legal",                  icon: Scale },
