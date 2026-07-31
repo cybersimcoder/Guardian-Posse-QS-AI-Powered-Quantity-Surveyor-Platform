@@ -1353,11 +1353,21 @@ export default function Hub() {
   const [showDataCenter, setShowDataCenter] = useState(false);
   const [showDcMesh, setShowDcMesh] = useState(false);
   const [showGovernanceFlow, setShowGovernanceFlow] = useState(false);
+  const [simAutoStart, setSimAutoStart] = useState(false);
   const [showPiEdgeAI, setShowPiEdgeAI] = useState(false);
   const [showSLI, setShowSLI] = useState(false);
   const [installerModalOpen, setInstallerModalOpen] = useState(false);
   const [linacPsaOpen, setLinacPsaOpen] = useState(false);
   const [platformScores, setPlatformScores] = useState<PlatformScore[]>([]);
+
+  // Auto-open the Governance Flow simulator when ?sim=1 is in the URL
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("sim") === "1") {
+      setSimAutoStart(true);
+      setShowGovernanceFlow(true);
+    }
+  }, []);
 
   useEffect(() => {
     fetch("/api/zeroclaw/train/platform-scores")
@@ -3665,7 +3675,11 @@ export default function Hub() {
       <PiEdgeAIModal open={showPiEdgeAI} onClose={() => setShowPiEdgeAI(false)} />
       <SecureLawInfraModal open={showSLI} onClose={() => setShowSLI(false)} />
       <DataCenterMeshModal open={showDcMesh} onClose={() => setShowDcMesh(false)} />
-      <GovernanceFlowModal open={showGovernanceFlow} onClose={() => setShowGovernanceFlow(false)} />
+      <GovernanceFlowModal
+        open={showGovernanceFlow}
+        onClose={() => { setShowGovernanceFlow(false); setSimAutoStart(false); }}
+        autoStart={simAutoStart}
+      />
 
       {/* ── SpiderClaw Installer modal (admin-only) ── */}
       <AnimatePresence>

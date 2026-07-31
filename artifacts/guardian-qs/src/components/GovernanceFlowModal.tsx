@@ -14,7 +14,7 @@ import {
   X, Play, RotateCcw, ChevronRight, CheckCircle2,
   Cpu, Shield, Network, ShieldCheck, Scale, Activity,
   Database, Lock, Zap, FileText, ArrowRight, Radio,
-  Layers, GitMerge, Atom, Server,
+  Layers, GitMerge, Atom, Server, Copy, Check,
 } from "lucide-react";
 
 // ─── Stage definitions ────────────────────────────────────────────────────────
@@ -159,13 +159,14 @@ type StageStatus = "idle" | "active" | "done";
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-interface Props { open: boolean; onClose: () => void }
+interface Props { open: boolean; onClose: () => void; autoStart?: boolean }
 
-export function GovernanceFlowModal({ open, onClose }: Props) {
+export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
   const [statuses, setStatuses] = useState<Record<string, StageStatus>>({});
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
+  const [copied, setCopied] = useState(false);
   const timerRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
   const chainPanelRef = useRef<HTMLDivElement>(null);
 
@@ -177,11 +178,27 @@ export function GovernanceFlowModal({ open, onClose }: Props) {
     return () => window.removeEventListener("keydown", fn);
   }, [open, onClose]);
 
-  // Clear timers on unmount / close
+  // Auto-start when opened via ?sim=1
+  useEffect(() => {
+    if (open && autoStart) {
+      // Small delay so the modal can finish mounting/animating
+      const t = setTimeout(() => runSim(), 300);
+      return () => clearTimeout(t);
+    }
+  // runSim is stable (wrapped in useCallback with no deps that change)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, autoStart]);
+
+  // Reset all state on close (clear timers + stop any in-progress run)
   useEffect(() => {
     if (!open) {
       timerRefs.current.forEach(clearTimeout);
       timerRefs.current = [];
+      setStatuses({});
+      setRunning(false);
+      setDone(false);
+      setActiveIdx(-1);
+      setCopied(false);
     }
   }, [open]);
 
@@ -261,6 +278,24 @@ export function GovernanceFlowModal({ open, onClose }: Props) {
               </div>
             </div>
             <div className="flex items-center gap-3">
+              {!running && done && (
+                <button
+                  onClick={() => {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set("sim", "1");
+                    navigator.clipboard.writeText(url.toString()).then(() => {
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 2000);
+                    });
+                  }}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all border border-primary/40 hover:border-primary/70"
+                  style={{ background: "rgba(0,229,255,0.07)", color: "#00E5FF" }}
+                  title="Copy shareable link"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied ? "Copied!" : "Copy share link"}
+                </button>
+              )}
               {!running && (
                 <button
                   onClick={done ? reset : runSim}
