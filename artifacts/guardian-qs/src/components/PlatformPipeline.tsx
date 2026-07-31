@@ -209,9 +209,10 @@ export function PlatformPipeline() {
 
         {/* ── Orbital Visualization ── */}
         <div className="flex flex-col items-center">
-          {/* Orbit container */}
+          {/* Orbit container — responsive wrapper scales inner 380×380 down on mobile */}
+          <div className="w-[316px] h-[316px] sm:w-[380px] sm:h-[380px] flex items-center justify-center overflow-hidden">
           <div
-            className="relative shrink-0"
+            className="relative shrink-0 origin-center scale-[0.832] sm:scale-100"
             style={{ width: 380, height: 380 }}
           >
             {/* SVG: orbital rings, connectors, center nucleus */}
@@ -383,6 +384,7 @@ export function PlatformPipeline() {
               );
             })}
           </div>
+          </div>{/* end responsive orbit wrapper */}
 
           {/* Domain tab strip */}
           <div className="flex flex-wrap justify-center gap-2 mt-6 mb-2">

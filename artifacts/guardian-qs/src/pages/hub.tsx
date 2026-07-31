@@ -2074,7 +2074,7 @@ export default function Hub() {
         <div className="mx-auto max-w-7xl px-6 py-10">
           <div className="rounded-2xl border border-primary/25 bg-primary/5 p-8 flex flex-col md:flex-row items-center gap-6 md:gap-10">
             {/* Icon cluster */}
-            <div className="shrink-0 relative w-20 h-20">
+            <div className="shrink-0 relative w-20 h-20 hidden sm:block">
               <div className="absolute inset-0 rounded-2xl border border-primary/30 bg-primary/10 flex items-center justify-center">
                 <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
                   {/* Simplified flow: 3 nodes + arrows */}
@@ -2113,10 +2113,10 @@ export default function Hub() {
               </div>
             </div>
             {/* CTA */}
-            <div className="shrink-0">
+            <div className="shrink-0 w-full md:w-auto">
               <button
                 onClick={() => setShowGovernanceFlow(true)}
-                className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all hover:scale-105"
+                className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all hover:scale-105"
                 style={{ background: "linear-gradient(135deg,#0ea5e9,#00E5FF)", color: "#071929" }}
               >
                 <svg className="w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
