@@ -339,18 +339,41 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
   const [status, setStatus] = useState<"idle" | "generating" | "done" | "error">("idle");
   const [result, setResult] = useState<{ id: number; referenceNumber: string; subject: string } | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
+  // Existing minutes state — loaded on mount
+  const [existing, setExisting] = useState<{ id: number; referenceNumber: string; subject: string } | null>(null);
+  const [existingLoaded, setExistingLoaded] = useState(false);
+  const [confirmRegenerate, setConfirmRegenerate] = useState(false);
 
-  async function generate() {
+  useEffect(() => {
+    let cancelled = false;
+    async function checkExisting() {
+      try {
+        const base = getApiBase();
+        const res = await fetch(`${base}/api/crm/meetings/${meeting.id}/minutes-status`);
+        if (!cancelled && res.ok) {
+          const data = await res.json() as { exists: boolean; comm?: { id: number; referenceNumber: string; subject: string } };
+          setExisting(data.exists && data.comm ? data.comm : null);
+        }
+      } catch { /* ignore */ }
+      if (!cancelled) setExistingLoaded(true);
+    }
+    checkExisting();
+    return () => { cancelled = true; };
+  }, [meeting.id]);
+
+  async function generate(force = false) {
     if (!meeting.workOrderId) {
       setErrorMsg("This meeting is not linked to a Work Order. Link it first to generate formal minutes.");
       setStatus("error");
       return;
     }
     setStatus("generating");
+    setConfirmRegenerate(false);
     setErrorMsg("");
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/crm/meetings/${meeting.id}/generate-minutes`, {
+      const url = `${base}/api/crm/meetings/${meeting.id}/generate-minutes${force ? "?force=true" : ""}`;
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
       });
@@ -360,6 +383,7 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
       }
       const data = await res.json() as { id: number; referenceNumber: string; subject: string };
       setResult(data);
+      setExisting({ id: data.id, referenceNumber: data.referenceNumber, subject: data.subject });
       setStatus("done");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Unknown error");
@@ -367,14 +391,29 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
     }
   }
 
+  const hasExisting = existingLoaded && !!existing;
+
   return (
     <div className="border border-border/40 bg-card/10">
       <div className="flex items-center justify-between px-4 py-3 border-b border-border/30">
         <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
           <Sparkles className="w-3.5 h-3.5 text-teal-400" />
           Formal Meeting Minutes
+          {hasExisting && (
+            <span className="flex items-center gap-1 text-teal-400 ml-1">
+              <Check className="w-3 h-3" /> ON RECORD
+            </span>
+          )}
         </div>
-        {status === "done" && result && (
+        {hasExisting && (
+          <a
+            href={`${getApiBase()}/../communication-hub`}
+            className="flex items-center gap-1.5 text-[10px] font-mono text-teal-400 hover:text-teal-300 transition-colors"
+          >
+            <ExternalLink className="w-3 h-3" /> VIEW IN REGISTER
+          </a>
+        )}
+        {status === "done" && result && !hasExisting && (
           <a
             href={`${getApiBase()}/../communication-hub`}
             className="flex items-center gap-1.5 text-[10px] font-mono text-teal-400 hover:text-teal-300 transition-colors"
@@ -387,24 +426,68 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
       <div className="p-4 space-y-3">
         {status === "idle" && (
           <div className="space-y-3">
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Generate an AI-drafted formal minutes document from the meeting notes, outcome, and transcript.
-              The document will be saved to the Communication Register with a CRTA receipt.
-            </p>
+
+            {/* Existing-minutes badge */}
+            {hasExisting && existing && (
+              <div className="border border-teal-700/30 bg-teal-900/10 px-4 py-3 space-y-1">
+                <div className="text-[10px] font-mono text-teal-400 uppercase tracking-wide flex items-center gap-1.5">
+                  <FileText className="w-3 h-3" /> Minutes already on record
+                </div>
+                <div className="text-sm font-mono text-foreground/80 leading-snug">{existing.subject}</div>
+                <div className="text-[10px] font-mono text-muted-foreground/60">
+                  Ref: {existing.referenceNumber} · Comm ID: {existing.id}
+                </div>
+              </div>
+            )}
+
+            {!hasExisting && (
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Generate an AI-drafted formal minutes document from the meeting notes, outcome, and transcript.
+                The document will be saved to the Communication Register with a CRTA receipt.
+              </p>
+            )}
+
             {!meeting.workOrderId && (
               <div className="flex items-center gap-2 text-[10px] font-mono text-yellow-400 border border-yellow-700/30 bg-yellow-900/10 px-3 py-2">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 Meeting must be linked to a Work Order before minutes can be filed.
               </div>
             )}
-            <button
-              onClick={generate}
-              disabled={!meeting.workOrderId}
-              className="flex items-center gap-2 px-4 py-2 bg-teal-900/40 border border-teal-700/50 text-teal-300 text-xs font-mono hover:bg-teal-900/60 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              GENERATE MEETING MINUTES
-            </button>
+
+            {/* Confirm-regenerate warning */}
+            {confirmRegenerate && hasExisting && (
+              <div className="border border-yellow-700/40 bg-yellow-900/10 px-4 py-3 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-mono text-yellow-400">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  This will permanently replace the existing minutes record. Continue?
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => generate(true)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-yellow-900/40 border border-yellow-700/50 text-yellow-300 text-[10px] font-mono hover:bg-yellow-900/60 transition-colors"
+                  >
+                    <Sparkles className="w-3 h-3" /> YES, REGENERATE
+                  </button>
+                  <button
+                    onClick={() => setConfirmRegenerate(false)}
+                    className="px-3 py-1.5 border border-border/60 text-[10px] font-mono text-muted-foreground hover:border-border transition-colors"
+                  >
+                    CANCEL
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {!confirmRegenerate && (
+              <button
+                onClick={() => hasExisting ? setConfirmRegenerate(true) : generate(false)}
+                disabled={!meeting.workOrderId || !existingLoaded}
+                className="flex items-center gap-2 px-4 py-2 bg-teal-900/40 border border-teal-700/50 text-teal-300 text-xs font-mono hover:bg-teal-900/60 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                {hasExisting ? "REGENERATE MEETING MINUTES" : "GENERATE MEETING MINUTES"}
+              </button>
+            )}
           </div>
         )}
 
@@ -431,7 +514,7 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
               onClick={() => setStatus("idle")}
               className="text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground transition-colors"
             >
-              Generate again
+              Back
             </button>
           </div>
         )}

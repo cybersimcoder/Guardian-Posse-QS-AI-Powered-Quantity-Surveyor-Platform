@@ -1266,10 +1266,42 @@ Generate the pre-meeting intelligence brief for this contact.`;
 
 // ── Meeting Minutes Generator ─────────────────────────────────────────────────
 
+/** Check whether minutes already exist for a given meeting */
+crmRouter.get("/meetings/:id/minutes-status", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const [row] = await db.select().from(crmMeetings).where(eq(crmMeetings.id, id));
+    if (!row) return res.status(404).json({ error: "Meeting not found" });
+
+    const prefix = `GP-MIN-MTG${id}-%`;
+    const existing = await db
+      .select({ id: crmCommunications.id, referenceNumber: crmCommunications.referenceNumber, subject: crmCommunications.subject })
+      .from(crmCommunications)
+      .where(
+        and(
+          eq(crmCommunications.commType, "meeting_minutes"),
+          sql`${crmCommunications.referenceNumber} LIKE ${prefix}`
+        )
+      )
+      .orderBy(desc(crmCommunications.id))
+      .limit(1);
+
+    if (existing.length > 0) {
+      return res.json({ exists: true, comm: existing[0] });
+    }
+    return res.json({ exists: false });
+  } catch (err) {
+    console.error("[CRM] minutes-status error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 /** AI-generated formal meeting minutes — saved to crm_communications as meeting_minutes */
 crmRouter.post("/meetings/:id/generate-minutes", async (req, res) => {
   try {
     const id = parseInt(req.params.id);
+    const force = req.query.force === "true";
+
     const [row] = await db.select().from(crmMeetings).where(eq(crmMeetings.id, id));
     if (!row) return res.status(404).json({ error: "Meeting not found" });
 
@@ -1288,6 +1320,39 @@ crmRouter.post("/meetings/:id/generate-minutes", async (req, res) => {
       return res.status(400).json({
         error: "Meeting must be linked to a Work Order before generating minutes. Update the meeting record first.",
       });
+    }
+
+    // Guard against duplicates unless the caller explicitly passes ?force=true
+    const prefix = `GP-MIN-MTG${id}-%`;
+    const existingComms = await db
+      .select({ id: crmCommunications.id, referenceNumber: crmCommunications.referenceNumber, subject: crmCommunications.subject })
+      .from(crmCommunications)
+      .where(
+        and(
+          eq(crmCommunications.commType, "meeting_minutes"),
+          sql`${crmCommunications.referenceNumber} LIKE ${prefix}`
+        )
+      )
+      .orderBy(desc(crmCommunications.id))
+      .limit(1);
+
+    if (existingComms.length > 0 && !force) {
+      return res.status(409).json({
+        error: "Minutes already exist for this meeting. Pass ?force=true to regenerate.",
+        existing: existingComms[0],
+      });
+    }
+
+    // If regenerating, delete all previous minutes for this meeting
+    if (force && existingComms.length > 0) {
+      await db
+        .delete(crmCommunications)
+        .where(
+          and(
+            eq(crmCommunications.commType, "meeting_minutes"),
+            sql`${crmCommunications.referenceNumber} LIKE ${prefix}`
+          )
+        );
     }
 
     const systemPrompt = `You are the official Minutes Secretary and HR/CM Documentation Officer for Guardian Posse.
