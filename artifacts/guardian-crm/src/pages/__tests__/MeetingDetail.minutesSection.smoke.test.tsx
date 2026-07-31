@@ -24,7 +24,7 @@
 
 import React from "react";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { MeetingMinutesSection } from "../MeetingDetail";
 
 // ── Minimal MeetingFull fixture ────────────────────────────────────────────────
@@ -58,8 +58,23 @@ const BASE_MEETING: MinimalMeeting = {
 // ── Setup / teardown ───────────────────────────────────────────────────────────
 
 beforeEach(() => {
-  // Prevent any accidental network calls from generate()
-  vi.stubGlobal("fetch", vi.fn(() => Promise.resolve({ ok: false, json: () => Promise.resolve({}) })));
+  // The component's useEffect fires a GET to /minutes-status on every mount.
+  // Return a well-formed "no existing minutes" response so existingLoaded
+  // resolves to true without triggering the existing-badge branch.
+  // The generate() POST path is also covered: ok:false keeps tests hermetic.
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: unknown) => {
+      if (typeof url === "string" && url.includes("minutes-status")) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ exists: false }),
+        });
+      }
+      // Fallback for any other call (e.g. generate POST)
+      return Promise.resolve({ ok: false, json: () => Promise.resolve({}) });
+    }),
+  );
 });
 
 afterEach(() => {
@@ -106,11 +121,14 @@ describe("MeetingMinutesSection — no Work Order linked", () => {
     expect(btn.disabled).toBe(true);
   });
 
-  it("clicking the disabled Generate button does NOT call fetch", () => {
+  it("clicking the disabled Generate button does NOT trigger a generate POST", () => {
+    // The useEffect fires one GET to /minutes-status on mount — that is expected.
+    // Clicking a disabled button must NOT fire a second call (the generate POST).
     renderSection({ workOrderId: null });
+    const callsBefore = vi.mocked(fetch).mock.calls.length;
     const btn = getGenerateButton();
     fireEvent.click(btn);
-    expect(vi.mocked(fetch)).not.toHaveBeenCalled();
+    expect(vi.mocked(fetch).mock.calls.length).toBe(callsBefore);
   });
 
   it("clicking the disabled button does NOT show the generating spinner", () => {
@@ -148,9 +166,13 @@ describe("MeetingMinutesSection — Work Order linked", () => {
     expect(getGenerateButton()).toBeTruthy();
   });
 
-  it("the Generate button is NOT disabled", () => {
+  it("the Generate button is NOT disabled", async () => {
+    // Button starts disabled while existingLoaded=false; wait for the
+    // status fetch to resolve (existingLoaded→true) before asserting.
     renderSection({ workOrderId: 99 });
-    const btn = getGenerateButton() as HTMLButtonElement;
-    expect(btn.disabled).toBe(false);
+    await waitFor(() => {
+      const btn = getGenerateButton() as HTMLButtonElement;
+      expect(btn.disabled).toBe(false);
+    });
   });
 });
