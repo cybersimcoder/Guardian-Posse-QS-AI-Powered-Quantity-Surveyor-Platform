@@ -722,17 +722,17 @@ export default function Dashboard() {
               </p>
             </div>
             <div className="flex flex-col gap-3 shrink-0">
-              <a
-                href="/guardian-qs/cyberdocs"
-                className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded hover:bg-primary/90 transition-all whitespace-nowrap"
-              >
-                Open CyberDocs <ExternalLink className="w-4 h-4" />
-              </a>
               <Link
                 href="/registry"
+                className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded hover:bg-primary/90 transition-all whitespace-nowrap"
+              >
+                CMMC Evidence Registry <TrendingUp className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/evidence-collection-center"
                 className="flex items-center gap-2 px-5 py-2.5 bg-card border border-border text-foreground text-sm font-medium rounded hover:bg-muted/50 transition-all whitespace-nowrap"
               >
-                Evidence Registry <TrendingUp className="w-4 h-4" />
+                Collection Center <TrendingUp className="w-4 h-4" />
               </Link>
             </div>
           </motion.div>

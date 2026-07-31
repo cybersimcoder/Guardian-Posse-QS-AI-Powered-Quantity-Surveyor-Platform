@@ -15,6 +15,10 @@ import About from '@/pages/About';
 import Collect from '@/pages/Collect';
 import RelayPacks from '@/pages/RelayPacks';
 import EvidenceCollectionCenter from '@/pages/EvidenceCollectionCenter';
+import FedRampEvidence from '@/pages/FedRampEvidence';
+import NercCipEvidence from '@/pages/NercCipEvidence';
+import NistAiRmf from '@/pages/NistAiRmf';
+import Soc2Evidence from '@/pages/Soc2Evidence';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
@@ -33,6 +37,10 @@ function Router() {
         <Route path="/collect" component={Collect} />
         <Route path="/packs" component={RelayPacks} />
         <Route path="/evidence-collection-center" component={EvidenceCollectionCenter} />
+        <Route path="/fedramp" component={FedRampEvidence} />
+        <Route path="/nerc-cip" component={NercCipEvidence} />
+        <Route path="/nist-ai-rmf" component={NistAiRmf} />
+        <Route path="/soc2" component={Soc2Evidence} />
         <Route path="/about" component={About} />
         <Route component={NotFound} />
       </Switch>

@@ -11,6 +11,7 @@ import { DroneSwarmModal } from "@/components/DroneSwarmModal";
 import { DataCenterModal } from "@/components/DataCenterModal";
 import { DataCenterMeshModal } from "@/components/DataCenterMeshModal";
 import { PlatformPipeline } from "@/components/PlatformPipeline";
+import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
 import { PiEdgeAIModal } from "@/components/PiEdgeAIModal";
 import { SecureLawInfraModal } from "@/components/SecureLawInfraModal";
 import {
@@ -1351,6 +1352,7 @@ export default function Hub() {
   const [showDroneSwarm, setShowDroneSwarm] = useState(false);
   const [showDataCenter, setShowDataCenter] = useState(false);
   const [showDcMesh, setShowDcMesh] = useState(false);
+  const [showGovernanceFlow, setShowGovernanceFlow] = useState(false);
   const [showPiEdgeAI, setShowPiEdgeAI] = useState(false);
   const [showSLI, setShowSLI] = useState(false);
   const [installerModalOpen, setInstallerModalOpen] = useState(false);
@@ -2054,7 +2056,69 @@ export default function Hub() {
         </div>
       </section>
 
+      {/* ── Our Innovation Pipeline — every non-medical family, one root ── */}
       <PlatformPipeline />
+
+      {/* ── Governance Flow Simulator trigger ── */}
+      <section className="border-b border-primary/20 bg-gradient-to-br from-primary/6 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-10">
+          <div className="rounded-2xl border border-primary/25 bg-primary/5 p-8 flex flex-col md:flex-row items-center gap-6 md:gap-10">
+            {/* Icon cluster */}
+            <div className="shrink-0 relative w-20 h-20">
+              <div className="absolute inset-0 rounded-2xl border border-primary/30 bg-primary/10 flex items-center justify-center">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                  {/* Simplified flow: 3 nodes + arrows */}
+                  <circle cx="7" cy="20" r="5" fill="none" stroke="#00E5FF" strokeWidth="1.5" />
+                  <circle cx="20" cy="20" r="5" fill="none" stroke="#818CF8" strokeWidth="1.5" />
+                  <circle cx="33" cy="20" r="5" fill="none" stroke="#10B981" strokeWidth="1.5" />
+                  <path d="M12.5 20h3M24.5 20h3" stroke="#ffffff" strokeWidth="1" strokeOpacity="0.3" strokeDasharray="1.5 1" />
+                  <circle cx="7" cy="20" r="2" fill="#00E5FF" fillOpacity="0.5" />
+                  <circle cx="20" cy="20" r="2" fill="#818CF8" fillOpacity="0.5" />
+                  <circle cx="33" cy="20" r="2" fill="#10B981" fillOpacity="0.5" />
+                </svg>
+              </div>
+            </div>
+            {/* Text */}
+            <div className="flex-1 text-center md:text-left">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-primary mb-1">
+                Live · 11 stages · CRTA-anchored
+              </div>
+              <h3 className="text-xl font-bold text-foreground mb-2">
+                Governance Flow Simulator
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-lg">
+                Watch a real AI decision flow through every capability —
+                PCM^RTOS compression, VeriGate dual gate, AI Governer attestation,
+                SpiderClaw relay, Evidence Vault, Compliance Posture, Secure Law,
+                and the final CRTA root seal — live, stage by stage, with every
+                cryptographic receipt issued in sequence.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2 justify-center md:justify-start text-[10px] font-mono">
+                {["INPUT-CR","NFSC-CR","VGA-CR","VGB-CR","GGAV-CR","SC2VG-CR","EVCC-CR","OICDB-CR","CRTA-CR"].map(code => (
+                  <span key={code} className="px-2 py-0.5 rounded border border-primary/20 text-primary/60">
+                    {code}
+                  </span>
+                ))}
+                <span className="px-2 py-0.5 rounded border border-white/10 text-muted-foreground/40">+2 more</span>
+              </div>
+            </div>
+            {/* CTA */}
+            <div className="shrink-0">
+              <button
+                onClick={() => setShowGovernanceFlow(true)}
+                className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all hover:scale-105"
+                style={{ background: "linear-gradient(135deg,#0ea5e9,#00E5FF)", color: "#071929" }}
+              >
+                <svg className="w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M3 3l10 5-10 5V3z" />
+                </svg>
+                Run Simulation
+              </button>
+              <p className="text-[9px] text-muted-foreground/40 text-center mt-2">No login needed</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ── Why This Matters — Mission Statement ── */}
       <section className="border-b border-primary/20 bg-gradient-to-br from-primary/8 via-background to-background">
@@ -3601,6 +3665,7 @@ export default function Hub() {
       <PiEdgeAIModal open={showPiEdgeAI} onClose={() => setShowPiEdgeAI(false)} />
       <SecureLawInfraModal open={showSLI} onClose={() => setShowSLI(false)} />
       <DataCenterMeshModal open={showDcMesh} onClose={() => setShowDcMesh(false)} />
+      <GovernanceFlowModal open={showGovernanceFlow} onClose={() => setShowGovernanceFlow(false)} />
 
       {/* ── SpiderClaw Installer modal (admin-only) ── */}
       <AnimatePresence>

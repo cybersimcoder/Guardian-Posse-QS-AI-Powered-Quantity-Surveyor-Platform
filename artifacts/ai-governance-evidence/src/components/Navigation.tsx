@@ -11,28 +11,24 @@ import SignInModal from './SignInModal';
 
 const EXPIRY_WARNING_SECONDS = 3 * 24 * 60 * 60; // 3 days
 
-/* ── Compliance Frameworks dropdown ─────────────────────────────────────
-   Cross-links to guardian-qs compliance pages and local evidence pages.
-   These live at /guardian-qs/... in the same deployment origin.         */
+/* ── Compliance Tools dropdown — internal links only ────────────────── */
 const COMPLIANCE_ITEMS = [
-  { label: 'CMMC L2 Evidence Hub',   href: '/guardian-qs/cmmc-evidence',    icon: ShieldCheck, external: true },
-  { label: 'CMMC Posture Monitor',   href: '/guardian-qs/cmmc-monitor',      icon: Activity,   external: true },
-  { label: 'Evidence Collection',    href: '/collect',                        icon: Zap,        external: false },
-  { label: 'Collection Center',      href: '/evidence-collection-center',     icon: FileCheck2, external: false },
-  { label: 'Evidence Relay',         href: '/guardian-qs/evidence-relay',     icon: Radio,      external: true },
-  { label: 'Evidence Packages',      href: '/packages',                       icon: Package,    external: false },
-  { label: 'Relay Packs',            href: '/packs',                          icon: FileCheck2, external: false },
-  { label: 'SpiderClaw Compliance',  href: '/guardian-qs/zeroclaw-compliance',icon: Network,    external: true },
-  { label: 'KEV Catalog',            href: '/guardian-qs/kev-catalog',        icon: Database,   external: true },
-  { label: 'Verticals',              href: '/verticals',                      icon: FileText,   external: false },
+  { label: 'CMMC L2 Evidence Hub',   href: '/registry',                       icon: ShieldCheck, external: false },
+  { label: 'Evidence Collection',    href: '/collect',                        icon: Zap,         external: false },
+  { label: 'Collection Center',      href: '/evidence-collection-center',     icon: FileCheck2,  external: false },
+  { label: 'Evidence Packages',      href: '/packages',                       icon: Package,     external: false },
+  { label: 'Relay Packs',            href: '/packs',                          icon: FileCheck2,  external: false },
+  { label: 'Verticals',              href: '/verticals',                      icon: FileText,    external: false },
 ];
 
+/* ── Frameworks dropdown — one page per standard ─────────────────────── */
 const FRAMEWORK_ITEMS = [
-  { label: 'Control Registry',       href: '/registry',                       icon: Database,   external: false },
-  { label: 'CMMC Primitives',        href: '/primitives',                     icon: Shield,     external: false },
-  { label: 'FedRAMP Mapping',        href: '/registry?tab=fedramp',           icon: ShieldCheck,external: false },
-  { label: 'NERC CIP Evidence',      href: '/registry?tab=nerc',              icon: Radiation,  external: false },
-  { label: 'NIST AI RMF',            href: '/registry?tab=nist-ai',           icon: BookOpen,   external: false },
+  { label: 'CMMC L2 Control Registry', href: '/registry',     icon: Database,   external: false },
+  { label: 'CMMC Primitives',          href: '/primitives',   icon: Shield,     external: false },
+  { label: 'FedRAMP Moderate',         href: '/fedramp',      icon: ShieldCheck,external: false },
+  { label: 'NERC CIP',                 href: '/nerc-cip',     icon: Radiation,  external: false },
+  { label: 'NIST AI RMF',              href: '/nist-ai-rmf',  icon: BookOpen,   external: false },
+  { label: 'SOC 2 Type II',            href: '/soc2',         icon: FileCheck2, external: false },
 ];
 
 interface DropdownMenuProps {

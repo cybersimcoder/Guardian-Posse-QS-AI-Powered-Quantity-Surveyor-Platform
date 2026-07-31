@@ -21,7 +21,7 @@ import {
   Shield, Activity, FileText, Settings, CheckCircle2, AlertCircle,
   XCircle, MinusCircle, Search, ChevronDown, ChevronUp, ExternalLink,
   Download, Zap, Clock, RefreshCw, Network, Server, Lock, Scale,
-  ArrowRight, BookOpen, Cpu, Eye, Globe, Database,
+  ArrowRight, BookOpen, Cpu, Eye, Globe, Database, Radio,
   FileCheck2, ClipboardList, Link2, CheckCheck, CircleDot,
 } from "lucide-react";
 import {
@@ -577,17 +577,17 @@ function ConfigMgmtTab() {
         </div>
 
         <div className="flex flex-wrap gap-2 pt-2 border-t border-amber-500/10">
-          <a href="/guardian-qs/settings"
+          <a href="/packs"
             className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 transition-colors">
-            <Server className="w-3 h-3" /> Relay Settings
+            <Server className="w-3 h-3" /> Relay Packs
           </a>
-          <a href="/guardian-qs/kev-catalog"
+          <a href="/dashboard"
             className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 transition-colors">
-            <Shield className="w-3 h-3" /> KEV Catalog
+            <Shield className="w-3 h-3" /> Posture Dashboard
           </a>
-          <a href="/guardian-qs/spiderclaw-cmmc-l2"
+          <a href="/registry"
             className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 transition-colors">
-            <Activity className="w-3 h-3" /> SpiderClaw Monitor
+            <Activity className="w-3 h-3" /> Control Registry
           </a>
         </div>
       </div>
@@ -601,9 +601,9 @@ function ConfigMgmtTab() {
             The CM Vault implements a full configuration management system aligned to CMII (13 Principles), EIA-649C, ASME NQA-1 Req.3, and MIL-HDBK-61B. It manages baselines, revisions, change requests, branches, tags, and commits — exactly the CM process the DoD expects to see on any CMMC L2 assessment.
           </div>
         </div>
-        <a href="/guardian-qs/projects/1/cm-vault"
+        <a href="/registry"
           className="flex-shrink-0 flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-white/50 hover:border-white/25 hover:text-white/70 transition-colors">
-          Open CM Vault <ArrowRight className="w-3 h-3" />
+          Control Registry <ArrowRight className="w-3 h-3" />
         </a>
       </div>
     </div>
@@ -625,13 +625,13 @@ function CatoTab() {
   ];
 
   const certPaths = [
-    { label:"CMMC Level 2",       score:"89%",  detail:"98/110 practices MET · SPRS –3 · C3PAO-ready package", href:"/guardian-qs/cmmc-evidence",              color:"text-violet-400 border-violet-500/30" },
-    { label:"FedRAMP Moderate",   score:"94%",  detail:"AC/AU/CA/CM/SC/SI/RA families · pre-authorization prep · cATO CA-2 wired", href:"/guardian-qs/evidence-packages",         color:"text-sky-400 border-sky-500/30" },
-    { label:"NERC CIP",           score:"90%",  detail:"CIP-002 through CIP-014 · OT/ICS posture · Pi mesh compliance", href:"/guardian-qs/evidence-packages",         color:"text-amber-400 border-amber-500/30" },
-    { label:"NRC 73.54",          score:"87%",  detail:"Cybersecurity plan · CDA protection · defense-in-depth", href:"/guardian-qs/evidence-packages",         color:"text-orange-400 border-orange-500/30" },
-    { label:"SOC 2",              score:"88%",  detail:"CC1/CC3/CC4/CC6/CC7/CC8/CC9 · VeriGate + CRTA as core evidence", href:"/guardian-qs/evidence-packages",         color:"text-rose-400 border-rose-500/30" },
-    { label:"NIST AI RMF",        score:"98%",  detail:"Govern/Measure/Manage/Map — VeriGate + Legal AI + pen test coverage", href:"/guardian-qs/evidence-relay",            color:"text-emerald-400 border-emerald-500/30" },
-    { label:"ARCS Pi Cert",       score:"100%", detail:"Per-node self-certification · hub aggregate · DARPA ARCOS-inspired", href:"/guardian-qs/arc-certification",         color:"text-cyan-400 border-cyan-500/30" },
+    { label:"CMMC Level 2",       score:"89%",  detail:"98/110 practices MET · SPRS –3 · C3PAO-ready package", href:"/registry",       color:"text-violet-400 border-violet-500/30" },
+    { label:"FedRAMP Moderate",   score:"94%",  detail:"AC/AU/CA/CM/SC/SI/RA families · pre-authorization prep · cATO CA-2 wired", href:"/fedramp",        color:"text-sky-400 border-sky-500/30" },
+    { label:"NERC CIP",           score:"90%",  detail:"CIP-002 through CIP-013 · OT/ICS posture · Pi mesh compliance", href:"/nerc-cip",       color:"text-amber-400 border-amber-500/30" },
+    { label:"NRC 73.54",          score:"87%",  detail:"Cybersecurity plan · CDA protection · defense-in-depth", href:"/primitives",     color:"text-orange-400 border-orange-500/30" },
+    { label:"SOC 2 Type II",      score:"88%",  detail:"CC1–CC9 Trust Service Criteria · VeriGate + CRTA as core evidence", href:"/soc2",           color:"text-rose-400 border-rose-500/30" },
+    { label:"NIST AI RMF",        score:"98%",  detail:"GOVERN/MAP/MEASURE/MANAGE — VeriGate + Legal AI + pen test coverage", href:"/nist-ai-rmf",    color:"text-emerald-400 border-emerald-500/30" },
+    { label:"ARCS Pi Cert",       score:"100%", detail:"Per-node self-certification · hub aggregate · DARPA ARCOS-inspired", href:"/primitives",     color:"text-cyan-400 border-cyan-500/30" },
   ];
 
   return (
@@ -685,21 +685,21 @@ function CatoTab() {
 
       {/* Quick actions */}
       <div className="flex flex-wrap gap-2 pt-2">
-        <a href="/guardian-qs/evidence-packages"
+        <a href="/packages"
           className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-white/50 hover:border-white/25 hover:text-white/70 transition-colors">
-          <Download className="w-3 h-3" /> Download Packages
+          <Download className="w-3 h-3" /> Evidence Packages
         </a>
-        <a href="/guardian-qs/evidence-relay"
+        <a href="/packs"
           className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-white/50 hover:border-white/25 hover:text-white/70 transition-colors">
-          <ExternalLink className="w-3 h-3" /> Evidence Relay
+          <Radio className="w-3 h-3" /> Relay Packs
         </a>
-        <a href="/guardian-qs/cmmc-monitor"
+        <a href="/dashboard"
           className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-white/50 hover:border-white/25 hover:text-white/70 transition-colors">
-          <Activity className="w-3 h-3" /> CMMC Monitor
+          <Activity className="w-3 h-3" /> Posture Dashboard
         </a>
-        <a href="/guardian-qs/spiderclaw-compliance-portal"
+        <a href="/registry"
           className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-white/50 hover:border-white/25 hover:text-white/70 transition-colors">
-          <Shield className="w-3 h-3" /> Compliance Portal
+          <Shield className="w-3 h-3" /> Control Registry
         </a>
       </div>
     </div>

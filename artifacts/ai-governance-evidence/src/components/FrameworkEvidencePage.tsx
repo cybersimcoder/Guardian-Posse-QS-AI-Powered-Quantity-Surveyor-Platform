@@ -1,0 +1,296 @@
+/**
+ * FrameworkEvidencePage.tsx
+ * Shared UI for all framework evidence pages.
+ * Accepts typed framework data and renders the same
+ * family-accordion / per-control-artifact view as the CMMC Registry.
+ */
+import { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Shield, CheckCircle2, AlertTriangle, Clock,
+  ChevronDown, ChevronUp, Search, Download, ExternalLink,
+} from 'lucide-react';
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+export type ControlStatus = 'MET' | 'PARTIAL' | 'OPEN-POAM';
+
+export interface FrameworkControl {
+  id: string;
+  title: string;
+  status: ControlStatus;
+  mechanism: string;
+  gpReceipt: string;
+  artifact: string;
+  poamId?: string;
+}
+
+export interface FrameworkFamily {
+  abbrev: string;
+  name: string;
+  controls: FrameworkControl[];
+}
+
+export interface FrameworkMeta {
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  accentColor: string;   // CSS hex
+  badgeLabel: string;    // e.g. "NIST AI 100-1"
+  families: FrameworkFamily[];
+}
+
+// ── Sub-components ────────────────────────────────────────────────────────────
+
+function StatusChip({ status }: { status: ControlStatus }) {
+  if (status === 'MET') return (
+    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-900/40 text-emerald-400 border border-emerald-700/30 whitespace-nowrap">
+      <CheckCircle2 className="w-2.5 h-2.5" /> MET
+    </span>
+  );
+  if (status === 'OPEN-POAM') return (
+    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-yellow-900/40 text-yellow-400 border border-yellow-700/30 whitespace-nowrap">
+      <AlertTriangle className="w-2.5 h-2.5" /> OPEN-POAM
+    </span>
+  );
+  return (
+    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-orange-900/40 text-orange-400 border border-orange-700/30 whitespace-nowrap">
+      <Clock className="w-2.5 h-2.5" /> PARTIAL
+    </span>
+  );
+}
+
+function FamilyBlock({
+  family, filter, searchQ, accent,
+}: {
+  family: FrameworkFamily;
+  filter: string;
+  searchQ: string;
+  accent: string;
+}) {
+  const [open, setOpen] = useState(false);
+
+  const total  = family.controls.length;
+  const met    = family.controls.filter(c => c.status === 'MET').length;
+  const score  = total > 0 ? Math.round((met / total) * 100) : 0;
+  const poamCount = family.controls.filter(c => c.status === 'OPEN-POAM').length;
+
+  const filteredControls = useMemo(() => {
+    let list = family.controls;
+    if (filter !== 'ALL') list = list.filter(c => c.status === filter);
+    if (searchQ) {
+      const q = searchQ.toLowerCase();
+      list = list.filter(c =>
+        c.id.toLowerCase().includes(q) ||
+        c.title.toLowerCase().includes(q) ||
+        c.mechanism.toLowerCase().includes(q) ||
+        c.gpReceipt.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [family.controls, filter, searchQ]);
+
+  if ((filter !== 'ALL' || searchQ) && filteredControls.length === 0) return null;
+
+  const scoreColor = score >= 95 ? 'text-emerald-400' : score >= 80 ? 'text-yellow-400' : 'text-red-400';
+  const barColor   = score >= 95 ? 'bg-emerald-500' : score >= 80 ? 'bg-yellow-500' : 'bg-red-500';
+
+  return (
+    <div className="bg-card border border-border rounded-lg overflow-hidden hover:border-primary/30 transition-colors">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center gap-4 p-5 text-left group"
+      >
+        <div className="p-2 bg-primary/10 rounded shrink-0">
+          <Shield className="w-4 h-4 text-primary" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-3 mb-2 flex-wrap">
+            <span className="font-mono text-sm font-bold text-primary">{family.abbrev}</span>
+            <span className="text-sm font-semibold text-foreground">{family.name}</span>
+            {poamCount > 0 && (
+              <span className="text-[10px] font-mono text-yellow-400 bg-yellow-900/20 border border-yellow-700/30 px-1.5 py-0.5 rounded">
+                {poamCount} POAM
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+              <div className={`h-full ${barColor} rounded-full transition-all`} style={{ width: `${score}%` }} />
+            </div>
+            <span className={`text-xs font-mono font-bold ${scoreColor} shrink-0`}>{score}%</span>
+            <span className="text-xs text-muted-foreground shrink-0">{met}/{total} controls</span>
+          </div>
+        </div>
+        <div className="shrink-0 text-muted-foreground">
+          {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </div>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden"
+          >
+            <div className="border-t border-border divide-y divide-border">
+              {filteredControls.map(ctrl => (
+                <div key={ctrl.id} className="p-4 hover:bg-muted/20 transition-colors">
+                  <div className="flex items-start gap-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1 flex-wrap">
+                        <code className="text-[11px] font-mono font-bold text-primary">{ctrl.id}</code>
+                        <span className="text-sm font-medium text-foreground">{ctrl.title}</span>
+                        <StatusChip status={ctrl.status} />
+                        {ctrl.poamId && (
+                          <span className="text-[10px] font-mono text-yellow-400/70">{ctrl.poamId}</span>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground leading-relaxed mb-2">{ctrl.mechanism}</p>
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <span
+                          className="text-[10px] font-mono font-bold px-2 py-0.5 rounded border"
+                          style={{ color: accent, borderColor: `${accent}40`, backgroundColor: `${accent}10` }}
+                        >
+                          {ctrl.gpReceipt}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground/70 font-mono">{ctrl.artifact}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {filteredControls.length === 0 && (
+                <div className="p-4 text-center text-sm text-muted-foreground">No controls match the current filter.</div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// ── Main reusable page component ──────────────────────────────────────────────
+
+export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
+  const [filter, setFilter]   = useState('ALL');
+  const [searchQ, setSearchQ] = useState('');
+
+  const allControls = fw.families.flatMap(f => f.controls);
+  const total   = allControls.length;
+  const met     = allControls.filter(c => c.status === 'MET').length;
+  const partial = allControls.filter(c => c.status === 'PARTIAL').length;
+  const poam    = allControls.filter(c => c.status === 'OPEN-POAM').length;
+  const score   = total > 0 ? Math.round((met / total) * 100) : 0;
+
+  const scoreColor = score >= 95 ? 'text-emerald-400' : score >= 80 ? 'text-yellow-400' : 'text-red-400';
+  const barColor   = score >= 95 ? 'bg-emerald-500' : score >= 80 ? 'bg-yellow-500' : 'bg-red-500';
+
+  return (
+    <div className="min-h-screen bg-background pt-20 pb-16">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                <span
+                  className="text-[10px] font-mono font-bold px-2 py-0.5 rounded border"
+                  style={{ color: fw.accentColor, borderColor: `${fw.accentColor}40`, backgroundColor: `${fw.accentColor}12` }}
+                >
+                  {fw.badgeLabel}
+                </span>
+                <span className="text-[10px] font-mono text-muted-foreground">{fw.version}</span>
+              </div>
+              <h1 className="text-2xl font-bold text-foreground mb-1">{fw.name}</h1>
+              <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">{fw.description}</p>
+            </div>
+            <button
+              onClick={() => window.print()}
+              className="flex items-center gap-2 px-3 py-2 text-xs border border-border/60 rounded-lg text-muted-foreground hover:text-foreground hover:border-border transition-all"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export
+            </button>
+          </div>
+
+          {/* Score summary */}
+          <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { label: 'Overall Score', value: `${score}%`, color: scoreColor },
+              { label: 'MET', value: String(met), color: 'text-emerald-400' },
+              { label: 'PARTIAL', value: String(partial), color: 'text-orange-400' },
+              { label: 'OPEN-POAM', value: String(poam), color: 'text-yellow-400' },
+            ].map(s => (
+              <div key={s.label} className="bg-card border border-border rounded-lg p-4 text-center">
+                <div className={`text-2xl font-bold font-mono ${s.color} mb-1`}>{s.value}</div>
+                <div className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">{s.label}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Overall progress bar */}
+          <div className="mt-4 h-2 bg-muted rounded-full overflow-hidden">
+            <div className={`h-full ${barColor} rounded-full transition-all`} style={{ width: `${score}%` }} />
+          </div>
+        </div>
+
+        {/* Filters */}
+        <div className="flex flex-col sm:flex-row gap-3 mb-6">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search controls, mechanisms, receipts…"
+              value={searchQ}
+              onChange={e => setSearchQ(e.target.value)}
+              className="w-full pl-9 pr-4 py-2 text-sm bg-muted/30 border border-border/60 rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+            />
+          </div>
+          <div className="flex gap-1.5">
+            {['ALL', 'MET', 'PARTIAL', 'OPEN-POAM'].map(f => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`px-3 py-2 text-[11px] font-mono rounded-lg border transition-all ${
+                  filter === f
+                    ? 'border-primary/50 bg-primary/10 text-primary'
+                    : 'border-border/60 text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Family blocks */}
+        <div className="space-y-3">
+          {fw.families.map(fam => (
+            <FamilyBlock
+              key={fam.abbrev}
+              family={fam}
+              filter={filter}
+              searchQ={searchQ}
+              accent={fw.accentColor}
+            />
+          ))}
+        </div>
+
+        {/* Footer note */}
+        <div className="mt-8 rounded-lg border border-border/40 bg-muted/10 p-4 text-[11px] text-muted-foreground leading-relaxed">
+          <strong className="text-foreground">GP Receipt Primitives</strong> — Each control row
+          lists the Guardian Posse cryptographic receipt code that closes the evidence chain
+          for that requirement. Receipts are CRTA-anchored, HMAC-keyed, and tamper-evident.
+          Contact your C3PAO or assessor to receive the full artifact package.
+        </div>
+      </div>
+    </div>
+  );
+}
