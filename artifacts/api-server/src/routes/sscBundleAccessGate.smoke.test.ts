@@ -314,8 +314,11 @@ describe("POST /api/ssc/bundle-access-approve — non-admin caller is rejected w
     expect(res.status).toBe(401);
   });
 
-  it("returns 200 when a genuine admin token is used (gate allows the right caller through)", async () => {
-    const adminToken = makeToken("admin@gpcybersecurity.com", true);
+  it("returns 200 when a genuine super-admin token is used (gate allows the right caller through)", async () => {
+    // The approve endpoint uses requireSuperAdmin — only kojie@guardianposse.com
+    // and kojie@kojie.works pass that check.  A regular isAdmin:true token is
+    // insufficient (that only satisfies requireAdmin).
+    const adminToken = makeToken("kojie@guardianposse.com", true);
     const res = await fetch(`${base}/api/ssc/bundle-access-approve`, {
       method: "POST",
       headers: {
