@@ -130,7 +130,7 @@ export function ScorecardPdf() {
             const not  = p.filter(x => x.status === "NOT_MET").length;
             const pct  = domainPct(d);
             return (
-              <View key={d} style={i % 2 === 0 ? S.row : S.rowAlt}>
+              <View key={d} wrap={false} style={i % 2 === 0 ? S.row : S.rowAlt}>
                 <Text style={[S.tdMono, { width: "8%" }]}>{d}</Text>
                 <Text style={[S.td, { width: "36%" }]}>{DOMAIN_NAMES[d]}</Text>
                 <Text style={[S.td, { width: "10%", textAlign: "right" }]}>{p.length}</Text>
@@ -177,7 +177,7 @@ export function ScorecardPdf() {
             <Text style={[S.th, { width: "30%" }]}>POA&amp;M Milestone</Text>
           </View>
           {gaps.map((p, i) => (
-            <View key={p.id} style={i % 2 === 0 ? S.row : S.rowAlt}>
+            <View key={p.id} wrap={false} style={i % 2 === 0 ? S.row : S.rowAlt}>
               <Text style={[S.tdMono, { width: "13%" }]}>{p.id}</Text>
               <Text style={[S.tdMono, { width: "9%" }]}>{p.domain}</Text>
               <Text style={[S.td, { width: "9%", ...STATUS_STYLE[p.status] }]}>{STATUS_LABELS[p.status]}</Text>
