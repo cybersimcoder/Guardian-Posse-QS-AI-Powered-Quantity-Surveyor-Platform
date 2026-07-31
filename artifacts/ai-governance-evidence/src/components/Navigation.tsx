@@ -4,7 +4,7 @@ import {
   Shield, FileText, Info, Package, LayoutDashboard, Database,
   LogIn, LogOut, User, AlertTriangle, Zap, Radio,
   ChevronDown, ShieldCheck, Activity, BookOpen, ExternalLink,
-  FileCheck2, Network, Radiation, Menu, X, TrendingUp,
+  FileCheck2, Network, Radiation, Menu, X, TrendingUp, LayoutGrid,
 } from 'lucide-react';
 import { getToken, clearToken, decodeTokenPayload, tokenSecondsUntilExpiry } from '@/lib/auth';
 import SignInModal from './SignInModal';
@@ -24,12 +24,13 @@ const COMPLIANCE_ITEMS = [
 
 /* ── Frameworks dropdown — one page per standard ─────────────────────── */
 const FRAMEWORK_ITEMS = [
-  { label: 'CMMC L2 Control Registry', href: '/registry',     icon: Database,   external: false },
-  { label: 'CMMC Primitives',          href: '/primitives',   icon: Shield,     external: false },
-  { label: 'FedRAMP Moderate',         href: '/fedramp',      icon: ShieldCheck,external: false },
-  { label: 'NERC CIP',                 href: '/nerc-cip',     icon: Radiation,  external: false },
-  { label: 'NIST AI RMF',              href: '/nist-ai-rmf',  icon: BookOpen,   external: false },
-  { label: 'SOC 2 Type II',            href: '/soc2',         icon: FileCheck2, external: false },
+  { label: 'Compliance Overview',      href: '/compliance-overview', icon: LayoutGrid,  external: false },
+  { label: 'CMMC L2 Control Registry', href: '/registry',            icon: Database,    external: false },
+  { label: 'CMMC Primitives',          href: '/primitives',          icon: Shield,      external: false },
+  { label: 'FedRAMP Moderate',         href: '/fedramp',             icon: ShieldCheck, external: false },
+  { label: 'NERC CIP',                 href: '/nerc-cip',            icon: Radiation,   external: false },
+  { label: 'NIST AI RMF',              href: '/nist-ai-rmf',         icon: BookOpen,    external: false },
+  { label: 'SOC 2 Type II',            href: '/soc2',                icon: FileCheck2,  external: false },
 ];
 
 interface DropdownMenuProps {
