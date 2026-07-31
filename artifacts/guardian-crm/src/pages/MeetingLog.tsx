@@ -1,0 +1,380 @@
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "wouter";
+import {
+  Video, Calendar, Clock, Users, FileText, AlertCircle,
+  Loader2, Plus, X, ChevronRight, Search, Check,
+} from "lucide-react";
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface Meeting {
+  id: number;
+  contactId?: number | null;
+  dealId?: number | null;
+  workOrderId?: number | null;
+  title: string;
+  meetingType: string;
+  heldAt: string;
+  durationMinutes?: number | null;
+  attendees?: string | null;
+  location?: string | null;
+  notes?: string | null;
+  transcriptText?: string | null;
+  transcriptFileKey?: string | null;
+  transcriptFilename?: string | null;
+  outcome?: string | null;
+  followUpRequired?: boolean | null;
+  contactName?: string | null;
+  contactCompany?: string | null;
+  dealTitle?: string | null;
+}
+
+interface Contact { id: number; firstName: string; lastName: string; company?: string | null; }
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function getApiBase() {
+  const base = import.meta.env.BASE_URL ?? "/";
+  const parts = base.replace(/\/$/, "").split("/");
+  parts.pop();
+  return parts.join("/") || "";
+}
+
+const TYPE_META: Record<string, { label: string; color: string }> = {
+  discovery:   { label: "Discovery",    color: "text-blue-400 border-blue-700/40 bg-blue-900/10" },
+  demo:        { label: "Demo",         color: "text-purple-400 border-purple-700/40 bg-purple-900/10" },
+  followup:    { label: "Follow-up",    color: "text-yellow-400 border-yellow-700/40 bg-yellow-900/10" },
+  kickoff:     { label: "Kickoff",      color: "text-emerald-400 border-emerald-700/40 bg-emerald-900/10" },
+  review:      { label: "Review",       color: "text-orange-400 border-orange-700/40 bg-orange-900/10" },
+  checkin:     { label: "Check-in",     color: "text-teal-400 border-teal-700/40 bg-teal-900/10" },
+  debrief:     { label: "Debrief",      color: "text-rose-400 border-rose-700/40 bg-rose-900/10" },
+  closeout:    { label: "Close-out",    color: "text-muted-foreground border-border/40 bg-card/20" },
+  onboarding:  { label: "Onboarding",   color: "text-sky-400 border-sky-700/40 bg-sky-900/10" },
+  meeting:     { label: "Meeting",      color: "text-primary border-primary/40 bg-primary/5" },
+};
+
+function fmtDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+function fmtTime(iso: string) {
+  return new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}
+
+// ── Create Modal ──────────────────────────────────────────────────────────────
+
+function CreateModal({ contacts, onClose, onCreated }: {
+  contacts: Contact[];
+  onClose: () => void;
+  onCreated: (id: number) => void;
+}) {
+  const now = new Date();
+  const localISO = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString().slice(0, 16);
+
+  const [form, setForm] = useState({
+    title: "", meetingType: "meeting", heldAt: localISO,
+    durationMinutes: "", contactId: "", location: "", attendees: "", notes: "",
+  });
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState("");
+
+  function set(k: string, v: string) { setForm(f => ({ ...f, [k]: v })); }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!form.title || !form.heldAt) { setErr("Title and date/time required."); return; }
+    setErr(""); setLoading(true);
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/crm/meetings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: form.title,
+          meetingType: form.meetingType,
+          heldAt: new Date(form.heldAt).toISOString(),
+          durationMinutes: form.durationMinutes ? parseInt(form.durationMinutes) : null,
+          contactId: form.contactId ? parseInt(form.contactId) : null,
+          location: form.location || null,
+          attendees: form.attendees || null,
+          notes: form.notes || null,
+        }),
+      });
+      if (!res.ok) { const j = await res.json(); setErr(j.error ?? "Failed"); return; }
+      const created = await res.json();
+      onCreated(created.id);
+    } catch { setErr("Network error"); }
+    finally { setLoading(false); }
+  }
+
+  const inp = "w-full bg-background border border-border/60 px-2.5 py-1.5 text-sm font-mono focus:outline-none focus:border-primary rounded-none";
+  const lbl = "block text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-1";
+
+  return (
+    <div className="fixed inset-0 z-50 bg-background/90 flex items-center justify-center p-4">
+      <div className="w-full max-w-lg border border-border bg-background shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-3 border-b border-border">
+          <div>
+            <div className="font-bold text-sm font-mono uppercase tracking-wider">Log Meeting</div>
+            <div className="text-[10px] font-mono text-muted-foreground">CRTA receipt minted on save</div>
+          </div>
+          <button onClick={onClose}><X className="w-4 h-4 text-muted-foreground hover:text-foreground" /></button>
+        </div>
+        <form onSubmit={submit} className="p-5 space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="col-span-2">
+              <label className={lbl}>Meeting Title *</label>
+              <input className={inp} value={form.title} onChange={e => set("title", e.target.value)} placeholder="Q3 Kickoff with Acme Corp" required />
+            </div>
+            <div>
+              <label className={lbl}>Date & Time *</label>
+              <input type="datetime-local" className={inp} value={form.heldAt} onChange={e => set("heldAt", e.target.value)} required />
+            </div>
+            <div>
+              <label className={lbl}>Duration (minutes)</label>
+              <input type="number" className={inp} value={form.durationMinutes} onChange={e => set("durationMinutes", e.target.value)} placeholder="60" min="1" />
+            </div>
+            <div>
+              <label className={lbl}>Meeting Type</label>
+              <select className={inp} value={form.meetingType} onChange={e => set("meetingType", e.target.value)}>
+                {Object.entries(TYPE_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className={lbl}>Contact</label>
+              <select className={inp} value={form.contactId} onChange={e => set("contactId", e.target.value)}>
+                <option value="">— No contact —</option>
+                {contacts.map(c => (
+                  <option key={c.id} value={c.id}>
+                    {c.firstName} {c.lastName}{c.company ? ` · ${c.company}` : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={lbl}>Location / Platform</label>
+              <input className={inp} value={form.location} onChange={e => set("location", e.target.value)} placeholder="Zoom / Teams / In-person" />
+            </div>
+            <div>
+              <label className={lbl}>Attendees</label>
+              <input className={inp} value={form.attendees} onChange={e => set("attendees", e.target.value)} placeholder="Names, roles…" />
+            </div>
+            <div className="col-span-2">
+              <label className={lbl}>Notes</label>
+              <textarea className={inp + " resize-none"} rows={3} value={form.notes} onChange={e => set("notes", e.target.value)} placeholder="Agenda, discussion points…" />
+            </div>
+          </div>
+          {err && <p className="text-xs text-red-400 font-mono">{err}</p>}
+          <div className="flex justify-end gap-2 pt-1">
+            <button type="button" onClick={onClose} className="px-4 py-2 border border-border/60 text-xs font-mono text-muted-foreground hover:border-border transition-colors">CANCEL</button>
+            <button type="submit" disabled={loading} className="px-4 py-2 bg-primary text-primary-foreground text-xs font-mono font-bold hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2">
+              {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+              LOG MEETING
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ── Page ──────────────────────────────────────────────────────────────────────
+
+export default function MeetingLog() {
+  const [, navigate] = useLocation();
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showCreate, setShowCreate] = useState(false);
+  const [search, setSearch] = useState("");
+  const [filterType, setFilterType] = useState("all");
+  const [filterFollowUp, setFilterFollowUp] = useState(false);
+
+  async function load() {
+    setLoading(true);
+    try {
+      const base = getApiBase();
+      const [mData, cData] = await Promise.all([
+        fetch(`${base}/api/crm/meetings`).then(r => r.json()),
+        fetch(`${base}/api/crm/contacts`).then(r => r.json()),
+      ]);
+      setMeetings(Array.isArray(mData) ? mData : []);
+      setContacts(Array.isArray(cData) ? cData : []);
+    } catch { setMeetings([]); }
+    finally { setLoading(false); }
+  }
+
+  useEffect(() => { load(); }, []);
+
+  const filtered = meetings.filter(m => {
+    if (filterType !== "all" && m.meetingType !== filterType) return false;
+    if (filterFollowUp && !m.followUpRequired) return false;
+    if (search) {
+      const q = search.toLowerCase();
+      if (!m.title.toLowerCase().includes(q) &&
+          !(m.contactName ?? "").toLowerCase().includes(q) &&
+          !(m.contactCompany ?? "").toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+
+  const safe = Array.isArray(meetings) ? meetings : [];
+  const now = new Date();
+  const thisMonth = safe.filter(m => {
+    const d = new Date(m.heldAt);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).length;
+  const withTranscript = safe.filter(m => m.transcriptText || m.transcriptFileKey).length;
+  const followUpCount  = safe.filter(m => m.followUpRequired).length;
+
+  const inp = "bg-background border border-border/60 px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-primary rounded-none";
+
+  return (
+    <div className="space-y-6 h-full flex flex-col">
+      {showCreate && (
+        <CreateModal
+          contacts={contacts}
+          onClose={() => setShowCreate(false)}
+          onCreated={id => { setShowCreate(false); navigate(`/meetings/${id}`); }}
+        />
+      )}
+
+      {/* Header */}
+      <div className="flex items-start justify-between flex-shrink-0">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Meeting Log</h1>
+          <p className="text-sm text-muted-foreground font-mono">
+            CLIENT MEETINGS · TRANSCRIPTS · FOLLOW-UPS · CRTA-RECEIPTED
+          </p>
+        </div>
+        <button
+          onClick={() => setShowCreate(true)}
+          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-xs font-mono font-bold hover:bg-primary/90 transition-colors"
+        >
+          <Plus className="w-4 h-4" /> LOG MEETING
+        </button>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-shrink-0">
+        {[
+          { label: "Total Meetings",   value: safe.length,   icon: Video,        color: "text-primary" },
+          { label: "This Month",       value: thisMonth,     icon: Calendar,     color: "text-blue-400" },
+          { label: "With Transcript",  value: withTranscript,icon: FileText,     color: "text-emerald-400" },
+          { label: "Follow-up Needed", value: followUpCount, icon: AlertCircle,  color: "text-yellow-400" },
+        ].map(({ label, value, icon: Icon, color }) => (
+          <div key={label} className="border border-border/40 bg-card/20 px-4 py-3 flex items-center gap-3">
+            <Icon className={`w-4 h-4 shrink-0 ${color}`} />
+            <div>
+              <div className={`text-xl font-bold font-mono ${color}`}>{value}</div>
+              <div className="text-[10px] font-mono text-muted-foreground uppercase">{label}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap gap-2 items-center flex-shrink-0">
+        <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+        <input
+          className={inp + " w-48"}
+          placeholder="Search title / contact…"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+        />
+        <select className={inp} value={filterType} onChange={e => setFilterType(e.target.value)}>
+          <option value="all">All Types</option>
+          {Object.entries(TYPE_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+        </select>
+        <button
+          onClick={() => setFilterFollowUp(f => !f)}
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 border text-xs font-mono transition-colors ${
+            filterFollowUp ? "border-yellow-600 bg-yellow-900/20 text-yellow-400" : "border-border/60 text-muted-foreground"
+          }`}
+        >
+          <AlertCircle className="w-3 h-3" /> FOLLOW-UP ONLY
+        </button>
+        <span className="text-[10px] font-mono text-muted-foreground ml-auto">
+          {filtered.length} of {safe.length}
+        </span>
+      </div>
+
+      {/* Table */}
+      <div className="flex-1 overflow-y-auto pb-2">
+        {loading ? (
+          <div className="flex items-center justify-center h-32 gap-2 text-primary font-mono text-sm animate-pulse">
+            <Loader2 className="w-4 h-4 animate-spin" /> LOADING MEETINGS…
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-32 gap-2 text-muted-foreground font-mono text-sm border border-dashed border-border/30">
+            <Video className="w-8 h-8 opacity-20" />
+            NO MEETINGS FOUND
+            <button onClick={() => setShowCreate(true)} className="text-primary text-xs mt-1 hover:underline">
+              + Log your first meeting
+            </button>
+          </div>
+        ) : (
+          <div className="border border-border/40 overflow-hidden">
+            <table className="w-full text-xs font-mono">
+              <thead>
+                <tr className="border-b border-border/40 bg-card/30">
+                  {["Date & Time", "Title", "Contact", "Type", "Duration", "Transcript", "Follow-up", ""].map(h => (
+                    <th key={h} className="px-3 py-2 text-left text-[10px] uppercase tracking-wider text-muted-foreground/60 font-normal">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map(m => {
+                  const tm = TYPE_META[m.meetingType] ?? TYPE_META.meeting;
+                  const hasTranscript = !!(m.transcriptText || m.transcriptFileKey);
+                  return (
+                    <tr
+                      key={m.id}
+                      className="border-b border-border/20 hover:bg-card/30 cursor-pointer transition-colors"
+                      onClick={() => navigate(`/meetings/${m.id}`)}
+                    >
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        <div className="text-foreground/90">{fmtDate(m.heldAt)}</div>
+                        <div className="text-muted-foreground/50 text-[10px]">{fmtTime(m.heldAt)}</div>
+                      </td>
+                      <td className="px-3 py-2.5 max-w-[200px]">
+                        <div className="truncate text-foreground/90">{m.title}</div>
+                        {m.location && <div className="text-muted-foreground/50 text-[10px] truncate">{m.location}</div>}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <div className="truncate text-foreground/90">{m.contactName ?? "—"}</div>
+                        {m.contactCompany && <div className="text-muted-foreground/50 text-[10px] truncate">{m.contactCompany}</div>}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <span className={`px-1.5 py-0.5 border text-[10px] ${tm.color}`}>{tm.label}</span>
+                      </td>
+                      <td className="px-3 py-2.5 text-muted-foreground">
+                        {m.durationMinutes ? `${m.durationMinutes}m` : "—"}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        {hasTranscript ? (
+                          <span className="flex items-center gap-1 text-emerald-400">
+                            <Check className="w-3 h-3" />
+                            {m.transcriptFileKey ? "File" : "Text"}
+                          </span>
+                        ) : <span className="text-muted-foreground/40">—</span>}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        {m.followUpRequired
+                          ? <span className="text-yellow-400 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> Yes</span>
+                          : <span className="text-muted-foreground/40">—</span>}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/40" />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

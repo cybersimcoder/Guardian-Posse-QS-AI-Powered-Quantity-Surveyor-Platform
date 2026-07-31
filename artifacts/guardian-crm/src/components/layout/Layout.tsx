@@ -12,6 +12,7 @@ import {
   ClipboardList,
   Mail,
   FileText,
+  Video,
 } from "lucide-react";
 
 const navigation = [
@@ -21,6 +22,7 @@ const navigation = [
   { name: "Contacts",          href: "/contacts",      icon: Users },
   { name: "Deals",             href: "/deals",         icon: Briefcase },
   { name: "Work Orders",       href: "/work-orders",   icon: ClipboardList },
+  { name: "Meetings",          href: "/meetings",      icon: Video },
   { name: "Communications",    href: "/communications",icon: Mail },
   { name: "CM Process Guide",  href: "/cm-process",    icon: FileText },
   { name: "Activities",        href: "/activities",    icon: Activity },

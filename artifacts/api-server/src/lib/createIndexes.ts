@@ -577,6 +577,32 @@ const TABLES: { name: string; ddl: string }[] = [
       updated_at          TIMESTAMP NOT NULL DEFAULT NOW()
     )`,
   },
+  // ── CRM Meetings ──────────────────────────────────────────────────────────
+  {
+    name: "crm_meetings",
+    ddl: `CREATE TABLE IF NOT EXISTS crm_meetings (
+      id                  SERIAL PRIMARY KEY,
+      contact_id          INTEGER REFERENCES crm_contacts(id) ON DELETE SET NULL,
+      deal_id             INTEGER REFERENCES crm_deals(id) ON DELETE SET NULL,
+      work_order_id       INTEGER REFERENCES crm_work_orders(id) ON DELETE SET NULL,
+      title               TEXT NOT NULL,
+      meeting_type        TEXT NOT NULL DEFAULT 'meeting',
+      held_at             TIMESTAMP NOT NULL,
+      duration_minutes    INTEGER,
+      attendees           TEXT,
+      location            TEXT,
+      notes               TEXT,
+      transcript_text     TEXT,
+      transcript_file_key TEXT,
+      transcript_filename TEXT,
+      outcome             TEXT,
+      follow_up_required  BOOLEAN DEFAULT false,
+      crta_receipt_hash   TEXT,
+      created_at          TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at          TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
+
   // ── CRM Client Communications ─────────────────────────────────────────────
   {
     name: "crm_communications",

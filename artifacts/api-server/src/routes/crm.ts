@@ -1,8 +1,10 @@
 import { Router } from "express";
+import { Readable } from "node:stream";
 import { createHash } from "node:crypto";
 import { db } from "@workspace/db";
-import { crmContacts, crmDeals, crmActivities, crmAuditLog, crmWorkOrders, crmChangeOrders, crmCommunications } from "@workspace/db";
+import { crmContacts, crmDeals, crmActivities, crmAuditLog, crmWorkOrders, crmChangeOrders, crmCommunications, crmMeetings } from "@workspace/db";
 import { eq, and, ilike, or, desc, sql } from "drizzle-orm";
+import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
 
 export const crmRouter = Router();
 
@@ -681,6 +683,160 @@ crmRouter.get("/work-orders/:id/baseline", async (req, res) => {
         ? "BASELINE — no changes applied"
         : `REVISION ${baselineDrift} — ${baselineDrift} change order${baselineDrift > 1 ? "s" : ""} incorporated`,
     });
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ── Meetings ──────────────────────────────────────────────────────────────────
+
+const meetingObjectStorage = new ObjectStorageService();
+
+/** List all meetings, joined with contact/deal names */
+crmRouter.get("/meetings", async (req, res) => {
+  try {
+    const rows = await db.select().from(crmMeetings).orderBy(desc(crmMeetings.heldAt)).limit(500);
+    const cIds = [...new Set(rows.map(r => r.contactId).filter(Boolean) as number[])];
+    const dIds = [...new Set(rows.map(r => r.dealId).filter(Boolean) as number[])];
+    const [contacts, deals] = await Promise.all([
+      cIds.length ? db.select({ id: crmContacts.id, firstName: crmContacts.firstName, lastName: crmContacts.lastName, company: crmContacts.company }).from(crmContacts)
+        .where(sql`${crmContacts.id} = ANY(ARRAY[${sql.join(cIds.map(id => sql`${id}`), sql`, `)}]::int[])`) : [],
+      dIds.length ? db.select({ id: crmDeals.id, title: crmDeals.title }).from(crmDeals)
+        .where(sql`${crmDeals.id} = ANY(ARRAY[${sql.join(dIds.map(id => sql`${id}`), sql`, `)}]::int[])`) : [],
+    ]);
+    const cMap = Object.fromEntries(contacts.map(c => [c.id, c]));
+    const dMap = Object.fromEntries(deals.map(d => [d.id, d.title]));
+    res.json(rows.map(r => ({
+      ...r,
+      contactName: r.contactId ? `${cMap[r.contactId]?.firstName ?? ""} ${cMap[r.contactId]?.lastName ?? ""}`.trim() || null : null,
+      contactCompany: r.contactId ? cMap[r.contactId]?.company ?? null : null,
+      dealTitle: r.dealId ? dMap[r.dealId] ?? null : null,
+    })));
+  } catch (err) {
+    console.error("[CRM] GET /meetings error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+/** Create a meeting */
+crmRouter.post("/meetings", async (req, res) => {
+  try {
+    const { title, meetingType, heldAt, durationMinutes, contactId, dealId, workOrderId,
+            attendees, location, notes, outcome, followUpRequired } = req.body;
+    if (!title || !heldAt) return res.status(400).json({ error: "title and heldAt required" });
+
+    const { hash } = await mintCrtaReceipt("meeting.created", { title, meetingType, heldAt });
+    const [row] = await db.insert(crmMeetings).values({
+      title, meetingType: meetingType ?? "meeting",
+      heldAt: new Date(heldAt),
+      durationMinutes: durationMinutes ?? null,
+      contactId: contactId ?? null,
+      dealId: dealId ?? null,
+      workOrderId: workOrderId ?? null,
+      attendees: attendees ?? null,
+      location: location ?? null,
+      notes: notes ?? null,
+      outcome: outcome ?? null,
+      followUpRequired: followUpRequired ?? false,
+      crtaReceiptHash: hash,
+    }).returning();
+
+    await appendAuditLog("meeting.created", "meeting", row.id, { title, meetingType, heldAt });
+    res.status(201).json(row);
+  } catch (err) {
+    console.error("[CRM] POST /meetings error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+/** Get single meeting with joined context */
+crmRouter.get("/meetings/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const [row] = await db.select().from(crmMeetings).where(eq(crmMeetings.id, id));
+    if (!row) return res.status(404).json({ error: "Meeting not found" });
+
+    const [contact, deal, workOrder] = await Promise.all([
+      row.contactId ? db.select({ id: crmContacts.id, firstName: crmContacts.firstName, lastName: crmContacts.lastName, company: crmContacts.company })
+        .from(crmContacts).where(eq(crmContacts.id, row.contactId)).then(r => r[0]) : null,
+      row.dealId ? db.select({ id: crmDeals.id, title: crmDeals.title }).from(crmDeals)
+        .where(eq(crmDeals.id, row.dealId)).then(r => r[0]) : null,
+      row.workOrderId ? db.select({ id: crmWorkOrders.id, title: crmWorkOrders.title }).from(crmWorkOrders)
+        .where(eq(crmWorkOrders.id, row.workOrderId)).then(r => r[0]) : null,
+    ]);
+
+    res.json({
+      ...row,
+      contactName: contact ? `${contact.firstName} ${contact.lastName}`.trim() : null,
+      contactCompany: contact?.company ?? null,
+      dealTitle: deal?.title ?? null,
+      workOrderTitle: workOrder?.title ?? null,
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+/** Update a meeting (notes, outcome, follow-up, transcript text, transcript file key) */
+crmRouter.patch("/meetings/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const allowed = ["title","meetingType","heldAt","durationMinutes","attendees","location",
+                     "notes","outcome","followUpRequired","transcriptText","transcriptFileKey","transcriptFilename"] as const;
+    const updates: Record<string, unknown> = {};
+    for (const k of allowed) {
+      if (k in req.body) {
+        updates[k] = req.body[k];
+        if (k === "heldAt" && req.body[k]) updates[k] = new Date(req.body[k]);
+      }
+    }
+    updates.updatedAt = new Date();
+
+    const [updated] = await db.update(crmMeetings).set(updates as Parameters<typeof db.update>[0]).where(eq(crmMeetings.id, id)).returning();
+    if (!updated) return res.status(404).json({ error: "Meeting not found" });
+    await appendAuditLog("meeting.updated", "meeting", id, { fields: Object.keys(updates) });
+    res.json(updated);
+  } catch (err) {
+    console.error("[CRM] PATCH /meetings/:id error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+/** Stream transcript file from object storage */
+crmRouter.get("/meetings/:id/transcript-file", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const [row] = await db.select().from(crmMeetings).where(eq(crmMeetings.id, id));
+    if (!row) return res.status(404).json({ error: "Meeting not found" });
+    if (!row.transcriptFileKey) return res.status(404).json({ error: "No transcript file on record" });
+
+    const objectFile = await meetingObjectStorage.getObjectEntityFile(row.transcriptFileKey);
+    const response = await meetingObjectStorage.downloadObject(objectFile);
+
+    if (row.transcriptFilename) {
+      res.setHeader("Content-Disposition", `attachment; filename="${row.transcriptFilename}"`);
+    }
+    res.status(response.status);
+    response.headers.forEach((value, key) => res.setHeader(key, value));
+    if (response.body) {
+      Readable.fromWeb(response.body as import("stream/web").ReadableStream<Uint8Array>).pipe(res);
+    } else {
+      res.end();
+    }
+  } catch (err) {
+    if (err instanceof ObjectNotFoundError) return res.status(404).json({ error: "Transcript file not found in storage" });
+    console.error("[CRM] transcript-file error:", err);
+    res.status(500).json({ error: "Failed to retrieve transcript file" });
+  }
+});
+
+/** Delete a meeting */
+crmRouter.delete("/meetings/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    await db.delete(crmMeetings).where(eq(crmMeetings.id, id));
+    await appendAuditLog("meeting.deleted", "meeting", id, {});
+    res.json({ deleted: true });
   } catch (err) {
     res.status(500).json({ error: "Internal server error" });
   }

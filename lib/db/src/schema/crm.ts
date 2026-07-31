@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, real, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, real, timestamp, jsonb, boolean } from "drizzle-orm/pg-core";
 
 export const crmContacts = pgTable("crm_contacts", {
   id: serial("id").primaryKey(),
@@ -87,6 +87,28 @@ export const crmChangeOrders = pgTable("crm_change_orders", {
   crtaReceiptHash: text("crta_receipt_hash"),
   govCoSig: text("gov_co_sig"),
   chainPosition: integer("chain_position").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const crmMeetings = pgTable("crm_meetings", {
+  id: serial("id").primaryKey(),
+  contactId: integer("contact_id").references(() => crmContacts.id),
+  dealId: integer("deal_id").references(() => crmDeals.id),
+  workOrderId: integer("work_order_id").references(() => crmWorkOrders.id),
+  title: text("title").notNull(),
+  meetingType: text("meeting_type").notNull().default("meeting"),
+  heldAt: timestamp("held_at").notNull(),
+  durationMinutes: integer("duration_minutes"),
+  attendees: text("attendees"),
+  location: text("location"),
+  notes: text("notes"),
+  transcriptText: text("transcript_text"),
+  transcriptFileKey: text("transcript_file_key"),
+  transcriptFilename: text("transcript_filename"),
+  outcome: text("outcome"),
+  followUpRequired: boolean("follow_up_required").default(false),
+  crtaReceiptHash: text("crta_receipt_hash"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

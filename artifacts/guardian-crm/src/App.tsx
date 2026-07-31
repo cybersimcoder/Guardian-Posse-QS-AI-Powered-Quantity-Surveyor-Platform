@@ -18,6 +18,8 @@ import WorkOrderList from "@/pages/WorkOrderList";
 import WorkOrderDetail from "@/pages/WorkOrderDetail";
 import CommunicationHub from "@/pages/CommunicationHub";
 import CMProcess from "@/pages/CMProcess";
+import MeetingLog from "@/pages/MeetingLog";
+import MeetingDetail from "@/pages/MeetingDetail";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -43,6 +45,8 @@ function Router() {
         <Route path="/brief" component={PreMeetingBrief} />
         <Route path="/work-orders" component={WorkOrderList} />
         <Route path="/work-orders/:id" component={WorkOrderDetail} />
+        <Route path="/meetings" component={MeetingLog} />
+        <Route path="/meetings/:id" component={MeetingDetail} />
         <Route path="/communications" component={CommunicationHub} />
         <Route path="/cm-process" component={CMProcess} />
         <Route component={NotFound} />
