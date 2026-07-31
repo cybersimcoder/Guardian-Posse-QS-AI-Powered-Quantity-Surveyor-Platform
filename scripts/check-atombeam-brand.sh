@@ -20,49 +20,37 @@
 #
 # Directory overrides (used by test-atombeam-brand-guard.sh to avoid touching
 # the real source tree during concurrent validation runs):
-#   _BRAND_GUARD_PAGES_DIR        — replaces artifacts/atombeam-grid/src/pages
-#   _BRAND_GUARD_COMPONENTS_DIR   — replaces artifacts/atombeam-grid/src/components
-#   _BRAND_GUARD_SRC_DIR          — replaces artifacts/atombeam-grid/src
-#   _BRAND_GUARD_GQS_PAGES_DIR    — replaces artifacts/guardian-qs/src/pages
-#   _BRAND_GUARD_CRM_PAGES_DIR    — replaces artifacts/guardian-crm/src/pages
-#   _BRAND_GUARD_CRM_COMPONENTS_DIR — replaces artifacts/guardian-crm/src/components
-#   _BRAND_GUARD_CRM_SRC_DIR      — replaces artifacts/guardian-crm/src (top-level only)
-#   _BRAND_GUARD_VLA_PAGES_DIR    — replaces artifacts/verified-legal-ai/src/pages
-#   _BRAND_GUARD_VLA_COMPONENTS_DIR — replaces artifacts/verified-legal-ai/src/components
+#   _BRAND_GUARD_ATOMBEAM_GRID_SRC  — replaces artifacts/atombeam-grid/src
+#   _BRAND_GUARD_GQS_SRC            — replaces artifacts/guardian-qs/src
+#   _BRAND_GUARD_CRM_SRC            — replaces artifacts/guardian-crm/src
+#   _BRAND_GUARD_VLA_SRC            — replaces artifacts/verified-legal-ai/src
 
-PAGES_DIR="${_BRAND_GUARD_PAGES_DIR:-artifacts/atombeam-grid/src/pages}"
-COMPONENTS_DIR="${_BRAND_GUARD_COMPONENTS_DIR:-artifacts/atombeam-grid/src/components}"
-SRC_DIR="${_BRAND_GUARD_SRC_DIR:-artifacts/atombeam-grid/src}"
-GQS_PAGES_DIR="${_BRAND_GUARD_GQS_PAGES_DIR:-artifacts/guardian-qs/src/pages}"
-CRM_PAGES_DIR="${_BRAND_GUARD_CRM_PAGES_DIR:-artifacts/guardian-crm/src/pages}"
-CRM_COMPONENTS_DIR="${_BRAND_GUARD_CRM_COMPONENTS_DIR:-artifacts/guardian-crm/src/components}"
-CRM_SRC_DIR="${_BRAND_GUARD_CRM_SRC_DIR:-artifacts/guardian-crm/src}"
-VLA_PAGES_DIR="${_BRAND_GUARD_VLA_PAGES_DIR:-artifacts/verified-legal-ai/src/pages}"
-VLA_COMPONENTS_DIR="${_BRAND_GUARD_VLA_COMPONENTS_DIR:-artifacts/verified-legal-ai/src/components}"
+ATOMBEAM_GRID_SRC="${_BRAND_GUARD_ATOMBEAM_GRID_SRC:-artifacts/atombeam-grid/src}"
+GUARDIAN_QS_SRC="${_BRAND_GUARD_GQS_SRC:-artifacts/guardian-qs/src}"
+GUARDIAN_CRM_SRC="${_BRAND_GUARD_CRM_SRC:-artifacts/guardian-crm/src}"
+VERIFIED_LEGAL_AI_SRC="${_BRAND_GUARD_VLA_SRC:-artifacts/verified-legal-ai/src}"
 
 # Step 1: collect every line that contains "AtomBeam" across all scanned layers.
+# atombeam-grid: full recursive scan of pages/, components/, and top-level src files
+PAGES_MATCHES=$(grep -rn "AtomBeam" "$ATOMBEAM_GRID_SRC/pages" --include="*.tsx" --include="*.ts" 2>/dev/null)
+COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$ATOMBEAM_GRID_SRC/components" --include="*.tsx" --include="*.ts" 2>/dev/null)
+TOPLEVEL_MATCHES=$(grep -n "AtomBeam" "$ATOMBEAM_GRID_SRC"/*.tsx "$ATOMBEAM_GRID_SRC"/*.ts 2>/dev/null | grep -v "^Binary")
 
-# Pages directory (atombeam-grid)
-PAGES_MATCHES=$(grep -rn "AtomBeam" "$PAGES_DIR" --include="*.tsx" 2>/dev/null)
-# Components directory (atombeam-grid)
-COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$COMPONENTS_DIR" --include="*.tsx" 2>/dev/null)
-# Top-level src files (App.tsx, main.tsx, etc.) — not recursive into subdirs
-TOPLEVEL_MATCHES=$(grep -n "AtomBeam" "$SRC_DIR"/*.tsx "$SRC_DIR"/*.ts 2>/dev/null | grep -v "^Binary")
-# Pages directory (guardian-qs)
-GQS_PAGES_MATCHES=$(grep -rn "AtomBeam" "$GQS_PAGES_DIR" --include="*.tsx" 2>/dev/null)
-# Pages directory (guardian-crm)
-CRM_PAGES_MATCHES=$(grep -rn "AtomBeam" "$CRM_PAGES_DIR" --include="*.tsx" 2>/dev/null)
-# Components directory (guardian-crm)
-CRM_COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$CRM_COMPONENTS_DIR" --include="*.tsx" $EXCLUDE_SCRATCH 2>/dev/null)
-# Top-level src files in guardian-crm (App.tsx, main.tsx, etc.) — not recursive into subdirs
-CRM_TOPLEVEL_MATCHES=$(grep -n "AtomBeam" "$CRM_SRC_DIR"/*.tsx "$CRM_SRC_DIR"/*.ts 2>/dev/null | grep -v "^Binary" | grep -v "__brand_guard_test_scratch__")
-# Pages directory (verified-legal-ai)
-VLA_PAGES_MATCHES=$(grep -rn "AtomBeam" "$VLA_PAGES_DIR" --include="*.tsx" $EXCLUDE_SCRATCH 2>/dev/null)
-# Components directory (verified-legal-ai)
-VLA_COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$VLA_COMPONENTS_DIR" --include="*.tsx" $EXCLUDE_SCRATCH 2>/dev/null)
+# guardian-qs: fully recursive scan of the entire src/ tree (pages, components,
+# routes, lib, hooks, data, and any future subdirectories)
+GQS_MATCHES=$(grep -rn "AtomBeam" "$GUARDIAN_QS_SRC" --include="*.tsx" --include="*.ts" 2>/dev/null)
+
+# guardian-crm: fully recursive scan of the entire src/ tree
+CRM_MATCHES=$(grep -rn "AtomBeam" "$GUARDIAN_CRM_SRC" --include="*.tsx" --include="*.ts" 2>/dev/null)
+
+# verified-legal-ai: fully recursive scan of the entire src/ tree
+VLA_MATCHES=$(grep -rn "AtomBeam" "$VERIFIED_LEGAL_AI_SRC" --include="*.tsx" --include="*.ts" 2>/dev/null)
 
 # Combine all matches
-ALL_MATCHES=$(printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s' "$PAGES_MATCHES" "$COMPONENTS_MATCHES" "$TOPLEVEL_MATCHES" "$GQS_PAGES_MATCHES" "$CRM_PAGES_MATCHES" "$CRM_COMPONENTS_MATCHES" "$CRM_TOPLEVEL_MATCHES" "$VLA_PAGES_MATCHES" "$VLA_COMPONENTS_MATCHES" | grep -v '^$')
+ALL_MATCHES=$(printf '%s\n%s\n%s\n%s\n%s\n%s' \
+  "$PAGES_MATCHES" "$COMPONENTS_MATCHES" "$TOPLEVEL_MATCHES" \
+  "$GQS_MATCHES" "$CRM_MATCHES" "$VLA_MATCHES" \
+  | grep -v '^$')
 
 if [ -z "$ALL_MATCHES" ]; then
   echo "✅  No 'AtomBeam' occurrences found — brand guard passed."
@@ -100,14 +88,12 @@ fi
 
 echo ""
 echo "❌  BRAND GUARD FAILED: 'AtomBeam' found in rendered (non-comment) context"
-echo "    in artifacts/atombeam-grid/src/ (pages/, components/, or top-level files),"
-echo "    in artifacts/guardian-qs/src/pages/, in artifacts/guardian-crm/src/"
-echo "    (pages/, components/, or top-level files), or in artifacts/verified-legal-ai/src/"
-echo "    (pages/ or components/)."
+echo "    in atombeam-grid/src/, guardian-qs/src/, guardian-crm/src/, or"
+echo "    verified-legal-ai/src/ (all subdirectories)"
 echo ""
 echo "    Brand-split rule: 'AtomBeam' must not appear as user-visible copy in"
-echo "    the Guardian Posse Grid UI.  AtomBeam owns NeurPac codec IP; GP owns"
-echo "    VeriGate / relay / audit IP."
+echo "    the Guardian Posse Grid UI or Guardian QS sidebar/hub copy."
+echo "    AtomBeam owns NeurPac codec IP; GP owns VeriGate / relay / audit IP."
 echo ""
 echo "    Offending lines:"
 echo "$RENDERED_MATCHES" | sed 's/^/      /'
