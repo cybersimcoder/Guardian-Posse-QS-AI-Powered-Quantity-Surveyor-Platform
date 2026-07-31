@@ -10,6 +10,7 @@ import { PiGovernanceModal } from "@/components/PiGovernanceModal";
 import { DroneSwarmModal } from "@/components/DroneSwarmModal";
 import { DataCenterModal } from "@/components/DataCenterModal";
 import { DataCenterMeshModal } from "@/components/DataCenterMeshModal";
+import { PlatformPipeline } from "@/components/PlatformPipeline";
 import { PiEdgeAIModal } from "@/components/PiEdgeAIModal";
 import { SecureLawInfraModal } from "@/components/SecureLawInfraModal";
 import {
@@ -2052,6 +2053,8 @@ export default function Hub() {
           </button>
         </div>
       </section>
+
+      <PlatformPipeline />
 
       {/* ── Why This Matters — Mission Statement ── */}
       <section className="border-b border-primary/20 bg-gradient-to-br from-primary/8 via-background to-background">
