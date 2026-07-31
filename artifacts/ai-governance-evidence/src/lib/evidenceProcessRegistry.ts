@@ -51,7 +51,7 @@ export const PROCESS_REGISTRY: ProcessRecord[] = [
     controls: ["AC.L1-3.1.1", "AC.L1-3.1.2", "AC.L2-3.1.5"],
     says: "Access Control Policy §3.1 — accounts created, modified, and terminated per a defined lifecycle. Admin role list maintained by CISO.",
     does: "Clerk tenant manages user identities; ADMIN_EMAILS list in environment controls admin elevation; requireAuth middleware enforces on every protected route.",
-    evidence: "GET /api/enclave/posture → auth_controls section; Clerk user list export; audit log showing actor on every request.",
+    evidence: "GET /api/enclave/posture → auth_controls section; Clerk user list export; audit log showing actor on every request; ACL-CR (Access Control Layer receipt) attests that the access control ruleset was applied correctly for each protected operation.",
     frequency: "Continuous", owner: "CISO", automated: true, status: "Partial",
     gap: "Account termination checklist procedure not yet finalized as a written document. Clerk offboarding must be formally linked to the HR process.",
   },
@@ -60,7 +60,7 @@ export const PROCESS_REGISTRY: ProcessRecord[] = [
     controls: ["AC.L2-3.1.5", "AC.L2-3.1.6", "IA.L2-3.5.3"],
     says: "Privileged Access Policy §3 — admin actions require second-factor OTP in addition to authenticated session. Destructive operations require per-action authorization token.",
     does: "requireActionToken(action) middleware issues a time-limited, scope-bound action JWT; OTP sent via email to admin; constant-time comparison on all admin key comparisons.",
-    evidence: "POST /api/admin/action-token — issues scoped OTP; audit log entry for every admin action with the action-token ID.",
+    evidence: "POST /api/admin/action-token — issues scoped OTP; audit log entry for every admin action with the action-token ID; IAR-CR (Inference Authorization Receipt) documents every AI decision: who authorized it, under what scope, and at what time — extends the same per-action authorization model to AI inference events.",
     frequency: "Per-Event", owner: "CISO", automated: true, status: "Active",
   },
   {
@@ -106,7 +106,7 @@ export const PROCESS_REGISTRY: ProcessRecord[] = [
     controls: ["AU.L2-3.3.8", "AU.L2-3.3.9"],
     says: "Audit Integrity Policy — audit records are protected from unauthorized modification by cryptographic binding; the key used to sign records is rotated quarterly and never held by the audit-log read path.",
     does: "HMAC-SHA256 on every log entry via audit-integrity.ts; key ring held server-side only; verify endpoint re-derives tag on demand; tail truncation protected by external anchor.",
-    evidence: "GET /api/admin/audit/:id/verify — proves tamper-evident seal; GET /api/enclave/posture → audit-chain section.",
+    evidence: "GET /api/admin/audit/:id/verify — proves tamper-evident seal; GET /api/enclave/posture → audit-chain section; CRTA-CR receipt seals every AI inference with model ID, inputs hash, and authorization chain — auditor-verifiable without re-running the model.",
     frequency: "Continuous", owner: "Platform (automated)", automated: true, status: "Active",
   },
 
@@ -141,7 +141,7 @@ export const PROCESS_REGISTRY: ProcessRecord[] = [
     controls: ["CM.L2-3.4.1", "CM.L2-3.4.2", "CM.L2-3.4.9"],
     says: "CM Integration Policy — gpcybersecurity.com maintains the threat intelligence baseline; guardian-qs tracks the compliance evidence for the same components. Changes to the threat baseline trigger CM events in guardian-qs via the GP relay.",
     does: "GP Relay (relay.ts) connects the two systems; KEV ingest pulls threat intel from gpcybersecurity.com threat feeds daily; OTComply posture data flows FROM gpcybersecurity.com threat assessment INTO guardian-qs compliance dashboard; CRTA receipts are cross-platform verifiable.",
-    evidence: "GET /api/relay/status — shows relay connectivity and relay_id; GET /api/kev/catalog — shows KEV data sourced from CISA (curated by gpcybersecurity.com team); GET /api/otcomply/posture — shows OT posture fed by threat intel.",
+    evidence: "GET /api/relay/status — shows relay connectivity and relay_id; GET /api/kev/catalog — shows KEV data sourced from CISA (curated by gpcybersecurity.com team); GET /api/otcomply/posture — shows OT posture fed by threat intel; PCTHB-CR (Pi³ Telemetry Heartbeat receipt) seals each field-device heartbeat from Pi mesh nodes — timestamped hardware-attested evidence that field assets remain in the expected configuration.",
     frequency: "Daily", owner: "CISO (both platforms)", automated: true, status: "Active",
   },
 
@@ -210,7 +210,7 @@ export const PROCESS_REGISTRY: ProcessRecord[] = [
     controls: ["RA.L2-3.11.1"],
     says: "Risk Assessment Procedure — annual organization-wide risk assessment; AI-specific risk register maintained continuously; risks rated by likelihood × impact; mitigations tracked.",
     does: "AI Risk Register (/ai-risk-register) maintains live risk inventory; NIST AI RMF score tracked; VeriGate pen test contributes risk evidence quarterly.",
-    evidence: "GET /api/ai-risk-register — risk items with ratings; pen test scorecard (PTSC-CR); NIST AI RMF score export.",
+    evidence: "GET /api/ai-risk-register — risk items with ratings; pen test scorecard (PTSC-CR); NIST AI RMF score export; MIA-CR (Model Identity Attestation) certifies the exact model used — checkpoint hash, version lineage, quantization state, deployment provenance — satisfying CM-8 inventory evidence; VGB-CR (VeriGate Gate B semantic validation receipt) proves every AI decision passed semantic validation at inference time.",
     frequency: "Annually", owner: "CISO", automated: false, status: "Active",
   },
 
@@ -220,7 +220,7 @@ export const PROCESS_REGISTRY: ProcessRecord[] = [
     controls: ["CA.L2-3.12.1", "CA.L2-3.12.2", "CA.L2-3.12.3", "CA.L2-3.12.4"],
     says: "cATO Plan — aligned to DoD cATO Memo 2022 and NIST SP 800-137; continuous assessment replaces point-in-time assessment; authorization package refreshed on each cycle; controls monitored automatically.",
     does: "FAM-ATO 9-receipt chain (ATOA/ATOM/ATOR/ATOF/ATOP/ATOS/ATOV/ATOC/ATOI); SpiderClaw continuous monitor feeds ATOM-CR; POA&M auto-generated from ATOR-CR.",
-    evidence: "GET /api/evidence-packages/ato-continuous — full cATO package with all 9 receipts.",
+    evidence: "GET /api/evidence-packages/ato-continuous — full cATO package with all 9 receipts; ATOM-CR (cATO Monitoring receipt) is the continuous monitoring evidence node in the chain — SpiderClaw monitor feeds it on every assessment cycle.",
     frequency: "Monthly", owner: "CISO", automated: true, status: "Active",
   },
   {
@@ -228,7 +228,7 @@ export const PROCESS_REGISTRY: ProcessRecord[] = [
     controls: ["CA.L2-3.12.2"],
     says: "POA&M Procedure — all control gaps tracked in POA&M with milestone dates, owners, and remediation status; reviewed monthly; milestones met or re-dated with documented justification.",
     does: "OTComply POAM notes (otcomplyPoamNotes.ts) persist POA&M entries with timestamped progress notes; ATOR-CR auto-feeds gap findings; KEV creates auto-tickets for CVE-linked gaps.",
-    evidence: "GET /api/otcomply/poam-notes — POA&M entries with timestamps; ATOR-CR receipt from cATO chain.",
+    evidence: "GET /api/otcomply/poam-notes — POA&M entries with timestamps; ATOR-CR receipt from cATO chain; OICDB-CR (OTComply Intelligence Dashboard receipt) attests the live control posture snapshot that feeds POA&M gap detection — each receipt is timestamped and Merkle-anchored.",
     frequency: "Monthly", owner: "CISO", automated: true, status: "Active",
   },
   {
@@ -236,7 +236,7 @@ export const PROCESS_REGISTRY: ProcessRecord[] = [
     controls: ["CA.L2-3.12.1"],
     says: "Penetration Test Procedure — pen test conducted at minimum annually and after significant system changes; AI-specific escape simulation runs monthly; results documented and fed to POA&M.",
     does: "GPCybersecurity pen test bridge (FAM-PT) runs 8-gate AI escape simulation; PTSC-CR / PTFN-CR / PTRM-CR receipts generated; scores reported to NIST AI RMF dashboard.",
-    evidence: "POST /api/ai-escape-pentest/run — 10-gate scorecard; PTSC-CR chain receipts; NIST AI RMF score delta.",
+    evidence: "POST /api/ai-escape-pentest/run — 10-gate scorecard; PTSC-CR chain receipts; NIST AI RMF score delta; VGA-CR (VeriGate Gate A structural validation receipt) proves every AI decision passed 7-layer structural validation before the pen test scope was evaluated.",
     frequency: "Monthly", owner: "GPCybersecurity (external)", automated: true, status: "Active",
   },
 
@@ -292,7 +292,7 @@ export const PROCESS_REGISTRY: ProcessRecord[] = [
     controls: ["CA.L2-3.12.1", "CA.L2-3.12.2"],
     says: "Evidence Package Procedure — evidence packages generated monthly; each package includes framework-specific controls, receipt hashes, and a Merkle root; packages submitted to the appropriate AO (Authorizing Official) or C3PAO.",
     does: "GET /api/evidence-packages/:domain — generates a signed evidence package JSON with Merkle root over all control receipts; 7 domains (CMMC L1/L2, FedRAMP, NERC CIP, NRC, cATO, Full Platform).",
-    evidence: "GET /api/evidence-packages — lists available packages with SHA-256 hashes; download produces signed JSON artifact.",
+    evidence: "GET /api/evidence-packages — lists available packages with SHA-256 hashes; download produces signed JSON artifact; EVCC-CR (Evidence Collection Control receipt) confirms all control evidence was collected and bound into the package; EPKG-CR (Evidence Package receipt) is the sealed, Merkle-rooted artifact submitted to C3PAOs and 3PAOs.",
     frequency: "Monthly", owner: "CISO", automated: true, status: "Active",
   },
   {
@@ -308,7 +308,7 @@ export const PROCESS_REGISTRY: ProcessRecord[] = [
     controls: ["RA.L2-3.11.1", "CM.L2-3.4.9"],
     says: "Supply Chain Risk Management Procedure — third-party components assessed before adoption; dependencies audited continuously; critical supplier changes reviewed by CISO; VeriGate Trade chain governs procurement attestations.",
     does: "pnpm audit on every commit (CI gate); VeriGate Trade governance chain (FAM-VTG) provides supply-chain receipt; SBOM includes all third-party dependencies with known-vulnerability cross-reference.",
-    evidence: "pnpm audit gate (security workflow); GET /api/evidence-packages/platform-full — includes SBOM; VTG receipt chain.",
+    evidence: "pnpm audit gate (security workflow); GET /api/evidence-packages/platform-full — includes SBOM; VTG receipt chain; VTGSC-CR (VeriGate Trade Supply Chain receipt) provides cryptographic vendor compliance provenance — every AI vendor addition to the supply chain produces a signed receipt.",
     frequency: "Continuous", owner: "Engineering Lead + CISO", automated: true, status: "Active",
   },
   {
@@ -316,7 +316,7 @@ export const PROCESS_REGISTRY: ProcessRecord[] = [
     controls: ["CA.L2-3.12.1", "CA.L2-3.12.4"],
     says: "Authorization Package Policy — SSP, SRTM, POA&M, and ConMon plan maintained and updated on each significant system change; cATO package refreshed monthly; formal ATO pending BFS engagement.",
     does: "FAM-ATO 9-receipt chain produces cATO package; SpiderClaw continuous monitor feeds ConMon evidence; OTComply POAM notes feed POA&M; SSP sections mapped to each practice in cmmcL2Practices.ts.",
-    evidence: "GET /api/evidence-packages/ato-continuous — cATO package; GET /api/otcomply/poam-notes — POA&M; cmmcL2Practices.ts — SSP evidence mapping per practice.",
+    evidence: "GET /api/evidence-packages/ato-continuous — cATO package; GET /api/otcomply/poam-notes — POA&M; cmmcL2Practices.ts — SSP evidence mapping per practice; GGAV-CR (Gov^rnd Agent Verification receipt) is the board-level authorization artifact that closes the authorization package — attests agent governance program is in place and effective.",
     frequency: "Monthly", owner: "CISO", automated: true, status: "Active",
   },
 
