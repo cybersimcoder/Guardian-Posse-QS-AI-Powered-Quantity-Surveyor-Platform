@@ -345,7 +345,7 @@ const SC2_INVENTIONS = [
 // ── SC2 Error→Fix Feed ────────────────────────────────────────────────────────
 const ERROR_EVENTS_DATA = [
   { platform: 'Verified Legal AI',         type: 'HTTP 4xx',    detail: 'Schema version mismatch',       fixMs: 12 },
-  { platform: 'AtomBeam Grid / PCM^RTOS',  type: 'Timeout',     detail: 'Codec handshake 5000ms',        fixMs: 8  },
+  { platform: 'Guardian Posse Grid / PCM^RTOS',  type: 'Timeout',     detail: 'Codec handshake 5000ms',        fixMs: 8  },
   { platform: 'Guardian QS',               type: 'Assert fail', detail: 'Receipt chain gap detected',    fixMs: 3  },
   { platform: 'Velocity Capital Growth',   type: 'Schema',      detail: 'VG2 verdict field absent',      fixMs: 15 },
   { platform: 'Kojie AI Tools',            type: 'Auth',        detail: 'HMAC-SHA256 mismatch',          fixMs: 6  },
@@ -393,7 +393,7 @@ function ErrorFixFeed() {
 
 // ── Platform Status ───────────────────────────────────────────────────────────
 const PLATFORMS_SC2 = [
-  { name: 'AtomBeam Grid / PCM^RTOS',  receipt: 'SC2PX-CR', color: '#34D399', uptime: '100%',   status: 'live'      },
+  { name: 'Guardian Posse Grid / PCM^RTOS',  receipt: 'SC2PX-CR', color: '#34D399', uptime: '100%',   status: 'live'      },
   { name: 'Guardian QS Platform',       receipt: 'SC2PX-CR', color: '#A78BFA', uptime: '99.99%', status: 'live'      },
   { name: 'Verified Legal AI',           receipt: 'SC2PX-CR', color: '#D946EF', uptime: '99.95%', status: 'live'      },
   { name: 'Velocity Capital Growth',     receipt: 'SC2VG-CR', color: '#F59E0B', uptime: '99.97%', status: 'live'      },
