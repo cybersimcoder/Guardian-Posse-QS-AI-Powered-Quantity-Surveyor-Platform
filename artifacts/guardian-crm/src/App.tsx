@@ -16,6 +16,8 @@ import AuditTrail from "@/pages/AuditTrail";
 import PreMeetingBrief from "@/pages/PreMeetingBrief";
 import WorkOrderList from "@/pages/WorkOrderList";
 import WorkOrderDetail from "@/pages/WorkOrderDetail";
+import CommunicationHub from "@/pages/CommunicationHub";
+import CMProcess from "@/pages/CMProcess";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -41,6 +43,8 @@ function Router() {
         <Route path="/brief" component={PreMeetingBrief} />
         <Route path="/work-orders" component={WorkOrderList} />
         <Route path="/work-orders/:id" component={WorkOrderDetail} />
+        <Route path="/communications" component={CommunicationHub} />
+        <Route path="/cm-process" component={CMProcess} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

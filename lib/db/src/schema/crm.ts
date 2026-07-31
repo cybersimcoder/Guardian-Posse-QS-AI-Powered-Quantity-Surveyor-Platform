@@ -91,6 +91,26 @@ export const crmChangeOrders = pgTable("crm_change_orders", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+export const crmCommunications = pgTable("crm_communications", {
+  id: serial("id").primaryKey(),
+  workOrderId: integer("work_order_id").notNull().references(() => crmWorkOrders.id),
+  changeOrderId: integer("change_order_id").references(() => crmChangeOrders.id),
+  contactId: integer("contact_id").references(() => crmContacts.id),
+  commType: text("comm_type").notNull().default("notification"),
+  direction: text("direction").notNull().default("outbound"),
+  subject: text("subject").notNull(),
+  body: text("body").notNull(),
+  documentType: text("document_type"),
+  generatedBy: text("generated_by").notNull().default("manual"),
+  sentTo: text("sent_to"),
+  sentBy: text("sent_by").notNull().default("Guardian Posse"),
+  effectiveDate: text("effective_date"),
+  referenceNumber: text("reference_number"),
+  acknowledgedAt: timestamp("acknowledged_at"),
+  crtaReceiptHash: text("crta_receipt_hash"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const crmAuditLog = pgTable("crm_audit_log", {
   id: serial("id").primaryKey(),
   action: text("action").notNull(),

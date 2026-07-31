@@ -577,6 +577,29 @@ const TABLES: { name: string; ddl: string }[] = [
       updated_at          TIMESTAMP NOT NULL DEFAULT NOW()
     )`,
   },
+  // ── CRM Client Communications ─────────────────────────────────────────────
+  {
+    name: "crm_communications",
+    ddl: `CREATE TABLE IF NOT EXISTS crm_communications (
+      id               SERIAL PRIMARY KEY,
+      work_order_id    INTEGER NOT NULL REFERENCES crm_work_orders(id) ON DELETE CASCADE,
+      change_order_id  INTEGER REFERENCES crm_change_orders(id) ON DELETE SET NULL,
+      contact_id       INTEGER REFERENCES crm_contacts(id) ON DELETE SET NULL,
+      comm_type        TEXT NOT NULL DEFAULT 'notification',
+      direction        TEXT NOT NULL DEFAULT 'outbound',
+      subject          TEXT NOT NULL,
+      body             TEXT NOT NULL,
+      document_type    TEXT,
+      generated_by     TEXT NOT NULL DEFAULT 'manual',
+      sent_to          TEXT,
+      sent_by          TEXT NOT NULL DEFAULT 'Guardian Posse',
+      effective_date   TEXT,
+      reference_number TEXT,
+      acknowledged_at  TIMESTAMP,
+      crta_receipt_hash TEXT,
+      created_at       TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [

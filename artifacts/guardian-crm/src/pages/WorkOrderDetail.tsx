@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   ArrowLeft, GitBranch, CheckCircle2, XCircle, Loader2,
   AlertTriangle, Clock, X, Plus, Shield, ChevronDown, ChevronUp,
-  Lock, Activity,
+  Lock, Activity, Mail, FileText, Send,
 } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -297,12 +297,21 @@ function ChangeOrderCard({ co, onAction }: { co: ChangeOrder; onAction: () => vo
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
+interface Comm {
+  id: number; commType: string; subject: string; body: string;
+  generatedBy: string; sentTo: string | null; referenceNumber: string | null;
+  acknowledgedAt: string | null; createdAt: string; documentType: string | null;
+}
+
 export default function WorkOrderDetail() {
   const params = useParams<{ id: string }>();
   const id = parseInt(params.id ?? "0");
   const [wo, setWo] = useState<WorkOrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [showPropose, setShowPropose] = useState(false);
+  const [comms, setComms] = useState<Comm[]>([]);
+  const [generating, setGenerating] = useState(false);
+  const [expandedComm, setExpandedComm] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -314,7 +323,32 @@ export default function WorkOrderDetail() {
     finally { setLoading(false); }
   }, [id]);
 
-  useEffect(() => { load(); }, [load]);
+  const loadComms = useCallback(async () => {
+    try {
+      const base = getApiBase();
+      const data = await fetch(`${base}/api/crm/work-orders/${id}/communications`).then(r => r.json());
+      setComms(Array.isArray(data) ? data : []);
+    } catch { setComms([]); }
+  }, [id]);
+
+  useEffect(() => { load(); loadComms(); }, [load, loadComms]);
+
+  async function generateNotification(notificationType: string, coId?: number) {
+    setGenerating(true);
+    try {
+      const base = getApiBase();
+      const endpoint = coId
+        ? `${base}/api/crm/change-orders/${coId}/generate-notification`
+        : `${base}/api/crm/work-orders/${id}/generate-notification`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notificationType }),
+      });
+      if (res.ok) { await loadComms(); }
+    } catch { /* ignore */ }
+    finally { setGenerating(false); }
+  }
 
   if (loading) return (
     <div className="flex items-center justify-center h-64 gap-2 text-primary font-mono text-sm animate-pulse">
@@ -450,6 +484,123 @@ export default function WorkOrderDetail() {
             ))}
           </div>
         )}
+      </div>
+
+      {/* Communications Panel */}
+      <div className="flex-shrink-0 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            <Mail className="w-3.5 h-3.5" />
+            Client Communications ({comms.length})
+          </div>
+          <div className="flex items-center gap-2">
+            {/* Generate buttons */}
+            {wo.changeOrders.some(c => c.status === "implemented") && (
+              <button
+                onClick={() => {
+                  const lastImpl = [...wo.changeOrders].reverse().find(c => c.status === "implemented");
+                  if (lastImpl) generateNotification("confirmation", lastImpl.id);
+                }}
+                disabled={generating}
+                className="flex items-center gap-1.5 px-2.5 py-1 border border-emerald-700/40 bg-emerald-900/10 text-emerald-400 text-[10px] font-mono hover:bg-emerald-900/20 transition-colors disabled:opacity-50"
+              >
+                {generating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
+                GEN IMPLEMENTATION CONFIRMATION
+              </button>
+            )}
+            {wo.changeOrders.some(c => c.status === "approved") && (
+              <button
+                onClick={() => {
+                  const lastApproved = [...wo.changeOrders].reverse().find(c => c.status === "approved");
+                  if (lastApproved) generateNotification("notification", lastApproved.id);
+                }}
+                disabled={generating}
+                className="flex items-center gap-1.5 px-2.5 py-1 border border-yellow-700/40 bg-yellow-900/10 text-yellow-400 text-[10px] font-mono hover:bg-yellow-900/20 transition-colors disabled:opacity-50"
+              >
+                {generating ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileText className="w-3 h-3" />}
+                GEN CHANGE NOTIFICATION
+              </button>
+            )}
+            <button
+              onClick={() => generateNotification("status_update")}
+              disabled={generating}
+              className="flex items-center gap-1.5 px-2.5 py-1 border border-border/60 text-muted-foreground text-[10px] font-mono hover:border-primary/40 hover:text-primary transition-colors disabled:opacity-50"
+            >
+              {generating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Mail className="w-3 h-3" />}
+              GEN STATUS UPDATE
+            </button>
+          </div>
+        </div>
+
+        {comms.length === 0 ? (
+          <div className="border border-dashed border-border/30 p-4 text-center text-[10px] font-mono text-muted-foreground">
+            NO COMMUNICATIONS LOGGED YET — USE THE BUTTONS ABOVE TO GENERATE A FORMAL CM NOTIFICATION
+          </div>
+        ) : (
+          <div className="space-y-1">
+            {comms.slice(0, 5).map(c => (
+              <div key={c.id} className="border border-border/40 bg-card/20">
+                <div className="flex items-start gap-3 px-3 py-2">
+                  <Mail className="w-3.5 h-3.5 mt-0.5 text-primary/60 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="text-xs font-medium truncate">{c.subject}</div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {c.acknowledgedAt && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
+                        <span className="text-[10px] font-mono text-muted-foreground/50">
+                          {new Date(c.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-[10px] font-mono text-muted-foreground/60 mt-0.5 flex items-center gap-2">
+                      <span className="text-primary/60">{c.documentType ?? c.commType}</span>
+                      {c.sentTo && <><span>·</span><span className="truncate">{c.sentTo}</span></>}
+                      {c.referenceNumber && <><span>·</span><span className="font-mono">{c.referenceNumber}</span></>}
+                      <span>·</span>
+                      <span>{c.generatedBy === "ai" ? "AI-Assisted" : "Manual"}</span>
+                    </div>
+                    {expandedComm === c.id && (
+                      <div className="mt-2 border border-border/30 bg-background/50 p-3 text-[11px] font-mono leading-relaxed whitespace-pre-wrap text-foreground/80">
+                        {c.body}
+                      </div>
+                    )}
+                    <button
+                      onClick={() => setExpandedComm(expandedComm === c.id ? null : c.id)}
+                      className="text-[10px] font-mono text-muted-foreground/40 hover:text-muted-foreground mt-0.5 flex items-center gap-1"
+                    >
+                      {expandedComm === c.id
+                        ? <><ChevronUp className="w-3 h-3" /> COLLAPSE</>
+                        : <><ChevronDown className="w-3 h-3" /> READ DOCUMENT</>}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {comms.length > 5 && (
+              <Link
+                href="/communications"
+                className="block text-center text-[10px] font-mono text-primary/60 hover:text-primary py-1 transition-colors"
+              >
+                +{comms.length - 5} more — VIEW FULL COMMUNICATION REGISTER →
+              </Link>
+            )}
+          </div>
+        )}
+
+        <div className="flex gap-3">
+          <Link
+            href="/communications"
+            className="text-[10px] font-mono text-muted-foreground/50 hover:text-primary transition-colors"
+          >
+            OPEN COMMUNICATION REGISTER →
+          </Link>
+          <Link
+            href="/cm-process"
+            className="text-[10px] font-mono text-muted-foreground/50 hover:text-primary transition-colors"
+          >
+            CM PROCESS GUIDE →
+          </Link>
+        </div>
       </div>
 
       {/* Contact link */}

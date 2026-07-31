@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { createHash } from "node:crypto";
 import { db } from "@workspace/db";
-import { crmContacts, crmDeals, crmActivities, crmAuditLog, crmWorkOrders, crmChangeOrders } from "@workspace/db";
+import { crmContacts, crmDeals, crmActivities, crmAuditLog, crmWorkOrders, crmChangeOrders, crmCommunications } from "@workspace/db";
 import { eq, and, ilike, or, desc, sql } from "drizzle-orm";
 
 export const crmRouter = Router();
@@ -683,6 +683,309 @@ crmRouter.get("/work-orders/:id/baseline", async (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ── Client Communications ─────────────────────────────────────────────────────
+
+/** All communications (cross-work-order view for the hub) */
+crmRouter.get("/communications", async (req, res) => {
+  try {
+    const rows = await db.select().from(crmCommunications).orderBy(desc(crmCommunications.createdAt)).limit(200);
+    // Attach work order titles and contact names
+    const woIds = [...new Set(rows.map(r => r.workOrderId))];
+    const cIds  = [...new Set(rows.map(r => r.contactId).filter(Boolean) as number[])];
+    const [wos, contacts] = await Promise.all([
+      woIds.length
+        ? db.select({ id: crmWorkOrders.id, title: crmWorkOrders.title }).from(crmWorkOrders)
+            .where(sql`${crmWorkOrders.id} = ANY(ARRAY[${sql.join(woIds.map(id => sql`${id}`), sql`, `)}]::int[])`)
+        : [],
+      cIds.length
+        ? db.select({ id: crmContacts.id, firstName: crmContacts.firstName, lastName: crmContacts.lastName }).from(crmContacts)
+            .where(sql`${crmContacts.id} = ANY(ARRAY[${sql.join(cIds.map(id => sql`${id}`), sql`, `)}]::int[])`)
+        : [],
+    ]);
+    const woMap = Object.fromEntries(wos.map(w => [w.id, w.title]));
+    const cMap  = Object.fromEntries(contacts.map(c => [c.id, `${c.firstName} ${c.lastName}`]));
+    res.json(rows.map(r => ({
+      ...r,
+      workOrderTitle: woMap[r.workOrderId] ?? null,
+      contactName: r.contactId ? cMap[r.contactId] ?? null : null,
+    })));
+  } catch (err) {
+    console.error("[CRM] GET /communications error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+/** Communications for a single work order */
+crmRouter.get("/work-orders/:id/communications", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const rows = await db.select().from(crmCommunications)
+      .where(eq(crmCommunications.workOrderId, id))
+      .orderBy(desc(crmCommunications.createdAt));
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+/** Log a manual client communication */
+crmRouter.post("/work-orders/:id/communications", async (req, res) => {
+  try {
+    const workOrderId = parseInt(req.params.id);
+    const [wo] = await db.select().from(crmWorkOrders).where(eq(crmWorkOrders.id, workOrderId));
+    if (!wo) return res.status(404).json({ error: "Work order not found" });
+
+    const { changeOrderId, commType, direction, subject, body, sentTo, sentBy, effectiveDate } = req.body;
+    if (!subject || !body) return res.status(400).json({ error: "subject and body required" });
+
+    const refNum = `GP-CM-${workOrderId}-${Date.now().toString(36).toUpperCase()}`;
+    const { hash } = await mintCrtaReceipt("communication.logged", { workOrderId, commType, subject, sentTo });
+
+    const [row] = await db.insert(crmCommunications).values({
+      workOrderId,
+      changeOrderId: changeOrderId ?? null,
+      contactId: wo.contactId,
+      commType: commType ?? "email",
+      direction: direction ?? "outbound",
+      subject,
+      body,
+      documentType: commType ?? "email",
+      generatedBy: "manual",
+      sentTo: sentTo ?? null,
+      sentBy: sentBy ?? "Guardian Posse",
+      effectiveDate: effectiveDate ?? null,
+      referenceNumber: refNum,
+      crtaReceiptHash: hash,
+    }).returning();
+
+    await appendAuditLog("communication.logged", "communication", row.id, { workOrderId, commType, subject });
+    res.status(201).json(row);
+  } catch (err) {
+    console.error("[CRM] POST /communications error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+/** AI-generated formal CM notification for a change order or work order status */
+crmRouter.post("/change-orders/:coId/generate-notification", async (req, res) => {
+  try {
+    const coId = parseInt(req.params.coId);
+    const [co] = await db.select().from(crmChangeOrders).where(eq(crmChangeOrders.id, coId));
+    if (!co) return res.status(404).json({ error: "Change order not found" });
+
+    const [wo] = await db.select().from(crmWorkOrders).where(eq(crmWorkOrders.id, co.workOrderId));
+    if (!wo) return res.status(404).json({ error: "Work order not found" });
+
+    const [contact] = await db.select().from(crmContacts).where(eq(crmContacts.id, wo.contactId));
+    const notificationType = req.body.notificationType ?? (co.status === "implemented" ? "confirmation" : "notification");
+
+    const systemPrompt = `You are the Configuration Management and HR Documentation Officer for Guardian Posse. 
+Your task is to draft a formal, professional client communication document in the tone of an HR/CM professional.
+
+Requirements:
+- Tone: Formal, precise, HR-professional. Answer "what changed, when, and who authorized it" completely.
+- Language: Clear, factual, no ambiguity. Use past/present tense correctly based on document type.
+- Structure: Use proper memo format with date, subject, reference number, body paragraphs, and closing.
+- DO NOT use casual language, promises outside scope, or uncertain language.
+- Every claim must be traceable to the provided data.
+
+Respond ONLY with valid JSON matching this exact schema:
+{
+  "documentType": "string (e.g. 'Change Order Notification Memorandum')",
+  "subject": "string (formal subject line)",
+  "body": "string (full formal memo body — multiple paragraphs, formal HR/CM language, \\n\\n between paragraphs)",
+  "closingRemarks": "string (one professional closing sentence)",
+  "distributionNote": "string (who should receive this document)",
+  "recordKeepingNote": "string (one sentence about how this record is maintained)"
+}`;
+
+    const coStatus = co.status === "implemented" ? "has been implemented" : co.status === "approved" ? "has been approved and is pending implementation" : `is currently ${co.status}`;
+    const userContent = `
+Document Type Requested: ${notificationType === "confirmation" ? "Implementation Confirmation" : "Change Order Notification"}
+
+WORK ORDER:
+- Reference: WO-${wo.id} — ${wo.title}
+- Type: ${wo.type} | Priority: ${wo.priority}
+- Client: ${contact ? `${contact.firstName} ${contact.lastName}, ${contact.title ?? "—"}, ${contact.company ?? "—"}` : "Client on record"}
+- Baseline Hash: ${wo.baselineHash?.slice(0, 20) ?? "—"}
+- Current Hash: ${wo.currentHash?.slice(0, 20) ?? "—"}
+- Baseline Drift: ${wo.changeOrderCount} change order(s) incorporated
+
+CHANGE ORDER:
+- Reference: CO-${String(co.sequenceNumber).padStart(3, "0")}
+- Change Type: ${co.changeType}
+- Title: ${co.title}
+- Description: ${co.description}
+- Justification: ${co.justification ?? "As discussed and agreed with client"}
+- Impact Assessment: ${co.impactAssessment ?? "No material impact to overall timeline or budget unless otherwise noted"}
+- Status: ${coStatus}
+- Approved By: ${co.approvedBy ?? "Authorized Personnel"}
+- Approved At: ${co.approvedAt ? new Date(co.approvedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "Pending"}
+- Implemented At: ${co.implementedAt ? new Date(co.implementedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "Pending"}
+- CHOR-CR Receipt: ${co.crtaReceiptHash?.slice(0, 20) ?? "—"}
+
+Draft a formal ${notificationType === "confirmation" ? "Implementation Confirmation" : "Change Order Notification"} memorandum.`;
+
+    const openaiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+    const openaiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "";
+    const aiRes = await fetch(`${openaiBase}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user",   content: userContent },
+        ],
+        temperature: 0.2,
+        max_tokens: 1200,
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    const aiJson = (await aiRes.json()) as { choices?: { message?: { content?: string } }[] };
+    const doc = JSON.parse(aiJson.choices?.[0]?.message?.content ?? "{}") as {
+      documentType?: string; subject?: string; body?: string;
+      closingRemarks?: string; distributionNote?: string; recordKeepingNote?: string;
+    };
+
+    if (!doc.body) return res.status(502).json({ error: "AI generation failed" });
+
+    // Assemble full body with closing and record note
+    const fullBody = [
+      doc.body,
+      doc.closingRemarks ? `\n${doc.closingRemarks}` : "",
+      "\n---\n",
+      `Distribution: ${doc.distributionNote ?? "Client Representative, Guardian Posse Account Lead, CM Record"}`,
+      `Record: ${doc.recordKeepingNote ?? "This communication is permanently logged in the Guardian Posse CRM audit chain."}`,
+    ].filter(Boolean).join("\n");
+
+    const refNum = `GP-CM-CO${String(co.sequenceNumber).padStart(3, "0")}-${notificationType.toUpperCase().slice(0, 4)}-${Date.now().toString(36).toUpperCase()}`;
+    const { hash } = await mintCrtaReceipt("communication.generated", { coId, workOrderId: co.workOrderId, notificationType });
+
+    const [saved] = await db.insert(crmCommunications).values({
+      workOrderId: co.workOrderId,
+      changeOrderId: coId,
+      contactId: wo.contactId,
+      commType: notificationType,
+      direction: "outbound",
+      subject: doc.subject ?? `${doc.documentType ?? "Change Order Notification"} — CO-${String(co.sequenceNumber).padStart(3, "0")}`,
+      body: fullBody,
+      documentType: doc.documentType ?? "Change Order Notification Memorandum",
+      generatedBy: "ai",
+      sentTo: contact ? `${contact.firstName} ${contact.lastName}` + (contact.email ? ` <${contact.email}>` : "") : null,
+      sentBy: "Guardian Posse CM Office",
+      effectiveDate: co.implementedAt
+        ? new Date(co.implementedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+        : new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      referenceNumber: refNum,
+      crtaReceiptHash: hash,
+    }).returning();
+
+    await appendAuditLog("communication.generated", "communication", saved.id, { coId, notificationType, subject: saved.subject });
+    res.status(201).json({ ...saved, _generated: true });
+  } catch (err) {
+    console.error("[CRM] generate-notification error:", err);
+    res.status(502).json({ error: "Failed to generate notification" });
+  }
+});
+
+/** Mark a communication as acknowledged by the client */
+crmRouter.patch("/communications/:commId/acknowledge", async (req, res) => {
+  try {
+    const commId = parseInt(req.params.commId);
+    const [updated] = await db.update(crmCommunications)
+      .set({ acknowledgedAt: new Date() })
+      .where(eq(crmCommunications.id, commId))
+      .returning();
+    if (!updated) return res.status(404).json({ error: "Communication not found" });
+    await appendAuditLog("communication.acknowledged", "communication", commId, {});
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+/** Generate a WO-level status update or baseline confirmation (no specific CO) */
+crmRouter.post("/work-orders/:id/generate-notification", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const [wo] = await db.select().from(crmWorkOrders).where(eq(crmWorkOrders.id, id));
+    if (!wo) return res.status(404).json({ error: "Work order not found" });
+
+    const [contact] = await db.select().from(crmContacts).where(eq(crmContacts.id, wo.contactId));
+    const cos = await db.select().from(crmChangeOrders).where(eq(crmChangeOrders.workOrderId, id)).orderBy(crmChangeOrders.chainPosition);
+    const notificationType = req.body.notificationType ?? "status_update";
+
+    const systemPrompt = `You are the Configuration Management and HR Documentation Officer for Guardian Posse.
+Draft a formal, professional client status communication in HR/CM memorandum style.
+Respond ONLY with valid JSON: { "documentType": string, "subject": string, "body": string, "closingRemarks": string }`;
+
+    const implemented = cos.filter(c => c.status === "implemented");
+    const pending     = cos.filter(c => ["proposed","under_review","approved"].includes(c.status));
+
+    const userContent = `
+Document Type: ${notificationType === "status_update" ? "Work Order Status Update" : "Baseline Confirmation"}
+Work Order: WO-${wo.id} — ${wo.title}
+Type: ${wo.type} | Status: ${wo.status} | Priority: ${wo.priority}
+Client: ${contact ? `${contact.firstName} ${contact.lastName}, ${contact.title ?? "—"}, ${contact.company ?? "—"}` : "Client on record"}
+Assignee: ${wo.assignee ?? "Guardian Posse Team"}
+Estimated Hours: ${wo.estimatedHours ?? "TBD"} | Actual Hours: ${wo.actualHours ?? "In progress"}
+Due Date: ${wo.dueDate ?? "As agreed"}
+Baseline Drift: ${wo.changeOrderCount} implemented change order(s)
+Implemented Changes: ${implemented.map(c => `CO-${String(c.sequenceNumber).padStart(3,"0")} (${c.changeType}: ${c.title})`).join("; ") || "None — baseline unmodified"}
+Pending Changes: ${pending.length > 0 ? pending.map(c => `CO-${String(c.sequenceNumber).padStart(3,"0")} (${c.status})`).join("; ") : "None"}
+
+Draft a formal ${notificationType === "status_update" ? "status update memorandum" : "baseline confirmation memorandum"}.`;
+
+    const openaiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+    const openaiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "";
+    const aiRes = await fetch(`${openaiBase}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user",   content: userContent },
+        ],
+        temperature: 0.2, max_tokens: 900,
+      }),
+      signal: AbortSignal.timeout(25_000),
+    });
+    const aiJson = (await aiRes.json()) as { choices?: { message?: { content?: string } }[] };
+    const doc = JSON.parse(aiJson.choices?.[0]?.message?.content ?? "{}") as { documentType?: string; subject?: string; body?: string; closingRemarks?: string };
+    if (!doc.body) return res.status(502).json({ error: "AI generation failed" });
+
+    const fullBody = [doc.body, doc.closingRemarks ? `\n${doc.closingRemarks}` : ""].filter(Boolean).join("\n");
+    const refNum = `GP-CM-WO${id}-${notificationType.toUpperCase().slice(0, 4)}-${Date.now().toString(36).toUpperCase()}`;
+    const { hash } = await mintCrtaReceipt("communication.generated", { workOrderId: id, notificationType });
+
+    const [saved] = await db.insert(crmCommunications).values({
+      workOrderId: id,
+      contactId: wo.contactId,
+      commType: notificationType,
+      direction: "outbound",
+      subject: doc.subject ?? `Status Update — WO-${id}`,
+      body: fullBody,
+      documentType: doc.documentType ?? "Status Update Memorandum",
+      generatedBy: "ai",
+      sentTo: contact ? `${contact.firstName} ${contact.lastName}` + (contact.email ? ` <${contact.email}>` : "") : null,
+      sentBy: "Guardian Posse CM Office",
+      effectiveDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      referenceNumber: refNum,
+      crtaReceiptHash: hash,
+    }).returning();
+
+    await appendAuditLog("communication.generated", "communication", saved.id, { workOrderId: id, notificationType });
+    res.status(201).json({ ...saved, _generated: true });
+  } catch (err) {
+    console.error("[CRM] WO generate-notification error:", err);
+    res.status(502).json({ error: "Failed to generate notification" });
   }
 });
 
