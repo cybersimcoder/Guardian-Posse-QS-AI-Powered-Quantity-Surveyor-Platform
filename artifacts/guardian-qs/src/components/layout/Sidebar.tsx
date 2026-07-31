@@ -13,7 +13,7 @@ import {
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
   GitMerge, Package, Radio, Swords, Navigation, Heart, Globe, Crosshair,
-  Star, Pill, EyeOff,
+  Star, Pill, EyeOff, FileCheck2,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -492,6 +492,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       label: "Nuclear Cyberstack",
       color: "amber",
       items: [
+        { name: "Evidence Collection Center", path: "/evidence-collection-center", icon: FileCheck2 },
         { name: "SpiderClaw Platform Hub",  path: "/zeroclaw-platforms",       icon: Radio },
         { name: "SpiderClaw Compliance",    path: "/zeroclaw-compliance",      icon: ShieldAlert },
         { name: "CMMC L2 Evidence Hub",   path: "/cmmc-evidence",            icon: ShieldCheck },

@@ -137,6 +137,7 @@ import PcmCmiiPage from "@/pages/project/pcm-cmii";
 import PcmSpinePage from "@/pages/project/pcm-spine";
 import CmmcEvidence from "@/pages/CmmcEvidence";
 import EvidencePackages from "@/pages/EvidencePackages";
+import EvidenceCollectionCenter from "@/pages/EvidenceCollectionCenter";
 import AiRiskRegister from "@/pages/AiRiskRegister";
 import CmmcMonitor from "@/pages/CmmcMonitor";
 import SiemBridge from "@/pages/SiemBridge";
@@ -551,6 +552,7 @@ function GatedRouter() {
             <Route path="/recruiting">{() => { window.location.href = "/kojie-tools/recruiting"; return null; }}</Route>
             <Route path="/recruiting-moderation" component={RecruitingModeration} />
             <Route path="/admin" component={AdminPanel} />
+            <Route path="/evidence-collection-center" component={EvidenceCollectionCenter} />
             <Route path="/cmmc-evidence" component={CmmcEvidence} />
             <Route path="/evidence-packages" component={EvidencePackages} />
             <Route path="/ai-risk-register" component={AiRiskRegister} />
