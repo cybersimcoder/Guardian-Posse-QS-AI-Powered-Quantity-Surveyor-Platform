@@ -475,7 +475,7 @@ export default function LinacPsaModal({ onClose }: LinacPsaModalProps) {
                       title: "PCM^RTOS Compression",
                       icon: <Cpu className="w-5 h-5" />,
                       color: "#00E5FF",
-                      desc: "AtomBeam Nucleus PCM codec compresses beam telemetry in real-time. The same RTOS-grade compression proving CNSA 2.0 compliance on satellites and drones now seals every photon pulse.",
+                      desc: "Guardian Posse Nucleus PCM codec compresses beam telemetry in real-time. The same RTOS-grade compression proving CNSA 2.0 compliance on satellites and drones now seals every photon pulse.",
                     },
                     {
                       title: "SpiderClaw Network Gate",
