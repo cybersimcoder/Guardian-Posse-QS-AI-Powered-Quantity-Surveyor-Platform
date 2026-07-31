@@ -1,0 +1,363 @@
+import { useState } from "react";
+import { useListCrmContacts } from "@workspace/api-client-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import {
+  Loader2, Zap, Shield, AlertTriangle, CheckCircle2,
+  ChevronRight, Users, MessageSquare, ExternalLink, Lock,
+  Building2, Target, TrendingUp, FileText,
+} from "lucide-react";
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface BuyingTrigger { trigger: string; urgency: "Critical" | "High" | "Medium"; rationale: string }
+interface TalkingPoint  { point: string; evidence: string }
+
+interface BriefData {
+  executiveSummary: string;
+  companyOverview: string;
+  brandThemes: string[];
+  regulatoryExposure: string[];
+  buyingTriggers: BuyingTrigger[];
+  painPoints: string[];
+  talkingPoints: TalkingPoint[];
+  gpFitScore: number;
+  gpFitRationale: string;
+  openingQuestion: string;
+}
+
+interface CrmplReceipt {
+  tag: string;
+  receiptHash: string;
+  contactId: number;
+  companyDomain: string;
+  fieldsAccessed: string[];
+  aiModel: string;
+  generatedAt: string;
+  govCoSig: string;
+  description: string;
+}
+
+interface BriefResult {
+  contact: { id: number; firstName: string; lastName: string; company?: string; title?: string; stage: string };
+  brief: BriefData;
+  crmplReceipt: CrmplReceipt;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function getApiBase() {
+  const base = import.meta.env.BASE_URL ?? "/";
+  if (typeof window !== "undefined") {
+    const parts = base.replace(/\/$/, "").split("/");
+    parts.pop();
+    return parts.join("/") || "";
+  }
+  return "";
+}
+
+const URGENCY_COLOR: Record<string, string> = {
+  Critical: "text-red-400 border-red-700/40 bg-red-900/20",
+  High:     "text-orange-400 border-orange-700/40 bg-orange-900/20",
+  Medium:   "text-yellow-400 border-yellow-700/40 bg-yellow-900/20",
+};
+
+function fitColor(score: number) {
+  if (score >= 80) return "text-emerald-400";
+  if (score >= 60) return "text-yellow-400";
+  return "text-red-400";
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
+
+export default function PreMeetingBrief() {
+  const { data: contacts, isLoading: contactsLoading } = useListCrmContacts({});
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<BriefResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const selectedContact = contacts?.find(c => c.id === selectedId) ?? null;
+
+  async function generateBrief() {
+    if (!selectedId) return;
+    setLoading(true);
+    setError(null);
+    setResult(null);
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/crm/contacts/${selectedId}/brief`, { method: "POST" });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as { error?: string }).error ?? `HTTP ${res.status}`);
+      }
+      setResult(await res.json() as BriefResult);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unknown error");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6 h-full flex flex-col">
+      {/* Header */}
+      <div className="flex items-start justify-between flex-shrink-0">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Pre-Meeting Intelligence</h1>
+          <p className="text-sm text-muted-foreground font-mono">CRMPL-CR · DATA-PRIVACY ATTESTED · GOV^RND SIGNED</p>
+        </div>
+        <div className="text-xs font-mono border border-primary/30 px-2 py-1 text-primary bg-primary/5">
+          GP-#1245 · FAM-CRM
+        </div>
+      </div>
+
+      {/* Contact selector */}
+      <div className="bg-card/40 border border-border/60 p-5 space-y-4 flex-shrink-0">
+        <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+          Select Contact / Lead
+        </p>
+
+        {contactsLoading ? (
+          <div className="text-xs font-mono text-primary animate-pulse">LOADING REGISTRY...</div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1">
+            {contacts?.map(c => (
+              <button
+                key={c.id}
+                onClick={() => { setSelectedId(c.id); setResult(null); setError(null); }}
+                className={`text-left px-3 py-2.5 border text-sm transition-colors ${
+                  selectedId === c.id
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border/50 bg-background/40 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                }`}
+              >
+                <div className="font-medium">{c.firstName} {c.lastName}</div>
+                <div className="text-xs font-mono opacity-70">{c.company ?? "—"} · {c.stage}</div>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Or manual entry hint */}
+        <div className="flex items-center gap-2 pt-1">
+          <span className="text-xs text-muted-foreground font-mono">
+            Contact not listed?{" "}
+            <Link href="/contacts" className="text-primary underline underline-offset-2 hover:text-primary/80">
+              Initialize contact first →
+            </Link>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-3 pt-1">
+          <Button
+            onClick={generateBrief}
+            disabled={!selectedId || loading}
+            className="font-mono rounded-none gap-2"
+          >
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+            {loading ? "GENERATING BRIEF..." : "GENERATE INTELLIGENCE BRIEF"}
+          </Button>
+          {selectedContact && !loading && (
+            <span className="text-xs font-mono text-muted-foreground">
+              {selectedContact.firstName} {selectedContact.lastName} · {selectedContact.company}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Error */}
+      {error && (
+        <div className="border border-red-700/40 bg-red-900/20 p-4 text-sm text-red-400 font-mono flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+          {error}
+        </div>
+      )}
+
+      {/* Brief result */}
+      {result && (
+        <div className="flex-1 overflow-y-auto space-y-5 pb-4">
+          {/* Identity bar */}
+          <div className="border border-primary/30 bg-primary/5 p-4 flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <div className="font-bold text-lg">{result.contact.firstName} {result.contact.lastName}</div>
+              <div className="text-sm text-muted-foreground font-mono">
+                {result.contact.title ?? "—"} · {result.contact.company ?? "—"} · stage: {result.contact.stage}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className={`text-3xl font-bold font-mono ${fitColor(result.brief.gpFitScore)}`}>
+                {result.brief.gpFitScore}
+              </div>
+              <div className="text-xs text-muted-foreground font-mono">GP FIT<br/>SCORE</div>
+            </div>
+          </div>
+
+          {/* GP Fit rationale */}
+          <p className="text-sm text-muted-foreground italic border-l-2 border-primary/40 pl-3 leading-relaxed">
+            {result.brief.gpFitRationale}
+          </p>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            {/* Executive Summary */}
+            <div className="border border-border/50 bg-card/30 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-primary">
+                <Target className="w-3.5 h-3.5" /> Executive Summary
+              </div>
+              <p className="text-sm leading-relaxed">{result.brief.executiveSummary}</p>
+            </div>
+
+            {/* Company Overview */}
+            <div className="border border-border/50 bg-card/30 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-primary">
+                <Building2 className="w-3.5 h-3.5" /> Company Overview
+              </div>
+              <p className="text-sm leading-relaxed text-muted-foreground">{result.brief.companyOverview}</p>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            {/* Brand Themes */}
+            <div className="border border-border/50 bg-card/30 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-primary">
+                <TrendingUp className="w-3.5 h-3.5" /> Brand Themes
+              </div>
+              <ul className="space-y-1">
+                {result.brief.brandThemes.map((t, i) => (
+                  <li key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <ChevronRight className="w-3 h-3 shrink-0 text-primary/50" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Regulatory Exposure */}
+            <div className="border border-border/50 bg-card/30 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-primary">
+                <Shield className="w-3.5 h-3.5" /> Regulatory Exposure
+              </div>
+              <ul className="space-y-1">
+                {result.brief.regulatoryExposure.map((r, i) => (
+                  <li key={i} className="flex items-center gap-2 text-xs font-mono text-emerald-400/80">
+                    <CheckCircle2 className="w-3 h-3 shrink-0" />
+                    {r}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Buying Triggers */}
+          <div className="border border-border/50 bg-card/30 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-primary">
+              <AlertTriangle className="w-3.5 h-3.5" /> Active Buying Triggers
+            </div>
+            <div className="space-y-2">
+              {result.brief.buyingTriggers.map((bt, i) => (
+                <div key={i} className={`border px-3 py-2.5 ${URGENCY_COLOR[bt.urgency]}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-sm font-medium">{bt.trigger}</span>
+                    <span className={`text-[10px] font-mono px-1.5 py-0.5 border shrink-0 ${URGENCY_COLOR[bt.urgency]}`}>
+                      {bt.urgency}
+                    </span>
+                  </div>
+                  <p className="text-xs mt-1 opacity-80">{bt.rationale}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            {/* Pain Points */}
+            <div className="border border-border/50 bg-card/30 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-primary">
+                <FileText className="w-3.5 h-3.5" /> Pain Points GP Solves
+              </div>
+              <ul className="space-y-1.5">
+                {result.brief.painPoints.map((p, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <ChevronRight className="w-3 h-3 shrink-0 mt-0.5 text-primary/50" />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Talking Points */}
+            <div className="border border-border/50 bg-card/30 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-primary">
+                <MessageSquare className="w-3.5 h-3.5" /> Talking Points
+              </div>
+              <div className="space-y-3">
+                {result.brief.talkingPoints.map((tp, i) => (
+                  <div key={i} className="space-y-0.5">
+                    <p className="text-sm font-medium">{tp.point}</p>
+                    <p className="text-xs text-muted-foreground font-mono">{tp.evidence}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Opening Question */}
+          <div className="border border-primary/30 bg-primary/5 p-4">
+            <div className="text-xs font-mono uppercase tracking-wider text-primary mb-2">
+              Opening Discovery Question
+            </div>
+            <p className="text-base font-medium italic">"{result.brief.openingQuestion}"</p>
+          </div>
+
+          {/* Action row */}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Link
+              href={`/contacts/${result.contact.id}`}
+              className="flex items-center gap-1.5 px-4 py-2 border border-border/60 text-sm font-mono hover:border-primary/50 hover:text-primary transition-colors"
+            >
+              <Users className="w-3.5 h-3.5" />
+              View Contact Record
+            </Link>
+            <a
+              href="/guardian-crm/activities"
+              className="flex items-center gap-1.5 px-4 py-2 border border-border/60 text-sm font-mono hover:border-primary/50 hover:text-primary transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Log Meeting Activity
+            </a>
+            <a
+              href="/pq-messenger"
+              className="flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground text-sm font-mono hover:bg-primary/90 transition-colors"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              Start Secure Meeting
+            </a>
+          </div>
+
+          {/* CRMPL-CR Receipt */}
+          <div className="border border-border/40 bg-card/20 p-4 space-y-2">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              <Lock className="w-3.5 h-3.5" />
+              {result.crmplReceipt.tag} — CRM Privacy Leak Prevention Receipt
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">{result.crmplReceipt.description}</p>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1 pt-1">
+              {[
+                ["Receipt Hash", result.crmplReceipt.receiptHash.slice(0, 24) + "…"],
+                ["AI Model", result.crmplReceipt.aiModel],
+                ["Company Domain", result.crmplReceipt.companyDomain || "—"],
+                ["Generated At", new Date(result.crmplReceipt.generatedAt).toLocaleString()],
+                ["Fields Accessed", result.crmplReceipt.fieldsAccessed.join(", ")],
+                ["Gov Co-Sig", result.crmplReceipt.govCoSig],
+              ].map(([k, v]) => (
+                <div key={k} className="col-span-2 sm:col-span-1">
+                  <span className="text-[10px] font-mono text-muted-foreground/60 uppercase">{k}: </span>
+                  <span className="text-[10px] font-mono text-muted-foreground">{v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

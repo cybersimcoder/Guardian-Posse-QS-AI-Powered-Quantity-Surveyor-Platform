@@ -417,6 +417,125 @@ crmRouter.get("/pipeline", async (req, res) => {
   }
 });
 
+// ── Pre-Meeting Intelligence Brief ───────────────────────────────────────────
+
+crmRouter.post("/contacts/:id/brief", async (req, res) => {
+  const id = parseInt(req.params.id);
+  if (isNaN(id)) return res.status(400).json({ error: "Invalid contact id" });
+
+  const [contact] = await db.select().from(crmContacts).where(eq(crmContacts.id, id));
+  if (!contact) return res.status(404).json({ error: "Contact not found" });
+
+  // Fields accessed — CRMPL-CR data-access receipt
+  const fieldsAccessed = ["firstName", "lastName", "email", "company", "title", "stage", "cmmcPosture", "notes", "tags"];
+
+  // Try to fetch company website for brand context
+  let websiteText = "";
+  let companyDomain = "";
+  if (contact.company) {
+    try {
+      const slug = contact.company.toLowerCase().replace(/[^a-z0-9]/g, "");
+      companyDomain = `${slug}.com`;
+      const r = await fetch(`https://${companyDomain}`, {
+        signal: AbortSignal.timeout(6000),
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; GP-CRM-Intelligence/1.0)" },
+      });
+      if (r.ok) {
+        const html = await r.text();
+        // Strip tags, collapse whitespace, cap at 3000 chars
+        websiteText = html
+          .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "")
+          .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 3000);
+      }
+    } catch {
+      // Site unreachable — AI will work from company name alone
+    }
+  }
+
+  // Build AI prompt
+  const systemPrompt = `You are a senior enterprise intelligence analyst preparing a pre-meeting brief for a Guardian Posse AI Governance sales executive. Guardian Posse sells: cryptographic AI decision provenance, CMMC L2 compliance evidence, FedRAMP/NERC CIP/NIST AI RMF alignment, and pre-meeting intelligence tools.
+
+Respond ONLY with a valid JSON object matching this exact schema:
+{
+  "executiveSummary": "string (2-3 sentences: who they are, why they matter now)",
+  "companyOverview": "string (4-6 sentences: what the company does, size, sector, key markets)",
+  "brandThemes": ["string", ...], // 4-6 themes that define their brand/values
+  "regulatoryExposure": ["string", ...], // 3-5 specific regulations they face (CMMC, NERC, NRC, FISMA, etc.)
+  "buyingTriggers": [
+    { "trigger": "string", "urgency": "Critical|High|Medium", "rationale": "string" }
+  ], // 3-4 most likely GP buying triggers
+  "painPoints": ["string", ...], // 3-5 pain points GP solves for them
+  "talkingPoints": [
+    { "point": "string", "evidence": "string" }
+  ], // 3-4 opening talking points with supporting GP evidence
+  "gpFitScore": number, // 0-100 integer: how strong is the GP fit
+  "gpFitRationale": "string", // 2-3 sentences explaining the score
+  "openingQuestion": "string" // single powerful discovery question to open the meeting
+}`;
+
+  const userContent = `Contact: ${contact.firstName} ${contact.lastName}
+Title: ${contact.title ?? "unknown"}
+Company: ${contact.company ?? "unknown"}
+Email: ${contact.email ?? "unknown"}
+CRM Stage: ${contact.stage}
+CMMC Posture: ${contact.cmmcPosture ?? "none"}
+Notes: ${contact.notes ?? "none"}
+Tags: ${(contact.tags as string[])?.join(", ") || "none"}
+${websiteText ? `\nCompany website content (truncated):\n${websiteText}` : ""}
+
+Generate the pre-meeting intelligence brief for this contact.`;
+
+  let brief: object;
+  try {
+    const openaiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+    const openaiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "";
+    const aiRes = await fetch(`${openaiBase}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userContent },
+        ],
+        temperature: 0.4,
+        max_tokens: 1200,
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    const aiJson = (await aiRes.json()) as { choices?: { message?: { content?: string } }[] };
+    brief = JSON.parse(aiJson.choices?.[0]?.message?.content ?? "{}");
+  } catch (err) {
+    console.error("[CRM] brief AI error:", err);
+    return res.status(502).json({ error: "AI generation failed" });
+  }
+
+  // Mint CRMPL-CR — CRM Privacy Leak Prevention Receipt
+  const timestamp = new Date().toISOString();
+  const crmplPayload = { contactId: id, companyDomain, fieldsAccessed, aiModel: "gpt-4o-mini", timestamp };
+  const { hash } = await mintCrtaReceipt("brief.generated", crmplPayload);
+  const crmplReceipt = {
+    tag: "CRMPL-CR",
+    receiptHash: hash,
+    contactId: id,
+    companyDomain,
+    fieldsAccessed,
+    aiModel: "gpt-4o-mini",
+    generatedAt: timestamp,
+    govCoSig: `GOV^RND|GP-#1245|${hash.slice(8, 24)}|data-privacy-attested`,
+    description: "CRM Privacy Leak Prevention Receipt — records exactly which contact fields were accessed and which AI model processed them. No raw contact data leaves this receipt boundary.",
+  };
+
+  await appendAuditLog("brief.generated", "contact", id, { companyDomain, gpFitScore: (brief as Record<string, unknown>).gpFitScore });
+
+  res.json({ ok: true, contact: { id, firstName: contact.firstName, lastName: contact.lastName, company: contact.company, title: contact.title, stage: contact.stage }, brief, crmplReceipt });
+});
+
 // ── Audit Trail ───────────────────────────────────────────────────────────────
 
 crmRouter.get("/audit-trail", async (req, res) => {

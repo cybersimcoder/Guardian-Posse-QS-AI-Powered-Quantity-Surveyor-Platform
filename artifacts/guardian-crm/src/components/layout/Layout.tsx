@@ -8,15 +8,17 @@ import {
   Activity,
   ShieldCheck,
   Boxes,
+  Zap,
 } from "lucide-react";
 
 const navigation = [
-  { name: "Dashboard", href: "/", icon: LayoutDashboard },
-  { name: "Pipeline", href: "/pipeline", icon: Kanban },
-  { name: "Contacts", href: "/contacts", icon: Users },
-  { name: "Deals", href: "/deals", icon: Briefcase },
-  { name: "Activities", href: "/activities", icon: Activity },
-  { name: "Audit Trail", href: "/audit", icon: ShieldCheck },
+  { name: "Dashboard",         href: "/",       icon: LayoutDashboard },
+  { name: "Pre-Meeting Brief", href: "/brief",  icon: Zap },
+  { name: "Pipeline",          href: "/pipeline", icon: Kanban },
+  { name: "Contacts",          href: "/contacts", icon: Users },
+  { name: "Deals",             href: "/deals",   icon: Briefcase },
+  { name: "Activities",        href: "/activities", icon: Activity },
+  { name: "Audit Trail",       href: "/audit",   icon: ShieldCheck },
 ];
 
 const externalLinks = [
