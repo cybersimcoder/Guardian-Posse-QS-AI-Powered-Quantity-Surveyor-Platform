@@ -8,6 +8,7 @@
  */
 
 import { Router, type Request, type Response, type NextFunction } from "express";
+import { getAuth } from "@clerk/express";
 import { pool } from "@workspace/db";
 import OpenAI from "openai";
 
@@ -26,21 +27,19 @@ const TIER_CAPS: Record<string, number> = { free: 20, pro: 200 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
-/** Phase-1 user identity: Clerk userId when available, else stable session cookie, else IP. */
+/** Returns the authenticated Clerk userId, or null if the request is unauthenticated. */
 function getUserId(req: Request): string | null {
-  // Try Clerk first (when auth middleware is active on this route)
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { getAuth } = require("@clerk/express") as { getAuth: (r: Request) => { userId?: string } };
-    const uid = getAuth(req).userId;
-    if (uid) return uid;
-  } catch { /* Clerk not active on this route */ }
+  return getAuth(req).userId ?? null;
+}
 
-  // Stable demo identity: X-Clara-Session header (set by frontend cookie) or IP
-  const header = req.headers["x-clara-session"] as string | undefined;
-  if (header) return `session_${header}`;
-  const ip = (req.ip ?? req.socket.remoteAddress ?? "unknown").replace(/[:.]/g, "_");
-  return `ip_${ip}`;
+/** Convert a snake_case DB column name to camelCase for OpenAPI contract conformance. */
+function toCC(s: string): string {
+  return s.replace(/_([a-z])/g, (_: string, c: string) => c.toUpperCase());
+}
+
+/** Map all keys in a pg row from snake_case to camelCase. Quoted aliases (e.g. "outputCount") pass through unchanged. */
+function rowCC(row: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(row).map(([k, v]) => [toCC(k), v]));
 }
 
 function currentMonth(): string {
@@ -77,9 +76,15 @@ async function audit(
   );
 }
 
-// Phase 1: all users get a stable demo identity — no hard auth gate.
-// Real Clerk auth will be enforced in Phase 2 (HIPAA BAA + production rollout).
-router.use((_req: Request, _res: Response, next: NextFunction) => next());
+// ── Auth gate — all ClaraNotes routes require a signed-in Clerk user ──────────
+router.use((req: Request, res: Response, next: NextFunction) => {
+  const userId = getUserId(req);
+  if (!userId) {
+    res.status(401).json({ error: "Unauthorized — sign in to access ClaraNotes" });
+    return;
+  }
+  next();
+});
 
 // ── CASES ─────────────────────────────────────────────────────────────────────
 
@@ -97,7 +102,7 @@ router.get("/cn/cases", async (req: Request, res: Response) => {
      ORDER BY c.updated_at DESC`,
     [userId],
   );
-  res.json(rows);
+  res.json(rows.map(rowCC));
 });
 
 // POST /cn/cases
@@ -113,8 +118,8 @@ router.post("/cn/cases", async (req: Request, res: Response) => {
      VALUES ($1, $2, $3) RETURNING *`,
     [userId, name.trim(), description ?? null],
   );
-  const row = { ...rows[0], outputCount: 0, pendingApprovals: 0 };
-  await audit(userId, "case_created", { caseId: row.id, meta: { name } });
+  const row = { ...rowCC(rows[0]), outputCount: 0, pendingApprovals: 0 };
+  await audit(userId, "case_created", { caseId: rows[0].id, meta: { name } });
   res.status(201).json(row);
 });
 
@@ -133,7 +138,7 @@ router.get("/cn/cases/:id", async (req: Request, res: Response) => {
   );
   if (!rows.length) { res.status(404).json({ error: "Case not found" }); return; }
   await audit(userId, "output_viewed", { caseId: rows[0].id });
-  res.json(rows[0]);
+  res.json(rowCC(rows[0]));
 });
 
 // PATCH /cn/cases/:id
@@ -151,7 +156,7 @@ router.patch("/cn/cases/:id", async (req: Request, res: Response) => {
   );
   if (!rows.length) { res.status(404).json({ error: "Case not found" }); return; }
   await audit(userId, "case_updated", { caseId: rows[0].id });
-  res.json({ ...rows[0], outputCount: 0, pendingApprovals: 0 });
+  res.json({ ...rowCC(rows[0]), outputCount: 0, pendingApprovals: 0 });
 });
 
 // DELETE /cn/cases/:id
@@ -169,7 +174,7 @@ router.delete("/cn/cases/:id", async (req: Request, res: Response) => {
 // ── OUTPUTS ───────────────────────────────────────────────────────────────────
 
 function fmtOutput(row: Record<string, unknown>) {
-  return { ...row, aiDisclosure: AI_DISCLOSURE };
+  return { ...rowCC(row), aiDisclosure: AI_DISCLOSURE };
 }
 
 // GET /cn/cases/:id/outputs
@@ -534,8 +539,8 @@ router.get("/cn/dashboard", async (req: Request, res: Response) => {
     tier: usage.tier,
     requestsUsed: usage.ai_requests_used,
     requestsCap: cap,
-    recentOutputs: recentOutputs.rows.map((r: Record<string, unknown>) => ({ ...r, aiDisclosure: AI_DISCLOSURE })),
-    recentCases: recentCases.rows,
+    recentOutputs: recentOutputs.rows.map((r: Record<string, unknown>) => ({ ...rowCC(r), aiDisclosure: AI_DISCLOSURE })),
+    recentCases: recentCases.rows.map(rowCC),
   });
 });
 
@@ -546,13 +551,14 @@ router.get("/cn/usage", async (req: Request, res: Response) => {
   const cap = TIER_CAPS[usage.tier] ?? TIER_CAPS.free;
   const now = new Date();
   const resetDate = new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString().slice(0, 10);
+  const usageCC = rowCC(usage as Record<string, unknown>);
   res.json({
     userId,
-    tier: usage.tier,
-    periodMonth: usage.period_month,
-    requestsUsed: usage.ai_requests_used,
+    tier: usageCC.tier,
+    periodMonth: usageCC.periodMonth,
+    requestsUsed: usageCC.aiRequestsUsed,
     requestsCap: cap,
-    usagePercent: Math.min(100, Math.round((usage.ai_requests_used / cap) * 100)),
+    usagePercent: Math.min(100, Math.round((usage.ai_requests_used as number / cap) * 100)),
     resetDate,
   });
 });
@@ -569,7 +575,7 @@ router.get("/cn/audit", async (req: Request, res: Response) => {
     params,
   );
   res.json(rows.map((r: Record<string, unknown>) => ({
-    ...r,
+    ...rowCC(r),
     metadata: r.metadata ? JSON.parse(r.metadata as string) : null,
   })));
 });

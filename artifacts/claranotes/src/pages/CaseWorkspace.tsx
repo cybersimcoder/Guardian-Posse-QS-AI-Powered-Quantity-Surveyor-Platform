@@ -212,7 +212,8 @@ function Field({
 }
 
 /* ── Output card ── */
-type CnOutputRow = NonNullable<ReturnType<typeof useListCnOutputs>["data"]>[number];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type CnOutputRow = NonNullable<ReturnType<typeof useListCnOutputs>["data"]> extends (infer T)[] ? T : any;
 
 function OutputCard({ output, caseId, onRefresh }: { output: CnOutputRow; caseId: number; onRefresh: () => void }) {
   const queryClient = useQueryClient();

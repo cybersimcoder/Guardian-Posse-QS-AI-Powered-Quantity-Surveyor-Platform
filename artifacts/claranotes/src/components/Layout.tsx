@@ -7,8 +7,10 @@ import {
   ScrollText,
   Stethoscope,
   ChevronRight,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useClerk, useUser } from "@clerk/react";
 
 const NAV = [
   { href: "/", icon: LayoutDashboard, label: "Dashboard" },
@@ -16,6 +18,54 @@ const NAV = [
   { href: "/generate", icon: FilePlus2, label: "New Document" },
   { href: "/audit", icon: ScrollText, label: "Audit Log" },
 ];
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+function UserPanel() {
+  const { user, isLoaded } = useUser();
+  const { signOut } = useClerk();
+
+  if (!isLoaded || !user) return null;
+
+  const initials = [user.firstName, user.lastName]
+    .filter(Boolean)
+    .map((n) => n![0].toUpperCase())
+    .join("") || user.primaryEmailAddress?.emailAddress?.[0]?.toUpperCase() || "?";
+
+  const displayName = user.fullName || user.primaryEmailAddress?.emailAddress || "Clinician";
+  const email = user.primaryEmailAddress?.emailAddress;
+
+  return (
+    <div className="px-3 pb-4 border-t border-sidebar-border pt-3">
+      <div className="flex items-center gap-2.5 px-2 py-2 rounded-md">
+        {/* Avatar */}
+        {user.imageUrl ? (
+          <img
+            src={user.imageUrl}
+            alt={displayName}
+            className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-teal-600/40"
+          />
+        ) : (
+          <div className="w-8 h-8 rounded-full bg-teal-700 flex items-center justify-center shrink-0 text-white text-xs font-semibold ring-1 ring-teal-600/40">
+            {initials}
+          </div>
+        )}
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-semibold text-white truncate">{displayName}</p>
+          {email && <p className="text-[10px] text-sidebar-foreground/50 truncate">{email}</p>}
+        </div>
+        <button
+          type="button"
+          onClick={() => signOut({ redirectUrl: `${window.location.origin}${basePath}/` })}
+          title="Sign out"
+          className="shrink-0 p-1 rounded text-sidebar-foreground/40 hover:text-sidebar-foreground/80 hover:bg-sidebar-accent transition-colors"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -70,12 +120,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        {/* Footer */}
-        <div className="px-5 pb-5 pt-3 border-t border-sidebar-border">
+        {/* Footer disclaimer */}
+        <div className="px-5 pb-2 pt-3 border-t border-sidebar-border">
           <p className="text-xs text-sidebar-foreground/40 leading-relaxed">
             AI-assisted drafts require clinician review and approval before any clinical use.
           </p>
         </div>
+
+        {/* User panel */}
+        <UserPanel />
       </aside>
 
       {/* Main */}

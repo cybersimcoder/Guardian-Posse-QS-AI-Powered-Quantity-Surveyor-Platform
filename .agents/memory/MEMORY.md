@@ -1,6 +1,6 @@
 - [FAM-FIN Financial Infrastructure / FFIEC + SWIFT](fam-fin-financial-infrastructure.md) — GP-#1553–#1562; FFIEC CAT/SWIFT CSP/PCI/AML/settlement/DORA/FS-ISAC/reg-reporting; next free GP-#1563.
 - [FAM-EMG Emergency Management / FEMA ICS](fam-emg-emergency-management.md) — GP-#1543–#1552; ICS command/ops/resources/comms/SitRep/MAC/PDA/IPAWS/COOP; next free GP-#1563.
-- [ClaraNotes Clinical Documentation AI](claranotes-artifact.md) — /claranotes/ artifact; IP-auth Phase 1; api-client-react dist must be rebuilt after codegen; cn_* DB tables.
+- [ClaraNotes Clinical Documentation AI](claranotes-artifact.md) — /claranotes/ artifact; Clerk auth (Phase 2, userId-only); @clerk/react+@clerk/themes v6; api-client-react dist must be rebuilt after codegen; cn_* DB tables.
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
 - [Pi1 dist-bundle route fix](pi1-dist-bundle-fix.md) — stream-before-verify race: pipe stdout directly to res → truncated 200 gzip -t failure; fix = temp file + Content-Length; register "finish" listener BEFORE pipe().
 - [Pi bundle _WORKSPACE_ROOT calculation](pi-bundle-workspace-root.md) — pnpm sets CWD to package dir; process.cwd()+"../.." is correct; testing from shell workspace root is a false diagnostic.
