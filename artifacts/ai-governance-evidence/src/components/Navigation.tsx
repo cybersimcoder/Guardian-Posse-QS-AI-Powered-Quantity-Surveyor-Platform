@@ -4,7 +4,7 @@ import {
   Shield, FileText, Info, Package, LayoutDashboard, Database,
   LogIn, LogOut, User, AlertTriangle, Zap, Radio,
   ChevronDown, ShieldCheck, Activity, BookOpen, ExternalLink,
-  FileCheck2, Network, Radiation,
+  FileCheck2, Network, Radiation, Menu, X,
 } from 'lucide-react';
 import { getToken, clearToken, decodeTokenPayload, tokenSecondsUntilExpiry } from '@/lib/auth';
 import SignInModal from './SignInModal';
@@ -102,6 +102,7 @@ export default function Navigation() {
   const [location] = useLocation();
   const [modalOpen, setModalOpen] = useState(false);
   const [token, setToken_] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   function syncToken() { setToken_(getToken()); }
 
@@ -110,6 +111,9 @@ export default function Navigation() {
     window.addEventListener('gp-auth-changed', syncToken);
     return () => window.removeEventListener('gp-auth-changed', syncToken);
   }, []);
+
+  // Close mobile menu on route change
+  useEffect(() => { setMobileMenuOpen(false); }, [location]);
 
   const payload = token ? decodeTokenPayload(token) : null;
   const email = payload?.email ?? null;
@@ -221,11 +225,83 @@ export default function Navigation() {
                     </Link>
                   );
                 })}
+                <button
+                  onClick={() => setMobileMenuOpen(o => !o)}
+                  className={`p-2 rounded transition-all ${
+                    mobileMenuOpen || complianceActive || frameworkActive
+                      ? 'text-primary bg-primary/10'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  }`}
+                  aria-label="Open menu"
+                >
+                  {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                </button>
               </div>
             </div>
           </div>
         </div>
       </nav>
+
+      {/* Mobile menu panel */}
+      {mobileMenuOpen && (
+        <div className="md:hidden fixed top-16 left-0 right-0 z-40 border-b border-border/50 bg-background/95 backdrop-blur-xl shadow-2xl shadow-black/30 max-h-[calc(100vh-4rem)] overflow-y-auto">
+          <div className="p-3 space-y-1">
+            <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 px-2 pt-1 pb-2">
+              Compliance Tools
+            </p>
+            {COMPLIANCE_ITEMS.map(item => {
+              const Icon = item.icon;
+              const isActive = !item.external && (location === item.href || location.startsWith(item.href));
+              return item.external ? (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all group"
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="flex-1">{item.label}</span>
+                  <ExternalLink className="w-3 h-3 opacity-40" />
+                </a>
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
+                    isActive
+                      ? 'text-primary bg-primary/10'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="flex-1">{item.label}</span>
+                </Link>
+              );
+            })}
+
+            <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 px-2 pt-3 pb-2">
+              Frameworks
+            </p>
+            {FRAMEWORK_ITEMS.map(item => {
+              const Icon = item.icon;
+              const isActive = location === item.href || location.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
+                    isActive
+                      ? 'text-primary bg-primary/10'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="flex-1">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Token-expiry warning banner */}
       {showExpiryWarning && (
