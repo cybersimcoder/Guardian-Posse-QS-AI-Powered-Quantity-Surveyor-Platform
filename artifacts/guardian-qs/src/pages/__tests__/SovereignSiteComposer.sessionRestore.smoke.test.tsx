@@ -456,6 +456,107 @@ describe("SovereignSiteComposer — stale / unknown profile ID in sessionStorage
 });
 
 // ════════════════════════════════════════════════════════════════════════════
+// Layer 4b — Stale white-label fields alongside unknown profile ID
+//
+// Guards the silent-inconsistency scenario: ssc_wlOrg / ssc_wlDomain are
+// stored from a prior session but ssc_activeId no longer matches any profile.
+//
+// Product decision: the white-label inputs are always rendered (section 03 is
+// not gated on an active profile), so stored values survive and are shown as-is.
+// The component must not crash, and the detail panel must remain absent.
+// ════════════════════════════════════════════════════════════════════════════
+
+describe("SovereignSiteComposer — stale white-label fields with unknown profile ID", () => {
+  beforeEach(() => {
+    clearSsc();
+    try {
+      sessionStorage.removeItem("ssc_wlOrg");
+      sessionStorage.removeItem("ssc_wlDomain");
+    } catch { /* ignore */ }
+  });
+  afterEach(() => {
+    cleanup();
+    clearSsc();
+    try {
+      sessionStorage.removeItem("ssc_wlOrg");
+      sessionStorage.removeItem("ssc_wlDomain");
+    } catch { /* ignore */ }
+  });
+
+  it("renders without throwing when ssc_wlOrg and ssc_wlDomain are set alongside an unknown ssc_activeId", async () => {
+    sessionStorage.setItem("ssc_activeId", "unknown-site");
+    sessionStorage.setItem("ssc_wlOrg",    "Orphaned Org LLC");
+    sessionStorage.setItem("ssc_wlDomain", "orphaned.example.com");
+    const Cmp = await getComponent();
+    expect(() => render(<Cmp />)).not.toThrow();
+  });
+
+  it("does NOT show the profile detail panel when ssc_activeId is unknown (even with wlOrg/wlDomain set)", async () => {
+    sessionStorage.setItem("ssc_activeId", "unknown-site");
+    sessionStorage.setItem("ssc_wlOrg",    "Orphaned Org LLC");
+    sessionStorage.setItem("ssc_wlDomain", "orphaned.example.com");
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.queryByText(/Active Governance Stack/i)).toBeNull();
+  });
+
+  it("still renders all 6 profile selector cards when wlOrg/wlDomain are orphaned", async () => {
+    sessionStorage.setItem("ssc_activeId", "unknown-site");
+    sessionStorage.setItem("ssc_wlOrg",    "Orphaned Org LLC");
+    sessionStorage.setItem("ssc_wlDomain", "orphaned.example.com");
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    for (const p of PROFILES) {
+      expect(screen.getAllByText(p.label).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("renders the Organisation name input with the stored orphaned value", async () => {
+    sessionStorage.setItem("ssc_activeId", "unknown-site");
+    sessionStorage.setItem("ssc_wlOrg",    "Orphaned Org LLC");
+    sessionStorage.setItem("ssc_wlDomain", "orphaned.example.com");
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    // The white-label section (03) renders regardless of active profile.
+    const orgInput = screen.getByDisplayValue("Orphaned Org LLC");
+    expect(orgInput).toBeTruthy();
+  });
+
+  it("renders the Primary domain input with the stored orphaned value", async () => {
+    sessionStorage.setItem("ssc_activeId", "unknown-site");
+    sessionStorage.setItem("ssc_wlOrg",    "Orphaned Org LLC");
+    sessionStorage.setItem("ssc_wlDomain", "orphaned.example.com");
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    const domainInput = screen.getByDisplayValue("orphaned.example.com");
+    expect(domainInput).toBeTruthy();
+  });
+
+  it("renders without throwing when only ssc_wlOrg is set (no ssc_wlDomain) and profile is unknown", async () => {
+    sessionStorage.setItem("ssc_activeId", "unknown-site");
+    sessionStorage.setItem("ssc_wlOrg",    "Solo Org");
+    const Cmp = await getComponent();
+    expect(() => render(<Cmp />)).not.toThrow();
+  });
+
+  it("renders without throwing when only ssc_wlDomain is set (no ssc_wlOrg) and profile is unknown", async () => {
+    sessionStorage.setItem("ssc_activeId", "unknown-site");
+    sessionStorage.setItem("ssc_wlDomain", "solo-domain.example.com");
+    const Cmp = await getComponent();
+    expect(() => render(<Cmp />)).not.toThrow();
+  });
+
+  it("renders the White-Label Configuration section heading regardless of stale profile", async () => {
+    sessionStorage.setItem("ssc_activeId", "unknown-site");
+    sessionStorage.setItem("ssc_wlOrg",    "Orphaned Org LLC");
+    sessionStorage.setItem("ssc_wlDomain", "orphaned.example.com");
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/White-Label Configuration/i)).toBeTruthy();
+  });
+});
+
+// ════════════════════════════════════════════════════════════════════════════
 // Layer 5 — sessionStorage completely blocked (getItem / setItem always throw)
 //
 // Browsers in strict private mode or locked-down enterprise environments can
