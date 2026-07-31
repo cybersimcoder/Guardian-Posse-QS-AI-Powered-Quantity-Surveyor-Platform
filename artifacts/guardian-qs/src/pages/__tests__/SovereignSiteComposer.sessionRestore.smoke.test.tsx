@@ -454,3 +454,95 @@ describe("SovereignSiteComposer — stale / unknown profile ID in sessionStorage
     }
   });
 });
+
+// ════════════════════════════════════════════════════════════════════════════
+// Layer 5 — sessionStorage completely blocked (getItem / setItem always throw)
+//
+// Browsers in strict private mode or locked-down enterprise environments can
+// throw on ANY sessionStorage access.  The try/catch blocks in
+// SovereignSiteComposer must keep the component fully functional with safe
+// defaults when storage is unavailable.
+//
+// Test A: getItem always throws → component mounts showing cold state
+//         (no profile selected, no detail panel, all 6 profile cards visible).
+//
+// Test B: setItem always throws → selecting a profile causes no unhandled
+//         error and the detail panel still renders correctly.
+// ════════════════════════════════════════════════════════════════════════════
+
+describe("SovereignSiteComposer — sessionStorage completely blocked", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    clearSsc();
+  });
+
+  it("mounts without error when sessionStorage.getItem always throws", async () => {
+    // Stub getItem to throw before the component reads its initial state.
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("SecurityError: storage is blocked", "SecurityError");
+    });
+
+    const Cmp = await getComponent();
+
+    // The component must not throw during mount.
+    expect(() => render(<Cmp />)).not.toThrow();
+  });
+
+  it("shows the cold (no-profile-selected) state when getItem always throws", async () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("SecurityError: storage is blocked", "SecurityError");
+    });
+
+    const Cmp = await getComponent();
+    render(<Cmp />);
+
+    // Cold state: the profile-selector heading must be present …
+    expect(screen.getByText(/Select your site profile/i)).toBeTruthy();
+    // … and the detail panel must NOT be shown.
+    expect(screen.queryByText(/Active Governance Stack/i)).toBeNull();
+  });
+
+  it("renders all 6 profile selector cards when getItem always throws", async () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("SecurityError: storage is blocked", "SecurityError");
+    });
+
+    const Cmp = await getComponent();
+    render(<Cmp />);
+
+    for (const p of PROFILES) {
+      expect(screen.getAllByText(p.label).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("does not surface an unhandled error when setItem always throws and a profile is selected", async () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("SecurityError: storage is blocked", "SecurityError");
+    });
+
+    const Cmp = await getComponent();
+    render(<Cmp />);
+
+    // Selecting a profile triggers the useEffect that calls setItem.
+    // The try/catch must absorb the throw without crashing the component.
+    expect(() => {
+      fireEvent.click(screen.getByText("Nuclear Operations"));
+    }).not.toThrow();
+  });
+
+  it("shows the profile detail panel after selection even when setItem always throws", async () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("SecurityError: storage is blocked", "SecurityError");
+    });
+
+    const Cmp = await getComponent();
+    render(<Cmp />);
+
+    fireEvent.click(screen.getByText("Nuclear Operations"));
+
+    // The detail panel must be visible — storage failure must not prevent
+    // in-memory state from updating.
+    expect(screen.getByText(/Active Governance Stack/i)).toBeTruthy();
+  });
+});
