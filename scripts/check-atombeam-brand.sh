@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# check-atombeam-brand.sh
+#
+# Guard: prevent "AtomBeam" brand copy from appearing in rendered JSX/TSX in
+# the Guardian Posse Grid UI (artifacts/atombeam-grid/src/pages/).
+#
+# Brand-split rule: AtomBeam owns the NeurPac codec IP; GP owns VeriGate /
+# relay / audit IP.  "AtomBeam" must never appear as a user-visible string
+# (JSX string literal, rendered label, heading, paragraph, etc.) in these
+# pages.  Code comments and import paths are not rendered and are allowed.
+#
+# To allow an intentional exception (e.g. a NeurPac partnership page that
+# needs to mention the partner brand in rendered copy), add the annotation
+# comment on the same line:
+#
+#   <p>Powered by AtomBeam Nucleus</p> {/* atombeam-brand-ok */}
+#
+# This script fails with a non-zero exit code if any non-comment, non-exempt
+# match is found.
+
+PAGES_DIR="artifacts/atombeam-grid/src/pages"
+
+# Step 1: collect every line that contains "AtomBeam" in the pages directory.
+ALL_MATCHES=$(grep -rn "AtomBeam" "$PAGES_DIR" --include="*.tsx" 2>/dev/null)
+
+if [ -z "$ALL_MATCHES" ]; then
+  echo "✅  No 'AtomBeam' occurrences found — brand guard passed."
+  exit 0
+fi
+
+# Step 2: filter out lines that are purely in comments.
+#   The grep -n output format is  "path/file.tsx:LINE: <content>"
+#   A comment line's content (the part after "path:N:") will start with
+#   optional whitespace then one of:  //   *   /*
+#   We match that by stripping the "path:N:" prefix and checking the rest.
+RENDERED_MATCHES=$(echo "$ALL_MATCHES" | while IFS= read -r line; do
+  # Extract the content part: everything after the third colon group
+  # (file.tsx:42:<content>) — works for absolute/relative paths too.
+  content=$(echo "$line" | sed 's|^[^:]*:[0-9]*:||')
+
+  # Skip pure comment lines (// …  or  * …  or  /* … )
+  if echo "$content" | grep -qE '^\s*(//|/\*|\*)'; then
+    continue
+  fi
+
+  # Skip lines carrying an explicit exemption annotation
+  if echo "$content" | grep -q "atombeam-brand-ok"; then
+    continue
+  fi
+
+  # This line has "AtomBeam" in a non-comment, non-exempt context — report it.
+  echo "$line"
+done)
+
+if [ -z "$RENDERED_MATCHES" ]; then
+  echo "✅  All 'AtomBeam' occurrences are in code comments — brand guard passed."
+  exit 0
+fi
+
+echo ""
+echo "❌  BRAND GUARD FAILED: 'AtomBeam' found in rendered (non-comment) context"
+echo "    in artifacts/atombeam-grid/src/pages/"
+echo ""
+echo "    Brand-split rule: 'AtomBeam' must not appear as user-visible copy in"
+echo "    the Guardian Posse Grid UI.  AtomBeam owns NeurPac codec IP; GP owns"
+echo "    VeriGate / relay / audit IP."
+echo ""
+echo "    Offending lines:"
+echo "$RENDERED_MATCHES" | sed 's/^/      /'
+echo ""
+echo "    If this is intentional (e.g. a NeurPac partnership page), add the"
+echo "    inline annotation on the same line to exempt it:"
+echo "      {/* atombeam-brand-ok */}"
+echo ""
+exit 1

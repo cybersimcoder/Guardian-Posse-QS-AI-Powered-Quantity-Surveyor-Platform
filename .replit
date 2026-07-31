@@ -70,6 +70,10 @@ args = "offline-installer-tests"
 task = "workflow.run"
 args = "pi-bundle-freshness"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "atombeam-brand-guard"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -187,6 +191,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "bash scripts/check-pi-bundle-freshness.sh"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "atombeam-brand-guard"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/check-atombeam-brand.sh"
 
 [workflows.workflow.metadata]
 isValidation = true
