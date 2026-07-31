@@ -221,28 +221,63 @@ const CATEGORIES: Category[] = [
   },
 ];
 
+/** Fixed position for the open dropdown panel, computed from the trigger button's DOMRect. */
+interface DropdownAnchor { top: number; left: number }
+
 export function TopNav() {
   const [location] = useLocation();
   const [open, setOpen] = useState<string | null>(null);
+  const [anchor, setAnchor] = useState<DropdownAnchor | null>(null);
   const navRef = useRef<HTMLElement>(null);
 
-  // Close on outside click
+  // Close on outside click — checks both the nav bar and the portal-like fixed panel
   useEffect(() => {
     function handler(e: MouseEvent) {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
         setOpen(null);
+        setAnchor(null);
       }
     }
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  // Close on navigation
-  useEffect(() => { setOpen(null); }, [location]);
+  // Close on navigation (covers sidebar link clicks that change wouter location)
+  useEffect(() => {
+    setOpen(null);
+    setAnchor(null);
+  }, [location]);
 
-  const activeCategory = CATEGORIES.find(cat =>
-    cat.tools.some(t => location.startsWith(t.path))
-  )?.key ?? null;
+  // Close on resize so the stored anchor coords don't go stale
+  useEffect(() => {
+    function handler() {
+      setOpen(null);
+      setAnchor(null);
+    }
+    window.addEventListener("resize", handler, { passive: true });
+    return () => window.removeEventListener("resize", handler);
+  }, []);
+
+  function handleToggle(key: string, e: React.MouseEvent<HTMLButtonElement>) {
+    if (open === key) {
+      setOpen(null);
+      setAnchor(null);
+    } else {
+      const rect = e.currentTarget.getBoundingClientRect();
+      // Clamp left so the 288px-wide panel (w-72) never overflows the viewport
+      const left = Math.min(rect.left, window.innerWidth - 292);
+      setAnchor({ top: rect.bottom + 4, left });
+      setOpen(key);
+    }
+  }
+
+  // Only highlight a category when the current route actually belongs to a calc/NRC tool.
+  // Project sub-pages (/projects/:id/...) must never trigger a highlight.
+  const activeCategory = location.startsWith("/projects/")
+    ? null
+    : CATEGORIES.find(cat =>
+        cat.tools.some(t => location.startsWith(t.path))
+      )?.key ?? null;
 
   return (
     <nav
@@ -254,9 +289,9 @@ export function TopNav() {
         const isOpen   = open === cat.key;
 
         return (
-          <div key={cat.key} className="relative shrink-0">
+          <div key={cat.key} className="shrink-0">
             <button
-              onClick={() => setOpen(isOpen ? null : cat.key)}
+              onClick={(e) => handleToggle(cat.key, e)}
               className={cn(
                 "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 select-none",
                 isActive || isOpen
@@ -272,8 +307,12 @@ export function TopNav() {
               )} />
             </button>
 
-            {isOpen && (
-              <div className="absolute left-0 top-full mt-1 z-50 w-72 max-h-[70vh] overflow-y-auto rounded-xl border border-border/70 bg-card shadow-2xl shadow-black/40">
+            {/* Render as fixed so the overflow-hidden on the parent flex column never clips it */}
+            {isOpen && anchor && (
+              <div
+                style={{ position: "fixed", top: anchor.top, left: anchor.left }}
+                className="z-50 w-72 max-h-[70vh] overflow-y-auto rounded-xl border border-border/70 bg-card shadow-2xl shadow-black/40"
+              >
                 <div className="p-1">
                   <div className="px-2 py-1.5 mb-1 border-b border-border/40">
                     <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
@@ -289,7 +328,7 @@ export function TopNav() {
                         key={tool.path}
                         href={tool.path}
                         {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        onClick={() => setOpen(null)}
+                        onClick={() => { setOpen(null); setAnchor(null); }}
                         className={cn(
                           "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all group",
                           isToolActive
