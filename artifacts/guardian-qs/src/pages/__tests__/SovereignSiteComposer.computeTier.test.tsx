@@ -180,3 +180,124 @@ describe("SovereignSiteComposer — compute-tier state persists across profile s
     assertComputeTierOff();
   });
 });
+
+/**
+ * Task-657 — Compute-tier toggle state when the profile panel is closed and
+ * reopened.
+ *
+ * Intended UX: `computeTierActive` is NOT coupled to the active profile. It is
+ * a session-scoped toggle that survives panel close/reopen.  Closing the panel
+ * (clicking the selected profile card to deselect it) does NOT reset the
+ * toggle.  When the same profile is selected again, the compute tier is in
+ * whatever state it was left in before the panel was closed.
+ *
+ * This describe block pins that contract so any accidental reset is caught.
+ */
+describe("SovereignSiteComposer — compute-tier toggle state survives panel close/reopen", () => {
+  it("nuclear: compute tier stays ON after closing and reopening the panel", () => {
+    renderPage();
+
+    // Open nuclear panel and enable compute tier
+    selectProfile(PROFILE_LABELS.nuclear);
+    clickComputeToggle();
+    assertComputeTierOn();
+
+    // Close the panel (click the already-selected card to deselect)
+    selectProfile(PROFILE_LABELS.nuclear);
+    // Panel is now gone — toggle button is no longer in the DOM
+    expect(screen.queryByTestId("compute-tier-toggle")).toBeNull();
+
+    // Reopen the same profile
+    selectProfile(PROFILE_LABELS.nuclear);
+
+    // Compute tier must still be ON — the toggle state was not reset
+    assertComputeTierOn();
+  });
+
+  it("maritime: compute tier stays ON after closing and reopening the panel", () => {
+    renderPage();
+
+    selectProfile(PROFILE_LABELS.maritime);
+    clickComputeToggle();
+    assertComputeTierOn();
+
+    // Close panel
+    selectProfile(PROFILE_LABELS.maritime);
+    expect(screen.queryByTestId("compute-tier-toggle")).toBeNull();
+
+    // Reopen
+    selectProfile(PROFILE_LABELS.maritime);
+    assertComputeTierOn();
+  });
+
+  it("nuclear: compute tier stays OFF after closing and reopening the panel (toggle never touched)", () => {
+    renderPage();
+
+    // Open panel without enabling the toggle
+    selectProfile(PROFILE_LABELS.nuclear);
+    assertComputeTierOff();
+
+    // Close panel
+    selectProfile(PROFILE_LABELS.nuclear);
+    expect(screen.queryByTestId("compute-tier-toggle")).toBeNull();
+
+    // Reopen — toggle must still be OFF
+    selectProfile(PROFILE_LABELS.nuclear);
+    assertComputeTierOff();
+  });
+
+  it("financial: compute tier stays OFF after closing and reopening the panel", () => {
+    renderPage();
+
+    selectProfile(PROFILE_LABELS.financial);
+    assertComputeTierOff();
+
+    selectProfile(PROFILE_LABELS.financial);
+    expect(screen.queryByTestId("compute-tier-toggle")).toBeNull();
+
+    selectProfile(PROFILE_LABELS.financial);
+    assertComputeTierOff();
+  });
+
+  it("nuclear: enabling, disabling, then closing and reopening leaves the toggle OFF", () => {
+    renderPage();
+
+    selectProfile(PROFILE_LABELS.nuclear);
+    clickComputeToggle(); // ON
+    assertComputeTierOn();
+    clickComputeToggle(); // OFF
+    assertComputeTierOff();
+
+    // Close panel
+    selectProfile(PROFILE_LABELS.nuclear);
+    expect(screen.queryByTestId("compute-tier-toggle")).toBeNull();
+
+    // Reopen — must be OFF (last explicit state before closing)
+    selectProfile(PROFILE_LABELS.nuclear);
+    assertComputeTierOff();
+  });
+
+  it("defense: enabling on one profile, closing, and reopening a different profile preserves state", () => {
+    renderPage();
+
+    // Enable compute on defense
+    selectProfile(PROFILE_LABELS.defense);
+    clickComputeToggle();
+    assertComputeTierOn();
+
+    // Close defense panel
+    selectProfile(PROFILE_LABELS.defense);
+    expect(screen.queryByTestId("compute-tier-toggle")).toBeNull();
+
+    // Open a different profile — compute tier must still be ON
+    selectProfile(PROFILE_LABELS.grid);
+    assertComputeTierOn();
+
+    // Close grid panel
+    selectProfile(PROFILE_LABELS.grid);
+
+    // Reopen defense — still ON
+    selectProfile(PROFILE_LABELS.defense);
+    assertComputeTierOn();
+  });
+});
