@@ -501,5 +501,55 @@ output23=$(run_guard_with_override _BRAND_GUARD_VLA_COMPONENTS_DIR "$TMP22" 2>&1
 [ "$ec23" -ne 0 ] && fail "Guard failed after verified-legal-ai components scratch removed (exit $ec23)."
 pass "Guard correctly returned exit code 0 on clean verified-legal-ai components dir."
 
+# ── Helper: inject_css_in_js_violation ────────────────────────────────────────
+# inject_css_in_js_violation TEMP_DIR [FILENAME]
+#   Writes a synthetic .tsx file with 'AtomBeam' inside a CSS-in-JS style
+#   object string value — e.g. const styles = { badge: { content: '"AtomBeam"' } }.
+#   This is a rendered surface (feeds the DOM via style props) but is neither a
+#   JSX text node, a JSX attribute, nor a standalone template literal.
+inject_css_in_js_violation() {
+  local dir="$1"
+  local fname="${2:-css_in_js_violation.tsx}"
+  cat > "$dir/$fname" <<'EOF'
+// Synthetic scratch file — brand-guard CSS-in-JS style object regression test
+const styles = {
+  badge: {
+    content: '"AtomBeam"',
+    fontFamily: 'sans-serif',
+  },
+};
+export default function ScratchCssInJs() {
+  return <div style={styles.badge} />;
+}
+EOF
+}
+
+# ── Test 24: 'AtomBeam' inside a CSS-in-JS style object string value ──────────
+echo ""
+echo "── Test 24: 'AtomBeam' in a CSS-in-JS style object string value, expect exit 1 ─────────────"
+
+TMP24=$(mktemp -d)
+trap "rm -rf '$TMP24'" EXIT
+inject_css_in_js_violation "$TMP24"
+
+output24=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP24" 2>&1) && ec24=$? || ec24=$?
+
+[ "$ec24" -ne 1 ] && fail "Expected exit code 1, got $ec24. Guard did not detect CSS-in-JS style object string violation."
+echo "$output24" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output24" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected 'AtomBeam' inside a CSS-in-JS style object string value."
+
+# ── Test 25: guard passes once CSS-in-JS scratch is removed ───────────────────
+echo ""
+echo "── Test 25: after removing the CSS-in-JS violation, guard must pass ─────────────────────────"
+
+rm -rf "$TMP24"
+mkdir -p "$TMP24"
+
+output25=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP24" 2>&1) && ec25=$? || ec25=$?
+
+[ "$ec25" -ne 0 ] && fail "Guard failed after CSS-in-JS scratch removed (exit $ec25):\n$output25"
+pass "Guard correctly returned exit code 0 on clean atombeam-grid src (post CSS-in-JS test)."
+
 echo ""
 echo "✅  All brand-guard regression tests passed."
