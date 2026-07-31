@@ -223,10 +223,11 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
           </div>
 
           {/* Score summary */}
-          <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="mt-6 grid grid-cols-2 sm:grid-cols-5 gap-3">
             {[
               { label: 'Total Controls', value: String(total), color: 'text-foreground' },
               { label: 'MET', value: String(met), color: 'text-emerald-400' },
+              { label: 'PARTIAL', value: String(partial), color: 'text-orange-400' },
               { label: 'Posture Score', value: `${score}%`, color: scoreColor },
               { label: 'Open POAMs', value: String(poam), color: 'text-yellow-400' },
             ].map(s => (
