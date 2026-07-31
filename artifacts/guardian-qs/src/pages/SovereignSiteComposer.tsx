@@ -22,7 +22,7 @@ const CARD = "#0d0f1f";
 const BORDER = "#1e2240";
 
 // ── Site profile definitions ─────────────────────────────────────────────────
-const PROFILES = [
+export const PROFILES = [
   {
     id: "nuclear",
     label: "Nuclear Operations",

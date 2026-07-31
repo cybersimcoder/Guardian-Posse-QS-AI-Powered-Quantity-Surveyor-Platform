@@ -26,7 +26,7 @@
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
-import SovereignSiteComposer from "../SovereignSiteComposer";
+import SovereignSiteComposer, { PROFILES } from "../SovereignSiteComposer";
 
 afterEach(() => {
   cleanup();
@@ -300,4 +300,28 @@ describe("SovereignSiteComposer — compute-tier toggle state survives panel clo
     selectProfile(PROFILE_LABELS.defense);
     assertComputeTierOn();
   });
+});
+
+// ── Bundle-size parse integrity ───────────────────────────────────────────────
+//
+// The compute-tier size formula is:
+//   parseFloat(profile.bundleSize.replace(/[^0-9.]/g, "")) + 0.4
+//
+// If any profile's bundleSize string drifts to a format that parseFloat cannot
+// handle (e.g. "2,400 MB"), the result is NaN and the UI silently shows
+// "NaN GB".  This suite asserts that every profile's bundleSize string already
+// resolves to a finite, positive number using the same regex strip, catching
+// format regressions before they reach users.
+
+describe("SovereignSiteComposer — bundleSize strings parse to finite numbers", () => {
+  for (const profile of PROFILES) {
+    it(`profile "${profile.id}" bundleSize "${profile.bundleSize}" parses to a finite positive number`, () => {
+      const numeric = parseFloat(profile.bundleSize.replace(/[^0-9.]/g, ""));
+      expect(
+        Number.isFinite(numeric),
+        `parseFloat("${profile.bundleSize}".replace(/[^0-9.]/g, "")) produced ${numeric} — expected a finite number`,
+      ).toBe(true);
+      expect(numeric).toBeGreaterThan(0);
+    });
+  }
 });
