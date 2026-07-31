@@ -46,20 +46,7 @@ async function incrementTrial(productKey: ProductKey, token: string | null): Pro
   return res.json();
 }
 
-async function startCheckout(planId: string, productKey: ProductKey, token: string | null): Promise<string> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-
-  const res = await fetch(`${API_BASE}whop/checkout`, {
-    method: "POST",
-    credentials: "include",
-    headers,
-    body: JSON.stringify({ planId, productKey }),
-  });
-  if (!res.ok) throw new Error(`checkout failed: ${res.status}`);
-  const data = await res.json();
-  return data.purchaseUrl as string;
-}
+const BFS_CONTACT = "mailto:hello@kojie.works?subject=Talent%20Scout%20Access%20%E2%80%94%20BFS%20Inquiry";
 
 interface Props {
   productKey: ProductKey;
@@ -71,7 +58,6 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
   const { session, isLoaded } = useSession();
   const [access, setAccess] = useState<AccessStatus | null>(null);
   const [loading, setLoading] = useState(true);
-  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
   const [activating, setActivating] = useState(false);
   const incrementedRef = useRef(false);
 
@@ -123,18 +109,6 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
     return () => { alive = false; };
   }, [isLoaded, session, productKey, incrementOnMount, getToken]);
 
-  const handleCheckout = async (plan: PlanInfo) => {
-    setCheckoutLoading(plan.planId);
-    try {
-      const token = await getToken();
-      const url = await startCheckout(plan.planId, plan.productKey as ProductKey, token);
-      window.location.href = url;
-    } catch (err) {
-      console.error("[PaywallGate] checkout error:", err);
-      setCheckoutLoading(null);
-    }
-  };
-
   if (!isLoaded || loading || activating) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -144,7 +118,7 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
   }
 
   if (!access?.hasAccess) {
-    return <PaywallModal plans={access?.plans ?? []} productKey={productKey} onCheckout={handleCheckout} checkoutLoading={checkoutLoading} />;
+    return <AccessWall />;
   }
 
   const trialLeft = access.trialUsesRemaining;
@@ -152,118 +126,71 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
   return (
     <>
       {!access.isSubscribed && trialLeft !== null && trialLeft > 0 && (
-        <TrialBanner remaining={trialLeft} plans={access.plans} onCheckout={handleCheckout} checkoutLoading={checkoutLoading} />
+        <TrialBanner remaining={trialLeft} />
       )}
       {children}
     </>
   );
 }
 
-function TrialBanner({ remaining, plans, onCheckout, checkoutLoading }: {
-  remaining: number;
-  plans: PlanInfo[];
-  onCheckout: (plan: PlanInfo) => void;
-  checkoutLoading: string | null;
-}) {
+function TrialBanner({ remaining }: { remaining: number }) {
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
-
-  const mainPlan = plans.find(p => !p.isBundle) ?? plans[0];
 
   return (
     <div className="bg-amber-950/30 border border-amber-700/40 rounded-lg px-4 py-3 mb-4 flex items-center justify-between gap-4 text-sm">
       <span className="text-amber-300">
         <span className="font-semibold">{remaining} free {remaining === 1 ? "use" : "uses"} remaining</span>
-        {" "}— upgrade to continue after your trial.
+        {" "}— contact BFS AI Services for full access.
       </span>
       <div className="flex items-center gap-2 shrink-0">
-        {mainPlan && (
-          <button
-            onClick={() => onCheckout(mainPlan)}
-            disabled={!!checkoutLoading}
-            className="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-3 py-1.5 rounded-md transition-colors disabled:opacity-50"
-          >
-            {checkoutLoading === mainPlan.planId ? "Loading…" : `Subscribe $${mainPlan.price}/mo`}
-          </button>
-        )}
+        <a
+          href={BFS_CONTACT}
+          className="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-3 py-1.5 rounded-md transition-colors"
+        >
+          Contact BFS →
+        </a>
         <button onClick={() => setDismissed(true)} className="text-amber-500 hover:text-amber-300 text-xs">Dismiss</button>
       </div>
     </div>
   );
 }
 
-function PaywallModal({ plans, productKey, onCheckout, checkoutLoading }: {
-  plans: PlanInfo[];
-  productKey: ProductKey;
-  onCheckout: (plan: PlanInfo) => void;
-  checkoutLoading: string | null;
-}) {
-  const productPlans = plans.filter(p => p.productKey === productKey || p.isBundle);
-  const bundlePlan = plans.find(p => p.isBundle);
-
+function AccessWall() {
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4">
       <div className="max-w-md w-full bg-card border border-border rounded-2xl overflow-hidden shadow-2xl">
-        <div className="bg-gradient-to-br from-violet-600/20 to-cyan-600/10 px-8 py-8 border-b border-border">
+        <div className="bg-gradient-to-br from-cyan-600/20 to-violet-600/10 px-8 py-8 border-b border-border">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-violet-600/20 flex items-center justify-center text-xl">🔒</div>
+            <div className="w-10 h-10 rounded-xl bg-cyan-600/20 flex items-center justify-center text-xl">🔑</div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Trial Complete</p>
-              <h2 className="text-xl font-bold text-foreground">Upgrade to Continue</h2>
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Access Required</p>
+              <h2 className="text-xl font-bold text-foreground">Contact BFS AI Services</h2>
             </div>
           </div>
           <p className="text-sm text-muted-foreground">
-            You've used your 5 free trial queries. Subscribe to keep full access.
+            Your trial is complete. Reach out to BFS AI Services to get full access to Kojie Talent Scout.
           </p>
         </div>
 
-        <div className="px-8 py-6 space-y-3">
-          {productPlans.map(plan => (
-            <PlanCard key={plan.planId} plan={plan} onCheckout={onCheckout} loading={checkoutLoading === plan.planId} />
-          ))}
-
-          {bundlePlan && !productPlans.find(p => p.isBundle) && (
-            <PlanCard plan={bundlePlan} onCheckout={onCheckout} loading={checkoutLoading === bundlePlan.planId} />
-          )}
+        <div className="px-8 py-6">
+          <a
+            href={BFS_CONTACT}
+            className="block w-full text-center bg-cyan-600 hover:bg-cyan-500 text-white font-semibold px-5 py-3.5 rounded-xl transition-colors text-sm"
+          >
+            Contact BFS →
+          </a>
+          <p className="text-xs text-muted-foreground text-center mt-3">
+            hello@kojie.works · BFS AI Services · Federal AI Deployment
+          </p>
         </div>
 
         <div className="px-8 py-4 border-t border-border bg-muted/20">
           <p className="text-xs text-muted-foreground text-center">
-            Secure checkout via Whop · Cancel anytime · Questions? <a href="mailto:hello@kojie.works" className="underline hover:text-foreground">hello@kojie.works</a>
+            Questions? <a href={BFS_CONTACT} className="underline hover:text-foreground">hello@kojie.works</a>
           </p>
         </div>
       </div>
     </div>
-  );
-}
-
-function PlanCard({ plan, onCheckout, loading }: { plan: PlanInfo; onCheckout: (p: PlanInfo) => void; loading: boolean }) {
-  return (
-    <button
-      onClick={() => onCheckout(plan)}
-      disabled={loading}
-      className={`w-full text-left rounded-xl border px-5 py-4 transition-all disabled:opacity-50 group ${
-        plan.isBundle
-          ? "border-violet-500/60 bg-violet-600/10 hover:bg-violet-600/20"
-          : "border-border hover:border-primary/50 hover:bg-primary/5"
-      }`}
-    >
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="font-semibold text-foreground text-sm">{plan.name}</p>
-          {plan.isBundle && (
-            <p className="text-xs text-muted-foreground mt-0.5">Talent Scout + Legal AI — save $19/mo</p>
-          )}
-        </div>
-        <div className="text-right">
-          <p className="font-bold text-foreground">${plan.price}<span className="text-xs font-normal text-muted-foreground">/mo</span></p>
-          {loading ? (
-            <p className="text-xs text-primary">Loading…</p>
-          ) : (
-            <p className="text-xs text-primary group-hover:underline">Subscribe →</p>
-          )}
-        </div>
-      </div>
-    </button>
   );
 }
