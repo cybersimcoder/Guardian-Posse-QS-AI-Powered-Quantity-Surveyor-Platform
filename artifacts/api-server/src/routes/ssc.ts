@@ -26,8 +26,17 @@ db.execute(sql`
   )
 `).then(() => {
   console.log("[DB] table ready: ssc_bundle_access_requests");
+  // Partial unique index: only one active (pending|approved) row per email.
+  // Denied rows are excluded so a re-request after denial is allowed.
+  return db.execute(sql`
+    CREATE UNIQUE INDEX IF NOT EXISTS ssc_bar_active_email_unique
+    ON ssc_bundle_access_requests(email)
+    WHERE status = 'pending' OR status = 'approved'
+  `);
+}).then(() => {
+  console.log("[DB] index ready: ssc_bar_active_email_unique");
 }).catch((e: unknown) => {
-  console.error("[DB] ssc_bundle_access_requests create failed:", e);
+  console.error("[DB] ssc_bundle_access_requests setup failed:", e);
 });
 
 // ── POST /ssc/bundle-access-request ─────────────────────────────────────────
@@ -43,24 +52,28 @@ router.post("/ssc/bundle-access-request", async (req: Request, res: Response) =>
     }
     const norm = email.toLowerCase().trim();
 
-    // If a non-denied request already exists for this email, don't duplicate.
-    const existing = await db.execute(sql`
-      SELECT status FROM ssc_bundle_access_requests
-      WHERE email = ${norm}
-      ORDER BY created_at DESC LIMIT 1
-    `);
-    if (existing.rows.length > 0) {
-      const row = existing.rows[0] as { status: string };
-      if (row.status === "approved" || row.status === "pending") {
-        res.json({ ok: true, status: row.status });
-        return;
-      }
-    }
-
-    await db.execute(sql`
+    // Race-safe insert: the partial unique index (status IN pending|approved)
+    // prevents duplicate active rows even under concurrent requests.
+    const inserted = await db.execute(sql`
       INSERT INTO ssc_bundle_access_requests (email, org, profile_id, reason)
       VALUES (${norm}, ${(org ?? "").trim()}, ${(profileId ?? "").trim()}, ${(reason ?? "").trim()})
+      ON CONFLICT DO NOTHING
+      RETURNING id
     `);
+
+    // If nothing was inserted an active row already exists — return its status.
+    if (inserted.rows.length === 0) {
+      const existing = await db.execute(sql`
+        SELECT status FROM ssc_bundle_access_requests
+        WHERE email = ${norm}
+        ORDER BY created_at DESC LIMIT 1
+      `);
+      const status = existing.rows.length > 0
+        ? (existing.rows[0] as { status: string }).status
+        : "none";
+      res.json({ ok: true, status });
+      return;
+    }
 
     // Fire-and-forget admin alert — never blocks the 200 response.
     const adminEmail = process.env.GMAIL_EMAIL ?? "";
@@ -150,13 +163,65 @@ router.post("/ssc/bundle-access-approve", requireAuth, requireSuperAdmin, async 
       res.status(400).json({ ok: false, error: "id and action (approve|deny) required" });
       return;
     }
-    const status = action === "approve" ? "approved" : "denied";
+
+    // Fetch the request row first — needed for email + idempotency guard.
+    const existing = await db.execute(sql`
+      SELECT email, org, profile_id, status
+      FROM ssc_bundle_access_requests WHERE id = ${id}
+    `);
+    if (existing.rows.length === 0) {
+      res.status(404).json({ ok: false, error: "Request not found" });
+      return;
+    }
+    const row = existing.rows[0] as { email: string; org: string; profile_id: string; status: string };
+
+    // Guard: already in the target state — return early (idempotent, no duplicate emails).
+    const newStatus = action === "approve" ? "approved" : "denied";
+    if (row.status === newStatus) {
+      res.json({ ok: true, status: newStatus, alreadySet: true });
+      return;
+    }
+
     await db.execute(sql`
       UPDATE ssc_bundle_access_requests
-      SET status = ${status}, reviewed_at = now()
+      SET status = ${newStatus}, reviewed_at = now()
       WHERE id = ${id}
     `);
-    res.json({ ok: true, status });
+
+    // Fire-and-forget requester notification.
+    const approvedText =
+      `Your Sovereign Site Composer™ bundle access has been approved.\n\n` +
+      `You can now generate and download your air-gap bundle at:\n` +
+      `https://gpcybersecurity.com/sovereign-site-composer\n\n` +
+      `Profile: ${row.profile_id || "(any)"}\n` +
+      `— Guardian Posse Team`;
+    const deniedText =
+      `Your Sovereign Site Composer™ bundle access request has been reviewed ` +
+      `and was not approved at this time.\n\n` +
+      `If you believe this is an error, reply to this email with additional context.\n\n` +
+      `— Guardian Posse Team`;
+
+    const approvedHtml =
+      `<p>Your <strong>Sovereign Site Composer™</strong> bundle access has been <strong style="color:#22c55e">approved</strong>.</p>` +
+      `<p>You can now <a href="https://gpcybersecurity.com/sovereign-site-composer">generate and download your air-gap bundle</a>.</p>` +
+      (row.profile_id ? `<p><strong>Profile:</strong> ${row.profile_id}</p>` : "") +
+      `<p style="color:#64748b;font-size:0.85em">— Guardian Posse Team</p>`;
+    const deniedHtml =
+      `<p>Your <strong>Sovereign Site Composer™</strong> bundle access request has been reviewed ` +
+      `and was <strong style="color:#f43f5e">not approved</strong> at this time.</p>` +
+      `<p>If you believe this is an error, reply to this email with additional context.</p>` +
+      `<p style="color:#64748b;font-size:0.85em">— Guardian Posse Team</p>`;
+
+    sendMail({
+      to: row.email,
+      subject: newStatus === "approved"
+        ? "[GP] Your bundle access has been approved"
+        : "[GP] Bundle access request update",
+      text:  newStatus === "approved" ? approvedText : deniedText,
+      html:  newStatus === "approved" ? approvedHtml : deniedHtml,
+    }).catch(() => { /* already logged inside sendMail */ });
+
+    res.json({ ok: true, status: newStatus });
   } catch (e) {
     console.error("[ssc] bundle-access-approve:", e);
     res.status(500).json({ ok: false, error: "Internal error" });
