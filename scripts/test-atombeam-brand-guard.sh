@@ -425,5 +425,50 @@ output19=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP19" 2>&1)
 echo "$output19" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
 pass "Guard correctly caught 'AtomBeam' between two inline block comments on one line."
 
+# ── Helper: inject_object_string_violation ─────────────────────────────────────
+# inject_object_string_violation TEMP_DIR [FILENAME]
+#   Writes a synthetic .tsx file with 'AtomBeam' inside a plain JS object
+#   string property — e.g. const meta = { provider: "AtomBeam" };
+#   This is a rendered surface (feeds UI labels) but is neither a JSX text node,
+#   a JSX attribute, nor a template literal.
+inject_object_string_violation() {
+  local dir="$1"
+  local fname="${2:-object_string_violation.tsx}"
+  cat > "$dir/$fname" <<'EOF'
+// Synthetic scratch file — brand-guard object-string-property regression test
+const meta = { provider: "AtomBeam", version: "1.0" };
+export default function ScratchObjectString() {
+  return <p>{meta.provider}</p>;
+}
+EOF
+}
+
+# ── Test 20: 'AtomBeam' inside a JS object string property is caught ───────────
+echo ""
+echo "── Test 20: 'AtomBeam' in a JS object string property in verified-legal-ai src, expect exit 1 ──"
+
+TMP20=$(mktemp -d)
+trap "rm -rf '$TMP20'" EXIT
+inject_object_string_violation "$TMP20"
+
+output20=$(run_guard_with_override _BRAND_GUARD_VLA_SRC "$TMP20" 2>&1) && ec20=$? || ec20=$?
+
+[ "$ec20" -ne 1 ] && fail "Expected exit code 1, got $ec20. Guard did not detect object-string-property violation."
+echo "$output20" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output20" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected 'AtomBeam' inside a JS object string property."
+
+# ── Test 21: guard passes once object-string-property scratch is removed ────────
+echo ""
+echo "── Test 21: after removing the object-string-property violation, guard must pass ──────────"
+
+rm -rf "$TMP20"
+mkdir -p "$TMP20"
+
+output21=$(run_guard_with_override _BRAND_GUARD_VLA_SRC "$TMP20" 2>&1) && ec21=$? || ec21=$?
+
+[ "$ec21" -ne 0 ] && fail "Guard failed after object-string-property scratch removed (exit $ec21):\n$output21"
+pass "Guard correctly returned exit code 0 on clean verified-legal-ai src (post object-string-property test)."
+
 echo ""
 echo "✅  All brand-guard regression tests passed."
