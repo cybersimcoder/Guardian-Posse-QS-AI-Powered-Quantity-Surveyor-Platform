@@ -42,6 +42,7 @@ run_guard_with_override() {
     _BRAND_GUARD_GQS_SRC="$empty_dir" \
     _BRAND_GUARD_CRM_SRC="$empty_dir" \
     _BRAND_GUARD_VLA_SRC="$empty_dir" \
+    _BRAND_GUARD_VLA_COMPONENTS_DIR="$empty_dir" \
     "$var_name"="$target_dir" \
     bash "$GUARD"
 }
@@ -469,6 +470,36 @@ output21=$(run_guard_with_override _BRAND_GUARD_VLA_SRC "$TMP20" 2>&1) && ec21=$
 
 [ "$ec21" -ne 0 ] && fail "Guard failed after object-string-property scratch removed (exit $ec21):\n$output21"
 pass "Guard correctly returned exit code 0 on clean verified-legal-ai src (post object-string-property test)."
+
+# ── Test 22: multi-line template literal in verified-legal-ai components dir ───
+# Exercises _BRAND_GUARD_VLA_COMPONENTS_DIR specifically so a violation buried
+# inside a shared component (e.g. <LegalBadge> building its label from a
+# template literal) is confirmed to be caught.
+echo ""
+echo "── Test 22: 'AtomBeam' in a multi-line template literal via _BRAND_GUARD_VLA_COMPONENTS_DIR, expect exit 1 ──"
+
+TMP22=$(mktemp -d)
+trap "rm -rf '$TMP22'" EXIT
+inject_template_literal_violation "$TMP22" "__brand_guard_component_test__.tsx"
+
+output22=$(run_guard_with_override _BRAND_GUARD_VLA_COMPONENTS_DIR "$TMP22" 2>&1) && ec22=$? || ec22=$?
+
+[ "$ec22" -ne 1 ] && fail "Expected exit code 1, got $ec22. Guard did not detect template-literal violation in verified-legal-ai components dir."
+echo "$output22" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output22" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected 'AtomBeam' inside a multi-line template literal via _BRAND_GUARD_VLA_COMPONENTS_DIR."
+
+# ── Test 23: guard passes once the components-dir scratch file is removed ──────
+echo ""
+echo "── Test 23: after removing the component violation, guard must pass ─────────────────────"
+
+rm -rf "$TMP22"
+mkdir -p "$TMP22"
+
+output23=$(run_guard_with_override _BRAND_GUARD_VLA_COMPONENTS_DIR "$TMP22" 2>&1) && ec23=$? || ec23=$?
+
+[ "$ec23" -ne 0 ] && fail "Guard failed after verified-legal-ai components scratch removed (exit $ec23)."
+pass "Guard correctly returned exit code 0 on clean verified-legal-ai components dir."
 
 echo ""
 echo "✅  All brand-guard regression tests passed."

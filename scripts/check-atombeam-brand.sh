@@ -24,19 +24,24 @@
 #   _BRAND_GUARD_GQS_SRC            — replaces artifacts/guardian-qs/src
 #   _BRAND_GUARD_CRM_SRC            — replaces artifacts/guardian-crm/src
 #   _BRAND_GUARD_VLA_SRC            — replaces artifacts/verified-legal-ai/src
+#   _BRAND_GUARD_VLA_COMPONENTS_DIR — replaces artifacts/verified-legal-ai/src/components
 
 ATOMBEAM_GRID_SRC="${_BRAND_GUARD_ATOMBEAM_GRID_SRC:-artifacts/atombeam-grid/src}"
 GUARDIAN_QS_SRC="${_BRAND_GUARD_GQS_SRC:-artifacts/guardian-qs/src}"
 GUARDIAN_CRM_SRC="${_BRAND_GUARD_CRM_SRC:-artifacts/guardian-crm/src}"
 VERIFIED_LEGAL_AI_SRC="${_BRAND_GUARD_VLA_SRC:-artifacts/verified-legal-ai/src}"
+VLA_COMPONENTS_DIR="${_BRAND_GUARD_VLA_COMPONENTS_DIR:-artifacts/verified-legal-ai/src/components}"
 
 # Collect all .tsx/.ts files to scan — fully recursive across all 4 artifact src trees.
+# VLA_COMPONENTS_DIR is included separately so _BRAND_GUARD_VLA_COMPONENTS_DIR can be
+# overridden in isolation (e.g. to test just a components/ subtree without touching VLA_SRC).
 ALL_FILES=$(find \
     "$ATOMBEAM_GRID_SRC" \
     "$GUARDIAN_QS_SRC" \
     "$GUARDIAN_CRM_SRC" \
     "$VERIFIED_LEGAL_AI_SRC" \
-    \( -name "*.tsx" -o -name "*.ts" \) 2>/dev/null | grep -v '^$')
+    "$VLA_COMPONENTS_DIR" \
+    \( -name "*.tsx" -o -name "*.ts" \) 2>/dev/null | sort -u | grep -v '^$')
 
 if [ -z "$ALL_FILES" ]; then
   echo "✅  No files found to scan — brand guard passed."
