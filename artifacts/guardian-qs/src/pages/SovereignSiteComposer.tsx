@@ -479,6 +479,7 @@ export default function SovereignSiteComposer() {
                     <span className="text-xs font-bold text-gray-300 uppercase tracking-wider">Compute Tier</span>
                     <span className="text-xs font-mono text-gray-500 ml-1">— optional HPC / edge fusion</span>
                     <button
+                      data-testid="compute-tier-toggle"
                       onClick={() => setComputeTierActive(v => !v)}
                       title="This setting is remembered for your current browser session — reloading the page will restore your selection."
                       className="ml-auto flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition-all duration-300"
