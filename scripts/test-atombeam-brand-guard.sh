@@ -738,5 +738,37 @@ output36=$(run_guard_with_override _BRAND_GUARD_VLA_COMPONENTS_DIR "$TMP35" 2>&1
 [ "$ec36" -ne 0 ] && fail "Guard failed after nested components/badges/ scratch removed (exit $ec36)."
 pass "Guard correctly returned exit code 0 on clean verified-legal-ai components dir (post barrel-subdir test)."
 
+# ── Test 37: violation buried two levels deep in kojie-tools ─────────────────
+# Confirms the fully-recursive scan reaches a file placed at depth 2 inside the
+# kojie-tools src tree (e.g. src/pages/nuclear/SomePanel.tsx).  Tests 26–27
+# already cover the top level and one level deep (the src root and components/);
+# this test exercises an additional nesting layer to close the gap.
+echo ""
+echo "── Test 37: inject 'AtomBeam' in kojie-tools src/pages/nuclear (two levels deep), expect exit 1 ──"
+
+TMP37=$(mktemp -d)
+trap "rm -rf '$TMP37'" EXIT
+mkdir -p "$TMP37/pages/nuclear"
+inject_violation "$TMP37/pages/nuclear" "SomePanel.tsx"
+
+output37=$(run_guard_with_override _BRAND_GUARD_KOJIE_TOOLS_SRC "$TMP37" 2>&1) && ec37=$? || ec37=$?
+
+[ "$ec37" -ne 1 ] && fail "Expected exit code 1, got $ec37. Guard did not detect violation buried two levels deep in kojie-tools."
+echo "$output37" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output37" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected 'AtomBeam' buried two levels deep in kojie-tools (src/pages/nuclear/SomePanel.tsx)."
+
+# ── Test 38: guard passes once the two-levels-deep violation is removed ────────
+echo ""
+echo "── Test 38: after removing the two-levels-deep kojie-tools violation, guard must pass ──────"
+
+rm -rf "$TMP37"
+mkdir -p "$TMP37"
+
+output38=$(run_guard_with_override _BRAND_GUARD_KOJIE_TOOLS_SRC "$TMP37" 2>&1) && ec38=$? || ec38=$?
+
+[ "$ec38" -ne 0 ] && fail "Guard failed after two-levels-deep kojie-tools scratch removed (exit $ec38)."
+pass "Guard correctly returned exit code 0 on clean kojie-tools src (post two-levels-deep test)."
+
 echo ""
 echo "✅  All brand-guard regression tests passed."
