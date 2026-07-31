@@ -69,6 +69,11 @@ function getDomainInput() {
   return screen.getByPlaceholderText("yourorg.com") as HTMLInputElement;
 }
 
+/** Find the compute-tier toggle button. */
+function getComputeTierToggle() {
+  return screen.getByTestId("compute-tier-toggle") as HTMLButtonElement;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("SovereignSiteComposer — white-label field persistence", () => {
@@ -164,11 +169,8 @@ describe("SovereignSiteComposer — white-label field persistence", () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-
-/** Find the compute-tier toggle button. */
-function getComputeTierToggle() {
-  return screen.getByTestId("compute-tier-toggle") as HTMLButtonElement;
-}
+// Compute-tier toggle persistence (ssc_computeTier)
+// ─────────────────────────────────────────────────────────────────────────────
 
 describe("SovereignSiteComposer — compute-tier toggle persistence", () => {
   beforeEach(() => {
@@ -245,5 +247,126 @@ describe("SovereignSiteComposer — compute-tier toggle persistence", () => {
 
     // Default inactive state shows the enable label.
     expect(getComputeTierToggle().textContent).toContain("Enable QGXGF-CR");
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Active profile-ID persistence (ssc_activeId)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * When a buyer clicks a profile card the component stores the profile ID in
+ * sessionStorage under "ssc_activeId".  On remount the lazy initialiser reads
+ * that value back, so the same profile card appears selected and the detail
+ * panel is visible — exactly matching a real navigate-away-and-back round-trip.
+ */
+describe("SovereignSiteComposer — active profile persistence across navigation", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    sessionStorage.clear();
+  });
+
+  /** Click the profile card whose visible label matches `label`. */
+  function clickProfile(label: string) {
+    const btn = screen.getByRole("button", { name: new RegExp(label, "i") });
+    fireEvent.click(btn);
+  }
+
+  /**
+   * The detail panel header rendered when a profile is selected:
+   *   "<ProfileLabel> — Active Governance Stack"
+   * Asserting this text is present confirms the profile is active.
+   */
+  function activeStackHeading(label: string) {
+    return screen.getByText(new RegExp(`${label}.*Active Governance Stack`, "i"));
+  }
+
+  it("writes ssc_activeId to sessionStorage when a profile card is clicked", async () => {
+    render(<SovereignSiteComposer />);
+
+    await act(async () => {
+      clickProfile("Nuclear Operations");
+    });
+
+    expect(sessionStorage.getItem("ssc_activeId")).toBe("nuclear");
+  });
+
+  it("shows the detail panel for the clicked profile before unmount", async () => {
+    render(<SovereignSiteComposer />);
+
+    await act(async () => {
+      clickProfile("Nuclear Operations");
+    });
+
+    // The detail panel header should be visible.
+    expect(activeStackHeading("Nuclear Operations")).toBeTruthy();
+  });
+
+  it("restores the active profile on remount after navigating away and back", async () => {
+    // ── First mount: user selects "Nuclear Operations" ──────────────────────
+    const { unmount } = render(<SovereignSiteComposer />);
+
+    await act(async () => {
+      clickProfile("Nuclear Operations");
+    });
+
+    // Sanity-check: sessionStorage was written.
+    expect(sessionStorage.getItem("ssc_activeId")).toBe("nuclear");
+
+    // Navigate away.
+    unmount();
+
+    // ── Second mount: simulates navigating back ──────────────────────────────
+    render(<SovereignSiteComposer />);
+
+    // The detail panel must be shown for the previously-selected profile.
+    expect(activeStackHeading("Nuclear Operations")).toBeTruthy();
+    // sessionStorage key must still hold the restored value.
+    expect(sessionStorage.getItem("ssc_activeId")).toBe("nuclear");
+  });
+
+  it("restores a non-default profile (Hospital) on remount", async () => {
+    const { unmount } = render(<SovereignSiteComposer />);
+
+    await act(async () => {
+      clickProfile("Hospital");
+    });
+
+    expect(sessionStorage.getItem("ssc_activeId")).toBe("hospital");
+
+    unmount();
+
+    render(<SovereignSiteComposer />);
+    expect(activeStackHeading("Hospital")).toBeTruthy();
+  });
+
+  it("does not show any detail panel on a fresh visit (no sessionStorage entry)", () => {
+    // sessionStorage is empty — no profile should appear active.
+    render(<SovereignSiteComposer />);
+
+    expect(screen.queryByText(/Active Governance Stack/i)).toBeNull();
+    expect(sessionStorage.getItem("ssc_activeId")).toBeNull();
+  });
+
+  it("clears the active profile when the same card is clicked again (toggle off)", async () => {
+    render(<SovereignSiteComposer />);
+
+    // Activate.
+    await act(async () => {
+      clickProfile("Nuclear Operations");
+    });
+    expect(sessionStorage.getItem("ssc_activeId")).toBe("nuclear");
+
+    // Deactivate — clicking the already-selected card toggles it off.
+    await act(async () => {
+      clickProfile("Nuclear Operations");
+    });
+
+    expect(sessionStorage.getItem("ssc_activeId")).toBeNull();
+    expect(screen.queryByText(/Active Governance Stack/i)).toBeNull();
   });
 });
