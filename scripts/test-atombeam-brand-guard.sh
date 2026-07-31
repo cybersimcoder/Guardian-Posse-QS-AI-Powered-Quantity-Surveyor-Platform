@@ -692,5 +692,50 @@ output34=$(run_guard_with_override _BRAND_GUARD_AGE_SRC "$TMP33" 2>&1) && ec34=$
 [ "$ec34" -ne 0 ] && fail "Guard failed after ai-governance-evidence scratch removed (exit $ec34)."
 pass "Guard correctly returned exit code 0 on clean ai-governance-evidence src."
 
+# ── Test 35: violation buried in a nested subdirectory of the components dir ───
+# Simulates the barrel-file pattern: an index.ts re-exports a component whose
+# implementation lives in components/badges/LegalBadge.tsx.  The guard scans
+# recursively via find, so the violation in the implementation file must be
+# caught even though the barrel itself contains no "AtomBeam" text.
+echo ""
+echo "── Test 35: 'AtomBeam' in components/badges/LegalBadge.tsx (nested subdir) via _BRAND_GUARD_VLA_COMPONENTS_DIR, expect exit 1 ──"
+
+TMP35=$(mktemp -d)
+trap "rm -rf '$TMP35'" EXIT
+
+# Create a barrel index that re-exports cleanly
+mkdir -p "$TMP35/badges"
+cat > "$TMP35/index.ts" <<'EOF'
+// Barrel re-export — no brand copy here
+export { LegalBadge } from './badges/LegalBadge';
+EOF
+
+# The implementation file carries the violation
+cat > "$TMP35/badges/LegalBadge.tsx" <<'EOF'
+// Synthetic scratch file — barrel re-export brand-guard regression test
+export function LegalBadge() {
+  return <span>Verified by AtomBeam</span>;
+}
+EOF
+
+output35=$(run_guard_with_override _BRAND_GUARD_VLA_COMPONENTS_DIR "$TMP35" 2>&1) && ec35=$? || ec35=$?
+
+[ "$ec35" -ne 1 ] && fail "Expected exit code 1, got $ec35. Guard did not detect violation in nested components/badges/ subdir."
+echo "$output35" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output for barrel-subdir test."
+echo "$output35" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output for barrel-subdir test."
+pass "Guard correctly detected 'AtomBeam' in a nested components/badges/ subdir (barrel re-export pattern)."
+
+# ── Test 36: guard passes once the nested subdir violation is removed ───────────
+echo ""
+echo "── Test 36: after removing the nested subdir violation, guard must pass ──────────────────"
+
+rm -rf "$TMP35"
+mkdir -p "$TMP35"
+
+output36=$(run_guard_with_override _BRAND_GUARD_VLA_COMPONENTS_DIR "$TMP35" 2>&1) && ec36=$? || ec36=$?
+
+[ "$ec36" -ne 0 ] && fail "Guard failed after nested components/badges/ scratch removed (exit $ec36)."
+pass "Guard correctly returned exit code 0 on clean verified-legal-ai components dir (post barrel-subdir test)."
+
 echo ""
 echo "✅  All brand-guard regression tests passed."
