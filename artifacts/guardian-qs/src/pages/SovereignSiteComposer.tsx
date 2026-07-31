@@ -13,7 +13,7 @@ import {
   X, Send, KeyRound, Clock, BadgeCheck,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
-import { isAdminEmail } from "@workspace/admin-emails";
+import { isSuperAdminEmail } from "@workspace/admin-emails";
 import { getApiBase } from "@/lib/api";
 
 // ── Bundle-size arithmetic helper ────────────────────────────────────────────
@@ -354,7 +354,7 @@ export default function SovereignSiteComposer() {
 
   // ── Download-access gate ─────────────────────────────────────────────────
   const { userEmail } = useAuth();
-  const isAdmin = isAdminEmail(userEmail ?? "");
+  const isAdmin = isSuperAdminEmail(userEmail ?? "");
   type AccessStatus = "checking" | "none" | "pending" | "approved";
   const [accessStatus, setAccessStatus] = useState<AccessStatus>(isAdmin ? "approved" : "checking");
   const [showRequestModal, setShowRequestModal] = useState(false);

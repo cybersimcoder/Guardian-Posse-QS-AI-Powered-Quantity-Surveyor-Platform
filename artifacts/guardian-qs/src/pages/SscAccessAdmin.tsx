@@ -4,7 +4,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/authContext";
-import { isAdminEmail } from "@workspace/admin-emails";
+import { isSuperAdminEmail } from "@workspace/admin-emails";
 import { getApiBase } from "@/lib/api";
 import {
   Package, Clock, CheckCircle2, XCircle, RefreshCw, AlertTriangle, Inbox,
@@ -36,7 +36,7 @@ const BORDER = "#1e2240";
 
 export default function SscAccessAdmin() {
   const { userEmail } = useAuth();
-  const isAdmin = isAdminEmail(userEmail ?? "");
+  const isAdmin = isSuperAdminEmail(userEmail ?? "");
 
   const [requests, setRequests] = useState<AccessRequest[]>([]);
   const [loading, setLoading]   = useState(true);
