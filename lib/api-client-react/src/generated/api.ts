@@ -23,6 +23,21 @@ import type {
   AnalyzePhotoRequest,
   AskQuestionRequest,
   BoqItem,
+  CnAppealInput,
+  CnAuditEntry,
+  CnCase,
+  CnCaseInput,
+  CnCaseUpdate,
+  CnClinicalNoteInput,
+  CnDashboard,
+  CnGenerateResult,
+  CnOutput,
+  CnOutputInput,
+  CnOutputUpdate,
+  CnPriorAuthInput,
+  CnRefineInput,
+  CnSummaryInput,
+  CnUsage,
   CreateBoqItemRequest,
   CreateClaimRequest,
   CreateMarssimSurveyRequest,
@@ -44,6 +59,7 @@ import type {
   ErrorEnvelope,
   GetCrmAuditTrailParams,
   HealthStatus,
+  ListCnAuditParams,
   ListCrmActivitiesParams,
   ListCrmContactsParams,
   ListCrmDealsParams,
@@ -4372,3 +4388,1613 @@ export const useMarssimAiAssist = <
 > => {
   return useMutation(getMarssimAiAssistMutationOptions(options));
 };
+
+/**
+ * @summary List all cases for the authenticated user
+ */
+export const getListCnCasesUrl = () => {
+  return `/api/cn/cases`;
+};
+
+export const listCnCases = async (options?: RequestInit): Promise<CnCase[]> => {
+  return customFetch<CnCase[]>(getListCnCasesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCnCasesQueryKey = () => {
+  return [`/api/cn/cases`] as const;
+};
+
+export const getListCnCasesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCnCases>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listCnCases>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCnCasesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCnCases>>> = ({
+    signal,
+  }) => listCnCases({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCnCases>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCnCasesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCnCases>>
+>;
+export type ListCnCasesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all cases for the authenticated user
+ */
+
+export function useListCnCases<
+  TData = Awaited<ReturnType<typeof listCnCases>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listCnCases>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCnCasesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new case
+ */
+export const getCreateCnCaseUrl = () => {
+  return `/api/cn/cases`;
+};
+
+export const createCnCase = async (
+  cnCaseInput: CnCaseInput,
+  options?: RequestInit,
+): Promise<CnCase> => {
+  return customFetch<CnCase>(getCreateCnCaseUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(cnCaseInput),
+  });
+};
+
+export const getCreateCnCaseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCnCase>>,
+    TError,
+    { data: BodyType<CnCaseInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCnCase>>,
+  TError,
+  { data: BodyType<CnCaseInput> },
+  TContext
+> => {
+  const mutationKey = ["createCnCase"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCnCase>>,
+    { data: BodyType<CnCaseInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCnCase(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCnCaseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCnCase>>
+>;
+export type CreateCnCaseMutationBody = BodyType<CnCaseInput>;
+export type CreateCnCaseMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a new case
+ */
+export const useCreateCnCase = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCnCase>>,
+    TError,
+    { data: BodyType<CnCaseInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCnCase>>,
+  TError,
+  { data: BodyType<CnCaseInput> },
+  TContext
+> => {
+  return useMutation(getCreateCnCaseMutationOptions(options));
+};
+
+/**
+ * @summary Get a case by ID
+ */
+export const getGetCnCaseUrl = (id: number) => {
+  return `/api/cn/cases/${id}`;
+};
+
+export const getCnCase = async (
+  id: number,
+  options?: RequestInit,
+): Promise<CnCase> => {
+  return customFetch<CnCase>(getGetCnCaseUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCnCaseQueryKey = (id: number) => {
+  return [`/api/cn/cases/${id}`] as const;
+};
+
+export const getGetCnCaseQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCnCase>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCnCase>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCnCaseQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCnCase>>> = ({
+    signal,
+  }) => getCnCase(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getCnCase>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetCnCaseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCnCase>>
+>;
+export type GetCnCaseQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Get a case by ID
+ */
+
+export function useGetCnCase<
+  TData = Awaited<ReturnType<typeof getCnCase>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCnCase>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCnCaseQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a case
+ */
+export const getUpdateCnCaseUrl = (id: number) => {
+  return `/api/cn/cases/${id}`;
+};
+
+export const updateCnCase = async (
+  id: number,
+  cnCaseUpdate: CnCaseUpdate,
+  options?: RequestInit,
+): Promise<CnCase> => {
+  return customFetch<CnCase>(getUpdateCnCaseUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(cnCaseUpdate),
+  });
+};
+
+export const getUpdateCnCaseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCnCase>>,
+    TError,
+    { id: number; data: BodyType<CnCaseUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateCnCase>>,
+  TError,
+  { id: number; data: BodyType<CnCaseUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateCnCase"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateCnCase>>,
+    { id: number; data: BodyType<CnCaseUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateCnCase(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateCnCaseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateCnCase>>
+>;
+export type UpdateCnCaseMutationBody = BodyType<CnCaseUpdate>;
+export type UpdateCnCaseMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a case
+ */
+export const useUpdateCnCase = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCnCase>>,
+    TError,
+    { id: number; data: BodyType<CnCaseUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateCnCase>>,
+  TError,
+  { id: number; data: BodyType<CnCaseUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateCnCaseMutationOptions(options));
+};
+
+/**
+ * @summary Delete a case and all its outputs
+ */
+export const getDeleteCnCaseUrl = (id: number) => {
+  return `/api/cn/cases/${id}`;
+};
+
+export const deleteCnCase = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteCnCaseUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteCnCaseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCnCase>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteCnCase>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteCnCase"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteCnCase>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteCnCase(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteCnCaseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteCnCase>>
+>;
+
+export type DeleteCnCaseMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a case and all its outputs
+ */
+export const useDeleteCnCase = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCnCase>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteCnCase>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteCnCaseMutationOptions(options));
+};
+
+/**
+ * @summary List outputs for a case
+ */
+export const getListCnOutputsUrl = (id: number) => {
+  return `/api/cn/cases/${id}/outputs`;
+};
+
+export const listCnOutputs = async (
+  id: number,
+  options?: RequestInit,
+): Promise<CnOutput[]> => {
+  return customFetch<CnOutput[]>(getListCnOutputsUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCnOutputsQueryKey = (id: number) => {
+  return [`/api/cn/cases/${id}/outputs`] as const;
+};
+
+export const getListCnOutputsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCnOutputs>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCnOutputs>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCnOutputsQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCnOutputs>>> = ({
+    signal,
+  }) => listCnOutputs(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCnOutputs>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCnOutputsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCnOutputs>>
+>;
+export type ListCnOutputsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List outputs for a case
+ */
+
+export function useListCnOutputs<
+  TData = Awaited<ReturnType<typeof listCnOutputs>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCnOutputs>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCnOutputsQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Save a generated output to a case
+ */
+export const getCreateCnOutputUrl = (id: number) => {
+  return `/api/cn/cases/${id}/outputs`;
+};
+
+export const createCnOutput = async (
+  id: number,
+  cnOutputInput: CnOutputInput,
+  options?: RequestInit,
+): Promise<CnOutput> => {
+  return customFetch<CnOutput>(getCreateCnOutputUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(cnOutputInput),
+  });
+};
+
+export const getCreateCnOutputMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCnOutput>>,
+    TError,
+    { id: number; data: BodyType<CnOutputInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCnOutput>>,
+  TError,
+  { id: number; data: BodyType<CnOutputInput> },
+  TContext
+> => {
+  const mutationKey = ["createCnOutput"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCnOutput>>,
+    { id: number; data: BodyType<CnOutputInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createCnOutput(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCnOutputMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCnOutput>>
+>;
+export type CreateCnOutputMutationBody = BodyType<CnOutputInput>;
+export type CreateCnOutputMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Save a generated output to a case
+ */
+export const useCreateCnOutput = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCnOutput>>,
+    TError,
+    { id: number; data: BodyType<CnOutputInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCnOutput>>,
+  TError,
+  { id: number; data: BodyType<CnOutputInput> },
+  TContext
+> => {
+  return useMutation(getCreateCnOutputMutationOptions(options));
+};
+
+/**
+ * @summary Get an output by ID
+ */
+export const getGetCnOutputUrl = (id: number, outputId: number) => {
+  return `/api/cn/cases/${id}/outputs/${outputId}`;
+};
+
+export const getCnOutput = async (
+  id: number,
+  outputId: number,
+  options?: RequestInit,
+): Promise<CnOutput> => {
+  return customFetch<CnOutput>(getGetCnOutputUrl(id, outputId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCnOutputQueryKey = (id: number, outputId: number) => {
+  return [`/api/cn/cases/${id}/outputs/${outputId}`] as const;
+};
+
+export const getGetCnOutputQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCnOutput>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  outputId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCnOutput>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCnOutputQueryKey(id, outputId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCnOutput>>> = ({
+    signal,
+  }) => getCnOutput(id, outputId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!(id && outputId),
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCnOutput>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCnOutputQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCnOutput>>
+>;
+export type GetCnOutputQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get an output by ID
+ */
+
+export function useGetCnOutput<
+  TData = Awaited<ReturnType<typeof getCnOutput>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  outputId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCnOutput>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCnOutputQueryOptions(id, outputId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Edit the content of a draft output
+ */
+export const getUpdateCnOutputUrl = (id: number, outputId: number) => {
+  return `/api/cn/cases/${id}/outputs/${outputId}`;
+};
+
+export const updateCnOutput = async (
+  id: number,
+  outputId: number,
+  cnOutputUpdate: CnOutputUpdate,
+  options?: RequestInit,
+): Promise<CnOutput> => {
+  return customFetch<CnOutput>(getUpdateCnOutputUrl(id, outputId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(cnOutputUpdate),
+  });
+};
+
+export const getUpdateCnOutputMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCnOutput>>,
+    TError,
+    { id: number; outputId: number; data: BodyType<CnOutputUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateCnOutput>>,
+  TError,
+  { id: number; outputId: number; data: BodyType<CnOutputUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateCnOutput"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateCnOutput>>,
+    { id: number; outputId: number; data: BodyType<CnOutputUpdate> }
+  > = (props) => {
+    const { id, outputId, data } = props ?? {};
+
+    return updateCnOutput(id, outputId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateCnOutputMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateCnOutput>>
+>;
+export type UpdateCnOutputMutationBody = BodyType<CnOutputUpdate>;
+export type UpdateCnOutputMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Edit the content of a draft output
+ */
+export const useUpdateCnOutput = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCnOutput>>,
+    TError,
+    { id: number; outputId: number; data: BodyType<CnOutputUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateCnOutput>>,
+  TError,
+  { id: number; outputId: number; data: BodyType<CnOutputUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateCnOutputMutationOptions(options));
+};
+
+/**
+ * @summary Delete an output
+ */
+export const getDeleteCnOutputUrl = (id: number, outputId: number) => {
+  return `/api/cn/cases/${id}/outputs/${outputId}`;
+};
+
+export const deleteCnOutput = async (
+  id: number,
+  outputId: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteCnOutputUrl(id, outputId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteCnOutputMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCnOutput>>,
+    TError,
+    { id: number; outputId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteCnOutput>>,
+  TError,
+  { id: number; outputId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteCnOutput"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteCnOutput>>,
+    { id: number; outputId: number }
+  > = (props) => {
+    const { id, outputId } = props ?? {};
+
+    return deleteCnOutput(id, outputId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteCnOutputMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteCnOutput>>
+>;
+
+export type DeleteCnOutputMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete an output
+ */
+export const useDeleteCnOutput = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCnOutput>>,
+    TError,
+    { id: number; outputId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteCnOutput>>,
+  TError,
+  { id: number; outputId: number },
+  TContext
+> => {
+  return useMutation(getDeleteCnOutputMutationOptions(options));
+};
+
+/**
+ * @summary Approve an output — required before export
+ */
+export const getApproveCnOutputUrl = (id: number, outputId: number) => {
+  return `/api/cn/cases/${id}/outputs/${outputId}/approve`;
+};
+
+export const approveCnOutput = async (
+  id: number,
+  outputId: number,
+  options?: RequestInit,
+): Promise<CnOutput> => {
+  return customFetch<CnOutput>(getApproveCnOutputUrl(id, outputId), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getApproveCnOutputMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof approveCnOutput>>,
+    TError,
+    { id: number; outputId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof approveCnOutput>>,
+  TError,
+  { id: number; outputId: number },
+  TContext
+> => {
+  const mutationKey = ["approveCnOutput"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof approveCnOutput>>,
+    { id: number; outputId: number }
+  > = (props) => {
+    const { id, outputId } = props ?? {};
+
+    return approveCnOutput(id, outputId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ApproveCnOutputMutationResult = NonNullable<
+  Awaited<ReturnType<typeof approveCnOutput>>
+>;
+
+export type ApproveCnOutputMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Approve an output — required before export
+ */
+export const useApproveCnOutput = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof approveCnOutput>>,
+    TError,
+    { id: number; outputId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof approveCnOutput>>,
+  TError,
+  { id: number; outputId: number },
+  TContext
+> => {
+  return useMutation(getApproveCnOutputMutationOptions(options));
+};
+
+/**
+ * @summary Generate a structured SOAP clinical note from raw visit notes
+ */
+export const getGenerateCnClinicalNoteUrl = () => {
+  return `/api/cn/generate/clinical-note`;
+};
+
+export const generateCnClinicalNote = async (
+  cnClinicalNoteInput: CnClinicalNoteInput,
+  options?: RequestInit,
+): Promise<CnGenerateResult> => {
+  return customFetch<CnGenerateResult>(getGenerateCnClinicalNoteUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(cnClinicalNoteInput),
+  });
+};
+
+export const getGenerateCnClinicalNoteMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateCnClinicalNote>>,
+    TError,
+    { data: BodyType<CnClinicalNoteInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateCnClinicalNote>>,
+  TError,
+  { data: BodyType<CnClinicalNoteInput> },
+  TContext
+> => {
+  const mutationKey = ["generateCnClinicalNote"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateCnClinicalNote>>,
+    { data: BodyType<CnClinicalNoteInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateCnClinicalNote(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateCnClinicalNoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateCnClinicalNote>>
+>;
+export type GenerateCnClinicalNoteMutationBody = BodyType<CnClinicalNoteInput>;
+export type GenerateCnClinicalNoteMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Generate a structured SOAP clinical note from raw visit notes
+ */
+export const useGenerateCnClinicalNote = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateCnClinicalNote>>,
+    TError,
+    { data: BodyType<CnClinicalNoteInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateCnClinicalNote>>,
+  TError,
+  { data: BodyType<CnClinicalNoteInput> },
+  TContext
+> => {
+  return useMutation(getGenerateCnClinicalNoteMutationOptions(options));
+};
+
+/**
+ * @summary Generate a prior authorization request from case details
+ */
+export const getGenerateCnPriorAuthUrl = () => {
+  return `/api/cn/generate/prior-auth`;
+};
+
+export const generateCnPriorAuth = async (
+  cnPriorAuthInput: CnPriorAuthInput,
+  options?: RequestInit,
+): Promise<CnGenerateResult> => {
+  return customFetch<CnGenerateResult>(getGenerateCnPriorAuthUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(cnPriorAuthInput),
+  });
+};
+
+export const getGenerateCnPriorAuthMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateCnPriorAuth>>,
+    TError,
+    { data: BodyType<CnPriorAuthInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateCnPriorAuth>>,
+  TError,
+  { data: BodyType<CnPriorAuthInput> },
+  TContext
+> => {
+  const mutationKey = ["generateCnPriorAuth"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateCnPriorAuth>>,
+    { data: BodyType<CnPriorAuthInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateCnPriorAuth(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateCnPriorAuthMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateCnPriorAuth>>
+>;
+export type GenerateCnPriorAuthMutationBody = BodyType<CnPriorAuthInput>;
+export type GenerateCnPriorAuthMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Generate a prior authorization request from case details
+ */
+export const useGenerateCnPriorAuth = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateCnPriorAuth>>,
+    TError,
+    { data: BodyType<CnPriorAuthInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateCnPriorAuth>>,
+  TError,
+  { data: BodyType<CnPriorAuthInput> },
+  TContext
+> => {
+  return useMutation(getGenerateCnPriorAuthMutationOptions(options));
+};
+
+/**
+ * @summary Generate a denial appeal letter
+ */
+export const getGenerateCnAppealUrl = () => {
+  return `/api/cn/generate/appeal`;
+};
+
+export const generateCnAppeal = async (
+  cnAppealInput: CnAppealInput,
+  options?: RequestInit,
+): Promise<CnGenerateResult> => {
+  return customFetch<CnGenerateResult>(getGenerateCnAppealUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(cnAppealInput),
+  });
+};
+
+export const getGenerateCnAppealMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateCnAppeal>>,
+    TError,
+    { data: BodyType<CnAppealInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateCnAppeal>>,
+  TError,
+  { data: BodyType<CnAppealInput> },
+  TContext
+> => {
+  const mutationKey = ["generateCnAppeal"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateCnAppeal>>,
+    { data: BodyType<CnAppealInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateCnAppeal(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateCnAppealMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateCnAppeal>>
+>;
+export type GenerateCnAppealMutationBody = BodyType<CnAppealInput>;
+export type GenerateCnAppealMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Generate a denial appeal letter
+ */
+export const useGenerateCnAppeal = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateCnAppeal>>,
+    TError,
+    { data: BodyType<CnAppealInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateCnAppeal>>,
+  TError,
+  { data: BodyType<CnAppealInput> },
+  TContext
+> => {
+  return useMutation(getGenerateCnAppealMutationOptions(options));
+};
+
+/**
+ * @summary Summarize a patient document or referral
+ */
+export const getGenerateCnSummaryUrl = () => {
+  return `/api/cn/generate/summary`;
+};
+
+export const generateCnSummary = async (
+  cnSummaryInput: CnSummaryInput,
+  options?: RequestInit,
+): Promise<CnGenerateResult> => {
+  return customFetch<CnGenerateResult>(getGenerateCnSummaryUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(cnSummaryInput),
+  });
+};
+
+export const getGenerateCnSummaryMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateCnSummary>>,
+    TError,
+    { data: BodyType<CnSummaryInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateCnSummary>>,
+  TError,
+  { data: BodyType<CnSummaryInput> },
+  TContext
+> => {
+  const mutationKey = ["generateCnSummary"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateCnSummary>>,
+    { data: BodyType<CnSummaryInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateCnSummary(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateCnSummaryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateCnSummary>>
+>;
+export type GenerateCnSummaryMutationBody = BodyType<CnSummaryInput>;
+export type GenerateCnSummaryMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Summarize a patient document or referral
+ */
+export const useGenerateCnSummary = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateCnSummary>>,
+    TError,
+    { data: BodyType<CnSummaryInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateCnSummary>>,
+  TError,
+  { data: BodyType<CnSummaryInput> },
+  TContext
+> => {
+  return useMutation(getGenerateCnSummaryMutationOptions(options));
+};
+
+/**
+ * @summary Refine, reword, shorten, or expand any draft text
+ */
+export const getGenerateCnRefineUrl = () => {
+  return `/api/cn/generate/refine`;
+};
+
+export const generateCnRefine = async (
+  cnRefineInput: CnRefineInput,
+  options?: RequestInit,
+): Promise<CnGenerateResult> => {
+  return customFetch<CnGenerateResult>(getGenerateCnRefineUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(cnRefineInput),
+  });
+};
+
+export const getGenerateCnRefineMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateCnRefine>>,
+    TError,
+    { data: BodyType<CnRefineInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateCnRefine>>,
+  TError,
+  { data: BodyType<CnRefineInput> },
+  TContext
+> => {
+  const mutationKey = ["generateCnRefine"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateCnRefine>>,
+    { data: BodyType<CnRefineInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateCnRefine(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateCnRefineMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateCnRefine>>
+>;
+export type GenerateCnRefineMutationBody = BodyType<CnRefineInput>;
+export type GenerateCnRefineMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Refine, reword, shorten, or expand any draft text
+ */
+export const useGenerateCnRefine = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateCnRefine>>,
+    TError,
+    { data: BodyType<CnRefineInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateCnRefine>>,
+  TError,
+  { data: BodyType<CnRefineInput> },
+  TContext
+> => {
+  return useMutation(getGenerateCnRefineMutationOptions(options));
+};
+
+/**
+ * @summary Dashboard summary — case count, pending approvals, recent outputs, usage
+ */
+export const getGetCnDashboardUrl = () => {
+  return `/api/cn/dashboard`;
+};
+
+export const getCnDashboard = async (
+  options?: RequestInit,
+): Promise<CnDashboard> => {
+  return customFetch<CnDashboard>(getGetCnDashboardUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCnDashboardQueryKey = () => {
+  return [`/api/cn/dashboard`] as const;
+};
+
+export const getGetCnDashboardQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCnDashboard>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCnDashboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCnDashboardQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCnDashboard>>> = ({
+    signal,
+  }) => getCnDashboard({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCnDashboard>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCnDashboardQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCnDashboard>>
+>;
+export type GetCnDashboardQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Dashboard summary — case count, pending approvals, recent outputs, usage
+ */
+
+export function useGetCnDashboard<
+  TData = Awaited<ReturnType<typeof getCnDashboard>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCnDashboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCnDashboardQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get current user usage stats and tier
+ */
+export const getGetCnUsageUrl = () => {
+  return `/api/cn/usage`;
+};
+
+export const getCnUsage = async (options?: RequestInit): Promise<CnUsage> => {
+  return customFetch<CnUsage>(getGetCnUsageUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCnUsageQueryKey = () => {
+  return [`/api/cn/usage`] as const;
+};
+
+export const getGetCnUsageQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCnUsage>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCnUsage>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCnUsageQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCnUsage>>> = ({
+    signal,
+  }) => getCnUsage({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCnUsage>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCnUsageQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCnUsage>>
+>;
+export type GetCnUsageQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get current user usage stats and tier
+ */
+
+export function useGetCnUsage<
+  TData = Awaited<ReturnType<typeof getCnUsage>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCnUsage>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCnUsageQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get immutable audit log for the current user
+ */
+export const getListCnAuditUrl = (params?: ListCnAuditParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/cn/audit?${stringifiedParams}`
+    : `/api/cn/audit`;
+};
+
+export const listCnAudit = async (
+  params?: ListCnAuditParams,
+  options?: RequestInit,
+): Promise<CnAuditEntry[]> => {
+  return customFetch<CnAuditEntry[]>(getListCnAuditUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCnAuditQueryKey = (params?: ListCnAuditParams) => {
+  return [`/api/cn/audit`, ...(params ? [params] : [])] as const;
+};
+
+export const getListCnAuditQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCnAudit>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCnAuditParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCnAudit>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCnAuditQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCnAudit>>> = ({
+    signal,
+  }) => listCnAudit(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCnAudit>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCnAuditQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCnAudit>>
+>;
+export type ListCnAuditQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get immutable audit log for the current user
+ */
+
+export function useListCnAudit<
+  TData = Awaited<ReturnType<typeof listCnAudit>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCnAuditParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCnAudit>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCnAuditQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}

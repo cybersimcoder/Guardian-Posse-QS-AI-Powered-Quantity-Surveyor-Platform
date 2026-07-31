@@ -189,6 +189,9 @@ import automationsRouter from "./automations.js";
 import chainEngineRouter from "./chain-engine.js";
 import { crmRouter } from "./crm.js";
 import arcRouter from "./arc.js";
+import aitRouter from "./ait.js";
+import grdRouter from "./grd.js";
+import wsmRouter from "./wsm.js";
 
 const router: IRouter = Router();
 
@@ -468,6 +471,18 @@ router.use(aiRiskRouter);
 router.use("/crm", crmRouter);
 router.use(arcRouter);
 
+// FAM-AIT — AI Transparency & Explainability Chain (GP-#1513–#1522)
+// NIST AI RMF 2.0 · EU AI Act 2024/1689 · ISO/IEC 42001 · IEEE 7001/7003
+router.use(aitRouter);
+
+// FAM-GRD — Grid Sovereignty Chain (GP-#1523–#1532)
+// NERC CIP · FERC Orders · IEC 62443 · IEEE 1547/2030 · ISO 15118
+router.use(grdRouter);
+
+// FAM-WSM — Workstation Sovereign Mesh (GP-#1533–#1542)
+// HIPAA · SOC2 · CMMC L2 · NIST SP 800-207 Zero Trust · Windows/macOS/Linux
+router.use(wsmRouter);
+
 // SIEM Receipt Bridge — webhook adapter for Datadog, Sumo Logic, Elastic, etc.
 // Auth handled internally (events=auth, push=admin).
 router.use("/siem", siemRouter);
@@ -623,6 +638,10 @@ router.use("/spiderclaw", scOfflineOpsRouter);
 // before re-anchor; GP sync via MARKETING_API_KEY → gpcybersecurity.com
 import complianceRepoRouter from "./compliance-repo.js";
 router.use("/compliance-repo", complianceRepoRouter);
+
+// ── ClaraNotes — Clinical Documentation AI ────────────────────────────────────
+import claraNotesCnRouter from "./claranotes.js";
+router.use(claraNotesCnRouter);
 
 router.use(protectedRouter);
 

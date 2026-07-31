@@ -165,6 +165,11 @@ import ChainBuilder from "@/pages/chain-builder";
 import SovereignMessengerService from "@/pages/SovereignMessengerService";
 import ArcCertification from "@/pages/ArcCertification";
 import SovereignVisibility from "@/pages/SovereignVisibility";
+import AiTransparency from "@/pages/AiTransparency";
+import GridSovereignty from "@/pages/GridSovereignty";
+import WorkstationMesh from "@/pages/WorkstationMesh";
+import EmergencyManagement from "@/pages/EmergencyManagement";
+import FinancialInfrastructure from "@/pages/FinancialInfrastructure";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
 if (typeof console !== "undefined") {
@@ -600,6 +605,11 @@ function GatedRouter() {
             <Route path="/attest/:receiptId" component={AttestationPage} />
             <Route path="/arc-certification" component={ArcCertification} />
             <Route path="/sovereign-visibility" component={SovereignVisibility} />
+            <Route path="/ai-transparency" component={AiTransparency} />
+            <Route path="/grid-sovereignty" component={GridSovereignty} />
+            <Route path="/workstation-mesh" component={WorkstationMesh} />
+            <Route path="/emergency-management" component={EmergencyManagement} />
+            <Route path="/financial-infrastructure" component={FinancialInfrastructure} />
             <Route path="/site-command-center" component={SiteCommandCenter} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />

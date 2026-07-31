@@ -7,13 +7,13 @@ import {
   Atom, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2,
   Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database,
   ExternalLink, Wind, Sigma, Droplets, CalendarClock, Gauge, Thermometer,
-  BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu,
+  BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu, Monitor,
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
   GitMerge, Package, Radio, Swords, Navigation, Heart, Globe, Crosshair,
-  Star, Pill, EyeOff, FileCheck2,
+  Star, Pill, EyeOff, FileCheck2, Siren, Landmark,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -394,6 +394,11 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Compliance Command",     path: "/spiderclaw-compliance-portal", icon: ShieldCheck },
         { name: "Sovereign Messenger",    path: "/sovereign-messenger-service", icon: Lock },
         { name: "Automations",            path: "/automations",                icon: Zap },
+        { name: "AI Transparency Chain",  path: "/ai-transparency",            icon: Brain },
+        { name: "Grid Sovereignty Chain", path: "/grid-sovereignty",           icon: BatteryCharging },
+        { name: "Workstation Mesh",          path: "/workstation-mesh",           icon: Monitor },
+        { name: "Emergency Management",      path: "/emergency-management",       icon: Siren },
+        { name: "Financial Infrastructure",  path: "/financial-infrastructure",   icon: Landmark },
       ],
     }] : []),
     {

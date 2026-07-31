@@ -1,6 +1,12 @@
+- [FAM-FIN Financial Infrastructure / FFIEC + SWIFT](fam-fin-financial-infrastructure.md) — GP-#1553–#1562; FFIEC CAT/SWIFT CSP/PCI/AML/settlement/DORA/FS-ISAC/reg-reporting; next free GP-#1563.
+- [FAM-EMG Emergency Management / FEMA ICS](fam-emg-emergency-management.md) — GP-#1543–#1552; ICS command/ops/resources/comms/SitRep/MAC/PDA/IPAWS/COOP; next free GP-#1563.
+- [ClaraNotes Clinical Documentation AI](claranotes-artifact.md) — /claranotes/ artifact; IP-auth Phase 1; api-client-react dist must be rebuilt after codegen; cn_* DB tables.
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
 - [Pi1 dist-bundle route fix](pi1-dist-bundle-fix.md) — stream-before-verify race: pipe stdout directly to res → truncated 200 gzip -t failure; fix = temp file + Content-Length; register "finish" listener BEFORE pipe().
 - [Pi bundle _WORKSPACE_ROOT calculation](pi-bundle-workspace-root.md) — pnpm sets CWD to package dir; process.cwd()+"../.." is correct; testing from shell workspace root is a false diagnostic.
+- [FAM-WSM Workstation Sovereign Mesh](fam-wsm-workstation-mesh.md) — GP-#1533–#1542; Pi mesh for terminals; OS-agnostic hub image; role receipts per workstation; HIPAA+SOC2+CMMC L2; next free GP-#1543.
+- [FAM-GRD Grid Sovereignty Chain](fam-grd-grid-sovereignty.md) — GP-#1523–#1532; NERC CIP/FERC/IEC 62443/IEEE 1547/ISO 15118; AMI→DER→microgrid→SCADA→V2G→BESS→fault→REC→IDS; next free GP-#1533.
+- [FAM-AIT AI Transparency & Explainability Chain](fam-ait-ai-transparency.md) — GP-#1513–#1522; NIST AI RMF 2.0 + EU AI Act 2024/1689 + ISO 42001 + IEEE 7001/7003; SHAP+fairness+HITL receipts; next free GP-#1533.
 - [FAM-CVS Civic Visibility Sovereignty Chain](fam-cvs-sovereign-visibility.md) — GP-#1503–#1512; anti-surveillance 10-invention chain; Gov^rnd channel; POAM xlsx export; hub CTF card → Evidence Collection.
 - [FAM-ARC Automated Rapid Certification Suite](fam-arc-automated-rapid-certification.md) — ARCS™ GP-#1493–#1502; DARPA ARCOS-inspired Pi-mesh cert; authContext.tsx offline Clerk hook fix.
 - [FAM-EVC Evidence Collection Chain](fam-evc-evidence-collection.md) — GP-#1448–#1462; /collect page + SpiderClaw bridge; evcBridge.ts offline queue; next free GP-#1463 (consumed).

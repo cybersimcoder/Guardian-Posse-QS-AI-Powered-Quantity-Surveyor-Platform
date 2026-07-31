@@ -1,0 +1,77 @@
+#1 - Clinic Admin AI Assistant
+What & Why
+
+Build an AI documentation & administrative assistant for small medical practices — directly attacking the #1 driver of clinician burnout: paperwork. It turns visit notes into structured clinical notes, drafts the insurance paperwork practices dread (prior-authorization requests, denial appeals), and summarizes patient documents — always with a human-in-the-loop review step so the clinician edits and approves every output. It is assistive, not diagnostic, and deliberately scoped to stay outside FDA medical-device territory. This is an urgent, well-funded, underserved market with a real regulatory moat.
+
+Compliance is a design requirement, not a later add-on. This build uses synthetic/sample data only (no real PHI), but the architecture must be compliance-grade from day one — encryption, audit trails, access controls, session security, AI disclosure, and human review — so that crossing into real patient data later (HIPAA/BAA phase) is an operational step, not a rebuild. Usage caps are built in from day one because AI is the cost that scales with usage.
+Done looks like
+
+    A clinician/staff member signs in to a clean, trustworthy, calm interface.
+    Clinical note drafting: paste or dictate raw visit notes/transcript and get a structured, review-ready clinical note (e.g. SOAP format). The user edits and approves before saving/exporting.
+    Insurance paperwork drafting: generate a prior-authorization request or a denial-appeal letter from case details, in a professional, review-ready format.
+    Document summarization: paste/upload a patient record or referral and get a concise, structured summary with key items surfaced.
+    AI assistant: ask in plain English to refine, reword, shorten, or expand any draft; get explanations. Responses are real.
+    Human-in-the-loop everywhere: every AI output lands in an editable review screen; nothing is final until explicitly approved. Low-confidence or uncertain items are flagged, not hidden.
+    Compliance-grade behavior visible in-app: audit trail of who created/viewed/edited/approved/exported each output; automatic session timeout; AI-involvement disclosure on every generated document; prominent "assistive, not diagnostic — clinician is responsible for final output" framing; clear "sample data only — not for real patient data" notice in this phase.
+    Save & organize: outputs organized per patient/case and persist; users can revisit and reuse.
+    Export: export finished notes/letters to a usable format (PDF/DOCX/text), stamped with the AI-disclosure notice.
+    Accounts + usage tiers with caps: Free/Pro tiers; AI usage metered and capped per user with clear in-app messaging at the limit.
+
+Compliance requirements built into THIS phase (synthetic data only)
+
+These are build requirements, not documentation:
+
+    Encryption in transit (HTTPS everywhere) and at rest for stored outputs and case data.
+    Access controls: per-user data isolation — a user can only ever access their own cases/outputs; enforced server-side on every endpoint.
+    Audit logging: immutable log of create/view/edit/approve/export events with user, timestamp, and action — the HIPAA Security Rule pattern, built now.
+    Session security: automatic session timeout/re-authentication after inactivity.
+    Human-in-the-loop enforcement: outputs cannot be exported without explicit approval; approval is recorded in the audit trail.
+    AI transparency: every generated document is labeled as AI-assisted and human-reviewed (emerging state AI-in-healthcare disclosure laws; FTC deception rules).
+    No diagnosis/treatment features: scope stays strictly administrative/documentation to remain outside FDA SaMD territory; prompts and UI must not offer clinical recommendations.
+    Honest claims only: no accuracy guarantees or compliance claims (no "HIPAA compliant" labels) anywhere in copy — FTC Act exposure.
+    Synthetic data gate: prominent in-app notice that real patient data must not be entered in this phase; sample/demo data provided so users never need real PHI to evaluate it.
+    Data deletion: users can delete cases/outputs, and deletion is real (with audit-log record of the deletion event).
+
+Phase 2 readiness (REQUIRED before any real patient data — out of scope to deliver, in scope to not obstruct)
+
+The build must not make any of these harder later:
+
+    Signed BAAs with each clinic customer (as their Business Associate under HIPAA).
+    HIPAA-eligible infrastructure: hosting, database, and an AI provider that signs a BAA (consumer AI endpoints do not qualify — the AI integration layer must be swappable).
+    Documented security risk assessment, policies, workforce training, breach-notification plan (HIPAA + all-state breach laws).
+    Healthcare counsel review; state-law layer (e.g. CA CMIA, TX HB 300) for target states.
+    Optional but sales-critical: SOC 2 / HITRUST path.
+
+Out of scope (for this build)
+
+    Real PHI handling, HIPAA certification claims, BAAs — Phase 2 (above) gates any real patient data.
+    EHR/EMR integrations (Epic, Cerner), e-prescribing, billing/clearinghouse submission.
+    Ambient/real-time exam-room audio capture (start with pasted/typed/dictated text).
+    Any diagnostic, clinical-decision, or treatment-recommendation features.
+    Multi-seat teams, role-based access, compliance dashboards, LangSmith — future add-ons (data model should not preclude multi-seat later).
+    Payment processing / real billing (tiers and caps exist; charging money is later).
+    GDPR/international — US-market MVP first.
+
+Steps
+
+    Create the web artifact — React + Vite frontend at the root path: a calm, trustworthy clinical UI shell (navigation, case dashboard, cohesive professional theme).
+    Define the API contract — endpoints for note generation, prior-auth drafting, appeal drafting, summarization, AI refine requests, case/output CRUD, audit-log read, and usage status; generate the typed client.
+    AI workflow service — backend wiring the Replit-provided Anthropic integration (keyless) behind a swappable provider layer (Phase 2 BAA requirement), with per-workflow prompts, uncertainty flagging, and strict no-clinical-advice guardrails.
+    Clinical note drafting — raw notes/transcript → structured (SOAP-style) note in an editable review screen.
+    Insurance paperwork drafting — prior-auth request and denial-appeal generation from case details, review-ready.
+    Document summarization — paste/upload a record → concise structured summary with key items surfaced.
+    Review, approve & audit — editable outputs; explicit approval required before save/export; every create/view/edit/approve/export/delete event written to an immutable audit log.
+    Export — approved notes/letters to PDF/DOCX/text, stamped with AI-assisted disclosure.
+    Database + persistence — provision PostgreSQL (pgvector enabled for future retrieval); users, cases, outputs, audit log, usage counters; server-side per-user isolation on every query.
+    Authentication + session security — managed auth, per-user data attribution, automatic session timeout.
+    Usage tiers + caps — Free/Pro tiers; meter AI requests per user, enforce caps, clear messaging at the limit.
+    Compliance UX & polish — AI-disclosure labels, assistive-not-diagnostic framing, sample-data-only gate with provided demo data, themed sign-in/empty/error states, reassuring first-run.
+
+Architecture constraints / notes
+
+    Anthropic runs through Replit's AI integration (no user API key) behind an abstraction layer so a BAA-covered provider can be swapped in for Phase 2 without a rebuild.
+    Human-in-the-loop is non-negotiable and enforced (no export without recorded approval).
+    Per-user data isolation enforced server-side on every endpoint — never client-side only.
+    Audit logging is append-only from the start; retrofitting it later is far harder than building it now.
+    All copy stays honest: assistive documentation only; no compliance or accuracy claims; synthetic data only in this phase.
+    Keep EHR integrations, ambient audio, and LangSmith as clean future plug-in points.

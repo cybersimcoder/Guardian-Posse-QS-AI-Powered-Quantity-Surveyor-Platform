@@ -7,6 +7,8 @@ servers:
   - url: /api
     description: Base API path
 tags:
+  - name: claranotes
+    description: ClaraNotes clinical documentation AI
   - name: health
     description: Health operations
   - name: crm
@@ -1066,6 +1068,386 @@ paths:
               schema:
                 $ref: "#/components/schemas/AiAssistResponse"
 
+  # ── ClaraNotes: Cases ────────────────────────────────────────────────────────
+  /cn/cases:
+    get:
+      operationId: listCnCases
+      tags: [claranotes]
+      summary: List all cases for the authenticated user
+      responses:
+        "200":
+          description: List of cases
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CnCase"
+    post:
+      operationId: createCnCase
+      tags: [claranotes]
+      summary: Create a new case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CnCaseInput"
+      responses:
+        "201":
+          description: Created case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnCase"
+
+  /cn/cases/{id}:
+    get:
+      operationId: getCnCase
+      tags: [claranotes]
+      summary: Get a case by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnCase"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    patch:
+      operationId: updateCnCase
+      tags: [claranotes]
+      summary: Update a case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CnCaseUpdate"
+      responses:
+        "200":
+          description: Updated case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnCase"
+    delete:
+      operationId: deleteCnCase
+      tags: [claranotes]
+      summary: Delete a case and all its outputs
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── ClaraNotes: Outputs ───────────────────────────────────────────────────────
+  /cn/cases/{id}/outputs:
+    get:
+      operationId: listCnOutputs
+      tags: [claranotes]
+      summary: List outputs for a case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of outputs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CnOutput"
+    post:
+      operationId: createCnOutput
+      tags: [claranotes]
+      summary: Save a generated output to a case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CnOutputInput"
+      responses:
+        "201":
+          description: Created output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnOutput"
+
+  /cn/cases/{id}/outputs/{outputId}:
+    get:
+      operationId: getCnOutput
+      tags: [claranotes]
+      summary: Get an output by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: outputId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnOutput"
+    patch:
+      operationId: updateCnOutput
+      tags: [claranotes]
+      summary: Edit the content of a draft output
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: outputId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CnOutputUpdate"
+      responses:
+        "200":
+          description: Updated output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnOutput"
+    delete:
+      operationId: deleteCnOutput
+      tags: [claranotes]
+      summary: Delete an output
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: outputId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /cn/cases/{id}/outputs/{outputId}/approve:
+    post:
+      operationId: approveCnOutput
+      tags: [claranotes]
+      summary: Approve an output — required before export
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: outputId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnOutput"
+
+  # ── ClaraNotes: AI Generation ─────────────────────────────────────────────────
+  /cn/generate/clinical-note:
+    post:
+      operationId: generateCnClinicalNote
+      tags: [claranotes]
+      summary: Generate a structured SOAP clinical note from raw visit notes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CnClinicalNoteInput"
+      responses:
+        "200":
+          description: Generated clinical note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnGenerateResult"
+
+  /cn/generate/prior-auth:
+    post:
+      operationId: generateCnPriorAuth
+      tags: [claranotes]
+      summary: Generate a prior authorization request from case details
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CnPriorAuthInput"
+      responses:
+        "200":
+          description: Generated prior auth request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnGenerateResult"
+
+  /cn/generate/appeal:
+    post:
+      operationId: generateCnAppeal
+      tags: [claranotes]
+      summary: Generate a denial appeal letter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CnAppealInput"
+      responses:
+        "200":
+          description: Generated appeal letter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnGenerateResult"
+
+  /cn/generate/summary:
+    post:
+      operationId: generateCnSummary
+      tags: [claranotes]
+      summary: Summarize a patient document or referral
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CnSummaryInput"
+      responses:
+        "200":
+          description: Generated summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnGenerateResult"
+
+  /cn/generate/refine:
+    post:
+      operationId: generateCnRefine
+      tags: [claranotes]
+      summary: Refine, reword, shorten, or expand any draft text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CnRefineInput"
+      responses:
+        "200":
+          description: Refined text
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnGenerateResult"
+
+  # ── ClaraNotes: Dashboard / Audit / Usage ────────────────────────────────────
+  /cn/dashboard:
+    get:
+      operationId: getCnDashboard
+      tags: [claranotes]
+      summary: Dashboard summary — case count, pending approvals, recent outputs, usage
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnDashboard"
+
+  /cn/usage:
+    get:
+      operationId: getCnUsage
+      tags: [claranotes]
+      summary: Get current user usage stats and tier
+      responses:
+        "200":
+          description: Usage stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnUsage"
+
+  /cn/audit:
+    get:
+      operationId: listCnAudit
+      tags: [claranotes]
+      summary: Get immutable audit log for the current user
+      parameters:
+        - name: caseId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CnAuditEntry"
+
 components:
   schemas:
     # ── CRM Schemas ────────────────────────────────────────────────────────────
@@ -1417,6 +1799,270 @@ components:
         - sha256Hash
         - chainPosition
         - createdAt
+
+    # ── ClaraNotes Schemas ────────────────────────────────────────────────────
+    CnCase:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        outputCount:
+          type: integer
+        pendingApprovals:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, userId, name, outputCount, pendingApprovals, createdAt, updatedAt]
+
+    CnCaseInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+      required: [name]
+
+    CnCaseUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+
+    CnOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        caseId:
+          type: integer
+        userId:
+          type: string
+        type:
+          type: string
+          enum: [clinical_note, prior_auth, appeal, summary]
+        status:
+          type: string
+          enum: [draft, approved, exported]
+        content:
+          type: string
+        aiModel:
+          type: ["string", "null"]
+        aiDisclosure:
+          type: string
+          description: Mandatory AI-assisted disclosure label
+        approvedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, caseId, userId, type, status, content, aiDisclosure, createdAt, updatedAt]
+
+    CnOutputInput:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [clinical_note, prior_auth, appeal, summary]
+        content:
+          type: string
+        aiModel:
+          type: string
+      required: [type, content]
+
+    CnOutputUpdate:
+      type: object
+      properties:
+        content:
+          type: string
+          minLength: 1
+
+    CnGenerateResult:
+      type: object
+      properties:
+        content:
+          type: string
+        outputType:
+          type: string
+          enum: [clinical_note, prior_auth, appeal, summary]
+        aiModel:
+          type: string
+        aiDisclosure:
+          type: string
+        uncertaintyFlags:
+          type: array
+          items:
+            type: string
+          description: Items the AI flagged as low-confidence or uncertain
+        generatedAt:
+          type: string
+      required: [content, outputType, aiModel, aiDisclosure, uncertaintyFlags, generatedAt]
+
+    CnClinicalNoteInput:
+      type: object
+      properties:
+        rawNotes:
+          type: string
+          description: Raw visit notes or transcript to structure into SOAP format
+          minLength: 10
+        patientRef:
+          type: string
+          description: Optional de-identified patient reference (no real PHI)
+        visitType:
+          type: string
+      required: [rawNotes]
+
+    CnPriorAuthInput:
+      type: object
+      properties:
+        procedureDescription:
+          type: string
+          description: Description of the procedure or treatment requiring authorization
+          minLength: 10
+        diagnosis:
+          type: string
+        clinicalJustification:
+          type: string
+        insurerName:
+          type: string
+        patientRef:
+          type: string
+      required: [procedureDescription, diagnosis]
+
+    CnAppealInput:
+      type: object
+      properties:
+        denialReason:
+          type: string
+          description: The insurer's stated reason for denial
+          minLength: 5
+        procedureDescription:
+          type: string
+        clinicalJustification:
+          type: string
+        additionalEvidence:
+          type: string
+        insurerName:
+          type: string
+        patientRef:
+          type: string
+      required: [denialReason, procedureDescription]
+
+    CnSummaryInput:
+      type: object
+      properties:
+        documentText:
+          type: string
+          description: Patient record, referral, or other document text to summarize
+          minLength: 20
+        documentType:
+          type: string
+          description: "e.g. referral, discharge summary, lab report"
+        patientRef:
+          type: string
+      required: [documentText]
+
+    CnRefineInput:
+      type: object
+      properties:
+        text:
+          type: string
+          description: The draft text to refine
+          minLength: 5
+        instruction:
+          type: string
+          description: "e.g. shorten, expand, reword more formally, clarify section 2"
+        outputType:
+          type: string
+          enum: [clinical_note, prior_auth, appeal, summary]
+      required: [text, instruction]
+
+    CnDashboard:
+      type: object
+      properties:
+        totalCases:
+          type: integer
+        totalOutputs:
+          type: integer
+        pendingApprovals:
+          type: integer
+        approvedThisMonth:
+          type: integer
+        usagePercent:
+          type: number
+          description: Percentage of monthly AI request cap used (0–100)
+        tier:
+          type: string
+          enum: [free, pro]
+        requestsUsed:
+          type: integer
+        requestsCap:
+          type: integer
+        recentOutputs:
+          type: array
+          items:
+            $ref: "#/components/schemas/CnOutput"
+        recentCases:
+          type: array
+          items:
+            $ref: "#/components/schemas/CnCase"
+      required: [totalCases, totalOutputs, pendingApprovals, approvedThisMonth, usagePercent, tier, requestsUsed, requestsCap, recentOutputs, recentCases]
+
+    CnUsage:
+      type: object
+      properties:
+        userId:
+          type: string
+        tier:
+          type: string
+          enum: [free, pro]
+        periodMonth:
+          type: string
+        requestsUsed:
+          type: integer
+        requestsCap:
+          type: integer
+        usagePercent:
+          type: number
+        resetDate:
+          type: string
+          description: First day of next month — when usage resets
+      required: [userId, tier, periodMonth, requestsUsed, requestsCap, usagePercent, resetDate]
+
+    CnAuditEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        caseId:
+          type: ["integer", "null"]
+        outputId:
+          type: ["integer", "null"]
+        action:
+          type: string
+          enum: [case_created, case_updated, case_deleted, output_generated, output_viewed, output_edited, output_approved, output_exported, output_deleted]
+        metadata:
+          type: object
+          additionalProperties: true
+          nullable: true
+        createdAt:
+          type: string
+      required: [id, userId, action, createdAt]
 
     HealthStatus:
       type: object

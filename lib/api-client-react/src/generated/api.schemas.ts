@@ -334,6 +334,243 @@ export interface CrmAuditEntry {
   createdAt: string;
 }
 
+export interface CnCase {
+  id: number;
+  userId: string;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  outputCount: number;
+  pendingApprovals: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CnCaseInput {
+  /** @minLength 1 */
+  name: string;
+  description?: string;
+}
+
+export interface CnCaseUpdate {
+  /** @minLength 1 */
+  name?: string;
+  description?: string;
+}
+
+export type CnOutputType = (typeof CnOutputType)[keyof typeof CnOutputType];
+
+export const CnOutputType = {
+  clinical_note: "clinical_note",
+  prior_auth: "prior_auth",
+  appeal: "appeal",
+  summary: "summary",
+} as const;
+
+export type CnOutputStatus =
+  (typeof CnOutputStatus)[keyof typeof CnOutputStatus];
+
+export const CnOutputStatus = {
+  draft: "draft",
+  approved: "approved",
+  exported: "exported",
+} as const;
+
+export interface CnOutput {
+  id: number;
+  caseId: number;
+  userId: string;
+  type: CnOutputType;
+  status: CnOutputStatus;
+  content: string;
+  /** @nullable */
+  aiModel?: string | null;
+  /** Mandatory AI-assisted disclosure label */
+  aiDisclosure: string;
+  /** @nullable */
+  approvedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CnOutputInputType =
+  (typeof CnOutputInputType)[keyof typeof CnOutputInputType];
+
+export const CnOutputInputType = {
+  clinical_note: "clinical_note",
+  prior_auth: "prior_auth",
+  appeal: "appeal",
+  summary: "summary",
+} as const;
+
+export interface CnOutputInput {
+  type: CnOutputInputType;
+  content: string;
+  aiModel?: string;
+}
+
+export interface CnOutputUpdate {
+  /** @minLength 1 */
+  content?: string;
+}
+
+export type CnGenerateResultOutputType =
+  (typeof CnGenerateResultOutputType)[keyof typeof CnGenerateResultOutputType];
+
+export const CnGenerateResultOutputType = {
+  clinical_note: "clinical_note",
+  prior_auth: "prior_auth",
+  appeal: "appeal",
+  summary: "summary",
+} as const;
+
+export interface CnGenerateResult {
+  content: string;
+  outputType: CnGenerateResultOutputType;
+  aiModel: string;
+  aiDisclosure: string;
+  /** Items the AI flagged as low-confidence or uncertain */
+  uncertaintyFlags: string[];
+  generatedAt: string;
+}
+
+export interface CnClinicalNoteInput {
+  /**
+   * Raw visit notes or transcript to structure into SOAP format
+   * @minLength 10
+   */
+  rawNotes: string;
+  /** Optional de-identified patient reference (no real PHI) */
+  patientRef?: string;
+  visitType?: string;
+}
+
+export interface CnPriorAuthInput {
+  /**
+   * Description of the procedure or treatment requiring authorization
+   * @minLength 10
+   */
+  procedureDescription: string;
+  diagnosis: string;
+  clinicalJustification?: string;
+  insurerName?: string;
+  patientRef?: string;
+}
+
+export interface CnAppealInput {
+  /**
+   * The insurer's stated reason for denial
+   * @minLength 5
+   */
+  denialReason: string;
+  procedureDescription: string;
+  clinicalJustification?: string;
+  additionalEvidence?: string;
+  insurerName?: string;
+  patientRef?: string;
+}
+
+export interface CnSummaryInput {
+  /**
+   * Patient record, referral, or other document text to summarize
+   * @minLength 20
+   */
+  documentText: string;
+  /** e.g. referral, discharge summary, lab report */
+  documentType?: string;
+  patientRef?: string;
+}
+
+export type CnRefineInputOutputType =
+  (typeof CnRefineInputOutputType)[keyof typeof CnRefineInputOutputType];
+
+export const CnRefineInputOutputType = {
+  clinical_note: "clinical_note",
+  prior_auth: "prior_auth",
+  appeal: "appeal",
+  summary: "summary",
+} as const;
+
+export interface CnRefineInput {
+  /**
+   * The draft text to refine
+   * @minLength 5
+   */
+  text: string;
+  /** e.g. shorten, expand, reword more formally, clarify section 2 */
+  instruction: string;
+  outputType?: CnRefineInputOutputType;
+}
+
+export type CnDashboardTier =
+  (typeof CnDashboardTier)[keyof typeof CnDashboardTier];
+
+export const CnDashboardTier = {
+  free: "free",
+  pro: "pro",
+} as const;
+
+export interface CnDashboard {
+  totalCases: number;
+  totalOutputs: number;
+  pendingApprovals: number;
+  approvedThisMonth: number;
+  /** Percentage of monthly AI request cap used (0–100) */
+  usagePercent: number;
+  tier: CnDashboardTier;
+  requestsUsed: number;
+  requestsCap: number;
+  recentOutputs: CnOutput[];
+  recentCases: CnCase[];
+}
+
+export type CnUsageTier = (typeof CnUsageTier)[keyof typeof CnUsageTier];
+
+export const CnUsageTier = {
+  free: "free",
+  pro: "pro",
+} as const;
+
+export interface CnUsage {
+  userId: string;
+  tier: CnUsageTier;
+  periodMonth: string;
+  requestsUsed: number;
+  requestsCap: number;
+  usagePercent: number;
+  /** First day of next month — when usage resets */
+  resetDate: string;
+}
+
+export type CnAuditEntryAction =
+  (typeof CnAuditEntryAction)[keyof typeof CnAuditEntryAction];
+
+export const CnAuditEntryAction = {
+  case_created: "case_created",
+  case_updated: "case_updated",
+  case_deleted: "case_deleted",
+  output_generated: "output_generated",
+  output_viewed: "output_viewed",
+  output_edited: "output_edited",
+  output_approved: "output_approved",
+  output_exported: "output_exported",
+  output_deleted: "output_deleted",
+} as const;
+
+export type CnAuditEntryMetadata = { [key: string]: unknown } | null;
+
+export interface CnAuditEntry {
+  id: number;
+  userId: string;
+  /** @nullable */
+  caseId?: number | null;
+  /** @nullable */
+  outputId?: number | null;
+  action: CnAuditEntryAction;
+  metadata?: CnAuditEntryMetadata;
+  createdAt: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -1190,4 +1427,9 @@ export type ListPhotosParams = {
 export type ListMeasurementsParams = {
   category?: string;
   itemType?: string;
+};
+
+export type ListCnAuditParams = {
+  caseId?: number;
+  limit?: number;
 };

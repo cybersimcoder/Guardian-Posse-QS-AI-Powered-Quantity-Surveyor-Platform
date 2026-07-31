@@ -1405,3 +1405,419 @@ export const MarssimAiAssistResponse = zod.object({
   recommendations: zod.array(zod.string()),
   suggestedValues: zod.record(zod.string(), zod.unknown()).nullish(),
 });
+
+/**
+ * @summary List all cases for the authenticated user
+ */
+export const ListCnCasesResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  outputCount: zod.number(),
+  pendingApprovals: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const ListCnCasesResponse = zod.array(ListCnCasesResponseItem);
+
+/**
+ * @summary Create a new case
+ */
+
+export const CreateCnCaseBody = zod.object({
+  name: zod.string().min(1),
+  description: zod.string().optional(),
+});
+
+/**
+ * @summary Get a case by ID
+ */
+export const GetCnCaseParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetCnCaseResponse = zod.object({
+  id: zod.number(),
+  userId: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  outputCount: zod.number(),
+  pendingApprovals: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Update a case
+ */
+export const UpdateCnCaseParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateCnCaseBody = zod.object({
+  name: zod.string().min(1).optional(),
+  description: zod.string().optional(),
+});
+
+export const UpdateCnCaseResponse = zod.object({
+  id: zod.number(),
+  userId: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  outputCount: zod.number(),
+  pendingApprovals: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Delete a case and all its outputs
+ */
+export const DeleteCnCaseParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List outputs for a case
+ */
+export const ListCnOutputsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListCnOutputsResponseItem = zod.object({
+  id: zod.number(),
+  caseId: zod.number(),
+  userId: zod.string(),
+  type: zod.enum(["clinical_note", "prior_auth", "appeal", "summary"]),
+  status: zod.enum(["draft", "approved", "exported"]),
+  content: zod.string(),
+  aiModel: zod.string().nullish(),
+  aiDisclosure: zod.string().describe("Mandatory AI-assisted disclosure label"),
+  approvedAt: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const ListCnOutputsResponse = zod.array(ListCnOutputsResponseItem);
+
+/**
+ * @summary Save a generated output to a case
+ */
+export const CreateCnOutputParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CreateCnOutputBody = zod.object({
+  type: zod.enum(["clinical_note", "prior_auth", "appeal", "summary"]),
+  content: zod.string(),
+  aiModel: zod.string().optional(),
+});
+
+/**
+ * @summary Get an output by ID
+ */
+export const GetCnOutputParams = zod.object({
+  id: zod.coerce.number(),
+  outputId: zod.coerce.number(),
+});
+
+export const GetCnOutputResponse = zod.object({
+  id: zod.number(),
+  caseId: zod.number(),
+  userId: zod.string(),
+  type: zod.enum(["clinical_note", "prior_auth", "appeal", "summary"]),
+  status: zod.enum(["draft", "approved", "exported"]),
+  content: zod.string(),
+  aiModel: zod.string().nullish(),
+  aiDisclosure: zod.string().describe("Mandatory AI-assisted disclosure label"),
+  approvedAt: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Edit the content of a draft output
+ */
+export const UpdateCnOutputParams = zod.object({
+  id: zod.coerce.number(),
+  outputId: zod.coerce.number(),
+});
+
+export const UpdateCnOutputBody = zod.object({
+  content: zod.string().min(1).optional(),
+});
+
+export const UpdateCnOutputResponse = zod.object({
+  id: zod.number(),
+  caseId: zod.number(),
+  userId: zod.string(),
+  type: zod.enum(["clinical_note", "prior_auth", "appeal", "summary"]),
+  status: zod.enum(["draft", "approved", "exported"]),
+  content: zod.string(),
+  aiModel: zod.string().nullish(),
+  aiDisclosure: zod.string().describe("Mandatory AI-assisted disclosure label"),
+  approvedAt: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Delete an output
+ */
+export const DeleteCnOutputParams = zod.object({
+  id: zod.coerce.number(),
+  outputId: zod.coerce.number(),
+});
+
+/**
+ * @summary Approve an output — required before export
+ */
+export const ApproveCnOutputParams = zod.object({
+  id: zod.coerce.number(),
+  outputId: zod.coerce.number(),
+});
+
+export const ApproveCnOutputResponse = zod.object({
+  id: zod.number(),
+  caseId: zod.number(),
+  userId: zod.string(),
+  type: zod.enum(["clinical_note", "prior_auth", "appeal", "summary"]),
+  status: zod.enum(["draft", "approved", "exported"]),
+  content: zod.string(),
+  aiModel: zod.string().nullish(),
+  aiDisclosure: zod.string().describe("Mandatory AI-assisted disclosure label"),
+  approvedAt: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Generate a structured SOAP clinical note from raw visit notes
+ */
+export const generateCnClinicalNoteBodyRawNotesMin = 10;
+
+export const GenerateCnClinicalNoteBody = zod.object({
+  rawNotes: zod
+    .string()
+    .min(generateCnClinicalNoteBodyRawNotesMin)
+    .describe("Raw visit notes or transcript to structure into SOAP format"),
+  patientRef: zod
+    .string()
+    .optional()
+    .describe("Optional de-identified patient reference (no real PHI)"),
+  visitType: zod.string().optional(),
+});
+
+export const GenerateCnClinicalNoteResponse = zod.object({
+  content: zod.string(),
+  outputType: zod.enum(["clinical_note", "prior_auth", "appeal", "summary"]),
+  aiModel: zod.string(),
+  aiDisclosure: zod.string(),
+  uncertaintyFlags: zod
+    .array(zod.string())
+    .describe("Items the AI flagged as low-confidence or uncertain"),
+  generatedAt: zod.string(),
+});
+
+/**
+ * @summary Generate a prior authorization request from case details
+ */
+export const generateCnPriorAuthBodyProcedureDescriptionMin = 10;
+
+export const GenerateCnPriorAuthBody = zod.object({
+  procedureDescription: zod
+    .string()
+    .min(generateCnPriorAuthBodyProcedureDescriptionMin)
+    .describe(
+      "Description of the procedure or treatment requiring authorization",
+    ),
+  diagnosis: zod.string(),
+  clinicalJustification: zod.string().optional(),
+  insurerName: zod.string().optional(),
+  patientRef: zod.string().optional(),
+});
+
+export const GenerateCnPriorAuthResponse = zod.object({
+  content: zod.string(),
+  outputType: zod.enum(["clinical_note", "prior_auth", "appeal", "summary"]),
+  aiModel: zod.string(),
+  aiDisclosure: zod.string(),
+  uncertaintyFlags: zod
+    .array(zod.string())
+    .describe("Items the AI flagged as low-confidence or uncertain"),
+  generatedAt: zod.string(),
+});
+
+/**
+ * @summary Generate a denial appeal letter
+ */
+export const generateCnAppealBodyDenialReasonMin = 5;
+
+export const GenerateCnAppealBody = zod.object({
+  denialReason: zod
+    .string()
+    .min(generateCnAppealBodyDenialReasonMin)
+    .describe("The insurer's stated reason for denial"),
+  procedureDescription: zod.string(),
+  clinicalJustification: zod.string().optional(),
+  additionalEvidence: zod.string().optional(),
+  insurerName: zod.string().optional(),
+  patientRef: zod.string().optional(),
+});
+
+export const GenerateCnAppealResponse = zod.object({
+  content: zod.string(),
+  outputType: zod.enum(["clinical_note", "prior_auth", "appeal", "summary"]),
+  aiModel: zod.string(),
+  aiDisclosure: zod.string(),
+  uncertaintyFlags: zod
+    .array(zod.string())
+    .describe("Items the AI flagged as low-confidence or uncertain"),
+  generatedAt: zod.string(),
+});
+
+/**
+ * @summary Summarize a patient document or referral
+ */
+export const generateCnSummaryBodyDocumentTextMin = 20;
+
+export const GenerateCnSummaryBody = zod.object({
+  documentText: zod
+    .string()
+    .min(generateCnSummaryBodyDocumentTextMin)
+    .describe("Patient record, referral, or other document text to summarize"),
+  documentType: zod
+    .string()
+    .optional()
+    .describe("e.g. referral, discharge summary, lab report"),
+  patientRef: zod.string().optional(),
+});
+
+export const GenerateCnSummaryResponse = zod.object({
+  content: zod.string(),
+  outputType: zod.enum(["clinical_note", "prior_auth", "appeal", "summary"]),
+  aiModel: zod.string(),
+  aiDisclosure: zod.string(),
+  uncertaintyFlags: zod
+    .array(zod.string())
+    .describe("Items the AI flagged as low-confidence or uncertain"),
+  generatedAt: zod.string(),
+});
+
+/**
+ * @summary Refine, reword, shorten, or expand any draft text
+ */
+export const generateCnRefineBodyTextMin = 5;
+
+export const GenerateCnRefineBody = zod.object({
+  text: zod
+    .string()
+    .min(generateCnRefineBodyTextMin)
+    .describe("The draft text to refine"),
+  instruction: zod
+    .string()
+    .describe("e.g. shorten, expand, reword more formally, clarify section 2"),
+  outputType: zod
+    .enum(["clinical_note", "prior_auth", "appeal", "summary"])
+    .optional(),
+});
+
+export const GenerateCnRefineResponse = zod.object({
+  content: zod.string(),
+  outputType: zod.enum(["clinical_note", "prior_auth", "appeal", "summary"]),
+  aiModel: zod.string(),
+  aiDisclosure: zod.string(),
+  uncertaintyFlags: zod
+    .array(zod.string())
+    .describe("Items the AI flagged as low-confidence or uncertain"),
+  generatedAt: zod.string(),
+});
+
+/**
+ * @summary Dashboard summary — case count, pending approvals, recent outputs, usage
+ */
+export const GetCnDashboardResponse = zod.object({
+  totalCases: zod.number(),
+  totalOutputs: zod.number(),
+  pendingApprovals: zod.number(),
+  approvedThisMonth: zod.number(),
+  usagePercent: zod
+    .number()
+    .describe("Percentage of monthly AI request cap used (0–100)"),
+  tier: zod.enum(["free", "pro"]),
+  requestsUsed: zod.number(),
+  requestsCap: zod.number(),
+  recentOutputs: zod.array(
+    zod.object({
+      id: zod.number(),
+      caseId: zod.number(),
+      userId: zod.string(),
+      type: zod.enum(["clinical_note", "prior_auth", "appeal", "summary"]),
+      status: zod.enum(["draft", "approved", "exported"]),
+      content: zod.string(),
+      aiModel: zod.string().nullish(),
+      aiDisclosure: zod
+        .string()
+        .describe("Mandatory AI-assisted disclosure label"),
+      approvedAt: zod.string().nullish(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    }),
+  ),
+  recentCases: zod.array(
+    zod.object({
+      id: zod.number(),
+      userId: zod.string(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      outputCount: zod.number(),
+      pendingApprovals: zod.number(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    }),
+  ),
+});
+
+/**
+ * @summary Get current user usage stats and tier
+ */
+export const GetCnUsageResponse = zod.object({
+  userId: zod.string(),
+  tier: zod.enum(["free", "pro"]),
+  periodMonth: zod.string(),
+  requestsUsed: zod.number(),
+  requestsCap: zod.number(),
+  usagePercent: zod.number(),
+  resetDate: zod
+    .string()
+    .describe("First day of next month — when usage resets"),
+});
+
+/**
+ * @summary Get immutable audit log for the current user
+ */
+export const ListCnAuditQueryParams = zod.object({
+  caseId: zod.coerce.number().optional(),
+  limit: zod.coerce.number().optional(),
+});
+
+export const ListCnAuditResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.string(),
+  caseId: zod.number().nullish(),
+  outputId: zod.number().nullish(),
+  action: zod.enum([
+    "case_created",
+    "case_updated",
+    "case_deleted",
+    "output_generated",
+    "output_viewed",
+    "output_edited",
+    "output_approved",
+    "output_exported",
+    "output_deleted",
+  ]),
+  metadata: zod.record(zod.string(), zod.unknown()).nullish(),
+  createdAt: zod.string(),
+});
+export const ListCnAuditResponse = zod.array(ListCnAuditResponseItem);
