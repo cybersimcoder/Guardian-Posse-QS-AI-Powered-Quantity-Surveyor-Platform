@@ -171,6 +171,7 @@ import WorkstationMesh from "@/pages/WorkstationMesh";
 import EmergencyManagement from "@/pages/EmergencyManagement";
 import FinancialInfrastructure from "@/pages/FinancialInfrastructure";
 import SovereignSiteComposer from "@/pages/SovereignSiteComposer";
+import SscAccessAdmin from "@/pages/SscAccessAdmin";
 import QuadradisicCompute from "@/pages/QuadradisicCompute";
 import GpFriends from "@/pages/GpFriends";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
@@ -614,6 +615,7 @@ function GatedRouter() {
             <Route path="/emergency-management" component={EmergencyManagement} />
             <Route path="/financial-infrastructure" component={FinancialInfrastructure} />
             <Route path="/sovereign-site-composer" component={SovereignSiteComposer} />
+            <Route path="/ssc-access-admin" component={SscAccessAdmin} />
             <Route path="/quadradisic-compute" component={QuadradisicCompute} />
             <Route path="/gp-friends" component={GpFriends} />
             <Route path="/site-command-center" component={SiteCommandCenter} />
