@@ -554,9 +554,10 @@ output25=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP24" 2>&1)
 [ "$ec25" -ne 0 ] && fail "Guard failed after CSS-in-JS scratch removed (exit $ec25):\n$output25"
 pass "Guard correctly returned exit code 0 on clean atombeam-grid src (post CSS-in-JS test)."
 
+
 # ── Test 26: violation in kojie-tools src dir ─────────────────────────────────
 echo ""
-echo "── Test 26: inject rendered 'AtomBeam' in kojie-tools src, expect exit 1 ────────────────"
+echo "── Test 26: inject rendered 'AtomBeam' in kojie-tools src, expect exit 1 ─────────────────"
 
 TMP26=$(mktemp -d)
 trap "rm -rf '$TMP26'" EXIT
@@ -564,7 +565,7 @@ inject_violation "$TMP26" "App.tsx"
 
 output26=$(run_guard_with_override _BRAND_GUARD_KOJIE_TOOLS_SRC "$TMP26" 2>&1) && ec26=$? || ec26=$?
 
-[ "$ec26" -ne 1 ] && fail "Expected exit code 1, got $ec26. Guard did not detect violation in kojie-tools."
+[ "$ec26" -ne 1 ] && fail "Expected exit code 1, got $ec26. Guard did not detect violation in kojie-tools src."
 echo "$output26" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
 echo "$output26" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
 pass "Guard correctly detected violation in kojie-tools src."
@@ -592,7 +593,7 @@ inject_violation "$TMP28/components" "Scout.tsx"
 
 output28=$(run_guard_with_override _BRAND_GUARD_KOJIE_SCOUT_SRC "$TMP28" 2>&1) && ec28=$? || ec28=$?
 
-[ "$ec28" -ne 1 ] && fail "Expected exit code 1, got $ec28. Guard did not detect violation in kojie-talent-scout."
+[ "$ec28" -ne 1 ] && fail "Expected exit code 1, got $ec28. Guard did not detect violation in kojie-talent-scout src."
 echo "$output28" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
 echo "$output28" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
 pass "Guard correctly detected violation in kojie-talent-scout src."
