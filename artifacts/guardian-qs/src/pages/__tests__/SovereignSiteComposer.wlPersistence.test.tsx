@@ -162,3 +162,88 @@ describe("SovereignSiteComposer — white-label field persistence", () => {
     expect(getDomainInput().value).toBe("yourorg.com");
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Find the compute-tier toggle button. */
+function getComputeTierToggle() {
+  return screen.getByTestId("compute-tier-toggle") as HTMLButtonElement;
+}
+
+describe("SovereignSiteComposer — compute-tier toggle persistence", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    sessionStorage.clear();
+  });
+
+  /**
+   * Select the first profile card so the profile detail panel (which contains
+   * the compute-tier toggle) becomes visible.
+   */
+  async function selectFirstProfile() {
+    // The profile cards are plain <button> elements whose accessible name
+    // starts with the profile label.  "Nuclear Operations" is first in PROFILES.
+    const profileBtn = screen.getByRole("button", { name: /Nuclear Operations/i });
+    await act(async () => {
+      fireEvent.click(profileBtn);
+    });
+  }
+
+  it("writes ssc_computeTier='1' to sessionStorage when the toggle is activated", async () => {
+    render(<SovereignSiteComposer />);
+
+    // The toggle lives inside the profile-detail panel; select a profile first.
+    await selectFirstProfile();
+
+    // Default: inactive → ssc_computeTier should be "0" or absent.
+    expect(sessionStorage.getItem("ssc_computeTier")).not.toBe("1");
+
+    await act(async () => {
+      fireEvent.click(getComputeTierToggle());
+    });
+
+    expect(sessionStorage.getItem("ssc_computeTier")).toBe("1");
+  });
+
+  it("restores the activated compute-tier toggle after an unmount/remount cycle", async () => {
+    // ── First mount: select a profile, then activate the compute tier ─────
+    const { unmount } = render(<SovereignSiteComposer />);
+
+    await selectFirstProfile();
+
+    await act(async () => {
+      fireEvent.click(getComputeTierToggle());
+    });
+
+    // Confirm both values were written before we navigate away.
+    expect(sessionStorage.getItem("ssc_computeTier")).toBe("1");
+    expect(sessionStorage.getItem("ssc_activeId")).toBe("nuclear");
+
+    // ── Navigate away ─────────────────────────────────────────────────────
+    unmount();
+
+    // ── Navigate back ─────────────────────────────────────────────────────
+    // sessionStorage already holds ssc_activeId="nuclear" and
+    // ssc_computeTier="1", so both lazy initialisers restore them.
+    render(<SovereignSiteComposer />);
+
+    // The profile detail panel is visible again (activeId restored) and the
+    // toggle must reflect the activated state.
+    expect(getComputeTierToggle().textContent).toContain("QGXGF-CR ACTIVE");
+  });
+
+  it("keeps the compute-tier toggle inactive when sessionStorage is empty (fresh visit)", async () => {
+    // sessionStorage is clear (beforeEach cleared it).
+    render(<SovereignSiteComposer />);
+
+    // Select a profile so the toggle is rendered.
+    await selectFirstProfile();
+
+    // Default inactive state shows the enable label.
+    expect(getComputeTierToggle().textContent).toContain("Enable QGXGF-CR");
+  });
+});
