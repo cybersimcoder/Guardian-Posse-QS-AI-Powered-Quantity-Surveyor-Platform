@@ -36,6 +36,15 @@ VLA_COMPONENTS_DIR="${_BRAND_GUARD_VLA_COMPONENTS_DIR:-artifacts/verified-legal-
 KOJIE_TOOLS_SRC="${_BRAND_GUARD_KOJIE_TOOLS_SRC:-artifacts/kojie-tools/src}"
 KOJIE_SCOUT_SRC="${_BRAND_GUARD_KOJIE_SCOUT_SRC:-artifacts/kojie-talent-scout/src}"
 
+# Warn (but do not fail) when a configured scan directory does not exist.
+# A missing directory could indicate a misconfigured override or a fresh checkout
+# where a subdirectory has not been created yet.
+for _dir in "$ATOMBEAM_GRID_SRC" "$GUARDIAN_QS_SRC" "$GUARDIAN_CRM_SRC" "$VERIFIED_LEGAL_AI_SRC" "$VLA_COMPONENTS_DIR" "$KOJIE_TOOLS_SRC" "$KOJIE_SCOUT_SRC"; do
+  if [ ! -d "$_dir" ]; then
+    echo "⚠️  brand-guard warning: scan directory does not exist and will be skipped: $_dir" >&2
+  fi
+done
+
 # Collect all .tsx/.ts files to scan — fully recursive across all artifact src trees.
 # VLA_COMPONENTS_DIR is included separately so _BRAND_GUARD_VLA_COMPONENTS_DIR can be
 # overridden in isolation (e.g. to test just a components/ subtree without touching VLA_SRC).

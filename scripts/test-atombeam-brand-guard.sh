@@ -638,5 +638,31 @@ output31=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP30" 2>&1) && ec31=$
 [ "$ec31" -ne 0 ] && fail "Guard failed after top-level GQS scratch removed (exit $ec31)."
 pass "Guard correctly returned exit code 0 on clean GQS src (post top-level file test)."
 
+# ── Test 32: missing VLA_COMPONENTS_DIR emits a warning but does NOT fail ───────
+# When _BRAND_GUARD_VLA_COMPONENTS_DIR points at a path that does not exist the
+# guard must emit a warning line to stderr and still exit 0 (no violation found).
+echo ""
+echo "── Test 32: nonexistent _BRAND_GUARD_VLA_COMPONENTS_DIR — expect warning on stderr, exit 0 ─"
+
+NONEXISTENT_DIR="/tmp/__brand_guard_nonexistent_$(date +%s)__"
+
+# Capture stdout and stderr separately so we can check the warning independently.
+TMP32_OUT=$(mktemp)
+TMP32_ERR=$(mktemp)
+trap "rm -f '$TMP32_OUT' '$TMP32_ERR'" EXIT
+
+env \
+  _BRAND_GUARD_ATOMBEAM_GRID_SRC="$(mktemp -d)" \
+  _BRAND_GUARD_GQS_SRC="$(mktemp -d)" \
+  _BRAND_GUARD_CRM_SRC="$(mktemp -d)" \
+  _BRAND_GUARD_VLA_SRC="$(mktemp -d)" \
+  _BRAND_GUARD_VLA_COMPONENTS_DIR="$NONEXISTENT_DIR" \
+  bash "$GUARD" >"$TMP32_OUT" 2>"$TMP32_ERR" && ec32=$? || ec32=$?
+
+[ "$ec32" -ne 0 ] && fail "Guard exited $ec32 for a missing directory — expected exit 0 (warn-only)."
+grep -q "brand-guard warning" "$TMP32_ERR" || fail "Expected a 'brand-guard warning' line on stderr for the missing directory."
+grep -q "$NONEXISTENT_DIR" "$TMP32_ERR"    || fail "Warning line should include the missing directory path."
+pass "Guard correctly emitted a warning for the nonexistent _BRAND_GUARD_VLA_COMPONENTS_DIR and exited 0."
+
 echo ""
 echo "✅  All brand-guard regression tests passed."
