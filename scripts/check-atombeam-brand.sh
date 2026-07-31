@@ -27,6 +27,7 @@
 #   _BRAND_GUARD_VLA_COMPONENTS_DIR — replaces artifacts/verified-legal-ai/src/components
 #   _BRAND_GUARD_KOJIE_TOOLS_SRC    — replaces artifacts/kojie-tools/src
 #   _BRAND_GUARD_KOJIE_SCOUT_SRC    — replaces artifacts/kojie-talent-scout/src
+#   _BRAND_GUARD_AGE_SRC            — replaces artifacts/ai-governance-evidence/src
 
 ATOMBEAM_GRID_SRC="${_BRAND_GUARD_ATOMBEAM_GRID_SRC:-artifacts/atombeam-grid/src}"
 GUARDIAN_QS_SRC="${_BRAND_GUARD_GQS_SRC:-artifacts/guardian-qs/src}"
@@ -35,6 +36,7 @@ VERIFIED_LEGAL_AI_SRC="${_BRAND_GUARD_VLA_SRC:-artifacts/verified-legal-ai/src}"
 VLA_COMPONENTS_DIR="${_BRAND_GUARD_VLA_COMPONENTS_DIR:-artifacts/verified-legal-ai/src/components}"
 KOJIE_TOOLS_SRC="${_BRAND_GUARD_KOJIE_TOOLS_SRC:-artifacts/kojie-tools/src}"
 KOJIE_SCOUT_SRC="${_BRAND_GUARD_KOJIE_SCOUT_SRC:-artifacts/kojie-talent-scout/src}"
+AI_GOVERNANCE_EVIDENCE_SRC="${_BRAND_GUARD_AGE_SRC:-artifacts/ai-governance-evidence/src}"
 
 # Warn (but do not fail) when a configured scan directory does not exist.
 # A missing directory could indicate a misconfigured override or a fresh checkout
@@ -56,6 +58,7 @@ ALL_FILES=$(find \
     "$VLA_COMPONENTS_DIR" \
     "$KOJIE_TOOLS_SRC" \
     "$KOJIE_SCOUT_SRC" \
+    "$AI_GOVERNANCE_EVIDENCE_SRC" \
     \( -name "*.tsx" -o -name "*.ts" \) 2>/dev/null | sort -u | grep -v '^$')
 
 if [ -z "$ALL_FILES" ]; then
@@ -136,8 +139,8 @@ fi
 echo ""
 echo "❌  BRAND GUARD FAILED: 'AtomBeam' found in rendered (non-comment) context"
 echo "    in atombeam-grid/src/, guardian-qs/src/, guardian-crm/src/,"
-echo "    verified-legal-ai/src/, kojie-tools/src/, or"
-echo "    kojie-talent-scout/src/ (all subdirectories)"
+echo "    verified-legal-ai/src/, kojie-tools/src/, kojie-talent-scout/src/, or"
+echo "    ai-governance-evidence/src/ (all subdirectories)"
 echo ""
 echo "    Brand-split rule: 'AtomBeam' must not appear as user-visible copy in"
 echo "    the Guardian Posse Grid UI or Guardian QS sidebar/hub copy."

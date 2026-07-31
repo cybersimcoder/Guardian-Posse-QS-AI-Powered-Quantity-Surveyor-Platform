@@ -45,6 +45,7 @@ run_guard_with_override() {
     _BRAND_GUARD_VLA_COMPONENTS_DIR="$empty_dir" \
     _BRAND_GUARD_KOJIE_TOOLS_SRC="$empty_dir" \
     _BRAND_GUARD_KOJIE_SCOUT_SRC="$empty_dir" \
+    _BRAND_GUARD_AGE_SRC="$empty_dir" \
     "$var_name"="$target_dir" \
     bash "$GUARD"
 }
@@ -663,6 +664,33 @@ env \
 grep -q "brand-guard warning" "$TMP32_ERR" || fail "Expected a 'brand-guard warning' line on stderr for the missing directory."
 grep -q "$NONEXISTENT_DIR" "$TMP32_ERR"    || fail "Warning line should include the missing directory path."
 pass "Guard correctly emitted a warning for the nonexistent _BRAND_GUARD_VLA_COMPONENTS_DIR and exited 0."
+
+# ── Test 33: violation in ai-governance-evidence src dir ──────────────────────
+echo ""
+echo "── Test 33: inject rendered 'AtomBeam' in ai-governance-evidence src, expect exit 1 ───────"
+
+TMP33=$(mktemp -d)
+trap "rm -rf '$TMP33'" EXIT
+inject_violation "$TMP33" "App.tsx"
+
+output33=$(run_guard_with_override _BRAND_GUARD_AGE_SRC "$TMP33" 2>&1) && ec33=$? || ec33=$?
+
+[ "$ec33" -ne 1 ] && fail "Expected exit code 1, got $ec33. Guard did not detect violation in ai-governance-evidence."
+echo "$output33" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output33" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected violation in ai-governance-evidence src."
+
+# ── Test 34: guard passes once ai-governance-evidence scratch is removed ───────
+echo ""
+echo "── Test 34: after removing the violation, guard must pass ───────────────────────────────"
+
+rm -rf "$TMP33"
+mkdir -p "$TMP33"
+
+output34=$(run_guard_with_override _BRAND_GUARD_AGE_SRC "$TMP33" 2>&1) && ec34=$? || ec34=$?
+
+[ "$ec34" -ne 0 ] && fail "Guard failed after ai-governance-evidence scratch removed (exit $ec34)."
+pass "Guard correctly returned exit code 0 on clean ai-governance-evidence src."
 
 echo ""
 echo "✅  All brand-guard regression tests passed."
