@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import {
   Mail, FileText, Phone, MessageSquare, Bell, CheckCircle2,
   Loader2, ChevronDown, ChevronUp, Calendar, Filter,
-  Download, Users, Clock, AlertCircle,
+  Download, Users, Clock, AlertCircle, Archive,
 } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -48,7 +48,8 @@ const TYPE_META: Record<string, { label: string; icon: React.ElementType; color:
   email:           { label: "Email Record",              icon: Mail,          color: "text-primary" },
   call:            { label: "Call Record",               icon: Phone,         color: "text-orange-400" },
   memo:            { label: "Internal Memo",             icon: MessageSquare, color: "text-muted-foreground" },
-  meeting_minutes: { label: "Meeting Minutes",           icon: Users,         color: "text-teal-400" },
+  meeting_minutes:          { label: "Meeting Minutes",          icon: Users,   color: "text-teal-400" },
+  meeting_minutes_archived: { label: "Minutes (Archived)",       icon: Archive, color: "text-muted-foreground" },
 };
 
 function fmt(iso: string) { return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }); }
@@ -71,13 +72,20 @@ function CommCard({ comm, onAcknowledge }: { comm: Communication; onAcknowledge:
   }
 
   return (
-    <div className={`border bg-card/20 ${comm.acknowledgedAt ? "border-border/30" : "border-border/60"}`}>
+    <div className={`border bg-card/20 ${comm.commType === "meeting_minutes_archived" ? "border-border/20 opacity-70" : comm.acknowledgedAt ? "border-border/30" : "border-border/60"}`}>
       <div className="flex items-start gap-3 p-4">
         <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${meta.color}`} />
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div>
-              <div className="font-medium text-sm">{comm.subject}</div>
+              <div className="font-medium text-sm flex items-center gap-2">
+                {comm.subject}
+                {comm.commType === "meeting_minutes_archived" && (
+                  <span className="text-[9px] font-mono px-1.5 py-0.5 border border-border/40 text-muted-foreground bg-muted/20 tracking-wider">
+                    ARCHIVED
+                  </span>
+                )}
+              </div>
               <div className="text-[10px] font-mono text-muted-foreground mt-0.5 space-x-2">
                 <span className={meta.color}>{meta.label}</span>
                 <span>·</span>
@@ -165,6 +173,7 @@ export default function CommunicationHub() {
   const [filterType, setFilterType] = useState("all");
   const [filterDir, setFilterDir] = useState("all");
   const [search, setSearch] = useState("");
+  const [showArchived, setShowArchived] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -177,7 +186,10 @@ export default function CommunicationHub() {
 
   useEffect(() => { load(); }, []);
 
+  const archivedCount = comms.filter(c => c.commType === "meeting_minutes_archived").length;
+
   const filtered = comms.filter(c => {
+    if (!showArchived && c.commType === "meeting_minutes_archived") return false;
     if (filterType !== "all" && c.commType !== filterType) return false;
     if (filterDir !== "all" && c.direction !== filterDir) return false;
     if (search && !c.subject.toLowerCase().includes(search.toLowerCase()) &&
@@ -250,8 +262,19 @@ export default function CommunicationHub() {
           <option value="outbound">Outbound</option>
           <option value="inbound">Inbound</option>
         </select>
+        <button
+          onClick={() => setShowArchived(v => !v)}
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 border text-xs font-mono transition-colors ${
+            showArchived
+              ? "border-teal-500/60 text-teal-400 bg-teal-500/10"
+              : "border-border/50 text-muted-foreground hover:border-border hover:text-foreground"
+          }`}
+        >
+          <Archive className="w-3 h-3" />
+          {showArchived ? "HIDE ARCHIVED" : `SHOW ARCHIVED${archivedCount > 0 ? ` (${archivedCount})` : ""}`}
+        </button>
         <span className="text-[10px] font-mono text-muted-foreground ml-auto">
-          {filtered.length} of {comms.length} records
+          {filtered.length} of {showArchived ? comms.length : comms.length - archivedCount} records
         </span>
       </div>
 

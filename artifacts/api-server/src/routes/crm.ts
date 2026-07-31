@@ -1344,10 +1344,11 @@ crmRouter.post("/meetings/:id/generate-minutes", async (req, res) => {
       });
     }
 
-    // If regenerating, delete all previous minutes for this meeting
+    // If regenerating, archive all previous minutes for this meeting instead of deleting them
     if (force && existingComms.length > 0) {
       await db
-        .delete(crmCommunications)
+        .update(crmCommunications)
+        .set({ commType: "meeting_minutes_archived" })
         .where(
           and(
             eq(crmCommunications.commType, "meeting_minutes"),
