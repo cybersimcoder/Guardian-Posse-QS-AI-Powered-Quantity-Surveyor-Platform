@@ -85,6 +85,89 @@ type StatusResult = {
   receipt?: { type: string; hmac: string; ts: string };
 };
 
+// ── ARCS cert types ────────────────────────────────────────────────────────────
+type ArcsCertData = {
+  node: string;
+  existingCert: "found" | "none";
+  /** ISO timestamp from the stored cert file — use this for freshness checks, not `ts` */
+  certIssuedAt: string | null;
+  status: string;
+  ts: string;  // response generation time only — not the cert issuance time
+  tag: string;
+};
+
+type ArcsScoreData = {
+  score: number;
+  threshold: number;
+  pass: boolean;
+  source: string;
+  ts: string;
+};
+
+// CERTIFIED    = score.pass AND cert file found AND certIssuedAt < 24 h ago
+// STALE        = score.pass AND cert file found BUT certIssuedAt missing/invalid/≥ 24 h
+// UNCERTIFIED  = no cert file OR score below threshold
+//
+// NOTE: We deliberately use `cert.certIssuedAt` (the timestamp written into the
+// stored cert file by the Pi installer) — NOT `cert.ts` (the response generation
+// time, which is always "now").  Using `cert.ts` would make every cert look fresh.
+function deriveArcsBadge(
+  cert: ArcsCertData | null,
+  score: ArcsScoreData | null,
+): "CERTIFIED" | "STALE" | "UNCERTIFIED" {
+  if (!cert || !score) return "UNCERTIFIED";
+  if (!score.pass) return "UNCERTIFIED";
+  if (cert.existingCert !== "found") return "UNCERTIFIED";
+  // No issuance timestamp stored → treat as stale (safer than assuming fresh)
+  if (!cert.certIssuedAt) return "STALE";
+  try {
+    const issuedAt = new Date(cert.certIssuedAt).getTime();
+    if (isNaN(issuedAt)) return "STALE";
+    if (Date.now() - issuedAt > 24 * 60 * 60 * 1000) return "STALE";
+  } catch { return "STALE"; }
+  return "CERTIFIED";
+}
+
+function ArcsBadge({
+  cert,
+  score,
+}: {
+  cert: ArcsCertData | null;
+  score: ArcsScoreData | null;
+}) {
+  const badge = deriveArcsBadge(cert, score);
+
+  const styles = {
+    CERTIFIED:   { bg: "bg-emerald-900/50 border-emerald-600/50", text: "text-emerald-300", dot: "bg-emerald-400", icon: "✓" },
+    STALE:       { bg: "bg-amber-900/40 border-amber-600/50",   text: "text-amber-300",   dot: "bg-amber-400",   icon: "⚠" },
+    UNCERTIFIED: { bg: "bg-rose-900/40 border-rose-700/50",     text: "text-rose-300",    dot: "bg-rose-500",    icon: "✕" },
+  };
+  const s = styles[badge];
+
+  const scoreVal = score?.score ?? null;
+  const ts = cert?.ts ?? score?.ts ?? null;
+  const timeStr = ts
+    ? new Date(ts).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+    : null;
+
+  return (
+    <div className={`rounded-lg border ${s.bg} px-3 py-2 flex items-center gap-2.5 text-xs`}>
+      <span className={`w-2 h-2 rounded-full flex-shrink-0 ${s.dot}`} />
+      <span className={`font-bold font-mono tracking-wide ${s.text}`}>
+        {s.icon} ARCS {badge}
+      </span>
+      {scoreVal !== null && (
+        <span className="text-slate-400 font-mono">
+          · Score {scoreVal}/{score?.threshold ?? 75}
+        </span>
+      )}
+      {timeStr && (
+        <span className="text-slate-500 ml-auto truncate hidden sm:block">{timeStr}</span>
+      )}
+    </div>
+  );
+}
+
 // ── Mesh topology types ────────────────────────────────────────────────────────
 type MeshPeer = {
   node_id: string; label: string; crta_identity: string;
@@ -225,9 +308,11 @@ interface DeployCardProps {
   trainingPack?: string;
   color: "red" | "blue" | "violet" | "orange" | "teal" | "rose" | "sky" | "green";
   icon: React.ComponentType<{ className?: string }>;
+  arcsCert?: ArcsCertData | null;
+  arcsScore?: ArcsScoreData | null;
 }
 
-function DeployCard({ target, label, description, family, gpRange, useCase, regulations, trainingPack, color, icon: Icon }: DeployCardProps) {
+function DeployCard({ target, label, description, family, gpRange, useCase, regulations, trainingPack, color, icon: Icon, arcsCert, arcsScore }: DeployCardProps) {
   const scriptUrl = `${API}/api/kojie/pi/script?target=${target}`;
   const curlCmd   = `curl -fsSL "${scriptUrl}" | bash`;
   const packUrl   = trainingPack ? `${API}/api/kojie/training-pack/${trainingPack}` : null;
@@ -273,6 +358,11 @@ function DeployCard({ target, label, description, family, gpRange, useCase, regu
           <span key={r} className="px-2 py-0.5 rounded-full bg-slate-800/60 border border-slate-700/40 text-xs font-mono text-slate-400">{r}</span>
         ))}
       </div>
+
+      {/* ARCS cert status badge */}
+      {(arcsCert !== undefined || arcsScore !== undefined) && (
+        <ArcsBadge cert={arcsCert ?? null} score={arcsScore ?? null} />
+      )}
 
       {/* Install command */}
       <div className="rounded-lg bg-slate-900/80 border border-slate-700/50 p-3">
@@ -392,6 +482,9 @@ export default function KojieHub() {
   const [mesh, setMesh] = useState<MeshTopology | null>(null);
   const [meshLoading, setMeshLoading] = useState(false);
 
+  const [arcsCert, setArcsCert] = useState<ArcsCertData | null>(null);
+  const [arcsScore, setArcsScore] = useState<ArcsScoreData | null>(null);
+
   const [notifyState, setNotifyState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [notifyMsg, setNotifyMsg] = useState("");
 
@@ -413,9 +506,22 @@ export default function KojieHub() {
     } catch { /* silent */ } finally { setMeshLoading(false); }
   }, []);
 
+  const loadArcsCert = useCallback(async () => {
+    try {
+      const [certRes, scoreRes] = await Promise.all([
+        fetch(`${API}/api/arc/node-cert`),
+        fetch(`${API}/api/arc/score`),
+      ]);
+      const certData = await certRes.json();
+      const scoreData = await scoreRes.json();
+      if (certData?.ok) setArcsCert(certData as ArcsCertData);
+      if (scoreData?.ok) setArcsScore(scoreData as ArcsScoreData);
+    } catch { /* silent — badge shows UNCERTIFIED */ }
+  }, []);
+
   useEffect(() => {
-    if (isKojie) { loadStatus(); loadMesh(); }
-  }, [isKojie, loadStatus, loadMesh]);
+    if (isKojie) { loadStatus(); loadMesh(); loadArcsCert(); }
+  }, [isKojie, loadStatus, loadMesh, loadArcsCert]);
 
   const sendTestNotification = async () => {
     setNotifyState("sending");
@@ -606,6 +712,8 @@ export default function KojieHub() {
                 trainingPack="nuclear-dnd"
                 color="red"
                 icon={Atom}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
               <DeployCard
                 target="sfp-guardian"
@@ -617,6 +725,8 @@ export default function KojieHub() {
                 regulations={["10 CFR 50.65", "GDC-44", "10 CFR 50.54(hh)(2)", "ANSI/ANS-8.1"]}
                 color="orange"
                 icon={Droplets}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
             </div>
           </div>
@@ -640,6 +750,8 @@ export default function KojieHub() {
                 trainingPack="doe-facility"
                 color="blue"
                 icon={Thermometer}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
               <DeployCard
                 target="ot-sensor"
@@ -652,6 +764,8 @@ export default function KojieHub() {
                 trainingPack="ot-security"
                 color="violet"
                 icon={ShieldAlert}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
             </div>
           </div>
@@ -675,6 +789,8 @@ export default function KojieHub() {
                 trainingPack="arcs-certification"
                 color="teal"
                 icon={ServerIcon}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
               <DeployCard
                 target="mcp-relay-bridge"
@@ -686,6 +802,8 @@ export default function KojieHub() {
                 regulations={["MCP Protocol", "NIST SP 800-82", "FAM-PMN mesh", "FAM-ARC"]}
                 color="sky"
                 icon={Network}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
             </div>
           </div>
@@ -709,6 +827,8 @@ export default function KojieHub() {
                 trainingPack="arcs-certification"
                 color="teal"
                 icon={ShieldCheck}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
               <DeployCard
                 target="arcs-mesh-monitor"
@@ -720,6 +840,8 @@ export default function KojieHub() {
                 regulations={["NIST SP 800-82", "NERC CIP-005", "CMMC L2", "FAM-PMN"]}
                 color="sky"
                 icon={Network}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
             </div>
           </div>
@@ -743,6 +865,8 @@ export default function KojieHub() {
                 trainingPack="medical-device"
                 color="rose"
                 icon={Heart}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
               <DeployCard
                 target="biosensor-gateway"
@@ -755,6 +879,8 @@ export default function KojieHub() {
                 trainingPack="medical-device"
                 color="violet"
                 icon={BrainCircuit}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
             </div>
           </div>
@@ -778,6 +904,8 @@ export default function KojieHub() {
                 trainingPack="ot-security"
                 color="blue"
                 icon={Droplets}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
               <DeployCard
                 target="chemical-safety-monitor"
@@ -790,6 +918,8 @@ export default function KojieHub() {
                 trainingPack="ot-security"
                 color="orange"
                 icon={Thermometer}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
             </div>
           </div>
@@ -813,6 +943,8 @@ export default function KojieHub() {
                 trainingPack="drone-c2"
                 color="orange"
                 icon={Plane}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
               <DeployCard
                 target="linac-safety-monitor"
@@ -824,6 +956,8 @@ export default function KojieHub() {
                 regulations={["IEC 60601-2-1", "10 CFR 35.2063", "NRC RG 8.29", "IEC 60601-1"]}
                 color="green"
                 icon={Zap}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
               />
             </div>
           </div>

@@ -331,15 +331,15 @@ fi
 echo ""
 echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
 GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-if curl -fsSL --max-time 15 "${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
   chmod +x "$GP_ARC_TMP"
-  bash "$GP_ARC_TMP" --hub-url "${GP_BASE}/api-server" --node-domain "nuclear-dnd" --threshold 75 2>&1 | tail -6 || true
+  bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "nuclear-dnd" --threshold 75 2>&1 | tail -6 || true
   rm -f "$GP_ARC_TMP"
   echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
 else
   rm -f "$GP_ARC_TMP"
   echo "  ⚠  Hub offline — run ARCS manually after boot:"
-  echo "     curl -fsSL '${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '${GP_BASE}/api-server'"
+  echo "     curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 fi
 echo ""
 echo "  ╔═══════════════════════════════════════════╗"
@@ -522,14 +522,14 @@ fi
 echo ""
 echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
 GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-if curl -fsSL --max-time 15 "${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
   chmod +x "$GP_ARC_TMP"
-  bash "$GP_ARC_TMP" --hub-url "${GP_BASE}/api-server" --node-domain "doe-facility" --threshold 75 2>&1 | tail -6 || true
+  bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "doe-facility" --threshold 75 2>&1 | tail -6 || true
   rm -f "$GP_ARC_TMP"
   echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
 else
   rm -f "$GP_ARC_TMP"
-  echo "  ⚠  Hub offline — run ARCS manually: curl -fsSL '${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '${GP_BASE}/api-server'"
+  echo "  ⚠  Hub offline — run ARCS manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 fi
 echo "  ✓ DOE Facility Pi install complete · DFICA+DFIOT+DFITM+DFIEE+DFICM active · ARCS™ certified"
 `;
@@ -672,14 +672,14 @@ fi
 echo ""
 echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
 GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-if curl -fsSL --max-time 15 "${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
   chmod +x "$GP_ARC_TMP"
-  bash "$GP_ARC_TMP" --hub-url "${GP_BASE}/api-server" --node-domain "ot-sensor" --threshold 75 2>&1 | tail -6 || true
+  bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "ot-sensor" --threshold 75 2>&1 | tail -6 || true
   rm -f "$GP_ARC_TMP"
   echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
 else
   rm -f "$GP_ARC_TMP"
-  echo "  ⚠  Hub offline — run ARCS manually: curl -fsSL '${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '${GP_BASE}/api-server'"
+  echo "  ⚠  Hub offline — run ARCS manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 fi
 echo "  ✓ OT Sensor Pi installed · DFIOT-CR chain active · NERC CIP-007 evidence running · ARCS™ certified"
 `;
@@ -847,14 +847,14 @@ fi
 echo ""
 echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
 GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-if curl -fsSL --max-time 15 "${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
   chmod +x "$GP_ARC_TMP"
-  bash "$GP_ARC_TMP" --hub-url "${GP_BASE}/api-server" --node-domain "sfp-guardian" --threshold 75 2>&1 | tail -6 || true
+  bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "sfp-guardian" --threshold 75 2>&1 | tail -6 || true
   rm -f "$GP_ARC_TMP"
   echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
 else
   rm -f "$GP_ARC_TMP"
-  echo "  ⚠  Hub offline — run ARCS manually: curl -fsSL '${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '${GP_BASE}/api-server'"
+  echo "  ⚠  Hub offline — run ARCS manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 fi
 echo "  ✓ SFP Guardian Pi installed · NDPRA+NDPCA polling every 15s · 10 CFR 50.65 evidence active · ARCS™ certified"
 `;

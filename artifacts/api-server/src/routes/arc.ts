@@ -49,6 +49,19 @@ router.get("/arc/node-cert", (_req: Request, res: Response) => {
     }
   } catch { /* no cert on file — generate live */ }
 
+  // Extract the issuance timestamp from the stored cert file so callers can
+  // judge freshness.  The stored file uses "certifiedAt" (written by the
+  // certify-pi-node.sh script) or falls back to its own "ts" field.
+  // We intentionally do NOT use the live `ts` for this field — the whole
+  // point is to expose when the cert was *issued*, not when this request ran.
+  const certIssuedAt: string | null =
+    existing
+      ? ((existing.certifiedAt as string | undefined) ??
+         (existing.issuedAt   as string | undefined) ??
+         (existing.ts         as string | undefined) ??
+         null)
+      : null;
+
   const tag = hmacHex(
     sha256hex(`arcpi:node-cert:${node}:${ts}`),
     ARC_HMAC_KEY,
@@ -63,8 +76,9 @@ router.get("/arc/node-cert", (_req: Request, res: Response) => {
     uptimeSecs,
     loadAvg: loadAvg.toFixed(2),
     existingCert: existing ? "found" : "none",
+    certIssuedAt,   // ISO string from stored cert file; null when no cert exists
     status: "SELF_CERT_LIVE",
-    ts,
+    ts,             // response generation time — NOT for freshness checks
     tag,
     invention: "FAM-ARC · GP-#1494 · ARCPI-CR Pi Node Self-Certification Boot Attestation",
   });
