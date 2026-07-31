@@ -770,5 +770,60 @@ output38=$(run_guard_with_override _BRAND_GUARD_KOJIE_TOOLS_SRC "$TMP37" 2>&1) &
 [ "$ec38" -ne 0 ] && fail "Guard failed after two-levels-deep kojie-tools scratch removed (exit $ec38)."
 pass "Guard correctly returned exit code 0 on clean kojie-tools src (post two-levels-deep test)."
 
+# ── Helper: inject_styled_components_violation ────────────────────────────────
+# inject_styled_components_violation TEMP_DIR [FILENAME]
+#   Writes a synthetic .tsx file with 'AtomBeam' inside a styled-components
+#   tagged template literal, e.g.:
+#     const Box = styled.div`content: "AtomBeam";`
+#   This is a rendered CSS surface; the guard's awk scanner must catch it
+#   because the word appears on a non-comment body line.
+inject_styled_components_violation() {
+  local dir="$1"
+  local fname="${2:-styled_components_violation.tsx}"
+  cat > "$dir/$fname" <<'EOF'
+// Synthetic scratch file — brand-guard styled-components regression test
+import styled from 'styled-components';
+
+const Box = styled.div`
+  &::before {
+    content: "AtomBeam";
+  }
+`;
+
+const Badge = styled.span`color: red; /* label: AtomBeam */`;
+
+export default function ScratchStyledComponents() {
+  return <Box><Badge>demo</Badge></Box>;
+}
+EOF
+}
+
+# ── Test 39: 'AtomBeam' inside a styled-components tagged template literal ────
+echo ""
+echo "── Test 39: 'AtomBeam' inside a styled-components tagged template literal, expect exit 1 ──"
+
+TMP39=$(mktemp -d)
+trap "rm -rf '$TMP39'" EXIT
+inject_styled_components_violation "$TMP39"
+
+output39=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP39" 2>&1) && ec39=$? || ec39=$?
+
+[ "$ec39" -ne 1 ] && fail "Expected exit code 1, got $ec39. Guard did not detect styled-components tagged template literal violation."
+echo "$output39" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output39" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected 'AtomBeam' inside a styled-components tagged template literal."
+
+# ── Test 40: guard passes once styled-components scratch is removed ────────────
+echo ""
+echo "── Test 40: after removing the styled-components violation, guard must pass ───────────────"
+
+rm -rf "$TMP39"
+mkdir -p "$TMP39"
+
+output40=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP39" 2>&1) && ec40=$? || ec40=$?
+
+[ "$ec40" -ne 0 ] && fail "Guard failed after styled-components scratch removed (exit $ec40):\n$output40"
+pass "Guard correctly returned exit code 0 on clean atombeam-grid src (post styled-components test)."
+
 echo ""
 echo "✅  All brand-guard regression tests passed."
