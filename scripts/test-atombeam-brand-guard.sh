@@ -21,6 +21,8 @@ PAGES_DIR="artifacts/atombeam-grid/src/pages"
 SCRATCH="$PAGES_DIR/__brand_guard_test_scratch__.tsx"
 GQS_PAGES_DIR="artifacts/guardian-qs/src/pages"
 GQS_SCRATCH="$GQS_PAGES_DIR/__brand_guard_test_scratch__.tsx"
+CRM_PAGES_DIR="artifacts/guardian-crm/src/pages"
+CRM_SCRATCH="$CRM_PAGES_DIR/__brand_guard_test_scratch__.tsx"
 
 pass() { echo "✅  $*"; }
 fail() { echo "❌  $*" >&2; exit 1; }
@@ -28,6 +30,7 @@ fail() { echo "❌  $*" >&2; exit 1; }
 cleanup() {
   rm -f "$SCRATCH"
   rm -f "$GQS_SCRATCH"
+  rm -f "$CRM_SCRATCH"
 }
 trap cleanup EXIT
 
@@ -158,6 +161,49 @@ if ! echo "$output4" | grep -q "AtomBeam"; then
 fi
 
 pass "Guard correctly returned exit code 1 for 'AtomBeam' in a JSX attribute value."
+
+rm -f "$SCRATCH"
+
+# ── Test 6: guard MUST fail on an injected violation (guardian-crm pages) ────
+echo ""
+echo "── Test 6: inject a rendered 'AtomBeam' string in guardian-crm pages, expect exit 1 ──────"
+
+cat > "$CRM_SCRATCH" <<'EOF'
+// Synthetic scratch file — brand-guard regression test (guardian-crm)
+export default function CrmScratchViolation() {
+  return <p>Powered by AtomBeam codec</p>;
+}
+EOF
+
+output6=$(bash "$GUARD" 2>&1) && exit_code6=$? || exit_code6=$?
+
+if [ "$exit_code6" -ne 1 ]; then
+  fail "Expected exit code 1, got $exit_code6. Guard did not detect violation in guardian-crm pages."
+fi
+
+if ! echo "$output6" | grep -q "BRAND GUARD FAILED"; then
+  fail "Expected 'BRAND GUARD FAILED' in output. Got:\n$output6"
+fi
+
+if ! echo "$output6" | grep -q "AtomBeam"; then
+  fail "Expected 'AtomBeam' referenced in error output. Got:\n$output6"
+fi
+
+pass "Guard correctly returned exit code 1 and reported the violation (guardian-crm pages)."
+
+# ── Test 7: guard MUST pass once the guardian-crm scratch file is gone ────────
+echo ""
+echo "── Test 7: after cleanup of guardian-crm scratch, guard must still pass ─────────────────"
+
+rm -f "$CRM_SCRATCH"
+
+output7=$(bash "$GUARD" 2>&1) && exit_code7=$? || exit_code7=$?
+
+if [ "$exit_code7" -ne 0 ]; then
+  fail "Guard failed after guardian-crm scratch file was removed (exit $exit_code7):\n$output7"
+fi
+
+pass "Guard correctly returned exit code 0 on clean codebase."
 
 echo ""
 echo "✅  All brand-guard regression tests passed."

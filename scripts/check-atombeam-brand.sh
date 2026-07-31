@@ -22,6 +22,8 @@ PAGES_DIR="artifacts/atombeam-grid/src/pages"
 COMPONENTS_DIR="artifacts/atombeam-grid/src/components"
 SRC_DIR="artifacts/atombeam-grid/src"
 GQS_PAGES_DIR="artifacts/guardian-qs/src/pages"
+CRM_PAGES_DIR="artifacts/guardian-crm/src/pages"
+CRM_COMPONENTS_DIR="artifacts/guardian-crm/src/components"
 
 # Step 1: collect every line that contains "AtomBeam" across all scanned layers.
 # Pages directory (atombeam-grid)
@@ -32,9 +34,13 @@ COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$COMPONENTS_DIR" --include="*.tsx" 2>/
 TOPLEVEL_MATCHES=$(grep -n "AtomBeam" "$SRC_DIR"/*.tsx "$SRC_DIR"/*.ts 2>/dev/null | grep -v "^Binary")
 # Pages directory (guardian-qs)
 GQS_PAGES_MATCHES=$(grep -rn "AtomBeam" "$GQS_PAGES_DIR" --include="*.tsx" 2>/dev/null)
+# Pages directory (guardian-crm)
+CRM_PAGES_MATCHES=$(grep -rn "AtomBeam" "$CRM_PAGES_DIR" --include="*.tsx" 2>/dev/null)
+# Components directory (guardian-crm)
+CRM_COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$CRM_COMPONENTS_DIR" --include="*.tsx" 2>/dev/null)
 
 # Combine all matches
-ALL_MATCHES=$(printf '%s\n%s\n%s\n%s' "$PAGES_MATCHES" "$COMPONENTS_MATCHES" "$TOPLEVEL_MATCHES" "$GQS_PAGES_MATCHES" | grep -v '^$')
+ALL_MATCHES=$(printf '%s\n%s\n%s\n%s\n%s\n%s' "$PAGES_MATCHES" "$COMPONENTS_MATCHES" "$TOPLEVEL_MATCHES" "$GQS_PAGES_MATCHES" "$CRM_PAGES_MATCHES" "$CRM_COMPONENTS_MATCHES" | grep -v '^$')
 
 if [ -z "$ALL_MATCHES" ]; then
   echo "✅  No 'AtomBeam' occurrences found — brand guard passed."
@@ -72,8 +78,9 @@ fi
 
 echo ""
 echo "❌  BRAND GUARD FAILED: 'AtomBeam' found in rendered (non-comment) context"
-echo "    in artifacts/atombeam-grid/src/ (pages/, components/, or top-level files)"
-echo "    or in artifacts/guardian-qs/src/pages/"
+echo "    in artifacts/atombeam-grid/src/ (pages/, components/, or top-level files),"
+echo "    in artifacts/guardian-qs/src/pages/, or in artifacts/guardian-crm/src/"
+echo "    (pages/ or components/)."
 echo ""
 echo "    Brand-split rule: 'AtomBeam' must not appear as user-visible copy in"
 echo "    the Guardian Posse Grid UI.  AtomBeam owns NeurPac codec IP; GP owns"
