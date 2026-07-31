@@ -47,6 +47,50 @@ export const crmActivities = pgTable("crm_activities", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const crmWorkOrders = pgTable("crm_work_orders", {
+  id: serial("id").primaryKey(),
+  contactId: integer("contact_id").notNull().references(() => crmContacts.id),
+  dealId: integer("deal_id").references(() => crmDeals.id),
+  title: text("title").notNull(),
+  description: text("description"),
+  type: text("type").notNull().default("implementation"),
+  priority: text("priority").notNull().default("medium"),
+  status: text("status").notNull().default("draft"),
+  assignee: text("assignee"),
+  estimatedHours: real("estimated_hours"),
+  actualHours: real("actual_hours"),
+  dueDate: text("due_date"),
+  baselineHash: text("baseline_hash"),
+  currentHash: text("current_hash"),
+  changeOrderCount: integer("change_order_count").notNull().default(0),
+  crtaReceiptHash: text("crta_receipt_hash"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const crmChangeOrders = pgTable("crm_change_orders", {
+  id: serial("id").primaryKey(),
+  workOrderId: integer("work_order_id").notNull().references(() => crmWorkOrders.id),
+  sequenceNumber: integer("sequence_number").notNull().default(1),
+  changeType: text("change_type").notNull().default("scope"),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  justification: text("justification"),
+  impactAssessment: text("impact_assessment"),
+  previousBaseline: jsonb("previous_baseline"),
+  newBaseline: jsonb("new_baseline"),
+  status: text("status").notNull().default("proposed"),
+  approvedBy: text("approved_by"),
+  approvedAt: timestamp("approved_at"),
+  implementedAt: timestamp("implemented_at"),
+  prevReceiptHash: text("prev_receipt_hash"),
+  crtaReceiptHash: text("crta_receipt_hash"),
+  govCoSig: text("gov_co_sig"),
+  chainPosition: integer("chain_position").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const crmAuditLog = pgTable("crm_audit_log", {
   id: serial("id").primaryKey(),
   action: text("action").notNull(),

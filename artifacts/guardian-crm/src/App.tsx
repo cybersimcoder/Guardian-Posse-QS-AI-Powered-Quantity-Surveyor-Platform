@@ -14,6 +14,8 @@ import PipelineView from "@/pages/Pipeline";
 import ActivityFeed from "@/pages/ActivityFeed";
 import AuditTrail from "@/pages/AuditTrail";
 import PreMeetingBrief from "@/pages/PreMeetingBrief";
+import WorkOrderList from "@/pages/WorkOrderList";
+import WorkOrderDetail from "@/pages/WorkOrderDetail";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,6 +39,8 @@ function Router() {
         <Route path="/activities" component={ActivityFeed} />
         <Route path="/audit" component={AuditTrail} />
         <Route path="/brief" component={PreMeetingBrief} />
+        <Route path="/work-orders" component={WorkOrderList} />
+        <Route path="/work-orders/:id" component={WorkOrderDetail} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

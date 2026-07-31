@@ -528,6 +528,55 @@ const TABLES: { name: string; ddl: string }[] = [
       receipt_hash     TEXT
     )`,
   },
+  // ── CRM Work Orders & Change Orders ──────────────────────────────────────
+  {
+    name: "crm_work_orders",
+    ddl: `CREATE TABLE IF NOT EXISTS crm_work_orders (
+      id                  SERIAL PRIMARY KEY,
+      contact_id          INTEGER NOT NULL REFERENCES crm_contacts(id) ON DELETE CASCADE,
+      deal_id             INTEGER REFERENCES crm_deals(id) ON DELETE SET NULL,
+      title               TEXT NOT NULL,
+      description         TEXT,
+      type                TEXT NOT NULL DEFAULT 'implementation',
+      priority            TEXT NOT NULL DEFAULT 'medium',
+      status              TEXT NOT NULL DEFAULT 'draft',
+      assignee            TEXT,
+      estimated_hours     REAL,
+      actual_hours        REAL,
+      due_date            TEXT,
+      baseline_hash       TEXT,
+      current_hash        TEXT,
+      change_order_count  INTEGER NOT NULL DEFAULT 0,
+      crta_receipt_hash   TEXT,
+      created_at          TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at          TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
+  {
+    name: "crm_change_orders",
+    ddl: `CREATE TABLE IF NOT EXISTS crm_change_orders (
+      id                  SERIAL PRIMARY KEY,
+      work_order_id       INTEGER NOT NULL REFERENCES crm_work_orders(id) ON DELETE CASCADE,
+      sequence_number     INTEGER NOT NULL DEFAULT 1,
+      change_type         TEXT NOT NULL DEFAULT 'scope',
+      title               TEXT NOT NULL,
+      description         TEXT NOT NULL,
+      justification       TEXT,
+      impact_assessment   TEXT,
+      previous_baseline   JSONB,
+      new_baseline        JSONB,
+      status              TEXT NOT NULL DEFAULT 'proposed',
+      approved_by         TEXT,
+      approved_at         TIMESTAMP,
+      implemented_at      TIMESTAMP,
+      prev_receipt_hash   TEXT,
+      crta_receipt_hash   TEXT,
+      gov_co_sig          TEXT,
+      chain_position      INTEGER NOT NULL DEFAULT 0,
+      created_at          TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at          TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [

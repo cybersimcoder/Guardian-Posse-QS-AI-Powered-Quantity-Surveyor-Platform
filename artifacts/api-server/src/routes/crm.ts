@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { createHash } from "node:crypto";
 import { db } from "@workspace/db";
-import { crmContacts, crmDeals, crmActivities, crmAuditLog } from "@workspace/db";
+import { crmContacts, crmDeals, crmActivities, crmAuditLog, crmWorkOrders, crmChangeOrders } from "@workspace/db";
 import { eq, and, ilike, or, desc, sql } from "drizzle-orm";
 
 export const crmRouter = Router();
@@ -413,6 +413,275 @@ crmRouter.get("/pipeline", async (req, res) => {
     res.json(pipeline);
   } catch (err) {
     console.error("[CRM] GET /pipeline error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ── Work Orders ───────────────────────────────────────────────────────────────
+
+crmRouter.get("/work-orders", async (req, res) => {
+  try {
+    const { contactId, dealId, status, priority } = req.query as Record<string, string>;
+    const conditions: ReturnType<typeof eq>[] = [];
+    if (contactId) conditions.push(eq(crmWorkOrders.contactId, parseInt(contactId)));
+    if (dealId)    conditions.push(eq(crmWorkOrders.dealId, parseInt(dealId)));
+    if (status)    conditions.push(eq(crmWorkOrders.status, status));
+    if (priority)  conditions.push(eq(crmWorkOrders.priority, priority));
+
+    const rows = conditions.length > 0
+      ? await db.select().from(crmWorkOrders).where(and(...conditions)).orderBy(desc(crmWorkOrders.updatedAt))
+      : await db.select().from(crmWorkOrders).orderBy(desc(crmWorkOrders.updatedAt));
+
+    // Attach contact + deal names
+    const cIds = [...new Set(rows.map(r => r.contactId))];
+    const dIds = [...new Set(rows.map(r => r.dealId).filter(Boolean) as number[])];
+    const [contacts, deals] = await Promise.all([
+      cIds.length ? db.select({ id: crmContacts.id, firstName: crmContacts.firstName, lastName: crmContacts.lastName }).from(crmContacts).where(sql`${crmContacts.id} = ANY(ARRAY[${sql.join(cIds.map(id => sql`${id}`), sql`, `)}]::int[])`) : [],
+      dIds.length ? db.select({ id: crmDeals.id, title: crmDeals.title }).from(crmDeals).where(sql`${crmDeals.id} = ANY(ARRAY[${sql.join(dIds.map(id => sql`${id}`), sql`, `)}]::int[])`) : [],
+    ]);
+    const cMap = Object.fromEntries(contacts.map(c => [c.id, `${c.firstName} ${c.lastName}`]));
+    const dMap = Object.fromEntries(deals.map(d => [d.id, d.title]));
+    res.json(rows.map(r => ({ ...r, contactName: cMap[r.contactId] ?? null, dealTitle: r.dealId ? dMap[r.dealId] ?? null : null })));
+  } catch (err) {
+    console.error("[CRM] GET /work-orders error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+crmRouter.post("/work-orders", async (req, res) => {
+  try {
+    const { contactId, dealId, title, description, type, priority, assignee, estimatedHours, dueDate } = req.body;
+    if (!contactId || !title) return res.status(400).json({ error: "contactId and title required" });
+
+    // Compute baseline hash from initial scope — WOCO-CR
+    const baselineData = { contactId, dealId, title, description, type, priority, assignee, estimatedHours, dueDate };
+    const timestamp = new Date().toISOString();
+    const baselinePayload = JSON.stringify({ ...baselineData, timestamp, issuer: "GP-CRM-WOCO-v1" });
+    const baselineHash = `sha256:${sha256(baselinePayload)}`;
+    const { hash: crtaHash } = await mintCrtaReceipt("work_order.created", baselineData);
+
+    const [wo] = await db.insert(crmWorkOrders).values({
+      contactId,
+      dealId: dealId ?? null,
+      title,
+      description: description ?? null,
+      type: type ?? "implementation",
+      priority: priority ?? "medium",
+      status: "open",
+      assignee: assignee ?? null,
+      estimatedHours: estimatedHours ?? null,
+      dueDate: dueDate ?? null,
+      baselineHash,
+      currentHash: baselineHash,
+      changeOrderCount: 0,
+      crtaReceiptHash: crtaHash,
+    }).returning();
+
+    await appendAuditLog("work_order.created", "work_order", wo.id, { title, contactId, baselineHash });
+    res.status(201).json(wo);
+  } catch (err) {
+    console.error("[CRM] POST /work-orders error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+crmRouter.get("/work-orders/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const [wo] = await db.select().from(crmWorkOrders).where(eq(crmWorkOrders.id, id));
+    if (!wo) return res.status(404).json({ error: "Work order not found" });
+
+    const [changeOrders, contact, deal] = await Promise.all([
+      db.select().from(crmChangeOrders).where(eq(crmChangeOrders.workOrderId, id)).orderBy(crmChangeOrders.chainPosition),
+      db.select({ id: crmContacts.id, firstName: crmContacts.firstName, lastName: crmContacts.lastName, company: crmContacts.company }).from(crmContacts).where(eq(crmContacts.id, wo.contactId)),
+      wo.dealId ? db.select({ id: crmDeals.id, title: crmDeals.title }).from(crmDeals).where(eq(crmDeals.id, wo.dealId)) : Promise.resolve([]),
+    ]);
+
+    res.json({
+      ...wo,
+      changeOrders,
+      contactName: contact[0] ? `${contact[0].firstName} ${contact[0].lastName}` : null,
+      contactCompany: (contact[0] as { company?: string | null } | undefined)?.company ?? null,
+      dealTitle: (deal as { title: string }[])[0]?.title ?? null,
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+crmRouter.patch("/work-orders/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const updates = { ...req.body, updatedAt: new Date() };
+    const [updated] = await db.update(crmWorkOrders).set(updates).where(eq(crmWorkOrders.id, id)).returning();
+    if (!updated) return res.status(404).json({ error: "Work order not found" });
+    await appendAuditLog("work_order.updated", "work_order", id, updates);
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ── Change Orders ─────────────────────────────────────────────────────────────
+
+crmRouter.post("/work-orders/:id/change-orders", async (req, res) => {
+  try {
+    const workOrderId = parseInt(req.params.id);
+    const [wo] = await db.select().from(crmWorkOrders).where(eq(crmWorkOrders.id, workOrderId));
+    if (!wo) return res.status(404).json({ error: "Work order not found" });
+
+    const { changeType, title, description, justification, impactAssessment, previousBaseline, newBaseline } = req.body;
+    if (!title || !description) return res.status(400).json({ error: "title and description required" });
+
+    // Sequence number = current change order count + 1
+    const seqNum = (wo.changeOrderCount ?? 0) + 1;
+
+    const [co] = await db.insert(crmChangeOrders).values({
+      workOrderId,
+      sequenceNumber: seqNum,
+      changeType: changeType ?? "scope",
+      title,
+      description,
+      justification: justification ?? null,
+      impactAssessment: impactAssessment ?? null,
+      previousBaseline: previousBaseline ?? { capturedHash: wo.currentHash },
+      newBaseline: newBaseline ?? null,
+      status: "proposed",
+      prevReceiptHash: wo.currentHash,
+      chainPosition: seqNum,
+    }).returning();
+
+    await appendAuditLog("change_order.proposed", "change_order", co.id, { workOrderId, title, changeType });
+    res.status(201).json(co);
+  } catch (err) {
+    console.error("[CRM] POST change-orders error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+crmRouter.patch("/change-orders/:coId/approve", async (req, res) => {
+  try {
+    const coId = parseInt(req.params.coId);
+    const [co] = await db.select().from(crmChangeOrders).where(eq(crmChangeOrders.id, coId));
+    if (!co) return res.status(404).json({ error: "Change order not found" });
+    if (co.status !== "proposed" && co.status !== "under_review") {
+      return res.status(409).json({ error: `Cannot approve a change order in status: ${co.status}` });
+    }
+
+    const { approvedBy } = req.body;
+    const approvedAt = new Date();
+
+    // Mint CHOR-CR — Change Order Receipt
+    const { hash: crtaHash, govCoSig } = await mintCrtaReceipt("change_order.approved", {
+      coId, workOrderId: co.workOrderId, changeType: co.changeType, approvedBy, prevHash: co.prevReceiptHash,
+    });
+
+    const [updated] = await db.update(crmChangeOrders).set({
+      status: "approved",
+      approvedBy: approvedBy ?? "Guardian Posse",
+      approvedAt,
+      crtaReceiptHash: crtaHash,
+      govCoSig,
+      updatedAt: new Date(),
+    }).where(eq(crmChangeOrders.id, coId)).returning();
+
+    await appendAuditLog("change_order.approved", "change_order", coId, { workOrderId: co.workOrderId, approvedBy, crtaHash });
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+crmRouter.patch("/change-orders/:coId/reject", async (req, res) => {
+  try {
+    const coId = parseInt(req.params.coId);
+    const [co] = await db.select().from(crmChangeOrders).where(eq(crmChangeOrders.id, coId));
+    if (!co) return res.status(404).json({ error: "Change order not found" });
+
+    const [updated] = await db.update(crmChangeOrders).set({
+      status: "rejected",
+      updatedAt: new Date(),
+    }).where(eq(crmChangeOrders.id, coId)).returning();
+
+    await appendAuditLog("change_order.rejected", "change_order", coId, { workOrderId: co.workOrderId });
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+crmRouter.patch("/change-orders/:coId/implement", async (req, res) => {
+  try {
+    const coId = parseInt(req.params.coId);
+    const [co] = await db.select().from(crmChangeOrders).where(eq(crmChangeOrders.id, coId));
+    if (!co) return res.status(404).json({ error: "Change order not found" });
+    if (co.status !== "approved") return res.status(409).json({ error: "Only approved change orders can be implemented" });
+
+    const implementedAt = new Date();
+
+    // Mint BSLN-CR — baseline propagation receipt; new currentHash chains from old
+    const bslnPayload = JSON.stringify({ coId, workOrderId: co.workOrderId, prevHash: co.prevReceiptHash, implementedAt: implementedAt.toISOString(), issuer: "GP-CRM-BSLN-v1" });
+    const newCurrentHash = `sha256:${sha256(bslnPayload)}`;
+    const { hash: bslnCrta } = await mintCrtaReceipt("baseline.propagated", { coId, workOrderId: co.workOrderId, newCurrentHash });
+
+    // Update the change order
+    await db.update(crmChangeOrders).set({ status: "implemented", implementedAt, updatedAt: new Date() }).where(eq(crmChangeOrders.id, coId));
+
+    // Update the work order's currentHash + increment changeOrderCount
+    const [wo] = await db.select().from(crmWorkOrders).where(eq(crmWorkOrders.id, co.workOrderId));
+    const [updatedWo] = await db.update(crmWorkOrders).set({
+      currentHash: newCurrentHash,
+      changeOrderCount: (wo?.changeOrderCount ?? 0) + 1,
+      updatedAt: new Date(),
+    }).where(eq(crmWorkOrders.id, co.workOrderId)).returning();
+
+    await appendAuditLog("baseline.propagated", "work_order", co.workOrderId, { coId, newCurrentHash, bslnCrta });
+    res.json({ changeOrder: { ...co, status: "implemented", implementedAt }, workOrder: updatedWo, bslnCrtaHash: newCurrentHash });
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// Single-source-of-truth baseline view: baseline + full change chain
+crmRouter.get("/work-orders/:id/baseline", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const [wo] = await db.select().from(crmWorkOrders).where(eq(crmWorkOrders.id, id));
+    if (!wo) return res.status(404).json({ error: "Work order not found" });
+
+    const changeOrders = await db.select().from(crmChangeOrders).where(eq(crmChangeOrders.workOrderId, id)).orderBy(crmChangeOrders.chainPosition);
+
+    const implemented = changeOrders.filter(co => co.status === "implemented");
+    const baselineDrift = implemented.length;
+    const integrityChain = [
+      { position: 0, label: "BASELINE (WOCO-CR)", hash: wo.baselineHash, status: "established" },
+      ...implemented.map((co, i) => ({
+        position: i + 1,
+        label: `CO-${String(co.sequenceNumber).padStart(3, "0")} (BSLN-CR)`,
+        changeType: co.changeType,
+        title: co.title,
+        hash: co.crtaReceiptHash,
+        approvedBy: co.approvedBy,
+        implementedAt: co.implementedAt,
+        status: "implemented",
+      })),
+    ];
+
+    res.json({
+      workOrderId: id,
+      title: wo.title,
+      baselineHash: wo.baselineHash,
+      currentHash: wo.currentHash,
+      baselineDrift,
+      isBaseline: baselineDrift === 0,
+      integrityChain,
+      pendingChangeOrders: changeOrders.filter(co => ["proposed", "under_review"].includes(co.status)).length,
+      allChangeOrders: changeOrders,
+      auditLabel: baselineDrift === 0
+        ? "BASELINE — no changes applied"
+        : `REVISION ${baselineDrift} — ${baselineDrift} change order${baselineDrift > 1 ? "s" : ""} incorporated`,
+    });
+  } catch (err) {
     res.status(500).json({ error: "Internal server error" });
   }
 });
