@@ -311,8 +311,12 @@ export default function SovereignSiteComposer() {
       return (v as ProfileId) ?? null;
     } catch { return null; }
   });
-  const [wlOrg, setWlOrg]       = useState("Guardian Posse");
-  const [wlDomain, setWlDomain] = useState("yourorg.com");
+  const [wlOrg, setWlOrg]       = useState(() => {
+    try { return sessionStorage.getItem("ssc_wlOrg") ?? "Guardian Posse"; } catch { return "Guardian Posse"; }
+  });
+  const [wlDomain, setWlDomain] = useState(() => {
+    try { return sessionStorage.getItem("ssc_wlDomain") ?? "yourorg.com"; } catch { return "yourorg.com"; }
+  });
   const [computeTierActive, setComputeTierActive] = useState(() => {
     try {
       return sessionStorage.getItem("ssc_computeTier") === "1";
@@ -331,6 +335,14 @@ export default function SovereignSiteComposer() {
       sessionStorage.setItem("ssc_computeTier", computeTierActive ? "1" : "0");
     } catch { /* storage unavailable */ }
   }, [computeTierActive]);
+
+  useEffect(() => {
+    try { sessionStorage.setItem("ssc_wlOrg", wlOrg); } catch { /* storage unavailable */ }
+  }, [wlOrg]);
+
+  useEffect(() => {
+    try { sessionStorage.setItem("ssc_wlDomain", wlDomain); } catch { /* storage unavailable */ }
+  }, [wlDomain]);
 
   const profile = PROFILES.find(p => p.id === activeId) ?? null;
 
