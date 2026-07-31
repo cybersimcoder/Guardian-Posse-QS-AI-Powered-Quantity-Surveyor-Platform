@@ -19,6 +19,7 @@ import FedRampEvidence from '@/pages/FedRampEvidence';
 import NercCipEvidence from '@/pages/NercCipEvidence';
 import NistAiRmf from '@/pages/NistAiRmf';
 import Soc2Evidence from '@/pages/Soc2Evidence';
+import BuyingTriggers from '@/pages/BuyingTriggers';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
@@ -41,6 +42,7 @@ function Router() {
         <Route path="/nerc-cip" component={NercCipEvidence} />
         <Route path="/nist-ai-rmf" component={NistAiRmf} />
         <Route path="/soc2" component={Soc2Evidence} />
+        <Route path="/buying-triggers" component={BuyingTriggers} />
         <Route path="/about" component={About} />
         <Route component={NotFound} />
       </Switch>

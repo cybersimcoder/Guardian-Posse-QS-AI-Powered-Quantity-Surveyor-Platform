@@ -319,4 +319,29 @@ export const PROCESS_REGISTRY: ProcessRecord[] = [
     evidence: "GET /api/evidence-packages/ato-continuous — cATO package; GET /api/otcomply/poam-notes — POA&M; cmmcL2Practices.ts — SSP evidence mapping per practice.",
     frequency: "Monthly", owner: "CISO", automated: true, status: "Active",
   },
+
+  // ── SC — MINT Networking Solution ─────────────────────────────────────────
+  {
+    id: "PRC-031", domain: "SC", name: "MINT Networking — L3 Switch & VLAN Governance",
+    controls: [
+      "SC.L2-3.13.1",  // Boundary protection
+      "SC.L2-3.13.5",  // Network segmentation
+      "SC.L2-3.13.6",  // Network communication by exception
+      "SC.L2-3.13.7",  // Split tunneling prohibition
+    ],
+    says: "MINT Networking Policy (FAM-MNT) — all network infrastructure is governed through the MINT Networking Suite; L3 switch configurations are cryptographically attested on every change; VLAN routing decisions produce a MNTVR-CR receipt; firewall rule changes produce a MNTFW-CR receipt; no network boundary is modified without a signed governance receipt. Policy applies to all Guardian Posse-managed network infrastructure including Pi mesh nodes and hub connections.",
+    does: "FAM-MNT 8-receipt chain (MNTLS/MNTVR/MNTOB/MNSC/MNTRL/MNTAR/MNTFW/MNTSD-CR) governs all network operations: MNTLS-CR seals L3 switch configuration at each state change; MNTVR-CR attests VLAN routing table integrity; MNTFW-CR seals firewall rule sets with diff-hash; MNTRL-CR governs relay channel establishment between nodes; MNTOB-CR documents out-of-band management sessions; MNTAR-CR records access rights for network management plane; MNTSD-CR is the sovereignty deployment receipt that closes the chain. All receipts feed the OTComply posture stream as SC-family evidence.",
+    evidence: "GET /mint-networking — live MINT networking governance dashboard with all 8 receipt statuses; MNTLS-CR chain receipt export; MNTFW-CR firewall rule diff log; GET /api/otcomply/intelligence/posture → SC family score (incorporates MINT receipts); egressGuard 9/9 CI tests confirm boundary enforcement remains intact after any MINT configuration change.",
+    frequency: "On-Change", owner: "Network Engineer / CISO", automated: true, status: "Active",
+  },
+
+  // ── Cross-Framework: Buying Trigger Process Documentation ────────────────
+  {
+    id: "PRC-032", domain: "CA", name: "Buying Trigger Monitoring — Regulatory Deadline Tracking",
+    controls: ["CA.L2-3.12.3", "RA.L2-3.11.1"],
+    says: "Regulatory Monitoring Procedure — the organization actively tracks regulatory deadlines, inspection schedules, and OIG reporting cycles for all in-scope frameworks (CMMC, 10 CFR 73.54, FISMA, NIST AI RMF, NERC CIP); triggers are reviewed monthly by the CISO; new triggers are entered into the buying-trigger map within 5 business days of becoming known.",
+    does: "Buying Triggers page (/buying-triggers) in AI Governance Evidence hub documents all active regulatory triggers with urgency, deadline, requirement, and the specific GP capability that closes the gap; triggers are updated as regulatory calendar changes; each trigger maps to a GP receipt that serves as evidence of capability.",
+    evidence: "GET /buying-triggers — live trigger map with all 22+ scenarios across 6 frameworks; each trigger links to the corresponding process record (PRC-001–031); OTComply posture drift alerts feed new triggers as they emerge from inspection findings.",
+    frequency: "Monthly", owner: "CISO", automated: false, status: "Active",
+  },
 ];

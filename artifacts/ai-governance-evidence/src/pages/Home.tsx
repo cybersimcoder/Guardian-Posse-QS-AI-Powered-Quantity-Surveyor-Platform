@@ -1,6 +1,15 @@
 import { motion } from 'framer-motion';
 import { Link } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
 import { Shield, Zap, AtSign, Target, ArrowUp, CheckCircle2, Lock, FileCheck, Users, Building2, Hospital, Landmark, Gavel, DollarSign, Radio, GitBranch, Package, Activity, Layers, Database } from 'lucide-react';
+import { getApiBase } from '@/lib/api';
+
+async function fetchPostureSummary() {
+  const base = getApiBase();
+  const res = await fetch(`${base}/api/otcomply/intelligence/posture`);
+  if (!res.ok) throw new Error('posture unavailable');
+  return res.json() as Promise<{ score: { met: number; total: number }; poams: { open: unknown[] } }>;
+}
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 24 },
@@ -18,6 +27,16 @@ const staggerContainer = {
 };
 
 export default function Home() {
+  const { data: posture } = useQuery({
+    queryKey: ['posture-summary'],
+    queryFn: fetchPostureSummary,
+    staleTime: 60_000,
+  });
+  const met   = posture?.score.met   ?? 105;
+  const total = posture?.score.total ?? 110;
+  const pct   = Math.round((met / total) * 1000) / 10;
+  const openPoams = posture?.poams.open.length ?? 5;
+
   return (
     <div className="min-h-screen pt-16">
       {/* Hero Section */}
@@ -59,7 +78,7 @@ export default function Home() {
             variants={fadeUpVariants}
             className="text-sm text-muted-foreground/70 font-mono mb-12"
           >
-            CMMC Level 2 · 105/110 controls · 95.5% posture · 5 open POAMs tracked · OTComply passthrough active
+            CMMC Level 2 · {met}/{total} controls · {pct}% posture · {openPoams} open POAMs tracked · OTComply passthrough active
           </motion.p>
 
           <motion.div

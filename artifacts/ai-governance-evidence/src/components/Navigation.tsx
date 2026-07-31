@@ -4,7 +4,7 @@ import {
   Shield, FileText, Info, Package, LayoutDashboard, Database,
   LogIn, LogOut, User, AlertTriangle, Zap, Radio,
   ChevronDown, ShieldCheck, Activity, BookOpen, ExternalLink,
-  FileCheck2, Network, Radiation, Menu, X,
+  FileCheck2, Network, Radiation, Menu, X, TrendingUp,
 } from 'lucide-react';
 import { getToken, clearToken, decodeTokenPayload, tokenSecondsUntilExpiry } from '@/lib/auth';
 import SignInModal from './SignInModal';
@@ -13,6 +13,7 @@ const EXPIRY_WARNING_SECONDS = 3 * 24 * 60 * 60; // 3 days
 
 /* ── Compliance Tools dropdown — internal links only ────────────────── */
 const COMPLIANCE_ITEMS = [
+  { label: 'Buying Triggers',        href: '/buying-triggers',                icon: TrendingUp,  external: false },
   { label: 'CMMC L2 Evidence Hub',   href: '/registry',                       icon: ShieldCheck, external: false },
   { label: 'Evidence Collection',    href: '/collect',                        icon: Zap,         external: false },
   { label: 'Collection Center',      href: '/evidence-collection-center',     icon: FileCheck2,  external: false },
