@@ -96,6 +96,10 @@ const GovernanceSpine                    = lazy(() => import("@/pages/Governance
 const AiGoverner                         = lazy(() => import("@/pages/AiGoverner"));
 const AiGovernerCyber                    = lazy(() => import("@/pages/AiGovernerCyber"));
 const PcmCybersecurity                   = lazy(() => import("@/pages/PcmCybersecurity"));
+const RtosPcm                            = lazy(() => import("@/pages/RtosPcm"));
+const NeurPacC2Demo                      = lazy(() => import("@/pages/NeurPacC2Demo"));
+const NucleusGcq                         = lazy(() => import("@/pages/NucleusGcq"));
+const NucleusNativeCodec                 = lazy(() => import("@/pages/NucleusNativeCodec"));
 const GpGovernerCouncil                  = lazy(() => import("@/pages/GpGovernerCouncil"));
 const AiGovernerRtos                     = lazy(() => import("@/pages/AiGovernerRtos"));
 const AiGovernerRtosMaritime             = lazy(() => import("@/pages/AiGovernerRtosMaritime"));
@@ -549,6 +553,10 @@ function Router() {
             <Route path="/ai-governer-deployment" component={AiGovernerDeployment} />
             <Route path="/ai-governer-cyber" component={AiGovernerCyber} />
             <Route path="/pcm-cybersecurity" component={PcmCybersecurity} />
+            <Route path="/rtospcm" component={RtosPcm} />
+            <Route path="/pcm-c2" component={NeurPacC2Demo} />
+            <Route path="/nucleus-gcq" component={NucleusGcq} />
+            <Route path="/nucleus-native-codec" component={NucleusNativeCodec} />
             <Route path="/gp-governer-council" component={GpGovernerCouncil} />
             <Route path="/aigoverner-rtos" component={AiGovernerRtos} />
             <Route path="/aigoverner-rtos-maritime" component={AiGovernerRtosMaritime} />

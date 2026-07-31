@@ -72,6 +72,25 @@ export default function ScratchExemption() {
 EOF
 }
 
+# inject_template_literal_violation TEMP_DIR FILENAME
+#   AtomBeam hidden inside a multi-line JS template literal (backtick string).
+#   The word appears on a body line that does NOT start with a comment marker,
+#   so the guard must catch it even though it is inside a template literal.
+inject_template_literal_violation() {
+  local dir="$1"
+  local fname="${2:-template_literal_violation.tsx}"
+  cat > "$dir/$fname" <<'EOF'
+// Synthetic scratch file — brand-guard template-literal regression test
+export default function ScratchTemplateLiteral() {
+  const label = `
+    Powered by AtomBeam codec —
+    multi-line template literal
+  `;
+  return <p>{label}</p>;
+}
+EOF
+}
+
 # inject_attr_violation TEMP_DIR [FILENAME]
 #   AtomBeam inside a JSX attribute value.
 inject_attr_violation() {
@@ -295,6 +314,33 @@ output14=$(run_guard_with_override _BRAND_GUARD_VLA_SRC "$TMP13" 2>&1) && ec14=$
 
 [ "$ec14" -ne 0 ] && fail "Guard failed after verified-legal-ai/components scratch removed (exit $ec14)."
 pass "Guard correctly returned exit code 0 on clean verified-legal-ai src."
+
+# ── Test 15: multi-line template literal in verified-legal-ai src is caught ─────
+echo ""
+echo "── Test 15: 'AtomBeam' in a multi-line template literal in verified-legal-ai src, expect exit 1 ──"
+
+TMP15=$(mktemp -d)
+trap "rm -rf '$TMP15'" EXIT
+inject_template_literal_violation "$TMP15"
+
+output15=$(run_guard_with_override _BRAND_GUARD_VLA_SRC "$TMP15" 2>&1) && ec15=$? || ec15=$?
+
+[ "$ec15" -ne 1 ] && fail "Expected exit code 1, got $ec15. Guard did not detect template-literal violation in verified-legal-ai src."
+echo "$output15" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output15" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected 'AtomBeam' inside a multi-line template literal in verified-legal-ai src."
+
+# ── Test 16: guard passes once template-literal scratch is removed ─────────────
+echo ""
+echo "── Test 16: after removing the template-literal violation, guard must pass ──────────────"
+
+rm -rf "$TMP15"
+mkdir -p "$TMP15"
+
+output16=$(run_guard_with_override _BRAND_GUARD_VLA_SRC "$TMP15" 2>&1) && ec16=$? || ec16=$?
+
+[ "$ec16" -ne 0 ] && fail "Guard failed after template-literal scratch removed (exit $ec16):\n$output16"
+pass "Guard correctly returned exit code 0 on clean verified-legal-ai src (post template-literal test)."
 
 echo ""
 echo "✅  All brand-guard regression tests passed."
