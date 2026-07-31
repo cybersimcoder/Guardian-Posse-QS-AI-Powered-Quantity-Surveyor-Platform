@@ -8,6 +8,7 @@ import { Router, type Request, type Response } from "express";
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
+import { sendMail } from "../lib/mailer.js";
 
 const router = Router();
 
@@ -60,6 +61,43 @@ router.post("/ssc/bundle-access-request", async (req: Request, res: Response) =>
       INSERT INTO ssc_bundle_access_requests (email, org, profile_id, reason)
       VALUES (${norm}, ${(org ?? "").trim()}, ${(profileId ?? "").trim()}, ${(reason ?? "").trim()})
     `);
+
+    // Fire-and-forget admin alert — never blocks the 200 response.
+    const adminEmail = process.env.GMAIL_EMAIL ?? "";
+    if (adminEmail) {
+      const orgStr       = (org ?? "").trim() || "(not provided)";
+      const profileStr   = (profileId ?? "").trim() || "(not provided)";
+      const reasonStr    = (reason ?? "").trim() || "(not provided)";
+      const approveLink  = `https://gpcybersecurity.com/api/ssc/bundle-access-approve`;
+
+      const text =
+        `New bundle access request received.\n\n` +
+        `Email:      ${norm}\n` +
+        `Org:        ${orgStr}\n` +
+        `Profile ID: ${profileStr}\n` +
+        `Reason:     ${reasonStr}\n\n` +
+        `To approve or deny, POST to:\n${approveLink}\n` +
+        `Body: { "id": <request_id>, "action": "approve" | "deny" }\n\n` +
+        `Or review all pending requests in the admin UI.`;
+
+      const html =
+        `<p><strong>New bundle access request received.</strong></p>` +
+        `<table cellpadding="4" style="border-collapse:collapse;font-family:monospace">` +
+        `<tr><td><strong>Email</strong></td><td>${norm}</td></tr>` +
+        `<tr><td><strong>Org</strong></td><td>${orgStr}</td></tr>` +
+        `<tr><td><strong>Profile ID</strong></td><td>${profileStr}</td></tr>` +
+        `<tr><td><strong>Reason</strong></td><td>${reasonStr}</td></tr>` +
+        `</table>` +
+        `<p>Review and action at the admin UI, or POST to <code>${approveLink}</code> ` +
+        `with <code>{ "id": &lt;request_id&gt;, "action": "approve" | "deny" }</code>.</p>`;
+
+      sendMail({
+        to: adminEmail,
+        subject: `[GP] Bundle access request — ${norm}`,
+        text,
+        html,
+      }).catch(() => { /* already logged inside sendMail */ });
+    }
 
     res.json({ ok: true, status: "pending" });
   } catch (e) {
