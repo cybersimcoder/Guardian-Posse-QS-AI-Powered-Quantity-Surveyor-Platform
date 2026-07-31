@@ -299,6 +299,9 @@ importers:
       '@workspace/api-client-react':
         specifier: workspace:*
         version: link:../../lib/api-client-react
+      '@workspace/cmmc-l2-practices':
+        specifier: workspace:*
+        version: link:../../lib/cmmc-l2-practices
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -1328,6 +1331,9 @@ importers:
       '@workspace/brand-tokens':
         specifier: workspace:*
         version: link:../../lib/brand-tokens
+      '@workspace/cmmc-l2-practices':
+        specifier: workspace:*
+        version: link:../../lib/cmmc-l2-practices
       '@workspace/eslint-config':
         specifier: workspace:*
         version: link:../../lib/eslint-config
@@ -2263,6 +2269,8 @@ importers:
       react:
         specifier: 'catalog:'
         version: 19.1.0
+
+  lib/cmmc-l2-practices: {}
 
   lib/db:
     dependencies:
