@@ -647,3 +647,229 @@ describe("SovereignSiteComposer — sessionStorage completely blocked", () => {
     expect(screen.getByText(/Active Governance Stack/i)).toBeTruthy();
   });
 });
+
+// ════════════════════════════════════════════════════════════════════════════
+// Layer 6 — Reload restore at 375 px portrait-phone viewport
+//
+// Mirrors every Layer 3 assertion at window.innerWidth = 375 px — narrower
+// than the Tailwind `sm:` breakpoint (640 px) — to catch regressions that
+// conditionally hide or omit elements at the smallest common phone width.
+//
+// Each test:
+//   a) Pre-sets sessionStorage (simulating a prior session),
+//   b) Mocks window.innerWidth = 375 px,
+//   c) Mounts SovereignSiteComposer fresh (simulating a page reload),
+//   d) Asserts the restored state is present in the DOM.
+// ════════════════════════════════════════════════════════════════════════════
+
+describe("SovereignSiteComposer — reload restore at 375 px portrait-phone viewport", () => {
+  beforeEach(() => {
+    clearSsc();
+    mockMobileViewport(375);
+  });
+  afterEach(() => {
+    cleanup();
+    clearSsc();
+    restoreViewport();
+  });
+
+  it("restores the nuclear profile and shows the detail panel header", async () => {
+    setSsc("nuclear", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/Active Governance Stack/i)).toBeTruthy();
+  });
+
+  it("shows the correct profile label in the restored detail panel", async () => {
+    setSsc("nuclear", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getAllByText(/Nuclear Operations/i).length).toBeGreaterThan(0);
+  });
+
+  it("restores the hospital profile and shows its label in the detail panel", async () => {
+    setSsc("hospital", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/Active Governance Stack/i)).toBeTruthy();
+    expect(screen.getAllByText(/Hospital \/ Health System/i).length).toBeGreaterThan(0);
+  });
+
+  it("restores the grid profile and shows its label in the detail panel", async () => {
+    setSsc("grid", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/Active Governance Stack/i)).toBeTruthy();
+    expect(screen.getAllByText(/Grid \/ Utility Operator/i).length).toBeGreaterThan(0);
+  });
+
+  it("restores the defense profile and shows its label in the detail panel", async () => {
+    setSsc("defense", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/Active Governance Stack/i)).toBeTruthy();
+    expect(screen.getAllByText(/Defense \/ GovCon/i).length).toBeGreaterThan(0);
+  });
+
+  it("restores the maritime profile and shows its label in the detail panel", async () => {
+    setSsc("maritime", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/Active Governance Stack/i)).toBeTruthy();
+    expect(screen.getAllByText(/Port \/ Maritime Authority/i).length).toBeGreaterThan(0);
+  });
+
+  it("restores the financial profile and shows its label in the detail panel", async () => {
+    setSsc("financial", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/Active Governance Stack/i)).toBeTruthy();
+    expect(screen.getAllByText(/Financial Institution/i).length).toBeGreaterThan(0);
+  });
+
+  it("shows chain activation cards (ALL LIVE badge) when profile is restored", async () => {
+    setSsc("nuclear", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/ALL LIVE/i)).toBeTruthy();
+  });
+
+  it("shows regulatory coverage bars section when profile is restored", async () => {
+    setSsc("nuclear", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/Regulatory Coverage/i)).toBeTruthy();
+  });
+
+  it("shows the air-gap bundle manifest when profile is restored", async () => {
+    setSsc("defense", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/VSFBP-CR Signed Manifest/i)).toBeTruthy();
+  });
+
+  it("shows the VSFSD-CR receipt in the chain strip when profile is restored", async () => {
+    setSsc("grid", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    const receipts = screen.getAllByText("VSFSD-CR");
+    expect(receipts.length).toBeGreaterThan(0);
+  });
+
+  // ── Compute Tier restore at 375 px ─────────────────────────────────────
+
+  it("restores Compute Tier active state alongside the profile at 375 px", async () => {
+    setSsc("nuclear", true);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/QGXGF-CR ACTIVE/i)).toBeTruthy();
+  });
+
+  it("shows QGXGF-CR in the receipt chain strip when Compute Tier is restored active", async () => {
+    setSsc("nuclear", true);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    const nodes = screen.getAllByText("QGXGF-CR");
+    expect(nodes.length).toBeGreaterThan(0);
+  });
+
+  it("shows the QGXGF-CR compute firmware bundle item when Compute Tier is restored active", async () => {
+    setSsc("defense", true);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/QGXGF-CR compute firmware/i)).toBeTruthy();
+  });
+
+  it("does NOT show QGXGF-CR ACTIVE badge when ssc_computeTier is 0 after restore", async () => {
+    setSsc("hospital", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.queryByText(/QGXGF-CR ACTIVE/i)).toBeNull();
+  });
+
+  it("shows 'Enable QGXGF-CR' button text when Compute Tier is restored as inactive", async () => {
+    setSsc("hospital", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/Enable QGXGF-CR/i)).toBeTruthy();
+  });
+
+  // ── No crash / all 6 profile cards still present at 375 px ───────────
+
+  it("still renders all 6 profile selector cards after restore at 375 px", async () => {
+    setSsc("nuclear", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    for (const p of PROFILES) {
+      expect(screen.getAllByText(p.label).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("selected profile card shows the ALL LIVE indicator (selected state) at 375 px", async () => {
+    setSsc("nuclear", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/ALL LIVE/i)).toBeTruthy();
+    expect(screen.getByText(/Active Governance Stack/i)).toBeTruthy();
+  });
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+// Layer 6b — Verify correct profile identity restored at 375 px
+// ════════════════════════════════════════════════════════════════════════════
+
+describe("SovereignSiteComposer — correct profile identity restored at 375 px", () => {
+  beforeEach(() => {
+    clearSsc();
+    mockMobileViewport(375);
+  });
+  afterEach(() => {
+    cleanup();
+    clearSsc();
+    restoreViewport();
+  });
+
+  it("restoring 'defense' does NOT show 'Nuclear Operations' in the detail panel header", async () => {
+    setSsc("defense", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    const heading = screen.getByText(/Active Governance Stack/i);
+    expect(heading.textContent).not.toMatch(/Nuclear Operations/);
+    expect(heading.textContent).toMatch(/Defense \/ GovCon/);
+  });
+
+  it("restoring 'financial' shows FFIEC CAT in the regulatory coverage section", async () => {
+    setSsc("financial", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getAllByText(/FFIEC CAT/i).length).toBeGreaterThan(0);
+  });
+
+  it("restoring 'hospital' shows HIPAA Security Rule in the regulatory coverage section", async () => {
+    setSsc("hospital", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/HIPAA Security Rule/i)).toBeTruthy();
+  });
+
+  it("restoring 'nuclear' shows NRC 10 CFR 50 in the regulatory coverage section", async () => {
+    setSsc("nuclear", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/NRC 10 CFR 50/i)).toBeTruthy();
+  });
+
+  it("restoring 'grid' shows NERC CIP v7 in the regulatory coverage section", async () => {
+    setSsc("grid", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/NERC CIP v7/i)).toBeTruthy();
+  });
+
+  it("restoring 'maritime' shows MTSA 33 CFR 105 in the regulatory coverage section", async () => {
+    setSsc("maritime", false);
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByText(/MTSA 33 CFR 105/i)).toBeTruthy();
+  });
+});
