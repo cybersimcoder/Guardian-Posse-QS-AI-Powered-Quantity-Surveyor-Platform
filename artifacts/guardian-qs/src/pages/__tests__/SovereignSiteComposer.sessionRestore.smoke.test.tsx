@@ -419,3 +419,38 @@ describe("SovereignSiteComposer — correct profile identity restored at 768 px"
     expect(screen.getByText(/MTSA 33 CFR 105/i)).toBeTruthy();
   });
 });
+
+// ════════════════════════════════════════════════════════════════════════════
+// Layer 4 — Stale / unknown profile ID in sessionStorage
+//
+// Verifies that a stored ssc_activeId that no longer matches any current
+// profile (e.g., after a rename or removal) does NOT crash the component.
+// The detail panel must be absent; all 6 selector cards must still render.
+// ════════════════════════════════════════════════════════════════════════════
+
+describe("SovereignSiteComposer — stale / unknown profile ID in sessionStorage", () => {
+  beforeEach(() => { clearSsc(); });
+  afterEach(() => { cleanup(); clearSsc(); });
+
+  it("renders without throwing when ssc_activeId is an unknown value", async () => {
+    sessionStorage.setItem("ssc_activeId", "unknown-site");
+    const Cmp = await getComponent();
+    expect(() => render(<Cmp />)).not.toThrow();
+  });
+
+  it("does NOT show the profile detail panel when ssc_activeId is unknown", async () => {
+    sessionStorage.setItem("ssc_activeId", "unknown-site");
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.queryByText(/Active Governance Stack/i)).toBeNull();
+  });
+
+  it("still renders all 6 profile selector cards when ssc_activeId is unknown", async () => {
+    sessionStorage.setItem("ssc_activeId", "unknown-site");
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    for (const p of PROFILES) {
+      expect(screen.getAllByText(p.label).length).toBeGreaterThan(0);
+    }
+  });
+});

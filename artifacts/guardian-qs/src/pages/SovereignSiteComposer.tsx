@@ -308,7 +308,9 @@ export default function SovereignSiteComposer() {
   const [activeId, setActiveId] = useState<ProfileId | null>(() => {
     try {
       const v = sessionStorage.getItem("ssc_activeId");
-      return (v as ProfileId) ?? null;
+      // Guard: discard stale IDs that no longer match any current profile.
+      if (v !== null && PROFILES.some(p => p.id === v)) return v as ProfileId;
+      return null;
     } catch { return null; }
   });
   const [wlOrg, setWlOrg]       = useState(() => {
