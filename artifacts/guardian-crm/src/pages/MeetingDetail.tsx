@@ -335,7 +335,7 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
   );
 }
 
-function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
+export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
   const [status, setStatus] = useState<"idle" | "generating" | "done" | "error">("idle");
   const [result, setResult] = useState<{ id: number; referenceNumber: string; subject: string } | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
