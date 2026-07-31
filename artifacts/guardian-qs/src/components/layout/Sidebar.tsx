@@ -400,6 +400,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Emergency Management",      path: "/emergency-management",       icon: Siren },
         { name: "Financial Infrastructure",  path: "/financial-infrastructure",   icon: Landmark },
         { name: "Site Composer",             path: "/sovereign-site-composer",    icon: Layers },
+        { name: "Quadradisic Compute",       path: "/quadradisic-compute",        icon: Cpu },
       ],
     }] : []),
     {

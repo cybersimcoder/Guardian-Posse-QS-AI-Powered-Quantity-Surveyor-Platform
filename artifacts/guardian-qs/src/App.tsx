@@ -171,6 +171,7 @@ import WorkstationMesh from "@/pages/WorkstationMesh";
 import EmergencyManagement from "@/pages/EmergencyManagement";
 import FinancialInfrastructure from "@/pages/FinancialInfrastructure";
 import SovereignSiteComposer from "@/pages/SovereignSiteComposer";
+import QuadradisicCompute from "@/pages/QuadradisicCompute";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
 if (typeof console !== "undefined") {
@@ -612,6 +613,7 @@ function GatedRouter() {
             <Route path="/emergency-management" component={EmergencyManagement} />
             <Route path="/financial-infrastructure" component={FinancialInfrastructure} />
             <Route path="/sovereign-site-composer" component={SovereignSiteComposer} />
+            <Route path="/quadradisic-compute" component={QuadradisicCompute} />
             <Route path="/site-command-center" component={SiteCommandCenter} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
