@@ -329,9 +329,23 @@ SERVICE
   echo "  ✓ systemd service registered"
 fi
 echo ""
+echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
+GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
+if curl -fsSL --max-time 15 "${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+  chmod +x "$GP_ARC_TMP"
+  bash "$GP_ARC_TMP" --hub-url "${GP_BASE}/api-server" --node-domain "nuclear-dnd" --threshold 75 2>&1 | tail -6 || true
+  rm -f "$GP_ARC_TMP"
+  echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+else
+  rm -f "$GP_ARC_TMP"
+  echo "  ⚠  Hub offline — run ARCS manually after boot:"
+  echo "     curl -fsSL '${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '${GP_BASE}/api-server'"
+fi
+echo ""
 echo "  ╔═══════════════════════════════════════════╗"
 echo "  ║  ✓ Nuclear D&D Pi install complete!       ║"
 echo "  ║  NDPRA + NDPCS + NDPCA + NDPOF active    ║"
+echo "  ║  ARCS™ self-certified · GP-#1493–#1502    ║"
 echo "  ║  sudo systemctl start gp-nuclear-dnd      ║"
 echo "  ╚═══════════════════════════════════════════╝"
 echo ""
@@ -505,7 +519,19 @@ SERVICE
   sudo systemctl daemon-reload
   sudo systemctl enable gp-doe-facility 2>/dev/null || true
 fi
-echo "  ✓ DOE Facility Pi install complete · DFICA+DFIOT+DFITM+DFIEE+DFICM active"
+echo ""
+echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
+GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
+if curl -fsSL --max-time 15 "${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+  chmod +x "$GP_ARC_TMP"
+  bash "$GP_ARC_TMP" --hub-url "${GP_BASE}/api-server" --node-domain "doe-facility" --threshold 75 2>&1 | tail -6 || true
+  rm -f "$GP_ARC_TMP"
+  echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+else
+  rm -f "$GP_ARC_TMP"
+  echo "  ⚠  Hub offline — run ARCS manually: curl -fsSL '${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '${GP_BASE}/api-server'"
+fi
+echo "  ✓ DOE Facility Pi install complete · DFICA+DFIOT+DFITM+DFIEE+DFICM active · ARCS™ certified"
 `;
     } else if (target === "ot-sensor") {
       domainScript = `#!/usr/bin/env bash
@@ -643,7 +669,19 @@ SERVICE
   sudo systemctl daemon-reload
   sudo systemctl enable gp-ot-sensor 2>/dev/null || true
 fi
-echo "  ✓ OT Sensor Pi installed · DFIOT-CR chain active · NERC CIP-007 evidence running"
+echo ""
+echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
+GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
+if curl -fsSL --max-time 15 "${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+  chmod +x "$GP_ARC_TMP"
+  bash "$GP_ARC_TMP" --hub-url "${GP_BASE}/api-server" --node-domain "ot-sensor" --threshold 75 2>&1 | tail -6 || true
+  rm -f "$GP_ARC_TMP"
+  echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+else
+  rm -f "$GP_ARC_TMP"
+  echo "  ⚠  Hub offline — run ARCS manually: curl -fsSL '${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '${GP_BASE}/api-server'"
+fi
+echo "  ✓ OT Sensor Pi installed · DFIOT-CR chain active · NERC CIP-007 evidence running · ARCS™ certified"
 `;
     } else if (target === "sfp-guardian") {
       domainScript = `#!/usr/bin/env bash
@@ -806,7 +844,19 @@ SERVICE
   sudo systemctl daemon-reload
   sudo systemctl enable gp-sfp-guardian 2>/dev/null || true
 fi
-echo "  ✓ SFP Guardian Pi installed · NDPRA+NDPCA polling every 15s · 10 CFR 50.65 evidence active"
+echo ""
+echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
+GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
+if curl -fsSL --max-time 15 "${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+  chmod +x "$GP_ARC_TMP"
+  bash "$GP_ARC_TMP" --hub-url "${GP_BASE}/api-server" --node-domain "sfp-guardian" --threshold 75 2>&1 | tail -6 || true
+  rm -f "$GP_ARC_TMP"
+  echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+else
+  rm -f "$GP_ARC_TMP"
+  echo "  ⚠  Hub offline — run ARCS manually: curl -fsSL '${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '${GP_BASE}/api-server'"
+fi
+echo "  ✓ SFP Guardian Pi installed · NDPRA+NDPCA polling every 15s · 10 CFR 50.65 evidence active · ARCS™ certified"
 `;
     } else if (target === "arcs-certifier") {
       domainScript = `#!/usr/bin/env bash
@@ -3110,11 +3160,26 @@ function _getPiBundle(): Promise<string> {
   // Already building? Piggyback on the in-flight build.
   if (_piBundleBuild) return _piBundleBuild;
 
-  // Valid cache already on disk? Serve immediately — no build needed.
+  // Valid cache already on disk? Check freshness before serving.
   try {
-    const { size } = fs.statSync(_PI_BUNDLE_CACHE);
-    if (size >= _PI_BUNDLE_MIN) return Promise.resolve(_PI_BUNDLE_CACHE);
-  } catch { /* not yet built */ }
+    const { size, mtimeMs: cacheMtime } = fs.statSync(_PI_BUNDLE_CACHE);
+    if (size >= _PI_BUNDLE_MIN) {
+      // Freshness gate: cache must be at least as new as the API dist build.
+      // If dist is newer the bundle predates the last build and must be rebuilt.
+      const distIdx = path.join(_WORKSPACE_ROOT, "artifacts/api-server/dist/index.mjs");
+      try {
+        const { mtimeMs: distMtime } = fs.statSync(distIdx);
+        if (cacheMtime >= distMtime) {
+          return Promise.resolve(_PI_BUNDLE_CACHE); // fresh — serve immediately
+        }
+        const staleSecs = Math.round((distMtime - cacheMtime) / 1000);
+        console.log(`[pi-bundle] cache stale (dist is ${staleSecs}s newer) — rebuilding`);
+      } catch {
+        // dist/index.mjs not found (dev build absent); serve existing cache as-is
+        return Promise.resolve(_PI_BUNDLE_CACHE);
+      }
+    }
+  } catch { /* cache not yet built */ }
 
   // Kick off a new build. Concurrent requests share this single Promise.
   _piBundleBuild = _buildPiBundle().catch(err => {

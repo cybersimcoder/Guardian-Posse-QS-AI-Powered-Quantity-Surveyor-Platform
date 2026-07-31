@@ -42,6 +42,7 @@ import {
   Monitor,
   Building2,
   Users,
+  FileText,
 } from "lucide-react";
 
 // ── Status helpers ────────────────────────────────────────────────────────────
@@ -355,8 +356,31 @@ export default function CmmcEvidence() {
   const [mode, setMode] = useState<"posture" | "customer">("posture");
   const [filterStatus, setFilterStatus] = useState<PracticeStatus | "ALL">("ALL");
   const [domainFilter, setDomainFilter] = useState<DomainCode | "ALL">("ALL");
+  const [pdfBusy, setPdfBusy] = useState(false);
 
   const totalPractices = CMMC_L2_PRACTICES.length;
+
+  const handleScorecardPdf = async () => {
+    setPdfBusy(true);
+    try {
+      const [{ pdf }, { ScorecardPdf }] = await Promise.all([
+        import("@react-pdf/renderer"),
+        import("@/lib/cmmc-scorecard-pdf"),
+      ]);
+      const blob = await pdf(<ScorecardPdf />).toBlob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href     = url;
+      a.download = `gp-cmmc-scorecard-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      console.error("Scorecard PDF failed:", e);
+      alert("PDF generation failed. Check console.");
+    } finally {
+      setPdfBusy(false);
+    }
+  };
 
   const handleDownload = async () => {
     const token = localStorage.getItem("gp_token") ?? "";
@@ -478,6 +502,13 @@ export default function CmmcEvidence() {
             </Button>
             <Button size="sm" variant="outline" className="h-7 text-xs gap-1 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10" onClick={handlePoamDownload}>
               <ArrowDownToLine className="h-3 w-3" />POA&amp;M (.xlsx)
+            </Button>
+            <Button
+              size="sm" variant="outline" disabled={pdfBusy}
+              className="h-7 text-xs gap-1 border-sky-500/30 text-sky-300 hover:bg-sky-500/10 disabled:opacity-50"
+              onClick={handleScorecardPdf}
+            >
+              <FileText className="h-3 w-3" />{pdfBusy ? "Generating…" : "Scorecard PDF"}
             </Button>
           </div>
 
