@@ -1,6 +1,6 @@
 import { FrameworkEvidencePage, FrameworkMeta } from '@/components/FrameworkEvidencePage';
 
-const FW: FrameworkMeta = {
+export const FW: FrameworkMeta = {
   id: 'fedramp',
   name: 'FedRAMP Moderate Evidence',
   version: 'Rev 5 · NIST SP 800-53',

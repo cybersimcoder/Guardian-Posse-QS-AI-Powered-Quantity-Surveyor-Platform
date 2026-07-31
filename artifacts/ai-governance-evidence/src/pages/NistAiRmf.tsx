@@ -1,6 +1,6 @@
 import { FrameworkEvidencePage, FrameworkMeta } from '@/components/FrameworkEvidencePage';
 
-const FW: FrameworkMeta = {
+export const FW: FrameworkMeta = {
   id: 'nist-ai-rmf',
   name: 'NIST AI Risk Management Framework',
   version: 'AI RMF 1.0 · NIST AI 100-1',

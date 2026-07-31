@@ -1,6 +1,6 @@
 import { FrameworkEvidencePage, FrameworkMeta } from '@/components/FrameworkEvidencePage';
 
-const FW: FrameworkMeta = {
+export const FW: FrameworkMeta = {
   id: 'nerc-cip',
   name: 'NERC CIP Evidence',
   version: 'CIP-002 through CIP-013 · FERC Order 887',

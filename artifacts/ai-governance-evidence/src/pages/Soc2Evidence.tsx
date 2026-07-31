@@ -1,6 +1,6 @@
 import { FrameworkEvidencePage, FrameworkMeta } from '@/components/FrameworkEvidencePage';
 
-const FW: FrameworkMeta = {
+export const FW: FrameworkMeta = {
   id: 'soc2',
   name: 'SOC 2 Type II Evidence',
   version: 'AICPA Trust Services Criteria 2022',
