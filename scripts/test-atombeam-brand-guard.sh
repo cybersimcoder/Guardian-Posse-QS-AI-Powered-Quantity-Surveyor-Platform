@@ -60,7 +60,8 @@ EOF
 }
 
 # inject_exemption TEMP_DIR [FILENAME]
-#   Writes a synthetic .tsx file where AtomBeam is annotated as intentional.
+#   Writes a synthetic .tsx file where the AtomBeam reference is annotated as
+#   intentional (atombeam-brand-ok).
 inject_exemption() {
   local dir="$1"
   local fname="${2:-exemption.tsx}"
@@ -117,6 +118,48 @@ const DESCRIPTION = `
 export default function ScratchBulletViolation() {
   return <p>{DESCRIPTION}</p>;
 }
+EOF
+}
+
+# inject_block_comment TEMP_DIR [FILENAME]
+#   AtomBeam on a non-leading continuation line inside a /* ... */ block
+#   comment — must NOT trigger a violation.
+inject_block_comment() {
+  local dir="$1"
+  local fname="${2:-block_comment.tsx}"
+  cat > "$dir/$fname" <<'EOF'
+/* ── product catalogue ─────────────────────────────────────────
+   Rules:
+   • No "AtomBeam" — it is Guardian Posse brand
+   • No "NeurPac"  — it is Nucleus
+   • Nucleus Codec = Guardian Posse Nucleus Encoder / Decoder
+──────────────────────────────────────────────────────────────── */
+export default function ScratchBlockComment() {
+  return <p>No rendered brand copy here</p>;
+}
+EOF
+}
+
+# inject_inline_comment_then_code TEMP_DIR [FILENAME]
+#   /* comment */ followed immediately by rendered AtomBeam code on the same
+#   line — MUST trigger a violation (guard must not skip the trailing code).
+inject_inline_comment_then_code() {
+  local dir="$1"
+  local fname="${2:-inline_then_code.tsx}"
+  cat > "$dir/$fname" <<'EOF'
+/* comment */ export default function Bad() { return <p>AtomBeam codec</p>; }
+EOF
+}
+
+# inject_dual_inline_comments TEMP_DIR [FILENAME]
+#   Two inline block comments on one line with rendered AtomBeam between them:
+#   /* a */ <p>AtomBeam</p> /* b */
+#   MUST trigger a violation — the greedy-match false-negative regression.
+inject_dual_inline_comments() {
+  local dir="$1"
+  local fname="${2:-dual_inline.tsx}"
+  cat > "$dir/$fname" <<'EOF'
+export default function Bad() { return /* a */ <p>AtomBeam codec</p>; /* b */ }
 EOF
 }
 
@@ -286,8 +329,7 @@ echo "$output12" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD F
 pass "Guard correctly caught 'AtomBeam' on a bullet-prefixed line inside a template literal."
 
 # ── Test 13: violation inside verified-legal-ai src/components is caught ───────
-# Confirms the fully-recursive VLA scan reaches the components/ subdirectory,
-# not just pages/ or top-level src files.
+# Confirms the fully-recursive VLA scan reaches the components/ subdirectory.
 echo ""
 echo "── Test 13: inject 'AtomBeam' in verified-legal-ai src/components, expect exit 1 ─────────"
 
@@ -319,11 +361,11 @@ pass "Guard correctly returned exit code 0 on clean verified-legal-ai src."
 echo ""
 echo "── Test 15: 'AtomBeam' in a multi-line template literal in verified-legal-ai src, expect exit 1 ──"
 
-TMP15=$(mktemp -d)
-trap "rm -rf '$TMP15'" EXIT
-inject_template_literal_violation "$TMP15"
+TMP_15=$(mktemp -d)
+trap "rm -rf '$TMP_15'" EXIT
+inject_template_literal_violation "$TMP_15"
 
-output15=$(run_guard_with_override _BRAND_GUARD_VLA_SRC "$TMP15" 2>&1) && ec15=$? || ec15=$?
+output15=$(run_guard_with_override _BRAND_GUARD_VLA_SRC "$TMP_15" 2>&1) && ec15=$? || ec15=$?
 
 [ "$ec15" -ne 1 ] && fail "Expected exit code 1, got $ec15. Guard did not detect template-literal violation in verified-legal-ai src."
 echo "$output15" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
@@ -334,13 +376,54 @@ pass "Guard correctly detected 'AtomBeam' inside a multi-line template literal i
 echo ""
 echo "── Test 16: after removing the template-literal violation, guard must pass ──────────────"
 
-rm -rf "$TMP15"
-mkdir -p "$TMP15"
+rm -rf "$TMP_15"
+mkdir -p "$TMP_15"
 
-output16=$(run_guard_with_override _BRAND_GUARD_VLA_SRC "$TMP15" 2>&1) && ec16=$? || ec16=$?
+output16=$(run_guard_with_override _BRAND_GUARD_VLA_SRC "$TMP_15" 2>&1) && ec16=$? || ec16=$?
 
 [ "$ec16" -ne 0 ] && fail "Guard failed after template-literal scratch removed (exit $ec16):\n$output16"
 pass "Guard correctly returned exit code 0 on clean verified-legal-ai src (post template-literal test)."
+
+# ── Test 17: block comment continuation lines must NOT trigger a failure ───────
+echo ""
+echo "── Test 17: 'AtomBeam' on a continuation line inside /* … */ — expect exit 0 ────────────"
+
+TMP17=$(mktemp -d)
+trap "rm -rf '$TMP17'" EXIT
+inject_block_comment "$TMP17"
+
+output17=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP17" 2>&1) && ec17=$? || ec17=$?
+
+[ "$ec17" -ne 0 ] && fail "Guard failed on a block-comment continuation line (exit $ec17):\n$output17"
+pass "Guard correctly ignored 'AtomBeam' inside a /* … */ block comment continuation line."
+
+# ── Test 18: rendered code after */ on the same closing line IS caught ─────────
+echo ""
+echo "── Test 18: 'AtomBeam' in code after */ on the same line — expect exit 1 ─────────────────"
+
+TMP18=$(mktemp -d)
+trap "rm -rf '$TMP18'" EXIT
+inject_inline_comment_then_code "$TMP18"
+
+output18=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP18" 2>&1) && ec18=$? || ec18=$?
+
+[ "$ec18" -ne 1 ] && fail "Expected exit code 1, got $ec18. Guard missed rendered code after */ on the same line."
+echo "$output18" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+pass "Guard correctly caught 'AtomBeam' in rendered code appearing after */ on the same line."
+
+# ── Test 19: two inline block comments with rendered AtomBeam between them ────
+echo ""
+echo "── Test 19: 'AtomBeam' between /* a */ and /* b */ on one line — expect exit 1 ───────────"
+
+TMP19=$(mktemp -d)
+trap "rm -rf '$TMP19'" EXIT
+inject_dual_inline_comments "$TMP19"
+
+output19=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP19" 2>&1) && ec19=$? || ec19=$?
+
+[ "$ec19" -ne 1 ] && fail "Expected exit code 1, got $ec19. Guard missed AtomBeam between two inline block comments (greedy-match regression)."
+echo "$output19" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+pass "Guard correctly caught 'AtomBeam' between two inline block comments on one line."
 
 echo ""
 echo "✅  All brand-guard regression tests passed."

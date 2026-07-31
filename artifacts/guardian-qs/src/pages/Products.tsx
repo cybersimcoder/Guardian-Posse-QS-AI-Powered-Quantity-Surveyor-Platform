@@ -27,7 +27,7 @@ const FUCHSIA = "#d946ef";
 
 /* ── product catalogue ───────────────────────────────────────
    Rules:
-   • No "AtomBeam" — it's Guardian Posse   atombeam-brand-ok
+   • No "AtomBeam" — it's Guardian Posse
    • No "NeurPac"  — it's Nucleus
    • Nucleus Codec = Guardian Posse Nucleus Encoder / Decoder
 ──────────────────────────────────────────────────────────── */

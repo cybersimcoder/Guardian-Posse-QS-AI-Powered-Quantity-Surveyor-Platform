@@ -30,56 +30,83 @@ GUARDIAN_QS_SRC="${_BRAND_GUARD_GQS_SRC:-artifacts/guardian-qs/src}"
 GUARDIAN_CRM_SRC="${_BRAND_GUARD_CRM_SRC:-artifacts/guardian-crm/src}"
 VERIFIED_LEGAL_AI_SRC="${_BRAND_GUARD_VLA_SRC:-artifacts/verified-legal-ai/src}"
 
-# Step 1: collect every line that contains "AtomBeam" across all scanned layers.
-# atombeam-grid: full recursive scan of pages/, components/, and top-level src files
-PAGES_MATCHES=$(grep -rn "AtomBeam" "$ATOMBEAM_GRID_SRC/pages" --include="*.tsx" --include="*.ts" 2>/dev/null)
-COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$ATOMBEAM_GRID_SRC/components" --include="*.tsx" --include="*.ts" 2>/dev/null)
-TOPLEVEL_MATCHES=$(grep -n "AtomBeam" "$ATOMBEAM_GRID_SRC"/*.tsx "$ATOMBEAM_GRID_SRC"/*.ts 2>/dev/null | grep -v "^Binary")
+# Collect all .tsx/.ts files to scan — fully recursive across all 4 artifact src trees.
+ALL_FILES=$(find \
+    "$ATOMBEAM_GRID_SRC" \
+    "$GUARDIAN_QS_SRC" \
+    "$GUARDIAN_CRM_SRC" \
+    "$VERIFIED_LEGAL_AI_SRC" \
+    \( -name "*.tsx" -o -name "*.ts" \) 2>/dev/null | grep -v '^$')
 
-# guardian-qs: fully recursive scan of the entire src/ tree (pages, components,
-# routes, lib, hooks, data, and any future subdirectories)
-GQS_MATCHES=$(grep -rn "AtomBeam" "$GUARDIAN_QS_SRC" --include="*.tsx" --include="*.ts" 2>/dev/null)
-
-# guardian-crm: fully recursive scan of the entire src/ tree
-CRM_MATCHES=$(grep -rn "AtomBeam" "$GUARDIAN_CRM_SRC" --include="*.tsx" --include="*.ts" 2>/dev/null)
-
-# verified-legal-ai: fully recursive scan of the entire src/ tree
-VLA_MATCHES=$(grep -rn "AtomBeam" "$VERIFIED_LEGAL_AI_SRC" --include="*.tsx" --include="*.ts" 2>/dev/null)
-
-# Combine all matches
-ALL_MATCHES=$(printf '%s\n%s\n%s\n%s\n%s\n%s' \
-  "$PAGES_MATCHES" "$COMPONENTS_MATCHES" "$TOPLEVEL_MATCHES" \
-  "$GQS_MATCHES" "$CRM_MATCHES" "$VLA_MATCHES" \
-  | grep -v '^$')
-
-if [ -z "$ALL_MATCHES" ]; then
-  echo "✅  No 'AtomBeam' occurrences found — brand guard passed."
+if [ -z "$ALL_FILES" ]; then
+  echo "✅  No files found to scan — brand guard passed."
   exit 0
 fi
 
-# Step 2: filter out lines that are purely in comments.
-#   The grep -n output format is  "path/file.tsx:LINE: <content>"
-#   A comment line's content (the part after "path:N:") will start with
-#   optional whitespace then one of:  //   *   /*
-#   We match that by stripping the "path:N:" prefix and checking the rest.
-RENDERED_MATCHES=$(echo "$ALL_MATCHES" | while IFS= read -r line; do
-  # Extract the content part: everything after the third colon group
-  # (file.tsx:42:<content>) — works for absolute/relative paths too.
-  content=$(echo "$line" | sed 's|^[^:]*:[0-9]*:||')
+# Scan every file with awk so block-comment state can be tracked across lines.
+#
+# The awk program reads every line of every file.  It keeps track of whether
+# the current line sits inside a /* ... */ block comment; if so the line is
+# skipped regardless of content.  Only lines that:
+#   (a) contain "AtomBeam",
+#   (b) are NOT inside a /* ... */ block comment,
+#   (c) do NOT start with a pure-comment token (// * /*), and
+#   (d) do NOT carry an atombeam-brand-ok exemption annotation
+# are printed as violations.
+RENDERED_MATCHES=$(echo "$ALL_FILES" | tr '\n' '\0' | xargs -0 awk '
+BEGIN { in_block = 0 }
 
-  # Skip pure comment lines (// …  or  * …  or  /* … )
-  if echo "$content" | grep -qE '^\s*(//|/\*|\*)'; then
-    continue
-  fi
+# Reset block-comment state at the first line of every new file.
+FNR == 1 { in_block = 0 }
 
-  # Skip lines carrying an explicit exemption annotation
-  if echo "$content" | grep -q "atombeam-brand-ok"; then
-    continue
-  fi
+{
+  line = $0
 
-  # This line has "AtomBeam" in a non-comment, non-exempt context — report it.
-  echo "$line"
-done)
+  # ── inside a block comment ─────────────────────────────────────────────
+  # If we are inside a /* ... */ block, skip until we see the closer.
+  # When the closer appears, strip up to and including */ and continue
+  # processing any code that trails on the same line.
+  if (in_block) {
+    pos = index(line, "*/")
+    if (pos == 0) { next }      # still fully inside block — skip entire line
+    in_block = 0
+    line = substr(line, pos + 2)   # keep only the post-closer content
+    if (line ~ /^[[:space:]]*$/) { next }
+  }
+
+  # ── strip complete inline /* ... */ spans (non-greedy, left-to-right) ────
+  # Iteratively find the first /* and the first */ after it, strip that span,
+  # and repeat.  This avoids the greedy false-negative where two inline
+  # comments on one line (/* a */ <rendered> /* b */) would swallow the
+  # rendered content between them.
+  while ((open_pos = index(line, "/*")) > 0) {
+    rest = substr(line, open_pos + 2)
+    close_pos = index(rest, "*/")
+    if (close_pos == 0) break   # unclosed — handled by block-opener check below
+    line = substr(line, 1, open_pos - 1) substr(rest, close_pos + 2)
+  }
+
+  # ── detect an unclosed block-comment opener on this line ───────────────
+  # After stripping complete spans, if /* remains there is no matching */,
+  # so everything from /* onward is a block-comment opening.
+  if (index(line, "/*") > 0) {
+    in_block = 1
+    sub(/\/\*.*/, "", line)     # strip the opener and everything after it
+  }
+
+  # ── skip if nothing meaningful remains after stripping comments ─────────
+  if (line ~ /^[[:space:]]*$/) { next }
+
+  # ── skip pure single-line comment lines (// …) or continuation (* …) ───
+  if (line ~ /^[[:space:]]*(\/\/|\*)/) next
+
+  # ── skip lines carrying an explicit exemption annotation ───────────────
+  if (index($0, "atombeam-brand-ok") > 0) next
+
+  # ── report any line with "AtomBeam" in the non-comment content ─────────
+  if (index(line, "AtomBeam") > 0) print FILENAME ":" FNR ":" $0
+}
+')
 
 if [ -z "$RENDERED_MATCHES" ]; then
   echo "✅  All 'AtomBeam' occurrences are in code comments — brand guard passed."
