@@ -608,5 +608,35 @@ output29=$(run_guard_with_override _BRAND_GUARD_KOJIE_SCOUT_SRC "$TMP28" 2>&1) &
 [ "$ec29" -ne 0 ] && fail "Guard failed after kojie-talent-scout scratch removed (exit $ec29)."
 pass "Guard correctly returned exit code 0 on clean kojie-talent-scout src."
 
+# ── Test 30: violation in a top-level GQS src file (no subdir) ────────────────
+# Sidebar data files (lib/, data/) sit directly under src/ — not inside pages/
+# or routes/.  This test confirms the guard's recursive scan reaches a file
+# placed at the immediate root of the GQS src tree.
+echo ""
+echo "── Test 30: inject 'AtomBeam' into a top-level GQS src file (e.g. sidebar.ts), expect exit 1 ──"
+
+TMP30=$(mktemp -d)
+trap "rm -rf '$TMP30'" EXIT
+inject_violation "$TMP30" "sidebar.ts"
+
+output30=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP30" 2>&1) && ec30=$? || ec30=$?
+
+[ "$ec30" -ne 1 ] && fail "Expected exit code 1, got $ec30. Guard did not detect violation in top-level GQS src file."
+echo "$output30" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output30" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected 'AtomBeam' injected at the top level of the GQS src tree."
+
+# ── Test 31: guard passes once the top-level GQS violation is removed ─────────
+echo ""
+echo "── Test 31: after removing the top-level GQS violation, guard must pass ───────────────────"
+
+rm -rf "$TMP30"
+mkdir -p "$TMP30"
+
+output31=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP30" 2>&1) && ec31=$? || ec31=$?
+
+[ "$ec31" -ne 0 ] && fail "Guard failed after top-level GQS scratch removed (exit $ec31)."
+pass "Guard correctly returned exit code 0 on clean GQS src (post top-level file test)."
+
 echo ""
 echo "✅  All brand-guard regression tests passed."
