@@ -15,6 +15,7 @@
  */
 
 import { useState, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -22,8 +23,9 @@ import {
   XCircle, MinusCircle, Search, ChevronDown, ChevronUp, ExternalLink,
   Download, Zap, Clock, RefreshCw, Network, Server, Lock, Scale,
   ArrowRight, BookOpen, Cpu, Eye, Globe, Database, Radio,
-  FileCheck2, ClipboardList, Link2, CheckCheck, CircleDot,
+  FileCheck2, ClipboardList, Link2, CheckCheck, CircleDot, Loader2,
 } from "lucide-react";
+import { getApiBase } from "@/lib/api";
 import {
   CMMC_L2_PRACTICES,
   DOMAIN_ORDER,
@@ -41,6 +43,21 @@ import {
   type ProcessRecord,
   type ProcessStatus,
 } from "@/lib/evidenceProcessRegistry";
+
+// ── Live posture fetcher (mirrors Dashboard.tsx pattern) ─────────────────────
+interface PostureScore {
+  met: number;
+  total: number;
+  percent: number;
+}
+
+async function fetchPostureScore(): Promise<PostureScore> {
+  const base = getApiBase();
+  const res = await fetch(`${base}/api/otcomply/intelligence/posture`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json() as { ok: boolean; score: PostureScore };
+  return data.score;
+}
 
 // ── Cross-framework control registry (non-CMMC) ───────────────────────────────
 type CrossFramework = "FedRAMP" | "NERC CIP" | "NRC" | "SOC 2" | "NIST AI RMF";
@@ -169,6 +186,12 @@ function RegistryTab() {
   const [query, setQuery]         = useState("");
   const [expanded, setExpanded]   = useState<string | null>(null);
 
+  const { data: posture, isLoading: postureLoading, isError: postureError, refetch: postureRefetch } = useQuery({
+    queryKey: ["otcomply-posture"],
+    queryFn: fetchPostureScore,
+    staleTime: 5 * 60 * 1000,
+  });
+
   const cmmcRows = useMemo(() => CMMC_L2_PRACTICES.map((p): {
     id:string; framework:string; family:string; name:string; requirement:string;
     evidenceArtifact:string; status:string; frequency:string; automationPath:string|null; receiptTag:string|null;
@@ -208,6 +231,42 @@ function RegistryTab() {
   return (
     <div className="space-y-4">
       <SectionHead icon={Database} label="Control → Evidence Map" count={filtered.length} />
+
+      {/* Live Coverage card — sourced from posture API, same as Dashboard */}
+      <div className="rounded-xl border border-white/8 bg-black/20 px-4 py-3 flex items-center gap-4">
+        <Shield className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+        <div className="flex-1 min-w-0">
+          <div className="text-[10px] font-mono text-white/35 uppercase tracking-widest mb-0.5">
+            CMMC L2 Coverage — live posture feed
+          </div>
+          {postureLoading && (
+            <div className="flex items-center gap-2 text-xs text-white/40">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              Loading live score…
+            </div>
+          )}
+          {postureError && (
+            <div className="flex items-center gap-2 text-xs text-red-400/70">
+              <AlertCircle className="w-3 h-3" />
+              Could not reach posture API
+              <button onClick={() => postureRefetch()} className="underline hover:text-red-300 transition-colors">retry</button>
+            </div>
+          )}
+          {posture && (
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className="text-xl font-bold font-mono text-emerald-400">{posture.percent}%</span>
+              <span className="text-xs font-mono text-white/50">{posture.met} / {posture.total} controls met</span>
+              <button
+                onClick={() => postureRefetch()}
+                className="ml-auto flex items-center gap-1 text-[10px] font-mono text-white/25 hover:text-white/50 transition-colors"
+                title="Refresh live score"
+              >
+                <RefreshCw className="w-3 h-3" /> refresh
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
 
       {/* Filters */}
       <div className="flex flex-wrap gap-2 items-center">
