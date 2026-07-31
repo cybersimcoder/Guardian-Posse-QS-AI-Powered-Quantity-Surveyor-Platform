@@ -4,6 +4,7 @@
 // White-label sovereign governance across every site type.
 
 import { useState, useEffect } from "react";
+import { Link } from "wouter";
 import {
   Atom, Heart, BatteryCharging, Anchor, Shield, Landmark,
   CheckCircle2, Circle, Zap, Lock, Globe, Package, RefreshCw,
@@ -561,7 +562,16 @@ export default function SovereignSiteComposer() {
                           <div className="w-1.5 h-1.5 rounded-full" style={{ background: "#8b5cf6" }} />
                           Fusion / Declaration — violet
                         </span>
-                        <span className="ml-auto text-gray-500 font-mono">FAM-QGX GP-#1573–#1582</span>
+                        <div className="ml-auto flex items-center gap-3">
+                          <Link
+                            href="/quadradisic-compute"
+                            className="flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-lg border transition-colors"
+                            style={{ color: "#8b5cf6", borderColor: "#8b5cf660", background: "rgba(139,92,246,0.10)" }}
+                          >
+                            Full spec <ChevronRight size={11} />
+                          </Link>
+                          <span className="text-gray-500 font-mono">FAM-QGX GP-#1573–#1582</span>
+                        </div>
                       </div>
                     </div>
                   )}
