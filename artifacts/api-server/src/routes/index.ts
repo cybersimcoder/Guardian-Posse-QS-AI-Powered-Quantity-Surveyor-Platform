@@ -189,6 +189,7 @@ import automationsRouter from "./automations.js";
 import chainEngineRouter from "./chain-engine.js";
 import { crmRouter } from "./crm.js";
 import arcRouter from "./arc.js";
+import qgxComputePathRouter from "./qgxComputePath.js";
 import aitRouter from "./ait.js";
 import grdRouter from "./grd.js";
 import wsmRouter from "./wsm.js";
@@ -470,6 +471,7 @@ router.use(aiRiskRouter);
 // Auth handled internally; dashboard + pipeline are public-read; writes require auth.
 router.use("/crm", crmRouter);
 router.use(arcRouter);
+router.use(qgxComputePathRouter);
 
 // FAM-AIT — AI Transparency & Explainability Chain (GP-#1513–#1522)
 // NIST AI RMF 2.0 · EU AI Act 2024/1689 · ISO/IEC 42001 · IEEE 7001/7003

@@ -467,9 +467,104 @@ export default function QuadradisicCompute() {
           </div>
         </div>
 
+        {/* ── API Reference: /api/qgx/compute-path ─────────────────────── */}
+        <h2 className="text-lg font-bold mb-4" style={{ color: "#94a3b8" }}>
+          <span style={{ color: FUSE_COLOR }}>05</span> &nbsp; API Reference — <span className="font-mono" style={{ color: HPC_COLOR }}>POST /api/qgx/compute-path</span>
+        </h2>
+        <div className="rounded-2xl border mb-10 overflow-hidden" style={{ borderColor: `${HPC_COLOR}50`, background: CARD }}>
+          {/* Header */}
+          <div className="flex flex-wrap items-center gap-3 px-6 py-4 border-b"
+            style={{ borderColor: `${HPC_COLOR}25`, background: `${HPC_COLOR}0a` }}>
+            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded"
+              style={{ background: `${HPC_COLOR}22`, color: HPC_COLOR }}>QGXRM-CR</span>
+            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded"
+              style={{ background: `${HPC_COLOR}22`, color: HPC_COLOR }}>GP-#1578</span>
+            <span className="text-xs text-gray-400">
+              Resource-Managed Attestation — query the optimal governance path from any pipeline
+            </span>
+            <span className="ml-auto text-xs px-2 py-0.5 rounded border font-mono"
+              style={{ borderColor: EDGE, color: "#94a3b8" }}>Auth: X-Admin-Key or Clerk superAdmin JWT</span>
+          </div>
+
+          {/* Schema + curl examples */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 divide-y lg:divide-y-0 lg:divide-x"
+            style={{ borderColor: EDGE }}>
+            <div className="p-6">
+              <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Request body</div>
+              <pre className="text-xs font-mono rounded-lg p-4 leading-relaxed overflow-x-auto"
+                style={{ background: BG, border: `1px solid ${EDGE}`, color: "#e2e8f0" }}>{`{
+  "wattage":  number,          // positive, watts
+  "chipArch": "arm"            // explicit ARM/Pi path
+            | "cuda"           // NVIDIA CUDA path
+            | "rocm"           // AMD ROCm path
+            | "gaudi"          // Intel Gaudi path
+            | "auto"           // QGXRM-CR selects by wattage
+}`}</pre>
+
+              <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 mt-5">Response</div>
+              <pre className="text-xs font-mono rounded-lg p-4 leading-relaxed overflow-x-auto"
+                style={{ background: BG, border: `1px solid ${EDGE}`, color: "#e2e8f0" }}>{`{
+  "receipt":  "QGXAR-CR" | "QGXCU-CR"
+            | "QGXRO-CR" | "QGXGA-CR",
+  "fallback": string[],        // ranked fallback chain
+  "rationale": string,         // human-readable path reason
+  "qgxrm": {
+    "receipt": "QGXRM-CR",
+    "gp":      "GP-#1578",
+    "pcm":     "PCM-DCCCCVIII",
+    "wattage": number,
+    "chipArch": string,
+    "hmac":    string,         // HMAC-SHA256 of decision
+    "ts":      string          // ISO-8601 timestamp
+  }
+}`}</pre>
+            </div>
+
+            {/* curl examples */}
+            <div className="p-6">
+              <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">curl examples</div>
+
+              <div className="text-xs font-bold mb-2" style={{ color: PI_COLOR }}>Edge / Pi (auto-select, 7 W)</div>
+              <pre className="text-xs font-mono rounded-lg p-3 mb-4 leading-relaxed overflow-x-auto"
+                style={{ background: BG, border: `1px solid ${EDGE}`, color: "#e2e8f0" }}>{`curl -s -X POST https://your-domain/api/qgx/compute-path \\
+  -H "Content-Type: application/json" \\
+  -H "X-Admin-Key: $ADMIN_KEY" \\
+  -d '{"wattage": 7, "chipArch": "auto"}' | jq .`}</pre>
+
+              <div className="text-xs font-bold mb-2" style={{ color: NV_COLOR }}>HPC node (CUDA explicit, 700 W)</div>
+              <pre className="text-xs font-mono rounded-lg p-3 mb-4 leading-relaxed overflow-x-auto"
+                style={{ background: BG, border: `1px solid ${EDGE}`, color: "#e2e8f0" }}>{`curl -s -X POST https://your-domain/api/qgx/compute-path \\
+  -H "Content-Type: application/json" \\
+  -H "X-Admin-Key: $ADMIN_KEY" \\
+  -d '{"wattage": 700, "chipArch": "cuda"}' | jq .`}</pre>
+
+              <div className="text-xs font-bold mb-2" style={{ color: AMD_COLOR }}>Sovereign AI run (ROCm explicit, 750 W)</div>
+              <pre className="text-xs font-mono rounded-lg p-3 leading-relaxed overflow-x-auto"
+                style={{ background: BG, border: `1px solid ${EDGE}`, color: "#e2e8f0" }}>{`curl -s -X POST https://your-domain/api/qgx/compute-path \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer $CLERK_TOKEN" \\
+  -d '{"wattage": 750, "chipArch": "rocm"}' | jq .`}</pre>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="border-t px-6 py-3 text-xs text-gray-500 flex flex-wrap gap-4" style={{ borderColor: EDGE }}>
+            <span>
+              <strong className="text-gray-300">CI/CD integration:</strong>{" "}
+              call this endpoint before each HPC job submission to receive the authoritative receipt
+              code to embed in your pipeline's governance manifest.
+            </span>
+            <span>
+              <strong className="text-gray-300">Fallback semantics:</strong>{" "}
+              if the primary receipt type is unavailable at runtime, QGXRM-CR automatically selects
+              the next tier in the fallback array — chain continuity is never broken.
+            </span>
+          </div>
+        </div>
+
         {/* ── MPI + Training governance ────────────────────────────────── */}
         <h2 className="text-lg font-bold mb-4" style={{ color: "#94a3b8" }}>
-          <span style={{ color: FUSE_COLOR }}>05</span> &nbsp; MPI-Parallel + Training-Bound Governance
+          <span style={{ color: FUSE_COLOR }}>06</span> &nbsp; MPI-Parallel + Training-Bound Governance
         </h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-10">
           {/* QGXMP */}
@@ -524,7 +619,7 @@ export default function QuadradisicCompute() {
 
         {/* ── Invention Strip ───────────────────────────────────────────── */}
         <h2 className="text-lg font-bold mb-4" style={{ color: "#94a3b8" }}>
-          <span style={{ color: FUSE_COLOR }}>06</span> &nbsp; FAM-QGX Patent Chain — 10 Inventions
+          <span style={{ color: FUSE_COLOR }}>07</span> &nbsp; FAM-QGX Patent Chain — 10 Inventions
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
           {QGX_INVENTIONS.map(inv => (
