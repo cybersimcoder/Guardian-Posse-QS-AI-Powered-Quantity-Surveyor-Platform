@@ -888,5 +888,37 @@ output44=$(run_guard_with_override _BRAND_GUARD_AGE_SRC "$TMP43" 2>&1) && ec44=$
 [ "$ec44" -ne 0 ] && fail "Guard failed after nested ai-governance-evidence scratch removed (exit $ec44)."
 pass "Guard correctly returned exit code 0 on clean ai-governance-evidence src (post nested-subdir test)."
 
+# ── Test 45: violation in a kojie-tools nested subdirectory (src/components/) ──
+# Tests 26–27 cover the top-level src root; tests 37–38 cover two levels deep
+# (src/pages/nuclear/).  This test fills the one-level gap — a file placed
+# directly inside src/components/ — making kojie-tools subdirectory coverage
+# symmetric with the kojie-talent-scout tests 41–42 (src/pages/).
+echo ""
+echo "── Test 45: inject 'AtomBeam' into kojie-tools src/components/, expect exit 1 ──────────────"
+
+TMP45=$(mktemp -d)
+trap "rm -rf '$TMP45'" EXIT
+mkdir -p "$TMP45/components"
+inject_violation "$TMP45/components" "ToolCard.tsx"
+
+output45=$(run_guard_with_override _BRAND_GUARD_KOJIE_TOOLS_SRC "$TMP45" 2>&1) && ec45=$? || ec45=$?
+
+[ "$ec45" -ne 1 ] && fail "Expected exit code 1, got $ec45. Guard did not detect violation in kojie-tools src/components/."
+echo "$output45" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output45" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected violation in kojie-tools src/components/ (nested subdirectory)."
+
+# ── Test 46: guard passes once the kojie-tools components/ scratch is removed ──
+echo ""
+echo "── Test 46: after removing the components/ violation, guard must pass ───────────────────────"
+
+rm -rf "$TMP45"
+mkdir -p "$TMP45"
+
+output46=$(run_guard_with_override _BRAND_GUARD_KOJIE_TOOLS_SRC "$TMP45" 2>&1) && ec46=$? || ec46=$?
+
+[ "$ec46" -ne 0 ] && fail "Guard failed after kojie-tools components/ scratch removed (exit $ec46)."
+pass "Guard correctly returned exit code 0 on clean kojie-tools src (post components/ subdir test)."
+
 echo ""
 echo "✅  All brand-guard regression tests passed."
