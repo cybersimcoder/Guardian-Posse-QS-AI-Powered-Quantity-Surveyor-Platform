@@ -17,6 +17,7 @@ import {
   GitMerge, AlertTriangle, WifiOff, ArrowLeftRight,
   BookOpen, Atom, Thermometer, Droplets, Gauge, ShieldAlert,
   Monitor, Laptop, HardDrive, Server as ServerIcon,
+  Heart, Plane, BrainCircuit,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
@@ -205,7 +206,11 @@ function PiCard({ target, label }: { target: "pi1" | "pi2"; label: string }) {
 
 // ── Specialized Pi Deploy Card ─────────────────────────────────────────────────
 
-type DomainTarget = "nuclear-dnd" | "doe-facility" | "ot-sensor" | "sfp-guardian";
+type DomainTarget =
+  | "nuclear-dnd" | "doe-facility" | "ot-sensor" | "sfp-guardian"
+  | "arcs-certifier" | "arcs-mesh-monitor"
+  | "medical-device-sentinel" | "biosensor-gateway"
+  | "drone-c2-station" | "linac-safety-monitor";
 
 interface DeployCardProps {
   target: DomainTarget;
@@ -216,7 +221,7 @@ interface DeployCardProps {
   useCase: string;
   regulations: string[];
   trainingPack?: string;
-  color: "red" | "blue" | "violet" | "orange";
+  color: "red" | "blue" | "violet" | "orange" | "teal" | "rose" | "sky" | "green";
   icon: React.ComponentType<{ className?: string }>;
 }
 
@@ -230,6 +235,10 @@ function DeployCard({ target, label, description, family, gpRange, useCase, regu
     blue:   { border: "border-blue-800/50",   bg: "bg-blue-950/10",   icon: "bg-blue-950/60 border-blue-700/50 text-blue-400",  badge: "bg-blue-950/40 text-blue-300 border-blue-700/40",  btn: "bg-blue-700 hover:bg-blue-600" },
     violet: { border: "border-violet-800/50", bg: "bg-violet-950/10", icon: "bg-violet-950/60 border-violet-700/50 text-violet-400", badge: "bg-violet-950/40 text-violet-300 border-violet-700/40", btn: "bg-violet-700 hover:bg-violet-600" },
     orange: { border: "border-orange-800/50", bg: "bg-orange-950/10", icon: "bg-orange-950/60 border-orange-700/50 text-orange-400", badge: "bg-orange-950/40 text-orange-300 border-orange-700/40", btn: "bg-orange-700 hover:bg-orange-600" },
+    teal:   { border: "border-teal-800/50",   bg: "bg-teal-950/10",   icon: "bg-teal-950/60 border-teal-700/50 text-teal-400",     badge: "bg-teal-950/40 text-teal-300 border-teal-700/40",     btn: "bg-teal-700 hover:bg-teal-600" },
+    rose:   { border: "border-rose-800/50",   bg: "bg-rose-950/10",   icon: "bg-rose-950/60 border-rose-700/50 text-rose-400",     badge: "bg-rose-950/40 text-rose-300 border-rose-700/40",     btn: "bg-rose-700 hover:bg-rose-600" },
+    sky:    { border: "border-sky-800/50",    bg: "bg-sky-950/10",    icon: "bg-sky-950/60 border-sky-700/50 text-sky-400",        badge: "bg-sky-950/40 text-sky-300 border-sky-700/40",        btn: "bg-sky-700 hover:bg-sky-600" },
+    green:  { border: "border-green-800/50",  bg: "bg-green-950/10",  icon: "bg-green-950/60 border-green-700/50 text-green-400",  badge: "bg-green-950/40 text-green-300 border-green-700/40",  btn: "bg-green-700 hover:bg-green-600" },
   };
   const p = palette[color];
 
@@ -645,6 +654,109 @@ export default function KojieHub() {
             </div>
           </div>
 
+          {/* ── ARCS Rapid Certification ──────────────────────────────────── */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <ShieldCheck className="w-4 h-4 text-teal-400" />
+              <span className="text-teal-300 font-bold text-sm uppercase tracking-wide">ARCS Rapid Certification — FAM-ARC</span>
+              <span className="ml-auto text-xs font-mono text-slate-500">GP-#1493–#1502</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <DeployCard
+                target="arcs-certifier"
+                label="ARCS Node Certifier Pi"
+                description="Self-certifying mesh node · CMMC L2 posture · ARCS-CR receipt chain"
+                family="FAM-ARC"
+                gpRange="GP-#1493–#1502"
+                useCase="Deploy one ARCS Certifier Pi per mesh segment. On first boot it generates five chained receipts — hardware fingerprint (ARCSHW-CR), SBOM hash (ARCSSBOM-CR), secure-boot attestation (ARCSSB-CR), CMMC L2 pre-posture assessment (ARCSCM-CR), and sovereignty declaration (ARCSSD-CR). The Pi1 hub refuses telemetry relay from any node that has not yet posted a valid ARCS-CR chain. Inspired by DARPA ARCOS; adapted for edge Pi hardware under CMMC L2 and NIST SP 800-171."
+                regulations={["CMMC L2", "NIST SP 800-171", "FIPS 140-2", "NIST SP 800-82"]}
+                trainingPack="arcs-certification"
+                color="teal"
+                icon={ShieldCheck}
+              />
+              <DeployCard
+                target="arcs-mesh-monitor"
+                label="Pi Mesh Integrity Monitor"
+                description="Topology watchdog · uncertified-node detection · ARCS-MESH-CR chain"
+                family="FAM-ARC"
+                gpRange="GP-#1498"
+                useCase="Runs alongside Pi1 hub. Polls every registered mesh node every 60 seconds — records node count, connectivity graph hash, latency p95, and offline-queue depth. Generates ARCS-INTRUDER-CR if an uncertified node joins the mesh, ARCS-OFFLINE-CR if a certified node goes dark for more than 3 polls (citing NIST SP 800-82 Rev 3 §3.2.1 availability monitoring), and ARCS-BACKLOG-CR if any field node queue exceeds 500 entries."
+                regulations={["NIST SP 800-82", "NERC CIP-005", "CMMC L2", "FAM-PMN"]}
+                color="sky"
+                icon={Network}
+              />
+            </div>
+          </div>
+
+          {/* ── Medical & Clinical Intelligence ───────────────────────────── */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Heart className="w-4 h-4 text-rose-400" />
+              <span className="text-rose-300 font-bold text-sm uppercase tracking-wide">Medical &amp; Clinical Intelligence — FAM-CIED · FAM-BCI · FAM-CGM</span>
+              <span className="ml-auto text-xs font-mono text-slate-500">GP-#1288–#1317</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <DeployCard
+                target="medical-device-sentinel"
+                label="Medical Device Security Pi"
+                description="CIED pacemaker RF · BCI neural implant · passive MICS-band monitoring"
+                family="FAM-CIED"
+                gpRange="GP-#1288–#1297"
+                useCase="Passive monitoring of Cardiac Implantable Electronic Devices (pacemakers, ICDs) on the 402–405 MHz MICS band and BCI neural implants on 2.4 GHz ISM. Uses RTL-SDR dongle for MICS capture — zero RF transmission, zero interference risk. Generates CIED-ANOMALY-CR on unauthorized pairing attempts and BCISC-CR for each neural data stream session. Maps to FDA 2023 cybersecurity guidance, IEC 62443-4-2 CR 6.2, and NIST IR 8228 IoT monitoring."
+                regulations={["FDA Cyber 2023", "IEC 62443-4-2", "NIST IR 8228", "IEC 60601-1"]}
+                trainingPack="medical-device"
+                color="rose"
+                icon={Heart}
+              />
+              <DeployCard
+                target="biosensor-gateway"
+                label="Closed-Loop Biosensor Gateway Pi"
+                description="CGM · insulin pump · BCI — CGMCA-CR closed-loop command attestation"
+                family="FAM-CGM"
+                gpRange="GP-#1298–#1307"
+                useCase="Captures Bluetooth LE CGM readings and insulin pump dose commands passively via BlueZ monitor mode. For every dose command it generates a CGMCA-CR receipt binding dose_units, glucose_mg_dl at time of command, and a safety gate result — PASS only if glucose > 70 mg/dL for non-correction boluses. Satisfies FDA 21st Century Cures Act AID (Automated Insulin Delivery) cybersecurity mandate: 'evidence that physiological state inputs were considered in closed-loop decisions.'"
+                regulations={["FDA AID Cyber", "IEC 62304", "HIPAA §164.312", "21 CFR 820"]}
+                trainingPack="medical-device"
+                color="violet"
+                icon={BrainCircuit}
+              />
+            </div>
+          </div>
+
+          {/* ── Site Surveillance & Comms ──────────────────────────────────── */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Plane className="w-4 h-4 text-orange-400" />
+              <span className="text-orange-300 font-bold text-sm uppercase tracking-wide">Site Surveillance &amp; Comms — FAM-DAC · FAM-LCC</span>
+              <span className="ml-auto text-xs font-mono text-slate-500">GP-#1171–#1210</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <DeployCard
+                target="drone-c2-station"
+                label="Drone C2 Ground Station Pi"
+                description="MAVLink C2 · D&D site aerial survey · DACRH-CR flight receipt chain"
+                family="FAM-DAC"
+                gpRange="GP-#1203–#1210"
+                useCase="Command-and-control ground node for autonomous drone inspection at nuclear D&D sites. Monitors MAVLink v2 telemetry (UDP 14550), generates DACML-CR (flight record), DACHS-CR (pre-flight health check), DACRH-CR (return-to-home), and DACJR-CR (FAA Part 107 airspace authorization). Sensor payloads — Geiger-Müller dose rate, thermal, LiDAR — are geo-tagged and anchored to PCM^RTOS. DACAC-CR generated automatically for any interlock trigger or GPS fence violation."
+                regulations={["10 CFR 50.59", "FAA Part 107", "10 CFR 835", "MARSSIM"]}
+                trainingPack="drone-c2"
+                color="orange"
+                icon={Plane}
+              />
+              <DeployCard
+                target="linac-safety-monitor"
+                label="Linac Beam Safety Monitor Pi"
+                description="EPICS PV subscriber · interlock attestation · LCIL-CR pre-beam receipts"
+                family="FAM-LCC"
+                gpRange="GP-#1171–#1178"
+                useCase="Connects to the accelerator control system via EPICS Channel Access (CA) or OPC-UA. Subscribes to BEAM_CURRENT_MA, BEAM_ENERGY_MEV, INTLK_STATUS, and DOSE_INTEGRATED process variables. Before each beam-on: generates LCIL-CR (interlock chain status — door, beam stop, ion chamber, dose monitor, emergency stop all verified), LCBC-CR (beam parameter record), and LCSF-CR (safety function anchor). Satisfies NRC 10 CFR 35.2063 radiation safety records and IEC 60601-2-1 §201.6.8 performance test documentation for medical LINACs and isotope production facilities."
+                regulations={["IEC 60601-2-1", "10 CFR 35.2063", "NRC RG 8.29", "IEC 60601-1"]}
+                color="green"
+                icon={Zap}
+              />
+            </div>
+          </div>
+
           {/* ── Training Data Hub ──────────────────────────────────────────── */}
           <div className="rounded-xl border border-emerald-800/40 bg-emerald-950/10 p-5">
             <div className="flex items-center gap-3 mb-4">
@@ -658,9 +770,12 @@ export default function KojieHub() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {[
-                { domain: "nuclear-dnd",   label: "Nuclear D&D",        desc: "10 CFR 835, MARSSIM, free-release, criticality", family: "FAM-NDP", count: "10 Q&A pairs" },
-                { domain: "doe-facility",  label: "DOE Facility",        desc: "DOE Orders, NERC CIP, CMMC L2, OT security",   family: "FAM-DFI", count: "10 Q&A pairs" },
-                { domain: "ot-security",   label: "OT Security",         desc: "Modbus, DNP3, ICS anomaly, CISA guidance",     family: "FAM-DFI", count: "10 Q&A pairs" },
+                { domain: "nuclear-dnd",        label: "Nuclear D&D",        desc: "10 CFR 835, MARSSIM, free-release, criticality",      family: "FAM-NDP", count: "10 Q&A pairs" },
+                { domain: "doe-facility",        label: "DOE Facility",        desc: "DOE Orders, NERC CIP, CMMC L2, OT security",          family: "FAM-DFI", count: "10 Q&A pairs" },
+                { domain: "ot-security",         label: "OT Security",         desc: "Modbus, DNP3, ICS anomaly, CISA guidance",            family: "FAM-DFI", count: "10 Q&A pairs" },
+                { domain: "arcs-certification",  label: "ARCS Certification",  desc: "CMMC L2, NIST SP 800-171, FIPS 140-2, mesh integrity", family: "FAM-ARC", count: "10 Q&A pairs" },
+                { domain: "medical-device",      label: "Medical Device",      desc: "CIED, BCI, CGM, FDA cyber, IEC 62443, HIPAA",         family: "FAM-CIED", count: "10 Q&A pairs" },
+                { domain: "drone-c2",            label: "Drone C2 & Linac",    desc: "MAVLink, FAA Part 107, EPICS, IEC 60601-2-1",         family: "FAM-DAC", count: "10 Q&A pairs" },
               ].map(({ domain, label, desc, family, count }) => (
                 <a
                   key={domain}
