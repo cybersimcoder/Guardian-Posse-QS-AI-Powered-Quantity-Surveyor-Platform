@@ -9,6 +9,7 @@ import { CalcPinButton } from "@/components/CalcPinButton";
 import { AmbientStage } from "@/components/branding/AmbientStage";
 import { StageHeader } from "@/components/branding/StageHeader";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { TopNav } from "@/components/layout/TopNav";
 import { BreadcrumbBar } from "@/components/layout/BreadcrumbBar";
 
 function shouldSuppressAmbient(location: string): boolean {
@@ -76,6 +77,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </button>
         </header>
 
+        <TopNav />
         {location !== "/" && <VerificationBar />}
         <BreadcrumbBar />
 

@@ -299,7 +299,6 @@ const CALC_CATEGORIES = [
 export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) {
   const [location] = useLocation();
   const { userEmail, signOut, openBillingPortal } = useAuth();
-  const [expandedCalc, setExpandedCalc] = useState<string | null>(null);
   const { t } = useTranslation();
   // Translate calculator-category labels by their stable `key`. The English
   // label in CALC_CATEGORIES is the fallback shown when no translation exists.
@@ -421,169 +420,17 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Command Log",          path: "/command-log",  icon: NotebookPen },
       ],
     },
-    {
-      label: "AI Governer",
-      color: "sky",
+    ...(isAdminUser ? [{
+      label: "Admin",
+      color: "default" as GroupColor,
       items: [
-        { name: "AI Governor Hub",         path: "/ai-governer",      icon: Brain },
-        { name: "Gov^rnd Agent Chain",     path: "/gov-agent-chain",  icon: Network },
-        { name: "CTF Alignment Chain",     path: "/ctf-alignment",    icon: Heart },
-        { name: "AI Risk Register",        path: "/ai-risk-register", icon: ShieldAlert },
-        { name: "AI Console (Spark)",      path: "/ai-console",       icon: Cpu },
+        { name: "Lead Capture",          path: "/leads",                  icon: Mail },
+        { name: "Recruiting Moderation", path: "/recruiting-moderation",  icon: Briefcase },
+        { name: "Admin Panel",           path: "/admin",                  icon: Lock },
+        { name: "Settings",              path: "/settings",               icon: Settings },
+        { name: "Legal & Compliance",    path: "/legal",                  icon: Scale },
       ],
-    },
-    {
-      label: "Autonomous Drones",
-      color: "cyan",
-      items: [
-        { name: "Drone Command Hub",       path: "/drone-command",    icon: Navigation },
-        { name: "FAM-DAC Comms Chain",     path: "/fam-dac",          icon: Radio },
-      ],
-    },
-    {
-      label: "Medical Device Security",
-      color: "rose",
-      items: [
-        { name: "FAM-CIED · Pacemaker Chain",    path: "/cied-chain", icon: Heart },
-        { name: "FAM-CGM · Closed-Loop Glucose", path: "/cgm-chain",  icon: Activity },
-        { name: "FAM-BCI · Neural Implants",     path: "/bci-chain",  icon: Cpu },
-        { name: "FAM-PSY · Psychology Codes",    path: "/psy-chain",  icon: Brain },
-      ],
-    },
-    {
-      label: "Clinical Intelligence",
-      color: "orange",
-      items: [
-        { name: "Medical Breakthroughs Hub",      path: "/medical-breakthroughs", icon: Star },
-        { name: "FAM-SFX · Sensor Fusion",        path: "/sfx-chain",  icon: GitMerge },
-        { name: "FAM-EHR · EHR Integrity Chain",  path: "/ehr-chain",  icon: FileText },
-        { name: "FAM-RX · Prescription Safety",   path: "/rx-chain",   icon: Pill },
-      ],
-    },
-    {
-      label: "MINT · Networking",
-      color: "teal",
-      items: [
-        { name: "MINT Networking",         path: "/mint-networking",  icon: Network },
-      ],
-    },
-    {
-      label: "PCM^FRIEND Chain",
-      color: "rose",
-      items: [
-        { name: "FRIEND Chain Hub",        path: "/pcm-friend-chain", icon: Heart },
-      ],
-    },
-    {
-      label: "FAM-CRM · GP CRM Chain",
-      color: "amber",
-      items: [
-        { name: "CRM Patent Chain",        path: "/crm-patent-chain", icon: Database },
-      ],
-    },
-    {
-      label: "GP Sales AI",
-      color: "orange",
-      items: [
-        { name: "Sales AI · CMMC L1",      path: "/sales-ai",         icon: DollarSign },
-      ],
-    },
-    {
-      label: "Nuclear Cyberstack",
-      color: "amber",
-      items: [
-        { name: "Evidence Collection Center", path: "/evidence-collection-center", icon: FileCheck2 },
-        { name: "SpiderClaw Platform Hub",  path: "/zeroclaw-platforms",       icon: Radio },
-        { name: "SpiderClaw Compliance",    path: "/zeroclaw-compliance",      icon: ShieldAlert },
-        { name: "CMMC L2 Evidence Hub",   path: "/cmmc-evidence",            icon: ShieldCheck },
-        { name: "CMMC Posture Monitor",   path: "/cmmc-monitor",             icon: Activity },
-        { name: "SIEM Receipt Bridge",    path: "/siem-bridge",              icon: Zap },
-        { name: "KEV Catalog",            path: "/kev-catalog",              icon: Database },
-        { name: "Evidence Relay",         path: "/evidence-relay",           icon: Radio },
-        { name: "Chain Builder",          path: "/chain-builder",            icon: GitMerge },
-        { name: "Cyber Doc Upload",       path: "/cyber-doc-upload",         icon: FileCode2 },
-      ],
-    },
-    {
-      label: "AI Governance through Alignment",
-      color: "emerald",
-      items: [
-        { name: "RAG — Doc Q&A",           path: "/spiderclaw-rag",            icon: BookOpen },
-        { name: "Model Shootout",          path: "/spiderclaw-shootout",       icon: Swords },
-        { name: "Scheduled AI Jobs",       path: "/spiderclaw-jobs",           icon: Clock },
-        { name: "Relay Chat",              path: "/spiderclaw-relay",          icon: MessageSquare },
-        { name: "Context Window Meter",    path: "/spiderclaw-context-meter",  icon: Gauge },
-        { name: "Agent Hub (GOA)",         path: "/spiderclaw-agent-hub",      icon: Cpu },
-        { name: "CMMC L1 Coach",           path: "/spiderclaw-cmmc-coach",     icon: ShieldCheck },
-        { name: "Skill Packs",             path: "/spiderclaw-skill-packs",    icon: Cpu },
-        { name: "Compliance Portal",       path: "/spiderclaw-compliance-portal", icon: ShieldCheck },
-        { name: "Posture Repository",      path: "/spiderclaw-compliance-repo",   icon: ShieldCheck },
-        { name: "CMMC L2 Coach",           path: "/spiderclaw-cmmc-l2",        icon: ShieldCheck },
-        { name: "Pi Deployment",           path: "/spiderclaw-pi-deploy",      icon: Cpu },
-        { name: "Offline Business Ops",    path: "/spiderclaw-offline-ops",    icon: Cpu },
-        { name: "SpiderClaw™ V2",          path: "/spiderclaw-v2",             icon: Globe },
-        { name: "VCG Trade Governance",    path: "/vcg-trade-governance",      icon: TrendingUp },
-        { name: "Pi Cubed™ Telemetry",     path: "/pi-telemetry",              icon: Activity },
-        { name: "ARCS™ Certification",     path: "/arc-certification",         icon: ShieldCheck },
-        { name: "Sovereign Visibility",    path: "/sovereign-visibility",      icon: EyeOff },
-      ],
-    },
-    {
-      label: "AI Intelligence",
-      color: "sky",
-      items: [
-        { name: "Project Data Hub",        path: "/project-data-hub",      icon: Database },
-        { name: "Document Intelligence",   path: "/documents",             icon: FileCode2 },
-        { name: "Knowledge Graph",         path: "/knowledge-graph",       icon: Network },
-        { name: "Database Intelligence",   path: "/database-intelligence", icon: Database },
-        { name: "Regulatory Intelligence", path: "/reg-assist",            icon: Sparkles },
-        { name: "ADAMS Document Search",   path: "/adams-search",          icon: Search },
-        { name: "NRC Compliance Review",   path: "/nrc-compliance-review", icon: ShieldCheck },
-        { name: "Contractor Forensics",    path: "/contractor-forensics",  icon: DollarSign },
-        { name: "AI Risk Register",        path: "/ai-risk-register",      icon: ShieldAlert },
-      ],
-    },
-    {
-      label: "NRC Document Builders",
-      color: "orange",
-      items: [
-        { name: "PSDAR Builder",           path: "/psdar-builder",              icon: BookOpen },
-        { name: "LTP Builder",             path: "/ltp-builder",                icon: FileText },
-        { name: "Funding Plan Report",     path: "/funding-plan",               icon: DollarSign },
-        { name: "LT Readiness Checklist",  path: "/lt-checklist",               icon: CheckSquare },
-        { name: "50.82 Certifications",    path: "/certifications-5082",        icon: FileCode2 },
-        { name: "License Termination Rpt", path: "/license-termination-report", icon: CheckSquare },
-        { name: "License Amendment (LAR)", path: "/license-amendment-request",  icon: FileText },
-        { name: "PSDAR Annual Update",     path: "/psdar-annual-update",        icon: RefreshCw },
-      ],
-    },
-    {
-      label: "ALARA & Dose Compliance",
-      color: "orange",
-      items: [
-        { name: "Occupational Dose / ALARA", path: "/occupational-dose", icon: Radiation },
-      ],
-    },
-    {
-      label: "Community",
-      color: "default",
-      items: [
-        { name: "Products",           path: "/products",  icon: Package },
-        { name: "Services & Pricing", path: "/services",  icon: Zap },
-        { name: "Blog",           path: "/blogs",     icon: BookOpen },
-        { name: "Community Hub",  path: "/community", icon: Users },
-        { name: "Family",         path: "/family",    icon: Heart },
-        { name: "Team",           path: "/team",      icon: Users },
-        { name: "About",          path: "/about",     icon: Info },
-        ...(isAdminUser ? [
-          { name: "Lead Capture",          path: "/leads",                  icon: Mail },
-          { name: "Recruiting Moderation", path: "/recruiting-moderation", icon: Briefcase },
-          { name: "Admin Panel",           path: "/admin",                  icon: Lock },
-        ] : []),
-        { name: "Settings",           path: "/settings", icon: Settings },
-        { name: "Legal & Compliance", path: "/legal",    icon: Scale },
-      ],
-    },
+    }] : []),
   ];
 
   const projectNavGroups: NavGroup[] = projectId ? [
@@ -665,14 +512,9 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   ] : [];
 
 
-  const toggleCalc = (key: string) =>
-    setExpandedCalc(prev => prev === key ? null : key);
 
   const isToolActive = (path: string) => location.startsWith(path);
 
-  const activeCatKey = CALC_CATEGORIES.find(cat =>
-    cat.tools.some(t => isToolActive(t.path))
-  )?.key ?? null;
 
   return (
     <aside className={mobileOpen
@@ -861,78 +703,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             </div>
           );
         })}
-
-        {/* Categorized Calculators */}
-        <div>
-          <h2 className="text-[10px] font-mono font-bold text-primary uppercase tracking-widest mb-2 px-2">
-            Calculators
-          </h2>
-          <div className="space-y-1">
-            {CALC_CATEGORIES.map(cat => {
-              const isOpen = expandedCalc === cat.key;
-              const isCatActive = activeCatKey === cat.key;
-
-              return (
-                <div key={cat.key}>
-                  {/* Category toggle button */}
-                  <button
-                    onClick={() => toggleCalc(cat.key)}
-                    className={cn(
-                      "w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all",
-                      isCatActive
-                        ? "text-primary bg-primary/15"
-                        : "text-slate-300 hover:text-white hover:bg-primary/8"
-                    )}
-                  >
-                    <span>{tCat(cat.key, cat.label)}</span>
-                    <div className="flex items-center gap-1.5">
-                      <span className={cn(
-                        "text-[9px] font-normal normal-case tracking-normal",
-                        isCatActive ? "text-primary/70" : "text-slate-500"
-                      )}>
-                        {cat.tools.length}
-                      </span>
-                      {isOpen
-                        ? <ChevronDown className="w-3 h-3" />
-                        : <ChevronRight className="w-3 h-3" />
-                      }
-                    </div>
-                  </button>
-
-                  {/* Tools list */}
-                  {isOpen && (
-                    <div className="pl-2 mt-0.5 space-y-0.5">
-                      {cat.tools.map(tool => {
-                        const isActive = isToolActive(tool.path);
-                        return (
-                          <a
-                            key={tool.path}
-                            href={tool.path}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={cn(
-                              "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 group",
-                              isActive
-                                ? "bg-primary/15 text-primary"
-                                : "text-white/90 hover:bg-primary/10 hover:text-white"
-                            )}
-                          >
-                            <tool.icon className={cn(
-                              "w-3.5 h-3.5 shrink-0",
-                              isActive ? "text-primary" : "text-slate-400 group-hover:text-primary"
-                            )} />
-                            <span className="flex-1 truncate">{tool.name}</span>
-                            <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />
-                          </a>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
 
       </div>
 
