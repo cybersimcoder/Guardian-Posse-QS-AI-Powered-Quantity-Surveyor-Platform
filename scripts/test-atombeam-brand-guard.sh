@@ -5,205 +5,227 @@
 # a real violation (exit 1 + error message) rather than silently passing.
 #
 # Strategy:
-#   1. Write a scratch .tsx file into the guarded pages directory that
-#      contains an "AtomBeam" string in a rendered JSX context.
-#   2. Run the brand guard script.
-#   3. Assert exit code 1 and that the expected error text appears.
-#   4. Clean up the scratch file regardless of outcome.
+#   Each test creates a temporary directory that mirrors one of the guarded
+#   source directories, writes a synthetic .tsx file there, and calls the
+#   brand guard with the matching _BRAND_GUARD_*_DIR env var overridden to
+#   point at the temp dir.  This avoids writing into the real source tree so
+#   that concurrent validation runs (security:audit vs this script) cannot
+#   race with each other.
 #
-# A second pass confirms the guard still passes once the file is gone.
+# A second pass per artifact confirms the guard still passes once the
+# injected file is gone.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GUARD="$SCRIPT_DIR/check-atombeam-brand.sh"
-PAGES_DIR="artifacts/atombeam-grid/src/pages"
-SCRATCH="$PAGES_DIR/__brand_guard_test_scratch__.tsx"
-GQS_PAGES_DIR="artifacts/guardian-qs/src/pages"
-GQS_SCRATCH="$GQS_PAGES_DIR/__brand_guard_test_scratch__.tsx"
-CRM_PAGES_DIR="artifacts/guardian-crm/src/pages"
-CRM_SCRATCH="$CRM_PAGES_DIR/__brand_guard_test_scratch__.tsx"
 
 pass() { echo "✅  $*"; }
 fail() { echo "❌  $*" >&2; exit 1; }
 
-cleanup() {
-  rm -f "$SCRATCH"
-  rm -f "$GQS_SCRATCH"
-  rm -f "$CRM_SCRATCH"
+# ── Helpers ───────────────────────────────────────────────────────────────────
+
+# run_guard_with_override VAR_NAME TEMP_DIR
+#   Calls the brand guard with ONE directory override set.  All other dirs
+#   are overridden to an empty temp dir so only the targeted path is scanned.
+run_guard_with_override() {
+  local var_name="$1"
+  local target_dir="$2"
+  local empty_dir
+  empty_dir="$(mktemp -d)"
+  trap "rm -rf '$empty_dir'" RETURN
+
+  # Build env with every dir var set to the empty dir, then override the one
+  # we actually want to test.
+  env \
+    _BRAND_GUARD_PAGES_DIR="$empty_dir" \
+    _BRAND_GUARD_COMPONENTS_DIR="$empty_dir" \
+    _BRAND_GUARD_SRC_DIR="$empty_dir" \
+    _BRAND_GUARD_GQS_PAGES_DIR="$empty_dir" \
+    _BRAND_GUARD_CRM_PAGES_DIR="$empty_dir" \
+    _BRAND_GUARD_CRM_COMPONENTS_DIR="$empty_dir" \
+    _BRAND_GUARD_VLA_PAGES_DIR="$empty_dir" \
+    _BRAND_GUARD_VLA_COMPONENTS_DIR="$empty_dir" \
+    "$var_name"="$target_dir" \
+    bash "$GUARD"
 }
-trap cleanup EXIT
 
-# ── Test 1: guard MUST fail on an injected violation (atombeam-grid) ─────────
-echo ""
-echo "── Test 1: inject a rendered 'AtomBeam' string in atombeam-grid, expect exit 1 ─────────"
-
-cat > "$SCRATCH" <<'EOF'
+# inject_violation TEMP_DIR FILENAME
+#   Writes a synthetic .tsx file with a rendered AtomBeam violation into the
+#   given temp directory.
+inject_violation() {
+  local dir="$1"
+  local fname="${2:-violation.tsx}"
+  cat > "$dir/$fname" <<'EOF'
 // Synthetic scratch file — brand-guard regression test
 export default function ScratchViolation() {
   return <p>Powered by AtomBeam codec</p>;
 }
 EOF
-
-output=$(bash "$GUARD" 2>&1) && exit_code=$? || exit_code=$?
-
-if [ "$exit_code" -ne 1 ]; then
-  fail "Expected exit code 1, got $exit_code. Guard did not detect violation."
-fi
-
-if ! echo "$output" | grep -q "BRAND GUARD FAILED"; then
-  fail "Expected 'BRAND GUARD FAILED' in output. Got:\n$output"
-fi
-
-if ! echo "$output" | grep -q "AtomBeam"; then
-  fail "Expected 'AtomBeam' referenced in error output. Got:\n$output"
-fi
-
-pass "Guard correctly returned exit code 1 and reported the violation (atombeam-grid)."
-
-# ── Test 2: guard MUST pass once the atombeam-grid scratch file is gone ──────
-echo ""
-echo "── Test 2: after cleanup of atombeam-grid scratch, guard must still pass ────────────────"
-
-rm -f "$SCRATCH"
-
-output2=$(bash "$GUARD" 2>&1) && exit_code2=$? || exit_code2=$?
-
-if [ "$exit_code2" -ne 0 ]; then
-  fail "Guard failed after scratch file was removed (exit $exit_code2):\n$output2"
-fi
-
-pass "Guard correctly returned exit code 0 on clean codebase."
-
-# ── Test 3: guard MUST fail on an injected violation (guardian-qs) ───────────
-echo ""
-echo "── Test 3: inject a rendered 'AtomBeam' string in guardian-qs pages, expect exit 1 ─────"
-
-cat > "$GQS_SCRATCH" <<'EOF'
-// Synthetic scratch file — brand-guard regression test (guardian-qs)
-export default function GqsScratchViolation() {
-  return <p>Powered by AtomBeam codec</p>;
 }
-EOF
 
-output3=$(bash "$GUARD" 2>&1) && exit_code3=$? || exit_code3=$?
-
-if [ "$exit_code3" -ne 1 ]; then
-  fail "Expected exit code 1, got $exit_code3. Guard did not detect violation in guardian-qs."
-fi
-
-if ! echo "$output3" | grep -q "BRAND GUARD FAILED"; then
-  fail "Expected 'BRAND GUARD FAILED' in output. Got:\n$output3"
-fi
-
-if ! echo "$output3" | grep -q "AtomBeam"; then
-  fail "Expected 'AtomBeam' referenced in error output. Got:\n$output3"
-fi
-
-pass "Guard correctly returned exit code 1 and reported the violation (guardian-qs)."
-
-# ── Test 4: guard MUST pass once the guardian-qs scratch file is gone ────────
-echo ""
-echo "── Test 4: after cleanup of guardian-qs scratch, guard must still pass ─────────────────"
-
-rm -f "$GQS_SCRATCH"
-
-output4=$(bash "$GUARD" 2>&1) && exit_code4=$? || exit_code4=$?
-
-if [ "$exit_code4" -ne 0 ]; then
-  fail "Guard failed after guardian-qs scratch file was removed (exit $exit_code4):\n$output4"
-fi
-
-pass "Guard correctly returned exit code 0 on clean codebase."
-
-# ── Test 5: exemption annotation suppresses the violation (atombeam-grid) ────
-echo ""
-echo "── Test 5: exempted line must NOT trigger a failure ────────────────────"
-
-cat > "$SCRATCH" <<'EOF'
+# inject_exemption TEMP_DIR FILENAME
+#   Writes a synthetic .tsx file where the AtomBeam reference is annotated as
+#   intentional (atombeam-brand-ok).
+inject_exemption() {
+  local dir="$1"
+  local fname="${2:-exemption.tsx}"
+  cat > "$dir/$fname" <<'EOF'
 // Synthetic scratch file — brand-guard exemption test
 export default function ScratchExemption() {
   return <p>Powered by AtomBeam codec</p>; {/* atombeam-brand-ok */}
 }
 EOF
+}
 
-output5=$(bash "$GUARD" 2>&1) && exit_code5=$? || exit_code5=$?
-
-if [ "$exit_code5" -ne 0 ]; then
-  fail "Guard failed even though exemption annotation was present (exit $exit_code5):\n$output5"
-fi
-
-pass "Guard correctly ignored the exempted line."
-
-# ── Test 4: violation inside a JSX attribute value is also caught ────────────
-echo ""
-echo "── Test 4: 'AtomBeam' in a JSX attribute value, expect exit 1 ──────────"
-
-cat > "$SCRATCH" <<'EOF'
+# inject_attr_violation TEMP_DIR FILENAME
+#   AtomBeam inside a JSX attribute value.
+inject_attr_violation() {
+  local dir="$1"
+  local fname="${2:-attr_violation.tsx}"
+  cat > "$dir/$fname" <<'EOF'
 // Synthetic scratch file — brand-guard JSX attribute regression test
 export default function ScratchAttrViolation() {
   return <img aria-label="AtomBeam platform" src="/logo.png" />;
 }
 EOF
-
-output4=$(bash "$GUARD" 2>&1) && exit_code4=$? || exit_code4=$?
-
-if [ "$exit_code4" -ne 1 ]; then
-  fail "Expected exit code 1, got $exit_code4. Guard did not detect JSX attribute violation."
-fi
-
-if ! echo "$output4" | grep -q "BRAND GUARD FAILED"; then
-  fail "Expected 'BRAND GUARD FAILED' in output for JSX attribute violation. Got:\n$output4"
-fi
-
-if ! echo "$output4" | grep -q "AtomBeam"; then
-  fail "Expected 'AtomBeam' referenced in error output for JSX attribute violation. Got:\n$output4"
-fi
-
-pass "Guard correctly returned exit code 1 for 'AtomBeam' in a JSX attribute value."
-
-rm -f "$SCRATCH"
-
-# ── Test 6: guard MUST fail on an injected violation (guardian-crm pages) ────
-echo ""
-echo "── Test 6: inject a rendered 'AtomBeam' string in guardian-crm pages, expect exit 1 ──────"
-
-cat > "$CRM_SCRATCH" <<'EOF'
-// Synthetic scratch file — brand-guard regression test (guardian-crm)
-export default function CrmScratchViolation() {
-  return <p>Powered by AtomBeam codec</p>;
 }
-EOF
 
-output6=$(bash "$GUARD" 2>&1) && exit_code6=$? || exit_code6=$?
-
-if [ "$exit_code6" -ne 1 ]; then
-  fail "Expected exit code 1, got $exit_code6. Guard did not detect violation in guardian-crm pages."
-fi
-
-if ! echo "$output6" | grep -q "BRAND GUARD FAILED"; then
-  fail "Expected 'BRAND GUARD FAILED' in output. Got:\n$output6"
-fi
-
-if ! echo "$output6" | grep -q "AtomBeam"; then
-  fail "Expected 'AtomBeam' referenced in error output. Got:\n$output6"
-fi
-
-pass "Guard correctly returned exit code 1 and reported the violation (guardian-crm pages)."
-
-# ── Test 7: guard MUST pass once the guardian-crm scratch file is gone ────────
+# ── Test 1: violation in atombeam-grid pages dir ──────────────────────────────
 echo ""
-echo "── Test 7: after cleanup of guardian-crm scratch, guard must still pass ─────────────────"
+echo "── Test 1: inject rendered 'AtomBeam' in atombeam-grid pages dir, expect exit 1 ──────────"
 
-rm -f "$CRM_SCRATCH"
+TMP1=$(mktemp -d)
+trap "rm -rf '$TMP1'" EXIT
+inject_violation "$TMP1"
 
-output7=$(bash "$GUARD" 2>&1) && exit_code7=$? || exit_code7=$?
+output=$(run_guard_with_override _BRAND_GUARD_PAGES_DIR "$TMP1" 2>&1) && ec=$? || ec=$?
 
-if [ "$exit_code7" -ne 0 ]; then
-  fail "Guard failed after guardian-crm scratch file was removed (exit $exit_code7):\n$output7"
-fi
+[ "$ec" -ne 1 ] && fail "Expected exit code 1, got $ec. Guard did not detect violation."
+echo "$output" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected violation in atombeam-grid pages dir."
 
-pass "Guard correctly returned exit code 0 on clean codebase."
+# ── Test 2: guard passes once scratch is removed (atombeam-grid pages) ────────
+echo ""
+echo "── Test 2: after removing the violation, guard must pass ────────────────────────────────"
+
+rm -rf "$TMP1"
+mkdir -p "$TMP1"  # leave the dir empty
+
+output2=$(run_guard_with_override _BRAND_GUARD_PAGES_DIR "$TMP1" 2>&1) && ec2=$? || ec2=$?
+
+[ "$ec2" -ne 0 ] && fail "Guard failed after scratch removed (exit $ec2):\n$output2"
+pass "Guard correctly returned exit code 0 on clean atombeam-grid pages dir."
+
+# ── Test 3: violation in guardian-qs pages dir ────────────────────────────────
+echo ""
+echo "── Test 3: inject rendered 'AtomBeam' in guardian-qs pages dir, expect exit 1 ───────────"
+
+TMP3=$(mktemp -d)
+trap "rm -rf '$TMP3'" EXIT
+inject_violation "$TMP3"
+
+output3=$(run_guard_with_override _BRAND_GUARD_GQS_PAGES_DIR "$TMP3" 2>&1) && ec3=$? || ec3=$?
+
+[ "$ec3" -ne 1 ] && fail "Expected exit code 1, got $ec3. Guard did not detect violation in guardian-qs."
+echo "$output3" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output3" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected violation in guardian-qs pages dir."
+
+# ── Test 4: guard passes once scratch is removed (guardian-qs pages) ──────────
+echo ""
+echo "── Test 4: after removing the violation, guard must pass ────────────────────────────────"
+
+rm -rf "$TMP3"
+mkdir -p "$TMP3"
+
+output4=$(run_guard_with_override _BRAND_GUARD_GQS_PAGES_DIR "$TMP3" 2>&1) && ec4=$? || ec4=$?
+
+[ "$ec4" -ne 0 ] && fail "Guard failed after scratch removed (exit $ec4):\n$output4"
+pass "Guard correctly returned exit code 0 on clean guardian-qs pages dir."
+
+# ── Test 5: exemption annotation suppresses the violation ─────────────────────
+echo ""
+echo "── Test 5: exempted line must NOT trigger a failure ─────────────────────────────────────"
+
+TMP5=$(mktemp -d)
+trap "rm -rf '$TMP5'" EXIT
+inject_exemption "$TMP5"
+
+output5=$(run_guard_with_override _BRAND_GUARD_PAGES_DIR "$TMP5" 2>&1) && ec5=$? || ec5=$?
+
+[ "$ec5" -ne 0 ] && fail "Guard failed even though exemption annotation was present (exit $ec5):\n$output5"
+pass "Guard correctly ignored the exempted line."
+
+# ── Test 6: violation inside a JSX attribute value is also caught ──────────────
+echo ""
+echo "── Test 6: 'AtomBeam' in a JSX attribute value, expect exit 1 ──────────────────────────"
+
+TMP6=$(mktemp -d)
+trap "rm -rf '$TMP6'" EXIT
+inject_attr_violation "$TMP6"
+
+output6=$(run_guard_with_override _BRAND_GUARD_PAGES_DIR "$TMP6" 2>&1) && ec6=$? || ec6=$?
+
+[ "$ec6" -ne 1 ] && fail "Expected exit code 1, got $ec6. Guard did not detect JSX attribute violation."
+echo "$output6" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' for JSX attribute violation."
+echo "$output6" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output for JSX attribute violation."
+pass "Guard correctly detected 'AtomBeam' in a JSX attribute value."
+
+# ── Test 7: violation in guardian-crm pages dir ───────────────────────────────
+echo ""
+echo "── Test 7: inject rendered 'AtomBeam' in guardian-crm pages dir, expect exit 1 ──────────"
+
+TMP7=$(mktemp -d)
+trap "rm -rf '$TMP7'" EXIT
+inject_violation "$TMP7"
+
+output7=$(run_guard_with_override _BRAND_GUARD_CRM_PAGES_DIR "$TMP7" 2>&1) && ec7=$? || ec7=$?
+
+[ "$ec7" -ne 1 ] && fail "Expected exit code 1, got $ec7. Guard did not detect violation in guardian-crm pages."
+echo "$output7" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output7" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected violation in guardian-crm pages dir."
+
+# ── Test 8: guard passes once scratch is removed (guardian-crm pages) ─────────
+echo ""
+echo "── Test 8: after removing the violation, guard must pass ────────────────────────────────"
+
+rm -rf "$TMP7"
+mkdir -p "$TMP7"
+
+output8=$(run_guard_with_override _BRAND_GUARD_CRM_PAGES_DIR "$TMP7" 2>&1) && ec8=$? || ec8=$?
+
+[ "$ec8" -ne 0 ] && fail "Guard failed after scratch removed (exit $ec8):\n$output8"
+pass "Guard correctly returned exit code 0 on clean guardian-crm pages dir."
+
+# ── Test 9: violation in verified-legal-ai pages dir ─────────────────────────
+echo ""
+echo "── Test 9: inject rendered 'AtomBeam' in verified-legal-ai pages dir, expect exit 1 ─────"
+
+TMP9=$(mktemp -d)
+trap "rm -rf '$TMP9'" EXIT
+inject_violation "$TMP9"
+
+output9=$(run_guard_with_override _BRAND_GUARD_VLA_PAGES_DIR "$TMP9" 2>&1) && ec9=$? || ec9=$?
+
+[ "$ec9" -ne 1 ] && fail "Expected exit code 1, got $ec9. Guard did not detect violation in verified-legal-ai pages."
+echo "$output9" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output9" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected violation in verified-legal-ai pages dir."
+
+# ── Test 10: guard passes once scratch is removed (verified-legal-ai pages) ───
+echo ""
+echo "── Test 10: after removing the violation, guard must pass ───────────────────────────────"
+
+rm -rf "$TMP9"
+mkdir -p "$TMP9"
+
+output10=$(run_guard_with_override _BRAND_GUARD_VLA_PAGES_DIR "$TMP9" 2>&1) && ec10=$? || ec10=$?
+
+[ "$ec10" -ne 0 ] && fail "Guard failed after scratch removed (exit $ec10):\n$output10"
+pass "Guard correctly returned exit code 0 on clean verified-legal-ai pages dir."
 
 echo ""
 echo "✅  All brand-guard regression tests passed."
