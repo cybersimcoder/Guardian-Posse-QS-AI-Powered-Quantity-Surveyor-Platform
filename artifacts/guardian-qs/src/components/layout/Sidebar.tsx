@@ -515,7 +515,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   ] : [];
 
 
-
   const isToolActive = (path: string) => location.startsWith(path);
 
 
