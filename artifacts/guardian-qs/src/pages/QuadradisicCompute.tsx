@@ -176,7 +176,7 @@ export default function QuadradisicCompute() {
   const path = EXEC_PATHS.find(p => p.id === activePath) ?? null;
 
   return (
-    <div style={{ background: BG, minHeight: "100vh", color: "#e2e8f0", fontFamily: "system-ui, sans-serif" }}>
+    <div style={{ background: BG, minHeight: "100vh", color: "#e2e8f0", fontFamily: "system-ui, sans-serif", overflowX: "hidden" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "2rem 1.5rem 4rem" }}>
 
         {/* ── Hero ─────────────────────────────────────────────────────── */}
@@ -358,13 +358,17 @@ export default function QuadradisicCompute() {
             </div>
 
             <div className="flex justify-center mb-4">
-              <div className="flex items-center gap-2 text-xs font-mono">
-                {["——", "——", "——"].map((d, i) => <span key={i} style={{ color: EDGE }}>{d}</span>)}
-                <span className="px-4 py-2 rounded-xl font-bold mx-2"
+              <div className="flex items-center gap-2 text-xs font-mono max-w-full">
+                <span className="hidden sm:flex items-center gap-2">
+                  {["——", "——", "——"].map((d, i) => <span key={i} style={{ color: EDGE }}>{d}</span>)}
+                </span>
+                <span className="px-4 py-2 rounded-xl font-bold mx-2 text-center"
                   style={{ background: `${FUSE_COLOR}20`, color: FUSE_COLOR, border: `1px solid ${FUSE_COLOR}60` }}>
                   QGXGF-CR · Cross-Silicon Fusion
                 </span>
-                {["——", "——", "——"].map((d, i) => <span key={i} style={{ color: EDGE }}>{d}</span>)}
+                <span className="hidden sm:flex items-center gap-2">
+                  {["——", "——", "——"].map((d, i) => <span key={i} style={{ color: EDGE }}>{d}</span>)}
+                </span>
               </div>
             </div>
 
@@ -448,11 +452,11 @@ export default function QuadradisicCompute() {
               <button key={i} onClick={() => setActiveBudget(activeBudget === i ? null : i)}
                 className="w-full text-left px-4 py-3 rounded-xl border transition-all"
                 style={{ background: activeBudget === i ? `${b.color}12` : BG, borderColor: activeBudget === i ? b.color : EDGE }}>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: b.color }} />
                   <span className="text-sm font-bold text-gray-300">{b.label}</span>
                   {activeBudget === i && (
-                    <div className="ml-auto text-xs font-mono" style={{ color: b.color }}>{b.path}</div>
+                    <div className="w-full pl-5 text-xs font-mono break-words" style={{ color: b.color }}>{b.path}</div>
                   )}
                   {activeBudget !== i && (
                     <ChevronRight size={13} className="ml-auto text-gray-600" />
