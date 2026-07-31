@@ -684,7 +684,7 @@ export default function CmmcReadiness() {
           </Link>
           <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <Link
-              href="/readiness"
+              href="/compliance-hub"
               className="hover:text-foreground transition-colors"
               data-testid="link-readiness"
             >
@@ -933,7 +933,7 @@ export default function CmmcReadiness() {
               any of them past L1 on its own; each needs an actual contract,
               submission, counsel determination, or hosting decision from the
               organization. See the{" "}
-              <Link href="/readiness" className="underline">
+              <Link href="/compliance-hub" className="underline">
                 Unified Readiness Dashboard
               </Link>{" "}
               for the full breakdown and draft artifacts.

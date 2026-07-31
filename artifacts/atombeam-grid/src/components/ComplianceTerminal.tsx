@@ -233,7 +233,7 @@ export function ComplianceTerminal() {
             <ShieldCheck className="w-4 h-4" /> CMMC readiness map
           </Link>
           <Link
-            href="/readiness"
+            href="/compliance-hub"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-border bg-card text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
             data-testid="link-readiness-terminal"
           >

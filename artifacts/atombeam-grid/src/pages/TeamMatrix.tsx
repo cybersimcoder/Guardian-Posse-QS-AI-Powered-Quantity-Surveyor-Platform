@@ -344,7 +344,7 @@ export default function TeamMatrix() {
             <Link href="/cmmc" className="hover:text-foreground transition-colors">
               Readiness Map
             </Link>
-            <Link href="/readiness" className="hover:text-foreground transition-colors">
+            <Link href="/compliance-hub" className="hover:text-foreground transition-colors">
               Readiness Dashboard
             </Link>
             <Link href="/" className="hover:text-foreground transition-colors">

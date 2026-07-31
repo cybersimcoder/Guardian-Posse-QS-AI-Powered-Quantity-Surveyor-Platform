@@ -88,7 +88,6 @@ const PAGE_LABELS: Record<string, string> = {
   '/config-mgmt-evidence':          'Config Mgmt',
   '/incident-response-evidence':    'Incident Response',
   '/governance-spine':              'Governance Spine',
-  '/readiness':                     'Readiness',
   '/accreditation':                 'Accreditation',
   '/cmii-vault':                    'CMII Vault',
   // Platform

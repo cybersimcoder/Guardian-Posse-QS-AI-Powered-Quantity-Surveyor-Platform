@@ -257,7 +257,7 @@ export default function OfflineComplianceChain() {
           </Link>
           <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <Link href="/cmmc" className="hover:text-foreground transition-colors">CMMC Map</Link>
-            <Link href="/readiness" className="hover:text-foreground transition-colors">Readiness</Link>
+            <Link href="/compliance-hub" className="hover:text-foreground transition-colors">Readiness</Link>
             <Link href="/" className="hover:text-foreground transition-colors">← Home</Link>
           </nav>
         </div>
@@ -381,7 +381,7 @@ export default function OfflineComplianceChain() {
               className="text-[13px] font-mono text-primary/70 hover:text-primary transition-colors border border-primary/25 rounded px-2.5 py-1">
               Full CMMC Readiness Map →
             </Link>
-            <Link href="/readiness"
+            <Link href="/compliance-hub"
               className="text-[13px] font-mono text-muted-foreground/60 hover:text-foreground transition-colors border border-border/30 rounded px-2.5 py-1">
               Unified Readiness Dashboard →
             </Link>

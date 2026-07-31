@@ -17,7 +17,6 @@ const ExecDeck                           = lazy(() => import("@/pages/ExecDeck")
 const Home                               = lazy(() => import("@/pages/Home"));
 const BridgeDemo                         = lazy(() => import("@/pages/BridgeDemo"));
 const CmmcReadiness                      = lazy(() => import("@/pages/CmmcReadiness"));
-const ReadinessDashboard                 = lazy(() => import("@/pages/ReadinessDashboard"));
 const RtosGate                           = lazy(() => import("@/pages/RtosGate"));
 const RtosSdkCheck                       = lazy(() => import("@/pages/RtosSdkCheck"));
 const RtosCompliance                     = lazy(() => import("@/pages/RtosCompliance"));
@@ -323,7 +322,6 @@ function Router() {
             <Route path="/pipeline" component={LivePipeline} />
             <Route path="/bridge" component={BridgeDemo} />
             <Route path="/cmmc" component={CmmcReadiness} />
-            <Route path="/readiness" component={ReadinessDashboard} />
             <Route path="/rtos" component={RtosGate} />
             <Route path="/rtos-compliance" component={RtosCompliance} />
             <Route path="/rtos-sdk" component={RtosSdkCheck} />
