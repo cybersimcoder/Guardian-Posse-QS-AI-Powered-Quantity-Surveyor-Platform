@@ -12,7 +12,7 @@ import {
   Siren, Brain, Radio, FileText, Download, GitMerge, Network,
 } from "lucide-react";
 
-// ── Brand / palette ──────────────────────────────────────────────────────────
+// ── Bundle-size arithmetic helper ────────────────────────────────────────────
 const BG   = "#070711";
 const CARD = "#0d0f1f";
 const BORDER = "#1e2240";
@@ -603,7 +603,7 @@ export default function SovereignSiteComposer() {
                 </span>
                 <span className="ml-auto text-xs font-mono" style={{ color: profile.color }}>
                   {computeTierActive
-                    ? `~${(parseFloat(profile.bundleSize.replace(/[^0-9.]/g, "")) + 0.4).toFixed(1)} GB`
+                    ? addGigabytes(profile.bundleSize, 0.4)
                     : profile.bundleSize}
                   {computeTierActive && <span className="ml-1 text-gray-500">(+0.4 GB compute tier)</span>}
                 </span>
@@ -979,4 +979,21 @@ export default function SovereignSiteComposer() {
       </div>
     </div>
   );
+}
+
+/**
+ * Parse a bundle-size string like "~2.4 GB", add `delta` gigabytes, and
+ * return a formatted result like "~2.8 GB".
+ *
+ * If the base string cannot be parsed to a finite number (e.g. a range such
+ * as "~2.4–2.6 GB"), the function returns the original string with a
+ * " [+X.X GB? parse error]" suffix so the failure is always visible in the UI
+ * rather than silently displaying "NaN GB".
+ */
+function addGigabytes(base: string, delta: number): string {
+  const parsed = parseFloat(base.replace(/[^0-9.]/g, ""));
+  if (!isFinite(parsed)) {
+    return `${base} [+${delta.toFixed(1)} GB? parse error]`;
+  }
+  return `~${(parsed + delta).toFixed(1)} GB`;
 }
