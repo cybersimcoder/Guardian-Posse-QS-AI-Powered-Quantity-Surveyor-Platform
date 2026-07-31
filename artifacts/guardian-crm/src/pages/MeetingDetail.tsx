@@ -340,9 +340,10 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
   const [result, setResult] = useState<{ id: number; referenceNumber: string; subject: string } | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   // Existing minutes state — loaded on mount
-  const [existing, setExisting] = useState<{ id: number; referenceNumber: string; subject: string } | null>(null);
+  const [existing, setExisting] = useState<{ id: number; referenceNumber: string; subject: string; body?: string | null } | null>(null);
   const [existingLoaded, setExistingLoaded] = useState(false);
   const [confirmRegenerate, setConfirmRegenerate] = useState(false);
+  const [minutesExpanded, setMinutesExpanded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -351,7 +352,7 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
         const base = getApiBase();
         const res = await fetch(`${base}/api/crm/meetings/${meeting.id}/minutes-status`);
         if (!cancelled && res.ok) {
-          const data = await res.json() as { exists: boolean; comm?: { id: number; referenceNumber: string; subject: string } };
+          const data = await res.json() as { exists: boolean; comm?: { id: number; referenceNumber: string; subject: string; body?: string | null } };
           setExisting(data.exists && data.comm ? data.comm : null);
         }
       } catch { /* ignore */ }
@@ -427,16 +428,37 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
         {status === "idle" && (
           <div className="space-y-3">
 
-            {/* Existing-minutes badge */}
+            {/* Existing-minutes badge + inline preview */}
             {hasExisting && existing && (
-              <div className="border border-teal-700/30 bg-teal-900/10 px-4 py-3 space-y-1">
-                <div className="text-[10px] font-mono text-teal-400 uppercase tracking-wide flex items-center gap-1.5">
-                  <FileText className="w-3 h-3" /> Minutes already on record
+              <div className="border border-teal-700/30 bg-teal-900/10">
+                <div className="px-4 py-3 space-y-1">
+                  <div className="text-[10px] font-mono text-teal-400 uppercase tracking-wide flex items-center gap-1.5">
+                    <FileText className="w-3 h-3" /> Minutes already on record
+                  </div>
+                  <div className="text-sm font-mono text-foreground/80 leading-snug">{existing.subject}</div>
+                  <div className="text-[10px] font-mono text-muted-foreground/60">
+                    Ref: {existing.referenceNumber} · Comm ID: {existing.id}
+                  </div>
                 </div>
-                <div className="text-sm font-mono text-foreground/80 leading-snug">{existing.subject}</div>
-                <div className="text-[10px] font-mono text-muted-foreground/60">
-                  Ref: {existing.referenceNumber} · Comm ID: {existing.id}
-                </div>
+                {existing.body && (
+                  <div className="border-t border-teal-700/20">
+                    <button
+                      onClick={() => setMinutesExpanded(e => !e)}
+                      className="flex items-center gap-1.5 w-full px-4 py-2 text-[10px] font-mono text-teal-400/70 hover:text-teal-300 transition-colors"
+                    >
+                      {minutesExpanded
+                        ? <><ChevronUp className="w-3 h-3" /> COLLAPSE MINUTES</>
+                        : <><ChevronDown className="w-3 h-3" /> VIEW MINUTES</>}
+                    </button>
+                    {minutesExpanded && (
+                      <div className="px-4 pb-4">
+                        <div className="bg-background/50 border border-teal-700/20 p-4 text-xs font-mono leading-relaxed whitespace-pre-wrap text-foreground/80 max-h-96 overflow-y-auto">
+                          {existing.body}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 

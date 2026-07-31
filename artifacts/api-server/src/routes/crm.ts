@@ -1276,7 +1276,7 @@ crmRouter.get("/meetings/:id/minutes-status", async (req, res) => {
 
     const prefix = `GP-MIN-MTG${id}-%`;
     const existing = await db
-      .select({ id: crmCommunications.id, referenceNumber: crmCommunications.referenceNumber, subject: crmCommunications.subject })
+      .select({ id: crmCommunications.id, referenceNumber: crmCommunications.referenceNumber, subject: crmCommunications.subject, body: crmCommunications.body })
       .from(crmCommunications)
       .where(
         and(
