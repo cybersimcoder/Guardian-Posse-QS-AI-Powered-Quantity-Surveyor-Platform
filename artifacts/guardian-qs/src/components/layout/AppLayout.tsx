@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShieldCheck, Menu } from "lucide-react";
+import { ShieldCheck, Menu, Calculator } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { useRoute } from "wouter";
@@ -11,6 +11,7 @@ import { StageHeader } from "@/components/branding/StageHeader";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopNav } from "@/components/layout/TopNav";
 import { BreadcrumbBar } from "@/components/layout/BreadcrumbBar";
+import { MobileCalcSheet } from "@/components/layout/MobileCalcSheet";
 
 function shouldSuppressAmbient(location: string): boolean {
   if (location.startsWith("/calc/")) return true;
@@ -25,6 +26,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const reduce = useReducedMotion();
   const projectId = isProjectRoute ? params.id : undefined;
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobileCalcOpen, setMobileCalcOpen] = useState(false);
 
   return (
     <div className="flex h-screen overflow-hidden bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary">
@@ -67,14 +69,24 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <span className="text-foreground"> POSSE™</span>
             </span>
           </a>
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen(true)}
-            className="p-2 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground hover:border-border transition-colors"
-            aria-label="Open navigation"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileCalcOpen(true)}
+              className="p-2 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground hover:border-border transition-colors"
+              aria-label="Open calculators"
+            >
+              <Calculator className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="p-2 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground hover:border-border transition-colors"
+              aria-label="Open navigation"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          </div>
         </header>
 
         <TopNav />
@@ -121,6 +133,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       <VoiceChatWidget projectId={projectId} />
       <CalcPinButton />
+      <MobileCalcSheet open={mobileCalcOpen} onClose={() => setMobileCalcOpen(false)} />
     </div>
   );
 }
