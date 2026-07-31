@@ -857,5 +857,36 @@ output42=$(run_guard_with_override _BRAND_GUARD_KOJIE_SCOUT_SRC "$TMP41" 2>&1) &
 [ "$ec42" -ne 0 ] && fail "Guard failed after kojie-talent-scout pages/ scratch removed (exit $ec42)."
 pass "Guard correctly returned exit code 0 on clean kojie-talent-scout src (post pages/ subdir test)."
 
+# ── Test 43: violation buried in a nested subdirectory of ai-governance-evidence ─
+# Tests 33–34 place the violation at the top level of the AGE temp dir.  This test
+# injects it one level deeper (e.g. src/components/EvidenceCard.tsx) to confirm that
+# a future scope-narrowing of the find command cannot silently miss nested paths.
+echo ""
+echo "── Test 43: inject 'AtomBeam' in ai-governance-evidence src/components (nested subdir), expect exit 1 ──"
+
+TMP43=$(mktemp -d)
+trap "rm -rf '$TMP43'" EXIT
+mkdir -p "$TMP43/components"
+inject_violation "$TMP43/components" "EvidenceCard.tsx"
+
+output43=$(run_guard_with_override _BRAND_GUARD_AGE_SRC "$TMP43" 2>&1) && ec43=$? || ec43=$?
+
+[ "$ec43" -ne 1 ] && fail "Expected exit code 1, got $ec43. Guard did not detect violation nested in ai-governance-evidence/components."
+echo "$output43" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output43" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected 'AtomBeam' nested in ai-governance-evidence src/components/EvidenceCard.tsx."
+
+# ── Test 44: guard passes once the nested AGE violation is removed ────────────
+echo ""
+echo "── Test 44: after removing the nested ai-governance-evidence violation, guard must pass ──────"
+
+rm -rf "$TMP43"
+mkdir -p "$TMP43"
+
+output44=$(run_guard_with_override _BRAND_GUARD_AGE_SRC "$TMP43" 2>&1) && ec44=$? || ec44=$?
+
+[ "$ec44" -ne 0 ] && fail "Guard failed after nested ai-governance-evidence scratch removed (exit $ec44)."
+pass "Guard correctly returned exit code 0 on clean ai-governance-evidence src (post nested-subdir test)."
+
 echo ""
 echo "✅  All brand-guard regression tests passed."
