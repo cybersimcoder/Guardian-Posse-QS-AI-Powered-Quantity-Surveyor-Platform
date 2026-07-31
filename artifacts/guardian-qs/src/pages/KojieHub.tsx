@@ -727,7 +727,7 @@ export default function KojieHub() {
                       curl -fsSL "{scriptUrl}" | bash
                     </p>
                   </div>
-                  <a href={scriptUrl} download="gp-desktop-linux-install.sh"
+                  <a href={scriptUrl} download="install.sh"
                     className="flex items-center justify-center gap-2 py-2 rounded-lg bg-orange-950/40 border border-orange-800/50 hover:bg-orange-900/40 transition-colors text-orange-300 text-sm font-semibold">
                     <Download className="w-4 h-4" />
                     Download Linux Script
@@ -807,7 +807,7 @@ export default function KojieHub() {
                       iwr "{scriptUrl}" -OutFile gp-install.ps1; .\gp-install.ps1
                     </p>
                   </div>
-                  <a href={scriptUrl} download="gp-desktop-windows-install.ps1"
+                  <a href={scriptUrl} download="install-windows.ps1"
                     className="flex items-center justify-center gap-2 py-2 rounded-lg bg-cyan-950/40 border border-cyan-800/50 hover:bg-cyan-900/40 transition-colors text-cyan-300 text-sm font-semibold">
                     <Download className="w-4 h-4" />
                     Download PowerShell Script

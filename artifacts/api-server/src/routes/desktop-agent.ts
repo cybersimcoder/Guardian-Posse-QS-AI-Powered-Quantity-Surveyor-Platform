@@ -631,7 +631,7 @@ router.get("/kojie/desktop/script", (req: Request, res: Response) => {
 
   if (platform === "linux") {
     script      = linuxInstallScript(gpBase, apiKey);
-    filename    = "gp-desktop-linux-install.sh";
+    filename    = "install.sh";
     contentType = "text/x-shellscript; charset=utf-8";
   } else if (platform === "macos") {
     script      = macosInstallScript(gpBase, apiKey);
@@ -639,7 +639,7 @@ router.get("/kojie/desktop/script", (req: Request, res: Response) => {
     contentType = "text/x-shellscript; charset=utf-8";
   } else {
     script      = windowsInstallScript(gpBase, apiKey);
-    filename    = "gp-desktop-windows-install.ps1";
+    filename    = "install-windows.ps1";
     contentType = "text/plain; charset=utf-8";
   }
 
