@@ -74,6 +74,10 @@ args = "pi-bundle-freshness"
 task = "workflow.run"
 args = "atombeam-brand-guard"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "atombeam-brand-guard-test"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -202,6 +206,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "bash scripts/check-atombeam-brand.sh"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "atombeam-brand-guard-test"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/test-atombeam-brand-guard.sh"
 
 [workflows.workflow.metadata]
 isValidation = true
