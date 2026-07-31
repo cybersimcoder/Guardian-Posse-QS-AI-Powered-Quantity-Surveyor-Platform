@@ -39,6 +39,8 @@ export interface FrameworkMeta {
   accentColor: string;   // CSS hex
   badgeLabel: string;    // e.g. "NIST AI 100-1"
   families: FrameworkFamily[];
+  /** Label shown under the posture score banner, e.g. "July 31, 2026" */
+  asOfDate?: string;
 }
 
 // ── Sub-components ────────────────────────────────────────────────────────────
@@ -223,10 +225,10 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
           {/* Score summary */}
           <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: 'Overall Score', value: `${score}%`, color: scoreColor },
+              { label: 'Total Controls', value: String(total), color: 'text-foreground' },
               { label: 'MET', value: String(met), color: 'text-emerald-400' },
-              { label: 'PARTIAL', value: String(partial), color: 'text-orange-400' },
-              { label: 'OPEN-POAM', value: String(poam), color: 'text-yellow-400' },
+              { label: 'Posture Score', value: `${score}%`, color: scoreColor },
+              { label: 'Open POAMs', value: String(poam), color: 'text-yellow-400' },
             ].map(s => (
               <div key={s.label} className="bg-card border border-border rounded-lg p-4 text-center">
                 <div className={`text-2xl font-bold font-mono ${s.color} mb-1`}>{s.value}</div>
@@ -239,6 +241,11 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
           <div className="mt-4 h-2 bg-muted rounded-full overflow-hidden">
             <div className={`h-full ${barColor} rounded-full transition-all`} style={{ width: `${score}%` }} />
           </div>
+
+          {/* Static-data provenance label */}
+          <p className="mt-2 text-[11px] text-muted-foreground font-mono">
+            Per evidence mapping as of {fw.asOfDate ?? 'current build'} · Scores computed from static control arrays in this file
+          </p>
         </div>
 
         {/* Filters */}

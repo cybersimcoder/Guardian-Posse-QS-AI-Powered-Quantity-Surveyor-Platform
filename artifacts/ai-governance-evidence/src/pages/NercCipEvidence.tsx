@@ -6,6 +6,7 @@ const FW: FrameworkMeta = {
   version: 'CIP-002 through CIP-013 · FERC Order 887',
   badgeLabel: 'NERC CIP',
   accentColor: '#F59E0B',
+  asOfDate: 'July 31, 2026',
   description:
     'Per-requirement artifact mapping for NERC Critical Infrastructure Protection standards. Covers BES Cyber System categorization, electronic security perimeters, OT/ICS posture, and Pi mesh field compliance — each requirement mapped to the Guardian Posse receipt primitive that closes the audit chain.',
   families: [

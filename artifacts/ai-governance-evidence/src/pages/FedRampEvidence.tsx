@@ -6,6 +6,7 @@ const FW: FrameworkMeta = {
   version: 'Rev 5 · NIST SP 800-53',
   badgeLabel: 'FedRAMP Moderate',
   accentColor: '#38BDF8',
+  asOfDate: 'July 31, 2026',
   description:
     'Per-control artifact mapping for FedRAMP Moderate authorization. Every control family shows the Guardian Posse receipt primitive that closes the evidence chain, the implementation mechanism, and the specific artifact or proof reference a 3PAO assessor would examine.',
   families: [

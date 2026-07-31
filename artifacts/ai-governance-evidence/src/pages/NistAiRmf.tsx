@@ -6,6 +6,7 @@ const FW: FrameworkMeta = {
   version: 'AI RMF 1.0 · NIST AI 100-1',
   badgeLabel: 'NIST AI RMF',
   accentColor: '#A78BFA',
+  asOfDate: 'July 31, 2026',
   description:
     'Per-subcategory artifact mapping for the NIST Artificial Intelligence Risk Management Framework. Covers all four core functions — GOVERN, MAP, MEASURE, MANAGE — with the Guardian Posse receipt primitive that closes the evidence chain for each AI risk management requirement.',
   families: [
