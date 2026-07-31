@@ -825,5 +825,37 @@ output40=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP39" 2>&1)
 [ "$ec40" -ne 0 ] && fail "Guard failed after styled-components scratch removed (exit $ec40):\n$output40"
 pass "Guard correctly returned exit code 0 on clean atombeam-grid src (post styled-components test)."
 
+# ── Test 41: violation buried in a kojie-talent-scout subdirectory ─────────────
+# Tests 28–29 inject into the top-level of the kojie-talent-scout temp tree via
+# a components/ path.  This test goes one level deeper — a pages/ subdirectory —
+# to confirm the recursive find flag is correct and catches nested violations
+# (mirrors the guardian-qs tests 3–4).
+echo ""
+echo "── Test 41: inject 'AtomBeam' into kojie-talent-scout src/pages/, expect exit 1 ──────────"
+
+TMP41=$(mktemp -d)
+trap "rm -rf '$TMP41'" EXIT
+mkdir -p "$TMP41/pages"
+inject_violation "$TMP41/pages" "CandidateCard.tsx"
+
+output41=$(run_guard_with_override _BRAND_GUARD_KOJIE_SCOUT_SRC "$TMP41" 2>&1) && ec41=$? || ec41=$?
+
+[ "$ec41" -ne 1 ] && fail "Expected exit code 1, got $ec41. Guard did not detect violation in kojie-talent-scout src/pages/."
+echo "$output41" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output41" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected violation in kojie-talent-scout src/pages/ (nested subdirectory)."
+
+# ── Test 42: guard passes once the kojie-talent-scout pages/ scratch is removed ─
+echo ""
+echo "── Test 42: after removing the pages/ violation, guard must pass ───────────────────────"
+
+rm -rf "$TMP41"
+mkdir -p "$TMP41"
+
+output42=$(run_guard_with_override _BRAND_GUARD_KOJIE_SCOUT_SRC "$TMP41" 2>&1) && ec42=$? || ec42=$?
+
+[ "$ec42" -ne 0 ] && fail "Guard failed after kojie-talent-scout pages/ scratch removed (exit $ec42)."
+pass "Guard correctly returned exit code 0 on clean kojie-talent-scout src (post pages/ subdir test)."
+
 echo ""
 echo "✅  All brand-guard regression tests passed."
