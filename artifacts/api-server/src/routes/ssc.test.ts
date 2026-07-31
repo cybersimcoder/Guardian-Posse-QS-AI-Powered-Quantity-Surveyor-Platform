@@ -1,4 +1,4 @@
-// ssc.test.ts — smoke tests for POST /ssc/bundle-access-request
+// ssc.test.ts — unit tests for POST /ssc/bundle-access-request
 //
 // Covers:
 //   1. Happy path: correct requester fields (email, org, profileId, reason)
@@ -8,7 +8,8 @@
 //   3. Duplicate guard: if a pending request already exists for the same email
 //      the route returns 200 immediately and does NOT insert another row or
 //      send another alert.
-//   4. Bad request: missing or invalid email returns 400.
+//   4. Bad request: missing email returns 400.
+//   5. Bad request: email without @ returns 400.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import express from "express";
@@ -22,8 +23,6 @@ const { mockDbExecute, mockSendMail } = vi.hoisted(() => {
   // Default resolved value must be set HERE (before module import) so the
   // top-level db.execute(...).then() bootstrap in ssc.ts does not throw.
   const mockDbExecute = vi.fn().mockResolvedValue({ rows: [] });
-  // Use vi.fn() without generics — TypeScript infers `never` for generic
-  // call-args tuples in some versions; we cast at the call-site instead.
   const mockSendMail = vi.fn().mockResolvedValue(true);
   return { mockDbExecute, mockSendMail };
 });
@@ -84,15 +83,12 @@ describe("POST /api/ssc/bundle-access-request", () => {
     vi.clearAllMocks();
     process.env = { ...ORIGINAL_ENV, GMAIL_EMAIL: ADMIN_EMAIL };
 
-    // Default DB: INSERT succeeds (new row) → returns the new row's id.
-    // The route uses INSERT ... ON CONFLICT DO NOTHING RETURNING id, so a
-    // non-empty result means the row was freshly inserted (no conflict).
-    mockDbExecute.mockResolvedValue({ rows: [{ id: 1 }] });
-    // sendMail succeeds by default.
+    // Default: DB returns empty rows (no existing row, INSERT returns no rowCount).
+    mockDbExecute.mockResolvedValue({ rows: [] });
     mockSendMail.mockResolvedValue(true);
 
     const srv = await startTestServer();
-    serverUrl  = srv.url;
+    serverUrl   = srv.url;
     closeServer = srv.close;
   });
 
@@ -103,6 +99,12 @@ describe("POST /api/ssc/bundle-access-request", () => {
 
   // ── 1. Happy path ─────────────────────────────────────────────────────────
   it("returns 200 { ok:true, status:'pending' } and calls sendMail with correct fields", async () => {
+    // SELECT fast-path returns no existing row; INSERT returns rowCount:1 so
+    // the sendMail gate (rowCount > 0) fires.
+    mockDbExecute
+      .mockResolvedValueOnce({ rows: [] })              // SELECT fast-path → no row
+      .mockResolvedValueOnce({ rows: [], rowCount: 1 }); // INSERT → net-new row
+
     const res = await fetch(`${serverUrl}/api/ssc/bundle-access-request`, {
       method : "POST",
       headers: { "Content-Type": "application/json" },
@@ -124,16 +126,12 @@ describe("POST /api/ssc/bundle-access-request", () => {
     const callArg = mockSendMail.mock.calls[0][0] as {
       to: string; subject: string; text: string; html?: string;
     };
-    // Recipient is the admin address.
     expect(callArg.to).toBe(ADMIN_EMAIL);
-    // Subject carries the normalised requester email.
     expect(callArg.subject).toContain(TEST_EMAIL.toLowerCase());
-    // Plain-text body carries all four request fields.
     expect(callArg.text).toContain(TEST_EMAIL.toLowerCase());
     expect(callArg.text).toContain(TEST_ORG);
     expect(callArg.text).toContain(TEST_PROFILE);
     expect(callArg.text).toContain(TEST_REASON);
-    // HTML body mirrors the same data.
     expect(callArg.html).toContain(TEST_EMAIL.toLowerCase());
     expect(callArg.html).toContain(TEST_ORG);
     expect(callArg.html).toContain(TEST_PROFILE);
@@ -143,6 +141,12 @@ describe("POST /api/ssc/bundle-access-request", () => {
   // ── 2. Fire-and-forget safety — missing GMAIL_EMAIL ───────────────────────
   it("still returns 200 and does NOT call sendMail when GMAIL_EMAIL is absent", async () => {
     delete process.env.GMAIL_EMAIL;
+
+    // SELECT returns no row; INSERT returns rowCount:1 — but sendMail is
+    // skipped because adminEmail is empty.
+    mockDbExecute
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [], rowCount: 1 });
 
     const res = await fetch(`${serverUrl}/api/ssc/bundle-access-request`, {
       method : "POST",
@@ -159,19 +163,14 @@ describe("POST /api/ssc/bundle-access-request", () => {
     const body = await res.json() as Record<string, unknown>;
     expect(body).toEqual({ ok: true, status: "pending" });
 
-    // Flush any pending microtasks.
     await new Promise((r) => setTimeout(r, 50));
     expect(mockSendMail).not.toHaveBeenCalled();
   });
 
   // ── 3. Duplicate guard — pending request already exists ───────────────────
-  it("returns existing status immediately and skips sendMail for a duplicate pending email", async () => {
-    // The route uses INSERT ... ON CONFLICT DO NOTHING RETURNING id.
-    // An empty RETURNING result means the row already existed (conflict).
-    // The handler then falls back to SELECT ... WHERE email = ${norm} to read the status.
-    mockDbExecute
-      .mockResolvedValueOnce({ rows: [] })                    // INSERT → conflict (no new row)
-      .mockResolvedValueOnce({ rows: [{ status: "pending" }] }); // SELECT by email → existing row
+  it("returns existing status immediately and skips insert + sendMail for a duplicate pending email", async () => {
+    // SELECT fast-path returns a pre-existing pending row → route returns early.
+    mockDbExecute.mockResolvedValueOnce({ rows: [{ status: "pending" }] });
 
     const callsBefore = mockDbExecute.mock.calls.length;
 
@@ -190,9 +189,9 @@ describe("POST /api/ssc/bundle-access-request", () => {
     const body = await res.json() as Record<string, unknown>;
     expect(body).toEqual({ ok: true, status: "pending" });
 
-    // INSERT (conflict) + SELECT by email = 2 DB calls, no further writes.
+    // Only the SELECT should have run — no INSERT.
     const callsAfter = mockDbExecute.mock.calls.length;
-    expect(callsAfter - callsBefore).toBe(2);
+    expect(callsAfter - callsBefore).toBe(1);
 
     await new Promise((r) => setTimeout(r, 50));
     expect(mockSendMail).not.toHaveBeenCalled();

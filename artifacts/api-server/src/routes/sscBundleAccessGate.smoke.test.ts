@@ -54,6 +54,13 @@ process.env.SESSION_SECRET = TEST_SECRET;
 // runs before ordinary module-level code.
 const emailStatus = vi.hoisted(() => new Map<string, string>());
 
+// ── Per-id row store ──────────────────────────────────────────────────────────
+// Simulates DB rows looked up by numeric ID (used by the approve route).
+// Keys are the `id` number; values are the full mock row shape.
+const rowsById = vi.hoisted(() => new Map<number, {
+  email: string; org: string; profile_id: string; status: string;
+}>());
+
 // ── Drizzle SQL chunk inspector ───────────────────────────────────────────────
 // drizzle-orm's sql`` tagged template stores chunks in queryChunks where:
 //   - StringChunk: { value: string[] }  — the raw SQL text fragments
@@ -77,30 +84,37 @@ function extractSqlInfo(query: unknown): { sqlText: string; params: unknown[] } 
   return { sqlText: textParts.join(""), params };
 }
 
-// ── @workspace/db mock — email-aware ─────────────────────────────────────────
+// ── @workspace/db mock — email-aware and id-aware ────────────────────────────
 vi.mock("@workspace/db", () => ({
   db: {
     execute: vi.fn(async (query: unknown) => {
       const { sqlText, params } = extractSqlInfo(query);
 
-      // DDL and write statements — acknowledge with empty result set
-      if (/CREATE\s+TABLE|CREATE\s+UNIQUE|INSERT\s+INTO|UPDATE\s+ssc/i.test(sqlText)) {
-        return { rows: [] };
+      // DDL and write statements — acknowledge with empty result set.
+      // Covers: CREATE TABLE, CREATE UNIQUE INDEX (dedup bootstrap),
+      // DELETE (dedup bootstrap), INSERT, UPDATE.
+      if (/CREATE\s+TABLE|CREATE\s+UNIQUE\s+INDEX|DELETE\s+FROM|INSERT\s+INTO|UPDATE\s+ssc/i.test(sqlText)) {
+        return { rows: [], rowCount: 0 };
       }
 
-      // id-based SELECT (approve route prefetch: SELECT ... WHERE id = ?)
-      // Return a stub row so the route proceeds to the UPDATE step.
+      // SELECT by numeric ID (e.g. approve route: WHERE id = ${id}).
       if (typeof params[0] === "number") {
-        return { rows: [{ email: "stub@example.com", org: "", profile_id: "", status: "pending" }] };
+        const row = rowsById.get(params[0]);
+        return { rows: row ? [row] : [] };
       }
 
-      // email-based SELECT — first bound parameter is the normalized email
-      // (see ssc.ts: WHERE email = ${email})
+      // SELECT by email — first bound parameter is the normalized email.
+      // (see ssc.ts: WHERE email = ${norm} / WHERE email = ${email})
       const email = typeof params[0] === "string" ? params[0] : "";
       const status = emailStatus.get(email);
       return { rows: status ? [{ status }] : [] };
     }),
   },
+}));
+
+// ── ../lib/mailer.js mock — prevent real SMTP calls in tests ─────────────────
+vi.mock("../lib/mailer.js", () => ({
+  sendMail: vi.fn().mockResolvedValue(true),
 }));
 
 // ── JWT factory — mirrors security.ts signToken() ─────────────────────────────
@@ -320,10 +334,12 @@ describe("POST /api/ssc/bundle-access-approve — non-admin caller is rejected w
     expect(res.status).toBe(401);
   });
 
-  it("returns 200 when a genuine super-admin token is used (gate allows the right caller through)", async () => {
-    // The approve endpoint uses requireSuperAdmin — only kojie@guardianposse.com
-    // and kojie@kojie.works pass that check.  A regular isAdmin:true token is
-    // insufficient (that only satisfies requireAdmin).
+  it("returns 200 when a genuine admin token is used (gate allows the right caller through)", async () => {
+    // The approve endpoint uses requireAdmin — any isAdmin:true token passes.
+    // Seed a pending request for id=99 so the route finds the row and proceeds
+    // to UPDATE rather than returning 404.
+    rowsById.set(99, { email: "requester@example.com", org: "Acme", profile_id: "", status: "pending" });
+
     const adminToken = makeToken("kojie@guardianposse.com", true);
     const res = await fetch(`${base}/api/ssc/bundle-access-approve`, {
       method: "POST",
@@ -337,5 +353,7 @@ describe("POST /api/ssc/bundle-access-approve — non-admin caller is rejected w
     const body = (await res.json()) as { ok: boolean; status: string };
     expect(body.ok).toBe(true);
     expect(body.status).toBe("approved");
+
+    rowsById.delete(99);
   });
 });

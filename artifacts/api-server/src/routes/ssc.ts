@@ -12,7 +12,14 @@ import { sendMail } from "../lib/mailer.js";
 
 const router = Router();
 
-// ── Bootstrap table ──────────────────────────────────────────────────────────
+// ── Bootstrap table + idempotency index ──────────────────────────────────────
+// Step 1 — ensure the table exists.
+// Step 2 — remove any legacy duplicate active rows (keep newest per email)
+//           so the unique index can always be created cleanly.
+// Step 3 — create the partial unique index that prevents concurrent inserts
+//           from both succeeding. ON CONFLICT DO NOTHING in the INSERT below
+//           relies on this index; if it cannot be created we hard-abort so that
+//           duplicate alert emails are never silently permitted.
 db.execute(sql`
   CREATE TABLE IF NOT EXISTS ssc_bundle_access_requests (
     id          SERIAL PRIMARY KEY,
@@ -24,19 +31,34 @@ db.execute(sql`
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     reviewed_at TIMESTAMPTZ
   )
-`).then(() => {
+`).then(() =>
+  // Deduplicate: for each email keep only the most-recent active row.
+  db.execute(sql`
+    DELETE FROM ssc_bundle_access_requests
+    WHERE id IN (
+      SELECT id FROM (
+        SELECT id,
+               ROW_NUMBER() OVER (
+                 PARTITION BY email ORDER BY created_at DESC
+               ) AS rn
+        FROM ssc_bundle_access_requests
+        WHERE status IN ('pending', 'approved')
+      ) ranked
+      WHERE rn > 1
+    )
+  `)
+).then(() =>
+  db.execute(sql`
+    CREATE UNIQUE INDEX IF NOT EXISTS ssc_bundle_active_email_uidx
+    ON ssc_bundle_access_requests (email)
+    WHERE status IN ('pending', 'approved')
+  `)
+).then(() => {
   console.log("[DB] table ready: ssc_bundle_access_requests");
-  // Partial unique index: only one active (pending|approved) row per email.
-  // Denied rows are excluded so a re-request after denial is allowed.
-  return db.execute(sql`
-    CREATE UNIQUE INDEX IF NOT EXISTS ssc_bar_active_email_unique
-    ON ssc_bundle_access_requests(email)
-    WHERE status = 'pending' OR status = 'approved'
-  `);
-}).then(() => {
-  console.log("[DB] index ready: ssc_bar_active_email_unique");
 }).catch((e: unknown) => {
-  console.error("[DB] ssc_bundle_access_requests setup failed:", e);
+  // Hard-abort: without the unique index the duplicate-email guard is broken.
+  console.error("[DB] FATAL: ssc_bundle_access_requests setup failed — server cannot guarantee dedup:", e);
+  process.exit(1);
 });
 
 // ── POST /ssc/bundle-access-request ─────────────────────────────────────────
@@ -52,36 +74,37 @@ router.post("/ssc/bundle-access-request", async (req: Request, res: Response) =>
     }
     const norm = email.toLowerCase().trim();
 
-    // Race-safe insert: the partial unique index (status IN pending|approved)
-    // prevents duplicate active rows even under concurrent requests.
-    const inserted = await db.execute(sql`
+    // Fast-path: if a non-denied request already exists, return its status.
+    const existing = await db.execute(sql`
+      SELECT status FROM ssc_bundle_access_requests
+      WHERE email = ${norm}
+      ORDER BY created_at DESC LIMIT 1
+    `);
+    if (existing.rows.length > 0) {
+      const row = existing.rows[0] as { status: string };
+      if (row.status === "approved" || row.status === "pending") {
+        res.json({ ok: true, status: row.status });
+        return;
+      }
+    }
+
+    // ON CONFLICT DO NOTHING works in tandem with the partial unique index
+    // (ssc_bundle_active_email_uidx) so that concurrent requests for the same
+    // address produce rowCount=0 for the duplicate, keeping sendMail gated on
+    // a genuinely net-new row.
+    const insertResult = await db.execute(sql`
       INSERT INTO ssc_bundle_access_requests (email, org, profile_id, reason)
       VALUES (${norm}, ${(org ?? "").trim()}, ${(profileId ?? "").trim()}, ${(reason ?? "").trim()})
       ON CONFLICT DO NOTHING
-      RETURNING id
     `);
 
-    // If nothing was inserted an active row already exists — return its status.
-    if (inserted.rows.length === 0) {
-      const existing = await db.execute(sql`
-        SELECT status FROM ssc_bundle_access_requests
-        WHERE email = ${norm}
-        ORDER BY created_at DESC LIMIT 1
-      `);
-      const status = existing.rows.length > 0
-        ? (existing.rows[0] as { status: string }).status
-        : "pending";
-      res.json({ ok: true, status });
-      return;
-    }
-
-    // Fire-and-forget admin alert — never blocks the 200 response.
+    // Fire-and-forget admin alert — only when a net-new row was inserted.
     const adminEmail = process.env.GMAIL_EMAIL ?? "";
-    if (adminEmail) {
-      const orgStr       = (org ?? "").trim() || "(not provided)";
-      const profileStr   = (profileId ?? "").trim() || "(not provided)";
-      const reasonStr    = (reason ?? "").trim() || "(not provided)";
-      const approveLink  = `https://gpcybersecurity.com/api/ssc/bundle-access-approve`;
+    if (adminEmail && (insertResult.rowCount ?? 0) > 0) {
+      const orgStr      = (org ?? "").trim() || "(not provided)";
+      const profileStr  = (profileId ?? "").trim() || "(not provided)";
+      const reasonStr   = (reason ?? "").trim() || "(not provided)";
+      const approveLink = `https://gpcybersecurity.com/api/ssc/bundle-access-approve`;
 
       const text =
         `New bundle access request received.\n\n` +
@@ -104,12 +127,14 @@ router.post("/ssc/bundle-access-request", async (req: Request, res: Response) =>
         `<p>Review and action at the admin UI, or POST to <code>${approveLink}</code> ` +
         `with <code>{ "id": &lt;request_id&gt;, "action": "approve" | "deny" }</code>.</p>`;
 
-      sendMail({
+      // Wrap in Promise.resolve() so .catch() is safe even if sendMail
+      // returns undefined (e.g. in test environments without a mailer stub).
+      void Promise.resolve(sendMail({
         to: adminEmail,
         subject: `[GP] Bundle access request — ${norm}`,
         text,
         html,
-      }).catch(() => { /* already logged inside sendMail */ });
+      })).catch(() => { /* already logged inside sendMail */ });
     }
 
     res.json({ ok: true, status: "pending" });
@@ -164,7 +189,7 @@ router.post("/ssc/bundle-access-approve", requireAuth, requireAdmin, async (req:
       return;
     }
 
-    // Fetch the request row first — needed for email + idempotency guard.
+    // Fetch the request row first — needed for requester email notification.
     const existing = await db.execute(sql`
       SELECT email, org, profile_id, status
       FROM ssc_bundle_access_requests WHERE id = ${id}
@@ -175,8 +200,9 @@ router.post("/ssc/bundle-access-approve", requireAuth, requireAdmin, async (req:
     }
     const row = existing.rows[0] as { email: string; org: string; profile_id: string; status: string };
 
-    // Guard: already in the target state — return early (idempotent, no duplicate emails).
     const newStatus = action === "approve" ? "approved" : "denied";
+
+    // Idempotent: already in target state.
     if (row.status === newStatus) {
       res.json({ ok: true, status: newStatus, alreadySet: true });
       return;
@@ -212,14 +238,14 @@ router.post("/ssc/bundle-access-approve", requireAuth, requireAdmin, async (req:
       `<p>If you believe this is an error, reply to this email with additional context.</p>` +
       `<p style="color:#64748b;font-size:0.85em">— Guardian Posse Team</p>`;
 
-    sendMail({
+    void Promise.resolve(sendMail({
       to: row.email,
       subject: newStatus === "approved"
         ? "[GP] Your bundle access has been approved"
         : "[GP] Bundle access request update",
       text:  newStatus === "approved" ? approvedText : deniedText,
       html:  newStatus === "approved" ? approvedHtml : deniedHtml,
-    }).catch(() => { /* already logged inside sendMail */ });
+    })).catch(() => { /* already logged inside sendMail */ });
 
     res.json({ ok: true, status: newStatus });
   } catch (e) {
