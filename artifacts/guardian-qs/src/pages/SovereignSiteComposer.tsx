@@ -3,7 +3,7 @@
 // GP-#1563–#1572 · PCM-DCCCXCIII–DCCCCII · 10 Inventions
 // White-label sovereign governance across every site type.
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Atom, Heart, BatteryCharging, Anchor, Shield, Landmark,
   CheckCircle2, Circle, Zap, Lock, Globe, Package, RefreshCw,
@@ -302,10 +302,34 @@ const COMPUTE_TIER_PATHS = [
 ];
 
 export default function SovereignSiteComposer() {
-  const [activeId, setActiveId]               = useState<ProfileId | null>(null);
-  const [wlOrg, setWlOrg]                     = useState("Guardian Posse");
-  const [wlDomain, setWlDomain]               = useState("yourorg.com");
-  const [computeTierActive, setComputeTierActive] = useState(false);
+  // Persist profile selection and compute-tier toggle in sessionStorage so
+  // they survive in-tab navigation / page reloads (QGXGF-CR reload test).
+  const [activeId, setActiveId] = useState<ProfileId | null>(() => {
+    try {
+      const v = sessionStorage.getItem("ssc_activeId");
+      return (v as ProfileId) ?? null;
+    } catch { return null; }
+  });
+  const [wlOrg, setWlOrg]       = useState("Guardian Posse");
+  const [wlDomain, setWlDomain] = useState("yourorg.com");
+  const [computeTierActive, setComputeTierActive] = useState(() => {
+    try {
+      return sessionStorage.getItem("ssc_computeTier") === "1";
+    } catch { return false; }
+  });
+
+  useEffect(() => {
+    try {
+      if (activeId) sessionStorage.setItem("ssc_activeId", activeId);
+      else sessionStorage.removeItem("ssc_activeId");
+    } catch { /* storage unavailable */ }
+  }, [activeId]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("ssc_computeTier", computeTierActive ? "1" : "0");
+    } catch { /* storage unavailable */ }
+  }, [computeTierActive]);
 
   const profile = PROFILES.find(p => p.id === activeId) ?? null;
 
@@ -443,6 +467,7 @@ export default function SovereignSiteComposer() {
                     <span className="text-xs font-mono text-gray-500 ml-1">— optional HPC / edge fusion</span>
                     <button
                       onClick={() => setComputeTierActive(v => !v)}
+                      title="This setting is remembered for your current browser session — reloading the page will restore your selection."
                       className="ml-auto flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition-all duration-300"
                       style={{
                         borderColor: computeTierActive ? "#8b5cf6" : BORDER,
