@@ -767,7 +767,7 @@ export default function KojieHub() {
                       curl -fsSL "{scriptUrl}" | bash
                     </p>
                   </div>
-                  <a href={scriptUrl} download="gp-desktop-macos-install.sh"
+                  <a href={scriptUrl} download="install-mac-hub.sh"
                     className="flex items-center justify-center gap-2 py-2 rounded-lg bg-blue-950/40 border border-blue-800/50 hover:bg-blue-900/40 transition-colors text-blue-300 text-sm font-semibold">
                     <Download className="w-4 h-4" />
                     Download macOS Script

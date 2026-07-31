@@ -635,7 +635,7 @@ router.get("/kojie/desktop/script", (req: Request, res: Response) => {
     contentType = "text/x-shellscript; charset=utf-8";
   } else if (platform === "macos") {
     script      = macosInstallScript(gpBase, apiKey);
-    filename    = "gp-desktop-macos-install.sh";
+    filename    = "install-mac-hub.sh";
     contentType = "text/x-shellscript; charset=utf-8";
   } else {
     script      = windowsInstallScript(gpBase, apiKey);
