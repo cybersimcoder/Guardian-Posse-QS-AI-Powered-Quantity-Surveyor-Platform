@@ -293,10 +293,19 @@ function RegBar({ name, cov, color }: { name: string; cov: number; color: string
 }
 
 // ── Main page ────────────────────────────────────────────────────────────────
+// ── Compute Tier (QGXGF-CR) fusion path data ─────────────────────────────────
+const COMPUTE_TIER_PATHS = [
+  { label: "Pi NEON",     receipt: "QGXAR-CR", color: "#f59e0b", latency: "180 µs", tier: "Edge" },
+  { label: "CUDA H100",   receipt: "QGXCU-CR", color: "#4ade80", latency: "4 µs",   tier: "HPC / AI" },
+  { label: "ROCm MI300X", receipt: "QGXRO-CR", color: "#f97316", latency: "3.8 µs", tier: "HPC / AI" },
+  { label: "Gaudi 3",     receipt: "QGXGA-CR", color: "#3b82f6", latency: "5 µs",   tier: "HPC / AI" },
+];
+
 export default function SovereignSiteComposer() {
-  const [activeId, setActiveId] = useState<ProfileId | null>(null);
-  const [wlOrg, setWlOrg]       = useState("Guardian Posse");
-  const [wlDomain, setWlDomain] = useState("yourorg.com");
+  const [activeId, setActiveId]               = useState<ProfileId | null>(null);
+  const [wlOrg, setWlOrg]                     = useState("Guardian Posse");
+  const [wlDomain, setWlDomain]               = useState("yourorg.com");
+  const [computeTierActive, setComputeTierActive] = useState(false);
 
   const profile = PROFILES.find(p => p.id === activeId) ?? null;
 
@@ -425,6 +434,113 @@ export default function SovereignSiteComposer() {
                     <ChainCard key={c} chain={c} idx={i} active={true} />
                   ))}
                 </div>
+
+                {/* ── Compute Tier row ─────────────────────────────── */}
+                <div className="mt-5 pt-4 border-t" style={{ borderColor: BORDER }}>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Cpu size={13} style={{ color: "#8b5cf6" }} />
+                    <span className="text-xs font-bold text-gray-300 uppercase tracking-wider">Compute Tier</span>
+                    <span className="text-xs font-mono text-gray-500 ml-1">— optional HPC / edge fusion</span>
+                    <button
+                      onClick={() => setComputeTierActive(v => !v)}
+                      className="ml-auto flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition-all duration-300"
+                      style={{
+                        borderColor: computeTierActive ? "#8b5cf6" : BORDER,
+                        background:  computeTierActive ? "rgba(139,92,246,0.15)" : CARD,
+                        color:       computeTierActive ? "#8b5cf6" : "#6b7280",
+                      }}
+                    >
+                      {computeTierActive
+                        ? <><CheckCircle2 size={11} /> QGXGF-CR ACTIVE</>
+                        : <><Circle size={11} /> Enable QGXGF-CR</>}
+                    </button>
+                  </div>
+
+                  {/* Collapsed hint */}
+                  {!computeTierActive && (
+                    <p className="text-xs text-gray-500 leading-relaxed">
+                      Add Quadradisic Compute Governor receipts to fuse Pi sensor nodes and GPU inference clusters
+                      into this site declaration — one audit covers every chip.
+                    </p>
+                  )}
+
+                  {/* Expanded fusion path */}
+                  {computeTierActive && (
+                    <div className="rounded-xl border overflow-hidden transition-all duration-500" style={{ borderColor: "#8b5cf640", background: BG }}>
+                      <div className="px-4 py-3 border-b text-xs text-gray-400 leading-relaxed" style={{ borderColor: BORDER }}>
+                        <strong className="text-white">QGXGF-CR</strong> (GP-#1581) fuses chip-level receipts from
+                        Pi edge nodes and HPC inference clusters. Its output τ feeds directly into{" "}
+                        <strong className="text-white">VSFGF-CR</strong> as an upstream compute-tier head — the site
+                        declaration then covers every chip in scope.
+                      </div>
+
+                      {/* Pi ↔ HPC chip path */}
+                      <div className="px-4 py-5">
+                        <div className="flex flex-wrap gap-3 justify-center items-end mb-4">
+                          {COMPUTE_TIER_PATHS.map(t => (
+                            <div key={t.label} className="flex flex-col items-center gap-1.5">
+                              <div className="text-xs font-mono text-gray-500">{t.latency}</div>
+                              <div className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold"
+                                style={{ background: `${t.color}18`, color: t.color, border: `1px solid ${t.color}40` }}>
+                                {t.label}
+                              </div>
+                              <div className="text-xs font-mono" style={{ color: t.color }}>{t.receipt}</div>
+                              <div className="w-px h-6" style={{ background: `${t.color}60` }} />
+                              <div className="text-xs font-mono text-gray-500">τₙ</div>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* QGXSI bridge */}
+                        <div className="flex justify-center mb-2">
+                          <div className="text-xs font-mono text-gray-600 px-3 py-1 rounded border" style={{ borderColor: BORDER }}>
+                            QGXSI-CR · Silicon Invariance — codec ratio identical across all tiers
+                          </div>
+                        </div>
+
+                        {/* QGXGF-CR node */}
+                        <div className="flex justify-center mb-3">
+                          <div className="flex items-center gap-2 text-xs font-mono">
+                            {["——", "——"].map((d, i) => <span key={i} style={{ color: BORDER }}>{d}</span>)}
+                            <span className="px-4 py-2 rounded-xl font-bold"
+                              style={{ background: "rgba(139,92,246,0.18)", color: "#8b5cf6", border: "1px solid #8b5cf660" }}>
+                              QGXGF-CR · Cross-Silicon Fusion
+                            </span>
+                            {["——", "——"].map((d, i) => <span key={i} style={{ color: BORDER }}>{d}</span>)}
+                          </div>
+                        </div>
+
+                        {/* Arrow into VSFGF-CR */}
+                        <div className="flex justify-center">
+                          <div className="flex flex-col items-center gap-1 text-xs font-mono text-gray-500">
+                            <span>↓ feeds upstream into</span>
+                            <span className="px-3 py-1.5 rounded-lg font-bold"
+                              style={{ background: "rgba(139,92,246,0.12)", color: "#8b5cf6", border: "1px solid #8b5cf640" }}>
+                              VSFGF-CR · Governance Fusion Receipt
+                            </span>
+                            <span className="text-gray-600 mt-1">→ VSFSD-CR Site Declaration</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="border-t px-4 py-3 flex flex-wrap gap-4 text-xs" style={{ borderColor: BORDER }}>
+                        <span className="flex items-center gap-1.5" style={{ color: "#f59e0b" }}>
+                          <div className="w-1.5 h-1.5 rounded-full" style={{ background: "#f59e0b" }} />
+                          Pi / Edge — amber
+                        </span>
+                        <span className="flex items-center gap-1.5" style={{ color: "#06b6d4" }}>
+                          <div className="w-1.5 h-1.5 rounded-full" style={{ background: "#06b6d4" }} />
+                          HPC / AI cluster — cyan
+                        </span>
+                        <span className="flex items-center gap-1.5" style={{ color: "#8b5cf6" }}>
+                          <div className="w-1.5 h-1.5 rounded-full" style={{ background: "#8b5cf6" }} />
+                          Fusion / Declaration — violet
+                        </span>
+                        <span className="ml-auto text-gray-500 font-mono">FAM-QGX GP-#1573–#1582</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Reg coverage */}
@@ -509,6 +625,7 @@ export default function SovereignSiteComposer() {
 
           {/* Flow diagram */}
           <div className="px-6 py-8">
+            {/* Vertical chain heads */}
             <div className="flex flex-wrap gap-3 justify-center items-center">
               {[
                 { label: "Nuclear D&D Pi", color: "#f59e0b" },
@@ -526,21 +643,66 @@ export default function SovereignSiteComposer() {
                   <div className="text-xs font-mono text-gray-500">τₙ-CR</div>
                 </div>
               ))}
+
+              {/* Compute Tier upstream node — always shown; highlights when active */}
+              <div className="flex flex-col items-center gap-2">
+                <div
+                  className="px-3 py-2 rounded-lg text-xs font-mono font-bold transition-all duration-500"
+                  style={{
+                    background: computeTierActive ? "rgba(139,92,246,0.22)" : "rgba(139,92,246,0.07)",
+                    color: computeTierActive ? "#8b5cf6" : "#4b5563",
+                    border: computeTierActive ? "1px solid #8b5cf6" : "1px dashed #374151",
+                  }}
+                >
+                  Compute Tier
+                </div>
+                <div
+                  className="text-xs font-mono transition-all duration-300"
+                  style={{ color: computeTierActive ? "#8b5cf6" : "#374151" }}
+                >
+                  QGXGF-CR
+                </div>
+                {computeTierActive && (
+                  <div className="flex flex-col items-center gap-0.5">
+                    {[
+                      { label: "Pi NEON",  color: "#f59e0b" },
+                      { label: "HPC",      color: "#06b6d4" },
+                    ].map(sub => (
+                      <div key={sub.label} className="text-xs font-mono px-1.5 py-0.5 rounded"
+                        style={{ background: `${sub.color}18`, color: sub.color }}>
+                        {sub.label}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="w-px h-8" style={{ background: computeTierActive ? "#8b5cf660" : "#1e224040" }} />
+                <div className="text-xs font-mono" style={{ color: computeTierActive ? "#8b5cf6" : "#374151" }}>
+                  {computeTierActive ? "τ_QGX" : "optional"}
+                </div>
+              </div>
             </div>
 
             <div className="flex justify-center mt-2 mb-2">
               <div className="flex items-center gap-1 text-xs font-mono text-gray-500">
-                {Array.from({ length: 6 }).map((_, i) => (
+                {Array.from({ length: computeTierActive ? 7 : 6 }).map((_, i) => (
                   <span key={i}>——</span>
                 ))}
                 <span className="px-3 py-1.5 rounded-xl font-bold mx-2" style={{ background: "rgba(139,92,246,0.2)", color: "#8b5cf6", border: "1px solid #8b5cf660" }}>
                   VSFGF-CR
                 </span>
-                {Array.from({ length: 6 }).map((_, i) => (
+                {Array.from({ length: computeTierActive ? 7 : 6 }).map((_, i) => (
                   <span key={i}>——</span>
                 ))}
               </div>
             </div>
+
+            {computeTierActive && (
+              <div className="flex justify-center mb-2">
+                <div className="text-xs font-mono px-3 py-1 rounded border" style={{ borderColor: "#8b5cf640", color: "#8b5cf6", background: "rgba(139,92,246,0.07)" }}>
+                  ↑ QGXGF-CR compute-tier head included — sensor + inference receipts fused upstream
+                </div>
+              </div>
+            )}
 
             <div className="flex justify-center mt-4">
               <div className="flex flex-col items-center gap-2">
@@ -549,7 +711,8 @@ export default function SovereignSiteComposer() {
                   VSFSD-CR — Site Sovereign Declaration
                 </div>
                 <div className="text-xs font-mono text-gray-500 mt-2">
-                  H(VSFGF-CR) = HMAC(site-key, canon({"{all chain τ_n}"}))
+                  H(VSFGF-CR) = HMAC(site-key, canon({"{all chain τ_n"}
+                  {computeTierActive ? ", QGXGF.τ" : ""}{"}"}))
                 </div>
               </div>
             </div>
