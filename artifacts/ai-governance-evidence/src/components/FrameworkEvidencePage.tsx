@@ -225,17 +225,33 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
           {/* Score summary */}
           <div className="mt-6 grid grid-cols-2 sm:grid-cols-5 gap-3">
             {[
-              { label: 'Total Controls', value: String(total), color: 'text-foreground' },
-              { label: 'MET', value: String(met), color: 'text-emerald-400' },
-              { label: 'PARTIAL', value: String(partial), color: 'text-orange-400' },
-              { label: 'Posture Score', value: `${score}%`, color: scoreColor },
-              { label: 'Open POAMs', value: String(poam), color: 'text-yellow-400' },
-            ].map(s => (
-              <div key={s.label} className="bg-card border border-border rounded-lg p-4 text-center">
-                <div className={`text-2xl font-bold font-mono ${s.color} mb-1`}>{s.value}</div>
-                <div className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">{s.label}</div>
-              </div>
-            ))}
+              { label: 'Total Controls', value: String(total), color: 'text-foreground', filterKey: 'ALL' as string | null },
+              { label: 'MET', value: String(met), color: 'text-emerald-400', filterKey: 'MET' as string | null },
+              { label: 'PARTIAL', value: String(partial), color: 'text-orange-400', filterKey: 'PARTIAL' as string | null },
+              { label: 'Posture Score', value: `${score}%`, color: scoreColor, filterKey: null },
+              { label: 'Open POAMs', value: String(poam), color: 'text-yellow-400', filterKey: 'OPEN-POAM' as string | null },
+            ].map(s => {
+              const isActive = s.filterKey !== null && filter === s.filterKey;
+              const isClickable = s.filterKey !== null;
+              return isClickable ? (
+                <button
+                  key={s.label}
+                  onClick={() => setFilter(s.filterKey!)}
+                  className={`bg-card border rounded-lg p-4 text-center transition-all hover:border-primary/40 hover:bg-primary/5 ${
+                    isActive ? 'border-primary/60 bg-primary/10 ring-1 ring-primary/30' : 'border-border'
+                  }`}
+                  title={`Filter to ${s.label}`}
+                >
+                  <div className={`text-2xl font-bold font-mono ${s.color} mb-1`}>{s.value}</div>
+                  <div className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">{s.label}</div>
+                </button>
+              ) : (
+                <div key={s.label} className="bg-card border border-border rounded-lg p-4 text-center">
+                  <div className={`text-2xl font-bold font-mono ${s.color} mb-1`}>{s.value}</div>
+                  <div className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">{s.label}</div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Overall progress bar */}
