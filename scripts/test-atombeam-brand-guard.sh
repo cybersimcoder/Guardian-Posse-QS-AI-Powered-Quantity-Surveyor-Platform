@@ -44,6 +44,7 @@ run_guard_with_override() {
     _BRAND_GUARD_GQS_PAGES_DIR="$empty_dir" \
     _BRAND_GUARD_CRM_PAGES_DIR="$empty_dir" \
     _BRAND_GUARD_CRM_COMPONENTS_DIR="$empty_dir" \
+    _BRAND_GUARD_CRM_SRC_DIR="$empty_dir" \
     _BRAND_GUARD_VLA_PAGES_DIR="$empty_dir" \
     _BRAND_GUARD_VLA_COMPONENTS_DIR="$empty_dir" \
     "$var_name"="$target_dir" \
@@ -226,6 +227,33 @@ output10=$(run_guard_with_override _BRAND_GUARD_VLA_PAGES_DIR "$TMP9" 2>&1) && e
 
 [ "$ec10" -ne 0 ] && fail "Guard failed after scratch removed (exit $ec10):\n$output10"
 pass "Guard correctly returned exit code 0 on clean verified-legal-ai pages dir."
+
+# ── Test 11: violation in guardian-crm top-level src dir ─────────────────────
+echo ""
+echo "── Test 11: inject rendered 'AtomBeam' in guardian-crm top-level src, expect exit 1 ─────"
+
+TMP11=$(mktemp -d)
+trap "rm -rf '$TMP11'" EXIT
+inject_violation "$TMP11" "App.tsx"
+
+output11=$(run_guard_with_override _BRAND_GUARD_CRM_SRC_DIR "$TMP11" 2>&1) && ec11=$? || ec11=$?
+
+[ "$ec11" -ne 1 ] && fail "Expected exit code 1, got $ec11. Guard did not detect violation in guardian-crm top-level src."
+echo "$output11" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
+echo "$output11" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
+pass "Guard correctly detected violation in guardian-crm top-level src dir."
+
+# ── Test 12: guard passes once scratch is removed (guardian-crm top-level src) ─
+echo ""
+echo "── Test 12: after removing the violation, guard must pass ───────────────────────────────"
+
+rm -rf "$TMP11"
+mkdir -p "$TMP11"
+
+output12=$(run_guard_with_override _BRAND_GUARD_CRM_SRC_DIR "$TMP11" 2>&1) && ec12=$? || ec12=$?
+
+[ "$ec12" -ne 0 ] && fail "Guard failed after scratch removed (exit $ec12):\n$output12"
+pass "Guard correctly returned exit code 0 on clean guardian-crm top-level src dir."
 
 echo ""
 echo "✅  All brand-guard regression tests passed."

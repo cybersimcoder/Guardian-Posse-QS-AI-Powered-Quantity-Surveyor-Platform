@@ -26,6 +26,7 @@
 #   _BRAND_GUARD_GQS_PAGES_DIR    — replaces artifacts/guardian-qs/src/pages
 #   _BRAND_GUARD_CRM_PAGES_DIR    — replaces artifacts/guardian-crm/src/pages
 #   _BRAND_GUARD_CRM_COMPONENTS_DIR — replaces artifacts/guardian-crm/src/components
+#   _BRAND_GUARD_CRM_SRC_DIR      — replaces artifacts/guardian-crm/src (top-level only)
 #   _BRAND_GUARD_VLA_PAGES_DIR    — replaces artifacts/verified-legal-ai/src/pages
 #   _BRAND_GUARD_VLA_COMPONENTS_DIR — replaces artifacts/verified-legal-ai/src/components
 
@@ -35,6 +36,7 @@ SRC_DIR="${_BRAND_GUARD_SRC_DIR:-artifacts/atombeam-grid/src}"
 GQS_PAGES_DIR="${_BRAND_GUARD_GQS_PAGES_DIR:-artifacts/guardian-qs/src/pages}"
 CRM_PAGES_DIR="${_BRAND_GUARD_CRM_PAGES_DIR:-artifacts/guardian-crm/src/pages}"
 CRM_COMPONENTS_DIR="${_BRAND_GUARD_CRM_COMPONENTS_DIR:-artifacts/guardian-crm/src/components}"
+CRM_SRC_DIR="${_BRAND_GUARD_CRM_SRC_DIR:-artifacts/guardian-crm/src}"
 VLA_PAGES_DIR="${_BRAND_GUARD_VLA_PAGES_DIR:-artifacts/verified-legal-ai/src/pages}"
 VLA_COMPONENTS_DIR="${_BRAND_GUARD_VLA_COMPONENTS_DIR:-artifacts/verified-legal-ai/src/components}"
 
@@ -51,13 +53,15 @@ GQS_PAGES_MATCHES=$(grep -rn "AtomBeam" "$GQS_PAGES_DIR" --include="*.tsx" 2>/de
 CRM_PAGES_MATCHES=$(grep -rn "AtomBeam" "$CRM_PAGES_DIR" --include="*.tsx" 2>/dev/null)
 # Components directory (guardian-crm)
 CRM_COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$CRM_COMPONENTS_DIR" --include="*.tsx" 2>/dev/null)
+# Top-level src files in guardian-crm (App.tsx, main.tsx, etc.) — not recursive into subdirs
+CRM_TOPLEVEL_MATCHES=$(grep -n "AtomBeam" "$CRM_SRC_DIR"/*.tsx "$CRM_SRC_DIR"/*.ts 2>/dev/null | grep -v "^Binary")
 # Pages directory (verified-legal-ai)
 VLA_PAGES_MATCHES=$(grep -rn "AtomBeam" "$VLA_PAGES_DIR" --include="*.tsx" 2>/dev/null)
 # Components directory (verified-legal-ai)
 VLA_COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$VLA_COMPONENTS_DIR" --include="*.tsx" 2>/dev/null)
 
 # Combine all matches
-ALL_MATCHES=$(printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s' "$PAGES_MATCHES" "$COMPONENTS_MATCHES" "$TOPLEVEL_MATCHES" "$GQS_PAGES_MATCHES" "$CRM_PAGES_MATCHES" "$CRM_COMPONENTS_MATCHES" "$VLA_PAGES_MATCHES" "$VLA_COMPONENTS_MATCHES" | grep -v '^$')
+ALL_MATCHES=$(printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s' "$PAGES_MATCHES" "$COMPONENTS_MATCHES" "$TOPLEVEL_MATCHES" "$GQS_PAGES_MATCHES" "$CRM_PAGES_MATCHES" "$CRM_COMPONENTS_MATCHES" "$CRM_TOPLEVEL_MATCHES" "$VLA_PAGES_MATCHES" "$VLA_COMPONENTS_MATCHES" | grep -v '^$')
 
 if [ -z "$ALL_MATCHES" ]; then
   echo "✅  No 'AtomBeam' occurrences found — brand guard passed."
@@ -97,7 +101,7 @@ echo ""
 echo "❌  BRAND GUARD FAILED: 'AtomBeam' found in rendered (non-comment) context"
 echo "    in artifacts/atombeam-grid/src/ (pages/, components/, or top-level files),"
 echo "    in artifacts/guardian-qs/src/pages/, in artifacts/guardian-crm/src/"
-echo "    (pages/ or components/), or in artifacts/verified-legal-ai/src/"
+echo "    (pages/, components/, or top-level files), or in artifacts/verified-legal-ai/src/"
 echo "    (pages/ or components/)."
 echo ""
 echo "    Brand-split rule: 'AtomBeam' must not appear as user-visible copy in"
