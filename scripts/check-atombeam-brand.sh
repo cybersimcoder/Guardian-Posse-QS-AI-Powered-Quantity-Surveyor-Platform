@@ -2,12 +2,12 @@
 # check-atombeam-brand.sh
 #
 # Guard: prevent "AtomBeam" brand copy from appearing in rendered JSX/TSX in
-# the Guardian Posse Grid UI (artifacts/atombeam-grid/src/pages/).
+# the Guardian Posse Grid UI (pages, components, and top-level src files).
 #
 # Brand-split rule: AtomBeam owns the NeurPac codec IP; GP owns VeriGate /
 # relay / audit IP.  "AtomBeam" must never appear as a user-visible string
 # (JSX string literal, rendered label, heading, paragraph, etc.) in these
-# pages.  Code comments and import paths are not rendered and are allowed.
+# files.  Code comments and import paths are not rendered and are allowed.
 #
 # To allow an intentional exception (e.g. a NeurPac partnership page that
 # needs to mention the partner brand in rendered copy), add the annotation
@@ -19,9 +19,19 @@
 # match is found.
 
 PAGES_DIR="artifacts/atombeam-grid/src/pages"
+COMPONENTS_DIR="artifacts/atombeam-grid/src/components"
+SRC_DIR="artifacts/atombeam-grid/src"
 
-# Step 1: collect every line that contains "AtomBeam" in the pages directory.
-ALL_MATCHES=$(grep -rn "AtomBeam" "$PAGES_DIR" --include="*.tsx" 2>/dev/null)
+# Step 1: collect every line that contains "AtomBeam" across all scanned layers.
+# Pages directory
+PAGES_MATCHES=$(grep -rn "AtomBeam" "$PAGES_DIR" --include="*.tsx" 2>/dev/null)
+# Components directory
+COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$COMPONENTS_DIR" --include="*.tsx" 2>/dev/null)
+# Top-level src files (App.tsx, main.tsx, etc.) — not recursive into subdirs
+TOPLEVEL_MATCHES=$(grep -n "AtomBeam" "$SRC_DIR"/*.tsx "$SRC_DIR"/*.ts 2>/dev/null | grep -v "^Binary")
+
+# Combine all matches
+ALL_MATCHES=$(printf '%s\n%s\n%s' "$PAGES_MATCHES" "$COMPONENTS_MATCHES" "$TOPLEVEL_MATCHES" | grep -v '^$')
 
 if [ -z "$ALL_MATCHES" ]; then
   echo "✅  No 'AtomBeam' occurrences found — brand guard passed."
@@ -59,7 +69,7 @@ fi
 
 echo ""
 echo "❌  BRAND GUARD FAILED: 'AtomBeam' found in rendered (non-comment) context"
-echo "    in artifacts/atombeam-grid/src/pages/"
+echo "    in artifacts/atombeam-grid/src/ (pages/, components/, or top-level files)"
 echo ""
 echo "    Brand-split rule: 'AtomBeam' must not appear as user-visible copy in"
 echo "    the Guardian Posse Grid UI.  AtomBeam owns NeurPac codec IP; GP owns"
