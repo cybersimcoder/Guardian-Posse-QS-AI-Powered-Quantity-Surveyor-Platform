@@ -19,18 +19,21 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GUARD="$SCRIPT_DIR/check-atombeam-brand.sh"
 PAGES_DIR="artifacts/atombeam-grid/src/pages"
 SCRATCH="$PAGES_DIR/__brand_guard_test_scratch__.tsx"
+GQS_PAGES_DIR="artifacts/guardian-qs/src/pages"
+GQS_SCRATCH="$GQS_PAGES_DIR/__brand_guard_test_scratch__.tsx"
 
 pass() { echo "✅  $*"; }
 fail() { echo "❌  $*" >&2; exit 1; }
 
 cleanup() {
   rm -f "$SCRATCH"
+  rm -f "$GQS_SCRATCH"
 }
 trap cleanup EXIT
 
-# ── Test 1: guard MUST fail on an injected violation ────────────────────────
+# ── Test 1: guard MUST fail on an injected violation (atombeam-grid) ─────────
 echo ""
-echo "── Test 1: inject a rendered 'AtomBeam' string, expect exit 1 ─────────"
+echo "── Test 1: inject a rendered 'AtomBeam' string in atombeam-grid, expect exit 1 ─────────"
 
 cat > "$SCRATCH" <<'EOF'
 // Synthetic scratch file — brand-guard regression test
@@ -53,11 +56,11 @@ if ! echo "$output" | grep -q "AtomBeam"; then
   fail "Expected 'AtomBeam' referenced in error output. Got:\n$output"
 fi
 
-pass "Guard correctly returned exit code 1 and reported the violation."
+pass "Guard correctly returned exit code 1 and reported the violation (atombeam-grid)."
 
-# ── Test 2: guard MUST pass once the scratch file is gone ───────────────────
+# ── Test 2: guard MUST pass once the atombeam-grid scratch file is gone ──────
 echo ""
-echo "── Test 2: after cleanup, guard must still pass ────────────────────────"
+echo "── Test 2: after cleanup of atombeam-grid scratch, guard must still pass ────────────────"
 
 rm -f "$SCRATCH"
 
@@ -69,9 +72,50 @@ fi
 
 pass "Guard correctly returned exit code 0 on clean codebase."
 
-# ── Test 3: exemption annotation suppresses the violation ───────────────────
+# ── Test 3: guard MUST fail on an injected violation (guardian-qs) ───────────
 echo ""
-echo "── Test 3: exempted line must NOT trigger a failure ────────────────────"
+echo "── Test 3: inject a rendered 'AtomBeam' string in guardian-qs pages, expect exit 1 ─────"
+
+cat > "$GQS_SCRATCH" <<'EOF'
+// Synthetic scratch file — brand-guard regression test (guardian-qs)
+export default function GqsScratchViolation() {
+  return <p>Powered by AtomBeam codec</p>;
+}
+EOF
+
+output3=$(bash "$GUARD" 2>&1) && exit_code3=$? || exit_code3=$?
+
+if [ "$exit_code3" -ne 1 ]; then
+  fail "Expected exit code 1, got $exit_code3. Guard did not detect violation in guardian-qs."
+fi
+
+if ! echo "$output3" | grep -q "BRAND GUARD FAILED"; then
+  fail "Expected 'BRAND GUARD FAILED' in output. Got:\n$output3"
+fi
+
+if ! echo "$output3" | grep -q "AtomBeam"; then
+  fail "Expected 'AtomBeam' referenced in error output. Got:\n$output3"
+fi
+
+pass "Guard correctly returned exit code 1 and reported the violation (guardian-qs)."
+
+# ── Test 4: guard MUST pass once the guardian-qs scratch file is gone ────────
+echo ""
+echo "── Test 4: after cleanup of guardian-qs scratch, guard must still pass ─────────────────"
+
+rm -f "$GQS_SCRATCH"
+
+output4=$(bash "$GUARD" 2>&1) && exit_code4=$? || exit_code4=$?
+
+if [ "$exit_code4" -ne 0 ]; then
+  fail "Guard failed after guardian-qs scratch file was removed (exit $exit_code4):\n$output4"
+fi
+
+pass "Guard correctly returned exit code 0 on clean codebase."
+
+# ── Test 5: exemption annotation suppresses the violation (atombeam-grid) ────
+echo ""
+echo "── Test 5: exempted line must NOT trigger a failure ────────────────────"
 
 cat > "$SCRATCH" <<'EOF'
 // Synthetic scratch file — brand-guard exemption test
@@ -80,10 +124,10 @@ export default function ScratchExemption() {
 }
 EOF
 
-output3=$(bash "$GUARD" 2>&1) && exit_code3=$? || exit_code3=$?
+output5=$(bash "$GUARD" 2>&1) && exit_code5=$? || exit_code5=$?
 
-if [ "$exit_code3" -ne 0 ]; then
-  fail "Guard failed even though exemption annotation was present (exit $exit_code3):\n$output3"
+if [ "$exit_code5" -ne 0 ]; then
+  fail "Guard failed even though exemption annotation was present (exit $exit_code5):\n$output5"
 fi
 
 pass "Guard correctly ignored the exempted line."

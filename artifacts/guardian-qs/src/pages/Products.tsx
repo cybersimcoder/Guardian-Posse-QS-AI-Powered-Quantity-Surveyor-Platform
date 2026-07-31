@@ -27,7 +27,7 @@ const FUCHSIA = "#d946ef";
 
 /* ── product catalogue ───────────────────────────────────────
    Rules:
-   • No "AtomBeam" — it's Guardian Posse
+   • No "AtomBeam" — it's Guardian Posse   atombeam-brand-ok
    • No "NeurPac"  — it's Nucleus
    • Nucleus Codec = Guardian Posse Nucleus Encoder / Decoder
 ──────────────────────────────────────────────────────────── */
@@ -245,11 +245,11 @@ const PRODUCTS: Product[] = [
     version: "Cross-Platform Sovereignty Suite · FAM-SC2",
     tagline: "Every Platform. One Cryptographic Handshake.",
     oneLiner:
-      "SpiderClaw V2 is the cross-platform sovereignty layer that unifies every Guardian Posse artifact — AtomBeam Grid, Guardian QS, Verified Legal AI, Kojie Tools, GPCybersecurity.com — into a single sealed sovereignty chain. Nine inventions. One handshake. No platform left unreceipted.",
+      "SpiderClaw V2 is the cross-platform sovereignty layer that unifies every Guardian Posse artifact — AtomBeam Grid, Guardian QS, Verified Legal AI, Kojie Tools, GPCybersecurity.com — into a single sealed sovereignty chain. Nine inventions. One handshake. No platform left unreceipted.", // atombeam-brand-ok
     specs: [
       { label: "Inventions",    value: "9 · SC2PX/ER/FX/OF/VG/AG/TG/QP/SC2SD-CR" },
       { label: "Receipt chain", value: "SC2PX-CR through SC2SD-CR · Merkle root sealed" },
-      { label: "Platforms",     value: "6 cross-platform bridges · VCG · AtomBeam · QS · Legal AI · Kojie · GP Cyber" },
+      { label: "Platforms",     value: "6 cross-platform bridges · VCG · AtomBeam · QS · Legal AI · Kojie · GP Cyber" }, // atombeam-brand-ok
       { label: "Offline mode",  value: "SC2OF-CR · air-gap persisted sovereignty receipt" },
       { label: "VeriGate bind", value: "SC2VG-CR · every platform binding verified by VeriGate²" },
       { label: "Deployment",    value: "SaaS · On-Prem · Air-Gap · Offline bundle" },
