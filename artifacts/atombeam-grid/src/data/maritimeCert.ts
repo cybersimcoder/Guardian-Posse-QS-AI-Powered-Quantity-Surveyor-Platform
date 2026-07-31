@@ -185,7 +185,7 @@ export const MARITIME_FRAMEWORKS: MaritimeFramework[] = [
       "Secure-configuration and recoverability evidence at the system level.",
     ],
     note: "A genuine integrity/egress nexus exists for the equipment scope, but on synthetic data with a demo key — a precondition, not a cyber-resilience type approval or finding. IACS UR E26 (ship-level cyber resilience) is the operator/integrator's scope and is NOT represented here.",
-    href: "verigate",
+    href: "verigate-pi-testbed",
   },
   {
     id: "imo-msc-428",

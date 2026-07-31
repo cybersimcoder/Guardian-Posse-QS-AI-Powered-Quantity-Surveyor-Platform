@@ -1352,7 +1352,7 @@ export default function NeurPacTelemetry() {
       {/* ── header ──────────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur">
         <div className="container mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
-          <Link href="/verigate" className="flex items-center gap-2.5">
+          <Link href="/verigate-pi-testbed" className="flex items-center gap-2.5">
             <div className="w-3.5 h-3.5 bg-primary" />
             <span className="font-mono font-bold text-base tracking-widest uppercase">
               verigate
@@ -1373,7 +1373,7 @@ export default function NeurPacTelemetry() {
               Live Pipeline
             </Link>
             <Link
-              href="/verigate"
+              href="/verigate-pi-testbed"
               className="hover:text-foreground transition-colors"
             >
               ← VeriGate Spec

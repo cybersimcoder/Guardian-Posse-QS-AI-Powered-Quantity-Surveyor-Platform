@@ -404,7 +404,7 @@ export default function NucleusLlmGovernance() {
             <Link href="/nucleus-gcq" className="flex items-center gap-1.5 text-xs font-mono text-primary border border-primary/30 rounded px-3 py-1.5 hover:bg-primary/8 transition-colors">
               <Cpu className="w-3.5 h-3.5" /> GCQ Foundation
             </Link>
-            <Link href="/verigate" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
+            <Link href="/verigate-pi-testbed" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
               <Shield className="w-3.5 h-3.5" /> VeriGate Reference
             </Link>
             <Link href="/pcm-how-it-works" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">

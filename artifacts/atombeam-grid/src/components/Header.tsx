@@ -324,12 +324,12 @@ const NAV_MENUS: NavMenu[] = [
   {
     id: 'verigate',
     label: 'VeriGate',
-    labelHref: '/verigate',
+    labelHref: '/verigate-pi-testbed',
     hint: 'The edge verdict machine — every payload stamped VERIFIED, CAVEATED, or REJECTED before any system acts on it',
     featured: {
-      label: 'Edge Verdict Machine — Live Now',
-      sub: 'Run telemetry, ISR imagery, and video through the gate — sub-millisecond verdict, tamper-evident receipt',
-      href: '/verigate',
+      label: 'VeriGate Pi Testbed — Live Now',
+      sub: 'Two Raspberry Pi field agents posting clean, drift, and replay scenarios — persisted CRTA receipts',
+      href: '/verigate-pi-testbed',
       color: '#00E5FF',
     },
     width: 1020,
@@ -339,13 +339,8 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'VeriGate Core',
           items: [
-            { label: 'VeriGate',               href: '/verigate',                desc: 'The edge verdict machine — every payload stamped VERIFIED, CAVEATED, or REJECTED at the boundary before any system acts on it' },
-            { label: 'VeriGate²',              href: '/verigate-squared',        desc: 'Dual mathematical gate stack — 7-layer Structural + 6-layer Semantic, handshake-bound into five verdicts across any data format. GP-#1272–#1279.' },
-            { label: 'VeriGate × AIGoverner',  href: '/verigate#verigate-aigoverner', desc: 'VeriGate edge gate wired into the AIGoverner agent layer — coordinated verdict, sovereign chain from edge to cloud' },
-            { label: 'VeriGate Reference',     href: '/verigate-reference',      desc: 'Technical reference for integrating VeriGate into your existing systems and workflows' },
-            { label: 'VeriGate Integration',   href: '/verigate-integration',    desc: 'Integration patterns for connecting VeriGate to your infrastructure without rearchitecting it' },
-            { label: 'First Use Case',         href: '/verigate-first-use-case', desc: 'The original walkthrough — from raw sensor data to a tamper-evident signed receipt, step by step' },
-            { label: 'Receipt Ledger',         href: '/receipts',                desc: 'The live ledger of all governance receipts — every sealed event on a single auditable record' },
+            { label: 'First Use Case',          href: '/verigate-first-use-case', desc: 'The original walkthrough — from raw sensor data to a tamper-evident signed receipt, step by step' },
+            { label: 'Receipt Ledger',          href: '/receipts',                desc: 'The live ledger of all governance receipts — every sealed event on a single auditable record' },
             { label: 'Governed Evidence Chain', href: '/governed-evidence-chain', desc: 'FAM-GE (GP-#689–#693) — VeriGate × Nucleus × GP-RTOS × AI Governer unified. VGSC closes the pre-capture window, AECC AI-governs verification rigor, VRTG proves WHEN verification ran, ACAS auto-generates legal briefs on attacks, NGEV requires 4-of-4 governance layers. FRE 901/902 self-authenticating.' },
           ],
         },
@@ -355,7 +350,6 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'VeriGate Verticals',
           items: [
             { label: 'VCG SDK',               href: '/vcg-sdk',                  desc: 'VeriGate Codec Governance SDK — embed the edge gate directly into your codec pipeline' },
-            { label: 'VeriGate × Nucleus PCM', href: '/verigate-pcm',            desc: 'Nucleus codec integration with VeriGate — CRTA chain, codebook governance, SDK compatibility gate, and SOC II mapping for PCM^RTOS deployments' },
           ],
         },
         {

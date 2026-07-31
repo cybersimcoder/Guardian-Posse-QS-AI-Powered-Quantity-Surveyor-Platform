@@ -51,7 +51,7 @@ const PHASES = [
       { icon: ShieldCheck, label: 'VeriGate Audit Trails',     desc: 'Every AI call sealed with a CRTA receipt — the immutable audit trail DOE and NRC program offices demand.' },
       { icon: Lock,        label: 'Enclave Integrity Monitor', desc: 'Runtime tamper detection and FIPS posture reporting — hardened deployment environments with custody on every execution context.' },
     ],
-    href: '/verigate',
+    href: '/verigate-pi-testbed',
   },
   {
     num: 3,

@@ -691,7 +691,7 @@ export default function CmmcReadiness() {
               Readiness Dashboard
             </Link>
             <Link
-              href="/verigate"
+              href="/verigate-pi-testbed"
               className="hover:text-foreground transition-colors"
               data-testid="link-verigate"
             >

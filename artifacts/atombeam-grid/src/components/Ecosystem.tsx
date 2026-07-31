@@ -272,10 +272,10 @@ export function Ecosystem() {
 
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
-                href="/verigate"
+                href="/verigate-pi-testbed"
                 className="inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm"
               >
-                See the relay discipline in VeriGate
+                See VeriGate in the field
               </Link>
               <a
                 href="https://kojie.works"

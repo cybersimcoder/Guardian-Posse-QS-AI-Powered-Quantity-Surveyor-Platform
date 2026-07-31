@@ -87,7 +87,7 @@ function RtosGateSection() {
             Read the RTOS Spec
           </a>
           <a
-            href={`${BASE}verigate`}
+            href={`${BASE}verigate-pi-testbed`}
             className="inline-flex px-8 py-4 border border-border bg-background/50 text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
           >
             Edge Verification Gate
@@ -176,7 +176,7 @@ function PlatformCards() {
       ],
       standards: ['10 CFR 50', 'MARSSIM', 'NIST SP 800-53', 'FIPS 204', 'CNSA 2.0', 'NRC Ready'],
       ctas: [
-        { label: 'VeriGate Platform', href: `${BASE}verigate`, primary: true },
+        { label: 'VeriGate Platform', href: `${BASE}verigate-pi-testbed`, primary: true },
         { label: 'Isabelle Proofs', href: `${BASE}verigate-first-use-case`, primary: false },
       ],
     },
@@ -297,7 +297,7 @@ function PlatformCards() {
       standards: ['NIST AI RMF', 'EU AI Act', 'CNSA 2.0', 'FIPS 204', 'ISO 42001', 'ABA Rules'],
       ctas: [
         { label: 'VeriGate² Platform', href: '/verigate-squared', primary: true },
-        { label: 'VeriGate Base', href: `${BASE}verigate`, primary: false },
+        { label: 'VeriGate Base', href: `${BASE}verigate-pi-testbed`, primary: false },
       ],
     },
     {
@@ -1617,7 +1617,7 @@ export default function Home() {
               Start Your Proof of Concept
             </a>
             <Link
-              href="/verigate"
+              href="/verigate-pi-testbed"
               className="inline-flex px-8 py-4 border border-border bg-background/50 backdrop-blur-sm text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
             >
               See the Edge Verification Gate

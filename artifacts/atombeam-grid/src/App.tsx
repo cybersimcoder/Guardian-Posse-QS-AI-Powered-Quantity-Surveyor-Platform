@@ -15,7 +15,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 const NotFound                           = lazy(() => import("@/pages/not-found"));
 const ExecDeck                           = lazy(() => import("@/pages/ExecDeck"));
 const Home                               = lazy(() => import("@/pages/Home"));
-const Verigate                           = lazy(() => import("@/pages/Verigate"));
 const BridgeDemo                         = lazy(() => import("@/pages/BridgeDemo"));
 const CmmcReadiness                      = lazy(() => import("@/pages/CmmcReadiness"));
 const ReadinessDashboard                 = lazy(() => import("@/pages/ReadinessDashboard"));
@@ -25,10 +24,7 @@ const RtosCompliance                     = lazy(() => import("@/pages/RtosCompli
 const Drones                             = lazy(() => import("@/pages/Drones"));
 const TeamMatrix                         = lazy(() => import("@/pages/TeamMatrix"));
 const LivePipeline                       = lazy(() => import("@/pages/LivePipeline"));
-const VerigateIntegration                = lazy(() => import("@/pages/VerigateIntegration"));
 const VerigatePiTestbed                  = lazy(() => import("@/pages/VerigatePiTestbed"));
-const VeigateSquared                     = lazy(() => import("@/pages/VeigateSquared"));
-const VerigateAtombeam                   = lazy(() => import("@/pages/VerigateAtombeam"));
 const NeurPacTelemetry                   = lazy(() => import("@/pages/NeurPacTelemetry"));
 const NeurPacHowItWorks                  = lazy(() => import("@/pages/NeurPacHowItWorks"));
 const RtosPcm                            = lazy(() => import("@/pages/RtosPcm"));
@@ -42,7 +38,6 @@ const LinacOpticalLab                    = lazy(() => import("@/pages/LinacOptic
 const CommsChainHub                      = lazy(() => import("@/pages/CommsChainHub"));
 const SecurityPostureBriefing            = lazy(() => import("@/pages/SecurityPostureBriefing"));
 const NeurPacC2Demo                      = lazy(() => import("@/pages/NeurPacC2Demo"));
-const VerigateReference                  = lazy(() => import("@/pages/VerigateReference"));
 const NeurPacTestbed                     = lazy(() => import("@/pages/NeurPacTestbed"));
 const QuantumReadiness                   = lazy(() => import("@/pages/QuantumReadiness"));
 const NucleusCodec                       = lazy(() => import("@/pages/NucleusCodec"));
@@ -229,7 +224,6 @@ const FipsReadiness                      = lazy(() => import("@/pages/FipsReadin
 const OtManagedCompliance                = lazy(() => import("@/pages/OtManagedCompliance"));
 const SbirCapability                     = lazy(() => import("@/pages/SbirCapability"));
 const SapCapabilityBrief                 = lazy(() => import("@/pages/SapCapabilityBrief"));
-const VerigateLawEnforcement             = lazy(() => import("@/pages/VerigateLawEnforcement"));
 const LawComplianceBridge                = lazy(() => import("@/pages/LawComplianceBridge"));
 const AiGovernanceRoadmap                = lazy(() => import("@/pages/AiGovernanceRoadmap"));
 const GovernanceCoherence                = lazy(() => import("@/pages/GovernanceCoherence"));
@@ -320,11 +314,7 @@ function Router() {
           <Switch>
             <Route path="/exec-deck" component={ExecDeck} />
             <Route path="/" component={Home} />
-            <Route path="/verigate" component={Verigate} />
-            <Route path="/verigate-integration" component={VerigateIntegration} />
             <Route path="/verigate-pi-testbed" component={VerigatePiTestbed} />
-            <Route path="/verigate-squared" component={VeigateSquared} />
-            <Route path="/verigate-pcm" component={VerigateAtombeam} />
             <Route path="/pcm-telemetry" component={NeurPacTelemetry} />
             <Route path="/pcm-how-it-works" component={NeurPacHowItWorks} />
             <Route path="/rtospcm" component={RtosPcm} />
@@ -348,7 +338,6 @@ function Router() {
             <Route path="/comms-chain" component={CommsChainHub} />
             <Route path="/security-briefing" component={SecurityPostureBriefing} />
             <Route path="/pcm-c2" component={NeurPacC2Demo} />
-            <Route path="/verigate-reference" component={VerigateReference} />
             <Route path="/pcm-testbed" component={NeurPacTestbed} />
             <Route path="/nucleus-testbed" component={NeurPacTestbed} />
             <Route path="/quantum-readiness" component={QuantumReadiness} />
@@ -383,7 +372,6 @@ function Router() {
             <Route path="/ot-managed-compliance" component={OtManagedCompliance} />
             <Route path="/sbir-capability" component={SbirCapability} />
             <Route path="/sap-capability-brief" component={SapCapabilityBrief} />
-            <Route path="/verigate-law-enforcement" component={VerigateLawEnforcement} />
             <Route path="/law-compliance-bridge" component={LawComplianceBridge} />
             <Route path="/ai-governance-roadmap" component={AiGovernanceRoadmap} />
             <Route path="/governance-coherence" component={GovernanceCoherence} />

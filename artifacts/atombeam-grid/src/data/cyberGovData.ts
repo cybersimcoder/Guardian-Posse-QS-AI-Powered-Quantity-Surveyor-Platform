@@ -39,14 +39,14 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "VeriGate",
     subtitle: "Video / Image Anchor",
     patentRef: "Patents #01 · #02 · #28",
-    linkPath: "/verigate",
+    linkPath: "/verigate-pi-testbed",
     eu: {
       status: "connector",
       ref: "Art. 10",
       shortNote: "Data governance",
       evidence:
         "VeriGate anchors media provenance (pHash chain, SHA-256 content commitment, GOP Merkle). Art. 10 requires a full AI training-data governance programme — anchor satisfies input-integrity; full manifest and lineage documentation remain with the deployer.",
-      linkPath: "/verigate",
+      linkPath: "/verigate-pi-testbed",
     },
     nist: {
       status: "satisfied",
@@ -54,7 +54,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
       shortNote: "AI performance documentation",
       evidence:
         "Re-derives authenticity properties from the stored anchor without trusting the media file. Tamper-evident hash chain satisfies the MEASURE 2.5 requirement to document and verify AI system performance artifacts.",
-      linkPath: "/verigate",
+      linkPath: "/verigate-pi-testbed",
     },
     iso: {
       status: "connector",
@@ -69,7 +69,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
       shortNote: "Input integrity",
       evidence:
         "Cryptographic provenance on every input media asset satisfies CISA's Secure AI Lifecycle guidance on input-data integrity and traceability.",
-      linkPath: "/verigate",
+      linkPath: "/verigate-pi-testbed",
     },
   },
   {

@@ -636,7 +636,7 @@ export default function VeigateSquared() {
 
         {/* ── Breadcrumb ── */}
         <div className="flex items-center gap-2 text-xs font-mono mb-8" style={{ color: "rgba(217,70,239,0.60)" }}>
-          <Link href="/verigate" className="transition-colors" style={{ color: "rgba(217,70,239,0.60)" }}
+          <Link href="/verigate-pi-testbed" className="transition-colors" style={{ color: "rgba(217,70,239,0.60)" }}
             onMouseEnter={e=>(e.currentTarget as HTMLAnchorElement).style.color="rgba(240,171,252,0.9)"}
             onMouseLeave={e=>(e.currentTarget as HTMLAnchorElement).style.color="rgba(217,70,239,0.60)"}>
             VeriGate

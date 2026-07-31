@@ -2173,7 +2173,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
         <footer className="border-t border-border/50 px-5 md:px-10 py-8 text-center">
           <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80">
             GP-VERIGATE-AB-001 · Guardian Posse™ × Guardian Posse ·{" "}
-            <Link href="/verigate" className="hover:text-muted-foreground transition-colors">VeriGate Spec</Link>{" "}·{" "}
+            <Link href="/verigate-pi-testbed" className="hover:text-muted-foreground transition-colors">VeriGate Spec</Link>{" "}·{" "}
             <Link href="/verigate-integration" className="hover:text-muted-foreground transition-colors">Integration Testbed</Link>{" "}·{" "}
             <Link href="/rtos-sdk" className="hover:text-muted-foreground transition-colors">SDK Validator</Link>
           </p>

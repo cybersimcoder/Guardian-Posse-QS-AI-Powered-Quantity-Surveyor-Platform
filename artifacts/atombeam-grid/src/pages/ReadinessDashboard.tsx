@@ -318,7 +318,7 @@ export default function ReadinessDashboard() {
               Readiness Map
             </Link>
             <Link
-              href="/verigate"
+              href="/verigate-pi-testbed"
               className="hover:text-foreground transition-colors"
             >
               VeriGate Spec

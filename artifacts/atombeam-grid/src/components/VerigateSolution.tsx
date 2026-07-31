@@ -222,11 +222,11 @@ export function VerigateSolution() {
         {/* CTAs */}
         <div className="flex flex-col sm:flex-row gap-4">
           <Link
-            href="/verigate"
+            href="/verigate-pi-testbed"
             data-testid="link-verigate-spec"
             className="inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_24px_rgba(0,229,255,0.18)]"
           >
-            Open the live VeriGate demo
+            See VeriGate in the field
           </Link>
           <Link
             href="/cmmc"

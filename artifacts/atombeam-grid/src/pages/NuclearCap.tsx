@@ -294,7 +294,7 @@ export default function NuclearCap() {
               ))}
             </div>
             <div className="flex flex-wrap gap-3">
-              <a href="/verigate"
+              <a href="/verigate-pi-testbed"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-opacity hover:opacity-90"
                 style={{ background: T, color: NAVY }}>
                 <ShieldCheck className="w-4 h-4" />
@@ -487,7 +487,7 @@ export default function NuclearCap() {
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
-              <a href="/verigate"
+              <a href="/verigate-pi-testbed"
                 className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-opacity hover:opacity-90"
                 style={{ background: T, color: NAVY }}>
                 <ShieldCheck className="w-4 h-4" />

@@ -1604,7 +1604,7 @@ export default function VerigateIntegration() {
                 </div>
                 <div className="mt-2">
                   <Link
-                    href="/verigate"
+                    href="/verigate-pi-testbed"
                     className="text-primary/92 hover:text-primary transition-colors underline underline-offset-2"
                   >
                     ← VeriGate Spec Page

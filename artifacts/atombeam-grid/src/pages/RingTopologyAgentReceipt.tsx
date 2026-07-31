@@ -258,7 +258,7 @@ export default function RingTopologyAgentReceipt() {
             <Link href="/layer2-topology-forensics" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">L2TER →</Link>
             <Link href="/ai-inference-governance"   className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
             <Link href="/infrastructure-ai-governance" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">IAGR →</Link>
-            <Link href="/verigate"                  className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/verigate-pi-testbed"                  className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
           </div>
         </div>
       </div>
@@ -397,7 +397,7 @@ export default function RingTopologyAgentReceipt() {
             <Link href="/layer2-topology-forensics"   className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">L2TER →</Link>
             <Link href="/ai-inference-governance"     className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">AIGR →</Link>
             <Link href="/infrastructure-ai-governance" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">IAGR →</Link>
-            <Link href="/verigate"                     className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/verigate-pi-testbed"                     className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">VeriGate →</Link>
           </div>
         </div>
 

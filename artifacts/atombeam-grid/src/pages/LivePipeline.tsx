@@ -307,7 +307,7 @@ export default function LivePipeline() {
         <div className="container mx-auto px-4 md:px-8 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <Link
-              href="/verigate"
+              href="/verigate-pi-testbed"
               className="text-xs text-muted-foreground hover:text-foreground transition-colors uppercase tracking-widest flex-shrink-0"
             >
               ← VeriGate

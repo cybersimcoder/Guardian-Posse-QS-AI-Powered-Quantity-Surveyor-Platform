@@ -760,7 +760,7 @@ export default function AiGoverner() {
                 The tamper-evident governance seal. Every AI input, model version, output, and timestamp 
                 is sealed cryptographically at the exact moment it occurs. Operates across 163+ domain chains.
               </p>
-              <Link href="/verigate" className="text-[13px] font-mono font-bold uppercase tracking-widest hover:text-cyan-400 transition-colors" style={{ color: '#00E5FF' }}>VeriGate Spec →</Link>
+              <Link href="/verigate-pi-testbed" className="text-[13px] font-mono font-bold uppercase tracking-widest hover:text-cyan-400 transition-colors" style={{ color: '#00E5FF' }}>VeriGate Spec →</Link>
             </motion.div>
 
             <motion.div variants={fade} className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-6">

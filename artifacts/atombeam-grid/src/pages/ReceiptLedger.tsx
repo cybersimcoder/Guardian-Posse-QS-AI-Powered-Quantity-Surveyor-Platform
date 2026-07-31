@@ -183,7 +183,7 @@ export default function ReceiptLedger() {
               ← Readiness Dashboard
             </a>
             <a
-              href="/guardianposse-grid/verigate"
+              href="/guardianposse-grid/verigate-pi-testbed"
               className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors"
             >
               VeriGate Spec →

@@ -163,7 +163,7 @@ export default function SatelliteObservedDarkReceipt() {
           <div className="flex items-center gap-4">
             <Link href="/ais-track-integrity" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AITR →</Link>
             <Link href="/maritime-chain"      className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">MARPOL Chain →</Link>
-            <Link href="/verigate"            className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/verigate-pi-testbed"            className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
           </div>
         </div>
       </div>
@@ -408,7 +408,7 @@ export default function SatelliteObservedDarkReceipt() {
             </a>
             <Link href="/ais-track-integrity" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">AITR →</Link>
             <Link href="/maritime-chain"      className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">MARPOL Chain →</Link>
-            <Link href="/verigate"            className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/verigate-pi-testbed"            className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">VeriGate →</Link>
             <Link href="/wsv-continuity"      className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">WSV On-Host Pattern →</Link>
           </div>
         </div>

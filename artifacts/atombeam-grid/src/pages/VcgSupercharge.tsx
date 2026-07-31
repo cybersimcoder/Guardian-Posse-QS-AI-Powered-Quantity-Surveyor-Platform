@@ -410,7 +410,7 @@ export default function VcgSupercharge() {
               { label: "VCG Integration Page", href: `${BASE}vcg-integration`, desc: "Live VCG receipt feed — SC2VG-CR handshake with live VCG trade governance API", seal: "built" as SealKind, color: "#34D399" },
               { label: "VCG SDK Page", href: `${BASE}vcg-sdk`, desc: "Nucleus PCM integration with VCG — codec testbed for signal compression against VCG payload shapes", seal: "built" as SealKind, color: "#D4FF00" },
               { label: "SpiderClaw V2 Hub", href: `${BASE}spiderclaw-v2`, desc: "FAM-SC2 invention hub — 9 inventions, cross-platform web, error→fix feed, platform status", seal: "proposed" as SealKind, color: "#00E5FF" },
-              { label: "VeriGate Chain", href: `${BASE}verigate`, desc: "The cryptographic trade verification gate — re-derives chain-of-custody at every audit query", seal: "built" as SealKind, color: "#A78BFA" },
+              { label: "VeriGate Chain", href: `${BASE}verigate-pi-testbed`, desc: "The cryptographic trade verification gate — re-derives chain-of-custody at every audit query", seal: "built" as SealKind, color: "#A78BFA" },
             ].map(e => (
               <a key={e.label} href={e.href}
                 className="rounded-xl border p-4 space-y-2 hover:opacity-80 transition-opacity block"

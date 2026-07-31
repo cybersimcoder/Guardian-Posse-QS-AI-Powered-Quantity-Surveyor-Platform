@@ -11,9 +11,6 @@ import { ChevronRight, Home } from 'lucide-react';
 
 const PAGE_LABELS: Record<string, string> = {
   // VeriGate
-  '/verigate':                      'VeriGate',
-  '/verigate-integration':          'Integration',
-  '/verigate-pcm':             'PCM Gate',
   '/verigate-first-use-case':       'First Use Case',
   '/verigate-image':                'Image Governance',
   '/verigate-video':                'Video Governance',
@@ -147,7 +144,7 @@ const CATEGORY_PREFIXES: Array<{ prefix: string } & Category> = [
   { prefix: '/nucleus-physics',         label: 'Nucleus',     href: '/nucleus' },
   { prefix: '/nucleus-distributed',     label: 'Nucleus',     href: '/nucleus' },
   { prefix: '/nucleus',                 label: 'Nucleus',     href: '/nucleus' },
-  { prefix: '/verigate-',              label: 'VeriGate',    href: '/verigate' },
+  { prefix: '/verigate-',              label: 'VeriGate',    href: '/verigate-pi-testbed' },
   { prefix: '/zeroclaw-',              label: 'SpiderClaw',    href: '/zeroclaw' },
   { prefix: '/pcm-',               label: 'Nucleus Codec',     href: '/pcm-how-it-works' },
   { prefix: '/nuclear-',               label: 'Nuclear',     href: '/nuclear-telemetry' },

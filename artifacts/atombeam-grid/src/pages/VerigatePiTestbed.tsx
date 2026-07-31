@@ -289,7 +289,7 @@ export default function VerigatePiTestbed() {
 
           {/* ── Breadcrumb ──────────────────────────────────────────────── */}
           <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground/60">
-            <Link href="/verigate" className="hover:text-primary transition-colors">VeriGate</Link>
+            <Link href="/verigate-pi-testbed" className="hover:text-primary transition-colors">VeriGate</Link>
             <ChevronRight className="w-3 h-3" />
             <span className="text-foreground/80">Pi Testbed</span>
           </div>

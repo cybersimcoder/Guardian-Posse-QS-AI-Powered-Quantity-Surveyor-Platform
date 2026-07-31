@@ -529,7 +529,7 @@ export default function CommsChainHub() {
           </div>
           <div className="flex flex-wrap gap-3">
             {[
-              { href: `${BASE}verigate`, label: "VeriGate spec", color: CYAN },
+              { href: `${BASE}verigate-pi-testbed`, label: "VeriGate spec", color: CYAN },
               { href: `${BASE}cmmc`, label: "CMMC posture", color: TEAL },
               { href: `${BASE}`, label: "All platforms", color: VIOLET },
             ].map(l => (

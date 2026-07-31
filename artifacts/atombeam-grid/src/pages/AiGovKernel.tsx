@@ -472,7 +472,7 @@ export default function AiGovKernel() {
               { label: "Live Testbed", sub: "Browser-runnable PCM innovation testbed", href: "/pcm-testbed", icon: Terminal, color: "text-green-400 border-green-500/50 bg-green-500/14" },
               { label: "SpiderClaw Cyber Chain", sub: "FAM-ZC + GPC-CR cross-domain root", href: "/zeroclaw", icon: Shield, color: "text-violet-400 border-violet-500/50 bg-violet-500/14" },
               { label: "CMMC Readiness", sub: "AI tooling evidence mapped to CMMC controls", href: "/cmmc", icon: BookCheck, color: "text-blue-400 border-blue-500/50 bg-blue-500/14" },
-              { label: "VeriGate Spec", sub: "Two-tier verification gate — the enforcement layer", href: "/verigate", icon: Lock, color: "text-pink-400 border-pink-500/50 bg-pink-500/14" },
+              { label: "VeriGate Spec", sub: "Two-tier verification gate — the enforcement layer", href: "/verigate-pi-testbed", icon: Lock, color: "text-pink-400 border-pink-500/50 bg-pink-500/14" },
             ].map(link => {
               const Icon = link.icon;
               return (

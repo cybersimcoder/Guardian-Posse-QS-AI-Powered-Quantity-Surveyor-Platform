@@ -860,7 +860,7 @@ export default function VerigateReference() {
 
         {/* ── Footer nav ─────────────────────────────────────────────────── */}
         <div className="border-t border-border/30 pt-10 flex flex-wrap gap-4 text-xs font-mono">
-          <Link href="/verigate" className="flex items-center gap-1.5 text-primary/80 hover:text-primary transition-colors">
+          <Link href="/verigate-pi-testbed" className="flex items-center gap-1.5 text-primary/80 hover:text-primary transition-colors">
             <ExternalLink className="w-3.5 h-3.5" />
             VeriGate Live Demo
           </Link>

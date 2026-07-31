@@ -622,7 +622,7 @@ export default function RtosGate() {
             Scope a target RTOS proof
           </a>
           <a
-            href={`${BASE}verigate`}
+            href={`${BASE}verigate-pi-testbed`}
             className="inline-flex px-7 py-3.5 border border-border bg-background/50 text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
           >
             ← Edge Verification Gate

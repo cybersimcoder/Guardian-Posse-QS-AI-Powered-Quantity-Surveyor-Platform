@@ -497,7 +497,7 @@ export default function SecurityPostureBriefing() {
               {[
                 { href: `${BASE}cmmc`,             icon: <GitBranch className="w-4 h-4" />, title: "Readiness Dashboard",     desc: "Full CMMC L2 rung view — all 14 families with code nexuses and OSCAL export." },
                 { href: `${BASE}nuclear-telemetry`, icon: <Activity className="w-4 h-4" />, title: "IR Detection — VeriGate", desc: "Live VeriGate CRTA chain — REJECTED verdicts surface as IR events." },
-                { href: `${BASE}verigate`,          icon: <ShieldCheck className="w-4 h-4" />, title: "VeriGate Spec",          desc: "5-family chain-of-custody spec — the integrity backbone behind the audit + IR controls." },
+                { href: `${BASE}verigate-pi-testbed`,          icon: <ShieldCheck className="w-4 h-4" />, title: "VeriGate Spec",          desc: "5-family chain-of-custody spec — the integrity backbone behind the audit + IR controls." },
               ].map(l => (
                 <a key={l.href} href={l.href}
                   className="rounded-xl border border-border hover:border-primary/30 bg-muted/5 hover:bg-primary/5 transition-colors p-5 flex flex-col gap-3">

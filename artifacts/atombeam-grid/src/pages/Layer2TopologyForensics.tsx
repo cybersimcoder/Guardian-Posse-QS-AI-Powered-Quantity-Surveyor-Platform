@@ -205,7 +205,7 @@ export default function Layer2TopologyForensics() {
           <div className="flex items-center gap-4">
             <Link href="/ai-inference-governance" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
             <Link href="/infrastructure-ai-governance" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">IAGR →</Link>
-            <Link href="/verigate" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/verigate-pi-testbed" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
           </div>
         </div>
       </div>
@@ -341,7 +341,7 @@ export default function Layer2TopologyForensics() {
           <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Platform Context — Where L2TER Fits in the Guardian Posse Stack</div>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { artifact: "VeriGate (GP-#01/02/28)", role: "Frame anchor and CRTA chain. The L2TER chain_root is submitted as a VeriGate anchor — the same cryptographic structure used for video evidence is applied to L2 topology snapshots.", link: "/verigate", linkLabel: "VeriGate →" },
+              { artifact: "VeriGate (GP-#01/02/28)", role: "Frame anchor and CRTA chain. The L2TER chain_root is submitted as a VeriGate anchor — the same cryptographic structure used for video evidence is applied to L2 topology snapshots.", link: "/verigate-pi-testbed", linkLabel: "VeriGate →" },
               { artifact: "AIGR (GP-#310)", role: "Governs AI-assisted L2 anomaly detection. Any ML model that analyzes L2TER snapshots for MAC spoofing, ARP poisoning, or STP manipulation runs under an AIGR receipt.", link: "/ai-inference-governance", linkLabel: "AIGR →" },
               { artifact: "FAM-IR (GP-#230–233)", role: "INC-CR / CTN-CR / EVD-CR / RCA-CR — the incident response evidence chain. L2TER receipts are submitted as EVD-CR (evidence chain) artifacts in the FAM-IR family.", link: "/incident-response-evidence", linkLabel: "FAM-IR →" },
               { artifact: "IAGR (GP-#315)", role: "L2 switches in critical infrastructure (power grid SCADA networks, pipeline OT networks) fall under IAGR's multi-regulatory framework. L2TER evidence collected from ICS-adjacent switches references IAGR as the governing framework.", link: "/infrastructure-ai-governance", linkLabel: "IAGR →" },
@@ -367,7 +367,7 @@ export default function Layer2TopologyForensics() {
             <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request L2TER Integration Scope
             </a>
-            <Link href="/verigate"                  className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/verigate-pi-testbed"                  className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">VeriGate →</Link>
             <Link href="/ai-inference-governance"   className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">AIGR →</Link>
             <Link href="/infrastructure-ai-governance" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">IAGR →</Link>
             <Link href="/nuclear-ai-governance"     className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">NAGR →</Link>

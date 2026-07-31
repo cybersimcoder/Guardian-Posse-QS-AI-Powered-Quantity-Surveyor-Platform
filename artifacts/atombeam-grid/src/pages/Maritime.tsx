@@ -582,7 +582,7 @@ export default function Maritime() {
             <a href="#c4isr" className="hover:text-foreground transition-colors whitespace-nowrap">C4ISR</a>
             <a href="#compliance" className="hover:text-foreground transition-colors whitespace-nowrap">Compliance</a>
             <Link href="/cmmc" className="hover:text-foreground transition-colors whitespace-nowrap">Readiness Map</Link>
-            <Link href="/verigate" className="hover:text-foreground transition-colors whitespace-nowrap">VeriGate Spec</Link>
+            <Link href="/verigate-pi-testbed" className="hover:text-foreground transition-colors whitespace-nowrap">VeriGate Spec</Link>
             <Link href="/" className="hover:text-foreground transition-colors whitespace-nowrap">← Guardian Posse™</Link>
           </nav>
         </div>
@@ -841,7 +841,7 @@ export default function Maritime() {
           </div>
           <div className="flex flex-col gap-2 shrink-0">
             <Link
-              href="/verigate"
+              href="/verigate-pi-testbed"
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-bold rounded text-xs uppercase tracking-wide hover:bg-primary/90 transition-all"
             >
               VeriGate verification gate

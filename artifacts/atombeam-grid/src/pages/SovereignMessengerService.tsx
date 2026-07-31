@@ -369,7 +369,7 @@ export default function SovereignMessengerService() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { href: "/verigate", color: "#00FFC8", Icon: Shield, label: "VeriGate", sub: "Thread + relay receipt roots" },
+              { href: "/verigate-pi-testbed", color: "#00FFC8", Icon: Shield, label: "VeriGate", sub: "Thread + relay receipt roots" },
               { href: "/pq-messenger", color: "#818CF8", Icon: Radio, label: "PQ Messenger", sub: "ML-KEM-768 group messaging app" },
               { href: "/secure-comms", color: "#F97316", Icon: Layers, label: "Secure Comms Hub", sub: "101 inventions, 12 families" },
               { href: "/pq-messenger-bridge", color: "#60A5FA", Icon: Network, label: "Messenger Bridge", sub: "Cross-platform relay bridge" },

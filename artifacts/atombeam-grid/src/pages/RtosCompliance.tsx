@@ -316,7 +316,7 @@ export default function RtosCompliance() {
             Full RTOS specification →
           </a>
           <a
-            href={`${BASE}verigate`}
+            href={`${BASE}verigate-pi-testbed`}
             className="inline-flex px-7 py-3.5 text-muted-foreground hover:text-foreground font-bold transition-all uppercase tracking-wide text-sm underline decoration-border underline-offset-4"
           >
             ← Edge Verification Gate

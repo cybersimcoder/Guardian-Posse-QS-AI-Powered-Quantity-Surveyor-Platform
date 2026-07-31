@@ -1095,7 +1095,7 @@ export default function LinacOpticalLab() {
             <div className="grid sm:grid-cols-3 gap-4 text-sm">
               {[
                 { href: `${BASE}nuclear-telemetry`, icon: <Activity className="w-4 h-4" />, title: "Nuclear Survey Telemetry", desc: "MARSSIM WRS, ALARA dose, FSS receipts — all VeriGate-anchored." },
-                { href: `${BASE}verigate`,           icon: <Shield   className="w-4 h-4" />, title: "VeriGate Spec §4",        desc: "Full lossless video 5-family specification + CRTA frame chain." },
+                { href: `${BASE}verigate-pi-testbed`,           icon: <Shield   className="w-4 h-4" />, title: "VeriGate Spec §4",        desc: "Full lossless video 5-family specification + CRTA frame chain." },
                 { href: `${BASE}comms-chain`,        icon: <GitBranch className="w-4 h-4" />, title: "Comms Chain Hub",        desc: "FAM-LCC + FAM-SAT + FAM-HRC — 24 inventions closing linac, satellite, and humanoid comms gaps." },
               ].map(l => (
                 <a key={l.href} href={l.href}

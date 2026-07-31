@@ -144,7 +144,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "VeriGate Specification",
     kind: "page",
     status: "published",
-    href: "/guardianposse-grid/verigate",
+    href: "/guardianposse-grid/verigate-pi-testbed",
     note: "Deterministic integrity-gate spec (verified / caveated / rejected).",
   },
   {

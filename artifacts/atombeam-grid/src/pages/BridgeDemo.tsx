@@ -719,7 +719,7 @@ export default function BridgeDemo() {
           </Provision>
 
           <div className="mt-6 flex flex-wrap gap-4 text-sm">
-            <Link href="/verigate" className="text-primary hover:underline font-mono uppercase tracking-widest text-xs">
+            <Link href="/verigate-pi-testbed" className="text-primary hover:underline font-mono uppercase tracking-widest text-xs">
               → VeriGate specification
             </Link>
             <Link href="/" className="text-muted-foreground hover:text-primary font-mono uppercase tracking-widest text-xs">

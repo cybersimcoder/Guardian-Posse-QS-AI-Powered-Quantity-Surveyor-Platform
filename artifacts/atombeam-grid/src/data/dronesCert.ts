@@ -169,7 +169,7 @@ export const CERT_FRAMEWORKS: CertFramework[] = [
       "FIPS-validated crypto with real out-of-band key custody (replaces the demo HMAC).",
     ],
     note: "Genuine integrity/egress nexus exists, but on synthetic data with a demo key. It is a precondition, not a security case or an airworthiness security finding.",
-    href: "verigate",
+    href: "verigate-pi-testbed",
   },
   {
     id: "do-254",

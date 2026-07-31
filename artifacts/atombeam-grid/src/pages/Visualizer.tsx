@@ -308,7 +308,7 @@ export default function Visualizer() {
             <Link href="/nucleus-gcq" className="text-[13px] font-mono uppercase tracking-widest hover:text-white transition-colors" style={{ color: MUTED }}>
               GCQ →
             </Link>
-            <Link href="/verigate" className="text-[13px] font-mono uppercase tracking-widest hover:text-white transition-colors" style={{ color: MUTED }}>
+            <Link href="/verigate-pi-testbed" className="text-[13px] font-mono uppercase tracking-widest hover:text-white transition-colors" style={{ color: MUTED }}>
               VeriGate →
             </Link>
           </div>
@@ -761,7 +761,7 @@ export default function Visualizer() {
               { id: "GP-#34",  label: "GCQ",            desc: "Geometric Centroid Quantization — the compression algorithm",    href: "/nucleus-gcq" },
               { id: "GP-#36",  label: "APWR",           desc: "Write-Rotation Wear Leveling — RTOS storage governance",         href: "/nucleus-gcq" },
               { id: "GP-#60",  label: "HACR",           desc: "Hash-Agile CRTA — CNSA 2.0 SHA-384/512 migration",              href: "/nucleus-codec" },
-              { id: "FAM-A-E", label: "VeriGate V3",    desc: "5-family independent re-derivation — fail-closed verification",  href: "/verigate" },
+              { id: "FAM-A-E", label: "VeriGate V3",    desc: "5-family independent re-derivation — fail-closed verification",  href: "/verigate-pi-testbed" },
               { id: "FAM-DL",  label: "Legal AI",       desc: "Distributed Legal AI receipt chains — court-admissible",         href: "/nucleus-distributed-legal" },
               { id: "PCM-XL",  label: "HACR Migration", desc: "Hash-agile governance primitive for CNSA 2.0 compliance",        href: "/nucleus-post-quantum" },
               { id: "GP-504",  label: "Portfolio",       desc: "504 total patent-pending inventions — full Nucleus portfolio",   href: "/#patents" },

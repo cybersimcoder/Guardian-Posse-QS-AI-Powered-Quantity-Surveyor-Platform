@@ -593,7 +593,7 @@ export default function Verigate() {
       <PageMeta
         title="VeriGate™ Edge Verdict Machine"
         description="VeriGate — cryptographic video and telemetry verification gate. Five independent evidence families: codec allowlist, GOP Merkle, temporal pHash chain, frame gap, CRTA iterative frame-tag. Never trusts a self-reported receipt. DoD, OT/ICS, and regulated industries. Guardian Posse, LLC."
-        path="/verigate"
+        path="/verigate-pi-testbed"
       />
 
       {/* ── VeriGate Hero — full-bleed ─────────────────────────────────────── */}

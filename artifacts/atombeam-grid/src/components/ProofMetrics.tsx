@@ -188,10 +188,10 @@ export function ProofMetrics() {
               </p>
             </div>
             <Link
-              href="/verigate"
+              href="/verigate-pi-testbed"
               className="mt-5 inline-flex items-center gap-2 text-primary font-bold uppercase tracking-wide text-sm hover:gap-3 transition-all"
             >
-              See the verification gate <ArrowUpRight className="w-4 h-4" />
+              See the verification testbed <ArrowUpRight className="w-4 h-4" />
             </Link>
           </motion.div>
         </motion.div>

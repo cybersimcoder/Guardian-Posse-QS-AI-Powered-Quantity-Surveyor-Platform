@@ -3077,7 +3077,7 @@ export default function NeurPacHowItWorks() {
                 Guardian Posse Integration Guide
               </Link>
               <Link
-                href="/verigate"
+                href="/verigate-pi-testbed"
                 className="inline-flex items-center gap-2 border border-border bg-muted/10 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
               >
                 VeriGate Spec

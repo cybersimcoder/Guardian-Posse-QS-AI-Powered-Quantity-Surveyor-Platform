@@ -416,7 +416,7 @@ export default function VcgSdk() {
             {[
               { label: "VCG Trade Governance", sub: "Live audit trail, 3-gate architecture, receipt verifier", href: "/vcg-integration" },
               { label: "PCM Testbed",           sub: "110-test FAM-S suite, Nucleus innovations 1–37+",       href: "/pcm-testbed" },
-              { label: "VeriGate Spec",         sub: "Edge gate architecture + CRTA receipt design",          href: "/verigate" },
+              { label: "VeriGate Spec",         sub: "Edge gate architecture + CRTA receipt design",          href: "/verigate-pi-testbed" },
             ].map(l => (
               <a
                 key={l.href}

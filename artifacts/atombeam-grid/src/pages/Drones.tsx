@@ -315,7 +315,7 @@ const FOUNDATION: { title: string; body: string; href: string; cta: string }[] =
   {
     title: "The re-derivation discipline",
     body: "VeriGate trusts a decode boundary only when two independent derivations agree. That same multi-agent verification discipline is what a drone program's evidence package is built from — applied to the codec boundary, not bolted on after the fact.",
-    href: "verigate",
+    href: "verigate-pi-testbed",
     cta: "Edge Verification Gate",
   },
   {
@@ -649,7 +649,7 @@ export function Drones() {
             <a href={`${BASE}maritime`} className="text-muted-foreground hover:text-foreground transition-colors">Maritime</a>
             <a href={`${BASE}accreditation`} className="text-muted-foreground hover:text-foreground transition-colors">Accreditation</a>
             <a href={`${BASE}rtos`} className="text-muted-foreground hover:text-foreground transition-colors">RTOS Gate</a>
-            <a href={`${BASE}verigate`} className="text-muted-foreground hover:text-foreground transition-colors">VeriGate Spec</a>
+            <a href={`${BASE}verigate-pi-testbed`} className="text-muted-foreground hover:text-foreground transition-colors">VeriGate Spec</a>
           </div>
         </div>
       </nav>

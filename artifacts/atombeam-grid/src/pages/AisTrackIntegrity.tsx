@@ -199,7 +199,7 @@ export default function AisTrackIntegrity() {
           </span>
           <div className="flex items-center gap-4">
             <Link href="/maritime-chain"   className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">MARPOL Chain →</Link>
-            <Link href="/verigate"         className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/verigate-pi-testbed"         className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
             <Link href="/layer2-topology-forensics" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">L2TER →</Link>
           </div>
         </div>
@@ -364,7 +364,7 @@ export default function AisTrackIntegrity() {
               Request AITR Integration Scope
             </a>
             <Link href="/maritime-chain"   className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">FAM-MT Chain →</Link>
-            <Link href="/verigate"         className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/verigate-pi-testbed"         className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">VeriGate →</Link>
             <Link href="/layer2-topology-forensics" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">L2TER →</Link>
           </div>
         </div>

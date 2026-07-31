@@ -325,7 +325,7 @@ export default function SatelliteTelemetry() {
                   <Key className="w-4 h-4" />
                   Get SDK Keys
                 </a>
-                <a href="/verigate"
+                <a href="/verigate-pi-testbed"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold border border-white/20 text-white hover:bg-white/5 transition-colors">
                   VeriGate Overview <ArrowRight className="w-4 h-4" />
                 </a>

@@ -118,7 +118,7 @@ export default function VerigateLawEnforcement() {
           </p>
           <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground pt-1">
             <span className="text-amber-400 font-bold">STATUS: ARCHITECTURE BUILT · HARDWARE INTEGRATION PROPOSED</span>
-            <Link href="/verigate" className="text-primary hover:underline">VeriGate Technical Spec →</Link>
+            <Link href="/verigate-pi-testbed" className="text-primary hover:underline">VeriGate Technical Spec →</Link>
           </div>
         </div>
       </section>
@@ -274,7 +274,7 @@ export default function VerigateLawEnforcement() {
           </div>
           <div className="flex gap-3 flex-wrap">
             <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">Contact Us</a>
-            <Link href="/verigate" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Technical Spec →</Link>
+            <Link href="/verigate-pi-testbed" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Technical Spec →</Link>
           </div>
         </div>
 

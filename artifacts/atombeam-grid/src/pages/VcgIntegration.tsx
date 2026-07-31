@@ -881,7 +881,7 @@ export default function VcgIntegration() {
             {[
               { label: "SDK Quickstart", sub: "Install → encode → evaluate → verify in 5 steps", href: "/vcg-sdk" },
               { label: "AI Governance Kernel", sub: "Full kernel spec + 6 inspector-chain modules", href: "/ai-governance-kernel" },
-              { label: "VeriGate Spec", sub: "Edge gate architecture + CRTA receipt design", href: "/verigate" },
+              { label: "VeriGate Spec", sub: "Edge gate architecture + CRTA receipt design", href: "/verigate-pi-testbed" },
             ].map(l => (
               <a
                 key={l.href}

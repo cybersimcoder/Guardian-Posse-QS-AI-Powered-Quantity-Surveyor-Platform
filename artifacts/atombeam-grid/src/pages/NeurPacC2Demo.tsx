@@ -1461,7 +1461,7 @@ export default function NeurPacC2Demo() {
               {[
                 { href: `${BASE}pcm-how-it-works`, icon: <Brain className="w-4 h-4" />,       title: "PCM-I through XII",         desc: "Full technical walkthrough of all 12 PCM innovations with live tickers." },
                 { href: `${BASE}pcm-telemetry`,    icon: <Activity className="w-4 h-4" />,     title: "Four Mission Profiles",     desc: "Link 16 · UAS ISR · C2 · Sensor Fusion — compare PCM behavior across missions." },
-                { href: `${BASE}verigate`,             icon: <ShieldCheck className="w-4 h-4" />,  title: "VeriGate Spec",             desc: "The 5-family chain-of-custody spec that underlies the CRTA chain on this page." },
+                { href: `${BASE}verigate-pi-testbed`,             icon: <ShieldCheck className="w-4 h-4" />,  title: "VeriGate Spec",             desc: "The 5-family chain-of-custody spec that underlies the CRTA chain on this page." },
               ].map(l => (
                 <a key={l.href} href={l.href}
                   className="rounded-xl border border-border hover:border-primary/30 bg-muted/5 hover:bg-primary/5 transition-colors p-5 flex flex-col gap-3">
