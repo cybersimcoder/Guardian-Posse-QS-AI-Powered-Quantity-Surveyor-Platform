@@ -18,6 +18,7 @@ const COMPLIANCE_ITEMS = [
   { label: 'CMMC L2 Evidence Hub',   href: '/guardian-qs/cmmc-evidence',    icon: ShieldCheck, external: true },
   { label: 'CMMC Posture Monitor',   href: '/guardian-qs/cmmc-monitor',      icon: Activity,   external: true },
   { label: 'Evidence Collection',    href: '/collect',                        icon: Zap,        external: false },
+  { label: 'Collection Center',      href: '/evidence-collection-center',     icon: FileCheck2, external: false },
   { label: 'Evidence Relay',         href: '/guardian-qs/evidence-relay',     icon: Radio,      external: true },
   { label: 'Evidence Packages',      href: '/packages',                       icon: Package,    external: false },
   { label: 'Relay Packs',            href: '/packs',                          icon: FileCheck2, external: false },
