@@ -6,8 +6,8 @@ import { useState, useEffect, useRef } from 'react';
 import { SpiderClawPaywallGate } from '@/components/SpiderClawPaywallGate';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'wouter';
-import { ChevronDown, ChevronUp, Cpu, Shield, Activity, Network, Lock, CheckCircle2, AlertTriangle, ExternalLink, Layers, GitBranch, Radio, Database, Key } from 'lucide-react';
-import { PATENT_560, PATENT_561, PATENT_562, PATENT_563, PATENT_564, PATENT_565, PATENT_566, PATENT_567, PATENT_568, PATENT_748, PATENT_749 } from '@/lib/patent';
+import { ChevronDown, ChevronUp, Cpu, Shield, Activity, Network, Lock, CheckCircle2, AlertTriangle, ExternalLink, Layers, GitBranch, Radio, Database, Key, Globe } from 'lucide-react';
+import { PATENT_560, PATENT_561, PATENT_562, PATENT_563, PATENT_564, PATENT_565, PATENT_566, PATENT_567, PATENT_568, PATENT_748, PATENT_749, PATENT_1255, PATENT_1256, PATENT_1257, PATENT_1258, PATENT_1259, PATENT_1260, PATENT_1261, PATENT_1262, PATENT_1263 } from '@/lib/patent';
 import { SpiderClawWorkModal } from '@/components/SpiderClawWorkModal';
 
 const CRIMSON = '#FF3B3B';
@@ -329,6 +329,105 @@ const SCALE_INVENTIONS = [
   },
 ];
 
+// ── FAM-SC2 Cross-Platform Sovereignty inventions ─────────────────────────────
+const SC2_INVENTIONS = [
+  { code: 'SC2PX-CR', gp: 'GP-#1255', pcm: 'PCM-DCXLII',  patent: PATENT_1255, color: '#00E5FF', icon: Globe,         title: 'Cross-Platform API Provenance',      standard: 'NIST SP 800-53 SC-8 · SOC2 CC6.1',          desc: 'Every cross-platform API handshake sealed as SC2PX-CR — originating platform, target, schema version, and handshake timestamp bound in SHA-256. SpiderClaw V2 never assumes a healthy connection; it proves one.' },
+  { code: 'SC2ER-CR', gp: 'GP-#1256', pcm: 'PCM-DCXLIII', patent: PATENT_1256, color: '#F97316', icon: AlertTriangle,  title: 'Documented Error Covenant',          standard: 'NIST SP 800-53 SI-2 · IEC 62443-2-4',           desc: 'Every error — HTTP 4xx, schema violation, timeout, assertion failure — is sealed as SC2ER-CR before any fix is attempted. An error that is not documented cannot be claimed as fixed.' },
+  { code: 'SC2FX-CR', gp: 'GP-#1257', pcm: 'PCM-DCXLIV',  patent: PATENT_1257, color: '#34D399', icon: CheckCircle2,  title: 'Chain-Evidenced Fix Receipt',        standard: 'CMMC L2 SI.L2-3.14.3 · IEC 62443-2-3',          desc: 'After each SC2ER-CR is sealed, the fix is sealed as SC2FX-CR — binding the original error hash, fix description, committer attestation, and post-fix verification. Silent corrections do not exist.' },
+  { code: 'SC2OF-CR', gp: 'GP-#1258', pcm: 'PCM-DCXLV',   patent: PATENT_1258, color: '#A78BFA', icon: Shield,        title: 'Offline Governance Continuity',      standard: 'CMMC L2 SC.L2-3.13.9 · NIST SP 800-82r3',       desc: 'Governance persists in fully air-gapped deployments. SC2OF-CR seals the last-known-good posture before going offline and the reconciliation proof on reconnect. Offline is a sealed epoch — not a gap.' },
+  { code: 'SC2VG-CR', gp: 'GP-#1259', pcm: 'PCM-DCXLVI',  patent: PATENT_1259, color: '#F59E0B', icon: Layers,        title: 'VeriGate Trade Bridge Receipt',      standard: 'SEC 15c3-5 · Reg SCI · FAM-SC2',                desc: 'Every trade decision through SpiderClaw V2 produces SC2VG-CR binding trade ID, 3-agent consensus hash, risk gate result, and the VeriGate chain anchor. Trade governance is cryptographically re-derived — not reported.' },
+  { code: 'SC2AG-CR', gp: 'GP-#1260', pcm: 'PCM-DCXLVII', patent: PATENT_1260, color: '#D946EF', icon: Cpu,           title: 'Cross-Platform Agent Attestation',   standard: 'NIST AI RMF GOVERN 1.7 · EO 14110 §4.2',        desc: 'Cross-platform AI agent attestations sealed as SC2AG-CR — each agent decision on each partner platform witnessed by the GP AI Governer hive mind. Agent alignment is a cross-platform cryptographic invariant.' },
+  { code: 'SC2TG-CR', gp: 'GP-#1261', pcm: 'PCM-DCXLVIII',patent: PATENT_1261, color: '#22D3EE', icon: Activity,      title: 'Trade Governance Receipt',           standard: 'FINRA 4370 · NIST SP 800-171 · FAM-VTG',        desc: 'Every trade decision sealed — signal score, strategy ID, risk gate pass/fail, agent consensus — produces SC2TG-CR. A trade that cannot produce its receipt is flagged before execution.' },
+  { code: 'SC2QP-CR', gp: 'GP-#1262', pcm: 'PCM-DCXLIX',  patent: PATENT_1262, color: '#FB7185', icon: Lock,          title: 'Post-Quantum Platform Handshake',    standard: 'NIST FIPS 203/204/205 · NSA CNSA 2.0',          desc: 'Post-quantum cryptographic protection across all SpiderClaw V2 platform connections. SC2QP-CR seals the PQC handshake parameters, algorithm suite, and key encapsulation for every inter-platform API call.' },
+  { code: 'SC2SD-CR', gp: 'GP-#1263', pcm: 'PCM-DCL',     patent: PATENT_1263, color: '#00E5FF', icon: GitBranch,     title: 'V2 Sovereign Root Disclosure',       standard: 'FAM-SC2 Full Chain · GP-#1255–#1263',            desc: 'bridgeHash = sha256(SC2PX ∥ SC2ER ∥ SC2FX ∥ SC2OF ∥ SC2VG ∥ SC2AG ∥ SC2TG ∥ SC2QP ∥ epoch). One sovereign root for the entire SpiderClaw V2 cross-platform posture per epoch.' },
+] as const;
+
+// ── SC2 Error→Fix Feed ────────────────────────────────────────────────────────
+const ERROR_EVENTS_DATA = [
+  { platform: 'Verified Legal AI',         type: 'HTTP 4xx',    detail: 'Schema version mismatch',       fixMs: 12 },
+  { platform: 'AtomBeam Grid / PCM^RTOS',  type: 'Timeout',     detail: 'Codec handshake 5000ms',        fixMs: 8  },
+  { platform: 'Guardian QS',               type: 'Assert fail', detail: 'Receipt chain gap detected',    fixMs: 3  },
+  { platform: 'Velocity Capital Growth',   type: 'Schema',      detail: 'VG2 verdict field absent',      fixMs: 15 },
+  { platform: 'Kojie AI Tools',            type: 'Auth',        detail: 'HMAC-SHA256 mismatch',          fixMs: 6  },
+];
+
+function ErrorFixFeed() {
+  const [items, setItems] = useState<{ id: number; ev: typeof ERROR_EVENTS_DATA[0]; fixed: boolean }[]>([]);
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    const tick = setInterval(() => {
+      const ev = ERROR_EVENTS_DATA[Math.floor(Math.random() * ERROR_EVENTS_DATA.length)];
+      const id = Date.now();
+      setItems(prev => [{ id, ev, fixed: false }, ...prev].slice(0, 8));
+      setCount(c => c + 1);
+      setTimeout(() => setItems(prev => prev.map(i => i.id === id ? { ...i, fixed: true } : i)), ev.fixMs * 80 + 300);
+    }, 2400);
+    return () => clearInterval(tick);
+  }, []);
+  return (
+    <div className="rounded-xl border border-zinc-800 overflow-hidden">
+      <div className="px-4 py-2.5 border-b border-zinc-800 flex items-center justify-between bg-zinc-950/80">
+        <div className="flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
+          <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-orange-400">SC2 Error→Fix Feed · live sim</span>
+        </div>
+        <span className="text-[10px] font-mono text-zinc-500">{count} sealed</span>
+      </div>
+      <div className="h-48 overflow-y-auto p-3 space-y-1.5 bg-[#060509]">
+        {items.length === 0 && <div className="text-[11px] font-mono text-zinc-600 pt-2">Monitoring cross-platform API calls…</div>}
+        {items.map(({ id, ev, fixed }) => (
+          <motion.div key={id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-2 text-[11px] font-mono">
+            <span className="text-orange-500/70 shrink-0">SC2ER-CR</span>
+            <span className="text-zinc-600 shrink-0">→</span>
+            <span className="text-zinc-400 truncate flex-1">{ev.platform}: {ev.detail}</span>
+            {fixed
+              ? <span className="shrink-0 text-emerald-400 font-bold">✔ SC2FX-CR</span>
+              : <span className="shrink-0 text-orange-400/60">sealing…</span>
+            }
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Platform Status ───────────────────────────────────────────────────────────
+const PLATFORMS_SC2 = [
+  { name: 'AtomBeam Grid / PCM^RTOS',  receipt: 'SC2PX-CR', color: '#34D399', uptime: '100%',   status: 'live'      },
+  { name: 'Guardian QS Platform',       receipt: 'SC2PX-CR', color: '#A78BFA', uptime: '99.99%', status: 'live'      },
+  { name: 'Verified Legal AI',           receipt: 'SC2PX-CR', color: '#D946EF', uptime: '99.95%', status: 'live'      },
+  { name: 'Velocity Capital Growth',     receipt: 'SC2VG-CR', color: '#F59E0B', uptime: '99.97%', status: 'live'      },
+  { name: 'Kojie AI Tools',              receipt: 'SC2PX-CR', color: '#FB7185', uptime: '99.98%', status: 'live'      },
+  { name: 'Offline / Air-Gap Node',      receipt: 'SC2OF-CR', color: '#818CF8', uptime: '—',      status: 'sealed'    },
+];
+
+function PlatformStatusSC2() {
+  return (
+    <div className="rounded-xl border border-zinc-800 overflow-hidden">
+      <div className="px-4 py-2.5 border-b border-zinc-800 flex items-center gap-2 bg-zinc-950/80">
+        <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400">Platform Status · SC2PX-CR handshakes</span>
+      </div>
+      <div className="p-3 space-y-2 bg-[#060509]">
+        {PLATFORMS_SC2.map(p => (
+          <div key={p.name} className="flex items-center gap-3">
+            <div className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse" style={{ backgroundColor: p.color }} />
+            <div className="flex-1 min-w-0">
+              <div className="text-[11px] font-mono text-zinc-300 truncate">{p.name}</div>
+              <div className="text-[9px] font-mono text-zinc-600">{p.receipt}</div>
+            </div>
+            <div className="text-[10px] font-mono text-zinc-500 shrink-0">{p.uptime}</div>
+            <div className="shrink-0 text-[9px] font-mono px-1.5 py-0.5 rounded-full border"
+              style={{ borderColor: `${p.color}40`, color: p.color, background: `${p.color}10` }}>
+              {p.status === 'sealed' ? 'sealed epoch' : 'live'}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ── Batch aggregation demo ─────────────────────────────────────────────────────
 interface BatchState {
   phase: 'idle' | 'collecting' | 'aggregating' | 'pushing' | 'done';
@@ -568,6 +667,30 @@ export default function SpiderClawPage() {
               SCSL-CR · SCAW-CR · SCWV-CR · SCGN-CR
             </p>
           </motion.div>
+        </div>
+      </section>
+
+      {/* ── Plain-language explainer ─────────────────────────────────────── */}
+      <section className="px-6 pb-6">
+        <div className="max-w-5xl mx-auto">
+          <div className="rounded-xl border border-amber-500/20 bg-[#0d0a00] p-5">
+            <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400 mb-3">What does SpiderClaw protect?</div>
+            <div className="grid sm:grid-cols-3 gap-5">
+              {[
+                { emoji: '🏠', title: 'Your home network', desc: "SpiderClaw checks every device on your network before allowing it to communicate. If something changed — a firmware update, a new device — it creates an unforgeable record of exactly what changed and when." },
+                { emoji: '🔐', title: 'Proof, not promises', desc: "Most security software just says \"protected.\" SpiderClaw produces a cryptographic receipt for every check — like a notarized paper trail, but instant and automatic. Anyone can verify it without trusting us." },
+                { emoji: '🌐', title: 'Works without the cloud', desc: "If your internet goes down, SpiderClaw keeps protecting your local network and records everything that happened. When you reconnect, it syncs a sealed proof of the whole offline period." },
+              ].map(item => (
+                <div key={item.title} className="flex gap-3">
+                  <span className="text-2xl shrink-0 leading-none mt-0.5">{item.emoji}</span>
+                  <div>
+                    <div className="text-sm font-semibold text-white mb-1">{item.title}</div>
+                    <div className="text-xs text-zinc-400 leading-relaxed">{item.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -962,42 +1085,109 @@ export default function SpiderClawPage() {
         </SpiderClawPaywallGate>
       </section>
 
-      {/* ── Bridge bar ───────────────────────────────────────────────────────── */}
+      {/* ── SpiderClaw V2 Cross-Platform Sovereignty ─────────────────────── */}
+      <section className="py-12 px-6" style={{ background: 'linear-gradient(180deg, #060509 0%, #0a0a0a 100%)' }}>
+        <div className="max-w-5xl mx-auto">
+          <div className="flex items-end justify-between mb-1 flex-wrap gap-3">
+            <div>
+              <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400 mb-1.5">FAM-SC2 · V2 Cross-Platform Bridge</div>
+              <h2 className="text-2xl font-bold tracking-tight">SpiderClaw V2 — Cross-Platform Sovereignty</h2>
+              <p className="text-sm text-zinc-400 mt-1">GP-#1255–#1263 · 9 inventions · Zero undocumented failures covenant</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+              <span className="text-[10px] font-mono text-cyan-400/80">5 platforms connected</span>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4 my-6">
+            <ErrorFixFeed />
+            <PlatformStatusSC2 />
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {SC2_INVENTIONS.map(inv => {
+              const Icon = inv.icon;
+              return (
+                <motion.div
+                  key={inv.code}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4 }}
+                  className="rounded-xl border bg-zinc-950/60 p-4 hover:bg-zinc-900/40 transition-colors"
+                  style={{ borderColor: `${inv.color}22` }}
+                >
+                  <div className="flex items-center gap-2 mb-2.5">
+                    <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                      style={{ background: `${inv.color}15`, border: `1px solid ${inv.color}30` }}>
+                      <Icon className="w-3.5 h-3.5" style={{ color: inv.color }} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[9px] font-mono font-bold uppercase tracking-widest" style={{ color: inv.color }}>{inv.code}</div>
+                      <div className="text-[9px] font-mono text-zinc-600">{inv.gp} · {inv.pcm}</div>
+                    </div>
+                    <div className="text-[9px] font-mono px-1.5 py-0.5 rounded border shrink-0"
+                      style={{ borderColor: `${inv.color}30`, color: inv.color }}>
+                      {inv.patent.stage}
+                    </div>
+                  </div>
+                  <div className="text-xs font-semibold mb-1.5 leading-snug">{inv.title}</div>
+                  <p className="text-[11px] text-zinc-500 leading-relaxed">{inv.desc}</p>
+                  <div className="mt-2.5 pt-2 border-t border-zinc-800/50 text-[9px] font-mono text-zinc-600 leading-relaxed">{inv.standard}</div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Governance Chain Bridge ───────────────────────────────────────── */}
       <section className="py-10 px-6">
         <div className="max-w-5xl mx-auto">
-          <div className="rounded-xl border p-6"
-            style={{ borderColor: `${CRIMSON}30`, background: 'linear-gradient(135deg, #0d0000, #0a0a0a)' }}>
-            <div className="flex items-start justify-between gap-6 flex-wrap">
-              <div>
-                <div className="text-xs font-mono font-bold mb-2" style={{ color: CRIMSON }}>
-                  GOVERNANCE CHAIN BRIDGE
+          <div className="rounded-xl border overflow-hidden"
+            style={{ borderColor: `${CRIMSON}35`, background: 'linear-gradient(135deg, #0d0000, #0a0a0a)' }}>
+
+            {/* Header */}
+            <div className="px-6 pt-5 pb-4 border-b border-zinc-800/40">
+              <div className="flex items-center gap-2 mb-2">
+                <motion.span
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: CRIMSON }}
+                  animate={{ opacity: [1, 0.3, 1] }}
+                  transition={{ duration: 1.6, repeat: Infinity }}
+                />
+                <div className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: CRIMSON }}>
+                  GOVERNANCE CHAIN BRIDGE — LIVE
                 </div>
-                <p className="text-sm text-zinc-400 max-w-xl leading-relaxed">
-                  SpiderClaw's genesis node (SCGN-CR) bridges directly into{' '}
-                  <strong className="text-violet-400">AIGoverner^RTOS · QGOV-CR</strong> — the Quadradisic
-                  Governer sovereignty root. Once SCGN-CR is submitted, all four RTOS governance pillars
-                  (Task Sovereignty, ISR Integrity, Memory Sovereignty, Temporal Proof) are pre-authorized
-                  for the site. SpiderClaw is the onsite bootstrap; AIGoverner^RTOS is the standing governance layer.
-                </p>
               </div>
-              <div className="flex flex-col gap-2 shrink-0">
-                <a href="/aigoverner-rtos" className="flex items-center gap-2 text-xs font-mono text-violet-400 hover:text-violet-300 transition-colors">
-                  <ExternalLink className="w-3 h-3" />
-                  AIGoverner^RTOS
-                </a>
-                <a href="/nucleus-aigoverner-rtos" className="flex items-center gap-2 text-xs font-mono text-violet-400 hover:text-violet-300 transition-colors">
-                  <ExternalLink className="w-3 h-3" />
-                  Nucleus Bridge
-                </a>
-                <a href="/aigoverner-rtos-fips" className="flex items-center gap-2 text-xs font-mono text-violet-400 hover:text-violet-300 transition-colors">
-                  <ExternalLink className="w-3 h-3" />
-                  FIPS Boundary
-                </a>
-                <a href="/nucleus-otcomply-bridge" className="flex items-center gap-2 text-xs font-mono text-orange-400 hover:text-orange-300 transition-colors">
-                  <ExternalLink className="w-3 h-3" />
-                  OTComply SDK Bridge
-                </a>
-              </div>
+              <p className="text-sm text-zinc-400 max-w-2xl leading-relaxed">
+                SpiderClaw's genesis node (SCGN-CR) bridges directly into{' '}
+                <strong className="text-violet-400">AIGoverner^RTOS · QGOV-CR</strong> — the Quadradisic
+                Governer sovereignty root. Once SCGN-CR is submitted, all four RTOS governance pillars
+                (Task Sovereignty, ISR Integrity, Memory Sovereignty, Temporal Proof) are pre-authorized
+                for the site. SpiderClaw is the onsite bootstrap; AIGoverner^RTOS is the standing governance layer.
+              </p>
+            </div>
+
+            {/* Link grid — using Link for internal routes */}
+            <div className="grid sm:grid-cols-2 md:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-800/40">
+              {[
+                { href: '/aigoverner-rtos',          label: 'AIGoverner^RTOS',    sub: 'QGOV-CR sovereignty root',       color: '#8B5CF6' },
+                { href: '/nucleus-aigoverner-rtos',  label: 'Nucleus Bridge',      sub: 'Compression + receipt relay',    color: '#F59E0B' },
+                { href: '/aigoverner-rtos-fips',     label: 'FIPS Boundary',       sub: 'FIPS 140-3 certified path',      color: '#00E5FF' },
+                { href: '/nucleus-otcomply-bridge',  label: 'OTComply SDK Bridge', sub: 'DOE Program Controls',           color: CRIMSON   },
+              ].map(link => (
+                <Link key={link.href} href={link.href}
+                  className="flex flex-col gap-1 px-5 py-4 hover:bg-zinc-900/40 transition-colors group cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-mono font-bold group-hover:underline underline-offset-2" style={{ color: link.color }}>{link.label}</span>
+                    <ExternalLink className="w-2.5 h-2.5 opacity-40 group-hover:opacity-90 transition-opacity shrink-0" style={{ color: link.color }} />
+                  </div>
+                  <span className="text-[10px] font-mono text-zinc-600">{link.sub}</span>
+                </Link>
+              ))}
             </div>
           </div>
         </div>
@@ -1008,9 +1198,9 @@ export default function SpiderClawPage() {
         <div className="max-w-5xl mx-auto flex items-center gap-4 flex-wrap">
           <a href="/ai-governer" className="text-xs font-mono text-zinc-400 hover:text-white transition-colors">← AI Governer Hub</a>
           <span className="text-zinc-600">·</span>
-          <a href="/aigoverner-rtos" className="text-xs font-mono text-zinc-400 hover:text-white transition-colors">RTOS Quadradisic Governer</a>
+          <Link href="/aigoverner-rtos" className="text-xs font-mono text-zinc-400 hover:text-white transition-colors">RTOS Quadradisic Governer</Link>
           <span className="text-zinc-600">·</span>
-          <a href="/aigoverner-rtos-maritime" className="text-xs font-mono text-zinc-400 hover:text-white transition-colors">Maritime Extension</a>
+          <Link href="/aigoverner-rtos-maritime" className="text-xs font-mono text-zinc-400 hover:text-white transition-colors">Maritime Extension</Link>
         </div>
       </div>
       <SpiderClawWorkModal

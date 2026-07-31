@@ -18907,6 +18907,17 @@ export const PATENT_1234: PatentStatus = { stage: "preparing" };
 export const PATENT_1235: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1236
 
+// ── FAM-SC2 — SpiderClaw V2 Cross-Platform Sovereignty ───────────────────────
+export const PATENT_1255: PatentStatus = { stage: "submitted" };
+export const PATENT_1256: PatentStatus = { stage: "submitted" };
+export const PATENT_1257: PatentStatus = { stage: "submitted" };
+export const PATENT_1258: PatentStatus = { stage: "submitted" };
+export const PATENT_1259: PatentStatus = { stage: "submitted" };
+export const PATENT_1260: PatentStatus = { stage: "submitted" };
+export const PATENT_1261: PatentStatus = { stage: "submitted" };
+export const PATENT_1262: PatentStatus = { stage: "submitted" };
+export const PATENT_1263: PatentStatus = { stage: "submitted" };
+
 // ── FAM-VG2 — VeriGate² Dual Gate Chain ──────────────────────────────────────
 
 /**
