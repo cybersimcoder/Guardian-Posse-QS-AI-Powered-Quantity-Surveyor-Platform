@@ -401,6 +401,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Financial Infrastructure",  path: "/financial-infrastructure",   icon: Landmark },
         { name: "Site Composer",             path: "/sovereign-site-composer",    icon: Layers },
         { name: "Quadradisic Compute",       path: "/quadradisic-compute",        icon: Cpu },
+        { name: "GP Friends™",               path: "/gp-friends",                 icon: Heart },
       ],
     }] : []),
     {

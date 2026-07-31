@@ -1580,6 +1580,397 @@ export default function Hub() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
+          SOVEREIGN SITE COMPOSER™ — FULL PAGE INFO SUPERMODEL
+          FAM-VSF · GP-#1563–#1572 · 10 Inventions · 6 Verticals
+          One declaration. Every vertical. Every chip. Every site.
+      ════════════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden border-b border-violet-500/25 bg-[#030812]">
+        {/* PCM grid backdrop */}
+        <div className="absolute inset-0 opacity-[0.08] pointer-events-none">
+          <PcmCellGrid />
+        </div>
+        {/* Multi-glow field */}
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1400px] h-[600px] rounded-full bg-violet-500/9 blur-3xl" />
+          <div className="absolute top-1/4 right-0 w-[700px] h-[500px] rounded-full bg-cyan-500/7 blur-3xl" />
+          <div className="absolute top-1/3 left-0 w-[500px] h-[400px] rounded-full bg-amber-500/5 blur-3xl" />
+          <div className="absolute bottom-0 left-1/3 w-[600px] h-[350px] rounded-full bg-rose-500/5 blur-3xl" />
+          <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[300px] rounded-full bg-violet-500/6 blur-3xl" />
+        </div>
+
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-14 sm:pt-22 pb-18 sm:pb-28">
+
+          {/* ── LIVE badge row ── */}
+          <motion.div {...reveal} className="flex flex-wrap items-center justify-center gap-2 mb-10">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/18 border border-violet-500/50 text-violet-300 text-[11px] font-mono font-bold uppercase tracking-widest">
+              <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse shrink-0" />
+              NEW · Sovereign Site Composer™
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-400 text-[11px] font-mono uppercase tracking-widest">
+              FAM-VSF · GP-#1563–#1572
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-[11px] font-mono uppercase tracking-widest">
+              10 Inventions
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] font-mono uppercase tracking-widest">
+              6 Verticals · 4 Frameworks
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[11px] font-mono uppercase tracking-widest">
+              White-Label Sovereign
+            </span>
+          </motion.div>
+
+          {/* ── HERO HEADLINE ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.65, ease: "easeOut" }}
+            className="text-center mb-6"
+          >
+            <h2 className="text-5xl sm:text-7xl lg:text-8xl font-display font-black leading-none tracking-tight mb-4">
+              <span className="text-foreground">Sovereign</span>
+              <br />
+              <span style={{
+                background: "linear-gradient(135deg, #8b5cf6 0%, #06b6d4 45%, #f43f5e 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+              }}>
+                Site Composer™
+              </span>
+            </h2>
+            <p className="text-xl sm:text-2xl font-semibold text-slate-300 italic font-display">
+              "One declaration. Every vertical. Every chip. Every site."
+            </p>
+          </motion.div>
+
+          {/* ── Sub headline ── */}
+          <motion.p
+            {...reveal}
+            className="text-center text-base sm:text-lg text-muted-foreground max-w-4xl mx-auto mb-4 leading-relaxed"
+          >
+            The Sovereign Site Composer fuses cross-vertical receipt chains — Nuclear D&D, Grid OT,
+            Federal CMMC, Healthcare AI, Maritime, and Defense — into a single{" "}
+            <span className="text-violet-300 font-semibold">VSFSD-CR sovereign declaration</span>.
+            White-labeled to your brand. Air-gapped to your hardware. Multi-site orchestrated across
+            every facility you operate. The Quadradisic Governor (FAM-QGX) supplies the per-chip
+            receipt — Pi NEON or H100 tensor core — and VSFGF-CR fuses it all into one auditable anchor.
+          </motion.p>
+
+          <motion.p {...reveal} className="text-center text-[11px] font-mono text-violet-400/60 mb-16">
+            VSFSM · VSFCR · VSFWL · VSFRM · VSFBP · VSFMV · VSFUL · VSFOC · VSFGF · VSFSD-CR
+          </motion.p>
+
+          {/* ══ 6 SITE PROFILE CARDS ══ */}
+          <motion.div {...reveal} className="mb-4">
+            <div className="flex items-center gap-3 justify-center mb-8">
+              <div className="h-px flex-1 max-w-32" style={{ background: "linear-gradient(to right, transparent, #8b5cf650)" }} />
+              <span className="text-xs font-mono font-bold text-violet-400 uppercase tracking-widest">01 · Site Profiles</span>
+              <div className="h-px flex-1 max-w-32" style={{ background: "linear-gradient(to left, transparent, #8b5cf650)" }} />
+            </div>
+          </motion.div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-16">
+            {([
+              {
+                name: "Nuclear D&D",
+                icon: Atom,
+                color: "#f59e0b",
+                regs: ["NRC 10 CFR 73.54", "DOE O 471.3", "NUREG-1757"],
+                receipt: "VSFSM-CR",
+                score: 94,
+                desc: "MARSSIM dose-rate attestation, ALARA PCM receipts, waste classification proof chain, FSSR submission bundle. Every radiation event stamped before any software can alter it.",
+                inventions: ["ALARA PCM", "Dose-Rate CRTA", "FSSR Bundle"],
+              },
+              {
+                name: "Grid / OT Security",
+                icon: Zap,
+                color: "#06b6d4",
+                regs: ["NERC CIP v7", "IEC 62443-3-3", "FERC Orders"],
+                receipt: "VSFCR-CR",
+                score: 91,
+                desc: "Substation sensor attestation, SCADA anomaly governance, V2G charge-cycle receipts, DER sovereignty chain. PCM^RTOS stamps every grid event at interrupt priority.",
+                inventions: ["Substation CRTA", "SCADA Governance", "DER Chain"],
+              },
+              {
+                name: "Federal / CMMC",
+                icon: Shield,
+                color: "#8b5cf6",
+                regs: ["CMMC 2.0 L2/L3", "FedRAMP High", "NIST 800-171"],
+                receipt: "VSFWL-CR",
+                score: 95,
+                desc: "110-practice CMMC L2 evidence chain, continuous ATO evidence package, FedRAMP body-of-evidence bundle. Every practice re-derived — not self-reported.",
+                inventions: ["110-Practice Map", "cATO Package", "FedRAMP BoE"],
+              },
+              {
+                name: "Healthcare AI",
+                icon: Activity,
+                color: "#f43f5e",
+                regs: ["HIPAA §164", "FDA 21 CFR 11", "SOC2 Type II"],
+                receipt: "VSFRM-CR",
+                score: 89,
+                desc: "AI medical decision receipts, EHR integrity chain, closed-loop glucose governance, BCI hardware interlock. FAM-SFX sensor fusion composes CIED+CGM+PSY receipts.",
+                inventions: ["FAM-SFX Fusion", "EHR Chain", "AI Medical Rx"],
+              },
+              {
+                name: "Maritime / AIS",
+                icon: Signal,
+                color: "#2dd4bf",
+                regs: ["MTSA 33 CFR 105", "IMO ISPS Code", "AIS ITU-R M.1371"],
+                receipt: "VSFBP-CR",
+                score: 87,
+                desc: "Vessel identity-transition attestation, port access governance, AIS tamper detection, voyage data recorder integrity. Maritime chain anchored to SecureCommsHub.",
+                inventions: ["AIS CRTA", "VDR Integrity", "Port Governance"],
+              },
+              {
+                name: "Defense / ITAR",
+                icon: Lock,
+                color: "#f97316",
+                regs: ["ITAR 22 CFR 120", "EAR 15 CFR 730", "DFARS 252.204-7012"],
+                receipt: "VSFMV-CR",
+                score: 92,
+                desc: "ITAR provenance chain, EAR compliance receipts, SpiderClaw air-gap enforcement, multi-site facility orchestration. Every controlled technical data event receipted.",
+                inventions: ["ITAR Provenance", "EAR Chain", "SpiderClaw Gate"],
+              },
+            ] as const).map((profile, i) => (
+              <motion.div
+                key={profile.name}
+                {...cardReveal(i)}
+                className="rounded-2xl border overflow-hidden group hover:scale-[1.015] transition-transform duration-300"
+                style={{ background: "#0a0f1e", borderColor: `${profile.color}35` }}
+              >
+                {/* Card header */}
+                <div className="px-6 py-5 border-b" style={{ borderColor: `${profile.color}20`, background: `${profile.color}08` }}>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center border"
+                      style={{ background: `${profile.color}15`, borderColor: `${profile.color}40` }}>
+                      <profile.icon className="w-5 h-5" style={{ color: profile.color }} />
+                    </div>
+                    <div>
+                      <div className="font-bold text-white text-base">{profile.name}</div>
+                      <div className="text-xs font-mono" style={{ color: `${profile.color}cc` }}>{profile.receipt}</div>
+                    </div>
+                    {/* Coverage score */}
+                    <div className="ml-auto text-right">
+                      <div className="text-xl font-black" style={{ color: profile.color }}>{profile.score}%</div>
+                      <div className="text-[10px] text-muted-foreground/60">coverage</div>
+                    </div>
+                  </div>
+                  {/* Coverage bar */}
+                  <div className="h-1.5 rounded-full bg-white/8 overflow-hidden">
+                    <div className="h-full rounded-full transition-all duration-1000"
+                      style={{ width: `${profile.score}%`, background: `linear-gradient(to right, ${profile.color}80, ${profile.color})` }} />
+                  </div>
+                </div>
+
+                {/* Card body */}
+                <div className="px-6 py-5">
+                  <p className="text-xs text-muted-foreground leading-relaxed mb-4">{profile.desc}</p>
+                  {/* Reg tags */}
+                  <div className="flex flex-wrap gap-1.5 mb-4">
+                    {profile.regs.map(r => (
+                      <span key={r} className="text-[10px] font-mono px-2 py-0.5 rounded"
+                        style={{ background: `${profile.color}12`, color: `${profile.color}cc`, border: `1px solid ${profile.color}25` }}>
+                        {r}
+                      </span>
+                    ))}
+                  </div>
+                  {/* Inventions */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {profile.inventions.map(inv => (
+                      <span key={inv} className="text-[10px] font-mono px-2 py-0.5 rounded border border-white/8 text-muted-foreground/70">
+                        {inv}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* ══ VSFGF-CR FUSION DIAGRAM ══ */}
+          <motion.div {...reveal} className="mb-6">
+            <div className="flex items-center gap-3 justify-center mb-8">
+              <div className="h-px flex-1 max-w-32" style={{ background: "linear-gradient(to right, transparent, #8b5cf650)" }} />
+              <span className="text-xs font-mono font-bold text-violet-400 uppercase tracking-widest">02 · VSFGF-CR Governance Fusion</span>
+              <div className="h-px flex-1 max-w-32" style={{ background: "linear-gradient(to left, transparent, #8b5cf650)" }} />
+            </div>
+          </motion.div>
+
+          <motion.div {...reveal} className="rounded-2xl border mb-16 overflow-hidden" style={{ borderColor: "#8b5cf635", background: "#080d1a" }}>
+            <div className="px-6 py-5 border-b" style={{ borderColor: "#8b5cf620" }}>
+              <p className="text-sm text-muted-foreground max-w-3xl">
+                Every vertical site receipt is independent — each optimised for its regulatory framework.
+                <span className="text-white font-semibold"> VSFGF-CR</span> binds all active vertical τ_n
+                heads into one fusion anchor. <span className="text-white font-semibold">VSFSD-CR</span> is
+                the terminal sovereign declaration — one auditor call proves every site, every vertical,
+                every chip. VSFGF-CR also accepts QGXGF-CR (Quadradisic Compute) as a sub-receipt —
+                Pi sensors and GPU clusters are included in the same declaration.
+              </p>
+            </div>
+
+            {/* Fusion flow */}
+            <div className="px-6 py-10">
+              {/* Vertical receipts row */}
+              <div className="flex flex-wrap gap-3 justify-center mb-8">
+                {[
+                  { label: "Nuclear D&D",    receipt: "VSFSM-CR", color: "#f59e0b" },
+                  { label: "Grid / OT",      receipt: "VSFCR-CR", color: "#06b6d4" },
+                  { label: "Federal CMMC",   receipt: "VSFWL-CR", color: "#8b5cf6" },
+                  { label: "Healthcare AI",  receipt: "VSFRM-CR", color: "#f43f5e" },
+                  { label: "Maritime",       receipt: "VSFBP-CR", color: "#2dd4bf" },
+                  { label: "Defense / ITAR", receipt: "VSFMV-CR", color: "#f97316" },
+                  { label: "Pi + HPC",       receipt: "QGXGF-CR", color: "#a855f7" },
+                ].map(v => (
+                  <div key={v.label} className="flex flex-col items-center gap-2">
+                    <div className="text-[10px] font-mono text-muted-foreground/50">{v.label}</div>
+                    <div className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold"
+                      style={{ background: `${v.color}18`, color: v.color, border: `1px solid ${v.color}40` }}>
+                      {v.receipt}
+                    </div>
+                    <div className="w-px h-6" style={{ background: `${v.color}50` }} />
+                    <div className="text-[10px] font-mono text-muted-foreground/40">τₙ</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Connector */}
+              <div className="flex justify-center mb-3">
+                <div className="text-[10px] font-mono text-muted-foreground/40 px-4 py-1 rounded border border-white/8">
+                  VSFOC-CR · Offline Continuity &nbsp;|&nbsp; VSFUL-CR · Update Liveness
+                </div>
+              </div>
+
+              {/* VSFGF-CR */}
+              <div className="flex justify-center mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-px w-24" style={{ background: "linear-gradient(to right, transparent, #8b5cf650)" }} />
+                  <div className="px-6 py-3 rounded-2xl font-bold text-sm font-mono"
+                    style={{ background: "#8b5cf620", color: "#a78bfa", border: "1px solid #8b5cf660", boxShadow: "0 0 32px #8b5cf620" }}>
+                    VSFGF-CR · Governance Fusion
+                  </div>
+                  <div className="h-px w-24" style={{ background: "linear-gradient(to left, transparent, #8b5cf650)" }} />
+                </div>
+              </div>
+
+              {/* Arrow down */}
+              <div className="flex justify-center mb-4">
+                <div className="flex flex-col items-center gap-1">
+                  <div className="w-px h-6" style={{ background: "#8b5cf660" }} />
+                  <ChevronRight className="w-4 h-4 rotate-90" style={{ color: "#8b5cf6" }} />
+                </div>
+              </div>
+
+              {/* VSFSD-CR */}
+              <div className="flex justify-center">
+                <div className="px-8 py-4 rounded-2xl text-center"
+                  style={{ background: "linear-gradient(135deg, #8b5cf615, #06b6d415)", border: "1px solid #8b5cf6", boxShadow: "0 0 60px #8b5cf615" }}>
+                  <div className="text-base font-mono font-bold text-violet-300 mb-1">VSFSD-CR</div>
+                  <div className="text-sm text-white font-semibold">Sovereign Declaration</div>
+                  <div className="text-[10px] font-mono text-muted-foreground/60 mt-1">
+                    H(VSFGF) = HMAC(site-key, canon({"{ all vertical τ_n, QGXGF, VSFUL, VSFOC }"}))
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Three-capability footer */}
+            <div className="border-t grid grid-cols-1 sm:grid-cols-3 gap-px" style={{ borderColor: "#8b5cf620", background: "#8b5cf620" }}>
+              {[
+                { icon: Globe, color: "#f43f5e", title: "White-Label (VSFWL-CR)", body: "Friend's brand anchored on chain. No GP marks visible. Your domain, your archive name, your logo — cryptographically yours." },
+                { icon: WifiOff, color: "#06b6d4", title: "Air-Gap Bundle (VSFBP-CR + VSFUL-CR)", body: "VSFBP-CR seals the bundle provenance. VSFUL-CR proves the update pipeline is live. Auditors verify offline — no GP infrastructure." },
+                { icon: GitMerge, color: "#8b5cf6", title: "Multi-Site (VSFMV-CR)", body: "N facilities orchestrated from one VSFMV-CR head. Add a site; it joins the declaration. Remove one; the chain narrows. No re-architecture." },
+              ].map(c => (
+                <div key={c.title} className="px-6 py-5" style={{ background: "#080d1a" }}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <c.icon className="w-4 h-4" style={{ color: c.color }} />
+                    <span className="text-xs font-bold text-white">{c.title}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{c.body}</p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* ══ 10 INVENTION STRIP ══ */}
+          <motion.div {...reveal} className="mb-6">
+            <div className="flex items-center gap-3 justify-center mb-8">
+              <div className="h-px flex-1 max-w-32" style={{ background: "linear-gradient(to right, transparent, #8b5cf650)" }} />
+              <span className="text-xs font-mono font-bold text-violet-400 uppercase tracking-widest">03 · FAM-VSF Patent Chain — 10 Inventions</span>
+              <div className="h-px flex-1 max-w-32" style={{ background: "linear-gradient(to left, transparent, #8b5cf650)" }} />
+            </div>
+          </motion.div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-10">
+            {[
+              { code: "VSFSM-CR", gp: "GP-#1563", color: "#f59e0b", title: "Site Mesh Receipt" },
+              { code: "VSFCR-CR", gp: "GP-#1564", color: "#06b6d4", title: "Cross-Vertical Receipt" },
+              { code: "VSFWL-CR", gp: "GP-#1565", color: "#f43f5e", title: "White-Label Receipt" },
+              { code: "VSFRM-CR", gp: "GP-#1566", color: "#8b5cf6", title: "Regulatory Map Receipt" },
+              { code: "VSFBP-CR", gp: "GP-#1567", color: "#2dd4bf", title: "Bundle Provenance" },
+              { code: "VSFMV-CR", gp: "GP-#1568", color: "#f97316", title: "Multi-Site Verification" },
+              { code: "VSFUL-CR", gp: "GP-#1569", color: "#4ade80", title: "Update Liveness" },
+              { code: "VSFOC-CR", gp: "GP-#1570", color: "#818cf8", title: "Offline Continuity" },
+              { code: "VSFGF-CR", gp: "GP-#1571", color: "#a855f7", title: "Governance Fusion" },
+              { code: "VSFSD-CR", gp: "GP-#1572", color: "#8b5cf6", title: "Sovereign Declaration" },
+            ].map((inv, i) => (
+              <motion.div key={inv.code} {...cardReveal(i)}
+                className="rounded-xl p-3 border" style={{ background: "#060b18", borderColor: `${inv.color}40` }}>
+                <div className="text-[11px] font-mono font-bold mb-1" style={{ color: inv.color }}>{inv.code}</div>
+                <div className="text-[10px] text-muted-foreground/80 leading-snug mb-1">{inv.title}</div>
+                <div className="text-[10px] font-mono text-muted-foreground/40">{inv.gp}</div>
+                <div className="flex items-center gap-1 mt-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className="text-[10px] font-mono text-emerald-400">submitted</span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* ══ FULL SPEC CTA ══ */}
+          <motion.div
+            {...reveal}
+            className="text-center pt-4"
+          >
+            <div className="inline-flex flex-col items-center gap-4">
+              <p className="text-sm text-muted-foreground max-w-xl">
+                The full interactive specification — site profile selector, chain activation grid,
+                regulatory coverage bars, VSFGF-CR fusion diagram, white-label config panel,
+                and compute tier bridge — lives at the Sovereign Site Composer.
+              </p>
+              <div className="flex flex-wrap gap-3 justify-center">
+                <a
+                  href="/sovereign-site-composer"
+                  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-base transition-all hover:scale-105"
+                  style={{
+                    background: "linear-gradient(135deg, #8b5cf6, #06b6d4)",
+                    color: "white",
+                    boxShadow: "0 0 40px #8b5cf630",
+                  }}
+                >
+                  <Layers className="w-5 h-5" />
+                  Open Sovereign Site Composer →
+                </a>
+                <a
+                  href="/gp-friends"
+                  className="inline-flex items-center gap-2 px-6 py-4 rounded-xl font-bold text-sm border transition-all hover:scale-105"
+                  style={{ borderColor: "#f43f5e60", color: "#f43f5e", background: "#f43f5e10" }}
+                >
+                  <Heart className="w-4 h-4" />
+                  Become a GP Friend
+                </a>
+              </div>
+              <p className="text-[11px] font-mono text-muted-foreground/40">
+                FAM-VSF · GP-#1563–#1572 · PCM-DCCCCLIII–DCCCCLXII · All submissions 2026-07-31
+              </p>
+            </div>
+          </motion.div>
+
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════════════════
           DOE × BFS × GP — Public Showcase / Service Announcement
           "PCM^RTOS Nuclear Governance Arrives at the Department of Energy"
           Process in motion — pipeline animation — capability ticker
