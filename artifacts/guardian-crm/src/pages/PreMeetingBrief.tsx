@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useListCrmContacts } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
@@ -76,17 +76,38 @@ export default function PreMeetingBrief() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<BriefResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const autoTriggered = useRef(false);
+
+  // Read contactId from URL search params and auto-select + auto-generate
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const idParam = params.get("contactId");
+    if (idParam) {
+      const id = parseInt(idParam, 10);
+      if (!isNaN(id)) setSelectedId(id);
+    }
+  }, []);
 
   const selectedContact = contacts?.find(c => c.id === selectedId) ?? null;
 
-  async function generateBrief() {
-    if (!selectedId) return;
+  // Once contacts load and a contact is pre-selected, auto-generate the brief once
+  useEffect(() => {
+    if (!contactsLoading && selectedId && contacts?.some(c => c.id === selectedId) && !autoTriggered.current) {
+      autoTriggered.current = true;
+      generateBrief(selectedId);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contactsLoading, selectedId, contacts]);
+
+  async function generateBrief(idOverride?: number) {
+    const id = idOverride ?? selectedId;
+    if (!id) return;
     setLoading(true);
     setError(null);
     setResult(null);
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/crm/contacts/${selectedId}/brief`, { method: "POST" });
+      const res = await fetch(`${base}/api/crm/contacts/${id}/brief`, { method: "POST" });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error((err as { error?: string }).error ?? `HTTP ${res.status}`);
@@ -151,7 +172,7 @@ export default function PreMeetingBrief() {
 
         <div className="flex items-center gap-3 pt-1">
           <Button
-            onClick={generateBrief}
+            onClick={() => generateBrief()}
             disabled={!selectedId || loading}
             className="font-mono rounded-none gap-2"
           >

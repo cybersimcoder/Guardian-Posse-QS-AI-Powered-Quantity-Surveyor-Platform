@@ -3,7 +3,7 @@ import { useParams, Link } from "wouter";
 import {
   ArrowLeft, Video, Calendar, Clock, Users, MapPin, FileText,
   Loader2, AlertCircle, Check, Edit2, Save, X, Upload, Download,
-  ChevronDown, ChevronUp, Lock,
+  ChevronDown, ChevronUp, Lock, Zap,
 } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -450,6 +450,12 @@ export default function MeetingDetail() {
           <Link href={`/contacts/${meeting.contactId}`}
             className="text-[10px] font-mono text-muted-foreground/50 hover:text-primary transition-colors border border-border/30 px-2.5 py-1">
             → Contact Record
+          </Link>
+        )}
+        {meeting.contactId && (
+          <Link href={`/brief?contactId=${meeting.contactId}`}
+            className="flex items-center gap-1 text-[10px] font-mono text-primary border border-primary/40 bg-primary/5 hover:bg-primary/15 transition-colors px-2.5 py-1">
+            <Zap className="w-3 h-3" /> Prepare Brief
           </Link>
         )}
         {meeting.dealId && (

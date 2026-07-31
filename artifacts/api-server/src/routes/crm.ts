@@ -792,7 +792,7 @@ crmRouter.patch("/meetings/:id", async (req, res) => {
     }
     updates.updatedAt = new Date();
 
-    const [updated] = await db.update(crmMeetings).set(updates as Parameters<typeof db.update>[0]).where(eq(crmMeetings.id, id)).returning();
+    const [updated] = await db.update(crmMeetings).set(updates as any).where(eq(crmMeetings.id, id)).returning();
     if (!updated) return res.status(404).json({ error: "Meeting not found" });
     await appendAuditLog("meeting.updated", "meeting", id, { fields: Object.keys(updates) });
     res.json(updated);

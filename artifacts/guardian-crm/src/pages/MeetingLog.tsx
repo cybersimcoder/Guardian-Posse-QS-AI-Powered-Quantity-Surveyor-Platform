@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Video, Calendar, Clock, Users, FileText, AlertCircle,
-  Loader2, Plus, X, ChevronRight, Search, Check,
+  Loader2, Plus, X, ChevronRight, Search, Check, Zap,
 } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -365,7 +365,18 @@ export default function MeetingLog() {
                           : <span className="text-muted-foreground/40">—</span>}
                       </td>
                       <td className="px-3 py-2.5">
-                        <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/40" />
+                        <div className="flex items-center gap-2">
+                          {m.contactId && (
+                            <button
+                              title="Prepare Intelligence Brief"
+                              onClick={e => { e.stopPropagation(); navigate(`/brief?contactId=${m.contactId}`); }}
+                              className="flex items-center gap-1 px-2 py-0.5 border border-primary/40 bg-primary/5 text-primary text-[10px] font-mono hover:bg-primary/15 transition-colors"
+                            >
+                              <Zap className="w-3 h-3" /> BRIEF
+                            </button>
+                          )}
+                          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/40" />
+                        </div>
                       </td>
                     </tr>
                   );
