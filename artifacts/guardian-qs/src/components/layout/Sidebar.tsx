@@ -399,6 +399,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Workstation Mesh",          path: "/workstation-mesh",           icon: Monitor },
         { name: "Emergency Management",      path: "/emergency-management",       icon: Siren },
         { name: "Financial Infrastructure",  path: "/financial-infrastructure",   icon: Landmark },
+        { name: "Site Composer",             path: "/sovereign-site-composer",    icon: Layers },
       ],
     }] : []),
     {

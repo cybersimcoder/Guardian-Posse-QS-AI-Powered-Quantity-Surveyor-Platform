@@ -170,6 +170,7 @@ import GridSovereignty from "@/pages/GridSovereignty";
 import WorkstationMesh from "@/pages/WorkstationMesh";
 import EmergencyManagement from "@/pages/EmergencyManagement";
 import FinancialInfrastructure from "@/pages/FinancialInfrastructure";
+import SovereignSiteComposer from "@/pages/SovereignSiteComposer";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
 if (typeof console !== "undefined") {
@@ -610,6 +611,7 @@ function GatedRouter() {
             <Route path="/workstation-mesh" component={WorkstationMesh} />
             <Route path="/emergency-management" component={EmergencyManagement} />
             <Route path="/financial-infrastructure" component={FinancialInfrastructure} />
+            <Route path="/sovereign-site-composer" component={SovereignSiteComposer} />
             <Route path="/site-command-center" component={SiteCommandCenter} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />

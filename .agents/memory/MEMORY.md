@@ -1,3 +1,4 @@
+- [FAM-VSF Vertical Site Fusion / Sovereign Site Composer](fam-vsf-vertical-site-fusion.md) — GP-#1563–#1572; VSFSM/VSFCR/VSFWL/VSFRM/VSFBP/VSFMV/VSFUL/VSFOC/VSFGF/VSFSD-CR; /sovereign-site-composer in guardian-qs; next free GP-#1573.
 - [FAM-FIN Financial Infrastructure / FFIEC + SWIFT](fam-fin-financial-infrastructure.md) — GP-#1553–#1562; FFIEC CAT/SWIFT CSP/PCI/AML/settlement/DORA/FS-ISAC/reg-reporting; next free GP-#1563.
 - [FAM-EMG Emergency Management / FEMA ICS](fam-emg-emergency-management.md) — GP-#1543–#1552; ICS command/ops/resources/comms/SitRep/MAC/PDA/IPAWS/COOP; next free GP-#1563.
 - [ClaraNotes Clinical Documentation AI](claranotes-artifact.md) — /claranotes/ artifact; Clerk auth (Phase 2, userId-only); @clerk/react+@clerk/themes v6; api-client-react dist must be rebuilt after codegen; cn_* DB tables.
