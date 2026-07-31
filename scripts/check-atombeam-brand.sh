@@ -41,6 +41,7 @@ VLA_PAGES_DIR="${_BRAND_GUARD_VLA_PAGES_DIR:-artifacts/verified-legal-ai/src/pag
 VLA_COMPONENTS_DIR="${_BRAND_GUARD_VLA_COMPONENTS_DIR:-artifacts/verified-legal-ai/src/components}"
 
 # Step 1: collect every line that contains "AtomBeam" across all scanned layers.
+
 # Pages directory (atombeam-grid)
 PAGES_MATCHES=$(grep -rn "AtomBeam" "$PAGES_DIR" --include="*.tsx" 2>/dev/null)
 # Components directory (atombeam-grid)
@@ -52,13 +53,13 @@ GQS_PAGES_MATCHES=$(grep -rn "AtomBeam" "$GQS_PAGES_DIR" --include="*.tsx" 2>/de
 # Pages directory (guardian-crm)
 CRM_PAGES_MATCHES=$(grep -rn "AtomBeam" "$CRM_PAGES_DIR" --include="*.tsx" 2>/dev/null)
 # Components directory (guardian-crm)
-CRM_COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$CRM_COMPONENTS_DIR" --include="*.tsx" 2>/dev/null)
+CRM_COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$CRM_COMPONENTS_DIR" --include="*.tsx" $EXCLUDE_SCRATCH 2>/dev/null)
 # Top-level src files in guardian-crm (App.tsx, main.tsx, etc.) — not recursive into subdirs
-CRM_TOPLEVEL_MATCHES=$(grep -n "AtomBeam" "$CRM_SRC_DIR"/*.tsx "$CRM_SRC_DIR"/*.ts 2>/dev/null | grep -v "^Binary")
+CRM_TOPLEVEL_MATCHES=$(grep -n "AtomBeam" "$CRM_SRC_DIR"/*.tsx "$CRM_SRC_DIR"/*.ts 2>/dev/null | grep -v "^Binary" | grep -v "__brand_guard_test_scratch__")
 # Pages directory (verified-legal-ai)
-VLA_PAGES_MATCHES=$(grep -rn "AtomBeam" "$VLA_PAGES_DIR" --include="*.tsx" 2>/dev/null)
+VLA_PAGES_MATCHES=$(grep -rn "AtomBeam" "$VLA_PAGES_DIR" --include="*.tsx" $EXCLUDE_SCRATCH 2>/dev/null)
 # Components directory (verified-legal-ai)
-VLA_COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$VLA_COMPONENTS_DIR" --include="*.tsx" 2>/dev/null)
+VLA_COMPONENTS_MATCHES=$(grep -rn "AtomBeam" "$VLA_COMPONENTS_DIR" --include="*.tsx" $EXCLUDE_SCRATCH 2>/dev/null)
 
 # Combine all matches
 ALL_MATCHES=$(printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s' "$PAGES_MATCHES" "$COMPONENTS_MATCHES" "$TOPLEVEL_MATCHES" "$GQS_PAGES_MATCHES" "$CRM_PAGES_MATCHES" "$CRM_COMPONENTS_MATCHES" "$CRM_TOPLEVEL_MATCHES" "$VLA_PAGES_MATCHES" "$VLA_COMPONENTS_MATCHES" | grep -v '^$')

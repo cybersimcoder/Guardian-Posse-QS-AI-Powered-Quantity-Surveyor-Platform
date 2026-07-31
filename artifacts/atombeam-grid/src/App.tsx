@@ -26,7 +26,6 @@ const LivePipeline                       = lazy(() => import("@/pages/LivePipeli
 const VerigatePiTestbed                  = lazy(() => import("@/pages/VerigatePiTestbed"));
 const NeurPacTelemetry                   = lazy(() => import("@/pages/NeurPacTelemetry"));
 const NeurPacHowItWorks                  = lazy(() => import("@/pages/NeurPacHowItWorks"));
-const RtosPcm                            = lazy(() => import("@/pages/RtosPcm"));
 const Maritime                           = lazy(() => import("@/pages/Maritime"));
 const AccreditationMatrix                = lazy(() => import("@/pages/AccreditationMatrix"));
 const ReceiptLedger                      = lazy(() => import("@/pages/ReceiptLedger"));
@@ -36,12 +35,10 @@ const GpNuclearRtos                      = lazy(() => import("@/pages/GpNuclearR
 const LinacOpticalLab                    = lazy(() => import("@/pages/LinacOpticalLab"));
 const CommsChainHub                      = lazy(() => import("@/pages/CommsChainHub"));
 const SecurityPostureBriefing            = lazy(() => import("@/pages/SecurityPostureBriefing"));
-const NeurPacC2Demo                      = lazy(() => import("@/pages/NeurPacC2Demo"));
 const NeurPacTestbed                     = lazy(() => import("@/pages/NeurPacTestbed"));
 const QuantumReadiness                   = lazy(() => import("@/pages/QuantumReadiness"));
 const NucleusCodec                       = lazy(() => import("@/pages/NucleusCodec"));
 const NucleusCompression                 = lazy(() => import("@/pages/NucleusCompression"));
-const NucleusGcq                         = lazy(() => import("@/pages/NucleusGcq"));
 const NucleusTelemetry                   = lazy(() => import("@/pages/NucleusTelemetry"));
 const NucleusLlmGovernance               = lazy(() => import("@/pages/NucleusLlmGovernance"));
 const NucleusAiIntegrity                 = lazy(() => import("@/pages/NucleusAiIntegrity"));
@@ -64,7 +61,6 @@ const NucleusHumanOversight              = lazy(() => import("@/pages/NucleusHum
 const NucleusEmbeddedAi                  = lazy(() => import("@/pages/NucleusEmbeddedAi"));
 const NucleusOtGov                       = lazy(() => import("@/pages/NucleusOtGov"));
 const NucleusCodecGov                    = lazy(() => import("@/pages/NucleusCodecGov"));
-const NucleusNativeCodec                 = lazy(() => import("@/pages/NucleusNativeCodec"));
 const CodecSovereignty                   = lazy(() => import("@/pages/CodecSovereignty"));
 const AiGovernerCodec                    = lazy(() => import("@/pages/AiGovernerCodec"));
 const C2LinkIntelligence                 = lazy(() => import("@/pages/C2LinkIntelligence"));
@@ -316,7 +312,6 @@ function Router() {
             <Route path="/verigate-pi-testbed" component={VerigatePiTestbed} />
             <Route path="/pcm-telemetry" component={NeurPacTelemetry} />
             <Route path="/pcm-how-it-works" component={NeurPacHowItWorks} />
-            <Route path="/rtospcm" component={RtosPcm} />
             <Route path="/maritime" component={Maritime} />
             <Route path="/accreditation" component={AccreditationMatrix} />
             <Route path="/pipeline" component={LivePipeline} />
@@ -335,7 +330,6 @@ function Router() {
             <Route path="/linac" component={LinacOpticalLab} />
             <Route path="/comms-chain" component={CommsChainHub} />
             <Route path="/security-briefing" component={SecurityPostureBriefing} />
-            <Route path="/pcm-c2" component={NeurPacC2Demo} />
             <Route path="/pcm-testbed" component={NeurPacTestbed} />
             <Route path="/nucleus-testbed" component={NeurPacTestbed} />
             <Route path="/quantum-readiness" component={QuantumReadiness} />
@@ -494,7 +488,6 @@ function Router() {
             <Route path="/pcm-authority-continuity" component={AuthorityContinuity} />
             <Route path="/nucleus-codec" component={NucleusCodec} />
             <Route path="/nucleus-compression" component={NucleusCompression} />
-            <Route path="/nucleus-gcq" component={NucleusGcq} />
             <Route path="/nucleus-telemetry" component={NucleusTelemetry} />
             <Route path="/nucleus-llm-governance" component={NucleusLlmGovernance} />
             <Route path="/nucleus-ai-integrity" component={NucleusAiIntegrity} />
@@ -517,7 +510,6 @@ function Router() {
             <Route path="/nucleus-embedded-ai" component={NucleusEmbeddedAi} />
             <Route path="/nucleus-ot-gov" component={NucleusOtGov} />
             <Route path="/nucleus-codec-gov" component={NucleusCodecGov} />
-            <Route path="/nucleus-native-codec" component={NucleusNativeCodec} />
             <Route path="/codec-sovereignty" component={CodecSovereignty} />
             <Route path="/ai-governed-compression" component={AiGovernerCodec} />
             <Route path="/c2-link-intelligence" component={C2LinkIntelligence} />
