@@ -84,12 +84,18 @@ vi.mock("@workspace/db", () => ({
       const { sqlText, params } = extractSqlInfo(query);
 
       // DDL and write statements — acknowledge with empty result set
-      if (/CREATE\s+TABLE|INSERT\s+INTO|UPDATE\s+ssc/i.test(sqlText)) {
+      if (/CREATE\s+TABLE|CREATE\s+UNIQUE|INSERT\s+INTO|UPDATE\s+ssc/i.test(sqlText)) {
         return { rows: [] };
       }
 
-      // SELECT — first bound parameter is always the normalized email
-      // (see ssc.ts lines 78-81 and 46-50: WHERE email = ${email})
+      // id-based SELECT (approve route prefetch: SELECT ... WHERE id = ?)
+      // Return a stub row so the route proceeds to the UPDATE step.
+      if (typeof params[0] === "number") {
+        return { rows: [{ email: "stub@example.com", org: "", profile_id: "", status: "pending" }] };
+      }
+
+      // email-based SELECT — first bound parameter is the normalized email
+      // (see ssc.ts: WHERE email = ${email})
       const email = typeof params[0] === "string" ? params[0] : "";
       const status = emailStatus.get(email);
       return { rows: status ? [{ status }] : [] };

@@ -84,8 +84,10 @@ describe("POST /api/ssc/bundle-access-request", () => {
     vi.clearAllMocks();
     process.env = { ...ORIGINAL_ENV, GMAIL_EMAIL: ADMIN_EMAIL };
 
-    // Default DB: no existing row → allow insert.
-    mockDbExecute.mockResolvedValue({ rows: [] });
+    // Default DB: INSERT succeeds (new row) → returns the new row's id.
+    // The route uses INSERT ... ON CONFLICT DO NOTHING RETURNING id, so a
+    // non-empty result means the row was freshly inserted (no conflict).
+    mockDbExecute.mockResolvedValue({ rows: [{ id: 1 }] });
     // sendMail succeeds by default.
     mockSendMail.mockResolvedValue(true);
 
@@ -163,9 +165,13 @@ describe("POST /api/ssc/bundle-access-request", () => {
   });
 
   // ── 3. Duplicate guard — pending request already exists ───────────────────
-  it("returns existing status immediately and skips insert + sendMail for a duplicate pending email", async () => {
-    // First DB call (SELECT check in the handler) returns a pre-existing row.
-    mockDbExecute.mockResolvedValueOnce({ rows: [{ status: "pending" }] });
+  it("returns existing status immediately and skips sendMail for a duplicate pending email", async () => {
+    // The route uses INSERT ... ON CONFLICT DO NOTHING RETURNING id.
+    // An empty RETURNING result means the row already existed (conflict).
+    // The handler then falls back to SELECT ... WHERE email = ${norm} to read the status.
+    mockDbExecute
+      .mockResolvedValueOnce({ rows: [] })                    // INSERT → conflict (no new row)
+      .mockResolvedValueOnce({ rows: [{ status: "pending" }] }); // SELECT by email → existing row
 
     const callsBefore = mockDbExecute.mock.calls.length;
 
@@ -184,9 +190,9 @@ describe("POST /api/ssc/bundle-access-request", () => {
     const body = await res.json() as Record<string, unknown>;
     expect(body).toEqual({ ok: true, status: "pending" });
 
-    // Only the SELECT should have run — no INSERT.
+    // INSERT (conflict) + SELECT by email = 2 DB calls, no further writes.
     const callsAfter = mockDbExecute.mock.calls.length;
-    expect(callsAfter - callsBefore).toBe(1); // exactly the one SELECT
+    expect(callsAfter - callsBefore).toBe(2);
 
     await new Promise((r) => setTimeout(r, 50));
     expect(mockSendMail).not.toHaveBeenCalled();

@@ -7,7 +7,7 @@
 import { Router, type Request, type Response } from "express";
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
-import { requireAuth, requireAdmin, requireSuperAdmin } from "../middleware/security.js";
+import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { sendMail } from "../lib/mailer.js";
 
 const router = Router();
@@ -70,7 +70,7 @@ router.post("/ssc/bundle-access-request", async (req: Request, res: Response) =>
       `);
       const status = existing.rows.length > 0
         ? (existing.rows[0] as { status: string }).status
-        : "none";
+        : "pending";
       res.json({ ok: true, status });
       return;
     }
@@ -141,7 +141,7 @@ router.get("/ssc/bundle-access-check", requireAuth, async (req: Request, res: Re
 });
 
 // ── GET /ssc/bundle-access-requests ─────────────────────────────────────────
-router.get("/ssc/bundle-access-requests", requireAuth, requireSuperAdmin, async (_req: Request, res: Response) => {
+router.get("/ssc/bundle-access-requests", requireAuth, requireAdmin, async (_req: Request, res: Response) => {
   try {
     const rows = await db.execute(sql`
       SELECT id, email, org, profile_id, reason, status, created_at, reviewed_at
@@ -156,7 +156,7 @@ router.get("/ssc/bundle-access-requests", requireAuth, requireSuperAdmin, async 
 });
 
 // ── POST /ssc/bundle-access-approve ─────────────────────────────────────────
-router.post("/ssc/bundle-access-approve", requireAuth, requireSuperAdmin, async (req: Request, res: Response) => {
+router.post("/ssc/bundle-access-approve", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   try {
     const { id, action } = req.body as { id?: number; action?: "approve" | "deny" };
     if (!id || !["approve", "deny"].includes(action ?? "")) {
