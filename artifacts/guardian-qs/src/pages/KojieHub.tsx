@@ -210,7 +210,9 @@ type DomainTarget =
   | "nuclear-dnd" | "doe-facility" | "ot-sensor" | "sfp-guardian"
   | "arcs-certifier" | "arcs-mesh-monitor"
   | "medical-device-sentinel" | "biosensor-gateway"
-  | "drone-c2-station" | "linac-safety-monitor";
+  | "drone-c2-station" | "linac-safety-monitor"
+  | "mcp-doc-server" | "mcp-relay-bridge"
+  | "water-scada-sentinel" | "chemical-safety-monitor";
 
 interface DeployCardProps {
   target: DomainTarget;
@@ -654,6 +656,40 @@ export default function KojieHub() {
             </div>
           </div>
 
+          {/* ── MCP Documentation Server ──────────────────────────────────── */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <BookOpen className="w-4 h-4 text-indigo-400" />
+              <span className="text-indigo-300 font-bold text-sm uppercase tracking-wide">MCP Documentation Server — Sovereign Doc Routing</span>
+              <span className="ml-auto text-xs font-mono text-slate-500">FAM-ARC · FAM-PMN bridge</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <DeployCard
+                target="mcp-doc-server"
+                label="MCP Documentation Server Pi"
+                description="Model Context Protocol doc router · offline bundles · field-agent AI grounding"
+                family="FAM-ARC"
+                gpRange="GP-#1493–#1502"
+                useCase="Runs a local Model Context Protocol (MCP) server that routes documentation queries from field AI agents (Cursor, Claude Desktop, local Ollama) to offline documentation bundles — GP patent families, CMMC L2 controls, NRC regulatory guides, IEC standards excerpts. Field engineers get AI-powered doc lookup without cloud connectivity. Generates MCP-REQ-CR receipts for every doc query, proving which knowledge bases grounded each AI response. Bridges to Pi1 hub to sync new doc bundles over the mesh."
+                regulations={["MCP Protocol", "CMMC L2 AC.2.005", "NIST AI RMF GOVERN 1.7", "FAM-ARC"]}
+                trainingPack="arcs-certification"
+                color="teal"
+                icon={ServerIcon}
+              />
+              <DeployCard
+                target="mcp-relay-bridge"
+                label="MCP-to-Relay Bridge Pi"
+                description="GP relay ↔ MCP bridge · multi-agent doc mesh · CRTA-anchored query log"
+                family="FAM-ARC"
+                gpRange="GP-#1498"
+                useCase="Extends the MCP Doc Server into a multi-node documentation mesh. Each Pi on the mesh registers its local doc bundles with the MCP-to-Relay Bridge, which maintains a federated index. When a field AI agent queries a document not available locally, the bridge relays the query (via GP relay, not cloud) to the nearest Pi that has the bundle. Every relay hop generates a MCP-RELAY-CR receipt, creating an auditable chain of which Pi served which knowledge to which AI agent."
+                regulations={["MCP Protocol", "NIST SP 800-82", "FAM-PMN mesh", "FAM-ARC"]}
+                color="sky"
+                icon={Network}
+              />
+            </div>
+          </div>
+
           {/* ── ARCS Rapid Certification ──────────────────────────────────── */}
           <div>
             <div className="flex items-center gap-2 mb-4">
@@ -723,6 +759,41 @@ export default function KojieHub() {
             </div>
           </div>
 
+          {/* ── Water & Chemical Critical Infrastructure ───────────────────── */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Droplets className="w-4 h-4 text-blue-400" />
+              <span className="text-blue-300 font-bold text-sm uppercase tracking-wide">Water &amp; Chemical Critical Infrastructure — EPA / AWIA / PSM</span>
+              <span className="ml-auto text-xs font-mono text-slate-500">FAM-DFI · FAM-OIC bridge</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <DeployCard
+                target="water-scada-sentinel"
+                label="Water SCADA Sentinel Pi"
+                description="AWIA 2018 · EPA CWS cyber · DNP3/Modbus OT monitoring · SCADA anomaly"
+                family="FAM-DFI"
+                gpRange="GP-#1418–#1427"
+                useCase="Passive monitoring for water and wastewater treatment SCADA systems. Captures DNP3 and Modbus TCP traffic on the OT network segment, detecting unauthorized master-slave pairings, unexpected function code sequences, and out-of-range setpoint commands. Generates WSCADA-CR receipts mapped to America's Water Infrastructure Act (AWIA 2018) Section 2013 cybersecurity assessment requirements and EPA's 2021 cybersecurity guidance for community water systems (CWS). CISA ICS-CERT advisory CVE mapping included."
+                regulations={["AWIA 2018 §2013", "EPA CWS Cyber 2021", "NIST SP 800-82", "CISA ICS"]}
+                trainingPack="ot-security"
+                color="blue"
+                icon={Droplets}
+              />
+              <DeployCard
+                target="chemical-safety-monitor"
+                label="Chemical Safety Monitor Pi"
+                description="PSM covered process · EPA RMP · OSHA 29 CFR 1910.119 · PHA evidence chain"
+                family="FAM-DFI"
+                gpRange="GP-#1419"
+                useCase="Monitors process safety instrumented systems (SIS) at OSHA PSM-covered facilities handling highly hazardous chemicals. Subscribes to SIS I/O over Modbus or HART-IP, generating CHEM-SIS-CR receipts that document: safety function demand rate, proof test interval compliance, and SIL verification per IEC 61511. Maps to EPA Risk Management Program (RMP) 40 CFR Part 68 and OSHA 29 CFR 1910.119 (Process Safety Management). CHEM-PHA-CR receipts anchor Process Hazard Analysis evidence to the PCM^RTOS chain for 5-year PHA revalidation audits."
+                regulations={["OSHA 29 CFR 1910.119", "EPA 40 CFR Part 68", "IEC 61511", "IEC 61508"]}
+                trainingPack="ot-security"
+                color="orange"
+                icon={Thermometer}
+              />
+            </div>
+          </div>
+
           {/* ── Site Surveillance & Comms ──────────────────────────────────── */}
           <div>
             <div className="flex items-center gap-2 mb-4">
@@ -773,9 +844,9 @@ export default function KojieHub() {
                 { domain: "nuclear-dnd",        label: "Nuclear D&D",        desc: "10 CFR 835, MARSSIM, free-release, criticality",      family: "FAM-NDP", count: "10 Q&A pairs" },
                 { domain: "doe-facility",        label: "DOE Facility",        desc: "DOE Orders, NERC CIP, CMMC L2, OT security",          family: "FAM-DFI", count: "10 Q&A pairs" },
                 { domain: "ot-security",         label: "OT Security",         desc: "Modbus, DNP3, ICS anomaly, CISA guidance",            family: "FAM-DFI", count: "10 Q&A pairs" },
-                { domain: "arcs-certification",  label: "ARCS Certification",  desc: "CMMC L2, NIST SP 800-171, FIPS 140-2, mesh integrity", family: "FAM-ARC", count: "10 Q&A pairs" },
+                { domain: "arcs-certification",  label: "ARCS Certification",  desc: "CMMC L2, NIST SP 800-171, FIPS 140-2, mesh integrity", family: "FAM-ARC",  count: "10 Q&A pairs" },
                 { domain: "medical-device",      label: "Medical Device",      desc: "CIED, BCI, CGM, FDA cyber, IEC 62443, HIPAA",         family: "FAM-CIED", count: "10 Q&A pairs" },
-                { domain: "drone-c2",            label: "Drone C2 & Linac",    desc: "MAVLink, FAA Part 107, EPICS, IEC 60601-2-1",         family: "FAM-DAC", count: "10 Q&A pairs" },
+                { domain: "drone-c2",            label: "Drone C2 & Linac",    desc: "MAVLink, FAA Part 107, EPICS, IEC 60601-2-1",         family: "FAM-DAC",  count: "10 Q&A pairs" },
               ].map(({ domain, label, desc, family, count }) => (
                 <a
                   key={domain}

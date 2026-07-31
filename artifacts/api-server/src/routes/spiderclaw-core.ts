@@ -276,6 +276,23 @@ function buildPostureReport() {
   };
 }
 
+// ── GET /health ─ public status probe (no auth required) ─────────────────────
+// Probed by the KojieHub status endpoint from localhost — must NOT require auth.
+
+router.get("/health", (_req: Request, res: Response) => {
+  const posture = buildPostureReport();
+  res.json({
+    ok: true,
+    service: "SpiderClaw",
+    version: "v2",
+    composite_score: posture.overall?.composite,
+    genesis_exists: posture.flags?.genesis_exists,
+    lace_exists: posture.flags?.lace_exists,
+    key_provisioned: posture.flags?.key_provisioned,
+    ts: posture.ts,
+  });
+});
+
 // ── GET /posture ──────────────────────────────────────────────────────────────
 
 router.get("/posture", (_req: Request, res: Response) => {
