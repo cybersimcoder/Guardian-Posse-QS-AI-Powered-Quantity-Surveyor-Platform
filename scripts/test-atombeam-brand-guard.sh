@@ -88,5 +88,32 @@ fi
 
 pass "Guard correctly ignored the exempted line."
 
+# ── Test 4: violation inside a JSX attribute value is also caught ────────────
+echo ""
+echo "── Test 4: 'AtomBeam' in a JSX attribute value, expect exit 1 ──────────"
+
+cat > "$SCRATCH" <<'EOF'
+// Synthetic scratch file — brand-guard JSX attribute regression test
+export default function ScratchAttrViolation() {
+  return <img aria-label="AtomBeam platform" src="/logo.png" />;
+}
+EOF
+
+output4=$(bash "$GUARD" 2>&1) && exit_code4=$? || exit_code4=$?
+
+if [ "$exit_code4" -ne 1 ]; then
+  fail "Expected exit code 1, got $exit_code4. Guard did not detect JSX attribute violation."
+fi
+
+if ! echo "$output4" | grep -q "BRAND GUARD FAILED"; then
+  fail "Expected 'BRAND GUARD FAILED' in output for JSX attribute violation. Got:\n$output4"
+fi
+
+if ! echo "$output4" | grep -q "AtomBeam"; then
+  fail "Expected 'AtomBeam' referenced in error output for JSX attribute violation. Got:\n$output4"
+fi
+
+pass "Guard correctly returned exit code 1 for 'AtomBeam' in a JSX attribute value."
+
 echo ""
 echo "✅  All brand-guard regression tests passed."
