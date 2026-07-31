@@ -1,0 +1,67 @@
+/**
+ * ClaraNotes Mobile — Clinical Clarity design system
+ * Derived from the ClaraNotes web artifact (artifacts/claranotes/src/index.css)
+ * Primary: teal #1A8C7F   |   Sidebar/deep: slate #1E2D40
+ */
+
+const colors = {
+  light: {
+    text: '#1E2D40',
+    tint: '#1A8C7F',
+    background: '#F5F7FA',
+    foreground: '#1E2D40',
+    card: '#FFFFFF',
+    cardForeground: '#1E2D40',
+    primary: '#1A8C7F',
+    primaryForeground: '#FFFFFF',
+    secondary: '#ECF0F5',
+    secondaryForeground: '#1E2D40',
+    muted: '#EDF0F5',
+    mutedForeground: '#6A7A8E',
+    accent: '#CCE8E5',
+    accentForeground: '#0F5F55',
+    destructive: '#E02828',
+    destructiveForeground: '#FFFFFF',
+    border: '#D5DEE8',
+    input: '#BFC9D4',
+    tabIconDefault: '#6A7A8E',
+    tabIconSelected: '#1A8C7F',
+    success: '#16A34A',
+    successLight: '#DCFCE7',
+    warning: '#D97706',
+    warningLight: '#FEF3C7',
+    draft: '#6A7A8E',
+    draftLight: '#EDF0F5',
+  },
+  dark: {
+    text: '#D7DDE8',
+    tint: '#1EA898',
+    background: '#0F1A26',
+    foreground: '#D7DDE8',
+    card: '#151F2E',
+    cardForeground: '#D7DDE8',
+    primary: '#1EA898',
+    primaryForeground: '#FFFFFF',
+    secondary: '#222E3F',
+    secondaryForeground: '#D7DDE8',
+    muted: '#1A2537',
+    mutedForeground: '#7A8A9E',
+    accent: '#1A3833',
+    accentForeground: '#7FCFC8',
+    destructive: '#E03838',
+    destructiveForeground: '#FFFFFF',
+    border: '#222E3F',
+    input: '#2E3E55',
+    tabIconDefault: '#7A8A9E',
+    tabIconSelected: '#1EA898',
+    success: '#22C55E',
+    successLight: '#14532D',
+    warning: '#F59E0B',
+    warningLight: '#451A03',
+    draft: '#7A8A9E',
+    draftLight: '#1A2537',
+  },
+  radius: 8,
+};
+
+export default colors;
