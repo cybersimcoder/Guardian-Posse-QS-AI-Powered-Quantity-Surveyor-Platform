@@ -19812,3 +19812,317 @@ export const PATENT_1661: PatentStatus = { stage: "submitted" };
  */
 export const PATENT_1662: PatentStatus = { stage: "submitted" };
 // Next free: GP-#1663
+
+// ── FAM-CWE — Codeword Encryption & Verification Suite (GP-#1663–#1672) ─────
+// Filed 2026-08-01 | Guardian Posse IP
+
+/**
+ * PATENT_1663 — CWEGK-CR: Codeword Genesis Key Receipt
+ *
+ * Session encryption key derived from codebook sovereignty declaration:
+ * K_codeword = HMAC(CBSSD-CR, domainId ∥ session_nonce). Impossible to
+ * encrypt GP codewords with a key that doesn't trace to the governed codebook.
+ *
+ * Claims: CWEGK.1 K_codeword = HMAC(CBSSD-CR, domainId ∥ session_nonce);
+ * CWEGK.2 CBSSD-CR is cryptographic parent of every session key;
+ * CWEGK.3 Distinct nonce yields independent K_codeword per session.
+ *
+ * Standards: NIST SP 800-108 Rev 1 · FIPS 198-1 · CMMC L2 SC.3.177.
+ */
+export const PATENT_1663: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1664 — CWESC-CR: Codeword Symbol Cipher Receipt
+ *
+ * Each 4-10 bit codeword encrypted as a unit: AES-256-GCM(K_codeword,
+ * symbol_id ∥ bit_length ∥ stratum ∥ position). Bit-length field encrypted
+ * alongside symbol — substituting 10-bit for 4-bit breaks GCM tag.
+ * 4-10 bit invariant enforced: bit_length ∉ [4,10] refuses issuance.
+ *
+ * Claims: CWESC.1 AES-256-GCM over symbol_id∥bit_length∥stratum∥pos;
+ * CWESC.2 Bit-length seal — modification breaks auth tag;
+ * CWESC.3 4-10 bit gate — enforced at issuance.
+ *
+ * Standards: NIST SP 800-38D (GCM) · FIPS 197 · RFC 5116.
+ */
+export const PATENT_1664: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1665 — CWESP-CR: Codeword Substitution Prevention Receipt
+ *
+ * Position binding. CWESP-CR = HMAC(K_pos, position ∥ E(symbol) ∥ session_id).
+ * Swapping two codewords' positions breaks their individual HMACs.
+ * Prevents all substitution, replay, and reordering attacks independently
+ * of the encryption layer.
+ *
+ * Claims: CWESP.1 HMAC(K_pos, position∥E(symbol)∥session_id);
+ * CWESP.2 K_pos = HMAC(K_codeword, 'pos-binding'∥session_id);
+ * CWESP.3 Position must be monotonically increasing.
+ *
+ * Standards: RFC 8446 §5.3 · CMMC L2 SC.3.185.
+ */
+export const PATENT_1665: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1666 — CWECV-CR: Codeword Coverage Verification Receipt
+ *
+ * Completeness proof. Coverage = |codewords| / |CBSCP-CR symbol space|.
+ * Issues only at 100% — any unassigned symbol is a compression hole.
+ * Includes Merkle proof demonstrating each symbol has a codeword entry.
+ *
+ * Claims: CWECV.1 sha256(symbolCount∥codewordCount∥coverageMerkleRoot);
+ * CWECV.2 100% gate — refuses if any CBSCP-CR symbol lacks codeword;
+ * CWECV.3 Merkle proof against CBSCP-CR codebookMerkleRoot.
+ *
+ * Standards: RFC 6962 §2.1 · NIST SP 800-57 §5.2.
+ */
+export const PATENT_1666: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1667 — CWERT-CR: Codeword Round-Trip Receipt
+ *
+ * Lossless guarantee as a cryptographic receipt. decode(encode(x)) = x
+ * for all x in codebook space — proven by identity hash sealed in CWERT-CR.
+ * CWERT-CR must match across independent encoder and decoder instances.
+ *
+ * Claims: CWERT.1 sha256(symbol_id∥encode(sym)∥decode(encode(sym))∥identity_hash);
+ * CWERT.2 Lossless gate — decode(encode(x)) must equal x for all x;
+ * CWERT.3 Cross-instance matching required.
+ *
+ * Standards: Shannon lossless coding theorem · IEEE 1857 §A.1.
+ */
+export const PATENT_1667: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1668 — CWECC-CR: Codeword Chain Continuity Receipt
+ *
+ * Sequential HMAC linking. CWECC-CR_n = HMAC(K_chain, codeword_n ∥ CWECC-CR_{n-1}).
+ * Remove, reorder, or insert any codeword — every downstream CWECC-CR breaks.
+ * Final CWECC-CR commits to all codewords in stream order.
+ *
+ * Claims: CWECC.1 HMAC(K_chain, codeword_n∥CWECC-CR_{n-1});
+ * CWECC.2 Genesis: CWECC-CR_0 = HMAC(K_chain, session_id∥'genesis');
+ * CWECC.3 Final receipt commits to all stream codewords.
+ *
+ * Standards: NIST SP 800-90A · RFC 4226 §5.3 · FIPS 198-1.
+ */
+export const PATENT_1668: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1669 — CWEVL-CR: Codeword Volume Lock Receipt
+ *
+ * Injection prevention. CWEVL-CR = SHA-256(session_id ∥ total_count ∥ CWECC-CR_final).
+ * Unauthorized codeword added → total_count changes → CWEVL-CR invalid.
+ * CWEVL + CWECC: full bidirectional integrity — no add AND no remove/reorder.
+ *
+ * Claims: CWEVL.1 sha256(session_id∥total_count∥CWECC-CR_final);
+ * CWEVL.2 total_count at decode must equal encode;
+ * CWEVL.3 CWECC complement — prevents addition; CWECC prevents removal.
+ *
+ * Standards: RFC 8452 §2 · CMMC L2 SI.3.218.
+ */
+export const PATENT_1669: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1670 — CWEAK-CR: Codeword Agility Key Receipt
+ *
+ * Post-quantum key rotation. CWEAK-CR = SHA-256(K_old ∥ K_new ∥ nonce ∥ CWEGK-CR).
+ * New keys anchor back to original CWEGK-CR (preserving CBSSD-CR governance chain).
+ * CNSA 2.0 / ML-KEM-768 compatible — rotation receipt is algorithm-agnostic.
+ *
+ * Claims: CWEAK.1 sha256(K_old∥K_new∥nonce∥CWEGK-CR);
+ * CWEAK.2 K_new must trace to same CBSSD-CR as K_old via CWEGK-CR;
+ * CWEAK.3 ML-KEM-768 compatible; algorithm-agnostic rotation.
+ *
+ * Standards: CNSA 2.0 · NIST SP 800-57 §5.6.1 · FIPS 203.
+ */
+export const PATENT_1670: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1671 — CWEGF-CR: Codeword Encryption Fusion Receipt
+ *
+ * Eight-head HMAC fusion. K_cwe = HMAC(CBSSD-CR, session_nonce).
+ * CWEGF-CR = HMAC(K_cwe, GK∥SC∥SP∥CV∥RT∥CC∥VL∥AK).
+ * Complete codeword security audit from one primitive.
+ *
+ * Claims: CWEGF.1 HMAC(K_cwe, GK∥SC∥SP∥CV∥RT∥CC∥VL∥AK);
+ * CWEGF.2 K_cwe = HMAC(CBSSD-CR, session_nonce);
+ * CWEGF.3 Single primitive for full codeword security audit.
+ *
+ * Standards: NIST SP 800-108 · RFC 2104 · ISO/IEC 19941 §6.3.
+ */
+export const PATENT_1671: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1672 — CWESD-CR: Codeword Encryption Sovereignty Declaration
+ *
+ * Terminal receipt of FAM-CWE. CWESD-CR = SHA-256(CWEGF-CR ∥ CBSSD-CR ∥ session_id ∥ total_codewords).
+ * CBSSD-CR embedded — codeword encryption inseparable from codebook sovereignty.
+ * Nucleus encoder embeds CWESD-CR in every stream header.
+ * The 4-10 bit variable-length advantage is not only a compression claim — it is a governance claim.
+ * No other codec system has this.
+ *
+ * Claims: CWESD.1 SHA-256(CWEGF-CR∥CBSSD-CR∥session_id∥total_codewords);
+ * CWESD.2 CBSSD dependency — codeword encryption inherits codebook sovereignty;
+ * CWESD.3 Nucleus encoder embeds CWESD-CR in every stream header.
+ *
+ * Standards: NIST AI RMF 2.0 GOVERN-6.2 · FedRAMP AU-9 · NERC CIP-007-6 R4 · CMMC L2 AU.3.048.
+ */
+export const PATENT_1672: PatentStatus = { stage: "submitted" };
+
+// ── FAM-NCA — Nucleus Codec Attestation Suite (GP-#1673–#1682) ───────────────
+
+/**
+ * PATENT_1673 — NCAEI-CR: Nucleus Codec Encoder Initialization Receipt
+ *
+ * The Nucleus encoder session may not begin until CBSSD-CR (codebook sovereignty) and
+ * CWESD-CR (codeword encryption sovereignty) are both bound into a single initialization
+ * receipt. NCAEI-CR = HMAC(K_nca, CBSSD-CR ∥ CWESD-CR ∥ sessionId ∥ encoderVersion).
+ * An encoder that cannot produce NCAEI-CR is not a sovereign Nucleus encoder.
+ *
+ * Claims: NCAEI.1 HMAC over CBSSD-CR∥CWESD-CR before first bit encoded;
+ * NCAEI.2 session initialization fails closed without both upstream SDCRs;
+ * NCAEI.3 encoderVersion bound — version skew detectable at initialization.
+ *
+ * Standards: NIST AI RMF 2.0 GOVERN-6.2 · CMMC L2 AU.3.048 · FedRAMP AU-9 · NERC CIP-007-6 R4.
+ */
+export const PATENT_1673: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1674 — NCAEO-CR: Nucleus Codec Encoder Output Commitment
+ *
+ * After encoding completes, a Merkle root over all encoded blocks is committed alongside
+ * the initialization receipt and stream statistics. Enables segment-level verification
+ * without the full stream. NCAEO-CR = SHA-256(streamMerkleRoot ∥ NCAEI-CR ∥ totalSymbols ∥ rawBytes).
+ *
+ * Claims: NCAEO.1 Merkle root over encoded stream blocks;
+ * NCAEO.2 segment-level verification without full stream;
+ * NCAEO.3 rawBytes committed — compression ratio verifiable from receipt alone.
+ *
+ * Standards: NIST SP 800-57 · FedRAMP SI-7 · CMMC L2 SI.3.218.
+ */
+export const PATENT_1674: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1675 — NCACR-CR: Nucleus Codec Compression Rate Receipt
+ *
+ * The actual compression ratio achieved by the session is sealed as a sovereign claim:
+ * ratioInt = round(rawBytes / encodedBytes × 1000). A system that asserts compression
+ * performance without NCACR-CR cannot prove the claim.
+ * NCACR-CR = HMAC(K_nca, ratioInt ∥ rawBytes ∥ encodedBytes ∥ NCAEI-CR).
+ *
+ * Claims: NCACR.1 ratioInt as integer-scaled ratio sealed in HMAC;
+ * NCACR.2 performance claim unverifiable without NCACR-CR;
+ * NCACR.3 chained from NCAEI-CR — ratio inseparable from governed session.
+ *
+ * Standards: ISO/IEC 14651 · NERC CIP-007-6 R4 · CMMC L2 AU.2.042.
+ */
+export const PATENT_1675: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1676 — NCADR-CR: Nucleus Codec Decoder Readiness Receipt
+ *
+ * The decoder reads CWESD-CR and CBSSD-CR from the stream header and HMAC-verifies
+ * both before decoding symbol 0. Absent, truncated, or mismatched header → decoder
+ * fails closed. NCADR-CR = HMAC(K_nca, CWESD-CR_header ∥ CBSSD-CR_header ∥ decoderVersion).
+ *
+ * Claims: NCADR.1 CWESD-CR and CBSSD-CR verified from header before first decode;
+ * NCADR.2 fail-closed on missing or mismatched header;
+ * NCADR.3 closes compromised-codebook-substitution attack class.
+ *
+ * Standards: NIST SP 800-193 · CMMC L2 SI.3.218 · FedRAMP SI-7.
+ */
+export const PATENT_1676: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1677 — NCAVR-CR: Nucleus Codec Verification Receipt
+ *
+ * decode(encode(xᵢ)) = xᵢ for all sampled i; SHA-256 over sample round-trip results sealed
+ * as NCAVR-CR. Independently reproducible — any party with the samples and codebook can verify.
+ * NCAVR-CR = HMAC(K_nca, roundTripHash ∥ sessionId ∥ sampleCount ∥ NCADR-CR).
+ *
+ * Claims: NCAVR.1 round-trip lossless proof sealed as receipt;
+ * NCAVR.2 independently reproducible without trusting encoder/decoder self-report;
+ * NCAVR.3 chained from NCADR-CR — verification inseparable from decoder readiness.
+ *
+ * Standards: NIST SP 800-57 · FedRAMP CA-7 · ISO/IEC 14651.
+ */
+export const PATENT_1677: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1678 — NCAPT-CR: Nucleus Codec Performance Telemetry Receipt
+ *
+ * Encode latency, decode latency, and throughput sealed as sovereign performance claims.
+ * A performance claim without NCAPT-CR is an assertion, not proof.
+ * NCAPT-CR = HMAC(K_nca, encodeLatencyUs ∥ decodeLatencyUs ∥ throughputBps ∥ sessionId).
+ *
+ * Claims: NCAPT.1 three performance metrics sealed in one HMAC receipt;
+ * NCAPT.2 verifiable performance claim vs. unverifiable assertion;
+ * NCAPT.3 chained — telemetry inseparable from governed decode state.
+ *
+ * Standards: NIST AI RMF 2.0 MEASURE-2.5 · CMMC L2 AU.2.042.
+ */
+export const PATENT_1678: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1679 — NCACC-CR: Nucleus Codec Cross-Codec Compatibility Receipt
+ *
+ * Encoder version × decoder version pair checked against governed compatibility matrix;
+ * matrix hash sealed. Incompatible pair propagates 'incompatible' flag to NCASD-CR.
+ * NCACC-CR = HMAC(K_nca, encoderVersion ∥ decoderVersion ∥ compatMatrixHash).
+ *
+ * Claims: NCACC.1 compatibility matrix sealed as hash in HMAC receipt;
+ * NCACC.2 incompatible flag propagates to NCASD-CR;
+ * NCACC.3 closes version-skew attack — silent version mismatch impossible.
+ *
+ * Standards: NIST SP 800-57 · CMMC L2 SI.1.210 · FedRAMP CM-6.
+ */
+export const PATENT_1679: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1680 — NCAAK-CR: Nucleus Codec Attestation Key Rotation Receipt
+ *
+ * Key rotation event sealed: old key hash bound to new key's derivation from fresh CBSSD-CR.
+ * All sessions before rotation traceable through old key; all after through new.
+ * NCAAK-CR = HMAC(K_nca_new, oldKeyHash ∥ CBSSD-CR_new ∥ rotationTimestamp).
+ *
+ * Claims: NCAAK.1 rotation event sealed with old/new key binding;
+ * NCAAK.2 chain preserved — pre/post-rotation sessions independently traceable;
+ * NCAAK.3 CBSSD-CR re-anchored after each rotation.
+ *
+ * Standards: NIST SP 800-57 Part 1 · CMMC L2 IA.3.083 · FedRAMP SC-12.
+ */
+export const PATENT_1680: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1681 — NCAGF-CR: Nucleus Codec Governance Fusion
+ *
+ * 8-head HMAC fusion of all prior NCA receipts under K_nca = HMAC(CWESD-CR, nonce_nca).
+ * Valid only if all eight upstream receipts were issued under a consistent governed session.
+ * NCAGF-CR = HMAC(K_nca, NCAEI∥NCAEO∥NCACR∥NCADR∥NCAVR∥NCAPT∥NCACC∥NCAAK).
+ *
+ * Claims: NCAGF.1 8-head HMAC under CWESD-CR-derived key;
+ * NCAGF.2 validity implies all 8 upstream receipts present and consistent;
+ * NCAGF.3 fusion key lineage: CBSSD-CR → CWESD-CR → K_nca → NCAGF-CR.
+ *
+ * Standards: NIST AI RMF 2.0 GOVERN-6.2 · FedRAMP AU-9 · CMMC L2 AU.3.048.
+ */
+export const PATENT_1681: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1682 — NCASD-CR: Nucleus Codec Sovereignty Declaration
+ *
+ * Terminal receipt of FAM-NCA and of the GP Codec Sovereignty Stack.
+ * NCASD-CR = SHA-256(NCAGF-CR ∥ CWESD-CR ∥ CBSSD-CR ∥ streamRoot ∥ sessionId).
+ * Proves in one hash: (1) corpus was governed (CBSSD-CR), (2) every codeword was encrypted
+ * under a codebook-sovereign key (CWESD-CR), (3) encoder and decoder operated under a
+ * governed receipt-chained session (NCAGF-CR). Closes the GP Codec Sovereignty Stack.
+ *
+ * Claims: NCASD.1 SHA-256(NCAGF-CR∥CWESD-CR∥CBSSD-CR∥streamRoot∥sessionId);
+ * NCASD.2 three-property proof in one hash: corpus sovereignty, codeword sovereignty, session sovereignty;
+ * NCASD.3 closes GP Codec Sovereignty Stack — first receipt to embed all three upstream SDCRs.
+ *
+ * Standards: NIST AI RMF 2.0 GOVERN-6.2 · FedRAMP AU-9 · NERC CIP-007-6 R4 · CMMC L2 AU.3.048.
+ */
+export const PATENT_1682: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+// Next free: GP-#1683

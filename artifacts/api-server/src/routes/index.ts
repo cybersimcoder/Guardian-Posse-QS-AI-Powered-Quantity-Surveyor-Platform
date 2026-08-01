@@ -665,9 +665,13 @@ router.use(hnsRouter);
 import spnRouter from "./spn.js";
 import airRouter from "./air.js";
 import cbsRouter from "./cbs.js";
+import cweRouter from "./cwe.js";
+import ncaRouter from "./nca.js";
 router.use("/spn", spnRouter);
 router.use("/air", airRouter);
 router.use("/cbs", cbsRouter);
+router.use("/cwe", cweRouter);
+router.use("/nca", ncaRouter);
 
 router.use(protectedRouter);
 

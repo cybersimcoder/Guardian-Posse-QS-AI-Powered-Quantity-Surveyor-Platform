@@ -475,7 +475,7 @@ export function PiGovernanceModal({ open, onClose }: Props) {
                   <Shield className="w-4 h-4" />
                   SpiderClaw™ V2
                 </a>
-                <a href="/guardianposse-grid/atombeam-testbed" className="inline-flex items-center gap-2 px-4 py-2.5 bg-violet-400/10 border border-violet-400/30 text-violet-400 font-bold rounded-lg hover:bg-violet-400/20 transition-all font-mono text-xs uppercase tracking-widest">
+                <a href="/guardianposse-grid/nucleus-testbed" className="inline-flex items-center gap-2 px-4 py-2.5 bg-violet-400/10 border border-violet-400/30 text-violet-400 font-bold rounded-lg hover:bg-violet-400/20 transition-all font-mono text-xs uppercase tracking-widest">
                   <Server className="w-4 h-4" />
                   Nucleus Testbed
                 </a>

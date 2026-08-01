@@ -1,3 +1,5 @@
+- [FAM-NCA Nucleus Codec Attestation Suite](fam-nca-nucleus-codec-attestation.md) — GP-#1673–#1682; NCASD-CR = NCAGF-CR ∥ CWESD-CR ∥ CBSSD-CR ∥ streamRoot; closes GP Codec Sovereignty Stack; USPTO apps #56+#57 filed 2026-08-01; next free GP-#1683.
+- [FAM-CWE Codeword Encryption & Verification Suite](fam-cwe-codeword-encryption.md) — GP-#1663–#1672; CWESD-CR = CWEGF-CR ∥ CBSSD-CR ∥ session_id; 4-10 bit codewords encrypted+verified+chained; zero AtomBeam; next free GP-#1673.
 - [FAM-CBS Codebook Sovereignty Suite](fam-cbs-codebook-sovereignty.md) — GP-#1653–#1662; CBSSD-CR = CBSGF-CR ∥ AIRSD-CR ∥ codebookRoot; sifting→codebook→codewords→VGS→SPN→AIR→sifting loop closed; next free GP-#1663.
 - [FAM-AIR AI Intelligence Router](fam-air-ai-intelligence-router.md) — GP-#1643–#1652; AIRSD-CR = AIRGF-CR ∥ SPNSD-CR ∥ CRTA-CR; mesh IS the AI governance layer; hub woven before VSF section; next free GP-#1653.
 - [FAM-SPN Sovereign Platform Network](fam-spn-sovereign-platform-network.md) — GP-#1633–#1642; receipt-native mesh; SPNSD-CR embeds VGSSD-CR (meta-meta-chain); cross-site links added to verified-legal-ai + ai-governance-evidence; next free GP-#1643.

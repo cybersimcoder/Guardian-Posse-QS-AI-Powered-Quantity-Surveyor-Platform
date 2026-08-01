@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings,
   ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail,
-  BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Sparkles,
+  BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Sparkles, Key,
   Atom, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2,
   Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database,
   ExternalLink, Wind, Sigma, Droplets, CalendarClock, Gauge, Thermometer,
@@ -405,6 +405,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Sovereign Platform Network", path: "/sovereign-platform-network", icon: Network },
         { name: "AI Intelligence Router",     path: "/sovereign-ai-router",       icon: Brain },
         { name: "Codebook Sovereignty Suite", path: "/codebook-sovereignty",      icon: BookOpen },
+        { name: "Codeword Encryption Suite",  path: "/codeword-encryption",       icon: Key },
+        { name: "Nucleus Codec Attestation",  path: "/nucleus-codec-attestation", icon: Cpu },
         { name: "SSC Access Inbox",          path: "/ssc-access-admin",           icon: Inbox },
         { name: "Quadradisic Compute",       path: "/quadradisic-compute",        icon: Cpu },
         { name: "GP Friends™",               path: "/gp-friends",                 icon: Heart },

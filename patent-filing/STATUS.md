@@ -17,6 +17,8 @@ point the live sites will lawfully display **"Patent Pending"**.
 **#29–#33 and #44–#54 are at stage `preparing` — not yet filed.**
 
 | # | Invention | Stage | Type | App. No. | Filing date | Notes |
+| 56 | Sovereign Codebook Sifting Chain (FAM-CBS) | preparing | non-provisional | — | 2026-08-01 | Live: /cbs/sift; PATENT_1653–1662; packet at `applications/56-*.md` |
+| 57 | Codeword Encryption & Session Verification Suite (FAM-CWE) | preparing | non-provisional | — | 2026-08-01 | Live: /cwe/encrypt-session; PATENT_1663–1672; packet at `applications/57-*.md` |
 |---|-----------|-------|------|----------|-------------|-------|
 | 01 | CRTA — Codeword Round-Trip Attestation (+Chain Binding addendum) | submitted | non-provisional | — | 2026-07-07 | Live: checkCodewordRoundtrip() in verigate-edge; NeurPac C2 + every VeriGate payload |
 | 02 | VeriGate edge attestation + Trust Score | submitted | non-provisional | — | 2026-07-07 | Live: verifyPayload() + computeVts(); runs on every payload in atombeam-grid demo |
@@ -110,6 +112,33 @@ Files to update when USPTO filing receipts arrive:
 - AtomBeam VeriGate (#01/#02/#05/#06/#28): `artifacts/atombeam-grid/src/lib/patent.ts`
 - Talent Scout (#03/#27): `artifacts/kojie-talent-scout/src/lib/patent.ts`
 - Verified Legal AI (#04, #07, #08, #09, #11, #12, #13): `artifacts/verified-legal-ai/src/lib/patent.ts`
+
+---
+
+---
+
+## New filings: #56–#57 (2026-08-01)
+
+Two new inventions forming the GP Codec Sovereignty Chain. Both backed by live production
+implementations in this monorepo as of 2026-08-01.
+
+| # | Invention | Stage | Notes |
+|---|-----------|-------|-------|
+| 56 | Sovereign Codebook Sifting Chain (FAM-CBS) — ten-receipt cryptographic sifting pipeline from raw corpus through CBSSD-CR; AIRSD-CR embedded as AI-router provenance in genesis anchor | preparing | Live: POST /cbs/sift, GET /cbs/registry; `SovereignCodebookSuite.tsx`; PATENT_1653–1662 |
+| 57 | Codeword Encryption & Session Verification Suite (FAM-CWE) — ten-receipt chain encrypting every 4–10 bit GP codeword under a codebook-sovereign session key; CWESD-CR in stream header | preparing | Live: POST /cwe/encrypt-session, GET /cwe/sessions; `SovereignCodewordEncryption.tsx`; PATENT_1663–1672 |
+
+Application packets at `applications/56-*.md` and `applications/57-*.md`. Drawing PDFs to be drafted
+and uploaded with the DOCX spec via USPTO Patent Center. Inventor: James Michael Collins.
+Assignee: Guardian Posse, LLC.
+
+---
+
+## In-preparation: GP-#1673–#1682 (FAM-NCA)
+
+Nucleus Codec Attestation Suite — ten receipts attesting Nucleus encoder and decoder sessions.
+NCASD-CR = SHA-256(NCAGF-CR ∥ CWESD-CR ∥ CBSSD-CR ∥ streamRoot ∥ sessionId). Closes the GP
+Codec Sovereignty Stack. Live: POST /nca/attest-session; `SovereignNucleusCodecAttestation.tsx`;
+PATENT_1673–1682. Filing packet to be prepared as application #58.
 
 ---
 

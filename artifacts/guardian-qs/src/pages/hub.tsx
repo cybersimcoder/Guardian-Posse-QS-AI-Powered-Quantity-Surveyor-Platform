@@ -18,7 +18,7 @@ import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
   ArrowUpRight, Lock, Bot, PenLine, Users, TrendingUp, Sigma, ChevronDown,
-  ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
+  ShieldCheck, FileKey2, Key, Layers, GitMerge, Cpu, Globe,
   X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive, FileUp,
   GraduationCap, BookOpen, Server, ExternalLink, Database, BrainCircuit,
   Building2, WifiOff, Satellite, Navigation, Heart, Signal, TrendingDown,
@@ -1712,9 +1712,9 @@ export default function Hub() {
           {/* ── VGS + SPN chain progression callout ── */}
           <motion.div {...reveal} className="max-w-4xl mx-auto mb-16">
             <div className="rounded-2xl border border-white/8 overflow-hidden">
-              <div className="grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/8">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-white/8 rounded-xl overflow-hidden">
                 <a href="/verigate-sovereign-bridge"
-                  className="flex items-start gap-4 p-5 hover:bg-white/3 transition-colors group">
+                  className="flex items-start gap-4 p-5 bg-background hover:bg-white/5 transition-colors group">
                   <div className="p-2.5 rounded-xl shrink-0" style={{ background: "#22c55e10", border: "1px solid #22c55e25" }}>
                     <GitMerge className="h-5 w-5" style={{ color: "#22c55e" }} />
                   </div>
@@ -1732,7 +1732,7 @@ export default function Hub() {
                   </div>
                 </a>
                 <a href="/sovereign-platform-network"
-                  className="flex items-start gap-4 p-5 hover:bg-white/3 transition-colors group">
+                  className="flex items-start gap-4 p-5 bg-background hover:bg-white/5 transition-colors group">
                   <div className="p-2.5 rounded-xl shrink-0" style={{ background: "#10b98110", border: "1px solid #10b98125" }}>
                     <Network className="h-5 w-5" style={{ color: "#10b981" }} />
                   </div>
@@ -1750,7 +1750,7 @@ export default function Hub() {
                   </div>
                 </a>
                 <a href="/codebook-sovereignty"
-                  className="flex items-start gap-4 p-5 hover:bg-white/3 transition-colors group">
+                  className="flex items-start gap-4 p-5 bg-background hover:bg-white/5 transition-colors group">
                   <div className="p-2.5 rounded-xl shrink-0" style={{ background: "#f59e0b10", border: "1px solid #f59e0b25" }}>
                     <BookOpen className="h-5 w-5" style={{ color: "#f59e0b" }} />
                   </div>
@@ -1767,7 +1767,80 @@ export default function Hub() {
                     </p>
                   </div>
                 </a>
+                <a href="/codeword-encryption"
+                  className="flex items-start gap-4 p-5 bg-background hover:bg-white/5 transition-colors group">
+                  <div className="p-2.5 rounded-xl shrink-0" style={{ background: "#7c3aed10", border: "1px solid #7c3aed25" }}>
+                    <Key className="h-5 w-5" style={{ color: "#7c3aed" }} />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: "#7c3aed60" }}>
+                      FAM-CWE · CWESD-CR
+                    </p>
+                    <p className="text-sm font-bold text-slate-200 group-hover:text-white transition-colors mb-1">
+                      Codeword Encryption Suite
+                    </p>
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      Every 4–10 bit codeword encrypted, position-bound, and chained. CWESD-CR
+                      seals the stream — no injection, no substitution, no silent replacement.
+                    </p>
+                  </div>
+                </a>
               </div>
+            </div>
+          </motion.div>
+
+          {/* ══ Codec Sovereignty Pipeline Model ══ */}
+          <motion.div {...reveal} className="max-w-5xl mx-auto mb-16 px-2">
+            <div className="text-center mb-6">
+              <p className="text-[10px] font-mono uppercase tracking-widest text-amber-400/50 mb-1">GP Codec Sovereignty Stack — complete</p>
+              <h3 className="text-lg font-bold text-slate-300">Raw corpus → codebook (CBS) → encrypted codewords (CWE) → attested session (NCA) → Sovereign Stream</h3>
+              <p className="text-xs text-slate-600 mt-1">Every arrow is a GP receipt. Zero trust. Zero external dependency. Unduplicatable.</p>
+            </div>
+            <div className="overflow-x-auto pb-2">
+              <div className="flex items-center gap-1 min-w-max mx-auto text-[10px] font-mono">
+                {[
+                  { label: "Raw\nCorpus",    color: "#64748b", gp: "" },
+                  { label: "CBSDI",         color: "#f59e0b", gp: "#1653" },
+                  { label: "CBSFT",         color: "#f97316", gp: "#1654" },
+                  { label: "CBSCS",         color: "#ef4444", gp: "#1655" },
+                  { label: "CBSEC",         color: "#dc2626", gp: "#1656" },
+                  { label: "CBSVA",         color: "#b91c1c", gp: "#1657" },
+                  { label: "CBSCP",         color: "#9f1239", gp: "#1658" },
+                  { label: "CBSSD\n◀ genesis", color: "#4c1d95", gp: "#1662", bold: true },
+                  { label: "4-10 bit\nΩ codewords", color: "#7c3aed", gp: "", bold: true },
+                  { label: "CWEGK",         color: "#7c3aed", gp: "#1663" },
+                  { label: "CWESC",         color: "#6d28d9", gp: "#1664" },
+                  { label: "CWESP",         color: "#5b21b6", gp: "#1665" },
+                  { label: "CWECV",         color: "#4c1d95", gp: "#1666" },
+                  { label: "CWERT",         color: "#3b0764", gp: "#1667" },
+                  { label: "CWECC",         color: "#312e81", gp: "#1668" },
+                  { label: "CWEVL",         color: "#312e81", gp: "#1669" },
+                  { label: "CWESD\n◀ seal",  color: "#6366f1", gp: "#1672", bold: true },
+                  { label: "NCAEI",         color: "#06b6d4", gp: "#1673" },
+                  { label: "NCADR",         color: "#0891b2", gp: "#1676" },
+                  { label: "NCAVR",         color: "#0e7490", gp: "#1677" },
+                  { label: "NCAEO",         color: "#155e75", gp: "#1674" },
+                  { label: "NCASD\n◀ stack", color: "#67e8f9", gp: "#1682", bold: true },
+                  { label: "Sovereign\nStream", color: "#22c55e", gp: "", bold: true },
+                ].map((step, i, arr) => (
+                  <div key={step.label} className="flex items-center gap-1">
+                    <div className="flex flex-col items-center gap-0.5 px-2 py-2 rounded-lg"
+                      style={{ background: `${step.color}10`, border: `1px solid ${step.color}30`, minWidth: "54px" }}>
+                      <span className="font-bold text-center leading-tight whitespace-pre-wrap text-[9px]"
+                        style={{ color: step.color }}>{step.label}</span>
+                      {step.gp && <span className="text-[8px] text-slate-600">{step.gp}</span>}
+                    </div>
+                    {i < arr.length - 1 && (
+                      <span className="text-slate-700 text-[10px]">→</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center justify-center gap-6 mt-4 flex-wrap">
+              <a href="/codebook-sovereignty" className="text-[10px] font-mono text-amber-400/70 hover:text-amber-400 transition-colors">→ FAM-CBS (CBSDI–CBSSD)</a>
+              <a href="/codeword-encryption" className="text-[10px] font-mono text-violet-400/70 hover:text-violet-400 transition-colors">→ FAM-CWE (CWEGK–CWESD)</a>
+              <a href="/nucleus-codec-attestation" className="text-[10px] font-mono text-cyan-400/70 hover:text-cyan-400 transition-colors">→ FAM-NCA (NCAEI–NCASD)</a>
             </div>
           </motion.div>
 

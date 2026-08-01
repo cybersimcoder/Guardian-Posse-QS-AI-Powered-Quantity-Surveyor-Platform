@@ -476,4 +476,11 @@ router.get("/wlg/change-order-status", requireAuth, async (req: Request, res: Re
       WHERE partner_email = ${email}
       ORDER BY created_at DESC LIMIT 50
     `);
+    res.json({ ok: true, orders: rows.rows ?? [] });
+  } catch (e) {
+    console.error("[wlg] change-order-status:", e);
+    res.status(500).json({ ok: false, error: "Internal error" });
+  }
+});
+
 export default router;
