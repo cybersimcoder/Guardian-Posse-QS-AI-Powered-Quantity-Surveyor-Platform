@@ -1,0 +1,554 @@
+/**
+ * GlobalNav — full top navigation replacing both TopNav and Sidebar.
+ *
+ * Layout:  [GP logo]  [nav dropdowns…]  flex-1  [user controls]
+ * Dropdowns use fixed-position panels anchored below each trigger button,
+ * so they always render above the VerificationBar.
+ * No calculator entries — those live at /calc/* via CalcPinButton.
+ */
+
+import { useState, useRef, useEffect } from "react";
+import { Link, useLocation } from "wouter";
+import { cn } from "@/lib/utils";
+import {
+  LayoutDashboard, ChevronDown, CalendarCheck, Brain, Briefcase,
+  Hammer, Cpu, Download, FileText, CalendarDays, NotebookPen,
+  ShieldCheck, ShieldAlert, Radio, Zap, Package, Activity,
+  Shield, Database, Lock, Network, BookOpen, Key, GitMerge,
+  Layers, Globe, BatteryCharging, Monitor, Siren, Landmark,
+  Home, Heart, RefreshCw, Crosshair, Star, FlaskConical,
+  Sparkles, Scale, Settings, Inbox, Users, LogOut, CreditCard,
+  UserCircle2, Menu, X, ArrowRight, Radiation, Navigation,
+  EyeOff, Signal, FileCheck2, ClipboardList, AlertTriangle,
+  Building2, Code2, ArrowRightLeft, Hash, Swords,
+} from "lucide-react";
+import { useAuth } from "@/lib/authContext";
+import { isAdminEmail } from "@workspace/admin-emails";
+import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
+
+interface NavItem  { name: string; path: string; icon: React.ElementType }
+interface NavGroup { label: string; items: NavItem[] }
+interface DropdownMenuDef {
+  key: string;
+  label: string;
+  icon?: React.ElementType;
+  groups: NavGroup[];
+  twoCol?: boolean;
+}
+
+// ── Menu definitions ─────────────────────────────────────────────────────────
+
+const SCHEDULES_MENU: DropdownMenuDef = {
+  key: "schedules",
+  label: "Schedules",
+  icon: CalendarCheck,
+  groups: [
+    {
+      label: "Intelligence",
+      items: [
+        { name: "Upload Schedule",         path: "/schedule-snapshot",  icon: CalendarCheck },
+        { name: "Program Dashboard",       path: "/program",            icon: Briefcase },
+        { name: "Site Intelligence Brief", path: "/site-intelligence",  icon: Brain },
+        { name: "Reg Assist",              path: "/reg-assist",         icon: FileText },
+        { name: "ADAMS Search",            path: "/adams-search",       icon: Database },
+        { name: "Knowledge Graph",         path: "/knowledge-graph",    icon: Network },
+      ],
+    },
+  ],
+};
+
+const PLATFORM_MENU: DropdownMenuDef = {
+  key: "platform",
+  label: "Platform",
+  icon: Sparkles,
+  groups: [
+    {
+      label: "Tools",
+      items: [
+        { name: "How It Works",         path: "/intelligence",   icon: Sparkles },
+        { name: "Field Mode",           path: "/field-mode",     icon: Hammer },
+        { name: "AI Console (Spark)",   path: "/ai-console",     icon: Cpu },
+        { name: "Download for Windows", path: "/downloads",      icon: Download },
+        { name: "System Reports",       path: "/reports",        icon: FileText },
+        { name: "Project Calendar",     path: "/calendar",       icon: CalendarDays },
+        { name: "Command Log",          path: "/command-log",    icon: NotebookPen },
+      ],
+    },
+    {
+      label: "Community",
+      items: [
+        { name: "About GP",             path: "/about",          icon: Globe },
+        { name: "Team",                 path: "/team",           icon: Users },
+        { name: "Family",               path: "/family",         icon: Heart },
+        { name: "Blogs",                path: "/blogs",          icon: FileText },
+        { name: "Careers",              path: "/careers",        icon: Briefcase },
+      ],
+    },
+  ],
+};
+
+const SPIDERCLAW_MENU: DropdownMenuDef = {
+  key: "spiderclaw",
+  label: "SpiderClaw",
+  icon: Shield,
+  groups: [
+    {
+      label: "Local AI",
+      items: [
+        { name: "SpiderClaw V2",          path: "/spiderclaw-v2",                icon: Shield },
+        { name: "Agent Hub",              path: "/spiderclaw-agent-hub",         icon: Brain },
+        { name: "Compliance Portal",      path: "/spiderclaw-compliance-portal", icon: ShieldCheck },
+        { name: "Compliance Repo",        path: "/spiderclaw-compliance-repo",   icon: FileCheck2 },
+        { name: "CMMC Coach",             path: "/spiderclaw-cmmc-coach",        icon: ShieldAlert },
+        { name: "CMMC L2 Hub",            path: "/spiderclaw-cmmc-l2",           icon: ShieldCheck },
+        { name: "Skill Packs",            path: "/spiderclaw-skill-packs",       icon: Package },
+      ],
+    },
+    {
+      label: "Pi Deployment",
+      items: [
+        { name: "Pi Deploy Center",       path: "/spiderclaw-pi-deploy",         icon: Cpu },
+        { name: "Offline Ops",            path: "/spiderclaw-offline-ops",       icon: EyeOff },
+        { name: "Pi Telemetry Mesh",      path: "/pi-telemetry",                 icon: Signal },
+        { name: "Pi ROI Calculator",      path: "/pi-roi-calculator",            icon: Activity },
+      ],
+    },
+  ],
+};
+
+const CYBERSEC_MENU: DropdownMenuDef = {
+  key: "cybersec",
+  label: "Cybersecurity",
+  icon: ShieldCheck,
+  groups: [
+    {
+      label: "Evidence & Compliance",
+      items: [
+        { name: "CISA KEV Catalog",       path: "/kev-catalog",                   icon: Radio },
+        { name: "Evidence Relay",         path: "/evidence-relay",                icon: ArrowRightLeft },
+        { name: "Evidence Collection",    path: "/evidence-collection-center",    icon: ClipboardList },
+        { name: "Evidence Packages",      path: "/evidence-packages",             icon: Package },
+        { name: "CMMC L2 Evidence Hub",   path: "/cmmc-evidence",                 icon: ShieldCheck },
+        { name: "CMMC Posture Monitor",   path: "/cmmc-monitor",                  icon: Activity },
+        { name: "AI Risk Register",       path: "/ai-risk-register",              icon: AlertTriangle },
+        { name: "SIEM Receipt Bridge",    path: "/siem-bridge",                   icon: Zap },
+        { name: "ARC Certification",      path: "/arc-certification",             icon: FileCheck2 },
+        { name: "Cross-Platform SDK",     path: "/sdk-console",                   icon: Package },
+      ],
+    },
+  ],
+};
+
+const SOVEREIGNTY_MENU: DropdownMenuDef = {
+  key: "sovereignty",
+  label: "Sovereignty",
+  icon: Lock,
+  twoCol: true,
+  groups: [
+    {
+      label: "Codec Stack",
+      items: [
+        { name: "Codebook Sovereignty",       path: "/codebook-sovereignty",        icon: BookOpen },
+        { name: "Codeword Encryption",        path: "/codeword-encryption",         icon: Key },
+        { name: "Nucleus Codec Attestation",  path: "/nucleus-codec-attestation",   icon: Cpu },
+        { name: "VeriGate Sovereign Bridge",  path: "/verigate-sovereign-bridge",   icon: GitMerge },
+        { name: "Sovereign Platform Network", path: "/sovereign-platform-network",  icon: Network },
+        { name: "AI Intelligence Router",     path: "/sovereign-ai-router",         icon: Brain },
+      ],
+    },
+    {
+      label: "Infrastructure",
+      items: [
+        { name: "Home Network Sovereignty",   path: "/home-network-sovereignty",    icon: Home },
+        { name: "Quadradisic Compute",        path: "/quadradisic-compute",         icon: Cpu },
+        { name: "Grid Sovereignty Chain",     path: "/grid-sovereignty",            icon: BatteryCharging },
+        { name: "AI Transparency Chain",      path: "/ai-transparency",             icon: Brain },
+        { name: "Workstation Mesh",           path: "/workstation-mesh",            icon: Monitor },
+        { name: "Financial Infrastructure",   path: "/financial-infrastructure",    icon: Landmark },
+      ],
+    },
+    {
+      label: "Comms & Legal",
+      items: [
+        { name: "Sovereign Messenger",        path: "/sovereign-messenger-service", icon: Lock },
+        { name: "MINT Networking",            path: "/mint-networking",             icon: Network },
+        { name: "Emergency Management",       path: "/emergency-management",        icon: Siren },
+        { name: "Sovereign Visibility",       path: "/sovereign-visibility",        icon: EyeOff },
+        { name: "Drone Command Hub",          path: "/drone-command",              icon: Navigation },
+        { name: "VCG Trade Governance",       path: "/vcg-trade-governance",        icon: Swords },
+      ],
+    },
+    {
+      label: "Medical",
+      items: [
+        { name: "Medical Breakthroughs",      path: "/medical-breakthroughs",       icon: Heart },
+        { name: "CIED Chain",                 path: "/cied-chain",                  icon: Activity },
+        { name: "CGM Chain",                  path: "/cgm-chain",                   icon: Activity },
+        { name: "BCI Chain",                  path: "/bci-chain",                   icon: Brain },
+        { name: "EHR Chain",                  path: "/ehr-chain",                   icon: FileCheck2 },
+        { name: "Rx Chain",                   path: "/rx-chain",                    icon: FlaskConical },
+      ],
+    },
+  ],
+};
+
+const COMMAND_MENU: DropdownMenuDef = {
+  key: "command",
+  label: "⌘ Command",
+  icon: Crosshair,
+  groups: [
+    {
+      label: "Operations",
+      items: [
+        { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
+        { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
+        { name: "Gov Agent Chain",        path: "/gov-agent-chain",            icon: Brain },
+        { name: "AI Governer",            path: "/ai-governer",                icon: Cpu },
+        { name: "CTF Alignment",          path: "/ctf-alignment",              icon: Shield },
+        { name: "Automations",            path: "/automations",                icon: Zap },
+      ],
+    },
+    {
+      label: "Fleet & White Label",
+      items: [
+        { name: "GP Friends™",            path: "/gp-friends",                 icon: Heart },
+        { name: "WL Governance",          path: "/white-label-governance",     icon: GitMerge },
+        { name: "Fleet Updates",          path: "/white-label-updates",        icon: RefreshCw },
+        { name: "Sovereign Composer",     path: "/sovereign-composer",         icon: Layers },
+        { name: "Site Composer",          path: "/sovereign-site-composer",    icon: Building2 },
+        { name: "SSC Access Inbox",       path: "/ssc-access-admin",           icon: Inbox },
+      ],
+    },
+    {
+      label: "IP & Audit",
+      items: [
+        { name: "CRM Patent Chain",       path: "/crm-patent-chain",           icon: FileText },
+        { name: "PCM Friend Chain",       path: "/pcm-friend-chain",           icon: Heart },
+        { name: "Admin Panel",            path: "/admin",                      icon: Lock },
+        { name: "Settings",              path: "/settings",                   icon: Settings },
+        { name: "Legal & Compliance",    path: "/legal",                      icon: Scale },
+      ],
+    },
+  ],
+};
+
+// ── Dropdown anchor ───────────────────────────────────────────────────────────
+
+interface Anchor { top: number; left: number; width: number }
+
+export function GlobalNav() {
+  const [location] = useLocation();
+  const { userEmail, signOut, openBillingPortal } = useAuth();
+  const isAdmin = isAdminEmail(userEmail ?? "");
+
+  const [open, setOpen]     = useState<string | null>(null);
+  const [anchor, setAnchor] = useState<Anchor | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handler(e: MouseEvent) {
+      const target = e.target as Node;
+      if (navRef.current && !navRef.current.contains(target)) {
+        setOpen(null); setAnchor(null);
+      }
+    }
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  // Close on route change
+  useEffect(() => {
+    setOpen(null); setAnchor(null); setMobileOpen(false);
+  }, [location]);
+
+  // Close on resize
+  useEffect(() => {
+    function handler() { setOpen(null); setAnchor(null); }
+    window.addEventListener("resize", handler, { passive: true });
+    return () => window.removeEventListener("resize", handler);
+  }, []);
+
+  function toggleMenu(key: string, e: React.MouseEvent<HTMLButtonElement>) {
+    if (open === key) { setOpen(null); setAnchor(null); return; }
+    const rect = e.currentTarget.getBoundingClientRect();
+    setAnchor({ top: rect.bottom + 2, left: rect.left, width: rect.width });
+    setOpen(key);
+  }
+
+  const menus: DropdownMenuDef[] = [
+    SCHEDULES_MENU,
+    PLATFORM_MENU,
+    ...(isAdmin ? [SPIDERCLAW_MENU, CYBERSEC_MENU, SOVEREIGNTY_MENU, COMMAND_MENU] : []),
+  ];
+
+  const isActiveMenu = (menu: DropdownMenuDef) =>
+    menu.groups.some(g => g.items.some(i => location === i.path || location.startsWith(i.path + "/")));
+
+  return (
+    <>
+      {/* ── Nav bar ─────────────────────────────────────────────────────────── */}
+      <nav
+        ref={navRef}
+        className="sticky top-0 z-40 flex items-center h-14 px-4 bg-[#050c10] border-b border-cyan-500/20 shrink-0 overflow-hidden"
+      >
+        {/* Subtle PCM background on nav bar */}
+        <div className="absolute inset-0 pointer-events-none opacity-[0.07]">
+          <PcmCellGrid />
+        </div>
+
+        {/* ── Logo ── */}
+        <a
+          href="https://guardianposse.com"
+          className="relative flex items-center gap-2.5 mr-6 shrink-0 hover:opacity-85 transition-opacity"
+          aria-label="Guardian Posse hub"
+        >
+          <img
+            src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+            alt="Guardian Posse"
+            className="w-8 h-8 object-contain"
+          />
+          <div className="flex-col hidden sm:flex leading-tight">
+            <span className="font-display font-black text-sm tracking-wider leading-none">
+              <span className="text-primary">GUARDIAN</span>
+              <span className="text-white"> POSSE™</span>
+            </span>
+            <span className="text-[8px] font-mono tracking-widest uppercase" style={{ color: "#F2A900" }}>
+              gpcybersecurity.com
+            </span>
+          </div>
+        </a>
+
+        {/* ── Desktop nav items ─────────────────────────────────────────────── */}
+        <div className="relative hidden md:flex items-center gap-0.5 flex-1 min-w-0">
+
+          {/* All Projects — direct link */}
+          <Link
+            href="/dashboard"
+            className={cn(
+              "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all shrink-0",
+              location === "/dashboard"
+                ? "text-primary bg-primary/15"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+            )}
+          >
+            <LayoutDashboard className="w-3.5 h-3.5" />
+            <span>Projects</span>
+          </Link>
+
+          {/* Dropdown menus */}
+          {menus.map(menu => {
+            const isActive = isActiveMenu(menu);
+            const isOpen   = open === menu.key;
+            const Icon     = menu.icon;
+            return (
+              <div key={menu.key} className="shrink-0">
+                <button
+                  onClick={(e) => toggleMenu(menu.key, e)}
+                  className={cn(
+                    "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all select-none",
+                    isActive || isOpen
+                      ? "text-primary bg-primary/15"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  )}
+                >
+                  {Icon && <Icon className="w-3.5 h-3.5 shrink-0" />}
+                  <span>{menu.label}</span>
+                  <ChevronDown className={cn("w-3 h-3 transition-transform duration-150", isOpen && "rotate-180")} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* ── Right: user controls ─────────────────────────────────────────── */}
+        <div className="relative hidden md:flex items-center gap-2 ml-2 shrink-0">
+          {userEmail && (
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/50 bg-background/60 text-xs text-foreground/80 font-mono max-w-[160px] truncate">
+              <UserCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+              <span className="truncate">{userEmail}</span>
+            </div>
+          )}
+          {openBillingPortal && (
+            <button
+              onClick={openBillingPortal}
+              title="Manage billing"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-white hover:border-primary/30 transition-all"
+            >
+              <CreditCard className="w-3.5 h-3.5" />
+            </button>
+          )}
+          {signOut && (
+            <button
+              onClick={signOut}
+              title="Sign out"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-primary hover:border-primary/30 transition-all"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
+          )}
+          <div className="flex items-center gap-1.5 pl-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest hidden lg:block">Live</span>
+          </div>
+        </div>
+
+        {/* ── Mobile hamburger ─────────────────────────────────────────────── */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen(v => !v)}
+          className="md:hidden relative ml-auto p-2 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground transition-colors"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+        >
+          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </nav>
+
+      {/* ── Desktop dropdown panels (fixed, above VerificationBar) ─────────── */}
+      {open && anchor && (() => {
+        const menu = menus.find(m => m.key === open);
+        if (!menu) return null;
+        const isTwoCol = menu.twoCol;
+        // Compute total item count to decide panel width
+        const totalItems = menu.groups.reduce((s, g) => s + g.items.length, 0);
+        const panelWidth = isTwoCol ? 580 : Math.min(280, Math.max(220, totalItems * 8 + 40));
+        const left = Math.min(anchor.left, window.innerWidth - panelWidth - 8);
+        return (
+          <div
+            style={{ position: "fixed", top: anchor.top, left, width: panelWidth }}
+            className="z-50 max-h-[75vh] overflow-y-auto rounded-xl border border-cyan-500/20 bg-[#060d12] shadow-2xl shadow-black/60"
+          >
+            <div className={cn("p-2", isTwoCol && "grid grid-cols-2 gap-x-1")}>
+              {menu.groups.map(group => (
+                <div key={group.label} className="mb-2">
+                  <div className="px-3 py-1 mb-0.5">
+                    <span className="text-[9px] font-mono text-primary/70 uppercase tracking-widest">
+                      {group.label}
+                    </span>
+                  </div>
+                  {group.items.map(item => {
+                    const Icon = item.icon;
+                    const isActive = location === item.path || location.startsWith(item.path + "/");
+                    return (
+                      <Link
+                        key={item.path}
+                        href={item.path}
+                        onClick={() => { setOpen(null); setAnchor(null); }}
+                        className={cn(
+                          "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all group",
+                          isActive
+                            ? "bg-primary/15 text-primary"
+                            : "text-foreground/75 hover:bg-cyan-500/8 hover:text-foreground"
+                        )}
+                      >
+                        <Icon className={cn(
+                          "w-3.5 h-3.5 shrink-0",
+                          isActive ? "text-primary" : "text-muted-foreground group-hover:text-cyan-400"
+                        )} />
+                        <span className="flex-1 truncate">{item.name}</span>
+                        {isActive && <ArrowRight className="w-2.5 h-2.5 text-primary/60 shrink-0" />}
+                      </Link>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ── Mobile full-screen menu ─────────────────────────────────────────── */}
+      {mobileOpen && (
+        <div className="md:hidden fixed inset-0 z-50 bg-[#050c10]/98 backdrop-blur-md overflow-y-auto">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border/50">
+            <span className="font-display font-black text-sm tracking-wider">
+              <span className="text-primary">GUARDIAN</span>
+              <span className="text-white"> POSSE™</span>
+            </span>
+            <button
+              onClick={() => setMobileOpen(false)}
+              className="p-2 rounded-lg border border-border/60 text-muted-foreground"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="p-4 space-y-6">
+            {/* All Projects */}
+            <Link
+              href="/dashboard"
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center gap-3 px-4 py-3 rounded-xl border border-border/50 text-sm font-semibold text-white/90 hover:bg-primary/10"
+            >
+              <LayoutDashboard className="w-4 h-4 text-primary" />
+              All Projects
+            </Link>
+
+            {menus.map(menu => {
+              const Icon = menu.icon;
+              return (
+                <div key={menu.key}>
+                  <div className="flex items-center gap-2 px-1 mb-2">
+                    {Icon && <Icon className="w-3.5 h-3.5 text-primary" />}
+                    <span className="text-[10px] font-mono text-primary uppercase tracking-widest font-bold">
+                      {menu.label}
+                    </span>
+                  </div>
+                  {menu.groups.map(group => (
+                    <div key={group.label} className="mb-3">
+                      <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest px-2 mb-1">
+                        {group.label}
+                      </div>
+                      <div className="space-y-0.5">
+                        {group.items.map(item => {
+                          const ItemIcon = item.icon;
+                          return (
+                            <Link
+                              key={item.path}
+                              href={item.path}
+                              onClick={() => setMobileOpen(false)}
+                              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-primary/10 hover:text-white"
+                            >
+                              <ItemIcon className="w-4 h-4 text-slate-400 shrink-0" />
+                              {item.name}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+
+            {/* User controls */}
+            {userEmail && (
+              <div className="border-t border-border/40 pt-4 space-y-2">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border/50 bg-background/60">
+                  <UserCircle2 className="w-4 h-4 text-primary" />
+                  <span className="text-xs font-mono text-foreground/80 truncate">{userEmail}</span>
+                </div>
+                <div className="flex gap-2">
+                  {openBillingPortal && (
+                    <button
+                      onClick={() => { openBillingPortal(); setMobileOpen(false); }}
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg border border-border/50 text-sm text-muted-foreground hover:text-white"
+                    >
+                      <CreditCard className="w-4 h-4" /> Billing
+                    </button>
+                  )}
+                  <button
+                    onClick={() => { signOut?.(); setMobileOpen(false); }}
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg border border-border/50 text-sm text-muted-foreground hover:text-primary"
+                  >
+                    <LogOut className="w-4 h-4" /> Sign Out
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

@@ -1377,7 +1377,11 @@ export default function Hub() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
+    <div className="relative min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
+      {/* Full-page PCM grid — covers entire scrollable hub */}
+      <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
+        <PcmCellGrid />
+      </div>
       <SiteMeta
         title="Guardian Posse™ — Critical Infrastructure AI Governance"
         description="Guardian Posse, LLC — 900+ patent-pending inventions, 12-agent AI hive mind, 16 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, SpiderClaw PQC, On-Prem air-gap deployment, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
