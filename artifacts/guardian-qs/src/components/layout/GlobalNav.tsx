@@ -5,9 +5,13 @@
  * Dropdowns use fixed-position panels anchored below each trigger button,
  * so they always render above the VerificationBar.
  * No calculator entries — those live at /calc/* via CalcPinButton.
+ *
+ * Overflow behaviour: a ResizeObserver watches the nav-items container. When
+ * the rightmost menus would overflow, they are collapsed into a "More →"
+ * button whose dropdown lists all hidden menu items grouped by menu label.
  */
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import {
@@ -21,6 +25,7 @@ import {
   UserCircle2, Menu, X, ArrowRight, Radiation, Navigation,
   EyeOff, Signal, FileCheck2, ClipboardList, AlertTriangle,
   Building2, Code2, ArrowRightLeft, Hash, Swords, DollarSign,
+  MoreHorizontal,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -343,6 +348,9 @@ const COMMAND_MENU: DropdownMenuDef = {
 
 interface Anchor { top: number; left: number; width: number }
 
+/** Sentinel key for the "More →" overflow button */
+const MORE_KEY = "__more__";
+
 export function GlobalNav() {
   const [location] = useLocation();
   const { userEmail, signOut, openBillingPortal } = useAuth();
@@ -351,8 +359,78 @@ export function GlobalNav() {
   const [open, setOpen]     = useState<string | null>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const navRef      = useRef<HTMLElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  /** Index into `menus` from which items are collapsed into "More →".
+   *  null = all items visible (no overflow). */
+  const [overflowStart, setOverflowStart] = useState<number | null>(null);
+
+  const navRef          = useRef<HTMLElement>(null);
+  const dropdownRef     = useRef<HTMLDivElement>(null);
+  const navItemsRef     = useRef<HTMLDivElement>(null);
+  const projectsLinkRef = useRef<HTMLAnchorElement>(null);
+  // One ref per menu button — sized to max possible menus (8)
+  const menuButtonRefs  = useRef<(HTMLButtonElement | null)[]>([]);
+  const moreButtonRef   = useRef<HTMLButtonElement>(null);
+
+  const menus: DropdownMenuDef[] = [
+    SCHEDULES_MENU,
+    PLATFORM_MENU,
+    NUCLEAR_MENU,
+    ECOSYSTEM_MENU,
+    ...(isAdmin ? [SPIDERCLAW_MENU, CYBERSEC_MENU, SOVEREIGNTY_MENU, COMMAND_MENU] : []),
+  ];
+
+  // ── ResizeObserver: recalculate overflow whenever container width changes ──
+  const recalcOverflow = useCallback(() => {
+    const container = navItemsRef.current;
+    if (!container) return;
+
+    const containerWidth = container.offsetWidth;
+    // Width of the "Projects" direct link
+    const projectsW = projectsLinkRef.current?.offsetWidth ?? 90;
+    // Width of the "More →" button (measured if rendered, otherwise estimate)
+    const moreW = moreButtonRef.current?.offsetWidth ?? 80;
+    // gap-0.5 between items = 2px per gap
+    const GAP = 2;
+
+    // Available space for dropdown buttons (reserve room for "More" button)
+    const available = containerWidth - projectsW - GAP - moreW - GAP;
+
+    let used = 0;
+    let newOverflowStart: number | null = null;
+
+    for (let i = 0; i < menus.length; i++) {
+      const btn = menuButtonRefs.current[i];
+      const btnW = btn ? btn.offsetWidth : 80;
+      if (used + btnW > available) {
+        newOverflowStart = i;
+        break;
+      }
+      used += btnW + GAP;
+    }
+
+    // If all items fit, check whether we even need the "More" button
+    // (if newOverflowStart is null, all fit — no More button needed)
+    setOverflowStart(prev => {
+      if (prev === newOverflowStart) return prev;
+      return newOverflowStart;
+    });
+  }, [menus.length, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const container = navItemsRef.current;
+    if (!container) return;
+    const ro = new ResizeObserver(recalcOverflow);
+    ro.observe(container);
+    // Initial measurement after first paint
+    recalcOverflow();
+    return () => ro.disconnect();
+  }, [recalcOverflow]);
+
+  // Re-measure when admin status changes (menus change length)
+  useEffect(() => {
+    recalcOverflow();
+  }, [isAdmin, recalcOverflow]);
 
   // Close dropdown on outside CLICK (not mousedown — mousedown fires before
   // the link's click event, which would unmount the link before navigation fires).
@@ -374,7 +452,7 @@ export function GlobalNav() {
     setOpen(null); setAnchor(null); setMobileOpen(false);
   }, [location]);
 
-  // Close on resize
+  // Close on resize (the ResizeObserver handles recalculation; this just closes open panels)
   useEffect(() => {
     function handler() { setOpen(null); setAnchor(null); }
     window.addEventListener("resize", handler, { passive: true });
@@ -388,16 +466,120 @@ export function GlobalNav() {
     setOpen(key);
   }
 
-  const menus: DropdownMenuDef[] = [
-    SCHEDULES_MENU,
-    PLATFORM_MENU,
-    NUCLEAR_MENU,
-    ECOSYSTEM_MENU,
-    ...(isAdmin ? [SPIDERCLAW_MENU, CYBERSEC_MENU, SOVEREIGNTY_MENU, COMMAND_MENU] : []),
-  ];
-
   const isActiveMenu = (menu: DropdownMenuDef) =>
     menu.groups.some(g => g.items.some(i => location === i.path || location.startsWith(i.path + "/")));
+
+  // Menus split into visible vs overflow
+  const visibleMenus  = overflowStart === null ? menus : menus.slice(0, overflowStart);
+  const overflowMenus = overflowStart === null ? []    : menus.slice(overflowStart);
+  const hasOverflow   = overflowMenus.length > 0;
+
+  // Is any overflowed menu active?
+  const isMoreActive  = overflowMenus.some(isActiveMenu);
+
+  // ── Render a single dropdown panel ────────────────────────────────────────
+  function renderDropdownPanel(menu: DropdownMenuDef, panelAnchor: Anchor) {
+    const isTwoCol    = menu.twoCol;
+    const totalItems  = menu.groups.reduce((s, g) => s + g.items.length, 0);
+    const panelWidth  = isTwoCol ? 580 : Math.min(280, Math.max(220, totalItems * 8 + 40));
+    const left        = Math.min(panelAnchor.left, window.innerWidth - panelWidth - 8);
+
+    return (
+      <div
+        ref={dropdownRef}
+        style={{ position: "fixed", top: panelAnchor.top, left, width: panelWidth }}
+        className="z-50 max-h-[75vh] overflow-y-auto rounded-xl border border-cyan-500/20 bg-[#060d12] shadow-2xl shadow-black/60"
+      >
+        <div className={cn("p-2", isTwoCol && "grid grid-cols-2 gap-x-1")}>
+          {menu.groups.map(group => renderGroup(group))}
+        </div>
+      </div>
+    );
+  }
+
+  // ── Render the "More →" overflow panel ────────────────────────────────────
+  function renderMorePanel(panelAnchor: Anchor) {
+    // The overflow panel is wide enough for two columns of grouped menus
+    const panelWidth = Math.min(520, Math.max(260, window.innerWidth - panelAnchor.left - 16));
+    const left       = Math.min(panelAnchor.left, window.innerWidth - panelWidth - 8);
+
+    return (
+      <div
+        ref={dropdownRef}
+        style={{ position: "fixed", top: panelAnchor.top, left, width: panelWidth }}
+        className="z-50 max-h-[75vh] overflow-y-auto rounded-xl border border-cyan-500/20 bg-[#060d12] shadow-2xl shadow-black/60"
+      >
+        <div className="p-2 space-y-3">
+          {overflowMenus.map(menu => {
+            const Icon = menu.icon;
+            return (
+              <div key={menu.key}>
+                {/* Section header for each collapsed menu */}
+                <div className="flex items-center gap-1.5 px-3 py-1 mb-1">
+                  {Icon && <Icon className="w-3 h-3 text-primary/70 shrink-0" />}
+                  <span className="text-[9px] font-mono text-primary/70 uppercase tracking-widest font-bold">
+                    {menu.label}
+                  </span>
+                </div>
+                <div className={cn(menu.twoCol && "grid grid-cols-2 gap-x-1")}>
+                  {menu.groups.map(group => renderGroup(group))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  function renderGroup(group: NavGroup) {
+    return (
+      <div key={group.label} className="mb-2">
+        <div className="px-3 py-1 mb-0.5">
+          <span className="text-[9px] font-mono text-primary/70 uppercase tracking-widest">
+            {group.label}
+          </span>
+        </div>
+        {group.items.map(item => {
+          const Icon = item.icon;
+          const isActive = !item.external && (location === item.path || location.startsWith(item.path + "/"));
+          const linkClass = cn(
+            "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all group",
+            isActive
+              ? "bg-primary/15 text-primary"
+              : "text-foreground/75 hover:bg-cyan-500/8 hover:text-foreground"
+          );
+          const iconClass = cn(
+            "w-3.5 h-3.5 shrink-0",
+            isActive ? "text-primary" : "text-muted-foreground group-hover:text-cyan-400"
+          );
+          return item.external ? (
+            <a
+              key={item.path}
+              href={item.path}
+              onClick={() => { setOpen(null); setAnchor(null); }}
+              className={linkClass}
+            >
+              <Icon className={iconClass} />
+              <span className="flex-1 truncate">{item.name}</span>
+              <ArrowRight className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
+            </a>
+          ) : (
+            <Link
+              key={item.path}
+              href={item.path}
+              onClick={() => { setOpen(null); setAnchor(null); }}
+              className={linkClass}
+            >
+              <Icon className={iconClass} />
+              <span className="flex-1 truncate">{item.name}</span>
+              {isActive && <ArrowRight className="w-2.5 h-2.5 text-primary/60 shrink-0" />}
+            </Link>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <>
@@ -434,10 +616,13 @@ export function GlobalNav() {
         </a>
 
         {/* ── Desktop nav items ─────────────────────────────────────────────── */}
-        <div className="relative hidden md:flex items-center gap-0.5 flex-1 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-
+        <div
+          ref={navItemsRef}
+          className="relative hidden md:flex items-center gap-0.5 flex-1 min-w-0 overflow-hidden"
+        >
           {/* All Projects — direct link */}
           <Link
+            ref={projectsLinkRef}
             href="/dashboard"
             className={cn(
               "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all shrink-0",
@@ -450,14 +635,15 @@ export function GlobalNav() {
             <span>Projects</span>
           </Link>
 
-          {/* Dropdown menus */}
-          {menus.map(menu => {
+          {/* Visible dropdown menus */}
+          {visibleMenus.map((menu, i) => {
             const isActive = isActiveMenu(menu);
             const isOpen   = open === menu.key;
             const Icon     = menu.icon;
             return (
               <div key={menu.key} className="shrink-0">
                 <button
+                  ref={el => { menuButtonRefs.current[i] = el; }}
                   onClick={(e) => toggleMenu(menu.key, e)}
                   className={cn(
                     "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all select-none",
@@ -473,6 +659,24 @@ export function GlobalNav() {
               </div>
             );
           })}
+
+          {/* "More →" overflow button — always rendered so moreButtonRef is measurable */}
+          <button
+            ref={moreButtonRef}
+            onClick={(e) => toggleMenu(MORE_KEY, e)}
+            className={cn(
+              "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all select-none shrink-0",
+              !hasOverflow && "invisible pointer-events-none",
+              (isMoreActive || open === MORE_KEY)
+                ? "text-primary bg-primary/15"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+            )}
+            aria-hidden={!hasOverflow}
+          >
+            <MoreHorizontal className="w-3.5 h-3.5 shrink-0" />
+            <span>More</span>
+            <ChevronDown className={cn("w-3 h-3 transition-transform duration-150", open === MORE_KEY && "rotate-180")} />
+          </button>
         </div>
 
         {/* ── Right: user controls ─────────────────────────────────────────── */}
@@ -522,69 +726,12 @@ export function GlobalNav() {
 
       {/* ── Desktop dropdown panels (fixed, above VerificationBar) ─────────── */}
       {open && anchor && (() => {
+        if (open === MORE_KEY) {
+          return hasOverflow ? renderMorePanel(anchor) : null;
+        }
         const menu = menus.find(m => m.key === open);
         if (!menu) return null;
-        const isTwoCol = menu.twoCol;
-        // Compute total item count to decide panel width
-        const totalItems = menu.groups.reduce((s, g) => s + g.items.length, 0);
-        const panelWidth = isTwoCol ? 580 : Math.min(280, Math.max(220, totalItems * 8 + 40));
-        const left = Math.min(anchor.left, window.innerWidth - panelWidth - 8);
-        return (
-          <div
-            ref={dropdownRef}
-            style={{ position: "fixed", top: anchor.top, left, width: panelWidth }}
-            className="z-50 max-h-[75vh] overflow-y-auto rounded-xl border border-cyan-500/20 bg-[#060d12] shadow-2xl shadow-black/60"
-          >
-            <div className={cn("p-2", isTwoCol && "grid grid-cols-2 gap-x-1")}>
-              {menu.groups.map(group => (
-                <div key={group.label} className="mb-2">
-                  <div className="px-3 py-1 mb-0.5">
-                    <span className="text-[9px] font-mono text-primary/70 uppercase tracking-widest">
-                      {group.label}
-                    </span>
-                  </div>
-                  {group.items.map(item => {
-                    const Icon = item.icon;
-                    const isActive = !item.external && (location === item.path || location.startsWith(item.path + "/"));
-                    const linkClass = cn(
-                      "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all group",
-                      isActive
-                        ? "bg-primary/15 text-primary"
-                        : "text-foreground/75 hover:bg-cyan-500/8 hover:text-foreground"
-                    );
-                    const iconClass = cn(
-                      "w-3.5 h-3.5 shrink-0",
-                      isActive ? "text-primary" : "text-muted-foreground group-hover:text-cyan-400"
-                    );
-                    return item.external ? (
-                      <a
-                        key={item.path}
-                        href={item.path}
-                        onClick={() => { setOpen(null); setAnchor(null); }}
-                        className={linkClass}
-                      >
-                        <Icon className={iconClass} />
-                        <span className="flex-1 truncate">{item.name}</span>
-                        <ArrowRight className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
-                      </a>
-                    ) : (
-                      <Link
-                        key={item.path}
-                        href={item.path}
-                        onClick={() => { setOpen(null); setAnchor(null); }}
-                        className={linkClass}
-                      >
-                        <Icon className={iconClass} />
-                        <span className="flex-1 truncate">{item.name}</span>
-                        {isActive && <ArrowRight className="w-2.5 h-2.5 text-primary/60 shrink-0" />}
-                      </Link>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
-        );
+        return renderDropdownPanel(menu, anchor);
       })()}
 
       {/* ── Mobile full-screen menu ─────────────────────────────────────────── */}
