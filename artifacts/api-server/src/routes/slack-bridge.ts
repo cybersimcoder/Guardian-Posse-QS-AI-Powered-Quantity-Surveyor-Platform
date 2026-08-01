@@ -56,19 +56,6 @@ function requireAdminOrAdminKey(req: Request, res: Response, next: NextFunction)
   requireAuthOrAdminKey(req, res, () => requireAdmin(req, res, next));
 }
 
-// ── Auth helpers ──────────────────────────────────────────────────────────────
-// Operational Slack routes (send/sync/agent-event) accept EITHER a valid Clerk
-// session OR the ADMIN_KEY machine credential so Pi field nodes can call them
-// without a user session.
-function requireAuthOrAdminKey(req: Request, res: Response, next: NextFunction): void {
-  const adminKey = (req.headers["x-admin-key"] ?? "") as string;
-  if (adminKey && adminKey === process.env.ADMIN_KEY) { next(); return; }
-  // Fall back to Clerk session validation (set by clerkMiddleware upstream)
-  const auth = getAuth(req) as { userId?: string; sessionClaims?: Record<string, unknown> } | null;
-  const userId = auth?.userId ?? (auth?.sessionClaims?.["userId"] as string | undefined);
-  if (userId) { next(); return; }
-  res.status(401).json({ error: "Authentication required (Clerk session or x-admin-key)." });
-}
 const router = Router();
 
 function nanoid()  { return crypto.randomBytes(8).toString("hex"); }
@@ -212,7 +199,7 @@ async function postToSlack(
 }
 
 // ── GET /slack/channels ────────────────────────────────────────────────────────
-router.get("/slack/channels", async (_req: Request, res: Response) => {
+router.get("/slack/channels", requireAuthOrAdminKey, async (_req: Request, res: Response) => {
   try {
     await ensureTables();
       const { rows } = await pool.query(
@@ -276,12 +263,11 @@ router.post("/slack/send", requireAuthOrAdminKey, async (req: Request, res: Resp
 });
 
 // ── GET /slack/feed ───────────────────────────────────────────────────────────
-// Public read — operational message log for CRM Slack panel.
-// CRM public-read policy applies (same as /crm/activities); no secrets exposed.
-router.get("/slack/feed", async (req: Request, res: Response) => {
+// Operational message log for CRM Slack panel.
+router.get("/slack/feed", requireAuthOrAdminKey, async (req: Request, res: Response) => {
   try {
     await ensureTables();
-    const limit  = Math.min(parseInt((req.query.limit as string) ?? "50"), 200);
+    const limit = Math.min(parseInt((req.query.limit as string) ?? "50"), 200);
     const channel = channelMap[event_type] ?? "gp-agents";
       const { rows } = await pool.query(
         `SELECT webhook_url FROM slack_channel_configs WHERE channel_name=$1`, [channelName]
@@ -437,21 +423,21 @@ router.post("/slack/sync-offline", requireAuthOrAdminKey, async (req: Request, r
         if (!projectId || seenProjects.has(projectId)) continue;
         seenProjects.add(projectId);
 
-    const result = await postToSlack(channelName, text, undefined, "agent_event", "test");
+        const sealResult = await sealProjectEnclave(projectId, agentNode);
         pqeSealResults.push({
           projectId,
-          ok: result.ok,
-          receiptId: result.ok ? result.receipt.receiptId : undefined,
-          error:     result.ok ? undefined : (result as { ok: false; error: string }).error,
+          ok: sealResult.ok,
+          receiptId: sealResult.ok ? sealResult.receipt.receiptId : undefined,
+          error:     sealResult.ok ? undefined : (sealResult as unknown as { error: string }).error,
         });
 
-        if (result.ok) {
+        if (sealResult.ok) {
           await pool.query(
             `UPDATE offline_ops_tasks
                 SET status='completed', executed_at=NOW(),
                     result=$1
               WHERE id=$2`,
-            [JSON.stringify({ pqe_auto_sealed: true, receiptId: result.receipt.receiptId }), t.id]
+            [JSON.stringify({ pqe_auto_sealed: true, receiptId: sealResult.receipt.receiptId }), t.id]
           );
         }
       }
@@ -499,8 +485,8 @@ router.post("/slack/sync-offline", requireAuthOrAdminKey, async (req: Request, r
 });
 
 // ── GET /slack/sync-log ────────────────────────────────────────────────────────
-// Public read — sync metadata for CRM Slack panel (no message content).
-router.get("/slack/sync-log", async (_req: Request, res: Response) => {
+// Sync metadata for CRM Slack panel (no message content).
+router.get("/slack/sync-log", requireAuthOrAdminKey, async (_req: Request, res: Response) => {
   try {
     await ensureTables();
       const { rows } = await pool.query(
