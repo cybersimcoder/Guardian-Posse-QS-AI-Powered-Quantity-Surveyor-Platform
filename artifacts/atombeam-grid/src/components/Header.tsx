@@ -342,6 +342,8 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'First Use Case',          href: '/verigate-first-use-case', desc: 'The original walkthrough — from raw sensor data to a tamper-evident signed receipt, step by step' },
             { label: 'Receipt Ledger',          href: '/receipts',                desc: 'The live ledger of all governance receipts — every sealed event on a single auditable record' },
             { label: 'Governed Evidence Chain', href: '/governed-evidence-chain', desc: 'FAM-GE (GP-#689–#693) — VeriGate × Nucleus × GP-RTOS × AI Governer unified. VGSC closes the pre-capture window, AECC AI-governs verification rigor, VRTG proves WHEN verification ran, ACAS auto-generates legal briefs on attacks, NGEV requires 4-of-4 governance layers. FRE 901/902 self-authenticating.' },
+            { label: 'VeriGate Sovereign Bridge', href: '/verigate-sovereign-bridge', desc: 'FAM-VGS (GP-#1623–#1632) — Blockchain-on-blockchain sovereign composer bridge: Gate A (7-layer structural) + Gate B (6-layer semantic), codewords Ω₁–Ω₄, VGSSD-CR handshake-bound receipt chain' },
+            { label: 'Sovereign Platform Network', href: '/sovereign-platform-network', desc: 'FAM-SPN (GP-#1633–#1642) — Receipt-native sovereign mesh: SPNSD-CR embeds VGSSD-CR as meta-meta-chain, cross-site governance with platform-wide CRTA receipts' },
           ],
         },
       ],
