@@ -20,7 +20,7 @@
 ---
 
 ## Filing checklist (this application)
-- [ ] PART A saved as DOCX for upload to USPTO Patent Center
+- [x] PART A saved as DOCX for upload to USPTO Patent Center
 - [x] PART B drawings drafted (5 sheets, PDF generated)
 - [ ] PART C ADS entered (PTO/AIA/14)
 - [ ] PTO/AIA/01 declaration signed (title matches PART A title exactly)

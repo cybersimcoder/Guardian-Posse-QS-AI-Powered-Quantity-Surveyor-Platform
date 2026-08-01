@@ -128,7 +128,8 @@ implementations in this monorepo as of 2026-08-01.
 | 57 | Codeword Encryption & Session Verification Suite (FAM-CWE) — ten-receipt chain encrypting every 4–10 bit GP codeword under a codebook-sovereign session key; CWESD-CR in stream header | submitted | Live: POST /cwe/encrypt-session, GET /cwe/sessions; `SovereignCodewordEncryption.tsx`; PATENT_1663–1672 |
 
 Application packets at `applications/56-*.md` and `applications/57-*.md`. Drawing PDFs (5 sheets each)
-generated and available. Upload DOCX spec + drawing PDFs via USPTO Patent Center. Inventor: James Michael Collins.
+generated and available. PART A DOCX saved (2026-08-01). Upload DOCX spec + drawing PDFs via USPTO Patent Center
+(next step: complete upload, then mark ADS, declaration, IDS, and fees items). Inventor: James Michael Collins.
 Assignee: Guardian Posse, LLC.
 
 ---
@@ -145,7 +146,8 @@ stack by embedding both CWESD-CR and CBSSD-CR as direct hash inputs.
 
 Application packet at `applications/58-nucleus-codec-attestation.md`. Invention disclosure at
 `inventions/58-nucleus-codec-attestation.md`. Drawing PDFs (5 sheets) generated and available.
-Upload DOCX spec + drawing PDFs via USPTO Patent Center. Inventor: James Michael Collins. Assignee: Guardian Posse, LLC.
+PART A DOCX saved (2026-08-01). Upload DOCX spec + drawing PDFs via USPTO Patent Center
+(next step: complete upload, then mark ADS, declaration, IDS, and fees items). Inventor: James Michael Collins. Assignee: Guardian Posse, LLC.
 
 ---
 
