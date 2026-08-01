@@ -20,13 +20,13 @@ import {
   Sparkles, Scale, Settings, Inbox, Users, LogOut, CreditCard,
   UserCircle2, Menu, X, ArrowRight, Radiation, Navigation,
   EyeOff, Signal, FileCheck2, ClipboardList, AlertTriangle,
-  Building2, Code2, ArrowRightLeft, Hash, Swords,
+  Building2, Code2, ArrowRightLeft, Hash, Swords, DollarSign,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 
-interface NavItem  { name: string; path: string; icon: React.ElementType }
+interface NavItem  { name: string; path: string; icon: React.ElementType; external?: boolean }
 interface NavGroup { label: string; items: NavItem[] }
 interface DropdownMenuDef {
   key: string;
@@ -91,6 +91,7 @@ const NUCLEAR_MENU: DropdownMenuDef = {
   key: "nuclear",
   label: "Nuclear",
   icon: Radiation,
+  twoCol: true,
   groups: [
     {
       label: "Licensing & Termination",
@@ -112,6 +113,65 @@ const NUCLEAR_MENU: DropdownMenuDef = {
         { name: "Occupational Dose",         path: "/occupational-dose",           icon: Radiation },
         { name: "Project Data Hub",          path: "/project-data-hub",            icon: Database },
         { name: "ADAMS Search",              path: "/adams-search",                icon: BookOpen },
+        { name: "Spend Forensics",           path: "/contractor-forensics",        icon: DollarSign },
+        { name: "Doc Intelligence",          path: "/doc-intelligence",            icon: Brain },
+      ],
+    },
+    {
+      label: "HP Field Calculators",
+      items: [
+        { name: "DAC Calculator",            path: "/calc/dac-calculator",                   icon: Radiation },
+        { name: "Air Sample Calculator",     path: "/calc/air-sample-calculator",            icon: Activity },
+        { name: "Dose Rate & Stay Time",     path: "/calc/dose-rate-stay-time",              icon: Zap },
+        { name: "Smear Analysis",            path: "/calc/smear-analysis-calculator",        icon: FlaskConical },
+        { name: "RWP Builder",               path: "/calc/rwp-builder",                      icon: ClipboardList },
+        { name: "ALARA Calculator",          path: "/calc/alara-calculator",                 icon: ShieldAlert },
+        { name: "Contamination Mapper",      path: "/calc/contamination-mapper",             icon: Globe },
+        { name: "Respiratory Protection",    path: "/calc/respiratory-protection-advisor",   icon: Shield },
+        { name: "Scan Planner",              path: "/calc/scan-planner",                     icon: Crosshair },
+        { name: "Occupational Dose Ledger",  path: "/calc/occupational-dose-ledger",         icon: Star },
+      ],
+    },
+    {
+      label: "More Nuclear Tools",
+      items: [
+        { name: "All Nuclear Calculators",   path: "/kojie-tools/",                          icon: Star,      external: true },
+        { name: "MARSSIM Software",          path: "/calc/marssim-software",                 icon: BookOpen },
+        { name: "Hotspot Evaluator",         path: "/calc/hotspot-evaluator",                icon: AlertTriangle },
+        { name: "Smear / Swipe Rollup",      path: "/calc/smear-rollup",                     icon: Layers },
+        { name: "Sum of Fractions",          path: "/calc/sum-of-fractions",                 icon: Hash },
+        { name: "MDA Calculator",            path: "/calc/mda-calculator",                   icon: Monitor },
+      ],
+    },
+  ],
+};
+
+const ECOSYSTEM_MENU: DropdownMenuDef = {
+  key: "ecosystem",
+  label: "Apps",
+  icon: Globe,
+  twoCol: true,
+  groups: [
+    {
+      label: "GP Workspace Apps",
+      items: [
+        { name: "PCM^RTOS Grid",            path: "/atombeam-grid/",             icon: Cpu,          external: true },
+        { name: "Guardian CRM",             path: "/guardian-crm/",             icon: Users,        external: true },
+        { name: "Verified Legal AI",        path: "/verified-legal-ai/",        icon: Scale,        external: true },
+        { name: "AI Governance Evidence",   path: "/ai-governance-evidence/",   icon: ShieldCheck,  external: true },
+        { name: "Kojie Nuclear Tools",      path: "/kojie-tools/",              icon: Radiation,    external: true },
+        { name: "Talent Scout",             path: "/kojie-talent-scout/",       icon: Briefcase,    external: true },
+      ],
+    },
+    {
+      label: "Guardian QS Tools",
+      items: [
+        { name: "Dashboard",                path: "/dashboard",                 icon: LayoutDashboard },
+        { name: "Project Data Hub",         path: "/project-data-hub",          icon: Database },
+        { name: "Spend Forensics",          path: "/contractor-forensics",      icon: DollarSign },
+        { name: "Doc Intelligence",         path: "/doc-intelligence",          icon: Brain },
+        { name: "Sovereign AI Router",      path: "/sovereign-ai-router",       icon: Network },
+        { name: "AI Governer™",             path: "/ai-governer",              icon: Shield },
       ],
     },
   ],
@@ -332,6 +392,7 @@ export function GlobalNav() {
     SCHEDULES_MENU,
     PLATFORM_MENU,
     NUCLEAR_MENU,
+    ECOSYSTEM_MENU,
     ...(isAdmin ? [SPIDERCLAW_MENU, CYBERSEC_MENU, SOVEREIGNTY_MENU, COMMAND_MENU] : []),
   ];
 
@@ -482,23 +543,36 @@ export function GlobalNav() {
                   </div>
                   {group.items.map(item => {
                     const Icon = item.icon;
-                    const isActive = location === item.path || location.startsWith(item.path + "/");
-                    return (
+                    const isActive = !item.external && (location === item.path || location.startsWith(item.path + "/"));
+                    const linkClass = cn(
+                      "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all group",
+                      isActive
+                        ? "bg-primary/15 text-primary"
+                        : "text-foreground/75 hover:bg-cyan-500/8 hover:text-foreground"
+                    );
+                    const iconClass = cn(
+                      "w-3.5 h-3.5 shrink-0",
+                      isActive ? "text-primary" : "text-muted-foreground group-hover:text-cyan-400"
+                    );
+                    return item.external ? (
+                      <a
+                        key={item.path}
+                        href={item.path}
+                        onClick={() => { setOpen(null); setAnchor(null); }}
+                        className={linkClass}
+                      >
+                        <Icon className={iconClass} />
+                        <span className="flex-1 truncate">{item.name}</span>
+                        <ArrowRight className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
+                      </a>
+                    ) : (
                       <Link
                         key={item.path}
                         href={item.path}
                         onClick={() => { setOpen(null); setAnchor(null); }}
-                        className={cn(
-                          "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all group",
-                          isActive
-                            ? "bg-primary/15 text-primary"
-                            : "text-foreground/75 hover:bg-cyan-500/8 hover:text-foreground"
-                        )}
+                        className={linkClass}
                       >
-                        <Icon className={cn(
-                          "w-3.5 h-3.5 shrink-0",
-                          isActive ? "text-primary" : "text-muted-foreground group-hover:text-cyan-400"
-                        )} />
+                        <Icon className={iconClass} />
                         <span className="flex-1 truncate">{item.name}</span>
                         {isActive && <ArrowRight className="w-2.5 h-2.5 text-primary/60 shrink-0" />}
                       </Link>
@@ -555,7 +629,18 @@ export function GlobalNav() {
                       <div className="space-y-0.5">
                         {group.items.map(item => {
                           const ItemIcon = item.icon;
-                          return (
+                          return item.external ? (
+                            <a
+                              key={item.path}
+                              href={item.path}
+                              onClick={() => setMobileOpen(false)}
+                              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-primary/10 hover:text-white"
+                            >
+                              <ItemIcon className="w-4 h-4 text-slate-400 shrink-0" />
+                              <span className="flex-1">{item.name}</span>
+                              <ArrowRight className="w-3 h-3 text-muted-foreground/40 shrink-0" />
+                            </a>
+                          ) : (
                             <Link
                               key={item.path}
                               href={item.path}

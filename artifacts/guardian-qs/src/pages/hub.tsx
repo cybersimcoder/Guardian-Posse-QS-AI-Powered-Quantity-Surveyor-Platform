@@ -23,7 +23,8 @@ import {
   GraduationCap, BookOpen, Server, ExternalLink, Database, BrainCircuit,
   Building2, WifiOff, Satellite, Navigation, Heart, Signal, TrendingDown,
   Download, Terminal, Copy, Check, ClipboardList, FileCheck2, Boxes,
-  ChevronRight, ArrowLeftRight, Webhook, FileText,
+  ChevronRight, ArrowLeftRight, Webhook, FileText, FlaskConical, Crosshair,
+  Star, MonitorPlay, Map,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -1579,6 +1580,207 @@ export default function Hub() {
             >
               See the full partnership story →
             </button>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          NUCLEAR FIELD COMMAND — HP Tools quick-launch strip
+          Optimized for health physicists and field workers
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="relative border-b border-amber-500/20 bg-gradient-to-b from-[#05100a] to-[#010c10] overflow-hidden">
+        {/* Subtle amber/green nuclear glow */}
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute top-0 left-1/4 w-[500px] h-[160px] rounded-full bg-amber-500/5 blur-3xl" />
+          <div className="absolute bottom-0 right-1/4 w-[400px] h-[120px] rounded-full bg-emerald-500/5 blur-3xl" />
+        </div>
+        <div className="relative mx-auto max-w-6xl px-5 sm:px-8 py-10">
+          {/* Header */}
+          <motion.div {...reveal} className="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                <Radiation className="h-5 w-5 text-amber-400" />
+              </div>
+              <div>
+                <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-amber-400/70 mb-0.5">
+                  10 CFR 20 · 10 CFR 835 · MARSSIM · DOE-HDBK-1084-95
+                </div>
+                <h2 className="text-xl sm:text-2xl font-display font-bold text-foreground leading-tight">
+                  Nuclear Field Command
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Optimized for health physicists and field workers · 50+ calculators in the full library
+                </p>
+              </div>
+            </div>
+            <a
+              href="/kojie-tools/"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-500/30 bg-amber-500/8 text-amber-300 text-xs font-mono font-semibold hover:bg-amber-500/15 hover:border-amber-400/50 transition-all shrink-0"
+            >
+              <Calculator className="h-3.5 w-3.5" />
+              Full Library — 50+ Tools
+              <ArrowUpRight className="h-3 w-3" />
+            </a>
+          </motion.div>
+
+          {/* Critical field tools grid — big, finger-friendly for mobile */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
+            {[
+              {
+                name: "DAC Calculator",
+                desc: "10 CFR 20 Appendix B · inhalation dose",
+                path: "/calc/dac-calculator",
+                icon: Radiation,
+                color: "amber",
+                border: "border-amber-500/30",
+                bg: "bg-amber-500/8 hover:bg-amber-500/15",
+                text: "text-amber-300",
+                iconBg: "bg-amber-500/12",
+              },
+              {
+                name: "Air Sample Calculator",
+                desc: "Flow × time → DAC fraction · DAC-hours",
+                path: "/calc/air-sample-calculator",
+                icon: Activity,
+                color: "cyan",
+                border: "border-cyan-500/30",
+                bg: "bg-cyan-500/8 hover:bg-cyan-500/15",
+                text: "text-cyan-300",
+                iconBg: "bg-cyan-500/12",
+              },
+              {
+                name: "Dose Rate & Stay Time",
+                desc: "ISL · dose-limit exposure · posting",
+                path: "/calc/dose-rate-stay-time",
+                icon: Zap,
+                color: "yellow",
+                border: "border-yellow-500/30",
+                bg: "bg-yellow-500/8 hover:bg-yellow-500/15",
+                text: "text-yellow-300",
+                iconBg: "bg-yellow-500/12",
+              },
+              {
+                name: "Smear Analysis",
+                desc: "Gross CPM → dpm/100 cm² · pass/fail",
+                path: "/calc/smear-analysis-calculator",
+                icon: FlaskConical,
+                color: "violet",
+                border: "border-violet-500/30",
+                bg: "bg-violet-500/8 hover:bg-violet-500/15",
+                text: "text-violet-300",
+                iconBg: "bg-violet-500/12",
+              },
+              {
+                name: "RWP Builder",
+                desc: "Issue/close RWPs · dose-rate limits · print",
+                path: "/calc/rwp-builder",
+                icon: ClipboardList,
+                color: "emerald",
+                border: "border-emerald-500/30",
+                bg: "bg-emerald-500/8 hover:bg-emerald-500/15",
+                text: "text-emerald-300",
+                iconBg: "bg-emerald-500/12",
+              },
+              {
+                name: "ALARA Calculator",
+                desc: "Dose budget · optimization · ALARA review",
+                path: "/calc/alara-calculator",
+                icon: Heart,
+                color: "rose",
+                border: "border-rose-500/30",
+                bg: "bg-rose-500/8 hover:bg-rose-500/15",
+                text: "text-rose-300",
+                iconBg: "bg-rose-500/12",
+              },
+              {
+                name: "Contamination Mapper",
+                desc: "2-D field readings · hot spots · postings",
+                path: "/calc/contamination-mapper",
+                icon: Globe,
+                color: "sky",
+                border: "border-sky-500/30",
+                bg: "bg-sky-500/8 hover:bg-sky-500/15",
+                text: "text-sky-300",
+                iconBg: "bg-sky-500/12",
+              },
+              {
+                name: "Respiratory Protection",
+                desc: "DAC fraction → APF → respirator selection",
+                path: "/calc/respiratory-protection-advisor",
+                icon: Shield,
+                color: "indigo",
+                border: "border-indigo-500/30",
+                bg: "bg-indigo-500/8 hover:bg-indigo-500/15",
+                text: "text-indigo-300",
+                iconBg: "bg-indigo-500/12",
+              },
+              {
+                name: "Scan Planner",
+                desc: "MARSSIM · grid spacing · scan speed · MDC",
+                path: "/calc/scan-planner",
+                icon: Crosshair,
+                color: "teal",
+                border: "border-teal-500/30",
+                bg: "bg-teal-500/8 hover:bg-teal-500/15",
+                text: "text-teal-300",
+                iconBg: "bg-teal-500/12",
+              },
+              {
+                name: "Occupational Dose Ledger",
+                desc: "TLD/badge · TEDE tracking · 5-year projection",
+                path: "/calc/occupational-dose-ledger",
+                icon: BookOpen,
+                color: "orange",
+                border: "border-orange-500/30",
+                bg: "bg-orange-500/8 hover:bg-orange-500/15",
+                text: "text-orange-300",
+                iconBg: "bg-orange-500/12",
+              },
+            ].map((tool, i) => (
+              <motion.a
+                key={tool.path}
+                href={tool.path}
+                {...cardReveal(i)}
+                className={`flex flex-col gap-2.5 p-4 rounded-xl border ${tool.border} ${tool.bg} transition-all group cursor-pointer`}
+              >
+                <div className={`w-9 h-9 rounded-lg ${tool.iconBg} flex items-center justify-center shrink-0`}>
+                  <tool.icon className={`h-4.5 w-4.5 ${tool.text}`} />
+                </div>
+                <div>
+                  <div className={`text-xs font-bold ${tool.text} leading-tight mb-1`}>{tool.name}</div>
+                  <div className="text-[10px] text-muted-foreground/70 leading-tight">{tool.desc}</div>
+                </div>
+              </motion.a>
+            ))}
+          </div>
+
+          {/* Secondary row — more tools */}
+          <motion.div {...reveal} className="flex flex-wrap gap-2 items-center">
+            <span className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mr-1">More:</span>
+            {[
+              { name: "Sum of Fractions",       path: "/calc/sum-of-fractions" },
+              { name: "MDA Calculator",          path: "/calc/mda-calculator" },
+              { name: "Hotspot Evaluator",       path: "/calc/hotspot-evaluator" },
+              { name: "Smear / Swipe Rollup",    path: "/calc/smear-rollup" },
+              { name: "Shielding Calculator",    path: "/calc/shielding-calculator" },
+              { name: "Radioactive Decay",       path: "/calc/radioactive-decay-calculator" },
+              { name: "Decom Cost Estimate",     path: "/calc/decom-cost-estimate" },
+              { name: "Waste Classification",    path: "/calc/waste-classification" },
+            ].map(t => (
+              <a
+                key={t.path}
+                href={t.path}
+                className="px-2.5 py-1 rounded border border-border/40 bg-background/50 text-[11px] text-muted-foreground hover:text-foreground hover:border-amber-500/40 transition-colors font-mono"
+              >
+                {t.name}
+              </a>
+            ))}
+            <a
+              href="/kojie-tools/"
+              className="ml-auto text-[11px] font-mono text-amber-400/70 hover:text-amber-300 transition-colors underline underline-offset-2"
+            >
+              All 50+ nuclear tools →
+            </a>
           </motion.div>
         </div>
       </section>
@@ -4449,6 +4651,155 @@ export default function Hub() {
         </motion.div>
         <div className="grid md:grid-cols-2 gap-8">
           {CORE_PRODUCTS.map((p, i) => <ProductCard key={p.title} p={p} i={i} />)}
+        </div>
+      </section>
+
+      {/* ── GP Workspace Apps ── */}
+      <section className="border-t border-border/50 mx-auto max-w-7xl px-6 py-16">
+        <motion.div {...reveal} className="mb-10">
+          <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-cyan-300 mb-3">
+            GP Application Suite · All built &amp; owned by Guardian Posse, LLC
+          </div>
+          <h2 className="text-2xl md:text-4xl font-display font-bold mb-3">
+            The full GP platform — one sovereign stack
+          </h2>
+          <p className="text-muted-foreground max-w-2xl leading-relaxed">
+            From bare-metal RTOS compliance to verified legal AI to nuclear field calculators —
+            every app shares the same VeriGate receipt chain and GP verification standard.
+          </p>
+        </motion.div>
+
+        {/* Compliance Stack rail */}
+        <motion.div {...reveal} className="mb-10 p-4 rounded-2xl border border-border/40 bg-background/40 overflow-x-auto">
+          <div className="flex items-center gap-0 min-w-[640px]">
+            {[
+              { label: "Bare Metal",   sub: "PCM^RTOS · HAL",         color: "#f59e0b", icon: Cpu },
+              { label: "Network",      sub: "SPN · VeriGate relay",   color: "#38bdf8", icon: Network },
+              { label: "AI Layer",     sub: "SpiderClaw · AI Gov™",    color: "#818cf8", icon: BrainCircuit },
+              { label: "Compliance",   sub: "CMMC · NRC · MARSSIM",   color: "#34d399", icon: ShieldCheck },
+              { label: "Evidence",     sub: "CRTA chain · receipts",  color: "#f97316", icon: FileCheck2 },
+              { label: "Customer",     sub: "Guardian QS · Legal AI", color: "#e879f9", icon: Users },
+            ].map((step, i, arr) => {
+              const Icon = step.icon;
+              return (
+                <div key={step.label} className="flex items-center">
+                  <div className="flex flex-col items-center gap-1.5 px-4">
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: step.color + "18", border: `1px solid ${step.color}40` }}>
+                      <Icon className="h-4.5 w-4.5" style={{ color: step.color }} />
+                    </div>
+                    <div className="text-[11px] font-bold text-center" style={{ color: step.color }}>{step.label}</div>
+                    <div className="text-[9px] font-mono text-muted-foreground/60 text-center leading-tight">{step.sub}</div>
+                  </div>
+                  {i < arr.length - 1 && (
+                    <div className="flex items-center shrink-0">
+                      <div className="h-px w-6 bg-gradient-to-r from-border/60 to-border/20" />
+                      <ChevronRight className="h-3.5 w-3.5 text-border/50" />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </motion.div>
+
+        {/* App cards grid */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[
+            {
+              title: "PCM^RTOS Grid",
+              tagline: "Guardian Posse PCM^RTOS · AtomBeam codec",
+              desc: "Hardware-rooted compliance at RTOS speed. 28 innovations spanning 7 patent families — VeriGate, PCM codec, KISS install, ARCS certification, and NeurPac test harness.",
+              href: "/atombeam-grid/",
+              icon: Cpu,
+              color: "#38bdf8",
+              badge: "Core Platform",
+              bullets: ["PCM^RTOS · KISS bundle", "ARCS certification", "NeurPac harness"],
+            },
+            {
+              title: "Guardian CRM",
+              tagline: "Provable business development",
+              desc: "CRM with CRTA-anchored activity receipts — every outreach, every meeting, every outcome chain-signed. Pipeline intelligence for regulated-industry sales.",
+              href: "/guardian-crm/",
+              icon: Users,
+              color: "#818cf8",
+              badge: "Platform",
+              bullets: ["CRTA receipt chain", "Pipeline intelligence", "Regulated-industry BD"],
+            },
+            {
+              title: "Verified Legal AI",
+              tagline: "AI legal analysis with re-derived evidence",
+              desc: "Legal AI where every case summary, citation, and regulatory mapping is independently re-derived per run — not reported. ABA + NIST + EU AI Act bundle on every output.",
+              href: "/verified-legal-ai/",
+              icon: Scale,
+              color: "#34d399",
+              badge: "Platform",
+              bullets: ["Re-derived per run", "ABA + NIST + EU AI Act", "VeriGate signed outputs"],
+            },
+            {
+              title: "AI Governance Evidence",
+              tagline: "Standalone evidence artifact",
+              desc: "Point-in-time AI governance evidence package — CRTA-CR, MIA-CR, IAR-CR, ACL-CR primitives. Export-ready for auditors, inspectors, and ATO packages.",
+              href: "/ai-governance-evidence/",
+              icon: ShieldCheck,
+              color: "#f97316",
+              badge: "Evidence",
+              bullets: ["CRTA/MIA/IAR/ACL receipts", "Auditor-ready export", "ATO package support"],
+            },
+            {
+              title: "Kojie AI — Nuclear Tools",
+              tagline: "263 engineering calculators · Nuclear D&D",
+              desc: "The full nuclear health-physics and decommissioning calculator suite. DAC, air sampling, MARSSIM, ALARA, dose tracking, contamination mapping, and 240+ more.",
+              href: "/kojie-tools/",
+              icon: Calculator,
+              color: "#f59e0b",
+              badge: "Tools",
+              bullets: ["DAC · Air sampling · ALARA", "MARSSIM · NRC 10 CFR", "263 calculators total"],
+            },
+            {
+              title: "Talent Scout",
+              tagline: "AI sourcing · Nuclear &amp; ICS-cyber hiring",
+              desc: "Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus a feedback-driven AI scout for nuclear, engineering, and ICS-cybersecurity hiring.",
+              href: "/kojie-talent-scout/",
+              icon: Briefcase,
+              color: "#e879f9",
+              badge: "Platform",
+              bullets: ["5 board APIs", "Apollo + Hunter", "ICS-cyber · nuclear roles"],
+            },
+          ].map((app, i) => (
+            <motion.a
+              key={app.title}
+              href={app.href}
+              {...cardReveal(i)}
+              className="group flex flex-col rounded-2xl border border-border/50 bg-card/50 hover:border-border hover:bg-card/80 transition-all overflow-hidden"
+            >
+              <div className="p-6 flex-1">
+                <div className="flex items-start gap-4 mb-4">
+                  <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
+                    style={{ background: app.color + "18", border: `1px solid ${app.color}35` }}>
+                    <app.icon className="h-5 w-5" style={{ color: app.color }} />
+                  </div>
+                  <div>
+                    <div className="text-[9px] font-mono uppercase tracking-widest mb-0.5" style={{ color: app.color + "99" }}>{app.badge}</div>
+                    <h3 className="text-sm font-bold text-foreground group-hover:text-white transition-colors">{app.title}</h3>
+                    <p className="text-[11px] text-muted-foreground">{app.tagline}</p>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground/80 leading-relaxed mb-4">{app.desc}</p>
+                <ul className="space-y-1">
+                  {app.bullets.map(b => (
+                    <li key={b} className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                      <CheckCheck className="h-3 w-3 shrink-0" style={{ color: app.color }} />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="px-6 py-3 border-t border-border/30 flex items-center justify-between">
+                <span className="text-[11px] font-mono" style={{ color: app.color + "80" }}>Open app</span>
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" style={{ color: app.color }} />
+              </div>
+            </motion.a>
+          ))}
         </div>
       </section>
 
