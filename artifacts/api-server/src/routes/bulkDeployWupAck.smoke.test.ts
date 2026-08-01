@@ -556,3 +556,190 @@ describe("bulk-deploy WUP ack end-to-end smoke test", () => {
     expect(res.status).toBe(400);
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Suite — multi-node bulk-deploy: 3 nodes dispatched, mixed ack outcomes
+//
+// WHAT THIS PROVES
+// ────────────────
+// POST /api/kojie/bulk-deploy with nodes[] of length 3 must:
+//   1. Return all 3 in the response with ackStatus "pending".
+//   2. GET /api/kojie/bulk-deploy/:batchId must return all 3 as "pending".
+//   3. After 2 nodes ack "applied" and 1 acks "failed", the GET must reflect
+//      each node's individual status — not a single aggregate.
+//
+// This guards against a loop-short-circuit bug where only the first node is
+// written, and against a rollback bug where a single failure wipes all records.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe("bulk-deploy multi-node dispatch smoke test", () => {
+  let server: http.Server;
+  let base:   string;
+
+  let batchId:   string;
+  let releaseId: string;
+
+  const NODE_A = "GP-PI-MULTI-001";
+  const NODE_B = "GP-PI-MULTI-002";
+  const NODE_C = "GP-PI-MULTI-003"; // will ack "failed"
+
+  const THREE_NODES = [
+    { nodeId: NODE_A, domain: "nuclear-dnd", tier: "ot" },
+    { nodeId: NODE_B, domain: "nuclear-dnd", tier: "sfp" },
+    { nodeId: NODE_C, domain: "doe",         tier: "ot" },
+  ];
+
+  beforeAll(async () => {
+    // Fresh in-memory state — wupReleases still holds the seeded row from hoisting.
+    wupNodeStates.clear();
+    piBatchNodes.clear();
+    piBatches.clear();
+    piAssignments.clear();
+
+    ({ server, base } = await bootServer());
+  });
+
+  afterAll(() => closeServer(server));
+
+  // ── Step 1: POST 3 nodes in one call ────────────────────────────────────────
+  it("1 — POST /api/kojie/bulk-deploy with 3 nodes returns 200 and batchId", async () => {
+    const res = await fetch(`${base}/api/kojie/bulk-deploy`, {
+      method:  "POST",
+      headers: {
+        "Content-Type":  "application/json",
+        "Authorization": `Bearer ${KOJIE_TOKEN}`,
+      },
+      body: JSON.stringify({ nodes: THREE_NODES }),
+    });
+
+    expect(res.status, "POST bulk-deploy should return 200").toBe(200);
+
+    const body = (await res.json()) as {
+      ok: boolean;
+      batchId: string;
+      version: string;
+      bundleHash: string;
+      nodes: Array<{ nodeId: string; ackStatus: string }>;
+    };
+
+    expect(body.ok).toBe(true);
+    expect(typeof body.batchId).toBe("string");
+    expect(body.batchId.length).toBeGreaterThan(0);
+    expect(body.version).toBe("1.0.0");
+
+    // All 3 nodes must appear in the response, each pending.
+    expect(body.nodes).toHaveLength(3);
+    const nodeIds = body.nodes.map(n => n.nodeId).sort();
+    expect(nodeIds).toEqual([NODE_A, NODE_B, NODE_C].sort());
+    for (const n of body.nodes) {
+      expect(n.ackStatus, `${n.nodeId} should start pending`).toBe("pending");
+    }
+
+    batchId   = body.batchId;
+    releaseId = Array.from(wupReleases.keys())[0];
+  });
+
+  // ── Step 2: GET batch — all 3 must be "pending" ──────────────────────────────
+  it("2 — GET /api/kojie/bulk-deploy/:batchId returns all 3 nodes as pending", async () => {
+    const res = await fetch(`${base}/api/kojie/bulk-deploy/${batchId}`, {
+      headers: { "Authorization": `Bearer ${KOJIE_TOKEN}` },
+    });
+
+    expect(res.status).toBe(200);
+
+    const body = (await res.json()) as {
+      ok: boolean;
+      batchId: string;
+      nodes: Array<{ nodeId: string; ackStatus: string | null }>;
+    };
+
+    expect(body.ok).toBe(true);
+    expect(body.batchId).toBe(batchId);
+    expect(body.nodes).toHaveLength(3);
+
+    for (const n of body.nodes) {
+      expect(n.ackStatus, `${n.nodeId} should be pending before any ack`).toBe("pending");
+    }
+  });
+
+  // ── Step 3a: Node A acks "applied" ──────────────────────────────────────────
+  it("3a — NODE_A acks applied successfully", async () => {
+    const res = await fetch(`${base}/wup/ack`, {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nodeId:    NODE_A,
+        releaseId: releaseId,
+        status:    "applied",
+        health:    "all-services-ok",
+        piVersion: "1.0.0",
+      }),
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { ok: boolean; status: string };
+    expect(body.ok).toBe(true);
+    expect(body.status).toBe("applied");
+  });
+
+  // ── Step 3b: Node B acks "applied" ──────────────────────────────────────────
+  it("3b — NODE_B acks applied successfully", async () => {
+    const res = await fetch(`${base}/wup/ack`, {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nodeId:    NODE_B,
+        releaseId: releaseId,
+        status:    "applied",
+        health:    "all-services-ok",
+        piVersion: "1.0.0",
+      }),
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { ok: boolean; status: string };
+    expect(body.ok).toBe(true);
+    expect(body.status).toBe("applied");
+  });
+
+  // ── Step 3c: Node C acks "failed" ───────────────────────────────────────────
+  it("3c — NODE_C acks failed", async () => {
+    const res = await fetch(`${base}/wup/ack`, {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nodeId:    NODE_C,
+        releaseId: releaseId,
+        status:    "failed",
+        health:    "update-apply-error",
+        piVersion: "0.0.1",
+      }),
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { ok: boolean; status: string };
+    expect(body.ok).toBe(true);
+    expect(body.status).toBe("failed");
+  });
+
+  // ── Step 4: Re-poll batch — each node reflects its individual ack outcome ────
+  it("4 — GET /api/kojie/bulk-deploy/:batchId reflects mixed ack outcomes per node", async () => {
+    const res = await fetch(`${base}/api/kojie/bulk-deploy/${batchId}`, {
+      headers: { "Authorization": `Bearer ${KOJIE_TOKEN}` },
+    });
+
+    expect(res.status).toBe(200);
+
+    const body = (await res.json()) as {
+      ok: boolean;
+      batchId: string;
+      nodes: Array<{ nodeId: string; ackStatus: string | null }>;
+    };
+
+    expect(body.ok).toBe(true);
+    expect(body.nodes).toHaveLength(3);
+
+    const byId = Object.fromEntries(body.nodes.map(n => [n.nodeId, n.ackStatus]));
+
+    expect(byId[NODE_A], "NODE_A should be applied").toBe("applied");
+    expect(byId[NODE_B], "NODE_B should be applied").toBe("applied");
+    expect(byId[NODE_C], "NODE_C should be failed").toBe("failed");
+  });
+});
