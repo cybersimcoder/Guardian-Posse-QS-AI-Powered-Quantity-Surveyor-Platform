@@ -818,3 +818,303 @@ describe("bulk-deploy 503 guard — no WUP release published", () => {
     ).toBe(0);
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Suite — failure paths: status:'failed' and status:'rolled_back'
+//
+// WHAT THIS PROVES
+// ────────────────
+// When a Pi reports status:'failed' or status:'rolled_back' via POST /wup/ack,
+// the Fleet Deploy console (GET /api/kojie/bulk-deploy/:batchId) must reflect
+// that exact status — NOT 'applied'.  A bug here would silently show failed
+// nodes as applied, masking rollback events from the operator.
+//
+// Each sub-suite:
+//   F1. POST /api/kojie/bulk-deploy → node starts 'pending'
+//   F2. POST /wup/ack { status:'failed'|'rolled_back' } → ok:true with receipts
+//   F3. GET  /api/kojie/bulk-deploy/:batchId → ack_status matches the reported status
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe("bulk-deploy WUP ack failure-path smoke tests", () => {
+  let server: http.Server;
+  let base:   string;
+
+  const FAILED_NODE_ID      = "GP-PI-SMOKE-FAILED-001";
+  const ROLLED_BACK_NODE_ID = "GP-PI-SMOKE-ROLLED-BACK-001";
+
+  beforeAll(async () => {
+    // Reset shared in-memory state so these tests are independent of the happy-path suite
+    wupNodeStates.clear();
+    piBatchNodes.clear();
+    piBatches.clear();
+    piAssignments.clear();
+
+    ({ server, base } = await bootServer());
+  });
+
+  afterAll(() => closeServer(server));
+
+  // ── status:'failed' ──────────────────────────────────────────────────────────
+
+  describe("status: 'failed'", () => {
+    let batchId:   string;
+    let releaseId: string;
+
+    it("F1 — bulk-deploy dispatches the node; ack_status starts as 'pending'", async () => {
+      const res = await fetch(`${base}/api/kojie/bulk-deploy`, {
+        method:  "POST",
+        headers: {
+          "Content-Type":  "application/json",
+          "Authorization": `Bearer ${KOJIE_TOKEN}`,
+        },
+        body: JSON.stringify({
+          nodes: [{ nodeId: FAILED_NODE_ID, domain: "nuclear-dnd", tier: "ot" }],
+        }),
+      });
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        ok: boolean; batchId: string; version: string;
+        nodes: Array<{ nodeId: string; ackStatus: string }>;
+      };
+
+      expect(body.ok).toBe(true);
+      expect(typeof body.batchId).toBe("string");
+      expect(body.nodes).toHaveLength(1);
+      expect(body.nodes[0].nodeId).toBe(FAILED_NODE_ID);
+      expect(body.nodes[0].ackStatus).toBe("pending");
+
+      batchId   = body.batchId;
+      releaseId = Array.from(wupReleases.keys())[0];
+    });
+
+    it("F2 — POST /wup/ack with status:'failed' returns ok:true and receipt chain", async () => {
+      const res = await fetch(`${base}/wup/ack`, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nodeId:    FAILED_NODE_ID,
+          releaseId,
+          status:    "failed",
+          health:    "service-crash",
+          piVersion: "0.9.9",
+        }),
+      });
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        ok: boolean; nodeId: string; status: string;
+        receipts: Record<string, string>;
+      };
+
+      expect(body.ok).toBe(true);
+      expect(body.nodeId).toBe(FAILED_NODE_ID);
+      expect(body.status).toBe("failed");
+
+      // Confirm the receipt chain was generated even for a failure
+      expect(typeof body.receipts["WUPPI-CR"]).toBe("string");
+      expect(typeof body.receipts["WUPAK-CR"]).toBe("string");
+      expect(typeof body.receipts["WUPSD-CR"]).toBe("string");
+      expect(body.receipts["WUPPI-CR"].length).toBeGreaterThan(0);
+    });
+
+    it("F3 — GET /api/kojie/bulk-deploy/:batchId shows ack_status 'failed' (not 'applied')", async () => {
+      const res = await fetch(`${base}/api/kojie/bulk-deploy/${batchId}`, {
+        headers: { "Authorization": `Bearer ${KOJIE_TOKEN}` },
+      });
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        ok: boolean; batchId: string;
+        nodes: Array<{ nodeId: string; ackStatus: string | null }>;
+      };
+
+      expect(body.ok).toBe(true);
+      expect(body.batchId).toBe(batchId);
+      expect(body.nodes).toHaveLength(1);
+      expect(body.nodes[0].nodeId).toBe(FAILED_NODE_ID);
+
+      // Core assertion: a failed ack must NOT appear as 'applied'
+      expect(
+        body.nodes[0].ackStatus,
+        `Expected ack_status to be "failed" after a failed /wup/ack, got "${body.nodes[0].ackStatus}"`,
+      ).toBe("failed");
+    });
+  });
+
+  // ── status:'rolled_back' ─────────────────────────────────────────────────────
+
+  describe("status: 'rolled_back'", () => {
+    let batchId:   string;
+    let releaseId: string;
+
+    it("R1 — bulk-deploy dispatches the node; ack_status starts as 'pending'", async () => {
+      const res = await fetch(`${base}/api/kojie/bulk-deploy`, {
+        method:  "POST",
+        headers: {
+          "Content-Type":  "application/json",
+          "Authorization": `Bearer ${KOJIE_TOKEN}`,
+        },
+        body: JSON.stringify({
+          nodes: [{ nodeId: ROLLED_BACK_NODE_ID, domain: "nuclear-dnd", tier: "ot" }],
+        }),
+      });
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        ok: boolean; batchId: string; version: string;
+        nodes: Array<{ nodeId: string; ackStatus: string }>;
+      };
+
+      expect(body.ok).toBe(true);
+      expect(typeof body.batchId).toBe("string");
+      expect(body.nodes).toHaveLength(1);
+      expect(body.nodes[0].nodeId).toBe(ROLLED_BACK_NODE_ID);
+      expect(body.nodes[0].ackStatus).toBe("pending");
+
+      batchId   = body.batchId;
+      releaseId = Array.from(wupReleases.keys())[0];
+    });
+
+    it("R2 — POST /wup/ack with status:'rolled_back' returns ok:true and receipt chain", async () => {
+      const res = await fetch(`${base}/wup/ack`, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nodeId:    ROLLED_BACK_NODE_ID,
+          releaseId,
+          status:    "rolled_back",
+          health:    "reverted-to-previous",
+          piVersion: "0.8.0",
+        }),
+      });
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        ok: boolean; nodeId: string; status: string;
+        receipts: Record<string, string>;
+      };
+
+      expect(body.ok).toBe(true);
+      expect(body.nodeId).toBe(ROLLED_BACK_NODE_ID);
+      expect(body.status).toBe("rolled_back");
+
+      // Confirm the receipt chain was generated even for a rollback
+      expect(typeof body.receipts["WUPPI-CR"]).toBe("string");
+      expect(typeof body.receipts["WUPAK-CR"]).toBe("string");
+      expect(typeof body.receipts["WUPSD-CR"]).toBe("string");
+      expect(body.receipts["WUPPI-CR"].length).toBeGreaterThan(0);
+    });
+
+    it("R3 — GET /api/kojie/bulk-deploy/:batchId shows ack_status 'rolled_back' (not 'applied')", async () => {
+      const res = await fetch(`${base}/api/kojie/bulk-deploy/${batchId}`, {
+        headers: { "Authorization": `Bearer ${KOJIE_TOKEN}` },
+      });
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        ok: boolean; batchId: string;
+        nodes: Array<{ nodeId: string; ackStatus: string | null }>;
+      };
+
+      expect(body.ok).toBe(true);
+      expect(body.batchId).toBe(batchId);
+      expect(body.nodes).toHaveLength(1);
+      expect(body.nodes[0].nodeId).toBe(ROLLED_BACK_NODE_ID);
+
+      // Core assertion: a rolled-back ack must NOT appear as 'applied'
+      expect(
+        body.nodes[0].ackStatus,
+        `Expected ack_status to be "rolled_back" after a rolled_back /wup/ack, got "${body.nodes[0].ackStatus}"`,
+      ).toBe("rolled_back");
+    });
+  });
+
+  // ── Cross-check: 'applied' node version updates; 'failed'/'rolled_back' do not ─
+
+  describe("version preservation on non-applied statuses", () => {
+    const VERSION_CHECK_NODE = "GP-PI-VERSION-CHECK-001";
+    const INITIAL_VERSION    = "0.5.0";
+    let releaseId: string;
+
+    beforeAll(async () => {
+      releaseId = Array.from(wupReleases.keys())[0];
+
+      // Pre-seed the node with a known current_version
+      wupNodeStates.set(VERSION_CHECK_NODE, {
+        node_id:         VERSION_CHECK_NODE,
+        wl_id:           "all",
+        current_version: INITIAL_VERSION,
+        target_version:  "1.0.0",
+        last_release_id: releaseId,
+        ack_status:      "pending",
+        last_check_at:   new Date().toISOString(),
+      });
+    });
+
+    it("VC1 — 'failed' ack does NOT update current_version", async () => {
+      const res = await fetch(`${base}/wup/ack`, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nodeId:    VERSION_CHECK_NODE,
+          releaseId,
+          status:    "failed",
+          piVersion: "1.0.0",   // would be the new version if it had applied
+        }),
+      });
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { ok: boolean; status: string };
+      expect(body.ok).toBe(true);
+      expect(body.status).toBe("failed");
+
+      // The in-memory store should preserve the original version
+      const stored = wupNodeStates.get(VERSION_CHECK_NODE) as any;
+      expect(
+        stored?.current_version,
+        `current_version must stay "${INITIAL_VERSION}" after a failed ack`,
+      ).toBe(INITIAL_VERSION);
+
+      // ack_status must reflect 'failed'
+      expect(stored?.ack_status).toBe("failed");
+    });
+
+    it("VC2 — 'rolled_back' ack does NOT update current_version", async () => {
+      // Reset node to pending with the original version
+      wupNodeStates.set(VERSION_CHECK_NODE, {
+        node_id:         VERSION_CHECK_NODE,
+        wl_id:           "all",
+        current_version: INITIAL_VERSION,
+        target_version:  "1.0.0",
+        last_release_id: releaseId,
+        ack_status:      "pending",
+        last_check_at:   new Date().toISOString(),
+      });
+
+      const res = await fetch(`${base}/wup/ack`, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nodeId:    VERSION_CHECK_NODE,
+          releaseId,
+          status:    "rolled_back",
+          piVersion: "1.0.0",   // would be the new version if it had applied
+        }),
+      });
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { ok: boolean; status: string };
+      expect(body.ok).toBe(true);
+      expect(body.status).toBe("rolled_back");
+
+      const stored = wupNodeStates.get(VERSION_CHECK_NODE) as any;
+      expect(
+        stored?.current_version,
+        `current_version must stay "${INITIAL_VERSION}" after a rolled_back ack`,
+      ).toBe(INITIAL_VERSION);
+
+      expect(stored?.ack_status).toBe("rolled_back");
+    });
+  });
+});

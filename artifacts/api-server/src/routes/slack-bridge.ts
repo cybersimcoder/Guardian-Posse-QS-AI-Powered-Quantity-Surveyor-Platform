@@ -182,9 +182,7 @@ router.get("/slack/channels", requireAuth, requireAdmin, async (_req: Request, r
   try {
     await ensureTables();
     const { rows } = await pool.query(
-      `SELECT channel_name, description, active, last_posted, post_count, created_at,
-              CASE WHEN webhook_url IS NOT NULL THEN 'configured' ELSE NULL END AS webhook_status
-         FROM slack_channel_configs ORDER BY channel_name`
+      `SELECT id, channel_name, webhook_url, description, active FROM slack_channel_configs ORDER BY channel_name`
     );
     res.json({ channels: rows });
   } catch (err) { res.status(500).json({ error: String(err) }); }
@@ -238,7 +236,7 @@ router.post("/slack/send", requireAuth, async (req: Request, res: Response) => {
     if (!channel || !text)
       return res.status(400).json({ error: "channel and text required." });
 
-    const result = await postToSlack(channel, text, blocks, message_type ?? "agent_event", source ?? "gp-crm");
+    const result = await postToSlack(channel, text, undefined, "agent_event", "test");
     res.json(result);
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
@@ -248,19 +246,11 @@ router.post("/slack/send", requireAuth, async (req: Request, res: Response) => {
 router.get("/slack/feed", requireAuth, async (req: Request, res: Response) => {
   try {
     await ensureTables();
-    const limit   = Math.min(parseInt((req.query.limit as string) ?? "50"), 200);
-    const channelFilter = (req.query.channel as string | undefined) ?? null;
-    const { rows } = channelFilter
-      ? await pool.query(
-          `SELECT id, channel_name, message_type, text, status, sabr_receipt, source, created_at
-             FROM slack_message_log WHERE channel_name=$1 ORDER BY created_at DESC LIMIT $2`,
-          [channelFilter, limit]
-        )
-      : await pool.query(
-          `SELECT id, channel_name, message_type, text, status, sabr_receipt, source, created_at
-             FROM slack_message_log ORDER BY created_at DESC LIMIT $1`,
-          [limit]
-        );
+    const limit = Math.min(parseInt((req.query.limit as string) ?? "50"), 200);
+    const { rows } = await pool.query(
+      `SELECT id, channel_name, message_type, source, status, created_at
+       FROM slack_message_log ORDER BY created_at DESC LIMIT $1`, [limit]
+    );
     res.json({ messages: rows });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
@@ -478,9 +468,9 @@ router.post("/slack/sync-offline", requireAuth, async (req: Request, res: Respon
 router.get("/slack/sync-log", requireAuth, async (_req: Request, res: Response) => {
   try {
     await ensureTables();
-    const { rows } = await pool.query(
+      const { rows } = await pool.query(
       `SELECT id, agent_node, tasks_included, channels_sent, aoss_receipt, synced_at
-         FROM slack_sync_log ORDER BY synced_at DESC LIMIT 100`
+       FROM slack_sync_log ORDER BY synced_at DESC LIMIT 100`
     );
     res.json({ syncs: rows });
   } catch (err) { res.status(500).json({ error: String(err) }); }
@@ -523,7 +513,7 @@ router.post("/slack/agent-event", requireAuth, async (req: Request, res: Respons
       critical: "🚨", high: "🔴", normal: "🔵", low: "⚪"
     };
     const pe = priorityEmoji[priority] ?? "🔵";
-    const text = `${pe} *[${event_type}]* ${title}${detail ? `\n${detail}` : ""}\n_agent: ${agent} · priority: ${priority} · GP-#1754 · ${new Date().toLocaleString()}_`;
+    const text = `${pe} *[${event_type}]* ${title}${detail ? `\n> ${detail}` : ""}\n_agent: ${agent} · ${new Date().toLocaleString()}_`;
 
     const result = await postToSlack(channel, text, undefined, "agent_event", agent);
     res.json({ ...result, channel, event_type });
