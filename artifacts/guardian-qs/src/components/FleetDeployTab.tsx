@@ -242,6 +242,8 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
   const [expandedNode,     setExpandedNode]     = useState<string | null>(null);
   const [expandedChecklist, setExpandedChecklist] = useState<string | null>(null);
 
+  const [topologyOffline, setTopologyOffline] = useState(false);
+
   const [activeBatchId, setActiveBatchId] = useState<string | null>(null);
   const [batchNodes,    setBatchNodes]    = useState<BatchNodeStatus[]>([]);
   const [deploying,     setDeploying]     = useState(false);
@@ -270,12 +272,17 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
     setLoading(true);
     try {
       const [topoRes, fleetRes, assignRes] = await Promise.all([
-        fetch(`${API}/api/pi-mesh/topology`),
+        fetch(`${API}/api/pi-mesh/topology`).catch(() => null),
         fetch(`${API}/api/kojie/fleet-status?email=${emailQ}`, { headers: authHeaders() }),
         fetch(`${API}/api/kojie/deploy-assignments?email=${emailQ}`, { headers: authHeaders() }),
       ]);
-      const [topoData, fleetData, assignData] = await Promise.all([
-        topoRes.json().catch(() => ({})),
+
+      // Topology is optional — flag degraded mode if it failed or returned non-ok
+      const topoOk = topoRes !== null && topoRes.ok;
+      setTopologyOffline(!topoOk);
+      const topoData = topoOk ? await topoRes!.json().catch(() => ({})) : {};
+
+      const [fleetData, assignData] = await Promise.all([
         fleetRes.json().catch(() => ({})),
         assignRes.json().catch(() => ({})),
       ]);
@@ -286,7 +293,7 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
         for (const a of assignData.assignments) map[a.nodeId] = a;
         setAssignments(map);
       }
-    } catch { /* silent */ } finally { setLoading(false); }
+    } catch { /* fleet-status / assign failures — topology state already set above */ } finally { setLoading(false); }
   }, [API, emailQ]);
 
   useEffect(() => { loadAll(); }, [loadAll]);
@@ -552,6 +559,18 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* ── Topology offline banner ─────────────────────────────────────────────── */}
+      {topologyOffline && (
+        <div
+          role="alert"
+          data-testid="topology-offline-banner"
+          className="flex items-center gap-2 rounded-xl border border-yellow-700/60 bg-yellow-950/30 px-4 py-3 text-yellow-300 text-xs font-semibold"
+        >
+          <AlertTriangle className="w-4 h-4 flex-shrink-0 text-yellow-400" />
+          Pi mesh topology is unavailable — showing WUP-registered nodes only
         </div>
       )}
 

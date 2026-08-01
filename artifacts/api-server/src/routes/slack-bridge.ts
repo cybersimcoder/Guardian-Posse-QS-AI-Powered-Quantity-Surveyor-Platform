@@ -31,30 +31,7 @@ import { pool } from "@workspace/db";
 import crypto from "node:crypto";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { sealProjectEnclave } from "./pqe-enclave.js";
-import { requireAdmin } from "../middleware/security.js";
-import { getAuth } from "@clerk/express";
-
-// ── Auth helpers ──────────────────────────────────────────────────────────────
-// Accepts any of:
-//   1. x-admin-key header matching ADMIN_KEY  — Pi machine-to-machine credential
-//   2. Clerk session (cookie or Authorization: Bearer <clerk-token>)  — browser CRM users
-// Rejects with 401 if none of the above is present.
-function requireAuthOrAdminKey(req: Request, res: Response, next: NextFunction): void {
-  const adminKey = (req.headers["x-admin-key"] ?? "") as string;
-  if (adminKey && adminKey === process.env.ADMIN_KEY) { next(); return; }
-  // Fall back to Clerk session validation (set by clerkMiddleware upstream)
-  const auth = getAuth(req) as { userId?: string; sessionClaims?: Record<string, unknown> } | null;
-  const userId = auth?.userId ?? (auth?.sessionClaims?.["userId"] as string | undefined);
-  if (userId) { next(); return; }
-  res.status(401).json({ error: "Authentication required (Clerk session or x-admin-key)." });
-}
-
-// Admin-level gate: Clerk session + admin email list OR machine ADMIN_KEY.
-function requireAdminOrAdminKey(req: Request, res: Response, next: NextFunction): void {
-  const adminKey = (req.headers["x-admin-key"] ?? "") as string;
-  if (adminKey && adminKey === process.env.ADMIN_KEY) { next(); return; }
-  requireAuthOrAdminKey(req, res, () => requireAdmin(req, res, next));
-}
+import { requireAuth, requireAdmin } from "../middleware/security.js";
 
 const router = Router();
 
@@ -199,19 +176,23 @@ async function postToSlack(
 }
 
 // ── GET /slack/channels ────────────────────────────────────────────────────────
-router.get("/slack/channels", requireAuthOrAdminKey, async (_req: Request, res: Response) => {
+// Admin-only: webhook_url values are incoming-webhook secrets and must not be
+// exposed to unauthenticated callers.
+router.get("/slack/channels", requireAuth, requireAdmin, async (_req: Request, res: Response) => {
   try {
     await ensureTables();
-      const { rows } = await pool.query(
-        `SELECT webhook_url FROM slack_channel_configs WHERE channel_name=$1`, [channelName]
-      );
+    const { rows } = await pool.query(
+      `SELECT channel_name, description, active, last_posted, post_count, created_at,
+              CASE WHEN webhook_url IS NOT NULL THEN 'configured' ELSE NULL END AS webhook_status
+         FROM slack_channel_configs ORDER BY channel_name`
+    );
     res.json({ channels: rows });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
 
 // ── POST /slack/channels ───────────────────────────────────────────────────────
 // Register or update a webhook URL for a named channel.
-router.post("/slack/channels", requireAdminOrAdminKey, async (req: Request, res: Response) => {
+router.post("/slack/channels", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { channel_name, webhook_url, description } = req.body as {
@@ -235,7 +216,7 @@ router.post("/slack/channels", requireAdminOrAdminKey, async (req: Request, res:
 });
 
 // ── DELETE /slack/channels/:name ──────────────────────────────────────────────
-router.delete("/slack/channels/:name", requireAdminOrAdminKey, async (req: Request, res: Response) => {
+router.delete("/slack/channels/:name", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     await pool.query(
@@ -248,7 +229,7 @@ router.delete("/slack/channels/:name", requireAdminOrAdminKey, async (req: Reque
 
 // ── POST /slack/send ──────────────────────────────────────────────────────────
 // Post an ad-hoc message to a named GP channel.
-router.post("/slack/send", requireAuthOrAdminKey, async (req: Request, res: Response) => {
+router.post("/slack/send", requireAuth, async (req: Request, res: Response) => {
   try {
     const { channel, text, blocks, message_type, source } = req.body as {
       channel?: string; text?: string; blocks?: object[];
@@ -257,21 +238,29 @@ router.post("/slack/send", requireAuthOrAdminKey, async (req: Request, res: Resp
     if (!channel || !text)
       return res.status(400).json({ error: "channel and text required." });
 
-    const result = await postToSlack(channelName, text, undefined, "agent_event", "test");
+    const result = await postToSlack(channel, text, blocks, message_type ?? "agent_event", source ?? "gp-crm");
     res.json(result);
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
 
 // ── GET /slack/feed ───────────────────────────────────────────────────────────
 // Operational message log for CRM Slack panel.
-router.get("/slack/feed", requireAuthOrAdminKey, async (req: Request, res: Response) => {
+router.get("/slack/feed", requireAuth, async (req: Request, res: Response) => {
   try {
     await ensureTables();
-    const limit = Math.min(parseInt((req.query.limit as string) ?? "50"), 200);
+    const limit   = Math.min(parseInt((req.query.limit as string) ?? "50"), 200);
     const channelFilter = (req.query.channel as string | undefined) ?? null;
-      const { rows } = await pool.query(
-        `SELECT webhook_url FROM slack_channel_configs WHERE channel_name=$1`, [channelName]
-      );
+    const { rows } = channelFilter
+      ? await pool.query(
+          `SELECT id, channel_name, message_type, text, status, sabr_receipt, source, created_at
+             FROM slack_message_log WHERE channel_name=$1 ORDER BY created_at DESC LIMIT $2`,
+          [channelFilter, limit]
+        )
+      : await pool.query(
+          `SELECT id, channel_name, message_type, text, status, sabr_receipt, source, created_at
+             FROM slack_message_log ORDER BY created_at DESC LIMIT $1`,
+          [limit]
+        );
     res.json({ messages: rows });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
@@ -280,7 +269,7 @@ router.get("/slack/feed", requireAuthOrAdminKey, async (req: Request, res: Respo
 // AOSS-CR — Agent Offline Sync Summary
 // Reads all offline_ops_tasks since last sync, formats a structured Slack
 // summary, posts to gp-agents (+ mirrors critical to domain channels).
-router.post("/slack/sync-offline", requireAuthOrAdminKey, async (req: Request, res: Response) => {
+router.post("/slack/sync-offline", requireAuth, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const agentNode = (req.body as { agentNode?: string }).agentNode ?? "default";
@@ -423,7 +412,7 @@ router.post("/slack/sync-offline", requireAuthOrAdminKey, async (req: Request, r
         if (!projectId || seenProjects.has(projectId)) continue;
         seenProjects.add(projectId);
 
-        const sealResult = await sealProjectEnclave(projectId, agentNode);
+        const sealResult = await sealProjectEnclave(projectId, agentNode, agentNode);
         pqeSealResults.push({
           projectId,
           ok: sealResult.ok,
@@ -486,12 +475,13 @@ router.post("/slack/sync-offline", requireAuthOrAdminKey, async (req: Request, r
 
 // ── GET /slack/sync-log ────────────────────────────────────────────────────────
 // Sync metadata for CRM Slack panel (no message content).
-router.get("/slack/sync-log", requireAuthOrAdminKey, async (_req: Request, res: Response) => {
+router.get("/slack/sync-log", requireAuth, async (_req: Request, res: Response) => {
   try {
     await ensureTables();
-      const { rows } = await pool.query(
-        `SELECT webhook_url FROM slack_channel_configs WHERE channel_name=$1`, [channelName]
-      );
+    const { rows } = await pool.query(
+      `SELECT id, agent_node, tasks_included, channels_sent, aoss_receipt, synced_at
+         FROM slack_sync_log ORDER BY synced_at DESC LIMIT 100`
+    );
     res.json({ syncs: rows });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
@@ -499,7 +489,7 @@ router.get("/slack/sync-log", requireAuthOrAdminKey, async (_req: Request, res: 
 // ── POST /slack/agent-event ───────────────────────────────────────────────────
 // Structured event from any GP agent — auto-routes to the right channel.
 // Payload: { event_type, title, detail, agent, priority }
-router.post("/slack/agent-event", requireAuthOrAdminKey, async (req: Request, res: Response) => {
+router.post("/slack/agent-event", requireAuth, async (req: Request, res: Response) => {
   try {
     const {
       event_type = "general",
@@ -533,16 +523,16 @@ router.post("/slack/agent-event", requireAuthOrAdminKey, async (req: Request, re
       critical: "🚨", high: "🔴", normal: "🔵", low: "⚪"
     };
     const pe = priorityEmoji[priority] ?? "🔵";
-    const text = `✅ *GP Channel Test* — \`#${channelName}\` is connected.\n_SABR-CR · GP-#1754 · ${new Date().toLocaleString()}_`;
+    const text = `${pe} *[${event_type}]* ${title}${detail ? `\n${detail}` : ""}\n_agent: ${agent} · priority: ${priority} · GP-#1754 · ${new Date().toLocaleString()}_`;
 
-    const result = await postToSlack(channelName, text, undefined, "agent_event", "test");
+    const result = await postToSlack(channel, text, undefined, "agent_event", agent);
     res.json({ ...result, channel, event_type });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
 
 // ── POST /slack/test ──────────────────────────────────────────────────────────
 // Test a specific channel webhook with a ping message.
-router.post("/slack/test/:channelName", requireAdminOrAdminKey, async (req: Request, res: Response) => {
+router.post("/slack/test/:channelName", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const channelName = req.params["channelName"] as string;
