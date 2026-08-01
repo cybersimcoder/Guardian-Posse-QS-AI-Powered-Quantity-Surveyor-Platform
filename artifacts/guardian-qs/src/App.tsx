@@ -154,6 +154,7 @@ import MintNetworking from "@/pages/MintNetworking";
 import HomeNetworkSovereignty from "@/pages/HomeNetworkSovereignty";
 import VeriGateSovereignBridge from "@/pages/VeriGateSovereignBridge";
 import VcgSupercharge from "@/pages/VcgSupercharge";
+import GpRtosAiSovereignty from "@/pages/GpRtosAiSovereignty";
 import SovereignPlatformNetwork from "@/pages/SovereignPlatformNetwork";
 import SovereignAiRouter from "@/pages/SovereignAiRouter";
 import SovereignCodebookSuite from "@/pages/SovereignCodebookSuite";
@@ -649,6 +650,7 @@ function GatedRouter() {
             <Route path="/aca-extensions" component={AcaExtensions} />
             <Route path="/zkp-attestation-suite" component={ZkpAttestationSuite} />
             <Route path="/nucleus-kiss-suite" component={NucleusKissSuite} />
+            <Route path="/gp-rtos-ai" component={GpRtosAiSovereignty} />
             <Route path="/site-command-center" component={SiteCommandCenter} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />

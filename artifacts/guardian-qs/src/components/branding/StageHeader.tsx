@@ -23,6 +23,7 @@ const SEGMENT_OVERRIDES: Record<string, string> = {
   "recruiting-moderation": "Recruiting Moderation",
   "zeroclaw-compliance":   "SpiderClaw Compliance",
   "zeroclaw-platforms":    "SpiderClaw Platform Hub",
+  "gp-rtos-ai":            "GP_RTOS AI Sovereignty Stack",
 };
 
 function titleize(slug: string): string {

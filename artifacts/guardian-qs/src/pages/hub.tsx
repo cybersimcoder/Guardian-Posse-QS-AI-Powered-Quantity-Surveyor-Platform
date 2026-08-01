@@ -746,6 +746,17 @@ const ALL_PLATFORMS: AllPlatform[] = [
     iconColor: "text-primary",
   },
   {
+    title: "GP_RTOS AI Sovereignty Stack",
+    tagline: "AI Governance · AI Encryption · AI at Hardware Speed",
+    desc: "Knits GP_RTOS + Merkle Root + PCM^RTOS + Site Composer into one white-label deliverable. Every AI inference is WCET-bounded, PCM-encrypted, and Merkle-anchored to a VeriGate CRTA — before any OS layer can alter the result. FAM-GAHS GP-#1723–#1732.",
+    href: "/gp-rtos-ai",
+    badge: "AI · RTOS",
+    bullets: ["GP_RTOS WCET-bounded inference", "PCM codec weight encryption", "White-label SACP-CR export"],
+    Icon: Zap,
+    iconBg: "bg-yellow-300/10",
+    iconColor: "text-yellow-300",
+  },
+  {
     title: "Guardian QS",
     tagline: "Compliance & governance operations",
     desc: "The operations layer. CMMC evidence tracking, SpiderClaw posture, incident response, LINAC beam governance, audit chain, and 40+ admin tools for regulated-industry operators.",
