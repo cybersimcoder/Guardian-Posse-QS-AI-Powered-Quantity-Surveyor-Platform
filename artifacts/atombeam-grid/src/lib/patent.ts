@@ -19655,7 +19655,7 @@ export const PATENT_1652: PatentStatus = { stage: "submitted" };
  *
  * Standards: NIST SP 800-188 · ISO/IEC 19941 §5.4 · CMMC L2 MP.3.122.
  */
-export const PATENT_1653: PatentStatus = { stage: "submitted" };
+export const PATENT_1653: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1654 — CBSFT-CR: Statistical Sifting Transform Receipt
@@ -19671,7 +19671,7 @@ export const PATENT_1653: PatentStatus = { stage: "submitted" };
  *
  * Standards: IEEE 1857 · ISO/IEC 15444 §A.3.
  */
-export const PATENT_1654: PatentStatus = { stage: "submitted" };
+export const PATENT_1654: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1655 — CBSCS-CR: Corpus Stratification Receipt
@@ -19687,7 +19687,7 @@ export const PATENT_1654: PatentStatus = { stage: "submitted" };
  *
  * Standards: Shannon entropy (IEEE 1948) · NIST SP 800-90B §3.1.
  */
-export const PATENT_1655: PatentStatus = { stage: "submitted" };
+export const PATENT_1655: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1656 — CBSEC-CR: Entropy Calibration Receipt
@@ -19703,7 +19703,7 @@ export const PATENT_1655: PatentStatus = { stage: "submitted" };
  *
  * Standards: Shannon source coding theorem · ITU-T H.265 §A.2.
  */
-export const PATENT_1656: PatentStatus = { stage: "submitted" };
+export const PATENT_1656: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1657 — CBSVA-CR: Variance-Anchored Symbol Receipt
@@ -19719,7 +19719,7 @@ export const PATENT_1656: PatentStatus = { stage: "submitted" };
  *
  * Standards: Kolmogorov complexity · NIST SP 800-90B §6.3.
  */
-export const PATENT_1657: PatentStatus = { stage: "submitted" };
+export const PATENT_1657: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1658 — CBSCP-CR: Codebook Composition Receipt
@@ -19735,7 +19735,7 @@ export const PATENT_1657: PatentStatus = { stage: "submitted" };
  *
  * Standards: RFC 6962 (Merkle) · NIST SP 800-57 §5.6.
  */
-export const PATENT_1658: PatentStatus = { stage: "submitted" };
+export const PATENT_1658: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1659 — CBSGA-CR: Codebook Governance Attestation Receipt
@@ -19751,7 +19751,7 @@ export const PATENT_1658: PatentStatus = { stage: "submitted" };
  *
  * Standards: FIPS 198-1 (HMAC) · NIST SP 800-57 Part 1 Rev 5 · CMMC L2 SC.3.177.
  */
-export const PATENT_1659: PatentStatus = { stage: "submitted" };
+export const PATENT_1659: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1660 — CBSRV-CR: Codebook Revision Gate Receipt
@@ -19767,7 +19767,7 @@ export const PATENT_1659: PatentStatus = { stage: "submitted" };
  *
  * Standards: RFC 5280 §4.2.1.9 · NIST SP 800-57 §5.6.1 · FedRAMP SA-10.
  */
-export const PATENT_1660: PatentStatus = { stage: "submitted" };
+export const PATENT_1660: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1661 — CBSGF-CR: Codebook Sovereignty Fusion Receipt
@@ -19783,7 +19783,7 @@ export const PATENT_1660: PatentStatus = { stage: "submitted" };
  *
  * Standards: NIST SP 800-108 · RFC 2104 · ISO/IEC 19941 §6.2.
  */
-export const PATENT_1661: PatentStatus = { stage: "submitted" };
+export const PATENT_1661: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1662 — CBSSD-CR: Codebook Sovereignty Declaration
@@ -19809,7 +19809,7 @@ export const PATENT_1661: PatentStatus = { stage: "submitted" };
  * Standards: NIST AI RMF 2.0 MAP-5.2 · EU AI Act Art. 10 · FedRAMP SA-9 ·
  *            CMMC L2 SC.3.177 · NERC CIP-007-6.
  */
-export const PATENT_1662: PatentStatus = { stage: "submitted" };
+export const PATENT_1662: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 // Next free: GP-#1663
 
 // ── FAM-CWE — Codeword Encryption & Verification Suite (GP-#1663–#1672) ─────
@@ -19828,7 +19828,7 @@ export const PATENT_1662: PatentStatus = { stage: "submitted" };
  *
  * Standards: NIST SP 800-108 Rev 1 · FIPS 198-1 · CMMC L2 SC.3.177.
  */
-export const PATENT_1663: PatentStatus = { stage: "submitted" };
+export const PATENT_1663: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1664 — CWESC-CR: Codeword Symbol Cipher Receipt
@@ -19844,7 +19844,7 @@ export const PATENT_1663: PatentStatus = { stage: "submitted" };
  *
  * Standards: NIST SP 800-38D (GCM) · FIPS 197 · RFC 5116.
  */
-export const PATENT_1664: PatentStatus = { stage: "submitted" };
+export const PATENT_1664: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1665 — CWESP-CR: Codeword Substitution Prevention Receipt
@@ -19860,7 +19860,7 @@ export const PATENT_1664: PatentStatus = { stage: "submitted" };
  *
  * Standards: RFC 8446 §5.3 · CMMC L2 SC.3.185.
  */
-export const PATENT_1665: PatentStatus = { stage: "submitted" };
+export const PATENT_1665: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1666 — CWECV-CR: Codeword Coverage Verification Receipt
@@ -19875,7 +19875,7 @@ export const PATENT_1665: PatentStatus = { stage: "submitted" };
  *
  * Standards: RFC 6962 §2.1 · NIST SP 800-57 §5.2.
  */
-export const PATENT_1666: PatentStatus = { stage: "submitted" };
+export const PATENT_1666: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1667 — CWERT-CR: Codeword Round-Trip Receipt
@@ -19890,7 +19890,7 @@ export const PATENT_1666: PatentStatus = { stage: "submitted" };
  *
  * Standards: Shannon lossless coding theorem · IEEE 1857 §A.1.
  */
-export const PATENT_1667: PatentStatus = { stage: "submitted" };
+export const PATENT_1667: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1668 — CWECC-CR: Codeword Chain Continuity Receipt
@@ -19905,7 +19905,7 @@ export const PATENT_1667: PatentStatus = { stage: "submitted" };
  *
  * Standards: NIST SP 800-90A · RFC 4226 §5.3 · FIPS 198-1.
  */
-export const PATENT_1668: PatentStatus = { stage: "submitted" };
+export const PATENT_1668: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1669 — CWEVL-CR: Codeword Volume Lock Receipt
@@ -19920,7 +19920,7 @@ export const PATENT_1668: PatentStatus = { stage: "submitted" };
  *
  * Standards: RFC 8452 §2 · CMMC L2 SI.3.218.
  */
-export const PATENT_1669: PatentStatus = { stage: "submitted" };
+export const PATENT_1669: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1670 — CWEAK-CR: Codeword Agility Key Receipt
@@ -19935,7 +19935,7 @@ export const PATENT_1669: PatentStatus = { stage: "submitted" };
  *
  * Standards: CNSA 2.0 · NIST SP 800-57 §5.6.1 · FIPS 203.
  */
-export const PATENT_1670: PatentStatus = { stage: "submitted" };
+export const PATENT_1670: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1671 — CWEGF-CR: Codeword Encryption Fusion Receipt
@@ -19950,7 +19950,7 @@ export const PATENT_1670: PatentStatus = { stage: "submitted" };
  *
  * Standards: NIST SP 800-108 · RFC 2104 · ISO/IEC 19941 §6.3.
  */
-export const PATENT_1671: PatentStatus = { stage: "submitted" };
+export const PATENT_1671: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * PATENT_1672 — CWESD-CR: Codeword Encryption Sovereignty Declaration
@@ -19967,7 +19967,7 @@ export const PATENT_1671: PatentStatus = { stage: "submitted" };
  *
  * Standards: NIST AI RMF 2.0 GOVERN-6.2 · FedRAMP AU-9 · NERC CIP-007-6 R4 · CMMC L2 AU.3.048.
  */
-export const PATENT_1672: PatentStatus = { stage: "submitted" };
+export const PATENT_1672: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 // ── FAM-NCA — Nucleus Codec Attestation Suite (GP-#1673–#1682) ───────────────
 
