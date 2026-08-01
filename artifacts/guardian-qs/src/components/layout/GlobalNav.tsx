@@ -434,7 +434,7 @@ export function GlobalNav() {
         </a>
 
         {/* ── Desktop nav items ─────────────────────────────────────────────── */}
-        <div className="relative hidden md:flex items-center gap-0.5 flex-1 min-w-0 overflow-hidden">
+        <div className="relative hidden md:flex items-center gap-0.5 flex-1 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 
           {/* All Projects — direct link */}
           <Link
