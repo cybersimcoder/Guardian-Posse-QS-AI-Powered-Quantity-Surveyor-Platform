@@ -5,6 +5,7 @@ import { db } from "@workspace/db";
 import { crmContacts, crmDeals, crmActivities, crmAuditLog, crmWorkOrders, crmChangeOrders, crmCommunications, crmMeetings } from "@workspace/db";
 import { eq, and, ilike, or, desc, sql } from "drizzle-orm";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
+import { ensureCanCharge, chargeCredits, QuotaExceededError } from "../lib/hunterQuota.js";
 
 export const crmRouter = Router();
 
@@ -1168,6 +1169,34 @@ crmRouter.post("/contacts/:id/brief", async (req, res) => {
   // ── Parallel fetch: website scrape + Hunter.io enrichment ─────────────────
   const HUNTER_KEY = process.env.HUNTER_API_KEY ?? null;
 
+  // ── Hunter quota pre-check ────────────────────────────────────────────────
+  // Count how many Hunter calls this brief would make, then verify the owner
+  // has enough credits. On exhaustion we degrade gracefully (skip Hunter) rather
+  // than returning an error — the brief is still useful from website + CRM data.
+  const briefOwner: string =
+    ((req as any).verifiedEmail as string | undefined)?.toLowerCase() ?? "crm:system";
+
+  const hunterCallCount = [
+    !!(HUNTER_KEY && companyDomain),  // domain-search
+    !!(HUNTER_KEY && contact.email),  // email-verifier
+  ].filter(Boolean).length;
+
+  let hunterQuotaSkipped = false;
+  if (hunterCallCount > 0) {
+    try {
+      await ensureCanCharge(briefOwner, hunterCallCount);
+    } catch (e) {
+      if (e instanceof QuotaExceededError) {
+        hunterQuotaSkipped = true;
+        console.info("[CRM] brief: Hunter quota exhausted for owner %s — proceeding without Hunter data", briefOwner);
+      } else {
+        throw e;
+      }
+    }
+  }
+
+  let hunterCreditsRemaining: number | null = null;
+
   const [websiteResult, hunterDomainResult, hunterVerifyResult] = await Promise.allSettled([
     // 1. Company website scrape
     (async (): Promise<string> => {
@@ -1189,7 +1218,7 @@ crmRouter.post("/contacts/:id/brief", async (req, res) => {
 
     // 2. Hunter.io domain search — email pattern + department breakdown + headcount
     (async () => {
-      if (!HUNTER_KEY || !companyDomain) return null;
+      if (!HUNTER_KEY || !companyDomain || hunterQuotaSkipped) return null;
       // NOTE: never log this URL — it contains the api_key
       const params = new URLSearchParams({ domain: companyDomain, api_key: HUNTER_KEY, limit: "10" });
       const r = await fetch(`https://api.hunter.io/v2/domain-search?${params}`, {
@@ -1216,7 +1245,7 @@ crmRouter.post("/contacts/:id/brief", async (req, res) => {
 
     // 3. Hunter.io email verifier — is the contact's email deliverable?
     (async () => {
-      if (!HUNTER_KEY || !contact.email) return null;
+      if (!HUNTER_KEY || !contact.email || hunterQuotaSkipped) return null;
       const params = new URLSearchParams({ email: contact.email, api_key: HUNTER_KEY });
       const r = await fetch(`https://api.hunter.io/v2/email-verifier?${params}`, {
         signal: AbortSignal.timeout(8000),
@@ -1248,6 +1277,26 @@ crmRouter.post("/contacts/:id/brief", async (req, res) => {
   const websiteText = websiteResult.status === "fulfilled" ? websiteResult.value : "";
   const hunterDomain = hunterDomainResult.status === "fulfilled" ? hunterDomainResult.value : null;
   const hunterVerify = hunterVerifyResult.status === "fulfilled" ? hunterVerifyResult.value : null;
+
+  // ── Charge credits for successful Hunter calls ────────────────────────────
+  // Count only calls that actually returned data (null == API key missing,
+  // quota-skipped, or upstream error — none of those cost a credit).
+  if (!hunterQuotaSkipped && hunterCallCount > 0) {
+    const creditsToCharge = [hunterDomain, hunterVerify].filter(v => v !== null).length;
+    if (creditsToCharge > 0) {
+      try {
+        const snap = await chargeCredits(briefOwner, creditsToCharge);
+        hunterCreditsRemaining = snap.unlimited ? -1 : snap.remaining;
+      } catch (e) {
+        // Quota exhausted by a concurrent request — non-fatal; data already fetched.
+        if (e instanceof QuotaExceededError) {
+          hunterCreditsRemaining = 0;
+        } else {
+          console.error("[CRM] brief: chargeCredits failed:", e);
+        }
+      }
+    }
+  }
 
   // ── Hunter intelligence summary for AI prompt ─────────────────────────────
   let hunterContext = "";
@@ -1348,14 +1397,21 @@ Generate the pre-meeting intelligence brief for this contact.`;
     description: "CRM Privacy Leak Prevention Receipt — records exactly which contact fields were accessed and which AI model processed them. No raw contact data leaves this receipt boundary.",
   };
 
-  await appendAuditLog("brief.generated", "contact", id, { companyDomain, gpFitScore: (brief as Record<string, unknown>).gpFitScore });
+  await appendAuditLog("brief.generated", "contact", id, {
+    companyDomain,
+    gpFitScore: (brief as Record<string, unknown>).gpFitScore,
+    hunterSkipped: hunterQuotaSkipped,
+    hunterCreditsRemaining: hunterCreditsRemaining ?? undefined,
+  });
 
   // ── Hunter.io enrichment payload ─────────────────────────────────────────
   const hunterData = HUNTER_KEY
     ? {
         domain: hunterDomain ?? null,
         verify: hunterVerify ?? null,
-        skipped: false,
+        skipped: hunterQuotaSkipped,
+        ...(hunterQuotaSkipped ? { reason: "hunter_credits_exhausted" } : {}),
+        ...(hunterCreditsRemaining !== null ? { creditsRemaining: hunterCreditsRemaining } : {}),
       }
     : { skipped: true, reason: "HUNTER_API_KEY not configured" };
 
