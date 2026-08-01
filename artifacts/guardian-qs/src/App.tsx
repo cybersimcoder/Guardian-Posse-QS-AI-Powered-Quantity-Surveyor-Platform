@@ -153,6 +153,7 @@ import FamDac from "@/pages/FamDac";
 import MintNetworking from "@/pages/MintNetworking";
 import HomeNetworkSovereignty from "@/pages/HomeNetworkSovereignty";
 import VeriGateSovereignBridge from "@/pages/VeriGateSovereignBridge";
+import VcgSupercharge from "@/pages/VcgSupercharge";
 import SovereignPlatformNetwork from "@/pages/SovereignPlatformNetwork";
 import SovereignAiRouter from "@/pages/SovereignAiRouter";
 import SovereignCodebookSuite from "@/pages/SovereignCodebookSuite";
@@ -616,6 +617,8 @@ function GatedRouter() {
             <Route path="/mint-networking" component={MintNetworking} />
             <Route path="/home-network-sovereignty" component={HomeNetworkSovereignty} />
             <Route path="/verigate-sovereign-bridge" component={VeriGateSovereignBridge} />
+            <Route path="/vcg-bridge" component={VeriGateSovereignBridge} />
+            <Route path="/vcg-supercharge" component={VcgSupercharge} />
             <Route path="/sovereign-platform-network" component={SovereignPlatformNetwork} />
             <Route path="/sovereign-ai-router" component={SovereignAiRouter} />
             <Route path="/codebook-sovereignty" component={SovereignCodebookSuite} />

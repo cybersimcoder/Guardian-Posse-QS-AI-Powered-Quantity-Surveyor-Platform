@@ -648,6 +648,11 @@ router.use("/spiderclaw", scOfflineOpsRouter);
 import complianceRepoRouter from "./compliance-repo.js";
 router.use("/compliance-repo", complianceRepoRouter);
 
+// ── Protected routes must be mounted BEFORE ClaraNotes — ClaraNotes has a
+// broad router.use() auth guard that intercepts all requests if mounted first,
+// producing "Unauthorized — sign in to access ClaraNotes" on unrelated routes.
+router.use(protectedRouter);
+
 // ── ClaraNotes — Clinical Documentation AI ────────────────────────────────────
 import claraNotesCnRouter from "./claranotes.js";
 router.use(claraNotesCnRouter);
@@ -680,7 +685,5 @@ router.use("/wup", wupRouter);
 // Stack pages. Allowlist-gated; no directory traversal possible.
 import patentFilingRouter from "./patent-filing.js";
 router.use(patentFilingRouter);
-
-router.use(protectedRouter);
 
 export default router;
