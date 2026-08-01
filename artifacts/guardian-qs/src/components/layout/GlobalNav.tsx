@@ -179,6 +179,7 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
         { name: "Financial Infrastructure",   path: "/financial-infrastructure",    icon: Landmark },
         { name: "Composition Algebra Ext.",   path: "/aca-extensions",              icon: Hash },
         { name: "ZK Proof Attestation",       path: "/zkp-attestation-suite",       icon: Lock },
+        { name: "Nucleus KISS Suite",         path: "/nucleus-kiss-suite",          icon: Zap },
       ],
     },
     {

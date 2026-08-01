@@ -21,6 +21,8 @@ point the live sites will lawfully display **"Patent Pending"**.
 
 **#60 (FAM-ZKP) filed 2026-08-01 — Zero-Knowledge Proof Attestation Suite (GP-#1703–#1712).**
 
+**#61 (FAM-NKS) filed 2026-08-01 — Nucleus KISS Sovereignty Suite (GP-#1713–#1722).**
+
 | # | Invention | Stage | Type | App. No. | Filing date | Notes |
 |---|-----------|-------|------|----------|-------------|-------|
 | 56 | Sovereign Codebook Sifting Chain (FAM-CBS) | submitted | non-provisional | — | 2026-08-01 | Live: /cbs/sift; PATENT_1653–1662; packet at `applications/56-*.md` |
@@ -107,7 +109,7 @@ All ten are backed by live production implementations in this monorepo.
 ## Public marker sync
 
 Each artifact's `patent.ts` drives the badge label:
-- **43 inventions** are at stage `submitted`: #01–#28 (filed 2026-07-07), #34–#43 (filed 2026-07-07), #56–#60 (filed 2026-08-01). ← **we are here**
+- **44 inventions** are at stage `submitted`: #01–#28 (filed 2026-07-07), #34–#43 (filed 2026-07-07), #56–#61 (filed 2026-08-01). ← **we are here**
 - **17 inventions** (#29–#33, #44–#55) are at stage `preparing` — not yet filed.
 
 Stage → badge mapping:

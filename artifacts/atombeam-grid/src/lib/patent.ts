@@ -20527,7 +20527,149 @@ export const PATENT_1711: PatentStatus = { stage: "submitted", filingDate: "2026
  * Related application: GP-NP-60 (non-provisional, filed 2026-08-01).
  */
 export const PATENT_1712: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
-// Next free: GP-#1713
+// ── FAM-NKS — Nucleus KISS Sovereignty Suite (GP-#1713–#1722) ─────────────────
+//
+// Ten inventions making Nucleus a zero-friction KISS install and extending it
+// into a fully attested compression layer — standalone or woven into PCM^RTOS.
+// Every encode produces a VeriGate receipt; every decode proves round-trip
+// faithfulness; RTOS tasks have cryptographic WCET bounds.
+//
+// Related application: GP-NP-61 (non-provisional filed 2026-08-01).
+// Extends: GP-NP-28, FAM-NCA, FAM-ZKP (GP-NP-60).
+
+/**
+ * PATENT_1713 — NKSIB-CR: KISS Install Bootstrap Receipt
+ *
+ * Single-command, zero-prompt Nucleus provisioning: Node check, codebook
+ * build/load, systemd unit write + enable, service start, health poll, and
+ * NKSIB-CR receipt emission — all in one non-interactive pass. Receipt contains
+ * node_id, mode, codebook_hash, encoder/decoder health, install_duration_s.
+ * The install itself is cryptographically attested for the first time.
+ *
+ * Standards: NIST SP 800-128 (config mgmt) · CMMC L2 CM.2.061 · DO-178C.
+ */
+export const PATENT_1713: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1714 — NKSSB-CR: Sovereign Single Bundle Receipt
+ *
+ * Content-addressed tarball embedding encoder + decoder + codebook + vendored
+ * deps. bundle_hash = SHA-256(tarball bytes) published alongside tarball; target
+ * verifies before extracting. No npm install at deploy time — zero network
+ * dependency. Designed for air-gapped environments (nuclear, DoD IL5, offshore).
+ *
+ * Standards: NIST SP 800-161 (SCRM) · CMMC L2 CM.3.068 · NERC CIP-010-2.
+ */
+export const PATENT_1714: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1715 — NKSAC-CR: Auto-Calibration Discovery Receipt
+ *
+ * On first startup without a codebook, Nucleus captures N₀=1000 live packets,
+ * runs one LBG-GCQ pass, locks the resulting codebook, and emits NKSAC-CR with
+ * sample_count, data_profile_id, prev_codebook_hash, new_codebook_hash, and
+ * distortion_reduction_pct. Recalibration chains NKSAC-CR to the previous.
+ * Codebook adapts to actual data distribution without operator involvement.
+ *
+ * Standards: NIST SP 800-137 (ISCM adaptive baseline) · IEC 62443-4-2 · IEEE 1686.
+ */
+export const PATENT_1715: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1716 — NKSCV-CR: Compression Verification Receipt
+ *
+ * For every encode operation: NKSCV-CR = { original_hash=SHA-256(plaintext),
+ * compressed_hash=SHA-256(output), ratio, session_id, seq, codec_version,
+ * crta_tag=SHA-256(NKSCV-CR ∥ prev_crta_tag) }. CRTA-chained tamper-evident
+ * log of every compression operation. Downstream verifies compressed payload
+ * against compressed_hash before decoding. First sovereign compression codec.
+ *
+ * Standards: HIPAA §164.312(e)(2)(ii) · NIST SP 800-53 AU-10 · FedRAMP SC-28.
+ */
+export const PATENT_1716: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1717 — NKSRT-CR: Round-Trip Attestation Receipt
+ *
+ * After decode: NKSRT-CR = { encode_receipt_id, original_hash, decoded_hash,
+ * latency_ms, verdict: LOSSLESS|LOSSY-DECLARED|RECONSTRUCTION-FAILURE,
+ * crta_tag chaining NKSCV-CR }. Proves reconstruction without storing original
+ * at receiver. RECONSTRUCTION-FAILURE propagates to VeriGate gate rejection.
+ * First time compression round-trip is a VeriGate-anchored cryptographic event.
+ *
+ * Standards: DO-178C DAL-A data integrity · IEC 61508 SIL-3 · NIST SP 800-53 SI-7.
+ */
+export const PATENT_1717: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1718 — NKSRX-CR: RTOS Task Integration Receipt
+ *
+ * Nucleus encoder/decoder declared as PCM RTOS tasks with published WCET bounds.
+ * NKSRX-CR per operation: { task_id, wcet_bound_us, actual_us, within_bound,
+ * codec_op, seq, rtos_tick, crta_tag }. WCET-VIOLATION verdict is a cryptographic
+ * event — latency overruns are detectable in the VeriGate chain. Compatible with
+ * FreeRTOS, SafeRTOS, VxWorks, QNX.
+ *
+ * Standards: IEC 61513 (nuclear I&C) · DO-178C DAL-A WCET · ISO 26262 ASIL-D.
+ */
+export const PATENT_1718: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1719 — NKSVG-CR: VeriGate Compression Gate Receipt
+ *
+ * Downstream gate requiring valid NKSCV-CR from a registered Nucleus node before
+ * forwarding compressed payload. Checks: compressed_hash match, CRTA chain
+ * integrity, node registry membership, monotonically increasing sequence number.
+ * REJECTED payloads logged as CRTA events. Unverified compressed data cannot
+ * enter a sovereign pipeline.
+ *
+ * Standards: NIST SP 800-53 SI-7 · CMMC L2 SI.1.210 · NERC CIP-007-6.
+ */
+export const PATENT_1719: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1720 — NKSCS-CR: Codebook Sovereignty Receipt
+ *
+ * NKSCS-CR = { training_vectors_hash, gcq_iterations, codebook_hash,
+ * centroid_count, centroids[], prev_codebook_hash?, derivation_proof }. Any
+ * party can re-derive and verify the codebook from training_vectors_hash +
+ * gcq_iterations without trusting the build system. Codebook chain: each update
+ * references prev_codebook_hash — lineage is traceable.
+ *
+ * Standards: 10 CFR 50 Appendix B (nuclear QA) · 21 CFR Part 11 · DO-160.
+ */
+export const PATENT_1720: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1721 — NKSOF-CR: Offline-First Sovereignty Receipt
+ *
+ * When VeriGate relay is unreachable, encode/decode receipts are written to a
+ * local tamper-evident offline queue; queue_root = Merkle({offline receipts}).
+ * NKSOF-CR records queue_root, queue_depth, oldest_receipt_age_s, relay state.
+ * On reconnect: relay completion is a receipt. No receipt lost during
+ * disconnection; Merkle root proves queue was not tampered while offline.
+ *
+ * Standards: CMMC L2 AU.3.045 · NIST SP 800-53 AU-9 · NERC CIP-007-6 R4.
+ */
+export const PATENT_1721: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1722 — NKSSD-CR: Nucleus KISS Sovereignty Declaration
+ *
+ * Terminal receipt of the FAM-NKS family:
+ *   NKSSD-CR = SHA-256(
+ *     NKSIB-CR ∥ NKSSB-CR ∥ NKSAC-CR ∥ NKSCV-CR ∥ NKSRT-CR ∥
+ *     NKSRX-CR ∥ NKSVG-CR ∥ NKSCS-CR ∥ NKSOF-CR ∥
+ *     nucleus_version ∥ codebook_hash ∥ node_id
+ *   )
+ * Binds: install provenance, bundle integrity, codebook lineage, compression
+ * receipts, RTOS timing bounds, VeriGate gating, offline resilience — into one
+ * hash. Entire Nucleus sovereign deployment auditable from a single root.
+ *
+ * Related application: GP-NP-61 (non-provisional, filed 2026-08-01).
+ */
+export const PATENT_1722: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+// Next free: GP-#1723
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Single source of truth for the total invention count displayed on the
@@ -20537,4 +20679,4 @@ export const PATENT_1712: PatentStatus = { stage: "submitted", filingDate: "2026
 //  PatentWall.tsx imports TOTAL_INVENTIONS and never needs to be touched
 //  for a count-only change.
 // ─────────────────────────────────────────────────────────────────────────────
-export const TOTAL_INVENTIONS = 676; // +10 FAM-ZKP (#1703–#1712)
+export const TOTAL_INVENTIONS = 686; // +10 FAM-NKS (#1713–#1722)
