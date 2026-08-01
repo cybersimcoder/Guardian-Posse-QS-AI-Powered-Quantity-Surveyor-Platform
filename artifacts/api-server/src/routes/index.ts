@@ -8,6 +8,7 @@ import evidencePackagesRouter from "./evidence-packages";
 import partnerNlsRouter from "./partner-nls";
 import partnerBrownAiRouter from "./partner-brown-ai";
 import healthRouter from "./health";
+import brandLogoRouter from "./brand-logo";
 import aiConfigRouter from "./ai-config";
 import ollamaHealthRouter from "./ollama-health";
 import projectsRouter from "./projects";
@@ -200,6 +201,7 @@ router.use(auditMiddleware);
 
 // ── Public routes (no auth token required) ───────────────────────────────────
 router.use(healthRouter);
+router.use(brandLogoRouter);
 // Public, non-secret AI-mode indicator (local model vs hosted) — see
 // ai-config.ts for why only the boolean is ever exposed.
 router.use(aiConfigRouter);

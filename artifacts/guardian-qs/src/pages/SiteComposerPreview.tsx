@@ -12,6 +12,7 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Link } from "wouter";
+import { getApiBase } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ShieldCheck, CheckCircle2, AlertTriangle, TrendingUp,
@@ -50,20 +51,42 @@ interface BrandParams {
   logoDataUrl: string;
 }
 
-function encodeParams(p: BrandParams): string {
-  // logos can be large — omit from URL if >10 KB to keep link shareable
-  const toEncode = {
+/** 512 KB file → ~683 KB base64 data URL; keep inline below this limit */
+const INLINE_LOGO_MAX_FILE_BYTES = 512 * 1024;
+
+interface EncodeOptions {
+  /** When set the logo is stored server-side; only the token goes in the URL. */
+  logoToken?: string;
+}
+
+function encodeParams(p: BrandParams, opts: EncodeOptions = {}): string {
+  const toEncode: Record<string, string> = {
     n: p.name,
     c: p.color,
-    l: p.logoDataUrl.length < 10240 ? p.logoDataUrl : "",
   };
+  if (opts.logoToken) {
+    toEncode.t = opts.logoToken; // server-stored path
+  } else if (p.logoDataUrl) {
+    toEncode.l = p.logoDataUrl;  // inline base64 path
+  }
   return btoa(unescape(encodeURIComponent(JSON.stringify(toEncode))));
 }
 
-function decodeParams(raw: string): Partial<BrandParams> {
+interface DecodedParams extends Partial<BrandParams> {
+  logoToken?: string;
+}
+
+function decodeParams(raw: string): DecodedParams {
   try {
-    const obj = JSON.parse(decodeURIComponent(escape(atob(raw)))) as { n?: string; c?: string; l?: string };
-    return { name: obj.n ?? "", color: obj.c ?? "#6366F1", logoDataUrl: obj.l ?? "" };
+    const obj = JSON.parse(decodeURIComponent(escape(atob(raw)))) as {
+      n?: string; c?: string; l?: string; t?: string;
+    };
+    return {
+      name: obj.n ?? "",
+      color: obj.c ?? "#6366F1",
+      logoDataUrl: obj.l ?? "",
+      logoToken: obj.t ?? "",
+    };
   } catch {
     return {};
   }
@@ -335,33 +358,97 @@ export default function SiteComposerPreview() {
 
   const [copied, setCopied] = useState(false);
   const [logoError, setLogoError] = useState("");
+  const [logoToken, setLogoToken] = useState<string>("");
+  const [logoStorageMsg, setLogoStorageMsg] = useState<string>("");
+  const [logoStoring, setLogoStoring] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // On mount: if the URL contains a token, fetch the logo from the server
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const raw = sp.get("b");
+    if (!raw) return;
+    const decoded = decodeParams(raw);
+    if (!decoded.logoToken) return;
+    const token = decoded.logoToken;
+    setLogoToken(token);
+    const apiBase = getApiBase();
+    fetch(`${apiBase}/api/brand-logo/${token}`)
+      .then(r => r.json())
+      .then((data: { dataUrl?: string; expiresAt?: string; error?: string }) => {
+        if (data.dataUrl) {
+          setBrand(b => ({ ...b, logoDataUrl: data.dataUrl! }));
+          if (data.expiresAt) {
+            const exp = new Date(data.expiresAt);
+            const days = Math.ceil((exp.getTime() - Date.now()) / 86400000);
+            setLogoStorageMsg(`Logo stored — link works for ${days} more day${days !== 1 ? "s" : ""}`);
+          }
+        } else if (data.error) {
+          setLogoStorageMsg("Stored logo has expired — please re-upload");
+        }
+      })
+      .catch(() => setLogoStorageMsg("Could not load stored logo"));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Sync brand params to URL without pushing history
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (!brand.name && brand.color === DEFAULT_COLOR && !brand.logoDataUrl) return;
-    const encoded = encodeParams(brand);
+    if (!brand.name && brand.color === DEFAULT_COLOR && !brand.logoDataUrl && !logoToken) return;
+    const encoded = encodeParams(brand, { logoToken: logoToken || undefined });
     const url = new URL(window.location.href);
     url.searchParams.set("b", encoded);
     window.history.replaceState(null, "", url.toString());
-  }, [brand]);
+  }, [brand, logoToken]);
 
   const handleLogoUpload = useCallback(async (file: File) => {
     setLogoError("");
+    setLogoStorageMsg("");
     if (!file.type.startsWith("image/")) {
       setLogoError("Please upload a PNG, JPG, SVG, or WebP image.");
       return;
     }
-    if (file.size > 512 * 1024) {
-      setLogoError("Logo must be under 512 KB for the share link to include it.");
-    }
+
     const dataUrl = await readFileAsDataUrl(file);
-    setBrand(b => ({ ...b, logoDataUrl: dataUrl }));
+
+    if (file.size > INLINE_LOGO_MAX_FILE_BYTES) {
+      // Large logo: store server-side and embed a short token in the URL
+      setLogoStoring(true);
+      try {
+        const apiBase = getApiBase();
+        const res = await fetch(`${apiBase}/api/brand-logo`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dataUrl }),
+        });
+        if (!res.ok) {
+          const err = (await res.json().catch(() => ({}))) as { error?: string };
+          setLogoError(err.error ?? "Failed to store logo — try a smaller file.");
+          setLogoStoring(false);
+          return;
+        }
+        const { token, expiresAt } = (await res.json()) as { token: string; expiresAt: string };
+        setLogoToken(token);
+        setBrand(b => ({ ...b, logoDataUrl: dataUrl }));
+        const exp = new Date(expiresAt);
+        const days = Math.ceil((exp.getTime() - Date.now()) / 86400000);
+        setLogoStorageMsg(`Logo stored — link will work for ${days} day${days !== 1 ? "s" : ""}`);
+      } catch {
+        setLogoError("Could not reach the server. Try a logo under 512 KB.");
+      } finally {
+        setLogoStoring(false);
+      }
+    } else {
+      // Small logo: embed directly in the URL as base64
+      setLogoToken("");
+      setBrand(b => ({ ...b, logoDataUrl: dataUrl }));
+      setLogoStorageMsg("Logo embedded in link (inline)");
+    }
   }, []);
 
   async function copyShareLink() {
-    const encoded = encodeParams(brand);
+    const encoded = encodeParams(brand, { logoToken: logoToken || undefined });
     const url = new URL(window.location.href);
     url.searchParams.set("b", encoded);
     await navigator.clipboard.writeText(url.toString());
@@ -542,7 +629,11 @@ export default function SiteComposerPreview() {
                     <div className="text-[10px] text-white/30">Appears in nav bar and receipt headers</div>
                   </div>
                   <button
-                    onClick={() => setBrand(b => ({ ...b, logoDataUrl: "" }))}
+                    onClick={() => {
+                      setBrand(b => ({ ...b, logoDataUrl: "" }));
+                      setLogoToken("");
+                      setLogoStorageMsg("");
+                    }}
                     className="text-white/30 hover:text-white/70 transition-colors"
                   >
                     <X size={14} />
@@ -551,12 +642,17 @@ export default function SiteComposerPreview() {
               ) : (
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full flex flex-col items-center gap-2 py-5 rounded-lg border border-dashed transition-all hover:border-white/30"
+                  disabled={logoStoring}
+                  className="w-full flex flex-col items-center gap-2 py-5 rounded-lg border border-dashed transition-all hover:border-white/30 disabled:opacity-60 disabled:cursor-wait"
                   style={{ borderColor: "#1e2240" }}
                 >
                   <Upload size={18} className="text-white/25" />
-                  <span className="text-xs text-white/35">Click to upload PNG, SVG, JPG, or WebP</span>
-                  <span className="text-[10px] text-white/20">Max 512 KB · Under 512 KB included in share link</span>
+                  <span className="text-xs text-white/35">
+                    {logoStoring ? "Storing logo…" : "Click to upload PNG, SVG, JPG, or WebP"}
+                  </span>
+                  <span className="text-[10px] text-white/20">
+                    Under 512 KB — embedded in link · Over 512 KB — stored for 7 days
+                  </span>
                 </button>
               )}
               <input
@@ -571,6 +667,12 @@ export default function SiteComposerPreview() {
                 }}
               />
               {logoError && <p className="text-[10px] text-amber-400">{logoError}</p>}
+              {logoStorageMsg && !logoError && (
+                <p className="text-[10px] flex items-center gap-1.5" style={{ color: accentColor + "cc" }}>
+                  <Check size={10} />
+                  {logoStorageMsg}
+                </p>
+              )}
             </div>
 
             {/* Share button */}
@@ -608,8 +710,9 @@ export default function SiteComposerPreview() {
             </motion.button>
 
             <p className="text-[10px] text-white/25 text-center px-2">
-              The share link encodes your brand tokens in the URL — no backend, no account required.
-              Forward it to your team so they can see the branded preview instantly.
+              {logoToken
+                ? "Logo is stored server-side — the link is good for 7 days. Brand name and color are always embedded in the URL."
+                : "Brand tokens are encoded directly in the URL — forward it to your team for an instant branded preview."}
             </p>
 
             {/* Next steps hint */}
