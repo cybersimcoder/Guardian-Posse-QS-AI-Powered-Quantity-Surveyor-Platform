@@ -20,6 +20,7 @@ import { describe, it, expect } from "vitest";
 import express from "express";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import jwt from "jsonwebtoken";
 import { generateToken } from "../middleware/security.js";
 import sscRouter from "./ssc.js";
 
@@ -99,6 +100,34 @@ describeIfDb("SSC admin endpoints — auth gating", () => {
           body: JSON.stringify({ id: 1, action: "approve" }),
         });
         expect(res.status).toBe(401);
+      } finally {
+        await close();
+      }
+    });
+
+    it("returns 401 for an isAdmin:true token signed with the wrong secret (replay attack)", async () => {
+      const { url, close } = await startTestServer();
+      try {
+        // Craft a JWT that claims isAdmin:true but is signed with a different
+        // secret — simulating a token forged or stolen from another system.
+        const forgotToken = jwt.sign(
+          { email: "attacker@example.com", isAdmin: true },
+          "this-is-not-the-real-session-secret",
+          { expiresIn: "1h" },
+        );
+        const res = await fetch(`${url}/api/ssc/bundle-access-approve`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${forgotToken}`,
+          },
+          body: JSON.stringify({ id: 1, action: "approve" }),
+        });
+        // The server must reject the token at the signature-verification step,
+        // not grant admin access because the payload says isAdmin:true.
+        expect(res.status).toBe(401);
+        expect(res.status).not.toBe(200);
+        expect(res.status).not.toBe(403);
       } finally {
         await close();
       }
