@@ -87,6 +87,36 @@ const PLATFORM_MENU: DropdownMenuDef = {
   ],
 };
 
+const NUCLEAR_MENU: DropdownMenuDef = {
+  key: "nuclear",
+  label: "Nuclear",
+  icon: Radiation,
+  groups: [
+    {
+      label: "Licensing & Termination",
+      items: [
+        { name: "PSDAR Builder",             path: "/psdar-builder",               icon: FileText },
+        { name: "LTP Builder",               path: "/ltp-builder",                 icon: ClipboardList },
+        { name: "Funding Plan",              path: "/funding-plan",                icon: Landmark },
+        { name: "LT Checklist",             path: "/lt-checklist",                icon: FileCheck2 },
+        { name: "Certifications 5082",       path: "/certifications-5082",         icon: ShieldCheck },
+        { name: "License Termination Rpt",   path: "/license-termination-report",  icon: FileText },
+        { name: "License Amendment Req",     path: "/license-amendment-request",   icon: FileText },
+        { name: "PSDAR Annual Update",       path: "/psdar-annual-update",         icon: RefreshCw },
+      ],
+    },
+    {
+      label: "Field Compliance",
+      items: [
+        { name: "NRC Compliance Review",     path: "/nrc-compliance-review",       icon: ShieldCheck },
+        { name: "Occupational Dose",         path: "/occupational-dose",           icon: Radiation },
+        { name: "Project Data Hub",          path: "/project-data-hub",            icon: Database },
+        { name: "ADAMS Search",              path: "/adams-search",                icon: BookOpen },
+      ],
+    },
+  ],
+};
+
 const SPIDERCLAW_MENU: DropdownMenuDef = {
   key: "spiderclaw",
   label: "SpiderClaw",
@@ -301,6 +331,7 @@ export function GlobalNav() {
   const menus: DropdownMenuDef[] = [
     SCHEDULES_MENU,
     PLATFORM_MENU,
+    NUCLEAR_MENU,
     ...(isAdmin ? [SPIDERCLAW_MENU, CYBERSEC_MENU, SOVEREIGNTY_MENU, COMMAND_MENU] : []),
   ];
 
