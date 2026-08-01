@@ -247,15 +247,22 @@ export default function SovereignComposer() {
   const [expandedCo, setExpandedCo]         = useState<number | null>(null);
 
   // Agreement ack state (SCOAG-CR gate)
-  const [hasAck, setHasAck]           = useState<boolean | null>(null);
-  const [ackSubmitting, setAckSubmitting] = useState(false);
+  const [hasAck, setHasAck]               = useState<boolean | null>(null);
+  const [ackSubmitting, setAckSubmitting]   = useState(false);
+  const [ackSessionExpired, setAckSessionExpired] = useState(false);
 
   // Check agreement ack status on mount / when email changes
   useEffect(() => {
     if (!userEmail) { setHasAck(false); return; }
+    setAckSessionExpired(false);
     fetch(`${getApiBase()}/api/sco/agreement-ack`, { credentials: "include" })
-      .then(r => r.json())
-      .then((d: { ok: boolean; hasAck: boolean }) => setHasAck(d.hasAck ?? false))
+      .then(r => {
+        if (r.status === 401) { setAckSessionExpired(true); setHasAck(null); return null; }
+        return r.json();
+      })
+      .then((d: { ok: boolean; hasAck: boolean } | null) => {
+        if (d !== null) setHasAck(d.hasAck ?? false);
+      })
       .catch(() => setHasAck(false));
   }, [userEmail]);
 
@@ -1125,7 +1132,33 @@ export default function SovereignComposer() {
                 className="absolute top-4 right-4 text-slate-500 hover:text-slate-300"
               >✕</button>
 
-              {hasAck === null ? (
+              {ackSessionExpired ? (
+                /* ── Session expired — agreement ack section ─── */
+                <div className="flex flex-col items-center justify-center py-14 gap-4 text-center px-2">
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center"
+                       style={{ background: `${AMBER}18`, border: `1px solid ${AMBER}40` }}>
+                    <AlertTriangle className="w-6 h-6" style={{ color: AMBER }} />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-base mb-1">Session expired</p>
+                    <p className="text-sm text-slate-400 mb-4">
+                      Sign in to acknowledge the Software Agreement (SCOAG-CR).
+                    </p>
+                    <a
+                      href="/sign-in"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all hover:scale-105"
+                      style={{
+                        background: `linear-gradient(135deg, ${VIOLET}, ${INDIGO})`,
+                        color: "white",
+                      }}
+                    >
+                      <Key className="w-4 h-4" />
+                      Sign in to continue
+                    </a>
+                  </div>
+                </div>
+
+              ) : hasAck === null ? (
                 /* ── Loading ack status ─── */
                 <div className="flex flex-col items-center justify-center py-14 gap-3">
                   <RefreshCw className="w-7 h-7 animate-spin" style={{ color: INDIGO }} />
