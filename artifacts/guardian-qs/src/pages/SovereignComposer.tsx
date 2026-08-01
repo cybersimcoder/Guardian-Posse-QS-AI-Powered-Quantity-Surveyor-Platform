@@ -2,7 +2,7 @@
 // The Sovereign Composer: managing and orchestrating the Change Order process
 // and Software Agreement for white-label deployments.
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Layers, FileText, CheckCircle2, Clock, XCircle, Send,
@@ -170,6 +170,55 @@ const CO_PRIORITIES = [
   { value: "emergency", label: "Emergency (24 hours + written escalation)", color: ROSE },
 ];
 
+// ── Types ─────────────────────────────────────────────────────────────────────
+type StageEvent = { stage: string; at: string; actor?: string };
+type CoRecord = {
+  id: number;
+  co_number: string;
+  change_type: string;
+  change_title: string;
+  deployment_id: string;
+  status: string;
+  stage_events: StageEvent[];
+  receipt_hash: string | null;
+  reviewer_note: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+};
+
+const TIMELINE_STAGES: { key: string; label: string; color: string }[] = [
+  { key: "submitted",    label: "Submitted",    color: VIOLET   },
+  { key: "under_review", label: "Review",       color: CYAN     },
+  { key: "approved",     label: "Approved",     color: GREEN    },
+  { key: "patch_issued", label: "Patch",        color: AMBER    },
+  { key: "verified",     label: "Verified",     color: GREEN    },
+  { key: "archived",     label: "Archived",     color: "#60a5fa" },
+];
+
+function getCurrentStage(co: CoRecord): string {
+  const stages = (co.stage_events ?? []).map(e => e.stage);
+  if (stages.includes("archived"))     return "archived";
+  if (stages.includes("verified"))     return "verified";
+  if (stages.includes("patch_issued")) return "patch_issued";
+  if (co.status === "denied")          return "denied";
+  if (stages.includes("approved") || co.status === "approved") return "approved";
+  if (stages.includes("submitted") || co.status === "pending") return "under_review";
+  return "submitted";
+}
+
+function getEventTime(co: CoRecord, stage: string): string | null {
+  if (stage === "submitted") return co.created_at ?? null;
+  if (stage === "approved" || stage === "denied") return co.reviewed_at ?? null;
+  const ev = (co.stage_events ?? []).find(e => e.stage === stage);
+  return ev?.at ?? null;
+}
+
+function fmtDate(iso: string | null): string {
+  if (!iso) return "";
+  try { return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  catch { return iso.slice(0, 10); }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function SovereignComposer() {
@@ -186,6 +235,51 @@ export default function SovereignComposer() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<{ coNumber: string; receiptHash: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // ── Agreement ack + My COs ─────────────────────────────────────────────────
+  const [hasAck, setHasAck] = useState<boolean | null>(null);
+  const [ackSubmitting, setAckSubmitting] = useState(false);
+  const [myCOs, setMyCOs] = useState<CoRecord[]>([]);
+  const [cosLoading, setCosLoading] = useState(false);
+  const userEmail = user?.primaryEmailAddress?.emailAddress ?? "";
+
+  useEffect(() => {
+    if (!userEmail) { setHasAck(false); return; }
+    fetch(`${getApiBase()}/sco/agreement-ack`, { credentials: "include" })
+      .then(r => r.json())
+      .then((d: { ok: boolean; hasAck: boolean }) => setHasAck(d.hasAck ?? false))
+      .catch(() => setHasAck(false));
+  }, [userEmail]);
+
+  useEffect(() => {
+    if (!userEmail) return;
+    setCosLoading(true);
+    fetch(`${getApiBase()}/wlg/change-order-status`, { credentials: "include" })
+      .then(r => r.json())
+      .then((d: { ok: boolean; orders: CoRecord[] }) => { if (d.ok) setMyCOs(d.orders ?? []); })
+      .catch(() => {})
+      .finally(() => setCosLoading(false));
+  }, [userEmail, submitted]);
+
+  async function handleAckAgreement() {
+    setAckSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch(`${getApiBase()}/sco/agreement-ack`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ partnerEmail: userEmail }),
+      });
+      const d = await res.json();
+      if (d.ok) setHasAck(true);
+      else setError(d.error ?? "Could not acknowledge agreement");
+    } catch {
+      setError("Could not acknowledge agreement");
+    } finally {
+      setAckSubmitting(false);
+    }
+  }
 
   async function handleSubmitCo() {
     setSubmitting(true);
@@ -636,6 +730,165 @@ export default function SovereignComposer() {
         </motion.div>
       </section>
 
+      {/* ── My Change Orders ─────────────────────────────────────────────────── */}
+      {userEmail && (
+        <section className="mx-auto max-w-5xl px-4 py-14">
+          <motion.div {...reveal}>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-display font-bold flex items-center gap-2">
+                <Archive className="w-5 h-5" style={{ color: INDIGO }} />
+                My Change Orders
+              </h2>
+              <button
+                onClick={() => {
+                  setCosLoading(true);
+                  fetch(`${getApiBase()}/wlg/change-order-status`, { credentials: "include" })
+                    .then(r => r.json())
+                    .then((d: { ok: boolean; orders: CoRecord[] }) => { if (d.ok) setMyCOs(d.orders ?? []); })
+                    .catch(() => {})
+                    .finally(() => setCosLoading(false));
+                }}
+                className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-300 transition-colors"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${cosLoading ? "animate-spin" : ""}`} />
+                Refresh
+              </button>
+            </div>
+
+            {cosLoading && myCOs.length === 0 ? (
+              <div className="flex items-center justify-center py-10 gap-3">
+                <RefreshCw className="w-5 h-5 animate-spin" style={{ color: INDIGO }} />
+                <span className="text-sm text-slate-500">Loading change orders…</span>
+              </div>
+            ) : myCOs.length === 0 ? (
+              <div className="rounded-xl border p-8 text-center"
+                   style={{ background: CARD, borderColor: BORDER }}>
+                <Package className="w-10 h-10 mx-auto mb-3 text-slate-600" />
+                <p className="text-sm text-slate-500">No Change Orders submitted yet.</p>
+                <p className="text-xs text-slate-600 mt-1">Submit your first CO using the button above.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {myCOs.map((co) => {
+                  const currentStage = getCurrentStage(co);
+                  const isDenied = co.status === "denied";
+                  return (
+                    <div key={co.id} className="rounded-xl border p-5"
+                         style={{ background: CARD, borderColor: BORDER }}>
+                      {/* CO header */}
+                      <div className="flex items-start justify-between gap-4 mb-4">
+                        <div>
+                          <div className="font-mono font-bold text-sm" style={{ color: INDIGO }}>{co.co_number}</div>
+                          <div className="text-sm font-semibold mt-0.5">
+                            {co.change_title || co.change_type}
+                          </div>
+                          {co.deployment_id && (
+                            <div className="text-xs text-slate-500 mt-0.5 font-mono">{co.deployment_id}</div>
+                          )}
+                        </div>
+                        <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
+                          <span
+                            className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide"
+                            style={{
+                              background: isDenied ? `${ROSE}15` : co.status === "approved" || co.status === "patch_issued" || co.status === "verified" ? `${GREEN}15` : `${VIOLET}15`,
+                              color: isDenied ? ROSE : co.status === "approved" || co.status === "patch_issued" || co.status === "verified" ? GREEN : VIOLET,
+                              border: `1px solid ${isDenied ? ROSE : co.status === "approved" || co.status === "patch_issued" || co.status === "verified" ? GREEN : VIOLET}40`,
+                            }}
+                          >
+                            {co.status.replace("_", " ")}
+                          </span>
+                          <span className="text-[11px] text-slate-600">{fmtDate(co.created_at)}</span>
+                        </div>
+                      </div>
+
+                      {/* 6-stage timeline */}
+                      <div className="overflow-x-auto pb-1">
+                        <div className="flex items-center gap-0 min-w-[480px]">
+                          {TIMELINE_STAGES.map((ts, idx) => {
+                            const isDone =
+                              ts.key === "submitted"    ? true :
+                              ts.key === "under_review" ? (co.status !== "pending" || currentStage !== "under_review") :
+                              TIMELINE_STAGES.slice(0, idx + 1).map(s => s.key).some(k => {
+                                if (k === "approved") return co.status === "approved" || co.status === "patch_issued" || co.status === "verified" || co.status === "archived";
+                                return (co.stage_events ?? []).some(ev => ev.stage === k) || co.status === k;
+                              });
+                            const isCurrent = !isDone && !isDenied &&
+                              ((ts.key === "under_review" && co.status === "pending") ||
+                               (ts.key === currentStage));
+                            const stageColor = isDenied && ts.key === "approved" ? ROSE : ts.color;
+                            const evTime = getEventTime(co, ts.key);
+
+                            return (
+                              <div key={ts.key} className="flex items-center flex-1 min-w-0">
+                                <div className="flex flex-col items-center flex-shrink-0 gap-1" style={{ minWidth: 56 }}>
+                                  <div
+                                    className="w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all"
+                                    style={{
+                                      borderColor: isDone || isCurrent ? stageColor : "#334155",
+                                      background: isDone ? stageColor : isCurrent ? `${stageColor}20` : "transparent",
+                                    }}
+                                  >
+                                    {isDone
+                                      ? <CheckCircle2 className="w-3.5 h-3.5 text-[#030712]" />
+                                      : isCurrent
+                                        ? <div className="w-2 h-2 rounded-full" style={{ background: stageColor }} />
+                                        : null}
+                                  </div>
+                                  <span className="text-[10px] text-center leading-tight"
+                                        style={{ color: isDone || isCurrent ? stageColor : "#475569" }}>
+                                    {ts.label}
+                                  </span>
+                                  {evTime && (
+                                    <span className="text-[9px] text-slate-600 text-center leading-tight">
+                                      {fmtDate(evTime)}
+                                    </span>
+                                  )}
+                                </div>
+                                {idx < TIMELINE_STAGES.length - 1 && (
+                                  <div className="flex-1 h-px mx-1"
+                                       style={{ background: isDone ? stageColor + "60" : "#1e293b" }} />
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Receipt hashes */}
+                      {(co.receipt_hash || co.reviewer_note) && (
+                        <div className="mt-4 pt-3 border-t space-y-1.5"
+                             style={{ borderColor: BORDER }}>
+                          {co.receipt_hash && (
+                            <div className="flex items-start gap-2">
+                              <Fingerprint className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: CYAN }} />
+                              <div>
+                                <div className="text-[10px] text-slate-500 font-mono uppercase tracking-wide">
+                                  {co.status === "patch_issued" || co.status === "verified" ? "SCOPS-CR" : "SCOSK-CR"} Receipt
+                                </div>
+                                <div className="text-[11px] font-mono text-slate-400 break-all">{co.receipt_hash}</div>
+                              </div>
+                            </div>
+                          )}
+                          {co.reviewer_note && (
+                            <div className="flex items-start gap-2">
+                              <BookOpen className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-slate-500" />
+                              <div>
+                                <div className="text-[10px] text-slate-500 font-mono uppercase tracking-wide">Reviewer Note</div>
+                                <div className="text-xs text-slate-400">{co.reviewer_note}</div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </motion.div>
+        </section>
+      )}
+
       {/* ── Links to related pages ───────────────────────────────────────────── */}
       <section
         className="border-t py-10"
@@ -688,7 +941,82 @@ export default function SovereignComposer() {
                 className="absolute top-4 right-4 text-slate-500 hover:text-slate-300"
               >✕</button>
 
-              {submitted ? (
+              {hasAck === null ? (
+                /* ── Loading ack status ─── */
+                <div className="flex flex-col items-center justify-center py-14 gap-3">
+                  <RefreshCw className="w-7 h-7 animate-spin" style={{ color: INDIGO }} />
+                  <span className="text-sm text-slate-500">Checking agreement status…</span>
+                </div>
+              ) : hasAck === false ? (
+                /* ── Step 0: Acknowledge Software Agreement (SCOAG-CR) ── */
+                <div className="py-4">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+                         style={{ background: `${VIOLET}20`, border: `1px solid ${VIOLET}50` }}>
+                      <Shield className="w-4 h-4" style={{ color: VIOLET }} />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-lg">Acknowledge Software Agreement</h3>
+                      <p className="text-xs text-slate-500 font-mono">SCOAG-CR · Required before CO submission</p>
+                    </div>
+                  </div>
+
+                  {error && (
+                    <div className="rounded-lg border px-4 py-3 mb-4 text-sm"
+                         style={{ borderColor: `${ROSE}40`, background: `${ROSE}10`, color: ROSE }}>
+                      {error}
+                    </div>
+                  )}
+
+                  <div className="rounded-xl border p-4 mb-5 text-sm text-slate-300 space-y-2 leading-relaxed"
+                       style={{ borderColor: `${VIOLET}30`, background: `${VIOLET}08` }}>
+                    <p>
+                      Before submitting a Change Order, you must acknowledge the GP Sovereign Composer
+                      Software Agreement (§§ 1–6, SCOAG-CR). This agreement binds your deployment to the
+                      GP-approved change governance chain.
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      By acknowledging below, you confirm you have read §1 Scope, §2 Change Authorization,
+                      §3 Intellectual Property, §4 Liability Limitation, §5 Compliance Obligations, and
+                      §6 Governing Law — and agree to be bound by their terms for all Change Orders
+                      submitted under your partner email.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    {AGREEMENT_SECTIONS.map((s, i) => (
+                      <div key={i} className="flex items-center gap-2.5 text-xs text-slate-400">
+                        <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" style={{ color: `${VIOLET}80` }} />
+                        <span><strong style={{ color: VIOLET }}>§{i + 1} {s.title}</strong> — {s.summary}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-6 flex gap-3">
+                    <button
+                      onClick={handleAckAgreement}
+                      disabled={ackSubmitting}
+                      className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm transition-all hover:scale-105 disabled:opacity-60"
+                      style={{
+                        background: `linear-gradient(135deg, ${VIOLET}, ${INDIGO})`,
+                        color: "white",
+                        boxShadow: `0 0 24px ${VIOLET}30`,
+                      }}
+                    >
+                      {ackSubmitting
+                        ? <><RefreshCw className="w-4 h-4 animate-spin" /> Acknowledging…</>
+                        : <><BadgeCheck className="w-4 h-4" /> I Acknowledge the Agreement</>}
+                    </button>
+                    <button
+                      onClick={() => { setSubmitOpen(false); setError(null); }}
+                      className="px-4 py-3 rounded-xl text-sm text-slate-400 border transition-all hover:text-slate-200"
+                      style={{ borderColor: BORDER }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : submitted ? (
                 <div className="text-center py-6">
                   <CheckCircle2 className="w-14 h-14 mx-auto mb-4" style={{ color: GREEN }} />
                   <h3 className="text-xl font-bold mb-2">Change Order Submitted</h3>

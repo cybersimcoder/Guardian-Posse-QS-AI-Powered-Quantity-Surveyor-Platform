@@ -93,11 +93,13 @@ interface ChangeOrder {
   description: string;
   affected_components: string;
   priority: string;
-  status: "pending" | "approved" | "denied";
+  status: "pending" | "approved" | "denied" | "patch_issued" | "verified" | "archived";
   receipt_hash: string | null;
   reviewer_note: string | null;
   created_at: string;
   reviewed_at: string | null;
+  /** SCOAG-CR: true = partner has acknowledged current agreement version */
+  partner_has_ack?: boolean;
 }
 
 function fmt(ts: string) {
@@ -544,6 +546,20 @@ export default function WhiteLabelGovernance() {
                       </div>
                       {co.change_title && <div className="text-sm text-white mb-1">{co.change_title}</div>}
                       <div className="text-xs text-gray-500">{co.partner_email} {co.partner_org ? `· ${co.partner_org}` : ""}</div>
+                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                        {co.partner_has_ack === false && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded"
+                            style={{ background: ROSE + "12", color: ROSE, border: `1px solid ${ROSE}25` }}>
+                            <AlertTriangle size={9} /> no SCOAG-CR ack
+                          </span>
+                        )}
+                        {co.partner_has_ack === true && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded"
+                            style={{ background: GREEN + "10", color: GREEN, border: `1px solid ${GREEN}20` }}>
+                            <BadgeCheck size={9} /> SCOAG-CR acked
+                          </span>
+                        )}
+                      </div>
                       <div className="flex items-center gap-3 mt-1">
                         <span className="flex items-center gap-1 text-[11px] font-mono text-gray-600">
                           <Clock size={10} /> {fmt(co.created_at)}

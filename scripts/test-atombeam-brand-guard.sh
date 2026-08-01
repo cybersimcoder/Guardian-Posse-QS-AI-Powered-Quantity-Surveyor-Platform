@@ -920,5 +920,156 @@ output46=$(run_guard_with_override _BRAND_GUARD_KOJIE_TOOLS_SRC "$TMP45" 2>&1) &
 [ "$ec46" -ne 0 ] && fail "Guard failed after kojie-tools components/ scratch removed (exit $ec46)."
 pass "Guard correctly returned exit code 0 on clean kojie-tools src (post components/ subdir test)."
 
+# ═══════════════════════════════════════════════════════════════════════════════
+# Sovereign Composer™ guard tests (Tests 47–52)
+# These tests verify that check-atombeam-brand.sh catches the string
+# "Sovereign Composer™" (with Unicode ™ U+2122) in rendered non-comment
+# content, while correctly ignoring it inside comments or without the ™ symbol.
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Helper: inject_sco_tm_violation TEMP_DIR [FILENAME]
+#   Writes a .tsx file with "Sovereign Composer™" in rendered JSX text.
+inject_sco_tm_violation() {
+  local dir="$1"
+  local fname="${2:-sco_tm_violation.tsx}"
+  printf '%s\n' \
+    '// Synthetic scratch file — SCO-TM brand-guard regression test' \
+    'export default function ScratchScoTm() {' \
+    '  return <p>Powered by Sovereign Composer™</p>;' \
+    '}' \
+    > "$dir/$fname"
+}
+
+# Helper: inject_sco_tm_exemption TEMP_DIR [FILENAME]
+inject_sco_tm_exemption() {
+  local dir="$1"
+  local fname="${2:-sco_tm_exemption.tsx}"
+  printf '%s\n' \
+    '// Synthetic scratch file — SCO-TM exemption test' \
+    'export default function ScratchScoTmExempt() {' \
+    '  return <p>Sovereign Composer™</p>; /* sovereign-composer-tm-ok */' \
+    '}' \
+    > "$dir/$fname"
+}
+
+# Helper: inject_sco_no_tm TEMP_DIR [FILENAME]
+#   "Sovereign Composer" WITHOUT ™ — must NOT trigger.
+inject_sco_no_tm() {
+  local dir="$1"
+  local fname="${2:-sco_no_tm.tsx}"
+  printf '%s\n' \
+    '// Synthetic scratch file — SCO without TM mark, must not trigger' \
+    'export default function ScratchScoNoTm() {' \
+    '  return <p>Built on Sovereign Composer orchestration</p>;' \
+    '}' \
+    > "$dir/$fname"
+}
+
+# Helper: inject_sco_tm_in_comment TEMP_DIR [FILENAME]
+#   "Sovereign Composer™" inside a // comment — must NOT trigger.
+inject_sco_tm_in_comment() {
+  local dir="$1"
+  local fname="${2:-sco_tm_comment.tsx}"
+  printf '%s\n' \
+    '// Sovereign Composer™ — intentional non-TM note' \
+    'export default function ScratchScoTmComment() {' \
+    '  return <p>No trademark in rendered content</p>;' \
+    '}' \
+    > "$dir/$fname"
+}
+
+# Helper: inject_sco_tm_in_block_comment TEMP_DIR [FILENAME]
+#   "Sovereign Composer™" inside /* */ block comment — must NOT trigger.
+inject_sco_tm_in_block_comment() {
+  local dir="$1"
+  local fname="${2:-sco_tm_block_comment.tsx}"
+  printf '%s\n' \
+    '/* FAM-SCO Sovereign Composer™ process authority */' \
+    'export default function ScratchScoTmBlock() {' \
+    '  return <p>No trademark in rendered content</p>;' \
+    '}' \
+    > "$dir/$fname"
+}
+
+# ── Test 47: "Sovereign Composer™" in guardian-qs src/pages, expect exit 1 ────
+echo ""
+echo "── Test 47: inject 'Sovereign Composer™' in guardian-qs src/pages, expect exit 1 ─────────"
+
+TMP47=$(mktemp -d)
+trap "rm -rf '$TMP47'" EXIT
+mkdir -p "$TMP47/pages"
+inject_sco_tm_violation "$TMP47/pages"
+
+output47=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP47" 2>&1) && ec47=$? || ec47=$?
+
+[ "$ec47" -ne 1 ] && fail "Expected exit code 1, got $ec47. Guard did not detect Sovereign Composer™ violation in guardian-qs."
+echo "$output47" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output for SCO-TM test."
+echo "$output47" | grep -q "Sovereign Composer" || fail "Expected 'Sovereign Composer' in error output."
+pass "Guard correctly detected 'Sovereign Composer™' violation in guardian-qs src/pages."
+
+# ── Test 48: guard passes once the SCO-TM scratch is removed ──────────────────
+echo ""
+echo "── Test 48: after removing the 'Sovereign Composer™' violation, guard must pass ───────────"
+
+rm -rf "$TMP47"
+mkdir -p "$TMP47"
+
+output48=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP47" 2>&1) && ec48=$? || ec48=$?
+
+[ "$ec48" -ne 0 ] && fail "Guard failed after SCO-TM scratch removed (exit $ec48)."
+pass "Guard correctly returned exit code 0 after removing SCO-TM violation from guardian-qs."
+
+# ── Test 49: exemption annotation suppresses the SCO-TM violation ─────────────
+echo ""
+echo "── Test 49: exempted 'Sovereign Composer™' line must NOT trigger a failure ───────────────"
+
+TMP49=$(mktemp -d)
+trap "rm -rf '$TMP49'" EXIT
+inject_sco_tm_exemption "$TMP49"
+
+output49=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP49" 2>&1) && ec49=$? || ec49=$?
+
+[ "$ec49" -ne 0 ] && fail "Guard failed even though sovereign-composer-tm-ok exemption annotation was present (exit $ec49)."
+pass "Guard correctly ignored 'Sovereign Composer™' with sovereign-composer-tm-ok annotation."
+
+# ── Test 50: "Sovereign Composer" without ™ must NOT trigger ──────────────────
+echo ""
+echo "── Test 50: 'Sovereign Composer' without ™ must NOT trigger a failure ────────────────────"
+
+TMP50=$(mktemp -d)
+trap "rm -rf '$TMP50'" EXIT
+inject_sco_no_tm "$TMP50"
+
+output50=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP50" 2>&1) && ec50=$? || ec50=$?
+
+[ "$ec50" -ne 0 ] && fail "Guard failed on 'Sovereign Composer' without ™ (exit $ec50). Only ™ variant should be blocked."
+pass "Guard correctly allowed 'Sovereign Composer' without ™ symbol."
+
+# ── Test 51: "Sovereign Composer™" in a // comment must NOT trigger ───────────
+echo ""
+echo "── Test 51: 'Sovereign Composer™' inside a // comment — expect exit 0 ─────────────────────"
+
+TMP51=$(mktemp -d)
+trap "rm -rf '$TMP51'" EXIT
+inject_sco_tm_in_comment "$TMP51"
+
+output51=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP51" 2>&1) && ec51=$? || ec51=$?
+
+[ "$ec51" -ne 0 ] && fail "Guard failed on 'Sovereign Composer™' inside a // comment (exit $ec51)."
+pass "Guard correctly ignored 'Sovereign Composer™' inside a // comment line."
+
+# ── Test 52: "Sovereign Composer™" in a /* */ block comment must NOT trigger ──
+echo ""
+echo "── Test 52: 'Sovereign Composer™' inside /* */ block comment — expect exit 0 ─────────────"
+
+TMP52=$(mktemp -d)
+trap "rm -rf '$TMP52'" EXIT
+inject_sco_tm_in_block_comment "$TMP52"
+
+output52=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP52" 2>&1) && ec52=$? || ec52=$?
+
+[ "$ec52" -ne 0 ] && fail "Guard failed on 'Sovereign Composer™' inside a /* */ block comment (exit $ec52)."
+pass "Guard correctly ignored 'Sovereign Composer™' inside a /* */ block comment."
+
 echo ""
 echo "✅  All brand-guard regression tests passed."

@@ -131,26 +131,88 @@ FNR == 1 { in_block = 0 }
 }
 ')
 
+# ── Sovereign Composer™ guard ─────────────────────────────────────────────────
+# Rule: "Sovereign Composer" is intentionally NON-trademarked (FAM-SCO, GP-#1603–#1612).
+# The string "Sovereign Composer™" with the Unicode trademark symbol ™ (U+2122)
+# must never appear in rendered non-comment content in any GP artifact source tree.
+# "Sovereign Site Composer™" (FAM-VSF) carries the ™ mark — not "Sovereign Composer".
+#
+# To allow an intentional exception, add the annotation on the same line:
+#   {/* sovereign-composer-tm-ok */}
+SCO_TM_MATCHES=$(echo "$ALL_FILES" | tr '\n' '\0' | xargs -0 awk '
+BEGIN { in_block = 0 }
+FNR == 1 { in_block = 0 }
+{
+  line = $0
+  if (in_block) {
+    pos = index(line, "*/")
+    if (pos == 0) { next }
+    in_block = 0
+    line = substr(line, pos + 2)
+    if (line ~ /^[[:space:]]*$/) { next }
+  }
+  while ((open_pos = index(line, "/*")) > 0) {
+    rest = substr(line, open_pos + 2)
+    close_pos = index(rest, "*/")
+    if (close_pos == 0) break
+    line = substr(line, 1, open_pos - 1) substr(rest, close_pos + 2)
+  }
+  if (index(line, "/*") > 0) {
+    in_block = 1
+    sub(/\/\*.*/, "", line)
+  }
+  if (line ~ /^[[:space:]]*$/) { next }
+  if (line ~ /^[[:space:]]*(\/\/|\*)/) next
+  if (index($0, "sovereign-composer-tm-ok") > 0) next
+  if (index(line, "Sovereign Composer\342\204\242") > 0) print FILENAME ":" FNR ":" $0
+}
+' 2>/dev/null)
+
+# ── Combined result ────────────────────────────────────────────────────────────
+BRAND_FAIL=0
+
 if [ -z "$RENDERED_MATCHES" ]; then
   echo "✅  All 'AtomBeam' occurrences are in code comments — brand guard passed."
-  exit 0
+else
+  BRAND_FAIL=1
+  echo ""
+  echo "❌  BRAND GUARD FAILED: 'AtomBeam' found in rendered (non-comment) context"
+  echo "    in atombeam-grid/src/, guardian-qs/src/, guardian-crm/src/,"
+  echo "    verified-legal-ai/src/, kojie-tools/src/, kojie-talent-scout/src/, or"
+  echo "    ai-governance-evidence/src/ (all subdirectories)"
+  echo ""
+  echo "    Brand-split rule: 'AtomBeam' must not appear as user-visible copy in"
+  echo "    the Guardian Posse Grid UI or Guardian QS sidebar/hub copy."
+  echo "    AtomBeam owns NeurPac codec IP; GP owns VeriGate / relay / audit IP."
+  echo ""
+  echo "    Offending lines:"
+  echo "$RENDERED_MATCHES" | sed 's/^/      /'
+  echo ""
+  echo "    If this is intentional (e.g. a NeurPac partnership page), add the"
+  echo "    inline annotation on the same line to exempt it:"
+  echo "      {/* atombeam-brand-ok */}"
+  echo ""
 fi
 
-echo ""
-echo "❌  BRAND GUARD FAILED: 'AtomBeam' found in rendered (non-comment) context"
-echo "    in atombeam-grid/src/, guardian-qs/src/, guardian-crm/src/,"
-echo "    verified-legal-ai/src/, kojie-tools/src/, kojie-talent-scout/src/, or"
-echo "    ai-governance-evidence/src/ (all subdirectories)"
-echo ""
-echo "    Brand-split rule: 'AtomBeam' must not appear as user-visible copy in"
-echo "    the Guardian Posse Grid UI or Guardian QS sidebar/hub copy."
-echo "    AtomBeam owns NeurPac codec IP; GP owns VeriGate / relay / audit IP."
-echo ""
-echo "    Offending lines:"
-echo "$RENDERED_MATCHES" | sed 's/^/      /'
-echo ""
-echo "    If this is intentional (e.g. a NeurPac partnership page), add the"
-echo "    inline annotation on the same line to exempt it:"
-echo "      {/* atombeam-brand-ok */}"
-echo ""
-exit 1
+if [ -z "$SCO_TM_MATCHES" ]; then
+  echo "✅  No 'Sovereign Composer™' (with ™) found in rendered content — brand guard passed."
+else
+  BRAND_FAIL=1
+  echo ""
+  echo "❌  BRAND GUARD FAILED: 'Sovereign Composer™' (with trademark symbol ™) found"
+  echo "    in rendered non-comment content in a GP artifact source tree."
+  echo ""
+  echo "    Brand rule: 'Sovereign Composer' (FAM-SCO, GP-#1603–#1612) is intentionally"
+  echo "    NON-trademarked. Only 'Sovereign Site Composer™' (FAM-VSF) carries the ™ mark."
+  echo "    Using ™ on 'Sovereign Composer' creates a false trademark claim and brand"
+  echo "    confusion between FAM-SCO (process authority) and FAM-VSF (product)."
+  echo ""
+  echo "    Offending lines:"
+  echo "$SCO_TM_MATCHES" | sed 's/^/      /'
+  echo ""
+  echo "    If this is intentional, add the inline annotation on the same line:"
+  echo "      {/* sovereign-composer-tm-ok */}"
+  echo ""
+fi
+
+[ "$BRAND_FAIL" -eq 0 ] && exit 0 || exit 1
