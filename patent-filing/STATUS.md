@@ -133,12 +133,19 @@ Assignee: Guardian Posse, LLC.
 
 ---
 
-## In-preparation: GP-#1673–#1682 (FAM-NCA)
+## New filing: #58 (2026-08-01)
 
-Nucleus Codec Attestation Suite — ten receipts attesting Nucleus encoder and decoder sessions.
-NCASD-CR = SHA-256(NCAGF-CR ∥ CWESD-CR ∥ CBSSD-CR ∥ streamRoot ∥ sessionId). Closes the GP
-Codec Sovereignty Stack. Live: POST /nca/attest-session; `SovereignNucleusCodecAttestation.tsx`;
-PATENT_1673–1682. Filing packet to be prepared as application #58.
+Nucleus Codec Attestation Suite — the third and final suite of the GP Codec Sovereignty Stack.
+NCASD-CR = SHA-256(NCAGF-CR ∥ CWESD-CR ∥ CBSSD-CR ∥ streamRoot ∥ sessionId). Closes the
+stack by embedding both CWESD-CR and CBSSD-CR as direct hash inputs.
+
+| # | Invention | Stage | Notes |
+|---|-----------|-------|-------|
+| 58 | Nucleus Codec Attestation Suite (FAM-NCA) — ten-receipt session chain attesting encoder initialization, stream Merkle commitment, compression ratio, decoder pre-verification, round-trip proof, performance telemetry, cross-codec compatibility, and key rotation; NCASD-CR closes the GP Codec Sovereignty Stack | preparing | Live: POST /nca/attest-session, GET /nca/sessions; `SovereignNucleusCodecAttestation.tsx`; PATENT_1673–1682 (stage: submitted, filingDate: 2026-08-01) |
+
+Application packet at `applications/58-nucleus-codec-attestation.md`. Invention disclosure at
+`inventions/58-nucleus-codec-attestation.md`. Drawing PDFs to be drafted and uploaded with the
+DOCX spec via USPTO Patent Center. Inventor: James Michael Collins. Assignee: Guardian Posse, LLC.
 
 ---
 
