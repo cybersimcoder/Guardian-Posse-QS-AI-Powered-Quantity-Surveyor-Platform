@@ -10,7 +10,7 @@
  * so the link can be forwarded to a team without any server state.
  */
 
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Link } from "wouter";
 import { getApiBase } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
@@ -20,6 +20,10 @@ import {
   BarChart3, Activity, FileText, Network, Layers, X,
   ChevronRight, Hash, Zap,
 } from "lucide-react";
+import {
+  type BrandParams,
+  SHARE_URL_LIMIT_BYTES,
+} from "../lib/siteComposerShareLink";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -45,12 +49,6 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
-interface BrandParams {
-  name: string;
-  color: string;
-  logoDataUrl: string;
-}
-
 /** 512 KB file → ~683 KB base64 data URL; keep inline below this limit */
 const INLINE_LOGO_MAX_FILE_BYTES = 512 * 1024;
 
@@ -59,6 +57,13 @@ interface EncodeOptions {
   logoToken?: string;
 }
 
+interface DecodedParams extends Partial<BrandParams> {
+  logoToken?: string;
+}
+
+// Local encodeParams supports the logoToken server-storage path introduced by
+// task #800.  The lib version (siteComposerShareLink.ts) is used for pure
+// byte-length checks where tokens are not relevant to the size calculation.
 function encodeParams(p: BrandParams, opts: EncodeOptions = {}): string {
   const toEncode: Record<string, string> = {
     n: p.name,
@@ -70,10 +75,6 @@ function encodeParams(p: BrandParams, opts: EncodeOptions = {}): string {
     toEncode.l = p.logoDataUrl;  // inline base64 path
   }
   return btoa(unescape(encodeURIComponent(JSON.stringify(toEncode))));
-}
-
-interface DecodedParams extends Partial<BrandParams> {
-  logoToken?: string;
 }
 
 function decodeParams(raw: string): DecodedParams {
@@ -392,15 +393,25 @@ export default function SiteComposerPreview() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync brand params to URL without pushing history
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!brand.name && brand.color === DEFAULT_COLOR && !brand.logoDataUrl && !logoToken) return;
+  // Compute share URL info reactively — drives both the URL sync and the
+  // 8 KB warning banner.  Uses the local encodeParams so logoToken is
+  // correctly reflected in the byte-length check.
+  const shareInfo = useMemo(() => {
+    if (typeof window === "undefined") return null;
     const encoded = encodeParams(brand, { logoToken: logoToken || undefined });
     const url = new URL(window.location.href);
     url.searchParams.set("b", encoded);
-    window.history.replaceState(null, "", url.toString());
+    const urlStr = url.toString();
+    const byteLength = new TextEncoder().encode(urlStr).length;
+    return { url: urlStr, byteLength, overLimit: byteLength > SHARE_URL_LIMIT_BYTES };
   }, [brand, logoToken]);
+
+  // Sync brand params to URL without pushing history
+  useEffect(() => {
+    if (!shareInfo) return;
+    if (!brand.name && brand.color === DEFAULT_COLOR && !brand.logoDataUrl && !logoToken) return;
+    window.history.replaceState(null, "", shareInfo.url);
+  }, [brand, logoToken, shareInfo]);
 
   const handleLogoUpload = useCallback(async (file: File) => {
     setLogoError("");
@@ -448,15 +459,14 @@ export default function SiteComposerPreview() {
   }, []);
 
   async function copyShareLink() {
-    const encoded = encodeParams(brand, { logoToken: logoToken || undefined });
-    const url = new URL(window.location.href);
-    url.searchParams.set("b", encoded);
-    await navigator.clipboard.writeText(url.toString());
+    if (!shareInfo) return;
+    await navigator.clipboard.writeText(shareInfo.url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   }
 
   const hasContent = brand.name.trim().length > 0 || brand.color !== DEFAULT_COLOR || brand.logoDataUrl.length > 0;
+  const shareLinkOverLimit = shareInfo?.overLimit ?? false;
 
   const accentColor = brand.color || DEFAULT_COLOR;
   const faintBg     = `${accentColor}12`;
@@ -708,6 +718,29 @@ export default function SiteComposerPreview() {
                 )}
               </AnimatePresence>
             </motion.button>
+
+            {/* URL length warning — shown when the encoded URL would exceed
+                the 8 KB proxy-safe limit (task #802) */}
+            {shareLinkOverLimit && (
+              <div
+                className="flex items-start gap-2.5 rounded-lg border px-3 py-2.5"
+                role="alert"
+                aria-live="polite"
+                style={{ background: "#f59e0b0d", borderColor: "#f59e0b40" }}
+              >
+                <AlertTriangle size={13} className="flex-shrink-0 mt-0.5" style={{ color: "#f59e0b" }} />
+                <div>
+                  <p className="text-[11px] font-semibold" style={{ color: "#f59e0b" }}>
+                    Share link too long
+                  </p>
+                  <p className="text-[10px] text-white/45 mt-0.5 leading-snug">
+                    The encoded URL exceeds the {SHARE_URL_LIMIT_BYTES / 1024} KB proxy-safe limit
+                    ({shareInfo?.byteLength ?? 0} bytes).
+                    Remove the logo or shorten the brand name to restore a reliable link.
+                  </p>
+                </div>
+              </div>
+            )}
 
             <p className="text-[10px] text-white/25 text-center px-2">
               {logoToken
