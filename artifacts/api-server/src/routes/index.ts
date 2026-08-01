@@ -663,7 +663,7 @@ import vgsRouter from "./vgs.js";
 router.use(vgsRouter);
 
 // ── FAM-HNS Home Network Sovereignty Suite (GP-#1613–#1622) ──────────────────
-// Bridges FAM-VSF (Sovereign Site Composer™) + FAM-MNT (MINT Networking)
+// Bridges FAM-VSF (Sovereign Site Composer) + FAM-MNT (MINT Networking)
 // across the full OSI stack with IDMZ for home network cybersecurity governance.
 import hnsRouter from "./hns.js";
 router.use(hnsRouter);

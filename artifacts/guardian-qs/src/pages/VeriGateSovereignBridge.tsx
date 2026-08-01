@@ -5,7 +5,7 @@
 // Each GP chain's terminal declaration becomes a CODEWORD (Ω₁–Ω₄).
 // The bridge binds all four codewords into a single sovereign meta-chain.
 // VeriGate² Gate A (7-layer structural) + Gate B (6-layer semantic)
-// re-run on the Sovereign Site Composer™ output — proving the site is
+// re-run on the Sovereign Site Composer output — proving the site is
 // verifiable through the same dual-gate math that governs every data stream.
 
 import { useState, useCallback } from "react";
@@ -20,7 +20,7 @@ import { getApiBase } from "@/lib/api";
 // ── Palette ──────────────────────────────────────────────────────────────────
 const VTG    = "#f59e0b"; // VeriGate Trade Governance
 const VG2    = "#06b6d4"; // VeriGate² Dual Gate
-const VSF    = "#8b5cf6"; // Sovereign Site Composer™
+const VSF    = "#8b5cf6"; // Sovereign Site Composer
 const SCO    = "#6366f1"; // Sovereign Composer CO
 const BRIDGE = "#22c55e"; // FAM-VGS bridge
 const BG     = "#030810";
@@ -50,7 +50,7 @@ const CHAINS = [
   },
   {
     omega: "Ω₃", color: VSF, chain: "VSF", family: "FAM-VSF",
-    name: "Sovereign Site Composer™", terminal: "VSFSD-CR", gp: "GP-#1563–#1572",
+    name: "Sovereign Site Composer", terminal: "VSFSD-CR", gp: "GP-#1563–#1572",
     desc: "Every white-label site topology sealed under one sovereign declaration. VSFGF-CR fuses all vertical τ_n heads. VSFSD-CR = HMAC(site-key, canon{all vertical τ_n}).",
     receipts: ["VSFSM-CR", "VSFCR-CR", "VSFWL-CR", "VSFRM-CR", "VSFBP-CR", "VSFMV-CR", "VSFUL-CR", "VSFOC-CR", "VSFGF-CR"],
   },
@@ -203,7 +203,7 @@ export default function VeriGateSovereignBridge() {
             Blockchain on blockchain with codewords. Each GP chain's terminal declaration
             becomes a <strong style={{ color: VG2 }}>codeword</strong> (Ω₁–Ω₄). The bridge
             binds all four into one sovereign meta-chain root — verified by VeriGate²'s dual-gate
-            math running directly on the Site Composer™ output.
+            math running directly on the Site Composer output.
           </motion.p>
 
           <motion.p {...reveal} className="text-sm font-mono mb-10" style={{ color: `${VG2}bb` }}>
@@ -356,7 +356,7 @@ export default function VeriGateSovereignBridge() {
           </h2>
           <p className="text-sm text-slate-500 mb-6 max-w-3xl">
             VeriGate²'s math doesn't just verify financial data streams — it verifies the
-            Sovereign Site Composer™ output document as a first-class data stream.
+            Sovereign Site Composer output document as a first-class data stream.
             Gate A (structural) and Gate B (semantic) run on the site composition JSON,
             producing VGSG1-CR and VGSG2-CR. The resulting handshake proves the site
             was constructed on a structurally and semantically coherent chain.
@@ -521,7 +521,7 @@ export default function VeriGateSovereignBridge() {
                 sub: "Deepest layer. Win-rate cryptographic claim. VTGPQ-CR extends into PQ space. 9 receipts → VTGSD-CR." },
               { n: "2", label: "VeriGate² Dual Gate", color: VG2, receipt: "VG2SD-CR = Ω₂",
                 sub: "Structural + semantic math. 7-layer Gate A × 6-layer Gate B. VG2BC-CR handshake. 7 receipts → VG2SD-CR." },
-              { n: "3", label: "Sovereign Site Composer™", color: VSF, receipt: "VSFSD-CR = Ω₃",
+              { n: "3", label: "Sovereign Site Composer", color: VSF, receipt: "VSFSD-CR = Ω₃",
                 sub: "Site topology layer. 6 vertical τ_n heads. VSFGF-CR fusion. VSFUL + VSFOC continuity. 9 receipts → VSFSD-CR." },
               { n: "4", label: "Sovereign Composer CO Process", color: SCO, receipt: "SCOSD-CR = Ω₄",
                 sub: "Change Order governance. SCOAG-CR Software Agreement gate. Partner stage timeline. 9 receipts → SCOSD-CR." },
@@ -680,7 +680,7 @@ export default function VeriGateSovereignBridge() {
                     {[
                       { field: "omega1" as const, label: "Ω₁ — VTGSD-CR hash (VeriGate Trade)", color: VTG },
                       { field: "omega2" as const, label: "Ω₂ — VG2SD-CR hash (VeriGate² Dual Gate)", color: VG2 },
-                      { field: "omega3" as const, label: "Ω₃ — VSFSD-CR hash (Site Composer™)", color: VSF },
+                      { field: "omega3" as const, label: "Ω₃ — VSFSD-CR hash (Site Composer)", color: VSF },
                       { field: "omega4" as const, label: "Ω₄ — SCOSD-CR hash (Sovereign Composer)", color: SCO },
                     ].map(({ field, label, color }) => (
                       <label key={field} className="block">
@@ -768,7 +768,7 @@ export default function VeriGateSovereignBridge() {
             {[
               { href: "/verigate-squared", label: "VeriGate² Dual Gate", color: VG2 },
               { href: "/vcg-trade-governance", label: "VeriGate Trade Governance", color: VTG },
-              { href: "/sovereign-site-composer", label: "Sovereign Site Composer™", color: VSF },
+              { href: "/sovereign-site-composer", label: "Sovereign Site Composer", color: VSF },
               { href: "/sovereign-composer", label: "Sovereign Composer (CO)", color: SCO },
             ].map(link => (
               <a key={link.href} href={link.href}

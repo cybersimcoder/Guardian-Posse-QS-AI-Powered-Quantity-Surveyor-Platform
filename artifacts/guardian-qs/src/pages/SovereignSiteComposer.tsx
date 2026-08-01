@@ -1093,7 +1093,7 @@ export default function SovereignSiteComposer() {
                 </div>
                 <div>
                   <div className="font-bold text-white text-sm">Request Bundle Access</div>
-                  <div className="text-[11px] font-mono text-violet-400/70">Sovereign Site Composer™ · VSFBP-CR</div>
+                  <div className="text-[11px] font-mono text-violet-400/70">Sovereign Site Composer · VSFBP-CR</div>
                 </div>
               </div>
               <button onClick={() => setShowRequestModal(false)} className="text-muted-foreground hover:text-white transition-colors">

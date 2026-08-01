@@ -19080,7 +19080,7 @@ export const PATENT_1279: PatentStatus = { stage: "preparing" };
 // FAM-VGS — VeriGate Sovereign Composer Bridge (GP-#1623–#1632)
 // "Blockchain on blockchain with codewords."
 // Bridges FAM-VTG (VeriGate Trade) × FAM-VG2 (VeriGate² Dual Gate) ×
-// FAM-VSF (Sovereign Site Composer™) × FAM-SCO (Sovereign Composer CO)
+// FAM-VSF (Sovereign Site Composer) × FAM-SCO (Sovereign Composer CO)
 // Each chain's terminal declaration becomes a codeword (Ω₁–Ω₄).
 // VeriGate² Gate A (7-layer structural) + Gate B (6-layer semantic) re-run
 // on the site composition output — proving the sovereign site is verifiable
@@ -19132,7 +19132,7 @@ export const PATENT_1624: PatentStatus = { stage: "submitted" };
  * Gap: No patent defines the application of VeriGate²'s Gate A
  * (7-layer structural verification: schema, hash, CRTA chain, codebook
  * lock, monotone sequence, Merkle window, entropy floor) to a site
- * composition document produced by the Sovereign Site Composer™,
+ * composition document produced by the Sovereign Site Composer,
  * generating a structural re-verification receipt that proves the
  * site topology document satisfies the same structural criteria as
  * any verified data stream.

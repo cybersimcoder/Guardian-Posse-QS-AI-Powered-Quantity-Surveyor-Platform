@@ -1,6 +1,6 @@
 // hns.ts — FAM-HNS Home Network Sovereignty Suite (GP-#1613–#1622)
 //
-// Bridges FAM-VSF (Sovereign Site Composer™) + FAM-MNT (MINT Networking) across
+// Bridges FAM-VSF (Sovereign Site Composer) + FAM-MNT (MINT Networking) across
 // the full OSI stack with an IDMZ for home network cybersecurity governance.
 //
 // Endpoints:

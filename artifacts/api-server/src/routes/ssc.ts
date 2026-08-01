@@ -216,24 +216,24 @@ router.post("/ssc/bundle-access-approve", requireAuth, requireAdmin, async (req:
 
     // Fire-and-forget requester notification.
     const approvedText =
-      `Your Sovereign Site Composer™ bundle access has been approved.\n\n` +
+      `Your Sovereign Site Composer bundle access has been approved.\n\n` +
       `You can now generate and download your air-gap bundle at:\n` +
       `https://gpcybersecurity.com/sovereign-site-composer\n\n` +
       `Profile: ${row.profile_id || "(any)"}\n` +
       `— Guardian Posse Team`;
     const deniedText =
-      `Your Sovereign Site Composer™ bundle access request has been reviewed ` +
+      `Your Sovereign Site Composer bundle access request has been reviewed ` +
       `and was not approved at this time.\n\n` +
       `If you believe this is an error, reply to this email with additional context.\n\n` +
       `— Guardian Posse Team`;
 
     const approvedHtml =
-      `<p>Your <strong>Sovereign Site Composer™</strong> bundle access has been <strong style="color:#22c55e">approved</strong>.</p>` +
+      `<p>Your <strong>Sovereign Site Composer</strong> bundle access has been <strong style="color:#22c55e">approved</strong>.</p>` +
       `<p>You can now <a href="https://gpcybersecurity.com/sovereign-site-composer">generate and download your air-gap bundle</a>.</p>` +
       (row.profile_id ? `<p><strong>Profile:</strong> ${row.profile_id}</p>` : "") +
       `<p style="color:#64748b;font-size:0.85em">— Guardian Posse Team</p>`;
     const deniedHtml =
-      `<p>Your <strong>Sovereign Site Composer™</strong> bundle access request has been reviewed ` +
+      `<p>Your <strong>Sovereign Site Composer</strong> bundle access request has been reviewed ` +
       `and was <strong style="color:#f43f5e">not approved</strong> at this time.</p>` +
       `<p>If you believe this is an error, reply to this email with additional context.</p>` +
       `<p style="color:#64748b;font-size:0.85em">— Guardian Posse Team</p>`;

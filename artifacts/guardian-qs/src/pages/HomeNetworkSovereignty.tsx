@@ -1,5 +1,5 @@
 // HomeNetworkSovereignty.tsx — FAM-HNS (GP-#1613–#1622)
-// Bridges FAM-VSF (Sovereign Site Composer™) × FAM-MNT (MINT Networking)
+// Bridges FAM-VSF (Sovereign Site Composer) × FAM-MNT (MINT Networking)
 // across the full OSI stack with an Industrial DMZ for home network cybersecurity.
 // The "Grandma's house" sovereignty suite.
 
@@ -230,7 +230,7 @@ export default function HomeNetworkSovereignty() {
             <a href="/sovereign-site-composer"
                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm border transition-all hover:scale-105"
                style={{ borderColor: `${VIOLET}50`, color: VIOLET, background: `${VIOLET}10` }}>
-              <Layers className="w-4 h-4" /> Site Composer™
+              <Layers className="w-4 h-4" /> Site Composer
             </a>
           </motion.div>
         </div>
@@ -247,7 +247,7 @@ export default function HomeNetworkSovereignty() {
               {/* VSF */}
               <div className="rounded-xl border p-4 text-center" style={{ borderColor: `${VIOLET}40`, background: `${VIOLET}08` }}>
                 <Layers className="w-8 h-8 mx-auto mb-2" style={{ color: VIOLET }} />
-                <div className="font-bold text-sm" style={{ color: VIOLET }}>Sovereign Site Composer™</div>
+                <div className="font-bold text-sm" style={{ color: VIOLET }}>Sovereign Site Composer</div>
                 <div className="text-xs text-slate-500 font-mono mt-1">FAM-VSF · VSFSD-CR</div>
                 <div className="text-[11px] text-slate-600 mt-2">Site configuration hash. Every page, every route, every white-label context — sealed.</div>
               </div>
@@ -847,7 +847,7 @@ export default function HomeNetworkSovereignty() {
             <a href="/sovereign-site-composer"
                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm border transition-all hover:scale-105"
                style={{ borderColor: `${VIOLET}50`, color: VIOLET, background: `${VIOLET}10` }}>
-              <Layers className="w-4 h-4" /> Sovereign Site Composer™
+              <Layers className="w-4 h-4" /> Sovereign Site Composer
             </a>
             <a href="/sovereign-composer"
                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm border transition-all hover:scale-105"

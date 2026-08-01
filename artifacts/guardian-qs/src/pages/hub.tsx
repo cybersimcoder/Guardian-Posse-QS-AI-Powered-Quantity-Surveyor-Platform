@@ -1857,7 +1857,7 @@ export default function Hub() {
           <motion.div {...reveal} className="flex flex-wrap items-center justify-center gap-2 mb-10">
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/18 border border-violet-500/50 text-violet-300 text-[11px] font-mono font-bold uppercase tracking-widest">
               <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse shrink-0" />
-              NEW · Sovereign Site Composer™
+              NEW · Sovereign Site Composer
             </span>
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-400 text-[11px] font-mono uppercase tracking-widest">
               FAM-VSF · GP-#1563–#1572
@@ -1890,7 +1890,7 @@ export default function Hub() {
                 WebkitTextFillColor: "transparent",
                 backgroundClip: "text",
               }}>
-                Site Composer™
+                Site Composer
               </span>
             </h2>
             <p className="text-xl sm:text-2xl font-semibold text-slate-300 italic font-display">
@@ -2399,7 +2399,7 @@ export default function Hub() {
               <span style={{ color: "#14b8a6" }}>Sovereignty</span>
             </h2>
             <p className="text-base text-slate-400 leading-relaxed mb-2">
-              Bridges <span style={{ color: "#8b5cf6" }}>Sovereign Site Composer™ (FAM-VSF)</span> and{" "}
+              Bridges <span style={{ color: "#8b5cf6" }}>Sovereign Site Composer (FAM-VSF)</span> and{" "}
               <span style={{ color: "#14b8a6" }}>MINT Networking (FAM-MNT)</span> across the full OSI
               stack — Layer 1 physical wire through Layer 7 application protocol — with an Industrial DMZ
               for home network cybersecurity. Every layer carries its own GP receipt. Grandma Mode
@@ -2749,7 +2749,7 @@ export default function Hub() {
                 <em className="text-emerald-300">Blockchain on blockchain with codewords.</em>{" "}
                 Each chain's terminal declaration becomes a codeword (Ω₁–Ω₄).{" "}
                 VeriGate² Gate A (7-layer structural) + Gate B (6-layer semantic) re-run on the
-                Sovereign Site Composer™ output. <span className="font-semibold text-emerald-300">10 inventions. 4 chains. One meta-chain root.</span>
+                Sovereign Site Composer output. <span className="font-semibold text-emerald-300">10 inventions. 4 chains. One meta-chain root.</span>
               </p>
             </div>
             <a
