@@ -99,6 +99,10 @@ export default function Nav() {
   };
 
   return (
+    // SCROLL-JANK NOTE: backdrop-blur-md on a sticky element can cause
+    // GPU compositing layer promotion issues on low-end hardware. If jank
+    // is observed, replace `backdrop-blur-md` with a solid `bg-background`
+    // and remove the bg-background/95 transparency (see docs/component-authoring.md).
     <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md print:hidden" ref={navRef}>
       <div className="w-full px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
@@ -137,7 +141,7 @@ export default function Nav() {
             <div className="relative">
               <button
                 onClick={() => navigate("/regulations-library")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-all duration-150 border ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-colors duration-150 border ${
                   isToolActive("/regulations-library")
                     ? "text-primary bg-primary/10 border-primary/40"
                     : "text-primary border-primary/25 hover:bg-primary/10 hover:border-primary/50"
@@ -159,7 +163,7 @@ export default function Nav() {
                 <button
                   key={l.path}
                   onClick={() => navigate(l.path)}
-                  className={`px-2 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-all duration-200 whitespace-nowrap ${
+                  className={`px-2 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-colors duration-200 whitespace-nowrap ${
                     isTopActive(l.path)
                       ? "text-primary bg-primary/10"
                       : "text-sky-400 hover:text-sky-300 hover:bg-sky-400/10"
@@ -171,7 +175,7 @@ export default function Nav() {
             </div>
             <button
               onClick={(e) => toggleCategory("automation", e as unknown as React.MouseEvent<HTMLButtonElement>)}
-              className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-normal border border-sky-400/30 text-sky-400 hover:text-sky-300 hover:bg-sky-400/10 hover:border-sky-400/60 transition-all whitespace-nowrap"
+              className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-normal border border-sky-400/30 text-sky-400 hover:text-sky-300 hover:bg-sky-400/10 hover:border-sky-400/60 transition-colors whitespace-nowrap"
               title="AutoSpec — Automation Engineering Calculators"
             >
               AUTOSPEC {activeCategory === "automation" ? "▲" : "▼"}
@@ -182,14 +186,14 @@ export default function Nav() {
                 entry here so users discover the tool from Kojie Tools. */}
             <a
               href="/talent-scout"
-              className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-[#FFB800]/35 text-[#FFB800] hover:text-[#FFD05A] hover:bg-[#FFB800]/12 hover:border-[#FFB800]/65 transition-all whitespace-nowrap"
+              className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-[#FFB800]/35 text-[#FFB800] hover:text-[#FFD05A] hover:bg-[#FFB800]/12 hover:border-[#FFB800]/65 transition-colors whitespace-nowrap"
               title="Talent Scout — Job Board, Lead Finder & Pipeline"
             >
               TALENT SCOUT ↗
             </a>
             <a
               href="/signin"
-              className="ml-1 px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-primary/40 text-primary hover:bg-primary/10 hover:border-primary/70 transition-all whitespace-nowrap"
+              className="ml-1 px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-primary/40 text-primary hover:bg-primary/10 hover:border-primary/70 transition-colors whitespace-nowrap"
               title="Sign in to Guardian Posse"
             >
               Sign In →
@@ -242,7 +246,7 @@ export default function Nav() {
                 <div key={cat.key} className="relative">
                   <button
                     onClick={(e) => toggleCategory(cat.key, e)}
-                    className={`flex items-center gap-0.5 px-1.5 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-all duration-150 whitespace-nowrap ${
+                    className={`flex items-center gap-0.5 px-1.5 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-colors duration-150 whitespace-nowrap ${
                       isOpen || isCatActive
                         ? "text-primary bg-primary/10"
                         : "text-sky-400 hover:text-sky-300 hover:bg-sky-400/10"
@@ -276,7 +280,7 @@ export default function Nav() {
                               <button
                                 key={tool.path}
                                 onClick={() => navigate(tool.href!)}
-                                className={`w-full text-left px-2 py-1.5 rounded-lg transition-all mb-0.5 flex items-start gap-1.5 hover:bg-amber-400/10 border border-transparent hover:border-amber-400/15 ${
+                                className={`w-full text-left px-2 py-1.5 rounded-lg transition-colors mb-0.5 flex items-start gap-1.5 hover:bg-amber-400/10 border border-transparent hover:border-amber-400/15 ${
                                   isToolActive(tool.href!) ? "bg-amber-400/10 border-amber-400/25" : ""
                                 }`}
                               >
@@ -292,7 +296,7 @@ export default function Nav() {
                               <button
                                 key={tool.path}
                                 onClick={() => navigate(tool.path)}
-                                className={`w-full text-left px-2 py-1.5 rounded-lg transition-all mb-0.5 border ${
+                                className={`w-full text-left px-2 py-1.5 rounded-lg transition-colors mb-0.5 border ${
                                   isToolActive(tool.path)
                                     ? "bg-amber-400/10 border-amber-400/25 text-amber-400"
                                     : "border-transparent hover:bg-amber-400/8 hover:border-amber-400/12"
@@ -309,7 +313,7 @@ export default function Nav() {
                         {cat.key === "automation" && (
                           <button
                             onClick={() => navigate("/vfd-sizer")}
-                            className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-[#FFB800]/10 text-[#FFB800] hover:bg-[#FFB800]/20 transition-all text-[13px] font-mono font-bold uppercase tracking-wider border border-[#FFB800]/25 hover:border-[#FFB800]/50"
+                            className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-[#FFB800]/10 text-[#FFB800] hover:bg-[#FFB800]/20 transition-colors text-[13px] font-mono font-bold uppercase tracking-wider border border-[#FFB800]/25 hover:border-[#FFB800]/50"
                           >
                             <span>All AutoSpec Tools — Full Drive & Motion Suite</span>
                             <span className="opacity-70">→</span>
@@ -317,7 +321,7 @@ export default function Nav() {
                         )}
                         <a
                           href={PLATFORM_URL}
-                          className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-white/5 text-white hover:bg-white/10 transition-all text-[13px] font-mono font-bold uppercase tracking-wider"
+                          className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-white/5 text-white hover:bg-white/10 transition-colors text-[13px] font-mono font-bold uppercase tracking-wider"
                         >
                           Full Platform — kojie.works
                           <span className="opacity-70">→</span>
@@ -337,7 +341,7 @@ export default function Nav() {
               <div key={cat.key}>
                 <button
                   onClick={() => setExpandedMobile(prev => prev === cat.key ? null : cat.key)}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg transition-all ${
+                  className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg transition-colors ${
                     activeCategoryKey === cat.key
                       ? "text-primary bg-primary/10"
                       : "text-sky-400 hover:text-sky-300 hover:bg-sky-400/10"
@@ -357,7 +361,7 @@ export default function Nav() {
                         <button
                           key={tool.path}
                           onClick={() => navigate(tool.href!)}
-                          className="w-full text-left px-3 py-2 text-xs rounded-lg transition-all flex items-center gap-1.5 text-white hover:text-white/70"
+                          className="w-full text-left px-3 py-2 text-xs rounded-lg transition-colors flex items-center gap-1.5 text-white hover:text-white/70"
                         >
                           {tool.label}
                           <span className="text-[10px] font-mono text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded px-1 py-0.5">AutoSpec</span>
@@ -366,7 +370,7 @@ export default function Nav() {
                         <button
                           key={tool.path}
                           onClick={() => navigate(tool.path)}
-                          className={`w-full text-left px-3 py-2 text-xs rounded-lg transition-all ${
+                          className={`w-full text-left px-3 py-2 text-xs rounded-lg transition-colors ${
                             isToolActive(tool.path) ? "text-white bg-white/8" : "text-white hover:text-white/70"
                           }`}
                         >
@@ -381,7 +385,7 @@ export default function Nav() {
             {/* Mobile — Regulations */}
             <button
               onClick={() => { navigate("/regulations-library"); setMobileOpen(false); }}
-              className="w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg border border-primary/40 text-primary hover:bg-primary/10 transition-all mt-1"
+              className="w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg border border-primary/40 text-primary hover:bg-primary/10 transition-colors mt-1"
             >
               <span className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
@@ -394,7 +398,7 @@ export default function Nav() {
                 <button
                   key={l.path}
                   onClick={() => navigate(l.path)}
-                  className={`w-full text-left px-3 py-2.5 text-sm rounded-lg transition-all ${
+                  className={`w-full text-left px-3 py-2.5 text-sm rounded-lg transition-colors ${
                     isTopActive(l.path) ? "text-white bg-white/8" : "text-white"
                   }`}
                 >
