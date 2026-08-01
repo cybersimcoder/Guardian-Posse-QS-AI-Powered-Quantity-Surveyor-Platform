@@ -175,42 +175,6 @@ const CO_PRIORITIES = [
   { value: "priority",  label: "Priority  (2 business days)",  color: AMBER },
   { value: "emergency", label: "Emergency (24 hours + written escalation)", color: ROSE },
 ];
-
-// ── CO record types (JSONB stage_events format) ───────────────────────────────
-// StageEvent matches the JSONB objects written by appendStageEvent() in wlg.ts
-type StageEvent = { stage: string; at: string; actor?: string; hash?: string };
-
-type CoRecord = {
-  id: number;
-  co_number: string;
-  change_type: string;
-  change_title: string;
-  deployment_id: string;
-  status: string;
-  stage_events: StageEvent[];
-  receipt_hash: string | null;
-  reviewer_note: string | null;
-  created_at: string;
-  reviewed_at: string | null;
-};
-
-// Maps a CO's status + stage_events to the 0-based STAGES array index
-// Stages: 0=Draft, 1=Submitted, 2=Under Review, 3=Approved/Denied, 4=Patch Issued, 5=Verified, 6=Archived
-function resolveCurrentStage(co: CoRecord): number {
-  const stages = (co.stage_events ?? []).map(e => e.stage);
-  if (stages.includes("archived"))     return 6;
-  if (stages.includes("verified"))     return 5;
-  if (stages.includes("patch_issued") || co.status === "patch_issued") return 4;
-  if (stages.includes("approved") || stages.includes("denied") ||
-      co.status === "approved" || co.status === "denied") return 3;
-  if (stages.includes("submitted"))    return 2; // Submitted → now under review
-  return 1;
-}
-
-function getStageEventForName(co: CoRecord, name: string): StageEvent | undefined {
-  return (co.stage_events ?? []).find(e => e.stage === name);
-}
-
 function fmtTs(iso: string | null | undefined): string {
   if (!iso) return "";
   try {

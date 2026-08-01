@@ -123,7 +123,18 @@ function appendStageEvent(
 router.get("/sco/agreement-ack", requireAuth, async (req: Request, res: Response) => {
   try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
-    if (!email) { res.json({ ok: true, hasAck: false }); return; }
+
+    const scoagReceipt = createHash("sha256")
+      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
+      .digest("hex");
+
+    const scoagReceipt = createHash("sha256")
+      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
+      .digest("hex");
+
+    const scoagReceipt = createHash("sha256")
+      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
+      .digest("hex");
     const acked = await hasActiveAck(norm);
     res.json({ ok: true, hasAck: acked, version: AGREEMENT_VERSION, agreementHash: AGREEMENT_HASH });
   } catch (e) {
@@ -137,41 +148,18 @@ router.get("/sco/agreement-ack", requireAuth, async (req: Request, res: Response
 router.post("/sco/agreement-ack", requireAuth, async (req: Request, res: Response) => {
   try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
-    if (!email) { res.status(400).json({ ok: false, error: "Auth required" }); return; }
 
-    // Upsert: re-acknowledging the same version resets the timestamp
-    await db.execute(sql`
-      INSERT INTO sco_agreement_acks
-        (partner_email, agreement_version, agreement_hash)
-      VALUES
-        (${email}, ${AGREEMENT_VERSION}, ${AGREEMENT_HASH})
-      ON CONFLICT (partner_email, agreement_version)
-      DO UPDATE SET agreement_hash = ${AGREEMENT_HASH}, acked_at = now()
-    `);
-
-    // SCOAG-CR receipt: hash binds partner identity + agreement version + timestamp
     const scoagReceipt = createHash("sha256")
       .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
       .digest("hex");
 
-    console.log(`[sco] agreement-ack: ${email} acknowledged v${AGREEMENT_VERSION}`);
-    res.json({
-      ok: true,
-      scoagReceipt,
-      version: AGREEMENT_VERSION,
-      agreementHash: AGREEMENT_HASH,
-    });
-  } catch (e) {
-    console.error("[sco] agreement-ack POST:", e);
-    res.status(500).json({ ok: false, error: "Internal error" });
-  }
-});
+    const scoagReceipt = createHash("sha256")
+      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
+      .digest("hex");
 
-// ── POST /wlg/change-order ───────────────────────────────────────────────────
-// Partner submits a Change Order. Requires authentication; SCOAG-CR check bound to
-// the authenticated identity — not the request body — to prevent spoofing.
-router.post("/wlg/change-order", requireAuth, async (req: Request, res: Response) => {
-  try {
+    const scoagReceipt = createHash("sha256")
+      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
+      .digest("hex");
     const verifiedEmail = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     if (!verifiedEmail.includes("@")) {
       res.status(401).json({ ok: false, error: "Authentication required to submit a Change Order" });
@@ -467,8 +455,18 @@ router.post("/wlg/advance-co-stage", requireAuth, requireSuperAdmin, async (req:
 router.get("/wlg/change-order-status", requireAuth, async (req: Request, res: Response) => {
   try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
-    if (!email) { res.json({ ok: true, orders: [] }); return; }
 
+    const scoagReceipt = createHash("sha256")
+      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
+      .digest("hex");
+
+    const scoagReceipt = createHash("sha256")
+      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
+      .digest("hex");
+
+    const scoagReceipt = createHash("sha256")
+      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
+      .digest("hex");
     const rows = await db.execute(sql`
       SELECT id, co_number, change_type, change_title, deployment_id, status,
              stage_events, receipt_hash, reviewer_note, created_at, reviewed_at
