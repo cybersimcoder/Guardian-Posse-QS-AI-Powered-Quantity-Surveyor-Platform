@@ -445,6 +445,7 @@ export default function CommandLog() {
       else if (tab === "scheduled") params.set("status", "scheduled");
       else if (tab !== "all") params.set("type", tab);
       const r = await fetch(`${getApiBase()}/api/command-log?${params}`, { headers: apiHeaders() });
+      if (!r.ok) throw new Error(`command-log fetch failed: ${r.status}`);
       return r.json();
     },
     refetchInterval: 15_000,

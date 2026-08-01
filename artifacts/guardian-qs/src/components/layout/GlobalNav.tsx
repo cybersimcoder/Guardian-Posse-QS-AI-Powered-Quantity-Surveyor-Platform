@@ -93,7 +93,7 @@ const SPIDERCLAW_MENU: DropdownMenuDef = {
   icon: Shield,
   groups: [
     {
-      label: "Local AI",
+      label: "Platform",
       items: [
         { name: "SpiderClaw V2",          path: "/spiderclaw-v2",                icon: Shield },
         { name: "Agent Hub",              path: "/spiderclaw-agent-hub",         icon: Brain },
@@ -102,6 +102,16 @@ const SPIDERCLAW_MENU: DropdownMenuDef = {
         { name: "CMMC Coach",             path: "/spiderclaw-cmmc-coach",        icon: ShieldAlert },
         { name: "CMMC L2 Hub",            path: "/spiderclaw-cmmc-l2",           icon: ShieldCheck },
         { name: "Skill Packs",            path: "/spiderclaw-skill-packs",       icon: Package },
+      ],
+    },
+    {
+      label: "Local AI Tools",
+      items: [
+        { name: "RAG Search",             path: "/spiderclaw-rag",               icon: Database },
+        { name: "AI Shootout",            path: "/spiderclaw-shootout",          icon: Swords },
+        { name: "Jobs Queue",             path: "/spiderclaw-jobs",              icon: ClipboardList },
+        { name: "Relay Chat",             path: "/spiderclaw-relay",             icon: ArrowRightLeft },
+        { name: "Context Meter",          path: "/spiderclaw-context-meter",     icon: Activity },
       ],
     },
     {
@@ -134,6 +144,8 @@ const CYBERSEC_MENU: DropdownMenuDef = {
         { name: "SIEM Receipt Bridge",    path: "/siem-bridge",                   icon: Zap },
         { name: "ARC Certification",      path: "/arc-certification",             icon: FileCheck2 },
         { name: "Cross-Platform SDK",     path: "/sdk-console",                   icon: Package },
+        { name: "ZeroClaw Compliance",    path: "/zeroclaw-compliance",           icon: ShieldCheck },
+        { name: "ZeroClaw Platforms",     path: "/zeroclaw-platforms",            icon: Layers },
       ],
     },
   ],
@@ -174,7 +186,7 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
         { name: "MINT Networking",            path: "/mint-networking",             icon: Network },
         { name: "Emergency Management",       path: "/emergency-management",        icon: Siren },
         { name: "Sovereign Visibility",       path: "/sovereign-visibility",        icon: EyeOff },
-        { name: "Drone Command Hub",          path: "/drone-command",              icon: Navigation },
+        { name: "Drone Command Hub",          path: "/drone-command",               icon: Navigation },
         { name: "VCG Trade Governance",       path: "/vcg-trade-governance",        icon: Swords },
       ],
     },
@@ -182,6 +194,8 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
       label: "Medical",
       items: [
         { name: "Medical Breakthroughs",      path: "/medical-breakthroughs",       icon: Heart },
+        { name: "Sensor Fusion Chain",        path: "/sfx-chain",                   icon: Activity },
+        { name: "Psychology Chain",           path: "/psy-chain",                   icon: Brain },
         { name: "CIED Chain",                 path: "/cied-chain",                  icon: Activity },
         { name: "CGM Chain",                  path: "/cgm-chain",                   icon: Activity },
         { name: "BCI Chain",                  path: "/bci-chain",                   icon: Brain },
