@@ -478,10 +478,11 @@ export function GlobalNav() {
         {/* ── Right: user controls ─────────────────────────────────────────── */}
         <div className="relative hidden md:flex items-center gap-2 ml-2 shrink-0">
           {userEmail && (
-            <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-border/50 bg-background/60 text-xs text-foreground/80 font-mono max-w-[110px]"
-              title={userEmail}>
-              <UserCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
-              <span className="truncate">{userEmail.split("@")[0]}</span>
+            <div
+              className="flex items-center justify-center w-8 h-8 rounded-lg border border-border/50 bg-background/60 shrink-0"
+              title={userEmail}
+            >
+              <UserCircle2 className="w-4 h-4 text-primary" />
             </div>
           )}
           {openBillingPortal && (
