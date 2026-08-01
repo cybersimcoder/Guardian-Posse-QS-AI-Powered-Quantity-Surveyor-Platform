@@ -1378,8 +1378,8 @@ export default function Hub() {
 
   return (
     <div className="relative min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
-      {/* Full-page PCM grid — covers entire scrollable hub */}
-      <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
+      {/* Full-page PCM grid — scrolls with hub content, never blocks clicks */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
         <PcmCellGrid />
       </div>
       <SiteMeta
