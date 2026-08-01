@@ -144,8 +144,8 @@ const CYBERSEC_MENU: DropdownMenuDef = {
         { name: "SIEM Receipt Bridge",    path: "/siem-bridge",                   icon: Zap },
         { name: "ARC Certification",      path: "/arc-certification",             icon: FileCheck2 },
         { name: "Cross-Platform SDK",     path: "/sdk-console",                   icon: Package },
-        { name: "ZeroClaw Compliance",    path: "/zeroclaw-compliance",           icon: ShieldCheck },
-        { name: "ZeroClaw Platforms",     path: "/zeroclaw-platforms",            icon: Layers },
+        { name: "SpiderClaw Compliance",    path: "/zeroclaw-compliance",           icon: ShieldCheck },
+        { name: "SpiderClaw Platforms",   path: "/zeroclaw-platforms",            icon: Layers },
       ],
     },
   ],
@@ -178,6 +178,7 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
         { name: "Workstation Mesh",           path: "/workstation-mesh",            icon: Monitor },
         { name: "Financial Infrastructure",   path: "/financial-infrastructure",    icon: Landmark },
         { name: "Composition Algebra Ext.",   path: "/aca-extensions",              icon: Hash },
+        { name: "ZK Proof Attestation",       path: "/zkp-attestation-suite",       icon: Lock },
       ],
     },
     {

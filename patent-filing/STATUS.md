@@ -19,6 +19,8 @@ point the live sites will lawfully display **"Patent Pending"**.
 
 **#59 (FAM-ACA) filed 2026-08-01 — Attestation Composition Algebra Extensions (GP-#1693–#1702).**
 
+**#60 (FAM-ZKP) filed 2026-08-01 — Zero-Knowledge Proof Attestation Suite (GP-#1703–#1712).**
+
 | # | Invention | Stage | Type | App. No. | Filing date | Notes |
 |---|-----------|-------|------|----------|-------------|-------|
 | 56 | Sovereign Codebook Sifting Chain (FAM-CBS) | submitted | non-provisional | — | 2026-08-01 | Live: /cbs/sift; PATENT_1653–1662; packet at `applications/56-*.md` |
@@ -105,7 +107,7 @@ All ten are backed by live production implementations in this monorepo.
 ## Public marker sync
 
 Each artifact's `patent.ts` drives the badge label:
-- **42 inventions** are at stage `submitted`: #01–#28 (filed 2026-07-07), #34–#43 (filed 2026-07-07), #56–#59 (filed 2026-08-01). ← **we are here**
+- **43 inventions** are at stage `submitted`: #01–#28 (filed 2026-07-07), #34–#43 (filed 2026-07-07), #56–#60 (filed 2026-08-01). ← **we are here**
 - **17 inventions** (#29–#33, #44–#55) are at stage `preparing` — not yet filed.
 
 Stage → badge mapping:
@@ -120,6 +122,7 @@ Files to update when USPTO filing receipts arrive:
 - Verified Legal AI (#04, #07, #08, #09, #11, #12, #13): `artifacts/verified-legal-ai/src/lib/patent.ts`
 - GP Codec Sovereignty Stack (#56 FAM-CBS, #57 FAM-CWE, #58 FAM-NCA): `artifacts/atombeam-grid/src/lib/patent.ts` (PATENT_1653–1682)
 - ACA Extensions (#59 FAM-ACA): `artifacts/atombeam-grid/src/lib/patent.ts` (PATENT_1693–1702)
+- ZKP Suite (#60 FAM-ZKP): `artifacts/atombeam-grid/src/lib/patent.ts` (PATENT_1703–1712)
 
 ---
 

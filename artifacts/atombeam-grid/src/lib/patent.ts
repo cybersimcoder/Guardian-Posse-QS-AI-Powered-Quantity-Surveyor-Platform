@@ -20393,7 +20393,141 @@ export const PATENT_1701: PatentStatus = { stage: "submitted", filingDate: "2026
  * Related application: GP-NP-59 (non-provisional, filed 2026-08-01).
  */
 export const PATENT_1702: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
-// Next free: GP-#1703
+
+// ── FAM-ZKP — Zero-Knowledge Proof Attestation Suite (GP-#1703–#1712) ─────────
+//
+// Nine ZK proof systems wrapping the GP-NP-28 / FAM-ACA composition algebra,
+// plus a terminal Sovereignty Declaration receipt. Each invention allows a
+// party to prove compliance without revealing any receipt, accumulator value,
+// or control identity.
+//
+// Related application: GP-NP-60 (non-provisional filed 2026-08-01).
+// All inventions: stage "submitted", filing date 2026-08-01.
+
+/**
+ * PATENT_1703 — ZKPGA-CR: ZK Global Accumulator Score Proof
+ *
+ * A ZK-SNARK over the GP-NP-28 composite accumulator (S, W) proves
+ * exp(S/W) ≥ τ — without revealing S, W, any leaf receipt, or the exact
+ * score — using the published Merkle root and threshold τ as public inputs.
+ * Sound under standard assumptions; zero-knowledge by construction.
+ *
+ * Standards: NIST SP 800-53 CA-7 · CMMC L2 CA.3.162 · FedRAMP CA-7.
+ */
+export const PATENT_1703: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1704 — ZKPPL-CR: ZK Policy Predicate Proof
+ *
+ * Given a policy predicate π_k over proof-obligation IDs, generates a ZK
+ * proof that the sub-composite over matching receipts satisfies the policy
+ * threshold — without revealing which receipts match, the count of matching
+ * receipts, or the sub-composite accumulator. Eliminates the ACAPX-CR
+ * matching-receipt disclosure requirement.
+ *
+ * Standards: W3C VC (ZK selective disclosure) · CMMC L2 CA.3.162 · ISO 27001 A.18.
+ */
+export const PATENT_1704: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1705 — ZKPRC-CR: ZK Score Range Proof
+ *
+ * A Bulletproofs-style range proof asserts τ_low ≤ exp(S/W) ≤ τ_high,
+ * revealing neither the exact score nor the accumulator components. Proof
+ * size is O(log n) in the number of receipts. Supports open-ended ranges.
+ *
+ * Standards: NIST AI RMF MANAGE-3 · CMMC L2 CA.3.162 · FedRAMP AU-6.
+ */
+export const PATENT_1705: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1706 — ZKPFT-CR: ZK Floor Threshold Proof
+ *
+ * Proves that no receipt in the composition falls below the hard floor —
+ * i.e., no hard failures occurred — without revealing any receipt's
+ * reliability value, proof-obligation identifier, or the count of receipts
+ * tested. Control scope (the set of tested controls) is hidden.
+ *
+ * Standards: NIST SP 800-172 (CUI) · CMMC L2 CA.2.157 · DoD IL4/IL5.
+ */
+export const PATENT_1706: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1707 — ZKPXD-CR: ZK Cross-Domain Federation Proof
+ *
+ * Proves the global normalized cross-domain composite satisfies the
+ * threshold without revealing participating domain identities, per-domain
+ * receipt counts, per-domain reliability values, or normalization parameters
+ * of any individual domain. Consortium membership is hidden.
+ *
+ * Standards: NIST SP 800-207 (Zero Trust Federation) · CMMC L2 AC.2.006 · NATO STANAG 4774.
+ */
+export const PATENT_1707: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1708 — ZKPTD-CR: ZK Temporal Decay Validity Proof
+ *
+ * Proves that the current-time-decayed composite satisfies the threshold
+ * without revealing individual emission timestamps, decay half-lives, or
+ * the count of significantly-aged receipts. Operational verification cadence
+ * is hidden from adversaries.
+ *
+ * Standards: NIST SP 800-137 (ISCM) · CMMC L2 AU.3.045 · FedRAMP AU-11.
+ */
+export const PATENT_1708: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1709 — ZKPDG-CR: ZK Dependency Graph Integrity Proof
+ *
+ * Proves that no receipt in the DAG is contaminated by a hard-failed
+ * ancestor — without revealing the DAG adjacency structure, dependency
+ * edge identifiers, or receipt identifiers. Pipeline architecture is hidden.
+ *
+ * Standards: NIST SP 800-161 (SCRM) · CMMC L2 CM.2.061 · DO-178C independence.
+ */
+export const PATENT_1709: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1710 — ZKPMJ-CR: ZK Multi-Party Joint Proof
+ *
+ * Using a two-party ZK computation protocol, both parties jointly produce a
+ * proof that C_A ≥ τ_A and C_B ≥ τ_B — without either party revealing their
+ * sub-composite to the other or to the verifier. No trusted third party. The
+ * joint proof is formed by composing per-party partial proofs.
+ *
+ * Standards: NIST SP 800-53 CA-2 · CMMC L2 CA.2.157 · DoD JCIDS multi-contractor.
+ */
+export const PATENT_1710: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1711 — ZKPRM-CR: ZK Regulatory Control Proof
+ *
+ * Proves that the regulatory sub-composite for (framework_id, control_id)
+ * satisfies τ_{F,C} without disclosing any receipt referencing that control,
+ * the count of such receipts, or any other control's satisfaction status.
+ * A C3PAO verifying one specific control learns nothing about other controls.
+ *
+ * Standards: CMMC L2 (all 110 practices) · FedRAMP Moderate · NERC CIP-007-6.
+ */
+export const PATENT_1711: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1712 — ZKPSD-CR: ZK Proof Sovereignty Declaration
+ *
+ * Terminal receipt of the FAM-ZKP family:
+ *   ZKPSD-CR = SHA-256(
+ *     ZKPGA-CR ∥ ZKPPL-CR ∥ ZKPRC-CR ∥ ZKPFT-CR ∥ ZKPXD-CR ∥
+ *     ZKPTD-CR ∥ ZKPDG-CR ∥ ZKPMJ-CR ∥ ZKPRM-CR ∥
+ *     proving_key_hash ∥ verifying_key_hash ∥ circuit_id
+ *   )
+ * Commits to all nine ZKP receipts, the proving key, the verifying key, and
+ * the circuit identifier — the ZK proof system is itself auditable without
+ * examining any receipt.
+ *
+ * Related application: GP-NP-60 (non-provisional, filed 2026-08-01).
+ */
+export const PATENT_1712: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+// Next free: GP-#1713
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Single source of truth for the total invention count displayed on the
@@ -20403,4 +20537,4 @@ export const PATENT_1702: PatentStatus = { stage: "submitted", filingDate: "2026
 //  PatentWall.tsx imports TOTAL_INVENTIONS and never needs to be touched
 //  for a count-only change.
 // ─────────────────────────────────────────────────────────────────────────────
-export const TOTAL_INVENTIONS = 666; // +10 FAM-ACA (#1693–#1702)
+export const TOTAL_INVENTIONS = 676; // +10 FAM-ZKP (#1703–#1712)

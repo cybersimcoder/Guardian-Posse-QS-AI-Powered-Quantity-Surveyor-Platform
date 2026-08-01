@@ -15,6 +15,7 @@ import NotFound from "@/pages/not-found";
 import NuclearHubPreview from "@/pages/NuclearHubPreview";
 import SiteCommandCenter from "@/pages/SiteCommandCenter";
 import AcaExtensions from "@/pages/AcaExtensions";
+import ZkpAttestationSuite from "@/pages/ZkpAttestationSuite";
 
 import Dashboard from "@/pages/dashboard";
 import Hub from "@/pages/hub";
@@ -640,6 +641,7 @@ function GatedRouter() {
             <Route path="/sovereign-composer" component={SovereignComposer} />
             <Route path="/white-label-updates" component={WhiteLabelUpdates} />
             <Route path="/aca-extensions" component={AcaExtensions} />
+            <Route path="/zkp-attestation-suite" component={ZkpAttestationSuite} />
             <Route path="/site-command-center" component={SiteCommandCenter} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
