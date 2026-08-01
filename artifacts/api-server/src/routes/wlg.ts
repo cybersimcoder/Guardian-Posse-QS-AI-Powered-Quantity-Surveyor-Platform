@@ -21,8 +21,8 @@ import { sendMail } from "../lib/mailer.js";
 const router = Router();
 
 // ── Software Agreement version anchor ────────────────────────────────────────
-// SCOAG-CR: any change to the agreement text must bump this version and update
-// the AGREEMENT_HASH constant so existing partner acks are flagged as outdated.
+// SCOAG-CR: bump AGREEMENT_VERSION + update AGREEMENT_HASH when terms change.
+// Existing partner acks will be flagged outdated and require re-acknowledgment.
 const AGREEMENT_VERSION = "1.0";
 const AGREEMENT_HASH = createHash("sha256")
   .update(`SCO-AGREEMENT|version=${AGREEMENT_VERSION}|GP-FAM-SCO-SCOAG-CR|2026-08-01`)
@@ -105,9 +105,14 @@ async function hasActiveAck(email: string): Promise<boolean> {
   return rows.rows.length > 0;
 }
 
-function appendStageEvent(existing: unknown, stage: string, actor?: string): string {
-  const arr = Array.isArray(existing) ? existing : [];
-  arr.push({ stage, at: new Date().toISOString(), ...(actor ? { actor } : {}) });
+// Appends a stage event to the existing JSONB array and returns serialized JSON.
+function appendStageEvent(
+  existing: unknown,
+  stage: string,
+  opts?: { actor?: string; hash?: string },
+): string {
+  const arr = Array.isArray(existing) ? [...existing] : [];
+  arr.push({ stage, at: new Date().toISOString(), ...opts });
   return JSON.stringify(arr);
 }
 
@@ -132,7 +137,7 @@ router.post("/sco/agreement-ack", requireAuth, async (req: Request, res: Respons
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     if (!email) { res.status(400).json({ ok: false, error: "Auth required" }); return; }
 
-    // Upsert: re-acknowledging resets the timestamp
+    // Upsert: re-acknowledging the same version resets the timestamp
     await db.execute(sql`
       INSERT INTO sco_agreement_acks
         (partner_email, agreement_version, agreement_hash)
@@ -182,8 +187,6 @@ router.post("/wlg/change-order", async (req: Request, res: Response) => {
     const type = (changeType ?? "patch").trim();
 
     // ── SCOAG-CR enforcement ─────────────────────────────────────────────────
-    // Every CO must reference an active Software Agreement acknowledgment.
-    // If the partner has not acknowledged the current agreement version, reject.
     const acked = await hasActiveAck(norm);
     if (!acked) {
       res.status(409).json({
@@ -194,14 +197,21 @@ router.post("/wlg/change-order", async (req: Request, res: Response) => {
       return;
     }
 
-    // Race-safe dedup: partial unique index on (partner_email, change_type) WHERE pending|approved
     const coNumber = await nextCoNumber();
+
+    // SCOCO-CR: SHA-256 over CO number + partner + deploymentId + type + timestamp
+    const scocoCrHash = createHash("sha256")
+      .update(`SCOCO-CR|${coNumber}|${norm}|${(deploymentId ?? "").trim()}|${type}|${Date.now()}`)
+      .digest("hex");
+
     const submittedEvent = JSON.stringify([{
       stage: "submitted",
       at: new Date().toISOString(),
       actor: norm,
+      hash: scocoCrHash,
     }]);
 
+    // Race-safe dedup: partial unique index on (partner_email, change_type) WHERE pending|approved
     const inserted = await db.execute(sql`
       INSERT INTO wlg_change_orders
         (co_number, partner_email, partner_org, deployment_id, change_type,
@@ -222,6 +232,7 @@ router.post("/wlg/change-order", async (req: Request, res: Response) => {
     `);
 
     if (inserted.rows.length === 0) {
+      // An active CO already exists for this partner+type
       const existing = await db.execute(sql`
         SELECT co_number, status FROM wlg_change_orders
         WHERE partner_email = ${norm} AND change_type = ${type}
@@ -233,19 +244,12 @@ router.post("/wlg/change-order", async (req: Request, res: Response) => {
       return;
     }
 
-    const newRow = inserted.rows[0] as { id: number; co_number: string };
-
-    // SCOCO-CR receipt hash
-    const scocoReceipt = createHash("sha256")
-      .update(`SCOCO-CR|${coNumber}|${norm}|${(deploymentId ?? "").trim()}|${type}|${Date.now()}`)
-      .digest("hex");
-
     // Fire-and-forget admin alert
     const adminEmail = process.env.GMAIL_EMAIL ?? "";
     if (adminEmail) {
       const lines = [
         `Change Order: ${coNumber}`,
-        `SCOCO-CR:   ${scocoReceipt}`,
+        `SCOCO-CR:   ${scocoCrHash}`,
         `Type:       ${type}`,
         `Title:      ${(changeTitle ?? "").trim() || "(not provided)"}`,
         `Partner:    ${norm}`,
@@ -264,7 +268,7 @@ router.post("/wlg/change-order", async (req: Request, res: Response) => {
       }).catch(() => {});
     }
 
-    res.json({ ok: true, status: "pending", coNumber, id: newRow.id, receiptHash: scocoReceipt });
+    res.json({ ok: true, status: "pending", coNumber, scocoCrHash });
   } catch (e) {
     console.error("[wlg] change-order:", e);
     res.status(500).json({ ok: false, error: "Internal error" });
@@ -275,17 +279,11 @@ router.post("/wlg/change-order", async (req: Request, res: Response) => {
 router.get("/wlg/change-orders", requireAuth, requireSuperAdmin, async (_req: Request, res: Response) => {
   try {
     const rows = await db.execute(sql`
-      SELECT co.id, co.co_number, co.partner_email, co.partner_org, co.deployment_id,
-             co.change_type, co.change_title, co.description, co.affected_components,
-             co.priority, co.status, co.stage_events, co.receipt_hash, co.reviewer_note,
-             co.created_at, co.reviewed_at,
-             CASE WHEN a.id IS NOT NULL THEN true ELSE false END AS partner_has_ack
-      FROM wlg_change_orders co
-      LEFT JOIN sco_agreement_acks a
-        ON a.partner_email = co.partner_email
-        AND a.agreement_version = ${AGREEMENT_VERSION}
-        AND a.agreement_hash    = ${AGREEMENT_HASH}
-      ORDER BY co.created_at DESC LIMIT 300
+      SELECT id, co_number, partner_email, partner_org, deployment_id,
+             change_type, change_title, description, affected_components,
+             priority, status, stage_events, receipt_hash, reviewer_note,
+             created_at, reviewed_at
+      FROM wlg_change_orders ORDER BY created_at DESC LIMIT 300
     `);
     res.json({ ok: true, orders: rows.rows });
   } catch (e) {
@@ -326,41 +324,45 @@ router.post("/wlg/change-order-approve", requireAuth, requireSuperAdmin, async (
       return;
     }
 
-    // WLGCO-CR / SCOSK-CR receipt
+    // On approval: SCOSK-CR receipt hash
     let receiptHash: string | null = null;
     if (action === "approve") {
       receiptHash = createHash("sha256")
-        .update(`SCOSK-CR|WLGCO-CR|${row.co_number}|${row.partner_email}|${row.deployment_id}|${Date.now()}`)
+        .update(`SCOSK-CR|${row.co_number}|${row.partner_email}|${row.deployment_id}|${Date.now()}`)
         .digest("hex");
     }
 
-    // Append stage event
-    const updatedEvents = appendStageEvent(row.stage_events, newStatus);
+    const stageName = action === "approve" ? "approved" : "denied";
+    const updatedEvents = appendStageEvent(
+      row.stage_events,
+      stageName,
+      receiptHash ? { hash: receiptHash } : undefined,
+    );
 
     await db.execute(sql`
       UPDATE wlg_change_orders
-      SET status       = ${newStatus},
-          reviewed_at  = now(),
-          receipt_hash = ${receiptHash},
+      SET status        = ${newStatus},
+          reviewed_at   = now(),
+          receipt_hash  = ${receiptHash},
           reviewer_note = ${(reviewerNote ?? "").trim() || null},
-          stage_events = ${updatedEvents}::jsonb
+          stage_events  = ${updatedEvents}::jsonb
       WHERE id = ${id}
     `);
 
-    // Notify partner
     const approvedText = [
       `Change Order ${row.co_number} — Approved`,
       ``,
       `Your change order has been reviewed and approved by Guardian Posse.`,
       ``,
-      `Change Type:    ${row.change_type}`,
-      `Title:          ${row.change_title || "(not specified)"}`,
-      `Deploy ID:      ${row.deployment_id || "(not specified)"}`,
+      `Change Type: ${row.change_type}`,
+      `Title:       ${row.change_title || "(not specified)"}`,
+      `Deploy ID:   ${row.deployment_id || "(not specified)"}`,
       `SCOSK-CR Receipt: ${receiptHash}`,
       ``,
       (reviewerNote ?? "").trim() ? `Reviewer note: ${reviewerNote}` : "",
       ``,
-      `You may now apply the approved patch kit. The receipt hash binds this approval to your deployment baseline.`,
+      `You may now apply the approved patch kit to your deployment.`,
+      `The receipt hash above cryptographically binds this approval to your baseline.`,
       ``,
       `— Guardian Posse Team`,
     ].filter(Boolean).join("\n");
@@ -411,7 +413,7 @@ router.post("/wlg/change-order-approve", requireAuth, requireSuperAdmin, async (
 
 // ── POST /wlg/advance-co-stage ───────────────────────────────────────────────
 // Super admin: manually advance a CO from approved → patch_issued → verified → archived.
-// This records the stage event so partners can track progress in the timeline view.
+// Records the stage event so partners can track progress in the live timeline.
 const VALID_ADVANCE_STAGES = ["patch_issued", "verified", "archived"] as const;
 type AdvanceStage = typeof VALID_ADVANCE_STAGES[number];
 
@@ -449,15 +451,14 @@ router.post("/wlg/advance-co-stage", requireAuth, requireSuperAdmin, async (req:
 
     const updatedEvents = appendStageEvent(row.stage_events, stage as string);
 
-    // Update status to the new stage (use stage as status for advanced stages)
     await db.execute(sql`
       UPDATE wlg_change_orders
       SET stage_events = ${updatedEvents}::jsonb,
-          status = ${stage}
+          status       = ${stage}
       WHERE id = ${id}
     `);
 
-    // Issue receipt for patch_issued stage (SCOPS-CR)
+    // Issue SCOPS-CR receipt for patch_issued stage
     let stageReceipt: string | null = null;
     if (stage === "patch_issued") {
       stageReceipt = createHash("sha256")
@@ -476,8 +477,8 @@ router.post("/wlg/advance-co-stage", requireAuth, requireSuperAdmin, async (req:
 });
 
 // ── GET /wlg/change-order-status ─────────────────────────────────────────────
-// Authenticated partner: returns own CO list with full stage_events timeline.
-// Scoped to verifiedEmail — cannot check other partners' COs.
+// Scoped to the authenticated user's own email — cannot check other partners.
+// Returns each CO with its full stage_events JSONB timeline embedded in the row.
 router.get("/wlg/change-order-status", requireAuth, async (req: Request, res: Response) => {
   try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
@@ -490,6 +491,7 @@ router.get("/wlg/change-order-status", requireAuth, async (req: Request, res: Re
       WHERE partner_email = ${email}
       ORDER BY created_at DESC LIMIT 50
     `);
+
     res.json({ ok: true, orders: rows.rows });
   } catch (e) {
     console.error("[wlg] change-order-status:", e);
