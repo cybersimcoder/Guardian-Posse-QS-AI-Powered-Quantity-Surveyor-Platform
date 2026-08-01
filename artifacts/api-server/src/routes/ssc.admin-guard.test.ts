@@ -23,6 +23,8 @@ import type { AddressInfo } from "node:net";
 import jwt from "jsonwebtoken";
 import { generateToken } from "../middleware/security.js";
 import sscRouter from "./ssc.js";
+import { db } from "@workspace/db";
+import { sql } from "drizzle-orm";
 
 const hasDb = !!process.env.DATABASE_URL;
 const describeIfDb = hasDb ? describe : describe.skip;
@@ -149,6 +151,108 @@ describeIfDb("SSC admin endpoints — auth gating", () => {
         expect(res.status).toBe(400);
         expect(res.status).not.toBe(403);
       } finally {
+        await close();
+      }
+    });
+  });
+
+  // ── GET /ssc/bundle-access-check — email-scope isolation ────────────────────
+  //
+  // The endpoint must always use req.verifiedEmail (from the JWT) to look up
+  // status. Any email value supplied by the caller via query-string or request
+  // body must be silently ignored.
+
+  describe("GET /api/ssc/bundle-access-check — scoped to signed-in user only", () => {
+    // user A has no access request; user B has an approved request seeded
+    // directly in the DB before the call.
+    const userAEmail = "ssc-scope-user-a@example.com";
+    const userBEmail = "ssc-scope-user-b@example.com";
+    const tokenA     = generateToken(userAEmail, false);
+
+    it("returns user A's own status (none) even when query-string email claims to be user B (approved)", async () => {
+      const { url, close } = await startTestServer();
+      try {
+        // Seed an approved row for user B so the endpoint would return
+        // "approved" if it used the caller-supplied email.
+        await db.execute(sql`
+          INSERT INTO ssc_bundle_access_requests (email, org, profile_id, reason, status)
+          VALUES (${userBEmail}, '', '', '', 'approved')
+          ON CONFLICT DO NOTHING
+        `);
+
+        // Sign in as A; supply B's email in the query string.
+        const res = await fetch(
+          `${url}/api/ssc/bundle-access-check?email=${encodeURIComponent(userBEmail)}`,
+          { headers: { Authorization: `Bearer ${tokenA}` } },
+        );
+        expect(res.status).toBe(200);
+        const body = await res.json() as { ok: boolean; status: string };
+        expect(body.ok).toBe(true);
+        // Must reflect A's status (none), not B's (approved).
+        expect(body.status).toBe("none");
+        expect(body.status).not.toBe("approved");
+      } finally {
+        // Clean up seeded row so other test runs stay isolated.
+        await db.execute(sql`
+          DELETE FROM ssc_bundle_access_requests WHERE email = ${userBEmail}
+        `);
+        await close();
+      }
+    });
+
+    it("returns user A's own status (none) even when an X-Override-Email header claims to be user B (approved)", async () => {
+      const { url, close } = await startTestServer();
+      try {
+        // Seed approved row for B again (previous test deleted it).
+        await db.execute(sql`
+          INSERT INTO ssc_bundle_access_requests (email, org, profile_id, reason, status)
+          VALUES (${userBEmail}, '', '', '', 'approved')
+          ON CONFLICT DO NOTHING
+        `);
+
+        // Sign in as A; supply B's email via a custom override header that a
+        // client might send hoping to elevate the lookup to a different account.
+        const res = await fetch(`${url}/api/ssc/bundle-access-check`, {
+          headers: {
+            Authorization: `Bearer ${tokenA}`,
+            "X-Override-Email": userBEmail,
+          },
+        });
+        expect(res.status).toBe(200);
+        const body = await res.json() as { ok: boolean; status: string };
+        expect(body.ok).toBe(true);
+        // Must still reflect A's status (none), not B's (approved).
+        expect(body.status).toBe("none");
+        expect(body.status).not.toBe("approved");
+      } finally {
+        await db.execute(sql`
+          DELETE FROM ssc_bundle_access_requests WHERE email = ${userBEmail}
+        `);
+        await close();
+      }
+    });
+
+    it("returns the correct status when A does have an approved request (control: scoping works for the positive case)", async () => {
+      const { url, close } = await startTestServer();
+      try {
+        // Seed an approved row for user A.
+        await db.execute(sql`
+          INSERT INTO ssc_bundle_access_requests (email, org, profile_id, reason, status)
+          VALUES (${userAEmail}, '', '', '', 'approved')
+          ON CONFLICT DO NOTHING
+        `);
+
+        const res = await fetch(`${url}/api/ssc/bundle-access-check`, {
+          headers: { Authorization: `Bearer ${tokenA}` },
+        });
+        expect(res.status).toBe(200);
+        const body = await res.json() as { ok: boolean; status: string };
+        expect(body.ok).toBe(true);
+        expect(body.status).toBe("approved");
+      } finally {
+        await db.execute(sql`
+          DELETE FROM ssc_bundle_access_requests WHERE email = ${userAEmail}
+        `);
         await close();
       }
     });
