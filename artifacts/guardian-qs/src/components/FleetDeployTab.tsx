@@ -8,7 +8,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Cpu, RefreshCw, CheckCircle2, AlertTriangle, Clock, MinusCircle,
   ChevronDown, ChevronRight, Printer, Upload, Square, CheckSquare,
-  MapPin, Shield, Server, Radio,
+  MapPin, Shield, Server, Radio, Trash2,
 } from "lucide-react";
 import { openPrintReport } from "@/lib/print-report";
 
@@ -350,6 +350,28 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
     setPlacementEdits(prev => { const n = { ...prev }; delete n[nodeId]; return n; });
   };
 
+  const clearAssignment = useCallback(async (nodeId: string) => {
+    try {
+      const r = await fetch(`${API}/api/kojie/deploy-assignments/${encodeURIComponent(nodeId)}?email=${emailQ}`, {
+        method: "DELETE",
+        headers: { ...authHeaders() },
+      });
+      if (!r.ok) return;
+      const d = await r.json().catch(() => ({}));
+      if (d.ok !== false) {
+        setAssignments(prev => {
+          const next = { ...prev };
+          delete next[nodeId];
+          return next;
+        });
+        // Collapse the expanded panel if it belongs to this node
+        setExpandedNode(prev => (prev === nodeId ? null : prev));
+        // Remove any pending placement edits for this node
+        setPlacementEdits(prev => { const n = { ...prev }; delete n[nodeId]; return n; });
+      }
+    } catch { /* silent */ }
+  }, [API, emailQ]);
+
   // ── Deploy ──────────────────────────────────────────────────────────────────
 
   const deploy = async (nodeIds: string[]) => {
@@ -549,7 +571,7 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
       ) : (
         <div className="rounded-xl border border-slate-700/50 overflow-hidden">
           {/* Header */}
-          <div className="grid grid-cols-[32px_minmax(0,1fr)_180px_140px_110px_80px_44px] gap-2 px-4 py-2.5 bg-slate-900/80 border-b border-slate-800 text-xs font-bold text-slate-500 uppercase tracking-wide items-center">
+          <div className="grid grid-cols-[32px_minmax(0,1fr)_180px_140px_110px_80px_72px] gap-2 px-4 py-2.5 bg-slate-900/80 border-b border-slate-800 text-xs font-bold text-slate-500 uppercase tracking-wide items-center">
             <div>
               <button onClick={toggleSelectAll} className="hover:text-amber-400 transition-colors">
                 {allSelected ? <CheckSquare className="w-3.5 h-3.5 text-amber-400" /> : <Square className="w-3.5 h-3.5" />}
@@ -575,7 +597,7 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
             return (
               <div key={peer.node_id} className="border-b border-slate-800/60 last:border-0">
                 {/* Row */}
-                <div className={`grid grid-cols-[32px_minmax(0,1fr)_180px_140px_110px_80px_44px] gap-2 px-4 py-3 items-center hover:bg-slate-800/30 transition-colors ${isExpanded ? "bg-slate-800/20" : ""}`}>
+                <div className={`grid grid-cols-[32px_minmax(0,1fr)_180px_140px_110px_80px_72px] gap-2 px-4 py-3 items-center hover:bg-slate-800/30 transition-colors ${isExpanded ? "bg-slate-800/20" : ""}`}>
                   <div>
                     <button onClick={() => toggleSelect(peer.node_id)} className="text-slate-500 hover:text-amber-400 transition-colors">
                       {isSelected ? <CheckSquare className="w-3.5 h-3.5 text-amber-400" /> : <Square className="w-3.5 h-3.5" />}
@@ -606,10 +628,19 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
                   <div>
                     {batchResult
                       ? <BatchBadge status={batchResult.ackStatus ?? batchResult.status} />
-                      : <WupBadge status={wup?.ack_status ?? null} />}
+                      : <WupBadge status={a?.domain ? (wup?.ack_status ?? null) : null} />}
                   </div>
                   <div className="text-xs font-mono text-slate-500 truncate">{peer.ip_address ?? wup?.ip_addr ?? "—"}</div>
-                  <div className="flex justify-end">
+                  <div className="flex items-center justify-end gap-1">
+                    {a?.domain && (
+                      <button
+                        onClick={() => clearAssignment(peer.node_id)}
+                        title="Clear vertical assignment"
+                        className="text-slate-600 hover:text-rose-400 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     <button onClick={() => setExpandedNode(isExpanded ? null : peer.node_id)} disabled={!a?.domain}
                       className="text-slate-500 hover:text-amber-400 transition-colors disabled:opacity-30">
                       {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
