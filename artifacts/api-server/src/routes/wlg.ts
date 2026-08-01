@@ -270,7 +270,7 @@ router.post("/sco/agreement-ack", requireAuth, async (req: Request, res: Respons
 
 // ── GET /sco/agreement-acks ──────────────────────────────────────────────────
 // Super admin: list all partner agreement acknowledgements.
-// Left-joins wlg_change_orders to surface partner_org (most recent entry wins).
+// Left-joins wlg_change_orders to surface the most recent CO per partner.
 router.get("/sco/agreement-acks", requireAuth, requireSuperAdmin, async (_req: Request, res: Response) => {
   try {
     const rows = await db.execute(sql`
@@ -280,6 +280,21 @@ router.get("/sco/agreement-acks", requireAuth, requireSuperAdmin, async (_req: R
       WHERE partner_email = ${email}
       ORDER BY created_at DESC LIMIT 50
     `);
+    const acks = rows.rows.map((r: any) => ({
+      ...r,
+      current: r.agreement_version === AGREEMENT_VERSION && r.agreement_hash === AGREEMENT_HASH,
+    }));
+    res.json({ ok: true, acks });
+  } catch (e) {
+    console.error("[sco] agreement-acks GET:", e);
+    res.status(500).json({ ok: false, error: "Internal error" });
+  }
+});
+
+// ── POST /wlg/change-order-approve ───────────────────────────────────────────
+// Super admin: approve or deny a pending Change Order.
+router.post("/wlg/change-order-approve", requireAuth, requireSuperAdmin, async (req: Request, res: Response) => {
+  try {
     const { id, action, reviewerNote } = req.body as {
       id?: number; action?: "approve" | "deny"; reviewerNote?: string;
     };
@@ -306,10 +321,13 @@ router.get("/sco/agreement-acks", requireAuth, requireSuperAdmin, async (_req: R
       return;
     }
 
-    // On approval: SCOSK-CR receipt hash
+    // SCOSK-CR receipt hash (only generated on approve)
     let receiptHash: string | null = null;
-
-    const stageName = action === "approve" ? "approved" : "denied";
+    if (newStatus === "approved") {
+      receiptHash = createHash("sha256")
+        .update(`SCOSK-CR|${row.co_number}|${row.partner_email}|${newStatus}|${Date.now()}`)
+        .digest("hex");
+    }
     const updatedEvents = appendStageEvent(row.stage_events, stage as string);
 
     await db.execute(sql`
@@ -474,11 +492,15 @@ router.get("/wlg/change-order-status", requireAuth, async (req: Request, res: Re
       WHERE partner_email = ${email}
       ORDER BY created_at DESC LIMIT 50
     `);
-    res.json({ ok: true, orders: rows.rows ?? [] });
+
+    const acks = rows.rows.map((r: any) => ({
+      ...r,
+      current: r.agreement_version === AGREEMENT_VERSION && r.agreement_hash === AGREEMENT_HASH,
+    }));
+    res.json({ ok: true, orders: rows.rows });
   } catch (e) {
     console.error("[wlg] change-order-status:", e);
     res.status(500).json({ ok: false, error: "Internal error" });
   }
 });
-
 export default router;
