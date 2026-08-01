@@ -240,10 +240,11 @@ export default function SovereignComposer() {
   const [error, setError] = useState<string | null>(null);
 
   // My Change Orders state
-  const [myOrders, setMyOrders]           = useState<CoRecord[]>([]);
-  const [ordersLoading, setOrdersLoading] = useState(false);
-  const [ordersError, setOrdersError]     = useState<string | null>(null);
-  const [expandedCo, setExpandedCo]       = useState<number | null>(null);
+  const [myOrders, setMyOrders]             = useState<CoRecord[]>([]);
+  const [ordersLoading, setOrdersLoading]   = useState(false);
+  const [ordersError, setOrdersError]       = useState<string | null>(null);
+  const [ordersSessionExpired, setOrdersSessionExpired] = useState(false);
+  const [expandedCo, setExpandedCo]         = useState<number | null>(null);
 
   // Agreement ack state (SCOAG-CR gate)
   const [hasAck, setHasAck]           = useState<boolean | null>(null);
@@ -262,10 +263,15 @@ export default function SovereignComposer() {
     if (!isSignedIn) return;
     setOrdersLoading(true);
     setOrdersError(null);
+    setOrdersSessionExpired(false);
     try {
       const res = await fetch(`${getApiBase()}/api/wlg/change-order-status`, {
         credentials: "include",
       });
+      if (res.status === 401) {
+        setOrdersSessionExpired(true);
+        return;
+      }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to load orders");
       setMyOrders(data.orders ?? []);
@@ -773,7 +779,30 @@ export default function SovereignComposer() {
             </button>
           </motion.div>
 
-          {ordersError && (
+          {ordersSessionExpired && (
+            <motion.div {...reveal}
+              className="rounded-xl border p-8 text-center mb-6"
+              style={{ background: CARD, borderColor: `${ROSE}40` }}
+            >
+              <Lock className="w-10 h-10 mx-auto mb-3 opacity-60" style={{ color: ROSE }} />
+              <div className="text-sm font-semibold mb-1" style={{ color: ROSE }}>
+                Session expired
+              </div>
+              <div className="text-xs text-slate-400 mb-5">
+                Your session has expired. Sign in again to view your Change Orders.
+              </div>
+              <a
+                href="/sign-in"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all hover:scale-105"
+                style={{ background: `linear-gradient(135deg, ${INDIGO}, ${VIOLET})`, color: "white" }}
+              >
+                <Key className="w-4 h-4" />
+                Sign in to view your Change Orders
+              </a>
+            </motion.div>
+          )}
+
+          {ordersError && !ordersSessionExpired && (
             <div className="rounded-lg border px-4 py-3 mb-6 text-sm"
                  style={{ borderColor: `${ROSE}40`, background: `${ROSE}10`, color: ROSE }}>
               {ordersError}
