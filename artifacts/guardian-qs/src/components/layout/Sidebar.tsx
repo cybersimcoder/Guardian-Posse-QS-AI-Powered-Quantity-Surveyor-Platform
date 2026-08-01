@@ -403,6 +403,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "SSC Access Inbox",          path: "/ssc-access-admin",           icon: Inbox },
         { name: "Quadradisic Compute",       path: "/quadradisic-compute",        icon: Cpu },
         { name: "GP Friends™",               path: "/gp-friends",                 icon: Heart },
+        { name: "WL Governance",             path: "/white-label-governance",     icon: GitMerge },
       ],
     }] : []),
     {

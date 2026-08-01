@@ -477,6 +477,8 @@ router.use(qgxComputePathRouter);
 // bundle-access-request (public) · bundle-access-check (auth) · approve (admin)
 import sscRouter from "./ssc.js";
 router.use(sscRouter);
+import wlgRouter from "./wlg.js";
+router.use(wlgRouter);
 
 // FAM-AIT — AI Transparency & Explainability Chain (GP-#1513–#1522)
 // NIST AI RMF 2.0 · EU AI Act 2024/1689 · ISO/IEC 42001 · IEEE 7001/7003
