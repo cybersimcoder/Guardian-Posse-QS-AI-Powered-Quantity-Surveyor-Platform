@@ -127,14 +127,6 @@ router.get("/sco/agreement-ack", requireAuth, async (req: Request, res: Response
     const scoagReceipt = createHash("sha256")
       .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
       .digest("hex");
-
-    const scoagReceipt = createHash("sha256")
-      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
-      .digest("hex");
-
-    const scoagReceipt = createHash("sha256")
-      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
-      .digest("hex");
     const acked = await hasActiveAck(norm);
     res.json({ ok: true, hasAck: acked, version: AGREEMENT_VERSION, agreementHash: AGREEMENT_HASH });
   } catch (e) {
@@ -148,14 +140,6 @@ router.get("/sco/agreement-ack", requireAuth, async (req: Request, res: Response
 router.post("/sco/agreement-ack", requireAuth, async (req: Request, res: Response) => {
   try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
-
-    const scoagReceipt = createHash("sha256")
-      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
-      .digest("hex");
-
-    const scoagReceipt = createHash("sha256")
-      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
-      .digest("hex");
 
     const scoagReceipt = createHash("sha256")
       .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
@@ -473,14 +457,6 @@ router.post("/wlg/advance-co-stage", requireAuth, requireSuperAdmin, async (req:
 router.get("/wlg/change-order-status", requireAuth, async (req: Request, res: Response) => {
   try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
-
-    const scoagReceipt = createHash("sha256")
-      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
-      .digest("hex");
-
-    const scoagReceipt = createHash("sha256")
-      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
-      .digest("hex");
 
     const scoagReceipt = createHash("sha256")
       .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)

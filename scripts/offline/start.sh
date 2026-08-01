@@ -477,10 +477,29 @@ if [ "$NO_OPEN" != "1" ]; then
   fi
 fi
 
+# ── GP White Label Update Checker (FAM-WUP) ──────────────────────────────────
+# Runs silently in the background. Polls the hub every 15 min (configurable via
+# UPDATE_CHECK_INTERVAL env var). Set AUTO_UPDATE=false in .env.offline to
+# disable automatic applies (manual confirm path — not yet implemented).
+_WUP_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/update-checker.sh"
+if [[ -f "$_WUP_SCRIPT" && "${DISABLE_AUTO_UPDATE:-0}" != "1" ]]; then
+  echo "Starting GP Update Checker (polls hub every ${UPDATE_CHECK_INTERVAL:-900}s)..."
+  bash "$_WUP_SCRIPT" >>"$(dirname "$_WUP_SCRIPT")/update-checker.log" 2>&1 &
+  UPDATE_CHECKER_PID=$!
+  echo "  -> Update checker running (PID $UPDATE_CHECKER_PID)"
+else
+  UPDATE_CHECKER_PID=""
+fi
+
 echo
-echo "Offline edition is running (4 services). Press Ctrl+C to stop."
+echo "Offline edition is running (5 services). Press Ctrl+C to stop."
 echo "  API server:      http://localhost:${PORT:-8080}"
 echo "  Nucleus Encoder: http://localhost:7340  (POST /encode, GET /health)"
 echo "  Nucleus Decoder: http://localhost:7341  (POST /decode, GET /health)"
 echo "  Guardian QS:     http://localhost:${GUARDIAN_PORT}"
-wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID"
+echo "  Update Checker:  background (see update-checker.log)"
+if [[ -n "${UPDATE_CHECKER_PID:-}" ]]; then
+  wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID" "$UPDATE_CHECKER_PID"
+else
+  wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID"
+fi

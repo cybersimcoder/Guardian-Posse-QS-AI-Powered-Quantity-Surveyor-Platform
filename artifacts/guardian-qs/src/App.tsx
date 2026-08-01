@@ -183,6 +183,7 @@ import QuadradisicCompute from "@/pages/QuadradisicCompute";
 import GpFriends from "@/pages/GpFriends";
 import WhiteLabelGovernance from "@/pages/WhiteLabelGovernance";
 import SovereignComposer from "@/pages/SovereignComposer";
+import WhiteLabelUpdates from "@/pages/WhiteLabelUpdates";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
 if (typeof console !== "undefined") {
@@ -636,6 +637,7 @@ function GatedRouter() {
             <Route path="/gp-friends" component={GpFriends} />
             <Route path="/white-label-governance" component={WhiteLabelGovernance} />
             <Route path="/sovereign-composer" component={SovereignComposer} />
+            <Route path="/white-label-updates" component={WhiteLabelUpdates} />
             <Route path="/site-command-center" component={SiteCommandCenter} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />

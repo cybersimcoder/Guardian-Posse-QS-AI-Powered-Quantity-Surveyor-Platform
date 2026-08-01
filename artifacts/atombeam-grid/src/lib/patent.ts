@@ -20125,7 +20125,120 @@ export const PATENT_1681: PatentStatus = { stage: "submitted", filingDate: "2026
  * Standards: NIST AI RMF 2.0 GOVERN-6.2 · FedRAMP AU-9 · NERC CIP-007-6 R4 · CMMC L2 AU.3.048.
  */
 export const PATENT_1682: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
-// Next free: GP-#1683
+// ── FAM-WUP — White Label Update Protocol (GP-#1683–#1692) ──────────────────
+
+/**
+ * PATENT_1683 — WUPRL-CR: White Label Update Release Ledger
+ *
+ * A new software release is sealed before any Pi receives it.
+ * WUPRL-CR = HMAC(K_hub, releaseId ∥ version ∥ updateType ∥ wlId ∥ ts).
+ * Gates: releaseId must be globally unique; updateType must be one of {security,hotfix,system,feature}.
+ *
+ * Standards: NIST SP 800-57 · CMMC L2 CM.2.061 · FedRAMP CM-3.
+ */
+export const PATENT_1683: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1684 — WUPBM-CR: White Label Update Bundle Manifest
+ *
+ * The binary bundle is committed before distribution. Prevents substitution of a
+ * tampered tarball mid-flight. WUPBM-CR = HMAC(K_hub, SHA-256(tarball) ∥ sizeKb ∥ WUPRL-CR).
+ * Pi verifies this hash after download before extracting.
+ *
+ * Standards: NIST SP 800-193 · FedRAMP SI-7 · CMMC L2 SI.3.218.
+ */
+export const PATENT_1684: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1685 — WUPDS-CR: White Label Update Distribution Seal
+ *
+ * CRTA-sealed distribution manifest. manifestHash = SHA-256(WUPRL-CR ∥ WUPBM-CR ∥ bundleHash).
+ * WUPDS-CR = HMAC(K_hub, manifestHash ∥ operator ∥ WUPBM-CR).
+ * Proves who authorized the release and that the manifest wasn't modified post-seal.
+ *
+ * Standards: NIST SP 800-57 · FedRAMP CM-4 · CMMC L2 CM.2.061.
+ */
+export const PATENT_1685: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1686 — WUPNN-CR: White Label Update Node Notification
+ *
+ * Seals the intended target fleet (wlId or "all") into the receipt chain so that
+ * a release published for one customer cannot be applied by a different customer's fleet.
+ * WUPNN-CR = HMAC(K_hub, wlId ∥ "all" ∥ WUPDS-CR).
+ *
+ * Standards: CMMC L2 CM.3.068 · FedRAMP CM-6 · NERC CIP-007-6 R3.
+ */
+export const PATENT_1686: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1687 — WUPPI-CR: White Label Update Pi Install Receipt
+ *
+ * Emitted by the Pi after applying the update; reported to hub via POST /wup/ack.
+ * WUPPI-CR = HMAC(K_hub, nodeId ∥ releaseId ∥ status ∥ ts).
+ * status ∈ {applied, failed, rolled_back}. Fail-closed: no WUPPI-CR → hub treats as failed.
+ *
+ * Standards: NIST SP 800-193 · CMMC L2 AU.2.042 · FedRAMP AU-9.
+ */
+export const PATENT_1687: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1688 — WUPVR-CR: White Label Update Verify Receipt
+ *
+ * Post-apply health check hash sealed alongside WUPPI-CR. Pi hits localhost health
+ * endpoint; seals result. WUPVR-CR = HMAC(K_hub, healthStatus ∥ nodeId ∥ WUPPI-CR).
+ * Unhealthy → auto-rollback before issuing rolled_back WUPPI-CR.
+ *
+ * Standards: NIST SP 800-193 · FedRAMP SA-11 · CMMC L2 SI.1.210.
+ */
+export const PATENT_1688: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1689 — WUPRD-CR: White Label Update Rollback Declaration
+ *
+ * Emitted only when a Pi rolls back. Seals the reason so hub can differentiate
+ * extract failure from health-check failure from network failure.
+ * WUPRD-CR = HMAC(K_hub, nodeId ∥ releaseId ∥ "rollback" ∥ reason ∥ WUPVR-CR).
+ * "none" when no rollback occurred — always present in chain.
+ *
+ * Standards: NIST SP 800-193 · CMMC L2 CM.3.068 · FedRAMP CP-10.
+ */
+export const PATENT_1689: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1690 — WUPAK-CR: White Label Update Acknowledgement
+ *
+ * Terminal per-node acknowledgement, chained from WUPVR-CR (success path)
+ * or WUPRD-CR (rollback path). WUPAK-CR = HMAC(K_hub, nodeId ∥ status ∥ prevCr).
+ * Hub stores WUPAK-CR as the durable node update record for audit.
+ *
+ * Standards: NIST AI RMF 2.0 GOVERN-6.2 · FedRAMP AU-9 · CMMC L2 AU.3.048.
+ */
+export const PATENT_1690: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1691 — WUPGF-CR: White Label Update Governance Fusion
+ *
+ * 4-head HMAC over per-node receipts under K_hub. For hub-level releases, fuses
+ * WUPRL + WUPBM + WUPDS + WUPNN. For per-node acks, fuses WUPPI + WUPVR + WUPRD + WUPAK.
+ * WUPGF-CR = HMAC(K_hub, head1 ∥ head2 ∥ head3 ∥ head4).
+ *
+ * Standards: NIST AI RMF 2.0 GOVERN-6.2 · FedRAMP AU-9 · CMMC L2 AU.3.048.
+ */
+export const PATENT_1691: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1692 — WUPSD-CR: White Label Update Sovereignty Declaration
+ *
+ * Terminal receipt of FAM-WUP. For releases: WUPSD-CR = SHA-256(WUPGF-CR ∥ bundleHash ∥ releaseId ∥ "all").
+ * For per-node acks: WUPSD-CR = SHA-256(WUPGF-CR ∥ releaseId ∥ nodeId).
+ * Proves: bundle integrity (bundleHash), fleet authorization (releaseId), node identity (nodeId).
+ * Each Pi's update event has a unique, independently verifiable WUPSD-CR.
+ *
+ * Standards: NIST AI RMF 2.0 GOVERN-6.2 · NERC CIP-007-6 R3 · CMMC L2 AU.3.048 · FedRAMP AU-9.
+ */
+export const PATENT_1692: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+// Next free: GP-#1693
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Single source of truth for the total invention count displayed on the
@@ -20135,4 +20248,4 @@ export const PATENT_1682: PatentStatus = { stage: "submitted", filingDate: "2026
 //  PatentWall.tsx imports TOTAL_INVENTIONS and never needs to be touched
 //  for a count-only change.
 // ─────────────────────────────────────────────────────────────────────────────
-export const TOTAL_INVENTIONS = 636;
+export const TOTAL_INVENTIONS = 656; // +10 FAM-NCA (#1673–#1682) +10 FAM-WUP (#1683–#1692)

@@ -411,6 +411,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Quadradisic Compute",       path: "/quadradisic-compute",        icon: Cpu },
         { name: "GP Friends™",               path: "/gp-friends",                 icon: Heart },
         { name: "WL Governance",             path: "/white-label-governance",     icon: GitMerge },
+        { name: "Fleet Updates",             path: "/white-label-updates",        icon: RefreshCw },
         { name: "Sovereign Composer",        path: "/sovereign-composer",         icon: Layers },
       ],
     }] : []),
