@@ -192,6 +192,7 @@ import GpFriends from "@/pages/GpFriends";
 import WhiteLabelGovernance from "@/pages/WhiteLabelGovernance";
 import SovereignComposer from "@/pages/SovereignComposer";
 import WhiteLabelUpdates from "@/pages/WhiteLabelUpdates";
+import SiteComposerPreview from "@/pages/SiteComposerPreview";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
 if (typeof console !== "undefined") {
@@ -655,6 +656,7 @@ function GatedRouter() {
             <Route path="/gp-rtos-ai" component={GpRtosAiSovereignty} />
             <Route path="/pcm4-stack" component={Pcm4SovereigntyStack} />
             <Route path="/bfs-partner-capstone" component={BfsPartnerCapstone} />
+            <Route path="/site-composer-preview" component={SiteComposerPreview} />
             <Route path="/site-command-center" component={SiteCommandCenter} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />

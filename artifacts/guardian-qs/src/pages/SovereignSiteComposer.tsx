@@ -437,6 +437,17 @@ export default function SovereignSiteComposer() {
             Pick your site type. Every applicable governance chain activates. One air-gap bundle.
             One cryptographic receipt that fuses them all. <span style={{ color: "#8b5cf6" }}>White-label ready.</span>
           </p>
+          <div className="mt-4">
+            <Link href="/site-composer-preview">
+              <a
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-semibold transition-all hover:opacity-90"
+                style={{ background: "rgba(139,92,246,0.12)", borderColor: "rgba(139,92,246,0.35)", color: "#a78bfa" }}
+              >
+                <Zap size={14} />
+                Preview with your brand →
+              </a>
+            </Link>
+          </div>
         </div>
 
         {/* ── Grandma Strip ────────────────────────────────────────────── */}

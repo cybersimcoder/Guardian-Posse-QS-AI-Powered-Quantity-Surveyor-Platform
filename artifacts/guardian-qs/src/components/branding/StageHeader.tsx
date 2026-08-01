@@ -25,7 +25,8 @@ const SEGMENT_OVERRIDES: Record<string, string> = {
   "zeroclaw-platforms":    "SpiderClaw Platform Hub",
   "gp-rtos-ai":            "GP_RTOS AI Sovereignty Stack",
   "pcm4-stack":            "PCM⁴ Professional Cognitive Machine Stack",
-  "bfs-partner-capstone":  "GP × BFS Partner Capstone Brief",
+  "bfs-partner-capstone":     "GP × BFS Partner Capstone Brief",
+  "site-composer-preview":    "White-Label Brand Preview",
 };
 
 function titleize(slug: string): string {

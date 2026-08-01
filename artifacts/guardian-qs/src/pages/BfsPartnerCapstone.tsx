@@ -10,6 +10,7 @@
  */
 
 import { motion } from "framer-motion";
+import { Link } from "wouter";
 import {
   Mail, Cpu, Brain, Radio, Lock, Package, ShieldCheck,
   Zap, Network, Hash, CheckCircle2, ArrowRight, Server,
@@ -502,6 +503,31 @@ export default function BfsPartnerCapstone() {
                         </div>
                       ))}
                     </div>
+                  </div>
+
+                  {/* ── Live brand preview CTA ── */}
+                  <div
+                    className="rounded-xl border px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+                    style={{ background: `${VIOLET}0a`, borderColor: `${VIOLET}35` }}
+                  >
+                    <div className="flex-1">
+                      <div className="text-xs font-bold text-white mb-1">
+                        See it with your brand — right now
+                      </div>
+                      <p className="text-[11px] text-white/50 leading-relaxed">
+                        Type "BFS Governance Suite," pick your color, and see the dashboard
+                        render under BFS branding instantly — no signup, no demo call required.
+                      </p>
+                    </div>
+                    <Link href="/site-composer-preview">
+                      <a
+                        className="flex-shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all hover:opacity-90"
+                        style={{ background: VIOLET, color: "#ffffff" }}
+                      >
+                        <ArrowRight size={14} />
+                        Try the live preview
+                      </a>
+                    </Link>
                   </div>
                 </div>
               </FadeIn>
