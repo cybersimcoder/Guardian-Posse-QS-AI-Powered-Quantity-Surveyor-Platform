@@ -54,7 +54,7 @@ function ScrollCue() {
   }, []);
   return (
     <a
-      href="#posture"
+      href="#next-section"
       className={`hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex-col items-center gap-1 rounded-full border border-border bg-background/90 backdrop-blur-sm px-4 py-2 shadow-lg text-muted-foreground hover:text-primary hover:border-primary/50 transition-opacity duration-300 ${visible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
     >
       <span className="text-[10px] font-mono uppercase tracking-widest">Scroll for platforms</span>
@@ -1620,7 +1620,7 @@ export default function Hub() {
           NUCLEAR FIELD COMMAND — HP Tools quick-launch strip
           Optimized for health physicists and field workers
       ═══════════════════════════════════════════════════════════════════ */}
-      <section className="relative border-b border-amber-500/20 bg-gradient-to-b from-[#05100a] to-[#010c10] overflow-hidden">
+      <section id="next-section" className="relative border-b border-amber-500/20 bg-gradient-to-b from-[#05100a] to-[#010c10] overflow-hidden">
         {/* Subtle amber/green nuclear glow */}
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute top-0 left-1/4 w-[500px] h-[160px] rounded-full bg-amber-500/5 blur-3xl" />
