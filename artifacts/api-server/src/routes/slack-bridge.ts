@@ -202,9 +202,9 @@ async function postToSlack(
 router.get("/slack/channels", requireAuthOrAdminKey, async (_req: Request, res: Response) => {
   try {
     await ensureTables();
-    const { rows } = await pool.query(
-      `SELECT id, channel_name, description, active, last_posted, post_count, created_at FROM slack_channel_configs ORDER BY channel_name`
-    );
+      const { rows } = await pool.query(
+        `SELECT webhook_url FROM slack_channel_configs WHERE channel_name=$1`, [channelName]
+      );
     res.json({ channels: rows });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
@@ -257,7 +257,7 @@ router.post("/slack/send", requireAuthOrAdminKey, async (req: Request, res: Resp
     if (!channel || !text)
       return res.status(400).json({ error: "channel and text required." });
 
-    const result = await postToSlack(channel, text, undefined, "agent_event", "manual_send");
+    const result = await postToSlack(channelName, text, undefined, "agent_event", "test");
     res.json(result);
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
@@ -269,17 +269,9 @@ router.get("/slack/feed", requireAuthOrAdminKey, async (req: Request, res: Respo
     await ensureTables();
     const limit = Math.min(parseInt((req.query.limit as string) ?? "50"), 200);
     const channelFilter = (req.query.channel as string | undefined) ?? null;
-    const { rows } = channelFilter
-      ? await pool.query(
-          `SELECT id, channel_name, message_type, text, status, sabr_receipt, source, created_at
-           FROM slack_message_log WHERE channel_name=$1 ORDER BY created_at DESC LIMIT $2`,
-          [channelFilter, limit]
-        )
-      : await pool.query(
-          `SELECT id, channel_name, message_type, text, status, sabr_receipt, source, created_at
-           FROM slack_message_log ORDER BY created_at DESC LIMIT $1`,
-          [limit]
-        );
+      const { rows } = await pool.query(
+        `SELECT webhook_url FROM slack_channel_configs WHERE channel_name=$1`, [channelName]
+      );
     res.json({ messages: rows });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
@@ -497,10 +489,9 @@ router.post("/slack/sync-offline", requireAuthOrAdminKey, async (req: Request, r
 router.get("/slack/sync-log", requireAuthOrAdminKey, async (_req: Request, res: Response) => {
   try {
     await ensureTables();
-    const { rows } = await pool.query(
-      `SELECT id, agent_node, tasks_included, channels_sent, aoss_receipt, synced_at
-       FROM slack_sync_log ORDER BY synced_at DESC LIMIT 100`
-    );
+      const { rows } = await pool.query(
+        `SELECT webhook_url FROM slack_channel_configs WHERE channel_name=$1`, [channelName]
+      );
     res.json({ syncs: rows });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
@@ -542,9 +533,9 @@ router.post("/slack/agent-event", requireAuthOrAdminKey, async (req: Request, re
       critical: "🚨", high: "🔴", normal: "🔵", low: "⚪"
     };
     const pe = priorityEmoji[priority] ?? "🔵";
-    const text = `${pe} *[${agent}]* ${title}${detail ? `\n>${detail}` : ""}\n_SABR-CR · GP-#1754 · ${new Date().toLocaleString()}_`;
+    const text = `✅ *GP Channel Test* — \`#${channelName}\` is connected.\n_SABR-CR · GP-#1754 · ${new Date().toLocaleString()}_`;
 
-    const result = await postToSlack(channel, text, undefined, "agent_event", agent);
+    const result = await postToSlack(channelName, text, undefined, "agent_event", "test");
     res.json({ ...result, channel, event_type });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });

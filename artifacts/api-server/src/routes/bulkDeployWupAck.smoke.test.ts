@@ -743,3 +743,78 @@ describe("bulk-deploy multi-node dispatch smoke test", () => {
     expect(byId[NODE_C], "NODE_C should be failed").toBe("failed");
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Suite — 503 guard when wup_releases is empty (no Pi bundle published yet)
+// ─────────────────────────────────────────────────────────────────────────────
+// WHAT THIS PROVES
+// ────────────────
+// When no WUP release has ever been published (wup_releases is empty),
+// POST /api/kojie/bulk-deploy must:
+//   1. Return 503 with an error message that references publishing a Pi bundle.
+//   2. Leave pi_bulk_deploy_nodes and wup_node_states completely empty —
+//      no orphaned rows from a partial write.
+//
+// This prevents operators from being silently confused when deploys fail
+// because no bundle has been pushed yet, and guarantees that the transaction
+// guard in kojie-hub.ts rolls back (or never starts) cleanly.
+
+describe("bulk-deploy 503 guard — no WUP release published", () => {
+  let server503: http.Server;
+  let base503:   string;
+
+  const NODE_EMPTY = "GP-PI-EMPTY-RELEASES-001";
+
+  beforeAll(async () => {
+    // Clear ALL in-memory state so wup_releases is empty for this suite.
+    wupReleases.clear();
+    wupNodeStates.clear();
+    piBatchNodes.clear();
+    piBatches.clear();
+    piAssignments.clear();
+
+    ({ server: server503, base: base503 } = await bootServer());
+  });
+
+  afterAll(() => closeServer(server503));
+
+  it("POST /api/kojie/bulk-deploy returns 503 when wup_releases is empty", async () => {
+    const res = await fetch(`${base503}/api/kojie/bulk-deploy`, {
+      method:  "POST",
+      headers: {
+        "Content-Type":  "application/json",
+        "Authorization": `Bearer ${KOJIE_TOKEN}`,
+      },
+      body: JSON.stringify({
+        nodes: [{ nodeId: NODE_EMPTY, domain: "nuclear-dnd", tier: "ot" }],
+      }),
+    });
+
+    expect(
+      res.status,
+      "Expected 503 when no WUP release has been published",
+    ).toBe(503);
+
+    const body = (await res.json()) as { ok: boolean; error: string };
+
+    expect(body.ok).toBe(false);
+    expect(
+      body.error,
+      "Error message must mention publishing a Pi bundle so operators know what to do",
+    ).toMatch(/pi bundle/i);
+  });
+
+  it("no orphaned rows are created in pi_bulk_deploy_nodes when 503 fires", () => {
+    expect(
+      piBatchNodes.size,
+      "pi_bulk_deploy_nodes must remain empty — no partial rows after a 503",
+    ).toBe(0);
+  });
+
+  it("no orphaned rows are created in wup_node_states when 503 fires", () => {
+    expect(
+      wupNodeStates.size,
+      "wup_node_states must remain empty — no partial rows after a 503",
+    ).toBe(0);
+  });
+});
