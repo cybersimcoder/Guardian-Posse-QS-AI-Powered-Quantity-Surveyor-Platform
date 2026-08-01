@@ -77,7 +77,13 @@ async function audit(
 }
 
 // ── Auth gate — all ClaraNotes routes require a signed-in Clerk user ──────────
+// IMPORTANT: This router is mounted without a path prefix on the main router,
+// so `router.use()` here intercepts ALL requests that reach it — not just
+// /cn/* ones. The path guard below is required to prevent this middleware from
+// blocking requests destined for route handlers registered after ClaraNotes in
+// index.ts. Never remove or widen this guard.
 router.use((req: Request, res: Response, next: NextFunction) => {
+  if (!req.path.startsWith("/cn/")) { next(); return; }
   const userId = getUserId(req);
   if (!userId) {
     res.status(401).json({ error: "Unauthorized — sign in to access ClaraNotes" });
