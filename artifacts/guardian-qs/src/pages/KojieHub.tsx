@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
+import FleetDeployTab from "@/components/FleetDeployTab";
 
 const KOJIE_EMAILS = new Set([
   "cpweaeo@gmail.com",
@@ -487,6 +488,7 @@ export default function KojieHub() {
 
   const [notifyState, setNotifyState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [notifyMsg, setNotifyMsg] = useState("");
+  const [activeTab, setActiveTab] = useState<"pi-scripts" | "fleet-deploy">("pi-scripts");
 
   const loadStatus = useCallback(async () => {
     setStatusLoading(true);
@@ -672,6 +674,30 @@ export default function KojieHub() {
           )}
         </section>
 
+        {/* ── Hub Tab Switcher ─────────────────────────────────────────────── */}
+        <div className="flex gap-1 p-1 rounded-xl bg-slate-900/60 border border-slate-800">
+          {([
+            { id: "pi-scripts"   as const, label: "⌘  Pi Scripts",   sub: "install scripts · domain deploy cards" },
+            { id: "fleet-deploy" as const, label: "🚀  Fleet Deploy", sub: "bulk deploy · placement cards · checklists" },
+          ] as const).map(tab => (
+            <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 py-2.5 px-4 rounded-lg text-xs font-bold transition-all flex flex-col items-center gap-0.5 ${
+                activeTab === tab.id
+                  ? "bg-amber-700 text-white shadow"
+                  : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+              }`}>
+              <span>{tab.label}</span>
+              <span className={`text-[10px] font-normal ${activeTab === tab.id ? "text-amber-200/70" : "text-slate-600"}`}>{tab.sub}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* ── Fleet Deploy Tab ─────────────────────────────────────────────── */}
+        {activeTab === "fleet-deploy" && (
+          <FleetDeployTab userEmail={userEmail ?? ""} API={API} />
+        )}
+
+        {activeTab === "pi-scripts" && (<>
         {/* ── Pi Deploy Center ─────────────────────────────────────────────── */}
         <section className="flex flex-col gap-8">
           <SectionHeader icon={Cpu} label="Pi Deploy Center — Sovereign Edge Intelligence" color="amber" />
@@ -1632,6 +1658,7 @@ export default function KojieHub() {
             </button>
           </div>
         </section>
+        </>)}
 
       </div>
     </div>

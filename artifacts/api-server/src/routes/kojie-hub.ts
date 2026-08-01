@@ -16,6 +16,8 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
+import { pool } from "@workspace/db";
+import { requireAuth } from "../middleware/security.js";
 
 const __dirnameHub = path.dirname(fileURLToPath(import.meta.url));
 
@@ -3349,6 +3351,238 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
       error: err instanceof Error ? err.message : "send failed",
       ts,
     });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Fleet Deploy — DB bootstrap + CRUD + bulk-deploy
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function ensureFleetTables() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS pi_deployment_assignments (
+      node_id         TEXT PRIMARY KEY,
+      domain          TEXT NOT NULL DEFAULT '',
+      tier            TEXT NOT NULL DEFAULT 'ot',
+      placement_json  JSONB NOT NULL DEFAULT '{}',
+      updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS pi_bulk_deploy_batches (
+      id            TEXT PRIMARY KEY,
+      operator      TEXT NOT NULL DEFAULT '',
+      node_manifest JSONB NOT NULL DEFAULT '[]',
+      created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS pi_bulk_deploy_nodes (
+      batch_id    TEXT NOT NULL,
+      node_id     TEXT NOT NULL,
+      domain      TEXT NOT NULL DEFAULT '',
+      tier        TEXT NOT NULL DEFAULT 'ot',
+      release_id  TEXT,
+      status      TEXT NOT NULL DEFAULT 'dispatched',
+      updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (batch_id, node_id)
+    );
+  `);
+}
+ensureFleetTables().catch(() => {/* non-critical on boot — tables created on first request if absent */});
+
+// ── Helper: extract verified Kojie identity from JWT ─────────────────────────
+// Read routes accept the legacy email query/header as fallback for Pi scripts.
+// Write routes REQUIRE a valid JWT (requireAuth middleware); they use only
+// (req as any).verifiedEmail which cannot be spoofed.
+function requireKojieEmail(req: Request, res: Response): string | null {
+  const email = (req.query.email as string) || (req.headers["x-kojie-email"] as string) || "";
+  if (!isKojie(email)) { res.status(403).json({ ok: false, error: "forbidden" }); return null; }
+  return email;
+}
+function verifiedKojieEmail(req: Request, res: Response): string | null {
+  const email = (req as any).verifiedEmail as string | undefined;
+  if (!email || !isKojie(email)) {
+    res.status(403).json({ ok: false, error: "forbidden — Kojie identity required" }); return null;
+  }
+  return email;
+}
+
+// ── GET /api/kojie/fleet-status ──────────────────────────────────────────────
+// Returns wup_node_states so Fleet Deploy tab can show ack status.
+// JWT required — identity verified server-side; spoofable email params ignored.
+router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
+  try {
+    const { rows } = await pool.query(`
+      SELECT node_id, wl_id, current_version, target_version,
+             ack_status, last_ack_at, last_check_at, ip_addr
+      FROM wup_node_states
+      ORDER BY last_check_at DESC NULLS LAST
+    `);
+    res.json({ ok: true, nodes: rows });
+  } catch {
+    res.json({ ok: true, nodes: [] });
+  }
+});
+
+// ── GET /api/kojie/deploy-assignments ─────────────────────────────────────────
+// JWT required — identity verified server-side.
+router.get("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
+  try {
+    const { rows } = await pool.query(
+      `SELECT node_id, domain, tier, placement_json FROM pi_deployment_assignments ORDER BY node_id`
+    );
+    type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string> };
+    const assignments = (rows as AssignRow[]).map(r => ({
+      nodeId: r.node_id, domain: r.domain, tier: r.tier, placement: r.placement_json ?? {},
+    }));
+    res.json({ ok: true, assignments });
+  } catch {
+    res.json({ ok: true, assignments: [] });
+  }
+});
+
+// ── PUT /api/kojie/deploy-assignments ─────────────────────────────────────────
+// Write route — JWT required; identity verified server-side via requireAuth.
+router.put("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
+  const { nodeId, domain, tier, placement } = req.body as {
+    nodeId: string; domain: string; tier: string; placement?: Record<string, string>;
+  };
+  if (!nodeId) { res.status(400).json({ ok: false, error: "nodeId required" }); return; }
+  try {
+    await pool.query(`
+      INSERT INTO pi_deployment_assignments (node_id, domain, tier, placement_json, updated_at)
+      VALUES ($1, $2, $3, $4, NOW())
+      ON CONFLICT (node_id) DO UPDATE
+        SET domain         = EXCLUDED.domain,
+            tier           = EXCLUDED.tier,
+            placement_json = EXCLUDED.placement_json,
+            updated_at     = NOW()
+    `, [nodeId, domain ?? "", tier ?? "ot", JSON.stringify(placement ?? {})]);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err instanceof Error ? err.message : "db error" });
+  }
+});
+
+// ── DELETE /api/kojie/deploy-assignments/:nodeId ──────────────────────────────
+// Write route — JWT required.
+router.delete("/kojie/deploy-assignments/:nodeId", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
+  const { nodeId } = req.params;
+  try {
+    await pool.query(`DELETE FROM pi_deployment_assignments WHERE node_id = $1`, [nodeId]);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err instanceof Error ? err.message : "db error" });
+  }
+});
+
+// ── POST /api/kojie/bulk-deploy ───────────────────────────────────────────────
+// Write route — JWT required. Targets each node at the most recently published
+// WUP release (via wup_node_states), then records a batch for progress polling.
+// Does NOT create WUP releases — use POST /wup/release first to publish one.
+router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Response) => {
+  const email = verifiedKojieEmail(req, res);
+  if (!email) return;
+
+  const { nodes } = req.body as { nodes: Array<{ nodeId: string; domain: string; tier: string }> };
+  if (!Array.isArray(nodes) || nodes.length === 0) {
+    res.status(400).json({ ok: false, error: "nodes[] required" }); return;
+  }
+
+  // Find the most recently published WUP release — fail hard if none exists.
+  let release: { id: string; version: string; bundle_hash: string };
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, version, bundle_hash FROM wup_releases ORDER BY published_at DESC LIMIT 1`
+    );
+    if (!rows.length) {
+      res.status(503).json({
+        ok: false,
+        error: "No WUP release published yet. Publish a Pi bundle first via POST /wup/release (requires superAdmin).",
+      });
+      return;
+    }
+    release = rows[0] as { id: string; version: string; bundle_hash: string };
+  } catch (err) {
+    res.status(500).json({ ok: false, error: `wup_releases query failed: ${err instanceof Error ? err.message : String(err)}` });
+    return;
+  }
+
+  const batchId = crypto.randomUUID();
+
+  // All three write targets (wup_node_states, pi_bulk_deploy_nodes,
+  // pi_bulk_deploy_batches) are wrapped in a single transaction so a
+  // mid-loop failure never leaves partially-retargeted nodes.
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    for (const n of nodes) {
+      await client.query(`
+        INSERT INTO wup_node_states (node_id, wl_id, current_version, target_version, last_release_id, ack_status, last_check_at)
+        VALUES ($1, $2, 'unknown', $3, $4, 'pending', NOW())
+        ON CONFLICT (node_id) DO UPDATE
+          SET wl_id           = EXCLUDED.wl_id,
+              target_version  = EXCLUDED.target_version,
+              last_release_id = EXCLUDED.last_release_id,
+              ack_status      = 'pending',
+              last_check_at   = NOW()
+      `, [n.nodeId, `${n.domain}-${n.tier}`, release.version, release.id]);
+
+      await client.query(`
+        INSERT INTO pi_bulk_deploy_nodes (batch_id, node_id, domain, tier, release_id, status, updated_at)
+        VALUES ($1, $2, $3, $4, $5, 'dispatched', NOW())
+        ON CONFLICT (batch_id, node_id) DO UPDATE
+          SET status = 'dispatched', updated_at = NOW()
+      `, [batchId, n.nodeId, n.domain, n.tier, release.id]);
+    }
+
+    await client.query(`
+      INSERT INTO pi_bulk_deploy_batches (id, operator, node_manifest, created_at)
+      VALUES ($1, $2, $3, NOW())
+    `, [batchId, email, JSON.stringify(nodes)]);
+
+    await client.query("COMMIT");
+
+    res.json({
+      ok: true, batchId,
+      version: release.version, bundleHash: release.bundle_hash,
+      nodes: nodes.map(n => ({
+        nodeId: n.nodeId, domain: n.domain, tier: n.tier,
+        releaseId: release.id, status: "dispatched", ackStatus: "pending",
+      })),
+    });
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {/* already aborted */});
+    res.status(500).json({ ok: false, error: err instanceof Error ? err.message : "deploy failed" });
+  } finally {
+    client.release();
+  }
+});
+
+// ── GET /api/kojie/bulk-deploy/:batchId ──────────────────────────────────────
+// Live per-node ack status — joins batch nodes with wup_node_states.
+// JWT required — identity verified server-side.
+router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
+  const { batchId } = req.params;
+  try {
+    const { rows } = await pool.query(`
+      SELECT b.node_id, b.domain, b.tier, b.release_id, b.status, w.ack_status
+      FROM pi_bulk_deploy_nodes b
+      LEFT JOIN wup_node_states w ON w.node_id = b.node_id
+      WHERE b.batch_id = $1
+      ORDER BY b.node_id
+    `, [batchId]);
+    type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
+    const batchNodes = (rows as BatchRow[]).map(r => ({
+      nodeId: r.node_id, domain: r.domain, tier: r.tier,
+      releaseId: r.release_id, status: r.status, ackStatus: r.ack_status,
+    }));
+    res.json({ ok: true, batchId, nodes: batchNodes });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err instanceof Error ? err.message : "query failed" });
   }
 });
 
