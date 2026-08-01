@@ -663,7 +663,11 @@ router.use(vgsRouter);
 import hnsRouter from "./hns.js";
 router.use(hnsRouter);
 import spnRouter from "./spn.js";
+import airRouter from "./air.js";
+import cbsRouter from "./cbs.js";
 router.use("/spn", spnRouter);
+router.use("/air", airRouter);
+router.use("/cbs", cbsRouter);
 
 router.use(protectedRouter);
 

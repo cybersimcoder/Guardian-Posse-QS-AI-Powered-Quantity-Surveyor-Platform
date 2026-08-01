@@ -403,6 +403,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Home Net Sovereignty",      path: "/home-network-sovereignty",     icon: Home },
         { name: "VeriGate Sovereign Bridge", path: "/verigate-sovereign-bridge",  icon: GitMerge },
         { name: "Sovereign Platform Network", path: "/sovereign-platform-network", icon: Network },
+        { name: "AI Intelligence Router",     path: "/sovereign-ai-router",       icon: Brain },
+        { name: "Codebook Sovereignty Suite", path: "/codebook-sovereignty",      icon: BookOpen },
         { name: "SSC Access Inbox",          path: "/ssc-access-admin",           icon: Inbox },
         { name: "Quadradisic Compute",       path: "/quadradisic-compute",        icon: Cpu },
         { name: "GP Friends™",               path: "/gp-friends",                 icon: Heart },

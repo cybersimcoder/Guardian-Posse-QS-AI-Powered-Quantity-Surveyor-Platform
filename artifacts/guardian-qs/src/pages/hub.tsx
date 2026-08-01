@@ -1579,6 +1579,53 @@ export default function Hub() {
         </div>
       </section>
 
+      {/* ── AI Intelligence Router callout — woven between AI Gov and VSF ── */}
+      <section className="border-b border-border/40 px-6 py-10">
+        <div className="mx-auto max-w-5xl">
+          <div className="rounded-2xl border border-white/8 overflow-hidden">
+            <div className="grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-white/8">
+              <a href="/sovereign-ai-router"
+                className="flex items-start gap-4 p-5 hover:bg-white/3 transition-colors group">
+                <div className="p-2.5 rounded-xl shrink-0" style={{ background: "#818cf810", border: "1px solid #818cf825" }}>
+                  <BrainCircuit className="h-5 w-5" style={{ color: "#818cf8" }} />
+                </div>
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: "#818cf860" }}>
+                    FAM-AIR · GP-#1643–#1652 · AIRSD-CR
+                  </p>
+                  <p className="text-sm font-bold text-slate-200 group-hover:text-white transition-colors mb-1">
+                    AI Intelligence Router
+                  </p>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    Every inference routed through the sovereign mesh with 10 receipts:
+                    routing decision → semantic match → quality gate → dispatch → governance → SLA.
+                    <span className="text-violet-400"> AIRSD-CR embeds SPNSD-CR ∥ CRTA-CR.</span>
+                  </p>
+                </div>
+              </a>
+              <a href="/sovereign-platform-network"
+                className="flex items-start gap-4 p-5 hover:bg-white/3 transition-colors group">
+                <div className="p-2.5 rounded-xl shrink-0" style={{ background: "#10b98110", border: "1px solid #10b98125" }}>
+                  <Network className="h-5 w-5" style={{ color: "#10b981" }} />
+                </div>
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: "#10b98160" }}>
+                    FAM-SPN · GP-#1633–#1642 · SPNSD-CR
+                  </p>
+                  <p className="text-sm font-bold text-slate-200 group-hover:text-white transition-colors mb-1">
+                    Sovereign Platform Network
+                  </p>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    The mesh routing layer. Every node registration, heartbeat, and route entry is a
+                    GP receipt. <span className="text-emerald-400">SPNSD-CR embeds VGSSD-CR → Ω₁–Ω₄.</span>
+                  </p>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ════════════════════════════════════════════════════════════════════
           SOVEREIGN SITE COMPOSER™ — FULL PAGE INFO SUPERMODEL
           FAM-VSF · GP-#1563–#1572 · 10 Inventions · 6 Verticals
@@ -1665,8 +1712,8 @@ export default function Hub() {
           {/* ── VGS + SPN chain progression callout ── */}
           <motion.div {...reveal} className="max-w-4xl mx-auto mb-16">
             <div className="rounded-2xl border border-white/8 overflow-hidden">
-              <div className="grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-white/8">
-                <a href="/guardian-qs/verigate-sovereign-bridge"
+              <div className="grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/8">
+                <a href="/verigate-sovereign-bridge"
                   className="flex items-start gap-4 p-5 hover:bg-white/3 transition-colors group">
                   <div className="p-2.5 rounded-xl shrink-0" style={{ background: "#22c55e10", border: "1px solid #22c55e25" }}>
                     <GitMerge className="h-5 w-5" style={{ color: "#22c55e" }} />
@@ -1684,7 +1731,7 @@ export default function Hub() {
                     </p>
                   </div>
                 </a>
-                <a href="/guardian-qs/sovereign-platform-network"
+                <a href="/sovereign-platform-network"
                   className="flex items-start gap-4 p-5 hover:bg-white/3 transition-colors group">
                   <div className="p-2.5 rounded-xl shrink-0" style={{ background: "#10b98110", border: "1px solid #10b98125" }}>
                     <Network className="h-5 w-5" style={{ color: "#10b981" }} />
@@ -1699,6 +1746,24 @@ export default function Hub() {
                     <p className="text-xs text-slate-500 leading-relaxed">
                       The mesh layer above VGS. Sites discover, route receipts, and federate across orgs —
                       every routing edge is a GP receipt. SPNSD-CR embeds VGSSD-CR.
+                    </p>
+                  </div>
+                </a>
+                <a href="/codebook-sovereignty"
+                  className="flex items-start gap-4 p-5 hover:bg-white/3 transition-colors group">
+                  <div className="p-2.5 rounded-xl shrink-0" style={{ background: "#f59e0b10", border: "1px solid #f59e0b25" }}>
+                    <BookOpen className="h-5 w-5" style={{ color: "#f59e0b" }} />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: "#f59e0b60" }}>
+                      FAM-CBS · CBSSD-CR
+                    </p>
+                    <p className="text-sm font-bold text-slate-200 group-hover:text-white transition-colors mb-1">
+                      Codebook Sovereignty Suite
+                    </p>
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      Before codewords exist, a codebook must be sifted. CBS makes every sifting step
+                      a receipt — from raw corpus to CBSSD-CR genesis anchor for all Ω codewords.
                     </p>
                   </div>
                 </a>
@@ -2407,7 +2472,7 @@ export default function Hub() {
               </p>
             </div>
             <a
-              href="/guardian-qs/verigate-sovereign-bridge"
+              href="/verigate-sovereign-bridge"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border text-xs font-bold hover:opacity-90 transition-colors whitespace-nowrap shrink-0"
               style={{ borderColor: "#22c55e40", color: "#22c55e", background: "#22c55e08",
                        boxShadow: "0 0 16px rgba(34,197,94,0.15)" }}
@@ -4352,7 +4417,7 @@ export default function Hub() {
                 <span key={r} className="text-[10px] font-mono px-2 py-0.5 rounded border" style={{ borderColor: "#10b98130", color: "#10b98180" }}>{r}</span>
               ))}
             </div>
-            <a href="/guardian-qs/sovereign-platform-network"
+            <a href="/sovereign-platform-network"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border text-sm font-semibold transition-all hover:opacity-90"
               style={{ borderColor: "#10b98140", color: "#10b981", background: "#10b98108", boxShadow: "0 0 16px rgba(16,185,129,0.12)" }}>
               <Network className="h-4 w-4" />

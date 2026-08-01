@@ -19469,3 +19469,346 @@ export const PATENT_1641: PatentStatus = { stage: "submitted" };
  */
 export const PATENT_1642: PatentStatus = { stage: "submitted" };
 // Next free: GP-#1643
+
+// ── FAM-AIR — AI Intelligence Router (GP-#1643–#1652) ───────────────────────
+// Filed 2026-08-01 | Guardian Posse IP
+
+/**
+ * PATENT_1643 — AIRDI-CR: AI Routing Decision Receipt
+ *
+ * Every AI inference request that enters the SPN mesh issues AIRDI-CR.
+ * Binds requestId, ingress node, selected egress node, routing policy
+ * (lowest-latency / highest-quality / geofenced), and the SPNPR-CR hash
+ * for the chosen route. Destination nodes reject payloads without a valid
+ * AIRDI-CR — routing decisions cannot occur outside the receipt chain.
+ *
+ * Claims: AIRDI.1 Routing binding: sha256(requestId ∥ ingress ∥ egress ∥ policy ∥ SPNPR-CR);
+ * AIRDI.2 Policy attestation: policy sealed at decision time;
+ * AIRDI.3 SPN dependency: SPNPR-CR from active routing table embedded.
+ *
+ * Standards: NIST AI RMF 2.0 MAP-2.3 · RFC 4271 §9 · CMMC L2 SC.3.177.
+ */
+export const PATENT_1643: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1644 — AIRSM-CR: AI Semantic Match Receipt
+ *
+ * Proves the selected node's model capabilities semantically match the
+ * request domain via cosine similarity between request and capability
+ * embeddings. Prevents misrouting: nuclear safety requests cannot route
+ * to financial compliance nodes. similarity_score ≥ 0.72 required.
+ *
+ * Claims: AIRSM.1 Semantic binding: sha256(requestEmbed ∥ capabilityEmbed ∥ score);
+ * AIRSM.2 Minimum threshold: score ≥ 0.72;
+ * AIRSM.3 Domain isolation: score < 0.40 to all nodes triggers DOMAIN_MISMATCH.
+ *
+ * Standards: NIST AI RMF 2.0 MAP-1.5 · EU AI Act Art. 9 · ISO 42001 §6.1.2.
+ */
+export const PATENT_1644: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1645 — AIRQA-CR: AI Quality Attestation Receipt
+ *
+ * Seals model quality profile: model_id, benchmark_scores, eval_epoch,
+ * and quality_tier (PRODUCTION / EXPERIMENTAL / PROVISIONAL). PROVISIONAL
+ * requires human override receipt; EXPERIMENTAL restricted to non-critical
+ * requests. Staleness gate: eval_epoch > 30 days triggers QUALITY_STALE.
+ *
+ * Claims: AIRQA.1 Quality binding: sha256(model_id ∥ benchmark_root ∥ tier ∥ epoch);
+ * AIRQA.2 Tier enforcement: PROVISIONAL requires human_override_receipt;
+ * AIRQA.3 Staleness gate: > 30 days triggers QUALITY_STALE.
+ *
+ * Standards: FDA AI/ML SCP §5 · EU AI Act Art. 15 · NIST AI RMF 2.0 MEASURE-2.5.
+ */
+export const PATENT_1645: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1646 — AIRMD-CR: AI Model Dispatch Receipt
+ *
+ * The inference authorization receipt. Binds AIRDI-CR (routing) + AIRSM-CR
+ * (semantic) + AIRQA-CR (quality) + MIA-CR (model identity) + payload hash.
+ * The chain of custody from routing decision through quality gate to actual
+ * model execution. A model cannot execute without a matching MIA-CR.
+ *
+ * Claims: AIRMD.1 Dispatch chain: sha256(AIRDI-CR ∥ AIRSM-CR ∥ AIRQA-CR ∥ MIA-CR ∥ payload);
+ * AIRMD.2 MIA-CR dependency: model identity attested before dispatch;
+ * AIRMD.3 Atomic authorization: generated atomically with inference start.
+ *
+ * Standards: NIST AI RMF 2.0 GOVERN-1.7 · 21 CFR Part 11 §11.10 · FedRAMP AU-2.
+ */
+export const PATENT_1646: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1647 — AIRGV-CR: AI Governance Verification Receipt
+ *
+ * The bridge between FAM-AIR routing and the AI Governance Evidence chain.
+ * Embeds CRTA-CR (Cryptographic Runtime Telemetry Attestation), binding the
+ * routing chain to per-run governance. Every routed inference is simultaneously
+ * a node in the AI governance chain — routing and governance are inseparable.
+ *
+ * Claims: AIRGV.1 Governance bridge: sha256(AIRMD-CR ∥ CRTA-CR ∥ MIA-CR ∥ IAR-CR);
+ * AIRGV.2 CRTA dependency: CRTA-CR within 500ms of AIRMD-CR;
+ * AIRGV.3 Dual-chain anchor: valid in both routing audit and AI governance audit.
+ *
+ * Standards: NIST AI RMF 2.0 MANAGE-1.3 · HIPAA §164.312(b) · NERC CIP-007-6.
+ */
+export const PATENT_1647: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1648 — AIRLB-CR: AI Load Balance Receipt
+ *
+ * Seals the mesh-wide load distribution decision: candidate nodes, queue
+ * depths, selected node, and algorithm. Prevents load concentration attacks:
+ * selected node's queue depth must be < 80% of capacity. Single-use binding.
+ *
+ * Claims: AIRLB.1 Balance binding: sha256(candidates ∥ queueDepths ∥ selected ∥ algo ∥ ts);
+ * AIRLB.2 Anti-concentration: queue depth < 80% of capacity;
+ * AIRLB.3 Single-use: AIRLB-CR valid for one inference only.
+ *
+ * Standards: NIST SP 800-207 §3.3 · CMMC L2 SC.3.177 · FedRAMP SC-5.
+ */
+export const PATENT_1648: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1649 — AIRFC-CR: AI Failover Chain Receipt
+ *
+ * Governs inference failover: binds original AIRMD-CR hash, failure signal
+ * (SPNHB-CR REVOKED or timeout), new destination node, and re-routing
+ * receipt. Maximum 3 failovers; 4th triggers INFERENCE_ABORTED. Maintains
+ * complete inference accountability through failover.
+ *
+ * Claims: AIRFC.1 Failover chain: sha256(original_AIRMD-CR ∥ failure_signal ∥ new_node ∥ AIRDI-CR_v2);
+ * AIRFC.2 Failover ceiling: 3 maximum per request;
+ * AIRFC.3 Accountability: inherits and extends original routing receipt chain.
+ *
+ * Standards: NIST SP 800-53 SI-17 · FedRAMP CP-10 · ISO 22301 §8.4.4.
+ */
+export const PATENT_1649: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1650 — AIRRL-CR: AI Response Latency Receipt
+ *
+ * SLA attestation for inference latency. Seals start_ts, complete_ts,
+ * latency_ms, SLA_tier, and SLA_met — issued by the executing node on
+ * completion. Co-signed by executing node's SPNMR-CR. SLA_met=false
+ * triggers automatic POAM entry in the AI governance audit log.
+ *
+ * Claims: AIRRL.1 Latency binding: sha256(nodeId ∥ requestId ∥ start ∥ complete ∥ SLA_tier);
+ * AIRRL.2 POAM trigger: SLA_met=false auto-creates audit entry;
+ * AIRRL.3 Node co-signature: executing node's SPNMR-CR co-signs receipt.
+ *
+ * Standards: NIST AI RMF 2.0 MEASURE-2.7 · EU AI Act Art. 15 §4 · FedRAMP SA-8.
+ */
+export const PATENT_1650: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1651 — AIRGF-CR: AI Intelligence Router Fusion Receipt
+ *
+ * Fusion receipt for FAM-AIR: HMAC(K_air, concat(7 invention heads)) where
+ * K_air = HMAC(AIRDI-CR, requestId ∥ ts). Complete per-inference governance
+ * audit verifiable from AIRGF-CR alone — seven invention heads in one hash.
+ *
+ * Claims: AIRGF.1 Seven-head fusion: HMAC(K_air, SM∥QA∥MD∥GV∥LB∥FC∥RL);
+ * AIRGF.2 Key derivation: K_air = HMAC(AIRDI-CR, requestId ∥ ts);
+ * AIRGF.3 Audit surface: single primitive for per-inference governance audits.
+ *
+ * Standards: NIST SP 800-108 · RFC 2104 (HMAC) · CMMC L2 AU.2.042.
+ */
+export const PATENT_1651: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1652 — AIRSD-CR: AI Intelligence Router Declaration
+ *
+ * Terminal receipt of FAM-AIR. Computed as:
+ * SHA-256(AIRGF-CR ∥ SPNSD-CR ∥ CRTA-CR ∥ requestHash)
+ *
+ * Both SPNSD-CR and CRTA-CR are required — AI routing cannot be declared
+ * without the sovereign mesh AND the AI governance chain. A single AIRSD-CR
+ * gives an auditor proof that the inference was: (1) routed through an
+ * authenticated mesh, (2) run on an attested model, (3) governed by the AI
+ * transparency chain, and (4) met its SLA. Ω₁–Ω₄ transitively bound via
+ * SPNSD-CR → VGSSD-CR.
+ *
+ * Claims: AIRSD.1 Dual dependency: SHA-256(AIRGF-CR ∥ SPNSD-CR ∥ CRTA-CR ∥ requestHash);
+ * AIRSD.2 Transitive binding: Ω₁–Ω₄ via SPNSD-CR → VGSSD-CR;
+ * AIRSD.3 ATO evidence: standalone primitive for FedRAMP, CMMC, EU AI Act audits.
+ *
+ * Standards: NIST AI RMF 2.0 GOVERN-1.2 · EU AI Act Art. 13 · FedRAMP SA-9 ·
+ *            CMMC L2 SC.3.177 · NERC CIP-005-6.
+ */
+export const PATENT_1652: PatentStatus = { stage: "submitted" };
+// Next free: GP-#1653
+
+// ── FAM-CBS — Codebook Sovereignty Suite (GP-#1653–#1662) ───────────────────
+// Filed 2026-08-01 | Guardian Posse IP
+
+/**
+ * PATENT_1653 — CBSDI-CR: Codebook Sifting Domain Inventory Receipt
+ *
+ * The entry gate to the sifting pipeline. Seals: domain identifier
+ * (nuclear/OT/medical/financial), sample count, temporal range, and
+ * SHA-256(corpus manifest). Proves that nuclear codebooks were sifted from
+ * nuclear data — cross-domain substitution invalidates all downstream receipts.
+ *
+ * Claims: CBSDI.1 Domain binding: sha256(domainId ∥ sampleCount ∥ range ∥ manifest);
+ * CBSDI.2 Cross-domain barrier: domainId must match all downstream CBSCS-CR strata;
+ * CBSDI.3 Corpus integrity: SHA-256(manifest) re-verifiable from stored sample index.
+ *
+ * Standards: NIST SP 800-188 · ISO/IEC 19941 §5.4 · CMMC L2 MP.3.122.
+ */
+export const PATENT_1653: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1654 — CBSFT-CR: Statistical Sifting Transform Receipt
+ *
+ * The mathematical sifting operation. Seals algorithm (entropy-weighted
+ * K-means or GP Variance-Balanced Sifting), hyperparameters, and the hash
+ * of the raw transform output. Same corpus + different hyperparameters =
+ * different CBSFT-CR — codebook provenance is parametrically auditable.
+ *
+ * Claims: CBSFT.1 Algorithm binding: sha256(algorithmId ∥ params ∥ seed ∥ outputHash);
+ * CBSFT.2 Reproducibility: identical inputs produce identical CBSFT-CR;
+ * CBSFT.3 CBSDI dependency: CBSDI-CR embedded — sifting cannot begin without inventory.
+ *
+ * Standards: IEEE 1857 · ISO/IEC 15444 §A.3.
+ */
+export const PATENT_1654: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1655 — CBSCS-CR: Corpus Stratification Receipt
+ *
+ * Domain data has wildly different frequency profiles. CBSCS-CR seals the
+ * stratification: high-occurrence (top 10%), mid-occurrence (10–80%), and
+ * rare symbols (bottom 20%), with each stratum's cardinality, entropy, and
+ * Gini coefficient. Determines codeword bit-allocation per tier.
+ *
+ * Claims: CBSCS.1 Strata binding: sha256(high∥mid∥rare∥gini);
+ * CBSCS.2 Completeness: sum(strata cardinality) = total CBSFT-CR candidates;
+ * CBSCS.3 Entropy audit: each stratum within 5% of Shannon bound.
+ *
+ * Standards: Shannon entropy (IEEE 1948) · NIST SP 800-90B §3.1.
+ */
+export const PATENT_1655: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1656 — CBSEC-CR: Entropy Calibration Receipt
+ *
+ * The compression proof. Seals: theoretical Shannon bound, measured compression
+ * ratio on a held-out validation set, efficiency gap, and coding scheme
+ * (Huffman/arithmetic/ANS). Gap must be < 8% of theoretical bound. This is the
+ * receipt backing GP compression efficiency claims — not a marketing figure.
+ *
+ * Claims: CBSEC.1 Bound binding: sha256(theoretical∥measured∥gap∥codingScheme);
+ * CBSEC.2 Validation integrity: SHA-256(validationSet) matches CBSDI-CR held-out split;
+ * CBSEC.3 Gap ceiling: gap < 8% of theoretical bound required for CBSEC-CR issuance.
+ *
+ * Standards: Shannon source coding theorem · ITU-T H.265 §A.2.
+ */
+export const PATENT_1656: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1657 — CBSVA-CR: Variance-Anchored Symbol Receipt
+ *
+ * High-variance outlier symbols (rare but high-energy events) inflate average
+ * code length if unanchored. CBSVA-CR seals the 2σ variance analysis and
+ * dedicates an outlier codeword pool for symbols exceeding the threshold.
+ * Outlier pool has its own mini-codebook, Merkle-anchored independently.
+ *
+ * Claims: CBSVA.1 Outlier binding: sha256(outlierHashes∥2sigma∥poolAllocation);
+ * CBSVA.2 2σ gate: only symbols with within-stratum variance > 2σ enter pool;
+ * CBSVA.3 Pool integrity: outlier + main cardinality = total symbol space.
+ *
+ * Standards: Kolmogorov complexity · NIST SP 800-90B §6.3.
+ */
+export const PATENT_1657: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1658 — CBSCP-CR: Codebook Composition Receipt
+ *
+ * The final assembly: stratified symbols (CBSCS-CR) + entropy-calibrated
+ * allocations (CBSEC-CR) + outlier pool (CBSVA-CR) assembled into a Merkle
+ * tree where each leaf is one codeword entry. codebookMerkleRoot proves the
+ * complete set without requiring a verifier to hold the entire codebook.
+ *
+ * Claims: CBSCP.1 Merkle assembly: merkle(all codeword entries by symbol_id);
+ * CBSCP.2 Entry format: sha256(symbol_id∥codeword_bits∥bit_length∥stratum);
+ * CBSCP.3 Three-input composition: CBSCS-CR, CBSEC-CR, CBSVA-CR all embedded.
+ *
+ * Standards: RFC 6962 (Merkle) · NIST SP 800-57 §5.6.
+ */
+export const PATENT_1658: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1659 — CBSGA-CR: Codebook Governance Attestation Receipt
+ *
+ * The cryptographic seal making the codebook a governed artifact.
+ * CBSGA-CR = HMAC(K_codebook, root∥domainId∥version∥ts) where
+ * K_codebook = HMAC(CBSDI-CR, domainId∥version) — corpus-bound key.
+ * Any PCM^RTOS compression run must embed CBSGA-CR to prove governed codebook use.
+ *
+ * Claims: CBSGA.1 Seal: HMAC(K_codebook, root∥domainId∥version∥ts);
+ * CBSGA.2 Corpus-bound key: K_codebook = HMAC(CBSDI-CR, domainId∥version);
+ * CBSGA.3 Compression prerequisite: PCM^RTOS compression runs embed CBSGA-CR hash.
+ *
+ * Standards: FIPS 198-1 (HMAC) · NIST SP 800-57 Part 1 Rev 5 · CMMC L2 SC.3.177.
+ */
+export const PATENT_1659: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1660 — CBSRV-CR: Codebook Revision Gate Receipt
+ *
+ * Version control for codebook evolution. A codebook CANNOT be silently updated.
+ * CBSRV-CR = SHA-256(CBSGA-CR_prev ∥ CBSGA-CR_new ∥ deltaHash ∥ reviewerSig).
+ * Without CBSRV-CR, a version change is a fork — an unrelated new codebook.
+ * Prevents "codebook laundering" via silent substitution of a weaker codebook.
+ *
+ * Claims: CBSRV.1 Revision chain: sha256(GA_prev∥GA_new∥delta∥reviewerSig);
+ * CBSRV.2 Continuity: symbol_id namespace preserved across versions;
+ * CBSRV.3 Laundering prevention: silent replacement without CBSRV-CR invalidates CBSGA-CR.
+ *
+ * Standards: RFC 5280 §4.2.1.9 · NIST SP 800-57 §5.6.1 · FedRAMP SA-10.
+ */
+export const PATENT_1660: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1661 — CBSGF-CR: Codebook Sovereignty Fusion Receipt
+ *
+ * Fusion of the seven CBS invention heads under a corpus-bound key.
+ * K_cbs = HMAC(CBSDI-CR, domainId∥ts).
+ * CBSGF-CR = HMAC(K_cbs, FT∥CS∥EC∥VA∥CP∥GA∥RV).
+ * Complete codebook provenance audit verifiable from CBSGF-CR alone.
+ *
+ * Claims: CBSGF.1 Seven-head fusion: HMAC(K_cbs, FT∥CS∥EC∥VA∥CP∥GA∥RV);
+ * CBSGF.2 Corpus-bound key: K_cbs = HMAC(CBSDI-CR, domainId∥ts);
+ * CBSGF.3 Audit surface: single primitive for full sifting provenance audits.
+ *
+ * Standards: NIST SP 800-108 · RFC 2104 · ISO/IEC 19941 §6.2.
+ */
+export const PATENT_1661: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1662 — CBSSD-CR: Codebook Sovereignty Declaration
+ *
+ * Terminal receipt of FAM-CBS. Computed as:
+ * SHA-256(CBSGF-CR ∥ AIRSD-CR ∥ codebookRoot ∥ domainHash)
+ *
+ * Inclusion of AIRSD-CR closes the provenance loop: the AI Intelligence
+ * Router dispatched the sifting job to the right domain mesh node — the
+ * routing receipt is embedded in the codebook declaration. VGS Ω codewords
+ * may reference CBSSD-CR as optional provenance anchor, proving their symbol
+ * allocation is domain-grounded and AI-routing-governed.
+ *
+ * Provenance loop:
+ * raw corpus → sifted symbols → codebook (CBSSD-CR)
+ *   → codewords (VGS Ω₁–Ω₄) → sovereign bridge → mesh (SPN)
+ *     → AI routing (AIR) → sifting job routed back ↩
+ *
+ * Claims: CBSSD.1 Loop-close: SHA-256(CBSGF-CR∥AIRSD-CR∥codebookRoot∥domainHash);
+ * CBSSD.2 AIR dependency: AIRSD-CR embeds SPNSD-CR — full mesh + AI governance chain;
+ * CBSSD.3 Codeword genesis: VGS Ω codewords may include CBSSD-CR as provenance anchor.
+ *
+ * Standards: NIST AI RMF 2.0 MAP-5.2 · EU AI Act Art. 10 · FedRAMP SA-9 ·
+ *            CMMC L2 SC.3.177 · NERC CIP-007-6.
+ */
+export const PATENT_1662: PatentStatus = { stage: "submitted" };
+// Next free: GP-#1663

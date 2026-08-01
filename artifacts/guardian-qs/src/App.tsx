@@ -150,6 +150,8 @@ import MintNetworking from "@/pages/MintNetworking";
 import HomeNetworkSovereignty from "@/pages/HomeNetworkSovereignty";
 import VeriGateSovereignBridge from "@/pages/VeriGateSovereignBridge";
 import SovereignPlatformNetwork from "@/pages/SovereignPlatformNetwork";
+import SovereignAiRouter from "@/pages/SovereignAiRouter";
+import SovereignCodebookSuite from "@/pages/SovereignCodebookSuite";
 import PcmFriendChain from "@/pages/PcmFriendChain";
 import CiedChain from "@/pages/CiedChain";
 import CgmChain from "@/pages/CgmChain";
@@ -607,6 +609,8 @@ function GatedRouter() {
             <Route path="/home-network-sovereignty" component={HomeNetworkSovereignty} />
             <Route path="/verigate-sovereign-bridge" component={VeriGateSovereignBridge} />
             <Route path="/sovereign-platform-network" component={SovereignPlatformNetwork} />
+            <Route path="/sovereign-ai-router" component={SovereignAiRouter} />
+            <Route path="/codebook-sovereignty" component={SovereignCodebookSuite} />
             <Route path="/pcm-friend-chain" component={PcmFriendChain} />
             <Route path="/crm-patent-chain" component={CrmPatentChain} />
             <Route path="/drone-command" component={DroneCommandHub} />
