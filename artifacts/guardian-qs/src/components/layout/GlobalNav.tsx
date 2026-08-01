@@ -244,18 +244,22 @@ export function GlobalNav() {
   const [open, setOpen]     = useState<string | null>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
+  const navRef      = useRef<HTMLElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on outside click
+  // Close dropdown on outside CLICK (not mousedown — mousedown fires before
+  // the link's click event, which would unmount the link before navigation fires).
   useEffect(() => {
     function handler(e: MouseEvent) {
       const target = e.target as Node;
-      if (navRef.current && !navRef.current.contains(target)) {
+      const inNav      = navRef.current?.contains(target) ?? false;
+      const inDropdown = dropdownRef.current?.contains(target) ?? false;
+      if (!inNav && !inDropdown) {
         setOpen(null); setAnchor(null);
       }
     }
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("click", handler, { capture: true });
+    return () => document.removeEventListener("click", handler, { capture: true });
   }, []);
 
   // Close on route change
@@ -416,6 +420,7 @@ export function GlobalNav() {
         const left = Math.min(anchor.left, window.innerWidth - panelWidth - 8);
         return (
           <div
+            ref={dropdownRef}
             style={{ position: "fixed", top: anchor.top, left, width: panelWidth }}
             className="z-50 max-h-[75vh] overflow-y-auto rounded-xl border border-cyan-500/20 bg-[#060d12] shadow-2xl shadow-black/60"
           >
