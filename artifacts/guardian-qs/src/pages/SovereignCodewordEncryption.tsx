@@ -296,9 +296,10 @@ export default function SovereignCodewordEncryption() {
                       <IconComp className="h-4 w-4" style={{ color: inv.color }} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-0.5">
+                      <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                         <span className="text-[11px] font-mono font-bold" style={{ color: inv.color }}>{inv.code}</span>
                         <span className="text-[10px] font-mono text-slate-600">GP-{inv.gp}</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-emerald-500/25 bg-emerald-500/6 text-emerald-400/70">Patent application filed 2026-08-01</span>
                       </div>
                       <p className="text-sm font-semibold text-slate-200">{inv.title}</p>
                     </div>

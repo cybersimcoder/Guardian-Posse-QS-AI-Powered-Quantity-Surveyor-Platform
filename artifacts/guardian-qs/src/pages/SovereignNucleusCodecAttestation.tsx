@@ -34,7 +34,10 @@ function Accordion({ id, gp, title, receipt, formula, body }: AccordionProps) {
             {gp}
           </span>
           <div className="min-w-0">
-            <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: `${COLOR}70` }}>{id}</p>
+            <div className="flex items-center gap-2 flex-wrap mb-0.5">
+              <p className="text-[10px] font-mono uppercase tracking-widest" style={{ color: `${COLOR}70` }}>{id}</p>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-emerald-500/25 bg-emerald-500/6 text-emerald-400/70">Patent application filed 2026-08-01</span>
+            </div>
             <p className="text-sm font-semibold text-slate-200 truncate">{title}</p>
           </div>
         </div>
