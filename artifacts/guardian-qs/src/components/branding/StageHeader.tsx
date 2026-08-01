@@ -21,6 +21,8 @@ const SEGMENT_OVERRIDES: Record<string, string> = {
   "psdar-annual-update": "PSDAR Annual Update",
   "occupational-dose": "Occupational Dose / ALARA",
   "recruiting-moderation": "Recruiting Moderation",
+  "zeroclaw-compliance":   "SpiderClaw Compliance",
+  "zeroclaw-platforms":    "SpiderClaw Platform Hub",
 };
 
 function titleize(slug: string): string {
