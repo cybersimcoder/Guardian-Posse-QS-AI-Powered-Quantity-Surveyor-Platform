@@ -46,7 +46,8 @@ const sha256 = (d: string) => crypto.createHash("sha256").update(d).digest("hex"
 const hmac   = (k: string, d: string) => crypto.createHmac("sha256", k).update(d).digest("hex");
 
 // ── POST /cbs/sift — full 10-receipt codebook sifting chain ─────────────────
-router.post("/sift", requireAuth, async (req, res) => {
+// Public demo endpoint — pure cryptographic computation, no secrets exposed.
+router.post("/sift", async (req, res) => {
   try {
     await ensureTables();
     const {
