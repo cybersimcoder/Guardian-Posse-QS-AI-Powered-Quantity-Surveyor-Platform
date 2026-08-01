@@ -15,6 +15,8 @@
 - [FAM-CM/IR/IT/DA/NP/OP/RV/AU/SC/PQ/SP + ZeroClaw](fam-cm-ir-evidence.md) — GP-#138–#273; evidence families, ZC gap/audit extension.
 - [ClaraNotes Clinical Documentation AI](claranotes-artifact.md) — /claranotes/ artifact; Clerk auth (Phase 2, userId-only); @clerk/react+@clerk/themes v6; api-client-react dist must be rebuilt after codegen; cn_* DB tables.
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
+- [pdf-parse version + import pattern](pdf-parse-import.md) — pin to v1.1.1; use lazy `{ default: pdfParse } = await import("pdf-parse")`; v2 exports a class (PDFParse), not a callable.
+- [ClaraNotes broad middleware ordering](claranotes-route-ordering.md) — ClaraNotes router.use() has no path guard; must mount protectedRouter BEFORE ClaraNotes in routes/index.ts or it intercepts all requests.
 - [Pi1 dist-bundle route fix](pi1-dist-bundle-fix.md) — stream-before-verify race: pipe stdout directly to res → truncated 200 gzip -t failure; fix = temp file + Content-Length; register "finish" listener BEFORE pipe().
 - [Pi bundle _WORKSPACE_ROOT calculation](pi-bundle-workspace-root.md) — pnpm sets CWD to package dir; process.cwd()+"../.." is correct; testing from shell workspace root is a false diagnostic.
 - [Nucleus Local Production Build](nucleus-local-prod-build.md) — field servers encoder:7340 decoder:7341; build-codebook.sh → .nucleus/codebook.json; proxy at /api/nucleus/*; NucleusStatus on dashboard; start.sh now 4 services.

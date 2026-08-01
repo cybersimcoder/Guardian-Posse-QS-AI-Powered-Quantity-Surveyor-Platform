@@ -22,22 +22,13 @@ const router = Router();
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-/** Lazy-load pdf-parse to avoid import-time crash (v2 breaking change).
- *  pdf-parse v2 ships as CJS; under tsx/ESM the callable may land on
- *  mod, mod.default, or mod.default.default depending on the bundler.
- */
+/** Extract text from a PDF buffer using pdf-parse v1. */
 async function extractPdfText(buffer: Buffer): Promise<string> {
-  type PdfFn = (buf: Buffer, opts?: object) => Promise<{ text: string }>;
-  const mod = await import("pdf-parse");
-  // Walk the export chain until we find a callable
-  const pdfParse = (
-    typeof mod === "function" ? mod :
-    typeof (mod as Record<string, unknown>).default === "function" ? (mod as Record<string, unknown>).default :
-    typeof ((mod as Record<string, unknown>).default as Record<string, unknown>)?.default === "function"
-      ? ((mod as Record<string, unknown>).default as Record<string, unknown>).default
-      : null
-  ) as PdfFn | null;
-  if (!pdfParse) throw new Error("pdf-parse module loaded but no callable export found");
+  // pdf-parse v1 is CJS; tsx resolves it as a default import cleanly.
+  // Lazy import keeps it off the import-time critical path.
+  const { default: pdfParse } = await import("pdf-parse") as unknown as {
+    default: (buf: Buffer, opts?: object) => Promise<{ text: string }>;
+  };
   const result = await pdfParse(buffer, { max: 0 });
   return result.text ?? "";
 }
