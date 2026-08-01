@@ -155,6 +155,8 @@ import HomeNetworkSovereignty from "@/pages/HomeNetworkSovereignty";
 import VeriGateSovereignBridge from "@/pages/VeriGateSovereignBridge";
 import VcgSupercharge from "@/pages/VcgSupercharge";
 import GpRtosAiSovereignty from "@/pages/GpRtosAiSovereignty";
+import Pcm4SovereigntyStack from "@/pages/Pcm4SovereigntyStack";
+import BfsPartnerCapstone from "@/pages/BfsPartnerCapstone";
 import SovereignPlatformNetwork from "@/pages/SovereignPlatformNetwork";
 import SovereignAiRouter from "@/pages/SovereignAiRouter";
 import SovereignCodebookSuite from "@/pages/SovereignCodebookSuite";
@@ -651,6 +653,8 @@ function GatedRouter() {
             <Route path="/zkp-attestation-suite" component={ZkpAttestationSuite} />
             <Route path="/nucleus-kiss-suite" component={NucleusKissSuite} />
             <Route path="/gp-rtos-ai" component={GpRtosAiSovereignty} />
+            <Route path="/pcm4-stack" component={Pcm4SovereigntyStack} />
+            <Route path="/bfs-partner-capstone" component={BfsPartnerCapstone} />
             <Route path="/site-command-center" component={SiteCommandCenter} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
