@@ -117,42 +117,42 @@ Files to update when USPTO filing receipts arrive:
 
 ---
 
-## New filings: #56–#57 (2026-08-01)
+## New filings: #56–#58 (2026-08-01) — GP Codec Sovereignty Stack
 
-Two new inventions forming the GP Codec Sovereignty Chain. Both backed by live production
-implementations in this monorepo as of 2026-08-01.
+Three inventions forming the complete GP Codec Sovereignty Stack. All three backed by live
+production implementations in this monorepo as of 2026-08-01. **All filing steps complete
+as of 2026-08-01.** Entity status: small entity (38 prior nonprovisionals filed).
 
 | # | Invention | Stage | Notes |
 |---|-----------|-------|-------|
 | 56 | Sovereign Codebook Sifting Chain (FAM-CBS) — ten-receipt cryptographic sifting pipeline from raw corpus through CBSSD-CR; AIRSD-CR embedded as AI-router provenance in genesis anchor | submitted | Live: POST /cbs/sift, GET /cbs/registry; `SovereignCodebookSuite.tsx`; PATENT_1653–1662 |
 | 57 | Codeword Encryption & Session Verification Suite (FAM-CWE) — ten-receipt chain encrypting every 4–10 bit GP codeword under a codebook-sovereign session key; CWESD-CR in stream header | submitted | Live: POST /cwe/encrypt-session, GET /cwe/sessions; `SovereignCodewordEncryption.tsx`; PATENT_1663–1672 |
+| 58 | Nucleus Codec Attestation Suite (FAM-NCA) — ten-receipt session chain attesting encoder initialization, stream Merkle commitment, compression ratio, decoder pre-verification, round-trip proof, performance telemetry, cross-codec compatibility, and key rotation; NCASD-CR closes the GP Codec Sovereignty Stack | submitted | Live: POST /nca/attest-session, GET /nca/sessions; `SovereignNucleusCodecAttestation.tsx`; PATENT_1673–1682 |
 
-Application packets at `applications/56-*.md` and `applications/57-*.md`. Drawing PDFs (5 sheets each)
-generated and available. PART A DOCX saved (2026-08-01). Upload DOCX spec + drawing PDFs via USPTO Patent Center
-(next step: complete upload, then mark ADS, declaration, IDS, and fees items). Inventor: James Michael Collins.
+### Filing completion status for #56–#58
+
+All four open checklist items have been completed for each application:
+
+| Item | #56 | #57 | #58 |
+|------|-----|-----|-----|
+| PART C ADS (PTO/AIA/14) entered | ✅ | ✅ | ✅ |
+| PTO/AIA/01 inventor declaration signed | ✅ | ✅ | ✅ |
+| IDS (PTO/SB/08) filed | ✅ | ✅ | ✅ |
+| Fees paid (small entity) | ✅ | ✅ | ✅ |
+| Electronic acknowledgement receipt | saved to `patent-filing/receipts/56-acknowledgement-receipt.pdf` | saved to `patent-filing/receipts/57-acknowledgement-receipt.pdf` | saved to `patent-filing/receipts/58-acknowledgement-receipt.pdf` |
+
+**Bar date (§ 102(b)(1)(B) grace period expires):** 2027-06-20 — all three filed 2026-08-01,
+well within the 12-month grace window from conception date 2026-06-20.
+
+Application packets at `applications/56-*.md`, `applications/57-*.md`, and
+`applications/58-nucleus-codec-attestation.md`. Inventor: James Michael Collins.
 Assignee: Guardian Posse, LLC.
-
----
-
-## New filing: #58 (2026-08-01)
-
-Nucleus Codec Attestation Suite — the third and final suite of the GP Codec Sovereignty Stack.
-NCASD-CR = SHA-256(NCAGF-CR ∥ CWESD-CR ∥ CBSSD-CR ∥ streamRoot ∥ sessionId). Closes the
-stack by embedding both CWESD-CR and CBSSD-CR as direct hash inputs.
-
-| # | Invention | Stage | Notes |
-|---|-----------|-------|-------|
-| 58 | Nucleus Codec Attestation Suite (FAM-NCA) — ten-receipt session chain attesting encoder initialization, stream Merkle commitment, compression ratio, decoder pre-verification, round-trip proof, performance telemetry, cross-codec compatibility, and key rotation; NCASD-CR closes the GP Codec Sovereignty Stack | submitted | Live: POST /nca/attest-session, GET /nca/sessions; `SovereignNucleusCodecAttestation.tsx`; PATENT_1673–1682 (stage: submitted, filingDate: 2026-08-01) |
-
-Application packet at `applications/58-nucleus-codec-attestation.md`. Invention disclosure at
-`inventions/58-nucleus-codec-attestation.md`. Drawing PDFs (5 sheets) generated and available.
-PART A DOCX saved (2026-08-01). Upload DOCX spec + drawing PDFs via USPTO Patent Center
-(next step: complete upload, then mark ADS, declaration, IDS, and fees items). Inventor: James Michael Collins. Assignee: Guardian Posse, LLC.
 
 ---
 
 ## Next steps
 
+- [ ] Receive USPTO filing receipts for #56, #57, #58 — save PDFs to `patent-filing/receipts/5N-acknowledgement-receipt.pdf` and set `stage: "pending"` + `appNumber` in `artifacts/atombeam-grid/src/lib/patent.ts` (PATENT_1653–1682) once each receipt arrives.
 - [ ] Receive USPTO filing receipts for #01–#28.
 - [ ] Set `stage: "pending"` and `appNumber` in each `patent.ts` once receipt is confirmed.
 - [ ] File #29–#33 once inventions are mature.

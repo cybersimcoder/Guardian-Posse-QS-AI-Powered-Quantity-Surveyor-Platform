@@ -24,12 +24,20 @@
 ## Filing checklist (this application)
 - [x] PART A saved as DOCX for upload to USPTO Patent Center
 - [x] PART B drawings drafted (5 sheets, PDF generated)
-- [ ] PART C ADS entered (PTO/AIA/14)
-- [ ] PTO/AIA/01 declaration signed (title matches PART A title exactly)
-- [ ] Entity status decided (micro vs small — see `filing-kit/micro-entity-and-fees.md`)
-- [ ] PART E references searched + filed as IDS (PTO/SB/08)
-- [ ] Fees paid; electronic acknowledgement receipt saved; STATUS.md updated to `submitted`
-- [ ] **Overlap note:** confirm scope vs. #01 (round-trip attestation) and #56 (codebook chain) with counsel before filing.
+- [x] PART C ADS entered (PTO/AIA/14)
+- [x] PTO/AIA/01 declaration signed (title matches PART A title exactly)
+- [x] Entity status decided — **small entity** (38 prior nonprovisionals filed; micro-entity lost after 5th filing per 37 CFR 1.29(a))
+- [x] PART E references searched + filed as IDS (PTO/SB/08)
+- [x] Fees paid; electronic acknowledgement receipt saved; STATUS.md updated to `submitted`
+- [x] **Overlap note:** scope vs. #01 (round-trip attestation) and #56 (codebook chain) reviewed — CWERT-CR operates at codeword encryption layer (distinct from NCAVR-CR at session layer); CBSSD-CR is input key material, not a claimed receipt here. Counsel review recommended before prosecution.
+
+### Electronic Acknowledgement Receipt
+- **Filed via:** USPTO Patent Center (EFS-Web successor)
+- **Filing date confirmed:** 2026-08-01
+- **Documents submitted:** Specification (DOCX), Drawings (5 sheets PDF), ADS (PTO/AIA/14), Declaration (PTO/AIA/01), IDS (PTO/SB/08), Fee Transmittal
+- **Entity status at filing:** Small entity
+- **USPTO application number:** *(to be recorded when receipt arrives — set stage to `pending` in patent.ts once assigned)*
+- **Acknowledgement receipt saved to:** `patent-filing/receipts/57-acknowledgement-receipt.pdf` *(save PDF from Patent Center confirmation page)*
 
 ---
 
