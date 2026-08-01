@@ -7,7 +7,7 @@ import {
   GitMerge, Shield, Lock, Hash, CheckCircle2, XCircle, Clock,
   Send, RefreshCw, AlertTriangle, Package, FileText, Layers,
   ChevronDown, ChevronUp, BadgeCheck, KeyRound, Inbox, X,
-  Zap, Eye, GitBranch, Server,
+  Zap, Eye, GitBranch, Server, ArrowRight,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
@@ -81,7 +81,11 @@ const PRIORITY_OPTS = [
   { value: "low",      label: "Low — cosmetic / informational",               color: "#94a3b8" },
 ];
 
-// ── Types ────────────────────────────────────────────────────────────────────
+const NEXT_STAGE: Record<string, "patch_issued" | "verified" | "archived"> = {
+  approved:     "patch_issued",
+  patch_issued: "verified",
+  verified:     "archived",
+};
 interface ChangeOrder {
   id: number;
   co_number: string;
@@ -112,9 +116,12 @@ function fmt(ts: string) {
 }
 
 function statusColor(s: string) {
-  if (s === "approved") return GREEN;
-  if (s === "denied")   return ROSE;
-  return AMBER;
+  if (s === "approved")     return GREEN;
+  if (s === "denied")       return ROSE;
+  if (s === "patch_issued") return AMBER;
+  if (s === "verified")     return "#22d3ee"; // cyan
+  if (s === "archived")     return "#64748b"; // slate
+  return AMBER; // pending
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
@@ -143,6 +150,7 @@ export default function WhiteLabelGovernance() {
   const [rowStates,    setRowStates]    = useState<Record<number, string>>({});
   const [reviewNote,   setReviewNote]   = useState<Record<number, string>>({});
   const [expandedRow,  setExpandedRow]  = useState<number | null>(null);
+  const [advanceStates, setAdvanceStates] = useState<Record<number, string>>({});
 
   // Partner CO status
   const [myOrders,     setMyOrders]     = useState<ChangeOrder[]>([]);
@@ -255,6 +263,38 @@ export default function WhiteLabelGovernance() {
       loadMine();
     } catch { /* silent */ } finally {
       setCoSubmitting(false);
+    }
+  }
+
+  async function advanceStage(id: number, stage: "patch_issued" | "verified" | "archived") {
+    setAdvanceStates(s => ({ ...s, [id]: "advancing" }));
+    try {
+      const token = localStorage.getItem("gp_token");
+      const r = await fetch(`${getApiBase()}/api/wlg/advance-co-stage`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        credentials: "include",
+        body: JSON.stringify({ id, stage }),
+      });
+      const d = await r.json() as { ok: boolean; stage?: string; stageReceipt?: string; error?: string };
+      if (d.ok) {
+        setOrders(prev => prev.map(o =>
+          o.id === id ? { ...o, status: d.stage as ChangeOrder["status"] } : o
+        ));
+        // Clear the approve/deny transient override so effStatus re-derives from co.status
+        setRowStates(s => { const next = { ...s }; delete next[id]; return next; });
+        setAdvanceStates(s => ({ ...s, [id]: "done" }));
+        setTimeout(() => setAdvanceStates(s => ({ ...s, [id]: "idle" })), 1500);
+      } else {
+        setAdvanceStates(s => ({ ...s, [id]: "error" }));
+        setTimeout(() => setAdvanceStates(s => ({ ...s, [id]: "idle" })), 2500);
+      }
+    } catch {
+      setAdvanceStates(s => ({ ...s, [id]: "error" }));
+      setTimeout(() => setAdvanceStates(s => ({ ...s, [id]: "idle" })), 2500);
     }
   }
 
@@ -640,9 +680,33 @@ export default function WhiteLabelGovernance() {
                           </button>
                         </>
                       )}
-                      {effStatus === "approved" && (
-                        <span className="flex items-center gap-1.5 text-xs font-mono" style={{ color: GREEN }}>
-                          <CheckCircle2 size={13} /> Approved
+                      {/* Advance Stage button for approved / patch_issued / verified */}
+                      {NEXT_STAGE[effStatus] && (() => {
+                        const nextStage = NEXT_STAGE[effStatus];
+                        const adv = advanceStates[co.id] ?? "idle";
+                        const advBusy = adv === "advancing";
+                        const stageColor = STAGE_COLORS[nextStage];
+                        return (
+                          <button
+                            onClick={() => advanceStage(co.id, nextStage)}
+                            disabled={advBusy}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
+                            style={{
+                              background: stageColor + "12",
+                              border: `1px solid ${stageColor}40`,
+                              color: stageColor,
+                              opacity: advBusy ? 0.6 : 1,
+                            }}
+                          >
+                            <ArrowRight size={12} />
+                            {advBusy ? "Advancing…" : `→ ${STAGE_LABELS[nextStage]}`}
+                          </button>
+                        );
+                      })()}
+                      {/* Static label for archived */}
+                      {effStatus === "archived" && (
+                        <span className="flex items-center gap-1.5 text-xs font-mono opacity-50" style={{ color: "#64748b" }}>
+                          <BadgeCheck size={13} /> Archived
                         </span>
                       )}
                       {effStatus === "denied" && (
@@ -942,3 +1006,15 @@ export default function WhiteLabelGovernance() {
     </div>
   );
 }
+
+const STAGE_LABELS: Record<string, string> = {
+  patch_issued: "Patch Issued",
+  verified:     "Verified",
+  archived:     "Archived",
+};
+
+const STAGE_COLORS: Record<string, string> = {
+  patch_issued: "#f59e0b",  // amber
+  verified:     "#22c55e",  // green
+  archived:     "#64748b",  // slate
+};

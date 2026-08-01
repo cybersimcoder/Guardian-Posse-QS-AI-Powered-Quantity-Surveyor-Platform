@@ -1,7 +1,7 @@
 // wlg.ts — White Label Governance (FAM-WLG) + Sovereign Composer (FAM-SCO) API
 //
 // WLG endpoints:
-//   POST /wlg/change-order          — partner submits a CO (SCOAG-CR check enforced)
+//   POST /wlg/change-order          — partner submits a CO (auth + SCOAG-CR check enforced)
 //   GET  /wlg/change-orders         — super admin: list all COs
 //   POST /wlg/change-order-approve  — super admin: approve or deny a CO
 //   POST /wlg/advance-co-stage      — super admin: advance to patch_issued / verified / archived
@@ -124,8 +124,8 @@ router.get("/sco/agreement-ack", requireAuth, async (req: Request, res: Response
   try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     if (!email) { res.json({ ok: true, hasAck: false }); return; }
-    const acked = await hasActiveAck(email);
-    res.json({ ok: true, hasAck: acked });
+    const acked = await hasActiveAck(norm);
+    res.json({ ok: true, hasAck: acked, version: AGREEMENT_VERSION, agreementHash: AGREEMENT_HASH });
   } catch (e) {
     console.error("[sco] agreement-ack GET:", e);
     res.status(500).json({ ok: false, error: "Internal error" });
@@ -133,7 +133,7 @@ router.get("/sco/agreement-ack", requireAuth, async (req: Request, res: Response
 });
 
 // ── POST /sco/agreement-ack ───────────────────────────────────────────────────
-// Partner acknowledges the Software Agreement; issues SCOAG-CR receipt.
+// Partner acknowledges the current Software Agreement. Issues SCOAG-CR hash.
 router.post("/sco/agreement-ack", requireAuth, async (req: Request, res: Response) => {
   try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
@@ -192,7 +192,6 @@ router.post("/wlg/change-order", requireAuth, async (req: Request, res: Response
     const type = (changeType ?? "patch").trim();
 
     // ── SCOAG-CR enforcement ─────────────────────────────────────────────────
-    // Partner must have acknowledged the current Software Agreement version.
     const acked = await hasActiveAck(norm);
     if (!acked) {
       res.status(409).json({
@@ -238,7 +237,7 @@ router.post("/wlg/change-order", requireAuth, async (req: Request, res: Response
     `);
 
     if (inserted.rows.length === 0) {
-      // Dedup: a pending/approved CO already exists for this partner+type pair.
+      // An active CO already exists for this partner+type
     const existing = await db.execute(sql`
       SELECT id, co_number, partner_email, status, stage_events
       FROM wlg_change_orders WHERE id = ${id}
@@ -281,8 +280,10 @@ router.post("/wlg/change-order", requireAuth, async (req: Request, res: Response
   }
 });
 
-// ── GET /wlg/change-orders ───────────────────────────────────────────────────
-router.get("/wlg/change-orders", requireAuth, requireSuperAdmin, async (_req: Request, res: Response) => {
+// ── GET /sco/agreement-acks ──────────────────────────────────────────────────
+// Super admin: list all partner agreement acknowledgements.
+// Left-joins wlg_change_orders to surface partner_org (most recent entry wins).
+router.get("/sco/agreement-acks", requireAuth, requireSuperAdmin, async (_req: Request, res: Response) => {
   try {
     const rows = await db.execute(sql`
       SELECT id, co_number, change_type, change_title, deployment_id, status,
@@ -291,21 +292,6 @@ router.get("/wlg/change-orders", requireAuth, requireSuperAdmin, async (_req: Re
       WHERE partner_email = ${email}
       ORDER BY created_at DESC LIMIT 50
     `);
-
-    const acks = rows.rows.map((r: any) => ({
-      ...r,
-      current: r.agreement_version === AGREEMENT_VERSION && r.agreement_hash === AGREEMENT_HASH,
-    }));
-    res.json({ ok: true, orders: rows.rows });
-  } catch (e) {
-    console.error("[wlg] change-orders:", e);
-    res.status(500).json({ ok: false, error: "Internal error" });
-  }
-});
-
-// ── POST /wlg/change-order-approve ──────────────────────────────────────────
-router.post("/wlg/change-order-approve", requireAuth, requireSuperAdmin, async (req: Request, res: Response) => {
-  try {
     const { id, action, reviewerNote } = req.body as {
       id?: number; action?: "approve" | "deny"; reviewerNote?: string;
     };
@@ -334,13 +320,9 @@ router.post("/wlg/change-order-approve", requireAuth, requireSuperAdmin, async (
 
     // On approval: SCOSK-CR receipt hash
     let receiptHash: string | null = null;
-    if (action === "approve") {
-      receiptHash = createHash("sha256")
-        .update(`SCOSK-CR|${row.co_number}|${row.partner_email}|${row.deployment_id}|${Date.now()}`)
-        .digest("hex");
-    }
 
-    const updatedEvents = appendStageEvent(row.stage_events, stage as string, { actor: "admin" });
+    const stageName = action === "approve" ? "approved" : "denied";
+    const updatedEvents = appendStageEvent(row.stage_events, stage as string);
 
     await db.execute(sql`
       UPDATE wlg_change_orders
@@ -452,7 +434,7 @@ router.post("/wlg/advance-co-stage", requireAuth, requireSuperAdmin, async (req:
       return;
     }
 
-    const updatedEvents = appendStageEvent(row.stage_events, stage as string, { actor: "admin" });
+    const updatedEvents = appendStageEvent(row.stage_events, stage as string);
 
     await db.execute(sql`
       UPDATE wlg_change_orders
@@ -494,17 +476,4 @@ router.get("/wlg/change-order-status", requireAuth, async (req: Request, res: Re
       WHERE partner_email = ${email}
       ORDER BY created_at DESC LIMIT 50
     `);
-
-    const acks = rows.rows.map((r: any) => ({
-      ...r,
-      current: r.agreement_version === AGREEMENT_VERSION && r.agreement_hash === AGREEMENT_HASH,
-    }));
-
-    res.json({ ok: true, orders: rows.rows });
-  } catch (e) {
-    console.error("[wlg] change-order-status:", e);
-    res.status(500).json({ ok: false, error: "Internal error" });
-  }
-});
-
 export default router;
