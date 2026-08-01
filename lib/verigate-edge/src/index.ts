@@ -14,6 +14,7 @@ export {
   checkCorruption,
   checkConsistency,
   checkCodewordRoundtrip,
+  checkCodecSovereignty,
   checkImageAnchor,
   checkVideoFrameAnchor,
 } from "./checks.js";

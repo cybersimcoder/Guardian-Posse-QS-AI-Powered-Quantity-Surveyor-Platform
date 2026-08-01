@@ -114,6 +114,7 @@ export const DEFAULT_VTS: VtsPolicy = {
     consistency: 1.5,
     image_anchor: 3.0,
     video_anchor: 3.5,
+    codec_sovereignty: 3.0,
   },
   defaultWeight: 1.0,
 };

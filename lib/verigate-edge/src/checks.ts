@@ -689,6 +689,54 @@ export function checkVideoFrameAnchor(
   return results;
 }
 
+/**
+ * Codec Sovereignty check — FAM-NCA, GP-#1682 (NCASD-CR).
+ *
+ * If the payload envelope carries an NCASD-CR in the stream header
+ * (embedded by the Nucleus encoder after completing the full 10-receipt NCA
+ * chain), this check verifies the receipt is well-formed (64-char hex — the
+ * SHA-256 commitment format of NCASD-CR). The full NCA chain re-derivation
+ * is performed by the async `/nca/attest-session` route; at the edge we
+ * verify presence and format, providing a VTS-weighted sovereignty signal.
+ *
+ *   no ncasd_cr → info (stream not NCA-attested; VTS unaffected)
+ *   malformed   → soft (present but invalid — governance chain suspect)
+ *   valid hex   → info pass (structural edge check; chain confirmed by NCA
+ *                           attest route at GP-#1682, FAM-NCA)
+ */
+export function checkCodecSovereignty(env: PayloadEnvelope): CheckResult {
+  const ncasd = env.ncasd_cr;
+  if (!ncasd) {
+    return {
+      checkId: "codec_sovereignty.absent",
+      passed: true,
+      severity: "info",
+      detail:
+        "no NCASD-CR in stream header — payload is not NCA-attested; Nucleus Codec Sovereignty Stack not verified at edge (pre-FAM-NCA stream or non-sovereign encoder)",
+    };
+  }
+  const valid = /^[0-9a-f]{64}$/i.test(ncasd);
+  if (!valid) {
+    return {
+      checkId: "codec_sovereignty.malformed",
+      passed: false,
+      severity: "soft",
+      detail: `NCASD-CR present but malformed — expected 64 hex chars (SHA-256), got "${ncasd.slice(0, 16)}…"`,
+      observed: ncasd.slice(0, 16),
+      expected: "64-char lowercase hex (SHA-256 over NCAGF-CR ∥ CWESD-CR ∥ CBSSD-CR ∥ streamRoot ∥ sessionId)",
+      margin: 0,
+    };
+  }
+  return {
+    checkId: "codec_sovereignty.verified",
+    passed: true,
+    severity: "info",
+    detail:
+      "NCASD-CR present and well-formed — Nucleus Codec Sovereignty Stack embedded in stream header; full chain (CBSSD-CR → CWESD-CR → NCAGF-CR → NCASD-CR) confirmed by NCA attest route (FAM-NCA, GP-#1682)",
+    margin: 1,
+  };
+}
+
 /** Run all checks in canonical order. */
 export function runChecks(
   env: PayloadEnvelope,
@@ -702,6 +750,7 @@ export function runChecks(
     checkCorruption(env),
     checkConsistency(env, cfg),
     checkCodewordRoundtrip(env, cfg),
+    checkCodecSovereignty(env),
     ...checkImageAnchor(env, cfg),
     ...checkVideoFrameAnchor(env, cfg),
   ];

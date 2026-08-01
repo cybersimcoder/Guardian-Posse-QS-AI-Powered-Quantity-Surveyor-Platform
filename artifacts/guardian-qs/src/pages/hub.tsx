@@ -1793,8 +1793,8 @@ export default function Hub() {
           <motion.div {...reveal} className="max-w-5xl mx-auto mb-16 px-2">
             <div className="text-center mb-6">
               <p className="text-[10px] font-mono uppercase tracking-widest text-amber-400/50 mb-1">GP Codec Sovereignty Stack — complete</p>
-              <h3 className="text-lg font-bold text-slate-300">Raw corpus → codebook (CBS) → encrypted codewords (CWE) → attested session (NCA) → Sovereign Stream</h3>
-              <p className="text-xs text-slate-600 mt-1">Every arrow is a GP receipt. Zero trust. Zero external dependency. Unduplicatable.</p>
+              <h3 className="text-lg font-bold text-slate-300">Raw corpus → codebook (CBS) → encrypted codewords (CWE) → attested session (NCA) → VeriGate edge → Sovereign Stream</h3>
+              <p className="text-xs text-slate-600 mt-1">Every arrow is a GP receipt. NCASD-CR is verified by VeriGate edge as a <code className="font-mono text-cyan-400/70">codec_sovereignty</code> check before the stream is trusted. Zero external dependency.</p>
             </div>
             <div className="overflow-x-auto pb-2">
               <div className="flex items-center gap-1 min-w-max mx-auto text-[10px] font-mono">
@@ -1821,6 +1821,7 @@ export default function Hub() {
                   { label: "NCAVR",         color: "#0e7490", gp: "#1677" },
                   { label: "NCAEO",         color: "#155e75", gp: "#1674" },
                   { label: "NCASD\n◀ stack", color: "#67e8f9", gp: "#1682", bold: true },
+                  { label: "VeriGate\nedge #7", color: "#00e5ff", gp: "codec_sov", bold: true },
                   { label: "Sovereign\nStream", color: "#22c55e", gp: "", bold: true },
                 ].map((step, i, arr) => (
                   <div key={step.label} className="flex items-center gap-1">
@@ -1841,6 +1842,7 @@ export default function Hub() {
               <a href="/codebook-sovereignty" className="text-[10px] font-mono text-amber-400/70 hover:text-amber-400 transition-colors">→ FAM-CBS (CBSDI–CBSSD)</a>
               <a href="/codeword-encryption" className="text-[10px] font-mono text-violet-400/70 hover:text-violet-400 transition-colors">→ FAM-CWE (CWEGK–CWESD)</a>
               <a href="/nucleus-codec-attestation" className="text-[10px] font-mono text-cyan-400/70 hover:text-cyan-400 transition-colors">→ FAM-NCA (NCAEI–NCASD)</a>
+              <a href="/guardianposse-grid/" className="text-[10px] font-mono text-[#00e5ff]/70 hover:text-[#00e5ff] transition-colors">→ VeriGate edge (codec_sovereignty check #7)</a>
             </div>
           </motion.div>
 

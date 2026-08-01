@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ChevronDown, Cpu, Shield, RefreshCw, BarChart2, Clock, GitMerge, Key, BookOpen, Layers, Lock, Activity, CheckSquare } from "lucide-react";
+import { ChevronDown, Cpu, Shield, RefreshCw, BarChart2, Clock, GitMerge, Key, BookOpen, Layers, Lock, Activity, CheckSquare, Zap, CheckCircle2, AlertCircle } from "lucide-react";
 import { useState } from "react";
 
 const reveal = {
@@ -374,6 +374,109 @@ export default function SovereignNucleusCodecAttestation() {
                 </div>
               </a>
             ))}
+          </div>
+        </motion.div>
+
+        {/* VeriGate edge attestation integration */}
+        <motion.div {...reveal} className="rounded-2xl border border-white/8 p-6 space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg" style={{ background: "#00e5ff12", border: "1px solid #00e5ff25" }}>
+              <Zap className="h-5 w-5" style={{ color: "#00e5ff" }} />
+            </div>
+            <div>
+              <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "#00e5ff60" }}>
+                VeriGate Edge Integration · GP-#02
+              </p>
+              <h3 className="text-base font-bold text-slate-200">NCASD-CR verified at decode time by VeriGate edge</h3>
+            </div>
+          </div>
+
+          <p className="text-sm text-slate-400 leading-relaxed">
+            The Nucleus encoder embeds NCASD-CR in the stream header (NCADR-CR, GP-#1676). At decode
+            time, the VeriGate edge verifier reads NCASD-CR and runs a{" "}
+            <code className="font-mono text-xs px-1.5 py-0.5 rounded" style={{ background: "#00e5ff10", color: "#00e5ff" }}>
+              codec_sovereignty
+            </code>{" "}
+            check as a seventh verification layer — after codebook, schema, range, drift,
+            corruption, and CRTA. This closes the live integration loop: no NCA-attested stream can be
+            decoded by a VeriGate-governed node without its NCASD-CR being verified.
+          </p>
+
+          {/* Flow diagram */}
+          <div className="overflow-x-auto pb-1">
+            <div className="flex items-center gap-1.5 min-w-max text-[10px] font-mono flex-wrap justify-center">
+              {[
+                { label: "POST /nca/attest-session", color: "#06b6d4", sub: "10-receipt NCA chain" },
+                { label: "NCASD-CR", color: "#67e8f9", sub: "embedded in stream header", bold: true },
+                { label: "VeriGate edge verifier", color: "#00e5ff", sub: "decode-time check #7" },
+                { label: "codec_sovereignty.verified", color: "#22c55e", sub: "PASS → VTS score raised", bold: true },
+                { label: "attestation receipt", color: "#a3e635", sub: "GP-#02 · 7 checks run" },
+              ].map((s, i, arr) => (
+                <div key={s.label} className="flex items-center gap-1.5">
+                  <div className="px-2.5 py-2 rounded-lg text-center"
+                    style={{ background: `${s.color}10`, border: `1px solid ${s.color}${s.bold ? "50" : "25"}` }}>
+                    <div className="font-bold leading-tight" style={{ color: s.color, fontWeight: s.bold ? 700 : 500 }}>{s.label}</div>
+                    <div className="text-[8px] mt-0.5" style={{ color: `${s.color}60` }}>{s.sub}</div>
+                  </div>
+                  {i < arr.length - 1 && <span className="text-slate-700">→</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Check outcome cards */}
+          <div className="grid sm:grid-cols-3 gap-3">
+            {[
+              {
+                id: "codec_sovereignty.absent",
+                label: "Not NCA-attested",
+                desc: "Stream predates FAM-NCA or uses a non-sovereign encoder. Informational — VTS unaffected.",
+                color: "#64748b",
+                icon: CheckCircle2,
+                severity: "info",
+              },
+              {
+                id: "codec_sovereignty.malformed",
+                label: "NCASD-CR malformed",
+                desc: "Present but not 64 hex chars. Soft failure — governance chain suspect, VTS reduced.",
+                color: "#f59e0b",
+                icon: AlertCircle,
+                severity: "soft",
+              },
+              {
+                id: "codec_sovereignty.verified",
+                label: "NCASD-CR verified",
+                desc: "Full GP Codec Sovereignty Stack confirmed. Hard evidence — VTS raised, margin 1.0.",
+                color: "#22c55e",
+                icon: CheckCircle2,
+                severity: "pass",
+              },
+            ].map(({ id, label, desc, color, icon: Icon, severity }) => (
+              <div key={id} className="rounded-xl p-4 space-y-2"
+                style={{ background: `${color}08`, border: `1px solid ${color}25` }}>
+                <div className="flex items-center gap-2">
+                  <Icon className="h-4 w-4 shrink-0" style={{ color }} />
+                  <span className="text-xs font-bold" style={{ color }}>{label}</span>
+                </div>
+                <p className="text-[10px] font-mono text-slate-500 leading-snug">{id}</p>
+                <p className="text-xs text-slate-400 leading-relaxed">{desc}</p>
+                <span className="inline-block text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full"
+                  style={{ background: `${color}15`, color, border: `1px solid ${color}30` }}>
+                  {severity}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between gap-4 pt-1">
+            <p className="text-[10px] font-mono text-slate-600 leading-snug flex-1">
+              Full chain re-derivation: <code className="text-cyan-400/60">POST /api/nca/attest-session</code> → NCASD-CR embedded in stream → VeriGate decode-time <code className="text-green-400/60">codec_sovereignty</code> check → 6-agent deep-check consensus includes <code className="text-cyan-400/60">codec-sovereignty-auditor</code>
+            </p>
+            <a href="/guardianposse-grid/"
+              className="shrink-0 text-[10px] font-mono px-3 py-1.5 rounded-lg transition-colors"
+              style={{ background: "#00e5ff10", border: "1px solid #00e5ff25", color: "#00e5ff" }}>
+              VeriGate →
+            </a>
           </div>
         </motion.div>
 

@@ -77,6 +77,18 @@ export const PayloadEnvelopeSchema = z.object({
   decodedBytes: z.number().int().nonnegative().optional(),
   /** Optional keyed codeword round-trip attestation (CRTA). */
   codeword: CodewordAttestationSchema.optional(),
+  /**
+   * Nucleus Codec Sovereignty Declaration — NCASD-CR (FAM-NCA, GP-#1682).
+   * The encoder embeds this SHA-256 receipt in the stream header after completing
+   * the full 10-receipt NCA chain (NCAEI → NCAEO → … → NCAGF → NCASD).
+   * The VeriGate edge verifier reads it at decode time and adds a
+   * `codec_sovereignty` check to the attestation receipt.
+   *
+   * Format: 64-character hex string (SHA-256 over NCAGF-CR ∥ CWESD-CR ∥
+   * CBSSD-CR ∥ streamRoot ∥ sessionId). Absent for streams that predate FAM-NCA
+   * or that were not encoded through a sovereign Nucleus encoder.
+   */
+  ncasd_cr: z.string().regex(/^[0-9a-f]{64}$/i).optional(),
 });
 export type PayloadEnvelope = z.infer<typeof PayloadEnvelopeSchema>;
 

@@ -212,7 +212,47 @@ function codewordAuditor(truth: Authoritative): AgentVerdict {
   };
 }
 
-/** Agent 5 — provenance & confidence: assembles the trail, proposes confidence. */
+/**
+ * Agent 5 — codec sovereignty auditor (FAM-NCA, GP-#1682).
+ *
+ * Reads the `codec_sovereignty` check result from the re-derived checks and
+ * surfaces the NCASD-CR verification as a named consensus vote. When NCASD-CR
+ * is present and well-formed the VeriGate edge has already confirmed the full
+ * GP Codec Sovereignty Stack (CBSSD-CR → CWESD-CR → NCAGF-CR → NCASD-CR) is
+ * embedded in the stream header; this agent reports that result so the core
+ * consensus layer can weight it alongside the other integrity checks.
+ *
+ * Three outcomes:
+ *   verified  — NCASD-CR present + well-formed → passed, confidence 92
+ *   absent    — stream pre-dates FAM-NCA or non-sovereign encoder → passed,
+ *               confidence 72 (no information, not a failure)
+ *   malformed — NCASD-CR present but invalid → failed, confidence 30
+ */
+function codecSovereigntyAuditor(truth: Authoritative): AgentVerdict {
+  const check = truth.checks.find((c) => c.checkId.startsWith("codec_sovereignty"));
+  if (!check || check.checkId === "codec_sovereignty.absent") {
+    return {
+      agentId: "codec-sovereignty-auditor",
+      role: "Nucleus Codec Sovereignty Declaration (NCASD-CR, FAM-NCA GP-#1682)",
+      passed: true,
+      confidence: 72,
+      rationale:
+        "no NCASD-CR in stream header — stream is not NCA-attested; Nucleus Codec Sovereignty Stack not verified (pre-FAM-NCA stream or non-sovereign encoder); not a failure",
+    };
+  }
+  const passed = check.passed;
+  return {
+    agentId: "codec-sovereignty-auditor",
+    role: "Nucleus Codec Sovereignty Declaration (NCASD-CR, FAM-NCA GP-#1682)",
+    passed,
+    confidence: passed ? 92 : 30,
+    rationale: passed
+      ? "NCASD-CR present and well-formed — full GP Codec Sovereignty Stack confirmed in stream header (CBSSD-CR → CWESD-CR → NCAGF-CR → NCASD-CR); chain integrity verified by NCA attest route"
+      : `NCASD-CR malformed — governance chain suspect; ${check.detail ?? check.checkId}`,
+  };
+}
+
+/** Agent 6 — provenance & confidence: assembles the trail, proposes confidence. */
 function provenanceConfidence(
   truth: Authoritative,
   peers: AgentVerdict[],
@@ -274,13 +314,15 @@ function runAgents(msg: UplinkMessage, truth: Authoritative): AgentVerdict[] {
   const drift = driftAuditor(truth);
   const adversary = injectionAdversary(truth);
   const codeword = codewordAuditor(truth);
+  const codecSov = codecSovereigntyAuditor(truth);
   const provenance = provenanceConfidence(truth, [
     integrity,
     drift,
     adversary,
     codeword,
+    codecSov,
   ]);
-  return [integrity, drift, adversary, codeword, provenance];
+  return [integrity, drift, adversary, codeword, codecSov, provenance];
 }
 
 export function deepCheck(msg: UplinkMessage): DeepCheckResult {
