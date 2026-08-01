@@ -305,6 +305,35 @@ export default function Primitives() {
           </div>
         </div>
       </section>
+
+      {/* ── GP receipt chain cross-links ── */}
+      <section className="py-12 px-6 border-t border-border/40">
+        <div className="max-w-5xl mx-auto">
+          <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-6 text-center">
+            These primitives power Guardian Posse receipt chains
+          </p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { href: "/guardian-qs/", label: "Guardian QS Hub", badge: "GP-#1–#1642", desc: "Full suite of 160+ receipt chains built on CRTA-CR, MIA-CR, IAR-CR, and ACL-CR.", color: "hsl(43 74% 56%)" },
+              { href: "/guardian-qs/verigate-squared", label: "VeriGate² Dual Gate", badge: "VG2SD-CR", desc: "Gate A structural + Gate B semantic verification running on sovereign site output.", color: "#8b5cf6" },
+              { href: "/guardian-qs/sovereign-platform-network", label: "Sovereign Platform Network", badge: "SPNSD-CR", desc: "Mesh routing where every node announcement and heartbeat carries a GP receipt.", color: "#10b981" },
+              { href: "/guardian-qs/arc-certification", label: "ARCS Certification", badge: "ARCSD-CR", desc: "Automated Rapid Certification Suite — Pi-mesh cert built on these primitives.", color: "#06b6d4" },
+            ].map((link) => (
+              <a
+                key={link.badge}
+                href={link.href}
+                className="flex flex-col gap-2 p-4 rounded-xl border hover:bg-muted/20 transition-all group"
+                style={{ borderColor: `${link.color}25` }}
+              >
+                <span className="text-[10px] font-mono font-bold" style={{ color: link.color }}>{link.badge}</span>
+                <p className="text-sm font-semibold group-hover:text-foreground transition-colors">{link.label}</p>
+                <p className="text-[11px] text-muted-foreground leading-relaxed flex-1">{link.desc}</p>
+                <span className="text-[10px] font-mono" style={{ color: `${link.color}70` }}>→ View chain</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

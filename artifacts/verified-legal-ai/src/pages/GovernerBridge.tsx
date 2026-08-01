@@ -365,6 +365,52 @@ export default function GovernerBridge() {
           </div>
         </section>
 
+      {/* ── GP Innovation Suite cross-links ──────────────────────────────── */}
+      <section className="py-12 px-6 border-t border-white/8">
+        <div className="max-w-4xl mx-auto">
+          <p className="text-[10px] font-mono uppercase tracking-widest text-white/30 mb-5 text-center">
+            Related GP innovations · guardian-qs
+          </p>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {[
+              {
+                href: "/guardian-qs/verigate-sovereign-bridge",
+                badge: "VGSSD-CR",
+                label: "VeriGate Sovereign Bridge",
+                desc: "Gate A (7-layer) + Gate B (6-layer) run on sovereign site output — same verification math as legal governance.",
+                color: "#22c55e",
+              },
+              {
+                href: "/guardian-qs/secure-law-infrastructure",
+                badge: "SLNB-CR → SLISD-CR",
+                label: "Secure Law Infrastructure",
+                desc: "FAM-SLI: Nucleus + PCM^RTOS on the full legal data path — 8 inventions, GP-#1280–#1287.",
+                color: "#8b5cf6",
+              },
+              {
+                href: "/guardian-qs/",
+                badge: "GP-#1–#1642",
+                label: "Guardian QS — Full Innovation Suite",
+                desc: "160+ GP receipt chains across legal, medical, nuclear, grid, and federal compliance.",
+                color: "#f59e0b",
+              },
+            ].map((link) => (
+              <a
+                key={link.badge}
+                href={link.href}
+                className="flex flex-col gap-2 p-4 rounded-xl border hover:opacity-90 transition-all group"
+                style={{ borderColor: `${link.color}20`, background: `${link.color}05` }}
+              >
+                <span className="text-[10px] font-mono" style={{ color: link.color }}>{link.badge}</span>
+                <p className="text-sm font-semibold text-white/80 group-hover:text-white transition-colors">{link.label}</p>
+                <p className="text-[11px] text-white/35 leading-relaxed flex-1">{link.desc}</p>
+                <span className="text-[10px] font-mono" style={{ color: `${link.color}60` }}>→ View innovation</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
       </main>
       <Footer />
     </div>

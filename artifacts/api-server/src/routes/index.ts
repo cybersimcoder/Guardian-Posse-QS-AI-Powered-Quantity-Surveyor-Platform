@@ -662,6 +662,8 @@ router.use(vgsRouter);
 // across the full OSI stack with IDMZ for home network cybersecurity governance.
 import hnsRouter from "./hns.js";
 router.use(hnsRouter);
+import spnRouter from "./spn.js";
+router.use("/spn", spnRouter);
 
 router.use(protectedRouter);
 

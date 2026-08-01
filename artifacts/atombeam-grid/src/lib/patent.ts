@@ -19284,3 +19284,188 @@ export const PATENT_1631: PatentStatus = { stage: "submitted" };
  */
 export const PATENT_1632: PatentStatus = { stage: "submitted" };
 // Next free: GP-#1633
+
+// ── FAM-SPN — Sovereign Platform Network (GP-#1633–#1642) ───────────────────
+// Filed 2026-08-01 | Guardian Posse IP
+
+/**
+ * PATENT_1633 — SPNDI-CR: Sovereign Platform Discovery Inventory Receipt
+ *
+ * A signed site inventory receipt that enables mesh enrollment.
+ * Every sovereign site issues SPNDI-CR before joining the SPN mesh:
+ * binding supported GP receipt types, mesh public key, and connectivity
+ * endpoint. SPNDI-CR is the enrollment handshake root — no routed receipts
+ * are accepted without a valid SPNDI-CR on record.
+ *
+ * Claims: SPNDI.1 Domain inventory binding: sha256(receipts ∥ meshPubKey ∥ endpoint);
+ * SPNDI.2 Enrollment epoch: monotonic counter prevents replay;
+ * SPNDI.3 Zero-knowledge domain proof: proves receipt capability without
+ * disclosing private chain state.
+ *
+ * Standards: NIST SP 800-207 (Zero Trust Architecture) · RFC 8555 (ACME) ·
+ *            CMMC L2 IA.3.083.
+ */
+export const PATENT_1633: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1634 — SPNMR-CR: Mesh Registration Receipt
+ *
+ * The mesh coordinator's cryptographic acknowledgment that a site is now a
+ * registered node. SPNMR-CR binds meshNodeId, the site's SPNDI-CR hash, and
+ * the coordinator's HMAC co-signature. Sites without SPNMR-CR have their
+ * routing table entries rejected by all other nodes.
+ *
+ * Claims: SPNMR.1 Coordinator co-signature: HMAC-SHA256(coordKey, SPNDI-CR ∥ nodeId ∥ ts);
+ * SPNMR.2 Sequential node index: uint64 mesh position;
+ * SPNMR.3 Revocation hook: invalidating SPNMR-CR purges all dependent routes.
+ *
+ * Standards: RFC 5280 (X.509 Certificate Profile) · NIST SP 800-57 ·
+ *            FedRAMP IA-3.
+ */
+export const PATENT_1634: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1635 — SPNPR-CR: Peer Route Receipt
+ *
+ * Each edge in the SPN routing table is a SPNPR-CR: binding source node,
+ * destination node, route metric (hop count + latency attestation), and
+ * expiry epoch. Unsigned or stale SPNPR-CR causes automatic route
+ * invalidation, preventing unauthorized re-routing.
+ *
+ * Claims: SPNPR.1 Route binding: sha256(src ∥ dst ∥ metric ∥ epoch);
+ * SPNPR.2 Freshness gate: epoch within ±3 heartbeat intervals;
+ * SPNPR.3 Metric attestation: latency claim signed by intermediate relay.
+ *
+ * Standards: RFC 4271 (BGP-4) · NIST SP 800-189 · NERC CIP-005-6 R2.
+ */
+export const PATENT_1635: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1636 — SPNCW-CR: Cross-Chain Codeword Routing Receipt
+ *
+ * The bridge between the VGS codeword lattice (Ω₁–Ω₄) and the SPN routing
+ * layer. SPNCW-CR binds a VGS codeword to a mesh destination node, enabling
+ * receipt-type-based routing: a site publishing VGSSD-CR receipts is
+ * discoverable via its codeword without knowing the physical endpoint.
+ * SPNCW-CR includes VGSSD-CR as parent_receipt.
+ *
+ * Claims: SPNCW.1 Codeword-to-node binding: sha256(codeword ∥ nodeId ∥ ts);
+ * SPNCW.2 Multi-codeword: up to 64 codewords per node;
+ * SPNCW.3 VGS dependency: VGSSD-CR as parent_receipt.
+ *
+ * Standards: Named Data Networking (NDN) architecture · RFC 8792 ·
+ *            CMMC L2 SC.3.177.
+ */
+export const PATENT_1636: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1637 — SPNHB-CR: Liveness Heartbeat Receipt
+ *
+ * Every 60 seconds each mesh node issues SPNHB-CR: a signed liveness
+ * attestation with proof-of-work nonce. ACTIVE → DEGRADED (3 misses) →
+ * REVOKED (5 misses) with automatic route invalidation. Recovery requires
+ * re-enrollment via SPNDI-CR, preventing ghost nodes from holding stale
+ * routing entries indefinitely.
+ *
+ * Claims: SPNHB.1 Liveness PoW: sha256(nodeId ∥ epoch ∥ nonce) with leading-zero;
+ * SPNHB.2 Degradation ladder: ACTIVE→DEGRADED→REVOKED at 3/5 miss threshold;
+ * SPNHB.3 Recovery: re-enrollment via SPNDI-CR after REVOKED.
+ *
+ * Standards: RFC 3261 (SIP OPTIONS keepalive) · NIST SP 800-53 SC-5 ·
+ *            FedRAMP AU-12.
+ */
+export const PATENT_1637: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1638 — SPNRC-CR: Route Certificate Receipt
+ *
+ * Path-validation proof for multi-hop routes. For a receipt travelling
+ * A→B→C, SPNRC-CR binds the ordered list of SPNPR-CR hashes, hop count,
+ * and path integrity hash (max 7 hops). The destination verifies SPNRC-CR
+ * before accepting routed receipts — a tampered intermediate hop invalidates
+ * the certificate.
+ *
+ * Claims: SPNRC.1 Path binding: sha256(SPNPR-CR[0] ∥ ... ∥ SPNPR-CR[n]);
+ * SPNRC.2 Hop ceiling: 7 hops maximum (analogous to BGP TTL);
+ * SPNRC.3 Source attestation: originating site's SPNMR-CR in certificate root.
+ *
+ * Standards: RFC 4272 (BGP Security Vulnerabilities) · NIST SP 800-57 Part 3 ·
+ *            NERC CIP-007-6 R4.
+ */
+export const PATENT_1638: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1639 — SPNFC-CR: Federated Chain Receipt
+ *
+ * Cross-organization mesh federation without disclosing private chain state.
+ * Each org's mesh coordinator co-signs SPNFC-CR with respective coordKeys.
+ * The federated receipt is valid at both boundary nodes but conceals internal
+ * topology by hashing node IDs before federation. Federated receipts cannot
+ * propagate more than one org-hop (scope boundary enforcement).
+ *
+ * Claims: SPNFC.1 Dual co-signature: HMAC(coordKeyA, payload) ∥ HMAC(coordKeyB, payload);
+ * SPNFC.2 Topology concealment: internal nodeIds hashed before federation;
+ * SPNFC.3 Scope boundary: one org-hop propagation limit.
+ *
+ * Standards: NIST SP 800-207 §4 (Multi-Cloud Zero Trust) · CMMC L2 AC.2.006 ·
+ *            FedRAMP CA-3 (Interconnection Agreements).
+ */
+export const PATENT_1639: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1640 — SPNRL-CR: Receipt Relay Receipt
+ *
+ * When a GP receipt (VGSSD-CR, ARCS-CR, CMMC evidence, etc.) is forwarded
+ * across the SPN mesh, SPNRL-CR wraps it: binding the inner receipt's hash,
+ * relay path's SPNRC-CR, and freshness assertion. The destination verifies
+ * the relay wrapper independently — a valid SPNRL-CR proves authenticated
+ * path delivery. SPNRL-CR invalid does not invalidate the inner receipt.
+ *
+ * Claims: SPNRL.1 Relay wrapper: sha256(innerReceiptHash ∥ SPNRC-CR ∥ epoch);
+ * SPNRL.2 Freshness bound: relay within 5× heartbeat interval;
+ * SPNRL.3 Integrity separation: relay wrapper independent of inner receipt.
+ *
+ * Standards: RFC 5652 (Cryptographic Message Syntax) · NIST SP 800-177 ·
+ *            FedRAMP SI-8.
+ */
+export const PATENT_1640: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1641 — SPNGF-CR: Sovereign Platform Fusion Receipt
+ *
+ * The fusion receipt for the entire SPN state: HMAC(K_spn, heads) where
+ * K_spn = HMAC-SHA256(SPNDI-CR, meshId ∥ ts) and heads = seven invention
+ * receipts concatenated. A platform-wide governance audit can verify all
+ * seven invention heads from a single SPNGF-CR without reading individual
+ * records. Key derivation embeds SPNDI-CR — the fusion key is
+ * discovery-bound.
+ *
+ * Claims: SPNGF.1 Seven-head fusion: HMAC(K_spn, concat(SPNMR∥SPNPR∥SPNCW∥SPNHB∥SPNRC∥SPNFC∥SPNRL));
+ * SPNGF.2 Key derivation: K_spn = HMAC(SPNDI-CR, meshId ∥ ts);
+ * SPNGF.3 Audit surface: single attestation primitive for SPN platform audits.
+ *
+ * Standards: NIST SP 800-108 (Key Derivation) · RFC 2104 (HMAC) ·
+ *            CMMC L2 AU.2.042.
+ */
+export const PATENT_1641: PatentStatus = { stage: "submitted" };
+
+/**
+ * PATENT_1642 — SPNSD-CR: Sovereign Platform Network Declaration
+ *
+ * Terminal receipt of FAM-SPN. Computed as:
+ * SHA-256(SPNGF-CR ∥ VGSSD-CR ∥ meshRoot ∥ siteCount)
+ *
+ * The inclusion of VGSSD-CR is the architectural anchor: the platform network
+ * cannot be declared without the VGS bridge — all four inner-chain codewords
+ * (Ω₁–Ω₄) are transitively embedded in the network declaration. This is the
+ * "meta-meta-chain" property: SPN embeds VGS which embeds VTG × VG2 × VSF × SCO.
+ *
+ * Claims: SPNSD.1 VGS dependency: SHA-256(SPNGF-CR ∥ VGSSD-CR ∥ meshRoot ∥ siteCount);
+ * SPNSD.2 Transitive codeword binding: Ω₁–Ω₄ embedded via VGSSD-CR;
+ * SPNSD.3 ATO evidence: standalone compliance primitive for FedRAMP and CMMC mesh audits.
+ *
+ * Standards: NIST SP 800-207 (Zero Trust) · FedRAMP SA-9 · CMMC L2 SC.3.177 ·
+ *            NERC CIP-005-6.
+ */
+export const PATENT_1642: PatentStatus = { stage: "submitted" };
+// Next free: GP-#1643

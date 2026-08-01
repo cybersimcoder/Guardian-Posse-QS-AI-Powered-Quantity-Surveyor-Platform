@@ -124,7 +124,18 @@ router.get("/sco/agreement-ack", requireAuth, async (req: Request, res: Response
   try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     if (!email) { res.json({ ok: true, hasAck: false }); return; }
-    const acked = await hasActiveAck(norm);
+    const acked = await hasActiveAck(email);
+    res.json({ ok: true, hasAck: acked });
+  } catch (e) {
+    console.error("[sco] agreement-ack GET:", e);
+    res.status(500).json({ ok: false, error: "Internal error" });
+  }
+});
+
+// ── POST /sco/agreement-ack ───────────────────────────────────────────────────
+// Partner acknowledges the Software Agreement; issues SCOAG-CR receipt.
+router.post("/sco/agreement-ack", requireAuth, async (req: Request, res: Response) => {
+  try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     if (!email) { res.status(400).json({ ok: false, error: "Auth required" }); return; }
 
@@ -497,7 +508,3 @@ router.get("/wlg/change-order-status", requireAuth, async (req: Request, res: Re
 });
 
 export default router;
-
-    const scocoCrHash = createHash("sha256")
-      .update(`SCOCO-CR|${coNumber}|${norm}|${(deploymentId ?? "").trim()}|${type}|${Date.now()}`)
-      .digest("hex");

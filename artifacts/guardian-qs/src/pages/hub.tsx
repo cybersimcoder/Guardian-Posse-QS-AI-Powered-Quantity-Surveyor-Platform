@@ -1658,9 +1658,53 @@ export default function Hub() {
             receipt — Pi NEON or H100 tensor core — and VSFGF-CR fuses it all into one auditable anchor.
           </motion.p>
 
-          <motion.p {...reveal} className="text-center text-[11px] font-mono text-violet-400/60 mb-16">
+          <motion.p {...reveal} className="text-center text-[11px] font-mono text-violet-400/60 mb-8">
             VSFSM · VSFCR · VSFWL · VSFRM · VSFBP · VSFMV · VSFUL · VSFOC · VSFGF · VSFSD-CR
           </motion.p>
+
+          {/* ── VGS + SPN chain progression callout ── */}
+          <motion.div {...reveal} className="max-w-4xl mx-auto mb-16">
+            <div className="rounded-2xl border border-white/8 overflow-hidden">
+              <div className="grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-white/8">
+                <a href="/guardian-qs/verigate-sovereign-bridge"
+                  className="flex items-start gap-4 p-5 hover:bg-white/3 transition-colors group">
+                  <div className="p-2.5 rounded-xl shrink-0" style={{ background: "#22c55e10", border: "1px solid #22c55e25" }}>
+                    <GitMerge className="h-5 w-5" style={{ color: "#22c55e" }} />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: "#22c55e60" }}>
+                      FAM-VGS · VGSSD-CR
+                    </p>
+                    <p className="text-sm font-bold text-slate-200 group-hover:text-white transition-colors mb-1">
+                      VeriGate Sovereign Bridge
+                    </p>
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      Four chains. One codeword lattice. Ω₁–Ω₄ bind VTG × VG2 × VSF × SCO into a
+                      blockchain-on-blockchain meta-chain — the bridge every sovereign site runs.
+                    </p>
+                  </div>
+                </a>
+                <a href="/guardian-qs/sovereign-platform-network"
+                  className="flex items-start gap-4 p-5 hover:bg-white/3 transition-colors group">
+                  <div className="p-2.5 rounded-xl shrink-0" style={{ background: "#10b98110", border: "1px solid #10b98125" }}>
+                    <Network className="h-5 w-5" style={{ color: "#10b981" }} />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: "#10b98160" }}>
+                      FAM-SPN · SPNSD-CR
+                    </p>
+                    <p className="text-sm font-bold text-slate-200 group-hover:text-white transition-colors mb-1">
+                      Sovereign Platform Network
+                    </p>
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      The mesh layer above VGS. Sites discover, route receipts, and federate across orgs —
+                      every routing edge is a GP receipt. SPNSD-CR embeds VGSSD-CR.
+                    </p>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </motion.div>
 
           {/* ══ 6 SITE PROFILE CARDS ══ */}
           <motion.div {...reveal} className="mb-4">
@@ -4281,6 +4325,58 @@ export default function Hub() {
         <div className="grid md:grid-cols-2 gap-8">
           {GP_PLATFORMS.map((p, i) => <ProductCard key={p.title} p={p} i={i} />)}
         </div>
+      </section>
+
+      {/* ── Sovereign Platform Network — backbone section ── */}
+      <section className="border-t border-border/50 mx-auto max-w-7xl px-6 py-20">
+        <motion.div {...reveal} className="grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] mb-3" style={{ color: "#10b98160" }}>
+              FAM-SPN · GP-#1633–#1642 · Network backbone
+            </div>
+            <h2 className="text-2xl md:text-4xl font-display font-bold mb-4">
+              Every site on one{" "}
+              <span style={{ background: "linear-gradient(135deg, #22c55e, #10b981)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
+                sovereign mesh.
+              </span>
+            </h2>
+            <p className="text-slate-400 leading-relaxed mb-6">
+              The Sovereign Platform Network is the routing layer that connects every GP-governed site.
+              Discovery, liveness, peer routing, cross-org federation — each event is a GP receipt.
+              <strong className="text-slate-200"> SPNSD-CR embeds VGSSD-CR</strong>: the platform network
+              cannot be declared without the codeword bridge, transitively binding Ω₁–Ω₄ into every
+              mesh declaration.
+            </p>
+            <div className="flex flex-wrap gap-2 mb-6">
+              {["SPNDI-CR", "SPNMR-CR", "SPNPR-CR", "SPNCW-CR", "SPNHB-CR", "SPNRC-CR", "SPNFC-CR", "SPNRL-CR"].map(r => (
+                <span key={r} className="text-[10px] font-mono px-2 py-0.5 rounded border" style={{ borderColor: "#10b98130", color: "#10b98180" }}>{r}</span>
+              ))}
+            </div>
+            <a href="/guardian-qs/sovereign-platform-network"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border text-sm font-semibold transition-all hover:opacity-90"
+              style={{ borderColor: "#10b98140", color: "#10b981", background: "#10b98108", boxShadow: "0 0 16px rgba(16,185,129,0.12)" }}>
+              <Network className="h-4 w-4" />
+              Explore FAM-SPN · SPNSD-CR
+            </a>
+          </div>
+          <div className="space-y-3">
+            {[
+              { label: "Discovery", receipt: "SPNDI-CR", desc: "Sites register domain + mesh public key" },
+              { label: "Routing", receipt: "SPNPR-CR", desc: "Authenticated per-edge routing table entries" },
+              { label: "Codeword index", receipt: "SPNCW-CR", desc: "VGS Ω-codewords mapped to mesh nodes" },
+              { label: "Federation", receipt: "SPNFC-CR", desc: "Cross-org mesh without topology disclosure" },
+              { label: "Declaration", receipt: "SPNSD-CR", desc: "Terminal: embeds VGSSD-CR transitively" },
+            ].map((row, i) => (
+              <div key={row.receipt} className="flex items-center gap-3 p-3 rounded-lg border border-white/5 bg-white/2">
+                <div className="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style={{ background: "#10b98115" }}>
+                  <span className="text-[9px] font-bold" style={{ color: "#10b981" }}>{i + 1}</span>
+                </div>
+                <span className="text-[10px] font-mono w-24 shrink-0" style={{ color: "#10b981" }}>{row.receipt}</span>
+                <span className="text-xs text-slate-400 flex-1">{row.desc}</span>
+              </div>
+            ))}
+          </div>
+        </motion.div>
       </section>
 
       {/* ── Book a call — branded ── */}
