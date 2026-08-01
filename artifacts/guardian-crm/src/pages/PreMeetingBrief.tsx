@@ -5,7 +5,8 @@ import { Link } from "wouter";
 import {
   Loader2, Zap, Shield, AlertTriangle, CheckCircle2,
   ChevronRight, Users, MessageSquare, ExternalLink, Lock,
-  Building2, Target, TrendingUp, FileText,
+  Building2, Target, TrendingUp, FileText, Mail, Globe,
+  BarChart3, ChevronDown, ChevronUp, Database,
 } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -38,9 +39,44 @@ interface CrmplReceipt {
   description: string;
 }
 
+interface HunterEmail {
+  firstName?: string;
+  lastName?: string;
+  position?: string;
+  email?: string;
+  confidence?: number;
+  linkedinUrl?: string | null;
+}
+
+interface HunterDomain {
+  organization?: string | null;
+  pattern?: string | null;
+  total?: number | null;
+  department?: Record<string, number> | null;
+  emails?: HunterEmail[];
+}
+
+interface HunterVerify {
+  result?: string | null;
+  score?: number | null;
+  mxRecords?: boolean | null;
+  smtpCheck?: boolean | null;
+  acceptAll?: boolean | null;
+  disposable?: boolean | null;
+  webmail?: boolean | null;
+}
+
+interface HunterData {
+  skipped?: boolean;
+  reason?: string;
+  domain?: HunterDomain | null;
+  verify?: HunterVerify | null;
+}
+
 interface BriefResult {
   contact: { id: number; firstName: string; lastName: string; company?: string; title?: string; stage: string };
   brief: BriefData;
+  hunterData?: HunterData;
   crmplReceipt: CrmplReceipt;
 }
 
@@ -66,6 +102,154 @@ function fitColor(score: number) {
   if (score >= 80) return "text-emerald-400";
   if (score >= 60) return "text-yellow-400";
   return "text-red-400";
+}
+
+// ── Raw Intelligence Panel ────────────────────────────────────────────────────
+
+const VERIFY_COLOR: Record<string, string> = {
+  deliverable:   "text-emerald-400",
+  risky:         "text-yellow-400",
+  undeliverable: "text-red-400",
+};
+
+function RawIntelPanel({ hunterData }: { hunterData?: HunterData }) {
+  const [open, setOpen] = useState(false);
+
+  const hasHunter = hunterData && !hunterData.skipped && (hunterData.domain || hunterData.verify);
+
+  return (
+    <div className="border border-border/40 bg-card/20">
+      {/* Header — always visible */}
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between px-4 py-3 hover:bg-card/40 transition-colors"
+      >
+        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+          <Database className="w-3.5 h-3.5" />
+          Raw Intelligence Data
+          <span className="ml-2 flex items-center gap-1.5">
+            {hasHunter && (
+              <span className="px-1.5 py-0.5 rounded-sm bg-emerald-900/40 border border-emerald-700/30 text-emerald-400 text-[9px] font-mono">
+                HUNTER.IO ✓
+              </span>
+            )}
+            <span className="px-1.5 py-0.5 rounded-sm bg-border/40 text-muted-foreground/50 text-[9px] font-mono">
+              APOLLO · pending key
+            </span>
+          </span>
+        </div>
+        {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/50" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/50" />}
+      </button>
+
+      {open && (
+        <div className="px-4 pb-4 space-y-4 border-t border-border/30">
+
+          {/* Hunter.io domain intelligence */}
+          {hasHunter && hunterData.domain && (
+            <div className="space-y-3 pt-3">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-400/80">
+                <Globe className="w-3 h-3" />
+                Hunter.io · Domain Search
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {[
+                  ["Organization", hunterData.domain.organization ?? "—"],
+                  ["Email Pattern", hunterData.domain.pattern ?? "—"],
+                  ["Employees Found", hunterData.domain.total != null ? String(hunterData.domain.total) : "—"],
+                ].map(([k, v]) => (
+                  <div key={k} className="border border-border/40 bg-background/40 px-3 py-2">
+                    <div className="text-[9px] font-mono text-muted-foreground/60 uppercase mb-0.5">{k}</div>
+                    <div className="text-xs font-mono text-foreground">{v}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Department breakdown */}
+              {hunterData.domain.department && Object.keys(hunterData.domain.department).length > 0 && (
+                <div>
+                  <div className="flex items-center gap-2 text-[9px] font-mono text-muted-foreground/60 uppercase mb-2">
+                    <BarChart3 className="w-3 h-3" /> Department Breakdown
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.entries(hunterData.domain.department)
+                      .filter(([, v]) => v > 0)
+                      .sort(([, a], [, b]) => b - a)
+                      .map(([dept, count]) => (
+                        <span key={dept} className="text-[10px] font-mono px-2 py-0.5 border border-border/40 bg-card/40 text-muted-foreground">
+                          {dept} <span className="text-primary/70">{count}</span>
+                        </span>
+                      ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Sample contacts from domain */}
+              {hunterData.domain.emails && hunterData.domain.emails.length > 0 && (
+                <div>
+                  <div className="text-[9px] font-mono text-muted-foreground/60 uppercase mb-2">Sample Contacts at Domain</div>
+                  <div className="space-y-1">
+                    {hunterData.domain.emails.map((e, i) => (
+                      <div key={i} className="flex items-center gap-3 text-[10px] font-mono border-b border-border/20 pb-1">
+                        <span className="text-foreground/80">{e.firstName} {e.lastName}</span>
+                        {e.position && <span className="text-muted-foreground/60">{e.position}</span>}
+                        {e.email && <span className="text-primary/70">{e.email}</span>}
+                        {e.confidence != null && <span className="ml-auto text-muted-foreground/50">{e.confidence}% conf</span>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Hunter.io email verification */}
+          {hasHunter && hunterData.verify && (
+            <div className="space-y-2 pt-2 border-t border-border/20">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-400/80">
+                <Mail className="w-3 h-3" />
+                Hunter.io · Email Verification
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {[
+                  ["Status", <span className={`font-bold ${VERIFY_COLOR[hunterData.verify.result ?? ""] ?? "text-muted-foreground"}`}>{hunterData.verify.result ?? "—"}</span>],
+                  ["Confidence", hunterData.verify.score != null ? `${hunterData.verify.score}%` : "—"],
+                  ["MX Records", hunterData.verify.mxRecords == null ? "—" : hunterData.verify.mxRecords ? "✓" : "✗"],
+                  ["SMTP Check", hunterData.verify.smtpCheck == null ? "—" : hunterData.verify.smtpCheck ? "✓" : "✗"],
+                  ["Accept All", hunterData.verify.acceptAll == null ? "—" : hunterData.verify.acceptAll ? "yes" : "no"],
+                  ["Disposable", hunterData.verify.disposable == null ? "—" : hunterData.verify.disposable ? "yes" : "no"],
+                  ["Webmail", hunterData.verify.webmail == null ? "—" : hunterData.verify.webmail ? "yes" : "no"],
+                ].map(([k, v]) => (
+                  <div key={String(k)} className="border border-border/40 bg-background/40 px-3 py-2">
+                    <div className="text-[9px] font-mono text-muted-foreground/60 uppercase mb-0.5">{k}</div>
+                    <div className="text-xs font-mono">{v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Hunter skipped / key not set */}
+          {hunterData?.skipped && (
+            <p className="text-[10px] font-mono text-muted-foreground/50 pt-3">
+              Hunter.io: {hunterData.reason ?? "skipped"}
+            </p>
+          )}
+
+          {/* Apollo stub */}
+          <div className="border border-border/30 bg-card/10 px-4 py-3 flex items-start gap-3 mt-2">
+            <Database className="w-3.5 h-3.5 text-muted-foreground/30 mt-0.5 shrink-0" />
+            <div>
+              <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider mb-1">Apollo.io · Pending</div>
+              <p className="text-[10px] text-muted-foreground/40 font-mono">
+                Add <code className="text-primary/40">APOLLO_API_KEY</code> to unlock verified person profiles,
+                employment history, company funding stage, tech stack, and revenue range — all fed directly into the AI brief.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -328,6 +512,9 @@ export default function PreMeetingBrief() {
             </div>
             <p className="text-base font-medium italic">"{result.brief.openingQuestion}"</p>
           </div>
+
+          {/* ── Raw Intelligence Data ─────────────────────────────────── */}
+          <RawIntelPanel hunterData={result.hunterData} />
 
           {/* Action row */}
           <div className="flex flex-wrap items-center gap-3 pt-1">

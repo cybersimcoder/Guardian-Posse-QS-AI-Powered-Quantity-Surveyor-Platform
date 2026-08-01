@@ -21,17 +21,17 @@ export default function ContactDetail() {
   const contactId = params?.id ? parseInt(params.id, 10) : 0;
 
   const { data: contact, isLoading: contactLoading } = useGetCrmContact(contactId, { 
-    query: { enabled: !!contactId } 
+    query: { queryKey: [], enabled: !!contactId } 
   });
   
   const { data: deals, isLoading: dealsLoading } = useListCrmDeals(
     { contactId }, 
-    { query: { enabled: !!contactId } }
+    { query: { queryKey: [], enabled: !!contactId } }
   );
   
   const { data: activities, isLoading: activitiesLoading } = useListCrmActivities(
     { contactId }, 
-    { query: { enabled: !!contactId } }
+    { query: { queryKey: [], enabled: !!contactId } }
   );
 
   const updateContact = useUpdateCrmContact();

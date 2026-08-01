@@ -20,12 +20,12 @@ export default function DealDetail() {
   const dealId = params?.id ? parseInt(params.id, 10) : 0;
 
   const { data: deal, isLoading: dealLoading } = useGetCrmDeal(dealId, { 
-    query: { enabled: !!dealId } 
+    query: { queryKey: [], enabled: !!dealId } 
   });
   
   const { data: activities, isLoading: activitiesLoading } = useListCrmActivities(
     { dealId }, 
-    { query: { enabled: !!dealId } }
+    { query: { queryKey: [], enabled: !!dealId } }
   );
 
   const updateDeal = useUpdateCrmDeal();

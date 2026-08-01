@@ -1158,34 +1158,121 @@ crmRouter.post("/contacts/:id/brief", async (req, res) => {
   // Fields accessed — CRMPL-CR data-access receipt
   const fieldsAccessed = ["firstName", "lastName", "email", "company", "title", "stage", "cmmcPosture", "notes", "tags"];
 
-  // Try to fetch company website for brand context
-  let websiteText = "";
+  // ── Derive company domain ─────────────────────────────────────────────────
   let companyDomain = "";
   if (contact.company) {
-    try {
-      const slug = contact.company.toLowerCase().replace(/[^a-z0-9]/g, "");
-      companyDomain = `${slug}.com`;
+    const slug = contact.company.toLowerCase().replace(/[^a-z0-9]/g, "");
+    companyDomain = `${slug}.com`;
+  }
+
+  // ── Parallel fetch: website scrape + Hunter.io enrichment ─────────────────
+  const HUNTER_KEY = process.env.HUNTER_API_KEY ?? null;
+
+  const [websiteResult, hunterDomainResult, hunterVerifyResult] = await Promise.allSettled([
+    // 1. Company website scrape
+    (async (): Promise<string> => {
+      if (!companyDomain) return "";
       const r = await fetch(`https://${companyDomain}`, {
         signal: AbortSignal.timeout(6000),
         headers: { "User-Agent": "Mozilla/5.0 (compatible; GP-CRM-Intelligence/1.0)" },
       });
-      if (r.ok) {
-        const html = await r.text();
-        // Strip tags, collapse whitespace, cap at 3000 chars
-        websiteText = html
-          .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "")
-          .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "")
-          .replace(/<[^>]+>/g, " ")
-          .replace(/\s+/g, " ")
-          .trim()
-          .slice(0, 3000);
-      }
-    } catch {
-      // Site unreachable — AI will work from company name alone
-    }
+      if (!r.ok) return "";
+      const html = await r.text();
+      return html
+        .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "")
+        .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 3000);
+    })(),
+
+    // 2. Hunter.io domain search — email pattern + department breakdown + headcount
+    (async () => {
+      if (!HUNTER_KEY || !companyDomain) return null;
+      // NOTE: never log this URL — it contains the api_key
+      const params = new URLSearchParams({ domain: companyDomain, api_key: HUNTER_KEY, limit: "10" });
+      const r = await fetch(`https://api.hunter.io/v2/domain-search?${params}`, {
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!r.ok) return null;
+      const j: any = await r.json();
+      const d = j?.data ?? {};
+      return {
+        organization: d.organization ?? null,
+        pattern: d.pattern ?? null,
+        total: d.meta?.total ?? d.total ?? null,
+        department: d.department ?? null,
+        emails: ((d.emails ?? []) as any[]).slice(0, 5).map((e: any) => ({
+          firstName: e.first_name,
+          lastName: e.last_name,
+          position: e.position,
+          email: e.value,
+          confidence: e.confidence,
+          linkedinUrl: e.linkedin ?? null,
+        })),
+      };
+    })(),
+
+    // 3. Hunter.io email verifier — is the contact's email deliverable?
+    (async () => {
+      if (!HUNTER_KEY || !contact.email) return null;
+      const params = new URLSearchParams({ email: contact.email, api_key: HUNTER_KEY });
+      const r = await fetch(`https://api.hunter.io/v2/email-verifier?${params}`, {
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!r.ok) return null;
+      const j: any = await r.json();
+      const d = j?.data ?? {};
+      return {
+        result: d.result ?? null,
+        score: d.score ?? null,
+        mxRecords: d.mx_records ?? null,
+        smtpCheck: d.smtp_check ?? null,
+        acceptAll: d.accept_all ?? null,
+        disposable: d.disposable ?? null,
+        webmail: d.webmail ?? null,
+      };
+    })(),
+
+    // ── APOLLO STUB ─────────────────────────────────────────────────────────
+    // When APOLLO_API_KEY is set, add two parallel calls here:
+    //   • POST https://api.apollo.io/v1/people/match  { email, first_name, last_name, organization_name }
+    //     → verified title, seniority, employment history, LinkedIn URL
+    //   • POST https://api.apollo.io/v1/organizations/enrich  { domain }
+    //     → headcount, funding stage, tech stack, revenue range, industry tags
+    // Feed results into the AI prompt block below and into the response hunterData.
+    // ───────────────────────────────────────────────────────────────────────
+  ]);
+
+  const websiteText = websiteResult.status === "fulfilled" ? websiteResult.value : "";
+  const hunterDomain = hunterDomainResult.status === "fulfilled" ? hunterDomainResult.value : null;
+  const hunterVerify = hunterVerifyResult.status === "fulfilled" ? hunterVerifyResult.value : null;
+
+  // ── Hunter intelligence summary for AI prompt ─────────────────────────────
+  let hunterContext = "";
+  if (hunterDomain) {
+    const depts = hunterDomain.department
+      ? Object.entries(hunterDomain.department as Record<string, number>)
+          .filter(([, v]) => v > 0)
+          .sort(([, a], [, b]) => b - a)
+          .slice(0, 6)
+          .map(([k, v]) => `${k}: ${v}`)
+          .join(", ")
+      : "unknown";
+    hunterContext += `\nHunter.io Domain Intelligence (${companyDomain}):`;
+    if (hunterDomain.organization) hunterContext += `\n  Organization: ${hunterDomain.organization}`;
+    if (hunterDomain.pattern)      hunterContext += `\n  Email pattern: ${hunterDomain.pattern}`;
+    if (hunterDomain.total != null) hunterContext += `\n  Employees found: ${hunterDomain.total}`;
+    if (depts !== "unknown")        hunterContext += `\n  Departments: ${depts}`;
+  }
+  if (hunterVerify) {
+    hunterContext += `\nEmail Verification (${contact.email}):`;
+    if (hunterVerify.result) hunterContext += ` ${hunterVerify.result}`;
+    if (hunterVerify.score != null) hunterContext += ` (confidence ${hunterVerify.score}%)`;
   }
 
-  // Build AI prompt
+  // ── Build AI prompt ───────────────────────────────────────────────────────
   const systemPrompt = `You are a senior enterprise intelligence analyst preparing a pre-meeting brief for a Guardian Posse AI Governance sales executive. Guardian Posse sells: cryptographic AI decision provenance, CMMC L2 compliance evidence, FedRAMP/NERC CIP/NIST AI RMF alignment, and pre-meeting intelligence tools.
 
 Respond ONLY with a valid JSON object matching this exact schema:
@@ -1214,6 +1301,7 @@ CRM Stage: ${contact.stage}
 CMMC Posture: ${contact.cmmcPosture ?? "none"}
 Notes: ${contact.notes ?? "none"}
 Tags: ${(contact.tags as string[])?.join(", ") || "none"}
+${hunterContext}
 ${websiteText ? `\nCompany website content (truncated):\n${websiteText}` : ""}
 
 Generate the pre-meeting intelligence brief for this contact.`;
@@ -1262,7 +1350,16 @@ Generate the pre-meeting intelligence brief for this contact.`;
 
   await appendAuditLog("brief.generated", "contact", id, { companyDomain, gpFitScore: (brief as Record<string, unknown>).gpFitScore });
 
-  res.json({ ok: true, contact: { id, firstName: contact.firstName, lastName: contact.lastName, company: contact.company, title: contact.title, stage: contact.stage }, brief, crmplReceipt });
+  // ── Hunter.io enrichment payload ─────────────────────────────────────────
+  const hunterData = HUNTER_KEY
+    ? {
+        domain: hunterDomain ?? null,
+        verify: hunterVerify ?? null,
+        skipped: false,
+      }
+    : { skipped: true, reason: "HUNTER_API_KEY not configured" };
+
+  res.json({ ok: true, contact: { id, firstName: contact.firstName, lastName: contact.lastName, company: contact.company, title: contact.title, stage: contact.stage }, brief, hunterData, crmplReceipt });
 });
 
 // ── Meeting Minutes Generator ─────────────────────────────────────────────────

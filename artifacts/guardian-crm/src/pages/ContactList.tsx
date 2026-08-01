@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useListCrmContacts, useCreateCrmContact } from "@workspace/api-client-react";
+import { useListCrmContacts, useCreateCrmContact, type CrmContactInput } from "@workspace/api-client-react";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { OmegaScore } from "@/components/ui/OmegaScore";
@@ -41,7 +41,7 @@ function CreateModal({ onClose }: { onClose: () => void }) {
     if (!form.firstName.trim() || !form.lastName.trim()) { setErr("First and last name required."); return; }
     setErr("");
     try {
-      await mutateAsync({ crmContactInput: form });
+      await mutateAsync({ data: form as CrmContactInput });
       await qc.invalidateQueries();
       onClose();
     } catch {
