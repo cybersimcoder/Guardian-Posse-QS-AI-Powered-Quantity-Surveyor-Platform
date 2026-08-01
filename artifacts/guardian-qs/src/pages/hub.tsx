@@ -1572,7 +1572,7 @@ export default function Hub() {
 
             {/* Nuclear QS — PRIMARY CTA */}
             <a
-              href="/hub"
+              href="/"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-500 text-background font-bold text-sm hover:bg-cyan-400 transition-colors shadow-[0_4px_24px_-4px_rgba(0,229,255,0.55)]"
             >
               <Atom className="w-4 h-4" />
