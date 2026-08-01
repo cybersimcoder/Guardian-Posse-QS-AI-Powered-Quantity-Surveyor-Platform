@@ -20237,7 +20237,163 @@ export const PATENT_1691: PatentStatus = { stage: "submitted", filingDate: "2026
  * Standards: NIST AI RMF 2.0 GOVERN-6.2 · NERC CIP-007-6 R3 · CMMC L2 AU.3.048 · FedRAMP AU-9.
  */
 export const PATENT_1692: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
-// Next free: GP-#1693
+
+// ── FAM-ACA — Attestation Composition Algebra Extensions (GP-#1693–#1702) ───
+//
+// Nine extension systems layered over the GP-NP-28 / Trust Monoid composition
+// algebra, plus a terminal Sovereignty Declaration receipt.
+//
+// Related application: GP-NP-59 (non-provisional filed 2026-08-01).
+// All inventions: stage "submitted", filing date 2026-08-01.
+
+/**
+ * PATENT_1693 — ACATD-CR: Temporal Decay Composition Receipt
+ *
+ * Augments each receipt with an emission timestamp committed in its content-
+ * address hash.  At composition time a decay function φ(Δt, τ) = exp(−ln2/τ·Δt)
+ * attenuates effective reliability from 1.0 at Δt=0 toward ε_hard as Δt→∞.
+ * Effective reliability clamped ≥ ε_hard ensures no-laundering floor is
+ * preserved at all ages — an arbitrarily old receipt cannot outvote a fresh fail.
+ *
+ * Standards: NIST AI RMF 2.0 GOVERN-1.4 · CMMC L2 AU.3.045 · FedRAMP AU-11.
+ */
+export const PATENT_1693: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1694 — ACAXN-CR: Cross-Domain Normalization Receipt
+ *
+ * Maps domain-local receipt accumulators (each with its own ε_hard_i and
+ * weight scale) to a canonical global accumulator via the transform:
+ *   r̃ = ε_hard_global ^ (ln r / ln ε_hard_i)
+ *   w̃ = w · (ln ε_hard_i / ln ε_hard_global)
+ * Guarantees: domain-local hard failure maps to global floor; perfect pass
+ * maps to 1; commutative-monoid homomorphism is preserved; global composite
+ * remains offline-re-derivable across heterogeneous federated deployments.
+ *
+ * Standards: NIST SP 800-207 (Zero Trust) · CMMC L2 AC.2.006 · ISO 27001 A.8.
+ */
+export const PATENT_1694: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1695 — ACADG-CR: DAG Dependency Contamination Receipt
+ *
+ * Receipts are annotated with causal dependency edges forming a DAG.
+ * A topological traversal (post-order) computes contaminated reliability for
+ * each node: r_contaminated = min(r_nominal, floor of ancestor sub-DAG).
+ * A hard failure at any ancestor bounds all causally downstream composites
+ * regardless of their own nominal reliabilities — the data provenance fact
+ * that downstream payloads were derived from a compromised computation is
+ * cryptographically enforced in the composition.
+ *
+ * Standards: NIST SP 800-161 (Supply Chain Risk Mgmt) · CMMC L2 CM.2.061.
+ */
+export const PATENT_1695: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1696 — ACAFI-CR: Forward-Integrity with Revocation Receipt
+ *
+ * Composite roots are chained in a time-ordered sequence, each embedding
+ * the prior root's SHA-256 hash.  When a receipt is revoked, a forward-
+ * integrity proof comprises: (a) Merkle inclusion of the receipt in the
+ * historical root, (b) revocation record with t_rev > t_anchor, (c) hash
+ * chain from historical root to current root.  Historical composites are
+ * provably valid at the time of composition even after subsequent revocation.
+ *
+ * Standards: NIST SP 800-57 key revocation · FedRAMP IA-3 · CMMC L2 IA.3.083.
+ */
+export const PATENT_1696: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1697 — ACASP-CR: Selective Partial Accumulator Proof
+ *
+ * Given a composite Merkle root over n leaf receipts, a prover generates a
+ * partial accumulator proof for a disclosed subset: the subset's accumulator
+ * plus per-leaf Merkle sibling paths.  A verifier holding only the disclosed
+ * subset independently recomputes accumulator and verifies each sibling path
+ * terminates at the root — confirming the subset's contribution without
+ * receiving or learning any undisclosed receipts.
+ *
+ * Standards: W3C VC selective disclosure · CMMC L2 AU.2.042 · FedRAMP AU-3.
+ */
+export const PATENT_1697: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1698 — ACAMJ-CR: Mutual Joint Attestation Receipt
+ *
+ * Two independent parties each compute a sub-composite from disjoint receipt
+ * sets and generate a quorum certificate asserting their own threshold is met.
+ * A joint composite root is formed by ⊕-composing sub-composites with both
+ * quorum certificates as Merkle leaves.  The joint root is invalid if either
+ * quorum certificate is absent or invalid — neither party's passing receipts
+ * compensate for the other party's failure of its own independently set threshold.
+ *
+ * Standards: NIST SP 800-53 CA-2 (assessment independence) · CMMC L2 CA.2.157.
+ */
+export const PATENT_1698: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1699 — ACAPX-CR: Policy-Indexed Sub-Composites Receipt
+ *
+ * A policy manifest defines predicates over receipt proof-obligation IDs.
+ * For each policy, a sub-composite accumulator is derived by composing only
+ * matching receipts.  A nested Merkle structure simultaneously commits to
+ * the global composite and all policy sub-composites from the same leaf set.
+ * A policy-specific verifier receives only the receipts relevant to its policy
+ * and can re-derive and verify the policy sub-composite without seeing receipts
+ * irrelevant to its policy.
+ *
+ * Standards: NIST AI RMF MANAGE-4 · CMMC L2 CA.3.162 · FedRAMP CA-7.
+ */
+export const PATENT_1699: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1700 — ACACC-CR: Receipt Chain Compression Receipt
+ *
+ * A closed window W = [r₁…rₖ] of sequential receipts is compressed into a
+ * single summary receipt carrying: Acc(W) (window composite accumulator),
+ * a snapshot Merkle root over window leaf hashes, a no-laundering validity
+ * certificate, and the window time boundary and count k.  The summary receipt
+ * participates in subsequent compositions identically to the original window
+ * without requiring the original k leaves to be retained or re-presented.
+ *
+ * Standards: NIST SP 800-92 log management · FedRAMP AU-11 · CMMC L2 AU.3.045.
+ */
+export const PATENT_1700: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1701 — ACARM-CR: Regulatory Mapping Sub-Composites Receipt
+ *
+ * Each receipt's proof-obligation identifier is extended with a list of
+ * (framework_id, control_id) pairs.  A regulatory accumulator function derives,
+ * for each pair, the sub-composite of all receipts referencing that control.
+ * A compliance manifest maps every (framework_id, control_id) pair to its
+ * sub-composite accumulator and satisfaction threshold, and is Merkle-committed
+ * alongside the global composite root.  Regulatory auditors receive only the
+ * receipts relevant to a specific control and re-derive the per-control
+ * sub-composite and its Merkle inclusion without seeing all receipts.
+ *
+ * Standards: CMMC L2 (all 110 NIST 800-171 practices) · FedRAMP Moderate ·
+ * NERC CIP-007 · NIST AI RMF 2.0 · 10 CFR 73.54.
+ */
+export const PATENT_1701: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+
+/**
+ * PATENT_1702 — ACASD-CR: Attestation Composition Algebra Sovereignty Declaration
+ *
+ * Terminal receipt of the FAM-ACA family.  Binds all nine extension receipts
+ * into a single sovereignty declaration:
+ *   ACASD-CR = SHA-256(
+ *     ACATD-CR ∥ ACAXN-CR ∥ ACADG-CR ∥ ACAFI-CR ∥ ACASP-CR ∥
+ *     ACAMJ-CR ∥ ACAPX-CR ∥ ACACC-CR ∥ ACARM-CR
+ *   )
+ * Provides a single content-addressed handle from which all nine extension
+ * receipts, and transitively the GP-NP-28 base composition algebra, are
+ * independently derivable offline.
+ *
+ * Related application: GP-NP-59 (non-provisional, filed 2026-08-01).
+ */
+export const PATENT_1702: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
+// Next free: GP-#1703
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Single source of truth for the total invention count displayed on the
@@ -20247,4 +20403,4 @@ export const PATENT_1692: PatentStatus = { stage: "submitted", filingDate: "2026
 //  PatentWall.tsx imports TOTAL_INVENTIONS and never needs to be touched
 //  for a count-only change.
 // ─────────────────────────────────────────────────────────────────────────────
-export const TOTAL_INVENTIONS = 656; // +10 FAM-NCA (#1673–#1682) +10 FAM-WUP (#1683–#1692)
+export const TOTAL_INVENTIONS = 666; // +10 FAM-ACA (#1693–#1702)

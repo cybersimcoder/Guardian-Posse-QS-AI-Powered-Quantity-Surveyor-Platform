@@ -2,11 +2,11 @@
 
 ## Current plan: filed as non-provisional utility applications (DIY, pro se)
 
-The portfolio tracks **53 inventions (#01–#28, #34–#58)**. **41 were filed as
-non-provisional utility applications, pro se** — 38 on 2026-07-07 and 3 on 2026-08-01
-(#56 FAM-CBS, #57 FAM-CWE, #58 FAM-NCA); **#29–#33 and #44–#55 remain at stage
-`preparing`**, not yet filed. Every filing is backed by a live, production-tested
-implementation in this monorepo.
+The portfolio tracks **63 inventions (#01–#28, #34–#58, #59)**. **42 non-provisional
+utility applications filed, pro se** — 38 on 2026-07-07, 3 on 2026-08-01
+(#56 FAM-CBS, #57 FAM-CWE, #58 FAM-NCA), and 1 on 2026-08-01 (#59 FAM-ACA);
+**#29–#33 and #44–#55 remain at stage `preparing`**, not yet filed.
+Every filing is backed by a live, production-tested implementation in this monorepo.
 
 Public sites display **"Patent application filed {date}"** for each filed invention until a
 USPTO filing receipt is confirmed. Once the receipt arrives, set Stage to `pending` and
@@ -16,6 +16,8 @@ point the live sites will lawfully display **"Patent Pending"**.
 **Filing packets live in `applications/NN-*.md`; the DIY guidance lives in `filing-kit/`.**
 
 **#29–#33 and #44–#55 are at stage `preparing` — not yet filed.**
+
+**#59 (FAM-ACA) filed 2026-08-01 — Attestation Composition Algebra Extensions (GP-#1693–#1702).**
 
 | # | Invention | Stage | Type | App. No. | Filing date | Notes |
 |---|-----------|-------|------|----------|-------------|-------|
@@ -103,7 +105,7 @@ All ten are backed by live production implementations in this monorepo.
 ## Public marker sync
 
 Each artifact's `patent.ts` drives the badge label:
-- **41 inventions** are at stage `submitted`: #01–#28 (filed 2026-07-07), #34–#43 (filed 2026-07-07), #56–#58 (filed 2026-08-01). ← **we are here**
+- **42 inventions** are at stage `submitted`: #01–#28 (filed 2026-07-07), #34–#43 (filed 2026-07-07), #56–#59 (filed 2026-08-01). ← **we are here**
 - **17 inventions** (#29–#33, #44–#55) are at stage `preparing` — not yet filed.
 
 Stage → badge mapping:
@@ -117,6 +119,7 @@ Files to update when USPTO filing receipts arrive:
 - Talent Scout (#03/#27): `artifacts/kojie-talent-scout/src/lib/patent.ts`
 - Verified Legal AI (#04, #07, #08, #09, #11, #12, #13): `artifacts/verified-legal-ai/src/lib/patent.ts`
 - GP Codec Sovereignty Stack (#56 FAM-CBS, #57 FAM-CWE, #58 FAM-NCA): `artifacts/atombeam-grid/src/lib/patent.ts` (PATENT_1653–1682)
+- ACA Extensions (#59 FAM-ACA): `artifacts/atombeam-grid/src/lib/patent.ts` (PATENT_1693–1702)
 
 ---
 
@@ -133,6 +136,7 @@ as of 2026-08-01.** Entity status: small entity (38 prior nonprovisionals filed)
 | 56 | Sovereign Codebook Sifting Chain (FAM-CBS) — ten-receipt cryptographic sifting pipeline from raw corpus through CBSSD-CR; AIRSD-CR embedded as AI-router provenance in genesis anchor | submitted | Live: POST /cbs/sift, GET /cbs/registry; `SovereignCodebookSuite.tsx`; PATENT_1653–1662 |
 | 57 | Codeword Encryption & Session Verification Suite (FAM-CWE) — ten-receipt chain encrypting every 4–10 bit GP codeword under a codebook-sovereign session key; CWESD-CR in stream header | submitted | Live: POST /cwe/encrypt-session, GET /cwe/sessions; `SovereignCodewordEncryption.tsx`; PATENT_1663–1672 |
 | 58 | Nucleus Codec Attestation Suite (FAM-NCA) — ten-receipt session chain attesting encoder initialization, stream Merkle commitment, compression ratio, decoder pre-verification, round-trip proof, performance telemetry, cross-codec compatibility, and key rotation; NCASD-CR closes the GP Codec Sovereignty Stack | submitted | Live: POST /nca/attest-session, GET /nca/sessions; `SovereignNucleusCodecAttestation.tsx`; PATENT_1673–1682 |
+| 59 | Attestation Composition Algebra Extensions (FAM-ACA) — nine extension systems over GP-NP-28 Trust Monoid: temporal decay (ACATD-CR), cross-domain normalization (ACAXN-CR), DAG dependency contamination (ACADG-CR), forward-integrity revocation (ACAFI-CR), selective partial accumulator proof (ACASP-CR), mutual joint attestation (ACAMJ-CR), policy-indexed sub-composites (ACAPX-CR), receipt chain compression (ACACC-CR), regulatory mapping sub-composites (ACARM-CR); closed by ACASD-CR sovereignty declaration | submitted | Live: `/aca-extensions` in guardian-qs; PATENT_1693–1702; continuation-in-part of GP-NP-28; 17 claims across 9 systems |
 
 ### Filing completion status for #56–#58
 
