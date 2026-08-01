@@ -643,6 +643,14 @@ router.use(desktopAgentRouter);
 // Passive network security scan → human approval queue before any remediation
 import scOfflineOpsRouter from "./sc-offline-ops.js";
 router.use("/spiderclaw", scOfflineOpsRouter);
+import slackBridgeRouter from "./slack-bridge.js";
+router.use(slackBridgeRouter);
+
+// FAM-PQE Post-Quantum Enclave — GP-#1756–#1765
+// ML-KEM-768 (FIPS 203) · ML-DSA-65 (FIPS 204) · AES-256-GCM (SP 800-111)
+// Per-project PQC key vault, sealed-asset chain, SIEM bridge, C2 dispatch
+import pqeEnclaveRouter from "./pqe-enclave.js";
+router.use(pqeEnclaveRouter);
 
 // ── Compliance Posture Repository — VeriGate CRTA document integrity ──────────
 // Hash-anchors SpiderClaw + OTComply evidence docs; enforces Change Order gate

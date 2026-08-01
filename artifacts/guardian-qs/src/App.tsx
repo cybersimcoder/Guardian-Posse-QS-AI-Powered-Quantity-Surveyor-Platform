@@ -71,6 +71,7 @@ import PartsInventoryPage from "@/pages/project/parts-inventory";
 import ComplianceTrailPage from "@/pages/project/compliance-trail";
 import OeeDashboard from "@/pages/project/oee-dashboard";
 import ProjectReport from "@/pages/project/report";
+import ProjectEnclave from "@/pages/project/enclave";
 import Reports from "@/pages/reports";
 import Documents from "@/pages/documents";
 import Settings from "@/pages/settings";
@@ -547,6 +548,7 @@ function GatedRouter() {
             <Route path="/projects/:id/monthly-report" component={MonthlyReport} />
             <Route path="/projects/:id/pcm-cmii" component={PcmCmiiPage} />
             <Route path="/projects/:id/pcm-spine" component={PcmSpinePage} />
+            <Route path="/projects/:id/enclave" component={ProjectEnclave} />
             <Route path="/psdar-builder" component={PSDARBuilder} />
             <Route path="/ltp-builder" component={LTPBuilder} />
             <Route path="/funding-plan" component={FundingPlan} />

@@ -10,6 +10,7 @@ import { StageHeader } from "@/components/branding/StageHeader";
 import { GlobalNav } from "@/components/layout/GlobalNav";
 import { BreadcrumbBar } from "@/components/layout/BreadcrumbBar";
 import { useRoute } from "wouter";
+import { useRef, useEffect } from "react";
 
 function shouldSuppressAmbient(location: string): boolean {
   if (location.startsWith("/calc/")) return true;
@@ -23,6 +24,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const reduce = useReducedMotion();
   const projectId = isProjectRoute ? params.id : undefined;
+  const mainRef = useRef<HTMLElement>(null);
+
+  // Scroll to top on every route change
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, behavior: "instant" });
+  }, [location]);
 
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary">
@@ -37,7 +44,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <BreadcrumbBar />
 
       {/* ── Main scrollable area ────────────────────────────────────────────── */}
-      <main className="flex-1 overflow-y-auto p-4 md:p-8 relative">
+      <main ref={mainRef} className="flex-1 overflow-y-auto p-4 md:p-8 relative">
         {!shouldSuppressAmbient(location) && <AmbientStage intensity="subtle" />}
         <StageHeader />
 

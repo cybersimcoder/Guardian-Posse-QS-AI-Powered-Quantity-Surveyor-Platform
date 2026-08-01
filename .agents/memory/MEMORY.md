@@ -1,3 +1,5 @@
+- [FAM-PQE Post-Quantum Project Enclave](fam-pqe-post-quantum-enclave.md) — GP-#1756–#1765; ML-KEM-768+ML-DSA-65 key vault, sealed assets, SIEM bridge, C2 dispatch; next free GP-#1766.
+- [GP Slack Agent Bridge + AOSS Offline Sync](fam-slack-agent-bridge.md) — GP-#1754–1755; SABR-CR per-message receipts + AOSS-CR offline task dump; 6 channels; next free GP-#1756.
 - [FAM-DAB Distributed Architecture Bridge](fam-dab-distributed-architecture-bridge.md) — GP-#1749–1753; Project Hub + 5-tab command center (Arch/Pentest/Patches/Gov/Docs); DARN/WLPM/PCDI/ZCOA/PQMT; next free GP-#1754.
 - [PSAB-CR Platform Alignment Bridge](fam-psab-platform-alignment.md) — GP-#1748; live relay sync CRM ↔ gpcybersecurity.com; 5 endpoints; gpcybersecurity.com expects X-GP-Timestamp + X-GP-Signature headers (not Authorization: HMAC-SHA256); next free GP-#1749.
 - [DICB + CMII-CR CRM Bridge](fam-dicb-cmii-standards.md) — GP-#1746–#1747; DICB-CR Doc Intelligence bridge (5 engines, /doc-intelligence) + CMII-CR GP-CM-PLAN-001 software CM standards (/cm-standards); next free GP-#1748.

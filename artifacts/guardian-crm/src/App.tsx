@@ -29,6 +29,7 @@ import CMStandards from "@/pages/CMStandards";
 import PlatformAlignment from "@/pages/PlatformAlignment";
 import ProjectHub from "@/pages/ProjectHub";
 import ProjectDetail from "@/pages/ProjectDetail";
+import AgentCommsSlack from "@/pages/AgentCommsSlack";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -67,6 +68,7 @@ function Router() {
         <Route path="/platform-alignment" component={PlatformAlignment} />
         <Route path="/projects" component={ProjectHub} />
         <Route path="/projects/:id" component={ProjectDetail} />
+        <Route path="/agent-comms" component={AgentCommsSlack} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

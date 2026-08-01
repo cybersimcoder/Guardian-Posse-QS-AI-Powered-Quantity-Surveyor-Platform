@@ -20,6 +20,8 @@ import {
   Search,
   GitBranch,
   Globe,
+  MessageSquare,
+  FolderOpen,
 } from "lucide-react";
 
 const navigation = [
@@ -33,6 +35,7 @@ const navigation = [
   { name: "Work Orders",           href: "/work-orders",           icon: ClipboardList },
   { name: "Meetings",              href: "/meetings",              icon: Video },
   { name: "Secure Comms",          href: "/secure-comms",          icon: Lock },
+  { name: "Agent Comms",           href: "/agent-comms",           icon: MessageSquare },
   { name: "Communications",        href: "/communications",        icon: Mail },
   { name: "Doc Intelligence",      href: "/doc-intelligence",      icon: Search },
   { name: "CM Standards",          href: "/cm-standards",          icon: GitBranch },
@@ -40,7 +43,7 @@ const navigation = [
   { name: "Recruiting Moderation", href: "/recruiting-moderation", icon: ListChecks },
   { name: "Activities",            href: "/activities",            icon: Activity },
   { name: "Audit Trail",           href: "/audit",                 icon: ShieldCheck },
-  { name: "Projects",              href: "/projects",              icon: Briefcase },
+  { name: "Projects",              href: "/projects",              icon: FolderOpen },
   { name: "GP Platform Sync",      href: "/platform-alignment",    icon: Globe },
 ];
 

@@ -833,6 +833,16 @@ export default function ProjectDetail() {
       iconBg: "bg-sky-500/10 text-sky-400",
       stat: "RFI · PCO Link · Response Tracking",
     },
+    {
+      title: "PQC Enclave",
+      desc: "ML-KEM-768 + ML-DSA-65 key vault. Seal project IP, anchor photo chains, dispatch C2 commands, and push PQC-signed events to your active SIEM.",
+      path: `/projects/${id}/enclave`,
+      icon: <Shield className="w-6 h-6" />,
+      color: "from-violet-500/20 to-transparent",
+      border: "hover:border-violet-500/50",
+      iconBg: "bg-violet-500/10 text-violet-400",
+      stat: "FIPS 203 · 204 · CNSA 2.0",
+    },
   ];
 
   const isDemo = project.clientName === "DEMO_PROJECT";
@@ -1118,33 +1128,66 @@ export default function ProjectDetail() {
       <ProjectScheduleCard projectId={id!} projectName={project?.name ?? ""} />
 
       {/* ── Navigation Cards ─────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-        {navCards.map(card => (
-          <div
-            key={card.title}
-            onClick={() => setLocation(card.path)}
-            className={`cursor-pointer group p-6 rounded-2xl bg-gradient-to-br ${card.color} bg-card border border-border transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${card.border} relative overflow-hidden`}
-          >
-            <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full opacity-10 bg-gradient-to-br from-foreground to-transparent group-hover:scale-110 transition-transform duration-300" />
-            <div className="flex items-start justify-between mb-4 relative z-10">
-              <div className={`p-3 rounded-xl ${card.iconBg}`}>
-                {card.icon}
-              </div>
-              {card.stat && (
-                <Badge variant="outline" className="text-[10px] font-mono border-border text-muted-foreground">
-                  {card.stat}
-                </Badge>
-              )}
-            </div>
-            <div className="relative z-10">
-              <h3 className="text-lg font-bold text-foreground mb-1 group-hover:text-foreground transition-colors">{card.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{card.desc}</p>
-            </div>
-            <div className="flex justify-end mt-4 relative z-10">
-              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-1 transition-all duration-300" />
-            </div>
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-xs font-mono uppercase tracking-[0.18em] text-muted-foreground/70">Project Modules</h2>
+            <p className="text-[10px] text-muted-foreground/50 font-mono mt-0.5">{navCards.length} intelligence surfaces — click any module to open</p>
           </div>
-        ))}
+          <span className="text-[9px] font-mono uppercase tracking-widest border border-primary/30 bg-primary/8 text-primary px-2 py-1 rounded-full">
+            GUARDIAN POSSE™
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          {navCards.map(card => {
+            // Extract accent color from iconBg (e.g. "bg-cyan-500/10 text-cyan-400" → accent class)
+            const accentText = card.iconBg.split(" ").find(c => c.startsWith("text-")) ?? "text-primary";
+            const accentBorder = card.border.replace("hover:border-", "border-").replace("/50", "/25");
+            return (
+              <button
+                key={card.title}
+                type="button"
+                onClick={() => setLocation(card.path)}
+                className={`group text-left w-full cursor-pointer rounded-xl border ${accentBorder} bg-card/60 backdrop-blur-sm hover:bg-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg relative overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40`}
+              >
+                {/* Top accent stripe */}
+                <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${card.color.replace("from-", "from-").replace("to-transparent", "to-transparent")} opacity-60 group-hover:opacity-100 transition-opacity`} />
+
+                <div className="p-5">
+                  {/* Icon row */}
+                  <div className="flex items-start justify-between mb-3">
+                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${card.iconBg} border border-current/10`}>
+                      <span className="scale-[0.8]">{card.icon}</span>
+                    </div>
+                    {card.stat && (
+                      <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded-full border border-current/20 ${accentText} bg-current/5 uppercase tracking-wider`}>
+                        {card.stat}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Title + desc */}
+                  <div className="mb-3">
+                    <div className={`text-[10px] font-mono uppercase tracking-[0.15em] mb-1 ${accentText} opacity-80 group-hover:opacity-100 transition-opacity`}>
+                      {card.title}
+                    </div>
+                    <p className="text-xs text-muted-foreground/70 leading-relaxed line-clamp-2">
+                      {card.desc}
+                    </p>
+                  </div>
+
+                  {/* Footer row */}
+                  <div className="flex items-center justify-between pt-2 border-t border-border/30">
+                    <span className={`text-[9px] font-mono ${accentText} opacity-40 group-hover:opacity-80 transition-opacity`}>
+                      OPEN MODULE
+                    </span>
+                    <ArrowRight className={`w-3.5 h-3.5 ${accentText} opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-200`} />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* ── Change Log · PCO Summary ─────────────────────────────────── */}
