@@ -1541,51 +1541,41 @@ export default function Hub() {
             transition={{ duration: 0.5, delay: 0.38 }}
             className="flex flex-wrap items-center justify-center gap-3"
           >
-            {/* SpiderClaw installer — ADMIN ONLY */}
-            {isAdmin ? (
-              <button
-                onClick={() => setInstallerModalOpen(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-background font-bold text-sm hover:opacity-90 transition-opacity shadow-[0_6px_20px_-4px_rgba(56,189,248,0.35)]"
-              >
-                <Download className="w-4 h-4" />
-                SpiderClaw Installer
-              </button>
-            ) : (
-              <button
-                disabled
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border/40 text-muted-foreground/40 font-semibold text-sm cursor-not-allowed"
-                title="SpiderClaw installer is restricted to admin users"
-              >
-                <Lock className="w-4 h-4" />
-                SpiderClaw Installer
-              </button>
-            )}
-
-            {/* AI Governer™ · Gov^rnd — PRIMARY CTA */}
+            {/* Talent Scout */}
             <a
-              href="/ai-governer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-500 text-background font-bold text-sm hover:bg-cyan-400 transition-all shadow-[0_4px_24px_-4px_rgba(0,229,255,0.55)]"
-            >
-              <Shield className="w-4 h-4" />
-              AI Governer™ · Gov<sup className="text-[9px]">rnd</sup>
-            </a>
-
-            {/* Nuclear facility deploy — secondary */}
-            <a
-              href="/partners/brown-ai"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/18 hover:border-cyan-400/60 transition-all"
-            >
-              <Atom className="w-4 h-4" />
-              Nuclear facility deploy
-            </a>
-
-            {/* Whitelabel Process */}
-            <a
-              href="/whitelabel-program"
+              href="/talent-scout/"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border/50 text-muted-foreground font-semibold text-sm hover:border-primary/40 hover:text-foreground transition-colors"
             >
-              Whitelabel Process
-              <ArrowUpRight className="w-4 h-4" />
+              <Users className="w-4 h-4" />
+              Talent Scout
+            </a>
+
+            {/* Nuclear QS — PRIMARY CTA */}
+            <a
+              href="/hub"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-500 text-background font-bold text-sm hover:bg-cyan-400 transition-colors shadow-[0_4px_24px_-4px_rgba(0,229,255,0.55)]"
+            >
+              <Atom className="w-4 h-4" />
+              Nuclear QS
+            </a>
+
+            {/* GP Grid */}
+            <a
+              href="/guardianposse-grid/"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/18 hover:border-cyan-400/60 transition-colors"
+            >
+              <Network className="w-4 h-4" />
+              GP Grid
+            </a>
+
+            {/* Pi Deployments — offline */}
+            <a
+              href="/spiderclaw-pi-deploy"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border/50 text-muted-foreground font-semibold text-sm hover:border-primary/40 hover:text-foreground transition-colors"
+            >
+              <Server className="w-4 h-4" />
+              Pi Deployments
+              <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 ml-0.5">offline</span>
             </a>
           </motion.div>
 
