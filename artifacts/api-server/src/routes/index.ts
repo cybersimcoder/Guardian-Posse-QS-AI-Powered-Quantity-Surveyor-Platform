@@ -675,6 +675,12 @@ router.use("/cwe", cweRouter);
 router.use("/nca", ncaRouter);
 router.use("/wup", wupRouter);
 
+// ── Patent Filing Asset Server — Drawing PDFs for applications #56–#58 ───────
+// Auditors access USPTO filing packets directly from the GP Codec Sovereignty
+// Stack pages. Allowlist-gated; no directory traversal possible.
+import patentFilingRouter from "./patent-filing.js";
+router.use(patentFilingRouter);
+
 router.use(protectedRouter);
 
 export default router;

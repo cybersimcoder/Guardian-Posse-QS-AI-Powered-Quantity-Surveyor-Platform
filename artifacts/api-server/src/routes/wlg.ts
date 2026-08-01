@@ -135,6 +135,42 @@ router.get("/sco/agreement-ack", requireAuth, async (req: Request, res: Response
   }
 });
 
+// ── POST /sco/agreement-ack ───────────────────────────────────────────────────
+// Partner acknowledges the Software Agreement. Upserts the ack record and
+// returns a SCOAG-CR receipt binding email + version + hash.
+router.post("/sco/agreement-ack", requireAuth, async (req: Request, res: Response) => {
+  try {
+    const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
+    if (!email.includes("@")) {
+      res.status(401).json({ ok: false, error: "Authentication required" });
+      return;
+    }
+
+    // Upsert: if this email+version already exists, update acked_at.
+    await db.execute(sql`
+      INSERT INTO sco_agreement_acks (partner_email, agreement_version, agreement_hash, acked_at)
+      VALUES (${email}, ${AGREEMENT_VERSION}, ${AGREEMENT_HASH}, now())
+      ON CONFLICT (partner_email, agreement_version)
+      DO UPDATE SET agreement_hash = ${AGREEMENT_HASH}, acked_at = now()
+    `);
+
+    const scoagReceipt = createHash("sha256")
+      .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
+      .digest("hex");
+
+    res.json({
+      ok: true,
+      receipt: scoagReceipt,
+      version: AGREEMENT_VERSION,
+      agreementHash: AGREEMENT_HASH,
+      ackedAt: new Date().toISOString(),
+    });
+  } catch (e) {
+    console.error("[sco] agreement-ack POST:", e);
+    res.status(500).json({ ok: false, error: "Internal error" });
+  }
+});
+
 // ── POST /wlg/change-order ────────────────────────────────────────────────────
 // Partner submits a Change Order (auth + SCOAG-CR check enforced).
 router.post("/wlg/change-order", requireAuth, async (req: Request, res: Response) => {
