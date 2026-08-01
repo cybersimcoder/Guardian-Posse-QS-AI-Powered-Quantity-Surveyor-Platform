@@ -20126,3 +20126,13 @@ export const PATENT_1681: PatentStatus = { stage: "submitted", filingDate: "2026
  */
 export const PATENT_1682: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 // Next free: GP-#1683
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Single source of truth for the total invention count displayed on the
+//  Patent Wall and in any hero badge / milestone progress bar.
+//
+//  Update this number when a new patent family is appended above.
+//  PatentWall.tsx imports TOTAL_INVENTIONS and never needs to be touched
+//  for a count-only change.
+// ─────────────────────────────────────────────────────────────────────────────
+export const TOTAL_INVENTIONS = 636;

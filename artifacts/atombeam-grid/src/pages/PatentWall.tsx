@@ -3,6 +3,7 @@
 
 import { motion } from 'framer-motion';
 import { ArrowRight, Lock, Layers, ShieldCheck, BarChart3, TrendingUp, Star, FileText } from 'lucide-react';
+import { TOTAL_INVENTIONS } from '../lib/patent';
 
 const fade = { hidden:{ opacity:0, y:14 }, show:{ opacity:1, y:0, transition:{ duration:0.35 } } };
 
@@ -28,7 +29,7 @@ const DOMAINS = [
   { name:'Supporting Families',        count:123, color:'text-muted-foreground', border:'border-border/30', bg:'bg-muted/5',   pct:21, desc:'All remaining FAM families: OT/NC/CI/ZG/AB/SB/LS/RS/AUB/PQB/SAP/Nucleus PCM etc.' },
 ];
 
-const TOTAL = DOMAINS.reduce((s,d)=>s+d.count,0);
+const TOTAL = TOTAL_INVENTIONS;
 
 const MILESTONES = [
   { date:'2026-01', label:'First 28 filed', count:28,  color:'text-violet-400' },
@@ -73,7 +74,7 @@ export default function PatentWall() {
         <div className="absolute inset-0 bg-gradient-to-br from-indigo-950/20 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[13px] font-mono border border-indigo-500/50 text-indigo-400 rounded px-2 py-1">616 INVENTIONS</span>
+            <span className="text-[13px] font-mono border border-indigo-500/50 text-indigo-400 rounded px-2 py-1">{TOTAL_INVENTIONS} INVENTIONS</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">80+ PATENT FAMILIES</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">§ 119(e) PRIORITY · 2026-07-07</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO THIRD-PARTY IP EXPOSURE</span>
@@ -82,13 +83,13 @@ export default function PatentWall() {
             The IP Moat
           </h1>
           <p className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            616 inventions across 80+ interlocking patent families covering the full governance stack —
+            {TOTAL_INVENTIONS} inventions across 80+ interlocking patent families covering the full governance stack —
             from codec to compliance, from continuous authorization to sovereign mesh networking.
             A competitor cannot replicate the platform without navigating the entire wall.
           </p>
           <div className="flex flex-wrap gap-6 justify-center">
             {[
-              { val:'616', sub:'total inventions', label:'GP-#1 through GP-#1642' },
+              { val:String(TOTAL_INVENTIONS), sub:'total inventions', label:'GP-#1 through GP-#1642' },
               { val:'80+', sub:'patent families',  label:'interlocking coverage' },
               { val:'2026', sub:'all filed',       label:'§ 119(e) priority date' },
             ].map(s => (
@@ -135,7 +136,7 @@ export default function PatentWall() {
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="mb-6">
           <h2 className="text-xl font-bold">Filing Milestones</h2>
-          <p className="text-sm text-muted-foreground mt-1">Portfolio grew from 28 to 616 inventions in a single year.</p>
+          <p className="text-sm text-muted-foreground mt-1">Portfolio grew from 28 to {TOTAL_INVENTIONS} inventions in a single year.</p>
         </div>
         <div className="relative">
           <div className="absolute left-6 top-0 bottom-0 w-px bg-border/30" />
@@ -153,7 +154,7 @@ export default function PatentWall() {
                   </div>
                   <div className="mt-1 h-1 w-full max-w-xs rounded-full bg-muted/20 overflow-hidden">
                     <motion.div className={`h-full rounded-full bg-current ${m.color}`}
-                      initial={{ width:0 }} whileInView={{ width:`${(m.count/616)*100}%` }}
+                      initial={{ width:0 }} whileInView={{ width:`${(m.count/TOTAL_INVENTIONS)*100}%` }}
                       transition={{ duration:0.6, delay:0.1 }} viewport={{ once:true }} />
                   </div>
                   <p className={`text-[13px] font-mono ${m.color} mt-0.5`}>{m.count} total inventions</p>
