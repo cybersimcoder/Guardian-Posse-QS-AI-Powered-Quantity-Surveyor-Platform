@@ -13,7 +13,7 @@ import {
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
   GitMerge, Package, Radio, Swords, Navigation, Heart, Globe, Crosshair,
-  Star, Pill, EyeOff, FileCheck2, Siren, Landmark, Inbox,
+  Star, Pill, EyeOff, FileCheck2, Siren, Landmark, Inbox, Home,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -400,6 +400,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Emergency Management",      path: "/emergency-management",       icon: Siren },
         { name: "Financial Infrastructure",  path: "/financial-infrastructure",   icon: Landmark },
         { name: "Site Composer",             path: "/sovereign-site-composer",    icon: Layers },
+        { name: "Home Net Sovereignty",      path: "/home-network-sovereignty",   icon: Home },
         { name: "SSC Access Inbox",          path: "/ssc-access-admin",           icon: Inbox },
         { name: "Quadradisic Compute",       path: "/quadradisic-compute",        icon: Cpu },
         { name: "GP Friends™",               path: "/gp-friends",                 icon: Heart },

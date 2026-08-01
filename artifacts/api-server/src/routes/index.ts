@@ -652,6 +652,12 @@ router.use("/compliance-repo", complianceRepoRouter);
 import claraNotesCnRouter from "./claranotes.js";
 router.use(claraNotesCnRouter);
 
+// ── FAM-HNS Home Network Sovereignty Suite (GP-#1613–#1622) ──────────────────
+// Bridges FAM-VSF (Sovereign Site Composer™) + FAM-MNT (MINT Networking)
+// across the full OSI stack with IDMZ for home network cybersecurity governance.
+import hnsRouter from "./hns.js";
+router.use(hnsRouter);
+
 router.use(protectedRouter);
 
 export default router;

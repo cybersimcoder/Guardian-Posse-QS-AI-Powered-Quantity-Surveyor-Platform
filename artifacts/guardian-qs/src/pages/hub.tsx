@@ -1971,6 +1971,92 @@ export default function Hub() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
+          HOME NETWORK SOVEREIGNTY — FAM-HNS
+          FAM-HNS · GP-#1613–#1622 · VSF × MNT bridge · Grandma Mode
+          Full OSI stack + IDMZ for home network cybersecurity
+      ════════════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden border-b" style={{ borderColor: "#0f2323", background: "#030d0d" }}>
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute top-0 left-1/3 w-[700px] h-[300px] rounded-full opacity-[0.10] blur-3xl"
+               style={{ background: "radial-gradient(ellipse, #14b8a6, transparent)" }} />
+          <div className="absolute bottom-0 right-1/4 w-[400px] h-[240px] rounded-full opacity-[0.07] blur-3xl"
+               style={{ background: "radial-gradient(ellipse, #8b5cf6, transparent)" }} />
+        </div>
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-14 sm:pt-18 pb-14 sm:pb-20">
+          <motion.div {...reveal} className="flex flex-wrap items-center justify-center gap-2 mb-8">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-widest"
+                  style={{ background: "#14b8a618", border: "1px solid #14b8a650", color: "#14b8a6" }}>
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#14b8a6" }} />
+              NEW · Home Network Sovereignty
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-widest"
+                  style={{ background: "#8b5cf615", border: "1px solid #8b5cf640", color: "#8b5cf6" }}>
+              FAM-HNS · GP-#1613–#1622
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-widest"
+                  style={{ background: "#06b6d415", border: "1px solid #06b6d440", color: "#06b6d4" }}>
+              VSF × MNT Bridge
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-widest"
+                  style={{ background: "#ec489915", border: "1px solid #ec489940", color: "#ec4899" }}>
+              Grandma Mode · HNSGM-CR
+            </span>
+          </motion.div>
+
+          <motion.div {...reveal} className="max-w-4xl mx-auto text-center mb-10">
+            <h2 className="text-3xl sm:text-4xl font-display font-bold mb-4">
+              Home Network{" "}
+              <span style={{ color: "#14b8a6" }}>Sovereignty</span>
+            </h2>
+            <p className="text-base text-slate-400 leading-relaxed mb-2">
+              Bridges <span style={{ color: "#8b5cf6" }}>Sovereign Site Composer™ (FAM-VSF)</span> and{" "}
+              <span style={{ color: "#14b8a6" }}>MINT Networking (FAM-MNT)</span> across the full OSI
+              stack — Layer 1 physical wire through Layer 7 application protocol — with an Industrial DMZ
+              for home network cybersecurity. Every layer carries its own GP receipt. Grandma Mode
+              translates every cryptographic event into plain English and provides a one-button
+              emergency lockdown that immediately notifies the family guardian.
+            </p>
+            <p className="text-sm font-mono" style={{ color: "#14b8a6bb" }}>
+              HNSVB-CR · HNSL1-CR · HNSL2-CR · HNSZN-CR · HNSL47-CR · HNSIOT-CR · HNSGM-CR · HNSTL-CR · HNSGF-CR · HNSSD-CR
+            </p>
+          </motion.div>
+
+          {/* Key capabilities grid */}
+          <motion.div {...reveal} className="grid sm:grid-cols-3 gap-4 mb-10 max-w-5xl mx-auto">
+            {[
+              { color: "#14b8a6", title: "OSI L1–L7 + IDMZ", receipt: "HNSZN-CR",
+                body: "Two-firewall true Industrial DMZ at L3. Each layer (physical → application) carries its own receipt hash. No rogue device can cross the IDMZ without a GP-signed policy." },
+              { color: "#ec4899", title: "Grandma Mode", receipt: "HNSGM-CR",
+                body: "Traffic-light posture indicator. Plain-language alert translations. One-button emergency lockdown with immediate family guardian notification." },
+              { color: "#f59e0b", title: "Three-VLAN IoT Isolation", receipt: "HNSL2-CR",
+                body: "IoT VLAN (100) / Personal VLAN (1) / Trusted VLAN (10). A compromised smart TV cannot reach Grandma's laptop. MAC allowlist enforces device registration." },
+            ].map((card, i) => (
+              <div key={i} className="rounded-xl border p-5" style={{ background: "#061212", borderColor: `${card.color}25` }}>
+                <div className="text-xs font-mono mb-2" style={{ color: card.color }}>{card.receipt}</div>
+                <div className="font-bold text-sm mb-2">{card.title}</div>
+                <p className="text-xs text-slate-500 leading-relaxed">{card.body}</p>
+              </div>
+            ))}
+          </motion.div>
+
+          <motion.div {...reveal} className="text-center">
+            <a href="/guardian-qs/home-network-sovereignty"
+               className="inline-flex items-center gap-2.5 px-7 py-3 rounded-xl font-bold text-sm transition-all hover:scale-105"
+               style={{
+                 background: "linear-gradient(135deg, #14b8a6, #06b6d4)",
+                 color: "#030d0d",
+                 boxShadow: "0 0 28px #14b8a630",
+               }}>
+              <span>Explore Home Network Sovereignty →</span>
+            </a>
+            <p className="text-[11px] font-mono text-slate-700 mt-4">
+              FAM-HNS · GP-#1613–#1622 · VSF × MNT · Grandma Mode · IDMZ · All submissions 2026-08-01
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════════════════
           Sovereign Composer — FAM-SCO Change Order Process & Software Agreement
           Brand change process · Non-TM orchestrating authority for white-label
       ════════════════════════════════════════════════════════════════════ */}

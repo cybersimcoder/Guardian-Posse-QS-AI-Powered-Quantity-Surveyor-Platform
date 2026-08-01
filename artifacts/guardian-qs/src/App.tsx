@@ -147,6 +147,7 @@ import GovAgentChain from "@/pages/GovAgentChain";
 import CtfAlignment from "@/pages/CtfAlignment";
 import FamDac from "@/pages/FamDac";
 import MintNetworking from "@/pages/MintNetworking";
+import HomeNetworkSovereignty from "@/pages/HomeNetworkSovereignty";
 import PcmFriendChain from "@/pages/PcmFriendChain";
 import CiedChain from "@/pages/CiedChain";
 import CgmChain from "@/pages/CgmChain";
@@ -601,6 +602,7 @@ function GatedRouter() {
             <Route path="/medical-breakthroughs" component={MedicalBreakthroughs} />
             <Route path="/kojie" component={KojieHub} />
             <Route path="/mint-networking" component={MintNetworking} />
+            <Route path="/home-network-sovereignty" component={HomeNetworkSovereignty} />
             <Route path="/pcm-friend-chain" component={PcmFriendChain} />
             <Route path="/crm-patent-chain" component={CrmPatentChain} />
             <Route path="/drone-command" component={DroneCommandHub} />
