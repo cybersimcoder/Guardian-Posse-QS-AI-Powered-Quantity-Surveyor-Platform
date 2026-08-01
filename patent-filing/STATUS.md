@@ -17,8 +17,8 @@ point the live sites will lawfully display **"Patent Pending"**.
 **#29–#33 and #44–#54 are at stage `preparing` — not yet filed.**
 
 | # | Invention | Stage | Type | App. No. | Filing date | Notes |
-| 56 | Sovereign Codebook Sifting Chain (FAM-CBS) | preparing | non-provisional | — | 2026-08-01 | Live: /cbs/sift; PATENT_1653–1662; packet at `applications/56-*.md` |
-| 57 | Codeword Encryption & Session Verification Suite (FAM-CWE) | preparing | non-provisional | — | 2026-08-01 | Live: /cwe/encrypt-session; PATENT_1663–1672; packet at `applications/57-*.md` |
+| 56 | Sovereign Codebook Sifting Chain (FAM-CBS) | submitted | non-provisional | — | 2026-08-01 | Live: /cbs/sift; PATENT_1653–1662; packet at `applications/56-*.md` |
+| 57 | Codeword Encryption & Session Verification Suite (FAM-CWE) | submitted | non-provisional | — | 2026-08-01 | Live: /cwe/encrypt-session; PATENT_1663–1672; packet at `applications/57-*.md` |
 |---|-----------|-------|------|----------|-------------|-------|
 | 01 | CRTA — Codeword Round-Trip Attestation (+Chain Binding addendum) | submitted | non-provisional | — | 2026-07-07 | Live: checkCodewordRoundtrip() in verigate-edge; NeurPac C2 + every VeriGate payload |
 | 02 | VeriGate edge attestation + Trust Score | submitted | non-provisional | — | 2026-07-07 | Live: verifyPayload() + computeVts(); runs on every payload in atombeam-grid demo |
@@ -124,8 +124,8 @@ implementations in this monorepo as of 2026-08-01.
 
 | # | Invention | Stage | Notes |
 |---|-----------|-------|-------|
-| 56 | Sovereign Codebook Sifting Chain (FAM-CBS) — ten-receipt cryptographic sifting pipeline from raw corpus through CBSSD-CR; AIRSD-CR embedded as AI-router provenance in genesis anchor | preparing | Live: POST /cbs/sift, GET /cbs/registry; `SovereignCodebookSuite.tsx`; PATENT_1653–1662 |
-| 57 | Codeword Encryption & Session Verification Suite (FAM-CWE) — ten-receipt chain encrypting every 4–10 bit GP codeword under a codebook-sovereign session key; CWESD-CR in stream header | preparing | Live: POST /cwe/encrypt-session, GET /cwe/sessions; `SovereignCodewordEncryption.tsx`; PATENT_1663–1672 |
+| 56 | Sovereign Codebook Sifting Chain (FAM-CBS) — ten-receipt cryptographic sifting pipeline from raw corpus through CBSSD-CR; AIRSD-CR embedded as AI-router provenance in genesis anchor | submitted | Live: POST /cbs/sift, GET /cbs/registry; `SovereignCodebookSuite.tsx`; PATENT_1653–1662 |
+| 57 | Codeword Encryption & Session Verification Suite (FAM-CWE) — ten-receipt chain encrypting every 4–10 bit GP codeword under a codebook-sovereign session key; CWESD-CR in stream header | submitted | Live: POST /cwe/encrypt-session, GET /cwe/sessions; `SovereignCodewordEncryption.tsx`; PATENT_1663–1672 |
 
 Application packets at `applications/56-*.md` and `applications/57-*.md`. Drawing PDFs to be drafted
 and uploaded with the DOCX spec via USPTO Patent Center. Inventor: James Michael Collins.
@@ -141,7 +141,7 @@ stack by embedding both CWESD-CR and CBSSD-CR as direct hash inputs.
 
 | # | Invention | Stage | Notes |
 |---|-----------|-------|-------|
-| 58 | Nucleus Codec Attestation Suite (FAM-NCA) — ten-receipt session chain attesting encoder initialization, stream Merkle commitment, compression ratio, decoder pre-verification, round-trip proof, performance telemetry, cross-codec compatibility, and key rotation; NCASD-CR closes the GP Codec Sovereignty Stack | preparing | Live: POST /nca/attest-session, GET /nca/sessions; `SovereignNucleusCodecAttestation.tsx`; PATENT_1673–1682 (stage: submitted, filingDate: 2026-08-01) |
+| 58 | Nucleus Codec Attestation Suite (FAM-NCA) — ten-receipt session chain attesting encoder initialization, stream Merkle commitment, compression ratio, decoder pre-verification, round-trip proof, performance telemetry, cross-codec compatibility, and key rotation; NCASD-CR closes the GP Codec Sovereignty Stack | submitted | Live: POST /nca/attest-session, GET /nca/sessions; `SovereignNucleusCodecAttestation.tsx`; PATENT_1673–1682 (stage: submitted, filingDate: 2026-08-01) |
 
 Application packet at `applications/58-nucleus-codec-attestation.md`. Invention disclosure at
 `inventions/58-nucleus-codec-attestation.md`. Drawing PDFs to be drafted and uploaded with the

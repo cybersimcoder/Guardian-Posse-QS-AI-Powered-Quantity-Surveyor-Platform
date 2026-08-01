@@ -389,10 +389,9 @@ export const PATENT_55: PatentStatus = { stage: "preparing" };
  * outputHash, generatedAtMs} — a domain no prior PCM invention addressed.
  * Two claims: chain integrity (PLPC.1), asymmetric verification (PLPC.2).
  * Live: pqcLlmProvenanceChain.ts in lib/neurpac-pcm.
- * Conceived 2026-07-09 — not yet filed. No formal (Isabelle/Z3) proof
- * written yet; PLPC.1/PLPC.2 are tested TypeScript properties only.
+ * Filed 2026-08-01.
  */
-export const PATENT_56: PatentStatus = { stage: "preparing" };
+export const PATENT_56: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * Invention #57: LLM Weight Quantization Provenance (LWQP, PCM-XXXVII)
@@ -409,7 +408,7 @@ export const PATENT_56: PatentStatus = { stage: "preparing" };
  * checkpoint's provenance and error bound are otherwise unverifiable.
  * Two claims: chain integrity (LWQP.1), distortion-gate soundness (LWQP.2).
  * Live: llmWeightQuantizationProvenance.ts in lib/neurpac-pcm.
- * Conceived 2026-07-09 — not yet filed. No formal (Isabelle/Z3) proof
+ * Filed 2026-08-01. No formal (Isabelle/Z3) proof
  * written yet; LWQP.1/LWQP.2 are tested TypeScript properties only.
  * SCOPE: parses REAL safetensors container files (a real from-scratch
  * reader — header JSON + tensor byte-offset table, F32/F16/BF16), extracts
@@ -427,7 +426,7 @@ export const PATENT_56: PatentStatus = { stage: "preparing" };
  * no accredited body has evaluated it. modelId/layerId are caller-asserted
  * labels, not verified against a model registry.
  */
-export const PATENT_57: PatentStatus = { stage: "preparing" };
+export const PATENT_57: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * Invention #58: Document Compaction & Redaction Attestation (DCRA, PCM-XXXVIII)
@@ -449,7 +448,7 @@ export const PATENT_57: PatentStatus = { stage: "preparing" };
  * Live: documentCompactionRedactionAttestation.ts + legalDocumentPipelineIntegration.ts
  * in lib/neurpac-pcm; wired into the "On-Prem Legal Document Pipeline"
  * section of /lwqp-checkpoint.
- * Conceived 2026-07-09 — not yet filed. No formal (Isabelle/Z3) proof
+ * Filed 2026-08-01. No formal (Isabelle/Z3) proof
  * written yet; DCRA.1/DCRA.2 are tested TypeScript properties only.
  * SCOPE (honest): PII/CUI detection is regex-pattern based — a real,
  * working first pass, NOT a certified DLP/PII product and NOT an
@@ -463,7 +462,7 @@ export const PATENT_57: PatentStatus = { stage: "preparing" };
  * building" depends entirely on which endpoint the caller's own code
  * sends it to next.
  */
-export const PATENT_58: PatentStatus = { stage: "preparing" };
+export const PATENT_58: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 /**
  * Invention #59: Local Cryptographic Safety Suite (LCSS, PCM-XXXIX)
