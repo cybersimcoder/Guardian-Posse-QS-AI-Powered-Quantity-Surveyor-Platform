@@ -194,6 +194,7 @@ export default function BfsPartnerCapstone() {
                         sub: "10 inventions · GP-#1723–#1732",
                         desc: "Binds GP's real-time operating system, Merkle-root governance, PCM^RTOS codec encryption, and Site Composer white-label packaging into a single AI governance deliverable. Every AI inference: WCET-scheduled, PCM-encrypted, Merkle-anchored before any OS layer touches it.",
                         icon: Cpu,
+                        href: "/gp-rtos-ai",
                       },
                       {
                         color: VIOLET, gp: "GP-NP-63 · FAM-PCM4",
@@ -201,8 +202,9 @@ export default function BfsPartnerCapstone() {
                         sub: "10 inventions · GP-#1733–#1742",
                         desc: "The four-convergence invention: Pulse Control Memory + Phase Control Modulation + PCM^RTOS Codec + Professional Cognitive Machine, unified for the first time in history into a Pi-deployed sovereignty kernel with domain AI agents for every regulated vertical.",
                         icon: Brain,
+                        href: "/pcm4-stack",
                       },
-                    ].map(({ color, gp, title, sub, desc, icon: Icon }) => (
+                    ].map(({ color, gp, title, sub, desc, icon: Icon, href }) => (
                       <div
                         key={title}
                         className="rounded-xl border p-5 space-y-2"
@@ -215,6 +217,13 @@ export default function BfsPartnerCapstone() {
                         </div>
                         <div className="text-[9px] font-mono text-white/30">{sub}</div>
                         <p className="text-xs text-white/55 leading-relaxed">{desc}</p>
+                        <a
+                          href={href}
+                          className="inline-flex items-center gap-1 text-[10px] font-mono mt-1"
+                          style={{ color }}
+                        >
+                          View invention page →
+                        </a>
                       </div>
                     ))}
                   </div>

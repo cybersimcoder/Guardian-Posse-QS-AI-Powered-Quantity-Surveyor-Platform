@@ -266,6 +266,8 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
     {
       label: "Infrastructure",
       items: [
+        { name: "GP_RTOS AI Stack",           path: "/gp-rtos-ai",                  icon: Cpu },
+        { name: "PCM⁴ Sovereignty Stack",     path: "/pcm4-stack",                  icon: Layers },
         { name: "Home Network Sovereignty",   path: "/home-network-sovereignty",    icon: Home },
         { name: "Quadradisic Compute",        path: "/quadradisic-compute",         icon: Cpu },
         { name: "Grid Sovereignty Chain",     path: "/grid-sovereignty",            icon: BatteryCharging },
