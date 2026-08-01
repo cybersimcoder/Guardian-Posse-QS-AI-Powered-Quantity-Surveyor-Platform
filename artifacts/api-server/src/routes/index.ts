@@ -652,6 +652,11 @@ router.use("/compliance-repo", complianceRepoRouter);
 import claraNotesCnRouter from "./claranotes.js";
 router.use(claraNotesCnRouter);
 
+// ── FAM-VGS VeriGate Sovereign Composer Bridge (GP-#1623–#1632) ─────────────
+// "Blockchain on blockchain with codewords." Bridges VTG × VG2 × VSF × SCO.
+import vgsRouter from "./vgs.js";
+router.use(vgsRouter);
+
 // ── FAM-HNS Home Network Sovereignty Suite (GP-#1613–#1622) ──────────────────
 // Bridges FAM-VSF (Sovereign Site Composer™) + FAM-MNT (MINT Networking)
 // across the full OSI stack with IDMZ for home network cybersecurity governance.

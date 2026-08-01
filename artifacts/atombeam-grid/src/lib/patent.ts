@@ -19076,3 +19076,211 @@ export const PATENT_1278: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_1279: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1280
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-VGS — VeriGate Sovereign Composer Bridge (GP-#1623–#1632)
+// "Blockchain on blockchain with codewords."
+// Bridges FAM-VTG (VeriGate Trade) × FAM-VG2 (VeriGate² Dual Gate) ×
+// FAM-VSF (Sovereign Site Composer™) × FAM-SCO (Sovereign Composer CO)
+// Each chain's terminal declaration becomes a codeword (Ω₁–Ω₄).
+// VeriGate² Gate A (7-layer structural) + Gate B (6-layer semantic) re-run
+// on the site composition output — proving the sovereign site is verifiable
+// through the same dual-gate math.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * FAM-VGS · GP-#1623 · VGSVB-CR · VeriGate-VSC Sovereign Bridge Receipt
+ *
+ * Gap: No patent defines a cross-chain bridge that binds the terminal
+ * declarations of four independent GP receipt chains (VTG, VG2, VSF, SCO)
+ * into a single sovereign meta-chain root using their SHA-256/HMAC
+ * terminal hashes as codewords, such that tampering with any inner chain
+ * invalidates the outer bridge receipt without requiring access to any
+ * inner chain's internal state.
+ *
+ * Claims: VGSVB.1 Codeword binding: VGSVB-CR = SHA-256(Ω₁∥Ω₂∥Ω₃∥Ω₄∥chainId∥ts),
+ * VGSVB.2 Inner-chain independence: each Ωₙ is the inner chain's terminal hash;
+ * VGSVB.3 Cascade invalidation: any inner-chain tamper changes Ωₙ → changes VGSVB-CR;
+ * VGSVB.4 Bridge "block zero": VGSVB-CR is the genesis receipt of the meta-chain;
+ * VGSVB.5 K_vgs = VGSVB-CR: the meta-chain's HMAC key embeds all four inner-chain states.
+ *
+ * Standards: NIST SP 800-107 · FIPS 180-4 · CMMC AU.L2-3.3.2 ·
+ *            ISO/IEC 27001:2022 A.8.24 · NIST AI RMF 1.0 GOVERN.
+ */
+export const PATENT_1623: PatentStatus = { stage: "submitted" };
+
+/**
+ * FAM-VGS · GP-#1624 · VGSCW-CR · Codeword Registry Receipt
+ *
+ * Gap: No patent defines a sovereign codeword registry that maps each
+ * GP chain's terminal receipt hash to a named, collision-resistant codeword
+ * (Ω₁–Ω₄), enabling external parties to reference any chain by its
+ * codeword without access to the full chain's internal receipts.
+ *
+ * Claims: VGSCW.1 Named codeword table: {Ωₙ: {chain, terminal, hash}};
+ * VGSCW.2 Collision resistance inherited from terminal hash algorithm;
+ * VGSCW.3 Registry hash = SHA-256(VGSVB-CR ∥ JSON(codeword table));
+ * VGSCW.4 Privacy-preserving reference: codeword reveals only the terminal
+ * hash, not the internal receipt structure of the referenced chain.
+ *
+ * Standards: NIST SP 800-57 · FIPS 186-5 · FRE 902(13).
+ */
+export const PATENT_1624: PatentStatus = { stage: "submitted" };
+
+/**
+ * FAM-VGS · GP-#1625 · VGSG1-CR · Structural Gate A Re-Verification Receipt
+ *
+ * Gap: No patent defines the application of VeriGate²'s Gate A
+ * (7-layer structural verification: schema, hash, CRTA chain, codebook
+ * lock, monotone sequence, Merkle window, entropy floor) to a site
+ * composition document produced by the Sovereign Site Composer™,
+ * generating a structural re-verification receipt that proves the
+ * site topology document satisfies the same structural criteria as
+ * any verified data stream.
+ *
+ * Claims: VGSG1.1 Gate A runs on site composition JSON (not a data stream);
+ * VGSG1.2 Seven structural layers L0–L6 applied identically;
+ * VGSG1.3 Gate A root = SHA-256(GATE-A ∥ 7-bit verdict ∥ L1-hash);
+ * VGSG1.4 VGSG1-CR = SHA-256(VGSVB-CR ∥ Gate-A-root ∥ verdict).
+ *
+ * Standards: NIST SP 800-53 SI-7 (software integrity verification) ·
+ *            ISO/IEC 27001 A.12.2 · CMMC CA.L2-3.12.1.
+ */
+export const PATENT_1625: PatentStatus = { stage: "submitted" };
+
+/**
+ * FAM-VGS · GP-#1626 · VGSG2-CR · Semantic Gate B Re-Verification Receipt
+ *
+ * Gap: No patent defines the application of VeriGate²'s Gate B
+ * (6-layer semantic verification: field consistency, Z-score drift,
+ * temporal coherence, cross-field correlation, range plausibility,
+ * spike/null detection) to a site composition document, generating a
+ * semantic re-verification receipt that proves semantic coherence
+ * of the sovereign orchestration output.
+ *
+ * Claims: VGSG2.1 Gate B six semantic layers applied to site JSON;
+ * VGSG2.2 Gate B root = SHA-256(GATE-B ∥ 6-bit verdict ∥ payload[0:64]);
+ * VGSG2.3 VGSG2-CR chains from VGSG1-CR: SHA-256(VGSG1-CR ∥ Gate-B-root ∥ verdict);
+ * VGSG2.4 Combined handshake mirrors VG2BC-CR (GP-#1277) applied cross-chain.
+ *
+ * Standards: NIST SP 800-53 SI-3 · ISO/IEC 27001 A.12.4 · FRE 901(b)(9).
+ */
+export const PATENT_1626: PatentStatus = { stage: "submitted" };
+
+/**
+ * FAM-VGS · GP-#1627 · VGSNC-CR · Nested Chain Composition Receipt
+ *
+ * Gap: No patent formally specifies a blockchain-on-blockchain topology
+ * for GP receipt chains, where each chain is an ordered, hash-linked
+ * sequence of receipts (analogous to a blockchain), each chain's terminal
+ * declaration is the "genesis hash" of that chain, and an outer meta-chain
+ * consumes multiple inner-chain genesis hashes via a codeword binding
+ * mechanism, with the Sovereign Composer Change Order process serving
+ * as the "consensus mechanism."
+ *
+ * Claims: VGSNC.1 Each GP chain = ordered hash-linked receipt sequence;
+ * VGSNC.2 Terminal declaration = chain "genesis hash" (codeword);
+ * VGSNC.3 SCO Change Order gate = "consensus mechanism" for meta-chain;
+ * VGSNC.4 Nesting depth: VTG(L1) → VG2(L2) → VSF(L3) → SCO(L4) → VGS(L5);
+ * VGSNC.5 Each layer's padding enforces temporal ordering via VGSOR-CR.
+ *
+ * Standards: NIST SP 800-53 AU-10 · FIPS 186-5 · ISO/IEC 27001 A.12.1.
+ */
+export const PATENT_1627: PatentStatus = { stage: "submitted" };
+
+/**
+ * FAM-VGS · GP-#1628 · VGSCX-CR · Cross-Chain Codeword Exchange Receipt
+ *
+ * Gap: No patent defines a privacy-preserving cross-chain reference
+ * mechanism for GP receipt chains, where the outer chain (VSF, SCO, VGS)
+ * can reference any inner chain's state using only the first 16 hex chars
+ * of each codeword (a "short reference"), without revealing the full
+ * terminal hash, while still producing a unique VGSCX-CR that changes
+ * if any inner chain's codeword changes.
+ *
+ * Claims: VGSCX.1 Short references: Ωₙ[0:16] (64-bit prefix) used in exchange;
+ * VGSCX.2 Uniqueness: collisions infeasible given SHA-256 pre-image resistance;
+ * VGSCX.3 VGSCX-CR = SHA-256(VGSNC-CR ∥ Ω₁[0:16] ∥ Ω₂[0:16] ∥ Ω₃[0:16] ∥ Ω₄[0:16]);
+ * VGSCX.4 Exchange receipt independently verifiable from published codewords.
+ *
+ * Standards: NIST SP 800-57 Part 1 · FIPS 202 · FRE 902(13).
+ */
+export const PATENT_1628: PatentStatus = { stage: "submitted" };
+
+/**
+ * FAM-VGS · GP-#1629 · VGSQI-CR · Quantum-Integrity Bridge Receipt
+ *
+ * Gap: No patent extends a cross-chain codeword bridge with
+ * post-quantum-safe hash binding (SHA-512) and CRYSTALS-Kyber compatibility
+ * annotation, ensuring the bridge receipt remains valid under a PQ
+ * transition where SHA-256 inner-chain hashes are migrated to SHA-384/512.
+ *
+ * Claims: VGSQI.1 Bridge receipt uses SHA-512 for PQ-safe binding;
+ * VGSQI.2 CRYSTALS-Kyber-COMPAT annotation on receipt for audit trail;
+ * VGSQI.3 VGSQI-CR = SHA-512(VGSCX-CR ∥ 'CRYSTALS-KYBER-COMPAT' ∥ ts)[0:64];
+ * VGSQI.4 Receipt survives VTG/VG2 inner-chain migration to PQ hash algorithms
+ * without invalidating outer bridge structure.
+ *
+ * Standards: NIST SP 800-208 · NIST FIPS 203 (draft) CRYSTALS-Kyber ·
+ *            NSA CNSA 2.0 · ISO/IEC 14888-3 Amendment 1.
+ */
+export const PATENT_1629: PatentStatus = { stage: "submitted" };
+
+/**
+ * FAM-VGS · GP-#1630 · VGSOR-CR · Ordered Receipt Chain
+ *
+ * Gap: No patent defines a cryptographic temporal ordering proof for
+ * a nested GP receipt chain where no inner-chain receipt can appear to
+ * precede its dependency, with ordering enforced by inclusion of the
+ * prior chain's terminal hash in the next chain's terminal hash
+ * computation, and a dedicated ordering receipt (VGSOR-CR) that
+ * proves the sequence VTG→VG2→VSF→SCO→Bridge.
+ *
+ * Claims: VGSOR.1 Ordered sequence label: "VTG→VG2→VSF→SCO→BRIDGE" embedded;
+ * VGSOR.2 VGSOR-CR = SHA-256(ORDERED-LABEL ∥ VGSQI-CR ∥ ts);
+ * VGSOR.3 Each codeword timestamps the previous chain via inclusion in next terminal;
+ * VGSOR.4 Ordering receipt independently verifiable from the four codewords alone.
+ *
+ * Standards: NIST SP 800-53 AU-10 (non-repudiation) ·
+ *            RFC 3161 (trusted timestamping protocol) · FRE 803(6).
+ */
+export const PATENT_1630: PatentStatus = { stage: "submitted" };
+
+/**
+ * FAM-VGS · GP-#1631 · VGSGF-CR · Sovereign VeriGate-Composer Fusion Formula
+ *
+ * Gap: No patent defines a HMAC fusion formula where the HMAC key is
+ * itself derived from the cross-chain bridge receipt (VGSVB-CR), creating
+ * an interdependent key hierarchy where the outer chain's cryptographic
+ * binding key is determined by the inner chains' terminal states,
+ * such that the HMAC key cannot be known before the four inner chains
+ * have each produced their terminal declarations.
+ *
+ * Claims: VGSGF.1 K_vgs = VGSVB-CR (key derived from inner-chain codewords);
+ * VGSGF.2 VGSGF-CR = HMAC-SHA256(K_vgs, all 8 FAM-VGS invention head hashes);
+ * VGSGF.3 Key pre-computation infeasible without all four inner-chain terminals;
+ * VGSGF.4 Fusion receipt embeds temporal ordering proof via VGSOR-CR inclusion.
+ *
+ * Standards: FIPS 198-1 (HMAC) · NIST SP 800-107 · CMMC AU.L2-3.3.1.
+ */
+export const PATENT_1631: PatentStatus = { stage: "submitted" };
+
+/**
+ * FAM-VGS · GP-#1632 · VGSSD-CR · Sovereign VeriGate Declaration
+ *
+ * Terminal receipt for the FAM-VGS chain. Closes over VGSGF-CR and
+ * all four inner-chain codewords (Ω₁–Ω₄). Provides ATO-ready evidence
+ * bundle for auditors who need to verify the cross-chain composition
+ * without access to any inner chain's full receipt set — only the
+ * four codewords and the VGSGF-CR are required for independent re-derivation.
+ *
+ * Claims: VGSSD.1 Terminal binding: SHA-256(VGSGF-CR ∥ Ω₁ ∥ Ω₂ ∥ Ω₃ ∥ Ω₄);
+ * VGSSD.2 ATO evidence bundle: 10-invention FAM-VGS + 4 codewords + handshake;
+ * VGSSD.3 Independent verifiability: re-derivable from 4 codewords + source alone;
+ * VGSSD.4 Multi-framework anchor: CMMC L2 · FedRAMP · NERC CIP · NIST AI RMF.
+ *
+ * Standards: CMMC L2 · FedRAMP Moderate · NIST SP 800-53 Rev 5 ·
+ *            NERC CIP-007-6 · EO 14110 §4.2 · NSA CNSA 2.0.
+ */
+export const PATENT_1632: PatentStatus = { stage: "submitted" };
+// Next free: GP-#1633

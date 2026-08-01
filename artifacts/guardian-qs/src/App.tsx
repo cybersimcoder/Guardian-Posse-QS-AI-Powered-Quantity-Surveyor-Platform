@@ -148,6 +148,7 @@ import CtfAlignment from "@/pages/CtfAlignment";
 import FamDac from "@/pages/FamDac";
 import MintNetworking from "@/pages/MintNetworking";
 import HomeNetworkSovereignty from "@/pages/HomeNetworkSovereignty";
+import VeriGateSovereignBridge from "@/pages/VeriGateSovereignBridge";
 import PcmFriendChain from "@/pages/PcmFriendChain";
 import CiedChain from "@/pages/CiedChain";
 import CgmChain from "@/pages/CgmChain";
@@ -603,6 +604,7 @@ function GatedRouter() {
             <Route path="/kojie" component={KojieHub} />
             <Route path="/mint-networking" component={MintNetworking} />
             <Route path="/home-network-sovereignty" component={HomeNetworkSovereignty} />
+            <Route path="/verigate-sovereign-bridge" component={VeriGateSovereignBridge} />
             <Route path="/pcm-friend-chain" component={PcmFriendChain} />
             <Route path="/crm-patent-chain" component={CrmPatentChain} />
             <Route path="/drone-command" component={DroneCommandHub} />

@@ -1,3 +1,4 @@
+- [FAM-VGS VeriGate Sovereign Composer Bridge](fam-vgs-verigate-sovereign-bridge.md) — GP-#1623–#1632; blockchain-on-blockchain with codewords Ω₁–Ω₄; Gate A(7L)+Gate B(6L) on site output; PATENT_1623–1632 in atombeam-grid; next free GP-#1633.
 - [FAM-HNS Home Network Sovereignty Suite](fam-hns-home-network-sovereignty.md) — GP-#1613–#1622; VSF × MNT bridge; OSI L1–L7 + IDMZ; Grandma Mode; /home-network-sovereignty; next free GP-#1623.
 - [FAM-SCO Sovereign Composer Orchestration](fam-sco-sovereign-composer.md) — GP-#1603–#1612; brand CO process + Software Agreement + hub section on main /; /sovereign-composer in guardian-qs; next free GP-#1613.
 - [FAM-WLG White Label Governance Chain](fam-wlg-white-label-governance.md) — GP-#1593–#1602; CO gate + code-hash baseline + variance monitor + rollback lock; wlg_change_orders DB + /white-label-governance in guardian-qs; next free GP-#1603.

@@ -2340,6 +2340,39 @@ export default function Hub() {
             </button>
           </motion.div>
 
+          {/* ── FAM-VGS VeriGate Sovereign Bridge ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.44 }}
+            className="rounded-2xl border px-6 py-5 mb-4 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+            style={{ borderColor: "#22c55e30", background: "#22c55e04" }}
+          >
+            <div className="p-3 rounded-xl shrink-0" style={{ background: "#22c55e15", border: "1px solid #22c55e30" }}>
+              <GitMerge className="h-5 w-5" style={{ color: "#22c55e" }} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="font-mono text-[10px] uppercase tracking-widest mb-1" style={{ color: "#22c55e70" }}>
+                FAM-VGS · GP-#1623–#1632 · VSF × VTG × VG2 × SCO
+              </div>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                <em className="text-emerald-300">Blockchain on blockchain with codewords.</em>{" "}
+                Each chain's terminal declaration becomes a codeword (Ω₁–Ω₄).{" "}
+                VeriGate² Gate A (7-layer structural) + Gate B (6-layer semantic) re-run on the
+                Sovereign Site Composer™ output. <span className="font-semibold text-emerald-300">10 inventions. 4 chains. One meta-chain root.</span>
+              </p>
+            </div>
+            <a
+              href="/guardian-qs/verigate-sovereign-bridge"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border text-xs font-bold hover:opacity-90 transition-colors whitespace-nowrap shrink-0"
+              style={{ borderColor: "#22c55e40", color: "#22c55e", background: "#22c55e08",
+                       boxShadow: "0 0 16px rgba(34,197,94,0.15)" }}
+            >
+              <GitMerge className="h-3.5 w-3.5" />
+              VeriGate Sovereign Bridge · VGSSD-CR
+            </a>
+          </motion.div>
+
           {/* ── VeriGate² Dual Gate ── */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
