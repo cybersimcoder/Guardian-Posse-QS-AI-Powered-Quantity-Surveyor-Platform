@@ -14,6 +14,7 @@ import {
 import { useAuth } from "@/lib/authContext";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
 import { getApiBase } from "@/lib/api";
+import { resolveCurrentStage, getStageEventForName, type CoRecord } from "@/lib/coStage";
 
 // ── Brand palette ────────────────────────────────────────────────────────────
 const BG      = "#06060f";

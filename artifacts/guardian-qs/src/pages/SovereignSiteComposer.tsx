@@ -1166,7 +1166,7 @@ export default function SovereignSiteComposer() {
                   <div>
                     <label className="block text-xs font-mono text-muted-foreground/70 mb-1.5">Requested profile</label>
                     <div className="px-3 py-2 rounded-lg text-sm font-mono" style={{ background: "#8b5cf610", border: "1px solid #8b5cf630", color: "#a78bfa" }}>
-                      {profile?.name ?? activeId}
+                      {profile?.label ?? activeId}
                     </div>
                   </div>
                 )}
