@@ -16,7 +16,7 @@
 - [ ] Utility Patent Application Transmittal (PTO/AIA/15)
 - [ ] Application Data Sheet (PTO/AIA/14) — data in PART C
 - [ ] Specification + claims + abstract (this PART A)
-- [ ] Drawings — `59-aca-extensions-drawings.pdf` (6 sheets; 37 CFR 1.84 compliant)
+- [x] Drawings — `59-aca-extensions-drawings.pdf` (6 sheets; 37 CFR 1.84 compliant)
 - [ ] Inventor's Oath or Declaration — PTO/AIA/01
 - [ ] Micro-Entity Certification — PTO/SB/15A
 - [ ] Fee payment; receipt saved; STATUS.md updated

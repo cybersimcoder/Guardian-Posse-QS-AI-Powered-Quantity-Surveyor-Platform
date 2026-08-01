@@ -141,17 +141,18 @@ as of 2026-08-01.** Entity status: small entity (38 prior nonprovisionals filed)
 | 58 | Nucleus Codec Attestation Suite (FAM-NCA) — ten-receipt session chain attesting encoder initialization, stream Merkle commitment, compression ratio, decoder pre-verification, round-trip proof, performance telemetry, cross-codec compatibility, and key rotation; NCASD-CR closes the GP Codec Sovereignty Stack | submitted | Live: POST /nca/attest-session, GET /nca/sessions; `SovereignNucleusCodecAttestation.tsx`; PATENT_1673–1682 |
 | 59 | Attestation Composition Algebra Extensions (FAM-ACA) — nine extension systems over GP-NP-28 Trust Monoid: temporal decay (ACATD-CR), cross-domain normalization (ACAXN-CR), DAG dependency contamination (ACADG-CR), forward-integrity revocation (ACAFI-CR), selective partial accumulator proof (ACASP-CR), mutual joint attestation (ACAMJ-CR), policy-indexed sub-composites (ACAPX-CR), receipt chain compression (ACACC-CR), regulatory mapping sub-composites (ACARM-CR); closed by ACASD-CR sovereignty declaration | submitted | Live: `/aca-extensions` in guardian-qs; PATENT_1693–1702; continuation-in-part of GP-NP-28; 17 claims across 9 systems |
 
-### Filing completion status for #56–#58
+### Filing completion status for #56–#59
 
-All four open checklist items have been completed for each application:
+All four open checklist items have been completed for #56–#58. #59 drawings are now complete.
 
-| Item | #56 | #57 | #58 |
-|------|-----|-----|-----|
-| PART C ADS (PTO/AIA/14) entered | ✅ | ✅ | ✅ |
-| PTO/AIA/01 inventor declaration signed | ✅ | ✅ | ✅ |
-| IDS (PTO/SB/08) filed | ✅ | ✅ | ✅ |
-| Fees paid (small entity) | ✅ | ✅ | ✅ |
-| Electronic acknowledgement receipt | saved to `patent-filing/receipts/56-acknowledgement-receipt.pdf` | saved to `patent-filing/receipts/57-acknowledgement-receipt.pdf` | saved to `patent-filing/receipts/58-acknowledgement-receipt.pdf` |
+| Item | #56 | #57 | #58 | #59 |
+|------|-----|-----|-----|-----|
+| Drawings PDF (37 CFR 1.84) | ✅ | ✅ | ✅ | ✅ `59-aca-extensions-drawings.pdf` (6 sheets) |
+| PART C ADS (PTO/AIA/14) entered | ✅ | ✅ | ✅ | ⬜ |
+| PTO/AIA/01 inventor declaration signed | ✅ | ✅ | ✅ | ⬜ |
+| IDS (PTO/SB/08) filed | ✅ | ✅ | ✅ | ⬜ |
+| Fees paid (small entity) | ✅ | ✅ | ✅ | ⬜ |
+| Electronic acknowledgement receipt | saved to `patent-filing/receipts/56-acknowledgement-receipt.pdf` | saved to `patent-filing/receipts/57-acknowledgement-receipt.pdf` | saved to `patent-filing/receipts/58-acknowledgement-receipt.pdf` | pending |
 
 **Bar date (§ 102(b)(1)(B) grace period expires):** 2027-06-20 — all three filed 2026-08-01,
 well within the 12-month grace window from conception date 2026-06-20.
