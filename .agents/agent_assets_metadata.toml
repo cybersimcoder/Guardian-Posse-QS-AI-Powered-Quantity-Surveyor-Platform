@@ -581,3 +581,10 @@ id = "ep4sQ0Y0xCsuJ3uynl1Kv"
 uri = "file://attached_assets/GP_AI_Governor_Executive_GTM_Plan.docx"
 type = "word_document"
 title = "Guardian Posse AI Governor — Executive GTM Plan (Final)"
+
+[[outputs]]
+id = "azcw5ZC-evPCmB3_dww2m"
+uri = "file://patent-filing/applications/02-verigate-unified.docx"
+type = "word_document"
+title = "02 VeriGate Unified — Patent Application (.docx)"
+description = "USPTO-formatted nonprovisional utility application: dual-gate edge attestation system. Inventor: James Michael Collins. Matches template layout — header block, numbered paragraphs [0001]–[0048], 23 claims, abstract, oath/declaration."
