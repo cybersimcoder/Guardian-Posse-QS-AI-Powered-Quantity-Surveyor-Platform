@@ -1541,6 +1541,26 @@ export default function Hub() {
             transition={{ duration: 0.5, delay: 0.38 }}
             className="flex flex-wrap items-center justify-center gap-3"
           >
+            {/* SpiderClaw installer — ADMIN ONLY */}
+            {isAdmin ? (
+              <button
+                onClick={() => setInstallerModalOpen(true)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-background font-bold text-sm hover:opacity-90 transition-opacity shadow-[0_6px_20px_-4px_rgba(56,189,248,0.35)]"
+              >
+                <Download className="w-4 h-4" />
+                SpiderClaw Installer
+              </button>
+            ) : (
+              <button
+                disabled
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border/40 text-muted-foreground/40 font-semibold text-sm cursor-not-allowed"
+                title="SpiderClaw installer is restricted to admin users"
+              >
+                <Lock className="w-4 h-4" />
+                SpiderClaw Installer
+              </button>
+            )}
+
             {/* Talent Scout */}
             <a
               href="/talent-scout/"
@@ -2353,6 +2373,15 @@ export default function Hub() {
                 >
                   <Layers className="w-5 h-5" />
                   Open Sovereign Site Composer →
+                </a>
+                <a
+                  href="/site-composer-preview"
+                  className="inline-flex items-center gap-2 px-6 py-4 rounded-xl font-bold text-sm border transition-all hover:scale-105"
+                  style={{ borderColor: "#8b5cf660", color: "#c4b5fd", background: "#8b5cf610" }}
+                  data-testid="hub-site-composer-preview-link"
+                >
+                  <MonitorPlay className="w-4 h-4" />
+                  Preview your white-label deployment
                 </a>
                 <a
                   href="/gp-friends"
