@@ -26,6 +26,7 @@ import RecruitingModeration from "@/pages/RecruitingModeration";
 import SecureCommsHub from "@/pages/SecureCommsHub";
 import DocIntelligenceBridge from "@/pages/DocIntelligenceBridge";
 import CMStandards from "@/pages/CMStandards";
+import PlatformAlignment from "@/pages/PlatformAlignment";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -61,6 +62,7 @@ function Router() {
         <Route path="/secure-comms" component={SecureCommsHub} />
         <Route path="/doc-intelligence" component={DocIntelligenceBridge} />
         <Route path="/cm-standards" component={CMStandards} />
+        <Route path="/platform-alignment" component={PlatformAlignment} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

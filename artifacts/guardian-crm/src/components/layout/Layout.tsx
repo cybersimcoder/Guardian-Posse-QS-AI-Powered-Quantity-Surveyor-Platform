@@ -19,6 +19,7 @@ import {
   Lock,
   Search,
   GitBranch,
+  Globe,
 } from "lucide-react";
 
 const navigation = [
@@ -39,6 +40,7 @@ const navigation = [
   { name: "Recruiting Moderation", href: "/recruiting-moderation", icon: ListChecks },
   { name: "Activities",            href: "/activities",            icon: Activity },
   { name: "Audit Trail",           href: "/audit",                 icon: ShieldCheck },
+  { name: "GP Platform Sync",      href: "/platform-alignment",    icon: Globe },
 ];
 
 const externalLinks = [
