@@ -21,7 +21,7 @@
 
 ## Filing checklist (this application)
 - [ ] PART A saved as DOCX for upload to USPTO Patent Center
-- [ ] PART B drawings drafted (black-and-white line art; draw.io / PowerPoint to PDF)
+- [x] PART B drawings drafted (5 sheets, PDF generated)
 - [ ] PART C ADS entered (PTO/AIA/14)
 - [ ] PTO/AIA/01 declaration signed (title matches PART A title exactly)
 - [ ] Entity status decided (micro vs small — see `filing-kit/micro-entity-and-fees.md`)

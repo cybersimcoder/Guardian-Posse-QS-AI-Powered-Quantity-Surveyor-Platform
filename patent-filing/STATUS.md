@@ -127,8 +127,8 @@ implementations in this monorepo as of 2026-08-01.
 | 56 | Sovereign Codebook Sifting Chain (FAM-CBS) — ten-receipt cryptographic sifting pipeline from raw corpus through CBSSD-CR; AIRSD-CR embedded as AI-router provenance in genesis anchor | submitted | Live: POST /cbs/sift, GET /cbs/registry; `SovereignCodebookSuite.tsx`; PATENT_1653–1662 |
 | 57 | Codeword Encryption & Session Verification Suite (FAM-CWE) — ten-receipt chain encrypting every 4–10 bit GP codeword under a codebook-sovereign session key; CWESD-CR in stream header | submitted | Live: POST /cwe/encrypt-session, GET /cwe/sessions; `SovereignCodewordEncryption.tsx`; PATENT_1663–1672 |
 
-Application packets at `applications/56-*.md` and `applications/57-*.md`. Drawing PDFs to be drafted
-and uploaded with the DOCX spec via USPTO Patent Center. Inventor: James Michael Collins.
+Application packets at `applications/56-*.md` and `applications/57-*.md`. Drawing PDFs (5 sheets each)
+generated and available. Upload DOCX spec + drawing PDFs via USPTO Patent Center. Inventor: James Michael Collins.
 Assignee: Guardian Posse, LLC.
 
 ---
@@ -144,8 +144,8 @@ stack by embedding both CWESD-CR and CBSSD-CR as direct hash inputs.
 | 58 | Nucleus Codec Attestation Suite (FAM-NCA) — ten-receipt session chain attesting encoder initialization, stream Merkle commitment, compression ratio, decoder pre-verification, round-trip proof, performance telemetry, cross-codec compatibility, and key rotation; NCASD-CR closes the GP Codec Sovereignty Stack | submitted | Live: POST /nca/attest-session, GET /nca/sessions; `SovereignNucleusCodecAttestation.tsx`; PATENT_1673–1682 (stage: submitted, filingDate: 2026-08-01) |
 
 Application packet at `applications/58-nucleus-codec-attestation.md`. Invention disclosure at
-`inventions/58-nucleus-codec-attestation.md`. Drawing PDFs to be drafted and uploaded with the
-DOCX spec via USPTO Patent Center. Inventor: James Michael Collins. Assignee: Guardian Posse, LLC.
+`inventions/58-nucleus-codec-attestation.md`. Drawing PDFs (5 sheets) generated and available.
+Upload DOCX spec + drawing PDFs via USPTO Patent Center. Inventor: James Michael Collins. Assignee: Guardian Posse, LLC.
 
 ---
 
