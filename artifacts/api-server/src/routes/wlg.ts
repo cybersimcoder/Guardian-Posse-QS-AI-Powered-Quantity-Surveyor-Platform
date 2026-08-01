@@ -127,7 +127,7 @@ router.get("/sco/agreement-ack", requireAuth, async (req: Request, res: Response
     const scoagReceipt = createHash("sha256")
       .update(`SCOAG-CR|${email}|${AGREEMENT_VERSION}|${AGREEMENT_HASH}|${Date.now()}`)
       .digest("hex");
-    const acked = await hasActiveAck(norm);
+    const acked = await hasActiveAck(email);
     res.json({ ok: true, hasAck: acked, version: AGREEMENT_VERSION, agreementHash: AGREEMENT_HASH });
   } catch (e) {
     console.error("[sco] agreement-ack GET:", e);
@@ -135,9 +135,9 @@ router.get("/sco/agreement-ack", requireAuth, async (req: Request, res: Response
   }
 });
 
-// ── POST /sco/agreement-ack ───────────────────────────────────────────────────
-// Partner acknowledges the current Software Agreement. Issues SCOAG-CR hash.
-router.post("/sco/agreement-ack", requireAuth, async (req: Request, res: Response) => {
+// ── POST /wlg/change-order ────────────────────────────────────────────────────
+// Partner submits a Change Order (auth + SCOAG-CR check enforced).
+router.post("/wlg/change-order", requireAuth, async (req: Request, res: Response) => {
   try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
 
@@ -212,10 +212,14 @@ router.post("/sco/agreement-ack", requireAuth, async (req: Request, res: Respons
       // An active CO already exists for this partner+type
     const existing = await db.execute(sql`
       SELECT id, co_number, partner_email, status, stage_events
-      FROM wlg_change_orders WHERE id = ${id}
+      FROM wlg_change_orders
+      WHERE partner_email = ${norm} AND change_type = ${type}
+        AND status IN ('pending','approved')
+      ORDER BY created_at DESC LIMIT 1
     `);
     const row = existing.rows[0] as {
       co_number: string; partner_email: string; status: string; stage_events: unknown;
+      change_type: string; change_title: string; deployment_id: string;
     };
       res.json({ ok: true, status: row?.status ?? "pending", coNumber: row?.co_number ?? coNumber });
       return;
@@ -261,7 +265,6 @@ router.get("/sco/agreement-acks", requireAuth, requireSuperAdmin, async (_req: R
       SELECT id, co_number, change_type, change_title, deployment_id, status,
              stage_events, receipt_hash, reviewer_note, created_at, reviewed_at
       FROM wlg_change_orders
-      WHERE partner_email = ${email}
       ORDER BY created_at DESC LIMIT 50
     `);
     const acks = rows.rows.map((r: any) => ({
@@ -297,6 +300,7 @@ router.post("/wlg/change-order-approve", requireAuth, requireSuperAdmin, async (
     }
     const row = existing.rows[0] as {
       co_number: string; partner_email: string; status: string; stage_events: unknown;
+      change_type: string; change_title: string; deployment_id: string;
     };
 
     const newStatus = action === "approve" ? "approved" : "denied";
@@ -312,7 +316,7 @@ router.post("/wlg/change-order-approve", requireAuth, requireSuperAdmin, async (
         .update(`SCOSK-CR|${row.co_number}|${row.partner_email}|${newStatus}|${Date.now()}`)
         .digest("hex");
     }
-    const updatedEvents = appendStageEvent(row.stage_events, stage as string);
+    const updatedEvents = appendStageEvent(row.stage_events, newStatus);
 
     await db.execute(sql`
       UPDATE wlg_change_orders
@@ -413,6 +417,7 @@ router.post("/wlg/advance-co-stage", requireAuth, requireSuperAdmin, async (req:
     }
     const row = existing.rows[0] as {
       co_number: string; partner_email: string; status: string; stage_events: unknown;
+      change_type: string; change_title: string; deployment_id: string;
     };
 
     // Only allow advancing approved COs (not denied/pending)
