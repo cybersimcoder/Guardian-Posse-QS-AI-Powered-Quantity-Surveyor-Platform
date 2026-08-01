@@ -16,23 +16,25 @@ import {
   TrendingUp,
   Brain,
   ListChecks,
+  Lock,
 } from "lucide-react";
 
 const navigation = [
   { name: "Dashboard",             href: "/",                      icon: LayoutDashboard },
   { name: "Pre-Meeting Brief",     href: "/brief",                 icon: Zap },
-  { name: "Pipeline",              href: "/pipeline",              icon: Kanban },
-  { name: "Contacts",              href: "/contacts",              icon: Users },
-  { name: "Deals",                 href: "/deals",                 icon: Briefcase },
-  { name: "Lead Pipeline",         href: "/leads",                 icon: TrendingUp },
-  { name: "Sales AI",              href: "/sales-ai",              icon: Brain },
-  { name: "Work Orders",           href: "/work-orders",           icon: ClipboardList },
-  { name: "Meetings",              href: "/meetings",              icon: Video },
-  { name: "Communications",        href: "/communications",        icon: Mail },
-  { name: "CM Process Guide",      href: "/cm-process",           icon: FileText },
-  { name: "Recruiting Moderation", href: "/recruiting-moderation", icon: ListChecks },
-  { name: "Activities",            href: "/activities",            icon: Activity },
-  { name: "Audit Trail",           href: "/audit",                 icon: ShieldCheck },
+  { name: "Pipeline",             href: "/pipeline",              icon: Kanban },
+  { name: "Contacts",             href: "/contacts",              icon: Users },
+  { name: "Deals",                href: "/deals",                 icon: Briefcase },
+  { name: "Lead Pipeline",        href: "/leads",                 icon: TrendingUp },
+  { name: "Sales AI",             href: "/sales-ai",              icon: Brain },
+  { name: "Work Orders",          href: "/work-orders",           icon: ClipboardList },
+  { name: "Meetings",             href: "/meetings",              icon: Video },
+  { name: "Secure Comms",         href: "/secure-comms",          icon: Lock },
+  { name: "Communications",       href: "/communications",        icon: Mail },
+  { name: "CM Process Guide",     href: "/cm-process",           icon: FileText },
+  { name: "Recruiting Moderation",href: "/recruiting-moderation", icon: ListChecks },
+  { name: "Activities",           href: "/activities",            icon: Activity },
+  { name: "Audit Trail",          href: "/audit",                 icon: ShieldCheck },
 ];
 
 const externalLinks = [

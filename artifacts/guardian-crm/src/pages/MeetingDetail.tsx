@@ -679,6 +679,10 @@ export default function MeetingDetail() {
             <Zap className="w-3 h-3" /> Prepare Brief
           </Link>
         )}
+        <Link href="/secure-comms"
+          className="flex items-center gap-1 text-[10px] font-mono text-violet-400 border border-violet-400/40 bg-violet-400/5 hover:bg-violet-400/15 transition-colors px-2.5 py-1">
+          <Lock className="w-3 h-3" /> Secure Channel
+        </Link>
         {meeting.dealId && (
           <Link href={`/deals/${meeting.dealId}`}
             className="text-[10px] font-mono text-muted-foreground/50 hover:text-primary transition-colors border border-border/30 px-2.5 py-1">

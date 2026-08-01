@@ -8,8 +8,9 @@ import {
   Zap, ArrowRight, Check, Lock, HardDrive, Building2,
   Radio, CheckCheck, Star, Package, ChevronRight,
   Wifi, AlertCircle, Hash, Clock, User, Phone,
-  DollarSign, MapPin, X as XIcon,
+  DollarSign, MapPin, X as XIcon, MessageSquare, Layers,
 } from "lucide-react";
+import { Link } from "wouter";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function djb2(s: string): number {
@@ -585,6 +586,52 @@ export default function SalesAi() {
                 </motion.div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Secure Comms Bridge ──────────────────────────────────────────── */}
+      <section className="py-16 px-6 border-t border-border/20">
+        <div className="max-w-5xl mx-auto space-y-8">
+          <motion.div variants={fade} initial="hidden" whileInView="show" viewport={{ once: true }}>
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-2 flex items-center gap-2">
+              <Lock className="w-3.5 h-3.5" /> Secure Comms Bridge · SCGR-CR GP-#1745
+            </div>
+            <h2 className="text-2xl font-bold mb-2">Sales AI → Sovereign Messenger</h2>
+            <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
+              Every governed sales note is available for secure transmission through the GP Sovereign Comms Hub.
+              ML-KEM-768 key-encapsulation binds the note to your contact record — the relay chain carries it
+              end-to-end with a VeriGate CRTA receipt. Zapier, MCP, and Slack bridge through the same sovereignty layer.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              { icon: Radio, color: "text-primary", border: "border-primary/30", bg: "bg-primary/5",
+                label: "GP Relay", desc: "TLS 1.3 + ML-KEM-768 overlay. Every note routed through the sovereign relay endpoint." },
+              { icon: Layers, color: "text-cyan-400", border: "border-cyan-400/30", bg: "bg-cyan-400/5",
+                label: "MCP Context Bus", desc: "Model Context Protocol exposes sales records and entity extracts to connected AI agents in real-time." },
+              { icon: MessageSquare, color: "text-yellow-400", border: "border-yellow-400/30", bg: "bg-yellow-400/5",
+                label: "Slack Bridge", desc: "Slack messages route through GP Relay for sovereignty. Channel key derived from ML-KEM-768 session." },
+            ].map(({ icon: Icon, color, border, bg, label, desc }) => (
+              <motion.div key={label} variants={fade} initial="hidden" whileInView="show" viewport={{ once: true }}
+                className={`border p-5 space-y-3 ${border} ${bg}`}>
+                <Icon className={`w-5 h-5 ${color}`} />
+                <div className="text-sm font-semibold">{label}</div>
+                <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Link href="/secure-comms"
+              className="inline-flex items-center gap-2 border border-primary/50 bg-primary/5 text-primary text-xs font-mono font-bold px-5 py-2.5 hover:bg-primary/10 transition-colors">
+              <Lock className="w-3.5 h-3.5" /> Open Secure Comms Hub
+            </Link>
+            <Link href="/meetings"
+              className="inline-flex items-center gap-2 border border-border/50 text-foreground/70 text-xs font-mono px-5 py-2.5 hover:border-primary/30 transition-colors">
+              Schedule Secure Meeting →
+            </Link>
           </div>
         </div>
       </section>
