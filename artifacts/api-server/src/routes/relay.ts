@@ -369,12 +369,12 @@ router.post("/relay/zapier/activate", (req, res) => {
 const GP_CYBER_BASE = "https://gpcybersecurity.com";
 const KOJIE_KEY     = process.env.KOJIE_API_KEY ?? "";
 
-function gpHmac(method: string, path: string): string {
+function gpHmac(method: string, path: string): { ts: string; sig: string } {
   const ts  = Math.floor(Date.now() / 1000).toString();
   const sig = createHmac("sha256", KOJIE_KEY)
     .update(`${method}\n${path}\n${ts}`)
     .digest("hex");
-  return `HMAC-SHA256 ts=${ts},sig=${sig}`;
+  return { ts, sig };
 }
 
 async function proxyGp(
@@ -383,11 +383,13 @@ async function proxyGp(
 ): Promise<void> {
   const path = `/api/relay/${endpoint}`;
   try {
+    const { ts, sig } = gpHmac("GET", path);
     const r = await fetch(`${GP_CYBER_BASE}${path}`, {
       headers: {
-        Authorization:  gpHmac("GET", path),
-        "X-Relay-ID":   process.env.GP_RELAY_ID ?? "",
-        "Content-Type": "application/json",
+        "X-GP-Timestamp": ts,
+        "X-GP-Signature": sig,
+        "X-Relay-ID":     process.env.GP_RELAY_ID ?? "",
+        "Content-Type":   "application/json",
       },
       signal: AbortSignal.timeout(10_000),
     });
