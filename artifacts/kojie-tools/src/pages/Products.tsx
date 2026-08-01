@@ -39,18 +39,18 @@ export const GP_PLATFORMS = [
   {
     id: "guardian-crm",
     name: "Guardian CRM",
-    subtitle: "Provable Business Development",
-    tag: "CRM · Ω Scoring · CMMC Binding",
-    desc: "The world's first cryptographically-audited CRM. Every contact, deal, and activity is SHA-256 chained and GOV^RND co-signed. Ω scores bind CMMC posture to opportunity probability — so your pipeline is provably clean.",
+    subtitle: "Admin CRM + Sovereign Project Vault",
+    tag: "CRM · Projects · PQC Comms · CM Records · GP Platform Sync",
+    desc: "The world's first cryptographically-audited CRM — now a full sovereign operations platform. Contacts, deals, and pre-meeting intelligence with Hunter.io enrichment. Secure Comms Hub (ML-KEM-768 PQC). CMII-aligned CM Standards. Doc Intelligence Bridge (5 engines). Platform Alignment Bridge to gpcybersecurity.com. Sovereign Project Vault with pentest, distributed architecture, white-label patch delivery, and Zapier compliance orchestration per project.",
     accent: "#f59e0b",
     accentDim: "rgba(245,158,11,0.10)",
     accentBorder: "rgba(245,158,11,0.25)",
     icon: "Ω",
     status: "live" as const,
-    stats: [{ label: "Audit Chain", value: "SHA-256" }, { label: "GOV^RND", value: "Co-Sig" }, { label: "GP Patents", value: "10" }],
+    stats: [{ label: "GP Inventions", value: "GP-#1743+" }, { label: "PQC", value: "ML-KEM-768" }, { label: "Modules", value: "20+" }],
     href: "/guardian-crm/",
     linkType: "internal" as const,
-    badge: "NEW",
+    badge: "COMMAND CENTER",
   },
   {
     id: "kojie-talent-scout",
@@ -115,6 +115,22 @@ export const GP_PLATFORMS = [
     href: "https://otcomply.com",
     linkType: "external" as const,
     badge: "PARTNER",
+  },
+  {
+    id: "ai-governance-evidence",
+    name: "AI Governance Evidence",
+    subtitle: "Cryptographic AI Evidence Portal",
+    tag: "AI Governance · CRTA · Audit · Compliance",
+    desc: "Standalone AI governance evidence portal with four certified primitives: CRTA receipt chain, Model Integrity Attestation (MIA), Input/Output Audit Record (IAR), and Access Control Log (ACL). Every AI decision chain-rooted and auditable by regulators without system access.",
+    accent: "#818cf8",
+    accentDim: "rgba(129,140,248,0.10)",
+    accentBorder: "rgba(129,140,248,0.25)",
+    icon: "⬡",
+    status: "live" as const,
+    stats: [{ label: "Primitives", value: "4 · CRTA/MIA/IAR/ACL" }, { label: "Audit", value: "Re-derivable" }, { label: "Standards", value: "EU AI Act · NIST" }],
+    href: "/ai-governance-evidence/",
+    linkType: "internal" as const,
+    badge: "NEW",
   },
 ] as const;
 
@@ -282,11 +298,209 @@ export const GP_TECH_PRODUCTS = [
     linkType: "internal" as const,
     badge: "NEW",
   },
+  {
+    id: "secure-comms-hub",
+    name: "Secure Comms Hub",
+    subtitle: "ML-KEM-768 PQ Channel Composer · FAM-SCH",
+    tag: "PQC · ML-KEM-768 · GP Relay · Zapier · MCP",
+    desc: "Post-quantum secure channel composer for mission-critical communications. Animates the full ML-KEM-768 key-encapsulation handshake, binds every communiqué to the GP relay chain, and bridges to Zapier, MCP, and Slack sovereignty layers. SCSH-CR (GP-#1743), SCKB-CR contact key binding (GP-#1744), SCGR-CR relay bridge (GP-#1745).",
+    accent: "#22d3ee",
+    accentDim: "rgba(34,211,238,0.10)",
+    accentBorder: "rgba(34,211,238,0.25)",
+    icon: "⬡",
+    status: "live" as const,
+    stats: [{ label: "Encryption", value: "ML-KEM-768" }, { label: "Standard", value: "FIPS 203" }, { label: "GP#", value: "GP-#1743–1745" }],
+    href: "/guardian-crm/secure-comms",
+    linkType: "internal" as const,
+    badge: "PQC · NEW",
+  },
+  {
+    id: "doc-intelligence-bridge",
+    name: "Doc Intelligence Bridge",
+    subtitle: "5-Engine CM Document Triage · DICB-CR",
+    tag: "DocDetective · CM Records · Work Orders · Change Orders",
+    desc: "Five GP-proprietary document intelligence engines surfaced inside the CRM for CM records triage. Paste any CM document — Work Order, Change Order, SOP, invoice, contract — and DocDetective classifies it, extracts structured metadata, flags anomalies, and routes it to the correct CRM register. Full corpus analysis (60K–600K documents) escalates to Guardian QS. DICB-CR GP-#1746.",
+    accent: "#38bdf8",
+    accentDim: "rgba(56,189,248,0.10)",
+    accentBorder: "rgba(56,189,248,0.25)",
+    icon: "⊕",
+    status: "live" as const,
+    stats: [{ label: "Engines", value: "5 · INV-DI-001–005" }, { label: "CM Routes", value: "Auto-triage" }, { label: "GP#", value: "GP-#1746" }],
+    href: "/guardian-crm/doc-intelligence",
+    linkType: "internal" as const,
+    badge: "NEW",
+  },
+  {
+    id: "cmii-cm-standards",
+    name: "CMII Software CM Standards",
+    subtitle: "GP-CM-PLAN-001 · CMII-Aligned Configuration Management",
+    tag: "CMII · ICM · CM Plan · ECO · Baselines · Records",
+    desc: "CMII/ICM-aligned Software Configuration Management Plan. GP-CM-PLAN-001 covers CI taxonomy (CI-SW/CA/INF/DOC), four baseline types (FBL/ABL/PBL/OBL), ECO change-control gate, Configuration Status Accounting, 8-gate software release process, FCA/PCA audit types, and a full records retention schedule (7–10 years by type). CMII-CR GP-#1747.",
+    accent: "#a78bfa",
+    accentDim: "rgba(167,139,250,0.10)",
+    accentBorder: "rgba(167,139,250,0.25)",
+    icon: "◈",
+    status: "live" as const,
+    stats: [{ label: "Doc ID", value: "GP-CM-PLAN-001" }, { label: "Baselines", value: "FBL/ABL/PBL/OBL" }, { label: "GP#", value: "GP-#1747" }],
+    href: "/guardian-crm/cm-standards",
+    linkType: "internal" as const,
+    badge: "CMII",
+  },
+  {
+    id: "platform-alignment-bridge",
+    name: "Platform Sovereignty Alignment Bridge",
+    subtitle: "Live Relay Sync · CRM ↔ gpcybersecurity.com",
+    tag: "SpiderClaw Relay · HMAC · CM Governance · CybDoc Push",
+    desc: "Bidirectional live relay sync between Guardian CRM (kojie.works) and gpcybersecurity.com — polling five relay endpoints (manifest, CM governance, OT intelligence, PCM^RTOS telemetry, portfolio), cross-validating proof surfaces and CM baselines, and enabling governed document delivery via the CybDoc push channel. PSAB-CR GP-#1748.",
+    accent: "#f59e0b",
+    accentDim: "rgba(245,158,11,0.10)",
+    accentBorder: "rgba(245,158,11,0.25)",
+    icon: "◉",
+    status: "live" as const,
+    stats: [{ label: "Relay Endpoints", value: "5 live" }, { label: "Auth", value: "HMAC-SHA256" }, { label: "GP#", value: "GP-#1748" }],
+    href: "/guardian-crm/platform-alignment",
+    linkType: "internal" as const,
+    badge: "RELAY · NEW",
+  },
+  {
+    id: "darn-project-vault",
+    name: "Distributed Architecture Resilience Network",
+    subtitle: "Sovereign Project Vault · DARN-CR · FAM-DAB",
+    tag: "Distributed Mesh · PQC Tunnel · VPN · Snowflake · Zapier",
+    desc: "Sovereign project container system. Each project gets a 5-tab command center: Distributed Architecture (VPN bridge, ML-KEM-768 PQC overlay, Snowflake connector, multi-node SpiderClaw relay mesh), Pentest (gpcybersecurity.com integration → DocDetective feed), White-Label Patch Manager (fleet delivery + WLPM-CR receipts), Governance Chain (SpiderClaw posture + 6 Zapier triggers), and Doc Intelligence (project-scoped). GP-#1749–1753.",
+    accent: "#34d399",
+    accentDim: "rgba(52,211,153,0.10)",
+    accentBorder: "rgba(52,211,153,0.25)",
+    icon: "∇",
+    status: "live" as const,
+    stats: [{ label: "GP Inventions", value: "GP-#1749–1753" }, { label: "Architecture", value: "PQC Mesh Tunnel" }, { label: "Zapier Triggers", value: "6 built-in" }],
+    href: "/guardian-crm/projects",
+    linkType: "internal" as const,
+    badge: "NEW FAMILY",
+  },
+] as const;
+
+// ── Services Offered ───────────────────────────────────────────────────────────
+// Professional services GP delivers on top of the products above.
+export const GP_SERVICES = [
+  {
+    id: "cmmc-gap-assessment",
+    name: "CMMC Gap Assessment",
+    subtitle: "gpcybersecurity.com · Professional Service",
+    tag: "CMMC 2.0 · L1 + L2 · Gap Analysis · Remediation Plan",
+    desc: "Professional CMMC 2.0 gap assessment delivered by Guardian Posse cybersecurity engineers. Over 70% of defense contractors have hidden gaps — we find and remediate them before your C3PAO assessment. Results feed directly into the Guardian CRM contact posture field and the SpiderClaw compliance chain.",
+    accent: "#00c8a0",
+    accentDim: "rgba(0,200,160,0.10)",
+    accentBorder: "rgba(0,200,160,0.25)",
+    icon: "◆",
+    status: "live" as const,
+    stats: [{ label: "Framework", value: "CMMC 2.0 L1/L2" }, { label: "Output", value: "Gap report + POA&M" }, { label: "Delivery", value: "gpcybersecurity.com" }],
+    href: "https://gpcybersecurity.com/cmmc-compliance-gap-assessment",
+    linkType: "external" as const,
+    badge: "SERVICE",
+  },
+  {
+    id: "pentest-engagement",
+    name: "Pentest Engagement Service",
+    subtitle: "PTSC-CR · PTFN-CR · PTRM-CR Receipt Chain",
+    tag: "PTES · OWASP Top 10 · NIST SP 800-115 · CIS 17/18",
+    desc: "Structured penetration test engagement with cryptographic receipt chains at every stage. Scope record (PTSC-CR), finding record (PTFN-CR), and remediation record (PTRM-CR) are all HMAC-signed and immutable after issuance. Findings feed automatically into the project DocDetective pipeline (PCDI-CR GP-#1751). Covers API, web, network, OT, and full-scope engagements.",
+    accent: "#f87171",
+    accentDim: "rgba(248,113,113,0.10)",
+    accentBorder: "rgba(248,113,113,0.25)",
+    icon: "⊗",
+    status: "live" as const,
+    stats: [{ label: "Methodology", value: "PTES · OWASP · NIST 800-115" }, { label: "Receipts", value: "PTSC/PTFN/PTRM-CR" }, { label: "Feed", value: "DocDetective auto-ingest" }],
+    href: "https://gpcybersecurity.com",
+    linkType: "external" as const,
+    badge: "SERVICE",
+  },
+  {
+    id: "white-label-program",
+    name: "White-Label Deployment Program",
+    subtitle: "Full GP Stack Under Your Brand",
+    tag: "White Label · Reseller · OEM · Custom Branding",
+    desc: "Deploy the entire Guardian Posse stack — Guardian QS, SpiderClaw, VeriGate, Nucleus Codec, MINT Networking, Sovereign Messenger — under your brand. No GP logo visible to your clients. Includes the White-Label Patch Manager (WLPM-CR GP-#1750) for ongoing firmware and software update delivery to your customer fleet with CRTA-signed receipts.",
+    accent: "#d4a843",
+    accentDim: "rgba(212,168,67,0.10)",
+    accentBorder: "rgba(212,168,67,0.25)",
+    icon: "Λ",
+    status: "live" as const,
+    stats: [{ label: "Brand", value: "100% white-label" }, { label: "Patch Mgr", value: "WLPM-CR · GP-#1750" }, { label: "Products", value: "Full stack" }],
+    href: "/guardian-qs/partners/whitelabel-program",
+    linkType: "internal" as const,
+    badge: "PARTNER",
+  },
+  {
+    id: "cm-standards-consulting",
+    name: "Configuration Management Consulting",
+    subtitle: "CMII-Aligned CM Plan Implementation",
+    tag: "CMII · ICM · GP-CM-PLAN-001 · ECO · Baselines · Audit",
+    desc: "End-to-end CMII-aligned Configuration Management plan implementation for defense, nuclear, and OT contractors. Covers CI taxonomy setup, baseline establishment (FBL/ABL/PBL/OBL), ECO change-control process, Configuration Status Accounting, records retention (7–10 years per GP retention schedule), and FCA/PCA audit preparation. Delivered against GP-CM-PLAN-001 v1.0.",
+    accent: "#a78bfa",
+    accentDim: "rgba(167,139,250,0.10)",
+    accentBorder: "rgba(167,139,250,0.25)",
+    icon: "◇",
+    status: "live" as const,
+    stats: [{ label: "Standard", value: "CMII / ICM" }, { label: "Plan", value: "GP-CM-PLAN-001" }, { label: "Audit Ready", value: "FCA + PCA" }],
+    href: "/guardian-crm/cm-standards",
+    linkType: "internal" as const,
+    badge: "SERVICE",
+  },
+  {
+    id: "distributed-architecture-build",
+    name: "Distributed Architecture Design & Build",
+    subtitle: "VPN · PQC Mesh · Snowflake · Zapier Orchestration",
+    tag: "DARN-CR · ML-KEM-768 · Distributed Mesh · Sovereign Relay",
+    desc: "Full distributed architecture design and build service. We design the network topology (VPN bridge, PQC mesh overlay using ML-KEM-768, Snowflake data connector, SpiderClaw multi-node relay), provision the infrastructure, configure Zapier compliance orchestration triggers, and deliver DARN-CR receipts for every layer. Exceeds traditional VPN in sovereignty, auditability, and quantum resistance.",
+    accent: "#38bdf8",
+    accentDim: "rgba(56,189,248,0.10)",
+    accentBorder: "rgba(56,189,248,0.25)",
+    icon: "⊞",
+    status: "live" as const,
+    stats: [{ label: "Architecture", value: "PQC Mesh / Hybrid" }, { label: "Encryption", value: "ML-KEM-768 all hops" }, { label: "Receipts", value: "DARN-CR · PQMT-CR" }],
+    href: "/guardian-crm/projects",
+    linkType: "internal" as const,
+    badge: "SERVICE",
+  },
+  {
+    id: "managed-compliance-monitoring",
+    name: "Managed Compliance Monitoring",
+    subtitle: "SpiderClaw + GP Relay · Continuous Posture",
+    tag: "SpiderClaw · CMMC · NIST 800-171 · 24/7 Monitoring",
+    desc: "24/7 managed compliance monitoring powered by SpiderClaw (offline CMMC continuous monitor) and SpiderClaw V2 (cross-platform sovereignty layer). We run the monitor inside your network, feed drift alerts through the GP relay, route critical findings via Zapier to your team, and deliver monthly VeriGate-signed compliance posture reports. Covers CMMC L1/L2, NIST 800-171, NERC CIP, and IEC 62443.",
+    accent: "#34d399",
+    accentDim: "rgba(52,211,153,0.10)",
+    accentBorder: "rgba(52,211,153,0.25)",
+    icon: "◑",
+    status: "live" as const,
+    stats: [{ label: "Monitor", value: "SpiderClaw V1 + V2" }, { label: "Standards", value: "CMMC · NIST · NERC" }, { label: "Reports", value: "VeriGate-signed" }],
+    href: "https://gpcybersecurity.com",
+    linkType: "external" as const,
+    badge: "MANAGED",
+  },
+  {
+    id: "regulatory-approval-support",
+    name: "Regulatory Approval Support",
+    subtitle: "ATO · FedRAMP · NRC · CMMC C3PAO Prep",
+    tag: "ATO · FedRAMP Moderate · NRC · CMMC Assessment Prep",
+    desc: "End-to-end regulatory approval support for defense, nuclear, and critical infrastructure contractors. We assemble the full ATO evidence package (OSCAL + VeriGate-signed artifacts), coordinate CMMC C3PAO preparation, support FedRAMP Moderate authorization, and navigate NRC 10 CFR 73.54 and DOE M 470.4-4A requirements. Every deliverable sealed in the GP proof chain so assessors can independently verify.",
+    accent: "#f59e0b",
+    accentDim: "rgba(245,158,11,0.10)",
+    accentBorder: "rgba(245,158,11,0.25)",
+    icon: "Σ",
+    status: "live" as const,
+    stats: [{ label: "Frameworks", value: "ATO · FedRAMP · NRC · CMMC" }, { label: "Evidence", value: "OSCAL + VeriGate" }, { label: "Verify", value: "Independent re-derive" }],
+    href: "https://gpcybersecurity.com",
+    linkType: "external" as const,
+    badge: "SERVICE",
+  },
 ] as const;
 
 type Platform     = (typeof GP_PLATFORMS)[number];
 type TechProduct  = (typeof GP_TECH_PRODUCTS)[number];
-type AnyProduct   = Platform | TechProduct;
+type Service      = (typeof GP_SERVICES)[number];
+type AnyProduct   = Platform | TechProduct | Service;
 
 const STATUS_COLORS: Record<string, string> = {
   live: "#00c8a0",
@@ -319,9 +533,9 @@ export default function Products() {
   return (
     <>
       <SiteMeta
-        title="Guardian Posse Products — Verified AI, Compliance & Engineering Platforms"
-        description="Every Guardian Posse product ships the same cryptographically-audited AI engine. Platforms: Kojie Tools, Guardian QS, Guardian CRM, Talent Scout, Verified Legal AI, PCM^RTOS Grid. Technology: VeriGate, GP^RTOS, SpiderClaw, MINT Networking, Nucleus Encoder/Decoder/Codebook SDKs, PCM^RTOS Chain, OTComply SDK Bridge, Sovereign Messenger."
-        keywords="Guardian Posse products, Kojie Tools, Guardian QS, Guardian CRM, Talent Scout, Verified Legal AI, PCM RTOS, OTComply, VeriGate, GP RTOS, SpiderClaw, MINT Networking, IT OT governance, ISA IEC 62443, NERC CIP, Nucleus Encoder, Nucleus Decoder, Nucleus Codebook, OTComply SDK Bridge, Sovereign Messenger, engineering calculators"
+        title="Guardian Posse Products & Services — Verified AI, Compliance & Engineering Platforms"
+        description="9 platforms, 16 technology products, 7 professional services. Guardian Posse: Kojie Tools, Guardian QS, Guardian CRM, Talent Scout, Verified Legal AI, PCM^RTOS Grid, AI Governance Evidence. Tech: VeriGate, GP^RTOS, SpiderClaw, MINT Networking, Nucleus SDKs, Secure Comms Hub, Doc Intelligence Bridge, DARN Project Vault, Platform Alignment Bridge. Services: CMMC Gap Assessment, Pentest, White-Label, CM Consulting, Distributed Architecture, Managed Monitoring, Regulatory ATO."
+        keywords="Guardian Posse products services, Kojie Tools, Guardian QS, Guardian CRM, Talent Scout, Verified Legal AI, PCM RTOS, OTComply, VeriGate, GP RTOS, SpiderClaw, MINT Networking, Nucleus Encoder, Nucleus Decoder, Secure Comms Hub, Doc Intelligence Bridge, DARN, WLPM, PQMT, CMII, CMMC gap assessment, pentest engagement, white label program, regulatory ATO support, managed compliance monitoring"
         path="/products"
       />
 
@@ -352,25 +566,27 @@ export default function Products() {
           {/* Hero */}
           <div style={{ textAlign: "center", marginBottom: 48 }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 16px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 12, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.18em", fontWeight: 700, marginBottom: 24 }}>
-              ◆ PRODUCT CATALOGUE · {GP_PLATFORMS.length} PLATFORMS · {GP_TECH_PRODUCTS.length} TECHNOLOGY PRODUCTS
+              ◆ PRODUCT CATALOGUE · {GP_PLATFORMS.length} PLATFORMS · {GP_TECH_PRODUCTS.length} TECHNOLOGY PRODUCTS · {GP_SERVICES.length} SERVICES
             </div>
             <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(38px, 6vw, 64px)", fontWeight: 700, lineHeight: 1.0, margin: "0 auto 18px", letterSpacing: "-0.015em", maxWidth: 860 }}>
               One engine.<br />
-              <span style={{ color: gold }}>Seven platforms. Ten products.</span>
+              <span style={{ color: gold }}>{GP_PLATFORMS.length} platforms. {GP_TECH_PRODUCTS.length} products. {GP_SERVICES.length} services.</span>
             </h1>
             <p style={{ fontSize: 17, color: "rgba(255,255,255,0.75)", lineHeight: 1.6, margin: "0 auto", maxWidth: 680 }}>
-              Every platform below runs the same cryptographically-audited AI core — math-gated by 4-model consensus, SHA-256 chained, and audit-ready by construction. The technology products below are what powers them.
+              Every platform runs the same cryptographically-audited AI core — math-gated by 4-model consensus, SHA-256 chained, and audit-ready by construction. GP-#1753 inventions filed. The technology products, SDKs, and services below are what powers them and what we deliver.
             </p>
           </div>
 
           {/* Engine badge row */}
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, marginBottom: 56 }}>
             {[
-              { label: "4-Model Consensus",     icon: "△" },
+              { label: "4-Model Consensus",      icon: "△" },
               { label: "SHA-256 Receipt Chain",  icon: "◆" },
-              { label: "Math-Gated Output",      icon: "Σ" },
+              { label: "ML-KEM-768 PQC",         icon: "⬡" },
               { label: "GOV^RND Co-Sig",         icon: "◈" },
-              { label: "600+ Inventions Filed",  icon: "⊛" },
+              { label: "GP-#1753 Inventions",    icon: "⊛" },
+              { label: "CMII CM Standards",      icon: "◇" },
+              { label: "SpiderClaw Relay",       icon: "◑" },
             ].map(b => (
               <div key={b.label} style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "6px 14px", borderRadius: 8, background: card, border: `1px solid ${border}`, fontSize: 12, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.60)", letterSpacing: "0.06em" }}>
                 <span style={{ color: primary }}>{b.icon}</span>
@@ -415,13 +631,31 @@ export default function Products() {
             ))}
           </div>
 
+          {/* ── SECTION 3: Services ───────────────────────────────────────────── */}
+          <SectionHeading
+            icon="◑"
+            title="Services Offered"
+            sub={`${GP_SERVICES.length} professional services — delivered by Guardian Posse engineers and delivered on top of the products above`}
+            accent="#f87171"
+            card={card}
+            border={border}
+            fg={fg}
+            muted={muted}
+          />
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 360px), 1fr))", gap: 18, marginBottom: 56 }}>
+            {GP_SERVICES.map((p) => (
+              <ProductCard key={p.id} product={p} onClick={() => handleClick(p)} {...sharedCardProps} />
+            ))}
+          </div>
+
           {/* CTA footer */}
           <div style={{ marginTop: 16, padding: "36px 32px", background: card, border: `1px solid ${primaryBorder}`, borderLeft: `3px solid ${primary}`, borderRadius: 16, textAlign: "center" }}>
             <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(22px, 3vw, 32px)", fontWeight: 700, color: fg, marginBottom: 10 }}>
               Ready to deploy the full GP stack?
             </div>
             <p style={{ fontSize: 15, color: "rgba(255,255,255,0.65)", marginBottom: 22, lineHeight: 1.55, maxWidth: 600, margin: "0 auto 22px" }}>
-              Every GP platform and technology product can be combined. Guardian QS ships SpiderClaw, VeriGate, and Nucleus Codec together. The White Label Program deploys everything under your brand name — no GP logo visible to your clients.
+              Every GP platform, product, and service can be combined. Guardian QS ships SpiderClaw, VeriGate, and Nucleus Codec together. DARN project vaults bring distributed architecture, pentest receipts, white-label patch delivery, and Zapier orchestration to every client engagement. White Label deploys the full stack under your brand.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
               <a href="/guardian-qs/partners/whitelabel-program" style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 24px", borderRadius: 10, background: primary, color: "#080b0d", fontWeight: 700, fontSize: 14, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em", textDecoration: "none" }}>
