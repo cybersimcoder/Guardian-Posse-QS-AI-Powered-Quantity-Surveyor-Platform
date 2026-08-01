@@ -31,7 +31,6 @@ import { pool } from "@workspace/db";
 import crypto from "node:crypto";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
-
 const router = Router();
 
 function nanoid()  { return crypto.randomBytes(8).toString("hex"); }
@@ -178,12 +177,9 @@ async function postToSlack(
 router.get("/slack/channels", requireAuth, async (_req: Request, res: Response) => {
   try {
     await ensureTables();
-    const { rows } = await pool.query(
-      `SELECT id, channel_name, description, active,
-              webhook_url IS NOT NULL AS configured,
-              last_posted, post_count, created_at
-       FROM slack_channel_configs ORDER BY channel_name ASC`
-    );
+      const { rows } = await pool.query(
+        `SELECT webhook_url FROM slack_channel_configs WHERE channel_name=$1`, [channelName]
+      );
     res.json({ channels: rows });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
@@ -228,7 +224,7 @@ router.delete("/slack/channels/:name", requireAuth, requireAdmin, async (req: Re
 // ── POST /slack/send ──────────────────────────────────────────────────────────
 // Post an ad-hoc message to a named GP channel.
 router.post("/slack/send", requireAuth, async (req: Request, res: Response) => {
-  try {
+  try:
     const { channel, text, blocks, message_type, source } = req.body as {
       channel?: string; text?: string; blocks?: object[];
       message_type?: string; source?: string;
@@ -236,7 +232,7 @@ router.post("/slack/send", requireAuth, async (req: Request, res: Response) => {
     if (!channel || !text)
       return res.status(400).json({ error: "channel and text required." });
 
-    const result = await postToSlack(channel, text, blocks, message_type ?? "agent_event", source ?? "gp-crm");
+    const result = await postToSlack(channelName, text, undefined, "agent_event", "test");
     res.json(result);
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
@@ -247,14 +243,10 @@ router.get("/slack/feed", requireAuth, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const limit  = Math.min(parseInt((req.query.limit as string) ?? "50"), 200);
-    const channel = req.query.channel as string | undefined;
-    const { rows } = await pool.query(
-      `SELECT id, channel_name, message_type, text, status, sabr_receipt, aoss_receipt, source, created_at
-       FROM slack_message_log
-       ${channel ? "WHERE channel_name=$2" : ""}
-       ORDER BY created_at DESC LIMIT $1`,
-      channel ? [limit, channel] : [limit]
-    );
+    const channel = channelMap[event_type] ?? "gp-agents";
+      const { rows } = await pool.query(
+        `SELECT webhook_url FROM slack_channel_configs WHERE channel_name=$1`, [channelName]
+      );
     res.json({ messages: rows });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
@@ -398,9 +390,9 @@ router.post("/slack/sync-offline", requireAuth, async (req: Request, res: Respon
 router.get("/slack/sync-log", requireAuth, async (_req: Request, res: Response) => {
   try {
     await ensureTables();
-    const { rows } = await pool.query(
-      `SELECT * FROM slack_sync_log ORDER BY synced_at DESC LIMIT 50`
-    );
+      const { rows } = await pool.query(
+        `SELECT webhook_url FROM slack_channel_configs WHERE channel_name=$1`, [channelName]
+      );
     res.json({ syncs: rows });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
@@ -442,13 +434,9 @@ router.post("/slack/agent-event", requireAuth, async (req: Request, res: Respons
       critical: "🚨", high: "🔴", normal: "🔵", low: "⚪"
     };
     const pe = priorityEmoji[priority] ?? "🔵";
-    const text = [
-      `${pe} *[${event_type.toUpperCase()}]* ${title}`,
-      detail ? `> ${detail}` : null,
-      `_Source: ${agent} · ${new Date().toLocaleString()}_`,
-    ].filter(Boolean).join("\n");
+    const text = `✅ *GP Channel Test* — \`#${channelName}\` is connected.\n_SABR-CR · GP-#1754 · ${new Date().toLocaleString()}_`;
 
-    const result = await postToSlack(channel, text, undefined, "agent_event", agent);
+    const result = await postToSlack(channelName, text, undefined, "agent_event", "test");
     res.json({ ...result, channel, event_type });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
