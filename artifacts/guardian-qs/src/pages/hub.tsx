@@ -23,7 +23,7 @@ import {
   GraduationCap, BookOpen, Server, ExternalLink, Database, BrainCircuit,
   Building2, WifiOff, Satellite, Navigation, Heart, Signal, TrendingDown,
   Download, Terminal, Copy, Check, ClipboardList, FileCheck2, Boxes,
-  ChevronRight, ArrowLeftRight, Webhook,
+  ChevronRight, ArrowLeftRight, Webhook, FileText,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -1966,6 +1966,178 @@ export default function Hub() {
               </p>
             </div>
           </motion.div>
+
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════════════════
+          Sovereign Composer — FAM-SCO Change Order Process & Software Agreement
+          Brand change process · Non-TM orchestrating authority for white-label
+      ════════════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden border-b" style={{ borderColor: "#1a1c38", background: "#06060f" }}>
+        {/* Ambient glow */}
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute top-0 left-1/3 w-[600px] h-[300px] rounded-full opacity-[0.10] blur-3xl"
+               style={{ background: "radial-gradient(ellipse, #6366f1, transparent)" }} />
+          <div className="absolute bottom-0 right-1/4 w-[400px] h-[240px] rounded-full opacity-[0.07] blur-3xl"
+               style={{ background: "radial-gradient(ellipse, #8b5cf6, transparent)" }} />
+        </div>
+
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-10 sm:pt-14 pb-12 sm:pb-16">
+
+          {/* ── Badge row ── */}
+          <motion.div {...reveal} className="flex flex-wrap items-center justify-center gap-2 mb-8">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-widest"
+                  style={{ background: "#6366f118", border: "1px solid #6366f150", color: "#6366f1" }}>
+              <Layers className="h-3.5 w-3.5" />
+              Sovereign Composer
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-widest"
+                  style={{ background: "#8b5cf615", border: "1px solid #8b5cf640", color: "#8b5cf6" }}>
+              FAM-SCO · GP-#1603–#1612
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-widest"
+                  style={{ background: "#22c55e15", border: "1px solid #22c55e40", color: "#22c55e" }}>
+              <CheckCircle2 className="h-3 w-3" />
+              10 inventions · submitted
+            </span>
+          </motion.div>
+
+          {/* ── Headline ── */}
+          <motion.div {...reveal} className="text-center mb-4">
+            <h2 className="text-3xl sm:text-5xl font-display font-bold leading-tight">
+              The Brand <span style={{ color: "#6366f1" }}>Change Process</span>
+            </h2>
+            <p className="mt-3 text-base sm:text-lg text-slate-300/80 max-w-3xl mx-auto leading-relaxed">
+              The Sovereign Composer is the orchestrating authority for every white-label Change Order
+              and Software Agreement. No patch applies. No config changes. No rollbacks — without
+              a GP-approved cryptographic receipt.
+            </p>
+          </motion.div>
+
+          {/* ── 7-step CO pipeline (horizontal flow) ── */}
+          <motion.div {...reveal} className="mt-10 mb-10">
+            <div className="hidden sm:flex items-center justify-center gap-0">
+              {[
+                { step: "01", label: "Draft",      color: "#6366f1" },
+                { step: "02", label: "Submitted",  color: "#8b5cf6" },
+                { step: "03", label: "Review",     color: "#06b6d4" },
+                { step: "04", label: "Approved",   color: "#22c55e" },
+                { step: "05", label: "Patch",      color: "#f59e0b" },
+                { step: "06", label: "Verified",   color: "#22c55e" },
+                { step: "07", label: "Archived",   color: "#60a5fa" },
+              ].map((s, i, arr) => (
+                <div key={i} className="flex items-center">
+                  <div className="flex flex-col items-center gap-1.5">
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center font-mono text-xs font-bold border-2"
+                         style={{ borderColor: s.color, color: s.color, background: `${s.color}15` }}>
+                      {s.step}
+                    </div>
+                    <span className="text-[11px] font-semibold" style={{ color: s.color }}>{s.label}</span>
+                  </div>
+                  {i < arr.length - 1 && (
+                    <ChevronRight className="w-5 h-5 mx-1 text-slate-600 shrink-0" />
+                  )}
+                </div>
+              ))}
+            </div>
+            {/* Mobile: condensed list */}
+            <div className="sm:hidden grid grid-cols-4 gap-2">
+              {[
+                { step: "01", label: "Draft",    color: "#6366f1" },
+                { step: "02", label: "Submit",   color: "#8b5cf6" },
+                { step: "03", label: "Review",   color: "#06b6d4" },
+                { step: "04", label: "Approve",  color: "#22c55e" },
+                { step: "05", label: "Patch",    color: "#f59e0b" },
+                { step: "06", label: "Verify",   color: "#22c55e" },
+                { step: "07", label: "Archive",  color: "#60a5fa" },
+              ].map((s, i) => (
+                <div key={i} className="rounded-lg border p-2.5 text-center"
+                     style={{ borderColor: `${s.color}40`, background: `${s.color}10` }}>
+                  <div className="font-mono text-[10px] font-bold" style={{ color: s.color }}>{s.step}</div>
+                  <div className="text-[11px] font-semibold" style={{ color: s.color }}>{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* ── Receipt chain strip ── */}
+          <motion.div {...reveal} className="flex flex-wrap justify-center gap-2 mb-8">
+            {["SCOID-CR", "SCOAG-CR", "SCOCO-CR", "SCOSK-CR", "SCOPS-CR", "SCOVF-CR", "SCOST-CR", "SCOAR-CR", "→", "SCOGF-CR"].map((t, i) => (
+              <span key={i}
+                    className={`text-[11px] font-mono px-2.5 py-1 rounded-md ${t === "→" ? "text-slate-600" : ""}`}
+                    style={t !== "→" ? { background: "#6366f118", color: "#6366f1", border: "1px solid #6366f140" } : {}}>
+                {t}
+              </span>
+            ))}
+          </motion.div>
+
+          {/* ── Key capability cards ── */}
+          <div className="grid sm:grid-cols-3 gap-4 mb-10">
+            {[
+              {
+                icon: FileText,
+                color: "#8b5cf6",
+                title: "Software Agreement Gate",
+                body: "Every Partner signs a hash-anchored Software Agreement (SCOAG-CR) at onboarding. Every CO embeds that hash. Scope creep or unauthorized changes are structurally impossible — the Composer rejects any CO referencing an outdated agreement.",
+              },
+              {
+                icon: GitMerge,
+                color: "#6366f1",
+                title: "Change Order Orchestration",
+                body: "7-stage lifecycle: Draft → Submitted → Review → Approved → Patch Issued → Verified → Archived. Every stage issues a distinct receipt. No stage can be skipped. Rollbacks also require a CO — partners cannot silently revert.",
+              },
+              {
+                icon: Shield,
+                color: "#06b6d4",
+                title: "Governance Fusion",
+                body: "SCOGF-CR fuses all 10 receipts into one partner-specific posture hash, keyed to the deployment identity. This is what gets embedded into ATO packages, audit reports, and third-party verifications.",
+              },
+            ].map(({ icon: Icon, color, title, body }, i) => (
+              <motion.div
+                key={i}
+                {...reveal}
+                transition={{ delay: i * 0.07 }}
+                className="rounded-xl border p-5"
+                style={{ background: "#0b0c1e", borderColor: "#1a1c38" }}
+              >
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center mb-3"
+                     style={{ background: `${color}18`, border: `1px solid ${color}40` }}>
+                  <Icon className="w-4 h-4" style={{ color }} />
+                </div>
+                <div className="font-semibold text-sm mb-2">{title}</div>
+                <div className="text-xs text-slate-400/80 leading-relaxed">{body}</div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* ── CTA ── */}
+          <motion.div {...reveal} className="flex flex-wrap gap-3 justify-center">
+            <a
+              href="/sovereign-composer"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-base transition-all hover:scale-105"
+              style={{
+                background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
+                color: "white",
+                boxShadow: "0 0 36px #6366f130",
+              }}
+            >
+              <Layers className="w-5 h-5" />
+              Open Sovereign Composer →
+            </a>
+            <a
+              href="/white-label-governance"
+              className="inline-flex items-center gap-2 px-6 py-4 rounded-xl font-bold text-sm border transition-all hover:scale-105"
+              style={{ borderColor: "#8b5cf660", color: "#8b5cf6", background: "#8b5cf610" }}
+            >
+              <GitMerge className="w-4 h-4" />
+              WL Governance Inbox
+            </a>
+          </motion.div>
+
+          <p className="text-center text-[11px] font-mono mt-4" style={{ color: "#6366f160" }}>
+            FAM-SCO · GP-#1603–#1612 · SCOID-CR through SCOSD-CR · Patent applications submitted 2026-08-01
+          </p>
 
         </div>
       </section>

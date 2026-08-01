@@ -1,3 +1,4 @@
+- [FAM-SCO Sovereign Composer Orchestration](fam-sco-sovereign-composer.md) — GP-#1603–#1612; brand CO process + Software Agreement + hub section on main /; /sovereign-composer in guardian-qs; next free GP-#1613.
 - [FAM-WLG White Label Governance Chain](fam-wlg-white-label-governance.md) — GP-#1593–#1602; CO gate + code-hash baseline + variance monitor + rollback lock; wlg_change_orders DB + /white-label-governance in guardian-qs; next free GP-#1603.
 - [FAM-FWL Friends White Label Sovereignty](fam-fwl-friends-white-label.md) — GP-#1583–#1592; 8-step 8-day Friends onboarding chain; FWLOB/BR/SK/GV/CX/CO/AI/OF/GF/SD-CR; /gp-friends in guardian-qs; next free GP-#1593.
 - [FAM-QGX Quadradisic Compute Governor](fam-qgx-quadradisic-compute.md) — GP-#1573–#1582; QGXAR(Pi/ARM)/QGXCU(CUDA)/QGXRO(ROCm)/QGXGA(Gaudi)/QGXSI/QGXRM/QGXMP/QGXTB/QGXGF/QGXSD-CR; /quadradisic-compute in guardian-qs; next free GP-#1583.
