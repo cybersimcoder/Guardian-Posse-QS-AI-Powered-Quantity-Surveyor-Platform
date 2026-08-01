@@ -40,6 +40,7 @@ const navigation = [
   { name: "Recruiting Moderation", href: "/recruiting-moderation", icon: ListChecks },
   { name: "Activities",            href: "/activities",            icon: Activity },
   { name: "Audit Trail",           href: "/audit",                 icon: ShieldCheck },
+  { name: "Projects",              href: "/projects",              icon: Briefcase },
   { name: "GP Platform Sync",      href: "/platform-alignment",    icon: Globe },
 ];
 

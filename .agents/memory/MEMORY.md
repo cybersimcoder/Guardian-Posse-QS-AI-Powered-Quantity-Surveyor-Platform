@@ -1,3 +1,4 @@
+- [FAM-DAB Distributed Architecture Bridge](fam-dab-distributed-architecture-bridge.md) — GP-#1749–1753; Project Hub + 5-tab command center (Arch/Pentest/Patches/Gov/Docs); DARN/WLPM/PCDI/ZCOA/PQMT; next free GP-#1754.
 - [PSAB-CR Platform Alignment Bridge](fam-psab-platform-alignment.md) — GP-#1748; live relay sync CRM ↔ gpcybersecurity.com; 5 endpoints; gpcybersecurity.com expects X-GP-Timestamp + X-GP-Signature headers (not Authorization: HMAC-SHA256); next free GP-#1749.
 - [DICB + CMII-CR CRM Bridge](fam-dicb-cmii-standards.md) — GP-#1746–#1747; DICB-CR Doc Intelligence bridge (5 engines, /doc-intelligence) + CMII-CR GP-CM-PLAN-001 software CM standards (/cm-standards); next free GP-#1748.
 - [FAM-SCH Secure Comms Hub family](fam-sch-secure-comms-hub.md) — GP-#1743–#1745; SCSH-CR CRM PQ channel composer + SCKB-CR contact key binding + SCGR-CR relay bridge; ML-KEM-768; next free GP-#1746.

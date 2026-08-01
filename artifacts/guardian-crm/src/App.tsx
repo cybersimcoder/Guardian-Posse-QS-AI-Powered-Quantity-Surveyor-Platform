@@ -27,6 +27,8 @@ import SecureCommsHub from "@/pages/SecureCommsHub";
 import DocIntelligenceBridge from "@/pages/DocIntelligenceBridge";
 import CMStandards from "@/pages/CMStandards";
 import PlatformAlignment from "@/pages/PlatformAlignment";
+import ProjectHub from "@/pages/ProjectHub";
+import ProjectDetail from "@/pages/ProjectDetail";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -63,6 +65,8 @@ function Router() {
         <Route path="/doc-intelligence" component={DocIntelligenceBridge} />
         <Route path="/cm-standards" component={CMStandards} />
         <Route path="/platform-alignment" component={PlatformAlignment} />
+        <Route path="/projects" component={ProjectHub} />
+        <Route path="/projects/:id" component={ProjectDetail} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
