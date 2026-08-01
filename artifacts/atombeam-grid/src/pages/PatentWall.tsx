@@ -23,6 +23,8 @@ const DOMAINS = [
   { name:'Cyber Insurance Evidence',   count:  4, color:'text-rose-400',   border:'border-rose-500/30',   bg:'bg-rose-500/5',   pct: 1, desc:'FAM-CI underwriting / questionnaire / renewal evidence.' },
   { name:'CMMC C3PAO Assessment',      count:  4, color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/5', pct: 1, desc:'FAM-C3 on-site assessment, scope, package, closure receipts.' },
   { name:'ITAR & Export Provenance',   count:  4, color:'text-orange-400', border:'border-orange-500/30', bg:'bg-orange-500/5', pct: 1, desc:'FAM-IP custody, boundary, transaction, annual cert receipts.' },
+  { name:'VeriGate Sovereign Bridge',  count: 10, color:'text-green-400',  border:'border-green-500/30',  bg:'bg-green-500/5',  pct: 2, desc:'FAM-VGS (GP-#1623–#1632): blockchain-on-blockchain; codeword lattice Ω₁–Ω₄; VGSSD-CR.' },
+  { name:'Sovereign Platform Network', count: 10, color:'text-teal-400',   border:'border-teal-500/30',   bg:'bg-teal-500/5',   pct: 2, desc:'FAM-SPN (GP-#1633–#1642): receipt-native mesh; SPNSD-CR embeds VGSSD-CR.' },
   { name:'Supporting Families',        count:123, color:'text-muted-foreground', border:'border-border/30', bg:'bg-muted/5',   pct:21, desc:'All remaining FAM families: OT/NC/CI/ZG/AB/SB/LS/RS/AUB/PQB/SAP/Nucleus PCM etc.' },
 ];
 
@@ -35,6 +37,7 @@ const MILESTONES = [
   { date:'2026-06', label:'AI governance stack (400+)', count:412, color:'text-emerald-400' },
   { date:'2026-07', label:'Sensor/Photonics/OT/SpiderClaw', count:575, color:'text-amber-400' },
   { date:'2026-07', label:'Federal Compliance Suite (596)', count:596, color:'text-rose-400'   },
+  { date:'2026-08', label:'VGS Blockchain-on-Blockchain + SPN Mesh (616)', count:616, color:'text-green-400' },
 ];
 
 const MOAT_PILLARS = [
@@ -57,6 +60,8 @@ const KEY_FAMILIES = [
   { fam:'FAM-QD/QS/QM/FB', title:'AIGoverner^RTOS Stack',       inventions:16,routes:['/aigoverner-rtos'],                  color:'text-amber-400'  },
   { fam:'FAM-DL/LX/LP/LE', title:'Legal AI Chains',             inventions:20,routes:['/nucleus-distributed-legal'],        color:'text-sky-400'    },
   { fam:'FAM-PH/OC/WG/PI', title:'Sensor & Photonics Chain',    inventions:16,routes:['/laser-photonics'],                  color:'text-violet-400' },
+  { fam:'FAM-VGS',         title:'VeriGate Sovereign Bridge',   inventions:10,routes:['/verigate-sovereign-bridge'],        color:'text-green-400'  },
+  { fam:'FAM-SPN',         title:'Sovereign Platform Network',  inventions:10,routes:['/sovereign-platform-network'],       color:'text-teal-400'   },
 ];
 
 export default function PatentWall() {
@@ -68,7 +73,7 @@ export default function PatentWall() {
         <div className="absolute inset-0 bg-gradient-to-br from-indigo-950/20 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[13px] font-mono border border-indigo-500/50 text-indigo-400 rounded px-2 py-1">596 INVENTIONS</span>
+            <span className="text-[13px] font-mono border border-indigo-500/50 text-indigo-400 rounded px-2 py-1">616 INVENTIONS</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">80+ PATENT FAMILIES</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">§ 119(e) PRIORITY · 2026-07-07</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO THIRD-PARTY IP EXPOSURE</span>
@@ -77,13 +82,13 @@ export default function PatentWall() {
             The IP Moat
           </h1>
           <p className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            596 inventions across 80+ interlocking patent families covering the full governance stack —
-            from codec to compliance, from continuous authorization to ITAR provenance.
+            616 inventions across 80+ interlocking patent families covering the full governance stack —
+            from codec to compliance, from continuous authorization to sovereign mesh networking.
             A competitor cannot replicate the platform without navigating the entire wall.
           </p>
           <div className="flex flex-wrap gap-6 justify-center">
             {[
-              { val:'596', sub:'total inventions', label:'GP-#1 through GP-#596' },
+              { val:'616', sub:'total inventions', label:'GP-#1 through GP-#1642' },
               { val:'80+', sub:'patent families',  label:'interlocking coverage' },
               { val:'2026', sub:'all filed',       label:'§ 119(e) priority date' },
             ].map(s => (
@@ -130,7 +135,7 @@ export default function PatentWall() {
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="mb-6">
           <h2 className="text-xl font-bold">Filing Milestones</h2>
-          <p className="text-sm text-muted-foreground mt-1">Portfolio grew from 28 to 596 inventions in a single year.</p>
+          <p className="text-sm text-muted-foreground mt-1">Portfolio grew from 28 to 616 inventions in a single year.</p>
         </div>
         <div className="relative">
           <div className="absolute left-6 top-0 bottom-0 w-px bg-border/30" />
@@ -148,7 +153,7 @@ export default function PatentWall() {
                   </div>
                   <div className="mt-1 h-1 w-full max-w-xs rounded-full bg-muted/20 overflow-hidden">
                     <motion.div className={`h-full rounded-full bg-current ${m.color}`}
-                      initial={{ width:0 }} whileInView={{ width:`${(m.count/596)*100}%` }}
+                      initial={{ width:0 }} whileInView={{ width:`${(m.count/616)*100}%` }}
                       transition={{ duration:0.6, delay:0.1 }} viewport={{ once:true }} />
                   </div>
                   <p className={`text-[13px] font-mono ${m.color} mt-0.5`}>{m.count} total inventions</p>
