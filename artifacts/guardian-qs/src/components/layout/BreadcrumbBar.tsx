@@ -138,7 +138,7 @@ export function BreadcrumbBar() {
   return (
     <nav
       aria-label="Breadcrumb"
-      className="shrink-0 flex items-center gap-1 px-4 md:px-8 h-8 border-b border-border/40 bg-background/60 backdrop-blur-sm overflow-x-auto scrollbar-none"
+      className="shrink-0 flex items-center gap-1 px-4 md:px-8 h-8 border-b border-border/40 bg-background overflow-x-auto scrollbar-none"
     >
       {crumbs.map((crumb, i) => {
         const isLast = i === crumbs.length - 1;

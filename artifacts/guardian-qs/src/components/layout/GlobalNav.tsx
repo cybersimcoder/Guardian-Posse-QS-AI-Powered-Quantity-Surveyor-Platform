@@ -544,7 +544,7 @@ export function GlobalNav() {
           const Icon = item.icon;
           const isActive = !item.external && (location === item.path || location.startsWith(item.path + "/"));
           const linkClass = cn(
-            "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all group",
+            "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-colors group",
             isActive
               ? "bg-primary/15 text-primary"
               : "text-foreground/75 hover:bg-cyan-500/8 hover:text-foreground"
@@ -625,7 +625,7 @@ export function GlobalNav() {
             ref={projectsLinkRef}
             href="/dashboard"
             className={cn(
-              "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all shrink-0",
+              "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors shrink-0",
               location === "/dashboard"
                 ? "text-primary bg-primary/15"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -646,7 +646,7 @@ export function GlobalNav() {
                   ref={el => { menuButtonRefs.current[i] = el; }}
                   onClick={(e) => toggleMenu(menu.key, e)}
                   className={cn(
-                    "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all select-none",
+                    "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors select-none",
                     isActive || isOpen
                       ? "text-primary bg-primary/15"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -665,7 +665,7 @@ export function GlobalNav() {
             ref={moreButtonRef}
             onClick={(e) => toggleMenu(MORE_KEY, e)}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all select-none shrink-0",
+              "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors select-none shrink-0",
               !hasOverflow && "invisible pointer-events-none",
               (isMoreActive || open === MORE_KEY)
                 ? "text-primary bg-primary/15"
@@ -693,7 +693,7 @@ export function GlobalNav() {
             <button
               onClick={openBillingPortal}
               title="Manage billing"
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-white hover:border-primary/30 transition-all"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-white hover:border-primary/30 transition-colors"
             >
               <CreditCard className="w-3.5 h-3.5" />
             </button>
@@ -702,7 +702,7 @@ export function GlobalNav() {
             <button
               onClick={signOut}
               title="Sign out"
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-primary hover:border-primary/30 transition-all"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
             </button>
