@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useListCrmContacts } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
@@ -6,7 +6,8 @@ import {
   Loader2, Zap, Shield, AlertTriangle, CheckCircle2,
   ChevronRight, Users, MessageSquare, ExternalLink, Lock,
   Building2, Target, TrendingUp, FileText, Mail, Globe,
-  BarChart3, ChevronDown, ChevronUp, Database,
+  BarChart3, ChevronDown, ChevronUp, Database, RefreshCw,
+  AlertCircle, Info,
 } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -78,6 +79,26 @@ interface BriefResult {
   brief: BriefData;
   hunterData?: HunterData;
   crmplReceipt: CrmplReceipt;
+}
+
+interface ScanPayload {
+  source: string;
+  riskScore: number;
+  overallPosture: string;
+  findings: Array<{ standardId: string; standardName: string; status: "pass"|"warn"|"fail"; finding: string; recommendation?: string }>;
+  passCount: number;
+  failCount: number;
+  warnCount: number;
+  summary?: string;
+  scannedAt: string;
+}
+
+interface ComplianceScanActivity {
+  id: number;
+  subject: string;
+  body: string;
+  outcome: string | null;
+  createdAt: string;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -247,6 +268,153 @@ function RawIntelPanel({ hunterData }: { hunterData?: HunterData }) {
             </div>
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+// ── Compliance Posture Signal ─────────────────────────────────────────────────
+
+function postureColor(posture: string) {
+  if (posture === "critical") return "text-red-400";
+  if (posture === "high")     return "text-orange-400";
+  if (posture === "medium")   return "text-yellow-400";
+  return "text-emerald-400";
+}
+
+function postureBarColor(score: number) {
+  if (score >= 75) return "bg-red-500";
+  if (score >= 50) return "bg-yellow-500";
+  return "bg-emerald-500";
+}
+
+function CompliancePostureSignal({ contactId }: { contactId: number }) {
+  const [scan, setScan] = useState<ScanPayload | null>(null);
+  const [scannedAt, setScannedAt] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const base = getApiBase();
+
+  const loadLatest = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${base}/api/crm/contacts/${contactId}/compliance-scans`);
+      if (!res.ok) return;
+      const scans = await res.json() as ComplianceScanActivity[];
+      if (scans.length > 0) {
+        const payload = JSON.parse(scans[0].body) as ScanPayload;
+        setScan(payload);
+        setScannedAt(scans[0].createdAt);
+      }
+    } catch { /* silent */ } finally {
+      setLoading(false);
+    }
+  }, [contactId, base]);
+
+  useEffect(() => { loadLatest(); }, [loadLatest]);
+
+  const runScan = async () => {
+    setScanning(true);
+    setError(null);
+    try {
+      const res = await fetch(`${base}/api/crm/contacts/${contactId}/compliance-scan`, { method: "POST" });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({})) as { error?: string };
+        throw new Error(j.error ?? `HTTP ${res.status}`);
+      }
+      await loadLatest();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Scan failed");
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  if (loading) return (
+    <div className="border border-border/40 bg-card/20 p-3 text-xs font-mono text-primary animate-pulse flex items-center gap-2">
+      <Shield className="w-3.5 h-3.5 shrink-0" /> Loading compliance posture…
+    </div>
+  );
+
+  return (
+    <div className="border border-border/40 bg-card/20 p-4 space-y-3">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-primary">
+          <Shield className="w-3.5 h-3.5" /> GP Compliance Posture
+          <span className="text-[9px] text-muted-foreground/50 normal-case">via gpcybersecurity.com</span>
+        </div>
+        <button
+          onClick={runScan}
+          disabled={scanning}
+          className="flex items-center gap-1 text-[10px] font-mono border border-border/50 px-2 py-1 hover:border-primary/40 hover:text-primary transition-colors disabled:opacity-40"
+        >
+          {scanning ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
+          {scanning ? "Scanning…" : scan ? "Re-scan" : "Run Scan"}
+        </button>
+      </div>
+
+      {error && (
+        <div className="text-[10px] text-red-400 font-mono flex items-center gap-1">
+          <AlertCircle className="w-3 h-3 shrink-0" /> {error}
+        </div>
+      )}
+
+      {!scan && !error && !scanning && (
+        <p className="text-xs text-muted-foreground font-mono">
+          No compliance scan on record. Click "Run Scan" to assess CMMC / NIST 800-171 posture.
+        </p>
+      )}
+
+      {scan && (
+        <>
+          <div className="grid grid-cols-4 gap-2 text-[10px] font-mono">
+            <div className="col-span-4 sm:col-span-1">
+              <div className="text-muted-foreground/50 uppercase mb-0.5">Risk Score</div>
+              <div className={`text-lg font-bold ${postureColor(scan.overallPosture)}`}>{scan.riskScore}</div>
+            </div>
+            <div>
+              <div className="text-muted-foreground/50 uppercase mb-0.5">Posture</div>
+              <div className={`font-bold uppercase ${postureColor(scan.overallPosture)}`}>{scan.overallPosture}</div>
+            </div>
+            <div>
+              <div className="text-emerald-400/70 uppercase mb-0.5">Pass</div>
+              <div className="font-bold text-emerald-400">{scan.passCount}</div>
+            </div>
+            <div>
+              <div className="text-red-400/70 uppercase mb-0.5">Fail</div>
+              <div className="font-bold text-red-400">{scan.failCount}</div>
+            </div>
+          </div>
+
+          <div className="h-1.5 w-full bg-muted overflow-hidden">
+            <div className={`h-full transition-all duration-500 ${postureBarColor(scan.riskScore)}`} style={{ width: `${scan.riskScore}%` }} />
+          </div>
+
+          {scan.summary && (
+            <p className="text-xs text-muted-foreground border-l-2 border-primary/30 pl-3 leading-relaxed italic">
+              {scan.summary}
+            </p>
+          )}
+
+          {/* Top failing findings as talking points */}
+          {scan.findings.filter(f => f.status === "fail").slice(0, 3).map((f, i) => (
+            <div key={i} className="flex items-start gap-2 text-[10px] font-mono border-b border-border/20 pb-1">
+              <AlertTriangle className="w-3 h-3 text-red-400 shrink-0 mt-0.5" />
+              <div>
+                <span className="text-muted-foreground/60 uppercase mr-1">{f.standardId}</span>
+                <span className="text-muted-foreground">{f.finding}</span>
+              </div>
+            </div>
+          ))}
+
+          {scannedAt && (
+            <div className="text-[9px] font-mono text-muted-foreground/40">
+              Scanned {new Date(scannedAt).toLocaleString()} · source: gpcybersecurity.com
+            </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -512,6 +680,9 @@ export default function PreMeetingBrief() {
             </div>
             <p className="text-base font-medium italic">"{result.brief.openingQuestion}"</p>
           </div>
+
+          {/* ── GP Compliance Posture Signal ──────────────────────────── */}
+          <CompliancePostureSignal contactId={result.contact.id} />
 
           {/* ── Raw Intelligence Data ─────────────────────────────────── */}
           <RawIntelPanel hunterData={result.hunterData} />

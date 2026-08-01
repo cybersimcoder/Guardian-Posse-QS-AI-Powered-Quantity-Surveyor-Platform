@@ -4,13 +4,14 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "wouter";
+import { useListCrmContacts } from "@workspace/api-client-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Globe, Radio, RefreshCw, CheckCircle2, AlertCircle, Wifi,
   WifiOff, Shield, GitBranch, FileText, Zap, Brain, Lock,
   ChevronDown, ChevronUp, ArrowRight, ExternalLink, Database,
   Activity, Clock, ShieldCheck, BarChart3, Send, Loader2,
-  Inbox, History, Hash, SquareCheck, Square, AlertTriangle,
+  Inbox, History, Hash, SquareCheck, Square, AlertTriangle, Users,
 } from "lucide-react";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -247,6 +248,113 @@ function AlignmentRow({ row }: { row: typeof ALIGNMENT[0] }) {
           <p className="text-xs text-muted-foreground/80 leading-relaxed italic">{row.bridge}</p>
         </div>
       </div>
+    </div>
+  );
+}
+
+function ContactRescanPanel() {
+  const { data: contacts, isLoading: contactsLoading } = useListCrmContacts({});
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [status, setStatus] = useState<"idle" | "scanning" | "ok" | "error">("idle");
+  const [result, setResult] = useState<Record<string, unknown> | null>(null);
+
+  async function runScan() {
+    if (!selectedId) return;
+    setStatus("scanning"); setResult(null);
+    try {
+      const res = await fetch(`${getApiBase()}/api/crm/contacts/${selectedId}/compliance-scan`, { method: "POST" });
+      const data = await res.json() as Record<string, unknown>;
+      setResult(data);
+      setStatus(res.ok ? "ok" : "error");
+    } catch (err: unknown) {
+      setResult({ error: err instanceof Error ? err.message : String(err) });
+      setStatus("error");
+    }
+  }
+
+  const selectedContact = contacts?.find(c => c.id === selectedId);
+
+  return (
+    <div className="border border-primary/20 bg-primary/5 p-5 space-y-4">
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div className="space-y-1">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-primary flex items-center gap-2">
+            <Shield className="w-3 h-3" /> Contact Compliance Re-scan → gpcybersecurity.com
+          </div>
+          <p className="text-xs text-muted-foreground max-w-lg">
+            Run a fresh CMMC / NIST 800-171 gap assessment for any contact. Results are stored as a
+            GP compliance note on the contact record and surfaced in their pre-meeting brief.
+          </p>
+        </div>
+      </div>
+
+      {/* Contact selector */}
+      <div className="space-y-2">
+        <div className="text-[9px] font-mono uppercase text-muted-foreground/50">Select Contact</div>
+        {contactsLoading ? (
+          <div className="text-xs font-mono text-primary animate-pulse">Loading contacts…</div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto pr-1">
+            {contacts?.map(c => (
+              <button
+                key={c.id}
+                onClick={() => { setSelectedId(c.id); setResult(null); setStatus("idle"); }}
+                className={`text-left px-3 py-2 border text-[11px] font-mono transition-colors ${
+                  selectedId === c.id
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border/40 bg-background/30 text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                }`}
+              >
+                <div className="font-bold truncate">{c.firstName} {c.lastName}</div>
+                <div className="opacity-60 truncate">{c.company ?? "—"}</div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center gap-3">
+        <button
+          onClick={runScan}
+          disabled={!selectedId || status === "scanning"}
+          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-xs font-bold font-mono uppercase hover:opacity-90 transition-opacity disabled:opacity-40"
+        >
+          {status === "scanning" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Shield className="w-3.5 h-3.5" />}
+          {status === "scanning" ? "Scanning…" : "Run Compliance Scan"}
+        </button>
+        {selectedContact && (
+          <span className="text-[10px] font-mono text-muted-foreground">
+            {selectedContact.firstName} {selectedContact.lastName} · {selectedContact.company ?? "—"}
+          </span>
+        )}
+      </div>
+
+      {result && (
+        <div className={`border p-3 text-xs font-mono space-y-1 ${status === "ok" ? "border-emerald-400/30 bg-emerald-400/5 text-emerald-300" : "border-red-400/30 bg-red-400/5 text-red-300"}`}>
+          {status === "ok" && (result.scan as Record<string, unknown>) ? (
+            <>
+              <div className="flex items-center gap-2 font-bold">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Scan complete · Risk Score: {(result.scan as any)?.riskScore} · Posture: {((result.scan as any)?.overallPosture ?? "—").toUpperCase()}
+              </div>
+              <div className="text-[10px] opacity-70">{(result as any)?.summary}</div>
+              {selectedContact && (
+                <Link
+                  href={`/contacts/${selectedContact.id}`}
+                  className="inline-flex items-center gap-1 mt-1 text-primary underline underline-offset-2 text-[10px]"
+                >
+                  View contact record →
+                </Link>
+              )}
+            </>
+          ) : (
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-3.5 h-3.5" />
+              {String((result as any)?.error ?? "Scan failed")}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -747,6 +855,14 @@ export default function PlatformAlignment() {
         <div className="space-y-2">
           {ALIGNMENT.map(row => <AlignmentRow key={row.area} row={row} />)}
         </div>
+      </div>
+
+      {/* Contact compliance re-scan */}
+      <div className="space-y-4">
+        <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-2 border-b border-border/40 pb-2">
+          <Shield className="w-3.5 h-3.5" /> Contact Compliance Re-scan · CRM ↔ gpcybersecurity.com
+        </div>
+        <ContactRescanPanel />
       </div>
 
       {/* CybDoc Queue + Push */}

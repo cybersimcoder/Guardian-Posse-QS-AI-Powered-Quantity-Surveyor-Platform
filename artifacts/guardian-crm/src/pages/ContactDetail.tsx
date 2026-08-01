@@ -1,4 +1,5 @@
 import { useRoute, Link } from "wouter";
+import { useState, useCallback } from "react";
 import { 
   useGetCrmContact, 
   useListCrmDeals, 
@@ -14,7 +15,247 @@ import { GovRndCoSig } from "@/components/ui/GovRndCoSig";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Building2, Mail, Phone, MapPin, Tag, Activity as ActivityIcon } from "lucide-react";
+import {
+  Building2, Mail, Phone, MapPin, Tag, Activity as ActivityIcon,
+  Shield, ChevronDown, ChevronUp, Loader2, RefreshCw,
+  CheckCircle2, AlertTriangle, AlertCircle, Info,
+} from "lucide-react";
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function getApiBase() {
+  const base = import.meta.env.BASE_URL ?? "/";
+  const parts = base.replace(/\/$/, "").split("/");
+  parts.pop();
+  return parts.join("/") || "";
+}
+
+interface ScanFinding {
+  standardId: string;
+  standardName: string;
+  status: "pass" | "warn" | "fail";
+  severity: string;
+  finding: string;
+  recommendation: string;
+  whyItMatters?: string;
+}
+
+interface ScanPayload {
+  source: string;
+  riskScore: number;
+  overallPosture: string;
+  findings: ScanFinding[];
+  passCount: number;
+  failCount: number;
+  warnCount: number;
+  summary?: string;
+  scannedAt: string;
+}
+
+interface ComplianceScanActivity {
+  id: number;
+  type: string;
+  subject: string;
+  body: string;
+  outcome: string | null;
+  crtaReceiptHash: string;
+  createdAt: string;
+}
+
+function postureColor(posture: string) {
+  if (posture === "critical") return "text-red-400 border-red-700/40 bg-red-900/20";
+  if (posture === "high")     return "text-orange-400 border-orange-700/40 bg-orange-900/20";
+  if (posture === "medium")   return "text-yellow-400 border-yellow-700/40 bg-yellow-900/20";
+  return "text-emerald-400 border-emerald-700/40 bg-emerald-900/20";
+}
+
+function statusIcon(status: "pass" | "warn" | "fail") {
+  if (status === "pass") return <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0 mt-0.5" />;
+  if (status === "warn") return <AlertTriangle className="w-3 h-3 text-yellow-400 shrink-0 mt-0.5" />;
+  return <AlertCircle className="w-3 h-3 text-red-400 shrink-0 mt-0.5" />;
+}
+
+// ── GP Compliance Scan Panel ──────────────────────────────────────────────────
+
+function GpComplianceScanPanel({ contactId }: { contactId: number }) {
+  const [open, setOpen] = useState(false);
+  const [scans, setScans] = useState<ComplianceScanActivity[] | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadScans = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`${getApiBase()}/api/crm/contacts/${contactId}/compliance-scans`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setScans(await res.json() as ComplianceScanActivity[]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load scans");
+    } finally {
+      setLoading(false);
+    }
+  }, [contactId]);
+
+  const runScan = useCallback(async () => {
+    setScanning(true);
+    setError(null);
+    try {
+      const res = await fetch(`${getApiBase()}/api/crm/contacts/${contactId}/compliance-scan`, { method: "POST" });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({})) as { error?: string };
+        throw new Error(j.error ?? `HTTP ${res.status}`);
+      }
+      await loadScans();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Scan failed");
+    } finally {
+      setScanning(false);
+    }
+  }, [contactId, loadScans]);
+
+  const handleToggle = () => {
+    if (!open && scans === null) loadScans();
+    setOpen(o => !o);
+  };
+
+  const latestScan = scans?.[0];
+  const latestPayload: ScanPayload | null = latestScan
+    ? (() => { try { return JSON.parse(latestScan.body) as ScanPayload; } catch { return null; } })()
+    : null;
+
+  return (
+    <Card className="bg-card/30 border-border/50 rounded-none">
+      <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-border/50">
+        <CardTitle className="text-xs font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+          <Shield className="w-3 h-3 text-primary" /> GP Compliance Scan
+          {latestPayload && (
+            <span className={`text-[9px] px-1.5 py-0.5 border font-mono uppercase ${postureColor(latestPayload.overallPosture)}`}>
+              {latestPayload.overallPosture} · {latestPayload.riskScore}
+            </span>
+          )}
+        </CardTitle>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline" size="sm"
+            className="h-6 text-xs font-mono rounded-none gap-1"
+            onClick={runScan}
+            disabled={scanning}
+          >
+            {scanning ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
+            {scanning ? "SCANNING…" : "SCAN"}
+          </Button>
+          <button onClick={handleToggle} className="text-muted-foreground hover:text-foreground transition-colors">
+            {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </button>
+        </div>
+      </CardHeader>
+
+      {open && (
+        <CardContent className="px-4 pb-4 pt-3 space-y-3">
+          {error && (
+            <div className="text-xs text-red-400 font-mono border border-red-700/30 bg-red-900/10 px-3 py-2 flex items-center gap-2">
+              <AlertCircle className="w-3 h-3 shrink-0" /> {error}
+            </div>
+          )}
+
+          {loading && (
+            <div className="text-xs font-mono text-primary animate-pulse">LOADING SCAN HISTORY…</div>
+          )}
+
+          {!loading && scans?.length === 0 && (
+            <p className="text-xs text-muted-foreground font-mono">
+              No scans yet. Click SCAN to run a CMMC / NIST 800-171 gap assessment for this contact.
+            </p>
+          )}
+
+          {latestPayload && (
+            <>
+              <div className="text-[10px] font-mono text-muted-foreground/60 uppercase">
+                Latest scan · {new Date(latestPayload.scannedAt).toLocaleString()}
+              </div>
+
+              {/* Summary */}
+              {latestPayload.summary ?? latestScan?.outcome ? (
+                <p className="text-xs text-muted-foreground border-l-2 border-primary/40 pl-3 leading-relaxed">
+                  {latestPayload.summary ?? latestScan?.outcome}
+                </p>
+              ) : null}
+
+              {/* Score bar */}
+              <div className="space-y-1">
+                <div className="flex justify-between items-center text-[10px] font-mono">
+                  <span className="text-muted-foreground/60 uppercase">Risk Score</span>
+                  <span className={postureColor(latestPayload.overallPosture).split(" ")[0]}>{latestPayload.riskScore}/100</span>
+                </div>
+                <div className="h-1.5 w-full bg-muted overflow-hidden">
+                  <div
+                    className={`h-full transition-all duration-500 ${latestPayload.riskScore >= 75 ? "bg-red-500" : latestPayload.riskScore >= 50 ? "bg-yellow-500" : "bg-emerald-500"}`}
+                    style={{ width: `${latestPayload.riskScore}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Counts */}
+              <div className="grid grid-cols-3 gap-2 text-[10px] font-mono">
+                <div className="border border-emerald-700/30 bg-emerald-900/10 px-2 py-1.5 text-center">
+                  <div className="text-emerald-400 font-bold text-sm">{latestPayload.passCount}</div>
+                  <div className="text-muted-foreground/60 uppercase">Pass</div>
+                </div>
+                <div className="border border-yellow-700/30 bg-yellow-900/10 px-2 py-1.5 text-center">
+                  <div className="text-yellow-400 font-bold text-sm">{latestPayload.warnCount}</div>
+                  <div className="text-muted-foreground/60 uppercase">Warn</div>
+                </div>
+                <div className="border border-red-700/30 bg-red-900/10 px-2 py-1.5 text-center">
+                  <div className="text-red-400 font-bold text-sm">{latestPayload.failCount}</div>
+                  <div className="text-muted-foreground/60 uppercase">Fail</div>
+                </div>
+              </div>
+
+              {/* Findings list */}
+              {latestPayload.findings.length > 0 && (
+                <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
+                  {latestPayload.findings.map((f, i) => (
+                    <div key={i} className="border border-border/30 bg-background/30 px-3 py-2 space-y-0.5">
+                      <div className="flex items-start gap-2">
+                        {statusIcon(f.status)}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[9px] font-mono text-muted-foreground/60 uppercase">{f.standardId}</span>
+                            <span className="text-xs font-medium truncate">{f.standardName}</span>
+                          </div>
+                          <p className="text-[10px] text-muted-foreground mt-0.5 leading-relaxed">{f.finding}</p>
+                          {f.recommendation && (
+                            <p className="text-[10px] text-primary/70 mt-0.5 flex items-start gap-1">
+                              <Info className="w-2.5 h-2.5 shrink-0 mt-0.5" /> {f.recommendation}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* CRTA receipt */}
+              <div className="pt-1 border-t border-border/30">
+                <CrtaReceipt hash={latestScan!.crtaReceiptHash} />
+              </div>
+            </>
+          )}
+
+          {/* History count */}
+          {scans && scans.length > 1 && (
+            <p className="text-[10px] font-mono text-muted-foreground/50">
+              {scans.length - 1} earlier scan{scans.length > 2 ? "s" : ""} on record.
+            </p>
+          )}
+        </CardContent>
+      )}
+    </Card>
+  );
+}
 
 export default function ContactDetail() {
   const [, params] = useRoute("/contacts/:id");
@@ -148,6 +389,9 @@ export default function ContactDetail() {
               </CardContent>
             </Card>
           )}
+
+          {/* GP Compliance Scan Panel */}
+          <GpComplianceScanPanel contactId={contactId} />
 
           <Card className="bg-card/30 border-border/50 rounded-none flex-1 flex flex-col">
             <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-border/50">

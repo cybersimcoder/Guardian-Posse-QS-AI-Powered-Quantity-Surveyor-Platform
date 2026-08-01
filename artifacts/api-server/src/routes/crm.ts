@@ -6,6 +6,14 @@ import { crmContacts, crmDeals, crmActivities, crmAuditLog, crmWorkOrders, crmCh
 import { eq, and, ilike, or, desc, sql } from "drizzle-orm";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
 import { ensureCanCharge, chargeCredits, QuotaExceededError } from "../lib/hunterQuota.js";
+import { fetchWithTimeout } from "../lib/aiUtils.js";
+import {
+  resolveOpenAICompatEndpoint,
+  adaptChatBodyForEndpoint,
+  withoutJsonMode,
+  extractJsonObject,
+  resolveLocalTimeoutMs,
+} from "../lib/localAiConfig.js";
 
 export const crmRouter = Router();
 
@@ -1614,6 +1622,156 @@ Produce formal Meeting Minutes from the above record.`;
   } catch (err) {
     console.error("[CRM] generate-minutes error:", err);
     res.status(502).json({ error: "Failed to generate meeting minutes" });
+  }
+});
+
+// ── GP Compliance Scans per Contact ──────────────────────────────────────────
+
+/** List all compliance scans for a contact (stored as activities with type="compliance-scan") */
+crmRouter.get("/contacts/:id/compliance-scans", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ error: "Invalid contact id" });
+
+    const scans = await db
+      .select()
+      .from(crmActivities)
+      .where(and(eq(crmActivities.contactId, id), eq(crmActivities.type, "compliance-scan")))
+      .orderBy(desc(crmActivities.createdAt));
+
+    res.json(scans);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/** Run a GP compliance scan for a contact and store result as a CRM activity */
+crmRouter.post("/contacts/:id/compliance-scan", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ error: "Invalid contact id" });
+
+    const [contact] = await db.select().from(crmContacts).where(eq(crmContacts.id, id));
+    if (!contact) return res.status(404).json({ error: "Contact not found" });
+
+    const { requestedBy, focusAreas } = req.body;
+    const focus = focusAreas ?? ["data-protection", "access-control", "audit-logging", "encryption", "nrc-regulatory"];
+
+    const prompt = `You are a CMMC / NIST 800-171 compliance expert from GPCybersecurity.com.
+Perform a compliance gap assessment for this prospective client contact.
+
+CONTACT: ${contact.firstName} ${contact.lastName}
+COMPANY: ${contact.company ?? "Unknown"}
+TITLE: ${contact.title ?? "Unknown"}
+CMMC POSTURE: ${contact.cmmcPosture ?? "none"}
+STAGE: ${contact.stage}
+FOCUS AREAS: ${focus.join(", ")}
+TAGS: ${Array.isArray(contact.tags) ? (contact.tags as string[]).join(", ") : ""}
+
+Assess likely compliance gaps for this company against:
+- CMMC 2.0 Level 1 & Level 2 (110 practices)
+- NIST SP 800-171 Rev 2
+- GP-CYBER-001 through GP-CYBER-010 standards
+
+Return ONLY valid JSON:
+{
+  "findings": [
+    {
+      "standardId": "CMMC-AC.L1-3.1.1",
+      "standardName": "Authorized Access Control",
+      "status": "pass|warn|fail",
+      "severity": "critical|high|medium|low|info",
+      "finding": "What was likely found for this company profile",
+      "recommendation": "Specific remediation step",
+      "whyItMatters": "Risk or consequence"
+    }
+  ],
+  "riskScore": 0-100,
+  "passCount": 0,
+  "failCount": 0,
+  "warnCount": 0,
+  "overallPosture": "critical|high|medium|low",
+  "summary": "2-3 sentence executive summary of compliance posture for this contact's company"
+}`;
+
+    let findings: any[] = [];
+    let summary = "";
+    let riskScore = 50;
+    let overallPosture = "medium";
+
+    try {
+      const endpoint = resolveOpenAICompatEndpoint();
+      const requestUrl = `${endpoint.baseUrl}/chat/completions`;
+      const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
+      const timeoutMs = endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 40_000;
+      const bodyObj = adaptChatBodyForEndpoint({
+        model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
+        temperature: 0.2,
+        max_tokens: 2500,
+        messages: [{ role: "user", content: prompt }],
+        response_format: { type: "json_object" },
+      }, endpoint);
+
+      let aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(bodyObj) }, timeoutMs);
+
+      if (!aiRes.ok && endpoint.isLocal && bodyObj.response_format) {
+        const firstErr = await aiRes.text();
+        if (aiRes.status < 500 && /response_format|json_object|json mode/i.test(firstErr)) {
+          aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(withoutJsonMode(bodyObj)) }, timeoutMs);
+        }
+      }
+
+      if (aiRes.ok) {
+        const aiJson = await aiRes.json() as { choices: Array<{ message: { content: string } }> };
+        const parsed = extractJsonObject(aiJson.choices?.[0]?.message?.content ?? "{}") as any;
+        findings = parsed.findings ?? [];
+        riskScore = parsed.riskScore ?? 50;
+        summary = parsed.summary ?? "";
+        overallPosture = parsed.overallPosture ?? "medium";
+      }
+    } catch (aiErr: any) {
+      console.warn("[CRM] compliance-scan AI error:", aiErr?.message);
+      summary = `Scan attempted but AI assessment unavailable: ${aiErr?.message ?? "unknown error"}`;
+    }
+
+    const scanPayload = {
+      source: "gpcybersecurity",
+      riskScore,
+      overallPosture,
+      findings,
+      passCount: findings.filter((f: any) => f.status === "pass").length,
+      failCount: findings.filter((f: any) => f.status === "fail").length,
+      warnCount: findings.filter((f: any) => f.status === "warn").length,
+      requestedBy: requestedBy ?? "platform",
+      focusAreas: focus,
+      scannedAt: new Date().toISOString(),
+    };
+
+    const { hash, govCoSig } = await mintCrtaReceipt("compliance-scan.completed", {
+      contactId: id,
+      company: contact.company,
+      riskScore,
+    });
+
+    const [activity] = await db.insert(crmActivities).values({
+      contactId: id,
+      type:     "compliance-scan",
+      subject:  `GP Compliance Scan — ${contact.company ?? contact.firstName + " " + contact.lastName}`,
+      body:     JSON.stringify(scanPayload),
+      outcome:  `Risk Score: ${riskScore} · Posture: ${overallPosture.toUpperCase()} · ${scanPayload.passCount}P/${scanPayload.failCount}F/${scanPayload.warnCount}W`,
+      crtaReceiptHash: hash,
+      govRndCoSig:     govCoSig,
+    }).returning();
+
+    await appendAuditLog("compliance-scan.completed", "contact", id, {
+      company: contact.company,
+      riskScore,
+      overallPosture,
+    });
+
+    res.json({ ok: true, activity, scan: scanPayload, summary });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
   }
 });
 
