@@ -147,6 +147,19 @@ export default function WhiteLabelGovernance() {
   // Partner CO status
   const [myOrders,     setMyOrders]     = useState<ChangeOrder[]>([]);
 
+  // Admin: agreement acks
+  interface AgreementAck {
+    id: number;
+    partner_email: string;
+    partner_org: string;
+    agreement_version: string;
+    agreement_hash: string;
+    acked_at: string;
+  }
+  const [acks,         setAcks]         = useState<AgreementAck[]>([]);
+  const [acksLoading,  setAcksLoading]  = useState(false);
+  const [currentAgreementVersion, setCurrentAgreementVersion] = useState<string>("");
+
   const loadOrders = useCallback(async () => {
     if (!isAdmin) return;
     setLoadingOrders(true);
@@ -167,6 +180,25 @@ export default function WhiteLabelGovernance() {
     }
   }, [isAdmin]);
 
+  const loadAcks = useCallback(async () => {
+    if (!isAdmin) return;
+    setAcksLoading(true);
+    try {
+      const token = localStorage.getItem("gp_token");
+      const r = await fetch(`${getApiBase()}/api/sco/agreement-acks`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: "include",
+      });
+      const d = await r.json() as { ok: boolean; acks?: AgreementAck[]; currentVersion?: string };
+      if (d.ok) {
+        setAcks(d.acks ?? []);
+        setCurrentAgreementVersion(d.currentVersion ?? "");
+      }
+    } catch { /* silent */ } finally {
+      setAcksLoading(false);
+    }
+  }, [isAdmin]);
+
   const loadMine = useCallback(async () => {
     if (!userEmail || isAdmin) return;
     try {
@@ -182,10 +214,15 @@ export default function WhiteLabelGovernance() {
 
   useEffect(() => { loadOrders(); }, [loadOrders]);
   useEffect(() => { loadMine(); }, [loadMine]);
+  useEffect(() => { loadAcks(); }, [loadAcks]);
+
+  // CO error state (surfaced for SCOAG_HASH_MISMATCH)
+  const [coError, setCoError] = useState<string | null>(null);
 
   async function submitCo() {
     if (!coEmail.includes("@") || !coTitle.trim()) return;
     setCoSubmitting(true);
+    setCoError(null);
     try {
       const token = localStorage.getItem("gp_token");
       const r = await fetch(`${getApiBase()}/api/wlg/change-order`, {
@@ -201,12 +238,21 @@ export default function WhiteLabelGovernance() {
           affectedComponents: coComponents, priority: coPriority,
         }),
       });
-      const d = await r.json() as { ok: boolean; coNumber?: string };
-      if (d.ok) {
-        setCoResult({ coNumber: d.coNumber ?? "" });
-        setCoDone(true);
-        loadMine();
+      const d = await r.json() as { ok: boolean; coNumber?: string; error?: string; detail?: string };
+      if (!r.ok || !d.ok) {
+        if (d.error === "SCOAG_HASH_MISMATCH") {
+          setCoError(
+            "SCOAG_HASH_MISMATCH — This partner email has no current Software Agreement acknowledgement on file. " +
+            "The partner must acknowledge the SCOAG-CR agreement at /sovereign-composer before submitting a CO."
+          );
+        } else {
+          setCoError(d.error ?? "Submission failed");
+        }
+        return;
       }
+      setCoResult({ coNumber: d.coNumber ?? "" });
+      setCoDone(true);
+      loadMine();
     } catch { /* silent */ } finally {
       setCoSubmitting(false);
     }
@@ -657,6 +703,87 @@ export default function WhiteLabelGovernance() {
           </section>
         )}
 
+        {/* ── Admin: Agreement Ack Inbox (SCOAG-CR) ───────────────────────── */}
+        {isAdmin && (
+          <section className="mb-14">
+            <div className="flex items-center justify-between gap-4 mb-5 flex-wrap">
+              <h2 className="text-xs font-mono font-bold uppercase tracking-widest" style={{ color: "#64748b" }}>
+                SCOAG-CR ACKNOWLEDGEMENT REGISTRY
+                {acks.length > 0 && (
+                  <span className="ml-3 px-2 py-0.5 rounded-full text-[10px]"
+                    style={{ background: VIOLET + "20", color: VIOLET }}>
+                    {acks.length} ack{acks.length !== 1 ? "s" : ""}
+                  </span>
+                )}
+              </h2>
+              <button onClick={loadAcks} disabled={acksLoading}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-all"
+                style={{ background: CARD, border: `1px solid ${BORDER}`, color: "#94a3b8", opacity: acksLoading ? 0.6 : 1 }}>
+                <RefreshCw size={13} className={acksLoading ? "animate-spin" : ""} />
+                Refresh
+              </button>
+            </div>
+
+            {acks.length === 0 && !acksLoading && (
+              <div className="flex flex-col items-center justify-center py-10 rounded-2xl"
+                style={{ background: CARD, border: `1px solid ${BORDER}` }}>
+                <KeyRound size={28} style={{ color: "#374151", marginBottom: "0.75rem" }} />
+                <p className="text-sm font-mono text-gray-600">No agreement acks on file</p>
+              </div>
+            )}
+
+            {acksLoading && (
+              <div className="text-center py-10 font-mono text-sm text-gray-600">Loading…</div>
+            )}
+
+            {acks.length > 0 && (
+              <div className="rounded-2xl overflow-hidden" style={{ border: `1px solid ${BORDER}` }}>
+                <table className="w-full text-xs" style={{ borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ background: CARD, borderBottom: `1px solid ${BORDER}` }}>
+                      {["Partner email", "Org", "Version", "Hash (truncated)", "Acked at", "Status"].map(h => (
+                        <th key={h} className="text-left px-4 py-3 font-mono text-gray-600 uppercase tracking-wider text-[10px]">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {acks.map((ack, i) => {
+                      const isCurrent = ack.agreement_version === currentAgreementVersion;
+                      return (
+                        <tr key={ack.id}
+                          style={{ background: i % 2 === 0 ? "#0a0c1f" : "#080a1a", borderBottom: `1px solid ${BORDER}` }}>
+                          <td className="px-4 py-3 font-mono text-white">{ack.partner_email}</td>
+                          <td className="px-4 py-3 text-gray-400">{ack.partner_org || "—"}</td>
+                          <td className="px-4 py-3 font-mono" style={{ color: isCurrent ? VIOLET : AMBER }}>
+                            {ack.agreement_version}
+                          </td>
+                          <td className="px-4 py-3 font-mono text-gray-500">
+                            {ack.agreement_hash.slice(0, 16)}…
+                          </td>
+                          <td className="px-4 py-3 font-mono text-gray-500">{fmt(ack.acked_at)}</td>
+                          <td className="px-4 py-3">
+                            {isCurrent ? (
+                              <span className="flex items-center gap-1 text-[10px] font-mono"
+                                style={{ color: GREEN }}>
+                                <CheckCircle2 size={10} /> current
+                              </span>
+                            ) : (
+                              <span className="flex items-center gap-1 text-[10px] font-mono"
+                                style={{ color: AMBER }}>
+                                <AlertTriangle size={10} /> superseded
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
+
       </div>
 
       {/* ── Submit CO Modal ──────────────────────────────────────────────────── */}
@@ -707,6 +834,23 @@ export default function WhiteLabelGovernance() {
               </div>
             ) : (
               <div className="px-6 py-6 space-y-4 max-h-[70vh] overflow-y-auto">
+                {coError && (
+                  <div className="flex items-start gap-3 px-4 py-3 rounded-xl"
+                    style={{ background: ROSE + "10", border: `1px solid ${ROSE}30`, color: "#fca5a5" }}>
+                    <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                    <div>
+                      <p className="text-xs font-mono font-bold mb-1">Submission blocked</p>
+                      <p className="text-xs leading-relaxed">{coError}</p>
+                      {coError.includes("SCOAG_HASH_MISMATCH") && (
+                        <a href="/sovereign-composer"
+                          className="inline-flex items-center gap-1 mt-2 text-[11px] font-mono underline"
+                          style={{ color: VIOLET }}>
+                          Go to Sovereign Composer → acknowledge agreement
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="col-span-2">
                     <label className="block text-xs font-mono text-gray-600 mb-1.5">Partner email *</label>

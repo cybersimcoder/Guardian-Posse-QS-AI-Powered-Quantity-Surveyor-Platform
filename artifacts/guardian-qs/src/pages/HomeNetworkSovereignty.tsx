@@ -121,7 +121,7 @@ export default function HomeNetworkSovereignty() {
     setDeploying(true);
     setDeployError(null);
     try {
-      const res = await fetch(`${getApiBase()}/hns/deploy`, {
+      const res = await fetch(`${getApiBase()}/api/hns/deploy`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -150,7 +150,7 @@ export default function HomeNetworkSovereignty() {
       setLockdownMode("locked");
       if (deployForm.homeId) {
         try {
-          await fetch(`${getApiBase()}/hns/grandma-lockdown`, {
+          await fetch(`${getApiBase()}/api/hns/grandma-lockdown`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "include",

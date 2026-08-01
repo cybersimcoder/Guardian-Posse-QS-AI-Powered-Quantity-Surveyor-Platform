@@ -20,6 +20,8 @@ import { sendMail } from "../lib/mailer.js";
 
 const router = Router();
 
+export const CURRENT_AGREEMENT_VERSION = "SCOAG-v1-2026-08-01";
+
 // ── Software Agreement version anchor ────────────────────────────────────────
 // SCOAG-CR: bump AGREEMENT_VERSION + update AGREEMENT_HASH when terms change.
 // Existing partner acks will be flagged outdated and require re-acknowledgment.
@@ -122,18 +124,7 @@ router.get("/sco/agreement-ack", requireAuth, async (req: Request, res: Response
   try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     if (!email) { res.json({ ok: true, hasAck: false }); return; }
-    const acked = await hasActiveAck(email);
-    res.json({ ok: true, hasAck: acked, version: AGREEMENT_VERSION, agreementHash: AGREEMENT_HASH });
-  } catch (e) {
-    console.error("[sco] agreement-ack GET:", e);
-    res.status(500).json({ ok: false, error: "Internal error" });
-  }
-});
-
-// ── POST /sco/agreement-ack ───────────────────────────────────────────────────
-// Partner acknowledges the current Software Agreement. Issues SCOAG-CR hash.
-router.post("/sco/agreement-ack", requireAuth, async (req: Request, res: Response) => {
-  try {
+    const acked = await hasActiveAck(norm);
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     if (!email) { res.status(400).json({ ok: false, error: "Auth required" }); return; }
 
@@ -166,27 +157,31 @@ router.post("/sco/agreement-ack", requireAuth, async (req: Request, res: Respons
 });
 
 // ── POST /wlg/change-order ───────────────────────────────────────────────────
-// Partner submits a Change Order. Enforces SCOAG-CR agreement ack before insert.
-router.post("/wlg/change-order", async (req: Request, res: Response) => {
+// Partner submits a Change Order. Requires authentication; SCOAG-CR check bound to
+// the authenticated identity — not the request body — to prevent spoofing.
+router.post("/wlg/change-order", requireAuth, async (req: Request, res: Response) => {
   try {
+    const verifiedEmail = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
+    if (!verifiedEmail.includes("@")) {
+      res.status(401).json({ ok: false, error: "Authentication required to submit a Change Order" });
+      return;
+    }
+
     const {
-      partnerEmail, partnerOrg, deploymentId,
+      partnerOrg, deploymentId,
       changeType, changeTitle, description,
       affectedComponents, priority,
     } = req.body as {
-      partnerEmail?: string; partnerOrg?: string; deploymentId?: string;
-      changeType?: string;   changeTitle?: string; description?: string;
+      partnerOrg?: string; deploymentId?: string;
+      changeType?: string;  changeTitle?: string; description?: string;
       affectedComponents?: string; priority?: string;
     };
 
-    if (!partnerEmail?.includes("@")) {
-      res.status(400).json({ ok: false, error: "Valid partner email required" });
-      return;
-    }
-    const norm = partnerEmail.toLowerCase().trim();
+    const norm = verifiedEmail;
     const type = (changeType ?? "patch").trim();
 
     // ── SCOAG-CR enforcement ─────────────────────────────────────────────────
+    // Partner must have acknowledged the current Software Agreement version.
     const acked = await hasActiveAck(norm);
     if (!acked) {
       res.status(409).json({
@@ -232,15 +227,15 @@ router.post("/wlg/change-order", async (req: Request, res: Response) => {
     `);
 
     if (inserted.rows.length === 0) {
-      // An active CO already exists for this partner+type
-      const existing = await db.execute(sql`
-        SELECT co_number, status FROM wlg_change_orders
-        WHERE partner_email = ${norm} AND change_type = ${type}
-          AND (status = 'pending' OR status = 'approved')
-        ORDER BY created_at DESC LIMIT 1
-      `);
-      const row = existing.rows[0] as { co_number: string; status: string } | undefined;
-      res.json({ ok: true, status: row?.status ?? "pending", coNumber: row?.co_number });
+      // Dedup: a pending/approved CO already exists for this partner+type pair.
+    const existing = await db.execute(sql`
+      SELECT id, co_number, partner_email, status, stage_events
+      FROM wlg_change_orders WHERE id = ${id}
+    `);
+    const row = existing.rows[0] as {
+      co_number: string; partner_email: string; status: string; stage_events: unknown;
+    };
+      res.json({ ok: true, status: row?.status ?? "pending", coNumber: row?.co_number ?? coNumber });
       return;
     }
 
@@ -279,12 +274,17 @@ router.post("/wlg/change-order", async (req: Request, res: Response) => {
 router.get("/wlg/change-orders", requireAuth, requireSuperAdmin, async (_req: Request, res: Response) => {
   try {
     const rows = await db.execute(sql`
-      SELECT id, co_number, partner_email, partner_org, deployment_id,
-             change_type, change_title, description, affected_components,
-             priority, status, stage_events, receipt_hash, reviewer_note,
-             created_at, reviewed_at
-      FROM wlg_change_orders ORDER BY created_at DESC LIMIT 300
+      SELECT id, co_number, change_type, change_title, deployment_id, status,
+             stage_events, receipt_hash, reviewer_note, created_at, reviewed_at
+      FROM wlg_change_orders
+      WHERE partner_email = ${email}
+      ORDER BY created_at DESC LIMIT 50
     `);
+
+    const acks = rows.rows.map((r: any) => ({
+      ...r,
+      current: r.agreement_version === AGREEMENT_VERSION && r.agreement_hash === AGREEMENT_HASH,
+    }));
     res.json({ ok: true, orders: rows.rows });
   } catch (e) {
     console.error("[wlg] change-orders:", e);
@@ -304,8 +304,7 @@ router.post("/wlg/change-order-approve", requireAuth, requireSuperAdmin, async (
     }
 
     const existing = await db.execute(sql`
-      SELECT co_number, partner_email, partner_org, change_type, change_title,
-             deployment_id, status, stage_events
+      SELECT id, co_number, partner_email, status, stage_events
       FROM wlg_change_orders WHERE id = ${id}
     `);
     if (existing.rows.length === 0) {
@@ -313,9 +312,7 @@ router.post("/wlg/change-order-approve", requireAuth, requireSuperAdmin, async (
       return;
     }
     const row = existing.rows[0] as {
-      co_number: string; partner_email: string; partner_org: string;
-      change_type: string; change_title: string; deployment_id: string;
-      status: string; stage_events: unknown;
+      co_number: string; partner_email: string; status: string; stage_events: unknown;
     };
 
     const newStatus = action === "approve" ? "approved" : "denied";
@@ -332,12 +329,7 @@ router.post("/wlg/change-order-approve", requireAuth, requireSuperAdmin, async (
         .digest("hex");
     }
 
-    const stageName = action === "approve" ? "approved" : "denied";
-    const updatedEvents = appendStageEvent(
-      row.stage_events,
-      stageName,
-      receiptHash ? { hash: receiptHash } : undefined,
-    );
+    const updatedEvents = appendStageEvent(row.stage_events, stage as string, { actor: "admin" });
 
     await db.execute(sql`
       UPDATE wlg_change_orders
@@ -449,7 +441,7 @@ router.post("/wlg/advance-co-stage", requireAuth, requireSuperAdmin, async (req:
       return;
     }
 
-    const updatedEvents = appendStageEvent(row.stage_events, stage as string);
+    const updatedEvents = appendStageEvent(row.stage_events, stage as string, { actor: "admin" });
 
     await db.execute(sql`
       UPDATE wlg_change_orders
@@ -492,6 +484,11 @@ router.get("/wlg/change-order-status", requireAuth, async (req: Request, res: Re
       ORDER BY created_at DESC LIMIT 50
     `);
 
+    const acks = rows.rows.map((r: any) => ({
+      ...r,
+      current: r.agreement_version === AGREEMENT_VERSION && r.agreement_hash === AGREEMENT_HASH,
+    }));
+
     res.json({ ok: true, orders: rows.rows });
   } catch (e) {
     console.error("[wlg] change-order-status:", e);
@@ -500,3 +497,7 @@ router.get("/wlg/change-order-status", requireAuth, async (req: Request, res: Re
 });
 
 export default router;
+
+    const scocoCrHash = createHash("sha256")
+      .update(`SCOCO-CR|${coNumber}|${norm}|${(deploymentId ?? "").trim()}|${type}|${Date.now()}`)
+      .digest("hex");

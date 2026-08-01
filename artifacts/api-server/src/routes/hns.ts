@@ -15,6 +15,7 @@ import { sql } from "drizzle-orm";
 import { createHash } from "crypto";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { sendMail } from "../lib/mailer.js";
+import { isSuperAdminEmail } from "@workspace/admin-emails";
 
 const router = Router();
 
@@ -76,6 +77,19 @@ router.post("/hns/deploy", requireAuth, async (req: Request, res: Response) => {
 
     const ts = Date.now();
     const hid = homeId.trim();
+
+    // Ownership check for re-deploys: if this home_id already exists, only the
+    // original owner or a super admin may update it.
+    const existing = await db.execute(sql`
+      SELECT owner_email FROM hns_deployments WHERE home_id = ${hid} LIMIT 1
+    `);
+    if (existing.rows.length > 0) {
+      const owner = (existing.rows[0] as { owner_email: string }).owner_email;
+      if (owner !== email && !isSuperAdminEmail(email)) {
+        res.status(403).json({ ok: false, error: "Access denied — not the home owner" });
+        return;
+      }
+    }
 
     // HNSVB-CR — VSF × MNT bridge receipt
     // Binds: VSF site hash + MNT topology hash + home ID + timestamp
@@ -175,12 +189,20 @@ router.post("/hns/deploy", requireAuth, async (req: Request, res: Response) => {
 // ── GET /hns/posture/:homeId ──────────────────────────────────────────────────
 router.get("/hns/posture/:homeId", requireAuth, async (req: Request, res: Response) => {
   try {
+    const verifiedEmail = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     const { homeId } = req.params as { homeId: string };
     const row = await db.execute(sql`
       SELECT * FROM hns_deployments WHERE home_id = ${homeId} LIMIT 1
     `);
     if (row.rows.length === 0) {
       res.status(404).json({ ok: false, error: "Home ID not found" });
+      return;
+    }
+
+    // Ownership check: only the owner or a super admin may read posture + events
+    const dep = row.rows[0] as { owner_email: string };
+    if (dep.owner_email !== verifiedEmail && !isSuperAdminEmail(verifiedEmail)) {
+      res.status(403).json({ ok: false, error: "Access denied — not the home owner" });
       return;
     }
 
@@ -199,8 +221,10 @@ router.get("/hns/posture/:homeId", requireAuth, async (req: Request, res: Respon
 
 // ── POST /hns/grandma-lockdown ────────────────────────────────────────────────
 // Emergency lockdown — issues new HNSGM-CR, notifies guardian, blocks all VLANs.
+// Only the home owner or a super admin may trigger lockdown.
 router.post("/hns/grandma-lockdown", requireAuth, async (req: Request, res: Response) => {
   try {
+    const verifiedEmail = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     const { homeId } = req.body as { homeId?: string };
     if (!homeId?.trim()) {
       res.status(400).json({ ok: false, error: "homeId required" });
@@ -208,7 +232,7 @@ router.post("/hns/grandma-lockdown", requireAuth, async (req: Request, res: Resp
     }
 
     const existing = await db.execute(sql`
-      SELECT home_id, guardian_email, grandma_device_mac, hnsvb_receipt
+      SELECT home_id, owner_email, guardian_email, grandma_device_mac, hnsvb_receipt
       FROM hns_deployments WHERE home_id = ${homeId.trim()} LIMIT 1
     `);
     if (existing.rows.length === 0) {
@@ -216,9 +240,15 @@ router.post("/hns/grandma-lockdown", requireAuth, async (req: Request, res: Resp
       return;
     }
     const dep = existing.rows[0] as {
-      home_id: string; guardian_email: string;
+      home_id: string; owner_email: string; guardian_email: string;
       grandma_device_mac: string; hnsvb_receipt: string;
     };
+
+    // Ownership check: only the home owner or a super admin may trigger lockdown
+    if (dep.owner_email !== verifiedEmail && !isSuperAdminEmail(verifiedEmail)) {
+      res.status(403).json({ ok: false, error: "Access denied — not the home owner" });
+      return;
+    }
 
     const ts = Date.now();
     const lockdownReceipt = createHash("sha256")

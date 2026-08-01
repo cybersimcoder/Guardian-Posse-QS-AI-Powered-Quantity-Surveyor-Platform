@@ -120,47 +120,47 @@ const AGREEMENT_SECTIONS = [
     num: "§ 1",
     title: "Scope of License",
     color: INDIGO,
-    summary: "Non-exclusive license within the Partner's declared operational boundary only.",
+    summary: "Non-exclusive, non-transferable license within declared operational boundary only.",
     body: "Guardian Posse (GP) grants the Partner a non-exclusive, non-transferable, non-sublicensable license to deploy the software stack identified in the Sovereign Composer Identity (SCOID-CR) exclusively within the Partner's declared operational boundary. No portion of the stack may be redistributed, resold, or white-labeled further without a separate GP-approved Amendment CO.",
   },
   {
     num: "§ 2",
     title: "Change Order Obligation",
     color: VIOLET,
-    summary: "All stack modifications require a GP-approved Change Order before application.",
+    summary: "All stack modifications require a GP-approved SCOCO-CR before application.",
     body: "The Partner acknowledges that all modifications to the deployed stack — including configuration changes, dependency updates, feature additions, and rollbacks — require a GP-approved Change Order (SCOCO-CR) before application. Unauthorized modifications void the Software Agreement and trigger the SCORL-CR rollback lock under FAM-WLG.",
   },
   {
     num: "§ 3",
     title: "Governance Chain Preservation",
     color: CYAN,
-    summary: "VeriGate receipts and PCM^RTOS attestations must remain intact at all times.",
+    summary: "VeriGate receipts, PCM^RTOS attestations, and WLGID-CR identifiers must remain intact.",
     body: "The Partner must preserve the full GP governance chain on the deployed stack, including VeriGate receipts, PCM^RTOS integrity attestations, and WLGID-CR baseline identifiers. Removing, obscuring, or altering any governance receipt — even in non-user-facing code — constitutes a material breach.",
   },
   {
     num: "§ 4",
     title: "Audit Access",
     color: AMBER,
-    summary: "GP may request a variance report; Partner must respond within 72 hours.",
+    summary: "GP may request a WLGBV-CR audit report; Partner must respond within 72 hours.",
     body: "GP retains the right to verify the deployed stack's compliance posture at any time by requesting a WLGBV-CR baseline variance report. The Partner must provide access within 72 hours. Refusal is treated as a variance event triggering a mandatory CO within 14 days.",
   },
   {
     num: "§ 5",
     title: "SLA Commitment",
     color: GREEN,
-    summary: "Standard 5-day · Priority 2-day · Emergency 24-hour review windows.",
+    summary: "Standard 5d · Priority 2d · Emergency 24h with written escalation.",
     body: "GP commits to reviewing submitted Change Orders within the SLA window specified in the Partner's tier (Standard: 5 business days; Priority: 2 business days; Emergency: 24 hours with written escalation). Emergency COs require GP written confirmation before the 24-hour clock starts.",
   },
   {
     num: "§ 6",
     title: "Agreement Hash Binding",
     color: "#60a5fa",
-    summary: "SCOAG-CR anchored at onboarding; amendments require a full CO cycle.",
+    summary: "Agreement SHA-256 is embedded in every CO — an outdated hash triggers SCOAG_HASH_MISMATCH.",
     body: "This agreement is hash-anchored at Partner onboarding via SCOAG-CR. Any proposed amendment requires a separate CO of type 'agreement-amendment' signed by both parties. The agreement hash is embedded in every subsequent SCOCO-CR — a CO referencing an outdated agreement hash is automatically rejected by the Composer.",
   },
 ];
 
-// ── CO type defs ─────────────────────────────────────────────────────────────
+const CURRENT_AGREEMENT_VERSION_DISPLAY = "SCOAG-v1-2026-08-01";
 const CO_TYPES = [
   { value: "patch",               label: "Security Patch",      color: ROSE },
   { value: "feature",             label: "Feature Addition",    color: INDIGO },
@@ -223,6 +223,7 @@ function fmtTs(iso: string | null | undefined): string {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+// hint: Structural and logic conflict. Both design and behavior differ.
 export default function SovereignComposer() {
   const { userEmail, isSignedIn } = useAuth();
   const isSuperAdmin = isSuperAdminEmail(userEmail);
@@ -251,7 +252,7 @@ export default function SovereignComposer() {
   // Check agreement ack status on mount / when email changes
   useEffect(() => {
     if (!userEmail) { setHasAck(false); return; }
-    fetch(`${getApiBase()}/sco/agreement-ack`, { credentials: "include" })
+    fetch(`${getApiBase()}/api/sco/agreement-ack`, { credentials: "include" })
       .then(r => r.json())
       .then((d: { ok: boolean; hasAck: boolean }) => setHasAck(d.hasAck ?? false))
       .catch(() => setHasAck(false));
@@ -262,7 +263,7 @@ export default function SovereignComposer() {
     setOrdersLoading(true);
     setOrdersError(null);
     try {
-      const res = await fetch(`${getApiBase()}/wlg/change-order-status`, {
+      const res = await fetch(`${getApiBase()}/api/wlg/change-order-status`, {
         credentials: "include",
       });
       const data = await res.json();
@@ -281,7 +282,7 @@ export default function SovereignComposer() {
     setAckSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`${getApiBase()}/sco/agreement-ack`, {
+      const res = await fetch(`${getApiBase()}/api/sco/agreement-ack`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -300,11 +301,11 @@ export default function SovereignComposer() {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`${getApiBase()}/wlg/change-order`, {
+      const res = await fetch(`${getApiBase()}/api/wlg/change-order`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
-          partnerEmail: userEmail,
           partnerOrg: form.partnerOrg,
           deploymentId: form.deploymentId,
           changeType: form.changeType,

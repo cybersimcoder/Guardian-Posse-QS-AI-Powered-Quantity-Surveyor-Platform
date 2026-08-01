@@ -2040,7 +2040,7 @@ export default function Hub() {
           </motion.div>
 
           <motion.div {...reveal} className="text-center">
-            <a href="/guardian-qs/home-network-sovereignty"
+            <a href="/home-network-sovereignty"
                className="inline-flex items-center gap-2.5 px-7 py-3 rounded-xl font-bold text-sm transition-all hover:scale-105"
                style={{
                  background: "linear-gradient(135deg, #14b8a6, #06b6d4)",
