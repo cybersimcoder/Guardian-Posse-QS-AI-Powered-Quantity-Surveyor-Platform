@@ -10,6 +10,7 @@ import {
   WifiOff, Shield, GitBranch, FileText, Zap, Brain, Lock,
   ChevronDown, ChevronUp, ArrowRight, ExternalLink, Database,
   Activity, Clock, ShieldCheck, BarChart3, Send, Loader2,
+  Inbox, History, Hash, SquareCheck, Square, AlertTriangle,
 } from "lucide-react";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -250,49 +251,318 @@ function AlignmentRow({ row }: { row: typeof ALIGNMENT[0] }) {
   );
 }
 
-// ── CybDoc Push ───────────────────────────────────────────────────────────────
+// ── Types for CybDoc Queue ────────────────────────────────────────────────────
 
-function CybDocPush() {
-  const [status, setStatus] = useState<"idle" | "pushing" | "ok" | "error">("idle");
-  const [result, setResult] = useState<Record<string, unknown> | null>(null);
+interface CybDocEntry {
+  docId: string;
+  docName: string;
+  docType: string;
+  fingerprint: string;
+  submittedAt: string;
+  riskScore: number | null;
+  aiFlag: boolean | null;
+  pushStatus: "pending" | "pushed" | "error";
+  chainTag: string;
+}
 
-  async function push() {
-    setStatus("pushing"); setResult(null);
+interface PushReceipt {
+  pushId: string;
+  ts: string;
+  count: number;
+  sealHmac: string;
+  receiptHash: string;
+  dest: string;
+  relayId: string | null;
+  docIds: string[];
+  docNames: string[];
+  status: "ok" | "error";
+  httpStatus?: number;
+}
+
+// ── CybDoc Queue Panel ────────────────────────────────────────────────────────
+
+function CybDocQueue() {
+  const [docs, setDocs] = useState<CybDocEntry[]>([]);
+  const [receipts, setReceipts] = useState<PushReceipt[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [pushStatus, setPushStatus] = useState<"idle" | "pushing" | "ok" | "error">("idle");
+  const [pushResult, setPushResult] = useState<Record<string, unknown> | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
+
+  const pending = docs.filter(d => d.pushStatus === "pending");
+  const allSelected = pending.length > 0 && pending.every(d => selected.has(d.docId));
+
+  async function load() {
+    setLoading(true);
     try {
-      const res = await fetch(`${getApiBase()}/api/cyberdoc/push-gpcyber`, { method: "POST" });
-      const data = await res.json() as Record<string, unknown>;
-      setResult(data);
-      setStatus(data.ok ? "ok" : "error");
-    } catch (err: unknown) {
-      setResult({ error: err instanceof Error ? err.message : String(err) });
-      setStatus("error");
+      const [listRes, logRes] = await Promise.all([
+        fetch(`${getApiBase()}/api/cyberdoc/list`),
+        fetch(`${getApiBase()}/api/cyberdoc/push-log`),
+      ]);
+      if (listRes.ok) {
+        const data = await listRes.json() as { docs: CybDocEntry[] };
+        setDocs(data.docs ?? []);
+      }
+      if (logRes.ok) {
+        const data = await logRes.json() as { receipts: PushReceipt[] };
+        setReceipts(data.receipts ?? []);
+      }
+    } finally {
+      setLoading(false);
     }
   }
 
+  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function toggleAll() {
+    if (allSelected) setSelected(new Set());
+    else setSelected(new Set(pending.map(d => d.docId)));
+  }
+
+  function toggleDoc(docId: string) {
+    setSelected(prev => {
+      const next = new Set(prev);
+      if (next.has(docId)) next.delete(docId); else next.add(docId);
+      return next;
+    });
+  }
+
+  async function push(docIds?: string[]) {
+    setPushStatus("pushing"); setPushResult(null);
+    try {
+      const body = docIds ? { docIds } : {};
+      const res = await fetch(`${getApiBase()}/api/cyberdoc/push-gpcyber`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json() as Record<string, unknown>;
+      setPushResult(data);
+      setPushStatus(data.ok ? "ok" : "error");
+      // Refresh queue and history
+      await load();
+      setSelected(new Set());
+      setShowHistory(true);
+    } catch (err: unknown) {
+      setPushResult({ error: err instanceof Error ? err.message : String(err) });
+      setPushStatus("error");
+    }
+  }
+
+  function riskColor(score: number | null) {
+    if (score === null) return "text-muted-foreground";
+    if (score >= 70) return "text-red-400";
+    if (score >= 45) return "text-amber-400";
+    return "text-emerald-400";
+  }
+
   return (
-    <div className="border border-amber-400/30 bg-amber-400/5 p-5 space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-amber-400 flex items-center gap-2">
-            <Send className="w-3 h-3" /> CybDoc Push → gpcybersecurity.com
+    <div className="space-y-4">
+      {/* Queue panel */}
+      <div className="border border-amber-400/30 bg-amber-400/5 p-5 space-y-4">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div className="space-y-1">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-amber-400 flex items-center gap-2">
+              <Inbox className="w-3 h-3" /> CybDoc Queue · Pending CM Documents
+            </div>
+            <p className="text-xs text-muted-foreground max-w-lg">
+              Select documents to push, or send all pending at once. Each push seals documents via
+              Nucleus codec and delivers them to the gpcybersecurity.com relay with a CRTA-style
+              delivery receipt.{" "}
+              <Link href="/doc-intelligence" className="text-primary hover:underline">
+                Submit new documents via Doc Intelligence →
+              </Link>
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground max-w-lg">
-            Seals any pending CM documents in the CybDoc queue, compresses via Nucleus codec, and
-            delivers them to the gpcybersecurity.com relay endpoint. Creates a cross-platform
-            document delivery receipt.
-          </p>
+          <button onClick={load} disabled={loading}
+            className="flex items-center gap-1.5 text-[10px] font-mono border border-border/40 px-2.5 py-1.5 hover:border-amber-400/40 hover:text-amber-300 transition-colors disabled:opacity-40 shrink-0">
+            <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} /> Refresh
+          </button>
         </div>
-        <button onClick={push} disabled={status === "pushing"}
-          className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-background text-xs font-bold font-mono uppercase hover:opacity-90 transition-opacity disabled:opacity-40 shrink-0">
-          {status === "pushing" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-          {status === "pushing" ? "Pushing…" : "Push Now"}
-        </button>
+
+        {loading ? (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground py-4">
+            <Loader2 className="w-4 h-4 animate-spin" /> Loading queue…
+          </div>
+        ) : pending.length === 0 ? (
+          <div className="border border-border/30 bg-card/20 p-4 text-center space-y-2">
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 mx-auto" />
+            <div className="text-xs text-muted-foreground">
+              No pending documents. All documents have been pushed or the queue is empty.
+            </div>
+            <Link href="/doc-intelligence"
+              className="inline-flex items-center gap-1.5 text-[10px] font-mono text-primary border border-primary/30 px-3 py-1.5 hover:bg-primary/5 transition-colors">
+              <Brain className="w-3 h-3" /> Go to Doc Intelligence to submit
+            </Link>
+          </div>
+        ) : (
+          <>
+            {/* Select-all row */}
+            <div className="flex items-center justify-between gap-2 border-b border-border/30 pb-2">
+              <button onClick={toggleAll} className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground hover:text-foreground transition-colors">
+                {allSelected
+                  ? <SquareCheck className="w-3.5 h-3.5 text-amber-400" />
+                  : <Square className="w-3.5 h-3.5" />}
+                {allSelected ? "Deselect all" : `Select all (${pending.length})`}
+              </button>
+              <div className="text-[9px] font-mono text-muted-foreground/50">
+                {selected.size > 0 ? `${selected.size} selected` : "none selected"}
+              </div>
+            </div>
+
+            {/* Document list */}
+            <div className="space-y-1">
+              {pending.map(doc => (
+                <div key={doc.docId}
+                  className={`flex items-start gap-3 p-3 border transition-colors cursor-pointer ${selected.has(doc.docId) ? "border-amber-400/40 bg-amber-400/10" : "border-border/30 bg-card/10 hover:border-border/60"}`}
+                  onClick={() => toggleDoc(doc.docId)}>
+                  <div className="shrink-0 mt-0.5">
+                    {selected.has(doc.docId)
+                      ? <SquareCheck className="w-3.5 h-3.5 text-amber-400" />
+                      : <Square className="w-3.5 h-3.5 text-muted-foreground/40" />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-medium truncate">{doc.docName}</span>
+                      <span className="text-[9px] font-mono border border-border/40 px-1.5 py-0.5 text-muted-foreground shrink-0">{doc.docType}</span>
+                    </div>
+                    <div className="flex items-center gap-3 mt-0.5 flex-wrap">
+                      <span className="text-[9px] font-mono text-muted-foreground/50">
+                        {new Date(doc.submittedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                      {doc.riskScore !== null && (
+                        <span className={`text-[9px] font-mono ${riskColor(doc.riskScore)}`}>
+                          Risk {doc.riskScore}
+                        </span>
+                      )}
+                      {doc.aiFlag && (
+                        <span className="text-[9px] font-mono text-violet-400 flex items-center gap-0.5">
+                          <AlertTriangle className="w-2.5 h-2.5" /> AI-flag
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[9px] font-mono text-muted-foreground/30 mt-0.5 truncate">
+                      chain: {doc.chainTag}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Push buttons */}
+            <div className="flex gap-3 pt-1 flex-wrap">
+              <button
+                onClick={() => push(selected.size > 0 ? Array.from(selected) : undefined)}
+                disabled={pushStatus === "pushing" || (selected.size === 0 && pending.length === 0)}
+                className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-background text-xs font-bold font-mono uppercase hover:opacity-90 transition-opacity disabled:opacity-40">
+                {pushStatus === "pushing" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                {pushStatus === "pushing"
+                  ? "Pushing…"
+                  : selected.size > 0
+                  ? `Push Selected (${selected.size})`
+                  : `Push All (${pending.length})`}
+              </button>
+              {selected.size > 0 && (
+                <button
+                  onClick={() => push()}
+                  disabled={pushStatus === "pushing"}
+                  className="flex items-center gap-2 px-4 py-2 border border-amber-400/40 text-amber-300 text-xs font-mono uppercase hover:bg-amber-400/10 transition-colors disabled:opacity-40">
+                  <Send className="w-3.5 h-3.5" /> Push All ({pending.length})
+                </button>
+              )}
+            </div>
+          </>
+        )}
+
+        {/* Push result */}
+        <AnimatePresence>
+          {pushResult && (
+            <motion.div
+              initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+              className={`border p-4 space-y-2 text-xs font-mono ${pushStatus === "ok" ? "border-emerald-400/30 bg-emerald-400/5" : "border-red-400/30 bg-red-400/5"}`}>
+              <div className={`flex items-center gap-2 font-bold ${pushStatus === "ok" ? "text-emerald-300" : "text-red-300"}`}>
+                {pushStatus === "ok"
+                  ? <><CheckCircle2 className="w-3.5 h-3.5" /> Delivered to gpcybersecurity.com</>
+                  : <><AlertCircle className="w-3.5 h-3.5" /> Delivery error</>}
+              </div>
+              {pushStatus === "ok" && Boolean(pushResult.pushId) && (
+                <div className="space-y-1 text-[10px] text-muted-foreground">
+                  <div><span className="text-muted-foreground/50">Push ID</span> {String(pushResult.pushId)}</div>
+                  {Boolean(pushResult.sealHmac) && <div><span className="text-muted-foreground/50">Seal HMAC</span> {String(pushResult.sealHmac).slice(0, 32)}…</div>}
+                  <div><span className="text-muted-foreground/50">Documents</span> {String(pushResult.pushed)} sealed</div>
+                </div>
+              )}
+              {pushStatus === "error" && (
+                <div className="text-red-300/80">{String(pushResult.error ?? pushResult.message ?? "Unknown error")}</div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-      {result && (
-        <div className={`border p-3 text-xs font-mono ${status === "ok" ? "border-emerald-400/30 bg-emerald-400/5 text-emerald-300" : "border-red-400/30 bg-red-400/5 text-red-300"}`}>
-          <pre className="whitespace-pre-wrap">{JSON.stringify(result, null, 2).slice(0, 400)}</pre>
-        </div>
-      )}
+
+      {/* Historical delivery receipts */}
+      <div className="border border-border/40 bg-card/10">
+        <button
+          onClick={() => setShowHistory(o => !o)}
+          className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-card/20 transition-colors">
+          <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+            <History className="w-3.5 h-3.5" /> Delivery History · {receipts.length} receipts
+          </div>
+          {showHistory ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
+        </button>
+
+        <AnimatePresence>
+          {showHistory && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+              <div className="border-t border-border/30 divide-y divide-border/20">
+                {receipts.length === 0 ? (
+                  <div className="px-4 py-6 text-xs text-muted-foreground/50 text-center font-mono">
+                    No delivery receipts yet
+                  </div>
+                ) : receipts.map((r) => (
+                  <div key={r.pushId} className="px-4 py-3 space-y-1.5">
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <div className={`flex items-center gap-1.5 text-[10px] font-mono font-bold ${r.status === "ok" ? "text-emerald-400" : "text-red-400"}`}>
+                        {r.status === "ok"
+                          ? <CheckCircle2 className="w-3 h-3" />
+                          : <AlertCircle className="w-3 h-3" />}
+                        {r.status === "ok" ? "DELIVERED" : "ERROR"}
+                      </div>
+                      <span className="text-[10px] font-mono text-muted-foreground">
+                        {new Date(r.ts).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                      </span>
+                      <span className="text-[10px] font-mono text-amber-300/70">
+                        {r.count} doc{r.count !== 1 ? "s" : ""} → {r.dest}
+                      </span>
+                      {r.relayId && (
+                        <span className="text-[9px] font-mono text-muted-foreground/40">relay:{r.relayId.slice(0, 8)}…</span>
+                      )}
+                    </div>
+                    <div className="flex items-start gap-2 text-[9px] font-mono text-muted-foreground/40">
+                      <Hash className="w-2.5 h-2.5 shrink-0 mt-0.5" />
+                      <span className="truncate">receipt:{r.receiptHash?.slice(0, 40) ?? r.sealHmac?.slice(0, 40)}…</span>
+                    </div>
+                    {r.docNames && r.docNames.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {r.docNames.slice(0, 5).map((name, i) => (
+                          <span key={i} className="text-[9px] font-mono border border-border/30 px-1.5 py-0.5 text-muted-foreground/60 truncate max-w-[160px]">
+                            {name}
+                          </span>
+                        ))}
+                        {r.docNames.length > 5 && (
+                          <span className="text-[9px] font-mono text-muted-foreground/40">+{r.docNames.length - 5} more</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
@@ -479,12 +749,15 @@ export default function PlatformAlignment() {
         </div>
       </div>
 
-      {/* CybDoc push */}
+      {/* CybDoc Queue + Push */}
       <div className="space-y-4">
         <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-2 border-b border-border/40 pb-2">
-          <Send className="w-3.5 h-3.5" /> CybDoc Push · CRM → gpcybersecurity.com
+          <Send className="w-3.5 h-3.5" /> CybDoc Queue · CRM → gpcybersecurity.com
+          <Link href="/doc-intelligence" className="ml-auto flex items-center gap-1 text-[10px] font-mono text-primary border border-primary/30 px-2 py-0.5 hover:bg-primary/5 transition-colors">
+            <Brain className="w-3 h-3" /> Doc Intelligence
+          </Link>
         </div>
-        <CybDocPush />
+        <CybDocQueue />
       </div>
 
       {/* Quick cross-links */}

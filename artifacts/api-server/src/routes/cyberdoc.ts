@@ -263,6 +263,15 @@ router.get("/cyberdoc/list", (_req: Request, res: Response) => {
   res.json({ ok: true, count: docs.length, docs });
 });
 
+// ── GET /cyberdoc/push-log ────────────────────────────────────────────────────
+// NOTE: must be declared BEFORE GET /cyberdoc/:docId so "push-log" is not
+// captured by the parameterized route.
+
+router.get("/cyberdoc/push-log", (_req: Request, res: Response) => {
+  const log = readJson<unknown[]>(LOG_PATH) ?? [];
+  res.json({ ok: true, count: (log as unknown[]).length, receipts: log });
+});
+
 // ── GET /cyberdoc/:docId ──────────────────────────────────────────────────────
 
 router.get("/cyberdoc/:docId", (req: Request, res: Response) => {
@@ -274,13 +283,21 @@ router.get("/cyberdoc/:docId", (req: Request, res: Response) => {
 
 // ── POST /cyberdoc/push-gpcyber ───────────────────────────────────────────────
 
-router.post("/cyberdoc/push-gpcyber", async (_req: Request, res: Response) => {
+router.post("/cyberdoc/push-gpcyber", async (req: Request, res: Response) => {
   const relayId  = process.env.GP_RELAY_ID      ?? null;
   const relayKey = process.env.GP_RELAY_API_KEY  ?? null;
   const GP_BASE  = (process.env.GP_RELAY_BASE_URL ?? "https://gpcybersecurity.com").replace(/\/$/, "");
 
+  // Accept optional selective docIds — if omitted, push all pending
+  const { docIds } = req.body as { docIds?: string[] };
+
   const store   = readStore();
-  const pending = Object.values(store).filter(d => d.pushStatus === "pending");
+  const pending = Object.values(store).filter(d => {
+    if (docIds && docIds.length > 0) {
+      return docIds.includes(d.docId) && d.pushStatus === "pending";
+    }
+    return d.pushStatus === "pending";
+  });
 
   if (pending.length === 0) {
     res.json({ ok: true, message: "Nothing pending", pushed: 0 }); return;
@@ -340,10 +357,30 @@ router.post("/cyberdoc/push-gpcyber", async (_req: Request, res: Response) => {
     }
     saveStore(updated);
 
+    // Build CRTA-style receipt hash for the delivery
+    const receiptPayload = JSON.stringify({
+      pushId, ts, node: os.hostname(), dest: GP_BASE,
+      count: pending.length, sealHmac,
+      docIds: pending.map(d => d.docId),
+    });
+    const receiptHash = sha256hex(receiptPayload);
+
     // Append to push log
     const log = readJson<unknown[]>(LOG_PATH) ?? [];
-    (log as unknown[]).unshift({ pushId, ts, count: pending.length, sealHmac, status: r.ok ? "ok" : "error", httpStatus: r.status });
-    writeJson(LOG_PATH, (log as unknown[]).slice(0, 50));
+    (log as unknown[]).unshift({
+      pushId,
+      ts,
+      count: pending.length,
+      sealHmac,
+      receiptHash,
+      dest: "gpcybersecurity.com",
+      relayId: relayId ?? null,
+      docIds: pending.map(d => d.docId),
+      docNames: pending.map(d => d.docName),
+      status: r.ok ? "ok" : "error",
+      httpStatus: r.status,
+    });
+    writeJson(LOG_PATH, (log as unknown[]).slice(0, 100));
 
     res.status(r.ok ? 200 : 502).json({
       ok: r.ok, pushId, ts, pushed: pending.length, sealHmac,
