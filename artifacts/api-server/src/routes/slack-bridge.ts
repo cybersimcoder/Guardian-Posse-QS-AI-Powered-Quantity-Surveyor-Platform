@@ -26,11 +26,49 @@
  *   - Offline → same queue behavior as the Zapier triggers in sc-offline-ops.ts.
  */
 
-import { Router, type Request, type Response } from "express";
+import { Router, type Request, type Response, type NextFunction } from "express";
 import { pool } from "@workspace/db";
 import crypto from "node:crypto";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
-import { requireAuth, requireAdmin } from "../middleware/security.js";
+import { sealProjectEnclave } from "./pqe-enclave.js";
+import { requireAdmin } from "../middleware/security.js";
+import { getAuth } from "@clerk/express";
+
+// ── Auth helpers ──────────────────────────────────────────────────────────────
+// Accepts any of:
+//   1. x-admin-key header matching ADMIN_KEY  — Pi machine-to-machine credential
+//   2. Clerk session (cookie or Authorization: Bearer <clerk-token>)  — browser CRM users
+// Rejects with 401 if none of the above is present.
+function requireAuthOrAdminKey(req: Request, res: Response, next: NextFunction): void {
+  const adminKey = (req.headers["x-admin-key"] ?? "") as string;
+  if (adminKey && adminKey === process.env.ADMIN_KEY) { next(); return; }
+  // Fall back to Clerk session validation (set by clerkMiddleware upstream)
+  const auth = getAuth(req) as { userId?: string; sessionClaims?: Record<string, unknown> } | null;
+  const userId = auth?.userId ?? (auth?.sessionClaims?.["userId"] as string | undefined);
+  if (userId) { next(); return; }
+  res.status(401).json({ error: "Authentication required (Clerk session or x-admin-key)." });
+}
+
+// Admin-level gate: Clerk session + admin email list OR machine ADMIN_KEY.
+function requireAdminOrAdminKey(req: Request, res: Response, next: NextFunction): void {
+  const adminKey = (req.headers["x-admin-key"] ?? "") as string;
+  if (adminKey && adminKey === process.env.ADMIN_KEY) { next(); return; }
+  requireAuthOrAdminKey(req, res, () => requireAdmin(req, res, next));
+}
+
+// ── Auth helpers ──────────────────────────────────────────────────────────────
+// Operational Slack routes (send/sync/agent-event) accept EITHER a valid Clerk
+// session OR the ADMIN_KEY machine credential so Pi field nodes can call them
+// without a user session.
+function requireAuthOrAdminKey(req: Request, res: Response, next: NextFunction): void {
+  const adminKey = (req.headers["x-admin-key"] ?? "") as string;
+  if (adminKey && adminKey === process.env.ADMIN_KEY) { next(); return; }
+  // Fall back to Clerk session validation (set by clerkMiddleware upstream)
+  const auth = getAuth(req) as { userId?: string; sessionClaims?: Record<string, unknown> } | null;
+  const userId = auth?.userId ?? (auth?.sessionClaims?.["userId"] as string | undefined);
+  if (userId) { next(); return; }
+  res.status(401).json({ error: "Authentication required (Clerk session or x-admin-key)." });
+}
 const router = Router();
 
 function nanoid()  { return crypto.randomBytes(8).toString("hex"); }
@@ -174,7 +212,7 @@ async function postToSlack(
 }
 
 // ── GET /slack/channels ────────────────────────────────────────────────────────
-router.get("/slack/channels", requireAuth, async (_req: Request, res: Response) => {
+router.get("/slack/channels", async (_req: Request, res: Response) => {
   try {
     await ensureTables();
       const { rows } = await pool.query(
@@ -186,7 +224,7 @@ router.get("/slack/channels", requireAuth, async (_req: Request, res: Response) 
 
 // ── POST /slack/channels ───────────────────────────────────────────────────────
 // Register or update a webhook URL for a named channel.
-router.post("/slack/channels", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+router.post("/slack/channels", requireAdminOrAdminKey, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { channel_name, webhook_url, description } = req.body as {
@@ -210,7 +248,7 @@ router.post("/slack/channels", requireAuth, requireAdmin, async (req: Request, r
 });
 
 // ── DELETE /slack/channels/:name ──────────────────────────────────────────────
-router.delete("/slack/channels/:name", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+router.delete("/slack/channels/:name", requireAdminOrAdminKey, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     await pool.query(
@@ -223,8 +261,8 @@ router.delete("/slack/channels/:name", requireAuth, requireAdmin, async (req: Re
 
 // ── POST /slack/send ──────────────────────────────────────────────────────────
 // Post an ad-hoc message to a named GP channel.
-router.post("/slack/send", requireAuth, async (req: Request, res: Response) => {
-  try:
+router.post("/slack/send", requireAuthOrAdminKey, async (req: Request, res: Response) => {
+  try {
     const { channel, text, blocks, message_type, source } = req.body as {
       channel?: string; text?: string; blocks?: object[];
       message_type?: string; source?: string;
@@ -238,8 +276,9 @@ router.post("/slack/send", requireAuth, async (req: Request, res: Response) => {
 });
 
 // ── GET /slack/feed ───────────────────────────────────────────────────────────
-// Recent agent messages across all channels.
-router.get("/slack/feed", requireAuth, async (req: Request, res: Response) => {
+// Public read — operational message log for CRM Slack panel.
+// CRM public-read policy applies (same as /crm/activities); no secrets exposed.
+router.get("/slack/feed", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const limit  = Math.min(parseInt((req.query.limit as string) ?? "50"), 200);
@@ -255,7 +294,7 @@ router.get("/slack/feed", requireAuth, async (req: Request, res: Response) => {
 // AOSS-CR — Agent Offline Sync Summary
 // Reads all offline_ops_tasks since last sync, formats a structured Slack
 // summary, posts to gp-agents (+ mirrors critical to domain channels).
-router.post("/slack/sync-offline", requireAuth, async (req: Request, res: Response) => {
+router.post("/slack/sync-offline", requireAuthOrAdminKey, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const agentNode = (req.body as { agentNode?: string }).agentNode ?? "default";
@@ -269,6 +308,21 @@ router.post("/slack/sync-offline", requireAuth, async (req: Request, res: Respon
     const lastSyncedAt: string = (lastRows[0] as { synced_at: string } | undefined)?.synced_at
       ?? new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString(); // default: 7 days
 
+    // TaskRow used by both the in-window tasks and the pending-seal query below.
+    interface TaskRow {
+      id: string; title: string; task_type: string; status: string;
+      priority: string; source: string; result: unknown; created_at: string; executed_at: string | null;
+    }
+
+    // Always query for pending pqe_auto_seal tasks by status (independent of date window)
+    // so seals queued before the last sync window are never silently dropped.
+    const { rows: allPendingSealTasks } = await pool.query<TaskRow>(
+      `SELECT id, title, task_type, status, priority, source, result, created_at, executed_at
+         FROM offline_ops_tasks
+        WHERE task_type='pqe_auto_seal' AND status IN ('queued','pending_approval','failed')
+        ORDER BY created_at ASC`
+    );
+
     // Pull tasks completed or queued since last sync
     const { rows: tasks } = await pool.query(
       `SELECT id, title, task_type, status, priority, source, result, created_at, executed_at
@@ -278,7 +332,7 @@ router.post("/slack/sync-offline", requireAuth, async (req: Request, res: Respon
       [lastSyncedAt]
     );
 
-    if (tasks.length === 0) {
+    if (tasks.length === 0 && allPendingSealTasks.length === 0) {
       return res.json({
         ok: true,
         tasksIncluded: 0,
@@ -289,10 +343,6 @@ router.post("/slack/sync-offline", requireAuth, async (req: Request, res: Respon
     }
 
     // Group by task_type
-    interface TaskRow {
-      id: string; title: string; task_type: string; status: string;
-      priority: string; source: string; result: unknown; created_at: string; executed_at: string | null;
-    }
     const byType: Record<string, TaskRow[]> = {};
     for (const t of tasks as TaskRow[]) {
       const key = t.task_type ?? "other";
@@ -361,6 +411,66 @@ router.post("/slack/sync-offline", requireAuth, async (req: Request, res: Respon
       if (gr.ok) channelsSent.push("gp-governance");
     }
 
+
+    // PQC auto-seal: merge in-window pqe_auto_seal tasks with the status-based
+    // pending set already queried above (dedup by id to avoid double-processing).
+    const inWindowIds = new Set((byType["pqe_auto_seal"] ?? []).map((t: TaskRow) => t.id));
+    const pqeSealTasks = [
+      ...(byType["pqe_auto_seal"] ?? []).filter((t: TaskRow) => t.status === "queued" || t.status === "pending_approval"),
+      ...allPendingSealTasks.filter((t: TaskRow) => !inWindowIds.has(t.id)),
+    ];
+    interface SealResult { projectId: number; ok: boolean; receiptId?: string; error?: string; }
+    const pqeSealResults: SealResult[] = [];
+
+    if (pqeSealTasks.length > 0) {
+      const seenProjects = new Set<number>();
+      for (const t of pqeSealTasks as TaskRow[]) {
+        const payload = typeof t.result === "object" && t.result !== null
+          ? (t.result as Record<string, unknown>)
+          : {};
+        const { rows: tRows } = await pool.query<{ payload: { projectId?: number; pqe_auto_sealed?: boolean } }>(
+          `SELECT payload FROM offline_ops_tasks WHERE id=$1`, [t.id]
+        ).catch(() => ({ rows: [] }));
+        const tPayload = tRows[0]?.payload as { projectId?: number; pqe_auto_sealed?: boolean } | undefined;
+        void payload;
+        const projectId = tPayload?.projectId;
+        if (!projectId || seenProjects.has(projectId)) continue;
+        seenProjects.add(projectId);
+
+    const result = await postToSlack(channelName, text, undefined, "agent_event", "test");
+        pqeSealResults.push({
+          projectId,
+          ok: result.ok,
+          receiptId: result.ok ? result.receipt.receiptId : undefined,
+          error:     result.ok ? undefined : (result as { ok: false; error: string }).error,
+        });
+
+        if (result.ok) {
+          await pool.query(
+            `UPDATE offline_ops_tasks
+                SET status='completed', executed_at=NOW(),
+                    result=$1
+              WHERE id=$2`,
+            [JSON.stringify({ pqe_auto_sealed: true, receiptId: result.receipt.receiptId }), t.id]
+          );
+        }
+      }
+    }
+
+    // Post PQC seal summary to gp-compliance if any seals were applied
+    const sealOk   = pqeSealResults.filter(r => r.ok).length;
+    const sealFail = pqeSealResults.filter(r => !r.ok).length;
+    if (pqeSealResults.length > 0) {
+      const sealText = [
+        `🔐 *Pi PQC Auto-Seal* from \`${agentNode}\``,
+        `${sealOk} project(s) sealed under ML-KEM-768 during offline period.`,
+        sealFail > 0 ? `⚠ ${sealFail} project(s) failed (no keys initialized).` : "",
+        `PQCE-CR · GP-#1756 · AOSS-CR: \`${aossReceipt}\``,
+      ].filter(Boolean).join("\n");
+      const pr = await postToSlack("gp-compliance", sealText, undefined, "offline_sync", agentNode, aossReceipt);
+      if (pr.ok && !channelsSent.includes("gp-compliance")) channelsSent.push("gp-compliance");
+    }
+
     // Persist sync record
     const syncLogId = nanoid();
     await pool.query(
@@ -379,6 +489,8 @@ router.post("/slack/sync-offline", requireAuth, async (req: Request, res: Respon
       sabr_receipt: mainResult.sabr_receipt,
       delivered: mainResult.ok,
       undelivered: !mainResult.ok,
+      pqeSealResults,
+      pqeSealCount: sealOk,
       note: mainResult.ok
         ? "Sync posted to Slack successfully."
         : "No Slack webhook configured for gp-agents — sync receipt stored for replay.",
@@ -387,7 +499,8 @@ router.post("/slack/sync-offline", requireAuth, async (req: Request, res: Respon
 });
 
 // ── GET /slack/sync-log ────────────────────────────────────────────────────────
-router.get("/slack/sync-log", requireAuth, async (_req: Request, res: Response) => {
+// Public read — sync metadata for CRM Slack panel (no message content).
+router.get("/slack/sync-log", async (_req: Request, res: Response) => {
   try {
     await ensureTables();
       const { rows } = await pool.query(
@@ -400,7 +513,7 @@ router.get("/slack/sync-log", requireAuth, async (_req: Request, res: Response) 
 // ── POST /slack/agent-event ───────────────────────────────────────────────────
 // Structured event from any GP agent — auto-routes to the right channel.
 // Payload: { event_type, title, detail, agent, priority }
-router.post("/slack/agent-event", requireAuth, async (req: Request, res: Response) => {
+router.post("/slack/agent-event", requireAuthOrAdminKey, async (req: Request, res: Response) => {
   try {
     const {
       event_type = "general",
@@ -443,7 +556,7 @@ router.post("/slack/agent-event", requireAuth, async (req: Request, res: Respons
 
 // ── POST /slack/test ──────────────────────────────────────────────────────────
 // Test a specific channel webhook with a ping message.
-router.post("/slack/test/:channelName", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+router.post("/slack/test/:channelName", requireAdminOrAdminKey, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const channelName = req.params["channelName"] as string;

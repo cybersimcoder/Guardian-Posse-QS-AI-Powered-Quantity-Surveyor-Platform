@@ -37,6 +37,9 @@ interface EnclaveStatus {
   spiderclawNode: string;
   pcmRtosChannel: string;
   siemTarget: string;
+  piAutoSealed?: boolean;
+  piSealAgent?: string | null;
+  piSealedAt?: string | null;
 }
 
 interface Receipt {
@@ -274,6 +277,14 @@ export default function ProjectEnclave() {
                 }`}>
                   {s?.sealed ? "⬤ SEALED" : s?.initialized ? "⬤ KEYS LIVE" : "○ NOT INITIALIZED"}
                 </span>
+                {s?.piAutoSealed && (
+                  <span
+                    className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full border border-sky-500/40 bg-sky-500/10 text-sky-400"
+                    title={`Auto-sealed by Pi node${s.piSealAgent ? ` (${s.piSealAgent})` : ""}${s.piSealedAt ? ` at ${new Date(s.piSealedAt).toLocaleString()}` : ""}`}
+                  >
+                    📡 Pi auto-sealed
+                  </span>
+                )}
                 <span className="text-[9px] font-mono text-muted-foreground/50">{s?.kemAlg} · {s?.sigAlg}</span>
                 {s?.fingerprint && (
                   <span className="text-[9px] font-mono text-muted-foreground/40">

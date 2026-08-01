@@ -49,17 +49,20 @@ const router = Router();
 async function ensureTables() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS pqe_project_keys (
-      id            SERIAL PRIMARY KEY,
-      project_id    INTEGER NOT NULL UNIQUE,
-      key_id        TEXT NOT NULL,
-      kem_pub_hex   TEXT NOT NULL,
-      sig_pub_hex   TEXT NOT NULL,
-      fingerprint   TEXT NOT NULL,
-      sealed        BOOLEAN NOT NULL DEFAULT FALSE,
-      seal_receipt  JSONB,
-      policy        JSONB NOT NULL DEFAULT '{}',
-      created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      rotated_at    TIMESTAMPTZ
+      id              SERIAL PRIMARY KEY,
+      project_id      INTEGER NOT NULL UNIQUE,
+      key_id          TEXT NOT NULL,
+      kem_pub_hex     TEXT NOT NULL,
+      sig_pub_hex     TEXT NOT NULL,
+      fingerprint     TEXT NOT NULL,
+      sealed          BOOLEAN NOT NULL DEFAULT FALSE,
+      seal_receipt    JSONB,
+      policy          JSONB NOT NULL DEFAULT '{}',
+      pi_auto_sealed  BOOLEAN NOT NULL DEFAULT FALSE,
+      pi_seal_agent   TEXT,
+      pi_sealed_at    TIMESTAMPTZ,
+      created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      rotated_at      TIMESTAMPTZ
     );
     CREATE TABLE IF NOT EXISTS pqe_sealed_assets (
       id            SERIAL PRIMARY KEY,
@@ -72,6 +75,12 @@ async function ensureTables() {
       anchored_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS pqe_sealed_assets_proj_idx ON pqe_sealed_assets(project_id);
+    -- Idempotent column additions for pi auto-seal fields (safe on existing tables)
+    DO $$ BEGIN
+      ALTER TABLE pqe_project_keys ADD COLUMN IF NOT EXISTS pi_auto_sealed BOOLEAN NOT NULL DEFAULT FALSE;
+      ALTER TABLE pqe_project_keys ADD COLUMN IF NOT EXISTS pi_seal_agent  TEXT;
+      ALTER TABLE pqe_project_keys ADD COLUMN IF NOT EXISTS pi_sealed_at   TIMESTAMPTZ;
+    EXCEPTION WHEN OTHERS THEN NULL; END $$;
     CREATE TABLE IF NOT EXISTS pqe_audit_events (
       id            SERIAL PRIMARY KEY,
       project_id    INTEGER NOT NULL,
@@ -135,6 +144,84 @@ async function logEvent(
   );
 }
 
+// ── Shared: sealProjectEnclave ────────────────────────────────────────────────
+// Called by the seal route AND by the offline sync path (Pi auto-seal).
+// piAgent: identifies the Pi node that triggered the seal offline.
+export async function sealProjectEnclave(
+  projectId: number,
+  actor?: string,
+  piAgent?: string,
+): Promise<{ ok: true; receipt: ReturnType<typeof issueReceipt>; manifestHash: string; piAutoSealed: boolean }
+           | { ok: false; error: string }> {
+  try {
+    await ensureTables();
+
+    const { rows: keyRows } = await pool.query(
+      `SELECT * FROM pqe_project_keys WHERE project_id=$1 LIMIT 1`, [projectId]
+    );
+    if (!keyRows[0]) return { ok: false, error: "Initialize keys first" };
+
+    const key = keyRows[0];
+
+    const { rows: photoCount } = await pool.query(
+      `SELECT COUNT(*) as cnt FROM qs_photos WHERE project_id=$1`, [projectId]
+    ).catch(() => ({ rows: [{ cnt: 0 }] }));
+    const { rows: measCount } = await pool.query(
+      `SELECT COUNT(*) as cnt FROM qs_measurements WHERE project_id=$1`, [projectId]
+    ).catch(() => ({ rows: [{ cnt: 0 }] }));
+
+    const manifest = {
+      projectId,
+      keyId:      key.key_id,
+      fingerprint: key.fingerprint,
+      photoCount:  Number(photoCount[0]?.cnt ?? 0),
+      measurementCount: Number(measCount[0]?.cnt ?? 0),
+      sealedAt:   new Date().toISOString(),
+      ...(piAgent ? { piAgent, piAutoSealed: true } : {}),
+    };
+    const manifestHash = createHash("sha384")
+      .update(JSON.stringify(manifest))
+      .digest("hex");
+
+    const receipt = issueReceipt("PQCE-CR", {
+      gpInvention: "GP-#1756",
+      projectId,
+      keyId:       key.key_id,
+      fingerprint: key.fingerprint,
+      manifestHash,
+      manifest,
+      kemAlg:      PQC_KEM_ALG,
+      sigAlg:      PQC_SIG_ALG,
+      ipClass:     "CONTROLLED",
+      piAutoSealed: !!piAgent,
+      ...(piAgent ? { piAgent } : {}),
+      regulations: ["FIPS-203", "FIPS-204", "CNSA-2.0", "SP800-111", "10CFR73.54"],
+    });
+
+    if (piAgent) {
+      await pool.query(
+        `UPDATE pqe_project_keys
+           SET sealed=TRUE, seal_receipt=$1,
+               pi_auto_sealed=TRUE, pi_seal_agent=$2, pi_sealed_at=NOW()
+         WHERE project_id=$3`,
+        [JSON.stringify(receipt), piAgent, projectId]
+      );
+    } else {
+      await pool.query(
+        `UPDATE pqe_project_keys SET sealed=TRUE, seal_receipt=$1 WHERE project_id=$2`,
+        [JSON.stringify(receipt), projectId]
+      );
+    }
+
+    await logEvent(projectId, piAgent ? "pqe.enclave.pi-auto-sealed" : "pqe.enclave.sealed",
+      actor, { receiptId: receipt.receiptId, manifestHash, ...(piAgent ? { piAgent } : {}) });
+
+    return { ok: true, receipt, manifestHash, piAutoSealed: !!piAgent };
+  } catch (e: any) {
+    return { ok: false, error: e.message };
+  }
+}
+
 // ── GET /api/projects/:id/enclave/status ─────────────────────────────────────
 router.get("/projects/:id/enclave/status", requireAuth, async (req: Request, res: Response) => {
   try {
@@ -175,6 +262,9 @@ router.get("/projects/:id/enclave/status", requireAuth, async (req: Request, res
       spiderclawNode: process.env.GP_RELAY_ID ?? "sc-local",
       pcmRtosChannel: "PCM^RTOS/ML-KEM-768/AES-256-GCM",
       siemTarget:     process.env.SIEM_WEBHOOK_URL ? "configured" : "not-configured",
+      piAutoSealed:   key?.pi_auto_sealed ?? false,
+      piSealAgent:    key?.pi_seal_agent ?? null,
+      piSealedAt:     key?.pi_sealed_at ?? null,
     });
   } catch (e: any) {
     return res.status(500).json({ error: e.message });
@@ -248,64 +338,35 @@ router.post("/projects/:id/enclave/keys/init", requireAuth, async (req: Request,
 // GP-#1756 PQCE-CR — classify + seal enclave; issues binding PQCE-CR receipt
 router.post("/projects/:id/enclave/seal", requireAuth, async (req: Request, res: Response) => {
   try {
-    await ensureTables();
     const projectId = Number(req.params["id"]);
     const actor     = (req as any).userEmail as string | undefined;
+    if (!projectId) return res.status(400).json({ error: "invalid project id" });
 
-    const { rows: keyRows } = await pool.query(
-      `SELECT * FROM pqe_project_keys WHERE project_id=$1 LIMIT 1`, [projectId]
-    );
-    if (!keyRows[0]) return res.status(409).json({ error: "Initialize keys first" });
+    const result = await sealProjectEnclave(projectId, actor);
+    if (!result.ok) return res.status(409).json({ error: result.error });
+    return res.json({ ok: true, receipt: result.receipt, manifestHash: result.manifestHash });
+  } catch (e: any) {
+    return res.status(500).json({ error: e.message });
+  }
+});
 
-    const key     = keyRows[0];
-    const sigPub  = fromHex(key.sig_pub_hex as string);
+// ── POST /api/projects/:id/enclave/pi-auto-seal ──────────────────────────────
+// GP-#1756 PQCE-CR — Pi field node offline auto-seal (no Clerk session required;
+// authenticated by ADMIN_KEY header so any Pi on the local network can trigger it).
+router.post("/projects/:id/enclave/pi-auto-seal", async (req: Request, res: Response) => {
+  try {
+    const adminKey = (req.headers["x-admin-key"] ?? req.headers["authorization"]?.replace(/^Bearer /, "")) as string | undefined;
+    if (!adminKey || adminKey !== process.env.ADMIN_KEY) {
+      return res.status(401).json({ error: "x-admin-key required" });
+    }
 
-    // Count assets to include in the manifest
-    const { rows: photoCount } = await pool.query(
-      `SELECT COUNT(*) as cnt FROM qs_photos WHERE project_id=$1`, [projectId]
-    ).catch(() => ({ rows: [{ cnt: 0 }] }));
-    const { rows: measCount } = await pool.query(
-      `SELECT COUNT(*) as cnt FROM qs_measurements WHERE project_id=$1`, [projectId]
-    ).catch(() => ({ rows: [{ cnt: 0 }] }));
+    const projectId = Number(req.params["id"]);
+    if (!projectId) return res.status(400).json({ error: "invalid project id" });
+    const piAgent = (req.body as { piAgent?: string }).piAgent ?? "pi-offline";
 
-    // Hash the asset manifest (SHA-384, CNSA 2.0)
-    const manifest = {
-      projectId,
-      keyId:      key.key_id,
-      fingerprint: key.fingerprint,
-      photoCount:  Number(photoCount[0]?.cnt ?? 0),
-      measurementCount: Number(measCount[0]?.cnt ?? 0),
-      sealedAt:   new Date().toISOString(),
-    };
-    const manifestHash = createHash("sha384")
-      .update(JSON.stringify(manifest))
-      .digest("hex");
-
-    const receipt = issueReceipt("PQCE-CR", {
-      gpInvention: "GP-#1756",
-      projectId,
-      keyId:       key.key_id,
-      fingerprint: key.fingerprint,
-      manifestHash,
-      manifest,
-      kemAlg:      PQC_KEM_ALG,
-      sigAlg:      PQC_SIG_ALG,
-      ipClass:     "CONTROLLED",
-      regulations: ["FIPS-203", "FIPS-204", "CNSA-2.0", "SP800-111", "10CFR73.54"],
-    });
-
-    await pool.query(
-      `UPDATE pqe_project_keys SET sealed=TRUE, seal_receipt=$1 WHERE project_id=$2`,
-      [JSON.stringify(receipt), projectId]
-    );
-
-    // Verify the sig key is still live
-    const probe = Buffer.from(manifestHash);
-    void probe; void sigPub; // key presence confirmed
-
-    await logEvent(projectId, "pqe.enclave.sealed", actor, { receiptId: receipt.receiptId, manifestHash });
-
-    return res.json({ ok: true, receipt, manifestHash });
+    const result = await sealProjectEnclave(projectId, piAgent, piAgent);
+    if (!result.ok) return res.status(409).json({ error: result.error });
+    return res.json({ ok: true, receipt: result.receipt, manifestHash: result.manifestHash, piAutoSealed: true, piAgent });
   } catch (e: any) {
     return res.status(500).json({ error: e.message });
   }

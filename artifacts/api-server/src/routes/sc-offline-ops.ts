@@ -22,6 +22,7 @@ import crypto from "node:crypto";
 import net from "node:net";
 import fs from "node:fs";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { sealProjectEnclave } from "./pqe-enclave.js";
 
 const router = Router();
 
@@ -672,6 +673,88 @@ router.post("/offline-ops/zapier-hooks", async (req, res) => {
       [id, name, webhook_url, event_type]
     );
     res.json({ ok: true, hookId: id });
+  } catch (err) { res.status(500).json({ error: String(err) }); }
+});
+
+// ── POST /offline-ops/pi-disconnect-seal ─────────────────────────────────────
+// Called by a Pi field node when it detects it has lost hub connectivity.
+// Seals every initialized-but-not-yet-pi-sealed project IMMEDIATELY under
+// ML-KEM-768 so local IP is protected while the device is offline or at risk.
+// A completed audit task is recorded for each project so the AOSS-CR sync
+// can report the seals when connectivity is restored.
+// Requires ADMIN_KEY machine credential — Pi nodes must include x-admin-key header.
+router.post("/offline-ops/pi-disconnect-seal", (req: Request, res: Response, next) => {
+  const key = (req.headers["x-admin-key"] ?? "") as string;
+  if (!key || key !== process.env.ADMIN_KEY) {
+    res.status(401).json({ error: "x-admin-key credential required." });
+    return;
+  }
+  next();
+}, async (req, res) => {
+  try {
+    await ensureTables();
+    const agentNode = (req.body as { agentNode?: string }).agentNode ?? "pi-offline";
+
+    // Find all PQE-initialized projects that haven't been pi-auto-sealed yet
+    const { rows: projects } = await pool.query<{ project_id: number; key_id: string }>(
+      `SELECT project_id, key_id
+         FROM pqe_project_keys
+        WHERE pi_auto_sealed = FALSE
+        ORDER BY project_id ASC
+        LIMIT 50`
+    ).catch(() => ({ rows: [] as { project_id: number; key_id: string }[] }));
+
+    interface SealRecord { projectId: number; ok: boolean; receiptId?: string; error?: string; taskId: string; }
+    const sealed: SealRecord[] = [];
+
+    for (const p of projects) {
+      // Seal immediately — do not defer to reconnect
+      const result = await sealProjectEnclave(p.project_id, agentNode, agentNode);
+
+      const id = nanoid();
+      await pool.query(
+        `INSERT INTO offline_ops_tasks
+           (id, title, task_type, payload, status, source, priority, executed_at, result)
+         VALUES ($1,$2,'pqe_auto_seal',$3,$4,'pi-disconnect','high',NOW(),$5)`,
+        [
+          id,
+          `PQC auto-sealed project ${p.project_id} at disconnect (${agentNode})`,
+          JSON.stringify({
+            projectId:       p.project_id,
+            keyId:           p.key_id,
+            agentNode,
+            pqe_auto_sealed: true,
+          }),
+          result.ok ? "completed" : "failed",
+          JSON.stringify(result.ok
+            ? { pqe_auto_sealed: true, receiptId: result.receipt.receiptId }
+            : { error: (result as { ok: false; error: string }).error }),
+        ]
+      );
+      sealed.push({
+        projectId: p.project_id,
+        ok:        result.ok,
+        receiptId: result.ok ? result.receipt.receiptId : undefined,
+        error:     result.ok ? undefined : (result as { ok: false; error: string }).error,
+        taskId:    id,
+      });
+    }
+
+    const sealOk   = sealed.filter(s => s.ok).length;
+    const sealFail = sealed.filter(s => !s.ok).length;
+
+    res.json({
+      ok: true,
+      agentNode,
+      projectsSealed:  sealOk,
+      projectsFailed:  sealFail,
+      sealed,
+      note: sealOk > 0
+        ? `${sealOk} project(s) sealed under ML-KEM-768 at disconnect (PQCE-CR · GP-#1756).`
+        : sealFail > 0
+        ? `${sealFail} project(s) could not be sealed (keys not initialized).`
+        : "No unsealed initialized projects found.",
+    });
   } catch (err) { res.status(500).json({ error: String(err) }); }
 });
 
