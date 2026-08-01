@@ -22,13 +22,19 @@ const router = Router();
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-/** Extract text from a PDF buffer using pdf-parse v1. */
+/** Extract text from a PDF buffer using pdf-parse v1.
+ *  Require the lib entry point directly — the package root index.js
+ *  runs a self-test that tries to open ./test/data/05-versions-space.pdf
+ *  and throws ENOENT in production environments.
+ */
 async function extractPdfText(buffer: Buffer): Promise<string> {
-  // pdf-parse v1 is CJS; tsx resolves it as a default import cleanly.
-  // Lazy import keeps it off the import-time critical path.
-  const { default: pdfParse } = await import("pdf-parse") as unknown as {
-    default: (buf: Buffer, opts?: object) => Promise<{ text: string }>;
-  };
+  const { createRequire } = await import("node:module");
+  // import.meta.url is the file:// URL of this source file — valid for createRequire.
+  const req = createRequire(import.meta.url);
+  const pdfParse = req("pdf-parse/lib/pdf-parse.js") as (
+    buf: Buffer,
+    opts?: object
+  ) => Promise<{ text: string }>;
   const result = await pdfParse(buffer, { max: 0 });
   return result.text ?? "";
 }
