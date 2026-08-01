@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { FileText, Users, GitBranch, Mail, Shield, Archive, ChevronRight, ArrowLeft } from "lucide-react";
+import { FileText, Users, GitBranch, Mail, Shield, Archive, ChevronRight, ArrowLeft, Brain, BookOpen } from "lucide-react";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -87,6 +87,16 @@ export default function CMProcess() {
             <span>Effective: July 31, 2026</span>
             <span>Owner: HR / CM Office</span>
             <span>Classification: Internal — Client Shareable</span>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/cm-standards"
+              className="flex items-center gap-1.5 text-[10px] font-mono border border-primary/30 text-primary bg-primary/5 px-3 py-1.5 hover:bg-primary/10 transition-colors">
+              <BookOpen className="w-3 h-3" /> CMII Standards & Baselines →
+            </Link>
+            <Link href="/doc-intelligence"
+              className="flex items-center gap-1.5 text-[10px] font-mono border border-cyan-400/30 text-cyan-400 bg-cyan-400/5 px-3 py-1.5 hover:bg-cyan-400/10 transition-colors">
+              <Brain className="w-3 h-3" /> Doc Intelligence Bridge →
+            </Link>
           </div>
         </div>
       </div>

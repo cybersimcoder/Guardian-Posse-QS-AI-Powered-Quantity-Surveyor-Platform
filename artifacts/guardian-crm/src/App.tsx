@@ -24,6 +24,8 @@ import LeadPipeline from "@/pages/LeadPipeline";
 import SalesAi from "@/pages/SalesAi";
 import RecruitingModeration from "@/pages/RecruitingModeration";
 import SecureCommsHub from "@/pages/SecureCommsHub";
+import DocIntelligenceBridge from "@/pages/DocIntelligenceBridge";
+import CMStandards from "@/pages/CMStandards";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -57,6 +59,8 @@ function Router() {
         <Route path="/sales-ai" component={SalesAi} />
         <Route path="/recruiting-moderation" component={RecruitingModeration} />
         <Route path="/secure-comms" component={SecureCommsHub} />
+        <Route path="/doc-intelligence" component={DocIntelligenceBridge} />
+        <Route path="/cm-standards" component={CMStandards} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
