@@ -394,7 +394,10 @@ router.get("/arc/sacp-cr-export", (req: Request, res: Response) => {
   }
 
   // ── SACP-CR readiness gate ────────────────────────────────────────────────
-  const sacpReady = crta.enclaveOk && (
+  const wcetRequired = tier === "ot" || tier === "nuclear";
+  const wcetOk = !wcetRequired || wcetProofs.length > 0;
+
+  const sacpReady = crta.enclaveOk && wcetOk && (
     !policy.enclaveRequired || certStatus === "cert-present"
   );
 
@@ -402,6 +405,30 @@ router.get("/arc/sacp-cr-export", (req: Request, res: Response) => {
     sha256hex(`sacp-cr:${tier}:${sacpReady}:${wcetProofs.length}:${ts}`),
     ARC_HMAC_KEY,
   );
+
+  // Nuclear and OT tiers must not ship with zero WCET proof files — hard error.
+  if (wcetRequired && wcetProofs.length === 0) {
+    return res.status(422).json({
+      ok: false,
+      receiptId: "SACP-CR",
+      gp: "GP-#1723",
+      family: "FAM-GAHS",
+      tier,
+      tierLabel: policy.label,
+      sacpReady: false,
+      error: `WCET proof files are required for the ${policy.label} tier but none were found on disk. ` +
+             `Populate a proof directory (scripts/proofs/, proofs/, or /opt/gp-offline/proofs/) ` +
+             `with *.proof.json files before exporting a SACP-CR for ${tier}.`,
+      wcet: {
+        proofCount: 0,
+        smtStatus: "arithmetic-core-machine-checked-by-Z3",
+        proofs: [],
+      },
+      ts,
+      tag: sealTag,
+      invention: "FAM-GAHS · GP-#1723 · SACP-CR Sovereign Assurance Compliance Package",
+    });
+  }
 
   return res.json({
     ok: true,

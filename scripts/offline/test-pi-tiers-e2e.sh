@@ -230,9 +230,32 @@ run_tier_sacp_check() {
     return
   fi
 
+  local TMPBODY_SACP
+  TMPBODY_SACP="$(mktemp)"
+  local SACP_HTTP
+  SACP_HTTP="$(curl --silent --show-error --max-time 15 \
+    --output "$TMPBODY_SACP" \
+    --write-out '%{http_code}' \
+    "${API_BASE_URL}/api/arc/sacp-cr-export?tier=${tier}" 2>/dev/null || echo '000')"
   local SACP_RESP
-  SACP_RESP="$(curl --silent --show-error --max-time 15 \
-    "${API_BASE_URL}/api/arc/sacp-cr-export?tier=${tier}" 2>/dev/null || echo '{}')"
+  SACP_RESP="$(cat "$TMPBODY_SACP")"
+  rm -f "$TMPBODY_SACP"
+
+  # When no WCET proof files are on disk the server now correctly returns 422.
+  # That case is fully covered by run_tier_sacp_no_proofs_check; skip the
+  # positive checks here so we do not double-count failures in CI.
+  if [ "$SACP_HTTP" = "422" ]; then
+    warn "[$tier] /arc/sacp-cr-export?tier=${tier} returned 422 (no proofs on disk) — positive checks skipped; see no-proofs negative test"
+    return
+  fi
+
+  if [ "$SACP_HTTP" = "200" ]; then
+    pass "[$tier] /arc/sacp-cr-export?tier=${tier} returns HTTP 200"
+  else
+    fail "[$tier] /arc/sacp-cr-export?tier=${tier} unexpected HTTP ${SACP_HTTP}"
+    printf '       response: %s\n' "${SACP_RESP:0:400}" >&2
+    return
+  fi
 
   if printf '%s\n' "$SACP_RESP" | grep -q '"ok":true'; then
     pass "[$tier] /arc/sacp-cr-export?tier=${tier} returns ok:true"
@@ -269,6 +292,89 @@ run_tier_sacp_check() {
     pass "[$tier] WCET/SMT proof section present in SACP-CR export"
   else
     fail "[$tier] WCET/SMT proof section missing from SACP-CR export"
+  fi
+
+  # Verify proofCount > 0 (a 200 response must have proofs for OT/nuclear)
+  if [ "$PI_TIER_SACP_REQ" = "1" ]; then
+    if printf '%s\n' "$SACP_RESP" | grep -q '"proofCount":0'; then
+      fail "[$tier] SACP-CR returned 200 but proofCount=0 — should have been 422"
+    else
+      pass "[$tier] proofCount > 0 confirmed in successful SACP-CR export"
+    fi
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# Negative test: SACP-CR must reject OT/Nuclear when no WCET proofs exist
+#
+# This test only runs when API_BASE_URL is set.  It calls the SACP-CR export
+# endpoint for the given tier and expects HTTP 422 + sacpReady=false when the
+# server has no *.proof.json files on disk (the default in a clean CI run).
+#
+# If the server happens to have proof files present the test is skipped with
+# a warning rather than a spurious failure — the positive path is covered by
+# run_tier_sacp_check.
+# ---------------------------------------------------------------------------
+run_tier_sacp_no_proofs_check() {
+  local tier="$1"
+  pi_tier_config "$tier"
+
+  if [ "$PI_TIER_SACP_REQ" = "0" ]; then
+    return  # home/enterprise: proofCount=0 is acceptable — nothing to check
+  fi
+
+  section "[$tier] SACP-CR no-proofs rejection gate (negative test)"
+
+  if [ -z "$API_BASE_URL" ]; then
+    warn "API_BASE_URL not set — skipping no-proofs negative test for $tier"
+    warn "  Pass --api-url <url> to enable full endpoint smoke testing."
+    return
+  fi
+
+  local CURL_OPTS="--silent --show-error --max-time 15"
+
+  # Capture both body and HTTP status in one shot
+  local TMPBODY
+  TMPBODY="$(mktemp)"
+  local HTTP_STATUS
+  HTTP_STATUS="$(curl $CURL_OPTS \
+    --output "$TMPBODY" \
+    --write-out '%{http_code}' \
+    "${API_BASE_URL}/api/arc/sacp-cr-export?tier=${tier}" 2>/dev/null || echo '000')"
+  local SACP_RESP
+  SACP_RESP="$(cat "$TMPBODY")"
+  rm -f "$TMPBODY"
+
+  if [ "$HTTP_STATUS" = "422" ]; then
+    pass "[$tier] SACP-CR no-proofs: HTTP 422 returned (hard rejection)"
+
+    if printf '%s\n' "$SACP_RESP" | grep -q '"sacpReady":false'; then
+      pass "[$tier] SACP-CR no-proofs: sacpReady=false confirmed in body"
+    else
+      fail "[$tier] SACP-CR no-proofs: HTTP 422 but sacpReady was not false"
+      printf '       body: %s\n' "${SACP_RESP:0:400}" >&2
+    fi
+
+    if printf '%s\n' "$SACP_RESP" | grep -q '"ok":false'; then
+      pass "[$tier] SACP-CR no-proofs: ok=false confirmed in body"
+    else
+      fail "[$tier] SACP-CR no-proofs: HTTP 422 but ok was not false"
+      printf '       body: %s\n' "${SACP_RESP:0:400}" >&2
+    fi
+
+  elif [ "$HTTP_STATUS" = "200" ]; then
+    # Proof files are present on this server — the rejection gate is satisfied
+    # by a different path; confirm proofCount > 0 and skip the negative check.
+    if printf '%s\n' "$SACP_RESP" | grep -q '"proofCount":0'; then
+      fail "[$tier] SACP-CR returned 200 but proofCount=0 — should have been 422"
+      printf '       body: %s\n' "${SACP_RESP:0:400}" >&2
+    else
+      warn "[$tier] SACP-CR no-proofs: proof files present on server — negative path not exercised (skip)"
+      pass "[$tier] SACP-CR no-proofs: 200 with proofs present is acceptable"
+    fi
+  else
+    fail "[$tier] SACP-CR no-proofs: unexpected HTTP status ${HTTP_STATUS}"
+    printf '       body: %s\n' "${SACP_RESP:0:400}" >&2
   fi
 }
 
@@ -336,10 +442,11 @@ for TIER in $TIERS_TO_RUN; do
 
   printf '\n┌── Tier: %s (%s) ──\n' "$TIER" "$(pi_tier_config "$TIER"; echo "$PI_TIER_LABEL")"
 
-  run_tier_pcm4_check  "$TIER"
-  run_tier_env_check   "$TIER"
-  run_tier_arcs_check  "$TIER"
-  run_tier_sacp_check  "$TIER"
+  run_tier_pcm4_check            "$TIER"
+  run_tier_env_check             "$TIER"
+  run_tier_arcs_check            "$TIER"
+  run_tier_sacp_check            "$TIER"
+  run_tier_sacp_no_proofs_check  "$TIER"
 
   TIER_PASS=$(( PASS - TIER_PASS_BEFORE ))
   TIER_FAIL=$(( FAIL - TIER_FAIL_BEFORE ))
