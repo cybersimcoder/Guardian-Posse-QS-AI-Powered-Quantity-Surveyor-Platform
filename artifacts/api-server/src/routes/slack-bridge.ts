@@ -30,6 +30,7 @@ import { Router, type Request, type Response } from "express";
 import { pool } from "@workspace/db";
 import crypto from "node:crypto";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { requireAuth, requireAdmin } from "../middleware/security.js";
 
 const router = Router();
 
@@ -174,7 +175,7 @@ async function postToSlack(
 }
 
 // ── GET /slack/channels ────────────────────────────────────────────────────────
-router.get("/slack/channels", async (_req: Request, res: Response) => {
+router.get("/slack/channels", requireAuth, async (_req: Request, res: Response) => {
   try {
     await ensureTables();
     const { rows } = await pool.query(
@@ -189,7 +190,7 @@ router.get("/slack/channels", async (_req: Request, res: Response) => {
 
 // ── POST /slack/channels ───────────────────────────────────────────────────────
 // Register or update a webhook URL for a named channel.
-router.post("/slack/channels", async (req: Request, res: Response) => {
+router.post("/slack/channels", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { channel_name, webhook_url, description } = req.body as {
@@ -213,7 +214,7 @@ router.post("/slack/channels", async (req: Request, res: Response) => {
 });
 
 // ── DELETE /slack/channels/:name ──────────────────────────────────────────────
-router.delete("/slack/channels/:name", async (req: Request, res: Response) => {
+router.delete("/slack/channels/:name", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     await pool.query(
@@ -226,7 +227,7 @@ router.delete("/slack/channels/:name", async (req: Request, res: Response) => {
 
 // ── POST /slack/send ──────────────────────────────────────────────────────────
 // Post an ad-hoc message to a named GP channel.
-router.post("/slack/send", async (req: Request, res: Response) => {
+router.post("/slack/send", requireAuth, async (req: Request, res: Response) => {
   try {
     const { channel, text, blocks, message_type, source } = req.body as {
       channel?: string; text?: string; blocks?: object[];
@@ -242,7 +243,7 @@ router.post("/slack/send", async (req: Request, res: Response) => {
 
 // ── GET /slack/feed ───────────────────────────────────────────────────────────
 // Recent agent messages across all channels.
-router.get("/slack/feed", async (req: Request, res: Response) => {
+router.get("/slack/feed", requireAuth, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const limit  = Math.min(parseInt((req.query.limit as string) ?? "50"), 200);
@@ -262,7 +263,7 @@ router.get("/slack/feed", async (req: Request, res: Response) => {
 // AOSS-CR — Agent Offline Sync Summary
 // Reads all offline_ops_tasks since last sync, formats a structured Slack
 // summary, posts to gp-agents (+ mirrors critical to domain channels).
-router.post("/slack/sync-offline", async (req: Request, res: Response) => {
+router.post("/slack/sync-offline", requireAuth, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const agentNode = (req.body as { agentNode?: string }).agentNode ?? "default";
@@ -373,7 +374,7 @@ router.post("/slack/sync-offline", async (req: Request, res: Response) => {
     await pool.query(
       `INSERT INTO slack_sync_log (id, agent_node, tasks_included, channels_sent, aoss_receipt)
        VALUES ($1,$2,$3,$4,$5)`,
-      [syncLogId, agentNode, taskCount, channelsSent.join(","), aossReceipt]
+      [syncLogId, agentNode, taskCount, channelsSent, aossReceipt]
     );
 
     res.json({
@@ -394,7 +395,7 @@ router.post("/slack/sync-offline", async (req: Request, res: Response) => {
 });
 
 // ── GET /slack/sync-log ────────────────────────────────────────────────────────
-router.get("/slack/sync-log", async (_req: Request, res: Response) => {
+router.get("/slack/sync-log", requireAuth, async (_req: Request, res: Response) => {
   try {
     await ensureTables();
     const { rows } = await pool.query(
@@ -407,7 +408,7 @@ router.get("/slack/sync-log", async (_req: Request, res: Response) => {
 // ── POST /slack/agent-event ───────────────────────────────────────────────────
 // Structured event from any GP agent — auto-routes to the right channel.
 // Payload: { event_type, title, detail, agent, priority }
-router.post("/slack/agent-event", async (req: Request, res: Response) => {
+router.post("/slack/agent-event", requireAuth, async (req: Request, res: Response) => {
   try {
     const {
       event_type = "general",
@@ -454,7 +455,7 @@ router.post("/slack/agent-event", async (req: Request, res: Response) => {
 
 // ── POST /slack/test ──────────────────────────────────────────────────────────
 // Test a specific channel webhook with a ping message.
-router.post("/slack/test/:channelName", async (req: Request, res: Response) => {
+router.post("/slack/test/:channelName", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const channelName = req.params["channelName"] as string;

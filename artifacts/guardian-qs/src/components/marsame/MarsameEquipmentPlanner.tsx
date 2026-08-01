@@ -229,8 +229,9 @@ export default function MarsameEquipmentPlanner({ projectId, initialPhotoId }: {
     if (!projectId) return;
     fetch(`${API_BASE}/api/projects/${projectId}/photos`, { headers: apiHeaders() })
       .then(r => (r.ok ? r.json() : []))
-      .then((data: any[]) => {
-        const photos: ProjectPhoto[] = (Array.isArray(data) ? data : []).map(p => ({
+      .then((data: any) => {
+        const rawList: any[] = Array.isArray(data) ? data : (data.photos ?? []);
+        const photos: ProjectPhoto[] = rawList.map(p => ({
           id: p.id, url: p.url ?? p.fileUrl ?? p.objectPath, filename: p.filename, building: p.building, wing: p.wing,
         })).filter(p => p.url);
         setProjectPhotos(photos);

@@ -14,6 +14,16 @@ function getApiBase() {
   return base.endsWith("/") ? base.slice(0, -1) : base;
 }
 
+// ── Auth headers ──────────────────────────────────────────────────────────────
+function apiHeaders(extra?: Record<string, string>): Record<string, string> {
+  const h: Record<string, string> = { "Content-Type": "application/json" };
+  try {
+    const token = localStorage.getItem("gp_token");
+    if (token) h["Authorization"] = `Bearer ${token}`;
+  } catch { /* localStorage unavailable (SSR / private browsing) */ }
+  return { ...h, ...(extra ?? {}) };
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function fmtTime(iso: string) {
   return new Date(iso).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -102,9 +112,9 @@ export default function AgentCommsSlack() {
     setLoading(true);
     try {
       const [chR, msgR, syncR] = await Promise.all([
-        fetch(`${base}/api/slack/channels`),
-        fetch(`${base}/api/slack/feed?limit=30`),
-        fetch(`${base}/api/slack/sync-log`),
+        fetch(`${base}/api/slack/channels`,       { headers: apiHeaders() }),
+        fetch(`${base}/api/slack/feed?limit=30`,  { headers: apiHeaders() }),
+        fetch(`${base}/api/slack/sync-log`,        { headers: apiHeaders() }),
       ]);
       if (chR.ok)   { const d = await chR.json();   setChannels(d.channels ?? []); }
       if (msgR.ok)  { const d = await msgR.json();  setMessages(d.messages ?? []); }
@@ -118,7 +128,7 @@ export default function AgentCommsSlack() {
     setSyncing(true); setSyncResult(null);
     try {
       const r = await fetch(`${base}/api/slack/sync-offline`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: apiHeaders(),
         body: JSON.stringify({ agentNode: "gp-crm" }),
       });
       const d = await r.json();
@@ -130,7 +140,7 @@ export default function AgentCommsSlack() {
   async function handleTest(channelName: string) {
     setTesting(channelName);
     try {
-      const r = await fetch(`${base}/api/slack/test/${channelName}`, { method: "POST" });
+      const r = await fetch(`${base}/api/slack/test/${channelName}`, { method: "POST", headers: apiHeaders() });
       const d = await r.json();
       setTestResult(p => ({ ...p, [channelName]: d.ok }));
       await load();
@@ -141,7 +151,7 @@ export default function AgentCommsSlack() {
     e.preventDefault(); setAddSaving(true);
     try {
       await fetch(`${base}/api/slack/channels`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: apiHeaders(),
         body: JSON.stringify(addForm),
       });
       setShowAdd(false); setAddForm({ channel_name: "gp-agents", webhook_url: "", description: "" });
@@ -150,7 +160,7 @@ export default function AgentCommsSlack() {
   }
 
   async function handleRemoveChannel(name: string) {
-    await fetch(`${base}/api/slack/channels/${name}`, { method: "DELETE" });
+    await fetch(`${base}/api/slack/channels/${name}`, { method: "DELETE", headers: apiHeaders() });
     await load();
   }
 

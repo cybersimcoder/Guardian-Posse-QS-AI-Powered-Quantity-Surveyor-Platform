@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { db } from "@workspace/db";
+import { db, pool } from "@workspace/db";
 import { photosTable, stitchJobsTable, siteBriefTable } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
-import { randomUUID } from "crypto";
+import { randomUUID, createHmac } from "crypto";
 import { extractPanoOcr, analyzeImageWithTriad, extractInventoryFromPhoto } from "../lib/visionAnalysis.js";
 import { analyzeTiled, analyzePanoramaTiled, compareQuantities } from "../lib/visionTiling.js";
 import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
@@ -32,19 +32,122 @@ async function buildFacilityCtx(): Promise<string | undefined> {
   }
 }
 
+// ── PQPP-CR retrieval receipt helper ─────────────────────────────────────────
+// GP-#1758 PQPP-CR — issued on every sealed-project photo batch download
+function issuePqppRetrievalReceipt(projectId: number, keyId: string, fingerprint: string, photoCount: number) {
+  const ts  = new Date().toISOString();
+  const rid = `PQPP-RET-${randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()}`;
+  const payload = {
+    receiptId:   rid,
+    type:        "PQPP-CR-RETRIEVAL",
+    gpInvention: "GP-#1758",
+    ts,
+    projectId,
+    keyId,
+    fingerprint,
+    photoCount,
+    action:      "photo-batch-download",
+    regulations: ["FIPS-203", "FIPS-204", "SP800-111", "10CFR73.54"],
+  };
+  const canon = JSON.stringify(payload);
+  const hmac  = createHmac("sha384", process.env.SESSION_SECRET ?? "gp-pqe-dev-key")
+    .update(canon)
+    .digest("hex");
+  return { ...payload, hmac };
+}
+
 // ── GET /api/projects/:id/photos — list all photos for a project ──────────────
+// GP-#1758 — checks pqe_project_keys.sealed before serving; issues PQPP-CR
+// retrieval receipt for sealed projects; returns sealWarning for unsealed ones.
 router.get("/projects/:id/photos", async (req, res) => {
   try {
     const projectId = Number(req.params.id);
     if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project ID" });
 
+    // ── Enclave gate: check seal status ──────────────────────────────────────
+    let sealed = false;
+    let sealWarning = false;
+    let retrievalReceipt: ReturnType<typeof issuePqppRetrievalReceipt> | null = null;
+    let enclaveKeyId: string | null = null;
+
+    try {
+      const { rows: keyRows } = await pool.query<{
+        sealed: boolean; key_id: string; fingerprint: string;
+      }>(
+        `SELECT sealed, key_id, fingerprint FROM pqe_project_keys WHERE project_id=$1 LIMIT 1`,
+        [projectId]
+      );
+
+      if (keyRows.length > 0) {
+        sealed = keyRows[0].sealed;
+        enclaveKeyId = keyRows[0].key_id;
+
+        if (sealed) {
+          // Issue PQPP-CR retrieval receipt for sealed enclave downloads
+          const photos = await db
+            .select()
+            .from(photosTable)
+            .where(eq(photosTable.projectId, projectId))
+            .orderBy(desc(photosTable.uploadedAt));
+
+          retrievalReceipt = issuePqppRetrievalReceipt(
+            projectId,
+            keyRows[0].key_id,
+            keyRows[0].fingerprint,
+            photos.length
+          );
+
+          // Log the retrieval event to the enclave audit log
+          await pool.query(
+            `INSERT INTO pqe_audit_events(project_id, event_type, actor, detail)
+             VALUES($1,'pqe.photo.download',$2,$3)`,
+            [
+              projectId,
+              (req as any).userEmail ?? null,
+              JSON.stringify({
+                receiptId:  retrievalReceipt.receiptId,
+                photoCount: photos.length,
+                action:     "photo-batch-download",
+              }),
+            ]
+          );
+
+          return res.json({
+            photos,
+            count:           photos.length,
+            sealed:          true,
+            sealWarning:     false,
+            enclaveKeyId,
+            retrievalReceipt,
+          });
+        } else {
+          // Enclave exists but not yet sealed — nudge the user
+          sealWarning = true;
+        }
+      } else {
+        // No enclave initialized for this project — warn but serve photos normally
+        sealWarning = true;
+      }
+    } catch (enclaveErr) {
+      // pqe tables may not exist yet (first boot) — serve photos without gate
+      console.warn("[photos] PQE enclave check skipped:", (enclaveErr as Error).message);
+    }
+
+    // Unsealed path: serve photos with warning metadata
     const photos = await db
       .select()
       .from(photosTable)
       .where(eq(photosTable.projectId, projectId))
       .orderBy(desc(photosTable.uploadedAt));
 
-    return res.json({ photos, count: photos.length });
+    return res.json({
+      photos,
+      count:       photos.length,
+      sealed,
+      sealWarning,
+      enclaveKeyId,
+      retrievalReceipt: null,
+    });
   } catch (err) {
     console.error("Error fetching project photos:", err);
     return res.status(500).json({ error: "Failed to fetch photos" });

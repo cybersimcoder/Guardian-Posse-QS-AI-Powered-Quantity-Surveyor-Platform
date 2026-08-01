@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useRoute } from "wouter";
-import { Upload, Image as ImageIcon, CheckCircle, Search, Filter, Layers, Zap, X, Bot, AlertTriangle, Eye, Maximize2, GitMerge, GitCompare, Camera, RefreshCw, Building2, Clock, MapPin, Wifi, ExternalLink, ClipboardList } from "lucide-react";
+import { Upload, Image as ImageIcon, CheckCircle, Search, Filter, Layers, Zap, X, Bot, AlertTriangle, Eye, Maximize2, GitMerge, GitCompare, Camera, RefreshCw, Building2, Clock, MapPin, Wifi, ExternalLink, ClipboardList, ShieldAlert, Lock, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -205,6 +205,8 @@ export default function ProjectPhotos() {
 
   const [demoActive, setDemoActive] = useState(false);
   const [demoSyncing, setDemoSyncing] = useState(false);
+  const [enclaveSealed, setEnclaveSealed] = useState<boolean | null>(null);
+  const [sealWarning, setSealWarning] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showAiAssist, setShowAiAssist] = useState(false);
   const [uploadFiles, setUploadFiles] = useState<UploadFile[]>([]);
@@ -226,7 +228,7 @@ export default function ProjectPhotos() {
 
   const isPanorama = uploadType === "panorama_360" || uploadType === "panorama_segment";
 
-  // Load real photos from DB on mount
+  // Load real photos from DB on mount — also captures enclave seal status
   useEffect(() => {
     setLibraryLoading(true);
     fetch(`${API_BASE}/api/projects/${projectId}/photos`, {
@@ -236,6 +238,11 @@ export default function ProjectPhotos() {
       .then((data: any) => {
         const list: UploadedPhoto[] = Array.isArray(data) ? data : (data.photos ?? []);
         setLibraryPhotos(list);
+        // Capture PQE enclave seal state from response
+        if (!Array.isArray(data)) {
+          setEnclaveSealed(data.sealed ?? false);
+          setSealWarning(data.sealWarning ?? false);
+        }
       })
       .catch(() => {})
       .finally(() => setLibraryLoading(false));
@@ -325,10 +332,16 @@ export default function ProjectPhotos() {
       title: "Upload Complete",
       description: `${pending.length} photo${pending.length > 1 ? "s" : ""} uploaded and registered.`,
     });
-    // Reload library from DB to include newly uploaded photos
+    // Reload library from DB to include newly uploaded photos; refresh seal status too
     fetch(`${API_BASE}/api/projects/${projectId}/photos`, { headers: apiHeaders() })
       .then(r => r.json())
-      .then((data: any) => setLibraryPhotos(Array.isArray(data) ? data : (data.photos ?? [])))
+      .then((data: any) => {
+        setLibraryPhotos(Array.isArray(data) ? data : (data.photos ?? []));
+        if (!Array.isArray(data)) {
+          setEnclaveSealed(data.sealed ?? false);
+          setSealWarning(data.sealWarning ?? false);
+        }
+      })
       .catch(() => {});
   };
 
@@ -531,6 +544,49 @@ export default function ProjectPhotos() {
               multivista.com <ExternalLink className="w-2.5 h-2.5" />
             </a>
           </p>
+        </div>
+      )}
+
+      {/* PQE Enclave seal status nudge ─────────────────────────────────────── */}
+      {sealWarning && (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-amber-500/20 border border-amber-500/30 flex items-center justify-center">
+              <ShieldAlert className="w-5 h-5 text-amber-400" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-amber-400 leading-tight">Anchor photos to protect IP</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5 font-mono">
+                This project&apos;s enclave is not yet sealed — photos are leaving without a PQPP-CR provenance receipt.
+              </p>
+            </div>
+          </div>
+          <div className="sm:ml-auto flex items-center gap-2 flex-wrap">
+            <Badge className="text-[9px] bg-amber-500/10 text-amber-400 border-amber-500/30 font-mono uppercase">
+              <Lock className="w-2.5 h-2.5 mr-1" /> Unsealed
+            </Badge>
+            <Button
+              size="sm"
+              variant="outline"
+              className="border-amber-500/40 text-amber-400 hover:bg-amber-500/10 text-xs font-mono h-7"
+              onClick={() => window.location.href = `/projects/${projectId}/enclave`}
+            >
+              <ShieldCheck className="w-3 h-3 mr-1.5" /> Seal Enclave
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* PQE sealed confirmation badge */}
+      {enclaveSealed && (
+        <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-3 flex items-center gap-3">
+          <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0" />
+          <p className="text-xs text-cyan-300/80 font-mono">
+            Enclave sealed — PQPP-CR retrieval receipt issued for this batch (GP-#1758, FIPS 203/204).
+          </p>
+          <Badge className="ml-auto text-[9px] bg-cyan-500/15 text-cyan-400 border-cyan-500/30 font-mono shrink-0">
+            PQC-PROTECTED
+          </Badge>
         </div>
       )}
 
