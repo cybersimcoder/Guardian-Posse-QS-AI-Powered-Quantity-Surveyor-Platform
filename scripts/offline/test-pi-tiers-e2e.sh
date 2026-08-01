@@ -481,6 +481,32 @@ printf '║  Total: %-3d pass  %-3d fail                                  ║\n'
   "$PASS" "$FAIL"
 printf '╚══════════════════════════════════════════════════════════════╝\n'
 
+# ---------------------------------------------------------------------------
+# Write JSON results file for audit / CI artifact collection
+# ---------------------------------------------------------------------------
+RESULTS_JSON="/tmp/pi-tier-live-results.json"
+{
+  printf '{\n'
+  printf '  "generatedAt": "%s",\n' "$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+  printf '  "apiUrl": "%s",\n' "${API_BASE_URL:-}"
+  printf '  "liveChecksEnabled": %s,\n' "$([ -n "${API_BASE_URL:-}" ] && echo "true" || echo "false")"
+  printf '  "summary": { "pass": %d, "fail": %d },\n' "$PASS" "$FAIL"
+  printf '  "baseline": { "pass": %d, "fail": %d },\n' "$BASELINE_PASS" "$BASELINE_FAIL"
+  printf '  "tiers": {\n'
+  _first=1
+  for _res in "${TIER_RESULTS[@]}"; do
+    _t="${_res%%:*}"
+    _s="${_res##*:}"
+    [ "$_first" = "0" ] && printf ',\n'
+    printf '    "%s": "%s"' "$_t" "$_s"
+    _first=0
+  done
+  printf '\n  },\n'
+  printf '  "overallPass": %s\n' "$([ "$FAIL" -eq 0 ] && echo "true" || echo "false")"
+  printf '}\n'
+} > "$RESULTS_JSON"
+printf '\nResults written to %s\n' "$RESULTS_JSON"
+
 if [ "$FAIL" -gt 0 ]; then
   exit 1
 fi
