@@ -843,7 +843,22 @@ describe("bulk-deploy WUP ack failure-path smoke tests", () => {
   const ROLLED_BACK_NODE_ID = "GP-PI-SMOKE-ROLLED-BACK-001";
 
   beforeAll(async () => {
-    // Reset shared in-memory state so these tests are independent of the happy-path suite
+    // Reset shared in-memory state so these tests are independent of the happy-path suite.
+    // Re-seed wupReleases because the "503 guard" suite (which runs earlier) calls
+    // wupReleases.clear() and does not restore the row — without it, bulk-deploy
+    // returns 503 and every downstream assertion in this suite would fail.
+    wupReleases.clear();
+    wupReleases.set("WUP-1-0-0-TEST", {
+      id:             "WUP-1-0-0-TEST",
+      version:        "1.0.0",
+      bundle_hash:    "deadbeef1234",
+      update_type:    "security",
+      notes:          "",
+      bundle_size_kb: 512,
+      published_at:   new Date().toISOString(),
+      wupds_cr:       "ds_cr_mock",
+      wupsd_cr:       "sd_cr_mock",
+    });
     wupNodeStates.clear();
     piBatchNodes.clear();
     piBatches.clear();

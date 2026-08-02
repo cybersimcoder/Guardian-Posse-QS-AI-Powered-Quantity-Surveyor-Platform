@@ -313,6 +313,168 @@ const STARTER_RISKS = [
     supportingEvidence: "Local-AI posture note; AI route boundary review; AI_PROVIDER_DEFAULT env var",
   },
 
+  // ── GP Software Installation — Data Center ────────────────────────────────────
+  {
+    category: "GP Software Installation",
+    description: "GP installer scripts (Pi bundle, offline tarball) execute with sudo/root privileges during initial provisioning. If the installer package is tampered in transit or pulled from an unverified mirror, elevated privilege execution could result in full host compromise.",
+    businessImpact: "Complete host compromise of a data center node; lateral movement into OT/IT network; chain integrity of all downstream receipts invalidated from that node.",
+    likelihood: 2, impact: 5,
+    existingControls: "Pi bundle ships with a .sha256 checksum verified before install; WUP release pipeline signs bundles before push; SD card prep script copies both tarball and checksum together.",
+    controlEffectiveness: "High",
+    residualLikelihood: 1, residualImpact: 4,
+    riskOwner: "Site Infrastructure Lead",
+    riskTreatment: "Mitigate",
+    reviewFrequency: "Quarterly",
+    supportingEvidence: "Pi bundle freshness check workflow; WUP signing pipeline; SHA-256 verification in install scripts",
+  },
+  {
+    category: "GP Software Installation",
+    description: "PCM^RTOS codec processes running on a newly installed data center node consume unexpected CPU and memory at scale before per-environment tuning is complete, causing resource contention with co-resident workloads.",
+    businessImpact: "Degraded performance of critical data center services during the GP onboarding window; potential SLA breach; operator distrust leading to removal of GP tooling.",
+    likelihood: 3, impact: 3,
+    existingControls: "PCM^RTOS is designed for bounded-time tasks with configurable epoch windows; GRPM-CR and PUEC-CR seal PUE per epoch; pre-deployment sizing guide exists.",
+    controlEffectiveness: "Medium",
+    residualLikelihood: 2, residualImpact: 2,
+    riskOwner: "Data Center Operations Lead",
+    riskTreatment: "Mitigate",
+    reviewFrequency: "Quarterly",
+    supportingEvidence: "FAM-DCE GP-#1246–#1254 bounded-epoch design; PCM^RTOS WCET task sizing; PUEC-CR epoch receipts",
+  },
+  {
+    category: "GP Software Installation",
+    description: "CRTA receipt chain data and relay sync traffic from data center nodes egresses to the GP relay infrastructure (GP_RELAY_ID endpoint) over the public internet. This creates a persistent outbound connection that may violate data center network egress policies or expose internal topology to relay operators.",
+    businessImpact: "Policy violation leading to GP software removal; if relay traffic is intercepted, an adversary learns data center epoch timing and node identities.",
+    likelihood: 3, impact: 3,
+    existingControls: "Relay traffic is HMAC-signed per message (SABR-CR receipts); GP relay endpoints use JWT-authenticated sessions; offline mode operates without relay sync when GP_RELAY_ID is unset.",
+    controlEffectiveness: "Medium",
+    residualLikelihood: 2, residualImpact: 2,
+    riskOwner: "CISO / Network Security",
+    riskTreatment: "Mitigate",
+    reviewFrequency: "Quarterly",
+    supportingEvidence: "GP relay auto-bootstrap design; SABR-CR per-message receipt; AOSS offline task dump (no relay required)",
+  },
+  {
+    category: "GP Software Installation",
+    description: "Automated L3 virtual switch configuration during GP network stack setup misconfigures VLAN tagging or routing table entries, unintentionally bridging OT and IT network segments in a data center with strict air-gap requirements.",
+    businessImpact: "OT/IT network bridge is a critical NERC CIP-005 and ICS-CERT violation; could allow IT-side threats to reach OT control systems; regulatory finding and contract termination.",
+    likelihood: 2, impact: 5,
+    existingControls: "GP network configuration is applied via reviewed scripts; SCWV-CR detects runtime config drift; egressGuard enforces destination allowlists; VeriGate L3 testbed validates before deployment.",
+    controlEffectiveness: "Medium",
+    residualLikelihood: 1, residualImpact: 4,
+    riskOwner: "OT/IT Security Architect",
+    riskTreatment: "Mitigate",
+    reviewFrequency: "Monthly",
+    supportingEvidence: "egressGuard allowlist test; SCWV-CR config drift receipts; NERC CIP-005 boundary documentation",
+  },
+
+  // ── GP Software Installation — Business Operations ────────────────────────────
+  {
+    category: "GP Software Installation",
+    description: "SpiderClaw local AI agent, once installed on business workstations, processes ambient documents and queries to build a local corpus. Without a clear data handling policy, employees may be unaware that business-sensitive documents are indexed locally and potentially surfaced to other authenticated users of the same SpiderClaw instance.",
+    businessImpact: "Inadvertent internal data exposure; employee privacy concerns; potential HR or legal action; enterprise procurement blocked pending policy clarification.",
+    likelihood: 3, impact: 3,
+    existingControls: "SpiderClaw operates on a per-authenticated-user corpus (owner-scoped ILIKE queries); no cross-user data surfacing; owner_email WHERE clauses enforced at every query.",
+    controlEffectiveness: "High",
+    residualLikelihood: 1, residualImpact: 2,
+    riskOwner: "Privacy Officer / AI Ethics Lead",
+    riskTreatment: "Mitigate",
+    reviewFrequency: "Quarterly",
+    supportingEvidence: "SpiderClaw owner-scoped query pattern; Resume vault storage model; GDPR data minimization review",
+  },
+  {
+    category: "GP Software Installation",
+    description: "WUP (White Label Update Protocol) pushes software updates to deployed Pi and workstation nodes. If a WUP release is published during active business-hours operations, the automated apply/reboot cycle disrupts ongoing workflows without a maintenance window gate.",
+    businessImpact: "Unplanned downtime during business operations; worker productivity loss; reputational harm if the outage affects a client-facing service; potential SLA breach.",
+    likelihood: 3, impact: 3,
+    existingControls: "WUP apply step is operator-initiated (poll → download → verify → apply → ack); bulk-deploy console requires admin action; no automatic midnight push is configured.",
+    controlEffectiveness: "High",
+    residualLikelihood: 1, residualImpact: 2,
+    riskOwner: "IT Operations Lead",
+    riskTreatment: "Mitigate",
+    reviewFrequency: "Quarterly",
+    supportingEvidence: "WUP FAM-WUP GP-#1683–#1692 design; Fleet Deploy console bulk-deploy flow; WUP ack/apply sequence",
+  },
+  {
+    category: "GP Software Installation",
+    description: "Business operations staff interpreting CRTA receipt chains without formal training may make incorrect compliance claims — asserting 'chain verified' when only a receipt was generated (not independently re-derived), or citing a GP patent number as a regulatory citation.",
+    businessImpact: "False compliance attestation submitted to a regulator; audit failure when assessor cannot reproduce the claimed chain verification; reputational and legal exposure for the business.",
+    likelihood: 3, impact: 4,
+    existingControls: "Offline verifier CLI re-derives proofs independently; VeriGate /legal-verify public page explains verification vs. receipt generation; GP maintains chain-of-trust documentation.",
+    controlEffectiveness: "Medium",
+    residualLikelihood: 2, residualImpact: 3,
+    riskOwner: "Compliance Training Lead",
+    riskTreatment: "Mitigate",
+    reviewFrequency: "Quarterly",
+    supportingEvidence: "VeriGate offline verifier smoke tests; legal-verify public page; GP chain-of-trust documentation",
+  },
+  {
+    category: "GP Software Installation",
+    description: "Integration of GP software with existing business ERP, ticketing, or SCADA systems occurs without a formal data-flow diagram. Business process data (work orders, personnel records, asset states) flows into GP receipt chains without operator awareness of what is being bound.",
+    businessImpact: "Unintended PII or business-confidential data bound into immutable receipt chain; GDPR right-to-erasure conflict; audit scope expands unexpectedly; potential contract or regulatory violation.",
+    likelihood: 3, impact: 4,
+    existingControls: "CRTA receipts bind hashes, not plaintext; DICB-CR document intelligence engine makes data-flow explicit; CUI inventory process (CMMC AC gap) is in planning.",
+    controlEffectiveness: "Low",
+    residualLikelihood: 2, residualImpact: 3,
+    riskOwner: "Data Protection Officer",
+    riskTreatment: "Mitigate",
+    reviewFrequency: "Monthly",
+    supportingEvidence: "CRTA hash-binding design; DICB-CR data intelligence; CUI scope definition gap in CMMC register",
+  },
+
+  // ── GP Software Installation — Home / SMB Networking ─────────────────────────
+  {
+    category: "GP Software Installation",
+    description: "A GP Pi relay installed on a home or SMB network creates a persistent authenticated outbound connection to GP relay infrastructure. Many corporate security policies classify persistent outbound tunnels as prohibited; discovery could result in device seizure or employee disciplinary action.",
+    businessImpact: "Employee disciplinary action; removal of GP node from the mesh; reputational harm if the home deployment is associated with a corporate data breach investigation.",
+    likelihood: 3, impact: 3,
+    existingControls: "GP relay is opt-in (GP_RELAY_ID env var must be set); offline mode available; relay uses standard HTTPS port (443); JWTauthenticated — no open ports inbound.",
+    controlEffectiveness: "Medium",
+    residualLikelihood: 2, residualImpact: 2,
+    riskOwner: "Field Deployment Lead",
+    riskTreatment: "Mitigate",
+    reviewFrequency: "Annually",
+    supportingEvidence: "GP relay auto-bootstrap design; offline AOSS sync (no relay); relay JWT session docs",
+  },
+  {
+    category: "GP Software Installation",
+    description: "Consumer and SMB routers (NAT/PAT, CGNAT, UPnP-disabled firmware) break the L3 routing assumptions required for GP Pi mesh peer-to-peer connectivity. A Pi hub that cannot be reached by mesh peers silently stalls receipt propagation without an operator-visible error.",
+    businessImpact: "Silent compliance gaps — receipts that appear locally generated are never propagated to the hub; audit evidence is incomplete; customer believes coverage exists when it does not.",
+    likelihood: 4, impact: 3,
+    existingControls: "Pi fallback logic: arcs-certifier Pi falls back cleanly when hub is unreachable; Fleet Deploy console surfaces 'offline' node state; AOSS offline task dump preserves receipts locally.",
+    controlEffectiveness: "Medium",
+    residualLikelihood: 2, residualImpact: 2,
+    riskOwner: "Field Deployment Lead",
+    riskTreatment: "Mitigate",
+    reviewFrequency: "Quarterly",
+    supportingEvidence: "Pi mesh fallback design; AOSS-CR offline receipt queue; Fleet Deploy node status monitoring",
+  },
+  {
+    category: "GP Software Installation",
+    description: "GP Pi node installer on a home or SMB network runs as root/sudo and does not de-escalate privileges after installation. The elevated runtime attack surface is larger than necessary; a compromised GP process on a home network node could pivot to other household or office devices.",
+    businessImpact: "Compromise of home/office devices via GP process privilege escalation; potential lateral movement to corporate VPN-connected workstations; reputational harm to GP as a 'safe to install' platform.",
+    likelihood: 2, impact: 4,
+    existingControls: "Pi installer is scoped to a dedicated service account in the documented install procedure; GP-RTOS harness runs bounded tasks; peer-auth warning surfaced when database creation also fails.",
+    controlEffectiveness: "Medium",
+    residualLikelihood: 1, residualImpact: 3,
+    riskOwner: "Product Security Lead",
+    riskTreatment: "Mitigate",
+    reviewFrequency: "Quarterly",
+    supportingEvidence: "Pi install script review; peer-auth warning test; offline installer test suite",
+  },
+  {
+    category: "GP Software Installation",
+    description: "A home GP Pi node with SpiderClaw or CBSSD-CR active indexes local network file shares or NAS devices if they are auto-mounted. Without explicit corpus scoping, household or SMB documents (financial records, personal photos, contracts) could be inadvertently indexed.",
+    businessImpact: "Inadvertent personal data indexing violates GDPR/CCPA; discovery by a household member or employee triggers breach; if receipts are ever shared, bound hashes reveal document existence.",
+    likelihood: 2, impact: 4,
+    existingControls: "SpiderClaw corpus is user-scoped and opt-in; CBSSD-CR only processes explicitly presented codebook inputs; no auto-mount scanning is implemented.",
+    controlEffectiveness: "High",
+    residualLikelihood: 1, residualImpact: 3,
+    riskOwner: "Privacy Officer",
+    riskTreatment: "Mitigate",
+    reviewFrequency: "Annually",
+    supportingEvidence: "SpiderClaw owner-scoped design; CBSSD-CR explicit codebook input model; GP privacy documentation",
+  },
+
   // ── Supply Chain Compromise ───────────────────────────────────────────────────
   {
     category: "Supply Chain Compromise",
@@ -341,6 +503,9 @@ const STARTER_RISKS = [
     supportingEvidence: "Vendor SOC2 certs on file; DPA register; MELODY MECS-CR cloud-provider certification inheritance seal",
   },
 ];
+
+// ── GP-specific installation risks (data center, biz ops, home/SMB networking) ─
+const GP_INSTALL_RISKS = STARTER_RISKS.filter(r => r.category === "GP Software Installation");
 
 // ── GET /api/ai-risk-register ─────────────────────────────────────────────────
 router.get("/api/ai-risk-register", async (req, res) => {
@@ -391,6 +556,52 @@ router.post("/api/ai-risk-register/seed", async (req, res) => {
       seq++;
     }
     res.json({ seeded: STARTER_RISKS.length });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ── POST /api/ai-risk-register/seed-gp ───────────────────────────────────────
+// Appends GP-specific installation risks (data center, biz ops, home/SMB).
+// Safe to call even when the register already has entries — skips if any
+// "GP Software Installation" category row already exists for this owner.
+router.post("/api/ai-risk-register/seed-gp", async (req, res) => {
+  const email = verifiedEmail(req);
+  if (!email) return res.status(401).json({ error: "Unauthorized" });
+  try {
+    const { rowCount } = await pool.query(
+      `SELECT 1 FROM ai_risk_register WHERE owner_email = $1 AND category = 'GP Software Installation' LIMIT 1`,
+      [email],
+    );
+    if ((rowCount ?? 0) > 0) {
+      return res.status(409).json({ error: "GP installation risks already loaded. Edit or remove them individually." });
+    }
+    // Determine next sequence number
+    const { rows: lastRow } = await pool.query<{ risk_id: string }>(
+      `SELECT risk_id FROM ai_risk_register WHERE owner_email = $1 ORDER BY created_at DESC LIMIT 1`,
+      [email],
+    );
+    let seq = 1;
+    if (lastRow.length > 0) {
+      const n = parseInt(lastRow[0].risk_id.replace(/[^0-9]/g, ""), 10);
+      if (!isNaN(n)) seq = n + 1;
+    }
+    for (const r of GP_INSTALL_RISKS) {
+      const riskId = `AIR-${String(seq).padStart(3, "0")}`;
+      await pool.query(
+        `INSERT INTO ai_risk_register
+          (risk_id, category, description, business_impact, likelihood, impact,
+           existing_controls, control_effectiveness, residual_likelihood, residual_impact,
+           risk_owner, risk_treatment, review_frequency, supporting_evidence,
+           status, owner_email)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'Open',$15)`,
+        [riskId, r.category, r.description, r.businessImpact, r.likelihood, r.impact,
+          r.existingControls, r.controlEffectiveness, r.residualLikelihood, r.residualImpact,
+          r.riskOwner, r.riskTreatment, r.reviewFrequency, r.supportingEvidence, email],
+      );
+      seq++;
+    }
+    res.json({ seeded: GP_INSTALL_RISKS.length });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }

@@ -45,7 +45,10 @@ const CATEGORIES = [
   "Bias & Discrimination", "Hallucination", "Prompt Injection",
   "Sensitive Data Leakage", "Model Drift", "Lack of Explainability",
   "Unauthorized AI Access", "Third-Party AI Risk",
-  "Regulatory Non-Compliance", "AI Incident Response", "Other",
+  "Regulatory Non-Compliance", "AI Incident Response",
+  "CMMC Practice Gap", "Cryptographic Exposure", "Insider Threat",
+  "Configuration Drift", "Physical / Cloud Infrastructure",
+  "Supply Chain Compromise", "GP Software Installation", "Other",
 ];
 const TREATMENTS = ["Accept", "Mitigate", "Transfer", "Avoid"];
 const EFFECTIVENESS = ["High", "Medium", "Low"];
@@ -63,6 +66,13 @@ const CAT_COLOR: Record<string, string> = {
   "Third-Party AI Risk": "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
   "Regulatory Non-Compliance": "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
   "AI Incident Response": "bg-yellow-500/15 text-yellow-300 border-yellow-500/30",
+  "CMMC Practice Gap": "bg-violet-500/15 text-violet-300 border-violet-500/30",
+  "Cryptographic Exposure": "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30",
+  "Insider Threat": "bg-pink-500/15 text-pink-300 border-pink-500/30",
+  "Configuration Drift": "bg-teal-500/15 text-teal-300 border-teal-500/30",
+  "Physical / Cloud Infrastructure": "bg-blue-500/15 text-blue-300 border-blue-500/30",
+  "Supply Chain Compromise": "bg-lime-500/15 text-lime-300 border-lime-500/30",
+  "GP Software Installation": "bg-green-500/15 text-green-300 border-green-500/30",
   "Other": "bg-zinc-500/15 text-zinc-300 border-zinc-500/30",
 };
 
@@ -181,6 +191,7 @@ export default function AiRiskRegister() {
   const [sortKey, setSortKey] = useState<"inherentRisk"|"residualRisk"|"risk_id">("risk_id");
   const [sortAsc, setSortAsc] = useState(true);
   const [seeding, setSeeding] = useState(false);
+  const [seedingGp, setSeedingGp] = useState(false);
   const [delConfirm, setDelConfirm] = useState<Risk | null>(null);
 
   const { data: risks = [], isLoading, error } = useQuery<Risk[]>({
@@ -223,6 +234,17 @@ export default function AiRiskRegister() {
       qc.invalidateQueries({ queryKey: ["ai-risk-register"] });
       toast({ title: `Loaded ${body.seeded} starter AI risks` });
     } finally { setSeeding(false); }
+  }
+
+  async function handleSeedGp() {
+    setSeedingGp(true);
+    try {
+      const r = await fetch(`${API()}/seed-gp`, { method: "POST", headers: { Authorization: tok() } });
+      const body = await r.json();
+      if (!r.ok) { toast({ title: "Cannot load GP risks", description: body.error, variant: "destructive" }); return; }
+      qc.invalidateQueries({ queryKey: ["ai-risk-register"] });
+      toast({ title: `Loaded ${body.seeded} GP installation risks` });
+    } finally { setSeedingGp(false); }
   }
 
   function openAdd() { setEditing(null); setForm(BLANK); setModalOpen(true); }
@@ -304,6 +326,10 @@ export default function AiRiskRegister() {
               Load 10 Starter Risks
             </Button>
           )}
+          <Button variant="outline" size="sm" onClick={handleSeedGp} disabled={seedingGp} className="text-xs font-mono uppercase tracking-widest border-green-500/40 text-green-400 hover:bg-green-500/10">
+            {seedingGp ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Download className="w-3 h-3 mr-1" />}
+            Load GP Install Risks
+          </Button>
           <Button size="sm" onClick={openAdd} className="text-xs font-mono uppercase tracking-widest">
             <Plus className="w-3 h-3 mr-1" /> Add Risk
           </Button>
