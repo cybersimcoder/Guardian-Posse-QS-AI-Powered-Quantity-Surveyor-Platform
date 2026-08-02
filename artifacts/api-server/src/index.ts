@@ -295,6 +295,18 @@ async function runStartupTasks() {
     const { seedSmithEastRateCard } = await import("./lib/seedSmithEastRateCard.js");
     await seedSmithEastRateCard();
   });
+  // Ensure deployment_context column exists on ai_risk_register for older
+  // deployments that pre-date the column addition. The seed-gp INSERT writes
+  // to this column; without the migration it would crash with a cryptic
+  // Postgres "column does not exist" error rather than failing gracefully.
+  await step("migrateAiRiskDeploymentContext", async () => {
+    const { pool } = await import("@workspace/db");
+    await pool.query(`
+      ALTER TABLE ai_risk_register
+      ADD COLUMN IF NOT EXISTS deployment_context TEXT
+    `);
+    console.log("[DB] ai_risk_register.deployment_context column ready");
+  });
 
   // Background schedulers — started after seeds. Each is import-guarded so a
   // single missing/throwing module never takes down the others or the server.

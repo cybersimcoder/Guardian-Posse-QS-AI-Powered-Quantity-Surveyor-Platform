@@ -570,6 +570,16 @@ router.post("/api/ai-risk-register/seed", async (req, res) => {
     }
     res.json({ seeded: STARTER_RISKS.length });
   } catch (err: any) {
+    // Postgres error 42703 = undefined_column. deployment_context was added in a
+    // later migration; older deployments without the ALTER TABLE will hit this.
+    if (err.code === "42703" && err.message?.includes("deployment_context")) {
+      return res.status(500).json({
+        error:
+          "The ai_risk_register table is missing the deployment_context column. " +
+          "Run the startup migration (restart the API server) to add it automatically, " +
+          "or execute: ALTER TABLE ai_risk_register ADD COLUMN IF NOT EXISTS deployment_context TEXT",
+      });
+    }
     res.status(500).json({ error: err.message });
   }
 });
@@ -617,6 +627,16 @@ router.post("/api/ai-risk-register/seed-gp", async (req, res) => {
     }
     res.json({ seeded: GP_INSTALL_RISKS.length });
   } catch (err: any) {
+    // Postgres error 42703 = undefined_column. deployment_context was added in a
+    // later migration; older deployments without the ALTER TABLE will hit this.
+    if (err.code === "42703" && err.message?.includes("deployment_context")) {
+      return res.status(500).json({
+        error:
+          "The ai_risk_register table is missing the deployment_context column. " +
+          "Run the startup migration (restart the API server) to add it automatically, " +
+          "or execute: ALTER TABLE ai_risk_register ADD COLUMN IF NOT EXISTS deployment_context TEXT",
+      });
+    }
     res.status(500).json({ error: err.message });
   }
 });
