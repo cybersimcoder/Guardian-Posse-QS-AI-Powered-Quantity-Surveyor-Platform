@@ -90,6 +90,12 @@ const STATUS_COLOR: Record<string, string> = {
   Closed: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
 };
 
+const CTX_COLOR: Record<string, string> = {
+  "Data Center":          "bg-blue-500/15 text-blue-300 border-blue-500/30",
+  "Business Operations":  "bg-violet-500/15 text-violet-300 border-violet-500/30",
+  "Home & SMB":           "bg-teal-500/15 text-teal-300 border-teal-500/30",
+};
+
 function riskLevel(score: number): { label: string; cls: string; cell: string } {
   if (score >= 15) return { label: "Critical", cls: "text-red-400 font-bold", cell: "bg-red-500/40 border-red-500/50" };
   if (score >= 10) return { label: "High",     cls: "text-orange-400 font-bold", cell: "bg-orange-500/40 border-orange-500/50" };
@@ -472,6 +478,7 @@ export default function AiRiskRegister() {
                       </th>
                       <th className="text-left px-3 py-2">Treatment</th>
                       <th className="text-left px-3 py-2">Status</th>
+                      <th className="text-left px-3 py-2">Context</th>
                       <th className="text-left px-3 py-2">Review</th>
                       <th className="px-3 py-2" />
                     </tr>
@@ -511,6 +518,11 @@ export default function AiRiskRegister() {
                           <td className="px-3 py-2.5">
                             <Badge variant="outline" className={`text-[9px] font-mono ${STATUS_COLOR[r.status] ?? ""}`}>{r.status}</Badge>
                           </td>
+                          <td className="px-3 py-2.5 whitespace-nowrap">
+                            {r.deployment_context
+                              ? <Badge variant="outline" className={`text-[9px] font-mono whitespace-nowrap ${CTX_COLOR[r.deployment_context] ?? "bg-zinc-500/15 text-zinc-300 border-zinc-500/30"}`}>{r.deployment_context}</Badge>
+                              : <span className="text-muted-foreground/30 font-mono text-[10px]">—</span>}
+                          </td>
                           <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">
                             <span className="flex items-center gap-1">
                               <Clock className="w-3 h-3" /> {r.review_frequency}
@@ -530,7 +542,7 @@ export default function AiRiskRegister() {
                       );
                     })}
                     {filtered.length === 0 && (
-                      <tr><td colSpan={11} className="px-3 py-8 text-center text-muted-foreground text-sm">No risks match the current filters.</td></tr>
+                      <tr><td colSpan={12} className="px-3 py-8 text-center text-muted-foreground text-sm">No risks match the current filters.</td></tr>
                     )}
                   </tbody>
                 </table>
