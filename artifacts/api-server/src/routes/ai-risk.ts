@@ -316,6 +316,7 @@ const STARTER_RISKS = [
   // ── GP Software Installation — Data Center ────────────────────────────────────
   {
     category: "GP Software Installation",
+    deploymentContext: "Data Center",
     description: "GP installer scripts (Pi bundle, offline tarball) execute with sudo/root privileges during initial provisioning. If the installer package is tampered in transit or pulled from an unverified mirror, elevated privilege execution could result in full host compromise.",
     businessImpact: "Complete host compromise of a data center node; lateral movement into OT/IT network; chain integrity of all downstream receipts invalidated from that node.",
     likelihood: 2, impact: 5,
@@ -329,6 +330,7 @@ const STARTER_RISKS = [
   },
   {
     category: "GP Software Installation",
+    deploymentContext: "Data Center",
     description: "PCM^RTOS codec processes running on a newly installed data center node consume unexpected CPU and memory at scale before per-environment tuning is complete, causing resource contention with co-resident workloads.",
     businessImpact: "Degraded performance of critical data center services during the GP onboarding window; potential SLA breach; operator distrust leading to removal of GP tooling.",
     likelihood: 3, impact: 3,
@@ -342,6 +344,7 @@ const STARTER_RISKS = [
   },
   {
     category: "GP Software Installation",
+    deploymentContext: "Data Center",
     description: "CRTA receipt chain data and relay sync traffic from data center nodes egresses to the GP relay infrastructure (GP_RELAY_ID endpoint) over the public internet. This creates a persistent outbound connection that may violate data center network egress policies or expose internal topology to relay operators.",
     businessImpact: "Policy violation leading to GP software removal; if relay traffic is intercepted, an adversary learns data center epoch timing and node identities.",
     likelihood: 3, impact: 3,
@@ -355,6 +358,7 @@ const STARTER_RISKS = [
   },
   {
     category: "GP Software Installation",
+    deploymentContext: "Data Center",
     description: "Automated L3 virtual switch configuration during GP network stack setup misconfigures VLAN tagging or routing table entries, unintentionally bridging OT and IT network segments in a data center with strict air-gap requirements.",
     businessImpact: "OT/IT network bridge is a critical NERC CIP-005 and ICS-CERT violation; could allow IT-side threats to reach OT control systems; regulatory finding and contract termination.",
     likelihood: 2, impact: 5,
@@ -370,6 +374,7 @@ const STARTER_RISKS = [
   // ── GP Software Installation — Business Operations ────────────────────────────
   {
     category: "GP Software Installation",
+    deploymentContext: "Business Operations",
     description: "SpiderClaw local AI agent, once installed on business workstations, processes ambient documents and queries to build a local corpus. Without a clear data handling policy, employees may be unaware that business-sensitive documents are indexed locally and potentially surfaced to other authenticated users of the same SpiderClaw instance.",
     businessImpact: "Inadvertent internal data exposure; employee privacy concerns; potential HR or legal action; enterprise procurement blocked pending policy clarification.",
     likelihood: 3, impact: 3,
@@ -383,6 +388,7 @@ const STARTER_RISKS = [
   },
   {
     category: "GP Software Installation",
+    deploymentContext: "Business Operations",
     description: "WUP (White Label Update Protocol) pushes software updates to deployed Pi and workstation nodes. If a WUP release is published during active business-hours operations, the automated apply/reboot cycle disrupts ongoing workflows without a maintenance window gate.",
     businessImpact: "Unplanned downtime during business operations; worker productivity loss; reputational harm if the outage affects a client-facing service; potential SLA breach.",
     likelihood: 3, impact: 3,
@@ -396,6 +402,7 @@ const STARTER_RISKS = [
   },
   {
     category: "GP Software Installation",
+    deploymentContext: "Business Operations",
     description: "Business operations staff interpreting CRTA receipt chains without formal training may make incorrect compliance claims — asserting 'chain verified' when only a receipt was generated (not independently re-derived), or citing a GP patent number as a regulatory citation.",
     businessImpact: "False compliance attestation submitted to a regulator; audit failure when assessor cannot reproduce the claimed chain verification; reputational and legal exposure for the business.",
     likelihood: 3, impact: 4,
@@ -409,6 +416,7 @@ const STARTER_RISKS = [
   },
   {
     category: "GP Software Installation",
+    deploymentContext: "Business Operations",
     description: "Integration of GP software with existing business ERP, ticketing, or SCADA systems occurs without a formal data-flow diagram. Business process data (work orders, personnel records, asset states) flows into GP receipt chains without operator awareness of what is being bound.",
     businessImpact: "Unintended PII or business-confidential data bound into immutable receipt chain; GDPR right-to-erasure conflict; audit scope expands unexpectedly; potential contract or regulatory violation.",
     likelihood: 3, impact: 4,
@@ -424,6 +432,7 @@ const STARTER_RISKS = [
   // ── GP Software Installation — Home / SMB Networking ─────────────────────────
   {
     category: "GP Software Installation",
+    deploymentContext: "Home & SMB",
     description: "A GP Pi relay installed on a home or SMB network creates a persistent authenticated outbound connection to GP relay infrastructure. Many corporate security policies classify persistent outbound tunnels as prohibited; discovery could result in device seizure or employee disciplinary action.",
     businessImpact: "Employee disciplinary action; removal of GP node from the mesh; reputational harm if the home deployment is associated with a corporate data breach investigation.",
     likelihood: 3, impact: 3,
@@ -437,6 +446,7 @@ const STARTER_RISKS = [
   },
   {
     category: "GP Software Installation",
+    deploymentContext: "Home & SMB",
     description: "Consumer and SMB routers (NAT/PAT, CGNAT, UPnP-disabled firmware) break the L3 routing assumptions required for GP Pi mesh peer-to-peer connectivity. A Pi hub that cannot be reached by mesh peers silently stalls receipt propagation without an operator-visible error.",
     businessImpact: "Silent compliance gaps — receipts that appear locally generated are never propagated to the hub; audit evidence is incomplete; customer believes coverage exists when it does not.",
     likelihood: 4, impact: 3,
@@ -450,6 +460,7 @@ const STARTER_RISKS = [
   },
   {
     category: "GP Software Installation",
+    deploymentContext: "Home & SMB",
     description: "GP Pi node installer on a home or SMB network runs as root/sudo and does not de-escalate privileges after installation. The elevated runtime attack surface is larger than necessary; a compromised GP process on a home network node could pivot to other household or office devices.",
     businessImpact: "Compromise of home/office devices via GP process privilege escalation; potential lateral movement to corporate VPN-connected workstations; reputational harm to GP as a 'safe to install' platform.",
     likelihood: 2, impact: 4,
@@ -463,6 +474,7 @@ const STARTER_RISKS = [
   },
   {
     category: "GP Software Installation",
+    deploymentContext: "Home & SMB",
     description: "A home GP Pi node with SpiderClaw or CBSSD-CR active indexes local network file shares or NAS devices if they are auto-mounted. Without explicit corpus scoping, household or SMB documents (financial records, personal photos, contracts) could be inadvertently indexed.",
     businessImpact: "Inadvertent personal data indexing violates GDPR/CCPA; discovery by a household member or employee triggers breach; if receipts are ever shared, bound hashes reveal document existence.",
     likelihood: 2, impact: 4,
@@ -547,11 +559,12 @@ router.post("/api/ai-risk-register/seed", async (req, res) => {
           (risk_id, category, description, business_impact, likelihood, impact,
            existing_controls, control_effectiveness, residual_likelihood, residual_impact,
            risk_owner, risk_treatment, review_frequency, supporting_evidence,
-           status, owner_email)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'Open',$15)`,
+           deployment_context, status, owner_email)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'Open',$16)`,
         [riskId, r.category, r.description, r.businessImpact, r.likelihood, r.impact,
           r.existingControls, r.controlEffectiveness, r.residualLikelihood, r.residualImpact,
-          r.riskOwner, r.riskTreatment, r.reviewFrequency, r.supportingEvidence, email],
+          r.riskOwner, r.riskTreatment, r.reviewFrequency, r.supportingEvidence,
+          (r as any).deploymentContext ?? null, email],
       );
       seq++;
     }
@@ -593,11 +606,12 @@ router.post("/api/ai-risk-register/seed-gp", async (req, res) => {
           (risk_id, category, description, business_impact, likelihood, impact,
            existing_controls, control_effectiveness, residual_likelihood, residual_impact,
            risk_owner, risk_treatment, review_frequency, supporting_evidence,
-           status, owner_email)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'Open',$15)`,
+           deployment_context, status, owner_email)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'Open',$16)`,
         [riskId, r.category, r.description, r.businessImpact, r.likelihood, r.impact,
           r.existingControls, r.controlEffectiveness, r.residualLikelihood, r.residualImpact,
-          r.riskOwner, r.riskTreatment, r.reviewFrequency, r.supportingEvidence, email],
+          r.riskOwner, r.riskTreatment, r.reviewFrequency, r.supportingEvidence,
+          (r as any).deploymentContext ?? null, email],
       );
       seq++;
     }
@@ -629,8 +643,8 @@ router.post("/api/ai-risk-register", async (req, res) => {
         (risk_id, category, description, business_impact, likelihood, impact,
          existing_controls, control_effectiveness, residual_likelihood, residual_impact,
          risk_owner, risk_treatment, review_frequency, supporting_evidence,
-         status, last_reviewed_at, owner_email)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+         deployment_context, status, last_reviewed_at, owner_email)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
        RETURNING *`,
       [riskId, b.category, b.description, b.businessImpact ?? null,
         b.likelihood ?? 3, b.impact ?? 3,
@@ -638,6 +652,7 @@ router.post("/api/ai-risk-register", async (req, res) => {
         b.residualLikelihood ?? 2, b.residualImpact ?? 2,
         b.riskOwner ?? null, b.riskTreatment ?? "Mitigate",
         b.reviewFrequency ?? "Quarterly", b.supportingEvidence ?? null,
+        b.deploymentContext ?? null,
         b.status ?? "Open", b.lastReviewedAt ?? null, email],
     );
     const r = rows[0];
@@ -660,15 +675,17 @@ router.put("/api/ai-risk-register/:id", async (req, res) => {
         likelihood = $4, impact = $5, existing_controls = $6,
         control_effectiveness = $7, residual_likelihood = $8, residual_impact = $9,
         risk_owner = $10, risk_treatment = $11, review_frequency = $12,
-        supporting_evidence = $13, status = $14, last_reviewed_at = $15,
+        supporting_evidence = $13, deployment_context = $14,
+        status = $15, last_reviewed_at = $16,
         updated_at = NOW()
-       WHERE id = $16 AND owner_email = $17
+       WHERE id = $17 AND owner_email = $18
        RETURNING *`,
       [b.category, b.description, b.businessImpact ?? null,
         b.likelihood, b.impact, b.existingControls ?? null,
         b.controlEffectiveness, b.residualLikelihood, b.residualImpact,
         b.riskOwner ?? null, b.riskTreatment, b.reviewFrequency,
-        b.supportingEvidence ?? null, b.status, b.lastReviewedAt ?? null,
+        b.supportingEvidence ?? null, b.deploymentContext ?? null,
+        b.status, b.lastReviewedAt ?? null,
         id, email],
     );
     if (!rows[0]) return res.status(404).json({ error: "Not found" });

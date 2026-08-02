@@ -18,6 +18,7 @@ export const aiRiskRegisterTable = pgTable("ai_risk_register", {
   riskTreatment: text("risk_treatment").notNull().default("Mitigate"),
   reviewFrequency: text("review_frequency").notNull().default("Quarterly"),
   supportingEvidence: text("supporting_evidence"),
+  deploymentContext: text("deployment_context"),
   status: text("status").notNull().default("Open"),
   lastReviewedAt: timestamp("last_reviewed_at"),
   ownerEmail: text("owner_email").notNull(),

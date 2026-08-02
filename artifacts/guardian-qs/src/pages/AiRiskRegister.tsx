@@ -35,6 +35,7 @@ interface Risk {
   risk_treatment: string;
   review_frequency: string;
   supporting_evidence: string | null;
+  deployment_context: string | null;
   status: string;
   last_reviewed_at: string | null;
   created_at: string;
@@ -153,15 +154,17 @@ interface RiskFormState {
   likelihood: string; impact: string; existingControls: string;
   controlEffectiveness: string; residualLikelihood: string; residualImpact: string;
   riskOwner: string; riskTreatment: string; reviewFrequency: string;
-  supportingEvidence: string; status: string;
+  supportingEvidence: string; deploymentContext: string; status: string;
 }
+
+const DEPLOYMENT_CONTEXTS = ["Data Center", "Business Operations", "Home & SMB"];
 
 const BLANK: RiskFormState = {
   category: "Bias & Discrimination", description: "", businessImpact: "",
   likelihood: "3", impact: "3", existingControls: "",
   controlEffectiveness: "Medium", residualLikelihood: "2", residualImpact: "2",
   riskOwner: "", riskTreatment: "Mitigate", reviewFrequency: "Quarterly",
-  supportingEvidence: "", status: "Open",
+  supportingEvidence: "", deploymentContext: "", status: "Open",
 };
 
 function toFormState(r: Risk): RiskFormState {
@@ -173,7 +176,8 @@ function toFormState(r: Risk): RiskFormState {
     residualLikelihood: String(r.residual_likelihood),
     residualImpact: String(r.residual_impact), riskOwner: r.risk_owner ?? "",
     riskTreatment: r.risk_treatment, reviewFrequency: r.review_frequency,
-    supportingEvidence: r.supporting_evidence ?? "", status: r.status,
+    supportingEvidence: r.supporting_evidence ?? "",
+    deploymentContext: r.deployment_context ?? "", status: r.status,
   };
 }
 
@@ -187,6 +191,7 @@ export default function AiRiskRegister() {
   const [filterCat, setFilterCat] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterTreatment, setFilterTreatment] = useState("all");
+  const [filterContext, setFilterContext] = useState("all");
   const [filterCell, setFilterCell] = useState<{l:number;i:number}|null>(null);
   const [sortKey, setSortKey] = useState<"inherentRisk"|"residualRisk"|"risk_id">("risk_id");
   const [sortAsc, setSortAsc] = useState(true);
@@ -263,6 +268,7 @@ export default function AiRiskRegister() {
       riskOwner: form.riskOwner.trim() || null,
       riskTreatment: form.riskTreatment, reviewFrequency: form.reviewFrequency,
       supportingEvidence: form.supportingEvidence.trim() || null,
+      deploymentContext: form.deploymentContext || null,
       status: form.status,
     });
   }
@@ -277,6 +283,7 @@ export default function AiRiskRegister() {
     if (filterCat !== "all") list = list.filter(r => r.category === filterCat);
     if (filterStatus !== "all") list = list.filter(r => r.status === filterStatus);
     if (filterTreatment !== "all") list = list.filter(r => r.risk_treatment === filterTreatment);
+    if (filterContext !== "all") list = list.filter(r => r.deployment_context === filterContext);
     if (filterCell) list = list.filter(r => r.likelihood === filterCell.l && r.impact === filterCell.i);
     list.sort((a, b) => {
       const av = a[sortKey] ?? 0;
@@ -284,7 +291,7 @@ export default function AiRiskRegister() {
       return sortAsc ? (av < bv ? -1 : 1) : (av > bv ? -1 : 1);
     });
     return list;
-  }, [risks, filterCat, filterStatus, filterTreatment, filterCell, sortKey, sortAsc]);
+  }, [risks, filterCat, filterStatus, filterTreatment, filterContext, filterCell, sortKey, sortAsc]);
 
   const totalOpen = risks.filter(r => r.status === "Open").length;
   const highCrit  = risks.filter(r => r.inherentRisk >= 10).length;
@@ -392,7 +399,7 @@ export default function AiRiskRegister() {
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-mono uppercase tracking-wider text-muted-foreground">Filters</CardTitle>
               </CardHeader>
-              <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                   <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Category</Label>
                   <Select value={filterCat} onValueChange={setFilterCat}>
@@ -423,8 +430,18 @@ export default function AiRiskRegister() {
                     </SelectContent>
                   </Select>
                 </div>
+                <div>
+                  <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Context</Label>
+                  <Select value={filterContext} onValueChange={setFilterContext}>
+                    <SelectTrigger className="h-8 text-xs bg-zinc-900 border-zinc-700"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Contexts</SelectItem>
+                      {DEPLOYMENT_CONTEXTS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
                 {filterCell && (
-                  <div className="sm:col-span-3 flex items-center gap-2 text-xs font-mono text-amber-400">
+                  <div className="sm:col-span-2 lg:col-span-4 flex items-center gap-2 text-xs font-mono text-amber-400">
                     <span>Filtered: Likelihood={filterCell.l} × Impact={filterCell.i} (score {filterCell.l*filterCell.i})</span>
                     <button onClick={() => setFilterCell(null)} className="underline text-muted-foreground hover:text-foreground">Clear</button>
                   </div>
@@ -623,6 +640,16 @@ export default function AiRiskRegister() {
               <Select value={form.status} onValueChange={v => setForm(p => ({ ...p, status: v }))}>
                 <SelectTrigger className="mt-1 bg-zinc-900 border-zinc-700"><SelectValue /></SelectTrigger>
                 <SelectContent>{STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Deployment Context</Label>
+              <Select value={form.deploymentContext} onValueChange={v => setForm(p => ({ ...p, deploymentContext: v === "general" ? "" : v }))}>
+                <SelectTrigger className="mt-1 bg-zinc-900 border-zinc-700"><SelectValue placeholder="General (no specific context)" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="general">General</SelectItem>
+                  {DEPLOYMENT_CONTEXTS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                </SelectContent>
               </Select>
             </div>
             <div className="sm:col-span-2">

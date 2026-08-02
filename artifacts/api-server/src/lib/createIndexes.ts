@@ -1034,6 +1034,7 @@ const INDEXES: { name: string; ddl: string }[] = [
       risk_treatment       TEXT NOT NULL DEFAULT 'Mitigate',
       review_frequency     TEXT NOT NULL DEFAULT 'Quarterly',
       supporting_evidence  TEXT,
+      deployment_context   TEXT,
       status               TEXT NOT NULL DEFAULT 'Open',
       last_reviewed_at     TIMESTAMP,
       owner_email          TEXT NOT NULL,
@@ -1043,6 +1044,9 @@ const INDEXES: { name: string; ddl: string }[] = [
   },
   { name: "ai_risk_register_owner_idx",
     ddl: "CREATE INDEX IF NOT EXISTS ai_risk_register_owner_idx ON ai_risk_register (owner_email, created_at DESC)" },
+  // Column migration: safe to run on every boot — ALTER TABLE … ADD COLUMN IF NOT EXISTS is a no-op when the column already exists.
+  { name: "ai_risk_register_deployment_context_col",
+    ddl: "ALTER TABLE ai_risk_register ADD COLUMN IF NOT EXISTS deployment_context TEXT" },
 ];
 
 export interface CreateIndexesOptions {
