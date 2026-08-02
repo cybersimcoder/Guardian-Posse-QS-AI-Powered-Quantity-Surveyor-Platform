@@ -25,6 +25,8 @@ const TeamMatrix                         = lazy(() => import("@/pages/TeamMatrix
 const LivePipeline                       = lazy(() => import("@/pages/LivePipeline"));
 const VerigatePiTestbed                  = lazy(() => import("@/pages/VerigatePiTestbed"));
 const VirtualSwitchTestbed               = lazy(() => import("@/pages/VirtualSwitchTestbed"));
+const VerigateSovereignBridge            = lazy(() => import("@/pages/VerigateSovereignBridge"));
+const SovereignPlatformNetwork           = lazy(() => import("@/pages/SovereignPlatformNetwork"));
 const NeurPacTelemetry                   = lazy(() => import("@/pages/NeurPacTelemetry"));
 const NeurPacHowItWorks                  = lazy(() => import("@/pages/NeurPacHowItWorks"));
 const Maritime                           = lazy(() => import("@/pages/Maritime"));
@@ -316,6 +318,8 @@ function Router() {
             <Route path="/" component={Home} />
             <Route path="/verigate-pi-testbed" component={VerigatePiTestbed} />
             <Route path="/virtual-switch-testbed" component={VirtualSwitchTestbed} />
+            <Route path="/verigate-sovereign-bridge" component={VerigateSovereignBridge} />
+            <Route path="/sovereign-platform-network" component={SovereignPlatformNetwork} />
             <Route path="/pcm-telemetry" component={NeurPacTelemetry} />
             <Route path="/pcm-how-it-works" component={NeurPacHowItWorks} />
             <Route path="/maritime" component={Maritime} />
