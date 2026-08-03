@@ -2837,11 +2837,24 @@ async function emit(type, payload) {
 async function checkHak5Mac() {
   try {
     const out = execSync("ioreg -r -c IOUSBHostDevice -l 2>/dev/null | grep -E 'idVendor|USB Product'", {encoding:"utf8",timeout:5000});
+    // ioreg outputs "USB Product Name" and "idVendor" on separate consecutive lines for the
+    // same device.  Use a two-field accumulator: collect whichever field arrives first, then
+    // when the partner arrives check the pair.  A new idVendor line always starts a fresh
+    // device context (resets any orphaned pendingName from a device that had no vendor match).
+    let pendingVid = null, pendingName = null;
     for (const l of out.split("\\n")) {
       const name = l.match(/"USB Product Name"\s*=\s*"([^"]+)"/)?.[1];
       const vid  = l.match(/idVendor[^=]*=\s*(\d+)/)?.[1];
-      if (name && vid && HAK5_VIDS.some(v => parseInt(vid).toString(16).includes(v)))
-        await emit("hkat_attach",{device:name,iface:IFACE,source:"ioreg",platform:"macos"});
+      if (vid !== undefined) {
+        if (pendingVid !== null) pendingName = null; // new device ctx — discard orphaned name
+        pendingVid = vid;
+      }
+      if (name !== undefined) pendingName = name;
+      if (pendingVid && pendingName) {
+        if (HAK5_VIDS.some(v => parseInt(pendingVid!, 10).toString(16).padStart(4, "0").includes(v)))
+          await emit("hkat_attach",{device:pendingName!,iface:IFACE,source:"ioreg",platform:"macos"});
+        pendingVid = null; pendingName = null;
+      }
     }
   } catch {}
 }
