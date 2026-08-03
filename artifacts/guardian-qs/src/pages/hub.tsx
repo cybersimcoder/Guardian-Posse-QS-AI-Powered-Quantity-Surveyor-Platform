@@ -1216,12 +1216,12 @@ function PiNodeStatusCard() {
     return () => { cancelled = true; };
   }, []);
 
-  const tierKey = data?.hardware.tier?.toLowerCase() ?? "";
+  const tierKey = data?.hardware?.tier?.toLowerCase() ?? "";
   const tierStyle = TIER_COLORS[tierKey] ?? TIER_COLORS["lite"];
-  const recencyKey = data?.patch.recencyStatus ?? "unknown";
+  const recencyKey = data?.patch?.recencyStatus ?? "unknown";
   const recencyStyle = RECENCY_STYLE[recencyKey] ?? RECENCY_STYLE["unknown"];
 
-  const hashShort = data?.codebook.hash
+  const hashShort = data?.codebook?.hash
     ? `${data.codebook.hash.slice(0, 8)}…${data.codebook.hash.slice(-4)}`
     : null;
 
@@ -1299,14 +1299,14 @@ function PiNodeStatusCard() {
               {tierStyle.label}
             </div>
             <div className="text-[10px] text-muted-foreground/60 font-mono">
-              {data.hardware.totalRamMb != null ? `${data.hardware.totalRamMb} MB RAM` : "RAM unknown"}
+              {data.hardware?.totalRamMb != null ? `${data.hardware.totalRamMb} MB RAM` : "RAM unknown"}
             </div>
-            {data.hardware.boardModel && data.hardware.boardModel !== "unknown" && (
+            {data.hardware?.boardModel && data.hardware.boardModel !== "unknown" && (
               <div className="text-[10px] text-muted-foreground/45 font-mono mt-0.5 truncate">
                 {data.hardware.boardModel}
               </div>
             )}
-            {data.hardware.cryptoOffload && (
+            {data.hardware?.cryptoOffload && (
               <div className="mt-1.5 inline-flex items-center gap-1 text-[9px] font-mono text-emerald-400 border border-emerald-400/25 bg-emerald-400/5 px-1.5 py-0.5 rounded-full">
                 <CheckCircle2 className="w-2.5 h-2.5" />
                 AES+SHA2
@@ -1323,10 +1323,10 @@ function PiNodeStatusCard() {
                   {hashShort}
                 </div>
                 <div className="text-[10px] text-muted-foreground/60 font-mono capitalize">
-                  {data.codebook.tier ?? "—"} tier
+                  {data.codebook?.tier ?? "—"} tier
                 </div>
                 <div className="text-[10px] text-muted-foreground/45 font-mono mt-0.5">
-                  {fmtAge(data.codebook.adaptedAt)}
+                  {fmtAge(data.codebook?.adaptedAt)}
                 </div>
               </>
             ) : (
@@ -1337,15 +1337,15 @@ function PiNodeStatusCard() {
           {/* Patch */}
           <div className="rounded-xl border border-border/40 bg-white/[0.02] p-3.5">
             <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-1.5">Patch</div>
-            {data.patch.currentVersion ? (
+            {data.patch?.currentVersion ? (
               <>
                 <div className="text-sm font-mono font-bold text-foreground leading-none mb-1">
                   v{data.patch.currentVersion}
                 </div>
                 <div className={`text-[10px] font-mono ${recencyStyle.text}`}>
-                  {fmtAge(data.patch.lastPatchTs)}
+                  {fmtAge(data.patch?.lastPatchTs)}
                 </div>
-                {data.patch.lastPatchStatus && (
+                {data.patch?.lastPatchStatus && (
                   <div className="text-[10px] text-muted-foreground/50 font-mono mt-0.5 capitalize">
                     {data.patch.lastPatchStatus}
                   </div>
@@ -1360,10 +1360,10 @@ function PiNodeStatusCard() {
           <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/[0.03] p-3.5">
             <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-1.5">Network</div>
             <div className="text-2xl font-display font-bold text-cyan-300 leading-none mb-1">
-              {data.network.deviceCount}
+              {data.network?.deviceCount ?? "—"}
             </div>
             <div className="text-[10px] text-muted-foreground/60 font-mono">devices found</div>
-            {data.dataQuality.sdepReceipt && (
+            {data.dataQuality?.sdepReceipt && (
               <div className="mt-1.5 inline-flex items-center gap-1 text-[9px] font-mono text-cyan-400 border border-cyan-400/25 bg-cyan-400/5 px-1.5 py-0.5 rounded-full">
                 <FileKey2 className="w-2.5 h-2.5" />
                 SDEP-CR
@@ -1374,7 +1374,7 @@ function PiNodeStatusCard() {
       )}
 
       {/* Data quality gaps footnote */}
-      {!loading && !offline && data && (
+      {!loading && !offline && data?.dataQuality && (
         (() => {
           const gaps = Object.entries(data.dataQuality)
             .filter(([, ok]) => !ok)
