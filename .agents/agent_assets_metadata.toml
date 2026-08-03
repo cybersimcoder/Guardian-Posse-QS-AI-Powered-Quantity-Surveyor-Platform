@@ -602,3 +602,10 @@ uri = "file://.local/outputs/GP-AI-Governor-Executive-Briefing-2026.pptx"
 type = "slides"
 title = "GP AI Governor Executive Briefing 2026 (PPTX)"
 description = "20-slide executive briefing — August 2026, full design preserved: navy/gold palette, Inter fonts, GP branding, ROI benchmarks, four new platform capabilities."
+
+[[outputs]]
+id = "ai9JKVceXLyYWL2Ws9UqH"
+uri = "file://.local/outputs/GP_AI_Governor_Executive_Briefing_2026_Updated.pptx"
+type = "slides"
+title = "GP AI Governor Executive Briefing 2026 — Updated (PPTX)"
+description = "Native PowerPoint file edited directly from the original source. All fonts, colors, shapes, and layouts are fully preserved. Content updates: Slide 1 date → August 2026 · Slide 3 Nucleus + Compliance descriptions · Slide 18 ROI benchmarks added."
