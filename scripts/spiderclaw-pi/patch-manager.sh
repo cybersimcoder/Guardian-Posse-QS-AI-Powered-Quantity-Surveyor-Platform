@@ -117,6 +117,11 @@ fi
 log "Guardian Posse — Standalone Patch Manager"
 log "Source: $SOURCE  Install dir: $INSTALL_DIR"
 
+# ── Bootstrap required directories before any writes ─────────────────────────
+# On a fresh Pi node none of these may exist yet; create them now so that
+# subsequent writes to STATE_DIR/last-patch-ts and RECEIPT_DIR don't fail.
+mkdir -p "$STATE_DIR" "$PATCH_WORK_DIR" "$RECEIPT_DIR" "$(dirname "$LOG_FILE")"
+
 echo "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$STATE_DIR/last-patch-ts"
 
 # ── Step 1: Scan for patch manifest ───────────────────────────────────────────

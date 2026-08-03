@@ -503,6 +503,14 @@ router.use("/siem", siemRouter);
 // Enables 12 GP agents to submit pen test jobs and receive chain-sealed findings.
 router.use("/pentest", pentestRouter);
 
+// FAM-PTP Pen Testing Pi — GP-#1766–#1775 (HKAT-CR through PTKB-CR)
+// Offline-deployable Pi node: HAK5 integration, passive PCAP, L4 scoped scan, receipted C2.
+// Active only when PENTEST_PI_MODE=1 OR PENTEST_API_KEY is set.
+import pentestPiRouter from "./pentest-pi.js";
+if (process.env.PENTEST_PI_MODE === "1" || process.env.PENTEST_API_KEY) {
+  router.use("/pentest-pi", pentestPiRouter);
+}
+
 // AI Escape Pen Test — FAM-PT GP-#1034 (PTPT-CR)
 // Simulates the OpenAI/HuggingFace air-gap escape scenario against PCM^RTOS.
 // Runs 8 defense gate checks and auto-seals PTFN-CR receipts for any FAIL.

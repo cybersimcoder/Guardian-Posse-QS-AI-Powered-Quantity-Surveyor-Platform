@@ -335,6 +335,8 @@ import ReactorWaterSizing from "@/pages/ReactorWaterSizing";
 import BrineMineralRecovery from "@/pages/BrineMineralRecovery";
 import SoilGwRemediation from "@/pages/SoilGwRemediation";
 import GeothermalDirectionalDrilling from "@/pages/GeothermalDirectionalDrilling";
+import PentestPi from "@/pages/PentestPi";
+import PcapAnalyzer from "@/pages/PcapAnalyzer";
 
 // ── AutoSpec calculators (migrated from standalone artifact) ─────────────────
 import VfdSizer from "@/pages/vfd-sizer";
@@ -461,6 +463,8 @@ function Router() {
           <Route path="/brine-mineral-recovery" component={BrineMineralRecovery} />
           <Route path="/soil-gw-remediation" component={SoilGwRemediation} />
           <Route path="/geothermal-directional-drilling" component={GeothermalDirectionalDrilling} />
+          <Route path="/pentest-pi" component={PentestPi} />
+          <Route path="/pcap-analyzer" component={PcapAnalyzer} />
           <Route path="/decom-cost-estimate" component={DecomCostEstimate} />
           <Route path="/cfr-5059-screener" component={CFR5059Screener} />
           <Route path="/nfpa72-detector-spacing" component={NFPA72DetectorSpacing} />

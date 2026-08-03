@@ -20967,4 +20967,4 @@ export const PATENT_1742: PatentStatus = { stage: "submitted", filingDate: "2026
 //  PatentWall.tsx imports TOTAL_INVENTIONS and never needs to be touched
 //  for a count-only change.
 // ─────────────────────────────────────────────────────────────────────────────
-export const TOTAL_INVENTIONS = 706; // +20 FAM-VCR (#1723–#1742)
+export const TOTAL_INVENTIONS = 716; // +10 FAM-PTP (#1766–#1775)
