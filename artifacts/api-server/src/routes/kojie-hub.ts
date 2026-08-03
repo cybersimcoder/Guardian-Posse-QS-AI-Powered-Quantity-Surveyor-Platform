@@ -45,17 +45,10 @@ function hex4(): string {
 
 // ── GET /api/kojie/identity ────────────────────────────────────────────────────
 router.get("/kojie/identity", (req: Request, res: Response) => {
-  const email =
-    (req.headers["x-kojie-email"] as string) ||
-    (req.query.email as string) ||
-    "";
+  const email = verifiedKojieEmail(req, res);
 
-  if (!isKojie(email)) {
-    res.status(403).json({
-      ok: false,
-      authorized: false,
-      error: "Not a KOJIE-tier identity",
-    });
+  if (!email) {
+    // verifiedKojieEmail already sent 403
     return;
   }
 
@@ -136,13 +129,7 @@ router.get("/kojie/status", async (req: Request, res: Response) => {
 // ── GET /api/kojie/pi/script ───────────────────────────────────────────────────
 router.get("/kojie/pi/script", (req: Request, res: Response) => {
   const target = String(req.query.target ?? "pi1").toLowerCase();
-  const allowed = ["pi1", "pi2", "nuclear-dnd", "doe-facility", "ot-sensor", "sfp-guardian",
-                   "arcs-certifier", "arcs-mesh-monitor",
-                   "medical-device-sentinel", "biosensor-gateway",
-                   "drone-c2-station", "linac-safety-monitor",
-                   "mcp-doc-server", "mcp-relay-bridge",
-                   "water-scada-sentinel", "chemical-safety-monitor",
-                   "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense"];
+  const allowed = ["nuclear-dnd", "doe-facility", "ot-security", "arcs-certification", "medical-device", "drone-c2"];
   if (!allowed.includes(target)) {
     res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
     return;
@@ -4222,13 +4209,22 @@ function verifiedKojieEmail(req: Request, res: Response): string | null {
 // JWT required — identity verified server-side; spoofable email params ignored.
 router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
+  const batchId = req.query.batchId as string | undefined;
   try {
-    const { rows } = await pool.query(`
-      SELECT node_id, wl_id, current_version, target_version,
-             ack_status, last_ack_at, last_check_at, ip_addr
-      FROM wup_node_states
-      ORDER BY last_check_at DESC NULLS LAST
-    `);
+    const { rows } = batchId
+      ? await pool.query(`
+          SELECT b.node_id, b.domain, b.tier, b.release_id, b.status, w.ack_status
+          FROM pi_bulk_deploy_nodes b
+          LEFT JOIN wup_node_states w ON w.node_id = b.node_id
+          WHERE b.batch_id = $1
+          ORDER BY b.node_id
+        `, [batchId])
+      : await pool.query(`
+          SELECT n.node_id, n.domain, n.tier, n.release_id, n.status, w.ack_status
+          FROM pi_bulk_deploy_nodes n
+          LEFT JOIN wup_node_states w ON w.node_id = n.node_id
+          ORDER BY n.node_id
+        `);
     res.json({ ok: true, nodes: rows });
   } catch {
     res.json({ ok: true, nodes: [] });
@@ -4240,9 +4236,11 @@ router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Respons
 router.get("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
   try {
-    const { rows } = await pool.query(
-      `SELECT node_id, domain, tier, placement_json FROM pi_deployment_assignments ORDER BY node_id`
-    );
+    const { rows } = await pool.query(`
+      SELECT a.node_id, a.domain, a.tier, a.placement_json
+      FROM pi_deployment_assignments a
+      ORDER BY a.node_id
+    `);
     type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string> };
     const assignments = (rows as AssignRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier, placement: r.placement_json ?? {},
@@ -4303,12 +4301,17 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
     res.status(400).json({ ok: false, error: "nodes[] required" }); return;
   }
 
+  const batchId = crypto.randomUUID();
+
   // Find the most recently published WUP release — fail hard if none exists.
   let release: { id: string; version: string; bundle_hash: string };
   try {
-    const { rows } = await pool.query(
-      `SELECT id, version, bundle_hash FROM wup_releases ORDER BY published_at DESC LIMIT 1`
-    );
+    const { rows } = await pool.query(`
+      SELECT id, version, bundle_hash
+      FROM wup_releases
+      ORDER BY created_at DESC
+      LIMIT 1
+    `);
     if (!rows.length) {
       res.status(503).json({
         ok: false,
@@ -4321,8 +4324,6 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
     res.status(500).json({ ok: false, error: `wup_releases query failed: ${err instanceof Error ? err.message : String(err)}` });
     return;
   }
-
-  const batchId = crypto.randomUUID();
 
   // All three write targets (wup_node_states, pi_bulk_deploy_nodes,
   // pi_bulk_deploy_batches) are wrapped in a single transaction so a
