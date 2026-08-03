@@ -595,3 +595,10 @@ uri = "file://attached_assets/GP_AI_Governor_Executive_GTM_Plan_EXPANDED_2026.do
 type = "word_document"
 title = "GP AI Governor — Executive GTM Plan (Expanded Edition)"
 description = "Version 2.0 — All 8 target markets expanded to Data Center (§4.7) benchmark quality. Each section includes executive overview, TAM/SAM/SOM, pain point tables, buyer personas, competitive landscape, cost vectors, ROI scenarios, regulatory convergence, pricing, unit economics, and strategic messaging. August 2026."
+
+[[outputs]]
+id = "YjXPL_cbbohl2ZWgUOr_l"
+uri = "file://.local/outputs/GP-AI-Governor-Executive-Briefing-2026.pptx"
+type = "slides"
+title = "GP AI Governor Executive Briefing 2026 (PPTX)"
+description = "20-slide executive briefing deck — August 2026 edition with ROI benchmarks and four new platform capabilities."
