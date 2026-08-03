@@ -4,15 +4,15 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Link } from "wouter";
 import {
   Cpu, Shield, Eye, Radio, Film, Zap,
-  ArrowRight, ExternalLink, ChevronRight,
+  ArrowRight, ExternalLink, ChevronRight, Layers,
 } from "lucide-react";
 import { Hero } from "@/components/Hero";
 import { Ecosystem } from "@/components/Ecosystem";
 import { PageMeta } from "@/components/PageMeta";
 import DeploymentShowcaseModal, { type ShowcaseCard } from "@/components/DeploymentShowcaseModal";
+import GpStackModal from "@/components/GpStackModal";
 
 const BASE = import.meta.env.BASE_URL ?? "/";
 
@@ -235,6 +235,7 @@ function Card({ card, onClick }: { card: ShowcaseCard; onClick: () => void }) {
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function Home() {
   const [activeCard, setActiveCard] = useState<ShowcaseCard | null>(null);
+  const [stackOpen, setStackOpen] = useState(false);
 
   return (
     <>
@@ -245,6 +246,24 @@ export default function Home() {
 
       <div className="min-h-screen bg-background text-foreground">
         <Hero />
+
+        {/* ── GP Stack trigger banner ──────────────────────────── */}
+        <div className="border-b border-border/30 bg-card/20">
+          <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0" />
+              <span className="hidden sm:inline">GP_RTOS · AI Governer · Gov^rnd · SpiderClaw · PQC · PCM^RTOS · Nucleus</span>
+              <span className="sm:hidden">Full GP stack — 7 layers</span>
+            </div>
+            <button
+              onClick={() => setStackOpen(true)}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-primary/30 bg-primary/5 text-primary text-xs font-mono font-bold hover:bg-primary/10 hover:border-primary/50 transition-all shrink-0"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              View Platform Map
+            </button>
+          </div>
+        </div>
 
         {/* ── Showcase ─────────────────────────────────────────── */}
         <section id="markets" className="max-w-6xl mx-auto px-4 py-14">
@@ -294,7 +313,7 @@ export default function Home() {
         </section>
 
         {/* ── White-label CTA ──────────────────────────────────── */}
-        <section className="max-w-6xl mx-auto px-4 py-14">
+        <section id="calculator" className="max-w-6xl mx-auto px-4 py-14">
           <div className="rounded-2xl border border-border/30 bg-card/30 p-8 sm:p-10">
             <div className="grid sm:grid-cols-2 gap-8 items-center">
               <div>
@@ -372,10 +391,15 @@ export default function Home() {
         </footer>
       </div>
 
-      {/* ── Modal ──────────────────────────────────────────────── */}
+      {/* ── Modals ─────────────────────────────────────────────── */}
       <AnimatePresence>
         {activeCard && (
           <DeploymentShowcaseModal card={activeCard} onClose={() => setActiveCard(null)} />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {stackOpen && (
+          <GpStackModal onClose={() => setStackOpen(false)} />
         )}
       </AnimatePresence>
     </>

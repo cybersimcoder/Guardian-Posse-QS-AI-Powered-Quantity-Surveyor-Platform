@@ -4,6 +4,7 @@ import { useReducedMotion } from "framer-motion";
 const CELL_PX = 18;
 const GAP_PX  = 2;
 const STEP    = CELL_PX + GAP_PX;
+// rafRef retained for potential future use but RAF loop replaced with setInterval
 
 // Atombeam-grid palette: volt, cyan, violet, rose
 const STATE_FILL = [

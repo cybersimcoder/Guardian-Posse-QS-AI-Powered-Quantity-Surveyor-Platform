@@ -14,6 +14,7 @@ import { PlatformPipeline } from "@/components/PlatformPipeline";
 import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
 import { PiEdgeAIModal } from "@/components/PiEdgeAIModal";
 import { SecureLawInfraModal } from "@/components/SecureLawInfraModal";
+import GpStackModal from "@/components/GpStackModal";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
@@ -1381,6 +1382,7 @@ export default function Hub() {
   const [showSLI, setShowSLI] = useState(false);
   const [installerModalOpen, setInstallerModalOpen] = useState(false);
   const [linacPsaOpen, setLinacPsaOpen] = useState(false);
+  const [stackOpen, setStackOpen] = useState(false);
   const [platformScores, setPlatformScores] = useState<PlatformScore[]>([]);
 
   // Auto-open the Governance Flow simulator when ?sim=1 is in the URL
@@ -1604,6 +1606,24 @@ export default function Hub() {
           </motion.div>
         </div>
       </section>
+
+      {/* ── GP Full Stack trigger banner ──────────────────────────────── */}
+      <div className="border-b border-cyan-500/20 bg-[#010c10]">
+        <div className="mx-auto max-w-5xl px-5 sm:px-8 py-3 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground/60">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
+            <span className="hidden sm:inline">GP_RTOS · AI Governer · Gov^rnd · SpiderClaw · PQC · PCM^RTOS · Nucleus</span>
+            <span className="sm:hidden">Full GP stack — 7 layers</span>
+          </div>
+          <button
+            onClick={() => setStackOpen(true)}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/5 text-cyan-400 text-xs font-mono font-bold hover:bg-cyan-500/10 hover:border-cyan-500/50 transition-all shrink-0"
+          >
+            <Layers className="w-3.5 h-3.5" />
+            View Platform Map
+          </button>
+        </div>
+      </div>
 
       {/* ═══════════════════════════════════════════════════════════════════
           NUCLEAR FIELD COMMAND — HP Tools quick-launch strip
@@ -4992,6 +5012,9 @@ export default function Hub() {
       {/* ── LINAC Medical Mission PSA modal ── */}
       <AnimatePresence>
         {linacPsaOpen && <LinacPsaModal onClose={() => setLinacPsaOpen(false)} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {stackOpen && <GpStackModal onClose={() => setStackOpen(false)} />}
       </AnimatePresence>
     </div>
   );
