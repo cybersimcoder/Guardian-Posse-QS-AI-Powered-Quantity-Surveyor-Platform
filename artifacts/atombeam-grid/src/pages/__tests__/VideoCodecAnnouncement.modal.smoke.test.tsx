@@ -372,6 +372,73 @@ describe("VideoCodecAnnouncement — Space / Laser modal", () => {
   });
 });
 
+// ── Tests: "4 Inventions" tab switch inside each tier modal ──────────────────
+
+// Each test uses a phrase from the invention *description* field — text that is
+// rendered only inside the inventions tab panel, not in hero pills, mission
+// stats, the main page, or anywhere else on the Mission tab.  A before/after
+// pattern proves the tab switch actually loads the list.
+
+describe("VideoCodecAnnouncement — Data Center modal inventions tab", () => {
+  it("clicking '4 Inventions' tab renders DCVE-CR invention description", () => {
+    render(<VideoCodecAnnouncement />);
+    act(() => { clickTierCard("Data Center"); });
+
+    // This phrase is inside DCVE-CR's desc — absent on the default Mission tab.
+    const DCVE_PHRASE = /per-GOP governance receipt\. PUE-linked/;
+    expect(screen.queryByText(DCVE_PHRASE)).toBeNull();
+
+    act(() => { fireEvent.click(screen.getByText("4 Inventions")); });
+
+    expect(screen.getByText(DCVE_PHRASE)).toBeTruthy();
+  });
+});
+
+describe("VideoCodecAnnouncement — Pi / Edge modal inventions tab", () => {
+  it("clicking '4 Inventions' tab renders RVSE-CR invention description", () => {
+    render(<VideoCodecAnnouncement />);
+    act(() => { clickTierCard("Pi / Edge"); });
+
+    // Unique phrase from RVSE-CR description — not present on Mission tab.
+    const RVSE_PHRASE = /Deadline miss triggers encode-abort receipt/;
+    expect(screen.queryByText(RVSE_PHRASE)).toBeNull();
+
+    act(() => { fireEvent.click(screen.getByText("4 Inventions")); });
+
+    expect(screen.getByText(RVSE_PHRASE)).toBeTruthy();
+  });
+});
+
+describe("VideoCodecAnnouncement — Grandma's House modal inventions tab", () => {
+  it("clicking '4 Inventions' tab renders GHVC-CR invention description", () => {
+    render(<VideoCodecAnnouncement />);
+    act(() => { clickTierCard("Grandma's House"); });
+
+    // Unique phrase from GHVC-CR description — not present on Mission tab.
+    const GHVC_PHRASE = /Pi-resident sovereign encoder for residential/;
+    expect(screen.queryByText(GHVC_PHRASE)).toBeNull();
+
+    act(() => { fireEvent.click(screen.getByText("4 Inventions")); });
+
+    expect(screen.getByText(GHVC_PHRASE)).toBeTruthy();
+  });
+});
+
+describe("VideoCodecAnnouncement — Space / Laser modal inventions tab", () => {
+  it("clicking '4 Inventions' tab renders SVSS-CR invention description", () => {
+    render(<VideoCodecAnnouncement />);
+    act(() => { clickTierCard("Space / Laser"); });
+
+    // Unique phrase from SVSS-CR description — not present on Mission tab.
+    const SVSS_PHRASE = /SEU-tolerant RTOS video codec for orbital/;
+    expect(screen.queryByText(SVSS_PHRASE)).toBeNull();
+
+    act(() => { fireEvent.click(screen.getByText("4 Inventions")); });
+
+    expect(screen.getByText(SVSS_PHRASE)).toBeTruthy();
+  });
+});
+
 // ── Tests: invention card opens InnovationModal ───────────────────────────────
 
 describe("VideoCodecAnnouncement — InnovationModal via invention card", () => {
