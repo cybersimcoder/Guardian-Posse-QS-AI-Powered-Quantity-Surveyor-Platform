@@ -26,6 +26,14 @@
 
 import { Router, type Request, type Response } from "express";
 import { createHash, createHmac, randomUUID } from "node:crypto";
+import {
+  getFindings,
+  getHkatEvents,
+  getNodes,
+  dispatchCommand,
+  bridgeStatus,
+  type BridgeDispatchRequest,
+} from "../services/pentestC2Bridge.js";
 
 const router = Router();
 
@@ -933,6 +941,117 @@ router.get("/neurpac/c2/ingest/bundle", (_req: Request, res: Response) => {
     headTag:   ingestPrevTag,
     chain:     ingestChain,
     note:      "Verify offline: walk chain entries in order; re-derive each crtaTag to confirm no entry was tampered.",
+  });
+});
+
+// ── Pen Testing Hub ↔ SpiderClaw C2 Bridge endpoints ────────────────────────
+//
+// These three endpoints expose the live pen-test feed inside the SpiderClaw C2
+// console.  They delegate to the shared pentestC2Bridge service which pentest-pi
+// writes to on every findings/ingest and hkat call.
+//
+// No auth required on GET (same public posture as the rest of /neurpac/c2/*).
+// The dispatch endpoint validates the command against the pentest-pi allowlist
+// inside the registered dispatchFn.
+
+/**
+ * GET /neurpac/c2/pentest/findings
+ * Returns latest pen-test findings forwarded from Pi nodes (newest-first).
+ * Query params:
+ *   ?limit=N  (max 100, default 50)
+ */
+router.get("/neurpac/c2/pentest/findings", (req: Request, res: Response) => {
+  const limit = Math.min(parseInt(String(req.query["limit"] ?? "50"), 10), 100);
+  const findings  = getFindings(limit);
+  const hkat      = getHkatEvents(20);
+  const status    = bridgeStatus();
+  res.json({
+    ok: true,
+    bridge: status,
+    findingCount: findings.length,
+    hkatEventCount: hkat.length,
+    findings,
+    hkatEvents: hkat,
+    note: "Live feed from Pen Testing nodes via VGPT-CR + HKAT-CR bridge. Refresh for updates.",
+  });
+});
+
+// ── Auth helper for pentest bridge endpoints ─────────────────────────────────
+// Uses the same PENTEST_API_KEY model as pentest-pi.ts so a single key covers
+// both the Pi agent routes and the SpiderClaw bridge endpoints.
+function requirePentestBridgeKey(req: Request, res: Response, next: () => void): void {
+  const key = process.env.PENTEST_API_KEY ?? "";
+  if (!key) {
+    res.status(503).json({ error: "PENTEST_API_KEY not configured on this server." });
+    return;
+  }
+  const auth = String(req.headers["authorization"] ?? "");
+  const provided = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (!provided) {
+    res.status(401).json({ error: "Missing Authorization: Bearer <PENTEST_API_KEY>" });
+    return;
+  }
+  if (provided !== key) {
+    res.status(401).json({ error: "Invalid PENTEST_API_KEY" });
+    return;
+  }
+  next();
+}
+
+/**
+ * GET /neurpac/c2/pentest/nodes
+ * Returns registered pen-test nodes with online status + pending command counts.
+ * Public read — consistent with other SpiderClaw C2 status endpoints.
+ * Sensitive write operations (dispatch) still require PENTEST_API_KEY.
+ */
+router.get("/neurpac/c2/pentest/nodes", (_req: Request, res: Response) => {
+  const nodes  = getNodes();
+  const status = bridgeStatus();
+  res.json({
+    ok: true,
+    bridge: status,
+    nodeCount: nodes.length,
+    nodes,
+  });
+});
+
+/**
+ * POST /neurpac/c2/pentest/dispatch
+ * SpiderClaw operator dispatches a command to a registered pen-test node.
+ * The command is queued in the pentest-pi C2 queue — the Pi polls and executes.
+ * Requires PENTEST_API_KEY — this is an operational control-plane write.
+ *
+ * Body: { nodeId, engagementId, command, params?, dispatchedBy? }
+ */
+router.post("/neurpac/c2/pentest/dispatch", requirePentestBridgeKey, (req: Request, res: Response) => {
+  const { nodeId, engagementId, command, params = {}, dispatchedBy = "spiderclaw-operator" } =
+    req.body as Partial<BridgeDispatchRequest & { params?: Record<string, unknown> }>;
+
+  if (!nodeId || !engagementId || !command) {
+    return res.status(400).json({ ok: false, error: "nodeId, engagementId and command are required" });
+  }
+
+  const result = dispatchCommand({
+    nodeId,
+    engagementId,
+    command,
+    params: params ?? {},
+    dispatchedBy,
+  });
+
+  if (!result.ok) {
+    return res.status(result.error?.includes("not registered") ? 404 : 403)
+      .json({ ok: false, error: result.error });
+  }
+
+  return res.json({
+    ok:    true,
+    cmdId:  result.cmdId,
+    taskId: result.taskId,
+    nodeId,
+    command,
+    status: "pending",
+    note:   "Command queued via SpiderClaw C2 bridge. Pi polls every 10 s and posts result to /api/pentest-pi/c2/result.",
   });
 });
 

@@ -2,11 +2,12 @@
 // FAM-SW — SpiderClaw Local Deployment Agent
 // GP-#560–#563 · PCM-CCCCXLVII–CCCCL
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { SpiderClawPaywallGate } from '@/components/SpiderClawPaywallGate';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'wouter';
-import { ChevronDown, ChevronUp, Cpu, Shield, Activity, Network, Lock, CheckCircle2, AlertTriangle, ExternalLink, Layers, GitBranch, Radio, Database, Key, Globe } from 'lucide-react';
+import { ChevronDown, ChevronUp, Cpu, Shield, Activity, Network, Lock, CheckCircle2, AlertTriangle, ExternalLink, Layers, GitBranch, Radio, Database, Key, Globe, ShieldAlert, Terminal, RefreshCw, Zap } from 'lucide-react';
+import { API_BASE } from '@/lib/api';
 import { PATENT_560, PATENT_561, PATENT_562, PATENT_563, PATENT_564, PATENT_565, PATENT_566, PATENT_567, PATENT_568, PATENT_748, PATENT_749, PATENT_1255, PATENT_1256, PATENT_1257, PATENT_1258, PATENT_1259, PATENT_1260, PATENT_1261, PATENT_1262, PATENT_1263 } from '@/lib/patent';
 import { SpiderClawWorkModal } from '@/components/SpiderClawWorkModal';
 
@@ -477,6 +478,299 @@ async function hmac(prev: string, data: string): Promise<string> {
   const key = await crypto.subtle.importKey('raw', new Uint8Array(32), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const buf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(prev + data));
   return Array.from(new Uint8Array(buf)).map(v => v.toString(16).padStart(2, '0')).join('').slice(0, 12);
+}
+
+// ── Pen Testing Nodes panel — live SpiderClaw C2 bridge feed ─────────────────
+
+interface PtFinding {
+  findingId:    string;
+  engagementId: string;
+  title:        string;
+  severity:     string;
+  sourceDevice: string;
+  cveId?:       string;
+  cweId?:       string;
+  cvssScore?:   string;
+  vgptCrTag:    string;
+  receivedAt:   string;
+}
+
+interface PtHkat {
+  deviceType:  string;
+  usbVid:      string;
+  usbPid:      string;
+  attachedAt:  string;
+  hkatCrTag:   string;
+}
+
+interface PtNode {
+  nodeId:      string;
+  platform:    string;
+  hostname?:   string;
+  ipAddress?:  string;
+  hak5Devices: string[];
+  online:      boolean;
+  pendingCmds: number;
+  lastSeen:    string;
+}
+
+const SEV_COLOR: Record<string, string> = {
+  critical: '#FF3B3B', high: '#FF8800', medium: '#FFB800',
+  low: '#22C55E', info: '#94A3B8',
+};
+
+function PentestNodesPanel() {
+  const [findings,   setFindings]   = useState<PtFinding[]>([]);
+  const [hkat,       setHkat]       = useState<PtHkat[]>([]);
+  const [nodes,      setNodes]      = useState<PtNode[]>([]);
+  const [loading,    setLoading]    = useState(false);
+  const [lastUpdate, setLastUpdate] = useState<string | null>(null);
+  const [bridgeUp,   setBridgeUp]   = useState<boolean | null>(null);
+
+  // Dispatch form
+  const [selNode,  setSelNode]   = useState('');
+  const [engId,    setEngId]     = useState('');
+  const [cmd,      setCmd]       = useState('status_check');
+  const [dBy,      setDBy]       = useState('spiderclaw-operator');
+  const [sending,  setSending]   = useState(false);
+  const [sendResult, setSendResult] = useState<string | null>(null);
+
+  const CMDS = ['status_check','arp_harvest','ping_host','wifi_scan','l2_harvest','hak5_status','nmap_scan','pcap_start','pcap_stop'];
+
+  const fetchAll = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [fr, nr] = await Promise.all([
+        fetch(`${API_BASE}neurpac/c2/pentest/findings?limit=30`),
+        fetch(`${API_BASE}neurpac/c2/pentest/nodes`),
+      ]);
+      if (fr.ok) {
+        const d = await fr.json() as { findings?: PtFinding[]; hkatEvents?: PtHkat[]; bridge?: { nodeGetterRegistered?: boolean } };
+        setFindings(d.findings ?? []);
+        setHkat(d.hkatEvents ?? []);
+        setBridgeUp(d.bridge?.nodeGetterRegistered ?? false);
+      }
+      if (nr.ok) {
+        const d = await nr.json() as { nodes?: PtNode[] };
+        setNodes(d.nodes ?? []);
+        if (!selNode && d.nodes?.length) setSelNode(d.nodes[0]!.nodeId);
+      }
+      setLastUpdate(new Date().toLocaleTimeString());
+    } catch { /* bridge not reachable yet — show offline state */ }
+    finally { setLoading(false); }
+  }, [selNode]);
+
+  useEffect(() => {
+    void fetchAll();
+    const id = setInterval(() => void fetchAll(), 10_000);
+    return () => clearInterval(id);
+  }, [fetchAll]);
+
+  const dispatch = async () => {
+    if (!selNode || !engId) return;
+    setSending(true); setSendResult(null);
+    // Read the PENTEST_API_KEY from localStorage — shared with PentestHub session
+    const pentestKey = localStorage.getItem('pentest_api_key') ?? '';
+    try {
+      const r = await fetch(`${API_BASE}neurpac/c2/pentest/dispatch`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(pentestKey ? { Authorization: `Bearer ${pentestKey}` } : {}),
+        },
+        body: JSON.stringify({ nodeId: selNode, engagementId: engId, command: cmd, dispatchedBy: dBy }),
+      });
+      const d = await r.json() as { ok?: boolean; cmdId?: string; error?: string };
+      setSendResult(d.ok ? `✓ Queued — ${d.cmdId ?? ''}` : `✗ ${d.error ?? 'Failed'}`);
+      void fetchAll();
+    } catch (e) {
+      setSendResult(`✗ ${e instanceof Error ? e.message : 'Network error'}`);
+    } finally { setSending(false); }
+  };
+
+  return (
+    <section className="py-12 px-6" style={{ background: 'linear-gradient(180deg, #04030a 0%, #060509 100%)' }}>
+      <div className="max-w-5xl mx-auto">
+        {/* Header */}
+        <div className="flex items-end justify-between mb-6 flex-wrap gap-3">
+          <div>
+            <div className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1.5" style={{ color: CRIMSON }}>
+              FAM-PTP · VGPT-CR + HKAT-CR Bridge
+            </div>
+            <h2 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5" style={{ color: CRIMSON }} />
+              Pen Testing Nodes — SpiderClaw C2
+            </h2>
+            <p className="text-sm text-zinc-400 mt-1">
+              Live recon findings and HAK5 attach events forwarded from all Pi nodes into the SpiderClaw C2 console
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {bridgeUp !== null && (
+              <div className="flex items-center gap-1.5 text-[10px] font-mono px-2 py-1 rounded border"
+                style={{ borderColor: bridgeUp ? '#22C55E44' : '#FF3B3B44', color: bridgeUp ? '#22C55E' : '#FF3B3B' }}>
+                <span className={`w-1.5 h-1.5 rounded-full ${bridgeUp ? 'bg-emerald-400 animate-pulse' : 'bg-red-500'}`} />
+                BRIDGE {bridgeUp ? 'ACTIVE' : 'STANDBY'}
+              </div>
+            )}
+            {lastUpdate && <span className="text-[10px] font-mono text-zinc-600">updated {lastUpdate}</span>}
+            <button onClick={() => void fetchAll()}
+              className={`p-1.5 rounded border border-zinc-800 text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 transition-colors ${loading ? 'animate-spin' : ''}`}>
+              <RefreshCw className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-5">
+
+          {/* LEFT — Node roster + dispatch */}
+          <div className="space-y-4">
+            {/* Node roster */}
+            <div className="rounded-xl border border-zinc-800/60 bg-zinc-950/60 p-4">
+              <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-zinc-500 mb-3 flex items-center gap-1.5">
+                <Radio className="w-3 h-3" /> Registered Nodes
+                <span className="ml-auto text-zinc-600">{nodes.length} total</span>
+              </div>
+              {nodes.length === 0 ? (
+                <p className="text-zinc-600 text-xs text-center py-4">
+                  No nodes yet — install the Pi agent and set PENTEST_API_KEY
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {nodes.map(n => (
+                    <div key={n.nodeId}
+                      onClick={() => setSelNode(n.nodeId)}
+                      className={`rounded-lg border p-2.5 cursor-pointer transition-all ${selNode === n.nodeId ? 'border-rose-700/50 bg-rose-950/10' : 'border-zinc-800/40 bg-zinc-900/20 hover:bg-zinc-900/40'}`}>
+                      <div className="flex items-center gap-1.5 mb-1">
+                        <Cpu className="w-3 h-3 text-rose-400 shrink-0" />
+                        <span className="text-xs font-bold text-zinc-100 truncate">{n.nodeId}</span>
+                        <span className={`ml-auto w-1.5 h-1.5 rounded-full shrink-0 ${n.online ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-600'}`} />
+                      </div>
+                      <div className="flex items-center gap-2 text-[10px] font-mono text-zinc-500">
+                        <span className="capitalize">{n.platform}</span>
+                        {n.pendingCmds > 0 && (
+                          <span className="text-amber-400 border border-amber-800/40 rounded px-1">{n.pendingCmds} pending</span>
+                        )}
+                        {n.hak5Devices.length > 0 && (
+                          <span className="text-rose-400">{n.hak5Devices.length} HAK5</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* C2 Dispatch */}
+            <div className="rounded-xl border border-violet-900/40 bg-violet-950/10 p-4">
+              <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-violet-400 mb-3 flex items-center gap-1.5">
+                <Terminal className="w-3 h-3" /> SpiderClaw Dispatch
+              </div>
+              <div className="space-y-2">
+                <input value={engId} onChange={e => setEngId(e.target.value)}
+                  placeholder="Engagement ID (e.g. ENG-001)"
+                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-violet-600" />
+                <select value={cmd} onChange={e => setCmd(e.target.value)}
+                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-200 focus:outline-none focus:border-violet-600">
+                  {CMDS.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+                <input value={dBy} onChange={e => setDBy(e.target.value)}
+                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-200 focus:outline-none focus:border-violet-600" />
+                <button onClick={() => void dispatch()}
+                  disabled={sending || !selNode || !engId}
+                  className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors">
+                  <Zap className="w-3 h-3" />
+                  {sending ? 'Sending…' : `Dispatch → ${selNode || 'select a node'}`}
+                </button>
+                {sendResult && (
+                  <div className={`text-[10px] font-mono px-2 py-1.5 rounded border ${sendResult.startsWith('✓') ? 'text-emerald-400 border-emerald-800/40 bg-emerald-950/20' : 'text-red-400 border-red-800/40 bg-red-950/20'}`}>
+                    {sendResult}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT — Findings feed + HAK5 events */}
+          <div className="lg:col-span-2 space-y-4">
+            {/* Findings feed */}
+            <div className="rounded-xl border border-zinc-800/60 bg-zinc-950/60 p-4">
+              <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-zinc-500 mb-3 flex items-center gap-1.5">
+                <ShieldAlert className="w-3 h-3" style={{ color: CRIMSON }} />
+                <span style={{ color: CRIMSON }}>VGPT-CR</span> Finding Feed
+                <span className="ml-auto text-zinc-600">{findings.length} events</span>
+              </div>
+              {findings.length === 0 ? (
+                <div className="py-8 text-center">
+                  <Database className="w-6 h-6 text-zinc-700 mx-auto mb-2" />
+                  <p className="text-zinc-600 text-xs">No findings yet</p>
+                  <p className="text-zinc-700 text-[10px] mt-1">POST /api/pentest-pi/findings/ingest on a Pi node to feed this panel</p>
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                  {findings.map(f => (
+                    <div key={f.findingId}
+                      className="rounded-lg border border-zinc-800/40 bg-zinc-900/30 p-3">
+                      <div className="flex items-start gap-2">
+                        <div className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0"
+                          style={{ backgroundColor: SEV_COLOR[f.severity] ?? '#94A3B8' }} />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-0.5">
+                            <span className="text-xs font-bold text-zinc-100 truncate">{f.title}</span>
+                            <span className="text-[9px] font-mono px-1 rounded border shrink-0"
+                              style={{ color: SEV_COLOR[f.severity] ?? '#94A3B8', borderColor: `${SEV_COLOR[f.severity] ?? '#94A3B8'}44` }}>
+                              {f.severity.toUpperCase()}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3 text-[10px] font-mono text-zinc-500">
+                            <span>{f.sourceDevice}</span>
+                            {f.cveId && <span className="text-amber-500">{f.cveId}</span>}
+                            <span className="ml-auto truncate text-zinc-700">{f.vgptCrTag.slice(0, 12)}…</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* HAK5 attach events */}
+            <div className="rounded-xl border border-zinc-800/60 bg-zinc-950/60 p-4">
+              <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-zinc-500 mb-3 flex items-center gap-1.5">
+                <Radio className="w-3 h-3 text-rose-400" />
+                <span className="text-rose-400">HKAT-CR</span> Device Attach Events
+                <span className="ml-auto text-zinc-600">{hkat.length} events</span>
+              </div>
+              {hkat.length === 0 ? (
+                <div className="py-6 text-center">
+                  <Radio className="w-5 h-5 text-zinc-700 mx-auto mb-1.5" />
+                  <p className="text-zinc-600 text-xs">No HAK5 attach events yet</p>
+                  <p className="text-zinc-700 text-[10px] mt-0.5">Plug in a HAK5 device — udev fires HKAT-CR automatically</p>
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
+                  {hkat.map((h, i) => (
+                    <div key={i} className="rounded-lg border border-rose-900/30 bg-rose-950/10 p-2.5 flex items-center gap-3">
+                      <Radio className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-bold text-zinc-100">{h.deviceType}</div>
+                        <div className="text-[10px] font-mono text-zinc-500">VID:{h.usbVid} PID:{h.usbPid}</div>
+                      </div>
+                      <div className="text-[10px] font-mono text-zinc-600 shrink-0 text-right">
+                        <div className="text-rose-400">{new Date(h.attachedAt).toLocaleTimeString()}</div>
+                        <div>{h.hkatCrTag.slice(0, 10)}…</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export default function SpiderClawPage() {
@@ -1192,6 +1486,9 @@ export default function SpiderClawPage() {
           </div>
         </div>
       </section>
+
+      {/* ── Pen Testing Nodes — Live SpiderClaw C2 Feed ─────────────────── */}
+      <PentestNodesPanel />
 
       {/* ── Footer nav ───────────────────────────────────────────────────────── */}
       <div className="px-6 pb-16">
