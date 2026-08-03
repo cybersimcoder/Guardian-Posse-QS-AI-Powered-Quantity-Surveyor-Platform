@@ -1452,24 +1452,33 @@ export default function KojieHub() {
             ))}
           </div>
 
-          {/* Setup block */}
-          <div className="rounded-xl border border-slate-700/50 bg-slate-900/30 p-5">
-            <div className="flex items-center gap-2.5 mb-3">
-              <Laptop className="w-4 h-4 text-blue-400" />
-              <span className="text-slate-200 font-bold text-sm">One-time Setup — Mac Mini M4</span>
-              <span className="ml-auto text-xs text-slate-500 font-mono">Homebrew required</span>
+          {/* Installer block */}
+          <div className="rounded-xl border border-blue-800/40 bg-blue-950/10 p-5 flex flex-col gap-4">
+            <div className="flex items-center gap-2.5">
+              <Download className="w-4 h-4 text-blue-400" />
+              <span className="text-slate-200 font-bold text-sm">One-Command Installer — Mac Mini M4</span>
+              <span className="ml-auto text-xs text-slate-500 font-mono">requires Homebrew</span>
             </div>
+            {/* Installer one-liner */}
+            <div className="rounded-lg bg-slate-950/80 border border-blue-700/30 p-3">
+              <p className="text-slate-600 text-[10px] font-mono mb-1.5"># Install WiFi defense daemon (installs tools + launchd service + CRTA receipts)</p>
+              <code className="text-xs font-mono text-blue-300 select-all break-all">
+                curl -fsSL "$&#123;API_BASE&#125;/api/kojie/pi/script?target=mac-wifi-defense" | bash
+              </code>
+              <p className="text-slate-600 text-[10px] mt-2">Where <span className="text-slate-400">API_BASE</span> is your Guardian Posse hub URL (e.g. <span className="text-slate-400">https://your-hub.replit.app/api-server</span>)</p>
+            </div>
+            {/* Manual fallback */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
-                <p className="text-slate-600 text-xs font-mono mb-1.5"># Install tools</p>
-                <code className="text-xs font-mono text-slate-300 select-all">brew install nmap masscan tcpdump wireshark aircrack-ng</code>
+                <p className="text-slate-600 text-xs font-mono mb-1.5"># Manual: install tools only</p>
+                <code className="text-xs font-mono text-slate-300 select-all">brew install nmap tcpdump node</code>
               </div>
               <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
-                <p className="text-slate-600 text-xs font-mono mb-1.5"># Allow tcpdump without sudo (one-time)</p>
-                <code className="text-xs font-mono text-slate-300 select-all">sudo chmod +x $(which tcpdump)</code>
+                <p className="text-slate-600 text-xs font-mono mb-1.5"># After install: edit known-router BSSID</p>
+                <code className="text-xs font-mono text-slate-300 select-all">nano ~/.gp/wifi-defense/known-routers.json</code>
               </div>
             </div>
-            <div className="mt-3 rounded-lg border border-amber-800/30 bg-amber-950/10 p-3">
+            <div className="rounded-lg border border-amber-800/30 bg-amber-950/10 p-3">
               <p className="text-amber-300 text-xs font-bold mb-1">⚠ macOS WiFi monitor mode note</p>
               <p className="text-slate-500 text-xs">Full 802.11 monitor mode requires a USB WiFi adapter (Alfa AWUS036ACH works on M4). Built-in en0 captures all management frames in normal mode — sufficient for AP discovery and rogue detection without a second adapter.</p>
             </div>
@@ -1581,6 +1590,68 @@ export default function KojieHub() {
                 <a href="/kojie-tools/pentest-pi" target="_blank" rel="noopener noreferrer"
                   className="text-blue-400 hover:text-blue-300 text-xs font-semibold flex items-center gap-1 flex-shrink-0">
                   Open <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Node installer downloads */}
+          <div className="rounded-xl border border-slate-700/50 bg-slate-900/30 p-5 flex flex-col gap-3">
+            <div className="flex items-center gap-2 mb-1">
+              <Download className="w-4 h-4 text-rose-400" />
+              <span className="text-slate-200 font-bold text-sm">Node Installers — Download &amp; Run</span>
+              <span className="ml-auto text-[10px] text-slate-600 font-mono">api-server/api/kojie/pi/script</span>
+            </div>
+            <p className="text-slate-600 text-xs -mt-1">
+              Each script installs the full pen testing toolkit, writes <code className="text-slate-400">/etc/gp/pentest.env</code> (or <code className="text-slate-400">~/.gp/pentest.env</code> on Mac), registers HAK5 udev rules, and sets up a systemd / launchd service that starts on boot and issues CRTA receipts.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {([
+                { target: "pentest-pi",    icon: "🥧", label: "Raspberry Pi",    note: "Pi 4/5 · Pi OS 64-bit Bookworm · systemd", color: "red" },
+                { target: "pentest-linux", icon: "🐧", label: "Linux Desktop",   note: "Ubuntu / Debian / Fedora · apt or dnf · systemd", color: "blue" },
+                { target: "pentest-mac",   icon: "🍎", label: "macOS M-series",  note: "Mac Mini M4 · Homebrew · launchd", color: "slate" },
+              ] as const).map(({ target, icon, label, note, color }) => (
+                <div key={target} className={`rounded-lg border border-${color}-800/40 bg-${color}-950/10 p-3 flex flex-col gap-2`}>
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">{icon}</span>
+                    <span className={`text-${color}-300 text-xs font-bold`}>{label}</span>
+                  </div>
+                  <p className="text-slate-600 text-[10px]">{note}</p>
+                  <div className="rounded bg-slate-950/60 border border-slate-800 p-2">
+                    <code className="text-[10px] font-mono text-slate-400 break-all select-all">
+                      {"curl -fsSL \"${API_BASE}/api/kojie/pi/script?target=" + target + "\" | sudo bash"}
+                    </code>
+                  </div>
+                  <a
+                    href={`/api-server/api/kojie/pi/script?target=${target}`}
+                    download={`gp-${target}-install.sh`}
+                    className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-${color}-900/40 border border-${color}-700/40 hover:bg-${color}-800/40 text-${color}-300 text-xs font-semibold transition-colors`}
+                  >
+                    <Download className="w-3 h-3" /> Download .sh
+                  </a>
+                </div>
+              ))}
+            </div>
+            {/* WiFi defense installer row */}
+            <div className="rounded-lg border border-blue-800/40 bg-blue-950/10 p-3 flex flex-col gap-2 mt-1">
+              <div className="flex items-center gap-2">
+                <Wifi className="w-3.5 h-3.5 text-blue-400" />
+                <span className="text-blue-300 text-xs font-bold">Mac Mini — WiFi Defense Daemon</span>
+                <span className="ml-auto text-[10px] text-slate-600 font-mono">mac-wifi-defense</span>
+              </div>
+              <p className="text-slate-600 text-[10px]">Continuous AP scan + rogue detection + PCAP + VGPT-CR findings. Runs as launchd agent. Edit <code className="text-slate-400">~/.gp/wifi-defense/known-routers.json</code> with your router BSSID after install.</p>
+              <div className="flex items-center gap-3">
+                <div className="flex-1 rounded bg-slate-950/60 border border-slate-800 p-2">
+                  <code className="text-[10px] font-mono text-slate-400 break-all select-all">
+                    {'curl -fsSL "${API_BASE}/api/kojie/pi/script?target=mac-wifi-defense" | bash'}
+                  </code>
+                </div>
+                <a
+                  href="/api-server/api/kojie/pi/script?target=mac-wifi-defense"
+                  download="gp-mac-wifi-defense-install.sh"
+                  className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-900/40 border border-blue-700/40 hover:bg-blue-800/40 text-blue-300 text-xs font-semibold transition-colors"
+                >
+                  <Download className="w-3 h-3" /> Download
                 </a>
               </div>
             </div>

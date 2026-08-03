@@ -141,7 +141,8 @@ router.get("/kojie/pi/script", (req: Request, res: Response) => {
                    "medical-device-sentinel", "biosensor-gateway",
                    "drone-c2-station", "linac-safety-monitor",
                    "mcp-doc-server", "mcp-relay-bridge",
-                   "water-scada-sentinel", "chemical-safety-monitor"];
+                   "water-scada-sentinel", "chemical-safety-monitor",
+                   "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense"];
   if (!allowed.includes(target)) {
     res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
     return;
@@ -2301,6 +2302,818 @@ SERVICE
   sudo systemctl enable gp-chemical-safety 2>/dev/null || true
 fi
 echo "  ✓ Chemical Safety Monitor installed · CHEM-SIS-CR + CHEM-LOPA-CR + CHEM-SIL-CR · IEC 61511 + OSHA PSM evidence active"
+`;
+
+    // ── Pen Testing Pi (FAM-PTP GP-#1766–#1775) ───────────────────────────────
+    } else if (target === "pentest-pi") {
+      domainScript = `#!/usr/bin/env bash
+# ================================================================
+#  Guardian Posse™ Pen Testing Pi Node Installer — FAM-PTP
+#  GP-#1766–#1775 · Raspberry Pi 4/5 · Pi OS 64-bit Bookworm
+#  Receipts: HKAT-CR · PCAP-CR · L2SR-CR · L4AS-CR · VGPT-CR
+# ================================================================
+set -euo pipefail
+GP_BASE="${gpBase}"
+NODE_ID="GP-PentestPi-$(hostname -s | head -c 12)"
+INSTALL_DIR="/opt/gp-pentest-pi"
+API_KEY="${apiKey}"
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  Guardian Posse™ Pen Testing Pi Installer — FAM-PTP"
+echo "  Node: \${NODE_ID}  Hub: \${GP_BASE}"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+# ── Node.js ───────────────────────────────────────────────────────────────────
+command -v node >/dev/null 2>&1 || {
+  curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash - >/dev/null 2>&1
+  sudo apt-get install -y -q nodejs
+}
+echo "  ✓ Node.js \$(node --version)"
+
+# ── Security toolkit ──────────────────────────────────────────────────────────
+sudo apt-get update -qq
+sudo apt-get install -y -q tcpdump nmap masscan arp-scan tshark net-tools iproute2 2>/dev/null || \
+  sudo apt-get install -y -q tcpdump nmap arp-scan tshark net-tools iproute2
+sudo mkdir -p /var/gp/pcap
+echo "  ✓ Toolkit: tcpdump nmap masscan arp-scan tshark"
+
+# ── HAK5 udev rules (6-device auto-attach receipt) ───────────────────────────
+sudo tee /etc/udev/rules.d/99-gp-hak5.rules >/dev/null <<'UDEV'
+SUBSYSTEM=="usb", ATTR{idVendor}=="7331", ATTR{idProduct}=="0001", RUN+="/bin/sh -c 'echo WiFiPineapple >> /tmp/gp-hak5-attach.log'"
+SUBSYSTEM=="usb", ATTR{idVendor}=="0f00", ATTR{idProduct}=="0232", RUN+="/bin/sh -c 'echo BashBunny >> /tmp/gp-hak5-attach.log'"
+SUBSYSTEM=="usb", ATTR{idVendor}=="03eb", ATTR{idProduct}=="2401", RUN+="/bin/sh -c 'echo RubberDucky >> /tmp/gp-hak5-attach.log'"
+SUBSYSTEM=="usb", ATTR{idVendor}=="0a5c", ATTR{idProduct}=="7523", RUN+="/bin/sh -c 'echo SharkJack >> /tmp/gp-hak5-attach.log'"
+SUBSYSTEM=="usb", ATTR{idVendor}=="0a5c", ATTR{idProduct}=="7524", RUN+="/bin/sh -c 'echo PacketSquirrel >> /tmp/gp-hak5-attach.log'"
+SUBSYSTEM=="usb", ATTR{idVendor}=="0a5c", ATTR{idProduct}=="7521", RUN+="/bin/sh -c 'echo LanTurtle >> /tmp/gp-hak5-attach.log'"
+UDEV
+sudo udevadm control --reload-rules 2>/dev/null || true
+echo "  ✓ HAK5 udev rules registered (6 devices)"
+
+# ── Environment config ────────────────────────────────────────────────────────
+sudo mkdir -p /etc/gp
+sudo tee /etc/gp/pentest.env >/dev/null <<ENV
+GP_BASE=\${GP_BASE}
+NODE_ID=\${NODE_ID}
+PENTEST_API_KEY=\${API_KEY}
+IFACE=eth0
+PCAP_DIR=/var/gp/pcap
+POLL_MS=30000
+ENV
+sudo chmod 600 /etc/gp/pentest.env
+echo "  ✓ /etc/gp/pentest.env written"
+
+# ── Agent ─────────────────────────────────────────────────────────────────────
+sudo mkdir -p "\${INSTALL_DIR}" && sudo chown "\${USER}:\${USER}" "\${INSTALL_DIR}" 2>/dev/null || true
+cat > "\${INSTALL_DIR}/agent.js" <<'AGENT'
+"use strict";
+import crypto from "node:crypto";
+import fs     from "node:fs";
+import { execSync } from "node:child_process";
+
+const GP_BASE  = process.env.GP_BASE         || "http://localhost:8080";
+const NODE_ID  = process.env.NODE_ID         || "GP-PentestPi";
+const API_KEY  = process.env.PENTEST_API_KEY || "";
+const PLATFORM = "pi";
+const IFACE    = process.env.IFACE           || "eth0";
+const PCAP_DIR = process.env.PCAP_DIR        || "/var/gp/pcap";
+const POLL_MS  = parseInt(process.env.POLL_MS || "30000", 10);
+const C2_MS    = 10_000;
+const HAK5_LOG = "/tmp/gp-hak5-attach.log";
+const QUEUE    = "/opt/gp-pentest-pi/offline-queue.json";
+const ENG_ROOT = "/var/gp/engagements";
+
+let prevCrta = "GENESIS", hak5Line = 0, currentEid = null;
+function crta(...p) { return crypto.createHash("sha256").update(p.join(":")).digest("hex"); }
+function loadQ()    { try { return JSON.parse(fs.readFileSync(QUEUE,"utf8")); } catch { return []; } }
+function saveQ(q)   { try { fs.writeFileSync(QUEUE, JSON.stringify(q.slice(-500))); } catch {} }
+
+const AUTH = { "Content-Type":"application/json", ...(API_KEY ? { Authorization:\`Bearer \${API_KEY}\` } : {}) };
+
+async function apiPost(path, body) {
+  try {
+    const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, {
+      method:"POST", headers:AUTH, body:JSON.stringify(body), signal:AbortSignal.timeout(12_000),
+    });
+    return r.json().catch(() => ({}));
+  } catch { return null; }
+}
+async function apiGet(path) {
+  try {
+    const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, { headers:AUTH, signal:AbortSignal.timeout(12_000) });
+    return r.json().catch(() => ({}));
+  } catch { return null; }
+}
+async function emit(type, payload) {
+  const ts = new Date().toISOString(), h = crta(prevCrta, type, JSON.stringify(payload), ts);
+  prevCrta = h;
+  const receipt = { nodeId:NODE_ID, type, payload:{ ...payload, receiptHash:h, ts } };
+  const q = loadQ(); q.push(receipt); saveQ(q);
+  const ok = await apiPost("/api/pi-telemetry/ingest", receipt);
+  if (ok?.ok) saveQ(loadQ().filter(r => r.payload?.receiptHash !== h));
+  console.log(\`[PTP] \${type} | \${h.slice(0,8)}… | \${JSON.stringify(payload).slice(0,60)}\`);
+}
+
+function getHak5Devices() {
+  try { return [...new Set(fs.readFileSync(HAK5_LOG,"utf8").trim().split("\\n").map(l=>l.trim()).filter(Boolean))]; }
+  catch { return []; }
+}
+function checkHak5() {
+  try {
+    const lines = fs.readFileSync(HAK5_LOG,"utf8").trim().split("\\n").filter(Boolean);
+    lines.slice(hak5Line).forEach(d => {
+      void emit("hkat_attach",{device:d.trim(),iface:IFACE,source:"udev"});
+      void apiPost("/api/pentest-pi/hkat",{deviceType:d.trim(),usbVid:"0000",usbPid:"0000",engagementId:currentEid||undefined});
+    });
+    hak5Line = lines.length;
+  } catch {}
+}
+
+function createEngagementFolder(eid) {
+  const base = \`\${ENG_ROOT}/\${eid}\`;
+  for (const sub of ["pcap","scans","findings","hak5","receipts"]) fs.mkdirSync(\`\${base}/\${sub}\`,{recursive:true});
+  fs.writeFileSync(\`\${base}/meta.json\`, JSON.stringify({engagementId:eid,nodeId:NODE_ID,platform:PLATFORM,createdAt:new Date().toISOString()},null,2));
+  currentEid = eid;
+  console.log(\`[PTP] Engagement folder: \${base}\`);
+  return base;
+}
+
+async function l2Harvest() {
+  try {
+    const arp = execSync("arp -a 2>/dev/null || ip neigh 2>/dev/null",{encoding:"utf8",timeout:6000});
+    const hosts = arp.trim().split("\\n").map(l=>{const m=l.match(/(\\d+\\.\\d+\\.\\d+\\.\\d+)/);return m?.[1]??null;}).filter(Boolean);
+    await emit("l2_harvest",{hostCount:hosts.length,iface:IFACE,sampleHosts:hosts.slice(0,10)});
+    return { ok:true, hostCount:hosts.length, hosts:hosts.slice(0,30) };
+  } catch(e) { await emit("l2_harvest",{error:String(e),iface:IFACE}); return {ok:false,error:String(e)}; }
+}
+async function pcapSnapshot() {
+  fs.mkdirSync(PCAP_DIR,{recursive:true});
+  const ts=new Date().toISOString().replace(/[:.]/g,"-"), file=\`\${PCAP_DIR}/ptp-\${ts}.pcap\`;
+  try {
+    execSync(\`timeout 15 tcpdump -i \${IFACE} -w \${file} 2>/dev/null; true\`,{timeout:20_000});
+    const size=fs.existsSync(file)?fs.statSync(file).size:0;
+    const hash=size>0?crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"):"empty";
+    await emit("pcap_snapshot",{file,sizeBytes:size,sha256:hash,iface:IFACE,durationSecs:15});
+    return {ok:true,file,sizeBytes:size,sha256:hash};
+  } catch(e){ await emit("pcap_snapshot",{error:String(e),iface:IFACE}); return {ok:false,error:String(e)}; }
+}
+
+async function executeCmd(cmd) {
+  const { cmdId, command, params = {} } = cmd;
+  console.log(\`[C2] \${command} (\${cmdId})\`);
+  await apiPost("/api/pentest-pi/c2/result",{cmdId,nodeId:NODE_ID,status:"executing"});
+  let result = "";
+  try {
+    const clean = s => String(s).replace(/[^0-9.a-zA-Z_\\/,\\- ]/g,"").slice(0,256);
+    switch(command) {
+      case "nmap_scan": {
+        const t=clean(params.target||"192.168.1.0/24"), p=String(params.ports||"22,80,443").replace(/[^0-9,\\-TU]/g,"");
+        result = execSync(\`nmap -sT -p \${p} --open -T3 \${t} 2>&1\`,{encoding:"utf8",timeout:90_000});
+        break;
+      }
+      case "arp_harvest": case "l2_harvest":
+        result = (await l2Harvest()).hosts?.join("\\n") || execSync("arp -a 2>/dev/null",{encoding:"utf8",timeout:5000});
+        break;
+      case "ping_host": {
+        const h=clean(params.host||"192.168.1.1");
+        result = execSync(\`ping -c 4 -W 2 \${h} 2>&1\`,{encoding:"utf8",timeout:15_000});
+        break;
+      }
+      case "port_check": {
+        const h=clean(params.host||"192.168.1.1"), p=String(params.ports||"22,80,443").replace(/[^0-9,\\-]/g,"");
+        result = execSync(\`nmap -Pn -p \${p} \${h} 2>&1\`,{encoding:"utf8",timeout:30_000});
+        break;
+      }
+      case "wifi_scan": {
+        const iface=String(params.iface||"wlan0").replace(/[^a-zA-Z0-9_]/g,"");
+        result = execSync(\`iwlist \${iface} scan 2>&1 | grep -E '(ESSID|Channel|Signal|Address)' | head -80\`,{encoding:"utf8",timeout:20_000});
+        break;
+      }
+      case "pineapple_scan":
+        result = execSync("iwlist wlan1 scan 2>&1 | grep -E '(ESSID|Channel|Signal|Address)' | head -80",{encoding:"utf8",timeout:20_000});
+        break;
+      case "hak5_status":
+        result = getHak5Devices().join("\\n") || "No HAK5 devices attached yet. Plug in — udev auto-registers.";
+        break;
+      case "pcap_start":
+        result = JSON.stringify(await pcapSnapshot());
+        break;
+      case "pcap_stop":
+        result = "Rolling PCAP watcher handles captures automatically (see /var/gp/pcap/).";
+        break;
+      case "sharkjack_capture": {
+        const iface=String(params.iface||IFACE).replace(/[^a-zA-Z0-9_]/g,""), dur=Math.min(parseInt(String(params.durationSecs||"30"),10),120);
+        const file=\`\${PCAP_DIR}/sharkjack-\${Date.now()}.pcap\`;
+        execSync(\`timeout \${dur} tcpdump -i \${iface} -w \${file} 2>/dev/null; true\`,{timeout:(dur+5)*1000});
+        result = \`SharkJack capture: \${file} (\${fs.existsSync(file)?fs.statSync(file).size:0} bytes)\`;
+        break;
+      }
+      case "bunny_run":
+        result = \`BashBunny payload '\${String(params.payloadId||"").replace(/[^a-zA-Z0-9_\\-]/g,"")}' acknowledged — execute on device.\`;
+        break;
+      case "create_engagement": {
+        const eid=String(params.engagementId||\`ENG-\${Date.now()}\`).replace(/[^a-zA-Z0-9_\\-]/g,"");
+        result = \`Folder: \${createEngagementFolder(eid)}\\n  pcap/ scans/ findings/ hak5/ receipts/\`;
+        break;
+      }
+      case "ls_engagement": {
+        const eid=String(params.engagementId||currentEid||"").replace(/[^a-zA-Z0-9_\\-]/g,"");
+        result = eid ? execSync(\`find \${ENG_ROOT}/\${eid} -type f 2>/dev/null | head -50\`,{encoding:"utf8",timeout:5000}) : "No active engagement.";
+        break;
+      }
+      case "status_check":
+        result = JSON.stringify({nodeId:NODE_ID,platform:PLATFORM,iface:IFACE,uptime:process.uptime(),hak5Devices:getHak5Devices(),currentEid,agentVersion:"1.1"},null,2);
+        break;
+      default:
+        result = \`Ack: '\${command}' received, no local executor — PTSC2-CR issued.\`;
+    }
+    if (currentEid && result) {
+      try { fs.writeFileSync(\`\${ENG_ROOT}/\${currentEid}/findings/c2-\${cmdId}-\${command}.txt\`, result); } catch {}
+    }
+    await apiPost("/api/pentest-pi/c2/result",{cmdId,nodeId:NODE_ID,status:"done",result:result.slice(0,50000)});
+    console.log(\`[C2] ✓ \${command} done (\${result.length} chars)\`);
+  } catch(e) {
+    const err = \`ERROR: \${String(e)}\`;
+    await apiPost("/api/pentest-pi/c2/result",{cmdId,nodeId:NODE_ID,status:"error",result:err});
+    console.log(\`[C2] ✗ \${command}: \${String(e).slice(0,100)}\`);
+  }
+}
+
+async function pollC2() {
+  const data = await apiGet(\`/api/pentest-pi/c2/poll?nodeId=\${encodeURIComponent(NODE_ID)}\`);
+  if (data?.commands?.length) {
+    console.log(\`[C2] \${data.commands.length} command(s) from hub\`);
+    for (const cmd of data.commands) await executeCmd(cmd);
+  }
+}
+async function checkin() {
+  const data = await apiPost("/api/pentest-pi/node/checkin",{
+    nodeId:NODE_ID, platform:PLATFORM,
+    hostname:execSync("hostname -s 2>/dev/null||hostname",{encoding:"utf8",timeout:2000}).trim(),
+    iface:IFACE, hak5Devices:getHak5Devices(), engagementId:currentEid||undefined, agentVersion:"1.1",
+  });
+  if (data?.pendingCommands > 0) { console.log(\`[PTP] \${data.pendingCommands} pending C2 cmd(s)\`); await pollC2(); }
+}
+
+console.log(\`[PTP] Guardian Posse™ Pen Testing Pi Agent v1.1 · \${NODE_ID} · Hub: \${GP_BASE}\`);
+console.log(\`[PTP] C2 poll: \${C2_MS}ms · Telemetry: \${POLL_MS}ms\`);
+void checkin(); void l2Harvest();
+setInterval(()=>{ void checkHak5(); void l2Harvest(); }, POLL_MS);
+setInterval(()=>void pcapSnapshot(), 5*60_000);
+setInterval(()=>void pollC2(), C2_MS);
+setInterval(()=>void checkin(), 30_000);
+AGENT
+
+# ── Systemd service ───────────────────────────────────────────────────────────
+if command -v systemctl >/dev/null 2>&1; then
+  sudo tee /etc/systemd/system/gp-pentest-pi.service >/dev/null <<SERVICE
+[Unit]
+Description=Guardian Posse Pen Testing Pi Agent (FAM-PTP)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=\${USER}
+WorkingDirectory=\${INSTALL_DIR}
+EnvironmentFile=/etc/gp/pentest.env
+ExecStart=/usr/bin/node \${INSTALL_DIR}/agent.js
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+[Install]
+WantedBy=multi-user.target
+SERVICE
+  sudo systemctl daemon-reload
+  sudo systemctl enable gp-pentest-pi 2>/dev/null || true
+fi
+
+# ── ARCS self-certification ───────────────────────────────────────────────────
+GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
+if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+  bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "pentest-pi" --threshold 70 2>&1 | tail -4 || true
+fi
+rm -f "$GP_ARC_TMP"
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  ✓ Pen Testing Pi ready — Node: \${NODE_ID}"
+echo "  1. Edit /etc/gp/pentest.env — confirm GP_BASE + PENTEST_API_KEY"
+echo "  2. sudo systemctl start gp-pentest-pi"
+echo "  3. Logs: journalctl -u gp-pentest-pi -f"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+`;
+
+    // ── Pen Testing Linux Desktop (FAM-PTP) ───────────────────────────────────
+    } else if (target === "pentest-linux") {
+      domainScript = `#!/usr/bin/env bash
+# ================================================================
+#  Guardian Posse™ Pen Testing Linux Desktop Node — FAM-PTP
+#  GP-#1766–#1775 · Ubuntu 22.04+ / Debian Bookworm / Fedora 39+
+#  Receipts: HKAT-CR · PCAP-CR · L2SR-CR · L4AS-CR · VGPT-CR
+# ================================================================
+set -euo pipefail
+GP_BASE="${gpBase}"
+NODE_ID="GP-PentestLinux-$(hostname -s | head -c 12)"
+INSTALL_DIR="/opt/gp-pentest-linux"
+API_KEY="${apiKey}"
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  Guardian Posse™ Pen Testing Linux Node Installer"
+echo "  Node: \${NODE_ID}  Hub: \${GP_BASE}"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+# ── Node.js ───────────────────────────────────────────────────────────────────
+command -v node >/dev/null 2>&1 || {
+  if command -v apt-get >/dev/null 2>&1; then
+    curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash - >/dev/null 2>&1
+    sudo apt-get install -y -q nodejs
+  elif command -v dnf >/dev/null 2>&1; then
+    curl -fsSL https://rpm.nodesource.com/setup_lts.x | sudo bash - >/dev/null 2>&1
+    sudo dnf install -y nodejs
+  fi
+}
+echo "  ✓ Node.js \$(node --version)"
+
+# ── Security toolkit ──────────────────────────────────────────────────────────
+if command -v apt-get >/dev/null 2>&1; then
+  sudo apt-get update -qq
+  sudo apt-get install -y -q tcpdump nmap masscan arp-scan tshark net-tools iproute2 libpcap-dev 2>/dev/null || \
+    sudo apt-get install -y -q tcpdump nmap arp-scan tshark net-tools iproute2
+elif command -v dnf >/dev/null 2>&1; then
+  sudo dnf install -y -q tcpdump nmap arp-scan wireshark-cli net-tools iproute libpcap-devel 2>/dev/null || \
+    sudo dnf install -y -q tcpdump nmap arp-scan net-tools iproute
+fi
+sudo mkdir -p /var/gp/pcap
+echo "  ✓ Toolkit: tcpdump nmap masscan arp-scan tshark (apt/dnf detected)"
+
+# ── HAK5 udev rules ───────────────────────────────────────────────────────────
+sudo tee /etc/udev/rules.d/99-gp-hak5.rules >/dev/null <<'UDEV'
+SUBSYSTEM=="usb", ATTR{idVendor}=="7331", ATTR{idProduct}=="0001", RUN+="/bin/sh -c 'echo WiFiPineapple >> /tmp/gp-hak5-attach.log'"
+SUBSYSTEM=="usb", ATTR{idVendor}=="0f00", ATTR{idProduct}=="0232", RUN+="/bin/sh -c 'echo BashBunny >> /tmp/gp-hak5-attach.log'"
+SUBSYSTEM=="usb", ATTR{idVendor}=="03eb", ATTR{idProduct}=="2401", RUN+="/bin/sh -c 'echo RubberDucky >> /tmp/gp-hak5-attach.log'"
+SUBSYSTEM=="usb", ATTR{idVendor}=="0a5c", ATTR{idProduct}=="7523", RUN+="/bin/sh -c 'echo SharkJack >> /tmp/gp-hak5-attach.log'"
+SUBSYSTEM=="usb", ATTR{idVendor}=="0a5c", ATTR{idProduct}=="7524", RUN+="/bin/sh -c 'echo PacketSquirrel >> /tmp/gp-hak5-attach.log'"
+SUBSYSTEM=="usb", ATTR{idVendor}=="0a5c", ATTR{idProduct}=="7521", RUN+="/bin/sh -c 'echo LanTurtle >> /tmp/gp-hak5-attach.log'"
+UDEV
+sudo udevadm control --reload-rules 2>/dev/null || true
+echo "  ✓ HAK5 udev rules registered (6 devices)"
+
+# ── Environment config ────────────────────────────────────────────────────────
+sudo mkdir -p /etc/gp
+sudo tee /etc/gp/pentest.env >/dev/null <<ENV
+GP_BASE=\${GP_BASE}
+NODE_ID=\${NODE_ID}
+PENTEST_API_KEY=\${API_KEY}
+IFACE=eth0
+PCAP_DIR=/var/gp/pcap
+POLL_MS=30000
+ENV
+sudo chmod 600 /etc/gp/pentest.env
+
+# ── Agent ─────────────────────────────────────────────────────────────────────
+sudo mkdir -p "\${INSTALL_DIR}" && sudo chown "\${USER}:\${USER}" "\${INSTALL_DIR}" 2>/dev/null || true
+cat > "\${INSTALL_DIR}/agent.js" <<'AGENT'
+"use strict";
+import crypto from "node:crypto";
+import fs     from "node:fs";
+import { execSync } from "node:child_process";
+
+const GP_BASE  = process.env.GP_BASE         || "http://localhost:8080";
+const NODE_ID  = process.env.NODE_ID         || "GP-PentestLinux";
+const API_KEY  = process.env.PENTEST_API_KEY || "";
+const IFACE    = process.env.IFACE           || "eth0";
+const PCAP_DIR = process.env.PCAP_DIR        || "/var/gp/pcap";
+const POLL_MS  = parseInt(process.env.POLL_MS || "30000", 10);
+const HAK5_LOG = "/tmp/gp-hak5-attach.log";
+const QUEUE    = "/opt/gp-pentest-linux/offline-queue.json";
+
+let prevCrta = "GENESIS", hak5Line = 0;
+function crta(...p) { return crypto.createHash("sha256").update(p.join(":")).digest("hex"); }
+function loadQ()    { try { return JSON.parse(fs.readFileSync(QUEUE,"utf8")); } catch { return []; } }
+function saveQ(q)   { try { fs.writeFileSync(QUEUE, JSON.stringify(q.slice(-500))); } catch {} }
+
+async function post(path, body) {
+  try {
+    const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, {
+      method:"POST", headers:{"Content-Type":"application/json",...(API_KEY?{Authorization:\`Bearer \${API_KEY}\`}:{})},
+      body: JSON.stringify(body), signal: AbortSignal.timeout(10_000),
+    });
+    return r.json().catch(() => ({}));
+  } catch { return null; }
+}
+async function emit(type, payload) {
+  const ts = new Date().toISOString(), h = crta(prevCrta, type, JSON.stringify(payload), ts);
+  prevCrta = h;
+  const receipt = { nodeId: NODE_ID, type, payload: { ...payload, receiptHash: h, ts } };
+  const q = loadQ(); q.push(receipt); saveQ(q);
+  const ok = await post("/api/pi-telemetry/ingest", receipt);
+  if (ok?.ok) saveQ(loadQ().filter(r => r.payload?.receiptHash !== h));
+  console.log(\`[PTP-Linux] \${type} | \${h.slice(0,8)}… | \${JSON.stringify(payload).slice(0,60)}\`);
+}
+function checkHak5() {
+  try {
+    const lines = fs.readFileSync(HAK5_LOG,"utf8").trim().split("\\n").filter(Boolean);
+    lines.slice(hak5Line).forEach(d => emit("hkat_attach",{device:d.trim(),iface:IFACE,source:"udev"}));
+    hak5Line = lines.length;
+  } catch {}
+}
+async function l2Harvest() {
+  try {
+    const arp = execSync("arp -a 2>/dev/null || ip neigh 2>/dev/null",{encoding:"utf8",timeout:5000});
+    const hosts = arp.trim().split("\\n").map(l=>{const m=l.match(/(\\d+\\.\\d+\\.\\d+\\.\\d+)/);return m?.[1]??null;}).filter(Boolean);
+    await emit("l2_harvest",{hostCount:hosts.length,iface:IFACE,sampleHosts:hosts.slice(0,5)});
+  } catch(e){await emit("l2_harvest",{error:String(e),iface:IFACE});}
+}
+async function pcapSnapshot() {
+  fs.mkdirSync(PCAP_DIR,{recursive:true});
+  const ts=new Date().toISOString().replace(/[:.]/g,"-"), file=\`\${PCAP_DIR}/ptp-linux-\${ts}.pcap\`;
+  try {
+    execSync(\`timeout 15 tcpdump -i \${IFACE} -w \${file} 2>/dev/null; true\`,{timeout:20_000});
+    const size=fs.existsSync(file)?fs.statSync(file).size:0;
+    const hash=size>0?crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"):"empty";
+    await emit("pcap_snapshot",{file,sizeBytes:size,sha256:hash,iface:IFACE,durationSecs:15});
+  } catch(e){await emit("pcap_snapshot",{error:String(e),iface:IFACE});}
+}
+console.log(\`[PTP-Linux] Guardian Posse™ Pen Testing Linux Node · \${NODE_ID}\`);
+l2Harvest();
+setInterval(()=>{checkHak5();l2Harvest();},POLL_MS);
+setInterval(pcapSnapshot,5*60_000);
+AGENT
+
+# ── Systemd service ───────────────────────────────────────────────────────────
+if command -v systemctl >/dev/null 2>&1; then
+  sudo tee /etc/systemd/system/gp-pentest-linux.service >/dev/null <<SERVICE
+[Unit]
+Description=Guardian Posse Pen Testing Linux Node (FAM-PTP)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=\${USER}
+WorkingDirectory=\${INSTALL_DIR}
+EnvironmentFile=/etc/gp/pentest.env
+ExecStart=/usr/bin/node \${INSTALL_DIR}/agent.js
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+[Install]
+WantedBy=multi-user.target
+SERVICE
+  sudo systemctl daemon-reload
+  sudo systemctl enable gp-pentest-linux 2>/dev/null || true
+fi
+
+echo "  ✓ Pen Testing Linux Node ready — \${NODE_ID}"
+echo "  Edit /etc/gp/pentest.env · sudo systemctl start gp-pentest-linux"
+`;
+
+    // ── Pen Testing Mac Mini (FAM-PTP) ────────────────────────────────────────
+    } else if (target === "pentest-mac") {
+      domainScript = `#!/usr/bin/env bash
+# ================================================================
+#  Guardian Posse™ Pen Testing Mac Mini Node — FAM-PTP
+#  GP-#1766–#1775 · macOS M-series · Homebrew required
+#  Run as regular user (not root). Receipts via CRTA chain.
+# ================================================================
+set -euo pipefail
+GP_BASE="${gpBase}"
+NODE_ID="GP-PentestMac-$(hostname -s | head -c 12)"
+INSTALL_DIR="\$HOME/.gp/pentest-mac"
+API_KEY="${apiKey}"
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  Guardian Posse™ Pen Testing Mac Mini Installer"
+echo "  Node: \${NODE_ID}  Hub: \${GP_BASE}"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+command -v brew >/dev/null 2>&1 || { echo "  ✗ Homebrew required: https://brew.sh"; exit 1; }
+echo "  ✓ Homebrew \$(brew --version | head -1)"
+
+# ── Toolkit ───────────────────────────────────────────────────────────────────
+for pkg in nmap tcpdump tshark; do
+  brew list "\$pkg" >/dev/null 2>&1 || brew install "\$pkg" 2>/dev/null || true
+done
+brew install masscan 2>/dev/null || true
+echo "  ✓ Toolkit: nmap tcpdump tshark masscan"
+
+# ── Config ────────────────────────────────────────────────────────────────────
+mkdir -p "\${INSTALL_DIR}" "\$HOME/.gp/pcap"
+tee "\${INSTALL_DIR}/pentest.env" >/dev/null <<ENV
+GP_BASE=\${GP_BASE}
+NODE_ID=\${NODE_ID}
+PENTEST_API_KEY=\${API_KEY}
+IFACE=en0
+PCAP_DIR=\$HOME/.gp/pcap
+POLL_MS=30000
+ENV
+chmod 600 "\${INSTALL_DIR}/pentest.env"
+
+# ── Agent ─────────────────────────────────────────────────────────────────────
+cat > "\${INSTALL_DIR}/agent.js" <<'AGENT'
+"use strict";
+import crypto from "node:crypto";
+import fs     from "node:fs";
+import { execSync } from "node:child_process";
+
+const GP_BASE  = process.env.GP_BASE         || "http://localhost:8080";
+const NODE_ID  = process.env.NODE_ID         || "GP-PentestMac";
+const API_KEY  = process.env.PENTEST_API_KEY || "";
+const IFACE    = process.env.IFACE           || "en0";
+const PCAP_DIR = process.env.PCAP_DIR        || (process.env.HOME + "/.gp/pcap");
+const POLL_MS  = parseInt(process.env.POLL_MS || "30000", 10);
+const QUEUE    = process.env.HOME + "/.gp/pentest-mac/offline-queue.json";
+const HAK5_VIDS = ["7331","0f00","03eb","0a5c"];
+
+let prevCrta = "GENESIS";
+function crta(...p) { return crypto.createHash("sha256").update(p.join(":")).digest("hex"); }
+function loadQ()    { try { return JSON.parse(fs.readFileSync(QUEUE,"utf8")); } catch { return []; } }
+function saveQ(q)   { try { fs.writeFileSync(QUEUE, JSON.stringify(q.slice(-500))); } catch {} }
+
+async function post(path, body) {
+  try {
+    const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, {
+      method:"POST", headers:{"Content-Type":"application/json",...(API_KEY?{Authorization:\`Bearer \${API_KEY}\`}:{})},
+      body: JSON.stringify(body), signal: AbortSignal.timeout(10_000),
+    });
+    return r.json().catch(() => ({}));
+  } catch { return null; }
+}
+async function emit(type, payload) {
+  const ts = new Date().toISOString(), h = crta(prevCrta, type, JSON.stringify(payload), ts);
+  prevCrta = h;
+  const receipt = { nodeId: NODE_ID, type, payload: { ...payload, receiptHash: h, ts } };
+  const q = loadQ(); q.push(receipt); saveQ(q);
+  const ok = await post("/api/pi-telemetry/ingest", receipt);
+  if (ok?.ok) saveQ(loadQ().filter(r => r.payload?.receiptHash !== h));
+  console.log(\`[PTP-Mac] \${type} | \${h.slice(0,8)}… | \${JSON.stringify(payload).slice(0,60)}\`);
+}
+async function checkHak5Mac() {
+  try {
+    const out = execSync("ioreg -r -c IOUSBHostDevice -l 2>/dev/null | grep -E 'idVendor|USB Product'", {encoding:"utf8",timeout:5000});
+    for (const l of out.split("\\n")) {
+      const name = l.match(/"USB Product Name"\s*=\s*"([^"]+)"/)?.[1];
+      const vid  = l.match(/idVendor[^=]*=\s*(\d+)/)?.[1];
+      if (name && vid && HAK5_VIDS.some(v => parseInt(vid).toString(16).includes(v)))
+        await emit("hkat_attach",{device:name,iface:IFACE,source:"ioreg",platform:"macos"});
+    }
+  } catch {}
+}
+async function l2Harvest() {
+  try {
+    const arp = execSync("arp -a 2>/dev/null",{encoding:"utf8",timeout:5000});
+    const hosts = arp.trim().split("\\n").map(l=>{const m=l.match(/(\\d+\\.\\d+\\.\\d+\\.\\d+)/);return m?.[1]??null;}).filter(Boolean);
+    await emit("l2_harvest",{hostCount:hosts.length,iface:IFACE,sampleHosts:hosts.slice(0,5),platform:"macos"});
+  } catch(e){await emit("l2_harvest",{error:String(e),iface:IFACE});}
+}
+async function pcapSnapshot() {
+  fs.mkdirSync(PCAP_DIR,{recursive:true});
+  const ts=new Date().toISOString().replace(/[:.]/g,"-"), file=\`\${PCAP_DIR}/ptp-mac-\${ts}.pcap\`;
+  try {
+    execSync(\`timeout 15 sudo tcpdump -i \${IFACE} -w \${file} 2>/dev/null; true\`,{timeout:20_000});
+    const size=fs.existsSync(file)?fs.statSync(file).size:0;
+    const hash=size>0?crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"):"empty";
+    await emit("pcap_snapshot",{file,sizeBytes:size,sha256:hash,iface:IFACE,durationSecs:15,platform:"macos"});
+  } catch(e){await emit("pcap_snapshot",{error:String(e),iface:IFACE});}
+}
+console.log(\`[PTP-Mac] Guardian Posse™ Pen Testing Mac Agent · \${NODE_ID}\`);
+l2Harvest(); checkHak5Mac();
+setInterval(()=>{l2Harvest();checkHak5Mac();},POLL_MS);
+setInterval(pcapSnapshot,5*60_000);
+AGENT
+
+# ── Launchd plist ─────────────────────────────────────────────────────────────
+NODE_BIN=$(command -v node || echo /usr/local/bin/node)
+PLIST="\$HOME/Library/LaunchAgents/com.guardianposse.pentest-mac.plist"
+cat > "\$PLIST" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.guardianposse.pentest-mac</string>
+  <key>ProgramArguments</key><array>
+    <string>\${NODE_BIN}</string><string>\${INSTALL_DIR}/agent.js</string>
+  </array>
+  <key>EnvironmentVariables</key><dict>
+    <key>GP_BASE</key><string>\${GP_BASE}</string>
+    <key>NODE_ID</key><string>\${NODE_ID}</string>
+    <key>PENTEST_API_KEY</key><string>\${API_KEY}</string>
+    <key>IFACE</key><string>en0</string>
+    <key>PCAP_DIR</key><string>\$HOME/.gp/pcap</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/tmp/gp-pentest-mac.log</string>
+  <key>StandardErrorPath</key><string>/tmp/gp-pentest-mac.err</string>
+</dict></plist>
+PLIST
+launchctl load "\$PLIST" 2>/dev/null || true
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  ✓ Pen Testing Mac Mini ready — \${NODE_ID}"
+echo "  Config: \${INSTALL_DIR}/pentest.env"
+echo "  Logs:   /tmp/gp-pentest-mac.log"
+echo "  Start:  launchctl start com.guardianposse.pentest-mac"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+`;
+
+    // ── Mac Mini WiFi Defense Daemon ──────────────────────────────────────────
+    } else if (target === "mac-wifi-defense") {
+      domainScript = `#!/usr/bin/env bash
+# ================================================================
+#  Guardian Posse™ Mac Mini WiFi Network Defense Daemon
+#  macOS M-series · No injection · No RF emission · Passive only
+#  Receipts: WIFI-SCAN-CR · WIFI-ROGUE-CR · WIFI-DEV-CR · VGPT-CR
+# ================================================================
+set -euo pipefail
+GP_BASE="${gpBase}"
+NODE_ID="GP-WiFiDefense-$(hostname -s | head -c 12)"
+INSTALL_DIR="\$HOME/.gp/wifi-defense"
+API_KEY="${apiKey}"
+AIRPORT="/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport"
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  Guardian Posse™ Mac Mini WiFi Defense Installer"
+echo "  Node: \${NODE_ID}  Hub: \${GP_BASE}"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+command -v brew >/dev/null 2>&1 || { echo "  ✗ Homebrew required: https://brew.sh"; exit 1; }
+for pkg in nmap tcpdump node; do
+  brew list "\$pkg" >/dev/null 2>&1 || brew install "\$pkg" 2>/dev/null || true
+done
+echo "  ✓ Toolkit: nmap tcpdump airport (built-in)"
+
+# ── Config dir + known-routers ────────────────────────────────────────────────
+mkdir -p "\${INSTALL_DIR}" "\$HOME/.gp/pcap/wifi"
+if [ ! -f "\${INSTALL_DIR}/known-routers.json" ]; then
+  cat > "\${INSTALL_DIR}/known-routers.json" <<'ROUTERS'
+[
+  { "ssid": "YourNetwork",      "bssid": "AA:BB:CC:DD:EE:FF", "note": "Primary router" },
+  { "ssid": "YourNetwork_5GHz", "bssid": "AA:BB:CC:DD:EE:FE", "note": "5 GHz radio" }
+]
+ROUTERS
+  echo "  ⚠ Edit \${INSTALL_DIR}/known-routers.json — add your SSID + router BSSID"
+fi
+
+tee "\${INSTALL_DIR}/wifi-defense.env" >/dev/null <<ENV
+GP_BASE=\${GP_BASE}
+NODE_ID=\${NODE_ID}
+PENTEST_API_KEY=\${API_KEY}
+IFACE=en0
+PCAP_DIR=\$HOME/.gp/pcap/wifi
+SCAN_INTERVAL_MS=120000
+AIRPORT_PATH=\${AIRPORT}
+ENV
+chmod 600 "\${INSTALL_DIR}/wifi-defense.env"
+
+# ── Agent ─────────────────────────────────────────────────────────────────────
+cat > "\${INSTALL_DIR}/agent.js" <<'AGENT'
+"use strict";
+import crypto from "node:crypto";
+import fs     from "node:fs";
+import { execSync } from "node:child_process";
+
+const GP_BASE  = process.env.GP_BASE             || "http://localhost:8080";
+const NODE_ID  = process.env.NODE_ID              || "GP-WiFiDefense";
+const API_KEY  = process.env.PENTEST_API_KEY      || "";
+const IFACE    = process.env.IFACE                || "en0";
+const PCAP_DIR = process.env.PCAP_DIR             || (process.env.HOME + "/.gp/pcap/wifi");
+const SCAN_MS  = parseInt(process.env.SCAN_INTERVAL_MS || "120000", 10);
+const AIRPORT  = process.env.AIRPORT_PATH         || "/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport";
+const DIR      = process.env.HOME + "/.gp/wifi-defense";
+const QUEUE    = DIR + "/offline-queue.json";
+const KNOWN_F  = DIR + "/known-routers.json";
+
+let prevCrta = "GENESIS";
+function crta(...p) { return crypto.createHash("sha256").update(p.join(":")).digest("hex"); }
+function loadQ()    { try { return JSON.parse(fs.readFileSync(QUEUE,"utf8")); } catch { return []; } }
+function saveQ(q)   { try { fs.writeFileSync(QUEUE, JSON.stringify(q.slice(-500))); } catch {} }
+
+async function post(path, body) {
+  try {
+    const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, {
+      method:"POST", headers:{"Content-Type":"application/json",...(API_KEY?{Authorization:\`Bearer \${API_KEY}\`}:{})},
+      body: JSON.stringify(body), signal: AbortSignal.timeout(10_000),
+    });
+    return r.json().catch(() => ({}));
+  } catch { return null; }
+}
+async function emit(type, payload) {
+  const ts = new Date().toISOString(), h = crta(prevCrta, type, JSON.stringify(payload), ts);
+  prevCrta = h;
+  const receipt = { nodeId: NODE_ID, type, payload: { ...payload, receiptHash: h, ts } };
+  const q = loadQ(); q.push(receipt); saveQ(q);
+  const ok = await post("/api/pi-telemetry/ingest", receipt);
+  if (ok?.ok) saveQ(loadQ().filter(r => r.payload?.receiptHash !== h));
+  console.log(\`[WiFi-Defense] \${type} | \${h.slice(0,8)}… | \${JSON.stringify(payload).slice(0,80)}\`);
+}
+
+function scanAPs() {
+  try {
+    const raw = execSync(\`\${AIRPORT} -s 2>/dev/null\`, {encoding:"utf8",timeout:15_000});
+    return raw.trim().split("\\n").slice(1).map(l => {
+      const p = l.trim().split(/\\s+/);
+      if (p.length < 2) return null;
+      return { ssid:p[0], bssid:p[1], rssi:parseInt(p[2]??"-99",10), channel:p[3]??"?", security:p.slice(6).join(" ")||"NONE" };
+    }).filter(Boolean);
+  } catch(e) { console.warn("[WiFi-Defense] airport scan failed:", e.message); return []; }
+}
+
+function auditDevices() {
+  try {
+    const arp = execSync("arp -a 2>/dev/null",{encoding:"utf8",timeout:5000});
+    return arp.trim().split("\\n").map(l => {
+      const ip=l.match(/(\\d+\\.\\d+\\.\\d+\\.\\d+)/)?.[1], mac=l.match(/([0-9a-f]{1,2}(?::[0-9a-f]{1,2}){5})/i)?.[1];
+      const name=l.match(/^([^\\s(]+)/)?.[1]??"unknown";
+      return ip ? { ip, mac:mac??"unknown", name } : null;
+    }).filter(Boolean);
+  } catch { return []; }
+}
+
+async function pcapSnapshot() {
+  fs.mkdirSync(PCAP_DIR,{recursive:true});
+  const ts=new Date().toISOString().replace(/[:.]/g,"-"), file=\`\${PCAP_DIR}/wifi-\${ts}.pcap\`;
+  try {
+    execSync(\`timeout 60 sudo tcpdump -i \${IFACE} -w \${file} 2>/dev/null; true\`,{timeout:70_000});
+    const size=fs.existsSync(file)?fs.statSync(file).size:0;
+    const hash=size>0?crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"):"empty";
+    await emit("wifi_pcap",{file,sizeBytes:size,sha256:hash,iface:IFACE,durationSecs:60});
+  } catch(e){await emit("wifi_pcap",{error:String(e),iface:IFACE});}
+}
+
+async function runDefense() {
+  const known   = (() => { try { return JSON.parse(fs.readFileSync(KNOWN_F,"utf8")); } catch { return []; } })();
+  const aps     = scanAPs();
+  const devices = auditDevices();
+
+  await emit("wifi_scan", { apCount:aps.length, iface:IFACE, aps:aps.map(a=>({ssid:a?.ssid,bssid:a?.bssid,rssi:a?.rssi,channel:a?.channel,security:a?.security})) });
+  await emit("wifi_device_audit", { deviceCount:devices.length, devices:devices.slice(0,20), iface:IFACE });
+
+  const rogues = [];
+  for (const ap of aps) {
+    if (!ap) continue;
+    const bySSID = known.filter((k: {ssid:string;bssid:string}) => k.ssid === ap.ssid);
+    if (bySSID.length > 0) {
+      const legitBSSIDs = bySSID.map((k: {bssid:string}) => k.bssid.toLowerCase());
+      if (!legitBSSIDs.includes(ap.bssid.toLowerCase())) rogues.push({ap,knownBSSIDs:legitBSSIDs,threat:"evil-twin"});
+      if (ap.security === "NONE") rogues.push({ap,threat:"open-ssid-spoof"});
+    }
+  }
+  if (rogues.length > 0) {
+    console.warn(\`[WiFi-Defense] ⚠ \${rogues.length} ROGUE AP(S) DETECTED!\`);
+    await emit("wifi_rogue_detected", { rogueCount:rogues.length, rogues, iface:IFACE });
+    await emit("vgpt_finding", {
+      severity:"high", cwe:"CWE-923",
+      title:\`Rogue AP Detected: \${rogues.map((r:{ap:{ssid:string}})=>r.ap.ssid).join(", ")}\`,
+      detail:JSON.stringify(rogues.slice(0,3)),
+      remediation:"Verify BSSID with your router admin UI. Enable 802.11w. Isolate the suspected AP.",
+      iface:IFACE,
+    });
+  } else {
+    console.log(\`[WiFi-Defense] ✓ No rogues (\${aps.length} APs, \${devices.length} devices)\`);
+  }
+}
+
+console.log(\`[WiFi-Defense] Guardian Posse™ Mac Mini WiFi Defense · \${NODE_ID} · Hub: \${GP_BASE}\`);
+runDefense();
+setInterval(runDefense, SCAN_MS);
+setInterval(pcapSnapshot, 10*60_000);
+AGENT
+
+# ── Launchd plist ─────────────────────────────────────────────────────────────
+NODE_BIN=$(command -v node || echo /usr/local/bin/node)
+PLIST="\$HOME/Library/LaunchAgents/com.guardianposse.wifi-defense.plist"
+cat > "\$PLIST" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.guardianposse.wifi-defense</string>
+  <key>ProgramArguments</key><array>
+    <string>\${NODE_BIN}</string><string>\${INSTALL_DIR}/agent.js</string>
+  </array>
+  <key>EnvironmentVariables</key><dict>
+    <key>GP_BASE</key><string>\${GP_BASE}</string>
+    <key>NODE_ID</key><string>\${NODE_ID}</string>
+    <key>PENTEST_API_KEY</key><string>\${API_KEY}</string>
+    <key>IFACE</key><string>en0</string>
+    <key>SCAN_INTERVAL_MS</key><string>120000</string>
+    <key>AIRPORT_PATH</key><string>\${AIRPORT}</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StartInterval</key><integer>120</integer>
+  <key>StandardOutPath</key><string>/tmp/gp-wifi-defense.log</string>
+  <key>StandardErrorPath</key><string>/tmp/gp-wifi-defense.err</string>
+</dict></plist>
+PLIST
+launchctl load "\$PLIST" 2>/dev/null || true
+
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  ✓ WiFi Defense Daemon installed — \${NODE_ID}"
+echo "  ⚠ REQUIRED: Edit \${INSTALL_DIR}/known-routers.json"
+echo "             Add your SSID + router BSSID for rogue AP detection"
+echo "  Logs:  /tmp/gp-wifi-defense.log"
+echo "  Start: launchctl start com.guardianposse.wifi-defense"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 `;
     }
 
