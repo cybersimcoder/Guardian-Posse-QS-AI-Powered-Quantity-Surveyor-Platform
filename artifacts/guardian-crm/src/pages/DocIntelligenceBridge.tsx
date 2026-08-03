@@ -2,14 +2,14 @@
 // GP-#1746 DICB-CR · Five DocDetective engines surfaced inside the CRM
 // Live document analysis for CM records: classify, extract, flag, route
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Brain, FileSearch, Network, DollarSign, Clock, Copy,
   Loader2, ChevronRight, ChevronDown, ChevronUp, AlertTriangle,
   CheckCircle2, Shield, ExternalLink, FileText, ArrowRight,
-  Hash, Zap, Database, BarChart3,
+  Hash, Zap, Database, BarChart3, RefreshCw,
 } from "lucide-react";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -390,6 +390,107 @@ function DocDetectivePanel() {
   );
 }
 
+// ── Corpus Engine Panel (INV-DI-002–005) ──────────────────────────────────────
+// AbortController is tied to component unmount; a 30 s timeout surfaces an
+// inline error with a RETRY button so no request can silently hang or drop.
+
+const CORPUS_TIMEOUT_MS = 30_000;
+
+function CorpusEnginePanel({ engine }: { engine: typeof ENGINES[0] }) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError]   = useState<string | null>(null);
+  const [done, setDone]     = useState(false);
+  const abortRef            = useRef<AbortController | null>(null);
+
+  // Cancel any in-flight request when the panel unmounts.
+  useEffect(() => () => { abortRef.current?.abort(); }, []);
+
+  async function run() {
+    if (loading) return;
+    // Cancel any previous in-flight request before starting a new one.
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    // Use a local flag so timeout detection is always deterministic,
+    // regardless of how the runtime surfaces the abort reason on DOMException.
+    let didTimeout = false;
+    const timeoutId = setTimeout(() => {
+      didTimeout = true;
+      controller.abort();
+    }, CORPUS_TIMEOUT_MS);
+
+    setLoading(true);
+    setError(null);
+    setDone(false);
+
+    try {
+      const res = await fetch(
+        `${getApiBase()}/api/doc-intelligence/${engine.id}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+          signal: controller.signal,
+        },
+      );
+      clearTimeout(timeoutId);
+      if (!res.ok) {
+        const b = await res.json().catch(() => ({ error: res.statusText })) as { error?: string };
+        throw new Error(b.error ?? `Server error ${res.status}`);
+      }
+      setDone(true);
+    } catch (err: unknown) {
+      clearTimeout(timeoutId);
+      if (err instanceof DOMException && err.name === "AbortError") {
+        if (didTimeout) {
+          // Timeout path — always surfaces a visible error + RETRY button.
+          setError("Request timed out after 30 s — the corpus engine did not respond.");
+        }
+        // Non-timeout abort (e.g. unmount): surface nothing.
+      } else {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 space-y-2">
+      <button
+        onClick={run}
+        disabled={loading}
+        className={`flex items-center gap-2 px-4 py-2 text-xs font-bold font-mono uppercase tracking-widest transition-opacity disabled:opacity-40 disabled:cursor-not-allowed ${engine.color.replace("text-", "bg-").replace("400", "500")} text-background hover:opacity-90`}
+      >
+        {loading
+          ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          : <Zap className="w-3.5 h-3.5" />}
+        {loading ? "Running…" : "Run Corpus Analysis"}
+      </button>
+
+      {error && (
+        <div className="border border-red-500/30 bg-red-500/5 p-3 flex items-start gap-2 text-xs text-red-300">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+          <span className="flex-1">{error}</span>
+          <button
+            onClick={run}
+            className="flex items-center gap-1 ml-2 border border-red-400/40 px-2 py-1 text-[10px] font-mono hover:bg-red-400/10 transition-colors shrink-0"
+          >
+            <RefreshCw className="w-3 h-3" /> RETRY
+          </button>
+        </div>
+      )}
+
+      {done && (
+        <div className="border border-emerald-400/30 bg-emerald-400/5 p-3 flex items-center gap-2 text-xs text-emerald-300">
+          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> Corpus analysis complete.
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Engine Card ────────────────────────────────────────────────────────────────
 
 function EngineCard({ engine, open, onToggle }: {
@@ -430,12 +531,15 @@ function EngineCard({ engine, open, onToggle }: {
                 ))}
               </div>
               {!engine.live && (
-                <div className="text-[10px] font-mono text-muted-foreground/40 border border-border/20 px-3 py-1.5">
-                  ↗ Full corpus mode available in{" "}
-                  <a href="/guardian-qs/" className="text-primary hover:underline" target="_blank" rel="noreferrer">
-                    Guardian QS Doc Intelligence
-                  </a>
-                </div>
+                <>
+                  <div className="text-[10px] font-mono text-muted-foreground/40 border border-border/20 px-3 py-1.5">
+                    ↗ Full corpus mode available in{" "}
+                    <a href="/guardian-qs/" className="text-primary hover:underline" target="_blank" rel="noreferrer">
+                      Guardian QS Doc Intelligence
+                    </a>
+                  </div>
+                  <CorpusEnginePanel engine={engine} />
+                </>
               )}
             </div>
           </motion.div>
