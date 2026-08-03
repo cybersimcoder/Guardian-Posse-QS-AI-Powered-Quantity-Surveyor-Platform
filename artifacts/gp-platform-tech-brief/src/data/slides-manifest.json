@@ -85,7 +85,7 @@
     "filepath": "src/pages/slides/Slide11SovMenu.tsx",
     "title": "The Sovereignty Menu — Four Pillars, Twenty-Nine Capabilities",
     "description": "Section intro — four-quadrant map of all sovereignty menu items by pillar",
-    "speakerNotes": ""
+    "speakerNotes": "Say: 'The Sovereignty Menu is how we talk to procurement — pick a pillar, pick a capability, everything else follows.' • Emphasize: Four pillars (Codec, Infrastructure, Comms & Legal, Medical) are not separate products — they share one receipt chain and one cryptographic root. • Say: 'Twenty-nine capabilities sounds like a catalog, but every one of them produces the same CRTA receipt that feeds the audit.' • Emphasize: Audience can self-select which pillar matters to them; the chain unifies all of them regardless. • Bridge to next slide: 'We start with Codec because it is the compression layer that sits underneath every other pillar.'"
   },
   {
     "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4012",
@@ -93,7 +93,7 @@
     "filepath": "src/pages/slides/Slide12CodecScience.tsx",
     "title": "Codec Stack: The Science of Sovereign Compression",
     "description": "Codebook Sovereignty · Codeword Encryption · Nucleus Codec Attestation — entropy-bounded, CRTA-receipted, Merkle-composed",
-    "speakerNotes": ""
+    "speakerNotes": "Say: 'One-sentence pitch — we compress data using a codebook that is cryptographically yours, so no one can read your compressed stream without your key.' • Emphasize: This answers the question every CISO asks: 'What happens to my data between sensor and storage?' Answer: it is entropy-bounded, owner-keyed, and every encoding event produces a receipt. • Say: 'Nucleus Codec Attestation means the codec itself is verified — not just the data, the algorithm.' • Emphasize: Merkle composition links individual codec receipts into the same chain as compliance evidence — compression and audit are not separate systems. • Bridge to next slide: 'The next slide covers how that verified data moves and how every inference request is gated.'"
   },
   {
     "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4013",
@@ -101,7 +101,7 @@
     "filepath": "src/pages/slides/Slide13CodecDist.tsx",
     "title": "Codec Stack: Sovereign Verification & Distribution",
     "description": "VeriGate Bridge · Sovereign Platform Network · AI Intelligence Router — every encode receipted, every inference gated",
-    "speakerNotes": ""
+    "speakerNotes": "Say: 'VeriGate is the boundary — data does not cross a domain without a receipt.' • Emphasize: The AI Intelligence Router means every model inference request is logged and receipted, answering the EU AI Act audit question before the auditor asks it. • Say: 'Sovereign Platform Network is the distribution fabric — air-gapped or cloud, the receipt format does not change.' • Emphasize: This is what makes the codec stack defensible in a procurement conversation: every encode, every route, every inference has a chain-linked event record. • Bridge to next slide: 'Now we step up from codec to the compute layer that runs the codec.'"
   },
   {
     "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4014",
@@ -109,7 +109,7 @@
     "filepath": "src/pages/slides/Slide14InfraCompute.tsx",
     "title": "Infrastructure: Sovereign Compute",
     "description": "GP_RTOS AI Stack · PCM⁴ Sovereignty · Quadradisic Compute — $35 Pi to federal rack, one scheduler, one chain",
-    "speakerNotes": ""
+    "speakerNotes": "Say: 'Do not get lost in GP_RTOS internals — the headline is: a $35 Raspberry Pi and a federal server rack run the same scheduler, produce the same receipt format.' • Emphasize: PCM⁴ is the four-convergence model — Pulse Control, Phase Control, Cognitive AI, and RTOS Codec unified. The audience needs to hear 'unified' not 'four products'. • Say: 'Quadradisic Compute scales horizontally without re-architecting the chain — add nodes, the Merkle root absorbs them.' • Emphasize: Sovereignty here means you own the compute decision — no vendor scheduler, no cloud dependency for the control loop. • Bridge to next slide: 'The compute layer connects to networks — next slide covers how those networks are kept receipt-verified.'"
   },
   {
     "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4015",
@@ -117,7 +117,7 @@
     "filepath": "src/pages/slides/Slide15InfraNetworks.tsx",
     "title": "Infrastructure: Sovereign Networks & Grid",
     "description": "Home Network · Grid Sovereignty · Workstation Mesh · Financial Infrastructure — receipted topology, no silent re-routing",
-    "speakerNotes": ""
+    "speakerNotes": "Say: 'The problem with most network security is that re-routing happens silently — a packet takes a different path and no one knows. We receipt the topology.' • Emphasize: Grid Sovereignty targets NERC-CIP directly — every topology change is a receipted event, which is exactly what the compliance framework requires. • Say: 'Workstation Mesh means the chain extends to the endpoint — a laptop in the field produces the same receipt format as the data center node.' • Emphasize: Financial Infrastructure is not a separate product — it is the same receipted event model applied to transaction governance. • Bridge to next slide: 'Underneath all of these networks sits a cryptographic foundation — that is the next slide.'"
   },
   {
     "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4016",
@@ -125,7 +125,7 @@
     "filepath": "src/pages/slides/Slide16InfraCrypto.tsx",
     "title": "Infrastructure: Sovereign Cryptographic Foundation",
     "description": "Composition Algebra Ext. · ZK Proof Attestation · Nucleus KISS Suite — Trust Monoid, SMT-verified, court-admissible",
-    "speakerNotes": ""
+    "speakerNotes": "Say: 'Court-admissible is the phrase that matters here — the cryptographic chain is structured so that a legal team can present it as evidence without a PhD to explain it.' • Emphasize: Trust Monoid is the mathematical foundation — it means you can compose receipts from different pillars and the combined proof is as strong as the individual ones. • Say: 'SMT-verified means the arithmetic core of the chain has been machine-checked — this is not a marketing claim, it is a reproducible proof.' • Emphasize: Nucleus KISS Suite is the installer that gets this crypto stack onto a Pi in under ten minutes — sovereignty has to be deployable to be real. • Bridge to next slide: 'With the infrastructure pillar covered, we move to communications and legal — where the receipt chain meets live operations.'"
   },
   {
     "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4017",
@@ -133,7 +133,7 @@
     "filepath": "src/pages/slides/Slide17CommsLegal.tsx",
     "title": "Comms & Legal: Sovereign Communications",
     "description": "Sovereign Messenger · MINT · Emergency Management · Visibility · Drone C2 · VCG Trade — ML-KEM-768 C2, ICS receipts, receipted trade governance",
-    "speakerNotes": ""
+    "speakerNotes": "Say: 'The strongest anchor for this slide is emergency management — ICS-203 and ICS-214 are FEMA-required forms. We receipt every ICS event so an incident commander has a chain-of-custody log the moment the event closes.' • Emphasize: ML-KEM-768 post-quantum encryption on the C2 channel means drone commands cannot be replayed by a future adversary who records traffic today. • Say: 'Sovereign Messenger is not a chat app replacement — it is a communications layer where every message produces a receipt that the legal team can pull.' • Emphasize: VCG Trade brings the same receipted governance to trade documents — letters of credit, bills of lading — using the same CRTA chain as the rest of the platform. • Bridge to next slide: 'The medical pillar takes this exact same receipting model into patient-safety territory — and the stakes there are life and death.'"
   },
   {
     "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4018",
@@ -141,7 +141,7 @@
     "filepath": "src/pages/slides/Slide18Medical.tsx",
     "title": "Medical: Sovereign Healthcare Chains",
     "description": "CIED · CGM · BCI · Psychology · Sensor Fusion · Pharmacy — every cardiac command, insulin dose, and neural stimulation receipted",
-    "speakerNotes": ""
+    "speakerNotes": "Say: 'Lead with patient safety, not acronyms — a pacemaker command that cannot be audited is a patient-safety liability. A CGM insulin dose with no receipt is a medication error waiting to be undetectable.' • Emphasize: CIED (cardiac implantable electronic device) and BCI (brain-computer interface) are the high-stakes anchors — these are life-critical commands that must be receipted and replay-protected. • Say: 'The receipt chain here is not a compliance checkbox — it is the mechanism that lets a care team, a regulator, or a court reconstruct exactly what was sent to the device and when.' • Emphasize: Pharmacy and sensor fusion complete the chain from prescription to delivery to physiological response — one unbroken audit trail across the care episode. • Bridge to next slide: 'All of these receipts — codec, infrastructure, comms, medical — converge on a single chain. That is the next slide.'"
   },
   {
     "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4019",
@@ -149,7 +149,7 @@
     "filepath": "src/pages/slides/Slide19CrtaChain.tsx",
     "title": "One Receipt Chain — All Four Pillars",
     "description": "27+ receipts across all domains flow into a single PCM^RTOS CRTA Merkle root — offline-capable, court-admissible",
-    "speakerNotes": ""
+    "speakerNotes": "Say: 'One root means one audit — you do not file four sets of evidence for four different systems. Every receipt from every pillar rolls up into a single Merkle root that can be verified offline.' • Emphasize: Court filing is the practical payoff — instead of assembling evidence from five different vendor dashboards, the legal team presents one chain, one root hash, one verifiable bundle. • Say: 'Offline-capable is not a feature — it is an architectural guarantee. An air-gapped facility, a ship at sea, a disaster-response site: the chain is intact without a cloud connection.' • Emphasize: 27+ receipt types across all domains means this is not a proof of concept — it is a production chain that has already been exercised across every vertical we have shown today. • Bridge to next slide: 'The closing slide brings this back to what a decision-maker needs to hear: every domain, one root, one receipt — and here is how to engage.'"
   },
   {
     "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4020",
@@ -157,6 +157,6 @@
     "filepath": "src/pages/slides/Slide20SovClosing.tsx",
     "title": "Every Domain. One Root. One Receipt.",
     "description": "Sovereignty Menu summary — 29 capabilities across 4 pillars, one cryptographic root, gpcybersecurity.com",
-    "speakerNotes": ""
+    "speakerNotes": "Say: 'The ask is a 30-minute technical deep-dive with your compliance lead and your CISO — we bring the receipt chain live and walk through your specific vertical.' • Emphasize: gpcybersecurity.com is the single point of contact — the platform briefing, the patent filings, the offline verifier, and the CRM are all accessible from there. • Say: 'Twenty-nine capabilities, four pillars, 38 USPTO filings — but what you are actually buying is the one root that makes all of them auditable together.' • Emphasize: Reinforce the through-line from slide 1: the problem every vertical shares is fragmented, unverifiable evidence. This platform solves that with one cryptographic chain across every domain we covered today. • Close with: 'What question do you have before we schedule the deep-dive?'"
   }
 ]
