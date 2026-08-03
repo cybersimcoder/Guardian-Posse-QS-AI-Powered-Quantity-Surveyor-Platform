@@ -471,4 +471,25 @@ describe("C — AIRPORT wifi_scan parse logic unit tests", () => {
     const result = JSON.stringify(aps);
     expect(result.length).toBeGreaterThan(2); // at least "[{...}]"
   });
+
+  it("C7 — empty string input returns an empty array (not undefined/null)", () => {
+    // airport returning an empty string (interface down, no output at all)
+    // trim() yields "", split("\n") yields [""], slice(1) yields [] → safe empty array
+    const aps = parseAirportOutput("");
+    expect(Array.isArray(aps)).toBe(true);
+    expect(aps.length).toBe(0);
+  });
+
+  it("C8 — malformed lines with fewer than 2 tokens are filtered out (returns empty array)", () => {
+    // A header line followed by a line with only 1 token (e.g. truncated/corrupt output).
+    // p.length < 2 → null → filter(Boolean) removes it; runDefense() can safely iterate.
+    const malformedOutput = [
+      "                            SSID BSSID             RSSI CHANNEL HT CC SECURITY",
+      "OnlyOneToken",        // 1 token — should be filtered
+      "",                   // blank line — split gives [""] → 1 token → filtered
+    ].join("\n");
+    const aps = parseAirportOutput(malformedOutput);
+    expect(Array.isArray(aps)).toBe(true);
+    expect(aps.length).toBe(0);
+  });
 });
