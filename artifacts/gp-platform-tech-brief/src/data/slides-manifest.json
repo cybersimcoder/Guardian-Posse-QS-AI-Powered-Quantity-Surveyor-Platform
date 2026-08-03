@@ -78,5 +78,85 @@
     "title": "One Root. 890+ Inventions. Every Vertical.",
     "description": "Summary — 890+ inventions, 38 USPTO filings, single cryptographic root",
     "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4011",
+    "position": 11,
+    "filepath": "src/pages/slides/Slide11SovMenu.tsx",
+    "title": "The Sovereignty Menu — Four Pillars, Twenty-Nine Capabilities",
+    "description": "Section intro — four-quadrant map of all sovereignty menu items by pillar",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4012",
+    "position": 12,
+    "filepath": "src/pages/slides/Slide12CodecScience.tsx",
+    "title": "Codec Stack: The Science of Sovereign Compression",
+    "description": "Codebook Sovereignty · Codeword Encryption · Nucleus Codec Attestation — entropy-bounded, CRTA-receipted, Merkle-composed",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4013",
+    "position": 13,
+    "filepath": "src/pages/slides/Slide13CodecDist.tsx",
+    "title": "Codec Stack: Sovereign Verification & Distribution",
+    "description": "VeriGate Bridge · Sovereign Platform Network · AI Intelligence Router — every encode receipted, every inference gated",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4014",
+    "position": 14,
+    "filepath": "src/pages/slides/Slide14InfraCompute.tsx",
+    "title": "Infrastructure: Sovereign Compute",
+    "description": "GP_RTOS AI Stack · PCM⁴ Sovereignty · Quadradisic Compute — $35 Pi to federal rack, one scheduler, one chain",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4015",
+    "position": 15,
+    "filepath": "src/pages/slides/Slide15InfraNetworks.tsx",
+    "title": "Infrastructure: Sovereign Networks & Grid",
+    "description": "Home Network · Grid Sovereignty · Workstation Mesh · Financial Infrastructure — receipted topology, no silent re-routing",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4016",
+    "position": 16,
+    "filepath": "src/pages/slides/Slide16InfraCrypto.tsx",
+    "title": "Infrastructure: Sovereign Cryptographic Foundation",
+    "description": "Composition Algebra Ext. · ZK Proof Attestation · Nucleus KISS Suite — Trust Monoid, SMT-verified, court-admissible",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4017",
+    "position": 17,
+    "filepath": "src/pages/slides/Slide17CommsLegal.tsx",
+    "title": "Comms & Legal: Sovereign Communications",
+    "description": "Sovereign Messenger · MINT · Emergency Management · Visibility · Drone C2 · VCG Trade — ML-KEM-768 C2, ICS receipts, receipted trade governance",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4018",
+    "position": 18,
+    "filepath": "src/pages/slides/Slide18Medical.tsx",
+    "title": "Medical: Sovereign Healthcare Chains",
+    "description": "CIED · CGM · BCI · Psychology · Sensor Fusion · Pharmacy — every cardiac command, insulin dose, and neural stimulation receipted",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4019",
+    "position": 19,
+    "filepath": "src/pages/slides/Slide19CrtaChain.tsx",
+    "title": "One Receipt Chain — All Four Pillars",
+    "description": "27+ receipts across all domains flow into a single PCM^RTOS CRTA Merkle root — offline-capable, court-admissible",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4020",
+    "position": 20,
+    "filepath": "src/pages/slides/Slide20SovClosing.tsx",
+    "title": "Every Domain. One Root. One Receipt.",
+    "description": "Sovereignty Menu summary — 29 capabilities across 4 pillars, one cryptographic root, gpcybersecurity.com",
+    "speakerNotes": ""
   }
 ]

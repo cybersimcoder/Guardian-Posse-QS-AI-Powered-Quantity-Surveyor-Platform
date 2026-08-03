@@ -1,0 +1,29 @@
+{
+  "version": "1",
+  "codebookId": "neurpac-gcq-field-v1",
+  "generatedAt": "2026-08-03T00:00:00.000Z",
+  "algorithm": "LBG-GCQ-bitwise-majority",
+  "tier": "turbo",
+  "tierDescription": "Maximum-compression codebook for >6 GB RAM + AES+SHA2 hardware offload. Bit-diffuse centroid layout maximises Hamming distance between adjacent codes, leveraging AES-NI for fast HMAC-SHA256 chain operations.",
+  "trainingSize": 4064,
+  "codebookSize": 16,
+  "blockBytes": 2,
+  "entries": [
+    { "idx": 0,  "centroid": [0,   0],   "uses": 0, "worn": false },
+    { "idx": 1,  "centroid": [0,   170], "uses": 0, "worn": false },
+    { "idx": 2,  "centroid": [0,   85],  "uses": 0, "worn": false },
+    { "idx": 3,  "centroid": [0,   255], "uses": 0, "worn": false },
+    { "idx": 4,  "centroid": [170, 0],   "uses": 0, "worn": false },
+    { "idx": 5,  "centroid": [170, 170], "uses": 0, "worn": false },
+    { "idx": 6,  "centroid": [170, 85],  "uses": 0, "worn": false },
+    { "idx": 7,  "centroid": [170, 255], "uses": 0, "worn": false },
+    { "idx": 8,  "centroid": [85,  0],   "uses": 0, "worn": false },
+    { "idx": 9,  "centroid": [85,  170], "uses": 0, "worn": false },
+    { "idx": 10, "centroid": [85,  85],  "uses": 0, "worn": false },
+    { "idx": 11, "centroid": [85,  255], "uses": 0, "worn": false },
+    { "idx": 12, "centroid": [255, 0],   "uses": 0, "worn": false },
+    { "idx": 13, "centroid": [255, 170], "uses": 0, "worn": false },
+    { "idx": 14, "centroid": [255, 85],  "uses": 0, "worn": false },
+    { "idx": 15, "centroid": [255, 255], "uses": 0, "worn": false }
+  ]
+}

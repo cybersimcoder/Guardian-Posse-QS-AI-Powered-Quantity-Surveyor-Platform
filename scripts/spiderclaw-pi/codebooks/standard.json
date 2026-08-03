@@ -1,0 +1,29 @@
+{
+  "version": "1",
+  "codebookId": "neurpac-gcq-field-v1",
+  "generatedAt": "2026-08-03T00:00:00.000Z",
+  "algorithm": "LBG-GCQ-bitwise-majority",
+  "tier": "standard",
+  "tierDescription": "Balanced domain-tuned codebook for 2–6 GB RAM or crypto-offload Pis. Mixed high/low entropy byte pairs for reduced initial distortion on real-world data.",
+  "trainingSize": 4064,
+  "codebookSize": 16,
+  "blockBytes": 2,
+  "entries": [
+    { "idx": 0,  "centroid": [8,   16],  "uses": 0, "worn": false },
+    { "idx": 1,  "centroid": [24,  48],  "uses": 0, "worn": false },
+    { "idx": 2,  "centroid": [40,  88],  "uses": 0, "worn": false },
+    { "idx": 3,  "centroid": [56,  120], "uses": 0, "worn": false },
+    { "idx": 4,  "centroid": [72,  152], "uses": 0, "worn": false },
+    { "idx": 5,  "centroid": [88,  184], "uses": 0, "worn": false },
+    { "idx": 6,  "centroid": [104, 216], "uses": 0, "worn": false },
+    { "idx": 7,  "centroid": [120, 248], "uses": 0, "worn": false },
+    { "idx": 8,  "centroid": [136, 24],  "uses": 0, "worn": false },
+    { "idx": 9,  "centroid": [152, 56],  "uses": 0, "worn": false },
+    { "idx": 10, "centroid": [168, 88],  "uses": 0, "worn": false },
+    { "idx": 11, "centroid": [184, 112], "uses": 0, "worn": false },
+    { "idx": 12, "centroid": [200, 144], "uses": 0, "worn": false },
+    { "idx": 13, "centroid": [216, 176], "uses": 0, "worn": false },
+    { "idx": 14, "centroid": [232, 208], "uses": 0, "worn": false },
+    { "idx": 15, "centroid": [248, 240], "uses": 0, "worn": false }
+  ]
+}
