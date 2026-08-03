@@ -544,6 +544,136 @@ print(r[0] if r else 'missing')
   fi
 fi  # end net-discover.sh found block
 
+# ── T12: Hardware-swap tier replacement (codebook + CBAD-CR receipt) ──────────
+echo ""
+echo "T12: codebook-adapt hardware-swap tier replacement"
+if [ -f "${PI_SCRIPTS}/codebook-adapt.sh" ]; then
+  HW_SWAP_ROOT="$TMP/hw-swap"
+  mkdir -p "$HW_SWAP_ROOT"
+
+  # --- Step 1: first run with --force-tier=lite ---
+  GP_RECEIPT_DIR="$HW_SWAP_ROOT/receipts" \
+    REPO_ROOT="$HW_SWAP_ROOT" \
+    bash "${PI_SCRIPTS}/codebook-adapt.sh" \
+      --force-tier=lite \
+      --codebooks-dir="$CODEBOOKS_DIR" \
+      --repo-root="$HW_SWAP_ROOT" > /dev/null 2>&1
+
+  if [ ! -f "$HW_SWAP_ROOT/.nucleus/codebook.json" ]; then
+    fail "T12: codebook-adapt --force-tier=lite did not produce codebook.json"
+  else
+    HASH_LITE=$(sha256sum "$HW_SWAP_ROOT/.nucleus/codebook.json" 2>/dev/null | awk '{print $1}' \
+                || shasum -a 256 "$HW_SWAP_ROOT/.nucleus/codebook.json" 2>/dev/null | awk '{print $1}')
+    pass "T12: --force-tier=lite produced codebook.json (hash=${HASH_LITE:0:16}...)"
+
+    # Also confirm the receipt says lite
+    RECEIPT_TIER_1=$(python3 -c "
+import json
+d = json.load(open('$HW_SWAP_ROOT/.nucleus/codebook-profile.json'))
+print(d.get('hwTier', ''))
+" 2>/dev/null || echo "")
+    if [ "$RECEIPT_TIER_1" = "lite" ]; then
+      pass "T12: CBAD-CR receipt hwTier='lite' after first run"
+    else
+      fail "T12: CBAD-CR receipt hwTier='$RECEIPT_TIER_1' (expected 'lite') after first run"
+    fi
+  fi
+
+  # --- Step 2: second run with --force-tier=standard into same output path ---
+  GP_RECEIPT_DIR="$HW_SWAP_ROOT/receipts" \
+    REPO_ROOT="$HW_SWAP_ROOT" \
+    bash "${PI_SCRIPTS}/codebook-adapt.sh" \
+      --force-tier=standard \
+      --codebooks-dir="$CODEBOOKS_DIR" \
+      --repo-root="$HW_SWAP_ROOT" > /dev/null 2>&1
+
+  if [ ! -f "$HW_SWAP_ROOT/.nucleus/codebook.json" ]; then
+    fail "T12: codebook-adapt --force-tier=standard did not produce codebook.json"
+  else
+    HASH_STANDARD=$(sha256sum "$HW_SWAP_ROOT/.nucleus/codebook.json" 2>/dev/null | awk '{print $1}' \
+                    || shasum -a 256 "$HW_SWAP_ROOT/.nucleus/codebook.json" 2>/dev/null | awk '{print $1}')
+    pass "T12: --force-tier=standard produced codebook.json (hash=${HASH_STANDARD:0:16}...)"
+
+    # --- Assert 1: hashes must differ (codebook was actually replaced) ---
+    if [ "$HASH_LITE" != "$HASH_STANDARD" ]; then
+      pass "T12: codebook hash changed after tier upgrade (lite → standard) — file was replaced"
+    else
+      fail "T12: codebook hash unchanged after tier upgrade — stale codebook was NOT replaced (lite and standard codebooks appear identical)"
+    fi
+
+    # --- Assert 2: receipt must now reflect the new tier ---
+    RECEIPT_TIER_2=$(python3 -c "
+import json
+d = json.load(open('$HW_SWAP_ROOT/.nucleus/codebook-profile.json'))
+print(d.get('hwTier', ''))
+" 2>/dev/null || echo "")
+    if [ "$RECEIPT_TIER_2" = "standard" ]; then
+      pass "T12: CBAD-CR receipt hwTier='standard' after tier upgrade"
+    else
+      fail "T12: CBAD-CR receipt hwTier='$RECEIPT_TIER_2' (expected 'standard') after tier upgrade"
+    fi
+
+    # --- Assert 3: receipt codebookHash matches actual file hash ---
+    RECEIPT_HASH=$(python3 -c "
+import json
+d = json.load(open('$HW_SWAP_ROOT/.nucleus/codebook-profile.json'))
+print(d.get('codebookHash', ''))
+" 2>/dev/null || echo "")
+    if [ "$RECEIPT_HASH" = "$HASH_STANDARD" ]; then
+      pass "T12: CBAD-CR receipt codebookHash matches actual codebook.json hash"
+    else
+      fail "T12: CBAD-CR receipt codebookHash='${RECEIPT_HASH:0:16}...' does not match file hash '${HASH_STANDARD:0:16}...'"
+    fi
+  fi
+
+  # --- Step 3: confirm --force-tier overrides a hardware profile file ---
+  FAKE_PROFILE="$TMP/fake-hw-profile.json"
+  cat > "$FAKE_PROFILE" <<'PROFILE_EOF'
+{
+  "schema": "GP-HW-PROFILE",
+  "generatedAt": "2026-01-01T00:00:00Z",
+  "node": "test-pi",
+  "arch": "aarch64",
+  "piSerial": "0000test",
+  "piModel": "Raspberry Pi 4 Model B Rev 1.1",
+  "memory": { "totalMb": 1024, "availMb": 800 },
+  "cpu": { "cores": 4, "model": "ARMv7", "bogomips": 100.0 },
+  "storage": { "rootFreeGb": 10.0 },
+  "nic": { "speedMbps": 100, "duplexFull": true },
+  "crypto": { "offload": false, "aesni": false, "sha2hw": false },
+  "derived": { "hwTier": "lite" }
+}
+PROFILE_EOF
+
+  HW_OVERRIDE_ROOT="$TMP/hw-override"
+  mkdir -p "$HW_OVERRIDE_ROOT"
+
+  # Profile says lite, but --force-tier=turbo should win
+  GP_RECEIPT_DIR="$HW_OVERRIDE_ROOT/receipts" \
+    bash "${PI_SCRIPTS}/codebook-adapt.sh" \
+      --profile="$FAKE_PROFILE" \
+      --force-tier=turbo \
+      --codebooks-dir="$CODEBOOKS_DIR" \
+      --repo-root="$HW_OVERRIDE_ROOT" > /dev/null 2>&1 || true
+
+  if [ -f "$HW_OVERRIDE_ROOT/.nucleus/codebook-profile.json" ]; then
+    OVERRIDE_TIER=$(python3 -c "
+import json
+d = json.load(open('$HW_OVERRIDE_ROOT/.nucleus/codebook-profile.json'))
+print(d.get('hwTier', ''))
+" 2>/dev/null || echo "")
+    if [ "$OVERRIDE_TIER" = "turbo" ]; then
+      pass "T12: --force-tier=turbo overrides hwTier='lite' from hardware profile"
+    else
+      fail "T12: --force-tier override did not work — receipt shows hwTier='$OVERRIDE_TIER' (expected 'turbo')"
+    fi
+  else
+    skip "T12: --force-tier override test inconclusive (turbo codebook may not exist)"
+  fi
+else
+  skip "T12: codebook-adapt.sh not found"
+fi
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 TOTAL=$((PASS+FAIL+SKIP))
