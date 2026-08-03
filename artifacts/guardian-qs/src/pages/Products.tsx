@@ -886,7 +886,7 @@ export default function Products() {
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <a
-                href="/partners/whitelabel-program"
+                href="/whitelabel-program"
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm transition-all duration-200"
                 style={{ background: `linear-gradient(135deg, ${VIOLET}, ${INDIGO})`, color: "#ffffff", boxShadow: `0 0 20px ${VIOLET}40` }}
               >

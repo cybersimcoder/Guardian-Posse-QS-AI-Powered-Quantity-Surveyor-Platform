@@ -107,7 +107,7 @@ const SERVICES: Service[] = [
     pillars: ["5 facility deployments", "Full GP stack", "SpiderClaw + VeriGate", "Signed agreement 2 BD"],
     evidenceDomain: "platform-full",
     ctaLabel: "Engage White Label →",
-    ctaHref: "/partners/whitelabel-program",
+    ctaHref: "/whitelabel-program",
     detail: {
       intro: "White Label Essentials gives engineering firms, consultancies, and federal integrators the complete Guardian Posse governance stack — SpiderClaw, AIGoverner™ RTOS, VeriGate, PCM^RTOS chain — deployed under your brand across up to 5 nuclear, defense, or DOE facility engagements.",
       bullets: [
@@ -137,7 +137,7 @@ const SERVICES: Service[] = [
     pillars: ["Unlimited deployments", "OTComply SDK Bridge", "PCM^RTOS chain", "4-hr priority support"],
     evidenceDomain: "platform-full",
     ctaLabel: "Engage Enterprise →",
-    ctaHref: "/partners/whitelabel-program",
+    ctaHref: "/whitelabel-program",
     detail: {
       intro: "White Label Enterprise is the premier tier — built for large integrators, federal prime contractors, and engineering firms that need unlimited site deployments, a 24-month license horizon, and the highest-priority support posture.",
       bullets: [
@@ -481,7 +481,7 @@ const SERVICES: Service[] = [
     pillars: ["Shift management AI", "Work control tracking", "Equip. qualification", "10 CFR 50 App. B"],
     evidenceDomain: "nuclear-nrc",
     ctaLabel: "Talk to an Expert →",
-    ctaHref: "/partners/whitelabel-program",
+    ctaHref: "/whitelabel-program",
     detail: {
       intro: "Nuclear operations teams face a documentation burden no other industry matches — 10 CFR 50 Appendix B, NUREG-0800, NQA-1, and plant-specific procedures all demand independent record-keeping, verification, and retrieval. Guardian Posse's operations management layer applies AI governance to the daily work of running a nuclear facility without replacing the human accountability structures that make nuclear operations safe.",
       bullets: [
@@ -1167,7 +1167,7 @@ export default function Services() {
                 Contact BFS <ArrowRight size={14} />
               </a>
               <a
-                href="/partners/whitelabel-program"
+                href="/whitelabel-program"
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 8,
                   padding: "13px 26px", borderRadius: 12,
