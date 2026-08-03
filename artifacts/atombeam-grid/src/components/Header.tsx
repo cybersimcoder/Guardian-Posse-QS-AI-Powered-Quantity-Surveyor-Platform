@@ -371,12 +371,18 @@ const NAV_MENUS: NavMenu[] = [
   {
     id: 'platform',
     label: 'Platform',
-    hint: 'Testbeds, compliance readiness, platform specs & ROI calculators',
+    hint: 'Announcements, testbeds, compliance readiness, platform specs & ROI calculators',
     width: 1020,
     align: 'right',
     columns: [
       // Column 1
       [
+        {
+          heading: '🔴 Announcements',
+          items: [
+            { label: 'Video Codec RTOS — FAM-VCR', href: '/video-codec-announcement', desc: 'Special announcement: 20 new patents for RTOS-speed video encoding and Nucleus compression — data centers, Pi/edge, residential, and orbital laser links (GP-#1723–#1742, GP-NP-64, Aug 3 2026)' },
+          ],
+        },
         {
           heading: 'Live Testbeds',
           items: [
