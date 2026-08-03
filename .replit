@@ -88,7 +88,7 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/api-server run test:ci"
+args = "pnpm --filter @workspace/api-server run test:ci && pnpm --filter @workspace/guardian-qs exec vitest run src/pages/__tests__/hub.smoke.test.tsx"
 
 [workflows.workflow.metadata]
 isValidation = true

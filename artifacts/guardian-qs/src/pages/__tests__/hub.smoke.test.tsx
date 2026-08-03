@@ -1,0 +1,169 @@
+/**
+ * Smoke test — guardian-qs homepage (Hub)
+ *
+ * Guards against regressions where a newly merged hub component causes a
+ * blank screen.  Two crash patterns have occurred historically:
+ *
+ *   1. A newly imported component throws during render, blanking the whole page.
+ *   2. A component assumes a fully-shaped API response and throws on null data.
+ *
+ * This test renders Hub in jsdom, stubs outbound fetch calls, and asserts:
+ *   A. The render completes without throwing.
+ *   B. At least one h1 heading is visible in the output.
+ *
+ * All canvas/WebGL sub-components and all modals are stubbed so the test is
+ * fast (< 10 s) and isolates the Hub page itself.  Individual components have
+ * their own unit tests.
+ *
+ * No auth is required — the public hero section (h1 "Guardian Posse™") is
+ * sufficient to confirm the page is alive.
+ */
+
+import React from "react";
+import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
+import { render, screen, cleanup } from "@testing-library/react";
+
+// ── jsdom stubs ────────────────────────────────────────────────────────────────
+
+// framer-motion animate calls trigger matchMedia queries in jsdom — stub it
+// before any imports so the import-time side-effects don't throw.
+beforeAll(() => {
+  if (!window.matchMedia) {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: (query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }),
+    });
+  }
+});
+
+// ── fetch stub — all hub API calls should fail gracefully ─────────────────────
+vi.stubGlobal(
+  "fetch",
+  vi.fn(() => Promise.reject(new Error("stubbed – no network in tests"))),
+);
+
+// ── Module mocks (heavy / canvas / WebGL components) ─────────────────────────
+
+// framer-motion: forward children; suppress animation side-effects in jsdom.
+vi.mock("framer-motion", () => {
+  const React = require("react");
+  const passthrough = ({ children, ...rest }: React.PropsWithChildren<Record<string, unknown>>) =>
+    React.createElement("div", rest, children);
+  const motionProxy = new Proxy(passthrough, {
+    get: (_target, prop) => {
+      if (prop === "div" || prop === "span" || prop === "a" || prop === "section") {
+        return passthrough;
+      }
+      return passthrough;
+    },
+  });
+  return {
+    motion: motionProxy,
+    AnimatePresence: ({ children }: React.PropsWithChildren<object>) => React.createElement(React.Fragment, null, children),
+    useAnimation: () => ({ start: vi.fn(), stop: vi.fn(), set: vi.fn() }),
+    useMotionValue: (initial: number) => ({ get: () => initial, set: vi.fn(), onChange: vi.fn() }),
+    useTransform: () => ({ get: () => 0 }),
+    useScroll: () => ({ scrollY: { get: () => 0 } }),
+    useInView: () => false,
+  };
+});
+
+// PcmCellGrid uses canvas — stub to avoid "canvas is not supported" errors.
+vi.mock("@/components/branding/PcmCellGrid", () => ({
+  PcmCellGrid: () => null,
+}));
+
+// GpPlatformMap may use canvas/WebGL.
+vi.mock("@/components/GpPlatformMap", () => ({
+  default: () => null,
+}));
+
+// PlatformPipeline is heavy; isolate it.
+vi.mock("@/components/PlatformPipeline", () => ({
+  PlatformPipeline: () => null,
+}));
+
+// Modal components — all start closed; stub them to return null so we don't
+// need to satisfy their deep dependency trees.
+vi.mock("@/components/LinacPsaModal", () => ({ default: () => null }));
+vi.mock("@/components/PiGovernanceModal", () => ({ PiGovernanceModal: () => null }));
+vi.mock("@/components/DroneSwarmModal", () => ({ DroneSwarmModal: () => null }));
+vi.mock("@/components/DataCenterModal", () => ({ DataCenterModal: () => null }));
+vi.mock("@/components/DataCenterMeshModal", () => ({ DataCenterMeshModal: () => null }));
+vi.mock("@/components/GovernanceFlowModal", () => ({ GovernanceFlowModal: () => null }));
+vi.mock("@/components/PiEdgeAIModal", () => ({ PiEdgeAIModal: () => null }));
+vi.mock("@/components/SecureLawInfraModal", () => ({ SecureLawInfraModal: () => null }));
+vi.mock("@/components/GpStackModal", () => ({ default: () => null }));
+
+// SiteMeta injects <head> tags; irrelevant here.
+vi.mock("@/components/SiteMeta", () => ({ default: () => null }));
+
+// DonateButton may call stripe — stub.
+vi.mock("@/components/DonateButton", () => ({ default: () => null }));
+
+// Auth — unauthenticated non-admin visitor (the public hero is sufficient).
+vi.mock("@/lib/authContext", () => ({
+  useAuth: () => ({
+    userEmail: "",
+    signOut: vi.fn(),
+    isLoaded: true,
+    isSignedIn: false,
+  }),
+  isOfflineMode: false,
+  AuthContext: { Consumer: ({ children }: { children: (v: unknown) => React.ReactNode }) => children({}) },
+}));
+
+vi.mock("@workspace/admin-emails", () => ({
+  isAdminEmail: () => false,
+}));
+
+// ── Subject under test ────────────────────────────────────────────────────────
+// Import Hub AFTER all vi.mock() calls so mocks are in place before the
+// module is evaluated.
+import Hub from "../hub";
+
+// ── Tests ─────────────────────────────────────────────────────────────────────
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("Hub homepage — smoke", () => {
+  it(
+    "renders without throwing and contains at least one h1 heading",
+    () => {
+      // render() throws synchronously if the component tree crashes.
+      expect(() => render(<Hub />)).not.toThrow();
+
+      // The hero section always renders an h1 regardless of auth or API state.
+      const headings = screen.getAllByRole("heading", { level: 1 });
+      expect(headings.length).toBeGreaterThanOrEqual(1);
+      expect(headings[0].textContent).toBeTruthy();
+    },
+    25_000,
+  );
+
+  it(
+    "does not show a runtime-error overlay after mount",
+    () => {
+      render(<Hub />);
+
+      // Vite's runtime-error modal uses role='dialog' with a specific aria-label;
+      // absence of any element containing 'runtime error' text is sufficient.
+      const errorOverlay = document.querySelector(
+        "[data-plugin-runtime-error-modal], [aria-label*='error' i], .vite-error-overlay",
+      );
+      expect(errorOverlay).toBeNull();
+    },
+    25_000,
+  );
+});
