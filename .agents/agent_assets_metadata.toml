@@ -588,3 +588,10 @@ uri = "file://patent-filing/applications/02-verigate-unified.docx"
 type = "word_document"
 title = "02 VeriGate Unified — Patent Application (.docx)"
 description = "USPTO-formatted nonprovisional utility application: dual-gate edge attestation system. Inventor: James Michael Collins. Matches template layout — header block, numbered paragraphs [0001]–[0048], 23 claims, abstract, oath/declaration."
+
+[[outputs]]
+id = "HpZLWAxOjPJR49XlpLTU0"
+uri = "file://attached_assets/GP_AI_Governor_Executive_GTM_Plan_EXPANDED_2026.docx"
+type = "word_document"
+title = "GP AI Governor — Executive GTM Plan (Expanded Edition)"
+description = "Version 2.0 — All 8 target markets expanded to Data Center (§4.7) benchmark quality. Each section includes executive overview, TAM/SAM/SOM, pain point tables, buyer personas, competitive landscape, cost vectors, ROI scenarios, regulatory convergence, pricing, unit economics, and strategic messaging. August 2026."
