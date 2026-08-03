@@ -52,7 +52,7 @@
     "position": 7,
     "filepath": "src/pages/slides/Slide07ThreatIntel.tsx",
     "title": "Vertical: Threat Intelligence & Autonomous Detection",
-    "description": "FIG. 04 — ZeroClaw topology scan, KEV feed, C2 receipt chain",
+    "description": "FIG. 04 — SpiderClaw topology scan, KEV feed, C2 receipt chain",
     "speakerNotes": ""
   },
   {

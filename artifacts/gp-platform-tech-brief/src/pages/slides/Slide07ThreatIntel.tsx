@@ -44,7 +44,7 @@ export default function Slide07ThreatIntel() {
             <div style={{ border: "0.1vw solid #7DD3FC", backgroundColor: "rgba(125,211,252,0.04)", padding: "1.5vh 1.2vw", position: "relative", flex: 1 }}>
               <div style={{ position: "absolute", top: 0, left: 0, padding: "0.4vh 0.7vw", borderBottom: "0.1vw solid #7DD3FC", borderRight: "0.1vw solid #7DD3FC", fontSize: "0.65vw", color: "#7DD3FC" }}>DIAGRAM G.1</div>
               <div style={{ marginTop: "3.5vh", display: "flex", flexDirection: "column", gap: "1vh" }}>
-                <div style={{ border: "0.1vw solid #7DD3FC", padding: "0.8vh 1vw", textAlign: "center", fontSize: "1vw", backgroundColor: "rgba(125,211,252,0.08)" }}>ZeroClaw · Topology Scan</div>
+                <div style={{ border: "0.1vw solid #7DD3FC", padding: "0.8vh 1vw", textAlign: "center", fontSize: "1vw", backgroundColor: "rgba(125,211,252,0.08)" }}>SpiderClaw · Topology Scan</div>
                 <div style={{ display: "flex", justifyContent: "center" }}>
                   <div style={{ width: "0.1vw", height: "1.5vh", backgroundColor: "rgba(125,211,252,0.5)" }} />
                 </div>
@@ -78,7 +78,7 @@ export default function Slide07ThreatIntel() {
           <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "0.9vh" }}>
             <div style={{ display: "flex", gap: "1.2vw", alignItems: "flex-start" }}>
               <div style={{ width: "0.22vw", flexShrink: 0, backgroundColor: "#7DD3FC", marginTop: "0.4vh", height: "3.8vh" }} />
-              <div style={{ fontSize: "1.2vw", color: "rgba(224,242,254,0.88)", lineHeight: 1.45 }}>ZeroClaw: continuous OT/IT topology scan — every anomaly a chained receipt, not a dismissable alert</div>
+              <div style={{ fontSize: "1.2vw", color: "rgba(224,242,254,0.88)", lineHeight: 1.45 }}>SpiderClaw: continuous OT/IT topology scan — every anomaly a chained receipt, not a dismissable alert</div>
             </div>
             <div style={{ display: "flex", gap: "1.2vw", alignItems: "flex-start" }}>
               <div style={{ width: "0.22vw", flexShrink: 0, backgroundColor: "rgba(125,211,252,0.5)", marginTop: "0.4vh", height: "3.8vh" }} />
