@@ -2316,7 +2316,7 @@ export default function Hub() {
               </p>
             </div>
             <a
-              href="/guardianposse-grid/verigate-squared"
+              href="/guardian-qs/verigate-squared"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-violet-500/40 text-violet-300 text-xs font-bold hover:bg-violet-500/15 transition-colors whitespace-nowrap shrink-0 shadow-[0_0_16px_rgba(139,92,246,0.18)]"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
