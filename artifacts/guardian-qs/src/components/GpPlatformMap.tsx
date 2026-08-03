@@ -2,7 +2,7 @@
 // Inline GP Platform Map — replaces Sovereign Site Composer section on hub
 // Animated 6-domain network graph + tab strip + detail panel
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
@@ -93,10 +93,18 @@ function NetworkSvg({ activeId, onSelect }: {
   activeId: DomainId | null;
   onSelect: (id: DomainId) => void;
 }) {
-  const [tick, setTick] = useState(0);
+  // Drive position from wall-clock time via RAF — smooth 60fps, cheap SVG math only
+  const [ms, setMs] = useState(() => performance.now());
+  const rafRef = useRef<number>(0);
   useEffect(() => {
-    const t = setInterval(() => setTick(n => n + 1), 700);
-    return () => clearInterval(t);
+    let running = true;
+    function loop() {
+      if (!running) return;
+      setMs(performance.now());
+      rafRef.current = requestAnimationFrame(loop);
+    }
+    rafRef.current = requestAnimationFrame(loop);
+    return () => { running = false; cancelAnimationFrame(rafRef.current); };
   }, []);
 
   return (
@@ -104,7 +112,8 @@ function NetworkSvg({ activeId, onSelect }: {
       {/* Edges + flow dots */}
       {DOMAINS.map((d, i) => {
         const active = activeId === d.id;
-        const phase = ((tick * 0.55 + i * 16) % 100) / 100;
+        // Each dot completes one full cycle every 2.8 s, staggered by lane
+        const phase = ((ms / 2800 + i / DOMAINS.length) % 1);
         const dotX = d.cx + (HUB.cx - d.cx) * phase;
         const dotY = d.cy + (HUB.cy - d.cy) * phase;
         return (
@@ -129,9 +138,9 @@ function NetworkSvg({ activeId, onSelect }: {
       <circle cx={HUB.cx} cy={HUB.cy} r={HUB.r}
         fill="#00E5FF" fillOpacity="0.09" stroke="#00E5FF" strokeWidth="0.55" />
 
-      {/* Spinning ring dots */}
+      {/* Spinning ring dots — driven by wall-clock ms, one full spin every 6 s */}
       {[0, 60, 120, 180, 240, 300].map(deg => {
-        const rad = (deg + tick * 3.2) * Math.PI / 180;
+        const rad = (deg + (ms / 6000) * 360) * Math.PI / 180;
         return (
           <circle key={deg}
             cx={HUB.cx + Math.cos(rad) * (HUB.r + 1.8)}
