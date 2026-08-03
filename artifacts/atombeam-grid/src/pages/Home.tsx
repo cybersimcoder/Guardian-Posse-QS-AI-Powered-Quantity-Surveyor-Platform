@@ -111,7 +111,7 @@ const CARDS: ShowcaseCard[] = [
     piCommand: "curl -fsSL install.gpcybersecurity.com/spiderclaw | bash",
     links: [
       { label: "ZeroClaw Hub", href: "zeroclaw" },
-      { label: "OT Compliance", href: "ot-compliance" },
+      { label: "OT Compliance", href: "ot-compliance-l2" },
     ],
   },
   {
@@ -173,7 +173,7 @@ const LIVE_TOOLS = [
   { label: "Talent Scout", href: `${window?.location?.origin ?? ""}/talent-scout/`, badge: "LIVE", external: true },
   { label: "Legal AI", href: `${window?.location?.origin ?? ""}/verified-legal-ai/`, badge: "LIVE", external: true },
   { label: "Guardian QS", href: "/", badge: "LIVE", external: true },
-  { label: "AutoSpec", href: "autospec", badge: "LIVE" },
+  { label: "AutoSpec", href: `${window?.location?.origin ?? ""}/autospec/`, badge: "LIVE", external: true },
 ];
 
 // ── Showcase card ─────────────────────────────────────────────────────────────
@@ -343,7 +343,7 @@ export default function Home() {
                     className="inline-flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground rounded-lg font-bold text-sm hover:bg-primary/90 transition-all shadow-[0_0_24px_rgba(0,229,255,0.18)]">
                     Start a Conversation <ExternalLink className="w-4 h-4" />
                   </a>
-                  <a href={`${BASE}download`}
+                  <a href={`${BASE}on-prem-deploy`}
                     className="inline-flex items-center gap-2 px-5 py-3 border border-border bg-background/60 rounded-lg font-bold text-sm text-foreground hover:border-primary/40 transition-all">
                     Offline Installer <ChevronRight className="w-4 h-4" />
                   </a>

@@ -35,7 +35,7 @@ const CARDS: ShowcaseCard[] = [
     piCommand: "curl -fsSL install.gpcybersecurity.com/marssim-pi | bash",
     links: [
       { label: "Nuclear Telemetry Live", href: "nuclear-telemetry" },
-      { label: "Guardian QS", href: "guardian-qs-home", external: false },
+      { label: "Guardian QS", href: "https://kojie.works", external: true },
     ],
   },
   {
@@ -83,7 +83,7 @@ const CARDS: ShowcaseCard[] = [
     piCommand: "curl -fsSL install.gpcybersecurity.com/spiderclaw | bash",
     links: [
       { label: "ZeroClaw Hub", href: "zeroclaw" },
-      { label: "OT Compliance", href: "ot-compliance" },
+      { label: "OT Compliance", href: "ot-compliance-l2" },
     ],
   },
   {
@@ -106,7 +106,7 @@ const CARDS: ShowcaseCard[] = [
     ],
     piCommand: "curl -fsSL install.gpcybersecurity.com/guardian-qs | bash",
     links: [
-      { label: "Guardian QS App", href: "", external: true },
+      { label: "Guardian QS App", href: "https://kojie.works", external: true },
       { label: "SOC 2 Readiness", href: "soc2-readiness" },
     ],
   },
@@ -299,7 +299,7 @@ export default function BrownAiFde() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 border border-cyan-500/40 bg-cyan-500/5 text-cyan-300 font-bold rounded-lg text-sm hover:bg-cyan-500/10 transition-all">
                 Discuss a partnership <ArrowUpRight className="w-4 h-4" />
               </a>
-              <a href={`${BASE}download`}
+              <a href={`${BASE}on-prem-deploy`}
                 className="inline-flex items-center gap-2 px-5 py-2.5 border border-border bg-background/60 rounded-lg font-bold text-sm text-foreground hover:border-primary/40 transition-all">
                 Offline Installer <ChevronRight className="w-4 h-4" />
               </a>
