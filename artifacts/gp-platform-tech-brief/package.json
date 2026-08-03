@@ -8,7 +8,8 @@
     "build": "vite build --config vite.config.ts",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "validate-slides": "pnpm exec tsx scripts/validate-slides.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "export": "node scripts/gen-tech-brief-pptx.mjs"
   },
   "devDependencies": {
     "@replit/vite-plugin-cartographer": "catalog:",
@@ -26,5 +27,8 @@
     "tsx": "catalog:",
     "vite": "catalog:",
     "wouter": "catalog:"
+  },
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
   }
 }

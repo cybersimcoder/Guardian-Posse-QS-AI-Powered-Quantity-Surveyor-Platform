@@ -1081,6 +1081,10 @@ importers:
         version: 3.9.0(react@19.1.0)
 
   artifacts/gp-platform-tech-brief:
+    dependencies:
+      pptxgenjs:
+        specifier: ^4.0.1
+        version: 4.0.1
     devDependencies:
       '@replit/vite-plugin-cartographer':
         specifier: 'catalog:'
