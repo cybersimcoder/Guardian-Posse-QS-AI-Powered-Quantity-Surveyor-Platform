@@ -124,6 +124,7 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
   const [tab, setTab] = useState<"view"|"paste"|"upload">("view");
   const [pasteText, setPasteText] = useState("");
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState("");
   const [expanded, setExpanded] = useState(false);
@@ -134,16 +135,23 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
   async function saveTextTranscript() {
     if (!pasteText.trim()) return;
     setSaving(true);
+    setSaveError(null);
     try {
       const base = getApiBase();
-      await fetch(`${base}/api/crm/meetings/${meeting.id}`, {
+      const res = await fetch(`${base}/api/crm/meetings/${meeting.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ transcriptText: pasteText.trim() }),
       });
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({}));
+        throw new Error((e as { error?: string }).error ?? `HTTP ${res.status}`);
+      }
       onRefresh();
       setTab("view");
       setPasteText("");
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : "Save failed");
     } finally { setSaving(false); }
   }
 
@@ -173,15 +181,18 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
 
       // Step 3: Confirm on meeting record
       setUploadProgress("Confirming record…");
-      await fetch(`${base}/api/crm/meetings/${meeting.id}`, {
+      const confirmRes = await fetch(`${base}/api/crm/meetings/${meeting.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ transcriptFileKey: objectPath, transcriptFilename: file.name }),
       });
+      if (!confirmRes.ok) { setUploadProgress("Failed to confirm upload record"); return; }
 
       setUploadProgress("Upload complete");
       onRefresh();
       setTab("view");
+    } catch (e) {
+      setUploadProgress(`Upload error: ${e instanceof Error ? e.message : "Unknown error"}`);
     } finally { setUploading(false); }
   }
 
@@ -240,11 +251,16 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground text-xs font-mono hover:bg-primary/90 transition-colors disabled:opacity-50">
                 {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />} SAVE TRANSCRIPT
               </button>
-              <button onClick={() => { setTab("view"); setPasteText(""); }}
+              <button onClick={() => { setTab("view"); setPasteText(""); setSaveError(null); }}
                 className="px-3 py-1.5 border border-border/60 text-xs font-mono text-muted-foreground">
                 CANCEL
               </button>
             </div>
+            {saveError && (
+              <div className="flex items-center gap-1.5 text-[10px] font-mono text-red-400 mt-1">
+                <AlertCircle className="w-3 h-3 shrink-0" /> {saveError}
+              </div>
+            )}
           </div>
         )}
 

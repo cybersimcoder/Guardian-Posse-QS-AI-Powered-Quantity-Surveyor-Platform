@@ -442,16 +442,7 @@ export default function PreMeetingBrief() {
 
   const selectedContact = contacts?.find(c => c.id === selectedId) ?? null;
 
-  // Once contacts load and a contact is pre-selected, auto-generate the brief once
-  useEffect(() => {
-    if (!contactsLoading && selectedId && contacts?.some(c => c.id === selectedId) && !autoTriggered.current) {
-      autoTriggered.current = true;
-      generateBrief(selectedId);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contactsLoading, selectedId, contacts]);
-
-  async function generateBrief(idOverride?: number) {
+  const generateBrief = useCallback(async (idOverride?: number) => {
     const id = idOverride ?? selectedId;
     if (!id) return;
     setLoading(true);
@@ -470,7 +461,15 @@ export default function PreMeetingBrief() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [selectedId]);
+
+  // Once contacts load and a contact is pre-selected, auto-generate the brief once
+  useEffect(() => {
+    if (!contactsLoading && selectedId && contacts?.some(c => c.id === selectedId) && !autoTriggered.current) {
+      autoTriggered.current = true;
+      generateBrief(selectedId);
+    }
+  }, [contactsLoading, selectedId, contacts, generateBrief]);
 
   return (
     <div className="space-y-6 h-full flex flex-col">

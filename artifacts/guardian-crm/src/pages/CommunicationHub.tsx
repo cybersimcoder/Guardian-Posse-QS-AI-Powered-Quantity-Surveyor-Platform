@@ -66,8 +66,14 @@ function CommCard({ comm, onAcknowledge }: { comm: Communication; onAcknowledge:
   async function acknowledge() {
     setAcking(true);
     try {
-      await fetch(`${getApiBase()}/api/crm/communications/${comm.id}/acknowledge`, { method: "PATCH" });
+      const res = await fetch(`${getApiBase()}/api/crm/communications/${comm.id}/acknowledge`, { method: "PATCH" });
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({}));
+        console.error("[CommunicationHub] acknowledge failed:", (e as { error?: string }).error ?? `HTTP ${res.status}`);
+      }
       onAcknowledge();
+    } catch (e) {
+      console.error("[CommunicationHub] acknowledge network error:", e);
     } finally { setAcking(false); }
   }
 

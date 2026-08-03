@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, XCircle, RefreshCw, ExternalLink } from "lucide-react";
 
 function getApiBase() {
@@ -39,7 +39,7 @@ export default function RecruitingModeration() {
 
   const API_BASE = getApiBase();
 
-  const reload = async (f: Filter = filter) => {
+  const reload = useCallback(async (f: Filter) => {
     setLoading(true);
     setError(null);
     try {
@@ -56,9 +56,9 @@ export default function RecruitingModeration() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [API_BASE]);
 
-  useEffect(() => { reload(filter); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [filter]);
+  useEffect(() => { reload(filter); }, [filter, reload]);
 
   const decide = async (job: Job, decision: "approved" | "rejected") => {
     const note = decision === "rejected"

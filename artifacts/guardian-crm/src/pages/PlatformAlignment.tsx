@@ -401,7 +401,7 @@ function CybDocQueue() {
   const pending = docs.filter(d => d.pushStatus === "pending");
   const allSelected = pending.length > 0 && pending.every(d => selected.has(d.docId));
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const [listRes, logRes] = await Promise.all([
@@ -419,9 +419,9 @@ function CybDocQueue() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
-  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [load]);
 
   function toggleAll() {
     if (allSelected) setSelected(new Set());
@@ -721,15 +721,15 @@ export default function PlatformAlignment() {
     }
   }, []);
 
-  async function pollAll() {
+  const pollAll = useCallback(async () => {
     setPollingAll(true);
     setLastSync(nowIso());
     await Promise.all(ENDPOINTS.map(ep => pollEndpoint(ep)));
     setPollingAll(false);
-  }
+  }, [pollEndpoint]);
 
   // Auto-poll on mount
-  useEffect(() => { pollAll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { pollAll(); }, [pollAll]);
 
   const okCount = ENDPOINTS.filter(ep => states[ep.key]?.status === "ok").length;
   const errCount = ENDPOINTS.filter(ep => states[ep.key]?.status === "error").length;

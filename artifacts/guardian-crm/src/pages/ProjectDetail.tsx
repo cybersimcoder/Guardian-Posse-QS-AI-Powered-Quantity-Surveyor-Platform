@@ -243,8 +243,11 @@ function PentestTab({ projectId }: { projectId: number }) {
   }
 
   async function loadScope() {
-    const r = await fetch(`${getApiBase()}/api/pentest/scope`);
-    setScope(await r.json() as Record<string, unknown>);
+    try {
+      const r = await fetch(`${getApiBase()}/api/pentest/scope`);
+      if (r.ok) setScope(await r.json() as Record<string, unknown>);
+      else setScope({ error: `HTTP ${r.status}` });
+    } catch { setScope({ error: "unreachable" }); }
   }
 
   async function loadFindings() {
