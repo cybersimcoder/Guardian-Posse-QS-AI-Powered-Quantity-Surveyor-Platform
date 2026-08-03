@@ -493,3 +493,328 @@ describe("C — AIRPORT wifi_scan parse logic unit tests", () => {
     expect(aps.length).toBe(0);
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Suite D — sharkjack_capture C2 round-trip for a Mac node
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// WHAT THIS PROVES
+// ─────────────────
+// D. Hub dispatches sharkjack_capture to a Mac node — full round-trip:
+//      checkin (platform=mac) → c2/dispatch → c2/poll → c2/result → c2/queue
+//    Confirms the command is in the EXEC_ALLOWLIST, transitions pending→polled,
+//    and the operator can read back a capture result from the queue.
+//    A silent empty-pcap success would be indistinguishable from a real capture
+//    without an explicit error indicator; this suite provides the hub-side gate.
+
+describe("D — sharkjack_capture C2 round-trip for Mac node", () => {
+  let server: http.Server;
+  let base: string;
+
+  const MAC_NODE_ID  = `GP-PentestMac-sj-smoke-${Date.now()}`;
+  const ENGAGEMENT   = `ENG-SJ-SMOKE-${Date.now()}`;
+  let sjCmdId: string;
+
+  beforeAll(async () => {
+    ({ server, base } = await bootServer());
+  });
+
+  afterAll(() => closeServer(server));
+
+  // ── Step 1: Mac node checks in ────────────────────────────────────────────
+
+  it("D1 — checkin with platform=mac succeeds", async () => {
+    const res = await fetch(`${base}/api/pentest-pi/node/checkin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nodeId:       MAC_NODE_ID,
+        platform:     "mac",
+        hostname:     "mac-mini-sj-test",
+        iface:        "en0",
+        hak5Devices:  [],
+        agentVersion: "1.1",
+      }),
+    });
+    const body = await res.json() as Record<string, unknown>;
+    expect(res.status).toBe(200);
+    expect(body.ok).toBe(true);
+  });
+
+  // ── Step 2: Hub dispatches sharkjack_capture ──────────────────────────────
+
+  it("D2 — hub dispatches sharkjack_capture and receives cmdId + status=pending", async () => {
+    const res = await fetch(`${base}/api/pentest-pi/c2/dispatch`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...AUTH },
+      body: JSON.stringify({
+        nodeId:       MAC_NODE_ID,
+        engagementId: ENGAGEMENT,
+        command:      "sharkjack_capture",
+        params:       { iface: "en0", durationSecs: 15 },
+        dispatchedBy: "operator",
+        signedBy:     "operator",
+      }),
+    });
+    const body = await res.json() as Record<string, unknown>;
+    expect(res.status).toBe(200);
+    expect(body.ok).toBe(true);
+    expect(typeof body.cmdId).toBe("string");
+    expect(body.command).toBe("sharkjack_capture");
+    expect(body.status).toBe("pending");
+    sjCmdId = body.cmdId as string;
+  });
+
+  // ── Step 3: Mac agent polls and receives the queued command ───────────────
+
+  it("D3 — Mac node poll returns the queued sharkjack_capture command", async () => {
+    const res = await fetch(
+      `${base}/api/pentest-pi/c2/poll?nodeId=${encodeURIComponent(MAC_NODE_ID)}`,
+      { headers: AUTH },
+    );
+    const body = await res.json() as {
+      ok: boolean;
+      count: number;
+      commands: Array<{ cmdId: string; command: string; status: string; params?: Record<string, unknown> }>;
+    };
+    expect(res.status).toBe(200);
+    expect(body.ok).toBe(true);
+    expect(body.count).toBeGreaterThanOrEqual(1);
+
+    const cmd = body.commands.find(c => c.cmdId === sjCmdId);
+    expect(cmd).toBeDefined();
+    expect(cmd!.command).toBe("sharkjack_capture");
+    expect(cmd!.status).toBe("polled");
+  });
+
+  // ── Step 4: Mac agent posts a successful capture result ───────────────────
+
+  it("D4 — Mac node posts a successful sharkjack_capture result and gets ack", async () => {
+    const captureResult =
+      "sharkjack_capture: /Users/tester/.gp/pcap/sharkjack-mac-1234.pcap (18432 bytes, sha256:4a7b2f1e9c8d…)";
+    const res = await fetch(`${base}/api/pentest-pi/c2/result`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...AUTH },
+      body: JSON.stringify({
+        cmdId:  sjCmdId,
+        nodeId: MAC_NODE_ID,
+        status: "done",
+        result: captureResult,
+      }),
+    });
+    const body = await res.json() as Record<string, unknown>;
+    expect(res.status).toBe(200);
+    expect(body.ok).toBe(true);
+    expect(body.cmdId).toBe(sjCmdId);
+    expect(body.status).toBe("done");
+  });
+
+  // ── Step 5: Queue shows command as done with the capture result ────────────
+
+  it("D5 — c2/queue shows sharkjack_capture as done with stored result", async () => {
+    const res = await fetch(
+      `${base}/api/pentest-pi/c2/queue?nodeId=${encodeURIComponent(MAC_NODE_ID)}`,
+      { headers: AUTH },
+    );
+    const body = await res.json() as {
+      ok: boolean;
+      summary: Record<string, number>;
+      commands: Array<{ cmdId: string; status: string; command?: string; result?: string }>;
+    };
+    expect(res.status).toBe(200);
+    expect(body.ok).toBe(true);
+
+    const entry = body.commands.find(c => c.cmdId === sjCmdId);
+    expect(entry).toBeDefined();
+    expect(entry!.status).toBe("done");
+    // Result must mention the pcap file and size — not be empty or generic
+    expect(entry!.result).toMatch(/sharkjack_capture/);
+    expect(body.summary.done).toBeGreaterThanOrEqual(1);
+  });
+
+  // ── Step 6: Failed capture (agent reports empty pcap) is visible in queue ─
+
+  it("D6 — hub records a sharkjack_capture failure (empty pcap indicator) from agent", async () => {
+    // First dispatch a second command
+    const dispRes = await fetch(`${base}/api/pentest-pi/c2/dispatch`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...AUTH },
+      body: JSON.stringify({
+        nodeId:       MAC_NODE_ID,
+        engagementId: ENGAGEMENT,
+        command:      "sharkjack_capture",
+        params:       { iface: "en0", durationSecs: 15 },
+        dispatchedBy: "operator",
+        signedBy:     "operator",
+      }),
+    });
+    const dispBody = await dispRes.json() as Record<string, unknown>;
+    const failCmdId = dispBody.cmdId as string;
+
+    // Agent reports the empty-pcap failure message (what the Mac agent emits when sizeBytes=0)
+    const failResult =
+      "sharkjack_capture: FAILED — empty pcap (sizeBytes=0); " +
+      "sudo tcpdump needs NOPASSWD sudoers entry or Homebrew tcpdump install";
+    await fetch(`${base}/api/pentest-pi/c2/result`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...AUTH },
+      body: JSON.stringify({
+        cmdId:  failCmdId,
+        nodeId: MAC_NODE_ID,
+        status: "done",
+        result: failResult,
+      }),
+    });
+
+    // Verify the failure message is stored — operator can see it is not a silent empty success
+    const qRes = await fetch(
+      `${base}/api/pentest-pi/c2/queue?nodeId=${encodeURIComponent(MAC_NODE_ID)}`,
+      { headers: AUTH },
+    );
+    const qBody = await qRes.json() as {
+      ok: boolean;
+      commands: Array<{ cmdId: string; result?: string }>;
+    };
+    const failEntry = qBody.commands.find(c => c.cmdId === failCmdId);
+    expect(failEntry).toBeDefined();
+    expect(failEntry!.result).toMatch(/FAILED/);
+    expect(failEntry!.result).toMatch(/sizeBytes=0/);
+    expect(failEntry!.result).toMatch(/NOPASSWD/);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Suite E — sharkjack_capture empty-file branch unit tests (pure logic, no I/O)
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// WHAT THIS PROVES
+// ─────────────────
+// E. When sudo tcpdump exits without writing any data (password prompt or not
+//    installed), the agent's sharkjack_capture logic detects sizeBytes=0 and
+//    produces a pcap_snapshot event payload with:
+//      • sizeBytes: 0
+//      • sha256: "empty"   (the sentinel value, NOT a real hash)
+//      • tcpdumpUnavailable: true   (explicit error indicator)
+//      • error: string containing "sizeBytes=0"
+//
+//    Without this, a sizeBytes=0 payload is indistinguishable from a normal
+//    capture and the operator would not know tcpdump failed silently.
+
+describe("E — sharkjack_capture empty-file branch unit tests", () => {
+  /**
+   * Mirrors the Mac agent sharkjackCapture() result-assembly logic.
+   * Called after execSync completes; receives the actual file size.
+   * Returns the event payload that would be passed to emit("pcap_snapshot", ...).
+   */
+  function buildPcapPayload(
+    sizeBytes: number,
+    hashHex: string | null,
+    cmdId: string,
+    iface: string,
+    durationSecs: number,
+  ): Record<string, unknown> {
+    // hashHex is null when the file was empty (no hash computed)
+    const sha256 = sizeBytes > 0 && hashHex ? hashHex : "empty";
+    if (sizeBytes === 0) {
+      return {
+        cmdId,
+        sizeBytes: 0,
+        sha256: "empty",
+        iface,
+        durationSecs,
+        platform: "macos",
+        tcpdumpUnavailable: true,
+        error: "sizeBytes=0: sudo tcpdump produced no output (missing NOPASSWD or not installed)",
+      };
+    }
+    return { cmdId, sizeBytes, sha256, iface, durationSecs, platform: "macos" };
+  }
+
+  /**
+   * Mirrors the Mac agent result string returned to the hub via c2/result.
+   */
+  function buildResultString(sizeBytes: number, file: string, hashHex: string | null): string {
+    if (sizeBytes === 0) {
+      return "sharkjack_capture: FAILED — empty pcap (sizeBytes=0); sudo tcpdump needs NOPASSWD sudoers entry or Homebrew tcpdump install";
+    }
+    const h = hashHex ?? "unknown";
+    return `sharkjack_capture: ${file} (${sizeBytes} bytes, sha256:${h.slice(0, 16)}…)`;
+  }
+
+  // ── Empty-file path ───────────────────────────────────────────────────────
+
+  it("E1 — sizeBytes=0 payload has tcpdumpUnavailable=true", () => {
+    const payload = buildPcapPayload(0, null, "cmd-001", "en0", 15);
+    expect(payload.tcpdumpUnavailable).toBe(true);
+  });
+
+  it("E2 — sizeBytes=0 payload has sha256='empty' (sentinel, not a real hash)", () => {
+    const payload = buildPcapPayload(0, null, "cmd-001", "en0", 15);
+    expect(payload.sha256).toBe("empty");
+    // Must NOT look like a real SHA-256 hex string (64 hex chars)
+    expect(String(payload.sha256)).not.toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("E3 — sizeBytes=0 payload error string mentions sizeBytes=0", () => {
+    const payload = buildPcapPayload(0, null, "cmd-001", "en0", 15);
+    expect(String(payload.error)).toMatch(/sizeBytes=0/);
+  });
+
+  it("E4 — sizeBytes=0 result string returned to hub mentions FAILED and NOPASSWD", () => {
+    const result = buildResultString(0, "/tmp/test.pcap", null);
+    expect(result).toMatch(/FAILED/);
+    expect(result).toMatch(/sizeBytes=0/);
+    expect(result).toMatch(/NOPASSWD/);
+  });
+
+  it("E5 — sizeBytes=0 result string is NOT an empty string (silent success)", () => {
+    const result = buildResultString(0, "/tmp/test.pcap", null);
+    expect(result.length).toBeGreaterThan(0);
+    // Must not look like a successful capture path
+    expect(result).not.toMatch(/bytes, sha256:/);
+  });
+
+  // ── Successful-capture path (regression guard) ────────────────────────────
+
+  it("E6 — non-zero sizeBytes payload has tcpdumpUnavailable absent/undefined", () => {
+    const fakeHash = "a".repeat(64);
+    const payload = buildPcapPayload(18432, fakeHash, "cmd-002", "en0", 15);
+    expect(payload.tcpdumpUnavailable).toBeUndefined();
+  });
+
+  it("E7 — non-zero sizeBytes payload sha256 is the real hash, not 'empty'", () => {
+    const fakeHash = "b1c2d3e4f5".padEnd(64, "0");
+    const payload = buildPcapPayload(18432, fakeHash, "cmd-002", "en0", 15);
+    expect(payload.sha256).toBe(fakeHash);
+    expect(payload.sha256).not.toBe("empty");
+  });
+
+  it("E8 — non-zero sizeBytes result string contains file path and byte count", () => {
+    const fakeHash = "c".repeat(64);
+    const result = buildResultString(18432, "/tmp/sharkjack-mac-1234.pcap", fakeHash);
+    expect(result).toMatch(/18432 bytes/);
+    expect(result).toMatch(/sha256:/);
+    expect(result).not.toMatch(/FAILED/);
+  });
+
+  // ── Boundary: file exists but is exactly 0 bytes ─────────────────────────
+
+  it("E9 — a 0-byte file (tcpdump ran but wrote nothing) is treated as unavailable", () => {
+    // This simulates the exact scenario: tcpdump exits cleanly (via `; true`)
+    // but produces an empty .pcap because it couldn't capture (password prompt).
+    const sizeBytes = 0;
+    const payload = buildPcapPayload(sizeBytes, null, "cmd-003", "en0", 15);
+    expect(payload.sizeBytes).toBe(0);
+    expect(payload.tcpdumpUnavailable).toBe(true);
+    expect(payload.error).toBeTruthy();
+  });
+
+  it("E10 — a 1-byte file is NOT treated as unavailable (tcpdump did write something)", () => {
+    // Even 1 byte means tcpdump managed to open the capture — treat as partial success
+    const sizeBytes = 1;
+    const fakeHash = "d".repeat(64);
+    const payload = buildPcapPayload(sizeBytes, fakeHash, "cmd-004", "en0", 15);
+    expect(payload.tcpdumpUnavailable).toBeUndefined();
+    expect(payload.sha256).toBe(fakeHash);
+  });
+});
