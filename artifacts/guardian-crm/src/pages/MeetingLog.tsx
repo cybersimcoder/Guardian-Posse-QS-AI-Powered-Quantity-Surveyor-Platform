@@ -62,8 +62,9 @@ function fmtTime(iso: string) {
 
 // ── Create Modal ──────────────────────────────────────────────────────────────
 
-function CreateModal({ contacts, onClose, onCreated }: {
+function CreateModal({ contacts, contactsError, onClose, onCreated }: {
   contacts: Contact[];
+  contactsError?: string | null;
   onClose: () => void;
   onCreated: (id: number) => void;
 }) {
@@ -142,14 +143,21 @@ function CreateModal({ contacts, onClose, onCreated }: {
             </div>
             <div>
               <label className={lbl}>Contact</label>
-              <select className={inp} value={form.contactId} onChange={e => set("contactId", e.target.value)}>
-                <option value="">— No contact —</option>
-                {contacts.map(c => (
-                  <option key={c.id} value={c.id}>
-                    {c.firstName} {c.lastName}{c.company ? ` · ${c.company}` : ""}
-                  </option>
-                ))}
-              </select>
+              {contactsError ? (
+                <div className="flex items-center gap-1.5 px-2.5 py-1.5 border border-yellow-700/40 bg-yellow-900/10 text-yellow-400 text-xs font-mono">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  Could not load contacts — type a name manually in Attendees or retry
+                </div>
+              ) : (
+                <select className={inp} value={form.contactId} onChange={e => set("contactId", e.target.value)}>
+                  <option value="">— No contact —</option>
+                  {contacts.map(c => (
+                    <option key={c.id} value={c.id}>
+                      {c.firstName} {c.lastName}{c.company ? ` · ${c.company}` : ""}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
             <div>
               <label className={lbl}>Location / Platform</label>
@@ -186,6 +194,7 @@ export default function MeetingLog() {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [contactsError, setContactsError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
@@ -196,28 +205,62 @@ export default function MeetingLog() {
   async function load() {
     setLoading(true);
     setLoadError(null);
+    setContactsError(null);
     const controller = new AbortController();
-    try {
-      const base = getApiBase();
-      const [mRes, cRes] = await Promise.all([
-        fetch(`${base}/api/crm/meetings`, { signal: controller.signal }),
-        fetch(`${base}/api/crm/contacts`, { signal: controller.signal }),
-      ]);
-      if (!mRes.ok) throw new Error(`Meetings: HTTP ${mRes.status}`);
-      if (!cRes.ok) throw new Error(`Contacts: HTTP ${cRes.status}`);
-      const [mData, cData] = await Promise.all([mRes.json(), cRes.json()]);
-      if (mountedRef.current) {
-        setMeetings(Array.isArray(mData) ? mData : []);
-        setContacts(Array.isArray(cData) ? cData : []);
-      }
-    } catch (e) {
-      if (mountedRef.current && (e as Error).name !== "AbortError") {
-        setLoadError(e instanceof Error ? e.message : "Failed to load meetings");
+    const base = getApiBase();
+    const [mResult, cResult] = await Promise.allSettled([
+      fetch(`${base}/api/crm/meetings`, { signal: controller.signal }),
+      fetch(`${base}/api/crm/contacts`, { signal: controller.signal }),
+    ]);
+    if (!mountedRef.current) return;
+
+    // Meetings (primary — drives the page error state)
+    if (mResult.status === "rejected") {
+      const name = (mResult.reason as Error)?.name;
+      if (name !== "AbortError") {
+        setLoadError((mResult.reason as Error)?.message ?? "Failed to load meetings");
         setMeetings([]);
       }
-    } finally {
-      if (mountedRef.current) setLoading(false);
+    } else {
+      const mRes = mResult.value;
+      if (!mRes.ok) {
+        setLoadError(`Meetings: HTTP ${mRes.status}`);
+        setMeetings([]);
+      } else {
+        try {
+          const mData = await mRes.json();
+          if (mountedRef.current) setMeetings(Array.isArray(mData) ? mData : []);
+        } catch {
+          setLoadError("Failed to parse meetings response");
+          setMeetings([]);
+        }
+      }
     }
+
+    // Contacts (secondary — failure is surfaced inside the Create modal only)
+    if (cResult.status === "rejected") {
+      const name = (cResult.reason as Error)?.name;
+      if (name !== "AbortError") {
+        setContactsError((cResult.reason as Error)?.message ?? "Could not load contacts");
+        setContacts([]);
+      }
+    } else {
+      const cRes = cResult.value;
+      if (!cRes.ok) {
+        setContactsError(`Could not load contacts (HTTP ${cRes.status})`);
+        setContacts([]);
+      } else {
+        try {
+          const cData = await cRes.json();
+          if (mountedRef.current) setContacts(Array.isArray(cData) ? cData : []);
+        } catch {
+          setContactsError("Could not parse contacts response");
+          setContacts([]);
+        }
+      }
+    }
+
+    if (mountedRef.current) setLoading(false);
   }
 
   useEffect(() => { load(); }, []);
@@ -250,6 +293,7 @@ export default function MeetingLog() {
       {showCreate && (
         <CreateModal
           contacts={contacts}
+          contactsError={contactsError}
           onClose={() => setShowCreate(false)}
           onCreated={id => { setShowCreate(false); navigate(`/meetings/${id}`); }}
         />
