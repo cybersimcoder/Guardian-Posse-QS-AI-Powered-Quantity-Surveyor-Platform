@@ -659,7 +659,7 @@ export default function KojieHub() {
                   <span className="text-slate-200 text-sm font-semibold">PCM^RTOS Testbed</span>
                   <span className="text-xs text-cyan-400 font-mono">READY</span>
                 </div>
-                <div className="text-xs text-slate-500">110 runners · NeurPac + rtosPCM</div>
+                <div className="text-xs text-slate-500">110 runners · Nucleus + rtosPCM</div>
               </div>
             </div>
           )}

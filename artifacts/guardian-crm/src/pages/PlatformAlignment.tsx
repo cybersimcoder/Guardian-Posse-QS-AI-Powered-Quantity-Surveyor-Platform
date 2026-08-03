@@ -81,7 +81,7 @@ const ENDPOINTS: RelayEndpoint[] = [
     key: "pcm-telemetry",
     label: "PCM^RTOS Telemetry",
     path: "/api/relay/gp/pcm-telemetry",
-    desc: "Real-time NeurPac / PCM^RTOS codec telemetry — latency, encapsulation count, relay integrity.",
+    desc: "Real-time Nucleus / PCM^RTOS codec telemetry — latency, encapsulation count, relay integrity.",
     cmRelevance: "Telemetry receipts are CIs under CI-INF-003. Deviations trigger an automatic ECO in the CM record.",
     icon: Activity, color: "text-cyan-400",
   },
