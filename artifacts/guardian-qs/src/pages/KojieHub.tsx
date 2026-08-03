@@ -17,7 +17,7 @@ import {
   GitMerge, AlertTriangle, WifiOff, ArrowLeftRight,
   BookOpen, Atom, Thermometer, Droplets, Gauge, ShieldAlert,
   Monitor, Laptop, HardDrive, Server as ServerIcon,
-  Heart, Plane, BrainCircuit,
+  Heart, Plane, BrainCircuit, Search, X as XIcon, ScanLine,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
@@ -468,6 +468,32 @@ function QuickLink({ label, path, href, icon: Icon, color = "violet" }: {
   );
 }
 
+// ── Hub search / category metadata ────────────────────────────────────────────
+
+const CATEGORY_CHIPS = [
+  { id: "all",      label: "🗂 All",       active: "bg-amber-700 text-white border-amber-600",   inactive: "text-slate-400 border-slate-700 hover:text-slate-200 hover:border-amber-700/50" },
+  { id: "edge",     label: "🖥 Edge / Pi", active: "bg-blue-700 text-white border-blue-600",     inactive: "text-slate-400 border-slate-700 hover:text-slate-200 hover:border-blue-600/50" },
+  { id: "security", label: "🛡 Security",  active: "bg-rose-700 text-white border-rose-600",     inactive: "text-slate-400 border-slate-700 hover:text-slate-200 hover:border-rose-600/50" },
+  { id: "comms",    label: "📡 Comms",     active: "bg-violet-700 text-white border-violet-600", inactive: "text-slate-400 border-slate-700 hover:text-slate-200 hover:border-violet-600/50" },
+  { id: "platform", label: "⚙ Platform",  active: "bg-cyan-700 text-white border-cyan-600",     inactive: "text-slate-400 border-slate-700 hover:text-slate-200 hover:border-cyan-600/50" },
+];
+
+const SECTIONS_META = [
+  { id: "pi-deploy",    label: "Pi Deploy Center",                cats: ["edge"],                kws: ["pi","deploy","nuclear","doe","medical","drone","water","linac","arcs","mcp","radiation","scada"],   desc: "One-click install scripts for all Pi deployment types",         color: "amber"  },
+  { id: "desktop-dcsa", label: "Desktop Cybersecurity Sovereign", cats: ["security","edge"],     kws: ["desktop","linux","macos","windows","dcsa","firewall","sovereign","agent"],                          desc: "FAM-DCSA — Linux, macOS, Windows sovereign agents",             color: "violet" },
+  { id: "mac-wifi",     label: "Mac Mini — WiFi Network Defense", cats: ["security"],            kws: ["wifi","wireless","mac","mini","802.11","wpa","ap","rogue","aircrack","airport","network","evil"],   desc: "Passive 802.11 monitoring + rogue AP detection on M4 Mac Mini", color: "blue",  isNew: true  },
+  { id: "pi-mesh",      label: "Pi Sovereign Mesh",               cats: ["edge"],                kws: ["mesh","network","pmn","peers","topology","partition","gossip"],                                     desc: "FAM-PMN — live mesh topology and receipt chain",                color: "cyan"   },
+  { id: "pcm-testbed",  label: "PCM^RTOS + Nucleus Testbed",      cats: ["platform"],            kws: ["pcm","rtos","nucleus","testbed","codec","spiderclaw","runner"],                                     desc: "110 test runners — PCM + Nucleus + SpiderClaw",                 color: "cyan"   },
+  { id: "compliance",   label: "Compliance Command",              cats: ["security"],            kws: ["cmmc","fedramp","nerc","soc2","spiderclaw","ato","compliance","nist"],                              desc: "SpiderClaw-mapped compliance across all frameworks",             color: "emerald"},
+  { id: "secure-comms", label: "Secure Comms",                    cats: ["comms"],               kws: ["messenger","relay","pq","mint","frequency","telemetry","comms","quantum"],                         desc: "Family-grade PQ secure communications",                          color: "violet" },
+  { id: "automations",  label: "Automations",                     cats: ["comms"],               kws: ["zapier","gmail","resend","notify","webhook","automation","email"],                                  desc: "Zapier, Gmail, Resend integrations",                             color: "orange" },
+  { id: "gp-rtos",      label: "GP_RTOS + PCM Patent Chain",      cats: ["platform"],            kws: ["rtos","patent","freertos","pcm","invention","gp_rtos","harness"],                                  desc: "1437 inventions, FreeRTOS POSIX harness, Raspberry Pi ready",   color: "sky"    },
+  { id: "verigate",     label: "VeriGate + AuthentiAAD",          cats: ["security","platform"], kws: ["verigate","authentiaad","compliance","vcg","crta","trade","governance"],                           desc: "VCG Trade Governance, AuthentiAAD Speed, Compliance Hub",       color: "rose"   },
+  { id: "pen-test",     label: "Pen Testing Pi",                  cats: ["security"],            kws: ["pentest","hak5","pcap","nmap","c2","findings","pen","test","exploit"],                             desc: "FAM-PTP — offline Pi pen test node with 10 CRTA receipts",      color: "red",   href: "/kojie-tools/pentest-pi" },
+] as const;
+
+type SectionMeta = typeof SECTIONS_META[number];
+
 // ── Main ───────────────────────────────────────────────────────────────────────
 
 export default function KojieHub() {
@@ -489,6 +515,16 @@ export default function KojieHub() {
   const [notifyState, setNotifyState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [notifyMsg, setNotifyMsg] = useState("");
   const [activeTab, setActiveTab] = useState<"pi-scripts" | "fleet-deploy">("pi-scripts");
+  const [hubCategory, setHubCategory] = useState<string>("all");
+  const [hubSearch, setHubSearch] = useState("");
+
+  const q = hubSearch.toLowerCase().trim();
+  const filteredSections = (SECTIONS_META as readonly SectionMeta[]).filter(s => {
+    const catMatch = hubCategory === "all" || (s.cats as readonly string[]).includes(hubCategory);
+    const kwMatch = !q || (s.kws as readonly string[]).some(k => k.includes(q)) || s.label.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+    return catMatch && kwMatch;
+  });
+  const isFiltering = !!q || hubCategory !== "all";
 
   const loadStatus = useCallback(async () => {
     setStatusLoading(true);
@@ -698,8 +734,84 @@ export default function KojieHub() {
         )}
 
         {activeTab === "pi-scripts" && (<>
+
+        {/* ── Hub Search + Category Filter ─────────────────────────────────── */}
+        <div className="space-y-3">
+          {/* Search input */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+            <input
+              type="text"
+              value={hubSearch}
+              onChange={e => setHubSearch(e.target.value)}
+              placeholder="Search sections — Pi, WiFi, compliance, comms, patent…"
+              className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-slate-900/60 border border-slate-700 text-slate-200 text-sm placeholder-slate-600 focus:outline-none focus:border-amber-600/60 transition-colors"
+            />
+            {hubSearch && (
+              <button onClick={() => setHubSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors">
+                <XIcon className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* Category chips */}
+          <div className="flex flex-wrap gap-2">
+            {CATEGORY_CHIPS.map(c => (
+              <button key={c.id} onClick={() => setHubCategory(c.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${hubCategory === c.id ? c.active : c.inactive}`}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Filtered results index */}
+          {isFiltering && (
+            <div className="space-y-2 pt-1">
+              <p className="text-slate-500 text-xs font-semibold uppercase tracking-wide">
+                {filteredSections.length} section{filteredSections.length !== 1 ? "s" : ""} match
+                {hubCategory !== "all" ? ` · ${CATEGORY_CHIPS.find(c => c.id === hubCategory)?.label}` : ""}
+                {q ? ` · "${hubSearch}"` : ""}
+              </p>
+              {filteredSections.length === 0 ? (
+                <p className="text-slate-600 text-sm">No sections match — try a different term or click <button className="text-amber-400 hover:text-amber-300 underline" onClick={() => { setHubSearch(""); setHubCategory("all"); }}>All</button>.</p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                  {filteredSections.map(s => {
+                    const isNew = "isNew" in s && s.isNew;
+                    const href = "href" in s ? s.href as string : undefined;
+                    return (
+                      <button key={s.id}
+                        onClick={() => {
+                          if (href) { window.open(href, "_blank"); return; }
+                          setHubSearch(""); setHubCategory("all");
+                          setTimeout(() => document.getElementById(`hub-section-${s.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+                        }}
+                        className={`flex items-start gap-3 p-3 rounded-xl border text-left transition-all hover:bg-slate-800/60 ${isNew ? "border-amber-600/50 bg-amber-950/10" : "border-slate-700/50 bg-slate-900/40"}`}>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-slate-100 text-xs font-bold leading-tight">{s.label}</span>
+                            {isNew && <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-amber-700/80 text-amber-200 uppercase tracking-wide">NEW</span>}
+                            {href && <ExternalLink className="w-2.5 h-2.5 text-slate-500 flex-shrink-0" />}
+                          </div>
+                          <div className="text-slate-500 text-[10px] mt-0.5 leading-tight">{s.desc}</div>
+                          <div className="flex flex-wrap gap-1 mt-1.5">
+                            {(s.cats as readonly string[]).map(cat => (
+                              <span key={cat} className="text-[9px] font-mono px-1 py-0.5 rounded border border-slate-700 text-slate-500">{cat}</span>
+                            ))}
+                          </div>
+                        </div>
+                        <ChevronRight className="w-3.5 h-3.5 text-slate-600 flex-shrink-0 mt-0.5" />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
         {/* ── Pi Deploy Center ─────────────────────────────────────────────── */}
-        <section className="flex flex-col gap-8">
+        <section id="hub-section-pi-deploy" className="flex flex-col gap-8">
           <SectionHeader icon={Cpu} label="Pi Deploy Center — Sovereign Edge Intelligence" color="amber" />
           <p className="text-slate-500 text-sm -mt-4">
             One-click install scripts for every Pi deployment type. Each script installs the domain-specific PCM^RTOS agent, wires systemd auto-start, and begins generating patent-chain receipts immediately.
@@ -1033,7 +1145,7 @@ export default function KojieHub() {
         </section>
 
         {/* ── Desktop Cybersecurity Sovereign ──────────────────────────────── */}
-        <section className="flex flex-col gap-8">
+        <section id="hub-section-desktop-dcsa" className="flex flex-col gap-8">
           <SectionHeader icon={Monitor} label="Desktop Cybersecurity Sovereign — FAM-DCSA · GP-#1428–#1437" color="violet" />
           <p className="text-slate-500 text-sm -mt-4">
             One-script, end-to-end install. When this machine connects to the network it becomes your cybersecurity command post —
@@ -1288,8 +1400,195 @@ export default function KojieHub() {
           </div>
         </section>
 
+        {/* ── Mac Mini M4 — WiFi Network Defense ──────────────────────────── */}
+        <section id="hub-section-mac-wifi" className="flex flex-col gap-6">
+          <SectionHeader icon={Wifi} label="Mac Mini M4 — WiFi Network Defense" color="blue" />
+          <p className="text-slate-500 text-sm -mt-4">
+            Turn your M4 Mac Mini into a passive WiFi security sentinel. No injection, no RF emission — only listening.
+            Detects rogue APs, audits connected devices, and generates <span className="text-blue-400">WIFI-DEF-CR</span> CRTA receipts
+            via the Pen Testing Pi automation engine.
+          </p>
+
+          {/* Capability grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              {
+                icon: ScanLine, color: "blue",
+                title: "AP Discovery",
+                desc: "airport -s scans all 2.4 GHz + 5 GHz channels. Builds a live SSID→BSSID map with signal strength and security mode (WPA2/WPA3/Open).",
+                cmd: "/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport -s",
+              },
+              {
+                icon: Network, color: "cyan",
+                title: "Connected Device Audit",
+                desc: "arp -a + nmap -sn enumerate every host on the local subnet. Generates a MAC→IP→hostname inventory for DHCP anomaly detection.",
+                cmd: "sudo nmap -sn 192.168.1.0/24 -oN /tmp/gp-hosts.txt",
+              },
+              {
+                icon: Wifi, color: "amber",
+                title: "Rogue AP / Evil-Twin Detection",
+                desc: "Compares all detected BSSIDs broadcasting your SSID against the known-good router MAC. Flags any evil-twin or misconfigured guest AP.",
+                cmd: "# Automated by gp-wifi-defense.sh — no manual step needed",
+              },
+              {
+                icon: Activity, color: "violet",
+                title: "Passive Traffic Capture",
+                desc: "tcpdump on the active WiFi interface captures probe requests, ARP spoofing patterns, and unencrypted broadcast traffic — zero injection.",
+                cmd: "sudo tcpdump -i en0 -G 60 -W 1 -w /tmp/gp-wifi-$(date +%s).pcap",
+              },
+            ].map(({ icon: Icon, color, title, desc, cmd }) => (
+              <div key={title} className={`rounded-xl border border-${color}-800/40 bg-${color}-950/10 p-4 flex flex-col gap-3`}>
+                <div className="flex items-center gap-2.5">
+                  <div className={`w-8 h-8 rounded-lg bg-${color}-950/60 border border-${color}-700/40 flex items-center justify-center flex-shrink-0`}>
+                    <Icon className={`w-4 h-4 text-${color}-400`} />
+                  </div>
+                  <span className={`text-${color}-300 font-bold text-sm`}>{title}</span>
+                </div>
+                <p className="text-slate-500 text-xs leading-relaxed">{desc}</p>
+                <div className="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2">
+                  <code className="text-xs font-mono text-slate-400 break-all">{cmd}</code>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Setup block */}
+          <div className="rounded-xl border border-slate-700/50 bg-slate-900/30 p-5">
+            <div className="flex items-center gap-2.5 mb-3">
+              <Laptop className="w-4 h-4 text-blue-400" />
+              <span className="text-slate-200 font-bold text-sm">One-time Setup — Mac Mini M4</span>
+              <span className="ml-auto text-xs text-slate-500 font-mono">Homebrew required</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+                <p className="text-slate-600 text-xs font-mono mb-1.5"># Install tools</p>
+                <code className="text-xs font-mono text-slate-300 select-all">brew install nmap masscan tcpdump wireshark aircrack-ng</code>
+              </div>
+              <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+                <p className="text-slate-600 text-xs font-mono mb-1.5"># Allow tcpdump without sudo (one-time)</p>
+                <code className="text-xs font-mono text-slate-300 select-all">sudo chmod +x $(which tcpdump)</code>
+              </div>
+            </div>
+            <div className="mt-3 rounded-lg border border-amber-800/30 bg-amber-950/10 p-3">
+              <p className="text-amber-300 text-xs font-bold mb-1">⚠ macOS WiFi monitor mode note</p>
+              <p className="text-slate-500 text-xs">Full 802.11 monitor mode requires a USB WiFi adapter (Alfa AWUS036ACH works on M4). Built-in en0 captures all management frames in normal mode — sufficient for AP discovery and rogue detection without a second adapter.</p>
+            </div>
+          </div>
+
+          {/* CTA row */}
+          <div className="flex flex-wrap gap-3">
+            <a
+              href="/kojie-tools/pentest-pi"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-sm font-semibold transition-colors"
+            >
+              <Terminal className="w-4 h-4" />
+              Generate WiFi Defense Script
+              <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+            </a>
+            <div className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-700/50 bg-slate-900/40 text-slate-400 text-xs">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              Open Automation tab → select <span className="font-mono text-slate-200 mx-1">macOS (M-series)</span> + <span className="font-mono text-slate-200 mx-1">WiFi Defense</span>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Pen Testing Command Center — FAM-PTP ────────────────────────── */}
+        <section id="hub-section-pen-test">
+          <SectionHeader icon={ShieldAlert} label="Pen Testing Command Center — FAM-PTP · GP-#1766–#1775" color="rose" />
+          <p className="text-slate-500 text-sm mb-5">
+            Live offensive security GUI for GP's air-gapped pen testing node. Runs on Raspberry Pi, Linux desktops, and macOS M-series.
+            Every action issues a CRTA receipt — chain-of-custody from device attach to VeriGate evidence bridge.
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Main launch card */}
+            <div className="rounded-xl border border-rose-800/50 bg-rose-950/10 p-5 flex flex-col gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-rose-950/60 border border-rose-700/40 flex items-center justify-center flex-shrink-0">
+                  <ShieldAlert className="w-5 h-5 text-rose-400" />
+                </div>
+                <div>
+                  <div className="text-slate-100 font-bold text-sm">Command Center</div>
+                  <div className="text-slate-500 text-xs">8-tab live GUI · HAK5 · PCAP · nmap · C2 · MCP automation</div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { label: "Status",      desc: "Node health · receipt schemas" },
+                  { label: "Engagement",  desc: "Scope CIDR gate (PTSC-CR)" },
+                  { label: "Devices",     desc: "HAK5 6-device register (HKAT-CR)" },
+                  { label: "Capture",     desc: "Passive PCAP + RPCA-CR" },
+                  { label: "Scan",        desc: "L2 harvest · scoped nmap (L4AS-CR)" },
+                  { label: "C2",          desc: "Receipted task dispatch" },
+                  { label: "Findings",    desc: "Severity triage (VGPT-CR)" },
+                  { label: "Automation",  desc: "MCP bash script generator" },
+                ].map(t => (
+                  <div key={t.label} className="flex items-start gap-1.5 p-2 rounded-lg bg-slate-900/50 border border-slate-800">
+                    <span className="text-rose-400 text-[10px] font-bold w-16 flex-shrink-0">{t.label}</span>
+                    <span className="text-slate-500 text-[10px]">{t.desc}</span>
+                  </div>
+                ))}
+              </div>
+              <a
+                href="/kojie-tools/pentest-pi"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold transition-colors"
+              >
+                <ShieldAlert className="w-4 h-4" />
+                Launch Pen Testing Command Center
+                <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+              </a>
+            </div>
+
+            {/* Receipt schema strip */}
+            <div className="rounded-xl border border-slate-700/50 bg-slate-900/30 p-5 flex flex-col gap-4">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <span className="text-slate-200 font-bold text-sm">10 CRTA Receipt Schemas</span>
+                <span className="ml-auto text-xs font-mono text-slate-500">GP-#1766–#1775</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { code: "HKAT-CR",  gp: 1766, label: "HAK5 Device Attach" },
+                  { code: "PCAP-CR",  gp: 1767, label: "Capture Start" },
+                  { code: "L2SR-CR",  gp: 1768, label: "L2 Passive Harvest" },
+                  { code: "L4AS-CR",  gp: 1769, label: "nmap Survey" },
+                  { code: "PTSC-CR",  gp: 1770, label: "Scope Register" },
+                  { code: "PTBB-CR",  gp: 1771, label: "BashBunny Task" },
+                  { code: "PTSC2-CR", gp: 1772, label: "C2 Dispatch" },
+                  { code: "RPCA-CR",  gp: 1773, label: "PCAP Archive" },
+                  { code: "VGPT-CR",  gp: 1774, label: "Finding Ingest" },
+                  { code: "PTKB-CR",  gp: 1775, label: "KB Entry" },
+                ].map(({ code, gp, label }) => (
+                  <div key={code} className="flex flex-col gap-0.5 p-2 rounded-lg bg-slate-900/60 border border-slate-800">
+                    <span className="text-rose-300 text-xs font-mono font-bold">{code}</span>
+                    <span className="text-slate-600 text-[10px]">GP-#{gp}</span>
+                    <span className="text-slate-500 text-[10px]">{label}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* WiFi Defense shortcut */}
+              <div className="rounded-lg border border-blue-800/40 bg-blue-950/10 p-3 flex items-center gap-3">
+                <Wifi className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <div className="text-slate-200 text-xs font-semibold">Mac Mini WiFi Defense</div>
+                  <div className="text-slate-500 text-[10px]">Automation tab → macOS (M-series) → WiFi Defense scenario</div>
+                </div>
+                <a href="/kojie-tools/pentest-pi" target="_blank" rel="noopener noreferrer"
+                  className="text-blue-400 hover:text-blue-300 text-xs font-semibold flex items-center gap-1 flex-shrink-0">
+                  Open <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ── Pi Sovereign Mesh Network — FAM-PMN ─────────────────────────── */}
-        <section>
+        <section id="hub-section-pi-mesh">
           <SectionHeader icon={GitMerge} label="Pi Sovereign Mesh — FAM-PMN · GP-#1398–#1407" color="cyan" />
 
           {/* Mesh status bar */}
@@ -1435,7 +1734,7 @@ export default function KojieHub() {
         </section>
 
         {/* ── PCM^RTOS + Nucleus Testbed ──────────────────────────────────── */}
-        <section>
+        <section id="hub-section-pcm-testbed">
           <SectionHeader icon={FlaskConical} label="PCM^RTOS + Nucleus Testbed" color="cyan" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <a
@@ -1479,7 +1778,7 @@ export default function KojieHub() {
         </section>
 
         {/* ── Compliance Command ──────────────────────────────────────────── */}
-        <section>
+        <section id="hub-section-compliance">
           <SectionHeader icon={ShieldCheck} label="Compliance Command — SpiderClaw Mapped" color="emerald" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <ComplianceCard label="CMMC Level 2 Evidence Hub"    sub="110 practices · SpiderClaw automated evidence" href="/spiderclaw-cmmc-l2"         badge="CMMC L2"     color="emerald" />
@@ -1492,7 +1791,7 @@ export default function KojieHub() {
         </section>
 
         {/* ── Secure Comms ────────────────────────────────────────────────── */}
-        <section>
+        <section id="hub-section-secure-comms">
           <SectionHeader icon={Radio} label="Secure Comms — Family Network" color="violet" />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <QuickLink label="Sovereign Messenger"  href="/guardianposse-grid/sovereign-messenger-service" icon={Lock}    color="violet" />
@@ -1507,7 +1806,7 @@ export default function KojieHub() {
         </section>
 
         {/* ── Automations ─────────────────────────────────────────────────── */}
-        <section>
+        <section id="hub-section-automations">
           <SectionHeader icon={Zap} label="Automations — Zapier · Gmail · Resend" color="orange" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
 
@@ -1585,7 +1884,7 @@ export default function KojieHub() {
         </section>
 
         {/* ── GP_RTOS + PCM Patent Chain ───────────────────────────────────── */}
-        <section>
+        <section id="hub-section-gp-rtos">
           <SectionHeader icon={Terminal} label="GP_RTOS + PCM Patent Chain" color="sky" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-sky-800/50 bg-sky-950/10 p-5 flex flex-col gap-3">
@@ -1632,7 +1931,7 @@ export default function KojieHub() {
         </section>
 
         {/* ── VeriGate + AuthentiAAD ───────────────────────────────────────── */}
-        <section>
+        <section id="hub-section-verigate">
           <SectionHeader icon={Key} label="VeriGate + AuthentiAAD" color="rose" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <button onClick={() => setLoc("/vcg-trade-governance")}
