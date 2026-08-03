@@ -432,8 +432,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       items: [
         { name: "How It Works",         path: "/intelligence", icon: Sparkles },
         { name: "Field Mode",           path: "/field-mode",   icon: Hammer },
-        { name: "AI Console (Spark)",   path: "/ai-console",   icon: Cpu },
-        { name: "Download for Windows", path: "/downloads",    icon: Download },
         { name: "System Reports",       path: "/reports",      icon: FileText },
         { name: "Project Calendar",     path: "/calendar",     icon: CalendarDays },
         { name: "Command Log",          path: "/command-log",  icon: NotebookPen },
