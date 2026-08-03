@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
@@ -167,24 +167,31 @@ function ProposeModal({ workOrderId, currentHash, onClose, onCreated }: {
 function ChangeOrderCard({ co, onAction }: { co: ChangeOrder; onAction: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
+  const [actionError, setActionError] = useState("");
   const [approvedBy, setApprovedBy] = useState("Guardian Posse");
   const sm = CO_STATUS[co.status] ?? CO_STATUS.proposed;
 
   async function doAction(action: "approve" | "reject" | "implement") {
     setLoading(action);
+    setActionError("");
     try {
       const base = getApiBase();
       const url = action === "implement"
         ? `${base}/api/crm/change-orders/${co.id}/implement`
         : `${base}/api/crm/change-orders/${co.id}/${action}`;
-      await fetch(url, {
+      const res = await fetch(url, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(action === "approve" ? { approvedBy } : {}),
       });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({})) as { error?: string };
+        throw new Error(j.error ?? `HTTP ${res.status}`);
+      }
       onAction();
-    } catch { /* handled by reload */ }
-    finally { setLoading(null); }
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : "Action failed");
+    } finally { setLoading(null); }
   }
 
   return (
@@ -252,6 +259,12 @@ function ChangeOrderCard({ co, onAction }: { co: ChangeOrder; onAction: () => vo
             </div>
           )}
 
+          {actionError && (
+            <p className="text-xs text-red-400 font-mono border border-red-700/30 bg-red-900/10 px-2 py-1 flex items-center gap-1.5">
+              <AlertTriangle className="w-3 h-3 shrink-0" /> {actionError}
+            </p>
+          )}
+
           {/* Action buttons */}
           {co.status === "proposed" && (
             <div className="flex items-center gap-2 flex-wrap pt-1">
@@ -308,35 +321,64 @@ export default function WorkOrderDetail() {
   const id = parseInt(params.id ?? "0");
   const [wo, setWo] = useState<WorkOrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [showPropose, setShowPropose] = useState(false);
   const [comms, setComms] = useState<Comm[]>([]);
+  const [commsError, setCommsError] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
+  const [genError, setGenError] = useState<string | null>(null);
   const [expandedComm, setExpandedComm] = useState<number | null>(null);
   const [minutesOpen, setMinutesOpen] = useState(true);
   const [expandedMinute, setExpandedMinute] = useState<number | null>(null);
+  const mountedRef = useRef(true);
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
+    const controller = new AbortController();
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/crm/work-orders/${id}`);
-      if (res.ok) setWo(await res.json());
-    } catch { /* ignore */ }
-    finally { setLoading(false); }
+      const res = await fetch(`${base}/api/crm/work-orders/${id}`, { signal: controller.signal });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({})) as { error?: string };
+        throw new Error(j.error ?? `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (mountedRef.current) setWo(data);
+    } catch (e) {
+      if (mountedRef.current && (e as Error).name !== "AbortError") {
+        setLoadError(e instanceof Error ? e.message : "Failed to load work order");
+      }
+    } finally {
+      if (mountedRef.current) setLoading(false);
+    }
+    return () => controller.abort();
   }, [id]);
 
   const loadComms = useCallback(async () => {
+    setCommsError(null);
+    const controller = new AbortController();
     try {
       const base = getApiBase();
-      const data = await fetch(`${base}/api/crm/work-orders/${id}/communications`).then(r => r.json());
-      setComms(Array.isArray(data) ? data : []);
-    } catch { setComms([]); }
+      const res = await fetch(`${base}/api/crm/work-orders/${id}/communications`, { signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (mountedRef.current) setComms(Array.isArray(data) ? data : []);
+    } catch (e) {
+      if (mountedRef.current && (e as Error).name !== "AbortError") {
+        setCommsError(e instanceof Error ? e.message : "Failed to load communications");
+        setComms([]);
+      }
+    }
+    return () => controller.abort();
   }, [id]);
 
   useEffect(() => { load(); loadComms(); }, [load, loadComms]);
 
   async function generateNotification(notificationType: string, coId?: number) {
     setGenerating(true);
+    setGenError(null);
     try {
       const base = getApiBase();
       const endpoint = coId
@@ -347,14 +389,33 @@ export default function WorkOrderDetail() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ notificationType }),
       });
-      if (res.ok) { await loadComms(); }
-    } catch { /* ignore */ }
-    finally { setGenerating(false); }
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({})) as { error?: string };
+        throw new Error(j.error ?? `HTTP ${res.status}`);
+      }
+      await loadComms();
+    } catch (e) {
+      if (mountedRef.current) setGenError(e instanceof Error ? e.message : "Failed to generate notification");
+    } finally {
+      if (mountedRef.current) setGenerating(false);
+    }
   }
 
   if (loading) return (
     <div className="flex items-center justify-center h-64 gap-2 text-primary font-mono text-sm animate-pulse">
       <Loader2 className="w-4 h-4 animate-spin" /> LOADING WORK ORDER…
+    </div>
+  );
+
+  if (loadError) return (
+    <div className="flex flex-col items-center justify-center h-64 gap-3 text-muted-foreground font-mono">
+      <AlertTriangle className="w-8 h-8 text-red-400 opacity-70" />
+      <p className="text-red-400 text-sm">Failed to load work order</p>
+      <p className="text-xs text-muted-foreground">{loadError}</p>
+      <div className="flex gap-3 mt-2">
+        <button onClick={load} className="text-primary text-xs border border-primary/40 px-3 py-1.5 hover:bg-primary/10 transition-colors font-mono">RETRY</button>
+        <Link href="/work-orders" className="text-muted-foreground text-xs border border-border/60 px-3 py-1.5 hover:border-border transition-colors font-mono">← WORK ORDERS</Link>
+      </div>
     </div>
   );
 
@@ -534,7 +595,19 @@ export default function WorkOrderDetail() {
           </div>
         </div>
 
-        {comms.length === 0 ? (
+        {genError && (
+          <div className="border border-red-700/30 bg-red-900/10 px-3 py-2 text-xs text-red-400 font-mono flex items-center gap-2">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {genError}
+          </div>
+        )}
+
+        {commsError && (
+          <div className="border border-red-700/30 bg-red-900/10 px-3 py-2 text-xs text-red-400 font-mono flex items-center gap-2">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> Could not load communications: {commsError}
+          </div>
+        )}
+
+        {!commsError && comms.length === 0 ? (
           <div className="border border-dashed border-border/30 p-4 text-center text-[10px] font-mono text-muted-foreground">
             NO COMMUNICATIONS LOGGED YET — USE THE BUTTONS ABOVE TO GENERATE A FORMAL CM NOTIFICATION
           </div>

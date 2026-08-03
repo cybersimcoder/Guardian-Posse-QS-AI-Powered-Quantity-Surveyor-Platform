@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Video, Calendar, Clock, Users, FileText, AlertCircle,
@@ -185,23 +185,39 @@ export default function MeetingLog() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [filterFollowUp, setFilterFollowUp] = useState(false);
+  const mountedRef = useRef(true);
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
 
   async function load() {
     setLoading(true);
+    setLoadError(null);
+    const controller = new AbortController();
     try {
       const base = getApiBase();
-      const [mData, cData] = await Promise.all([
-        fetch(`${base}/api/crm/meetings`).then(r => r.json()),
-        fetch(`${base}/api/crm/contacts`).then(r => r.json()),
+      const [mRes, cRes] = await Promise.all([
+        fetch(`${base}/api/crm/meetings`, { signal: controller.signal }),
+        fetch(`${base}/api/crm/contacts`, { signal: controller.signal }),
       ]);
-      setMeetings(Array.isArray(mData) ? mData : []);
-      setContacts(Array.isArray(cData) ? cData : []);
-    } catch { setMeetings([]); }
-    finally { setLoading(false); }
+      if (!mRes.ok) throw new Error(`Meetings: HTTP ${mRes.status}`);
+      if (!cRes.ok) throw new Error(`Contacts: HTTP ${cRes.status}`);
+      const [mData, cData] = await Promise.all([mRes.json(), cRes.json()]);
+      if (mountedRef.current) {
+        setMeetings(Array.isArray(mData) ? mData : []);
+        setContacts(Array.isArray(cData) ? cData : []);
+      }
+    } catch (e) {
+      if (mountedRef.current && (e as Error).name !== "AbortError") {
+        setLoadError(e instanceof Error ? e.message : "Failed to load meetings");
+        setMeetings([]);
+      }
+    } finally {
+      if (mountedRef.current) setLoading(false);
+    }
   }
 
   useEffect(() => { load(); }, []);
@@ -304,6 +320,17 @@ export default function MeetingLog() {
         {loading ? (
           <div className="flex items-center justify-center h-32 gap-2 text-primary font-mono text-sm animate-pulse">
             <Loader2 className="w-4 h-4 animate-spin" /> LOADING MEETINGS…
+          </div>
+        ) : loadError ? (
+          <div className="flex flex-col items-center justify-center h-32 gap-3 border border-red-700/30 bg-red-900/10">
+            <AlertCircle className="w-6 h-6 text-red-400 opacity-70" />
+            <p className="text-xs text-red-400 font-mono">Failed to load meetings: {loadError}</p>
+            <button
+              onClick={load}
+              className="text-primary text-xs font-mono border border-primary/40 px-3 py-1 hover:bg-primary/10 transition-colors"
+            >
+              RETRY
+            </button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-32 gap-2 text-muted-foreground font-mono text-sm border border-dashed border-border/30">
