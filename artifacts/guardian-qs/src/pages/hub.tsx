@@ -1197,7 +1197,7 @@ const RECENCY_STYLE: Record<string, { dot: string; label: string; text: string }
   unknown: { dot: "bg-slate-500",    label: "No data",      text: "text-slate-400"    },
 };
 
-function PiNodeStatusCard() {
+export function PiNodeStatusCard() {
   const [data, setData] = useState<PiNodeStatusData | null>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
