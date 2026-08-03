@@ -609,3 +609,10 @@ uri = "file://.local/outputs/GP_AI_Governor_Executive_Briefing_2026_Updated.pptx
 type = "slides"
 title = "GP AI Governor Executive Briefing 2026 — Updated (PPTX)"
 description = "Native PowerPoint file edited directly from the original source. All fonts, colors, shapes, and layouts are fully preserved. Content updates: Slide 1 date → August 2026 · Slide 3 Nucleus + Compliance descriptions · Slide 18 ROI benchmarks added."
+
+[[outputs]]
+id = "Yii7GniDZrOm7NK3b_dww"
+uri = "file://.local/outputs/GP-Platform-Technical-Briefing.pptx"
+type = "slides"
+title = "GP Platform Technical Briefing (PPTX)"
+description = "10-slide Engineering Blueprint deck covering the GP platform stack, pipeline, and all verticals."

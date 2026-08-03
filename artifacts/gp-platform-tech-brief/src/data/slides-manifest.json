@@ -1,0 +1,82 @@
+[
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4001",
+    "position": 1,
+    "filepath": "src/pages/slides/Slide01Title.tsx",
+    "title": "GP Platform Technical Briefing",
+    "description": "Title slide — project identification and sovereign stack overview",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4002",
+    "position": 2,
+    "filepath": "src/pages/slides/Slide02Problem.tsx",
+    "title": "The Problem Every Vertical Shares",
+    "description": "Five critical gaps shared by every regulated vertical",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4003",
+    "position": 3,
+    "filepath": "src/pages/slides/Slide03GpStack.tsx",
+    "title": "The GP Stack — Seven Sovereign Layers",
+    "description": "Seven-layer sovereign stack from real-time OS kernel to post-quantum cryptography",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4004",
+    "position": 4,
+    "filepath": "src/pages/slides/Slide04Pipeline.tsx",
+    "title": "Data Flow Pipeline — How a Receipt Is Born",
+    "description": "FIG. 01 — Six-step pipeline from sensor input to continuous ATO submission",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4005",
+    "position": 5,
+    "filepath": "src/pages/slides/Slide05CriticalInfra.tsx",
+    "title": "Vertical: Critical Infrastructure & Nuclear",
+    "description": "FIG. 02 — Nuclear, OT, NERC-CIP deployment with air-gap Pi nodes and ARCS self-certification",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4006",
+    "position": 6,
+    "filepath": "src/pages/slides/Slide06FedCompliance.tsx",
+    "title": "Vertical: Federal Compliance CMMC · FedRAMP · cATO",
+    "description": "FIG. 03 — Continuous ATO architecture with 95.5% CMMC L2 coverage",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4007",
+    "position": 7,
+    "filepath": "src/pages/slides/Slide07ThreatIntel.tsx",
+    "title": "Vertical: Threat Intelligence & Autonomous Detection",
+    "description": "FIG. 04 — ZeroClaw topology scan, KEV feed, C2 receipt chain",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4008",
+    "position": 8,
+    "filepath": "src/pages/slides/Slide08LegalTrade.tsx",
+    "title": "Vertical: Legal & Trade — VeriGate · OSCAL · Legal AI",
+    "description": "FIG. 05 — Legal infrastructure pipeline with VeriGate chain-sealed outputs",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4009",
+    "position": 9,
+    "filepath": "src/pages/slides/Slide09SovInfra.tsx",
+    "title": "Vertical: Sovereign Infrastructure Edge · Pi · Data Center",
+    "description": "FIG. 06 — Deployment tier schematic from Raspberry Pi to data center rack",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f3a2b1c-d4e5-6f70-a8b9-0c1d2e3f4010",
+    "position": 10,
+    "filepath": "src/pages/slides/Slide10Closing.tsx",
+    "title": "One Root. 890+ Inventions. Every Vertical.",
+    "description": "Summary — 890+ inventions, 38 USPTO filings, single cryptographic root",
+    "speakerNotes": ""
+  }
+]
