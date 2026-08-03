@@ -273,6 +273,277 @@ for script in \
   fi
 done
 
+
+# ── T8–T11: net-discover.sh classification logic ──────────────────────────────
+# These tests verify OUI classification, sysDescr override, unknown-device
+# flagging, and inventory JSON structure — all without root or real hardware.
+echo ""
+echo "T8–T11: net-discover classification (no root, no hardware)"
+
+NET_DISCOVER="${PI_SCRIPTS}/net-discover.sh"
+
+if [ ! -f "$NET_DISCOVER" ]; then
+  skip "net-discover.sh not found — skipping T8–T11"
+else
+  # ── Extract OUI_MAP and SYSDESC_CLASS from net-discover.sh into a helper ────
+  # We source only the two declare -A blocks so we share the exact same data
+  # the production script uses.
+  CLASSIFY_HELPER="$TMP/classify-helper.sh"
+  {
+    echo '#!/usr/bin/env bash'
+    echo 'set -euo pipefail'
+    # Pull every line from "declare -A OUI_MAP" through the closing ")" and
+    # from "declare -A SYSDESC_CLASS" through its closing ")"
+    awk '
+      /^declare -A OUI_MAP=\($/    { in_oui=1 }
+      in_oui                       { print; if (/^\)$/) in_oui=0 }
+      /^declare -A SYSDESC_CLASS=\(/{ in_sd=1 }
+      in_sd                        { print; if (/^\)$/) in_sd=0 }
+    ' "$NET_DISCOVER"
+    # Inline classification function identical to the production loop body
+    cat <<'CLASSIFY_FUNC'
+
+# classify IP MAC SNMP_LINE → sets VENDOR CLASS
+classify_device() {
+  local IP="$1" MAC="$2" SNMP_ENTRY="${3:-}"
+  VENDOR="unknown"
+  CLASS="unknown"
+
+  local OUI
+  OUI=$(echo "$MAC" | cut -d: -f1-3)
+  local OUI_ENTRY="${OUI_MAP[$OUI]:-}"
+  if [ -n "$OUI_ENTRY" ]; then
+    VENDOR=$(echo "$OUI_ENTRY" | cut -d: -f1)
+    CLASS=$(echo "$OUI_ENTRY" | cut -d: -f2)
+  fi
+
+  if [ -n "$SNMP_ENTRY" ]; then
+    for PATTERN in "${!SYSDESC_CLASS[@]}"; do
+      if echo "$SNMP_ENTRY" | grep -Eq "$PATTERN"; then
+        CLASS="${SYSDESC_CLASS[$PATTERN]}"
+        break
+      fi
+    done
+  fi
+}
+CLASSIFY_FUNC
+  } > "$CLASSIFY_HELPER"
+  chmod +x "$CLASSIFY_HELPER"
+
+  # ── T8: Known OUI prefixes map to the correct vendor:class ──────────────────
+  echo ""
+  echo "T8: OUI prefix classification"
+  declare -A KNOWN_CASES=(
+    ["00:1a:a0:11:22:33"]="cisco:switch"
+    ["00:1e:7a:aa:bb:cc"]="cisco:router"
+    ["a0:b4:39:dd:ee:ff"]="juniper:switch"
+    ["44:4c:a8:01:02:03"]="aruba:ap"
+    ["28:c6:8e:04:05:06"]="fortinet:firewall"
+    ["d8:c7:c8:07:08:09"]="ubiquiti:ap"
+    ["a0:1b:29:0a:0b:0c"]="paloalto:firewall"
+  )
+  T8_FAIL=0
+  for MAC in "${!KNOWN_CASES[@]}"; do
+    EXPECTED="${KNOWN_CASES[$MAC]}"
+    EXP_VENDOR=$(echo "$EXPECTED" | cut -d: -f1)
+    EXP_CLASS=$(echo "$EXPECTED" | cut -d: -f2)
+    # Source helper and call classify_device in a subshell
+    RESULT=$(bash -c "
+      source '$CLASSIFY_HELPER'
+      classify_device '10.0.0.1' '$MAC' ''
+      echo \"\$VENDOR:\$CLASS\"
+    " 2>/dev/null || echo "error:error")
+    if [ "$RESULT" = "$EXP_VENDOR:$EXP_CLASS" ]; then
+      pass "T8: MAC $MAC → $RESULT"
+    else
+      fail "T8: MAC $MAC → got '$RESULT', expected '$EXP_VENDOR:$EXP_CLASS'"
+      T8_FAIL=$((T8_FAIL+1))
+    fi
+  done
+
+  # ── T9: sysDescr patterns override OUI class ────────────────────────────────
+  echo ""
+  echo "T9: sysDescr pattern overrides OUI"
+  # Use an unknown OUI so initial CLASS=unknown, then verify SNMP corrects it
+  UNKNOWN_OUI_MAC="de:ad:be:ef:01:02"
+  declare -A SYSDESC_CASES=(
+    ["Cisco Catalyst 9300"]="switch"
+    ["Cisco ASA 5505"]="firewall"
+    ["Juniper EX4300"]="switch"
+    ["Juniper SRX300"]="firewall"
+    ["FortiGate-100F"]="firewall"
+    ["Aruba AP-515 ArubaOS"]="ap"
+    ["Ruckus R750"]="ap"
+    ["MikroTik RouterOS 7.1"]="router"
+    ["pfSense 2.6"]="firewall"
+  )
+  T9_FAIL=0
+  for SYSDESC in "${!SYSDESC_CASES[@]}"; do
+    EXP_CLASS="${SYSDESC_CASES[$SYSDESC]}"
+    RESULT_CLASS=$(bash -c "
+      source '$CLASSIFY_HELPER'
+      classify_device '10.0.0.2' '$UNKNOWN_OUI_MAC' '$SYSDESC'
+      echo \"\$CLASS\"
+    " 2>/dev/null || echo "error")
+    if [ "$RESULT_CLASS" = "$EXP_CLASS" ]; then
+      pass "T9: sysDescr '$SYSDESC' → class '$RESULT_CLASS'"
+    else
+      fail "T9: sysDescr '$SYSDESC' → got '$RESULT_CLASS', expected '$EXP_CLASS'"
+      T9_FAIL=$((T9_FAIL+1))
+    fi
+  done
+
+  # ── T10: Unknown OUI + blank sysDescr → class "unknown" (not dropped) ───────
+  echo ""
+  echo "T10: Unrecognised device appears as class 'unknown'"
+  MYSTERY_MAC="fe:dc:ba:98:76:54"
+  MYSTERY_CLASS=$(bash -c "
+    source '$CLASSIFY_HELPER'
+    classify_device '192.168.99.99' '$MYSTERY_MAC' ''
+    echo \"\$CLASS\"
+  " 2>/dev/null || echo "error")
+  if [ "$MYSTERY_CLASS" = "unknown" ]; then
+    pass "T10: unrecognised MAC $MYSTERY_MAC → class 'unknown'"
+  else
+    fail "T10: unrecognised MAC $MYSTERY_MAC → got '$MYSTERY_CLASS', expected 'unknown'"
+  fi
+
+  # ── T11: Full mock run — inventory JSON valid + deviceCount matches input ────
+  echo ""
+  echo "T11: Full mock inventory — valid JSON + correct deviceCount"
+
+  # Build mock ARP table: 4 known + 1 unknown device
+  MOCK_ARP="$TMP/mock-arp.txt"
+  cat > "$MOCK_ARP" <<'ARPEOF'
+10.0.0.10 00:1a:a0:11:22:33
+10.0.0.11 a0:b4:39:dd:ee:ff
+10.0.0.12 28:c6:8e:04:05:06
+10.0.0.13 44:4c:a8:01:02:03
+10.0.0.99 fe:dc:ba:98:76:54
+ARPEOF
+
+  # Build mock SNMP fixture: 2 entries (one overrides class, one confirms existing)
+  MOCK_SNMP="$TMP/mock-snmp.txt"
+  cat > "$MOCK_SNMP" <<'SNMPEOF'
+10.0.0.10|Cisco Catalyst 9300 Software, Version 16.12
+10.0.0.12|FortiGate-100F
+SNMPEOF
+
+  # Run the inventory-building loop directly from the helper
+  MOCK_OUT="$TMP/mock-inventory.json"
+  bash -c "
+    source '$CLASSIFY_HELPER'
+
+    ARP_FILE='$MOCK_ARP'
+    SNMP_FILE='$MOCK_SNMP'
+    OUTPUT_FILE='$MOCK_OUT'
+
+    DEVICES_JSON='['
+    FIRST=true
+    DEVICE_COUNT=0
+
+    while IFS= read -r line; do
+      IP=\$(echo \"\$line\" | awk '{print \$1}')
+      MAC=\$(echo \"\$line\" | awk '{print \$2}' | tr '[:upper:]' '[:lower:]')
+      [ -z \"\$IP\" ] || [ -z \"\$MAC\" ] && continue
+
+      SNMP_ENTRY=\$(grep \"^\$IP|\" \"\$SNMP_FILE\" 2>/dev/null | head -1 | cut -d'|' -f2 || true)
+      classify_device \"\$IP\" \"\$MAC\" \"\$SNMP_ENTRY\"
+
+      SYSDESC_ESCAPED=\$(echo \"\$SNMP_ENTRY\" | sed 's/\\\\/\\\\\\\\/g; s/\"/\\\\\"/g')
+      VENDOR_ESCAPED=\$(echo \"\$VENDOR\" | sed 's/\"/\\\\\"/g')
+
+      if \$FIRST; then FIRST=false; else DEVICES_JSON=\"\${DEVICES_JSON},\"; fi
+      DEVICES_JSON=\"\${DEVICES_JSON}
+  {\\\"ip\\\":\\\"\$IP\\\",\\\"mac\\\":\\\"\$MAC\\\",\\\"vendor\\\":\\\"\$VENDOR_ESCAPED\\\",\\\"class\\\":\\\"\$CLASS\\\",\\\"sysDescr\\\":\\\"\$SYSDESC_ESCAPED\\\"}\"
+      DEVICE_COUNT=\$((DEVICE_COUNT + 1))
+    done < \"\$ARP_FILE\"
+
+    DEVICES_JSON=\"\${DEVICES_JSON}
+]\"
+
+    cat > \"\$OUTPUT_FILE\" <<JSONEOF
+{
+  \"schema\": \"GP-NET-INVENTORY-v1\",
+  \"discoveredAt\": \"2026-01-01T00:00:00Z\",
+  \"node\": \"test-host\",
+  \"deviceCount\": \$DEVICE_COUNT,
+  \"devices\": \$DEVICES_JSON
+}
+JSONEOF
+    echo \"\$DEVICE_COUNT\"
+  " > "$TMP/mock-count.txt" 2>/dev/null || true
+
+  EMITTED_COUNT=$(cat "$TMP/mock-count.txt" 2>/dev/null | tail -1 || echo "0")
+  INPUT_COUNT=$(wc -l < "$MOCK_ARP" | tr -d ' ')
+
+  # Validate JSON
+  if [ -f "$MOCK_OUT" ]; then
+    python3 -c "import json,sys; d=json.load(open('$MOCK_OUT')); sys.exit(0)" 2>/dev/null
+    JSON_VALID=$?
+    if [ "$JSON_VALID" -eq 0 ]; then
+      pass "T11: inventory JSON is valid"
+    else
+      fail "T11: inventory JSON is malformed"
+    fi
+
+    # Verify deviceCount field matches input line count
+    JSON_COUNT=$(python3 -c "import json; d=json.load(open('$MOCK_OUT')); print(d['deviceCount'])" 2>/dev/null || echo "-1")
+    if [ "$JSON_COUNT" -eq "$INPUT_COUNT" ]; then
+      pass "T11: deviceCount=$JSON_COUNT matches $INPUT_COUNT ARP entries"
+    else
+      fail "T11: deviceCount=$JSON_COUNT but expected $INPUT_COUNT"
+    fi
+
+    # Verify all 5 devices are present in the devices array
+    ARRAY_LEN=$(python3 -c "import json; d=json.load(open('$MOCK_OUT')); print(len(d['devices']))" 2>/dev/null || echo "-1")
+    if [ "$ARRAY_LEN" -eq "$INPUT_COUNT" ]; then
+      pass "T11: devices array has $ARRAY_LEN entries (none dropped)"
+    else
+      fail "T11: devices array has $ARRAY_LEN entries, expected $INPUT_COUNT (device dropped?)"
+    fi
+
+    # Verify the unknown device appears with class "unknown"
+    UNKNOWN_COUNT=$(python3 -c "
+import json
+d = json.load(open('$MOCK_OUT'))
+print(sum(1 for x in d['devices'] if x['mac'] == 'fe:dc:ba:98:76:54' and x['class'] == 'unknown'))
+" 2>/dev/null || echo "0")
+    if [ "$UNKNOWN_COUNT" -eq 1 ]; then
+      pass "T11: unrecognised device fe:dc:ba:98:76:54 present with class='unknown'"
+    else
+      fail "T11: unrecognised device not found or wrong class in inventory"
+    fi
+
+    # Verify known vendor devices are classified correctly
+    CISCO_CLASS=$(python3 -c "
+import json
+d = json.load(open('$MOCK_OUT'))
+r = [x['class'] for x in d['devices'] if x['ip'] == '10.0.0.10']
+print(r[0] if r else 'missing')
+" 2>/dev/null || echo "missing")
+    if [ "$CISCO_CLASS" = "switch" ]; then
+      pass "T11: Cisco device 10.0.0.10 classified as 'switch'"
+    else
+      fail "T11: Cisco device 10.0.0.10 class='$CISCO_CLASS', expected 'switch'"
+    fi
+
+    FORTI_CLASS=$(python3 -c "
+import json
+d = json.load(open('$MOCK_OUT'))
+r = [x['class'] for x in d['devices'] if x['ip'] == '10.0.0.12']
+print(r[0] if r else 'missing')
+" 2>/dev/null || echo "missing")
+    if [ "$FORTI_CLASS" = "firewall" ]; then
+      pass "T11: Fortinet device 10.0.0.12 classified as 'firewall' (sysDescr override)"
+    else
+      fail "T11: Fortinet device 10.0.0.12 class='$FORTI_CLASS', expected 'firewall'"
+    fi
+  else
+    fail "T11: mock inventory file was not created"
+  fi
+fi  # end net-discover.sh found block
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 TOTAL=$((PASS+FAIL+SKIP))
