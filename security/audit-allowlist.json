@@ -201,6 +201,15 @@
       "expires": "2026-11-01"
     },
     {
+      "id": "GHSA-mwp4-54f8-5fhr",
+      "package": "ip-address",
+      "severity": "high",
+      "reason": "Pre-existing dependency advisory present at baseline (2026-08-03). Tracked for remediation or formal risk acceptance. Not a safety determination.",
+      "addedAt": "2026-08-03",
+      "reviewedAt": "2026-08-03",
+      "expires": "2026-11-01"
+    },
+    {
       "id": "GHSA-p2f4-r6v6-j797",
       "package": "builder-util-runtime",
       "severity": "high",
