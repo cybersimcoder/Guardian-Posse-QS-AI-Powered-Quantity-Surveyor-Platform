@@ -164,7 +164,7 @@ function ProposeModal({ workOrderId, currentHash, onClose, onCreated }: {
 
 // ── Change Order Card ─────────────────────────────────────────────────────────
 
-function ChangeOrderCard({ co, onAction }: { co: ChangeOrder; onAction: () => void }) {
+export function ChangeOrderCard({ co, onAction }: { co: ChangeOrder; onAction: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
