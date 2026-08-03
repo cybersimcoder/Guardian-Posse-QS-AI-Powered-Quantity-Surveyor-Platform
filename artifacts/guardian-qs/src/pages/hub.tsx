@@ -1404,10 +1404,7 @@ export default function Hub() {
 
   return (
     <div className="relative min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
-      {/* Full-page PCM grid — scrolls with hub content, never blocks clicks */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
-        <PcmCellGrid />
-      </div>
+      {/* Full-page PCM grid removed — section-level instances cover each visible band */}
       <SiteMeta
         title="Guardian Posse™ — Critical Infrastructure AI Governance"
         description="Guardian Posse, LLC — 900+ patent-pending inventions, 12-agent AI hive mind, 16 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, SpiderClaw PQC, On-Prem air-gap deployment, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
@@ -1422,7 +1419,7 @@ export default function Hub() {
       <section className="relative overflow-hidden border-b border-cyan-500/25 bg-[#010c10] cursor-default">
         {/* Grid backdrop */}
         <div className="absolute inset-0 pointer-events-none">
-          <PcmCellGrid />
+          <PcmCellGrid maxHeight={320} />
         </div>
         {/* Ambient glow */}
         <div className="pointer-events-none absolute inset-0">
@@ -1885,7 +1882,7 @@ export default function Hub() {
       <section id="platform-map" className="relative overflow-hidden border-b border-cyan-500/20 bg-[#030812]">
         {/* PCM grid backdrop */}
         <div className="absolute inset-0 opacity-[0.07] pointer-events-none">
-          <PcmCellGrid />
+          <PcmCellGrid maxHeight={320} />
         </div>
         {/* Ambient glow */}
         <div className="pointer-events-none absolute inset-0">
@@ -2161,7 +2158,7 @@ export default function Hub() {
       <section className="relative overflow-hidden border-b border-primary/20 bg-[#020d08]">
         {/* Grid backdrop */}
         <div className="absolute inset-0 opacity-[0.06] pointer-events-none">
-          <PcmCellGrid />
+          <PcmCellGrid maxHeight={320} />
         </div>
         {/* Ambient glow */}
         <div className="pointer-events-none absolute inset-0">
@@ -2439,7 +2436,7 @@ export default function Hub() {
 
       {/* ── Hero ── */}
       <section className="relative overflow-hidden border-b border-border/50">
-        <PcmCellGrid />
+        <PcmCellGrid maxHeight={320} />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
         <div className="relative mx-auto max-w-6xl px-6 py-20 sm:py-28 text-center">
           <motion.div {...reveal}>

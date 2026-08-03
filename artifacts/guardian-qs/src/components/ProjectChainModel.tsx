@@ -88,7 +88,7 @@ export function ProjectChainModel({
   allTargetsRef.current = allTargets;
 
   useEffect(() => {
-    const iv = setInterval(() => {
+    const iv = setInterval(() => { // eslint-disable-line
       setPulses(prev => {
         let next = prev
           .map(p => ({ ...p, t: p.t + 0.038 }))
@@ -119,7 +119,7 @@ export function ProjectChainModel({
         }
         return next;
       });
-    }, 85);
+    }, 450);
     return () => clearInterval(iv);
   }, []);
 
