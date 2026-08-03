@@ -224,4 +224,119 @@ describe("D — Mac WiFi Defense rogue-AP detector unit tests", () => {
     expect(rogues.length).toBeGreaterThanOrEqual(1);
     expect(rogues.find((r) => r.threat === "evil-twin")).toBeDefined();
   });
+
+  // ── D9: live-reload — known-routers mutated between scan cycles ──────────────
+  //
+  // runDefense() re-reads known-routers.json on every scan cycle.
+  // These tests confirm that detectRogues() immediately reflects the updated
+  // allowlist on the next call — no in-memory caching can freeze the state.
+
+  it("D9a — AP flagged as evil-twin on cycle 1 is cleared on cycle 2 after its BSSID is added to known-routers", () => {
+    const ap = makeAP({ ssid: "CorpWiFi", bssid: "de:ad:be:ef:00:01" });
+
+    // Cycle 1: BSSID not in known-routers → evil-twin
+    const roguesBefore = detectRogues([ap], KNOWN);
+    expect(roguesBefore.find((r) => r.threat === "evil-twin")).toBeDefined();
+
+    // Simulate file update: add the AP's BSSID to the allowlist
+    const updatedKnown: KnownRouter[] = [
+      ...KNOWN,
+      { ssid: "CorpWiFi", bssid: "de:ad:be:ef:00:01" },
+    ];
+
+    // Cycle 2: BSSID now in known-routers → no rogue
+    const roguesAfter = detectRogues([ap], updatedKnown);
+    expect(roguesAfter.find((r) => r.threat === "evil-twin")).toBeUndefined();
+    // Security is WPA2 (not NONE), so no open-ssid-spoof either
+    expect(roguesAfter).toHaveLength(0);
+  });
+
+  it("D9b — AP was clean on cycle 1; removing its BSSID from known-routers triggers evil-twin on cycle 2", () => {
+    const ap = makeAP({ ssid: "CorpWiFi", bssid: "aa:bb:cc:dd:ee:ff" });
+
+    // Cycle 1: BSSID in known-routers → clean
+    const roguesBefore = detectRogues([ap], KNOWN);
+    expect(roguesBefore).toHaveLength(0);
+
+    // Simulate file update: remove this AP from the allowlist (e.g. BSSID rotated)
+    const updatedKnown: KnownRouter[] = KNOWN.filter(
+      (k) => !(k.ssid === "CorpWiFi" && k.bssid === "aa:bb:cc:dd:ee:ff")
+    );
+    // CorpWiFi is no longer in known-routers at all
+
+    // Cycle 2: SSID no longer in known-routers → not flagged (unknown SSID rule: D5)
+    // But if we keep CorpWiFi with a DIFFERENT BSSID, then it IS flagged:
+    const updatedKnownWithDifferentBssid: KnownRouter[] = [
+      { ssid: "CorpWiFi", bssid: "ff:ff:ff:ff:ff:ff" }, // replacement AP
+      { ssid: "HomeNetwork", bssid: "11:22:33:44:55:66" },
+    ];
+    const roguesAfter = detectRogues([ap], updatedKnownWithDifferentBssid);
+    expect(roguesAfter.find((r) => r.threat === "evil-twin")).toBeDefined();
+  });
+
+  it("D9c — newly added SSID+BSSID pair suppresses an alert that was previously firing", () => {
+    // Scenario: "GuestNet" wasn't in known-routers at all on cycle 1.
+    // A GuestNet AP is not flagged (unknown SSID).
+    // On cycle 2, GuestNet is added to known-routers, but with a DIFFERENT BSSID —
+    // now the scanned AP IS flagged as evil-twin.
+    // On cycle 3, the correct BSSID is registered — alert is suppressed.
+
+    const guestAP = makeAP({ ssid: "GuestNet", bssid: "ca:fe:ba:be:00:01" });
+
+    // Cycle 1: GuestNet unknown → not flagged
+    const cycle1 = detectRogues([guestAP], KNOWN);
+    expect(cycle1).toHaveLength(0);
+
+    // Simulate file update (cycle 2): GuestNet appears but with a wrong BSSID
+    const knownCycle2: KnownRouter[] = [
+      ...KNOWN,
+      { ssid: "GuestNet", bssid: "00:11:22:33:44:55" }, // different BSSID
+    ];
+    const cycle2 = detectRogues([guestAP], knownCycle2);
+    expect(cycle2.find((r) => r.threat === "evil-twin")).toBeDefined();
+
+    // Simulate file update (cycle 3): correct BSSID now registered
+    const knownCycle3: KnownRouter[] = [
+      ...KNOWN,
+      { ssid: "GuestNet", bssid: "ca:fe:ba:be:00:01" }, // matches scanned AP
+    ];
+    const cycle3 = detectRogues([guestAP], knownCycle3);
+    expect(cycle3.find((r) => r.threat === "evil-twin")).toBeUndefined();
+    expect(cycle3).toHaveLength(0);
+  });
+
+  it("D9d — multiple scan cycles with interleaved file updates produce correct rogue/clear sequence", () => {
+    const rogue = makeAP({ ssid: "HomeNetwork", bssid: "de:ad:00:00:00:01" });
+    const legit = makeAP({ ssid: "HomeNetwork", bssid: "11:22:33:44:55:66" });
+
+    // Cycle 1: rogue is flagged, legit is clean
+    const c1Rogue = detectRogues([rogue], KNOWN);
+    const c1Legit = detectRogues([legit], KNOWN);
+    expect(c1Rogue.find((r) => r.threat === "evil-twin")).toBeDefined();
+    expect(c1Legit).toHaveLength(0);
+
+    // File update: add the rogue's BSSID (e.g. a new legitimate AP rolled out)
+    const knownExpanded: KnownRouter[] = [
+      ...KNOWN,
+      { ssid: "HomeNetwork", bssid: "de:ad:00:00:00:01" },
+    ];
+
+    // Cycle 2: both APs now clear
+    const c2Rogue = detectRogues([rogue], knownExpanded);
+    const c2Legit = detectRogues([legit], knownExpanded);
+    expect(c2Rogue).toHaveLength(0);
+    expect(c2Legit).toHaveLength(0);
+
+    // File update: remove the original HomeNetwork BSSID (decommissioned AP)
+    const knownReduced: KnownRouter[] = [
+      { ssid: "CorpWiFi", bssid: "aa:bb:cc:dd:ee:ff" },
+      { ssid: "HomeNetwork", bssid: "de:ad:00:00:00:01" }, // only new one remains
+    ];
+
+    // Cycle 3: old legit BSSID is now flagged; new one is clean
+    const c3OldLegit = detectRogues([legit], knownReduced);
+    const c3NewLegit = detectRogues([rogue], knownReduced);
+    expect(c3OldLegit.find((r) => r.threat === "evil-twin")).toBeDefined();
+    expect(c3NewLegit).toHaveLength(0);
+  });
 });
