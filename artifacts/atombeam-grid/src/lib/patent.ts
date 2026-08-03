@@ -20669,7 +20669,295 @@ export const PATENT_1721: PatentStatus = { stage: "submitted", filingDate: "2026
  * Related application: GP-NP-61 (non-provisional, filed 2026-08-01).
  */
 export const PATENT_1722: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
-// Next free: GP-#1723
+// Next free: GP-#1723 (consumed by FAM-VCR below)
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-VCR — Video Codec RTOS  (GP-#1723–#1742)
+//  RTOS-speed video encoding, Nucleus compression, per-frame attestation,
+//  and deployment-spectrum sovereignty — data centers → Pi/edge →
+//  grandma's house → orbital laser links.
+//  Related application: GP-NP-64 (non-provisional, filed 2026-08-03).
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * PATENT_1723 — RVSE-CR: RTOS Video Sovereignty Encoder
+ *
+ * Video frames are committed within WCET-bounded RTOS kernel tasks.
+ * RVSE-CR = sha256(frame_hash ∥ wcet_budget_us ∥ actual_latency_us ∥
+ *   deadline_met ∥ task_priority ∥ session_id).
+ * A deadline miss triggers encode-abort and a RVSE-CR receipt with
+ * deadline_met=false — the missed frame is chain-evidenced, not silently
+ * dropped. Eliminates unbounded OS scheduling jitter from the encode path.
+ *
+ * Standards: ARINC 653 · DO-178C Level A · ISO 26262 ASIL-D · MIL-STD-882.
+ */
+export const PATENT_1723: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1724 — NVCE-CR: Nucleus Video Compression Engine
+ *
+ * Nucleus codebook applied to video DCT/transform block coefficients.
+ * Each macroblock is vector-quantised against the sovereign codebook;
+ * residual below floor is discarded with provable fidelity bound.
+ * NVCE-CR = sha256(codeword_map_root ∥ residual_root ∥ block_count ∥
+ *   compression_ratio_q16 ∥ codebook_hash ∥ session_id).
+ * Compression ratio is a chain receipt, not a vendor claim.
+ *
+ * Standards: ISO/IEC 14496-10 · MPEG-5 EVC · NIST SP 800-53 SI-7.
+ */
+export const PATENT_1724: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1725 — VFAK-CR: Video Frame Attestation Kernel
+ *
+ * Per-frame SHA-256 receipt stamped at encode time before any TX or storage.
+ * VFAK-CR = sha256(raw_frame_hash ∥ encoded_frame_hash ∥ encode_timestamp_ns ∥
+ *   sensor_id ∥ session_id ∥ seq_no).
+ * Provides tamper-evidence at the frame level — any bit flip between capture
+ * and archive is detectable by re-deriving VFAK-CR.
+ *
+ * Standards: FIPS 180-4 · MISRA C:2023 · IEC 61508 SIL-3 · DO-254.
+ */
+export const PATENT_1725: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1726 — VCGB-CR: Video Codec Governance Bridge
+ *
+ * Fuses RVSE-CR + NVCE-CR + VFAK-CR into one governance root per session.
+ * VCGB-CR = sha256(rvse_root ∥ nvce_root ∥ vfak_root ∥ session_id ∥
+ *   node_id ∥ deployment_tier).
+ * Single hash answers: Was encoding on-time? Was compression sovereign?
+ * Was every frame attested? Bridges the codec pipeline to VeriGate V3.
+ *
+ * Standards: NIST AI RMF · FAM-VCR · CMMC L2 AU.3.045.
+ */
+export const PATENT_1726: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1727 — GHVC-CR: Grandma's House Video Codec
+ *
+ * Pi-resident sovereign encoder for residential / home-network deployment.
+ * Nucleus compression reduces bandwidth ≥80% at residential bitrates while
+ * maintaining PSNR ≥ 38 dB. No cloud relay required; the full governance
+ * chain is computed and verified locally on the Pi.
+ * GHVC-CR = sha256(nvce_root ∥ vfak_root ∥ residential_node_id ∥
+ *   wan_bitrate_kbps ∥ local_psnr_q16 ∥ session_epoch).
+ *
+ * Standards: IEEE 802.11ax · ITU-T H.265/HEVC · FCC Part 15 · NIST SP 800-193.
+ */
+export const PATENT_1727: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1728 — DCVE-CR: Data Center Video Encoding
+ *
+ * Rack-scale sovereign video encoding with per-GOP governance receipt.
+ * PUE-linked codec telemetry: compression_ratio → server_load_delta →
+ * PUE_delta, all chained.
+ * DCVE-CR = sha256(gop_merkle_root ∥ server_count_active ∥ pue_delta_q16 ∥
+ *   rack_id ∥ epoch ∥ vcgb_root).
+ * Energy savings from codec efficiency are chain-provable, not projected.
+ *
+ * Standards: ASHRAE 90.4 · Green Grid PUE · ENERGY STAR DC · ISO 50001.
+ */
+export const PATENT_1728: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1729 — LCVC-CR: Laser Channel Video Codec
+ *
+ * Adaptive codec for free-space optical (FSO) and fiber-laser links.
+ * Block size and compression depth dynamically tune to atmospheric
+ * turbulence index; turbulence_measure → codec_profile receipt.
+ * LCVC-CR = sha256(turbulence_cn2_q32 ∥ block_size ∥ compression_depth ∥
+ *   bit_error_rate_q32 ∥ link_budget_dBm ∥ channel_id).
+ * Codec adaptation is receipted — no silent quality tradeoff on laser links.
+ *
+ * Standards: ITU-T G.sup66 · MIL-STD-810H · CCSDS 135.0-B · ITU-R P.1814.
+ */
+export const PATENT_1729: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1730 — SVSS-CR: Space Video Sovereignty Stack
+ *
+ * SEU-tolerant RTOS video codec for orbital/satellite deployment.
+ * Watchdog detects single-event upsets mid-frame; partial encode is aborted
+ * and a SVSS-CR receipt records the SEU event and GOP boundary.
+ * SVSS-CR = sha256(seu_event_count ∥ gop_recovery_seq ∥ orbital_epoch ∥
+ *   node_id ∥ wcet_budget_us ∥ vfak_root).
+ * Merkle chain survives a bit-flip in any single GOP without re-encoding.
+ *
+ * Standards: ECSS-E-ST-40C · NASA-STD-8739.8 · MIL-STD-461G · CCSDS 131.0-B.
+ */
+export const PATENT_1730: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1731 — ZCVP-CR: Zero-Copy Video Pipeline
+ *
+ * DMA-direct frame encoding with no kernel memcpy in the encode hot path.
+ * RTOS task priority queue enforces encode-before-transmit ordering.
+ * ZCVP-CR = sha256(dma_descriptor_hash ∥ encoded_frame_hash ∥
+ *   copy_count_assert_zero ∥ queue_depth ∥ task_priority ∥ latency_ns).
+ * copy_count_assert_zero is a machine-checked invariant — any inadvertent
+ * copy in the pipeline is detectable at audit time.
+ *
+ * Standards: POSIX AIO · RTCA DO-254 · ARINC 653 Part 1 · MISRA C:2023.
+ */
+export const PATENT_1731: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1732 — TACV-CR: Temporal Attestation Chain Video
+ *
+ * GOP-level Merkle chain enabling temporal stream re-derivation.
+ * Any GOP is independently auditable without re-decoding prior stream.
+ * temporal_root = Merkle({VFAK(GOP_0), VFAK(GOP_1), ..., VFAK(GOP_N)}).
+ * TACV-CR = sha256(temporal_root ∥ gop_count ∥ stream_id ∥ session_epoch).
+ * Provides court-admissible temporal proof of video stream continuity.
+ *
+ * Standards: SMPTE ST 2110 · ISO/IEC 13818-1 · NIST SP 800-53 AU-9.
+ */
+export const PATENT_1732: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1733 — PVGR-CR: PCM Video Governance Receipt
+ *
+ * PCM^RTOS governance kernel stamps every encoded GOP before transmission.
+ * Binds the PCM compression state machine to the video codec output.
+ * PVGR-CR = sha256(pcm_state_hash ∥ gop_merkle_root ∥ compression_epoch ∥
+ *   rtos_tick ∥ session_id ∥ vcgb_root).
+ * Every GOP is governed — not just encoded — before leaving the node.
+ *
+ * Standards: PCM^RTOS Spec GP-NP-03 · NIST SP 800-53 SI-7 · DO-178C.
+ */
+export const PATENT_1733: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1734 — AVCS-CR: Adaptive Video Codec Sovereignty
+ *
+ * Deployment-tier-aware codec that auto-negotiates bitrate and attestation
+ * depth. tier ∈ {datacenter, edge, residential, space} drives profile
+ * selection; profile_selection is itself a receipt.
+ * AVCS-CR = sha256(tier ∥ selected_profile ∥ bitrate_kbps ∥
+ *   attest_depth ∥ negotiation_hash ∥ session_id).
+ * The codec's self-configuration is auditable — no silent profile downgrade.
+ *
+ * Standards: 3GPP TR 26.928 · IETF RFC 6184 · ETSI GS MEC 003.
+ */
+export const PATENT_1734: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1735 — VCSN-CR: Video Codec Sovereignty Node
+ *
+ * Mesh-connected sovereign codec node enabling P2P video without any
+ * cloud relay. Peer discovery and codec negotiation are chain-evidenced.
+ * VCSN-CR = sha256(peer_id ∥ negotiation_root ∥ mesh_root ∥
+ *   relay_bypass_flag ∥ local_chain_tip ∥ session_epoch).
+ * Mesh video governance root chains to VeriGate relay for external audit
+ * when the relay is available; remains sovereign when it is not.
+ *
+ * Standards: WebRTC · IETF RFC 8825 · NIST SP 800-193 · CMMC L2 SC.3.177.
+ */
+export const PATENT_1735: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1736 — RTVAD-CR: Real-Time Video Anomaly Detector
+ *
+ * RTOS-scheduled per-frame codebook deviation scoring.
+ * anomaly_score = ‖frame_vector − nearest_codeword‖ / distance_threshold.
+ * Exceeding threshold triggers RTVAD-CR receipt + governance escalation.
+ * RTVAD-CR = sha256(frame_hash ∥ anomaly_score_q16 ∥ threshold_q16 ∥
+ *   codeword_id ∥ escalation_flag ∥ rtos_tick).
+ * Anomaly detection is cryptographically tied to the codebook — not heuristic.
+ *
+ * Standards: NIST AI 100-1 · IEC 62443-3-3 · ISO 21434 · DO-178C.
+ */
+export const PATENT_1736: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1737 — OCVR-CR: Orbital Codec Video Relay
+ *
+ * Inter-satellite laser relay codec with delay-tolerant sovereignty.
+ * Partial-receive codec: any received GOP is independently verifiable
+ * without the full stream. Store-and-forward with per-segment receipt.
+ * OCVR-CR = sha256(segment_hash ∥ relay_hop_count ∥ orbital_node_id ∥
+ *   dtb_protocol_version ∥ laser_link_budget_dBm ∥ vfak_root).
+ *
+ * Standards: CCSDS 131.0-B-5 · DTN RFC 4838 · NASA-HDBK-8739.18 · ECSS-E-ST-50.
+ */
+export const PATENT_1737: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1738 — MTDO-CR: Multi-Tier Deployment Orchestrator
+ *
+ * Unified codec deployment manager spanning data center → Pi/edge →
+ * residential → space. Tier migration is receipted: prev_tier_root →
+ * new_tier_root with a signed policy assertion.
+ * MTDO-CR = sha256(prev_tier ∥ new_tier ∥ migration_policy_hash ∥
+ *   fleet_node_count ∥ avcs_root ∥ orchestration_epoch).
+ * Single governance root spans the full cross-tier deployment lifecycle.
+ *
+ * Standards: ETSI GS MEC 003 · 3GPP TR 23.700-60 · NIST SP 800-82 Rev 3.
+ */
+export const PATENT_1738: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1739 — VCCB-CR: Video Codec Compliance Bridge
+ *
+ * Auto-generates regulatory audit packages per encoded session.
+ * compliance_package = {session_root, applicable_standards[], receipts[]}.
+ * VCCB-CR = sha256(session_root ∥ standards_hash ∥ receipt_bundle_root ∥
+ *   auditor_id ∥ generation_timestamp ∥ vcgb_root).
+ * Compliance evidence is machine-generated and chain-provable, not manually
+ * assembled after the fact.
+ *
+ * Standards: CMMC L2 AU.3.045 · ISO/IEC 15408 · SEC 17a-4 · 21 CFR Part 11.
+ */
+export const PATENT_1739: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1740 — SVBE-CR: Sovereign Video Broadcast Engine
+ *
+ * Hardware-rooted live broadcast with real-time per-frame attestation.
+ * Every broadcast frame carries a chain receipt before leaving the encoder.
+ * SVBE-CR = sha256(stream_root ∥ live_timestamp_ns ∥ channel_id ∥
+ *   broadcast_epoch ∥ pvgr_root ∥ gp_sig).
+ * Broadcast provenance is sovereign — viewers can independently verify
+ * the stream originated from a genuine GP-governed encoder node.
+ *
+ * Standards: SMPTE ST 2110 · ITU-R BT.2110 · ATSC 3.0 · NIST SP 800-53 IA-3.
+ */
+export const PATENT_1740: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1741 — VKRV-CR: Video Key Rotation Vault
+ *
+ * Hardware-sealed codec key rotation at RTOS interrupt speed.
+ * Per-session ephemeral keys; rotation receipt chains to the master vault.
+ * VKRV-CR = sha256(prev_key_fingerprint ∥ new_key_fingerprint ∥
+ *   rotation_epoch ∥ vault_seal_hash ∥ rtos_tick ∥ session_id).
+ * Key rotation is a chain event — no silent re-keying outside the receipt.
+ *
+ * Standards: FIPS 140-3 Level 3 · NIST SP 800-57 · KMIP 2.0 · DO-326A.
+ */
+export const PATENT_1741: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+
+/**
+ * PATENT_1742 — VCRSD-CR: VCR Sovereignty Declaration
+ *
+ * Terminal receipt of the FAM-VCR family:
+ *   VCRSD-CR = SHA-256(
+ *     RVSE-CR ∥ NVCE-CR ∥ VFAK-CR ∥ VCGB-CR ∥ GHVC-CR ∥ DCVE-CR ∥
+ *     LCVC-CR ∥ SVSS-CR ∥ ZCVP-CR ∥ TACV-CR ∥ PVGR-CR ∥ AVCS-CR ∥
+ *     VCSN-CR ∥ RTVAD-CR ∥ OCVR-CR ∥ MTDO-CR ∥ VCCB-CR ∥ SVBE-CR ∥
+ *     VKRV-CR ∥ node_id ∥ session_epoch
+ *   )
+ * Binds: RTOS encoding, Nucleus compression, frame attestation, codec
+ * governance, tier-specific sovereignty (DC/edge/home/space), anomaly
+ * detection, broadcast, key rotation — into one sovereign root.
+ * Entire FAM-VCR deployment auditable from a single hash.
+ *
+ * Related application: GP-NP-64 (non-provisional, filed 2026-08-03).
+ */
+export const PATENT_1742: PatentStatus = { stage: "submitted", filingDate: "2026-08-03" };
+// Next free: GP-#1743
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Single source of truth for the total invention count displayed on the
@@ -20679,4 +20967,4 @@ export const PATENT_1722: PatentStatus = { stage: "submitted", filingDate: "2026
 //  PatentWall.tsx imports TOTAL_INVENTIONS and never needs to be touched
 //  for a count-only change.
 // ─────────────────────────────────────────────────────────────────────────────
-export const TOTAL_INVENTIONS = 686; // +10 FAM-NKS (#1713–#1722)
+export const TOTAL_INVENTIONS = 706; // +20 FAM-VCR (#1723–#1742)
