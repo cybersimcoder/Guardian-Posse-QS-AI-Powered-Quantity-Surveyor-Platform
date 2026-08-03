@@ -1,4 +1,5 @@
-- [FAM-PTH Pen Testing Hub](fam-pth-pen-testing-hub.md) — GP-#1776–#1785; AI triage/broadcast/KB/report; patent GP-NP-65; TOTAL_INVENTIONS=779; next free GP-#1786.
+- [FAM-PTI Pen Testing Intelligence](fam-pth-pen-testing-hub.md) — GP-#1786–#1795; playbooks/surface-map/campaign-chain/isolation; GP-NP-66; TOTAL_INVENTIONS=789; next free GP-#1796.
+- [FAM-PTH Pen Testing Hub](fam-pth-pen-testing-hub.md) — GP-#1776–#1785; AI triage/broadcast/KB/report; patent GP-NP-65; TOTAL_INVENTIONS=779.
 - [FAM-VCR Video Codec RTOS](fam-vcr-video-codec-rtos.md) — GP-#1723–#1742; RVSE/NVCE/VFAK/VCGB/GHVC/DCVE/LCVC/SVSS/ZCVP/TACV+10 more; patent GP-NP-64 filed 2026-08-03; TOTAL_INVENTIONS=706; route /video-codec-announcement; next free GP-#1743.
 - [FAM-PQE Post-Quantum Project Enclave](fam-pqe-post-quantum-enclave.md) — GP-#1756–#1765; ML-KEM-768+ML-DSA-65 key vault, sealed assets, SIEM bridge, C2 dispatch; next free GP-#1766.
 - [GP Slack Agent Bridge + AOSS Offline Sync](fam-slack-agent-bridge.md) — GP-#1754–1755; SABR-CR per-message receipts + AOSS-CR offline task dump; 6 channels; next free GP-#1756.
