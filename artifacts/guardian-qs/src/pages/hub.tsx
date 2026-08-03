@@ -1158,6 +1158,238 @@ function DoeTicker() {
   );
 }
 
+// ─── Pi Node Status Card ──────────────────────────────────────────────────────
+interface PiNodeStatusData {
+  ok: boolean;
+  generatedAt: string;
+  hardware: {
+    tier: string | null;
+    totalRamMb: number | null;
+    boardModel: string | null;
+    cryptoOffload: boolean | null;
+    profiledAt: string | null;
+  };
+  codebook: {
+    tier: string | null;
+    hash: string | null;
+    adaptedAt: string | null;
+  };
+  patch: {
+    currentVersion: string | null;
+    lastPatchTs: string | null;
+    lastPatchStatus: string | null;
+    recencyStatus: "green" | "amber" | "red" | "unknown";
+  };
+  network: { deviceCount: number };
+  dataQuality: Record<string, boolean>;
+}
+
+const TIER_COLORS: Record<string, { bg: string; text: string; border: string; label: string }> = {
+  turbo:    { bg: "bg-yellow-300/10",  text: "text-yellow-300",  border: "border-yellow-300/30",  label: "TURBO"    },
+  standard: { bg: "bg-primary/10",     text: "text-primary",     border: "border-primary/30",     label: "STANDARD" },
+  lite:     { bg: "bg-slate-400/10",   text: "text-slate-300",   border: "border-slate-400/30",   label: "LITE"     },
+};
+
+const RECENCY_STYLE: Record<string, { dot: string; label: string; text: string }> = {
+  green:   { dot: "bg-emerald-400",  label: "Current",      text: "text-emerald-400"  },
+  amber:   { dot: "bg-amber-400",    label: "Aging",        text: "text-amber-400"    },
+  red:     { dot: "bg-red-400",      label: "Stale",        text: "text-red-400"      },
+  unknown: { dot: "bg-slate-500",    label: "No data",      text: "text-slate-400"    },
+};
+
+function PiNodeStatusCard() {
+  const [data, setData] = useState<PiNodeStatusData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [offline, setOffline] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const apiBase = window.location.origin;
+    fetch(`${apiBase}/api/pi-node/status`, { signal: AbortSignal.timeout(8000) })
+      .then(r => r.json())
+      .then((d: PiNodeStatusData) => {
+        if (!cancelled) { setData(d); setLoading(false); }
+      })
+      .catch(() => {
+        if (!cancelled) { setOffline(true); setLoading(false); }
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  const tierKey = data?.hardware.tier?.toLowerCase() ?? "";
+  const tierStyle = TIER_COLORS[tierKey] ?? TIER_COLORS["lite"];
+  const recencyKey = data?.patch.recencyStatus ?? "unknown";
+  const recencyStyle = RECENCY_STYLE[recencyKey] ?? RECENCY_STYLE["unknown"];
+
+  const hashShort = data?.codebook.hash
+    ? `${data.codebook.hash.slice(0, 8)}…${data.codebook.hash.slice(-4)}`
+    : null;
+
+  function fmtAge(ts: string | null | undefined): string {
+    if (!ts) return "—";
+    try {
+      const d = new Date(ts);
+      const diffMs = Date.now() - d.getTime();
+      const h = Math.floor(diffMs / 3_600_000);
+      if (h < 1) return "< 1 h ago";
+      if (h < 24) return `${h} h ago`;
+      const days = Math.floor(h / 24);
+      return `${days} d ago`;
+    } catch { return "—"; }
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.38 }}
+      className="rounded-2xl border border-primary/20 bg-primary/[0.03] px-6 py-5 mb-6"
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
+            <Cpu className="h-4 w-4 text-primary" />
+          </div>
+          <div>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-primary/60 mb-0.5">
+              FAM-SPDS · Pi Node Status · CBAD-CR / PATCH-CR / SDEP-CR
+            </div>
+            <div className="text-sm font-bold text-foreground leading-none">Pi Node Status</div>
+          </div>
+        </div>
+
+        {/* Patch recency indicator */}
+        {!loading && !offline && data && (
+          <div className={`flex items-center gap-1.5 text-[11px] font-mono font-bold ${recencyStyle.text}`}>
+            <span className={`w-2 h-2 rounded-full ${recencyStyle.dot} animate-pulse`} />
+            {recencyStyle.label}
+          </div>
+        )}
+      </div>
+
+      {/* Loading */}
+      {loading && (
+        <div className="flex items-center gap-3 text-sm text-muted-foreground py-3">
+          <div className="w-3 h-3 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
+          Polling Pi node…
+        </div>
+      )}
+
+      {/* Offline */}
+      {!loading && offline && (
+        <div className="flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3">
+          <WifiOff className="h-4 w-4 text-red-400 shrink-0" />
+          <div>
+            <div className="text-sm font-semibold text-red-300">Pi node offline</div>
+            <div className="text-[11px] text-red-400/70 font-mono mt-0.5">
+              /api/pi-node/status unreachable — SpiderClaw may not be running
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Data */}
+      {!loading && !offline && data && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {/* Hardware tier */}
+          <div className={`rounded-xl border ${tierStyle.border} ${tierStyle.bg} p-3.5`}>
+            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-1.5">HW Tier</div>
+            <div className={`text-base font-display font-bold ${tierStyle.text} leading-none mb-1`}>
+              {tierStyle.label}
+            </div>
+            <div className="text-[10px] text-muted-foreground/60 font-mono">
+              {data.hardware.totalRamMb != null ? `${data.hardware.totalRamMb} MB RAM` : "RAM unknown"}
+            </div>
+            {data.hardware.boardModel && data.hardware.boardModel !== "unknown" && (
+              <div className="text-[10px] text-muted-foreground/45 font-mono mt-0.5 truncate">
+                {data.hardware.boardModel}
+              </div>
+            )}
+            {data.hardware.cryptoOffload && (
+              <div className="mt-1.5 inline-flex items-center gap-1 text-[9px] font-mono text-emerald-400 border border-emerald-400/25 bg-emerald-400/5 px-1.5 py-0.5 rounded-full">
+                <CheckCircle2 className="w-2.5 h-2.5" />
+                AES+SHA2
+              </div>
+            )}
+          </div>
+
+          {/* Codebook */}
+          <div className="rounded-xl border border-violet-400/20 bg-violet-400/[0.04] p-3.5">
+            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-1.5">Codebook</div>
+            {hashShort ? (
+              <>
+                <div className="text-xs font-mono font-bold text-violet-300 leading-none mb-1 break-all">
+                  {hashShort}
+                </div>
+                <div className="text-[10px] text-muted-foreground/60 font-mono capitalize">
+                  {data.codebook.tier ?? "—"} tier
+                </div>
+                <div className="text-[10px] text-muted-foreground/45 font-mono mt-0.5">
+                  {fmtAge(data.codebook.adaptedAt)}
+                </div>
+              </>
+            ) : (
+              <div className="text-[11px] text-muted-foreground/50 font-mono">No CBAD-CR</div>
+            )}
+          </div>
+
+          {/* Patch */}
+          <div className="rounded-xl border border-border/40 bg-white/[0.02] p-3.5">
+            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-1.5">Patch</div>
+            {data.patch.currentVersion ? (
+              <>
+                <div className="text-sm font-mono font-bold text-foreground leading-none mb-1">
+                  v{data.patch.currentVersion}
+                </div>
+                <div className={`text-[10px] font-mono ${recencyStyle.text}`}>
+                  {fmtAge(data.patch.lastPatchTs)}
+                </div>
+                {data.patch.lastPatchStatus && (
+                  <div className="text-[10px] text-muted-foreground/50 font-mono mt-0.5 capitalize">
+                    {data.patch.lastPatchStatus}
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="text-[11px] text-muted-foreground/50 font-mono">No patch state</div>
+            )}
+          </div>
+
+          {/* Network */}
+          <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/[0.03] p-3.5">
+            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-1.5">Network</div>
+            <div className="text-2xl font-display font-bold text-cyan-300 leading-none mb-1">
+              {data.network.deviceCount}
+            </div>
+            <div className="text-[10px] text-muted-foreground/60 font-mono">devices found</div>
+            {data.dataQuality.sdepReceipt && (
+              <div className="mt-1.5 inline-flex items-center gap-1 text-[9px] font-mono text-cyan-400 border border-cyan-400/25 bg-cyan-400/5 px-1.5 py-0.5 rounded-full">
+                <FileKey2 className="w-2.5 h-2.5" />
+                SDEP-CR
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Data quality gaps footnote */}
+      {!loading && !offline && data && (
+        (() => {
+          const gaps = Object.entries(data.dataQuality)
+            .filter(([, ok]) => !ok)
+            .map(([k]) => k);
+          return gaps.length > 0 ? (
+            <p className="mt-3 text-[10px] font-mono text-amber-400/60">
+              ⚠ Missing source files: {gaps.join(", ")} — run hw-profile.sh / codebook-adapt.sh / patch-manager.sh on the Pi
+            </p>
+          ) : null;
+        })()
+      )}
+    </motion.div>
+  );
+}
+
 // ─── BFS × GP — Installer Modal (admin-only) ─────────────────────────────────
 function InstallerModal({ onClose }: { onClose: () => void }) {
   const [copied, setCopied] = useState(false);
@@ -2232,6 +2464,9 @@ export default function Hub() {
 
           {/* ── Deployment pipeline (process in motion) ── */}
           <DoeDeploymentPipeline />
+
+          {/* ── Pi Node Status — hardware tier / codebook / patch / network ── */}
+          <PiNodeStatusCard />
 
           {/* ── LINAC Medical Mission PSA ── */}
           <motion.div

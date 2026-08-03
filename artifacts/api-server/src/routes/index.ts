@@ -626,6 +626,14 @@ router.use("/attestation", attestationRouter);
 import piTelemetryRouter from "./pi-telemetry.js";
 router.use(piTelemetryRouter);
 
+// ── Pi Node Status — operator-visible hardware tier / codebook / patch panel ──
+// Reads /tmp/gp-hw-profile.json, .nucleus/codebook-profile.json, and
+// /var/gp/state/* written by hw-profile.sh / codebook-adapt.sh / patch-manager.sh
+// No auth required: data is non-secret operational metadata; operators poll
+// this from Guardian QS without a session token.
+import piNodeStatusRouter from "./pi-node-status.js";
+router.use("/pi-node", piNodeStatusRouter);
+
 import piMeshRouter from "./pi-mesh.js";
 router.use(piMeshRouter);
 
