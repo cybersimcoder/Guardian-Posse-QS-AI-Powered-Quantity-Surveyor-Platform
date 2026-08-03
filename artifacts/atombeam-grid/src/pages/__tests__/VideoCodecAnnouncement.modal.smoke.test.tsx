@@ -187,6 +187,31 @@ describe("VideoCodecAnnouncement — Data Center modal", () => {
       screen.queryByText(/Data Center · FAM-VCR Deployment Tier/i)
     ).toBeNull();
   });
+
+  it("closes VcrDataCenterModal when the backdrop is clicked", () => {
+    render(<VideoCodecAnnouncement />);
+    act(() => {
+      clickTierCard("Data Center");
+    });
+    expect(
+      screen.getByText(/Data Center · FAM-VCR Deployment Tier/i)
+    ).toBeTruthy();
+
+    // The backdrop is the only element with both "backdrop-blur-xl" and
+    // "bg-background" in its className. The X button uses "backdrop-blur-sm"
+    // and the tab bar also uses "backdrop-blur-sm", so this selector is unique.
+    const backdrop = document.querySelector<HTMLElement>(
+      'div[class*="backdrop-blur-xl"]'
+    );
+    if (!backdrop) throw new Error("Could not find backdrop div");
+    act(() => {
+      fireEvent.click(backdrop);
+    });
+
+    expect(
+      screen.queryByText(/Data Center · FAM-VCR Deployment Tier/i)
+    ).toBeNull();
+  });
 });
 
 describe("VideoCodecAnnouncement — Pi / Edge modal", () => {
@@ -214,6 +239,28 @@ describe("VideoCodecAnnouncement — Pi / Edge modal", () => {
     act(() => {
       fireEvent.keyDown(document, { key: "Escape" });
     });
+    expect(
+      screen.queryByText(/Pi \/ Edge · FAM-VCR Deployment Tier/i)
+    ).toBeNull();
+  });
+
+  it("closes VcrEdgePiModal when the backdrop is clicked", () => {
+    render(<VideoCodecAnnouncement />);
+    act(() => {
+      clickTierCard("Pi / Edge");
+    });
+    expect(
+      screen.getByText(/Pi \/ Edge · FAM-VCR Deployment Tier/i)
+    ).toBeTruthy();
+
+    const backdrop = document.querySelector<HTMLElement>(
+      'div[class*="backdrop-blur-xl"]'
+    );
+    if (!backdrop) throw new Error("Could not find backdrop div");
+    act(() => {
+      fireEvent.click(backdrop);
+    });
+
     expect(
       screen.queryByText(/Pi \/ Edge · FAM-VCR Deployment Tier/i)
     ).toBeNull();
@@ -248,6 +295,28 @@ describe("VideoCodecAnnouncement — Grandma's House modal", () => {
       screen.queryByText(/Grandma's House · FAM-VCR Deployment Tier/i)
     ).toBeNull();
   });
+
+  it("closes VcrGrandmasHouseModal when the backdrop is clicked", () => {
+    render(<VideoCodecAnnouncement />);
+    act(() => {
+      clickTierCard("Grandma's House");
+    });
+    expect(
+      screen.getByText(/Grandma's House · FAM-VCR Deployment Tier/i)
+    ).toBeTruthy();
+
+    const backdrop = document.querySelector<HTMLElement>(
+      'div[class*="backdrop-blur-xl"]'
+    );
+    if (!backdrop) throw new Error("Could not find backdrop div");
+    act(() => {
+      fireEvent.click(backdrop);
+    });
+
+    expect(
+      screen.queryByText(/Grandma's House · FAM-VCR Deployment Tier/i)
+    ).toBeNull();
+  });
 });
 
 describe("VideoCodecAnnouncement — Space / Laser modal", () => {
@@ -275,6 +344,28 @@ describe("VideoCodecAnnouncement — Space / Laser modal", () => {
     act(() => {
       fireEvent.keyDown(document, { key: "Escape" });
     });
+    expect(
+      screen.queryByText(/Space \/ Laser · FAM-VCR Deployment Tier/i)
+    ).toBeNull();
+  });
+
+  it("closes VcrSpaceLaserModal when the backdrop is clicked", () => {
+    render(<VideoCodecAnnouncement />);
+    act(() => {
+      clickTierCard("Space / Laser");
+    });
+    expect(
+      screen.getByText(/Space \/ Laser · FAM-VCR Deployment Tier/i)
+    ).toBeTruthy();
+
+    const backdrop = document.querySelector<HTMLElement>(
+      'div[class*="backdrop-blur-xl"]'
+    );
+    if (!backdrop) throw new Error("Could not find backdrop div");
+    act(() => {
+      fireEvent.click(backdrop);
+    });
+
     expect(
       screen.queryByText(/Space \/ Laser · FAM-VCR Deployment Tier/i)
     ).toBeNull();
