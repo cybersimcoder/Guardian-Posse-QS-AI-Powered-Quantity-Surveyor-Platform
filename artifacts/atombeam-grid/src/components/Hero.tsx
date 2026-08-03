@@ -205,8 +205,6 @@ export function Hero() {
       <div className="absolute inset-0 pointer-events-none"><PcmCellGrid maxHeight={900} /></div>
       {/* Gradient veil */}
       <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-transparent via-background/30 to-background/85" />
-      <div className="absolute inset-0 scanlines opacity-30" />
-      <div className="absolute inset-0 noise-overlay opacity-30" />
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/6 blur-[140px] rounded-full pointer-events-none" />
 
       {/* GP logo badge — decorative bottom-right */}

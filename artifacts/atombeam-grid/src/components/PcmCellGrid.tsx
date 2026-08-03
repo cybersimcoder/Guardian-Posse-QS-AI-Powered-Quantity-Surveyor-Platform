@@ -89,24 +89,25 @@ export function PcmCellGrid({ opacity = 0.27, maxHeight = 340, cells: _cells, it
       }
     }
 
-    function tick(ts: number) {
-      rafRef.current = requestAnimationFrame(tick);
-      if (!gridRef.current) return;
-      if (!reduce && ts - lastTick.current > 420) {
-        lastTick.current = ts;
+    // Draw once on mount, then only after cell state changes
+    draw();
+
+    // Update cell states every 480ms — no per-frame repaints
+    let intervalId: ReturnType<typeof setInterval> | undefined;
+    if (!reduce) {
+      intervalId = setInterval(() => {
+        if (!gridRef.current) return;
         const total = cols() * rows();
-        const n = Math.floor(Math.random() * 5) + 1;
+        const n = Math.floor(Math.random() * 4) + 1;
         for (let i = 0; i < n; i++) {
           const idx = Math.floor(Math.random() * total);
           gridRef.current[idx] = (Math.floor(Math.random() * 4)) as 0 | 1 | 2 | 3;
         }
-      }
-      draw();
+        draw();
+      }, 480);
     }
-
-    rafRef.current = requestAnimationFrame(tick);
     return () => {
-      cancelAnimationFrame(rafRef.current);
+      if (intervalId !== undefined) clearInterval(intervalId);
       ro.disconnect();
     };
   }, [reduce, maxHeight]);

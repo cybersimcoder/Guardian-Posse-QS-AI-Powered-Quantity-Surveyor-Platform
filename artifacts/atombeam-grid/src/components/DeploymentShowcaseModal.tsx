@@ -40,7 +40,7 @@ const ICON_MAP = {
 function HeroFlowSvg({ color }: { color: string }) {
   const [tick, setTick] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => setTick(n => n + 1), 90);
+    const t = setInterval(() => setTick(n => n + 1), 200);
     return () => clearInterval(t);
   }, []);
 
