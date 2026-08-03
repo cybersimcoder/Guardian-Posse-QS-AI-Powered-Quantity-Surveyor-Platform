@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import SiteMeta from "@/components/SiteMeta";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import DonateButton from "@/components/DonateButton";
@@ -2121,7 +2122,9 @@ export default function Hub() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[400px] rounded-full bg-cyan-500/7 blur-3xl" />
           <div className="absolute bottom-0 right-0 w-[500px] h-[300px] rounded-full bg-violet-500/5 blur-3xl" />
         </div>
-        <GpPlatformMap />
+        <ErrorBoundary label="GP Platform Map">
+          <GpPlatformMap />
+        </ErrorBoundary>
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
@@ -2906,7 +2909,9 @@ export default function Hub() {
       </section>
 
       {/* ── Our Innovation Pipeline — every non-medical family, one root ── */}
-      <PlatformPipeline />
+      <ErrorBoundary label="Platform Pipeline">
+        <PlatformPipeline />
+      </ErrorBoundary>
 
       {/* ── Governance Flow Simulator trigger ── */}
       <section className="border-b border-primary/20 bg-gradient-to-br from-primary/6 via-background to-background">
@@ -4703,36 +4708,61 @@ export default function Hub() {
       </section>
 
       {/* ── AI Governer modal ── */}
-      <LaunchAiGovernerModal open={govModalOpen} onClose={() => setGovModalOpen(false)} platformScores={platformScores} />
+      <ErrorBoundary label="AI Governer modal">
+        <LaunchAiGovernerModal open={govModalOpen} onClose={() => setGovModalOpen(false)} platformScores={platformScores} />
+      </ErrorBoundary>
 
       {/* ── BFS × GP Partner modal ── */}
-      <AnimatePresence>
-        {bfsModalOpen && <BFsPartnerModal onClose={() => setBfsModalOpen(false)} />}
-      </AnimatePresence>
-      <PiGovernanceModal open={showPiGov} onClose={() => setShowPiGov(false)} />
-      <DroneSwarmModal open={showDroneSwarm} onClose={() => setShowDroneSwarm(false)} />
-      <DataCenterModal open={showDataCenter} onClose={() => setShowDataCenter(false)} />
-      <PiEdgeAIModal open={showPiEdgeAI} onClose={() => setShowPiEdgeAI(false)} />
-      <SecureLawInfraModal open={showSLI} onClose={() => setShowSLI(false)} />
-      <DataCenterMeshModal open={showDcMesh} onClose={() => setShowDcMesh(false)} />
-      <GovernanceFlowModal
-        open={showGovernanceFlow}
-        onClose={() => { setShowGovernanceFlow(false); setSimAutoStart(false); }}
-        autoStart={simAutoStart}
-      />
+      <ErrorBoundary label="BFS Partner modal">
+        <AnimatePresence>
+          {bfsModalOpen && <BFsPartnerModal onClose={() => setBfsModalOpen(false)} />}
+        </AnimatePresence>
+      </ErrorBoundary>
+
+      <ErrorBoundary label="Pi Governance modal">
+        <PiGovernanceModal open={showPiGov} onClose={() => setShowPiGov(false)} />
+      </ErrorBoundary>
+      <ErrorBoundary label="Drone Swarm modal">
+        <DroneSwarmModal open={showDroneSwarm} onClose={() => setShowDroneSwarm(false)} />
+      </ErrorBoundary>
+      <ErrorBoundary label="Data Center modal">
+        <DataCenterModal open={showDataCenter} onClose={() => setShowDataCenter(false)} />
+      </ErrorBoundary>
+      <ErrorBoundary label="Pi Edge AI modal">
+        <PiEdgeAIModal open={showPiEdgeAI} onClose={() => setShowPiEdgeAI(false)} />
+      </ErrorBoundary>
+      <ErrorBoundary label="Secure Law Infra modal">
+        <SecureLawInfraModal open={showSLI} onClose={() => setShowSLI(false)} />
+      </ErrorBoundary>
+      <ErrorBoundary label="Data Center Mesh modal">
+        <DataCenterMeshModal open={showDcMesh} onClose={() => setShowDcMesh(false)} />
+      </ErrorBoundary>
+      <ErrorBoundary label="Governance Flow modal">
+        <GovernanceFlowModal
+          open={showGovernanceFlow}
+          onClose={() => { setShowGovernanceFlow(false); setSimAutoStart(false); }}
+          autoStart={simAutoStart}
+        />
+      </ErrorBoundary>
 
       {/* ── SpiderClaw Installer modal (admin-only) ── */}
-      <AnimatePresence>
-        {installerModalOpen && isAdmin && <InstallerModal onClose={() => setInstallerModalOpen(false)} />}
-      </AnimatePresence>
+      <ErrorBoundary label="Installer modal">
+        <AnimatePresence>
+          {installerModalOpen && isAdmin && <InstallerModal onClose={() => setInstallerModalOpen(false)} />}
+        </AnimatePresence>
+      </ErrorBoundary>
 
       {/* ── LINAC Medical Mission PSA modal ── */}
-      <AnimatePresence>
-        {linacPsaOpen && <LinacPsaModal onClose={() => setLinacPsaOpen(false)} />}
-      </AnimatePresence>
-      <AnimatePresence>
-        {stackOpen && <GpStackModal onClose={() => setStackOpen(false)} />}
-      </AnimatePresence>
+      <ErrorBoundary label="LINAC PSA modal">
+        <AnimatePresence>
+          {linacPsaOpen && <LinacPsaModal onClose={() => setLinacPsaOpen(false)} />}
+        </AnimatePresence>
+      </ErrorBoundary>
+      <ErrorBoundary label="GP Stack modal">
+        <AnimatePresence>
+          {stackOpen && <GpStackModal onClose={() => setStackOpen(false)} />}
+        </AnimatePresence>
+      </ErrorBoundary>
     </div>
   );
 }
