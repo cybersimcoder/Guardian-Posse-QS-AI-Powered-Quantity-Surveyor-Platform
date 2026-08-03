@@ -95,7 +95,7 @@ function NetworkSvg({ activeId, onSelect }: {
 }) {
   const [tick, setTick] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => setTick(n => n + 1), 220);
+    const t = setInterval(() => setTick(n => n + 1), 700);
     return () => clearInterval(t);
   }, []);
 

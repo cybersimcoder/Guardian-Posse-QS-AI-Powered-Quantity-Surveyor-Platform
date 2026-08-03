@@ -1882,7 +1882,7 @@ export default function Hub() {
           GP PLATFORM MAP — inline domain network graph
           AI CORE · NETWORK · INFRASTRUCTURE · COMPLIANCE · THREAT INTEL · LEGAL
       ════════════════════════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden border-b border-cyan-500/20 bg-[#030812]">
+      <section id="platform-map" className="relative overflow-hidden border-b border-cyan-500/20 bg-[#030812]">
         {/* PCM grid backdrop */}
         <div className="absolute inset-0 opacity-[0.07] pointer-events-none">
           <PcmCellGrid />

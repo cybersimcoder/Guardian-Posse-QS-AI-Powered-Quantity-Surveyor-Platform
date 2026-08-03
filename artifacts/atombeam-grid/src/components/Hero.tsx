@@ -200,7 +200,7 @@ export function Hero() {
   const reduce = useReducedMotion();
 
   return (
-    <section className="relative min-h-screen flex items-center bg-background overflow-hidden border-b border-border">
+    <section className="relative min-h-[82vh] flex items-center bg-background overflow-hidden border-b border-border">
       {/* PCM cell grid — full hero height so it flows through H1 and subtitles */}
       <div className="absolute inset-0 pointer-events-none"><PcmCellGrid maxHeight={900} /></div>
       {/* Gradient veil */}

@@ -80,25 +80,41 @@ export function PcmCellGrid() {
       }
     }
 
-    function tick(ts: number) {
-      rafRef.current = requestAnimationFrame(tick);
-      if (!gridRef.current) return;
+    // Draw once on mount
+    draw();
 
-      if (!reduce && ts - lastTick.current > 420) {
-        lastTick.current = ts;
-        const total = cols() * rows();
-        const n = Math.floor(Math.random() * 5) + 1;
-        for (let i = 0; i < n; i++) {
-          const idx = Math.floor(Math.random() * total);
-          gridRef.current[idx] = (Math.floor(Math.random() * 4)) as 0 | 1 | 2 | 3;
-        }
-      }
-      draw();
+    if (reduce) {
+      return () => ro.disconnect();
     }
 
-    rafRef.current = requestAnimationFrame(tick);
+    // Pause animation when scrolled out of view — saves CPU for 5 simultaneous instances
+    let intervalId: ReturnType<typeof setInterval> | undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!intervalId) {
+            intervalId = setInterval(() => {
+              if (!gridRef.current) return;
+              const total = cols() * rows();
+              const n = Math.floor(Math.random() * 4) + 1;
+              for (let i = 0; i < n; i++) {
+                const idx = Math.floor(Math.random() * total);
+                gridRef.current[idx] = (Math.floor(Math.random() * 4)) as 0 | 1 | 2 | 3;
+              }
+              draw();
+            }, 700);
+          }
+        } else {
+          if (intervalId !== undefined) { clearInterval(intervalId); intervalId = undefined; }
+        }
+      },
+      { rootMargin: "120px" },
+    );
+    io.observe(canvas);
+
     return () => {
-      cancelAnimationFrame(rafRef.current);
+      if (intervalId !== undefined) clearInterval(intervalId);
+      io.disconnect();
       ro.disconnect();
     };
   }, [reduce]);

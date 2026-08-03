@@ -90,25 +90,41 @@ export function PcmCellGrid({ opacity = 0.27, maxHeight = 340, cells: _cells, it
       }
     }
 
-    // Draw once on mount, then only after cell state changes
+    // Draw once on mount
     draw();
 
-    // Update cell states every 480ms — no per-frame repaints
-    let intervalId: ReturnType<typeof setInterval> | undefined;
-    if (!reduce) {
-      intervalId = setInterval(() => {
-        if (!gridRef.current) return;
-        const total = cols() * rows();
-        const n = Math.floor(Math.random() * 4) + 1;
-        for (let i = 0; i < n; i++) {
-          const idx = Math.floor(Math.random() * total);
-          gridRef.current[idx] = (Math.floor(Math.random() * 4)) as 0 | 1 | 2 | 3;
-        }
-        draw();
-      }, 480);
+    if (reduce) {
+      return () => ro.disconnect();
     }
+
+    // Pause animation when the canvas is scrolled out of view
+    let intervalId: ReturnType<typeof setInterval> | undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!intervalId) {
+            intervalId = setInterval(() => {
+              if (!gridRef.current) return;
+              const total = cols() * rows();
+              const n = Math.floor(Math.random() * 4) + 1;
+              for (let i = 0; i < n; i++) {
+                const idx = Math.floor(Math.random() * total);
+                gridRef.current[idx] = (Math.floor(Math.random() * 4)) as 0 | 1 | 2 | 3;
+              }
+              draw();
+            }, 600);
+          }
+        } else {
+          if (intervalId !== undefined) { clearInterval(intervalId); intervalId = undefined; }
+        }
+      },
+      { rootMargin: "120px" },
+    );
+    io.observe(canvas);
+
     return () => {
       if (intervalId !== undefined) clearInterval(intervalId);
+      io.disconnect();
       ro.disconnect();
     };
   }, [reduce, maxHeight]);
