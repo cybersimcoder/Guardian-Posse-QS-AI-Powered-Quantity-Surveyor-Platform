@@ -147,6 +147,61 @@ set_cell(r3[4], (
 
 print("✓  Updated Table 0 (KEY FINANCIAL PROJECTIONS)")
 
+# ── Compute market mix breakdown (P50) ──────────────────────────────────────
+
+def market_mix(markets):
+    """Return list of (name, y1_mid, y1_pct, y3_mid, y3_pct, y5_est, y5_pct) sorted by y1_mid desc."""
+    y1_total = sum((m[1]+m[2])/2 for m in markets)
+    y3_total = sum((m[3]+m[4])/2 for m in markets)
+
+    # Differentiated Y5 CAGR: Federal core 35%, OEM+DC 50%, Intl 60%
+    OEM_DC   = {"OEM / White-Label", "Data Center / Infrastructure"}
+    INTL     = {"Intl / Maritime / Med / AI"}
+    rows = []
+    y5_raw_total = 0.0
+    for m in markets:
+        y1_mid = (m[1]+m[2])/2
+        y3_mid = (m[3]+m[4])/2
+        if m[0] in OEM_DC:
+            cagr = 1.50
+        elif m[0] in INTL:
+            cagr = 1.60
+        else:
+            cagr = 1.35
+        y5_raw = y3_mid * (cagr ** 2)
+        y5_raw_total += y5_raw
+        rows.append([m[0], y1_mid, y3_mid, y5_raw])
+
+    # Scale Y5 to match aggregate P50 total
+    y5_total = y3_total * (1.40 ** 2)
+    scale = y5_total / y5_raw_total
+    for r in rows:
+        r[3] *= scale
+
+    # Sort by Y1 descending
+    rows.sort(key=lambda r: -r[1])
+
+    # Compute rounded percentages (last row absorbs rounding error)
+    result = []
+    y1_pct_used, y3_pct_used, y5_pct_used = 0, 0, 0
+    for i, r in enumerate(rows):
+        if i < len(rows)-1:
+            y1p = round(r[1]/y1_total*100)
+            y3p = round(r[2]/y3_total*100)
+            y5p = round(r[3]/y5_total*100)
+        else:
+            y1p = 100 - y1_pct_used
+            y3p = 100 - y3_pct_used
+            y5p = 100 - y5_pct_used
+        y1_pct_used += y1p
+        y3_pct_used += y3p
+        y5_pct_used += y5p
+        result.append((r[0], r[1], y1p, r[2], y3p, r[3], y5p))
+
+    return result, y1_total, y3_total, y5_total
+
+mix_rows, y1_tot, y3_tot, y5_tot = market_mix(MARKETS)
+
 # ── Update Table 65: KPI ARR target ─────────────────────────────────────────
 table65 = doc.tables[65]
 for row in table65.rows:
@@ -227,6 +282,107 @@ if insert_after_idx is not None:
         ref_element.addnext(new_p)
     
     print("✓  Inserted methodology note after KEY FINANCIAL PROJECTIONS table")
+
+# ── Insert Market Mix table after the methodology note ───────────────────────
+# Build a new DOCX table: header + 8 market rows + totals row
+
+def add_mix_table_after_idx(body, after_idx, mix_rows, y1_tot, y3_tot, y5_tot):
+    """Insert a 7-column market mix table after body[after_idx]."""
+    from docx.oxml.ns import qn as _qn
+
+    tbl = OxmlElement('w:tbl')
+
+    # Table properties: full-width, simple grid border
+    tblPr = OxmlElement('w:tblPr')
+    tblW = OxmlElement('w:tblW')
+    tblW.set(_qn('w:w'), '9360')
+    tblW.set(_qn('w:type'), 'dxa')
+    tblPr.append(tblW)
+    tbl.append(tblPr)
+
+    def make_row(cells_data, bold=False):
+        tr = OxmlElement('w:tr')
+        for text in cells_data:
+            tc = OxmlElement('w:tc')
+            p  = OxmlElement('w:p')
+            r  = OxmlElement('w:r')
+            if bold:
+                rpr = OxmlElement('w:rPr')
+                b   = OxmlElement('w:b')
+                rpr.append(b)
+                r.append(rpr)
+            t = OxmlElement('w:t')
+            t.text = str(text)
+            t.set('{http://www.w3.org/XML/1998/namespace}space', 'preserve')
+            r.append(t)
+            p.append(r)
+            tc.append(p)
+            tr.append(tc)
+        return tr
+
+    # Header row
+    tbl.append(make_row(
+        ["Market", "Y1 ARR", "Y1 %", "Y3 ARR", "Y3 %", "Y5 ARR", "Y5 %"],
+        bold=True
+    ))
+
+    # Data rows
+    for (name, y1m, y1p, y3m, y3p, y5m, y5p) in mix_rows:
+        tbl.append(make_row([
+            name,
+            fmt(y1m),  f"{y1p}%",
+            fmt(y3m),  f"{y3p}%",
+            fmt(y5m),  f"{y5p}%",
+        ]))
+
+    # Totals row
+    tbl.append(make_row([
+        "Total (P50)",
+        fmt(y1_tot), "100%",
+        fmt(y3_tot), "100%",
+        fmt(y5_tot), "100%",
+    ], bold=True))
+
+    # Insert label paragraph + table after methodology block
+    label_p = OxmlElement('w:p')
+    label_r = OxmlElement('w:r')
+    label_rpr = OxmlElement('w:rPr')
+    label_b   = OxmlElement('w:b')
+    label_rpr.append(label_b)
+    label_r.append(label_rpr)
+    label_t = OxmlElement('w:t')
+    label_t.text = "MARKET MIX BY HORIZON — P50 EXPECTED SCENARIO"
+    label_t.set('{http://www.w3.org/XML/1998/namespace}space', 'preserve')
+    label_r.append(label_t)
+    label_p.append(label_r)
+
+    note_p = OxmlElement('w:p')
+    note_r = OxmlElement('w:r')
+    note_t = OxmlElement('w:t')
+    note_t.text = (
+        "Y5 per-market ARR uses differentiated CAGR by group (Federal core: 35%; OEM + DC: 50%; Intl: 60%), "
+        "scaled to match the aggregate P50 Year 5 total. Figures rounded to nearest whole percent."
+    )
+    note_t.set('{http://www.w3.org/XML/1998/namespace}space', 'preserve')
+    note_r.append(note_t)
+    note_p.append(note_r)
+
+    # Find the last inserted element (methodology was inserted after after_idx; 
+    # we now need to append after whatever is currently last before save).
+    # Simplest: append to body directly after the tbl at after_idx, 
+    # then the label, then the mix table.
+    ref = body[after_idx]
+    # Walk forward to find the last paragraph of the methodology block
+    # (we just append the mix table at end of body so it lands after the methodology)
+    body.append(label_p)
+    body.append(tbl)
+    body.append(note_p)
+
+if insert_after_idx is not None:
+    add_mix_table_after_idx(
+        doc.element.body, insert_after_idx, mix_rows, y1_tot, y3_tot, y5_tot
+    )
+    print("✓  Inserted Market Mix by Horizon table into DOCX")
 
 # ── Save ─────────────────────────────────────────────────────────────────────
 
