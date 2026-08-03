@@ -178,5 +178,32 @@
     "title": "Q&A — Contact & Next Steps",
     "description": "kojie@guardianposse.com · guardianposse.com · gpcybersecurity.com. Six credential badges: 504 Patents, CMMC L2, FIPS 140-3, NIST AI RMF, Post-Quantum, Formal Proofs.",
     "speakerNotes": "Close with the action: 30-minute technical demo with live 11-stage chain simulation. Offer the Pi ROI Calculator on the spot."
+  },
+  {
+    "id": "slide-21-sov-menu",
+    "position": 21,
+    "kind": "jsx",
+    "filepath": "src/pages/slides/Slide21SovMenu.tsx",
+    "title": "The Sovereignty Menu — Four Pillars",
+    "description": "Four-pillar overview: Codec Stack, Infrastructure, Comms & Legal, Medical — 29 capabilities, 1 root evidence chain. High-level, no receipt IDs.",
+    "speakerNotes": "This is the horizontal coverage slide. GP is not a point solution — it governs every domain where AI creates risk. Walk each pillar name; the detail is in the next slide."
+  },
+  {
+    "id": "slide-22-sov-impact",
+    "position": 22,
+    "kind": "jsx",
+    "filepath": "src/pages/slides/Slide22SovImpact.tsx",
+    "title": "Sovereignty Menu — Pillar Business Impact",
+    "description": "What each of the four pillars means in business and risk terms: the gap it closes, what GP delivers, and the tangible value for the buyer.",
+    "speakerNotes": "Read the room: defense buyers care about Infrastructure; legal/fintech buyers lean on Comms & Legal; healthcare leads with Medical. The Codec Stack row closes every conversation about self-reported compliance."
+  },
+  {
+    "id": "slide-23-sov-numbers",
+    "position": 23,
+    "kind": "jsx",
+    "filepath": "src/pages/slides/Slide23SovNumbers.tsx",
+    "title": "Sovereignty Menu — By the Numbers",
+    "description": "Key platform numbers: 4 pillars, 29 capabilities, 1 root chain, 504 patents filed. Closing statement: the Sovereignty Menu is the IP moat.",
+    "speakerNotes": "End on the numbers. 4/29/1/504 tells the completeness story in four data points. The IP moat line answers the 'what stops a competitor from copying this' question before it is asked."
   }
 ]
