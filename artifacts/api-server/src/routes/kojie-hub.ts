@@ -2975,10 +2975,17 @@ const GP_BASE  = process.env.GP_BASE             || "http://localhost:8080";
 const NODE_ID  = process.env.NODE_ID              || "GP-WiFiDefense";
 const API_KEY  = process.env.PENTEST_API_KEY      || "";
 const IFACE    = process.env.IFACE                || "en0";
-const PCAP_DIR = process.env.PCAP_DIR             || (process.env.HOME + "/.gp/pcap/wifi");
 const SCAN_MS  = parseInt(process.env.SCAN_INTERVAL_MS || "120000", 10);
 const AIRPORT  = process.env.AIRPORT_PATH         || "/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport";
-const DIR      = process.env.HOME + "/.gp/wifi-defense";
+
+// Under launchd, HOME may not be set (or may resolve to a system root) even for
+// user-level LaunchAgents.  The plist sets HOME explicitly so this fallback is
+// never reached in normal operation, but it must be an absolute path that exists
+// on any Mac (/Users/Shared is created by macOS and is always writable by users).
+const _HOME    = process.env.HOME                 || "/Users/Shared/gp";
+const PCAP_DIR = process.env.PCAP_DIR             || (_HOME + "/.gp/pcap/wifi");
+const ENG_ROOT = process.env.ENG_ROOT             || (_HOME + "/.gp/wifi-defense");
+const DIR      = ENG_ROOT;
 const QUEUE    = DIR + "/offline-queue.json";
 const KNOWN_F  = DIR + "/known-routers.json";
 
@@ -3090,6 +3097,17 @@ cat > "\$PLIST" <<PLIST
     <string>\${NODE_BIN}</string><string>\${INSTALL_DIR}/agent.js</string>
   </array>
   <key>EnvironmentVariables</key><dict>
+    <!--
+      HOME must be set explicitly here.  launchd does not guarantee that a
+      user-level LaunchAgent inherits the login-session HOME; when the service
+      is loaded at boot (RunAtLoad) or bootstrapped outside an interactive
+      session, HOME can be absent or point to a system root.  Without it,
+      the agent would write engagement folders and the offline queue to an
+      unexpected location or fail silently.  The agent.js code contains an
+      absolute fallback (/Users/Shared/gp) that is never reached in practice
+      because this key is always present.
+    -->
+    <key>HOME</key><string>\${HOME}</string>
     <key>GP_BASE</key><string>\${GP_BASE}</string>
     <key>NODE_ID</key><string>\${NODE_ID}</string>
     <key>PENTEST_API_KEY</key><string>\${API_KEY}</string>
