@@ -21193,4 +21193,108 @@ export const PATENT_1761: PatentStatus = { stage: "preparing" };
 export const PATENT_1762: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1827
 
-export const TOTAL_INVENTIONS = 825; // +10 FAM-AGP (#1817–#1826)
+// ── FAM-STG STIG Compliance Chain (GP-#1827–#1836) ───────────────────────────
+
+/**
+ * PATENT_1763 — STGB-CR: STIG Baseline Receipt (STG-I)
+ * Seals STIG bundle applied to system image at build time.
+ * STGB-n = HMAC(K, imageId ∥ imageHash ∥ stigBundleId ∥ stigBundleVersionHash
+ *   ∥ stigBundleDate ∥ issuedAt ∥ prevStgbTag).
+ * Deviation from sealed baseline detectable at any subsequent scan.
+ * Route: POST /api/stg/stgb.
+ */
+export const PATENT_1763: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1764 — STGO-CR: STIG Offline Testbed Receipt (STG-II)
+ * STIG scan session executed without internet; bundle version hash sealed.
+ * STGO-n = HMAC(K, sessionId ∥ targetScopeHash ∥ stigBundleVersionHash
+ *   ∥ scanPhase ∥ controlsTested ∥ issuedAt ∥ prevStgoTag).
+ * Critical for air-gapped nuclear/DoD/OT environments requiring STIG proof.
+ * Route: POST /api/stg/stgo.
+ */
+export const PATENT_1764: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1765 — STGF-CR: STIG Finding Chain Receipt (STG-III)
+ * Each STIG control finding (PASS/FAIL/NA/NR) sealed per session.
+ * STGF-n = HMAC(K, sessionId ∥ stigControlId ∥ severity ∥ status
+ *   ∥ remediationHash ∥ issuedAt ∥ prevStgfTag).
+ * FAIL→PASS partial remediation chain: both receipts preserved in order.
+ * Route: POST /api/stg/stgf.
+ */
+export const PATENT_1765: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1766 — STGA-CR: STIG Attestation Roll-Up Receipt (STG-IV)
+ * Aggregates all finding receipts; COMPLIANT iff failCount=0.
+ * STGA-n = HMAC(K, sessionId ∥ stigBundleVersionHash ∥ passCount ∥ failCount
+ *   ∥ naCount ∥ cat1FailCount ∥ overallPosture ∥ issuedAt ∥ prevStgaTag).
+ * CAT_I failures sealed separately for regulatory triage.
+ * Route: POST /api/stg/stga.
+ */
+export const PATENT_1766: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1767 — STGU-CR: STIG Update Receipt (STG-V)
+ * Hub → fielded Pi STIG bundle push sealed end-to-end.
+ * STGU-n = HMAC(K, targetNodeId ∥ oldBundleVersionHash ∥ newBundleVersionHash
+ *   ∥ updateSizeBytes ∥ publisherFingerprint ∥ applyStatus ∥ issuedAt ∥ prevStguTag).
+ * REJECTED status sealed — unauthorized bundle detectable from publisher fingerprint mismatch.
+ * Route: POST /api/stg/stgu.
+ */
+export const PATENT_1767: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1768 — WLSG-CR: White-Label STIG Publisher Receipt (STG-VI)
+ * White-label operator signs and publishes a customized STIG overlay.
+ * WLSG-n = HMAC(K, operatorId ∥ baseBundleVersionHash ∥ overlayId ∥ overlayHash
+ *   ∥ controlsAdded ∥ controlsModified ∥ controlsExcluded
+ *   ∥ operatorSignatureFingerprint ∥ issuedAt ∥ prevWlsgTag).
+ * Excluded controls count sealed — required-control exclusion auditable.
+ * Route: POST /api/stg/wlsg.
+ */
+export const PATENT_1768: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1769 — PDIU-CR: Production Image STIG Update Receipt (STG-VII)
+ * Fielded Pi production image receives in-place STIG update.
+ * PDIU-n = HMAC(K, nodeId ∥ oldImageHash ∥ newImageHash ∥ stigDiffHash
+ *   ∥ updateChannel ∥ applyStatus ∥ rollbackAvailable ∥ issuedAt ∥ prevPdiuTag).
+ * Unauthorized image substitution during field update detectable from hash mismatch.
+ * Route: POST /api/stg/pdiu.
+ */
+export const PATENT_1769: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1770 — CVSU-CR: CVE+STIG Synchronized Update Receipt (STG-VIII)
+ * CVE and STIG bundles updated atomically; split-state detectable.
+ * CVSU-n = HMAC(K, nodeId ∥ oldCveHash ∥ newCveHash ∥ oldStigHash ∥ newStigHash
+ *   ∥ jointUpdateHash ∥ syncStatus ∥ issuedAt ∥ prevCvsuTag).
+ * jointUpdateHash = SHA-256(newCveHash ∥ newStigHash); SPLIT_STATE chained not silenced.
+ * Route: POST /api/stg/cvsu.
+ */
+export const PATENT_1770: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1771 — CVSG-CR: CVE-to-STIG Cross-Reference Receipt (STG-IX)
+ * Maps a CVE to the STIG controls that address it; unmapped CVEs detectable.
+ * CVSG-n = HMAC(K, cveId ∥ cveBundleVersionHash ∥ stigControlsHash
+ *   ∥ stigBundleVersionHash ∥ coverageStatus ∥ issuedAt ∥ prevCvsgTag).
+ * coverageStatus: COVERED | PARTIAL | UNMAPPED; UNMAPPED is chained, not dropped.
+ * Route: POST /api/stg/cvsg.
+ */
+export const PATENT_1771: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1772 — STGV-CR: STIG Verification Receipt (STG-X)
+ * Top-level governance head sealing STGA + CVSU tags.
+ * STGV-n = HMAC(K, nodeId ∥ stgaTag ∥ cvsuTag ∥ stigBundleVersionHash
+ *   ∥ scanDurationMs ∥ verificationVerdict ∥ issuedAt ∥ prevStgvTag).
+ * VERIFIED_COMPLIANT requires both STGA=COMPLIANT and CVSU=SYNCHRONIZED.
+ * Route: POST /api/stg/stgv.
+ */
+export const PATENT_1772: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1837
+
+export const TOTAL_INVENTIONS = 835; // +10 FAM-STG (#1827–#1836)
