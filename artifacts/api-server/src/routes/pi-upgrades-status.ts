@@ -49,12 +49,19 @@ function loadOverrides(): Record<string, StatusValue> {
   try {
     const raw = fs.readFileSync(OVERRIDES_FILE, "utf8");
     const parsed = JSON.parse(raw) as Record<string, unknown>;
-    // Validate each value; drop unknown keys / bad values
+    // Validate each value; drop unknown node IDs and bad values
     const safe: Record<string, StatusValue> = {};
+    let dropped = false;
     for (const [id, val] of Object.entries(parsed)) {
-      if (VALID_STATUSES.includes(val as StatusValue)) {
+      if (KNOWN_NODE_IDS.has(id) && VALID_STATUSES.includes(val as StatusValue)) {
         safe[id] = val as StatusValue;
+      } else {
+        dropped = true;
       }
+    }
+    // Write the cleaned data back so subsequent reads are already clean
+    if (dropped) {
+      saveOverrides(safe);
     }
     return safe;
   } catch {
