@@ -152,7 +152,7 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
   return (
     <>
       {!access.isSubscribed && trialLeft !== null && trialLeft > 0 && (
-        <TrialBanner remaining={trialLeft} plans={access.plans} onCheckout={handleCheckout} checkoutLoading={checkoutLoading} />
+        <TrialBanner remaining={trialLeft} plans={access.plans ?? []} onCheckout={handleCheckout} checkoutLoading={checkoutLoading} />
       )}
       {children}
     </>
