@@ -12,9 +12,6 @@ paths = ["/api", "/api/voice/stream"]
 [services.development]
 run = "pnpm --filter @workspace/api-server run dev"
 
-[services.production]
-build = "pnpm --filter @workspace/api-server run build"
-
 [services.production.run]
 args = ["node", "artifacts/api-server/dist/index.mjs"]
 
