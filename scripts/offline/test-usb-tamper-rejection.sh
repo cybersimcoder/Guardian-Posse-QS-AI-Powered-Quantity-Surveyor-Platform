@@ -654,11 +654,12 @@ PYEOF
   T8_DAEMON_PID=$!
 
   # Wait for the first rejection to COMPLETE before pulling the USB.
-  # Openssl can be slow in CI (~3-4 s per verification pass); 6 s is safe.
-  # If we pull the USB while verification is still running the _USB_WAS_PRESENT
-  # flag is already 1 for that cycle, so the subsequent poll may re-find the
-  # just-reinserted USB without ever seeing an absent cycle — defeating the test.
-  sleep 6
+  # Openssl HMAC can be slow in CI (~8-10 s per full verification pass).
+  # 20 s ensures the first rejection is written to the log before we simulate
+  # removal — if we pull the USB while verification is still running,
+  # _USB_WAS_PRESENT is already 1 for that cycle and the subsequent poll
+  # may re-find the just-reinserted USB without ever seeing an absent cycle.
+  sleep 20
 
   # Simulate USB removal: rename gp-update away so find_usb_update returns nothing.
   mv "${T8_GP}" "${T8_GP}.pulled" 2>/dev/null || true
@@ -670,8 +671,9 @@ PYEOF
   # Simulate re-insertion: rename back.
   mv "${T8_GP}.pulled" "${T8_GP}" 2>/dev/null || true
 
-  # Allow ≥3 poll cycles for re-insertion detection + full retry verification.
-  sleep 6
+  # Allow enough time for re-insertion detection (1 poll cycle = 1 s) plus a
+  # full retry verification pass (~8-10 s for openssl HMAC chain in CI).
+  sleep 20
 
   kill "$T8_DAEMON_PID" 2>/dev/null || true
   wait "$T8_DAEMON_PID" 2>/dev/null || true

@@ -229,7 +229,7 @@ router.get("/check", async (req: Request, res: Response) => {
 router.get("/download/:id", async (req: Request, res: Response) => {
   const { id } = req.params;
   const nodeId = req.query.nodeId as string;
-  const token = hmac(HUB_KEY(), `${nodeId}|${id}`);
+  const token  = req.query.token  as string;
   if (!nodeId || !token) return res.status(401).json({ error: "nodeId + token required" });
 
   const expected = hmac(HUB_KEY(), `${nodeId}|${id}`);
