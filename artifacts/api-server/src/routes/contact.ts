@@ -2,11 +2,14 @@
 // Accepts name, email, verticals[], and an optional message.
 // Sends an internal alert to kojie@guardianposse.com via Resend (dormant-until-configured).
 // Also fires a Twilio SMS alert through the existing leadAlert channel.
+// Persists the submission as a lead record so it surfaces in the CRM pipeline.
 
 import { Router } from "express";
 import { z } from "zod";
 import { sendEmail, isEmailConfigured } from "../emailService.js";
 import { sendLeadAlert } from "../lib/leadAlert.js";
+import { db, leadsTable } from "@workspace/db";
+import { sql } from "drizzle-orm";
 
 const router = Router();
 
@@ -91,6 +94,25 @@ body{margin:0;padding:0;background:#0a0f1c;font-family:-apple-system,BlinkMacSys
   } else {
     console.warn("[contact] RESEND_API_KEY not set — email dormant, form submission logged only.");
   }
+
+  // Persist as a lead record so it surfaces in the CRM pipeline — fire-and-forget
+  db.insert(leadsTable)
+    .values({
+      email: email.toLowerCase(),
+      name,
+      source: "contact-form",
+      message: [verticals.join(", "), message].filter(Boolean).join("\n\n").slice(0, 2000),
+      followupStage: "new",
+    })
+    .onConflictDoUpdate({
+      target: leadsTable.email,
+      set: {
+        name,
+        source: sql`COALESCE(${leadsTable.source}, 'contact-form')`,
+        message: sql`COALESCE(NULLIF(${leadsTable.message}, ''), ${[verticals.join(", "), message].filter(Boolean).join("\n\n").slice(0, 2000)})`,
+      },
+    })
+    .catch(err => console.error("[contact] lead persist failed (non-fatal):", err));
 
   // SMS alert — fire-and-forget
   sendLeadAlert({

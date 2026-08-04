@@ -20,6 +20,7 @@ import documentsRouter from "./documents";
 import schedulesRouter from "./schedules";
 import contractRouter from "./contract";
 import leadsRouter from "./leads";
+import leadsAdminRouter from "./leadsAdmin.js";
 import contactRouter from "./contact";
 import stripeRouter from "./stripe";
 import authRouter from "./auth";
@@ -327,6 +328,8 @@ import calcWorkflowsRouter from "./calc-workflows";
 import calcPhaseTagsRouter from "./calc-phase-tags";
 protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);
+// Leads admin — Clerk-session-authenticated parallel to the x-admin-key public routes
+protectedRouter.use(leadsAdminRouter);
 protectedRouter.use(projectsRouter);
 protectedRouter.use(storageRouter);
 protectedRouter.use(marssimRouter);

@@ -1,15 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useMemo } from "react";
-import { Mail, Building2, MessageSquare, Globe, Calendar, Download, TrendingUp, DollarSign, Target, Trophy } from "lucide-react";
+import { useAuth } from "@clerk/react";
+import {
+  Mail, Building2, MessageSquare, Globe, Calendar, Download,
+  TrendingUp, DollarSign, Target, Trophy, CheckCircle2, UserPlus,
+  Loader2, AlertCircle, Zap, Cpu, Phone, BookOpen,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
 function getApiBase() {
   return (import.meta.env.VITE_API_BASE as string) ?? "";
 }
-
 const API_BASE = getApiBase();
-const ADMIN_KEY = "collinsfederalservices";
 
 type Lead = {
   id: number;
@@ -18,12 +21,14 @@ type Lead = {
   company: string | null;
   message: string | null;
   source: string;
+  followupStage: string;
+  isQualified: boolean;
+  role: string | null;
   createdAt: string;
 };
 
 type Stage = "new" | "qualified" | "proposal" | "won" | "lost";
-type PipelineEntry = { stage: Stage; contractValue: number };
-type PipelineState = Record<number, PipelineEntry>;
+type ContractState = Record<number, number>;
 
 const STAGE_META: Record<Stage, { label: string; cls: string }> = {
   new:      { label: "New Lead",      cls: "bg-slate-700 text-slate-300 border-slate-600" },
@@ -34,106 +39,189 @@ const STAGE_META: Record<Stage, { label: string; cls: string }> = {
 };
 
 const SOURCE_LABELS: Record<string, string> = {
-  home: "Home Page",
-  blog: "Blog",
-  "dcgl-calculator": "DCGL Calc",
-  "wrs-calculator": "WRS Calc",
-  marssim: "MARSSIM",
-  website: "Website",
+  home:               "Home Page",
+  blog:               "Blog",
+  "dcgl-calculator":  "DCGL Calc",
+  "wrs-calculator":   "WRS Calc",
+  marssim:            "MARSSIM",
+  website:            "Website",
+  "kojie-tools-gate": "Kojie Tools",
+  "contact-form":     "Contact Form",
+  "gp-contact":       "GP Contact",
+  "verified-legal":   "Verified Legal AI",
+  atombeam:           "AtomBeam Grid",
 };
 
 const SOURCE_COLORS: Record<string, string> = {
-  home: "bg-primary/10 text-primary border-primary/20",
-  blog: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
-  "dcgl-calculator": "bg-secondary/10 text-secondary border-secondary/20",
-  "wrs-calculator": "bg-purple-500/10 text-purple-400 border-purple-500/20",
-  marssim: "bg-orange-500/10 text-orange-400 border-orange-500/20",
-  website: "bg-muted/40 text-muted-foreground border-border",
+  home:               "bg-primary/10 text-primary border-primary/20",
+  blog:               "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
+  "dcgl-calculator":  "bg-secondary/10 text-secondary border-secondary/20",
+  "wrs-calculator":   "bg-purple-500/10 text-purple-400 border-purple-500/20",
+  marssim:            "bg-orange-500/10 text-orange-400 border-orange-500/20",
+  website:            "bg-muted/40 text-muted-foreground border-border",
+  "kojie-tools-gate": "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  "contact-form":     "bg-blue-500/10 text-blue-400 border-blue-500/20",
+  "gp-contact":       "bg-blue-500/10 text-blue-400 border-blue-500/20",
+  "verified-legal":   "bg-violet-500/10 text-violet-400 border-violet-500/20",
+  atombeam:           "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
 };
 
-const LS_KEY = "gqs-bd-pipeline";
-
-function loadPipeline(): PipelineState {
-  try { return JSON.parse(localStorage.getItem(LS_KEY) ?? "{}"); }
+const CONTRACT_LS_KEY = "gqs-bd-pipeline";
+function loadContracts(): ContractState {
+  try { return JSON.parse(localStorage.getItem(CONTRACT_LS_KEY) ?? "{}"); }
   catch { return {}; }
 }
-function savePipeline(p: PipelineState) {
-  localStorage.setItem(LS_KEY, JSON.stringify(p));
+function saveContracts(c: ContractState) {
+  try { localStorage.setItem(CONTRACT_LS_KEY, JSON.stringify(c)); } catch {}
 }
+
 function fmtVal(n: number) {
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(2)}M`;
   if (n >= 1_000)     return `$${(n / 1_000).toFixed(0)}K`;
   return `$${n.toLocaleString()}`;
 }
 
-function exportCsv(leads: Lead[], pipeline: PipelineState) {
-  const header = ["ID", "Email", "Name", "Company", "Source", "Stage", "Contract Value ($)", "Message", "Submitted"];
-  const rows = leads.map(l => {
-    const p = pipeline[l.id];
-    return [
-      l.id, l.email, l.name ?? "", l.company ?? "", l.source,
-      p?.stage ?? "new", p?.contractValue ?? 0,
-      (l.message ?? "").replace(/\n/g, " "),
-      new Date(l.createdAt).toISOString(),
-    ];
-  });
+function exportCsv(leads: Lead[], contracts: ContractState) {
+  const header = ["ID", "Email", "Name", "Company", "Role", "Source", "Stage", "Contract Value ($)", "Qualified", "Message", "Submitted"];
+  const rows = leads.map(l => [
+    l.id, l.email, l.name ?? "", l.company ?? "", l.role ?? "", l.source,
+    l.followupStage, contracts[l.id] ?? 0, l.isQualified ? "Yes" : "No",
+    (l.message ?? "").replace(/\n/g, " "),
+    new Date(l.createdAt).toISOString(),
+  ]);
   const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
   const blob = new Blob([csv], { type: "text/csv" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = `leads-pipeline-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+  const a = document.createElement("a"); a.href = url;
+  a.download = `leads-pipeline-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
   URL.revokeObjectURL(url);
 }
 
+// ── Promote toast ─────────────────────────────────────────────────────────────
+function PromoteResult({ result, onDismiss }: { result: { name: string | null; alreadyExisted: boolean }; onDismiss: () => void }) {
+  useEffect(() => { const t = setTimeout(onDismiss, 4000); return () => clearTimeout(t); }, [onDismiss]);
+  return (
+    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-card border border-primary/30 rounded-xl px-4 py-3 shadow-xl animate-in fade-in slide-in-from-bottom-3">
+      {result.alreadyExisted
+        ? <AlertCircle className="w-4 h-4 text-yellow-400 shrink-0" />
+        : <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+      <div>
+        <p className="text-xs font-bold text-foreground">
+          {result.alreadyExisted ? "Already in CRM" : "Promoted to CRM"}
+        </p>
+        <p className="text-[11px] text-muted-foreground">
+          {result.alreadyExisted
+            ? `${result.name ?? "Contact"} is already a CRM contact.`
+            : `${result.name ?? "Contact"} added as a CRM prospect.`}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function LeadPipeline() {
-  const { data: leads = [], isLoading, isError } = useQuery<Lead[]>({
-    queryKey: ["/api/leads"],
+  const { getToken } = useAuth();
+  const qc = useQueryClient();
+
+  // Contract values stay local — there's no DB column for them.
+  // Everything else (stage, isQualified) is server-side via PATCH.
+  const [contracts, setContracts] = useState<ContractState>(loadContracts);
+  useEffect(() => { saveContracts(contracts); }, [contracts]);
+
+  const [promoteResult, setPromoteResult] = useState<{ name: string | null; alreadyExisted: boolean } | null>(null);
+  const [promotingId, setPromotingId] = useState<number | null>(null);
+
+  // ── Fetch leads using Clerk session token ────────────────────────────────
+  const { data: leads = [], isLoading, isError, error } = useQuery<Lead[]>({
+    queryKey: ["/api/leads", "protected"],
     queryFn: async () => {
-      const res = await fetch(`${API_BASE}/api/leads`, { headers: { "x-admin-key": ADMIN_KEY } });
-      if (!res.ok) throw new Error("Failed to fetch leads");
+      const token = await getToken();
+      const res = await fetch(`${API_BASE}/api/leads`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error(`Failed to fetch leads (${res.status})`);
       return res.json();
     },
   });
 
-  const [pipeline, setPipeline] = useState<PipelineState>(loadPipeline);
-  useEffect(() => { savePipeline(pipeline); }, [pipeline]);
+  // ── Stage mutation (server-side persist) ────────────────────────────────
+  const stageMutation = useMutation({
+    mutationFn: async ({ id, followupStage }: { id: number; followupStage: string }) => {
+      const token = await getToken();
+      const res = await fetch(`${API_BASE}/api/leads/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ followupStage }),
+      });
+      if (!res.ok) throw new Error("Stage update failed");
+      return res.json() as Promise<Lead>;
+    },
+    onSuccess: (updated) => {
+      qc.setQueryData<Lead[]>(["/api/leads", "protected"], (old = []) =>
+        old.map(l => l.id === updated.id ? updated : l)
+      );
+    },
+  });
 
-  function setStage(id: number, stage: Stage) {
-    setPipeline(p => ({ ...p, [id]: { ...p[id], stage, contractValue: p[id]?.contractValue ?? 0 } }));
-  }
-  function setContractValue(id: number, val: number) {
-    setPipeline(p => ({ ...p, [id]: { ...p[id], contractValue: val, stage: p[id]?.stage ?? "new" } }));
+  // ── Promote mutation ────────────────────────────────────────────────────
+  async function promote(lead: Lead) {
+    setPromotingId(lead.id);
+    try {
+      const token = await getToken();
+      const res = await fetch(`${API_BASE}/api/leads/${lead.id}/promote`, {
+        method: "POST",
+        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      });
+      if (!res.ok) throw new Error("Promote failed");
+      const json = await res.json();
+      setPromoteResult({ name: lead.name, alreadyExisted: json.alreadyExisted });
+      // Update lead as qualified in local cache
+      qc.setQueryData<Lead[]>(["/api/leads", "protected"], (old = []) =>
+        old.map(l => l.id === lead.id ? { ...l, isQualified: true, followupStage: "qualified" } : l)
+      );
+    } catch (err) {
+      console.error("[promote]", err);
+    } finally {
+      setPromotingId(null);
+    }
   }
 
   const analytics = useMemo(() => {
-    const entries = leads.map(l => ({ lead: l, p: pipeline[l.id] ?? { stage: "new" as Stage, contractValue: 0 } }));
-    const won    = entries.filter(e => e.p.stage === "won");
-    const lost   = entries.filter(e => e.p.stage === "lost");
-    const active = entries.filter(e => e.p.stage !== "lost");
-    const wonRevenue      = won.reduce((s, e) => s + e.p.contractValue, 0);
-    const pipelineValue   = active.reduce((s, e) => s + e.p.contractValue, 0);
-    const winCount        = won.length;
-    const lostCount       = lost.length;
-    const decidedCount    = winCount + lostCount;
-    const winRatePct      = decidedCount > 0 ? (winCount / decidedCount) * 100 : null;
-    const wonVal          = won.reduce((s, e) => s + e.p.contractValue, 0);
-    const lostVal         = lost.reduce((s, e) => s + e.p.contractValue, 0);
-    const winValueRatePct = (wonVal + lostVal) > 0 ? (wonVal / (wonVal + lostVal)) * 100 : null;
-    const avgDealSize     = winCount > 0 ? wonRevenue / winCount : null;
+    const getStage = (l: Lead): Stage => {
+      const s = l.followupStage as Stage;
+      return (s in STAGE_META) ? s : "new";
+    };
+    const entries = leads.map(l => ({ lead: l, stage: getStage(l), cv: contracts[l.id] ?? 0 }));
+    const won    = entries.filter(e => e.stage === "won");
+    const lost   = entries.filter(e => e.stage === "lost");
+    const active = entries.filter(e => e.stage !== "lost");
+    const wonRevenue    = won.reduce((s, e) => s + e.cv, 0);
+    const pipelineValue = active.reduce((s, e) => s + e.cv, 0);
+    const winCount  = won.length;
+    const lostCount = lost.length;
+    const decided   = winCount + lostCount;
+    const winRatePct      = decided > 0 ? (winCount / decided) * 100 : null;
+    const winValueRatePct = (wonRevenue + lost.reduce((s, e) => s + e.cv, 0)) > 0
+      ? (wonRevenue / (wonRevenue + lost.reduce((s, e) => s + e.cv, 0))) * 100 : null;
+    const avgDealSize = winCount > 0 ? wonRevenue / winCount : null;
+
     const bySource: Record<string, { total: number; won: number; wonRevenue: number; winRate: number | null }> = {};
     for (const e of entries) {
       const src = e.lead.source;
       if (!bySource[src]) bySource[src] = { total: 0, won: 0, wonRevenue: 0, winRate: null };
       bySource[src].total++;
-      if (e.p.stage === "won") { bySource[src].won++; bySource[src].wonRevenue += e.p.contractValue; }
+      if (e.stage === "won") { bySource[src].won++; bySource[src].wonRevenue += e.cv; }
     }
     for (const src of Object.keys(bySource)) {
       const s = bySource[src];
-      const decided = s.won + (entries.filter(e => e.lead.source === src && e.p.stage === "lost").length);
-      s.winRate = decided > 0 ? (s.won / decided) * 100 : null;
+      const d = s.won + entries.filter(e => e.lead.source === src && e.stage === "lost").length;
+      s.winRate = d > 0 ? (s.won / d) * 100 : null;
     }
-    return { wonRevenue, pipelineValue, winCount, lostCount, decidedCount, winRatePct, winValueRatePct, avgDealSize, bySource };
-  }, [leads, pipeline]);
+    return { wonRevenue, pipelineValue, winCount, lostCount, winRatePct, winValueRatePct, avgDealSize, bySource, totalActive: active.length };
+  }, [leads, contracts]);
 
   useEffect(() => {
     if (leads.length === 0) return;
@@ -142,57 +230,64 @@ export default function LeadPipeline() {
         pipelineValue: analytics.pipelineValue, wonRevenue: analytics.wonRevenue,
         winRatePct: analytics.winRatePct, winValueRatePct: analytics.winValueRatePct,
         avgDealSize: analytics.avgDealSize, winCount: analytics.winCount,
-        lostCount: analytics.lostCount, decidedCount: analytics.decidedCount,
-        totalLeads: leads.length, updatedAt: new Date().toISOString(),
+        lostCount: analytics.lostCount, totalLeads: leads.length,
+        updatedAt: new Date().toISOString(),
       }));
-    } catch { /* localStorage unavailable */ }
+    } catch {}
   }, [analytics, leads.length]);
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Header */}
+      {/* ── Header ──────────────────────────────────────────────── */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold text-foreground tracking-wide">
             Business Development <span className="text-primary">Pipeline</span>
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            Contacts from Kojie.works · Track stage, contract value, win rate, and source ROI
+            Real-time leads from all platform surfaces · Stage changes persist to the database
           </p>
         </div>
-        {leads.length > 0 && (
-          <button
-            onClick={() => exportCsv(leads, pipeline)}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
-          >
-            <Download className="w-4 h-4" /> Export CSV
-          </button>
-        )}
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Source legend */}
+          <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground/60 border border-border/30 rounded-lg px-3 py-1.5">
+            <Zap className="w-3 h-3" />
+            <span>KojieGate</span>
+            <span className="mx-1 opacity-30">·</span>
+            <Cpu className="w-3 h-3" />
+            <span>Contact Form</span>
+            <span className="mx-1 opacity-30">·</span>
+            <Phone className="w-3 h-3" />
+            <span>Direct</span>
+          </div>
+          {leads.length > 0 && (
+            <button
+              onClick={() => exportCsv(leads, contracts)}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+            >
+              <Download className="w-4 h-4" /> Export CSV
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* KPIs */}
+      {/* ── KPIs ─────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className={analytics.winRatePct != null
           ? analytics.winRatePct >= 50 ? "bg-green-500/5 border-green-500/20" : "bg-yellow-500/5 border-yellow-500/20"
           : ""}>
           <CardContent className="pt-5 pb-4">
-            <div className="flex items-center gap-2 mb-1">
-              <Trophy className="w-4 h-4 text-primary" />
-              <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Win Rate</p>
-            </div>
+            <div className="flex items-center gap-2 mb-1"><Trophy className="w-4 h-4 text-primary" /><p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Win Rate</p></div>
             <p className={`text-3xl font-bold ${analytics.winRatePct == null ? "text-muted-foreground" : analytics.winRatePct >= 50 ? "text-green-400" : "text-yellow-400"}`}>
               {analytics.winRatePct != null ? analytics.winRatePct.toFixed(0) + "%" : "—"}
             </p>
-            <p className="text-xs text-muted-foreground mt-0.5">{analytics.winCount}W / {analytics.lostCount}L of {analytics.decidedCount} decided</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{analytics.winCount}W / {analytics.lostCount}L of {analytics.winCount + analytics.lostCount} decided</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="pt-5 pb-4">
-            <div className="flex items-center gap-2 mb-1">
-              <DollarSign className="w-4 h-4 text-cyan-400" />
-              <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Win Rate ($)</p>
-            </div>
+            <div className="flex items-center gap-2 mb-1"><DollarSign className="w-4 h-4 text-cyan-400" /><p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Win Rate ($)</p></div>
             <p className="text-3xl font-bold text-cyan-400">
               {analytics.winValueRatePct != null ? analytics.winValueRatePct.toFixed(0) + "%" : "—"}
             </p>
@@ -202,10 +297,7 @@ export default function LeadPipeline() {
 
         <Card>
           <CardContent className="pt-5 pb-4">
-            <div className="flex items-center gap-2 mb-1">
-              <TrendingUp className="w-4 h-4 text-green-400" />
-              <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Won Revenue</p>
-            </div>
+            <div className="flex items-center gap-2 mb-1"><TrendingUp className="w-4 h-4 text-green-400" /><p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Won Revenue</p></div>
             <p className="text-3xl font-bold text-green-400">
               {analytics.wonRevenue > 0 ? fmtVal(analytics.wonRevenue) : "—"}
             </p>
@@ -215,21 +307,16 @@ export default function LeadPipeline() {
 
         <Card>
           <CardContent className="pt-5 pb-4">
-            <div className="flex items-center gap-2 mb-1">
-              <Target className="w-4 h-4 text-yellow-400" />
-              <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Active Pipeline</p>
-            </div>
+            <div className="flex items-center gap-2 mb-1"><Target className="w-4 h-4 text-yellow-400" /><p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Active Pipeline</p></div>
             <p className="text-3xl font-bold text-yellow-400">
-              {analytics.pipelineValue > 0 ? fmtVal(analytics.pipelineValue) : `${leads.length} leads`}
+              {analytics.pipelineValue > 0 ? fmtVal(analytics.pipelineValue) : `${analytics.totalActive}`}
             </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {leads.filter(l => (pipeline[l.id]?.stage ?? "new") !== "lost").length} active contacts
-            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">{analytics.totalActive} active · {leads.length} total</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Source ROI */}
+      {/* ── Source ROI ───────────────────────────────────────────── */}
       {Object.keys(analytics.bySource).length > 1 && (
         <Card>
           <CardHeader className="pb-2">
@@ -243,9 +330,9 @@ export default function LeadPipeline() {
                 <thead>
                   <tr className="border-b border-border text-[10px] font-mono text-muted-foreground uppercase">
                     <th className="text-left py-2 pr-4">Source</th>
-                    <th className="text-right pr-4">Total Leads</th>
+                    <th className="text-right pr-4">Total</th>
                     <th className="text-right pr-4">Won</th>
-                    <th className="text-right pr-4">Win Rate %</th>
+                    <th className="text-right pr-4">Win Rate</th>
                     <th className="text-right">Won Revenue</th>
                   </tr>
                 </thead>
@@ -274,22 +361,34 @@ export default function LeadPipeline() {
         </Card>
       )}
 
-      {/* All Contacts table */}
+      {/* ── Contacts table ───────────────────────────────────────── */}
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
             <Mail className="w-4 h-4 text-primary" /> All Contacts
-            <span className="text-xs font-mono text-muted-foreground font-normal">— set stage &amp; contract value per row to compute win rate</span>
+            <span className="text-xs font-mono text-muted-foreground font-normal">— stage changes sync to the database · promote sends to CRM Contacts</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {isLoading && <div className="py-12 text-center text-muted-foreground text-sm animate-pulse">Loading leads…</div>}
-          {isError  && <div className="py-12 text-center text-red-400 text-sm">Failed to load leads. Check API server.</div>}
+          {isLoading && (
+            <div className="py-12 text-center text-muted-foreground text-sm flex items-center justify-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin" /> Loading leads…
+            </div>
+          )}
+          {isError && (
+            <div className="py-12 text-center space-y-2">
+              <AlertCircle className="w-8 h-8 text-red-400 mx-auto" />
+              <p className="text-red-400 text-sm">Failed to load leads.</p>
+              <p className="text-xs text-muted-foreground">{(error as Error)?.message}</p>
+            </div>
+          )}
           {!isLoading && !isError && leads.length === 0 && (
             <div className="py-16 text-center space-y-3">
               <Mail className="w-10 h-10 text-muted-foreground/30 mx-auto" />
               <p className="text-muted-foreground text-sm">No leads yet.</p>
-              <p className="text-xs text-muted-foreground/60">The email capture form on Kojie.works will populate this list.</p>
+              <p className="text-xs text-muted-foreground/60 max-w-xs mx-auto">
+                Leads populate here from the Kojie Tools gate, contact forms on any GP platform surface, and the Stripe paywall.
+              </p>
             </div>
           )}
           {leads.length > 0 && (
@@ -297,37 +396,51 @@ export default function LeadPipeline() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    {["Contact", "Organization", "Source", "Pipeline Stage", "Contract Value ($)", "Message", "Date"].map(h => (
+                    {["Contact", "Organization", "Source", "Pipeline Stage", "Contract Value ($)", "Notes", "Promote", "Date"].map(h => (
                       <th key={h} className="px-6 py-3 text-left text-xs font-mono text-muted-foreground uppercase tracking-wider whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/50">
                   {leads.map(lead => {
-                    const p = pipeline[lead.id] ?? { stage: "new" as Stage, contractValue: 0 };
-                    const stageMeta = STAGE_META[p.stage];
+                    const stageKey = (lead.followupStage in STAGE_META ? lead.followupStage : "new") as Stage;
+                    const stageMeta = STAGE_META[stageKey];
+                    const cv = contracts[lead.id] ?? 0;
+                    const isPromoting = promotingId === lead.id;
                     return (
-                      <tr key={lead.id} className="hover:bg-white/2 transition-colors">
+                      <tr key={lead.id} className={`hover:bg-white/2 transition-colors ${lead.isQualified ? "opacity-70" : ""}`}>
+                        {/* Contact */}
                         <td className="px-6 py-3">
-                          <div className="font-medium text-foreground">{lead.name ?? <span className="text-muted-foreground italic">—</span>}</div>
+                          <div className="flex items-center gap-1.5">
+                            <div className="font-medium text-foreground text-sm">{lead.name ?? <span className="text-muted-foreground italic">—</span>}</div>
+                            {lead.isQualified && <Badge variant="outline" className="text-[9px] py-0 px-1 border-emerald-500/30 text-emerald-400">CRM</Badge>}
+                          </div>
                           <a href={`mailto:${lead.email}`} className="text-primary hover:underline text-xs flex items-center gap-1 mt-0.5">
                             <Mail className="w-3 h-3" />{lead.email}
                           </a>
+                          {lead.role && <p className="text-[11px] text-muted-foreground/60 mt-0.5">{lead.role}</p>}
                         </td>
+
+                        {/* Org */}
                         <td className="px-6 py-3">
                           {lead.company
                             ? <div className="flex items-center gap-1.5 text-muted-foreground text-xs"><Building2 className="w-3 h-3 shrink-0" />{lead.company}</div>
                             : <span className="text-muted-foreground/40 text-xs italic">—</span>}
                         </td>
+
+                        {/* Source */}
                         <td className="px-6 py-3">
                           <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-mono border ${SOURCE_COLORS[lead.source] ?? SOURCE_COLORS.website}`}>
                             <Globe className="w-2.5 h-2.5" />{SOURCE_LABELS[lead.source] ?? lead.source}
                           </span>
                         </td>
+
+                        {/* Stage — server-persisted */}
                         <td className="px-6 py-3">
                           <select
-                            value={p.stage}
-                            onChange={e => setStage(lead.id, e.target.value as Stage)}
+                            value={stageKey}
+                            onChange={e => stageMutation.mutate({ id: lead.id, followupStage: e.target.value })}
+                            disabled={stageMutation.isPending}
                             className={`text-xs font-mono px-2 py-1 rounded-md border cursor-pointer bg-transparent focus:outline-none ${stageMeta.cls}`}
                           >
                             {(Object.keys(STAGE_META) as Stage[]).map(s => (
@@ -335,27 +448,52 @@ export default function LeadPipeline() {
                             ))}
                           </select>
                         </td>
+
+                        {/* Contract value — localStorage (no DB column) */}
                         <td className="px-6 py-3">
                           <div className="flex items-center gap-1">
                             <span className="text-muted-foreground text-xs">$</span>
                             <input
                               type="number" min="0" step="1000"
-                              value={p.contractValue || ""}
-                              onChange={e => setContractValue(lead.id, Number(e.target.value))}
+                              value={cv || ""}
+                              onChange={e => setContracts(p => { const n = { ...p, [lead.id]: Number(e.target.value) }; return n; })}
                               placeholder="0"
                               className="w-24 text-xs h-7 rounded border border-border bg-muted/20 px-2 text-foreground font-mono focus:outline-none focus:border-primary/40"
                             />
                           </div>
                         </td>
-                        <td className="px-6 py-3 max-w-[200px]">
+
+                        {/* Notes / message */}
+                        <td className="px-6 py-3 max-w-[180px]">
                           {lead.message
                             ? <div className="flex items-start gap-1.5 text-muted-foreground"><MessageSquare className="w-3 h-3 mt-0.5 shrink-0" /><span className="text-xs line-clamp-2">{lead.message}</span></div>
                             : <span className="text-muted-foreground/40 text-xs italic">—</span>}
                         </td>
+
+                        {/* Promote to CRM */}
+                        <td className="px-6 py-3">
+                          {lead.isQualified ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-mono">
+                              <CheckCircle2 className="w-3 h-3" /> In CRM
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => promote(lead)}
+                              disabled={isPromoting}
+                              title="Add as CRM Contact"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-primary/30 bg-primary/5 text-primary text-xs font-mono hover:bg-primary/10 transition-all disabled:opacity-50"
+                            >
+                              {isPromoting ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserPlus className="w-3 h-3" />}
+                              Promote
+                            </button>
+                          )}
+                        </td>
+
+                        {/* Date */}
                         <td className="px-6 py-3">
                           <div className="flex items-center gap-1.5 text-muted-foreground">
                             <Calendar className="w-3 h-3" />
-                            <span className="text-xs tabular-nums">{new Date(lead.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                            <span className="text-xs tabular-nums whitespace-nowrap">{new Date(lead.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
                           </div>
                         </td>
                       </tr>
@@ -367,6 +505,22 @@ export default function LeadPipeline() {
           )}
         </CardContent>
       </Card>
+
+      {/* ── Data coverage note ──────────────────────────────────── */}
+      <div className="rounded-xl border border-border/20 bg-card/20 p-4 flex items-start gap-3">
+        <BookOpen className="w-4 h-4 text-muted-foreground/60 shrink-0 mt-0.5" />
+        <div className="text-xs text-muted-foreground/70 leading-relaxed space-y-1">
+          <p><strong className="text-foreground">Live sources:</strong> Kojie Tools gate (email + username capture on first visit), contact forms on Guardian Posse platform surfaces, Stripe paywall email.</p>
+          <p><strong className="text-foreground">Stage persistence:</strong> Pipeline stage is now server-side — changes survive browser clears and sync across devices.</p>
+          <p><strong className="text-foreground">Contract value</strong> is device-local (no DB column) and exports to CSV only.</p>
+          <p><strong className="text-foreground">Promote</strong> creates a linked CRM Contact and marks the lead as qualified, removing it from the unprocessed bucket.</p>
+        </div>
+      </div>
+
+      {/* ── Promote toast ────────────────────────────────────────── */}
+      {promoteResult && (
+        <PromoteResult result={promoteResult} onDismiss={() => setPromoteResult(null)} />
+      )}
     </div>
   );
 }

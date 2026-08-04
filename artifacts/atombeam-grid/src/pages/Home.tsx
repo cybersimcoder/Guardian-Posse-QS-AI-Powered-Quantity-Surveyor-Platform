@@ -2,11 +2,12 @@
 // Lean landing: Hero + 6 modal showcase cards + live tools strip + white-label CTA
 // Every card opens DeploymentShowcaseModal with Capability + Pi Deploy tabs
 
-import { useState } from "react";
+import { useState, FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Cpu, Shield, Eye, Radio, Film, Zap,
   ArrowRight, ExternalLink, ChevronRight, Layers,
+  Mail, CheckCircle2, Loader2, X,
 } from "lucide-react";
 import { Hero } from "@/components/Hero";
 import { Ecosystem } from "@/components/Ecosystem";
@@ -15,6 +16,144 @@ import DeploymentShowcaseModal, { type ShowcaseCard } from "@/components/Deploym
 import GpStackModal from "@/components/GpStackModal";
 
 const BASE = import.meta.env.BASE_URL ?? "/";
+const API_BASE = (import.meta.env.VITE_API_BASE as string) ?? "";
+
+// ── Contact form modal ────────────────────────────────────────────────────────
+const GP_VERTICALS = [
+  "Nuclear Decommissioning / D&D",
+  "Critical Infrastructure (OT/ICS)",
+  "AI Governance & Compliance",
+  "Sovereign Video / PCM Codec",
+  "Pen Testing & Cyber",
+  "White Label Deployment",
+  "Federal / Government Contract",
+  "Maritime / Offshore",
+  "Residential / Home Network",
+  "Other",
+];
+
+function ContactModal({ onClose }: { onClose: () => void }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [vertical, setVertical] = useState(GP_VERTICALS[0]);
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setErr(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, verticals: [vertical], message: message || undefined }),
+      });
+      if (!res.ok) throw new Error("Submission failed — please try emailing kojie@kojie.works directly.");
+      setDone(true);
+    } catch (e: any) {
+      setErr(e.message ?? "Something went wrong.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <motion.div
+        className="w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden"
+        initial={{ scale: 0.96, y: 16 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96, y: 16 }}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
+          <div>
+            <p className="text-xs font-mono text-primary uppercase tracking-widest mb-0.5">Guardian Posse™</p>
+            <h2 className="text-base font-black text-foreground">Start a Conversation</h2>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 rounded-lg border border-border/40 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {done ? (
+          <div className="px-6 py-12 text-center space-y-3">
+            <div className="w-14 h-14 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-7 h-7 text-primary" />
+            </div>
+            <p className="text-base font-bold text-foreground">Message received.</p>
+            <p className="text-sm text-muted-foreground">We'll follow up at {email} within one business day.</p>
+            <button onClick={onClose} className="mt-4 px-5 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
+              Close
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} className="px-6 py-6 space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block col-span-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5 block">Your Name</span>
+                <input
+                  type="text" required autoFocus maxLength={120}
+                  value={name} onChange={e => setName(e.target.value)}
+                  placeholder="James Collins"
+                  className="w-full px-3 py-2.5 rounded-xl bg-background border border-border focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground/50 text-sm"
+                />
+              </label>
+              <label className="block col-span-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5 block">Work Email</span>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <input
+                    type="email" required maxLength={254}
+                    value={email} onChange={e => setEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-background border border-border focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground/50 text-sm"
+                  />
+                </div>
+              </label>
+              <label className="block col-span-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5 block">Vertical of Interest</span>
+                <select
+                  value={vertical} onChange={e => setVertical(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-background border border-border focus:border-primary/60 focus:outline-none text-foreground text-sm cursor-pointer"
+                >
+                  {GP_VERTICALS.map(v => <option key={v} value={v}>{v}</option>)}
+                </select>
+              </label>
+              <label className="block col-span-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5 block">Message <span className="opacity-50">(optional)</span></span>
+                <textarea
+                  rows={3} maxLength={2000}
+                  value={message} onChange={e => setMessage(e.target.value)}
+                  placeholder="What deployment context are you evaluating for?"
+                  className="w-full px-3 py-2.5 rounded-xl bg-background border border-border focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground/50 text-sm resize-none"
+                />
+              </label>
+            </div>
+
+            {err && (
+              <div className="text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">{err}</div>
+            )}
+
+            <button
+              type="submit" disabled={submitting || !name.trim() || !email.trim()}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+              {submitting ? "Sending…" : "Send Message"}
+            </button>
+            <p className="text-[11px] text-muted-foreground text-center">Or email directly: <a href="mailto:kojie@kojie.works" className="text-primary hover:underline">kojie@kojie.works</a></p>
+          </form>
+        )}
+      </motion.div>
+    </motion.div>
+  );
+}
 
 // ── 6 showcase cards ──────────────────────────────────────────────────────────
 const CARDS: ShowcaseCard[] = [
@@ -236,6 +375,7 @@ function Card({ card, onClick }: { card: ShowcaseCard; onClick: () => void }) {
 export default function Home() {
   const [activeCard, setActiveCard] = useState<ShowcaseCard | null>(null);
   const [stackOpen, setStackOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
 
   return (
     <>
@@ -339,10 +479,12 @@ export default function Home() {
                   ))}
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  <a href="https://gpcybersecurity.com" target="_blank" rel="noreferrer"
+                  <button
+                    onClick={() => setContactOpen(true)}
                     className="inline-flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground rounded-lg font-bold text-sm hover:bg-primary/90 transition-all shadow-[0_0_24px_rgba(0,229,255,0.18)]">
-                    Start a Conversation <ExternalLink className="w-4 h-4" />
-                  </a>
+                    <Mail className="w-4 h-4" />
+                    Start a Conversation
+                  </button>
                   <a href={`${BASE}on-prem-deploy`}
                     className="inline-flex items-center gap-2 px-5 py-3 border border-border bg-background/60 rounded-lg font-bold text-sm text-foreground hover:border-primary/40 transition-all">
                     Offline Installer <ChevronRight className="w-4 h-4" />
@@ -400,6 +542,11 @@ export default function Home() {
       <AnimatePresence>
         {stackOpen && (
           <GpStackModal onClose={() => setStackOpen(false)} />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {contactOpen && (
+          <ContactModal onClose={() => setContactOpen(false)} />
         )}
       </AnimatePresence>
     </>
