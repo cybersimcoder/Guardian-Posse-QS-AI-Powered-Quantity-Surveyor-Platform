@@ -1,6 +1,6 @@
 ---
-name: FAM-PTH Pen Testing Hub Sovereignty Suite + FAM-PTI Intelligence Suite
-description: GP-#1776–#1795; 20-invention hub+intelligence stack; all 30 pen testing inventions LIVE; patent GP-NP-65/66 filed; TOTAL_INVENTIONS=795
+name: FAM-PTH/PTI/PTR Pen Testing Hub + Intelligence + Remediation
+description: GP-#1776–#1805; 30-invention hub+intelligence+remediation stack; all 40 pen testing inventions LIVE; patents GP-NP-65/66/67; TOTAL_INVENTIONS=805
 ---
 
 # FAM-PTH — Pen Testing Hub Sovereignty Suite (GP-#1776–#1785)
