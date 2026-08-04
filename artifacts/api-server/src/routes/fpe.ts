@@ -17,6 +17,19 @@ import {
 } from "@workspace/db";
 import { eq, and, desc, sql } from "drizzle-orm";
 
+// ── Startup migration: ensure harvest columns exist in any environment ─────────
+(async () => {
+  try {
+    await db.execute(sql`
+      ALTER TABLE fpe_activities
+        ADD COLUMN IF NOT EXISTS data_source text,
+        ADD COLUMN IF NOT EXISTS pi_node_id  text
+    `);
+  } catch {
+    // columns already exist — safe to ignore
+  }
+})();
+
 export const fpeRouter = Router();
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
@@ -83,13 +96,13 @@ function forwardPassDuration(
   return Math.max(0, ...earlyFinish.values());
 }
 
-/** Kahn's topological sort */
-function topoSort(
-  activities: Array<{ activityId: string; predecessors: string[] }>
-): typeof activities {
+/** Kahn's topological sort — generic so the caller's richer type is preserved */
+function topoSort<T extends { activityId: string; predecessors: string[] }>(
+  activities: T[]
+): T[] {
   const inDegree = new Map<string, number>();
   const adjList = new Map<string, string[]>();
-  const actMap = new Map<string, (typeof activities)[0]>();
+  const actMap = new Map<string, T>();
   for (const a of activities) {
     actMap.set(a.activityId, a);
     inDegree.set(a.activityId, (inDegree.get(a.activityId) ?? 0));
@@ -102,7 +115,7 @@ function topoSort(
     }
   }
   const queue = activities.filter((a) => (inDegree.get(a.activityId) ?? 0) === 0);
-  const result: typeof activities = [];
+  const result: T[] = [];
   while (queue.length > 0) {
     const node = queue.shift()!;
     result.push(node);
@@ -141,6 +154,11 @@ interface ParsedActivity {
   budgetedCost?: number;
   earnedValue?: number;
   actualCost?: number;
+  // PERT estimates — optionally set by JSON imports; inferred from duration on import
+  optimisticDuration?: number;
+  mostLikelyDuration?: number;
+  pessimisticDuration?: number;
+  riskLevel?: string;
   predecessors: string[];
   successors: string[];
   totalFloat?: number;
@@ -719,7 +737,7 @@ async function buildExcelExport(
     }
   }
 
-  return workbook.xlsx.writeBuffer() as Promise<Buffer>;
+  return workbook.xlsx.writeBuffer() as unknown as Promise<Buffer>;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -868,8 +886,8 @@ fpeRouter.delete("/fpe/projects/:id", async (req, res) => {
 
 fpeRouter.post("/fpe/projects/:id/import", upload.single("file"), async (req, res) => {
   const startMs = Date.now();
-  const projectId = parseInt(req.params.id, 10);
-  const fileType = (req.body?.fileType ?? req.query?.fileType ?? "csv_schedule") as string;
+  const projectId = parseInt(req.params["id"] as string, 10);
+  const fileType = String(req.body?.fileType ?? req.query?.["fileType"] ?? "csv_schedule");
 
   if (!req.file) return res.status(400).json({ error: "No file uploaded" });
 
@@ -905,12 +923,12 @@ fpeRouter.post("/fpe/projects/:id/import", upload.single("file"), async (req, re
         try {
           const ExcelJS = await import("exceljs");
           const wb = new ExcelJS.default.Workbook();
-          await wb.xlsx.load(req.file.buffer);
+          await wb.xlsx.load(req.file.buffer as any);
           const ws = wb.worksheets[0];
           if (!ws) throw new Error("No worksheets");
           const rows: string[][] = [];
-          ws.eachRow((row) => {
-            rows.push(row.values.slice(1).map(String));
+          ws.eachRow((row: any) => {
+            rows.push((row.values as unknown[]).slice(1).map(String));
           });
           const csvContent = rows.map((r) => r.join(",")).join("\n");
           parsed = parseCsvSchedule(csvContent);
@@ -1065,6 +1083,230 @@ fpeRouter.patch("/fpe/projects/:id/activities/:actId", async (req, res) => {
     const [updated] = await db.update(fpeActivities).set(updates).where(eq(fpeActivities.id, actId)).returning();
     return res.json(updated);
   } catch (err) {
+    return res.status(500).json({ error: String(err) });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Routes — FPE-HARVEST-Pi sensor ingest
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * POST /api/fpe/harvest
+ *
+ * Accepts a sensor payload from a field Pi node and writes the derived
+ * EV / AC / percentComplete / riskLevel updates into the matching activity.
+ *
+ * Payload shape:
+ * {
+ *   projectId: number,
+ *   activityId: string,          // must match an existing fpe_activities.activity_id
+ *   sensorType: "rfid_badge" | "weather" | "current_clamp" | "vibration",
+ *   reading: {
+ *     // rfid_badge
+ *     laborHours?: number,       // → actualCost (hours × $85 default rate)
+ *     laborRate?: number,        // $/h override, default 85
+ *     workerCount?: number,      // default 1
+ *     // weather
+ *     weatherEvent?: string,     // "rain" | "high_wind" | "freeze" | "heat"
+ *     delayHours?: number,       // hours lost to weather
+ *     // current_clamp
+ *     powerKw?: number,          // average power draw of equipment
+ *     runtimeHours?: number,     // hours equipment ran
+ *     plannedKwh?: number,       // planned consumption → EV denominator
+ *     // vibration / acoustic
+ *     cureComplete?: boolean,    // true → milestone gate met
+ *     vibrationMs2?: number,     // acceleration reading for log
+ *   },
+ *   piNodeId?: string,           // e.g. "HARVEST-PI-001"
+ *   timestamp?: string,          // ISO-8601; defaults to now
+ * }
+ *
+ * Returns the updated activity row plus a harvest summary.
+ */
+fpeRouter.post("/fpe/harvest", async (req, res) => {
+  try {
+    const {
+      projectId,
+      activityId,
+      sensorType,
+      reading = {},
+      piNodeId,
+      timestamp,
+    } = req.body as {
+      projectId?: number;
+      activityId?: string;
+      sensorType?: string;
+      reading?: Record<string, unknown>;
+      piNodeId?: string;
+      timestamp?: string;
+    };
+
+    // ── Validation ───────────────────────────────────────────────────────────
+    if (!projectId || typeof projectId !== "number") {
+      return res.status(400).json({ error: "projectId (number) is required" });
+    }
+    if (!activityId || typeof activityId !== "string") {
+      return res.status(400).json({ error: "activityId (string) is required" });
+    }
+    const VALID_SENSOR_TYPES = ["rfid_badge", "weather", "current_clamp", "vibration"];
+    if (!sensorType || !VALID_SENSOR_TYPES.includes(sensorType)) {
+      return res.status(400).json({
+        error: `sensorType must be one of: ${VALID_SENSOR_TYPES.join(", ")}`,
+      });
+    }
+
+    // ── Look up activity ──────────────────────────────────────────────────────
+    const [activity] = await db
+      .select()
+      .from(fpeActivities)
+      .where(
+        and(
+          eq(fpeActivities.projectId, projectId),
+          eq(fpeActivities.activityId, activityId),
+        ),
+      );
+
+    if (!activity) {
+      return res.status(404).json({
+        error: `Activity '${activityId}' not found in project ${projectId}`,
+      });
+    }
+
+    // ── Derive EVM updates from sensor reading ────────────────────────────────
+    const updates: Partial<typeof fpeActivities.$inferInsert> = {
+      updatedAt: new Date(),
+      dataSource: "harvested",
+      piNodeId: piNodeId ?? null,
+    };
+
+    const harvestSummary: Record<string, unknown> = {
+      sensorType,
+      timestamp: timestamp ?? new Date().toISOString(),
+      piNodeId: piNodeId ?? null,
+    };
+
+    switch (sensorType) {
+      case "rfid_badge": {
+        // Labor hours → Actual Cost
+        const hours = typeof reading.laborHours === "number" ? reading.laborHours : 0;
+        const rate  = typeof reading.laborRate  === "number" ? reading.laborRate  : 85;
+        const count = typeof reading.workerCount === "number" ? reading.workerCount : 1;
+        const laborCost = hours * rate * count;
+
+        updates.actualCost = (activity.actualCost ?? 0) + laborCost;
+
+        // Badge presence → increment % complete (if not already at 100)
+        // Heuristic: labor hours / original-duration hours → progress delta
+        const origDurHrs = (activity.originalDuration ?? 1) * 8; // days → hours
+        const progressDelta = Math.min(100, (hours / origDurHrs) * 100);
+        const currentPct = activity.percentComplete ?? 0;
+        updates.percentComplete = Math.min(100, currentPct + progressDelta);
+
+        harvestSummary.laborHours = hours;
+        harvestSummary.laborCost = laborCost;
+        harvestSummary.percentCompleteDelta = progressDelta;
+        break;
+      }
+
+      case "weather": {
+        // Weather event → delay risk flag
+        const event = String(reading.weatherEvent ?? "weather");
+        const delayHours = typeof reading.delayHours === "number" ? reading.delayHours : 0;
+
+        // Escalate risk level if weather causes significant delay
+        if (delayHours > 4 || ["freeze", "high_wind"].includes(event)) {
+          updates.riskLevel = "high";
+        } else if (delayHours > 0 || event === "rain") {
+          updates.riskLevel = updates.riskLevel ?? activity.riskLevel ?? "medium";
+          if (!["high", "critical"].includes(activity.riskLevel ?? "")) {
+            updates.riskLevel = "medium";
+          }
+        }
+
+        // Increase remaining duration by delay (in days)
+        const delayDays = delayHours / 8;
+        const currentRemaining = activity.remainingDuration ?? activity.originalDuration ?? 0;
+        updates.remainingDuration = currentRemaining + delayDays;
+        // Negative float impact
+        const currentFloat = activity.totalFloat ?? 0;
+        updates.totalFloat = currentFloat - delayDays;
+        updates.isCritical = (updates.totalFloat ?? 0) <= 0;
+
+        harvestSummary.weatherEvent = event;
+        harvestSummary.delayHours = delayHours;
+        harvestSummary.riskLevelSet = updates.riskLevel;
+        break;
+      }
+
+      case "current_clamp": {
+        // Equipment power draw → EV update
+        const powerKw   = typeof reading.powerKw      === "number" ? reading.powerKw      : 0;
+        const runtimeH  = typeof reading.runtimeHours === "number" ? reading.runtimeHours : 0;
+        const plannedKwh = typeof reading.plannedKwh  === "number" ? reading.plannedKwh   : null;
+        const actualKwh  = powerKw * runtimeH;
+
+        // EV = (actual runtime / planned runtime) × BAC
+        const bac = activity.budgetedCost ?? 0;
+        if (plannedKwh && plannedKwh > 0 && bac > 0) {
+          const utilizationRatio = Math.min(1, actualKwh / plannedKwh);
+          updates.earnedValue = (activity.earnedValue ?? 0) + utilizationRatio * bac * 0.1; // incremental EV slice
+          updates.percentComplete = Math.min(100, (activity.percentComplete ?? 0) + utilizationRatio * 10);
+        } else if (runtimeH > 0) {
+          // Fallback: runtime fraction of working day
+          const dayFraction = Math.min(1, runtimeH / 8);
+          updates.earnedValue = (activity.earnedValue ?? 0) + bac * dayFraction * 0.1;
+        }
+
+        harvestSummary.powerKw = powerKw;
+        harvestSummary.runtimeHours = runtimeH;
+        harvestSummary.actualKwh = actualKwh;
+        break;
+      }
+
+      case "vibration": {
+        // Cure confirmation / acoustic milestone gate
+        const cureComplete = reading.cureComplete === true;
+        const vibMs2 = typeof reading.vibrationMs2 === "number" ? reading.vibrationMs2 : null;
+
+        if (cureComplete) {
+          updates.percentComplete = 100;
+          updates.actualFinish = new Date().toISOString().split("T")[0];
+          updates.remainingDuration = 0;
+        }
+        if (vibMs2 !== null && vibMs2 > 5) {
+          // High vibration → flag risk
+          if (!["high", "critical"].includes(activity.riskLevel ?? "")) {
+            updates.riskLevel = "high";
+          }
+        }
+
+        harvestSummary.cureComplete = cureComplete;
+        harvestSummary.vibrationMs2 = vibMs2;
+        break;
+      }
+    }
+
+    // ── Persist ──────────────────────────────────────────────────────────────
+    const [updated] = await db
+      .update(fpeActivities)
+      .set(updates)
+      .where(eq(fpeActivities.id, activity.id))
+      .returning();
+
+    // Touch project updatedAt so the dashboard reflects the harvest
+    await db
+      .update(fpeProjects)
+      .set({ updatedAt: new Date() })
+      .where(eq(fpeProjects.id, projectId));
+
+    return res.status(200).json({
+      ok: true,
+      activity: updated,
+      harvest: harvestSummary,
+    });
+  } catch (err) {
+    console.error("[FPE harvest] error:", err);
     return res.status(500).json({ error: String(err) });
   }
 });

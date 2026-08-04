@@ -59,6 +59,10 @@ export const fpeActivities = pgTable("fpe_activities", {
   successors: jsonb("successors").notNull().default([]),      // string[]
   totalFloat: real("total_float"),                 // days; negative = behind
   isCritical: boolean("is_critical").notNull().default(false),
+  // Harvest provenance: 'manual' | 'harvested' | null
+  dataSource: text("data_source"),
+  // Pi node that submitted the harvest (null = manual entry)
+  piNodeId: text("pi_node_id"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

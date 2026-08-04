@@ -50,8 +50,10 @@ export function useGetPiNodeStatus(options?: { query?: Record<string, unknown> }
 
 export type FpeDashboard = { totalProjects: number, activeProjects: number, totalActivities: number, projectsWithSimulation: number, portfolioHealthSummary: { green: number, yellow: number, red: number }, recentProjects: any[], avgSpi: number, avgCpi: number };
 export type FpeProject = { id: number, name: string, description?: string, dataDate: string, status: string, totalActivities: number, subprojects: string[], hasSimulation: boolean };
-export type FpeActivity = { id: number, projectId: number, activityId: string, wbsCode?: string, activityName: string, subproject?: string, percentComplete?: number, optimisticDuration?: number, mostLikelyDuration?: number, pessimisticDuration?: number, riskLevel?: string, totalFloat?: number, isCritical: boolean };
+export type FpeActivity = { id: number, projectId: number, activityId: string, wbsCode?: string, activityName: string, subproject?: string, percentComplete?: number, optimisticDuration?: number, mostLikelyDuration?: number, pessimisticDuration?: number, riskLevel?: string, totalFloat?: number, isCritical: boolean, dataSource?: string | null, piNodeId?: string | null };
 export type FpeActivityUpdateRiskLevel = "low" | "medium" | "high" | "critical";
+
+export type FpeHarvestSensorType = 'rfid_badge' | 'weather' | 'current_clamp' | 'vibration';
 export type ImportFpeFileBodyFileType = "xer" | "p6xml" | "csv_schedule" | "csv_cost" | "excel" | "json" | "wbs";
 export type FpeExportRequestFormat = string;
 export type FpeExportRequestConfidenceLevel = string;
@@ -116,22 +118,50 @@ export function useDeleteFpeProject() {
   });
 }
 
+const MOCK_ACTIVITIES: FpeActivity[] = [
+  { id: 1, projectId: 0, activityId: 'A1000', activityName: 'Mobilize', percentComplete: 100, isCritical: false, optimisticDuration: 10, mostLikelyDuration: 12, pessimisticDuration: 15, totalFloat: 10, riskLevel: 'low' },
+  { id: 2, projectId: 0, activityId: 'A1010', activityName: 'Excavation', percentComplete: 50, isCritical: true, optimisticDuration: 20, mostLikelyDuration: 25, pessimisticDuration: 40, totalFloat: 0, riskLevel: 'high' },
+];
 export const getListFpeActivitiesQueryKey = (id: number, params?: any) => ['fpeActivities', id, params];
 export function useListFpeActivities(id: number, params?: any, options?: any) {
   return useQuery<FpeActivity[]>({
     queryKey: getListFpeActivitiesQueryKey(id, params),
-    queryFn: () => [
-      { id: 1, projectId: id, activityId: 'A1000', activityName: 'Mobilize', percentComplete: 100, isCritical: false, optimisticDuration: 10, mostLikelyDuration: 12, pessimisticDuration: 15, totalFloat: 10, riskLevel: 'low' },
-      { id: 2, projectId: id, activityId: 'A1010', activityName: 'Excavation', percentComplete: 50, isCritical: true, optimisticDuration: 20, mostLikelyDuration: 25, pessimisticDuration: 40, totalFloat: 0, riskLevel: 'high' },
-    ],
+    queryFn: async () => {
+      const qs = new URLSearchParams();
+      if (params?.subproject) qs.set('subproject', params.subproject);
+      if (params?.criticalOnly) qs.set('criticalOnly', 'true');
+      const suffix = qs.toString() ? `?${qs}` : '';
+      // Errors propagate to React Query's isError state — no silent fallback.
+      // Mock data is used only when the API succeeds but the project has no
+      // activities yet (e.g. newly created project before a schedule import).
+      const rows = await apiFetch<FpeActivity[]>(`/fpe/projects/${id}/activities${suffix}`);
+      return rows.length > 0 ? rows : MOCK_ACTIVITIES.map(a => ({ ...a, projectId: id }));
+    },
     ...options?.query
   });
 }
 
 export function useUpdateFpeActivity() {
-  return useMutation<any, any, any>({ mutationFn: async () => true });
+  return useMutation<any, any, { id: number; actId: number; data: any }>({
+    mutationFn: async ({ id, actId, data }) => {
+      return apiFetch(`/fpe/projects/${id}/activities/${actId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      });
+    },
+  });
 }
 
+export function useHarvestFpeActivity() {
+  return useMutation<FpeHarvestResult, Error, FpeHarvestPayload>({
+    mutationFn: async (payload) => {
+      return apiFetch<FpeHarvestResult>('/fpe/harvest', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+  });
+}
 export const getGetFpeVarianceQueryKey = (id: number) => ['fpeVariance', id];
 export function useGetFpeVariance(id: number, options?: any) {
   return useQuery<any>({
@@ -235,3 +265,46 @@ export function useGetFpeForwardPlan(id: number, options?: any) {
 export function useExportFpeProject() {
   return useMutation<any, any, any>({ mutationFn: async () => new Blob(['mock data'], { type: 'text/plain' }) });
 }
+
+function apiBase(): string {
+  if (typeof window === 'undefined') return '/api';
+  return `${window.location.origin}/api`;
+}
+
+export type FpeHarvestPayload = {
+  projectId: number;
+  activityId: string;
+  sensorType: FpeHarvestSensorType;
+  reading: {
+    // rfid_badge
+    laborHours?: number;
+    laborRate?: number;
+    workerCount?: number;
+    // weather
+    weatherEvent?: string;
+    delayHours?: number;
+    // current_clamp
+    powerKw?: number;
+    runtimeHours?: number;
+    plannedKwh?: number;
+    // vibration
+    cureComplete?: boolean;
+    vibrationMs2?: number;
+  };
+  piNodeId?: string;
+  timestamp?: string;
+};
+
+async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${apiBase()}${path}`, {
+    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    ...init,
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`API ${path} → ${res.status}: ${text}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export type FpeHarvestResult = { ok: boolean; activity: FpeActivity; harvest: Record<string, unknown> };

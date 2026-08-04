@@ -157,10 +157,10 @@ router.post("/release", requireAuth, requireSuperAdmin, async (req: Request, res
   const bundleBytes = readFileSync(bundlePath);
   const bundleHash = createHash("sha256").update(bundleBytes).digest("hex");
   const bundleSizeKb = Math.round(bundleBytes.length / 1024);
-  const ts = ackTs ?? appliedAt ?? new Date().toISOString();
+  const ts = new Date().toISOString();
   const rId = makeReleaseId(version);
   const operator = (req as any).verifiedEmail ?? "superadmin";
-  const r = receipts ?? {};
+  const r = buildReleaseChain(rId, version, updateType, wlId, bundleHash, bundleSizeKb, operator, ts);
 
   await db.execute(sql`
     INSERT INTO wup_releases
@@ -204,7 +204,7 @@ router.get("/check", async (req: Request, res: Response) => {
 
   if (!latest.rows.length) return res.json({ update: false });
 
-  const row = result.rows[0] as any;
+  const row = latest.rows[0] as any;
   if (row.version === version) return res.json({ update: false, currentVersion: version });
 
   await db.execute(sql`
@@ -229,7 +229,7 @@ router.get("/check", async (req: Request, res: Response) => {
 router.get("/download/:id", async (req: Request, res: Response) => {
   const { id } = req.params;
   const nodeId = req.query.nodeId as string;
-  const token = hmac(HUB_KEY(), `${nodeId}|${rId}`);
+  const token = hmac(HUB_KEY(), `${nodeId}|${id}`);
   if (!nodeId || !token) return res.status(401).json({ error: "nodeId + token required" });
 
   const expected = hmac(HUB_KEY(), `${nodeId}|${id}`);

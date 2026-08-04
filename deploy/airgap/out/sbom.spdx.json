@@ -3,15 +3,23 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "verification-enclave-source-sbom",
-  "documentNamespace": "urn:kojie:sbom:source:1783263043961",
+  "documentNamespace": "urn:kojie:sbom:source:1785862117893",
   "creationInfo": {
-    "created": "2026-07-05T14:50:43.961Z",
+    "created": "2026-08-04T16:48:37.893Z",
     "creators": [
       "Tool: enclave-source-sbom"
     ],
     "comment": "SOURCE / dependency SBOM generated from the repo + node_modules. NOT the built-image SBOM — the authoritative production SBOM is produced by deploy/airgap/build-airgap.sh (syft over the Docker image)."
   },
   "packages": [
+    {
+      "SPDXID": "SPDXRef-Package--aws-sdk-client-kms-3.1080.0",
+      "name": "@aws-sdk/client-kms",
+      "versionInfo": "^3.1080.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
     {
       "SPDXID": "SPDXRef-Package--clerk-express-2.1.17",
       "name": "@clerk/express",
@@ -61,9 +69,25 @@
       "comment": "declared range, installed:false"
     },
     {
+      "SPDXID": "SPDXRef-Package--guardian-posse-neurpac-sdk-1.0.0",
+      "name": "@guardian-posse/neurpac-sdk",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
       "SPDXID": "SPDXRef-Package--hookform-resolvers-3.10.0",
       "name": "@hookform/resolvers",
       "versionInfo": "^3.10.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--noble-post-quantum-0.6.1",
+      "name": "@noble/post-quantum",
+      "versionInfo": "^0.6.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -293,6 +317,14 @@
       "comment": "declared range, installed:false"
     },
     {
+      "SPDXID": "SPDXRef-Package--replit-connectors-sdk-0.4.1",
+      "name": "@replit/connectors-sdk",
+      "versionInfo": "^0.4.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
       "SPDXID": "SPDXRef-Package--tanstack-react-query-catalog-",
       "name": "@tanstack/react-query",
       "versionInfo": "catalog:",
@@ -317,6 +349,14 @@
       "comment": "declared range, installed:false"
     },
     {
+      "SPDXID": "SPDXRef-Package--types-multer-2.2.0",
+      "name": "@types/multer",
+      "versionInfo": "^2.2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
       "SPDXID": "SPDXRef-Package--types-nodemailer-7.0.11",
       "name": "@types/nodemailer",
       "versionInfo": "^7.0.11",
@@ -328,6 +368,14 @@
       "SPDXID": "SPDXRef-Package--types-pdf-parse-1.1.5",
       "name": "@types/pdf-parse",
       "versionInfo": "^1.1.5",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--types-pdfkit-0.17.6",
+      "name": "@types/pdfkit",
+      "versionInfo": "^0.17.6",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -405,9 +453,25 @@
       "comment": "declared range, installed:false"
     },
     {
+      "SPDXID": "SPDXRef-Package--whop-sdk-0.0.42",
+      "name": "@whop/sdk",
+      "versionInfo": "^0.0.42",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
       "SPDXID": "SPDXRef-Package--workspace-admin-emails-1.0.0",
       "name": "@workspace/admin-emails",
       "versionInfo": "1.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-ai-governance-evidence-0.0.0",
+      "name": "@workspace/ai-governance-evidence",
+      "versionInfo": "0.0.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "workspace package"
@@ -469,6 +533,14 @@
       "comment": "workspace package"
     },
     {
+      "SPDXID": "SPDXRef-Package--workspace-cmmc-l2-practices-1.0.0",
+      "name": "@workspace/cmmc-l2-practices",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
       "SPDXID": "SPDXRef-Package--workspace-db-0.0.0",
       "name": "@workspace/db",
       "versionInfo": "0.0.0",
@@ -480,6 +552,38 @@
       "SPDXID": "SPDXRef-Package--workspace-eslint-config-0.1.0",
       "name": "@workspace/eslint-config",
       "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-forward-plan-engine-0.0.0",
+      "name": "@workspace/forward-plan-engine",
+      "versionInfo": "0.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-gp-executive-briefing-0.0.0",
+      "name": "@workspace/gp-executive-briefing",
+      "versionInfo": "0.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-gp-platform-tech-brief-0.0.0",
+      "name": "@workspace/gp-platform-tech-brief",
+      "versionInfo": "0.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-guardian-crm-0.0.0",
+      "name": "@workspace/guardian-crm",
+      "versionInfo": "0.0.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "workspace package"
@@ -520,6 +624,14 @@
       "SPDXID": "SPDXRef-Package--workspace-kojie-tools-0.0.0",
       "name": "@workspace/kojie-tools",
       "versionInfo": "0.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-neurpac-pcm-0.1.0",
+      "name": "@workspace/neurpac-pcm",
+      "versionInfo": "0.1.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "workspace package"
@@ -685,6 +797,14 @@
       "comment": "declared range, installed:false"
     },
     {
+      "SPDXID": "SPDXRef-Package-express-4.21.2",
+      "name": "express",
+      "versionInfo": "^4.21.2",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
       "SPDXID": "SPDXRef-Package-express-5",
       "name": "express",
       "versionInfo": "^5",
@@ -728,6 +848,14 @@
       "SPDXID": "SPDXRef-Package-html-to-image-1.11.13",
       "name": "html-to-image",
       "versionInfo": "^1.11.13",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-html2canvas-1.4.1",
+      "name": "html2canvas",
+      "versionInfo": "^1.4.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -821,6 +949,14 @@
       "comment": "declared range, installed:false"
     },
     {
+      "SPDXID": "SPDXRef-Package-multer-2.2.0",
+      "name": "multer",
+      "versionInfo": "^2.2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
       "SPDXID": "SPDXRef-Package-mysql2-3.20.0",
       "name": "mysql2",
       "versionInfo": "^3.20.0",
@@ -861,6 +997,14 @@
       "comment": "declared range, installed:false"
     },
     {
+      "SPDXID": "SPDXRef-Package-openai-6.32.0",
+      "name": "openai",
+      "versionInfo": "^6.32.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
       "SPDXID": "SPDXRef-Package-p-limit-7.3.0",
       "name": "p-limit",
       "versionInfo": "^7.3.0",
@@ -877,9 +1021,9 @@
       "comment": "declared range, installed:false"
     },
     {
-      "SPDXID": "SPDXRef-Package-pdf-parse-2.4.5",
+      "SPDXID": "SPDXRef-Package-pdf-parse-1.1.1",
       "name": "pdf-parse",
-      "versionInfo": "^2.4.5",
+      "versionInfo": "^1.1.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -888,6 +1032,14 @@
       "SPDXID": "SPDXRef-Package-pdfjs-dist-5.4.296",
       "name": "pdfjs-dist",
       "versionInfo": "^5.4.296",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-pdfkit-0.18.0",
+      "name": "pdfkit",
+      "versionInfo": "^0.18.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -904,6 +1056,22 @@
       "SPDXID": "SPDXRef-Package-pg-8.20.0",
       "name": "pg",
       "versionInfo": "^8.20.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-posthog-js-1.404.0",
+      "name": "posthog-js",
+      "versionInfo": "^1.404.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-pptxgenjs-4.0.1",
+      "name": "pptxgenjs",
+      "versionInfo": "^4.0.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -952,6 +1120,14 @@
       "SPDXID": "SPDXRef-Package-react-dropzone-15.0.0",
       "name": "react-dropzone",
       "versionInfo": "^15.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-react-helmet-async-3.0.0",
+      "name": "react-helmet-async",
+      "versionInfo": "^3.0.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"

@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Search, ListChecks, SlidersHorizontal, Loader2 } from 'lucide-react';
+import { Search, ListChecks, SlidersHorizontal, Loader2, Cpu } from 'lucide-react';
 import {
   formatDate, formatDays, formatCurrency, formatPercent, formatIndex,
   HEALTH_HSL, indexTone, toneHsl,
@@ -42,7 +42,21 @@ type Activity = {
   riskLevel?: string | null;
   totalFloat?: number | null;
   isCritical: boolean;
+  dataSource?: string | null;
+  piNodeId?: string | null;
 };
+
+function HarvestedBadge({ piNodeId }: { piNodeId?: string | null }) {
+  return (
+    <span
+      className="inline-flex items-center gap-1 rounded-full border border-[hsl(150_52%_45%/0.4)] bg-[hsl(150_52%_45%/0.12)] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[hsl(150_52%_50%)]"
+      title={piNodeId ? `Harvested by ${piNodeId}` : 'Harvested by Pi sensor'}
+    >
+      <Cpu className="h-2.5 w-2.5 shrink-0" />
+      Harvested
+    </span>
+  );
+}
 
 export default function ActivityRegister() {
   const { id } = useParams<{ id: string }>();
@@ -50,6 +64,7 @@ export default function ActivityRegister() {
   const [search, setSearch] = useState('');
   const [critFilter, setCritFilter] = useState('all');
   const [riskFilter, setRiskFilter] = useState('all');
+  const [sourceFilter, setSourceFilter] = useState('all');
   const [editAct, setEditAct] = useState<Activity | null>(null);
   const [pertO, setPertO] = useState('');
   const [pertM, setPertM] = useState('');
@@ -70,9 +85,11 @@ export default function ActivityRegister() {
       if (critFilter === 'critical' && !a.isCritical) return false;
       if (critFilter === 'non-critical' && a.isCritical) return false;
       if (riskFilter !== 'all' && a.riskLevel !== riskFilter) return false;
+      if (sourceFilter === 'harvested' && a.dataSource !== 'harvested') return false;
+      if (sourceFilter === 'manual' && a.dataSource === 'harvested') return false;
       return true;
     });
-  }, [data, search, critFilter, riskFilter]);
+  }, [data, search, critFilter, riskFilter, sourceFilter]);
 
   function openEdit(act: Activity) {
     setEditAct(act);
@@ -158,6 +175,16 @@ export default function ActivityRegister() {
               <SelectItem value="critical">Critical</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={sourceFilter} onValueChange={setSourceFilter}>
+            <SelectTrigger className="w-36" data-testid="select-source-filter">
+              <SelectValue placeholder="Source" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Sources</SelectItem>
+              <SelectItem value="harvested">Pi Harvested</SelectItem>
+              <SelectItem value="manual">Manual Only</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {isError && <FpeErrorState testId="error-activities" onRetry={() => refetch()} />}
@@ -190,10 +217,15 @@ export default function ActivityRegister() {
                   return (
                     <tr key={a.id} className="border-b border-border last:border-0 hover:bg-muted/30" data-testid={`row-act-${a.id}`}>
                       <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">{a.activityId}</td>
-                      <td className="px-3 py-2.5 max-w-[220px]">
-                        <div className="flex items-center gap-1.5">
-                          {a.isCritical && <CriticalMarker isCritical={true} />}
-                          <span className="truncate font-medium text-foreground">{a.activityName}</span>
+                      <td className="px-3 py-2.5 max-w-[260px]">
+                        <div className="flex flex-col gap-0.5">
+                          <div className="flex items-center gap-1.5">
+                            {a.isCritical && <CriticalMarker isCritical={true} />}
+                            <span className="truncate font-medium text-foreground">{a.activityName}</span>
+                          </div>
+                          {a.dataSource === 'harvested' && (
+                            <HarvestedBadge piNodeId={a.piNodeId} />
+                          )}
                         </div>
                       </td>
                       <td className="px-3 py-2.5 text-xs text-muted-foreground">{a.subproject ?? '—'}</td>
