@@ -540,15 +540,46 @@ HUB_HOSTNAME=$(hostname)
 HUBENV
 ok "hub-info.env written → $HUB_INFO_FILE"
 
+# ── Wait for hub + open dashboard ─────────────────────────────────────────────
+step "10. Opening dashboard"
+DASHBOARD_URL="http://localhost:5173"
+API_HEALTH="http://localhost:${HUB_PORT}/health"
+
+info "Waiting for API server to be ready..."
+_waited=0
+until curl -sf --max-time 3 "$API_HEALTH" >/dev/null 2>&1; do
+  if [ $_waited -ge 30 ]; then
+    warn "API not yet responding after 30s — it may still be starting."
+    warn "Open manually: $DASHBOARD_URL"
+    break
+  fi
+  sleep 2; _waited=$((_waited + 2))
+done
+
+if curl -sf --max-time 3 "$API_HEALTH" >/dev/null 2>&1; then
+  ok "Hub is up — opening Guardian QS dashboard..."
+  open "$DASHBOARD_URL" 2>/dev/null || true
+fi
+
 # ── Done ──────────────────────────────────────────────────────────────────────
 sep
 echo
 echo -e "${BLD}${GRN}  ✓  Mac Hub ready.${RST}"
 echo
-echo -e "${BLD}  Hub URL:${RST}  ${CYN}${HUB_URL}${RST}"
+echo -e "${BLD}  Dashboard (Guardian QS):${RST}"
+echo -e "  ${CYN}${DASHBOARD_URL}${RST}  ← opens in your browser now"
+echo
+echo -e "${BLD}  API + services:${RST}"
+echo -e "  Hub API:     ${CYN}${HUB_URL}${RST}"
 echo -e "  API health:  ${HUB_URL}/api/health"
 echo -e "  Logs:        /tmp/guardianposse-hub.log"
 echo -e "  Model:       ${OLLAMA_MODEL} (Ollama · Apple Silicon)"
+echo
+echo -e "${BLD}  Tip — to reopen the dashboard any time:${RST}"
+echo -e "  ${CYN}open ${DASHBOARD_URL}${RST}"
+echo
+echo -e "${BLD}  Tip — native macOS app (system tray icon + embedded browser):${RST}"
+echo -e "  ${CYN}cd scripts/offline/macos-app && npm install && npm start${RST}"
 echo
 echo -e "${BLD}  Pi Node Connection Commands${RST}"
 echo -e "  Copy and run on each Raspberry Pi (replace NODE_ID as needed):"
