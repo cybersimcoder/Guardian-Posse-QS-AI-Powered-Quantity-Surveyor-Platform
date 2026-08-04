@@ -108,7 +108,7 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
             data-testid="link-nav-upgrades"
           >
             <Cpu className="h-4 w-4" />
-            <span>Next Level Upgrades</span>
+            <span>SovereignPi</span>
             <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-primary/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-primary">
               NEW
             </span>

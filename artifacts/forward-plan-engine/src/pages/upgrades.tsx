@@ -257,9 +257,9 @@ export default function Upgrades() {
   return (
     <div className="flex-1 overflow-y-auto pb-16">
       <PageHeader
-        eyebrow="Hardware Intelligence Layer"
-        title="Next Level Upgrades"
-        description="GPIO-enabled Raspberry Pi nodes purpose-built for the Guardian Posse ecosystem — from field data harvest to OT governance to air-gap pentest."
+        eyebrow="GP Hardware Intelligence Series"
+        title="SovereignPi"
+        description="The physical intelligence layer for sovereign operations. Each SovereignPi node converts field reality into CRTA-chained evidence — labor presence, network posture, RF spectrum, telemetry streams — feeding directly into the GP audit, compliance, and forward plan record. Field to proof, in hardware."
         actions={
           <a href="https://www.brownfederalservices.com/contact" target="_blank" rel="noopener noreferrer">
             <Button variant="outline" size="sm" className="gap-1.5 font-mono text-xs">
@@ -276,11 +276,10 @@ export default function Upgrades() {
         <div className="flex items-start gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
           <Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <p className="text-xs text-muted-foreground leading-relaxed">
-            All hardware configurations below are{' '}
-            <span className="font-semibold text-foreground">Guardian Posse invented architectures</span>{' '}
-            with assigned GP patent numbers. Each Pi node is purpose-engineered to interoperate
-            with the GP Sovereign Ecosystem — CRTA receipt chains, PCM^RTOS codec, VeriGate audit,
-            and Forward Plan Engine data feeds. BFS handles procurement, assembly, and field commissioning.
+            <span className="font-semibold text-foreground">SovereignPi</span> is a Guardian Posse invented hardware series with assigned GP patent numbers.
+            Every node is purpose-engineered to interoperate with the full GP Sovereign Ecosystem —
+            CRTA receipt chains, PCM^RTOS codec, VeriGate audit, SpiderClaw CMMC evidence, and Forward Plan Engine
+            data feeds. No raw telemetry leaves the sovereign boundary. BFS handles procurement, assembly, and field commissioning.
           </p>
         </div>
 
@@ -289,7 +288,7 @@ export default function Upgrades() {
         ══════════════════════════════════════════════════════════════════ */}
         <section>
           <div className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
-            ★ Featured — Forward Plan Engine Field Node
+            ★ SovereignPi Hero Node — Forward Plan Engine
           </div>
 
           <div className="relative overflow-hidden rounded-xl border border-primary/30 bg-card">
@@ -440,14 +439,14 @@ export default function Upgrades() {
         </section>
 
         {/* ══════════════════════════════════════════════════════════════════
-            Pi Node Lineup
+            SovereignPi Node Lineup
         ══════════════════════════════════════════════════════════════════ */}
         <section>
           <div className="mb-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            GP Pi Node Lineup
+            SovereignPi Node Lineup
           </div>
           <p className="mb-4 text-sm text-muted-foreground">
-            Plug-and-play nodes that extend the ecosystem into the field, the data center, the OT floor, and beyond.
+            Six purpose-built nodes. Each one bridges an existing GP patent family into physical hardware — extending the sovereign proof chain from the cloud all the way to the field.
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -648,6 +647,107 @@ export default function Upgrades() {
                 <PatentTag gp="GP-#1851" />
               </div>
             </div>
+
+            {/* PostQuantum-Pi */}
+            <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5 hover-elevate">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[hsl(150_52%_45%/0.3)] bg-[hsl(150_52%_45%/0.1)]">
+                    <Lock className="h-4 w-4" style={{ color: 'hsl(150 52% 45%)' }} />
+                  </div>
+                  <div>
+                    <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                      GP-#1852 · PQPI-CR · FAM-PQE
+                    </div>
+                    <div className="font-bold text-sm text-foreground">PostQuantum-Pi</div>
+                  </div>
+                </div>
+                <StatusDot status="coming-soon" />
+              </div>
+
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Extends FAM-PQE into dedicated field hardware. Runs an ML-KEM-768 key vault and
+                ML-DSA-65 signing engine on a hardened Pi 5 with ATECC608B secure element.
+                Enforces post-quantum comms for every node in the SovereignPi fleet — no
+                classical-only channels permitted after commissioning. Air-gap bridge mode
+                supported via USB sealed asset transfer.
+              </p>
+
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { icon: Lock,        label: 'ML-KEM-768 key vault',    color: 'hsl(150 52% 45%)' },
+                  { icon: Shield,      label: 'ML-DSA-65 signing engine', color: 'hsl(191 75% 48%)' },
+                  { icon: Cpu,         label: 'ATECC608B secure element', color: 'hsl(38 95% 56%)' },
+                  { icon: HardDrive,   label: 'Sealed asset USB bridge',  color: 'hsl(265 55% 66%)' },
+                  { icon: Eye,         label: 'PQ-only channel gate',     color: 'hsl(150 52% 45%)' },
+                  { icon: Activity,    label: 'SIEM bridge + C2 dispatch', color: 'hsl(4 72% 55%)' },
+                ].map((h) => (
+                  <div key={h.label} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                    <h.icon className="h-3 w-3 shrink-0" style={{ color: h.color }} />
+                    {h.label}
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
+                <CompatTag label="FAM-PQE" />
+                <CompatTag label="ML-KEM-768" />
+                <CompatTag label="ML-DSA-65" />
+                <CompatTag label="CNSA 2.0" />
+                <PatentTag gp="GP-#1852" />
+              </div>
+            </div>
+
+            {/* CMMC-Pi */}
+            <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5 hover-elevate">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[hsl(38_95%_56%/0.3)] bg-[hsl(38_95%_56%/0.1)]">
+                    <Eye className="h-4 w-4 text-primary" />
+                  </div>
+                  <div>
+                    <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                      GP-#1853 · CCPI-CR · FAM-SCA
+                    </div>
+                    <div className="font-bold text-sm text-foreground">CMMC-Pi</div>
+                  </div>
+                </div>
+                <StatusDot status="preview" />
+              </div>
+
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                A dedicated SpiderClaw compliance node that continuously scans the local OT/IT
+                network against CMMC L1 and L2 practices — without routing traffic off-premises.
+                Each scan cycle generates CRTA-chained evidence receipts that feed directly into
+                the SpiderClaw evidence hub. Replaces ad-hoc manual assessments with a
+                always-on, provable compliance heartbeat at the edge.
+              </p>
+
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { icon: Eye,       label: 'CMMC L1 + L2 practice scan', color: 'hsl(38 95% 56%)' },
+                  { icon: Network,   label: 'Local OT/IT network scope',   color: 'hsl(191 75% 48%)' },
+                  { icon: Lock,      label: 'CRTA evidence receipts',      color: 'hsl(150 52% 45%)' },
+                  { icon: Database,  label: 'SpiderClaw evidence feed',    color: 'hsl(265 55% 66%)' },
+                  { icon: Clock,     label: 'Continuous 24/7 heartbeat',   color: 'hsl(38 95% 56%)' },
+                  { icon: FileText,  label: 'On-device assessment report', color: 'hsl(4 72% 55%)' },
+                ].map((h) => (
+                  <div key={h.label} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                    <h.icon className="h-3 w-3 shrink-0" style={{ color: h.color }} />
+                    {h.label}
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
+                <CompatTag label="SpiderClaw" />
+                <CompatTag label="CMMC L1/L2" />
+                <CompatTag label="110 Practices" />
+                <CompatTag label="CRTA" />
+                <PatentTag gp="GP-#1853" />
+              </div>
+            </div>
+
           </div>
         </section>
 
@@ -656,10 +756,11 @@ export default function Upgrades() {
         ══════════════════════════════════════════════════════════════════ */}
         <section>
           <div className="mb-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            Universal GPIO Upgrades
+            SovereignPi Universal HAT Upgrades
           </div>
           <p className="mb-4 text-sm text-muted-foreground">
-            Drop-in HAT upgrades compatible with any Pi node in the ecosystem. Mix and stack as needed.
+            Drop-in HAT upgrades compatible with every SovereignPi node. Stack as needed — each HAT is
+            inventoried in the CRTA asset register at commissioning.
           </p>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -713,10 +814,11 @@ export default function Upgrades() {
         ══════════════════════════════════════════════════════════════════ */}
         <section>
           <div className="mb-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            Ecosystem Architecture
+            SovereignPi Ecosystem Architecture
           </div>
           <p className="mb-4 text-sm text-muted-foreground">
-            Every Pi node routes receipts through the GP sovereign chain — no raw telemetry upstream.
+            Every SovereignPi node routes CRTA receipts through the GP sovereign chain. No raw telemetry,
+            no unauthenticated uplink — the proof chain starts at the physical sensor.
           </p>
 
           <div className="relative overflow-hidden rounded-lg border border-border bg-card p-6">
@@ -726,10 +828,12 @@ export default function Upgrades() {
               {/* Top row — field nodes */}
               <div className="flex w-full flex-wrap justify-center gap-3">
                 {[
-                  { name: 'FPE-HARVEST-Pi', icon: Activity, color: 'hsl(38 95% 56%)', desc: 'EV data · labour · weather' },
-                  { name: 'MINT-Pi Indust.', icon: Network,  color: 'hsl(191 75% 48%)', desc: 'OT segments · Modbus · CAN' },
-                  { name: 'PenTest-Pi Elite', icon: Shield, color: 'hsl(4 72% 55%)', desc: 'RF · PCAP · JTAG scan' },
-                  { name: 'PCM-SIGNAL-Pi', icon: BarChart3, color: 'hsl(265 55% 66%)', desc: '16-ch ADC · compressed feed' },
+                  { name: 'FPE-HARVEST-Pi',   icon: Activity,  color: 'hsl(38 95% 56%)',  desc: 'EV data · labour · weather' },
+                  { name: 'MINT-Pi Indust.',  icon: Network,   color: 'hsl(191 75% 48%)', desc: 'OT segments · Modbus · CAN' },
+                  { name: 'PenTest-Pi Elite', icon: Shield,    color: 'hsl(4 72% 55%)',   desc: 'RF · PCAP · JTAG scan' },
+                  { name: 'PCM-SIGNAL-Pi',   icon: BarChart3,  color: 'hsl(265 55% 66%)', desc: '16-ch ADC · compressed feed' },
+                  { name: 'PostQuantum-Pi',   icon: Lock,      color: 'hsl(150 52% 45%)', desc: 'ML-KEM-768 · PQ key vault' },
+                  { name: 'CMMC-Pi',          icon: Eye,       color: 'hsl(38 95% 56%)',  desc: 'L1/L2 scan · CRTA receipts' },
                 ].map((node) => (
                   <div
                     key={node.name}
@@ -793,14 +897,15 @@ export default function Upgrades() {
         {/* CTA */}
         <section className="flex flex-col items-center gap-3 rounded-lg border border-border bg-card px-6 py-8 text-center">
           <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Ready to deploy
+            Deploy SovereignPi
           </div>
           <h3 className="text-lg font-bold text-foreground">
-            Build your GP Pi fleet with Brown Federal Services
+            The mission is in hardware now. Let's put it in the field.
           </h3>
           <p className="max-w-lg text-sm text-muted-foreground">
-            BFS handles procurement, assembly, firmware commissioning, and field deployment
-            of all GP Pi nodes. Contact the team to scope your project.
+            SovereignPi nodes are procured, assembled, firmware-commissioned, and field-deployed
+            by Brown Federal Services. Every node arrives pre-registered in the GP sovereign chain,
+            ready to generate provable evidence from the moment it powers on.
           </p>
           <a href="https://www.brownfederalservices.com/contact" target="_blank" rel="noopener noreferrer">
             <Button className="mt-1 gap-2 font-mono">
