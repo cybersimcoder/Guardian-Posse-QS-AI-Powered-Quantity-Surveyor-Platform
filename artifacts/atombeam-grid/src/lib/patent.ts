@@ -21091,4 +21091,106 @@ export const PATENT_1752: PatentStatus = { stage: "preparing" };
 //  PatentWall.tsx imports TOTAL_INVENTIONS and never needs to be touched
 //  for a count-only change.
 // ─────────────────────────────────────────────────────────────────────────────
-export const TOTAL_INVENTIONS = 815; // +10 FAM-CCB (#1807–#1816)
+// ── FAM-AGP Air-Gapped Pen Testing Family (GP-#1817–#1826) ───────────────────
+
+/**
+ * PATENT_1753 — AGVR-CR: Air-Gap Verification Receipt (AGP-I)
+ * Probes all network interfaces before scan; seals interfaceInventoryHash,
+ * egressPathCount, and isolationVerdict (ISOLATED | BREACH_DETECTED).
+ * BREACH_DETECTED sealed and chained — engagement cannot silently continue.
+ * Foundation for all subsequent AGP receipts. Route: POST /api/agp/agvr.
+ */
+export const PATENT_1753: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1754 — SCAG-CR: SpiderClaw Air-Gap Scan Receipt (AGP-II)
+ * SpiderClaw scan session sealed offline; no cloud C2.
+ * SCAG-n = HMAC(K, sessionId ∥ targetScopeHash ∥ scanPhase ∥ findingCount
+ *   ∥ toolVersionHash ∥ linkedAgvrTag ∥ issuedAt ∥ prevScagTag).
+ * linkedAgvrTag proves scan was conducted under verified isolation.
+ * Route: POST /api/agp/scag.
+ */
+export const PATENT_1754: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1755 — OLCV-CR: Offline CVE Cache Receipt (AGP-III)
+ * CVE bundle version hash sealed at scan start — no NVD API call.
+ * OLCV-n = HMAC(K, cveBundleId ∥ cveBundleVersionHash ∥ bundleAgeHours
+ *   ∥ policyMaxAgeHours ∥ ageCompliance ∥ issuedAt ∥ prevOlcvTag).
+ * STALE verdict chained, not suppressed. Proves which CVE dataset was used.
+ * Route: POST /api/agp/olcv.
+ */
+export const PATENT_1755: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1756 — PXAR-CR: Physical Access Attestation Receipt (AGP-IV)
+ * Tester physical presence sealed before scan; required for unescorted
+ * air-gapped facility testing.
+ * PXAR-n = HMAC(K, testerId ∥ facilityId ∥ accessCredentialHash
+ *   ∥ accessTimestamp ∥ escortStatus ∥ issuedAt ∥ prevPxarTag).
+ * Route: POST /api/agp/pxar.
+ */
+export const PATENT_1756: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1757 — OQER-CR: Offline Evidence Queue Receipt (AGP-V)
+ * Evidence queue sealed pending authorized exfiltration.
+ * OQER-n = HMAC(K, queueId ∥ queueHead ∥ itemCount ∥ queueSizeBytes
+ *   ∥ oldestItemTimestamp ∥ issuedAt ∥ prevOqerTag).
+ * Tampering with queued evidence changes queueHead → chain diverges.
+ * Route: POST /api/agp/oqer.
+ */
+export const PATENT_1757: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1758 — RMED-CR: Removable Media Evidence Dump Receipt (AGP-VI)
+ * USB/SD exfiltration event sealed; dumpHash verifiable post-exfiltration.
+ * RMED-n = HMAC(K, mediaSerialHash ∥ dumpHash ∥ dumpSizeBytes
+ *   ∥ mediaType ∥ authorizedBy ∥ issuedAt ∥ prevRmedTag).
+ * mediaSerial hashed to avoid leaking device serial in receipt.
+ * Route: POST /api/agp/rmed.
+ */
+export const PATENT_1758: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1759 — AGCA-CR: Air-Gapped CRTA Anchor Receipt (AGP-VII)
+ * Relay-independent local anchor; monotonic counter prevents chain replay.
+ * AGCA-n = HMAC(K, chainId ∥ chainHead ∥ localCounter ∥ nodeClockHash
+ *   ∥ "false" ∥ issuedAt ∥ prevAgcaTag).
+ * Hard-coded "false" relay field makes relay-independence machine-verifiable.
+ * Route: POST /api/agp/agca.
+ */
+export const PATENT_1759: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1760 — SCDC-CR: SpiderClaw Discovery Chain Receipt (AGP-VIII)
+ * Each discovered host/port/service/banner sealed as individual chain receipt.
+ * SCDC-n = HMAC(K, sessionId ∥ discoveredHost ∥ portList ∥ serviceHash
+ *   ∥ bannerHash ∥ issuedAt ∥ prevScdcTag).
+ * Scope gap = declared_scope − {discovered hosts} → evasion detectable.
+ * Route: POST /api/agp/scdc.
+ */
+export const PATENT_1760: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1761 — IZNS-CR: Isolation Zone Network Sentinel Receipt (AGP-IX)
+ * Continuous isolation monitoring during engagement; inadvertent egress sealed.
+ * IZNS-n = HMAC(K, sessionId ∥ checkpointIndex ∥ egressEventCount
+ *   ∥ isolationStatus ∥ monitoringInterfaceHash ∥ issuedAt ∥ prevIznsTag).
+ * COMPROMISED verdict with egressEventCount captures magnitude of failure.
+ * Route: POST /api/agp/izns.
+ */
+export const PATENT_1761: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1762 — AGRE-CR: Air-Gapped Report Export Receipt (AGP-X)
+ * Pen test report hash sealed at generation; offline-verifiable without internet.
+ * AGRE-n = HMAC(K, sessionId ∥ reportHash ∥ reportSizeBytes
+ *   ∥ exportFormat ∥ signingKeyFingerprint ∥ issuedAt ∥ prevAgreTag).
+ * Post-export modification detectable: reportHash ≠ SHA-256(exported_report).
+ * Route: POST /api/agp/agre.
+ */
+export const PATENT_1762: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1827
+
+export const TOTAL_INVENTIONS = 825; // +10 FAM-AGP (#1817–#1826)
