@@ -142,6 +142,14 @@ if [ "$REMOVE_AUTOSTART" = 1 ]; then
   else
     info "No hub launchd plist found at $PLIST_FILE — nothing to remove."
   fi
+  TRAY_PLIST_FILE="${_RHOME}/Library/LaunchAgents/com.guardianposse.tray.plist"
+  if [ -f "$TRAY_PLIST_FILE" ]; then
+    launchctl bootout "gui/${_RUID}" "$TRAY_PLIST_FILE" 2>/dev/null || true
+    rm -f "$TRAY_PLIST_FILE"
+    ok "Tray app launchd service removed."
+  else
+    info "No tray plist found at $TRAY_PLIST_FILE — nothing to remove."
+  fi
   exit 0
 fi
 
@@ -487,6 +495,69 @@ launchctl bootstrap "gui/${REAL_UID}" "$PLIST_FILE"
 ok "Hub launchd service installed → $LABEL (user=${REAL_USER}  uid=${REAL_UID})"
 info "Logs: /tmp/guardianposse-hub.log"
 
+# ── 7b. Tray app launchd plist (com.guardianposse.tray) ───────────────────────
+step "7b. Menu-bar tray app autostart (launchd)"
+
+MACOS_APP_DIR="$REPO_ROOT/scripts/offline/macos-app"
+TRAY_PLIST_DIR="$PLIST_DIR"
+TRAY_PLIST_FILE="$TRAY_PLIST_DIR/com.guardianposse.tray.plist"
+TRAY_LABEL="com.guardianposse.tray"
+ELECTRON_BIN="$MACOS_APP_DIR/node_modules/.bin/electron"
+
+# Bootout before rewriting so changes take effect on re-runs
+launchctl bootout "gui/${REAL_UID}" "$TRAY_PLIST_FILE" 2>/dev/null || true
+
+cat > "$TRAY_PLIST_FILE" <<TRAY_PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>${TRAY_LABEL}</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>${ELECTRON_BIN}</string>
+    <string>${MACOS_APP_DIR}</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <!-- Restart the tray app if it exits unexpectedly (e.g. crash) -->
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+
+  <!-- Delay startup so the hub API is listening before the tray app connects -->
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>${REAL_HOME}</string>
+  </dict>
+
+  <key>WorkingDirectory</key>
+  <string>${MACOS_APP_DIR}</string>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/guardianposse-tray.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/guardianposse-tray-err.log</string>
+</dict>
+</plist>
+TRAY_PLIST
+
+ok "Tray app launchd service installed → $TRAY_LABEL (will auto-start on boot)"
+info "Tray logs: /tmp/guardianposse-tray.log"
+
 # ── 8. Formal verification (optional) ─────────────────────────────────────────
 HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
 if [ -f "$HARNESS" ]; then
@@ -576,6 +647,32 @@ if curl -sf --max-time 3 "$API_HEALTH" >/dev/null 2>&1; then
   fi
 fi
 
+# ── 11. Menu-bar tray app (Electron) ──────────────────────────────────────────
+step "11. Menu-bar tray app"
+
+MACOS_APP_DIR="$REPO_ROOT/scripts/offline/macos-app"
+ELECTRON_BIN="$MACOS_APP_DIR/node_modules/.bin/electron"
+
+if [ ! -f "$ELECTRON_BIN" ]; then
+  info "Installing Electron app dependencies (first run)..."
+  npm install --prefix "$MACOS_APP_DIR" --prefer-offline \
+    || warn "npm install for tray app failed — run manually: cd $MACOS_APP_DIR && npm install"
+fi
+
+if [ -f "$ELECTRON_BIN" ]; then
+  # Bootstrap the tray plist now that node_modules exists
+  launchctl bootstrap "gui/${REAL_UID}" "$TRAY_PLIST_FILE" 2>/dev/null || true
+
+  # Launch immediately (background) so the tray icon appears without a reboot
+  nohup "$ELECTRON_BIN" "$MACOS_APP_DIR" \
+    > /tmp/guardianposse-tray.log 2>&1 &
+  ok "Menu-bar tray app launched (PID $!) — Guardian Posse icon now in your menu bar"
+  info "Tray logs: /tmp/guardianposse-tray.log"
+else
+  warn "Electron binary not found — tray app not launched."
+  warn "Install manually: cd $MACOS_APP_DIR && npm install && npm start"
+fi
+
 # ── Done ──────────────────────────────────────────────────────────────────────
 sep
 echo
@@ -593,8 +690,10 @@ echo
 echo -e "${BLD}  Tip — to reopen the dashboard any time:${RST}"
 echo -e "  ${CYN}open ${DASHBOARD_URL}${RST}"
 echo
-echo -e "${BLD}  Tip — native macOS app (system tray icon + embedded browser):${RST}"
-echo -e "  ${CYN}cd scripts/offline/macos-app && npm install && npm start${RST}"
+echo -e "${BLD}  Menu-bar tray app:${RST}"
+echo -e "  The Guardian Posse icon is already in your menu bar."
+echo -e "  Tray logs: /tmp/guardianposse-tray.log"
+echo -e "  To relaunch manually: ${CYN}cd scripts/offline/macos-app && npm start${RST}"
 echo
 echo -e "${BLD}  Pi Node Connection Commands${RST}"
 echo -e "  Copy and run on each Raspberry Pi (replace NODE_ID as needed):"
