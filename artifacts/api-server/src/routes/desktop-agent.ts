@@ -240,10 +240,21 @@ async function send(payload) {
     if (r.status === 200 || r.status === 201) {
       var resp = JSON.parse(r.body);
       console.log('[DCSA] ' + payload.ts + ' type=' + payload.type + ' ok=true invention=' + (resp.invention||'DCSA') + ' gp=' + (resp.gp||1428) + ' seq=' + payload.seq);
+    } else if (r.status === 401 || r.status === 403) {
+      // Expected on first boot before KOJIE_API_KEY is configured.
+      // Queue locally — the offline-drain endpoint will sync automatically
+      // once the agent key is set in the environment (DCSAOF invention GP-#1436).
+      console.log('[DCSA] Hub reached — not yet authenticated (HTTP ' + r.status + ')');
+      console.log('[DCSA] Receipt queued locally (DCSAOF). Will sync automatically once KOJIE_API_KEY is set.');
+      var q2 = loadQ(); q2.push(payload); saveQ(q2);
     } else { throw new Error('HTTP ' + r.status + ': ' + r.body.slice(0, 200)); }
   } catch(e) {
-    console.log('[DCSA] Offline -- queuing seq=' + payload.seq + ' (' + e.message + ')');
-    var q2 = loadQ(); q2.push(payload); saveQ(q2);
+    if (e.message && (e.message.indexOf('ECONNREFUSED') !== -1 || e.message.indexOf('ENOTFOUND') !== -1 || e.message.indexOf('timeout') !== -1)) {
+      console.log('[DCSA] Hub unreachable (' + e.message.split(' ')[0] + ') — receipt queued locally (DCSAOF).');
+    } else {
+      console.log('[DCSA] Send error — queuing seq=' + payload.seq + ' (' + e.message + ')');
+    }
+    var q3 = loadQ(); q3.push(payload); saveQ(q3);
   }
 }
 

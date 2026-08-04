@@ -131,9 +131,12 @@ echo
 
 # ── Remove autostart (--remove-autostart) ─────────────────────────────────────
 if [ "$REMOVE_AUTOSTART" = 1 ]; then
-  PLIST_FILE="$HOME/Library/LaunchAgents/com.guardianposse.hub.plist"
+  _RU="${SUDO_USER:-$(whoami)}"
+  _RUID=$(id -u "$_RU")
+  _RHOME=$(eval echo "~${_RU}")
+  PLIST_FILE="${_RHOME}/Library/LaunchAgents/com.guardianposse.hub.plist"
   if [ -f "$PLIST_FILE" ]; then
-    launchctl unload "$PLIST_FILE" 2>/dev/null || true
+    launchctl bootout "gui/${_RUID}" "$PLIST_FILE" 2>/dev/null || true
     rm -f "$PLIST_FILE"
     ok "Hub launchd service removed."
   else
@@ -415,7 +418,15 @@ ok "Schema up to date"
 # ── 7. Hub launchd plist (com.guardianposse.hub) ──────────────────────────────
 step "7. Hub autostart (launchd)"
 
-PLIST_DIR="$HOME/Library/LaunchAgents"
+# Resolve the real (non-root) user so the plist lands in their LaunchAgents
+# and launchctl bootstrap targets the correct GUI session — avoids the macOS 13+
+# "Expecting LaunchDaemons path" warning that fires when `launchctl load` is called
+# as root with a LaunchAgents path.
+REAL_USER="${SUDO_USER:-$(whoami)}"
+REAL_UID=$(id -u "$REAL_USER")
+REAL_HOME=$(eval echo "~${REAL_USER}")
+
+PLIST_DIR="${REAL_HOME}/Library/LaunchAgents"
 PLIST_FILE="$PLIST_DIR/com.guardianposse.hub.plist"
 LABEL="com.guardianposse.hub"
 START_SH="$REPO_ROOT/scripts/offline/start.sh"
@@ -426,8 +437,9 @@ BREW_BIN="/opt/homebrew/bin"
 
 mkdir -p "$PLIST_DIR"
 
-# Unload before rewriting so changes take effect immediately on re-runs
-launchctl unload "$PLIST_FILE" 2>/dev/null || true
+# Bootout before rewriting so changes take effect on re-runs
+# (launchctl bootout is the modern replacement for launchctl unload)
+launchctl bootout "gui/${REAL_UID}" "$PLIST_FILE" 2>/dev/null || true
 
 cat > "$PLIST_FILE" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -470,8 +482,9 @@ cat > "$PLIST_FILE" <<PLIST
 </plist>
 PLIST
 
-launchctl load -w "$PLIST_FILE"
-ok "Hub launchd service installed → $LABEL"
+# bootstrap gui/<uid> targets the user's GUI session — no root/LaunchDaemons confusion
+launchctl bootstrap "gui/${REAL_UID}" "$PLIST_FILE"
+ok "Hub launchd service installed → $LABEL (user=${REAL_USER}  uid=${REAL_UID})"
 info "Logs: /tmp/guardianposse-hub.log"
 
 # ── 8. Formal verification (optional) ─────────────────────────────────────────
