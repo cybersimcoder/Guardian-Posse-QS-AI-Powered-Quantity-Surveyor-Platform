@@ -222,23 +222,25 @@ function loadQ() { try { return JSON.parse(fs.readFileSync(QUEUE_FILE, 'utf8'));
 function saveQ(q) { fs.mkdirSync(path.dirname(QUEUE_FILE), { recursive: true }); fs.writeFileSync(QUEUE_FILE, JSON.stringify(q)); }
 
 async function send(payload) {
+  // Drain offline queue first via the batch endpoint (no /api-server/ prefix)
   var q = loadQ();
   if (q.length > 0) {
-    var remaining = [];
-    for (var i = 0; i < q.length; i++) {
-      try {
-        var r0 = await postJson(GP_BASE + '/api-server/api/desktop/agent/telemetry', q[i]);
-        if (r0.status !== 200 && r0.status !== 201) { remaining.push(q[i]); }
-      } catch(_) { remaining.push(q[i]); break; }
-    }
-    saveQ(remaining);
+    try {
+      var r0 = await postJson(GP_BASE + '/api/desktop/agent/offline-drain', { items: q });
+      if (r0.status === 200 || r0.status === 201) { saveQ([]); }
+    } catch(_) { /* keep queue intact, will retry next cycle */ }
   }
+  // Route boot payloads to the dedicated boot endpoint; everything else to telemetry.
+  // Never include /api-server/ in the path — routes are served at /api/... directly.
+  var endpoint = (payload.type === 'boot')
+    ? GP_BASE + '/api/desktop/agent/boot'
+    : GP_BASE + '/api/desktop/agent/telemetry';
   try {
-    var r = await postJson(GP_BASE + '/api-server/api/desktop/agent/telemetry', payload);
+    var r = await postJson(endpoint, payload);
     if (r.status === 200 || r.status === 201) {
       var resp = JSON.parse(r.body);
       console.log('[DCSA] ' + payload.ts + ' type=' + payload.type + ' ok=true invention=' + (resp.invention||'DCSA') + ' gp=' + (resp.gp||1428) + ' seq=' + payload.seq);
-    } else { throw new Error('HTTP ' + r.status); }
+    } else { throw new Error('HTTP ' + r.status + ': ' + r.body.slice(0, 200)); }
   } catch(e) {
     console.log('[DCSA] Offline -- queuing seq=' + payload.seq + ' (' + e.message + ')');
     var q2 = loadQ(); q2.push(payload); saveQ(q2);
