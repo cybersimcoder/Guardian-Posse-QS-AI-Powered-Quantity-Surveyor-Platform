@@ -967,7 +967,7 @@ function tierLabel(tier: string | null): string {
   return tier;
 }
 
-function FleetStatusPanel() {
+export function FleetStatusPanel() {
   const { data, isLoading, isError, dataUpdatedAt, refetch, isFetching } =
     useGetPiNodeStatus();
 
