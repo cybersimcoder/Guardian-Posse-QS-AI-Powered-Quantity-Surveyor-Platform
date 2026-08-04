@@ -203,6 +203,10 @@ apply_update() {
 
   log "=== Starting air-gap update from: $usb_dir ==="
 
+  # Parse releaseId up-front so it is available even when verify_manifest fails.
+  local pre_r_id
+  pre_r_id=$(json_field "$manifest" "['releaseId']" 2>/dev/null || true)
+
   local verify_rc=0
   verify_manifest "$manifest" "$bundle_tar" || verify_rc=$?
   if [[ $verify_rc -eq 2 ]]; then
@@ -211,7 +215,7 @@ apply_update() {
     return 0
   fi
   if [[ $verify_rc -ne 0 ]]; then
-    audit "{\"event\":\"verify_failed\",\"usbDir\":\"${usb_dir}\",\"ts\":\"${apply_ts}\",\"nodeId\":\"${NODE_ID:-$(hostname)}\",\"synced\":false}"
+    audit "{\"event\":\"verify_failed\",\"usbDir\":\"${usb_dir}\",\"releaseId\":\"${pre_r_id}\",\"ts\":\"${apply_ts}\",\"nodeId\":\"${NODE_ID:-$(hostname)}\",\"synced\":false}"
     return 1
   fi
 

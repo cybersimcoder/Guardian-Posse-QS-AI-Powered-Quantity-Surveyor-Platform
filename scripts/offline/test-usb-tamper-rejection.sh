@@ -445,6 +445,21 @@ PYEOF
   else
     pass 'T5(audit-log): no {"event":"applied"} line written (false apply must not occur)'
   fi
+
+  # Confirm the verify_failed entry carries a non-empty releaseId so operators
+  # can trace which specific bundle was blocked without the USB present.
+  T5_FAILED_LINE=$(echo "$T5_NEW_LINES" | grep '"event":"verify_failed"' || true)
+  if echo "$T5_FAILED_LINE" | grep -qE '"releaseId":"[^"]+"'; then
+    pass 'T5(audit-log): verify_failed entry contains non-empty releaseId'
+  else
+    fail 'T5(audit-log): verify_failed entry contains non-empty releaseId'
+    printf '       verify_failed line:\n' >&2
+    if [[ -n "$T5_FAILED_LINE" ]]; then
+      echo "$T5_FAILED_LINE" | sed 's/^/         /' >&2
+    else
+      printf '         (no verify_failed line found)\n' >&2
+    fi
+  fi
 else
   printf '  SKIP T5(audit-log): watcher not executable at %s\n' "$WATCHER"
 fi

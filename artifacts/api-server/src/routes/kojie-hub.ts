@@ -4330,33 +4330,35 @@ function verifiedKojieEmail(req: Request, res: Response): string | null {
 // JWT required — identity verified server-side; spoofable email params ignored.
 router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
+  const { batchId } = req.query as { batchId?: string };
   try {
     const { rows } = await pool.query(`
       SELECT node_id, wl_id, current_version, target_version,
-             last_check_at, last_ack_at, ack_status, last_release_id,
-             ip_addr, hostname, wupsd_cr
+             last_release_id, ack_status, last_check_at
       FROM wup_node_states
-      ORDER BY last_check_at DESC NULLS LAST
+      ORDER BY last_check_at DESC
     `);
-    return res.json({ ok: true, count: rows.length, nodes: rows, ts: new Date().toISOString() });
-  } catch (err: unknown) {
-    // Table may not exist yet if no Pi has checked in
-    return res.json({ ok: true, count: 0, nodes: [], ts: new Date().toISOString() });
+    return res.json({ ok: true, batchId: batchId ?? null, count: rows.length, nodes: rows, ts: new Date().toISOString() });
+  } catch {
+    return res.json({ ok: true, batchId: null, count: 0, nodes: [], ts: new Date().toISOString() });
   }
 });
 
 // ── GET /api/kojie/deploy-assignments ─────────────────────────────────────────
+// Returns all saved placement assignments so Fleet Deploy tab can pre-populate.
+// JWT required — Kojie identity verified server-side.
 router.get("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
   try {
     const { rows } = await pool.query(`
       SELECT node_id, domain, tier, placement_json, updated_at
       FROM pi_deployment_assignments
-      ORDER BY updated_at DESC NULLS LAST
+      ORDER BY updated_at DESC
     `);
-    type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string> };
+    type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
     const assignments = (rows as AssignRow[]).map(r => ({
-      nodeId: r.node_id, domain: r.domain, tier: r.tier, placement: r.placement_json ?? {},
+      nodeId: r.node_id, domain: r.domain, tier: r.tier,
+      placement: r.placement_json ?? {}, updatedAt: r.updated_at,
     }));
     res.json({ ok: true, assignments });
   } catch {
@@ -4493,9 +4495,7 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   const { batchId } = req.params;
   try {
     const { rows } = await pool.query(`
-      SELECT
-        b.node_id, b.domain, b.tier, b.release_id, b.status,
-        w.ack_status
+      SELECT b.node_id, b.domain, b.tier, b.release_id, b.status, w.ack_status
       FROM pi_bulk_deploy_nodes b
       LEFT JOIN wup_node_states w ON w.node_id = b.node_id
       WHERE b.batch_id = $1
@@ -4533,7 +4533,7 @@ router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Respo
   }
 });
 
-// ── GET /api/kojie/pentest/status ─────────────────────────────────────────────
+// ── GET /api/kojie/pentest/status — Clerk-protected pentest fleet health ─────
 router.get("/kojie/pentest/status", requireAuth, async (_req: Request, res: Response) => {
   try {
     const [pentestResult, airgapResult] = await Promise.all([

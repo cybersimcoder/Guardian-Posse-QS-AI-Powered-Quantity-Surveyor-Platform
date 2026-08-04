@@ -266,9 +266,9 @@ router.post("/ack", async (req: Request, res: Response) => {
 
   await db.execute(sql`
     UPDATE wup_node_states SET
-      ack_status     = ${status},
-      last_ack_at    = NOW(),
-      current_version = ${piVersion},
+      ack_status      = ${status},
+      last_ack_at     = NOW(),
+      current_version = CASE WHEN ${status} = 'applied' THEN ${piVersion} ELSE current_version END,
       wuppi_cr = ${c.wuppiCr}, wupvr_cr = ${c.wupvrCr}, wuprd_cr = ${c.wuprdCr},
       wupak_cr = ${c.wupakCr}, wupsd_cr = ${c.wupsdCr}
     WHERE node_id = ${nodeId}
