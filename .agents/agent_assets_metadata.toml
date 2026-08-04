@@ -616,3 +616,10 @@ uri = "file://.local/outputs/GP-Platform-Technical-Briefing.pptx"
 type = "slides"
 title = "GP Platform Technical Briefing.pptx"
 description = "10-slide Engineering Blueprint deck covering the GP platform stack, pipeline, and all verticals."
+
+[[outputs]]
+id = "xOFkoBizSVeHHyz8hMnN8"
+uri = "file://patent-filing/applications/88-pcmrtos-governance-bundle-drawings.pdf"
+type = "pdf"
+title = "GP-NP-88 PCM^RTOS Governance Sovereignty Bundle — Patent Drawings (3 Sheets)"
+description = "USPTO 37 CFR 1.84-compliant line-art drawings. FIG. 1: Full 5-layer system architecture (Hardware → RTOS → Receipts → Anchor → Bridge). FIG. 2: Task-execution receipt construction with RTCR formula, RWA write-authorization gate decision tree, STC chain with deletion-detection example. FIG. 3: Hardware anchor and cross-protocol bridge — RHA cell-state hash, RFG wear-epoch freshness gate, RIS cross-layer integrity seal, RCP bridge receipt."
