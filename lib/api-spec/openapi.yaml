@@ -7,6 +7,8 @@ servers:
   - url: /api
     description: Base API path
 tags:
+  - name: fpe
+    description: Forward Plan Engine — Project Controls Intelligence
   - name: claranotes
     description: ClaraNotes clinical documentation AI
   - name: health
@@ -1447,6 +1449,367 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/CnAuditEntry"
+
+  # ── Forward Plan Engine ──────────────────────────────────────────────────────
+  /fpe/dashboard:
+    get:
+      operationId: getFpeDashboard
+      tags: [fpe]
+      summary: Portfolio-level summary across all FPE projects
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FpeDashboard"
+
+  /fpe/projects:
+    get:
+      operationId: listFpeProjects
+      tags: [fpe]
+      summary: List all Forward Plan Engine projects
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FpeProject"
+    post:
+      operationId: createFpeProject
+      tags: [fpe]
+      summary: Create a new FPE project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FpeProjectInput"
+      responses:
+        "201":
+          description: Created project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FpeProject"
+
+  /fpe/projects/{id}:
+    get:
+      operationId: getFpeProject
+      tags: [fpe]
+      summary: Get a project by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FpeProject"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    delete:
+      operationId: deleteFpeProject
+      tags: [fpe]
+      summary: Delete a project and all its data
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /fpe/projects/{id}/import:
+    post:
+      operationId: importFpeFile
+      tags: [fpe]
+      summary: Upload and parse a schedule or cost file (XER, CSV, Excel, JSON)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                fileType:
+                  type: string
+                  enum: [xer, p6xml, csv_schedule, csv_cost, excel, json, wbs]
+              required: [file, fileType]
+      responses:
+        "200":
+          description: Parse result with imported activity count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FpeImportResult"
+        "400":
+          description: Parse error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /fpe/projects/{id}/files:
+    get:
+      operationId: listFpeFiles
+      tags: [fpe]
+      summary: List uploaded files for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of uploaded files
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FpeUploadedFile"
+
+  /fpe/projects/{id}/activities:
+    get:
+      operationId: listFpeActivities
+      tags: [fpe]
+      summary: List parsed activities for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: subproject
+          in: query
+          schema:
+            type: string
+        - name: criticalOnly
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FpeActivity"
+
+  /fpe/projects/{id}/activities/{actId}:
+    patch:
+      operationId: updateFpeActivity
+      tags: [fpe]
+      summary: Update PERT estimates and risk metadata on an activity
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: actId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FpeActivityUpdate"
+      responses:
+        "200":
+          description: Updated activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FpeActivity"
+
+  /fpe/projects/{id}/variance:
+    get:
+      operationId: getFpeVariance
+      tags: [fpe]
+      summary: Computed SV/SPI/CV/CPI variance metrics by subproject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Variance metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FpeVarianceReport"
+
+  /fpe/projects/{id}/interrelations:
+    get:
+      operationId: getFpeInterrelations
+      tags: [fpe]
+      summary: Subproject dependency and uncertainty propagation graph
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Interrelation graph
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FpeInterrelationGraph"
+
+  /fpe/projects/{id}/simulate:
+    post:
+      operationId: runFpeSimulation
+      tags: [fpe]
+      summary: Run PERT → Monte Carlo probabilistic simulation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FpeSimulationRequest"
+      responses:
+        "200":
+          description: Simulation results with P10/P50/P80/P90 bands
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FpeSimulation"
+
+  /fpe/projects/{id}/simulation:
+    get:
+      operationId: getFpeSimulation
+      tags: [fpe]
+      summary: Get the latest Monte Carlo simulation results for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Latest simulation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FpeSimulation"
+        "404":
+          description: No simulation run yet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /fpe/projects/{id}/tornado:
+    get:
+      operationId: getFpeTornado
+      tags: [fpe]
+      summary: Tornado chart — activities ranked by sensitivity impact on project finish
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tornado chart data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FpeTornado"
+
+  /fpe/projects/{id}/forward-plan:
+    get:
+      operationId: getFpeForwardPlan
+      tags: [fpe]
+      summary: Probabilistic forward plan with P10/P50/P80/P90 milestone dates
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Forward plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FpeForwardPlan"
+
+  /fpe/projects/{id}/export:
+    post:
+      operationId: exportFpeProject
+      tags: [fpe]
+      summary: Export project as P6 XER, P6 XML, Cobra CSV, Cobra XML, or Excel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FpeExportRequest"
+      responses:
+        "200":
+          description: Export file as binary download
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Invalid export format
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
 
 components:
   schemas:
@@ -3222,3 +3585,581 @@ components:
         - confidence
         - regulatoryReferences
         - recommendations
+
+    # ── Forward Plan Engine Schemas ───────────────────────────────────────────
+    FpeProject:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        dataDate:
+          type: ["string", "null"]
+          description: Project data date (baseline cutoff) ISO date string
+        status:
+          type: string
+          enum: [active, completed, archived]
+        totalActivities:
+          type: integer
+        subprojects:
+          type: array
+          items:
+            type: string
+        hasSimulation:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, name, status, totalActivities, subprojects, hasSimulation, createdAt, updatedAt]
+
+    FpeProjectInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        dataDate:
+          type: string
+      required: [name]
+
+    FpeUploadedFile:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        filename:
+          type: string
+        fileType:
+          type: string
+          enum: [xer, p6xml, csv_schedule, csv_cost, excel, json, wbs]
+        parseStatus:
+          type: string
+          enum: [pending, success, failed]
+        activitiesImported:
+          type: ["integer", "null"]
+        parseError:
+          type: ["string", "null"]
+        parsedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, projectId, filename, fileType, parseStatus, createdAt]
+
+    FpeImportResult:
+      type: object
+      properties:
+        fileId:
+          type: integer
+        activitiesImported:
+          type: integer
+        subprojectsFound:
+          type: array
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            type: string
+        parseTimeMs:
+          type: integer
+      required: [fileId, activitiesImported, subprojectsFound, warnings, parseTimeMs]
+
+    FpeActivity:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        activityId:
+          type: string
+          description: Original activity ID from P6/schedule
+        wbsCode:
+          type: ["string", "null"]
+        activityName:
+          type: string
+        subproject:
+          type: ["string", "null"]
+        plannedStart:
+          type: ["string", "null"]
+        plannedFinish:
+          type: ["string", "null"]
+        actualStart:
+          type: ["string", "null"]
+        actualFinish:
+          type: ["string", "null"]
+        originalDuration:
+          type: ["number", "null"]
+          description: Original planned duration in days
+        remainingDuration:
+          type: ["number", "null"]
+        percentComplete:
+          type: ["number", "null"]
+        budgetedCost:
+          type: ["number", "null"]
+        earnedValue:
+          type: ["number", "null"]
+        actualCost:
+          type: ["number", "null"]
+        optimisticDuration:
+          type: ["number", "null"]
+          description: PERT optimistic duration (O) in days
+        mostLikelyDuration:
+          type: ["number", "null"]
+          description: PERT most-likely duration (M) in days
+        pessimisticDuration:
+          type: ["number", "null"]
+          description: PERT pessimistic duration (P) in days
+        riskLevel:
+          type: ["string", "null"]
+          enum: [low, medium, high, critical, null]
+        predecessors:
+          type: array
+          items:
+            type: string
+        successors:
+          type: array
+          items:
+            type: string
+        totalFloat:
+          type: ["number", "null"]
+          description: Total float in days (negative = behind critical path)
+        isCritical:
+          type: boolean
+      required: [id, projectId, activityId, activityName, isCritical, predecessors, successors]
+
+    FpeActivityUpdate:
+      type: object
+      properties:
+        optimisticDuration:
+          type: number
+        mostLikelyDuration:
+          type: number
+        pessimisticDuration:
+          type: number
+        riskLevel:
+          type: string
+          enum: [low, medium, high, critical]
+        budgetedCost:
+          type: number
+        earnedValue:
+          type: number
+        actualCost:
+          type: number
+
+    FpeVarianceReport:
+      type: object
+      properties:
+        projectId:
+          type: integer
+        dataDate:
+          type: ["string", "null"]
+        overallSv:
+          type: number
+          description: Schedule Variance (EV - PV) in days
+        overallSpi:
+          type: number
+          description: Schedule Performance Index (EV / PV)
+        overallCv:
+          type: number
+          description: Cost Variance (EV - AC)
+        overallCpi:
+          type: number
+          description: Cost Performance Index (EV / AC)
+        overallBac:
+          type: number
+          description: Budget At Completion
+        overallEac:
+          type: number
+          description: Estimate At Completion (BAC / CPI)
+        overallEtc:
+          type: number
+          description: Estimate To Completion (EAC - AC)
+        bySubproject:
+          type: array
+          items:
+            $ref: "#/components/schemas/FpeSubprojectVariance"
+        svTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/FpeTrendPoint"
+        cpiTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/FpeTrendPoint"
+      required: [projectId, overallSv, overallSpi, overallCv, overallCpi, overallBac, overallEac, overallEtc, bySubproject, svTrend, cpiTrend]
+
+    FpeSubprojectVariance:
+      type: object
+      properties:
+        subproject:
+          type: string
+        activityCount:
+          type: integer
+        sv:
+          type: number
+        spi:
+          type: number
+        cv:
+          type: number
+        cpi:
+          type: number
+        bac:
+          type: number
+        eac:
+          type: number
+        percentComplete:
+          type: number
+        criticalCount:
+          type: integer
+        healthStatus:
+          type: string
+          enum: [green, yellow, red]
+      required: [subproject, activityCount, sv, spi, cv, cpi, bac, eac, percentComplete, criticalCount, healthStatus]
+
+    FpeTrendPoint:
+      type: object
+      properties:
+        period:
+          type: string
+        value:
+          type: number
+      required: [period, value]
+
+    FpeInterrelationGraph:
+      type: object
+      properties:
+        projectId:
+          type: integer
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/FpeInterrelationNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/FpeInterrelationEdge"
+        criticalPath:
+          type: array
+          items:
+            type: string
+          description: Activity IDs on the critical path
+        longestPath:
+          type: number
+          description: Total critical path duration in days
+        floatDistribution:
+          type: object
+          properties:
+            negative:
+              type: integer
+            zero:
+              type: integer
+            low:
+              type: integer
+            medium:
+              type: integer
+            high:
+              type: integer
+          required: [negative, zero, low, medium, high]
+      required: [projectId, nodes, edges, criticalPath, longestPath, floatDistribution]
+
+    FpeInterrelationNode:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        subproject:
+          type: ["string", "null"]
+        isCritical:
+          type: boolean
+        totalFloat:
+          type: ["number", "null"]
+        uncertaintyScore:
+          type: number
+          description: 0-1 score derived from PERT spread (P-O)/M
+        riskLevel:
+          type: ["string", "null"]
+      required: [id, label, isCritical, uncertaintyScore]
+
+    FpeInterrelationEdge:
+      type: object
+      properties:
+        from:
+          type: string
+        to:
+          type: string
+        lag:
+          type: number
+          description: Lag/lead in days (negative = lead)
+        relationshipType:
+          type: string
+          enum: [FS, SS, FF, SF]
+        isCritical:
+          type: boolean
+      required: [from, to, lag, relationshipType, isCritical]
+
+    FpeSimulationRequest:
+      type: object
+      properties:
+        runCount:
+          type: integer
+          description: Number of Monte Carlo iterations (default 10000)
+          default: 10000
+        distributionType:
+          type: string
+          enum: [pert_beta, triangular]
+          default: pert_beta
+          description: PERT Beta (weighted mean) or Triangular distribution
+        correlationFactor:
+          type: number
+          description: Cross-activity correlation coefficient 0-1 (default 0.3)
+          default: 0.3
+      required: []
+
+    FpeSimulation:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        runCount:
+          type: integer
+        distributionType:
+          type: string
+        p10FinishDate:
+          type: ["string", "null"]
+        p50FinishDate:
+          type: ["string", "null"]
+        p80FinishDate:
+          type: ["string", "null"]
+        p90FinishDate:
+          type: ["string", "null"]
+        p10TotalCost:
+          type: ["number", "null"]
+        p50TotalCost:
+          type: ["number", "null"]
+        p80TotalCost:
+          type: ["number", "null"]
+        p90TotalCost:
+          type: ["number", "null"]
+        meanDurationDays:
+          type: ["number", "null"]
+        stdDevDays:
+          type: ["number", "null"]
+        completionDistribution:
+          type: array
+          description: Histogram bins for finish date distribution
+          items:
+            $ref: "#/components/schemas/FpeHistogramBin"
+        costDistribution:
+          type: array
+          description: Histogram bins for total cost distribution
+          items:
+            $ref: "#/components/schemas/FpeHistogramBin"
+        sCurveData:
+          type: array
+          description: Cumulative probability S-curve data points
+          items:
+            $ref: "#/components/schemas/FpesCurvePoint"
+        runDurationMs:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, projectId, runCount, distributionType, completionDistribution, costDistribution, sCurveData, createdAt]
+
+    FpeHistogramBin:
+      type: object
+      properties:
+        label:
+          type: string
+        count:
+          type: integer
+        cumulative:
+          type: number
+          description: Cumulative probability 0-1
+      required: [label, count, cumulative]
+
+    FpesCurvePoint:
+      type: object
+      properties:
+        date:
+          type: string
+        p10:
+          type: number
+        p50:
+          type: number
+        p80:
+          type: number
+        p90:
+          type: number
+      required: [date, p10, p50, p80, p90]
+
+    FpeTornado:
+      type: object
+      properties:
+        projectId:
+          type: integer
+        baselineDurationDays:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FpeTornadoItem"
+      required: [projectId, baselineDurationDays, items]
+
+    FpeTornadoItem:
+      type: object
+      properties:
+        activityId:
+          type: string
+        activityName:
+          type: string
+        subproject:
+          type: ["string", "null"]
+        lowImpactDays:
+          type: number
+          description: Project duration shift when this activity uses optimistic estimate
+        highImpactDays:
+          type: number
+          description: Project duration shift when this activity uses pessimistic estimate
+        swingDays:
+          type: number
+          description: Total swing (highImpact - lowImpact)
+        sensitivityRank:
+          type: integer
+      required: [activityId, activityName, lowImpactDays, highImpactDays, swingDays, sensitivityRank]
+
+    FpeForwardPlan:
+      type: object
+      properties:
+        projectId:
+          type: integer
+        dataDate:
+          type: ["string", "null"]
+        milestones:
+          type: array
+          items:
+            $ref: "#/components/schemas/FpeMilestone"
+        ganttBands:
+          type: array
+          description: Subproject-level confidence bands for Gantt display
+          items:
+            $ref: "#/components/schemas/FpeGanttBand"
+        recommendedFinishDate:
+          type: ["string", "null"]
+          description: Recommended P80 finish date for contract planning
+        confidenceStatement:
+          type: string
+          description: Plain-language confidence summary for reports
+      required: [projectId, milestones, ganttBands, confidenceStatement]
+
+    FpeMilestone:
+      type: object
+      properties:
+        activityId:
+          type: string
+        name:
+          type: string
+        subproject:
+          type: ["string", "null"]
+        baselineDate:
+          type: ["string", "null"]
+        p10Date:
+          type: ["string", "null"]
+        p50Date:
+          type: ["string", "null"]
+        p80Date:
+          type: ["string", "null"]
+        p90Date:
+          type: ["string", "null"]
+        floatDays:
+          type: ["number", "null"]
+        isCritical:
+          type: boolean
+        riskLevel:
+          type: ["string", "null"]
+      required: [activityId, name, isCritical]
+
+    FpeGanttBand:
+      type: object
+      properties:
+        subproject:
+          type: string
+        p10Start:
+          type: ["string", "null"]
+        p50Start:
+          type: ["string", "null"]
+        p80Start:
+          type: ["string", "null"]
+        p10Finish:
+          type: ["string", "null"]
+        p50Finish:
+          type: ["string", "null"]
+        p80Finish:
+          type: ["string", "null"]
+        activityCount:
+          type: integer
+        healthStatus:
+          type: string
+          enum: [green, yellow, red]
+      required: [subproject, activityCount, healthStatus]
+
+    FpeExportRequest:
+      type: object
+      properties:
+        format:
+          type: string
+          enum: [xer, p6xml, cobra_csv, cobra_xml, excel]
+        includeSimulationResults:
+          type: boolean
+          default: true
+        confidenceLevel:
+          type: string
+          enum: [p10, p50, p80, p90]
+          default: p80
+          description: Which percentile to use as the "planned" date in the export
+        projectTitle:
+          type: string
+      required: [format]
+
+    FpeDashboard:
+      type: object
+      properties:
+        totalProjects:
+          type: integer
+        activeProjects:
+          type: integer
+        totalActivities:
+          type: integer
+        projectsWithSimulation:
+          type: integer
+        portfolioHealthSummary:
+          type: object
+          properties:
+            green:
+              type: integer
+            yellow:
+              type: integer
+            red:
+              type: integer
+          required: [green, yellow, red]
+        recentProjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/FpeProject"
+        avgSpi:
+          type: ["number", "null"]
+        avgCpi:
+          type: ["number", "null"]
+      required: [totalProjects, activeProjects, totalActivities, projectsWithSimulation, portfolioHealthSummary, recentProjects]

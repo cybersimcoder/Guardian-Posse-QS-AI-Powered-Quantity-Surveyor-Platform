@@ -1,0 +1,52 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Toaster } from '@/components/ui/toaster';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import NotFound from '@/pages/not-found';
+import { Route, Switch, Router as WouterRouter } from 'wouter';
+import { FpeShell } from '@/components/fpe/shell';
+
+import Dashboard from '@/pages/dashboard';
+import ProjectsList from '@/pages/projects-list';
+import ProjectOverview from '@/pages/project-overview';
+import ActivityRegister from '@/pages/activity-register';
+import VarianceAnalysis from '@/pages/variance-analysis';
+import Interrelations from '@/pages/interrelations';
+import Simulation from '@/pages/simulation';
+import ForwardPlan from '@/pages/forward-plan';
+import ExportCenter from '@/pages/export-center';
+
+const queryClient = new QueryClient();
+
+function Router() {
+  return (
+    <FpeShell>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/projects" component={ProjectsList} />
+        <Route path="/projects/:id" component={ProjectOverview} />
+        <Route path="/projects/:id/activities" component={ActivityRegister} />
+        <Route path="/projects/:id/variance" component={VarianceAnalysis} />
+        <Route path="/projects/:id/interrelations" component={Interrelations} />
+        <Route path="/projects/:id/simulation" component={Simulation} />
+        <Route path="/projects/:id/forward-plan" component={ForwardPlan} />
+        <Route path="/projects/:id/export" component={ExportCenter} />
+        <Route component={NotFound} />
+      </Switch>
+    </FpeShell>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+          <Router />
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

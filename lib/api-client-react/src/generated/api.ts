@@ -57,12 +57,28 @@ import type {
   CrmDealUpdate,
   CrmPipelineStage,
   ErrorEnvelope,
+  FpeActivity,
+  FpeActivityUpdate,
+  FpeDashboard,
+  FpeExportRequest,
+  FpeForwardPlan,
+  FpeImportResult,
+  FpeInterrelationGraph,
+  FpeProject,
+  FpeProjectInput,
+  FpeSimulation,
+  FpeSimulationRequest,
+  FpeTornado,
+  FpeUploadedFile,
+  FpeVarianceReport,
   GetCrmAuditTrailParams,
   HealthStatus,
+  ImportFpeFileBody,
   ListCnAuditParams,
   ListCrmActivitiesParams,
   ListCrmContactsParams,
   ListCrmDealsParams,
+  ListFpeActivitiesParams,
   ListMeasurementsParams,
   ListPhotosParams,
   MarssimSurvey,
@@ -5998,3 +6014,1398 @@ export function useListCnAudit<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Portfolio-level summary across all FPE projects
+ */
+export const getGetFpeDashboardUrl = () => {
+  return `/api/fpe/dashboard`;
+};
+
+export const getFpeDashboard = async (
+  options?: RequestInit,
+): Promise<FpeDashboard> => {
+  return customFetch<FpeDashboard>(getGetFpeDashboardUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFpeDashboardQueryKey = () => {
+  return [`/api/fpe/dashboard`] as const;
+};
+
+export const getGetFpeDashboardQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFpeDashboard>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFpeDashboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFpeDashboardQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getFpeDashboard>>> = ({
+    signal,
+  }) => getFpeDashboard({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFpeDashboard>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFpeDashboardQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFpeDashboard>>
+>;
+export type GetFpeDashboardQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Portfolio-level summary across all FPE projects
+ */
+
+export function useGetFpeDashboard<
+  TData = Awaited<ReturnType<typeof getFpeDashboard>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFpeDashboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFpeDashboardQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List all Forward Plan Engine projects
+ */
+export const getListFpeProjectsUrl = () => {
+  return `/api/fpe/projects`;
+};
+
+export const listFpeProjects = async (
+  options?: RequestInit,
+): Promise<FpeProject[]> => {
+  return customFetch<FpeProject[]>(getListFpeProjectsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListFpeProjectsQueryKey = () => {
+  return [`/api/fpe/projects`] as const;
+};
+
+export const getListFpeProjectsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFpeProjects>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listFpeProjects>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListFpeProjectsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listFpeProjects>>> = ({
+    signal,
+  }) => listFpeProjects({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listFpeProjects>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListFpeProjectsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listFpeProjects>>
+>;
+export type ListFpeProjectsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all Forward Plan Engine projects
+ */
+
+export function useListFpeProjects<
+  TData = Awaited<ReturnType<typeof listFpeProjects>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listFpeProjects>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListFpeProjectsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new FPE project
+ */
+export const getCreateFpeProjectUrl = () => {
+  return `/api/fpe/projects`;
+};
+
+export const createFpeProject = async (
+  fpeProjectInput: FpeProjectInput,
+  options?: RequestInit,
+): Promise<FpeProject> => {
+  return customFetch<FpeProject>(getCreateFpeProjectUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(fpeProjectInput),
+  });
+};
+
+export const getCreateFpeProjectMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFpeProject>>,
+    TError,
+    { data: BodyType<FpeProjectInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createFpeProject>>,
+  TError,
+  { data: BodyType<FpeProjectInput> },
+  TContext
+> => {
+  const mutationKey = ["createFpeProject"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createFpeProject>>,
+    { data: BodyType<FpeProjectInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createFpeProject(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateFpeProjectMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createFpeProject>>
+>;
+export type CreateFpeProjectMutationBody = BodyType<FpeProjectInput>;
+export type CreateFpeProjectMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a new FPE project
+ */
+export const useCreateFpeProject = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFpeProject>>,
+    TError,
+    { data: BodyType<FpeProjectInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createFpeProject>>,
+  TError,
+  { data: BodyType<FpeProjectInput> },
+  TContext
+> => {
+  return useMutation(getCreateFpeProjectMutationOptions(options));
+};
+
+/**
+ * @summary Get a project by ID
+ */
+export const getGetFpeProjectUrl = (id: number) => {
+  return `/api/fpe/projects/${id}`;
+};
+
+export const getFpeProject = async (
+  id: number,
+  options?: RequestInit,
+): Promise<FpeProject> => {
+  return customFetch<FpeProject>(getGetFpeProjectUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFpeProjectQueryKey = (id: number) => {
+  return [`/api/fpe/projects/${id}`] as const;
+};
+
+export const getGetFpeProjectQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFpeProject>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFpeProject>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFpeProjectQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getFpeProject>>> = ({
+    signal,
+  }) => getFpeProject(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFpeProject>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFpeProjectQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFpeProject>>
+>;
+export type GetFpeProjectQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Get a project by ID
+ */
+
+export function useGetFpeProject<
+  TData = Awaited<ReturnType<typeof getFpeProject>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFpeProject>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFpeProjectQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Delete a project and all its data
+ */
+export const getDeleteFpeProjectUrl = (id: number) => {
+  return `/api/fpe/projects/${id}`;
+};
+
+export const deleteFpeProject = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteFpeProjectUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteFpeProjectMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteFpeProject>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteFpeProject>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteFpeProject"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteFpeProject>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteFpeProject(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteFpeProjectMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteFpeProject>>
+>;
+
+export type DeleteFpeProjectMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a project and all its data
+ */
+export const useDeleteFpeProject = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteFpeProject>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteFpeProject>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteFpeProjectMutationOptions(options));
+};
+
+/**
+ * @summary Upload and parse a schedule or cost file (XER, CSV, Excel, JSON)
+ */
+export const getImportFpeFileUrl = (id: number) => {
+  return `/api/fpe/projects/${id}/import`;
+};
+
+export const importFpeFile = async (
+  id: number,
+  importFpeFileBody: ImportFpeFileBody,
+  options?: RequestInit,
+): Promise<FpeImportResult> => {
+  const formData = new FormData();
+  formData.append(`file`, importFpeFileBody.file);
+  formData.append(`fileType`, importFpeFileBody.fileType);
+
+  return customFetch<FpeImportResult>(getImportFpeFileUrl(id), {
+    ...options,
+    method: "POST",
+    body: formData,
+  });
+};
+
+export const getImportFpeFileMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof importFpeFile>>,
+    TError,
+    { id: number; data: BodyType<ImportFpeFileBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof importFpeFile>>,
+  TError,
+  { id: number; data: BodyType<ImportFpeFileBody> },
+  TContext
+> => {
+  const mutationKey = ["importFpeFile"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof importFpeFile>>,
+    { id: number; data: BodyType<ImportFpeFileBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return importFpeFile(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ImportFpeFileMutationResult = NonNullable<
+  Awaited<ReturnType<typeof importFpeFile>>
+>;
+export type ImportFpeFileMutationBody = BodyType<ImportFpeFileBody>;
+export type ImportFpeFileMutationError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Upload and parse a schedule or cost file (XER, CSV, Excel, JSON)
+ */
+export const useImportFpeFile = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof importFpeFile>>,
+    TError,
+    { id: number; data: BodyType<ImportFpeFileBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof importFpeFile>>,
+  TError,
+  { id: number; data: BodyType<ImportFpeFileBody> },
+  TContext
+> => {
+  return useMutation(getImportFpeFileMutationOptions(options));
+};
+
+/**
+ * @summary List uploaded files for a project
+ */
+export const getListFpeFilesUrl = (id: number) => {
+  return `/api/fpe/projects/${id}/files`;
+};
+
+export const listFpeFiles = async (
+  id: number,
+  options?: RequestInit,
+): Promise<FpeUploadedFile[]> => {
+  return customFetch<FpeUploadedFile[]>(getListFpeFilesUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListFpeFilesQueryKey = (id: number) => {
+  return [`/api/fpe/projects/${id}/files`] as const;
+};
+
+export const getListFpeFilesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFpeFiles>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listFpeFiles>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListFpeFilesQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listFpeFiles>>> = ({
+    signal,
+  }) => listFpeFiles(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listFpeFiles>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListFpeFilesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listFpeFiles>>
+>;
+export type ListFpeFilesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List uploaded files for a project
+ */
+
+export function useListFpeFiles<
+  TData = Awaited<ReturnType<typeof listFpeFiles>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listFpeFiles>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListFpeFilesQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List parsed activities for a project
+ */
+export const getListFpeActivitiesUrl = (
+  id: number,
+  params?: ListFpeActivitiesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/fpe/projects/${id}/activities?${stringifiedParams}`
+    : `/api/fpe/projects/${id}/activities`;
+};
+
+export const listFpeActivities = async (
+  id: number,
+  params?: ListFpeActivitiesParams,
+  options?: RequestInit,
+): Promise<FpeActivity[]> => {
+  return customFetch<FpeActivity[]>(getListFpeActivitiesUrl(id, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListFpeActivitiesQueryKey = (
+  id: number,
+  params?: ListFpeActivitiesParams,
+) => {
+  return [
+    `/api/fpe/projects/${id}/activities`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListFpeActivitiesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFpeActivities>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: ListFpeActivitiesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listFpeActivities>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListFpeActivitiesQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listFpeActivities>>
+  > = ({ signal }) =>
+    listFpeActivities(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listFpeActivities>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListFpeActivitiesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listFpeActivities>>
+>;
+export type ListFpeActivitiesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List parsed activities for a project
+ */
+
+export function useListFpeActivities<
+  TData = Awaited<ReturnType<typeof listFpeActivities>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: ListFpeActivitiesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listFpeActivities>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListFpeActivitiesQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update PERT estimates and risk metadata on an activity
+ */
+export const getUpdateFpeActivityUrl = (id: number, actId: number) => {
+  return `/api/fpe/projects/${id}/activities/${actId}`;
+};
+
+export const updateFpeActivity = async (
+  id: number,
+  actId: number,
+  fpeActivityUpdate: FpeActivityUpdate,
+  options?: RequestInit,
+): Promise<FpeActivity> => {
+  return customFetch<FpeActivity>(getUpdateFpeActivityUrl(id, actId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(fpeActivityUpdate),
+  });
+};
+
+export const getUpdateFpeActivityMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFpeActivity>>,
+    TError,
+    { id: number; actId: number; data: BodyType<FpeActivityUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateFpeActivity>>,
+  TError,
+  { id: number; actId: number; data: BodyType<FpeActivityUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateFpeActivity"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateFpeActivity>>,
+    { id: number; actId: number; data: BodyType<FpeActivityUpdate> }
+  > = (props) => {
+    const { id, actId, data } = props ?? {};
+
+    return updateFpeActivity(id, actId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateFpeActivityMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateFpeActivity>>
+>;
+export type UpdateFpeActivityMutationBody = BodyType<FpeActivityUpdate>;
+export type UpdateFpeActivityMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update PERT estimates and risk metadata on an activity
+ */
+export const useUpdateFpeActivity = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFpeActivity>>,
+    TError,
+    { id: number; actId: number; data: BodyType<FpeActivityUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateFpeActivity>>,
+  TError,
+  { id: number; actId: number; data: BodyType<FpeActivityUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateFpeActivityMutationOptions(options));
+};
+
+/**
+ * @summary Computed SV/SPI/CV/CPI variance metrics by subproject
+ */
+export const getGetFpeVarianceUrl = (id: number) => {
+  return `/api/fpe/projects/${id}/variance`;
+};
+
+export const getFpeVariance = async (
+  id: number,
+  options?: RequestInit,
+): Promise<FpeVarianceReport> => {
+  return customFetch<FpeVarianceReport>(getGetFpeVarianceUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFpeVarianceQueryKey = (id: number) => {
+  return [`/api/fpe/projects/${id}/variance`] as const;
+};
+
+export const getGetFpeVarianceQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFpeVariance>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFpeVariance>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFpeVarianceQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getFpeVariance>>> = ({
+    signal,
+  }) => getFpeVariance(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFpeVariance>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFpeVarianceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFpeVariance>>
+>;
+export type GetFpeVarianceQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Computed SV/SPI/CV/CPI variance metrics by subproject
+ */
+
+export function useGetFpeVariance<
+  TData = Awaited<ReturnType<typeof getFpeVariance>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFpeVariance>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFpeVarianceQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Subproject dependency and uncertainty propagation graph
+ */
+export const getGetFpeInterrelationsUrl = (id: number) => {
+  return `/api/fpe/projects/${id}/interrelations`;
+};
+
+export const getFpeInterrelations = async (
+  id: number,
+  options?: RequestInit,
+): Promise<FpeInterrelationGraph> => {
+  return customFetch<FpeInterrelationGraph>(getGetFpeInterrelationsUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFpeInterrelationsQueryKey = (id: number) => {
+  return [`/api/fpe/projects/${id}/interrelations`] as const;
+};
+
+export const getGetFpeInterrelationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFpeInterrelations>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFpeInterrelations>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetFpeInterrelationsQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFpeInterrelations>>
+  > = ({ signal }) => getFpeInterrelations(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFpeInterrelations>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFpeInterrelationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFpeInterrelations>>
+>;
+export type GetFpeInterrelationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Subproject dependency and uncertainty propagation graph
+ */
+
+export function useGetFpeInterrelations<
+  TData = Awaited<ReturnType<typeof getFpeInterrelations>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFpeInterrelations>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFpeInterrelationsQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Run PERT → Monte Carlo probabilistic simulation
+ */
+export const getRunFpeSimulationUrl = (id: number) => {
+  return `/api/fpe/projects/${id}/simulate`;
+};
+
+export const runFpeSimulation = async (
+  id: number,
+  fpeSimulationRequest: FpeSimulationRequest,
+  options?: RequestInit,
+): Promise<FpeSimulation> => {
+  return customFetch<FpeSimulation>(getRunFpeSimulationUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(fpeSimulationRequest),
+  });
+};
+
+export const getRunFpeSimulationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof runFpeSimulation>>,
+    TError,
+    { id: number; data: BodyType<FpeSimulationRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof runFpeSimulation>>,
+  TError,
+  { id: number; data: BodyType<FpeSimulationRequest> },
+  TContext
+> => {
+  const mutationKey = ["runFpeSimulation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof runFpeSimulation>>,
+    { id: number; data: BodyType<FpeSimulationRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return runFpeSimulation(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RunFpeSimulationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof runFpeSimulation>>
+>;
+export type RunFpeSimulationMutationBody = BodyType<FpeSimulationRequest>;
+export type RunFpeSimulationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Run PERT → Monte Carlo probabilistic simulation
+ */
+export const useRunFpeSimulation = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof runFpeSimulation>>,
+    TError,
+    { id: number; data: BodyType<FpeSimulationRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof runFpeSimulation>>,
+  TError,
+  { id: number; data: BodyType<FpeSimulationRequest> },
+  TContext
+> => {
+  return useMutation(getRunFpeSimulationMutationOptions(options));
+};
+
+/**
+ * @summary Get the latest Monte Carlo simulation results for a project
+ */
+export const getGetFpeSimulationUrl = (id: number) => {
+  return `/api/fpe/projects/${id}/simulation`;
+};
+
+export const getFpeSimulation = async (
+  id: number,
+  options?: RequestInit,
+): Promise<FpeSimulation> => {
+  return customFetch<FpeSimulation>(getGetFpeSimulationUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFpeSimulationQueryKey = (id: number) => {
+  return [`/api/fpe/projects/${id}/simulation`] as const;
+};
+
+export const getGetFpeSimulationQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFpeSimulation>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFpeSimulation>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFpeSimulationQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFpeSimulation>>
+  > = ({ signal }) => getFpeSimulation(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFpeSimulation>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFpeSimulationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFpeSimulation>>
+>;
+export type GetFpeSimulationQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Get the latest Monte Carlo simulation results for a project
+ */
+
+export function useGetFpeSimulation<
+  TData = Awaited<ReturnType<typeof getFpeSimulation>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFpeSimulation>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFpeSimulationQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Tornado chart — activities ranked by sensitivity impact on project finish
+ */
+export const getGetFpeTornadoUrl = (id: number) => {
+  return `/api/fpe/projects/${id}/tornado`;
+};
+
+export const getFpeTornado = async (
+  id: number,
+  options?: RequestInit,
+): Promise<FpeTornado> => {
+  return customFetch<FpeTornado>(getGetFpeTornadoUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFpeTornadoQueryKey = (id: number) => {
+  return [`/api/fpe/projects/${id}/tornado`] as const;
+};
+
+export const getGetFpeTornadoQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFpeTornado>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFpeTornado>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFpeTornadoQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getFpeTornado>>> = ({
+    signal,
+  }) => getFpeTornado(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFpeTornado>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFpeTornadoQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFpeTornado>>
+>;
+export type GetFpeTornadoQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Tornado chart — activities ranked by sensitivity impact on project finish
+ */
+
+export function useGetFpeTornado<
+  TData = Awaited<ReturnType<typeof getFpeTornado>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFpeTornado>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFpeTornadoQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Probabilistic forward plan with P10/P50/P80/P90 milestone dates
+ */
+export const getGetFpeForwardPlanUrl = (id: number) => {
+  return `/api/fpe/projects/${id}/forward-plan`;
+};
+
+export const getFpeForwardPlan = async (
+  id: number,
+  options?: RequestInit,
+): Promise<FpeForwardPlan> => {
+  return customFetch<FpeForwardPlan>(getGetFpeForwardPlanUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFpeForwardPlanQueryKey = (id: number) => {
+  return [`/api/fpe/projects/${id}/forward-plan`] as const;
+};
+
+export const getGetFpeForwardPlanQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFpeForwardPlan>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFpeForwardPlan>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFpeForwardPlanQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFpeForwardPlan>>
+  > = ({ signal }) => getFpeForwardPlan(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFpeForwardPlan>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFpeForwardPlanQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFpeForwardPlan>>
+>;
+export type GetFpeForwardPlanQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Probabilistic forward plan with P10/P50/P80/P90 milestone dates
+ */
+
+export function useGetFpeForwardPlan<
+  TData = Awaited<ReturnType<typeof getFpeForwardPlan>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFpeForwardPlan>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFpeForwardPlanQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Export project as P6 XER, P6 XML, Cobra CSV, Cobra XML, or Excel
+ */
+export const getExportFpeProjectUrl = (id: number) => {
+  return `/api/fpe/projects/${id}/export`;
+};
+
+export const exportFpeProject = async (
+  id: number,
+  fpeExportRequest: FpeExportRequest,
+  options?: RequestInit,
+): Promise<Blob> => {
+  return customFetch<Blob>(getExportFpeProjectUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(fpeExportRequest),
+  });
+};
+
+export const getExportFpeProjectMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof exportFpeProject>>,
+    TError,
+    { id: number; data: BodyType<FpeExportRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof exportFpeProject>>,
+  TError,
+  { id: number; data: BodyType<FpeExportRequest> },
+  TContext
+> => {
+  const mutationKey = ["exportFpeProject"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof exportFpeProject>>,
+    { id: number; data: BodyType<FpeExportRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return exportFpeProject(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ExportFpeProjectMutationResult = NonNullable<
+  Awaited<ReturnType<typeof exportFpeProject>>
+>;
+export type ExportFpeProjectMutationBody = BodyType<FpeExportRequest>;
+export type ExportFpeProjectMutationError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Export project as P6 XER, P6 XML, Cobra CSV, Cobra XML, or Excel
+ */
+export const useExportFpeProject = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof exportFpeProject>>,
+    TError,
+    { id: number; data: BodyType<FpeExportRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof exportFpeProject>>,
+  TError,
+  { id: number; data: BodyType<FpeExportRequest> },
+  TContext
+> => {
+  return useMutation(getExportFpeProjectMutationOptions(options));
+};

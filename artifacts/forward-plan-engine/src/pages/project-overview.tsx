@@ -1,0 +1,141 @@
+import { Link, useParams } from 'wouter';
+import { useGetFpeProject } from '@/lib/api';
+import { PageHeader } from '@/components/fpe/shell';
+import { MetricTile, SectionLabel } from '@/components/fpe/metric-tile';
+import { CardGridSkeleton, FpeErrorState } from '@/components/fpe/states';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  ListChecks, TrendingUp, Network, Dices, CalendarClock, FileOutput,
+  FolderKanban, ArrowRight, ChevronRight,
+} from 'lucide-react';
+import { formatDate, formatCurrency, projectStatusLabel } from '@/lib/fpe-format';
+
+const SECTION_LINKS = [
+  { key: 'activities', label: 'Activity Register', desc: 'Browse, filter, and edit PERT three-point estimates.', icon: ListChecks, suffix: '/activities', accent: '191 75% 48%' },
+  { key: 'variance', label: 'Variance Analysis', desc: 'SV/CV/SPI/CPI by subproject — EVM heat-map.', icon: TrendingUp, suffix: '/variance', accent: '265 55% 66%' },
+  { key: 'interrelations', label: 'Interrelation Graph', desc: 'Predecessor/successor network and critical-path topology.', icon: Network, suffix: '/interrelations', accent: '38 95% 56%' },
+  { key: 'simulation', label: 'Monte Carlo Simulation', desc: 'PERT Beta 10 k-run P10/P50/P80/P90 probabilistic finish.', icon: Dices, suffix: '/simulation', accent: '24 90% 58%' },
+  { key: 'forward-plan', label: 'Forward Plan', desc: 'Milestone fan chart and recommended contract date.', icon: CalendarClock, suffix: '/forward-plan', accent: '150 52% 45%' },
+  { key: 'export', label: 'Export Center', desc: 'P6 XER/XML, Cobra CSV/XML, Excel — one-click download.', icon: FileOutput, suffix: '/export', accent: '220 60% 62%' },
+];
+
+export default function ProjectOverview() {
+  const { id } = useParams<{ id: string }>();
+  const projectId = Number(id);
+  const { data, isLoading, isError, refetch } = useGetFpeProject(projectId);
+
+  return (
+    <div className="flex-1 overflow-y-auto pb-16">
+      <PageHeader
+        eyebrow="Project"
+        title={isLoading ? 'Loading…' : (data?.name ?? 'Unknown Project')}
+        description={data?.description ?? undefined}
+        actions={
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="font-mono text-[10px] uppercase">
+              {projectStatusLabel(data?.status)}
+            </Badge>
+            <Link href="/projects">
+              <Button variant="ghost" size="sm">
+                <FolderKanban className="h-4 w-4" />
+                All Projects
+              </Button>
+            </Link>
+          </div>
+        }
+      />
+
+      <div className="space-y-8 px-4 py-6 md:px-8">
+        {isError && <FpeErrorState testId="error-project-overview" onRetry={() => refetch()} />}
+        {isLoading && <CardGridSkeleton count={3} />}
+
+        {!isError && !isLoading && data && (
+          <>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <MetricTile
+                label="Activities"
+                value={data.totalActivities.toLocaleString()}
+                sublabel="in register"
+                icon={ListChecks}
+                accent="191 75% 48%"
+                testId="tile-activity-count"
+              />
+              <MetricTile
+                label="Subprojects"
+                value={String((data.subprojects as string[]).length)}
+                sublabel={(data.subprojects as string[]).slice(0, 1).join(', ') || 'none'}
+                icon={Network}
+                accent="265 55% 66%"
+                testId="tile-subproject-count"
+              />
+              <MetricTile
+                label="Data Date"
+                value={formatDate(data.dataDate)}
+                sublabel="schedule cutoff"
+                icon={CalendarClock}
+                accent="38 95% 56%"
+                testId="tile-data-date"
+              />
+              <MetricTile
+                label="Simulation"
+                value={data.hasSimulation ? 'Run' : 'Pending'}
+                sublabel={data.hasSimulation ? 'P10–P90 available' : 'no simulation yet'}
+                icon={Dices}
+                accent={data.hasSimulation ? '150 52% 45%' : '220 15% 55%'}
+                testId="tile-simulation-status"
+              />
+            </div>
+
+            <div>
+              <SectionLabel className="mb-3">Controls Modules</SectionLabel>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {SECTION_LINKS.map((s) => {
+                  const Icon = s.icon;
+                  return (
+                    <Link key={s.key} href={`/projects/${projectId}${s.suffix}`}>
+                      <div
+                        className="group flex cursor-pointer flex-col gap-3 rounded-lg border border-card-border bg-card p-4 hover-elevate"
+                        data-testid={`card-module-${s.key}`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div
+                            className="flex h-9 w-9 items-center justify-center rounded-md border"
+                            style={{
+                              borderColor: `hsl(${s.accent} / 0.3)`,
+                              backgroundColor: `hsl(${s.accent} / 0.12)`,
+                            }}
+                          >
+                            <Icon className="h-4 w-4" style={{ color: `hsl(${s.accent})` }} />
+                          </div>
+                          <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                        <div>
+                          <div className="font-semibold text-foreground">{s.label}</div>
+                          <div className="mt-0.5 text-xs text-muted-foreground">{s.desc}</div>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            {(data.subprojects as string[]).length > 0 && (
+              <div>
+                <SectionLabel className="mb-3">Subprojects</SectionLabel>
+                <div className="flex flex-wrap gap-2">
+                  {(data.subprojects as string[]).map((sp) => (
+                    <Badge key={sp} variant="secondary" className="font-mono text-xs" data-testid={`badge-subproject-${sp}`}>
+                      {sp}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

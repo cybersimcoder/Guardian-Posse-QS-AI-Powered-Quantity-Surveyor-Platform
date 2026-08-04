@@ -194,6 +194,7 @@ import adminSecretsRouter from "./admin-secrets.js";
 import automationsRouter from "./automations.js";
 import chainEngineRouter from "./chain-engine.js";
 import { crmRouter } from "./crm.js";
+import { fpeRouter } from "./fpe.js";
 import arcRouter from "./arc.js";
 import qgxComputePathRouter from "./qgxComputePath.js";
 import aitRouter from "./ait.js";
@@ -687,6 +688,11 @@ router.use(pqeEnclaveRouter);
 // before re-anchor; GP sync via MARKETING_API_KEY → gpcybersecurity.com
 import complianceRepoRouter from "./compliance-repo.js";
 router.use("/compliance-repo", complianceRepoRouter);
+
+// ── Forward Plan Engine — Project Controls Intelligence ───────────────────────
+// Must be before ClaraNotes (ClaraNotes has a broad auth guard that intercepts
+// all unmatched routes and returns not_found if mounted first).
+router.use(fpeRouter);
 
 // ── Protected routes must be mounted BEFORE ClaraNotes — ClaraNotes has a
 // broad router.use() auth guard that intercepts all requests if mounted first,

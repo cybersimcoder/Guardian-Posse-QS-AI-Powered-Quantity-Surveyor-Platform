@@ -1821,3 +1821,607 @@ export const ListCnAuditResponseItem = zod.object({
   createdAt: zod.string(),
 });
 export const ListCnAuditResponse = zod.array(ListCnAuditResponseItem);
+
+/**
+ * @summary Portfolio-level summary across all FPE projects
+ */
+export const GetFpeDashboardResponse = zod.object({
+  totalProjects: zod.number(),
+  activeProjects: zod.number(),
+  totalActivities: zod.number(),
+  projectsWithSimulation: zod.number(),
+  portfolioHealthSummary: zod.object({
+    green: zod.number(),
+    yellow: zod.number(),
+    red: zod.number(),
+  }),
+  recentProjects: zod.array(
+    zod.object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      dataDate: zod
+        .string()
+        .nullish()
+        .describe("Project data date (baseline cutoff) ISO date string"),
+      status: zod.enum(["active", "completed", "archived"]),
+      totalActivities: zod.number(),
+      subprojects: zod.array(zod.string()),
+      hasSimulation: zod.boolean(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    }),
+  ),
+  avgSpi: zod.number().nullish(),
+  avgCpi: zod.number().nullish(),
+});
+
+/**
+ * @summary List all Forward Plan Engine projects
+ */
+export const ListFpeProjectsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  dataDate: zod
+    .string()
+    .nullish()
+    .describe("Project data date (baseline cutoff) ISO date string"),
+  status: zod.enum(["active", "completed", "archived"]),
+  totalActivities: zod.number(),
+  subprojects: zod.array(zod.string()),
+  hasSimulation: zod.boolean(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const ListFpeProjectsResponse = zod.array(ListFpeProjectsResponseItem);
+
+/**
+ * @summary Create a new FPE project
+ */
+
+export const CreateFpeProjectBody = zod.object({
+  name: zod.string().min(1),
+  description: zod.string().optional(),
+  dataDate: zod.string().optional(),
+});
+
+/**
+ * @summary Get a project by ID
+ */
+export const GetFpeProjectParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetFpeProjectResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  dataDate: zod
+    .string()
+    .nullish()
+    .describe("Project data date (baseline cutoff) ISO date string"),
+  status: zod.enum(["active", "completed", "archived"]),
+  totalActivities: zod.number(),
+  subprojects: zod.array(zod.string()),
+  hasSimulation: zod.boolean(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Delete a project and all its data
+ */
+export const DeleteFpeProjectParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Upload and parse a schedule or cost file (XER, CSV, Excel, JSON)
+ */
+export const ImportFpeFileParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ImportFpeFileBody = zod.object({
+  file: zod.instanceof(File),
+  fileType: zod.enum([
+    "xer",
+    "p6xml",
+    "csv_schedule",
+    "csv_cost",
+    "excel",
+    "json",
+    "wbs",
+  ]),
+});
+
+export const ImportFpeFileResponse = zod.object({
+  fileId: zod.number(),
+  activitiesImported: zod.number(),
+  subprojectsFound: zod.array(zod.string()),
+  warnings: zod.array(zod.string()),
+  parseTimeMs: zod.number(),
+});
+
+/**
+ * @summary List uploaded files for a project
+ */
+export const ListFpeFilesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListFpeFilesResponseItem = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  filename: zod.string(),
+  fileType: zod.enum([
+    "xer",
+    "p6xml",
+    "csv_schedule",
+    "csv_cost",
+    "excel",
+    "json",
+    "wbs",
+  ]),
+  parseStatus: zod.enum(["pending", "success", "failed"]),
+  activitiesImported: zod.number().nullish(),
+  parseError: zod.string().nullish(),
+  parsedAt: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+export const ListFpeFilesResponse = zod.array(ListFpeFilesResponseItem);
+
+/**
+ * @summary List parsed activities for a project
+ */
+export const ListFpeActivitiesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListFpeActivitiesQueryParams = zod.object({
+  subproject: zod.coerce.string().optional(),
+  criticalOnly: zod.coerce.boolean().optional(),
+});
+
+export const ListFpeActivitiesResponseItem = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  activityId: zod.string().describe("Original activity ID from P6\/schedule"),
+  wbsCode: zod.string().nullish(),
+  activityName: zod.string(),
+  subproject: zod.string().nullish(),
+  plannedStart: zod.string().nullish(),
+  plannedFinish: zod.string().nullish(),
+  actualStart: zod.string().nullish(),
+  actualFinish: zod.string().nullish(),
+  originalDuration: zod
+    .number()
+    .nullish()
+    .describe("Original planned duration in days"),
+  remainingDuration: zod.number().nullish(),
+  percentComplete: zod.number().nullish(),
+  budgetedCost: zod.number().nullish(),
+  earnedValue: zod.number().nullish(),
+  actualCost: zod.number().nullish(),
+  optimisticDuration: zod
+    .number()
+    .nullish()
+    .describe("PERT optimistic duration (O) in days"),
+  mostLikelyDuration: zod
+    .number()
+    .nullish()
+    .describe("PERT most-likely duration (M) in days"),
+  pessimisticDuration: zod
+    .number()
+    .nullish()
+    .describe("PERT pessimistic duration (P) in days"),
+  riskLevel: zod
+    .union([
+      zod.literal("low"),
+      zod.literal("medium"),
+      zod.literal("high"),
+      zod.literal("critical"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  predecessors: zod.array(zod.string()),
+  successors: zod.array(zod.string()),
+  totalFloat: zod
+    .number()
+    .nullish()
+    .describe("Total float in days (negative = behind critical path)"),
+  isCritical: zod.boolean(),
+});
+export const ListFpeActivitiesResponse = zod.array(
+  ListFpeActivitiesResponseItem,
+);
+
+/**
+ * @summary Update PERT estimates and risk metadata on an activity
+ */
+export const UpdateFpeActivityParams = zod.object({
+  id: zod.coerce.number(),
+  actId: zod.coerce.number(),
+});
+
+export const UpdateFpeActivityBody = zod.object({
+  optimisticDuration: zod.number().optional(),
+  mostLikelyDuration: zod.number().optional(),
+  pessimisticDuration: zod.number().optional(),
+  riskLevel: zod.enum(["low", "medium", "high", "critical"]).optional(),
+  budgetedCost: zod.number().optional(),
+  earnedValue: zod.number().optional(),
+  actualCost: zod.number().optional(),
+});
+
+export const UpdateFpeActivityResponse = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  activityId: zod.string().describe("Original activity ID from P6\/schedule"),
+  wbsCode: zod.string().nullish(),
+  activityName: zod.string(),
+  subproject: zod.string().nullish(),
+  plannedStart: zod.string().nullish(),
+  plannedFinish: zod.string().nullish(),
+  actualStart: zod.string().nullish(),
+  actualFinish: zod.string().nullish(),
+  originalDuration: zod
+    .number()
+    .nullish()
+    .describe("Original planned duration in days"),
+  remainingDuration: zod.number().nullish(),
+  percentComplete: zod.number().nullish(),
+  budgetedCost: zod.number().nullish(),
+  earnedValue: zod.number().nullish(),
+  actualCost: zod.number().nullish(),
+  optimisticDuration: zod
+    .number()
+    .nullish()
+    .describe("PERT optimistic duration (O) in days"),
+  mostLikelyDuration: zod
+    .number()
+    .nullish()
+    .describe("PERT most-likely duration (M) in days"),
+  pessimisticDuration: zod
+    .number()
+    .nullish()
+    .describe("PERT pessimistic duration (P) in days"),
+  riskLevel: zod
+    .union([
+      zod.literal("low"),
+      zod.literal("medium"),
+      zod.literal("high"),
+      zod.literal("critical"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  predecessors: zod.array(zod.string()),
+  successors: zod.array(zod.string()),
+  totalFloat: zod
+    .number()
+    .nullish()
+    .describe("Total float in days (negative = behind critical path)"),
+  isCritical: zod.boolean(),
+});
+
+/**
+ * @summary Computed SV/SPI/CV/CPI variance metrics by subproject
+ */
+export const GetFpeVarianceParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetFpeVarianceResponse = zod.object({
+  projectId: zod.number(),
+  dataDate: zod.string().nullish(),
+  overallSv: zod.number().describe("Schedule Variance (EV - PV) in days"),
+  overallSpi: zod.number().describe("Schedule Performance Index (EV \/ PV)"),
+  overallCv: zod.number().describe("Cost Variance (EV - AC)"),
+  overallCpi: zod.number().describe("Cost Performance Index (EV \/ AC)"),
+  overallBac: zod.number().describe("Budget At Completion"),
+  overallEac: zod.number().describe("Estimate At Completion (BAC \/ CPI)"),
+  overallEtc: zod.number().describe("Estimate To Completion (EAC - AC)"),
+  bySubproject: zod.array(
+    zod.object({
+      subproject: zod.string(),
+      activityCount: zod.number(),
+      sv: zod.number(),
+      spi: zod.number(),
+      cv: zod.number(),
+      cpi: zod.number(),
+      bac: zod.number(),
+      eac: zod.number(),
+      percentComplete: zod.number(),
+      criticalCount: zod.number(),
+      healthStatus: zod.enum(["green", "yellow", "red"]),
+    }),
+  ),
+  svTrend: zod.array(
+    zod.object({
+      period: zod.string(),
+      value: zod.number(),
+    }),
+  ),
+  cpiTrend: zod.array(
+    zod.object({
+      period: zod.string(),
+      value: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary Subproject dependency and uncertainty propagation graph
+ */
+export const GetFpeInterrelationsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetFpeInterrelationsResponse = zod.object({
+  projectId: zod.number(),
+  nodes: zod.array(
+    zod.object({
+      id: zod.string(),
+      label: zod.string(),
+      subproject: zod.string().nullish(),
+      isCritical: zod.boolean(),
+      totalFloat: zod.number().nullish(),
+      uncertaintyScore: zod
+        .number()
+        .describe("0-1 score derived from PERT spread (P-O)\/M"),
+      riskLevel: zod.string().nullish(),
+    }),
+  ),
+  edges: zod.array(
+    zod.object({
+      from: zod.string(),
+      to: zod.string(),
+      lag: zod.number().describe("Lag\/lead in days (negative = lead)"),
+      relationshipType: zod.enum(["FS", "SS", "FF", "SF"]),
+      isCritical: zod.boolean(),
+    }),
+  ),
+  criticalPath: zod
+    .array(zod.string())
+    .describe("Activity IDs on the critical path"),
+  longestPath: zod.number().describe("Total critical path duration in days"),
+  floatDistribution: zod.object({
+    negative: zod.number(),
+    zero: zod.number(),
+    low: zod.number(),
+    medium: zod.number(),
+    high: zod.number(),
+  }),
+});
+
+/**
+ * @summary Run PERT → Monte Carlo probabilistic simulation
+ */
+export const RunFpeSimulationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const runFpeSimulationBodyRunCountDefault = 10000;
+export const runFpeSimulationBodyDistributionTypeDefault = `pert_beta`;
+export const runFpeSimulationBodyCorrelationFactorDefault = 0.3;
+
+export const RunFpeSimulationBody = zod.object({
+  runCount: zod
+    .number()
+    .default(runFpeSimulationBodyRunCountDefault)
+    .describe("Number of Monte Carlo iterations (default 10000)"),
+  distributionType: zod
+    .enum(["pert_beta", "triangular"])
+    .default(runFpeSimulationBodyDistributionTypeDefault)
+    .describe("PERT Beta (weighted mean) or Triangular distribution"),
+  correlationFactor: zod
+    .number()
+    .default(runFpeSimulationBodyCorrelationFactorDefault)
+    .describe("Cross-activity correlation coefficient 0-1 (default 0.3)"),
+});
+
+export const RunFpeSimulationResponse = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  runCount: zod.number(),
+  distributionType: zod.string(),
+  p10FinishDate: zod.string().nullish(),
+  p50FinishDate: zod.string().nullish(),
+  p80FinishDate: zod.string().nullish(),
+  p90FinishDate: zod.string().nullish(),
+  p10TotalCost: zod.number().nullish(),
+  p50TotalCost: zod.number().nullish(),
+  p80TotalCost: zod.number().nullish(),
+  p90TotalCost: zod.number().nullish(),
+  meanDurationDays: zod.number().nullish(),
+  stdDevDays: zod.number().nullish(),
+  completionDistribution: zod
+    .array(
+      zod.object({
+        label: zod.string(),
+        count: zod.number(),
+        cumulative: zod.number().describe("Cumulative probability 0-1"),
+      }),
+    )
+    .describe("Histogram bins for finish date distribution"),
+  costDistribution: zod
+    .array(
+      zod.object({
+        label: zod.string(),
+        count: zod.number(),
+        cumulative: zod.number().describe("Cumulative probability 0-1"),
+      }),
+    )
+    .describe("Histogram bins for total cost distribution"),
+  sCurveData: zod
+    .array(
+      zod.object({
+        date: zod.string(),
+        p10: zod.number(),
+        p50: zod.number(),
+        p80: zod.number(),
+        p90: zod.number(),
+      }),
+    )
+    .describe("Cumulative probability S-curve data points"),
+  runDurationMs: zod.number().optional(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Get the latest Monte Carlo simulation results for a project
+ */
+export const GetFpeSimulationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetFpeSimulationResponse = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  runCount: zod.number(),
+  distributionType: zod.string(),
+  p10FinishDate: zod.string().nullish(),
+  p50FinishDate: zod.string().nullish(),
+  p80FinishDate: zod.string().nullish(),
+  p90FinishDate: zod.string().nullish(),
+  p10TotalCost: zod.number().nullish(),
+  p50TotalCost: zod.number().nullish(),
+  p80TotalCost: zod.number().nullish(),
+  p90TotalCost: zod.number().nullish(),
+  meanDurationDays: zod.number().nullish(),
+  stdDevDays: zod.number().nullish(),
+  completionDistribution: zod
+    .array(
+      zod.object({
+        label: zod.string(),
+        count: zod.number(),
+        cumulative: zod.number().describe("Cumulative probability 0-1"),
+      }),
+    )
+    .describe("Histogram bins for finish date distribution"),
+  costDistribution: zod
+    .array(
+      zod.object({
+        label: zod.string(),
+        count: zod.number(),
+        cumulative: zod.number().describe("Cumulative probability 0-1"),
+      }),
+    )
+    .describe("Histogram bins for total cost distribution"),
+  sCurveData: zod
+    .array(
+      zod.object({
+        date: zod.string(),
+        p10: zod.number(),
+        p50: zod.number(),
+        p80: zod.number(),
+        p90: zod.number(),
+      }),
+    )
+    .describe("Cumulative probability S-curve data points"),
+  runDurationMs: zod.number().optional(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Tornado chart — activities ranked by sensitivity impact on project finish
+ */
+export const GetFpeTornadoParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetFpeTornadoResponse = zod.object({
+  projectId: zod.number(),
+  baselineDurationDays: zod.number(),
+  items: zod.array(
+    zod.object({
+      activityId: zod.string(),
+      activityName: zod.string(),
+      subproject: zod.string().nullish(),
+      lowImpactDays: zod
+        .number()
+        .describe(
+          "Project duration shift when this activity uses optimistic estimate",
+        ),
+      highImpactDays: zod
+        .number()
+        .describe(
+          "Project duration shift when this activity uses pessimistic estimate",
+        ),
+      swingDays: zod.number().describe("Total swing (highImpact - lowImpact)"),
+      sensitivityRank: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary Probabilistic forward plan with P10/P50/P80/P90 milestone dates
+ */
+export const GetFpeForwardPlanParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetFpeForwardPlanResponse = zod.object({
+  projectId: zod.number(),
+  dataDate: zod.string().nullish(),
+  milestones: zod.array(
+    zod.object({
+      activityId: zod.string(),
+      name: zod.string(),
+      subproject: zod.string().nullish(),
+      baselineDate: zod.string().nullish(),
+      p10Date: zod.string().nullish(),
+      p50Date: zod.string().nullish(),
+      p80Date: zod.string().nullish(),
+      p90Date: zod.string().nullish(),
+      floatDays: zod.number().nullish(),
+      isCritical: zod.boolean(),
+      riskLevel: zod.string().nullish(),
+    }),
+  ),
+  ganttBands: zod
+    .array(
+      zod.object({
+        subproject: zod.string(),
+        p10Start: zod.string().nullish(),
+        p50Start: zod.string().nullish(),
+        p80Start: zod.string().nullish(),
+        p10Finish: zod.string().nullish(),
+        p50Finish: zod.string().nullish(),
+        p80Finish: zod.string().nullish(),
+        activityCount: zod.number(),
+        healthStatus: zod.enum(["green", "yellow", "red"]),
+      }),
+    )
+    .describe("Subproject-level confidence bands for Gantt display"),
+  recommendedFinishDate: zod
+    .string()
+    .nullish()
+    .describe("Recommended P80 finish date for contract planning"),
+  confidenceStatement: zod
+    .string()
+    .describe("Plain-language confidence summary for reports"),
+});
+
+/**
+ * @summary Export project as P6 XER, P6 XML, Cobra CSV, Cobra XML, or Excel
+ */
+export const ExportFpeProjectParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const exportFpeProjectBodyIncludeSimulationResultsDefault = true;
+export const exportFpeProjectBodyConfidenceLevelDefault = `p80`;
+
+export const ExportFpeProjectBody = zod.object({
+  format: zod.enum(["xer", "p6xml", "cobra_csv", "cobra_xml", "excel"]),
+  includeSimulationResults: zod
+    .boolean()
+    .default(exportFpeProjectBodyIncludeSimulationResultsDefault),
+  confidenceLevel: zod
+    .enum(["p10", "p50", "p80", "p90"])
+    .default(exportFpeProjectBodyConfidenceLevelDefault)
+    .describe('Which percentile to use as the \"planned\" date in the export'),
+  projectTitle: zod.string().optional(),
+});

@@ -1,0 +1,184 @@
+import { Link } from 'wouter';
+import { useGetFpeDashboard } from '@/lib/api';
+import { PageHeader } from '@/components/fpe/shell';
+import { MetricTile, SectionLabel } from '@/components/fpe/metric-tile';
+import { CardGridSkeleton, FpeEmptyState, FpeErrorState } from '@/components/fpe/states';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Activity,
+  FolderKanban,
+  Gauge,
+  ListChecks,
+  Dices,
+  ArrowUpRight,
+  Radar,
+} from 'lucide-react';
+import { formatIndex, formatDate, projectStatusLabel } from '@/lib/fpe-format';
+import { HEALTH_HSL } from '@/lib/fpe-format';
+
+export default function Dashboard() {
+  const { data, isLoading, isError, refetch } = useGetFpeDashboard();
+
+  const total = data
+    ? data.portfolioHealthSummary.green + data.portfolioHealthSummary.yellow + data.portfolioHealthSummary.red
+    : 0;
+
+  return (
+    <div className="flex-1 overflow-y-auto pb-16">
+      <PageHeader
+        eyebrow="Portfolio Command"
+        title="Forward Plan Engine"
+        description="Portfolio-level schedule and cost health across all site intelligence programs."
+        actions={
+          <Link href="/projects">
+            <Button data-testid="button-view-projects">
+              <FolderKanban className="h-4 w-4" />
+              All Projects
+            </Button>
+          </Link>
+        }
+      />
+
+      <div className="space-y-8 px-4 py-6 md:px-8">
+        {isError && (
+          <FpeErrorState
+            testId="error-dashboard"
+            onRetry={() => refetch()}
+            description="Unable to retrieve portfolio telemetry. The controls feed may be offline."
+          />
+        )}
+
+        {!isError && isLoading && <CardGridSkeleton count={4} />}
+
+        {!isError && !isLoading && data && (
+          <>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <MetricTile
+                label="Total Projects"
+                value={String(data.totalProjects)}
+                sublabel={`${data.activeProjects} active`}
+                icon={FolderKanban}
+                accent="38 95% 56%"
+                testId="tile-total-projects"
+              />
+              <MetricTile
+                label="Total Activities"
+                value={data.totalActivities.toLocaleString()}
+                sublabel="parsed across portfolio"
+                icon={ListChecks}
+                accent="191 75% 48%"
+                testId="tile-total-activities"
+              />
+              <MetricTile
+                label="Simulated Projects"
+                value={String(data.projectsWithSimulation)}
+                sublabel="Monte Carlo run complete"
+                icon={Dices}
+                accent="265 55% 66%"
+                testId="tile-simulated"
+              />
+              <MetricTile
+                label="Avg SPI / CPI"
+                value={`${formatIndex(data.avgSpi)} / ${formatIndex(data.avgCpi)}`}
+                sublabel="portfolio weighted"
+                icon={Gauge}
+                accent={
+                  (data.avgSpi ?? 1) >= 1 && (data.avgCpi ?? 1) >= 1
+                    ? HEALTH_HSL.green
+                    : HEALTH_HSL.yellow
+                }
+                testId="tile-avg-indices"
+              />
+            </div>
+
+            <div>
+              <SectionLabel className="mb-3">Portfolio Health Distribution</SectionLabel>
+              <div className="rounded-lg border border-card-border bg-card p-5">
+                <div className="flex h-4 w-full overflow-hidden rounded-full border border-border">
+                  {(['green', 'yellow', 'red'] as const).map((k) => {
+                    const pct = total > 0 ? (data.portfolioHealthSummary[k] / total) * 100 : 0;
+                    if (pct === 0) return null;
+                    return (
+                      <div
+                        key={k}
+                        style={{ width: `${pct}%`, backgroundColor: `hsl(${HEALTH_HSL[k]})` }}
+                        data-testid={`bar-health-${k}`}
+                      />
+                    );
+                  })}
+                  {total === 0 && <div className="w-full bg-muted" />}
+                </div>
+                <div className="mt-4 flex flex-wrap gap-6">
+                  {(['green', 'yellow', 'red'] as const).map((k) => (
+                    <div key={k} className="flex items-center gap-2">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: `hsl(${HEALTH_HSL[k]})` }}
+                      />
+                      <span className="font-mono text-sm font-semibold">
+                        {data.portfolioHealthSummary[k]}
+                      </span>
+                      <span className="text-xs uppercase tracking-wide text-muted-foreground">
+                        {k === 'green' ? 'On Track' : k === 'yellow' ? 'At Risk' : 'Critical'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <SectionLabel className="mb-3">Recent Projects</SectionLabel>
+              {data.recentProjects.length === 0 ? (
+                <FpeEmptyState
+                  icon={Radar}
+                  title="No projects on the board"
+                  description="Stand up your first Forward Plan Engine project to begin tracking schedule and cost intelligence."
+                  actionLabel="Create Project"
+                  testId="empty-recent-projects"
+                />
+              ) : (
+                <div className="overflow-hidden rounded-lg border border-card-border bg-card">
+                  {data.recentProjects.map((p: any, i: number) => (
+                    <Link
+                      key={p.id}
+                      href={`/projects/${p.id}`}
+                      className={`flex items-center justify-between gap-4 px-4 py-3.5 hover-elevate ${
+                        i !== data.recentProjects.length - 1 ? 'border-b border-border' : ''
+                      }`}
+                      data-testid={`link-project-${p.id}`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-primary/25 bg-primary/10">
+                          <Activity className="h-4 w-4 text-primary" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold text-foreground">{p.name}</div>
+                          <div className="truncate text-xs text-muted-foreground">
+                            {p.totalActivities.toLocaleString()} activities · Data date {formatDate(p.dataDate)}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-3">
+                        <Badge variant="outline" className="font-mono text-[10px] uppercase">
+                          {projectStatusLabel(p.status)}
+                        </Badge>
+                        {p.hasSimulation && (
+                          <Badge variant="secondary" className="hidden text-[10px] uppercase sm:inline-flex">
+                            Simulated
+                          </Badge>
+                        )}
+                        <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

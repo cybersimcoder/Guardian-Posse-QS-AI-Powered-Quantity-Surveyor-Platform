@@ -1398,6 +1398,488 @@ export interface AiAssistResponse {
   suggestedValues?: AiAssistResponseSuggestedValues;
 }
 
+export type FpeProjectStatus =
+  (typeof FpeProjectStatus)[keyof typeof FpeProjectStatus];
+
+export const FpeProjectStatus = {
+  active: "active",
+  completed: "completed",
+  archived: "archived",
+} as const;
+
+export interface FpeProject {
+  id: number;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  /**
+   * Project data date (baseline cutoff) ISO date string
+   * @nullable
+   */
+  dataDate?: string | null;
+  status: FpeProjectStatus;
+  totalActivities: number;
+  subprojects: string[];
+  hasSimulation: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FpeProjectInput {
+  /** @minLength 1 */
+  name: string;
+  description?: string;
+  dataDate?: string;
+}
+
+export type FpeUploadedFileFileType =
+  (typeof FpeUploadedFileFileType)[keyof typeof FpeUploadedFileFileType];
+
+export const FpeUploadedFileFileType = {
+  xer: "xer",
+  p6xml: "p6xml",
+  csv_schedule: "csv_schedule",
+  csv_cost: "csv_cost",
+  excel: "excel",
+  json: "json",
+  wbs: "wbs",
+} as const;
+
+export type FpeUploadedFileParseStatus =
+  (typeof FpeUploadedFileParseStatus)[keyof typeof FpeUploadedFileParseStatus];
+
+export const FpeUploadedFileParseStatus = {
+  pending: "pending",
+  success: "success",
+  failed: "failed",
+} as const;
+
+export interface FpeUploadedFile {
+  id: number;
+  projectId: number;
+  filename: string;
+  fileType: FpeUploadedFileFileType;
+  parseStatus: FpeUploadedFileParseStatus;
+  /** @nullable */
+  activitiesImported?: number | null;
+  /** @nullable */
+  parseError?: string | null;
+  /** @nullable */
+  parsedAt?: string | null;
+  createdAt: string;
+}
+
+export interface FpeImportResult {
+  fileId: number;
+  activitiesImported: number;
+  subprojectsFound: string[];
+  warnings: string[];
+  parseTimeMs: number;
+}
+
+/**
+ * @nullable
+ */
+export type FpeActivityRiskLevel =
+  | (typeof FpeActivityRiskLevel)[keyof typeof FpeActivityRiskLevel]
+  | null;
+
+export const FpeActivityRiskLevel = {
+  low: "low",
+  medium: "medium",
+  high: "high",
+  critical: "critical",
+} as const;
+
+export interface FpeActivity {
+  id: number;
+  projectId: number;
+  /** Original activity ID from P6/schedule */
+  activityId: string;
+  /** @nullable */
+  wbsCode?: string | null;
+  activityName: string;
+  /** @nullable */
+  subproject?: string | null;
+  /** @nullable */
+  plannedStart?: string | null;
+  /** @nullable */
+  plannedFinish?: string | null;
+  /** @nullable */
+  actualStart?: string | null;
+  /** @nullable */
+  actualFinish?: string | null;
+  /**
+   * Original planned duration in days
+   * @nullable
+   */
+  originalDuration?: number | null;
+  /** @nullable */
+  remainingDuration?: number | null;
+  /** @nullable */
+  percentComplete?: number | null;
+  /** @nullable */
+  budgetedCost?: number | null;
+  /** @nullable */
+  earnedValue?: number | null;
+  /** @nullable */
+  actualCost?: number | null;
+  /**
+   * PERT optimistic duration (O) in days
+   * @nullable
+   */
+  optimisticDuration?: number | null;
+  /**
+   * PERT most-likely duration (M) in days
+   * @nullable
+   */
+  mostLikelyDuration?: number | null;
+  /**
+   * PERT pessimistic duration (P) in days
+   * @nullable
+   */
+  pessimisticDuration?: number | null;
+  /** @nullable */
+  riskLevel?: FpeActivityRiskLevel;
+  predecessors: string[];
+  successors: string[];
+  /**
+   * Total float in days (negative = behind critical path)
+   * @nullable
+   */
+  totalFloat?: number | null;
+  isCritical: boolean;
+}
+
+export type FpeActivityUpdateRiskLevel =
+  (typeof FpeActivityUpdateRiskLevel)[keyof typeof FpeActivityUpdateRiskLevel];
+
+export const FpeActivityUpdateRiskLevel = {
+  low: "low",
+  medium: "medium",
+  high: "high",
+  critical: "critical",
+} as const;
+
+export interface FpeActivityUpdate {
+  optimisticDuration?: number;
+  mostLikelyDuration?: number;
+  pessimisticDuration?: number;
+  riskLevel?: FpeActivityUpdateRiskLevel;
+  budgetedCost?: number;
+  earnedValue?: number;
+  actualCost?: number;
+}
+
+export type FpeSubprojectVarianceHealthStatus =
+  (typeof FpeSubprojectVarianceHealthStatus)[keyof typeof FpeSubprojectVarianceHealthStatus];
+
+export const FpeSubprojectVarianceHealthStatus = {
+  green: "green",
+  yellow: "yellow",
+  red: "red",
+} as const;
+
+export interface FpeSubprojectVariance {
+  subproject: string;
+  activityCount: number;
+  sv: number;
+  spi: number;
+  cv: number;
+  cpi: number;
+  bac: number;
+  eac: number;
+  percentComplete: number;
+  criticalCount: number;
+  healthStatus: FpeSubprojectVarianceHealthStatus;
+}
+
+export interface FpeTrendPoint {
+  period: string;
+  value: number;
+}
+
+export interface FpeVarianceReport {
+  projectId: number;
+  /** @nullable */
+  dataDate?: string | null;
+  /** Schedule Variance (EV - PV) in days */
+  overallSv: number;
+  /** Schedule Performance Index (EV / PV) */
+  overallSpi: number;
+  /** Cost Variance (EV - AC) */
+  overallCv: number;
+  /** Cost Performance Index (EV / AC) */
+  overallCpi: number;
+  /** Budget At Completion */
+  overallBac: number;
+  /** Estimate At Completion (BAC / CPI) */
+  overallEac: number;
+  /** Estimate To Completion (EAC - AC) */
+  overallEtc: number;
+  bySubproject: FpeSubprojectVariance[];
+  svTrend: FpeTrendPoint[];
+  cpiTrend: FpeTrendPoint[];
+}
+
+export type FpeInterrelationGraphFloatDistribution = {
+  negative: number;
+  zero: number;
+  low: number;
+  medium: number;
+  high: number;
+};
+
+export interface FpeInterrelationNode {
+  id: string;
+  label: string;
+  /** @nullable */
+  subproject?: string | null;
+  isCritical: boolean;
+  /** @nullable */
+  totalFloat?: number | null;
+  /** 0-1 score derived from PERT spread (P-O)/M */
+  uncertaintyScore: number;
+  /** @nullable */
+  riskLevel?: string | null;
+}
+
+export type FpeInterrelationEdgeRelationshipType =
+  (typeof FpeInterrelationEdgeRelationshipType)[keyof typeof FpeInterrelationEdgeRelationshipType];
+
+export const FpeInterrelationEdgeRelationshipType = {
+  FS: "FS",
+  SS: "SS",
+  FF: "FF",
+  SF: "SF",
+} as const;
+
+export interface FpeInterrelationEdge {
+  from: string;
+  to: string;
+  /** Lag/lead in days (negative = lead) */
+  lag: number;
+  relationshipType: FpeInterrelationEdgeRelationshipType;
+  isCritical: boolean;
+}
+
+export interface FpeInterrelationGraph {
+  projectId: number;
+  nodes: FpeInterrelationNode[];
+  edges: FpeInterrelationEdge[];
+  /** Activity IDs on the critical path */
+  criticalPath: string[];
+  /** Total critical path duration in days */
+  longestPath: number;
+  floatDistribution: FpeInterrelationGraphFloatDistribution;
+}
+
+/**
+ * PERT Beta (weighted mean) or Triangular distribution
+ */
+export type FpeSimulationRequestDistributionType =
+  (typeof FpeSimulationRequestDistributionType)[keyof typeof FpeSimulationRequestDistributionType];
+
+export const FpeSimulationRequestDistributionType = {
+  pert_beta: "pert_beta",
+  triangular: "triangular",
+} as const;
+
+export interface FpeSimulationRequest {
+  /** Number of Monte Carlo iterations (default 10000) */
+  runCount?: number;
+  /** PERT Beta (weighted mean) or Triangular distribution */
+  distributionType?: FpeSimulationRequestDistributionType;
+  /** Cross-activity correlation coefficient 0-1 (default 0.3) */
+  correlationFactor?: number;
+}
+
+export interface FpeHistogramBin {
+  label: string;
+  count: number;
+  /** Cumulative probability 0-1 */
+  cumulative: number;
+}
+
+export interface FpesCurvePoint {
+  date: string;
+  p10: number;
+  p50: number;
+  p80: number;
+  p90: number;
+}
+
+export interface FpeSimulation {
+  id: number;
+  projectId: number;
+  runCount: number;
+  distributionType: string;
+  /** @nullable */
+  p10FinishDate?: string | null;
+  /** @nullable */
+  p50FinishDate?: string | null;
+  /** @nullable */
+  p80FinishDate?: string | null;
+  /** @nullable */
+  p90FinishDate?: string | null;
+  /** @nullable */
+  p10TotalCost?: number | null;
+  /** @nullable */
+  p50TotalCost?: number | null;
+  /** @nullable */
+  p80TotalCost?: number | null;
+  /** @nullable */
+  p90TotalCost?: number | null;
+  /** @nullable */
+  meanDurationDays?: number | null;
+  /** @nullable */
+  stdDevDays?: number | null;
+  /** Histogram bins for finish date distribution */
+  completionDistribution: FpeHistogramBin[];
+  /** Histogram bins for total cost distribution */
+  costDistribution: FpeHistogramBin[];
+  /** Cumulative probability S-curve data points */
+  sCurveData: FpesCurvePoint[];
+  runDurationMs?: number;
+  createdAt: string;
+}
+
+export interface FpeTornadoItem {
+  activityId: string;
+  activityName: string;
+  /** @nullable */
+  subproject?: string | null;
+  /** Project duration shift when this activity uses optimistic estimate */
+  lowImpactDays: number;
+  /** Project duration shift when this activity uses pessimistic estimate */
+  highImpactDays: number;
+  /** Total swing (highImpact - lowImpact) */
+  swingDays: number;
+  sensitivityRank: number;
+}
+
+export interface FpeTornado {
+  projectId: number;
+  baselineDurationDays: number;
+  items: FpeTornadoItem[];
+}
+
+export interface FpeMilestone {
+  activityId: string;
+  name: string;
+  /** @nullable */
+  subproject?: string | null;
+  /** @nullable */
+  baselineDate?: string | null;
+  /** @nullable */
+  p10Date?: string | null;
+  /** @nullable */
+  p50Date?: string | null;
+  /** @nullable */
+  p80Date?: string | null;
+  /** @nullable */
+  p90Date?: string | null;
+  /** @nullable */
+  floatDays?: number | null;
+  isCritical: boolean;
+  /** @nullable */
+  riskLevel?: string | null;
+}
+
+export type FpeGanttBandHealthStatus =
+  (typeof FpeGanttBandHealthStatus)[keyof typeof FpeGanttBandHealthStatus];
+
+export const FpeGanttBandHealthStatus = {
+  green: "green",
+  yellow: "yellow",
+  red: "red",
+} as const;
+
+export interface FpeGanttBand {
+  subproject: string;
+  /** @nullable */
+  p10Start?: string | null;
+  /** @nullable */
+  p50Start?: string | null;
+  /** @nullable */
+  p80Start?: string | null;
+  /** @nullable */
+  p10Finish?: string | null;
+  /** @nullable */
+  p50Finish?: string | null;
+  /** @nullable */
+  p80Finish?: string | null;
+  activityCount: number;
+  healthStatus: FpeGanttBandHealthStatus;
+}
+
+export interface FpeForwardPlan {
+  projectId: number;
+  /** @nullable */
+  dataDate?: string | null;
+  milestones: FpeMilestone[];
+  /** Subproject-level confidence bands for Gantt display */
+  ganttBands: FpeGanttBand[];
+  /**
+   * Recommended P80 finish date for contract planning
+   * @nullable
+   */
+  recommendedFinishDate?: string | null;
+  /** Plain-language confidence summary for reports */
+  confidenceStatement: string;
+}
+
+export type FpeExportRequestFormat =
+  (typeof FpeExportRequestFormat)[keyof typeof FpeExportRequestFormat];
+
+export const FpeExportRequestFormat = {
+  xer: "xer",
+  p6xml: "p6xml",
+  cobra_csv: "cobra_csv",
+  cobra_xml: "cobra_xml",
+  excel: "excel",
+} as const;
+
+/**
+ * Which percentile to use as the "planned" date in the export
+ */
+export type FpeExportRequestConfidenceLevel =
+  (typeof FpeExportRequestConfidenceLevel)[keyof typeof FpeExportRequestConfidenceLevel];
+
+export const FpeExportRequestConfidenceLevel = {
+  p10: "p10",
+  p50: "p50",
+  p80: "p80",
+  p90: "p90",
+} as const;
+
+export interface FpeExportRequest {
+  format: FpeExportRequestFormat;
+  includeSimulationResults?: boolean;
+  /** Which percentile to use as the "planned" date in the export */
+  confidenceLevel?: FpeExportRequestConfidenceLevel;
+  projectTitle?: string;
+}
+
+export type FpeDashboardPortfolioHealthSummary = {
+  green: number;
+  yellow: number;
+  red: number;
+};
+
+export interface FpeDashboard {
+  totalProjects: number;
+  activeProjects: number;
+  totalActivities: number;
+  projectsWithSimulation: number;
+  portfolioHealthSummary: FpeDashboardPortfolioHealthSummary;
+  recentProjects: FpeProject[];
+  /** @nullable */
+  avgSpi?: number | null;
+  /** @nullable */
+  avgCpi?: number | null;
+}
+
 export type ListCrmContactsParams = {
   stage?: string;
   search?: string;
@@ -1432,4 +1914,27 @@ export type ListMeasurementsParams = {
 export type ListCnAuditParams = {
   caseId?: number;
   limit?: number;
+};
+
+export type ImportFpeFileBodyFileType =
+  (typeof ImportFpeFileBodyFileType)[keyof typeof ImportFpeFileBodyFileType];
+
+export const ImportFpeFileBodyFileType = {
+  xer: "xer",
+  p6xml: "p6xml",
+  csv_schedule: "csv_schedule",
+  csv_cost: "csv_cost",
+  excel: "excel",
+  json: "json",
+  wbs: "wbs",
+} as const;
+
+export type ImportFpeFileBody = {
+  file: Blob;
+  fileType: ImportFpeFileBodyFileType;
+};
+
+export type ListFpeActivitiesParams = {
+  subproject?: string;
+  criticalOnly?: boolean;
 };

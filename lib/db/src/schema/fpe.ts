@@ -1,0 +1,91 @@
+import {
+  pgTable,
+  serial,
+  text,
+  integer,
+  real,
+  timestamp,
+  jsonb,
+  boolean,
+} from "drizzle-orm/pg-core";
+
+// ── Forward Plan Engine ────────────────────────────────────────────────────────
+
+export const fpeProjects = pgTable("fpe_projects", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  dataDate: text("data_date"),          // ISO date string; schedule cutoff
+  status: text("status").notNull().default("active"), // active | completed | archived
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const fpeUploadedFiles = pgTable("fpe_uploaded_files", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => fpeProjects.id, { onDelete: "cascade" }),
+  filename: text("filename").notNull(),
+  fileType: text("file_type").notNull(), // xer | p6xml | csv_schedule | csv_cost | excel | json | wbs
+  parseStatus: text("parse_status").notNull().default("pending"), // pending | success | failed
+  activitiesImported: integer("activities_imported"),
+  parseError: text("parse_error"),
+  parsedAt: timestamp("parsed_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const fpeActivities = pgTable("fpe_activities", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => fpeProjects.id, { onDelete: "cascade" }),
+  activityId: text("activity_id").notNull(),       // Original P6 activity ID
+  wbsCode: text("wbs_code"),
+  activityName: text("activity_name").notNull(),
+  subproject: text("subproject"),
+  plannedStart: text("planned_start"),             // ISO date strings
+  plannedFinish: text("planned_finish"),
+  actualStart: text("actual_start"),
+  actualFinish: text("actual_finish"),
+  originalDuration: real("original_duration"),     // days
+  remainingDuration: real("remaining_duration"),
+  percentComplete: real("percent_complete"),
+  budgetedCost: real("budgeted_cost"),
+  earnedValue: real("earned_value"),
+  actualCost: real("actual_cost"),
+  // PERT three-point estimates (set by user or inferred from duration)
+  optimisticDuration: real("optimistic_duration"),
+  mostLikelyDuration: real("most_likely_duration"),
+  pessimisticDuration: real("pessimistic_duration"),
+  riskLevel: text("risk_level"),                   // low | medium | high | critical
+  predecessors: jsonb("predecessors").notNull().default([]),  // string[]
+  successors: jsonb("successors").notNull().default([]),      // string[]
+  totalFloat: real("total_float"),                 // days; negative = behind
+  isCritical: boolean("is_critical").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const fpeSimulations = pgTable("fpe_simulations", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => fpeProjects.id, { onDelete: "cascade" }),
+  runCount: integer("run_count").notNull().default(10000),
+  distributionType: text("distribution_type").notNull().default("pert_beta"),
+  correlationFactor: real("correlation_factor").notNull().default(0.3),
+  // Finish date percentiles (ISO date strings)
+  p10FinishDate: text("p10_finish_date"),
+  p50FinishDate: text("p50_finish_date"),
+  p80FinishDate: text("p80_finish_date"),
+  p90FinishDate: text("p90_finish_date"),
+  // Cost percentiles
+  p10TotalCost: real("p10_total_cost"),
+  p50TotalCost: real("p50_total_cost"),
+  p80TotalCost: real("p80_total_cost"),
+  p90TotalCost: real("p90_total_cost"),
+  meanDurationDays: real("mean_duration_days"),
+  stdDevDays: real("std_dev_days"),
+  // JSON blobs for charts
+  completionDistribution: jsonb("completion_distribution").notNull().default([]),
+  costDistribution: jsonb("cost_distribution").notNull().default([]),
+  sCurveData: jsonb("s_curve_data").notNull().default([]),
+  tornadoData: jsonb("tornado_data").notNull().default([]),
+  runDurationMs: integer("run_duration_ms"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

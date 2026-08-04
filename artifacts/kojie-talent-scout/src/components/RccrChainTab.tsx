@@ -9,14 +9,13 @@
  * CMMC: AU.2-3.3.1, AC.3-3.1.2, IA.3-3.5.3.
  */
 import { useState, useCallback } from "react";
-import { getApiBase, apiHeaders } from "@/lib/api";
+import { API_BASE } from "@/lib/api";
+import { authHeaders } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   Shield, CheckCircle2, Loader2, ChevronDown, ChevronUp, Users,
 } from "lucide-react";
-
-const API_BASE = getApiBase();
 
 type EventType =
   | "outreach_sent" | "reply_received" | "interview_scheduled"
@@ -73,9 +72,9 @@ export function RccrChainTab({
       const eventHash = await sha256hex(JSON.stringify(payload));
       const eventTimestamp = new Date().toISOString();
 
-      const res = await fetch(`${API_BASE}/api/recruiting-chain/rccr`, {
+      const res = await fetch(`${API_BASE}recruiting-chain/rccr`, {
         method: "POST",
-        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        headers: { ...authHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({
           candidateId, sequenceId, scoutId, eventType, eventHash, eventTimestamp,
         }),
