@@ -405,6 +405,12 @@ const PI_WRITE_PATHS_RE = /^\/(api|api-server\/api)\/(pi-telemetry\/ingest|pi-me
 // Clerk so they can optionally resolve an authenticated user.
 const CRM_PUBLIC_READ_PREFIX_RE = /^\/(api|api-server\/api)\/(crm\/(dashboard|pipeline|contacts|deals|activities|audit-trail)(\/\d+)?|slack\/(feed|sync-log))(\/|$)?(\?.*)?$/;
 
+// dist-bundle is already mounted pre-Clerk (line ~344); this bypass is kept as
+// defence-in-depth for the second Clerk decoration pass. The /script endpoint
+// intentionally falls through to Clerk — it inlines operational keys and must
+// NOT be reachable without authentication.
+const KOJIE_M2M_PATHS_RE = /^\/(api|api-server\/api)\/kojie\/pi\/dist-bundle(\/|$)?(\?.*)?$/;
+
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "POST" && FIELD_WRITE_PATHS.has(req.path)) {
     const apiKey = process.env.OTCOMPLY_API_KEY;
@@ -420,6 +426,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   // CRM read-only routes are public — skip Clerk entirely so the guardian-crm
   // frontend can call them without a signed-in session.
   if (req.method === "GET" && CRM_PUBLIC_READ_PREFIX_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  // Kojie Pi m2m paths — x-api-key gated; Pi nodes carry no Clerk session.
+  if (KOJIE_M2M_PATHS_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   // Fall through to Clerk for everything else (including unauthenticated field calls)
@@ -439,6 +449,9 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // CRM public-read routes skip both Clerk passes — they are fully anonymous.
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "GET" && CRM_PUBLIC_READ_PREFIX_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (KOJIE_M2M_PATHS_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   return (clerkMiddleware((req) => ({

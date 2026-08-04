@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/react";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useGpToken } from "@/hooks/useGpToken";
 function getGpToken(): string | null {
   try { return localStorage.getItem("gp_token"); } catch { return null; }
 }

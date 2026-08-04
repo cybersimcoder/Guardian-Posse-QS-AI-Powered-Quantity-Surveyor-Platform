@@ -307,6 +307,16 @@ async function runStartupTasks() {
     `);
     console.log("[DB] ai_risk_register.deployment_context column ready");
   });
+  // Ensure contract_value column exists on leads for deployments that pre-date
+  // the task #1012 schema addition (contractValue integer on leadsTable).
+  await step("migrateLeadsContractValue", async () => {
+    const { pool } = await import("@workspace/db");
+    await pool.query(`
+      ALTER TABLE leads
+      ADD COLUMN IF NOT EXISTS contract_value INTEGER
+    `);
+    console.log("[DB] leads.contract_value column ready");
+  });
 
   // Background schedulers — started after seeds. Each is import-guarded so a
   // single missing/throwing module never takes down the others or the server.

@@ -21,7 +21,7 @@ import {
   Target, Usb, Play, Settings,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import FleetDeployTab from "@/components/FleetDeployTab";
 
 const KOJIE_EMAILS = new Set([
@@ -584,8 +584,8 @@ export default function KojieHub() {
     setPentestNodesLoading(true);
     try {
       const [nodesRes, statusRes] = await Promise.all([
-        fetch(`${API}/api/kojie/pentest/nodes`),
-        fetch(`${API}/api/kojie/pentest/status`),
+        fetch(`${API}/api/kojie/pentest/nodes`, { headers: apiHeaders() }),
+        fetch(`${API}/api/kojie/pentest/status`, { headers: apiHeaders() }),
       ]);
       const nd = await nodesRes.json();
       const sd = await statusRes.json();

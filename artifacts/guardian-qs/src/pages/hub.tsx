@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import SiteMeta from "@/components/SiteMeta";
@@ -17,6 +17,7 @@ import { PiEdgeAIModal } from "@/components/PiEdgeAIModal";
 import { SecureLawInfraModal } from "@/components/SecureLawInfraModal";
 import GpStackModal from "@/components/GpStackModal";
 import GpPlatformMap from "@/components/GpPlatformMap";
+import { getApiBase } from "@/lib/api";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
@@ -27,7 +28,7 @@ import {
   Building2, WifiOff, Satellite, Navigation, Heart, Signal, TrendingDown,
   Download, Terminal, Copy, Check, ClipboardList, FileCheck2, Boxes,
   ChevronRight, ArrowLeftRight, Webhook, FileText, FlaskConical, Crosshair,
-  Star, MonitorPlay, Map,
+  Star, MonitorPlay, Map, Loader2, Mail,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -1598,6 +1599,160 @@ function BFsPartnerModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+// ─── Request a Demo modal ────────────────────────────────────────────────────
+const GQ_VERTICALS = [
+  "Nuclear Decommissioning / D&D",
+  "Critical Infrastructure (OT/ICS)",
+  "AI Governance & Compliance",
+  "CMMC / FedRAMP",
+  "Pen Testing & Cyber",
+  "Construction QS / Quantity Surveying",
+  "White Label Deployment",
+  "Federal / Government Contract",
+  "Other",
+];
+
+function RequestDemoModal({ onClose }: { onClose: () => void }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [vertical, setVertical] = useState(GQ_VERTICALS[0]);
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const API_BASE = getApiBase();
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setErr(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          verticals: ["guardian-qs", vertical],
+          message: message || undefined,
+        }),
+      });
+      if (!res.ok) throw new Error("Submission failed — please email kojie@kojie.works directly.");
+      setDone(true);
+    } catch (ex: any) {
+      setErr(ex.message ?? "Something went wrong.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <motion.div
+        className="w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden"
+        initial={{ scale: 0.96, y: 16 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96, y: 16 }}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
+          <div>
+            <p className="text-xs font-mono text-primary uppercase tracking-widest mb-0.5">Guardian Posse™ · Guardian QS</p>
+            <h2 className="text-base font-black text-foreground">Request a Demo</h2>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-lg border border-border/40 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {done ? (
+          <div className="px-6 py-12 text-center space-y-3">
+            <div className="w-14 h-14 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-7 h-7 text-primary" />
+            </div>
+            <p className="text-base font-bold text-foreground">Request received.</p>
+            <p className="text-sm text-muted-foreground">We'll follow up at {email} within one business day.</p>
+            <button
+              onClick={onClose}
+              className="mt-4 px-5 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+            >
+              Close
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} className="px-6 py-6 space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block col-span-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5 block">Your Name</span>
+                <input
+                  type="text" required autoFocus maxLength={120}
+                  value={name} onChange={e => setName(e.target.value)}
+                  placeholder="Jane Smith"
+                  className="w-full px-3 py-2.5 rounded-xl bg-background border border-border focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground/50 text-sm"
+                />
+              </label>
+              <label className="block col-span-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5 block">Work Email</span>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <input
+                    type="email" required maxLength={254}
+                    value={email} onChange={e => setEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-background border border-border focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground/50 text-sm"
+                  />
+                </div>
+              </label>
+              <label className="block col-span-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5 block">Area of Interest</span>
+                <select
+                  value={vertical} onChange={e => setVertical(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-background border border-border focus:border-primary/60 focus:outline-none text-foreground text-sm cursor-pointer"
+                >
+                  {GQ_VERTICALS.map(v => <option key={v} value={v}>{v}</option>)}
+                </select>
+              </label>
+              <label className="block col-span-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5 block">
+                  Message <span className="opacity-50">(optional)</span>
+                </span>
+                <textarea
+                  rows={3} maxLength={2000}
+                  value={message} onChange={e => setMessage(e.target.value)}
+                  placeholder="What deployment context are you evaluating for?"
+                  className="w-full px-3 py-2.5 rounded-xl bg-background border border-border focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground/50 text-sm resize-none"
+                />
+              </label>
+            </div>
+
+            {err && (
+              <div className="text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">{err}</div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting || !name.trim() || !email.trim()}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+              {submitting ? "Sending…" : "Request Demo"}
+            </button>
+            <p className="text-[11px] text-muted-foreground text-center">
+              Or email directly:{" "}
+              <a href="mailto:kojie@kojie.works" className="text-primary hover:underline">kojie@kojie.works</a>
+            </p>
+          </form>
+        )}
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export default function Hub() {
   useEffect(() => {
     document.title = "Guardian Posse™ — Critical Infrastructure AI Governance";
@@ -1617,6 +1772,7 @@ export default function Hub() {
   const [installerModalOpen, setInstallerModalOpen] = useState(false);
   const [linacPsaOpen, setLinacPsaOpen] = useState(false);
   const [stackOpen, setStackOpen] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
   const [platformScores, setPlatformScores] = useState<PlatformScore[]>([]);
 
   // Auto-open the Governance Flow simulator when ?sim=1 is in the URL
@@ -4646,6 +4802,76 @@ export default function Hub() {
         </motion.div>
       </section>
 
+      {/* ── Request a Demo CTA ── */}
+      <section className="border-t border-primary/20 bg-gradient-to-r from-primary/6 via-background to-background">
+        <div className="mx-auto max-w-6xl px-6 py-14">
+          <motion.div {...reveal} className="rounded-2xl border border-primary/20 bg-card/40 p-8 sm:p-10">
+            <div className="grid sm:grid-cols-2 gap-8 items-center">
+              <div>
+                <div className="text-xs font-mono font-bold uppercase tracking-widest text-primary/60 mb-3">
+                  Get a Demo
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-black mb-3 leading-tight">
+                  See Guardian QS in your<br />deployment context.
+                </h2>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-5">
+                  Chain-provable AI governance, verified quantity surveying, and nuclear D&amp;D
+                  compliance — in a 30-minute walkthrough built around your site.
+                </p>
+                <div className="space-y-2 mb-6">
+                  {[
+                    "Nuclear decommissioning, OT/ICS, CMMC, and federal contexts",
+                    "Air-gapped and offline-first deployments supported",
+                    "Source-accessible — no vendor lock-in",
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-start gap-2.5 text-sm text-foreground/80">
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
+                      {item}
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    onClick={() => setDemoOpen(true)}
+                    className="inline-flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground rounded-lg font-bold text-sm hover:bg-primary/90 transition-all shadow-[0_0_24px_rgba(0,229,255,0.18)]"
+                  >
+                    <Mail className="w-4 h-4" />
+                    Request a Demo
+                  </button>
+                  <a
+                    href="https://calendly.com/guardianposse/30min"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-3 border border-border bg-background/60 rounded-lg font-bold text-sm text-foreground hover:border-primary/40 transition-all"
+                  >
+                    <CalendarDays className="w-4 h-4" />
+                    Book a call <ChevronRight className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+              {/* Right: trust pillars */}
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { label: "SDVOSB Verified",          sub: "Service-disabled veteran",    color: "#00E5FF" },
+                  { label: "Chain-Provable AI",         sub: "Every run receipted",         color: "#10B981" },
+                  { label: "Air-Gap Ready",             sub: "No cloud required",           color: "#F59E0B" },
+                  { label: "CMMC / FedRAMP Mapped",     sub: "Evidence auto-generated",     color: "#8B5CF6" },
+                ].map(({ label, sub, color }) => (
+                  <div
+                    key={label}
+                    className="rounded-xl border p-4"
+                    style={{ borderColor: `${color}28`, background: `${color}06` }}
+                  >
+                    <div className="text-xs font-black mb-1" style={{ color }}>{label}</div>
+                    <div className="text-[11px] text-muted-foreground">{sub}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* ── Book a call — branded ── */}
       <section id="book" className="border-t border-border/50 relative overflow-hidden">
         {/* Branded background gradient */}
@@ -4761,6 +4987,13 @@ export default function Hub() {
       <ErrorBoundary label="GP Stack modal">
         <AnimatePresence>
           {stackOpen && <GpStackModal onClose={() => setStackOpen(false)} />}
+        </AnimatePresence>
+      </ErrorBoundary>
+
+      {/* ── Request a Demo modal ── */}
+      <ErrorBoundary label="Request Demo modal">
+        <AnimatePresence>
+          {demoOpen && <RequestDemoModal onClose={() => setDemoOpen(false)} />}
         </AnimatePresence>
       </ErrorBoundary>
     </div>

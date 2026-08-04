@@ -138,6 +138,11 @@ router.post("/leads/:id/promote", requireClerkAdmin, async (req, res) => {
         .limit(1);
 
       if (existing) {
+        // Mark lead as qualified even though a CRM contact already existed
+        await db
+          .update(leadsTable)
+          .set({ isQualified: true, followupStage: "qualified" })
+          .where(eq(leadsTable.id, id));
         return res.json({ contact: existing, alreadyExisted: true });
       }
     }

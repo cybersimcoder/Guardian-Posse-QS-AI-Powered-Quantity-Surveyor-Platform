@@ -62,7 +62,7 @@ function Router() {
         <Route path="/meetings/:id" component={MeetingDetail} />
         <Route path="/communications" component={CommunicationHub} />
         <Route path="/cm-process" component={CMProcess} />
-        <Route path="/leads" component={LeadPipeline} />
+        <Route path="/leads">{() => clerkPubKey ? <LeadPipeline /> : <div className="p-8 text-muted-foreground text-sm">Admin sign-in required to view lead pipeline.</div>}</Route>
         <Route path="/sales-ai" component={SalesAi} />
         <Route path="/recruiting-moderation" component={RecruitingModeration} />
         <Route path="/secure-comms" component={SecureCommsHub} />

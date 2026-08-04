@@ -56,8 +56,19 @@ fi
 
 # ── 2. mtime check ───────────────────────────────────────────────────────────
 # Use GNU stat -c on Linux; BSD stat -f on macOS.
+# For the SOURCE file, prefer git's author-time over filesystem mtime.
+# Git rebase replays old commits and updates the working-tree mtime to NOW,
+# which would always make the dist appear stale immediately after a merge.
+# Author-time is preserved through rebases and reflects when the code was
+# actually written, not when git last touched the file.
 DIST_MTIME=$(stat -c "%Y" "$DIST_FILE" 2>/dev/null || stat -f "%m" "$DIST_FILE")
-SRC_MTIME=$(stat -c "%Y"  "$SRC_FILE"  2>/dev/null || stat -f "%m" "$SRC_FILE")
+SRC_GIT_AT=$(git log --format="%at" -1 -- "$SRC_FILE" 2>/dev/null || true)
+if [[ -n "$SRC_GIT_AT" && "$SRC_GIT_AT" -gt 0 ]]; then
+  SRC_MTIME="$SRC_GIT_AT"
+else
+  # Not in git or git unavailable — fall back to filesystem mtime
+  SRC_MTIME=$(stat -c "%Y" "$SRC_FILE" 2>/dev/null || stat -f "%m" "$SRC_FILE")
+fi
 
 DIST_TS=$(date -d "@${DIST_MTIME}" "+%Y-%m-%d %H:%M:%S" 2>/dev/null \
          || date -r "${DIST_MTIME}" "+%Y-%m-%d %H:%M:%S")

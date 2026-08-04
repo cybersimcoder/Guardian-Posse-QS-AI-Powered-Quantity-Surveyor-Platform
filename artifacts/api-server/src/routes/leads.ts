@@ -12,11 +12,13 @@ if (!ADMIN_KEY) {
 }
 
 function requireAdmin(req: any, res: any, next: any) {
-  const key = req.headers["x-admin-key"] as string | undefined;
-  // If a Clerk Bearer token is present, skip this router entirely so the
-  // request falls through to the protectedRouter (leadsAdminRouter).
+  // Bearer-token requests carry a SESSION_SECRET JWT (issued via /auth/clerk-exchange).
+  // Skip this x-admin-key handler and let the request fall through to protectedRouter
+  // → leadsAdmin.ts, which validates the JWT via requireAuth + requireAdmin.
   const auth = req.headers["authorization"] as string | undefined;
   if (auth?.startsWith("Bearer ")) return next("router");
+
+  const key = req.headers["x-admin-key"] as string | undefined;
   if (!ADMIN_KEY || key !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
   next();
 }

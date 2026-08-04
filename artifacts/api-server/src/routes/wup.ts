@@ -186,7 +186,7 @@ router.get("/check", async (req: Request, res: Response) => {
   const { nodeId, version = "unknown", wlId = "all", hostname = "" } = req.query as Record<string, string>;
   if (!nodeId) return res.status(400).json({ error: "nodeId required" });
 
-  const ip = req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim()
+  const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim()
     ?? req.socket.remoteAddress ?? "";
 
   await db.execute(sql`
@@ -260,8 +260,8 @@ router.post("/ack", async (req: Request, res: Response) => {
   const { nodeId, releaseId: rId, status = "applied", health = "", piVersion = "unknown" } = req.body as {
     nodeId?: string; releaseId?: string; status?: string; health?: string; piVersion?: string;
   };
-  if (!nodeId || !rId) return res.status(400).json({ error: "nodeId + releaseId required" });
   if (!["applied","failed","rolled_back"].includes(status)) return res.status(400).json({ error: "invalid status" });
+  if (!nodeId || !rId) return res.status(400).json({ error: "nodeId + releaseId required" });
 
   const ts = new Date().toISOString();
   const c = buildAckChain(nodeId, rId, status, health, ts);
@@ -339,14 +339,17 @@ router.post("/ack-offline", async (req: Request, res: Response) => {
   }
 
   // Verify the ack receipt chain supplied by the Pi.
-  // WUPPI-CR is REQUIRED — callers that omit it cannot forge node state.
+  // WUPPI-CR is mandatory — requests without it are rejected with 400
+  // so unauthenticated callers cannot forge fleet node state.
   const K = HUB_KEY();
   const ts = appliedAt ?? new Date().toISOString();
   const r = receipts ?? {};
 
   if (!r["WUPPI-CR"]) {
-    return res.status(400).json({ error: "WUPPI-CR receipt required" });
+    return res.status(400).json({ error: "WUPPI-CR receipt is required" });
   }
+
+  // Re-derive WUPPI-CR and compare
   const expectedWuppiCr = hmac(K, `WUPPI|${nodeId}|${releaseId}|${status}|${ts}`);
   if (r["WUPPI-CR"] !== expectedWuppiCr) {
     return res.status(403).json({ error: "WUPPI-CR mismatch — receipt not authentic" });

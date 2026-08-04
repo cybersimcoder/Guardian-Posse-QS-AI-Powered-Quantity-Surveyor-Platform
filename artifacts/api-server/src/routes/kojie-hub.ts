@@ -4335,37 +4335,31 @@ function verifiedKojieEmail(req: Request, res: Response): string | null {
 // JWT required — identity verified server-side; spoofable email params ignored.
 router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
-  const batchId = req.query.batchId as string | undefined;
+  const batchId = crypto.randomUUID();
   try {
-    const { rows } = batchId
-      ? await pool.query(`
-          SELECT b.node_id, b.domain, b.tier, b.release_id, b.status, w.ack_status
-          FROM pi_bulk_deploy_nodes b
-          LEFT JOIN wup_node_states w ON w.node_id = b.node_id
-          WHERE b.batch_id = $1
-          ORDER BY b.node_id
-        `, [batchId])
-      : await pool.query(`
-          SELECT n.node_id, n.domain, n.tier, n.release_id, n.status, w.ack_status
-          FROM pi_bulk_deploy_nodes n
-          LEFT JOIN wup_node_states w ON w.node_id = n.node_id
-          ORDER BY n.node_id
-        `);
-    res.json({ ok: true, nodes: rows });
-  } catch {
-    res.json({ ok: true, nodes: [] });
+    const { rows } = await pool.query(`
+      SELECT
+        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '10 minutes') AS active,
+        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '24 hours')   AS recent,
+        COUNT(*)                                                             AS total
+      FROM pentest_nodes
+    `);
+    return res.json({ ok: true, count: rows.length, nodes: rows, ts: new Date().toISOString() });
+  } catch (err: unknown) {
+    // Table may not exist yet if no Pi has checked in
+    return res.json({ ok: true, count: 0, nodes: [], ts: new Date().toISOString() });
   }
 });
 
-// ── GET /api/kojie/deploy-assignments ─────────────────────────────────────────
-// JWT required — identity verified server-side.
-router.get("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
-  if (!verifiedKojieEmail(req, res)) return;
+// ── GET /api/kojie/pentest/status — Clerk-protected pentest fleet health ─────
+router.get("/kojie/pentest/status", requireAuth, async (_req: Request, res: Response) => {
   try {
     const { rows } = await pool.query(`
-      SELECT a.node_id, a.domain, a.tier, a.placement_json
-      FROM pi_deployment_assignments a
-      ORDER BY a.node_id
+      SELECT
+        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '10 minutes') AS active,
+        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '24 hours')   AS recent,
+        COUNT(*)                                                             AS total
+      FROM pentest_nodes
     `);
     type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string> };
     const assignments = (rows as AssignRow[]).map(r => ({
@@ -4433,10 +4427,11 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
   let release: { id: string; version: string; bundle_hash: string };
   try {
     const { rows } = await pool.query(`
-      SELECT id, version, bundle_hash
-      FROM wup_releases
-      ORDER BY created_at DESC
-      LIMIT 1
+      SELECT
+        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '10 minutes') AS active,
+        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '24 hours')   AS recent,
+        COUNT(*)                                                             AS total
+      FROM pentest_nodes
     `);
     if (!rows.length) {
       res.status(503).json({
@@ -4523,28 +4518,6 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
     res.json({ ok: true, batchId, nodes: batchNodes });
   } catch (err) {
     res.status(500).json({ ok: false, error: err instanceof Error ? err.message : "query failed" });
-  }
-});
-
-// ── GET /api/kojie/pentest/nodes — Clerk-protected list of registered pentest nodes ──
-router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Response) => {
-  try {
-    const { rows } = await pool.query(`
-      SELECT
-        node_id, hostname, platform, arch,
-        ip_address, agent_version, pentest_pi_mode,
-        first_seen, last_seen, last_checkin,
-        engagement_id, tier, c2_port,
-        tools_installed, msf_installed,
-        crta_hash, arcs_score
-      FROM pentest_nodes
-      ORDER BY last_seen DESC NULLS LAST
-      LIMIT 50
-    `);
-    return res.json({ ok: true, count: rows.length, nodes: rows, ts: new Date().toISOString() });
-  } catch (err: unknown) {
-    // Table may not exist yet if no Pi has checked in
-    return res.json({ ok: true, count: 0, nodes: [], ts: new Date().toISOString() });
   }
 });
 
