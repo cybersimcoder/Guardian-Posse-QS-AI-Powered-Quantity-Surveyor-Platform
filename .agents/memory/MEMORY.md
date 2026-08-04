@@ -1,4 +1,5 @@
 - [FAM-PTR Pen Testing Remediation Chain](fam-pth-pen-testing-hub.md) — GP-#1796–#1805; PTRM/PTRC/PTRD/PTRV/PTRS/PTRP/PTRG/PTRK/PTRT/PTRF; CMMC mapper; GP-NP-67; TOTAL_INVENTIONS=805; next free GP-#1806.
+- [Governance patent spec wave — 10 filings](governance-patent-wave.md) — GP-NP-60/61/63/64/67/68/73/74/85/87; specs written; excludes provisionals 1,2,3,5,28.
 - [FAM-PTH Pen Testing Hub](fam-pth-pen-testing-hub.md) — GP-#1776–#1785; AI triage/broadcast/KB/report; patent GP-NP-65; TOTAL_INVENTIONS=779.
 - [FAM-VCR Video Codec RTOS](fam-vcr-video-codec-rtos.md) — GP-#1723–#1742; RVSE/NVCE/VFAK/VCGB/GHVC/DCVE/LCVC/SVSS/ZCVP/TACV+10 more; patent GP-NP-64 filed 2026-08-03; TOTAL_INVENTIONS=706; route /video-codec-announcement; next free GP-#1743.
 - [FAM-PQE Post-Quantum Project Enclave](fam-pqe-post-quantum-enclave.md) — GP-#1756–#1765; ML-KEM-768+ML-DSA-65 key vault, sealed assets, SIEM bridge, C2 dispatch; next free GP-#1766.
