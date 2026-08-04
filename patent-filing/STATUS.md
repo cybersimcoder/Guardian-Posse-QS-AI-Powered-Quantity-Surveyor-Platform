@@ -2,10 +2,10 @@
 
 ## Current plan: filed as non-provisional utility applications (DIY, pro se)
 
-The portfolio tracks **63 inventions (#01–#28, #34–#58, #59)**. **42 non-provisional
+The portfolio tracks **64 inventions (#01–#28, #34–#58, #59, #67)**. **42 non-provisional
 utility applications filed, pro se** — 38 on 2026-07-07, 3 on 2026-08-01
 (#56 FAM-CBS, #57 FAM-CWE, #58 FAM-NCA), and 1 on 2026-08-01 (#59 FAM-ACA);
-**#29–#33 and #44–#55 remain at stage `preparing`**, not yet filed.
+**#29–#33, #44–#55, and #67 remain at stage `preparing`**, not yet filed.
 Every filing is backed by a live, production-tested implementation in this monorepo.
 
 Public sites display **"Patent application filed {date}"** for each filed invention until a
@@ -22,6 +22,8 @@ point the live sites will lawfully display **"Patent Pending"**.
 **#60 (FAM-ZKP) filed 2026-08-01 — Zero-Knowledge Proof Attestation Suite (GP-#1703–#1712).**
 
 **#61 (FAM-NKS) filed 2026-08-01 — Nucleus KISS Sovereignty Suite (GP-#1713–#1722).**
+
+**#67 (FAM-PTR) in preparation — Pen Testing Remediation & Compliance Chain (GP-#1796–#1805). Disclosure date: 2026-08-04. Bar date: 2027-08-04.**
 
 | # | Invention | Stage | Type | App. No. | Filing date | Notes |
 |---|-----------|-------|------|----------|-------------|-------|
@@ -103,6 +105,7 @@ All ten are backed by live production implementations in this monorepo.
 | 53 | PUF Entropy-Gated Key Admission (PEGKA, PCM-XXX) — gates PUFKeyManager's (PCM-IV) computed-but-never-read `minEntropy` field against a caller floor before a derived key is used as HMAC material; floor re-check without re-derivation; PEGKA.1/2 proved | preparing | Live: pufEntropyGatedKeyAdmission.ts in lib/neurpac-pcm; formal/LeapB/PufEntropyGatedKeyAdmission_Properties.thy |
 | 54 | Geodesic-Gated Evolution Veto (GGEV, PCM-XXXI) — classifies EvolutionEngine's (PCM-V) candidate `patternIndex` as orphan/owned-single/owned-multi against GeodesicTileNetwork's (PCM-VIII) tile subsets; vetoes orphan and owned-multi candidates before commit; GGEV.1/2/3 proved | preparing | Live: geodesicGatedEvolutionVeto.ts in lib/neurpac-pcm; formal/LeapB/GeodesicGatedEvolutionVeto_Properties.thy |
 | 55 | PCM Compliance Evidence Binding (PCEB, PCM-XXXII) — classifies a compliance evidence claim (standard + controlId + relevance + optional evidenceArtifactHash) into valid/missing-evidence/unauthorized-evidence, and only emits an HMAC-chained receipt for a valid claim; closes the gap between the hand-authored `complianceMap.ts` catalog and the portfolio's own CRTA-style evidence artifacts; PCEB.1/2 proved | preparing | Live: pcmComplianceEvidenceBinding.ts in lib/neurpac-pcm; formal/LeapB/PcmComplianceEvidenceBinding_Properties.thy |
+| 67 | Pen Testing Remediation & Compliance Chain (FAM-PTR) — ten-receipt CRTA chain covering the full finding-to-accreditation lifecycle: PTRM-CR remediation plan, PTRC-CR compliance control map, PTRD-CR retest authorization (with expiry), PTRV-CR verified remediation (hash-bound to retest evidence), PTRS-CR rolling posture score, PTRP-CR POAM auto-generation (hash-committed), PTRG-CR control gap analysis, PTRK-CR fix-pattern KB, PTRT-CR campaign trend analysis, PTRF-CR final accreditation receipt | preparing | Live: buildPtrm/Ptrc/Ptrd/Ptrv/Ptrs/Ptrp/Ptrg/Ptrk/Ptrt/PtrfReceipt in pentestPiReceipts.ts; 11 endpoints in pentest-pi.ts; GP-#1796–#1805; disclosure 2026-08-04; bar date 2027-08-04; packet at `applications/67-fam-ptr-remediation-compliance-chain.md` |
 
 ---
 
@@ -184,6 +187,9 @@ Assignee: Guardian Posse, LLC.
 - [ ] File #55 (PCEB) once ready — see `applications/55-*.md`.
 - [ ] Set `stage: "submitted"` and `filingDate` for PATENT_55 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
 - [ ] Confirm PCT strategy with counsel if international coverage is desired.
+- [ ] Complete drawings PDF (6 sheets, 37 CFR 1.84) for #67 — save as `patent-filing/applications/67-fam-ptr-remediation-compliance-chain-drawings.pdf`.
+- [ ] Complete ADS (PTO/AIA/14), inventor declaration (PTO/AIA/01), IDS (PTO/SB/08), and fee payment for #67 once drawings are ready.
+- [ ] Set `stage: "submitted"` and `filingDate: "2026-XX-XX"` for #67 in STATUS.md once filed. Bar date: 2027-08-04.
 
 ---
 
