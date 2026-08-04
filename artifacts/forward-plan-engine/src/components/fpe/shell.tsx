@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Radar,
   Clock,
+  Cpu,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useGetFpeProject } from '@/lib/api';
@@ -97,6 +98,20 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
           >
             <FolderKanban className="h-4 w-4" />
             Projects
+          </Link>
+          <Link
+            href="/upgrades"
+            className={cn(
+              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
+              location === '/upgrades' ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
+            )}
+            data-testid="link-nav-upgrades"
+          >
+            <Cpu className="h-4 w-4" />
+            <span>Next Level Upgrades</span>
+            <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-primary/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-primary">
+              NEW
+            </span>
           </Link>
 
           {inProject && (
