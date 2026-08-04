@@ -548,17 +548,32 @@ API_HEALTH="http://localhost:${HUB_PORT}/health"
 info "Waiting for API server to be ready..."
 _waited=0
 until curl -sf --max-time 3 "$API_HEALTH" >/dev/null 2>&1; do
-  if [ $_waited -ge 30 ]; then
-    warn "API not yet responding after 30s — it may still be starting."
-    warn "Open manually: $DASHBOARD_URL"
+  if [ $_waited -ge 45 ]; then
+    warn "API not responding after 45s — check: tail -f /tmp/guardianposse-hub.log"
     break
   fi
-  sleep 2; _waited=$((_waited + 2))
+  printf "."; sleep 2; _waited=$((_waited + 2))
 done
+echo ""
 
+# Guardian QS Vite dev server starts after the API and takes a few extra seconds
 if curl -sf --max-time 3 "$API_HEALTH" >/dev/null 2>&1; then
-  ok "Hub is up — opening Guardian QS dashboard..."
-  open "$DASHBOARD_URL" 2>/dev/null || true
+  info "API ready — waiting for Guardian QS dashboard (port 5173)..."
+  _waited=0
+  until curl -sf --max-time 3 "$DASHBOARD_URL" >/dev/null 2>&1; do
+    if [ $_waited -ge 45 ]; then
+      warn "Guardian QS not reachable after 45s."
+      warn "Try opening manually in a moment: $DASHBOARD_URL"
+      warn "Or check logs: tail -f /tmp/guardianposse-hub.log"
+      break
+    fi
+    printf "."; sleep 2; _waited=$((_waited + 2))
+  done
+  echo ""
+  if curl -sf --max-time 3 "$DASHBOARD_URL" >/dev/null 2>&1; then
+    ok "Guardian QS is up — opening dashboard..."
+    open "$DASHBOARD_URL" 2>/dev/null || true
+  fi
 fi
 
 # ── Done ──────────────────────────────────────────────────────────────────────
