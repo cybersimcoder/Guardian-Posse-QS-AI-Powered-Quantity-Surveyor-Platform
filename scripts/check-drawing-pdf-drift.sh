@@ -48,11 +48,13 @@ declare -A SLUGS
 SLUGS[56]="56-sovereign-codebook-sifting-chain"
 SLUGS[57]="57-codeword-encryption-session-suite"
 SLUGS[58]="58-nucleus-codec-attestation"
+SLUGS[88]="88-pcmrtos-governance-bundle"
 
 declare -A SHEETS
 SHEETS[56]=5
 SHEETS[57]=5
 SHEETS[58]=5
+SHEETS[88]=3
 
 # Labels that MUST appear in each spec's PDF text layer.
 # These are the canonical sovereignty-declaration identifiers that reviewers
@@ -61,11 +63,12 @@ declare -A LABELS
 LABELS[56]="CBSSD-CR CBSDI-CR CBSFT-CR CBSCS-CR CBSEC-CR CBSVA-CR CBSCP-CR CBSPK-CR CBSRV-CR CBSGF-CR AIRSD-CR"
 LABELS[57]="CWESD-CR CWEGK-CR CWESC-CR CWESP-CR CWECV-CR CWERT-CR CWECC-CR CWEVL-CR CWEAK-CR CWEGF-CR CBSSD-CR"
 LABELS[58]="NCASD-CR NCAEI-CR NCAEO-CR NCADR-CR NCAVR-CR NCAGF-CR CWESD-CR CBSSD-CR"
+LABELS[88]="RTCR RWA STC RHA RFG RIS RCP VERIGATE"
 
 # ---------------------------------------------------------------------------
 # Run checks for each spec
 # ---------------------------------------------------------------------------
-for NUM in 56 57 58; do
+for NUM in 56 57 58 88; do
   SLUG="${SLUGS[$NUM]}"
   EXPECTED="${SHEETS[$NUM]}"
   PDF="$OUT_DIR/${SLUG}-drawings.pdf"

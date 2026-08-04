@@ -851,7 +851,7 @@ export const PATENT_87: PatentStatus = { stage: "preparing" };
  * Satisfies EO 14144 / NSM-10 CNSA 2.0 PQC migration posture for RTOS targets.
  * Route: POST /api/rtos-pqc-kem.
  */
-export const PATENT_88: PatentStatus = { stage: "preparing" };
+export const PATENT_88: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
 
 // ── Sprint 8: rtosPCM FAM-S Codec Core (PCM-LXIX–LXXII) ─────────────────────
 

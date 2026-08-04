@@ -2,6 +2,10 @@
  * Drawing spec — GP-NP-88: PCM^RTOS Governance Sovereignty Bundle
  * 3 sheets | 37 CFR 1.84 compliant line art
  *
+ * Coordinates are normalized 0..100 (x across the sight area, y down).
+ * Original design was 900×680 (FIG.1) and 900×660 (FIG.2, FIG.3);
+ * each coord is divided by the respective viewport dimension to normalise.
+ *
  * FIG. 1 — Full PCM^RTOS governance sovereignty stack (5 layers)
  * FIG. 2 — Task-execution receipt construction (RTCR + RWA gate + STC chain)
  * FIG. 3 — Hardware anchor and cross-protocol bridge (RHA + RFG + RIS + RCP)
@@ -19,187 +23,237 @@ export default {
 
   figures: [
     // ── FIG. 1: Full System Architecture ─────────────────────────────────────
+    // Original viewport: 900 × 680  → div_x = 9, div_y = 6.8
     {
-      id: "fig1",
-      label: "FIG. 1",
+      n: 1,
       caption: "PCM^RTOS Governance Sovereignty Stack — 5 Layers: Hardware → RTOS → Receipts → Anchor → Bridge",
-      width: 900,
-      height: 680,
-      elements: [
-        { type: "text", x: 450, y: 22, text: "FIG. 1 — PCM^RTOS GOVERNANCE SOVEREIGNTY STACK", fontSize: 12, bold: true, align: "center" },
-        { type: "text", x: 450, y: 38, text: "RTOS Task Execution  →  PCM Cell State  →  Hardware Anchor  →  VeriGate Bridge", fontSize: 9, align: "center" },
+      draw: [
+        // ── Titles ──────────────────────────────────────────────────────────
+        { op: "text", x: 50, y: 3.2,  text: "FIG. 1 — PCM^RTOS GOVERNANCE SOVEREIGNTY STACK", size: 12, bold: true, align: "center" },
+        { op: "text", x: 50, y: 5.6,  text: "RTOS Task Execution  →  PCM Cell State  →  Hardware Anchor  →  VeriGate Bridge", size: 9, align: "center" },
 
-        // ── Layer labels (left spine)
-        { type: "text", x: 18, y: 90,  text: "LAYER 1", fontSize: 9, bold: true },
-        { type: "text", x: 18, y: 100, text: "HARDWARE", fontSize: 9, bold: true },
-        { type: "text", x: 18, y: 215, text: "LAYER 2", fontSize: 9, bold: true },
-        { type: "text", x: 18, y: 225, text: "RTOS", fontSize: 9, bold: true },
-        { type: "text", x: 18, y: 340, text: "LAYER 3", fontSize: 9, bold: true },
-        { type: "text", x: 18, y: 350, text: "RECEIPTS", fontSize: 9, bold: true },
-        { type: "text", x: 18, y: 465, text: "LAYER 4", fontSize: 9, bold: true },
-        { type: "text", x: 18, y: 475, text: "ANCHOR", fontSize: 9, bold: true },
-        { type: "text", x: 18, y: 585, text: "LAYER 5", fontSize: 9, bold: true },
-        { type: "text", x: 18, y: 595, text: "BRIDGE", fontSize: 9, bold: true },
+        // ── Layer labels (left spine) ────────────────────────────────────────
+        { op: "text", x: 2, y: 13.2, text: "LAYER 1", size: 9, bold: true },
+        { op: "text", x: 2, y: 14.7, text: "HARDWARE", size: 9, bold: true },
+        { op: "text", x: 2, y: 31.6, text: "LAYER 2", size: 9, bold: true },
+        { op: "text", x: 2, y: 33.1, text: "RTOS",     size: 9, bold: true },
+        { op: "text", x: 2, y: 50.0, text: "LAYER 3",  size: 9, bold: true },
+        { op: "text", x: 2, y: 51.5, text: "RECEIPTS", size: 9, bold: true },
+        { op: "text", x: 2, y: 68.4, text: "LAYER 4",  size: 9, bold: true },
+        { op: "text", x: 2, y: 69.9, text: "ANCHOR",   size: 9, bold: true },
+        { op: "text", x: 2, y: 86.0, text: "LAYER 5",  size: 9, bold: true },
+        { op: "text", x: 2, y: 87.5, text: "BRIDGE",   size: 9, bold: true },
 
-        // ── LAYER 1: HARDWARE
-        { type: "rect", x: 100, y: 62, w: 210, h: 110, label: "PCM CELL BANK\n(Phase-Control\nMulti-Level Cells)\ncellAddr · cellState\nprevState · nextState" },
-        { type: "rect", x: 330, y: 62, w: 210, h: 110, label: "WEAR COUNTER\n(Monotonically\nIncreasing)\nwearEpoch ≥ 0\ncannot decrement\nwithout cell replacement" },
-        { type: "rect", x: 560, y: 62, w: 310, h: 110, label: "SIF CONTEXT STORE\n(Safety Information\nContext per Task)\nsifContextHash = SHA-256(context)\nScheduler-immutable at task start" },
+        // ── LAYER 1: HARDWARE ───────────────────────────────────────────────
+        { op: "rect", x: 11.1, y: 9.1, w: 23.3, h: 16.2,
+          text: "PCM CELL BANK\n(Phase-Control\nMulti-Level Cells)\ncellAddr · cellState\nprevState · nextState" },
+        { op: "rect", x: 36.7, y: 9.1, w: 23.3, h: 16.2,
+          text: "WEAR COUNTER\n(Monotonically\nIncreasing)\nwearEpoch >= 0\ncannot decrement\nwithout cell replacement" },
+        { op: "rect", x: 62.2, y: 9.1, w: 34.4, h: 16.2,
+          text: "SIF CONTEXT STORE\n(Safety Information\nContext per Task)\nsifContextHash = SHA-256(context)\nScheduler-immutable at task start" },
 
-        // ── LAYER 2: RTOS
-        { type: "rect", x: 100, y: 195, w: 210, h: 100, label: "TASK SCHEDULER\ntaskId · priorityLevel\nstackBytesUsed\nschedulerPolicy\n(PREEMPTIVE / COOP)" },
-        { type: "rect", x: 330, y: 195, w: 210, h: 100, label: "AUTHORIZED WRITERS\nPER CELL\nper-cell list:\n  authorizedWriters[cellAddr]\n  = {taskId₁, taskId₂, …}" },
-        { type: "rect", x: 560, y: 195, w: 310, h: 100, label: "PRIORITY QUEUE\n(preemption policy)\nHigher priority → executes first\nPriority sealed at task dispatch;\ncannot be retroactively changed\nwithout RTCR divergence" },
+        // ── LAYER 2: RTOS ────────────────────────────────────────────────────
+        { op: "rect", x: 11.1, y: 28.7, w: 23.3, h: 14.7,
+          text: "TASK SCHEDULER\ntaskId · priorityLevel\nstackBytesUsed\nschedulerPolicy\n(PREEMPTIVE / COOP)" },
+        { op: "rect", x: 36.7, y: 28.7, w: 23.3, h: 14.7,
+          text: "AUTHORIZED WRITERS\nPER CELL\nper-cell list:\n  authorizedWriters[cellAddr]\n  = {taskId1, taskId2, ...}" },
+        { op: "rect", x: 62.2, y: 28.7, w: 34.4, h: 14.7,
+          text: "PRIORITY QUEUE\n(preemption policy)\nHigher priority -> executes first\nPriority sealed at task dispatch;\ncannot be retroactively changed\nwithout RTCR divergence" },
 
-        // ── LAYER 3: RECEIPTS
-        { type: "rect", x: 100, y: 318, w: 225, h: 115, label: "RTCR CHAIN\nRTCR-n = HMAC(K,\n  taskId ∥ priorityLevel\n  ∥ stackBytesUsed\n  ∥ schedulerPolicy\n  ∥ sifContextHash\n  ∥ issuedAt ∥ prevTag)" },
-        { type: "rect", x: 345, y: 318, w: 185, h: 115, label: "RWA GATE\nwrite allowed iff\n  taskId ∈\n  authorizedWriters\nunauthorized write\n→ STC divergence\nat next entry" },
-        { type: "rect", x: 550, y: 318, w: 320, h: 115, label: "STC CHAIN\nSTC-n = HMAC(K,\n  cellAddr ∥ prevState ∥ nextState\n  ∥ stateDelta ∥ issuedAt ∥ prevTag)\nSTC.1: STC(s₁→s₂) ≠ STC(s₁→s₃)\nSTC.2: deletion → divergence\nSTC.3: address binding" },
+        // ── LAYER 3: RECEIPTS ────────────────────────────────────────────────
+        { op: "rect", x: 11.1, y: 46.8, w: 25.0, h: 16.9,
+          text: "RTCR CHAIN\nRTCR-n = HMAC(K,\n  taskId || priorityLevel\n  || stackBytesUsed\n  || schedulerPolicy\n  || sifContextHash\n  || issuedAt || prevTag)" },
+        { op: "rect", x: 38.3, y: 46.8, w: 20.6, h: 16.9,
+          text: "RWA GATE\nwrite allowed iff\n  taskId in\n  authorizedWriters\nunauthorized write\n-> STC divergence\nat next entry" },
+        { op: "rect", x: 61.1, y: 46.8, w: 35.6, h: 16.9,
+          text: "STC CHAIN\nSTC-n = HMAC(K,\n  cellAddr || prevState || nextState\n  || stateDelta || issuedAt || prevTag)\nSTC.1: STC(s1->s2) != STC(s1->s3)\nSTC.2: deletion -> divergence\nSTC.3: address binding" },
 
-        // ── LAYER 4: ANCHOR
-        { type: "rect", x: 100, y: 458, w: 210, h: 115, label: "RHA — HW ANCHOR\ncellStateHash =\n  SHA-256(cellAddr\n  ∥ cellState ∥ wearEpoch)\nanchorTag =\n  SHA-256(cellStateHash\n  ∥ issuedAt)" },
-        { type: "rect", x: 330, y: 458, w: 210, h: 115, label: "RFG — FRESHNESS\nfreshness iff:\n  (wearEpoch −\n  referenceEpoch)\n  ≤ freshnessBound\nhardware clock;\nnon-resettable" },
-        { type: "rect", x: 560, y: 458, w: 310, h: 115, label: "RIS — INTEGRITY SEAL\ncombinedSeal =\n  SHA-256(\n    payloadHash\n    ∥ SHA-256(cellAddr\n              ∥ cellState))\nRIS.1: payload binding\nRIS.2: hw binding\nRIS.3: cross-layer binding" },
+        // ── LAYER 4: ANCHOR ──────────────────────────────────────────────────
+        { op: "rect", x: 11.1, y: 67.4, w: 23.3, h: 16.9,
+          text: "RHA — HW ANCHOR\ncellStateHash =\n  SHA-256(cellAddr\n  || cellState || wearEpoch)\nanchorTag =\n  SHA-256(cellStateHash\n  || issuedAt)" },
+        { op: "rect", x: 36.7, y: 67.4, w: 23.3, h: 16.9,
+          text: "RFG — FRESHNESS\nfreshness iff:\n  (wearEpoch -\n  referenceEpoch)\n  <= freshnessBound\nhardware clock;\nnon-resettable" },
+        { op: "rect", x: 62.2, y: 67.4, w: 34.4, h: 16.9,
+          text: "RIS — INTEGRITY SEAL\ncombinedSeal =\n  SHA-256(\n    payloadHash\n    || SHA-256(cellAddr\n              || cellState))\nRIS.1: payload binding\nRIS.2: hw binding\nRIS.3: cross-layer binding" },
 
-        // ── LAYER 5: BRIDGE
-        { type: "rect", x: 100, y: 595, w: 460, h: 70, label: "RCP — CROSS-PROTOCOL BRIDGE\nbridgeHash = SHA-256(stcChainHead ∥ wecChainHead ∥ rhaChainHead)\nRCP.1: FAM-T binding  |  RCP.2: FAM-U binding  |  RCP.3: manifest binding" },
-        { type: "rect", x: 580, y: 595, w: 290, h: 70, label: "VERIGATE ANCHOR EXPORT\nverigateAnchorTag exported\nfor off-device verification\n(tamper-evident, non-keyed)" },
+        // ── LAYER 5: BRIDGE ──────────────────────────────────────────────────
+        { op: "rect", x: 11.1, y: 87.5, w: 51.1, h: 10.3,
+          text: "RCP — CROSS-PROTOCOL BRIDGE\nbridgeHash = SHA-256(stcChainHead || wecChainHead || rhaChainHead)\nRCP.1: FAM-T binding  |  RCP.2: FAM-U binding  |  RCP.3: manifest binding" },
+        { op: "rect", x: 64.4, y: 87.5, w: 32.2, h: 10.3,
+          text: "VERIGATE ANCHOR EXPORT\nverigateAnchorTag exported\nfor off-device verification\n(tamper-evident, non-keyed)" },
 
-        // ── Vertical arrows
-        { type: "arrow", x1: 205, y1: 172, x2: 205, y2: 195 },
-        { type: "arrow", x1: 435, y1: 172, x2: 435, y2: 195 },
-        { type: "arrow", x1: 715, y1: 172, x2: 715, y2: 195 },
-        { type: "arrow", x1: 205, y1: 295, x2: 205, y2: 318 },
-        { type: "arrow", x1: 435, y1: 295, x2: 435, y2: 318 },
-        { type: "arrow", x1: 715, y1: 295, x2: 715, y2: 318 },
-        { type: "arrow", x1: 205, y1: 433, x2: 205, y2: 458 },
-        { type: "arrow", x1: 435, y1: 433, x2: 435, y2: 458 },
-        { type: "arrow", x1: 715, y1: 433, x2: 715, y2: 458 },
-        { type: "arrow", x1: 330, y1: 573, x2: 330, y2: 595 },
-        { type: "arrow", x1: 715, y1: 573, x2: 715, y2: 595 },
-        { type: "arrow", x1: 560, y1: 630, x2: 580, y2: 630 },
+        // ── Vertical arrows between layers ───────────────────────────────────
+        // L1 -> L2
+        { op: "arrow", x1: 22.8, y1: 25.3, x2: 22.8, y2: 28.7 },
+        { op: "arrow", x1: 48.3, y1: 25.3, x2: 48.3, y2: 28.7 },
+        { op: "arrow", x1: 79.4, y1: 25.3, x2: 79.4, y2: 28.7 },
+        // L2 -> L3
+        { op: "arrow", x1: 22.8, y1: 43.4, x2: 22.8, y2: 46.8 },
+        { op: "arrow", x1: 48.3, y1: 43.4, x2: 48.3, y2: 46.8 },
+        { op: "arrow", x1: 79.4, y1: 43.4, x2: 79.4, y2: 46.8 },
+        // L3 -> L4
+        { op: "arrow", x1: 22.8, y1: 63.7, x2: 22.8, y2: 67.4 },
+        { op: "arrow", x1: 48.3, y1: 63.7, x2: 48.3, y2: 67.4 },
+        { op: "arrow", x1: 79.4, y1: 63.7, x2: 79.4, y2: 67.4 },
+        // L4 -> L5
+        { op: "arrow", x1: 36.7, y1: 84.3, x2: 36.7, y2: 87.5 },
+        { op: "arrow", x1: 79.4, y1: 84.3, x2: 79.4, y2: 87.5 },
+        // RCP -> VeriGate (horizontal)
+        { op: "arrow", x1: 62.2, y1: 92.6, x2: 64.4, y2: 92.6 },
       ],
     },
 
     // ── FIG. 2: Task-Execution Receipt Construction ───────────────────────────
+    // Original viewport: 900 × 660  → div_x = 9, div_y = 6.6
     {
-      id: "fig2",
-      label: "FIG. 2",
+      n: 2,
       caption: "Task-Execution Receipt Construction — RTCR formula, RWA Write Authorization Gate, STC Chain with Divergence Paths",
-      width: 900,
-      height: 660,
-      elements: [
-        { type: "text", x: 450, y: 22, text: "FIG. 2 — TASK-EXECUTION RECEIPT CONSTRUCTION (RTCR · RWA · STC)", fontSize: 11, bold: true, align: "center" },
+      draw: [
+        // ── Title ────────────────────────────────────────────────────────────
+        { op: "text", x: 50, y: 3.3, text: "FIG. 2 — TASK-EXECUTION RECEIPT CONSTRUCTION (RTCR · RWA · STC)", size: 11, bold: true, align: "center" },
 
-        // ── Left column: RTCR
-        { type: "text", x: 175, y: 48, text: "RTCR — RTOS TASK-BOUND CRTA RECEIPT", fontSize: 10, bold: true, align: "center" },
+        // ── Left column: RTCR ────────────────────────────────────────────────
+        { op: "text", x: 19.4, y: 7.3, text: "RTCR — RTOS TASK-BOUND CRTA RECEIPT", size: 10, bold: true, align: "center" },
 
-        { type: "rect", x: 20,  y: 60, w: 310, h: 55, label: "RTOS TASK DISPATCH\ntaskId  priorityLevel  stackBytesUsed  schedulerPolicy\nsifContextHash = SHA-256(safety-info-context)" },
-        { type: "arrow", x1: 175, y1: 115, x2: 175, y2: 135 },
-        { type: "rect", x: 20,  y: 135, w: 310, h: 75, label: "RTCR-n = HMAC(K,\n  taskId ∥ priorityLevel ∥ stackBytesUsed\n  ∥ schedulerPolicy ∥ sifContextHash\n  ∥ issuedAt ∥ prevRtcrTag)" },
-        { type: "arrow", x1: 175, y1: 210, x2: 175, y2: 230 },
-        { type: "rect", x: 20, y: 230, w: 310, h: 50, label: "Append RTCR-n to chain\nprevRtcrTag ← RTCR-n" },
+        { op: "rect", x: 2.2, y: 9.1, w: 34.4, h: 8.3,
+          text: "RTOS TASK DISPATCH\ntaskId  priorityLevel  stackBytesUsed  schedulerPolicy\nsifContextHash = SHA-256(safety-info-context)" },
+        { op: "arrow", x1: 19.4, y1: 17.4, x2: 19.4, y2: 20.5 },
+        { op: "rect", x: 2.2, y: 20.5, w: 34.4, h: 11.4,
+          text: "RTCR-n = HMAC(K,\n  taskId || priorityLevel || stackBytesUsed\n  || schedulerPolicy || sifContextHash\n  || issuedAt || prevRtcrTag)" },
+        { op: "arrow", x1: 19.4, y1: 31.8, x2: 19.4, y2: 34.8 },
+        { op: "rect", x: 2.2, y: 34.8, w: 34.4, h: 7.6,
+          text: "Append RTCR-n to chain\nprevRtcrTag <- RTCR-n" },
 
-        // ── Divergence annotations
-        { type: "text", x: 20, y: 302, text: "RTCR.1 — taskId substitution:", fontSize: 9, bold: true },
-        { type: "text", x: 20, y: 315, text: "  task A impersonates B → taskId changes → RTCR-n diverges", fontSize: 9 },
-        { type: "text", x: 20, y: 330, text: "RTCR.2 — priority spoofing:", fontSize: 9, bold: true },
-        { type: "text", x: 20, y: 343, text: "  low-priority claims HIGH → priorityLevel changes → diverges", fontSize: 9 },
-        { type: "text", x: 20, y: 358, text: "RTCR.3 — stack overflow bypass:", fontSize: 9, bold: true },
-        { type: "text", x: 20, y: 371, text: "  smash beyond allocation → stackBytesUsed changes → diverges", fontSize: 9 },
+        // ── Divergence annotations (left) ────────────────────────────────────
+        { op: "text", x: 2.2, y: 45.8, text: "RTCR.1 — taskId substitution:", size: 9, bold: true },
+        { op: "text", x: 2.2, y: 47.7, text: "  task A impersonates B -> taskId changes -> RTCR-n diverges", size: 9 },
+        { op: "text", x: 2.2, y: 50.0, text: "RTCR.2 — priority spoofing:", size: 9, bold: true },
+        { op: "text", x: 2.2, y: 52.0, text: "  low-priority claims HIGH -> priorityLevel changes -> diverges", size: 9 },
+        { op: "text", x: 2.2, y: 54.2, text: "RTCR.3 — stack overflow bypass:", size: 9, bold: true },
+        { op: "text", x: 2.2, y: 56.2, text: "  smash beyond allocation -> stackBytesUsed changes -> diverges", size: 9 },
 
-        // ── Divider
-        { type: "line", x1: 355, y1: 42, x2: 355, y2: 640 },
+        // ── Vertical divider ─────────────────────────────────────────────────
+        { op: "line", x1: 39.4, y1: 6.4, x2: 39.4, y2: 97.0 },
 
-        // ── Right column: RWA + STC
-        { type: "text", x: 630, y: 48, text: "RWA GATE + STC CHAIN", fontSize: 10, bold: true, align: "center" },
+        // ── Right column: RWA + STC ──────────────────────────────────────────
+        { op: "text", x: 70, y: 7.3, text: "RWA GATE + STC CHAIN", size: 10, bold: true, align: "center" },
 
-        { type: "rect", x: 370, y: 60, w: 200, h: 50, label: "PCM WRITE REQUEST\ntaskId · cellAddr · newState" },
-        { type: "arrow", x1: 470, y1: 110, x2: 470, y2: 135 },
+        { op: "rect", x: 41.1, y: 9.1, w: 22.2, h: 7.6,
+          text: "PCM WRITE REQUEST\ntaskId · cellAddr · newState" },
+        { op: "arrow", x1: 52.2, y1: 16.7, x2: 52.2, y2: 20.5 },
 
         // Decision diamond for RWA
-        { type: "diamond", x: 470, y: 155, w: 180, h: 55, label: "taskId ∈\nauthorizedWriters?" },
-        { type: "arrow", x1: 560, y1: 182, x2: 660, y2: 182, label: "NO" },
-        { type: "rect", x: 665, y: 158, w: 210, h: 50, label: "UNAUTHORIZED WRITE\n→ logged; STC-next\n   tag diverges (RWA.2)" },
-        { type: "arrow", x1: 470, y1: 210, x2: 470, y2: 230, label: "YES" },
+        { op: "diamond", x: 52.2, y: 27.0, w: 20.0, h: 8.3,
+          text: "taskId in\nauthorizedWriters?" },
+        // NO branch (right)
+        { op: "arrow", x1: 62.2, y1: 27.6, x2: 73.3, y2: 27.6 },
+        { op: "text", x: 63.0, y: 25.8, text: "NO", size: 9 },
+        { op: "rect", x: 73.9, y: 23.9, w: 23.3, h: 7.6,
+          text: "UNAUTHORIZED WRITE\n-> logged; STC-next\n   tag diverges (RWA.2)" },
+        // YES branch (down)
+        { op: "arrow", x1: 52.2, y1: 31.8, x2: 52.2, y2: 34.8 },
+        { op: "text", x: 53.3, y: 32.0, text: "YES", size: 9 },
 
-        { type: "rect", x: 370, y: 230, w: 200, h: 55, label: "AUTHORIZED WRITE\ncellState ← newState\nprevState saved" },
-        { type: "arrow", x1: 470, y1: 285, x2: 470, y2: 310 },
+        { op: "rect", x: 41.1, y: 34.8, w: 22.2, h: 8.3,
+          text: "AUTHORIZED WRITE\ncellState <- newState\nprevState saved" },
+        { op: "arrow", x1: 52.2, y1: 43.2, x2: 52.2, y2: 47.0 },
 
-        { type: "rect", x: 370, y: 310, w: 510, h: 80, label: "STC-n = HMAC(K,\n  cellAddr ∥ prevState ∥ nextState ∥ stateDelta\n  ∥ issuedAt ∥ prevStcTag)\nSTC.1: STC(s₁→s₂) ≠ STC(s₁→s₃) for s₂ ≠ s₃\nSTC.2: deletion → divergence at STC-(n+1)\nSTC.3: cellAddr binds receipt to exact cell" },
-        { type: "arrow", x1: 625, y1: 390, x2: 625, y2: 415 },
+        { op: "rect", x: 41.1, y: 47.0, w: 56.7, h: 12.1,
+          text: "STC-n = HMAC(K,\n  cellAddr || prevState || nextState || stateDelta\n  || issuedAt || prevStcTag)\nSTC.1: STC(s1->s2) != STC(s1->s3) for s2 != s3\nSTC.2: deletion -> divergence at STC-(n+1)\nSTC.3: cellAddr binds receipt to exact cell" },
+        { op: "arrow", x1: 69.4, y1: 59.1, x2: 69.4, y2: 62.9 },
 
-        { type: "rect", x: 370, y: 415, w: 510, h: 50, label: "Append STC-n to chain  |  prevStcTag ← STC-n\nChain head exported to RCP bridge at interval" },
+        { op: "rect", x: 41.1, y: 62.9, w: 56.7, h: 7.6,
+          text: "Append STC-n to chain  |  prevStcTag <- STC-n\nChain head exported to RCP bridge at interval" },
 
-        // ── STC deletion example
-        { type: "text", x: 375, y: 485, text: "Deletion detection example:", fontSize: 9, bold: true },
-        { type: "rect", x: 375, y: 498, w: 80, h: 35, label: "STC-1\n(valid)" },
-        { type: "rect", x: 475, y: 498, w: 80, h: 35, label: "STC-2\n(DELETED)" },
-        { type: "rect", x: 575, y: 498, w: 80, h: 35, label: "STC-3\n(stored)" },
-        { type: "arrow", x1: 455, y1: 515, x2: 475, y2: 515 },
-        { type: "line", x1: 475, y1: 498, x2: 555, y2: 533 },
-        { type: "line", x1: 555, y1: 498, x2: 475, y2: 533 },
-        { type: "arrow", x1: 555, y1: 515, x2: 575, y2: 515 },
-        { type: "text", x: 375, y: 550, text: "Recompute STC-3 with prevTag=STC-1 tag → differs from stored STC-3 → deletion detected", fontSize: 9 },
+        // ── STC deletion example ─────────────────────────────────────────────
+        { op: "text", x: 41.7, y: 73.5, text: "Deletion detection example:", size: 9, bold: true },
+        { op: "rect", x: 41.7, y: 75.5, w: 8.9, h: 5.3, text: "STC-1\n(valid)" },
+        { op: "rect", x: 52.8, y: 75.5, w: 8.9, h: 5.3, text: "STC-2\n(DELETED)" },
+        { op: "rect", x: 63.9, y: 75.5, w: 8.9, h: 5.3, text: "STC-3\n(stored)" },
+        { op: "arrow", x1: 50.6, y1: 78.0, x2: 52.8, y2: 78.0 },
+        // X through deleted box
+        { op: "line", x1: 52.8, y1: 75.5, x2: 61.7, y2: 80.8 },
+        { op: "line", x1: 61.7, y1: 75.5, x2: 52.8, y2: 80.8 },
+        { op: "arrow", x1: 61.7, y1: 78.0, x2: 63.9, y2: 78.0 },
+        { op: "text", x: 41.7, y: 83.3, text: "Recompute STC-3 with prevTag=STC-1 tag -> differs from stored STC-3 -> deletion detected", size: 9 },
       ],
     },
 
     // ── FIG. 3: Hardware Anchor + Bridge ─────────────────────────────────────
+    // Original viewport: 900 × 660  → div_x = 9, div_y = 6.6
     {
-      id: "fig3",
-      label: "FIG. 3",
+      n: 3,
       caption: "Hardware Anchor and Cross-Protocol Bridge — RHA cell-state hash, RFG freshness gate, RIS cross-layer seal, RCP bridge receipt",
-      width: 900,
-      height: 660,
-      elements: [
-        { type: "text", x: 450, y: 22, text: "FIG. 3 — HARDWARE ANCHOR AND CROSS-PROTOCOL BRIDGE (RHA · RFG · RIS · RCP)", fontSize: 11, bold: true, align: "center" },
+      draw: [
+        // ── Title ────────────────────────────────────────────────────────────
+        { op: "text", x: 50, y: 3.3, text: "FIG. 3 — HARDWARE ANCHOR AND CROSS-PROTOCOL BRIDGE (RHA · RFG · RIS · RCP)", size: 11, bold: true, align: "center" },
 
-        // ── RHA (top-left)
-        { type: "text", x: 175, y: 48, text: "RHA — HARDWARE ANCHOR", fontSize: 10, bold: true, align: "center" },
-        { type: "rect", x: 20,  y: 60, w: 310, h: 55, label: "PCM ANCHOR CELL QUERY\nanchorCellAddr · cellState · wearEpoch\n(read from hardware register at anchor time)" },
-        { type: "arrow", x1: 175, y1: 115, x2: 175, y2: 140 },
-        { type: "rect", x: 20,  y: 140, w: 310, h: 50, label: "cellStateHash = SHA-256(\n  anchorCellAddr ∥ cellState ∥ wearEpoch)" },
-        { type: "arrow", x1: 175, y1: 190, x2: 175, y2: 215 },
-        { type: "rect", x: 20,  y: 215, w: 310, h: 50, label: "verigateAnchorTag = SHA-256(\n  cellStateHash ∥ issuedAt)" },
-        { type: "text", x: 22, y: 280, text: "RHA.1: cell binding — different cell → different tag", fontSize: 9 },
-        { type: "text", x: 22, y: 293, text: "RHA.2: epoch binding — past state cannot replay", fontSize: 9 },
-        { type: "text", x: 22, y: 306, text: "RHA.3: VeriGate compatible anchor format", fontSize: 9 },
+        // ── RHA (top-left) ───────────────────────────────────────────────────
+        { op: "text", x: 19.4, y: 7.3, text: "RHA — HARDWARE ANCHOR", size: 10, bold: true, align: "center" },
+        { op: "rect", x: 2.2, y: 9.1, w: 34.4, h: 8.3,
+          text: "PCM ANCHOR CELL QUERY\nanchorCellAddr · cellState · wearEpoch\n(read from hardware register at anchor time)" },
+        { op: "arrow", x1: 19.4, y1: 17.4, x2: 19.4, y2: 21.2 },
+        { op: "rect", x: 2.2, y: 21.2, w: 34.4, h: 7.6,
+          text: "cellStateHash = SHA-256(\n  anchorCellAddr || cellState || wearEpoch)" },
+        { op: "arrow", x1: 19.4, y1: 28.8, x2: 19.4, y2: 32.6 },
+        { op: "rect", x: 2.2, y: 32.6, w: 34.4, h: 7.6,
+          text: "verigateAnchorTag = SHA-256(\n  cellStateHash || issuedAt)" },
+        { op: "text", x: 2.4, y: 42.4, text: "RHA.1: cell binding — different cell -> different tag", size: 9 },
+        { op: "text", x: 2.4, y: 44.4, text: "RHA.2: epoch binding — past state cannot replay", size: 9 },
+        { op: "text", x: 2.4, y: 46.4, text: "RHA.3: VeriGate compatible anchor format", size: 9 },
 
-        // ── RFG (top-right)
-        { type: "text", x: 650, y: 48, text: "RFG — FRESHNESS GATE", fontSize: 10, bold: true, align: "center" },
-        { type: "rect", x: 390, y: 60, w: 490, h: 55, label: "READ WEAR COUNTER (HARDWARE REGISTER)\nwearEpoch = current write-cycle count (monotonically increasing)\nphysically incremented per cell write; cannot be decremented" },
-        { type: "arrow", x1: 635, y1: 115, x2: 635, y2: 140 },
-        { type: "diamond", x: 635, y: 160, w: 220, h: 55, label: "(wearEpoch − referenceEpoch)\n≤ freshnessBound ?" },
-        { type: "arrow", x1: 745, y1: 187, x2: 800, y2: 187, label: "NO" },
-        { type: "rect", x: 803, y: 170, w: 80, h: 35, label: "STALE\n(reject)" },
-        { type: "arrow", x1: 635, y1: 215, x2: 635, y2: 238, label: "YES" },
-        { type: "rect", x: 490, y: 238, w: 290, h: 45, label: "FRESH — seal (wearEpoch, referenceEpoch, freshnessBound)\ninto RFG receipt chained to RHA" },
-        { type: "text", x: 392, y: 300, text: "RFG.1: freshness predicate verifiable from sealed fields", fontSize: 9 },
-        { type: "text", x: 392, y: 313, text: "RFG.2: freshnessBound binding prevents stale anchor reuse", fontSize: 9 },
-        { type: "text", x: 392, y: 326, text: "RFG.3: wearEpoch monotonicity — hardware guaranteed", fontSize: 9 },
+        // ── RFG (top-right) ──────────────────────────────────────────────────
+        { op: "text", x: 72.2, y: 7.3, text: "RFG — FRESHNESS GATE", size: 10, bold: true, align: "center" },
+        { op: "rect", x: 43.3, y: 9.1, w: 54.4, h: 8.3,
+          text: "READ WEAR COUNTER (HARDWARE REGISTER)\nwearEpoch = current write-cycle count (monotonically increasing)\nphysically incremented per cell write; cannot be decremented" },
+        { op: "arrow", x1: 70.6, y1: 17.4, x2: 70.6, y2: 21.2 },
+        { op: "diamond", x: 70.6, y: 29.5, w: 24.4, h: 8.3,
+          text: "(wearEpoch - referenceEpoch)\n<= freshnessBound ?" },
+        // NO branch
+        { op: "arrow", x1: 82.8, y1: 28.3, x2: 88.9, y2: 28.3 },
+        { op: "text", x: 83.5, y: 26.5, text: "NO", size: 9 },
+        { op: "rect", x: 89.0, y: 25.8, w: 8.9, h: 5.3, text: "STALE\n(reject)" },
+        // YES branch
+        { op: "arrow", x1: 70.6, y1: 32.6, x2: 70.6, y2: 36.1 },
+        { op: "text", x: 71.7, y: 33.0, text: "YES", size: 9 },
+        { op: "rect", x: 54.4, y: 36.1, w: 32.2, h: 6.8,
+          text: "FRESH — seal (wearEpoch, referenceEpoch, freshnessBound)\ninto RFG receipt chained to RHA" },
+        { op: "text", x: 43.6, y: 45.5, text: "RFG.1: freshness predicate verifiable from sealed fields", size: 9 },
+        { op: "text", x: 43.6, y: 47.5, text: "RFG.2: freshnessBound binding prevents stale anchor reuse", size: 9 },
+        { op: "text", x: 43.6, y: 49.5, text: "RFG.3: wearEpoch monotonicity — hardware guaranteed", size: 9 },
 
-        // ── Divider
-        { type: "line", x1: 30, y1: 345, x2: 870, y2: 345 },
+        // ── Horizontal divider ───────────────────────────────────────────────
+        { op: "line", x1: 3.3, y1: 52.3, x2: 96.7, y2: 52.3 },
 
-        // ── RIS (bottom-left)
-        { type: "text", x: 175, y: 360, text: "RIS — CROSS-LAYER INTEGRITY SEAL", fontSize: 10, bold: true, align: "center" },
-        { type: "rect", x: 20,  y: 378, w: 145, h: 55, label: "SOFTWARE\nPAYLOAD\npayloadHash =\nSHA-256(payload)" },
-        { type: "rect", x: 185, y: 378, w: 145, h: 55, label: "HARDWARE\nCELL STATE\ncellAddr\ncellState" },
-        { type: "arrow", x1: 92,  y1: 433, x2: 150, y2: 455 },
-        { type: "arrow", x1: 257, y1: 433, x2: 200, y2: 455 },
-        { type: "rect", x: 20,  y: 455, w: 310, h: 60, label: "combinedSeal = SHA-256(\n  payloadHash\n  ∥ SHA-256(cellAddr ∥ cellState))\nRIS.1: sw change → payloadHash changes\nRIS.2: hw change → inner hash changes\nRIS.3: cross-layer: both must match" },
+        // ── RIS (bottom-left) ────────────────────────────────────────────────
+        { op: "text", x: 19.4, y: 54.5, text: "RIS — CROSS-LAYER INTEGRITY SEAL", size: 10, bold: true, align: "center" },
+        { op: "rect", x: 2.2, y: 57.3, w: 16.1, h: 8.3,
+          text: "SOFTWARE\nPAYLOAD\npayloadHash =\nSHA-256(payload)" },
+        { op: "rect", x: 20.6, y: 57.3, w: 16.1, h: 8.3,
+          text: "HARDWARE\nCELL STATE\ncellAddr\ncellState" },
+        // Arrows converging down
+        { op: "arrow", x1: 10.2,  y1: 65.6, x2: 16.7, y2: 68.9 },
+        { op: "arrow", x1: 28.6,  y1: 65.6, x2: 22.2, y2: 68.9 },
+        { op: "rect", x: 2.2, y: 68.9, w: 34.4, h: 9.1,
+          text: "combinedSeal = SHA-256(\n  payloadHash\n  || SHA-256(cellAddr || cellState))\nRIS.1: sw change -> payloadHash changes\nRIS.2: hw change -> inner hash changes\nRIS.3: cross-layer: both must match" },
 
-        // ── RCP (bottom-right)
-        { type: "text", x: 635, y: 360, text: "RCP — CROSS-PROTOCOL BRIDGE", fontSize: 10, bold: true, align: "center" },
-        { type: "rect", x: 390, y: 378, w: 140, h: 45, label: "STC CHAIN HEAD\nstcChainHead\n(last STC-n tag)" },
-        { type: "rect", x: 550, y: 378, w: 140, h: 45, label: "WEC CHAIN HEAD\nwecChainHead\n(wear-epoch chain)" },
-        { type: "rect", x: 710, y: 378, w: 170, h: 45, label: "RHA CHAIN HEAD\nrhaChainHead\n(hw anchor chain)" },
-        { type: "arrow", x1: 460, y1: 423, x2: 570, y2: 455 },
-        { type: "arrow", x1: 620, y1: 423, x2: 590, y2: 455 },
-        { type: "arrow", x1: 795, y1: 423, x2: 640, y2: 455 },
-        { type: "rect", x: 390, y: 455, w: 490, h: 55, label: "bridgeHash = SHA-256(stcChainHead ∥ wecChainHead ∥ rhaChainHead)\nRCP.1: FAM-T binding  |  RCP.2: FAM-U binding  |  RCP.3: manifest binding" },
-        { type: "arrow", x1: 635, y1: 510, x2: 635, y2: 535 },
-        { type: "rect", x: 390, y: 535, w: 490, h: 55, label: "VERIGATE ANCHOR EXPORT\nbridgeHash  +  verigateAnchorTag  →  off-device verifier\nComposition: PCM^RTOS Codec → CRTA Chains → VeriGate → Bridge\n(tamper-evident, non-keyed; proves chain binding, not hardware certification)" },
+        // ── RCP (bottom-right) ───────────────────────────────────────────────
+        { op: "text", x: 70.6, y: 54.5, text: "RCP — CROSS-PROTOCOL BRIDGE", size: 10, bold: true, align: "center" },
+        { op: "rect", x: 43.3, y: 57.3, w: 15.6, h: 6.8,
+          text: "STC CHAIN HEAD\nstcChainHead\n(last STC-n tag)" },
+        { op: "rect", x: 61.1, y: 57.3, w: 15.6, h: 6.8,
+          text: "WEC CHAIN HEAD\nwecChainHead\n(wear-epoch chain)" },
+        { op: "rect", x: 78.9, y: 57.3, w: 18.9, h: 6.8,
+          text: "RHA CHAIN HEAD\nrhaChainHead\n(hw anchor chain)" },
+        // Arrows converging to bridge hash
+        { op: "arrow", x1: 51.1, y1: 64.1, x2: 63.3, y2: 68.9 },
+        { op: "arrow", x1: 68.9, y1: 64.1, x2: 65.5, y2: 68.9 },
+        { op: "arrow", x1: 88.3, y1: 64.1, x2: 71.1, y2: 68.9 },
+        { op: "rect", x: 43.3, y: 68.9, w: 54.4, h: 8.3,
+          text: "bridgeHash = SHA-256(stcChainHead || wecChainHead || rhaChainHead)\nRCP.1: FAM-T binding  |  RCP.2: FAM-U binding  |  RCP.3: manifest binding" },
+        { op: "arrow", x1: 70.6, y1: 77.3, x2: 70.6, y2: 81.1 },
+        { op: "rect", x: 43.3, y: 81.1, w: 54.4, h: 8.3,
+          text: "VERIGATE ANCHOR EXPORT\nbridgeHash  +  verigateAnchorTag  ->  off-device verifier\nComposition: PCM^RTOS Codec -> CRTA Chains -> VeriGate -> Bridge\n(tamper-evident, non-keyed; proves chain binding, not hardware certification)" },
       ],
     },
   ],

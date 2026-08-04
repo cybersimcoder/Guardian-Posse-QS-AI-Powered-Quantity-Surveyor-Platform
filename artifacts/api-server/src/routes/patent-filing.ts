@@ -31,6 +31,8 @@ const ALLOWED_FILES: Record<string, string> = {
   "57-codeword-encryption-session-suite.md":              "text/markdown; charset=utf-8",
   "58-nucleus-codec-attestation-drawings.pdf":            "application/pdf",
   "58-nucleus-codec-attestation.md":                      "text/markdown; charset=utf-8",
+  "88-pcmrtos-governance-bundle-drawings.pdf":            "application/pdf",
+  "88-pcmrtos-governance-bundle.md":                      "text/markdown; charset=utf-8",
 };
 
 router.get("/patent-filing/applications/:filename", (req, res) => {
