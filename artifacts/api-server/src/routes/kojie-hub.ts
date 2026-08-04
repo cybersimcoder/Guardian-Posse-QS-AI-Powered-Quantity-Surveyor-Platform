@@ -4517,4 +4517,49 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   }
 });
 
+// ── GET /api/kojie/pentest/nodes — Clerk-protected list of registered pentest nodes ──
+router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Response) => {
+  try {
+    const { rows } = await pool.query(`
+      SELECT
+        node_id, hostname, platform, arch,
+        ip_address, agent_version, pentest_pi_mode,
+        first_seen, last_seen, last_checkin,
+        engagement_id, tier, c2_port,
+        tools_installed, msf_installed,
+        crta_hash, arcs_score
+      FROM pentest_nodes
+      ORDER BY last_seen DESC NULLS LAST
+      LIMIT 50
+    `);
+    return res.json({ ok: true, count: rows.length, nodes: rows, ts: new Date().toISOString() });
+  } catch (err: unknown) {
+    // Table may not exist yet if no Pi has checked in
+    return res.json({ ok: true, count: 0, nodes: [], ts: new Date().toISOString() });
+  }
+});
+
+// ── GET /api/kojie/pentest/status — Clerk-protected pentest fleet health ─────
+router.get("/kojie/pentest/status", requireAuth, async (_req: Request, res: Response) => {
+  try {
+    const { rows } = await pool.query(`
+      SELECT
+        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '10 minutes') AS active,
+        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '24 hours')   AS recent,
+        COUNT(*)                                                             AS total
+      FROM pentest_nodes
+    `);
+    const r = rows[0] ?? { active: 0, recent: 0, total: 0 };
+    return res.json({
+      ok: true,
+      active: Number(r.active),
+      recent: Number(r.recent),
+      total:  Number(r.total),
+      ts: new Date().toISOString(),
+    });
+  } catch {
+    return res.json({ ok: true, active: 0, recent: 0, total: 0, ts: new Date().toISOString() });
+  }
+});
+
 export default router;

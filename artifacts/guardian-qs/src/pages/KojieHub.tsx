@@ -18,6 +18,7 @@ import {
   BookOpen, Atom, Thermometer, Droplets, Gauge, ShieldAlert,
   Monitor, Laptop, HardDrive, Server as ServerIcon,
   Heart, Plane, BrainCircuit, Search, X as XIcon, ScanLine,
+  Target, Usb, Play, Settings,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
@@ -512,6 +513,28 @@ export default function KojieHub() {
   const [arcsCert, setArcsCert] = useState<ArcsCertData | null>(null);
   const [arcsScore, setArcsScore] = useState<ArcsScoreData | null>(null);
 
+  // Pentest fleet state
+  type PentestNodeRow = {
+    node_id: string; hostname: string; platform: string; arch?: string;
+    ip_address?: string; agent_version?: string; pentest_pi_mode?: boolean;
+    first_seen?: string; last_seen?: string; last_checkin?: string;
+    engagement_id?: string; tier?: string; c2_port?: number;
+    tools_installed?: boolean; msf_installed?: boolean;
+    crta_hash?: string; arcs_score?: number;
+  };
+  type PentestFleetData = { ok: boolean; count: number; nodes: PentestNodeRow[]; ts: string };
+  type PentestFleetStatus = { ok: boolean; active: number; recent: number; total: number };
+  const [pentestNodes, setPentestNodes] = useState<PentestFleetData | null>(null);
+  const [pentestFleetStatus, setPentestFleetStatus] = useState<PentestFleetStatus | null>(null);
+  const [pentestNodesLoading, setPentestNodesLoading] = useState(false);
+
+  // Pentest install wizard state
+  const [ptPlatform, setPtPlatform] = useState<"pentest-pi" | "pentest-linux" | "pentest-mac">("pentest-pi");
+  const [ptWithMsf, setPtWithMsf] = useState(false);
+  const [ptSkipTools, setPtSkipTools] = useState(false);
+  const [ptTier, setPtTier] = useState<"home" | "enterprise" | "ot" | "nuclear">("enterprise");
+  const [ptCopied, setPtCopied] = useState(false);
+
   const [notifyState, setNotifyState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [notifyMsg, setNotifyMsg] = useState("");
   const [activeTab, setActiveTab] = useState<"pi-scripts" | "fleet-deploy">("pi-scripts");
@@ -557,9 +580,40 @@ export default function KojieHub() {
     } catch { /* silent — badge shows UNCERTIFIED */ }
   }, []);
 
+  const loadPentestNodes = useCallback(async () => {
+    setPentestNodesLoading(true);
+    try {
+      const [nodesRes, statusRes] = await Promise.all([
+        fetch(`${API}/api/kojie/pentest/nodes`),
+        fetch(`${API}/api/kojie/pentest/status`),
+      ]);
+      const nd = await nodesRes.json();
+      const sd = await statusRes.json();
+      if (nd?.ok) setPentestNodes(nd);
+      if (sd?.ok) setPentestFleetStatus(sd);
+    } catch { /* silent */ } finally { setPentestNodesLoading(false); }
+  }, []);
+
   useEffect(() => {
-    if (isKojie) { loadStatus(); loadMesh(); loadArcsCert(); }
-  }, [isKojie, loadStatus, loadMesh, loadArcsCert]);
+    if (isKojie) { loadStatus(); loadMesh(); loadArcsCert(); loadPentestNodes(); }
+  }, [isKojie, loadStatus, loadMesh, loadArcsCert, loadPentestNodes]);
+
+  // ── Computed install wizard command ─────────────────────────────────────────
+  const ptFlags = [
+    ...(ptWithMsf    ? ["--with-msf"]                    : []),
+    ...(ptSkipTools  ? ["--skip-tools"]                   : []),
+    ptTier !== "enterprise" ? [`--pi-tier=${ptTier}`]     : [],
+  ].flat();
+  const ptFlagStr = ptFlags.length ? ` -s -- ${ptFlags.join(" ")}` : "";
+  const ptCommand = `curl -fsSL "${API}/api/kojie/pi/script?target=${ptPlatform}" | sudo bash${ptFlagStr}`;
+  const ptDownloadUrl = `${API}/api/kojie/pi/script?target=${ptPlatform}${ptFlags.length ? `&flags=${encodeURIComponent(ptFlags.join(" "))}` : ""}`;
+
+  const copyPtCommand = () => {
+    navigator.clipboard.writeText(ptCommand).then(() => {
+      setPtCopied(true);
+      setTimeout(() => setPtCopied(false), 2500);
+    });
+  };
 
   const sendTestNotification = async () => {
     setNotifyState("sending");
@@ -1505,38 +1559,477 @@ export default function KojieHub() {
 
         {/* ── Pen Testing Command Center — FAM-PTP ────────────────────────── */}
         <section id="hub-section-pen-test">
-          <SectionHeader icon={ShieldAlert} label="Pen Testing Command Center — FAM-PTP · GP-#1766–#1775" color="rose" />
-          <p className="text-slate-500 text-sm mb-5">
-            Live offensive security GUI for GP's air-gapped pen testing node. Runs on Raspberry Pi, Linux desktops, and macOS M-series.
-            Every action issues a CRTA receipt — chain-of-custody from device attach to VeriGate evidence bridge.
-          </p>
+          <SectionHeader icon={Target} label="Pen Testing Command Center — FAM-PTP · GP-#1766–#1775" color="rose" />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Main launch card */}
-            <div className="rounded-xl border border-rose-800/50 bg-rose-950/10 p-5 flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-rose-950/60 border border-rose-700/40 flex items-center justify-center flex-shrink-0">
-                  <ShieldAlert className="w-5 h-5 text-rose-400" />
+          {/* ── Row 1: Fleet status + Install Wizard ──────────────────────── */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+
+            {/* Live Fleet Status */}
+            <div className="rounded-xl border border-rose-800/40 bg-rose-950/10 p-5 flex flex-col gap-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <ServerIcon className="w-4 h-4 text-rose-400" />
+                  <span className="text-slate-200 font-bold text-sm">Live Pentest Fleet</span>
                 </div>
-                <div>
-                  <div className="text-slate-100 font-bold text-sm">Command Center</div>
-                  <div className="text-slate-500 text-xs">8-tab live GUI · HAK5 · PCAP · nmap · C2 · MCP automation</div>
+                <button
+                  onClick={loadPentestNodes}
+                  disabled={pentestNodesLoading}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-800/60 hover:bg-slate-700/60 text-slate-300 text-xs transition-colors disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3 h-3 ${pentestNodesLoading ? "animate-spin" : ""}`} />
+                  Refresh
+                </button>
+              </div>
+
+              {/* KPI row */}
+              {pentestFleetStatus && (
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { label: "Active (10m)", val: pentestFleetStatus.active, color: "emerald" },
+                    { label: "Seen (24h)",   val: pentestFleetStatus.recent, color: "amber"   },
+                    { label: "Total Nodes",  val: pentestFleetStatus.total,  color: "rose"    },
+                  ].map(k => (
+                    <div key={k.label} className={`rounded-lg border border-${k.color}-800/40 bg-${k.color}-950/20 p-2.5 text-center`}>
+                      <div className={`text-${k.color}-300 text-lg font-black leading-none`}>{k.val}</div>
+                      <div className="text-slate-500 text-[10px] mt-0.5">{k.label}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Node list */}
+              {pentestNodesLoading && (
+                <div className="space-y-2">
+                  {[...Array(2)].map((_, i) => (
+                    <div key={i} className="h-14 rounded-lg border border-slate-800 bg-slate-900/40 animate-pulse" />
+                  ))}
+                </div>
+              )}
+
+              {!pentestNodesLoading && pentestNodes && pentestNodes.nodes.length === 0 && (
+                <div className="rounded-lg border border-slate-800 bg-slate-900/20 p-5 text-center">
+                  <Target className="w-8 h-8 text-slate-600 mx-auto mb-2" />
+                  <p className="text-slate-400 text-sm font-semibold mb-1">No nodes checked in yet</p>
+                  <p className="text-slate-600 text-xs">Run the install wizard on the right to deploy your first pentest node.</p>
+                </div>
+              )}
+
+              {!pentestNodesLoading && pentestNodes && pentestNodes.nodes.length > 0 && (
+                <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                  {pentestNodes.nodes.map(n => {
+                    const lastSeen = n.last_seen ? new Date(n.last_seen) : null;
+                    const minsAgo = lastSeen ? Math.floor((Date.now() - lastSeen.getTime()) / 60000) : null;
+                    const isActive = minsAgo !== null && minsAgo < 10;
+                    return (
+                      <div key={n.node_id} className={`rounded-lg border p-3 flex items-center gap-3 ${isActive ? "border-emerald-800/40 bg-emerald-950/10" : "border-slate-700/40 bg-slate-900/20"}`}>
+                        <div className={`w-2 h-2 rounded-full flex-shrink-0 ${isActive ? "bg-emerald-400 shadow-sm shadow-emerald-400/50" : "bg-slate-600"}`} />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-200 text-xs font-bold truncate">{n.hostname || n.node_id}</span>
+                            <span className="text-slate-600 text-[10px] font-mono">{n.platform}</span>
+                            {n.tier && <span className="text-rose-400 text-[10px] font-mono px-1 rounded bg-rose-950/40 border border-rose-800/30">{n.tier}</span>}
+                            {n.msf_installed && <span className="text-purple-400 text-[10px] font-mono">MSF</span>}
+                          </div>
+                          <div className="text-slate-600 text-[10px] mt-0.5 font-mono truncate">
+                            {n.ip_address && <span>{n.ip_address} · </span>}
+                            {n.arcs_score !== undefined && <span>ARCS {n.arcs_score}% · </span>}
+                            {lastSeen && <span>{minsAgo === 0 ? "just now" : `${minsAgo}m ago`}</span>}
+                          </div>
+                        </div>
+                        <div className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${isActive ? "text-emerald-400 bg-emerald-950/50 border-emerald-800/40" : "text-slate-500 bg-slate-900/40 border-slate-700/40"}`}>
+                          {isActive ? "ONLINE" : "OFFLINE"}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Launch to full GUI */}
+              <a
+                href="/kojie-tools/pentest-pi"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-auto flex items-center justify-center gap-2 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold transition-colors"
+              >
+                <Play className="w-4 h-4" />
+                Open 8-Tab Command Center
+                <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+              </a>
+            </div>
+
+            {/* ── Install Wizard ─────────────────────────────────────────── */}
+            <div className="rounded-xl border border-slate-700/50 bg-slate-900/30 p-5 flex flex-col gap-4">
+              <div className="flex items-center gap-2">
+                <Download className="w-4 h-4 text-rose-400" />
+                <span className="text-slate-200 font-bold text-sm">Node Install Wizard</span>
+                <span className="ml-auto text-[10px] text-slate-600 font-mono">FAM-PTP</span>
+              </div>
+
+              {/* Platform selector */}
+              <div>
+                <div className="text-slate-400 text-[10px] font-semibold uppercase tracking-wider mb-1.5">Platform</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {([
+                    { target: "pentest-pi"    as const, icon: "🥧", label: "Raspberry Pi",   sub: "Pi 4/5 · Pi OS Bookworm" },
+                    { target: "pentest-linux" as const, icon: "🐧", label: "Linux Desktop",  sub: "Ubuntu / Debian / Fedora" },
+                    { target: "pentest-mac"   as const, icon: "🍎", label: "macOS M-series", sub: "M1–M4 · Homebrew · launchd" },
+                  ]).map(p => (
+                    <button
+                      key={p.target}
+                      onClick={() => setPtPlatform(p.target)}
+                      className={`rounded-lg border p-2.5 flex flex-col gap-1 text-left transition-all ${ptPlatform === p.target ? "border-rose-600/60 bg-rose-950/30 ring-1 ring-rose-600/30" : "border-slate-700/50 bg-slate-900/40 hover:border-rose-700/40"}`}
+                    >
+                      <span className="text-base leading-none">{p.icon}</span>
+                      <span className={`text-xs font-bold ${ptPlatform === p.target ? "text-rose-300" : "text-slate-300"}`}>{p.label}</span>
+                      <span className="text-[10px] text-slate-600 leading-tight">{p.sub}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+
+              {/* Flag builder */}
+              <div>
+                <div className="text-slate-400 text-[10px] font-semibold uppercase tracking-wider mb-1.5">Options</div>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <button
+                    onClick={() => setPtWithMsf(v => !v)}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-semibold transition-all ${ptWithMsf ? "border-purple-600/60 bg-purple-950/30 text-purple-300" : "border-slate-700/50 bg-slate-900/40 text-slate-500 hover:border-slate-600"}`}
+                  >
+                    <div className={`w-3.5 h-3.5 rounded border flex items-center justify-center flex-shrink-0 ${ptWithMsf ? "bg-purple-600 border-purple-500" : "border-slate-600"}`}>
+                      {ptWithMsf && <Check className="w-2.5 h-2.5 text-white" />}
+                    </div>
+                    --with-msf
+                  </button>
+                  <button
+                    onClick={() => setPtSkipTools(v => !v)}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-semibold transition-all ${ptSkipTools ? "border-amber-600/60 bg-amber-950/30 text-amber-300" : "border-slate-700/50 bg-slate-900/40 text-slate-500 hover:border-slate-600"}`}
+                  >
+                    <div className={`w-3.5 h-3.5 rounded border flex items-center justify-center flex-shrink-0 ${ptSkipTools ? "bg-amber-600 border-amber-500" : "border-slate-600"}`}>
+                      {ptSkipTools && <Check className="w-2.5 h-2.5 text-white" />}
+                    </div>
+                    --skip-tools
+                  </button>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Settings className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
+                  <span className="text-slate-500 text-[10px]">Tier:</span>
+                  <select
+                    value={ptTier}
+                    onChange={e => setPtTier(e.target.value as typeof ptTier)}
+                    className="flex-1 bg-slate-900/60 border border-slate-700/60 rounded px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-rose-600/50"
+                  >
+                    <option value="home">home — personal lab</option>
+                    <option value="enterprise">enterprise — corp network (default)</option>
+                    <option value="ot">ot — OT/ICS/SCADA</option>
+                    <option value="nuclear">nuclear — DOE/NRC facility</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Generated command */}
+              <div>
+                <div className="text-slate-400 text-[10px] font-semibold uppercase tracking-wider mb-1.5">Generated Command</div>
+                <div className="rounded-lg bg-slate-950/80 border border-rose-900/40 p-3 relative group">
+                  <code className="text-[11px] font-mono text-rose-200 break-all leading-relaxed select-all">
+                    {ptCommand}
+                  </code>
+                  <button
+                    onClick={copyPtCommand}
+                    className="absolute top-2 right-2 p-1 rounded bg-slate-800/80 border border-slate-700/60 hover:bg-slate-700/80 transition-colors opacity-0 group-hover:opacity-100"
+                    title="Copy command"
+                  >
+                    {ptCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={copyPtCommand}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-semibold transition-colors"
+                >
+                  {ptCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {ptCopied ? "Copied!" : "Copy Command"}
+                </button>
+                <a
+                  href={`${API}/api/kojie/pi/script?target=${ptPlatform}`}
+                  download={`gp-${ptPlatform}-install.sh`}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-rose-700/50 bg-rose-950/20 hover:bg-rose-900/20 text-rose-300 text-xs font-semibold transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" /> Download .sh
+                </a>
+              </div>
+
+              {/* Flags legend */}
+              <div className="rounded-lg bg-slate-950/40 border border-slate-800 p-3 space-y-1.5">
+                <div className="text-slate-600 text-[10px] font-semibold uppercase tracking-wider">Flag Reference</div>
                 {[
-                  { label: "Status",      desc: "Node health · receipt schemas" },
-                  { label: "Engagement",  desc: "Scope CIDR gate (PTSC-CR)" },
-                  { label: "Devices",     desc: "HAK5 6-device register (HKAT-CR)" },
-                  { label: "Capture",     desc: "Passive PCAP + RPCA-CR" },
-                  { label: "Scan",        desc: "L2 harvest · scoped nmap (L4AS-CR)" },
-                  { label: "C2",          desc: "Receipted task dispatch" },
-                  { label: "Findings",    desc: "Severity triage (VGPT-CR)" },
-                  { label: "Automation",  desc: "MCP bash script generator" },
+                  { flag: "--with-msf",      desc: "Installs Metasploit Framework (adds ~2 GB, requires internet)" },
+                  { flag: "--skip-tools",    desc: "Skip apt/brew tool install — reuses existing nmap/tcpdump/etc." },
+                  { flag: "--pi-tier=<T>",   desc: "Sets engagement preset: home / enterprise / ot / nuclear" },
+                  { flag: "--api-key=<K>",   desc: "Override PENTEST_API_KEY (injected automatically at download)" },
+                  { flag: "-s -- <flags>",   desc: "Pass args to the script when piped through bash" },
+                ].map(f => (
+                  <div key={f.flag} className="flex gap-2">
+                    <code className="text-rose-400 text-[10px] font-mono flex-shrink-0 w-32">{f.flag}</code>
+                    <span className="text-slate-600 text-[10px] leading-tight">{f.desc}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* ── Row 2: Platform requirements ──────────────────────────────── */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+            {/* Raspberry Pi */}
+            <div className="rounded-xl border border-red-800/40 bg-red-950/10 p-4 flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">🥧</span>
+                <div>
+                  <div className="text-red-300 text-xs font-bold">Raspberry Pi 4 / 5</div>
+                  <div className="text-slate-600 text-[10px]">Pi OS 64-bit Bookworm · systemd</div>
+                </div>
+              </div>
+              <div className="space-y-1">
+                {[
+                  "✓ nmap · masscan · tcpdump · tshark",
+                  "✓ kismet · aircrack-ng · hashcat",
+                  "✓ HAK5 udev rules (6 devices)",
+                  "✓ gp-pcap-watcher.service (systemd)",
+                  "✓ Offline C2 nginx on :8090",
+                  "✓ PENTEST_PI_MODE=1 env",
+                  "✓ PTPI-CR install receipt → VeriGate",
+                  "~ Monitor mode: native via onboard WiFi",
+                  "~ MSF optional via --with-msf flag",
+                ].map(l => (
+                  <div key={l} className={`text-[10px] font-mono ${l.startsWith("✓") ? "text-slate-400" : "text-slate-600"}`}>{l}</div>
+                ))}
+              </div>
+              <div className="text-[10px] text-slate-600 mt-auto pt-1 border-t border-red-900/30">
+                <span className="font-semibold">Prereq:</span> Fresh Pi OS install, SSH enabled, sudo access
+              </div>
+            </div>
+
+            {/* Linux Desktop */}
+            <div className="rounded-xl border border-blue-800/40 bg-blue-950/10 p-4 flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">🐧</span>
+                <div>
+                  <div className="text-blue-300 text-xs font-bold">Linux Desktop</div>
+                  <div className="text-slate-600 text-[10px]">Ubuntu 22+ / Debian 12+ / Fedora 39+ · apt or dnf</div>
+                </div>
+              </div>
+              <div className="space-y-1">
+                {[
+                  "✓ nmap · masscan · tcpdump · tshark",
+                  "✓ kismet · aircrack-ng · hashcat",
+                  "✓ HAK5 udev rules (all 6 devices)",
+                  "✓ gp-pentest-linux.service (systemd)",
+                  "✓ Offline C2 nginx on :8090",
+                  "✓ PENTEST_PI_MODE=1 env",
+                  "✓ PTPI-CR install receipt → VeriGate",
+                  "~ Monitor mode: requires USB WiFi adapter",
+                  "~ MSF optional via --with-msf flag",
+                  "~ OT tier enables modbus-cli + scapy",
+                ].map(l => (
+                  <div key={l} className={`text-[10px] font-mono ${l.startsWith("✓") ? "text-slate-400" : "text-slate-600"}`}>{l}</div>
+                ))}
+              </div>
+              <div className="text-[10px] text-slate-600 mt-auto pt-1 border-t border-blue-900/30">
+                <span className="font-semibold">Prereq:</span> sudo access, internet for package install, systemd-based distro
+              </div>
+            </div>
+
+            {/* macOS */}
+            <div className="rounded-xl border border-slate-600/40 bg-slate-800/20 p-4 flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">🍎</span>
+                <div>
+                  <div className="text-slate-200 text-xs font-bold">macOS M-series</div>
+                  <div className="text-slate-600 text-[10px]">M1–M4 · macOS 14+ · Homebrew · launchd</div>
+                </div>
+              </div>
+              <div className="space-y-1">
+                {[
+                  "✓ brew install nmap tcpdump tshark",
+                  "✓ brew install hashcat aircrack-ng",
+                  "✓ HAK5 via USB — macOS drivers auto",
+                  "✓ launchd plist (replaces systemd)",
+                  "✓ ~/.gp/pentest.env config",
+                  "✓ PTPI-CR install receipt → VeriGate",
+                  "~ Monitor mode: USB adapter needed (Alfa AWUS036ACH)",
+                  "~ built-in en0: management frames only",
+                  "~ No MSF on Apple Silicon (VM recommended)",
+                  "~ pfctl firewall rules applied per tier",
+                ].map(l => (
+                  <div key={l} className={`text-[10px] font-mono ${l.startsWith("✓") ? "text-slate-400" : "text-slate-600"}`}>{l}</div>
+                ))}
+              </div>
+              <div className="text-[10px] text-slate-600 mt-auto pt-1 border-t border-slate-700/30">
+                <span className="font-semibold">Prereq:</span> Homebrew installed, Terminal with Full Disk Access in Privacy settings
+              </div>
+            </div>
+          </div>
+
+          {/* ── Row 3: HAK5 Device Matrix + CRTA receipts ─────────────────── */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+
+            {/* HAK5 device registry */}
+            <div className="rounded-xl border border-slate-700/50 bg-slate-900/30 p-4 flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <Usb className="w-4 h-4 text-rose-400" />
+                <span className="text-slate-200 font-bold text-sm">HAK5 Device Registry</span>
+                <span className="text-[10px] text-slate-600 ml-auto">HKAT-CR on attach</span>
+              </div>
+              <div className="grid grid-cols-1 gap-1.5">
+                {[
+                  { device: "WiFi Pineapple",   vid: "0CF3", pid: "9271", role: "Rogue AP · deauth · MITM",        udev: "udev rule + auto-symlink" },
+                  { device: "Bash Bunny",        vid: "1D6B", pid: "0104", role: "USB HID / RNDIS payload delivery", udev: "auto-detect serial mode" },
+                  { device: "USB Rubber Ducky",  vid: "03EB", pid: "2402", role: "HID keystroke injection",          udev: "read-only mount guard" },
+                  { device: "Shark Jack",        vid: "0403", pid: "6001", role: "LAN tap · passive harvest",        udev: "auto-start L2 scanner" },
+                  { device: "Packet Squirrel",   vid: "0403", pid: "6001", role: "In-line packet intercept",         udev: "tcpdump auto-spawn" },
+                  { device: "LAN Turtle",        vid: "0557", pid: "2008", role: "Covert tunnel · persistence",      udev: "gp-turtle.service start" },
+                ].map(d => (
+                  <div key={d.device} className="flex items-start gap-2.5 p-2 rounded-lg bg-slate-900/60 border border-slate-800">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-rose-300 text-[11px] font-bold">{d.device}</span>
+                        <span className="text-slate-600 text-[10px] font-mono">{d.vid}:{d.pid}</span>
+                      </div>
+                      <div className="text-slate-500 text-[10px] mt-0.5">{d.role}</div>
+                    </div>
+                    <div className="text-slate-600 text-[10px] text-right flex-shrink-0 max-w-28 leading-tight">{d.udev}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 10 CRTA Receipt Schemas */}
+            <div className="rounded-xl border border-slate-700/50 bg-slate-900/30 p-4 flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <span className="text-slate-200 font-bold text-sm">10 CRTA Receipt Schemas</span>
+                <span className="ml-auto text-xs font-mono text-slate-500">GP-#1766–#1775</span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { code: "HKAT-CR",  gp: 1766, label: "HAK5 Device Attach",  stage: "entry" },
+                  { code: "PCAP-CR",  gp: 1767, label: "Capture Start",        stage: "entry" },
+                  { code: "L2SR-CR",  gp: 1768, label: "L2 Passive Harvest",   stage: "recon" },
+                  { code: "L4AS-CR",  gp: 1769, label: "nmap Survey",          stage: "recon" },
+                  { code: "PTSC-CR",  gp: 1770, label: "Scope Register",       stage: "scope" },
+                  { code: "PTBB-CR",  gp: 1771, label: "BashBunny Task",       stage: "exploit" },
+                  { code: "PTSC2-CR", gp: 1772, label: "C2 Dispatch",          stage: "exploit" },
+                  { code: "RPCA-CR",  gp: 1773, label: "PCAP Archive",         stage: "evidence" },
+                  { code: "VGPT-CR",  gp: 1774, label: "Finding Ingest",       stage: "evidence" },
+                  { code: "PTKB-CR",  gp: 1775, label: "KB Entry",             stage: "evidence" },
+                ].map(({ code, gp, label, stage }) => {
+                  const stageColor = stage === "entry" ? "rose" : stage === "recon" ? "amber" : stage === "scope" ? "blue" : stage === "exploit" ? "purple" : "emerald";
+                  return (
+                    <div key={code} className="flex flex-col gap-0.5 p-2 rounded-lg bg-slate-900/60 border border-slate-800">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-rose-300 text-[11px] font-mono font-bold">{code}</span>
+                        <span className={`text-[8px] px-1 rounded border border-${stageColor}-800/40 text-${stageColor}-400 bg-${stageColor}-950/40`}>{stage}</span>
+                      </div>
+                      <span className="text-slate-600 text-[10px]">GP-#{gp}</span>
+                      <span className="text-slate-500 text-[10px]">{label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="rounded-lg bg-slate-950/40 border border-emerald-900/20 p-2.5">
+                <div className="text-emerald-400 text-[10px] font-semibold mb-1">Chain-of-Custody Flow</div>
+                <div className="flex items-center gap-1 flex-wrap">
+                  {["HKAT-CR", "→", "PTSC-CR", "→", "PCAP-CR", "→", "L2SR-CR", "→", "L4AS-CR", "→", "PTBB-CR", "→", "VGPT-CR", "→", "RPCA-CR", "→", "VeriGate"].map((s, i) => (
+                    <span key={i} className={`text-[10px] ${s === "→" ? "text-slate-700" : s === "VeriGate" ? "text-emerald-400 font-bold" : "text-slate-500 font-mono"}`}>{s}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Row 4: WiFi Defense + 8-Tab Command Center overview ─────── */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
+
+            {/* WiFi defense installer */}
+            <div className="rounded-xl border border-blue-800/40 bg-blue-950/10 p-4 flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <Wifi className="w-4 h-4 text-blue-400" />
+                <span className="text-blue-300 font-bold text-sm">Mac Mini — WiFi Defense Daemon</span>
+                <span className="ml-auto text-[10px] text-slate-600 font-mono">mac-wifi-defense</span>
+              </div>
+              <p className="text-slate-600 text-xs">
+                Continuous AP scan + rogue detection + PCAP + VGPT-CR findings on M4 Mac Mini.
+                Runs as a launchd agent. Editable known-routers allowlist at <code className="text-slate-400">~/.gp/wifi-defense/known-routers.json</code>.
+              </p>
+              <div className="rounded-lg bg-slate-950/80 border border-blue-900/40 p-3">
+                <code className="text-[11px] font-mono text-blue-200 break-all select-all">
+                  {`curl -fsSL "${API}/api/kojie/pi/script?target=mac-wifi-defense" | bash`}
+                </code>
+              </div>
+              <div className="flex gap-2">
+                <a
+                  href={`${API}/api/kojie/pi/script?target=mac-wifi-defense`}
+                  download="gp-mac-wifi-defense-install.sh"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-900/40 border border-blue-700/40 hover:bg-blue-800/40 text-blue-300 text-xs font-semibold transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" /> Download .sh
+                </a>
+                <a
+                  href="/kojie-tools/pentest-pi"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-700/50 bg-slate-900/40 hover:border-blue-700/40 text-slate-400 hover:text-blue-300 text-xs font-semibold transition-colors"
+                >
+                  <Terminal className="w-3.5 h-3.5" />
+                  Automation tab → WiFi Defense
+                  <ExternalLink className="w-3 h-3 opacity-60" />
+                </a>
+              </div>
+              <div className="rounded-lg border border-blue-900/30 bg-blue-950/10 p-2.5">
+                <div className="text-blue-400 text-[10px] font-semibold mb-1.5">What it does</div>
+                {[
+                  "Scans for all visible SSIDs every 30 s (macOS airport framework)",
+                  "Compares against your known-routers.json allowlist",
+                  "Flags any BSSID that wasn't there on last boot as ROGUE-AP",
+                  "Captures management frames on en0 → .pcap archive",
+                  "Posts VGPT-CR finding to VeriGate evidence bridge",
+                  "Alerts via GP notify channel on new rogue detection",
+                ].map(l => (
+                  <div key={l} className="flex gap-1.5 text-[10px] text-slate-500">
+                    <span className="text-blue-600 flex-shrink-0">•</span>
+                    <span>{l}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 8-Tab Command Center overview */}
+            <div className="rounded-xl border border-rose-800/40 bg-rose-950/10 p-4 flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-rose-400" />
+                <span className="text-rose-300 font-bold text-sm">8-Tab Command Center</span>
+                <span className="ml-auto text-[10px] text-slate-600 font-mono">/kojie-tools/pentest-pi</span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { tab: "Status",     desc: "Node health · CRTA receipt browser · uptime",    icon: "⬤" },
+                  { tab: "Engagement", desc: "Define scope CIDR/host list → PTSC-CR gate",      icon: "🎯" },
+                  { tab: "Devices",    desc: "HAK5 attach register · per-device HKAT-CR",       icon: "🔌" },
+                  { tab: "Capture",    desc: "Passive PCAP start/stop · RPCA-CR archive",       icon: "📡" },
+                  { tab: "Scan",       desc: "L2 passive harvest · scoped nmap L4 survey",      icon: "🔍" },
+                  { tab: "C2",         desc: "Task dispatch queue · live result stream",         icon: "📟" },
+                  { tab: "Findings",   desc: "Severity triage (Critical→Info) · VGPT-CR",      icon: "🐛" },
+                  { tab: "Automation", desc: "MCP bash generator · per-platform scenarios",     icon: "⚙" },
                 ].map(t => (
-                  <div key={t.label} className="flex items-start gap-1.5 p-2 rounded-lg bg-slate-900/50 border border-slate-800">
-                    <span className="text-rose-400 text-[10px] font-bold w-16 flex-shrink-0">{t.label}</span>
-                    <span className="text-slate-500 text-[10px]">{t.desc}</span>
+                  <div key={t.tab} className="flex items-start gap-1.5 p-2 rounded-lg bg-slate-900/50 border border-slate-800">
+                    <span className="text-xs flex-shrink-0 mt-0.5">{t.icon}</span>
+                    <div>
+                      <div className="text-rose-400 text-[10px] font-bold leading-none mb-0.5">{t.tab}</div>
+                      <div className="text-slate-500 text-[10px] leading-tight">{t.desc}</div>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1544,116 +2037,12 @@ export default function KojieHub() {
                 href="/kojie-tools/pentest-pi"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold transition-colors"
+                className="mt-auto flex items-center justify-center gap-2 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold transition-colors"
               >
-                <ShieldAlert className="w-4 h-4" />
-                Launch Pen Testing Command Center
+                <Play className="w-4 h-4" />
+                Launch Command Center
                 <ExternalLink className="w-3.5 h-3.5 opacity-70" />
               </a>
-            </div>
-
-            {/* Receipt schema strip */}
-            <div className="rounded-xl border border-slate-700/50 bg-slate-900/30 p-5 flex flex-col gap-4">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span className="text-slate-200 font-bold text-sm">10 CRTA Receipt Schemas</span>
-                <span className="ml-auto text-xs font-mono text-slate-500">GP-#1766–#1775</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { code: "HKAT-CR",  gp: 1766, label: "HAK5 Device Attach" },
-                  { code: "PCAP-CR",  gp: 1767, label: "Capture Start" },
-                  { code: "L2SR-CR",  gp: 1768, label: "L2 Passive Harvest" },
-                  { code: "L4AS-CR",  gp: 1769, label: "nmap Survey" },
-                  { code: "PTSC-CR",  gp: 1770, label: "Scope Register" },
-                  { code: "PTBB-CR",  gp: 1771, label: "BashBunny Task" },
-                  { code: "PTSC2-CR", gp: 1772, label: "C2 Dispatch" },
-                  { code: "RPCA-CR",  gp: 1773, label: "PCAP Archive" },
-                  { code: "VGPT-CR",  gp: 1774, label: "Finding Ingest" },
-                  { code: "PTKB-CR",  gp: 1775, label: "KB Entry" },
-                ].map(({ code, gp, label }) => (
-                  <div key={code} className="flex flex-col gap-0.5 p-2 rounded-lg bg-slate-900/60 border border-slate-800">
-                    <span className="text-rose-300 text-xs font-mono font-bold">{code}</span>
-                    <span className="text-slate-600 text-[10px]">GP-#{gp}</span>
-                    <span className="text-slate-500 text-[10px]">{label}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* WiFi Defense shortcut */}
-              <div className="rounded-lg border border-blue-800/40 bg-blue-950/10 p-3 flex items-center gap-3">
-                <Wifi className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <div className="text-slate-200 text-xs font-semibold">Mac Mini WiFi Defense</div>
-                  <div className="text-slate-500 text-[10px]">Automation tab → macOS (M-series) → WiFi Defense scenario</div>
-                </div>
-                <a href="/kojie-tools/pentest-pi" target="_blank" rel="noopener noreferrer"
-                  className="text-blue-400 hover:text-blue-300 text-xs font-semibold flex items-center gap-1 flex-shrink-0">
-                  Open <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Node installer downloads */}
-          <div className="rounded-xl border border-slate-700/50 bg-slate-900/30 p-5 flex flex-col gap-3">
-            <div className="flex items-center gap-2 mb-1">
-              <Download className="w-4 h-4 text-rose-400" />
-              <span className="text-slate-200 font-bold text-sm">Node Installers — Download &amp; Run</span>
-              <span className="ml-auto text-[10px] text-slate-600 font-mono">api-server/api/kojie/pi/script</span>
-            </div>
-            <p className="text-slate-600 text-xs -mt-1">
-              Each script installs the full pen testing toolkit, writes <code className="text-slate-400">/etc/gp/pentest.env</code> (or <code className="text-slate-400">~/.gp/pentest.env</code> on Mac), registers HAK5 udev rules, and sets up a systemd / launchd service that starts on boot and issues CRTA receipts.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {([
-                { target: "pentest-pi",    icon: "🥧", label: "Raspberry Pi",    note: "Pi 4/5 · Pi OS 64-bit Bookworm · systemd", color: "red" },
-                { target: "pentest-linux", icon: "🐧", label: "Linux Desktop",   note: "Ubuntu / Debian / Fedora · apt or dnf · systemd", color: "blue" },
-                { target: "pentest-mac",   icon: "🍎", label: "macOS M-series",  note: "Mac Mini M4 · Homebrew · launchd", color: "slate" },
-              ] as const).map(({ target, icon, label, note, color }) => (
-                <div key={target} className={`rounded-lg border border-${color}-800/40 bg-${color}-950/10 p-3 flex flex-col gap-2`}>
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">{icon}</span>
-                    <span className={`text-${color}-300 text-xs font-bold`}>{label}</span>
-                  </div>
-                  <p className="text-slate-600 text-[10px]">{note}</p>
-                  <div className="rounded bg-slate-950/60 border border-slate-800 p-2">
-                    <code className="text-[10px] font-mono text-slate-400 break-all select-all">
-                      {"curl -fsSL \"${API_BASE}/api/kojie/pi/script?target=" + target + "\" | sudo bash"}
-                    </code>
-                  </div>
-                  <a
-                    href={`/api-server/api/kojie/pi/script?target=${target}`}
-                    download={`gp-${target}-install.sh`}
-                    className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-${color}-900/40 border border-${color}-700/40 hover:bg-${color}-800/40 text-${color}-300 text-xs font-semibold transition-colors`}
-                  >
-                    <Download className="w-3 h-3" /> Download .sh
-                  </a>
-                </div>
-              ))}
-            </div>
-            {/* WiFi defense installer row */}
-            <div className="rounded-lg border border-blue-800/40 bg-blue-950/10 p-3 flex flex-col gap-2 mt-1">
-              <div className="flex items-center gap-2">
-                <Wifi className="w-3.5 h-3.5 text-blue-400" />
-                <span className="text-blue-300 text-xs font-bold">Mac Mini — WiFi Defense Daemon</span>
-                <span className="ml-auto text-[10px] text-slate-600 font-mono">mac-wifi-defense</span>
-              </div>
-              <p className="text-slate-600 text-[10px]">Continuous AP scan + rogue detection + PCAP + VGPT-CR findings. Runs as launchd agent. Edit <code className="text-slate-400">~/.gp/wifi-defense/known-routers.json</code> with your router BSSID after install.</p>
-              <div className="flex items-center gap-3">
-                <div className="flex-1 rounded bg-slate-950/60 border border-slate-800 p-2">
-                  <code className="text-[10px] font-mono text-slate-400 break-all select-all">
-                    {'curl -fsSL "${API_BASE}/api/kojie/pi/script?target=mac-wifi-defense" | bash'}
-                  </code>
-                </div>
-                <a
-                  href="/api-server/api/kojie/pi/script?target=mac-wifi-defense"
-                  download="gp-mac-wifi-defense-install.sh"
-                  className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-900/40 border border-blue-700/40 hover:bg-blue-800/40 text-blue-300 text-xs font-semibold transition-colors"
-                >
-                  <Download className="w-3 h-3" /> Download
-                </a>
-              </div>
             </div>
           </div>
         </section>
