@@ -69,7 +69,7 @@ function Section({ title, icon, index = 0, children }: { title: string; icon: Re
   );
 }
 
-const UPDATED = "18 July 2026";
+const UPDATED = "4 August 2026";
 
 function PrivacyPolicy() {
   return (
@@ -188,6 +188,20 @@ function TermsOfService() {
           We may update these Terms from time to time. Continued use after an update constitutes acceptance of the revised
           Terms.
         </P>
+      </Section>
+      <Section index={5} title="6. Federal Contract Representations" icon={<Shield className="w-4 h-4" />}>
+        <P>
+          <H>{OPERATOR}</H> makes the following representations for any Federal government evaluation or procurement context
+          in which {PLATFORM} or the Verified Legal AI methodology is assessed:
+        </P>
+        <Ul
+          items={[
+            <><H>FAR 52.204-24 (Section 889).</H> {OPERATOR} does not use covered telecommunications equipment or services from Huawei, ZTE, Hytera, Hangzhou Hikvision, or Dahua in the performance of this platform.</>,
+            <><H>FAR 52.227-14 (Data Rights).</H> {PLATFORM} is commercial computer software developed entirely at private expense. The Federal Government receives limited rights consistent with FAR 52.227-14(c)(1)(ii) only — no modification, redistribution, or sublicense rights are granted.</>,
+            <><H>FAR 52.222-54 (E-Verify).</H> {OPERATOR} is enrolled in the E-Verify program and verifies employment eligibility for all employees assigned to any applicable Federal contract.</>,
+            <><H>Full FAR warranty.</H> The complete set of government contract representations (FAR 52.204-21, 52.204-24, 52.215-2, 52.222-54, 52.227-14) is available in the Guardian Posse Legal Center at kojie.works/legal under the Gov Contract tab.</>,
+          ]}
+        />
       </Section>
     </div>
   );

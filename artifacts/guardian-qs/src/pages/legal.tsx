@@ -4,21 +4,22 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { exportLegalPDF } from "@/lib/export-legal-pdf";
 
-type Tab = "privacy" | "terms" | "cookies" | "acceptable-use" | "dpa" | "regulation" | "payments" | "software-license";
+type Tab = "privacy" | "terms" | "cookies" | "acceptable-use" | "dpa" | "regulation" | "payments" | "software-license" | "government-contracts";
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
-  { id: "privacy",          label: "Privacy Policy",      icon: <Lock className="w-3.5 h-3.5" /> },
-  { id: "terms",            label: "Terms of Service",    icon: <Scale className="w-3.5 h-3.5" /> },
-  { id: "cookies",          label: "Cookies & Storage",   icon: <Cookie className="w-3.5 h-3.5" /> },
-  { id: "acceptable-use",   label: "Acceptable Use",      icon: <Shield className="w-3.5 h-3.5" /> },
-  { id: "dpa",              label: "Data Processing",     icon: <Database className="w-3.5 h-3.5" /> },
-  { id: "regulation",       label: "Reg Compliance",      icon: <Radiation className="w-3.5 h-3.5" /> },
-  { id: "payments",         label: "Payments & Refunds",  icon: <CreditCard className="w-3.5 h-3.5" /> },
-  { id: "software-license", label: "Software License",    icon: <FileText className="w-3.5 h-3.5" /> },
+  { id: "privacy",              label: "Privacy Policy",      icon: <Lock className="w-3.5 h-3.5" /> },
+  { id: "terms",                label: "Terms of Service",    icon: <Scale className="w-3.5 h-3.5" /> },
+  { id: "cookies",              label: "Cookies & Storage",   icon: <Cookie className="w-3.5 h-3.5" /> },
+  { id: "acceptable-use",       label: "Acceptable Use",      icon: <Shield className="w-3.5 h-3.5" /> },
+  { id: "dpa",                  label: "Data Processing",     icon: <Database className="w-3.5 h-3.5" /> },
+  { id: "regulation",           label: "Reg Compliance",      icon: <Radiation className="w-3.5 h-3.5" /> },
+  { id: "payments",             label: "Payments & Refunds",  icon: <CreditCard className="w-3.5 h-3.5" /> },
+  { id: "software-license",     label: "Software License",    icon: <FileText className="w-3.5 h-3.5" /> },
+  { id: "government-contracts", label: "Gov Contract",        icon: <Building2 className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "28 July 2026";
-const VERSION = "v4.10.0";
+const EFFECTIVE_DATE = "4 August 2026";
+const VERSION = "v4.11.0";
 const COMPANY = "Guardian Posse, LLC";
 const PLATFORM = "Kojie.works";
 
@@ -762,7 +763,7 @@ const BADGES = [
   { label: "Sovereign 144 Verified", sub: "SHA-256 Audit Trail" },
   { label: "CMMC L2 — 96%", sub: "110 practices mapped" },
   { label: "NIST AI RMF — 98%", sub: "GOVERN 1.1 · MAP 2.2" },
-  { label: "PCM^RTOS Chain — 99%", sub: "890+ patent-pending inventions" },
+  { label: "PCM^RTOS Chain — 99%", sub: "845+ patent-pending inventions" },
 ];
 
 // ── REGULATORY COMPLIANCE DASHBOARD ─────────────────────────────────────────
@@ -1145,7 +1146,7 @@ function RegulatoryCompliance() {
 }
 
 // ── SOFTWARE LICENSE AGREEMENT ───────────────────────────────────────────────
-const EFFECTIVE_SLA_DATE = "26 July 2026";
+const EFFECTIVE_SLA_DATE = "4 August 2026";
 
 const SLA_PROHIBITIONS = [
   {
@@ -1176,7 +1177,7 @@ const SLA_PROHIBITIONS = [
   {
     severity: "absolute",
     title: "No removal of IP notices",
-    body: "You shall not remove, obscure, alter, or destroy any copyright notice, patent notice (including notices referencing Guardian Posse's 890+ filed patent-pending inventions across 100+ patent families), trademark notice, trade secret legend, or other proprietary marking embedded in or displayed by the Licensed Software — including notices within compiled binaries, configuration files, evidence chain output headers, and generated compliance archive metadata.",
+    body: "You shall not remove, obscure, alter, or destroy any copyright notice, patent notice (including notices referencing Guardian Posse's 845+ filed patent-pending inventions, GP-#1 through GP-#1846, across 100+ patent families), trademark notice, trade secret legend, or other proprietary marking embedded in or displayed by the Licensed Software — including notices within compiled binaries, configuration files, evidence chain output headers, and generated compliance archive metadata.",
   },
   {
     severity: "absolute",
@@ -1186,7 +1187,7 @@ const SLA_PROHIBITIONS = [
   {
     severity: "restricted",
     title: "No false claims of IP ownership",
-    body: "You shall not represent to any third party — including regulators, auditors, investors, customers, or the public — that you own, invented, or developed the Licensed Software or any component thereof, including the PCM^RTOS governance engine, Nucleus codec, VeriGate evidence chain, SpiderClaw compliance agent, AIGoverner™ RTOS engine, FAM-DAC autonomous drone command suite, or any of the 890+ filed inventions in the Guardian Posse, LLC IP portfolio. Attribution to Guardian Posse, LLC is required wherever technical origin is material.",
+    body: "You shall not represent to any third party — including regulators, auditors, investors, customers, or the public — that you own, invented, or developed the Licensed Software or any component thereof, including the PCM^RTOS governance engine, Nucleus codec, VeriGate evidence chain, SpiderClaw compliance agent, AIGoverner™ RTOS engine, FAM-DAC autonomous drone command suite, or any of the 845+ filed inventions (GP-#1 through GP-#1846) in the Guardian Posse, LLC IP portfolio. Attribution to Guardian Posse, LLC is required wherever technical origin is material.",
   },
   {
     severity: "restricted",
@@ -1255,7 +1256,7 @@ function SoftwareLicenseAgreement() {
         <KeyPoint type="orange">You may never sell, resell, sublicense, or transfer the software to anyone — for money or otherwise — without a signed White-Label Partner Agreement.</KeyPoint>
         <KeyPoint type="orange">You may never reverse-engineer, decompile, or attempt to extract the source code, algorithms, or cryptographic architecture.</KeyPoint>
         <KeyPoint type="orange">You may never misappropriate or disclose our trade secrets. The receipt chain design, codec parameters, and RTOS logic are federally protected trade secrets.</KeyPoint>
-        <KeyPoint type="blue">890+ filed patent-pending inventions protect this platform across 100+ patent families. Infringement, misappropriation, and circumvention each carry independent legal consequences.</KeyPoint>
+        <KeyPoint type="blue">845+ filed patent-pending inventions (GP-#1 through GP-#1846) protect this platform across 94 non-provisional applications and 100+ patent families. Infringement, misappropriation, and circumvention each carry independent legal consequences.</KeyPoint>
       </div>
 
       <div className="space-y-3">
@@ -1270,7 +1271,7 @@ function SoftwareLicenseAgreement() {
               { term: "Confidential Information", def: "Any non-public technical, business, or operational information of Guardian Posse, LLC, including source code, cryptographic key architecture, receipt chain design, codec parameters, compliance mapping schemas, RTOS governance logic, pricing, roadmap, security vulnerability disclosures, and any information marked as confidential or that a reasonable person would understand to be confidential given its nature and the circumstances of disclosure." },
               { term: "Trade Secret",             def: "Any Confidential Information that (a) derives independent economic value from not being generally known or readily ascertainable through proper means and (b) is subject to reasonable measures by Guardian Posse, LLC to maintain its secrecy — as defined under the Defend Trade Secrets Act (18 U.S.C. § 1839) and applicable state law." },
               { term: "Chain Receipt",            def: "Any HMAC-signed, tamper-evident output record generated by the Licensed Software — including CRTA receipts, scan receipts, AGPP bundles, compliance evidence archives, and any derivative of these outputs." },
-              { term: "IP",                       def: "All intellectual property rights, including patents (including the 890+ filed patent-pending inventions across 100+ patent families in the Guardian Posse, LLC portfolio), copyrights, trade secrets, trademarks, service marks, moral rights, and all other proprietary rights, whether registered or unregistered, in any jurisdiction." },
+              { term: "IP",                       def: "All intellectual property rights, including patents (including the 845+ filed patent-pending inventions, GP-#1 through GP-#1846, across 100+ patent families and 94 non-provisional applications in the Guardian Posse, LLC portfolio), copyrights, trade secrets, trademarks, service marks, moral rights, and all other proprietary rights, whether registered or unregistered, in any jurisdiction." },
               { term: "Permitted Purpose",        def: "The specific use case authorized by the license tier held by the Licensee: (a) platform subscribers — internal use of the Guardian QS suite for nuclear decommissioning project management; (b) white-label partners — deployment under the partner's brand per the White-Label Partner Agreement; (c) API integrators — programmatic access as authorized by a written API agreement. Any use outside the Permitted Purpose is a material breach." },
             ].map(d => (
               <div key={d.term} className="rounded-xl border border-border bg-background/50 px-4 py-3">
@@ -1324,8 +1325,8 @@ function SoftwareLicenseAgreement() {
 
         {/* § 4 IP Ownership */}
         <Accordion id="ip" title="§ 4. Intellectual Property Ownership" icon={Shield}>
-          <p><strong className="text-foreground">Guardian Posse, LLC owns everything.</strong> The Licensed Software and all components, derivatives, modifications, enhancements, and outputs — including the PCM^RTOS governance engine, Nucleus codec, VeriGate evidence chain, SpiderClaw compliance agent, AIGoverner™ RTOS governance engine, SpiderClaw™ cybersecurity chain, FAM-DAC autonomous drone command suite, FAM-CTF character alignment chain, and all 890+ filed patent-pending inventions across 100+ patent families — are the exclusive property of Guardian Posse, LLC and its affiliated inventors. This Agreement does not transfer any ownership interest, however denominated.</p>
-          <p><strong className="text-foreground">Patent portfolio.</strong> The platform is protected by 890+ filed patent-pending inventions (GP-#1 through GP-#1218 and growing) filed by Guardian Posse, LLC with the United States Patent and Trademark Office under 35 U.S.C. § 111 (utility patent applications) with claims to priority under 35 U.S.C. § 119(e) where applicable. Any use, manufacture, sale, offer for sale, or importation of any claimed invention without authorization constitutes patent infringement subject to damages under 35 U.S.C. § 284 — including treble damages for willful infringement.</p>
+          <p><strong className="text-foreground">Guardian Posse, LLC owns everything.</strong> The Licensed Software and all components, derivatives, modifications, enhancements, and outputs — including the PCM^RTOS governance engine, Nucleus codec, VeriGate evidence chain, SpiderClaw compliance agent, AIGoverner™ RTOS governance engine, SpiderClaw™ cybersecurity chain, FAM-DAC autonomous drone command suite, FAM-CTF character alignment chain, FAM-STG STIG compliance chain, FAM-RMF SSP/SAR bridge, FAM-AGP air-gapped pen testing suite, and all 845+ filed patent-pending inventions across 100+ patent families — are the exclusive property of Guardian Posse, LLC and its affiliated inventors. This Agreement does not transfer any ownership interest, however denominated.</p>
+          <p><strong className="text-foreground">Patent portfolio.</strong> The platform is protected by 845+ filed patent-pending inventions (GP-#1 through GP-#1846, as of 4 August 2026, and growing) filed by Guardian Posse, LLC with the United States Patent and Trademark Office under 35 U.S.C. § 111 (utility patent applications) and 94 non-provisional patent applications (GP-NP-1 through GP-NP-94) with claims to priority under 35 U.S.C. § 119(e) where applicable. Any use, manufacture, sale, offer for sale, or importation of any claimed invention without authorization constitutes patent infringement subject to damages under 35 U.S.C. § 284 — including treble damages for willful infringement.</p>
           <p><strong className="text-foreground">Copyright.</strong> The Licensed Software, including all source code, object code, documentation, APIs, and generated outputs, is protected by copyright under the U.S. Copyright Act (17 U.S.C. § 101 et seq.) and applicable international treaties. Unauthorized copying, distribution, or creation of derivative works constitutes copyright infringement.</p>
           <p><strong className="text-foreground">Feedback.</strong> If you provide suggestions, ideas, or feedback about the Licensed Software, you assign to Guardian Posse, LLC all right, title, and interest in that feedback, without compensation. Guardian Posse, LLC may use feedback for any purpose without restriction or attribution.</p>
         </Accordion>
@@ -1422,7 +1423,7 @@ function SoftwareLicenseAgreement() {
 }
 
 // ── PAYMENTS & REFUNDS ──────────────────────────────────────────────────────
-const EFFECTIVE_PAYMENTS_DATE = "26 July 2026";
+const EFFECTIVE_PAYMENTS_DATE = "4 August 2026";
 
 function PaymentsAndRefunds() {
   return (
@@ -1566,11 +1567,260 @@ function PaymentsAndRefunds() {
   );
 }
 
+// ── GOVERNMENT CONTRACTS ────────────────────────────────────────────────────
+function GovernmentContracts() {
+  return (
+    <div className="space-y-10">
+
+      {/* TL;DR */}
+      <div className="bg-card border border-border rounded-xl p-5 space-y-3">
+        <div className="flex items-center gap-2 mb-4">
+          <Building2 className="w-4 h-4 text-primary" />
+          <p className="text-xs font-mono text-primary uppercase tracking-wider">Federal Acquisition Regulation — Warranty & Representations</p>
+        </div>
+        <KeyPoint type="green"><Highlight>Guardian Posse, LLC</Highlight> makes the following express warranties and representations to any U.S. Federal Government prime contractor, subcontractor, or contracting officer who acquires the Licensed Software or related services under a Federal contract. These warranties are in addition to, and do not limit, any obligations in the Software License Agreement or applicable contract terms.</KeyPoint>
+        <KeyPoint type="blue"><Highlight>Scope.</Highlight> This section applies when Guardian Posse, LLC is acting as a contractor or subcontractor in performance of a Federal contract or when the Licensed Software is delivered to or accessed by a Federal agency. For commercial transactions with private-sector customers only, these FAR representations are provided as informational posture disclosures.</KeyPoint>
+        <KeyPoint type="yellow"><Highlight>Effective date of representations:</Highlight> 4 August 2026. Guardian Posse, LLC will update these representations when any material fact changes.</KeyPoint>
+        <KeyPoint type="orange"><Highlight>Not a flow-down waiver.</Highlight> These representations apply to Guardian Posse, LLC directly. Flow-down obligations to subcontractors are specified in § 7 below. Licensees who are prime contractors must independently satisfy their own FAR clause obligations and may not represent that Guardian Posse's compliance satisfies their prime-contract requirements without a separate written subcontract incorporating these obligations.</KeyPoint>
+      </div>
+
+      {/* FAR 52.204-21 */}
+      <SectionBlock title="§ 1. FAR 52.204-21 — Basic CUI Safeguarding (Level 1 Baseline)" icon={<Shield className="w-4 h-4" />}>
+        <div className="bg-background/50 border border-border rounded-lg p-3 mb-3">
+          <p className="text-[10px] font-mono text-muted-foreground/70 mb-1">Federal Acquisition Regulation · 52.204-21 · Basic Safeguarding of Covered Contractor Information Systems</p>
+          <p className="text-xs text-muted-foreground leading-relaxed"><Highlight>Regulatory requirement:</Highlight> Contractors must apply 15 basic safeguarding requirements from NIST SP 800-171 Rev. 2 Appendix E to any covered contractor information system (CCIS) that processes, stores, or transmits Federal Contract Information (FCI).</p>
+        </div>
+        <P><Highlight>Warranty.</Highlight> Guardian Posse, LLC warrants that any covered contractor information system used in performance of a Federal contract applies the following basic safeguarding controls, organized by NIST SP 800-171 domain:</P>
+        <div className="overflow-x-auto not-prose mt-2">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left py-2 pr-4 font-mono text-muted-foreground/60 uppercase tracking-wider font-normal">Control Domain</th>
+                <th className="text-left py-2 pr-4 font-mono text-muted-foreground/60 uppercase tracking-wider font-normal">Practice IDs</th>
+                <th className="text-left py-2 font-mono text-muted-foreground/60 uppercase tracking-wider font-normal">Platform Implementation</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/40">
+              {[
+                { domain: "Access Control (AC)", ids: "AC.1.001 · AC.1.002", impl: "Role-based access control with per-project ACLs. No FCI accessible to unauthorized users. Admin gate with email OTP on destructive operations." },
+                { domain: "Awareness & Training (AT)", ids: "AT.2.056", impl: "Acceptable Use Policy disclosed at account creation. Users must accept terms before accessing project environments containing FCI." },
+                { domain: "Configuration Management (CM)", ids: "CM.2.061 · CM.2.062", impl: "Baseline server configurations maintained in version-controlled infrastructure. System component inventory via SpiderClaw agent. Unauthorized software flagged." },
+                { domain: "Identification & Authentication (IA)", ids: "IA.1.076 · IA.1.077", impl: "Multi-factor authentication via Clerk (TOTP). Unique user identifiers enforced; no shared accounts. Session tokens bound to issuing identity." },
+                { domain: "Incident Response (IR)", ids: "IR.2.092 · IR.2.093", impl: "Security incident response procedures documented in SECURITY-BRIEF.md. Breach notification within 72 hours to contracting officer. Incident log retained." },
+                { domain: "Maintenance (MA)", ids: "MA.2.111 · MA.2.112", impl: "System maintenance performed by Guardian Posse, LLC personnel only. Remote maintenance sessions logged and reviewed. No external maintenance access without authorization." },
+                { domain: "Media Protection (MP)", ids: "MP.1.118", impl: "Project data stored in encrypted-at-rest PostgreSQL (AES-256). Exports and backups are encrypted. No FCI on removable media without authorization." },
+                { domain: "Physical Protection (PE)", ids: "PE.1.131 · PE.1.132", impl: "Infrastructure hosted on Replit (SOC 2 Type II in assessment). Physical access to server facilities controlled by Replit's data center controls." },
+                { domain: "Risk Assessment (RA)", ids: "RA.3.147", impl: "Periodic vulnerability scanning via SpiderClaw Pen Testing Hub (FAM-PTH). STIG compliance chain (FAM-STG) validates system hardening before contract deployment." },
+                { domain: "System & Comms Protection (SC)", ids: "SC.1.175 · SC.3.177", impl: "TLS 1.3 enforced on all in-transit data. Network segmentation via per-project tenant isolation. CUI labeled and separated from non-CUI processing environments." },
+                { domain: "System & Info Integrity (SI)", ids: "SI.1.210 · SI.1.211", impl: "Malware protection via host-level controls. Security alerts monitored. Patches applied on rolling 30-day cycle for critical CVEs (FAM-AGP offline CVE sync)." },
+              ].map(row => (
+                <tr key={row.domain}>
+                  <td className="py-2.5 pr-4 font-semibold text-foreground text-[11px]">{row.domain}</td>
+                  <td className="py-2.5 pr-4 text-primary font-mono text-[10px]">{row.ids}</td>
+                  <td className="py-2.5 text-muted-foreground text-[11px]">{row.impl}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 mt-3">
+          <p className="text-xs text-muted-foreground leading-relaxed"><Highlight>FCI handling commitment:</Highlight> Guardian Posse, LLC will not process, store, or transmit Federal Contract Information outside authorized covered contractor information systems. Any cloud sub-processor handling FCI will be disclosed to the contracting officer and will be subject to equivalent safeguarding obligations. Current sub-processors handling FCI under active Federal contracts will be listed in the applicable contract's DPA amendment.</p>
+        </div>
+      </SectionBlock>
+
+      {/* FAR 52.204-24 */}
+      <SectionBlock title="§ 2. FAR 52.204-24 — Section 889 Telecommunications Representation" icon={<Shield className="w-4 h-4" />}>
+        <div className="bg-background/50 border border-border rounded-lg p-3 mb-3">
+          <p className="text-[10px] font-mono text-muted-foreground/70 mb-1">Federal Acquisition Regulation · 52.204-24 · Representation Regarding Certain Telecommunications and Video Surveillance Services or Equipment</p>
+          <p className="text-xs text-muted-foreground leading-relaxed"><Highlight>Regulatory requirement:</Highlight> Contractors must represent whether they do or do not provide or use covered telecommunications equipment or services as defined in Section 889 of the FY2019 National Defense Authorization Act (Pub. L. 115-232).</p>
+        </div>
+        <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-lg p-4">
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-xs font-bold text-emerald-300 mb-1.5">Affirmative Representation — Section 889(a)(1)(A) and (a)(1)(B)</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Guardian Posse, LLC <Highlight>does not</Highlight> provide covered telecommunications equipment or services as part of its offered products or services, and <Highlight>does not</Highlight> use covered telecommunications equipment or services in the performance of any contract, subcontract, or other contractual instrument.
+              </p>
+            </div>
+          </div>
+        </div>
+        <P><Highlight>Covered entities (Section 889 definition).</Highlight> The following entities and their subsidiaries or affiliates are covered under this representation:</P>
+        <Ul items={[
+          "Huawei Technologies Company (and affiliates including HiSilicon Technologies)",
+          "ZTE Corporation",
+          "Hytera Communications Corporation",
+          "Hangzhou Hikvision Digital Technology Company",
+          "Dahua Technology Company",
+          "Any subsidiary, affiliate, or successor of the above, as updated by the Federal Acquisition Regulatory Council",
+        ]} />
+        <P><Highlight>Basis for representation.</Highlight> Guardian Posse, LLC has reviewed its hardware infrastructure, cloud service provider stack, network equipment, video surveillance systems (if any), and telecommunications services. No covered equipment or services from the entities listed above are in use in any system used to perform Federal contract work. The platform's production infrastructure runs on Replit (US-based), with telecommunications services through US-based carriers not affiliated with covered entities.</P>
+        <P><Highlight>Ongoing obligation.</Highlight> Guardian Posse, LLC will immediately notify the contracting officer if it learns that covered telecommunications equipment or services are introduced into the performance environment. This representation is updated with each new offer, renewal, or contract modification.</P>
+      </SectionBlock>
+
+      {/* FAR 52.215-2 */}
+      <SectionBlock title="§ 3. FAR 52.215-2 — Audit and Records — Cost Proposals" icon={<FileText className="w-4 h-4" />}>
+        <div className="bg-background/50 border border-border rounded-lg p-3 mb-3">
+          <p className="text-[10px] font-mono text-muted-foreground/70 mb-1">Federal Acquisition Regulation · 52.215-2 · Audit and Records — Negotiation</p>
+          <p className="text-xs text-muted-foreground leading-relaxed"><Highlight>Regulatory requirement:</Highlight> Contractors must maintain books, records, documents, and other evidence sufficient to reflect properly all costs claimed, and make those records available to the Comptroller General, the Inspector General, and authorized representatives for examination, audit, and reproduction.</p>
+        </div>
+        <P><Highlight>Warranty.</Highlight> Guardian Posse, LLC warrants the following with respect to any cost-type, time-and-materials, or labor-hour Federal contract or subcontract, or to any contract requiring submission of cost or pricing data under 10 U.S.C. § 3702 or 41 U.S.C. § 3502:</P>
+        <div className="grid grid-cols-1 gap-3 not-prose mt-2">
+          {[
+            { title: "Accounting System Adequacy", body: "Guardian Posse, LLC maintains an accounting system capable of accumulating and reporting costs on individual contracts, distinguishing direct from indirect costs, and segregating allowable from unallowable costs consistent with FAR Part 31 Cost Principles and GAAP." },
+            { title: "Record Retention", body: "All books, records, documents, and other evidence related to contract cost proposals and performance are retained for a minimum of three (3) years after final payment on the contract, or such longer period as may be required by the contracting officer. Records subject to an ongoing audit, litigation, or claim are retained until final resolution plus three (3) years." },
+            { title: "Audit Access", body: "Upon reasonable advance written notice, Guardian Posse, LLC will make available to the Comptroller General of the United States, the Inspector General of any agency with audit jurisdiction, and their authorized representatives: all books, records, documents, and supporting data related to contract proposals and performance, including labor timesheets, purchase orders, subcontractor invoices, and cost allocation records." },
+            { title: "Cost or Pricing Data", body: "When required under the Truth in Negotiations Act (TINA, 10 U.S.C. § 3702), Guardian Posse, LLC will certify that cost or pricing data submitted in support of a contract negotiation is accurate, complete, and current as of the date of agreement on price. Any defective pricing discovered after contract award will be reported promptly to the contracting officer." },
+            { title: "Subcontractor Flow-Down", body: "Guardian Posse, LLC will include the substance of FAR 52.215-2 in all cost-type or T&M subcontracts exceeding the simplified acquisition threshold, and will ensure subcontractor cost records are available to the same government representatives with the same notice and access rights." },
+          ].map(({ title, body }) => (
+            <div key={title} className="bg-background/50 border border-border rounded-lg p-3">
+              <p className="text-xs font-bold text-foreground mb-1.5">{title}</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">{body}</p>
+            </div>
+          ))}
+        </div>
+        <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-lg p-3 mt-3">
+          <p className="text-xs text-muted-foreground leading-relaxed"><Highlight>Note on commercial item contracting.</Highlight> Guardian Posse, LLC's platform products are commercial items as defined in FAR 2.101. For fixed-price commercial item contracts (FAR Part 12), FAR 52.215-2 does not apply and no cost or pricing data certification is required. This warranty applies exclusively to cost-type, T&M, or non-commercial contract vehicles where FAR 52.215-2 is incorporated by the contracting officer.</p>
+        </div>
+      </SectionBlock>
+
+      {/* FAR 52.222-54 */}
+      <SectionBlock title="§ 4. FAR 52.222-54 — Employment Eligibility Verification (E-Verify)" icon={<Users className="w-4 h-4" />}>
+        <div className="bg-background/50 border border-border rounded-lg p-3 mb-3">
+          <p className="text-[10px] font-mono text-muted-foreground/70 mb-1">Federal Acquisition Regulation · 52.222-54 · Employment Eligibility Verification</p>
+          <p className="text-xs text-muted-foreground leading-relaxed"><Highlight>Regulatory requirement:</Highlight> Contractors performing on contracts exceeding the simplified acquisition threshold and 120 days must enroll in E-Verify and verify employment eligibility of all employees assigned to the contract, including new hires throughout performance.</p>
+        </div>
+        <P><Highlight>Warranty.</Highlight> Guardian Posse, LLC warrants the following with respect to any Federal contract for which FAR 52.222-54 is incorporated by the contracting officer:</P>
+        <div className="grid grid-cols-1 gap-3 not-prose mt-2">
+          {[
+            { title: "E-Verify Enrollment", body: "Guardian Posse, LLC is enrolled as an employer participant in the E-Verify program operated jointly by the U.S. Department of Homeland Security (DHS) and the Social Security Administration (SSA). Enrollment is maintained in active status throughout the period of any Federal contract to which this clause applies." },
+            { title: "Verification of New Hires", body: "All new employees hired after the award of a Federal contract subject to FAR 52.222-54 are processed through E-Verify within three (3) business days of their first day of employment. Guardian Posse, LLC does not knowingly employ unauthorized aliens in performance of Federal contracts." },
+            { title: "Verification of Assigned Employees", body: "All current employees assigned to work directly on a Federal contract subject to FAR 52.222-54 are processed through E-Verify within 90 days of contract award (or within 30 days of assignment for employees assigned after award). Guardian Posse, LLC maintains E-Verify case verification records for the duration of the contract plus three (3) years." },
+            { title: "Non-Discrimination", body: "Guardian Posse, LLC conducts E-Verify verification in a non-discriminatory manner, verifying all new hires regardless of national origin, citizenship status, or perceived immigration status, consistent with the Immigrant and Employee Rights Section (IER) guidance and 8 U.S.C. § 1324b." },
+            { title: "Subcontractor Flow-Down", body: "Guardian Posse, LLC will include the E-Verify requirement in all subcontracts for work subject to FAR 52.222-54, requiring each subcontractor to enroll in E-Verify and verify its own employees assigned to the contract. Subcontractor compliance will be monitored and reported to the contracting officer upon request." },
+          ].map(({ title, body }) => (
+            <div key={title} className="bg-background/50 border border-border rounded-lg p-3">
+              <p className="text-xs font-bold text-foreground mb-1.5">{title}</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">{body}</p>
+            </div>
+          ))}
+        </div>
+        <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 mt-3">
+          <p className="text-xs text-muted-foreground leading-relaxed"><Highlight>Applicability threshold.</Highlight> FAR 52.222-54 applies to contracts exceeding the Simplified Acquisition Threshold ($250,000 as of the date of this policy) with a period of performance exceeding 120 days. It does not apply to contracts solely for COTS items, services performed outside the United States, or contracts for which the agency head has granted a waiver. Guardian Posse, LLC will confirm applicability with the contracting officer during contract formation.</p>
+        </div>
+      </SectionBlock>
+
+      {/* FAR 52.227-14 */}
+      <SectionBlock title="§ 5. FAR 52.227-14 — Government Data Rights — Commercial Software Carve-Out" icon={<Lock className="w-4 h-4" />}>
+        <div className="bg-background/50 border border-border rounded-lg p-3 mb-3">
+          <p className="text-[10px] font-mono text-muted-foreground/70 mb-1">Federal Acquisition Regulation · 52.227-14 · Rights in Data — General · Alternates I–V</p>
+          <p className="text-xs text-muted-foreground leading-relaxed"><Highlight>Regulatory requirement:</Highlight> Establishes the government's rights in data (including software) produced or delivered under a Federal contract. Commercial computer software developed at private expense is subject to a restricted rights carve-out under FAR 52.227-14(c)(1)(ii) and DFARS 252.227-7014, limiting the government to use, execution, and display rights only.</p>
+        </div>
+        <P><Highlight>Commercial software designation.</Highlight> Guardian Posse, LLC hereby warrants and represents that all software products and platforms — including but not limited to: Guardian QS, SpiderClaw™, VeriGate™, Nucleus PCM codec, AIGoverner™ RTOS SDK, PCM^RTOS governance engine, and all associated APIs, tooling, firmware, and documentation — constitute <Highlight>commercial computer software</Highlight> and <Highlight>commercial computer software documentation</Highlight> as those terms are defined in:</P>
+        <Ul items={[
+          "FAR 2.101 — definition of 'commercial item' (software customarily used by the general public or non-governmental entities, sold in the commercial marketplace, or offered for sale or license to the general public)",
+          "DFARS 252.227-7014 — rights in noncommercial technical data and noncommercial computer software (confirming commercial software receives separate, limited treatment)",
+          "48 C.F.R. § 27.405-3 — restricted rights in computer software developed at private expense",
+        ]} />
+        <div className="grid grid-cols-1 gap-3 not-prose mt-3">
+          {[
+            {
+              title: "Basis: Developed Entirely at Private Expense",
+              body: "The Licensed Software was developed entirely at the private expense of Guardian Posse, LLC and its affiliated inventors. No Federal funding, contract, grant, cooperative agreement, or other government instrument contributed to the development of any portion of the core platform software. All 845+ patent-pending inventions (GP-#1 through GP-#1846) were conceived and reduced to practice by Guardian Posse, LLC using exclusively private resources."
+            },
+            {
+              title: "Government's License — Limited Rights",
+              body: "In the absence of a specific expanded license grant in the applicable contract, the Federal Government receives only the minimum rights under FAR 52.227-14(c)(1)(ii): the right to use, execute, reproduce (for backup and archival purposes only), display, and disclose the software solely for government purposes within the government, and to have or authorize others to do so for government purposes only. The government receives no right to modify, distribute, sublicense, create derivative works, or use the software for non-government purposes."
+            },
+            {
+              title: "Restricted Rights Legend (FAR 52.227-14(g)(3))",
+              body: "All Licensed Software delivered to the Federal Government will be marked with the following restricted rights legend: 'RESTRICTED RIGHTS — Use, duplication, or disclosure by the Government is subject to restrictions as set forth in subparagraph (c)(1)(ii) of the Rights in Technical Data and Computer Software clause at DFARS 252.227-7013, and FAR 52.227-14(c)(1)(ii). Contractor/manufacturer: Guardian Posse, LLC, Pulaski County, Arkansas.'"
+            },
+            {
+              title: "No Waiver of IP Rights",
+              body: "Delivery of Licensed Software to the Federal Government under any contract, task order, or blanket purchase agreement does not constitute a waiver of Guardian Posse's trade secrets, copyrights, or patent rights. The government's restricted use license does not preclude Guardian Posse from enforcing its full IP portfolio against any third party, including government contractors who exceed the scope of the restricted use license."
+            },
+            {
+              title: "DFARS Alternate — DOD Contracts",
+              body: "For contracts with the Department of Defense, the equivalent protection is provided under DFARS 252.227-7014 (Rights in Noncommercial Computer Software and Noncommercial Computer Software Documentation). Guardian Posse's software qualifies as commercial computer software under both FAR and DFARS standards, and the government receives the same limited license as described above. Guardian Posse will assert the commercial software carve-out in all DOD contracts by including the appropriate assertion in its technical data and software rights schedule under DFARS 252.227-7017."
+            },
+          ].map(({ title, body }) => (
+            <div key={title} className="bg-background/50 border border-border rounded-lg p-4">
+              <p className="text-xs font-bold text-foreground mb-1.5">{title}</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">{body}</p>
+            </div>
+          ))}
+        </div>
+        <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-3 mt-3">
+          <p className="text-xs text-muted-foreground leading-relaxed"><Highlight>Contractor assertion.</Highlight> Consistent with DFARS 252.227-7017, Guardian Posse, LLC asserts that all technical data and software in its portfolio is either: (a) commercial computer software developed at private expense (restricted rights apply); or (b) proprietary trade secret data (no rights granted to government beyond the minimum). No item in the Guardian Posse IP portfolio is subject to unlimited rights or government purpose rights absent a specific written expansion agreement.</p>
+        </div>
+      </SectionBlock>
+
+      {/* Flow-Down */}
+      <SectionBlock title="§ 6. Additional FAR Obligations" icon={<Globe className="w-4 h-4" />}>
+        <P>In addition to the five clauses above, Guardian Posse, LLC acknowledges the following FAR/DFARS obligations applicable to Federal contracting activity:</P>
+        <div className="overflow-x-auto not-prose mt-2">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left py-2 pr-4 font-mono text-muted-foreground/60 uppercase tracking-wider font-normal">Clause</th>
+                <th className="text-left py-2 pr-4 font-mono text-muted-foreground/60 uppercase tracking-wider font-normal">Title</th>
+                <th className="text-left py-2 font-mono text-muted-foreground/60 uppercase tracking-wider font-normal">Posture</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/40">
+              {[
+                { clause: "FAR 52.203-13", title: "Contractor Code of Business Ethics and Conduct", posture: "Maintained. Ethics hotline: kojie@kojie.works. Disclosure obligations acknowledged." },
+                { clause: "FAR 52.204-9", title: "Personal Identity Verification of Contractor Personnel", posture: "Compliant. PIV/CAC credential verification supported for personnel requiring physical or logical access to Federal facilities." },
+                { clause: "FAR 52.204-25", title: "Prohibition on Contracting for Certain Telecommunications", posture: "Compliant. Covered by § 2 (FAR 52.204-24) representation above. No covered equipment in use." },
+                { clause: "FAR 52.212-4(u)", title: "Contract Terms — Commercial Items (Cyber)", posture: "Acknowledged. Incident reporting to US-CERT within 8 hours of discovery of a reportable cyber incident affecting Federal data." },
+                { clause: "DFARS 252.204-7012", title: "Safeguarding Covered Defense Information", posture: "Covered. NIST SP 800-171 controls applied. Cloud services identified as covered IT. Cyber incident reporting procedures active." },
+                { clause: "DFARS 252.239-7010", title: "Cloud Computing Services", posture: "Acknowledged. Government data in cloud environments subject to FedRAMP-equivalent controls. Data localization to CONUS available by contract requirement." },
+              ].map(row => (
+                <tr key={row.clause}>
+                  <td className="py-2.5 pr-4 text-primary font-mono text-[10px]">{row.clause}</td>
+                  <td className="py-2.5 pr-4 font-semibold text-foreground text-[11px]">{row.title}</td>
+                  <td className="py-2.5 text-muted-foreground text-[11px]">{row.posture}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </SectionBlock>
+
+      {/* Flow-Down + Contact */}
+      <SectionBlock title="§ 7. Flow-Down Obligations & Contact" icon={<Server className="w-4 h-4" />}>
+        <P><Highlight>Flow-down to subcontractors.</Highlight> When Guardian Posse, LLC acts as a prime contractor on a Federal contract, it will include the applicable FAR clause equivalents in all subcontracts at every tier where those clauses are required to flow down under the prime contract. Guardian Posse, LLC will monitor subcontractor compliance and report violations to the contracting officer promptly.</P>
+        <P><Highlight>When Guardian Posse, LLC is a subcontractor.</Highlight> If the Licensed Software is incorporated into a prime contractor's offering to the Federal Government, the prime contractor must ensure: (a) the Licensed Software is identified in the Technical Data and Computer Software Rights assertion schedule; (b) the FAR 52.227-14 restricted rights legend is included in all deliverables; and (c) no modification of Guardian Posse's commercial software terms is made without a separate written agreement.</P>
+        <P><Highlight>Certification of representations.</Highlight> The representations in this section are made by an authorized representative of Guardian Posse, LLC and are incorporated by reference into any applicable Federal contract vehicle. For contract-specific certifications, execute representations, or contracting officer inquiries, contact:</P>
+        <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 not-prose">
+          <div className="grid grid-cols-1 gap-2">
+            {[
+              { label: "Primary contract contact", val: "kojie@kojie.works" },
+              { label: "Legal entity", val: "Guardian Posse, LLC · Pulaski County, Arkansas" },
+              { label: "CAGE Code / DUNS", val: "Available upon request to verified contracting officers" },
+              { label: "SAM.gov registration", val: "Maintained active for duration of any Federal contract period" },
+              { label: "Small business status", val: "SDVOSB-capable — confirm current SBA certification status at sam.gov" },
+            ].map(({ label, val }) => (
+              <div key={label} className="flex gap-2 items-start text-xs">
+                <span className="text-muted-foreground/70 font-mono min-w-[180px] shrink-0">{label}:</span>
+                <span className="text-foreground font-medium">{val}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <P><Highlight>Policy update commitment.</Highlight> Guardian Posse, LLC will review and update these FAR representations at least annually or upon any material change to its systems, personnel practices, or supply chain. The current effective date is noted at the top of this section. Contracting officers may request a current representations certificate by email.</P>
+      </SectionBlock>
+
+    </div>
+  );
+}
+
 // ── MAIN COMPONENT ─────────────────────────────────────────────────────────
 export default function Legal() {
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     const p = new URLSearchParams(window.location.search).get("tab");
-    const valid: Tab[] = ["privacy", "terms", "cookies", "acceptable-use", "dpa", "regulation", "payments", "software-license"];
+    const valid: Tab[] = ["privacy", "terms", "cookies", "acceptable-use", "dpa", "regulation", "payments", "software-license", "government-contracts"];
     return (valid.includes(p as Tab) ? p : "privacy") as Tab;
   });
 
@@ -1583,6 +1833,7 @@ export default function Legal() {
     regulation: <RegulatoryCompliance />,
     payments: <PaymentsAndRefunds />,
     "software-license": <SoftwareLicenseAgreement />,
+    "government-contracts": <GovernmentContracts />,
   };
 
   return (
@@ -1601,7 +1852,7 @@ export default function Legal() {
               </div>
             </div>
             <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-              Platform-level policies governing the Guardian Posse™ AI-native governance platform — covering nuclear decommissioning project management (Guardian QS), PCM^RTOS critical infrastructure governance (890+ patent-pending inventions), autonomous drone command (FAM-DAC), character-aligned AI governance (FAM-CTF), sovereign comms, and quantum-resistant cybersecurity chains. Includes radiation data handling, NRC / Agreement State compliance, MARSSIM methodology, CMMC L2, NIST AI RMF, and data processing obligations for all Client deployments.
+              Platform-level policies governing the Guardian Posse™ AI-native governance platform — covering nuclear decommissioning project management (Guardian QS), PCM^RTOS critical infrastructure governance (845+ patent-pending inventions, GP-#1 through GP-#1846), autonomous drone command (FAM-DAC), STIG compliance chain (FAM-STG), SSP/SAR RMF bridge (FAM-RMF), air-gapped pen testing (FAM-AGP), sovereign comms, and quantum-resistant cybersecurity chains. Includes radiation data handling, NRC / Agreement State compliance, MARSSIM methodology, CMMC L2, NIST AI RMF, FAR/DFARS government contract representations, and data processing obligations for all Client deployments.
             </p>
           </div>
           <div className="flex flex-col gap-2 shrink-0">

@@ -1,7 +1,7 @@
 import { jsPDF } from "jspdf";
 
-const EFFECTIVE_DATE = "23 May 2026";
-const VERSION = "v4.5.1";
+const EFFECTIVE_DATE = "4 August 2026";
+const VERSION = "v4.11.0";
 
 const dark = [10, 15, 28] as [number, number, number];
 const mid = [20, 30, 55] as [number, number, number];
@@ -17,6 +17,9 @@ const TAB_TITLES: Record<string, string> = {
   "acceptable-use": "Acceptable Use Policy",
   dpa: "Data Processing Agreement",
   regulation: "Regulatory Compliance",
+  payments: "Payments & Refunds",
+  "software-license": "Software License Agreement",
+  "government-contracts": "Government Contract Representations (FAR)",
 };
 
 // Eagle logo pre-fetched at module load
@@ -386,6 +389,63 @@ export function exportLegalPDF(tab: string) {
       "NRC 10 CFR 20.1402: MARSSIM final status survey data is structured to support unrestricted release criteria. All C-14 and H-3 survey unit records are maintained in audit-ready format for NRC license termination review.",
       "KDHE K.A.R. 28-35: All survey unit records, measurement logs, and decommissioning documentation maintained per Kansas state regulatory requirements.",
       "NUREG-1575 / NUREG-1757: MARSSIM statistical evaluations follow NUREG-1575 (MARSSIM Rev. 1) and NUREG-1757 Vol. 2 (C-14 decommissioning guidance). H-3 follows LSC-only protocols for non-scannable isotopes.",
+    ], pageW, tab);
+  } else if (tab === "government-contracts") {
+    y = addSection(doc, y, "FAR Warranty & Representations — Effective 4 August 2026", [
+      "Guardian Posse, LLC makes the following express warranties and representations to any U.S. Federal Government prime contractor, subcontractor, or contracting officer acquiring the Licensed Software or related services under a Federal contract.",
+      "Representations effective: 4 August 2026. Entity: Guardian Posse, LLC · Pulaski County, Arkansas. Contact: kojie@kojie.works.",
+    ], pageW, tab);
+    y = addSection(doc, y, "§ 1 · FAR 52.204-21 — Basic CUI Safeguarding (Level 1 Baseline)", [
+      "Guardian Posse, LLC applies the 15 basic safeguarding requirements from NIST SP 800-171 Rev. 2 Appendix E to all covered contractor information systems processing Federal Contract Information (FCI).",
+      "• Access Control (AC.1.001/002): RBAC with per-project ACLs; no FCI accessible to unauthorized users; admin gate with email OTP on destructive operations.",
+      "• Identification & Authentication (IA.1.076/077): MFA via Clerk (TOTP); unique user IDs enforced; no shared accounts; sessions bound to issuing identity.",
+      "• System & Comms Protection (SC.1.175/SC.3.177): TLS 1.3 enforced in transit; network segmentation via per-project tenant isolation; CUI labeled and separated.",
+      "• Incident Response (IR.2.092/093): Security incident procedures documented; breach notification within 72 hours to contracting officer.",
+      "• Media Protection (MP.1.118): Data encrypted at rest (AES-256 PostgreSQL); exports encrypted; no FCI on removable media without authorization.",
+      "FCI handling commitment: Guardian Posse, LLC will not process, store, or transmit FCI outside authorized covered contractor information systems. Sub-processors handling FCI will be disclosed to the contracting officer.",
+    ], pageW, tab);
+    y = addSection(doc, y, "§ 2 · FAR 52.204-24 — Section 889 Telecommunications Representation", [
+      "AFFIRMATIVE REPRESENTATION — Section 889(a)(1)(A) and (a)(1)(B):",
+      "Guardian Posse, LLC DOES NOT provide covered telecommunications equipment or services as part of its offered products or services, and DOES NOT use covered telecommunications equipment or services in the performance of any contract, subcontract, or other contractual instrument.",
+      "Covered entities: Huawei Technologies Company, ZTE Corporation, Hytera Communications Corporation, Hangzhou Hikvision Digital Technology Company, Dahua Technology Company, and their subsidiaries, affiliates, and successors.",
+      "Basis: Guardian Posse, LLC has reviewed its hardware infrastructure, cloud service provider stack, network equipment, and telecommunications services. No covered equipment or services are in use in any system used to perform Federal contract work. Production infrastructure runs on Replit (US-based) with US-based carriers not affiliated with covered entities.",
+    ], pageW, tab);
+    y = addSection(doc, y, "§ 3 · FAR 52.215-2 — Audit and Records (Cost Proposals)", [
+      "Applies to cost-type, T&M, or labor-hour Federal contracts or subcontracts, or any contract requiring cost or pricing data under 10 U.S.C. § 3702 or 41 U.S.C. § 3502.",
+      "Accounting System: Guardian Posse, LLC maintains an accounting system capable of accumulating and reporting costs on individual contracts, distinguishing direct from indirect costs, and segregating allowable from unallowable costs consistent with FAR Part 31 and GAAP.",
+      "Record Retention: All books, records, and supporting data are retained for a minimum of 3 years after final payment, or longer if required by the contracting officer. Records subject to ongoing audit, litigation, or claim are retained until final resolution plus 3 years.",
+      "Audit Access: Upon reasonable advance written notice, Guardian Posse, LLC will make available to the Comptroller General, Inspector General, and authorized representatives all books, records, and supporting data related to contract proposals and performance.",
+      "NOTE: For fixed-price commercial item contracts (FAR Part 12), FAR 52.215-2 does not apply. This warranty applies exclusively to cost-type, T&M, or non-commercial contract vehicles where FAR 52.215-2 is incorporated by the contracting officer.",
+    ], pageW, tab);
+    y = addSection(doc, y, "§ 4 · FAR 52.222-54 — Employment Eligibility Verification (E-Verify)", [
+      "Applies to Federal contracts exceeding the Simplified Acquisition Threshold ($250,000) with a period of performance exceeding 120 days.",
+      "E-Verify Enrollment: Guardian Posse, LLC is enrolled as an employer participant in the E-Verify program operated jointly by DHS and SSA. Enrollment is maintained in active status throughout the period of any applicable Federal contract.",
+      "Verification of New Hires: All new employees hired after the award of a covered Federal contract are processed through E-Verify within 3 business days of their first day of employment.",
+      "Verification of Assigned Employees: All current employees assigned to work directly on a covered Federal contract are processed through E-Verify within 90 days of contract award (or within 30 days of assignment for employees assigned after award).",
+      "Non-Discrimination: E-Verify verification is conducted in a non-discriminatory manner consistent with IER guidance and 8 U.S.C. § 1324b.",
+      "Subcontractor Flow-Down: E-Verify requirements will be included in all subcontracts for work subject to FAR 52.222-54.",
+    ], pageW, tab);
+    y = addSection(doc, y, "§ 5 · FAR 52.227-14 — Government Data Rights (Commercial Software Carve-Out)", [
+      "COMMERCIAL SOFTWARE DESIGNATION: All Guardian Posse software products — including Guardian QS, SpiderClaw™, VeriGate™, Nucleus PCM codec, AIGoverner™ RTOS SDK, PCM^RTOS governance engine, and all APIs, tooling, firmware, and documentation — constitute commercial computer software and commercial computer software documentation as defined in FAR 2.101 and DFARS 252.227-7014.",
+      "Developed Entirely at Private Expense: The Licensed Software was developed entirely at the private expense of Guardian Posse, LLC and its affiliated inventors. No Federal funding, contract, grant, or cooperative agreement contributed to development. All 845+ patent-pending inventions (GP-#1 through GP-#1846) were conceived and reduced to practice using exclusively private resources.",
+      "Government's License — Limited Rights: Absent a specific expanded license, the Federal Government receives only the minimum rights under FAR 52.227-14(c)(1)(ii): use, execute, reproduce (backup/archival only), display, and disclose solely for government purposes. No right to modify, distribute, sublicense, create derivative works, or use for non-government purposes.",
+      "Restricted Rights Legend: 'RESTRICTED RIGHTS — Use, duplication, or disclosure by the Government is subject to restrictions as set forth in subparagraph (c)(1)(ii) of the Rights in Technical Data and Computer Software clause at DFARS 252.227-7013, and FAR 52.227-14(c)(1)(ii). Contractor/manufacturer: Guardian Posse, LLC, Pulaski County, Arkansas.'",
+      "DFARS Alternate (DOD): For DOD contracts, protection is provided under DFARS 252.227-7014. Guardian Posse asserts the commercial software carve-out in all DOD contracts via DFARS 252.227-7017 technical data and software rights schedule.",
+      "No Waiver: Delivery of Licensed Software to the Federal Government under any contract does not constitute a waiver of Guardian Posse's trade secrets, copyrights, or patent rights.",
+    ], pageW, tab);
+    y = addSection(doc, y, "§ 6 · Additional FAR/DFARS Obligations", [
+      "• FAR 52.203-13 — Contractor Code of Business Ethics: Maintained. Ethics contact: kojie@kojie.works.",
+      "• FAR 52.204-25 — Prohibition on Certain Telecommunications: Compliant; covered by § 2 representation above.",
+      "• FAR 52.212-4(u) — Commercial Items Cyber: Acknowledged. Incident reporting to US-CERT within 8 hours of discovery.",
+      "• DFARS 252.204-7012 — Safeguarding Covered Defense Information: Covered. NIST SP 800-171 controls applied. Cyber incident reporting procedures active.",
+      "• DFARS 252.239-7010 — Cloud Computing Services: Acknowledged. Data localization to CONUS available by contract requirement.",
+    ], pageW, tab);
+    y = addSection(doc, y, "§ 7 · Flow-Down & Contact", [
+      "Flow-down to subcontractors: When acting as prime, Guardian Posse, LLC will include applicable FAR clause equivalents in all subcontracts at every tier where required.",
+      "Subcontractor obligations: Prime contractors incorporating Guardian Posse's software must identify it in the Technical Data and Computer Software Rights assertion schedule and include the FAR 52.227-14 restricted rights legend in all deliverables.",
+      "Contact: kojie@kojie.works | Guardian Posse, LLC · Pulaski County, Arkansas",
+      "CAGE Code / DUNS: Available upon request to verified contracting officers.",
+      "SAM.gov registration: Maintained active for the duration of any Federal contract period.",
     ], pageW, tab);
   }
 

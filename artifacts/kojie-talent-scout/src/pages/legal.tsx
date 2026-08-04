@@ -15,8 +15,8 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "candidate-rights", label: "Candidate Rights", icon: <Users className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "26 July 2026";
-const VERSION = "v1.3.0";
+const EFFECTIVE_DATE = "4 August 2026";
+const VERSION = "v1.4.0";
 const COMPANY = "Guardian Posse, LLC";
 const PRODUCT = "Kojie Talent Scout";
 const PLATFORM = "Kojie.works";
@@ -306,6 +306,21 @@ function TermsOfService() {
 
       <SectionBlock title="8. Termination" icon={<Server className="w-4 h-4" />}>
         <P>{COMPANY} may suspend an account on evidence of abuse, attempted unauthorised access to a public-board tenant, spam-grade outreach volume, or non-payment. We will provide 7 days' written notice for non-emergency suspensions and immediate notice for security incidents. On termination your data is exportable for 90 days, then purged.</P>
+      </SectionBlock>
+
+      <SectionBlock title="9. Federal Contract Compliance (FAR 52.222-54 E-Verify)" icon={<Shield className="w-4 h-4" />}>
+        <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 mb-3">
+          <p className="text-xs font-mono text-primary/80 mb-1 uppercase tracking-wider">Representation · FAR 52.222-54 · Employment Eligibility Verification</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">This section applies when {PRODUCT} is used by a Federal contractor subject to FAR 52.222-54, or when {COMPANY} is acting as a subcontractor on a Federal prime contract requiring E-Verify compliance.</p>
+        </div>
+        <P><Highlight>{COMPANY} E-Verify Warranty.</Highlight> {COMPANY} is enrolled as an employer participant in the E-Verify program operated by the U.S. Department of Homeland Security and the Social Security Administration. For any Federal contract to which FAR 52.222-54 applies: all new hires are verified through E-Verify within 3 business days of their first day of employment; all employees assigned to work on the contract are verified within 30 days of assignment; and no unauthorized alien is knowingly employed in performance of the contract.</P>
+        <P><Highlight>Operator responsibility.</Highlight> When you use {PRODUCT} to source, screen, or hire candidates for positions under a Federal contract, you — as the deploying employer — remain solely responsible for your own E-Verify enrollment and compliance obligations as the hiring party. {PRODUCT} is a recruiting decision-support tool; it does not manage or certify employment eligibility on your behalf.</P>
+        <Ul items={[
+          "The platform's USAJobs.gov integration surfaces federal job postings for your sourcing pipeline — it does not create or terminate employment relationships.",
+          "Candidate records created in the platform are internal recruiting records only; they do not constitute I-9 forms or E-Verify case records.",
+          "Any candidate hired through a workflow you configure on this platform must be independently processed through your own E-Verify account as required by your applicable contracts.",
+          "Full Government Contract representations (FAR 52.204-21, 52.204-24, 52.215-2, 52.222-54, 52.227-14) are available in the Guardian QS Legal Center → Gov Contract tab at kojie.works/legal.",
+        ]} />
       </SectionBlock>
     </div>
   );

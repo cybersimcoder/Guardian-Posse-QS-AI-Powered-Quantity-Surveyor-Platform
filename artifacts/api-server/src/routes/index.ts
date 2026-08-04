@@ -154,6 +154,7 @@ import rcpreceiptRouter from "./rcpreceipt";
 import ccbRouter from "./ccb";
 import agpRouter from "./agp";
 import stgRouter from "./stg";
+import rmfRouter from "./rmf";
 // Sprint 10: rtosPCM FAM-V Production Bridge (PCM-LXXXI–LXXXIV)
 import harreceiptRouter from "./harreceipt";
 import acrreceiptRouter from "./acrreceipt";
@@ -431,6 +432,7 @@ protectedRouter.use("/rcp-receipt", rcpreceiptRouter);
 protectedRouter.use("/ccb", ccbRouter);
 protectedRouter.use("/agp", agpRouter);
 protectedRouter.use("/stg", stgRouter);
+protectedRouter.use("/rmf", rmfRouter);
 // Sprint 10: rtosPCM FAM-V Production Bridge (PCM-LXXXI–LXXXIV) — firmware, array, scrub, cold-boot
 protectedRouter.use("/har-receipt", harreceiptRouter);
 protectedRouter.use("/acr-receipt", acrreceiptRouter);

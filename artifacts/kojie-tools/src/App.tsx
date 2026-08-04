@@ -337,6 +337,7 @@ import SoilGwRemediation from "@/pages/SoilGwRemediation";
 import GeothermalDirectionalDrilling from "@/pages/GeothermalDirectionalDrilling";
 import PentestPi from "@/pages/PentestPi";
 import PentestHub from "@/pages/PentestHub";
+import RmfHub from "@/pages/RmfHub";
 import PcapAnalyzer from "@/pages/PcapAnalyzer";
 
 // ── AutoSpec calculators (migrated from standalone artifact) ─────────────────
@@ -466,6 +467,7 @@ function Router() {
           <Route path="/geothermal-directional-drilling" component={GeothermalDirectionalDrilling} />
           <Route path="/pentest-pi" component={PentestPi} />
           <Route path="/pentest-hub" component={PentestHub} />
+              <Route path="/rmf-hub" component={RmfHub} />
           <Route path="/pcap-analyzer" component={PcapAnalyzer} />
           <Route path="/decom-cost-estimate" component={DecomCostEstimate} />
           <Route path="/cfr-5059-screener" component={CFR5059Screener} />

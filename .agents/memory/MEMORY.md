@@ -1,4 +1,5 @@
-- [FAM-STG STIG Compliance Chain](fam-stg-stig-compliance-chain.md) — GP-#1827–#1836; STGB/STGO/STGF/STGA/STGU/WLSG/PDIU/CVSU/CVSG/STGV; GP-NP-93; TOTAL_INVENTIONS=835; next free GP-#1837/GP-NP-94.
+- [FAM-RMF SSP/SAR RMF Bridge](fam-rmf-ssp-sar-bridge.md) — GP-#1837–#1846; SSPC/SSPV/SAPC/SARV/SARA/POAM/ATOA/CMRP/INHR/RMFH; GP-NP-94; TOTAL_INVENTIONS=845; next free GP-#1847/GP-NP-95.
+- [FAM-STG STIG Compliance Chain](fam-stg-stig-compliance-chain.md) — GP-#1827–#1836; STGB/STGO/STGF/STGA/STGU/WLSG/PDIU/CVSU/CVSG/STGV; GP-NP-93; TOTAL_INVENTIONS=835; next free GP-#1837 (consumed by RMF).
 - [FAM-AGP Air-Gapped Pen Testing](fam-agp-air-gapped-pen-testing.md) — GP-#1817–#1826; AGVR/SCAG/OLCV/PXAR/OQER/RMED/AGCA/SCDC/IZNS/AGRE; GP-NP-92; TOTAL_INVENTIONS=825; next free GP-#1827 (consumed by STG).
 - [FAM-CCB Compliance Chain Bridge](fam-ccb-compliance-chain-bridge.md) — GP-#1807–#1816; RTIR/VPCR/CXCB/DCPR/PCBR/XFCR/MKRR/TIER/MCRT/ISRA; GP-NP-89/90/91; TOTAL_INVENTIONS=815; next free GP-#1817 (consumed by AGP).
 - [FAM-PTR Pen Testing Remediation Chain](fam-pth-pen-testing-hub.md) — GP-#1796–#1806; PTRM/PTRC/PTRD/PTRV/PTRS/PTRP/PTRG/PTRK/PTRT/PTRF/PTRO; CMMC mapper; GP-NP-67; next free GP-#1807 (consumed by CCB).

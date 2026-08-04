@@ -21297,4 +21297,109 @@ export const PATENT_1771: PatentStatus = { stage: "preparing" };
 export const PATENT_1772: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1837
 
-export const TOTAL_INVENTIONS = 835; // +10 FAM-STG (#1827–#1836)
+// ── FAM-RMF SSP / SAR / RMF Bridge (GP-#1837–#1846) ─────────────────────────
+
+/**
+ * PATENT_1773 — SSPC-CR: SSP Control Implementation Receipt (RMF-I)
+ * Seals each SP 800-53 control narrative, responsible role, and inheritance status.
+ * SSPC-n = HMAC(K, systemId ∥ controlId ∥ implementationStatus
+ *   ∥ narrativeHash ∥ responsibleRoleHash ∥ inheritanceStatus ∥ issuedAt ∥ prevSspcTag).
+ * Unauthorized narrative substitution or inheritance status change detectable.
+ * Route: POST /api/rmf/sspc.
+ */
+export const PATENT_1773: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1774 — SSPV-CR: SSP Version Receipt (RMF-II)
+ * Seals a complete SSP revision with control baseline identifier.
+ * SSPV-n = HMAC(K, systemId ∥ systemNameHash ∥ systemCategorization
+ *   ∥ controlBaselineId ∥ totalControlsImplemented ∥ sspVersionHash
+ *   ∥ authorizedByHash ∥ issuedAt ∥ prevSspvTag).
+ * Baseline downgrade (High→Moderate) produces new receipt; transition is non-deniable.
+ * Route: POST /api/rmf/sspv.
+ */
+export const PATENT_1774: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1775 — SAPC-CR: SAP Control Assessment Receipt (RMF-III)
+ * Assessment methodology sealed BEFORE assessment begins.
+ * SAPC-n = HMAC(K, assessmentId ∥ systemId ∥ controlId ∥ assessmentMethodHash
+ *   ∥ assessmentObjectsHash ∥ assessorFingerprint ∥ plannedDate ∥ issuedAt ∥ prevSapcTag).
+ * Post-facto methodology substitution prevented; sapcTag required in SARV receipt.
+ * Route: POST /api/rmf/sapc.
+ */
+export const PATENT_1775: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1776 — SARV-CR: SAR Finding Receipt (RMF-IV)
+ * Per-control finding sealed with pre-sealed SAPC tag reference.
+ * SARV-n = HMAC(K, assessmentId ∥ systemId ∥ controlId ∥ sapcTag
+ *   ∥ findingType ∥ findingNarrativeHash ∥ evidenceHash ∥ riskLevel ∥ issuedAt ∥ prevSarvTag).
+ * Unauthorized risk downgrade (CRITICAL→LOW) detectable from sealed riskLevel.
+ * Route: POST /api/rmf/sarv.
+ */
+export const PATENT_1776: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1777 — SARA-CR: SAR Aggregate Roll-Up Receipt (RMF-V)
+ * Seals full assessment roll-up; PASS only when otherThanSatisfiedCount=0.
+ * SARA-n = HMAC(K, assessmentId ∥ systemId ∥ satisfiedCount ∥ otherThanSatisfiedCount
+ *   ∥ criticalCount ∥ highCount ∥ riskAcceptable ∥ overallVerdict
+ *   ∥ assessorFingerprint ∥ issuedAt ∥ prevSaraTag).
+ * Route: POST /api/rmf/sara.
+ */
+export const PATENT_1777: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1778 — POAM-CR: POA&M Item Receipt (RMF-VI)
+ * Seals each POA&M item; status regression CLOSED→OPEN without new receipt detectable.
+ * POAM-n = HMAC(K, poamId ∥ systemId ∥ controlId ∥ weaknessHash
+ *   ∥ scheduledCompletionDate ∥ remediationStatus ∥ milestoneHash ∥ issuedAt ∥ prevPoamTag).
+ * Route: POST /api/rmf/poam.
+ */
+export const PATENT_1778: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1779 — ATOA-CR: ATO Authorization Receipt (RMF-VII)
+ * Seals ATO decision, authorizing official, conditions hash, and SAR aggregate tag.
+ * ATOA-n = HMAC(K, systemId ∥ authorizationDecision ∥ authorizingOfficialHash
+ *   ∥ conditionsHash ∥ authorizationDate ∥ authorizationTerminationDate
+ *   ∥ saraTag ∥ issuedAt ∥ prevAtoaTag).
+ * Unauthorized condition removal from conditional ATO detectable.
+ * Route: POST /api/rmf/atoa.
+ */
+export const PATENT_1779: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1780 — CMRP-CR: Continuous Monitoring Report Receipt (RMF-VIII)
+ * Seals periodic monitoring status per NIST SP 800-137.
+ * CMRP-n = HMAC(K, systemId ∥ monitoringFrequency ∥ controlsMonitored
+ *   ∥ controlsWithFindings ∥ openPoamCount ∥ overallStatus ∥ nextReviewDate
+ *   ∥ issuedAt ∥ prevCmrpTag).
+ * Route: POST /api/rmf/cmrp.
+ */
+export const PATENT_1780: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1781 — INHR-CR: Control Inheritance Receipt (RMF-IX)
+ * Seals SP 800-53 inheritance agreement between customer system and CSP.
+ * INHR-n = HMAC(K, inheritingSystemId ∥ providingSystemId ∥ inheritedControlsHash
+ *   ∥ leveragedAtoId ∥ inheritanceAgreementHash ∥ agreementStatus ∥ issuedAt ∥ prevInhrTag).
+ * Unauthorized removal of inherited controls detectable from sorted-list hash.
+ * Route: POST /api/rmf/inhr.
+ */
+export const PATENT_1781: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1782 — RMFH-CR: RMF Head Receipt (RMF-X)
+ * Top-level governance anchor sealing SSP + SAR + ATO + POA&M + monitoring.
+ * RMFH-n = HMAC(K, systemId ∥ sspvTag ∥ saraTag ∥ atoaTag ∥ openPoamCount
+ *   ∥ acceptablePoamThreshold ∥ monitoringStatus ∥ authorizationStatus
+ *   ∥ issuedAt ∥ prevRmfhTag).
+ * AUTHORIZED only when ATO=AUTHORIZE AND openPoamCount ≤ acceptablePoamThreshold.
+ * Route: POST /api/rmf/rmfh.
+ */
+export const PATENT_1782: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1847
+
+export const TOTAL_INVENTIONS = 845; // +10 FAM-RMF (#1837–#1846)
