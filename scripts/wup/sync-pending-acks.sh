@@ -74,11 +74,11 @@ while IFS= read -r line; do
 
   if [[ "$event" != "applied" || "$synced" == "True" ]]; then
     echo "$line" >> "$TMP_LOG"
-    [[ "$event" == "applied" && "$synced" == "True" ]] && (( SKIPPED++ )) || true
+    [[ "$event" == "applied" && "$synced" == "True" ]] && SKIPPED=$(( SKIPPED + 1 )) || true
     continue
   fi
 
-  (( TOTAL++ ))
+  TOTAL=$(( TOTAL + 1 ))
   r_id=$(echo "$line" | python3 -c "import sys,json; print(json.loads(sys.stdin.read()).get('releaseId',''))" 2>/dev/null || true)
   version=$(echo "$line" | python3 -c "import sys,json; print(json.loads(sys.stdin.read()).get('version',''))" 2>/dev/null || true)
   receipts_json=$(echo "$line" | python3 -c "import sys,json; d=json.loads(sys.stdin.read()); print(json.dumps(d.get('receipts',{})))" 2>/dev/null || echo "{}")
@@ -90,7 +90,7 @@ while IFS= read -r line; do
   if [[ "$DRY_RUN" -eq 1 ]]; then
     log "  DRY RUN — would POST to ${HUB_URL}/wup/ack-offline"
     echo "$line" >> "$TMP_LOG"
-    (( SYNCED++ ))
+    SYNCED=$(( SYNCED + 1 ))
     continue
   fi
 
@@ -126,11 +126,11 @@ d['syncedAt'] = datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
 print(json.dumps(d))
 " 2>/dev/null || echo "$line")
     echo "$updated_line" >> "$TMP_LOG"
-    (( SYNCED++ ))
+    SYNCED=$(( SYNCED + 1 ))
   else
     log "  FAILED (HTTP $HTTP_STATUS) — will retry next sync"
     echo "$line" >> "$TMP_LOG"
-    (( FAILED++ ))
+    FAILED=$(( FAILED + 1 ))
   fi
 
 done < "$AUDIT_LOG"

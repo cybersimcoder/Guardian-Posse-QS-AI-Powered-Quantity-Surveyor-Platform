@@ -88,6 +88,15 @@ pi_tier_env_vars() {
   printf 'AI_LOCAL_MODEL=%s\n' "$PI_TIER_MODEL"
   if [ "$PI_TIER_ENCLAVE" = "1" ]; then
     printf 'ENCLAVE_OFFLINE=1\n'
+    # USB mount roots for the air-gapped USB update watcher.
+    # Raspberry Pi / Linux: removable media appears under /media (most distros)
+    # and /mnt (manual/fstab mounts).  macOS uses /Volumes.
+    _os="$(uname -s 2>/dev/null || echo Linux)"
+    case "$_os" in
+      Darwin) printf 'USB_MOUNT_ROOTS=/Volumes\n' ;;
+      *)      printf 'USB_MOUNT_ROOTS=/media:/mnt\n' ;;
+    esac
+    unset _os
   fi
   printf 'GP_DEPLOY_TIER=%s\n' "$PI_TIER"
 }

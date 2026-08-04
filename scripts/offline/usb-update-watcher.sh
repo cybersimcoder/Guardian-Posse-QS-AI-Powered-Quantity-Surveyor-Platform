@@ -273,12 +273,16 @@ apply_update() {
     GP_VERSION="$version"
   fi
 
-  # Write ack receipt to audit log (deferred sync)
+  # Write ack receipt to audit log (deferred sync).
+  # ack_ts is captured HERE (end of apply) and used for BOTH the WUPPI-CR
+  # derivation and the audit record "ts" field so that sync-pending-acks.sh
+  # sends the exact same timestamp as appliedAt, allowing the hub to re-derive
+  # and verify WUPPI-CR without a mismatch.
   local wuppi_cr wupvr_cr wupak_cr wupgf_ack wupsd_ack
   local K="${RELAY_OPERATOR_KEY:-}"
+  local node_id="${NODE_ID:-$(hostname)}"
+  local ack_ts; ack_ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
   if [[ -n "$K" ]]; then
-    local node_id="${NODE_ID:-$(hostname)}"
-    local ack_ts; ack_ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
     wuppi_cr=$(hmac_sha256 "$K" "WUPPI|${node_id}|${r_id}|applied|${ack_ts}")
     wupvr_cr=$(hmac_sha256 "$K" "WUPVR|${health_status}|${node_id}|${wuppi_cr}")
     wupak_cr=$(hmac_sha256 "$K" "WUPAK|${node_id}|applied|${wupvr_cr}")
@@ -288,7 +292,7 @@ apply_update() {
     wuppi_cr="no-key"; wupvr_cr="no-key"; wupak_cr="no-key"
     wupgf_ack="no-key"; wupsd_ack="no-key"
   fi
-  audit "{\"event\":\"applied\",\"releaseId\":\"${r_id}\",\"version\":\"${version}\",\"bundleHash\":\"${bundle_hash}\",\"health\":\"${health_status}\",\"ts\":\"${apply_ts}\",\"nodeId\":\"${NODE_ID:-unknown}\",\"receipts\":{\"WUPPI-CR\":\"${wuppi_cr}\",\"WUPVR-CR\":\"${wupvr_cr}\",\"WUPAK-CR\":\"${wupak_cr}\",\"WUPGF-CR\":\"${wupgf_ack}\",\"WUPSD-CR\":\"${wupsd_ack}\"},\"synced\":false}"
+  audit "{\"event\":\"applied\",\"releaseId\":\"${r_id}\",\"version\":\"${version}\",\"bundleHash\":\"${bundle_hash}\",\"health\":\"${health_status}\",\"ts\":\"${ack_ts}\",\"nodeId\":\"${NODE_ID:-unknown}\",\"receipts\":{\"WUPPI-CR\":\"${wuppi_cr}\",\"WUPVR-CR\":\"${wupvr_cr}\",\"WUPAK-CR\":\"${wupak_cr}\",\"WUPGF-CR\":\"${wupgf_ack}\",\"WUPSD-CR\":\"${wupsd_ack}\"},\"synced\":false}"
 
   # Clear pending file now that it's applied
   rm -f "$PENDING_FILE"

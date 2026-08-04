@@ -4118,6 +4118,49 @@ function _getPiBundle(): Promise<string> {
   }
 }
 
+// ── distBundleHandler — exported for pre-Clerk app route ──────────────────────
+// Registered directly on `app` in app.ts (before Clerk middleware) so Pi nodes
+// can download the bundle without a browser session.
+export function distBundleHandler(req: Request, res: Response): void {
+  const providedKey =
+    (req.headers["x-api-key"] as string | undefined) ||
+    (req.query["key"] as string | undefined) ||
+    "";
+  const expectedKey = process.env["KOJIE_API_KEY"] ?? "";
+  if (!expectedKey || providedKey !== expectedKey) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+
+  _getPiBundle()
+    .then(bundlePath => {
+      let size: number;
+      try {
+        size = fs.statSync(bundlePath).size;
+      } catch {
+        // Cache disappeared between build and serve (rare) — reset and ask client to retry
+        _piBundleBuild = null;
+        if (!res.headersSent)
+          res.status(503).json({ error: "Bundle cache missing — retry in 10 s" });
+        return;
+      }
+
+      res.setHeader("Content-Type", "application/gzip");
+      res.setHeader("Content-Disposition", 'attachment; filename="gp-dist-bundle.tar.gz"');
+      res.setHeader("Content-Length", size);
+      res.setHeader("X-Bundle-Size-Bytes", size);
+
+      const rs = fs.createReadStream(bundlePath);
+      rs.pipe(res);
+      rs.on("error", (e: Error) => console.error("[pi-bundle] read error:", e));
+    })
+    .catch(err => {
+      console.error("[pi-bundle]", err);
+      if (!res.headersSent)
+        res.status(503).json({ error: "Bundle unavailable — " + String(err) });
+    });
+}
+
 // ── getPiBundle / resetPiBundleCache — exported for pre-Clerk app route ───────
 // The dist-bundle endpoint is registered directly on `app` in app.ts (before
 // Clerk middleware) so Pi nodes can download it without a browser session.

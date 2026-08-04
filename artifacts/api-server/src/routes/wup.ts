@@ -338,15 +338,18 @@ router.post("/ack-offline", async (req: Request, res: Response) => {
     return res.status(400).json({ error: "status must be applied|failed|rolled_back" });
   }
 
-  // Verify the ack receipt chain supplied by the Pi
+  // Verify the ack receipt chain supplied by the Pi.
+  // WUPPI-CR is REQUIRED — callers that omit it cannot forge node state.
   const K = HUB_KEY();
   const ts = appliedAt ?? new Date().toISOString();
   const r = receipts ?? {};
 
-  // Re-derive WUPPI-CR and compare — field is required; missing == forged
+  if (!r["WUPPI-CR"]) {
+    return res.status(400).json({ error: "WUPPI-CR receipt required" });
+  }
   const expectedWuppiCr = hmac(K, `WUPPI|${nodeId}|${releaseId}|${status}|${ts}`);
-  if (!r["WUPPI-CR"] || r["WUPPI-CR"] !== expectedWuppiCr) {
-    return res.status(403).json({ error: "WUPPI-CR missing or mismatch — receipt not authentic" });
+  if (r["WUPPI-CR"] !== expectedWuppiCr) {
+    return res.status(403).json({ error: "WUPPI-CR mismatch — receipt not authentic" });
   }
 
   const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim()

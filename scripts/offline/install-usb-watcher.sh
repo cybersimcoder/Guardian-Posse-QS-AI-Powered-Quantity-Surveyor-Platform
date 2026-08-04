@@ -112,6 +112,26 @@ UNIT
     systemctl enable systemd-networkd-wait-online.service 2>/dev/null || \
     systemctl enable NetworkManager-wait-online.service   2>/dev/null || \
     info "network-online.target provider not found — After= will still work on first boot"
+
+    # ── NetworkManager dispatcher — fires sync on EVERY reconnect ──────────────
+    # The systemd service above fires once at boot via network-online.target.
+    # Air-gapped Pis that boot offline and reconnect later need a second trigger.
+    # A NetworkManager dispatcher script fires `gp-sync-on-connect` on every
+    # interface `up` event, regardless of when it happens relative to boot.
+    NM_DISPATCHER_DIR="/etc/NetworkManager/dispatcher.d"
+    if [ -d "$NM_DISPATCHER_DIR" ]; then
+      cat > "${NM_DISPATCHER_DIR}/99-gp-sync-on-connect" <<'DISPATCHER'
+#!/bin/bash
+# GP: re-trigger air-gap ack sync on every network reconnect.
+# Arguments: $1=interface $2=action  (per NetworkManager dispatcher protocol)
+[ "$2" = "up" ] || exit 0
+systemctl start gp-sync-on-connect 2>/dev/null || true
+DISPATCHER
+      chmod 755 "${NM_DISPATCHER_DIR}/99-gp-sync-on-connect"
+      ok "NetworkManager dispatcher installed — sync fires on every reconnect"
+    else
+      info "NetworkManager dispatcher dir not found — sync fires on boot only (add systemd-networkd or NM to get reconnect triggers)"
+    fi
   fi
 
   systemctl daemon-reload

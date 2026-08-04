@@ -62,12 +62,12 @@ router.post("/leads", async (req, res) => {
 
     if (existing.length > 0) {
       // Return the existing record silently — no duplicate, no error
-      const [lead] = await db
+      const [existingLead] = await db
         .select()
         .from(leadsTable)
         .where(eq(leadsTable.email, normalizedEmail))
         .limit(1);
-      return res.status(200).json(lead);
+      return res.status(200).json(existingLead);
     }
 
     const [lead] = await db

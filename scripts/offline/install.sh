@@ -699,6 +699,55 @@ else
 fi
 echo
 
+# ---------------------------------------------------------------------------
+# 8. USB update watcher — auto-arm air-gapped (HUB_URL absent / empty) installs
+# ---------------------------------------------------------------------------
+bold "8. USB update watcher"
+
+# The watcher scripts (usb-update-watcher.sh, sync-pending-acks.sh, etc.) resolve
+# their env file as ${SCRIPT_DIR}/.env.offline (i.e. scripts/offline/.env.offline).
+# install.sh writes the canonical file at REPO_ROOT/.env.offline.  Create a
+# symlink so both paths always refer to the same file — the watcher then reads
+# RELAY_OPERATOR_KEY, USB_MOUNT_ROOTS, HUB_URL, etc. without any extra copy step.
+_OFFLINE_SCRIPTS_DIR="$(dirname "${BASH_SOURCE[0]}")"
+_WATCHER_ENV="${_OFFLINE_SCRIPTS_DIR}/.env.offline"
+if [ -L "$_WATCHER_ENV" ]; then
+  info "scripts/offline/.env.offline symlink already exists"
+elif [ -f "$_WATCHER_ENV" ]; then
+  info "scripts/offline/.env.offline exists as a regular file — keeping it"
+else
+  # Relative symlink so the path stays valid after the repo is moved.
+  ln -s "../../.env.offline" "$_WATCHER_ENV"
+  info "Created symlink: scripts/offline/.env.offline → ../../.env.offline"
+fi
+
+_hub_url="$(grep '^HUB_URL=' "$ENV_FILE" 2>/dev/null | head -1 \
+  | sed 's/^HUB_URL=//' | tr -d '"' || true)"
+if [ -z "$_hub_url" ]; then
+  info "HUB_URL not set — air-gapped deployment detected"
+
+  # Write USB_MOUNT_ROOTS to the env file so the watcher can scan the right
+  # directories without relying solely on pi-tier-config.sh (which is only
+  # sourced in tier-specific flows).  Value is colon-separated per IFS=':'
+  # in usb-update-watcher.sh.
+  if [ "$PLATFORM" = mac ]; then
+    set_env_var "USB_MOUNT_ROOTS" "/Volumes"
+  else
+    set_env_var "USB_MOUNT_ROOTS" "/media:/mnt"
+  fi
+
+  info "Installing USB update watcher..."
+  if bash "${_OFFLINE_SCRIPTS_DIR}/install-usb-watcher.sh"; then
+    info "USB update watcher installed successfully"
+  else
+    warn "USB watcher install reported an issue."
+    warn "You can install it later with: bash scripts/offline/install-usb-watcher.sh"
+  fi
+else
+  info "HUB_URL is set — connected deployment; skipping USB watcher"
+fi
+echo
+
 bold "Setup complete."
 echo "Next time, just double-click scripts/offline/start.command (macOS) or run:"
 echo "  bash scripts/offline/start.sh"

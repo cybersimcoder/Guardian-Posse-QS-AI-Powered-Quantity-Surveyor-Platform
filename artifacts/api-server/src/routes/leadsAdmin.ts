@@ -53,10 +53,12 @@ async function requireClerkAdmin(req: Request, res: Response, next: NextFunction
   }
 }
 
-router.use(requireClerkAdmin);
+// requireClerkAdmin is applied per-route (not globally via router.use) so that
+// unauthenticated requests to unrelated routes are not blocked when Express
+// processes this router before finding a matching path elsewhere.
 
 // ── GET /api/leads ────────────────────────────────────────────────────────────
-router.get("/leads", async (_req, res) => {
+router.get("/leads", requireClerkAdmin, async (_req, res) => {
   try {
     const leads = await db
       .select()
@@ -70,7 +72,7 @@ router.get("/leads", async (_req, res) => {
 });
 
 // ── PATCH /api/leads/:id ──────────────────────────────────────────────────────
-router.patch("/leads/:id", async (req, res) => {
+router.patch("/leads/:id", requireClerkAdmin, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id) || id <= 0) {
     return res.status(400).json({ error: "Invalid lead id" });
@@ -112,7 +114,7 @@ router.patch("/leads/:id", async (req, res) => {
 });
 
 // ── POST /api/leads/:id/promote — lead → CRM contact ────────────────────────
-router.post("/leads/:id/promote", async (req, res) => {
+router.post("/leads/:id/promote", requireClerkAdmin, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id) || id <= 0) {
     return res.status(400).json({ error: "Invalid lead id" });
