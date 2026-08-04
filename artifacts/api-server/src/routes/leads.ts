@@ -13,6 +13,11 @@ if (!ADMIN_KEY) {
 
 function requireAdmin(req: any, res: any, next: any) {
   const key = req.headers["x-admin-key"] as string | undefined;
+  // No x-admin-key header present: fall through to the next matching route so
+  // that Clerk-authenticated requests (Bearer token, no admin key) can reach the
+  // leadsAdminRouter mounted on the protectedRouter further down the chain.
+  if (!key) return next("route");
+  // Wrong key explicitly provided — reject immediately.
   if (!ADMIN_KEY || key !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
   next();
 }

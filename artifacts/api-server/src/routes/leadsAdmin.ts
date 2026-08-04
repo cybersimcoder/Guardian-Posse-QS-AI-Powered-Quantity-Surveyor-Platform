@@ -17,13 +17,14 @@ import { Router } from "express";
 import { db, leadsTable } from "@workspace/db";
 import { crmContacts } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
+import { requireAdmin } from "../middleware/security.js";
 
 const router = Router();
 
-// ── GET /api/leads — Clerk-authenticated list ────────────────────────────────
-// Parallel to the public x-admin-key route; the protectedRouter takes precedence
-// for authenticated requests so the CRM can stop embedding the raw admin key.
-router.get("/leads", async (_req, res) => {
+// ── GET /api/leads — Clerk-authenticated + admin-only list ───────────────────
+// Mounted on protectedRouter (requireAuth already applied upstream).
+// requireAdmin additionally ensures only admin-flagged JWTs reach this handler.
+router.get("/leads", requireAdmin, async (_req, res) => {
   try {
     const leads = await db
       .select()
@@ -37,7 +38,7 @@ router.get("/leads", async (_req, res) => {
 });
 
 // ── PATCH /api/leads/:id — update stage / company / isQualified ──────────────
-router.patch("/leads/:id", async (req, res) => {
+router.patch("/leads/:id", requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id) || id <= 0) {
     return res.status(400).json({ error: "Invalid lead id" });
@@ -75,7 +76,7 @@ router.patch("/leads/:id", async (req, res) => {
 });
 
 // ── POST /api/leads/:id/promote — lead → CRM contact ────────────────────────
-router.post("/leads/:id/promote", async (req, res) => {
+router.post("/leads/:id/promote", requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id) || id <= 0) {
     return res.status(400).json({ error: "Invalid lead id" });

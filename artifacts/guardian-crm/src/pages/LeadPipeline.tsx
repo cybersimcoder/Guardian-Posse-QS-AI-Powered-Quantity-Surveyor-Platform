@@ -1,6 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useMemo } from "react";
-import { useAuth } from "@clerk/react";
+// Uses the custom GP JWT (gp_token) exchanged via /api/auth/clerk-exchange on sign-in.
+// See App.tsx ClerkExchangeEffect — the token is stored in localStorage once Clerk
+// signs the user in, so all authenticated API calls use the same SESSION_SECRET JWT
+// that requireAuth + requireAdmin validate server-side.
+function getGpToken(): string | null {
+  try { return localStorage.getItem("gp_token"); } catch { return null; }
+}
 import {
   Mail, Building2, MessageSquare, Globe, Calendar, Download,
   TrendingUp, DollarSign, Target, Trophy, CheckCircle2, UserPlus,
@@ -49,7 +55,7 @@ const SOURCE_LABELS: Record<string, string> = {
   "contact-form":     "Contact Form",
   "gp-contact":       "GP Contact",
   "verified-legal":   "Verified Legal AI",
-  atombeam:           "AtomBeam Grid",
+  atombeam:           "AtomBeam Grid", // atombeam-brand-ok — source label for CRM data origin, not user-visible marketing copy
 };
 
 const SOURCE_COLORS: Record<string, string> = {
@@ -120,7 +126,6 @@ function PromoteResult({ result, onDismiss }: { result: { name: string | null; a
 }
 
 export default function LeadPipeline() {
-  const { getToken } = useAuth();
   const qc = useQueryClient();
 
   // Contract values stay local — there's no DB column for them.
@@ -131,11 +136,11 @@ export default function LeadPipeline() {
   const [promoteResult, setPromoteResult] = useState<{ name: string | null; alreadyExisted: boolean } | null>(null);
   const [promotingId, setPromotingId] = useState<number | null>(null);
 
-  // ── Fetch leads using Clerk session token ────────────────────────────────
+  // ── Fetch leads using GP custom JWT (exchanged from Clerk at sign-in) ───
   const { data: leads = [], isLoading, isError, error } = useQuery<Lead[]>({
     queryKey: ["/api/leads", "protected"],
     queryFn: async () => {
-      const token = await getToken();
+      const token = getGpToken();
       const res = await fetch(`${API_BASE}/api/leads`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
@@ -147,7 +152,7 @@ export default function LeadPipeline() {
   // ── Stage mutation (server-side persist) ────────────────────────────────
   const stageMutation = useMutation({
     mutationFn: async ({ id, followupStage }: { id: number; followupStage: string }) => {
-      const token = await getToken();
+      const token = getGpToken();
       const res = await fetch(`${API_BASE}/api/leads/${id}`, {
         method: "PATCH",
         headers: {
@@ -170,7 +175,7 @@ export default function LeadPipeline() {
   async function promote(lead: Lead) {
     setPromotingId(lead.id);
     try {
-      const token = await getToken();
+      const token = getGpToken();
       const res = await fetch(`${API_BASE}/api/leads/${lead.id}/promote`, {
         method: "POST",
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },

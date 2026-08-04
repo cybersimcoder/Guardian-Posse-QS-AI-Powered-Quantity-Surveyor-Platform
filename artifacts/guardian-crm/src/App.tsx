@@ -1,6 +1,7 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
+import { useEffect, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ClerkProvider } from "@clerk/react";
+import { ClerkProvider, useUser } from "@clerk/react";
 import { shadcn } from "@clerk/themes";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -77,6 +78,32 @@ function Router() {
   );
 }
 
+// ── Clerk → custom GP JWT exchange ───────────────────────────────────────────
+// After Clerk signs the user in, exchange the Clerk userId for a SESSION_SECRET
+// JWT via /api/auth/clerk-exchange and store it in localStorage as "gp_token".
+// Protected API routes (requireAuth + requireAdmin) validate this custom JWT.
+function ClerkExchangeEffect() {
+  const { user, isLoaded } = useUser();
+  const exchangedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isLoaded || !user?.id) return;
+    if (exchangedRef.current === user.id) return;
+    exchangedRef.current = user.id;
+    const apiBase = (import.meta.env.VITE_API_BASE as string) ?? "";
+    fetch(`${apiBase}/api/auth/clerk-exchange`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clerkUserId: user.id }),
+    })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (data?.token) localStorage.setItem("gp_token", data.token); })
+      .catch(() => { /* non-fatal */ });
+  }, [isLoaded, user?.id]);
+
+  return null;
+}
+
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 
 function App() {
@@ -99,6 +126,7 @@ function App() {
       appearance={{ baseTheme: shadcn }}
       afterSignOutUrl="/"
     >
+      <ClerkExchangeEffect />
       {inner}
     </ClerkProvider>
   );
