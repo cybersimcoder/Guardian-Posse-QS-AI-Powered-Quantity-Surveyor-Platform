@@ -20967,4 +20967,128 @@ export const PATENT_1742: PatentStatus = { stage: "submitted", filingDate: "2026
 //  PatentWall.tsx imports TOTAL_INVENTIONS and never needs to be touched
 //  for a count-only change.
 // ─────────────────────────────────────────────────────────────────────────────
-export const TOTAL_INVENTIONS = 716; // +10 FAM-PTP (#1766–#1775)
+// ── FAM-CCB Compliance Chain Bridge (GP-#1807–#1816) ─────────────────────────
+
+/**
+ * PATENT_1743 — RTIR-CR: Real-Time Inference Receipt (CCB-I)
+ * Every AI model inference sealed into a CRTA chain.
+ * RTIR-n = HMAC(K, modelId ∥ modelVersionHash ∥ inputHash ∥ outputClass
+ *   ∥ confidenceHash ∥ issuedAt ∥ prevRtirTag).
+ * RTIR.1: model-version hash binding — substituted artifact produces different hash.
+ * RTIR.2: input hash at serving layer — injection detectable.
+ * RTIR.3: output + confidence sealed — post-hoc output tampering detectable.
+ * Regulatory: EU AI Act Art. 13(1)(f), NIST AI RMF GOVERN 1.2.
+ * Route: POST /api/ccb/rtir.
+ */
+export const PATENT_1743: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1744 — VPCR-CR: Version-Pinned Compliance Receipt (CCB-II)
+ * Wraps any compliance receipt with modelVersionHash in the HMAC input.
+ * VPCR-n = HMAC(K, targetType ∥ targetId ∥ targetTag ∥ modelId
+ *   ∥ modelVersionHash ∥ issuedAt ∥ prevVpcrTag).
+ * Model substitution after certification is detectable as chain divergence.
+ * Applies universally to HOR, AAR, CLC, ICR, FCPR and all governance receipt types.
+ * Route: POST /api/ccb/vpcr.
+ */
+export const PATENT_1744: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1745 — CXCB-CR: Cross-Chain Composition Bridge (CCB-III)
+ * Seals two independent CRTA chain heads + compositionRule into one receipt.
+ * CXCB-n = HMAC(K, chainAId ∥ chainAHead ∥ chainBId ∥ chainBHead
+ *   ∥ compositionRule ∥ issuedAt ∥ prevCxcbTag).
+ * bridgeHash = SHA-256(chainAHead ∥ chainBHead) — key-free verification.
+ * Temporal consistency across two independent governance chains is provable.
+ * Route: POST /api/ccb/cxcb.
+ */
+export const PATENT_1745: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1746 — DCPR-CR: Delegated Compliance Proof Receipt (CCB-IV)
+ * Third-party compliance evidence delegated to AI operator with expiry.
+ * DCPR-n = HMAC(K, principalId ∥ delegateId ∥ scopeHash ∥ delegationExpiry
+ *   ∥ delegateChainHead ∥ issuedAt ∥ prevDcprTag).
+ * Supply-chain AI governance: delegate's chain head is sealed into principal's chain.
+ * Delegation scope, expiry, and chain consistency all tamper-evident.
+ * Route: POST /api/ccb/dcpr.
+ */
+export const PATENT_1746: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1747 — PCBR-CR: Predicate Composition Bridge Receipt (CCB-V)
+ * Composes N FCPR verdicts across frameworks into a single cross-framework receipt.
+ * PCBR-n = HMAC(K, frameworksHash ∥ verdictSummaryHash ∥ compositeScore
+ *   ∥ compositeVerdict ∥ issuedAt ∥ prevPcbrTag).
+ * compositeVerdict = PASS iff all framework verdicts SAT; FAIL chained, not silenced.
+ * Framework manifest binding: removing a non-compliant framework changes the tag.
+ * Route: POST /api/ccb/pcbr.
+ */
+export const PATENT_1747: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1748 — XFCR-CR: Cross-Framework Compliance Receipt (CCB-VI)
+ * Maps a single CRTA chain head to multiple regulatory frameworks simultaneously.
+ * XFCR-n = HMAC(K, sourceChainId ∥ sourceChainHead ∥ frameworkManifestHash
+ *   ∥ frameworkCount ∥ issuedAt ∥ prevXfcrTag).
+ * frameworkManifestHash = SHA-256(sort(frameworkIds)) — deterministic, substitution-resistant.
+ * One receipt certifies EU AI Act + NIST AI RMF + ISO 42001 simultaneously.
+ * Route: POST /api/ccb/xfcr.
+ */
+export const PATENT_1748: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1749 — MKRR-CR: Monotonic Key Rotation Receipt (CCB-VII)
+ * PQC key rotation event sealed as a chained receipt — no silent re-keying.
+ * MKRR-n = HMAC(K_old, keyId ∥ oldKeyFingerprint ∥ newKeyFingerprint
+ *   ∥ rotationEpoch ∥ rotationReasonHash ∥ issuedAt ∥ prevMkrrTag).
+ * Key suppression (unauthorized deletion) detectable from chain divergence.
+ * Extends GP-NP-85 (PQCB) with tamper-evident key lifecycle governance.
+ * Route: POST /api/ccb/mkrr.
+ */
+export const PATENT_1749: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1750 — TIER-CR: Tiered Anchor Checkpoint Receipt (CCB-VIII)
+ * Merkle tree of anchor checkpoint hashes enabling efficient interval proof.
+ * TIER-n = HMAC(K, tierMerkleRoot ∥ intervalStart ∥ intervalEnd
+ *   ∥ tierDepth ∥ issuedAt ∥ prevTierTag).
+ * Prove a receipt was anchored within interval [t₁, t₂] without the full chain.
+ * Scales GP-NP-45 (AHAC) to large fleets: O(log n) proof size.
+ * Route: POST /api/ccb/tier.
+ */
+export const PATENT_1750: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1751 — MCRT-CR: Multi-Core RTOS Task Coordination Receipt (CCB-IX)
+ * Extends RTCR (GP-NP-88) to multi-core RTOS deployments.
+ * MCRT-n = HMAC(K, taskId ∥ coreId ∥ affinityMask ∥ migrationCount
+ *   ∥ coordinationTag ∥ issuedAt ∥ prevMcrtTag).
+ * Core affinity violations and unexpected cross-core migrations detectable.
+ * Closes the multi-core task governance gap in GP-NP-88.
+ * Route: POST /api/ccb/mcrt.
+ */
+export const PATENT_1751: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1752 — ISRA-CR: Interrupt Service Routine Attestation Receipt (CCB-X)
+ * ISR execution sealed into CRTA chain — priority inversion attacks detectable.
+ * ISRA-n = HMAC(K, isrVectorId ∥ triggerSource ∥ nestingDepth
+ *   ∥ preemptedTaskId ∥ latencyUs ∥ issuedAt ∥ prevIsraTag).
+ * ISRA.1: vector binding. ISRA.2: nesting depth — inversion detectable when
+ * low-priority ISR claims depth=0 while high-priority task was preempted.
+ * Extends GP-NP-88 (PCM^RTOS) to interrupt-level governance.
+ * Route: POST /api/ccb/isra.
+ */
+export const PATENT_1752: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1817
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Single source of truth for the total invention count displayed on the
+//  Patent Wall and in any hero badge / milestone progress bar.
+//
+//  Update this number when a new patent family is appended above.
+//  PatentWall.tsx imports TOTAL_INVENTIONS and never needs to be touched
+//  for a count-only change.
+// ─────────────────────────────────────────────────────────────────────────────
+export const TOTAL_INVENTIONS = 815; // +10 FAM-CCB (#1807–#1816)
