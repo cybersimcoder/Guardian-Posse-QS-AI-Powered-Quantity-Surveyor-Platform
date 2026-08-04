@@ -317,7 +317,7 @@ export default function Upgrades() {
                         GP — FAM-FPH
                       </div>
                       <h2 className="text-xl font-bold tracking-tight text-foreground">
-                        FPE-HARVEST-Pi™
+                        FPE-HARVEST-Pi
                       </h2>
                     </div>
                   </div>
@@ -463,7 +463,7 @@ export default function Upgrades() {
                     <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
                       GP-#1848 · GHUB-CR
                     </div>
-                    <div className="font-bold text-sm text-foreground">GP-HUB-Pi Pro™</div>
+                    <div className="font-bold text-sm text-foreground">GP-HUB-Pi Pro</div>
                   </div>
                 </div>
                 <StatusDot status="preview" />
@@ -513,7 +513,7 @@ export default function Upgrades() {
                     <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
                       GP-#1849 · MNTX-CR · FAM-MNT
                     </div>
-                    <div className="font-bold text-sm text-foreground">MINT-Pi Industrial™</div>
+                    <div className="font-bold text-sm text-foreground">MINT-Pi Industrial</div>
                   </div>
                 </div>
                 <StatusDot status="available" />
@@ -562,7 +562,7 @@ export default function Upgrades() {
                     <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
                       GP-#1850 · PTEX-CR · FAM-PTP
                     </div>
-                    <div className="font-bold text-sm text-foreground">PenTest-Pi Elite™</div>
+                    <div className="font-bold text-sm text-foreground">PenTest-Pi Elite</div>
                   </div>
                 </div>
                 <StatusDot status="preview" />
@@ -611,7 +611,7 @@ export default function Upgrades() {
                     <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
                       GP-#1851 · PCMS-CR · FAM-PCM4
                     </div>
-                    <div className="font-bold text-sm text-foreground">PCM-SIGNAL-Pi™</div>
+                    <div className="font-bold text-sm text-foreground">PCM-SIGNAL-Pi</div>
                   </div>
                 </div>
                 <StatusDot status="coming-soon" />
@@ -753,7 +753,7 @@ export default function Upgrades() {
               {/* Hub */}
               <div className="flex w-full max-w-xs flex-col items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/8 px-4 py-3 text-center">
                 <Server className="h-5 w-5 text-primary" />
-                <div className="font-mono text-[11px] font-bold text-primary">GP-HUB-Pi Pro™</div>
+                <div className="font-mono text-[11px] font-bold text-primary">GP-HUB-Pi Pro</div>
                 <div className="text-[9px] text-muted-foreground">
                   Local relay · CRTA chain · NVMe persistence · PoE+ fleet power
                 </div>
