@@ -104,6 +104,13 @@ json_field() {
 }
 
 # ── Verify WUP receipt chain ──────────────────────────────────────────────────
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# SYNC NOTICE — the `verify_manifest` body (SYNC-MARKER-BEGIN/END) below MUST
+# stay identical (at the algorithmic level) to the copy in
+# scripts/offline/test-usb-tamper-rejection.sh.
+# A post-merge CI check will flag divergence.
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# SYNC-MARKER-BEGIN: verify_manifest (authoritative source for the receipt-chain algorithm)
 verify_manifest() {
   local manifest_file="$1"
   local bundle_file="$2"
@@ -113,7 +120,7 @@ verify_manifest() {
 
   [[ -z "$K" ]] && { log "RELAY_OPERATOR_KEY not set — cannot verify receipts"; return 1; }
 
-  local r_id version update_type wl_id bundle_hash bundle_size_kb ts operator
+  local r_id version update_type wl_id bundle_hash bundle_size_kb ts
   local wuprl_cr wupbm_cr wupds_cr wupnn_cr wupgf_cr wupsd_cr manifest_hash
   r_id=$(json_field "$manifest_file" "['releaseId']")
   version=$(json_field "$manifest_file" "['version']")
@@ -122,7 +129,6 @@ verify_manifest() {
   bundle_hash=$(json_field "$manifest_file" "['bundleHash']")
   bundle_size_kb=$(json_field "$manifest_file" "['bundleSizeKb']")
   ts=$(json_field "$manifest_file" "['exportedAt']")
-  operator=$(json_field "$manifest_file" "['exportedBy']")
   wuprl_cr=$(json_field "$manifest_file" "['receipts']['WUPRL-CR']")
   wupbm_cr=$(json_field "$manifest_file" "['receipts']['WUPBM-CR']")
   wupds_cr=$(json_field "$manifest_file" "['receipts']['WUPDS-CR']")
@@ -130,6 +136,8 @@ verify_manifest() {
   wupgf_cr=$(json_field "$manifest_file" "['receipts']['WUPGF-CR']")
   wupsd_cr=$(json_field "$manifest_file" "['receipts']['WUPSD-CR']")
   manifest_hash=$(json_field "$manifest_file" "['receipts']['manifestHash']")
+  local operator
+  operator=$(json_field "$manifest_file" "['exportedBy']")
 
   # Re-derive and compare every receipt
   local e_rl e_bm e_mh e_ds e_nn e_gf e_sd
@@ -180,6 +188,7 @@ verify_manifest() {
   export _PARSED_WUPSD_CR="$wupsd_cr"
   return 0
 }
+# SYNC-MARKER-END: verify_manifest
 
 # ── Apply update ──────────────────────────────────────────────────────────────
 apply_update() {

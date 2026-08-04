@@ -379,6 +379,87 @@ echo "offline-installer: idempotency tests passed"
 bash scripts/offline/test-peer-auth-warning.sh
 echo "offline-installer: peer-auth warning tests passed"
 
+# ---------------------------------------------------------------------------
+# Sync check: verify_manifest in usb-update-watcher.sh vs
+# test-usb-tamper-rejection.sh
+#
+# test-usb-tamper-rejection.sh inlines a copy of verify_manifest from
+# usb-update-watcher.sh delimited by:
+#   # SYNC-MARKER-BEGIN: verify_manifest
+#   # SYNC-MARKER-END: verify_manifest
+#
+# If someone edits the receipt-chain logic in the watcher without updating
+# the test copy, the test silently exercises stale logic and real tamper
+# scenarios go undetected.  This check catches that immediately.
+#
+# Normalisation handles intentional cosmetic differences between the two copies:
+#   • The test copy takes a third `log_file` arg and defines a local `_vlog()`
+#     helper; the watcher uses the module-level `log()`.  Both are normalised
+#     to a `_LOG_` token so only algorithmic drift triggers a failure.
+#   • Short variable names (e_rl, e_bm, …) in the watcher vs long names
+#     (expected_wuprl, expected_wupbm, …) in the test are collapsed to a
+#     `_V_` placeholder on the LHS of every comparison so only the RHS
+#     operand (the manifest field being compared) matters.
+#   • The watcher's version-check / export block that follows the bundle-hash
+#     check is absent from the test region; it is filtered out so it does not
+#     produce a spurious diff.
+#   • Leading whitespace, blank lines, and comment-only lines are dropped.
+# ---------------------------------------------------------------------------
+_extract_verify_manifest_chain() {
+  # Extract the SYNC-MARKER region, then:
+  #   1. Drop delimiter lines, blank lines, comment-only lines.
+  #   2. Drop the function signature and its closing brace (structural, not algo).
+  #   3. Drop `local` declaration lines — variable names differ cosmetically
+  #      between the watcher (e_rl, e_bm, …) and the test (expected_wuprl, …).
+  #   4. Drop the watcher-only version-check block (if/fi around new_norm/cur_norm
+  #      and the `return 2` downgrade path) — the test copy ends before this block.
+  #   5. Normalise log function name: _vlog / log → _LOG_ so only the message
+  #      text (which IS security-relevant) participates in the comparison.
+  #   6. Normalise LHS variable names on HMAC/SHA assignment lines (e_rl= →
+  #      _v_=, expected_wuprl= → _v_=) so the RHS formula is what's compared.
+  #   7. Normalise the $e_X / $expected_X references inside [[ comparisons.
+  sed -n '/SYNC-MARKER-BEGIN: verify.manifest/,/SYNC-MARKER-END: verify.manifest/p' "$1" \
+    | grep -v 'SYNC-MARKER' \
+    | sed 's/^[[:space:]]*//' \
+    | grep -v '^#' \
+    | grep -v '^$' \
+    | grep -v '^local ' \
+    | grep -v '^_vlog() {' \
+    | grep -v '^verify_manifest() {' \
+    | grep -v '^}$' \
+    | grep -v '^export _PARSED_' \
+    | grep -v 'GP_VERSION' \
+    | grep -v '^cur_norm=' \
+    | grep -v '^new_norm=' \
+    | grep -v 'new_norm.*cur_norm' \
+    | grep -v '^return 2' \
+    | grep -v '^fi$' \
+    | sed 's/_vlog\b/_LOG_/g' \
+    | sed 's/\blog\b/_LOG_/g' \
+    | sed 's/"\$e_[a-z]*"/"$_V_"/g' \
+    | sed 's/"\$expected_[a-z_]*"/"$_V_"/g' \
+    | sed 's/^e_[a-z]*=/_v_=/' \
+    | sed 's/^expected_[a-z_]*=/_v_=/'
+}
+
+if ! diff \
+    <(_extract_verify_manifest_chain scripts/offline/usb-update-watcher.sh) \
+    <(_extract_verify_manifest_chain scripts/offline/test-usb-tamper-rejection.sh) \
+    > /dev/null 2>&1; then
+  echo "" >&2
+  echo "SYNC DRIFT: verify_manifest in usb-update-watcher.sh and" >&2
+  echo "  test-usb-tamper-rejection.sh have diverged." >&2
+  echo "  Edit BOTH files together — see the SYNC-MARKER-BEGIN: verify_manifest" >&2
+  echo "  blocks in both files." >&2
+  echo "  Diff (usb-update-watcher.sh vs test-usb-tamper-rejection.sh):" >&2
+  diff \
+    <(_extract_verify_manifest_chain scripts/offline/usb-update-watcher.sh) \
+    <(_extract_verify_manifest_chain scripts/offline/test-usb-tamper-rejection.sh) >&2 || true
+  echo "" >&2
+  exit 1
+fi
+echo "sync-check: verify_manifest chain identical in usb-update-watcher.sh and test-usb-tamper-rejection.sh — OK"
+
 pnpm install --frozen-lockfile
 pnpm --filter db push-force
 pnpm --filter @workspace/api-server run gen:verifier-assets
