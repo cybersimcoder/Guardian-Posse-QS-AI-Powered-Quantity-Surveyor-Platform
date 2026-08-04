@@ -229,7 +229,7 @@ function PaywallModal({ plans, productKey, onCheckout, checkoutLoading }: {
 
         <div className="px-8 py-4 border-t border-border bg-muted/20">
           <p className="text-xs text-muted-foreground text-center">
-            Secure checkout via Whop · Cancel anytime · Questions? <a href="mailto:hello@kojie.works" className="underline hover:text-foreground">hello@kojie.works</a>
+            Secure checkout via Whop · Cancel anytime · Questions? <a href="mailto:kojie@kojie.works" className="underline hover:text-foreground">kojie@kojie.works</a>
           </p>
         </div>
       </div>
