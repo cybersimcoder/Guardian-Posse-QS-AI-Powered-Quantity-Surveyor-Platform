@@ -21,7 +21,7 @@ import {
   Target, Usb, Play, Settings,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
-import { getApiBase, apiHeaders } from "@/lib/api";
+import { getApiBase } from "@/lib/api";
 import FleetDeployTab from "@/components/FleetDeployTab";
 
 const KOJIE_EMAILS = new Set([
@@ -523,10 +523,26 @@ export default function KojieHub() {
     crta_hash?: string; arcs_score?: number;
   };
   type PentestFleetData = { ok: boolean; count: number; nodes: PentestNodeRow[]; ts: string };
-  type PentestFleetStatus = { ok: boolean; active: number; recent: number; total: number };
+  type PentestFleetStatus = {
+    ok: boolean; active: number; recent: number; total: number;
+    airgap_total?: number; airgap_acks_pending?: number;
+  };
   const [pentestNodes, setPentestNodes] = useState<PentestFleetData | null>(null);
   const [pentestFleetStatus, setPentestFleetStatus] = useState<PentestFleetStatus | null>(null);
   const [pentestNodesLoading, setPentestNodesLoading] = useState(false);
+
+  // WUP air-gap fleet state
+  type WupNodeRow = {
+    node_id: string; wl_id: string; current_version: string;
+    target_version: string | null; last_ack_at: string | null;
+    ack_status: string | null; last_release_id: string | null;
+    ip_addr: string | null; hostname: string | null;
+    wupsd_cr: string | null; is_airgap: boolean;
+    days_since_ack: number | null; acks_pending: boolean;
+  };
+  type WupFleetData = { nodes: WupNodeRow[]; count: number };
+  const [wupFleet, setWupFleet] = useState<WupFleetData | null>(null);
+  const [selectedWupNode, setSelectedWupNode] = useState<string | null>(null);
 
   // Pentest install wizard state
   const [ptPlatform, setPtPlatform] = useState<"pentest-pi" | "pentest-linux" | "pentest-mac">("pentest-pi");
@@ -583,14 +599,21 @@ export default function KojieHub() {
   const loadPentestNodes = useCallback(async () => {
     setPentestNodesLoading(true);
     try {
-      const [nodesRes, statusRes] = await Promise.all([
-        fetch(`${API}/api/kojie/pentest/nodes`, { headers: apiHeaders() }),
-        fetch(`${API}/api/kojie/pentest/status`, { headers: apiHeaders() }),
+      const token = typeof localStorage !== "undefined" ? (localStorage.getItem("gp_token") ?? "") : "";
+      const authHeaders: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
+      const [nodesRes, statusRes, wupRes] = await Promise.all([
+        fetch(`${API}/api/kojie/pentest/nodes`, { headers: authHeaders }),
+        fetch(`${API}/api/kojie/pentest/status`, { headers: authHeaders }),
+        fetch(`${API}/wup/fleet`, { headers: authHeaders }).catch(() => null),
       ]);
       const nd = await nodesRes.json();
       const sd = await statusRes.json();
       if (nd?.ok) setPentestNodes(nd);
       if (sd?.ok) setPentestFleetStatus(sd);
+      if (wupRes?.ok) {
+        const wd = await wupRes.json().catch(() => null);
+        if (wd?.nodes) setWupFleet(wd as WupFleetData);
+      }
     } catch { /* silent */ } finally { setPentestNodesLoading(false); }
   }, []);
 
@@ -1583,17 +1606,27 @@ export default function KojieHub() {
 
               {/* KPI row */}
               {pentestFleetStatus && (
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-4 gap-2">
                   {[
-                    { label: "Active (10m)", val: pentestFleetStatus.active, color: "emerald" },
-                    { label: "Seen (24h)",   val: pentestFleetStatus.recent, color: "amber"   },
-                    { label: "Total Nodes",  val: pentestFleetStatus.total,  color: "rose"    },
+                    { label: "Active (10m)", val: pentestFleetStatus.active,        color: "emerald" },
+                    { label: "Seen (24h)",   val: pentestFleetStatus.recent,        color: "amber"   },
+                    { label: "Total Nodes",  val: pentestFleetStatus.total,         color: "rose"    },
+                    { label: "Air-Gap",      val: pentestFleetStatus.airgap_total ?? 0, color: "sky" },
                   ].map(k => (
                     <div key={k.label} className={`rounded-lg border border-${k.color}-800/40 bg-${k.color}-950/20 p-2.5 text-center`}>
                       <div className={`text-${k.color}-300 text-lg font-black leading-none`}>{k.val}</div>
                       <div className="text-slate-500 text-[10px] mt-0.5">{k.label}</div>
                     </div>
                   ))}
+                </div>
+              )}
+              {/* Air-gap acks-pending banner */}
+              {pentestFleetStatus && (pentestFleetStatus.airgap_acks_pending ?? 0) > 0 && (
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-amber-700/50 bg-amber-950/20 text-xs">
+                  <WifiOff className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                  <span className="text-amber-300 font-semibold">
+                    {pentestFleetStatus.airgap_acks_pending} air-gap node{(pentestFleetStatus.airgap_acks_pending ?? 0) !== 1 ? "s" : ""} with unsynced receipts (&gt;30 days)
+                  </span>
                 </div>
               )}
 
@@ -1642,6 +1675,87 @@ export default function KojieHub() {
                       </div>
                     );
                   })}
+                </div>
+              )}
+
+              {/* ── WUP Air-Gap Nodes ──────────────────────────────────── */}
+              {wupFleet && wupFleet.nodes.filter(n => n.is_airgap).length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-sky-400">
+                    <WifiOff className="w-3 h-3" />
+                    Air-Gap Nodes ({wupFleet.nodes.filter(n => n.is_airgap).length})
+                  </div>
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                    {wupFleet.nodes.filter(n => n.is_airgap).map(n => {
+                      const isExpanded = selectedWupNode === n.node_id;
+                      return (
+                        <div key={n.node_id}>
+                          <button
+                            onClick={() => setSelectedWupNode(isExpanded ? null : n.node_id)}
+                            className={`w-full rounded-lg border p-2.5 flex items-center gap-2.5 text-left transition-colors ${
+                              n.acks_pending
+                                ? "border-amber-700/50 bg-amber-950/20 hover:bg-amber-950/30"
+                                : "border-sky-800/40 bg-sky-950/10 hover:bg-sky-950/20"
+                            }`}
+                          >
+                            <WifiOff className="w-3 h-3 text-sky-400 flex-shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="text-slate-200 text-xs font-bold truncate max-w-[120px]">
+                                  {n.hostname || n.node_id}
+                                </span>
+                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded border text-sky-300 bg-sky-950/60 border-sky-700/60 uppercase tracking-wider flex-shrink-0">
+                                  AIR-GAP
+                                </span>
+                                {n.acks_pending && (
+                                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded border text-amber-300 bg-amber-950/60 border-amber-700/60 uppercase tracking-wider flex-shrink-0 flex items-center gap-1">
+                                    <AlertTriangle className="w-2.5 h-2.5" />
+                                    ACKS PENDING
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-slate-500 text-[10px] font-mono mt-0.5">
+                                {n.days_since_ack !== null
+                                  ? `Last sync ${n.days_since_ack}d ago`
+                                  : "Never synced"}
+                                {n.ack_status && ` · ${n.ack_status}`}
+                              </div>
+                            </div>
+                            <ChevronRight className={`w-3 h-3 text-slate-600 flex-shrink-0 transition-transform ${isExpanded ? "rotate-90" : ""}`} />
+                          </button>
+                          {isExpanded && (
+                            <div className="mt-1 ml-4 rounded-lg border border-slate-700/50 bg-slate-900/60 p-3 space-y-1.5 text-xs font-mono">
+                              <div className="flex items-center gap-2">
+                                <span className="text-slate-500 w-28 flex-shrink-0">Version</span>
+                                <span className="text-emerald-300">{n.current_version || "unknown"}</span>
+                              </div>
+                              {n.last_release_id && (
+                                <div className="flex items-center gap-2">
+                                  <span className="text-slate-500 w-28 flex-shrink-0">Release ID</span>
+                                  <span className="text-slate-300 truncate">{n.last_release_id}</span>
+                                </div>
+                              )}
+                              {n.wupsd_cr && (
+                                <div className="flex items-start gap-2">
+                                  <span className="text-slate-500 w-28 flex-shrink-0">Bundle Hash</span>
+                                  <span className="text-sky-300 break-all leading-relaxed">{n.wupsd_cr.slice(0, 32)}…</span>
+                                  <CopyButton text={n.wupsd_cr} />
+                                </div>
+                              )}
+                              {n.last_ack_at && (
+                                <div className="flex items-center gap-2">
+                                  <span className="text-slate-500 w-28 flex-shrink-0">Last Synced</span>
+                                  <span className="text-slate-400">
+                                    {new Date(n.last_ack_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 

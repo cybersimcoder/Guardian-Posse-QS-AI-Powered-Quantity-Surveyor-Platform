@@ -4243,16 +4243,10 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          "Authorization": `Bearer ${process.env.RESEND_API_KEY}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          from: "Guardian Posse <noreply@guardianposse.com>",
-          to: [email],
-          subject,
-          html,
-        }),
-        signal: AbortSignal.timeout(10_000),
+        body: JSON.stringify({ from: "kojie@gpcybersecurity.com", to: email, subject, html }),
       });
       const data = await r.json().catch(() => ({}));
       res.json({
@@ -4330,19 +4324,19 @@ function verifiedKojieEmail(req: Request, res: Response): string | null {
   return email;
 }
 
+
 // ── GET /api/kojie/fleet-status ──────────────────────────────────────────────
 // Returns wup_node_states so Fleet Deploy tab can show ack status.
 // JWT required — identity verified server-side; spoofable email params ignored.
 router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
-  const batchId = crypto.randomUUID();
   try {
     const { rows } = await pool.query(`
-      SELECT
-        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '10 minutes') AS active,
-        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '24 hours')   AS recent,
-        COUNT(*)                                                             AS total
-      FROM pentest_nodes
+      SELECT node_id, wl_id, current_version, target_version,
+             last_check_at, last_ack_at, ack_status, last_release_id,
+             ip_addr, hostname, wupsd_cr
+      FROM wup_node_states
+      ORDER BY last_check_at DESC NULLS LAST
     `);
     return res.json({ ok: true, count: rows.length, nodes: rows, ts: new Date().toISOString() });
   } catch (err: unknown) {
@@ -4351,15 +4345,14 @@ router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Respons
   }
 });
 
-// ── GET /api/kojie/pentest/status — Clerk-protected pentest fleet health ─────
-router.get("/kojie/pentest/status", requireAuth, async (_req: Request, res: Response) => {
+// ── GET /api/kojie/deploy-assignments ─────────────────────────────────────────
+router.get("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
   try {
     const { rows } = await pool.query(`
-      SELECT
-        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '10 minutes') AS active,
-        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '24 hours')   AS recent,
-        COUNT(*)                                                             AS total
-      FROM pentest_nodes
+      SELECT node_id, domain, tier, placement_json, updated_at
+      FROM pi_deployment_assignments
+      ORDER BY updated_at DESC NULLS LAST
     `);
     type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string> };
     const assignments = (rows as AssignRow[]).map(r => ({
@@ -4427,11 +4420,10 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
   let release: { id: string; version: string; bundle_hash: string };
   try {
     const { rows } = await pool.query(`
-      SELECT
-        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '10 minutes') AS active,
-        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '24 hours')   AS recent,
-        COUNT(*)                                                             AS total
-      FROM pentest_nodes
+      SELECT id, version, bundle_hash
+      FROM wup_releases
+      ORDER BY published_at DESC
+      LIMIT 1
     `);
     if (!rows.length) {
       res.status(503).json({
@@ -4446,9 +4438,6 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
     return;
   }
 
-  // All three write targets (wup_node_states, pi_bulk_deploy_nodes,
-  // pi_bulk_deploy_batches) are wrapped in a single transaction so a
-  // mid-loop failure never leaves partially-retargeted nodes.
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -4504,7 +4493,9 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   const { batchId } = req.params;
   try {
     const { rows } = await pool.query(`
-      SELECT b.node_id, b.domain, b.tier, b.release_id, b.status, w.ack_status
+      SELECT
+        b.node_id, b.domain, b.tier, b.release_id, b.status,
+        w.ack_status
       FROM pi_bulk_deploy_nodes b
       LEFT JOIN wup_node_states w ON w.node_id = b.node_id
       WHERE b.batch_id = $1
@@ -4521,26 +4512,58 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   }
 });
 
-// ── GET /api/kojie/pentest/status — Clerk-protected pentest fleet health ─────
-router.get("/kojie/pentest/status", requireAuth, async (_req: Request, res: Response) => {
+// ── GET /api/kojie/pentest/nodes — Clerk-protected list of registered pentest nodes ──
+router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Response) => {
   try {
     const { rows } = await pool.query(`
       SELECT
-        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '10 minutes') AS active,
-        COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '24 hours')   AS recent,
-        COUNT(*)                                                             AS total
+        node_id, hostname, platform, arch,
+        ip_address, agent_version, pentest_pi_mode,
+        first_seen, last_seen, last_checkin,
+        engagement_id, tier, c2_port,
+        tools_installed, msf_installed,
+        crta_hash, arcs_score
       FROM pentest_nodes
+      ORDER BY last_seen DESC NULLS LAST
+      LIMIT 50
     `);
-    const r = rows[0] ?? { active: 0, recent: 0, total: 0 };
-    return res.json({
+    res.json({ ok: true, nodes: rows });
+  } catch {
+    res.json({ ok: true, nodes: [] });
+  }
+});
+
+// ── GET /api/kojie/pentest/status ─────────────────────────────────────────────
+router.get("/kojie/pentest/status", requireAuth, async (_req: Request, res: Response) => {
+  try {
+    const [pentestResult, airgapResult] = await Promise.all([
+      pool.query(`
+        SELECT
+          COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '10 minutes') AS active,
+          COUNT(*) FILTER (WHERE last_seen > NOW() - INTERVAL '24 hours')   AS recent,
+          COUNT(*)                                                             AS total
+        FROM pentest_nodes
+      `).catch(() => ({ rows: [{ active: 0, recent: 0, total: 0 }] })),
+      pool.query(`
+        SELECT
+          COUNT(*)                                                                                     AS airgap_total,
+          COUNT(*) FILTER (WHERE last_ack_at IS NULL OR last_ack_at < NOW() - INTERVAL '30 days')     AS airgap_acks_pending
+        FROM wup_node_states
+        WHERE wl_id = 'airgap'
+      `).catch(() => ({ rows: [{ airgap_total: 0, airgap_acks_pending: 0 }] })),
+    ]);
+    const r  = pentestResult.rows[0]  ?? { active: 0, recent: 0, total: 0 };
+    const ag = airgapResult.rows[0]   ?? { airgap_total: 0, airgap_acks_pending: 0 };
+    res.json({
       ok: true,
-      active: Number(r.active),
-      recent: Number(r.recent),
-      total:  Number(r.total),
-      ts: new Date().toISOString(),
+      active:              Number(r.active),
+      recent:              Number(r.recent),
+      total:               Number(r.total),
+      airgap_total:        Number(ag.airgap_total),
+      airgap_acks_pending: Number(ag.airgap_acks_pending),
     });
   } catch {
-    return res.json({ ok: true, active: 0, recent: 0, total: 0, ts: new Date().toISOString() });
+    res.json({ ok: true, active: 0, recent: 0, total: 0, airgap_total: 0, airgap_acks_pending: 0 });
   }
 });
 

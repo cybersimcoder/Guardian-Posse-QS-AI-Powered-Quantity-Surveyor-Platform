@@ -11,7 +11,8 @@
  *   GET  /wup/check               Pi polls: ?nodeId=&version=&wlId= → {update,release?}
  *   GET  /wup/download/:id        authenticated Pi: download signed tarball
  *   POST /wup/ack                 Pi reports apply result
- *   GET  /wup/fleet               super-admin: all node states
+ *   POST /wup/ack-offline         air-gapped Pi: deferred ack with WUPPI-CR verification
+ *   GET  /wup/fleet               super-admin: all node states (includes air-gap fields)
  *   GET  /wup/releases            super-admin: all releases
  *   GET  /wup/download-token      helper: generate HMAC token for download
  *
@@ -158,7 +159,7 @@ router.post("/release", requireAuth, requireSuperAdmin, async (req: Request, res
   const bundleSizeKb = Math.round(bundleBytes.length / 1024);
   const ts = new Date().toISOString();
   const rId = makeReleaseId(version);
-  const operator = (req as any).user?.email ?? "superadmin";
+  const operator = (req as any).verifiedEmail ?? "superadmin";
   const r = buildReleaseChain(rId, version, updateType, wlId, bundleHash, bundleSizeKb, operator, ts);
 
   await db.execute(sql`
@@ -171,12 +172,9 @@ router.post("/release", requireAuth, requireSuperAdmin, async (req: Request, res
     ON CONFLICT (id) DO NOTHING
   `);
 
-  res.json({
-    ok: true, releaseId: rId, version, updateType, bundleHash, bundleSizeKb, publishedAt: ts,
-    receipts: {
-      "WUPRL-CR": r.wuprlCr, "WUPBM-CR": r.wupbmCr, "WUPDS-CR": r.wupdsCr,
-      "WUPNN-CR": r.wupnnCr, "WUPGF-CR": r.wupgfCr, "WUPSD-CR": r.wupsdCr,
-    },
+  return res.json({
+    ok: true, releaseId: rId, version, bundleHash, bundleSizeKb,
+    wuprlCr: r.wuprlCr, wupsdCr: r.wupsdCr,
   });
 });
 
@@ -231,17 +229,17 @@ router.get("/check", async (req: Request, res: Response) => {
 router.get("/download/:id", async (req: Request, res: Response) => {
   const { id } = req.params;
   const nodeId = req.query.nodeId as string;
-  const token  = req.query.token  as string;
+  const token = req.query.token as string;
   if (!nodeId || !token) return res.status(401).json({ error: "nodeId + token required" });
 
   const expected = hmac(HUB_KEY(), `${nodeId}|${id}`);
   if (token !== expected) return res.status(403).json({ error: "invalid download token" });
 
   const result = await db.execute(sql`
-    SELECT bundle_path,bundle_hash,version FROM wup_releases WHERE id=${id}
+    SELECT bundle_path, bundle_hash, version FROM wup_releases WHERE id = ${id}
   `);
-  if (!result.rows.length) return res.status(404).json({ error: "release not found" });
 
+  if (!result.rows.length) return res.status(404).json({ error: "release not found" });
   const row = result.rows[0] as any;
   if (!existsSync(row.bundle_path)) return res.status(503).json({ error: "bundle file missing — re-publish" });
 
@@ -268,32 +266,116 @@ router.post("/ack", async (req: Request, res: Response) => {
 
   await db.execute(sql`
     UPDATE wup_node_states SET
-      ack_status = ${status}, last_ack_at = NOW(),
-      current_version = CASE WHEN ${status}='applied' THEN ${piVersion} ELSE current_version END,
-      wuppi_cr=${c.wuppiCr}, wupvr_cr=${c.wupvrCr}, wuprd_cr=${c.wuprdCr},
-      wupak_cr=${c.wupakCr}, wupsd_cr=${c.wupsdCr}
+      ack_status     = ${status},
+      last_ack_at    = NOW(),
+      current_version = ${piVersion},
+      wuppi_cr = ${c.wuppiCr}, wupvr_cr = ${c.wupvrCr}, wuprd_cr = ${c.wuprdCr},
+      wupak_cr = ${c.wupakCr}, wupsd_cr = ${c.wupsdCr}
     WHERE node_id = ${nodeId}
   `);
 
-  res.json({
-    ok: true, nodeId, releaseId: rId, status,
-    receipts: {
-      "WUPPI-CR": c.wuppiCr, "WUPVR-CR": c.wupvrCr, "WUPRD-CR": c.wuprdCr,
-      "WUPAK-CR": c.wupakCr, "WUPSD-CR": c.wupsdCr,
-    },
+  return res.json({
+    ok: true, nodeId, status,
+    receipts: { "WUPPI-CR": c.wuppiCr, "WUPAK-CR": c.wupakCr, "WUPSD-CR": c.wupsdCr },
   });
 });
 
+// ── POST /wup/ack-offline ─────────────────────────────────────────────────────
+// Receives deferred acknowledgements from air-gapped Pis that have regained
+// connectivity.  Called by scripts/wup/sync-pending-acks.sh.
+// No auth required — receipts are HMAC-verified against RELAY_OPERATOR_KEY.
+
+router.post("/ack-offline", async (req: Request, res: Response) => {
+  const { nodeId, releaseId, version, status, health, appliedAt, ackTs, receipts } = req.body as {
+    nodeId?: string; releaseId?: string; version?: string; status?: string;
+    health?: string; appliedAt?: string; ackTs?: string; receipts?: Record<string, string>;
+  };
+
+  if (!nodeId || !releaseId || !version || !status) {
+    return res.status(400).json({ error: "nodeId, releaseId, version, status required" });
+  }
+  if (!["applied", "failed", "rolled_back"].includes(status)) {
+    return res.status(400).json({ error: "status must be applied|failed|rolled_back" });
+  }
+
+  // Verify the ack receipt chain supplied by the Pi.
+  // WUPPI-CR is REQUIRED — callers that omit it cannot forge node state.
+  // Use ackTs (Pi's local timestamp) for HMAC re-derivation; fall back to
+  // appliedAt for legacy log entries that pre-date the ackTs field.
+  const K = HUB_KEY();
+  const ts = ackTs ?? appliedAt ?? new Date().toISOString();
+  const r = receipts ?? {};
+
+  // Re-derive WUPPI-CR and reject if missing or mismatched
+  const expectedWuppiCr = hmac(K, `WUPPI|${nodeId}|${releaseId}|${status}|${ts}`);
+  if (!r["WUPPI-CR"] || r["WUPPI-CR"].trim() === "") {
+    return res.status(403).json({ error: "WUPPI-CR required — receipt must be present for air-gap sync" });
+  }
+  if (r["WUPPI-CR"] !== expectedWuppiCr) {
+    return res.status(403).json({ error: "WUPPI-CR mismatch — receipt not authentic" });
+  }
+
+  const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim()
+    ?? req.socket.remoteAddress ?? "";
+  const syncedAt = new Date().toISOString();
+
+  // Upsert into wup_node_states (same table as online acks — unified fleet view)
+  await db.execute(sql`
+    INSERT INTO wup_node_states
+      (node_id, wl_id, current_version, ack_status, last_ack_at, last_release_id,
+       wuppi_cr, wupsd_cr, ip_addr)
+    VALUES
+      (${nodeId}, 'airgap', ${version ?? "unknown"}, ${status}, ${syncedAt},
+       ${releaseId}, ${r["WUPPI-CR"]}, ${r["WUPSD-CR"] ?? ""}, ${ip})
+    ON CONFLICT (node_id) DO UPDATE SET
+      ack_status      = ${status},
+      last_ack_at     = ${syncedAt},
+      current_version = ${version ?? "unknown"},
+      last_release_id = ${releaseId},
+      wuppi_cr        = ${r["WUPPI-CR"]},
+      wupsd_cr        = COALESCE(${r["WUPSD-CR"] ?? ""}, wup_node_states.wupsd_cr),
+      ip_addr         = ${ip}
+  `);
+
+  return res.json({ ok: true, nodeId, note: "air-gap ack recorded", syncedAt });
+});
+
 // ── GET /wup/fleet ────────────────────────────────────────────────────────────
+// Returns all wup_node_states rows, annotated with air-gap fields.
 
 router.get("/fleet", requireAuth, requireSuperAdmin, async (_req: Request, res: Response) => {
-  const result = await db.execute(sql`
-    SELECT node_id,wl_id,current_version,target_version,
-           last_check_at,last_ack_at,ack_status,last_release_id,
-           ip_addr,hostname,wupsd_cr
-    FROM wup_node_states ORDER BY last_check_at DESC NULLS LAST
-  `);
-  res.json({ nodes: result.rows, count: result.rows.length });
+  try {
+    const result = await db.execute(sql`
+      SELECT node_id,wl_id,current_version,target_version,
+             last_check_at,last_ack_at,ack_status,last_release_id,
+             ip_addr,hostname,wupsd_cr
+      FROM wup_node_states ORDER BY last_check_at DESC NULLS LAST
+    `);
+
+    const now = Date.now();
+    const nodes = (result.rows as any[]).map((n) => {
+      const lastAckMs = n.last_ack_at ? new Date(n.last_ack_at).getTime() : null;
+      const daysSinceAck =
+        lastAckMs !== null
+          ? Math.floor((now - lastAckMs) / (24 * 60 * 60 * 1000))
+          : null;
+      const isAirgap = n.wl_id === "airgap";
+      // acks_pending: only flagged on airgap nodes; true when never synced or >30 days stale
+      const acksPending = isAirgap
+        ? daysSinceAck === null || daysSinceAck > 30
+        : false;
+      return {
+        ...n,
+        is_airgap: isAirgap,
+        days_since_ack: daysSinceAck,
+        acks_pending: acksPending,
+      };
+    });
+
+    res.json({ ok: true, nodes });
+  } catch {
+    res.json({ ok: true, nodes: [] });
+  }
 });
 
 // ── GET /wup/releases ─────────────────────────────────────────────────────────
@@ -317,74 +399,6 @@ router.get("/releases", requireAuth, requireSuperAdmin, async (_req: Request, re
   }
   res.json({
     releases: (releases.rows as any[]).map((r) => ({ ...r, acks: ackMap[r.id] ?? {} })),
-  });
-});
-
-// ── POST /wup/ack-offline ─────────────────────────────────────────────────────
-// Receives deferred acknowledgements from air-gapped Pis that have regained
-// connectivity.  Called by scripts/wup/sync-pending-acks.sh.
-// No auth required — receipts are HMAC-verified against RELAY_OPERATOR_KEY.
-
-router.post("/ack-offline", async (req: Request, res: Response) => {
-  const { nodeId, releaseId, version, status, health, appliedAt, receipts } = req.body as {
-    nodeId?: string; releaseId?: string; version?: string; status?: string;
-    health?: string; appliedAt?: string; receipts?: Record<string, string>;
-  };
-
-  if (!nodeId || !releaseId || !version || !status) {
-    return res.status(400).json({ error: "nodeId, releaseId, version, status required" });
-  }
-  if (!["applied", "failed", "rolled_back"].includes(status)) {
-    return res.status(400).json({ error: "status must be applied|failed|rolled_back" });
-  }
-
-  // Verify the ack receipt chain supplied by the Pi.
-  // WUPPI-CR is mandatory — requests without it are rejected with 400
-  // so unauthenticated callers cannot forge fleet node state.
-  const K = HUB_KEY();
-  const ts = appliedAt ?? new Date().toISOString();
-  const r = receipts ?? {};
-
-  if (!r["WUPPI-CR"]) {
-    return res.status(400).json({ error: "WUPPI-CR receipt is required" });
-  }
-
-  // Re-derive WUPPI-CR and compare
-  const expectedWuppiCr = hmac(K, `WUPPI|${nodeId}|${releaseId}|${status}|${ts}`);
-  if (r["WUPPI-CR"] !== expectedWuppiCr) {
-    return res.status(403).json({ error: "WUPPI-CR mismatch — receipt not authentic" });
-  }
-
-  const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim()
-    ?? req.socket.remoteAddress ?? "";
-  const syncedAt = new Date().toISOString();
-
-  // Upsert into wup_node_states (same table as online acks — unified fleet view)
-  await db.execute(sql`
-    INSERT INTO wup_node_states
-      (node_id, wl_id, current_version, target_version, last_ack_at, ack_status,
-       last_release_id, ip_addr, wupsd_cr)
-    VALUES (
-      ${nodeId}, 'airgap', ${version}, ${version}, ${syncedAt}, ${status},
-      ${releaseId}, ${ip}, ${r["WUPSD-CR"] ?? ""}
-    )
-    ON CONFLICT (node_id) DO UPDATE SET
-      current_version = EXCLUDED.current_version,
-      target_version  = EXCLUDED.target_version,
-      last_ack_at     = EXCLUDED.last_ack_at,
-      ack_status      = EXCLUDED.ack_status,
-      last_release_id = EXCLUDED.last_release_id,
-      ip_addr         = EXCLUDED.ip_addr,
-      wupsd_cr        = EXCLUDED.wupsd_cr
-  `);
-
-  res.json({
-    ok: true,
-    nodeId,
-    releaseId,
-    status,
-    syncedAt,
-    note: "Air-gap ack recorded — node will appear in /wup/fleet",
   });
 });
 

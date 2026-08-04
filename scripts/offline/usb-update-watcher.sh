@@ -301,7 +301,7 @@ apply_update() {
     wuppi_cr="no-key"; wupvr_cr="no-key"; wupak_cr="no-key"
     wupgf_ack="no-key"; wupsd_ack="no-key"
   fi
-  audit "{\"event\":\"applied\",\"releaseId\":\"${r_id}\",\"version\":\"${version}\",\"bundleHash\":\"${bundle_hash}\",\"health\":\"${health_status}\",\"ts\":\"${ack_ts}\",\"nodeId\":\"${NODE_ID:-unknown}\",\"receipts\":{\"WUPPI-CR\":\"${wuppi_cr}\",\"WUPVR-CR\":\"${wupvr_cr}\",\"WUPAK-CR\":\"${wupak_cr}\",\"WUPGF-CR\":\"${wupgf_ack}\",\"WUPSD-CR\":\"${wupsd_ack}\"},\"synced\":false}"
+  audit "{\"event\":\"applied\",\"releaseId\":\"${r_id}\",\"version\":\"${version}\",\"bundleHash\":\"${bundle_hash}\",\"health\":\"${health_status}\",\"ts\":\"${apply_ts}\",\"ackTs\":\"${ack_ts}\",\"nodeId\":\"${NODE_ID:-unknown}\",\"receipts\":{\"WUPPI-CR\":\"${wuppi_cr}\",\"WUPVR-CR\":\"${wupvr_cr}\",\"WUPAK-CR\":\"${wupak_cr}\",\"WUPGF-CR\":\"${wupgf_ack}\",\"WUPSD-CR\":\"${wupsd_ack}\"},\"synced\":false}"
 
   # Clear pending file now that it's applied
   rm -f "$PENDING_FILE"

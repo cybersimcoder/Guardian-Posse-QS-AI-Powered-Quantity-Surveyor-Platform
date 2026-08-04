@@ -84,8 +84,9 @@ while IFS= read -r line; do
   receipts_json=$(echo "$line" | python3 -c "import sys,json; d=json.loads(sys.stdin.read()); print(json.dumps(d.get('receipts',{})))" 2>/dev/null || echo "{}")
   health=$(echo "$line" | python3 -c "import sys,json; print(json.loads(sys.stdin.read()).get('health','unknown'))" 2>/dev/null || true)
   ts=$(echo "$line" | python3 -c "import sys,json; print(json.loads(sys.stdin.read()).get('ts',''))" 2>/dev/null || true)
+  ack_ts=$(echo "$line" | python3 -c "import sys,json; print(json.loads(sys.stdin.read()).get('ackTs',''))" 2>/dev/null || true)
 
-  log "Syncing: releaseId=$r_id  version=$version  appliedAt=$ts"
+  log "Syncing: releaseId=$r_id  version=$version  appliedAt=$ts  ackTs=${ack_ts:-<none>}"
 
   if [[ "$DRY_RUN" -eq 1 ]]; then
     log "  DRY RUN — would POST to ${HUB_URL}/wup/ack-offline"
@@ -95,9 +96,10 @@ while IFS= read -r line; do
   fi
 
   # POST to /wup/ack-offline
+  # Include ackTs when present — the hub uses it to re-derive and verify WUPPI-CR.
   PAYLOAD=$(python3 -c "
 import json, sys
-print(json.dumps({
+payload = {
   'nodeId': '${NODE_ID}',
   'releaseId': '${r_id}',
   'version': '${version}',
@@ -105,7 +107,11 @@ print(json.dumps({
   'health': '${health}',
   'appliedAt': '${ts}',
   'receipts': ${receipts_json}
-}))
+}
+ack_ts = '${ack_ts}'
+if ack_ts:
+    payload['ackTs'] = ack_ts
+print(json.dumps(payload))
 ")
 
   HTTP_STATUS=$(curl -sf --max-time 15 \

@@ -53,9 +53,9 @@ async function requireClerkAdmin(req: Request, res: Response, next: NextFunction
   }
 }
 
-// requireClerkAdmin is applied per-route (not globally via router.use) so that
-// unauthenticated requests to unrelated routes are not blocked when Express
-// processes this router before finding a matching path elsewhere.
+// requireClerkAdmin is applied per-route (not globally) so that this router,
+// mounted without a path prefix, does not intercept and block unrelated API
+// requests that pass through before reaching their intended handlers.
 
 // ── GET /api/leads ────────────────────────────────────────────────────────────
 router.get("/leads", requireClerkAdmin, async (_req, res) => {
