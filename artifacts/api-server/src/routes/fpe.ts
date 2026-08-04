@@ -98,8 +98,8 @@ function forwardPassDuration(
 
 /** Kahn's topological sort — generic so the caller's richer type is preserved */
 function topoSort<T extends { activityId: string; predecessors: string[] }>(
-  activities: T[]
-): T[] {
+  activities: Array<T>
+): Array<T> {
   const inDegree = new Map<string, number>();
   const adjList = new Map<string, string[]>();
   const actMap = new Map<string, T>();
@@ -886,9 +886,8 @@ fpeRouter.delete("/fpe/projects/:id", async (req, res) => {
 
 fpeRouter.post("/fpe/projects/:id/import", upload.single("file"), async (req, res) => {
   const startMs = Date.now();
-  const projectId = parseInt(String(req.params.id), 10);
-  const _rawFileType = req.query?.fileType;
-  const fileType = String(req.body?.fileType ?? (Array.isArray(_rawFileType) ? _rawFileType[0] : _rawFileType) ?? "csv_schedule");
+  const projectId = parseInt(req.params["id"] as string, 10);
+  const fileType = (req.body?.fileType ?? req.query?.fileType ?? "csv_schedule") as string;
 
   if (!req.file) return res.status(400).json({ error: "No file uploaded" });
 
@@ -929,8 +928,7 @@ fpeRouter.post("/fpe/projects/:id/import", upload.single("file"), async (req, re
           if (!ws) throw new Error("No worksheets");
           const rows: string[][] = [];
           ws.eachRow?.((row) => {
-            const vals = row.values as unknown[];
-            rows.push(vals.slice(1).map((v) => String(v ?? "")));
+            rows.push((row.values as unknown[]).slice(1).map((v) => (v == null ? "" : String(v))));
           });
           const csvContent = rows.map((r) => r.join(",")).join("\n");
           parsed = parseCsvSchedule(csvContent);

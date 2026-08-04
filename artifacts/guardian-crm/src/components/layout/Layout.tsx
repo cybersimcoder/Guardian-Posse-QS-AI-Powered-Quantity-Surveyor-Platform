@@ -22,6 +22,7 @@ import {
   Globe,
   MessageSquare,
   FolderOpen,
+  Cpu,
 } from "lucide-react";
 
 const navigation = [
@@ -45,6 +46,7 @@ const navigation = [
   { name: "Audit Trail",           href: "/audit",                 icon: ShieldCheck },
   { name: "Projects",              href: "/projects",              icon: FolderOpen },
   { name: "GP Platform Sync",      href: "/platform-alignment",    icon: Globe },
+  { name: "Pi Node Status",        href: "/pi-node-status",         icon: Cpu },
 ];
 
 const externalLinks = [
