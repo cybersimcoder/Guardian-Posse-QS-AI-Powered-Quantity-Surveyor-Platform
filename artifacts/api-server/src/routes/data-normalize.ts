@@ -16,6 +16,7 @@ import {
   extractJsonObject,
   resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
+import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
 
 const router = Router();
 
@@ -146,16 +147,16 @@ ${preview}`;
     const requestUrl = `${endpoint.baseUrl}/chat/completions`;
     const headers = { "Content-Type": "application/json", Authorization: `Bearer ${endpoint.apiKey}` };
     const timeoutMs = endpoint.isLocal ? resolveLocalTimeoutMs(60_000) : 15_000;
-    const body = adaptChatBodyForEndpoint({
-      // gpt-4o-mini matches the lightweight-classification pattern used by
+    const body = normalizeOpenAIChatBody(adaptChatBodyForEndpoint({
+      // gpt-5.4-mini matches the lightweight-classification pattern used by
       // compliance-review.ts and other column/category detection routes.
       // Previous value "gpt-5.2" is not a valid OpenAI model id and caused
       // the AI column detector to silently fall through to {} (manual map).
-      model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
+      model: endpoint.isLocal ? endpoint.model : "gpt-5.4-mini",
       max_tokens: 1024,
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
-    }, endpoint);
+    }, endpoint));
 
     let resp = await fetch(requestUrl, {
       method: "POST",

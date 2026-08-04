@@ -24,6 +24,7 @@ import {
 import { eq, and, desc, count } from "drizzle-orm";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
+import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
 
 const router = Router();
 
@@ -306,12 +307,12 @@ Do NOT include generic filler — every sentence should contain actionable intel
           "Content-Type": "application/json",
           "Authorization": `Bearer ${endpoint.apiKey}`,
         },
-        body: JSON.stringify(adaptChatBodyForEndpoint({
-          model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
+        body: JSON.stringify(normalizeOpenAIChatBody(adaptChatBodyForEndpoint({
+          model: endpoint.isLocal ? endpoint.model : "gpt-5.4-mini",
           temperature: 0.3,
           max_tokens: 2000,
           messages: [{ role: "user", content: prompt }],
-        }, endpoint)),
+        }, endpoint))),
       },
       endpoint.isLocal ? resolveLocalTimeoutMs(150_000) : 45_000,
     );

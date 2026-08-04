@@ -6,6 +6,7 @@ import * as ws from "../lib/worldsocialService";
 import { requireAuth } from "../middleware/security.js";
 import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
 import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
+import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
 
 import { isAdminEmail } from "@workspace/admin-emails";
 
@@ -114,11 +115,11 @@ async function generateAiTip(category: string, tone: string): Promise<string> {
       const res = await fetch(`${endpoint.baseUrl}/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
-        body: JSON.stringify(adaptChatBodyForEndpoint({
-          model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
+        body: JSON.stringify(normalizeOpenAIChatBody(adaptChatBodyForEndpoint({
+          model: endpoint.isLocal ? endpoint.model : "gpt-5.4-mini",
           messages: [{ role: "user", content: prompt }],
           max_tokens: 300,
-        }, endpoint)),
+        }, endpoint))),
         signal: AbortSignal.timeout(endpoint.isLocal ? resolveLocalTimeoutMs(60_000) : 12000),
       });
       if (res.ok) {

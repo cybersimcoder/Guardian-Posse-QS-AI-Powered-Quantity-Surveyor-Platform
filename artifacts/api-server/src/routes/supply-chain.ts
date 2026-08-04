@@ -28,6 +28,7 @@ import {
   extractJsonObject,
   resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
+import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
 
 const router = Router();
 
@@ -150,13 +151,13 @@ Focus on:
     const requestUrl = `${endpoint.baseUrl}/chat/completions`;
     const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
     const timeoutMs = endpoint.isLocal ? resolveLocalTimeoutMs(150_000) : 45_000;
-    const body = adaptChatBodyForEndpoint({
-      model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
+    const body = normalizeOpenAIChatBody(adaptChatBodyForEndpoint({
+      model: endpoint.isLocal ? endpoint.model : "gpt-5.4-mini",
       temperature: 0.2,
       max_tokens: 3000,
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
-    }, endpoint);
+    }, endpoint));
 
     let aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(body) }, timeoutMs);
 

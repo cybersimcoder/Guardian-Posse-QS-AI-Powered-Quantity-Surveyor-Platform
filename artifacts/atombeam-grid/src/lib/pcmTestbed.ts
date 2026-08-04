@@ -3188,7 +3188,7 @@ export async function runPcmLVII(): Promise<PcmTestResult> {
   const scr2 = await horHmacHex(key, ["gp-legal-ai-v4", baseModelId, trainingDataHash, fineTuner, sbomHash, certifiedBy, issuedAt, scr1]);
 
   // Base model binding: substituted base → different tag
-  const scrDiffBase = await horHmacHex(key, [modelId, "gpt-4o-mini", trainingDataHash, fineTuner, sbomHash, certifiedBy, issuedAt, GENESIS]);
+  const scrDiffBase = await horHmacHex(key, [modelId, "gpt-5.4-mini", trainingDataHash, fineTuner, sbomHash, certifiedBy, issuedAt, GENESIS]);
   const baseBinding = scr1 !== scrDiffBase;
 
   // Fine-tuner binding: undisclosed provider → different tag
@@ -3213,7 +3213,7 @@ export async function runPcmLVII(): Promise<PcmTestResult> {
     properties: [
       check("PCM-LVII.1", "SCR.1 base model binding: different baseModelId → different tag (model substitution detectable)",
         baseBinding,
-        `gemini=${scr1.slice(0,12)}… ≠ gpt-4o-mini=${scrDiffBase.slice(0,12)}…`,
+        `gemini=${scr1.slice(0,12)}… ≠ gpt-5.4-mini=${scrDiffBase.slice(0,12)}…`,
         "baseModelId substitution produced same scrTag — base model not bound"),
       check("PCM-LVII.2", "SCR.2 fine-tuner binding: undisclosed provider → different tag (shadow vendor detectable)",
         fineTunerBinding,

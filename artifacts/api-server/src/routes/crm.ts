@@ -14,6 +14,7 @@ import {
   extractJsonObject,
   resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
+import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
 
 export const crmRouter = Router();
 
@@ -1000,8 +1001,8 @@ Draft a formal ${notificationType === "confirmation" ? "Implementation Confirmat
     const aiRes = await fetch(`${openaiBase}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
+      body: JSON.stringify(normalizeOpenAIChatBody({
+        model: "gpt-5.4-mini",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
@@ -1009,7 +1010,7 @@ Draft a formal ${notificationType === "confirmation" ? "Implementation Confirmat
         ],
         temperature: 0.2,
         max_tokens: 1200,
-      }),
+      })),
       signal: AbortSignal.timeout(30_000),
     });
     const aiJson = (await aiRes.json()) as { choices?: { message?: { content?: string } }[] };
@@ -1112,15 +1113,15 @@ Draft a formal ${notificationType === "status_update" ? "status update memorandu
     const aiRes = await fetch(`${openaiBase}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
+      body: JSON.stringify(normalizeOpenAIChatBody({
+        model: "gpt-5.4-mini",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user",   content: userContent },
         ],
         temperature: 0.2, max_tokens: 900,
-      }),
+      })),
       signal: AbortSignal.timeout(25_000),
     });
     const aiJson = (await aiRes.json()) as { choices?: { message?: { content?: string } }[] };
@@ -1370,8 +1371,8 @@ Generate the pre-meeting intelligence brief for this contact.`;
     const aiRes = await fetch(`${openaiBase}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
+      body: JSON.stringify(normalizeOpenAIChatBody({
+        model: "gpt-5.4-mini",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
@@ -1379,7 +1380,7 @@ Generate the pre-meeting intelligence brief for this contact.`;
         ],
         temperature: 0.4,
         max_tokens: 1200,
-      }),
+      })),
       signal: AbortSignal.timeout(30_000),
     });
     const aiJson = (await aiRes.json()) as { choices?: { message?: { content?: string } }[] };
@@ -1391,7 +1392,7 @@ Generate the pre-meeting intelligence brief for this contact.`;
 
   // Mint CRMPL-CR — CRM Privacy Leak Prevention Receipt
   const timestamp = new Date().toISOString();
-  const crmplPayload = { contactId: id, companyDomain, fieldsAccessed, aiModel: "gpt-4o-mini", timestamp };
+  const crmplPayload = { contactId: id, companyDomain, fieldsAccessed, aiModel: "gpt-5.4-mini", timestamp };
   const { hash } = await mintCrtaReceipt("brief.generated", crmplPayload);
   const crmplReceipt = {
     tag: "CRMPL-CR",
@@ -1399,7 +1400,7 @@ Generate the pre-meeting intelligence brief for this contact.`;
     contactId: id,
     companyDomain,
     fieldsAccessed,
-    aiModel: "gpt-4o-mini",
+    aiModel: "gpt-5.4-mini",
     generatedAt: timestamp,
     govCoSig: `GOV^RND|GP-#1245|${hash.slice(8, 24)}|data-privacy-attested`,
     description: "CRM Privacy Leak Prevention Receipt — records exactly which contact fields were accessed and which AI model processed them. No raw contact data leaves this receipt boundary.",
@@ -1565,8 +1566,8 @@ Produce formal Meeting Minutes from the above record.`;
     const aiRes = await fetch(`${openaiBase}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
+      body: JSON.stringify(normalizeOpenAIChatBody({
+        model: "gpt-5.4-mini",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
@@ -1574,7 +1575,7 @@ Produce formal Meeting Minutes from the above record.`;
         ],
         temperature: 0.2,
         max_tokens: 1500,
-      }),
+      })),
       signal: AbortSignal.timeout(30_000),
     });
 
@@ -1704,13 +1705,13 @@ Return ONLY valid JSON:
       const requestUrl = `${endpoint.baseUrl}/chat/completions`;
       const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
       const timeoutMs = endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 40_000;
-      const bodyObj = adaptChatBodyForEndpoint({
-        model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
+      const bodyObj = normalizeOpenAIChatBody(adaptChatBodyForEndpoint({
+        model: endpoint.isLocal ? endpoint.model : "gpt-5.4-mini",
         temperature: 0.2,
         max_tokens: 2500,
         messages: [{ role: "user", content: prompt }],
         response_format: { type: "json_object" },
-      }, endpoint);
+      }, endpoint));
 
       let aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(bodyObj) }, timeoutMs);
 
