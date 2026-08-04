@@ -69,3 +69,4 @@ secrets/
 serviceAccountKey.json
 gcp-key.json
 .pi-bundle-cache.tar.gz
+.pi-bundle-cache.tar.gz.tmp
