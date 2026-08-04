@@ -1,11 +1,12 @@
 /**
  * Smoke tests — FleetStatusPanel (upgrades.tsx)
  *
- * Guards the three render branches the operator depends on:
+ * Guards the four render branches the operator depends on:
  *
  *   1. API unreachable  → "No nodes registered — API server unreachable." error row
  *   2. No nodes in fleet → "No nodes registered yet" empty-state row
- *   3. Live node        → node name, tier badge, and "Online" label visible
+ *   3. Loading skeleton → animated pulse elements present; error + node rows absent
+ *   4. Live node        → node name, tier badge, and "Online" label visible
  *
  * useGetPiNodeFleet is stubbed at the module level so no real HTTP calls are
  * made and no QueryClient wrapper is required.
@@ -102,6 +103,28 @@ describe("FleetStatusPanel", () => {
     expect(
       screen.getByText(/No nodes registered yet/i),
     ).toBeDefined();
+  });
+
+  it("shows animated pulse skeleton elements while the first API poll is in flight", () => {
+    mockUseGetPiNodeFleet.mockReturnValue(
+      baseHookResult({ isLoading: true }),
+    );
+
+    const { container } = render(<FleetStatusPanel />);
+
+    // Three skeleton rows × three pulse elements each = 9 total; assert ≥ 3.
+    const pulseEls = container.querySelectorAll(".animate-pulse");
+    expect(pulseEls.length).toBeGreaterThanOrEqual(3);
+
+    // Error message must not appear during loading.
+    expect(
+      screen.queryByText(/API server unreachable/i),
+    ).toBeNull();
+
+    // "No nodes" empty-state must not appear during loading.
+    expect(
+      screen.queryByText(/No nodes registered yet/i),
+    ).toBeNull();
   });
 
   it("renders node name, tier badge, and Online label for a live node", () => {
