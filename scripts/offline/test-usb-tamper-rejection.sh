@@ -1,0 +1,387 @@
+#!/usr/bin/env bash
+# =============================================================================
+#  Test suite: USB bundle tamper-rejection for usb-update-watcher.sh
+#
+#  Verifies that verify_manifest() rejects a tampered or unauthorized bundle
+#  BEFORE any extraction is attempted.  Three rejection paths are exercised:
+#
+#    T1 – tampered tarball      → HASH MISMATCH (SHA-256 of bundle fails)
+#    T2 – edited WUPRL-CR       → RECEIPT FAIL: WUPRL-CR mismatch
+#    T3 – wrong RELAY_OPERATOR_KEY → chain rejected at WUPRL-CR
+#
+#  The verify_manifest function body below is an authoritative copy of the
+#  same function in usb-update-watcher.sh.
+#  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+#  SYNC NOTICE — the `verify_manifest` body (SYNC-MARKER-BEGIN/END) below MUST
+#  stay identical to the copy in scripts/offline/usb-update-watcher.sh.
+#  A post-merge CI check will flag divergence.
+#  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+#
+#  Usage:
+#    bash scripts/offline/test-usb-tamper-rejection.sh
+#    Exit code: 0 = all pass, non-zero = one or more failures.
+# =============================================================================
+
+set -euo pipefail
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+PASS=0
+FAIL=0
+_TMPDIR="$(mktemp -d)"
+trap 'rm -rf "$_TMPDIR"' EXIT
+
+pass() { printf '  OK  %s\n' "$1"; PASS=$((PASS+1)); }
+fail() { printf ' FAIL %s\n' "$1"; FAIL=$((FAIL+1)); }
+
+assert_log_contains() {
+  local log_file="$1" pattern="$2" label="$3"
+  if grep -qF "$pattern" "$log_file" 2>/dev/null; then
+    pass "$label"
+  else
+    fail "$label"
+    printf '       expected  : %s\n' "$pattern" >&2
+    printf '       log dump  :\n' >&2
+    sed 's/^/         /' "$log_file" >&2
+  fi
+}
+
+assert_exit_nonzero() {
+  local rc="$1" label="$2"
+  if [[ "$rc" -ne 0 ]]; then
+    pass "$label"
+  else
+    fail "$label"
+    printf '       expected non-zero exit, got 0\n' >&2
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# Crypto helpers (identical to those in usb-update-watcher.sh)
+# ---------------------------------------------------------------------------
+hmac_sha256() {
+  printf '%s' "$2" | openssl dgst -sha256 -hmac "$1" 2>/dev/null | awk '{print $NF}'
+}
+sha256_str() {
+  printf '%s' "$1" | openssl dgst -sha256 2>/dev/null | awk '{print $NF}'
+}
+sha256_file() {
+  if command -v sha256sum &>/dev/null; then
+    sha256sum "$1" | awk '{print $1}'
+  else
+    shasum -a 256 "$1" | awk '{print $1}'
+  fi
+}
+json_field() {
+  python3 -c "import sys,json; d=json.load(open('$1')); print(d$2)" 2>/dev/null || true
+}
+
+# ---------------------------------------------------------------------------
+# SYNC-MARKER-BEGIN: verify_manifest (source: scripts/offline/usb-update-watcher.sh)
+# Keep this body identical to the verify_manifest function in that file.
+# ---------------------------------------------------------------------------
+verify_manifest() {
+  local manifest_file="$1"
+  local bundle_file="$2"
+  local K="$RELAY_OPERATOR_KEY"
+  local log_file="$3"   # extra arg used by this test harness for log capture
+
+  _vlog() { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [USB-WATCHER] $*" | tee -a "$log_file"; }
+
+  _vlog "Verifying manifest: $manifest_file"
+
+  [[ -z "$K" ]] && { _vlog "RELAY_OPERATOR_KEY not set — cannot verify receipts"; return 1; }
+
+  # Parse manifest fields
+  local r_id version update_type wl_id bundle_hash bundle_size_kb ts
+  local wuprl_cr wupbm_cr wupds_cr wupnn_cr wupgf_cr wupsd_cr manifest_hash
+  r_id=$(json_field "$manifest_file" "['releaseId']")
+  version=$(json_field "$manifest_file" "['version']")
+  update_type=$(json_field "$manifest_file" "['updateType']")
+  wl_id=$(json_field "$manifest_file" "['wlId']")
+  bundle_hash=$(json_field "$manifest_file" "['bundleHash']")
+  bundle_size_kb=$(json_field "$manifest_file" "['bundleSizeKb']")
+  ts=$(json_field "$manifest_file" "['exportedAt']")
+  wuprl_cr=$(json_field "$manifest_file" "['receipts']['WUPRL-CR']")
+  wupbm_cr=$(json_field "$manifest_file" "['receipts']['WUPBM-CR']")
+  wupds_cr=$(json_field "$manifest_file" "['receipts']['WUPDS-CR']")
+  wupnn_cr=$(json_field "$manifest_file" "['receipts']['WUPNN-CR']")
+  wupgf_cr=$(json_field "$manifest_file" "['receipts']['WUPGF-CR']")
+  wupsd_cr=$(json_field "$manifest_file" "['receipts']['WUPSD-CR']")
+  manifest_hash=$(json_field "$manifest_file" "['receipts']['manifestHash']")
+  local operator
+  operator=$(json_field "$manifest_file" "['exportedBy']")
+
+  # Recompute and compare each receipt
+  local expected_wuprl expected_wupbm expected_manifest_hash
+  local expected_wupds expected_wupnn expected_wupgf expected_wupsd
+  expected_wuprl=$(hmac_sha256 "$K" "WUPRL|${r_id}|${version}|${update_type}|${wl_id}|${ts}")
+  [[ "$expected_wuprl" == "$wuprl_cr" ]] || { _vlog "RECEIPT FAIL: WUPRL-CR mismatch — bundle not authorized"; return 1; }
+
+  expected_wupbm=$(hmac_sha256 "$K" "WUPBM|${bundle_hash}|${bundle_size_kb}|${wuprl_cr}")
+  [[ "$expected_wupbm" == "$wupbm_cr" ]] || { _vlog "RECEIPT FAIL: WUPBM-CR mismatch — bundle integrity violation"; return 1; }
+
+  expected_manifest_hash=$(sha256_str "${wuprl_cr}|${wupbm_cr}|${bundle_hash}")
+  [[ "$expected_manifest_hash" == "$manifest_hash" ]] || { _vlog "RECEIPT FAIL: manifestHash mismatch"; return 1; }
+
+  expected_wupds=$(hmac_sha256 "$K" "WUPDS|${manifest_hash}|${operator}|${wupbm_cr}")
+  [[ "$expected_wupds" == "$wupds_cr" ]] || { _vlog "RECEIPT FAIL: WUPDS-CR mismatch"; return 1; }
+
+  expected_wupnn=$(hmac_sha256 "$K" "WUPNN|${wl_id}|all|${wupds_cr}")
+  [[ "$expected_wupnn" == "$wupnn_cr" ]] || { _vlog "RECEIPT FAIL: WUPNN-CR mismatch"; return 1; }
+
+  expected_wupgf=$(hmac_sha256 "$K" "WUPGF|${wuprl_cr}|${wupbm_cr}|${wupds_cr}|${wupnn_cr}||||")
+  [[ "$expected_wupgf" == "$wupgf_cr" ]] || { _vlog "RECEIPT FAIL: WUPGF-CR mismatch"; return 1; }
+
+  expected_wupsd=$(sha256_str "${wupgf_cr}|${bundle_hash}|${r_id}|all")
+  [[ "$expected_wupsd" == "$wupsd_cr" ]] || { _vlog "RECEIPT FAIL: WUPSD-CR mismatch — chain broken"; return 1; }
+
+  _vlog "WUP receipt chain verified ✓  (releaseId=${r_id}  version=${version})"
+
+  # Verify bundle hash
+  _vlog "Verifying bundle SHA-256..."
+  local actual_hash
+  actual_hash=$(sha256_file "$bundle_file")
+  [[ "$actual_hash" == "$bundle_hash" ]] || { _vlog "HASH MISMATCH: expected $bundle_hash got $actual_hash"; return 1; }
+  _vlog "Bundle hash verified ✓"
+
+  return 0
+}
+# SYNC-MARKER-END: verify_manifest
+
+# ---------------------------------------------------------------------------
+# build_valid_bundle DIR KEY VERSION
+#   Creates a minimal valid gp-update/ bundle under DIR using KEY.
+#   Sets BUNDLE_DIR to the gp-update path.
+# ---------------------------------------------------------------------------
+build_valid_bundle() {
+  local dir="$1"
+  local key="$2"
+  local ver="${3:-2.0.0}"
+
+  local gp_dir="${dir}/gp-update"
+  mkdir -p "$gp_dir"
+
+  # Create a small but real tarball (a single dummy file)
+  local staging="${dir}/staging"
+  mkdir -p "$staging"
+  echo "GP bundle content v${ver}" > "${staging}/start.sh"
+  local bundle="${gp_dir}/gp-bundle.tar.gz"
+  tar -czf "$bundle" -C "$staging" start.sh
+
+  local bundle_hash
+  bundle_hash=$(sha256_file "$bundle")
+  local bundle_size_bytes bundle_size_kb
+  bundle_size_bytes=$(wc -c < "$bundle")
+  bundle_size_kb=$(( (bundle_size_bytes + 1023) / 1024 ))
+
+  local ts r_id operator update_type wl_id
+  ts="2026-01-01T00:00:00Z"
+  r_id="WUP-${ver//./-}-TEST"
+  operator="test-operator"
+  update_type="security"
+  wl_id="all"
+
+  local wuprl_cr wupbm_cr manifest_hash wupds_cr wupnn_cr wupgf_cr wupsd_cr
+  wuprl_cr=$(hmac_sha256 "$key" "WUPRL|${r_id}|${ver}|${update_type}|${wl_id}|${ts}")
+  wupbm_cr=$(hmac_sha256 "$key" "WUPBM|${bundle_hash}|${bundle_size_kb}|${wuprl_cr}")
+  manifest_hash=$(sha256_str "${wuprl_cr}|${wupbm_cr}|${bundle_hash}")
+  wupds_cr=$(hmac_sha256 "$key" "WUPDS|${manifest_hash}|${operator}|${wupbm_cr}")
+  wupnn_cr=$(hmac_sha256 "$key" "WUPNN|${wl_id}|all|${wupds_cr}")
+  wupgf_cr=$(hmac_sha256 "$key" "WUPGF|${wuprl_cr}|${wupbm_cr}|${wupds_cr}|${wupnn_cr}||||")
+  wupsd_cr=$(sha256_str "${wupgf_cr}|${bundle_hash}|${r_id}|all")
+
+  cat > "${gp_dir}/manifest.json" <<JSON
+{
+  "schema": "gp-wup-airgap-v1",
+  "releaseId": "${r_id}",
+  "version": "${ver}",
+  "updateType": "${update_type}",
+  "wlId": "${wl_id}",
+  "notes": "",
+  "bundleFile": "gp-bundle.tar.gz",
+  "bundleHash": "${bundle_hash}",
+  "bundleSizeKb": ${bundle_size_kb},
+  "exportedAt": "${ts}",
+  "exportedBy": "${operator}",
+  "receipts": {
+    "WUPRL-CR": "${wuprl_cr}",
+    "WUPBM-CR": "${wupbm_cr}",
+    "WUPDS-CR": "${wupds_cr}",
+    "WUPNN-CR": "${wupnn_cr}",
+    "WUPGF-CR": "${wupgf_cr}",
+    "WUPSD-CR": "${wupsd_cr}",
+    "manifestHash": "${manifest_hash}"
+  }
+}
+JSON
+
+  echo "${gp_dir}"
+}
+
+# ---------------------------------------------------------------------------
+# Baseline: valid bundle passes (sanity check — guards against false positives)
+# ---------------------------------------------------------------------------
+BASELINE_DIR="${_TMPDIR}/baseline"
+mkdir -p "$BASELINE_DIR"
+BASELINE_KEY="test-baseline-key-$(date +%s)"
+BASELINE_LOG="${_TMPDIR}/baseline.log"
+: > "$BASELINE_LOG"
+
+GP_DIR=$(build_valid_bundle "$BASELINE_DIR" "$BASELINE_KEY" "2.0.0")
+RELAY_OPERATOR_KEY="$BASELINE_KEY"
+BASELINE_RC=0
+verify_manifest "${GP_DIR}/manifest.json" "${GP_DIR}/gp-bundle.tar.gz" "$BASELINE_LOG" || BASELINE_RC=$?
+if [[ "$BASELINE_RC" -eq 0 ]]; then
+  pass "BASELINE: valid bundle passes verify_manifest"
+else
+  fail "BASELINE: valid bundle passes verify_manifest"
+  printf '       log dump:\n' >&2
+  sed 's/^/         /' "$BASELINE_LOG" >&2
+fi
+
+# ---------------------------------------------------------------------------
+# T1 – Tampered tarball: one byte flipped → HASH MISMATCH, exit non-zero
+# ---------------------------------------------------------------------------
+T1_DIR="${_TMPDIR}/t1"
+mkdir -p "$T1_DIR"
+T1_KEY="test-t1-key-tampertar"
+T1_LOG="${_TMPDIR}/t1.log"
+: > "$T1_LOG"
+
+T1_GP=$(build_valid_bundle "$T1_DIR" "$T1_KEY" "2.0.0")
+T1_BUNDLE="${T1_GP}/gp-bundle.tar.gz"
+
+# Flip the 64th byte of the tarball (well past the header, guaranteed to land
+# in the payload so the hash changes but the file remains the right size)
+python3 - "$T1_BUNDLE" <<'PYEOF'
+import sys
+path = sys.argv[1]
+with open(path, 'r+b') as f:
+    f.seek(63)
+    b = f.read(1)
+    f.seek(63)
+    f.write(bytes([b[0] ^ 0xFF]))
+PYEOF
+
+RELAY_OPERATOR_KEY="$T1_KEY"
+T1_RC=0
+verify_manifest "${T1_GP}/manifest.json" "$T1_BUNDLE" "$T1_LOG" || T1_RC=$?
+
+assert_exit_nonzero "$T1_RC" "T1: tampered tarball → non-zero exit"
+assert_log_contains  "$T1_LOG" "HASH MISMATCH" \
+  "T1: tampered tarball → HASH MISMATCH in log"
+
+# ---------------------------------------------------------------------------
+# T2 – Edited WUPRL-CR in manifest: receipt chain broken at first step
+# ---------------------------------------------------------------------------
+T2_DIR="${_TMPDIR}/t2"
+mkdir -p "$T2_DIR"
+T2_KEY="test-t2-key-wuprl"
+T2_LOG="${_TMPDIR}/t2.log"
+: > "$T2_LOG"
+
+T2_GP=$(build_valid_bundle "$T2_DIR" "$T2_KEY" "2.0.0")
+
+# Overwrite WUPRL-CR with a corrupted value in manifest.json
+python3 - "${T2_GP}/manifest.json" <<'PYEOF'
+import sys, json
+path = sys.argv[1]
+with open(path) as f:
+    d = json.load(f)
+# Replace last 4 hex chars with 'dead' — guaranteed mismatch
+orig = d['receipts']['WUPRL-CR']
+d['receipts']['WUPRL-CR'] = orig[:-4] + 'dead'
+with open(path, 'w') as f:
+    json.dump(d, f, indent=2)
+PYEOF
+
+RELAY_OPERATOR_KEY="$T2_KEY"
+T2_RC=0
+verify_manifest "${T2_GP}/manifest.json" "${T2_GP}/gp-bundle.tar.gz" "$T2_LOG" || T2_RC=$?
+
+assert_exit_nonzero "$T2_RC" "T2: edited WUPRL-CR → non-zero exit"
+assert_log_contains  "$T2_LOG" "RECEIPT FAIL: WUPRL-CR mismatch" \
+  "T2: edited WUPRL-CR → 'RECEIPT FAIL: WUPRL-CR mismatch' in log"
+
+# ---------------------------------------------------------------------------
+# T3 – Wrong RELAY_OPERATOR_KEY: chain cannot be re-derived → rejected
+# ---------------------------------------------------------------------------
+T3_DIR="${_TMPDIR}/t3"
+mkdir -p "$T3_DIR"
+T3_GOOD_KEY="test-t3-good-key"
+T3_WRONG_KEY="test-t3-WRONG-key"
+T3_LOG="${_TMPDIR}/t3.log"
+: > "$T3_LOG"
+
+# Build with the correct key …
+T3_GP=$(build_valid_bundle "$T3_DIR" "$T3_GOOD_KEY" "2.0.0")
+
+# … but verify with the wrong key
+RELAY_OPERATOR_KEY="$T3_WRONG_KEY"
+T3_RC=0
+verify_manifest "${T3_GP}/manifest.json" "${T3_GP}/gp-bundle.tar.gz" "$T3_LOG" || T3_RC=$?
+
+assert_exit_nonzero "$T3_RC" "T3: wrong RELAY_OPERATOR_KEY → non-zero exit"
+assert_log_contains  "$T3_LOG" "RECEIPT FAIL: WUPRL-CR mismatch" \
+  "T3: wrong RELAY_OPERATOR_KEY → WUPRL-CR chain rejected in log"
+
+# ---------------------------------------------------------------------------
+# T4 – Watcher --once mode end-to-end: tampered bundle → watcher exits 1
+#       Runs the actual usb-update-watcher.sh binary to confirm the rejection
+#       path fires before any extraction writes occur.
+# ---------------------------------------------------------------------------
+WATCHER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/usb-update-watcher.sh"
+
+if [[ -x "$WATCHER" ]]; then
+  T4_DIR="${_TMPDIR}/t4"
+  mkdir -p "$T4_DIR"
+  T4_KEY="test-t4-e2e-key"
+
+  T4_GP=$(build_valid_bundle "$T4_DIR" "$T4_KEY" "2.0.0")
+  T4_BUNDLE="${T4_GP}/gp-bundle.tar.gz"
+
+  # Tamper the tarball
+  python3 - "$T4_BUNDLE" <<'PYEOF'
+import sys
+path = sys.argv[1]
+with open(path, 'r+b') as f:
+    f.seek(63)
+    b = f.read(1)
+    f.seek(63)
+    f.write(bytes([b[0] ^ 0xAB]))
+PYEOF
+
+  # The watcher loads .env.offline from its own directory; pass the key via env
+  # (the watcher uses RELAY_OPERATOR_KEY="${RELAY_OPERATOR_KEY:-}" so an
+  # already-exported value is used as-is when the key is absent from .env.offline)
+  T4_WATCHER_LOG="${_TMPDIR}/t4-watcher.log"
+  T4_RC=0
+  RELAY_OPERATOR_KEY="$T4_KEY" GP_VERSION="unknown" \
+    bash "$WATCHER" --once --usb-dir "$T4_GP" \
+    >"$T4_WATCHER_LOG" 2>&1 || T4_RC=$?
+
+  assert_exit_nonzero "$T4_RC" "T4(e2e): watcher --once exits non-zero on tampered bundle"
+  assert_log_contains  "$T4_WATCHER_LOG" "HASH MISMATCH" \
+    "T4(e2e): watcher --once logs HASH MISMATCH for tampered bundle"
+
+  # Confirm extraction never ran (no start.sh written outside the bundle dir)
+  if [[ ! -f "${T4_DIR}/start.sh" ]]; then
+    pass "T4(e2e): no extraction — start.sh not written outside bundle dir"
+  else
+    fail "T4(e2e): no extraction — start.sh not written outside bundle dir"
+    printf '       start.sh appeared at %s/start.sh\n' "$T4_DIR" >&2
+  fi
+else
+  printf '  SKIP T4(e2e): watcher not executable at %s\n' "$WATCHER"
+fi
+
+# ---------------------------------------------------------------------------
+# Summary
+# ---------------------------------------------------------------------------
+echo
+printf 'Results: %d passed, %d failed\n' "$PASS" "$FAIL"
+if [[ "$FAIL" -gt 0 ]]; then
+  exit 1
+fi

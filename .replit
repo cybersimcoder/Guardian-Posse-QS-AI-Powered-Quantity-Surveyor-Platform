@@ -190,7 +190,7 @@ isValidation = true
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "bash scripts/offline/test-postgres-version.sh && bash scripts/offline/test-install-env.sh && bash scripts/offline/test-install-args.sh && bash scripts/offline/test-install-idempotent.sh && bash scripts/offline/test-peer-auth-warning.sh && bash scripts/offline/test-mac-hub-env.sh && bash scripts/offline/test-pi-tiers-e2e.sh"
+args = "bash scripts/offline/test-postgres-version.sh && bash scripts/offline/test-install-env.sh && bash scripts/offline/test-install-args.sh && bash scripts/offline/test-install-idempotent.sh && bash scripts/offline/test-peer-auth-warning.sh && bash scripts/offline/test-mac-hub-env.sh && bash scripts/offline/test-pi-tiers-e2e.sh && bash scripts/offline/test-usb-tamper-rejection.sh"
 
 [[workflows.workflow]]
 name = "pi-bundle-freshness"

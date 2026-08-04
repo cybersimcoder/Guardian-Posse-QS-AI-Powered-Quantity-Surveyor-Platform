@@ -14,6 +14,8 @@ import {
 import router from "./routes";
 import { WebhookHandlers } from "./webhookHandlers";
 import { requireApiKey } from "./middleware/security.js";
+import fs from "node:fs";
+import { getPiBundle, resetPiBundleCache } from "./routes/kojie-hub.js";
 
 const app: Express = express();
 
@@ -332,6 +334,48 @@ app.use([
   "/api/envirofacts",  "/api-server/api/envirofacts",
   "/api/nist",         "/api-server/api/nist",
 ], externalApiLimiter);
+
+// ── Pi dist-bundle (pre-Clerk, API-key only) ─────────────────────────────────
+// Pi nodes have no browser session; Clerk's dev-mode gate actively rejects
+// requests without a dev-browser cookie, so this route must be registered
+// BEFORE both clerkMiddleware calls — exactly like health and Stripe webhook
+// routes above.  The route checks x-api-key itself; Clerk is never involved.
+for (const prefix of ["/api", "/api-server/api"]) {
+  app.get(`${prefix}/kojie/pi/dist-bundle`, async (req: Request, res: Response) => {
+    const providedKey =
+      (req.headers["x-api-key"] as string | undefined) ||
+      (req.query["key"] as string | undefined) ||
+      "";
+    const expectedKey = process.env["KOJIE_API_KEY"] ?? "";
+    if (!expectedKey || providedKey !== expectedKey) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+    try {
+      const bundlePath = await getPiBundle();
+      let size: number;
+      try {
+        size = fs.statSync(bundlePath).size;
+      } catch {
+        resetPiBundleCache();
+        if (!res.headersSent)
+          res.status(503).json({ error: "Bundle cache missing — retry in 10 s" });
+        return;
+      }
+      res.setHeader("Content-Type", "application/gzip");
+      res.setHeader("Content-Disposition", 'attachment; filename="gp-dist-bundle.tar.gz"');
+      res.setHeader("Content-Length", size);
+      res.setHeader("X-Bundle-Size-Bytes", size);
+      const rs = fs.createReadStream(bundlePath);
+      rs.pipe(res);
+      rs.on("error", (e: Error) => console.error("[pi-bundle] read error:", e));
+    } catch (err) {
+      console.error("[pi-bundle]", err);
+      if (!res.headersSent)
+        res.status(503).json({ error: "Bundle unavailable — " + String(err) });
+    }
+  });
+}
 
 // ── API key verification endpoint (uses requireApiKey middleware) ───────────
 const verifyKeyHandler = (_req: Request, res: Response) => {
