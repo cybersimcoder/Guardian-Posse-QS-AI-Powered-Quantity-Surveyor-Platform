@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/fpe/shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,8 +28,10 @@ import {
   Clock,
   BarChart3,
   FileText,
+  RefreshCw,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useGetPiNodeStatus } from '@/lib/api';
 
 /* ─── GPIO Pin Diagram ───────────────────────────────────────────────────────
    Renders a 40-pin Pi header map with colour-coded assigned pins.
@@ -252,7 +255,14 @@ function GpioUpgradeCard({
   );
 }
 
-/* ─── Main page ───────────────────────────────────────────────────────────── */
+function heartbeatAge(lastSeenMs: number): string {
+  const ageS = Math.floor((Date.now() - lastSeenMs) / 1000);
+  if (ageS < 5)   return 'just now';
+  if (ageS < 60)  return `${ageS}s ago`;
+  const ageM = Math.floor(ageS / 60);
+  if (ageM < 60)  return `${ageM}m ago`;
+  return `${Math.floor(ageM / 60)}h ago`;
+}
 export default function Upgrades() {
   return (
     <div className="flex-1 overflow-y-auto pb-16">
@@ -271,6 +281,9 @@ export default function Upgrades() {
       />
 
       <div className="space-y-10 px-4 py-6 md:px-8">
+
+        {/* ── Fleet Status ──────────────────────────────────────────────── */}
+        <FleetStatusPanel />
 
         {/* ── Disclosure notice ─────────────────────────────────────────── */}
         <div className="flex items-start gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
@@ -942,5 +955,161 @@ function Radar({ className }: { className?: string }) {
       <circle cx="12" cy="12" r="2" />
       <path d="m13.41 10.59 5.66-5.66" />
     </svg>
+  );
+}
+
+function tierLabel(tier: string | null): string {
+  if (!tier) return 'unknown';
+  const t = tier.toLowerCase();
+  if (t.includes('turbo'))    return 'turbo';
+  if (t.includes('standard')) return 'standard';
+  if (t.includes('lite'))     return 'lite';
+  return tier;
+}
+
+function FleetStatusPanel() {
+  const { data, isLoading, isError, dataUpdatedAt, refetch, isFetching } =
+    useGetPiNodeStatus();
+
+  // Track last successful poll timestamp for heartbeat display
+  const [lastSeen, setLastSeen] = useState<number | null>(null);
+  const [tick, setTick] = useState(0);
+  const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Update lastSeen whenever we get fresh data
+  useEffect(() => {
+    if (dataUpdatedAt > 0) setLastSeen(dataUpdatedAt);
+  }, [dataUpdatedAt]);
+
+  // Re-render every 5s so the "X ago" label stays live
+  useEffect(() => {
+    tickRef.current = setInterval(() => setTick((n) => n + 1), 5000);
+    return () => { if (tickRef.current) clearInterval(tickRef.current); };
+  }, []);
+
+  // Determine if we have a real node registered (hwProfile present)
+  const hasNode = data?.dataQuality?.hwProfile === true;
+  const isOnline = data?.ok === true && hasNode;
+  const boardName = data?.hardware?.boardModel ?? 'Pi Node';
+  const tier = tierLabel(data?.hardware?.tier ?? data?.codebook?.tier ?? null);
+  const firmwareVersion = data?.patch?.currentVersion ?? null;
+
+  return (
+    <section>
+      <div className="mb-2 flex items-center justify-between">
+        <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+          Fleet Status
+        </div>
+        <button
+          onClick={() => void refetch()}
+          disabled={isFetching}
+          className="flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[9px] text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40"
+        >
+          <RefreshCw className={cn('h-2.5 w-2.5', isFetching && 'animate-spin')} />
+          {isFetching ? 'Polling…' : 'Refresh'}
+        </button>
+      </div>
+
+      <div className="rounded-lg border border-border bg-card">
+        {/* Loading skeleton */}
+        {isLoading && (
+          <div className="flex items-center gap-3 px-4 py-3">
+            <div className="h-2.5 w-2.5 animate-pulse rounded-full bg-muted" />
+            <div className="h-3 w-32 animate-pulse rounded bg-muted" />
+            <div className="ml-auto h-3 w-20 animate-pulse rounded bg-muted" />
+          </div>
+        )}
+
+        {/* Error state */}
+        {!isLoading && isError && (
+          <div className="flex items-center gap-2.5 px-4 py-3 text-xs text-muted-foreground">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-destructive/70" />
+            Unable to reach status endpoint — check API server connectivity.
+          </div>
+        )}
+
+        {/* No nodes */}
+        {!isLoading && !isError && !hasNode && (
+          <div className="flex items-center gap-2.5 px-4 py-3 text-xs text-muted-foreground">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-muted-foreground/30 bg-transparent" />
+            No nodes registered yet — deploy a Pi node to see fleet status here.
+          </div>
+        )}
+
+        {/* Node row */}
+        {!isLoading && !isError && hasNode && (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+            {/* Online / offline dot */}
+            <div className="flex items-center gap-2">
+              <span
+                className={cn(
+                  'h-2.5 w-2.5 shrink-0 rounded-full',
+                  isOnline
+                    ? 'animate-pulse bg-[hsl(150_52%_45%)]'
+                    : 'bg-destructive/70',
+                )}
+              />
+              <span className="font-mono text-xs font-semibold text-foreground">
+                {boardName}
+              </span>
+            </div>
+
+            {/* Heartbeat age */}
+            <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+              <Clock className="h-3 w-3 shrink-0" />
+              <span>
+                {lastSeen !== null
+                  ? `Last heartbeat: ${heartbeatAge(lastSeen)}`
+                  : 'Awaiting first poll…'}
+              </span>
+            </div>
+
+            {/* Hardware tier badge */}
+            <div className="flex items-center gap-1">
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider',
+                  tier === 'turbo'
+                    ? 'border-[hsl(265_55%_66%/0.3)] bg-[hsl(265_55%_66%/0.1)] text-[hsl(265_55%_66%)]'
+                    : tier === 'standard'
+                      ? 'border-[hsl(191_75%_48%/0.3)] bg-[hsl(191_75%_48%/0.1)] text-[hsl(191_75%_48%)]'
+                      : 'border-border bg-muted text-muted-foreground',
+                )}
+              >
+                <Cpu className="h-2.5 w-2.5" />
+                {tier}
+              </span>
+            </div>
+
+            {/* Firmware version */}
+            {firmwareVersion && (
+              <div className="font-mono text-[10px] text-muted-foreground/70">
+                fw {firmwareVersion}
+              </div>
+            )}
+
+            {/* Online / offline label */}
+            <div className="ml-auto font-mono text-[9px] font-bold uppercase tracking-wider">
+              <span
+                className={cn(
+                  isOnline
+                    ? 'text-[hsl(150_52%_55%)]'
+                    : 'text-destructive/70',
+                )}
+              >
+                {isOnline ? 'Online' : 'Offline'}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Poll interval note */}
+        {!isLoading && (
+          <div className="border-t border-border px-4 py-1.5 font-mono text-[9px] text-muted-foreground/40">
+            Auto-refreshes every 30 s · GET /api/pi-node/status
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

@@ -1,5 +1,53 @@
 import { useQuery, useMutation } from '@tanstack/react-query';
 
+// ─── Pi Node Status ───────────────────────────────────────────────────────────
+
+export type PiNodeStatus = {
+  ok: boolean;
+  generatedAt: string;
+  hardware: {
+    tier: string | null;
+    totalRamMb: number | null;
+    boardModel: string | null;
+    cryptoOffload: boolean | null;
+    profiledAt: string | null;
+  };
+  codebook: {
+    tier: string | null;
+    hash: string | null;
+    adaptedAt: string | null;
+  };
+  patch: {
+    currentVersion: string | null;
+    lastPatchTs: string | null;
+    lastPatchStatus: string | null;
+    recencyStatus: 'green' | 'amber' | 'red' | 'unknown';
+  };
+  network: { deviceCount: number };
+  dataQuality: {
+    hwProfile: boolean;
+    codebookProfile: boolean;
+    patchState: boolean;
+    sdepReceipt: boolean;
+  };
+};
+
+export const getPiNodeStatusQueryKey = () => ['piNodeStatus'];
+
+export function useGetPiNodeStatus(options?: { query?: Record<string, unknown> }) {
+  return useQuery<PiNodeStatus>({
+    queryKey: getPiNodeStatusQueryKey(),
+    queryFn: async () => {
+      const res = await fetch('/api/pi-node/status');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json() as Promise<PiNodeStatus>;
+    },
+    refetchInterval: 30_000,
+    retry: 1,
+    ...options?.query,
+  });
+}
+
 export type FpeDashboard = { totalProjects: number, activeProjects: number, totalActivities: number, projectsWithSimulation: number, portfolioHealthSummary: { green: number, yellow: number, red: number }, recentProjects: any[], avgSpi: number, avgCpi: number };
 export type FpeProject = { id: number, name: string, description?: string, dataDate: string, status: string, totalActivities: number, subprojects: string[], hasSimulation: boolean };
 export type FpeActivity = { id: number, projectId: number, activityId: string, wbsCode?: string, activityName: string, subproject?: string, percentComplete?: number, optimisticDuration?: number, mostLikelyDuration?: number, pessimisticDuration?: number, riskLevel?: string, totalFloat?: number, isCritical: boolean };
