@@ -288,6 +288,7 @@ const ComplianceHub                      = lazy(() => import("@/pages/Compliance
 const PolicyLibrary                      = lazy(() => import("@/pages/PolicyLibrary"));
 const GpRelayLive                        = lazy(() => import("@/pages/GpRelayLive"));
 const VideoCodecAnnouncement             = lazy(() => import("@/pages/VideoCodecAnnouncement"));
+const PiUpgrades                         = lazy(() => import("@/pages/PiUpgrades"));
 
 // ── Shared query client ────────────────────────────────────────────────────────
 const queryClient = new QueryClient();
@@ -595,6 +596,7 @@ function Router() {
             <Route path="/policy-library" component={PolicyLibrary} />
             <Route path="/gp-relay-live" component={GpRelayLive} />
             <Route path="/video-codec-announcement" component={VideoCodecAnnouncement} />
+            <Route path="/pi-upgrades" component={PiUpgrades} />
             <Route component={NotFound} />
           </Switch>
         </Suspense>

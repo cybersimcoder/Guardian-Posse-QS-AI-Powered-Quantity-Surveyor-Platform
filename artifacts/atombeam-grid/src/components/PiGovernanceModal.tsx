@@ -25,7 +25,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   X, Cpu, Radio, Server, Shield, Activity,
   Zap, ChevronRight, ArrowRight, Network, Layers,
-  Satellite, Database, Timer, AlertTriangle,
+  Satellite, Database, Timer, AlertTriangle, ShoppingCart,
 } from "lucide-react";
 
 interface Props { open: boolean; onClose: () => void; }
@@ -459,6 +459,11 @@ export function PiGovernanceModal({ open, onClose }: Props) {
 
               {/* CTAs */}
               <div className="flex flex-wrap gap-3 pb-2">
+                {/* Upgrade catalog — prominent first */}
+                <a href="/pi-upgrades" className="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-400/15 border border-amber-400/35 text-amber-300 font-bold rounded-lg hover:bg-amber-400/25 transition-all font-mono text-xs uppercase tracking-widest">
+                  <ShoppingCart className="w-4 h-4" />
+                  Hardware Upgrades
+                </a>
                 <a href="/pi-telemetry" className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary/15 border border-primary/35 text-primary font-bold rounded-lg hover:bg-primary/25 transition-all font-mono text-xs uppercase tracking-widest">
                   <Activity className="w-4 h-4" />
                   Pi Cubed™ Telemetry
