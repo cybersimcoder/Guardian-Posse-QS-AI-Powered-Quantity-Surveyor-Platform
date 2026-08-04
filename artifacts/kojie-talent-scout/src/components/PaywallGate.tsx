@@ -177,15 +177,14 @@ function TrialBanner({ remaining, plans, onCheckout, checkoutLoading }: {
         {" "}— upgrade to continue after your trial.
       </span>
       <div className="flex items-center gap-2 shrink-0">
-        {mainPlan && (
-          <button
-            onClick={() => onCheckout(mainPlan)}
-            disabled={!!checkoutLoading}
-            className="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-3 py-1.5 rounded-md transition-colors disabled:opacity-50"
-          >
-            {checkoutLoading === mainPlan.planId ? "Loading…" : `Subscribe $${mainPlan.price}/mo`}
-          </button>
-        )}
+        <a
+          href="https://www.brownfederalservices.com/contact"
+          target="_blank"
+          rel="noreferrer"
+          className="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-3 py-1.5 rounded-md transition-colors"
+        >
+          Contact BFS →
+        </a>
         <button onClick={() => setDismissed(true)} className="text-amber-500 hover:text-amber-300 text-xs">Dismiss</button>
       </div>
     </div>
@@ -229,7 +228,9 @@ function PaywallModal({ plans, productKey, onCheckout, checkoutLoading }: {
 
         <div className="px-8 py-4 border-t border-border bg-muted/20">
           <p className="text-xs text-muted-foreground text-center">
-            Secure checkout via Whop · Cancel anytime · Questions? <a href="mailto:kojie@kojie.works" className="underline hover:text-foreground">kojie@kojie.works</a>
+            Licensing available through Brown Federal Services ·{" "}
+            <a href="https://www.brownfederalservices.com/contact" target="_blank" rel="noreferrer" className="underline hover:text-foreground">Contact BFS</a>
+            {" "}· Questions? <a href="mailto:kojie@kojie.works" className="underline hover:text-foreground">kojie@kojie.works</a>
           </p>
         </div>
       </div>
@@ -237,33 +238,27 @@ function PaywallModal({ plans, productKey, onCheckout, checkoutLoading }: {
   );
 }
 
-function PlanCard({ plan, onCheckout, loading }: { plan: PlanInfo; onCheckout: (p: PlanInfo) => void; loading: boolean }) {
+function PlanCard({ plan }: { plan: PlanInfo; onCheckout: (p: PlanInfo) => void; loading: boolean }) {
   return (
-    <button
-      onClick={() => onCheckout(plan)}
-      disabled={loading}
-      className={`w-full text-left rounded-xl border px-5 py-4 transition-all disabled:opacity-50 group ${
+    <a
+      href="https://www.brownfederalservices.com/contact"
+      target="_blank"
+      rel="noreferrer"
+      className={`w-full text-left rounded-xl border px-5 py-4 transition-all group flex items-center justify-between ${
         plan.isBundle
           ? "border-violet-500/60 bg-violet-600/10 hover:bg-violet-600/20"
           : "border-border hover:border-primary/50 hover:bg-primary/5"
       }`}
     >
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="font-semibold text-foreground text-sm">{plan.name}</p>
-          {plan.isBundle && (
-            <p className="text-xs text-muted-foreground mt-0.5">Talent Scout + Legal AI — save $19/mo</p>
-          )}
-        </div>
-        <div className="text-right">
-          <p className="font-bold text-foreground">${plan.price}<span className="text-xs font-normal text-muted-foreground">/mo</span></p>
-          {loading ? (
-            <p className="text-xs text-primary">Loading…</p>
-          ) : (
-            <p className="text-xs text-primary group-hover:underline">Subscribe →</p>
-          )}
-        </div>
+      <div>
+        <p className="font-semibold text-foreground text-sm">{plan.name}</p>
+        {plan.isBundle && (
+          <p className="text-xs text-muted-foreground mt-0.5">Talent Scout + Legal AI bundle</p>
+        )}
       </div>
-    </button>
+      <div className="text-right shrink-0">
+        <p className="text-xs font-semibold text-primary group-hover:underline">Contact BFS →</p>
+      </div>
+    </a>
   );
 }

@@ -42,10 +42,10 @@ export default function Auth() {
         setError("Verification succeeded but no session token was returned. Please contact support.");
         return;
       }
-      // Early access: Talent Scout is admin-gated until the agent loop ships.
+      // Access gate: only emails on the approved list can enter.
       if (!result.isAdmin) {
         setError(
-          "Kojie Talent Scout is in admin-only early access. Your email is not on the early-access list — contact kojie@kojie.works to request access.",
+          "Your email is not on the access list. Contact kojie@kojie.works or Brown Federal Services to request access.",
         );
         return;
       }
@@ -95,7 +95,7 @@ export default function Auth() {
           <div className="bg-primary/10 border border-primary/20 rounded-md p-3 mb-6 flex items-start gap-3">
             <Shield className="w-4 h-4 text-primary mt-0.5 shrink-0" />
             <p className="text-xs text-primary/90 font-mono leading-relaxed">
-              Admin-only early access. The full waitlist opens once the agent loop ships.
+              Access by invitation. Contact kojie@kojie.works or your BFS team lead to get on the list.
             </p>
           </div>
 

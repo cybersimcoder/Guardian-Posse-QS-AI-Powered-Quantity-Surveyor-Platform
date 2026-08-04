@@ -11,11 +11,12 @@
  */
 
 import { Router } from "express";
-import { getAuth } from "@clerk/express";
+import { getAuth, clerkClient } from "@clerk/express";
 import { z } from "zod/v4";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
 import { whopFetch } from "../services/whopClient.js";
+import { isAdminEmail } from "@workspace/admin-emails";
 
 const router = Router();
 
@@ -77,6 +78,36 @@ function getUserKey(req: Parameters<typeof router.use>[1] extends never ? never 
   return email ?? null;
 }
 
+/**
+ * Resolve whether the current request belongs to a platform admin.
+ * Handles both auth paths:
+ *   - OTP custom JWT: verifiedIsAdmin is set by the requireAuth/optionalAuth middleware.
+ *   - Clerk JWT: we fetch the primary email from Clerk and check isAdminEmail().
+ */
+async function resolveIsAdmin(req: any, userKey: string | null): Promise<boolean> {
+  // OTP path — middleware already decoded the token and set verifiedIsAdmin.
+  if ((req as any).verifiedIsAdmin === true) return true;
+
+  // Also check verifiedEmail directly (OTP users whose key is their email).
+  const verifiedEmail = (req as any).verifiedEmail as string | undefined;
+  if (verifiedEmail && isAdminEmail(verifiedEmail)) return true;
+
+  // Clerk path — userKey is the Clerk userId (starts with "user_").
+  if (userKey && userKey.startsWith("user_")) {
+    try {
+      const user = await clerkClient.users.getUser(userKey);
+      const email = user.emailAddresses.find(
+        (e: any) => e.id === user.primaryEmailAddressId
+      )?.emailAddress;
+      return isAdminEmail(email);
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
+
 function hasAccessToProduct(membershipProductKey: ProductKey, requestedKey: ProductKey): boolean {
   if (membershipProductKey === requestedKey) return true;
   if (membershipProductKey === "bundle" && (requestedKey === "talent-scout" || requestedKey === "legal-ai")) return true;
@@ -96,6 +127,19 @@ router.get("/access", async (req, res) => {
       return res.status(400).json({ error: "invalid_product_key" });
     }
     const productKey = rawKey as ProductKey;
+
+    // ── Admin bypass ────────────────────────────────────────────────────────
+    // Platform admins and everyone on the ADMIN_EMAILS list get full,
+    // unlimited access without touching the Whop trial/membership tables.
+    const adminUser = await resolveIsAdmin(req, userKey);
+    if (adminUser) {
+      return res.json({
+        hasAccess: true,
+        isSubscribed: true,
+        trialUsesRemaining: null,
+        plans: [],
+      });
+    }
 
     const db = await pool.connect();
     try {
@@ -263,6 +307,12 @@ router.post("/trial/use", async (req, res) => {
     const parsed = TrialUseSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "invalid_body" });
     const { productKey } = parsed.data;
+
+    // Admin bypass — never burn a trial slot for platform admins.
+    const adminUser = await resolveIsAdmin(req, userKey);
+    if (adminUser) {
+      return res.json({ hasAccess: true, isSubscribed: true, trialUsesRemaining: null });
+    }
 
     const db = await pool.connect();
     try {

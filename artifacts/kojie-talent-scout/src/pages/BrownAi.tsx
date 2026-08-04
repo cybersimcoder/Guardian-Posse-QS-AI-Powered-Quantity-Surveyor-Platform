@@ -190,9 +190,9 @@ function CheckoutModal({ tier, onClose }: { tier: Tier; onClose: () => void }) {
         <div className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded border mb-4 inline-block ${tierObj.borderCls} ${tierObj.bgCls} ${tierObj.textCls}`}>
           {tierObj.name}
         </div>
-        <h2 className="text-xl font-display font-bold mb-1">{tierObj.price} Deployment Deposit</h2>
+        <h2 className="text-xl font-display font-bold mb-1">{tierObj.name} Deployment</h2>
         <p className="text-xs text-muted-foreground mb-6 leading-relaxed">
-          {tierObj.priceNote} — initiates the BFS AI Services deployment process and the Guardian Posse Partner Agreement.
+          Contact Brown Federal Services to initiate the BFS AI Services deployment process and the Guardian Posse Partner Agreement.
           You will receive a countersigned agreement within 2 business days.
         </p>
 
@@ -215,12 +215,12 @@ function CheckoutModal({ tier, onClose }: { tier: Tier; onClose: () => void }) {
             disabled={loading || !email}
             className="flex items-center justify-center gap-2 w-full rounded-lg bg-primary/20 border border-primary/40 px-4 py-2.5 text-sm font-semibold text-primary hover:bg-primary/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
-            {loading ? "Redirecting to Stripe…" : "Continue to Stripe →"}
+            <ExternalLink className="w-4 h-4" />
+            Contact BFS to Deploy
           </button>
           <p className="text-[10px] text-center text-muted-foreground/60">
-            Secured by Stripe. Your card details never touch our servers.{" "}
-            <a href="https://kojie.works/legal?tab=payments" target="_blank" rel="noreferrer" className="underline hover:text-muted-foreground transition-colors">Refund policy</a>
+            Licensing available through Brown Federal Services ·{" "}
+            <a href="https://www.brownfederalservices.com/contact" target="_blank" rel="noreferrer" className="underline hover:text-muted-foreground transition-colors">brownfederalservices.com/contact</a>
           </p>
         </form>
       </motion.div>
@@ -323,18 +323,14 @@ export default function BrownAi() {
 
               {/* Hero CTAs */}
               <div className="shrink-0 flex flex-col gap-3 lg:mb-2">
-                <button
-                  onClick={() => setCheckout("professional")}
+                <a
+                  href="https://www.brownfederalservices.com/contact"
+                  target="_blank"
+                  rel="noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-cyan-500/40 bg-cyan-500/12 text-cyan-300 font-bold text-sm hover:bg-cyan-500/22 transition-all whitespace-nowrap"
                 >
-                  <Star className="w-4 h-4" /> Start Professional — $9,500
-                </button>
-                <button
-                  onClick={() => setCheckout("pilot")}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-border bg-card text-muted-foreground font-medium text-sm hover:text-foreground hover:border-border/80 transition-all whitespace-nowrap"
-                >
-                  <Building2 className="w-4 h-4" /> Start Pilot — $4,500
-                </button>
+                  <ExternalLink className="w-4 h-4" /> Contact BFS to Deploy
+                </a>
                 <a
                   href="https://www.paycomonline.net/v4/ats/web.php/portal/1FCC9359B4C558ADF97421330EB67CF5/career-page"
                   target="_blank" rel="noreferrer"
@@ -478,8 +474,14 @@ export default function BrownAi() {
                 <div className={`text-[10px] font-mono uppercase tracking-[0.18em] mb-3 ${tier.textCls}`}>{tier.badge}</div>
                 <h3 className="font-bold text-lg mb-1" style={{ fontFamily: "'Cormorant Garamond', serif" }}>{tier.name}</h3>
                 <div className="mb-4">
-                  <span className={`text-3xl font-bold ${tier.textCls}`} style={{ fontFamily: "'Cormorant Garamond', serif" }}>{tier.price}</span>
-                  <span className="text-xs text-muted-foreground ml-2">{tier.priceNote}</span>
+                  <a
+                    href="https://www.brownfederalservices.com/contact"
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`text-lg font-bold underline-offset-2 hover:underline ${tier.textCls}`}
+                  >
+                    Contact BFS →
+                  </a>
                 </div>
 
                 <ul className="space-y-2 mb-6 flex-1">
@@ -491,28 +493,22 @@ export default function BrownAi() {
                   ))}
                 </ul>
 
-                {tier.id === "enterprise" ? (
-                  <a
-                    href="https://brownfederalservices.com"
-                    target="_blank" rel="noreferrer"
-                    className={`inline-flex items-center justify-center gap-2 w-full rounded-lg border py-2.5 text-sm font-semibold transition-all ${tier.borderCls} ${tier.bgCls} ${tier.textCls} hover:opacity-80`}
-                  >
-                    {tier.cta} <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                ) : (
-                  <button
-                    onClick={() => setCheckout(tier.id as Tier)}
-                    className={`inline-flex items-center justify-center gap-2 w-full rounded-lg border py-2.5 text-sm font-semibold transition-all ${tier.borderCls} ${tier.bgCls} ${tier.textCls} hover:opacity-80`}
-                  >
-                    <Lock className="w-3.5 h-3.5" /> {tier.cta}
-                  </button>
-                )}
+                <a
+                  href="https://www.brownfederalservices.com/contact"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`inline-flex items-center justify-center gap-2 w-full rounded-lg border py-2.5 text-sm font-semibold transition-all ${tier.borderCls} ${tier.bgCls} ${tier.textCls} hover:opacity-80`}
+                >
+                  Contact BFS <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               </motion.div>
             ))}
           </div>
 
           <motion.p {...rv} className="text-center text-xs text-muted-foreground/60 mt-6 font-mono">
-            Powered by Stripe · Deposits applied toward first-year license fees · Refund policy in Partner Agreement
+            Licensing available through Brown Federal Services ·{" "}
+            <a href="https://www.brownfederalservices.com/contact" target="_blank" rel="noreferrer" className="underline hover:text-muted-foreground/90">Contact BFS</a>
+            {" "}to initiate a Partner Agreement
           </motion.p>
         </div>
       </section>
@@ -580,22 +576,18 @@ export default function BrownAi() {
             </h2>
             <p className="text-muted-foreground text-base leading-relaxed mb-8 max-w-xl mx-auto">
               600 filed inventions. A federal contracting vehicle. An offline-first AI governance stack that runs inside air-gapped nuclear facilities from day one.
-              No build-up required. Deploy starts at $4,500.
+              Contact Brown Federal Services to initiate a deployment.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <button
-                onClick={() => setCheckout("professional")}
+              <a
+                href="https://www.brownfederalservices.com/contact"
+                target="_blank"
+                rel="noreferrer"
                 className="inline-flex items-center gap-2 px-7 py-3 rounded-lg font-bold text-sm transition-all"
                 style={{ background: "rgba(0,200,160,0.15)", border: "1px solid rgba(0,200,160,0.4)", color: "#00c8a0" }}
               >
-                <Star className="w-4 h-4" /> Professional — $9,500
-              </button>
-              <button
-                onClick={() => setCheckout("pilot")}
-                className="inline-flex items-center gap-2 px-7 py-3 rounded-lg border border-border bg-card text-muted-foreground font-semibold text-sm hover:text-foreground transition-all"
-              >
-                <Building2 className="w-4 h-4" /> Pilot — $4,500
-              </button>
+                <ExternalLink className="w-4 h-4" /> Contact BFS
+              </a>
               <a
                 href="https://brownfederalservices.com"
                 target="_blank" rel="noreferrer"
