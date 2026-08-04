@@ -9,6 +9,7 @@
  */
 
 import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import {
   Cpu,
   Radio,
@@ -35,6 +36,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { API_BASE } from "@/lib/api";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -221,9 +223,40 @@ const NODE_ICON: Record<string, React.ElementType> = {
   signal:  BarChart3,
 };
 
+// ── Live status fetch ─────────────────────────────────────────────────────────
+
+function useLiveNodeStatuses(): Record<string, StatusValue> {
+  const [overrides, setOverrides] = useState<Record<string, StatusValue>>({});
+
+  useEffect(() => {
+    const apiBase = API_BASE.endsWith("/") ? API_BASE : API_BASE + "/";
+    fetch(`${apiBase}pi-upgrades/node-status`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { ok: boolean; statuses?: Record<string, string> } | null) => {
+        if (!data?.ok || !data.statuses) return;
+        const valid: Record<string, StatusValue> = {};
+        const allowed: StatusValue[] = ["available", "preview", "coming-soon"];
+        for (const [id, val] of Object.entries(data.statuses)) {
+          if (allowed.includes(val as StatusValue)) valid[id] = val as StatusValue;
+        }
+        setOverrides(valid);
+      })
+      .catch(() => {/* silently keep hardcoded fallback */});
+  }, []);
+
+  return overrides;
+}
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function PiUpgrades() {
+  const liveStatuses = useLiveNodeStatuses();
+
+  // Merge live statuses over the hardcoded PI_NODES values
+  const nodes = PI_NODES.map((n) =>
+    liveStatuses[n.id] !== undefined ? { ...n, status: liveStatuses[n.id] } : n
+  );
+
   return (
     <div className="min-h-screen pb-20">
       {/* ── Hero ── */}
@@ -291,7 +324,7 @@ export default function PiUpgrades() {
           </p>
 
           <div className="grid gap-5 sm:grid-cols-2">
-            {PI_NODES.map((node, i) => {
+            {nodes.map((node, i) => {
               const Icon = NODE_ICON[node.id];
               return (
                 <motion.div

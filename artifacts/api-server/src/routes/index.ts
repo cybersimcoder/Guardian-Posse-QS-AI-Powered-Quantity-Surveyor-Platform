@@ -313,6 +313,13 @@ router.use(optionalAuth, voiceRouter);
 // but reveals only a single-use HMAC-signed wss URL — see voiceDialog.ts.
 router.use(optionalAuth, voiceDialogRouter);
 
+// Pi Upgrades catalog status — public GET, admin-key PUT ─────────────────────
+// Stores "available" / "preview" / "coming-soon" per node ID so BFS can flip
+// a node live without a code deploy. Falls back to hardcoded defaults in the
+// frontend when this endpoint is unreachable.
+import piUpgradesStatusRouter from "./pi-upgrades-status.js";
+router.use(piUpgradesStatusRouter);
+
 // Kojie Tools public access gate — POST /api/kojie-gate/claim + GET /verify.
 // Must stay PUBLIC: it's the front door for anonymous visitors.
 import kojieGateRouter from "./kojie-gate";
