@@ -654,8 +654,8 @@ export default function Upgrades() {
 
               <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
                 <CompatTag label="PCM^RTOS" />
-                <CompatTag label="FAM-VCR" />
-                <CompatTag label="NeurPac" />
+                <CompatTag label="FAM-PCM4" />
+                <CompatTag label="Nucleus" />
                 <CompatTag label="CRTA" />
                 <PatentTag gp="GP-#1851" />
               </div>

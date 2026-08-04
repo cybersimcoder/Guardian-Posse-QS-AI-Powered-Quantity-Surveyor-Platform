@@ -18,7 +18,7 @@ description: 7 purpose-built Pi nodes bridging existing GP patent families into 
 | GP-HUB-Pi Pro | GP-#1848 | GHUB-CR | New — fleet command hub |
 | MINT-Pi Industrial | GP-#1849 | MNTX-CR | FAM-MNT (GP-#1219–1226) |
 | PenTest-Pi Elite | GP-#1850 | PTEX-CR | FAM-PTP (GP-#1766–1775) |
-| PCM-SIGNAL-Pi | GP-#1851 | PCMS-CR | FAM-PCM4 / FAM-VCR |
+| PCM-SIGNAL-Pi | GP-#1851 | PCMS-CR | FAM-PCM4 / Nucleus codec (not NeurPac — NeurPac=AtomBeam only) |
 | PostQuantum-Pi | GP-#1852 | PQPI-CR | FAM-PQE (GP-#1756–1765) |
 | CMMC-Pi | GP-#1853 | CCPI-CR | FAM-SCA / SpiderClaw CMMC |
 
