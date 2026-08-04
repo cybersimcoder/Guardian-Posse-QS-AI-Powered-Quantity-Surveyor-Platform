@@ -65,46 +65,83 @@ umount /mnt/usb && udisksctl power-off -b /dev/sdb
 
 ## Air-gapped Pi: applying the update
 
-### Automatic (daemon running)
+Two-phase flow: the watcher **detects and verifies** automatically; the
+**operator chooses when to apply**.  Set `AUTO_UPDATE=true` in `.env.offline`
+to skip the confirm step for fully unattended sites.
+
+### Phase 1 — Detection (automatic)
 
 1. Insert the USB stick
-2. The `gp-usb-watcher` service detects it within 30 seconds
+2. `gp-usb-watcher` detects it within 30 seconds
 3. Verifies all 6 WUP receipts + SHA-256 of the bundle
-4. Backs up current install, extracts new bundle, restarts service
-5. Writes a signed receipt to `gp-update-audit.log`
-6. The USB can be removed once the log shows `"event":"applied"`
+4. Writes `.gp-pending-update.json` and logs:
 
-**Confirm on Pi:**
+```
+UPDATE READY: v2.4.1 (releaseId=WUP-2-4-1-1722729600)
+To apply now:  bash scripts/offline/usb-update-watcher.sh --apply-pending
+To postpone:   bash scripts/offline/usb-update-watcher.sh --postpone
+```
+
+**Check what's waiting:**
+```bash
+bash scripts/offline/usb-update-watcher.sh --check-pending
+```
+
+### Phase 2 — Apply (operator confirms)
+
+```bash
+# Apply the pending bundle (USB must still be inserted)
+bash scripts/offline/usb-update-watcher.sh --apply-pending
+
+# Not ready yet?  Clear the pending flag (re-detects on next USB insert)
+bash scripts/offline/usb-update-watcher.sh --postpone
+```
+
+The watcher backs up the current install, extracts, restarts the service,
+health-checks, updates `GP_VERSION` in `.env.offline`, and writes a signed
+audit receipt to `gp-update-audit.log`.
+
+**Confirm applied:**
 ```bash
 tail -1 scripts/offline/gp-update-audit.log | python3 -m json.tool
 ```
 
-### Manual (no daemon / testing)
+### Fully unattended (AUTO_UPDATE=true)
+
+Set in `.env.offline`:
+```
+AUTO_UPDATE=true
+```
+The watcher applies immediately after verification with no operator step.
+
+### Manual one-shot (testing / no daemon)
 
 ```bash
-# Mount the USB first, then:
-bash scripts/offline/usb-update-watcher.sh \
-  --once \
-  --usb-dir /mnt/usb/gp-update
+bash scripts/offline/usb-update-watcher.sh --once --usb-dir /mnt/usb/gp-update
 ```
 
 ---
 
-## Installing the USB watcher daemon
+## Installing the USB watcher + auto-sync services
 
-Run once on first Pi setup (or add to the offline installer):
+Run once on first Pi setup (or wire into `install.sh` via task #1020):
 
 ```bash
-# Linux / Raspberry Pi (installs systemd unit)
+# Linux / Raspberry Pi — installs two systemd units:
+#   gp-usb-watcher       (persistent daemon)
+#   gp-sync-on-connect   (oneshot, After=network-online.target)
 sudo bash scripts/offline/install-usb-watcher.sh
 
-# macOS hub (installs launchd plist)
+# macOS hub
 sudo bash scripts/offline/install-usb-watcher.sh
 
 # No systemd/launchd (patches start.sh)
 bash scripts/offline/install-usb-watcher.sh
 
-# Remove
+# Watcher only, no sync service
+sudo bash scripts/offline/install-usb-watcher.sh --no-sync
+
+# Remove everything
 sudo bash scripts/offline/install-usb-watcher.sh --uninstall
 ```
 
@@ -112,16 +149,31 @@ sudo bash scripts/offline/install-usb-watcher.sh --uninstall
 
 ## Syncing receipts back to GP hub (when connectivity returns)
 
-Air-gapped Pis write every update receipt locally. When a Pi eventually
-connects (even briefly), sync receipts so the hub fleet view stays current:
+### Automatic (recommended)
+
+`gp-sync-on-connect.service` fires automatically the moment `network-online.target`
+triggers on Linux/Pi.  On macOS the sync plist runs every 5 minutes.
+
+The script exits in under a second when there is nothing to sync, so it is
+safe to run frequently.  It polls until the hub responds (up to 120 s by
+default), then calls `sync-pending-acks.sh`.
+
+Configure timeout in `.env.offline`:
+```
+SYNC_HUB_TIMEOUT=120    # seconds to wait for hub to become reachable
+SYNC_RETRY_DELAY=10     # seconds between reachability retries
+```
+
+### Manual (also works any time)
 
 ```bash
-bash scripts/wup/sync-pending-acks.sh
+# Use HUB_URL from .env.offline
+bash scripts/wup/auto-sync-on-connect.sh
 
-# Or specify the hub URL explicitly:
+# Or call the sync script directly with an explicit URL
 bash scripts/wup/sync-pending-acks.sh --hub-url https://gpcybersecurity.com/api-server
 
-# Preview without posting:
+# Preview without posting
 bash scripts/wup/sync-pending-acks.sh --dry-run
 ```
 
