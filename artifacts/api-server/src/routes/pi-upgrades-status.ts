@@ -39,6 +39,10 @@ const DEFAULTS: Record<string, StatusValue> = {
   signal:  "coming-soon",
 };
 
+// Known catalog node IDs — shared by GET (implicit via DEFAULTS keys) and PUT
+// (explicit rejection of anything not in this set).
+const KNOWN_NODE_IDS = new Set(Object.keys(DEFAULTS));
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function loadOverrides(): Record<string, StatusValue> {
@@ -94,6 +98,16 @@ router.put("/pi-upgrades/node-status", (req: Request, res: Response) => {
   const body = req.body as Record<string, unknown>;
   if (!body || typeof body !== "object") {
     res.status(400).json({ ok: false, error: "Body must be a JSON object" });
+    return;
+  }
+
+  // Reject unknown node IDs before touching the store
+  const unknownIds = Object.keys(body).filter((id) => !KNOWN_NODE_IDS.has(id));
+  if (unknownIds.length > 0) {
+    res.status(400).json({
+      ok: false,
+      error: `Unknown node ID(s): ${unknownIds.join(", ")}. Known IDs are: ${[...KNOWN_NODE_IDS].join(", ")}`,
+    });
     return;
   }
 
