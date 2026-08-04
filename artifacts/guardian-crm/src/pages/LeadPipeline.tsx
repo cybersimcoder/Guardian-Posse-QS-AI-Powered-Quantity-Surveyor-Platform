@@ -1,9 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, useEffect, useMemo } from "react";
-// Uses the custom GP JWT (gp_token) exchanged via /api/auth/clerk-exchange on sign-in.
-// See App.tsx ClerkExchangeEffect — the token is stored in localStorage once Clerk
-// signs the user in, so all authenticated API calls use the same SESSION_SECRET JWT
-// that requireAuth + requireAdmin validate server-side.
+import { useAuth } from "@clerk/react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 function getGpToken(): string | null {
   try { return localStorage.getItem("gp_token"); } catch { return null; }
 }
@@ -31,6 +28,7 @@ type Lead = {
   isQualified: boolean;
   role: string | null;
   createdAt: string;
+  contractValue: number | null;
 };
 
 type Stage = "new" | "qualified" | "proposal" | "won" | "lost";
@@ -55,7 +53,7 @@ const SOURCE_LABELS: Record<string, string> = {
   "contact-form":     "Contact Form",
   "gp-contact":       "GP Contact",
   "verified-legal":   "Verified Legal AI",
-  atombeam:           "AtomBeam Grid", // atombeam-brand-ok — source label for CRM data origin, not user-visible marketing copy
+  atombeam:           "AtomBeam Grid", // atombeam-brand-ok
 };
 
 const SOURCE_COLORS: Record<string, string> = {
@@ -125,22 +123,37 @@ function PromoteResult({ result, onDismiss }: { result: { name: string | null; a
   );
 }
 
+type GetToken = () => Promise<string | null>;
 export default function LeadPipeline() {
+  if (CLERK_KEY) return <LeadPipelineWithClerk />;
+  return <LeadPipelineImpl getToken={async () => null} />;
+}
+
+function LeadPipelineWithClerk() {
+  const { getToken } = useAuth();
+  return <LeadPipelineImpl getToken={getToken} />;
+}
+
+const CLERK_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+
+function LeadPipelineImpl({ getToken }: { getToken: GetToken }) {
   const qc = useQueryClient();
 
-  // Contract values stay local — there's no DB column for them.
-  // Everything else (stage, isQualified) is server-side via PATCH.
+  // Contract values: optimistic localStorage cache, synced from DB on load, persisted to DB on change.
   const [contracts, setContracts] = useState<ContractState>(loadContracts);
   useEffect(() => { saveContracts(contracts); }, [contracts]);
+
+  // Debounce timer ref per-lead
+  const cvTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
 
   const [promoteResult, setPromoteResult] = useState<{ name: string | null; alreadyExisted: boolean } | null>(null);
   const [promotingId, setPromotingId] = useState<number | null>(null);
 
-  // ── Fetch leads using GP custom JWT (exchanged from Clerk at sign-in) ───
+  // ── Fetch leads using Clerk session token ────────────────────────────────
   const { data: leads = [], isLoading, isError, error } = useQuery<Lead[]>({
     queryKey: ["/api/leads", "protected"],
     queryFn: async () => {
-      const token = getGpToken();
+      const token = await getToken();
       const res = await fetch(`${API_BASE}/api/leads`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
@@ -149,10 +162,64 @@ export default function LeadPipeline() {
     },
   });
 
+  // ── Seed contracts from DB values whenever leads are (re-)fetched ─────────
+  // DB is the source of truth: always overwrite local cache with the server
+  // value so updates made on another device are reflected on load.
+  useEffect(() => {
+    if (leads.length === 0) return;
+    setContracts(prev => {
+      const next = { ...prev };
+      let changed = false;
+      for (const lead of leads) {
+        // DB value (including null/0) always wins over stale localStorage.
+        const dbVal = lead.contractValue ?? 0;
+        if (next[lead.id] !== dbVal) {
+          next[lead.id] = dbVal;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [leads]);
+
+  // ── Contract value PATCH (debounced server-side persist) ─────────────────
+  const cvMutationFn = useCallback(async ({ id, contractValue }: { id: number; contractValue: number }) => {
+    const token = await getToken();
+    const res = await fetch(`${API_BASE}/api/leads/${id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ contractValue }),
+    });
+    if (!res.ok) throw new Error("Contract value update failed");
+    return res.json() as Promise<Lead>;
+  }, [getToken]);
+
+  const cvMutation = useMutation({
+    mutationFn: cvMutationFn,
+    onSuccess: (updated) => {
+      qc.setQueryData<Lead[]>(["/api/leads", "protected"], (old = []) =>
+        old.map(l => l.id === updated.id ? updated : l)
+      );
+    },
+  });
+
+  function handleContractChange(leadId: number, value: number) {
+    // Optimistic local update immediately
+    setContracts(p => ({ ...p, [leadId]: value }));
+    // Debounce the server PATCH by 800 ms
+    if (cvTimers.current[leadId]) clearTimeout(cvTimers.current[leadId]);
+    cvTimers.current[leadId] = setTimeout(() => {
+      cvMutation.mutate({ id: leadId, contractValue: value });
+    }, 800);
+  }
+
   // ── Stage mutation (server-side persist) ────────────────────────────────
   const stageMutation = useMutation({
     mutationFn: async ({ id, followupStage }: { id: number; followupStage: string }) => {
-      const token = getGpToken();
+      const token = await getToken();
       const res = await fetch(`${API_BASE}/api/leads/${id}`, {
         method: "PATCH",
         headers: {
@@ -175,7 +242,7 @@ export default function LeadPipeline() {
   async function promote(lead: Lead) {
     setPromotingId(lead.id);
     try {
-      const token = getGpToken();
+      const token = await getToken();
       const res = await fetch(`${API_BASE}/api/leads/${lead.id}/promote`, {
         method: "POST",
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -454,14 +521,14 @@ export default function LeadPipeline() {
                           </select>
                         </td>
 
-                        {/* Contract value — localStorage (no DB column) */}
+                        {/* Contract value — persisted to DB, localStorage is optimistic cache */}
                         <td className="px-6 py-3">
                           <div className="flex items-center gap-1">
                             <span className="text-muted-foreground text-xs">$</span>
                             <input
                               type="number" min="0" step="1000"
                               value={cv || ""}
-                              onChange={e => setContracts(p => { const n = { ...p, [lead.id]: Number(e.target.value) }; return n; })}
+                              onChange={e => handleContractChange(lead.id, Number(e.target.value))}
                               placeholder="0"
                               className="w-24 text-xs h-7 rounded border border-border bg-muted/20 px-2 text-foreground font-mono focus:outline-none focus:border-primary/40"
                             />
@@ -517,7 +584,7 @@ export default function LeadPipeline() {
         <div className="text-xs text-muted-foreground/70 leading-relaxed space-y-1">
           <p><strong className="text-foreground">Live sources:</strong> Kojie Tools gate (email + username capture on first visit), contact forms on Guardian Posse platform surfaces, Stripe paywall email.</p>
           <p><strong className="text-foreground">Stage persistence:</strong> Pipeline stage is now server-side — changes survive browser clears and sync across devices.</p>
-          <p><strong className="text-foreground">Contract value</strong> is device-local (no DB column) and exports to CSV only.</p>
+          <p><strong className="text-foreground">Contract value</strong> is now server-side — changes survive browser clears and sync across devices.</p>
           <p><strong className="text-foreground">Promote</strong> creates a linked CRM Contact and marks the lead as qualified, removing it from the unprocessed bucket.</p>
         </div>
       </div>

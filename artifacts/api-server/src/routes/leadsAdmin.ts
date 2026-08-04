@@ -1,30 +1,62 @@
 /**
- * Leads Admin — Clerk-protected routes for the Guardian CRM.
+ * Leads Admin — Clerk-authenticated routes for the Guardian CRM.
  *
- * Mounted on the protectedRouter (requireAuth already applied upstream).
+ * Mounted directly on the main router (after the public x-admin-key leadsRouter).
+ * The public leadsRouter calls next("router") on Bearer token requests, so Clerk
+ * sessions fall through here automatically.
+ *
  * Provides:
- *   GET   /api/leads                — same list as the admin-key route but
- *                                     authenticated via Clerk session token
- *   PATCH /api/leads/:id            — update followupStage / company / isQualified
+ *   GET   /api/leads                — Clerk-admin-authenticated full lead list
+ *   PATCH /api/leads/:id            — update followupStage / company / isQualified / contractValue
  *   POST  /api/leads/:id/promote    — convert a lead into a CRM contact
  *
- * The CRM frontend sends its Clerk session JWT as `Authorization: Bearer <token>`,
- * which requireAuth validates before these handlers run. The hardcoded x-admin-key
- * on the public router is preserved for direct API access (scripts, Zapier, etc.).
+ * All routes require:
+ *   1. A valid Clerk session (Bearer token from useAuth().getToken())
+ *   2. The caller's email to be on the admin allowlist (@workspace/admin-emails)
+ *
+ * The x-admin-key public routes in leads.ts are preserved for scripts/Zapier.
  */
 
-import { Router } from "express";
+import { Router, type Request, type Response, type NextFunction } from "express";
+import { getAuth, clerkClient } from "@clerk/express";
+import { isAdminEmail } from "@workspace/admin-emails";
 import { db, leadsTable } from "@workspace/db";
 import { crmContacts } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
-import { requireAdmin } from "../middleware/security.js";
 
 const router = Router();
 
-// ── GET /api/leads — Clerk-authenticated + admin-only list ───────────────────
-// Mounted on protectedRouter (requireAuth already applied upstream).
-// requireAdmin additionally ensures only admin-flagged JWTs reach this handler.
-router.get("/leads", requireAdmin, async (_req, res) => {
+// ── Clerk admin gate ──────────────────────────────────────────────────────────
+// Validates the Clerk session JWT and verifies the caller's email is on the
+// admin allowlist (@workspace/admin-emails). Any signed-in Clerk user who is
+// NOT an admin receives 403 — they cannot read PII lead data or mutate records.
+async function requireClerkAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const { userId } = getAuth(req as any);
+  if (!userId) {
+    res.status(401).json({ error: "Authentication required. Please sign in." });
+    return;
+  }
+  try {
+    const user = await clerkClient.users.getUser(userId);
+    const primaryId = user.primaryEmailAddressId;
+    const primary = user.emailAddresses.find((e) => e.id === primaryId) ?? user.emailAddresses[0];
+    const email = primary?.emailAddress ?? null;
+    if (!isAdminEmail(email)) {
+      res.status(403).json({ error: "Admin access required." });
+      return;
+    }
+    (req as any).clerkUserId = userId;
+    (req as any).clerkUserEmail = email;
+    next();
+  } catch {
+    res.status(403).json({ error: "Unable to verify admin status." });
+  }
+}
+
+router.use(requireClerkAdmin);
+
+// ── GET /api/leads ────────────────────────────────────────────────────────────
+router.get("/leads", async (_req, res) => {
   try {
     const leads = await db
       .select()
@@ -37,8 +69,8 @@ router.get("/leads", requireAdmin, async (_req, res) => {
   }
 });
 
-// ── PATCH /api/leads/:id — update stage / company / isQualified ──────────────
-router.patch("/leads/:id", requireAdmin, async (req, res) => {
+// ── PATCH /api/leads/:id ──────────────────────────────────────────────────────
+router.patch("/leads/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id) || id <= 0) {
     return res.status(400).json({ error: "Invalid lead id" });
@@ -53,6 +85,10 @@ router.patch("/leads/:id", requireAdmin, async (req, res) => {
   }
   if (typeof req.body.isQualified === "boolean") {
     updates.isQualified = req.body.isQualified;
+  }
+  if (req.body.contractValue !== undefined) {
+    const cv = Number(req.body.contractValue);
+    updates.contractValue = Number.isFinite(cv) && cv >= 0 ? Math.round(cv) : null;
   }
 
   if (Object.keys(updates).length === 0) {
@@ -76,7 +112,7 @@ router.patch("/leads/:id", requireAdmin, async (req, res) => {
 });
 
 // ── POST /api/leads/:id/promote — lead → CRM contact ────────────────────────
-router.post("/leads/:id/promote", requireAdmin, async (req, res) => {
+router.post("/leads/:id/promote", async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id) || id <= 0) {
     return res.status(400).json({ error: "Invalid lead id" });

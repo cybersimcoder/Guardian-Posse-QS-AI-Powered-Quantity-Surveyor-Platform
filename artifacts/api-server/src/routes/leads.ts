@@ -13,11 +13,10 @@ if (!ADMIN_KEY) {
 
 function requireAdmin(req: any, res: any, next: any) {
   const key = req.headers["x-admin-key"] as string | undefined;
-  // No x-admin-key header present: fall through to the next matching route so
-  // that Clerk-authenticated requests (Bearer token, no admin key) can reach the
-  // leadsAdminRouter mounted on the protectedRouter further down the chain.
-  if (!key) return next("route");
-  // Wrong key explicitly provided — reject immediately.
+  // If a Clerk Bearer token is present, skip this router entirely so the
+  // request falls through to the protectedRouter (leadsAdminRouter).
+  const auth = req.headers["authorization"] as string | undefined;
+  if (auth?.startsWith("Bearer ")) return next("router");
   if (!ADMIN_KEY || key !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
   next();
 }
@@ -63,11 +62,10 @@ router.post("/leads", async (req, res) => {
 
     if (existing.length > 0) {
       // Return the existing record silently — no duplicate, no error
-      const [lead] = await db
-        .select()
-        .from(leadsTable)
-        .where(eq(leadsTable.email, normalizedEmail))
-        .limit(1);
+    const [lead] = await db
+      .insert(leadsTable)
+      .values({ ...parsed.data, email: normalizedEmail })
+      .returning();
       return res.status(200).json(lead);
     }
 

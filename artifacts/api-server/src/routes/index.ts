@@ -212,6 +212,10 @@ router.use(brandLogoRouter);
 router.use(aiConfigRouter);
 router.use(ollamaHealthRouter);
 router.use(leadsRouter);
+// Clerk-authenticated CRM lead admin routes (Bearer token from useAuth().getToken()).
+// Must follow leadsRouter: requireAdmin in leadsRouter calls next('router') when a
+// Bearer token is present, so Clerk requests fall through here automatically.
+router.use(leadsAdminRouter);
 router.use(contactRouter);
 router.use(stripeRouter);
 router.use(authRouter);
@@ -328,8 +332,7 @@ import calcWorkflowsRouter from "./calc-workflows";
 import calcPhaseTagsRouter from "./calc-phase-tags";
 protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);
-// Leads admin — Clerk-session-authenticated parallel to the x-admin-key public routes
-protectedRouter.use(leadsAdminRouter);
+// leadsAdminRouter has its own requireClerkAuth gate — see leadsAdmin.ts
 protectedRouter.use(projectsRouter);
 protectedRouter.use(storageRouter);
 protectedRouter.use(marssimRouter);
