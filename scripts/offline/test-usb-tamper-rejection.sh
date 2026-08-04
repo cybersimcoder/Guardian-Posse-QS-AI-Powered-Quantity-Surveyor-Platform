@@ -378,6 +378,78 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# T5 – Audit-log JSON: tampered bundle → verify_failed written, no applied
+#       Runs watcher --once against a tampered bundle and inspects the
+#       structured gp-update-audit.log written by the watcher itself.
+#       Air-gap operators rely on this JSON log to see why a bundle was blocked.
+# ---------------------------------------------------------------------------
+WATCHER_AUDIT_LOG="$(dirname "$WATCHER")/gp-update-audit.log"
+
+if [[ -x "$WATCHER" ]]; then
+  T5_DIR="${_TMPDIR}/t5"
+  mkdir -p "$T5_DIR"
+  T5_KEY="test-t5-auditlog-key"
+
+  T5_GP=$(build_valid_bundle "$T5_DIR" "$T5_KEY" "3.0.0")
+  T5_BUNDLE="${T5_GP}/gp-bundle.tar.gz"
+
+  # Tamper the tarball (flip one byte so SHA-256 mismatches)
+  python3 - "$T5_BUNDLE" <<'PYEOF'
+import sys
+path = sys.argv[1]
+with open(path, 'r+b') as f:
+    f.seek(63)
+    b = f.read(1)
+    f.seek(63)
+    f.write(bytes([b[0] ^ 0x5A]))
+PYEOF
+
+  # Snapshot how many lines the audit log has now (0 if it does not exist yet)
+  T5_PRE_LINES=0
+  if [[ -f "$WATCHER_AUDIT_LOG" ]]; then
+    T5_PRE_LINES=$(wc -l < "$WATCHER_AUDIT_LOG")
+  fi
+
+  T5_WATCHER_LOG="${_TMPDIR}/t5-watcher.log"
+  T5_RC=0
+  RELAY_OPERATOR_KEY="$T5_KEY" GP_VERSION="unknown" \
+    bash "$WATCHER" --once --usb-dir "$T5_GP" \
+    >"$T5_WATCHER_LOG" 2>&1 || T5_RC=$?
+
+  assert_exit_nonzero "$T5_RC" "T5(audit-log): watcher --once exits non-zero on tampered bundle"
+
+  # Extract only the lines appended during this run
+  T5_NEW_LINES=""
+  if [[ -f "$WATCHER_AUDIT_LOG" ]]; then
+    T5_NEW_LINES=$(tail -n +"$((T5_PRE_LINES + 1))" "$WATCHER_AUDIT_LOG")
+  fi
+
+  # Check that at least one verify_failed JSON event was appended
+  if echo "$T5_NEW_LINES" | grep -qF '"event":"verify_failed"'; then
+    pass 'T5(audit-log): gp-update-audit.log contains {"event":"verify_failed",...}'
+  else
+    fail 'T5(audit-log): gp-update-audit.log contains {"event":"verify_failed",...}'
+    printf '       audit log new lines:\n' >&2
+    if [[ -n "$T5_NEW_LINES" ]]; then
+      echo "$T5_NEW_LINES" | sed 's/^/         /' >&2
+    else
+      printf '         (no new lines written to %s)\n' "$WATCHER_AUDIT_LOG" >&2
+    fi
+  fi
+
+  # Confirm no applied event was written (bundle must not be applied)
+  if echo "$T5_NEW_LINES" | grep -qF '"event":"applied"'; then
+    fail 'T5(audit-log): no {"event":"applied"} line written (false apply must not occur)'
+    printf '       an "applied" event was unexpectedly found in:\n' >&2
+    echo "$T5_NEW_LINES" | grep '"event":"applied"' | sed 's/^/         /' >&2
+  else
+    pass 'T5(audit-log): no {"event":"applied"} line written (false apply must not occur)'
+  fi
+else
+  printf '  SKIP T5(audit-log): watcher not executable at %s\n' "$WATCHER"
+fi
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 echo
