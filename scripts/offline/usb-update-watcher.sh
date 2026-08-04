@@ -58,6 +58,10 @@ GP_VERSION="${GP_VERSION:-unknown}"
 AUTO_UPDATE="${AUTO_UPDATE:-false}"          # default: manual confirm required
 POLL_INTERVAL="${USB_POLL_INTERVAL:-30}"
 MOUNT_ROOTS="${USB_MOUNT_ROOTS:-/media:/mnt:/run/media}"
+# How long (seconds) to suppress re-verification of a rejected releaseId.
+# Re-insertion of the USB (mount path disappears then reappears) resets this
+# guard regardless of the timer.  Set to 0 to rely solely on re-insertion.
+REJECTION_COOLDOWN="${USB_REJECTION_COOLDOWN:-300}"
 
 # ── Parse args ────────────────────────────────────────────────────────────────
 ONCE_MODE=0
@@ -414,12 +418,36 @@ log "  Current version  : $GP_VERSION"
 [[ -f "$PENDING_FILE" ]] && log "  NOTICE: pending update from previous detection — run --apply-pending or --postpone"
 
 LAST_SEEN_RELEASE=""
+# Rejection-cooldown guards — prevent hammering a bad USB on every poll cycle.
+# Reset when the USB mount path disappears and reappears (re-insertion).
+LAST_REJECTED_RELEASE=""
+LAST_REJECTION_TS=0
+# Whether a USB update dir was present on the previous poll cycle.
+# Used to detect physical removal → re-insertion so the cooldown resets.
+_USB_WAS_PRESENT=0
 
 while true; do
   usb_dir=""
   usb_dir=$(find_usb_update 2>/dev/null || true)
 
   if [[ -n "$usb_dir" ]]; then
+    # ── Re-insertion detection ──────────────────────────────────────────────
+    # If the USB was absent last cycle and is now present again, the operator
+    # has physically re-inserted a stick.  Clear ALL rejection state so a
+    # corrected or freshly-signed bundle gets a fair chance immediately.
+    if [[ "$_USB_WAS_PRESENT" -eq 0 ]]; then
+      if [[ -n "$LAST_REJECTED_RELEASE" ]]; then
+        log "USB (re-)inserted — clearing rejection cooldown for $LAST_REJECTED_RELEASE"
+        # Also unblock the seen-release gate so the outer check lets the
+        # releaseId through again (without this, LAST_SEEN_RELEASE would still
+        # match and verification would be silently skipped forever).
+        [[ "$LAST_SEEN_RELEASE" == "$LAST_REJECTED_RELEASE" ]] && LAST_SEEN_RELEASE=""
+      fi
+      LAST_REJECTED_RELEASE=""
+      LAST_REJECTION_TS=0
+    fi
+    _USB_WAS_PRESENT=1
+
     r_id=$(json_field "${usb_dir}/manifest.json" "['releaseId']" 2>/dev/null || true)
     pending_r_id=$(json_field "$PENDING_FILE" "['releaseId']" 2>/dev/null || true)
 
@@ -427,6 +455,25 @@ while true; do
     if [[ -f "$PENDING_FILE" && "$r_id" == "$pending_r_id" ]]; then
       sleep "$POLL_INTERVAL"
       continue
+    fi
+
+    # ── Rejection cooldown check ────────────────────────────────────────────
+    # If this releaseId was already rejected and the cooldown has not expired,
+    # skip re-verification silently to avoid log spam and wasted crypto ops.
+    if [[ -n "$r_id" && "$r_id" == "$LAST_REJECTED_RELEASE" ]]; then
+      _now=$(date +%s)
+      _elapsed=$(( _now - LAST_REJECTION_TS ))
+      if [[ "$REJECTION_COOLDOWN" -gt 0 && "$_elapsed" -lt "$REJECTION_COOLDOWN" ]]; then
+        sleep "$POLL_INTERVAL"
+        continue
+      else
+        # Cooldown expired — allow one fresh retry by clearing ALL rejection
+        # state, including LAST_SEEN_RELEASE, so the outer gate lets it through.
+        log "Rejection cooldown expired for $r_id — retrying verification."
+        [[ "$LAST_SEEN_RELEASE" == "$LAST_REJECTED_RELEASE" ]] && LAST_SEEN_RELEASE=""
+        LAST_REJECTED_RELEASE=""
+        LAST_REJECTION_TS=0
+      fi
     fi
 
     if [[ -n "$r_id" && "$r_id" != "$LAST_SEEN_RELEASE" ]]; then
@@ -442,7 +489,13 @@ while true; do
       elif [[ $verify_rc -ne 0 ]]; then
         log "Verification FAILED for $r_id — bundle rejected."
         audit "{\"event\":\"verify_failed\",\"usbDir\":\"${usb_dir}\",\"ts\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"nodeId\":\"${NODE_ID:-$(hostname)}\",\"releaseId\":\"${r_id}\",\"synced\":false}"
-        LAST_SEEN_RELEASE="$r_id"  # Don't retry a bad bundle repeatedly
+        # Arm rejection-cooldown so the same bad bundle is not retried until
+        # either the cooldown expires or the stick is physically re-inserted.
+        # LAST_SEEN_RELEASE is set so that within-cooldown poll cycles hitting
+        # the outer gate also skip silently (belt-and-suspenders).
+        LAST_REJECTED_RELEASE="$r_id"
+        LAST_REJECTION_TS=$(date +%s)
+        LAST_SEEN_RELEASE="$r_id"
       elif [[ "$AUTO_UPDATE" == "true" ]]; then
         apply_update "$usb_dir" && LAST_SEEN_RELEASE="$r_id" || true
       else
@@ -450,6 +503,10 @@ while true; do
         LAST_SEEN_RELEASE="$r_id"
       fi
     fi
+  else
+    # No USB present this cycle — mark absent so next appearance is treated
+    # as a fresh insertion and clears the rejection guard.
+    _USB_WAS_PRESENT=0
   fi
 
   sleep "$POLL_INTERVAL"

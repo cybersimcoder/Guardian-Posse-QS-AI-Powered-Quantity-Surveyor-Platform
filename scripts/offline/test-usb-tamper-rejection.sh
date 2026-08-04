@@ -3,11 +3,16 @@
 #  Test suite: USB bundle tamper-rejection for usb-update-watcher.sh
 #
 #  Verifies that verify_manifest() rejects a tampered or unauthorized bundle
-#  BEFORE any extraction is attempted.  Three rejection paths are exercised:
+#  BEFORE any extraction is attempted.  Eight rejection paths are exercised:
 #
-#    T1 – tampered tarball      → HASH MISMATCH (SHA-256 of bundle fails)
-#    T2 – edited WUPRL-CR       → RECEIPT FAIL: WUPRL-CR mismatch
-#    T3 – wrong RELAY_OPERATOR_KEY → chain rejected at WUPRL-CR
+#    T1 – tampered tarball          → HASH MISMATCH (SHA-256 of bundle fails)
+#    T2 – edited WUPRL-CR           → RECEIPT FAIL: WUPRL-CR mismatch
+#    T3 – wrong RELAY_OPERATOR_KEY  → chain rejected at WUPRL-CR
+#    T4 – watcher --once e2e        → binary exits non-zero, no extraction
+#    T5 – audit-log JSON            → verify_failed event written to gp-update-audit.log
+#    T6 – daemon rejection-cooldown → bad releaseId NOT retried within one poll
+#    T7 – daemon cooldown expiry    → releaseId IS retried after cooldown expires
+#    T8 – daemon USB re-insertion   → releaseId IS retried after USB removed+reinserted
 #
 #  The verify_manifest function body below is an authoritative copy of the
 #  same function in usb-update-watcher.sh.
@@ -462,6 +467,235 @@ PYEOF
   fi
 else
   printf '  SKIP T5(audit-log): watcher not executable at %s\n' "$WATCHER"
+fi
+
+# ---------------------------------------------------------------------------
+# T6 – Daemon rejection-cooldown: a bad releaseId is NOT re-attempted within
+#      one poll cycle.  Runs the watcher in daemon mode with a 1-second poll,
+#      waits for 3 cycles, then counts rejection log lines — must be exactly 1.
+# ---------------------------------------------------------------------------
+WATCHER_DAEMON="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/usb-update-watcher.sh"
+
+if [[ -x "$WATCHER_DAEMON" ]]; then
+  T6_DIR="${_TMPDIR}/t6"
+  mkdir -p "$T6_DIR"
+  T6_KEY="test-t6-cooldown-key"
+  T6_LOG="${_TMPDIR}/t6-daemon.log"
+  : > "$T6_LOG"
+
+  # Build a valid bundle then tamper the tarball so verification always fails.
+  T6_GP=$(build_valid_bundle "$T6_DIR" "$T6_KEY" "2.0.0")
+  T6_BUNDLE="${T6_GP}/gp-bundle.tar.gz"
+
+  python3 - "$T6_BUNDLE" <<'PYEOF'
+import sys
+path = sys.argv[1]
+with open(path, 'r+b') as f:
+    f.seek(63)
+    b = f.read(1)
+    f.seek(63)
+    f.write(bytes([b[0] ^ 0xCC]))
+PYEOF
+
+  # Mount-root override: point the daemon directly at our tmp dir so
+  # find_usb_update() discovers T6_GP (which IS named "gp-update").
+  T6_MOUNT_ROOT="$(dirname "$T6_GP")"
+
+  # Run daemon with:
+  #   - poll interval 1 s  (to get multiple cycles quickly)
+  #   - rejection cooldown 300 s  (so the cooldown never expires during the test)
+  #   - GP_VERSION unknown  (skip version comparison)
+  T6_DAEMON_PID=""
+  RELAY_OPERATOR_KEY="$T6_KEY" GP_VERSION="unknown" \
+    USB_POLL_INTERVAL=1 USB_REJECTION_COOLDOWN=300 \
+    USB_MOUNT_ROOTS="$T6_MOUNT_ROOT" \
+    bash "$WATCHER_DAEMON" \
+    >"$T6_LOG" 2>&1 &
+  T6_DAEMON_PID=$!
+
+  # Wait for 4 seconds — enough for at least 3 poll cycles at 1 s each.
+  sleep 4
+
+  # Stop the daemon.
+  kill "$T6_DAEMON_PID" 2>/dev/null || true
+  wait "$T6_DAEMON_PID" 2>/dev/null || true
+
+  # Count how many times the rejection line appears in the daemon log.
+  T6_REJECTION_COUNT=$(grep -c "Verification FAILED" "$T6_LOG" 2>/dev/null || true)
+
+  if [[ "$T6_REJECTION_COUNT" -eq 1 ]]; then
+    pass "T6(daemon): bad releaseId logged as rejected exactly once (cooldown suppressed retries)"
+  else
+    fail "T6(daemon): bad releaseId logged as rejected exactly once (cooldown suppressed retries)"
+    printf '       expected 1 rejection line, got %d\n' "$T6_REJECTION_COUNT" >&2
+    printf '       daemon log dump:\n' >&2
+    sed 's/^/         /' "$T6_LOG" >&2
+  fi
+
+  # Also confirm the cooldown-skip path was exercised (at least one cycle was
+  # silently skipped rather than re-verified).
+  T6_VERIFY_ATTEMPTS=$(grep -c "USB update found" "$T6_LOG" 2>/dev/null || true)
+  if [[ "$T6_VERIFY_ATTEMPTS" -eq 1 ]]; then
+    pass "T6(daemon): verify only attempted once — subsequent cycles suppressed by cooldown"
+  else
+    fail "T6(daemon): verify only attempted once — subsequent cycles suppressed by cooldown"
+    printf '       expected 1 verify attempt, got %d\n' "$T6_VERIFY_ATTEMPTS" >&2
+  fi
+else
+  printf '  SKIP T6(daemon): watcher not executable at %s\n' "$WATCHER_DAEMON"
+fi
+
+# ---------------------------------------------------------------------------
+# T7 – Daemon cooldown expiry: after the cooldown elapses the bad releaseId
+#      IS re-attempted.  Uses USB_REJECTION_COOLDOWN=2 and a 1 s poll so the
+#      cooldown expires within the 6-second test window.
+# ---------------------------------------------------------------------------
+WATCHER_T7="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/usb-update-watcher.sh"
+
+if [[ -x "$WATCHER_T7" ]]; then
+  T7_DIR="${_TMPDIR}/t7"
+  mkdir -p "$T7_DIR"
+  T7_KEY="test-t7-expiry-key"
+  T7_LOG="${_TMPDIR}/t7-daemon.log"
+  : > "$T7_LOG"
+
+  T7_GP=$(build_valid_bundle "$T7_DIR" "$T7_KEY" "2.0.0")
+  T7_BUNDLE="${T7_GP}/gp-bundle.tar.gz"
+
+  python3 - "$T7_BUNDLE" <<'PYEOF'
+import sys
+path = sys.argv[1]
+with open(path, 'r+b') as f:
+    f.seek(63)
+    b = f.read(1)
+    f.seek(63)
+    f.write(bytes([b[0] ^ 0xDD]))
+PYEOF
+
+  T7_MOUNT_ROOT="$(dirname "$T7_GP")"
+
+  # 2-second cooldown, 1-second poll:
+  #   cycle 0 (t≈0s): first rejection fires, cooldown armed
+  #   cycles 1-2 (t≈1-2s): still within 2-second cooldown → skipped
+  #   cycle 3+ (t≈3s+): cooldown expired → retry fires → second rejection
+  # We wait 14 seconds to allow for slow openssl in CI (each verification
+  # pass can take up to 3-4 s; cooldown=2 s; two full passes = ~10 s + margin).
+  RELAY_OPERATOR_KEY="$T7_KEY" GP_VERSION="unknown" \
+    USB_POLL_INTERVAL=1 USB_REJECTION_COOLDOWN=2 \
+    USB_MOUNT_ROOTS="$T7_MOUNT_ROOT" \
+    bash "$WATCHER_T7" \
+    >"$T7_LOG" 2>&1 &
+  T7_DAEMON_PID=$!
+
+  sleep 14
+
+  kill "$T7_DAEMON_PID" 2>/dev/null || true
+  wait "$T7_DAEMON_PID" 2>/dev/null || true
+
+  T7_REJECTION_COUNT=$(grep -c "Verification FAILED" "$T7_LOG" 2>/dev/null || true)
+  T7_EXPIRY_COUNT=$(grep -c "Rejection cooldown expired" "$T7_LOG" 2>/dev/null || true)
+
+  if [[ "$T7_REJECTION_COUNT" -ge 2 ]]; then
+    pass "T7(daemon): bad releaseId retried after cooldown expiry (≥2 rejection events)"
+  else
+    fail "T7(daemon): bad releaseId retried after cooldown expiry (≥2 rejection events)"
+    printf '       expected ≥2 rejection lines, got %d\n' "$T7_REJECTION_COUNT" >&2
+    printf '       daemon log dump:\n' >&2
+    sed 's/^/         /' "$T7_LOG" >&2
+  fi
+
+  if [[ "$T7_EXPIRY_COUNT" -ge 1 ]]; then
+    pass "T7(daemon): 'Rejection cooldown expired' logged before retry"
+  else
+    fail "T7(daemon): 'Rejection cooldown expired' logged before retry"
+    printf '       expected ≥1 expiry log line, got %d\n' "$T7_EXPIRY_COUNT" >&2
+  fi
+else
+  printf '  SKIP T7(daemon): watcher not executable at %s\n' "$WATCHER_T7"
+fi
+
+# ---------------------------------------------------------------------------
+# T8 – Daemon USB re-insertion: removing then re-inserting the USB (mount
+#      path disappears then reappears) clears the rejection guard and allows
+#      immediate re-verification of the same releaseId.
+# ---------------------------------------------------------------------------
+WATCHER_T8="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/usb-update-watcher.sh"
+
+if [[ -x "$WATCHER_T8" ]]; then
+  T8_DIR="${_TMPDIR}/t8"
+  mkdir -p "$T8_DIR"
+  T8_KEY="test-t8-reinsert-key"
+  T8_LOG="${_TMPDIR}/t8-daemon.log"
+  : > "$T8_LOG"
+
+  T8_GP=$(build_valid_bundle "$T8_DIR" "$T8_KEY" "2.0.0")
+  T8_BUNDLE="${T8_GP}/gp-bundle.tar.gz"
+
+  python3 - "$T8_BUNDLE" <<'PYEOF'
+import sys
+path = sys.argv[1]
+with open(path, 'r+b') as f:
+    f.seek(63)
+    b = f.read(1)
+    f.seek(63)
+    f.write(bytes([b[0] ^ 0xEE]))
+PYEOF
+
+  # The daemon discovers gp-update/ under T8_MOUNT_ROOT.
+  # We simulate re-insertion by renaming the dir away and back.
+  T8_MOUNT_ROOT="$(dirname "$T8_GP")"
+
+  # Long cooldown (300 s) — re-insertion must override it.
+  RELAY_OPERATOR_KEY="$T8_KEY" GP_VERSION="unknown" \
+    USB_POLL_INTERVAL=1 USB_REJECTION_COOLDOWN=300 \
+    USB_MOUNT_ROOTS="$T8_MOUNT_ROOT" \
+    bash "$WATCHER_T8" \
+    >"$T8_LOG" 2>&1 &
+  T8_DAEMON_PID=$!
+
+  # Wait for the first rejection to COMPLETE before pulling the USB.
+  # Openssl can be slow in CI (~3-4 s per verification pass); 6 s is safe.
+  # If we pull the USB while verification is still running the _USB_WAS_PRESENT
+  # flag is already 1 for that cycle, so the subsequent poll may re-find the
+  # just-reinserted USB without ever seeing an absent cycle — defeating the test.
+  sleep 6
+
+  # Simulate USB removal: rename gp-update away so find_usb_update returns nothing.
+  mv "${T8_GP}" "${T8_GP}.pulled" 2>/dev/null || true
+
+  # Keep the USB absent for ≥3 poll cycles so _USB_WAS_PRESENT is guaranteed
+  # to reach 0 before we put it back.
+  sleep 4
+
+  # Simulate re-insertion: rename back.
+  mv "${T8_GP}.pulled" "${T8_GP}" 2>/dev/null || true
+
+  # Allow ≥3 poll cycles for re-insertion detection + full retry verification.
+  sleep 6
+
+  kill "$T8_DAEMON_PID" 2>/dev/null || true
+  wait "$T8_DAEMON_PID" 2>/dev/null || true
+
+  T8_REJECTION_COUNT=$(grep -c "Verification FAILED" "$T8_LOG" 2>/dev/null || true)
+  T8_REINSERT_COUNT=$(grep -c "USB (re-)inserted" "$T8_LOG" 2>/dev/null || true)
+
+  if [[ "$T8_REJECTION_COUNT" -ge 2 ]]; then
+    pass "T8(daemon): bad releaseId retried after USB re-insertion (≥2 rejection events)"
+  else
+    fail "T8(daemon): bad releaseId retried after USB re-insertion (≥2 rejection events)"
+    printf '       expected ≥2 rejection lines, got %d\n' "$T8_REJECTION_COUNT" >&2
+    printf '       daemon log dump:\n' >&2
+    sed 's/^/         /' "$T8_LOG" >&2
+  fi
+
+  if [[ "$T8_REINSERT_COUNT" -ge 1 ]]; then
+    pass "T8(daemon): 'USB (re-)inserted' logged when mount reappears"
+  else
+    fail "T8(daemon): 'USB (re-)inserted' logged when mount reappears"
+    printf '       expected ≥1 re-insertion log line, got %d\n' "$T8_REINSERT_COUNT" >&2
+  fi
+else
+  printf '  SKIP T8(daemon): watcher not executable at %s\n' "$WATCHER_T8"
 fi
 
 # ---------------------------------------------------------------------------
