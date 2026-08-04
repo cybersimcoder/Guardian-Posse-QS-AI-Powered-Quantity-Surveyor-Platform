@@ -290,6 +290,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Nucleus Telemetry',         href: '/pcm-telemetry',       desc: 'Telemetry governance — every reading sealed at acquisition, chain visible end to end' },
             { label: 'Live Telemetry Pipeline',   href: '/pipeline',                desc: 'Watch the live governance pipeline processing real data — chains forming right now' },
             { label: 'GCQ Technology',            href: '/nucleus-gcq',             desc: 'Guardian Posse\'s own compression algorithm — the codec that powers the governance chain at RTOS speed' },
+            { label: 'Hardware Upgrades',         href: '/pi-upgrades',             desc: 'GPIO-enabled Raspberry Pi nodes purpose-built for the GP sovereign ecosystem — OT field governance, MINT networking, pen testing, and PCM^RTOS telemetry compression' },
           ],
         },
       ],
