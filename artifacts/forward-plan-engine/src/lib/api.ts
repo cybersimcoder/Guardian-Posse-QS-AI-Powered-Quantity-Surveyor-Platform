@@ -48,6 +48,14 @@ export function useGetPiNodeStatus(options?: { query?: Record<string, unknown> }
   });
 }
 
+export type PiFleetNode = {
+  id: string;
+  name: string;
+  tier: string;
+  firmwareVersion: string | null;
+  lastHeartbeatTs: string | null;
+  online: boolean;
+};
 export type FpeDashboard = { totalProjects: number, activeProjects: number, totalActivities: number, projectsWithSimulation: number, portfolioHealthSummary: { green: number, yellow: number, red: number }, recentProjects: any[], avgSpi: number, avgCpi: number };
 export type FpeProject = { id: number, name: string, description?: string, dataDate: string, status: string, totalActivities: number, subprojects: string[], hasSimulation: boolean };
 export type FpeActivity = { id: number, projectId: number, activityId: string, wbsCode?: string, activityName: string, subproject?: string, percentComplete?: number, optimisticDuration?: number, mostLikelyDuration?: number, pessimisticDuration?: number, riskLevel?: string, totalFloat?: number, isCritical: boolean, dataSource?: string | null, piNodeId?: string | null };
@@ -308,3 +316,25 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export type FpeHarvestResult = { ok: boolean; activity: FpeActivity; harvest: Record<string, unknown> };
+
+export const getPiNodeFleetQueryKey = () => ['piNodeFleet'];
+
+export function useGetPiNodeFleet(options?: { query?: Record<string, unknown> }) {
+  return useQuery<PiFleet>({
+    queryKey: getPiNodeFleetQueryKey(),
+    queryFn: async () => {
+      const res = await fetch('/api/pi-node/fleet');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json() as Promise<PiFleet>;
+    },
+    refetchInterval: 30_000,
+    retry: 1,
+    ...options?.query,
+  });
+}
+
+export type PiFleet = {
+  ok: boolean;
+  generatedAt: string;
+  nodes: PiFleetNode[];
+};

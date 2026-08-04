@@ -31,7 +31,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useGetPiNodeStatus } from '@/lib/api';
+import { useGetPiNodeFleet, type PiFleetNode } from '@/lib/api';
 
 /* ─── GPIO Pin Diagram ───────────────────────────────────────────────────────
    Renders a 40-pin Pi header map with colour-coded assigned pins.
@@ -967,38 +967,102 @@ function tierLabel(tier: string | null): string {
   return tier;
 }
 
-export function FleetStatusPanel() {
-  const { data, isLoading, isError, dataUpdatedAt, refetch, isFetching } =
-    useGetPiNodeStatus();
-
-  // Track last successful poll timestamp for heartbeat display
-  const [lastSeen, setLastSeen] = useState<number | null>(null);
+function NodeRow({ node }: { node: PiFleetNode }) {
   const [tick, setTick] = useState(0);
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  // Update lastSeen whenever we get fresh data
-  useEffect(() => {
-    if (dataUpdatedAt > 0) setLastSeen(dataUpdatedAt);
-  }, [dataUpdatedAt]);
-
-  // Re-render every 5s so the "X ago" label stays live
   useEffect(() => {
     tickRef.current = setInterval(() => setTick((n) => n + 1), 5000);
     return () => { if (tickRef.current) clearInterval(tickRef.current); };
   }, []);
+  void tick; // used to trigger re-render
 
-  // Determine if we have a real node registered (hwProfile present)
-  const hasNode = data?.dataQuality?.hwProfile === true;
-  const isOnline = data?.ok === true && hasNode;
-  const boardName = data?.hardware?.boardModel ?? 'Pi Node';
-  const tier = tierLabel(data?.hardware?.tier ?? data?.codebook?.tier ?? null);
-  const firmwareVersion = data?.patch?.currentVersion ?? null;
+  const tier = tierLabel(node.tier);
+  const heartbeat = node.lastHeartbeatTs
+    ? heartbeatAge(new Date(node.lastHeartbeatTs).getTime())
+    : null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-border/60 px-4 py-2.5 last:border-b-0">
+      {/* Status dot + name */}
+      <div className="flex items-center gap-2 min-w-[160px]">
+        <span
+          className={cn(
+            'h-2 w-2 shrink-0 rounded-full',
+            node.online
+              ? 'animate-pulse bg-[hsl(150_52%_45%)]'
+              : node.lastHeartbeatTs !== null
+                ? 'bg-destructive/70'
+                : 'border border-muted-foreground/30 bg-transparent',
+          )}
+        />
+        <span className="font-mono text-xs font-semibold text-foreground">
+          {node.name}
+        </span>
+      </div>
+
+      {/* Tier badge */}
+      <span
+        className={cn(
+          'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider',
+          tier === 'turbo'
+            ? 'border-[hsl(265_55%_66%/0.3)] bg-[hsl(265_55%_66%/0.1)] text-[hsl(265_55%_66%)]'
+            : tier === 'standard'
+              ? 'border-[hsl(191_75%_48%/0.3)] bg-[hsl(191_75%_48%/0.1)] text-[hsl(191_75%_48%)]'
+              : 'border-border bg-muted text-muted-foreground',
+        )}
+      >
+        <Cpu className="h-2.5 w-2.5" />
+        {tier}
+      </span>
+
+      {/* Heartbeat */}
+      <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+        <Clock className="h-3 w-3 shrink-0" />
+        {heartbeat !== null ? `${heartbeat}` : 'never'}
+      </div>
+
+      {/* Firmware */}
+      {node.firmwareVersion && (
+        <div className="font-mono text-[10px] text-muted-foreground/60">
+          fw {node.firmwareVersion}
+        </div>
+      )}
+
+      {/* Online / offline label */}
+      <div className="ml-auto font-mono text-[9px] font-bold uppercase tracking-wider">
+        <span
+          className={cn(
+            node.online
+              ? 'text-[hsl(150_52%_55%)]'
+              : node.lastHeartbeatTs !== null
+                ? 'text-destructive/70'
+                : 'text-muted-foreground/50',
+          )}
+        >
+          {node.online ? 'Online' : node.lastHeartbeatTs !== null ? 'Offline' : 'Undeployed'}
+        </span>
+      </div>
+    </div>
+  );
+}
+export function FleetStatusPanel() {
+  const { data, isLoading, isError, refetch, isFetching } = useGetPiNodeFleet();
+
+  const nodes = data?.nodes ?? [];
+  const onlineCount = nodes.filter((n) => n.online).length;
 
   return (
     <section>
       <div className="mb-2 flex items-center justify-between">
-        <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-          Fleet Status
+        <div className="flex items-center gap-2">
+          <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            Fleet Status
+          </div>
+          {!isLoading && !isError && nodes.length > 0 && (
+            <span className="font-mono text-[9px] text-muted-foreground/60">
+              {onlineCount}/{nodes.length} online
+            </span>
+          )}
         </div>
         <button
           onClick={() => void refetch()}
@@ -1013,99 +1077,46 @@ export function FleetStatusPanel() {
       <div className="rounded-lg border border-border bg-card">
         {/* Loading skeleton */}
         {isLoading && (
-          <div className="flex items-center gap-3 px-4 py-3">
-            <div className="h-2.5 w-2.5 animate-pulse rounded-full bg-muted" />
-            <div className="h-3 w-32 animate-pulse rounded bg-muted" />
-            <div className="ml-auto h-3 w-20 animate-pulse rounded bg-muted" />
+          <div className="space-y-0">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 border-b border-border/60 px-4 py-2.5 last:border-b-0">
+                <div className="h-2 w-2 animate-pulse rounded-full bg-muted" />
+                <div className="h-3 w-36 animate-pulse rounded bg-muted" />
+                <div className="ml-auto h-3 w-16 animate-pulse rounded bg-muted" />
+              </div>
+            ))}
           </div>
         )}
 
         {/* Error state */}
         {!isLoading && isError && (
           <div className="flex items-center gap-2.5 px-4 py-3 text-xs text-muted-foreground">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-destructive/70" />
-            Unable to reach status endpoint — check API server connectivity.
+            <span className="h-2 w-2 shrink-0 rounded-full bg-destructive/70" />
+            No nodes registered — API server unreachable.
           </div>
         )}
 
-        {/* No nodes */}
-        {!isLoading && !isError && !hasNode && (
+        {/* Empty (no nodes in registry — shouldn't happen with seed data) */}
+        {!isLoading && !isError && nodes.length === 0 && (
           <div className="flex items-center gap-2.5 px-4 py-3 text-xs text-muted-foreground">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-muted-foreground/30 bg-transparent" />
+            <span className="h-2 w-2 shrink-0 rounded-full border border-muted-foreground/30 bg-transparent" />
             No nodes registered yet — deploy a Pi node to see fleet status here.
           </div>
         )}
 
-        {/* Node row */}
-        {!isLoading && !isError && hasNode && (
-          <div className="flex flex-col gap-1 px-4 py-3">
-            {/* Row 1 — name + online/offline status */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
-                <span
-                  className={cn(
-                    'h-2.5 w-2.5 shrink-0 rounded-full',
-                    isOnline
-                      ? 'animate-pulse bg-[hsl(150_52%_45%)]'
-                      : 'bg-destructive/70',
-                  )}
-                />
-                <span className="truncate font-mono text-xs font-semibold text-foreground">
-                  {boardName}
-                </span>
-              </div>
-              {/* Online / offline label — always on first row, right side */}
-              <span
-                className={cn(
-                  'shrink-0 font-mono text-[9px] font-bold uppercase tracking-wider',
-                  isOnline ? 'text-[hsl(150_52%_55%)]' : 'text-destructive/70',
-                )}
-              >
-                {isOnline ? 'Online' : 'Offline'}
-              </span>
-            </div>
-
-            {/* Row 2 — heartbeat age + tier badge + firmware */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {/* Heartbeat age */}
-              <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                <Clock className="h-3 w-3 shrink-0" />
-                <span>
-                  {lastSeen !== null
-                    ? `Last heartbeat: ${heartbeatAge(lastSeen)}`
-                    : 'Awaiting first poll…'}
-                </span>
-              </div>
-
-              {/* Hardware tier badge */}
-              <span
-                className={cn(
-                  'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider',
-                  tier === 'turbo'
-                    ? 'border-[hsl(265_55%_66%/0.3)] bg-[hsl(265_55%_66%/0.1)] text-[hsl(265_55%_66%)]'
-                    : tier === 'standard'
-                      ? 'border-[hsl(191_75%_48%/0.3)] bg-[hsl(191_75%_48%/0.1)] text-[hsl(191_75%_48%)]'
-                      : 'border-border bg-muted text-muted-foreground',
-                )}
-              >
-                <Cpu className="h-2.5 w-2.5" />
-                {tier}
-              </span>
-
-              {/* Firmware version */}
-              {firmwareVersion && (
-                <span className="font-mono text-[10px] text-muted-foreground/70">
-                  fw {firmwareVersion}
-                </span>
-              )}
-            </div>
+        {/* Node rows */}
+        {!isLoading && !isError && nodes.length > 0 && (
+          <div>
+            {nodes.map((node) => (
+              <NodeRow key={node.id} node={node} />
+            ))}
           </div>
         )}
 
         {/* Poll interval note */}
         {!isLoading && (
           <div className="border-t border-border px-4 py-1.5 font-mono text-[9px] text-muted-foreground/40">
-            Auto-refreshes every 30 s · GET /api/pi-node/status
+            Auto-refreshes every 30 s · GET /api/pi-node/fleet
           </div>
         )}
       </div>

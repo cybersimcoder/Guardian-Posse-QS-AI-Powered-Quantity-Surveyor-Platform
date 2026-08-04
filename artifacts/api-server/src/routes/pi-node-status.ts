@@ -4,6 +4,78 @@ import path from "path";
 
 const router = Router();
 
+// ─── Fleet registry (in-memory, seeded with the 7 SovereignPi node types) ────
+export interface PiFleetNode {
+  id: string;
+  name: string;
+  tier: string;
+  firmwareVersion: string | null;
+  lastHeartbeatTs: string | null;
+  online: boolean;
+}
+
+const STALE_MS = 90_000; // 90 s without heartbeat → offline
+
+const fleetRegistry = new Map<string, PiFleetNode>([
+  ["hub-pi",        { id: "hub-pi",        name: "GP-HUB-Pi Pro",      tier: "turbo",    firmwareVersion: null, lastHeartbeatTs: null, online: false }],
+  ["harvest-pi",    { id: "harvest-pi",    name: "FPE-HARVEST-Pi",     tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false }],
+  ["mint-pi",       { id: "mint-pi",       name: "MINT-Pi Industrial", tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false }],
+  ["pentest-pi",    { id: "pentest-pi",    name: "PenTest-Pi Elite",   tier: "turbo",    firmwareVersion: null, lastHeartbeatTs: null, online: false }],
+  ["pcmsignal-pi",  { id: "pcmsignal-pi",  name: "PCM-SIGNAL-Pi",      tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false }],
+  ["postquantum-pi",{ id: "postquantum-pi",name: "PostQuantum-Pi",     tier: "turbo",    firmwareVersion: null, lastHeartbeatTs: null, online: false }],
+  ["cmmc-pi",       { id: "cmmc-pi",       name: "CMMC-Pi",            tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false }],
+]);
+
+/** Mark nodes stale that haven't heartbeated within STALE_MS. */
+function refreshOnlineStatus(): void {
+  const now = Date.now();
+  for (const node of fleetRegistry.values()) {
+    if (node.lastHeartbeatTs !== null) {
+      node.online = now - new Date(node.lastHeartbeatTs).getTime() <= STALE_MS;
+    }
+  }
+}
+
+// ─── POST /api/pi-node/heartbeat ─────────────────────────────────────────────
+router.post("/heartbeat", (req: Request, res: Response) => {
+  const { id, name, tier, firmware_version } = req.body as {
+    id?: string;
+    name?: string;
+    tier?: string;
+    firmware_version?: string;
+  };
+
+  if (!id || typeof id !== "string") {
+    res.status(400).json({ ok: false, error: "id is required" });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  const existing = fleetRegistry.get(id);
+
+  const updated: PiFleetNode = {
+    id,
+    name: name ?? existing?.name ?? id,
+    tier: tier ?? existing?.tier ?? "unknown",
+    firmwareVersion: firmware_version ?? existing?.firmwareVersion ?? null,
+    lastHeartbeatTs: now,
+    online: true,
+  };
+  fleetRegistry.set(id, updated);
+
+  res.json({ ok: true, node: updated });
+});
+
+// ─── GET /api/pi-node/fleet ───────────────────────────────────────────────────
+router.get("/fleet", (_req: Request, res: Response) => {
+  refreshOnlineStatus();
+  res.json({
+    ok: true,
+    generatedAt: new Date().toISOString(),
+    nodes: Array.from(fleetRegistry.values()),
+  });
+});
+
 // ─── File paths read from the Pi (all paths are local to the Pi's filesystem) ──
 const HW_PROFILE_PATH      = "/tmp/gp-hw-profile.json";
 const CODEBOOK_PROFILE_PATH_CANDIDATES = [
@@ -78,8 +150,11 @@ function extractNetworkDeviceCount(sdepReceipt: Record<string, unknown> | null):
  *
  * When a source file is absent (fresh Pi, or a step not yet run) the
  * corresponding field is null and `dataQuality` reflects the gap.
+ *
+ * NOTE: This router is mounted at /pi-node in routes/index.ts, so route paths
+ * here are relative to that prefix (e.g. "/status" → GET /api/pi-node/status).
  */
-router.get("/pi-node/status", (_req: Request, res: Response) => {
+router.get("/status", (_req: Request, res: Response) => {
   // 1. Hardware profile
   const hwProfile = readJsonFile(HW_PROFILE_PATH);
   const derived   = (hwProfile?.["derived"] as Record<string, unknown>) ?? null;

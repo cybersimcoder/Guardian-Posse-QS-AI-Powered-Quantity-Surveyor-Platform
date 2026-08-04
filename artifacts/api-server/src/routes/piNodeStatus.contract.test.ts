@@ -57,7 +57,11 @@ async function bootServer(): Promise<{ server: http.Server; base: string }> {
 
   const app = express();
   app.use(express.json());
-  app.use("/api", piNodeRouter);
+  // Replicate production mount: app.use("/api", router) + router.use("/pi-node", piNodeStatusRouter)
+  // Routes in pi-node-status.ts are relative to "/pi-node" (e.g. "/status", "/fleet", "/heartbeat").
+  const outerRouter = express.Router();
+  outerRouter.use("/pi-node", piNodeRouter);
+  app.use("/api", outerRouter);
 
   const server = http.createServer(app);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -377,6 +381,124 @@ describe("B — /api/pi-node/status empty-Pi (fresh node with no data files)", (
 
   it("dataQuality.sdepReceipt is false", () => {
     expect(body.dataQuality["sdepReceipt"]).toBe(false);
+  });
+});
+
+// ─── Suite D: GET /api/pi-node/fleet ─────────────────────────────────────────
+
+describe("D — GET /api/pi-node/fleet response shape", () => {
+  let server: http.Server;
+  let base: string;
+
+  beforeAll(async () => {
+    ({ server, base } = await bootServer());
+  });
+
+  afterAll(() => closeServer(server));
+
+  it("returns ok:true and a non-empty nodes array seeded with the 7 SovereignPi nodes", async () => {
+    const res = await fetch(`${base}/api/pi-node/fleet`);
+    expect(res.status).toBe(200);
+    const body = await res.json() as Record<string, unknown>;
+    expect(body.ok).toBe(true);
+    expect(typeof body.generatedAt).toBe("string");
+    expect(Array.isArray(body.nodes)).toBe(true);
+    const nodes = body.nodes as unknown[];
+    expect(nodes.length).toBe(7);
+  });
+
+  it("each node has id, name, tier, firmwareVersion, lastHeartbeatTs, online fields", async () => {
+    const res = await fetch(`${base}/api/pi-node/fleet`);
+    const body = await res.json() as { nodes: Record<string, unknown>[] };
+    for (const node of body.nodes) {
+      expect(typeof node.id).toBe("string");
+      expect(typeof node.name).toBe("string");
+      expect(typeof node.tier).toBe("string");
+      expect(typeof node.online).toBe("boolean");
+      // firmwareVersion and lastHeartbeatTs are null until a heartbeat arrives
+      expect(node.firmwareVersion === null || typeof node.firmwareVersion === "string").toBe(true);
+      expect(node.lastHeartbeatTs === null || typeof node.lastHeartbeatTs === "string").toBe(true);
+    }
+  });
+
+  it("seed nodes with no heartbeat are online:false", async () => {
+    const res = await fetch(`${base}/api/pi-node/fleet`);
+    const body = await res.json() as { nodes: Array<{ lastHeartbeatTs: string | null; online: boolean }> };
+    const neverSeen = body.nodes.filter((n) => n.lastHeartbeatTs === null);
+    expect(neverSeen.length).toBeGreaterThan(0);
+    for (const node of neverSeen) {
+      expect(node.online).toBe(false);
+    }
+  });
+});
+
+// ─── Suite E: POST /api/pi-node/heartbeat ────────────────────────────────────
+
+describe("E — POST /api/pi-node/heartbeat", () => {
+  let server: http.Server;
+  let base: string;
+
+  beforeAll(async () => {
+    ({ server, base } = await bootServer());
+  });
+
+  afterAll(() => closeServer(server));
+
+  it("returns 400 when id is missing", async () => {
+    const res = await fetch(`${base}/api/pi-node/heartbeat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Test Node" }),
+    });
+    expect(res.status).toBe(400);
+    const body = await res.json() as { ok: boolean };
+    expect(body.ok).toBe(false);
+  });
+
+  it("registers a known node and sets it online:true", async () => {
+    const res = await fetch(`${base}/api/pi-node/heartbeat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: "hub-pi", name: "GP-HUB-Pi Pro", tier: "turbo", firmware_version: "1.2.3" }),
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json() as { ok: boolean; node: Record<string, unknown> };
+    expect(body.ok).toBe(true);
+    expect(body.node.id).toBe("hub-pi");
+    expect(body.node.online).toBe(true);
+    expect(body.node.firmwareVersion).toBe("1.2.3");
+    expect(typeof body.node.lastHeartbeatTs).toBe("string");
+  });
+
+  it("a heartbeated node appears as online in GET /api/pi-node/fleet", async () => {
+    // Post heartbeat for an ad-hoc node
+    await fetch(`${base}/api/pi-node/heartbeat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: "mint-pi", tier: "standard" }),
+    });
+    const fleetRes = await fetch(`${base}/api/pi-node/fleet`);
+    const fleet = await fleetRes.json() as { nodes: Array<{ id: string; online: boolean }> };
+    const mintNode = fleet.nodes.find((n) => n.id === "mint-pi");
+    expect(mintNode).toBeDefined();
+    expect(mintNode!.online).toBe(true);
+  });
+
+  it("registers an ad-hoc node id not in the seed list", async () => {
+    const res = await fetch(`${base}/api/pi-node/heartbeat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: "site-b-harvest-pi", name: "Site B HARVEST-Pi", tier: "standard" }),
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json() as { ok: boolean; node: { id: string } };
+    expect(body.ok).toBe(true);
+    expect(body.node.id).toBe("site-b-harvest-pi");
+
+    // Verify it now appears in fleet
+    const fleetRes = await fetch(`${base}/api/pi-node/fleet`);
+    const fleet = await fleetRes.json() as { nodes: Array<{ id: string }> };
+    expect(fleet.nodes.some((n) => n.id === "site-b-harvest-pi")).toBe(true);
   });
 });
 
