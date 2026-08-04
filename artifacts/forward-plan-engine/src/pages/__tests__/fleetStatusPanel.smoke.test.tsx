@@ -3,11 +3,11 @@
  *
  * Guards the three render branches the operator depends on:
  *
- *   1. API unreachable  → "Unable to reach status endpoint" error row
- *   2. No node profiled → "No nodes registered yet" empty-state row
- *   3. Live node        → board name, tier badge, and "Online" label visible
+ *   1. API unreachable  → "No nodes registered — API server unreachable." error row
+ *   2. No nodes in fleet → "No nodes registered yet" empty-state row
+ *   3. Live node        → node name, tier badge, and "Online" label visible
  *
- * useGetPiNodeStatus is stubbed at the module level so no real HTTP calls are
+ * useGetPiNodeFleet is stubbed at the module level so no real HTTP calls are
  * made and no QueryClient wrapper is required.
  */
 
@@ -50,12 +50,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// ── Module mock — control useGetPiNodeStatus return value per test ─────────────
+// ── Module mock — control useGetPiNodeFleet return value per test ─────────────
 
-const mockUseGetPiNodeStatus = vi.fn();
+const mockUseGetPiNodeFleet = vi.fn();
 
 vi.mock("@/lib/api", () => ({
-  useGetPiNodeStatus: () => mockUseGetPiNodeStatus(),
+  useGetPiNodeFleet: () => mockUseGetPiNodeFleet(),
 }));
 
 // ── Import component AFTER mocks are set up ───────────────────────────────────
@@ -69,7 +69,6 @@ function baseHookResult(overrides: Record<string, unknown> = {}) {
     data: undefined,
     isLoading: false,
     isError: false,
-    dataUpdatedAt: 0,
     isFetching: false,
     refetch: vi.fn(),
     ...overrides,
@@ -80,45 +79,21 @@ function baseHookResult(overrides: Record<string, unknown> = {}) {
 
 describe("FleetStatusPanel", () => {
   it("shows the API-unreachable error message when the hook reports an error", () => {
-    mockUseGetPiNodeStatus.mockReturnValue(
+    mockUseGetPiNodeFleet.mockReturnValue(
       baseHookResult({ isError: true }),
     );
 
     render(<FleetStatusPanel />);
 
     expect(
-      screen.getByText(/Unable to reach status endpoint/i),
+      screen.getByText(/API server unreachable/i),
     ).toBeDefined();
   });
 
-  it("shows 'No nodes registered yet' when hwProfile is false", () => {
-    mockUseGetPiNodeStatus.mockReturnValue(
+  it("shows 'No nodes registered yet' when the fleet is empty", () => {
+    mockUseGetPiNodeFleet.mockReturnValue(
       baseHookResult({
-        data: {
-          ok: false,
-          generatedAt: new Date().toISOString(),
-          hardware: {
-            tier: null,
-            totalRamMb: null,
-            boardModel: null,
-            cryptoOffload: null,
-            profiledAt: null,
-          },
-          codebook: { tier: null, hash: null, adaptedAt: null },
-          patch: {
-            currentVersion: null,
-            lastPatchTs: null,
-            lastPatchStatus: null,
-            recencyStatus: "unknown",
-          },
-          network: { deviceCount: 0 },
-          dataQuality: {
-            hwProfile: false,
-            codebookProfile: false,
-            patchState: false,
-            sdepReceipt: false,
-          },
-        },
+        data: { nodes: [] },
       }),
     );
 
@@ -129,47 +104,29 @@ describe("FleetStatusPanel", () => {
     ).toBeDefined();
   });
 
-  it("renders board name, tier badge, and Online label for a live node", () => {
-    mockUseGetPiNodeStatus.mockReturnValue(
+  it("renders node name, tier badge, and Online label for a live node", () => {
+    mockUseGetPiNodeFleet.mockReturnValue(
       baseHookResult({
-        dataUpdatedAt: Date.now(),
         data: {
-          ok: true,
-          generatedAt: new Date().toISOString(),
-          hardware: {
-            tier: "turbo",
-            totalRamMb: 8192,
-            boardModel: "HARVEST-Pi Test Node",
-            cryptoOffload: true,
-            profiledAt: new Date().toISOString(),
-          },
-          codebook: {
-            tier: "turbo",
-            hash: "abc123",
-            adaptedAt: new Date().toISOString(),
-          },
-          patch: {
-            currentVersion: "1.2.3",
-            lastPatchTs: new Date().toISOString(),
-            lastPatchStatus: "ok",
-            recencyStatus: "green",
-          },
-          network: { deviceCount: 3 },
-          dataQuality: {
-            hwProfile: true,
-            codebookProfile: true,
-            patchState: true,
-            sdepReceipt: true,
-          },
+          nodes: [
+            {
+              id: "node-001",
+              name: "HARVEST-Pi Test Node",
+              tier: "turbo",
+              firmwareVersion: "1.2.3",
+              lastHeartbeatTs: new Date().toISOString(),
+              online: true,
+            },
+          ],
         },
       }),
     );
 
     render(<FleetStatusPanel />);
 
-    // Board name visible
+    // Node name visible
     expect(screen.getByText("HARVEST-Pi Test Node")).toBeDefined();
-    // Tier badge (rendered as uppercase via CSS but text content is lowercase)
+    // Tier badge (rendered as uppercase via CSS but text content is the tier label)
     expect(screen.getByText("turbo")).toBeDefined();
     // Online status label
     expect(screen.getByText("Online")).toBeDefined();

@@ -228,19 +228,16 @@ router.get("/check", async (req: Request, res: Response) => {
 
 router.get("/download/:id", async (req: Request, res: Response) => {
   const { id } = req.params;
-  const nodeId = req.query.nodeId as string;
-  const token  = req.query.token  as string;
+  const { nodeId, token } = req.query as Record<string, string>;
   if (!nodeId || !token) return res.status(401).json({ error: "nodeId + token required" });
 
   const expected = hmac(HUB_KEY(), `${nodeId}|${id}`);
   if (token !== expected) return res.status(403).json({ error: "invalid download token" });
 
-    const result = await db.execute(sql`
-      SELECT node_id,wl_id,current_version,target_version,
-             last_check_at,last_ack_at,ack_status,last_release_id,
-             ip_addr,hostname,wupsd_cr
-      FROM wup_node_states ORDER BY last_check_at DESC NULLS LAST
-    `);
+  const result = await db.execute(sql`
+    SELECT id, version, bundle_path, bundle_hash, bundle_size_kb, wupsd_cr
+    FROM wup_releases WHERE id = ${id}
+  `);
 
   if (!result.rows.length) return res.status(404).json({ error: "release not found" });
   const row = result.rows[0] as any;
