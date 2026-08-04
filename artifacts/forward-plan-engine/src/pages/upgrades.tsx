@@ -1038,34 +1038,46 @@ function FleetStatusPanel() {
 
         {/* Node row */}
         {!isLoading && !isError && hasNode && (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-            {/* Online / offline dot */}
-            <div className="flex items-center gap-2">
+          <div className="flex flex-col gap-1 px-4 py-3">
+            {/* Row 1 — name + online/offline status */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className={cn(
+                    'h-2.5 w-2.5 shrink-0 rounded-full',
+                    isOnline
+                      ? 'animate-pulse bg-[hsl(150_52%_45%)]'
+                      : 'bg-destructive/70',
+                  )}
+                />
+                <span className="truncate font-mono text-xs font-semibold text-foreground">
+                  {boardName}
+                </span>
+              </div>
+              {/* Online / offline label — always on first row, right side */}
               <span
                 className={cn(
-                  'h-2.5 w-2.5 shrink-0 rounded-full',
-                  isOnline
-                    ? 'animate-pulse bg-[hsl(150_52%_45%)]'
-                    : 'bg-destructive/70',
+                  'shrink-0 font-mono text-[9px] font-bold uppercase tracking-wider',
+                  isOnline ? 'text-[hsl(150_52%_55%)]' : 'text-destructive/70',
                 )}
-              />
-              <span className="font-mono text-xs font-semibold text-foreground">
-                {boardName}
+              >
+                {isOnline ? 'Online' : 'Offline'}
               </span>
             </div>
 
-            {/* Heartbeat age */}
-            <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-              <Clock className="h-3 w-3 shrink-0" />
-              <span>
-                {lastSeen !== null
-                  ? `Last heartbeat: ${heartbeatAge(lastSeen)}`
-                  : 'Awaiting first poll…'}
-              </span>
-            </div>
+            {/* Row 2 — heartbeat age + tier badge + firmware */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {/* Heartbeat age */}
+              <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                <Clock className="h-3 w-3 shrink-0" />
+                <span>
+                  {lastSeen !== null
+                    ? `Last heartbeat: ${heartbeatAge(lastSeen)}`
+                    : 'Awaiting first poll…'}
+                </span>
+              </div>
 
-            {/* Hardware tier badge */}
-            <div className="flex items-center gap-1">
+              {/* Hardware tier badge */}
               <span
                 className={cn(
                   'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider',
@@ -1079,26 +1091,13 @@ function FleetStatusPanel() {
                 <Cpu className="h-2.5 w-2.5" />
                 {tier}
               </span>
-            </div>
 
-            {/* Firmware version */}
-            {firmwareVersion && (
-              <div className="font-mono text-[10px] text-muted-foreground/70">
-                fw {firmwareVersion}
-              </div>
-            )}
-
-            {/* Online / offline label */}
-            <div className="ml-auto font-mono text-[9px] font-bold uppercase tracking-wider">
-              <span
-                className={cn(
-                  isOnline
-                    ? 'text-[hsl(150_52%_55%)]'
-                    : 'text-destructive/70',
-                )}
-              >
-                {isOnline ? 'Online' : 'Offline'}
-              </span>
+              {/* Firmware version */}
+              {firmwareVersion && (
+                <span className="font-mono text-[10px] text-muted-foreground/70">
+                  fw {firmwareVersion}
+                </span>
+              )}
             </div>
           </div>
         )}
