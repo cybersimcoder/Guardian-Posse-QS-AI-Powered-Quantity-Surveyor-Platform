@@ -111,6 +111,21 @@ echo "# iptables-save stub"
 STUB
 chmod +x "$MOCK_BIN/iptables-save"
 
+# ── Stub: modprobe — simulates NFQUEUE kernel module presence ─────────────────
+# Set MOCK_NFQUEUE_EXIT=0 (default) → module found (exit 0 = success)
+# Set MOCK_NFQUEUE_EXIT=1           → module missing (exit 1 = failure)
+cat > "$MOCK_BIN/modprobe" <<STUB
+#!/usr/bin/env bash
+echo "modprobe \$*" >> "${CALL_LOG}"
+case "\$*" in
+  *"nfnetlink_queue"*)
+    exit "\${MOCK_NFQUEUE_EXIT:-0}"
+    ;;
+esac
+exit 0
+STUB
+chmod +x "$MOCK_BIN/modprobe"
+
 # ── Stub: pfctl ───────────────────────────────────────────────────────────────
 cat > "$MOCK_BIN/pfctl" <<STUB
 #!/usr/bin/env bash
@@ -197,6 +212,7 @@ configure_inline() {
   local INLINE_CONFIGURED=false
   local INLINE_OS=""
   local NKSCV_PAYLOAD=""
+  local NFQUEUE_KERNEL_SUPPORTED=false
 
   # SYNC-INLINE-BEGIN (source: scripts/nucleus-kiss-install.sh Phase 3b)
   if [[ "${NUCLEUS_INLINE}" == "true" ]]; then
@@ -226,10 +242,37 @@ PF
       echo "anchor \"${ANCHOR_NAME}\"" | sudo tee -a /etc/pf.conf > /dev/null 2>&1 || true
       sudo pfctl -a "${ANCHOR_NAME}" -f "${ANCHOR_FILE}" 2>/dev/null || true
       sudo pfctl -e 2>/dev/null || true
+      NFQUEUE_KERNEL_SUPPORTED=true   # macOS uses pfctl/divert — NFQUEUE not required
       INLINE_CONFIGURED=true
 
     else
       INLINE_OS="linux"
+
+      # 0. Verify NFQUEUE kernel module support before touching iptables.
+      if modprobe --dry-run nfnetlink_queue 2>/dev/null; then
+        NFQUEUE_KERNEL_SUPPORTED=true
+      elif grep -qsE 'CONFIG_NETFILTER_NETLINK_QUEUE=[ym]' \
+             "/boot/config-$(uname -r)" 2>/dev/null || \
+           zgrep -qsE 'CONFIG_NETFILTER_NETLINK_QUEUE=[ym]' \
+             "/proc/config.gz" 2>/dev/null; then
+        NFQUEUE_KERNEL_SUPPORTED=true
+      else
+        NFQUEUE_KERNEL_SUPPORTED=false
+      fi
+
+      if [[ "${NUCLEUS_INLINE_STRICT}" == "true" ]] && \
+         [[ "${NFQUEUE_KERNEL_SUPPORTED}" == "false" ]]; then
+        echo "" >&2
+        echo "ERROR: NUCLEUS_INLINE_STRICT=true but this kernel has no NFQUEUE support." >&2
+        echo "       The nfnetlink_queue module could not be found and" >&2
+        echo "       CONFIG_NETFILTER_NETLINK_QUEUE is not set." >&2
+        echo "       Without NFQUEUE the compliance DROP safety net cannot be installed;" >&2
+        echo "       a miscabled Pi could silently pass unencoded traffic." >&2
+        echo "       Fix: use a kernel built with CONFIG_NETFILTER_NETLINK_QUEUE, or" >&2
+        echo "            set NUCLEUS_INLINE_STRICT=false for bypass mode." >&2
+        echo "" >&2
+        return 1
+      fi
 
       echo 1 | sudo tee /proc/sys/net/ipv4/ip_forward > /dev/null
       sudo sysctl -w net.ipv4.ip_forward=1 > /dev/null
@@ -305,6 +348,7 @@ const nkscv = {
   os_path: '${INLINE_OS}',
   ip_forward_enabled: true,
   forward_rules_added: true,
+  nfqueue_kernel_supported: ${NFQUEUE_KERNEL_SUPPORTED},
   nfqueue_intercept_added: true,
   codebookHash: '${CODEBOOK_HASH}',
   issuedAt: '${ISSUED_AT}',
@@ -632,6 +676,111 @@ if [[ -f "$STRICT_RECEIPT" ]]; then
 else
   fail "S4: NKSCV-CR receipt records strict_mode: true (file missing: $STRICT_RECEIPT)"
   fail "S4: NKSCV-CR receipt records nfqueue_bypass_policy: drop (file missing)"
+fi
+
+# ===========================================================================
+# N1–N3: NFQUEUE kernel support gate
+# ===========================================================================
+# N1: kernel module present + strict mode → succeeds; receipt records true
+# N2: kernel module missing + strict mode → configure_inline returns non-zero
+# N3: kernel module missing + bypass mode → succeeds; receipt records false
+# ===========================================================================
+printf '\n--- N1: NFQUEUE present + strict mode → success ---\n'
+
+DN1="$WORK_DIR/dn1"; mkdir -p "$DN1"
+make_env_files "$DN1"
+> "$CALL_LOG"
+
+# MOCK_NFQUEUE_EXIT=0 → modprobe exits 0 (module found)
+export MOCK_NFQUEUE_EXIT=0
+RC_N1=0
+OUT_N1="$(configure_inline "true" "eth0" "eth1" "42" "$DN1" \
+  "node-n1" "encoder" "1.0.0" \
+  "deadbeef00000000000000000000000000000000000000000000000000001234" \
+  "7340" "7341" "true" "false" "3" "false" "true" 2>&1)" || RC_N1=$?
+unset MOCK_NFQUEUE_EXIT
+
+if [ "$RC_N1" -eq 0 ]; then
+  pass "N1: strict mode with NFQUEUE present exits 0"
+else
+  fail "N1: strict mode with NFQUEUE present exits 0 (rc=$RC_N1)"
+  printf '%s\n' "$OUT_N1" | head -20 | sed 's/^/         /' >&2
+fi
+
+N1_RECEIPT="${DN1}/inline-receipt.json"
+if [[ -f "$N1_RECEIPT" ]]; then
+  assert_file_contains "$N1_RECEIPT" '"nfqueue_kernel_supported": true' \
+    "N1: NKSCV-CR receipt records nfqueue_kernel_supported: true"
+else
+  fail "N1: NKSCV-CR receipt records nfqueue_kernel_supported: true (file missing: $N1_RECEIPT)"
+fi
+
+printf '\n--- N2: NFQUEUE missing + strict mode → non-zero exit ---\n'
+
+DN2="$WORK_DIR/dn2"; mkdir -p "$DN2"
+make_env_files "$DN2"
+> "$CALL_LOG"
+
+# MOCK_NFQUEUE_EXIT=1 → modprobe exits 1 (module missing)
+export MOCK_NFQUEUE_EXIT=1
+RC_N2=0
+OUT_N2="$(configure_inline "true" "eth0" "eth1" "42" "$DN2" \
+  "node-n2" "encoder" "1.0.0" \
+  "deadbeef00000000000000000000000000000000000000000000000000001234" \
+  "7340" "7341" "true" "false" "3" "false" "true" 2>&1)" || RC_N2=$?
+unset MOCK_NFQUEUE_EXIT
+
+if [[ "$(uname -s)" == "Linux" ]]; then
+  if [ "$RC_N2" -ne 0 ]; then
+    pass "N2: strict mode with NFQUEUE missing exits non-zero"
+  else
+    fail "N2: strict mode with NFQUEUE missing exits non-zero (got rc=0)"
+  fi
+
+  assert_contains "$OUT_N2" "NUCLEUS_INLINE_STRICT=true" \
+    "N2: error message references NUCLEUS_INLINE_STRICT=true"
+  assert_contains "$OUT_N2" "NFQUEUE" \
+    "N2: error message mentions NFQUEUE"
+
+  assert_file_not_exist "${DN2}/inline-receipt.json" \
+    "N2: no NKSCV-CR receipt written when kernel check fails"
+else
+  pass "N2: NFQUEUE kernel check is Linux-only — skipped on macOS"
+  pass "N2: error message check skipped on macOS"
+  pass "N2: receipt-absent check skipped on macOS"
+fi
+
+printf '\n--- N3: NFQUEUE missing + bypass mode → success; receipt records false ---\n'
+
+DN3="$WORK_DIR/dn3"; mkdir -p "$DN3"
+make_env_files "$DN3"
+> "$CALL_LOG"
+
+export MOCK_NFQUEUE_EXIT=1
+RC_N3=0
+OUT_N3="$(configure_inline "true" "eth0" "eth1" "42" "$DN3" \
+  "node-n3" "encoder" "1.0.0" \
+  "deadbeef00000000000000000000000000000000000000000000000000001234" \
+  "7340" "7341" "true" "false" "3" "false" "false" 2>&1)" || RC_N3=$?
+unset MOCK_NFQUEUE_EXIT
+
+if [ "$RC_N3" -eq 0 ]; then
+  pass "N3: bypass mode with NFQUEUE missing exits 0"
+else
+  fail "N3: bypass mode with NFQUEUE missing exits 0 (rc=$RC_N3)"
+  printf '%s\n' "$OUT_N3" | head -20 | sed 's/^/         /' >&2
+fi
+
+N3_RECEIPT="${DN3}/inline-receipt.json"
+if [[ "$(uname -s)" == "Linux" ]]; then
+  if [[ -f "$N3_RECEIPT" ]]; then
+    assert_file_contains "$N3_RECEIPT" '"nfqueue_kernel_supported": false' \
+      "N3: NKSCV-CR receipt records nfqueue_kernel_supported: false"
+  else
+    fail "N3: NKSCV-CR receipt records nfqueue_kernel_supported: false (file missing: $N3_RECEIPT)"
+  fi
+else
+  pass "N3: nfqueue_kernel_supported check skipped on macOS (pfctl/divert path)"
 fi
 
 # ===========================================================================

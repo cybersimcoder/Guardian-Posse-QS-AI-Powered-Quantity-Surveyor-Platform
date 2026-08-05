@@ -129,7 +129,15 @@ router.get("/kojie/status", async (req: Request, res: Response) => {
 // ── GET /api/kojie/pi/script ───────────────────────────────────────────────────
 router.get("/kojie/pi/script", (req: Request, res: Response) => {
   const target = String(req.query.target ?? "pi1").toLowerCase();
-  const allowed = ["nuclear-dnd", "doe-facility", "ot-security", "arcs-certification", "medical-device", "drone-c2"];
+  const allowed = [
+    "nuclear-dnd", "doe-facility", "ot-security", "arcs-certification", "medical-device", "drone-c2",
+    "ot-sensor", "sfp-guardian", "arcs-certifier", "arcs-mesh-monitor", "medical-device-sentinel",
+    "biosensor-gateway", "drone-c2-station", "linac-safety-monitor", "mcp-doc-server", "mcp-relay-bridge",
+    "water-scada-sentinel", "chemical-safety-monitor",
+    "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
+    "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite", "pcm-signal-pi",
+    "postquantum-pi", "cmmc-pi", "pi1",
+  ];
   if (!allowed.includes(target)) {
     res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
     return;
@@ -5095,7 +5103,14 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
   try {
     // Try Resend first
     if (process.env.RESEND_API_KEY) {
-    const r  = pentestResult.rows[0]  ?? { active: 0, recent: 0, total: 0 };
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ from: "kojie@gpcybersecurity.com", to: [email], subject, html }),
+      });
       const data = await r.json().catch(() => ({}));
       res.json({
         ok: r.ok,
@@ -5178,7 +5193,7 @@ function verifiedKojieEmail(req: Request, res: Response): string | null {
 // JWT required — identity verified server-side; spoofable email params ignored.
 router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
-  const batchId = crypto.randomUUID();
+  const batchId = req.query.batchId as string | undefined;
   try {
     const queryText = batchId
       ? `SELECT w.* FROM wup_node_states w
@@ -5188,7 +5203,24 @@ router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Respons
       : `SELECT * FROM wup_node_states ORDER BY last_check_at DESC`;
     const queryParams = batchId ? [batchId] : [];
     const { rows } = await pool.query(queryText, queryParams);
-  type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
+    // Return rows in snake_case — consumers (FleetDeployTab) expect node_id, ack_status, etc.
+    res.json({ ok: true, nodes: rows });
+  } catch {
+    res.json({ ok: true, nodes: [] });
+  }
+});
+
+// ── GET /api/kojie/deploy-assignments ─────────────────────────────────────────
+// Read all persisted deploy assignments. JWT required — identity verified server-side.
+router.get("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
+  try {
+    const { rows } = await pool.query(
+      `SELECT node_id, domain, tier, placement_json, updated_at
+       FROM pi_deployment_assignments
+       ORDER BY updated_at DESC`
+    );
+    type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
     const assignments = (rows as AssignRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
       placement: r.placement_json ?? {}, updatedAt: r.updated_at,
@@ -5254,7 +5286,9 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
   // Find the most recently published WUP release — fail hard if none exists.
   let release: { id: string; version: string; bundle_hash: string };
   try {
-    const { rows } = await pool.query(query, params);
+    const { rows } = await pool.query(
+      `SELECT id, version, bundle_hash FROM wup_releases ORDER BY created_at DESC LIMIT 1`
+    );
     if (!rows.length) {
       res.status(503).json({
         ok: false,
@@ -5322,15 +5356,16 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   if (!verifiedKojieEmail(req, res)) return;
   const { batchId } = req.params;
   try {
-    const { rows } = await pool.query<{ node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null }>(
-      `SELECT n.node_id, n.domain, n.tier, w.release_id, w.status, w.ack_status
+    const { rows } = await pool.query(
+      `SELECT n.node_id, n.domain, n.tier, n.release_id, n.status, w.ack_status
        FROM pi_bulk_deploy_nodes n
        LEFT JOIN wup_node_states w ON w.node_id = n.node_id
        WHERE n.batch_id = $1
        ORDER BY n.node_id`,
-      [batchId],
+      [batchId]
     );
-    const batchNodes = rows.map(r => ({
+    type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
+    const batchNodes = (rows as BatchRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
       releaseId: r.release_id, status: r.status, ackStatus: r.ack_status,
     }));
@@ -5343,7 +5378,11 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
 // ── GET /api/kojie/pentest/nodes — Clerk-protected list of registered pentest nodes ──
 router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query(query, params);
+    const { rows } = await pool.query(
+      `SELECT node_id, ip_address, agent_version, arcs_score, last_seen
+       FROM pentest_nodes
+       ORDER BY last_seen DESC NULLS LAST`
+    );
     res.json({ ok: true, nodes: rows });
   } catch {
     res.json({ ok: true, nodes: [] });
@@ -5586,6 +5625,10 @@ router.get("/kojie/pi/recertify/history", requireAuth, async (req: Request, res:
       : `SELECT * FROM pi_recert_receipts ORDER BY created_at DESC LIMIT $1`;
     const params = nodeId ? [nodeId, limit] : [limit];
     const { rows } = await pool.query(query, params);
+
+    type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
+
+    type NodeRow = { node_id: string; wl_id: string | null; current_version: string | null; target_version: string | null; last_release_id: string | null; ack_status: string | null; last_check_at: string | null };
     res.json({ ok: true, receipts: rows });
   } catch {
     // Table may not exist yet — return empty

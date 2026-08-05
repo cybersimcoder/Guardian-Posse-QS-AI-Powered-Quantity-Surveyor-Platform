@@ -239,6 +239,7 @@ fi
 
 INLINE_CONFIGURED=false
 INLINE_OS=""
+NFQUEUE_KERNEL_SUPPORTED=false
 
 if [[ "${NUCLEUS_INLINE}" == "true" ]]; then
   echo "[3b] Configuring inline (two-interface) network routing..."
@@ -280,11 +281,41 @@ PF
     sudo pfctl -a "${ANCHOR_NAME}" -f "${ANCHOR_FILE}" 2>/dev/null || true
     sudo pfctl -e 2>/dev/null || true
     echo "  ✓ pfctl anchor loaded: ${ANCHOR_NAME}"
+    NFQUEUE_KERNEL_SUPPORTED=true   # macOS uses pfctl/divert — NFQUEUE not required
     INLINE_CONFIGURED=true
 
   else
     INLINE_OS="linux"
     echo "  [Linux] Using iptables + /proc/sys/net/ipv4/ip_forward..."
+
+    # 0. Verify NFQUEUE kernel module support before touching iptables.
+    #    On kernels without CONFIG_NETFILTER_NETLINK_QUEUE the iptables -I
+    #    command will fail or be silently ignored, leaving strict mode without
+    #    its DROP safety net.
+    if modprobe --dry-run nfnetlink_queue 2>/dev/null; then
+      NFQUEUE_KERNEL_SUPPORTED=true
+    elif grep -qsE 'CONFIG_NETFILTER_NETLINK_QUEUE=[ym]' \
+           "/boot/config-$(uname -r)" 2>/dev/null || \
+         zgrep -qsE 'CONFIG_NETFILTER_NETLINK_QUEUE=[ym]' \
+           "/proc/config.gz" 2>/dev/null; then
+      NFQUEUE_KERNEL_SUPPORTED=true
+    else
+      NFQUEUE_KERNEL_SUPPORTED=false
+    fi
+
+    if [[ "${NUCLEUS_INLINE_STRICT}" == "true" ]] && \
+       [[ "${NFQUEUE_KERNEL_SUPPORTED}" == "false" ]]; then
+      echo "" >&2
+      echo "ERROR: NUCLEUS_INLINE_STRICT=true but this kernel has no NFQUEUE support." >&2
+      echo "       The nfnetlink_queue module could not be found and" >&2
+      echo "       CONFIG_NETFILTER_NETLINK_QUEUE is not set." >&2
+      echo "       Without NFQUEUE the compliance DROP safety net cannot be installed;" >&2
+      echo "       a miscabled Pi could silently pass unencoded traffic." >&2
+      echo "       Fix: use a kernel built with CONFIG_NETFILTER_NETLINK_QUEUE, or" >&2
+      echo "            set NUCLEUS_INLINE_STRICT=false for bypass mode." >&2
+      echo "" >&2
+      exit 1
+    fi
 
     # 1. Enable IP forwarding (runtime + persist across reboots via sysctl.d)
     echo 1 | sudo tee /proc/sys/net/ipv4/ip_forward > /dev/null
@@ -473,6 +504,7 @@ const nkscv = {
   os_path: '${INLINE_OS}',
   ip_forward_enabled: true,
   forward_rules_added: true,
+  nfqueue_kernel_supported: ${NFQUEUE_KERNEL_SUPPORTED},
   nfqueue_intercept_added: true,
   codebookHash: '${CODEBOOK_HASH}',
   issuedAt: '${ISSUED_AT}',
