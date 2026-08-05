@@ -104,10 +104,106 @@ async function ensureTables() {
       updated_at  TIMESTAMPTZ DEFAULT NOW() NOT NULL,
       UNIQUE (node_id, event_type)
     );
+
+    CREATE TABLE IF NOT EXISTS log_agg_maintenance_windows (
+      id               SERIAL PRIMARY KEY,
+      node_id          TEXT NOT NULL UNIQUE,
+      maintenance_until TIMESTAMPTZ NOT NULL,
+      note             TEXT NOT NULL DEFAULT '',
+      crta_hash        TEXT,
+      opened_by        TEXT NOT NULL DEFAULT 'operator',
+      created_at       TIMESTAMPTZ DEFAULT NOW() NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS log_agg_mw_node_id_idx ON log_agg_maintenance_windows (node_id);
+    CREATE INDEX IF NOT EXISTS log_agg_mw_until_idx   ON log_agg_maintenance_windows (maintenance_until);
   `);
-  console.log("[log-agg] DB tables ready (FAM-LAG GP-#1854–#1883)");
+  console.log("[log-agg] DB tables ready (FAM-LAG GP-#1854–#1883 + maintenance windows)");
   tablesReady = true;
 }
+
+// ── Maintenance window helper ─────────────────────────────────────────────────
+// Returns true if the node has an active (non-expired) maintenance window.
+async function isNodeInMaintenance(nodeId: string): Promise<boolean> {
+  const { rows } = await pool.query<{ maintenance_until: string }>(
+    `SELECT maintenance_until FROM log_agg_maintenance_windows
+     WHERE node_id = $1 AND maintenance_until > NOW() LIMIT 1`,
+    [nodeId]);
+  return rows.length > 0;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MAINTENANCE WINDOWS — Hot-swap planned-maintenance marker
+// GP-#1884 · LGMW-CR — Maintenance Window Gate
+//
+// GET    /api/log-agg/maintenance          — list all active windows
+// POST   /api/log-agg/maintenance/:nodeId  — open/extend a window
+// DELETE /api/log-agg/maintenance/:nodeId  — close a window early
+// ─────────────────────────────────────────────────────────────────────────────
+
+router.get("/api/log-agg/maintenance", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { rows } = await pool.query(
+      `SELECT id, node_id, maintenance_until, note, opened_by, created_at,
+              maintenance_until > NOW() AS is_active
+       FROM log_agg_maintenance_windows
+       ORDER BY maintenance_until DESC`);
+    res.json({ ok: true, windows: rows });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+router.post("/api/log-agg/maintenance/:nodeId", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const nodeId = String(Array.isArray(req.params.nodeId) ? req.params.nodeId[0] : req.params.nodeId);
+    const { durationMin = 60, note = "", openedBy = "operator" } = req.body as {
+      durationMin?: number; note?: string; openedBy?: string;
+    };
+    if (!nodeId?.trim()) { res.status(400).json({ ok: false, error: "nodeId is required" }); return; }
+    const dur = Math.max(1, Math.min(durationMin, 1440)); // cap at 24 h
+    const until = new Date(Date.now() + dur * 60_000).toISOString();
+    const ts = new Date().toISOString();
+    const hash = crtaHash("LGMW", nodeId, until, ts);
+
+    await pool.query(
+      `INSERT INTO log_agg_maintenance_windows (node_id, maintenance_until, note, opened_by, crta_hash)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (node_id) DO UPDATE
+         SET maintenance_until = EXCLUDED.maintenance_until,
+             note              = EXCLUDED.note,
+             opened_by         = EXCLUDED.opened_by,
+             crta_hash         = EXCLUDED.crta_hash,
+             created_at        = NOW()`,
+      [nodeId, until, note, openedBy, hash]);
+
+    res.status(201).json({
+      ok: true, nodeId, maintenanceUntil: until, durationMin: dur,
+      receipt: { type: "LGMW-CR", gp: "GP-#1884", nodeId, maintenanceUntil: until, hash, ts },
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+router.delete("/api/log-agg/maintenance/:nodeId", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const nodeId = String(Array.isArray(req.params.nodeId) ? req.params.nodeId[0] : req.params.nodeId);
+    const { rowCount } = await pool.query(
+      `DELETE FROM log_agg_maintenance_windows WHERE node_id = $1`, [nodeId]);
+    if (!rowCount) { res.status(404).json({ ok: false, error: "No maintenance window found for this node" }); return; }
+    const ts = new Date().toISOString();
+    res.json({
+      ok: true, nodeId, closed: true,
+      receipt: { type: "LGMW-CR", gp: "GP-#1884", action: "close", nodeId, ts,
+                 hash: crtaHash("LGMW-CLOSE", nodeId, ts) },
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
 
 // ── CRTA hash helper (GP-#1855 LGES-CR) ──────────────────────────────────────
 function crtaHash(...parts: string[]): string {
@@ -252,6 +348,18 @@ router.post("/api/log-agg/ingest", async (req: Request, res: Response) => {
       prevMap[nid] = r.rows[0]?.crta_hash ?? "GENESIS";
     }
 
+    // LGMW-CR: pre-load maintenance status for all nodes in this batch
+    const maintenanceCache: Record<string, boolean> = {};
+    for (const nid of nodeIds) {
+      maintenanceCache[nid] = await isNodeInMaintenance(nid);
+    }
+
+    // Only these two event types are suppressed during a maintenance window —
+    // exactly the ones that generate false POAM items during a planned hot-swap.
+    // All other event types (auth-failure, policy-violation, etc.) are never
+    // suppressed, even when the node is inside a maintenance window.
+    const MAINTENANCE_SENSITIVE_TYPES = new Set(["node-offline", "heartbeat-lapse"]);
+
     const batchHashes: string[] = [];
     for (const ev of events) {
       // LGBD-CR: dedup fingerprint = nodeId + eventType + message + ts
@@ -260,6 +368,26 @@ router.post("/api/log-agg/ingest", async (req: Request, res: Response) => {
         `SELECT id FROM log_agg_events WHERE crta_hash = $1 OR (node_id=$2 AND event_type=$3 AND message=$4 AND ts=$5) LIMIT 1`,
         [fingerprint, ev.nodeId, ev.eventType, ev.message, ev.ts]);
       if (existing.rows.length) { dupes.push(fingerprint); continue; }
+
+      // LGMW-CR: tag planned-maintenance events so the CMMC gap analyser can
+      // skip them.  Only node-offline / heartbeat-lapse event types are tagged;
+      // other events (e.g. genuine policy violations) are NOT suppressed even
+      // when the node is in a maintenance window.
+      //
+      // SECURITY: strip any inbound `planned_maintenance` field supplied by the
+      // client before we apply server-controlled tagging.  This prevents a
+      // caller from forcing compliance exclusion on arbitrary event types by
+      // sending `planned_maintenance: true` themselves.
+      const inMaintenance = maintenanceCache[ev.nodeId] ?? false;
+      const isMaintenanceSensitive = MAINTENANCE_SENSITIVE_TYPES.has(ev.eventType);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { planned_maintenance: _strip, ...sanitizedMetadata } =
+        ((ev.metadata ?? {}) as Record<string, unknown>);
+      const taggedMetadata: Record<string, unknown> = { ...sanitizedMetadata };
+      if (inMaintenance && isMaintenanceSensitive) {
+        taggedMetadata.planned_maintenance = true;
+        taggedMetadata.maintenance_note = "Event occurred during a declared maintenance window";
+      }
 
       const prevCrta = prevMap[ev.nodeId] ?? "GENESIS";
       const hash = crtaHash("LGES", ev.nodeId, ev.eventType, ev.message, ev.ts, prevCrta);
@@ -270,7 +398,7 @@ router.post("/api/log-agg/ingest", async (req: Request, res: Response) => {
         `INSERT INTO log_agg_events (node_id, source, event_type, severity, effect, message, metadata, batch_id, crta_hash, prev_crta_hash, ts)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
         [ev.nodeId, ev.source ?? "manual", ev.eventType, ev.severity ?? "info",
-         ev.effect ?? [], ev.message, JSON.stringify(ev.metadata ?? {}),
+         ev.effect ?? [], ev.message, JSON.stringify(taggedMetadata),
          batchId, hash, prevCrta, ev.ts]);
       inserted.push(hash);
     }
@@ -542,9 +670,29 @@ router.get("/api/log-agg/compliance", async (req: Request, res: Response) => {
     if (nodeId) { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
     const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
 
-    const { rows } = await pool.query<{ event_type: string; cnt: string }>(
-      `SELECT event_type, COUNT(*)::text AS cnt FROM log_agg_events ${where} GROUP BY event_type ORDER BY cnt::int DESC`,
-      params);
+    // LGMW-CR: For compliance mapping, exclude events that were tagged as
+    // planned_maintenance so they don't create false POAM gap entries.
+    // We also collect the excluded count separately for transparency.
+    // Use safe string comparison instead of ::boolean cast to avoid errors on
+    // malformed or non-boolean metadata values (e.g. metadata->>'planned_maintenance'
+    // set to an unexpected string would cause ::boolean to throw a 500).
+    const maintenanceWhere = clauses.length
+      ? `WHERE ${clauses.join(" AND ")} AND metadata->>'planned_maintenance' IS DISTINCT FROM 'true'`
+      : `WHERE metadata->>'planned_maintenance' IS DISTINCT FROM 'true'`;
+    const maintenanceExcludedWhere = clauses.length
+      ? `WHERE ${clauses.join(" AND ")} AND metadata->>'planned_maintenance' = 'true'`
+      : `WHERE metadata->>'planned_maintenance' = 'true'`;
+
+    const [{ rows }, { rows: maintRows }] = await Promise.all([
+      pool.query<{ event_type: string; cnt: string }>(
+        `SELECT event_type, COUNT(*)::text AS cnt FROM log_agg_events ${maintenanceWhere} GROUP BY event_type ORDER BY cnt::int DESC`,
+        params),
+      pool.query<{ event_type: string; cnt: string; node_ids: string }>(
+        `SELECT event_type, COUNT(*)::text AS cnt, STRING_AGG(DISTINCT node_id, ', ') AS node_ids
+         FROM log_agg_events ${maintenanceExcludedWhere}
+         GROUP BY event_type ORDER BY cnt::int DESC`,
+        params),
+    ]);
 
     // LGCM-CR: map each event type to compliance citations
     type CmpRow = { event_type: string; cnt: string };
@@ -562,15 +710,23 @@ router.get("/api/log-agg/compliance", async (req: Request, res: Response) => {
       }
     }
 
+    type MaintRow = { event_type: string; cnt: string; node_ids: string };
+    const maintenanceExcluded = (maintRows as MaintRow[]).map((r: MaintRow) => ({
+      eventType: r.event_type,
+      count: parseInt(r.cnt, 10),
+      nodeIds: r.node_ids,
+    }));
+
     const ts = new Date().toISOString();
     const receipt = {
       type: "LGCM-CR", gp: "GP-#1872",
       domain: domain ?? "all", eventTypes: rows.length, totalEvents: (rows as CmpRow[]).reduce((a: number, r: CmpRow) => a + parseInt(r.cnt, 10), 0),
+      maintenanceExcludedCount: maintenanceExcluded.reduce((a, r) => a + r.count, 0),
       ts, hash: crtaHash("LGCM", domain ?? "all", String(rows.length), ts),
-      inventions: ["LGCM-CR GP-#1872", "LGNE-CR GP-#1873", "LGNR-CR GP-#1874", "LGCL-CR GP-#1875", "LGFR-CR GP-#1876", "LGOT-CR GP-#1877"],
+      inventions: ["LGCM-CR GP-#1872", "LGNE-CR GP-#1873", "LGNR-CR GP-#1874", "LGCL-CR GP-#1875", "LGFR-CR GP-#1876", "LGOT-CR GP-#1877", "LGMW-CR GP-#1884"],
     };
 
-    res.json({ ok: true, mappings, regulationSummary: regSummary, receipt });
+    res.json({ ok: true, mappings, regulationSummary: regSummary, maintenanceExcluded, receipt });
   } catch (e) {
     res.status(500).json({ ok: false, error: (e as Error).message });
   }

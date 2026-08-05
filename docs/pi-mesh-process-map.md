@@ -217,7 +217,7 @@ Pi nodes communicate peer-to-peer (FAM-MNT / FAM-PCT telemetry mesh). During the
 - **MINT Pi, CMMC Pi, PCM-SIGNAL Pi** — unaffected; they operate independently and report through the relay
 - **PostQuantum encrypted channels** — temporarily fall back to standard relay transport until the new PQ-Pi is up and keys are initialized (PQEP-CR lock policy controls this behavior)
 - **Hub** — logs the gap; the ARCS heartbeat warning fires after the 5-minute lapse window (this is expected and correct behavior for a hot-swap)
-- **Compliance posture** — the CMMC-Pi will flag the node-offline event as an audit entry; mark it as a planned maintenance window in the hub to prevent a false POAM item
+- **Compliance posture** — the CMMC-Pi will flag the node-offline event as an audit entry; mark it as a planned maintenance window in the hub (Log Aggregation → Maintenance tab, LGMW-CR GP-#1884) to prevent a false POAM item. While the window is active, `node-offline` and `heartbeat-lapse` events are tagged `planned_maintenance: true` in the audit log and are excluded from the CMMC gap analysis — they appear in a separate "Maintenance-Excluded" section for full auditability. Once the replacement Pi is online, close the window from the Maintenance tab.
 
 ---
 
