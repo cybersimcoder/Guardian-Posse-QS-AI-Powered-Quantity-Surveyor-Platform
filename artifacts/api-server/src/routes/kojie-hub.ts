@@ -5187,8 +5187,7 @@ router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Respons
          ORDER BY w.last_check_at DESC`
       : `SELECT * FROM wup_node_states ORDER BY last_check_at DESC`;
     const queryParams = batchId ? [batchId] : [];
-    const { rows } = await pool.query(query, params);
-    const { rows } = await pool.query(query, params);
+    const { rows } = await pool.query(queryText, queryParams);
   type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
     const assignments = (rows as AssignRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5322,9 +5321,16 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
 router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
   const { batchId } = req.params;
-    const { rows } = await pool.query(query, params);
-  type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
-    const batchNodes = (rows as BatchRow[]).map(r => ({
+  try {
+    const { rows } = await pool.query<{ node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null }>(
+      `SELECT n.node_id, n.domain, n.tier, w.release_id, w.status, w.ack_status
+       FROM pi_bulk_deploy_nodes n
+       LEFT JOIN wup_node_states w ON w.node_id = n.node_id
+       WHERE n.batch_id = $1
+       ORDER BY n.node_id`,
+      [batchId],
+    );
+    const batchNodes = rows.map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
       releaseId: r.release_id, status: r.status, ackStatus: r.ack_status,
     }));
