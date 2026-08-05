@@ -35,7 +35,7 @@ const PROJECT_NAV = [
   { key: 'interrelations', label: 'Interrelations', icon: Network, suffix: '/interrelations' },
   { key: 'simulation', label: 'Simulation', icon: Dices, suffix: '/simulation' },
   { key: 'forward-plan', label: 'Forward Plan', icon: CalendarClock, suffix: '/forward-plan' },
-  { key: 'ai-governor', label: 'AI Governor', icon: ShieldCheck, suffix: '/ai-governor', badge: 'AI' },
+  { key: 'ai-governor', label: 'AI Governer', icon: ShieldCheck, suffix: '/ai-governor', badge: 'AI' },
   { key: 'export', label: 'Export Center', icon: FileOutput, suffix: '/export' },
 ];
 

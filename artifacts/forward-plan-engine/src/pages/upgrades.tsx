@@ -928,10 +928,10 @@ export default function Upgrades() {
           </a>
         </section>
 
-        {/* ── AI Governor Model Installer ──────────────────────────────── */}
+        {/* ── AI Governer Model Installer ──────────────────────────────── */}
         <section>
           <div className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
-            AI Governor · Offline Governance Intelligence
+            AI Governer · Offline Governance Intelligence
           </div>
           <div className="relative overflow-hidden rounded-xl border border-primary/25 bg-card">
             <div className="fpe-sweep pointer-events-none absolute inset-0 opacity-40" />
@@ -952,12 +952,12 @@ export default function Upgrades() {
                   <BarChart3 className="h-6 w-6 text-primary" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-bold text-foreground">AI Governor for Pi Nodes</h3>
+                  <h3 className="text-lg font-bold text-foreground">AI Governer for Pi Nodes</h3>
                   <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground leading-relaxed">
-                    Each SovereignPi node can run the AI Governor locally via Ollama — analyzing schedule performance,
+                    Each SovereignPi node can run the AI Governer locally via Ollama — analyzing schedule performance,
                     PERT estimate integrity, EVM compliance, and forward plan risk without sending data to the cloud.
                     Governance briefs are generated on-device, sealed with a CRTA receipt, and surfaced in the
-                    Forward Plan Engine's AI Governor tab.
+                    Forward Plan Engine's AI Governer tab.
                   </p>
                 </div>
               </div>
@@ -1029,7 +1029,7 @@ export default function Upgrades() {
                 <a href="/projects/1/ai-governor">
                   <Button className="gap-2 font-mono text-xs">
                     <BarChart3 className="h-3.5 w-3.5" />
-                    Open AI Governor
+                    Open AI Governer
                   </Button>
                 </a>
                 <p className="text-[11px] text-muted-foreground">

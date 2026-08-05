@@ -223,7 +223,7 @@ export default function AiGovernor() {
   return (
     <div className="flex flex-col gap-0">
       <PageHeader
-        title="AI Governor"
+        title="AI Governer"
         eyebrow={project?.name ?? `Project #${projectId}`}
         description="Governance Intelligence · DOE-STD-7101 · ANSI/EIA-748 · NRC IP 88100"
         actions={
@@ -321,7 +321,7 @@ export default function AiGovernor() {
               <div className="absolute inset-0 rounded-full border border-primary/30 animate-ping" />
               <Brain className="h-7 w-7 text-primary animate-pulse" />
             </div>
-            <div className="font-mono text-sm text-muted-foreground">AI Governor analyzing project…</div>
+            <div className="font-mono text-sm text-muted-foreground">AI Governer analyzing project…</div>
             <div className="flex gap-2 text-[10px] font-mono text-muted-foreground/60">
               {['Parsing EVM metrics', 'Scanning PERT estimates', 'Checking critical path', 'Writing governance brief', 'Sealing CRTA receipt'].map((s, i) => (
                 <span key={s} className="animate-pulse" style={{ animationDelay: `${i * 0.3}s` }}>→ {s}</span>
