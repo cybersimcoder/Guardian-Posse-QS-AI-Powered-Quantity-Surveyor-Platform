@@ -3795,7 +3795,20 @@ async function signalTelemetry() {
   await post("/api/pi-telemetry/heartbeat", { nodeId:NODE_ID, type:"PCMS-CR", receipt });
   console.log(\`[PCMS] \${ts} seq:\${seq} freq:\${freqMHz.toFixed(2)}MHz pwr:\${powerDbm.toFixed(0)}dBm crta:\${crtaHash.slice(0,12)}…\`);
 }
+// Announce to demo-live hub so dashboard auto-starts on boot
+async function announce() {
+  try {
+    await fetch(\`\${GP_BASE}/api-server/api/demo-live/pi-announce\`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nodeId: NODE_ID, nodeLabel: \`PCM-SIGNAL-\${NODE_ID}\`, domain: "pcm-signal" }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch { /* hub unreachable — silently skip, will retry */ }
+}
 console.log(\`[PCMS] PCM-SIGNAL-Pi · \${NODE_ID} · Hub: \${GP_BASE}\`);
+announce();                              // announce immediately on boot
+setInterval(announce, 30_000);          // re-announce every 30 s so hub stays current
 signalTelemetry(); setInterval(signalTelemetry, 10_000);
 AGENT
 NODE_BIN="\$(command -v node)"

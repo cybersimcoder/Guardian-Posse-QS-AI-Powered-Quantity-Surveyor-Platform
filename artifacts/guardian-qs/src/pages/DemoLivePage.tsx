@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity, Cpu, Wifi, Shield, DollarSign,
   Play, Square, RotateCcw, Maximize2, Minimize2,
-  ChevronRight, Settings, X,
+  ChevronRight, Settings, X, Radio,
 } from "lucide-react";
 import { getApiBase } from "../lib/api";
 
@@ -26,6 +26,16 @@ interface Receipt {
   bytesOut:number;
   ratio:   number;
   seq:     number;
+}
+
+interface PiNode {
+  nodeId:        string;
+  nodeLabel:     string;
+  domain:        string;
+  ip:            string;
+  firstSeen:     string;
+  lastSeen:      string;
+  announceCount: number;
 }
 
 interface TelemetrySnap {
@@ -50,6 +60,7 @@ interface TelemetrySnap {
     nodeId:       string;
     mode:         string;
   };
+  piNodes?: PiNode[];
 }
 
 // ── Formatters ────────────────────────────────────────────────────────────────
@@ -319,6 +330,8 @@ export default function DemoLivePage() {
   const [costPerGb, setCostPerGb]     = useState(0.09);
   const [mode, setMode]               = useState<"simulation" | "live">("simulation");
   const [nodeLabel, setNodeLabel]     = useState("SovereignPi-Node-01");
+  const [piNodes, setPiNodes]         = useState<PiNode[]>([]);
+  const [piFlash, setPiFlash]         = useState<string | null>(null);
 
   // ── SSE connection ─────────────────────────────────────────────────────────
   useEffect(() => {
@@ -328,8 +341,18 @@ export default function DemoLivePage() {
     es.onerror   = () => setConnected(false);
     es.onmessage = (e) => {
       try {
-        const data = JSON.parse(e.data) as TelemetrySnap & { type?: string };
+        const data = JSON.parse(e.data) as TelemetrySnap & { type?: string; piNodes?: PiNode[]; nodeLabel?: string; isNew?: boolean; autoStarted?: boolean };
         if (data.type === "control") return;
+        if (data.type === "pi-connected") {
+          if (data.piNodes) setPiNodes(data.piNodes);
+          if (data.isNew) {
+            setPiFlash(data.nodeLabel ?? "Pi");
+            setTimeout(() => setPiFlash(null), 4000);
+          }
+          if (data.autoStarted) setMode("live");
+          return;
+        }
+        if (data.piNodes) setPiNodes(data.piNodes);
         setSnap(data);
       } catch { /* ignore */ }
     };
@@ -487,10 +510,56 @@ export default function DemoLivePage() {
             </div>
           </div>
 
+          {/* Pi Discovery Panel */}
+          <div className="border-t border-slate-800 pt-4 flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Discovered Nodes</p>
+              <AnimatePresence>
+                {piFlash && (
+                  <motion.span
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="text-[9px] font-bold text-emerald-400 bg-emerald-900/40 px-1.5 py-0.5 rounded"
+                  >
+                    JOINED
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {piNodes.length === 0 ? (
+              <div className="flex items-center gap-2 py-2">
+                <motion.div
+                  className="w-1.5 h-1.5 rounded-full bg-slate-600"
+                  animate={{ opacity: [1, 0.3, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                />
+                <span className="text-[10px] text-slate-600 italic">Waiting for Pi…</span>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                {piNodes.map(n => (
+                  <div key={n.nodeId} className="flex items-center gap-2">
+                    <motion.div
+                      className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"
+                      animate={{ opacity: [1, 0.5, 1] }}
+                      transition={{ duration: 1.8, repeat: Infinity }}
+                    />
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-mono text-emerald-300 truncate">{n.nodeLabel}</p>
+                      <p className="text-[9px] text-slate-600 font-mono">{n.ip} · #{n.announceCount}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <div className="mt-auto border-t border-slate-800 pt-4">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 mb-2">Ingest URL (Pi)</p>
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 mb-2">Announce URL (Pi)</p>
             <code className="text-[9px] text-slate-500 font-mono break-all leading-relaxed">
-              POST {BASE}/api/demo-live/ingest
+              POST {BASE}/api/demo-live/pi-announce
             </code>
           </div>
         </div>

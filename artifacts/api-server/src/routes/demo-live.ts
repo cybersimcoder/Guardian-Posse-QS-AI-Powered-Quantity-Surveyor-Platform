@@ -42,6 +42,16 @@ interface Receipt {
   seq:       number;
 }
 
+interface PiNode {
+  nodeId:        string;
+  nodeLabel:     string;
+  domain:        string;
+  ip:            string;
+  firstSeen:     string;
+  lastSeen:      string;
+  announceCount: number;
+}
+
 interface DemoState {
   running:       boolean;
   startedAt:     number | null;
@@ -81,6 +91,19 @@ let state: DemoState = {
   deltaOut:     0,
   config:       { ...DEFAULT_CONFIG },
 };
+
+// ── Pi node registry ──────────────────────────────────────────────────────────
+// Tracks every Pi that has called /demo-live/pi-announce.
+// Nodes not seen in 5 minutes are considered offline.
+
+const piNodes = new Map<string, PiNode>();
+
+const PI_STALE_MS = 5 * 60 * 1000; // 5 minutes
+
+function activePiNodes(): PiNode[] {
+  const cutoff = Date.now() - PI_STALE_MS;
+  return Array.from(piNodes.values()).filter(n => new Date(n.lastSeen).getTime() > cutoff);
+}
 
 // ── SSE clients ───────────────────────────────────────────────────────────────
 
@@ -182,6 +205,7 @@ function broadcastTick() {
       nodeId:       state.config.nodeId,
       mode:         state.config.mode,
     },
+    piNodes: activePiNodes(),
   };
 
   broadcast(snap);
@@ -262,6 +286,8 @@ router.delete("/demo-live/reset", (_req: Request, res: Response) => {
   cmmcRecSeq          = 0;
   lastEvidencePacket  = 0;
   broadcastCmmc({ type: "reset" });
+  // Clear Pi registry
+  piNodes.clear();
   res.json({ ok: true });
 });
 
@@ -288,6 +314,7 @@ router.get("/demo-live/stats", (_req: Request, res: Response) => {
     },
     recentReceipts: state.receipts.slice(0, 8),
     config: state.config,
+    piNodes: activePiNodes(),
   });
 });
 
@@ -326,6 +353,65 @@ router.post("/demo-live/ingest", (req: Request, res: Response) => {
   res.json({ ok: true, receipt: r });
 });
 
+// POST /api/demo-live/pi-announce  — Pi calls this on boot; hub auto-starts session
+router.post("/demo-live/pi-announce", (req: Request, res: Response) => {
+  const { nodeId, nodeLabel, domain } = req.body as {
+    nodeId: string; nodeLabel?: string; domain?: string;
+  };
+  if (!nodeId) { res.status(400).json({ error: "nodeId required" }); return; }
+
+  const ip = ((req.headers["x-forwarded-for"] as string) || req.socket.remoteAddress || "unknown")
+    .split(",")[0].trim();
+  const ts      = new Date().toISOString();
+  const isNew   = !piNodes.has(nodeId);
+  const existing = piNodes.get(nodeId);
+
+  const node: PiNode = {
+    nodeId,
+    nodeLabel:     nodeLabel || existing?.nodeLabel || nodeId,
+    domain:        domain    || existing?.domain    || "general",
+    ip,
+    firstSeen:     existing?.firstSeen || ts,
+    lastSeen:      ts,
+    announceCount: (existing?.announceCount || 0) + 1,
+  };
+  piNodes.set(nodeId, node);
+
+  // Auto-start the demo session when the first Pi announces
+  let autoStarted = false;
+  if (!state.running) {
+    state.config.nodeId    = nodeId;
+    state.config.nodeLabel = node.nodeLabel;
+    state.config.mode      = "live";
+    if (!state.startedAt) state.startedAt = Date.now();
+    state.running = true;
+    startTimers();
+    if (cmmcEvidence.length === 0) {
+      generateEnrollmentEvidence(state.config.nodeId, state.config.nodeLabel);
+    }
+    autoStarted = true;
+  }
+
+  broadcast({
+    type:        "pi-connected",
+    nodeId,
+    nodeLabel:   node.nodeLabel,
+    domain:      node.domain,
+    ip,
+    isNew,
+    autoStarted,
+    ts,
+    piNodes:     activePiNodes(),
+  });
+
+  res.json({ ok: true, autoStarted, isNew, announceCount: node.announceCount });
+});
+
+// GET /api/demo-live/pi-nodes  — list of recently-seen Pi nodes
+router.get("/demo-live/pi-nodes", (_req: Request, res: Response) => {
+  res.json({ nodes: activePiNodes(), count: piNodes.size });
+});
+
 // GET /api/demo-live/stream  — SSE
 router.get("/demo-live/stream", (req: Request, res: Response) => {
   res.setHeader("Content-Type",  "text/event-stream");
@@ -359,6 +445,7 @@ router.get("/demo-live/stream", (req: Request, res: Response) => {
     },
     recentReceipts: state.receipts.slice(0, 8),
     config: state.config,
+    piNodes: activePiNodes(),
   })}\n\n`);
 
   // Keep-alive ping every 20 s
