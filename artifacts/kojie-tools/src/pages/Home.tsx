@@ -1013,55 +1013,7 @@ export default function Home() {
                 </p>
               </a>
 
-              {/* Nucleus — Guardian Posse patent & governance metrics platform */}
-              <a
-                href="/guardianposse-grid/"
-                className="group rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/10 to-transparent p-5 hover:border-cyan-500/60 hover:bg-cyan-500/15 transition-all"
-              >
-                <div className="flex items-start gap-3 mb-3">
-                  <div className="p-2.5 rounded-xl bg-cyan-500/15 text-cyan-300 shrink-0">
-                    <Radio className="w-5 h-5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400/80 mb-0.5">Nucleus Metrics</div>
-                    <h3 className="text-base font-bold text-cyan-200 group-hover:text-cyan-100 transition-colors">
-                      Guardian Posse — Nucleus
-                    </h3>
-                  </div>
-                  <span className="text-cyan-300 text-sm shrink-0">→</span>
-                </div>
-                <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                  900+ patent-pending inventions. PCM^RTOS governance metrics, VeriGate chain receipts, and the full Guardian Posse innovation portfolio — live in browser.
-                </p>
-                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
-                  PCM^RTOS · VERIGATE · 504 INVENTIONS · AI GOVERNANCE
-                </p>
-              </a>
 
-              {/* VPS³ SDK — internal spec page */}
-              <a
-                href="/nucleus-deployment-sdk"
-                className="group rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-transparent p-5 hover:border-emerald-500/60 hover:bg-emerald-500/15 transition-all"
-              >
-                <div className="flex items-start gap-3 mb-3">
-                  <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 shrink-0">
-                    <Network className="w-5 h-5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-400/80 mb-0.5">VPS (IN) · Engine · Spec</div>
-                    <h3 className="text-base font-bold text-emerald-300 group-hover:text-emerald-200 transition-colors">
-                      Nucleus Codec Deployment SDK
-                    </h3>
-                  </div>
-                  <span className="text-emerald-400 text-sm shrink-0">→</span>
-                </div>
-                <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                  VPS² / VPS³ cross-platform governance architecture. PCM^rtos sealing documents across three independent platforms. The formal deployment specification.
-                </p>
-                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
-                  VPS(IN) → VPS(PT) → VPS(CO) · PCM^RTOS · NUCLEUS CODEC · AI GOVERNANCE
-                </p>
-              </a>
             </div>
 
             {/* ── Featured partner employer — Brown Federal Services. Live,
