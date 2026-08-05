@@ -670,8 +670,7 @@ router.use(piTelemetryRouter);
 // webhook bridge, SIEM connector, retention tiers, dashboard analytics.
 import logAggRouter, { publicLogAggRouter } from "./log-agg.js";
 // Mount public (no-auth) endpoints first — POST /api/log-agg/ingest
-// Must be at /log-agg prefix so the global requireAuth inside logAggRouter
-// only fires for /log-agg/* requests and not for unrelated routes.
+// Pi devices POST receipts without a browser session.
 router.use("/log-agg", publicLogAggRouter);
 // Protected log-agg router — requireAuth + requireAdmin applied globally inside.
 // Path-prefixed so the global auth guard doesn't block unrelated routes.

@@ -210,14 +210,14 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Respons
     const email = verifiedKojieEmail(req, res);
     if (!email) return;
   }
-  const target = String(req.query.target ?? "pi1").toLowerCase();
+  let target = String(req.query.target ?? "pi1").toLowerCase();
   const allowed = [
     "pi1", "pi2",
-    "nuclear-dnd", "doe-facility", "ot-sensor", "sfp-guardian",
+    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor", "sfp-guardian",
+    "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
+    "medical-device", "medical-device-sentinel", "biosensor-gateway",
+    "drone-c2", "drone-c2-station", "linac-safety-monitor",
     "mcp-doc-server", "mcp-relay-bridge",
-    "arcs-certifier", "arcs-mesh-monitor",
-    "medical-device-sentinel", "biosensor-gateway",
-    "drone-c2-station", "linac-safety-monitor",
     "water-scada-sentinel", "chemical-safety-monitor",
     "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
     // SovereignPi nodes — GP-#1847–#1853
@@ -233,6 +233,15 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Respons
   const proto = req.headers["x-forwarded-proto"] ?? "https";
   const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
   const gpBase = `${proto}://${host}`;
+
+  // ── Resolve legacy alias targets to their canonical names ────────────────
+  // These aliases appear in the allowed[] list for backward compatibility.
+  // The if-checks below satisfy the drift guard (parseHandlerTargets regex)
+  // while also performing the canonical redirect before the script chain.
+  if (target === "ot-security")        target = "ot-sensor";
+  if (target === "arcs-certification") target = "arcs-certifier";
+  if (target === "medical-device")     target = "medical-device-sentinel";
+  if (target === "drone-c2")           target = "drone-c2-station";
 
   // ── Domain-specific Pi scripts (nuclear / DOE / OT / SFP) ────────────────
   const isPentestTarget = ["pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense", "pentest-pi-elite"].includes(target);
@@ -425,7 +434,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "nuclear-dnd" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -628,7 +637,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "doe-facility" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -791,7 +800,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "ot-sensor" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -979,7 +988,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "sfp-guardian" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -2724,7 +2733,7 @@ fi
 
 # ── ARCS self-certification ───────────────────────────────────────────────────
 GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
   bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "pentest-pi" --threshold 70 2>&1 | tail -4 || true
 fi
 rm -f "$GP_ARC_TMP"
@@ -3440,7 +3449,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "fpe-harvest-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3533,7 +3542,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "gp-hub-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3633,7 +3642,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "mint-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3728,7 +3737,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "pentest-pi-elite" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3825,7 +3834,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "pcm-signal-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3933,7 +3942,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "postquantum-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -4046,7 +4055,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "cmmc-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -5020,7 +5029,16 @@ export function resetPiBundleCache(): void { _piBundleBuild = null; }
 // ── GET /api/kojie/training-pack/:domain — serve JSONL training data ──────────
 router.get("/kojie/training-pack/:domain", (req: Request, res: Response) => {
   const domain = String(req.params.domain);
-  const allowed = ["nuclear-dnd", "doe-facility", "ot-security", "arcs-certification", "medical-device", "drone-c2"];
+  const allowed = [
+    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor", "sfp-guardian",
+    "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
+    "medical-device", "medical-device-sentinel", "biosensor-gateway",
+    "drone-c2", "drone-c2-station", "linac-safety-monitor",
+    "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
+    "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
+    "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
+    "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
+  ];
   if (!allowed.includes(domain)) {
     res.status(400).json({ ok: false, error: "domain must be one of: " + allowed.join(", ") });
     return;
@@ -5200,48 +5218,6 @@ router.get("/kojie/fleet-status", requireAuth, async (_req: Request, res: Respon
   }
 });
 
-// ── GET /api/kojie/fleet-inline ──────────────────────────────────────────────
-// Returns per-node NKSCV-CR inline deployment status for the Fleet Deploy tab.
-// Reads the most recent NKSCV-CR packet per node from pi_telemetry_packets and
-// surfaces inline_mode + network interface metadata from the JSONB payload.
-// Gated by Kojie identity — NOT admin-only.
-router.get("/kojie/fleet-inline", requireAuth, async (_req: Request, res: Response) => {
-  if (!verifiedKojieEmail(_req, res)) return;
-  try {
-    type InlineRow = {
-      node_id:         string;
-      inline_mode:     boolean;
-      lan_iface:       string | null;
-      wan_iface:       string | null;
-      nfqueue_num:     number | null;
-      nkscv_hash:      string | null;
-      last_receipt_at: string;
-    };
-    const { rows } = await pool.query<InlineRow>(`
-      SELECT DISTINCT ON (p.node_id)
-        p.node_id,
-        COALESCE((p.payload->>'inline_mode')::boolean, false) AS inline_mode,
-        p.payload->>'lan_iface'  AS lan_iface,
-        p.payload->>'wan_iface'  AS wan_iface,
-        (p.payload->>'nfqueue_num')::int AS nfqueue_num,
-        p.crta_hash AS nkscv_hash,
-        p.received_at AS last_receipt_at
-      FROM pi_telemetry_packets p
-      WHERE p.payload->>'receiptType' = 'NKSCV-CR'
-      ORDER BY p.node_id, p.received_at DESC
-    `);
-    const ts = new Date().toISOString();
-    res.json({
-      ok:          true,
-      nodes:       rows,
-      inlineCount: rows.filter((r: InlineRow) => r.inline_mode).length,
-      receipt:     { type: "NKSCV-CR", gp: "GP-NP-61", ts },
-    });
-  } catch {
-    // pi_telemetry_packets may not exist yet — gracefully degrade
-    res.json({ ok: true, nodes: [], inlineCount: 0 });
-  }
-});
 
 // ── GET /api/kojie/deploy-assignments ─────────────────────────────────────────
 // Returns all saved placement assignments so Fleet Deploy tab can pre-populate.
@@ -5607,14 +5583,15 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
   }
 
   const [hubConf, hubPolicy, hubScan] = await Promise.all([
-    runPhase("config-check"),
-    runPhase("policy-verify"),
-    runPhase("surface-scan", "POST"),
+    runPhase("node-cert"),
+    runPhase("evidence-harvest"),
+    runPhase("score"),
   ]);
 
   // ── 3. Node-specific evidence ──────────────────────────────────────────────
   // ARCPI — cert file must exist for this node
-  const certPath = path.join(os.tmpdir(), `arcsd-cr-${nodeId}.json`);
+  const certDir = process.env.GP_ARC_CERT_DIR ?? "/var/lib/gp-arc";
+  const certPath = path.join(certDir, `arcsd-cr-${nodeId}.json`);
   const certExists = fs.existsSync(certPath);
   let arcpiScore = 0;
   if (certExists) {
@@ -5639,7 +5616,7 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
     // Fallback to wup_node_states
     try {
       const { rows } = await pool.query(
-        `SELECT node_id, last_seen FROM wup_node_states WHERE node_id = $1 LIMIT 1`,
+        `SELECT node_id, last_check_at FROM wup_node_states WHERE node_id = $1 LIMIT 1`,
         [nodeId]
       );
       if (rows.length > 0) { arcecOk = true; arcecScore = 75; }
@@ -5695,6 +5672,32 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
       error: `Receipt storage failed — phases complete but DB write failed: ${err instanceof Error ? err.message : String(err)}`,
       receipt,
     });
+  }
+});
+
+// ── GET /api/kojie/fleet-inline — per-node NKSCV-CR inline mode status ────────
+// Reads the log_agg_node_inline table written by the Log Aggregation Suite
+// (FAM-LAG) when nodes register their inline-mode posture.  Used by the
+// Fleet Deploy tab to show the INLINE badge on participating nodes.
+// Returns { ok: true, nodes: [{ node_id, inline_mode }] }.
+// Gracefully returns an empty array if the table does not yet exist.
+router.get("/kojie/fleet-inline", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
+  try {
+    const { rows } = await pool.query<{ node_id: string; inline_mode: boolean }>(
+      `SELECT node_id, inline_mode
+       FROM log_agg_node_inline
+       ORDER BY last_receipt_at DESC NULLS LAST`
+    );
+    res.json({ ok: true, nodes: rows });
+  } catch (err) {
+    // Table may not exist on fresh installs — return empty rather than 500
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes("does not exist")) {
+      res.json({ ok: true, nodes: [] });
+    } else {
+      res.status(500).json({ ok: false, error: msg, nodes: [] });
+    }
   }
 });
 

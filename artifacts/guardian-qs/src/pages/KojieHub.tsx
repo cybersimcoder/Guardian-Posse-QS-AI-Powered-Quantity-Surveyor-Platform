@@ -83,11 +83,13 @@ function GenerateInstallLinkButton({
   target,
   filename,
   curlPrefix = "",
+  curlSuffix = "",
   className = "",
 }: {
   target: string;
   filename: string;
   curlPrefix?: string;
+  curlSuffix?: string;
   className?: string;
 }) {
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
@@ -95,7 +97,7 @@ function GenerateInstallLinkButton({
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const cmd = signedUrl ? `curl -fsSL "${signedUrl}" | ${curlPrefix}bash` : null;
+  const cmd = signedUrl ? `curl -fsSL "${signedUrl}" | ${curlPrefix}bash${curlSuffix}` : null;
 
   async function generate() {
     setGenerating(true);
@@ -773,9 +775,8 @@ export default function KojieHub() {
     ...(ptSkipTools  ? ["--skip-tools"]                   : []),
     ptTier !== "enterprise" ? [`--pi-tier=${ptTier}`]     : [],
   ].flat();
-  // Flags are shown in the UI reference table; install command uses GenerateInstallLinkButton.
-  const _ptFlagStr = ptFlags.length ? ` -s -- ${ptFlags.join(" ")}` : "";
-  void _ptFlagStr;
+  // Appended to the generated curl | bash command so user-selected toggles are honoured.
+  const ptFlagSuffix = ptFlags.length ? ` -s -- ${ptFlags.join(" ")}` : "";
 
   const sendTestNotification = async () => {
     setNotifyState("sending");
@@ -2098,6 +2099,7 @@ export default function KojieHub() {
                 target={ptPlatform}
                 filename={`gp-${ptPlatform}-install.sh`}
                 curlPrefix="sudo "
+                curlSuffix={ptFlagSuffix}
               />
 
               {/* Flags legend */}
