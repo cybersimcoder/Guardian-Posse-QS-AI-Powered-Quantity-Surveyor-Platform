@@ -47,6 +47,7 @@ const navigation = [
   { name: "Projects",              href: "/projects",              icon: FolderOpen },
   { name: "GP Platform Sync",      href: "/platform-alignment",    icon: Globe },
   { name: "Pi Node Status",        href: "/pi-node-status",         icon: Cpu },
+  { name: "SovereignPi Fleet",     href: "/sovereign-pi",           icon: Cpu },
 ];
 
 const externalLinks = [

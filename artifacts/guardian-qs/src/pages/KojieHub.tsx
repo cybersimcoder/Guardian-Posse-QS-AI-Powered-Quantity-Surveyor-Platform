@@ -18,10 +18,10 @@ import {
   BookOpen, Atom, Thermometer, Droplets, Gauge, ShieldAlert,
   Monitor, Laptop, HardDrive, Server as ServerIcon,
   Heart, Plane, BrainCircuit, Search, X as XIcon, ScanLine,
-  Target, Usb, Play, Settings,
+  Target, Usb, Play, Settings, Hash, Clock,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import FleetDeployTab from "@/components/FleetDeployTab";
 
 const KOJIE_EMAILS = new Set([
@@ -54,6 +54,109 @@ function CopyButton({ text }: { text: string }) {
     <button onClick={copy} className="p-1.5 rounded hover:bg-white/10 transition-colors text-slate-400 hover:text-slate-200">
       {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
     </button>
+  );
+}
+
+// ── Authenticated install-script helpers ───────────────────────────────────────
+// The /api/kojie/pi/script endpoint requires auth. These helpers generate a
+// 30-minute signed URL (via the signed-url endpoint) so curl commands and
+// download links work on a headless Pi without a browser session.
+
+async function fetchSignedInstallUrl(target: string): Promise<string> {
+  const headers = apiHeaders();
+  if (!headers["Authorization"]) {
+    throw new Error("Not signed in — open the Kojie portal and sign in first");
+  }
+  const r = await fetch(
+    `${API}/api/kojie/pi/script/signed-url?target=${encodeURIComponent(target)}`,
+    { headers },
+  );
+  if (!r.ok) {
+    const d = await r.json().catch(() => null) as { error?: string } | null;
+    throw new Error(d?.error ?? "Failed to generate install token");
+  }
+  const d = await r.json() as { scriptUrl: string };
+  return d.scriptUrl;
+}
+
+function GenerateInstallLinkButton({
+  target,
+  filename,
+  curlPrefix = "",
+  className = "",
+}: {
+  target: string;
+  filename: string;
+  curlPrefix?: string;
+  className?: string;
+}) {
+  const [signedUrl, setSignedUrl] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const cmd = signedUrl ? `curl -fsSL "${signedUrl}" | ${curlPrefix}bash` : null;
+
+  async function generate() {
+    setGenerating(true);
+    setErr(null);
+    try {
+      const url = await fetchSignedInstallUrl(target);
+      setSignedUrl(url);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Error");
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  if (!signedUrl) {
+    return (
+      <div className={`flex flex-col gap-2 ${className}`}>
+        <button
+          onClick={generate}
+          disabled={generating}
+          className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-amber-700 hover:bg-amber-600 disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+        >
+          <Key className="w-3.5 h-3.5" />
+          {generating ? "Generating…" : "Generate Install Command"}
+        </button>
+        {err && <p className="text-xs text-rose-400">{err}</p>}
+        <p className="text-[10px] text-slate-600 text-center">Generates a 30-min signed link — runs on your Pi without a Kojie session</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`flex flex-col gap-2 ${className}`}>
+      {/* Signed curl command */}
+      <div className="rounded-lg bg-slate-900/80 border border-emerald-800/50 p-3">
+        <div className="text-[10px] text-emerald-600 mb-1.5 font-mono uppercase tracking-wide flex items-center gap-1.5">
+          <Key className="w-2.5 h-2.5" />Signed · expires in 30 min
+        </div>
+        <div className="flex items-center gap-2">
+          <code className="text-xs text-emerald-300 font-mono flex-1 break-all">{cmd}</code>
+          <button
+            onClick={() => { navigator.clipboard.writeText(cmd!).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); }}
+            className="p-1.5 rounded hover:bg-white/10 transition-colors text-slate-400 hover:text-slate-200"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+          </button>
+        </div>
+      </div>
+      {/* Signed download link */}
+      <a
+        href={signedUrl}
+        download={filename}
+        className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-semibold transition-colors"
+      >
+        <Download className="w-3.5 h-3.5" />
+        Download Script
+      </a>
+      <button onClick={generate} className="text-[10px] text-slate-600 hover:text-slate-400 transition-colors">
+        Regenerate link
+      </button>
+    </div>
   );
 }
 
@@ -229,9 +332,7 @@ const PI_META: Record<"pi1" | "pi2", { subtitle: string; badge: string; curlPref
 };
 
 function PiCard({ target, label }: { target: "pi1" | "pi2"; label: string }) {
-  const scriptUrl = `${API}/api/kojie/pi/script?target=${target}`;
   const meta = PI_META[target];
-  const curlCmd = `curl -fsSL "${scriptUrl}" | ${meta.curlPrefix} bash`;
 
   return (
     <div className="rounded-xl border border-amber-800/50 bg-amber-950/10 p-5 flex flex-col gap-4">
@@ -245,15 +346,6 @@ function PiCard({ target, label }: { target: "pi1" | "pi2"; label: string }) {
             <span className="px-1.5 py-0.5 rounded text-xs font-mono bg-amber-900/50 text-amber-300 border border-amber-700/40">{meta.badge}</span>
           </div>
           <div className="text-slate-500 text-xs mt-0.5 truncate">{meta.subtitle}</div>
-        </div>
-      </div>
-
-      {/* curl one-liner */}
-      <div className="rounded-lg bg-slate-900/80 border border-slate-700/50 p-3">
-        <div className="text-xs text-slate-500 mb-1.5 font-mono uppercase tracking-wide">Run on your Pi (as root)</div>
-        <div className="flex items-center gap-2">
-          <code className="text-xs text-emerald-300 font-mono flex-1 break-all">{curlCmd}</code>
-          <CopyButton text={curlCmd} />
         </div>
       </div>
 
@@ -274,15 +366,11 @@ function PiCard({ target, label }: { target: "pi1" | "pi2"; label: string }) {
         </div>
       )}
 
-      {/* Direct download */}
-      <a
-        href={scriptUrl}
-        download={`gp-${target}-install.sh`}
-        className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg ${meta.color} text-white text-sm font-semibold transition-colors`}
-      >
-        <Download className="w-4 h-4" />
-        Download Install Script
-      </a>
+      <GenerateInstallLinkButton
+        target={target}
+        filename={`gp-${target}-install.sh`}
+        curlPrefix={meta.curlPrefix ? `${meta.curlPrefix} ` : ""}
+      />
 
       <div className="text-xs text-slate-500 text-center">{meta.footer}</div>
     </div>
@@ -298,6 +386,7 @@ type DomainTarget =
   | "drone-c2-station" | "linac-safety-monitor"
   | "mcp-doc-server" | "mcp-relay-bridge"
   | "water-scada-sentinel" | "chemical-safety-monitor"
+  // SovereignPi Hardware Series — GP-#1847–#1853
   | "fpe-harvest-pi" | "gp-hub-pi" | "mint-pi" | "pentest-pi-elite"
   | "pcm-signal-pi" | "postquantum-pi" | "cmmc-pi";
 
@@ -317,9 +406,7 @@ interface DeployCardProps {
 }
 
 function DeployCard({ target, label, description, family, gpRange, useCase, regulations, trainingPack, color, icon: Icon, arcsCert, arcsScore }: DeployCardProps) {
-  const scriptUrl = `${API}/api/kojie/pi/script?target=${target}`;
-  const curlCmd   = `curl -fsSL "${scriptUrl}" | bash`;
-  const packUrl   = trainingPack ? `${API}/api/kojie/training-pack/${trainingPack}` : null;
+  const packUrl = trainingPack ? `${API}/api/kojie/training-pack/${trainingPack}` : null;
 
   const palette: Record<string, { border: string; bg: string; icon: string; badge: string; btn: string }> = {
     red:    { border: "border-red-800/50",    bg: "bg-red-950/10",    icon: "bg-red-950/60 border-red-700/50 text-red-400",    badge: "bg-red-950/40 text-red-300 border-red-700/40",    btn: "bg-red-700 hover:bg-red-600" },
@@ -368,25 +455,14 @@ function DeployCard({ target, label, description, family, gpRange, useCase, regu
         <ArcsBadge cert={arcsCert ?? null} score={arcsScore ?? null} />
       )}
 
-      {/* Install command */}
-      <div className="rounded-lg bg-slate-900/80 border border-slate-700/50 p-3">
-        <div className="text-xs text-slate-500 mb-1.5 font-mono uppercase tracking-wide">Run on your Pi</div>
-        <div className="flex items-center gap-2">
-          <code className="text-xs text-emerald-300 font-mono flex-1 break-all">{curlCmd}</code>
-          <CopyButton text={curlCmd} />
-        </div>
-      </div>
+      <GenerateInstallLinkButton
+        target={target}
+        filename={`gp-${target}-install.sh`}
+        className="mt-1"
+      />
 
       {/* Buttons */}
       <div className="flex gap-2">
-        <a
-          href={scriptUrl}
-          download={`gp-${target}-install.sh`}
-          className={`flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg ${p.btn} text-white text-xs font-semibold transition-colors`}
-        >
-          <Download className="w-3.5 h-3.5" />
-          Install Script
-        </a>
         {packUrl && (
           <a
             href={packUrl}
@@ -499,8 +575,18 @@ const SECTIONS_META = [
 
 type SectionMeta = typeof SECTIONS_META[number];
 
-// ── Main ───────────────────────────────────────────────────────────────────────
-
+type FleetNode = {
+  receiptType: string;
+  label: string;
+  gpRef: string;
+  nodeId: string | null;
+  crtaHash: string | null;
+  lastSeen: string | null;
+  ipAddress: string | null;
+  stale: boolean;
+  neverSeen: boolean;
+  ageMs?: number;
+};
 export default function KojieHub() {
   const { userEmail } = useAuth();
   const { isLoaded, isSignedIn } = useAuth();
@@ -553,8 +639,6 @@ export default function KojieHub() {
   const [ptWithMsf, setPtWithMsf] = useState(false);
   const [ptSkipTools, setPtSkipTools] = useState(false);
   const [ptTier, setPtTier] = useState<"home" | "enterprise" | "ot" | "nuclear">("enterprise");
-  const [ptCopied, setPtCopied] = useState(false);
-
   // ── ARCS re-certification state ─────────────────────────────────────────────
   type RecertReceipt = {
     id?: number;
@@ -689,16 +773,9 @@ export default function KojieHub() {
     ...(ptSkipTools  ? ["--skip-tools"]                   : []),
     ptTier !== "enterprise" ? [`--pi-tier=${ptTier}`]     : [],
   ].flat();
-  const ptFlagStr = ptFlags.length ? ` -s -- ${ptFlags.join(" ")}` : "";
-  const ptCommand = `curl -fsSL "${API}/api/kojie/pi/script?target=${ptPlatform}" | sudo bash${ptFlagStr}`;
-  const ptDownloadUrl = `${API}/api/kojie/pi/script?target=${ptPlatform}${ptFlags.length ? `&flags=${encodeURIComponent(ptFlags.join(" "))}` : ""}`;
-
-  const copyPtCommand = () => {
-    navigator.clipboard.writeText(ptCommand).then(() => {
-      setPtCopied(true);
-      setTimeout(() => setPtCopied(false), 2500);
-    });
-  };
+  // Flags are shown in the UI reference table; install command uses GenerateInstallLinkButton.
+  const _ptFlagStr = ptFlags.length ? ` -s -- ${ptFlags.join(" ")}` : "";
+  void _ptFlagStr;
 
   const sendTestNotification = async () => {
     setNotifyState("sending");
@@ -1062,6 +1139,9 @@ export default function KojieHub() {
                 arcsScore={arcsScore}
               />
             </div>
+
+            {/* ── Live fleet attestation panel ─────────────────────────── */}
+            <SovereignPiFleetPanel />
           </div>
 
           {/* ── General Fleet ─────────────────────────────────────────────── */}
@@ -1705,13 +1785,16 @@ export default function KojieHub() {
               <span className="text-slate-200 font-bold text-sm">One-Command Installer — Mac Mini M4</span>
               <span className="ml-auto text-xs text-slate-500 font-mono">requires Homebrew</span>
             </div>
-            {/* Installer one-liner */}
+            {/* Installer — signed link (auth required) */}
             <div className="rounded-lg bg-slate-950/80 border border-blue-700/30 p-3">
-              <p className="text-slate-600 text-[10px] font-mono mb-1.5"># Install WiFi defense daemon (installs tools + launchd service + CRTA receipts)</p>
-              <code className="text-xs font-mono text-blue-300 select-all break-all">
-                curl -fsSL "$&#123;API_BASE&#125;/api/kojie/pi/script?target=mac-wifi-defense" | bash
-              </code>
-              <p className="text-slate-600 text-[10px] mt-2">Where <span className="text-slate-400">API_BASE</span> is your Guardian Posse hub URL (e.g. <span className="text-slate-400">https://your-hub.replit.app/api-server</span>)</p>
+              <p className="text-slate-600 text-[10px] font-mono mb-2">
+                # Use the <span className="text-blue-300 font-bold">Generate Install Command</span> button below or in the Pi Deploy section.
+                Install scripts embed API keys — a 30-min signed link is required.
+              </p>
+              <GenerateInstallLinkButton
+                target="mac-wifi-defense"
+                filename="gp-mac-wifi-defense-install.sh"
+              />
             </div>
             {/* Manual fallback */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -2010,40 +2093,12 @@ export default function KojieHub() {
                 </div>
               </div>
 
-              {/* Generated command */}
-              <div>
-                <div className="text-slate-400 text-[10px] font-semibold uppercase tracking-wider mb-1.5">Generated Command</div>
-                <div className="rounded-lg bg-slate-950/80 border border-rose-900/40 p-3 relative group">
-                  <code className="text-[11px] font-mono text-rose-200 break-all leading-relaxed select-all">
-                    {ptCommand}
-                  </code>
-                  <button
-                    onClick={copyPtCommand}
-                    className="absolute top-2 right-2 p-1 rounded bg-slate-800/80 border border-slate-700/60 hover:bg-slate-700/80 transition-colors opacity-0 group-hover:opacity-100"
-                    title="Copy command"
-                  >
-                    {ptCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Action buttons */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={copyPtCommand}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-semibold transition-colors"
-                >
-                  {ptCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  {ptCopied ? "Copied!" : "Copy Command"}
-                </button>
-                <a
-                  href={`${API}/api/kojie/pi/script?target=${ptPlatform}`}
-                  download={`gp-${ptPlatform}-install.sh`}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-rose-700/50 bg-rose-950/20 hover:bg-rose-900/20 text-rose-300 text-xs font-semibold transition-colors"
-                >
-                  <Download className="w-3.5 h-3.5" /> Download .sh
-                </a>
-              </div>
+              {/* Signed install link (30-min token) */}
+              <GenerateInstallLinkButton
+                target={ptPlatform}
+                filename={`gp-${ptPlatform}-install.sh`}
+                curlPrefix="sudo "
+              />
 
               {/* Flags legend */}
               <div className="rounded-lg bg-slate-950/40 border border-slate-800 p-3 space-y-1.5">
@@ -2247,30 +2302,20 @@ export default function KojieHub() {
                 Continuous AP scan + rogue detection + PCAP + VGPT-CR findings on M4 Mac Mini.
                 Runs as a launchd agent. Editable known-routers allowlist at <code className="text-slate-400">~/.gp/wifi-defense/known-routers.json</code>.
               </p>
-              <div className="rounded-lg bg-slate-950/80 border border-blue-900/40 p-3">
-                <code className="text-[11px] font-mono text-blue-200 break-all select-all">
-                  {`curl -fsSL "${API}/api/kojie/pi/script?target=mac-wifi-defense" | bash`}
-                </code>
-              </div>
-              <div className="flex gap-2">
-                <a
-                  href={`${API}/api/kojie/pi/script?target=mac-wifi-defense`}
-                  download="gp-mac-wifi-defense-install.sh"
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-900/40 border border-blue-700/40 hover:bg-blue-800/40 text-blue-300 text-xs font-semibold transition-colors"
-                >
-                  <Download className="w-3.5 h-3.5" /> Download .sh
-                </a>
-                <a
-                  href="/kojie-tools/pentest-pi"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-700/50 bg-slate-900/40 hover:border-blue-700/40 text-slate-400 hover:text-blue-300 text-xs font-semibold transition-colors"
-                >
-                  <Terminal className="w-3.5 h-3.5" />
-                  Automation tab → WiFi Defense
-                  <ExternalLink className="w-3 h-3 opacity-60" />
-                </a>
-              </div>
+              <GenerateInstallLinkButton
+                target="mac-wifi-defense"
+                filename="gp-mac-wifi-defense-install.sh"
+              />
+              <a
+                href="/kojie-tools/pentest-pi"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-700/50 bg-slate-900/40 hover:border-blue-700/40 text-slate-400 hover:text-blue-300 text-xs font-semibold transition-colors"
+              >
+                <Terminal className="w-3.5 h-3.5" />
+                Automation tab → WiFi Defense
+                <ExternalLink className="w-3 h-3 opacity-60" />
+              </a>
               <div className="rounded-lg border border-blue-900/30 bg-blue-950/10 p-2.5">
                 <div className="text-blue-400 text-[10px] font-semibold mb-1.5">What it does</div>
                 {[
@@ -2840,6 +2885,129 @@ export default function KojieHub() {
         </section>
         </>)}
 
+      </div>
+    </div>
+  );
+}
+
+type FleetResponse = {
+  ok: boolean;
+  fleet: FleetNode[];
+  summary: { total: number; live: number; stale: number; unseen: number };
+  generatedAt: string;
+};
+
+function formatAgeShort(ms: number): string {
+  if (ms < 60_000) return `${Math.round(ms / 1000)}s ago`;
+  if (ms < 3_600_000) return `${Math.round(ms / 60_000)}m ago`;
+  return `${Math.round(ms / 3_600_000)}h ago`;
+}
+
+function SovereignPiFleetPanel() {
+  const [fleet, setFleet] = useState<FleetResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setErr(null);
+    try {
+      const res = await fetch(`${API}/api/pi-telemetry/sovereignpi-fleet`, {
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setFleet(await res.json() as FleetResponse);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "fetch failed");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+    const t = setInterval(() => void load(), 30_000);
+    return () => clearInterval(t);
+  }, [load]);
+
+  return (
+    <div className="rounded-xl border border-amber-800/40 bg-amber-950/10 p-5 flex flex-col gap-4">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <Activity className="w-4 h-4 text-amber-400" />
+        <span className="text-amber-300 font-bold text-sm uppercase tracking-wide">Live Fleet Attestation</span>
+        {fleet && (
+          <div className="flex items-center gap-2 ml-auto">
+            <span className="text-xs font-mono text-emerald-400">{fleet.summary.live} live</span>
+            {fleet.summary.stale > 0 && <span className="text-xs font-mono text-amber-400">{fleet.summary.stale} stale</span>}
+            {fleet.summary.unseen > 0 && <span className="text-xs font-mono text-slate-500">{fleet.summary.unseen} unseen</span>}
+          </div>
+        )}
+        <button onClick={() => void load()} disabled={loading} className="p-1.5 rounded hover:bg-white/10 transition-colors disabled:opacity-50">
+          <RefreshCw className={`w-3.5 h-3.5 text-slate-400 ${loading ? "animate-spin" : ""}`} />
+        </button>
+      </div>
+
+      {err && (
+        <div className="text-xs text-rose-400 font-mono bg-rose-950/30 border border-rose-800/40 rounded-lg px-3 py-2 flex items-center gap-2">
+          <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+          {err}
+        </div>
+      )}
+
+      {loading && !fleet ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <div key={i} className="h-14 rounded-lg bg-slate-800/30 animate-pulse" />
+          ))}
+        </div>
+      ) : fleet ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {fleet.fleet.map(node => {
+            const status = node.neverSeen ? "unseen" : node.stale ? "stale" : "live";
+            const dotCls = status === "live" ? "bg-emerald-400 animate-pulse" : status === "stale" ? "bg-amber-400" : "bg-slate-600";
+            const borderCls = status === "live" ? "border-emerald-800/40 bg-emerald-950/15" : status === "stale" ? "border-amber-700/40 bg-amber-950/15" : "border-slate-700/30 bg-slate-900/20";
+            const labelCls = status === "live" ? "text-emerald-300" : status === "stale" ? "text-amber-300" : "text-slate-500";
+            return (
+              <div key={node.receiptType} className={`rounded-lg border ${borderCls} px-3 py-2 flex flex-col gap-1`}>
+                <div className="flex items-center gap-2">
+                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotCls}`} />
+                  <span className={`text-xs font-semibold ${labelCls}`}>{node.label}</span>
+                  <span className="ml-auto text-[10px] font-mono text-slate-500 px-1.5 py-0.5 rounded bg-slate-800/50 border border-slate-700/30">{node.receiptType}</span>
+                </div>
+                <div className="flex items-center gap-3 text-[10px] font-mono text-slate-500 pl-4">
+                  {node.nodeId ? (
+                    <span className="truncate">{node.nodeId}</span>
+                  ) : (
+                    <span className="italic">no heartbeat yet</span>
+                  )}
+                  {node.ageMs !== undefined && (
+                    <span className="flex items-center gap-1 ml-auto flex-shrink-0">
+                      <Clock className="w-2.5 h-2.5" />
+                      {formatAgeShort(node.ageMs)}
+                    </span>
+                  )}
+                </div>
+                {node.crtaHash && (
+                  <div className="flex items-center gap-1.5 pl-4 text-[9px] font-mono text-slate-600">
+                    <Hash className="w-2.5 h-2.5 flex-shrink-0" />
+                    <span className="truncate">{node.crtaHash.slice(0, 20)}…</span>
+                  </div>
+                )}
+                {node.stale && !node.neverSeen && (
+                  <div className="flex items-center gap-1 pl-4 text-[10px] text-amber-500">
+                    <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0" />
+                    No heartbeat &gt;5 min
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+
+      <div className="text-[10px] font-mono text-slate-600">
+        Auto-refreshes every 30 s · Stale threshold: 5 min · Full view in Guardian CRM → SovereignPi Fleet
       </div>
     </div>
   );

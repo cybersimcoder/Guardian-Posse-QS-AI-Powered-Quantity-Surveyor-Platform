@@ -91,7 +91,7 @@ SOURCE_TARGETS=()
 while IFS= read -r name; do
   [[ -n "$name" ]] && SOURCE_TARGETS+=("$name")
 done < <(awk '
-  /SovereignPi Hardware Series/ { in_section=1; next }
+  /── SovereignPi Hardware Series/ { in_section=1; next }
   in_section && /const meshPort/ { exit }
   in_section && /} else if \(target === "/ {
     s = $0
@@ -139,6 +139,14 @@ fi
 
 SOURCE="$(cat "$TS_SOURCE")"
 
+# Per-marker block-level counters: incremented for each SovereignPi target
+# whose extracted block contains that marker.  Used by the global count guard
+# below so the check is scoped to exactly the TARGETS blocks — not the full
+# file (which would count domain-Pi markers too and skew the threshold).
+_M1_BLOCK_COUNT=0
+_M2_BLOCK_COUNT=0
+_M3_BLOCK_COUNT=0
+
 # For each target, extract the text of its block and check the three markers.
 # Extraction strategy: from the line `target === "<name>"` to the next
 # `} else if (target` or end-of-file, whichever comes first.
@@ -163,6 +171,7 @@ for target in "${TARGETS[@]}"; do
   # Use here-string (not printf|grep) to avoid SIGPIPE false-negatives under pipefail.
   if grep -qF -- "$M1" <<< "$BLOCK"; then
     pass "$target: M1 'Hub unreachable' present"
+    _M1_BLOCK_COUNT=$((_M1_BLOCK_COUNT+1))
   else
     fail "$target: M1 'Hub unreachable' MISSING"
   fi
@@ -170,6 +179,7 @@ for target in "${TARGETS[@]}"; do
   # M2: ARCS certification skipped
   if grep -qF -- "$M2" <<< "$BLOCK"; then
     pass "$target: M2 'ARCS certification skipped' present"
+    _M2_BLOCK_COUNT=$((_M2_BLOCK_COUNT+1))
   else
     fail "$target: M2 'ARCS certification skipped' MISSING"
   fi
@@ -177,24 +187,30 @@ for target in "${TARGETS[@]}"; do
   # M3: --skip-arcs set
   if grep -qF -- "$M3" <<< "$BLOCK"; then
     pass "$target: M3 '--skip-arcs set' present"
+    _M3_BLOCK_COUNT=$((_M3_BLOCK_COUNT+1))
   else
     fail "$target: M3 '--skip-arcs set' MISSING"
   fi
 done
 
 # ── Global count guard ────────────────────────────────────────────────────────
-# Each marker must appear at least once per source-derived target.  The
-# threshold is computed dynamically so that adding a new SovereignPi target
-# automatically raises the bar without requiring a manual edit here.
-NUM_TARGETS="${#SOURCE_TARGETS[@]}"
-printf '\n--- Global occurrence counts (threshold: %d, one per target) ---\n' "$NUM_TARGETS"
+# Verify every TARGETS entry had each marker in its own extracted block.
+# We use the per-block counters accumulated above rather than grep-ing the
+# whole source file; that approach is immune to markers appearing in
+# domain-Pi or other non-SovereignPi sections (which would inflate the count
+# without satisfying the per-target requirement).
+NUM_TARGETS="${#TARGETS[@]}"
+printf '\n--- Global block-coverage counts (threshold: %d, one per target) ---\n' "$NUM_TARGETS"
 
-for marker in "$M1" "$M2" "$M3"; do
-  COUNT="$(grep -cF -- "$marker" "$TS_SOURCE" || true)"
-  if [ "$COUNT" -ge "$NUM_TARGETS" ]; then
-    pass "Global: '$marker' appears ${COUNT}x (≥${NUM_TARGETS} required)"
+for marker_pair in "M1:$M1:$_M1_BLOCK_COUNT" "M2:$M2:$_M2_BLOCK_COUNT" "M3:$M3:$_M3_BLOCK_COUNT"; do
+  _label="${marker_pair%%:*}"
+  _rest="${marker_pair#*:}"
+  _marker="${_rest%%:*}"
+  _count="${_rest##*:}"
+  if [ "$_count" -ge "$NUM_TARGETS" ]; then
+    pass "Global ${_label}: '${_marker}' present in ${_count}/${NUM_TARGETS} target blocks"
   else
-    fail "Global: '$marker' appears only ${COUNT}x in source (need ≥${NUM_TARGETS}, one per SovereignPi target)"
+    fail "Global ${_label}: '${_marker}' found in only ${_count}/${NUM_TARGETS} target blocks (need all ${NUM_TARGETS})"
   fi
 done
 

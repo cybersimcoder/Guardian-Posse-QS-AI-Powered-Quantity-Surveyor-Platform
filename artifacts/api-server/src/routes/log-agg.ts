@@ -343,10 +343,27 @@ async function callLogAI(systemPrompt: string, userPrompt: string): Promise<stri
 // ─────────────────────────────────────────────────────────────────────────────
 // GP-#1854 · LGSR-CR + GP-#1855 · LGES-CR + GP-#1856 · LGBD-CR
 // GP-#1857 · LGMR-CR + GP-#1858 · LGSB-CR
-// POST /api/log-agg/ingest  ← PUBLIC: Pi devices POST without a browser session
-// Accepts a batch of log events; deduplicates by fingerprint; attaches CRTA chain
+// POST /api/log-agg/ingest  ← Pi devices POST without a browser session
+// Requires Bearer token: KOJIE_API_KEY (GP nodes) or PENTEST_API_KEY (pentest nodes)
 // ─────────────────────────────────────────────────────────────────────────────
+
+// Machine-auth gate for Pi ingest: no Clerk session, but still requires a key.
+function requireIngestKey(req: Request, res: Response): boolean {
+  const authHeader = req.headers.authorization ?? "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  const kojieKey   = process.env.KOJIE_API_KEY?.trim()   ?? "";
+  const pentestKey = process.env.PENTEST_API_KEY?.trim() ?? "";
+  const valid = (kojieKey   && token === kojieKey)
+             || (pentestKey && token === pentestKey);
+  if (!valid) {
+    res.status(401).json({ ok: false, error: "Ingest requires a valid Bearer token (KOJIE_API_KEY or PENTEST_API_KEY)." });
+    return false;
+  }
+  return true;
+}
+
 publicLogAggRouter.post("/api/log-agg/ingest", async (req: Request, res: Response) => {
+  if (!requireIngestKey(req, res)) return;
   try {
     await ensureTables();
 

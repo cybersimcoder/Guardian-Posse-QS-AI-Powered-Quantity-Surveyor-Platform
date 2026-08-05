@@ -34,6 +34,7 @@ import ProjectHub from "@/pages/ProjectHub";
 import ProjectDetail from "@/pages/ProjectDetail";
 import AgentCommsSlack from "@/pages/AgentCommsSlack";
 import PiNodeStatusEditor from "@/pages/PiNodeStatusEditor";
+import SovereignPiFleet from "@/pages/SovereignPiFleet";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -74,6 +75,7 @@ function Router() {
         <Route path="/projects/:id" component={ProjectDetail} />
         <Route path="/agent-comms" component={AgentCommsSlack} />
         <Route path="/pi-node-status" component={PiNodeStatusEditor} />
+        <Route path="/sovereign-pi" component={SovereignPiFleet} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

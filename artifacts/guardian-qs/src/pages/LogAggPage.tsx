@@ -4,13 +4,12 @@ import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   Search, Filter, Clock, Zap, Brain, Shield, AlertTriangle,
   Download, ChevronDown, ChevronRight, Send, RefreshCw,
-  Activity, GitBranch, FileText, Bell, BarChart3, Layers,
-  Wrench, PauseCircle, XCircle, CheckCircle2,
+  Activity, GitBranch, FileText, Bell, BarChart3, Layers, Wrench,
 } from "lucide-react";
 
 // ── FAM-LAG: Log Aggregation, Search & Sift Suite — GP-#1854–#1883 ──────────
 
-const API = () => getApiBase() + "/api-server";
+const API = () => getApiBase();
 
 const TIMEFRAME_PRESETS = [
   { label: "Last 1 h",  value: "1h",  ms: 3_600_000 },
@@ -63,19 +62,9 @@ interface LogEvent {
 
 interface ChatMessage { role: "user" | "ai"; content: string; mode?: string }
 
-interface MaintenanceWindow {
-  id: number;
-  node_id: string;
-  maintenance_until: string;
-  note: string;
-  opened_by: string;
-  created_at: string;
-  is_active: boolean;
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 export default function LogAggPage() {
-  const [tab, setTab] = useState<"search" | "ai" | "compliance" | "anomalies" | "alerts" | "stats" | "maintenance">("search");
+  const [tab, setTab] = useState<"search" | "ai" | "compliance" | "anomalies" | "alerts" | "stats">("search");
 
   // Search state (GP-#1859–#1865 LGTF/LGEF/LGPF/LGFS/LGVS/LGCX/LGSH)
   const [timePreset, setTimePreset] = useState("24h");
@@ -96,9 +85,6 @@ export default function LogAggPage() {
 
   // Alert creation state (GP-#1878 LGAL)
   const [alertForm, setAlertForm] = useState({ name: "", eventType: "", severity: "", threshold: "5", windowMin: "15", action: "log", webhookUrl: "" });
-
-  // Maintenance window state (GP-#1884 LGMW-CR)
-  const [maintForm, setMaintForm] = useState({ nodeId: "", durationMin: "60", note: "" });
 
   // Ingest demo state (GP-#1854 LGSR)
   const [ingestJson, setIngestJson] = useState(`[
@@ -169,7 +155,6 @@ export default function LogAggPage() {
         ok: boolean;
         mappings: { eventType: string; count: number; citations: { reg: string; citation: string; domain: string }[] }[];
         regulationSummary: Record<string, number>;
-        maintenanceExcluded: { eventType: string; count: number; nodeIds: string }[];
       }>;
     },
     staleTime: 60_000,
@@ -226,43 +211,6 @@ export default function LogAggPage() {
       return r.json();
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["log-agg-alerts"] }),
-  });
-
-  // ── Maintenance window queries + mutations (GP-#1884 LGMW-CR) ─────────────
-  const { data: maintData, isFetching: loadingMaint } = useQuery({
-    queryKey: ["log-agg-maintenance"],
-    queryFn: async () => {
-      const r = await fetch(`${API()}/api/log-agg/maintenance`, { headers: apiHeaders() });
-      return r.json() as Promise<{ ok: boolean; windows: MaintenanceWindow[] }>;
-    },
-    staleTime: 30_000,
-    refetchInterval: 60_000,
-  });
-
-  const openMaintMutation = useMutation({
-    mutationFn: async (body: { nodeId: string; durationMin: number; note: string }) => {
-      const r = await fetch(`${API()}/api/log-agg/maintenance/${encodeURIComponent(body.nodeId)}`, {
-        method: "POST",
-        headers: apiHeaders(),
-        body: JSON.stringify({ durationMin: body.durationMin, note: body.note }),
-      });
-      return r.json();
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["log-agg-maintenance"] });
-      setMaintForm({ nodeId: "", durationMin: "60", note: "" });
-    },
-  });
-
-  const closeMaintMutation = useMutation({
-    mutationFn: async (nodeId: string) => {
-      const r = await fetch(`${API()}/api/log-agg/maintenance/${encodeURIComponent(nodeId)}`, {
-        method: "DELETE",
-        headers: apiHeaders(),
-      });
-      return r.json();
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["log-agg-maintenance"] }),
   });
 
   // Scroll AI chat
@@ -386,19 +334,12 @@ export default function LogAggPage() {
             ["anomalies",   <Activity className="w-3.5 h-3.5" />,    "Anomalies"],
             ["alerts",      <Bell className="w-3.5 h-3.5" />,        "Alerts"],
             ["stats",       <BarChart3 className="w-3.5 h-3.5" />,   "Stats"],
-            ["maintenance", <Wrench className="w-3.5 h-3.5" />,      "Maintenance"],
-          ] as const).map(([id, icon, label]) => {
-            const activeWindows = (maintData?.windows ?? []).filter(w => w.is_active).length;
-            return (
-              <button key={id} onClick={() => setTab(id as typeof tab)}
-                className={`flex items-center gap-1.5 px-4 py-2 text-xs font-medium border-b-2 transition-colors ${tab === id ? "border-amber-500 text-amber-300" : "border-transparent text-slate-500 hover:text-slate-300"}`}>
-                {icon}{label}
-                {id === "maintenance" && activeWindows > 0 && (
-                  <span className="ml-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-teal-700/80 text-teal-200 border border-teal-600">{activeWindows}</span>
-                )}
-              </button>
-            );
-          })}
+          ] as const).map(([id, icon, label]) => (
+            <button key={id} onClick={() => setTab(id as typeof tab)}
+              className={`flex items-center gap-1.5 px-4 py-2 text-xs font-medium border-b-2 transition-colors ${tab === id ? "border-amber-500 text-amber-300" : "border-transparent text-slate-500 hover:text-slate-300"}`}>
+              {icon}{label}
+            </button>
+          ))}
         </div>
 
         {/* ── SEARCH TAB ──────────────────────────────────────────────────── */}
@@ -610,35 +551,6 @@ export default function LogAggPage() {
                 <div className="text-center py-12 text-slate-600 text-sm">No events in window. Ingest some events first.</div>
               )}
             </div>
-            {/* LGMW-CR: maintenance-excluded events (separate from gap analysis) */}
-            {(compData?.maintenanceExcluded ?? []).length > 0 && (
-              <div className="bg-teal-950/30 border border-teal-800/50 rounded-xl p-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <Wrench className="w-4 h-4 text-teal-400" />
-                  <span className="text-sm font-bold text-teal-200">Planned Maintenance — Excluded from Gap Analysis</span>
-                  <span className="text-[9px] font-mono text-teal-600 ml-1">LGMW-CR GP-#1884</span>
-                  <span className="ml-auto text-xs text-teal-400">
-                    {(compData?.maintenanceExcluded ?? []).reduce((a, e) => a + e.count, 0)} events suppressed
-                  </span>
-                </div>
-                <p className="text-xs text-teal-300/60 mb-3">
-                  These events occurred during a declared maintenance window and are not counted in the compliance
-                  regulation summary above. They are logged in full for audit purposes.
-                </p>
-                <div className="flex flex-col gap-1.5">
-                  {(compData?.maintenanceExcluded ?? []).map((m, i) => (
-                    <div key={i} className="flex items-center gap-3 text-xs">
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-teal-900/50 border border-teal-700 text-teal-300 w-24 text-center flex-shrink-0">
-                        {m.eventType}
-                      </span>
-                      <span className="text-teal-300/70">{m.count} event{m.count !== 1 ? "s" : ""}</span>
-                      {m.nodeIds && <span className="text-slate-500 font-mono text-[10px]">nodes: {m.nodeIds}</span>}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             <div className="flex gap-2">
               <a href={`${API()}/api/log-agg/export/oscal?from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso2)}&format=oscal`}
                 download className="flex items-center gap-1.5 text-xs px-4 py-2 rounded bg-emerald-800 hover:bg-emerald-700 text-white border border-emerald-700">
@@ -648,145 +560,6 @@ export default function LogAggPage() {
                 download className="flex items-center gap-1.5 text-xs px-4 py-2 rounded bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">
                 <Download className="w-3.5 h-3.5" /> Export SIEM NDJSON
               </a>
-            </div>
-          </div>
-        )}
-
-        {/* ── MAINTENANCE TAB (GP-#1884 LGMW-CR) ──────────────────────────── */}
-        {tab === "maintenance" && (
-          <div className="flex flex-col gap-4">
-            {/* Header explanation */}
-            <div className="bg-teal-950/40 border border-teal-800/60 rounded-xl p-4">
-              <div className="flex items-start gap-3">
-                <Wrench className="w-5 h-5 text-teal-400 flex-shrink-0 mt-0.5" />
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-bold text-teal-200">Planned Maintenance Windows</span>
-                    <span className="text-[9px] font-mono text-teal-500">LGMW-CR GP-#1884</span>
-                  </div>
-                  <p className="text-xs text-teal-300/70 leading-relaxed">
-                    During a Pi hot-swap, the hub logs node-offline and heartbeat-lapse events which the CMMC-Pi
-                    would otherwise flag as compliance gaps. Mark a maintenance window before unplugging the Pi —
-                    events of those types are tagged <code className="font-mono text-teal-300">planned_maintenance: true</code> and
-                    skipped by the CMMC gap analysis so no false POAM items are created.
-                    Close the window once the replacement Pi is online.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Open a maintenance window form */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <PauseCircle className="w-4 h-4 text-teal-400" />
-                <span className="text-sm font-bold text-slate-200">Mark Maintenance Window</span>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                <div>
-                  <label className="text-[10px] text-slate-500 block mb-1">Node ID</label>
-                  <input
-                    value={maintForm.nodeId}
-                    onChange={e => setMaintForm(f => ({ ...f, nodeId: e.target.value }))}
-                    placeholder="e.g. pi-node-042"
-                    className="w-full text-xs bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-teal-600"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] text-slate-500 block mb-1">Duration (minutes)</label>
-                  <input
-                    type="number" min={1} max={1440}
-                    value={maintForm.durationMin}
-                    onChange={e => setMaintForm(f => ({ ...f, durationMin: e.target.value }))}
-                    className="w-full text-xs bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-teal-600"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] text-slate-500 block mb-1">Note (optional)</label>
-                  <input
-                    value={maintForm.note}
-                    onChange={e => setMaintForm(f => ({ ...f, note: e.target.value }))}
-                    placeholder="e.g. Hot-swap PenTest-Pi → PostQuantum-Pi"
-                    className="w-full text-xs bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-teal-600"
-                  />
-                </div>
-              </div>
-              <button
-                onClick={() => openMaintMutation.mutate({ nodeId: maintForm.nodeId, durationMin: parseInt(maintForm.durationMin, 10) || 60, note: maintForm.note })}
-                disabled={openMaintMutation.isPending || !maintForm.nodeId.trim()}
-                className="flex items-center gap-2 text-xs px-4 py-1.5 rounded bg-teal-700 hover:bg-teal-600 text-white font-bold disabled:opacity-50">
-                <PauseCircle className="w-3.5 h-3.5" />
-                {openMaintMutation.isPending ? "Opening…" : "Open Maintenance Window"}
-              </button>
-              {openMaintMutation.isSuccess && (
-                <span className="ml-3 text-xs text-teal-400">
-                  ✓ Window open until {new Date((openMaintMutation.data as { maintenanceUntil: string }).maintenanceUntil).toLocaleTimeString()}
-                </span>
-              )}
-              {openMaintMutation.isError && (
-                <span className="ml-3 text-xs text-red-400">Error: {(openMaintMutation.error as Error).message}</span>
-              )}
-            </div>
-
-            {/* Active + recent windows */}
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wide">Maintenance Windows</span>
-                {loadingMaint && <span className="text-[10px] text-slate-600 animate-pulse">Loading…</span>}
-              </div>
-
-              {(maintData?.windows ?? []).length === 0 && !loadingMaint && (
-                <div className="text-center py-10 text-slate-600 text-sm">
-                  No maintenance windows on record. Mark one above before unplugging a Pi.
-                </div>
-              )}
-
-              {(maintData?.windows ?? []).map(w => (
-                <div key={w.id} className={`rounded-xl border px-4 py-3 flex items-center gap-4 ${w.is_active ? "bg-teal-950/30 border-teal-800/60" : "bg-slate-900 border-slate-800 opacity-60"}`}>
-                  <div className="flex-shrink-0">
-                    {w.is_active
-                      ? <PauseCircle className="w-5 h-5 text-teal-400" />
-                      : <CheckCircle2 className="w-5 h-5 text-slate-500" />
-                    }
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <span className="text-xs font-bold font-mono text-amber-400">{w.node_id}</span>
-                      {w.is_active
-                        ? <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-teal-800/60 border border-teal-700 text-teal-300">ACTIVE</span>
-                        : <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-500">CLOSED</span>
-                      }
-                    </div>
-                    <div className="text-[10px] text-slate-400">
-                      Until <span className="text-teal-300">{new Date(w.maintenance_until).toLocaleString()}</span>
-                      {w.note && <> · <span className="text-slate-300 italic">{w.note}</span></>}
-                    </div>
-                    <div className="text-[9px] text-slate-600 mt-0.5">
-                      Opened by {w.opened_by} · {new Date(w.created_at).toLocaleString()}
-                    </div>
-                  </div>
-                  {w.is_active && (
-                    <button
-                      onClick={() => closeMaintMutation.mutate(w.node_id)}
-                      disabled={closeMaintMutation.isPending}
-                      className="flex items-center gap-1.5 text-[10px] px-3 py-1.5 rounded bg-slate-800 hover:bg-red-900/40 hover:border-red-700 text-slate-400 hover:text-red-300 border border-slate-700 transition-colors disabled:opacity-50"
-                      title="Close maintenance window — new node is online">
-                      <XCircle className="w-3 h-3" />Close Window
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* How it works */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs text-slate-500 leading-relaxed">
-              <div className="font-bold text-slate-400 mb-2 text-[11px] uppercase tracking-wide">How maintenance tagging works</div>
-              <ol className="list-decimal list-inside space-y-1">
-                <li>Open a window for the node being unplugged (before pulling the cable).</li>
-                <li><code className="font-mono text-slate-400">node-offline</code>, <code className="font-mono text-slate-400">heartbeat-lapse</code>, and related event types ingested during the window are tagged <code className="font-mono text-teal-400">planned_maintenance: true</code> in the audit log metadata.</li>
-                <li>The CMMC compliance view skips <code className="font-mono text-slate-400">planned_maintenance: true</code> events — they appear in a separate "Maintenance-Excluded" section instead of the gap analysis.</li>
-                <li>Once the replacement Pi joins under its new node ID and is healthy, close the old node's window here.</li>
-                <li>Non-maintenance event types (auth failures, policy violations, etc.) are <strong className="text-slate-300">never</strong> suppressed, even when the node is in a window.</li>
-              </ol>
             </div>
           </div>
         )}

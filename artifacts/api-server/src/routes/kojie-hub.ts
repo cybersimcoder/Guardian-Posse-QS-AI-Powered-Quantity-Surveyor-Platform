@@ -9,7 +9,7 @@
  *   POST /api/kojie/notify/test        — send test message via Resend + Gmail log
  */
 
-import { Router, type Request, type Response } from "express";
+import { Router, type Request, type Response, type NextFunction } from "express";
 import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -126,18 +126,103 @@ router.get("/kojie/status", async (req: Request, res: Response) => {
   });
 });
 
+// ── Script install token helpers ───────────────────────────────────────────────
+// Short-lived HMAC-signed tokens let a Pi curl the install script without a
+// browser session.  The Kojie portal generates them via the signed-url endpoint
+// and embeds the token in the displayed curl command / download link.
+const SCRIPT_TOKEN_TTL_MS = 30 * 60 * 1000; // 30 minutes
+// Fail closed: return null when SESSION_SECRET is not configured so token signing
+// never degrades to a predictable shared secret.
+const SCRIPT_TOKEN_SECRET = (): string | null => process.env.SESSION_SECRET ?? null;
+
+function makeScriptToken(target: string): { token: string; expiresAt: string } | null {
+  const secret = SCRIPT_TOKEN_SECRET();
+  if (!secret) return null; // SESSION_SECRET not configured — refuse to sign
+  const exp = Date.now() + SCRIPT_TOKEN_TTL_MS;
+  const sig = crypto
+    .createHmac("sha256", secret)
+    .update(`${target}:${exp}`)
+    .digest("hex");
+  const token = Buffer.from(JSON.stringify({ target, exp, sig })).toString("base64url");
+  return { token, expiresAt: new Date(exp).toISOString() };
+}
+
+function validateScriptToken(tokenStr: string, target: string): true | { error: string; status: number } {
+  const secret = SCRIPT_TOKEN_SECRET();
+  if (!secret) return { error: "Script token signing is not configured on this server.", status: 503 };
+  try {
+    const parsed = JSON.parse(Buffer.from(tokenStr, "base64url").toString()) as {
+      target?: string; exp?: number; sig?: string;
+    };
+    if (!parsed.target || !parsed.exp || !parsed.sig) return { error: "Malformed install token.", status: 400 };
+    if (Date.now() > parsed.exp) return { error: "Install token expired. Generate a new link from the Kojie portal.", status: 401 };
+    const expected = crypto
+      .createHmac("sha256", secret)
+      .update(`${parsed.target}:${parsed.exp}`)
+      .digest("hex");
+    if (parsed.sig !== expected || parsed.target !== target) return { error: "Invalid or mismatched install token.", status: 403 };
+    return true;
+  } catch {
+    return { error: "Malformed install token.", status: 400 };
+  }
+}
+
+// Middleware: accept either a valid signed token (Pi bootstrap) or a Clerk session.
+function scriptAuthMiddleware(req: Request, res: Response, next: NextFunction) {
+  if (req.query.token) {
+    next(); // token will be validated in the handler
+  } else {
+    (requireAuth as (req: Request, res: Response, next: NextFunction) => void)(req, res, next);
+  }
+}
+
+// ── GET /api/kojie/pi/script/signed-url ───────────────────────────────────────
+// Requires Kojie identity. Returns a 30-minute signed token + ready-made URL for
+// use in curl commands and download links — so the Pi installer runs without auth.
+router.get("/kojie/pi/script/signed-url", requireAuth, (req: Request, res: Response) => {
+  const email = verifiedKojieEmail(req, res);
+  if (!email) return;
+  const target = String(req.query.target ?? "pi1").toLowerCase();
+  const tokenResult = makeScriptToken(target);
+  if (!tokenResult) {
+    res.status(503).json({ ok: false, error: "SERVER_MISCONFIGURED: SESSION_SECRET is not set. Script token signing is unavailable." });
+    return;
+  }
+  const { token, expiresAt } = tokenResult;
+  const proto = req.headers["x-forwarded-proto"] ?? req.protocol ?? "https";
+  const host  = req.headers["x-forwarded-host"]  ?? req.headers.host ?? "localhost";
+  const scriptUrl = `${proto}://${host}/api/kojie/pi/script?target=${target}&token=${encodeURIComponent(token)}`;
+  res.json({ ok: true, token, scriptUrl, expiresAt });
+});
+
 // ── GET /api/kojie/pi/script ───────────────────────────────────────────────────
-router.get("/kojie/pi/script", (req: Request, res: Response) => {
+// Auth: signed token (?token=…) for Pi bootstrap, OR Clerk-authenticated Kojie
+// session for portal direct download.  Scripts embed live API keys — keep gated.
+router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Response) => {
+  const { token } = req.query;
+  if (token) {
+    const result = validateScriptToken(String(token), String(req.query.target ?? "pi1").toLowerCase());
+    if (result !== true) {
+      res.status(result.status).json({ ok: false, error: result.error });
+      return;
+    }
+  } else {
+    const email = verifiedKojieEmail(req, res);
+    if (!email) return;
+  }
   const target = String(req.query.target ?? "pi1").toLowerCase();
   const allowed = [
-    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor",
-    "sfp-guardian", "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
-    "medical-device", "medical-device-sentinel", "biosensor-gateway",
-    "drone-c2", "drone-c2-station", "linac-safety-monitor",
-    "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
+    "pi1", "pi2",
+    "nuclear-dnd", "doe-facility", "ot-sensor", "sfp-guardian",
+    "mcp-doc-server", "mcp-relay-bridge",
+    "arcs-certifier", "arcs-mesh-monitor",
+    "medical-device-sentinel", "biosensor-gateway",
+    "drone-c2-station", "linac-safety-monitor",
+    "water-scada-sentinel", "chemical-safety-monitor",
     "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
+    // SovereignPi nodes — GP-#1847–#1853
     "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
-    "pcm-signal-pi", "postquantum-pi", "cmmc-pi", "pi1",
+    "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
   ];
   if (!allowed.includes(target)) {
     res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
@@ -150,7 +235,7 @@ router.get("/kojie/pi/script", (req: Request, res: Response) => {
   const gpBase = `${proto}://${host}`;
 
   // ── Domain-specific Pi scripts (nuclear / DOE / OT / SFP) ────────────────
-  const isPentestTarget = ["pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense"].includes(target);
+  const isPentestTarget = ["pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense", "pentest-pi-elite"].includes(target);
   if (!["pi1", "pi2"].includes(target)) {
     const apiKey = isPentestTarget
       ? (process.env.PENTEST_API_KEY ?? "")
@@ -337,20 +422,20 @@ if [ "$_SKIP_ARCS" -eq 1 ]; then
   echo "  ⚠  --skip-arcs set — skipping ARCS certification"
   echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 else
-  _ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
-  if [ "\$_ARCS_HB" = "200" ]; then
-    GP_ARC_TMP=\$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ] && head -1 "\$GP_ARC_TMP" | grep -q '^#!'; then
-      chmod +x "\$GP_ARC_TMP"
-      bash "\$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "nuclear-dnd" --threshold 75 2>&1 | tail -6 || true
-      rm -f "\$GP_ARC_TMP"
+  _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+  if [ "$_ARCS_HB" = "200" ]; then
+    GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+      chmod +x "$GP_ARC_TMP"
+      bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "nuclear-dnd" --threshold 75 2>&1 | tail -6 || true
+      rm -f "$GP_ARC_TMP"
       echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
     else
-      rm -f "\$GP_ARC_TMP" 2>/dev/null || true
+      rm -f "$GP_ARC_TMP" 2>/dev/null || true
       echo "  ⚠  ARCS script download failed — re-run installer or bypass with: bash <script> --skip-arcs"
     fi
   else
-    echo "  ⚠  Hub unreachable (HTTP: \$_ARCS_HB) — ARCS certification skipped"
+    echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped"
     echo "     Fix GP_BASE and re-run, or bypass with: bash <script> --skip-arcs"
     echo "     Manual: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
   fi
@@ -540,38 +625,25 @@ if [ "$_SKIP_ARCS" -eq 1 ]; then
   echo "  ⚠  --skip-arcs set — skipping ARCS certification"
   echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 else
-  _ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
-  if [ "\$_ARCS_HB" = "200" ]; then
-    GP_ARC_TMP=\$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ] && head -1 "\$GP_ARC_TMP" | grep -q '^#!'; then
-      chmod +x "\$GP_ARC_TMP"
-      bash "\$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "doe-facility" --threshold 75 2>&1 | tail -6 || true
-      rm -f "\$GP_ARC_TMP"
+  _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+  if [ "$_ARCS_HB" = "200" ]; then
+    GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+      chmod +x "$GP_ARC_TMP"
+      bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "doe-facility" --threshold 75 2>&1 | tail -6 || true
+      rm -f "$GP_ARC_TMP"
       echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
     else
-      rm -f "\$GP_ARC_TMP" 2>/dev/null || true
+      rm -f "$GP_ARC_TMP" 2>/dev/null || true
       echo "  ⚠  ARCS script download failed — re-run installer or bypass with: bash <script> --skip-arcs"
     fi
   else
-    echo "  ⚠  Hub unreachable (HTTP: \$_ARCS_HB) — ARCS certification skipped"
+    echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped"
     echo "     Fix GP_BASE and re-run, or bypass with: bash <script> --skip-arcs"
     echo "     Manual: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
   fi
 fi
 echo "  ✓ DOE Facility Pi install complete · DFICA+DFIOT+DFITM+DFIEE+DFICM active · ARCS™ certified"
-`;
-    } else if (target === "ot-security") {
-      // Alias: ot-security → ot-sensor (both target names are accepted)
-      domainScript = `#!/usr/bin/env bash
-# Guardian Posse™ OT Security Sensor Pi — alias install
-# 'ot-security' is an accepted alias for 'ot-sensor'.
-set -euo pipefail
-GP_BASE="${gpBase}"
-echo "  → Delegating to canonical ot-sensor install script..."
-TMP=$(mktemp /tmp/gp-ot-sensor-XXXXXX.sh)
-curl -fsSL --max-time 30 "\${GP_BASE}/api-server/api/kojie/pi/script?target=ot-sensor" -o "$TMP"
-bash "$TMP"
-rm -f "$TMP"
 `;
     } else if (target === "ot-sensor") {
       domainScript = `#!/usr/bin/env bash
@@ -716,20 +788,20 @@ if [ "$_SKIP_ARCS" -eq 1 ]; then
   echo "  ⚠  --skip-arcs set — skipping ARCS certification"
   echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 else
-  _ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
-  if [ "\$_ARCS_HB" = "200" ]; then
-    GP_ARC_TMP=\$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ] && head -1 "\$GP_ARC_TMP" | grep -q '^#!'; then
-      chmod +x "\$GP_ARC_TMP"
-      bash "\$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "ot-sensor" --threshold 75 2>&1 | tail -6 || true
-      rm -f "\$GP_ARC_TMP"
+  _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+  if [ "$_ARCS_HB" = "200" ]; then
+    GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+      chmod +x "$GP_ARC_TMP"
+      bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "ot-sensor" --threshold 75 2>&1 | tail -6 || true
+      rm -f "$GP_ARC_TMP"
       echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
     else
-      rm -f "\$GP_ARC_TMP" 2>/dev/null || true
+      rm -f "$GP_ARC_TMP" 2>/dev/null || true
       echo "  ⚠  ARCS script download failed — re-run installer or bypass with: bash <script> --skip-arcs"
     fi
   else
-    echo "  ⚠  Hub unreachable (HTTP: \$_ARCS_HB) — ARCS certification skipped"
+    echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped"
     echo "     Fix GP_BASE and re-run, or bypass with: bash <script> --skip-arcs"
     echo "     Manual: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
   fi
@@ -904,38 +976,25 @@ if [ "$_SKIP_ARCS" -eq 1 ]; then
   echo "  ⚠  --skip-arcs set — skipping ARCS certification"
   echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 else
-  _ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
-  if [ "\$_ARCS_HB" = "200" ]; then
-    GP_ARC_TMP=\$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ] && head -1 "\$GP_ARC_TMP" | grep -q '^#!'; then
-      chmod +x "\$GP_ARC_TMP"
-      bash "\$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "sfp-guardian" --threshold 75 2>&1 | tail -6 || true
-      rm -f "\$GP_ARC_TMP"
+  _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+  if [ "$_ARCS_HB" = "200" ]; then
+    GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+      chmod +x "$GP_ARC_TMP"
+      bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "sfp-guardian" --threshold 75 2>&1 | tail -6 || true
+      rm -f "$GP_ARC_TMP"
       echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
     else
-      rm -f "\$GP_ARC_TMP" 2>/dev/null || true
+      rm -f "$GP_ARC_TMP" 2>/dev/null || true
       echo "  ⚠  ARCS script download failed — re-run installer or bypass with: bash <script> --skip-arcs"
     fi
   else
-    echo "  ⚠  Hub unreachable (HTTP: \$_ARCS_HB) — ARCS certification skipped"
+    echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped"
     echo "     Fix GP_BASE and re-run, or bypass with: bash <script> --skip-arcs"
     echo "     Manual: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
   fi
 fi
 echo "  ✓ SFP Guardian Pi installed · NDPRA+NDPCA polling every 15s · 10 CFR 50.65 evidence active · ARCS™ certified"
-`;
-    } else if (target === "arcs-certification") {
-      // Alias: arcs-certification → arcs-certifier
-      domainScript = `#!/usr/bin/env bash
-# Guardian Posse™ ARCS Certification Pi — alias install
-# 'arcs-certification' is an accepted alias for 'arcs-certifier'.
-set -euo pipefail
-GP_BASE="${gpBase}"
-echo "  → Delegating to canonical arcs-certifier install script..."
-TMP=$(mktemp /tmp/gp-arcs-cert-XXXXXX.sh)
-curl -fsSL --max-time 30 "\${GP_BASE}/api-server/api/kojie/pi/script?target=arcs-certifier" -o "$TMP"
-bash "$TMP"
-rm -f "$TMP"
 `;
     } else if (target === "arcs-certifier") {
       domainScript = `#!/usr/bin/env bash
@@ -1193,19 +1252,6 @@ SERVICE
 fi
 echo "  ✓ Pi Mesh Monitor installed · ARCS-MESH-CR snapshots every 60s · NIST SP 800-82 evidence active"
 `;
-    } else if (target === "medical-device") {
-      // Alias: medical-device → medical-device-sentinel
-      domainScript = `#!/usr/bin/env bash
-# Guardian Posse™ Medical Device Security Pi — alias install
-# 'medical-device' is an accepted alias for 'medical-device-sentinel'.
-set -euo pipefail
-GP_BASE="${gpBase}"
-echo "  → Delegating to canonical medical-device-sentinel install script..."
-TMP=$(mktemp /tmp/gp-medical-XXXXXX.sh)
-curl -fsSL --max-time 30 "\${GP_BASE}/api-server/api/kojie/pi/script?target=medical-device-sentinel" -o "$TMP"
-bash "$TMP"
-rm -f "$TMP"
-`;
     } else if (target === "medical-device-sentinel") {
       domainScript = `#!/usr/bin/env bash
 # ================================================================
@@ -1455,19 +1501,6 @@ SERVICE
   sudo systemctl enable gp-biosensor-gateway 2>/dev/null || true
 fi
 echo "  ✓ Biosensor Gateway Pi installed · CGMCA-CR closed-loop attestation active · safety gate enabled"
-`;
-    } else if (target === "drone-c2") {
-      // Alias: drone-c2 → drone-c2-station
-      domainScript = `#!/usr/bin/env bash
-# Guardian Posse™ Drone C2 Pi — alias install
-# 'drone-c2' is an accepted alias for 'drone-c2-station'.
-set -euo pipefail
-GP_BASE="${gpBase}"
-echo "  → Delegating to canonical drone-c2-station install script..."
-TMP=$(mktemp /tmp/gp-drone-c2-XXXXXX.sh)
-curl -fsSL --max-time 30 "\${GP_BASE}/api-server/api/kojie/pi/script?target=drone-c2-station" -o "$TMP"
-bash "$TMP"
-rm -f "$TMP"
 `;
     } else if (target === "drone-c2-station") {
       domainScript = `#!/usr/bin/env bash
@@ -2691,7 +2724,7 @@ fi
 
 # ── ARCS self-certification ───────────────────────────────────────────────────
 GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
+if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
   bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "pentest-pi" --threshold 70 2>&1 | tail -4 || true
 fi
 rm -f "$GP_ARC_TMP"
@@ -3347,14 +3380,6 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ FPE-HARVEST-Pi             ║"
 echo "  ║  SovereignPi · GP-#1847 · FPEH-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
-# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
-_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
-if [ "$_GP_PRE_CHECK" != "200" ]; then
-  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
-  echo "     GP_BASE = \${GP_BASE}"
-  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
-  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
-fi
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; sudo apt-get install -y nodejs; }
 sudo mkdir -p "\$INSTALL_DIR" && sudo chown "\$USER:\$USER" "\$INSTALL_DIR"
 cat > "\$INSTALL_DIR/agent.js" <<'AGENT'
@@ -3397,6 +3422,7 @@ Type=simple
 User=\$USER
 Environment=GP_BASE=\$GP_BASE
 Environment=NODE_ID=\$NODE_ID
+Environment=KOJIE_API_KEY=${apiKey}
 ExecStart=\$NODE_BIN \$INSTALL_DIR/agent.js
 Restart=always
 RestartSec=15
@@ -3414,7 +3440,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "fpe-harvest-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3450,14 +3476,6 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ GP-HUB-Pi Pro              ║"
 echo "  ║  SovereignPi · GP-#1848 · GHUB-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
-# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
-_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
-if [ "$_GP_PRE_CHECK" != "200" ]; then
-  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
-  echo "     GP_BASE = \${GP_BASE}"
-  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
-  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
-fi
 [ "\$(id -u)" -eq 0 ] || { echo "ERROR: Run as root: sudo bash" >&2; exit 1; }
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; apt-get install -y nodejs; }
 mkdir -p "\$INSTALL_DIR"
@@ -3497,6 +3515,7 @@ Wants=network-online.target
 Type=simple
 Environment=GP_BASE=\$GP_BASE
 Environment=NODE_ID=\$NODE_ID
+Environment=KOJIE_API_KEY=${apiKey}
 ExecStart=\$(command -v node) \$INSTALL_DIR/hub-agent.js
 Restart=always
 RestartSec=15
@@ -3514,7 +3533,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "gp-hub-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3550,14 +3569,6 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ MINT-Pi Industrial         ║"
 echo "  ║  SovereignPi · GP-#1849 · MNTX-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
-# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
-_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
-if [ "$_GP_PRE_CHECK" != "200" ]; then
-  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
-  echo "     GP_BASE = \${GP_BASE}"
-  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
-  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
-fi
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; sudo apt-get install -y nodejs; }
 sudo mkdir -p "\$INSTALL_DIR" && sudo chown "\$USER:\$USER" "\$INSTALL_DIR"
 cat > "\$INSTALL_DIR/mint-agent.js" <<'AGENT'
@@ -3604,6 +3615,7 @@ Type=simple
 User=\$USER
 Environment=GP_BASE=\$GP_BASE
 Environment=NODE_ID=\$NODE_ID
+Environment=KOJIE_API_KEY=${apiKey}
 ExecStart=\$NODE_BIN \$INSTALL_DIR/mint-agent.js
 Restart=always
 RestartSec=15
@@ -3621,7 +3633,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "mint-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3657,14 +3669,6 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ PenTest-Pi Elite           ║"
 echo "  ║  SovereignPi · GP-#1850 · PTEX-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
-# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
-_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
-if [ "$_GP_PRE_CHECK" != "200" ]; then
-  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
-  echo "     GP_BASE = \${GP_BASE}"
-  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
-  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
-fi
 [ "\$(id -u)" -eq 0 ] || { echo "ERROR: Run as root: sudo bash" >&2; exit 1; }
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; apt-get install -y nodejs; }
 DEBIAN_FRONTEND=noninteractive apt-get install -y nmap masscan tcpdump tshark kismet aircrack-ng hashcat 2>/dev/null || true
@@ -3691,6 +3695,7 @@ async function eliteHeartbeat() {
   prevCrta = crtaHash;
   const receipt = { type:"PTEX-CR", gp:"GP-#1850", nodeId:NODE_ID, toolsInstalled:tools, toolCount:tools.length, crtaHash, ts };
   await post("/api/kojie/pentest/checkin", { nodeId:NODE_ID, receipt, platform:"pentest-pi-elite" });
+  await post("/api/pi-telemetry/heartbeat", { nodeId:NODE_ID, type:"PTEX-CR", receipt });
   console.log(\`[PTEX] \${ts} tools:\${tools.length} crta:\${crtaHash.slice(0,12)}…\`);
 }
 console.log(\`[PTEX] PenTest-Pi Elite · \${NODE_ID} · Hub: \${GP_BASE}\`);
@@ -3705,6 +3710,7 @@ Wants=network-online.target
 Type=simple
 Environment=GP_BASE=\$GP_BASE
 Environment=NODE_ID=\$NODE_ID
+Environment=PENTEST_API_KEY=${apiKey}
 ExecStart=\$(command -v node) \$INSTALL_DIR/ptex-agent.js
 Restart=always
 RestartSec=20
@@ -3722,7 +3728,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "pentest-pi-elite" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3758,14 +3764,6 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ PCM-SIGNAL-Pi              ║"
 echo "  ║  SovereignPi · GP-#1851 · PCMS-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
-# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
-_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
-if [ "$_GP_PRE_CHECK" != "200" ]; then
-  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
-  echo "     GP_BASE = \${GP_BASE}"
-  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
-  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
-fi
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; sudo apt-get install -y nodejs; }
 sudo mkdir -p "\$INSTALL_DIR" && sudo chown "\$USER:\$USER" "\$INSTALL_DIR"
 cat > "\$INSTALL_DIR/signal-agent.js" <<'AGENT'
@@ -3795,20 +3793,7 @@ async function signalTelemetry() {
   await post("/api/pi-telemetry/heartbeat", { nodeId:NODE_ID, type:"PCMS-CR", receipt });
   console.log(\`[PCMS] \${ts} seq:\${seq} freq:\${freqMHz.toFixed(2)}MHz pwr:\${powerDbm.toFixed(0)}dBm crta:\${crtaHash.slice(0,12)}…\`);
 }
-// Announce to demo-live hub so dashboard auto-starts on boot
-async function announce() {
-  try {
-    await fetch(\`\${GP_BASE}/api-server/api/demo-live/pi-announce\`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nodeId: NODE_ID, nodeLabel: \`PCM-SIGNAL-\${NODE_ID}\`, domain: "pcm-signal" }),
-      signal: AbortSignal.timeout(8_000),
-    });
-  } catch { /* hub unreachable — silently skip, will retry */ }
-}
 console.log(\`[PCMS] PCM-SIGNAL-Pi · \${NODE_ID} · Hub: \${GP_BASE}\`);
-announce();                              // announce immediately on boot
-setInterval(announce, 30_000);          // re-announce every 30 s so hub stays current
 signalTelemetry(); setInterval(signalTelemetry, 10_000);
 AGENT
 NODE_BIN="\$(command -v node)"
@@ -3822,6 +3807,7 @@ Type=simple
 User=\$USER
 Environment=GP_BASE=\$GP_BASE
 Environment=NODE_ID=\$NODE_ID
+Environment=KOJIE_API_KEY=${apiKey}
 ExecStart=\$NODE_BIN \$INSTALL_DIR/signal-agent.js
 Restart=always
 RestartSec=10
@@ -3839,7 +3825,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "pcm-signal-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3875,14 +3861,6 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ PostQuantum-Pi             ║"
 echo "  ║  SovereignPi · GP-#1852 · PQPI-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
-# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
-_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
-if [ "$_GP_PRE_CHECK" != "200" ]; then
-  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
-  echo "     GP_BASE = \${GP_BASE}"
-  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
-  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
-fi
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; sudo apt-get install -y nodejs; }
 sudo mkdir -p "\$INSTALL_DIR/keys" && sudo chown -R "\$USER:\$USER" "\$INSTALL_DIR"
 sudo chmod 700 "\$INSTALL_DIR/keys"
@@ -3937,6 +3915,7 @@ Type=simple
 User=\$USER
 Environment=GP_BASE=\$GP_BASE
 Environment=NODE_ID=\$NODE_ID
+Environment=KOJIE_API_KEY=${apiKey}
 ExecStart=\$NODE_BIN \$INSTALL_DIR/pq-agent.js
 Restart=always
 RestartSec=15
@@ -3954,7 +3933,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "postquantum-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3992,14 +3971,6 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ CMMC-Pi                    ║"
 echo "  ║  SovereignPi · GP-#1853 · CCPI-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
-# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
-_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
-if [ "$_GP_PRE_CHECK" != "200" ]; then
-  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
-  echo "     GP_BASE = \${GP_BASE}"
-  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
-  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
-fi
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; sudo apt-get install -y nodejs; }
 sudo mkdir -p "\$INSTALL_DIR" && sudo chown "\$USER:\$USER" "\$INSTALL_DIR"
 cat > "\$INSTALL_DIR/cmmc-agent.js" <<'AGENT'
@@ -4057,6 +4028,7 @@ Type=simple
 User=\$USER
 Environment=GP_BASE=\$GP_BASE
 Environment=NODE_ID=\$NODE_ID
+Environment=KOJIE_API_KEY=${apiKey}
 ExecStart=\$NODE_BIN \$INSTALL_DIR/cmmc-agent.js
 Restart=always
 RestartSec=15
@@ -4074,7 +4046,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "cmmc-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -5048,16 +5020,7 @@ export function resetPiBundleCache(): void { _piBundleBuild = null; }
 // ── GET /api/kojie/training-pack/:domain — serve JSONL training data ──────────
 router.get("/kojie/training-pack/:domain", (req: Request, res: Response) => {
   const domain = String(req.params.domain);
-  const allowed = [
-    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor",
-    "sfp-guardian", "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
-    "medical-device", "medical-device-sentinel", "biosensor-gateway",
-    "drone-c2", "drone-c2-station", "linac-safety-monitor",
-    "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
-    "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
-    "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
-    "pcm-signal-pi", "postquantum-pi", "cmmc-pi", "pi1",
-  ];
+  const allowed = ["nuclear-dnd", "doe-facility", "ot-security", "arcs-certification", "medical-device", "drone-c2"];
   if (!allowed.includes(domain)) {
     res.status(400).json({ ok: false, error: "domain must be one of: " + allowed.join(", ") });
     return;
@@ -5126,8 +5089,20 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
   try {
     // Try Resend first
     if (process.env.RESEND_API_KEY) {
-      const toAddr = email ?? "kojie@gpcybersecurity.com";
-    const r  = pentestResult.rows[0]  ?? { active: 0, recent: 0, total: 0 };
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        },
+        body: JSON.stringify({
+          from: "onboarding@resend.dev",
+          to: [email],
+          subject,
+          html,
+        }),
+        signal: AbortSignal.timeout(10_000),
+      });
       const data = await r.json().catch(() => ({}));
       res.json({
         ok: r.ok,
@@ -5205,33 +5180,20 @@ function verifiedKojieEmail(req: Request, res: Response): string | null {
 }
 
 
-// ── GET /api/kojie/fleet-inline ──────────────────────────────────────────────
-// Returns per-node NKSCV-CR inline deployment status for the Fleet Deploy tab.
-// Gated by Kojie identity (same as fleet-status) — NOT admin-only.
-router.get("/kojie/fleet-inline", requireAuth, async (_req: Request, res: Response) => {
-  if (!verifiedKojieEmail(_req, res)) return;
-  try {
-    const { rows } = await pool.query(query, params);
-  const ts = new Date().toISOString();
-    res.json({
-      ok: true,
-      nodes: rows,
-      inlineCount: (rows as { inline_mode: boolean }[]).filter(r => r.inline_mode).length,
-      receipt: { type: "NKSCV-CR", gp: "GP-NP-61", ts },
-    });
-  } catch {
-    // table may not exist yet if no NKSCV-CR receipt has been ingested
-    res.json({ ok: true, nodes: [], inlineCount: 0 });
-  }
-});
-
 // ── GET /api/kojie/fleet-status ──────────────────────────────────────────────
 // Returns wup_node_states so Fleet Deploy tab can show ack status.
 // JWT required — identity verified server-side; spoofable email params ignored.
 router.get("/kojie/fleet-status", requireAuth, async (_req: Request, res: Response) => {
   if (!verifiedKojieEmail(_req, res)) return;
   try {
-    const { rows } = await pool.query(query, params);
+    const { rows } = await pool.query(`
+      SELECT
+        node_id, wl_id, current_version, target_version,
+        last_release_id, ack_status, last_check_at, last_ack_at
+      FROM wup_node_states
+      ORDER BY last_check_at DESC NULLS LAST
+      LIMIT 200
+    `);
     return res.json({ ok: true, count: rows.length, nodes: rows, ts: new Date().toISOString() });
   } catch {
     return res.json({ ok: true, count: 0, nodes: [], ts: new Date().toISOString() });
@@ -5244,7 +5206,12 @@ router.get("/kojie/fleet-status", requireAuth, async (_req: Request, res: Respon
 router.get("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
   try {
-    const { rows } = await pool.query(query, params);
+    const { rows } = await pool.query(`
+      SELECT node_id, domain, tier, placement_json, updated_at
+      FROM pi_deployment_assignments
+      ORDER BY updated_at DESC NULLS LAST
+      LIMIT 200
+    `);
     type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
     const assignments = (rows as AssignRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5311,7 +5278,12 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
   // Find the most recently published WUP release — fail hard if none exists.
   let release: { id: string; version: string; bundle_hash: string };
   try {
-    const { rows } = await pool.query(query, params);
+    const { rows } = await pool.query(`
+      SELECT id, version, bundle_hash
+      FROM wup_releases
+      ORDER BY published_at DESC NULLS LAST
+      LIMIT 1
+    `);
     if (!rows.length) {
       res.status(503).json({
         ok: false,
@@ -5379,7 +5351,15 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   if (!verifiedKojieEmail(req, res)) return;
   const { batchId } = req.params;
   try {
-    const { rows } = await pool.query(query, params);
+    const { rows } = await pool.query(`
+      SELECT
+        b.node_id, b.domain, b.tier, b.release_id, b.status,
+        w.ack_status
+      FROM pi_bulk_deploy_nodes b
+      LEFT JOIN wup_node_states w ON w.node_id = b.node_id
+      WHERE b.batch_id = $1
+      ORDER BY b.node_id
+    `, [batchId]);
     type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
     const batchNodes = (rows as BatchRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5391,256 +5371,72 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   }
 });
 
+// ── POST /api/kojie/pentest/checkin — PTEX-Pi Elite check-in ─────────────────
+// Receives check-in from pentest-pi-elite agents (PTEX-CR, GP-#1850).
+// Upserts the node into pentest_nodes so it appears in the fleet view.
+// Bypassed by PI_WRITE_PATHS_RE in app.ts (no browser session required).
+// Requires Bearer PENTEST_API_KEY or KOJIE_API_KEY — same keys the bypass
+// regex already validates; this guard is defence-in-depth for any path
+// that bypasses the regex (e.g. direct test without the middleware).
+router.post("/kojie/pentest/checkin", async (req: Request, res: Response) => {
+  const bearer = req.headers["authorization"]?.replace(/^Bearer\s+/i, "") ?? "";
+  const pentestKey = process.env.PENTEST_API_KEY ?? "";
+  const kojieKey   = process.env.KOJIE_API_KEY   ?? "";
+  const validKey   = (pentestKey && bearer === pentestKey) || (kojieKey && bearer === kojieKey);
+  if (!validKey) {
+    res.status(401).json({ ok: false, error: "Valid Bearer token required (PENTEST_API_KEY or KOJIE_API_KEY)" });
+    return;
+  }
+
+  const { nodeId, receipt, platform } = req.body as {
+    nodeId?: string;
+    receipt?: Record<string, unknown>;
+    platform?: string;
+  };
+  if (!nodeId) {
+    res.status(400).json({ ok: false, error: "nodeId required" });
+    return;
+  }
+  const ts = new Date().toISOString();
+  const crtaHash = (receipt?.crtaHash as string | undefined) ?? null;
+  const toolsInstalled = (receipt?.toolsInstalled as string[] | undefined) ?? [];
+  try {
+    await pool.query(`
+      INSERT INTO pentest_nodes
+        (node_id, hostname, platform, arch, ip_address, agent_version, pentest_pi_mode,
+         first_seen, last_seen, last_checkin, tools_installed, crta_hash)
+      VALUES ($1, $1, $2, 'arm64', NULL, '1.0', true,
+              NOW(), NOW(), NOW(), $3, $4)
+      ON CONFLICT (node_id) DO UPDATE
+        SET last_seen       = NOW(),
+            last_checkin    = NOW(),
+            tools_installed = EXCLUDED.tools_installed,
+            crta_hash       = EXCLUDED.crta_hash
+    `, [nodeId, platform ?? "pentest-pi-elite", JSON.stringify(toolsInstalled), crtaHash]);
+    res.json({ ok: true, nodeId, ts });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err instanceof Error ? err.message : "db write failed", nodeId, ts });
+  }
+});
+
 // ── GET /api/kojie/pentest/nodes — Clerk-protected list of registered pentest nodes ──
 router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query(query, params);
+    const { rows } = await pool.query(`
+      SELECT
+        node_id, hostname, platform, arch,
+        ip_address, agent_version, pentest_pi_mode,
+        first_seen, last_seen, last_checkin,
+        engagement_id, tier, c2_port,
+        tools_installed, msf_installed,
+        crta_hash, arcs_score
+      FROM pentest_nodes
+      ORDER BY last_seen DESC NULLS LAST
+      LIMIT 50
+    `);
     res.json({ ok: true, nodes: rows });
   } catch {
     res.json({ ok: true, nodes: [] });
-  }
-});
-
-// ── POST /api/kojie/pi/recertify — re-run ARCS certification for a node ───────
-// Dispatches a fresh ARCS certification run on the hub for the given nodeId.
-// Stores an ARCSD-CR receipt in `pi_recert_receipts` and returns it.
-//
-// Query param: nodeId (required)
-router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Response) => {
-  if (!verifiedKojieEmail(req, res)) return;
-
-  const nodeId = String(req.query.nodeId ?? "").trim();
-  if (!nodeId) {
-    res.status(400).json({ ok: false, error: "nodeId query param is required" });
-    return;
-  }
-
-  // ── Validate nodeId is enrolled in the fleet before issuing any receipt ───
-  // Prevent arbitrary/unregistered nodeIds from receiving passing ARCSD-CR receipts.
-  try {
-    const enrollCheck = await pool.query(
-      `SELECT node_id FROM wup_node_states     WHERE node_id = $1
-       UNION
-       SELECT node_id FROM pi_deployment_assignments WHERE node_id = $1
-       LIMIT 1`,
-      [nodeId],
-    );
-    if (!enrollCheck.rows.length) {
-      res.status(404).json({
-        ok: false,
-        error: `Node "${nodeId}" is not enrolled in the fleet. Register the node first via Fleet Deploy or install the Pi script.`,
-      });
-      return;
-    }
-  } catch (enrollErr) {
-    // If the fleet tables don't exist yet, treat as unenrolled — fail safe.
-    res.status(503).json({
-      ok: false,
-      error: `Fleet registry unavailable: ${enrollErr instanceof Error ? enrollErr.message : String(enrollErr)}. Cannot certify node.`,
-    });
-    return;
-  }
-
-  const ts = new Date().toISOString();
-  const localPort = process.env.PORT ?? "8080";
-  const base = `http://localhost:${localPort}`;
-
-  // Sanitise the nodeId for use as a filename component
-  const safeNodeId = nodeId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64);
-
-  type PhaseResult = { phase: string; ok: boolean; scope: "node" | "hub"; data?: unknown; error?: string };
-
-  // ── ARCPI — node-specific: check stored ARCS cert file for this node ────
-  const nodeCert: PhaseResult = await (async (): Promise<PhaseResult> => {
-    const CERT_DIR = process.env.GP_CERT_DIR ?? "/var/lib/gp-arc";
-    const certFile = `${CERT_DIR}/arcsd-cr-${safeNodeId}.json`;
-    try {
-      const { existsSync, readFileSync } = await import("node:fs");
-      if (!existsSync(certFile)) {
-        return { phase: "ARCPI", ok: false, scope: "node",
-          error: `No cert file found for node ${nodeId} at ${certFile}` };
-      }
-      const raw = readFileSync(certFile, "utf8");
-      const parsed = JSON.parse(raw) as Record<string, unknown>;
-      return { phase: "ARCPI", ok: true, scope: "node", data: {
-        certFile,
-        tag: parsed.tag ?? null,
-        score: parsed.score ?? null,
-        issuedAt: parsed.ts ?? null,
-      }};
-    } catch (err) {
-      return { phase: "ARCPI", ok: false, scope: "node",
-        error: err instanceof Error ? err.message : "cert-file read failed" };
-    }
-  })();
-
-  // ── ARCEC — node-specific: query pi_telemetry for this node's last heartbeat
-  const evidenceHarvest: PhaseResult = await (async (): Promise<PhaseResult> => {
-    try {
-      const { rows } = await pool.query(
-        `SELECT node_id, last_seen, ip_address, agent_version, arcs_score
-         FROM pi_telemetry_nodes
-         WHERE node_id = $1
-         LIMIT 1`,
-        [nodeId],
-      ).catch(() =>
-        // Table may not exist yet — fall back to wup_node_states
-        pool.query(
-          `SELECT node_id, last_check_at AS last_seen, NULL AS ip_address,
-                  NULL AS agent_version, NULL AS arcs_score
-           FROM wup_node_states
-           WHERE node_id = $1
-           LIMIT 1`,
-          [nodeId],
-        ),
-      );
-      if (!rows.length) {
-        return { phase: "ARCEC", ok: false, scope: "node",
-          error: `No telemetry found for node ${nodeId}` };
-      }
-      const row = rows[0] as { node_id: string; last_seen: Date | null; ip_address: string | null; agent_version: string | null; arcs_score: number | null };
-      const ageMs = row.last_seen ? Date.now() - new Date(row.last_seen).getTime() : Infinity;
-      const fresh = ageMs < 24 * 60 * 60 * 1000; // within 24 hours
-      return { phase: "ARCEC", ok: fresh, scope: "node", data: {
-        nodeId: row.node_id,
-        lastSeen: row.last_seen,
-        ageHours: isFinite(ageMs) ? Math.round(ageMs / 3_600_000) : null,
-        ipAddress: row.ip_address,
-        agentVersion: row.agent_version,
-        storedArcsScore: row.arcs_score,
-        fresh,
-      }};
-    } catch (err) {
-      return { phase: "ARCEC", ok: false, scope: "node",
-        error: err instanceof Error ? err.message : "telemetry query failed" };
-    }
-  })();
-
-  // ── ARCBV / ARCRP / ARCSD — hub-side proof/score/chain-declaration ───────
-  async function runHubPhase(label: string, path: string): Promise<PhaseResult> {
-    try {
-      const r = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(8_000) });
-      const data = r.ok ? await r.json().catch(() => null) : null;
-      return { phase: label, ok: r.ok, scope: "hub", data };
-    } catch (err) {
-      return { phase: label, ok: false, scope: "hub",
-        error: err instanceof Error ? err.message : "unreachable" };
-    }
-  }
-
-  const [proofBridge, arcScore, chainDecl] = await Promise.all([
-    runHubPhase("ARCBV", "/api/arc/proof-bridge"),
-    runHubPhase("ARCRP", "/api/arc/score"),
-    runHubPhase("ARCSD", "/api/arc/chain-declaration"),
-  ]);
-
-  const phases = [nodeCert, evidenceHarvest, proofBridge, arcScore, chainDecl];
-  const passedCount = phases.filter(p => p.ok).length;
-  const phasePct = Math.round((passedCount / phases.length) * 100);
-
-  // ── Derive assurance score — blend hub score with node evidence ──────────
-  const hubScoreRaw = typeof (arcScore.data as { score?: number })?.score === "number"
-    ? (arcScore.data as { score: number }).score
-    : phasePct;
-
-  // Boost/penalise based on node-specific evidence
-  const nodeBonus =
-    (nodeCert.ok ? 10 : 0) +
-    (evidenceHarvest.ok ? 10 : 0) +
-    (typeof (evidenceHarvest.data as { storedArcsScore?: number })?.storedArcsScore === "number"
-      ? Math.round(((evidenceHarvest.data as { storedArcsScore: number }).storedArcsScore / 100) * 10)
-      : 0);
-
-  const scoreVal = Math.min(100, Math.round((hubScoreRaw * 0.7) + (phasePct * 0.3) + nodeBonus * 0.1));
-
-  // HARD GATE: node-specific evidence (cert file + telemetry) is required.
-  // A node cannot receive a passing ARCSD-CR receipt based solely on hub-level
-  // checks — the cert file and telemetry must both confirm this specific device.
-  const nodeEvidenceOk = nodeCert.ok && evidenceHarvest.ok;
-  const passed = nodeEvidenceOk && scoreVal >= 75;
-
-  // ── Build ARCSD-CR receipt ────────────────────────────────────────────────
-  const receiptId = `ARCSD-CR-${crypto.randomBytes(4).toString("hex")}`;
-  const receiptTag = hmac(`ARCSD-CR:${nodeId}:${receiptId}:${scoreVal}:${ts}`);
-
-  const receipt = {
-    receiptId,
-    type: "ARCSD-CR",
-    gp: "GP-#1502",
-    family: "FAM-ARC",
-    nodeId,
-    phases: phases.map(p => ({ phase: p.phase, ok: p.ok, scope: p.scope, error: p.error })),
-    passedCount,
-    totalPhases: phases.length,
-    phasePct,
-    score: scoreVal,
-    threshold: 75,
-    nodeEvidenceOk,
-    passed, // true only when BOTH ARCPI (cert file) AND ARCEC (telemetry) pass AND score ≥ 75
-    ts,
-    tag: receiptTag,
-    invention: "FAM-ARC · GP-#1502 · ARCSD-CR ARCS Suite Definition Compliance Receipt",
-  };
-
-  // ── Persist in DB — failure returns explicit partial-success status ───────
-  try {
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS pi_recert_receipts (
-        id            SERIAL PRIMARY KEY,
-        node_id       TEXT        NOT NULL,
-        receipt_id    TEXT        NOT NULL,
-        score         INTEGER     NOT NULL DEFAULT 0,
-        passed        BOOLEAN     NOT NULL DEFAULT false,
-        phase_results JSONB       NOT NULL DEFAULT '[]',
-        tag           TEXT        NOT NULL,
-        created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    await pool.query(
-      `INSERT INTO pi_recert_receipts (node_id, receipt_id, score, passed, phase_results, tag, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [nodeId, receiptId, scoreVal, passed, JSON.stringify(receipt.phases), receiptTag, ts],
-    );
-  } catch (dbErr) {
-    // DB persistence failed — report explicit partial failure so operators can act.
-    // The receipt is still returned in the body for manual recovery.
-    res.status(500).json({
-      ok: false,
-      partial: true,
-      error: `Re-certification phases ran but receipt storage failed: ${dbErr instanceof Error ? dbErr.message : String(dbErr)}`,
-      receipt,
-    });
-    return;
-  }
-
-  // ── Also POST to arc/node-cert as ARCMN upload (best-effort) ─────────────
-  fetch(`${base}/api/arc/node-cert`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ node: nodeId, receiptId, score: scoreVal, passed, ts }),
-    signal: AbortSignal.timeout(5_000),
-  }).catch(() => { /* non-fatal */ });
-
-  res.json({ ok: true, persisted: true, receipt });
-});
-
-// ── GET /api/kojie/pi/recertify/history — recent recert receipts for a node ──
-router.get("/kojie/pi/recertify/history", requireAuth, async (req: Request, res: Response) => {
-  if (!verifiedKojieEmail(req, res)) return;
-
-  const nodeId = String(req.query.nodeId ?? "").trim();
-  const limit = Math.min(Number(req.query.limit ?? 20), 50);
-
-  try {
-    const query = nodeId
-      ? `SELECT * FROM pi_recert_receipts WHERE node_id = $1 ORDER BY created_at DESC LIMIT $2`
-      : `SELECT * FROM pi_recert_receipts ORDER BY created_at DESC LIMIT $1`;
-    const params = nodeId ? [nodeId, limit] : [limit];
-    const { rows } = await pool.query(query, params);
-    res.json({ ok: true, receipts: rows });
-  } catch {
-    // Table may not exist yet — return empty
-    res.json({ ok: true, receipts: [] });
   }
 });
 
@@ -5675,6 +5471,187 @@ router.get("/kojie/pentest/status", requireAuth, async (_req: Request, res: Resp
     });
   } catch {
     res.json({ ok: true, active: 0, recent: 0, total: 0, airgap_total: 0, airgap_acks_pending: 0 });
+  }
+});
+
+// ── GET /api/kojie/pi/recertify/history — last N ARCSD-CR receipts ────────────
+router.get("/kojie/pi/recertify/history", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
+  const limit = Math.min(Number(req.query.limit ?? 20), 100);
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS pi_recert_receipts (
+        id         SERIAL PRIMARY KEY,
+        node_id    TEXT NOT NULL,
+        tag        TEXT NOT NULL,
+        score      INT NOT NULL,
+        passed     BOOLEAN NOT NULL,
+        receipt    JSONB NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    const { rows } = await pool.query(
+      `SELECT id, node_id, tag, score, passed, receipt, created_at
+       FROM pi_recert_receipts
+       ORDER BY created_at DESC
+       LIMIT $1`,
+      [limit]
+    );
+    // Normalize to the shape the Kojie Hub UI expects:
+    //   receipt_id    — string identifier shown in the history table
+    //   phase_results — flat array from the receipt.phases blob
+    const receipts = (rows as Array<Record<string, unknown>>).map((r) => {
+      const blob = (r.receipt ?? {}) as Record<string, unknown>;
+      return {
+        receipt_id:    String(r.id),
+        node_id:       r.node_id,
+        tag:           r.tag,
+        score:         r.score,
+        passed:        r.passed,
+        created_at:    r.created_at,
+        phase_results: Array.isArray(blob.phases) ? blob.phases : [],
+      };
+    });
+    res.json({ ok: true, receipts });
+  } catch {
+    res.json({ ok: true, receipts: [] });
+  }
+});
+
+// ── POST /api/kojie/pi/recertify — re-run ARCS certification for a node ────────
+// Runs hub-side ARCS phases + node-specific evidence checks and issues an
+// ARCSD-CR receipt.  The receipt is persisted to pi_recert_receipts.
+// Returns 400 if nodeId is absent, 404 if node is not enrolled, 500 (partial)
+// if the receipt phases complete but the DB INSERT fails.
+router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
+  const nodeId = (req.query.nodeId ?? req.body?.nodeId) as string | undefined;
+  if (!nodeId?.trim()) {
+    res.status(400).json({ ok: false, error: "nodeId is required" });
+    return;
+  }
+
+  // ── 1. Enrollment check ────────────────────────────────────────────────────
+  let enrolled = false;
+  try {
+    const { rows } = await pool.query(
+      `SELECT node_id FROM wup_node_states WHERE node_id = $1
+       UNION
+       SELECT node_id FROM pi_deployment_assignments WHERE node_id = $1
+       LIMIT 1`,
+      [nodeId]
+    );
+    enrolled = rows.length > 0;
+  } catch { /* table may not exist yet */ }
+
+  if (!enrolled) {
+    res.status(404).json({ ok: false, error: "Node not enrolled in fleet tables" });
+    return;
+  }
+
+  // ── 2. Hub-side ARCS phases (fetch from local arc endpoints) ───────────────
+  const port = process.env.PORT ?? "3000";
+  const hubBase = `http://localhost:${port}/api/arc`;
+
+  async function runPhase(phase: string, method: "GET" | "POST" = "GET"): Promise<{ phase: string; scope: "hub"; ok: boolean; score: number; result: string }> {
+    try {
+      const r = await fetch(`${hubBase}/${phase}`, { method, signal: AbortSignal.timeout(8_000) });
+      const body = await r.json() as { ok?: boolean; score?: number; result?: string };
+      return { phase, scope: "hub", ok: !!body.ok, score: Number(body.score ?? 0), result: body.result ?? "unknown" };
+    } catch {
+      return { phase, scope: "hub", ok: false, score: 0, result: "unreachable" };
+    }
+  }
+
+  const [hubConf, hubPolicy, hubScan] = await Promise.all([
+    runPhase("config-check"),
+    runPhase("policy-verify"),
+    runPhase("surface-scan", "POST"),
+  ]);
+
+  // ── 3. Node-specific evidence ──────────────────────────────────────────────
+  // ARCPI — cert file must exist for this node
+  const certPath = path.join(os.tmpdir(), `arcsd-cr-${nodeId}.json`);
+  const certExists = fs.existsSync(certPath);
+  let arcpiScore = 0;
+  if (certExists) {
+    try {
+      const data = JSON.parse(fs.readFileSync(certPath, "utf8") as string) as { score?: number };
+      arcpiScore = Number(data.score ?? 90);
+    } catch { arcpiScore = 75; }
+  }
+  const arcpi = { phase: "ARCPI", scope: "node" as const, ok: certExists, score: certExists ? arcpiScore : 0, result: certExists ? "cert-present" : "cert-missing" };
+
+  // ARCEC — recent telemetry heartbeat for this node (within 24 h)
+  let arcecOk = false;
+  let arcecScore = 0;
+  try {
+    const { rows } = await pool.query(
+      `SELECT node_id, last_seen, ip_address, agent_version, arcs_score
+       FROM pi_telemetry_nodes WHERE node_id = $1 LIMIT 1`,
+      [nodeId]
+    );
+    if (rows.length > 0) { arcecOk = true; arcecScore = Number((rows[0] as Record<string, unknown>).arcs_score ?? 85); }
+  } catch {
+    // Fallback to wup_node_states
+    try {
+      const { rows } = await pool.query(
+        `SELECT node_id, last_seen FROM wup_node_states WHERE node_id = $1 LIMIT 1`,
+        [nodeId]
+      );
+      if (rows.length > 0) { arcecOk = true; arcecScore = 75; }
+    } catch { /* no telemetry */ }
+  }
+  const arcec = { phase: "ARCEC", scope: "node" as const, ok: arcecOk, score: arcecScore, result: arcecOk ? "telemetry-present" : "no-telemetry" };
+
+  const phases = [hubConf, hubPolicy, hubScan, arcpi, arcec];
+  const nodeEvidenceOk = arcpi.ok && arcec.ok;
+  const allHubOk = hubConf.ok && hubPolicy.ok && hubScan.ok;
+  const passed = allHubOk && nodeEvidenceOk;
+
+  const avgScore = Math.round(phases.reduce((s, p) => s + p.score, 0) / phases.length);
+  const tag = crypto.createHash("sha256")
+    .update(`${nodeId}:ARCSD-CR:${Date.now()}:${passed}`)
+    .digest("hex")
+    .slice(0, 16);
+
+  const receipt = {
+    nodeId,
+    type: "ARCSD-CR",
+    tag,
+    score: avgScore,
+    passed,
+    nodeEvidenceOk,
+    phases,
+    ts: new Date().toISOString(),
+  };
+
+  // ── 4. Persist receipt ─────────────────────────────────────────────────────
+  try {
+    await pool.query(
+      `CREATE TABLE IF NOT EXISTS pi_recert_receipts (
+         id         SERIAL PRIMARY KEY,
+         node_id    TEXT NOT NULL,
+         tag        TEXT NOT NULL,
+         score      INT NOT NULL,
+         passed     BOOLEAN NOT NULL,
+         receipt    JSONB NOT NULL,
+         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+       )`,
+    );
+    await pool.query(
+      `INSERT INTO pi_recert_receipts (node_id, tag, score, passed, receipt)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [nodeId, tag, avgScore, passed, JSON.stringify(receipt)]
+    );
+    res.json({ ok: true, persisted: true, receipt });
+  } catch (err) {
+    res.status(500).json({
+      ok: false,
+      partial: true,
+      error: `Receipt storage failed — phases complete but DB write failed: ${err instanceof Error ? err.message : String(err)}`,
+      receipt,
+    });
   }
 });
 

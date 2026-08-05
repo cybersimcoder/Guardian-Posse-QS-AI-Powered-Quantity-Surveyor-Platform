@@ -400,7 +400,7 @@ const FIELD_WRITE_PATHS = new Set([
 
 // Pi Fleet + Desktop Agent write paths — FAM-PCT / FAM-PMN / FAM-NDP / FAM-DFI / FAM-DCSA
 // nodes authenticate with KOJIE_API_KEY Bearer token (no browser session available).
-const PI_WRITE_PATHS_RE = /^\/(api|api-server\/api)\/(pi-node\/heartbeat|pi-telemetry\/ingest|pi-mesh\/(announce|peer-connect|gossip|offline-queue|bridge-relay|quorum|health-beacon|partition|merge)|pi-nuclear\/(radiation-reading|contamination-survey|waste-package|free-release|criticality-alert|dose-projection|remediation-milestone)|pi-doe\/(access-event|ot-anomaly|emission-reading|environment-reading|power-reading|backup-power-state|cui-boundary-event|cmmc-reading|physical-security)|desktop\/agent\/(boot|telemetry|offline-drain))(\/|$)?(\?.*)?$/;
+const PI_WRITE_PATHS_RE = /^\/(api|api-server\/api)\/(pi-node\/heartbeat|pi-telemetry\/(ingest|heartbeat)|kojie\/pentest\/checkin|pi-mesh\/(announce|peer-connect|gossip|offline-queue|bridge-relay|quorum|health-beacon|partition|merge)|pi-nuclear\/(radiation-reading|contamination-survey|waste-package|free-release|criticality-alert|dose-projection|remediation-milestone)|pi-doe\/(access-event|ot-anomaly|emission-reading|environment-reading|power-reading|backup-power-state|cui-boundary-event|cmmc-reading|physical-security)|desktop\/agent\/(boot|telemetry|offline-drain))(\/|$)?(\?.*)?$/;
 // CRM public-read paths bypass Clerk dev-browser check. Writes go through
 // Clerk so they can optionally resolve an authenticated user.
 const CRM_PUBLIC_READ_PREFIX_RE = /^\/(api|api-server\/api)\/(crm\/(dashboard|pipeline|contacts|deals|activities|audit-trail)(\/\d+)?|slack\/(feed|sync-log))(\/|$)?(\?.*)?$/;
@@ -417,11 +417,19 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     const bearer = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
     if (apiKey && bearer && bearer === apiKey) return next();
   }
-  // Pi Fleet write paths (FAM-PCT + FAM-PMN) — authenticated with KOJIE_API_KEY
+  // Pi Fleet write paths (FAM-PCT + FAM-PMN) — authenticated with KOJIE_API_KEY.
   if (req.method === "POST" && PI_WRITE_PATHS_RE.test(req.originalUrl.split("?")[0])) {
-    const apiKey = process.env.KOJIE_API_KEY;
-    const bearer = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
-    if (apiKey && bearer && bearer === apiKey) return next();
+    const kojieKey = process.env.KOJIE_API_KEY;
+    const bearer   = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
+    if (kojieKey && bearer && bearer === kojieKey) return next();
+  }
+  // PTEX pentest nodes use PENTEST_API_KEY — accepted only for the two PTEX
+  // write paths (checkin + heartbeat) to enforce least-privilege.
+  const PTEX_PATHS_RE = /^\/(api|api-server\/api)\/(kojie\/pentest\/checkin|pi-telemetry\/heartbeat)(\/|$)?(\?.*)?$/;
+  if (req.method === "POST" && PTEX_PATHS_RE.test(req.originalUrl.split("?")[0])) {
+    const pentestKey = process.env.PENTEST_API_KEY;
+    const bearer     = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
+    if (pentestKey && bearer && bearer === pentestKey) return next();
   }
   // CRM read-only routes are public — skip Clerk entirely so the guardian-crm
   // frontend can call them without a signed-in session.

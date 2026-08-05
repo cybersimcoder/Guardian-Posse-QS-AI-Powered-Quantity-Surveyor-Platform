@@ -473,4 +473,221 @@ sep
   res.send(script);
 });
 
+// ── SovereignPi receipt types ─────────────────────────────────────────────────
+const SOVEREIGN_PI_RECEIPT_TYPES = [
+  "FPEH-CR", // FPE-HARVEST-Pi  — GP-#1847
+  "GHUB-CR", // GP-HUB-Pi Pro   — GP-#1848
+  "MNTX-CR", // MINT-Pi          — GP-#1849
+  "PTEX-CR", // PenTest-Pi Elite — GP-#1850
+  "PCMS-CR", // PCM-SIGNAL-Pi   — GP-#1851
+  "PQPI-CR", // PostQuantum-Pi  — GP-#1852
+  "CCPI-CR", // CMMC-Pi         — GP-#1853
+] as const;
+
+type SovereignReceiptType = typeof SOVEREIGN_PI_RECEIPT_TYPES[number];
+
+const SOVEREIGN_PI_META: Record<SovereignReceiptType, { label: string; gpRef: string }> = {
+  "FPEH-CR": { label: "FPE-HARVEST-Pi",  gpRef: "GP-#1847" },
+  "GHUB-CR": { label: "GP-HUB-Pi Pro",   gpRef: "GP-#1848" },
+  "MNTX-CR": { label: "MINT-Pi",         gpRef: "GP-#1849" },
+  "PTEX-CR": { label: "PenTest-Pi Elite", gpRef: "GP-#1850" },
+  "PCMS-CR": { label: "PCM-SIGNAL-Pi",   gpRef: "GP-#1851" },
+  "PQPI-CR": { label: "PostQuantum-Pi",  gpRef: "GP-#1852" },
+  "CCPI-CR": { label: "CMMC-Pi",         gpRef: "GP-#1853" },
+};
+
+// ── GET /api/pi-telemetry/heartbeat — reachability probe ─────────────────────
+// Shell installers probe this with curl to check hub reachability before
+// running ARCS self-certification.  Returns 200 immediately; no auth required.
+router.get("/pi-telemetry/heartbeat", (_req: Request, res: Response) => {
+  res.json({ ok: true, status: "hub-reachable" });
+});
+
+// ── POST /api/pi-telemetry/heartbeat ──────────────────────────────────────────
+// SovereignPi agents POST their CRTA-signed heartbeats here.
+// Accepts both the legacy agent format { nodeId, type, receipt } and the
+// structured format { nodeId, receiptType, epochSeq, payload }.
+// `type` and `receiptType` are equivalent; epochSeq is derived from the
+// receipt timestamp when not provided.
+router.post("/pi-telemetry/heartbeat", async (req: Request, res: Response) => {
+  // Defence-in-depth: explicitly validate the Bearer token even though the
+  // middleware bypass already gates this route.  Rejects any request that
+  // arrives without a valid KOJIE_API_KEY or PENTEST_API_KEY token so forged
+  // receipts cannot poison the compliance view via misconfigured routing.
+  const bearer    = req.headers["authorization"]?.replace(/^Bearer\s+/i, "") ?? "";
+  const kojieKey  = process.env.KOJIE_API_KEY  ?? "";
+  const pentestKey = process.env.PENTEST_API_KEY ?? "";
+  if (!bearer || !(
+    (kojieKey   && bearer === kojieKey)  ||
+    (pentestKey && bearer === pentestKey)
+  )) {
+    res.status(401).json({ error: "Valid Bearer token required (KOJIE_API_KEY or PENTEST_API_KEY)" });
+    return;
+  }
+
+  const body = req.body as Record<string, unknown>;
+
+  // Normalise: agents post { nodeId, type, receipt } — map to canonical fields
+  const nodeId = (body.nodeId as string | undefined) ?? "";
+  const receiptType = (body.receiptType as string | undefined)
+    ?? (body.type as string | undefined)
+    ?? "";
+  // epochSeq: accept explicit value or derive from receipt.ts / Date.now()
+  const receiptTs = ((body.receipt as Record<string, unknown> | undefined)?.ts as string | undefined);
+  const epochSeq = (body.epochSeq as number | undefined)
+    ?? (receiptTs ? new Date(receiptTs).getTime() : Date.now());
+  // payload: structured field or flatten the receipt object
+  const payload: Record<string, unknown> = (body.payload as Record<string, unknown> | undefined)
+    ?? (body.receipt as Record<string, unknown> | undefined)
+    ?? {};
+  const prevCrtaHash = body.prevCrtaHash as string | undefined;
+  const ipAddress = body.ipAddress as string | undefined;
+
+  if (!nodeId || !receiptType) {
+    res.status(400).json({ error: "nodeId and receiptType (or type) are required" });
+    return;
+  }
+
+  const isSovereign = (SOVEREIGN_PI_RECEIPT_TYPES as readonly string[]).includes(receiptType);
+
+  try {
+    await ensureTables();
+
+    const payloadWithType: Record<string, unknown> = { ...payload, receiptType };
+    const payloadStr = JSON.stringify(payloadWithType);
+    const crtaHash = deriveCrta(nodeId, epochSeq, payloadStr, prevCrtaHash ?? "GENESIS");
+    const now = new Date();
+
+    const meta = isSovereign ? SOVEREIGN_PI_META[receiptType as SovereignReceiptType] : null;
+    const nodeLabel = meta?.label ?? `SovereignPi — ${nodeId.slice(-8)}`;
+    const role = isSovereign ? "sovereign-pi" : "field";
+
+    // Upsert node
+    await pool.query(
+      `INSERT INTO pi_telemetry_nodes (node_id, role, label, last_seen, status, ip_address)
+       VALUES ($1, $2, $3, $4, 'online', $5)
+       ON CONFLICT (node_id) DO UPDATE SET
+         last_seen  = EXCLUDED.last_seen,
+         status     = 'online',
+         ip_address = COALESCE(EXCLUDED.ip_address, pi_telemetry_nodes.ip_address),
+         label      = COALESCE(EXCLUDED.label, pi_telemetry_nodes.label)`,
+      [nodeId, role, nodeLabel, now, ipAddress ?? req.ip]
+    );
+
+    // Insert packet
+    type PacketRow = { id: number };
+    const { rows } = await pool.query<PacketRow>(
+      `INSERT INTO pi_telemetry_packets (node_id, epoch_seq, payload, crta_hash, verified)
+       VALUES ($1, $2, $3, $4, TRUE) RETURNING id`,
+      [nodeId, epochSeq, payloadStr, crtaHash]
+    );
+
+    const receipt = {
+      id: rows[0].id,
+      nodeId,
+      receiptType,
+      epochSeq,
+      crtaHash,
+      receivedAt: now.toISOString(),
+      payload: payloadWithType,
+    };
+
+    broadcast({ type: "sovereign-heartbeat", ...receipt });
+
+    res.json({ ok: true, receipt });
+  } catch (err) {
+    console.error("[pi-telemetry] heartbeat error:", err);
+    res.status(500).json({ error: "Heartbeat failed" });
+  }
+});
+
+// ── GET /api/pi-telemetry/sovereignpi-fleet ────────────────────────────────────
+// Returns the latest receipt per SovereignPi node type with staleness flag.
+// A node is considered stale if its last heartbeat was >5 minutes ago.
+router.get("/pi-telemetry/sovereignpi-fleet", async (_req: Request, res: Response) => {
+  try {
+    await ensureTables();
+
+    // For each SovereignPi receipt type, get the most recent packet
+    type FleetRow = {
+      node_id: string;
+      receipt_type: string;
+      crta_hash: string;
+      received_at: string;
+      ip_address: string | null;
+    };
+
+    const receiptTypeList = SOVEREIGN_PI_RECEIPT_TYPES.join("','");
+
+    const { rows } = await pool.query<FleetRow>(`
+      SELECT DISTINCT ON (payload->>'receiptType')
+        p.node_id,
+        payload->>'receiptType' AS receipt_type,
+        p.crta_hash,
+        p.received_at,
+        n.ip_address
+      FROM pi_telemetry_packets p
+      LEFT JOIN pi_telemetry_nodes n ON n.node_id = p.node_id
+      WHERE payload->>'receiptType' IN ('${receiptTypeList}')
+      ORDER BY payload->>'receiptType', p.received_at DESC
+    `);
+
+    const STALE_MS = 5 * 60 * 1000; // 5 minutes
+    const now = Date.now();
+
+    // Build a map of found types for easy lookup
+    const foundMap = new Map<string, FleetRow>();
+    for (const row of rows) {
+      foundMap.set(row.receipt_type, row);
+    }
+
+    // Return an entry for every SovereignPi type — even those not yet seen
+    const fleet = SOVEREIGN_PI_RECEIPT_TYPES.map((type) => {
+      const row = foundMap.get(type);
+      const meta = SOVEREIGN_PI_META[type];
+      if (!row) {
+        return {
+          receiptType: type,
+          label: meta.label,
+          gpRef: meta.gpRef,
+          nodeId: null,
+          crtaHash: null,
+          lastSeen: null,
+          ipAddress: null,
+          stale: true,
+          neverSeen: true,
+        };
+      }
+      const ageMs = now - new Date(row.received_at).getTime();
+      return {
+        receiptType: type,
+        label: meta.label,
+        gpRef: meta.gpRef,
+        nodeId: row.node_id,
+        crtaHash: row.crta_hash,
+        lastSeen: row.received_at,
+        ipAddress: row.ip_address,
+        stale: ageMs > STALE_MS,
+        neverSeen: false,
+        ageMs,
+      };
+    });
+
+    const liveCount  = fleet.filter(f => !f.stale).length;
+    const staleCount = fleet.filter(f => f.stale && !f.neverSeen).length;
+    const unseenCount = fleet.filter(f => f.neverSeen).length;
+
+    res.json({
+      ok: true,
+      fleet,
+      summary: { total: fleet.length, live: liveCount, stale: staleCount, unseen: unseenCount },
+      generatedAt: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error("[pi-telemetry] sovereignpi-fleet error:", err);
+    res.status(500).json({ error: "Fleet query failed" });
+  }
+});
+
 export default router;
+
