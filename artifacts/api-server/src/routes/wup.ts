@@ -157,10 +157,10 @@ router.post("/release", requireAuth, requireSuperAdmin, async (req: Request, res
   const bundleBytes = readFileSync(bundlePath);
   const bundleHash = createHash("sha256").update(bundleBytes).digest("hex");
   const bundleSizeKb = Math.round(bundleBytes.length / 1024);
-  const ts = ackTs ?? appliedAt ?? new Date().toISOString();
+  const ts = new Date().toISOString();
   const rId = makeReleaseId(version);
   const operator = (req as any).verifiedEmail ?? "superadmin";
-  const r = receipts ?? {};
+  const r: Record<string, string> = {};
 
   await db.execute(sql`
     INSERT INTO wup_releases
@@ -204,7 +204,7 @@ router.get("/check", async (req: Request, res: Response) => {
 
   if (!latest.rows.length) return res.json({ update: false });
 
-  const row = result.rows[0] as any;
+  const row = latest.rows[0] as any;
   if (row.version === version) return res.json({ update: false, currentVersion: version });
 
   await db.execute(sql`
@@ -233,16 +233,16 @@ router.get("/download/:id", async (req: Request, res: Response) => {
   if (!nodeId || !token) return res.status(401).json({ error: "nodeId + token required" });
 
   const expected = hmac(HUB_KEY(), `${nodeId}|${id}`);
-  if (clientToken !== expected) {
+  if (token !== expected) {
     return res.status(403).json({ error: "invalid download token" });
   }
 
-    const result = await db.execute(sql`
-      SELECT node_id,wl_id,current_version,target_version,
-             last_check_at,last_ack_at,ack_status,last_release_id,
-             ip_addr,hostname,wupsd_cr
-      FROM wup_node_states ORDER BY last_check_at DESC NULLS LAST
-    `);
+  const result = await db.execute(sql`
+    SELECT id, version, bundle_hash, bundle_path
+    FROM wup_releases
+    WHERE id = ${id}
+    LIMIT 1
+  `);
 
   if (!result.rows.length) return res.status(404).json({ error: "release not found" });
   const row = result.rows[0] as any;
@@ -266,7 +266,7 @@ router.post("/ack", async (req: Request, res: Response) => {
   if (!["applied","failed","rolled_back"].includes(status)) return res.status(400).json({ error: "invalid status" });
   if (!nodeId || !rId) return res.status(400).json({ error: "nodeId + releaseId required" });
 
-  const ts = ackTs ?? appliedAt ?? new Date().toISOString();
+  const ts = new Date().toISOString();
   const c = buildAckChain(nodeId, rId, status, health, ts);
 
   // Only advance current_version when the node confirms a successful apply.
@@ -420,5 +420,3 @@ router.get("/download-token", async (req: Request, res: Response) => {
 });
 
 export default router;
-
-  const clientToken = req.query.token as string | undefined;
