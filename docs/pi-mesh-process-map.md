@@ -31,6 +31,35 @@ All server traffic compresses transparently through the encoder without any conf
 
 ---
 
+## 1a. Where the Hub Connects
+
+The GP-HUB-Pi Pro connects to your **management network** — the same out-of-band VLAN used for switch SSH, SNMP, and remote administration. It is not in any traffic path.
+
+```
+MANAGEMENT NETWORK (out-of-band VLAN)
+──────────────────────────────────────────────────────────────────
+
+  [GP-HUB-Pi Pro] ──── management switch ──── L3 switch mgmt port
+                    │                     └─── MINT-Pi  (SNMP/SSH)
+                    │                     └─── CMMC-Pi
+                    │                     └─── PostQuantum-Pi
+                    │
+                    └── outbound HTTPS only ── GP relay (gpcybersecurity.com)
+                                                    │
+                                                    ├── PCM-SIGNAL-Pi encoder (WAN edge VLAN)
+                                                    ├── PCM-SIGNAL-Pi decoder (remote site)
+                                                    └── PenTest-Pi (temporary, test VLAN)
+```
+
+**Rules:**
+- **One outbound HTTPS port** on the management firewall — that is the only firewall rule the hub needs. No inbound.
+- All Pi nodes phone home through the GP relay — they do not need L2 adjacency with the hub.
+- Nodes on remote sites or different VLANs (encoder, decoder, field Pis) reach the hub via the relay, not directly.
+- Hub serves install scripts to Pis joining on the same management LAN; remote Pis pull their scripts from the relay.
+- Strict-segmentation environments: hub on the OOB management VLAN (typically 172.16.x.x or dedicated OOB range). MINT-Pi on the same management VLAN since it polls the switch management port. PCM-SIGNAL-Pi on the WAN-edge VLAN or physically in-line — reports to the relay independently.
+
+---
+
 ## 2. Install Count Formula
 
 You need **one encoder/decoder pair per major transit corridor**, not one per server.
