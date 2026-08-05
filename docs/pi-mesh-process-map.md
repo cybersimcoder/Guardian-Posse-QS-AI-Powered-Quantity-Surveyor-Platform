@@ -70,7 +70,24 @@ The hub software is Node.js (Guardian QS + API server). It runs identically on m
 - Run the dashboard in a browser on the same machine while the hub serves
 - Full macOS developer tooling available for script changes and debugging
 
-**One difference:** macOS uses `launchd` instead of `systemd` for service persistence. The install script writes a `~/Library/LaunchAgents/com.gp.hub.plist` instead of a systemd unit. The hub software is identical — only the service manager differs.
+**One difference:** macOS uses `launchd` instead of `systemd` for service persistence. Running `bash scripts/offline/install-mac-hub.sh` writes a LaunchAgent plist so the hub restarts automatically on reboot and after sleep — no operator intervention required.
+
+**launchd service details:**
+
+| Property | Value |
+|---|---|
+| Plist path | `~/Library/LaunchAgents/com.guardianposse.hub.plist` |
+| Label | `com.guardianposse.hub` |
+| `RunAtLoad` | `true` — hub starts immediately on login |
+| `KeepAlive` | `true` — launchd restarts the hub if it exits for any reason |
+| Logs | `/tmp/guardianposse-hub.log`, `/tmp/guardianposse-hub-err.log` |
+| Remove | `bash scripts/offline/install-mac-hub.sh --remove-autostart` |
+
+**What survives a sleep/reboot:**
+- macOS sleep: launchd keeps the plist bootstrapped in `gui/<uid>` session. After wake, if the hub process exited (e.g. Postgres was unavailable), `KeepAlive` causes launchd to restart it automatically.
+- Reboot: `RunAtLoad true` means launchd starts the hub as soon as the user logs in — no manual intervention.
+
+**Dashboard badge:** the hub node panel shows a "macOS / launchd" badge (or "Linux / systemd" on Pi) sourced from `GET /api/hub/service-info`. This lets operators confirm at a glance that the persistence layer is correctly configured.
 
 Connect via standard Ethernet to the management switch (or Wi-Fi if the management VLAN is accessible over Wi-Fi). Outbound HTTPS to the GP relay is the only port needed.
 

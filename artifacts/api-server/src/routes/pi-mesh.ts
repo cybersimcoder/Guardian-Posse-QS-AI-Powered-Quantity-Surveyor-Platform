@@ -606,6 +606,45 @@ router.post("/pi-mesh/merge", async (req: Request, res: Response) => {
   }
 });
 
+// ── GET /api/hub/service-info — hub OS + service-manager metadata ────────────
+// Returns the service manager and plist/unit-file path for the running hub so
+// the dashboard can render the correct "macOS / launchd" or "Linux / systemd"
+// service badge in the node panel without any client-side OS sniffing.
+router.get("/hub/service-info", (_req: Request, res: Response) => {
+  const platform = process.platform; // "darwin" | "linux" | "win32" …
+  const home = process.env.HOME ?? process.env.USERPROFILE ?? "";
+
+  if (platform === "darwin") {
+    res.json({
+      os: "darwin",
+      serviceManager: "launchd",
+      label: "com.guardianposse.hub",
+      plistPath: `${home}/Library/LaunchAgents/com.guardianposse.hub.plist`,
+      badge: "macOS / launchd",
+      keepAlive: true,
+      runAtLoad: true,
+    });
+  } else if (platform === "linux") {
+    res.json({
+      os: "linux",
+      serviceManager: "systemd",
+      label: "guardian-posse-hub",
+      unitPath: "/etc/systemd/system/guardian-posse-hub.service",
+      badge: "Linux / systemd",
+      keepAlive: true,
+      runAtLoad: true,
+    });
+  } else {
+    res.json({
+      os: platform,
+      serviceManager: "manual",
+      badge: `${platform} / manual`,
+      keepAlive: false,
+      runAtLoad: false,
+    });
+  }
+});
+
 // ── GET /api/pi-mesh/topology — full mesh state for UI ───────────────────────
 router.get("/pi-mesh/topology", async (_req: Request, res: Response) => {
   try {

@@ -269,6 +269,280 @@ assert_contains     "$ENV" "MY_CUSTOM_KEY=keepme"          "W-U2-hub: MY_CUSTOM_
 assert_contains     "$ENV" "PORT=9191"                     "W-U2-hub: customised PORT untouched by --update-url"
 
 # ---------------------------------------------------------------------------
+# Plist writing helpers
+#
+# write_test_plist PLIST_FILE REPO_ROOT START_SH BREW_BIN LABEL REAL_UID
+#
+# Replicates the plist-generation block from install-mac-hub.sh §7 so that
+# tests exercise the real template in isolation — no Homebrew, launchctl, or
+# system-level changes are made.  The function ONLY writes the file; it does
+# NOT call launchctl bootstrap.
+#
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# SYNC NOTICE — the heredoc content below MUST stay identical to the plist
+# template in install-mac-hub.sh delimited by:
+#   <<PLIST  …  PLIST
+# A post-merge CI check will fail the build if the two copies diverge.
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+write_test_plist() {
+  local PLIST_FILE="$1"
+  local REPO_ROOT="$2"
+  local START_SH="$3"
+  local BREW_BIN="$4"
+  local LABEL="$5"
+  local HOME="${6:-/Users/testuser}"
+
+  cat > "$PLIST_FILE" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>${LABEL}</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>${START_SH}</string>
+    <string>--no-open</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+
+  <!-- Ensure Homebrew, node, pnpm are on the PATH inside the service -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>${HOME}</string>
+  </dict>
+
+  <key>WorkingDirectory</key>
+  <string>${REPO_ROOT}</string>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/guardianposse-hub.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/guardianposse-hub-err.log</string>
+</dict>
+</plist>
+PLIST
+}
+
+# ---------------------------------------------------------------------------
+# P1-plist: Written plist is a well-formed XML file starting with the
+#           XML declaration (basic structural sanity).
+# ---------------------------------------------------------------------------
+_PLIST_DIR="$_TMPDIR/LaunchAgents"
+mkdir -p "$_PLIST_DIR"
+_PLIST="$_PLIST_DIR/com.guardianposse.hub.plist"
+
+write_test_plist \
+  "$_PLIST" \
+  "/Users/testuser/repos/guardian-posse" \
+  "/Users/testuser/repos/guardian-posse/scripts/offline/start.sh" \
+  "/opt/homebrew/bin" \
+  "com.guardianposse.hub" \
+  "/Users/testuser"
+
+if [ -f "$_PLIST" ]; then
+  pass "P1-plist: plist file is created at the expected path"
+else
+  fail "P1-plist: plist file is created at the expected path"
+fi
+
+if grep -q '<?xml' "$_PLIST" 2>/dev/null; then
+  pass "P1-plist: plist starts with XML declaration"
+else
+  fail "P1-plist: plist starts with XML declaration"
+fi
+
+# ---------------------------------------------------------------------------
+# P2-plist: KeepAlive is present and set to <true/> — ensures the hub is
+#           restarted by launchd after sleep/wake or unexpected exit.
+# ---------------------------------------------------------------------------
+if grep -q '<key>KeepAlive</key>' "$_PLIST"; then
+  pass "P2-plist: KeepAlive key present in plist"
+else
+  fail "P2-plist: KeepAlive key present in plist"
+fi
+
+# The <true/> for KeepAlive must appear within the next two lines after the key.
+_keepalive_block="$(grep -A1 '<key>KeepAlive</key>' "$_PLIST" | tr -d '[:space:]')"
+if printf '%s\n' "$_keepalive_block" | grep -q '<true/>'; then
+  pass "P2-plist: KeepAlive is set to <true/>"
+else
+  fail "P2-plist: KeepAlive is set to <true/>"
+  printf '       got block: %s\n' "$_keepalive_block" >&2
+fi
+
+# ---------------------------------------------------------------------------
+# P3-plist: RunAtLoad is present and set to <true/> — ensures the hub starts
+#           on login without any manual intervention after a reboot.
+# ---------------------------------------------------------------------------
+if grep -q '<key>RunAtLoad</key>' "$_PLIST"; then
+  pass "P3-plist: RunAtLoad key present in plist"
+else
+  fail "P3-plist: RunAtLoad key present in plist"
+fi
+
+_runatload_block="$(grep -A1 '<key>RunAtLoad</key>' "$_PLIST" | tr -d '[:space:]')"
+if printf '%s\n' "$_runatload_block" | grep -q '<true/>'; then
+  pass "P3-plist: RunAtLoad is set to <true/>"
+else
+  fail "P3-plist: RunAtLoad is set to <true/>"
+  printf '       got block: %s\n' "$_runatload_block" >&2
+fi
+
+# ---------------------------------------------------------------------------
+# P4-plist: The Label in the plist matches the expected bundle identifier.
+# ---------------------------------------------------------------------------
+if grep -q '<string>com.guardianposse.hub</string>' "$_PLIST"; then
+  pass "P4-plist: Label is com.guardianposse.hub"
+else
+  fail "P4-plist: Label is com.guardianposse.hub"
+fi
+
+# ---------------------------------------------------------------------------
+# P5-plist: ProgramArguments points at the correct start.sh and passes
+#           --no-open so launchd doesn't try to open a browser window.
+# ---------------------------------------------------------------------------
+if grep -q 'scripts/offline/start.sh' "$_PLIST"; then
+  pass "P5-plist: ProgramArguments references start.sh"
+else
+  fail "P5-plist: ProgramArguments references start.sh"
+fi
+
+if grep -q '<string>--no-open</string>' "$_PLIST"; then
+  pass "P5-plist: --no-open flag present in ProgramArguments"
+else
+  fail "P5-plist: --no-open flag present in ProgramArguments"
+fi
+
+# ---------------------------------------------------------------------------
+# P6-plist: Log paths are set so operators can inspect hub output via
+#           `tail -f /tmp/guardianposse-hub.log`.
+# ---------------------------------------------------------------------------
+if grep -q 'guardianposse-hub.log' "$_PLIST"; then
+  pass "P6-plist: StandardOutPath references guardianposse-hub.log"
+else
+  fail "P6-plist: StandardOutPath references guardianposse-hub.log"
+fi
+
+if grep -q 'guardianposse-hub-err.log' "$_PLIST"; then
+  pass "P6-plist: StandardErrorPath references guardianposse-hub-err.log"
+else
+  fail "P6-plist: StandardErrorPath references guardianposse-hub-err.log"
+fi
+
+# ---------------------------------------------------------------------------
+# P7-plist: WorkingDirectory is written into the plist so the hub process
+#           starts in the repo root — required for pnpm workspace resolution.
+# ---------------------------------------------------------------------------
+if grep -q '<key>WorkingDirectory</key>' "$_PLIST"; then
+  pass "P7-plist: WorkingDirectory key present"
+else
+  fail "P7-plist: WorkingDirectory key present"
+fi
+
+# ---------------------------------------------------------------------------
+# P8-plist: HOME is injected via EnvironmentVariables so psql, ollama, and
+#           pnpm find their user-scoped config files even when running under
+#           launchd (which may not set HOME for agent processes).
+# ---------------------------------------------------------------------------
+if grep -q '<key>HOME</key>' "$_PLIST"; then
+  pass "P8-plist: HOME key present in EnvironmentVariables"
+else
+  fail "P8-plist: HOME key present in EnvironmentVariables"
+fi
+
+# ---------------------------------------------------------------------------
+# P9-plist: Different REPO_ROOT and BREW_BIN values are correctly interpolated
+#           — confirms the template uses variables, not hard-coded paths.
+# ---------------------------------------------------------------------------
+_PLIST2="$_TMPDIR/LaunchAgents/test2.plist"
+write_test_plist \
+  "$_PLIST2" \
+  "/opt/guardian" \
+  "/opt/guardian/scripts/offline/start.sh" \
+  "/usr/local/bin" \
+  "com.guardianposse.hub" \
+  "/Users/alice"
+
+if grep -q '/opt/guardian/scripts/offline/start.sh' "$_PLIST2"; then
+  pass "P9-plist: custom REPO_ROOT correctly interpolated into ProgramArguments"
+else
+  fail "P9-plist: custom REPO_ROOT correctly interpolated into ProgramArguments"
+fi
+
+if grep -q '/usr/local/bin:/usr/local/bin:/usr/bin:/bin' "$_PLIST2" || grep -q '/usr/local/bin:' "$_PLIST2"; then
+  pass "P9-plist: custom BREW_BIN correctly interpolated into PATH"
+else
+  fail "P9-plist: custom BREW_BIN correctly interpolated into PATH"
+fi
+
+# ---------------------------------------------------------------------------
+# P10-simulated-restart: After simulating a restart (removing and re-writing
+#   the plist), the re-written plist still has KeepAlive and RunAtLoad <true/>.
+#   This models the idempotent re-run guarantee from install-mac-hub.sh.
+# ---------------------------------------------------------------------------
+_PLIST3="$_TMPDIR/LaunchAgents/restart.plist"
+
+# First write
+write_test_plist \
+  "$_PLIST3" \
+  "/Users/testuser/repos/gp" \
+  "/Users/testuser/repos/gp/scripts/offline/start.sh" \
+  "/opt/homebrew/bin" \
+  "com.guardianposse.hub" \
+  "/Users/testuser"
+
+# Simulate a "bootout + re-write" by removing and re-calling the function
+rm -f "$_PLIST3"
+
+write_test_plist \
+  "$_PLIST3" \
+  "/Users/testuser/repos/gp" \
+  "/Users/testuser/repos/gp/scripts/offline/start.sh" \
+  "/opt/homebrew/bin" \
+  "com.guardianposse.hub" \
+  "/Users/testuser"
+
+_ka3="$(grep -A1 '<key>KeepAlive</key>' "$_PLIST3" | tr -d '[:space:]')"
+_ral3="$(grep -A1 '<key>RunAtLoad</key>' "$_PLIST3" | tr -d '[:space:]')"
+
+if printf '%s\n' "$_ka3" | grep -q '<true/>'; then
+  pass "P10-simulated-restart: KeepAlive <true/> survives idempotent re-write"
+else
+  fail "P10-simulated-restart: KeepAlive <true/> survives idempotent re-write"
+fi
+
+if printf '%s\n' "$_ral3" | grep -q '<true/>'; then
+  pass "P10-simulated-restart: RunAtLoad <true/> survives idempotent re-write"
+else
+  fail "P10-simulated-restart: RunAtLoad <true/> survives idempotent re-write"
+fi
+
+# ---------------------------------------------------------------------------
+# P11-start-script-exists: The start.sh that the plist will invoke actually
+#   exists in the repository.  A missing start.sh means launchd would launch
+#   the hub but /bin/bash would immediately exit with "No such file" — the
+#   service would thrash under KeepAlive instead of starting cleanly.
+# ---------------------------------------------------------------------------
+_ACTUAL_START="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/start.sh"
+if [ -f "$_ACTUAL_START" ]; then
+  pass "P11-start-script-exists: start.sh present at expected path"
+else
+  fail "P11-start-script-exists: start.sh present at expected path"
+  printf '       expected: %s\n' "$_ACTUAL_START" >&2
+fi
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 echo

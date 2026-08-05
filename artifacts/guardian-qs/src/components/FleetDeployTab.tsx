@@ -8,7 +8,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Cpu, RefreshCw, CheckCircle2, AlertTriangle, Clock, MinusCircle,
   ChevronDown, ChevronRight, Printer, Upload, Square, CheckSquare,
-  MapPin, Shield, Server, Radio, Trash2,
+  MapPin, Shield, Server, Radio, Trash2, Monitor,
 } from "lucide-react";
 import { openPrintReport } from "@/lib/print-report";
 
@@ -248,6 +248,13 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
   const [batchNodes,    setBatchNodes]    = useState<BatchNodeStatus[]>([]);
   const [deploying,     setDeploying]     = useState(false);
 
+  // Hub service-manager info (macOS / launchd or Linux / systemd)
+  const [hubServiceInfo, setHubServiceInfo] = useState<{
+    badge: string; os: string; serviceManager: string;
+    plistPath?: string; unitPath?: string;
+    keepAlive: boolean; runAtLoad: boolean;
+  } | null>(null);
+
   // Per-node placement edits before saving
   const [placementEdits, setPlacementEdits] = useState<Record<string, PlacementData>>({});
 
@@ -259,6 +266,14 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const emailQ  = encodeURIComponent(userEmail);
+
+  // Fetch hub service info once on mount
+  useEffect(() => {
+    fetch(`${API}/api/hub/service-info`)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d?.badge) setHubServiceInfo(d); })
+      .catch(() => { /* non-critical — badge simply won't render */ });
+  }, [API]);
 
   // Auth header for write routes (requireAuth middleware verifies the JWT server-side).
   const authHeaders = (): Record<string, string> => {
@@ -508,7 +523,27 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
       {/* ── Action bar ─────────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex-1 min-w-0">
-          <h3 className="text-amber-300 font-bold text-sm uppercase tracking-wide">Vertical Fleet Deployment</h3>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-amber-300 font-bold text-sm uppercase tracking-wide">Vertical Fleet Deployment</h3>
+            {/* macOS / launchd (or Linux / systemd) hub service badge */}
+            {hubServiceInfo && (
+              <span
+                data-testid="hub-service-badge"
+                title={hubServiceInfo.plistPath ?? hubServiceInfo.unitPath ?? hubServiceInfo.badge}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-mono font-semibold tracking-wide ${
+                  hubServiceInfo.os === "darwin"
+                    ? "border-sky-700/60 bg-sky-900/20 text-sky-300"
+                    : "border-emerald-700/60 bg-emerald-900/20 text-emerald-300"
+                }`}
+              >
+                <Monitor className="w-3 h-3 flex-shrink-0" />
+                {hubServiceInfo.badge}
+                {hubServiceInfo.keepAlive && (
+                  <span className="ml-0.5 opacity-70">· KeepAlive</span>
+                )}
+              </span>
+            )}
+          </div>
           <p className="text-slate-500 text-xs mt-0.5">
             {allNodes.length} {allNodes.length === 1 ? "node" : "nodes"} in mesh · {assignedCount} assigned · bulk push via WUP release chain
           </p>

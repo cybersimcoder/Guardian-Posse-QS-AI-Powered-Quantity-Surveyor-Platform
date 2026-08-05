@@ -5188,20 +5188,8 @@ router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Respons
       : `SELECT * FROM wup_node_states ORDER BY last_check_at DESC`;
     const queryParams = batchId ? [batchId] : [];
     const { rows } = await pool.query(query, params);
-    return res.json({ ok: true, batchId: batchId ?? null, count: rows.length, nodes: rows, ts: new Date().toISOString() });
-  } catch {
-    return res.json({ ok: true, batchId: null, count: 0, nodes: [], ts: new Date().toISOString() });
-  }
-});
-
-// ── GET /api/kojie/deploy-assignments ─────────────────────────────────────────
-// Returns all saved placement assignments so Fleet Deploy tab can pre-populate.
-// JWT required — Kojie identity verified server-side.
-router.get("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
-  if (!verifiedKojieEmail(req, res)) return;
-  try {
     const { rows } = await pool.query(query, params);
-    type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
+  type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
     const assignments = (rows as AssignRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
       placement: r.placement_json ?? {}, updatedAt: r.updated_at,
@@ -5334,9 +5322,8 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
 router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
   const { batchId } = req.params;
-  try {
     const { rows } = await pool.query(query, params);
-    type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
+  type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
     const batchNodes = (rows as BatchRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
       releaseId: r.release_id, status: r.status, ackStatus: r.ack_status,
