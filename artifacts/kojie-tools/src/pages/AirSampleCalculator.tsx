@@ -522,8 +522,8 @@ export default function AirSampleCalculator() {
                 onLoad={() => {
                   if (dacBridge.alphaDac_uCi_mL) setAlphaDacInput(dacBridge.alphaDac_uCi_mL.toExponential(3));
                   if (dacBridge.betaDac_uCi_mL)  setBetaDacInput(dacBridge.betaDac_uCi_mL.toExponential(3));
-                  if (dacBridge.facility) setBuilding(b => b || dacBridge.facility);
-                  if (dacBridge.location) setLocation(l => l || dacBridge.location);
+                  if (dacBridge.facility) setBuilding(b => b || (dacBridge.facility ?? b));
+                  if (dacBridge.location) setLocation(l => l || (dacBridge.location ?? l));
                   setDacBridge(null);
                 }}
               />

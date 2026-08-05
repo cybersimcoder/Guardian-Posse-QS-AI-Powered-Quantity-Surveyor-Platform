@@ -233,13 +233,13 @@ export default function SampleSizeCalculator() {
         {/* B15 — Guardian QS project context (reverse-direction bridge) */}
         <GuardianContextBanner
           canApply={(c) => {
-            const v = c.primaryIsotope ? c.dcglValues[c.primaryIsotope] : undefined;
+            const v = c.primaryIsotope ? (c.dcglValues ?? {})[c.primaryIsotope] : undefined;
             return typeof v === "number" && Number.isFinite(v) && v > 0;
           }}
-          onApply={(c) => { setDcglW(String(c.dcglValues[c.primaryIsotope])); }}
+          onApply={(c) => { setDcglW(String((c.dcglValues ?? {})[c.primaryIsotope ?? ""])); }}
           applyLabel="Use this DCGL_W"
           describe={(c, enabled) => enabled
-            ? <>Project Data Hub has DCGL_W for <span className="font-mono text-emerald-300">{c.primaryIsotope}</span> = <span className="font-mono text-emerald-300">{c.dcglValues[c.primaryIsotope].toLocaleString()}</span> {c.dcglUnits}. Apply to size your sample plan to detect that release threshold (sigma_b should still reflect your detector's measured background; do not auto-prefill).</>
+            ? <>Project Data Hub has DCGL_W for <span className="font-mono text-emerald-300">{c.primaryIsotope}</span> = <span className="font-mono text-emerald-300">{((c.dcglValues ?? {})[c.primaryIsotope ?? ""] ?? 0).toLocaleString()}</span> {c.dcglUnits}. Apply to size your sample plan to detect that release threshold (sigma_b should still reflect your detector's measured background; do not auto-prefill).</>
             : <>This project has no DCGL_W set for its primary isotope yet — open the Project Data Hub in Guardian QS to add one, then return here to size the survey.</>}
         />
 

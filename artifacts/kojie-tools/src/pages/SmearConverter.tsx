@@ -225,7 +225,7 @@ export default function SmearConverter() {
         {/* B15 — Guardian QS project context (reverse-direction bridge) */}
         <GuardianContextBanner
           canApply={(c) => !!c.primaryIsotope && Object.prototype.hasOwnProperty.call(CLASS_LIMITS, c.primaryIsotope)}
-          onApply={(c) => { setNuclide(c.primaryIsotope); }}
+          onApply={(c) => { if (c.primaryIsotope) setNuclide(c.primaryIsotope); }}
           applyLabel="Use this nuclide"
           describe={(c, enabled) => enabled
             ? <>Project's primary isotope is <span className="font-mono text-emerald-300">{c.primaryIsotope}</span> — apply to set the radionuclide for waste classification under 10 CFR 61.55.</>

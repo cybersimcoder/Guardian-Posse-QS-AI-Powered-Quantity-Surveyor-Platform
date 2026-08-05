@@ -75,6 +75,7 @@ export function PcmChainProvider({ children }: { children: React.ReactNode }) {
       return () => clearTimeout(tid);
     }
     emit(location || "/");
+    return undefined;
   }, [location]);
 
   return (

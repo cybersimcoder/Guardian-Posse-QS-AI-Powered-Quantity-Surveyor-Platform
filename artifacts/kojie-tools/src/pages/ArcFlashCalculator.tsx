@@ -289,11 +289,11 @@ export default function ArcFlashCalculator() {
         {faultBridge && !ibfN && (
           <CrossCalcBanner
             tool="Fault Current Calculator"
-            detail={`Isc = ${faultBridge.Isc_kA.toFixed(2)} kA at ${faultBridge.voltage_V} V — click Load to pre-fill`}
+            detail={`Isc = ${Number(faultBridge.Isc_kA).toFixed(2)} kA at ${faultBridge.voltage_V} V — click Load to pre-fill`}
             storageKey="kojie_bridge_fault_arcflash_dismissed"
             onLoad={() => {
-              setIbf(String(faultBridge.Isc_kA.toFixed(3)));
-              const kV = faultBridge.voltage_V / 1000;
+              setIbf(String(Number(faultBridge.Isc_kA).toFixed(3)));
+              const kV = Number(faultBridge.voltage_V) / 1000;
               const matched = VOLTAGES.find(v => Math.abs(v.v - kV) < 0.001);
               if (matched) setVoltKey(String(matched.v));
               else setCustomV(String(kV));

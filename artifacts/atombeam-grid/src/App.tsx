@@ -1,15 +1,15 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { motion, useReducedMotion } from "framer-motion";
-import { ClerkProvider, useUser } from "@clerk/react";
+import { ClerkProvider, useUser, useClerk } from "@clerk/react";
 import { initPostHog, identifyUser } from "@/lib/analytics";
-import { SignInPromptModal } from "@/components/SignInPromptModal";
 import { Header } from "@/components/Header";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, Lock, LogIn, UserPlus } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { API_BASE } from "@/lib/api";
 
 // ── Lazy page imports — each loads only when its route is visited ─────────────
 const NotFound                           = lazy(() => import("@/pages/not-found"));
@@ -622,6 +622,111 @@ function PostHogIdentifier() {
   return null;
 }
 
+// ── Site-wide auth gate ───────────────────────────────────────────────────────
+// Full-screen sign-in wall. Unauthenticated visitors cannot browse IP-rich
+// pages. Every authenticated access is logged to the audit trail.
+function SiteAuthGate({ children }: { children: React.ReactNode }) {
+  const { isLoaded, isSignedIn, user } = useUser();
+  const { openSignIn, openSignUp } = useClerk();
+  const logged = useRef(false);
+
+  // Log first access after sign-in (fire-and-forget, non-blocking)
+  useEffect(() => {
+    if (!isSignedIn || !user || logged.current) return;
+    logged.current = true;
+    fetch(`${API_BASE}audit/nav`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        page: window.location.pathname,
+        action: "site_access",
+        app: "guardianposse-grid",
+        userId: user.id,
+        email: user.primaryEmailAddress?.emailAddress ?? null,
+        ts: new Date().toISOString(),
+        ua: navigator.userAgent.slice(0, 120),
+      }),
+    }).catch(() => {});
+  }, [isSignedIn, user]);
+
+  // Loading: show dark screen (no flash)
+  if (!isLoaded) {
+    return (
+      <div className="fixed inset-0 bg-[#060b14] flex items-center justify-center">
+        <div className="w-6 h-6 rounded-full border-2 border-cyan-400/40 border-t-cyan-400 animate-spin" />
+      </div>
+    );
+  }
+
+  // Not signed in: show hard gate
+  if (!isSignedIn) {
+    return (
+      <div className="fixed inset-0 bg-[#060b14] flex flex-col items-center justify-center p-6"
+        style={{ backgroundImage: "radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,229,255,0.07), transparent)" }}>
+        {/* subtle grid */}
+        <div className="absolute inset-0 pointer-events-none opacity-20"
+          style={{ backgroundImage: "radial-gradient(circle, rgba(0,229,255,0.12) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
+
+        <motion.div className="relative z-10 w-full max-w-sm flex flex-col items-center gap-6 text-center"
+          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}>
+
+          {/* brand mark */}
+          <div className="flex flex-col items-center gap-3">
+            <div className="p-3.5 rounded-2xl border border-cyan-400/25 bg-cyan-400/8">
+              <Lock className="w-7 h-7 text-cyan-400" />
+            </div>
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-widest text-cyan-400/60 mb-1">
+                Guardian Posse™ · PCM^RTOS
+              </div>
+              <h1 className="text-2xl font-bold text-white">
+                Restricted Platform
+              </h1>
+            </div>
+          </div>
+
+          {/* access notice */}
+          <div className="rounded-xl border border-cyan-400/15 bg-cyan-400/5 px-5 py-4 text-left space-y-1.5">
+            <div className="flex items-center gap-2 text-cyan-300 text-xs font-semibold">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              Access is monitored and logged
+            </div>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              This platform contains proprietary IP, patent-pending inventions, and
+              deployment tooling. All access events are timestamped and recorded. Sign in
+              to continue.
+            </p>
+          </div>
+
+          {/* actions */}
+          <div className="flex flex-col gap-2.5 w-full">
+            <button
+              onClick={() => openSignIn({})}
+              className="flex items-center justify-center gap-2 w-full rounded-xl py-3 font-semibold text-sm text-[#060b14] transition-all hover:opacity-90"
+              style={{ background: "linear-gradient(135deg, #00E5FF, #0ab6f8)" }}>
+              <LogIn className="w-4 h-4" />
+              Sign in to access
+            </button>
+            <button
+              onClick={() => openSignUp({})}
+              className="flex items-center justify-center gap-2 w-full rounded-xl border border-white/10 py-3 font-semibold text-sm text-white/70 hover:text-white hover:border-white/20 transition-all">
+              <UserPlus className="w-4 h-4" />
+              Create account
+            </button>
+          </div>
+
+          <p className="font-mono text-[10px] text-slate-600">
+            GP-#1219–#1883 · VeriGate · PCM^RTOS · SDVOSB
+          </p>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
 // ── Global ambient background — floating orbs in GP brand colors ────────────
 function GlobalAmbientBg() {
   const reduce = useReducedMotion();
@@ -712,8 +817,9 @@ function AppWithClerk() {
       signInFallbackRedirectUrl="/"
     >
       <PostHogIdentifier />
-      <SignInPromptModal />
-      <AppInner />
+      <SiteAuthGate>
+        <AppInner />
+      </SiteAuthGate>
     </ClerkProvider>
   );
 }

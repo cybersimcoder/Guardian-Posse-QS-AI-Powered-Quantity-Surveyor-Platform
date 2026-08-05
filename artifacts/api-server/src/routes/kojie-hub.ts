@@ -5644,10 +5644,6 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
     runPhase("evidence-harvest"),
   ]);
 
-  const arcCertDir = process.env.GP_ARC_CERT_DIR ?? "/var/lib/gp-arc";
-
-  const arcCertDir = process.env.GP_ARC_CERT_DIR ?? "/var/lib/gp-arc";
-
   // ── 3. Node-specific evidence ──────────────────────────────────────────────
   // ARCPI — cert file must exist for this node.
   // Use GP_ARC_CERT_DIR (matches where ARCS bash scripts write receipts).

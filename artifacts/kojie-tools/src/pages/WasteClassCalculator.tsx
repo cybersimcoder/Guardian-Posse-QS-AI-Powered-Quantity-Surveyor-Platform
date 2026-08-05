@@ -241,7 +241,7 @@ export default function WasteClassCalculator() {
       classification: result.overallClass,
       sumFracA: result.sumFracA,
       sumFracC: result.sumFracC,
-      isotopes: populatedIsotopes,
+      isotopes: (populatedIsotopes as unknown) as import("@/lib/calcDataBridge").WasteIsotope[],
       totalIsotopes: populatedIsotopes.length,
     });
   }, [result, entries, concEntries]);
@@ -413,10 +413,11 @@ export default function WasteClassCalculator() {
 
           {/* Cross-calc banner — bulk-load isotope inventory from NDA Report (P1) */}
           {ndaBridge && Array.isArray(ndaBridge.isotopes) && ndaBridge.isotopes.length > 0 && (() => {
-            const known = ndaBridge.isotopes.filter(i =>
-              i && typeof i.symbol === "string"
-              && typeof i.concCiM3 === "number" && Number.isFinite(i.concCiM3)
-              && NUCLIDE_DB.some(n => n.symbol === i.symbol)
+            type NdaIsotope = { symbol: string; concCiM3: number };
+            const known = (ndaBridge.isotopes as unknown[]).filter((i): i is NdaIsotope =>
+              !!i && typeof (i as NdaIsotope).symbol === "string"
+              && typeof (i as NdaIsotope).concCiM3 === "number" && Number.isFinite((i as NdaIsotope).concCiM3)
+              && NUCLIDE_DB.some(n => n.symbol === (i as NdaIsotope).symbol)
             );
             if (known.length === 0) return null;
             return (
@@ -442,10 +443,10 @@ export default function WasteClassCalculator() {
           })()}
 
           {/* Cross-calc banner — load post-decay concentration from Decay Storage (B3) */}
-          {decayBridge && decayBridge.decayConc_Ci_m3 > 0 && NUCLIDE_DB.some(n => n.symbol === decayBridge.nuclide) && (
+          {decayBridge && (decayBridge.decayConc_Ci_m3 ?? 0) > 0 && NUCLIDE_DB.some(n => n.symbol === decayBridge.nuclide) && (
             <CrossCalcBanner
               tool={t("bridges.toolDecay")}
-              detail={`${decayBridge.nuclide} · ${decayBridge.decayConc_Ci_m3.toExponential(3)} Ci/m³ ${
+              detail={`${decayBridge.nuclide} · ${(decayBridge.decayConc_Ci_m3 ?? 0).toExponential(3)} Ci/m³ ${
                 decayBridge.timeToClassA_yr != null && decayBridge.timeToClassA_yr > 0
                   ? t("bridges.decay.afterStorage", { years: decayBridge.timeToClassA_yr.toFixed(1) })
                   : t("bridges.decay.noDecay", { cls: decayBridge.currentClass })
@@ -454,7 +455,7 @@ export default function WasteClassCalculator() {
               onLoad={() => {
                 setEntries(prev => [
                   ...prev,
-                  { id: nextId, symbol: decayBridge.nuclide, conc: decayBridge.decayConc_Ci_m3.toExponential(6), unit: "ci_m3", material: "Decay-in-storage waste" },
+                  { id: nextId, symbol: decayBridge.nuclide, conc: (decayBridge.decayConc_Ci_m3 ?? 0).toExponential(6), unit: "ci_m3", material: "Decay-in-storage waste" },
                 ]);
                 setNextId(n => n + 1);
                 setDecayBridge(null);

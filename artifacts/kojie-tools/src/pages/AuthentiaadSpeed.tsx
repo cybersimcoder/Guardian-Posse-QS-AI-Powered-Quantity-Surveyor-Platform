@@ -1739,12 +1739,12 @@ function TabAuthentiaC2() {
 
           {/* Receipt chain */}
           <div className="space-y-2">
-            {result.receipts?.athr && <ReceiptCard title="Authentia Receipt" color="text-cyan-400 bg-cyan-950/60 border-cyan-800" receipt={result.receipts.athr as Record<string, unknown>} />}
-            {result.receipts?.athp && <ReceiptCard title="Provenance"        color="text-blue-400 bg-blue-950/60 border-blue-800" receipt={result.receipts.athp as Record<string, unknown>} />}
-            {result.receipts?.athi && <ReceiptCard title="Integrity Chain"   color="text-violet-400 bg-violet-950/60 border-violet-800" receipt={result.receipts.athi as Record<string, unknown>} />}
-            {result.receipts?.athv && <ReceiptCard title="Verdict Norm."     color="text-emerald-400 bg-emerald-950/60 border-emerald-800" receipt={result.receipts.athv as Record<string, unknown>} />}
-            {result.receipts?.athl && <ReceiptCard title="Latency Chain"     color="text-amber-400 bg-amber-950/60 border-amber-800" receipt={result.receipts.athl as Record<string, unknown>} />}
-            {result.receipts?.atho && <ReceiptCard title="Offline Fallback"  color="text-orange-400 bg-orange-950/60 border-orange-800" receipt={result.receipts.atho as Record<string, unknown>} />}
+            {!!result.receipts?.athr && <ReceiptCard title="Authentia Receipt" color="text-cyan-400 bg-cyan-950/60 border-cyan-800" receipt={result.receipts.athr as Record<string, unknown>} />}
+            {!!result.receipts?.athp && <ReceiptCard title="Provenance"        color="text-blue-400 bg-blue-950/60 border-blue-800" receipt={result.receipts.athp as Record<string, unknown>} />}
+            {!!result.receipts?.athi && <ReceiptCard title="Integrity Chain"   color="text-violet-400 bg-violet-950/60 border-violet-800" receipt={result.receipts.athi as Record<string, unknown>} />}
+            {!!result.receipts?.athv && <ReceiptCard title="Verdict Norm."     color="text-emerald-400 bg-emerald-950/60 border-emerald-800" receipt={result.receipts.athv as Record<string, unknown>} />}
+            {!!result.receipts?.athl && <ReceiptCard title="Latency Chain"     color="text-amber-400 bg-amber-950/60 border-amber-800" receipt={result.receipts.athl as Record<string, unknown>} />}
+            {!!result.receipts?.atho && <ReceiptCard title="Offline Fallback"  color="text-orange-400 bg-orange-950/60 border-orange-800" receipt={result.receipts.atho as Record<string, unknown>} />}
           </div>
         </div>
       )}

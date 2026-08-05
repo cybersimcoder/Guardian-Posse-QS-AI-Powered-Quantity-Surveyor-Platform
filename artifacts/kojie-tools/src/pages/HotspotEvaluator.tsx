@@ -227,11 +227,11 @@ export default function HotspotEvaluator() {
         {/* B15 — Guardian QS project context (reverse-direction bridge) */}
         <GuardianContextBanner
           canApply={(c) => {
-            const v = c.primaryIsotope ? c.dcglValues[c.primaryIsotope] : undefined;
+            const v = c.primaryIsotope ? (c.dcglValues ?? {})[c.primaryIsotope] : undefined;
             return typeof v === "number" && Number.isFinite(v) && v > 0;
           }}
           onApply={(c) => {
-            const dcgl = c.dcglValues[c.primaryIsotope];
+            const dcgl = (c.dcglValues ?? {})[c.primaryIsotope ?? ""];
             setPresetIdx(2); // Custom
             setDcglW(dcgl.toString());
             // Default DCGL_EMC heuristic of 3× DCGL_W when no project-specific
@@ -243,7 +243,7 @@ export default function HotspotEvaluator() {
           }}
           applyLabel="Use this DCGL"
           describe={(c, enabled) => enabled
-            ? <>Project Data Hub has DCGL_W for <span className="font-mono text-emerald-300">{c.primaryIsotope}</span> = <span className="font-mono text-emerald-300">{c.dcglValues[c.primaryIsotope]}</span> {c.dcglUnits}. Apply it as the Custom preset — DCGL_EMC defaults to 3× DCGL_W as a practical heuristic; override with site-specific Area Factor per MARSSIM §8.5 / NUREG-1505 before any clearance decision.</>
+            ? <>Project Data Hub has DCGL_W for <span className="font-mono text-emerald-300">{c.primaryIsotope}</span> = <span className="font-mono text-emerald-300">{(c.dcglValues ?? {})[c.primaryIsotope ?? ""]}</span> {c.dcglUnits}. Apply it as the Custom preset — DCGL_EMC defaults to 3× DCGL_W as a practical heuristic; override with site-specific Area Factor per MARSSIM §8.5 / NUREG-1505 before any clearance decision.</>
             : <>This project has no DCGL_W set for its primary isotope yet. Open the Project Data Hub in Guardian QS to add one, then return here to prefill.</>}
         />
 

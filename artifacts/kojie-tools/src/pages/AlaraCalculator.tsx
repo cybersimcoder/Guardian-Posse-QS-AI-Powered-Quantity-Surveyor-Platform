@@ -413,7 +413,7 @@ export default function AlaraCalculator() {
         )}
 
         {/* Cross-calc info banner — Hot Spot Evaluator (B4) ─────────────────── */}
-        {hotspotBridge && hotspotBridge.totalMeasurements > 0 && (
+        {hotspotBridge && (hotspotBridge.totalMeasurements ?? 0) > 0 && (
           <div className="rounded-2xl border border-orange-500/30 bg-orange-500/5 p-5 flex items-start gap-3">
             <Flame className="w-5 h-5 text-orange-400 shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
@@ -433,11 +433,11 @@ export default function AlaraCalculator() {
                   : "text-emerald-400"
                 }`}>{hotspotBridge.status}</span>{" · "}
                 <span className="font-mono">{t("bridges.hotspot.hotSpotsFmt", { count: hotspotBridge.hotspotMeasurements, total: hotspotBridge.totalMeasurements })}</span>
-                {" · "}{t("bridges.hotspot.weightedAvgLabel")} <span className="font-mono">{hotspotBridge.weightedAvg.toLocaleString()}</span> {hotspotBridge.unitLabel} ({(hotspotBridge.fracOfDcglW * 100).toFixed(1)}% {t("bridges.hotspot.ofDcglW")})
-                {hotspotBridge.emcExceedances > 0 ? <> · <span className="text-red-400 font-bold">{
-                  hotspotBridge.emcExceedances === 1
-                    ? t("bridges.hotspot.emcExceedanceOne", { count: hotspotBridge.emcExceedances })
-                    : t("bridges.hotspot.emcExceedanceOther", { count: hotspotBridge.emcExceedances })
+                {" · "}{t("bridges.hotspot.weightedAvgLabel")} <span className="font-mono">{(hotspotBridge.weightedAvg ?? 0).toLocaleString()}</span> {hotspotBridge.unitLabel} ({((hotspotBridge.fracOfDcglW ?? 0) * 100).toFixed(1)}% {t("bridges.hotspot.ofDcglW")})
+                {(hotspotBridge.emcExceedances ?? 0) > 0 ? <> · <span className="text-red-400 font-bold">{
+                  (hotspotBridge.emcExceedances ?? 0) === 1
+                    ? t("bridges.hotspot.emcExceedanceOne", { count: hotspotBridge.emcExceedances ?? 0 })
+                    : t("bridges.hotspot.emcExceedanceOther", { count: hotspotBridge.emcExceedances ?? 0 })
                 }</span></> : null}
               </p>
               <p className="text-[13px] text-muted-foreground/80 leading-relaxed">

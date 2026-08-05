@@ -144,19 +144,26 @@ export const bridgeDoseRate = makeBridge<{
 // ── Hotspot → ALARA Calculator ────────────────────────────────────────────────
 export const bridgeHotspot = makeBridge<{
   surveyUnitName: string; status: string; dcglW: number; dcglEmc: number; unitLabel: string;
+  totalMeasurements?: number; hotspotMeasurements?: number; weightedAvg?: number;
+  fracOfDcglW?: number; emcExceedances?: number; surveyUnitArea_ft2?: number;
 }>("kt_bridge_hotspot", "bridgeHotspot", (d) =>
   v.str(d.surveyUnitName) && v.nonNegNum(d.dcglW));
 
 // ── ALARA Summary ─────────────────────────────────────────────────────────────
 export const bridgeAlara = makeBridge<{
-  totalMremYr: number; personType: string; pctOfLimit: number; locationCount: number; topLocationName: string;
+  totalMremYr: number; personType: string; pctOfLimit: number; locationCount: number;
+  topLocationName: string; topLocationMremYr?: number;
+  surveyUnitName?: string; status?: string; dcglW?: number; dcglEmc?: number; unitLabel?: string;
+  totalMeasurements?: number; hotspotMeasurements?: number; weightedAvg?: number;
+  fracOfDcglW?: number; emcExceedances?: number;
 }>("kt_bridge_alara", "bridgeAlara", (d) =>
   v.nonNegNum(d.totalMremYr) && v.str(d.personType));
 
 // ── DAC Calculator → Air Sample ───────────────────────────────────────────────
 export const bridgeDac = makeBridge<{
   alphaDac_uCi_mL: number | null; alphaIsotope: string | null; alphaIsotopeName: string | null;
-  betaDac_uCi_mL: number | null; betaIsotope: string | null;
+  betaDac_uCi_mL: number | null; betaIsotope: string | null; betaIsotopeName?: string | null;
+  facility?: string | null; location?: string | null; inputMode?: string;
 }>("kt_bridge_dac", "bridgeDac", (_d) => true);
 
 // ── Nuclide → Cross-calc ──────────────────────────────────────────────────────
@@ -179,6 +186,7 @@ export const bridgeMda = makeBridge<{
 
 export const bridgeScanMdc = makeBridge<{
   mdc_dpm100: number; lc_dpm100: number; dcglW: number; surveyAdequate: boolean; probeLabel: string;
+  ratio?: number;
 }>("kt_bridge_scan_mdc", "bridgeScanMdc", (d) =>
   v.nonNegNum(d.mdc_dpm100) && v.str(d.probeLabel));
 
@@ -194,15 +202,18 @@ export const bridgeSmearInput = makeBridge<{
   v.nonNegNum(d.dpmPer100) && v.str(d.groupId));
 
 // ── Waste Manifest ────────────────────────────────────────────────────────────
+export interface WasteIsotope { symbol: string; concCiM3: number; fracA?: number; fracC?: number; }
 export const bridgeWasteManifest = makeBridge<{
-  containerId: string; classification: string; sumFracA: number; sumFracC: number; isotopes: unknown[];
+  containerId: string; classification: string; sumFracA: number; sumFracC: number;
+  isotopes: WasteIsotope[]; totalIsotopes?: number;
 }>("kt_bridge_waste_manifest", "bridgeWasteManifest", (d) =>
   v.str(d.classification) && v.nonNegNum(d.sumFracA));
 
 // ── Decay Storage ─────────────────────────────────────────────────────────────
 export const bridgeDecayStorage = makeBridge<{
   nuclide: string; initialConc_Ci_m3: number; currentClass: string;
-  halfLifeYr: number; classA_limit_Ci_m3: number; timeToClassA_yr: number;
+  halfLifeYr: number; classA_limit_Ci_m3: number; timeToClassA_yr: number | null;
+  volume_ft3?: number | null; decayConc_Ci_m3?: number | null; source?: string;
 }>("kt_bridge_decay_storage", "bridgeDecayStorage", (d) =>
   v.str(d.nuclide) && v.nonNegNum(d.initialConc_Ci_m3));
 
@@ -223,19 +234,26 @@ export const bridgeSampleSize = makeBridge<{
 export const bridgeHangerSchedule = makeBridge<{
   pipeNps: number; schedule: string; runLengthFt: number;
   numHangers: number; actualSpacingFt: number; perHangerLoadLb: number;
+  rodSize?: string | number | null; rodCapLb?: number; rodUtilPct?: number;
+  anchorSize?: string | null; seismicBracingRequired?: boolean;
 }>("kt_bridge_hanger_schedule", "bridgeHangerSchedule", (d) =>
   v.nonNegNum(d.numHangers) && v.str(d.schedule));
 
 // ── FDA Pathway ───────────────────────────────────────────────────────────────
-export const bridgeFdaPathway = makeBridge<{
+export interface FdaPathwayBridgeData {
   pathway: string; deviceClass: string; predicate: string; novel: boolean; lifeSupport: boolean;
-}>("kt_bridge_fda_pathway", "bridgeFdaPathway", (d) =>
+  exempt?: boolean;
+}
+export const bridgeFdaPathway = makeBridge<FdaPathwayBridgeData>(
+  "kt_bridge_fda_pathway", "bridgeFdaPathway", (d) =>
   v.str(d.pathway) && v.str(d.deviceClass));
 
 // ── ISO 14971 Risk Matrix ─────────────────────────────────────────────────────
-export const bridgeIso14971 = makeBridge<{
+export interface Iso14971BridgeData {
   severity: number; probability: number; region: string; score: number;
-}>("kt_bridge_iso14971", "bridgeIso14971", (d) =>
+}
+export const bridgeIso14971 = makeBridge<Iso14971BridgeData>(
+  "kt_bridge_iso14971", "bridgeIso14971", (d) =>
   v.nonNegNum(d.severity) && v.str(d.region));
 
 // ── EVM Dashboard ─────────────────────────────────────────────────────────────
@@ -266,7 +284,7 @@ export const bridgeMotors = makeBridge<{
   v.nonNegInt(d.totalMotors));
 
 // ── Compliance Checker ────────────────────────────────────────────────────────
-export interface FailedCheck { id: string; label: string; standard: string; }
+export interface FailedCheck { id?: string; checkId?: string; label: string; standard: string; citation?: string; }
 export const bridgeCompliance = makeBridge<{
   totalChecks: number; passCount: number; failCount: number; failedChecks: FailedCheck[];
 }>("kt_bridge_compliance", "bridgeCompliance", (d) =>
@@ -274,27 +292,32 @@ export const bridgeCompliance = makeBridge<{
 
 // ── Fault Current ─────────────────────────────────────────────────────────────
 export const bridgeFaultCurrent = makeBridge<{
-  Isc_kA: number; voltage_V: number; phase: number; Isc_panel_kA: number;
+  Isc_kA: number; voltage_V: number; phase: number | string; Isc_panel_kA: number;
 }>("kt_bridge_fault_current", "bridgeFaultCurrent", (d) =>
   v.nonNegNum(d.Isc_kA));
 
 // ── Arc Flash ─────────────────────────────────────────────────────────────────
 export const bridgeArcFlash = makeBridge<{
-  incidentEnergy_cal: number; ppeCat: number; ppeLabel: string; afbM: number; voltage_kV: number;
+  incidentEnergy_cal: number; ppeCat: number | string; ppeLabel: string;
+  afbM: number; voltage_kV: number; cfgKey?: string;
 }>("kt_bridge_arc_flash", "bridgeArcFlash", (d) =>
-  v.nonNegNum(d.incidentEnergy_cal) && v.str(d.ppeLabel));
+  v.nonNegNum(Number(d.incidentEnergy_cal)) && v.str(d.ppeLabel));
 
 // ── CFR Part 11 Assessor ──────────────────────────────────────────────────────
+export type Part11Verdict = string;
 export const bridgeCfrPart11 = makeBridge<{
   totalControls: number; applicableCount: number; metCount: number;
   partialCount: number; notMetCount: number; naCount: number;
-  weightedScorePct: number; verdict: string;
+  weightedScorePct: number; verdict: string; inspectionReady?: boolean;
+  failedControls?: unknown[];
 }>("kt_bridge_cfr_part11", "bridgeCfrPart11", (d) =>
   v.nonNegInt(d.totalControls) && v.str(d.verdict));
 
 // ── Guardian Context Banner ───────────────────────────────────────────────────
 export interface GuardianContextBridgeData {
   source: string; summary: string; timestamp: number;
+  facilityName?: string; projectId?: string;
+  primaryIsotope?: string; dcglValues?: Record<string, number>; dcglUnits?: string;
 }
 export const bridgeGuardianContext = makeBridge<GuardianContextBridgeData>(
   "kt_bridge_guardian_context", "bridgeGuardianContext",

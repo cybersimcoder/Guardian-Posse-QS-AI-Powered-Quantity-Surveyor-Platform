@@ -83,10 +83,10 @@ export default function FaultCurrentCalculator() {
   useEffect(() => {
     if (results) {
       bridgeFaultCurrent.save({
-        Isc_kA: results.Isc_kA,
-        voltage_V: results.V,
+        Isc_kA: Number(results.Isc_kA),
+        voltage_V: Number(results.V),
         phase: results.phase,
-        Isc_panel_kA: results.Isc_panel_kA,
+        Isc_panel_kA: Number(results.Isc_panel_kA),
       });
     }
   }, [results]);

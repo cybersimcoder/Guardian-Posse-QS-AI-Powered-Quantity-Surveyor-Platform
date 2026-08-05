@@ -87,7 +87,7 @@ const SC2_INVENTIONS: Invention[] = [
 const PLATFORMS = [
   { id: "gp",  label: "Guardian Posse™",       color: "#00E5FF", angle: 0,   r: 0,   center: true },
   { id: "vcg", label: "Velocity Capital Growth",color: "#F59E0B", angle: 30,  r: 38 },
-  { id: "ab",  label: "AtomBeam Grid",          color: "#34D399", angle: 90,  r: 38 }, // atombeam-brand-ok
+  { id: "gpc", label: "Guardian Posse PCM^RTOS", color: "#34D399", angle: 90,  r: 38 },
   { id: "qs",  label: "Guardian QS",            color: "#A78BFA", angle: 150, r: 38 },
   { id: "vl",  label: "Verified Legal AI",      color: "#D946EF", angle: 210, r: 38 },
   { id: "kt",  label: "Kojie Tools",            color: "#FB7185", angle: 270, r: 38 },
@@ -177,7 +177,7 @@ function SpiderWebSvg() {
 }
 
 // ── Live error-fix feed ───────────────────────────────────────────────────────
-const PLATFORMS_LIST = ["VCG", "AtomBeam", "GuardianQS", "VerifiedLegal", "KojieTools", "GPCyber"]; // atombeam-brand-ok
+const PLATFORMS_LIST = ["VCG", "GuardianPosse", "GuardianQS", "VerifiedLegal", "KojieTools", "GPCyber"];
 const ERROR_TYPES = ["schema-drift", "timeout", "assertion-fail", "rate-limit", "hash-mismatch", "api-403"];
 
 function ErrorFixFeed() {
@@ -288,7 +288,7 @@ function PlatformStatus() {
 
   const platforms = [
     { name: "Velocity Capital Growth",   url: "vcg", status: "connected",        receipt: "SC2VG-CR", color: "#F59E0B", uptime: "99.97%" },
-    { name: "AtomBeam Grid / PCM^RTOS",  url: "ab",  status: "connected",        receipt: "SC2PX-CR", color: "#34D399", uptime: "100%"   }, // atombeam-brand-ok
+    { name: "Guardian Posse PCM^RTOS",   url: "gpc", status: "connected",        receipt: "SC2PX-CR", color: "#34D399", uptime: "100%"   },
     { name: "Guardian QS Platform",      url: "qs",  status: "connected",        receipt: "SC2PX-CR", color: "#A78BFA", uptime: "99.99%" },
     { name: "Verified Legal AI",         url: "vl",  status: "connected",        receipt: "SC2PX-CR", color: "#D946EF", uptime: "99.95%" },
     { name: "Kojie AI Tools",            url: "kt",  status: "connected",        receipt: "SC2PX-CR", color: "#FB7185", uptime: "99.98%" },

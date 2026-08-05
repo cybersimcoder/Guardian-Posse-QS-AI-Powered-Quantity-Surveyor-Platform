@@ -165,7 +165,7 @@ export default function DcglCalculator() {
         {/* B15 — Guardian QS project context (reverse-direction bridge) */}
         <GuardianContextBanner
           canApply={(c) => {
-            if (!c.primaryIsotope) return false;
+            if (!c.primaryIsotope || !c.dcglValues) return false;
             const v = c.dcglValues[c.primaryIsotope];
             const hasProjectDcgl = typeof v === "number" && Number.isFinite(v) && v > 0;
             // Enable only when apply would actually do something — either the
@@ -173,7 +173,7 @@ export default function DcglCalculator() {
             return hasProjectDcgl || !!ISOTOPES.find(i => i.id === c.primaryIsotope);
           }}
           onApply={(c) => {
-            const projectDcgl = c.dcglValues[c.primaryIsotope];
+            const projectDcgl = (c.dcglValues ?? {})[c.primaryIsotope ?? ""];
             const hasProjectDcgl = typeof projectDcgl === "number" && Number.isFinite(projectDcgl) && projectDcgl > 0;
             if (hasProjectDcgl) {
               // Site-specific DCGL always overrides generic table values.
@@ -188,7 +188,7 @@ export default function DcglCalculator() {
           applyLabel="Use this isotope"
           describe={(c) => {
             const inList = ISOTOPES.find(i => i.id === c.primaryIsotope);
-            const projectDcgl = c.dcglValues[c.primaryIsotope];
+            const projectDcgl = (c.dcglValues ?? {})[c.primaryIsotope ?? ""];
             const hasProjectDcgl = typeof projectDcgl === "number" && Number.isFinite(projectDcgl) && projectDcgl > 0;
             if (hasProjectDcgl) {
               return <>Project Data Hub has site-specific DCGL_W for <span className="font-mono text-emerald-300">{c.primaryIsotope}</span> = <span className="font-mono text-emerald-300">{projectDcgl.toLocaleString()}</span> {c.dcglUnits}. Apply to load via the Custom path — site-specific DCGLs always override generic NUREG-1757 table values for clearance decisions.</>;

@@ -18,6 +18,7 @@ export interface NucleusReceiptBadgeProps {
   inputSummary: string;
   chainPageHref?: string;
   compact?: boolean;
+  variant?: string;
 }
 
 const FAMILY_META: Record<NucleusReceiptBadgeProps["familyCode"], {

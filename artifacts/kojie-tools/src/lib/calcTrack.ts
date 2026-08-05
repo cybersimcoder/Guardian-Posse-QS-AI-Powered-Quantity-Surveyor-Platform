@@ -4,6 +4,7 @@ const API_BASE = BASE.replace("/autospec", "/api-server");
 export interface CalcPayload {
   result?: string;
   category?: string;
+  [key: string]: unknown;
 }
 
 export function trackCalcUse(tool: string, payload?: CalcPayload) {

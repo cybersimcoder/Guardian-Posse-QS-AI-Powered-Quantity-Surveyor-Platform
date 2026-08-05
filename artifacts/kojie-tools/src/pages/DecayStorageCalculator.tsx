@@ -178,7 +178,7 @@ export default function DecayStorageCalculator() {
       classA_limit_Ci_m3: nuclide.classA,
       timeToClassA_yr: timeToA,
       decayConc_Ci_m3: +decayConc.toPrecision(6),
-      volume_ft3: vol > 0 ? vol : null,
+      volume_ft3: vol > 0 ? vol : undefined,
       source: "decay-storage",
     });
   }, [c0, nuclide, currentClass, timeToA, needsDIS, vol]);
