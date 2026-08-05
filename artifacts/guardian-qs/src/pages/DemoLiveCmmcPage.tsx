@@ -442,7 +442,7 @@ export default function DemoLiveCmmcPage() {
                 </div>
               ) : (
                 <p className="text-xs text-slate-500 italic">
-                  Evidence for this practice auto-populates as Pi codec packets flow.
+                  Evidence for this practice auto-populates as Pi data packets flow.
                   Start the Live Demo Dashboard and send packets to generate records.
                 </p>
               )}

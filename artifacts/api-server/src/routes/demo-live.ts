@@ -62,7 +62,7 @@ const DEFAULT_CONFIG: DemoConfig = {
   wanCostPerGb:  0.09,
   bandwidthMbps: 100,
   targetRatio:   3.2,
-  nodeLabel:     "PCM-SIGNAL-Pi",
+  nodeLabel:     "SovereignPi-Node-01",
   nodeId:        "demo-node-01",
   mode:          "simulation",
 };

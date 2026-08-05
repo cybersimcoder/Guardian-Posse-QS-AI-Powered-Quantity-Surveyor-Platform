@@ -318,7 +318,7 @@ export default function DemoLivePage() {
   // Settings state
   const [costPerGb, setCostPerGb]     = useState(0.09);
   const [mode, setMode]               = useState<"simulation" | "live">("simulation");
-  const [nodeLabel, setNodeLabel]     = useState("PCM-SIGNAL-Pi");
+  const [nodeLabel, setNodeLabel]     = useState("SovereignPi-Node-01");
 
   // ── SSE connection ─────────────────────────────────────────────────────────
   useEffect(() => {
@@ -653,7 +653,7 @@ export default function DemoLivePage() {
       {/* ── Footer bar ─────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between px-6 py-2 bg-slate-900/60 border-t border-slate-800">
         <span className="text-[10px] text-slate-600 font-mono">
-          GP-#1847–#1853 · SovereignPi Series · PCM-SIGNAL-Pi · FAM-NKS Nucleus Codec
+          GP-#1847–#1853 · SovereignPi Series · {snap?.config.nodeLabel ?? nodeLabel}
         </span>
         <span className="text-[10px] text-slate-600 font-mono">
           NKSCV-CR · CRTA chain depth: {snap?.packetsTotal ?? 0}
