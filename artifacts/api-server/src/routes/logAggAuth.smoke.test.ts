@@ -88,6 +88,7 @@ async function boot(): Promise<{ server: http.Server; base: string }> {
 
   const app = express();
   app.use(express.json());
+  // Mount at /api/log-agg to match index.ts — routes use relative paths (/stats, etc.)
   app.use("/api/log-agg", logAggRouter);
 
   const server = http.createServer(app);

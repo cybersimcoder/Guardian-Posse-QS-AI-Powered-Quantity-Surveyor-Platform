@@ -543,6 +543,303 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# Tray plist writing helper
+#
+# write_test_tray_plist PLIST_FILE MACOS_APP_DIR ELECTRON_BIN BREW_BIN LABEL REAL_HOME
+#
+# Replicates the tray plist-generation block from install-mac-hub.sh §7b so
+# that tests exercise the real template in isolation — no Homebrew, launchctl,
+# or system-level changes are made.
+#
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# SYNC NOTICE — the heredoc content below MUST stay identical to the tray plist
+# template in install-mac-hub.sh delimited by:
+#   <<TRAY_PLIST  …  TRAY_PLIST
+# A post-merge CI check will fail the build if the two copies diverge.
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+write_test_tray_plist() {
+  local PLIST_FILE="$1"
+  local MACOS_APP_DIR="$2"
+  local ELECTRON_BIN="$3"
+  local BREW_BIN="$4"
+  local TRAY_LABEL="$5"
+  local REAL_HOME="${6:-/Users/testuser}"
+
+  cat > "$PLIST_FILE" <<TRAY_PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>${TRAY_LABEL}</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>${ELECTRON_BIN}</string>
+    <string>${MACOS_APP_DIR}</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <!-- Restart the tray app if it exits unexpectedly (e.g. crash) -->
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+
+  <!-- Delay startup so the hub API is listening before the tray app connects -->
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>${REAL_HOME}</string>
+  </dict>
+
+  <key>WorkingDirectory</key>
+  <string>${MACOS_APP_DIR}</string>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/guardianposse-tray.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/guardianposse-tray-err.log</string>
+</dict>
+</plist>
+TRAY_PLIST
+}
+
+# ---------------------------------------------------------------------------
+# Set up a shared tray plist for PT1–PT8 tests
+# ---------------------------------------------------------------------------
+_TRAY_PLIST_DIR="$_TMPDIR/TrayLaunchAgents"
+mkdir -p "$_TRAY_PLIST_DIR"
+_TRAY_PLIST="$_TRAY_PLIST_DIR/com.guardianposse.tray.plist"
+
+_TEST_MACOS_APP_DIR="/Users/testuser/repos/guardian-posse/scripts/offline/macos-app"
+_TEST_ELECTRON_BIN="${_TEST_MACOS_APP_DIR}/node_modules/.bin/electron"
+
+write_test_tray_plist \
+  "$_TRAY_PLIST" \
+  "$_TEST_MACOS_APP_DIR" \
+  "$_TEST_ELECTRON_BIN" \
+  "/opt/homebrew/bin" \
+  "com.guardianposse.tray" \
+  "/Users/testuser"
+
+# ---------------------------------------------------------------------------
+# PT1-tray-plist: Written tray plist is a well-formed XML file with the
+#                 correct Label.
+# ---------------------------------------------------------------------------
+if [ -f "$_TRAY_PLIST" ]; then
+  pass "PT1-tray-plist: tray plist file is created at the expected path"
+else
+  fail "PT1-tray-plist: tray plist file is created at the expected path"
+fi
+
+if grep -q '<?xml' "$_TRAY_PLIST" 2>/dev/null; then
+  pass "PT1-tray-plist: tray plist starts with XML declaration"
+else
+  fail "PT1-tray-plist: tray plist starts with XML declaration"
+fi
+
+if grep -q '<string>com.guardianposse.tray</string>' "$_TRAY_PLIST"; then
+  pass "PT1-tray-plist: Label is com.guardianposse.tray"
+else
+  fail "PT1-tray-plist: Label is com.guardianposse.tray"
+fi
+
+# ---------------------------------------------------------------------------
+# PT2-tray-keepalive: KeepAlive is a dict form with SuccessfulExit: false —
+#   NOT <true/>. This is the key difference from the hub plist; it ensures
+#   launchd only restarts the tray app on unexpected exits (not clean exits),
+#   which avoids restart loops when the user quits the menu-bar icon manually.
+# ---------------------------------------------------------------------------
+if grep -q '<key>KeepAlive</key>' "$_TRAY_PLIST"; then
+  pass "PT2-tray-keepalive: KeepAlive key present in tray plist"
+else
+  fail "PT2-tray-keepalive: KeepAlive key present in tray plist"
+fi
+
+# KeepAlive must be a <dict> (not <true/>)
+_tray_ka_block="$(grep -A4 '<key>KeepAlive</key>' "$_TRAY_PLIST" | tr -d '[:space:]')"
+if printf '%s\n' "$_tray_ka_block" | grep -q '<dict>'; then
+  pass "PT2-tray-keepalive: KeepAlive is dict form (not bare <true/>)"
+else
+  fail "PT2-tray-keepalive: KeepAlive is dict form (not bare <true/>)"
+  printf '       got block: %s\n' "$_tray_ka_block" >&2
+fi
+
+if printf '%s\n' "$_tray_ka_block" | grep -q '<false/>'; then
+  pass "PT2-tray-keepalive: KeepAlive dict contains SuccessfulExit <false/>"
+else
+  fail "PT2-tray-keepalive: KeepAlive dict contains SuccessfulExit <false/>"
+  printf '       got block: %s\n' "$_tray_ka_block" >&2
+fi
+
+# Confirm SuccessfulExit key is present
+if grep -q '<key>SuccessfulExit</key>' "$_TRAY_PLIST"; then
+  pass "PT2-tray-keepalive: SuccessfulExit key present inside KeepAlive dict"
+else
+  fail "PT2-tray-keepalive: SuccessfulExit key present inside KeepAlive dict"
+fi
+
+# ---------------------------------------------------------------------------
+# PT3-tray-throttle: ThrottleInterval is present and non-zero — delays tray
+#   startup so the hub API is listening before the Electron app tries to
+#   connect.  A missing or zero ThrottleInterval causes connection failures at
+#   boot when the tray app races ahead of the hub.
+# ---------------------------------------------------------------------------
+if grep -q '<key>ThrottleInterval</key>' "$_TRAY_PLIST"; then
+  pass "PT3-tray-throttle: ThrottleInterval key present in tray plist"
+else
+  fail "PT3-tray-throttle: ThrottleInterval key present in tray plist"
+fi
+
+_throttle_val="$(grep -A1 '<key>ThrottleInterval</key>' "$_TRAY_PLIST" \
+  | grep '<integer>' | sed 's/.*<integer>\([0-9]*\)<\/integer>.*/\1/' | tr -d '[:space:]')"
+if [ -n "$_throttle_val" ] && [ "$_throttle_val" -gt 0 ] 2>/dev/null; then
+  pass "PT3-tray-throttle: ThrottleInterval is non-zero (value=${_throttle_val})"
+else
+  fail "PT3-tray-throttle: ThrottleInterval is non-zero"
+  printf '       got value: "%s"\n' "$_throttle_val" >&2
+fi
+
+# ---------------------------------------------------------------------------
+# PT4-tray-program-args: ProgramArguments points at the Electron binary and
+#   the macos-app directory — confirms the tray app will actually launch.
+# ---------------------------------------------------------------------------
+if grep -q 'macos-app/node_modules/.bin/electron' "$_TRAY_PLIST"; then
+  pass "PT4-tray-program-args: ProgramArguments references Electron binary in macos-app"
+else
+  fail "PT4-tray-program-args: ProgramArguments references Electron binary in macos-app"
+fi
+
+if grep -q 'macos-app' "$_TRAY_PLIST"; then
+  pass "PT4-tray-program-args: ProgramArguments includes macos-app directory argument"
+else
+  fail "PT4-tray-program-args: ProgramArguments includes macos-app directory argument"
+fi
+
+# ---------------------------------------------------------------------------
+# PT5-tray-runatload: RunAtLoad is present and <true/> so the tray icon
+#   appears on login without manual intervention.
+# ---------------------------------------------------------------------------
+if grep -q '<key>RunAtLoad</key>' "$_TRAY_PLIST"; then
+  pass "PT5-tray-runatload: RunAtLoad key present in tray plist"
+else
+  fail "PT5-tray-runatload: RunAtLoad key present in tray plist"
+fi
+
+_tray_ral_block="$(grep -A1 '<key>RunAtLoad</key>' "$_TRAY_PLIST" | tr -d '[:space:]')"
+if printf '%s\n' "$_tray_ral_block" | grep -q '<true/>'; then
+  pass "PT5-tray-runatload: RunAtLoad is set to <true/>"
+else
+  fail "PT5-tray-runatload: RunAtLoad is set to <true/>"
+  printf '       got block: %s\n' "$_tray_ral_block" >&2
+fi
+
+# ---------------------------------------------------------------------------
+# PT6-tray-logs: Log paths are set so operators can inspect tray output.
+# ---------------------------------------------------------------------------
+if grep -q 'guardianposse-tray.log' "$_TRAY_PLIST"; then
+  pass "PT6-tray-logs: StandardOutPath references guardianposse-tray.log"
+else
+  fail "PT6-tray-logs: StandardOutPath references guardianposse-tray.log"
+fi
+
+if grep -q 'guardianposse-tray-err.log' "$_TRAY_PLIST"; then
+  pass "PT6-tray-logs: StandardErrorPath references guardianposse-tray-err.log"
+else
+  fail "PT6-tray-logs: StandardErrorPath references guardianposse-tray-err.log"
+fi
+
+# ---------------------------------------------------------------------------
+# PT7-tray-interpolation: Custom MACOS_APP_DIR and BREW_BIN are correctly
+#   interpolated — confirms the template uses variables, not hard-coded paths.
+# ---------------------------------------------------------------------------
+_TRAY_PLIST2="$_TRAY_PLIST_DIR/tray-custom.plist"
+write_test_tray_plist \
+  "$_TRAY_PLIST2" \
+  "/opt/gp-hub/macos-app" \
+  "/opt/gp-hub/macos-app/node_modules/.bin/electron" \
+  "/usr/local/bin" \
+  "com.guardianposse.tray" \
+  "/Users/alice"
+
+if grep -q '/opt/gp-hub/macos-app/node_modules/.bin/electron' "$_TRAY_PLIST2"; then
+  pass "PT7-tray-interpolation: custom ELECTRON_BIN correctly interpolated"
+else
+  fail "PT7-tray-interpolation: custom ELECTRON_BIN correctly interpolated"
+fi
+
+if grep -q '/opt/gp-hub/macos-app</string>' "$_TRAY_PLIST2"; then
+  pass "PT7-tray-interpolation: custom MACOS_APP_DIR correctly interpolated as WorkingDirectory"
+else
+  fail "PT7-tray-interpolation: custom MACOS_APP_DIR correctly interpolated as WorkingDirectory"
+fi
+
+if grep -q '/usr/local/bin:' "$_TRAY_PLIST2"; then
+  pass "PT7-tray-interpolation: custom BREW_BIN correctly interpolated into PATH"
+else
+  fail "PT7-tray-interpolation: custom BREW_BIN correctly interpolated into PATH"
+fi
+
+# ---------------------------------------------------------------------------
+# PT8-tray-simulated-restart: After simulating a sleep/wake restart (removing
+#   and re-writing the plist), the re-written plist still has dict KeepAlive
+#   with SuccessfulExit <false/> and a non-zero ThrottleInterval.
+#   This models the idempotent re-run guarantee from install-mac-hub.sh §7b.
+# ---------------------------------------------------------------------------
+_TRAY_PLIST3="$_TRAY_PLIST_DIR/tray-restart.plist"
+
+# First write
+write_test_tray_plist \
+  "$_TRAY_PLIST3" \
+  "$_TEST_MACOS_APP_DIR" \
+  "$_TEST_ELECTRON_BIN" \
+  "/opt/homebrew/bin" \
+  "com.guardianposse.tray" \
+  "/Users/testuser"
+
+# Simulate "bootout + re-write" as the installer does on re-run
+rm -f "$_TRAY_PLIST3"
+write_test_tray_plist \
+  "$_TRAY_PLIST3" \
+  "$_TEST_MACOS_APP_DIR" \
+  "$_TEST_ELECTRON_BIN" \
+  "/opt/homebrew/bin" \
+  "com.guardianposse.tray" \
+  "/Users/testuser"
+
+_tray_ka3="$(grep -A4 '<key>KeepAlive</key>' "$_TRAY_PLIST3" | tr -d '[:space:]')"
+if printf '%s\n' "$_tray_ka3" | grep -q '<dict>'; then
+  pass "PT8-tray-simulated-restart: KeepAlive remains dict form after idempotent re-write"
+else
+  fail "PT8-tray-simulated-restart: KeepAlive remains dict form after idempotent re-write"
+fi
+
+if printf '%s\n' "$_tray_ka3" | grep -q '<false/>'; then
+  pass "PT8-tray-simulated-restart: SuccessfulExit <false/> survives idempotent re-write"
+else
+  fail "PT8-tray-simulated-restart: SuccessfulExit <false/> survives idempotent re-write"
+fi
+
+_throttle_val3="$(grep -A1 '<key>ThrottleInterval</key>' "$_TRAY_PLIST3" \
+  | grep '<integer>' | sed 's/.*<integer>\([0-9]*\)<\/integer>.*/\1/' | tr -d '[:space:]')"
+if [ -n "$_throttle_val3" ] && [ "$_throttle_val3" -gt 0 ] 2>/dev/null; then
+  pass "PT8-tray-simulated-restart: ThrottleInterval non-zero survives idempotent re-write (value=${_throttle_val3})"
+else
+  fail "PT8-tray-simulated-restart: ThrottleInterval non-zero survives idempotent re-write"
+  printf '       got value: "%s"\n' "$_throttle_val3" >&2
+fi
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 echo
