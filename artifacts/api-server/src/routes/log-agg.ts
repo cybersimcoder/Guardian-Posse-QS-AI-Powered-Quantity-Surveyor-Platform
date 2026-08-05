@@ -1,8 +1,17 @@
-import { Router, type Request, type Response } from "express";
+import { Router, type Request, type Response, type NextFunction } from "express";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
+import { requireAuth, requireAdmin } from "../middleware/security.js";
 
 const router = Router();
+
+// ── Auth gate: ALL /api/log-agg/* routes require authentication + admin role ──
+// Log aggregation exposes AI-backed queries and outbound webhook testing;
+// unauthenticated access would expose server-side AI credentials and create
+// an SSRF surface. requireAuth validates the JWT; requireAdmin ensures only
+// privileged operators can reach these endpoints.
+router.use(requireAuth as (req: Request, res: Response, next: NextFunction) => void);
+router.use(requireAdmin as (req: Request, res: Response, next: NextFunction) => void);
 
 // ── FAM-LAG: Log Aggregation, Search & Sift Suite ────────────────────────────
 // GP-#1854–#1883 · 30 sovereign log intelligence mechanisms
@@ -666,14 +675,49 @@ router.post("/api/log-agg/alerts", async (req: Request, res: Response) => {
 router.post("/api/log-agg/alerts/webhook-test", async (req: Request, res: Response) => {
   try {
     const { webhookUrl } = req.body as { webhookUrl: string };
-    if (!webhookUrl?.startsWith("https://")) { res.status(400).json({ ok: false, error: "webhookUrl must start with https://" }); return; }
+    if (!webhookUrl?.startsWith("https://")) {
+      res.status(400).json({ ok: false, error: "webhookUrl must start with https://" });
+      return;
+    }
+
+    // Allowlist guard: constrain outbound destinations to operator-configured
+    // hosts so this endpoint cannot be used as an SSRF pivot.
+    const allowlistEnv = process.env.PENTEST_WEBHOOK_ALLOWLIST ?? "";
+    const allowedHosts = allowlistEnv
+      .split(",")
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    if (allowedHosts.length > 0) {
+      let targetHost: string;
+      try {
+        targetHost = new URL(webhookUrl).hostname;
+      } catch {
+        res.status(400).json({ ok: false, error: "webhookUrl is not a valid URL" });
+        return;
+      }
+      const permitted = allowedHosts.some(h => targetHost === h || targetHost.endsWith(`.${h}`));
+      if (!permitted) {
+        res.status(403).json({
+          ok: false,
+          error: `Webhook destination "${targetHost}" is not in PENTEST_WEBHOOK_ALLOWLIST. Add the hostname to proceed.`,
+        });
+        return;
+      }
+    }
+
     const ts = new Date().toISOString();
     const payload = {
       type: "LGWH-CR", gp: "GP-#1879", test: true, ts,
       message: "Guardian Posse™ FAM-LAG webhook test — log aggregation alert bridge is live",
       hash: crtaHash("LGWH", webhookUrl, ts),
     };
-    const r = await fetch(webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(10_000) });
+    const r = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(10_000),
+    });
     res.json({ ok: r.ok, status: r.status, receipt: payload });
   } catch (e) {
     res.status(500).json({ ok: false, error: (e as Error).message });

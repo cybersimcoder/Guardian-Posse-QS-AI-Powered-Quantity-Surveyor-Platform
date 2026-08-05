@@ -297,7 +297,9 @@ type DomainTarget =
   | "medical-device-sentinel" | "biosensor-gateway"
   | "drone-c2-station" | "linac-safety-monitor"
   | "mcp-doc-server" | "mcp-relay-bridge"
-  | "water-scada-sentinel" | "chemical-safety-monitor";
+  | "water-scada-sentinel" | "chemical-safety-monitor"
+  | "fpe-harvest-pi" | "gp-hub-pi" | "mint-pi" | "pentest-pi-elite"
+  | "pcm-signal-pi" | "postquantum-pi" | "cmmc-pi";
 
 interface DeployCardProps {
   target: DomainTarget;
@@ -553,6 +555,64 @@ export default function KojieHub() {
   const [ptTier, setPtTier] = useState<"home" | "enterprise" | "ot" | "nuclear">("enterprise");
   const [ptCopied, setPtCopied] = useState(false);
 
+  // ── ARCS re-certification state ─────────────────────────────────────────────
+  type RecertReceipt = {
+    id?: number;
+    node_id: string;
+    receipt_id: string;
+    score: number;
+    passed: boolean;
+    phase_results: Array<{ phase: string; ok: boolean; error?: string }>;
+    tag: string;
+    created_at: string;
+  };
+  type RecertApiReceipt = {
+    receiptId: string;
+    nodeId: string;
+    score: number;
+    passed: boolean;
+    phases: Array<{ phase: string; ok: boolean; error?: string }>;
+    tag: string;
+    ts: string;
+  };
+  const [recertLoading, setRecertLoading] = useState<Record<string, boolean>>({});
+  const [recertReceipts, setRecertReceipts] = useState<RecertReceipt[]>([]);
+  const [recertHistoryLoading, setRecertHistoryLoading] = useState(false);
+  const [recertLatest, setRecertLatest] = useState<Record<string, RecertApiReceipt>>({});
+
+  const loadRecertHistory = useCallback(async () => {
+    setRecertHistoryLoading(true);
+    try {
+      const token = typeof localStorage !== "undefined" ? (localStorage.getItem("gp_token") ?? "") : "";
+      const authHeaders: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
+      const r = await fetch(`${API}/api/kojie/pi/recertify/history?limit=20`, { headers: authHeaders });
+      const d = await r.json();
+      if (d?.ok && Array.isArray(d.receipts)) setRecertReceipts(d.receipts as RecertReceipt[]);
+    } catch { /* silent */ } finally { setRecertHistoryLoading(false); }
+  }, []);
+
+  const triggerRecertify = useCallback(async (nodeId: string) => {
+    setRecertLoading(prev => ({ ...prev, [nodeId]: true }));
+    try {
+      const token = typeof localStorage !== "undefined" ? (localStorage.getItem("gp_token") ?? "") : "";
+      const authHeaders: HeadersInit = token
+        ? { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
+        : { "Content-Type": "application/json" };
+      const r = await fetch(
+        `${API}/api/kojie/pi/recertify?nodeId=${encodeURIComponent(nodeId)}`,
+        { method: "POST", headers: authHeaders },
+      );
+      const d = await r.json();
+      if (d?.ok && d.receipt) {
+        setRecertLatest(prev => ({ ...prev, [nodeId]: d.receipt as RecertApiReceipt }));
+        // Refresh history list
+        await loadRecertHistory();
+      }
+    } catch { /* silent */ } finally {
+      setRecertLoading(prev => ({ ...prev, [nodeId]: false }));
+    }
+  }, [loadRecertHistory]);
+
   const [notifyState, setNotifyState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [notifyMsg, setNotifyMsg] = useState("");
   const [activeTab, setActiveTab] = useState<"pi-scripts" | "fleet-deploy">("pi-scripts");
@@ -620,8 +680,8 @@ export default function KojieHub() {
   }, []);
 
   useEffect(() => {
-    if (isKojie) { loadStatus(); loadMesh(); loadArcsCert(); loadPentestNodes(); }
-  }, [isKojie, loadStatus, loadMesh, loadArcsCert, loadPentestNodes]);
+    if (isKojie) { loadStatus(); loadMesh(); loadArcsCert(); loadPentestNodes(); loadRecertHistory(); }
+  }, [isKojie, loadStatus, loadMesh, loadArcsCert, loadPentestNodes, loadRecertHistory]);
 
   // ── Computed install wizard command ─────────────────────────────────────────
   const ptFlags = [
@@ -2315,7 +2375,10 @@ export default function KojieHub() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  {mesh.peers.map(p => (
+                  {mesh.peers.map(p => {
+                    const nodeRecertLoading = recertLoading[p.node_id] ?? false;
+                    const latestRecert = recertLatest[p.node_id];
+                    return (
                     <div key={p.node_id} className={`rounded-xl border p-4 flex flex-col gap-2 ${p.status === "active" ? "border-emerald-800/50 bg-emerald-950/10" : "border-slate-700/50 bg-slate-900/20"}`}>
                       <div className="flex items-center justify-between">
                         <span className="text-slate-200 text-sm font-bold">{p.label || p.node_id}</span>
@@ -2327,8 +2390,25 @@ export default function KojieHub() {
                       {p.ip_address && <div className="text-slate-600 text-xs">IP: {p.ip_address} · Port: {p.mesh_port}</div>}
                       <div className="text-slate-700 text-xs font-mono">CRTA: {p.crta_identity?.slice(0, 16)}…</div>
                       {p.last_seen && <div className="text-slate-600 text-xs">Last seen: {new Date(p.last_seen).toLocaleTimeString()}</div>}
+                      {/* Last ARCSD-CR receipt summary */}
+                      {latestRecert && (
+                        <div className={`rounded-lg px-2 py-1 text-xs font-mono border ${latestRecert.passed ? "border-emerald-800/50 bg-emerald-950/20 text-emerald-400" : "border-amber-800/50 bg-amber-950/20 text-amber-400"}`}>
+                          {latestRecert.passed ? "✓" : "⚠"} ARCSD-CR · score {latestRecert.score}/75 · {new Date(latestRecert.ts).toLocaleTimeString()}
+                        </div>
+                      )}
+                      {/* Re-certify action */}
+                      <button
+                        onClick={() => triggerRecertify(p.node_id)}
+                        disabled={nodeRecertLoading}
+                        className="mt-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-cyan-700/50 bg-cyan-950/30 hover:bg-cyan-950/60 text-cyan-300 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        title="Re-run ARCS certification for this node and issue a fresh ARCSD-CR receipt"
+                      >
+                        <RefreshCw className={`w-3 h-3 ${nodeRecertLoading ? "animate-spin" : ""}`} />
+                        {nodeRecertLoading ? "Certifying…" : "Re-certify (ARCS)"}
+                      </button>
                     </div>
-                  ))}
+                    );
+                  })}
 
                   {/* Hub node (always present) */}
                   <div className="rounded-xl border border-cyan-800/50 bg-cyan-950/10 p-4 flex flex-col gap-2">
@@ -2412,6 +2492,124 @@ export default function KojieHub() {
               <span className="font-mono text-xs text-slate-500">
                 {mesh.receipt.type} · topo:{mesh.receipt.topologyHash.slice(0, 12)}… · {mesh.receipt.ts}
               </span>
+            </div>
+          )}
+        </section>
+
+        {/* ── ARCS Re-certification Compliance Dashboard ──────────────────── */}
+        <section id="hub-section-arcs-recert">
+          <SectionHeader icon={ShieldCheck} label="ARCS Re-certification Dashboard — ARCSD-CR · GP-#1502" color="cyan" />
+
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-slate-500 text-xs">
+              Remote re-certification receipts for SovereignPi nodes. Each entry is a fresh ARCSD-CR issued
+              by the hub without SSH access to the device.
+            </p>
+            <button
+              onClick={loadRecertHistory}
+              disabled={recertHistoryLoading}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/60 hover:bg-slate-700/60 text-slate-300 text-xs font-semibold transition-colors disabled:opacity-50 shrink-0 ml-4"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${recertHistoryLoading ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+          </div>
+
+          {recertHistoryLoading && recertReceipts.length === 0 ? (
+            <div className="grid grid-cols-1 gap-2">
+              {[...Array(3)].map((_, i) => <div key={i} className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 h-16 animate-pulse" />)}
+            </div>
+          ) : recertReceipts.length === 0 ? (
+            <div className="rounded-xl border border-slate-800 bg-slate-900/20 p-6 text-center">
+              <ShieldCheck className="w-8 h-8 text-slate-600 mx-auto mb-3" />
+              <p className="text-slate-400 text-sm font-semibold mb-1">No re-certification receipts yet</p>
+              <p className="text-slate-600 text-xs">
+                Click <span className="font-mono text-cyan-500">Re-certify (ARCS)</span> on a mesh node above to issue the first ARCSD-CR receipt.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/20">
+              <table className="w-full text-xs font-mono border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-800">
+                    <th className="text-left py-2.5 px-3 text-slate-500 font-semibold">Node ID</th>
+                    <th className="text-left py-2.5 px-3 text-slate-500 font-semibold">Receipt ID</th>
+                    <th className="text-left py-2.5 px-3 text-slate-500 font-semibold">Score</th>
+                    <th className="text-left py-2.5 px-3 text-slate-500 font-semibold">Result</th>
+                    <th className="text-left py-2.5 px-3 text-slate-500 font-semibold">Phases</th>
+                    <th className="text-left py-2.5 px-3 text-slate-500 font-semibold">Issued At</th>
+                    <th className="text-left py-2.5 px-3 text-slate-500 font-semibold">HMAC Tag</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/60">
+                  {recertReceipts.map((r, i) => {
+                    const phases = Array.isArray(r.phase_results) ? r.phase_results : [];
+                    const passedPhases = phases.filter(p => p.ok).length;
+                    return (
+                      <tr key={r.id ?? i} className="hover:bg-slate-800/30 transition-colors">
+                        <td className="py-2.5 px-3 text-cyan-400 max-w-[160px] truncate">{r.node_id}</td>
+                        <td className="py-2.5 px-3 text-slate-400 max-w-[140px] truncate">{r.receipt_id}</td>
+                        <td className="py-2.5 px-3">
+                          <span className={`font-bold ${r.score >= 75 ? "text-emerald-400" : "text-amber-400"}`}>
+                            {r.score}/75
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${r.passed ? "bg-emerald-900/50 text-emerald-300 border border-emerald-800" : "bg-amber-900/50 text-amber-300 border border-amber-800"}`}>
+                            {r.passed ? "PASS" : "WARN"}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-slate-400">
+                          {phases.length > 0
+                            ? `${passedPhases}/${phases.length} (${phases.map(p => p.phase + (p.ok ? "✓" : "✗")).join(" ")})`
+                            : "—"}
+                        </td>
+                        <td className="py-2.5 px-3 text-slate-500">
+                          {r.created_at ? new Date(r.created_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—"}
+                        </td>
+                        <td className="py-2.5 px-3 text-slate-700 max-w-[120px] truncate">{r.tag?.slice(0, 16)}…</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Re-certify from this panel (by node ID) */}
+          {mesh && mesh.peers.length > 0 && (
+            <div className="mt-4 rounded-xl border border-cyan-800/30 bg-cyan-950/10 p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <ShieldCheck className="w-4 h-4 text-cyan-400" />
+                <span className="text-cyan-300 text-sm font-bold">Quick Re-certify by Node</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {mesh.peers.map(p => {
+                  const loading = recertLoading[p.node_id] ?? false;
+                  const latest = recertLatest[p.node_id];
+                  return (
+                    <button
+                      key={p.node_id}
+                      onClick={() => triggerRecertify(p.node_id)}
+                      disabled={loading}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors disabled:opacity-50 ${
+                        latest?.passed
+                          ? "border-emerald-700/50 bg-emerald-950/30 hover:bg-emerald-950/60 text-emerald-300"
+                          : "border-cyan-700/50 bg-cyan-950/30 hover:bg-cyan-950/60 text-cyan-300"
+                      }`}
+                      title={latest ? `Last: score ${latest.score}/75 · ${new Date(latest.ts).toLocaleString()}` : "No ARCSD-CR on file — click to issue"}
+                    >
+                      <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} />
+                      {p.label || p.node_id}
+                      {latest && (
+                        <span className={`ml-1 font-mono text-[10px] ${latest.passed ? "text-emerald-400" : "text-amber-400"}`}>
+                          {latest.score}/75
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </section>

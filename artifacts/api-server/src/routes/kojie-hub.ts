@@ -129,7 +129,23 @@ router.get("/kojie/status", async (req: Request, res: Response) => {
 // ── GET /api/kojie/pi/script ───────────────────────────────────────────────────
 router.get("/kojie/pi/script", (req: Request, res: Response) => {
   const target = String(req.query.target ?? "pi1").toLowerCase();
-  const allowed = ["nuclear-dnd", "doe-facility", "ot-security", "arcs-certification", "medical-device", "drone-c2"];
+  const allowed = [
+    "pi1", "pi2",
+    "nuclear-dnd", "doe-facility",
+    "ot-security", "ot-sensor",
+    "sfp-guardian",
+    "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
+    "medical-device", "medical-device-sentinel",
+    "biosensor-gateway",
+    "drone-c2", "drone-c2-station",
+    "linac-safety-monitor",
+    "mcp-doc-server", "mcp-relay-bridge",
+    "water-scada-sentinel",
+    "chemical-safety-monitor",
+    "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
+    "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
+    "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
+  ];
   if (!allowed.includes(target)) {
     res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
     return;
@@ -526,6 +542,19 @@ else
 fi
 echo "  ✓ DOE Facility Pi install complete · DFICA+DFIOT+DFITM+DFIEE+DFICM active · ARCS™ certified"
 `;
+    } else if (target === "ot-security") {
+      // Alias: ot-security → ot-sensor (both target names are accepted)
+      domainScript = `#!/usr/bin/env bash
+# Guardian Posse™ OT Security Sensor Pi — alias install
+# 'ot-security' is an accepted alias for 'ot-sensor'.
+set -euo pipefail
+GP_BASE="${gpBase}"
+echo "  → Delegating to canonical ot-sensor install script..."
+TMP=$(mktemp /tmp/gp-ot-sensor-XXXXXX.sh)
+curl -fsSL --max-time 30 "\${GP_BASE}/api-server/api/kojie/pi/script?target=ot-sensor" -o "$TMP"
+bash "$TMP"
+rm -f "$TMP"
+`;
     } else if (target === "ot-sensor") {
       domainScript = `#!/usr/bin/env bash
 # ================================================================
@@ -851,6 +880,19 @@ else
 fi
 echo "  ✓ SFP Guardian Pi installed · NDPRA+NDPCA polling every 15s · 10 CFR 50.65 evidence active · ARCS™ certified"
 `;
+    } else if (target === "arcs-certification") {
+      // Alias: arcs-certification → arcs-certifier
+      domainScript = `#!/usr/bin/env bash
+# Guardian Posse™ ARCS Certification Pi — alias install
+# 'arcs-certification' is an accepted alias for 'arcs-certifier'.
+set -euo pipefail
+GP_BASE="${gpBase}"
+echo "  → Delegating to canonical arcs-certifier install script..."
+TMP=$(mktemp /tmp/gp-arcs-cert-XXXXXX.sh)
+curl -fsSL --max-time 30 "\${GP_BASE}/api-server/api/kojie/pi/script?target=arcs-certifier" -o "$TMP"
+bash "$TMP"
+rm -f "$TMP"
+`;
     } else if (target === "arcs-certifier") {
       domainScript = `#!/usr/bin/env bash
 # ================================================================
@@ -1107,6 +1149,19 @@ SERVICE
 fi
 echo "  ✓ Pi Mesh Monitor installed · ARCS-MESH-CR snapshots every 60s · NIST SP 800-82 evidence active"
 `;
+    } else if (target === "medical-device") {
+      // Alias: medical-device → medical-device-sentinel
+      domainScript = `#!/usr/bin/env bash
+# Guardian Posse™ Medical Device Security Pi — alias install
+# 'medical-device' is an accepted alias for 'medical-device-sentinel'.
+set -euo pipefail
+GP_BASE="${gpBase}"
+echo "  → Delegating to canonical medical-device-sentinel install script..."
+TMP=$(mktemp /tmp/gp-medical-XXXXXX.sh)
+curl -fsSL --max-time 30 "\${GP_BASE}/api-server/api/kojie/pi/script?target=medical-device-sentinel" -o "$TMP"
+bash "$TMP"
+rm -f "$TMP"
+`;
     } else if (target === "medical-device-sentinel") {
       domainScript = `#!/usr/bin/env bash
 # ================================================================
@@ -1356,6 +1411,19 @@ SERVICE
   sudo systemctl enable gp-biosensor-gateway 2>/dev/null || true
 fi
 echo "  ✓ Biosensor Gateway Pi installed · CGMCA-CR closed-loop attestation active · safety gate enabled"
+`;
+    } else if (target === "drone-c2") {
+      // Alias: drone-c2 → drone-c2-station
+      domainScript = `#!/usr/bin/env bash
+# Guardian Posse™ Drone C2 Pi — alias install
+# 'drone-c2' is an accepted alias for 'drone-c2-station'.
+set -euo pipefail
+GP_BASE="${gpBase}"
+echo "  → Delegating to canonical drone-c2-station install script..."
+TMP=$(mktemp /tmp/gp-drone-c2-XXXXXX.sh)
+curl -fsSL --max-time 30 "\${GP_BASE}/api-server/api/kojie/pi/script?target=drone-c2-station" -o "$TMP"
+bash "$TMP"
+rm -f "$TMP"
 `;
     } else if (target === "drone-c2-station") {
       domainScript = `#!/usr/bin/env bash
@@ -4936,7 +5004,15 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
   try {
     // Try Resend first
     if (process.env.RESEND_API_KEY) {
-    const r  = pentestResult.rows[0]  ?? { active: 0, recent: 0, total: 0 };
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        },
+        body: JSON.stringify({ from: "kojie@guardianposse.com", to: email, subject, html }),
+        signal: AbortSignal.timeout(10_000),
+      });
       const data = await r.json().catch(() => ({}));
       res.json({
         ok: r.ok,
@@ -5124,16 +5200,10 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
   let release: { id: string; version: string; bundle_hash: string };
   try {
     const { rows } = await pool.query(`
-      SELECT
-        node_id, hostname, platform, arch,
-        ip_address, agent_version, pentest_pi_mode,
-        first_seen, last_seen, last_checkin,
-        engagement_id, tier, c2_port,
-        tools_installed, msf_installed,
-        crta_hash, arcs_score
-      FROM pentest_nodes
-      ORDER BY last_seen DESC NULLS LAST
-      LIMIT 50
+      SELECT id, version, bundle_hash
+      FROM wup_releases
+      ORDER BY published_at DESC
+      LIMIT 1
     `);
     if (!rows.length) {
       res.status(503).json({
@@ -5204,16 +5274,17 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   try {
     const { rows } = await pool.query(`
       SELECT
-        node_id, hostname, platform, arch,
-        ip_address, agent_version, pentest_pi_mode,
-        first_seen, last_seen, last_checkin,
-        engagement_id, tier, c2_port,
-        tools_installed, msf_installed,
-        crta_hash, arcs_score
-      FROM pentest_nodes
-      ORDER BY last_seen DESC NULLS LAST
-      LIMIT 50
-    `);
+        bn.node_id,
+        bn.domain,
+        bn.tier,
+        bn.release_id,
+        bn.status,
+        wns.ack_status
+      FROM pi_bulk_deploy_nodes bn
+      LEFT JOIN wup_node_states wns ON wns.node_id = bn.node_id
+      WHERE bn.batch_id = $1
+      ORDER BY bn.node_id
+    `, [batchId]);
     type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
     const batchNodes = (rows as BatchRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5243,6 +5314,249 @@ router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Respo
     res.json({ ok: true, nodes: rows });
   } catch {
     res.json({ ok: true, nodes: [] });
+  }
+});
+
+// ── POST /api/kojie/pi/recertify — re-run ARCS certification for a node ───────
+// Dispatches a fresh ARCS certification run on the hub for the given nodeId.
+// Stores an ARCSD-CR receipt in `pi_recert_receipts` and returns it.
+//
+// Query param: nodeId (required)
+router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
+
+  const nodeId = String(req.query.nodeId ?? "").trim();
+  if (!nodeId) {
+    res.status(400).json({ ok: false, error: "nodeId query param is required" });
+    return;
+  }
+
+  // ── Validate nodeId is enrolled in the fleet before issuing any receipt ───
+  // Prevent arbitrary/unregistered nodeIds from receiving passing ARCSD-CR receipts.
+  try {
+    const enrollCheck = await pool.query(
+      `SELECT node_id FROM wup_node_states     WHERE node_id = $1
+       UNION
+       SELECT node_id FROM pi_deployment_assignments WHERE node_id = $1
+       LIMIT 1`,
+      [nodeId],
+    );
+    if (!enrollCheck.rows.length) {
+      res.status(404).json({
+        ok: false,
+        error: `Node "${nodeId}" is not enrolled in the fleet. Register the node first via Fleet Deploy or install the Pi script.`,
+      });
+      return;
+    }
+  } catch (enrollErr) {
+    // If the fleet tables don't exist yet, treat as unenrolled — fail safe.
+    res.status(503).json({
+      ok: false,
+      error: `Fleet registry unavailable: ${enrollErr instanceof Error ? enrollErr.message : String(enrollErr)}. Cannot certify node.`,
+    });
+    return;
+  }
+
+  const ts = new Date().toISOString();
+  const localPort = process.env.PORT ?? "8080";
+  const base = `http://localhost:${localPort}`;
+
+  // Sanitise the nodeId for use as a filename component
+  const safeNodeId = nodeId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64);
+
+  type PhaseResult = { phase: string; ok: boolean; scope: "node" | "hub"; data?: unknown; error?: string };
+
+  // ── ARCPI — node-specific: check stored ARCS cert file for this node ────
+  const nodeCert: PhaseResult = await (async (): Promise<PhaseResult> => {
+    const CERT_DIR = process.env.GP_CERT_DIR ?? "/var/lib/gp-arc";
+    const certFile = `${CERT_DIR}/arcsd-cr-${safeNodeId}.json`;
+    try {
+      const { existsSync, readFileSync } = await import("node:fs");
+      if (!existsSync(certFile)) {
+        return { phase: "ARCPI", ok: false, scope: "node",
+          error: `No cert file found for node ${nodeId} at ${certFile}` };
+      }
+      const raw = readFileSync(certFile, "utf8");
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      return { phase: "ARCPI", ok: true, scope: "node", data: {
+        certFile,
+        tag: parsed.tag ?? null,
+        score: parsed.score ?? null,
+        issuedAt: parsed.ts ?? null,
+      }};
+    } catch (err) {
+      return { phase: "ARCPI", ok: false, scope: "node",
+        error: err instanceof Error ? err.message : "cert-file read failed" };
+    }
+  })();
+
+  // ── ARCEC — node-specific: query pi_telemetry for this node's last heartbeat
+  const evidenceHarvest: PhaseResult = await (async (): Promise<PhaseResult> => {
+    try {
+      const { rows } = await pool.query(
+        `SELECT node_id, last_seen, ip_address, agent_version, arcs_score
+         FROM pi_telemetry_nodes
+         WHERE node_id = $1
+         LIMIT 1`,
+        [nodeId],
+      ).catch(() =>
+        // Table may not exist yet — fall back to wup_node_states
+        pool.query(
+          `SELECT node_id, last_check_at AS last_seen, NULL AS ip_address,
+                  NULL AS agent_version, NULL AS arcs_score
+           FROM wup_node_states
+           WHERE node_id = $1
+           LIMIT 1`,
+          [nodeId],
+        ),
+      );
+      if (!rows.length) {
+        return { phase: "ARCEC", ok: false, scope: "node",
+          error: `No telemetry found for node ${nodeId}` };
+      }
+      const row = rows[0] as { node_id: string; last_seen: Date | null; ip_address: string | null; agent_version: string | null; arcs_score: number | null };
+      const ageMs = row.last_seen ? Date.now() - new Date(row.last_seen).getTime() : Infinity;
+      const fresh = ageMs < 24 * 60 * 60 * 1000; // within 24 hours
+      return { phase: "ARCEC", ok: fresh, scope: "node", data: {
+        nodeId: row.node_id,
+        lastSeen: row.last_seen,
+        ageHours: isFinite(ageMs) ? Math.round(ageMs / 3_600_000) : null,
+        ipAddress: row.ip_address,
+        agentVersion: row.agent_version,
+        storedArcsScore: row.arcs_score,
+        fresh,
+      }};
+    } catch (err) {
+      return { phase: "ARCEC", ok: false, scope: "node",
+        error: err instanceof Error ? err.message : "telemetry query failed" };
+    }
+  })();
+
+  // ── ARCBV / ARCRP / ARCSD — hub-side proof/score/chain-declaration ───────
+  async function runHubPhase(label: string, path: string): Promise<PhaseResult> {
+    try {
+      const r = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(8_000) });
+      const data = r.ok ? await r.json().catch(() => null) : null;
+      return { phase: label, ok: r.ok, scope: "hub", data };
+    } catch (err) {
+      return { phase: label, ok: false, scope: "hub",
+        error: err instanceof Error ? err.message : "unreachable" };
+    }
+  }
+
+  const [proofBridge, arcScore, chainDecl] = await Promise.all([
+    runHubPhase("ARCBV", "/api/arc/proof-bridge"),
+    runHubPhase("ARCRP", "/api/arc/score"),
+    runHubPhase("ARCSD", "/api/arc/chain-declaration"),
+  ]);
+
+  const phases = [nodeCert, evidenceHarvest, proofBridge, arcScore, chainDecl];
+  const passedCount = phases.filter(p => p.ok).length;
+  const phasePct = Math.round((passedCount / phases.length) * 100);
+
+  // ── Derive assurance score — blend hub score with node evidence ──────────
+  const hubScoreRaw = typeof (arcScore.data as { score?: number })?.score === "number"
+    ? (arcScore.data as { score: number }).score
+    : phasePct;
+
+  // Boost/penalise based on node-specific evidence
+  const nodeBonus =
+    (nodeCert.ok ? 10 : 0) +
+    (evidenceHarvest.ok ? 10 : 0) +
+    (typeof (evidenceHarvest.data as { storedArcsScore?: number })?.storedArcsScore === "number"
+      ? Math.round(((evidenceHarvest.data as { storedArcsScore: number }).storedArcsScore / 100) * 10)
+      : 0);
+
+  const scoreVal = Math.min(100, Math.round((hubScoreRaw * 0.7) + (phasePct * 0.3) + nodeBonus * 0.1));
+
+  // HARD GATE: node-specific evidence (cert file + telemetry) is required.
+  // A node cannot receive a passing ARCSD-CR receipt based solely on hub-level
+  // checks — the cert file and telemetry must both confirm this specific device.
+  const nodeEvidenceOk = nodeCert.ok && evidenceHarvest.ok;
+  const passed = nodeEvidenceOk && scoreVal >= 75;
+
+  // ── Build ARCSD-CR receipt ────────────────────────────────────────────────
+  const receiptId = `ARCSD-CR-${crypto.randomBytes(4).toString("hex")}`;
+  const receiptTag = hmac(`ARCSD-CR:${nodeId}:${receiptId}:${scoreVal}:${ts}`);
+
+  const receipt = {
+    receiptId,
+    type: "ARCSD-CR",
+    gp: "GP-#1502",
+    family: "FAM-ARC",
+    nodeId,
+    phases: phases.map(p => ({ phase: p.phase, ok: p.ok, scope: p.scope, error: p.error })),
+    passedCount,
+    totalPhases: phases.length,
+    phasePct,
+    score: scoreVal,
+    threshold: 75,
+    nodeEvidenceOk,
+    passed, // true only when BOTH ARCPI (cert file) AND ARCEC (telemetry) pass AND score ≥ 75
+    ts,
+    tag: receiptTag,
+    invention: "FAM-ARC · GP-#1502 · ARCSD-CR ARCS Suite Definition Compliance Receipt",
+  };
+
+  // ── Persist in DB — failure returns explicit partial-success status ───────
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS pi_recert_receipts (
+        id            SERIAL PRIMARY KEY,
+        node_id       TEXT        NOT NULL,
+        receipt_id    TEXT        NOT NULL,
+        score         INTEGER     NOT NULL DEFAULT 0,
+        passed        BOOLEAN     NOT NULL DEFAULT false,
+        phase_results JSONB       NOT NULL DEFAULT '[]',
+        tag           TEXT        NOT NULL,
+        created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    await pool.query(
+      `INSERT INTO pi_recert_receipts (node_id, receipt_id, score, passed, phase_results, tag, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [nodeId, receiptId, scoreVal, passed, JSON.stringify(receipt.phases), receiptTag, ts],
+    );
+  } catch (dbErr) {
+    // DB persistence failed — report explicit partial failure so operators can act.
+    // The receipt is still returned in the body for manual recovery.
+    res.status(500).json({
+      ok: false,
+      partial: true,
+      error: `Re-certification phases ran but receipt storage failed: ${dbErr instanceof Error ? dbErr.message : String(dbErr)}`,
+      receipt,
+    });
+    return;
+  }
+
+  // ── Also POST to arc/node-cert as ARCMN upload (best-effort) ─────────────
+  fetch(`${base}/api/arc/node-cert`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ node: nodeId, receiptId, score: scoreVal, passed, ts }),
+    signal: AbortSignal.timeout(5_000),
+  }).catch(() => { /* non-fatal */ });
+
+  res.json({ ok: true, persisted: true, receipt });
+});
+
+// ── GET /api/kojie/pi/recertify/history — recent recert receipts for a node ──
+router.get("/kojie/pi/recertify/history", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
+
+  const nodeId = String(req.query.nodeId ?? "").trim();
+  const limit = Math.min(Number(req.query.limit ?? 20), 50);
+
+  try {
+    const query = nodeId
+      ? `SELECT * FROM pi_recert_receipts WHERE node_id = $1 ORDER BY created_at DESC LIMIT $2`
+      : `SELECT * FROM pi_recert_receipts ORDER BY created_at DESC LIMIT $1`;
+    const params = nodeId ? [nodeId, limit] : [limit];
+    const { rows } = await pool.query(query, params);
+    res.json({ ok: true, receipts: rows });
+  } catch {
+    // Table may not exist yet — return empty
+    res.json({ ok: true, receipts: [] });
   }
 });
 

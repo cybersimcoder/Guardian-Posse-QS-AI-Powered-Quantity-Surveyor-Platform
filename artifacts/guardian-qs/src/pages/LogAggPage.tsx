@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   Search, Filter, Clock, Zap, Brain, Shield, AlertTriangle,
   Download, ChevronDown, ChevronRight, Send, RefreshCw,
@@ -115,7 +115,7 @@ export default function LogAggPage() {
       if (severityFilter) p.set("severity", severityFilter);
       if (searchQ)       p.set("q", searchQ);
       p.set("limit", "200");
-      const r = await fetch(`${API()}/api/log-agg/search?${p}`, { credentials: "include" });
+      const r = await fetch(`${API()}/api/log-agg/search?${p}`, { headers: apiHeaders() });
       return r.json() as Promise<{ ok: boolean; events: LogEvent[]; total: number; receipt: Record<string, unknown> }>;
     },
     staleTime: 30_000,
@@ -126,7 +126,7 @@ export default function LogAggPage() {
     queryKey: ["log-agg-stats", fromIso, toIso2],
     queryFn: async () => {
       const p = new URLSearchParams({ from: fromIso, to: toIso2 });
-      const r = await fetch(`${API()}/api/log-agg/stats?${p}`, { credentials: "include" });
+      const r = await fetch(`${API()}/api/log-agg/stats?${p}`, { headers: apiHeaders() });
       return r.json() as Promise<{ ok: boolean; total: number; bySeverity: { severity: string; count: number }[]; byType: { eventType: string; count: number }[]; byNode: { nodeId: string; count: number }[]; retention: { tier: string; count: number }[] }>;
     },
     staleTime: 60_000,
@@ -138,7 +138,7 @@ export default function LogAggPage() {
     queryFn: async () => {
       const p = new URLSearchParams({ from: fromIso, to: toIso2 });
       if (nodeFilter) p.set("nodeId", nodeFilter);
-      const r = await fetch(`${API()}/api/log-agg/anomalies?${p}`, { credentials: "include" });
+      const r = await fetch(`${API()}/api/log-agg/anomalies?${p}`, { headers: apiHeaders() });
       return r.json() as Promise<{ ok: boolean; anomalies: { nodeId: string; eventType: string; hour: string; count: number; z: number; baseline: { mean: number; stddev: number } }[]; count: number }>;
     },
     staleTime: 60_000,
@@ -150,7 +150,7 @@ export default function LogAggPage() {
     queryKey: ["log-agg-compliance", fromIso, toIso2],
     queryFn: async () => {
       const p = new URLSearchParams({ from: fromIso, to: toIso2 });
-      const r = await fetch(`${API()}/api/log-agg/compliance?${p}`, { credentials: "include" });
+      const r = await fetch(`${API()}/api/log-agg/compliance?${p}`, { headers: apiHeaders() });
       return r.json() as Promise<{ ok: boolean; mappings: { eventType: string; count: number; citations: { reg: string; citation: string; domain: string }[] }[]; regulationSummary: Record<string, number> }>;
     },
     staleTime: 60_000,
@@ -161,7 +161,7 @@ export default function LogAggPage() {
   const { data: alertsData } = useQuery({
     queryKey: ["log-agg-alerts"],
     queryFn: async () => {
-      const r = await fetch(`${API()}/api/log-agg/alerts`, { credentials: "include" });
+      const r = await fetch(`${API()}/api/log-agg/alerts`, { headers: apiHeaders() });
       return r.json() as Promise<{ ok: boolean; alerts: Record<string, unknown>[] }>;
     },
     staleTime: 60_000,
@@ -172,8 +172,8 @@ export default function LogAggPage() {
   const aiMutation = useMutation({
     mutationFn: async ({ q, mode }: { q: string; mode: string }) => {
       const r = await fetch(`${API()}/api/log-agg/query`, {
-        method: "POST", credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: apiHeaders(),
         body: JSON.stringify({ question: q, from: fromIso, to: toIso2, nodeId: nodeFilter || undefined, mode }),
       });
       return r.json() as Promise<{ ok: boolean; answer: string; eventsAnalyzed: number; receipt: Record<string, unknown> }>;
@@ -187,8 +187,8 @@ export default function LogAggPage() {
   const ingestMutation = useMutation({
     mutationFn: async (body: unknown) => {
       const r = await fetch(`${API()}/api/log-agg/ingest`, {
-        method: "POST", credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: apiHeaders(),
         body: JSON.stringify(body),
       });
       return r.json();
@@ -200,8 +200,8 @@ export default function LogAggPage() {
   const alertMutation = useMutation({
     mutationFn: async (body: unknown) => {
       const r = await fetch(`${API()}/api/log-agg/alerts`, {
-        method: "POST", credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: apiHeaders(),
         body: JSON.stringify(body),
       });
       return r.json();
@@ -376,7 +376,7 @@ export default function LogAggPage() {
                         <div><span className="text-slate-500">Compliance</span><div className="text-emerald-400">{getComplianceMappings(ev.event_type).slice(0, 1).map(c => c.reg).join(", ")}</div></div>
                       </div>
                       <div className="font-mono text-slate-300 text-[11px] bg-slate-950 px-3 py-2 rounded border border-slate-800 mb-2">{ev.message}</div>
-                      {ev.metadata && Object.keys(ev.metadata as object).length > 0 && (
+                      {!!ev.metadata && Object.keys(ev.metadata as object).length > 0 && (
                         <pre className="text-[10px] text-slate-500 bg-slate-950 px-3 py-2 rounded border border-slate-800 overflow-x-auto">{JSON.stringify(ev.metadata, null, 2)}</pre>
                       )}
                       <div className="flex gap-2 mt-2">
