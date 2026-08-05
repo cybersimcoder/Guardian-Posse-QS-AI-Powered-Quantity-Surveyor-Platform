@@ -9,3 +9,4 @@ export * from "./ai-risk";
 export * from "./crm";
 export * from "./claranotes";
 export * from "./fpe";
+export * from "./log-agg";

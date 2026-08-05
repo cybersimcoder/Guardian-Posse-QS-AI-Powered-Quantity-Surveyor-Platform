@@ -656,6 +656,14 @@ router.use("/attestation", attestationRouter);
 import piTelemetryRouter from "./pi-telemetry.js";
 router.use(piTelemetryRouter);
 
+// ── FAM-LAG: Log Aggregation, Search & Sift Suite (GP-#1854–#1883) ───────────
+// 30 sovereign log intelligence mechanisms: stream routing, timeframe/effect
+// search, FTS, AI Q&A, causal analysis, impact mapping, ML anomaly detection,
+// NERC CIP/NRC/CMMC/FedRAMP/IEC 62443 compliance mapping, OSCAL export,
+// webhook bridge, SIEM connector, retention tiers, dashboard analytics.
+import logAggRouter from "./log-agg.js";
+router.use(logAggRouter);
+
 // ── Pi Node Status — operator-visible hardware tier / codebook / patch panel ──
 // Reads /tmp/gp-hw-profile.json, .nucleus/codebook-profile.json, and
 // /var/gp/state/* written by hw-profile.sh / codebook-adapt.sh / patch-manager.sh

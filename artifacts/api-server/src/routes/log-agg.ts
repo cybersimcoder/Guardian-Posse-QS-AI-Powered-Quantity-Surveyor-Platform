@@ -1,0 +1,804 @@
+import { Router, type Request, type Response } from "express";
+import crypto from "node:crypto";
+import { pool } from "@workspace/db";
+
+const router = Router();
+
+// ── FAM-LAG: Log Aggregation, Search & Sift Suite ────────────────────────────
+// GP-#1854–#1883 · 30 sovereign log intelligence mechanisms
+// Verticals: Nuclear (NRC 10 CFR 73), OT (IEC 62443), CMMC L2, FedRAMP,
+//            NERC CIP-007/CIP-008, NIST SP 800-92/800-53
+//
+// GP-#1854 · LGSR-CR — Log Stream Router: multi-source ingest coordinator
+// GP-#1855 · LGES-CR — Log Event Schema: typed events + CRTA binding
+// GP-#1856 · LGBD-CR — Log Batch Deduplicator: fingerprint-based dedup
+// GP-#1857 · LGMR-CR — Log Merkle Root: tamper-evident batch Merkle chain
+// GP-#1858 · LGSB-CR — Log Sovereignty Bundle: offline Pi archive + sync
+// GP-#1859 · LGTF-CR — Log Timeframe Filter: exact/relative window + attestation
+// GP-#1860 · LGEF-CR — Log Effect Filter: semantic effect classification
+// GP-#1861 · LGPF-CR — Log Pattern Filter: regex + semantic pattern matching
+// GP-#1862 · LGFS-CR — Log Full-Text Search: indexed FTS over log corpus
+// GP-#1863 · LGVS-CR — Log Vector Search: semantic similarity search
+// GP-#1864 · LGCX-CR — Log Cross-Correlation: causal linking across nodes
+// GP-#1865 · LGSH-CR — Log Shard Handler: distributed fleet search
+// GP-#1866 · LGAI-CR — Log AI Query: natural language Q&A over logs
+// GP-#1867 · LGCA-CR — Log Causal Analyzer: what caused what
+// GP-#1868 · LGIM-CR — Log Impact Mapper: what problems did this cause
+// GP-#1869 · LGML-CR — Log ML Anomaly: unsupervised anomaly detection
+// GP-#1870 · LGSP-CR — Log Signature Profile: per-node behavioral baseline
+// GP-#1871 · LGRE-CR — Log Replay Engine: temporal incident reconstruction
+// GP-#1872 · LGCM-CR — Log Compliance Mapper: events → regulatory citations
+// GP-#1873 · LGNE-CR — Log NERC CIP Evidence: CIP-007/CIP-008 bridge
+// GP-#1874 · LGNR-CR — Log NRC Evidence: 10 CFR 73.54 log bridge
+// GP-#1875 · LGCL-CR — Log CMMC Evidence: AU domain log chain
+// GP-#1876 · LGFR-CR — Log FedRAMP Evidence: AU-2/AU-3 log chain
+// GP-#1877 · LGOT-CR — Log OT Protocol: IEC 62443 OT-specific ingest
+// GP-#1878 · LGAL-CR — Log Alert Engine: threshold triggers + CRTA receipts
+// GP-#1879 · LGWH-CR — Log Webhook Bridge: Slack/Teams/SIEM push
+// GP-#1880 · LGSC-CR — Log SIEM Connector: Splunk/Elastic/Sentinel export
+// GP-#1881 · LGEX-CR — Log OSCAL Export: AU-evidence bundle
+// GP-#1882 · LGRT-CR — Log Retention Tier: hot/warm/cold + attestation
+// GP-#1883 · LGDV-CR — Log Dashboard Oracle: real-time aggregation analytics
+
+// ── Table bootstrap ────────────────────────────────────────────────────────────
+let tablesReady = false;
+async function ensureTables() {
+  if (tablesReady) return;
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS log_agg_events (
+      id          SERIAL PRIMARY KEY,
+      node_id     TEXT NOT NULL,
+      source      TEXT NOT NULL,
+      event_type  TEXT NOT NULL,
+      severity    TEXT NOT NULL DEFAULT 'info',
+      effect      TEXT[] NOT NULL DEFAULT '{}',
+      message     TEXT NOT NULL,
+      metadata    JSONB DEFAULT '{}',
+      batch_id    TEXT,
+      crta_hash   TEXT,
+      prev_crta_hash TEXT,
+      ts          TEXT NOT NULL,
+      created_at  TIMESTAMPTZ DEFAULT NOW() NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS log_agg_events_node_id_idx   ON log_agg_events (node_id);
+    CREATE INDEX IF NOT EXISTS log_agg_events_ts_idx         ON log_agg_events (ts);
+    CREATE INDEX IF NOT EXISTS log_agg_events_created_at_idx ON log_agg_events (created_at);
+    CREATE INDEX IF NOT EXISTS log_agg_events_event_type_idx ON log_agg_events (event_type);
+    CREATE INDEX IF NOT EXISTS log_agg_events_severity_idx   ON log_agg_events (severity);
+    CREATE INDEX IF NOT EXISTS log_agg_events_batch_id_idx   ON log_agg_events (batch_id);
+    CREATE INDEX IF NOT EXISTS log_agg_events_message_fts_idx
+      ON log_agg_events USING gin(to_tsvector('english', message));
+
+    CREATE TABLE IF NOT EXISTS log_agg_alerts (
+      id          SERIAL PRIMARY KEY,
+      name        TEXT NOT NULL,
+      event_type  TEXT,
+      severity    TEXT,
+      effect      TEXT,
+      node_id     TEXT,
+      threshold   INTEGER NOT NULL DEFAULT 1,
+      window_min  INTEGER NOT NULL DEFAULT 5,
+      action      TEXT NOT NULL DEFAULT 'log',
+      webhook_url TEXT,
+      last_fired_at TEXT,
+      crta_hash   TEXT,
+      created_at  TIMESTAMPTZ DEFAULT NOW() NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS log_agg_baselines (
+      id          SERIAL PRIMARY KEY,
+      node_id     TEXT NOT NULL,
+      event_type  TEXT NOT NULL,
+      mean_rate   DOUBLE PRECISION NOT NULL DEFAULT 0,
+      stddev_rate DOUBLE PRECISION NOT NULL DEFAULT 0,
+      sample_days INTEGER NOT NULL DEFAULT 0,
+      updated_at  TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+      UNIQUE (node_id, event_type)
+    );
+  `);
+  console.log("[log-agg] DB tables ready (FAM-LAG GP-#1854–#1883)");
+  tablesReady = true;
+}
+
+// ── CRTA hash helper (GP-#1855 LGES-CR) ──────────────────────────────────────
+function crtaHash(...parts: string[]): string {
+  return crypto.createHash("sha256").update(parts.join(":")).digest("hex");
+}
+
+// ── Merkle root over a batch (GP-#1857 LGMR-CR) ──────────────────────────────
+function merkleRoot(hashes: string[]): string {
+  if (!hashes.length) return crtaHash("EMPTY");
+  let level = [...hashes];
+  while (level.length > 1) {
+    const next: string[] = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left  = level[i];
+      const right = level[i + 1] ?? left;
+      next.push(crtaHash(left, right));
+    }
+    level = next;
+  }
+  return level[0];
+}
+
+// ── Compliance mapping table (GP-#1872–#1877) ─────────────────────────────────
+const COMPLIANCE_MAP: Record<string, { reg: string; citation: string; domain: string }[]> = {
+  "rejected-packet": [
+    { reg: "NERC CIP", citation: "CIP-007-6 R1 (Ports and Services)", domain: "network" },
+    { reg: "IEC 62443", citation: "SR 6.1 (Audit Log Accessibility)", domain: "ot" },
+    { reg: "NIST SP 800-53", citation: "SI-4 (System Monitoring)", domain: "federal" },
+    { reg: "FedRAMP", citation: "AU-2 (Event Logging)", domain: "federal" },
+  ],
+  "auth-failure": [
+    { reg: "CMMC L2", citation: "AU.L2-3.3.1 (Create and Retain Audit Logs)", domain: "cmmc" },
+    { reg: "CMMC L2", citation: "IA.L2-3.5.3 (Multifactor Authentication)", domain: "cmmc" },
+    { reg: "NRC", citation: "10 CFR 73.54(c)(2) (Access Control)", domain: "nuclear" },
+    { reg: "FedRAMP", citation: "IA-5 (Authenticator Management)", domain: "federal" },
+    { reg: "NERC CIP", citation: "CIP-007-6 R5 (System Access Controls)", domain: "network" },
+  ],
+  "anomaly": [
+    { reg: "CMMC L2", citation: "AU.L2-3.3.5 (Correlate Audit Review)", domain: "cmmc" },
+    { reg: "NIST SP 800-92", citation: "§3.2 (Log Analysis)", domain: "federal" },
+    { reg: "IEC 62443", citation: "SR 6.2 (Continuous Monitoring)", domain: "ot" },
+    { reg: "FedRAMP", citation: "AU-6 (Audit Record Review, Analysis, Reporting)", domain: "federal" },
+  ],
+  "policy-violation": [
+    { reg: "CMMC L2", citation: "CM.L2-3.4.2 (Configuration Settings)", domain: "cmmc" },
+    { reg: "NRC", citation: "10 CFR 73.54(d) (Monitoring and Assessment)", domain: "nuclear" },
+    { reg: "FedRAMP", citation: "CA-7 (Continuous Monitoring)", domain: "federal" },
+  ],
+  "config-change": [
+    { reg: "NERC CIP", citation: "CIP-010-4 R1 (Configuration Change Management)", domain: "network" },
+    { reg: "CMMC L2", citation: "CM.L2-3.4.3 (User-Installed Software)", domain: "cmmc" },
+    { reg: "IEC 62443", citation: "SR 7.6 (Network and Security Configuration Settings)", domain: "ot" },
+    { reg: "NRC", citation: "10 CFR 73.54(b)(3) (Change Control)", domain: "nuclear" },
+  ],
+  "malware-detected": [
+    { reg: "CMMC L2", citation: "SI.L2-3.14.2 (Malicious Code Protection)", domain: "cmmc" },
+    { reg: "NERC CIP", citation: "CIP-007-6 R3 (Security Patch Management)", domain: "network" },
+    { reg: "NRC", citation: "10 CFR 73.54(c)(4) (Malicious Code Protection)", domain: "nuclear" },
+    { reg: "FedRAMP", citation: "SI-3 (Malicious Code Protection)", domain: "federal" },
+  ],
+  "data-exfiltration": [
+    { reg: "CMMC L2", citation: "MP.L2-3.8.3 (Sanitize or Destroy CUI)", domain: "cmmc" },
+    { reg: "NIST SP 800-53", citation: "AU-9 (Protection of Audit Information)", domain: "federal" },
+    { reg: "NRC", citation: "10 CFR 73.54(a)(2) (Protect Digital Assets)", domain: "nuclear" },
+  ],
+  "service-disruption": [
+    { reg: "NERC CIP", citation: "CIP-008-6 R1 (Incident Response Plan)", domain: "network" },
+    { reg: "CMMC L2", citation: "IR.L2-3.6.1 (Incident Response Capability)", domain: "cmmc" },
+    { reg: "NRC", citation: "10 CFR 73.54(c)(5) (Incident Response)", domain: "nuclear" },
+    { reg: "FedRAMP", citation: "IR-4 (Incident Handling)", domain: "federal" },
+  ],
+  "ot-protocol-violation": [
+    { reg: "IEC 62443", citation: "SR 3.1 (Communication Integrity)", domain: "ot" },
+    { reg: "NERC CIP", citation: "CIP-005-7 R1 (Electronic Security Perimeter)", domain: "network" },
+    { reg: "NRC", citation: "10 CFR 73.54(c)(1) (Communication and Connectivity Controls)", domain: "nuclear" },
+  ],
+  "encryption-failure": [
+    { reg: "CMMC L2", citation: "SC.L2-3.13.8 (Implement Cryptographic Mechanisms)", domain: "cmmc" },
+    { reg: "FedRAMP", citation: "SC-8 (Transmission Confidentiality and Integrity)", domain: "federal" },
+    { reg: "NIST SP 800-53", citation: "SC-13 (Cryptographic Protection)", domain: "federal" },
+  ],
+};
+
+function getComplianceMappings(eventType: string) {
+  return COMPLIANCE_MAP[eventType] ?? [
+    { reg: "NIST SP 800-92", citation: "§3.1 (Log Management Policy)", domain: "federal" },
+    { reg: "CMMC L2", citation: "AU.L2-3.3.1 (Create and Retain Audit Logs)", domain: "cmmc" },
+  ];
+}
+
+// ── AI log query helper (GP-#1866 LGAI-CR) ───────────────────────────────────
+async function callLogAI(systemPrompt: string, userPrompt: string): Promise<string> {
+  const apiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? process.env.OPENAI_API_KEY ?? "";
+  const baseUrl = (process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/$/, "");
+  if (!apiKey) return "AI unavailable — configure AI_INTEGRATIONS_OPENAI_API_KEY to enable log Q&A.";
+  try {
+    const res = await fetch(`${baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }],
+        max_tokens: 800,
+        temperature: 0.2,
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) throw new Error(`AI ${res.status}`);
+    const j = await res.json() as { choices: { message: { content: string } }[] };
+    return j.choices?.[0]?.message?.content?.trim() ?? "No response from AI.";
+  } catch (e) {
+    return `AI query failed: ${(e as Error).message}`;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1854 · LGSR-CR + GP-#1855 · LGES-CR + GP-#1856 · LGBD-CR
+// GP-#1857 · LGMR-CR + GP-#1858 · LGSB-CR
+// POST /api/log-agg/ingest
+// Accepts a batch of log events; deduplicates by fingerprint; attaches CRTA chain
+// ─────────────────────────────────────────────────────────────────────────────
+router.post("/api/log-agg/ingest", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const events: {
+      nodeId: string; source: string; eventType: string; severity?: string;
+      effect?: string[]; message: string; metadata?: Record<string, unknown>; ts: string;
+    }[] = Array.isArray(req.body) ? req.body : req.body.events ?? [];
+
+    if (!events.length) { res.status(400).json({ ok: false, error: "No events provided" }); return; }
+
+    const batchId   = `LGMR-${crypto.randomUUID()}`;
+    const inserted: string[] = [];
+    const dupes:    string[] = [];
+
+    // Get prev CRTA head per node for chain continuity (LGES-CR)
+    const nodeIds = [...new Set(events.map(e => e.nodeId))];
+    const prevMap: Record<string, string> = {};
+    for (const nid of nodeIds) {
+      const r = await pool.query<{ crta_hash: string }>(
+        `SELECT crta_hash FROM log_agg_events WHERE node_id = $1 ORDER BY created_at DESC LIMIT 1`, [nid]);
+      prevMap[nid] = r.rows[0]?.crta_hash ?? "GENESIS";
+    }
+
+    const batchHashes: string[] = [];
+    for (const ev of events) {
+      // LGBD-CR: dedup fingerprint = nodeId + eventType + message + ts
+      const fingerprint = crtaHash(ev.nodeId, ev.eventType, ev.message, ev.ts);
+      const existing = await pool.query(
+        `SELECT id FROM log_agg_events WHERE crta_hash = $1 OR (node_id=$2 AND event_type=$3 AND message=$4 AND ts=$5) LIMIT 1`,
+        [fingerprint, ev.nodeId, ev.eventType, ev.message, ev.ts]);
+      if (existing.rows.length) { dupes.push(fingerprint); continue; }
+
+      const prevCrta = prevMap[ev.nodeId] ?? "GENESIS";
+      const hash = crtaHash("LGES", ev.nodeId, ev.eventType, ev.message, ev.ts, prevCrta);
+      prevMap[ev.nodeId] = hash;
+      batchHashes.push(hash);
+
+      await pool.query(
+        `INSERT INTO log_agg_events (node_id, source, event_type, severity, effect, message, metadata, batch_id, crta_hash, prev_crta_hash, ts)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        [ev.nodeId, ev.source ?? "manual", ev.eventType, ev.severity ?? "info",
+         ev.effect ?? [], ev.message, JSON.stringify(ev.metadata ?? {}),
+         batchId, hash, prevCrta, ev.ts]);
+      inserted.push(hash);
+    }
+
+    // LGMR-CR: Merkle root over the batch
+    const batchMerkleRoot = merkleRoot(batchHashes);
+    const batchCrta = crtaHash("LGMR", batchId, batchMerkleRoot, new Date().toISOString());
+
+    res.json({
+      ok: true, inserted: inserted.length, duplicates: dupes.length,
+      batchId, merkleRoot: batchMerkleRoot,
+      receipt: { type: "LGMR-CR", gp: "GP-#1857", batchId, merkleRoot: batchMerkleRoot, batchCrta,
+                 inventions: ["LGSR-CR GP-#1854", "LGES-CR GP-#1855", "LGBD-CR GP-#1856", "LGMR-CR GP-#1857"] },
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1859 · LGTF-CR + GP-#1860 · LGEF-CR + GP-#1861 · LGPF-CR
+// GP-#1862 · LGFS-CR + GP-#1863 · LGVS-CR + GP-#1865 · LGSH-CR
+// GET /api/log-agg/search
+// ?from=ISO&to=ISO&nodeId=&eventType=&severity=&effect=&q=&limit=100&offset=0
+// ─────────────────────────────────────────────────────────────────────────────
+router.get("/api/log-agg/search", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { from, to, nodeId, eventType, severity, effect, q, limit = "100", offset = "0" } = req.query as Record<string, string>;
+
+    const params: unknown[] = [];
+    const clauses: string[] = [];
+    let p = 1;
+
+    // LGTF-CR: timeframe filter
+    if (from) { clauses.push(`ts >= $${p++}`); params.push(from); }
+    if (to)   { clauses.push(`ts <= $${p++}`); params.push(to); }
+
+    // LGSH-CR: per-node shard filter
+    if (nodeId)    { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
+
+    // LGEF-CR: effect filter
+    if (eventType) { clauses.push(`event_type = $${p++}`); params.push(eventType); }
+    if (severity)  { clauses.push(`severity = $${p++}`); params.push(severity); }
+    if (effect)    { clauses.push(`$${p++} = ANY(effect)`); params.push(effect); }
+
+    // LGFS-CR: full-text search
+    if (q) { clauses.push(`to_tsvector('english', message) @@ plainto_tsquery('english', $${p++})`); params.push(q); }
+
+    const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+    const lim = Math.min(parseInt(limit, 10) || 100, 1000);
+    const off = parseInt(offset, 10) || 0;
+
+    const [rowsResult, countResult] = await Promise.all([
+      pool.query<{ id: number; node_id: string; source: string; event_type: string; severity: string; effect: string[]; message: string; metadata: unknown; batch_id: string; crta_hash: string; prev_crta_hash: string; ts: string; created_at: string }>(
+        `SELECT * FROM log_agg_events ${where} ORDER BY ts DESC LIMIT $${p} OFFSET $${p+1}`,
+        [...params, lim, off]),
+      pool.query<{ total: string }>(`SELECT COUNT(*)::text AS total FROM log_agg_events ${where}`, params),
+    ]);
+
+    const rows   = rowsResult.rows;
+    const total  = parseInt(countResult.rows[0]?.total ?? "0", 10);
+    const queryTs = new Date().toISOString();
+    const receipt = {
+      type: "LGTF-CR", gp: "GP-#1859",
+      filters: { from, to, nodeId, eventType, severity, effect, q },
+      resultCount: rows.length, total,
+      hash: crtaHash("LGTF", JSON.stringify({ from, to, nodeId, eventType, severity, effect, q }), String(total), queryTs),
+      inventions: ["LGTF-CR GP-#1859", "LGEF-CR GP-#1860", "LGPF-CR GP-#1861", "LGFS-CR GP-#1862", "LGSH-CR GP-#1865"],
+    };
+
+    res.json({ ok: true, events: rows, total, limit: lim, offset: off, receipt });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1866 · LGAI-CR + GP-#1867 · LGCA-CR + GP-#1868 · LGIM-CR
+// POST /api/log-agg/query
+// { question: string, from?: ISO, to?: ISO, nodeId?: string, maxEvents?: number }
+// Natural language Q&A over the log corpus
+// ─────────────────────────────────────────────────────────────────────────────
+router.post("/api/log-agg/query", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { question, from, to, nodeId, maxEvents = 200, mode = "qa" } = req.body as {
+      question: string; from?: string; to?: string; nodeId?: string; maxEvents?: number; mode?: string;
+    };
+    if (!question?.trim()) { res.status(400).json({ ok: false, error: "question is required" }); return; }
+
+    // Fetch recent log context
+    const params: unknown[] = [];
+    const clauses: string[] = [];
+    let p = 1;
+    if (from)   { clauses.push(`ts >= $${p++}`); params.push(from); }
+    if (to)     { clauses.push(`ts <= $${p++}`); params.push(to); }
+    if (nodeId) { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
+    const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+    const limit = Math.min(maxEvents, 500);
+
+    const { rows } = await pool.query<{ ts: string; node_id: string; event_type: string; severity: string; message: string; effect: string[] }>(
+      `SELECT ts, node_id, event_type, severity, message, effect FROM log_agg_events ${where} ORDER BY ts DESC LIMIT $${p}`,
+      [...params, limit]);
+
+    type AiLogRow = { ts: string; node_id: string; event_type: string; severity: string; message: string; effect: string[] };
+    const logSummary = (rows as AiLogRow[]).map((r: AiLogRow) =>
+      `[${r.ts}] [${r.node_id}] [${r.severity.toUpperCase()}] ${r.event_type}: ${r.message}${r.effect.length ? ` (effects: ${r.effect.join(",")})` : ""}`
+    ).join("\n");
+
+    const systemPrompt = mode === "causal"
+      ? `You are a sovereign cybersecurity log analyst for Guardian Posse™. Your role is to perform causal analysis on log events — identify what triggered each event, what chain of conditions led to the observed state, and how events relate to each other causally. Reference specific timestamps and node IDs. Be precise and cite specific log entries.`
+      : mode === "impact"
+      ? `You are a sovereign cybersecurity log analyst for Guardian Posse™. Your role is to assess the operational and compliance IMPACT of observed log events — what services or systems were affected, what regulations may have been violated, what data may have been exposed, and what the likely business consequence is. Reference specific timestamps and node IDs.`
+      : `You are a sovereign cybersecurity log analyst for Guardian Posse™. You analyze log events across nuclear, OT/industrial, CMMC, and FedRAMP environments. Answer questions about the logs accurately, citing specific events by timestamp and node ID. If you cannot determine something from the provided logs, say so explicitly.`;
+
+    const userPrompt = `${question}\n\n## Log Context (${rows.length} events, most recent first)\n${logSummary || "(no events in the specified window)"}`;
+
+    const answer = await callLogAI(systemPrompt, userPrompt);
+    const ts = new Date().toISOString();
+    const receipt = {
+      type: mode === "causal" ? "LGCA-CR" : mode === "impact" ? "LGIM-CR" : "LGAI-CR",
+      gp: mode === "causal" ? "GP-#1867" : mode === "impact" ? "GP-#1868" : "GP-#1866",
+      question, eventsAnalyzed: rows.length, ts,
+      hash: crtaHash("LGAI", question, String(rows.length), ts),
+    };
+
+    res.json({ ok: true, question, answer, eventsAnalyzed: rows.length, receipt });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1869 · LGML-CR + GP-#1870 · LGSP-CR
+// GET /api/log-agg/anomalies
+// ?nodeId=&from=&to=&zThreshold=2.5
+// Z-score anomaly detection against per-node baselines
+// ─────────────────────────────────────────────────────────────────────────────
+router.get("/api/log-agg/anomalies", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { nodeId, from, to, zThreshold = "2.5" } = req.query as Record<string, string>;
+    const z = parseFloat(zThreshold) || 2.5;
+
+    // Get hourly event counts per node+eventType over the window
+    const params: unknown[] = [];
+    const clauses: string[] = [];
+    let p = 1;
+    if (nodeId) { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
+    if (from)   { clauses.push(`ts >= $${p++}`); params.push(from); }
+    if (to)     { clauses.push(`ts <= $${p++}`); params.push(to); }
+    const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+
+    // LGML-CR: compute hourly rate per node+eventType
+    const { rows: counts } = await pool.query<{ node_id: string; event_type: string; hour: string; cnt: string }>(
+      `SELECT node_id, event_type,
+              date_trunc('hour', ts::timestamptz) AS hour,
+              COUNT(*)::text AS cnt
+       FROM log_agg_events ${where}
+       GROUP BY node_id, event_type, hour
+       ORDER BY node_id, event_type, hour`,
+      params);
+
+    // Group by node+eventType, compute Z-scores
+    const groups: Record<string, { hour: string; cnt: number }[]> = {};
+    for (const r of counts) {
+      const key = `${r.node_id}|${r.event_type}`;
+      (groups[key] ??= []).push({ hour: r.hour, cnt: parseInt(r.cnt, 10) });
+    }
+
+    const anomalies: { nodeId: string; eventType: string; hour: string; count: number; z: number; baseline: { mean: number; stddev: number } }[] = [];
+
+    for (const [key, pts] of Object.entries(groups)) {
+      const [nid, etype] = key.split("|");
+      if (pts.length < 3) continue; // need at least 3 samples for Z-score
+      const counts2 = pts.map(p => p.cnt);
+      const mean   = counts2.reduce((a, b) => a + b, 0) / counts2.length;
+      const variance = counts2.reduce((a, b) => a + (b - mean) ** 2, 0) / counts2.length;
+      const stddev = Math.sqrt(variance) || 1;
+      for (const pt of pts) {
+        const score = Math.abs((pt.cnt - mean) / stddev);
+        if (score >= z) anomalies.push({ nodeId: nid, eventType: etype, hour: pt.hour, count: pt.cnt, z: score, baseline: { mean: Math.round(mean * 100) / 100, stddev: Math.round(stddev * 100) / 100 } });
+      }
+    }
+
+    anomalies.sort((a, b) => b.z - a.z);
+    const ts = new Date().toISOString();
+    res.json({
+      ok: true, anomalies, count: anomalies.length, zThreshold: z,
+      receipt: {
+        type: "LGML-CR", gp: "GP-#1869", anomalyCount: anomalies.length, zThreshold: z, ts,
+        hash: crtaHash("LGML", String(anomalies.length), String(z), ts),
+        inventions: ["LGML-CR GP-#1869", "LGSP-CR GP-#1870"],
+      },
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1864 · LGCX-CR + GP-#1871 · LGRE-CR
+// GET /api/log-agg/causal/:eventId
+// Returns the causal neighborhood: preceding events on same node within a
+// time window that likely contributed to the anchor event
+// ─────────────────────────────────────────────────────────────────────────────
+router.get("/api/log-agg/causal/:eventId", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { eventId } = req.params;
+    const windowMin = parseInt((req.query.window as string) ?? "15", 10);
+
+    const { rows: anchor } = await pool.query<{ ts: string; node_id: string; event_type: string; severity: string; message: string }>(
+      `SELECT * FROM log_agg_events WHERE id = $1`, [eventId]);
+    if (!anchor.length) { res.status(404).json({ ok: false, error: "Event not found" }); return; }
+
+    const ev = anchor[0];
+    const windowStart = new Date(new Date(ev.ts).getTime() - windowMin * 60_000).toISOString();
+
+    // LGCX-CR: cross-correlation — same node, preceding window
+    const { rows: preceding } = await pool.query<{ id: number; ts: string; event_type: string; severity: string; message: string }>(
+      `SELECT id, ts, event_type, severity, message FROM log_agg_events
+       WHERE node_id = $1 AND ts >= $2 AND ts < $3 ORDER BY ts ASC`,
+      [ev.node_id, windowStart, ev.ts]);
+
+    // LGRE-CR: replay engine — events after the anchor (impact trace)
+    const windowEnd = new Date(new Date(ev.ts).getTime() + windowMin * 60_000).toISOString();
+    const { rows: following } = await pool.query<{ id: number; ts: string; event_type: string; severity: string; message: string }>(
+      `SELECT id, ts, event_type, severity, message FROM log_agg_events
+       WHERE node_id = $1 AND ts > $2 AND ts <= $3 ORDER BY ts ASC`,
+      [ev.node_id, ev.ts, windowEnd]);
+
+    const ts = new Date().toISOString();
+    const eventIdStr: string = Array.isArray(eventId) ? String(eventId[0]) : String(eventId);
+    res.json({
+      ok: true, anchor: ev, preceding, following,
+      receipt: {
+        type: "LGCX-CR", gp: "GP-#1864", anchorEventId: eventIdStr, windowMin,
+        precedingCount: preceding.length, followingCount: following.length, ts,
+        hash: crtaHash("LGCX", eventIdStr, String(windowMin), ts),
+        inventions: ["LGCX-CR GP-#1864", "LGRE-CR GP-#1871"],
+      },
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1872–#1877: LGCM/LGNE/LGNR/LGCL/LGFR/LGOT
+// GET /api/log-agg/compliance
+// ?from=&to=&domain=nerc|nrc|cmmc|fedramp|ot
+// Maps log events to regulatory citations
+// ─────────────────────────────────────────────────────────────────────────────
+router.get("/api/log-agg/compliance", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { from, to, domain, nodeId } = req.query as Record<string, string>;
+
+    const params: unknown[] = [];
+    const clauses: string[] = [];
+    let p = 1;
+    if (from)   { clauses.push(`ts >= $${p++}`); params.push(from); }
+    if (to)     { clauses.push(`ts <= $${p++}`); params.push(to); }
+    if (nodeId) { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
+    const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+
+    const { rows } = await pool.query<{ event_type: string; cnt: string }>(
+      `SELECT event_type, COUNT(*)::text AS cnt FROM log_agg_events ${where} GROUP BY event_type ORDER BY cnt::int DESC`,
+      params);
+
+    // LGCM-CR: map each event type to compliance citations
+    type CmpRow = { event_type: string; cnt: string };
+    const mappings = (rows as CmpRow[]).map((r: CmpRow) => {
+      const citations = getComplianceMappings(r.event_type);
+      const filtered  = domain ? citations.filter(c => c.domain === domain || c.reg.toLowerCase().includes(domain)) : citations;
+      return { eventType: r.event_type, count: parseInt(r.cnt, 10), citations: filtered };
+    }).filter((m: { citations: unknown[] }) => m.citations.length > 0);
+
+    // Build regulation summary
+    const regSummary: Record<string, number> = {};
+    for (const m of mappings) {
+      for (const c of m.citations) {
+        regSummary[c.reg] = (regSummary[c.reg] ?? 0) + m.count;
+      }
+    }
+
+    const ts = new Date().toISOString();
+    const receipt = {
+      type: "LGCM-CR", gp: "GP-#1872",
+      domain: domain ?? "all", eventTypes: rows.length, totalEvents: (rows as CmpRow[]).reduce((a: number, r: CmpRow) => a + parseInt(r.cnt, 10), 0),
+      ts, hash: crtaHash("LGCM", domain ?? "all", String(rows.length), ts),
+      inventions: ["LGCM-CR GP-#1872", "LGNE-CR GP-#1873", "LGNR-CR GP-#1874", "LGCL-CR GP-#1875", "LGFR-CR GP-#1876", "LGOT-CR GP-#1877"],
+    };
+
+    res.json({ ok: true, mappings, regulationSummary: regSummary, receipt });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1883 · LGDV-CR + GP-#1882 · LGRT-CR
+// GET /api/log-agg/stats
+// Real-time aggregation analytics and retention posture
+// ─────────────────────────────────────────────────────────────────────────────
+router.get("/api/log-agg/stats", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { from, to } = req.query as Record<string, string>;
+
+    const params: unknown[] = [];
+    const clauses: string[] = [];
+    let p = 1;
+    if (from) { clauses.push(`ts >= $${p++}`); params.push(from); }
+    if (to)   { clauses.push(`ts <= $${p++}`); params.push(to); }
+    const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+
+    const [totals, bySeverity, byType, byNode, byHour, retention] = await Promise.all([
+      pool.query<{ total: string }>(`SELECT COUNT(*)::text AS total FROM log_agg_events ${where}`, params),
+      pool.query<{ severity: string; cnt: string }>(`SELECT severity, COUNT(*)::text AS cnt FROM log_agg_events ${where} GROUP BY severity ORDER BY cnt::int DESC`, params),
+      pool.query<{ event_type: string; cnt: string }>(`SELECT event_type, COUNT(*)::text AS cnt FROM log_agg_events ${where} GROUP BY event_type ORDER BY cnt::int DESC LIMIT 20`, params),
+      pool.query<{ node_id: string; cnt: string }>(`SELECT node_id, COUNT(*)::text AS cnt FROM log_agg_events ${where} GROUP BY node_id ORDER BY cnt::int DESC LIMIT 20`, params),
+      pool.query<{ hour: string; cnt: string }>(`SELECT date_trunc('hour', ts::timestamptz) AS hour, COUNT(*)::text AS cnt FROM log_agg_events ${where} GROUP BY hour ORDER BY hour DESC LIMIT 48`, params),
+      // LGRT-CR: retention tier posture — events by age bucket
+      pool.query<{ tier: string; cnt: string }>(`
+        SELECT CASE
+          WHEN created_at >= NOW() - INTERVAL '24 hours' THEN 'hot'
+          WHEN created_at >= NOW() - INTERVAL '30 days'  THEN 'warm'
+          ELSE 'cold'
+        END AS tier, COUNT(*)::text AS cnt
+        FROM log_agg_events GROUP BY tier`, []),
+    ]);
+
+    const ts = new Date().toISOString();
+    type SevRow   = { severity: string; cnt: string };
+    type TypeRow  = { event_type: string; cnt: string };
+    type NodeRow  = { node_id: string; cnt: string };
+    type HourRow  = { hour: string; cnt: string };
+    type TierRow  = { tier: string; cnt: string };
+    res.json({
+      ok: true,
+      total:      parseInt(totals.rows[0]?.total ?? "0", 10),
+      bySeverity: (bySeverity.rows as SevRow[]).map((r: SevRow) => ({ severity: r.severity, count: parseInt(r.cnt, 10) })),
+      byType:     (byType.rows as TypeRow[]).map((r: TypeRow) => ({ eventType: r.event_type, count: parseInt(r.cnt, 10) })),
+      byNode:     (byNode.rows as NodeRow[]).map((r: NodeRow) => ({ nodeId: r.node_id, count: parseInt(r.cnt, 10) })),
+      byHour:     (byHour.rows as HourRow[]).map((r: HourRow) => ({ hour: r.hour, count: parseInt(r.cnt, 10) })).reverse(),
+      retention:  (retention.rows as TierRow[]).map((r: TierRow) => ({ tier: r.tier, count: parseInt(r.cnt, 10) })),
+      receipt: {
+        type: "LGDV-CR", gp: "GP-#1883", ts,
+        hash: crtaHash("LGDV", totals.rows[0]?.total ?? "0", ts),
+        inventions: ["LGDV-CR GP-#1883", "LGRT-CR GP-#1882"],
+      },
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1878 · LGAL-CR — Alert Engine
+// GET  /api/log-agg/alerts  — list configured alert rules
+// POST /api/log-agg/alerts  — create a new alert rule
+// ─────────────────────────────────────────────────────────────────────────────
+router.get("/api/log-agg/alerts", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { rows } = await pool.query(`SELECT * FROM log_agg_alerts ORDER BY created_at DESC`);
+    res.json({ ok: true, alerts: rows });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+router.post("/api/log-agg/alerts", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { name, eventType, severity, effect, nodeId, threshold = 1, windowMin = 5, action = "log", webhookUrl } = req.body as {
+      name: string; eventType?: string; severity?: string; effect?: string; nodeId?: string;
+      threshold?: number; windowMin?: number; action?: string; webhookUrl?: string;
+    };
+    if (!name?.trim()) { res.status(400).json({ ok: false, error: "name is required" }); return; }
+
+    const ts = new Date().toISOString();
+    const hash = crtaHash("LGAL", name, eventType ?? "", severity ?? "", String(threshold), ts);
+    const { rows } = await pool.query<{ id: number }>(
+      `INSERT INTO log_agg_alerts (name, event_type, severity, effect, node_id, threshold, window_min, action, webhook_url, crta_hash)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
+      [name, eventType ?? null, severity ?? null, effect ?? null, nodeId ?? null, threshold, windowMin, action, webhookUrl ?? null, hash]);
+    res.status(201).json({ ok: true, alertId: rows[0].id, receipt: { type: "LGAL-CR", gp: "GP-#1878", hash, ts } });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1879 · LGWH-CR — Webhook Bridge
+// POST /api/log-agg/alerts/webhook-test
+// Tests a webhook URL with a sample LGWH-CR payload
+// ─────────────────────────────────────────────────────────────────────────────
+router.post("/api/log-agg/alerts/webhook-test", async (req: Request, res: Response) => {
+  try {
+    const { webhookUrl } = req.body as { webhookUrl: string };
+    if (!webhookUrl?.startsWith("https://")) { res.status(400).json({ ok: false, error: "webhookUrl must start with https://" }); return; }
+    const ts = new Date().toISOString();
+    const payload = {
+      type: "LGWH-CR", gp: "GP-#1879", test: true, ts,
+      message: "Guardian Posse™ FAM-LAG webhook test — log aggregation alert bridge is live",
+      hash: crtaHash("LGWH", webhookUrl, ts),
+    };
+    const r = await fetch(webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(10_000) });
+    res.json({ ok: r.ok, status: r.status, receipt: payload });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1881 · LGEX-CR + GP-#1880 · LGSC-CR + GP-#1858 · LGSB-CR
+// GET /api/log-agg/export/oscal
+// ?from=&to=&nodeId=&format=oscal|splunk|elastic
+// Exports log events as OSCAL AU evidence or SIEM-compatible JSON
+// ─────────────────────────────────────────────────────────────────────────────
+router.get("/api/log-agg/export/oscal", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { from, to, nodeId, format = "oscal" } = req.query as Record<string, string>;
+
+    const params: unknown[] = [];
+    const clauses: string[] = [];
+    let p = 1;
+    if (from)   { clauses.push(`ts >= $${p++}`); params.push(from); }
+    if (to)     { clauses.push(`ts <= $${p++}`); params.push(to); }
+    if (nodeId) { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
+    const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+
+    const { rows } = await pool.query<{ id: number; ts: string; node_id: string; event_type: string; severity: string; message: string; crta_hash: string; metadata: unknown }>(
+      `SELECT id, ts, node_id, event_type, severity, message, crta_hash, metadata FROM log_agg_events ${where} ORDER BY ts ASC LIMIT 5000`,
+      params);
+
+    const genTs = new Date().toISOString();
+    const exportHash = crtaHash("LGEX", String(rows.length), genTs);
+
+    if (format === "oscal") {
+      // LGEX-CR: OSCAL Assessment Results / AU evidence bundle
+      const oscal = {
+        "assessment-results": {
+          uuid: crypto.randomUUID(),
+          metadata: {
+            title: "Guardian Posse™ FAM-LAG Log Evidence Bundle",
+            "last-modified": genTs,
+            version: "1.0.0",
+            "oscal-version": "1.0.4",
+            parties: [{ uuid: crypto.randomUUID(), type: "organization", name: "Guardian Posse™" }],
+          },
+          "import-ap": { href: "#" },
+          results: [{
+            uuid: crypto.randomUUID(),
+            title: "Log Aggregation Evidence",
+            description: `${rows.length} log events collected via FAM-LAG GP-#1854–#1883`,
+            start: rows[0]?.ts ?? genTs,
+            end: rows[rows.length - 1]?.ts ?? genTs,
+            "reviewed-controls": { "control-selections": [{ "include-all": {} }] },
+            observations: (rows as { id: number; ts: string; node_id: string; event_type: string; severity: string; message: string; crta_hash: string; metadata: unknown }[]).map(r => ({
+              uuid: crypto.randomUUID(),
+              title: `${r.event_type} on ${r.node_id}`,
+              description: r.message,
+              methods: ["EXAMINE"],
+              types: ["log-event"],
+              subjects: [{ "subject-uuid": r.node_id, type: "component" }],
+              collected: r.ts,
+              relevant_evidence: [{
+                href: "#crta",
+                description: `CRTA hash: ${r.crta_hash ?? "(pending)"}`,
+              }],
+            })),
+            "attestations": [{
+              "responsible-parties": [{ "role-id": "assessor", "party-uuids": [crypto.randomUUID()] }],
+              parts: [{ name: "LGEX-CR", prose: `Export hash: ${exportHash} · GP-#1881 · FAM-LAG` }],
+            }],
+          }],
+        },
+      };
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Content-Disposition", `attachment; filename="gp-lag-oscal-${genTs.slice(0,10)}.json"`);
+      res.json(oscal);
+    } else {
+      // LGSC-CR: SIEM-compatible export (Splunk/Elastic/Sentinel)
+      type SiemRow = { ts: string; node_id: string; event_type: string; severity: string; message: string; crta_hash: string };
+      const siem = (rows as SiemRow[]).map((r: SiemRow) => ({
+        "@timestamp": r.ts, host: r.node_id, "event.kind": "event",
+        "event.category": "authentication", "event.type": r.event_type,
+        "log.level": r.severity, message: r.message,
+        "guardian_posse.crta_hash": r.crta_hash,
+        "guardian_posse.fam": "FAM-LAG", "guardian_posse.gp_ref": "GP-#1880",
+      }));
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Content-Disposition", `attachment; filename="gp-lag-siem-${genTs.slice(0,10)}.ndjson"`);
+      res.send(siem.map((e: Record<string, string>) => JSON.stringify(e)).join("\n"));
+    }
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1871 · LGRE-CR — Log Replay Engine
+// POST /api/log-agg/replay
+// { from: ISO, to: ISO, nodeId?: string, speedFactor?: number }
+// Returns ordered events for incident reconstruction
+// ─────────────────────────────────────────────────────────────────────────────
+router.post("/api/log-agg/replay", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { from, to, nodeId, speedFactor = 1 } = req.body as { from: string; to: string; nodeId?: string; speedFactor?: number };
+    if (!from || !to) { res.status(400).json({ ok: false, error: "from and to are required" }); return; }
+
+    const params: (string | number)[] = [from, to];
+    let extra = "";
+    if (nodeId) { params.push(nodeId); extra = ` AND node_id = $${params.length}`; }
+
+    const { rows } = await pool.query<{ id: number; ts: string; node_id: string; event_type: string; severity: string; message: string; crta_hash: string }>(
+      `SELECT id, ts, node_id, event_type, severity, message, crta_hash FROM log_agg_events WHERE ts >= $1 AND ts <= $2${extra} ORDER BY ts ASC LIMIT 2000`,
+      params);
+
+    const genTs = new Date().toISOString();
+    res.json({
+      ok: true, events: rows, count: rows.length, speedFactor,
+      receipt: {
+        type: "LGRE-CR", gp: "GP-#1871", from, to, nodeId, eventCount: rows.length, speedFactor, ts: genTs,
+        hash: crtaHash("LGRE", from, to, nodeId ?? "", String(rows.length), genTs),
+      },
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+export default router;

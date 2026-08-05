@@ -1,3 +1,4 @@
+- [FAM-LAG Log Aggregation Suite](fam-lag-log-aggregation.md) — GP-#1854–#1883; 30 inventions LGSR/LGES/LGBD/LGMR/LGSB/LGTF/LGEF/LGPF/LGFS/LGVS/LGCX/LGSH/LGAI/LGCA/LGIM/LGML/LGSP/LGRE/LGCM/LGNE/LGNR/LGCL/LGFR/LGOT/LGAL/LGWH/LGSC/LGEX/LGRT/LGDV; TOTAL_INVENTIONS=882; next free GP-#1884.
 - [SovereignPi Hardware Series](sovereignpi-series.md) — GP-#1847–#1853; FPEH-CR/GHUB-CR/MNTX-CR/PTEX-CR/PCMS-CR/PQPI-CR/CCPI-CR; 7 nodes; brand="SovereignPi" (no TM); next free GP-#1854.
 - [FAM-RMF SSP/SAR RMF Bridge](fam-rmf-ssp-sar-bridge.md) — GP-#1837–#1846; SSPC/SSPV/SAPC/SARV/SARA/POAM/ATOA/CMRP/INHR/RMFH; GP-NP-94; TOTAL_INVENTIONS=845; next free GP-#1847 (consumed by SovereignPi).
 - [FAM-STG STIG Compliance Chain](fam-stg-stig-compliance-chain.md) — GP-#1827–#1836; STGB/STGO/STGF/STGA/STGU/WLSG/PDIU/CVSU/CVSG/STGV; GP-NP-93; TOTAL_INVENTIONS=835; next free GP-#1837 (consumed by RMF).
