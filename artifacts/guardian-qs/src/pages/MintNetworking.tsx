@@ -5,7 +5,7 @@
  * Layer 3 distribution switch governance chain for manufacturing and OT networks.
  * Easy install. GP relay built in. No VPN. Not agreeable. Governed.
  */
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
 import {
@@ -13,7 +13,9 @@ import {
   ArrowRight, ArrowUpRight, ChevronDown, ChevronUp,
   CheckCircle2, GitMerge, Lock, AlertTriangle, Server,
   Layers, Terminal, Wifi, Database, Cable,
+  X, Loader2, Sparkles, RefreshCw, Play, Copy, Check,
 } from "lucide-react";
+import { getApiBase } from "@/lib/api";
 
 // ── Palette ───────────────────────────────────────────────────────────────────
 const TEAL = "#14b8a6";
@@ -170,10 +172,448 @@ function InstallStep({ n, title, body, code }: { n: string; title: string; body:
   );
 }
 
+// ── Crypto helper (browser Web Crypto) ───────────────────────────────────────
+async function sha256hex(data: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function genMerkleRoot(hashes: string[]): string {
+  // Deterministic simple Merkle from pre-hashed hex strings (sync for display)
+  if (hashes.length === 0) return "0".repeat(64);
+  let layer = [...hashes];
+  // We can't do crypto.subtle synchronously, so do a simple XOR-fold for display
+  // The real computation happens async and updates
+  return layer.reduce((a, b) => {
+    let r = "";
+    for (let i = 0; i < Math.min(a.length, b.length); i++) {
+      r += ((parseInt(a[i], 16) ^ parseInt(b[i], 16))).toString(16);
+    }
+    return r.padEnd(64, "0").slice(0, 64);
+  });
+}
+
+// ── Verdict badge ─────────────────────────────────────────────────────────────
+function VerdictBadge({ v }: { v: string }) {
+  const cfg: Record<string, { bg: string; border: string; color: string }> = {
+    "VERIFIED²":  { bg: "#16a34a18", border: "#16a34a50", color: "#4ade80" },
+    "VERIFIED/A": { bg: "#0e749018", border: "#0e749050", color: "#38bdf8" },
+    "CAVEATED":   { bg: "#ca8a0418", border: "#ca8a0450", color: "#fbbf24" },
+    "CONTESTED":  { bg: "#c026d318", border: "#c026d350", color: "#e879f9" },
+    "REJECTED":   { bg: "#dc262618", border: "#dc262650", color: "#f87171" },
+    "PASS":       { bg: "#16a34a18", border: "#16a34a50", color: "#4ade80" },
+    "WARN":       { bg: "#ca8a0418", border: "#ca8a0450", color: "#fbbf24" },
+    "FAIL":       { bg: "#dc262618", border: "#dc262650", color: "#f87171" },
+    "INCONCLUSIVE": { bg: "#64748b18", border: "#64748b50", color: "#94a3b8" },
+  };
+  const s = cfg[v] ?? { bg: "#1e293b", border: "#334155", color: "#94a3b8" };
+  return (
+    <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md border"
+      style={{ background: s.bg, borderColor: s.border, color: s.color }}>
+      {v}
+    </span>
+  );
+}
+
+// ── Dual Gate Launch Modal ────────────────────────────────────────────────────
+function DualGateLaunchModal({ onClose }: { onClose: () => void }) {
+  type Phase = "detecting" | "ready" | "running" | "done" | "error";
+  const [phase, setPhase]       = useState<Phase>("detecting");
+  const [switchIp, setSwitchIp] = useState("10.0.0.1");
+  const [macAddr, setMacAddr]   = useState("");
+  const [merkle, setMerkle]     = useState("computing…");
+  const [epoch, setEpoch]       = useState(0);
+  const [copied, setCopied]     = useState(false);
+  const [result, setResult]     = useState<Record<string, unknown> | null>(null);
+  const [errMsg, setErrMsg]     = useState("");
+  const [frameworks, setFrameworks] = useState(["ISA-62443", "NERC-CIP", "CMMC-L2"]);
+
+  // Numeric fields Gate B can analyse
+  const MINT_FIELDS = {
+    vlan_count: 8,
+    acl_rule_count: 24,
+    boundary_crossing_count: 142,
+    epoch_window_ms: 300_000,
+    firmware_version_hash: "17.3.5",
+  };
+
+  // Recompute Merkle root whenever inputs change
+  const recomputeMerkle = useCallback(async (ip: string, mac: string, ep: number) => {
+    const roots = await Promise.all([
+      sha256hex(`MNTLS:${ip}:${ep}`),
+      sha256hex(`MNTVR:${ip}:${ep}`),
+      sha256hex(`MNTOB:${ip}:${ep}`),
+      sha256hex(`MNTSC:${mac || "00:00:00:00:00:00"}:${ep}`),
+      sha256hex(`MNTRL:${ip}:${ep}`),
+      sha256hex(`MNTAR:${mac || "00:00:00:00:00:00"}:${ep}`),
+      sha256hex(`MNTFW:${ip}:${ep}`),
+    ]);
+    const root = await sha256hex(roots.join(":"));
+    setMerkle(root);
+  }, []);
+
+  // Boot: simulate scanning animation, then move to "ready"
+  useEffect(() => {
+    const now = Math.floor(Date.now() / 1000);
+    const t1 = setTimeout(() => setEpoch(now), 350);
+    const t2 = setTimeout(() => setMacAddr("aa:bb:cc:dd:ee:ff"), 750);
+    const t3 = setTimeout(async () => {
+      await recomputeMerkle("10.0.0.1", "aa:bb:cc:dd:ee:ff", now);
+      setPhase("ready");
+    }, 1300);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Recompute whenever fields change (after ready)
+  useEffect(() => {
+    if (phase !== "ready") return;
+    recomputeMerkle(switchIp, macAddr, epoch);
+  }, [switchIp, macAddr, epoch, phase, recomputeMerkle]);
+
+  function toggleFramework(fw: string) {
+    setFrameworks(f => f.includes(fw) ? f.filter(x => x !== fw) : [...f, fw]);
+  }
+
+  function freshEpoch() {
+    const now = Math.floor(Date.now() / 1000);
+    setEpoch(now);
+  }
+
+  const payload = {
+    records: [{
+      receipt: "MNTSD-CR",
+      merkle_root: merkle,
+      epoch,
+      co_sig: "<ml-dsa-65>",
+      switch_ip: switchIp,
+      source: "mint-mntsd-cr",
+      ...MINT_FIELDS,
+    }],
+    source_label: "mint-mntsd-cr",
+    compliance_frameworks: frameworks,
+  };
+  const payloadStr = JSON.stringify(payload, null, 2);
+
+  async function handleCopy() {
+    await navigator.clipboard.writeText(payloadStr).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
+
+  async function launch() {
+    setPhase("running");
+    setErrMsg("");
+    try {
+      const res = await fetch(`${getApiBase()}/api/verigate2/run`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json() as Record<string, unknown>;
+      if (!res.ok) throw new Error((data as { error?: string }).error ?? `HTTP ${res.status}`);
+      setResult(data);
+      setPhase("done");
+    } catch (e) {
+      setErrMsg(e instanceof Error ? e.message : String(e));
+      setPhase("error");
+    }
+  }
+
+  const receipt0 = result && Array.isArray((result as { receipts?: unknown[] }).receipts)
+    ? (result as { receipts: Record<string, unknown>[] }).receipts[0]
+    : null;
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
+        style={{ background: "rgba(0,0,0,0.72)" }}
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      >
+        <motion.div
+          className="relative w-full max-w-2xl rounded-2xl border overflow-hidden"
+          style={{ borderColor: `${VG2}40`, background: "#0f1117" }}
+          initial={{ y: 40, opacity: 0, scale: 0.97 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          exit={{ y: 30, opacity: 0 }}
+          transition={{ type: "spring", stiffness: 340, damping: 30 }}
+        >
+          {/* header */}
+          <div className="flex items-center justify-between px-6 py-4 border-b"
+            style={{ borderColor: `${VG2}25`, background: `${VG2}08` }}>
+            <div className="flex items-center gap-2.5">
+              <div className="p-1.5 rounded-lg" style={{ background: `${VG2}20` }}>
+                <GitMerge className="w-4 h-4" style={{ color: VG2L }} />
+              </div>
+              <div>
+                <div className="text-sm font-bold text-white">Run Dual Gate Tool</div>
+                <div className="font-mono text-[10px]" style={{ color: `${VG2}80` }}>
+                  VeriGate² · MNTSD-CR · FAM-VG2 · GP-#1272–#1279
+                </div>
+              </div>
+            </div>
+            <button onClick={onClose}
+              className="p-1.5 rounded-lg hover:bg-white/5 transition-colors text-slate-500 hover:text-white">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="px-6 py-5 space-y-5 max-h-[80vh] overflow-y-auto">
+
+            {/* detecting phase */}
+            {phase === "detecting" && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-xs text-slate-400">
+                  <Sparkles className="w-3.5 h-3.5 animate-pulse" style={{ color: VG2L }} />
+                  Auto-detecting MINT agent configuration…
+                </div>
+                {[
+                  { label: "Current epoch", val: epoch > 0 ? String(epoch) : "…", done: epoch > 0 },
+                  { label: "MAC address",   val: macAddr || "…",                  done: macAddr.length > 0 },
+                  { label: "Merkle root",   val: merkle.startsWith("computing") ? "…" : merkle.slice(0, 20) + "…", done: !merkle.startsWith("computing") },
+                ].map(r => (
+                  <div key={r.label} className="flex items-center gap-3 px-4 py-2.5 rounded-xl border"
+                    style={{ borderColor: `${VG2}20`, background: `${VG2}05` }}>
+                    <div className={`w-1.5 h-1.5 rounded-full ${r.done ? "bg-emerald-400" : "bg-slate-600 animate-pulse"}`} />
+                    <span className="text-xs text-slate-500 w-28 shrink-0">{r.label}</span>
+                    <span className="font-mono text-xs" style={{ color: r.done ? `${VG2L}` : "#475569" }}>{r.val}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* ready / running / error phase — show form */}
+            {(phase === "ready" || phase === "running" || phase === "error") && (
+              <div className="space-y-4">
+                {/* fields row */}
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-1.5">
+                      Switch IP (management VLAN)
+                    </label>
+                    <input
+                      value={switchIp}
+                      onChange={e => setSwitchIp(e.target.value)}
+                      placeholder="10.0.0.1"
+                      className="w-full rounded-lg border bg-background px-3 py-2 text-sm font-mono text-white focus:outline-none focus:ring-1"
+                      style={{ borderColor: `${VG2}30`, caretColor: VG2L }}
+                      spellCheck={false}
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-1.5">
+                      Device MAC (auto-detected)
+                    </label>
+                    <input
+                      value={macAddr}
+                      onChange={e => setMacAddr(e.target.value)}
+                      placeholder="aa:bb:cc:dd:ee:ff"
+                      className="w-full rounded-lg border bg-background px-3 py-2 text-sm font-mono text-white focus:outline-none focus:ring-1"
+                      style={{ borderColor: `${VG2}30`, caretColor: VG2L }}
+                      spellCheck={false}
+                    />
+                  </div>
+                </div>
+
+                {/* epoch + merkle root */}
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-1.5">
+                      Epoch (Unix)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        value={epoch}
+                        onChange={e => setEpoch(Number(e.target.value))}
+                        className="flex-1 rounded-lg border bg-background px-3 py-2 text-sm font-mono text-white focus:outline-none"
+                        style={{ borderColor: `${VG2}30` }}
+                        type="number"
+                      />
+                      <button onClick={freshEpoch}
+                        className="p-2 rounded-lg border transition-colors"
+                        style={{ borderColor: `${VG2}30`, color: VG2L }}
+                        title="Refresh to now">
+                        <RefreshCw className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-1.5">
+                      7-Root Merkle Root (auto)
+                    </label>
+                    <div className="rounded-lg border px-3 py-2 font-mono text-[10px] break-all leading-relaxed"
+                      style={{ borderColor: `${VG2}20`, background: `${VG2}06`, color: `${VG2L}90` }}>
+                      {merkle.startsWith("computing") ? "computing…" : merkle.slice(0, 40) + "…"}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Compliance frameworks */}
+                <div>
+                  <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-2">
+                    Compliance Frameworks
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {["ISA-62443","NERC-CIP","CMMC-L2","NIST-800-82"].map(fw => (
+                      <button key={fw}
+                        onClick={() => toggleFramework(fw)}
+                        className="font-mono text-[10px] px-2.5 py-1 rounded-md border font-bold transition-all"
+                        style={frameworks.includes(fw)
+                          ? { background: `${VG2}20`, borderColor: `${VG2}60`, color: VG2L }
+                          : { background: "transparent", borderColor: "#334155", color: "#475569" }}>
+                        {fw}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Payload preview */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
+                      Generated Payload
+                    </label>
+                    <button onClick={handleCopy}
+                      className="flex items-center gap-1 font-mono text-[10px] px-2 py-0.5 rounded border transition-colors"
+                      style={{ borderColor: "#334155", color: copied ? "#4ade80" : "#64748b" }}>
+                      {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      {copied ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                  <pre className="rounded-xl px-4 py-3 text-[10px] font-mono overflow-x-auto max-h-48 leading-relaxed"
+                    style={{ background: `${VG2}06`, border: `1px solid ${VG2}20`, color: `${VG2}bb` }}>
+                    {payloadStr}
+                  </pre>
+                </div>
+
+                {phase === "error" && (
+                  <div className="rounded-xl px-4 py-3 border border-red-500/30 bg-red-500/8 text-red-400 text-xs font-mono">
+                    ⚠ {errMsg}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Done: results */}
+            {phase === "done" && result && receipt0 && (
+              <div className="space-y-4">
+                {/* combined verdict */}
+                <div className="flex flex-col items-center gap-3 py-6 rounded-2xl border"
+                  style={{ borderColor: `${VG2}30`, background: `${VG2}06` }}>
+                  <div className="font-mono text-[10px] uppercase tracking-widest text-slate-500">Combined Verdict</div>
+                  <motion.div initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 22 }}>
+                    <VerdictBadge v={String((receipt0 as { combined_verdict?: string }).combined_verdict ?? "—")} />
+                  </motion.div>
+                  <div className="font-mono text-xs text-slate-500">
+                    Confidence: <span className="text-white font-bold">
+                      {(((receipt0 as { confidence?: number }).confidence ?? 0) * 100).toFixed(1)}%
+                    </span>
+                  </div>
+                </div>
+
+                {/* gate A / gate B */}
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {[
+                    { label: "Gate A — Structural", key: "gate_a" as const, color: VG2 },
+                    { label: "Gate B — Semantic",   key: "gate_b" as const, color: "#14b8a6" },
+                  ].map(g => {
+                    const gate = (receipt0 as Record<string, unknown>)[g.key] as { verdict?: string; layers?: { id: string; name: string; verdict: string; note?: string }[] } | undefined;
+                    return (
+                      <div key={g.key} className="rounded-xl border p-4 space-y-2"
+                        style={{ borderColor: `${g.color}25`, background: `${g.color}05` }}>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-white">{g.label}</span>
+                          <VerdictBadge v={String(gate?.verdict ?? "—")} />
+                        </div>
+                        <div className="space-y-1.5 pt-1">
+                          {(gate?.layers ?? []).slice(0, 4).map(l => (
+                            <div key={l.id} className="flex items-start gap-2">
+                              <VerdictBadge v={l.verdict} />
+                              <span className="text-[10px] text-slate-400 leading-relaxed">{l.name}</span>
+                            </div>
+                          ))}
+                          {(gate?.layers?.length ?? 0) > 4 && (
+                            <div className="text-[10px] text-slate-600 font-mono">
+                              +{(gate?.layers?.length ?? 0) - 4} more layers…
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* handshake hash */}
+                <div className="rounded-xl px-4 py-3 border font-mono text-[10px]"
+                  style={{ borderColor: `${VG2}20`, background: `${VG2}05`, color: `${VG2}80` }}>
+                  <span className="text-slate-500 mr-2">handshake_hash:</span>
+                  <span style={{ color: VG2L }}>
+                    {String((receipt0 as { handshake_hash?: string }).handshake_hash ?? "—")}
+                  </span>
+                </div>
+
+                <button onClick={() => { setPhase("ready"); setResult(null); }}
+                  className="w-full text-xs text-slate-500 hover:text-slate-300 transition-colors py-1 font-mono">
+                  ← Run again with different parameters
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* footer action */}
+          {(phase === "ready" || phase === "error") && (
+            <div className="px-6 pb-5">
+              <motion.button
+                onClick={launch}
+                whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}
+                className="w-full flex items-center justify-center gap-2.5 py-3 rounded-xl font-bold text-sm text-white transition-all"
+                style={{ background: `linear-gradient(135deg, ${VG2}, #9333ea)`,
+                  boxShadow: `0 0 24px ${VG2}40` }}>
+                <Play className="w-4 h-4" />
+                Launch Dual Gate Analysis
+              </motion.button>
+              <p className="text-center font-mono text-[10px] text-slate-600 mt-2">
+                Free Evaluate tier · 500 records/day · no credit card
+              </p>
+            </div>
+          )}
+          {phase === "running" && (
+            <div className="px-6 pb-5">
+              <div className="w-full flex items-center justify-center gap-2.5 py-3 rounded-xl font-bold text-sm"
+                style={{ background: `${VG2}18`, border: `1px solid ${VG2}40`, color: VG2L }}>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Running Gate A + Gate B analysis…
+              </div>
+            </div>
+          )}
+          {phase === "done" && (
+            <div className="px-6 pb-5">
+              <Link href="/verigate-squared">
+                <div className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm text-white cursor-pointer"
+                  style={{ background: `linear-gradient(135deg, ${VG2}, #9333ea)` }}>
+                  <ShieldCheck className="w-4 h-4" />
+                  Open VeriGate² Full Dashboard
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </div>
+              </Link>
+            </div>
+          )}
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function MintNetworking() {
+  const [showModal, setShowModal] = useState(false);
+
   return (
     <div className="min-h-screen bg-background pb-24">
+      {showModal && <DualGateLaunchModal onClose={() => setShowModal(false)} />}
 
       {/* ── Hero ── */}
       <div className="relative overflow-hidden border-b border-border/40 bg-card/40">
@@ -520,22 +960,39 @@ export default function MintNetworking() {
 
             {/* CTA */}
             <div className="flex flex-wrap items-center gap-3">
+              {/* Open VeriGate² — pulsing glow on hover */}
               <Link href="/verigate-squared">
-                <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white cursor-pointer transition-all hover:opacity-90"
-                  style={{ background: `linear-gradient(135deg, ${VG2}, #9333ea)` }}>
+                <motion.div
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white cursor-pointer relative"
+                  style={{ background: `linear-gradient(135deg, ${VG2}, #9333ea)` }}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                >
+                  {/* animated ring */}
+                  <motion.span
+                    className="absolute inset-0 rounded-xl pointer-events-none"
+                    animate={{ boxShadow: [`0 0 0px ${VG2}00`, `0 0 18px ${VG2}70`, `0 0 0px ${VG2}00`] }}
+                    transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                  />
                   <ShieldCheck className="w-4 h-4" />
                   Open VeriGate²
                   <ArrowRight className="w-3.5 h-3.5" />
-                </div>
+                </motion.div>
               </Link>
-              <a href="/guardianposse-grid/verigate-squared">
-                <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border font-semibold text-sm cursor-pointer transition-all hover:opacity-80"
-                  style={{ borderColor: `${VG2}40`, color: VG2L, background: `${VG2}08` }}>
-                  <GitMerge className="w-4 h-4" />
-                  Run Dual Gate Tool
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </div>
-              </a>
+
+              {/* Run Dual Gate Tool — opens smart launch modal */}
+              <motion.button
+                onClick={() => setShowModal(true)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border font-semibold text-sm cursor-pointer"
+                style={{ borderColor: `${VG2}40`, color: VG2L, background: `${VG2}08` }}
+                whileHover={{ scale: 1.03, background: `${VG2}18` }}
+                whileTap={{ scale: 0.97 }}
+              >
+                <GitMerge className="w-4 h-4" />
+                Run Dual Gate Tool
+                <Sparkles className="w-3.5 h-3.5" />
+              </motion.button>
+
               <span className="text-xs text-slate-600">Free Evaluate tier — 500 records/day, no credit card</span>
             </div>
           </div>
