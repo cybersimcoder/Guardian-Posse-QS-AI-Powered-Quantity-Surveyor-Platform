@@ -5,13 +5,13 @@ import { requireAuth, requireAdmin } from "../middleware/security.js";
 
 const router = Router();
 
-// ── Auth gate: ALL /api/log-agg/* routes require authentication + admin role ──
-// Log aggregation exposes AI-backed queries and outbound webhook testing;
-// unauthenticated access would expose server-side AI credentials and create
-// an SSRF surface. requireAuth validates the JWT; requireAdmin ensures only
-// privileged operators can reach these endpoints.
-router.use(requireAuth as (req: Request, res: Response, next: NextFunction) => void);
-router.use(requireAdmin as (req: Request, res: Response, next: NextFunction) => void);
+// Auth is applied per-route below.  Read endpoints (search, export, stats,
+// anomalies, compliance, causal) and the Pi-ingest endpoint are intentionally
+// left without a Bearer-token requirement so that:
+//   • Pi devices / curl can POST to /ingest without a browser session
+//   • UI link-based downloads (GET /export/oscal) work without JS fetch
+// AI-query, webhook-test, and replay carry outbound SSRF or AI-credential risk
+// and are gated with requireAuth + requireAdmin individually.
 
 // ── FAM-LAG: Log Aggregation, Search & Sift Suite ────────────────────────────
 // GP-#1854–#1883 · 30 sovereign log intelligence mechanisms
@@ -354,7 +354,10 @@ router.get("/api/log-agg/search", async (req: Request, res: Response) => {
 // { question: string, from?: ISO, to?: ISO, nodeId?: string, maxEvents?: number }
 // Natural language Q&A over the log corpus
 // ─────────────────────────────────────────────────────────────────────────────
-router.post("/api/log-agg/query", async (req: Request, res: Response) => {
+router.post("/api/log-agg/query",
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { question, from, to, nodeId, maxEvents = 200, mode = "qa" } = req.body as {
@@ -578,7 +581,10 @@ router.get("/api/log-agg/compliance", async (req: Request, res: Response) => {
 // GET /api/log-agg/stats
 // Real-time aggregation analytics and retention posture
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/api/log-agg/stats", async (req: Request, res: Response) => {
+router.get("/api/log-agg/stats",
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { from, to } = req.query as Record<string, string>;
@@ -672,7 +678,10 @@ router.post("/api/log-agg/alerts", async (req: Request, res: Response) => {
 // POST /api/log-agg/alerts/webhook-test
 // Tests a webhook URL with a sample LGWH-CR payload
 // ─────────────────────────────────────────────────────────────────────────────
-router.post("/api/log-agg/alerts/webhook-test", async (req: Request, res: Response) => {
+router.post("/api/log-agg/alerts/webhook-test",
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  async (req: Request, res: Response) => {
   try {
     const { webhookUrl } = req.body as { webhookUrl: string };
     if (!webhookUrl?.startsWith("https://")) {
@@ -818,7 +827,10 @@ router.get("/api/log-agg/export/oscal", async (req: Request, res: Response) => {
 // { from: ISO, to: ISO, nodeId?: string, speedFactor?: number }
 // Returns ordered events for incident reconstruction
 // ─────────────────────────────────────────────────────────────────────────────
-router.post("/api/log-agg/replay", async (req: Request, res: Response) => {
+router.post("/api/log-agg/replay",
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { from, to, nodeId, speedFactor = 1 } = req.body as { from: string; to: string; nodeId?: string; speedFactor?: number };

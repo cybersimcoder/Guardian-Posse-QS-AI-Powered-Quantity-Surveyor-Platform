@@ -234,9 +234,90 @@ check_domain() {
 service_name_for_check=""   # populated per-domain below
 
 # ---------------------------------------------------------------------------
+# Domain list — authoritative array + dynamic reconciliation
+#
+# DOMAINS below is the canonical list for this test.  On every run we also
+# scan kojie-hub.ts for all domain-Pi targets that contain the "Hub offline"
+# ARCS fallback marker.  If the two lists diverge the reconciliation step
+# fails before any behaviour tests run, catching a newly added domain that
+# was not added to the array here, or a stale entry that was removed from
+# the source.
+#
+# To add a new domain Pi target:
+#   1. Add its installer block (with the "Hub offline" ARCS fallback) to
+#      kojie-hub.ts in the domain-specific Pi scripts section.
+#   2. Add the domain slug to DOMAINS below.
+#   Both steps must land together or this test will fail.
+# ---------------------------------------------------------------------------
+DOMAINS=(
+  "nuclear-dnd"
+  "doe-facility"
+  "ot-sensor"
+  "sfp-guardian"
+)
+
+TS_SOURCE="artifacts/api-server/src/routes/kojie-hub.ts"
+HUB_OFFLINE_MARKER="Hub offline"
+
+SOURCE_DOMAINS=()
+if [ -f "$TS_SOURCE" ]; then
+  while IFS= read -r name; do
+    [[ -n "$name" ]] && SOURCE_DOMAINS+=("$name")
+  done < <(awk '
+    /Domain-specific Pi scripts/ { in_section=1; next }
+    in_section && /SovereignPi Hardware Series/ { exit }
+    in_section && /if \(target === "/ {
+      if (pending && has_marker) print pending
+      s = $0
+      sub(/.*target === "/, "", s)
+      sub(/".*/, "", s)
+      pending = s
+      has_marker = 0
+    }
+    in_section && /Hub offline/ { has_marker = 1 }
+    END { if (pending && has_marker) print pending }
+  ' "$TS_SOURCE")
+fi
+
+printf '\n--- Domain Pi target reconciliation ---\n'
+if [ "${#SOURCE_DOMAINS[@]}" -eq 0 ]; then
+  printf ' FAIL Could not extract any domain Pi targets from %s\n' "$TS_SOURCE" >&2
+  FAIL=$((FAIL+1))
+else
+  printf '  Source has %d target(s):' "${#SOURCE_DOMAINS[@]}"
+  for t in "${SOURCE_DOMAINS[@]}"; do printf ' %s' "$t"; done
+  printf '\n'
+  printf '  DOMAINS array has %d entry(ies):' "${#DOMAINS[@]}"
+  for t in "${DOMAINS[@]}"; do printf ' %s' "$t"; done
+  printf '\n'
+
+  declare -A _src_map=()
+  for t in "${SOURCE_DOMAINS[@]}"; do _src_map["$t"]=1; done
+  declare -A _tgt_map=()
+  for t in "${DOMAINS[@]}"; do _tgt_map["$t"]=1; done
+
+  _reconcile_ok=true
+  for t in "${SOURCE_DOMAINS[@]}"; do
+    if [ -z "${_tgt_map[$t]+x}" ]; then
+      fail "Reconcile: '$t' found in source but MISSING from DOMAINS array — add it to the fallback test"
+      _reconcile_ok=false
+    fi
+  done
+  for t in "${DOMAINS[@]}"; do
+    if [ -z "${_src_map[$t]+x}" ]; then
+      fail "Reconcile: '$t' is in DOMAINS array but NOT found in source — stale entry or section moved"
+      _reconcile_ok=false
+    fi
+  done
+  if $_reconcile_ok; then
+    pass "Reconcile: DOMAINS array matches source (${#DOMAINS[@]} domain Pi targets)"
+  fi
+fi
+
+# ---------------------------------------------------------------------------
 # T1–T4: offline fallback for each domain
 # ---------------------------------------------------------------------------
-for dom in nuclear-dnd doe-facility ot-sensor sfp-guardian; do
+for dom in "${DOMAINS[@]}"; do
   check_domain "$dom"
 done
 

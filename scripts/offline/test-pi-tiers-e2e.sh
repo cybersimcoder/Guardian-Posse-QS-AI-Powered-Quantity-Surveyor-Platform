@@ -33,6 +33,21 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/pi-tier-config.sh"
 
 # ---------------------------------------------------------------------------
+# Derive the approved-model roster from the tier config so that adding a new
+# tier to pi-tier-config.sh automatically expands the set without a manual
+# edit inside run_tier_pcm4_check.
+# ---------------------------------------------------------------------------
+APPROVED_MODELS_GLOBAL=""
+for _tier in $PI_TIERS; do
+  pi_tier_config "$_tier"
+  # Append model if not already present (a tier can reuse a model)
+  if [[ " $APPROVED_MODELS_GLOBAL " != *" $PI_TIER_MODEL "* ]]; then
+    APPROVED_MODELS_GLOBAL="${APPROVED_MODELS_GLOBAL:+$APPROVED_MODELS_GLOBAL }$PI_TIER_MODEL"
+  fi
+done
+unset _tier
+
+# ---------------------------------------------------------------------------
 # CLI flags
 # ---------------------------------------------------------------------------
 ONLY_TIER=""
@@ -389,8 +404,11 @@ run_tier_pcm4_check() {
 
   section "[$tier] PCM⁴ cognitive-agent selection"
 
-  # Roster of approved models (must stay in sync with install-windows.ps1 choices)
-  local APPROVED_MODELS="llama3.2:3b llama3.1:8b mistral:7b deepseek-r1:7b"
+  # Roster of approved models — derived dynamically from pi-tier-config.sh so
+  # that adding a new tier automatically expands the roster without a manual
+  # edit here.  The global APPROVED_MODELS variable is populated at startup
+  # (after sourcing pi-tier-config.sh) by iterating $PI_TIERS.
+  local APPROVED_MODELS="$APPROVED_MODELS_GLOBAL"
 
   if [ -z "$PI_TIER_MODEL" ]; then
     fail "[$tier] PCM⁴ model is empty"

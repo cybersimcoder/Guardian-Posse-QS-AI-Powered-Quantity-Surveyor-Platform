@@ -60,8 +60,10 @@ assert_not_contains() {
 }
 
 # ── ARCS block fixture ────────────────────────────────────────────────────────
-# Verbatim copy of the ARCS heartbeat block shared by all 7 SovereignPi
-# scripts (kojie-hub.ts — search "SovereignPi Hardware Series").
+# Verbatim copy of the ARCS heartbeat block shared by all SovereignPi scripts
+# (kojie-hub.ts — search "SovereignPi Hardware Series").
+# The target count is derived dynamically in the trailing reconciliation step
+# below — no hard-coded number is required here.
 # Any edit to the source must be reflected here to keep the test honest.
 FIXTURE_BODY='#!/usr/bin/env bash
 set -euo pipefail
@@ -255,6 +257,52 @@ if [ "$T4_EXIT" -eq 0 ]; then
   pass "T4: script exits 0 (install continues despite unreachable hub)"
 else
   fail "T4: script exited $T4_EXIT (expected 0)"
+fi
+
+# ── Source reconciliation: fixture markers vs. live SovereignPi count ─────────
+# Count SovereignPi targets dynamically from the TypeScript source and verify
+# each of the three fixture marker strings appears at least that many times.
+# This ensures a new SovereignPi target cannot ship without the fixture being
+# re-exercised against a source that still carries all three markers.
+TS_SOURCE="artifacts/api-server/src/routes/kojie-hub.ts"
+printf '\n--- Source reconciliation (fixture markers vs. SovereignPi target count) ---\n'
+
+if [ ! -f "$TS_SOURCE" ]; then
+  printf '  WW  %s not found — skipping source reconciliation\n' "$TS_SOURCE"
+else
+  # Extract SovereignPi targets using the same awk pattern as the source-drift
+  # companion test (test-sovereign-pi-arcs-source-drift.sh).
+  SOURCE_TARGETS_W=()
+  while IFS= read -r _name; do
+    [[ -n "$_name" ]] && SOURCE_TARGETS_W+=("$_name")
+  done < <(awk '
+    /SovereignPi Hardware Series/ { in_section=1; next }
+    in_section && /const meshPort/ { exit }
+    in_section && /} else if \(target === "/ {
+      s = $0
+      sub(/.*target === "/, "", s)
+      sub(/".*/, "", s)
+      print s
+    }
+  ' "$TS_SOURCE")
+
+  NUM_SOVEREIGN="${#SOURCE_TARGETS_W[@]}"
+
+  if [ "$NUM_SOVEREIGN" -eq 0 ]; then
+    fail "Source reconciliation: could not extract any SovereignPi targets from $TS_SOURCE"
+  else
+    printf '  SovereignPi targets found in source: %d\n' "$NUM_SOVEREIGN"
+    for _t in "${SOURCE_TARGETS_W[@]}"; do printf '    %s\n' "$_t"; done
+
+    for _marker in "$HUB_UNREACHABLE_MARKER" "$ARCS_SKIPPED_MARKER" "$SKIP_ARCS_MARKER"; do
+      _cnt="$(grep -cF -- "$_marker" "$TS_SOURCE" || true)"
+      if [ "$_cnt" -ge "$NUM_SOVEREIGN" ]; then
+        pass "Source: '${_marker}' appears ${_cnt}x in source (≥${NUM_SOVEREIGN} required, one per SovereignPi target)"
+      else
+        fail "Source: '${_marker}' appears only ${_cnt}x in source (need ≥${NUM_SOVEREIGN}, one per SovereignPi target)"
+      fi
+    done
+  fi
 fi
 
 # ── Summary ───────────────────────────────────────────────────────────────────
