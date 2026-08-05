@@ -160,21 +160,22 @@ for target in "${TARGETS[@]}"; do
   fi
 
   # M1: Hub unreachable
-  if printf '%s\n' "$BLOCK" | grep -qF -- "$M1"; then
+  # Use here-string (not printf|grep) to avoid SIGPIPE false-negatives under pipefail.
+  if grep -qF -- "$M1" <<< "$BLOCK"; then
     pass "$target: M1 'Hub unreachable' present"
   else
     fail "$target: M1 'Hub unreachable' MISSING"
   fi
 
   # M2: ARCS certification skipped
-  if printf '%s\n' "$BLOCK" | grep -qF -- "$M2"; then
+  if grep -qF -- "$M2" <<< "$BLOCK"; then
     pass "$target: M2 'ARCS certification skipped' present"
   else
     fail "$target: M2 'ARCS certification skipped' MISSING"
   fi
 
   # M3: --skip-arcs set
-  if printf '%s\n' "$BLOCK" | grep -qF -- "$M3"; then
+  if grep -qF -- "$M3" <<< "$BLOCK"; then
     pass "$target: M3 '--skip-arcs set' present"
   else
     fail "$target: M3 '--skip-arcs set' MISSING"

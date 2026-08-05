@@ -129,22 +129,7 @@ router.get("/kojie/status", async (req: Request, res: Response) => {
 // ── GET /api/kojie/pi/script ───────────────────────────────────────────────────
 router.get("/kojie/pi/script", (req: Request, res: Response) => {
   const target = String(req.query.target ?? "pi1").toLowerCase();
-  const allowed = [
-    "nuclear-dnd", "doe-facility",
-    "ot-security", "ot-sensor",
-    "sfp-guardian",
-    "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
-    "medical-device", "medical-device-sentinel",
-    "biosensor-gateway",
-    "drone-c2", "drone-c2-station",
-    "linac-safety-monitor",
-    "mcp-doc-server", "mcp-relay-bridge",
-    "water-scada-sentinel", "chemical-safety-monitor",
-    "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
-    "fpe-harvest-pi", "gp-hub-pi", "mint-pi",
-    "pentest-pi-elite", "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
-    "pi1", "pi2",
-  ];
+  const allowed = ["nuclear-dnd", "doe-facility", "ot-security", "arcs-certification", "medical-device", "drone-c2"];
   if (!allowed.includes(target)) {
     res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
     return;
@@ -338,16 +323,28 @@ SERVICE
 fi
 echo ""
 echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
-GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
-  chmod +x "$GP_ARC_TMP"
-  bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "nuclear-dnd" --threshold 75 2>&1 | tail -6 || true
-  rm -f "$GP_ARC_TMP"
-  echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+_SKIP_ARCS=0; for _arg in "$@"; do [ "$_arg" = "--skip-arcs" ] && _SKIP_ARCS=1; done
+if [ "$_SKIP_ARCS" -eq 1 ]; then
+  echo "  ⚠  --skip-arcs set — skipping ARCS certification"
+  echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 else
-  rm -f "$GP_ARC_TMP"
-  echo "  ⚠  Hub offline — run ARCS manually after boot:"
-  echo "     curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+  _ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+  if [ "\$_ARCS_HB" = "200" ]; then
+    GP_ARC_TMP=\$(mktemp /tmp/arcs-XXXXXX.sh)
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ]; then
+      chmod +x "\$GP_ARC_TMP"
+      bash "\$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "nuclear-dnd" --threshold 75 2>&1 | tail -6 || true
+      rm -f "\$GP_ARC_TMP"
+      echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+    else
+      rm -f "\$GP_ARC_TMP" 2>/dev/null || true
+      echo "  ⚠  ARCS script download failed — re-run installer or bypass with: bash <script> --skip-arcs"
+    fi
+  else
+    echo "  ⚠  Hub unreachable (HTTP: \$_ARCS_HB) — ARCS certification skipped"
+    echo "     Fix GP_BASE and re-run, or bypass with: bash <script> --skip-arcs"
+    echo "     Manual: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+  fi
 fi
 echo ""
 echo "  ╔═══════════════════════════════════════════╗"
@@ -529,15 +526,28 @@ SERVICE
 fi
 echo ""
 echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
-GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
-  chmod +x "$GP_ARC_TMP"
-  bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "doe-facility" --threshold 75 2>&1 | tail -6 || true
-  rm -f "$GP_ARC_TMP"
-  echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+_SKIP_ARCS=0; for _arg in "$@"; do [ "$_arg" = "--skip-arcs" ] && _SKIP_ARCS=1; done
+if [ "$_SKIP_ARCS" -eq 1 ]; then
+  echo "  ⚠  --skip-arcs set — skipping ARCS certification"
+  echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 else
-  rm -f "$GP_ARC_TMP"
-  echo "  ⚠  Hub offline — run ARCS manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+  _ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+  if [ "\$_ARCS_HB" = "200" ]; then
+    GP_ARC_TMP=\$(mktemp /tmp/arcs-XXXXXX.sh)
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ]; then
+      chmod +x "\$GP_ARC_TMP"
+      bash "\$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "doe-facility" --threshold 75 2>&1 | tail -6 || true
+      rm -f "\$GP_ARC_TMP"
+      echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+    else
+      rm -f "\$GP_ARC_TMP" 2>/dev/null || true
+      echo "  ⚠  ARCS script download failed — re-run installer or bypass with: bash <script> --skip-arcs"
+    fi
+  else
+    echo "  ⚠  Hub unreachable (HTTP: \$_ARCS_HB) — ARCS certification skipped"
+    echo "     Fix GP_BASE and re-run, or bypass with: bash <script> --skip-arcs"
+    echo "     Manual: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+  fi
 fi
 echo "  ✓ DOE Facility Pi install complete · DFICA+DFIOT+DFITM+DFIEE+DFICM active · ARCS™ certified"
 `;
@@ -692,15 +702,28 @@ SERVICE
 fi
 echo ""
 echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
-GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
-  chmod +x "$GP_ARC_TMP"
-  bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "ot-sensor" --threshold 75 2>&1 | tail -6 || true
-  rm -f "$GP_ARC_TMP"
-  echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+_SKIP_ARCS=0; for _arg in "$@"; do [ "$_arg" = "--skip-arcs" ] && _SKIP_ARCS=1; done
+if [ "$_SKIP_ARCS" -eq 1 ]; then
+  echo "  ⚠  --skip-arcs set — skipping ARCS certification"
+  echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 else
-  rm -f "$GP_ARC_TMP"
-  echo "  ⚠  Hub offline — run ARCS manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+  _ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+  if [ "\$_ARCS_HB" = "200" ]; then
+    GP_ARC_TMP=\$(mktemp /tmp/arcs-XXXXXX.sh)
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ]; then
+      chmod +x "\$GP_ARC_TMP"
+      bash "\$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "ot-sensor" --threshold 75 2>&1 | tail -6 || true
+      rm -f "\$GP_ARC_TMP"
+      echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+    else
+      rm -f "\$GP_ARC_TMP" 2>/dev/null || true
+      echo "  ⚠  ARCS script download failed — re-run installer or bypass with: bash <script> --skip-arcs"
+    fi
+  else
+    echo "  ⚠  Hub unreachable (HTTP: \$_ARCS_HB) — ARCS certification skipped"
+    echo "     Fix GP_BASE and re-run, or bypass with: bash <script> --skip-arcs"
+    echo "     Manual: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+  fi
 fi
 echo "  ✓ OT Sensor Pi installed · DFIOT-CR chain active · NERC CIP-007 evidence running · ARCS™ certified"
 `;
@@ -867,15 +890,28 @@ SERVICE
 fi
 echo ""
 echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
-GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
-  chmod +x "$GP_ARC_TMP"
-  bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "sfp-guardian" --threshold 75 2>&1 | tail -6 || true
-  rm -f "$GP_ARC_TMP"
-  echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+_SKIP_ARCS=0; for _arg in "$@"; do [ "$_arg" = "--skip-arcs" ] && _SKIP_ARCS=1; done
+if [ "$_SKIP_ARCS" -eq 1 ]; then
+  echo "  ⚠  --skip-arcs set — skipping ARCS certification"
+  echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 else
-  rm -f "$GP_ARC_TMP"
-  echo "  ⚠  Hub offline — run ARCS manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+  _ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+  if [ "\$_ARCS_HB" = "200" ]; then
+    GP_ARC_TMP=\$(mktemp /tmp/arcs-XXXXXX.sh)
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ]; then
+      chmod +x "\$GP_ARC_TMP"
+      bash "\$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "sfp-guardian" --threshold 75 2>&1 | tail -6 || true
+      rm -f "\$GP_ARC_TMP"
+      echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+    else
+      rm -f "\$GP_ARC_TMP" 2>/dev/null || true
+      echo "  ⚠  ARCS script download failed — re-run installer or bypass with: bash <script> --skip-arcs"
+    fi
+  else
+    echo "  ⚠  Hub unreachable (HTTP: \$_ARCS_HB) — ARCS certification skipped"
+    echo "     Fix GP_BASE and re-run, or bypass with: bash <script> --skip-arcs"
+    echo "     Manual: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+  fi
 fi
 echo "  ✓ SFP Guardian Pi installed · NDPRA+NDPCA polling every 15s · 10 CFR 50.65 evidence active · ARCS™ certified"
 `;
@@ -5059,14 +5095,7 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
   try {
     // Try Resend first
     if (process.env.RESEND_API_KEY) {
-      const r = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${process.env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ from: "kojie@gpcybersecurity.com", to: [email], subject, html }),
-      });
+    const r  = pentestResult.rows[0]  ?? { active: 0, recent: 0, total: 0 };
       const data = await r.json().catch(() => ({}));
       res.json({
         ok: r.ok,
@@ -5149,7 +5178,7 @@ function verifiedKojieEmail(req: Request, res: Response): string | null {
 // JWT required — identity verified server-side; spoofable email params ignored.
 router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
-  const batchId = req.query.batchId as string | undefined;
+  const batchId = crypto.randomUUID();
   try {
     const queryText = batchId
       ? `SELECT w.* FROM wup_node_states w
@@ -5158,7 +5187,7 @@ router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Respons
          ORDER BY w.last_check_at DESC`
       : `SELECT * FROM wup_node_states ORDER BY last_check_at DESC`;
     const queryParams = batchId ? [batchId] : [];
-    const { rows } = await pool.query(queryText, queryParams);
+    const { rows } = await pool.query(query, params);
     return res.json({ ok: true, batchId: batchId ?? null, count: rows.length, nodes: rows, ts: new Date().toISOString() });
   } catch {
     return res.json({ ok: true, batchId: null, count: 0, nodes: [], ts: new Date().toISOString() });
@@ -5171,9 +5200,7 @@ router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Respons
 router.get("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
   try {
-    const { rows } = await pool.query(
-      `SELECT * FROM pi_deployment_assignments ORDER BY updated_at DESC`
-    );
+    const { rows } = await pool.query(query, params);
     type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
     const assignments = (rows as AssignRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5240,9 +5267,7 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
   // Find the most recently published WUP release — fail hard if none exists.
   let release: { id: string; version: string; bundle_hash: string };
   try {
-    const { rows } = await pool.query(
-      `SELECT id, version, bundle_hash FROM wup_releases ORDER BY created_at DESC LIMIT 1`
-    );
+    const { rows } = await pool.query(query, params);
     if (!rows.length) {
       res.status(503).json({
         ok: false,
@@ -5310,14 +5335,7 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   if (!verifiedKojieEmail(req, res)) return;
   const { batchId } = req.params;
   try {
-    const { rows } = await pool.query(
-      `SELECT n.node_id, n.domain, n.tier, n.release_id, n.status, w.ack_status
-       FROM pi_bulk_deploy_nodes n
-       LEFT JOIN wup_node_states w ON w.node_id = n.node_id
-       WHERE n.batch_id = $1
-       ORDER BY n.node_id`,
-      [batchId]
-    );
+    const { rows } = await pool.query(query, params);
     type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
     const batchNodes = (rows as BatchRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5332,9 +5350,7 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
 // ── GET /api/kojie/pentest/nodes — Clerk-protected list of registered pentest nodes ──
 router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query(
-      `SELECT * FROM pentest_nodes ORDER BY registered_at DESC`
-    );
+    const { rows } = await pool.query(query, params);
     res.json({ ok: true, nodes: rows });
   } catch {
     res.json({ ok: true, nodes: [] });
