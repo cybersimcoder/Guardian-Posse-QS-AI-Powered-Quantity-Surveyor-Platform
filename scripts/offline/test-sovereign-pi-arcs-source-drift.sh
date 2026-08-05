@@ -9,8 +9,8 @@
 #  behaviour using a bash fixture.  This companion test verifies that the
 #  *actual* source in artifacts/api-server/src/routes/kojie-hub.ts still
 #  contains the exact marker strings the fixture depends on, for every one
-#  of the 7 SovereignPi targets.  A drift between the route source and the
-#  fixture would otherwise leave a silent gap.
+#  of the known SovereignPi targets.  A drift between the route source and
+#  the fixture would otherwise leave a silent gap.
 #
 #  THREE CANONICAL MARKERS (must appear in each target block)
 #  ----------------------------------------------------------
@@ -22,6 +22,20 @@
 #  --------------------------------------------------------------
 #    fpe-harvest-pi, gp-hub-pi, mint-pi, pentest-pi-elite,
 #    pcm-signal-pi,  postquantum-pi,  cmmc-pi
+#
+#  DYNAMIC TARGET RECONCILIATION
+#  ------------------------------
+#  The TARGETS array below is the authoritative list for this test.  On
+#  every run the script also scans the TypeScript source for all targets
+#  that appear inside the "SovereignPi Hardware Series" section.  If the
+#  two lists differ — a new target was added to the source without updating
+#  TARGETS, or a stale entry was left in TARGETS after removal from the
+#  source — the reconciliation step fails before any marker checks run.
+#
+#  To add a new SovereignPi target:
+#    1.  Add the target block (with all three ARCS markers) to kojie-hub.ts
+#    2.  Add the target's slug to the TARGETS array below
+#    Both steps must land together or this test will fail.
 #
 #  HOW IT WORKS
 #  ------------
@@ -54,7 +68,10 @@ M1="Hub unreachable"
 M2="ARCS certification skipped"
 M3="--skip-arcs set"
 
-# 7 SovereignPi targets (GP-#1847–#1853)
+# ── Authoritative TARGETS array ───────────────────────────────────────────────
+# 7 SovereignPi targets (GP-#1847–#1853).
+# Keep this list in sync with the "SovereignPi Hardware Series" section of
+# kojie-hub.ts.  The reconciliation block below will catch any mismatch.
 TARGETS=(
   "fpe-harvest-pi"
   "gp-hub-pi"
@@ -64,6 +81,61 @@ TARGETS=(
   "postquantum-pi"
   "cmmc-pi"
 )
+
+# ── Dynamic target extraction from source ─────────────────────────────────────
+# Scan kojie-hub.ts from the "SovereignPi Hardware Series" comment and collect
+# every `} else if (target === "X")` target name that appears before the
+# section ends (detected by the `const meshPort` line that opens the legacy
+# pi1/pi2 handling).
+SOURCE_TARGETS=()
+while IFS= read -r name; do
+  [[ -n "$name" ]] && SOURCE_TARGETS+=("$name")
+done < <(awk '
+  /SovereignPi Hardware Series/ { in_section=1; next }
+  in_section && /const meshPort/ { exit }
+  in_section && /} else if \(target === "/ {
+    s = $0
+    sub(/.*target === "/, "", s)
+    sub(/".*/, "", s)
+    print s
+  }
+' "$TS_SOURCE")
+
+if [ "${#SOURCE_TARGETS[@]}" -eq 0 ]; then
+  printf ' FAIL Could not extract any SovereignPi targets from %s\n' "$TS_SOURCE" >&2
+  exit 1
+fi
+
+# ── Reconciliation: TARGETS array vs. source ──────────────────────────────────
+printf '\n--- SovereignPi target reconciliation ---\n'
+printf '  Source has %d target(s):' "${#SOURCE_TARGETS[@]}"
+for t in "${SOURCE_TARGETS[@]}"; do printf ' %s' "$t"; done
+printf '\n'
+printf '  TARGETS array has %d entry(ies):' "${#TARGETS[@]}"
+for t in "${TARGETS[@]}"; do printf ' %s' "$t"; done
+printf '\n'
+
+declare -A src_map=()
+for t in "${SOURCE_TARGETS[@]}"; do src_map["$t"]=1; done
+declare -A tgt_map=()
+for t in "${TARGETS[@]}"; do tgt_map["$t"]=1; done
+
+reconcile_ok=true
+for t in "${SOURCE_TARGETS[@]}"; do
+  if [ -z "${tgt_map[$t]+x}" ]; then
+    fail "Reconcile: '$t' found in source but MISSING from TARGETS array — add it to the drift test"
+    reconcile_ok=false
+  fi
+done
+for t in "${TARGETS[@]}"; do
+  if [ -z "${src_map[$t]+x}" ]; then
+    fail "Reconcile: '$t' is in TARGETS array but NOT found in source — stale entry or section moved"
+    reconcile_ok=false
+  fi
+done
+if $reconcile_ok; then
+  pass "Reconcile: TARGETS array matches source (${#TARGETS[@]} targets)"
+fi
 
 SOURCE="$(cat "$TS_SOURCE")"
 
@@ -110,16 +182,18 @@ for target in "${TARGETS[@]}"; do
 done
 
 # ── Global count guard ────────────────────────────────────────────────────────
-# Each marker must appear at least 7 times (once per target) to be sure no
-# target was silently dropped.
-printf '\n--- Global occurrence counts ---\n'
+# Each marker must appear at least once per source-derived target.  The
+# threshold is computed dynamically so that adding a new SovereignPi target
+# automatically raises the bar without requiring a manual edit here.
+NUM_TARGETS="${#SOURCE_TARGETS[@]}"
+printf '\n--- Global occurrence counts (threshold: %d, one per target) ---\n' "$NUM_TARGETS"
 
 for marker in "$M1" "$M2" "$M3"; do
   COUNT="$(grep -cF -- "$marker" "$TS_SOURCE" || true)"
-  if [ "$COUNT" -ge 7 ]; then
-    pass "Global: '$marker' appears ${COUNT}x (≥7 required)"
+  if [ "$COUNT" -ge "$NUM_TARGETS" ]; then
+    pass "Global: '$marker' appears ${COUNT}x (≥${NUM_TARGETS} required)"
   else
-    fail "Global: '$marker' appears only ${COUNT}x in source (need ≥7, one per SovereignPi target)"
+    fail "Global: '$marker' appears only ${COUNT}x in source (need ≥${NUM_TARGETS}, one per SovereignPi target)"
   fi
 done
 
