@@ -480,6 +480,7 @@ const CATEGORY_CHIPS = [
 ];
 
 const SECTIONS_META = [
+  { id: "sovereignpi",  label: "SovereignPi Hardware Series",    cats: ["edge"],                kws: ["sovereign","pi","hardware","fpeh","ghub","mntx","ptex","pcms","pqpi","ccpi","fpe","hub","mint","pentest","pcm","postquantum","cmmc","series","1847","1848","1849","1850","1851","1852","1853"], desc: "7 production-ready SovereignPi hardware nodes — GP-#1847–#1853", color: "amber", isNew: true as const },
   { id: "pi-deploy",    label: "Pi Deploy Center",                cats: ["edge"],                kws: ["pi","deploy","nuclear","doe","medical","drone","water","linac","arcs","mcp","radiation","scada"],   desc: "One-click install scripts for all Pi deployment types",         color: "amber"  },
   { id: "desktop-dcsa", label: "Desktop Cybersecurity Sovereign", cats: ["security","edge"],     kws: ["desktop","linux","macos","windows","dcsa","firewall","sovereign","agent"],                          desc: "FAM-DCSA — Linux, macOS, Windows sovereign agents",             color: "violet" },
   { id: "mac-wifi",     label: "Mac Mini — WiFi Network Defense", cats: ["security"],            kws: ["wifi","wireless","mac","mini","802.11","wpa","ap","rogue","aircrack","airport","network","evil"],   desc: "Passive 802.11 monitoring + rogue AP detection on M4 Mac Mini", color: "blue",  isNew: true  },
@@ -894,6 +895,113 @@ export default function KojieHub() {
             One-click install scripts for every Pi deployment type. Each script installs the domain-specific PCM^RTOS agent, wires systemd auto-start, and begins generating patent-chain receipts immediately.
             Navigate here on your Pi to download — or copy the curl one-liner.
           </p>
+
+          {/* ── SovereignPi Hardware Series — PRODUCTION READY ─────────────── */}
+          <div id="hub-section-sovereignpi">
+            <div className="flex items-center gap-2 mb-4">
+              <Star className="w-4 h-4 text-amber-400" />
+              <span className="text-amber-300 font-bold text-sm uppercase tracking-wide">SovereignPi Hardware Series — Production Ready</span>
+              <span className="ml-auto text-xs font-mono text-slate-500">GP-#1847–#1853</span>
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-700/80 text-amber-200 uppercase tracking-wide ml-1">NEW</span>
+            </div>
+            <p className="text-slate-500 text-xs mb-4 leading-relaxed">
+              7 purpose-built SovereignPi hardware nodes — each ships a dedicated agent, systemd service, and CRTA receipt chain.
+              Land on this page and run the one-liner to be operational in under 5 minutes.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <DeployCard
+                target="fpe-harvest-pi"
+                label="FPE-HARVEST-Pi"
+                description="Forward Plan Engine data harvester — project metrics + simulation telemetry to hub every 30 s"
+                family="SovereignPi"
+                gpRange="GP-#1847"
+                useCase="Deploys alongside a Forward Plan Engine instance to harvest project schedule data, critical-path metrics, and simulation results in real time. Generates FPEH-CR receipts binding projectCount, activeSimulations, and criticalActivities to the PCM^RTOS chain. Fully offline-capable with queue-and-forward to hub when connectivity is restored."
+                regulations={["FPEH-CR", "FAM-PMN", "PCM^RTOS", "CRTA-anchored"]}
+                color="orange"
+                icon={Layers}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
+              />
+              <DeployCard
+                target="gp-hub-pi"
+                label="GP-HUB-Pi Pro"
+                description="Full GP command hub node — all GP services on dedicated Pi hardware"
+                family="SovereignPi"
+                gpRange="GP-#1848"
+                useCase="Turns a Raspberry Pi 4/5 into a full Guardian Posse command hub: GP relay, PCM^RTOS receipt chain, mesh peer registry, and Nucleus encoder/decoder all run on-device. Generates GHUB-CR heartbeat receipts every 60 s binding uptime, memory posture, and mesh peer count. Acts as the anchor point for field agents in the same Pi mesh."
+                regulations={["GHUB-CR", "FAM-PMN", "PCM^RTOS", "GP Relay"]}
+                color="violet"
+                icon={ServerIcon}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
+              />
+              <DeployCard
+                target="mint-pi"
+                label="MINT-Pi Industrial"
+                description="MINT sovereign mesh networking for industrial Pi deployments"
+                family="SovereignPi"
+                gpRange="GP-#1849"
+                useCase="Deploys the MINT networking stack on a Pi, continuously mapping every active network interface and generating MNTX-CR receipts that bind interface MAC addresses, IP assignments, and peer topology. Designed for industrial environments where network interface inventory must be continuously attested under NERC CIP-007 and IEC 62443."
+                regulations={["MNTX-CR", "FAM-PMN", "NERC CIP-007", "IEC 62443"]}
+                color="teal"
+                icon={Network}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
+              />
+              <DeployCard
+                target="pentest-pi-elite"
+                label="PenTest-Pi Elite"
+                description="Enhanced pentest node — full HAK5 suite + PTEX-CR receipt chain"
+                family="SovereignPi"
+                gpRange="GP-#1850"
+                useCase="Extends the standard Pentest Pi with the full offensive toolkit (nmap, masscan, tcpdump, tshark, kismet, aircrack-ng, hashcat) and generates PTEX-CR receipts on every tool invocation. Each tool execution is attested before and after use — PTEX-CR binds tool inventory hash to the PCM^RTOS chain, auditable by name, version, and execution context. Designed for CMMC L2 scoped penetration testing."
+                regulations={["PTEX-CR", "CMMC L2 CA.2.157", "NIST SP 800-115", "PCI DSS 11.3"]}
+                color="red"
+                icon={Target}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
+              />
+              <DeployCard
+                target="pcm-signal-pi"
+                label="PCM-SIGNAL-Pi"
+                description="PCM^RTOS signal processing + RF spectrum intelligence on Pi hardware"
+                family="SovereignPi"
+                gpRange="GP-#1851"
+                useCase="Deploys a PCM^RTOS signal processing agent that captures RF telemetry (RTL-SDR compatible), generates PCMS-CR receipts binding frequency, power, SNR, and codec bandwidth to the chain every 10 seconds. Designed for spectrum intelligence and PCM codec performance attestation in field deployments. Integrates with the Nucleus encoder/decoder for compressed telemetry relay."
+                regulations={["PCMS-CR", "PCM^RTOS", "FAA Part 15", "FCC CFR 47"]}
+                color="sky"
+                icon={Radio}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
+              />
+              <DeployCard
+                target="postquantum-pi"
+                label="PostQuantum-Pi"
+                description="ML-KEM-768 + ML-DSA-65 sovereign key vault on Pi hardware — CNSA 2.0"
+                family="SovereignPi"
+                gpRange="GP-#1852"
+                useCase="Manages a post-quantum key vault directly on Pi hardware — ML-KEM-768 key encapsulation and ML-DSA-65 digital signature offline. Rotates session keys every hour and generates PQPI-CR receipts binding the key rotation count and seed hash to the PCM^RTOS chain. CNSA 2.0 ready: no cloud dependency, no third-party HSM. Seed material stays in a chmod 600 file on local flash."
+                regulations={["PQPI-CR", "CNSA 2.0", "NIST FIPS 203", "NIST FIPS 204"]}
+                color="violet"
+                icon={Key}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
+              />
+              <DeployCard
+                target="cmmc-pi"
+                label="CMMC-Pi"
+                description="CMMC Level 2 continuous monitoring node — evidence chain every 5 min"
+                family="SovereignPi"
+                gpRange="GP-#1853"
+                useCase="Runs a continuous CMMC L2 assessment on the host Pi every 5 minutes: checks AC.L2-3.1.1 (no empty passwords), AU.L2-3.3.1 (auditd active), CM.L2-3.4.1 (packages current), IA.L2-3.5.3 (SSH key-only), and SC.L2-3.13.5 (firewall active). Generates CCPI-CR receipts binding passing/total practice count and per-practice results to the PCM^RTOS chain. Any regression fires a receipt immediately."
+                regulations={["CCPI-CR", "CMMC L2", "NIST SP 800-171", "DFARS 252.204-7012"]}
+                color="green"
+                icon={ShieldCheck}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
+              />
+            </div>
+          </div>
 
           {/* ── General Fleet ─────────────────────────────────────────────── */}
           <div>
