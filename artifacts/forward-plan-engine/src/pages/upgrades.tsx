@@ -1026,7 +1026,7 @@ export default function Upgrades() {
               </div>
 
               <div className="mt-4 flex items-center gap-2.5">
-                <a href="/projects/1/ai-governor">
+                <a href="/projects/1/ai-governer">
                   <Button className="gap-2 font-mono text-xs">
                     <BarChart3 className="h-3.5 w-3.5" />
                     Open AI Governer

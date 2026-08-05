@@ -31,7 +31,7 @@ function Router() {
         <Route path="/projects/:id/interrelations" component={Interrelations} />
         <Route path="/projects/:id/simulation" component={Simulation} />
         <Route path="/projects/:id/forward-plan" component={ForwardPlan} />
-        <Route path="/projects/:id/ai-governor" component={AiGovernor} />
+        <Route path="/projects/:id/ai-governer" component={AiGovernor} />
         <Route path="/projects/:id/export" component={ExportCenter} />
         <Route path="/upgrades" component={Upgrades} />
         <Route component={NotFound} />
