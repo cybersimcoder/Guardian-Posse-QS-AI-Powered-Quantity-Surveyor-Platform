@@ -210,9 +210,11 @@ describe("Upload contract — objectPath derivation from POST /storage/uploads/r
   let server: http.Server;
   let base: string;
 
+  // Dynamic import of crm.ts pulls in localAiConfig, aiUtils, and the full
+  // ObjectStorageService chain — allow 30 s for the module graph to load.
   beforeAll(async () => {
     ({ server, base } = await bootServer());
-  });
+  }, 30_000);
 
   afterAll(() => closeServer(server));
 
@@ -258,6 +260,7 @@ describe("GET /meetings/:id/transcript-file — happy path (server instance A)",
   let server: http.Server;
   let base: string;
 
+  // 30 s — same module-graph cost as the first bootServer() call.
   beforeAll(async () => {
     state.fileMissing = false;
     state.meetingRows = [
@@ -276,7 +279,7 @@ describe("GET /meetings/:id/transcript-file — happy path (server instance A)",
       },
     ];
     ({ server, base } = await bootServer());
-  });
+  }, 30_000);
 
   afterAll(() => closeServer(server));
 
@@ -314,12 +317,13 @@ describe("GET /meetings/:id/transcript-file — restart survivability (server in
   let serverB: http.Server;
   let baseB: string;
 
+  // 30 s — same module-graph load cost as the first bootServer() call.
   beforeAll(async () => {
     // Ensure the meeting row still uses the upload-derived key
     state.fileMissing = false;
     // meetingRows already set by suite 2 — no change needed
     ({ server: serverB, base: baseB } = await bootServer());
-  });
+  }, 30_000);
 
   afterAll(() => closeServer(serverB));
 

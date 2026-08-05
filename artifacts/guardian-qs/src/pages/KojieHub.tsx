@@ -314,6 +314,244 @@ function SystemCard({ s }: { s: SystemStatus }) {
   );
 }
 
+// ── Auth-gated training pack download button ──────────────────────────────────
+// The /api/kojie/training-pack/:domain endpoint now requires auth. We fetch
+// the JSONL blob with the Clerk Bearer token and trigger a browser download
+// rather than using a plain <a href> (which would return 401).
+
+function TrainingPackButton({ domain }: { domain: string }) {
+  const [state, setState] = useState<"idle" | "loading" | "err">("idle");
+  const [errMsg, setErrMsg] = useState<string | null>(null);
+
+  async function download() {
+    setState("loading");
+    setErrMsg(null);
+    try {
+      const res = await fetch(`${API}/api/kojie/training-pack/${encodeURIComponent(domain)}`, {
+        headers: apiHeaders(),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => null) as { error?: string } | null;
+        throw new Error(d?.error ?? `HTTP ${res.status}`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gp-training-${domain}.jsonl`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setState("idle");
+    } catch (e) {
+      setErrMsg(e instanceof Error ? e.message : "Download failed");
+      setState("err");
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      <button
+        onClick={download}
+        disabled={state === "loading"}
+        className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-slate-200 text-xs font-semibold transition-colors"
+        title={`Download JSONL training pack for ${domain}`}
+      >
+        {state === "loading"
+          ? <><RefreshCw className="w-3.5 h-3.5 animate-spin" />Downloading…</>
+          : <><BookOpen className="w-3.5 h-3.5" />Training Data</>}
+      </button>
+      {state === "err" && errMsg && (
+        <span className="text-[10px] text-rose-400">{errMsg}</span>
+      )}
+    </div>
+  );
+}
+
+// ── Installation Tab ──────────────────────────────────────────────────────────
+// Central hub for ALL install scripts, SDKs, and field toolkit downloads.
+// This is the authoritative location — install commands elsewhere in the UI
+// should link here rather than duplicating scripts.
+
+const SPIDERCLAW_INSTALL = "curl -fsSL https://kojie.works/spiderclaw/install.sh | bash";
+const DCSA_TARGETS = [
+  { platform: "Linux",   target: "dcsa-linux",   icon: Terminal,   badge: "systemd",  desc: "Installs as a systemd service on any Debian/Ubuntu host. Auto-starts on boot." },
+  { platform: "macOS",   target: "dcsa-mac",     icon: Laptop,     badge: "launchd",  desc: "LaunchDaemon on macOS 12+. Runs at boot, survives user logout." },
+  { platform: "Windows", target: "dcsa-windows",  icon: Monitor,    badge: "Task Scheduler", desc: "Windows Task Scheduler task — runs at system startup, no UI required." },
+];
+
+function InstallationTab({ onSwitchToScripts }: { onSwitchToScripts: () => void }) {
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const copyText = (text: string, key: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2000);
+    });
+  };
+
+  return (
+    <div className="space-y-8">
+
+      {/* ── SpiderClaw ────────────────────────────────────────────────────── */}
+      <section>
+        <div className="flex items-center gap-2 mb-3">
+          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+          <span className="text-emerald-300 font-bold text-sm uppercase tracking-wide">SpiderClaw™ — One-Command Install</span>
+          <span className="ml-auto text-xs font-mono text-slate-500">FAM-SC2 · GP-#1163–#1172</span>
+        </div>
+        <p className="text-slate-500 text-xs mb-4 leading-relaxed">
+          Installs SpiderClaw as a <strong className="text-slate-300">systemd service</strong> on any Linux host or Raspberry Pi 4+.
+          First HMAC-signed CMMC evidence receipt appears within 2 minutes of install.
+        </p>
+        <div className="rounded-xl border border-emerald-800/50 bg-emerald-950/10 p-4 space-y-3">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400/70">Linux · Raspberry Pi 4+</span>
+          </div>
+          <div className="flex items-center gap-2 rounded-lg bg-slate-900/70 border border-slate-700 px-3 py-2.5 font-mono text-xs text-emerald-300">
+            <Terminal className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
+            <code className="flex-1 break-all">{SPIDERCLAW_INSTALL}</code>
+            <button
+              onClick={() => copyText(SPIDERCLAW_INSTALL, "spiderclaw")}
+              className="p-1 rounded hover:bg-white/10 text-slate-400 hover:text-slate-200 flex-shrink-0"
+            >
+              {copiedKey === "spiderclaw" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {["CMMC L1–L2", "NRC CDA", "ITAR provenance", "CRTA-anchored"].map(tag => (
+              <span key={tag} className="px-2 py-0.5 rounded-full bg-slate-800/60 border border-slate-700/40 text-xs font-mono text-slate-400">{tag}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Kojie Field Toolkit ───────────────────────────────────────────── */}
+      <section>
+        <div className="flex items-center gap-2 mb-3">
+          <HardDrive className="w-4 h-4 text-sky-400" />
+          <span className="text-sky-300 font-bold text-sm uppercase tracking-wide">Kojie Field Toolkit — Desktop App</span>
+          <span className="ml-auto text-xs font-mono text-slate-500">v0.1.0 · pending first build</span>
+        </div>
+        <p className="text-slate-500 text-xs mb-4 leading-relaxed">
+          Full offline desktop app: 48 radiation/MARSSIM calculators, 100+ nuclear D&D engineering tools,
+          AutoSpec, and Spark/Ollama AI integration. Zero cloud dependency — all compute stays on-device.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            { label: "Windows Installer",  ext: ".exe",      icon: Monitor,   desc: "Signed NSIS installer, ~180 MB", badge: "Recommended", badgeColor: "text-sky-300 bg-sky-950/40 border-sky-700/40" },
+            { label: "Windows Portable",   ext: "_portable.exe", icon: HardDrive, desc: "No install needed, ~175 MB", badge: "No admin", badgeColor: "text-slate-300 bg-slate-800/40 border-slate-700/40" },
+            { label: "Linux AppImage",     ext: ".AppImage", icon: Laptop,    desc: "x86_64 AppImage, ~185 MB", badge: "Ubuntu 20+", badgeColor: "text-slate-300 bg-slate-800/40 border-slate-700/40" },
+          ].map(item => (
+            <div key={item.label} className="rounded-xl border border-slate-700/50 bg-slate-900/40 p-4 flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <item.icon className="w-4 h-4 text-slate-400" />
+                <span className="text-slate-200 text-xs font-bold">{item.label}</span>
+                <span className={`ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wide ${item.badgeColor}`}>{item.badge}</span>
+              </div>
+              <span className="text-slate-500 text-xs">{item.desc}</span>
+              <button
+                disabled
+                className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 text-slate-500 text-xs font-semibold cursor-not-allowed border border-slate-700/50"
+                title="First release build pending — check back shortly"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Pending first release
+              </button>
+            </div>
+          ))}
+        </div>
+        <p className="text-slate-600 text-xs mt-3">
+          Full procurement brief (SHA-256, version history, procurement checklist) →{" "}
+          <button
+            onClick={() => window.location.href = "/downloads"}
+            className="text-sky-400 hover:text-sky-300 underline underline-offset-2"
+          >
+            /downloads
+          </button>
+        </p>
+      </section>
+
+      {/* ── Desktop Sovereign Agent (DCSA) ───────────────────────────────── */}
+      <section>
+        <div className="flex items-center gap-2 mb-3">
+          <Monitor className="w-4 h-4 text-violet-400" />
+          <span className="text-violet-300 font-bold text-sm uppercase tracking-wide">Desktop Sovereign Agent (DCSA) — 3 Platforms</span>
+          <span className="ml-auto text-xs font-mono text-slate-500">FAM-DCSA · GP-#1428–#1437</span>
+        </div>
+        <p className="text-slate-500 text-xs mb-4 leading-relaxed">
+          Background cyber-governance agent for workstations. Generates per-platform CRTA receipts (DCSAL-CR, DCSAM-CR, DCSASD-CR).
+          Runs as a system service — no UI, no user interaction required.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {DCSA_TARGETS.map(t => (
+            <div key={t.platform} className="rounded-xl border border-violet-800/50 bg-violet-950/10 p-4 flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <t.icon className="w-4 h-4 text-violet-400" />
+                <span className="text-slate-200 text-xs font-bold">{t.platform}</span>
+                <span className="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded border border-violet-700/40 text-violet-300 bg-violet-950/40 uppercase">{t.badge}</span>
+              </div>
+              <span className="text-slate-500 text-xs">{t.desc}</span>
+              <GenerateInstallLinkButton
+                target={t.target}
+                filename={`gp-${t.target}-install.sh`}
+                className=""
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Signed-URL Pi Bootstrap ───────────────────────────────────────── */}
+      <section>
+        <div className="flex items-center gap-2 mb-3">
+          <Key className="w-4 h-4 text-amber-400" />
+          <span className="text-amber-300 font-bold text-sm uppercase tracking-wide">Pi Bootstrap — General Fleet</span>
+          <span className="ml-auto text-xs font-mono text-slate-500">FAM-PMN · GP-#1398–#1407</span>
+        </div>
+        <p className="text-slate-500 text-xs mb-4">
+          30-minute signed install URLs for the two general-purpose Pi roles.
+          Use these when deploying a new Pi before the domain-specific stack is known.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {(["pi1", "pi2"] as const).map(t => (
+            <div key={t} className="rounded-xl border border-amber-800/50 bg-amber-950/10 p-4 flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-amber-400" />
+                <span className="text-slate-200 text-xs font-bold">
+                  {t === "pi1" ? "Pi1 — Full Hub" : "Pi2 — Field Agent"}
+                </span>
+                <span className="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded border border-amber-700/40 text-amber-300 bg-amber-950/40 uppercase">
+                  {t === "pi1" ? "HUB" : "SENSOR"}
+                </span>
+              </div>
+              <span className="text-slate-500 text-xs">
+                {t === "pi1"
+                  ? "Node.js · PostgreSQL · Ollama · SpiderClaw · nginx — full GP stack"
+                  : "Lightweight CRTA agent → forwards telemetry to Pi1 every 10 s"}
+              </span>
+              <GenerateInstallLinkButton
+                target={t}
+                filename={`gp-${t}-install.sh`}
+              />
+            </div>
+          ))}
+        </div>
+        <p className="text-slate-600 text-xs mt-3">
+          For domain-specific Pi targets (nuclear, OT, drone, medical…) →{" "}
+          <button
+            onClick={onSwitchToScripts}
+            className="text-amber-400 hover:text-amber-300 underline underline-offset-2"
+          >
+            Pi Scripts tab
+          </button>
+        </p>
+      </section>
+
+    </div>
+  );
+}
+
 // ── Pi download card ───────────────────────────────────────────────────────────
 
 const PI_META: Record<"pi1" | "pi2", { subtitle: string; badge: string; curlPrefix: string; footer: string; color: string }> = {
@@ -408,7 +646,6 @@ interface DeployCardProps {
 }
 
 function DeployCard({ target, label, description, family, gpRange, useCase, regulations, trainingPack, color, icon: Icon, arcsCert, arcsScore }: DeployCardProps) {
-  const packUrl = trainingPack ? `${API}/api/kojie/training-pack/${trainingPack}` : null;
 
   const palette: Record<string, { border: string; bg: string; icon: string; badge: string; btn: string }> = {
     red:    { border: "border-red-800/50",    bg: "bg-red-950/10",    icon: "bg-red-950/60 border-red-700/50 text-red-400",    badge: "bg-red-950/40 text-red-300 border-red-700/40",    btn: "bg-red-700 hover:bg-red-600" },
@@ -463,20 +700,10 @@ function DeployCard({ target, label, description, family, gpRange, useCase, regu
         className="mt-1"
       />
 
-      {/* Buttons */}
-      <div className="flex gap-2">
-        {packUrl && (
-          <a
-            href={packUrl}
-            download={`gp-training-${trainingPack}.jsonl`}
-            className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition-colors"
-            title="Download JSONL training pack for this domain"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            Training Data
-          </a>
-        )}
-      </div>
+      {/* Training pack — auth-gated download */}
+      {trainingPack && (
+        <TrainingPackButton domain={trainingPack} />
+      )}
     </div>
   );
 }
@@ -701,7 +928,7 @@ export default function KojieHub() {
 
   const [notifyState, setNotifyState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [notifyMsg, setNotifyMsg] = useState("");
-  const [activeTab, setActiveTab] = useState<"pi-scripts" | "fleet-deploy">("pi-scripts");
+  const [activeTab, setActiveTab] = useState<"installation" | "pi-scripts" | "fleet-deploy">("installation");
   const [hubCategory, setHubCategory] = useState<string>("all");
   const [hubSearch, setHubSearch] = useState("");
 
@@ -930,11 +1157,12 @@ export default function KojieHub() {
         {/* ── Hub Tab Switcher ─────────────────────────────────────────────── */}
         <div className="flex gap-1 p-1 rounded-xl bg-slate-900/60 border border-slate-800">
           {([
-            { id: "pi-scripts"   as const, label: "⌘  Pi Scripts",   sub: "install scripts · domain deploy cards" },
-            { id: "fleet-deploy" as const, label: "🚀  Fleet Deploy", sub: "bulk deploy · placement cards · checklists" },
+            { id: "installation" as const, label: "⬇  Installation",  sub: "SpiderClaw · Field Toolkit · SDK · scripts" },
+            { id: "pi-scripts"   as const, label: "⌘  Pi Scripts",    sub: "domain deploy cards · training packs" },
+            { id: "fleet-deploy" as const, label: "🚀  Fleet Deploy",  sub: "bulk deploy · placement cards · checklists" },
           ] as const).map(tab => (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 py-2.5 px-4 rounded-lg text-xs font-bold transition-all flex flex-col items-center gap-0.5 ${
+              className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-bold transition-all flex flex-col items-center gap-0.5 ${
                 activeTab === tab.id
                   ? "bg-amber-700 text-white shadow"
                   : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
@@ -944,6 +1172,11 @@ export default function KojieHub() {
             </button>
           ))}
         </div>
+
+        {/* ── Installation Tab ─────────────────────────────────────────────── */}
+        {activeTab === "installation" && (
+          <InstallationTab onSwitchToScripts={() => setActiveTab("pi-scripts")} />
+        )}
 
         {/* ── Fleet Deploy Tab ─────────────────────────────────────────────── */}
         {activeTab === "fleet-deploy" && (

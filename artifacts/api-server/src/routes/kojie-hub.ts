@@ -5143,7 +5143,8 @@ export function getPiBundle(): Promise<string> { return _getPiBundle(); }
 export function resetPiBundleCache(): void { _piBundleBuild = null; }
 
 // ── GET /api/kojie/training-pack/:domain — serve JSONL training data ──────────
-router.get("/kojie/training-pack/:domain", (req: Request, res: Response) => {
+// Gated behind requireAuth so training packs are never publicly downloadable.
+router.get("/kojie/training-pack/:domain", requireAuth, (req: Request, res: Response) => {
   const domain = String(req.params.domain);
   const allowed = [
     "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor", "sfp-guardian",
