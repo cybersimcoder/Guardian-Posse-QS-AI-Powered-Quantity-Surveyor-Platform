@@ -190,6 +190,7 @@ configure_inline() {
   local DECODER_OK="${13:-false}"
   local INSTALL_DURATION_S="${14:-3}"
   local USE_SYSTEMD="${15:-false}"
+  local NUCLEUS_INLINE_STRICT="${16:-false}"
   local ISSUED_AT
   ISSUED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
@@ -243,8 +244,14 @@ PF
           || sudo iptables -A FORWARD ${RULE}
       done
 
-      local NFQUEUE_RULE_LAN="-i ${NUCLEUS_LAN_IFACE} -o ${NUCLEUS_WAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM} --queue-bypass"
-      local NFQUEUE_RULE_WAN="-i ${NUCLEUS_WAN_IFACE} -o ${NUCLEUS_LAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM} --queue-bypass"
+      local NFQUEUE_RULE_LAN NFQUEUE_RULE_WAN
+      if [[ "${NUCLEUS_INLINE_STRICT}" == "true" ]]; then
+        NFQUEUE_RULE_LAN="-i ${NUCLEUS_LAN_IFACE} -o ${NUCLEUS_WAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM}"
+        NFQUEUE_RULE_WAN="-i ${NUCLEUS_WAN_IFACE} -o ${NUCLEUS_LAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM}"
+      else
+        NFQUEUE_RULE_LAN="-i ${NUCLEUS_LAN_IFACE} -o ${NUCLEUS_WAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM} --queue-bypass"
+        NFQUEUE_RULE_WAN="-i ${NUCLEUS_WAN_IFACE} -o ${NUCLEUS_LAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM} --queue-bypass"
+      fi
       # shellcheck disable=SC2086
       sudo iptables -C FORWARD ${NFQUEUE_RULE_LAN} 2>/dev/null \
         || sudo iptables -I FORWARD 1 ${NFQUEUE_RULE_LAN}
@@ -290,6 +297,8 @@ const nkscv = {
   nodeId: '${NUCLEUS_NODE_ID}',
   mode: '${NUCLEUS_MODE}',
   inline_mode: true,
+  strict_mode: ${NUCLEUS_INLINE_STRICT},
+  nfqueue_bypass_policy: '${NUCLEUS_INLINE_STRICT}' === 'true' ? 'drop' : 'bypass',
   lan_iface: '${NUCLEUS_LAN_IFACE}',
   wan_iface: '${NUCLEUS_WAN_IFACE}',
   nfqueue_num: ${NUCLEUS_NFQUEUE_NUM},
@@ -346,7 +355,7 @@ make_env_files "$D8"
 OUT8="$(configure_inline "false" "eth0" "eth1" "42" "$D8" \
        "node-test" "encoder" "1.0.0" \
        "deadbeef00000000000000000000000000000000000000000000000000001234" \
-       "7340" "7341" "false" "false" "3" "false" 2>&1)"
+       "7340" "7341" "false" "false" "3" "false" "false" 2>&1)"
 
 assert_file_not_exist "${D8}/inline-receipt.json" \
   "I8: no inline-receipt.json when NUCLEUS_INLINE=false"
@@ -365,7 +374,7 @@ make_env_files "$D1"
 OUT1="$(configure_inline "true" "eth0" "eth1" "42" "$D1" \
        "node-inline-01" "encoder" "1.2.3" \
        "deadbeef00000000000000000000000000000000000000000000000000001234" \
-       "7340" "7341" "true" "false" "4" "false" 2>&1)"
+       "7340" "7341" "true" "false" "4" "false" "false" 2>&1)"
 
 # I1: configure_inline ran without error
 if [ $? -eq 0 ]; then pass "I1: configure_inline exits 0 with NUCLEUS_INLINE=true"
@@ -559,6 +568,71 @@ assert_contains "$RT_OUT" '"wanIface": "eth1"' \
   "I11: round trip used eth1 as WAN iface"
 assert_contains "$RT_OUT" "NKSCV-CR" \
   "I11: NKSCV-CR marker present in round-trip payload"
+
+# ===========================================================================
+# S1–S4: NUCLEUS_INLINE_STRICT mode — bypass vs strict iptables flag
+# ===========================================================================
+printf '\n--- S1–S2: bypass mode writes --queue-bypass ---\n'
+
+DS_BYPASS="$WORK_DIR/ds-bypass"; mkdir -p "$DS_BYPASS"
+make_env_files "$DS_BYPASS"
+# Reset the shared call log (stubs always write to $CALL_LOG baked in at stub-creation time)
+> "$CALL_LOG"
+
+# shellcheck disable=SC2034
+OUT_BYPASS="$(configure_inline "true" "eth0" "eth1" "42" "$DS_BYPASS" \
+  "node-bypass" "encoder" "1.0.0" \
+  "deadbeef00000000000000000000000000000000000000000000000000001234" \
+  "7340" "7341" "true" "false" "3" "false" "false" 2>&1)"
+
+if [[ "$(uname -s)" == "Linux" ]]; then
+  BYPASS_CALLS="$(cat "$CALL_LOG")"
+  assert_contains "$BYPASS_CALLS" "--queue-bypass" \
+    "S1: bypass mode writes --queue-bypass in iptables rule"
+fi
+
+BYPASS_RECEIPT="${DS_BYPASS}/inline-receipt.json"
+if [[ -f "$BYPASS_RECEIPT" ]]; then
+  assert_file_contains "$BYPASS_RECEIPT" '"strict_mode": false' \
+    "S2: NKSCV-CR receipt records strict_mode: false in bypass mode"
+  assert_file_contains "$BYPASS_RECEIPT" '"nfqueue_bypass_policy": "bypass"' \
+    "S2: NKSCV-CR receipt records nfqueue_bypass_policy: bypass"
+else
+  fail "S2: NKSCV-CR receipt records strict_mode: false (file missing: $BYPASS_RECEIPT)"
+  fail "S2: NKSCV-CR receipt records nfqueue_bypass_policy: bypass (file missing)"
+fi
+
+printf '\n--- S3–S4: strict mode omits --queue-bypass ---\n'
+
+DS_STRICT="$WORK_DIR/ds-strict"; mkdir -p "$DS_STRICT"
+make_env_files "$DS_STRICT"
+# Reset the shared call log before the strict run
+> "$CALL_LOG"
+
+# shellcheck disable=SC2034
+OUT_STRICT="$(configure_inline "true" "eth0" "eth1" "42" "$DS_STRICT" \
+  "node-strict" "encoder" "1.0.0" \
+  "deadbeef00000000000000000000000000000000000000000000000000001234" \
+  "7340" "7341" "true" "false" "3" "false" "true" 2>&1)"
+
+if [[ "$(uname -s)" == "Linux" ]]; then
+  STRICT_CALLS="$(cat "$CALL_LOG")"
+  assert_not_contains "$STRICT_CALLS" "--queue-bypass" \
+    "S3: strict mode does NOT write --queue-bypass in iptables rule"
+  assert_contains "$STRICT_CALLS" "NFQUEUE" \
+    "S3: strict mode still writes an NFQUEUE rule"
+fi
+
+STRICT_RECEIPT="${DS_STRICT}/inline-receipt.json"
+if [[ -f "$STRICT_RECEIPT" ]]; then
+  assert_file_contains "$STRICT_RECEIPT" '"strict_mode": true' \
+    "S4: NKSCV-CR receipt records strict_mode: true in strict mode"
+  assert_file_contains "$STRICT_RECEIPT" '"nfqueue_bypass_policy": "drop"' \
+    "S4: NKSCV-CR receipt records nfqueue_bypass_policy: drop"
+else
+  fail "S4: NKSCV-CR receipt records strict_mode: true (file missing: $STRICT_RECEIPT)"
+  fail "S4: NKSCV-CR receipt records nfqueue_bypass_policy: drop (file missing)"
+fi
 
 # ===========================================================================
 # Summary

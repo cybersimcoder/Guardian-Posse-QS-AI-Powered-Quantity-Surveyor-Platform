@@ -44,7 +44,22 @@ NUCLEUS_VERSION="$(node -e "const p=require('${REPO_ROOT}/lib/neurpac-sdk/packag
 # The script will: enable IP forwarding, add iptables FORWARD rules, and set up
 # an NFQUEUE intercept so the codec processes every packet before forwarding.
 # On macOS the pfctl(8) path is used instead of iptables/sysctl.
+#
+# NUCLEUS_INLINE_STRICT — controls behaviour when the codec process is down:
+#
+#   false (default — BYPASS mode):
+#     iptables uses --queue-bypass, meaning packets are passed unmodified when
+#     the NFQUEUE listener is not running.  Safe for development / testing but
+#     results in unencoded, un-attested traffic flowing silently if the codec
+#     crashes.
+#
+#   true (STRICT mode):
+#     --queue-bypass is OMITTED.  If the NFQUEUE listener is not running,
+#     iptables drops all matching packets.  This prevents a miscabled Pi from
+#     ever forwarding unencoded traffic — the link goes dark instead of passing
+#     cleartext.  Recommended for all compliance / sovereignty deployments.
 NUCLEUS_INLINE="${NUCLEUS_INLINE:-false}"
+NUCLEUS_INLINE_STRICT="${NUCLEUS_INLINE_STRICT:-false}"
 NUCLEUS_LAN_IFACE="${NUCLEUS_LAN_IFACE:-eth0}"
 NUCLEUS_WAN_IFACE="${NUCLEUS_WAN_IFACE:-eth1}"
 NUCLEUS_NFQUEUE_NUM="${NUCLEUS_NFQUEUE_NUM:-42}"
@@ -72,6 +87,13 @@ echo "  Node ID:  ${NUCLEUS_NODE_ID}"
 echo "  Encoder:  localhost:${ENCODER_PORT}"
 echo "  Decoder:  localhost:${DECODER_PORT}"
 echo "  Version:  ${NUCLEUS_VERSION}"
+if [[ "${NUCLEUS_INLINE}" == "true" ]]; then
+  if [[ "${NUCLEUS_INLINE_STRICT}" == "true" ]]; then
+    echo "  Inline:   ENABLED  [STRICT — DROP when codec is down]"
+  else
+    echo "  Inline:   ENABLED  [bypass — PASS when codec is down; set NUCLEUS_INLINE_STRICT=true for compliance]"
+  fi
+fi
 echo ""
 
 # ── Phase 1: Node.js check ───────────────────────────────────────────────────
@@ -284,8 +306,24 @@ PF
 
     # 3. NFQUEUE intercept — redirect matching traffic into the codec process
     #    before forwarding.  The encoder/decoder listens on NFQUEUE num.
-    NFQUEUE_RULE_LAN="-i ${NUCLEUS_LAN_IFACE} -o ${NUCLEUS_WAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM} --queue-bypass"
-    NFQUEUE_RULE_WAN="-i ${NUCLEUS_WAN_IFACE} -o ${NUCLEUS_LAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM} --queue-bypass"
+    #
+    #    BYPASS mode (NUCLEUS_INLINE_STRICT=false, default):
+    #      --queue-bypass is added.  If the codec listener is not running,
+    #      packets are passed through unmodified (silent failure for compliance).
+    #
+    #    STRICT mode (NUCLEUS_INLINE_STRICT=true):
+    #      --queue-bypass is OMITTED.  If the codec listener is not running,
+    #      iptables DROPS matching packets — no unencoded traffic can pass.
+    #      Required for all compliance / sovereignty deployments.
+    if [[ "${NUCLEUS_INLINE_STRICT}" == "true" ]]; then
+      NFQUEUE_RULE_LAN="-i ${NUCLEUS_LAN_IFACE} -o ${NUCLEUS_WAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM}"
+      NFQUEUE_RULE_WAN="-i ${NUCLEUS_WAN_IFACE} -o ${NUCLEUS_LAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM}"
+      NFQUEUE_BYPASS_MODE="strict (DROP when codec is down)"
+    else
+      NFQUEUE_RULE_LAN="-i ${NUCLEUS_LAN_IFACE} -o ${NUCLEUS_WAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM} --queue-bypass"
+      NFQUEUE_RULE_WAN="-i ${NUCLEUS_WAN_IFACE} -o ${NUCLEUS_LAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM} --queue-bypass"
+      NFQUEUE_BYPASS_MODE="bypass (PASS when codec is down)"
+    fi
     # Insert before ACCEPT rules so the queue fires first
     # shellcheck disable=SC2086
     sudo iptables -C FORWARD ${NFQUEUE_RULE_LAN} 2>/dev/null \
@@ -293,7 +331,7 @@ PF
     # shellcheck disable=SC2086
     sudo iptables -C FORWARD ${NFQUEUE_RULE_WAN} 2>/dev/null \
       || sudo iptables -I FORWARD 2 ${NFQUEUE_RULE_WAN}
-    echo "  ✓ NFQUEUE intercept rules added (queue ${NUCLEUS_NFQUEUE_NUM})"
+    echo "  ✓ NFQUEUE intercept rules added (queue ${NUCLEUS_NFQUEUE_NUM}, mode: ${NFQUEUE_BYPASS_MODE})"
 
     # 4. Persist iptables rules if iptables-save is available
     if command -v iptables-save &>/dev/null; then
@@ -427,6 +465,8 @@ const nkscv = {
   nodeId: '${NUCLEUS_NODE_ID}',
   mode: '${NUCLEUS_MODE}',
   inline_mode: true,
+  strict_mode: ${NUCLEUS_INLINE_STRICT},
+  nfqueue_bypass_policy: '${NUCLEUS_INLINE_STRICT}' === 'true' ? 'drop' : 'bypass',
   lan_iface: '${NUCLEUS_LAN_IFACE}',
   wan_iface: '${NUCLEUS_WAN_IFACE}',
   nfqueue_num: ${NUCLEUS_NFQUEUE_NUM},
