@@ -60,6 +60,57 @@ MANAGEMENT NETWORK (out-of-band VLAN)
 
 ---
 
+## 1b. Using a MacBook Pro as the Hub
+
+The hub software is Node.js (Guardian QS + API server). It runs identically on macOS / Apple Silicon. The macOS hub path is already validated (`scripts/offline/test-mac-hub-env.sh`).
+
+**Advantages of M-series MacBook Pro over Pi hub:**
+- AI components (log aggregation queries, pentest triage) run faster on unified memory
+- Built-in battery = hub survives brief power events without a UPS
+- Run the dashboard in a browser on the same machine while the hub serves
+- Full macOS developer tooling available for script changes and debugging
+
+**One difference:** macOS uses `launchd` instead of `systemd` for service persistence. The install script writes a `~/Library/LaunchAgents/com.gp.hub.plist` instead of a systemd unit. The hub software is identical — only the service manager differs.
+
+Connect via standard Ethernet to the management switch (or Wi-Fi if the management VLAN is accessible over Wi-Fi). Outbound HTTPS to the GP relay is the only port needed.
+
+---
+
+## 1c. Physical Cabling — Pi Nodes to Switch
+
+All Pi nodes connect to the switch with standard **Cat5e or Cat6 patch cables** (RJ45). Pi 4 and Pi 5 have gigabit Ethernet on-board. Auto-MDIX is supported on both the Pi and all modern managed switches — no crossover cables required.
+
+**Single-interface Pis (one cable each):**
+MINT-Pi, CMMC-Pi, PostQuantum-Pi, PenTest-Pi, FPE-HARVEST-Pi, GP-HUB-Pi — each plugs into one switch port on the management VLAN.
+
+**Dual-interface Pi — PCM-SIGNAL-Pi (encoder or decoder):**
+The codec Pi is in-line between two network devices and needs two Ethernet interfaces:
+
+```
+[Aggregation Switch port] ── eth0 (built-in GbE) ──[PCM-SIGNAL-Pi]── eth1 (USB 3.0 GbE adapter) ── [WAN Router port]
+```
+
+The second interface is any USB 3.0 Gigabit Ethernet adapter (~$15, USB-C or USB-A). This is the same physical pattern as any WAN optimization appliance (Riverbed, Cisco WAAS). Traffic flows in on eth0 and out on eth1 after codec compression.
+
+---
+
+## 1d. Two Pis at the Same Switch — No Crossover Needed
+
+If two Pi nodes are connected to the same switch, they use **standard patch cables** to the switch. They are already on the same L2 segment and will find each other via IP automatically — the mesh (FAM-PCT telemetry) operates at the IP layer.
+
+```
+[Switch]
+  ├── port 1 ── [MINT-Pi]       standard patch cable
+  └── port 2 ── [CMMC-Pi]       standard patch cable
+                    ↕
+             communicate via switch at IP layer — no direct cable needed
+```
+
+**When a crossover cable makes sense:**  
+Only for a direct high-bandwidth pipeline between two Pis where you want to keep that traffic completely off the switch — for example, an encoder Pi feeding directly into a second-stage signal processor. For all normal mesh operations (governance receipts, heartbeats, relay sync) the switch is simpler and correct. Crossover adds complexity with no benefit for standard deployments.
+
+---
+
 ## 2. Install Count Formula
 
 You need **one encoder/decoder pair per major transit corridor**, not one per server.
