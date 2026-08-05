@@ -340,7 +340,7 @@ else
   _ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "\$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=\$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ] && head -1 "\$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "\$GP_ARC_TMP"
       bash "\$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "nuclear-dnd" --threshold 75 2>&1 | tail -6 || true
       rm -f "\$GP_ARC_TMP"
@@ -543,7 +543,7 @@ else
   _ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "\$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=\$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ] && head -1 "\$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "\$GP_ARC_TMP"
       bash "\$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "doe-facility" --threshold 75 2>&1 | tail -6 || true
       rm -f "\$GP_ARC_TMP"
@@ -719,7 +719,7 @@ else
   _ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "\$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=\$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ] && head -1 "\$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "\$GP_ARC_TMP"
       bash "\$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "ot-sensor" --threshold 75 2>&1 | tail -6 || true
       rm -f "\$GP_ARC_TMP"
@@ -907,7 +907,7 @@ else
   _ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "\$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=\$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "\$GP_ARC_TMP" 2>/dev/null && [ -s "\$GP_ARC_TMP" ] && head -1 "\$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "\$GP_ARC_TMP"
       bash "\$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "sfp-guardian" --threshold 75 2>&1 | tail -6 || true
       rm -f "\$GP_ARC_TMP"
@@ -2691,7 +2691,7 @@ fi
 
 # ── ARCS self-certification ───────────────────────────────────────────────────
 GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
   bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "pentest-pi" --threshold 70 2>&1 | tail -4 || true
 fi
 rm -f "$GP_ARC_TMP"
@@ -3414,7 +3414,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "fpe-harvest-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3514,7 +3514,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "gp-hub-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3621,7 +3621,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "mint-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3722,7 +3722,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "pentest-pi-elite" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3826,7 +3826,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "pcm-signal-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -3941,7 +3941,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "postquantum-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
@@ -4061,7 +4061,7 @@ else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ]; then
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "cmmc-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
