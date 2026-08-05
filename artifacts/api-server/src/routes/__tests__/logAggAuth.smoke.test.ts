@@ -59,7 +59,7 @@ describe("log-agg.ts auth structure", () => {
   });
 
   it("ingest route is registered on publicLogAggRouter, not on router", () => {
-    const ingestLine = lineOf(/publicLogAggRouter\.post\s*\(\s*["']\/api\/log-agg\/ingest/);
+    const ingestLine = lineOf(/publicLogAggRouter\.post\s*\(\s*["']\/ingest/);
     expect(ingestLine).toBeGreaterThan(0);
 
     // Must NOT appear as router.post("/api/log-agg/ingest"
@@ -92,7 +92,7 @@ describe("log-agg.ts auth structure", () => {
   });
 
   it("fleet-inline endpoint is on the protected router", () => {
-    const fleetInlineLine = lineOf(/router\.(get|post)\s*\(\s*["']\/api\/log-agg\/fleet-inline/);
+    const fleetInlineLine = lineOf(/router\.(get|post)\s*\(\s*["']\/fleet-inline/);
     expect(fleetInlineLine).toBeGreaterThan(0);
 
     // Must NOT be on publicLogAggRouter

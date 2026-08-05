@@ -88,7 +88,7 @@ async function boot(): Promise<{ server: http.Server; base: string }> {
 
   const app = express();
   app.use(express.json());
-  app.use(logAggRouter);
+  app.use("/api/log-agg", logAggRouter);
 
   const server = http.createServer(app);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
