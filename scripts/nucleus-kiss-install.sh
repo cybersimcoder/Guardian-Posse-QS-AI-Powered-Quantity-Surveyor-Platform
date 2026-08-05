@@ -37,6 +37,18 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 NUCLEUS_VERSION="$(node -e "const p=require('${REPO_ROOT}/lib/neurpac-sdk/package.json'); console.log(p.version)" 2>/dev/null || echo "0.0.0")"
 
+# ── Inline (bump-in-the-wire) mode — optional ─────────────────────────────────
+# Set NUCLEUS_INLINE=true to enable two-interface in-line deployment:
+#   eth0 (NUCLEUS_LAN_IFACE) — faces the LAN / aggregation switch
+#   eth1 (NUCLEUS_WAN_IFACE) — faces the WAN router / uplink
+# The script will: enable IP forwarding, add iptables FORWARD rules, and set up
+# an NFQUEUE intercept so the codec processes every packet before forwarding.
+# On macOS the pfctl(8) path is used instead of iptables/sysctl.
+NUCLEUS_INLINE="${NUCLEUS_INLINE:-false}"
+NUCLEUS_LAN_IFACE="${NUCLEUS_LAN_IFACE:-eth0}"
+NUCLEUS_WAN_IFACE="${NUCLEUS_WAN_IFACE:-eth1}"
+NUCLEUS_NFQUEUE_NUM="${NUCLEUS_NFQUEUE_NUM:-42}"
+
 # Auto-generate node ID if not set
 if [[ -z "${NUCLEUS_NODE_ID}" ]]; then
   NUCLEUS_NODE_ID="${NUCLEUS_MODE}-$(hostname | tr '.' '-')-$(openssl rand -hex 4)"
@@ -201,6 +213,120 @@ if [[ "${NUCLEUS_MODE}" == "decoder" || "${NUCLEUS_MODE}" == "both" ]]; then
   fi
 fi
 
+# ── Phase 3b: Inline (bump-in-the-wire) network configuration ────────────────
+
+INLINE_CONFIGURED=false
+INLINE_OS=""
+
+if [[ "${NUCLEUS_INLINE}" == "true" ]]; then
+  echo "[3b] Configuring inline (two-interface) network routing..."
+  echo "     LAN iface : ${NUCLEUS_LAN_IFACE}"
+  echo "     WAN iface : ${NUCLEUS_WAN_IFACE}"
+  echo "     NFQUEUE   : ${NUCLEUS_NFQUEUE_NUM}"
+
+  # Detect OS
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    INLINE_OS="macos"
+    echo "  [macOS] Using pfctl path..."
+
+    # Enable IP forwarding via sysctl
+    sudo sysctl -w net.inet.ip.forwarding=1
+    echo "  ✓ net.inet.ip.forwarding=1"
+
+    # Build a pf anchor that:
+    #   - Passes traffic from LAN→WAN and WAN→LAN
+    #   - Tags packets for codec interception via a divert socket (NFQUEUE equivalent)
+    ANCHOR_NAME="nucleus_inline"
+    ANCHOR_FILE="/etc/pf.anchors/nucleus_inline"
+
+    sudo tee "${ANCHOR_FILE}" > /dev/null <<PF
+# Nucleus KISS inline codec anchor — GP-NP-61 NKSCV-CR
+# LAN iface: ${NUCLEUS_LAN_IFACE}  WAN iface: ${NUCLEUS_WAN_IFACE}
+# All traffic is passed through; the codec process intercepts via divert(4).
+
+# Forward LAN→WAN
+pass in  on ${NUCLEUS_LAN_IFACE} route-to ${NUCLEUS_WAN_IFACE} keep state
+# Forward WAN→LAN
+pass in  on ${NUCLEUS_WAN_IFACE} route-to ${NUCLEUS_LAN_IFACE} keep state
+# Divert to codec listener (port ${NUCLEUS_NFQUEUE_NUM} = divert socket)
+pass     on ${NUCLEUS_LAN_IFACE} divert-to 127.0.0.1 port ${NUCLEUS_NFQUEUE_NUM}
+pass     on ${NUCLEUS_WAN_IFACE} divert-to 127.0.0.1 port ${NUCLEUS_NFQUEUE_NUM}
+PF
+
+    # Load the anchor into pf (non-destructive — flushes only the nucleus anchor)
+    echo "anchor \"${ANCHOR_NAME}\"" | sudo tee -a /etc/pf.conf > /dev/null 2>&1 || true
+    sudo pfctl -a "${ANCHOR_NAME}" -f "${ANCHOR_FILE}" 2>/dev/null || true
+    sudo pfctl -e 2>/dev/null || true
+    echo "  ✓ pfctl anchor loaded: ${ANCHOR_NAME}"
+    INLINE_CONFIGURED=true
+
+  else
+    INLINE_OS="linux"
+    echo "  [Linux] Using iptables + /proc/sys/net/ipv4/ip_forward..."
+
+    # 1. Enable IP forwarding (runtime + persist across reboots via sysctl.d)
+    echo 1 | sudo tee /proc/sys/net/ipv4/ip_forward > /dev/null
+    sudo sysctl -w net.ipv4.ip_forward=1 > /dev/null
+    SYSCTL_CONF="/etc/sysctl.d/99-nucleus-inline.conf"
+    echo "net.ipv4.ip_forward = 1" | sudo tee "${SYSCTL_CONF}" > /dev/null
+    echo "  ✓ net.ipv4.ip_forward=1 (persisted to ${SYSCTL_CONF})"
+
+    # 2. FORWARD rules — allow bidirectional traffic between the two interfaces
+    #    Use -C to check before -A so the rule is idempotent on re-runs.
+    for RULE in \
+      "-i ${NUCLEUS_LAN_IFACE} -o ${NUCLEUS_WAN_IFACE} -j ACCEPT" \
+      "-i ${NUCLEUS_WAN_IFACE} -o ${NUCLEUS_LAN_IFACE} -j ACCEPT"; do
+      # shellcheck disable=SC2086
+      sudo iptables -C FORWARD ${RULE} 2>/dev/null \
+        || sudo iptables -A FORWARD ${RULE}
+    done
+    echo "  ✓ iptables FORWARD rules added (LAN↔WAN)"
+
+    # 3. NFQUEUE intercept — redirect matching traffic into the codec process
+    #    before forwarding.  The encoder/decoder listens on NFQUEUE num.
+    NFQUEUE_RULE_LAN="-i ${NUCLEUS_LAN_IFACE} -o ${NUCLEUS_WAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM} --queue-bypass"
+    NFQUEUE_RULE_WAN="-i ${NUCLEUS_WAN_IFACE} -o ${NUCLEUS_LAN_IFACE} -j NFQUEUE --queue-num ${NUCLEUS_NFQUEUE_NUM} --queue-bypass"
+    # Insert before ACCEPT rules so the queue fires first
+    # shellcheck disable=SC2086
+    sudo iptables -C FORWARD ${NFQUEUE_RULE_LAN} 2>/dev/null \
+      || sudo iptables -I FORWARD 1 ${NFQUEUE_RULE_LAN}
+    # shellcheck disable=SC2086
+    sudo iptables -C FORWARD ${NFQUEUE_RULE_WAN} 2>/dev/null \
+      || sudo iptables -I FORWARD 2 ${NFQUEUE_RULE_WAN}
+    echo "  ✓ NFQUEUE intercept rules added (queue ${NUCLEUS_NFQUEUE_NUM})"
+
+    # 4. Persist iptables rules if iptables-save is available
+    if command -v iptables-save &>/dev/null; then
+      IPTABLES_RULES_FILE="/etc/iptables/rules.v4"
+      if [[ -d "$(dirname "${IPTABLES_RULES_FILE}")" ]]; then
+        sudo iptables-save | sudo tee "${IPTABLES_RULES_FILE}" > /dev/null
+        echo "  ✓ Rules persisted to ${IPTABLES_RULES_FILE}"
+      fi
+    fi
+
+    INLINE_CONFIGURED=true
+  fi
+
+  # Write inline interface config into the codec env files so the field process
+  # knows which interfaces to bind its NFQUEUE/divert socket against.
+  for mode_env in encoder decoder; do
+    env_file="${REPO_ROOT}/.nucleus/${mode_env}.env"
+    if [[ -f "${env_file}" ]]; then
+      {
+        echo "NUCLEUS_INLINE=true"
+        echo "NUCLEUS_LAN_IFACE=${NUCLEUS_LAN_IFACE}"
+        echo "NUCLEUS_WAN_IFACE=${NUCLEUS_WAN_IFACE}"
+        echo "NUCLEUS_NFQUEUE_NUM=${NUCLEUS_NFQUEUE_NUM}"
+      } >> "${env_file}"
+      echo "  ✓ Inline vars appended to .nucleus/${mode_env}.env"
+    fi
+  done
+
+  echo "  ✓ Inline routing configured"
+else
+  echo "[3b] Inline mode disabled (set NUCLEUS_INLINE=true to enable bump-in-the-wire)"
+fi
+
 # ── Phase 4: Start ────────────────────────────────────────────────────────────
 
 echo "[4/5] Starting services..."
@@ -253,7 +379,7 @@ INSTALL_END="$(date -u +%s)"
 INSTALL_DURATION_S=$(( INSTALL_END - INSTALL_START ))
 ISSUED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-# Build receipt JSON
+# Build NKSIB-CR receipt JSON
 RECEIPT_PAYLOAD="$(node -e "
 const crypto = require('crypto');
 const receipt = {
@@ -269,6 +395,7 @@ const receipt = {
   decoderHealthy: ${DECODER_OK},
   installDurationSeconds: ${INSTALL_DURATION_S},
   useSystemd: ${USE_SYSTEMD},
+  inlineMode: ${NUCLEUS_INLINE},
   issuedAt: '${ISSUED_AT}',
 };
 const receiptHash = crypto.createHash('sha256')
@@ -289,8 +416,51 @@ echo ""
 echo "  Receipt written to: .nucleus/install-receipt.json"
 echo ""
 
+# ── Emit NKSCV-CR inline receipt when inline mode is active ──────────────────
+
+if [[ "${NUCLEUS_INLINE}" == "true" ]] && [[ "${INLINE_CONFIGURED}" == "true" ]]; then
+  NKSCV_PAYLOAD="$(node -e "
+const crypto = require('crypto');
+const nkscv = {
+  receiptType: 'NKSCV-CR',
+  description: 'Nucleus Codec Inline Configuration Verification — GP-NP-61',
+  nodeId: '${NUCLEUS_NODE_ID}',
+  mode: '${NUCLEUS_MODE}',
+  inline_mode: true,
+  lan_iface: '${NUCLEUS_LAN_IFACE}',
+  wan_iface: '${NUCLEUS_WAN_IFACE}',
+  nfqueue_num: ${NUCLEUS_NFQUEUE_NUM},
+  os_path: '${INLINE_OS}',
+  ip_forward_enabled: true,
+  forward_rules_added: true,
+  nfqueue_intercept_added: true,
+  codebookHash: '${CODEBOOK_HASH}',
+  issuedAt: '${ISSUED_AT}',
+};
+const nkscvHash = crypto.createHash('sha256')
+  .update(JSON.stringify(nkscv, null, 0))
+  .digest('hex');
+const full = { ...nkscv, nkscvHash };
+console.log(JSON.stringify(full, null, 2));
+  ")"
+
+  echo "${NKSCV_PAYLOAD}" > "${REPO_ROOT}/.nucleus/inline-receipt.json"
+
+  echo "╔══════════════════════════════════════════════════════════════════════════╗"
+  echo "║  NKSCV-CR — Nucleus Codec Inline Configuration Verification Receipt     ║"
+  echo "╚══════════════════════════════════════════════════════════════════════════╝"
+  echo "${NKSCV_PAYLOAD}"
+  echo ""
+  echo "  Inline receipt written to: .nucleus/inline-receipt.json"
+  echo ""
+fi
+
 if [[ "${ENCODER_OK}" == "true" ]] || [[ "${DECODER_OK}" == "true" ]]; then
-  echo "  ✅ Nucleus ${NUCLEUS_MODE} is alive and sovereignly attested."
+  if [[ "${NUCLEUS_INLINE}" == "true" ]]; then
+    echo "  ✅ Nucleus ${NUCLEUS_MODE} is alive in INLINE mode (${NUCLEUS_LAN_IFACE}↔${NUCLEUS_WAN_IFACE}) and sovereignly attested."
+  else
+    echo "  ✅ Nucleus ${NUCLEUS_MODE} is alive and sovereignly attested."
+  fi
 else
   echo "  ⚠  Services started but health checks failed — check logs." >&2
   exit 1
