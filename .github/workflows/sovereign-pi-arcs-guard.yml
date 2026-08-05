@@ -1,0 +1,34 @@
+name: SovereignPi ARCS Markers Guard
+
+# Runs the drift test whenever kojie-hub.ts is touched on a pull request or
+# on pushes to main.  Blocks merge if any SovereignPi target block is missing
+# one of the three canonical ARCS markers:
+#   M1  "Hub unreachable"
+#   M2  "ARCS certification skipped"
+#   M3  "--skip-arcs set"
+#
+# See scripts/offline/test-sovereign-pi-arcs-source-drift.sh for the full
+# check logic and instructions for adding a new SovereignPi target.
+
+on:
+  pull_request:
+    paths:
+      - 'artifacts/api-server/src/routes/kojie-hub.ts'
+      - 'scripts/offline/test-sovereign-pi-arcs-source-drift.sh'
+  push:
+    branches: [main]
+    paths:
+      - 'artifacts/api-server/src/routes/kojie-hub.ts'
+      - 'scripts/offline/test-sovereign-pi-arcs-source-drift.sh'
+  workflow_dispatch:
+
+jobs:
+  arcs-marker-drift:
+    name: SovereignPi ARCS marker check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify ARCS markers in every SovereignPi target block
+        run: bash scripts/offline/test-sovereign-pi-arcs-source-drift.sh
