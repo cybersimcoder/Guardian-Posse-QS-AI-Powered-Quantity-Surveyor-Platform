@@ -159,8 +159,10 @@ router.post("/nucleus/field/register-node", (req: Request, res: Response) => {
 });
 
 // ── POST /api/nucleus/field/heartbeat ─────────────────────────────────────────
+// Also aliased at /api/neurpac/field/heartbeat for field devices configured
+// before the nucleus path was standardised.
 
-router.post("/nucleus/field/heartbeat", (req: Request, res: Response) => {
+function handleFieldHeartbeat(req: Request, res: Response): void {
   const { nodeId, nodeLabel, mode, uptimeMs, sessionsTotal, blocksTotal, lastChainHead, ts } =
     req.body as { nodeId?: string; nodeLabel?: string; mode?: string; uptimeMs?: number; sessionsTotal?: number; blocksTotal?: number; lastChainHead?: string; ts?: string };
 
@@ -190,7 +192,11 @@ router.post("/nucleus/field/heartbeat", (req: Request, res: Response) => {
   saveNodes();
 
   res.json({ ok: true, nodeId, acknowledged: now });
-});
+}
+
+router.post("/nucleus/field/heartbeat", handleFieldHeartbeat);
+// Legacy alias: field devices configured before the nucleus path was standardised
+router.post("/neurpac/field/heartbeat", handleFieldHeartbeat);
 
 // ── POST /api/nucleus/field/receipt ───────────────────────────────────────────
 

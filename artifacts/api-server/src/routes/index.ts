@@ -669,10 +669,13 @@ router.use(piTelemetryRouter);
 // NERC CIP/NRC/CMMC/FedRAMP/IEC 62443 compliance mapping, OSCAL export,
 // webhook bridge, SIEM connector, retention tiers, dashboard analytics.
 import logAggRouter, { publicLogAggRouter } from "./log-agg.js";
-// Mount public (no-auth) endpoints first — only /api/log-agg/ingest
-router.use(publicLogAggRouter);
-// Protected log-agg router — requireAuth + requireAdmin applied globally inside
-router.use(logAggRouter);
+// Mount public (no-auth) endpoints first — POST /api/log-agg/ingest
+// Must be at /log-agg prefix so the global requireAuth inside logAggRouter
+// only fires for /log-agg/* requests and not for unrelated routes.
+router.use("/log-agg", publicLogAggRouter);
+// Protected log-agg router — requireAuth + requireAdmin applied globally inside.
+// Path-prefixed so the global auth guard doesn't block unrelated routes.
+router.use("/log-agg", logAggRouter);
 
 // ── Pi Node Status — operator-visible hardware tier / codebook / patch panel ──
 // Reads /tmp/gp-hw-profile.json, .nucleus/codebook-profile.json, and

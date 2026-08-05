@@ -396,7 +396,14 @@ const FIELD_WRITE_PATHS = new Set([
   "/api-server/api/nucleus/field/register-node",
   "/api-server/api/nucleus/field/heartbeat",
   "/api-server/api/nucleus/field/receipt",
+  // Legacy alias: field devices configured before path was standardised
+  "/api/neurpac/field/heartbeat",
+  "/api-server/api/neurpac/field/heartbeat",
 ]);
+
+// Pi node status/fleet — non-secret operational metadata; operators and the
+// Guardian QS dashboard poll these without a signed-in session.
+const PI_NODE_PUBLIC_READS_RE = /^\/(api|api-server\/api)\/pi-node\/(status|fleet)(\/|$)?(\?.*)?$/;
 
 // Pi Fleet + Desktop Agent write paths — FAM-PCT / FAM-PMN / FAM-NDP / FAM-DFI / FAM-DCSA
 // nodes authenticate with KOJIE_API_KEY Bearer token (no browser session available).
@@ -436,6 +443,11 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "GET" && CRM_PUBLIC_READ_PREFIX_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
+  // Pi node status/fleet — non-secret operational metadata polled by operators
+  // and the Guardian QS dashboard without a signed-in session.
+  if (req.method === "GET" && PI_NODE_PUBLIC_READS_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
   // Kojie Pi m2m paths — x-api-key gated; Pi nodes carry no Clerk session.
   if (KOJIE_M2M_PATHS_RE.test(req.originalUrl.split("?")[0])) {
     return next();
@@ -457,6 +469,9 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // CRM public-read routes skip both Clerk passes — they are fully anonymous.
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "GET" && CRM_PUBLIC_READ_PREFIX_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (req.method === "GET" && PI_NODE_PUBLIC_READS_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   if (KOJIE_M2M_PATHS_RE.test(req.originalUrl.split("?")[0])) {

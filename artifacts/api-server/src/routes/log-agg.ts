@@ -155,7 +155,7 @@ async function isNodeInMaintenance(nodeId: string): Promise<boolean> {
 // DELETE /api/log-agg/maintenance/:nodeId  — close a window early
 // ─────────────────────────────────────────────────────────────────────────────
 
-router.get("/api/log-agg/maintenance", async (req: Request, res: Response) => {
+router.get("/maintenance", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { rows } = await pool.query(
@@ -169,7 +169,7 @@ router.get("/api/log-agg/maintenance", async (req: Request, res: Response) => {
   }
 });
 
-router.post("/api/log-agg/maintenance/:nodeId",
+router.post("/maintenance/:nodeId",
   requireAuth as (req: Request, res: Response, next: NextFunction) => void,
   requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
   async (req: Request, res: Response) => {
@@ -205,7 +205,7 @@ router.post("/api/log-agg/maintenance/:nodeId",
   }
 });
 
-router.delete("/api/log-agg/maintenance/:nodeId",
+router.delete("/maintenance/:nodeId",
   requireAuth as (req: Request, res: Response, next: NextFunction) => void,
   requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
   async (req: Request, res: Response) => {
@@ -362,7 +362,7 @@ function requireIngestKey(req: Request, res: Response): boolean {
   return true;
 }
 
-publicLogAggRouter.post("/api/log-agg/ingest", async (req: Request, res: Response) => {
+publicLogAggRouter.post("/ingest", async (req: Request, res: Response) => {
   if (!requireIngestKey(req, res)) return;
   try {
     await ensureTables();
@@ -535,7 +535,7 @@ publicLogAggRouter.post("/api/log-agg/ingest", async (req: Request, res: Respons
 // GET /api/log-agg/search
 // ?from=ISO&to=ISO&nodeId=&eventType=&severity=&effect=&q=&limit=100&offset=0
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/api/log-agg/search", async (req: Request, res: Response) => {
+router.get("/search", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { from, to, nodeId, eventType, severity, effect, q, limit = "100", offset = "0" } = req.query as Record<string, string>;
@@ -593,7 +593,7 @@ router.get("/api/log-agg/search", async (req: Request, res: Response) => {
 // { question: string, from?: ISO, to?: ISO, nodeId?: string, maxEvents?: number }
 // Natural language Q&A over the log corpus
 // ─────────────────────────────────────────────────────────────────────────────
-router.post("/api/log-agg/query", async (req: Request, res: Response) => {
+router.post("/query", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { question, from, to, nodeId, maxEvents = 200, mode = "qa" } = req.body as {
@@ -649,7 +649,7 @@ router.post("/api/log-agg/query", async (req: Request, res: Response) => {
 // ?nodeId=&from=&to=&zThreshold=2.5
 // Z-score anomaly detection against per-node baselines
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/api/log-agg/anomalies", async (req: Request, res: Response) => {
+router.get("/anomalies", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { nodeId, from, to, zThreshold = "2.5" } = req.query as Record<string, string>;
@@ -717,7 +717,7 @@ router.get("/api/log-agg/anomalies", async (req: Request, res: Response) => {
 // Returns the causal neighborhood: preceding events on same node within a
 // time window that likely contributed to the anchor event
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/api/log-agg/causal/:eventId", async (req: Request, res: Response) => {
+router.get("/causal/:eventId", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { eventId } = req.params;
@@ -765,7 +765,7 @@ router.get("/api/log-agg/causal/:eventId", async (req: Request, res: Response) =
 // ?from=&to=&domain=nerc|nrc|cmmc|fedramp|ot
 // Maps log events to regulatory citations
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/api/log-agg/compliance", async (req: Request, res: Response) => {
+router.get("/compliance", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { from, to, domain, nodeId } = req.query as Record<string, string>;
@@ -845,7 +845,7 @@ router.get("/api/log-agg/compliance", async (req: Request, res: Response) => {
 // GET /api/log-agg/stats
 // Real-time aggregation analytics and retention posture
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/api/log-agg/stats", async (req: Request, res: Response) => {
+router.get("/stats", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { from, to } = req.query as Record<string, string>;
@@ -903,7 +903,7 @@ router.get("/api/log-agg/stats", async (req: Request, res: Response) => {
 // GET  /api/log-agg/alerts  — list configured alert rules
 // POST /api/log-agg/alerts  — create a new alert rule
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/api/log-agg/alerts", async (req: Request, res: Response) => {
+router.get("/alerts", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { rows } = await pool.query(`SELECT * FROM log_agg_alerts ORDER BY created_at DESC`);
@@ -913,7 +913,7 @@ router.get("/api/log-agg/alerts", async (req: Request, res: Response) => {
   }
 });
 
-router.post("/api/log-agg/alerts", async (req: Request, res: Response) => {
+router.post("/alerts", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { name, eventType, severity, effect, nodeId, threshold = 1, windowMin = 5, action = "log", webhookUrl } = req.body as {
@@ -939,7 +939,7 @@ router.post("/api/log-agg/alerts", async (req: Request, res: Response) => {
 // POST /api/log-agg/alerts/webhook-test
 // Tests a webhook URL with a sample LGWH-CR payload
 // ─────────────────────────────────────────────────────────────────────────────
-router.post("/api/log-agg/alerts/webhook-test", async (req: Request, res: Response) => {
+router.post("/alerts/webhook-test", async (req: Request, res: Response) => {
   try {
     const { webhookUrl } = req.body as { webhookUrl: string };
     if (!webhookUrl?.startsWith("https://")) {
@@ -997,7 +997,7 @@ router.post("/api/log-agg/alerts/webhook-test", async (req: Request, res: Respon
 // ?from=&to=&nodeId=&format=oscal|splunk|elastic
 // Exports log events as OSCAL AU evidence or SIEM-compatible JSON
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/api/log-agg/export/oscal", async (req: Request, res: Response) => {
+router.get("/export/oscal", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { from, to, nodeId, format = "oscal" } = req.query as Record<string, string>;
@@ -1085,7 +1085,7 @@ router.get("/api/log-agg/export/oscal", async (req: Request, res: Response) => {
 // { from: ISO, to: ISO, nodeId?: string, speedFactor?: number }
 // Returns ordered events for incident reconstruction
 // ─────────────────────────────────────────────────────────────────────────────
-router.post("/api/log-agg/replay", async (req: Request, res: Response) => {
+router.post("/replay", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { from, to, nodeId, speedFactor = 1 } = req.body as { from: string; to: string; nodeId?: string; speedFactor?: number };
@@ -1119,7 +1119,7 @@ router.post("/api/log-agg/replay", async (req: Request, res: Response) => {
 // reported a NKSCV-CR receipt.  Used by the Fleet Deploy tab to surface the
 // INLINE badge on PCM-SIGNAL-Pi nodes.
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/api/log-agg/fleet-inline", async (req: Request, res: Response) => {
+router.get("/fleet-inline", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { rows } = await pool.query<{
