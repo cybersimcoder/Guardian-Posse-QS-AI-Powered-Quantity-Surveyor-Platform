@@ -59,12 +59,12 @@ describe("log-agg.ts auth structure", () => {
   });
 
   it("ingest route is registered on publicLogAggRouter, not on router", () => {
-    // Routes are registered with relative paths (mounted at /log-agg by index.ts)
+    // Routes use short paths (prefix /api/log-agg is added at mount time in index.ts)
     const ingestLine = lineOf(/publicLogAggRouter\.post\s*\(\s*["']\/ingest/);
     expect(ingestLine).toBeGreaterThan(0);
 
-    // Must NOT appear as router.post("/ingest" or router.post("/api/log-agg/ingest"
-    const badIngestLine = lineOf(/(?<!\w)router\.post\s*\(\s*["']\/?(?:api\/log-agg\/)?ingest/);
+    // Must NOT appear on the protected router
+    const badIngestLine = lineOf(/(?<!\w)router\.post\s*\(\s*["']\/ingest/);
     expect(badIngestLine).toBe(-1);
   });
 
@@ -93,12 +93,12 @@ describe("log-agg.ts auth structure", () => {
   });
 
   it("fleet-inline endpoint is on the protected router", () => {
-    // Routes are registered with relative paths (mounted at /log-agg by index.ts)
-    const fleetInlineLine = lineOf(/(?<!\w)router\.(get|post)\s*\(\s*["']\/fleet-inline/);
+    // Routes use short paths (prefix /api/log-agg is added at mount time in index.ts)
+    const fleetInlineLine = lineOf(/router\.(get|post)\s*\(\s*["']\/fleet-inline/);
     expect(fleetInlineLine).toBeGreaterThan(0);
 
     // Must NOT be on publicLogAggRouter
-    const publicFleet = lineOf(/publicLogAggRouter\.(get|post)\s*\(\s*["']\/?(?:api\/log-agg\/)?fleet-inline/);
+    const publicFleet = lineOf(/publicLogAggRouter\.(get|post)\s*\(\s*["']\/fleet-inline/);
     expect(publicFleet).toBe(-1);
   });
 

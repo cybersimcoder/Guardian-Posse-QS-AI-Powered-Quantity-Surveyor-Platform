@@ -189,8 +189,8 @@ router.get("/kojie/pi/script/signed-url", requireAuth, (req: Request, res: Respo
     return;
   }
   const { token, expiresAt } = tokenResult;
-  const proto = req.headers["x-forwarded-proto"] ?? req.protocol ?? "https";
-  const host  = req.headers["x-forwarded-host"]  ?? req.headers.host ?? "localhost";
+  const proto = req.headers["x-forwarded-proto"] ?? "https";
+  const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
   const scriptUrl = `${proto}://${host}/api/kojie/pi/script?target=${target}&token=${encodeURIComponent(token)}`;
   res.json({ ok: true, token, scriptUrl, expiresAt });
 });
@@ -207,22 +207,21 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Respons
       return;
     }
   } else {
-    const email = verifiedKojieEmail(req, res);
+  const email = verifiedKojieEmail(req, res);
     if (!email) return;
   }
   let target = String(req.query.target ?? "pi1").toLowerCase();
   const allowed = [
-    "pi1", "pi2",
-    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor", "sfp-guardian",
-    "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
+    "pi2",
+    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor",
+    "sfp-guardian", "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
     "medical-device", "medical-device-sentinel", "biosensor-gateway",
     "drone-c2", "drone-c2-station", "linac-safety-monitor",
     "mcp-doc-server", "mcp-relay-bridge",
     "water-scada-sentinel", "chemical-safety-monitor",
     "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
-    // SovereignPi nodes — GP-#1847–#1853
     "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
-    "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
+    "pcm-signal-pi", "postquantum-pi", "cmmc-pi", "pi1",
   ];
   if (!allowed.includes(target)) {
     res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
@@ -395,6 +394,19 @@ console.log(\`  Readings : Radiation (30s) + Contamination Survey (60s)\`);
 console.log(\`  Offline  : NDPOF queue at \${QUEUE_FILE}\`);
 console.log("════════════════════════════════════════════════════════");
 
+// Announce to demo-live hub so dashboard auto-starts on boot
+async function announce() {
+  try {
+    await fetch(\`\${GP_BASE}/api-server/api/demo-live/pi-announce\`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nodeId: NODE_ID, nodeLabel: \`Nuclear-DnD-\${NODE_ID}\`, domain: "nuclear-dnd" }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch { /* hub unreachable — silently skip, will retry */ }
+}
+announce();                              // announce immediately on boot
+setInterval(announce, 30_000);          // re-announce every 30 s so hub stays current
 sendRadiationReading();
 setInterval(sendRadiationReading, HEARTBEAT_MS);
 setInterval(sendContaminationSurvey, SURVEY_MS);
@@ -596,6 +608,19 @@ console.log(\`  Hub      : \${GP_BASE}\`);
 console.log(\`  Active   : DFICA + DFIOT + DFITM + DFIEE + DFICM\`);
 console.log("════════════════════════════════════════════════════════");
 
+// Announce to demo-live hub so dashboard auto-starts on boot
+async function announce() {
+  try {
+    await fetch(\`\${GP_BASE}/api-server/api/demo-live/pi-announce\`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nodeId: NODE_ID, nodeLabel: \`DOE-Facility-\${NODE_ID}\`, domain: "doe-facility" }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch { /* hub unreachable — silently skip, will retry */ }
+}
+announce();                              // announce immediately on boot
+setInterval(announce, 30_000);          // re-announce every 30 s so hub stays current
 sendEnvReading();
 sendEmissionReading();
 scanOtNetwork();
@@ -763,6 +788,19 @@ console.log(\`  Monitors  : Modbus(502) DNP3(20000) IEC61850(102)\`);
 console.log(\`  Standard  : NERC CIP-007 + DOE Order 205.1C\`);
 console.log("════════════════════════════════════════════════════════");
 
+// Announce to demo-live hub so dashboard auto-starts on boot
+async function announce() {
+  try {
+    await fetch(\`\${GP_BASE}/api-server/api/demo-live/pi-announce\`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nodeId: NODE_ID, nodeLabel: \`OT-Sensor-\${NODE_ID}\`, domain: "ot-sensor" }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch { /* hub unreachable — silently skip, will retry */ }
+}
+announce();                              // announce immediately on boot
+setInterval(announce, 30_000);          // re-announce every 30 s so hub stays current
 runOtScan();
 setInterval(runOtScan, SCAN_MS);
 AGENT
@@ -952,6 +990,19 @@ console.log(\`  Poll     : every 15s (safety-critical interval)\`);
 console.log(\`  Regs     : 10 CFR 50.65 + GDC-44 + ANSI/ANS-8.1\`);
 console.log("════════════════════════════════════════════════════════");
 
+// Announce to demo-live hub so dashboard auto-starts on boot
+async function announce() {
+  try {
+    await fetch(\`\${GP_BASE}/api-server/api/demo-live/pi-announce\`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nodeId: NODE_ID, nodeLabel: \`SFP-Guardian-\${NODE_ID}\`, domain: "sfp-guardian" }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch { /* hub unreachable — silently skip, will retry */ }
+}
+announce();                              // announce immediately on boot
+setInterval(announce, 30_000);          // re-announce every 30 s so hub stays current
 pollSfp();
 setInterval(pollSfp, POLL_MS);
 AGENT
@@ -1112,6 +1163,19 @@ console.log(\`  Guardian Posse™ ARCS Node Certifier — FAM-ARC\`);
 console.log(\`  Node : \${NODE_ID}\`);
 console.log(\`  Certs: every 6 hours · CMMC L2 · NIST SP 800-171\`);
 console.log("════════════════════════════════════════════════════════");
+// Announce to demo-live hub so dashboard auto-starts on boot
+async function announce() {
+  try {
+    await fetch(\`\${GP_BASE}/api-server/api/demo-live/pi-announce\`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nodeId: NODE_ID, nodeLabel: \`ARCS-Certifier-\${NODE_ID}\`, domain: "arcs-certifier" }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch { /* hub unreachable — silently skip, will retry */ }
+}
+announce();                              // announce immediately on boot
+setInterval(announce, 30_000);          // re-announce every 30 s so hub stays current
 runCertification();
 setInterval(runCertification, CERT_INTERVAL);
 AGENT
@@ -1233,6 +1297,19 @@ console.log(\`  Guardian Posse™ Pi Mesh Integrity Monitor\`);
 console.log(\`  Node : \${NODE_ID} | Poll: 60s\`);
 console.log(\`  Alerts: offline(3 missed) · backlog(>500) · intruder\`);
 console.log("════════════════════════════════════════════════════════");
+// Announce to demo-live hub so dashboard auto-starts on boot
+async function announce() {
+  try {
+    await fetch(\`\${GP_BASE}/api-server/api/demo-live/pi-announce\`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nodeId: NODE_ID, nodeLabel: \`ARCS-MeshMon-\${NODE_ID}\`, domain: "arcs-mesh-monitor" }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch { /* hub unreachable — silently skip, will retry */ }
+}
+announce();                              // announce immediately on boot
+setInterval(announce, 30_000);          // re-announce every 30 s so hub stays current
 runMonitor();
 setInterval(runMonitor, POLL_MS);
 AGENT
@@ -1483,6 +1560,19 @@ console.log(\`  Node : \${NODE_ID} | Cycle: 30s\`);
 console.log(\`  CGMCA-CR: closed-loop command attestation\`);
 console.log(\`  Privacy: dose buckets only · no raw PHI stored\`);
 console.log("════════════════════════════════════════════════════════");
+// Announce to demo-live hub so dashboard auto-starts on boot
+async function announce() {
+  try {
+    await fetch(\`\${GP_BASE}/api-server/api/demo-live/pi-announce\`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nodeId: NODE_ID, nodeLabel: \`Biosensor-Gateway-\${NODE_ID}\`, domain: "biosensor-gateway" }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch { /* hub unreachable — silently skip, will retry */ }
+}
+announce();                              // announce immediately on boot
+setInterval(announce, 30_000);          // re-announce every 30 s so hub stays current
 runBiosensorCycle();
 setInterval(runBiosensorCycle, SCAN_MS);
 AGENT
@@ -3909,7 +3999,20 @@ async function rotateKey() {
   fs.writeFileSync(\`\${KEYS_DIR}/session.seed\`, newSeed, { mode:0o600 });
   console.log(\`[PQPI] Key rotation #\${rotations} complete\`);
 }
+// Announce to demo-live hub so dashboard auto-starts on boot
+async function announce() {
+  try {
+    await fetch(\`\${GP_BASE}/api-server/api/demo-live/pi-announce\`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nodeId: NODE_ID, nodeLabel: \`PostQuantum-Pi-\${NODE_ID}\`, domain: "postquantum-pi" }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch { /* hub unreachable — silently skip, will retry */ }
+}
 console.log(\`[PQPI] PostQuantum-Pi · \${NODE_ID} · Hub: \${GP_BASE}\`);
+announce();                              // announce immediately on boot
+setInterval(announce, 30_000);          // re-announce every 30 s so hub stays current
 pqHeartbeat(); setInterval(pqHeartbeat, 60_000);
 setInterval(rotateKey, 3_600_000); // rotate every 1h
 AGENT
@@ -4023,7 +4126,20 @@ async function cmmcAssessment() {
   await post("/api/pi-telemetry/heartbeat", { nodeId:NODE_ID, type:"CCPI-CR", receipt });
   console.log(\`[CCPI] \${ts} score:\${score}% (\${passing}/\${total}) crta:\${crtaHash.slice(0,12)}…\`);
 }
+// Announce to demo-live hub so dashboard auto-starts on boot
+async function announce() {
+  try {
+    await fetch(\`\${GP_BASE}/api-server/api/demo-live/pi-announce\`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nodeId: NODE_ID, nodeLabel: \`CMMC-Pi-\${NODE_ID}\`, domain: "cmmc-pi" }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch { /* hub unreachable — silently skip, will retry */ }
+}
 console.log(\`[CCPI] CMMC-Pi · \${NODE_ID} · Hub: \${GP_BASE}\`);
+announce();                              // announce immediately on boot
+setInterval(announce, 30_000);          // re-announce every 30 s so hub stays current
 cmmcAssessment(); setInterval(cmmcAssessment, 300_000); // every 5 min
 AGENT
 NODE_BIN="\$(command -v node)"
@@ -4090,7 +4206,7 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 
   // ── PI1 = Full Hub Installer (Ollama + PostgreSQL + SpiderClaw + Nucleus + nginx) ──
   if (target === "pi1") {
-    const kojieKey = process.env.KOJIE_API_KEY ?? "";
+  const kojieKey   = process.env.KOJIE_API_KEY   ?? "";
     const pi1Script = `#!/usr/bin/env bash
 # ================================================================
 #  Guardian Posse(tm)  Pi1 -- Full Sovereign Hub Installer  v2
@@ -5105,7 +5221,6 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
 </div>`;
 
   try {
-    // Try Resend first
     if (process.env.RESEND_API_KEY) {
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -5113,22 +5228,11 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
         },
-        body: JSON.stringify({
-          from: "onboarding@resend.dev",
-          to: [email],
-          subject,
-          html,
-        }),
+        body: JSON.stringify({ from: "kojie@guardianposse.com", to: [email], subject, html }),
         signal: AbortSignal.timeout(10_000),
       });
       const data = await r.json().catch(() => ({}));
-      res.json({
-        ok: r.ok,
-        channel: "resend",
-        httpStatus: r.status,
-        data,
-        ts,
-      });
+      res.json({ ok: r.ok, channel: "resend", httpStatus: r.status, data, ts });
       return;
     }
 
@@ -5199,40 +5303,66 @@ function verifiedKojieEmail(req: Request, res: Response): string | null {
 
 
 // ── GET /api/kojie/fleet-status ──────────────────────────────────────────────
-// Returns wup_node_states so Fleet Deploy tab can show ack status.
+// Returns wup_node_states so Fleet Deploy tab can show ack/deploy status.
 // JWT required — identity verified server-side; spoofable email params ignored.
 router.get("/kojie/fleet-status", requireAuth, async (_req: Request, res: Response) => {
   if (!verifiedKojieEmail(_req, res)) return;
   try {
-    const { rows } = await pool.query(`
-      SELECT
-        node_id, wl_id, current_version, target_version,
-        last_release_id, ack_status, last_check_at, last_ack_at
-      FROM wup_node_states
-      ORDER BY last_check_at DESC NULLS LAST
-      LIMIT 200
-    `);
-    return res.json({ ok: true, count: rows.length, nodes: rows, ts: new Date().toISOString() });
+    const { rows } = await pool.query(
+      `SELECT node_id, wl_id, current_version, target_version, ack_status,
+              last_ack_at, last_check_at, ip_addr
+       FROM wup_node_states ORDER BY last_check_at DESC`
+    );
+    res.json({ ok: true, nodes: rows });
   } catch {
-    return res.json({ ok: true, count: 0, nodes: [], ts: new Date().toISOString() });
+    res.json({ ok: true, nodes: [] });
   }
 });
 
+// ── GET /api/kojie/fleet-inline ──────────────────────────────────────────────
+// Returns NKSCV-CR inline-mode status for all Pi nodes (Fleet Deploy INLINE badge).
+// Reads from log_agg_node_inline — the authoritative table that the NKSCV-CR
+// ingest fast-path in /api/log-agg/ingest writes to (same as /api/log-agg/fleet-inline).
+// Gated by Kojie identity — NOT admin-only.
+router.get("/kojie/fleet-inline", requireAuth, async (_req: Request, res: Response) => {
+  if (!verifiedKojieEmail(_req, res)) return;
+  try {
+    type InlineRow = {
+      node_id:         string;
+      inline_mode:     boolean;
+      lan_iface:       string | null;
+      wan_iface:       string | null;
+      nfqueue_num:     number | null;
+      nkscv_hash:      string | null;
+      last_receipt_at: string;
+    };
+    const { rows } = await pool.query<InlineRow>(
+      `SELECT node_id, inline_mode, lan_iface, wan_iface, nfqueue_num, nkscv_hash, last_receipt_at
+       FROM log_agg_node_inline ORDER BY last_receipt_at DESC`
+    );
+    const ts = new Date().toISOString();
+    res.json({
+      ok:          true,
+      nodes:       rows,
+      inlineCount: rows.filter((r: InlineRow) => r.inline_mode).length,
+      receipt:     { type: "NKSCV-CR", gp: "GP-NP-61", ts },
+    });
+  } catch {
+    res.json({ ok: true, nodes: [], inlineCount: 0 });
+  }
+});
 
 // ── GET /api/kojie/deploy-assignments ─────────────────────────────────────────
-// Returns all saved placement assignments so Fleet Deploy tab can pre-populate.
-// JWT required — Kojie identity verified server-side.
-router.get("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
-  if (!verifiedKojieEmail(req, res)) return;
+// Returns persisted Pi placement assignments for Fleet Deploy tab load.
+// JWT required — identity verified server-side.
+router.get("/kojie/deploy-assignments", requireAuth, async (_req: Request, res: Response) => {
+  if (!verifiedKojieEmail(_req, res)) return;
   try {
-    const { rows } = await pool.query(`
-      SELECT node_id, domain, tier, placement_json, updated_at
-      FROM pi_deployment_assignments
-      ORDER BY updated_at DESC NULLS LAST
-      LIMIT 200
-    `);
     type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
-    const assignments = (rows as AssignRow[]).map(r => ({
+    const { rows } = await pool.query<AssignRow>(
+      `SELECT node_id, domain, tier, placement_json, updated_at FROM pi_deployment_assignments ORDER BY updated_at DESC`
+    );
+    const assignments = (rows as AssignRow[]).map((r: AssignRow) => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
       placement: r.placement_json ?? {}, updatedAt: r.updated_at,
     }));
@@ -5297,12 +5427,9 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
   // Find the most recently published WUP release — fail hard if none exists.
   let release: { id: string; version: string; bundle_hash: string };
   try {
-    const { rows } = await pool.query(`
-      SELECT id, version, bundle_hash
-      FROM wup_releases
-      ORDER BY published_at DESC NULLS LAST
-      LIMIT 1
-    `);
+    const { rows } = await pool.query(
+      `SELECT id, version, bundle_hash FROM wup_releases ORDER BY created_at DESC LIMIT 1`
+    );
     if (!rows.length) {
       res.status(503).json({
         ok: false,
@@ -5370,17 +5497,15 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   if (!verifiedKojieEmail(req, res)) return;
   const { batchId } = req.params;
   try {
-    const { rows } = await pool.query(`
-      SELECT
-        b.node_id, b.domain, b.tier, b.release_id, b.status,
-        w.ack_status
-      FROM pi_bulk_deploy_nodes b
-      LEFT JOIN wup_node_states w ON w.node_id = b.node_id
-      WHERE b.batch_id = $1
-      ORDER BY b.node_id
-    `, [batchId]);
     type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
-    const batchNodes = (rows as BatchRow[]).map(r => ({
+    const { rows } = await pool.query<BatchRow>(
+      `SELECT n.node_id, n.domain, n.tier, n.release_id, n.status, w.ack_status
+       FROM pi_bulk_deploy_nodes n
+       LEFT JOIN wup_node_states w ON w.node_id = n.node_id
+       WHERE n.batch_id = $1`,
+      [batchId]
+    );
+    const batchNodes = (rows as BatchRow[]).map((r: BatchRow) => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
       releaseId: r.release_id, status: r.status, ackStatus: r.ack_status,
     }));
@@ -5441,18 +5566,10 @@ router.post("/kojie/pentest/checkin", async (req: Request, res: Response) => {
 // ── GET /api/kojie/pentest/nodes — Clerk-protected list of registered pentest nodes ──
 router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query(`
-      SELECT
-        node_id, hostname, platform, arch,
-        ip_address, agent_version, pentest_pi_mode,
-        first_seen, last_seen, last_checkin,
-        engagement_id, tier, c2_port,
-        tools_installed, msf_installed,
-        crta_hash, arcs_score
-      FROM pentest_nodes
-      ORDER BY last_seen DESC NULLS LAST
-      LIMIT 50
-    `);
+    const { rows } = await pool.query(
+      `SELECT node_id, hostname, platform, last_seen, tools_installed, crta_hash
+       FROM pentest_nodes ORDER BY last_seen DESC LIMIT 100`
+    );
     res.json({ ok: true, nodes: rows });
   } catch {
     res.json({ ok: true, nodes: [] });
@@ -5511,9 +5628,7 @@ router.get("/kojie/pi/recertify/history", requireAuth, async (req: Request, res:
     `);
     const { rows } = await pool.query(
       `SELECT id, node_id, tag, score, passed, receipt, created_at
-       FROM pi_recert_receipts
-       ORDER BY created_at DESC
-       LIMIT $1`,
+       FROM pi_recert_receipts ORDER BY created_at DESC LIMIT $1`,
       [limit]
     );
     // Normalize to the shape the Kojie Hub UI expects:
@@ -5550,7 +5665,7 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
     return;
   }
 
-  // ── 1. Enrollment check ────────────────────────────────────────────────────
+  // ── 1. Enrollment check — union of WUP states + deployment assignments ────────
   let enrolled = false;
   try {
     const { rows } = await pool.query(
@@ -5561,7 +5676,7 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
       [nodeId]
     );
     enrolled = rows.length > 0;
-  } catch { /* table may not exist yet */ }
+  } catch { /* tables may not exist yet */ }
 
   if (!enrolled) {
     res.status(404).json({ ok: false, error: "Node not enrolled in fleet tables" });
@@ -5582,16 +5697,19 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
     }
   }
 
+  // Use real FAM-ARC endpoints (arc.ts): score=ARCRP-CR, chain-declaration=ARCSD-CR,
+  // evidence-harvest=ARCEC-CR.  All three are GET endpoints.
   const [hubConf, hubPolicy, hubScan] = await Promise.all([
-    runPhase("node-cert"),
-    runPhase("evidence-harvest"),
     runPhase("score"),
+    runPhase("chain-declaration"),
+    runPhase("evidence-harvest"),
   ]);
 
   // ── 3. Node-specific evidence ──────────────────────────────────────────────
-  // ARCPI — cert file must exist for this node
-  const certDir = process.env.GP_ARC_CERT_DIR ?? "/var/lib/gp-arc";
-  const certPath = path.join(certDir, `arcsd-cr-${nodeId}.json`);
+  // ARCPI — cert file must exist for this node.
+  // Use GP_ARC_CERT_DIR (matches where ARCS bash scripts write receipts).
+  const arcCertDir = process.env.GP_ARC_CERT_DIR ?? "/var/lib/gp-arc";
+  const certPath = path.join(arcCertDir, `arcsd-cr-${nodeId}.json`);
   const certExists = fs.existsSync(certPath);
   let arcpiScore = 0;
   if (certExists) {
@@ -5602,27 +5720,35 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
   }
   const arcpi = { phase: "ARCPI", scope: "node" as const, ok: certExists, score: certExists ? arcpiScore : 0, result: certExists ? "cert-present" : "cert-missing" };
 
-  // ARCEC — recent telemetry heartbeat for this node (within 24 h)
+  // ARCEC — recent telemetry heartbeat for this node (within 24 h).
+  // A row existing but having a stale timestamp (>24 h) is NOT sufficient —
+  // stale telemetry means the node may be offline and must NOT pass ARCEC.
+  // Primary: pi_telemetry_nodes (columns: node_id, last_seen)
+  // Fallback: wup_node_states (uses last_check_at, not last_seen)
   let arcecOk = false;
   let arcecScore = 0;
   try {
-    const { rows } = await pool.query(
-      `SELECT node_id, last_seen, ip_address, agent_version, arcs_score
-       FROM pi_telemetry_nodes WHERE node_id = $1 LIMIT 1`,
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
       [nodeId]
     );
-    if (rows.length > 0) { arcecOk = true; arcecScore = Number((rows[0] as Record<string, unknown>).arcs_score ?? 85); }
+    if (rows.length > 0) { arcecOk = true; arcecScore = 85; }
   } catch {
-    // Fallback to wup_node_states
+    // Fallback to wup_node_states when pi_telemetry_nodes is unavailable.
+    // wup_node_states uses last_check_at instead of last_seen.
     try {
-      const { rows } = await pool.query(
-        `SELECT node_id, last_check_at FROM wup_node_states WHERE node_id = $1 LIMIT 1`,
+      const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+        `SELECT node_id, last_check_at AS last_seen FROM wup_node_states
+         WHERE node_id = $1 AND last_check_at > NOW() - INTERVAL '24 hours'
+         LIMIT 1`,
         [nodeId]
       );
       if (rows.length > 0) { arcecOk = true; arcecScore = 75; }
     } catch { /* no telemetry */ }
   }
-  const arcec = { phase: "ARCEC", scope: "node" as const, ok: arcecOk, score: arcecScore, result: arcecOk ? "telemetry-present" : "no-telemetry" };
+  const arcec = { phase: "ARCEC", scope: "node" as const, ok: arcecOk, score: arcecScore, result: arcecOk ? "telemetry-fresh" : "no-recent-telemetry" };
 
   const phases = [hubConf, hubPolicy, hubScan, arcpi, arcec];
   const nodeEvidenceOk = arcpi.ok && arcec.ok;
@@ -5672,32 +5798,6 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
       error: `Receipt storage failed — phases complete but DB write failed: ${err instanceof Error ? err.message : String(err)}`,
       receipt,
     });
-  }
-});
-
-// ── GET /api/kojie/fleet-inline — per-node NKSCV-CR inline mode status ────────
-// Reads the log_agg_node_inline table written by the Log Aggregation Suite
-// (FAM-LAG) when nodes register their inline-mode posture.  Used by the
-// Fleet Deploy tab to show the INLINE badge on participating nodes.
-// Returns { ok: true, nodes: [{ node_id, inline_mode }] }.
-// Gracefully returns an empty array if the table does not yet exist.
-router.get("/kojie/fleet-inline", requireAuth, async (req: Request, res: Response) => {
-  if (!verifiedKojieEmail(req, res)) return;
-  try {
-    const { rows } = await pool.query<{ node_id: string; inline_mode: boolean }>(
-      `SELECT node_id, inline_mode
-       FROM log_agg_node_inline
-       ORDER BY last_receipt_at DESC NULLS LAST`
-    );
-    res.json({ ok: true, nodes: rows });
-  } catch (err) {
-    // Table may not exist on fresh installs — return empty rather than 500
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes("does not exist")) {
-      res.json({ ok: true, nodes: [] });
-    } else {
-      res.status(500).json({ ok: false, error: msg, nodes: [] });
-    }
   }
 });
 
