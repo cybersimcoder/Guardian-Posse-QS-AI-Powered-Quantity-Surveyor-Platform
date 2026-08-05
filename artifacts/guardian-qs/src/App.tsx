@@ -174,6 +174,7 @@ import RxChain from "@/pages/RxChain";
 import MedicalBreakthroughs from "@/pages/MedicalBreakthroughs";
 import KojieHub from "@/pages/KojieHub";
 import LogAggPage from "@/pages/LogAggPage";
+import DemoLivePage from "@/pages/DemoLivePage";
 import CrmPatentChain from "@/pages/CrmPatentChain";
 import DroneCommandHub from "@/pages/DroneCommandHub";
 import SdkConsole from "@/pages/SdkConsole";
@@ -622,6 +623,7 @@ function GatedRouter() {
             <Route path="/medical-breakthroughs" component={MedicalBreakthroughs} />
             <Route path="/kojie" component={KojieHub} />
             <Route path="/log-agg" component={LogAggPage} />
+            <Route path="/demo-live" component={DemoLivePage} />
             <Route path="/mint-networking" component={MintNetworking} />
             <Route path="/home-network-sovereignty" component={HomeNetworkSovereignty} />
             <Route path="/verigate-sovereign-bridge" component={VeriGateSovereignBridge} />

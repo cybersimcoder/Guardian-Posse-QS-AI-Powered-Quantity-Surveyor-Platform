@@ -215,6 +215,7 @@ const SPIDERCLAW_MENU: DropdownMenuDef = {
         { name: "Offline Ops",            path: "/spiderclaw-offline-ops",       icon: EyeOff },
         { name: "Pi Telemetry Mesh",      path: "/pi-telemetry",                 icon: Signal },
         { name: "Pi ROI Calculator",      path: "/pi-roi-calculator",            icon: Activity },
+        { name: "Live Demo Dashboard",    path: "/demo-live",                    icon: Activity },
       ],
     },
   ],

@@ -332,6 +332,13 @@ router.use(kojieGateRouter);
 import unsubscribeRouter from "./unsubscribe";
 router.use(unsubscribeRouter);
 
+// ── Demo Live Telemetry — public SSE booth dashboard (no auth required) ───────
+// Must stay BEFORE protectedRouter — protectedRouter.use(requireAuth) has no
+// path guard and rejects all unauthenticated requests before they reach routes
+// mounted after it.  Demo endpoints are intentionally public for booth use.
+import demoLiveRouter from "./demo-live.js";
+router.use(demoLiveRouter);
+
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);
