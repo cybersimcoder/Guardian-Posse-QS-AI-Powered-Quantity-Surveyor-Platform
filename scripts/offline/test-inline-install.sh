@@ -309,6 +309,19 @@ PF
         fi
       fi
 
+      # 5. Warn if iptables-persistent / netfilter-persistent is absent.
+      #    The sysctl.d conf already makes ip_forward survive reboots, but the
+      #    iptables FORWARD and NFQUEUE rules are volatile and will be lost on
+      #    reboot unless iptables-persistent (Debian/Ubuntu) is installed.
+      if ! command -v netfilter-persistent &>/dev/null; then
+        echo "  ⚠  WARNING: iptables-persistent (netfilter-persistent) is not installed." >&2
+        echo "     iptables FORWARD and NFQUEUE rules will be LOST on reboot." >&2
+        echo "     Install it to make inline routing rules survive reboots:" >&2
+        echo "       sudo apt-get install -y iptables-persistent" >&2
+        echo "     After installing, run:  sudo netfilter-persistent save" >&2
+        echo "     NOTE: ${SYSCTL_CONF} already persists ip_forward across reboots." >&2
+      fi
+
       INLINE_CONFIGURED=true
     fi
 
@@ -781,6 +794,69 @@ if [[ "$(uname -s)" == "Linux" ]]; then
   fi
 else
   pass "N3: nfqueue_kernel_supported check skipped on macOS (pfctl/divert path)"
+fi
+
+# ===========================================================================
+# I12: sysctl.d conf exists and contains net.ipv4.ip_forward = 1 (Linux only)
+# ===========================================================================
+printf '\n--- I12: sysctl.d persistence conf ---\n'
+
+if [[ "$(uname -s)" == "Linux" ]]; then
+  # The tee stub redirects /etc/sysctl.d/99-nucleus-inline.conf
+  # to $WORK_DIR/99-nucleus-inline.conf (see stub definition above).
+  SYSCTL_CONF_FILE="${WORK_DIR}/99-nucleus-inline.conf"
+  if [[ -f "$SYSCTL_CONF_FILE" ]]; then
+    assert_file_contains "$SYSCTL_CONF_FILE" "net.ipv4.ip_forward = 1" \
+      "I12: sysctl.d conf contains net.ipv4.ip_forward = 1"
+    pass "I12: sysctl.d conf file exists at /etc/sysctl.d/99-nucleus-inline.conf"
+  else
+    fail "I12: sysctl.d conf contains net.ipv4.ip_forward = 1 (file missing: $SYSCTL_CONF_FILE)"
+    fail "I12: sysctl.d conf file exists at /etc/sysctl.d/99-nucleus-inline.conf"
+  fi
+else
+  pass "I12: sysctl.d conf check skipped on macOS (pf path used instead)"
+  pass "I12: sysctl.d conf file check skipped on macOS"
+fi
+
+# ===========================================================================
+# I13: Warning fires when iptables-persistent / netfilter-persistent is absent
+# ===========================================================================
+printf '\n--- I13: iptables-persistent absence warning ---\n'
+
+if [[ "$(uname -s)" == "Linux" ]]; then
+  # Run configure_inline in a fresh sandbox with an environment that
+  # explicitly does NOT have netfilter-persistent in PATH (MOCK_BIN already
+  # omits it; confirm by checking the warning appears in OUT1 output).
+  D13="$WORK_DIR/d13"; mkdir -p "$D13"
+  make_env_files "$D13"
+
+  # Ensure netfilter-persistent is absent from this sub-environment
+  MOCK_BIN_NO_PERSISTENT="$WORK_DIR/mock-bin-no-persistent"
+  mkdir -p "$MOCK_BIN_NO_PERSISTENT"
+  # Copy all mocks except netfilter-persistent (which was never there)
+  for stub in sysctl iptables iptables-save sudo tee; do
+    [[ -f "$MOCK_BIN/$stub" ]] && cp "$MOCK_BIN/$stub" "$MOCK_BIN_NO_PERSISTENT/$stub"
+  done
+
+  OUT13="$(PATH="$MOCK_BIN_NO_PERSISTENT:$PATH" \
+    configure_inline "true" "eth0" "eth1" "42" "$D13" \
+      "node-warn-test" "encoder" "1.0.0" \
+      "deadbeef00000000000000000000000000000000000000000000000000001234" \
+      "7340" "7341" "false" "false" "3" "false" 2>&1)"
+
+  assert_contains "$OUT13" "iptables-persistent" \
+    "I13: warning mentions iptables-persistent when netfilter-persistent is absent"
+  assert_contains "$OUT13" "LOST on reboot" \
+    "I13: warning explains rules will be LOST on reboot"
+  assert_contains "$OUT13" "apt-get install" \
+    "I13: warning provides install command for iptables-persistent"
+  assert_contains "$OUT13" "99-nucleus-inline.conf" \
+    "I13: warning notes that sysctl.d conf (ip_forward) does persist across reboots"
+else
+  pass "I13: iptables-persistent warning check skipped on macOS (iptables not used)"
+  pass "I13: LOST on reboot warning check skipped on macOS"
+  pass "I13: apt-get install hint check skipped on macOS"
+  pass "I13: sysctl.d note check skipped on macOS"
 fi
 
 # ===========================================================================

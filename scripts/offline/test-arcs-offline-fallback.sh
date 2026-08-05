@@ -192,7 +192,7 @@ if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "
   echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
 else
   rm -f "\$GP_ARC_TMP"
-  echo "  ⚠  Hub offline — run ARCS manually after boot:"
+  echo "  ⚠  Hub unreachable — run ARCS manually after boot:"
   echo "     curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 fi
 SCRIPTEOF
@@ -217,7 +217,7 @@ check_domain() {
   assert_no_arcs_tmp "${domain}: no /tmp/arcs-*.sh residue after offline fallback"
 
   # T-C: offline warning was printed (confirms fallback path was taken)
-  assert_contains "$output" "Hub offline" "${domain}: offline fallback message printed"
+  assert_contains "$output" "Hub unreachable" "${domain}: offline fallback message printed"
 
   # T-D: systemd enable was called before the ARCS phase
   #      (On CI containers without systemctl in PATH the guard skips the block —
@@ -237,14 +237,14 @@ service_name_for_check=""   # populated per-domain below
 # Domain list — authoritative array + dynamic reconciliation
 #
 # DOMAINS below is the canonical list for this test.  On every run we also
-# scan kojie-hub.ts for all domain-Pi targets that contain the "Hub offline"
+# scan kojie-hub.ts for all domain-Pi targets that contain the "Hub unreachable"
 # ARCS fallback marker.  If the two lists diverge the reconciliation step
 # fails before any behaviour tests run, catching a newly added domain that
 # was not added to the array here, or a stale entry that was removed from
 # the source.
 #
 # To add a new domain Pi target:
-#   1. Add its installer block (with the "Hub offline" ARCS fallback) to
+#   1. Add its installer block (with the "Hub unreachable" ARCS fallback) to
 #      kojie-hub.ts in the domain-specific Pi scripts section.
 #   2. Add the domain slug to DOMAINS below.
 #   Both steps must land together or this test will fail.
@@ -257,7 +257,7 @@ DOMAINS=(
 )
 
 TS_SOURCE="artifacts/api-server/src/routes/kojie-hub.ts"
-HUB_OFFLINE_MARKER="Hub offline"
+HUB_OFFLINE_MARKER="Hub unreachable"
 
 SOURCE_DOMAINS=()
 if [ -f "$TS_SOURCE" ]; then
@@ -274,7 +274,7 @@ if [ -f "$TS_SOURCE" ]; then
       pending = s
       has_marker = 0
     }
-    in_section && /Hub offline/ { has_marker = 1 }
+    in_section && /Hub unreachable/ { has_marker = 1 }
     END { if (pending && has_marker) print pending }
   ' "$TS_SOURCE")
 fi

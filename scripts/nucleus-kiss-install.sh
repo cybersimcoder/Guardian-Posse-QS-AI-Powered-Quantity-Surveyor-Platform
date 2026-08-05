@@ -373,6 +373,19 @@ PF
       fi
     fi
 
+    # 5. Warn if iptables-persistent / netfilter-persistent is absent.
+    #    The sysctl.d conf already makes ip_forward survive reboots, but the
+    #    iptables FORWARD and NFQUEUE rules are volatile and will be lost on
+    #    reboot unless iptables-persistent (Debian/Ubuntu) is installed.
+    if ! command -v netfilter-persistent &>/dev/null; then
+      echo "  ⚠  WARNING: iptables-persistent (netfilter-persistent) is not installed." >&2
+      echo "     iptables FORWARD and NFQUEUE rules will be LOST on reboot." >&2
+      echo "     Install it to make inline routing rules survive reboots:" >&2
+      echo "       sudo apt-get install -y iptables-persistent" >&2
+      echo "     After installing, run:  sudo netfilter-persistent save" >&2
+      echo "     NOTE: ${SYSCTL_CONF} already persists ip_forward across reboots." >&2
+    fi
+
     INLINE_CONFIGURED=true
   fi
 

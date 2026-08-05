@@ -419,10 +419,10 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
   ) => {
     const p = placement ?? assignments[nodeId]?.placement ?? getDefaultPlacement(domain);
     try {
-      const r = await fetch(`${API}/api/kojie/deploy-assignments?email=${emailQ}`, {
+      const r = await fetch(`${API}/api/kojie/deploy-assignments/${encodeURIComponent(nodeId)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({ nodeId, domain, tier, placement: p }),
+        body: JSON.stringify({ domain, tier, placement: p }),
       });
       const d = await r.json();
       if (d.ok) setAssignments(prev => ({ ...prev, [nodeId]: { nodeId, domain, tier, placement: p } }));

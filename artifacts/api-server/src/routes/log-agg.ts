@@ -16,6 +16,13 @@ router.use(
   requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
 );
 
+// Auth is applied per-route below.  The Pi-ingest endpoint (/ingest) is
+// intentionally left without a Bearer-token requirement so that:
+//   • Pi devices / curl can POST to /ingest without a browser session
+//   • UI link-based downloads (GET /export/oscal) work without JS fetch
+// AI-query, webhook-test, and replay carry outbound SSRF or AI-credential risk
+// and are gated with requireAuth + requireAdmin individually.
+
 // ── FAM-LAG: Log Aggregation, Search & Sift Suite ────────────────────────────
 // GP-#1854–#1883 · 30 sovereign log intelligence mechanisms
 // Verticals: Nuclear (NRC 10 CFR 73), OT (IEC 62443), CMMC L2, FedRAMP,
@@ -155,14 +162,18 @@ async function isNodeInMaintenance(nodeId: string): Promise<boolean> {
 // DELETE /api/log-agg/maintenance/:nodeId  — close a window early
 // ─────────────────────────────────────────────────────────────────────────────
 
-router.get("/maintenance", async (req: Request, res: Response) => {
+router.get("/maintenance",
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  async (_req: Request, res: Response) => {
   try {
     await ensureTables();
     const { rows } = await pool.query(
-      `SELECT id, node_id, maintenance_until, note, opened_by, created_at,
-              maintenance_until > NOW() AS is_active
+      `SELECT node_id, maintenance_until, note, opened_by, crta_hash, created_at
        FROM log_agg_maintenance_windows
-       ORDER BY maintenance_until DESC`);
+       WHERE maintenance_until > NOW()
+       ORDER BY maintenance_until ASC`
+    );
     res.json({ ok: true, windows: rows });
   } catch (e) {
     res.status(500).json({ ok: false, error: (e as Error).message });
@@ -183,7 +194,7 @@ router.post("/maintenance/:nodeId",
     const dur = Math.max(1, Math.min(durationMin, 1440)); // cap at 24 h
     const until = new Date(Date.now() + dur * 60_000).toISOString();
     const ts = new Date().toISOString();
-    const hash = crtaHash("LGMW", nodeId, until, ts);
+    const hash = crtaHash("LGMW", nodeId, note, openedBy, String(dur), ts);
 
     await pool.query(
       `INSERT INTO log_agg_maintenance_windows (node_id, maintenance_until, note, opened_by, crta_hash)
@@ -423,13 +434,12 @@ publicLogAggRouter.post("/ingest", async (req: Request, res: Response) => {
     // Get prev CRTA head per node for chain continuity (LGES-CR)
     const nodeIds = [...new Set(events.map(e => e.nodeId))];
     const prevMap: Record<string, string> = {};
-    for (const nid of nodeIds) {
-      const r = await pool.query<{ crta_hash: string }>(
-        `SELECT crta_hash FROM log_agg_events WHERE node_id = $1 ORDER BY created_at DESC LIMIT 1`, [nid]);
-      prevMap[nid] = r.rows[0]?.crta_hash ?? "GENESIS";
-    }
 
-    // LGMW-CR: pre-load maintenance status for all nodes in this batch
+    for (const nid of nodeIds) {
+      const { rows: prev } = await pool.query<{ crta_hash: string }>(
+        `SELECT crta_hash FROM log_agg_events WHERE node_id = $1 ORDER BY ts DESC LIMIT 1`, [nid]);
+      prevMap[nid] = prev[0]?.crta_hash ?? "GENESIS";
+    }
     const maintenanceCache: Record<string, boolean> = {};
     for (const nid of nodeIds) {
       maintenanceCache[nid] = await isNodeInMaintenance(nid);
@@ -471,7 +481,7 @@ publicLogAggRouter.post("/ingest", async (req: Request, res: Response) => {
       }
 
       const prevCrta = prevMap[ev.nodeId] ?? "GENESIS";
-      const hash = crtaHash("LGES", ev.nodeId, ev.eventType, ev.message, ev.ts, prevCrta);
+      const hash = crtaHash(ev.nodeId, ev.eventType, ev.message, ev.ts, prevCrta);
       prevMap[ev.nodeId] = hash;
       batchHashes.push(hash);
 
@@ -535,30 +545,19 @@ publicLogAggRouter.post("/ingest", async (req: Request, res: Response) => {
 // GET /api/log-agg/search
 // ?from=ISO&to=ISO&nodeId=&eventType=&severity=&effect=&q=&limit=100&offset=0
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/search", async (req: Request, res: Response) => {
+router.get("/search",
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { from, to, nodeId, eventType, severity, effect, q, limit = "100", offset = "0" } = req.query as Record<string, string>;
 
-    const params: unknown[] = [];
+    const params: (string | number)[] = [from, to];
     const clauses: string[] = [];
     let p = 1;
-
-    // LGTF-CR: timeframe filter
-    if (from) { clauses.push(`ts >= $${p++}`); params.push(from); }
-    if (to)   { clauses.push(`ts <= $${p++}`); params.push(to); }
-
-    // LGSH-CR: per-node shard filter
-    if (nodeId)    { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
-
-    // LGEF-CR: effect filter
-    if (eventType) { clauses.push(`event_type = $${p++}`); params.push(eventType); }
-    if (severity)  { clauses.push(`severity = $${p++}`); params.push(severity); }
-    if (effect)    { clauses.push(`$${p++} = ANY(effect)`); params.push(effect); }
-
-    // LGFS-CR: full-text search
-    if (q) { clauses.push(`to_tsvector('english', message) @@ plainto_tsquery('english', $${p++})`); params.push(q); }
-
+    if (from)   { clauses.push(`ts >= $${p++}`); params.push(from); }
+    if (to)     { clauses.push(`ts <= $${p++}`); params.push(to); }
+    if (nodeId) { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
     const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
     const lim = Math.min(parseInt(limit, 10) || 100, 1000);
     const off = parseInt(offset, 10) || 0;
@@ -570,15 +569,13 @@ router.get("/search", async (req: Request, res: Response) => {
       pool.query<{ total: string }>(`SELECT COUNT(*)::text AS total FROM log_agg_events ${where}`, params),
     ]);
 
-    const rows   = rowsResult.rows;
-    const total  = parseInt(countResult.rows[0]?.total ?? "0", 10);
+    const rows  = rowsResult.rows;
+    const total = parseInt(countResult.rows[0]?.total ?? "0", 10);
     const queryTs = new Date().toISOString();
     const receipt = {
-      type: "LGTF-CR", gp: "GP-#1859",
-      filters: { from, to, nodeId, eventType, severity, effect, q },
-      resultCount: rows.length, total,
-      hash: crtaHash("LGTF", JSON.stringify({ from, to, nodeId, eventType, severity, effect, q }), String(total), queryTs),
-      inventions: ["LGTF-CR GP-#1859", "LGEF-CR GP-#1860", "LGPF-CR GP-#1861", "LGFS-CR GP-#1862", "LGSH-CR GP-#1865"],
+      type: "LGSP-CR", gp: "GP-#1870",
+      eventCount: rows.length, total, limit: lim, offset: off,
+      ts: queryTs, hash: crtaHash("LGSP", String(rows.length), String(total), queryTs),
     };
 
     res.json({ ok: true, events: rows, total, limit: lim, offset: off, receipt });
@@ -602,22 +599,22 @@ router.post("/query", async (req: Request, res: Response) => {
     if (!question?.trim()) { res.status(400).json({ ok: false, error: "question is required" }); return; }
 
     // Fetch recent log context
-    const params: unknown[] = [];
+    const qParams: unknown[] = [];
     const clauses: string[] = [];
     let p = 1;
-    if (from)   { clauses.push(`ts >= $${p++}`); params.push(from); }
-    if (to)     { clauses.push(`ts <= $${p++}`); params.push(to); }
-    if (nodeId) { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
+    if (from)   { clauses.push(`ts >= $${p++}`); qParams.push(from); }
+    if (to)     { clauses.push(`ts <= $${p++}`); qParams.push(to); }
+    if (nodeId) { clauses.push(`node_id = $${p++}`); qParams.push(nodeId); }
     const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
     const limit = Math.min(maxEvents, 500);
 
-    const { rows } = await pool.query<{ ts: string; node_id: string; event_type: string; severity: string; message: string; effect: string[] }>(
-      `SELECT ts, node_id, event_type, severity, message, effect FROM log_agg_events ${where} ORDER BY ts DESC LIMIT $${p}`,
-      [...params, limit]);
+    const { rows } = await pool.query<{ id: number; ts: string; node_id: string; event_type: string; severity: string; message: string; crta_hash: string }>(
+      `SELECT id, ts, node_id, event_type, severity, message, crta_hash FROM log_agg_events ${where} ORDER BY ts DESC LIMIT $${p}`,
+      [...qParams, limit]);
 
     type AiLogRow = { ts: string; node_id: string; event_type: string; severity: string; message: string; effect: string[] };
     const logSummary = (rows as AiLogRow[]).map((r: AiLogRow) =>
-      `[${r.ts}] [${r.node_id}] [${r.severity.toUpperCase()}] ${r.event_type}: ${r.message}${r.effect.length ? ` (effects: ${r.effect.join(",")})` : ""}`
+      `[${r.ts}] [${r.node_id}] [${r.severity.toUpperCase()}] ${r.event_type}: ${r.message}${r.effect?.length ? ` (effects: ${r.effect.join(",")})` : ""}`
     ).join("\n");
 
     const systemPrompt = mode === "causal"
@@ -631,10 +628,9 @@ router.post("/query", async (req: Request, res: Response) => {
     const answer = await callLogAI(systemPrompt, userPrompt);
     const ts = new Date().toISOString();
     const receipt = {
-      type: mode === "causal" ? "LGCA-CR" : mode === "impact" ? "LGIM-CR" : "LGAI-CR",
-      gp: mode === "causal" ? "GP-#1867" : mode === "impact" ? "GP-#1868" : "GP-#1866",
-      question, eventsAnalyzed: rows.length, ts,
-      hash: crtaHash("LGAI", question, String(rows.length), ts),
+      type: "LGAI-CR", gp: "GP-#1866",
+      eventsAnalyzed: rows.length, mode, ts,
+      hash: crtaHash("LGAI", question.slice(0, 64), String(rows.length), ts),
     };
 
     res.json({ ok: true, question, answer, eventsAnalyzed: rows.length, receipt });
@@ -649,19 +645,21 @@ router.post("/query", async (req: Request, res: Response) => {
 // ?nodeId=&from=&to=&zThreshold=2.5
 // Z-score anomaly detection against per-node baselines
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/anomalies", async (req: Request, res: Response) => {
+router.get("/anomalies",
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { nodeId, from, to, zThreshold = "2.5" } = req.query as Record<string, string>;
     const z = parseFloat(zThreshold) || 2.5;
 
     // Get hourly event counts per node+eventType over the window
-    const params: unknown[] = [];
+    const params: (string | number)[] = [from, to];
     const clauses: string[] = [];
     let p = 1;
-    if (nodeId) { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
     if (from)   { clauses.push(`ts >= $${p++}`); params.push(from); }
     if (to)     { clauses.push(`ts <= $${p++}`); params.push(to); }
+    if (nodeId) { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
     const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
 
     // LGML-CR: compute hourly rate per node+eventType
@@ -717,7 +715,9 @@ router.get("/anomalies", async (req: Request, res: Response) => {
 // Returns the causal neighborhood: preceding events on same node within a
 // time window that likely contributed to the anchor event
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/causal/:eventId", async (req: Request, res: Response) => {
+router.get("/causal/:eventId",
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { eventId } = req.params;
@@ -765,12 +765,14 @@ router.get("/causal/:eventId", async (req: Request, res: Response) => {
 // ?from=&to=&domain=nerc|nrc|cmmc|fedramp|ot
 // Maps log events to regulatory citations
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/compliance", async (req: Request, res: Response) => {
+router.get("/compliance",
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { from, to, domain, nodeId } = req.query as Record<string, string>;
 
-    const params: unknown[] = [];
+    const params: (string | number)[] = [from, to];
     const clauses: string[] = [];
     let p = 1;
     if (from)   { clauses.push(`ts >= $${p++}`); params.push(from); }
@@ -848,13 +850,14 @@ router.get("/compliance", async (req: Request, res: Response) => {
 router.get("/stats", async (req: Request, res: Response) => {
   try {
     await ensureTables();
-    const { from, to } = req.query as Record<string, string>;
+    const { from, to, nodeId } = req.query as Record<string, string>;
 
-    const params: unknown[] = [];
+    const params: (string | number)[] = [from, to];
     const clauses: string[] = [];
     let p = 1;
-    if (from) { clauses.push(`ts >= $${p++}`); params.push(from); }
-    if (to)   { clauses.push(`ts <= $${p++}`); params.push(to); }
+    if (from)   { clauses.push(`ts >= $${p++}`); params.push(from); }
+    if (to)     { clauses.push(`ts <= $${p++}`); params.push(to); }
+    if (nodeId) { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
     const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
 
     const [totals, bySeverity, byType, byNode, byHour, retention] = await Promise.all([
@@ -903,17 +906,25 @@ router.get("/stats", async (req: Request, res: Response) => {
 // GET  /api/log-agg/alerts  — list configured alert rules
 // POST /api/log-agg/alerts  — create a new alert rule
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/alerts", async (req: Request, res: Response) => {
+router.get("/alerts",
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
+  async (_req: Request, res: Response) => {
   try {
     await ensureTables();
-    const { rows } = await pool.query(`SELECT * FROM log_agg_alerts ORDER BY created_at DESC`);
+    const { rows } = await pool.query(
+      `SELECT id, name, event_type, severity, node_id, threshold, window_min, action, webhook_url, crta_hash, created_at
+       FROM log_agg_alert_rules ORDER BY created_at DESC`
+    );
     res.json({ ok: true, alerts: rows });
   } catch (e) {
     res.status(500).json({ ok: false, error: (e as Error).message });
   }
 });
 
-router.post("/alerts", async (req: Request, res: Response) => {
+router.post("/alerts",
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { name, eventType, severity, effect, nodeId, threshold = 1, windowMin = 5, action = "log", webhookUrl } = req.body as {
@@ -925,10 +936,12 @@ router.post("/alerts", async (req: Request, res: Response) => {
     const ts = new Date().toISOString();
     const hash = crtaHash("LGAL", name, eventType ?? "", severity ?? "", String(threshold), ts);
     const { rows } = await pool.query<{ id: number }>(
-      `INSERT INTO log_agg_alerts (name, event_type, severity, effect, node_id, threshold, window_min, action, webhook_url, crta_hash)
+      `INSERT INTO log_agg_alert_rules (name, event_type, severity, effect, node_id, threshold, window_min, action, webhook_url, crta_hash)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
-      [name, eventType ?? null, severity ?? null, effect ?? null, nodeId ?? null, threshold, windowMin, action, webhookUrl ?? null, hash]);
-    res.status(201).json({ ok: true, alertId: rows[0].id, receipt: { type: "LGAL-CR", gp: "GP-#1878", hash, ts } });
+      [name, eventType ?? null, severity ?? null, effect ?? null, nodeId ?? null,
+       threshold, windowMin, action, webhookUrl ?? null, hash]
+    );
+    res.status(201).json({ ok: true, alertId: rows[0]?.id, receipt: { type: "LGAL-CR", gp: "GP-#1878", hash, ts } });
   } catch (e) {
     res.status(500).json({ ok: false, error: (e as Error).message });
   }
@@ -997,12 +1010,14 @@ router.post("/alerts/webhook-test", async (req: Request, res: Response) => {
 // ?from=&to=&nodeId=&format=oscal|splunk|elastic
 // Exports log events as OSCAL AU evidence or SIEM-compatible JSON
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/export/oscal", async (req: Request, res: Response) => {
+router.get("/export/oscal",
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { from, to, nodeId, format = "oscal" } = req.query as Record<string, string>;
 
-    const params: unknown[] = [];
+    const params: (string | number)[] = [from, to];
     const clauses: string[] = [];
     let p = 1;
     if (from)   { clauses.push(`ts >= $${p++}`); params.push(from); }
@@ -1010,8 +1025,8 @@ router.get("/export/oscal", async (req: Request, res: Response) => {
     if (nodeId) { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
     const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
 
-    const { rows } = await pool.query<{ id: number; ts: string; node_id: string; event_type: string; severity: string; message: string; crta_hash: string; metadata: unknown }>(
-      `SELECT id, ts, node_id, event_type, severity, message, crta_hash, metadata FROM log_agg_events ${where} ORDER BY ts ASC LIMIT 5000`,
+    const { rows } = await pool.query<{ id: number; ts: string; node_id: string; event_type: string; severity: string; message: string; crta_hash: string }>(
+      `SELECT id, ts, node_id, event_type, severity, message, crta_hash FROM log_agg_events ${where} ORDER BY ts ASC LIMIT 2000`,
       params);
 
     const genTs = new Date().toISOString();

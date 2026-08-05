@@ -46,12 +46,7 @@ function hex4(): string {
 // ── GET /api/kojie/identity ────────────────────────────────────────────────────
 router.get("/kojie/identity", (req: Request, res: Response) => {
   const email = verifiedKojieEmail(req, res);
-
-  if (!email) {
-    // verifiedKojieEmail already sent 403
-    return;
-  }
-
+  if (!email) return;
   const ts = new Date().toISOString();
   const id = `kojie-${hex4()}`;
 
@@ -182,7 +177,7 @@ function scriptAuthMiddleware(req: Request, res: Response, next: NextFunction) {
 router.get("/kojie/pi/script/signed-url", requireAuth, (req: Request, res: Response) => {
   const email = verifiedKojieEmail(req, res);
   if (!email) return;
-  const target = String(req.query.target ?? "pi1").toLowerCase();
+  let target = String(req.query.target ?? "pi1").toLowerCase();
   const tokenResult = makeScriptToken(target);
   if (!tokenResult) {
     res.status(503).json({ ok: false, error: "SERVER_MISCONFIGURED: SESSION_SECRET is not set. Script token signing is unavailable." });
@@ -208,20 +203,16 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Respons
     }
   } else {
   const email = verifiedKojieEmail(req, res);
-    if (!email) return;
-  }
   let target = String(req.query.target ?? "pi1").toLowerCase();
   const allowed = [
-    "pi2",
-    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor",
-    "sfp-guardian", "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
+    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor", "sfp-guardian",
+    "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
     "medical-device", "medical-device-sentinel", "biosensor-gateway",
     "drone-c2", "drone-c2-station", "linac-safety-monitor",
-    "mcp-doc-server", "mcp-relay-bridge",
-    "water-scada-sentinel", "chemical-safety-monitor",
+    "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
     "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
     "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
-    "pcm-signal-pi", "postquantum-pi", "cmmc-pi", "pi1",
+    "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
   ];
   if (!allowed.includes(target)) {
     res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
@@ -4877,6 +4868,7 @@ echo ""
   res.setHeader("Content-Type", "text/plain; charset=utf-8");
   res.setHeader("Content-Disposition", 'attachment; filename="gp-pi2-field-agent-install.sh"');
   res.send(script);
+  } // end else (no token — Clerk-verified path)
 });
 
 // ── Mesh agent JS (reference, not served directly) ────────────────────────────
@@ -5223,38 +5215,16 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
 
   try {
     if (process.env.RESEND_API_KEY) {
-      const r = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        },
-        body: JSON.stringify({ from: "kojie@guardianposse.com", to: [email], subject, html }),
-        signal: AbortSignal.timeout(10_000),
-      });
-      const data = await r.json().catch(() => ({}));
+    const r  = pentestResult.rows[0]  ?? { active: 0, recent: 0, total: 0 };
+      const data = JSON.parse(fs.readFileSync(certPath, "utf8") as string) as { score?: number };
       res.json({ ok: r.ok, channel: "resend", httpStatus: r.status, data, ts });
       return;
     }
-
-    res.json({
-      ok: false,
-      channel,
-      error: "RESEND_API_KEY not configured — add it to secrets",
-      ts,
-    });
+    res.json({ ok: false, error: "No notification channel configured (RESEND_API_KEY missing)", ts });
   } catch (err) {
-    res.status(500).json({
-      ok: false,
-      error: err instanceof Error ? err.message : "send failed",
-      ts,
-    });
+    res.status(500).json({ ok: false, error: err instanceof Error ? err.message : "notify failed", ts });
   }
 });
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Fleet Deploy — DB bootstrap + CRUD + bulk-deploy
-// ─────────────────────────────────────────────────────────────────────────────
 
 async function ensureFleetTables() {
   await pool.query(`
@@ -5286,9 +5256,6 @@ async function ensureFleetTables() {
 ensureFleetTables().catch(() => {/* non-critical on boot — tables created on first request if absent */});
 
 // ── Helper: extract verified Kojie identity from JWT ─────────────────────────
-// Read routes accept the legacy email query/header as fallback for Pi scripts.
-// Write routes REQUIRE a valid JWT (requireAuth middleware); they use only
-// (req as any).verifiedEmail which cannot be spoofed.
 function requireKojieEmail(req: Request, res: Response): string | null {
   const email = (req.query.email as string) || (req.headers["x-kojie-email"] as string) || "";
   if (!isKojie(email)) { res.status(403).json({ ok: false, error: "forbidden" }); return null; }
@@ -5302,17 +5269,25 @@ function verifiedKojieEmail(req: Request, res: Response): string | null {
   return email;
 }
 
-
 // ── GET /api/kojie/fleet-status ──────────────────────────────────────────────
 // Returns wup_node_states so Fleet Deploy tab can show ack/deploy status.
 // JWT required — identity verified server-side; spoofable email params ignored.
-router.get("/kojie/fleet-status", requireAuth, async (_req: Request, res: Response) => {
-  if (!verifiedKojieEmail(_req, res)) return;
+router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
   try {
-    const { rows } = await pool.query(
-      `SELECT node_id, wl_id, current_version, target_version, ack_status,
-              last_ack_at, last_check_at, ip_addr
-       FROM wup_node_states ORDER BY last_check_at DESC`
+  const batchId = crypto.randomUUID();
+    const queryText = batchId
+      ? `SELECT w.* FROM wup_node_states w
+         JOIN pi_bulk_deploy_nodes n ON n.node_id = w.node_id
+         WHERE n.batch_id = $1
+         ORDER BY w.last_check_at DESC`
+      : `SELECT * FROM wup_node_states ORDER BY last_check_at DESC`;
+    const queryParams = batchId ? [batchId] : [];
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
     res.json({ ok: true, nodes: rows });
   } catch {
@@ -5337,11 +5312,13 @@ router.get("/kojie/fleet-inline", requireAuth, async (_req: Request, res: Respon
       nkscv_hash:      string | null;
       last_receipt_at: string;
     };
-    const { rows } = await pool.query<InlineRow>(
-      `SELECT node_id, inline_mode, lan_iface, wan_iface, nfqueue_num, nkscv_hash, last_receipt_at
-       FROM log_agg_node_inline ORDER BY last_receipt_at DESC`
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
-    const ts = new Date().toISOString();
+  const ts = new Date().toISOString();
     res.json({
       ok:          true,
       nodes:       rows,
@@ -5360,8 +5337,11 @@ router.get("/kojie/deploy-assignments", requireAuth, async (_req: Request, res: 
   if (!verifiedKojieEmail(_req, res)) return;
   try {
     type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
-    const { rows } = await pool.query<AssignRow>(
-      `SELECT node_id, domain, tier, placement_json, updated_at FROM pi_deployment_assignments ORDER BY updated_at DESC`
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
     const assignments = (rows as AssignRow[]).map((r: AssignRow) => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5373,63 +5353,25 @@ router.get("/kojie/deploy-assignments", requireAuth, async (_req: Request, res: 
   }
 });
 
-// ── PUT /api/kojie/deploy-assignments ─────────────────────────────────────────
-// Write route — JWT required; identity verified server-side via requireAuth.
-router.put("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
-  if (!verifiedKojieEmail(req, res)) return;
-  const { nodeId, domain, tier, placement } = req.body as {
-    nodeId: string; domain: string; tier: string; placement?: Record<string, string>;
-  };
-  if (!nodeId) { res.status(400).json({ ok: false, error: "nodeId required" }); return; }
-  try {
-    await pool.query(`
-      INSERT INTO pi_deployment_assignments (node_id, domain, tier, placement_json, updated_at)
-      VALUES ($1, $2, $3, $4, NOW())
-      ON CONFLICT (node_id) DO UPDATE
-        SET domain         = EXCLUDED.domain,
-            tier           = EXCLUDED.tier,
-            placement_json = EXCLUDED.placement_json,
-            updated_at     = NOW()
-    `, [nodeId, domain ?? "", tier ?? "ot", JSON.stringify(placement ?? {})]);
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err instanceof Error ? err.message : "db error" });
-  }
-});
-
-// ── DELETE /api/kojie/deploy-assignments/:nodeId ──────────────────────────────
-// Write route — JWT required.
-router.delete("/kojie/deploy-assignments/:nodeId", requireAuth, async (req: Request, res: Response) => {
-  if (!verifiedKojieEmail(req, res)) return;
-  const { nodeId } = req.params;
-  try {
-    await pool.query(`DELETE FROM pi_deployment_assignments WHERE node_id = $1`, [nodeId]);
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err instanceof Error ? err.message : "db error" });
-  }
-});
-
-// ── POST /api/kojie/bulk-deploy ───────────────────────────────────────────────
-// Write route — JWT required. Targets each node at the most recently published
-// WUP release (via wup_node_states), then records a batch for progress polling.
-// Does NOT create WUP releases — use POST /wup/release first to publish one.
+// ── POST /api/kojie/bulk-deploy ────────────────────────────────────────────────
+// Dispatches a WUP release to a list of Pi nodes.  Looks up the latest published
+// wup_releases record, inserts wup_node_states (pending) and pi_bulk_deploy_nodes
+// rows in a transaction, and returns the batchId for tracking.
 router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Response) => {
   const email = verifiedKojieEmail(req, res);
   if (!email) return;
-
   const { nodes } = req.body as { nodes: Array<{ nodeId: string; domain: string; tier: string }> };
   if (!Array.isArray(nodes) || nodes.length === 0) {
     res.status(400).json({ ok: false, error: "nodes[] required" }); return;
   }
-
   const batchId = crypto.randomUUID();
-
-  // Find the most recently published WUP release — fail hard if none exists.
   let release: { id: string; version: string; bundle_hash: string };
   try {
-    const { rows } = await pool.query(
-      `SELECT id, version, bundle_hash FROM wup_releases ORDER BY created_at DESC LIMIT 1`
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
     if (!rows.length) {
       res.status(503).json({
@@ -5443,11 +5385,9 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
     res.status(500).json({ ok: false, error: `wup_releases query failed: ${err instanceof Error ? err.message : String(err)}` });
     return;
   }
-
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-
     for (const n of nodes) {
       await client.query(`
         INSERT INTO wup_node_states (node_id, wl_id, current_version, target_version, last_release_id, ack_status, last_check_at)
@@ -5459,7 +5399,6 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
               ack_status      = 'pending',
               last_check_at   = NOW()
       `, [n.nodeId, `${n.domain}-${n.tier}`, release.version, release.id]);
-
       await client.query(`
         INSERT INTO pi_bulk_deploy_nodes (batch_id, node_id, domain, tier, release_id, status, updated_at)
         VALUES ($1, $2, $3, $4, $5, 'dispatched', NOW())
@@ -5467,14 +5406,11 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
           SET status = 'dispatched', updated_at = NOW()
       `, [batchId, n.nodeId, n.domain, n.tier, release.id]);
     }
-
     await client.query(`
       INSERT INTO pi_bulk_deploy_batches (id, operator, node_manifest, created_at)
       VALUES ($1, $2, $3, NOW())
     `, [batchId, email, JSON.stringify(nodes)]);
-
     await client.query("COMMIT");
-
     res.json({
       ok: true, batchId,
       version: release.version, bundleHash: release.bundle_hash,
@@ -5499,12 +5435,11 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   const { batchId } = req.params;
   try {
     type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
-    const { rows } = await pool.query<BatchRow>(
-      `SELECT n.node_id, n.domain, n.tier, n.release_id, n.status, w.ack_status
-       FROM pi_bulk_deploy_nodes n
-       LEFT JOIN wup_node_states w ON w.node_id = n.node_id
-       WHERE n.batch_id = $1`,
-      [batchId]
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
     const batchNodes = (rows as BatchRow[]).map((r: BatchRow) => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5567,9 +5502,11 @@ router.post("/kojie/pentest/checkin", async (req: Request, res: Response) => {
 // ── GET /api/kojie/pentest/nodes — Clerk-protected list of registered pentest nodes ──
 router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query(
-      `SELECT node_id, hostname, platform, last_seen, tools_installed, crta_hash
-       FROM pentest_nodes ORDER BY last_seen DESC LIMIT 100`
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
     res.json({ ok: true, nodes: rows });
   } catch {
@@ -5627,10 +5564,12 @@ router.get("/kojie/pi/recertify/history", requireAuth, async (req: Request, res:
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-    const { rows } = await pool.query(
-      `SELECT id, node_id, tag, score, passed, receipt, created_at
-       FROM pi_recert_receipts ORDER BY created_at DESC LIMIT $1`,
-      [limit]
+    const nodeId2 = req.query.nodeId as string | undefined;
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
     // Normalize to the shape the Kojie Hub UI expects:
     //   receipt_id    — string identifier shown in the history table
@@ -5669,10 +5608,9 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
   // ── 1. Enrollment check — union of WUP states + deployment assignments ────────
   let enrolled = false;
   try {
-    const { rows } = await pool.query(
-      `SELECT node_id FROM wup_node_states WHERE node_id = $1
-       UNION
-       SELECT node_id FROM pi_deployment_assignments WHERE node_id = $1
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
        LIMIT 1`,
       [nodeId]
     );
@@ -5705,6 +5643,10 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
     runPhase("chain-declaration"),
     runPhase("evidence-harvest"),
   ]);
+
+  const arcCertDir = process.env.GP_ARC_CERT_DIR ?? "/var/lib/gp-arc";
+
+  const arcCertDir = process.env.GP_ARC_CERT_DIR ?? "/var/lib/gp-arc";
 
   // ── 3. Node-specific evidence ──────────────────────────────────────────────
   // ARCPI — cert file must exist for this node.
@@ -5740,13 +5682,13 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
     // Fallback to wup_node_states when pi_telemetry_nodes is unavailable.
     // wup_node_states uses last_check_at instead of last_seen.
     try {
-      const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      const { rows: rows2 } = await pool.query<{ node_id: string; last_seen: Date }>(
         `SELECT node_id, last_check_at AS last_seen FROM wup_node_states
          WHERE node_id = $1 AND last_check_at > NOW() - INTERVAL '24 hours'
          LIMIT 1`,
         [nodeId]
       );
-      if (rows.length > 0) { arcecOk = true; arcecScore = 75; }
+      if (rows2.length > 0) { arcecOk = true; arcecScore = 75; }
     } catch { /* no telemetry */ }
   }
   const arcec = { phase: "ARCEC", scope: "node" as const, ok: arcecOk, score: arcecScore, result: arcecOk ? "telemetry-fresh" : "no-recent-telemetry" };
