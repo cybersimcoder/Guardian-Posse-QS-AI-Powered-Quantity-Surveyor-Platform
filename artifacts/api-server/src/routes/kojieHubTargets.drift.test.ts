@@ -19,11 +19,28 @@
 // There is no explicit `target === "pi2"` string in the handler chain.
 // The test knows about this and treats "pi2" as implicitly handled.
 //
+// PENTEST TARGET CONSISTENCY
+// ──────────────────────────
+// Around line 238 of kojie-hub.ts the handler selects PENTEST_API_KEY vs
+// KOJIE_API_KEY by checking a second hardcoded list:
+//
+//   const isPentestTarget = ["pentest-pi", ...].includes(target);
+//
+// If a developer adds a new pentest target to allowed[] and its handler but
+// forgets to add it to the isPentestTarget array, the target silently runs
+// with KOJIE_API_KEY instead of PENTEST_API_KEY at field time — a
+// security-adjacent misconfiguration that produces no error.
+//
+// The "isPentestTarget array ⊆ allowed[]" test below catches the inverse
+// failure: a target listed in isPentestTarget that was removed from allowed[]
+// (an orphan pentest target that can never be reached).
+//
 // HOW TO EXTEND
 // ─────────────
 // Add a new target?  Do both:
 //   1.  Add the string to the `allowed` array in kojie-hub.ts (~line 132).
 //   2.  Add an `else if (target === "new-target")` branch to the handler chain.
+// If the new target uses PENTEST_API_KEY, also add it to isPentestTarget[].
 // This test will fail if either step is missing.
 
 import { describe, it, expect } from "vitest";
@@ -45,6 +62,29 @@ function parseAllowedList(src: string): string[] {
   const blockMatch = src.match(/const allowed\s*=\s*\[([\s\S]*?)\];/);
   if (!blockMatch) throw new Error("Could not locate `const allowed = [...]` in kojie-hub.ts");
 
+  const block = blockMatch[1];
+  const entries: string[] = [];
+  const re = /["']([^"']+)["']/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(block)) !== null) {
+    entries.push(m[1]);
+  }
+  return entries;
+}
+
+/**
+ * Extract every string literal from the `isPentestTarget = [ ... ]` inline
+ * array in the source.  The expression looks like:
+ *
+ *   const isPentestTarget = ["pentest-pi", ...].includes(target);
+ *
+ * We grab everything between the `[` that follows `isPentestTarget =` and the
+ * closing `]` before `.includes`, then pull out the quoted strings.
+ */
+function parsePentestTargets(src: string): string[] {
+  // Match: isPentestTarget = ["...", ...].includes
+  const blockMatch = src.match(/isPentestTarget\s*=\s*\[([\s\S]*?)\]\.includes/);
+  if (!blockMatch) throw new Error("Could not locate `isPentestTarget = [...]` in kojie-hub.ts");
   const block = blockMatch[1];
   const entries: string[] = [];
   const re = /["']([^"']+)["']/g;
@@ -134,5 +174,38 @@ describe("kojie-hub.ts — allowed list ↔ handler chain drift guard", () => {
       seen.add(t);
     }
     expect(dupes, `Duplicate target checks in handler chain: ${dupes.join(", ")}`).toEqual([]);
+  });
+
+  // ── isPentestTarget consistency ─────────────────────────────────────────────
+  // The isPentestTarget inline array selects PENTEST_API_KEY vs KOJIE_API_KEY.
+  // Every string in that array must also appear in allowed[], otherwise it is an
+  // orphan that can never be reached through the normal gate and the API-key
+  // selection logic silently becomes dead code.
+
+  it("parses a non-empty isPentestTarget array from the source file", () => {
+    const pentestTargets = parsePentestTargets(src);
+    expect(pentestTargets.length).toBeGreaterThan(0);
+  });
+
+  it("every isPentestTarget entry is present in the allowed list (no orphan pentest targets)", () => {
+    const pentestTargets = parsePentestTargets(src);
+    const orphans = pentestTargets.filter((t) => !allAllowed.has(t));
+    expect(orphans, [
+      "These targets appear in isPentestTarget[] but are NOT in the allowed[] gate.",
+      "A request for them will always be rejected with 400 before isPentestTarget is evaluated.",
+      "Either add them to allowed[] or remove them from isPentestTarget[].",
+      `Orphans: ${orphans.join(", ")}`,
+    ].join("\n")).toEqual([]);
+  });
+
+  it("isPentestTarget array has no duplicates", () => {
+    const pentestTargets = parsePentestTargets(src);
+    const seen = new Set<string>();
+    const dupes: string[] = [];
+    for (const t of pentestTargets) {
+      if (seen.has(t)) dupes.push(t);
+      seen.add(t);
+    }
+    expect(dupes, `Duplicate entries in isPentestTarget[]: ${dupes.join(", ")}`).toEqual([]);
   });
 });
