@@ -43,7 +43,7 @@ const GP_BLOCKS: Record<string, GpKnowledgeBlock> = {
 Guardian Posse (GP) is a sovereign governance and AI infrastructure platform built by Kojie Collins and the GP team. It ships five core product lines:
 
 1. VeriGate — cryptographic video, image, and document verification. Every frame or document gets a hash-anchored receipt chain. Tamper evidence is provable, not asserted.
-2. PCM^RTOS / NeurPac — a patent-pending codec technology developed by AtomBeam (Chris Grauel / Ark-Tos) that achieves 40–65% server count reduction through compression of active data. NeurPac is AtomBeam's intellectual property; GP licenses and integrates it.
+2. Nucleus Codec (PCM^RTOS) — Guardian Posse's real-time codec governance wrapper. It integrates compression technology developed by AtomBeam (Chris Grauel / Ark-Tos) and achieves 40–65% server count reduction. GP brands the integrated stack as Nucleus Codec; the underlying compression IP is AtomBeam's.
 3. Nucleus Hub — the local codec control hub that aggregates receipt chains from field devices, data centers, and edge nodes. It runs four environmental receipt chains (water, noise, air, power) and bridges them into a sovereign domain hash per epoch.
 4. SpiderClaw — an on-device AI governance agent. SpiderClaw V2 runs on edge hardware (including Raspberry Pi clusters) as the local inference quality gate. It includes RAG, Model Shootout, Jobs, RelayChat, and ContextMeter workloads.
 5. GP-RTOS — a real-time OS governance wrapper proven on a FreeRTOS POSIX simulator (5/5 PASS). It schedules safety-critical tasks as bounded real-time workloads so receipt generation never silently skips. On-target embedded deployment is a partner step.
@@ -87,11 +87,11 @@ VeriGate has a Clerk-gated demo page. The /verigate route is the canonical speci
       "40%", "65%", "server reduction", "bandwidth reduction",
       "rtos", "real-time", "freertos", "safertos", "vxworks", "qnx",
     ],
-    title: "PCM^RTOS / NeurPac Codec and GP-RTOS",
+    title: "PCM^RTOS / Nucleus Codec and GP-RTOS",
     content: `
-PCM^RTOS is the integration layer between AtomBeam's NeurPac compression codec and Guardian Posse's GP-RTOS real-time governance wrapper. NeurPac is AtomBeam's patented technology (inventor Chris Grauel / Ark-Tos); GP integrates it and wraps it with RTOS-level receipt governance.
+PCM^RTOS is Guardian Posse's real-time codec governance wrapper. It integrates compression technology developed by AtomBeam (inventor Chris Grauel / Ark-Tos) and wraps it with RTOS-level receipt governance. GP brands the integrated stack as the Nucleus Codec; the underlying compression IP is AtomBeam's.
 
-NeurPac achieves 40–65% server count reduction by compressing active data streams so fewer servers are needed to carry the same load. The primary compaction claim is >90% (bit-level) on narrow-band IoT sensor streams under favorable conditions; the 40–65% server reduction figure is the honest real-world data center impact.
+The Nucleus Codec achieves 40–65% server count reduction by compressing active data streams so fewer servers are needed to carry the same load. The primary compaction claim is >90% (bit-level) on narrow-band IoT sensor streams under favorable conditions; the 40–65% server reduction figure is the honest real-world data center impact.
 
 PCM^RTOS adds four policy gates to every codec epoch:
 - TSOV (Task-Scope Overlap Validation): receipt scope matches the measured resource; a water epoch cannot seal a carbon reading.
@@ -103,7 +103,7 @@ GP-RTOS is proven on a FreeRTOS POSIX simulator (5/5 PASS). It also has harnesse
 
 Nucleus runs the local codec control hub at encoder port 7340 / decoder port 7341. The build-codebook.sh script generates the .nucleus/codebook.json. NucleusStatus on the dashboard shows start/stop controls (superadmin only).
 
-The PCM Integration Testbed at /neurpac-testbed contains 110 total runners (73 NeurPac + 37 rtosPCM).
+The PCM Integration Testbed at /neurpac-testbed contains 110 total runners (73 Nucleus Codec + 37 rtosPCM).
 `.trim(),
   },
 

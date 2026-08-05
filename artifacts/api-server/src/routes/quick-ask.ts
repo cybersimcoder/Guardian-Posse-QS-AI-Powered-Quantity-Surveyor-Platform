@@ -67,7 +67,7 @@ router.post("/projects/:projectId/quick-ask", async (req, res) => {
       "Answer directly, specifically, and with expert confidence. Reference their project data when relevant.",
       "Keep your answer to 2-4 sentences — concise but complete. Never pad with unnecessary caveats.",
       "If the question is about nuclear D&D regulations (MARSSIM, ALARA, NRC, DOE), answer with authority.",
-      "If the question is about Guardian Posse products (VeriGate, PCM^RTOS, NeurPac, SpiderClaw, GP-RTOS, Nucleus, Verified Legal AI), answer using the GP Knowledge blocks provided.",
+      "If the question is about Guardian Posse products (VeriGate, PCM^RTOS, Nucleus Codec, SpiderClaw, GP-RTOS, Verified Legal AI), answer using the GP Knowledge blocks provided.",
       "Respond in plain text — no markdown, no bullet points, no headers. Just a clear expert answer.",
       gpContext,
     ].join("\n");
