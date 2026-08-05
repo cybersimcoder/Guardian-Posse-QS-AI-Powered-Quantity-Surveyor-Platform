@@ -5200,6 +5200,49 @@ router.get("/kojie/fleet-status", requireAuth, async (_req: Request, res: Respon
   }
 });
 
+// ── GET /api/kojie/fleet-inline ──────────────────────────────────────────────
+// Returns per-node NKSCV-CR inline deployment status for the Fleet Deploy tab.
+// Reads the most recent NKSCV-CR packet per node from pi_telemetry_packets and
+// surfaces inline_mode + network interface metadata from the JSONB payload.
+// Gated by Kojie identity — NOT admin-only.
+router.get("/kojie/fleet-inline", requireAuth, async (_req: Request, res: Response) => {
+  if (!verifiedKojieEmail(_req, res)) return;
+  try {
+    type InlineRow = {
+      node_id:         string;
+      inline_mode:     boolean;
+      lan_iface:       string | null;
+      wan_iface:       string | null;
+      nfqueue_num:     number | null;
+      nkscv_hash:      string | null;
+      last_receipt_at: string;
+    };
+    const { rows } = await pool.query<InlineRow>(`
+      SELECT DISTINCT ON (p.node_id)
+        p.node_id,
+        COALESCE((p.payload->>'inline_mode')::boolean, false) AS inline_mode,
+        p.payload->>'lan_iface'  AS lan_iface,
+        p.payload->>'wan_iface'  AS wan_iface,
+        (p.payload->>'nfqueue_num')::int AS nfqueue_num,
+        p.crta_hash AS nkscv_hash,
+        p.received_at AS last_receipt_at
+      FROM pi_telemetry_packets p
+      WHERE p.payload->>'receiptType' = 'NKSCV-CR'
+      ORDER BY p.node_id, p.received_at DESC
+    `);
+    const ts = new Date().toISOString();
+    res.json({
+      ok:          true,
+      nodes:       rows,
+      inlineCount: rows.filter((r: InlineRow) => r.inline_mode).length,
+      receipt:     { type: "NKSCV-CR", gp: "GP-NP-61", ts },
+    });
+  } catch {
+    // pi_telemetry_packets may not exist yet — gracefully degrade
+    res.json({ ok: true, nodes: [], inlineCount: 0 });
+  }
+});
+
 // ── GET /api/kojie/deploy-assignments ─────────────────────────────────────────
 // Returns all saved placement assignments so Fleet Deploy tab can pre-populate.
 // JWT required — Kojie identity verified server-side.

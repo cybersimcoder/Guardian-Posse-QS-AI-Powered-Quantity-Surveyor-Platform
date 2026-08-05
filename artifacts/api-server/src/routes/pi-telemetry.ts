@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from "express";
 import { pool } from "@workspace/db";
 import crypto from "crypto";
 import os from "os";
+import { registerDemoPiNode } from "./demo-live.js";
 
 const router = Router();
 
@@ -573,6 +574,10 @@ router.post("/pi-telemetry/heartbeat", async (req: Request, res: Response) => {
          label      = COALESCE(EXCLUDED.label, pi_telemetry_nodes.label)`,
       [nodeId, role, nodeLabel, now, ipAddress ?? req.ip]
     );
+
+    // Mirror into demo-live node registry so the booth dashboard shows this Pi
+    // as LIVE without requiring a separate /demo-live/pi-announce call.
+    registerDemoPiNode(nodeId, nodeLabel, role, ipAddress ?? req.ip ?? "unknown");
 
     // Insert packet
     type PacketRow = { id: number };

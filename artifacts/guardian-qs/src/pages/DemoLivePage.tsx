@@ -36,6 +36,8 @@ interface PiNode {
   firstSeen:     string;
   lastSeen:      string;
   announceCount: number;
+  ageSeconds:    number;
+  status:        "live" | "recent";
 }
 
 interface TelemetrySnap {
@@ -539,19 +541,30 @@ export default function DemoLivePage() {
               </div>
             ) : (
               <div className="flex flex-col gap-1.5">
-                {piNodes.map(n => (
-                  <div key={n.nodeId} className="flex items-center gap-2">
-                    <motion.div
-                      className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"
-                      animate={{ opacity: [1, 0.5, 1] }}
-                      transition={{ duration: 1.8, repeat: Infinity }}
-                    />
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-mono text-emerald-300 truncate">{n.nodeLabel}</p>
-                      <p className="text-[9px] text-slate-600 font-mono">{n.ip} · #{n.announceCount}</p>
+                {piNodes.map(n => {
+                  const isLive   = n.status === "live";
+                  const dotColor = isLive ? "bg-emerald-400" : "bg-amber-400";
+                  const labelColor = isLive ? "text-emerald-300" : "text-amber-300";
+                  const badge = isLive
+                    ? <span className="text-[8px] font-bold text-emerald-400 bg-emerald-900/50 px-1 py-0.5 rounded leading-none">LIVE</span>
+                    : <span className="text-[8px] font-bold text-amber-400 bg-amber-900/40 px-1 py-0.5 rounded leading-none">RECENT</span>;
+                  return (
+                    <div key={n.nodeId} className="flex items-center gap-2">
+                      <motion.div
+                        className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${dotColor}`}
+                        animate={{ opacity: isLive ? [1, 0.4, 1] : [1, 0.6, 1] }}
+                        transition={{ duration: isLive ? 1.2 : 2.4, repeat: Infinity }}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <p className={`text-[10px] font-mono truncate ${labelColor}`}>{n.nodeLabel}</p>
+                          {badge}
+                        </div>
+                        <p className="text-[9px] text-slate-600 font-mono">{n.ip} · #{n.announceCount} · {n.ageSeconds}s ago</p>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

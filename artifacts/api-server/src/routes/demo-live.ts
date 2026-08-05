@@ -42,7 +42,8 @@ interface Receipt {
   seq:       number;
 }
 
-interface PiNode {
+// Stored in the piNodes Map (no computed fields)
+interface StoredPiNode {
   nodeId:        string;
   nodeLabel:     string;
   domain:        string;
@@ -50,6 +51,12 @@ interface PiNode {
   firstSeen:     string;
   lastSeen:      string;
   announceCount: number;
+}
+
+// Returned to clients — includes tiered status computed at read time
+interface PiNode extends StoredPiNode {
+  ageSeconds: number;
+  status:     "live" | "recent";
 }
 
 interface DemoState {
@@ -93,16 +100,55 @@ let state: DemoState = {
 };
 
 // ── Pi node registry ──────────────────────────────────────────────────────────
-// Tracks every Pi that has called /demo-live/pi-announce.
+// Tracks every Pi that has announced or sent a heartbeat.
 // Nodes not seen in 5 minutes are considered offline.
 
-const piNodes = new Map<string, PiNode>();
+const piNodes = new Map<string, StoredPiNode>();
 
-const PI_STALE_MS = 5 * 60 * 1000; // 5 minutes
+/**
+ * Register or refresh a Pi node from any ingestion path (pi-announce, heartbeat).
+ * Exported so pi-telemetry.ts can call this when a heartbeat arrives, ensuring the
+ * Discovered Nodes panel stays populated even when Pis use the telemetry heartbeat
+ * path rather than the explicit pi-announce endpoint.
+ */
+export function registerDemoPiNode(
+  nodeId: string,
+  nodeLabel: string,
+  domain: string,
+  ip: string,
+): { isNew: boolean } {
+  const ts       = new Date().toISOString();
+  const isNew    = !piNodes.has(nodeId);
+  const existing = piNodes.get(nodeId);
+  const node: StoredPiNode = {
+    nodeId,
+    nodeLabel:     nodeLabel || existing?.nodeLabel || nodeId,
+    domain:        domain    || existing?.domain    || "general",
+    ip:            ip        || existing?.ip        || "unknown",
+    firstSeen:     existing?.firstSeen || ts,
+    lastSeen:      ts,
+    announceCount: (existing?.announceCount || 0) + 1,
+  };
+  piNodes.set(nodeId, node);
+  return { isNew };
+}
+
+const PI_STALE_MS  = 5 * 60 * 1000; // 5 minutes — remove from list
+const PI_LIVE_MS   =      60 * 1000; // 60 seconds — considered LIVE
 
 function activePiNodes(): PiNode[] {
-  const cutoff = Date.now() - PI_STALE_MS;
-  return Array.from(piNodes.values()).filter(n => new Date(n.lastSeen).getTime() > cutoff);
+  const now    = Date.now();
+  const cutoff = now - PI_STALE_MS;
+  return Array.from(piNodes.values())
+    .filter(n => new Date(n.lastSeen).getTime() > cutoff)
+    .map(n => {
+      const ageSeconds = Math.floor((now - new Date(n.lastSeen).getTime()) / 1000);
+      return {
+        ...n,
+        ageSeconds,
+        status: ageSeconds <= 60 ? "live" : "recent",
+      } as PiNode;
+    });
 }
 
 // ── SSE clients ───────────────────────────────────────────────────────────────
@@ -366,7 +412,7 @@ router.post("/demo-live/pi-announce", (req: Request, res: Response) => {
   const isNew   = !piNodes.has(nodeId);
   const existing = piNodes.get(nodeId);
 
-  const node: PiNode = {
+  const node: StoredPiNode = {
     nodeId,
     nodeLabel:     nodeLabel || existing?.nodeLabel || nodeId,
     domain:        domain    || existing?.domain    || "general",
