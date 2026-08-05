@@ -159,6 +159,7 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
       label: "GP Workspace Apps",
       items: [
         { name: "PCM^RTOS Grid",            path: "/guardianposse-grid/",        icon: Cpu,          external: true },
+        { name: "Forward Plan Engine",      path: "/forward-plan-engine/",      icon: Layers,       external: true },
         { name: "Guardian CRM",             path: "/guardian-crm/",             icon: Users,        external: true },
         { name: "Verified Legal AI",        path: "/verified-legal-ai/",        icon: Scale,        external: true },
         { name: "AI Governance Evidence",   path: "/ai-governance-evidence/",   icon: ShieldCheck,  external: true },
