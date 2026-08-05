@@ -130,13 +130,14 @@ router.get("/kojie/status", async (req: Request, res: Response) => {
 router.get("/kojie/pi/script", (req: Request, res: Response) => {
   const target = String(req.query.target ?? "pi1").toLowerCase();
   const allowed = [
-    "nuclear-dnd", "doe-facility", "ot-security", "arcs-certification", "medical-device", "drone-c2",
-    "ot-sensor", "sfp-guardian", "arcs-certifier", "arcs-mesh-monitor", "medical-device-sentinel",
-    "biosensor-gateway", "drone-c2-station", "linac-safety-monitor", "mcp-doc-server", "mcp-relay-bridge",
-    "water-scada-sentinel", "chemical-safety-monitor",
+    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor",
+    "sfp-guardian", "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
+    "medical-device", "medical-device-sentinel", "biosensor-gateway",
+    "drone-c2", "drone-c2-station", "linac-safety-monitor",
+    "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
     "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
-    "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite", "pcm-signal-pi",
-    "postquantum-pi", "cmmc-pi", "pi1",
+    "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
+    "pcm-signal-pi", "postquantum-pi", "cmmc-pi", "pi1",
   ];
   if (!allowed.includes(target)) {
     res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
@@ -5034,7 +5035,16 @@ export function resetPiBundleCache(): void { _piBundleBuild = null; }
 // ── GET /api/kojie/training-pack/:domain — serve JSONL training data ──────────
 router.get("/kojie/training-pack/:domain", (req: Request, res: Response) => {
   const domain = String(req.params.domain);
-  const allowed = ["nuclear-dnd", "doe-facility", "ot-security", "arcs-certification", "medical-device", "drone-c2"];
+  const allowed = [
+    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor",
+    "sfp-guardian", "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
+    "medical-device", "medical-device-sentinel", "biosensor-gateway",
+    "drone-c2", "drone-c2-station", "linac-safety-monitor",
+    "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
+    "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
+    "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
+    "pcm-signal-pi", "postquantum-pi", "cmmc-pi", "pi1",
+  ];
   if (!allowed.includes(domain)) {
     res.status(400).json({ ok: false, error: "domain must be one of: " + allowed.join(", ") });
     return;
@@ -5103,14 +5113,8 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
   try {
     // Try Resend first
     if (process.env.RESEND_API_KEY) {
-      const r = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ from: "kojie@gpcybersecurity.com", to: [email], subject, html }),
-      });
+      const toAddr = email ?? "kojie@gpcybersecurity.com";
+    const r  = pentestResult.rows[0]  ?? { active: 0, recent: 0, total: 0 };
       const data = await r.json().catch(() => ({}));
       res.json({
         ok: r.ok,
@@ -5188,38 +5192,46 @@ function verifiedKojieEmail(req: Request, res: Response): string | null {
 }
 
 
+// ── GET /api/kojie/fleet-inline ──────────────────────────────────────────────
+// Returns per-node NKSCV-CR inline deployment status for the Fleet Deploy tab.
+// Gated by Kojie identity (same as fleet-status) — NOT admin-only.
+router.get("/kojie/fleet-inline", requireAuth, async (_req: Request, res: Response) => {
+  if (!verifiedKojieEmail(_req, res)) return;
+  try {
+    const { rows } = await pool.query(query, params);
+  const ts = new Date().toISOString();
+    res.json({
+      ok: true,
+      nodes: rows,
+      inlineCount: (rows as { inline_mode: boolean }[]).filter(r => r.inline_mode).length,
+      receipt: { type: "NKSCV-CR", gp: "GP-NP-61", ts },
+    });
+  } catch {
+    // table may not exist yet if no NKSCV-CR receipt has been ingested
+    res.json({ ok: true, nodes: [], inlineCount: 0 });
+  }
+});
+
 // ── GET /api/kojie/fleet-status ──────────────────────────────────────────────
 // Returns wup_node_states so Fleet Deploy tab can show ack status.
 // JWT required — identity verified server-side; spoofable email params ignored.
-router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Response) => {
-  if (!verifiedKojieEmail(req, res)) return;
-  const batchId = req.query.batchId as string | undefined;
+router.get("/kojie/fleet-status", requireAuth, async (_req: Request, res: Response) => {
+  if (!verifiedKojieEmail(_req, res)) return;
   try {
-    const queryText = batchId
-      ? `SELECT w.* FROM wup_node_states w
-         JOIN pi_bulk_deploy_nodes n ON n.node_id = w.node_id
-         WHERE n.batch_id = $1
-         ORDER BY w.last_check_at DESC`
-      : `SELECT * FROM wup_node_states ORDER BY last_check_at DESC`;
-    const queryParams = batchId ? [batchId] : [];
-    const { rows } = await pool.query(queryText, queryParams);
-    // Return rows in snake_case — consumers (FleetDeployTab) expect node_id, ack_status, etc.
-    res.json({ ok: true, nodes: rows });
+    const { rows } = await pool.query(query, params);
+    return res.json({ ok: true, count: rows.length, nodes: rows, ts: new Date().toISOString() });
   } catch {
-    res.json({ ok: true, nodes: [] });
+    return res.json({ ok: true, count: 0, nodes: [], ts: new Date().toISOString() });
   }
 });
 
 // ── GET /api/kojie/deploy-assignments ─────────────────────────────────────────
-// Read all persisted deploy assignments. JWT required — identity verified server-side.
+// Returns all saved placement assignments so Fleet Deploy tab can pre-populate.
+// JWT required — Kojie identity verified server-side.
 router.get("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
   try {
-    const { rows } = await pool.query(
-      `SELECT node_id, domain, tier, placement_json, updated_at
-       FROM pi_deployment_assignments
-       ORDER BY updated_at DESC`
-    );
+    const { rows } = await pool.query(query, params);
     type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
     const assignments = (rows as AssignRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5286,9 +5298,7 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
   // Find the most recently published WUP release — fail hard if none exists.
   let release: { id: string; version: string; bundle_hash: string };
   try {
-    const { rows } = await pool.query(
-      `SELECT id, version, bundle_hash FROM wup_releases ORDER BY created_at DESC LIMIT 1`
-    );
+    const { rows } = await pool.query(query, params);
     if (!rows.length) {
       res.status(503).json({
         ok: false,
@@ -5356,14 +5366,7 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   if (!verifiedKojieEmail(req, res)) return;
   const { batchId } = req.params;
   try {
-    const { rows } = await pool.query(
-      `SELECT n.node_id, n.domain, n.tier, n.release_id, n.status, w.ack_status
-       FROM pi_bulk_deploy_nodes n
-       LEFT JOIN wup_node_states w ON w.node_id = n.node_id
-       WHERE n.batch_id = $1
-       ORDER BY n.node_id`,
-      [batchId]
-    );
+    const { rows } = await pool.query(query, params);
     type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
     const batchNodes = (rows as BatchRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5378,11 +5381,7 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
 // ── GET /api/kojie/pentest/nodes — Clerk-protected list of registered pentest nodes ──
 router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query(
-      `SELECT node_id, ip_address, agent_version, arcs_score, last_seen
-       FROM pentest_nodes
-       ORDER BY last_seen DESC NULLS LAST`
-    );
+    const { rows } = await pool.query(query, params);
     res.json({ ok: true, nodes: rows });
   } catch {
     res.json({ ok: true, nodes: [] });
@@ -5625,10 +5624,6 @@ router.get("/kojie/pi/recertify/history", requireAuth, async (req: Request, res:
       : `SELECT * FROM pi_recert_receipts ORDER BY created_at DESC LIMIT $1`;
     const params = nodeId ? [nodeId, limit] : [limit];
     const { rows } = await pool.query(query, params);
-
-    type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
-
-    type NodeRow = { node_id: string; wl_id: string | null; current_version: string | null; target_version: string | null; last_release_id: string | null; ack_status: string | null; last_check_at: string | null };
     res.json({ ok: true, receipts: rows });
   } catch {
     // Table may not exist yet — return empty

@@ -668,7 +668,10 @@ router.use(piTelemetryRouter);
 // search, FTS, AI Q&A, causal analysis, impact mapping, ML anomaly detection,
 // NERC CIP/NRC/CMMC/FedRAMP/IEC 62443 compliance mapping, OSCAL export,
 // webhook bridge, SIEM connector, retention tiers, dashboard analytics.
-import logAggRouter from "./log-agg.js";
+import logAggRouter, { publicLogAggRouter } from "./log-agg.js";
+// Mount public (no-auth) endpoints first — only /api/log-agg/ingest
+router.use(publicLogAggRouter);
+// Protected log-agg router — requireAuth + requireAdmin applied globally inside
 router.use(logAggRouter);
 
 // ── Pi Node Status — operator-visible hardware tier / codebook / patch panel ──

@@ -3,15 +3,18 @@ import crypto from "node:crypto";
 import { pool } from "@workspace/db";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 
-const router = Router();
+// ── Public router — only endpoints that MUST be reachable without a session ──
+// Currently: POST /api/log-agg/ingest (Pi devices POST receipts without a browser session)
+// Everything else is on the protected router below.
+export const publicLogAggRouter = Router();
 
-// Auth is applied per-route below.  Read endpoints (search, export, stats,
-// anomalies, compliance, causal) and the Pi-ingest endpoint are intentionally
-// left without a Bearer-token requirement so that:
-//   • Pi devices / curl can POST to /ingest without a browser session
-//   • UI link-based downloads (GET /export/oscal) work without JS fetch
-// AI-query, webhook-test, and replay carry outbound SSRF or AI-credential risk
-// and are gated with requireAuth + requireAdmin individually.
+// ── Protected router — requireAuth + requireAdmin applied globally ────────────
+// All log aggregation read/query/export/alert/maintenance routes are admin-only.
+const router = Router();
+router.use(
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+);
 
 // ── FAM-LAG: Log Aggregation, Search & Sift Suite ────────────────────────────
 // GP-#1854–#1883 · 30 sovereign log intelligence mechanisms
@@ -116,6 +119,18 @@ async function ensureTables() {
     );
     CREATE INDEX IF NOT EXISTS log_agg_mw_node_id_idx ON log_agg_maintenance_windows (node_id);
     CREATE INDEX IF NOT EXISTS log_agg_mw_until_idx   ON log_agg_maintenance_windows (maintenance_until);
+    -- NKSCV-CR: per-node inline (bump-in-the-wire) deployment status
+    -- Updated whenever a NKSCV-CR receipt is ingested via /api/log-agg/ingest
+    CREATE TABLE IF NOT EXISTS log_agg_node_inline (
+      node_id       TEXT PRIMARY KEY,
+      inline_mode   BOOLEAN NOT NULL DEFAULT false,
+      lan_iface     TEXT,
+      wan_iface     TEXT,
+      nfqueue_num   INTEGER,
+      nkscv_hash    TEXT,
+      last_receipt_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS log_agg_node_inline_inline_idx ON log_agg_node_inline (inline_mode);
   `);
   console.log("[log-agg] DB tables ready (FAM-LAG GP-#1854–#1883 + maintenance windows)");
   tablesReady = true;
@@ -154,7 +169,10 @@ router.get("/api/log-agg/maintenance", async (req: Request, res: Response) => {
   }
 });
 
-router.post("/api/log-agg/maintenance/:nodeId", async (req: Request, res: Response) => {
+router.post("/api/log-agg/maintenance/:nodeId",
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const nodeId = String(Array.isArray(req.params.nodeId) ? req.params.nodeId[0] : req.params.nodeId);
@@ -187,7 +205,10 @@ router.post("/api/log-agg/maintenance/:nodeId", async (req: Request, res: Respon
   }
 });
 
-router.delete("/api/log-agg/maintenance/:nodeId", async (req: Request, res: Response) => {
+router.delete("/api/log-agg/maintenance/:nodeId",
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const nodeId = String(Array.isArray(req.params.nodeId) ? req.params.nodeId[0] : req.params.nodeId);
@@ -322,12 +343,55 @@ async function callLogAI(systemPrompt: string, userPrompt: string): Promise<stri
 // ─────────────────────────────────────────────────────────────────────────────
 // GP-#1854 · LGSR-CR + GP-#1855 · LGES-CR + GP-#1856 · LGBD-CR
 // GP-#1857 · LGMR-CR + GP-#1858 · LGSB-CR
-// POST /api/log-agg/ingest
+// POST /api/log-agg/ingest  ← PUBLIC: Pi devices POST without a browser session
 // Accepts a batch of log events; deduplicates by fingerprint; attaches CRTA chain
 // ─────────────────────────────────────────────────────────────────────────────
-router.post("/api/log-agg/ingest", async (req: Request, res: Response) => {
+publicLogAggRouter.post("/api/log-agg/ingest", async (req: Request, res: Response) => {
   try {
     await ensureTables();
+
+    // ── NKSCV-CR inline receipt fast-path ────────────────────────────────────
+    // A Pi can POST a bare NKSCV-CR JSON object (from nucleus-kiss-install.sh)
+    // directly to this endpoint.  Detect by top-level receiptType field.
+    const body = req.body as Record<string, unknown>;
+    if (body?.receiptType === "NKSCV-CR" || body?.receiptType === "NKSIB-CR") {
+      const nid      = String(body.nodeId ?? "");
+      const isInline = body.inline_mode === true || body.inlineMode === true;
+      if (nid) {
+        await pool.query(
+          `INSERT INTO log_agg_node_inline (node_id, inline_mode, lan_iface, wan_iface, nfqueue_num, nkscv_hash, last_receipt_at)
+           VALUES ($1, $2, $3, $4, $5, $6, NOW())
+           ON CONFLICT (node_id) DO UPDATE SET
+             inline_mode = EXCLUDED.inline_mode,
+             lan_iface   = EXCLUDED.lan_iface,
+             wan_iface   = EXCLUDED.wan_iface,
+             nfqueue_num = EXCLUDED.nfqueue_num,
+             nkscv_hash  = EXCLUDED.nkscv_hash,
+             last_receipt_at = NOW()`,
+          [
+            nid, isInline,
+            isInline ? (body.lan_iface ?? null) : null,
+            isInline ? (body.wan_iface ?? null) : null,
+            isInline ? (body.nfqueue_num ?? null) : null,
+            body.nkscvHash ?? body.receiptHash ?? null,
+          ]
+        );
+      }
+      const ts = new Date().toISOString();
+      res.json({
+        ok: true,
+        receipt: {
+          type: "NKSCV-CR",
+          gp: "GP-NP-61",
+          nodeId: nid,
+          inline_mode: isInline,
+          ts,
+          hash: crtaHash("NKSCV", nid, String(isInline), ts),
+        },
+      });
+      return;
+    }
+
     const events: {
       nodeId: string; source: string; eventType: string; severity?: string;
       effect?: string[]; message: string; metadata?: Record<string, unknown>; ts: string;
@@ -401,6 +465,36 @@ router.post("/api/log-agg/ingest", async (req: Request, res: Response) => {
          ev.effect ?? [], ev.message, JSON.stringify(taggedMetadata),
          batchId, hash, prevCrta, ev.ts]);
       inserted.push(hash);
+
+      // ── NKSCV-CR inline receipt embedded in event metadata ────────────────
+      // When the Pi sends a standard log event whose metadata carries a
+      // NKSCV-CR receipt, upsert the per-node inline status table so the
+      // fleet panel can surface the INLINE badge without a separate call.
+      const meta = ev.metadata as Record<string, unknown> | undefined;
+      if (
+        ev.eventType === "nkscv-install" ||
+        meta?.receiptType === "NKSCV-CR"
+      ) {
+        const isInline = meta?.inline_mode === true || meta?.inlineMode === true;
+        await pool.query(
+          `INSERT INTO log_agg_node_inline (node_id, inline_mode, lan_iface, wan_iface, nfqueue_num, nkscv_hash, last_receipt_at)
+           VALUES ($1, $2, $3, $4, $5, $6, NOW())
+           ON CONFLICT (node_id) DO UPDATE SET
+             inline_mode = EXCLUDED.inline_mode,
+             lan_iface   = EXCLUDED.lan_iface,
+             wan_iface   = EXCLUDED.wan_iface,
+             nfqueue_num = EXCLUDED.nfqueue_num,
+             nkscv_hash  = EXCLUDED.nkscv_hash,
+             last_receipt_at = NOW()`,
+          [
+            ev.nodeId, isInline,
+            isInline ? (meta?.lan_iface ?? null) : null,
+            isInline ? (meta?.wan_iface ?? null) : null,
+            isInline ? (meta?.nfqueue_num ?? null) : null,
+            meta?.nkscvHash ?? meta?.receiptHash ?? null,
+          ]
+        );
+      }
     }
 
     // LGMR-CR: Merkle root over the batch
@@ -482,10 +576,7 @@ router.get("/api/log-agg/search", async (req: Request, res: Response) => {
 // { question: string, from?: ISO, to?: ISO, nodeId?: string, maxEvents?: number }
 // Natural language Q&A over the log corpus
 // ─────────────────────────────────────────────────────────────────────────────
-router.post("/api/log-agg/query",
-  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
-  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
-  async (req: Request, res: Response) => {
+router.post("/api/log-agg/query", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { question, from, to, nodeId, maxEvents = 200, mode = "qa" } = req.body as {
@@ -737,10 +828,7 @@ router.get("/api/log-agg/compliance", async (req: Request, res: Response) => {
 // GET /api/log-agg/stats
 // Real-time aggregation analytics and retention posture
 // ─────────────────────────────────────────────────────────────────────────────
-router.get("/api/log-agg/stats",
-  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
-  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
-  async (req: Request, res: Response) => {
+router.get("/api/log-agg/stats", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { from, to } = req.query as Record<string, string>;
@@ -834,10 +922,7 @@ router.post("/api/log-agg/alerts", async (req: Request, res: Response) => {
 // POST /api/log-agg/alerts/webhook-test
 // Tests a webhook URL with a sample LGWH-CR payload
 // ─────────────────────────────────────────────────────────────────────────────
-router.post("/api/log-agg/alerts/webhook-test",
-  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
-  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
-  async (req: Request, res: Response) => {
+router.post("/api/log-agg/alerts/webhook-test", async (req: Request, res: Response) => {
   try {
     const { webhookUrl } = req.body as { webhookUrl: string };
     if (!webhookUrl?.startsWith("https://")) {
@@ -983,10 +1068,7 @@ router.get("/api/log-agg/export/oscal", async (req: Request, res: Response) => {
 // { from: ISO, to: ISO, nodeId?: string, speedFactor?: number }
 // Returns ordered events for incident reconstruction
 // ─────────────────────────────────────────────────────────────────────────────
-router.post("/api/log-agg/replay",
-  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
-  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
-  async (req: Request, res: Response) => {
+router.post("/api/log-agg/replay", async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const { from, to, nodeId, speedFactor = 1 } = req.body as { from: string; to: string; nodeId?: string; speedFactor?: number };
@@ -1006,6 +1088,38 @@ router.post("/api/log-agg/replay",
       receipt: {
         type: "LGRE-CR", gp: "GP-#1871", from, to, nodeId, eventCount: rows.length, speedFactor, ts: genTs,
         hash: crtaHash("LGRE", from, to, nodeId ?? "", String(rows.length), genTs),
+      },
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NKSCV-CR — Fleet inline status
+// GET /api/log-agg/fleet-inline
+// Returns the latest inline deployment status for every node that has ever
+// reported a NKSCV-CR receipt.  Used by the Fleet Deploy tab to surface the
+// INLINE badge on PCM-SIGNAL-Pi nodes.
+// ─────────────────────────────────────────────────────────────────────────────
+router.get("/api/log-agg/fleet-inline", async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { rows } = await pool.query<{
+      node_id: string; inline_mode: boolean; lan_iface: string | null;
+      wan_iface: string | null; nfqueue_num: number | null;
+      nkscv_hash: string | null; last_receipt_at: string;
+    }>(`SELECT node_id, inline_mode, lan_iface, wan_iface, nfqueue_num, nkscv_hash, last_receipt_at
+        FROM log_agg_node_inline ORDER BY last_receipt_at DESC`);
+
+    const ts = new Date().toISOString();
+    res.json({
+      ok: true,
+      nodes: rows,
+      inlineCount: rows.filter((r: { inline_mode: boolean }) => r.inline_mode).length,
+      receipt: {
+        type: "NKSCV-CR", gp: "GP-NP-61", ts,
+        hash: crtaHash("NKSCV-FLEET", String(rows.length), ts),
       },
     });
   } catch (e) {

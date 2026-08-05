@@ -8,7 +8,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Cpu, RefreshCw, CheckCircle2, AlertTriangle, Clock, MinusCircle,
   ChevronDown, ChevronRight, Printer, Upload, Square, CheckSquare,
-  MapPin, Shield, Server, Radio, Trash2, Monitor,
+  MapPin, Shield, Server, Radio, Trash2, Monitor, GitBranch,
 } from "lucide-react";
 import { openPrintReport } from "@/lib/print-report";
 
@@ -22,6 +22,15 @@ type MeshPeer = {
   last_seen: string | null;
 };
 
+type NodeInlineStatus = {
+  node_id: string;
+  inline_mode: boolean;
+  lan_iface: string | null;
+  wan_iface: string | null;
+  nfqueue_num: number | null;
+  nkscv_hash: string | null;
+  last_receipt_at: string;
+};
 type WupNode = {
   node_id: string;
   wl_id: string;
@@ -202,8 +211,64 @@ function getDefaultPlacement(domain: string): PlacementData {
   return { ...EMPTY_PLACEMENT, ...(PLACEMENT_DEFAULTS[domain] ?? {}) };
 }
 
-// ── Small helper components ───────────────────────────────────────────────────
-
+function InlineBadge({ info }: { info: NodeInlineStatus }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative inline-block">
+      <button
+        data-testid="inline-badge"
+        onClick={() => setOpen(o => !o)}
+        className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded border border-sky-600 bg-sky-900/40 text-sky-300 hover:bg-sky-800/60 transition-colors cursor-pointer"
+        title="Click for interface details"
+      >
+        <GitBranch className="w-3 h-3" />
+        INLINE
+      </button>
+      {open && (
+        <>
+          {/* Backdrop */}
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          {/* Popover */}
+          <div className="absolute left-0 top-full mt-1 z-20 w-64 rounded-xl border border-sky-700/60 bg-slate-900 shadow-xl p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <GitBranch className="w-3.5 h-3.5 text-sky-400" />
+              <span className="text-xs font-bold text-sky-300 uppercase tracking-wide">Inline Deployment</span>
+              <span className="text-[9px] font-mono text-slate-600 ml-auto">NKSCV-CR</span>
+            </div>
+            <div className="space-y-1.5 text-xs">
+              <div className="flex justify-between">
+                <span className="text-slate-500">LAN iface</span>
+                <span className="font-mono text-slate-200">{info.lan_iface ?? "—"}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">WAN iface</span>
+                <span className="font-mono text-slate-200">{info.wan_iface ?? "—"}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">NFQUEUE</span>
+                <span className="font-mono text-slate-200">{info.nfqueue_num ?? "—"}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Last receipt</span>
+                <span className="font-mono text-slate-400 text-[10px]">
+                  {new Date(info.last_receipt_at).toLocaleString()}
+                </span>
+              </div>
+              {info.nkscv_hash && (
+                <div className="mt-1 pt-1 border-t border-slate-800">
+                  <span className="text-[9px] font-mono text-emerald-500 break-all">CRTA·{info.nkscv_hash.slice(0, 16)}…</span>
+                </div>
+              )}
+            </div>
+            <p className="mt-2 text-[9px] text-slate-600 leading-snug">
+              Bump-in-the-wire: packets forwarded LAN↔WAN and intercepted by codec via NFQUEUE {info.nfqueue_num ?? "?"}.
+            </p>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 function WupBadge({ status }: { status: string | null }) {
   if (!status) return <span className="text-xs font-mono text-slate-600">— never</span>;
   if (status === "applied")
@@ -237,6 +302,8 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
   const [wupNodes,    setWupNodes]    = useState<WupNode[]>([]);
   const [assignments, setAssignments] = useState<Record<string, DeployAssignment>>({});
   const [loading,     setLoading]     = useState(false);
+  // NKSCV-CR: per-node inline deployment status keyed by node_id
+  const [inlineMap,   setInlineMap]   = useState<Record<string, NodeInlineStatus>>({});
 
   const [selectedNodes,    setSelectedNodes]    = useState<Set<string>>(new Set());
   const [expandedNode,     setExpandedNode]     = useState<string | null>(null);
@@ -286,10 +353,11 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [topoRes, fleetRes, assignRes] = await Promise.all([
+      const [topoRes, fleetRes, assignRes, inlineRes] = await Promise.all([
         fetch(`${API}/api/pi-mesh/topology`).catch(() => null),
         fetch(`${API}/api/kojie/fleet-status?email=${emailQ}`, { headers: authHeaders() }),
         fetch(`${API}/api/kojie/deploy-assignments?email=${emailQ}`, { headers: authHeaders() }),
+        fetch(`${API}/api/kojie/fleet-inline`, { headers: authHeaders() }).catch(() => null),
       ]);
 
       // Topology is optional — flag degraded mode if it failed or returned non-ok
@@ -307,6 +375,16 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
         const map: Record<string, DeployAssignment> = {};
         for (const a of assignData.assignments) map[a.nodeId] = a;
         setAssignments(map);
+      }
+
+      // NKSCV-CR inline status — optional, gracefully absent if endpoint not yet reached
+      if (inlineRes?.ok) {
+        const inlineData = await inlineRes.json().catch(() => ({})) as { nodes?: NodeInlineStatus[] };
+        if (Array.isArray(inlineData?.nodes)) {
+          const m: Record<string, NodeInlineStatus> = {};
+          for (const n of inlineData.nodes) m[n.node_id] = n;
+          setInlineMap(m);
+        }
       }
     } catch { /* fleet-status / assign failures — topology state already set above */ } finally { setLoading(false); }
   }, [API, emailQ]);
@@ -647,6 +725,8 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
             const isSelected  = selectedNodes.has(peer.node_id);
             const placement   = placementEdits[peer.node_id] ?? a?.placement ?? (a?.domain ? getDefaultPlacement(a.domain) : EMPTY_PLACEMENT);
             const isEditing   = !!placementEdits[peer.node_id];
+            const inlineInfo  = inlineMap[peer.node_id];
+            const isInline    = inlineInfo?.inline_mode === true;
 
             return (
               <div key={peer.node_id} className="border-b border-slate-800/60 last:border-0">
@@ -658,7 +738,10 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
                     </button>
                   </div>
                   <div className="min-w-0">
-                    <div className="text-slate-200 text-xs font-bold truncate">{peer.node_id}</div>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-slate-200 text-xs font-bold truncate">{peer.node_id}</span>
+                      {isInline && <InlineBadge info={inlineInfo} />}
+                    </div>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${peer.status === "active" ? "bg-emerald-400" : "bg-slate-600"}`} />
                       <span className="text-xs text-slate-600 truncate">
