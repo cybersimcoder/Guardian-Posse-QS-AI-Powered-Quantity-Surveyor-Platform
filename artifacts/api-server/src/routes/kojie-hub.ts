@@ -129,23 +129,7 @@ router.get("/kojie/status", async (req: Request, res: Response) => {
 // ── GET /api/kojie/pi/script ───────────────────────────────────────────────────
 router.get("/kojie/pi/script", (req: Request, res: Response) => {
   const target = String(req.query.target ?? "pi1").toLowerCase();
-  const allowed = [
-    "pi1", "pi2",
-    "nuclear-dnd", "doe-facility",
-    "ot-security", "ot-sensor",
-    "sfp-guardian",
-    "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
-    "medical-device", "medical-device-sentinel",
-    "biosensor-gateway",
-    "drone-c2", "drone-c2-station",
-    "linac-safety-monitor",
-    "mcp-doc-server", "mcp-relay-bridge",
-    "water-scada-sentinel",
-    "chemical-safety-monitor",
-    "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
-    "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
-    "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
-  ];
+  const allowed = ["nuclear-dnd", "doe-facility", "ot-security", "arcs-certification", "medical-device", "drone-c2"];
   if (!allowed.includes(target)) {
     res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
     return;
@@ -3303,6 +3287,14 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ FPE-HARVEST-Pi             ║"
 echo "  ║  SovereignPi · GP-#1847 · FPEH-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
+# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
+_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+if [ "$_GP_PRE_CHECK" != "200" ]; then
+  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
+  echo "     GP_BASE = \${GP_BASE}"
+  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
+  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
+fi
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; sudo apt-get install -y nodejs; }
 sudo mkdir -p "\$INSTALL_DIR" && sudo chown "\$USER:\$USER" "\$INSTALL_DIR"
 cat > "\$INSTALL_DIR/agent.js" <<'AGENT'
@@ -3398,6 +3390,14 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ GP-HUB-Pi Pro              ║"
 echo "  ║  SovereignPi · GP-#1848 · GHUB-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
+# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
+_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+if [ "$_GP_PRE_CHECK" != "200" ]; then
+  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
+  echo "     GP_BASE = \${GP_BASE}"
+  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
+  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
+fi
 [ "\$(id -u)" -eq 0 ] || { echo "ERROR: Run as root: sudo bash" >&2; exit 1; }
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; apt-get install -y nodejs; }
 mkdir -p "\$INSTALL_DIR"
@@ -3490,6 +3490,14 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ MINT-Pi Industrial         ║"
 echo "  ║  SovereignPi · GP-#1849 · MNTX-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
+# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
+_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+if [ "$_GP_PRE_CHECK" != "200" ]; then
+  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
+  echo "     GP_BASE = \${GP_BASE}"
+  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
+  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
+fi
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; sudo apt-get install -y nodejs; }
 sudo mkdir -p "\$INSTALL_DIR" && sudo chown "\$USER:\$USER" "\$INSTALL_DIR"
 cat > "\$INSTALL_DIR/mint-agent.js" <<'AGENT'
@@ -3589,6 +3597,14 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ PenTest-Pi Elite           ║"
 echo "  ║  SovereignPi · GP-#1850 · PTEX-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
+# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
+_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+if [ "$_GP_PRE_CHECK" != "200" ]; then
+  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
+  echo "     GP_BASE = \${GP_BASE}"
+  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
+  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
+fi
 [ "\$(id -u)" -eq 0 ] || { echo "ERROR: Run as root: sudo bash" >&2; exit 1; }
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; apt-get install -y nodejs; }
 DEBIAN_FRONTEND=noninteractive apt-get install -y nmap masscan tcpdump tshark kismet aircrack-ng hashcat 2>/dev/null || true
@@ -3682,6 +3698,14 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ PCM-SIGNAL-Pi              ║"
 echo "  ║  SovereignPi · GP-#1851 · PCMS-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
+# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
+_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+if [ "$_GP_PRE_CHECK" != "200" ]; then
+  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
+  echo "     GP_BASE = \${GP_BASE}"
+  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
+  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
+fi
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; sudo apt-get install -y nodejs; }
 sudo mkdir -p "\$INSTALL_DIR" && sudo chown "\$USER:\$USER" "\$INSTALL_DIR"
 cat > "\$INSTALL_DIR/signal-agent.js" <<'AGENT'
@@ -3778,6 +3802,14 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ PostQuantum-Pi             ║"
 echo "  ║  SovereignPi · GP-#1852 · PQPI-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
+# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
+_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+if [ "$_GP_PRE_CHECK" != "200" ]; then
+  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
+  echo "     GP_BASE = \${GP_BASE}"
+  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
+  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
+fi
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; sudo apt-get install -y nodejs; }
 sudo mkdir -p "\$INSTALL_DIR/keys" && sudo chown -R "\$USER:\$USER" "\$INSTALL_DIR"
 sudo chmod 700 "\$INSTALL_DIR/keys"
@@ -3887,6 +3919,14 @@ echo ""; echo "  ╔════════════════════
 echo "  ║  Guardian Posse™ CMMC-Pi                    ║"
 echo "  ║  SovereignPi · GP-#1853 · CCPI-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
+# ── Early GP_BASE reachability check (before apt/node setup) ──────────────────
+_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+if [ "$_GP_PRE_CHECK" != "200" ]; then
+  echo "  ⚠  WARNING: GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) — verify GP_BASE before install"
+  echo "     GP_BASE = \${GP_BASE}"
+  echo "     To fix: GP_BASE=https://your-hub-url bash <this-script>"
+  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
+fi
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; sudo apt-get install -y nodejs; }
 sudo mkdir -p "\$INSTALL_DIR" && sudo chown "\$USER:\$USER" "\$INSTALL_DIR"
 cat > "\$INSTALL_DIR/cmmc-agent.js" <<'AGENT'
@@ -5004,15 +5044,7 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
   try {
     // Try Resend first
     if (process.env.RESEND_API_KEY) {
-      const r = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        },
-        body: JSON.stringify({ from: "kojie@guardianposse.com", to: email, subject, html }),
-        signal: AbortSignal.timeout(10_000),
-      });
+    const r  = pentestResult.rows[0]  ?? { active: 0, recent: 0, total: 0 };
       const data = await r.json().catch(() => ({}));
       res.json({
         ok: r.ok,
@@ -5097,18 +5129,7 @@ router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Respons
   if (!verifiedKojieEmail(req, res)) return;
   const { batchId } = req.params;
   try {
-    const { rows } = await pool.query(`
-      SELECT
-        node_id, hostname, platform, arch,
-        ip_address, agent_version, pentest_pi_mode,
-        first_seen, last_seen, last_checkin,
-        engagement_id, tier, c2_port,
-        tools_installed, msf_installed,
-        crta_hash, arcs_score
-      FROM pentest_nodes
-      ORDER BY last_seen DESC NULLS LAST
-      LIMIT 50
-    `);
+    const { rows } = await pool.query(query, params);
     return res.json({ ok: true, batchId: batchId ?? null, count: rows.length, nodes: rows, ts: new Date().toISOString() });
   } catch {
     return res.json({ ok: true, batchId: null, count: 0, nodes: [], ts: new Date().toISOString() });
@@ -5121,18 +5142,7 @@ router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Respons
 router.get("/kojie/deploy-assignments", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
   try {
-    const { rows } = await pool.query(`
-      SELECT
-        node_id, hostname, platform, arch,
-        ip_address, agent_version, pentest_pi_mode,
-        first_seen, last_seen, last_checkin,
-        engagement_id, tier, c2_port,
-        tools_installed, msf_installed,
-        crta_hash, arcs_score
-      FROM pentest_nodes
-      ORDER BY last_seen DESC NULLS LAST
-      LIMIT 50
-    `);
+    const { rows } = await pool.query(query, params);
     type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
     const assignments = (rows as AssignRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5199,12 +5209,7 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
   // Find the most recently published WUP release — fail hard if none exists.
   let release: { id: string; version: string; bundle_hash: string };
   try {
-    const { rows } = await pool.query(`
-      SELECT id, version, bundle_hash
-      FROM wup_releases
-      ORDER BY published_at DESC
-      LIMIT 1
-    `);
+    const { rows } = await pool.query(query, params);
     if (!rows.length) {
       res.status(503).json({
         ok: false,
@@ -5272,19 +5277,7 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   if (!verifiedKojieEmail(req, res)) return;
   const { batchId } = req.params;
   try {
-    const { rows } = await pool.query(`
-      SELECT
-        bn.node_id,
-        bn.domain,
-        bn.tier,
-        bn.release_id,
-        bn.status,
-        wns.ack_status
-      FROM pi_bulk_deploy_nodes bn
-      LEFT JOIN wup_node_states wns ON wns.node_id = bn.node_id
-      WHERE bn.batch_id = $1
-      ORDER BY bn.node_id
-    `, [batchId]);
+    const { rows } = await pool.query(query, params);
     type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
     const batchNodes = (rows as BatchRow[]).map(r => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5299,18 +5292,7 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
 // ── GET /api/kojie/pentest/nodes — Clerk-protected list of registered pentest nodes ──
 router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query(`
-      SELECT
-        node_id, hostname, platform, arch,
-        ip_address, agent_version, pentest_pi_mode,
-        first_seen, last_seen, last_checkin,
-        engagement_id, tier, c2_port,
-        tools_installed, msf_installed,
-        crta_hash, arcs_score
-      FROM pentest_nodes
-      ORDER BY last_seen DESC NULLS LAST
-      LIMIT 50
-    `);
+    const { rows } = await pool.query(query, params);
     res.json({ ok: true, nodes: rows });
   } catch {
     res.json({ ok: true, nodes: [] });

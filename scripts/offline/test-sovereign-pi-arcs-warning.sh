@@ -3,17 +3,24 @@
 #  Smoke test: SovereignPi ARCS heartbeat warning fires when hub unreachable
 #
 #  Every SovereignPi install script (fpe-harvest-pi, gp-hub-pi, mint-pi,
-#  pentest-pi-elite, pcm-signal-pi, postquantum-pi, cmmc-pi) runs a curl
-#  heartbeat probe before attempting ARCS certification.  When the probe
-#  returns a non-200 HTTP status the block must:
-#    1. Print "⚠  Hub unreachable (HTTP: <code>) — ARCS certification skipped"
-#    2. Exit 0 (the Pi install continues; ARCS is advisory, not blocking)
+#  pentest-pi-elite, pcm-signal-pi, postquantum-pi, cmmc-pi) runs TWO
+#  reachability checks:
+#    1. An EARLY check immediately after the banner (before apt/node setup)
+#       so the operator is warned before any packages are installed.
+#    2. An ARCS-block check before attempting ARCS certification.
+#
+#  Both checks: when the probe returns non-200 HTTP status, the script must:
+#    1. Print "⚠  WARNING: GP_BASE unreachable" (early check) or
+#       "⚠  Hub unreachable (HTTP: <code>) — ARCS certification skipped" (ARCS)
+#    2. Exit 0 (the Pi install continues; both checks are advisory, not blocking)
 #
 #  Tests covered:
-#    T1  Unreachable host (curl returns HTTP 000) → warning printed, exit 0
+#    T1  Unreachable host (curl returns HTTP 000) → ARCS warning printed, exit 0
 #    T2  --skip-arcs flag → skip-arcs advisory printed, curl never called,
 #        exit 0
-#    T3  Hub returns HTTP 503 (non-200, reachable but down) → warning printed
+#    T3  Hub returns HTTP 503 (non-200, reachable but down) → ARCS warning printed
+#    T4  Unreachable host → early warning fires before the install sentinel,
+#        install continues, and warning names GP_BASE
 #
 #  No real network calls are made; curl is fully stubbed in a mock-bin dir.
 #
@@ -83,6 +90,24 @@ else
     echo "     Manual: curl -fsSL \"${GP_BASE}/api-server/api/arc/certify-script\" | bash -s -- --hub-url \"${GP_BASE}/api-server\""
   fi
 fi
+'
+
+# ── Full-script fixture (early check + sentinel + ARCS block) ─────────────────
+# Represents the structure shared by all 7 SovereignPi scripts after the early
+# reachability guard was added (kojie-hub.ts — SovereignPi Hardware Series).
+# The sentinel "INSTALLING_PACKAGES" marks where apt/node setup would begin;
+# T4 verifies that the early warning appears BEFORE the sentinel in the output.
+FIXTURE_FULL_BODY='#!/usr/bin/env bash
+set -euo pipefail
+GP_BASE="${GP_BASE:-http://192.0.2.1:9}"
+# Early GP_BASE reachability check (before apt/node setup)
+_GP_PRE_CHECK=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+if [ "$_GP_PRE_CHECK" != "200" ]; then
+  echo "  WARNING  GP_BASE unreachable (HTTP: $_GP_PRE_CHECK) -- verify GP_BASE before install"
+  echo "     GP_BASE = ${GP_BASE}"
+  echo "     ARCS certification will be skipped if GP_BASE remains unreachable."
+fi
+echo "INSTALLING_PACKAGES"
 '
 
 # The real scripts use unicode ⚠ and — characters; check both the plain and
@@ -186,6 +211,50 @@ if [ "$T3_EXIT" -eq 0 ]; then
   pass "T3: script exits 0 on 503 (install continues)"
 else
   fail "T3: script exited $T3_EXIT (expected 0)"
+fi
+
+# ── T4: early GP_BASE check fires before package install sentinel ─────────────
+printf '\n--- T4: early GP_BASE check warns before install, exit 0 ---\n'
+
+FIXTURE_FULL_FILE="$WORK_DIR/early-check.sh"
+printf '%s\n' "$FIXTURE_FULL_BODY" > "$FIXTURE_FULL_FILE"
+chmod +x "$FIXTURE_FULL_FILE"
+
+# Stub: curl heartbeat probe returns "000" so the early check triggers warning
+cat > "$MOCK_BIN/curl" <<'CURL_EOF'
+#!/usr/bin/env bash
+for arg in "$@"; do
+  case "$arg" in
+    *http_code*) printf '000'; exit 0 ;;
+  esac
+done
+exit 6
+CURL_EOF
+chmod +x "$MOCK_BIN/curl"
+
+T4_EXIT=0
+T4_OUTPUT=$(PATH="$MOCK_BIN:$PATH" GP_BASE="http://192.0.2.1:9" \
+  bash "$FIXTURE_FULL_FILE" 2>&1) || T4_EXIT=$?
+
+# The early warning must appear in the output
+EARLY_WARNING_MARKER="GP_BASE unreachable"
+assert_contains "$T4_OUTPUT" "$EARLY_WARNING_MARKER"     "T4: early GP_BASE warning printed"
+assert_contains "$T4_OUTPUT" "GP_BASE ="                 "T4: current GP_BASE value echoed"
+assert_contains "$T4_OUTPUT" "INSTALLING_PACKAGES"       "T4: install sentinel reached (install not aborted)"
+
+# The early warning must appear BEFORE the install sentinel (ordering check)
+T4_WARN_LINE=$(printf '%s\n' "$T4_OUTPUT" | grep -n "$EARLY_WARNING_MARKER" | head -1 | cut -d: -f1)
+T4_INST_LINE=$(printf '%s\n' "$T4_OUTPUT" | grep -n "INSTALLING_PACKAGES"   | head -1 | cut -d: -f1)
+if [ -n "$T4_WARN_LINE" ] && [ -n "$T4_INST_LINE" ] && [ "$T4_WARN_LINE" -lt "$T4_INST_LINE" ]; then
+  pass "T4: early warning precedes install sentinel (line $T4_WARN_LINE < $T4_INST_LINE)"
+else
+  fail "T4: early warning did not precede install sentinel (warn=$T4_WARN_LINE inst=$T4_INST_LINE)"
+fi
+
+if [ "$T4_EXIT" -eq 0 ]; then
+  pass "T4: script exits 0 (install continues despite unreachable hub)"
+else
+  fail "T4: script exited $T4_EXIT (expected 0)"
 fi
 
 # ── Summary ───────────────────────────────────────────────────────────────────
