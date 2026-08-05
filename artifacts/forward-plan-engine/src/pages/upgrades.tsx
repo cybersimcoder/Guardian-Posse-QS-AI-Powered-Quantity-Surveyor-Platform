@@ -928,6 +928,118 @@ export default function Upgrades() {
           </a>
         </section>
 
+        {/* ── AI Governor Model Installer ──────────────────────────────── */}
+        <section>
+          <div className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
+            AI Governor · Offline Governance Intelligence
+          </div>
+          <div className="relative overflow-hidden rounded-xl border border-primary/25 bg-card">
+            <div className="fpe-sweep pointer-events-none absolute inset-0 opacity-40" />
+            <div className="relative p-6 md:p-8">
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-400">
+                  <Activity className="h-2.5 w-2.5" /> Offline-First
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/25 px-2.5 py-0.5 font-mono text-[10px] font-bold text-primary">
+                  <Shield className="h-2.5 w-2.5" /> CRTA-Sealed Receipts
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-0.5 font-mono text-[10px] text-cyan-400">
+                  DOE-STD-7101 · ANSI/EIA-748 · NRC IP 88100
+                </span>
+              </div>
+              <div className="flex items-start gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10">
+                  <BarChart3 className="h-6 w-6 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-bold text-foreground">AI Governor for Pi Nodes</h3>
+                  <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground leading-relaxed">
+                    Each SovereignPi node can run the AI Governor locally via Ollama — analyzing schedule performance,
+                    PERT estimate integrity, EVM compliance, and forward plan risk without sending data to the cloud.
+                    Governance briefs are generated on-device, sealed with a CRTA receipt, and surfaced in the
+                    Forward Plan Engine's AI Governor tab.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                {([
+                  { tier: 'Home Network', model: 'llama3.2:3b', ram: '2 GB RAM', time: '~8–15 s', cap: 'Schedule narrative, PERT flags', pull: 'ollama pull llama3.2:3b', color: 'border-sky-500/25 bg-sky-500/5', badge: '' },
+                  { tier: 'Enterprise LAN', model: 'llama3.1:8b', ram: '5 GB RAM', time: '~25–45 s', cap: 'Full EVM + ANSI/EIA-748 scan', pull: 'ollama pull llama3.1:8b', color: 'border-primary/35 bg-primary/8', badge: 'Recommended' },
+                  { tier: 'OT / Industrial', model: 'deepseek-r1:7b', ram: '5 GB RAM', time: '~30–60 s', cap: 'DOE-STD-7101 reasoning chain', pull: 'ollama pull deepseek-r1:7b', color: 'border-amber-500/25 bg-amber-500/5', badge: '' },
+                  { tier: 'Nuclear DMZ', model: 'deepseek-r1:7b', ram: '5 GB RAM', time: '~30–60 s', cap: 'NRC IP 88100 + MARSSIM review', pull: 'ollama pull deepseek-r1:7b', color: 'border-red-500/20 bg-red-500/5', badge: 'Air-Gapped' },
+                ] as const).map((entry) => (
+                  <div key={entry.tier} className={`rounded-xl border p-4 flex flex-col gap-3 ${entry.color}`}>
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">{entry.tier}</div>
+                        {entry.badge && (
+                          <span className="rounded bg-primary/15 border border-primary/25 px-1.5 py-0.5 font-mono text-[8px] font-bold text-primary">{entry.badge}</span>
+                        )}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[13px] font-bold text-foreground">{entry.model}</div>
+                    </div>
+                    <div className="flex gap-2 font-mono text-[10px] text-muted-foreground flex-wrap">
+                      <span className="flex items-center gap-0.5"><Cpu className="h-2.5 w-2.5" /> {entry.ram}</span>
+                      <span className="flex items-center gap-0.5"><Clock className="h-2.5 w-2.5" /> {entry.time}</span>
+                    </div>
+                    <div className="text-[11px] text-foreground/60">{entry.cap}</div>
+                    <div className="mt-auto rounded bg-black/30 border border-border/20 px-2.5 py-1.5">
+                      <code className="font-mono text-[10px] text-emerald-400">{entry.pull}</code>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 grid gap-3 md:grid-cols-2">
+                <div className="rounded-lg border border-border/40 bg-card/40 p-4">
+                  <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Quick Setup on Pi</div>
+                  <div className="flex flex-col gap-1.5">
+                    {[
+                      'curl -fsSL https://ollama.ai/install.sh | sh',
+                      'ollama pull llama3.1:8b',
+                      'ollama serve &',
+                    ].map((cmd) => (
+                      <div key={cmd} className="rounded bg-black/40 border border-border/20 px-2.5 py-1.5">
+                        <code className="font-mono text-[11px] text-emerald-400">{cmd}</code>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-border/40 bg-card/40 p-4">
+                  <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Governance Frameworks Applied</div>
+                  <div className="flex flex-col gap-1">
+                    {[
+                      ['DOE-STD-7101', 'EVMS compliance requirements'],
+                      ['ANSI/EIA-748', '32-criteria earned value management'],
+                      ['NRC IP 88100', 'Nuclear project schedule oversight'],
+                      ['DOE Order 413.3B', 'Capital asset project management'],
+                      ['MARSSIM / NUREG-1575', 'D&D survey schedule governance'],
+                    ].map(([code, desc]) => (
+                      <div key={code} className="flex items-center gap-2 text-[11px]">
+                        <span className="font-mono text-[9px] text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">{code}</span>
+                        <span className="text-muted-foreground">{desc}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 flex items-center gap-2.5">
+                <a href="/projects/1/ai-governor">
+                  <Button className="gap-2 font-mono text-xs">
+                    <BarChart3 className="h-3.5 w-3.5" />
+                    Open AI Governor
+                  </Button>
+                </a>
+                <p className="text-[11px] text-muted-foreground">
+                  Run a governance scan on any project · Ollama auto-detected at <code className="text-cyan-400">localhost:11434</code>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
       </div>
     </div>
   );

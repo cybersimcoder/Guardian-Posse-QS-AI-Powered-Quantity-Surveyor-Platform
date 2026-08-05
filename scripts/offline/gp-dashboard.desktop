@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=GP Pi Dashboard
+GenericName=Guardian Posse Fleet Dashboard
+Comment=Full-screen fleet status dashboard for this Pi node — shows CPU, RAM, temp, services, relay and activity feed.
+Exec=bash /home/pi/guardian-posse/scripts/offline/launch-dashboard.sh
+Icon=utilities-system-monitor
+Terminal=false
+StartupNotify=false
+Categories=System;Monitor;
+Keywords=guardian;posse;dashboard;fleet;pi;kiosk;

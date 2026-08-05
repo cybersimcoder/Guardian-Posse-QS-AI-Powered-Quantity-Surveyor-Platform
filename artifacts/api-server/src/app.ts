@@ -405,6 +405,16 @@ const FIELD_WRITE_PATHS = new Set([
 // Guardian QS dashboard poll these without a signed-in session.
 const PI_NODE_PUBLIC_READS_RE = /^\/(api|api-server\/api)\/pi-node\/(status|fleet)(\/|$)?(\?.*)?$/;
 
+// Pi Dashboard kiosk page + system-stats endpoint — served to a monitor
+// plugged directly into the Pi. No browser session exists on the Pi, so both
+// the HTML page (/pi-dashboard) and its polling endpoint (/pi-status) must
+// bypass Clerk entirely. Neither route exposes secrets or user data.
+const PI_DASHBOARD_RE = /^\/(api|api-server\/api)\/(pi-dashboard|pi-status)(\/|$)?(\?.*)?$/;
+
+// FPE AI Governor — called from the FPE Vite frontend which runs without a
+// Clerk session in dev/offline mode. The route does its own AI key gating.
+const FPE_GOVERNOR_RE = /^\/(api|api-server\/api)\/fpe\/govern(\/|$)?(\?.*)?$/;
+
 // Pi Fleet + Desktop Agent write paths — FAM-PCT / FAM-PMN / FAM-NDP / FAM-DFI / FAM-DCSA
 // nodes authenticate with KOJIE_API_KEY Bearer token (no browser session available).
 const PI_WRITE_PATHS_RE = /^\/(api|api-server\/api)\/(pi-node\/heartbeat|pi-telemetry\/(ingest|heartbeat)|kojie\/pentest\/checkin|pi-mesh\/(announce|peer-connect|gossip|offline-queue|bridge-relay|quorum|health-beacon|partition|merge)|pi-nuclear\/(radiation-reading|contamination-survey|waste-package|free-release|criticality-alert|dose-projection|remediation-milestone)|pi-doe\/(access-event|ot-anomaly|emission-reading|environment-reading|power-reading|backup-power-state|cui-boundary-event|cmmc-reading|physical-security)|desktop\/agent\/(boot|telemetry|offline-drain))(\/|$)?(\?.*)?$/;
@@ -448,6 +458,14 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "GET" && PI_NODE_PUBLIC_READS_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
+  // Pi Dashboard kiosk + system-stats — Pi has no browser session.
+  if (req.method === "GET" && PI_DASHBOARD_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  // FPE AI Governor — called from Vite dev without a Clerk session.
+  if (FPE_GOVERNOR_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
   // Kojie Pi m2m paths — x-api-key gated; Pi nodes carry no Clerk session.
   if (KOJIE_M2M_PATHS_RE.test(req.originalUrl.split("?")[0])) {
     return next();
@@ -472,6 +490,12 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return next();
   }
   if (req.method === "GET" && PI_NODE_PUBLIC_READS_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (req.method === "GET" && PI_DASHBOARD_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (FPE_GOVERNOR_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   if (KOJIE_M2M_PATHS_RE.test(req.originalUrl.split("?")[0])) {

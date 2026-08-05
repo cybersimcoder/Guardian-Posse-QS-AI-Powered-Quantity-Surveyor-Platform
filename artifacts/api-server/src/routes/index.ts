@@ -339,6 +339,20 @@ router.use(unsubscribeRouter);
 import demoLiveRouter from "./demo-live.js";
 router.use(demoLiveRouter);
 
+// ── Pi Dashboard — local-only kiosk page, no auth (Pi has no browser session)
+// GET /pi-dashboard  → full-screen HTML dashboard for a monitor plugged into Pi
+// GET /api/pi-status → JSON system stats (CPU, RAM, temp, disk, services)
+// Must stay BEFORE protectedRouter so the Pi's Chromium kiosk can reach it.
+import piDashboardRouter from "./piDashboard.js";
+router.use(piDashboardRouter);
+
+// ── FPE AI Governor — offline-first project controls governance engine ─────────
+// POST /fpe/govern        → runs governance scan via local Ollama or cloud AI
+// GET  /fpe/govern/models → lists installed Ollama models + Pi model guide
+// Called from the FPE frontend (bearer-tokenless Vite dev environment).
+import fpeGovernorRouter from "./fpeGovernor.js";
+router.use(fpeGovernorRouter);
+
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);
@@ -758,5 +772,6 @@ router.use("/wup", wupRouter);
 // Stack pages. Allowlist-gated; no directory traversal possible.
 import patentFilingRouter from "./patent-filing.js";
 router.use(patentFilingRouter);
+
 
 export default router;

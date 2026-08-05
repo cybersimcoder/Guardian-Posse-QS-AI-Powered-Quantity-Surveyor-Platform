@@ -13,6 +13,7 @@ import {
   Radar,
   Clock,
   Cpu,
+  ShieldCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useGetFpeProject } from '@/lib/api';
@@ -34,6 +35,7 @@ const PROJECT_NAV = [
   { key: 'interrelations', label: 'Interrelations', icon: Network, suffix: '/interrelations' },
   { key: 'simulation', label: 'Simulation', icon: Dices, suffix: '/simulation' },
   { key: 'forward-plan', label: 'Forward Plan', icon: CalendarClock, suffix: '/forward-plan' },
+  { key: 'ai-governor', label: 'AI Governor', icon: ShieldCheck, suffix: '/ai-governor', badge: 'AI' },
   { key: 'export', label: 'Export Center', icon: FileOutput, suffix: '/export' },
 ];
 
@@ -130,11 +132,17 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
                     className={cn(
                       'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
                       active ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
+                      item.key === 'ai-governor' && !active && 'text-primary/80',
                     )}
                     data-testid={`link-nav-${item.key}`}
                   >
                     <Icon className="h-4 w-4" />
                     {item.label}
+                    {'badge' in item && item.badge && !active && (
+                      <span className="ml-1 inline-flex h-4 items-center rounded-sm bg-primary/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-primary">
+                        {item.badge}
+                      </span>
+                    )}
                     {active && <ChevronRight className="ml-auto h-3.5 w-3.5 text-primary" />}
                   </Link>
                 );

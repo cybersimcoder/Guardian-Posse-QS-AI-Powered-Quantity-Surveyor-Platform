@@ -5,8 +5,13 @@
 # Linux  → installs a systemd user unit in ~/.config/systemd/user/
 #
 # Usage:
-#   bash scripts/offline/install-autostart.sh          # install
-#   bash scripts/offline/install-autostart.sh --remove # uninstall
+#   bash scripts/offline/install-autostart.sh          # install backend services
+#   bash scripts/offline/install-autostart.sh --kiosk  # install + Pi kiosk dashboard
+#   bash scripts/offline/install-autostart.sh --remove # uninstall all
+#
+# --kiosk also installs a second systemd unit (Linux only) that opens
+# the GP Pi Dashboard in Chromium kiosk mode after the services are up.
+# It also copies gp-dashboard.desktop to ~/Desktop for one-click use.
 #
 # The service is registered for the CURRENT USER only (no sudo required).
 # After installation, the platform starts automatically whenever you log in.
@@ -15,11 +20,15 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 START_SH="$REPO_ROOT/scripts/offline/start.sh"
+LAUNCH_SH="$REPO_ROOT/scripts/offline/launch-dashboard.sh"
+DESKTOP_SRC="$REPO_ROOT/scripts/offline/gp-dashboard.desktop"
 REMOVE=0
+KIOSK=0
 
 for arg in "$@"; do
   case "$arg" in
     --remove|-r) REMOVE=1 ;;
+    --kiosk|-k)  KIOSK=1 ;;
     -h|--help)
       sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'
       exit 0 ;;
@@ -110,10 +119,13 @@ if [ "$OS" = Linux ]; then
   UNIT_DIR="$HOME/.config/systemd/user"
   UNIT_FILE="$UNIT_DIR/guardianposse-offline.service"
 
+  KIOSK_UNIT_FILE="$UNIT_DIR/guardianposse-kiosk.service"
+
   if [ "$REMOVE" = 1 ]; then
     echo "Removing Guardian Posse autostart..."
     systemctl --user disable --now guardianposse-offline.service 2>/dev/null || true
-    rm -f "$UNIT_FILE"
+    systemctl --user disable --now guardianposse-kiosk.service 2>/dev/null || true
+    rm -f "$UNIT_FILE" "$KIOSK_UNIT_FILE"
     systemctl --user daemon-reload 2>/dev/null || true
     echo "Done. The platform will no longer start at login."
     exit 0
@@ -155,10 +167,67 @@ UNIT
   systemctl --user daemon-reload
   systemctl --user enable --now guardianposse-offline.service
 
+  # ── Kiosk dashboard unit (--kiosk flag) ──────────────────────────────────
+  if [ "$KIOSK" = 1 ]; then
+    # Find chromium binary
+    CHROMIUM_BIN=""
+    for _cand in chromium-browser chromium google-chrome google-chrome-stable; do
+      if command -v "$_cand" >/dev/null 2>&1; then CHROMIUM_BIN="$(command -v "$_cand")"; break; fi
+    done
+
+    if [ -z "$CHROMIUM_BIN" ]; then
+      echo ""
+      echo "  !! WARNING: No Chromium browser found — kiosk unit not installed." >&2
+      echo "  !! Install with: sudo apt-get install -y chromium-browser" >&2
+      echo "  !! Then re-run: bash scripts/offline/install-autostart.sh --kiosk" >&2
+    else
+      API_PORT="${PORT:-8080}"
+      cat > "$KIOSK_UNIT_FILE" <<KIOSK
+[Unit]
+Description=Guardian Posse Pi Dashboard (kiosk)
+After=guardianposse-offline.service graphical-session.target
+Requires=guardianposse-offline.service
+
+[Service]
+Type=simple
+Environment=DISPLAY=:0
+Environment=HOME=${HOME}
+ExecStartPre=/bin/bash -c 'for i in \$(seq 1 30); do curl -sf http://localhost:${API_PORT}/health && break; sleep 1; done'
+ExecStart=${CHROMIUM_BIN} --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble --disable-translate --disable-features=TranslateUI --autoplay-policy=no-user-gesture-required --disable-pinch --overscroll-history-navigation=0 --user-data-dir=/tmp/gp-pi-dashboard-profile --start-fullscreen http://localhost:${API_PORT}/pi-dashboard
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
+KIOSK
+
+      systemctl --user daemon-reload
+      systemctl --user enable --now guardianposse-kiosk.service
+
+      echo "  -> Kiosk dashboard unit installed."
+      echo "     The dashboard will open in Chromium automatically after login."
+    fi
+
+    # Copy .desktop file to ~/Desktop for one-click use
+    if [ -d "$HOME/Desktop" ] && [ -f "$DESKTOP_SRC" ]; then
+      DESKTOP_DEST="$HOME/Desktop/gp-dashboard.desktop"
+      # Rewrite the Exec path to use the actual LAUNCH_SH location
+      sed "s|/home/pi/guardian-posse/|$REPO_ROOT/|g" "$DESKTOP_SRC" > "$DESKTOP_DEST"
+      chmod +x "$DESKTOP_DEST"
+      echo "  -> Desktop icon installed: $DESKTOP_DEST"
+      echo "     Double-click it to open the dashboard anytime."
+    fi
+  fi
+
   echo ""
   echo "Guardian Posse autostart installed (systemd user unit)."
   echo "  Status:  systemctl --user status guardianposse-offline"
   echo "  Logs:    journalctl --user -u guardianposse-offline -f"
+  if [ "$KIOSK" = 1 ]; then
+    echo ""
+    echo "  Kiosk:   systemctl --user status guardianposse-kiosk"
+    echo "  URL:     http://localhost:${PORT:-8080}/pi-dashboard"
+  fi
   echo ""
   echo "To remove: bash scripts/offline/install-autostart.sh --remove"
   exit 0
