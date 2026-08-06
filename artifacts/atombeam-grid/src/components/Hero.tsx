@@ -233,20 +233,15 @@ export function Hero() {
               </span>
             </div>
 
-            {/* PQC governance status chips */}
+            {/* Status chips — plain-language */}
             <div className="flex flex-wrap items-center gap-2 mb-5">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: 'rgba(139,92,246,0.5)', background: 'rgba(139,92,246,0.12)', color: '#8B5CF6' }}>
-                <span className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" style={{ background: '#8B5CF6' }} />
-                PQC Governance Active
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold uppercase tracking-widest border-primary/40 bg-primary/8 text-primary">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0" />
+                Compliance Evidence — Live
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: 'rgba(139,92,246,0.4)', background: 'rgba(139,92,246,0.08)', color: '#a78bfa' }}>
-                ML-DSA-65 · FIPS 204
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono uppercase tracking-widest text-muted-foreground" style={{ borderColor: 'rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.05)' }}>
-                SHA-384 · CNSA 2.0
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono uppercase tracking-widest text-muted-foreground" style={{ borderColor: 'rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.05)' }}>
-                AGCS v1 · FIPS 140-3
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold uppercase tracking-widest border-emerald-500/40 bg-emerald-500/8 text-emerald-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                Pi-Native · Air-Gap Ready
               </span>
             </div>
 
@@ -291,16 +286,13 @@ export function Hero() {
 
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-primary shrink-0" /> FAM-AG live · MIA → IAR → ACL → RDP
+                <span className="h-1.5 w-1.5 bg-primary shrink-0" /> CMMC · FedRAMP · NERC CIP · SOC 2
               </span>
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-primary shrink-0" /> EU AI Act · NIST AI RMF · ISO 42001
+                <span className="h-1.5 w-1.5 bg-emerald-400 shrink-0" /> Every audit event — chain-proven
               </span>
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-primary shrink-0" /> 890+ inventions · 38 USPTO filings
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 shrink-0" style={{ background: '#00FFC8' }} /> PQ Messenger live · ML-KEM-768
+                <span className="h-1.5 w-1.5 bg-primary/60 shrink-0" /> White-label · Deploy in 24 hours
               </span>
             </div>
           </motion.div>

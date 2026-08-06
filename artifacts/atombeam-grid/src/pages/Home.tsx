@@ -301,175 +301,6 @@ const CARDS: ShowcaseCard[] = [
       { label: "Secure Messenger", href: "pq-messenger" },
     ],
   },
-  // ── SovereignPi Hardware Series (GP-#1847–#1853) ──────────────────────────
-  {
-    id: "fpe-harvest-pi",
-    title: "FPE-HARVEST-Pi",
-    tagline: "Field data. Chain-attested.",
-    desc: "A purpose-built OT field harvest node with 40-pin GPIO, live sensor ingestion, and FPEH-CR receipts that chain every reading from wire to hub. GP-#1847.",
-    color: "#F59E0B",
-    icon: "zap",
-    metrics: ["40-pin GPIO", "FPEH-CR receipts", "OT-native"],
-    points: [
-      "FPEH-CR anchors every sensor reading: timestamp, node ID, raw value, and chain hash — before any processing. No silent data mutations between field and hub.",
-      "Forward Plan Engine integration: harvested telemetry feeds directly into FPE project schedules and earned-value snapshots without manual import.",
-      "Drop-in HAT compatible — stack a GNSS HAT, LoRa modem, or industrial relay shield without breaking the chain integrity of the base node.",
-    ],
-    piSteps: [
-      "Flash SovereignPi OS image with FPE-HARVEST profile",
-      "Wire OT sensors to 40-pin GPIO — harvester auto-discovers inputs",
-      "Receipted telemetry streams to FPE hub — live in under 3 minutes",
-    ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/fpe-harvest-pi | bash",
-    links: [
-      { label: "Forward Plan Engine", href: "/forward-plan-engine/", external: true },
-      { label: "SovereignPi Series", href: "/forward-plan-engine/upgrades", external: true },
-    ],
-  },
-  {
-    id: "gphub-pi",
-    title: "GP-HUB-Pi Pro",
-    tagline: "Command. Aggregate. Govern.",
-    desc: "The fleet-hub node: runs GP Relay, receipt aggregation, and the full chain-audit dashboard — all air-gap capable. GHUB-CR per-session sovereign receipts. GP-#1848.",
-    color: "#3B82F6",
-    icon: "radio",
-    metrics: ["Fleet hub", "GHUB-CR chain", "Air-gap capable"],
-    points: [
-      "Aggregates receipts from all SovereignPi field nodes into a single tamper-evident chain. Every node's contribution is verifiable at the hub without re-querying the source.",
-      "Runs GP Relay hub mode: encrypted Pi-to-Pi mesh, offline queue, SABR-CR hop receipts. The hub never loses chain state during network outages.",
-      "GHUB-CR command receipts: every operator action — firmware push, config change, emergency stop — is a signed chain event with actor, timestamp, and effect committed before execution.",
-    ],
-    piSteps: [
-      "Flash SovereignPi OS with GHUB-CR hub profile",
-      "Register field nodes — hub discovers fleet automatically over mesh",
-      "Chain dashboard live — all receipts aggregated in real time",
-    ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/gp-hub-pi | bash",
-    links: [
-      { label: "GP Relay Live", href: "gp-relay-live" },
-      { label: "SovereignPi Series", href: "/forward-plan-engine/upgrades", external: true },
-    ],
-  },
-  {
-    id: "mint-pi",
-    title: "MINT-Pi Industrial",
-    tagline: "Sovereign mesh networking.",
-    desc: "Industrial-grade MINT mesh overlay on a Pi — encrypted node-to-node routing, MNTX-CR topology receipts, and sub-10 ms OT-safe latency. GP-#1849.",
-    color: "#10B981",
-    icon: "cpu",
-    metrics: ["MNTX-CR topology", "OT-safe latency", "Encrypted mesh"],
-    points: [
-      "MNTX-CR receipts anchor every topology change: node join, route update, node departure — all committed to chain before traffic resumes. No silent routing mutations.",
-      "Sub-10 ms hop latency at industrial duty cycle — MINT's deterministic routing keeps OT control loops inside their timing budget even across a multi-hop mesh.",
-      "Air-gap mesh: nodes form a self-healing network without infrastructure. Field connectivity survives loss of any single hop; receipts queue and flush automatically.",
-    ],
-    piSteps: [
-      "Flash SovereignPi OS with MINT-Pi Industrial profile",
-      "Power on — node discovers mesh peers and negotiates encrypted routes",
-      "MNTX-CR topology receipts flow to hub; OT traffic routes in < 10 ms",
-    ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/mint-pi | bash",
-    links: [
-      { label: "MINT Networking", href: "mint-networking" },
-      { label: "SovereignPi Series", href: "/forward-plan-engine/upgrades", external: true },
-    ],
-  },
-  {
-    id: "pentest-pi",
-    title: "PenTest-Pi Elite",
-    tagline: "Field pen testing. Chain-receipted.",
-    desc: "Air-gapped pen testing on a Pi — SpiderClaw crawler, PTEX-CR finding receipts, and automated CMMC evidence export. No internet required. GP-#1850.",
-    color: "#EF4444",
-    icon: "eye",
-    metrics: ["Air-gap pen test", "PTEX-CR findings", "CMMC evidence"],
-    points: [
-      "PTEX-CR receipts chain every finding: asset, vulnerability, severity, and discovery timestamp — before the report is generated. Findings are chain-provable, not just logged.",
-      "SpiderClaw field agent runs on-device: OT/IT topology scan, live KEV matching against your asset inventory, and automated remediation ticket generation — no cloud call required.",
-      "CMMC L2 evidence export is automatic at test completion: findings, remediation status, and receipt hashes packaged as a signed audit bundle.",
-    ],
-    piSteps: [
-      "Flash SovereignPi OS with PenTest-Pi Elite profile",
-      "Connect to OT/IT segment — SpiderClaw begins discovery immediately",
-      "PTEX-CR receipts chain every finding; CMMC evidence exports on demand",
-    ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/pentest-pi | bash",
-    links: [
-      { label: "ZeroClaw Hub", href: "zeroclaw" },
-      { label: "SovereignPi Series", href: "/forward-plan-engine/upgrades", external: true },
-    ],
-  },
-  {
-    id: "pcm-signal-pi",
-    title: "PCM-SIGNAL-Pi",
-    tagline: "Nucleus compression. RTOS telemetry.",
-    desc: "Real-time telemetry compression via the full FAM-PCM4 stack — Nucleus codec + PCM^RTOS scheduler + PCMS-CR signal receipts — on a single Pi. GP-#1851.",
-    color: "#8B5CF6",
-    icon: "film",
-    metrics: ["FAM-PCM4 stack", "PCMS-CR receipts", "Hard WCET"],
-    points: [
-      "PCMS-CR receipt wraps every encoded telemetry block: compression ratio, codebook version, encoder deadline met/missed, and chain hash — provable at the hub without re-encoding.",
-      "PCM^RTOS enforces a hard WCET on every encode task. A missed deadline is a chain event, not a silent frame drop — the Pi never silently degrades under load.",
-      "Nucleus codebook builds locally in under 2 minutes from your actual signal corpus. Compression ratio is a receipt, not a vendor spec — independently verifiable.",
-    ],
-    piSteps: [
-      "Flash SovereignPi OS with PCM-SIGNAL profile (FAM-PCM4 edition)",
-      "Run codebook calibration against your telemetry source — 2 min build",
-      "PCMS-CR receipted compressed stream live — ratio verified on-device",
-    ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/pcm-signal-pi | bash",
-    links: [
-      { label: "Nucleus Testbed", href: "pcm-testbed" },
-      { label: "SovereignPi Series", href: "/forward-plan-engine/upgrades", external: true },
-    ],
-  },
-  {
-    id: "postquantum-pi",
-    title: "PostQuantum-Pi",
-    tagline: "ML-KEM-768. Field-deployable.",
-    desc: "CNSA 2.0 post-quantum key vault on a Pi — ML-KEM-768 key encapsulation + ML-DSA-65 signatures + PQPI-CR sealed receipts. No HSM required. GP-#1852.",
-    color: "#A855F7",
-    icon: "shield",
-    metrics: ["ML-KEM-768", "ML-DSA-65 signs", "PQPI-CR chain"],
-    points: [
-      "PQPI-CR seals every key operation: encapsulation, decapsulation, signature, and verification — all committed to the chain before the key material is released to the caller.",
-      "Air-gap key vault: private keys never leave the Pi. Remote attestation is a chain receipt, not a network call. Works in submarine, underground, and RF-denied environments.",
-      "CNSA 2.0 compliant by construction — algorithm selection, key lifetimes, and rotation events are all chain-committed. Compliance is provable, not declared.",
-    ],
-    piSteps: [
-      "Flash SovereignPi OS with PostQuantum-Pi profile",
-      "Key vault initializes on first boot — PQPI-CR genesis receipt issued",
-      "All crypto operations produce chain receipts; vault never exports private keys",
-    ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/postquantum-pi | bash",
-    links: [
-      { label: "Post-Quantum Enclave", href: "post-quantum-enclave" },
-      { label: "SovereignPi Series", href: "/forward-plan-engine/upgrades", external: true },
-    ],
-  },
-  {
-    id: "cmmc-pi",
-    title: "CMMC-Pi",
-    tagline: "110 practices. Field-certified.",
-    desc: "CMMC L2 compliance Pi — ARCS self-certification engine, CCPI-CR evidence chain, and automated audit-package export. No assessor on-site required for readiness. GP-#1853.",
-    color: "#06B6D4",
-    icon: "shield",
-    metrics: ["110 practices", "CCPI-CR evidence", "ARCS certified"],
-    points: [
-      "ARCS self-certification engine runs all 110 CMMC L2 practices against the actual device configuration — not a checklist. Every pass and fail is a CCPI-CR chain receipt.",
-      "Automated audit package: findings, evidence artifacts, and chain hashes export as a signed bundle ready for the C3PAO submission queue. Evidence assembly is zero-touch.",
-      "Continuous compliance: CCPI-CR re-runs on any configuration change and diffs against the prior chain state. Drift is detectable within seconds, not at the next annual assessment.",
-    ],
-    piSteps: [
-      "Flash SovereignPi OS with CMMC-Pi profile",
-      "ARCS engine runs 110-practice self-assessment on first boot",
-      "CCPI-CR evidence chain ready — audit package exports in one command",
-    ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/cmmc-pi | bash",
-    links: [
-      { label: "CMMC L2 Evidence Hub", href: "cmmc-evidence" },
-      { label: "SovereignPi Series", href: "/forward-plan-engine/upgrades", external: true },
-    ],
-  },
 ];
 
 // ── Live tools strip data ─────────────────────────────────────────────────────
@@ -532,7 +363,7 @@ function Card({ card, onClick }: { card: ShowcaseCard; onClick: () => void }) {
         {/* CTA */}
         <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold"
           style={{ color: card.color }}>
-          EXPLORE + PI DEPLOY
+          See how it works
           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
         </div>
       </div>
@@ -578,14 +409,14 @@ export default function Home() {
         <section id="markets" className="max-w-6xl mx-auto px-4 py-14">
           <div className="mb-8">
             <div className="text-xs font-mono font-bold uppercase tracking-widest text-primary/60 mb-2">
-              What We Deploy
+              What We Deliver
             </div>
             <h2 className="text-3xl font-black mb-2">
-              Sovereign capabilities.<br className="hidden sm:block" />
-              Every one ships on a Pi.
+              Six capabilities.<br className="hidden sm:block" />
+              All provable. All Pi-native.
             </h2>
             <p className="text-sm text-muted-foreground max-w-xl">
-              Click any card to see how it works and how to deploy it on a Raspberry Pi — or any edge hardware.
+              Each one deploys on a $35 Raspberry Pi, a rack server, or anything in between — and every action it takes generates a tamper-evident audit receipt.
             </p>
           </div>
 
