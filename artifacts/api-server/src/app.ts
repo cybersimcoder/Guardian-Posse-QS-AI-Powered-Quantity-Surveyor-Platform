@@ -571,8 +571,12 @@ function mpsSameOriginGuard(req: Request, res: Response, next: NextFunction) {
   } catch { /* fall through to deny */ }
   return res.status(403).json({ error: "cross_origin_forbidden" });
 }
+// MPS Time Tracker: session-cookie auth without Clerk — needs same-origin guard.
+// Legal-verify routes use Clerk's own session-cookie CSRF protection + per-route
+// requireClerkAuth, so the same-origin guard is redundant there and breaks
+// cross-artifact fetches from the verified-legal-ai frontend (different path prefix
+// = different host as seen by the Replit proxy → cross_origin_forbidden).
 app.use(["/api/mps", "/api-server/api/mps"], mpsSameOriginGuard);
-app.use(["/api/legal-verify", "/api-server/api/legal-verify"], mpsSameOriginGuard);
 
 // ── Application routes ──────────────────────────────────────────────────────
 app.use("/api", router);

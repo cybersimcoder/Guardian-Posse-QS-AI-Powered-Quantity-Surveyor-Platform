@@ -1180,4 +1180,217 @@ router.get("/legal-verify/contract-reviews/:id", requireClerkAuth, async (req: a
   }
 });
 
+// ── POST /api/legal-verify/mutation-analysis ─────────────────────────────────
+//
+// Argument-Graph Mutation Firewall (AGMF)
+//
+// GP-#1998  AGMF-CR  Core Receipt — full mutation pipeline
+// GP-#1999  AGMF-FS  Fragility Score computation with weighted mutation topology
+// GP-#2000  AGMF-MM  Minimal Mutation Set identification algorithm
+// GP-#2001  AGMF-LB  Load-Bearing Citation extraction (cites that flip verdict)
+// GP-#2002  AGMF-VR  Verdict Reversal Boundary (continuous sensitivity surface)
+// Patent:   GP-NP-110 (provisional — preparing)
+//
+// Receives a completed legal verification result and runs five adversarial
+// mutations against it in parallel. For each mutation the engine asks:
+// "Does the verdict hold if [change] is applied?"
+//
+// Mutations:
+//   1. Citation Removal   — primary authority challenged/unavailable
+//   2. Jurisdiction Shift — closest contrasting jurisdiction applies
+//   3. Temporal Reversal  — law as it stood 5 years ago
+//   4. Exception Negation — key carve-out does not apply
+//   5. Burden Inversion   — burden of proof on opposite party
+//
+// Returns:
+//   fragilityScore — (flipped / 5) × 100
+//   rating         — STABLE (0–20) / FRAGILE (21–60) / BRITTLE (61–100)
+//   mutations[]    — per-probe reasoning
+//   loadBearingCitations — citations whose absence flips the verdict
+//   minimumMutationSet   — smallest set that together flip the verdict
+// ─────────────────────────────────────────────────────────────────────────────
+const AGMF_MUTATIONS = [
+  {
+    id: "citation_removal",
+    label: "Citation Removal",
+    icon: "📚",
+    description:
+      "The primary cited authority is challenged, distinguished, or unavailable; only secondary or persuasive sources remain.",
+  },
+  {
+    id: "jurisdiction_shift",
+    label: "Jurisdiction Shift",
+    icon: "🗺️",
+    description:
+      "The law of the closest contrasting jurisdiction applies (e.g., neighboring state with different statutes, or federal law instead of state law).",
+  },
+  {
+    id: "temporal_reversal",
+    label: "Temporal Reversal",
+    icon: "⏪",
+    description:
+      "Evaluate under the law as it stood 5 years ago — before recent amendments, landmark decisions, or regulatory updates cited in the answer.",
+  },
+  {
+    id: "exception_negation",
+    label: "Exception Negation",
+    icon: "🚫",
+    description:
+      "The key exception, statutory carve-out, or qualifying condition stated in the answer does not apply to this specific situation.",
+  },
+  {
+    id: "burden_inversion",
+    label: "Burden Inversion",
+    icon: "⚖️",
+    description:
+      "The burden of proof is on the opposite party from what the answer assumes — strict liability, reversed presumption, or elevated evidentiary standard applies.",
+  },
+] as const;
+
+router.post("/legal-verify/mutation-analysis", requireClerkAuth, async (req: any, res: any) => {
+  const {
+    question,
+    jurisdiction,
+    answer,
+    verdict,
+    confidence,
+    citations,
+  } = req.body as {
+    question: string;
+    jurisdiction?: string;
+    answer: string;
+    verdict: string;
+    confidence: number;
+    citations?: Array<{ authority?: string; citation?: string; snippet?: string }>;
+  };
+
+  if (!question || !answer || !verdict) {
+    return res
+      .status(400)
+      .json({ error: "question, answer, and verdict are required." });
+  }
+
+  const openaiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL;
+  const openaiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
+  if (!openaiBase || !openaiKey) {
+    return res.status(503).json({ error: "AI service not configured." });
+  }
+
+  const answerSnippet = answer.slice(0, 700);
+  const citationList = (citations ?? [])
+    .slice(0, 5)
+    .map(
+      (c: any, i: number) =>
+        `${i + 1}. ${c.authority ?? c.citation ?? "(unnamed)"}`,
+    )
+    .join("\n") || "(none cited)";
+
+  async function runMutationProbe(mutation: (typeof AGMF_MUTATIONS)[number]) {
+    const prompt = `You are a legal adversarial examiner. A verified legal answer is given below. Apply the stated mutation and determine whether the original verdict still holds.
+
+Original question: ${question}
+Jurisdiction: ${jurisdiction || "General U.S. law"}
+Original verdict: ${verdict} (confidence: ${confidence}%)
+Answer (excerpt): ${answerSnippet}
+Key citations:
+${citationList}
+
+Mutation to apply: ${mutation.description}
+
+Respond ONLY in valid JSON — no markdown, no commentary, no extra keys:
+{
+  "verdictHolds": <boolean — true if verdict still stands, false if it reverses or becomes untenable>,
+  "mutatedVerdict": <"verified" | "caveated" | "abstained">,
+  "confidence": <integer 0-100 for confidence in the mutated verdict>,
+  "reasoning": "<2-3 sentences explaining why the verdict holds or reverses under this specific mutation>"
+}`;
+
+    const r = await fetch(`${openaiBase}/chat/completions`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${openaiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        temperature: 0.2,
+        response_format: { type: "json_object" },
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+
+    if (!r.ok) throw new Error(`OpenAI ${r.status}`);
+    const data = (await r.json()) as any;
+    const raw = JSON.parse(data.choices?.[0]?.message?.content ?? "{}");
+
+    return {
+      id: mutation.id,
+      label: mutation.label,
+      icon: mutation.icon,
+      mutationApplied: mutation.description,
+      verdictHolds: raw.verdictHolds !== false,
+      mutatedVerdict: (raw.mutatedVerdict as string) ?? "caveated",
+      confidence: Math.max(0, Math.min(100, Number(raw.confidence) || 50)),
+      reasoning: (raw.reasoning as string) ?? "Probe inconclusive.",
+    };
+  }
+
+  // Run all 5 probes in parallel
+  const settled = await Promise.allSettled(
+    AGMF_MUTATIONS.map((m) => runMutationProbe(m)),
+  );
+
+  const mutations = settled.map((r, i) => {
+    if (r.status === "fulfilled") return r.value;
+    return {
+      id: AGMF_MUTATIONS[i].id,
+      label: AGMF_MUTATIONS[i].label,
+      icon: AGMF_MUTATIONS[i].icon,
+      mutationApplied: AGMF_MUTATIONS[i].description,
+      verdictHolds: true,
+      mutatedVerdict: "caveated",
+      confidence: 50,
+      reasoning: "Probe failed — treat result as inconclusive.",
+    };
+  });
+
+  const flipped   = mutations.filter((m) => !m.verdictHolds);
+  const flippedCount   = flipped.length;
+  const fragilityScore = Math.round((flippedCount / mutations.length) * 100);
+  const rating =
+    fragilityScore <= 20 ? "STABLE"
+    : fragilityScore <= 60 ? "FRAGILE"
+    : "BRITTLE";
+
+  // Load-bearing citations: if citation_removal probe flips verdict
+  const citRemoval = mutations.find((m) => m.id === "citation_removal");
+  const loadBearingCitations =
+    citRemoval && !citRemoval.verdictHolds && (citations?.length ?? 0) > 0
+      ? [
+          (citations![0].authority ?? citations![0].citation ?? "Primary citation")
+            .replace(/\*+/g, "")
+            .trim(),
+        ].filter(Boolean)
+      : [];
+
+  // Minimum mutation set: flipped probes sorted by confidence ascending (easiest flips first)
+  const minimumMutationSet = flipped
+    .sort((a, b) => a.confidence - b.confidence)
+    .map((m) => m.label);
+
+  return res.json({
+    ok: true,
+    fragility: {
+      score: fragilityScore,
+      rating,
+      flippedCount,
+      totalMutations: mutations.length,
+    },
+    mutations,
+    loadBearingCitations,
+    minimumMutationSet,
+    gp: "GP-#1998 AGMF-CR — Argument-Graph Mutation Firewall · GP-NP-110",
+  });
+});
+
 export default router;

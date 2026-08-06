@@ -47,7 +47,8 @@ const NAV_GROUPS = [
   {
     label: "Tools",
     items: [
-      { label: "Contract Review", href: "/contract-review", external: false },
+      { label: "Contract Review",    href: "/contract-review",   external: false },
+      { label: "Mutation Engine",    href: "/mutation-analysis", external: false },
     ],
   },
 ];
@@ -122,7 +123,8 @@ export default function Header() {
           <Link href="/process"      className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-process">Process</Link>
           <Link href="/certification"   className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-certification">Certification</Link>
           <Link href="/verify"         className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-verify">Verify</Link>
-          <Link href="/contract-review" className="text-primary hover:text-primary/80 transition-colors" title="Upload a contract for AI intelligence review">Contract Review</Link>
+          <Link href="/contract-review"   className="text-primary hover:text-primary/80 transition-colors" title="Upload a contract for AI intelligence review">Contract Review</Link>
+          <Link href="/mutation-analysis" className="text-primary hover:text-primary/80 transition-colors" title="Argument-Graph Mutation Firewall — fragility score your legal verdict">Mutation Engine</Link>
         </nav>
 
         {/* Right-side controls */}
