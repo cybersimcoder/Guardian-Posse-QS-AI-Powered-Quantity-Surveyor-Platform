@@ -428,6 +428,13 @@ const CRM_PUBLIC_READ_PREFIX_RE = /^\/(api|api-server\/api)\/(crm\/(dashboard|pi
 // NOT be reachable without authentication.
 const KOJIE_M2M_PATHS_RE = /^\/(api|api-server\/api)\/kojie\/pi\/dist-bundle(\/|$)?(\?.*)?$/;
 
+// GP_RTOS Live API — FAM-GPOS GP-NP-105
+// Pi devices, gpos-install.sh, and AtomBeam Grid health monitor poll these
+// without a browser session. Dispatch (POST) is gated by KOJIE_API_KEY inside
+// the route handler itself; read paths are intentionally public.
+const GP_RTOS_PUBLIC_RE = /^\/(api|api-server\/api)\/gp-rtos\/(status|capabilities|manifest|tasks|dispatch-log)(\/|$)?(\?.*)?$/;
+const GP_RTOS_DISPATCH_RE = /^\/(api|api-server\/api)\/gp-rtos\/dispatch(\/|$)?(\?.*)?$/;
+
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "POST" && FIELD_WRITE_PATHS.has(req.path)) {
     const apiKey = process.env.OTCOMPLY_API_KEY;
@@ -470,6 +477,14 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (KOJIE_M2M_PATHS_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
+  // GP_RTOS public read endpoints — Pi devices and gpos-install.sh have no session.
+  if (req.method === "GET" && GP_RTOS_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  // GP_RTOS dispatch — POST, but gated by KOJIE_API_KEY inside the handler.
+  if (req.method === "POST" && GP_RTOS_DISPATCH_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
   // Fall through to Clerk for everything else (including unauthenticated field calls)
   return (clerkMiddleware((req) => ({
     publishableKey: publishableKeyFromHost(
@@ -499,6 +514,13 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return next();
   }
   if (KOJIE_M2M_PATHS_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  // GP_RTOS — skip second Clerk decoration pass too.
+  if (req.method === "GET" && GP_RTOS_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (req.method === "POST" && GP_RTOS_DISPATCH_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   return (clerkMiddleware((req) => ({

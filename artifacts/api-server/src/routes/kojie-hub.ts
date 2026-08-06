@@ -4995,6 +4995,10 @@ function _buildPiBundle(): Promise<string> {
     const optional = [
       { src: "artifacts/guardian-qs/dist",   xform: "s|^artifacts/guardian-qs/dist|web/guardian-qs|" },
       { src: "artifacts/atombeam-grid/dist", xform: "s|^artifacts/atombeam-grid/dist|web/atombeam-grid|" },
+      // GPOSI-CR · GP-#1965 — GP OS full installer bundled so Pi can bootstrap without internet
+      { src: "scripts/gpos-install.sh",      xform: "s|^scripts/gpos-install\\.sh|gpos-install.sh|" },
+      // Legacy SpiderClaw install (kept for existing Pi fleet upgrading from v0)
+      { src: "scripts/spiderclaw-pi/install.sh", xform: "s|^scripts/spiderclaw-pi/install\\.sh|install-spiderclaw-legacy.sh|" },
     ];
 
     const missingReq = required.filter(e => !fs.existsSync(path.join(workspaceRoot, e.src)));

@@ -1377,6 +1377,56 @@ export default function Home() {
             </div>
           </div>
 
+          {/* ── GP OS Pi — Live Sovereign Node OS ───────────────────────── */}
+          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6 flex flex-col sm:flex-row items-start gap-6">
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-[10px] font-mono uppercase tracking-widest font-bold">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" /> GP_RTOS LIVE
+                </span>
+                <span className="text-[10px] font-mono text-muted-foreground/50 border border-border/30 rounded px-1.5 py-0.5">GP-NP-105 · FAM-GPOS · GP-#1964–#1973</span>
+              </div>
+              <h3 className="text-base font-bold mb-1.5">GP OS Pi — Sovereign Edge Operating System</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed mb-4 max-w-lg">
+                A complete 16-phase installer that turns any Raspberry Pi into a sovereign intelligence node. Every GP tool installs in dependency order — GP_RTOS API, Nucleus KISS codec, PCM^RTOS, VeriGate evidence chain, SpiderClaw AI agent, post-quantum layer (ML-KEM-768 + ML-DSA-65), CMMC compliance mesh, FPE harvest node, Guardian QS, AtomBeam Grid, ARCS self-certification. Generates a CDCR install receipt on completion.
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                {[
+                  { label: "16 phases", sub: "end-to-end" },
+                  { label: "12 GP tools", sub: "all installed" },
+                  { label: "ML-KEM-768", sub: "post-quantum" },
+                  { label: "CDCR receipt", sub: "on completion" },
+                ].map(({ label, sub }) => (
+                  <div key={label} className="rounded-lg border border-emerald-500/20 bg-emerald-500/8 px-3 py-2">
+                    <div className="text-xs font-bold text-emerald-300">{label}</div>
+                    <div className="text-[10px] text-muted-foreground/60">{sub}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {["GP_RTOS API", "Nucleus KISS", "PCM^RTOS", "VeriGate CRTA", "SpiderClaw", "PQ Layer", "CMMC L2", "STIG", "FPE Harvest", "ARCS Cert"].map(t => (
+                  <span key={t} className="text-[9px] font-mono border border-emerald-500/20 bg-emerald-500/8 text-emerald-300/70 px-1.5 py-0.5 rounded">{t}</span>
+                ))}
+              </div>
+            </div>
+            <div className="shrink-0 flex flex-col gap-2 w-full sm:w-auto">
+              <a
+                href="/api-server/api/gp-rtos/manifest"
+                target="_blank" rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-mono font-bold hover:bg-emerald-500/20 transition-colors whitespace-nowrap"
+              >
+                GP_RTOS Manifest ↗
+              </a>
+              <a
+                href="/api-server/api/gp-rtos/status"
+                target="_blank" rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-border/40 bg-card/60 text-muted-foreground text-xs font-mono hover:text-foreground transition-colors whitespace-nowrap"
+              >
+                Live Status ↗
+              </a>
+            </div>
+          </div>
+
           {/* Bottom CTA — contact for enterprise pricing */}
           <div className="rounded-2xl border border-border/40 bg-card/60 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>

@@ -10,13 +10,62 @@ import {
   Cpu, Shield, CheckCheck, Lock, Zap, ArrowRight,
   Activity, Database, Layers, ChevronRight, GitMerge,
   BarChart2, Terminal, Package, Star, Building2, Rocket,
-  X as XIcon, Check,
+  X as XIcon, Check, Radio, Server, RefreshCw,
 } from 'lucide-react';
 import { AIGovAmbient } from '@/components/AIGovAmbient';
 import { InnovationModal, type InnovationItem } from '@/components/InnovationModal';
 import {
   PATENT_629, PATENT_630, PATENT_631, PATENT_632,
 } from '@/lib/patent';
+import { API_BASE } from '@/lib/api';
+
+// ── Live GP_RTOS API hooks ──────────────────────────────────────────────────
+
+type GpRtosStatus = {
+  ok: boolean; version: string; uptimeHuman: string;
+  taskCount: number; readyTasks: number; runningTasks: number;
+  totalDispatches: number; hostArch: string; hostCpus: number;
+  hostFreeMemMb: number; hostTotalMemMb: number; serverTime: string;
+};
+type DispatchEvent = {
+  runId: string; taskId: string; dispatchedAt: string;
+  durationMs: number; status: string; cdcrId: string;
+};
+
+function useGpRtosStatus(pollMs = 5000) {
+  const [data, setData] = useState<GpRtosStatus | null>(null);
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    const poll = async () => {
+      try {
+        const r = await fetch(`${API_BASE}gp-rtos/status`);
+        if (r.ok) { const d = await r.json(); if (mounted) { setData(d); setLive(true); } }
+      } catch { if (mounted) setLive(false); }
+    };
+    poll();
+    const id = setInterval(poll, pollMs);
+    return () => { mounted = false; clearInterval(id); };
+  }, [pollMs]);
+  return { data, live };
+}
+
+function useGpRtosDispatchLog(pollMs = 2000) {
+  const [events, setEvents] = useState<DispatchEvent[]>([]);
+  useEffect(() => {
+    let mounted = true;
+    const poll = async () => {
+      try {
+        const r = await fetch(`${API_BASE}gp-rtos/dispatch-log`);
+        if (r.ok) { const d = await r.json(); if (mounted) setEvents(d.events?.slice(0, 6) ?? []); }
+      } catch { /* offline — keep last */ }
+    };
+    poll();
+    const id = setInterval(poll, pollMs);
+    return () => { mounted = false; clearInterval(id); };
+  }, [pollMs]);
+  return events;
+}
 
 function PcmRtos() {
   return <span>PCM<sup className="font-mono text-emerald-400 text-[0.55em] tracking-wider align-super">RTOS</sup></span>;
@@ -36,42 +85,96 @@ function shortHash(seed: string): string {
   return a.toString(16).padStart(8, '0') + b.toString(16).slice(0, 4) + '…' + djb2(seed + 'z').toString(16).slice(-4);
 }
 
-// ── Task receipt ticker ────────────────────────────────────────────────────
-const TASKS = ['NuclearTelemetry', 'VerigateChain', 'SpiderClaw', 'CrtaSeal', 'ComplianceManifest'];
-const PRIORITIES = [1, 2, 3, 4, 5];
+// ── Live status bar ─────────────────────────────────────────────────────────
+
+function GpRtosLiveBar() {
+  const { data, live } = useGpRtosStatus(5000);
+  return (
+    <div className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-[11px] font-mono mb-4 ${
+      live ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-300/80' : 'border-amber-500/30 bg-amber-500/5 text-amber-300/70'
+    }`}>
+      <span className={`inline-block h-2 w-2 rounded-full shrink-0 ${live ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+      {live && data ? (
+        <>
+          <span className="font-bold text-emerald-400">GP_RTOS LIVE</span>
+          <span className="text-muted-foreground/50">·</span>
+          <span>v{data.version}</span>
+          <span className="text-muted-foreground/50">·</span>
+          <span>{data.taskCount} tasks</span>
+          <span className="text-muted-foreground/50">·</span>
+          <span>up {data.uptimeHuman}</span>
+          <span className="text-muted-foreground/50">·</span>
+          <span>{data.totalDispatches} dispatches</span>
+          <span className="ml-auto text-emerald-400/50">GP-NP-105</span>
+        </>
+      ) : (
+        <span className="text-amber-300/70">GP_RTOS offline — showing simulated receipts</span>
+      )}
+    </div>
+  );
+}
+
+// ── Task receipt ticker (live when API available, simulated fallback) ────────
+const SIM_TASKS = ['NuclearTelemetry', 'VerigateChain', 'SpiderClaw', 'CrtaSeal', 'ComplianceManifest'];
+const SIM_PRIORITIES = [1, 2, 3, 4, 5];
 
 function TaskReceiptTicker() {
-  const [receipts, setReceipts] = useState<{ task: string; prio: number; tag: string; cycles: number }[]>([]);
+  const liveEvents = useGpRtosDispatchLog(2000);
+  const [simReceipts, setSimReceipts] = useState<{ task: string; prio: number; tag: string; cycles: number }[]>([]);
   const counter = useRef(0);
 
+  // Simulated fallback when no live dispatch events yet
   useEffect(() => {
+    if (liveEvents.length > 0) return; // Live data available — no need for simulation
     const id = setInterval(() => {
       counter.current += 1;
-      const task = TASKS[counter.current % TASKS.length];
-      const prio = PRIORITIES[counter.current % PRIORITIES.length];
+      const task = SIM_TASKS[counter.current % SIM_TASKS.length];
+      const prio = SIM_PRIORITIES[counter.current % SIM_PRIORITIES.length];
       const cycles = 3200 + djb2(`c${counter.current}`) % 800;
       const tag = shortHash(`${task}${counter.current}`);
-      setReceipts(prev => [{ task, prio, tag, cycles }, ...prev].slice(0, 6));
+      setSimReceipts(prev => [{ task, prio, tag, cycles }, ...prev].slice(0, 6));
     }, 900);
     return () => clearInterval(id);
-  }, []);
+  }, [liveEvents.length]);
+
+  const isLive = liveEvents.length > 0;
+
+  const rows = isLive
+    ? liveEvents.map((e, i) => ({
+        key: e.runId,
+        prio: i + 1,
+        task: e.taskId,
+        tag: e.cdcrId.slice(-12),
+        cycles: e.durationMs,
+        isLive: true,
+      }))
+    : simReceipts.map(r => ({ key: r.tag, prio: r.prio, task: r.task, tag: r.tag.slice(0, 16), cycles: r.cycles, isLive: false }));
 
   return (
-    <div className="font-mono text-[13px] space-y-1 max-h-48 overflow-hidden">
-      <AnimatePresence initial={false}>
-        {receipts.map((r, i) => (
-          <motion.div key={r.tag}
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1 - i * 0.14, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="flex items-center gap-2 rounded px-2 py-1 bg-emerald-400/5 border border-emerald-400/15">
-            <span className="text-emerald-400/70 w-4 text-right">{r.prio}</span>
-            <span className="text-emerald-300/80 w-36 truncate">{r.task}</span>
-            <span className="text-muted-foreground/50">{r.cycles}cy</span>
-            <span className="text-emerald-400/50 flex-1 truncate">{r.tag}</span>
-          </motion.div>
-        ))}
-      </AnimatePresence>
+    <div>
+      {isLive && (
+        <div className="flex items-center gap-1.5 mb-1.5 text-[10px] font-mono text-emerald-400/60">
+          <Radio className="h-2.5 w-2.5 animate-pulse" /> LIVE DISPATCH LOG
+        </div>
+      )}
+      <div className="font-mono text-[13px] space-y-1 max-h-48 overflow-hidden">
+        <AnimatePresence initial={false}>
+          {rows.map((r, i) => (
+            <motion.div key={r.key}
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1 - i * 0.14, y: 0 }}
+              transition={{ duration: 0.3 }}
+              className={`flex items-center gap-2 rounded px-2 py-1 border ${
+                r.isLive ? 'bg-emerald-400/8 border-emerald-400/20' : 'bg-emerald-400/5 border-emerald-400/15'
+              }`}>
+              <span className="text-emerald-400/70 w-4 text-right">{r.prio}</span>
+              <span className="text-emerald-300/80 w-36 truncate">{r.task}</span>
+              <span className="text-muted-foreground/50">{r.cycles}{r.isLive ? 'ms' : 'cy'}</span>
+              <span className="text-emerald-400/50 flex-1 truncate">{r.tag}</span>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
@@ -198,6 +301,8 @@ export default function GpRtosCore() {
             </div>
           </motion.div>
 
+          <GpRtosLiveBar />
+
           {/* Task receipt live demo */}
           <motion.div variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5, delay: 0.15 }}
             className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-5">
@@ -209,8 +314,8 @@ export default function GpRtosCore() {
             <div className="font-mono text-[13px] text-muted-foreground/50 mb-2 flex gap-4">
               <span className="w-4">PRI</span>
               <span className="w-36">TASK</span>
-              <span>CYCLES</span>
-              <span>CRTA TAG</span>
+              <span>TIME</span>
+              <span>CDCR / TAG</span>
             </div>
             <TaskReceiptTicker />
           </motion.div>

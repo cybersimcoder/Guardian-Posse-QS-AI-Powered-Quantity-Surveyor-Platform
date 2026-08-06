@@ -746,6 +746,13 @@ router.use(pqeEnclaveRouter);
 import complianceRepoRouter from "./compliance-repo.js";
 router.use("/compliance-repo", complianceRepoRouter);
 
+// ── GP_RTOS Live API — FAM-GPOS GP-#1964–#1973 · GP-NP-105 ─────────────────
+// MUST be before protectedRouter — protectedRouter.use(requireAuth) is a
+// path-prefix-less middleware that runs for every request and returns 401 for
+// unauthenticated callers. Pi devices and gpos-install.sh carry no Clerk session.
+import gpRtosRouter from "./gp-rtos.js";
+router.use(gpRtosRouter);
+
 // ── Forward Plan Engine — Project Controls Intelligence ───────────────────────
 // Must be before ClaraNotes (ClaraNotes has a broad auth guard that intercepts
 // all unmatched routes and returns not_found if mounted first).
