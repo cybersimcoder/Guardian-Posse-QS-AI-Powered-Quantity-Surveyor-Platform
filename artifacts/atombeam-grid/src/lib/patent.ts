@@ -22288,6 +22288,279 @@ export const PATENT_1858: PatentStatus = { stage: "preparing" };
  * Route: POST /api/rcv/rcvh.
  */
 export const PATENT_1859: PatentStatus = { stage: "preparing" };
-// Next free: GP-#1924
+// Next free: GP-#1924 (consumed by FAM-CMO below)
 
-export const TOTAL_INVENTIONS = 922; // +10 FAM-ZTA (#1894–#1903) +10 FAM-FRS (#1904–#1913) +10 FAM-RCV (#1914–#1923)
+// ── FAM-CMO — Compliance Mesh Orchestration (GP-#1924–#1933) ──────────────────
+// 10-receipt orchestration layer that accepts tagged receipt heads from any
+// other FAM family and composes them into a unified, framework-specific audit
+// package — one CMOH-CR submitted to a CMMC C3PAO or NRC inspector instead
+// of 40 individual receipts from 10 different families. Closes the "final
+// assembly" gap across the entire sovereign compliance stack.
+// Patent application: GP-NP-101 (provisional, § 119(e)).
+
+/**
+ * PATENT_1860 — CMOA-CR: Audit Package Assembler Receipt (CMO-I)
+ * Accepts receipt chain-head tags from any number of FAM families and
+ * assembles them into a framework-specific audit package: CMMC L1/L2,
+ * NIST RMF, NRC 10 CFR 73.54, or DOE O 205.1C. The receiving framework
+ * identifier is sealed alongside the contributing family heads so the
+ * package cannot be submitted to a different framework without a new seal.
+ * CMOA-n = HMAC(K, packageId ∥ framework ∥ frameworkVersion ∥ familyTagsHash
+ *   ∥ assembledAt ∥ issuedAt ∥ prevCmoaTag).
+ * Route: POST /api/cmo/cmoa.
+ */
+export const PATENT_1860: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1861 — CMOF-CR: Framework Mapper Receipt (CMO-II)
+ * Maps each contributing receipt code to the specific control requirement
+ * it satisfies — FRSB-CR → EO 14028 § 4(e); ZTAH-CR → CMMC SC.3; RCVH-CR →
+ * CMMC RE.2; SDRD-CR → CMMC IR.6. The mapping version hash is sealed so
+ * a control-mapping update produces a new CMOF-CR without invalidating
+ * the underlying receipts.
+ * CMOF-n = HMAC(K, packageId ∥ cmоаTag ∥ mappingVersion ∥ controlCount
+ *   ∥ controlMappingHash ∥ issuedAt ∥ prevCmofTag).
+ * Route: POST /api/cmo/cmof.
+ */
+export const PATENT_1861: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1862 — CMOD-CR: Drift Detector Receipt (CMO-III)
+ * Compares the current family receipt chain heads to the last sealed audit
+ * package (CMOA-CR). Any receipt that has changed since the package was
+ * assembled produces CMOD-CR with DRIFT_DETECTED — the assessor sees exactly
+ * which families changed and the delta between the prior and current heads.
+ * CMOD-n = HMAC(K, packageId ∥ cmоаTag ∥ driftedFamilies ∥ driftHash
+ *   ∥ checkedAt ∥ issuedAt ∥ prevCmodTag).
+ * Route: POST /api/cmo/cmod.
+ */
+export const PATENT_1862: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1863 — CMOC-CR: Control Coverage Receipt (CMO-IV)
+ * Seals the control coverage matrix: for each control requirement in the
+ * target framework, which receipt satisfies it and which receipts are
+ * missing. Uncovered controls produce CMOC-CR with GAP and a gap code.
+ * A CMOC-CR with zero gaps and FULL_COVERAGE is the pre-assessment
+ * readiness certification.
+ * CMOC-n = HMAC(K, packageId ∥ cmofTag ∥ controlsTotal ∥ controlsCovered
+ *   ∥ gapsHash ∥ verdict ∥ issuedAt ∥ prevCmocTag).
+ * Route: POST /api/cmo/cmoc.
+ */
+export const PATENT_1863: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1864 — CMOR-CR: Remediation Record Receipt (CMO-V)
+ * Seals each remediation action taken against a CMOC-CR gap: the control
+ * that was uncovered, the action taken, the evidence receipt generated, and
+ * the re-verification result. A POAM item that claims to be closed must
+ * reference a CMOR-CR — a text note in a spreadsheet is not sufficient.
+ * CMOR-n = HMAC(K, remediationId ∥ packageId ∥ cmocTag ∥ gapControl
+ *   ∥ actionHash ∥ evidenceTag ∥ verificationVerdict ∥ issuedAt ∥ prevCmorTag).
+ * Route: POST /api/cmo/cmor.
+ */
+export const PATENT_1864: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1865 — CMOS-CR: Score Composite Receipt (CMO-VI)
+ * Seals the composite posture score across all contributing families:
+ * ZTA fleet posture (ZTAH-CR) + FRS provenance score (FRSP-CR) + SDR
+ * MTTD/MTTR (SDRD-CR) + RCV RTO achievement (RCVH-CR) + LAG coverage
+ * (LGDV-CR) → single sealed composite. Not a dashboard — a receipt.
+ * CMOS-n = HMAC(K, packageId ∥ scoreComponentsHash ∥ compositeScore
+ *   ∥ scoringModelVersion ∥ issuedAt ∥ prevCmosTag).
+ * Route: POST /api/cmo/cmos.
+ */
+export const PATENT_1865: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1866 — CMOV-CR: Version Anchor Receipt (CMO-VII)
+ * Seals the specific chain-head version of every contributing family at
+ * the exact moment an audit package is assembled. A CMMC C3PAO asking
+ * "what state were your controls in at the time of assessment?" is
+ * answered by a CMOV-CR chain — reproducible and independently verifiable.
+ * CMOV-n = HMAC(K, packageId ∥ cmоаTag ∥ familyVersionsHash ∥ assembledAt
+ *   ∥ issuedAt ∥ prevCmovTag).
+ * Route: POST /api/cmo/cmov.
+ */
+export const PATENT_1866: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1867 — CMOP-CR: Package Publisher Receipt (CMO-VIII)
+ * Seals the publication event of an audit package to a specific assessor
+ * or regulatory body: the recipient identity hash, the transmission
+ * timestamp, the delivery method, and an acknowledgement receipt hash.
+ * Publishing the same CMOA-CR package to a different recipient requires
+ * a new CMOP-CR — preventing silent re-routing.
+ * CMOP-n = HMAC(K, packageId ∥ cmоаTag ∥ recipientHash ∥ deliveryMethod
+ *   ∥ transmittedAt ∥ ackReceiptHash ∥ issuedAt ∥ prevCmopTag).
+ * Route: POST /api/cmo/cmop.
+ */
+export const PATENT_1867: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1868 — CMOE-CR: Evidence Expiry Receipt (CMO-IX)
+ * Seals evidence TTL for each contributing receipt — how long it remains
+ * valid for a specific framework before requiring renewal. ZTAH-CR may
+ * expire in 24 hours for a real-time posture assessment, while FRSA-CR
+ * may be valid for 90 days for a supply-chain audit. Automated
+ * re-assessment is scheduled and sealed when CMOE-CR is issued.
+ * CMOE-n = HMAC(K, packageId ∥ evidenceExpiryMapHash ∥ nextReassessmentTs
+ *   ∥ expiringControlsCount ∥ issuedAt ∥ prevCmoeTag).
+ * Route: POST /api/cmo/cmoe.
+ */
+export const PATENT_1868: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1869 — CMOH-CR: Orchestration Head Receipt (CMO-X)
+ * Terminal composite receipt anchoring the complete audit orchestration
+ * cycle: assembly → mapping → coverage → scoring → publication → expiry
+ * management. A single CMOH-CR is the artifact submitted to a CMMC C3PAO,
+ * NRC inspector, or DOE auditor in lieu of individual family receipts.
+ * CMOH-n = HMAC(K, packageId ∥ cmоаTag ∥ cmofTag ∥ cmodTag ∥ cmocTag
+ *   ∥ cmorTag ∥ cmosTag ∥ cmovTag ∥ cmopTag ∥ cmoeTag
+ *   ∥ issuedAt ∥ prevCmohTag).
+ * Route: POST /api/cmo/cmoh.
+ */
+export const PATENT_1869: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1934 (consumed by FAM-OTN below)
+
+// ── FAM-OTN — OT Network Sovereignty (GP-#1934–#1943) ────────────────────────
+// 10-receipt IEC 62443 compliance bridge for operational technology networks:
+// nuclear plant I&C, substation automation, industrial control systems,
+// and safety instrumented systems. Extends the FAM stack into the OT/ICS
+// layer where patching is restricted, safety segregation is regulatory, and
+// field devices cannot run standard endpoint agents.
+// Patent application: GP-NP-102 (provisional, § 119(e)).
+
+/**
+ * PATENT_1870 — OTNZ-CR: Zone Definition Receipt (OTN-I)
+ * Seals IEC 62443 zone and conduit definitions: each security zone,
+ * its security level target (SL-T 1–4), and the conduits between zones.
+ * The network topology is immutably recorded at the time of zone
+ * commissioning — any topology change requires a new OTNZ-CR chain.
+ * OTNZ-n = HMAC(K, siteId ∥ zoneId ∥ zoneName ∥ sltLevel ∥ conduitCount
+ *   ∥ zoneTopologyHash ∥ commissionedAt ∥ issuedAt ∥ prevOtnzTag).
+ * Route: POST /api/otn/otnz.
+ */
+export const PATENT_1870: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1871 — OTNC-CR: Conduit Control Receipt (OTN-II)
+ * Seals the security level capability (SL-C) enforced on each conduit
+ * between IEC 62443 zones. A conduit operating below its SL-T produces
+ * OTNC-CR with SL_GAP — the specific control shortfall is in the receipt.
+ * Required for IEC 62443-3-3 SR 5.1 (communication integrity).
+ * OTNC-n = HMAC(K, siteId ∥ conduitId ∥ otnzTag ∥ sltLevel ∥ slcLevel
+ *   ∥ slGapControls ∥ verdict ∥ issuedAt ∥ prevOtncTag).
+ * Route: POST /api/otn/otnc.
+ */
+export const PATENT_1871: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1872 — OTNA-CR: Asset Inventory Receipt (OTN-III)
+ * Seals the OT asset inventory: PLC, HMI, historian, DCS, RTU, IED —
+ * each asset tagged with make, model, firmware version, and a firmware
+ * hash (chains to FRSH-CR or OTNF-CR for field devices). The sealed
+ * inventory is the baseline for all subsequent vulnerability and patch
+ * receipts in this family.
+ * OTNA-n = HMAC(K, siteId ∥ assetId ∥ assetType ∥ firmwareVersion
+ *   ∥ firmwareHash ∥ zoneId ∥ commissionedAt ∥ issuedAt ∥ prevOtnaTag).
+ * Route: POST /api/otn/otna.
+ */
+export const PATENT_1872: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1873 — OTNP-CR: Patch Exemption Receipt (OTN-IV)
+ * Seals patch exemption records for OT assets that cannot be updated
+ * without operational downtime or vendor re-qualification. The exemption
+ * includes the CVE waived, the compensating control applied, the
+ * compensating control evidence hash, and the exemption expiry date.
+ * An expired OTNP-CR without renewal is a detectable compliance gap.
+ * OTNP-n = HMAC(K, assetId ∥ otnaTag ∥ cveId ∥ compensatingControlHash
+ *   ∥ approvedByHash ∥ expiresAt ∥ issuedAt ∥ prevOtnpTag).
+ * Route: POST /api/otn/otnp.
+ */
+export const PATENT_1873: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1874 — OTNV-CR: OT Vulnerability Risk Receipt (OTN-V)
+ * Seals OT-context CVE risk assessment. A CVE scored CRITICAL on the
+ * CVSS IT scale may be LOW-RISK in an isolated PLC context where the
+ * vulnerable service is not network-reachable. OTNV-CR seals the
+ * contextual score alongside the CVSS base score — preventing
+ * IT-centric scanners from generating false-alarm patching emergencies.
+ * OTNV-n = HMAC(K, assetId ∥ otnaTag ∥ cveId ∥ cvssBaseScore
+ *   ∥ otContextScore ∥ networkReachable ∥ verdict ∥ issuedAt ∥ prevOtnvTag).
+ * Route: POST /api/otn/otnv.
+ */
+export const PATENT_1874: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1875 — OTNI-CR: Incident Isolation Receipt (OTN-VI)
+ * OT-specific incident containment receipt. When an OT segment is
+ * isolated in response to a threat, OTNI-CR seals the isolation event:
+ * zone isolated, SL impact of isolation, operational systems affected,
+ * and the SDRQ-CR quarantine tag from FAM-SDR. The isolation cannot
+ * be denied without a broken chain, and the scope of impact is sealed.
+ * OTNI-n = HMAC(K, incidentId ∥ zoneId ∥ otnzTag ∥ sdrqTag ∥ slImpact
+ *   ∥ affectedAssets ∥ isolatedAt ∥ issuedAt ∥ prevOtniTag).
+ * Route: POST /api/otn/otni.
+ */
+export const PATENT_1875: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1876 — OTNR-CR: Remote Access Receipt (OTN-VII)
+ * Seals every remote access session to OT network zones: operator identity
+ * hash, source IP digest, zone accessed, session duration, and a record
+ * of every command issued during the session (command log hash). Required
+ * by NERC CIP-005 R4 and IEC 62443-3-3 SR 1.3 (use control for portable
+ * and mobile devices).
+ * OTNR-n = HMAC(K, sessionId ∥ operatorHash ∥ srcIpDigest ∥ zoneId
+ *   ∥ commandLogHash ∥ durationSeconds ∥ issuedAt ∥ prevOtnrTag).
+ * Route: POST /api/otn/otnr.
+ */
+export const PATENT_1876: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1877 — OTNS-CR: Safety System Bridge Receipt (OTN-VIII)
+ * Seals the segregation boundary between safety instrumented systems (SIS)
+ * and the broader OT network. IEC 61511 / IEC 62443-3-3 SR 5.2 require
+ * demonstrated segregation of SIS from process control networks. OTNS-CR
+ * seals the topology of the SIS boundary, the physical and logical controls
+ * in place, and periodic verification that the segregation is intact.
+ * OTNS-n = HMAC(K, siteId ∥ sisZoneId ∥ segregationControlsHash
+ *   ∥ lastVerifiedAt ∥ verificationVerdict ∥ issuedAt ∥ prevOtnsTag).
+ * Route: POST /api/otn/otns.
+ */
+export const PATENT_1877: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1878 — OTNF-CR: Field Device Firmware Receipt (OTN-IX)
+ * Seals field device firmware at commissioning — the OT-layer equivalent
+ * of FRSH-CR for ICS field devices (PLC, RTU, IED, flow controller).
+ * Many field devices cannot run a standard update chain; OTNF-CR seals
+ * the firmware at commissioning and chains OTNP-CR patch exemptions
+ * from that baseline forward. Required for IEC 62443-2-3 (patch mgmt).
+ * OTNF-n = HMAC(K, assetId ∥ otnaTag ∥ firmwareVersion ∥ firmwareSha256
+ *   ∥ vendorSignatureHash ∥ commissionedAt ∥ issuedAt ∥ prevOtnfTag).
+ * Route: POST /api/otn/otnf.
+ */
+export const PATENT_1878: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1879 — OTNH-CR: OT Network Head Receipt (OTN-X)
+ * Terminal receipt sealing the complete OT network posture: zone map
+ * hash, conduit SL achievement, total assets inventoried, open
+ * vulnerability count, active patch exemptions, and remote access
+ * session count. A single OTNH-CR is the IEC 62443 Foundational Level 3
+ * audit record submitted to the safety authority, NRC, or plant owner.
+ * OTNH-n = HMAC(K, siteId ∥ otnzTag ∥ otncTag ∥ otnaTag ∥ otnvTag
+ *   ∥ otnsTag ∥ assetCount ∥ openVulnCount ∥ exemptionCount
+ *   ∥ remoteSessionCount ∥ issuedAt ∥ prevOtnhTag).
+ * Route: POST /api/otn/otnh.
+ */
+export const PATENT_1879: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1944
+
+export const TOTAL_INVENTIONS = 942; // +10 FAM-CMO (#1924–#1933) +10 FAM-OTN (#1934–#1943)

@@ -32,7 +32,9 @@ const DOMAINS = [
   { name:'Zero Trust Architecture',     count: 10, color:'text-violet-400',border:'border-violet-500/30', bg:'bg-violet-500/5', pct: 1, desc:'FAM-ZTA (GP-#1894–#1903): device posture, ML-DSA-65 identity, microsegmentation, continuous validation, fleet ZTAH snapshot.' },
   { name:'Firmware & Supply Chain',     count: 10, color:'text-cyan-400',  border:'border-cyan-500/30',   bg:'bg-cyan-500/5',   pct: 1, desc:'FAM-FRS (GP-#1904–#1913): firmware hash → SBOM → CVE mapping → WCET witness → custody chain → end-of-life disposal.' },
   { name:'Sovereign Recovery',          count: 10, color:'text-indigo-400',border:'border-indigo-500/30', bg:'bg-indigo-500/5', pct: 1, desc:'FAM-RCV (GP-#1914–#1923): GP-NP-100 milestone; completes NIST CSF all 5 functions; backup → restore → COOP → notification.' },
-  { name:'Supporting Families',         count:123, color:'text-muted-foreground', border:'border-border/30', bg:'bg-muted/5',  pct:16, desc:'All remaining FAM families: OT/NC/CI/ZG/AB/SB/LS/RS/AUB/PQB/SAP/Nucleus PCM etc.' },
+  { name:'Compliance Mesh Orchestration',count:10, color:'text-violet-400',border:'border-violet-500/30', bg:'bg-violet-500/5', pct: 1, desc:'FAM-CMO (GP-#1924–#1933): cross-family audit assembly; CMMA→CMOH; one sealed package for CMMC C3PAO, NRC, or DOE auditor.' },
+  { name:'OT Network Sovereignty',      count: 10, color:'text-cyan-400',  border:'border-cyan-500/30',   bg:'bg-cyan-500/5',   pct: 1, desc:'FAM-OTN (GP-#1934–#1943): IEC 62443 zone/conduit sealing, OT asset inventory, SIS segregation, field device firmware at commissioning.' },
+  { name:'Supporting Families',         count:123, color:'text-muted-foreground', border:'border-border/30', bg:'bg-muted/5',  pct:14, desc:'All remaining FAM families: NC/CI/ZG/AB/SB/LS/RS/AUB/PQB/SAP/Nucleus PCM etc.' },
 ];
 
 const TOTAL = TOTAL_INVENTIONS;
@@ -47,6 +49,7 @@ const MILESTONES = [
   { date:'2026-08', label:'VGS Blockchain-on-Blockchain + SPN Mesh (616)', count:616, color:'text-green-400' },
   { date:'2026-08', label:'SovereignPi Fleet · FAM-LAG · FAM-SDR (892)',  count:892, color:'text-orange-400' },
   { date:'2026-08', label:'FAM-ZTA · FAM-FRS · FAM-RCV — CSF complete (922)', count:922, color:'text-violet-400' },
+  { date:'2026-08', label:'FAM-CMO · FAM-OTN — full stack + IEC 62443 (942)', count:942, color:'text-cyan-400'   },
 ];
 
 const MOAT_PILLARS = [
@@ -74,9 +77,11 @@ const KEY_FAMILIES = [
   { fam:'SovereignPi',     title:'SovereignPi Hardware Fleet',        inventions: 7,routes:['/sovereignpi-series'],               color:'text-orange-400' },
   { fam:'FAM-LAG',         title:'Log Aggregation Suite',             inventions:30,routes:['/log-aggregation-suite'],            color:'text-emerald-400'},
   { fam:'FAM-SDR',         title:'Sovereign Detection & Response',    inventions:10,routes:['/sovereign-detection-response'],     color:'text-red-400'    },
-  { fam:'FAM-ZTA',         title:'Zero Trust Architecture',           inventions:10,routes:['/zero-trust-architecture'],          color:'text-violet-400' },
+  { fam:'FAM-ZTA',         title:'Zero Trust Architecture',            inventions:10,routes:['/zero-trust-architecture'],          color:'text-violet-400' },
   { fam:'FAM-FRS',         title:'Firmware & Supply Chain Attestation',inventions:10,routes:['/firmware-supply-chain'],           color:'text-cyan-400'   },
   { fam:'FAM-RCV',         title:'Sovereign Recovery & Continuity',   inventions:10,routes:['/sovereign-recovery-continuity'],    color:'text-indigo-400' },
+  { fam:'FAM-CMO',         title:'Compliance Mesh Orchestration',     inventions:10,routes:['/compliance-mesh-orchestration'],    color:'text-violet-400' },
+  { fam:'FAM-OTN',         title:'OT Network Sovereignty',            inventions:10,routes:['/ot-network-sovereignty'],           color:'text-cyan-400'   },
 ];
 
 export default function PatentWall() {
@@ -103,7 +108,7 @@ export default function PatentWall() {
           </p>
           <div className="flex flex-wrap gap-6 justify-center">
             {[
-              { val:String(TOTAL_INVENTIONS), sub:'total inventions', label:'GP-#1 through GP-#1923' },
+              { val:String(TOTAL_INVENTIONS), sub:'total inventions', label:'GP-#1 through GP-#1943' },
               { val:'80+', sub:'patent families',  label:'interlocking coverage' },
               { val:'2026', sub:'all filed',       label:'§ 119(e) priority date' },
             ].map(s => (

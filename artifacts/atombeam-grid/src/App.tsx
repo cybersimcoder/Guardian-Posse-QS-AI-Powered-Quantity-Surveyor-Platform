@@ -126,6 +126,8 @@ const SovereignDetectionResponse         = lazy(() => import("@/pages/SovereignD
 const ZeroTrustArchitecture              = lazy(() => import("@/pages/ZeroTrustArchitecture"));
 const FirmwareSupplyChain                = lazy(() => import("@/pages/FirmwareSupplyChain"));
 const SovereignRecoveryContinuity        = lazy(() => import("@/pages/SovereignRecoveryContinuity"));
+const ComplianceMeshOrchestration        = lazy(() => import("@/pages/ComplianceMeshOrchestration"));
+const OTNetworkSovereignty               = lazy(() => import("@/pages/OTNetworkSovereignty"));
 const OnPremDeploy                       = lazy(() => import("@/pages/OnPremDeploy"));
 const OfflineGovernanceProof             = lazy(() => import("@/pages/OfflineGovernanceProof"));
 const OfflineBusinessOps                 = lazy(() => import("@/pages/OfflineBusinessOps"));
@@ -591,6 +593,8 @@ function Router() {
             <Route path="/zero-trust-architecture" component={ZeroTrustArchitecture} />
             <Route path="/firmware-supply-chain" component={FirmwareSupplyChain} />
             <Route path="/sovereign-recovery-continuity" component={SovereignRecoveryContinuity} />
+            <Route path="/compliance-mesh-orchestration" component={ComplianceMeshOrchestration} />
+            <Route path="/ot-network-sovereignty" component={OTNetworkSovereignty} />
             <Route path="/on-prem-deploy" component={OnPremDeploy} />
             <Route path="/offline-governance-proof" component={OfflineGovernanceProof} />
             <Route path="/offline-business-ops" component={OfflineBusinessOps} />
