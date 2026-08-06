@@ -18,9 +18,7 @@ import {
   ShieldQuestion, AlertTriangle, CheckCircle, XCircle,
   ChevronDown, ChevronUp, Hash, Fingerprint, Eye,
 } from "lucide-react";
-
-// Pull API_BASE from the same env as the parent page
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/";
+import { API_BASE } from "@/lib/api";
 
 // ── Types (mirrors legalImageForensics.ts) ────────────────────────────────────
 type ForensicVerdict = "AUTHENTIC" | "SUSPECTED_AI" | "LIKELY_AI" | "INCONCLUSIVE";
