@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { CATEGORY_META } from "@/pages/Home";
+import { CATEGORY_META } from "@/data/categoryMeta";
 
 export function ToolsMenu() {
   const [, navigate] = useLocation();
