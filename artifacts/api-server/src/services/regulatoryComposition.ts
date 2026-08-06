@@ -177,6 +177,30 @@ const TREES: Record<string, RegulatoryNode[]> = {
     { id: "secboot",     label: "Secure Boot / Trust",    weight: 3, tokens: ["secure boot","measured boot","root of trust","tpm","attestation"] },
   ],
 
+  // ── Cloud & Information Security ─────────────────────────────────────────
+  // ISO/IEC 27002:2022 completely replaced the 2013 edition (Feb 2022):
+  //   114 controls in 14 domains → 93 controls in 4 themes, 11 net new.
+  // SOC 2 TSC alignment: CC6↔5.15–5.18 (access), CC7↔8.15–8.16 (monitoring),
+  // CC8↔8.32 (change mgmt), A1↔5.30 (ICT continuity), PI1↔8.9 (config mgmt).
+  "cloud-infosec": [
+    { id: "iso27001-2022", label: "ISO/IEC 27001:2022 (ISMS)",  weight: 5, tokens: ["iso 27001","iso/iec 27001","27001","information security management","isms","isms scope","statement of applicability","soa"] },
+    { id: "iso27002-2022", label: "ISO/IEC 27002:2022",          weight: 5, tokens: ["iso 27002","iso/iec 27002","27002","information security controls","code of practice","27002:2022","iso27002"], parent: "iso27001-2022" },
+    { id: "27002-5-23",    label: "27002 §5.23 Cloud Services",  weight: 5, tokens: ["5.23","cloud services security","cloud isms","cloud information security","shared responsibility","cloud exit","cloud residency"], parent: "iso27002-2022" },
+    { id: "27002-5-7",     label: "27002 §5.7 Threat Intel",     weight: 3, tokens: ["5.7","threat intelligence","threat intel","threat analysis","threat feeds"], parent: "iso27002-2022" },
+    { id: "27002-5-30",    label: "27002 §5.30 ICT Continuity",  weight: 3, tokens: ["5.30","ict readiness","ict continuity","business continuity ict","bcp ict"], parent: "iso27002-2022" },
+    { id: "27002-8-12",    label: "27002 §8.12 DLP",             weight: 3, tokens: ["8.12","data leakage","dlp","data loss prevention","sensitive data egress"], parent: "iso27002-2022" },
+    { id: "27002-8-28",    label: "27002 §8.28 Secure Coding",   weight: 3, tokens: ["8.28","secure coding","secure development","owasp top 10","vulnerability scanning","sast"], parent: "iso27002-2022" },
+    { id: "soc2-tsc",      label: "SOC 2 Type II (TSC)",         weight: 5, tokens: ["soc 2","soc2","aicpa","trust services criteria","tsc","type ii","soc 2 report","service organization"] },
+    { id: "soc2-cc6",      label: "SOC 2 CC6 Logical Access",    weight: 4, tokens: ["cc6","cc6.1","cc6.2","cc6.3","logical access","least privilege","access provisioning"], parent: "soc2-tsc" },
+    { id: "soc2-cc7",      label: "SOC 2 CC7 System Ops",        weight: 4, tokens: ["cc7","cc7.1","cc7.2","cc7.3","cc7.4","cc7.5","system operations","incident response soc","anomaly detection"], parent: "soc2-tsc" },
+    { id: "soc2-cc8",      label: "SOC 2 CC8 Change Mgmt",       weight: 3, tokens: ["cc8","cc8.1","change management","change control soc2","deployment approvals"], parent: "soc2-tsc" },
+    { id: "soc2-a1",       label: "SOC 2 A1 Availability",       weight: 3, tokens: ["a1","a1.1","a1.2","a1.3","availability criterion","uptime sla","redundancy"], parent: "soc2-tsc" },
+    { id: "csa-ccm",       label: "CSA Cloud Controls Matrix",   weight: 3, tokens: ["csa ccm","cloud controls matrix","cloud security alliance","ccm 4.0","cloud assurance"] },
+    { id: "fedramp-mod",   label: "FedRAMP Moderate",            weight: 4, tokens: ["fedramp","fedramp moderate","fedramp authorized","ato fedramp","federal risk authorization management"] },
+    { id: "nistcsf-gov",   label: "NIST CSF 2.0 (GOVERN)",       weight: 3, tokens: ["nist csf","csf 2.0","csf govern","cybersecurity framework","csf 1.1","csf identify","csf protect","csf detect"], parent: "soc2-tsc" },
+    { id: "gdpr-art32",    label: "GDPR Art. 32 (Security)",     weight: 3, tokens: ["gdpr","art 32","article 32","security of processing","gdpr security","technical organisational measures","tom"] },
+  ],
+
   "satellite-leo": [
     { id: "milstd1553",  label: "MIL-STD-1553",           weight: 4, tokens: ["mil-std-1553","mil std 1553","1553","avionics data bus"] },
     { id: "ecss",        label: "ECSS Standards",         weight: 3, tokens: ["ecss","european cooperation","ecss-e","ecss-q"] },

@@ -327,6 +327,100 @@ export const COMPLIANCE_MAP: Sector[] = [
       },
     ],
   },
+  // ── Cloud & Information Security ─────────────────────────────────────────
+  // ISO/IEC 27002:2022 (published Feb 2022) completely replaces the 2013 edition.
+  // Structural change: 14 domains / 114 controls → 4 themes / 93 controls.
+  // 11 new controls added, most relevant to cloud: Control 5.23 (cloud services),
+  // 5.7 (threat intelligence), 5.30 (ICT continuity), 8.12 (DLP), 8.28 (secure coding).
+  // SOC 2 TSC is mapped against 27002 control areas in most modern audits.
+  {
+    id: "cloud_infosec",
+    label: "Cloud & Information Security",
+    blurb:
+      "SaaS platforms, cloud-hosted services, and information security management. ISO/IEC 27002:2022 is the foundational code of practice; SOC 2 Type II is the audit mechanism.",
+    caution:
+      "Guardian Posse does not hold ISO 27001 certification or a SOC 2 Type II report. What exists is a self-assessed control posture map. Certification and audit reports are organizational obligations that require a licensed auditor (SOC 2) or accredited certification body (27001). No claim here confers those credentials.",
+    standards: [
+      {
+        id: "iso-iec-27001-2022",
+        name: "ISO/IEC 27001:2022",
+        citation: "ISO/IEC 27001:2022 — ISMS Requirements",
+        scope:
+          "Defines requirements for establishing, maintaining, and continually improving an Information Security Management System. Annex A (93 controls) now aligns 1:1 with ISO/IEC 27002:2022.",
+        posture:
+          "No ISO 27001 certification held. VeriGate's hash-chained audit log, HMAC-keyed integrity, enclave egress guard, and CRTA attestation receipts are evidence artefacts that map to several Annex A control areas — particularly A.5 (Organizational), A.8.15–8.16 (Logging/Monitoring), and A.8.28 (Secure coding). The gap list is explicit: no formal Statement of Applicability, no external certification body engaged.",
+        relevance: "evidenced",
+      },
+      {
+        id: "iso-iec-27002-2022",
+        name: "ISO/IEC 27002:2022",
+        citation: "ISO/IEC 27002:2022 — Information Security Controls",
+        scope:
+          "Code of practice (updated Feb 2022): 14 domains / 114 controls condensed to 4 themes / 93 controls. Themes: Organizational (37), People (8), Physical (14), Technological (34). Used as the underlying control framework for ISO 27001 Annex A and widely mapped against SOC 2 Trust Services Criteria.",
+        posture:
+          "2022 edition tracked — this is the authoritative version; the 2013 edition is superseded. Key new controls relevant to the platform: §5.23 Cloud services (information security requirements for cloud acquisition and exit), §5.7 Threat intelligence (feed analysis informing risk treatment), §5.30 ICT continuity, §8.12 Data leakage prevention, §8.28 Secure coding. The VeriGate enclave and CRTA chain produce audit artefacts consistent with the Organizational and Technological theme controls.",
+        relevance: "evidenced",
+      },
+      {
+        id: "iso-27002-5-23",
+        name: "27002:2022 §5.23 — Cloud Services",
+        citation: "ISO/IEC 27002:2022 Control 5.23",
+        scope:
+          "NEW in 2022 (no 2013 equivalent) — organizations must define information security policies for the acquisition, use, management, and exit from cloud services, including shared-responsibility boundaries and data-residency controls.",
+        posture:
+          "Directly applicable to the Guardian Posse SaaS platform and all partner cloud integrations. Current shared-responsibility posture: cryptographic keys are user-controlled (out-of-band, never Replit env vars per signed commitment); data at rest is scoped per-tenant by Clerk user ID; egress is mediated by egressGuard.ts with allowlist enforcement. Cloud exit procedures and data-residency documentation are gaps — not yet formally documented.",
+        relevance: "evidenced",
+      },
+      {
+        id: "soc2-type-ii",
+        name: "SOC 2 Type II",
+        citation: "AICPA SOC 2 — Trust Services Criteria (2017 + 2022 points of focus)",
+        scope:
+          "Audit framework assessing a service organization's controls relevant to Security (CC1–CC9), Availability (A1), Processing Integrity (PI1), Confidentiality (C1), and Privacy (P1–P8). The 2022 points of focus align closely with ISO/IEC 27002:2022 control areas.",
+        posture:
+          "No SOC 2 report held. Guardian Posse's audit chain (VeriGate CRTA, keyed HMAC audit log, Clerk-gated access controls, enclave egress guard) produces evidence artefacts relevant to CC6 (Logical Access), CC7 (System Operations / monitoring), CC8 (Change Management / VeriGate receipts), and A1 (Availability / ICT continuity). Achieving a Type II report requires engagement of a licensed CPA firm — organizational step, not a software feature.",
+        relevance: "evidenced",
+        bridge: { label: "AI Governance Evidence", href: "/ai-governance-evidence/" },
+      },
+      {
+        id: "csa-ccm",
+        name: "CSA Cloud Controls Matrix",
+        citation: "Cloud Security Alliance CCM v4.0",
+        scope:
+          "Cloud-specific control framework (197 control specifications across 17 domains) harmonized with ISO 27001/27002, NIST CSF, SOC 2, FedRAMP, GDPR, and others. Widely used for cloud vendor risk assessment.",
+        posture:
+          "Not formally assessed against CCM v4. The overlap between CCM and ISO 27002:2022 means posture artefacts from the ISMS mapping apply here indirectly — particularly IAM (CC6-mapped), logging (LOG domain), and encryption (EKM domain).",
+        relevance: "governs",
+      },
+      {
+        id: "nist-csf-20",
+        name: "NIST CSF 2.0",
+        citation: "NIST Cybersecurity Framework 2.0 (Feb 2024)",
+        scope:
+          "Five functions (GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, RECOVER) providing a structured approach to managing cybersecurity risk. Added GOVERN function in 2.0; aligns with ISO 27001 Clause 5 (Leadership) and Clause 6 (Planning).",
+        posture:
+          "GOVERN: enclave posture model + sovereign recovery procedures address organizational cybersecurity governance. IDENTIFY: compliance mesh (CMO family) maps assets to control obligations. PROTECT: VeriGate CRTA + egressGuard + keyed audit HMAC. DETECT: AI-escape pentest harness (8 gates). RESPOND/RECOVER: sovereign recovery family (RCV) with RCVB/RCVR/RCVT procedures. Self-assessed — no external CSF readiness assessment conducted.",
+        relevance: "evidenced",
+        bridge: TS("ics-cybersecurity", "ICS Cybersecurity"),
+      },
+      {
+        id: "gdpr-art32-cloud",
+        name: "GDPR Art. 32 (Security of processing)",
+        citation: "EU GDPR Art. 32 + Art. 46 (cross-border transfers)",
+        scope:
+          "Requires appropriate technical and organisational measures for processing security; applies to any cloud platform handling EU personal data.",
+        posture:
+          "Query hashes (not raw content) stored in audit trail. Clerk user IDs scope all tenant data. No raw PII stored at rest by the platform. GDPR Art. 46 transfer mechanism (Standard Contractual Clauses) responsibility lies with the hosting provider (Replit) and is outside Guardian Posse's direct control — explicit gap.",
+        relevance: "governs",
+      },
+    ],
+    evidence: {
+      label: "AI Governance Evidence — per-run ISO/SOC 2 control artefacts",
+      detail:
+        "The AI Governance Evidence artifact produces per-run audit packages mapping to ISO/IEC 27002:2022 Technological controls (§8.15 logging, §8.16 monitoring, §8.28 secure coding, §8.34 information system audit) and SOC 2 CC7 (System Operations). Each artefact is CRTA-receipted and HMAC-keyed — the same chain a SOC 2 auditor would examine for CC7 evidence.",
+      bridge: { label: "Open AI Governance Evidence", href: "/ai-governance-evidence/" },
+    },
+  },
   {
     id: "legal_infra",
     label: "Legal AI & Law Firm Tools",
@@ -419,10 +513,11 @@ export const COMPLIANCE_MAP: Sector[] = [
       {
         id: "soc2",
         name: "SOC 2 Type II",
-        citation: "AICPA SOC 2 Type II",
-        scope: "Trust-services criteria for service organizations.",
+        citation: "AICPA SOC 2 Type II (TSC 2017, 2022 points of focus)",
+        scope:
+          "Trust-services criteria (Security CC1–CC9, Availability A1, PI, Confidentiality, Privacy) for service organizations. Modern SOC 2 audits map CC controls against ISO/IEC 27002:2022 — particularly CC6↔§5.15 (access), CC7↔§8.16 (monitoring), CC8↔§8.32 (change mgmt), A1↔§5.30 (ICT continuity).",
         posture:
-          "Governs the hosting infrastructure. A SOC 2 report is the operator's, not a software attribute.",
+          "Governs the hosting infrastructure — a SOC 2 report is the operator's obligation, not a software attribute. VeriGate's audit chain (HMAC-keyed logs, CRTA receipts, enclave egress guard) produces evidence artefacts that a Type II auditor would examine for CC7 (System Operations) and CC8 (Change Management). See the Cloud & Information Security sector for the full ISO 27002:2022 control mapping.",
         relevance: "governs",
       },
       {

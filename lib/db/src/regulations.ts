@@ -416,6 +416,117 @@ export const REGULATIONS: Record<string, Regulation> = {
     url: "https://www.iso.org/standard/62085.html",
     domains: ["qa-records"],
   },
+
+  // ─── ISO/IEC 27001:2022 — Information Security Management System ─────────
+  // NOTE: 27001:2022 aligned its Annex A controls to 27002:2022 — same 4-theme
+  // structure (Organizational/People/Physical/Technological), 93 controls.
+  // Any 27001-certified ISMS must now use 27002:2022 as its code of practice.
+  "iso-iec-27001-2022": {
+    id: "iso-iec-27001-2022",
+    framework: "ISO",
+    frameworkLabel: "ISO/IEC 27001:2022",
+    section: "Clauses 4–10 + Annex A",
+    title: "Information security management systems — Requirements",
+    summary:
+      "Sets requirements for establishing, implementing, maintaining, and continually improving an ISMS; Annex A (93 controls, 4 themes) now mirrors ISO/IEC 27002:2022.",
+    url: "https://www.iso.org/standard/82875.html",
+    domains: ["cybersecurity", "design-control", "change-control"],
+  },
+
+  // ─── ISO/IEC 27002:2022 — Information Security Controls ─────────────────
+  // 2022 update (published Feb 2022) replaced the 2013 edition:
+  //   Old: 14 clauses / 35 categories / 114 controls
+  //   New: 4 themes / 93 controls (merged, retitled, 11 net new)
+  // The 4 themes: Organizational (37), People (8), Physical (14), Tech (34).
+  // SOC 2 Trust Services Criteria (TSC) align to many of these control areas;
+  // ISO 27002:2022 is widely used as the underlying control framework to
+  // satisfy SOC 2 audit evidence requirements.
+  "iso-iec-27002-2022": {
+    id: "iso-iec-27002-2022",
+    framework: "ISO",
+    frameworkLabel: "ISO/IEC 27002:2022",
+    section: "Chapters 5–8 (all 93 controls)",
+    title: "Information security, cybersecurity and privacy protection — Information security controls",
+    summary:
+      "Code of practice providing implementation guidance for all 93 ISO/IEC 27001:2022 Annex A controls, restructured into 4 themes (Organizational/People/Physical/Technological) with 11 new controls vs. the 2013 edition.",
+    url: "https://www.iso.org/standard/75652.html",
+    domains: ["cybersecurity", "design-control", "configuration-control", "change-control"],
+  },
+
+  // Control 5.23 — NEW in 2022 (no equivalent in the 2013 edition)
+  // Most directly relevant to cloud compliance: explicitly governs information
+  // security policies for cloud-service acquisition, use, management, and exit.
+  "iso-iec-27002-5-23": {
+    id: "iso-iec-27002-5-23",
+    framework: "ISO",
+    frameworkLabel: "ISO/IEC 27002:2022",
+    section: "Control 5.23",
+    title: "Information security for use of cloud services",
+    summary:
+      "NEW in 2022 — organizations must define and apply information security controls for the acquisition, use, management, and exit from cloud services; includes specifying shared responsibility boundaries, data residency, and service exit procedures.",
+    url: "https://www.iso.org/standard/75652.html",
+    domains: ["cybersecurity", "procurement", "configuration-control"],
+  },
+
+  // Control 5.7 — NEW in 2022
+  // Requires organizations to collect and analyze threat intelligence to inform
+  // risk treatment decisions — maps to SOC 2 CC9 / NIST CSF DE.AE.
+  "iso-iec-27002-5-7": {
+    id: "iso-iec-27002-5-7",
+    framework: "ISO",
+    frameworkLabel: "ISO/IEC 27002:2022",
+    section: "Control 5.7",
+    title: "Threat intelligence",
+    summary:
+      "NEW in 2022 — information about information security threats shall be collected and analyzed to produce threat intelligence used in the risk assessment and risk treatment processes.",
+    url: "https://www.iso.org/standard/75652.html",
+    domains: ["cybersecurity"],
+  },
+
+  // Control 5.30 — NEW in 2022
+  // Aligns ICT continuity planning with business continuity management;
+  // maps to SOC 2 A1 (Availability) Trust Services Criterion.
+  "iso-iec-27002-5-30": {
+    id: "iso-iec-27002-5-30",
+    framework: "ISO",
+    frameworkLabel: "ISO/IEC 27002:2022",
+    section: "Control 5.30",
+    title: "ICT readiness for business continuity",
+    summary:
+      "NEW in 2022 — ICT readiness shall be planned, implemented, maintained, and tested based on business continuity objectives and ICT continuity requirements.",
+    url: "https://www.iso.org/standard/75652.html",
+    domains: ["cybersecurity", "design-control"],
+  },
+
+  // Control 8.12 — NEW in 2022
+  // Data leakage prevention applied to systems, networks, and endpoint devices;
+  // maps to SOC 2 CC6.7 / NIST SP 800-53 SI-12 / CUI handling obligations.
+  "iso-iec-27002-8-12": {
+    id: "iso-iec-27002-8-12",
+    framework: "ISO",
+    frameworkLabel: "ISO/IEC 27002:2022",
+    section: "Control 8.12",
+    title: "Data leakage prevention",
+    summary:
+      "NEW in 2022 — data leakage prevention measures shall be applied to systems, networks, and any other device that processes, stores, or transmits sensitive information.",
+    url: "https://www.iso.org/standard/75652.html",
+    domains: ["cybersecurity", "configuration-control"],
+  },
+
+  // Control 8.28 — NEW in 2022
+  // Secure coding principles for all software development;
+  // maps to SOC 2 CC8 (Change Management) / NIST SP 800-53 SA-11.
+  "iso-iec-27002-8-28": {
+    id: "iso-iec-27002-8-28",
+    framework: "ISO",
+    frameworkLabel: "ISO/IEC 27002:2022",
+    section: "Control 8.28",
+    title: "Secure coding",
+    summary:
+      "NEW in 2022 — secure coding principles shall be applied to software development, including review of vulnerability lists, input validation, and avoiding known insecure functions.",
+    url: "https://www.iso.org/standard/75652.html",
+    domains: ["cybersecurity", "design-control"],
+  },
 };
 
 /** All regulation IDs known to the registry — useful for validation. */
