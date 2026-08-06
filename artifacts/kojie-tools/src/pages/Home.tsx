@@ -1388,7 +1388,7 @@ export default function Home() {
               </div>
               <h3 className="text-base font-bold mb-1.5">GP OS Pi — Sovereign Edge Operating System</h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-4 max-w-lg">
-                A complete 16-phase installer that turns any Raspberry Pi into a sovereign intelligence node. Every GP tool installs in dependency order — GP_RTOS API, Nucleus KISS codec, PCM^RTOS, VeriGate evidence chain, SpiderClaw AI agent, post-quantum layer (ML-KEM-768 + ML-DSA-65), CMMC compliance mesh, FPE harvest node, Guardian QS, AtomBeam Grid, ARCS self-certification. Generates a CDCR install receipt on completion.
+                A complete 16-phase installer that turns any Raspberry Pi into a sovereign intelligence node. Every GP tool installs in dependency order — GP_RTOS API, Nucleus KISS codec, PCM^RTOS, VeriGate evidence chain, SpiderClaw AI agent, post-quantum layer (ML-KEM-768 + ML-DSA-65), CMMC compliance mesh, FPE harvest node, Guardian QS, Guardian Posse Grid, ARCS self-certification. Generates a CDCR install receipt on completion.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
                 {[

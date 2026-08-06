@@ -32,7 +32,7 @@
 #    Phase 9   — Post-Quantum layer (ML-KEM-768 + ML-DSA-65, GP-NP-98)
 #    Phase 10  — Compliance mesh (CMMC L1/L2, STIG, RMF, OSCAL, GP-NP-93-94)
 #    Phase 11  — Forward Plan Engine harvest node (EVM, schedule intelligence)
-#    Phase 12  — Guardian QS + AtomBeam Grid web apps (nginx static)
+#    Phase 12  — Guardian QS + Guardian Posse Grid web apps (nginx static)
 #    Phase 13  — Sovereign Detection & Response daemon (GP-NP-97)
 #    Phase 14  — ARCS self-certification (GP-#1535)
 #    Phase 15  — Systemd service units + nginx reverse proxy
@@ -636,10 +636,10 @@ FPEEOF
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Phase 12 — Guardian QS + AtomBeam Grid web apps
+# Phase 12 — Guardian QS + Guardian Posse Grid web apps
 # ─────────────────────────────────────────────────────────────────────────────
 phase12_web_apps() {
-  step "Phase 12 — Web apps: Guardian QS · AtomBeam Grid (GP-NP-88)"
+  step "Phase 12 — Web apps: Guardian QS · Guardian Posse Grid (GP-NP-88)"
 
   substep "Deploying web apps to $WEB_ROOT"
   if ! $DRY_RUN; then
@@ -653,14 +653,14 @@ phase12_web_apps() {
       warn "Guardian QS bundle not in package — placeholder deployed"
     fi
 
-    # AtomBeam Grid
-    if [ -d "$INSTALL_DIR/web/atombeam-grid" ]; then
-      cp -r "$INSTALL_DIR/web/atombeam-grid" "$WEB_ROOT/atombeam-grid"
-      ok "AtomBeam Grid deployed"
+    # Guardian Posse Grid
+    if [ -d "$INSTALL_DIR/web/guardianposse-grid" ]; then
+      cp -r "$INSTALL_DIR/web/guardianposse-grid" "$WEB_ROOT/guardianposse-grid"
+      ok "Guardian Posse Grid deployed"
     else
-      mkdir -p "$WEB_ROOT/atombeam-grid"
-      echo "<html><body><h1>AtomBeam Grid — loading bundle...</h1></body></html>" > "$WEB_ROOT/atombeam-grid/index.html"
-      warn "AtomBeam Grid bundle not in package — placeholder deployed"
+      mkdir -p "$WEB_ROOT/guardianposse-grid"
+      echo "<html><body><h1>Guardian Posse Grid — loading bundle...</h1></body></html>" > "$WEB_ROOT/guardianposse-grid/index.html"
+      warn "Guardian Posse Grid bundle not in package — placeholder deployed"
     fi
 
     # GP OS status page
@@ -677,7 +677,7 @@ h1{color:#f59e0b}a{color:#38bdf8}</style></head>
 <li><a href="/api/gp-rtos/status">GP_RTOS Status</a></li>
 <li><a href="/api/gp-rtos/capabilities">Capabilities Manifest</a></li>
 <li><a href="/guardian-qs/">Guardian QS</a></li>
-<li><a href="/atombeam-grid/">AtomBeam Grid</a></li>
+<li><a href="/guardianposse-grid/">Guardian Posse Grid</a></li>
 </ul>
 <p style="color:#6b7280;font-size:0.8rem">FAM-GPOS · GP-NP-105 · Inventions GP-#1964–#1973</p>
 </body></html>
@@ -832,10 +832,10 @@ server {
         try_files \$uri \$uri/ /guardian-qs/index.html;
     }
 
-    # AtomBeam Grid web app
-    location /atombeam-grid/ {
-        alias $WEB_ROOT/atombeam-grid/;
-        try_files \$uri \$uri/ /atombeam-grid/index.html;
+    # Guardian Posse Grid web app
+    location /guardianposse-grid/ {
+        alias $WEB_ROOT/guardianposse-grid/;
+        try_files \$uri \$uri/ /guardianposse-grid/index.html;
     }
 
     # GPOS status page
