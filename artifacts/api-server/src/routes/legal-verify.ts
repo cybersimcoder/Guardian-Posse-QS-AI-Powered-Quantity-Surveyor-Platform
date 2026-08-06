@@ -933,4 +933,124 @@ router.post("/legal-verify/replay-stale", requireClerkAdmin, async (req, res) =>
   }
 });
 
+// ── POST /api/legal-verify/contract-review ────────────────────────────────────
+// Upload a contract document for AI intelligence review.
+// Auth: signed-in Clerk user (same gate as the demo).
+// Body (JSON):
+//   { text: string }                          — plain text pasted or pre-extracted
+//   { filename, content (base64), mimeType }  — uploaded file (PDF / DOCX / TXT)
+//
+// Returns a structured intelligence brief:
+//   summary, overallRisk, riskScore, goodClauses, riskClauses,
+//   missingProvisions, keyObligations, recommendations
+router.post("/legal-verify/contract-review", requireClerkAuth, async (req: any, res: any) => {
+  try {
+    let contractText = "";
+
+    if (typeof req.body.text === "string" && req.body.text.trim()) {
+      contractText = req.body.text.slice(0, 60_000);
+    } else if (typeof req.body.content === "string" && req.body.content.length > 0) {
+      const buf = Buffer.from(req.body.content, "base64");
+      const mime = (req.body.mimeType ?? "text/plain") as string;
+
+      if (mime === "application/pdf") {
+        try {
+          // Lazy import — pinned to v1.1.1 per pdf-parse-import memory note.
+          const { default: pdfParse } = await import("pdf-parse");
+          const parsed = await pdfParse(buf);
+          contractText = parsed.text.slice(0, 60_000);
+        } catch {
+          contractText = buf.toString("utf-8").replace(/[^\x20-\x7E\n\r\t]/g, " ").slice(0, 60_000);
+        }
+      } else {
+        // TXT, DOCX (text-fallback), etc.
+        contractText = buf.toString("utf-8").slice(0, 60_000);
+      }
+    }
+
+    if (!contractText.trim() || contractText.trim().length < 50) {
+      return res.status(400).json({ error: "No readable contract text found. Please upload a PDF or TXT file, or paste the contract text directly." });
+    }
+
+    // ── AI analysis ────────────────────────────────────────────────────────────
+    const aiBaseUrl = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+    const aiApiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
+
+    const systemPrompt = `You are a senior contract attorney conducting a document review. Analyze the provided contract text and return a detailed intelligence brief as valid JSON (no markdown, no code fences — raw JSON only).
+
+The JSON object must have exactly these fields:
+{
+  "summary": "2-3 sentence executive summary of what this contract is and its key purpose",
+  "contractType": "e.g. Service Agreement, NDA, Employment Contract, Lease, etc.",
+  "overallRisk": "LOW" | "MEDIUM" | "HIGH" | "CRITICAL",
+  "riskScore": integer 0-100 (0=no risk, 100=extreme risk),
+  "goodClauses": [
+    { "title": "short clause name", "excerpt": "verbatim or near-verbatim short excerpt", "reason": "why this clause protects the party well" }
+  ],
+  "riskClauses": [
+    { "title": "short clause name", "excerpt": "verbatim or near-verbatim short excerpt", "concern": "specific legal concern or exposure", "severity": "LOW" | "MEDIUM" | "HIGH" }
+  ],
+  "missingProvisions": [
+    { "title": "provision name", "description": "what should be present and why", "importance": "RECOMMENDED" | "IMPORTANT" | "CRITICAL" }
+  ],
+  "keyObligations": [
+    { "party": "which party", "obligation": "what they must do", "deadline": "deadline or trigger if stated, else null" }
+  ],
+  "recommendations": [
+    { "action": "specific negotiation or drafting action to take", "priority": "LOW" | "MEDIUM" | "HIGH" }
+  ]
+}
+
+Be precise. Cite actual text from the contract. Be honest — if a clause is one-sided or missing, say so clearly. Do not hallucinate clauses. If the document is not a legal contract, say so in the summary and return empty arrays for all clause fields.`;
+
+    const userPrompt = `CONTRACT TEXT:\n\n${contractText}`;
+
+    const aiRes = await fetch(`${aiBaseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(aiApiKey ? { "Authorization": `Bearer ${aiApiKey}` } : {}),
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user",   content: userPrompt },
+        ],
+        temperature: 0.2,
+        max_tokens: 3000,
+        response_format: { type: "json_object" },
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+
+    if (!aiRes.ok) {
+      const errText = await aiRes.text().catch(() => "");
+      return res.status(502).json({ error: "AI analysis failed.", detail: errText.slice(0, 200) });
+    }
+
+    const aiData = (await aiRes.json()) as any;
+    const rawContent: string = aiData?.choices?.[0]?.message?.content ?? "";
+
+    let brief: Record<string, unknown>;
+    try {
+      brief = JSON.parse(rawContent);
+    } catch {
+      return res.status(502).json({ error: "AI returned malformed JSON.", raw: rawContent.slice(0, 500) });
+    }
+
+    return res.json({
+      ok: true,
+      brief,
+      meta: {
+        contractLength: contractText.length,
+        analysisModel: aiData?.model ?? "gpt-4o-mini",
+        timestamp: new Date().toISOString(),
+      },
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: "Contract review failed.", detail: err?.message ?? String(err) });
+  }
+});
+
 export default router;
