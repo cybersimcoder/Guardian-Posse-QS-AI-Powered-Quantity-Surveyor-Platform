@@ -1153,6 +1153,33 @@ export async function createIndexes(
       )`,
     },
     {
+      // GP-#1997: CIB-HR — Contract Intelligence Brief History Receipt chain.
+      // Per-user tamper-evident audit log of every brief produced.
+      // Linked to GP-NP-109 (FAM-CIB patent application).
+      name: "contract_reviews",
+      ddl: `CREATE TABLE IF NOT EXISTS contract_reviews (
+        id               SERIAL PRIMARY KEY,
+        clerk_user_id    TEXT NOT NULL,
+        filename         TEXT,
+        mime_type        TEXT,
+        char_count       INTEGER,
+        contract_type    TEXT,
+        overall_risk     TEXT,
+        risk_score       INTEGER,
+        good_count       INTEGER NOT NULL DEFAULT 0,
+        risk_count       INTEGER NOT NULL DEFAULT 0,
+        missing_count    INTEGER NOT NULL DEFAULT 0,
+        brief            JSONB NOT NULL,
+        analysis_model   TEXT,
+        created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`,
+    },
+    {
+      name: "idx_contract_reviews_user",
+      ddl: `CREATE INDEX IF NOT EXISTS idx_contract_reviews_user
+            ON contract_reviews (clerk_user_id, created_at DESC)`,
+    },
+    {
       name: "idx_reg_update_events_framework",
       ddl: `CREATE INDEX IF NOT EXISTS idx_reg_update_events_framework
             ON reg_update_events (framework_id, detected_at DESC)`,

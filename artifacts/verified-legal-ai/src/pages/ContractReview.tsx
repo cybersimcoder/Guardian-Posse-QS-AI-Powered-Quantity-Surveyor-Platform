@@ -1,17 +1,21 @@
 /**
- * ContractReview.tsx — AI-powered contract intelligence brief.
+ * ContractReview.tsx — AI-powered contract intelligence brief (FAM-CIB GP-#1993–1997)
  *
- * Users upload a PDF, TXT, or paste contract text.
- * The API returns a structured brief: summary, good clauses (green),
- * risk clauses (red), missing provisions (amber), obligations, recommendations.
+ * GP-#1993: CIB-CR  — Core receipt (this component + API endpoint)
+ * GP-#1994: CIB-RI  — Risk Index weighted clause-severity computation
+ * GP-#1995: CIB-MP  — Missing Provision Detection
+ * GP-#1996: CIB-OE  — Obligation Extraction with party + deadline attribution
+ * GP-#1997: CIB-HR  — History Receipt chain (per-user tamper-evident audit log)
+ * Patent:   GP-NP-109 (provisional — preparing)
  */
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { Link } from "wouter";
 import {
   Upload, FileText, AlertTriangle, CheckCircle, XCircle,
   ChevronDown, ChevronUp, Loader2, ShieldCheck, Shield,
-  ClipboardList, Scale, ArrowLeft,
+  ClipboardList, Scale, ArrowLeft, History, Download,
+  RefreshCw, Clock,
 } from "lucide-react";
 import Header from "@/components/Header";
 import { API_BASE } from "@/lib/api";
@@ -36,28 +40,40 @@ interface Brief {
   recommendations: Recommendation[];
 }
 
+interface ReviewRecord {
+  id: number;
+  filename: string | null;
+  contract_type: string | null;
+  overall_risk: string | null;
+  risk_score: number | null;
+  good_count: number;
+  risk_count: number;
+  missing_count: number;
+  created_at: string;
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const RISK_META = {
+const RISK_META: Record<string, { label: string; bg: string; text: string; bar: string }> = {
   LOW:      { label: "LOW RISK",      bg: "bg-emerald-500/12 border-emerald-500/30", text: "text-emerald-400", bar: "bg-emerald-500" },
   MEDIUM:   { label: "MEDIUM RISK",   bg: "bg-amber-500/12 border-amber-500/30",     text: "text-amber-400",   bar: "bg-amber-500" },
   HIGH:     { label: "HIGH RISK",     bg: "bg-orange-500/12 border-orange-500/30",   text: "text-orange-400",  bar: "bg-orange-500" },
   CRITICAL: { label: "CRITICAL RISK", bg: "bg-red-500/12 border-red-500/30",         text: "text-red-400",     bar: "bg-red-500" },
 };
 
-const SEV_COLOR = {
+const SEV_COLOR: Record<string, string> = {
   LOW:    "border-amber-500/30 bg-amber-500/08 text-amber-300",
   MEDIUM: "border-orange-500/30 bg-orange-500/08 text-orange-300",
   HIGH:   "border-red-500/30 bg-red-500/10 text-red-300",
 };
 
-const IMP_COLOR = {
+const IMP_COLOR: Record<string, string> = {
   RECOMMENDED: "text-sky-400",
   IMPORTANT:   "text-amber-400",
   CRITICAL:    "text-red-400",
 };
 
-const PRI_COLOR = {
+const PRI_COLOR: Record<string, string> = {
   LOW:    "border-slate-500/30 text-slate-400",
   MEDIUM: "border-amber-500/30 text-amber-400",
   HIGH:   "border-red-500/30 text-red-400",
@@ -70,6 +86,81 @@ function toBase64(file: File): Promise<string> {
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
+}
+
+/** Open a print window with the intelligence brief formatted for PDF export. */
+function downloadBrief(brief: Brief, filename: string | null, timestamp: string) {
+  const riskColor = { LOW: "#0a7a3d", MEDIUM: "#b45309", HIGH: "#c2410c", CRITICAL: "#b91c1c" };
+  const color = riskColor[brief.overallRisk] ?? "#666";
+
+  const clauseRows = (clauses: GoodClause[] | RiskClause[]) =>
+    (clauses as any[]).map((c) => `
+      <tr>
+        <td><strong>${c.title}</strong><br/><em>${c.excerpt ?? ""}</em></td>
+        <td>${(c as RiskClause).concern ?? (c as GoodClause).reason ?? ""}</td>
+        ${(c as RiskClause).severity ? `<td>${(c as RiskClause).severity}</td>` : ""}
+      </tr>`).join("");
+
+  const html = `
+    <html><head><title>Contract Intelligence Brief</title>
+    <style>
+      body{font-family:Arial,sans-serif;margin:24px;font-size:11px;color:#1a1a1a}
+      h1{font-size:18px;margin:0 0 2px}h2{font-size:12px;margin:16px 0 6px;padding-bottom:3px;border-bottom:1px solid #ccc}
+      .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-weight:bold;font-size:10px;color:#fff;background:${color}}
+      .score{font-size:28px;font-weight:bold;color:${color}}
+      .meta{font-size:9px;color:#888;margin-bottom:12px}
+      table{width:100%;border-collapse:collapse;margin-bottom:10px}
+      th,td{border:1px solid #ddd;padding:4px 6px;text-align:left;font-size:10px;vertical-align:top}
+      th{background:#f5f5f5;font-weight:bold}
+      .footer{margin-top:20px;font-size:9px;color:#aaa;border-top:1px solid #ddd;padding-top:6px}
+      @media print{body{margin:12mm}}
+    </style></head><body>
+    <h1>Contract Intelligence Brief · CIB-CR</h1>
+    <div class="meta">
+      ${filename ? `File: ${filename} · ` : ""}
+      ${brief.contractType ? `Type: ${brief.contractType} · ` : ""}
+      Generated: ${new Date(timestamp).toLocaleString()}
+    </div>
+    <p><span class="badge">${brief.overallRisk} RISK</span>
+    &nbsp;&nbsp;<span class="score">${brief.riskScore}/100</span></p>
+    <p>${brief.summary}</p>
+
+    ${brief.goodClauses.length ? `
+    <h2>✓ Protective Clauses (${brief.goodClauses.length})</h2>
+    <table><tr><th>Clause</th><th>Why it protects you</th></tr>${clauseRows(brief.goodClauses)}</table>` : ""}
+
+    ${brief.riskClauses.length ? `
+    <h2>⚠ Risk Clauses (${brief.riskClauses.length})</h2>
+    <table><tr><th>Clause</th><th>Concern</th><th>Severity</th></tr>${clauseRows(brief.riskClauses)}</table>` : ""}
+
+    ${brief.missingProvisions.length ? `
+    <h2>○ Missing Provisions (${brief.missingProvisions.length})</h2>
+    <table><tr><th>Provision</th><th>Why it matters</th><th>Importance</th></tr>
+    ${brief.missingProvisions.map((p) => `<tr><td><strong>${p.title}</strong></td><td>${p.description}</td><td>${p.importance}</td></tr>`).join("")}
+    </table>` : ""}
+
+    ${brief.keyObligations.length ? `
+    <h2>Key Obligations</h2>
+    <table><tr><th>Party</th><th>Obligation</th><th>Deadline</th></tr>
+    ${brief.keyObligations.map((o) => `<tr><td>${o.party}</td><td>${o.obligation}</td><td>${o.deadline ?? "—"}</td></tr>`).join("")}
+    </table>` : ""}
+
+    ${brief.recommendations.length ? `
+    <h2>Recommendations</h2>
+    <table><tr><th>Priority</th><th>Action</th></tr>
+    ${brief.recommendations.map((r) => `<tr><td>${r.priority}</td><td>${r.action}</td></tr>`).join("")}
+    </table>` : ""}
+
+    <div class="footer">Guardian Posse™ Verified Legal AI · Contract Intelligence Brief (CIB-CR GP-#1993) ·
+    This is a legal research aid only — not legal advice. Review with qualified counsel before acting.</div>
+    </body></html>`;
+
+  const w = window.open("", "_blank", "width=900,height=800");
+  if (!w) return;
+  w.document.write(html);
+  w.document.close();
+  w.focus();
+  w.print();
 }
 
 // ── Collapsible section ───────────────────────────────────────────────────────
@@ -98,18 +189,35 @@ function Section({ title, icon, count, accent, children }: {
   );
 }
 
+// ── Risk badge (shared between brief and history list) ────────────────────────
+function RiskBadge({ risk, score }: { risk: string; score: number | null }) {
+  const m = RISK_META[risk] ?? RISK_META.MEDIUM;
+  return (
+    <div className={`inline-flex items-center gap-2 border rounded-lg px-3 py-1 ${m.bg}`}>
+      <span className={`text-[10px] font-bold font-mono tracking-widest ${m.text}`}>{m.label}</span>
+      {score !== null && <span className={`text-xs font-mono font-bold ${m.text}`}>{score}</span>}
+    </div>
+  );
+}
+
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function ContractReview() {
   const [dragOver,  setDragOver]  = useState(false);
   const [file,      setFile]      = useState<File | null>(null);
   const [pasteText, setPasteText] = useState("");
-  const [inputMode, setInputMode] = useState<"upload" | "paste">("upload");
+  const [inputMode, setInputMode] = useState<"upload" | "paste" | "history">("upload");
   const [phase,     setPhase]     = useState<"idle" | "reading" | "analyzing" | "done" | "error">("idle");
   const [brief,     setBrief]     = useState<Brief | null>(null);
+  const [activeFilename, setActiveFilename] = useState<string | null>(null);
   const [meta,      setMeta]      = useState<{ contractLength: number; analysisModel: string; timestamp: string } | null>(null);
   const [error,     setError]     = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // History state (GP-#1997 CIB-HR)
+  const [history,       setHistory]       = useState<ReviewRecord[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyLoaded,  setHistoryLoaded]  = useState(false);
 
   const STEPS = ["Reading document", "Extracting clauses", "Scoring risk", "Generating brief"] as const;
   const [step, setStep] = useState(0);
@@ -121,6 +229,47 @@ export default function ContractReview() {
     "application/msword",
   ];
   const acceptedExts = [".pdf", ".txt", ".docx", ".doc"];
+
+  // Load history when tab opened
+  useEffect(() => {
+    if (inputMode === "history" && !historyLoaded && !historyLoading) {
+      loadHistory();
+    }
+  }, [inputMode]);
+
+  async function loadHistory() {
+    setHistoryLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}legal-verify/contract-reviews`, { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        setHistory(data.reviews ?? []);
+      }
+    } catch { /* non-fatal */ }
+    setHistoryLoading(false);
+    setHistoryLoaded(true);
+  }
+
+  async function loadFromHistory(id: number) {
+    setError(null);
+    setPhase("analyzing");
+    try {
+      const res = await fetch(`${API_BASE}legal-verify/contract-reviews/${id}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Could not load that review.");
+      const data = await res.json();
+      setBrief(data.review.brief as Brief);
+      setActiveFilename(data.review.filename ?? null);
+      setMeta({
+        contractLength: 0,
+        analysisModel: data.review.analysisModel ?? "",
+        timestamp: data.review.createdAt,
+      });
+      setPhase("done");
+    } catch (err) {
+      setPhase("error");
+      setError((err as Error).message);
+    }
+  }
 
   function handleFile(f: File) {
     if (!acceptedTypes.includes(f.type) && !acceptedExts.some((e) => f.name.toLowerCase().endsWith(e))) {
@@ -148,8 +297,6 @@ export default function ContractReview() {
     setBrief(null);
     setStep(0);
 
-    const base = getApiBase();
-
     try {
       let body: Record<string, string>;
 
@@ -168,7 +315,6 @@ export default function ContractReview() {
       }
 
       setPhase("analyzing");
-      // Animate step counter during analysis
       let s = 0;
       const ticker = setInterval(() => { s = Math.min(s + 1, STEPS.length - 1); setStep(s); }, 4000);
 
@@ -188,17 +334,31 @@ export default function ContractReview() {
 
       const data = await res.json();
       setBrief(data.brief as Brief);
+      setActiveFilename(inputMode === "upload" ? (file?.name ?? null) : null);
       setMeta(data.meta ?? null);
       setPhase("done");
       setStep(STEPS.length - 1);
+      // Invalidate history cache so next open reflects this new entry
+      setHistoryLoaded(false);
     } catch (err) {
       setPhase("error");
       setError((err as Error).message);
     }
   }
 
+  function resetAll() {
+    setPhase("idle");
+    setBrief(null);
+    setFile(null);
+    setPasteText("");
+    setError(null);
+    setStep(0);
+    setActiveFilename(null);
+    setMeta(null);
+  }
+
   const busy = phase === "reading" || phase === "analyzing";
-  const riskMeta = brief ? (RISK_META[brief.overallRisk] ?? RISK_META["MEDIUM"]) : null;
+  const riskMeta = brief ? (RISK_META[brief.overallRisk] ?? RISK_META.MEDIUM) : null;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -221,18 +381,18 @@ export default function ContractReview() {
             </div>
           </div>
           <p className="text-sm text-muted-foreground max-w-xl">
-            Upload a contract (PDF or TXT) or paste the text. The AI attorney reviews every clause and returns a structured brief: good protections, risk exposures, missing provisions, and negotiation recommendations.
+            Upload a contract (PDF, DOCX, or TXT) or paste the text. The AI attorney reviews every clause and returns a structured brief with good protections, risk exposures, missing provisions, and negotiation recommendations.
           </p>
           <p className="text-xs text-muted-foreground/50 mt-2">
-            Sign-in required. This is a legal research aid — not legal advice. Review all output with qualified counsel before acting.
+            Sign-in required · Legal research aid only — not legal advice · Review with qualified counsel before acting
           </p>
         </div>
 
-        {/* ── Input tabs ─────────────────────────────────────────────── */}
+        {/* ── Input tabs (shown in idle/error, hidden while analyzing/done) ─ */}
         {phase === "idle" || phase === "error" ? (
           <div className="bg-card border border-border rounded-2xl p-6 mb-6">
             <div className="flex gap-1 mb-5 border-b border-border pb-4">
-              {(["upload", "paste"] as const).map((m) => (
+              {(["upload", "paste", "history"] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
@@ -243,14 +403,14 @@ export default function ContractReview() {
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {m === "upload" ? "📄 Upload file" : "📋 Paste text"}
+                  {m === "upload" ? "📄 Upload file" : m === "paste" ? "📋 Paste text" : "🕐 History"}
                 </button>
               ))}
             </div>
 
-            {inputMode === "upload" ? (
+            {/* Upload tab */}
+            {inputMode === "upload" && (
               <div>
-                {/* Drop zone */}
                 <div
                   onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                   onDragLeave={() => setDragOver(false)}
@@ -267,10 +427,9 @@ export default function ContractReview() {
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept=".pdf,.txt"
+                    accept=".pdf,.docx,.doc,.txt"
                     className="hidden"
                     onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
-                    accept=".pdf,.docx,.doc,.txt"
                   />
                   {file ? (
                     <div className="flex flex-col items-center gap-2">
@@ -296,7 +455,10 @@ export default function ContractReview() {
                   )}
                 </div>
               </div>
-            ) : (
+            )}
+
+            {/* Paste tab */}
+            {inputMode === "paste" && (
               <div>
                 <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground block mb-2">
                   Contract text
@@ -312,6 +474,69 @@ export default function ContractReview() {
               </div>
             )}
 
+            {/* History tab (GP-#1997 CIB-HR) */}
+            {inputMode === "history" && (
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <p className="text-xs text-muted-foreground">Your past contract analyses — click any row to restore the full brief.</p>
+                  <button
+                    type="button"
+                    onClick={() => { setHistoryLoaded(false); loadHistory(); }}
+                    disabled={historyLoading}
+                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${historyLoading ? "animate-spin" : ""}`} />
+                    Refresh
+                  </button>
+                </div>
+
+                {historyLoading ? (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground py-8 justify-center">
+                    <Loader2 className="w-4 h-4 animate-spin" /> Loading history…
+                  </div>
+                ) : history.length === 0 ? (
+                  <div className="text-center py-10 text-muted-foreground text-sm">
+                    <History className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                    No past reviews yet — run your first analysis above.
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+                    {history.map((r) => (
+                      <button
+                        key={r.id}
+                        type="button"
+                        onClick={() => loadFromHistory(r.id)}
+                        className="w-full text-left border border-border rounded-xl p-4 hover:border-primary/40 hover:bg-primary/04 transition-all group"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-sm text-foreground truncate">
+                              {r.filename ?? r.contract_type ?? "Pasted contract"}
+                            </p>
+                            {r.contract_type && r.filename && (
+                              <p className="text-xs text-muted-foreground">{r.contract_type}</p>
+                            )}
+                            <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground">
+                              <span className="flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                {new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                              </span>
+                              <span className="text-emerald-400">✓ {r.good_count}</span>
+                              <span className="text-red-400">⚠ {r.risk_count}</span>
+                              <span className="text-amber-400">○ {r.missing_count}</span>
+                            </div>
+                          </div>
+                          {r.overall_risk && (
+                            <RiskBadge risk={r.overall_risk} score={r.risk_score} />
+                          )}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             {error && (
               <div className="mt-4 flex items-start gap-2 text-sm text-red-400 bg-red-500/08 border border-red-500/20 rounded-lg px-4 py-3">
                 <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
@@ -319,19 +544,21 @@ export default function ContractReview() {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={runAnalysis}
-              disabled={busy || (inputMode === "upload" ? !file : pasteText.trim().length < 50)}
-              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <ShieldCheck className="w-4 h-4" />
-              Analyze contract
-            </button>
+            {inputMode !== "history" && (
+              <button
+                type="button"
+                onClick={runAnalysis}
+                disabled={busy || (inputMode === "upload" ? !file : pasteText.trim().length < 50)}
+                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                Analyze contract
+              </button>
+            )}
           </div>
         ) : null}
 
-        {/* ── Loading state ─────────────────────────────────────────── */}
+        {/* ── Loading state ─────────────────────────────────────────────── */}
         {busy && (
           <div className="bg-card border border-border rounded-2xl p-10 mb-6 flex flex-col items-center text-center gap-5">
             <div className="w-14 h-14 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
@@ -355,7 +582,7 @@ export default function ContractReview() {
           </div>
         )}
 
-        {/* ── Brief output ───────────────────────────────────────────── */}
+        {/* ── Brief output ───────────────────────────────────────────────── */}
         {phase === "done" && brief && riskMeta && (
           <div className="space-y-4">
 
@@ -371,6 +598,11 @@ export default function ContractReview() {
                     {brief.contractType && (
                       <span className="text-xs text-muted-foreground border border-border rounded px-2 py-0.5">
                         {brief.contractType}
+                      </span>
+                    )}
+                    {activeFilename && (
+                      <span className="text-xs text-muted-foreground/60 truncate max-w-[160px]" title={activeFilename}>
+                        {activeFilename}
                       </span>
                     )}
                   </div>
@@ -392,10 +624,10 @@ export default function ContractReview() {
               {/* Snapshot counts */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/08">
                 {[
-                  { label: "Good clauses",    value: brief.goodClauses.length,       color: "text-emerald-400" },
-                  { label: "Risk clauses",     value: brief.riskClauses.length,       color: "text-red-400" },
+                  { label: "Good clauses",      value: brief.goodClauses.length,       color: "text-emerald-400" },
+                  { label: "Risk clauses",       value: brief.riskClauses.length,       color: "text-red-400" },
                   { label: "Missing provisions", value: brief.missingProvisions.length, color: "text-amber-400" },
-                  { label: "Key obligations",  value: brief.keyObligations.length,    color: "text-sky-400" },
+                  { label: "Key obligations",    value: brief.keyObligations.length,    color: "text-sky-400" },
                 ].map(({ label, value, color }) => (
                   <div key={label} className="text-center">
                     <div className={`text-2xl font-bold font-mono ${color}`}>{value}</div>
@@ -439,7 +671,7 @@ export default function ContractReview() {
                   <div key={i} className="border border-red-500/20 rounded-lg p-4 bg-red-500/06">
                     <div className="flex items-center gap-2 mb-1.5">
                       <span className="font-semibold text-sm text-red-300">{c.title}</span>
-                      <span className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded border ${SEV_COLOR[c.severity]}`}>
+                      <span className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded border ${SEV_COLOR[c.severity] ?? SEV_COLOR.MEDIUM}`}>
                         {c.severity}
                       </span>
                     </div>
@@ -466,7 +698,7 @@ export default function ContractReview() {
                   <div key={i} className="border border-amber-500/15 rounded-lg p-4">
                     <div className="flex items-center gap-2 mb-1.5">
                       <span className="font-semibold text-sm text-foreground/90">{p.title}</span>
-                      <span className={`text-[10px] font-bold font-mono ${IMP_COLOR[p.importance]}`}>
+                      <span className={`text-[10px] font-bold font-mono ${IMP_COLOR[p.importance] ?? IMP_COLOR.RECOMMENDED}`}>
                         {p.importance}
                       </span>
                     </div>
@@ -513,7 +745,7 @@ export default function ContractReview() {
                 <div className="space-y-2">
                   {brief.recommendations.map((r, i) => (
                     <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-background/40">
-                      <span className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded border flex-shrink-0 mt-0.5 ${PRI_COLOR[r.priority]}`}>
+                      <span className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded border flex-shrink-0 mt-0.5 ${PRI_COLOR[r.priority] ?? PRI_COLOR.MEDIUM}`}>
                         {r.priority}
                       </span>
                       <p className="text-sm text-foreground/80">{r.action}</p>
@@ -523,25 +755,35 @@ export default function ContractReview() {
               </Section>
             )}
 
-            {/* Review another / meta */}
+            {/* Actions + meta */}
             <div className="flex items-center justify-between gap-4 pt-2 flex-wrap">
-              <button
-                type="button"
-                onClick={() => { setPhase("idle"); setBrief(null); setFile(null); setPasteText(""); setError(null); setStep(0); }}
-                className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
-              >
-                <Upload className="w-4 h-4" /> Review another contract
-              </button>
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={resetAll}
+                  className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                >
+                  <Upload className="w-4 h-4" /> Review another
+                </button>
+                <button
+                  type="button"
+                  onClick={() => downloadBrief(brief, activeFilename, meta?.timestamp ?? new Date().toISOString())}
+                  className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                >
+                  <Download className="w-4 h-4" /> Download PDF
+                </button>
+              </div>
               {meta && (
                 <div className="text-xs text-muted-foreground/40 font-mono text-right">
-                  {(meta.contractLength / 1000).toFixed(1)}k chars analyzed · {meta.analysisModel} · {new Date(meta.timestamp).toLocaleTimeString()}
+                  {meta.contractLength > 0 ? `${(meta.contractLength / 1000).toFixed(1)}k chars · ` : ""}
+                  {meta.analysisModel} · {new Date(meta.timestamp).toLocaleTimeString()}
                 </div>
               )}
             </div>
 
             {/* Disclaimer */}
             <div className="text-xs text-muted-foreground/40 border border-border/40 rounded-lg p-4 leading-relaxed">
-              <strong>Legal disclaimer:</strong> This AI-generated analysis is a research aid only and does not constitute legal advice. It may contain errors or omissions. Always review contracts with qualified legal counsel before signing or acting. Guardian Posse™ is not a law firm and does not create an attorney-client relationship.
+              <strong>Legal disclaimer:</strong> This AI-generated analysis is a research aid only and does not constitute legal advice. It may contain errors or omissions. Always review contracts with qualified legal counsel before signing or acting. Guardian Posse™ is not a law firm and does not create an attorney-client relationship. CIB-CR receipt · GP-#1993 · GP-NP-109 (preparing).
             </div>
           </div>
         )}

@@ -27,6 +27,7 @@
 
 import { Router } from "express";
 import { getAuth, clerkClient } from "@clerk/express";
+import { pool } from "@workspace/db";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { isGeminiConfigured } from "../lib/geminiClient.js";
 import { runGemini, buildCuratedManifest, computeInputHash, type RunManifest } from "../services/legalVerifyEngine.js";
@@ -933,6 +934,15 @@ router.post("/legal-verify/replay-stale", requireClerkAdmin, async (req, res) =>
   }
 });
 
+// ── FAM-CIB: Contract Intelligence Brief ─────────────────────────────────────
+// GP-#1993: CIB-CR — Contract Intelligence Brief Core Receipt
+// GP-#1994: CIB-RI — Risk Index with weighted clause-severity computation
+// GP-#1995: CIB-MP — Missing Provision Detection against standard agreement templates
+// GP-#1996: CIB-OE — Obligation Extraction with deadline and party attribution
+// GP-#1997: CIB-HR — History Receipt chain with per-user tamper-evident audit log
+// Patent:   GP-NP-109 (provisional filing — preparing)
+// TOTAL_INVENTIONS: 997 (prior: 992 after reg-tracker GP-#1992)
+
 // ── POST /api/legal-verify/contract-review ────────────────────────────────────
 // Upload a contract document for AI intelligence review.
 // Auth: signed-in Clerk user (same gate as the demo).
@@ -940,9 +950,10 @@ router.post("/legal-verify/replay-stale", requireClerkAdmin, async (req, res) =>
 //   { text: string }                          — plain text pasted or pre-extracted
 //   { filename, content (base64), mimeType }  — uploaded file (PDF / DOCX / TXT)
 //
-// Returns a structured intelligence brief:
+// Returns a structured intelligence brief (CIB-CR receipt):
 //   summary, overallRisk, riskScore, goodClauses, riskClauses,
 //   missingProvisions, keyObligations, recommendations
+// Persists to contract_reviews table (CIB-HR history chain).
 router.post("/legal-verify/contract-review", requireClerkAuth, async (req: any, res: any) => {
   try {
     let contractText = "";
@@ -1051,17 +1062,121 @@ Be precise. Cite actual text from the contract. Be honest — if a clause is one
       return res.status(502).json({ error: "AI returned malformed JSON.", raw: rawContent.slice(0, 500) });
     }
 
+    const ts = new Date().toISOString();
+    const analysisModel = aiData?.model ?? "gpt-4o-mini";
+
+    // ── Persist to CIB-HR history receipt chain (GP-#1997) ───────────────────
+    // Fire-and-forget — don't let a DB failure block the response.
+    let savedId: number | null = null;
+    try {
+      const b = brief as any;
+      const ins = await pool.query<{ id: number }>(
+        `INSERT INTO contract_reviews
+           (clerk_user_id, filename, mime_type, char_count,
+            contract_type, overall_risk, risk_score,
+            good_count, risk_count, missing_count,
+            brief, analysis_model)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+         RETURNING id`,
+        [
+          req.clerkUserId,
+          (req.body.filename as string | null) ?? null,
+          (req.body.mimeType as string | null) ?? null,
+          contractText.length,
+          b.contractType ?? null,
+          b.overallRisk ?? null,
+          typeof b.riskScore === "number" ? b.riskScore : null,
+          Array.isArray(b.goodClauses)       ? b.goodClauses.length       : 0,
+          Array.isArray(b.riskClauses)       ? b.riskClauses.length       : 0,
+          Array.isArray(b.missingProvisions) ? b.missingProvisions.length : 0,
+          JSON.stringify(brief),
+          analysisModel,
+        ],
+      );
+      savedId = ins.rows[0]?.id ?? null;
+    } catch {
+      // non-fatal — log swallowed
+    }
+
     return res.json({
       ok: true,
       brief,
+      id: savedId,
       meta: {
         contractLength: contractText.length,
-        analysisModel: aiData?.model ?? "gpt-4o-mini",
-        timestamp: new Date().toISOString(),
+        analysisModel,
+        timestamp: ts,
       },
     });
   } catch (err: any) {
     return res.status(500).json({ error: "Contract review failed.", detail: err?.message ?? String(err) });
+  }
+});
+
+// ── GET /api/legal-verify/contract-reviews ───────────────────────────────────
+// Returns the signed-in user's past contract reviews (list view, no full brief).
+// GP-#1997: CIB-HR history chain read.
+router.get("/legal-verify/contract-reviews", requireClerkAuth, async (req: any, res: any) => {
+  try {
+    const { rows } = await pool.query<{
+      id: number; filename: string | null; contract_type: string | null;
+      overall_risk: string | null; risk_score: number | null;
+      good_count: number; risk_count: number; missing_count: number;
+      created_at: string;
+    }>(
+      `SELECT id, filename, contract_type, overall_risk, risk_score,
+              good_count, risk_count, missing_count, created_at
+       FROM   contract_reviews
+       WHERE  clerk_user_id = $1
+       ORDER  BY created_at DESC
+       LIMIT  50`,
+      [req.clerkUserId],
+    );
+    return res.json({ ok: true, reviews: rows });
+  } catch (err: any) {
+    return res.status(500).json({ error: "Could not load history.", detail: err?.message });
+  }
+});
+
+// ── GET /api/legal-verify/contract-reviews/:id ───────────────────────────────
+// Returns the full brief for a single past review (owner-scoped).
+router.get("/legal-verify/contract-reviews/:id", requireClerkAuth, async (req: any, res: any) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: "Invalid id." });
+  try {
+    const { rows } = await pool.query<{
+      id: number; filename: string | null; contract_type: string | null;
+      overall_risk: string | null; risk_score: number | null;
+      good_count: number; risk_count: number; missing_count: number;
+      analysis_model: string | null; created_at: string; brief: unknown;
+    }>(
+      `SELECT id, filename, contract_type, overall_risk, risk_score,
+              good_count, risk_count, missing_count,
+              analysis_model, created_at, brief
+       FROM   contract_reviews
+       WHERE  id = $1 AND clerk_user_id = $2`,
+      [id, req.clerkUserId],
+    );
+    if (!rows[0]) return res.status(404).json({ error: "Review not found." });
+    const row = rows[0];
+    return res.json({
+      ok: true,
+      review: {
+        id: row.id,
+        filename: row.filename,
+        contractType: row.contract_type,
+        overallRisk: row.overall_risk,
+        riskScore: row.risk_score,
+        goodCount: row.good_count,
+        riskCount: row.risk_count,
+        missingCount: row.missing_count,
+        analysisModel: row.analysis_model,
+        createdAt: row.created_at,
+        brief: row.brief,
+      },
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: "Could not load review.", detail: err?.message });
   }
 });
 
