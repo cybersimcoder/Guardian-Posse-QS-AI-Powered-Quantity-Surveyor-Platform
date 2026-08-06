@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'wouter';
-import { Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale, HeartHandshake, GraduationCap, Download, Building2, Users } from 'lucide-react';
+import { Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale, HeartHandshake, GraduationCap, Download, Building2, Users, PenLine, Sparkles, BookOpen, ShieldAlert } from 'lucide-react';
 
 const PILLARS = [
   {
@@ -170,6 +170,70 @@ export function Ecosystem() {
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all uppercase tracking-wide text-xs whitespace-nowrap"
               >
                 brownfederalservices.com <ArrowUpRight className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Connected Platform — GP Writing */}
+        <div className="mb-6 border-2 border-amber-500/30 bg-gradient-to-br from-amber-500/5 to-orange-500/5 rounded-xl p-6">
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-amber-500/40 bg-amber-500/10 text-[13px] font-mono font-bold text-amber-400 uppercase tracking-widest">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+              Connected Platform
+            </span>
+            <span className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60">Creative AI · SpiderClaw V2 · Content Provenance</span>
+          </div>
+
+          <div className="flex flex-col md:flex-row md:items-start gap-5">
+            <div className="flex items-start gap-3 flex-1">
+              <div className="w-10 h-10 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center shrink-0">
+                <PenLine className="w-5 h-5 text-amber-400" />
+              </div>
+              <div>
+                <div className="font-bold text-foreground text-base mb-0.5">GP Writing</div>
+                <div className="text-xs font-mono uppercase tracking-widest text-amber-400 mb-3">Guardian Posse Creative Platform · Relay-Connected · SpiderClaw V2</div>
+                <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl mb-3">
+                  GP Writing is the Guardian Posse creative platform for <strong className="text-foreground">AI-governed storytelling</strong> —
+                  Comic Studio, Book Studio, Writing Studio, and Library — all running under the GP relay.
+                  Every completed creative work receives a <strong className="text-foreground">CRTA Content Provenance Receipt</strong> anchoring
+                  authorship, timestamp, and content hash into the tamper-evident GP chain. The
+                  3-agent <strong className="text-foreground">Creative Content Governance team</strong> (OriginalityAnalyst · QualityGuardian · GovernanceWitness)
+                  reviews submitted works for originality, prose quality, and IP compliance — the same
+                  multi-agent discipline that governs every GP platform, applied to the creative domain.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {['Comic Studio', 'Book Studio', 'Writing Studio', 'CRTA Provenance', 'AI Content Governance', 'SpiderClaw V2'].map(tag => (
+                    <span key={tag} className="text-[13px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border border-amber-500/25 bg-amber-500/8 text-amber-300/80">{tag}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="shrink-0 flex flex-col gap-2 md:min-w-[180px]">
+              <a
+                href="https://gpwriting.replit.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-amber-500/15 border border-amber-500/40 text-amber-300 font-bold rounded hover:bg-amber-500/25 transition-all uppercase tracking-wide text-xs whitespace-nowrap"
+              >
+                Open GP Writing <ArrowUpRight className="w-4 h-4" />
+              </a>
+              <a
+                href="/api/gpwriting/status"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all uppercase tracking-wide text-xs whitespace-nowrap"
+              >
+                Bridge Status <ShieldAlert className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="/api/gpwriting/sdk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all uppercase tracking-wide text-xs whitespace-nowrap"
+              >
+                SDK Docs <BookOpen className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>

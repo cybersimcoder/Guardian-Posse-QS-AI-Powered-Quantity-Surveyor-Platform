@@ -759,6 +759,14 @@ router.use("/compliance-repo", complianceRepoRouter);
 import gpRtosRouter from "./gp-rtos.js";
 router.use(gpRtosRouter);
 
+// ── GP Writing Platform Bridge — FAM-GPWB GP-#2005–#2009 · GP-NP-112 ──────────
+// Bidirectional relay between gpwriting.replit.app (GP Creative Platform) and GP.
+// VCG govern gate (x-api-key). Status + SDK endpoints are public;
+// platform-sync, posture, content-receipt, content-governance require KOJIE_API_KEY.
+// MUST be before protectedRouter for the same requireAuth reason as gp-rtos.
+import gpwritingBridgeRouter from "./gpwriting-bridge.js";
+router.use(gpwritingBridgeRouter);
+
 // ── ARTrails VCG Bridge — FAM-ARTB GP-#1974–#1979 · GP-NP-106 ───────────────
 // Bidirectional relay between ARtrails.replit.app (DuckHuntingAR.com) and GP.
 // VCG govern gate (x-api-key). Status + intelligence endpoints are public;

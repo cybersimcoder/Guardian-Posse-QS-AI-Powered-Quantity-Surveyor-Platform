@@ -1077,6 +1077,32 @@ const INDEXES: { name: string; ddl: string }[] = [
     name: "idx_legal_image_forensics_review",
     ddl: "CREATE INDEX IF NOT EXISTS idx_legal_image_forensics_review ON legal_image_forensics (review_id)",
   },
+  // ── GP Writing Platform Bridge — FAM-GPWB · GP-NP-112 ────────────────────
+  // CPRV-CR Content Provenance Receipts — durable CRTA seals for creative works
+  {
+    name: "gpwriting_content_receipts",
+    ddl: `CREATE TABLE IF NOT EXISTS gpwriting_content_receipts (
+      id              SERIAL PRIMARY KEY,
+      receipt_id      TEXT NOT NULL UNIQUE,
+      work_id         TEXT NOT NULL,
+      author_id       TEXT NOT NULL,
+      studio_kind     TEXT NOT NULL DEFAULT 'other',
+      content_hash    TEXT NOT NULL,
+      word_count      INTEGER,
+      crta_tag        TEXT NOT NULL,
+      prev_root       TEXT NOT NULL,
+      new_root        TEXT NOT NULL,
+      issued_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  },
+  {
+    name: "idx_gpwriting_receipts_author",
+    ddl: "CREATE INDEX IF NOT EXISTS idx_gpwriting_receipts_author ON gpwriting_content_receipts (author_id, issued_at DESC)",
+  },
+  {
+    name: "idx_gpwriting_receipts_work",
+    ddl: "CREATE INDEX IF NOT EXISTS idx_gpwriting_receipts_work ON gpwriting_content_receipts (work_id)",
+  },
 ];
 
 export interface CreateIndexesOptions {
