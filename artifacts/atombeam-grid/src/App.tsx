@@ -123,6 +123,9 @@ const PatentWall                         = lazy(() => import("@/pages/PatentWall
 const SovereignPiSeries                  = lazy(() => import("@/pages/SovereignPiSeries"));
 const LogAggregationSuite                = lazy(() => import("@/pages/LogAggregationSuite"));
 const SovereignDetectionResponse         = lazy(() => import("@/pages/SovereignDetectionResponse"));
+const ZeroTrustArchitecture              = lazy(() => import("@/pages/ZeroTrustArchitecture"));
+const FirmwareSupplyChain                = lazy(() => import("@/pages/FirmwareSupplyChain"));
+const SovereignRecoveryContinuity        = lazy(() => import("@/pages/SovereignRecoveryContinuity"));
 const OnPremDeploy                       = lazy(() => import("@/pages/OnPremDeploy"));
 const OfflineGovernanceProof             = lazy(() => import("@/pages/OfflineGovernanceProof"));
 const OfflineBusinessOps                 = lazy(() => import("@/pages/OfflineBusinessOps"));
@@ -585,6 +588,9 @@ function Router() {
             <Route path="/sovereignpi-series" component={SovereignPiSeries} />
             <Route path="/log-aggregation-suite" component={LogAggregationSuite} />
             <Route path="/sovereign-detection-response" component={SovereignDetectionResponse} />
+            <Route path="/zero-trust-architecture" component={ZeroTrustArchitecture} />
+            <Route path="/firmware-supply-chain" component={FirmwareSupplyChain} />
+            <Route path="/sovereign-recovery-continuity" component={SovereignRecoveryContinuity} />
             <Route path="/on-prem-deploy" component={OnPremDeploy} />
             <Route path="/offline-governance-proof" component={OfflineGovernanceProof} />
             <Route path="/offline-business-ops" component={OfflineBusinessOps} />

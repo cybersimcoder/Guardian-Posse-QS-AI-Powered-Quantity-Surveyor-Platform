@@ -21930,6 +21930,364 @@ export const PATENT_1828: PatentStatus = { stage: "preparing" };
  * Route: POST /api/sdr/sdrd.
  */
 export const PATENT_1829: PatentStatus = { stage: "preparing" };
-// Next free: GP-#1894
+// Next free: GP-#1894 (consumed by FAM-ZTA below)
 
-export const TOTAL_INVENTIONS = 892; // +7 SovereignPi (#1847–#1853) +30 FAM-LAG (#1854–#1883) +10 FAM-SDR (#1884–#1893)
+// ── FAM-ZTA — Zero Trust Architecture Suite (GP-#1894–#1903) ─────────────────
+// 10-receipt "never trust, always verify" enforcement layer built on top of
+// FAM-SDR (behavioral verdicts) and the SovereignPi PQPI node (ML-DSA-65
+// identity signing). Every device is attested before access is granted; every
+// session is continuously re-attested during its lifetime.
+// Patent application: GP-NP-98 (provisional, § 119(e)).
+
+/**
+ * PATENT_1830 — ZTDR-CR: Device Readiness Receipt (ZTA-I)
+ * Seals the device trust posture score before any network access grant.
+ * Posture factors: OS patch level hash, SDRB behavioral verdict, CCPI
+ * compliance verdict, PQPI key validity, and FRSH firmware hash currency.
+ * ZTDR-n = HMAC(K, deviceId ∥ patchLevelHash ∥ sdrbVerdict ∥ ccpiVerdict
+ *   ∥ firmwareCurrentHash ∥ postureScore ∥ issuedAt ∥ prevZtdrTag).
+ * A device that fails posture check receives ZTDR-CR with POSTURE_FAIL.
+ * Route: POST /api/zta/ztdr.
+ */
+export const PATENT_1830: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1831 — ZTIA-CR: Identity Assertion Receipt (ZTA-II)
+ * Seals the cryptographic identity claim: ML-DSA-65 signature from the PQPI
+ * node, session epoch, role assertion, and certificate chain digest.
+ * ZTIA-n = HMAC(K, deviceId ∥ sessionId ∥ mlDsaPublicKeyDigest ∥ roleHash
+ *   ∥ certChainDigest ∥ sessionEpoch ∥ issuedAt ∥ prevZtiaTag).
+ * A replayed identity assertion is detectable from stale sessionEpoch.
+ * Route: POST /api/zta/ztia.
+ */
+export const PATENT_1831: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1832 — ZTPA-CR: Policy Assertion Receipt (ZTA-III)
+ * Seals the access policy version in effect at time of access grant.
+ * Any policy change without a new ZTPA-CR invalidates all outstanding access
+ * grants — the prior policy version is no longer defensible.
+ * ZTPA-n = HMAC(K, policyId ∥ policyVersionHash ∥ policyScope ∥ grantedRoles
+ *   ∥ deniedRoles ∥ effectiveAt ∥ issuedAt ∥ prevZtpaTag).
+ * Route: POST /api/zta/ztpa.
+ */
+export const PATENT_1832: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1833 — ZTMG-CR: Microsegment Grant Receipt (ZTA-IV)
+ * Seals the per-session microsegmentation rule set applied to a network
+ * interface — which subnets, ports, and protocols are permitted. Chained
+ * alongside SDRQ-CR so a quarantine event automatically voids the grant.
+ * ZTMG-n = HMAC(K, sessionId ∥ deviceId ∥ allowedSubnetsHash ∥ allowedPortsHash
+ *   ∥ allowedProtocols ∥ sdrqTag ∥ issuedAt ∥ prevZtmgTag).
+ * Route: POST /api/zta/ztmg.
+ */
+export const PATENT_1833: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1834 — ZTCV-CR: Continuous Validation Receipt (ZTA-V)
+ * Periodic re-attestation receipt during active sessions. If ZTCV-CR is not
+ * refreshed within the configured window, the session is automatically revoked
+ * and ZTRL-CR is issued. Heartbeat interval sealed into every receipt.
+ * ZTCV-n = HMAC(K, sessionId ∥ deviceId ∥ heartbeatIntervalSec ∥ postureScore
+ *   ∥ ztdrTag ∥ ztiaTag ∥ issuedAt ∥ prevZtcvTag).
+ * Route: POST /api/zta/ztcv.
+ */
+export const PATENT_1834: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1835 — ZTAG-CR: Access Grant Receipt (ZTA-VI)
+ * Terminal access permission receipt. Links ZTDR + ZTIA + ZTPA + ZTMG
+ * into one sealed grant record — what a device presents to prove it was
+ * authorised to access a resource at a specific time.
+ * ZTAG-n = HMAC(K, grantId ∥ sessionId ∥ resourceId ∥ ztdrTag ∥ ztiaTag
+ *   ∥ ztpaTag ∥ ztmgTag ∥ expiresAt ∥ issuedAt ∥ prevZtagTag).
+ * Route: POST /api/zta/ztag.
+ */
+export const PATENT_1835: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1836 — ZTEV-CR: Event Validator Receipt (ZTA-VII)
+ * Seals every network event against the active ZTAG-CR. Access outside the
+ * sealed grant scope generates ZTEV-CR with SCOPE_VIOLATION — the event and
+ * the violated boundary are both in the receipt.
+ * ZTEV-n = HMAC(K, eventId ∥ sessionId ∥ ztagTag ∥ resourceAccessed ∥ verdict
+ *   ∥ violatedScopeDesc ∥ issuedAt ∥ prevZtevTag).
+ * Route: POST /api/zta/ztev.
+ */
+export const PATENT_1836: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1837 — ZTRL-CR: Revocation Log Receipt (ZTA-VIII)
+ * Seals access revocation events. It is impossible to deny a revocation
+ * happened without a broken ZTRL-CR chain — and it is impossible to deny
+ * a revocation was missed because the absence is also detectable via LGNR-CR.
+ * ZTRL-n = HMAC(K, revocationId ∥ grantId ∥ ztagTag ∥ revokedBy ∥ reason
+ *   ∥ revokedAt ∥ issuedAt ∥ prevZtrlTag).
+ * Route: POST /api/zta/ztrl.
+ */
+export const PATENT_1837: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1838 — ZTAT-CR: Attestation Transfer Receipt (ZTA-IX)
+ * When a session migrates between SovereignPi nodes, ZTAT-CR seals the trust
+ * transfer — source node chain head, destination node identity, and the
+ * migrated ZTAG-CR. Prevents "trust laundering" where a low-trust node
+ * inherits a high-trust session without re-attestation.
+ * ZTAT-n = HMAC(K, transferId ∥ srcNodeId ∥ dstNodeId ∥ srcZtagTag ∥ dstZtdrTag
+ *   ∥ migrationReason ∥ issuedAt ∥ prevZtatTag).
+ * Route: POST /api/zta/ztat.
+ */
+export const PATENT_1838: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1839 — ZTAH-CR: Architecture Head Receipt (ZTA-X)
+ * Terminal receipt sealing the entire ZTA posture for the fleet at a point
+ * in time: total active grants, policy version, fleet posture score, and
+ * revocation count. A single ZTAH-CR is the fleet's zero-trust compliance
+ * snapshot submitted to an auditor.
+ * ZTAH-n = HMAC(K, snapshotId ∥ fleetSize ∥ activeGrants ∥ policyVersionHash
+ *   ∥ avgPostureScore ∥ revocationsInWindow ∥ scopeViolationsInWindow
+ *   ∥ issuedAt ∥ prevZtahTag).
+ * Route: POST /api/zta/ztah.
+ */
+export const PATENT_1839: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1904 (consumed by FAM-FRS below)
+
+// ── FAM-FRS — Firmware & Supply Chain Attestation (GP-#1904–#1913) ────────────
+// 10-receipt chain proving every byte running on a SovereignPi node traces
+// to a known, auditable origin — from manufacture through deployment to
+// end-of-life. Built to satisfy NIST SP 800-193, EO 14028, and NRC
+// cyber supply chain requirements without any cloud dependency.
+// Patent application: GP-NP-99 (provisional, § 119(e)).
+
+/**
+ * PATENT_1840 — FRSH-CR: Firmware Hash Receipt (FRS-I)
+ * Seals the firmware binary hash at flash time. Any future modification is
+ * detectable by comparing the current binary to the sealed FRSH-CR chain.
+ * FRSH-n = HMAC(K, nodeId ∥ firmwareVersion ∥ firmwareSha256 ∥ flashTs
+ *   ∥ flashToolHash ∥ operatorHash ∥ issuedAt ∥ prevFrshTag).
+ * Route: POST /api/frs/frsh.
+ */
+export const PATENT_1840: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1841 — FRSB-CR: SBOM Receipt (FRS-II)
+ * Seals the software bill of materials at build time per NTIA minimum elements.
+ * The SBOM document hash is chained to FRSH-CR so the SBOM cannot be
+ * separated from the firmware it describes.
+ * FRSB-n = HMAC(K, nodeId ∥ firmwareVersion ∥ frshTag ∥ sbomFormatVersion
+ *   ∥ componentCount ∥ sbomDocumentHash ∥ issuedAt ∥ prevFrsbTag).
+ * Route: POST /api/frs/frsb.
+ */
+export const PATENT_1841: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1842 — FRSV-CR: Vulnerability Scan Receipt (FRS-III)
+ * Seals the SDRS/LGSC signature scan against the FRSB-CR SBOM components.
+ * Maps CVEs from the FAM-SDR signature store to specific SBOM components —
+ * proving which components are vulnerable and when they were identified.
+ * FRSV-n = HMAC(K, scanId ∥ frsbTag ∥ sdrsVersion ∥ componentsScanned
+ *   ∥ vulnerableComponents ∥ cveIds ∥ highCount ∥ issuedAt ∥ prevFrsvTag).
+ * Route: POST /api/frs/frsv.
+ */
+export const PATENT_1842: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1843 — FRSU-CR: Update Chain Receipt (FRS-IV)
+ * Seals each firmware or OS update with source hash, delta hash, and
+ * rollback hash — creating a verifiable update chain from initial flash
+ * to current state. LGSP-CR feeds the update trigger.
+ * FRSU-n = HMAC(K, updateId ∥ nodeId ∥ prevFirmwareHash ∥ newFirmwareHash
+ *   ∥ deltaHash ∥ rollbackHash ∥ authorizedByHash ∥ issuedAt ∥ prevFrsuTag).
+ * Route: POST /api/frs/frsu.
+ */
+export const PATENT_1843: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1844 — FRSW-CR: WCET Witness Receipt (FRS-V)
+ * Post-update WCET re-validation receipt. Proves the firmware update did
+ * not violate real-time execution bounds after patching. Required for
+ * IEC 61508 SIL-certified systems where patch approval requires WCET proof.
+ * FRSW-n = HMAC(K, nodeId ∥ frsuTag ∥ taskName ∥ wcetBoundUs ∥ observedWcetUs
+ *   ∥ verdict ∥ testHarnessHash ∥ issuedAt ∥ prevFrswTag).
+ * Route: POST /api/frs/frsw.
+ */
+export const PATENT_1844: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1845 — FRSC-CR: Chain of Custody Receipt (FRS-VI)
+ * Hardware chain of custody from manufacture to field deployment.
+ * Binds the device serial number to the SovereignPi node type (FPEH/CCPI/…),
+ * the shipping manifest hash, and the first-boot registration receipt.
+ * FRSC-n = HMAC(K, serialNumber ∥ nodeType ∥ manufacturerHash ∥ shippingManifestHash
+ *   ∥ receivedAt ∥ firstBootReceipt ∥ issuedAt ∥ prevFrscTag).
+ * Route: POST /api/frs/frsc.
+ */
+export const PATENT_1845: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1846 — FRSA-CR: Attestation Bundle Receipt (FRS-VII)
+ * Bundles FRSH + FRSB + FRSV into a single signed attestation for
+ * supply chain due diligence queries — a customer asking "prove your
+ * firmware is clean" receives one FRSA-CR package.
+ * FRSA-n = HMAC(K, bundleId ∥ nodeId ∥ frshTag ∥ frsbTag ∥ frsvTag
+ *   ∥ overallVerdict ∥ issuedAt ∥ prevFrsaTag).
+ * Route: POST /api/frs/frsa.
+ */
+export const PATENT_1846: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1847 — FRSP-CR: Provenance Proof Receipt (FRS-VIII)
+ * Cryptographic proof that every software component running on the node
+ * traces to a known, auditable origin — no unknown binaries, no shadow
+ * dependencies. Built from the SBOM component graph.
+ * FRSP-n = HMAC(K, nodeId ∥ frsbTag ∥ componentCount ∥ provenanceMapHash
+ *   ∥ unknownBinaryCount ∥ verdict ∥ issuedAt ∥ prevFrspTag).
+ * Route: POST /api/frs/frsp.
+ */
+export const PATENT_1847: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1848 — FRSR-CR: Rollback Receipt (FRS-IX)
+ * Seals firmware rollback events — proving the rollback was authorised,
+ * the prior firmware version was restored intact, and the rollback
+ * timestamp is within any regulatory rollback window.
+ * FRSR-n = HMAC(K, rollbackId ∥ nodeId ∥ frsuTag ∥ targetFirmwareHash
+ *   ∥ restoredFirmwareHash ∥ authorizedByHash ∥ rollbackTs ∥ issuedAt ∥ prevFrsrTag).
+ * Route: POST /api/frs/frsr.
+ */
+export const PATENT_1848: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1849 — FRSD-CR: Disposition Receipt (FRS-X)
+ * Seals end-of-life firmware disposition events: secure erase, physical
+ * destruction, or long-term archive. Required for NRC and DOE
+ * decommissioning compliance — FRSD-CR is the disposal certificate.
+ * FRSD-n = HMAC(K, nodeId ∥ serialNumber ∥ dispositionMethod ∥ operatorHash
+ *   ∥ disposedAt ∥ witnessHash ∥ regulatoryStandard ∥ issuedAt ∥ prevFrsdTag).
+ * Route: POST /api/frs/frsd.
+ */
+export const PATENT_1849: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1914 (consumed by FAM-RCV below)
+
+// ── FAM-RCV — Sovereign Recovery & Continuity (GP-#1914–#1923) ───────────────
+// 10-receipt chain completing the NIST CSF "Recover" function. After FAM-SDR
+// detects and responds to an incident, FAM-RCV seals the recovery — from
+// backup verification through restore execution, continuity operations, and
+// post-recovery regulatory notification. No CSF function left uncovered.
+// Patent application: GP-NP-100 (provisional, § 119(e)).
+
+/**
+ * PATENT_1850 — RCVB-CR: Backup Verification Receipt (RCV-I)
+ * Seals each backup job with checksum manifest, encryption algorithm, and
+ * encryption key digest — proving the backup was complete, encrypted, and
+ * intact at time of creation. An unencrypted backup produces RCVB-CR with
+ * ENCRYPTION_MISSING, creating a sealed compliance finding.
+ * RCVB-n = HMAC(K, backupId ∥ nodeId ∥ checksumManifestHash ∥ encryptionAlgo
+ *   ∥ encKeyDigest ∥ backupSizeBytes ∥ backupTs ∥ issuedAt ∥ prevRcvbTag).
+ * Route: POST /api/rcv/rcvb.
+ */
+export const PATENT_1850: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1851 — RCVR-CR: Recovery Point Receipt (RCV-II)
+ * Seals the designated RPO timestamp for each system. Any restore from
+ * a backup point earlier than the sealed RPO is detectable — the restorer
+ * must explain the gap or update the RPO policy first.
+ * RCVR-n = HMAC(K, systemId ∥ rpoTimestamp ∥ rpoWindowHours ∥ policyVersionHash
+ *   ∥ lastVerifiedBackupId ∥ issuedAt ∥ prevRcvrTag).
+ * Route: POST /api/rcv/rcvr.
+ */
+export const PATENT_1851: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1852 — RCVT-CR: Recovery Test Receipt (RCV-III)
+ * Seals periodic recovery drill results. COOP plans require tested recovery
+ * procedures — RCVT-CR is the drill completion proof, including actual
+ * recovery time vs the sealed RTO target.
+ * RCVT-n = HMAC(K, drillId ∥ systemId ∥ rtoTargetSeconds ∥ actualRtoSeconds
+ *   ∥ verdict ∥ dataIntegrityVerified ∥ drillDate ∥ issuedAt ∥ prevRcvtTag).
+ * Route: POST /api/rcv/rcvt.
+ */
+export const PATENT_1852: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1853 — RCVX-CR: Restore Execution Receipt (RCV-IV)
+ * Seals each restore operation: source backup hash, destination state hash,
+ * operator identity, and duration. Proves what was restored, from which
+ * backup, by whom, and in how long — without relying on operator notes.
+ * RCVX-n = HMAC(K, restoreId ∥ backupId ∥ rcvbTag ∥ destStateHash
+ *   ∥ operatorHash ∥ durationSeconds ∥ issuedAt ∥ prevRcvxTag).
+ * Route: POST /api/rcv/rcvx.
+ */
+export const PATENT_1853: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1854 — RCVD-CR: Data Integrity Receipt (RCV-V)
+ * Post-restore data integrity verification. Proves the restored data matches
+ * the sealed backup checksum — and that no data was silently modified during
+ * the restore process or storage transit.
+ * RCVD-n = HMAC(K, restoreId ∥ rcvxTag ∥ expectedChecksumHash ∥ observedChecksumHash
+ *   ∥ verdict ∥ discrepancyCount ∥ issuedAt ∥ prevRcvdTag).
+ * Route: POST /api/rcv/rcvd.
+ */
+export const PATENT_1854: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1855 — RCVS-CR: System Validation Receipt (RCV-VI)
+ * Post-restore system validation sweep: LGCA-CR log chain restart,
+ * SDRA-CR re-initialisation, ZTA posture reset, and CCPI compliance
+ * re-run. Proves the recovered system re-entered a compliant state.
+ * RCVS-n = HMAC(K, validationId ∥ restoreId ∥ lgcaTag ∥ sdraTag ∥ ztahTag
+ *   ∥ ccpiTag ∥ validationVerdict ∥ issuedAt ∥ prevRcvsTag).
+ * Route: POST /api/rcv/rcvs.
+ */
+export const PATENT_1855: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1856 — RCVP-CR: Post-Recovery Posture Receipt (RCV-VII)
+ * Seals the system posture after full recovery. Aligned to CMMC RE.2
+ * (restore capabilities) and NIST SP 800-184 (recover function evidence).
+ * RCVP-n = HMAC(K, incidentId ∥ rcvsTag ∥ ztahTag ∥ postureScore
+ *   ∥ openIncidents ∥ controlsVerified ∥ verdict ∥ issuedAt ∥ prevRcvpTag).
+ * Route: POST /api/rcv/rcvp.
+ */
+export const PATENT_1856: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1857 — RCVO-CR: Continuity Operations Receipt (RCV-VIII)
+ * Seals COOP activation events — proves the continuity plan was invoked
+ * within the required RTO window and that the designated alternate
+ * capability was activated as planned.
+ * RCVO-n = HMAC(K, coopId ∥ triggerEventId ∥ rtoTargetSeconds ∥ actualActivationSecs
+ *   ∥ alternateSiteId ∥ coopPlanVersionHash ∥ issuedAt ∥ prevRcvoTag).
+ * Route: POST /api/rcv/rcvo.
+ */
+export const PATENT_1857: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1858 — RCVE-CR: Event Notification Receipt (RCV-IX)
+ * Seals regulatory notifications issued during a recovery event:
+ * NRC Event Notification System (10 CFR 50.72), CISA mandatory reporting,
+ * and DOE occurrence reporting. The notification timestamp is in the seal —
+ * proving the obligation was met within the regulatory window.
+ * RCVE-n = HMAC(K, notificationId ∥ incidentId ∥ regulatoryBody ∥ notificationTs
+ *   ∥ windowHours ∥ withinWindow ∥ reportHash ∥ issuedAt ∥ prevRcveTag).
+ * Route: POST /api/rcv/rcve.
+ */
+export const PATENT_1858: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1859 — RCVH-CR: Recovery Head Receipt (RCV-X)
+ * Terminal receipt anchoring the complete recovery lifecycle: backup to
+ * restore to validation to posture to notification. A single RCVH-CR is
+ * the CMMC RE + NIST CSF Recover audit evidence unit.
+ * RCVH-n = HMAC(K, recoveryId ∥ incidentId ∥ rcvbTag ∥ rcvxTag ∥ rcvsTag
+ *   ∥ rcvpTag ∥ rcveTag ∥ totalDurationSeconds ∥ verdict ∥ issuedAt ∥ prevRcvhTag).
+ * Route: POST /api/rcv/rcvh.
+ */
+export const PATENT_1859: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1924
+
+export const TOTAL_INVENTIONS = 922; // +10 FAM-ZTA (#1894–#1903) +10 FAM-FRS (#1904–#1913) +10 FAM-RCV (#1914–#1923)
