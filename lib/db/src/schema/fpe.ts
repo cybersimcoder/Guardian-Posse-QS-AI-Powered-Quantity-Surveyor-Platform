@@ -7,6 +7,7 @@ import {
   timestamp,
   jsonb,
   boolean,
+  index,
 } from "drizzle-orm/pg-core";
 
 // ── Forward Plan Engine ────────────────────────────────────────────────────────
@@ -93,3 +94,58 @@ export const fpeSimulations = pgTable("fpe_simulations", {
   runDurationMs: integer("run_duration_ms"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+// ── Regulation Training Packs ─────────────────────────────────────────────────
+// A pack is a named bundle of regulation corpus entries for a specific domain.
+// Installing a pack activates its corpus entries for AI Governer governance scans.
+export const fpeRegulationPacks = pgTable("fpe_regulation_packs", {
+  id: serial("id").primaryKey(),
+  packId: text("pack_id").notNull().unique(),         // e.g. "doe-evms", "nrc-nuclear"
+  domain: text("domain").notNull(),                   // nuclear-dd | doe | ot | cmmc | nrc
+  name: text("name").notNull(),
+  description: text("description"),
+  version: text("version").notNull().default("1.0.0"),
+  modelRecommended: text("model_recommended"),        // ollama model for this domain
+  isInstalled: boolean("is_installed").notNull().default(false),
+  installedAt: timestamp("installed_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// ── Regulation Corpus Entries ─────────────────────────────────────────────────
+// Actual regulation text chunks stored locally. Loaded into the AI Governer
+// prompt at scan time so the model can cite specific sections accurately.
+export const fpeRegulationCorpus = pgTable("fpe_regulation_corpus", {
+  id: serial("id").primaryKey(),
+  packId: text("pack_id").notNull(),                  // FK to fpe_regulation_packs.pack_id
+  framework: text("framework").notNull(),              // DOE-STD-7101 | ANSI-EIA-748 | NRC-IP-88100 etc.
+  section: text("section").notNull(),                 // e.g. "C.1.2" or "Guideline 1"
+  title: text("title").notNull(),
+  content: text("content").notNull(),                 // The actual regulation text (200-600 words)
+  domain: text("domain").notNull(),                   // nuclear-dd | doe | ot | cmmc | nrc
+  keywords: jsonb("keywords").notNull().default([]),  // string[] — for keyword retrieval
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => [
+  index("fpe_regulation_corpus_pack_idx").on(t.packId),
+  index("fpe_regulation_corpus_domain_idx").on(t.domain),
+]);
+
+// ── SovereignPi Node Registry ─────────────────────────────────────────────────
+// Registered Pi nodes — first-boot registration, fleet listing, heartbeat.
+export const fpePiNodes = pgTable("fpe_pi_nodes", {
+  id: serial("id").primaryKey(),
+  nodeId: text("node_id").notNull().unique(),         // UUID from /etc/machine-id
+  hostname: text("hostname"),
+  tier: text("tier").notNull().default("home"),       // home | enterprise | ot | nuclear
+  installedPackIds: jsonb("installed_pack_ids").notNull().default([]),  // string[]
+  arcsId: text("arcs_id"),                            // ARCS certification ID
+  firstBootAt: timestamp("first_boot_at").notNull().defaultNow(),
+  lastSeenAt: timestamp("last_seen_at").notNull().defaultNow(),
+  ipAddress: text("ip_address"),
+  osVersion: text("os_version"),
+  crtaReceipt: text("crta_receipt"),                  // sealed registration receipt
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => [
+  index("fpe_pi_nodes_last_seen_idx").on(t.lastSeenAt),
+  index("fpe_pi_nodes_tier_idx").on(t.tier),
+]);

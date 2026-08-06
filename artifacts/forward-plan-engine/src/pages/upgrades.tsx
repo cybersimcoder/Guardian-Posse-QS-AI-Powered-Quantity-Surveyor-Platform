@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { PageHeader } from '@/components/fpe/shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -29,9 +29,69 @@ import {
   BarChart3,
   FileText,
   RefreshCw,
+  BookOpen,
+  Check,
+  Download,
+  Trash2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useGetPiNodeFleet, type PiFleetNode } from '@/lib/api';
+
+const _apiBase = () => `${window.location.origin}/api`;
+
+// ── Training Pack types ────────────────────────────────────────────────────────
+interface TrainingPack {
+  packId: string;
+  name: string;
+  domain: string;
+  description: string | null;
+  version: string;
+  isInstalled: boolean;
+  corpusCount: number;
+}
+
+function useTrainingPacks() {
+  const [packs, setPacks] = useState<TrainingPack[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [installingId, setInstallingId] = useState<string | null>(null);
+
+  const fetch_ = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${_apiBase()}/fpe/training-packs`);
+      if (res.ok) {
+        const data = await res.json() as { packs: TrainingPack[] };
+        setPacks(data.packs ?? []);
+      }
+    } catch { /* no-op */ } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void fetch_(); }, [fetch_]);
+
+  const install = useCallback(async (packId: string) => {
+    setInstallingId(packId);
+    try {
+      const res = await fetch(`${_apiBase()}/fpe/training-packs/${packId}/install`, { method: 'POST' });
+      if (res.ok) await fetch_();
+    } catch { /* no-op */ } finally {
+      setInstallingId(null);
+    }
+  }, [fetch_]);
+
+  const uninstall = useCallback(async (packId: string) => {
+    setInstallingId(packId);
+    try {
+      const res = await fetch(`${_apiBase()}/fpe/training-packs/${packId}`, { method: 'DELETE' });
+      if (res.ok) await fetch_();
+    } catch { /* no-op */ } finally {
+      setInstallingId(null);
+    }
+  }, [fetch_]);
+
+  return { packs, loading, installingId, install, uninstall, refresh: fetch_ };
+}
 
 /* ─── GPIO Pin Diagram ───────────────────────────────────────────────────────
    Renders a 40-pin Pi header map with colour-coded assigned pins.
@@ -1040,8 +1100,150 @@ export default function Upgrades() {
           </div>
         </section>
 
+        {/* ── Regulation Training Packs ───────────────────────────────────── */}
+        <RegulationTrainingPacksSection />
+
       </div>
     </div>
+  );
+}
+
+// ── Regulation Training Packs Section ─────────────────────────────────────────
+function RegulationTrainingPacksSection() {
+  const { packs, loading, installingId, install, uninstall, refresh } = useTrainingPacks();
+
+  const DOMAIN_COLORS: Record<string, string> = {
+    'doe':       'border-amber-500/30 bg-amber-500/5 text-amber-400',
+    'nrc':       'border-red-500/30 bg-red-500/5 text-red-400',
+    'nuclear-dd':'border-orange-500/30 bg-orange-500/5 text-orange-400',
+    'ot':        'border-cyan-500/30 bg-cyan-500/5 text-cyan-400',
+  };
+
+  return (
+    <section>
+      <div className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
+        Regulation Training Packs · AI Governer Corpus
+      </div>
+      <div className="relative overflow-hidden rounded-xl border border-primary/25 bg-card">
+        <div className="fpe-sweep pointer-events-none absolute inset-0 opacity-40" />
+        <div className="relative p-6 md:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10">
+                <BookOpen className="h-6 w-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-foreground">Regulation Corpus Packs</h3>
+                <p className="mt-1 max-w-2xl text-sm text-muted-foreground leading-relaxed">
+                  Install domain-specific regulation bundles to activate corpus-aware governance
+                  scanning in the AI Governer. Each pack injects exact regulation text — DOE EVMS
+                  criteria, NRC inspection procedure excerpts, MARSSIM survey requirements, and
+                  OT/CMMC controls — directly into the AI prompt so citations are precise, not inferred.
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-1.5 font-mono text-[10px] shrink-0"
+              onClick={() => void refresh()}
+            >
+              <RefreshCw className="h-3 w-3" />
+              Refresh
+            </Button>
+          </div>
+
+          {loading ? (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
+              <RefreshCw className="h-4 w-4 animate-spin" />
+              Loading packs…
+            </div>
+          ) : packs.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-border/50 p-6 text-center">
+              <Database className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
+              <p className="text-sm text-muted-foreground">
+                No packs found. Run <code className="text-cyan-400 font-mono text-[11px]">pnpm exec tsx scripts/offline/seed-regulations.ts</code> to seed the corpus.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {packs.map((pack) => {
+                const domainCls = DOMAIN_COLORS[pack.domain] ?? 'border-border/40 bg-card/40 text-muted-foreground';
+                const isBusy = installingId === pack.packId;
+                return (
+                  <div
+                    key={pack.packId}
+                    className={cn(
+                      'rounded-xl border p-4 flex flex-col gap-3 transition-all',
+                      pack.isInstalled ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-border/40 bg-card/40'
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap mb-1">
+                          <span className={cn('rounded-full px-2 py-0.5 font-mono text-[9px] font-bold border', domainCls)}>
+                            {pack.domain.toUpperCase()}
+                          </span>
+                          <span className="font-mono text-[9px] text-muted-foreground">v{pack.version}</span>
+                          {pack.isInstalled && (
+                            <span className="flex items-center gap-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 font-mono text-[9px] font-bold text-emerald-400">
+                              <Check className="h-2.5 w-2.5" /> Installed
+                            </span>
+                          )}
+                        </div>
+                        <div className="font-semibold text-sm text-foreground truncate">{pack.name}</div>
+                        {pack.description && (
+                          <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed line-clamp-2">
+                            {pack.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 mt-auto">
+                      <span className="flex items-center gap-1 font-mono text-[10px] text-muted-foreground">
+                        <FileText className="h-3 w-3" />
+                        {pack.corpusCount} regulation{pack.corpusCount !== 1 ? 's' : ''} in corpus
+                      </span>
+                      {pack.isInstalled ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="gap-1.5 font-mono text-[10px] text-destructive hover:text-destructive h-7 px-2.5"
+                          disabled={isBusy}
+                          onClick={() => void uninstall(pack.packId)}
+                        >
+                          {isBusy ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
+                          Uninstall
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          className="gap-1.5 font-mono text-[10px] h-7 px-2.5"
+                          disabled={isBusy}
+                          onClick={() => void install(pack.packId)}
+                        >
+                          {isBusy ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
+                          Install
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="mt-5 rounded-lg border border-border/30 bg-black/20 px-4 py-3 flex items-start gap-2.5">
+            <Shield className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              Corpus text is stored locally in PostgreSQL and never sent to external AI services unless you use
+              cloud-AI mode. In offline mode, regulation excerpts are injected directly into the Ollama prompt on
+              your SovereignPi node — no internet required.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 

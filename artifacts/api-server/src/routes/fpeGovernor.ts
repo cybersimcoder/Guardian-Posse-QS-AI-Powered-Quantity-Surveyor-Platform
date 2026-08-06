@@ -16,6 +16,9 @@
 
 import { Router, type Request, type Response } from "express";
 import crypto from "crypto";
+import { db } from "@workspace/db";
+import { fpeRegulationCorpus, fpeRegulationPacks } from "@workspace/db/schema";
+import { eq, and } from "drizzle-orm";
 
 const router = Router();
 
@@ -254,7 +257,62 @@ function parseGovernanceResponse(raw: string): Record<string, unknown> {
   return { score, verdict, summary, narrative, flags: [], governanceActions: [], modelContext: "Extracted via regex fallback" };
 }
 
+// ── Load regulation corpus from DB ────────────────────────────────────────────
+async function loadRegulationContext(domain?: string): Promise<string> {
+  try {
+    // Only load corpus from installed packs
+    const installedPacks = await db
+      .select({ packId: fpeRegulationPacks.packId })
+      .from(fpeRegulationPacks)
+      .where(eq(fpeRegulationPacks.isInstalled, true));
+
+    if (installedPacks.length === 0) return "";
+
+    const installedIds = installedPacks.map((p) => p.packId);
+
+    // Pull corpus entries for installed packs (optionally filtered by domain)
+    const all = await db
+      .select()
+      .from(fpeRegulationCorpus)
+      .limit(20);
+
+    const entries = domain
+      ? all.filter((e) => e.domain === domain && installedIds.includes(e.packId))
+      : all.filter((e) => installedIds.includes(e.packId));
+
+    if (entries.length === 0) return "";
+
+    return entries
+      .map((e) => `[${e.framework} §${e.section}] ${e.title}\n${e.content}`)
+      .join("\n\n---\n\n");
+  } catch {
+    // Graceful degradation — no DB or tables not yet seeded
+    return "";
+  }
+}
+
+function detectDomain(body: Record<string, unknown>): string | undefined {
+  const name = String(body.projectName ?? "").toLowerCase();
+  const activities = (body.activities as { activityName?: string }[] | undefined) ?? [];
+  const allText = name + " " + activities.map((a) => a.activityName ?? "").join(" ").toLowerCase();
+
+  if (/decommission|d&d|marssim|nrc|sfp|spent fuel/.test(allText)) return "nuclear-dd";
+  if (/doe|capital asset|413\.3b|evms/.test(allText)) return "doe";
+  if (/ot|scada|plc|ics|industrial/.test(allText)) return "ot";
+  if (/cmmc|nist|800-171/.test(allText)) return "ot";
+  if (/nrc|nuclear|reactor|facility/.test(allText)) return "nrc";
+  return undefined;
+}
+
 // ── Build project prompt ───────────────────────────────────────────────────────
+async function buildPromptWithCorpus(body: Record<string, unknown>): Promise<string> {
+  const base = buildPrompt(body);
+  const domain = detectDomain(body);
+  const corpus = await loadRegulationContext(domain);
+  if (!corpus) return base;
+  return `${base}\n\n---\n\nInstalled Regulation Corpus (cite these sections exactly — do not paraphrase regulation numbers):\n\n${corpus}`;
+}
+
 function buildPrompt(body: Record<string, unknown>): string {
   const { projectName, variance, activities, simulation, forwardPlan } = body as {
     projectName?: string;
@@ -310,7 +368,7 @@ router.post("/fpe/govern", async (req: Request, res: Response) => {
   const t0 = Date.now();
   try {
     const body = req.body as Record<string, unknown>;
-    const prompt = buildPrompt(body);
+    const prompt = await buildPromptWithCorpus(body);
 
     // Detect model source
     const ollama = await detectOllama();

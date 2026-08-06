@@ -79,6 +79,18 @@ case "$OS" in
   *) die "Unsupported OS '$OS'. This installer supports macOS and Linux; on other platforms, follow the manual steps in docs/offline-edition/README.md instead." ;;
 esac
 
+printf '\033[1;36m'
+cat << 'BANNER'
+
+  ╔══════════════════════════════════════════════════════════╗
+  ║                                                          ║
+  ║   GUARDIAN POSSE — Sovereign Pi Platform                 ║
+  ║   AI Governer · CRTA Attestation · Offline-First        ║
+  ║                                                          ║
+  ╚══════════════════════════════════════════════════════════╝
+
+BANNER
+printf '\033[0m'
 bold "Offline Edition installer ($PLATFORM)"
 echo "Repo: $REPO_ROOT"
 echo
@@ -745,6 +757,23 @@ if [ -z "$_hub_url" ]; then
   fi
 else
   info "HUB_URL is set — connected deployment; skipping USB watcher"
+fi
+echo
+
+bold "8.5. Seeding regulation corpus"
+if command -v pnpm >/dev/null 2>&1; then
+  SEED_SCRIPT="${REPO_ROOT}/scripts/offline/seed-regulations.ts"
+  if [ -f "$SEED_SCRIPT" ]; then
+    info "Seeding DOE/NRC/CMMC/MARSSIM regulation corpus to local database..."
+    cd "$REPO_ROOT"
+    pnpm exec tsx "$SEED_SCRIPT" 2>/dev/null && info "Regulation corpus seeded" || warn "Corpus seed failed — run manually: pnpm exec tsx scripts/offline/seed-regulations.ts"
+  fi
+fi
+echo
+
+bold "8.6. Registering this node"
+if [ -f "${REPO_ROOT}/scripts/offline/first-boot-register.sh" ]; then
+  bash "${REPO_ROOT}/scripts/offline/first-boot-register.sh" 2>/dev/null || warn "Node registration failed — will retry on next start"
 fi
 echo
 

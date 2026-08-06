@@ -353,6 +353,22 @@ router.use(piDashboardRouter);
 import fpeGovernorRouter from "./fpeGovernor.js";
 router.use(fpeGovernorRouter);
 
+// ── FPE Training Packs — regulation corpus management ─────────────────────────
+// GET    /fpe/training-packs             → list all packs + install status
+// POST   /fpe/training-packs/:id/install → mark pack as installed
+// DELETE /fpe/training-packs/:id         → uninstall pack
+// GET    /fpe/training-packs/corpus-stats → summary counts
+import fpeTrainingPacksRouter from "./fpeTrainingPacks.js";
+router.use(fpeTrainingPacksRouter);
+
+// ── SovereignPi Node Registry — first-boot registration + fleet listing ────────
+// POST /pi/register             → first-boot registration
+// PUT  /pi/nodes/:id/heartbeat  → update last_seen
+// GET  /pi/nodes                → fleet listing
+// GET  /pi/nodes/:id            → single node detail
+import piNodesRouter from "./piNodes.js";
+router.use(piNodesRouter);
+
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);

@@ -5,13 +5,17 @@
 # Linux  → installs a systemd user unit in ~/.config/systemd/user/
 #
 # Usage:
-#   bash scripts/offline/install-autostart.sh          # install backend services
-#   bash scripts/offline/install-autostart.sh --kiosk  # install + Pi kiosk dashboard
-#   bash scripts/offline/install-autostart.sh --remove # uninstall all
+#   bash scripts/offline/install-autostart.sh             # install backend services
+#   bash scripts/offline/install-autostart.sh --kiosk     # install + Pi kiosk dashboard
+#   bash scripts/offline/install-autostart.sh --watchdog  # install + systemd watchdog unit
+#   bash scripts/offline/install-autostart.sh --remove    # uninstall all
 #
 # --kiosk also installs a second systemd unit (Linux only) that opens
 # the GP Pi Dashboard in Chromium kiosk mode after the services are up.
 # It also copies gp-dashboard.desktop to ~/Desktop for one-click use.
+#
+# --watchdog installs guardianposse-watchdog.service (Linux only) which
+# monitors the API, Nucleus encoder, and decoder; restarts services on failure.
 #
 # The service is registered for the CURRENT USER only (no sudo required).
 # After installation, the platform starts automatically whenever you log in.
@@ -24,11 +28,13 @@ LAUNCH_SH="$REPO_ROOT/scripts/offline/launch-dashboard.sh"
 DESKTOP_SRC="$REPO_ROOT/scripts/offline/gp-dashboard.desktop"
 REMOVE=0
 KIOSK=0
+WATCHDOG=0
 
 for arg in "$@"; do
   case "$arg" in
-    --remove|-r) REMOVE=1 ;;
-    --kiosk|-k)  KIOSK=1 ;;
+    --remove|-r)   REMOVE=1 ;;
+    --kiosk|-k)    KIOSK=1 ;;
+    --watchdog|-w) WATCHDOG=1 ;;
     -h|--help)
       sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'
       exit 0 ;;
@@ -121,11 +127,14 @@ if [ "$OS" = Linux ]; then
 
   KIOSK_UNIT_FILE="$UNIT_DIR/guardianposse-kiosk.service"
 
+  WATCHDOG_UNIT_FILE="$UNIT_DIR/guardianposse-watchdog.service"
+
   if [ "$REMOVE" = 1 ]; then
     echo "Removing Guardian Posse autostart..."
     systemctl --user disable --now guardianposse-offline.service 2>/dev/null || true
     systemctl --user disable --now guardianposse-kiosk.service 2>/dev/null || true
-    rm -f "$UNIT_FILE" "$KIOSK_UNIT_FILE"
+    systemctl --user disable --now guardianposse-watchdog.service 2>/dev/null || true
+    rm -f "$UNIT_FILE" "$KIOSK_UNIT_FILE" "$WATCHDOG_UNIT_FILE"
     systemctl --user daemon-reload 2>/dev/null || true
     echo "Done. The platform will no longer start at login."
     exit 0
@@ -166,6 +175,41 @@ UNIT
 
   systemctl --user daemon-reload
   systemctl --user enable --now guardianposse-offline.service
+
+  # ── Watchdog unit (--watchdog flag) ──────────────────────────────────────
+  if [ "$WATCHDOG" = 1 ]; then
+    WATCHDOG_SH="${REPO_ROOT}/scripts/offline/watchdog.sh"
+    if [ ! -f "$WATCHDOG_SH" ]; then
+      echo "  !! WARNING: watchdog.sh not found at $WATCHDOG_SH — watchdog unit not installed." >&2
+    else
+      chmod +x "$WATCHDOG_SH"
+      cat > "$WATCHDOG_UNIT_FILE" <<WDOG
+[Unit]
+Description=Guardian Posse Watchdog — auto-restart on health failure
+After=guardianposse-offline.service
+Requires=guardianposse-offline.service
+
+[Service]
+Type=simple
+WorkingDirectory=${REPO_ROOT}
+ExecStart=/bin/bash ${WATCHDOG_SH}
+Restart=always
+RestartSec=30
+Environment=PATH=${NODE_PATH}:/usr/local/bin:/usr/bin:/bin
+Environment=HOME=${HOME}
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
+WDOG
+
+      systemctl --user daemon-reload
+      systemctl --user enable --now guardianposse-watchdog.service
+      echo "  -> Watchdog unit installed and enabled."
+      echo "     Logs: journalctl --user -u guardianposse-watchdog -f"
+    fi
+  fi
 
   # ── Kiosk dashboard unit (--kiosk flag) ──────────────────────────────────
   if [ "$KIOSK" = 1 ]; then
@@ -227,6 +271,11 @@ KIOSK
     echo ""
     echo "  Kiosk:   systemctl --user status guardianposse-kiosk"
     echo "  URL:     http://localhost:${PORT:-8080}/pi-dashboard"
+  fi
+  if [ "$WATCHDOG" = 1 ]; then
+    echo ""
+    echo "  Watchdog: systemctl --user status guardianposse-watchdog"
+    echo "  Logs:     journalctl --user -u guardianposse-watchdog -f"
   fi
   echo ""
   echo "To remove: bash scripts/offline/install-autostart.sh --remove"
