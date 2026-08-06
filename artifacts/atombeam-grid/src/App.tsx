@@ -128,6 +128,8 @@ const FirmwareSupplyChain                = lazy(() => import("@/pages/FirmwareSu
 const SovereignRecoveryContinuity        = lazy(() => import("@/pages/SovereignRecoveryContinuity"));
 const ComplianceMeshOrchestration        = lazy(() => import("@/pages/ComplianceMeshOrchestration"));
 const OTNetworkSovereignty               = lazy(() => import("@/pages/OTNetworkSovereignty"));
+const BusinessOperationsParser           = lazy(() => import("@/pages/BusinessOperationsParser"));
+const SchedulePatternIntelligence        = lazy(() => import("@/pages/SchedulePatternIntelligence"));
 const OnPremDeploy                       = lazy(() => import("@/pages/OnPremDeploy"));
 const OfflineGovernanceProof             = lazy(() => import("@/pages/OfflineGovernanceProof"));
 const OfflineBusinessOps                 = lazy(() => import("@/pages/OfflineBusinessOps"));
@@ -595,6 +597,8 @@ function Router() {
             <Route path="/sovereign-recovery-continuity" component={SovereignRecoveryContinuity} />
             <Route path="/compliance-mesh-orchestration" component={ComplianceMeshOrchestration} />
             <Route path="/ot-network-sovereignty" component={OTNetworkSovereignty} />
+            <Route path="/business-operations-parser" component={BusinessOperationsParser} />
+            <Route path="/schedule-pattern-intelligence" component={SchedulePatternIntelligence} />
             <Route path="/on-prem-deploy" component={OnPremDeploy} />
             <Route path="/offline-governance-proof" component={OfflineGovernanceProof} />
             <Route path="/offline-business-ops" component={OfflineBusinessOps} />

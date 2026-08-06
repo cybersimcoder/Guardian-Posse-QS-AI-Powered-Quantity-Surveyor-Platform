@@ -22561,6 +22561,327 @@ export const PATENT_1878: PatentStatus = { stage: "preparing" };
  * Route: POST /api/otn/otnh.
  */
 export const PATENT_1879: PatentStatus = { stage: "preparing" };
-// Next free: GP-#1944
+// Next free: GP-#1944 (consumed by FAM-BOP below)
 
-export const TOTAL_INVENTIONS = 942; // +10 FAM-CMO (#1924–#1933) +10 FAM-OTN (#1934–#1943)
+// ── FAM-BOP — Business Operations Parser (GP-#1944–#1953) ────────────────────
+// 10-receipt translation layer between the Forward Plan Engine's EVM/schedule
+// outputs and sealed business operations — billing milestones, subcontractor
+// scorecards, deliverable certificates, workflow dispatches, invoice receipts,
+// and the sealed audit trail that makes every automated business action
+// attributable to a specific measured cause in the schedule data.
+// Patent application: GP-NP-103 (provisional, § 119(e)).
+
+/**
+ * PATENT_1880 — BOPM-CR: Milestone Billing Trigger Receipt (BOP-I)
+ * When earned value crosses a contract milestone threshold, BOPM-CR seals
+ * the billing authorization: the exact BAC%, EV at the moment of crossing,
+ * milestone description hash, contract line item ID, and the data date.
+ * An invoice claim without a BOPM-CR has no machine-verifiable basis in
+ * the schedule data. BOPM-CR is the causal seal — it existed before the
+ * invoice was generated, not after.
+ * BOPM-n = HMAC(K, projectId ∥ milestoneId ∥ contractLineItem ∥ evAtTrigger
+ *   ∥ bacPct ∥ dataDate ∥ issuedAt ∥ prevBopmTag).
+ * Route: POST /api/bop/bopm.
+ */
+export const PATENT_1880: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1881 — BOPS-CR: Subcontractor Scorecard Receipt (BOP-II)
+ * Per-subproject sealed performance record derived directly from the
+ * FPE activity register: EV/PV ratio, labor hours from RFID sensor
+ * harvest vs planned hours, schedule adherence percentage, and the
+ * risk realization rate (SPIR-CR feed-in). A subcontractor disputing
+ * their scorecard is answered by the BOPS-CR chain — every metric
+ * traces to a sealed activity record.
+ * BOPS-n = HMAC(K, projectId ∥ subproject ∥ dataDate ∥ evPvRatio
+ *   ∥ laborHoursPlanned ∥ laborHoursActual ∥ scheduleAdherencePct
+ *   ∥ riskRealizationRate ∥ issuedAt ∥ prevBopsTag).
+ * Route: POST /api/bop/bops.
+ */
+export const PATENT_1881: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1882 — BOPD-CR: Deliverable Certificate Receipt (BOP-III)
+ * When an FPE activity reaches 100% complete, BOPD-CR seals the delivery
+ * certificate: WBS code, activity ID, completion date, data date on which
+ * completion was recorded, and the accepting party identity hash. A
+ * deliverable claimed as submitted without a BOPD-CR has no sealed
+ * completion record traceable to the schedule data. Physical delivery
+ * requires a digital receipt.
+ * BOPD-n = HMAC(K, projectId ∥ activityId ∥ wbsCode ∥ activityName
+ *   ∥ completionDate ∥ dataDate ∥ acceptingPartyHash ∥ issuedAt ∥ prevBopdTag).
+ * Route: POST /api/bop/bopd.
+ */
+export const PATENT_1882: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1883 — BOPV-CR: Variance Action Trigger Receipt (BOP-IV)
+ * When CPI or SPI falls below a sealed threshold, BOPV-CR seals the
+ * formal variance action: the metric (CPI/SPI), the threshold crossed,
+ * the actual value, the magnitude of breach, and the required response
+ * classification (corrective action plan / management reserve drawdown /
+ * contract modification). A variance that was "noticed" but not formally
+ * actioned is detectable from the absence of BOPV-CR in the period.
+ * BOPV-n = HMAC(K, projectId ∥ dataDate ∥ metric ∥ threshold ∥ actualValue
+ *   ∥ magnitude ∥ responseClass ∥ issuedAt ∥ prevBopvTag).
+ * Route: POST /api/bop/bopv.
+ */
+export const PATENT_1883: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1884 — BOPW-CR: Workflow Dispatch Receipt (BOP-V)
+ * When a critical path activity reaches a risk threshold (float = 0,
+ * SPIS-CR slip probability > sealed %, or FGOV-CR AT_RISK verdict),
+ * BOPW-CR seals the workflow dispatch before the notification is sent:
+ * the triggering activity, assigned reviewer identity hash, dispatch
+ * timestamp, SLA response window, and the causal receipt tag that
+ * triggered the dispatch. No claim of "we sent the review" is valid
+ * without a BOPW-CR that predates the SLA deadline.
+ * BOPW-n = HMAC(K, projectId ∥ activityId ∥ triggerReceiptTag ∥ reviewerHash
+ *   ∥ slaWindowHours ∥ dispatchedAt ∥ issuedAt ∥ prevBopwTag).
+ * Route: POST /api/bop/bopw.
+ */
+export const PATENT_1884: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1885 — BOPI-CR: Invoice Receipt (BOP-VI)
+ * Links BOPM-CR (milestone billing authorization) and BOPD-CR (deliverable
+ * certificates) into a sealed invoice record: invoice amount, billing period,
+ * contract line items, recipient identity hash, and the chain tags that
+ * justify the claim. An invoice without both BOPM-CR and BOPD-CR references
+ * is an uncorroborated claim against the contract. The chain of custody
+ * from schedule data to payment request is unbroken.
+ * BOPI-n = HMAC(K, invoiceId ∥ projectId ∥ bopmTag ∥ bopdTagsHash ∥ amount
+ *   ∥ billingPeriod ∥ contractLineItemsHash ∥ recipientHash ∥ issuedAt ∥ prevBopiTag).
+ * Route: POST /api/bop/bopi.
+ */
+export const PATENT_1885: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1886 — BOPA-CR: Alert Routing Receipt (BOP-VII)
+ * Risk threshold crossed seals an alert routing receipt before any
+ * notification is dispatched: alert severity (INFO/WARN/CRITICAL), the
+ * exact metric and value that triggered it, the routing decision (recipient
+ * identity hash, channel hash), and the SLA for response acknowledgement.
+ * Alert fatigue is now measurable — the ratio of BOPA-CR issued to BOPV-CR
+ * remediation receipts in a period is the project's alert-to-action rate,
+ * a governance metric in its own right.
+ * BOPA-n = HMAC(K, alertId ∥ projectId ∥ severity ∥ triggerMetric ∥ triggerValue
+ *   ∥ routingHash ∥ slaHours ∥ issuedAt ∥ prevBopaTag).
+ * Route: POST /api/bop/bopa.
+ */
+export const PATENT_1886: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1887 — BOPB-CR: Budget Reforecast Trigger Receipt (BOP-VIII)
+ * When EAC diverges from BAC by more than a sealed percentage threshold,
+ * BOPB-CR seals the formal reforecast authorization before any replanning
+ * action is taken: the current EAC, the original BAC, the divergence
+ * percentage, the threshold that was crossed, and the approving authority
+ * hash. A project with a surprise budget overrun in the final period —
+ * where "nobody saw it coming" — is answered by the absent BOPB-CR chain
+ * in the prior periods when EAC was already diverging.
+ * BOPB-n = HMAC(K, projectId ∥ dataDate ∥ bac ∥ eac ∥ divergencePct
+ *   ∥ threshold ∥ approvingAuthorityHash ∥ issuedAt ∥ prevBopbTag).
+ * Route: POST /api/bop/bopb.
+ */
+export const PATENT_1887: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1888 — BOPR-CR: Resource Reallocation Receipt (BOP-IX)
+ * Float consumption rate (SPIF-CR) exceeding a threshold, combined with
+ * labor hours diverging from planned (sensor harvest), triggers BOPR-CR:
+ * the at-risk activity, the donor activity with spare float, the labor
+ * hours to be reallocated, the projected float gain, and the schedule
+ * impact of the move. The reallocation recommendation is sealed before
+ * it is actioned — the decision has a provable machine-generated basis
+ * in the schedule data, not a verbal instruction.
+ * BOPR-n = HMAC(K, projectId ∥ dataDate ∥ atRiskActivityId ∥ donorActivityId
+ *   ∥ laborHoursToMove ∥ projectedFloatGain ∥ spifTag ∥ issuedAt ∥ prevBoprTag).
+ * Route: POST /api/bop/bopr.
+ */
+export const PATENT_1888: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1889 — BOPH-CR: Operations Head Receipt (BOP-X)
+ * Terminal receipt linking all business events in a reporting period:
+ * milestone billing triggers, deliverable certificates, variance actions,
+ * workflow dispatches, invoices, alerts, and reforecast authorizations —
+ * all under one HMAC. BOPH-CR is the weekly sealed business operations
+ * summary for the project — the artifact a project controls officer
+ * signs off on instead of a manually assembled status deck.
+ * BOPH-n = HMAC(K, projectId ∥ reportingPeriod ∥ bopmTagsHash ∥ bopdTagsHash
+ *   ∥ bopvTagsHash ∥ bopwTagsHash ∥ bopiTagsHash ∥ bopaTagsHash ∥ bopbTagsHash
+ *   ∥ boprTagsHash ∥ issuedAt ∥ prevBophTag).
+ * Route: POST /api/bop/boph.
+ */
+export const PATENT_1889: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1954 (consumed by FAM-SPI below)
+
+// ── FAM-SPI — Schedule Pattern Intelligence (GP-#1954–#1963) ─────────────────
+// 10-receipt leading-indicator analytics engine built on top of the FPE's
+// activity register and sensor harvest data. Detects float erosion velocity,
+// productivity decay, slip probability, bottleneck predecessor risk, and
+// critical path shifts before they appear in the schedule — sealing each
+// prediction before the outcome is known so the system's forecasting
+// accuracy is independently auditable.
+// SPIH-CR feeds structured context into the FPE AI Governor (FGOV-CR).
+// Patent application: GP-NP-104 (provisional, § 119(e)).
+
+/**
+ * PATENT_1890 — SPIF-CR: Float Erosion Velocity Receipt (SPI-I)
+ * Rate of total float consumption per unit of schedule progress (float
+ * loss per SPI point per data date interval). SPIF-CR seals the velocity
+ * coefficient and the projected float exhaustion date — the date at which,
+ * if velocity continues, the activity becomes critical. A project slip that
+ * "came out of nowhere" after SPIF-CR was reporting HIGH erosion velocity
+ * for two consecutive periods is not a surprise — it is a documented
+ * governance failure.
+ * SPIF-n = HMAC(K, projectId ∥ dataDate ∥ activityId ∥ floatConsumed
+ *   ∥ spiDelta ∥ velocityCoeff ∥ projectedExhaustionDate ∥ severity
+ *   ∥ issuedAt ∥ prevSpifTag).
+ * Route: POST /api/spi/spif.
+ */
+export const PATENT_1890: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1891 — SPIP-CR: Productivity Decay Index Receipt (SPI-II)
+ * Labor hours harvested from RFID sensor data divided by earned value per
+ * activity, trended across consecutive data dates. SPIP-CR seals the
+ * productivity decay curve coefficient: 1.0 = stable, below 1.0 = decay,
+ * above 1.0 = recovery. A subcontractor claiming productivity is stable
+ * while SPIP-CR shows three consecutive periods of decay is contradicted
+ * by their own sensor harvest data.
+ * SPIP-n = HMAC(K, projectId ∥ subproject ∥ dataDate ∥ laborHoursActual
+ *   ∥ evActual ∥ productivityCoeff ∥ trendDirection ∥ periodsOfDecay
+ *   ∥ issuedAt ∥ prevSpipTag).
+ * Route: POST /api/spi/spip.
+ */
+export const PATENT_1891: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1892 — SPID-CR: Duration Accuracy Index Receipt (SPI-III)
+ * Planned vs actual duration per activity type and subproject, accumulated
+ * across all completed activities in the project history. SPID-CR seals
+ * the Duration Accuracy Index (DAI = mean actual / mean planned) — values
+ * above 1.0 mean the project consistently underestimates. DAI is the
+ * single best predictor of whether remaining estimates are reliable;
+ * a project with DAI of 1.4 has been systematically optimistic.
+ * SPID-n = HMAC(K, projectId ∥ dataDate ∥ activityType ∥ subproject
+ *   ∥ completedCount ∥ meanPlanned ∥ meanActual ∥ daiCoeff
+ *   ∥ issuedAt ∥ prevSpidTag).
+ * Route: POST /api/spi/spid.
+ */
+export const PATENT_1892: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1893 — SPIB-CR: Bottleneck Predecessor Receipt (SPI-IV)
+ * Identifies predecessor activities whose delay would have the highest
+ * downstream impact on the critical path. SPIB-CR seals the bottleneck
+ * score for each predecessor: how many downstream critical path days are
+ * at risk from a one-day slip of this activity, ranked by impact. A
+ * project manager asking "what's the single activity I cannot afford to
+ * slip this period?" has a sealed, schedule-derived answer.
+ * SPIB-n = HMAC(K, projectId ∥ dataDate ∥ activityId ∥ successorCount
+ *   ∥ downstreamCriticalDaysAtRisk ∥ bottleneckScore ∥ rank
+ *   ∥ issuedAt ∥ prevSpibTag).
+ * Route: POST /api/spi/spib.
+ */
+export const PATENT_1893: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1894 — SPIS-CR: Slip Predictor Receipt (SPI-V)
+ * Pattern-matched early warning combining float erosion velocity (SPIF-CR),
+ * productivity decay index (SPIP-CR), duration accuracy index (SPID-CR),
+ * and weather delay hours from sensor harvest. SPIS-CR is issued when the
+ * computed slip probability crosses a sealed threshold — the prediction is
+ * timestamped and sealed before the slip occurs in the schedule. If the
+ * predicted activity subsequently slips, SPIS-CR is retroactive proof the
+ * system warned before the event, not after.
+ * SPIS-n = HMAC(K, projectId ∥ dataDate ∥ activityId ∥ spifTag ∥ spipTag
+ *   ∥ spidTag ∥ weatherDelayHours ∥ slipProbabilityPct ∥ predictedSlipDays
+ *   ∥ issuedAt ∥ prevSpIsTag).
+ * Route: POST /api/spi/spis.
+ */
+export const PATENT_1894: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1895 — SPIC-CR: Critical Path Shift Receipt (SPI-VI)
+ * Detects when the critical path changes between consecutive data dates:
+ * which activity moved onto the critical path, which activity moved off,
+ * and which upstream delay caused the shift. SPIC-CR seals the new
+ * critical path and the causal activity — critical path drift is no longer
+ * discovered in a monthly schedule review after the fact. A shift that
+ * wasn't caught until the next period is a missing SPIC-CR, not a surprise.
+ * SPIC-n = HMAC(K, projectId ∥ dataDate ∥ prevCritPathHash ∥ newCritPathHash
+ *   ∥ activitiesOnPath ∥ activitiesOffPath ∥ causalActivityId
+ *   ∥ issuedAt ∥ prevSpicTag).
+ * Route: POST /api/spi/spic.
+ */
+export const PATENT_1895: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1896 — SPIW-CR: Weather Sensitivity Index Receipt (SPI-VII)
+ * Correlation coefficient between weather delay hours (from vibration,
+ * current clamp, and RFID sensor harvest) and schedule SPI, computed
+ * per subproject and per geographic zone. SPIW-CR seals the sensitivity
+ * index — a subproject with a high weather sensitivity coefficient needs
+ * weather contingency reserve that can be quantified from data rather
+ * than estimated by feel. Disputes about "weather impact" are answered
+ * by the sealed correlation in SPIW-CR.
+ * SPIW-n = HMAC(K, projectId ∥ subproject ∥ dataDate ∥ weatherDelayHoursTotal
+ *   ∥ spiDelta ∥ sensitivityCoeff ∥ samplePeriods ∥ issuedAt ∥ prevSpiwTag).
+ * Route: POST /api/spi/spiw.
+ */
+export const PATENT_1896: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1897 — SPIR-CR: Risk Realization Rate Receipt (SPI-VIII)
+ * Tracks how many HIGH-risk activities flagged in prior data dates
+ * subsequently became actual schedule slips. SPIR-CR seals the risk
+ * realization rate: flagged HIGH-risk count, materialized slips count,
+ * and realization percentage. A project claiming strong risk management
+ * with a SPIR-CR showing 75% realization rate has data-contradicted
+ * risk governance — the risks were identified but the project slipped
+ * anyway. The rate itself becomes a governance receipt.
+ * SPIR-n = HMAC(K, projectId ∥ dataDate ∥ periodStart ∥ highRiskFlagged
+ *   ∥ actualSlips ∥ realizationRatePct ∥ issuedAt ∥ prevSpirTag).
+ * Route: POST /api/spi/spir.
+ */
+export const PATENT_1897: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1898 — SPIV-CR: Variance Trend Receipt (SPI-IX)
+ * Rate of SPI and CPI change per reporting period — is the project
+ * recovering or degrading? SPIV-CR seals the trend coefficient for both
+ * indices (positive = recovering, negative = degrading, zero = stable)
+ * and the number of consecutive periods of degradation. The trend is
+ * sealed before the period closes so it cannot be revised retroactively.
+ * Three consecutive negative SPIV-CR entries is the evidence for a
+ * mandatory formal corrective action trigger.
+ * SPIV-n = HMAC(K, projectId ∥ dataDate ∥ spiCurrent ∥ spiPrior ∥ spiTrend
+ *   ∥ cpiCurrent ∥ cpiPrior ∥ cpiTrend ∥ consecutiveDegradingPeriods
+ *   ∥ issuedAt ∥ prevSpivTag).
+ * Route: POST /api/spi/spiv.
+ */
+export const PATENT_1898: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1899 — SPIH-CR: Pattern Intelligence Head Receipt (SPI-X)
+ * Terminal receipt sealing the full pattern analytics snapshot at a data
+ * date: float erosion velocity summary, productivity decay indices by
+ * subproject, slip predictions for at-risk activities, critical path shift
+ * detection result, weather sensitivity coefficients, risk realization rate,
+ * and variance trend coefficients — all under one HMAC. SPIH-CR is the
+ * structured context payload fed into the FPE AI Governor before it
+ * generates its narrative FGOV-CR assessment. Pattern data → AI context
+ * → governance receipt: the chain is closed.
+ * SPIH-n = HMAC(K, projectId ∥ dataDate ∥ spifSummaryHash ∥ spipSummaryHash
+ *   ∥ spidSummaryHash ∥ spibSummaryHash ∥ spissummaryHash ∥ spicTag
+ *   ∥ spiwSummaryHash ∥ spirTag ∥ spivTag ∥ issuedAt ∥ prevSpihTag).
+ * Route: POST /api/spi/spih.
+ */
+export const PATENT_1899: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1964
+
+export const TOTAL_INVENTIONS = 962; // +10 FAM-BOP (#1944–#1953) +10 FAM-SPI (#1954–#1963)

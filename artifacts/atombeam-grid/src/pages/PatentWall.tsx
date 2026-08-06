@@ -34,7 +34,9 @@ const DOMAINS = [
   { name:'Sovereign Recovery',          count: 10, color:'text-indigo-400',border:'border-indigo-500/30', bg:'bg-indigo-500/5', pct: 1, desc:'FAM-RCV (GP-#1914–#1923): GP-NP-100 milestone; completes NIST CSF all 5 functions; backup → restore → COOP → notification.' },
   { name:'Compliance Mesh Orchestration',count:10, color:'text-violet-400',border:'border-violet-500/30', bg:'bg-violet-500/5', pct: 1, desc:'FAM-CMO (GP-#1924–#1933): cross-family audit assembly; CMMA→CMOH; one sealed package for CMMC C3PAO, NRC, or DOE auditor.' },
   { name:'OT Network Sovereignty',      count: 10, color:'text-cyan-400',  border:'border-cyan-500/30',   bg:'bg-cyan-500/5',   pct: 1, desc:'FAM-OTN (GP-#1934–#1943): IEC 62443 zone/conduit sealing, OT asset inventory, SIS segregation, field device firmware at commissioning.' },
-  { name:'Supporting Families',         count:123, color:'text-muted-foreground', border:'border-border/30', bg:'bg-muted/5',  pct:14, desc:'All remaining FAM families: NC/CI/ZG/AB/SB/LS/RS/AUB/PQB/SAP/Nucleus PCM etc.' },
+  { name:'Business Operations Parser',  count: 10, color:'text-emerald-400',border:'border-emerald-500/30',bg:'bg-emerald-500/5',pct: 1, desc:'FAM-BOP (GP-#1944–#1953): EVM→billing triggers, vendor scorecards, deliverable certs, invoice receipts, workflow dispatches — sealed causal chain.' },
+  { name:'Schedule Pattern Intelligence',count:10, color:'text-violet-400',border:'border-violet-500/30', bg:'bg-violet-500/5', pct: 1, desc:'FAM-SPI (GP-#1954–#1963): float erosion velocity, productivity decay, slip predictor, bottleneck scoring — SPIH-CR feeds the AI governor.' },
+  { name:'Supporting Families',         count:123, color:'text-muted-foreground', border:'border-border/30', bg:'bg-muted/5',  pct:12, desc:'All remaining FAM families: NC/CI/ZG/AB/SB/LS/RS/AUB/PQB/SAP/Nucleus PCM etc.' },
 ];
 
 const TOTAL = TOTAL_INVENTIONS;
@@ -50,6 +52,7 @@ const MILESTONES = [
   { date:'2026-08', label:'SovereignPi Fleet · FAM-LAG · FAM-SDR (892)',  count:892, color:'text-orange-400' },
   { date:'2026-08', label:'FAM-ZTA · FAM-FRS · FAM-RCV — CSF complete (922)', count:922, color:'text-violet-400' },
   { date:'2026-08', label:'FAM-CMO · FAM-OTN — full stack + IEC 62443 (942)', count:942, color:'text-cyan-400'   },
+  { date:'2026-08', label:'FAM-BOP · FAM-SPI — FPE business intelligence (962)',count:962,color:'text-emerald-400'},
 ];
 
 const MOAT_PILLARS = [
@@ -80,8 +83,10 @@ const KEY_FAMILIES = [
   { fam:'FAM-ZTA',         title:'Zero Trust Architecture',            inventions:10,routes:['/zero-trust-architecture'],          color:'text-violet-400' },
   { fam:'FAM-FRS',         title:'Firmware & Supply Chain Attestation',inventions:10,routes:['/firmware-supply-chain'],           color:'text-cyan-400'   },
   { fam:'FAM-RCV',         title:'Sovereign Recovery & Continuity',   inventions:10,routes:['/sovereign-recovery-continuity'],    color:'text-indigo-400' },
-  { fam:'FAM-CMO',         title:'Compliance Mesh Orchestration',     inventions:10,routes:['/compliance-mesh-orchestration'],    color:'text-violet-400' },
-  { fam:'FAM-OTN',         title:'OT Network Sovereignty',            inventions:10,routes:['/ot-network-sovereignty'],           color:'text-cyan-400'   },
+  { fam:'FAM-CMO',         title:'Compliance Mesh Orchestration',      inventions:10,routes:['/compliance-mesh-orchestration'],    color:'text-violet-400' },
+  { fam:'FAM-OTN',         title:'OT Network Sovereignty',             inventions:10,routes:['/ot-network-sovereignty'],           color:'text-cyan-400'   },
+  { fam:'FAM-BOP',         title:'Business Operations Parser',         inventions:10,routes:['/business-operations-parser'],       color:'text-emerald-400'},
+  { fam:'FAM-SPI',         title:'Schedule Pattern Intelligence',      inventions:10,routes:['/schedule-pattern-intelligence'],    color:'text-violet-400' },
 ];
 
 export default function PatentWall() {
@@ -108,7 +113,7 @@ export default function PatentWall() {
           </p>
           <div className="flex flex-wrap gap-6 justify-center">
             {[
-              { val:String(TOTAL_INVENTIONS), sub:'total inventions', label:'GP-#1 through GP-#1943' },
+              { val:String(TOTAL_INVENTIONS), sub:'total inventions', label:'GP-#1 through GP-#1963' },
               { val:'80+', sub:'patent families',  label:'interlocking coverage' },
               { val:'2026', sub:'all filed',       label:'§ 119(e) priority date' },
             ].map(s => (
