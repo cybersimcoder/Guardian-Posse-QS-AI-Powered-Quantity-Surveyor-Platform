@@ -274,6 +274,30 @@ export function useExportFpeProject() {
   return useMutation<any, any, any>({ mutationFn: async () => new Blob(['mock data'], { type: 'text/plain' }) });
 }
 
+export const getGetFpePatternIntelligenceQueryKey = (id: number) => ['fpePatternIntelligence', id];
+export function useGetFpePatternIntelligence(id: number, options?: any) {
+  return useQuery<any>({
+    queryKey: getGetFpePatternIntelligenceQueryKey(id),
+    queryFn: () => apiFetch<any>(`/fpe/projects/${id}/pattern-intelligence`),
+    ...options?.query,
+  });
+}
+
+export const getGetFpeBusinessOpsQueryKey = (id: number) => ['fpeBusinessOps', id];
+export function useGetFpeBusinessOps(id: number, options?: any) {
+  return useQuery<any>({
+    queryKey: getGetFpeBusinessOpsQueryKey(id),
+    queryFn: () => apiFetch<any>(`/fpe/projects/${id}/business-ops`),
+    ...options?.query,
+  });
+}
+
+export function useGenerateFpeWeeklyReport() {
+  return useMutation<any, Error, { id: number }>({
+    mutationFn: ({ id }) => apiFetch<any>(`/fpe/projects/${id}/weekly-report`, { method: 'POST' }),
+  });
+}
+
 function apiBase(): string {
   if (typeof window === 'undefined') return '/api';
   return `${window.location.origin}/api`;

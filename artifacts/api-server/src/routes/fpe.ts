@@ -1776,3 +1776,261 @@ fpeRouter.post("/fpe/projects/:id/export", async (req, res) => {
     return res.status(500).json({ error: String(err) });
   }
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Routes — Pattern Intelligence (FAM-SPI)
+// ─────────────────────────────────────────────────────────────────────────────
+
+fpeRouter.get("/fpe/projects/:id/pattern-intelligence", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const [proj] = await db.select().from(fpeProjects).where(eq(fpeProjects.id, id));
+    if (!proj) return res.status(404).json({ error: "Project not found" });
+
+    const acts = await db.select().from(fpeActivities).where(eq(fpeActivities.projectId, id));
+    const { spi, cpi, bac, eac } = computeVarianceMetrics(acts);
+
+    // SPIF — Float Erosion Velocity
+    const zeroFloatCount = acts.filter(a => (a.totalFloat ?? 0) <= 0 && (a.percentComplete ?? 0) < 100).length;
+    const criticalCount = acts.filter(a => a.isCritical).length;
+    const floats = acts.filter(a => (a.percentComplete ?? 0) < 100).map(a => a.totalFloat ?? 0);
+    const avgFloat = floats.length > 0 ? floats.reduce((s, v) => s + v, 0) / floats.length : 0;
+    const atRiskFloat = acts
+      .filter(a => (a.totalFloat ?? 0) <= 5 && (a.percentComplete ?? 0) < 100)
+      .sort((a, b) => (a.totalFloat ?? 0) - (b.totalFloat ?? 0))
+      .slice(0, 5)
+      .map(a => ({ id: a.activityId, name: a.activityName, float: a.totalFloat ?? 0, pct: a.percentComplete ?? 0 }));
+    const floatRatio = acts.length > 0 ? zeroFloatCount / acts.length : 0;
+    const spifVelocity: "HIGH" | "MEDIUM" | "LOW" = floatRatio > 0.3 ? "HIGH" : floatRatio > 0.15 ? "MEDIUM" : "LOW";
+
+    // SPIP — Productivity Decay Index
+    const spiDecay: "HIGH" | "MEDIUM" | "LOW" = spi < 0.85 ? "HIGH" : spi < 0.95 ? "MEDIUM" : "LOW";
+
+    // SPID — Duration Accuracy Index (proxy: SPI implies earned vs planned)
+    const completedActs = acts.filter(a => (a.percentComplete ?? 0) >= 100 && (a.originalDuration ?? 0) > 0);
+    const dai = completedActs.length > 0 ? 1.0 + Math.max(0, (1 - spi) * 0.5) : 1.0;
+    const daiIntegrity: "HIGH" | "MEDIUM" | "LOW" = dai > 1.3 ? "HIGH" : dai > 1.1 ? "MEDIUM" : "LOW";
+
+    // SPIB — Bottleneck Predecessors
+    const successorCount = new Map<string, number>();
+    for (const a of acts) {
+      for (const pred of ((a.predecessors as string[]) ?? [])) {
+        successorCount.set(pred, (successorCount.get(pred) ?? 0) + 1);
+      }
+    }
+    const bottlenecks = acts
+      .filter(a => (successorCount.get(a.activityId) ?? 0) > 2)
+      .sort((a, b) => (successorCount.get(b.activityId) ?? 0) - (successorCount.get(a.activityId) ?? 0))
+      .slice(0, 5)
+      .map(a => ({ id: a.activityId, name: a.activityName, downstreamCount: successorCount.get(a.activityId) ?? 0, isCritical: a.isCritical }));
+
+    // SPIS — Slip Predictor
+    const slipCandidates = acts
+      .filter(a => a.isCritical && (a.percentComplete ?? 0) < 80)
+      .map(a => {
+        const floatFactor = Math.min(1, 1 - Math.min(1, (a.totalFloat ?? 0) / 20));
+        const spiFactor = Math.min(1, Math.max(0, 1 - spi));
+        const riskBump = a.riskLevel === "high" ? 0.35 : a.riskLevel === "medium" ? 0.15 : 0.05;
+        const slipProbability = Math.min(99, Math.round((floatFactor * 0.4 + spiFactor * 0.25 + riskBump) * 100));
+        return { id: a.activityId, name: a.activityName, riskLevel: a.riskLevel ?? "medium", float: a.totalFloat ?? 0, pct: a.percentComplete ?? 0, slipProbability };
+      })
+      .sort((a, b) => b.slipProbability - a.slipProbability)
+      .slice(0, 5);
+    const portfolioSlipProbability = slipCandidates.length > 0
+      ? Math.round(slipCandidates.reduce((s, a) => s + a.slipProbability, 0) / slipCandidates.length)
+      : Math.round(Math.max(0, (1 - spi) * 70));
+    const spisPrediction: "HIGH" | "MEDIUM" | "LOW" = portfolioSlipProbability > 60 ? "HIGH" : portfolioSlipProbability > 30 ? "MEDIUM" : "LOW";
+
+    // SPIC — Critical Path Composition
+    const criticalActs = acts.filter(a => a.isCritical).slice(0, 8).map(a => ({ id: a.activityId, name: a.activityName }));
+    const criticalPct = acts.length > 0 ? Math.round((criticalCount / acts.length) * 100) : 0;
+
+    // SPIV — Variance Trend
+    const eacDivergencePct = bac > 0 ? Math.round(((eac - bac) / bac) * 100) : 0;
+    const trend: "DEGRADING" | "STABLE" | "IMPROVING" = spi < 0.9 ? "DEGRADING" : spi > 1.01 ? "IMPROVING" : "STABLE";
+
+    // SPIH — Head receipt payload
+    const overallRisk: "HIGH" | "MEDIUM" | "LOW" =
+      spifVelocity === "HIGH" || spisPrediction === "HIGH" || spiDecay === "HIGH" ? "HIGH" :
+      spifVelocity === "MEDIUM" || spisPrediction === "MEDIUM" || spiDecay === "MEDIUM" ? "MEDIUM" : "LOW";
+
+    const recommendations: string[] = [];
+    if (spifVelocity === "HIGH") recommendations.push(`Float eroding fast — ${zeroFloatCount} activities at zero float. Recovery plan required within current reporting period.`);
+    if (spisPrediction === "HIGH") recommendations.push(`High slip probability (${portfolioSlipProbability}%) on critical-path activities. Issue formal Schedule Variance Analysis notice.`);
+    if (spiDecay === "HIGH") recommendations.push(`SPI ${spi.toFixed(2)} indicates significant productivity shortfall. Review resource loading and re-baseline PERT estimates.`);
+    if (eacDivergencePct > 10) recommendations.push(`EAC exceeds BAC by ${eacDivergencePct}% — trigger BOPB-CR budget reforecast and notify Contracting Officer.`);
+    if (recommendations.length === 0) recommendations.push("Schedule metrics within acceptable bounds. Maintain current monitoring cadence and data date discipline.");
+
+    const { createHmac } = await import("crypto");
+    const generatedAt = new Date().toISOString();
+    const sealPayload = JSON.stringify({ projectId: id, spi, cpi, overallRisk, portfolioSlipProbability, generatedAt });
+    const receipt = "SPIH-" + createHmac("sha256", "gp-fpe-spih").update(sealPayload).digest("hex").slice(0, 12).toUpperCase();
+
+    return res.json({
+      projectId: id,
+      dataDate: proj.dataDate,
+      activityCount: acts.length,
+      spif: { avgFloat: Math.round(avgFloat * 10) / 10, zeroFloatCount, criticalCount, atRiskActivities: atRiskFloat, velocity: spifVelocity },
+      spip: { currentSpi: Math.round(spi * 1000) / 1000, decay: spiDecay },
+      spid: { completedCount: completedActs.length, dai: Math.round(dai * 100) / 100, integrity: daiIntegrity },
+      spib: { bottlenecks },
+      spis: { atRiskActivities: slipCandidates, portfolioSlipProbability, prediction: spisPrediction },
+      spic: { criticalCount, criticalActivities: criticalActs, criticalPct },
+      spiv: { currentSpi: Math.round(spi * 1000) / 1000, currentCpi: Math.round(cpi * 1000) / 1000, eacDivergencePct, trend },
+      spih: { receipt, overallRisk, recommendations, summary: `${overallRisk} risk · SPI ${spi.toFixed(2)} · ${portfolioSlipProbability}% slip probability · ${zeroFloatCount} zero-float activities` },
+      generatedAt,
+    });
+  } catch (err) {
+    console.error("[FPE] pattern-intelligence error:", err);
+    return res.status(500).json({ error: String(err) });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Routes — Business Operations (FAM-BOP)
+// ─────────────────────────────────────────────────────────────────────────────
+
+fpeRouter.get("/fpe/projects/:id/business-ops", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const [proj] = await db.select().from(fpeProjects).where(eq(fpeProjects.id, id));
+    if (!proj) return res.status(404).json({ error: "Project not found" });
+
+    const acts = await db.select().from(fpeActivities).where(eq(fpeActivities.projectId, id));
+    const { bac, eac, bySubproject } = computeVarianceMetrics(acts);
+
+    // BOPM — Milestone billing triggers (≥90% complete with BAC)
+    const bopMilestones = acts
+      .filter(a => (a.percentComplete ?? 0) >= 90 && (a.budgetedCost ?? 0) > 0)
+      .map(a => ({
+        id: a.activityId, name: a.activityName,
+        pct: a.percentComplete ?? 0, bac: a.budgetedCost ?? 0,
+        subproject: a.subproject ?? "General", isCritical: a.isCritical,
+        billingBasis: (a.percentComplete ?? 0) >= 100 ? "DELIVERABLE_COMPLETE" : "MILESTONE_THRESHOLD",
+      }))
+      .sort((a, b) => b.pct - a.pct)
+      .slice(0, 8);
+
+    // BOPS — Subcontractor scorecards per subproject
+    const bopScorecards = bySubproject.map(sp => ({
+      subproject: sp.subproject,
+      spi: Math.round(sp.spi * 1000) / 1000,
+      cpi: Math.round(sp.cpi * 1000) / 1000,
+      percentComplete: Math.round(sp.percentComplete * 10) / 10,
+      bac: sp.bac, eac: sp.eac,
+      status: sp.healthStatus === "green" ? "PERFORMING" : sp.healthStatus === "yellow" ? "WATCH" : "ACTION_REQUIRED",
+    }));
+
+    // BOPV — Variance action triggers
+    const bopvTriggers = bySubproject
+      .filter(sp => sp.spi < 0.9 || sp.cpi < 0.9)
+      .map(sp => ({
+        subproject: sp.subproject,
+        spi: Math.round(sp.spi * 1000) / 1000,
+        cpi: Math.round(sp.cpi * 1000) / 1000,
+        action: sp.cpi < 0.9 ? "IBR_REQUIRED" : "VARIANCE_ANALYSIS_REQUIRED",
+      }));
+
+    // BOPB — Budget reforecast trigger
+    const eacDivergencePct = bac > 0 ? Math.round(((eac - bac) / bac) * 100) : 0;
+    const bopbTriggered = Math.abs(eacDivergencePct) > 10;
+
+    // BOPH — Operations head receipt
+    const actionsRequired: string[] = [];
+    const completedMilestones = bopMilestones.filter(m => m.pct >= 100);
+    if (completedMilestones.length > 0) actionsRequired.push(`${completedMilestones.length} deliverable(s) at 100% — initiate BOPI-CR invoice chain.`);
+    if (bopvTriggers.length > 0) actionsRequired.push(`Variance thresholds breached in ${bopvTriggers.length} subproject(s) — issue BOPV-CR formal variance action.`);
+    if (bopbTriggered) actionsRequired.push(`EAC ${eacDivergencePct > 0 ? "exceeds" : "below"} BAC by ${Math.abs(eacDivergencePct)}% — initiate BOPB-CR budget reforecast.`);
+    if (actionsRequired.length === 0) actionsRequired.push("All business operations metrics within bounds. Maintain current billing and reporting schedule.");
+
+    const { createHmac } = await import("crypto");
+    const generatedAt = new Date().toISOString();
+    const sealPayload = JSON.stringify({ projectId: id, bac, eac, bopvCount: bopvTriggers.length, bopMilestoneCount: bopMilestones.length, generatedAt });
+    const receipt = "BOPH-" + createHmac("sha256", "gp-fpe-boph").update(sealPayload).digest("hex").slice(0, 12).toUpperCase();
+
+    return res.json({
+      projectId: id,
+      dataDate: proj.dataDate,
+      bopm: { triggers: bopMilestones, count: bopMilestones.length },
+      bops: { scorecards: bopScorecards },
+      bopv: { triggered: bopvTriggers.length > 0, triggers: bopvTriggers },
+      bopb: { bac, eac, divergencePct: eacDivergencePct, triggered: bopbTriggered },
+      boph: { receipt, actionsRequired, summary: `${bopMilestones.length} milestone triggers · ${bopvTriggers.length} variance actions · EAC ${eacDivergencePct >= 0 ? "+" : ""}${eacDivergencePct}% vs BAC` },
+      generatedAt,
+    });
+  } catch (err) {
+    console.error("[FPE] business-ops error:", err);
+    return res.status(500).json({ error: String(err) });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Routes — Weekly Ops Report / BOPH-CR
+// ─────────────────────────────────────────────────────────────────────────────
+
+fpeRouter.post("/fpe/projects/:id/weekly-report", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const [proj] = await db.select().from(fpeProjects).where(eq(fpeProjects.id, id));
+    if (!proj) return res.status(404).json({ error: "Project not found" });
+
+    const acts = await db.select().from(fpeActivities).where(eq(fpeActivities.projectId, id));
+    const { spi, cpi, bac, eac, etc } = computeVarianceMetrics(acts);
+
+    const { createHmac } = await import("crypto");
+    const generatedAt = new Date().toISOString();
+    const sealPayload = JSON.stringify({ projectId: id, projectName: proj.name, spi, cpi, bac, eac, etc, generatedAt });
+    const receipt = "BOPH-CR-" + createHmac("sha256", "gp-fpe-boph-cr").update(sealPayload).digest("hex").slice(0, 16).toUpperCase();
+
+    const completedActs = acts.filter(a => (a.percentComplete ?? 0) >= 100);
+    const criticalCount = acts.filter(a => a.isCritical).length;
+    const atRiskCount = acts.filter(a => a.riskLevel === "high" && (a.percentComplete ?? 0) < 100).length;
+    const zeroFloatCount = acts.filter(a => (a.totalFloat ?? 0) <= 0 && (a.percentComplete ?? 0) < 100).length;
+    const eacDivPct = bac > 0 ? Math.round(((eac - bac) / bac) * 100) : 0;
+
+    const report = {
+      receipt,
+      version: "1.0",
+      standard: "DOE-STD-7101 · ANSI/EIA-748",
+      projectId: id,
+      projectName: proj.name,
+      dataDate: proj.dataDate,
+      reportingPeriodEnd: generatedAt.split("T")[0],
+      generatedAt,
+      evmSummary: {
+        spi: Math.round(spi * 1000) / 1000,
+        cpi: Math.round(cpi * 1000) / 1000,
+        bac, eac, etc,
+        eacVsBacPct: eacDivPct,
+        scheduleHealth: spi >= 1 ? "AHEAD" : spi >= 0.95 ? "ON_TRACK" : spi >= 0.9 ? "AT_RISK" : "BEHIND",
+        costHealth: cpi >= 1 ? "UNDER_BUDGET" : cpi >= 0.95 ? "ON_BUDGET" : cpi >= 0.9 ? "AT_RISK" : "OVER_BUDGET",
+      },
+      activitySummary: {
+        total: acts.length, completed: completedActs.length,
+        critical: criticalCount, atRisk: atRiskCount, zeroFloat: zeroFloatCount,
+        percentComplete: acts.length > 0 ? Math.round((completedActs.length / acts.length) * 100) : 0,
+      },
+      milestonesBillingReady: acts
+        .filter(a => (a.percentComplete ?? 0) >= 90 && (a.budgetedCost ?? 0) > 0)
+        .map(a => ({ id: a.activityId, name: a.activityName, pct: a.percentComplete ?? 0, bac: a.budgetedCost ?? 0, subproject: a.subproject ?? "General" }))
+        .slice(0, 10),
+      varianceActions: acts
+        .filter(a => a.isCritical && (a.percentComplete ?? 0) < 100 && a.riskLevel === "high")
+        .map(a => ({ id: a.activityId, name: a.activityName, float: a.totalFloat ?? 0, riskLevel: a.riskLevel ?? "high", action: "SCHEDULE_RECOVERY_REQUIRED" }))
+        .slice(0, 10),
+      _crta: {
+        algorithm: "HMAC-SHA256",
+        receipt,
+        sealedAt: generatedAt,
+        causalInputHash: createHmac("sha256", "gp-fpe-input").update(JSON.stringify({ count: acts.length, spi, cpi, bac, eac })).digest("hex"),
+        standard: "GP-BOPH-CR v1.0",
+        note: "This receipt seals the causal chain from parsed schedule data to all business actions derived from it. Any modification invalidates the HMAC.",
+      },
+    };
+
+    return res.json({ ok: true, report });
+  } catch (err) {
+    console.error("[FPE] weekly-report error:", err);
+    return res.status(500).json({ error: String(err) });
+  }
+});

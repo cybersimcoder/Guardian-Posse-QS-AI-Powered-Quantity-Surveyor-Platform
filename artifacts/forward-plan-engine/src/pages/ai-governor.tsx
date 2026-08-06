@@ -7,12 +7,12 @@ import {
   Shield, Brain, AlertTriangle, CheckCircle2, XCircle,
   Cpu, Download, RefreshCw, Zap, Radio, Lock,
   Activity, ChevronRight, FileText, Clock,
-  TerminalSquare, WifiOff, Wifi, Sparkles,
+  TerminalSquare, WifiOff, Wifi, Sparkles, TrendingDown, BarChart3,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   useGetFpeProject, useGetFpeVariance, useListFpeActivities,
-  useGetFpeSimulation, useGetFpeForwardPlan,
+  useGetFpeSimulation, useGetFpeForwardPlan, useGetFpePatternIntelligence,
 } from '@/lib/api';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -150,7 +150,7 @@ function StreamingText({ text, done }: { text: string; done: boolean }) {
 }
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
-type Tab = 'brief' | 'flags' | 'pi-setup' | 'receipts';
+type Tab = 'brief' | 'flags' | 'spih' | 'pi-setup' | 'receipts';
 
 // ── Main Component ────────────────────────────────────────────────────────────
 export default function AiGovernor() {
@@ -162,6 +162,7 @@ export default function AiGovernor() {
   const { data: activitiesData } = useListFpeActivities(projectId);
   const { data: simulation } = useGetFpeSimulation(projectId);
   const { data: forwardPlan } = useGetFpeForwardPlan(projectId);
+  const { data: pi, isLoading: piLoading } = useGetFpePatternIntelligence(projectId);
 
   const [tab, setTab] = useState<Tab>('brief');
   const [running, setRunning] = useState(false);
@@ -216,6 +217,7 @@ export default function AiGovernor() {
   const TABS: { key: Tab; label: string; icon: React.ElementType }[] = [
     { key: 'brief', label: 'Governance Brief', icon: FileText },
     { key: 'flags', label: `Flags${result ? ` (${result.assessment.flags.length})` : ''}`, icon: AlertTriangle },
+    { key: 'spih', label: 'Pattern Intelligence', icon: Activity },
     { key: 'pi-setup', label: 'Pi Model Setup', icon: Cpu },
     { key: 'receipts', label: `Receipts (${receipts.length})`, icon: Lock },
   ];
@@ -347,7 +349,7 @@ export default function AiGovernor() {
         )}
 
         {/* ── Tabs ─────────────────────────────────────────────────────── */}
-        {(result || tab === 'pi-setup' || tab === 'receipts') && (
+        {(result || tab === 'pi-setup' || tab === 'receipts' || tab === 'spih') && (
           <>
             <div className="flex gap-1 border-b border-border/40">
               {TABS.map((t) => (
@@ -474,6 +476,253 @@ export default function AiGovernor() {
                         </div>
                       </div>
                     ))
+                )}
+              </div>
+            )}
+
+            {/* ── Pattern Intelligence (SPIH) tab ──────────────────────── */}
+            {tab === 'spih' && (
+              <div className="flex flex-col gap-4">
+                {piLoading && (
+                  <div className="flex items-center justify-center gap-3 rounded-xl border border-border/40 bg-card/30 py-10">
+                    <RefreshCw className="h-4 w-4 animate-spin text-primary" />
+                    <span className="font-mono text-[11px] text-muted-foreground">Computing pattern intelligence…</span>
+                  </div>
+                )}
+
+                {!piLoading && !pi && (
+                  <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border/40 py-12 text-center">
+                    <Activity className="h-8 w-8 text-muted-foreground/30" />
+                    <div className="font-mono text-sm text-muted-foreground">No activities loaded</div>
+                    <div className="text-xs text-muted-foreground">Import a schedule file to compute FAM-SPI pattern indicators.</div>
+                  </div>
+                )}
+
+                {pi && (
+                  <>
+                    {/* SPIH receipt banner */}
+                    <div className={cn(
+                      'flex items-center gap-3 rounded-lg border px-4 py-3',
+                      pi.spih?.overallRisk === 'HIGH' ? 'border-red-500/30 bg-red-500/5' :
+                      pi.spih?.overallRisk === 'MEDIUM' ? 'border-amber-500/30 bg-amber-500/5' :
+                      'border-emerald-500/30 bg-emerald-500/5',
+                    )}>
+                      <Activity className={cn('h-5 w-5 shrink-0',
+                        pi.spih?.overallRisk === 'HIGH' ? 'text-red-400' :
+                        pi.spih?.overallRisk === 'MEDIUM' ? 'text-amber-400' : 'text-emerald-400'
+                      )} />
+                      <div className="flex-1 min-w-0">
+                        <div className="font-mono text-[11px] font-bold text-foreground">{pi.spih?.summary}</div>
+                        <div className="mt-0.5 flex items-center gap-1.5">
+                          <Lock className="h-3 w-3 text-cyan-400" />
+                          <span className="font-mono text-[10px] text-cyan-400">{pi.spih?.receipt}</span>
+                        </div>
+                      </div>
+                      <span className={cn(
+                        'rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider',
+                        pi.spih?.overallRisk === 'HIGH' ? 'border-red-500/30 bg-red-500/10 text-red-400' :
+                        pi.spih?.overallRisk === 'MEDIUM' ? 'border-amber-500/30 bg-amber-500/10 text-amber-400' :
+                        'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
+                      )}>
+                        {pi.spih?.overallRisk}
+                      </span>
+                    </div>
+
+                    {/* Recommendations */}
+                    {(pi.spih?.recommendations as string[])?.length > 0 && (
+                      <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-5">
+                        <div className="mb-3 flex items-center gap-2">
+                          <Zap className="h-4 w-4 text-amber-400" />
+                          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-amber-400">Pattern-Derived Actions</span>
+                          <span className="ml-auto font-mono text-[10px] text-muted-foreground">→ FGOV-CR structured context</span>
+                        </div>
+                        <ol className="flex flex-col gap-2">
+                          {(pi.spih.recommendations as string[]).map((rec, i) => (
+                            <li key={i} className="flex items-start gap-2 text-xs text-foreground/70">
+                              <span className="font-mono text-amber-500 font-bold shrink-0">{i + 1}.</span>
+                              {rec}
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    )}
+
+                    {/* Signal grid: SPIF / SPIS / SPIP / SPIV */}
+                    <div className="grid gap-3 md:grid-cols-2">
+                      {/* SPIF */}
+                      <div className="rounded-xl border border-border/40 bg-card/40 p-5">
+                        <div className="mb-3 flex items-center gap-2">
+                          <AlertTriangle className="h-4 w-4 text-amber-400" />
+                          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">SPIF · Float Erosion Velocity</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-3 mb-3">
+                          <div><div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Zero Float</div><div className="font-mono text-xl font-black text-foreground">{pi.spif?.zeroFloatCount ?? 0}</div></div>
+                          <div><div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Avg Float</div><div className="font-mono text-xl font-black text-foreground">{pi.spif?.avgFloat ?? 0}d</div></div>
+                          <div><div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Velocity</div>
+                            <span className={cn('inline-block mt-1 rounded-full border px-2 py-0 font-mono text-[10px] font-bold uppercase',
+                              pi.spif?.velocity === 'HIGH' ? 'border-red-500/30 bg-red-500/10 text-red-400' :
+                              pi.spif?.velocity === 'MEDIUM' ? 'border-amber-500/30 bg-amber-500/10 text-amber-400' :
+                              'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                            )}>{pi.spif?.velocity}</span>
+                          </div>
+                        </div>
+                        {(pi.spif?.atRiskActivities as Array<{ id: string; name: string; float: number; pct: number }>)?.length > 0 && (
+                          <div className="flex flex-col gap-1">
+                            <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground mb-1">At-Risk Activities</div>
+                            {(pi.spif.atRiskActivities as Array<{ id: string; name: string; float: number; pct: number }>).map(a => (
+                              <div key={a.id} className="flex items-center gap-2 rounded bg-muted/20 px-2 py-1">
+                                <span className="font-mono text-[10px] text-cyan-400 shrink-0">{a.id}</span>
+                                <span className="flex-1 truncate font-mono text-[10px] text-foreground/70">{a.name}</span>
+                                <span className="font-mono text-[10px] tabular-nums text-amber-400">{a.float}d · {a.pct}%</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* SPIS */}
+                      <div className="rounded-xl border border-border/40 bg-card/40 p-5">
+                        <div className="mb-3 flex items-center gap-2">
+                          <Zap className="h-4 w-4 text-red-400" />
+                          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">SPIS · Slip Predictor</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 mb-3">
+                          <div>
+                            <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Portfolio Slip</div>
+                            <div className="font-mono text-3xl font-black text-foreground">{pi.spis?.portfolioSlipProbability ?? 0}%</div>
+                          </div>
+                          <div>
+                            <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Prediction</div>
+                            <span className={cn('inline-block mt-1 rounded-full border px-2 py-0 font-mono text-[10px] font-bold uppercase',
+                              pi.spis?.prediction === 'HIGH' ? 'border-red-500/30 bg-red-500/10 text-red-400' :
+                              pi.spis?.prediction === 'MEDIUM' ? 'border-amber-500/30 bg-amber-500/10 text-amber-400' :
+                              'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                            )}>{pi.spis?.prediction}</span>
+                          </div>
+                        </div>
+                        <div className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
+                          <div className="h-full rounded-full" style={{
+                            width: `${Math.min(100, pi.spis?.portfolioSlipProbability ?? 0)}%`,
+                            backgroundColor: (pi.spis?.portfolioSlipProbability ?? 0) > 60 ? '#EF4444' : (pi.spis?.portfolioSlipProbability ?? 0) > 30 ? '#F59E0B' : '#10B981',
+                          }} />
+                        </div>
+                        {(pi.spis?.atRiskActivities as Array<{ id: string; name: string; slipProbability: number; float: number }>)?.length > 0 && (
+                          <div className="flex flex-col gap-1">
+                            <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground mb-1">Highest Risk Activities</div>
+                            {(pi.spis.atRiskActivities as Array<{ id: string; name: string; slipProbability: number; float: number }>).map(a => (
+                              <div key={a.id} className="flex items-center gap-2 rounded bg-muted/20 px-2 py-1">
+                                <span className="font-mono text-[10px] text-cyan-400 shrink-0">{a.id}</span>
+                                <span className="flex-1 truncate font-mono text-[10px] text-foreground/70">{a.name}</span>
+                                <span className="font-mono text-[10px] tabular-nums text-red-400">{a.slipProbability}%</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* SPIP + SPID */}
+                      <div className="rounded-xl border border-border/40 bg-card/40 p-5">
+                        <div className="mb-3 flex items-center gap-2">
+                          <TrendingDown className="h-4 w-4 text-muted-foreground" />
+                          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">SPIP · Productivity · SPID · Accuracy</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Current SPI</div>
+                            <div className="font-mono text-2xl font-black text-foreground">{pi.spip?.currentSpi?.toFixed(3) ?? '—'}</div>
+                            <div className="font-mono text-[9px] text-muted-foreground mt-0.5">Productivity decay</div>
+                            <span className={cn('inline-block mt-1 rounded-full border px-2 py-0 font-mono text-[10px] font-bold uppercase',
+                              pi.spip?.decay === 'HIGH' ? 'border-red-500/30 bg-red-500/10 text-red-400' :
+                              pi.spip?.decay === 'MEDIUM' ? 'border-amber-500/30 bg-amber-500/10 text-amber-400' :
+                              'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                            )}>{pi.spip?.decay}</span>
+                          </div>
+                          <div>
+                            <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Duration Accuracy</div>
+                            <div className="font-mono text-2xl font-black text-foreground">{pi.spid?.dai?.toFixed(2) ?? '—'}×</div>
+                            <div className="font-mono text-[9px] text-muted-foreground mt-0.5">{pi.spid?.completedCount ?? 0} completed activities</div>
+                            <span className={cn('inline-block mt-1 rounded-full border px-2 py-0 font-mono text-[10px] font-bold uppercase',
+                              pi.spid?.integrity === 'HIGH' ? 'border-red-500/30 bg-red-500/10 text-red-400' :
+                              pi.spid?.integrity === 'MEDIUM' ? 'border-amber-500/30 bg-amber-500/10 text-amber-400' :
+                              'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                            )}>{pi.spid?.integrity} error</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* SPIV + SPIC */}
+                      <div className="rounded-xl border border-border/40 bg-card/40 p-5">
+                        <div className="mb-3 flex items-center gap-2">
+                          <BarChart3 className="h-4 w-4 text-sky-400" />
+                          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">SPIV · Variance Trend · SPIC · Critical Path</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4 mb-3">
+                          <div>
+                            <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Trend</div>
+                            <div className={cn('font-mono text-lg font-black',
+                              pi.spiv?.trend === 'DEGRADING' ? 'text-red-400' :
+                              pi.spiv?.trend === 'IMPROVING' ? 'text-emerald-400' : 'text-amber-400'
+                            )}>{pi.spiv?.trend}</div>
+                            <div className="font-mono text-[9px] text-muted-foreground">SPI {pi.spiv?.currentSpi?.toFixed(3)} · CPI {pi.spiv?.currentCpi?.toFixed(3)}</div>
+                            <div className="font-mono text-[9px] text-muted-foreground mt-0.5">EAC {pi.spiv?.eacDivergencePct >= 0 ? '+' : ''}{pi.spiv?.eacDivergencePct ?? 0}% vs BAC</div>
+                          </div>
+                          <div>
+                            <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Critical Path</div>
+                            <div className="font-mono text-2xl font-black text-foreground">{pi.spic?.criticalCount ?? 0}</div>
+                            <div className="font-mono text-[9px] text-muted-foreground">activities ({pi.spic?.criticalPct ?? 0}% of register)</div>
+                          </div>
+                        </div>
+                        {(pi.spic?.criticalActivities as Array<{ id: string; name: string }>)?.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {(pi.spic.criticalActivities as Array<{ id: string; name: string }>).map(a => (
+                              <span key={a.id} className="rounded bg-red-500/10 border border-red-500/20 px-1.5 py-0 font-mono text-[9px] text-red-400">{a.id}</span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* SPIB — Bottleneck Predecessors */}
+                    {(pi.spib?.bottlenecks as Array<{ id: string; name: string; downstreamCount: number; isCritical: boolean }>)?.length > 0 && (
+                      <div className="rounded-xl border border-border/40 bg-card/40 p-5">
+                        <div className="mb-3 flex items-center gap-2">
+                          <AlertTriangle className="h-4 w-4 text-amber-400" />
+                          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">SPIB · Bottleneck Predecessors</span>
+                          <span className="ml-auto font-mono text-[10px] text-muted-foreground">activities blocking most downstream work</span>
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          {(pi.spib.bottlenecks as Array<{ id: string; name: string; downstreamCount: number; isCritical: boolean }>).map(b => (
+                            <div key={b.id} className="flex items-center gap-3 rounded-lg border border-border/30 bg-muted/20 px-3 py-2">
+                              <span className="font-mono text-[10px] text-cyan-400 shrink-0">{b.id}</span>
+                              <span className="flex-1 truncate font-mono text-[11px] text-foreground">{b.name}</span>
+                              <span className="font-mono text-[10px] text-muted-foreground">{b.downstreamCount} downstream</span>
+                              {b.isCritical && <span className="rounded-full bg-red-500/10 border border-red-500/20 px-1.5 py-0 font-mono text-[9px] text-red-400">CRITICAL</span>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SPIH → FGOV-CR context note */}
+                    <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-5">
+                      <div className="mb-2 flex items-center gap-2">
+                        <Lock className="h-4 w-4 text-cyan-400" />
+                        <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-cyan-400">SPIH-CR → FGOV-CR Structured Context</span>
+                      </div>
+                      <p className="text-xs text-foreground/60 leading-relaxed">
+                        This SPIH payload is the structured context input to the AI Governer before it writes its governance narrative. 
+                        Running a Governance Scan now incorporates these leading indicators — slip probability, float erosion velocity, 
+                        duration accuracy index, and variance trend — into the FGOV-CR assessment. Without SPIH context, 
+                        the governer works from lagging EVM metrics only.
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {['SPIF-CR', 'SPIP-CR', 'SPID-CR', 'SPIB-CR', 'SPIS-CR', 'SPIC-CR', 'SPIV-CR', 'SPIH-CR'].map(r => (
+                          <span key={r} className="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-2 py-0 font-mono text-[9px] text-cyan-400">{r}</span>
+                        ))}
+                        <span className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0 font-mono text-[9px] text-primary">→ FGOV-CR</span>
+                      </div>
+                    </div>
+                  </>
                 )}
               </div>
             )}

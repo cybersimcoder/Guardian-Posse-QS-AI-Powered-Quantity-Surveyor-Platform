@@ -1,5 +1,5 @@
 import { Link, useParams } from 'wouter';
-import { useGetFpeProject } from '@/lib/api';
+import { useGetFpeProject, useGetFpeBusinessOps } from '@/lib/api';
 import { PageHeader } from '@/components/fpe/shell';
 import { MetricTile, SectionLabel } from '@/components/fpe/metric-tile';
 import { CardGridSkeleton, FpeErrorState } from '@/components/fpe/states';
@@ -7,23 +7,99 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   ListChecks, TrendingUp, Network, Dices, CalendarClock, FileOutput,
-  FolderKanban, ArrowRight, ChevronRight,
+  FolderKanban, ChevronRight, AlertTriangle, CheckCircle2, Zap, BarChart3,
 } from 'lucide-react';
 import { formatDate, formatCurrency, projectStatusLabel } from '@/lib/fpe-format';
 
 const SECTION_LINKS = [
   { key: 'activities', label: 'Activity Register', desc: 'Browse, filter, and edit PERT three-point estimates.', icon: ListChecks, suffix: '/activities', accent: '191 75% 48%' },
-  { key: 'variance', label: 'Variance Analysis', desc: 'SV/CV/SPI/CPI by subproject — EVM heat-map.', icon: TrendingUp, suffix: '/variance', accent: '265 55% 66%' },
+  { key: 'variance', label: 'Variance Analysis', desc: 'SV/CV/SPI/CPI by subproject — EVM heat-map + pattern intelligence.', icon: TrendingUp, suffix: '/variance', accent: '265 55% 66%' },
   { key: 'interrelations', label: 'Interrelation Graph', desc: 'Predecessor/successor network and critical-path topology.', icon: Network, suffix: '/interrelations', accent: '38 95% 56%' },
   { key: 'simulation', label: 'Monte Carlo Simulation', desc: 'PERT Beta 10 k-run P10/P50/P80/P90 probabilistic finish.', icon: Dices, suffix: '/simulation', accent: '24 90% 58%' },
+  { key: 'ai-governer', label: 'AI Governer', desc: 'DOE-STD-7101 · ANSI/EIA-748 governance scan with SPIH context.', icon: BarChart3, suffix: '/ai-governer', accent: '191 75% 48%' },
   { key: 'forward-plan', label: 'Forward Plan', desc: 'Milestone fan chart and recommended contract date.', icon: CalendarClock, suffix: '/forward-plan', accent: '150 52% 45%' },
-  { key: 'export', label: 'Export Center', desc: 'P6 XER/XML, Cobra CSV/XML, Excel — one-click download.', icon: FileOutput, suffix: '/export', accent: '220 60% 62%' },
+  { key: 'export', label: 'Export Center', desc: 'P6 XER/XML, Cobra CSV/XML, Excel, BOPH-CR weekly report.', icon: FileOutput, suffix: '/export', accent: '220 60% 62%' },
 ];
+
+function BopSignalRow({ bop }: { bop: any }) {
+  const milestoneCount: number = bop?.bopm?.count ?? 0;
+  const varianceTriggered: boolean = bop?.bopv?.triggered ?? false;
+  const budgetTriggered: boolean = bop?.bopb?.triggered ?? false;
+  const receipt: string = bop?.boph?.receipt ?? '';
+  const eacDivPct: number = bop?.bopb?.divergencePct ?? 0;
+
+  return (
+    <div className="rounded-lg border border-card-border bg-card p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <SectionLabel>Business Operations Signals — BOPH</SectionLabel>
+        {receipt && (
+          <span className="font-mono text-[10px] text-cyan-400 border border-cyan-500/20 bg-cyan-500/10 rounded px-2 py-0.5">
+            {receipt}
+          </span>
+        )}
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {/* BOPM */}
+        <div className="flex flex-col gap-1 rounded-md border border-border/40 bg-muted/20 px-3 py-2.5">
+          <div className="flex items-center gap-1.5">
+            <CheckCircle2 className={`h-3.5 w-3.5 ${milestoneCount > 0 ? 'text-emerald-400' : 'text-muted-foreground'}`} />
+            <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">BOPM</span>
+          </div>
+          <div className="font-mono text-xl font-black text-foreground">{milestoneCount}</div>
+          <div className="font-mono text-[10px] text-muted-foreground">billing triggers</div>
+          {milestoneCount > 0 && (
+            <span className="mt-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0 font-mono text-[9px] text-emerald-400 self-start">INVOICE READY</span>
+          )}
+        </div>
+
+        {/* BOPV */}
+        <div className={`flex flex-col gap-1 rounded-md border px-3 py-2.5 ${varianceTriggered ? 'border-amber-500/30 bg-amber-500/5' : 'border-border/40 bg-muted/20'}`}>
+          <div className="flex items-center gap-1.5">
+            <AlertTriangle className={`h-3.5 w-3.5 ${varianceTriggered ? 'text-amber-400' : 'text-muted-foreground'}`} />
+            <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">BOPV</span>
+          </div>
+          <div className="font-mono text-xl font-black text-foreground">{bop?.bopv?.triggers?.length ?? 0}</div>
+          <div className="font-mono text-[10px] text-muted-foreground">variance actions</div>
+          {varianceTriggered && (
+            <span className="mt-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 px-1.5 py-0 font-mono text-[9px] text-amber-400 self-start">ACTION REQUIRED</span>
+          )}
+        </div>
+
+        {/* BOPB */}
+        <div className={`flex flex-col gap-1 rounded-md border px-3 py-2.5 ${budgetTriggered ? 'border-red-500/30 bg-red-500/5' : 'border-border/40 bg-muted/20'}`}>
+          <div className="flex items-center gap-1.5">
+            <BarChart3 className={`h-3.5 w-3.5 ${budgetTriggered ? 'text-red-400' : 'text-muted-foreground'}`} />
+            <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">BOPB</span>
+          </div>
+          <div className="font-mono text-xl font-black text-foreground">
+            {eacDivPct >= 0 ? '+' : ''}{eacDivPct}%
+          </div>
+          <div className="font-mono text-[10px] text-muted-foreground">EAC vs BAC</div>
+          {budgetTriggered && (
+            <span className="mt-0.5 rounded-full bg-red-500/10 border border-red-500/20 px-1.5 py-0 font-mono text-[9px] text-red-400 self-start">REFORECAST</span>
+          )}
+        </div>
+
+        {/* BOPH summary */}
+        <div className="flex flex-col gap-1 rounded-md border border-border/40 bg-muted/20 px-3 py-2.5">
+          <div className="flex items-center gap-1.5">
+            <Zap className="h-3.5 w-3.5 text-primary" />
+            <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">BOPH</span>
+          </div>
+          <div className="font-mono text-[10px] text-foreground leading-relaxed mt-1">
+            {bop?.boph?.actionsRequired?.[0] ?? 'Computing…'}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ProjectOverview() {
   const { id } = useParams<{ id: string }>();
   const projectId = Number(id);
   const { data, isLoading, isError, refetch } = useGetFpeProject(projectId);
+  const { data: bop } = useGetFpeBusinessOps(projectId);
 
   return (
     <div className="flex-1 overflow-y-auto pb-16">
@@ -86,6 +162,9 @@ export default function ProjectOverview() {
                 testId="tile-simulation-status"
               />
             </div>
+
+            {/* Business Operations Signals */}
+            {bop && <BopSignalRow bop={bop} />}
 
             <div>
               <SectionLabel className="mb-3">Controls Modules</SectionLabel>

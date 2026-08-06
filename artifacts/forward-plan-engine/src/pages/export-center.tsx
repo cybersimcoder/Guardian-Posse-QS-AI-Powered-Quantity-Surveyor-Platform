@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'wouter';
-import { useExportFpeProject, useGetFpeProject, useGetFpeSimulation } from '@/lib/api';
+import { useExportFpeProject, useGetFpeProject, useGetFpeSimulation, useGenerateFpeWeeklyReport } from '@/lib/api';
 import { PageHeader } from '@/components/fpe/shell';
 import { SectionLabel } from '@/components/fpe/metric-tile';
 import { useToast } from '@/hooks/use-toast';
@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import {
   FileOutput, Download, Loader2, CheckCircle2, FileText, FileSpreadsheet,
+  BarChart3, Lock, Zap,
 } from 'lucide-react';
 import { formatDate, EXPORT_FORMAT_LABELS } from '@/lib/fpe-format';
 
@@ -34,13 +35,14 @@ export default function ExportCenter() {
   const { data: project } = useGetFpeProject(projectId);
   const { data: sim } = useGetFpeSimulation(projectId);
   const exportProject = useExportFpeProject();
+  const generateReport = useGenerateFpeWeeklyReport();
   const { toast } = useToast();
 
   const [confidenceLevel, setConfidenceLevel] = useState('p80');
   const [lastExported, setLastExported] = useState<string | null>(null);
+  const [reportGenerated, setReportGenerated] = useState(false);
 
   async function handleExport(format: string, ext: string) {
-    // The export hook returns binary data — we download it via a blob URL
     exportProject.mutate(
       { id: projectId, data: { format, confidenceLevel } },
       {
@@ -55,6 +57,30 @@ export default function ExportCenter() {
           toast({ title: 'Export ready', description: `${EXPORT_FORMAT_LABELS[format] ?? format} downloaded.` });
         },
         onError: () => toast({ title: 'Export failed', variant: 'destructive' }),
+      },
+    );
+  }
+
+  async function handleWeeklyReport() {
+    generateReport.mutate(
+      { id: projectId },
+      {
+        onSuccess: (data) => {
+          const json = JSON.stringify(data.report, null, 2);
+          const blob = new Blob([json], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${project?.name?.replace(/\s+/g, '_') ?? 'project'}_BOPH-CR_${new Date().toISOString().split('T')[0]}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          setReportGenerated(true);
+          toast({
+            title: 'BOPH-CR report generated',
+            description: `Receipt: ${data.report.receipt}`,
+          });
+        },
+        onError: () => toast({ title: 'Report generation failed', variant: 'destructive' }),
       },
     );
   }
@@ -98,7 +124,7 @@ export default function ExportCenter() {
 
         {/* Format cards */}
         <div>
-          <SectionLabel className="mb-3">Export Formats</SectionLabel>
+          <SectionLabel className="mb-3">Schedule & Cost Exports</SectionLabel>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {EXPORT_FORMATS.map((fmt) => {
               const Icon = fmt.icon;
@@ -139,6 +165,69 @@ export default function ExportCenter() {
                 </div>
               );
             })}
+          </div>
+        </div>
+
+        {/* Operations Reports */}
+        <div>
+          <SectionLabel className="mb-3">Operations Reports</SectionLabel>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {/* BOPH-CR Weekly Ops Report */}
+            <div
+              className="flex flex-col gap-3 rounded-lg border border-cyan-500/20 bg-card p-4"
+              data-testid="card-export-boph-cr"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-cyan-500/25 bg-cyan-500/10">
+                    <BarChart3 className="h-4 w-4 text-cyan-400" />
+                  </div>
+                  <div>
+                    <div className="font-semibold text-foreground">Weekly Ops Report</div>
+                    <div className="font-mono text-[10px] text-muted-foreground">.json · BOPH-CR</div>
+                  </div>
+                </div>
+                {reportGenerated && !generateReport.isPending && (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                )}
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <p className="text-xs text-muted-foreground">
+                  Sealed weekly summary sealed from schedule data — EVM metrics, milestone billing triggers,
+                  variance actions, and a CRTA-anchored HMAC receipt.
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {['DOE-STD-7101', 'ANSI/EIA-748', 'BOPH-CR v1.0'].map(tag => (
+                    <span key={tag} className="rounded-full border border-cyan-500/20 bg-cyan-500/8 px-2 py-0 font-mono text-[9px] text-cyan-400">{tag}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-md border border-border/30 bg-muted/20 px-3 py-2">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <Lock className="h-3 w-3 text-cyan-400" />
+                  <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-cyan-400">What gets sealed</span>
+                </div>
+                <div className="font-mono text-[9px] text-muted-foreground leading-relaxed">
+                  Activity count · SPI · CPI · BAC · EAC · billing-ready milestones · variance actions · causal input hash
+                </div>
+              </div>
+
+              <Button
+                onClick={handleWeeklyReport}
+                disabled={generateReport.isPending}
+                className="mt-auto w-full gap-2"
+                variant={reportGenerated && !generateReport.isPending ? 'secondary' : 'default'}
+                data-testid="button-export-boph-cr"
+              >
+                {generateReport.isPending ? (
+                  <><Loader2 className="h-4 w-4 animate-spin" /> Sealing report…</>
+                ) : (
+                  <><Zap className="h-4 w-4" /> Generate BOPH-CR</>
+                )}
+              </Button>
+            </div>
           </div>
         </div>
       </div>
