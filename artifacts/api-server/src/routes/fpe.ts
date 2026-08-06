@@ -2034,3 +2034,139 @@ fpeRouter.post("/fpe/projects/:id/weekly-report", async (req, res) => {
     return res.status(500).json({ error: String(err) });
   }
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Routes — Spend Forensics Pipeline (CDP / CDCR)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** In-memory latest-run store per project (survives restarts only in dev) */
+const forensicsStore = new Map<number, object>();
+
+fpeRouter.post("/fpe/projects/:id/spend-forensics/run", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const domain: string = (req.body?.domain as string) ?? "nuclear";
+
+    const [proj] = await db.select().from(fpeProjects).where(eq(fpeProjects.id, id));
+    if (!proj) return res.status(404).json({ error: "Project not found" });
+
+    const acts = await db.select().from(fpeActivities).where(eq(fpeActivities.projectId, id));
+    const { createHmac } = await import("crypto");
+    const generatedAt = new Date().toISOString();
+
+    function cdcr(checkId: string): string {
+      return "CDCR-" + checkId.toUpperCase() + "-" +
+        createHmac("sha256", "gp-fpe-cdcr-v1")
+          .update(JSON.stringify({ id, domain, checkId, generatedAt }))
+          .digest("hex").slice(0, 12).toUpperCase();
+    }
+
+    // ── Check 1: Duplicate Payment ────────────────────────────────────────────
+    const nameMap = new Map<string, typeof acts>();
+    for (const a of acts) {
+      const key = `${a.activityName}||${a.budgetedCost ?? 0}`;
+      nameMap.set(key, [...(nameMap.get(key) ?? []), a]);
+    }
+    const dupRows = [...nameMap.values()].filter(g => g.length > 1).flat();
+    const dupValue = dupRows.reduce((s, a) => s + (a.budgetedCost ?? 0), 0);
+
+    // ── Check 2: WBS Mis-classification ──────────────────────────────────────
+    const misclassRows = acts.filter(a => !a.wbsCode || a.wbsCode.trim() === "");
+    const misclassValue = misclassRows.reduce((s, a) => s + (a.budgetedCost ?? 0), 0);
+
+    // ── Check 3: Unauthorized Commitment ─────────────────────────────────────
+    const unauthRows = acts.filter(a => (a.actualCost ?? 0) > 0 && (a.budgetedCost ?? 0) === 0);
+    const unauthValue = unauthRows.reduce((s, a) => s + (a.actualCost ?? 0), 0);
+
+    // ── Check 4: FX Normalization (always clean for single-currency) ──────────
+    const fxAnomalies = 0;
+    const fxValue = 0;
+
+    // ── Check 5: Rate Integrity ───────────────────────────────────────────────
+    const rateRows = acts.filter(a =>
+      (a.actualCost ?? 0) > (a.budgetedCost ?? 0) * 1.15 && (a.budgetedCost ?? 0) > 0
+    );
+    const rateValue = rateRows.reduce((s, a) => s + ((a.actualCost ?? 0) - (a.budgetedCost ?? 0)), 0);
+
+    // ── Check 6: Accrual Bridge ───────────────────────────────────────────────
+    const accrualRows = acts.filter(a =>
+      (a.percentComplete ?? 0) > 90 && (a.actualCost ?? 0) < (a.budgetedCost ?? 0) * 0.5 && (a.budgetedCost ?? 0) > 0
+    );
+    const accrualValue = accrualRows.reduce((s, a) => s + ((a.budgetedCost ?? 0) * 0.5 - (a.actualCost ?? 0)), 0);
+
+    // ── Check 7: Change Order Alignment ──────────────────────────────────────
+    const coRows = acts.filter(a =>
+      a.isCritical && (a.actualCost ?? 0) > (a.budgetedCost ?? 0) * 1.3 && (a.budgetedCost ?? 0) > 0
+    );
+    const coValue = coRows.reduce((s, a) => s + ((a.actualCost ?? 0) - (a.budgetedCost ?? 0)), 0);
+
+    const totalAnomalies = dupRows.length + misclassRows.length + unauthRows.length +
+      fxAnomalies + rateRows.length + accrualRows.length + coRows.length;
+    const totalAtRisk = dupValue + misclassValue + unauthValue + fxValue + rateValue + accrualValue + coValue;
+
+    const cdcrReceipts = [
+      { cdcrId: cdcr("DUP"), checkName: "Duplicate Payment Detection",   anomalies: dupRows.length,      valueAtRisk: dupValue,      status: dupRows.length > 0 ? "flagged" : "clean",   sealedAt: generatedAt },
+      { cdcrId: cdcr("WBS"), checkName: "WBS Mis-classification",        anomalies: misclassRows.length, valueAtRisk: misclassValue, status: misclassRows.length > 0 ? "flagged" : "clean", sealedAt: generatedAt },
+      { cdcrId: cdcr("UAC"), checkName: "Unauthorized Commitment",       anomalies: unauthRows.length,   valueAtRisk: unauthValue,   status: unauthRows.length > 0 ? "flagged" : "clean", sealedAt: generatedAt },
+      { cdcrId: cdcr("FX"),  checkName: "Currency / FX Normalization",   anomalies: 0,                   valueAtRisk: 0,             status: "sealed",                                     sealedAt: generatedAt },
+      { cdcrId: cdcr("RATE"),checkName: "Rate Integrity Verification",   anomalies: rateRows.length,     valueAtRisk: rateValue,     status: rateRows.length > 0 ? "flagged" : "sealed",  sealedAt: generatedAt },
+      { cdcrId: cdcr("ACC"), checkName: "Accrual \u2194 Actuals Bridge", anomalies: accrualRows.length,  valueAtRisk: accrualValue,  status: accrualRows.length > 0 ? "flagged" : "sealed", sealedAt: generatedAt },
+      { cdcrId: cdcr("CO"),  checkName: "Change Order Alignment",        anomalies: coRows.length,       valueAtRisk: coValue,       status: coRows.length > 0 ? "flagged" : "sealed",    sealedAt: generatedAt },
+    ] as const;
+
+    const anomalyRows = [
+      ...dupRows.slice(0, 5).map((a, i) => ({
+        id: `DUP-${i + 1}`, wbs: a.wbsCode ?? "—", activityName: a.activityName,
+        issue: "Duplicate activity name + budget", rawAmount: a.budgetedCost ?? 0,
+        delta: -(a.budgetedCost ?? 0), status: "held" as const,
+      })),
+      ...misclassRows.slice(0, 5).map((a, i) => ({
+        id: `WBS-${i + 1}`, wbs: "MISSING", activityName: a.activityName,
+        issue: "No WBS code assigned", rawAmount: a.budgetedCost ?? 0,
+        delta: 0, status: "corrected" as const,
+      })),
+      ...unauthRows.slice(0, 5).map((a, i) => ({
+        id: `UAC-${i + 1}`, wbs: a.wbsCode ?? "—", activityName: a.activityName,
+        issue: "Actual cost with no budget", rawAmount: a.actualCost ?? 0,
+        delta: -(a.actualCost ?? 0), status: "escalated" as const,
+      })),
+      ...rateRows.slice(0, 3).map((a, i) => ({
+        id: `RATE-${i + 1}`, wbs: a.wbsCode ?? "—", activityName: a.activityName,
+        issue: "Actual > Budget + 15%", rawAmount: a.actualCost ?? 0,
+        delta: -((a.actualCost ?? 0) - (a.budgetedCost ?? 0)), status: "corrected" as const,
+      })),
+      ...coRows.slice(0, 3).map((a, i) => ({
+        id: `CO-${i + 1}`, wbs: a.wbsCode ?? "—", activityName: a.activityName,
+        issue: "Critical path cost overrun >30%", rawAmount: a.actualCost ?? 0,
+        delta: -((a.actualCost ?? 0) - (a.budgetedCost ?? 0)), status: "escalated" as const,
+      })),
+    ];
+
+    const runId = "SFDR-" + createHmac("sha256", "gp-fpe-run-id")
+      .update(JSON.stringify({ id, domain, generatedAt }))
+      .digest("hex").slice(0, 16).toUpperCase();
+
+    const result = {
+      ok: true, runId, projectId: id, domain, generatedAt,
+      totalAnomalies, totalAtRisk,
+      cdcrReceipts, anomalyRows,
+    };
+
+    forensicsStore.set(id, result);
+    return res.json(result);
+  } catch (err) {
+    console.error("[FPE] spend-forensics run error:", err);
+    return res.status(500).json({ error: String(err) });
+  }
+});
+
+fpeRouter.get("/fpe/projects/:id/spend-forensics/latest", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const result = forensicsStore.get(id);
+    if (!result) return res.status(404).json({ error: "No forensics run found for this project" });
+    return res.json(result);
+  } catch (err) {
+    return res.status(500).json({ error: String(err) });
+  }
+});

@@ -251,6 +251,37 @@ function PatentTag({ gp: gpNum }: { gp: string }) {
   );
 }
 
+/* ─── Live Fleet Badge ───────────────────────────────────────────────────── */
+function LiveFleetBadge({ node }: { node: PiFleetNode | undefined }) {
+  if (!node) return null;
+  const hbAge = node.lastHeartbeatTs
+    ? heartbeatAge(Date.parse(node.lastHeartbeatTs))
+    : null;
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider',
+        node.online
+          ? 'bg-[hsl(150_52%_45%/0.15)] text-[hsl(150_52%_55%)]'
+          : 'bg-red-500/10 text-red-400',
+      )}
+      title={`Node: ${node.name} · tier: ${node.tier}${hbAge ? ` · heartbeat ${hbAge}` : ''}`}
+    >
+      <span
+        className={cn(
+          'h-1.5 w-1.5 rounded-full',
+          node.online ? 'animate-pulse bg-[hsl(150_52%_45%)]' : 'bg-red-400',
+        )}
+      />
+      {node.online ? `Online · ${hbAge ?? '—'}` : 'Offline'}
+    </span>
+  );
+}
+
+function findFleetNode(nodes: PiFleetNode[], tierFragment: string): PiFleetNode | undefined {
+  return nodes.find(n => n.tier?.toLowerCase().includes(tierFragment.toLowerCase()));
+}
+
 function StatusDot({ status }: { status: 'available' | 'preview' | 'coming-soon' }) {
   return (
     <span
@@ -324,6 +355,8 @@ function heartbeatAge(lastSeenMs: number): string {
   return `${Math.floor(ageM / 60)}h ago`;
 }
 export default function Upgrades() {
+  const { data: fleetData } = useGetPiNodeFleet();
+  const fleetNodes = fleetData?.nodes ?? [];
   return (
     <div className="flex-1 overflow-y-auto pb-16">
       <PageHeader
@@ -538,7 +571,10 @@ export default function Upgrades() {
                     <div className="font-bold text-sm text-foreground">GP-HUB-Pi Pro</div>
                   </div>
                 </div>
-                <StatusDot status="preview" />
+                <div className="flex flex-col items-end gap-1">
+                  <StatusDot status="preview" />
+                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'hub-pi')} />
+                </div>
               </div>
 
               <p className="text-xs text-muted-foreground leading-relaxed">
@@ -588,7 +624,10 @@ export default function Upgrades() {
                     <div className="font-bold text-sm text-foreground">MINT-Pi Industrial</div>
                   </div>
                 </div>
-                <StatusDot status="available" />
+                <div className="flex flex-col items-end gap-1">
+                  <StatusDot status="available" />
+                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'mint-pi')} />
+                </div>
               </div>
 
               <p className="text-xs text-muted-foreground leading-relaxed">
@@ -637,7 +676,10 @@ export default function Upgrades() {
                     <div className="font-bold text-sm text-foreground">PenTest-Pi Elite</div>
                   </div>
                 </div>
-                <StatusDot status="preview" />
+                <div className="flex flex-col items-end gap-1">
+                  <StatusDot status="preview" />
+                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'pentest-pi')} />
+                </div>
               </div>
 
               <p className="text-xs text-muted-foreground leading-relaxed">
@@ -686,7 +728,10 @@ export default function Upgrades() {
                     <div className="font-bold text-sm text-foreground">PCM-SIGNAL-Pi</div>
                   </div>
                 </div>
-                <StatusDot status="coming-soon" />
+                <div className="flex flex-col items-end gap-1">
+                  <StatusDot status="coming-soon" />
+                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'pcmsignal-pi')} />
+                </div>
               </div>
 
               <p className="text-xs text-muted-foreground leading-relaxed">
@@ -735,7 +780,10 @@ export default function Upgrades() {
                     <div className="font-bold text-sm text-foreground">PostQuantum-Pi</div>
                   </div>
                 </div>
-                <StatusDot status="coming-soon" />
+                <div className="flex flex-col items-end gap-1">
+                  <StatusDot status="coming-soon" />
+                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'postquantum-pi')} />
+                </div>
               </div>
 
               <p className="text-xs text-muted-foreground leading-relaxed">
@@ -785,7 +833,10 @@ export default function Upgrades() {
                     <div className="font-bold text-sm text-foreground">CMMC-Pi</div>
                   </div>
                 </div>
-                <StatusDot status="preview" />
+                <div className="flex flex-col items-end gap-1">
+                  <StatusDot status="preview" />
+                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'cmmc-pi')} />
+                </div>
               </div>
 
               <p className="text-xs text-muted-foreground leading-relaxed">

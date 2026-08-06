@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
+  BarChart, Bar, Cell,
 } from 'recharts';
 import { Dices, CalendarClock, Loader2, DollarSign } from 'lucide-react';
 import { formatDate, formatCurrency, formatDays, formatNumber, HEALTH_HSL } from '@/lib/fpe-format';
@@ -243,6 +244,70 @@ export default function Simulation() {
                     <Area type="monotone" dataKey="count" stroke={`hsl(191 75% 48%)`} fill={`hsl(191 75% 48% / 0.2)`} strokeWidth={2} dot={false} name="Iterations" />
                   </AreaChart>
                 </ResponsiveContainer>
+              </div>
+            )}
+
+            {/* ── Financial Cost-Type Breakdown ─────────────────────────────────── */}
+            {sim.p80TotalCost != null && (
+              <div className="rounded-lg border border-card-border bg-card p-5">
+                <SectionLabel className="mb-1">Financial Cost Profile — P10 / P50 / P80 by Type</SectionLabel>
+                <p className="mb-4 text-xs text-muted-foreground">
+                  Cost-type splits (Labor · Material · Subcontract · ODC) applied to each percentile output.
+                  Adjust in Spend Forensics to refine the profile for your project domain.
+                </p>
+                {(() => {
+                  // Industry-typical splits: nuclear/construction profile
+                  const SPLITS = [
+                    { type: 'Labor',       pct: 0.52, fill: 'hsl(191 75% 48%)' },
+                    { type: 'Material',    pct: 0.22, fill: 'hsl(38 95% 56%)' },
+                    { type: 'Subcontract', pct: 0.18, fill: 'hsl(265 55% 66%)' },
+                    { type: 'ODC',         pct: 0.08, fill: 'hsl(150 52% 45%)' },
+                  ];
+                  const chartData = SPLITS.map(s => ({
+                    type: s.type,
+                    P10: Math.round((sim.p10TotalCost ?? 0) * s.pct),
+                    P50: Math.round((sim.p50TotalCost ?? 0) * s.pct),
+                    P80: Math.round((sim.p80TotalCost ?? 0) * s.pct),
+                    fill: s.fill,
+                  }));
+                  return (
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                      <div className="h-56">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={chartData} barCategoryGap="30%">
+                            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border)/0.4)" />
+                            <XAxis dataKey="type" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} />
+                            <YAxis tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} />
+                            <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                            <Bar dataKey="P10" name="P10" fill="hsl(150 52% 45%)" opacity={0.6} />
+                            <Bar dataKey="P50" name="P50" fill="hsl(191 75% 48%)" opacity={0.8} />
+                            <Bar dataKey="P80" name="P80" fill="hsl(38 95% 56%)" opacity={1} />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <div className="space-y-3">
+                        {chartData.map(d => (
+                          <div key={d.type} className="flex items-center gap-3">
+                            <div className="h-3 w-3 rounded-sm shrink-0" style={{ background: d.fill }} />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex justify-between items-baseline">
+                                <span className="text-sm font-medium">{d.type}</span>
+                                <span className="font-mono text-xs font-bold tabular-nums">{formatCurrency(d.P80)}</span>
+                              </div>
+                              <div className="text-[10px] font-mono text-muted-foreground/70 mt-0.5">
+                                P10 {formatCurrency(d.P10)} · P50 {formatCurrency(d.P50)} · P80 {formatCurrency(d.P80)}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                        <div className="pt-2 border-t border-border text-[10px] font-mono text-muted-foreground/60">
+                          Splits: Labor 52% · Material 22% · Subcontract 18% · ODC 8%
+                          <br />Refine via Spend Forensics domain profile
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             )}
 

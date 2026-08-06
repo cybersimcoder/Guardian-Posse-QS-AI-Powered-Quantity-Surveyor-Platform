@@ -97,6 +97,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Nuclear & Energy',
           items: [
+            { label: 'Nuclear Ops Hub',            href: '/nuclear-ops',              desc: 'Command center — live telemetry, ALARA dose log, RTOS security posture, and NRC regulatory coverage in one view' },
             { label: 'Nuclear D&D',                href: '/lifecycle-evidence-spine', desc: 'Decommissioning backbone — every phase chained from field survey to NRC submission, MARSSIM-compliant' },
             { label: 'Nuclear Telemetry',          href: '/nuclear-telemetry',        desc: 'Five nuclear tools feeding VeriGate simultaneously — ALARA, dose, and process chain in one view' },
             { label: 'Nuclear AI Governance',      href: '/nuclear-ai-governance',    desc: 'AI-governed nuclear workflows — every model decision sealed and receipted at RTOS speed' },
@@ -108,6 +109,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Maritime & Naval',
           items: [
+            { label: 'Maritime Ops Hub',       href: '/maritime-ops',             desc: 'Command center — AIS integrity checks, vessel mesh status, ROV ops log, and IMO compliance in one view' },
             { label: 'Maritime Chain',         href: '/maritime-chain',           desc: 'MARPOL oil discharge governance and AIS track integrity — overboard events sealed and trackable' },
             { label: 'AIS Track Integrity',    href: '/ais-track-integrity',      desc: 'AIS vessel track tamper-evidence — every position report sealed and gap-detected in real time' },
             { label: 'Maritime Mesh Relay',    href: '/maritime-mesh-relay',      desc: 'Mesh relay governance for maritime comms — every relay hop receipted, no custody gap at sea' },
@@ -139,6 +141,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Defense, ISR & UAS',
           items: [
+            { label: 'Drone Ops Hub',            href: '/drone-ops',                desc: 'Command center — BVLOS authorization form, flight log, swarm status, EW posture, and FAA compliance in one view' },
             { label: 'Drone & UAS',              href: '/drone-swarm',              desc: 'Proves where every drone was and what it sensed — chain of custody for every UAS action' },
             { label: 'Electronic Warfare Chain', href: '/electronic-warfare-chain', desc: 'EW kill-chain receipts — every action sealed at execution, auditable from effect back to authorization' },
             { label: 'BVLOS Chain',              href: '/bvlos-chain',              desc: 'Beyond-visual-line-of-sight UAS governance — every flight leg authorized and receipted' },
@@ -198,6 +201,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: '① Platform — Start Here',
           items: [
+            { label: 'AI Governor Hub',           href: '/ai-governor',              desc: 'Command center — risk register, AI watchdog feed, policy library, governance spine, and compliance posture in one view' },
             { label: 'AI Governer Hub',           href: '/ai-governer',              desc: 'The complete AI governance platform overview — ecosystem coverage, receipt chain, and live SpiderClaw scores' },
             { label: 'AI Governer Deployment',    href: '/ai-governer-deployment',    desc: 'FAM-GDV (GP-#754–#758) — AGSV-CR sovereignty receipt, AGHM-CR health monitoring, AGFC-CR federation, AGRB-CR rollback authority, AGSC-CR succession binding. End-to-end governer lifecycle governance.' },
             { label: 'RTOS Quadradisic Governer',  href: '/aigoverner-rtos',          desc: 'Four-pillar RTOS governance — Task Sovereignty · ISR Integrity · Memory Sovereignty · Temporal Proof' },
@@ -244,6 +248,7 @@ const NAV_MENUS: NavMenu[] = [
           items: [
             { label: 'SpiderClaw™',               href: '/spiderclaw',               desc: 'Local deployment agent — crawls the site, laces governance threads, anchors every RTOS node, seals the web' },
             { label: 'On-Prem + Offline Models',  href: '/on-prem-deploy',           desc: 'SpiderClaw + SpiderClaw fully air-gapped on Linux/macOS/Windows — offline AI models, same receipt chain, no cloud dependency' },
+            { label: 'Compliance Console',         href: '/compliance',               desc: 'Unified compliance entry point — 8-framework posture, live OTComply scores, risk register, and quick-access to every compliance sub-system' },
             { label: 'AutoReport & POAM Engine',  href: '/spiderclaw-autoreport',    desc: 'Calculators → receipts → reports → POAM — the full governance automation pipeline with live NIST CA-5 POAM generator' },
             { label: 'Field Topology',            href: '/nucleus-field-topology',    desc: 'Live VPS field deployment — encoder (OtCOMPLY) → decoder (gpcybersecurity.com) → Nucleus, CRTA chain receipts' },
             { label: 'AI Governer Cyber Stack',    href: '/ai-governer-cyber',        desc: 'SpiderClaw VPS³ enforcement · SIEM · compliance posture agent — all four layers live and receipted' },
@@ -350,6 +355,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'VeriGate Core',
           items: [
+            { label: 'Chain Evidence Explorer', href: '/chain-evidence',           desc: 'Browse every CRTA receipt by domain — domain filter chips, verdict breakdown, and per-check drill-down in one view' },
             { label: 'First Use Case',          href: '/verigate-first-use-case', desc: 'The original walkthrough — from raw sensor data to a tamper-evident signed receipt, step by step' },
             { label: 'Receipt Ledger',          href: '/receipts',                desc: 'The live ledger of all governance receipts — every sealed event on a single auditable record' },
             { label: 'Governed Evidence Chain', href: '/governed-evidence-chain', desc: 'FAM-GE (GP-#689–#693) — VeriGate × Nucleus × GP-RTOS × AI Governer unified. VGSC closes the pre-capture window, AECC AI-governs verification rigor, VRTG proves WHEN verification ran, ACAS auto-generates legal briefs on attacks, NGEV requires 4-of-4 governance layers. FRE 901/902 self-authenticating.' },

@@ -302,6 +302,12 @@ const PiUpgrades                         = lazy(() => import("@/pages/PiUpgrades
 const HomeNetworkSovereignty             = lazy(() => import("@/pages/HomeNetworkSovereignty"));
 const PiFleetDashboard                   = lazy(() => import("@/pages/PiFleetDashboard"));
 const ZeroClawCompliance                 = lazy(() => import("@/pages/ZeroClawCompliance"));
+const AiGovernorHub                      = lazy(() => import("@/pages/AiGovernorHub"));
+const ChainEvidenceExplorer              = lazy(() => import("@/pages/ChainEvidenceExplorer"));
+const NuclearOpsHub                      = lazy(() => import("@/pages/NuclearOpsHub"));
+const DroneOpsHub                        = lazy(() => import("@/pages/DroneOpsHub"));
+const MaritimeOpsHub                     = lazy(() => import("@/pages/MaritimeOpsHub"));
+const ComplianceConsole                  = lazy(() => import("@/pages/ComplianceConsole"));
 
 // ── Shared query client ────────────────────────────────────────────────────────
 const queryClient = new QueryClient();
@@ -623,6 +629,12 @@ function Router() {
             <Route path="/home-network" component={HomeNetworkSovereignty} />
             <Route path="/pi-fleet" component={PiFleetDashboard} />
             <Route path="/spiderclaw-compliance" component={ZeroClawCompliance} />
+            <Route path="/ai-governor" component={AiGovernorHub} />
+            <Route path="/chain-evidence" component={ChainEvidenceExplorer} />
+            <Route path="/nuclear-ops" component={NuclearOpsHub} />
+            <Route path="/drone-ops" component={DroneOpsHub} />
+            <Route path="/maritime-ops" component={MaritimeOpsHub} />
+            <Route path="/compliance" component={ComplianceConsole} />
             <Route component={NotFound} />
           </Switch>
         </Suspense>

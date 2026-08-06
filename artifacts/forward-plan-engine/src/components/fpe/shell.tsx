@@ -14,6 +14,8 @@ import {
   Clock,
   Cpu,
   ShieldCheck,
+  DollarSign,
+  Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useGetFpeProject } from '@/lib/api';
@@ -35,6 +37,8 @@ const PROJECT_NAV = [
   { key: 'interrelations', label: 'Interrelations', icon: Network, suffix: '/interrelations' },
   { key: 'simulation', label: 'Simulation', icon: Dices, suffix: '/simulation' },
   { key: 'forward-plan', label: 'Forward Plan', icon: CalendarClock, suffix: '/forward-plan' },
+  { key: 'actions', label: 'Action Queue', icon: Zap, suffix: '/actions', badge: 'LIVE' },
+  { key: 'spend-forensics', label: 'Spend Forensics', icon: DollarSign, suffix: '/spend-forensics' },
   { key: 'ai-governer', label: 'AI Governer', icon: ShieldCheck, suffix: '/ai-governer', badge: 'AI' },
   { key: 'export', label: 'Export Center', icon: FileOutput, suffix: '/export' },
 ];

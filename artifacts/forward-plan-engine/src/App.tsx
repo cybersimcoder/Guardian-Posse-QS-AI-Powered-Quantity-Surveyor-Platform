@@ -16,6 +16,8 @@ import ForwardPlan from '@/pages/forward-plan';
 import ExportCenter from '@/pages/export-center';
 import Upgrades from '@/pages/upgrades';
 import AiGovernor from '@/pages/ai-governor';
+import SpendForensics from '@/pages/spend-forensics';
+import ActionQueue from '@/pages/action-queue';
 
 const queryClient = new QueryClient();
 
@@ -32,6 +34,8 @@ function Router() {
         <Route path="/projects/:id/simulation" component={Simulation} />
         <Route path="/projects/:id/forward-plan" component={ForwardPlan} />
         <Route path="/projects/:id/ai-governer" component={AiGovernor} />
+        <Route path="/projects/:id/spend-forensics" component={SpendForensics} />
+        <Route path="/projects/:id/actions" component={ActionQueue} />
         <Route path="/projects/:id/export" component={ExportCenter} />
         <Route path="/upgrades" component={Upgrades} />
         <Route component={NotFound} />
