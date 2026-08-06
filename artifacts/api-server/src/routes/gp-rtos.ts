@@ -45,6 +45,10 @@ const TASK_REGISTRY: Map<string, RtosTask> = new Map([
   ["cmmc-validate", { id: "cmmc-validate", name: "CMMC L2 Practice Validate",   family: "FAM-STG",  wcetMs: 8000,  priority: 3, state: "ready", lastDispatchedAt: null, dispatchCount: 0, inventionRef: "GP-#1836" }],
   ["spi-ingest",    { id: "spi-ingest",    name: "Schedule Pattern Ingest",     family: "FAM-SPI",  wcetMs: 2500,  priority: 2, state: "ready", lastDispatchedAt: null, dispatchCount: 0, inventionRef: "GP-#1954" }],
   ["rcv-snapshot",  { id: "rcv-snapshot",  name: "Sovereign Recovery Snapshot", family: "FAM-RCV",  wcetMs: 10000, priority: 4, state: "ready", lastDispatchedAt: null, dispatchCount: 0, inventionRef: "GP-#1914" }],
+  // FAM-ARTB GP-NP-106 — ARTrails bridge tasks
+  ["flock-ingest",  { id: "flock-ingest",  name: "Flock Telemetry Ingest",       family: "FAM-ARTB", wcetMs: 500,   priority: 2, state: "ready", lastDispatchedAt: null, dispatchCount: 0, inventionRef: "GP-#1976" }],
+  ["clsc-scout",    { id: "clsc-scout",    name: "SpiderClaw Scout Prediction",  family: "FAM-ARTB", wcetMs: 2000,  priority: 3, state: "ready", lastDispatchedAt: null, dispatchCount: 0, inventionRef: "GP-#1978" }],
+  ["pqrl-seal",     { id: "pqrl-seal",     name: "Post-Quantum Relay Seal",      family: "FAM-ARTB", wcetMs: 200,   priority: 1, state: "ready", lastDispatchedAt: null, dispatchCount: 0, inventionRef: "GP-#1979" }],
 ]);
 
 // ── Dispatch log (ring buffer, last 200 events) ───────────────────────────────

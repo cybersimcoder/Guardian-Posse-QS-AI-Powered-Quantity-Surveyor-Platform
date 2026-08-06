@@ -435,6 +435,13 @@ const KOJIE_M2M_PATHS_RE = /^\/(api|api-server\/api)\/kojie\/pi\/dist-bundle(\/|
 const GP_RTOS_PUBLIC_RE = /^\/(api|api-server\/api)\/gp-rtos\/(status|capabilities|manifest|tasks|dispatch-log)(\/|$)?(\?.*)?$/;
 const GP_RTOS_DISPATCH_RE = /^\/(api|api-server\/api)\/gp-rtos\/dispatch(\/|$)?(\?.*)?$/;
 
+// ARTrails VCG Bridge — FAM-ARTB GP-NP-106
+// ARtrails.replit.app sends/receives without a browser session.
+// Status + intelligence + pq-status + receipts are public reads.
+// Telemetry, vcg-gate, spiderclaw POST are gated by KOJIE_API_KEY in the handler.
+const ARTB_PUBLIC_RE = /^\/(api|api-server\/api)\/artrails\/(status|intelligence|receipts|pq-status)(\/|$)?(\?.*)?$/;
+const ARTB_WRITE_RE  = /^\/(api|api-server\/api)\/artrails\/(telemetry|vcg-gate|spiderclaw)(\/|$)?(\?.*)?$/;
+
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "POST" && FIELD_WRITE_PATHS.has(req.path)) {
     const apiKey = process.env.OTCOMPLY_API_KEY;
@@ -485,6 +492,13 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "POST" && GP_RTOS_DISPATCH_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
+  // ARTrails VCG Bridge — ARtrails.replit.app has no Clerk session.
+  if (req.method === "GET" && ARTB_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (req.method === "POST" && ARTB_WRITE_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
   // Fall through to Clerk for everything else (including unauthenticated field calls)
   return (clerkMiddleware((req) => ({
     publishableKey: publishableKeyFromHost(
@@ -521,6 +535,13 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return next();
   }
   if (req.method === "POST" && GP_RTOS_DISPATCH_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  // ARTrails — skip second Clerk decoration pass.
+  if (req.method === "GET" && ARTB_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (req.method === "POST" && ARTB_WRITE_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   return (clerkMiddleware((req) => ({

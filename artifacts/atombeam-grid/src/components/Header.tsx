@@ -265,6 +265,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'SpiderClaw Compliance Hub',   href: '/spiderclaw-compliance',      desc: 'Live compliance chains, vertical training scores, and platform enrollment — every event sealed' },
             { label: 'Sovereign Platform Network',  href: '/sovereign-platform-network', desc: 'FAM-SPN (GP-#1633–#1642) — mesh discovery, 10-receipt enrollment, and SPNHB-CR liveness across all GP platforms' },
             { label: 'SovereignPi Series',          href: '/sovereignpi-series',         desc: 'GP-#1847–#1853 — seven purpose-built Pi nodes: Hub · Harvest · MINT · PenTest · PCM-Signal · PostQuantum · CMMC' },
+            { label: 'ARTrails VCG Bridge',          href: '/artrails-bridge',            desc: 'FAM-ARTB (GP-#1974–#1979) — Bidirectional sovereign relay to ARtrails.replit.app: DMAT-CR duck migration attestation, SpiderClaw flight predictions, ML-KEM-768 PQ channel, FLTR-CR GP_RTOS task governance' },
           ],
         },
       ],

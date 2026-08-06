@@ -136,6 +136,7 @@ const OfflineBusinessOps                 = lazy(() => import("@/pages/OfflineBus
 const ComplianceAgentDashboard           = lazy(() => import("@/pages/ComplianceAgentDashboard"));
 const OfflineComplianceChain             = lazy(() => import("@/pages/OfflineComplianceChain"));
 const GpRtosCore                         = lazy(() => import("@/pages/GpRtosCore"));
+const ArtailsBridge                      = lazy(() => import("@/pages/ArtailsBridge"));
 const RtosAgnosticWrapper                = lazy(() => import("@/pages/RtosAgnosticWrapper"));
 const LocalTrainingGovernance            = lazy(() => import("@/pages/LocalTrainingGovernance"));
 const NucleusOtComplyBridge              = lazy(() => import("@/pages/NucleusOtComplyBridge"));
@@ -614,6 +615,7 @@ function Router() {
             <Route path="/bo-agent-dashboard" component={ComplianceAgentDashboard} />
             <Route path="/offline-compliance-chain" component={OfflineComplianceChain} />
             <Route path="/gp-rtos" component={GpRtosCore} />
+            <Route path="/artrails-bridge" component={ArtailsBridge} />
             <Route path="/rtos-agnostic-wrapper" component={RtosAgnosticWrapper} />
             <Route path="/local-training-governance" component={LocalTrainingGovernance} />
             <Route path="/nucleus-field-topology" component={NeurPacFieldTopology} />

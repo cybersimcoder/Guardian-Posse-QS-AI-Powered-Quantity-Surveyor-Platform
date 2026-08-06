@@ -1,4 +1,5 @@
 - [Kojie Hub tab structure + training pack auth](kojie-hub-structure.md) — 3 tabs: Installation (default) · Pi Scripts · Fleet Deploy; training packs require Bearer auth; DeployCard uses TrainingPackButton not <a href>.
+- [FAM-ARTB ARTrails VCG Bridge](fam-artb-artrails-bridge.md) — GP-#1974–#1979; ARTB-CR/DMAT-CR/FLTR-CR/HZAR-CR/CLSC-CR/PQRL-CR; ARtrails.replit.app ↔ GP; GP-NP-106; TOTAL=978; next GP-#1980.
 - [FAM-GPOS GP OS Pi](fam-gpos-gp-os-pi.md) — GP-#1964–#1973; GPOS-CR/GPOSI/GPOSNK/GPOSVG/GPOSSC/GPOSPQ/GPOSCM/GPOSFP/GPOSRT/GPOSOS; GP-NP-105; TOTAL_INVENTIONS=972; next free GP-#1974.
 - [FAM-SPI Schedule Pattern Intelligence](fam-spi-schedule-pattern-intelligence.md) — GP-#1954–#1963; SPIF/SPIP/SPID/SPIB/SPIS/SPIC/SPIW/SPIR/SPIV/SPIH; GP-NP-104; SPIH-CR feeds FGOV-CR AI Governor; TOTAL_INVENTIONS=962; next free GP-#1964.
 - [FAM-BOP Business Operations Parser](fam-bop-business-operations-parser.md) — GP-#1944–#1953; BOPM/BOPS/BOPD/BOPV/BOPW/BOPI/BOPA/BOPB/BOPR/BOPH; GP-NP-103; EVM→billing triggers/scorecards/invoices/dispatches; next free GP-#1954 (consumed by SPI).

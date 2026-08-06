@@ -753,6 +753,14 @@ router.use("/compliance-repo", complianceRepoRouter);
 import gpRtosRouter from "./gp-rtos.js";
 router.use(gpRtosRouter);
 
+// ── ARTrails VCG Bridge — FAM-ARTB GP-#1974–#1979 · GP-NP-106 ───────────────
+// Bidirectional relay between ARtrails.replit.app (DuckHuntingAR.com) and GP.
+// VCG govern gate (x-api-key). Status + intelligence endpoints are public;
+// telemetry, vcg-gate, spiderclaw require KOJIE_API_KEY.
+// MUST be before protectedRouter for the same requireAuth reason as gp-rtos.
+import artailsBridgeRouter from "./artrails-bridge.js";
+router.use(artailsBridgeRouter);
+
 // ── Forward Plan Engine — Project Controls Intelligence ───────────────────────
 // Must be before ClaraNotes (ClaraNotes has a broad auth guard that intercepts
 // all unmatched routes and returns not_found if mounted first).
