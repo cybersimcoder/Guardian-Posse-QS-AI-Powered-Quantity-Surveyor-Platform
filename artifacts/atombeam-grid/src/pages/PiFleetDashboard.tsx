@@ -95,29 +95,31 @@ function CopyButton({ text }: { text: string }) {
 function FleetNodeCard({ node }: { node: FleetNode }) {
   const info = NODE_CATALOGUE[node.id] ?? { label: node.name, color: "#64748B", desc: "", useCase: "" };
   const stale = isStale(node.lastHeartbeatTs);
-  const status = node.online ? "online" : stale && node.lastHeartbeatTs ? "stale" : "offline";
+  const status = node.online ? "online" : !node.lastHeartbeatTs ? "awaiting" : stale ? "stale" : "offline";
 
   return (
     <div className={cn(
       "flex flex-col gap-3 rounded-xl border p-4 transition-all",
-      status === "online" ? "border-emerald-500/30 bg-emerald-500/3" :
-      status === "stale"  ? "border-amber-500/20 bg-amber-500/3" :
+      status === "online"   ? "border-emerald-500/30 bg-emerald-500/3" :
+      status === "stale"    ? "border-amber-500/20 bg-amber-500/3" :
+      status === "awaiting" ? "border-cyan-500/20 bg-cyan-500/3" :
       "border-border/30 bg-muted/10"
     )}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="h-2 w-2 shrink-0 rounded-full mt-0.5" style={{
-            backgroundColor: status === "online" ? "#10B981" : status === "stale" ? "#F59E0B" : "#475569",
-            boxShadow: status === "online" ? "0 0 6px #10B98160" : "none",
+          <div className={cn("h-2 w-2 shrink-0 rounded-full mt-0.5", status === "awaiting" && "animate-pulse")} style={{
+            backgroundColor: status === "online" ? "#10B981" : status === "stale" ? "#F59E0B" : status === "awaiting" ? "#06B6D4" : "#475569",
+            boxShadow: status === "online" ? "0 0 6px #10B98160" : status === "awaiting" ? "0 0 6px #06B6D460" : "none",
           }} />
           <span className="font-mono text-[11px] font-bold text-foreground truncate">{info.label}</span>
         </div>
         <span className={cn(
           "shrink-0 rounded-full border px-2 py-0 font-mono text-[9px] font-bold uppercase",
-          status === "online" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" :
-          status === "stale"  ? "border-amber-500/30 bg-amber-500/10 text-amber-400" :
+          status === "online"   ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" :
+          status === "stale"    ? "border-amber-500/30 bg-amber-500/10 text-amber-400" :
+          status === "awaiting" ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-400" :
           "border-border/30 bg-muted/20 text-muted-foreground"
-        )}>{status}</span>
+        )}>{status === "awaiting" ? "awaiting first heartbeat" : status}</span>
       </div>
 
       <p className="text-[11px] text-muted-foreground leading-relaxed">{info.useCase}</p>

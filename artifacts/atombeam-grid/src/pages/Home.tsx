@@ -245,12 +245,12 @@ const CARDS: ShowcaseCard[] = [
     piSteps: [
       "Deploy SpiderClaw crawler on Pi field agent",
       "Configure OT/IT segment scan scope and schedule",
-      "Findings stream to ZeroClaw hub with receipts attached",
+      "Findings stream to SpiderClaw hub with receipts attached",
     ],
     piCommand: "curl -fsSL install.gpcybersecurity.com/spiderclaw | bash",
     links: [
-      { label: "ZeroClaw Hub", href: "zeroclaw" },
-      { label: "OT Compliance", href: "ot-compliance-l2" },
+      { label: "SpiderClaw C2", href: "spiderclaw" },
+      { label: "Compliance Hub", href: "spiderclaw-compliance" },
     ],
   },
   {

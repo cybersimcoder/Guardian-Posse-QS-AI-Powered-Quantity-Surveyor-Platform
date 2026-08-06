@@ -252,6 +252,16 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'AI Governance Chain',        href: '/ai-governance-chain',      desc: 'The core governance chain that wraps any AI system with tamper-evident, always-on oversight' },
           ],
         },
+        {
+          heading: '⑤ Sovereign Hardware & Network',
+          items: [
+            { label: 'Home Network Setup',          href: '/home-network',               desc: 'Three-step wizard — name your network, pick VLAN zones, deploy. One-click grandma lockdown included' },
+            { label: 'Pi Fleet Dashboard',          href: '/pi-fleet',                   desc: 'All your SovereignPi nodes — live heartbeat, posture, and CRTA receipt — in one view' },
+            { label: 'SpiderClaw Compliance Hub',   href: '/spiderclaw-compliance',      desc: 'Live compliance chains, vertical training scores, and platform enrollment — every event sealed' },
+            { label: 'Sovereign Platform Network',  href: '/sovereign-platform-network', desc: 'FAM-SPN (GP-#1633–#1642) — mesh discovery, 10-receipt enrollment, and SPNHB-CR liveness across all GP platforms' },
+            { label: 'SovereignPi Series',          href: '/sovereignpi-series',         desc: 'GP-#1847–#1853 — seven purpose-built Pi nodes: Hub · Harvest · MINT · PenTest · PCM-Signal · PostQuantum · CMMC' },
+          ],
+        },
       ],
     ],
   },

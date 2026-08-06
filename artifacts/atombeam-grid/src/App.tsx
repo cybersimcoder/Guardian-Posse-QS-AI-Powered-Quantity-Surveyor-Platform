@@ -622,7 +622,7 @@ function Router() {
             <Route path="/pi-upgrades" component={PiUpgrades} />
             <Route path="/home-network" component={HomeNetworkSovereignty} />
             <Route path="/pi-fleet" component={PiFleetDashboard} />
-            <Route path="/zeroclaw-compliance" component={ZeroClawCompliance} />
+            <Route path="/spiderclaw-compliance" component={ZeroClawCompliance} />
             <Route component={NotFound} />
           </Switch>
         </Suspense>

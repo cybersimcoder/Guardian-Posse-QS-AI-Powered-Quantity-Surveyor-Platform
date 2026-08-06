@@ -1,4 +1,4 @@
-// ZeroClawCompliance.tsx — ZeroClaw Live Compliance Hub
+// ZeroClawCompliance.tsx — SpiderClaw Live Compliance Hub (ZeroClaw backend)
 // Wires: GET /api/zeroclaw/compliance · GET /api/zeroclaw/platforms
 //        POST /api/zeroclaw/platforms/enroll · GET /api/zeroclaw/train/status
 //        GET /api/zeroclaw/train/platform-scores
@@ -372,12 +372,12 @@ export default function ZeroClawCompliance() {
         <div className="mx-auto max-w-5xl">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border/30 bg-muted/20 px-3 py-1.5">
             <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">ZeroClaw · FAM-ZC · GP-#769–#884</span>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">SpiderClaw · FAM-ZC · GP-#769–#884</span>
           </div>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h1 className="mb-2 text-3xl font-black tracking-tight sm:text-4xl">
-                ZeroClaw <span className="text-primary">Compliance Hub</span>
+                SpiderClaw <span className="text-primary">Compliance Hub</span>
               </h1>
               <p className="max-w-xl text-base text-muted-foreground">
                 Live compliance chain status, vertical training scores, and platform enrollment — 
@@ -590,7 +590,7 @@ export default function ZeroClawCompliance() {
           {[
             { label: "← Pi Fleet Dashboard", href: "/pi-fleet" },
             { label: "← Home Network Setup", href: "/home-network" },
-            { label: "SpiderClaw →", href: "/spiderclaw" },
+            { label: "SpiderClaw C2 →", href: "/spiderclaw" },
           ].map(({ label, href }) => (
             <a key={href} href={href}
               className="flex items-center gap-2 rounded-xl border border-border/30 px-4 py-2.5 text-sm text-muted-foreground hover:bg-muted/20 hover:text-foreground transition-all">
