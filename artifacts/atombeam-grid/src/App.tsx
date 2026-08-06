@@ -299,6 +299,7 @@ const PolicyLibrary                      = lazy(() => import("@/pages/PolicyLibr
 const GpRelayLive                        = lazy(() => import("@/pages/GpRelayLive"));
 const VideoCodecAnnouncement             = lazy(() => import("@/pages/VideoCodecAnnouncement"));
 const PiUpgrades                         = lazy(() => import("@/pages/PiUpgrades"));
+const HomeNetworkSovereignty             = lazy(() => import("@/pages/HomeNetworkSovereignty"));
 
 // ── Shared query client ────────────────────────────────────────────────────────
 const queryClient = new QueryClient();
@@ -617,6 +618,7 @@ function Router() {
             <Route path="/gp-relay-live" component={GpRelayLive} />
             <Route path="/video-codec-announcement" component={VideoCodecAnnouncement} />
             <Route path="/pi-upgrades" component={PiUpgrades} />
+            <Route path="/home-network" component={HomeNetworkSovereignty} />
             <Route component={NotFound} />
           </Switch>
         </Suspense>

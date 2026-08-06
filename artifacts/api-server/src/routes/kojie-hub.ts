@@ -205,6 +205,7 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Respons
   const email = verifiedKojieEmail(req, res);
   let target = String(req.query.target ?? "pi1").toLowerCase();
   const allowed = [
+    "pi1", "pi2",  // generic GP-HUB Pi install (default target)
     "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor", "sfp-guardian",
     "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
     "medical-device", "medical-device-sentinel", "biosensor-gateway",
