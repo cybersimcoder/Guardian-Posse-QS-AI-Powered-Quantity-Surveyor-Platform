@@ -114,12 +114,17 @@ export default function ContractReview() {
   const STEPS = ["Reading document", "Extracting clauses", "Scoring risk", "Generating brief"] as const;
   const [step, setStep] = useState(0);
 
-  const acceptedTypes = ["application/pdf", "text/plain", "text/csv"];
-  const acceptedExts  = [".pdf", ".txt"];
+  const acceptedTypes = [
+    "application/pdf",
+    "text/plain",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/msword",
+  ];
+  const acceptedExts = [".pdf", ".txt", ".docx", ".doc"];
 
   function handleFile(f: File) {
-    if (!acceptedTypes.includes(f.type) && !acceptedExts.some((e) => f.name.endsWith(e))) {
-      setError("Only PDF and TXT files are supported. For DOCX, please paste the text below.");
+    if (!acceptedTypes.includes(f.type) && !acceptedExts.some((e) => f.name.toLowerCase().endsWith(e))) {
+      setError("Only PDF, DOCX, and TXT files are supported.");
       return;
     }
     if (f.size > 10 * 1024 * 1024) {
@@ -265,6 +270,7 @@ export default function ContractReview() {
                     accept=".pdf,.txt"
                     className="hidden"
                     onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
+                    accept=".pdf,.docx,.doc,.txt"
                   />
                   {file ? (
                     <div className="flex flex-col items-center gap-2">
@@ -284,8 +290,7 @@ export default function ContractReview() {
                       <Upload className="w-10 h-10 text-muted-foreground" />
                       <div>
                         <p className="font-medium text-sm">Drop your contract here or click to browse</p>
-                        <p className="text-xs text-muted-foreground mt-1">PDF or TXT · max 10 MB</p>
-                        <p className="text-xs text-muted-foreground/50 mt-0.5">For DOCX, use "Paste text" and copy from Word</p>
+                        <p className="text-xs text-muted-foreground mt-1">PDF · DOCX · TXT · max 10 MB</p>
                       </div>
                     </div>
                   )}

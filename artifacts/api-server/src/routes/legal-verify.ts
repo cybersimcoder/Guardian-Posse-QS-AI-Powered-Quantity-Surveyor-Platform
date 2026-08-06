@@ -962,8 +962,20 @@ router.post("/legal-verify/contract-review", requireClerkAuth, async (req: any, 
         } catch {
           contractText = buf.toString("utf-8").replace(/[^\x20-\x7E\n\r\t]/g, " ").slice(0, 60_000);
         }
+      } else if (
+        mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+        mime === "application/msword" ||
+        (req.body.filename as string | undefined)?.toLowerCase().endsWith(".docx")
+      ) {
+        try {
+          const mammoth = await import("mammoth");
+          const result = await mammoth.extractRawText({ buffer: buf });
+          contractText = result.value.slice(0, 60_000);
+        } catch {
+          contractText = buf.toString("utf-8").replace(/[^\x20-\x7E\n\r\t]/g, " ").slice(0, 60_000);
+        }
       } else {
-        // TXT, DOCX (text-fallback), etc.
+        // TXT, etc.
         contractText = buf.toString("utf-8").slice(0, 60_000);
       }
     }
