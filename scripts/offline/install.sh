@@ -749,11 +749,45 @@ fi
 echo
 
 bold "Setup complete."
-echo "Next time, just double-click scripts/offline/start.command (macOS) or run:"
-echo "  bash scripts/offline/start.sh"
 echo
 echo "Optional: run the full Isabelle formal verification at any time:"
 echo "  bash scripts/spiderclaw-pi/install-isabelle-harness.sh"
 echo "  bash scripts/spiderclaw-pi/install-isabelle-harness.sh --skip-proofs  # lightweight"
 echo
 echo "Questions or issues? Email: kojie@guardianposse.com"
+echo
+
+# ---------------------------------------------------------------------------
+# 9. Auto-launch — start services and open the dashboard automatically.
+#
+#    On a Pi (or any Linux) with a desktop display, also arm the kiosk
+#    autostart service so the dashboard opens on every future boot without
+#    any extra commands.
+# ---------------------------------------------------------------------------
+bold "9. Launching your dashboard..."
+
+# Detect a live desktop display (Raspberry Pi OS GUI, X11, Wayland).
+_HAS_DISPLAY=0
+if [ "$PLATFORM" = linux ] && \
+   { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then
+  _HAS_DISPLAY=1
+fi
+
+if [ "$_HAS_DISPLAY" = 1 ]; then
+  info "Desktop display detected — installing kiosk autostart..."
+  if bash "${REPO_ROOT}/scripts/offline/install-autostart.sh" --kiosk 2>/dev/null; then
+    info "Kiosk autostart installed — dashboard will open automatically on every future boot"
+  else
+    warn "Kiosk autostart setup reported an issue. You can set it up later:"
+    warn "  bash scripts/offline/install-autostart.sh --kiosk"
+  fi
+  echo
+fi
+
+echo "Starting all services and opening the dashboard — no further steps needed."
+echo
+
+# Replace this process with start.sh so the user sees the running output
+# directly and Ctrl-C stops everything cleanly.  start.sh will open the
+# browser/Chromium automatically once the API server is ready.
+exec bash "${REPO_ROOT}/scripts/offline/start.sh"
