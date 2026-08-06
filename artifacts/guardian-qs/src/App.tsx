@@ -18,6 +18,7 @@ import AcaExtensions from "@/pages/AcaExtensions";
 import ZkpAttestationSuite from "@/pages/ZkpAttestationSuite";
 import NucleusKissSuite from "@/pages/NucleusKissSuite";
 import ArtailsBridge from "@/pages/ArtailsBridge";
+import SafetyBeacon from "@/pages/SafetyBeacon";
 
 import Dashboard from "@/pages/dashboard";
 import Hub from "@/pages/hub";
@@ -668,6 +669,7 @@ function GatedRouter() {
             <Route path="/site-composer-preview" component={SiteComposerPreview} />
             <Route path="/site-command-center" component={SiteCommandCenter} />
             <Route path="/artrails-bridge" component={ArtailsBridge} />
+            <Route path="/safety-beacon" component={SafetyBeacon} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>

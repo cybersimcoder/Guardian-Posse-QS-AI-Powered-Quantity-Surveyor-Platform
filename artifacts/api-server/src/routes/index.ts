@@ -761,6 +761,9 @@ router.use(gpRtosRouter);
 import artailsBridgeRouter from "./artrails-bridge.js";
 router.use(artailsBridgeRouter);
 
+import emergencyBeaconRouter from "./emergency-beacon.js";
+router.use(emergencyBeaconRouter);
+
 // ── Forward Plan Engine — Project Controls Intelligence ───────────────────────
 // Must be before ClaraNotes (ClaraNotes has a broad auth guard that intercepts
 // all unmatched routes and returns not_found if mounted first).
