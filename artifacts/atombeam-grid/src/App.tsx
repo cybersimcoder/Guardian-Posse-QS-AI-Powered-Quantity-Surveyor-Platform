@@ -300,6 +300,8 @@ const GpRelayLive                        = lazy(() => import("@/pages/GpRelayLiv
 const VideoCodecAnnouncement             = lazy(() => import("@/pages/VideoCodecAnnouncement"));
 const PiUpgrades                         = lazy(() => import("@/pages/PiUpgrades"));
 const HomeNetworkSovereignty             = lazy(() => import("@/pages/HomeNetworkSovereignty"));
+const PiFleetDashboard                   = lazy(() => import("@/pages/PiFleetDashboard"));
+const ZeroClawCompliance                 = lazy(() => import("@/pages/ZeroClawCompliance"));
 
 // ── Shared query client ────────────────────────────────────────────────────────
 const queryClient = new QueryClient();
@@ -619,6 +621,8 @@ function Router() {
             <Route path="/video-codec-announcement" component={VideoCodecAnnouncement} />
             <Route path="/pi-upgrades" component={PiUpgrades} />
             <Route path="/home-network" component={HomeNetworkSovereignty} />
+            <Route path="/pi-fleet" component={PiFleetDashboard} />
+            <Route path="/zeroclaw-compliance" component={ZeroClawCompliance} />
             <Route component={NotFound} />
           </Switch>
         </Suspense>
