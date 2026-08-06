@@ -1047,6 +1047,36 @@ const INDEXES: { name: string; ddl: string }[] = [
   // Column migration: safe to run on every boot — ALTER TABLE … ADD COLUMN IF NOT EXISTS is a no-op when the column already exists.
   { name: "ai_risk_register_deployment_context_col",
     ddl: "ALTER TABLE ai_risk_register ADD COLUMN IF NOT EXISTS deployment_context TEXT" },
+  { name: "contract_reviews_contract_text_col",
+    ddl: "ALTER TABLE contract_reviews ADD COLUMN IF NOT EXISTS contract_text TEXT" },
+  // ── Legal Image Forensics ─────────────────────────────────────────────────
+  // GP-#2003 LIGF-CR  AI-generation detection for legal evidence images.
+  {
+    name: "legal_image_forensics",
+    ddl: `CREATE TABLE IF NOT EXISTS legal_image_forensics (
+      id               SERIAL PRIMARY KEY,
+      clerk_user_id    TEXT NOT NULL,
+      review_id        INTEGER REFERENCES contract_reviews(id) ON DELETE SET NULL,
+      filename         TEXT,
+      mime_type        TEXT,
+      image_hash       TEXT NOT NULL,
+      verdict          TEXT NOT NULL,
+      final_score      INTEGER NOT NULL,
+      confidence       INTEGER NOT NULL,
+      agents           JSONB NOT NULL DEFAULT '[]',
+      witness          JSONB NOT NULL DEFAULT '{}',
+      governance_hash  TEXT NOT NULL,
+      analyzed_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  },
+  {
+    name: "idx_legal_image_forensics_user",
+    ddl: "CREATE INDEX IF NOT EXISTS idx_legal_image_forensics_user ON legal_image_forensics (clerk_user_id, analyzed_at DESC)",
+  },
+  {
+    name: "idx_legal_image_forensics_review",
+    ddl: "CREATE INDEX IF NOT EXISTS idx_legal_image_forensics_review ON legal_image_forensics (review_id)",
+  },
 ];
 
 export interface CreateIndexesOptions {
@@ -1171,6 +1201,7 @@ export async function createIndexes(
         missing_count    INTEGER NOT NULL DEFAULT 0,
         brief            JSONB NOT NULL,
         analysis_model   TEXT,
+        contract_text    TEXT,
         created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`,
     },

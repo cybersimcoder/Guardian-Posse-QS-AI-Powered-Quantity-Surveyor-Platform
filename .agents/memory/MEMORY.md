@@ -1,4 +1,5 @@
 - [Kojie Hub tab structure + training pack auth](kojie-hub-structure.md) — 3 tabs: Installation (default) · Pi Scripts · Fleet Deploy; training packs require Bearer auth; DeployCard uses TrainingPackButton not <a href>.
+- [FAM-LIGF Legal Image Forensics](fam-ligf-legal-image-forensics.md) — GP-#2003–#2004; LIGF-CR/AIFG-CR; 3-agent AI forgery detection (GPT/Gemini/Claude); GovernanceWitness cross-examines; GP-NP-111; TOTAL=1004; next GP-#2005.
 - [FAM-AGMF Argument-Graph Mutation Firewall](fam-agmf-argument-graph-mutation-firewall.md) — GP-#1998–#2002; AGMF-CR/FS/MM/LB/VR; 5-mutation parallel engine; Fragility Score 0-100; GP-NP-110; TOTAL=1002; next GP-#2003.
 - [FAM-CIB Contract Intelligence Brief](fam-cib-contract-intelligence-brief.md) — GP-#1993–#1997; CIB-CR/RI/MP/OE/HR; AI contract review + history chain; GP-NP-109; TOTAL=997; next GP-#1998.
 - [FAM-CSB CodeSearcher Sovereign Bridge](fam-csb-codesearcher-bridge.md) — GP-#1986–#1991; CSBA/SRCH/VULN/SPCS/AISG/PQCS-CR; query seal+vuln scan+AI gov; GP-NP-108; TOTAL=990; next GP-#1992.

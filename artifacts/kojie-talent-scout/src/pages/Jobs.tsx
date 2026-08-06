@@ -486,28 +486,6 @@ export default function Jobs() {
             )}
           </div>
 
-          {/* Domain ontology callout */}
-          <motion.div {...reveal} className="mb-8 rounded-xl border border-gold/30 bg-gold/5 p-5">
-            <div className="flex items-start gap-3">
-              <div className="shrink-0 mt-0.5 w-8 h-8 rounded-lg bg-gold/15 flex items-center justify-center">
-                <Layers className="w-4 h-4 gold-text" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[11px] font-mono uppercase tracking-wider gold-text mb-1.5">
-                  Domain ontology
-                </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">
-                  Every aggregated posting is resolved through the same typed model that powers Scouts,
-                  Pipeline, and Scorecard — nuclear D&amp;D, reactor engineering, instrumentation, and
-                  ICS-cybersecurity roles, skills, and accomplishments share one ontology. So
-                  "Sr. Reactor Engineer" at NuScale and "Reactor Engineer II" at TVA collapse to the
-                  same role node before scoring, and a Find-people click on either one hits the Lead
-                  Finder with the right candidate template loaded.
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
           {/* Integration status strip — only sources we actually have linked
               are advertised. Apollo and USAJobs are intentionally omitted
               until their keys are configured server-side. */}

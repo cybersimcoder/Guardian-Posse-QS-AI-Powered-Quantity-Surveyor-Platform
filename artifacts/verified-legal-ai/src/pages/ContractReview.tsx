@@ -15,8 +15,10 @@ import {
   Upload, FileText, AlertTriangle, CheckCircle, XCircle,
   ChevronDown, ChevronUp, Loader2, ShieldCheck, Shield,
   ClipboardList, Scale, ArrowLeft, History, Download,
-  RefreshCw, Clock,
+  RefreshCw, Clock, BookOpen, TrendingUp, Library,
+  MessageCircle, Send, ChevronRight,
 } from "lucide-react";
+import ImageForensicsPanel from "../components/ImageForensicsPanel";
 import Header from "@/components/Header";
 import { API_BASE } from "@/lib/api";
 
@@ -28,6 +30,29 @@ interface MissingProv   { title: string; description: string; importance: "RECOM
 interface Obligation    { party: string; obligation: string; deadline: string | null }
 interface Recommendation{ action: string; priority: "LOW" | "MEDIUM" | "HIGH" }
 
+interface Reference {
+  clause: string;
+  sourceLocation: string;
+  rationale: string;
+}
+interface FuturePrediction {
+  scenario: string;
+  probability: "LOW" | "MEDIUM" | "HIGH";
+  implication: string;
+}
+interface PastIntelligence {
+  contractTypeContext: string;
+  typicalMarket: string;
+  keyPrecedents: string[];
+}
+interface QaItem {
+  question: string;
+  answer: string;
+  reasoning: string;
+  supportingText: string[];
+  confidence: "HIGH" | "MODERATE" | "LOW";
+}
+
 interface Brief {
   summary: string;
   contractType: string;
@@ -38,6 +63,9 @@ interface Brief {
   missingProvisions: MissingProv[];
   keyObligations: Obligation[];
   recommendations: Recommendation[];
+  references?: Reference[];
+  futurePredictions?: FuturePrediction[];
+  pastIntelligence?: PastIntelligence;
 }
 
 interface ReviewRecord {
@@ -166,7 +194,7 @@ function downloadBrief(brief: Brief, filename: string | null, timestamp: string)
 // ── Collapsible section ───────────────────────────────────────────────────────
 
 function Section({ title, icon, count, accent, children }: {
-  title: string; icon: React.ReactNode; count: number;
+  title: string; icon: React.ReactNode; count?: number;
   accent: string; children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(true);
@@ -180,7 +208,7 @@ function Section({ title, icon, count, accent, children }: {
         <div className="flex items-center gap-2.5 font-semibold text-sm">
           {icon}
           {title}
-          <span className="text-xs font-mono opacity-60 ml-1">({count})</span>
+          {count !== undefined && <span className="text-xs font-mono opacity-60 ml-1">({count})</span>}
         </div>
         {open ? <ChevronUp className="w-4 h-4 opacity-40" /> : <ChevronDown className="w-4 h-4 opacity-40" />}
       </button>
@@ -212,6 +240,11 @@ export default function ContractReview() {
   const [activeFilename, setActiveFilename] = useState<string | null>(null);
   const [meta,      setMeta]      = useState<{ contractLength: number; analysisModel: string; timestamp: string } | null>(null);
   const [error,     setError]     = useState<string | null>(null);
+  const [reviewId,  setReviewId]  = useState<number | null>(null);
+  // Q&A state — ask questions of the uploaded document
+  const [qaInput,   setQaInput]   = useState("");
+  const [qaLoading, setQaLoading] = useState(false);
+  const [qaHistory, setQaHistory] = useState<QaItem[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // History state (GP-#1997 CIB-HR)
@@ -259,6 +292,8 @@ export default function ContractReview() {
       const data = await res.json();
       setBrief(data.review.brief as Brief);
       setActiveFilename(data.review.filename ?? null);
+      setReviewId(data.review.id ?? null);
+      setQaHistory([]);
       setMeta({
         contractLength: 0,
         analysisModel: data.review.analysisModel ?? "",
@@ -335,6 +370,8 @@ export default function ContractReview() {
       const data = await res.json();
       setBrief(data.brief as Brief);
       setActiveFilename(inputMode === "upload" ? (file?.name ?? null) : null);
+      setReviewId(data.id ?? null);
+      setQaHistory([]);
       setMeta(data.meta ?? null);
       setPhase("done");
       setStep(STEPS.length - 1);
@@ -355,6 +392,9 @@ export default function ContractReview() {
     setStep(0);
     setActiveFilename(null);
     setMeta(null);
+    setReviewId(null);
+    setQaInput("");
+    setQaHistory([]);
   }
 
   const busy = phase === "reading" || phase === "analyzing";
@@ -754,6 +794,261 @@ export default function ContractReview() {
                 </div>
               </Section>
             )}
+
+            {/* References — where each finding comes from */}
+            {brief.references && brief.references.length > 0 && (
+              <Section
+                title="Source References"
+                icon={<BookOpen className="w-4 h-4 text-violet-400" />}
+                count={brief.references.length}
+                accent="border-violet-500/20 bg-violet-500/04"
+              >
+                <div className="space-y-3">
+                  {brief.references.map((ref, i) => (
+                    <div key={i} className="border border-violet-500/15 rounded-lg p-4">
+                      <div className="text-xs font-semibold text-violet-300 uppercase tracking-wider mb-2">
+                        {ref.clause}
+                      </div>
+                      {ref.sourceLocation && (
+                        <blockquote className="text-xs text-muted-foreground italic border-l-2 border-violet-500/40 pl-3 mb-2 leading-relaxed">
+                          "{ref.sourceLocation}"
+                        </blockquote>
+                      )}
+                      <p className="text-sm text-foreground/70">
+                        <span className="text-violet-400 font-medium">Why flagged: </span>
+                        {ref.rationale}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </Section>
+            )}
+
+            {/* Future Predictions */}
+            {brief.futurePredictions && brief.futurePredictions.length > 0 && (
+              <Section
+                title="Future Predictions"
+                icon={<TrendingUp className="w-4 h-4 text-amber-400" />}
+                count={brief.futurePredictions.length}
+                accent="border-amber-500/20 bg-amber-500/04"
+              >
+                <div className="space-y-3">
+                  {brief.futurePredictions.map((fp, i) => {
+                    const probColor = fp.probability === "HIGH"
+                      ? "text-red-400 border-red-500/40"
+                      : fp.probability === "MEDIUM"
+                        ? "text-amber-400 border-amber-500/40"
+                        : "text-emerald-400 border-emerald-500/40";
+                    return (
+                      <div key={i} className="border border-amber-500/15 rounded-lg p-4">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded border flex-shrink-0 ${probColor}`}>
+                            {fp.probability}
+                          </span>
+                          <span className="text-sm font-medium text-foreground/90">{fp.scenario}</span>
+                        </div>
+                        <p className="text-sm text-muted-foreground pl-1">
+                          <span className="text-amber-400 font-medium">Impact: </span>
+                          {fp.implication}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Section>
+            )}
+
+            {/* Past Intelligence */}
+            {brief.pastIntelligence && (
+              <Section
+                title="Past Intelligence & Precedent"
+                icon={<Library className="w-4 h-4 text-sky-400" />}
+                accent="border-sky-500/20 bg-sky-500/04"
+              >
+                <div className="space-y-4">
+                  {brief.pastIntelligence.contractTypeContext && (
+                    <div>
+                      <div className="text-xs font-semibold text-sky-400 uppercase tracking-wider mb-1.5">
+                        Historical Context
+                      </div>
+                      <p className="text-sm text-foreground/75 leading-relaxed">
+                        {brief.pastIntelligence.contractTypeContext}
+                      </p>
+                    </div>
+                  )}
+                  {brief.pastIntelligence.typicalMarket && (
+                    <div>
+                      <div className="text-xs font-semibold text-sky-400 uppercase tracking-wider mb-1.5">
+                        Market-Standard Terms
+                      </div>
+                      <p className="text-sm text-foreground/75 leading-relaxed">
+                        {brief.pastIntelligence.typicalMarket}
+                      </p>
+                    </div>
+                  )}
+                  {brief.pastIntelligence.keyPrecedents && brief.pastIntelligence.keyPrecedents.length > 0 && (
+                    <div>
+                      <div className="text-xs font-semibold text-sky-400 uppercase tracking-wider mb-2">
+                        Key Legal Principles
+                      </div>
+                      <ul className="space-y-2">
+                        {brief.pastIntelligence.keyPrecedents.map((p, i) => (
+                          <li key={i} className="flex items-start gap-2 text-sm text-foreground/75">
+                            <ChevronRight className="w-3.5 h-3.5 text-sky-400 flex-shrink-0 mt-0.5" />
+                            {p}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </Section>
+            )}
+
+            {/* Q&A — Ask questions of this document */}
+            <div className="rounded-xl border border-primary/20 bg-primary/04 p-5">
+              <div className="flex items-center gap-2 mb-4">
+                <MessageCircle className="w-4 h-4 text-primary flex-shrink-0" />
+                <h3 className="font-semibold text-sm text-foreground">Ask About This Document</h3>
+                {!reviewId && (
+                  <span className="text-xs text-muted-foreground/60 font-mono ml-1">(save review to enable)</span>
+                )}
+              </div>
+
+              {/* Past Q&A history */}
+              {qaHistory.length > 0 && (
+                <div className="space-y-4 mb-4">
+                  {qaHistory.map((qa, i) => (
+                    <div key={i} className="rounded-lg border border-border/60 overflow-hidden">
+                      <div className="bg-primary/08 px-4 py-2 flex items-center gap-2">
+                        <span className="text-xs font-mono text-primary/80">Q</span>
+                        <p className="text-sm font-medium text-foreground/90">{qa.question}</p>
+                      </div>
+                      <div className="px-4 py-3 space-y-2.5">
+                        <p className="text-sm text-foreground/85 leading-relaxed">{qa.answer}</p>
+                        {qa.reasoning && (
+                          <p className="text-xs text-muted-foreground leading-relaxed border-l-2 border-primary/30 pl-3 italic">
+                            {qa.reasoning}
+                          </p>
+                        )}
+                        {qa.supportingText.length > 0 && (
+                          <div className="space-y-1">
+                            {qa.supportingText.map((t, j) => (
+                              <blockquote key={j} className="text-xs text-muted-foreground/80 italic border-l-2 border-border pl-3 leading-relaxed">
+                                "{t}"
+                              </blockquote>
+                            ))}
+                          </div>
+                        )}
+                        <div className="flex items-center gap-1.5 pt-0.5">
+                          <span className={`text-[10px] font-bold font-mono px-1.5 py-0.5 rounded border ${
+                            qa.confidence === "HIGH"
+                              ? "text-emerald-400 border-emerald-500/40"
+                              : qa.confidence === "MODERATE"
+                                ? "text-amber-400 border-amber-500/40"
+                                : "text-red-400 border-red-500/40"
+                          }`}>{qa.confidence}</span>
+                          <span className="text-xs text-muted-foreground/50">confidence</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Input */}
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={qaInput}
+                  onChange={(e) => setQaInput(e.target.value)}
+                  onKeyDown={async (e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      if (!reviewId || !qaInput.trim() || qaLoading) return;
+                      const question = qaInput.trim();
+                      setQaInput("");
+                      setQaLoading(true);
+                      try {
+                        const r = await fetch(`${API_BASE}legal-verify/contract-review/${reviewId}/ask`, {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          credentials: "include",
+                          body: JSON.stringify({ question }),
+                        });
+                        const d = await r.json();
+                        if (!r.ok) throw new Error(d.error ?? `HTTP ${r.status}`);
+                        setQaHistory((prev) => [...prev, {
+                          question: d.question,
+                          answer: d.answer,
+                          reasoning: d.reasoning,
+                          supportingText: d.supportingText ?? [],
+                          confidence: d.confidence,
+                        }]);
+                      } catch (err: any) {
+                        setQaHistory((prev) => [...prev, {
+                          question,
+                          answer: `Error: ${err?.message ?? "Request failed"}`,
+                          reasoning: "",
+                          supportingText: [],
+                          confidence: "LOW",
+                        }]);
+                      } finally {
+                        setQaLoading(false);
+                      }
+                    }
+                  }}
+                  disabled={!reviewId || qaLoading}
+                  placeholder={reviewId ? "Ask anything about this contract… (Enter to send)" : "Run an analysis first to enable Q&A"}
+                  className="flex-1 bg-background border border-border rounded-lg px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40 disabled:opacity-40 disabled:cursor-not-allowed"
+                />
+                <button
+                  type="button"
+                  disabled={!reviewId || !qaInput.trim() || qaLoading}
+                  onClick={async () => {
+                    if (!reviewId || !qaInput.trim() || qaLoading) return;
+                    const question = qaInput.trim();
+                    setQaInput("");
+                    setQaLoading(true);
+                    try {
+                      const r = await fetch(`${API_BASE}legal-verify/contract-review/${reviewId}/ask`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify({ question }),
+                      });
+                      const d = await r.json();
+                      if (!r.ok) throw new Error(d.error ?? `HTTP ${r.status}`);
+                      setQaHistory((prev) => [...prev, {
+                        question: d.question,
+                        answer: d.answer,
+                        reasoning: d.reasoning,
+                        supportingText: d.supportingText ?? [],
+                        confidence: d.confidence,
+                      }]);
+                    } catch (err: any) {
+                      setQaHistory((prev) => [...prev, {
+                        question,
+                        answer: `Error: ${err?.message ?? "Request failed"}`,
+                        reasoning: "",
+                        supportingText: [],
+                        confidence: "LOW",
+                      }]);
+                    } finally {
+                      setQaLoading(false);
+                    }
+                  }}
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-primary/10 border border-primary/30 px-3 py-2 text-sm text-primary hover:bg-primary/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {qaLoading
+                    ? <Loader2 className="w-4 h-4 animate-spin" />
+                    : <Send className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Evidence Image Forensics — AI-generation detector */}
+            <ImageForensicsPanel reviewId={reviewId} />
 
             {/* Actions + meta */}
             <div className="flex items-center justify-between gap-4 pt-2 flex-wrap">

@@ -1021,10 +1021,21 @@ The JSON object must have exactly these fields:
   ],
   "recommendations": [
     { "action": "specific negotiation or drafting action to take", "priority": "LOW" | "MEDIUM" | "HIGH" }
-  ]
+  ],
+  "references": [
+    { "clause": "the clause or finding name", "sourceLocation": "verbatim excerpt (20-60 words) from the document that is the direct textual basis", "rationale": "why this specific text was selected — what legal principle or risk it implicates" }
+  ],
+  "futurePredictions": [
+    { "scenario": "a specific future event or dispute that could arise from this contract as drafted", "probability": "LOW" | "MEDIUM" | "HIGH", "implication": "what it means for the party — financial, operational, or legal impact" }
+  ],
+  "pastIntelligence": {
+    "contractTypeContext": "2-3 sentences of historical background: how this contract type evolved, what it is typically used for, and what courts have said about it",
+    "typicalMarket": "what balanced, market-standard terms look like for this contract type — what a well-represented party would typically receive",
+    "keyPrecedents": ["one legal principle or market-practice point that a court or regulator has emphasized for this contract type", "another such point"]
+  }
 }
 
-Be precise. Cite actual text from the contract. Be honest — if a clause is one-sided or missing, say so clearly. Do not hallucinate clauses. If the document is not a legal contract, say so in the summary and return empty arrays for all clause fields.`;
+Be precise. Cite actual text from the contract. Be honest — if a clause is one-sided or missing, say so clearly. Do not hallucinate clauses. For references, pull the verbatim text that grounds each finding. For futurePredictions, reason from the actual drafted terms — what disputes or costs do the specific choices create? For pastIntelligence, be factually grounded. If the document is not a legal contract, say so in the summary and return empty arrays for all clause fields.`;
 
     const userPrompt = `CONTRACT TEXT:\n\n${contractText}`;
 
@@ -1075,8 +1086,8 @@ Be precise. Cite actual text from the contract. Be honest — if a clause is one
            (clerk_user_id, filename, mime_type, char_count,
             contract_type, overall_risk, risk_score,
             good_count, risk_count, missing_count,
-            brief, analysis_model)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+            brief, analysis_model, contract_text)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
          RETURNING id`,
         [
           req.clerkUserId,
@@ -1091,6 +1102,7 @@ Be precise. Cite actual text from the contract. Be honest — if a clause is one
           Array.isArray(b.missingProvisions) ? b.missingProvisions.length : 0,
           JSON.stringify(brief),
           analysisModel,
+          contractText,
         ],
       );
       savedId = ins.rows[0]?.id ?? null;
@@ -1149,10 +1161,11 @@ router.get("/legal-verify/contract-reviews/:id", requireClerkAuth, async (req: a
       overall_risk: string | null; risk_score: number | null;
       good_count: number; risk_count: number; missing_count: number;
       analysis_model: string | null; created_at: string; brief: unknown;
+      contract_text: string | null;
     }>(
       `SELECT id, filename, contract_type, overall_risk, risk_score,
               good_count, risk_count, missing_count,
-              analysis_model, created_at, brief
+              analysis_model, created_at, brief, contract_text
        FROM   contract_reviews
        WHERE  id = $1 AND clerk_user_id = $2`,
       [id, req.clerkUserId],
@@ -1173,10 +1186,178 @@ router.get("/legal-verify/contract-reviews/:id", requireClerkAuth, async (req: a
         analysisModel: row.analysis_model,
         createdAt: row.created_at,
         brief: row.brief,
+        hasContractText: !!row.contract_text,
       },
     });
   } catch (err: any) {
     return res.status(500).json({ error: "Could not load review.", detail: err?.message });
+  }
+});
+
+// ── POST /api/legal-verify/image-forensics ───────────────────────────────────
+//
+// AI-Generation Forgery Detection for Legal Evidence Images
+//
+// GP-#2003  LIGF-CR  Legal Image Forensics Core Receipt
+// GP-#2004  AIFG-CR  AI Forgery Governance Cross-Attestation
+// Patent:   GP-NP-111 (provisional — preparing)
+//
+// Three-agent governance pipeline:
+//   AuthenticityAnalyst → GPT-4o (neutral visual observation)
+//   AIArtifactHunter    → Gemini 2.5 Flash (targeted AI-artifact detection)
+//   GovernanceWitness   → Claude Sonnet (cross-examines both + final verdict)
+//
+// Auth: requireClerkAuth — only authenticated users can submit images for analysis.
+// Body: { imageBase64: string, mimeType: string, filename?: string, reviewId?: number }
+//
+router.post("/legal-verify/image-forensics", requireClerkAuth, async (req: any, res: any) => {
+  try {
+    const { imageBase64, mimeType, filename, reviewId } = req.body as {
+      imageBase64?: string;
+      mimeType?: string;
+      filename?: string;
+      reviewId?: number;
+    };
+
+    if (!imageBase64 || typeof imageBase64 !== "string" || imageBase64.length < 100) {
+      return res.status(400).json({ error: "imageBase64 is required." });
+    }
+    if (!mimeType || !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mimeType)) {
+      return res.status(400).json({ error: "mimeType must be image/jpeg, image/png, image/webp, or image/gif." });
+    }
+    // 10 MB base64 cap (base64 ≈ 1.33× raw → ~7.5 MB raw)
+    if (imageBase64.length > 10 * 1024 * 1024 * 1.35) {
+      return res.status(400).json({ error: "Image too large — maximum ~10 MB." });
+    }
+    // Validate reviewId owner if provided
+    let safeReviewId: number | null = null;
+    if (typeof reviewId === "number" && Number.isFinite(reviewId)) {
+      const check = await pool.query(
+        `SELECT id FROM contract_reviews WHERE id=$1 AND clerk_user_id=$2`,
+        [reviewId, req.clerkUserId],
+      );
+      if (check.rows[0]) safeReviewId = reviewId;
+    }
+
+    // Run the three-agent forensic pipeline
+    const { analyzeImageForgery } = await import("../lib/legalImageForensics.js");
+    const report = await analyzeImageForgery(imageBase64, mimeType, filename);
+
+    // Persist result
+    const ins = await pool.query<{ id: number }>(
+      `INSERT INTO legal_image_forensics
+         (clerk_user_id, review_id, filename, mime_type, image_hash,
+          verdict, final_score, confidence, agents, witness, governance_hash, analyzed_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+       RETURNING id`,
+      [
+        req.clerkUserId,
+        safeReviewId,
+        filename ?? null,
+        mimeType,
+        report.imageHash,
+        report.verdict,
+        report.finalScore,
+        report.confidence,
+        JSON.stringify(report.agents),
+        JSON.stringify(report.witness),
+        report.governanceHash,
+        report.analyzedAt,
+      ],
+    );
+
+    return res.json({ ok: true, id: ins.rows[0].id, report });
+  } catch (err: any) {
+    console.error("[image-forensics]", err);
+    return res.status(500).json({ error: "Forensic analysis failed.", detail: err?.message ?? String(err) });
+  }
+});
+
+// ── POST /api/legal-verify/contract-review/:id/ask ───────────────────────────
+// Document Q&A — ask a natural-language question about a stored contract.
+// Auth: same Clerk user who created the review (owner-scoped).
+// Body: { question: string }
+// Returns: { answer, reasoning, supportingText[], confidence }
+router.post("/legal-verify/contract-review/:id/ask", requireClerkAuth, async (req: any, res: any) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: "Invalid id." });
+  const { question } = req.body as { question?: string };
+  if (!question || typeof question !== "string" || question.trim().length < 3) {
+    return res.status(400).json({ error: "Please provide a question (at least 3 characters)." });
+  }
+  if (question.trim().length > 1000) {
+    return res.status(400).json({ error: "Question too long — max 1,000 characters." });
+  }
+
+  try {
+    const { rows } = await pool.query<{ brief: unknown; contract_text: string | null }>(
+      `SELECT brief, contract_text FROM contract_reviews WHERE id = $1 AND clerk_user_id = $2`,
+      [id, req.clerkUserId],
+    );
+    if (!rows[0]) return res.status(404).json({ error: "Review not found." });
+    const { brief, contract_text } = rows[0];
+
+    // Build the AI context from stored contract text + existing brief.
+    const parts: string[] = [];
+    if (contract_text) {
+      parts.push(`CONTRACT TEXT (full document):\n${contract_text.slice(0, 40_000)}`);
+    }
+    parts.push(`INTELLIGENCE BRIEF (prior AI analysis of this document):\n${JSON.stringify(brief, null, 2).slice(0, 6_000)}`);
+
+    const systemPrompt = `You are a senior contract attorney answering questions about a specific contract document. You have access to the full contract text and the structured intelligence brief already generated for it. Answer questions precisely, citing specific language from the contract when relevant. Be honest about what the contract does and does not say — do not guess at clauses that are not present. If the contract text does not address the question, say so explicitly. This is a legal research aid only — not legal advice. Respond ONLY with valid JSON (no markdown, no code fences).`;
+
+    const userPrompt = `QUESTION: ${question.trim()}\n\n${parts.join("\n\n")}\n\nRespond with JSON exactly:\n{\n  "answer": "direct, precise answer to the question (2-4 sentences, citing the specific contract language if relevant)",\n  "reasoning": "how you reached this conclusion — what you found in the contract text that supports or refutes the question",\n  "supportingText": ["verbatim excerpt 1 from the contract that directly supports this answer (if any)", "verbatim excerpt 2 (if any)"],\n  "confidence": "HIGH" | "MODERATE" | "LOW"\n}`;
+
+    const aiBaseUrl = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+    const aiApiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
+
+    const aiRes = await fetch(`${aiBaseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(aiApiKey ? { "Authorization": `Bearer ${aiApiKey}` } : {}),
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user",   content: userPrompt },
+        ],
+        temperature: 0.1,
+        max_tokens: 1200,
+        response_format: { type: "json_object" },
+      }),
+      signal: AbortSignal.timeout(45_000),
+    });
+
+    if (!aiRes.ok) {
+      const errText = await aiRes.text().catch(() => "");
+      return res.status(502).json({ error: "AI Q&A failed.", detail: errText.slice(0, 200) });
+    }
+
+    const aiData = (await aiRes.json()) as any;
+    const rawContent: string = aiData?.choices?.[0]?.message?.content ?? "";
+    let qa: Record<string, unknown>;
+    try {
+      qa = JSON.parse(rawContent);
+    } catch {
+      return res.status(502).json({ error: "AI returned malformed JSON.", raw: rawContent.slice(0, 300) });
+    }
+
+    return res.json({
+      ok: true,
+      question: question.trim(),
+      answer: String(qa.answer ?? ""),
+      reasoning: String(qa.reasoning ?? ""),
+      supportingText: Array.isArray(qa.supportingText)
+        ? (qa.supportingText as unknown[]).map(String).filter(Boolean).slice(0, 3)
+        : [],
+      confidence: (["HIGH", "MODERATE", "LOW"] as const).includes(String(qa.confidence) as any)
+        ? String(qa.confidence) as "HIGH" | "MODERATE" | "LOW"
+        : "MODERATE",
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: "Q&A failed.", detail: err?.message ?? String(err) });
   }
 });
 

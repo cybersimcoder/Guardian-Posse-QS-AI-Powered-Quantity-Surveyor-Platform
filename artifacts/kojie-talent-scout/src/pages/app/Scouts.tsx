@@ -1607,7 +1607,6 @@ export default function Scouts() {
 
   return (
     <AppLayout>
-      <WelcomeBanner />
       <div className="mb-8 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold">Scouts</h1>
