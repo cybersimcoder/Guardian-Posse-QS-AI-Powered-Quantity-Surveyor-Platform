@@ -26,7 +26,10 @@ const DOMAINS = [
   { name:'ITAR & Export Provenance',   count:  4, color:'text-orange-400', border:'border-orange-500/30', bg:'bg-orange-500/5', pct: 1, desc:'FAM-IP custody, boundary, transaction, annual cert receipts.' },
   { name:'VeriGate Sovereign Bridge',  count: 10, color:'text-green-400',  border:'border-green-500/30',  bg:'bg-green-500/5',  pct: 2, desc:'FAM-VGS (GP-#1623–#1632): blockchain-on-blockchain; codeword lattice Ω₁–Ω₄; VGSSD-CR.' },
   { name:'Sovereign Platform Network', count: 10, color:'text-teal-400',   border:'border-teal-500/30',   bg:'bg-teal-500/5',   pct: 2, desc:'FAM-SPN (GP-#1633–#1642): receipt-native mesh; SPNSD-CR embeds VGSSD-CR.' },
-  { name:'Supporting Families',        count:123, color:'text-muted-foreground', border:'border-border/30', bg:'bg-muted/5',   pct:21, desc:'All remaining FAM families: OT/NC/CI/ZG/AB/SB/LS/RS/AUB/PQB/SAP/Nucleus PCM etc.' },
+  { name:'SovereignPi Hardware Fleet',  count:  7, color:'text-orange-400', border:'border-orange-500/30', bg:'bg-orange-500/5', pct: 1, desc:'SovereignPi node series (GP-#1847–#1853): FPEH/GHUB/MNTX/PTEX/PCMS/PQPI/CCPI — first-boot CRTA identity binding.' },
+  { name:'Log Aggregation Suite',       count: 30, color:'text-emerald-400',border:'border-emerald-500/30',bg:'bg-emerald-500/5',pct: 3, desc:'FAM-LAG (GP-#1854–#1883): 30-receipt sovereign log chain — LGSR source through LGDV drift verifier; AI triage, OT streams, fleet broadcast.' },
+  { name:'Sovereign Detection & Response', count:10, color:'text-red-400', border:'border-red-500/30',    bg:'bg-red-500/5',    pct: 1, desc:'FAM-SDR (GP-#1884–#1893): CRTA-sealed threat detection, behavioral baseline, playbook dispatch, quarantine, evidence packaging.' },
+  { name:'Supporting Families',         count:123, color:'text-muted-foreground', border:'border-border/30', bg:'bg-muted/5',  pct:20, desc:'All remaining FAM families: OT/NC/CI/ZG/AB/SB/LS/RS/AUB/PQB/SAP/Nucleus PCM etc.' },
 ];
 
 const TOTAL = TOTAL_INVENTIONS;
@@ -39,6 +42,7 @@ const MILESTONES = [
   { date:'2026-07', label:'Sensor/Photonics/OT/SpiderClaw', count:575, color:'text-amber-400' },
   { date:'2026-07', label:'Federal Compliance Suite (596)', count:596, color:'text-rose-400'   },
   { date:'2026-08', label:'VGS Blockchain-on-Blockchain + SPN Mesh (616)', count:616, color:'text-green-400' },
+  { date:'2026-08', label:'SovereignPi Fleet · FAM-LAG · FAM-SDR (892)',  count:892, color:'text-orange-400' },
 ];
 
 const MOAT_PILLARS = [
@@ -61,8 +65,11 @@ const KEY_FAMILIES = [
   { fam:'FAM-QD/QS/QM/FB', title:'AIGoverner^RTOS Stack',       inventions:16,routes:['/aigoverner-rtos'],                  color:'text-amber-400'  },
   { fam:'FAM-DL/LX/LP/LE', title:'Legal AI Chains',             inventions:20,routes:['/nucleus-distributed-legal'],        color:'text-sky-400'    },
   { fam:'FAM-PH/OC/WG/PI', title:'Sensor & Photonics Chain',    inventions:16,routes:['/laser-photonics'],                  color:'text-violet-400' },
-  { fam:'FAM-VGS',         title:'VeriGate Sovereign Bridge',   inventions:10,routes:['/verigate-sovereign-bridge'],        color:'text-green-400'  },
-  { fam:'FAM-SPN',         title:'Sovereign Platform Network',  inventions:10,routes:['/sovereign-platform-network'],       color:'text-teal-400'   },
+  { fam:'FAM-VGS',         title:'VeriGate Sovereign Bridge',      inventions:10,routes:['/verigate-sovereign-bridge'],        color:'text-green-400'  },
+  { fam:'FAM-SPN',         title:'Sovereign Platform Network',     inventions:10,routes:['/sovereign-platform-network'],       color:'text-teal-400'   },
+  { fam:'SovereignPi',     title:'SovereignPi Hardware Fleet',     inventions: 7,routes:['/sovereignpi-series'],               color:'text-orange-400' },
+  { fam:'FAM-LAG',         title:'Log Aggregation Suite',          inventions:30,routes:['/log-aggregation-suite'],            color:'text-emerald-400'},
+  { fam:'FAM-SDR',         title:'Sovereign Detection & Response', inventions:10,routes:['/sovereign-detection-response'],     color:'text-red-400'    },
 ];
 
 export default function PatentWall() {
@@ -89,7 +96,7 @@ export default function PatentWall() {
           </p>
           <div className="flex flex-wrap gap-6 justify-center">
             {[
-              { val:String(TOTAL_INVENTIONS), sub:'total inventions', label:'GP-#1 through GP-#1642' },
+              { val:String(TOTAL_INVENTIONS), sub:'total inventions', label:'GP-#1 through GP-#1893' },
               { val:'80+', sub:'patent families',  label:'interlocking coverage' },
               { val:'2026', sub:'all filed',       label:'§ 119(e) priority date' },
             ].map(s => (

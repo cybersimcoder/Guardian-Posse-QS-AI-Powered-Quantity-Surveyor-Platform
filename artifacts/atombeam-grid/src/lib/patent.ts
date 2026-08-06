@@ -21402,4 +21402,534 @@ export const PATENT_1781: PatentStatus = { stage: "preparing" };
 export const PATENT_1782: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1847
 
-export const TOTAL_INVENTIONS = 845; // +10 FAM-RMF (#1837–#1846)
+// ── SovereignPi Hardware Series (GP-#1847–#1853) ─────────────────────────────
+// Seven purpose-built Raspberry Pi node designs for the sovereign field fleet.
+// Each node type carries a sealed receipt identity bound at first-boot via
+// first-boot-register.sh — making the hardware itself a provenance artifact.
+// Patent application: GP-NP-95 (provisional, § 119(e)).
+
+/**
+ * PATENT_1783 — FPEH-CR: Field-Programmable Evidence Hub
+ * Multi-port FPGA-accelerated hub node for high-throughput receipt chain
+ * anchoring at the field edge. FPEH-CR seals the hub's ingestion manifest
+ * (source count, receipt count, throughput, issuedAt) proving audit continuity
+ * even under burst traffic from a large Pi fleet.
+ * FPEH-n = HMAC(K, hubId ∥ sourceCount ∥ receiptCount ∥ throughputKbps
+ *   ∥ fpgaFirmwareHash ∥ issuedAt ∥ prevFpehTag).
+ * Route: POST /api/sovereignpi/fpeh.
+ */
+export const PATENT_1783: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1784 — GHUB-CR: Governance Hub Node
+ * Central SovereignPi hub that brokers regulation updates, training-pack sync,
+ * and fleet-wide attestation. GHUB-CR seals each hub dispatch cycle so every
+ * downstream Pi can prove it received an up-to-date regulation corpus.
+ * GHUB-n = HMAC(K, hubId ∥ dispatchCycleId ∥ fleetSize ∥ packsDispatched
+ *   ∥ corpusVersion ∥ issuedAt ∥ prevGhubTag).
+ * Route: POST /api/sovereignpi/ghub.
+ */
+export const PATENT_1784: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1785 — MNTX-CR: Maintenance Node Extension
+ * Tamper-evident maintenance log chain for scheduled and corrective maintenance
+ * events on SovereignPi hardware. MNTX-CR seals each work-order action so the
+ * device history is legally provable without a separate CMMS.
+ * MNTX-n = HMAC(K, nodeId ∥ workOrderId ∥ actionType ∥ technicianHash
+ *   ∥ partsReplacedHash ∥ completedAt ∥ issuedAt ∥ prevMntxTag).
+ * Route: POST /api/sovereignpi/mntx.
+ */
+export const PATENT_1785: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1786 — PTEX-CR: Pen Test Execution Node
+ * Air-gapped Pi pre-loaded with the FAM-PTH tool chain and isolated network
+ * interface for in-scope-only scans. PTEX-CR seals each scan job with scope
+ * boundary hash, tool version, and result summary — preventing scope creep.
+ * PTEX-n = HMAC(K, nodeId ∥ scanJobId ∥ scopeBoundaryHash ∥ toolVersionHash
+ *   ∥ findingCount ∥ criticalCount ∥ resultHash ∥ issuedAt ∥ prevPtexTag).
+ * Route: POST /api/sovereignpi/ptex.
+ */
+export const PATENT_1786: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1787 — PCMS-CR: PCM Sovereign Node
+ * Dedicated PCM^RTOS compression and decompression node with Nucleus KISS
+ * codec running on-chip via abcodec identifiers. PCMS-CR seals each encode/
+ * decode cycle with compression ratio, codec version, and WCET bound.
+ * PCMS-n = HMAC(K, nodeId ∥ sessionId ∥ codecVersionHash ∥ inputSizeBytes
+ *   ∥ outputSizeBytes ∥ compressionRatio ∥ wcetUs ∥ issuedAt ∥ prevPcmsTag).
+ * Route: POST /api/sovereignpi/pcms.
+ */
+export const PATENT_1787: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1788 — PQPI-CR: Post-Quantum Pi Node
+ * ML-KEM-768 key vault + ML-DSA-65 signing node for sovereign post-quantum
+ * operations at the field edge. PQPI-CR seals each key-encapsulation event
+ * with algorithm, ciphertext digest, and session epoch — proving CNSA 2.0
+ * compliance without exposing key material.
+ * PQPI-n = HMAC(K, nodeId ∥ sessionId ∥ kemAlgorithm ∥ ciphertextDigest
+ *   ∥ sessionEpoch ∥ issuedAt ∥ prevPqpiTag).
+ * Route: POST /api/sovereignpi/pqpi.
+ */
+export const PATENT_1788: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1789 — CCPI-CR: Compliance Chain Pi Node
+ * Dedicated compliance receipt-chain processor for the FAM-RMF/STG/AGP
+ * workflow families. CCPI-CR seals each compliance workflow run with the
+ * active regulatory framework, control count, and pass/fail verdict —
+ * enabling fully air-gapped NIST RMF continuous monitoring.
+ * CCPI-n = HMAC(K, nodeId ∥ runId ∥ framework ∥ controlsEvaluated
+ *   ∥ satisfiedCount ∥ failedCount ∥ verdict ∥ issuedAt ∥ prevCcpiTag).
+ * Route: POST /api/sovereignpi/ccpi.
+ */
+export const PATENT_1789: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1854 (consumed by FAM-LAG below)
+
+// ── FAM-LAG — Sovereign Log Aggregation Suite (GP-#1854–#1883) ───────────────
+// 30-receipt chain covering the full lifecycle of sovereign log data from first
+// ingestion at the field edge through AI triage, OT streams, forensic sealing,
+// fleet broadcast, and regulatory export. Built to run on-device across the
+// SovereignPi fleet with no cloud dependency.
+// Patent application: GP-NP-96 (provisional, § 119(e)).
+
+/**
+ * PATENT_1790 — LGSR-CR: Log Source Receipt (LAG-I)
+ * Sealed source identification at the first log ingestion point.
+ * LGSR-n = HMAC(K, sourceId ∥ sourceType ∥ hostFingerprint ∥ firstEventTs
+ *   ∥ eventCount ∥ schemaVersionHash ∥ issuedAt ∥ prevLgsrTag).
+ * Proves chain of custody from the originating process; retroactive log
+ * injection detectable from broken prevLgsrTag sequence.
+ * Route: POST /api/lag/lgsr.
+ */
+export const PATENT_1790: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1791 — LGES-CR: Edge Sink Receipt (LAG-II)
+ * Edge-node log sink with local CRTA seal before forwarding upstream.
+ * LGES-n = HMAC(K, sinkId ∥ nodeId ∥ batchId ∥ batchSizeBytes ∥ eventCount
+ *   ∥ lgsrTagBundleHash ∥ forwardedAt ∥ issuedAt ∥ prevLgesTag).
+ * Any truncation or modification in transit is detectable at the hub.
+ * Route: POST /api/lag/lges.
+ */
+export const PATENT_1791: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1792 — LGBD-CR: Bulk Dispatcher Receipt (LAG-III)
+ * Bulk log dispatch from Pi fleet to hub with delta compression.
+ * LGBD-n = HMAC(K, dispatchId ∥ nodeCount ∥ totalEventsDispatched
+ *   ∥ compressedSizeBytes ∥ deltaBaseHash ∥ issuedAt ∥ prevLgbdTag).
+ * Compression ratio sealed into the receipt; inflated replays detectable.
+ * Route: POST /api/lag/lgbd.
+ */
+export const PATENT_1792: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1793 — LGMR-CR: Multi-Stream Router Receipt (LAG-IV)
+ * Routes log streams from multiple sources by regulatory category and severity.
+ * LGMR-n = HMAC(K, routerId ∥ streamCount ∥ categoryMapHash ∥ droppedCount
+ *   ∥ routedCount ∥ highPriorityCount ∥ issuedAt ∥ prevLgmrTag).
+ * Dropped-count sealed in; silent drop attacks are detectable.
+ * Route: POST /api/lag/lgmr.
+ */
+export const PATENT_1793: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1794 — LGSB-CR: Sovereignty Boundary Receipt (LAG-V)
+ * Marks every log entry that crosses the sovereignty boundary (Pi → cloud or
+ * Pi → partner network) with the transfer policy hash in effect at transfer time.
+ * LGSB-n = HMAC(K, entryId ∥ sourceNodeId ∥ destZone ∥ policyHash
+ *   ∥ redactionApplied ∥ transferTs ∥ issuedAt ∥ prevLgsbTag).
+ * Unauthorized cross-boundary transfers produce a LGSB-CR with POLICY_MISMATCH.
+ * Route: POST /api/lag/lgsb.
+ */
+export const PATENT_1794: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1795 — LGTF-CR: Tamper-Flag Receipt (LAG-VI)
+ * Injected automatically when a log sequence number gap is detected,
+ * indicating possible deletion or injection between sequence numbers.
+ * LGTF-n = HMAC(K, streamId ∥ expectedSeq ∥ observedSeq ∥ gapSize
+ *   ∥ detectionMethod ∥ severity ∥ issuedAt ∥ prevLgtfTag).
+ * A LGTF-CR receipt is self-authenticating: its presence proves detection,
+ * and its prevLgtfTag links it to the surrounding intact chain.
+ * Route: POST /api/lag/lgtf.
+ */
+export const PATENT_1795: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1796 — LGEF-CR: Evidence Formatter Receipt (LAG-VII)
+ * Formats raw log entries into regulatory evidence packages aligned to
+ * CMMC AU.3, NIST SP 800-92, and NRC 10 CFR 50 Appendix B.
+ * LGEF-n = HMAC(K, batchId ∥ regulatoryStandard ∥ entryCount ∥ formatVersion
+ *   ∥ outputHash ∥ retentionClass ∥ issuedAt ∥ prevLgefTag).
+ * Route: POST /api/lag/lgef.
+ */
+export const PATENT_1796: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1797 — LGPF-CR: Policy Filter Receipt (LAG-VIII)
+ * Applies regulatory retention, redaction, and classification policy per
+ * log entry category before storage or forwarding.
+ * LGPF-n = HMAC(K, policyId ∥ policyVersionHash ∥ entriesEvaluated
+ *   ∥ entriesRedacted ∥ entriesRetained ∥ entriesDropped
+ *   ∥ issuedAt ∥ prevLgpfTag).
+ * Route: POST /api/lag/lgpf.
+ */
+export const PATENT_1797: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1798 — LGFS-CR: Forensic Seal Receipt (LAG-IX)
+ * Seals a forensic snapshot of the log aggregation state at an investigation
+ * trigger event. The snapshot includes the top-of-chain receipt tag for every
+ * active stream at the moment of trigger.
+ * LGFS-n = HMAC(K, caseId ∥ triggerEvent ∥ triggerTs ∥ streamCount
+ *   ∥ chainHeadsHash ∥ investigatorHash ∥ issuedAt ∥ prevLgfsTag).
+ * Route: POST /api/lag/lgfs.
+ */
+export const PATENT_1798: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1799 — LGVS-CR: Volume Sentinel Receipt (LAG-X)
+ * Detects and seals sudden log volume spikes as a DDoS or log-flood indicator.
+ * LGVS-n = HMAC(K, sentinelId ∥ windowSeconds ∥ baselineEps ∥ observedEps
+ *   ∥ spikeRatio ∥ sourceNodeId ∥ alertLevel ∥ issuedAt ∥ prevLgvsTag).
+ * A spike ratio > 10× triggers LGAL-CR simultaneously.
+ * Route: POST /api/lag/lgvs.
+ */
+export const PATENT_1799: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1800 — LGCX-CR: Cross-Index Receipt (LAG-XI)
+ * Cross-indexes log entries by activity ID, enabling correlation queries
+ * across streams without a centralized SIEM. The index manifest is sealed.
+ * LGCX-n = HMAC(K, indexId ∥ activityId ∥ streamCount ∥ entryCount
+ *   ∥ indexManifestHash ∥ issuedAt ∥ prevLgcxTag).
+ * Route: POST /api/lag/lgcx.
+ */
+export const PATENT_1800: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1801 — LGSH-CR: Shard Handler Receipt (LAG-XII)
+ * Handles sharded log storage across the Pi fleet with a sealed shard manifest.
+ * LGSH-n = HMAC(K, shardSetId ∥ shardCount ∥ totalEntries ∥ shardManifestHash
+ *   ∥ primaryNodeId ∥ replicaNodeIds ∥ issuedAt ∥ prevLgshTag).
+ * Missing shards are detectable from shardManifestHash mismatch on reassembly.
+ * Route: POST /api/lag/lgsh.
+ */
+export const PATENT_1801: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1802 — LGAI-CR: AI Triage Receipt (LAG-XIII)
+ * AI-driven log triage: classifies log entries by regulatory/threat category
+ * using the on-device Ollama model. The model fingerprint and classification
+ * result are sealed so triage decisions are auditable without model access.
+ * LGAI-n = HMAC(K, batchId ∥ modelFingerprint ∥ entriesTriaged
+ *   ∥ categoryDistributionHash ∥ highPriorityCount ∥ issuedAt ∥ prevLgaiTag).
+ * Route: POST /api/lag/lgai.
+ */
+export const PATENT_1802: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1803 — LGCA-CR: Chain Anchor Receipt (LAG-XIV)
+ * Top-of-chain anchor linking all active sub-receipts in the aggregation suite.
+ * LGCA-n = HMAC(K, anchorId ∥ activeStreams ∥ chainHeadsHash ∥ totalEventsSealed
+ *   ∥ lastLgsrTag ∥ lastLgesTag ∥ lastLgaiTag ∥ issuedAt ∥ prevLgcaTag).
+ * A single LGCA-CR can be submitted to a regulator as proof of log integrity.
+ * Route: POST /api/lag/lgca.
+ */
+export const PATENT_1803: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1804 — LGIM-CR: Integrity Manifest Receipt (LAG-XV)
+ * Generates periodic integrity manifests over log collections — a hash-of-hashes
+ * spanning all active chains at a scheduled interval.
+ * LGIM-n = HMAC(K, manifestId ∥ periodStart ∥ periodEnd ∥ chainCount
+ *   ∥ manifestHash ∥ scheduledInterval ∥ issuedAt ∥ prevLgimTag).
+ * Route: POST /api/lag/lgim.
+ */
+export const PATENT_1804: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1805 — LGML-CR: Multi-Level Security Receipt (LAG-XVI)
+ * Handles multi-level security marking on log entries: UNCLASSIFIED, CUI,
+ * CONTROLLED, SECRET. Each classification boundary crossing is sealed.
+ * LGML-n = HMAC(K, entryId ∥ sourceClassification ∥ destClassification
+ *   ∥ crossingJustificationHash ∥ authorizedByHash ∥ issuedAt ∥ prevLgmlTag).
+ * Route: POST /api/lag/lgml.
+ */
+export const PATENT_1805: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1806 — LGSP-CR: Sovereign Push Receipt (LAG-XVII)
+ * Seals hub-to-Pi configuration pushes: retention rule updates, policy
+ * filter versions, and schema changes broadcast to the fleet.
+ * LGSP-n = HMAC(K, pushId ∥ hubId ∥ targetFleetHash ∥ configVersionHash
+ *   ∥ retentionRulesHash ∥ pushTs ∥ issuedAt ∥ prevLgspTag).
+ * Route: POST /api/lag/lgsp.
+ */
+export const PATENT_1806: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1807 — LGRE-CR: Replay Engine Receipt (LAG-XVIII)
+ * Sealed log replay for incident reconstruction with guaranteed temporal
+ * ordering. The replay manifest is sealed with the case ID so any post-
+ * replay modification of the reconstructed timeline is detectable.
+ * LGRE-n = HMAC(K, replayId ∥ caseId ∥ timeRangeStart ∥ timeRangeEnd
+ *   ∥ entryCount ∥ replayManifestHash ∥ issuedAt ∥ prevLgreTag).
+ * Route: POST /api/lag/lgre.
+ */
+export const PATENT_1807: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1808 — LGCM-CR: Compliance Map Receipt (LAG-XIX)
+ * Maps log event codes to compliance controls — CMMC AU.3, NIST AU-2,
+ * NRC 10 CFR 50.72 — generating a per-control log coverage report.
+ * LGCM-n = HMAC(K, mapRunId ∥ standardVersion ∥ controlsEvaluated
+ *   ∥ controlsMapped ∥ controlsWithGaps ∥ coverageHash ∥ issuedAt ∥ prevLgcmTag).
+ * Route: POST /api/lag/lgcm.
+ */
+export const PATENT_1808: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1809 — LGNE-CR: Network Event Receipt (LAG-XX)
+ * Specialised receipt for network-layer events: packet flows, session
+ * establishment, protocol anomalies (Modbus, DNP3, TCP/UDP).
+ * LGNE-n = HMAC(K, flowId ∥ protocol ∥ srcIpHash ∥ dstIpHash ∥ portPair
+ *   ∥ byteCount ∥ anomalyFlag ∥ issuedAt ∥ prevLgneTag).
+ * Route: POST /api/lag/lgne.
+ */
+export const PATENT_1809: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1810 — LGNR-CR: Null-Rate Receipt (LAG-XXI)
+ * Seals periods of zero log activity — an absence-of-evidence receipt.
+ * Critical for regulated environments where silence may indicate a sensor
+ * failure, network outage, or deliberate log suppression.
+ * LGNR-n = HMAC(K, streamId ∥ silenceStart ∥ silenceEnd ∥ expectedSourceCount
+ *   ∥ receivedSourceCount ∥ silenceReason ∥ issuedAt ∥ prevLgnrTag).
+ * Route: POST /api/lag/lgnr.
+ */
+export const PATENT_1810: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1811 — LGCL-CR: Chain Link Receipt (LAG-XXII)
+ * Links the log chains from adjacent Pi nodes to form a fleet-wide log graph.
+ * LGCL-n = HMAC(K, linkId ∥ nodeAId ∥ nodeBId ∥ nodeATopTag ∥ nodeBTopTag
+ *   ∥ linkTs ∥ sharedEventDigest ∥ issuedAt ∥ prevLgclTag).
+ * Two nodes that share an event can prove they saw the same event version
+ * without revealing the event content.
+ * Route: POST /api/lag/lgcl.
+ */
+export const PATENT_1811: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1812 — LGFR-CR: Format Router Receipt (LAG-XXIII)
+ * Routes log entries to format-specific consumers: syslog (RFC 5424),
+ * CEF (ArcSight), LEEF (QRadar), OCSF, and native GP JSON.
+ * LGFR-n = HMAC(K, routerId ∥ sourceFormat ∥ destFormat ∥ entryCount
+ *   ∥ transformVersionHash ∥ issuedAt ∥ prevLgfrTag).
+ * Format transformation is sealed; silent schema mutations are detectable.
+ * Route: POST /api/lag/lgfr.
+ */
+export const PATENT_1812: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1813 — LGOT-CR: OT Stream Receipt (LAG-XXIV)
+ * Specialised receipt for OT/ICS log streams: Modbus, DNP3, PROFINET,
+ * EtherNet/IP. Each OT polling cycle is sealed as an evidence unit.
+ * LGOT-n = HMAC(K, plcId ∥ protocol ∥ pollingCycleId ∥ registerCount
+ *   ∥ anomalyFlags ∥ setpointDeltaHash ∥ issuedAt ∥ prevLgotTag).
+ * Setpoint tampering is detectable from setpointDeltaHash across cycles.
+ * Route: POST /api/lag/lgot.
+ */
+export const PATENT_1813: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1814 — LGAL-CR: Alert Log Receipt (LAG-XXV)
+ * Seals alert-level log entries with escalation path and SOC notification
+ * receipt — proving the alert was dispatched within the required SLA window.
+ * LGAL-n = HMAC(K, alertId ∥ alertLevel ∥ sourceStreamId ∥ escalationPath
+ *   ∥ notifiedAt ∥ slaWindowSeconds ∥ withinSla ∥ issuedAt ∥ prevLgalTag).
+ * Route: POST /api/lag/lgal.
+ */
+export const PATENT_1814: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1815 — LGWH-CR: Webhook Delivery Receipt (LAG-XXVI)
+ * Seals webhook delivery of critical log events to external SIEM/SOC
+ * endpoints — proving delivery, not just dispatch.
+ * LGWH-n = HMAC(K, webhookId ∥ destUrlHash ∥ payloadHash ∥ httpStatus
+ *   ∥ deliveryLatencyMs ∥ retryCount ∥ issuedAt ∥ prevLgwhTag).
+ * Failed deliveries produce a LGWH-CR with DELIVERY_FAILED and a retryCount.
+ * Route: POST /api/lag/lgwh.
+ */
+export const PATENT_1815: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1816 — LGSC-CR: Signature Check Receipt (LAG-XXVII)
+ * Applies FAM-SDR threat signature scanning to incoming log batches.
+ * LGSC-n = HMAC(K, batchId ∥ signatureDbVersion ∥ entriesScanned
+ *   ∥ matchCount ∥ matchSigIds ∥ clearCount ∥ issuedAt ∥ prevLgscTag).
+ * A CLEAR receipt proves the batch was scanned against a known signature
+ * version — not just that no threats were found.
+ * Route: POST /api/lag/lgsc.
+ */
+export const PATENT_1816: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1817 — LGEX-CR: Export Receipt (LAG-XXVIII)
+ * Seals log export bundles for regulatory submission with a checksum manifest
+ * over the exported files and the regulatory standard cited.
+ * LGEX-n = HMAC(K, exportId ∥ regulatoryStandard ∥ fileCount ∥ totalSizeBytes
+ *   ∥ checksumManifestHash ∥ exportedAt ∥ recipientHash ∥ issuedAt ∥ prevLgexTag).
+ * Route: POST /api/lag/lgex.
+ */
+export const PATENT_1817: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1818 — LGRT-CR: Retention Tracker Receipt (LAG-XXIX)
+ * Tracks and seals log retention expiry events per regulatory requirement —
+ * proving that expired logs were purged on schedule, not early or late.
+ * LGRT-n = HMAC(K, policyId ∥ policyVersionHash ∥ streamId ∥ retentionDays
+ *   ∥ scheduledPurgeDate ∥ actualPurgeDate ∥ purgedCount ∥ issuedAt ∥ prevLgrtTag).
+ * Route: POST /api/lag/lgrt.
+ */
+export const PATENT_1818: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1819 — LGDV-CR: Drift Verifier Receipt (LAG-XXX)
+ * Terminal receipt of the FAM-LAG family. Verifies log schema and format
+ * consistency across all fleet nodes — detecting schema drift introduced
+ * by OS updates, agent upgrades, or misconfiguration.
+ * LGDV-n = HMAC(K, driftCheckId ∥ fleetSize ∥ nodesChecked ∥ nodesConsistent
+ *   ∥ nodesDrifted ∥ driftedNodeIds ∥ canonicalSchemaHash ∥ issuedAt ∥ prevLgdvTag).
+ * A fleet with LGDV-CR CONSISTENT can be submitted as a single evidence unit.
+ * Route: POST /api/lag/lgdv.
+ */
+export const PATENT_1819: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1884 (consumed by FAM-SDR below)
+
+// ── FAM-SDR — Sovereign Detection & Response Suite (GP-#1884–#1893) ───────────
+// 10-receipt chain closing the loop on FAM-LAG: once logs are aggregated and
+// signatures applied, SDR detects anomalies, dispatches playbooks, quarantines
+// compromised nodes, packages evidence for regulators, and publishes the threat
+// feed across the fleet — all sealed with CRTA receipts.
+// Patent application: GP-NP-97 (provisional, § 119(e)).
+
+/**
+ * PATENT_1820 — SDRA-CR: Detection Root Anchor (SDR-I)
+ * Every threat detection event is anchored here before any response is
+ * dispatched. SDRA-CR seals the anomaly descriptor, originating LGCA-CR tag,
+ * and confidence score — creating an immutable detection record.
+ * SDRA-n = HMAC(K, detectionId ∥ anomalyType ∥ confidenceScore ∥ lgcaTag
+ *   ∥ sourceNodeId ∥ detectedAt ∥ issuedAt ∥ prevSdraTag).
+ * Route: POST /api/sdr/sdra.
+ */
+export const PATENT_1820: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1821 — SDRB-CR: Behavioral Baseline Receipt (SDR-II)
+ * Per-node rolling behavioral baseline computed from FAM-LAG log streams.
+ * Deviations exceeding the z-score threshold generate an SDRB-CR with
+ * ANOMALY verdict linked to the originating LGVS-CR.
+ * SDRB-n = HMAC(K, nodeId ∥ metricCategory ∥ baselineWindowHours ∥ meanEps
+ *   ∥ stddevEps ∥ observedEps ∥ zScore ∥ verdict ∥ issuedAt ∥ prevSdrbTag).
+ * Route: POST /api/sdr/sdrb.
+ */
+export const PATENT_1821: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1822 — SDRC-CR: Correlation Engine Receipt (SDR-III)
+ * Cross-node multi-stream correlation across LGSR + LGES + LGNE streams
+ * on a configurable time window. Coordinated multi-node events produce a
+ * single SDRC-CR linking all participating node chain heads.
+ * SDRC-n = HMAC(K, correlationId ∥ windowSeconds ∥ nodeCount ∥ streamCount
+ *   ∥ participatingNodeChainHeadsHash ∥ patternMatchedHash ∥ issuedAt ∥ prevSdrcTag).
+ * Route: POST /api/sdr/sdrc.
+ */
+export const PATENT_1822: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1823 — SDRS-CR: Sovereign Signature Store Receipt (SDR-IV)
+ * Air-gapped threat signature database synced from hub to fleet via LGSP-CR.
+ * SDRS-CR seals each signature-set update so every Pi can prove its detection
+ * engine was current at the time of a scan.
+ * SDRS-n = HMAC(K, sigSetId ∥ sigSetVersion ∥ sigCount ∥ sigSetHash
+ *   ∥ previousSigSetHash ∥ syncedAt ∥ issuedAt ∥ prevSdrsTag).
+ * Route: POST /api/sdr/sdrs.
+ */
+export const PATENT_1823: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1824 — SDRP-CR: Playbook Dispatch Receipt (SDR-V)
+ * Automated response playbook triggered on anomaly category. Each playbook
+ * step (isolate / notify / capture / report) is sealed as a sub-receipt
+ * chained under SDRP-CR.
+ * SDRP-n = HMAC(K, playbookId ∥ playbookVersion ∥ triggerId ∥ sdraTag
+ *   ∥ stepsDispatched ∥ stepsCompleted ∥ issuedAt ∥ prevSdrpTag).
+ * Route: POST /api/sdr/sdrp.
+ */
+export const PATENT_1824: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1825 — SDRI-CR: Incident Record Receipt (SDR-VI)
+ * Immutable incident record sealing the full detection-to-close lifecycle.
+ * Aligned to CMMC IR.2 (incident reporting) and NRC 10 CFR 50.72 event
+ * notification requirements.
+ * SDRI-n = HMAC(K, incidentId ∥ sdraTag ∥ sdrpTag ∥ severity ∥ affectedNodeIds
+ *   ∥ regulatoryNotificationRequired ∥ closedAt ∥ issuedAt ∥ prevSdriTag).
+ * Route: POST /api/sdr/sdri.
+ */
+export const PATENT_1825: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1826 — SDRQ-CR: Sovereign Quarantine Receipt (SDR-VII)
+ * Network-layer quarantine command broadcast to the Pi fleet: iptables rule
+ * injection with CRTA receipt proving the command was authorized and applied.
+ * Rollback is also sealed — proving the quarantine was lifted on schedule.
+ * SDRQ-n = HMAC(K, quarantineId ∥ targetNodeId ∥ iptablesRuleHash ∥ authorizedByHash
+ *   ∥ appliedAt ∥ rollbackScheduledAt ∥ issuedAt ∥ prevSdrqTag).
+ * Route: POST /api/sdr/sdrq.
+ */
+export const PATENT_1826: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1827 — SDRE-CR: Evidence Package Receipt (SDR-VIII)
+ * Bundles incident records, log extracts, and CRTA receipt chains into a
+ * signed ZIP for regulatory submission — analogous to a sealed court exhibit.
+ * SDRE-n = HMAC(K, packageId ∥ incidentId ∥ sdriTag ∥ fileCount ∥ totalSizeBytes
+ *   ∥ manifestHash ∥ recipientHash ∥ submissionDeadline ∥ issuedAt ∥ prevSdreTag).
+ * Route: POST /api/sdr/sdre.
+ */
+export const PATENT_1827: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1828 — SDRF-CR: Fleet Threat Broadcast Receipt (SDR-IX)
+ * Hub pushes new threat signatures and playbook updates to the fleet in real
+ * time. SDRF-CR seals each broadcast with delta size and acknowledgment count —
+ * proving every Pi in scope received the update.
+ * SDRF-n = HMAC(K, broadcastId ∥ sigSetVersion ∥ playbookVersion ∥ fleetSize
+ *   ∥ ackedCount ∥ failedCount ∥ deltaSizeBytes ∥ issuedAt ∥ prevSdrfTag).
+ * Route: POST /api/sdr/sdrf.
+ */
+export const PATENT_1828: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1829 — SDRD-CR: Executive Detection Dashboard Receipt (SDR-X)
+ * Terminal receipt of the FAM-SDR family. Seals the periodic detection
+ * posture report: anomaly counts by category and severity, open incidents,
+ * mean time to detect (MTTD), mean time to respond (MTTR), and CMMC IR
+ * compliance posture — providing a single auditable dashboard snapshot.
+ * SDRD-n = HMAC(K, reportId ∥ periodStart ∥ periodEnd ∥ anomalyCount
+ *   ∥ openIncidents ∥ mttdSeconds ∥ mttrSeconds ∥ cmmc_ir_status
+ *   ∥ issuedAt ∥ prevSdrdTag).
+ * Route: POST /api/sdr/sdrd.
+ */
+export const PATENT_1829: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1894
+
+export const TOTAL_INVENTIONS = 892; // +7 SovereignPi (#1847–#1853) +30 FAM-LAG (#1854–#1883) +10 FAM-SDR (#1884–#1893)

@@ -120,6 +120,9 @@ const CyberInsurance                     = lazy(() => import("@/pages/CyberInsur
 const CmmcC3pao                          = lazy(() => import("@/pages/CmmcC3pao"));
 const ItarProvenance                     = lazy(() => import("@/pages/ItarProvenance"));
 const PatentWall                         = lazy(() => import("@/pages/PatentWall"));
+const SovereignPiSeries                  = lazy(() => import("@/pages/SovereignPiSeries"));
+const LogAggregationSuite                = lazy(() => import("@/pages/LogAggregationSuite"));
+const SovereignDetectionResponse         = lazy(() => import("@/pages/SovereignDetectionResponse"));
 const OnPremDeploy                       = lazy(() => import("@/pages/OnPremDeploy"));
 const OfflineGovernanceProof             = lazy(() => import("@/pages/OfflineGovernanceProof"));
 const OfflineBusinessOps                 = lazy(() => import("@/pages/OfflineBusinessOps"));
@@ -579,6 +582,9 @@ function Router() {
             <Route path="/cmmc-c3pao" component={CmmcC3pao} />
             <Route path="/itar-provenance" component={ItarProvenance} />
             <Route path="/patent-wall" component={PatentWall} />
+            <Route path="/sovereignpi-series" component={SovereignPiSeries} />
+            <Route path="/log-aggregation-suite" component={LogAggregationSuite} />
+            <Route path="/sovereign-detection-response" component={SovereignDetectionResponse} />
             <Route path="/on-prem-deploy" component={OnPremDeploy} />
             <Route path="/offline-governance-proof" component={OfflineGovernanceProof} />
             <Route path="/offline-business-ops" component={OfflineBusinessOps} />
