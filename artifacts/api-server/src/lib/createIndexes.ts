@@ -1113,6 +1113,65 @@ export async function createIndexes(
         failures.push(`extra ${name}: ${err?.message ?? err}`);
       }
     }
+  // ── Regulation Update Tracker tables ───────────────────────────────────────
+  for (const { name, ddl } of [
+    {
+      name: "reg_tracker_state",
+      ddl: `CREATE TABLE IF NOT EXISTS reg_tracker_state (
+        framework_id      TEXT PRIMARY KEY,
+        framework_name    TEXT NOT NULL,
+        last_fingerprint  TEXT NOT NULL,
+        last_version      TEXT NOT NULL,
+        last_checked_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        url               TEXT NOT NULL DEFAULT ''
+      )`,
+    },
+    {
+      name: "reg_update_events",
+      ddl: `CREATE TABLE IF NOT EXISTS reg_update_events (
+        id              SERIAL PRIMARY KEY,
+        framework_id    TEXT NOT NULL,
+        framework_name  TEXT NOT NULL,
+        change_type     TEXT NOT NULL,
+        previous_value  TEXT,
+        current_value   TEXT NOT NULL,
+        summary         TEXT NOT NULL,
+        url             TEXT NOT NULL DEFAULT '',
+        detected_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        notified_at     TIMESTAMPTZ
+      )`,
+    },
+    {
+      name: "reg_tracker_runs",
+      ddl: `CREATE TABLE IF NOT EXISTS reg_tracker_runs (
+        id                  SERIAL PRIMARY KEY,
+        ran_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        frameworks_checked  INTEGER NOT NULL DEFAULT 0,
+        changes_found       INTEGER NOT NULL DEFAULT 0,
+        email_sent          BOOLEAN NOT NULL DEFAULT FALSE,
+        notify_email        TEXT
+      )`,
+    },
+    {
+      name: "idx_reg_update_events_framework",
+      ddl: `CREATE INDEX IF NOT EXISTS idx_reg_update_events_framework
+            ON reg_update_events (framework_id, detected_at DESC)`,
+    },
+    {
+      name: "idx_reg_update_events_unnotified",
+      ddl: `CREATE INDEX IF NOT EXISTS idx_reg_update_events_unnotified
+            ON reg_update_events (notified_at)
+            WHERE notified_at IS NULL`,
+    },
+  ]) {
+    try {
+      await client.query(ddl);
+      console.log(`[DB] reg-tracker: ${name} ready`);
+    } catch (err: any) {
+      console.warn(`[DB] reg-tracker DDL failed (${name}):`, err?.message);
+    }
+  }
+
   } finally {
     client.release();
   }

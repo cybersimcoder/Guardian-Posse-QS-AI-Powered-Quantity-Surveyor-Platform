@@ -369,6 +369,12 @@ router.use(fpeTrainingPacksRouter);
 import piNodesRouter from "./piNodes.js";
 router.use(piNodesRouter);
 
+// ── Regulation Update Tracker — GP-#1992 ─────────────────────────────────────
+// Public read endpoints (frameworks, events, status) + admin-gated manual run.
+// MUST stay before protectedRouter — public endpoints need no auth.
+import regTrackerRouter from "./reg-tracker.js";
+router.use(regTrackerRouter);
+
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);
@@ -821,6 +827,5 @@ router.use("/wup", wupRouter);
 // Stack pages. Allowlist-gated; no directory traversal possible.
 import patentFilingRouter from "./patent-filing.js";
 router.use(patentFilingRouter);
-
 
 export default router;

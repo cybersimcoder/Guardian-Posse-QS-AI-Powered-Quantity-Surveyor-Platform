@@ -346,4 +346,10 @@ async function runStartupTasks() {
     const { startLegalVerifyStabilityScheduler } = await import("./services/legalVerifyStabilityScheduler.js");
     startLegalVerifyStabilityScheduler();
   });
+  // Weekly regulation update tracker — checks NIST/ISO/FedRAMP/CMMC/IEC/NERC
+  // for version changes every Monday ~08:00 UTC; sends email digest on changes.
+  await step("regUpdateScheduler", async () => {
+    const { startRegUpdateScheduler } = await import("./services/regUpdateScheduler.js");
+    startRegUpdateScheduler();
+  });
 }
