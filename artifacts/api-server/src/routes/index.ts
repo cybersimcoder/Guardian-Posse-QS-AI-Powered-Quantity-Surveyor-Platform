@@ -764,6 +764,21 @@ router.use(artailsBridgeRouter);
 import emergencyBeaconRouter from "./emergency-beacon.js";
 router.use(emergencyBeaconRouter);
 
+// ── GP Brand Agent Brief — machine-readable brand instruction package ─────────
+// Returns CSS tokens, badge HTML, text replacements, verification checklist,
+// and a ready-to-paste Replit Agent prompt for partner projects.
+// Public — no auth required (external agents need to read this without a key).
+import brandAgentBriefRouter from "./brand-agent-brief.js";
+router.use(brandAgentBriefRouter);
+
+// ── CodeSearcher Sovereign Bridge — FAM-CSB GP-#1986–#1991 · GP-NP-108 ────────
+// Bidirectional relay between codesearcher.replit.app and GP.
+// VCG govern gate (x-api-key). Status + intel endpoints are public;
+// query, spiderclaw, ai-govern require KOJIE_API_KEY.
+// MUST be before protectedRouter for the same requireAuth reason as gp-rtos.
+import codesearcherBridgeRouter from "./codesearcher-bridge.js";
+router.use(codesearcherBridgeRouter);
+
 // ── Forward Plan Engine — Project Controls Intelligence ───────────────────────
 // Must be before ClaraNotes (ClaraNotes has a broad auth guard that intercepts
 // all unmatched routes and returns not_found if mounted first).

@@ -19,6 +19,7 @@ import ZkpAttestationSuite from "@/pages/ZkpAttestationSuite";
 import NucleusKissSuite from "@/pages/NucleusKissSuite";
 import ArtailsBridge from "@/pages/ArtailsBridge";
 import SafetyBeacon from "@/pages/SafetyBeacon";
+import CodeSearcherBridge from "@/pages/CodeSearcherBridge";
 
 import Dashboard from "@/pages/dashboard";
 import Hub from "@/pages/hub";
@@ -670,6 +671,7 @@ function GatedRouter() {
             <Route path="/site-command-center" component={SiteCommandCenter} />
             <Route path="/artrails-bridge" component={ArtailsBridge} />
             <Route path="/safety-beacon" component={SafetyBeacon} />
+            <Route path="/codesearcher-bridge" component={CodeSearcherBridge} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>
