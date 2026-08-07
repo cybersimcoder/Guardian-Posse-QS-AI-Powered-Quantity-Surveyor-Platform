@@ -207,7 +207,36 @@ SERVICE
 sudo systemctl daemon-reload
 ok "Systemd service created (not started yet — deploy your app bundle first)"
 
-# ── 11. Health check ──────────────────────────────────────────────────────────
+# ── 11. Skill pack auto-ingest helper ────────────────────────────────────────
+# Call this function AFTER you start the agent service.
+ingest_skill_packs() {
+  local BASE_URL="http://localhost:${apiPort}"
+  local PACKS=(${skillPacks.join(" ")})
+  log "Waiting for SpiderClaw agent to accept connections..."
+  for i in $(seq 1 30); do
+    if curl -sf "\${BASE_URL}/health" > /dev/null 2>&1; then
+      ok "Agent is up"
+      break
+    fi
+    sleep 2
+    if [[ \$i -eq 30 ]]; then
+      warn "Agent did not respond after 60 s — run ingest_skill_packs() manually later"
+      return 1
+    fi
+  done
+  for PACK_ID in "\${PACKS[@]}"; do
+    log "Ingesting skill pack: \${PACK_ID}..."
+    RESULT=\$(curl -sf -X POST "\${BASE_URL}/api/spiderclaw/skill-packs/\${PACK_ID}/ingest" 2>&1)
+    if echo "\${RESULT}" | grep -q '"ok":true'; then
+      ok "Ingested: \${PACK_ID}"
+    else
+      warn "Ingest failed for \${PACK_ID} — retry: curl -X POST \${BASE_URL}/api/spiderclaw/skill-packs/\${PACK_ID}/ingest"
+    fi
+  done
+  ok "Skill pack ingest complete (${skillPacks.length} pack(s))"
+}
+
+# ── 12. Summary ───────────────────────────────────────────────────────────────
 echo ""
 echo "───────────────────────────────────────────────"
 ok "Bootstrap complete! Node ID: ${nodeId}"
@@ -215,9 +244,12 @@ echo ""
 echo "Next steps:"
 echo "  1. Deploy your app bundle to /opt/spiderclaw/"
 echo "  2. sudo systemctl enable --now spiderclaw-agent"
-echo "  3. Verify at: http://$(hostname -I | awk '{print \$1}'):${apiPort}/health"
-echo "  4. Ingest skill packs: curl -X POST http://localhost:${apiPort}/api/spiderclaw/skill-packs/cmmc-l1/ingest"
+echo "  3. ingest_skill_packs      ← auto-ingests: ${skillPacks.join(", ")}"
+echo "  4. Verify at: http://\$(hostname -I | awk '{print \$1}'):${apiPort}/health"
 echo "  5. Run pre-deploy checklist: curl http://localhost:${apiPort}/api/spiderclaw/agent-equipment/checklist"
+echo ""
+echo "  Manual re-ingest at any time:"
+${skillPacks.map(p => `echo "    curl -X POST http://localhost:${apiPort}/api/spiderclaw/skill-packs/${p}/ingest"`).join("\n")}
 echo "───────────────────────────────────────────────"
 `;
 
