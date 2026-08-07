@@ -14,6 +14,7 @@ import {
   TrendingUp, Waves, Server, Building2, BrainCircuit,
   Fingerprint, Layers, ChevronRight,
 } from "lucide-react";
+import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 
 // ─── Domain data ────────────────────────────────────────────────────────────
 
@@ -176,10 +177,20 @@ export function PlatformPipeline() {
   const ORBIT_R = 148; // px, radius of domain nodes from center
 
   return (
-    <section className="border-b border-primary/10 bg-gradient-to-b from-background via-card/30 to-background overflow-hidden">
+    <section className="relative border-b border-cyan-500/20 bg-[#030812] overflow-hidden">
+
+      {/* PCM grid backdrop — same treatment as #platform-map section */}
+      <div className="absolute inset-0 opacity-[0.07] pointer-events-none">
+        <PcmCellGrid maxHeight={900} />
+      </div>
+      {/* Ambient glow */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[400px] rounded-full bg-cyan-500/7 blur-3xl" />
+        <div className="absolute bottom-0 right-0 w-[600px] h-[350px] rounded-full bg-violet-500/5 blur-3xl" />
+      </div>
 
       {/* ── Header ── */}
-      <div className="mx-auto max-w-7xl px-6 pt-14 pb-10">
+      <div className="relative mx-auto max-w-7xl px-6 pt-14 pb-10">
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/8 text-[10px] font-mono uppercase tracking-widest text-primary">
             <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
@@ -414,10 +425,10 @@ export function PlatformPipeline() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
-          className="border-t border-border/40"
+          className="relative border-t border-border/40"
           style={{ borderTopColor: `${activeDomain.color}25` }}
         >
-          <div className="mx-auto max-w-7xl px-6 py-10">
+          <div className="relative mx-auto max-w-7xl px-6 py-10">
 
             {/* Domain header */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-8">
