@@ -1820,23 +1820,6 @@ export default function Hub() {
         </div>
 
         <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pt-8 sm:pt-12 pb-9 sm:pb-13">
-          {/* ── Badge row ── */}
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="flex flex-wrap items-center justify-center gap-2 mb-6"
-          >
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-500/12 border border-cyan-500/35 text-cyan-300 text-[11px] font-mono uppercase tracking-widest">
-              <GraduationCap className="w-3 h-3" />
-              Customer Onboarding Story · AI / FDE
-            </span>
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-mono uppercase tracking-widest">
-              <Building2 className="w-3 h-3" />
-              Brown Federal Services · Nuclear Community
-            </span>
-          </motion.div>
-
           {/* ── Main stack: GP on top / BFS AI on bottom ── */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -1844,10 +1827,6 @@ export default function Hub() {
             transition={{ duration: 0.55, delay: 0.08 }}
             className="text-center mb-6"
           >
-            {/* Top brand: Guardian Posse */}
-            <div className="text-[13px] sm:text-base font-mono uppercase tracking-[0.28em] text-foreground/50 mb-1.5">
-              Partnership
-            </div>
             <h1 className="text-4xl sm:text-6xl font-display font-extrabold tracking-tight text-foreground leading-none">
               Guardian Posse™
             </h1>
