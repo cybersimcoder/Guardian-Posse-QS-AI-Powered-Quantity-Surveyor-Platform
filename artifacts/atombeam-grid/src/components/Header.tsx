@@ -345,7 +345,7 @@ export function Header() {
   const PQC_TICKS = [
     { dot: '#00E5FF', text: 'VeriGate — Critical Infrastructure AI Governance' },
     { dot: '#8B5CF6', text: 'PQC Governance Active · ML-DSA-65 · FIPS 204' },
-    { dot: '#8B5CF6', text: 'SHA-384 Audit Chain · CNSA 2.0 · Hash-Agile CRTA' },
+    { dot: '#8B5CF6', text: 'CRTA — why was this authorized at execution?' },
     { dot: '#8B5CF6', text: 'AGCS v1 · FIPS 140-3 Key Issuance · AI Governer Certified' },
   ];
   const [tickIdx, setTickIdx] = useState(0);
