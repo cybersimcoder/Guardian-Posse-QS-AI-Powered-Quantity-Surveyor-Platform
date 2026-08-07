@@ -32,7 +32,7 @@ function initGrid(total: number): Uint8Array {
   return arr;
 }
 
-export function PcmCellGrid({ maxHeight = 360 }: { maxHeight?: number }) {
+export function PcmCellGrid({ maxHeight = 360, fillContainer = false }: { maxHeight?: number; fillContainer?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gridRef   = useRef<Uint8Array | null>(null);
   const rafRef    = useRef<number>(0);
@@ -52,7 +52,9 @@ export function PcmCellGrid({ maxHeight = 360 }: { maxHeight?: number }) {
       if (!canvas) return;
       const parent = canvas.parentElement;
       canvas.width  = parent ? parent.offsetWidth  : window.innerWidth;
-      canvas.height = maxHeight;            // ← cap to maxHeight, never full-page
+      canvas.height = fillContainer
+        ? (parent ? parent.offsetHeight : window.innerHeight)
+        : maxHeight;
       gridRef.current = initGrid(cols() * rows());
     }
     resize();
@@ -124,7 +126,7 @@ export function PcmCellGrid({ maxHeight = 360 }: { maxHeight?: number }) {
       ref={canvasRef}
       aria-hidden
       className="absolute top-0 left-0 w-full pointer-events-none"
-      style={{ opacity: 0.27, height: `${maxHeight}px` }}
+      style={{ opacity: 0.27, height: fillContainer ? "100%" : `${maxHeight}px` }}
     />
   );
 }

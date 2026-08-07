@@ -1793,7 +1793,10 @@ export default function Hub() {
 
   return (
     <div className="relative min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
-      {/* Full-page PCM grid removed — section-level instances cover each visible band */}
+      {/* Full-page PCM grid — fixed so it covers every section as the user scrolls */}
+      <div className="fixed inset-0 pointer-events-none z-0" aria-hidden>
+        <PcmCellGrid fillContainer />
+      </div>
       <SiteMeta
         title="Guardian Posse™ — Critical Infrastructure AI Governance"
         description="Guardian Posse, LLC — 900+ patent-pending inventions, 12-agent AI hive mind, 16 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, SpiderClaw PQC, On-Prem air-gap deployment, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
@@ -1806,9 +1809,9 @@ export default function Hub() {
           "From FDE graduation to governed nuclear deployment — in one install."
       ════════════════════════════════════════════════════════════════════ */}
       <section className="relative overflow-hidden border-b border-cyan-500/25 bg-[#010c10] cursor-default">
-        {/* Grid backdrop */}
+        {/* Grid backdrop — fills the full card */}
         <div className="absolute inset-0 pointer-events-none">
-          <PcmCellGrid maxHeight={320} />
+          <PcmCellGrid maxHeight={900} />
         </div>
         {/* Ambient glow */}
         <div className="pointer-events-none absolute inset-0">
@@ -1904,24 +1907,6 @@ export default function Hub() {
           >
             We're the verification layer that makes AI auditable in regulated industries — the receipt that proves what the AI did, so you can actually defend it in an audit.
           </motion.p>
-
-          {/* ── Capability chips ── */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-wrap items-center justify-center gap-2 mb-8 text-[11px] font-mono"
-          >
-            {[
-              { label: "SpiderClaw · CMMC L1 auto-scan",    color: "text-primary border-primary/35 bg-primary/10 font-semibold" },
-              { label: "HMAC-signed evidence receipts",       color: "text-cyan-300 border-cyan-500/35 bg-cyan-500/10 font-semibold" },
-              { label: "Offline / air-gap ready",             color: "text-amber-200 border-amber-500/35 bg-amber-500/10 font-semibold" },
-              { label: "MARSSIM · NRC 10 CFR mapping",       color: "text-violet-300 border-violet-500/35 bg-violet-500/10 font-semibold" },
-              { label: "DOE D&D program offices",             color: "text-emerald-300 border-emerald-500/35 bg-emerald-500/10 font-semibold" },
-            ].map(c => (
-              <span key={c.label} className={`px-2.5 py-1 rounded border ${c.color}`}>{c.label}</span>
-            ))}
-          </motion.div>
 
           {/* ── CTA buttons ── */}
           <motion.div
@@ -3294,176 +3279,6 @@ export default function Hub() {
         </div>
       </section>
 
-      {/* ── BFS AI Services — Featured Platform Partner ── */}
-      <section className="border-b border-cyan-500/15 bg-gradient-to-r from-cyan-950/30 via-background to-background">
-        <div className="mx-auto max-w-7xl px-6 py-8">
-          <motion.div {...reveal} className="flex flex-col md:flex-row items-center gap-6 md:gap-10">
-
-            {/* Left: brand block */}
-            <div className="flex items-start gap-4 shrink-0">
-              <div className="rounded-2xl border border-cyan-500/25 bg-cyan-500/8 p-3.5">
-                <span className="block text-[22px] leading-none font-bold font-mono text-cyan-400">BFS</span>
-              </div>
-              <div>
-                <div className="text-[9.5px] font-mono uppercase tracking-[0.22em] text-cyan-400/80 mb-0.5">
-                  ★ Featured Platform Partner · AI Services
-                </div>
-                <h2 className="text-lg font-display font-bold text-foreground leading-tight">
-                  BFS AI Services
-                  <span className="ml-2 text-sm font-normal text-muted-foreground font-sans">— Brown Federal Services</span>
-                </h2>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  Federal AI deployment · DOE · NRC · CMMC · FedRAMP · Air-gap ready
-                </p>
-              </div>
-            </div>
-
-            {/* Middle: pillar chips */}
-            <div className="flex-1 flex flex-wrap items-center gap-2 text-[11px] font-mono text-muted-foreground/70">
-              {["4-Phase AI Delivery", "DOE · NRC Missions", "CMMC L1 + L2", "FedRAMP · FISMA", "On-prem & Air-gap", "VeriGate-Sealed Evidence"].map((chip, i, arr) => (
-                <span key={chip} className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded bg-cyan-500/6 border border-cyan-500/18 text-cyan-300/75">
-                    {chip}
-                  </span>
-                  {i < arr.length - 1 && <span className="text-muted-foreground/50">·</span>}
-                </span>
-              ))}
-            </div>
-
-            {/* Right: CTAs */}
-            <div className="shrink-0 flex flex-col sm:flex-row gap-2">
-              <a
-                href="/services"
-                className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-5 py-2.5 text-sm font-semibold text-cyan-300 hover:bg-cyan-500/18 hover:border-cyan-400/55 transition-all whitespace-nowrap"
-              >
-                <Layers className="w-4 h-4" />
-                Services &amp; Beta Pricing
-              </a>
-              <a
-                href="/kojie-tools/products"
-                className="inline-flex items-center gap-2 rounded-lg border border-primary/35 bg-primary/8 px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/15 hover:border-primary/55 transition-all whitespace-nowrap"
-              >
-                <Boxes className="w-4 h-4" />
-                GP Products
-              </a>
-              <a
-                href="https://www.paycomonline.net/v4/ats/web.php/portal/1FCC9359B4C558ADF97421330EB67CF5/career-page"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/8 px-5 py-2.5 text-sm font-semibold text-emerald-400 hover:bg-emerald-500/15 transition-all whitespace-nowrap"
-              >
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-                </span>
-                Now Hiring
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── Secure Comms / PQ Messenger CTA ── */}
-      <section className="border-b border-border/40 bg-gradient-to-r from-violet-950/40 via-background to-background">
-        <div className="mx-auto max-w-7xl px-6 py-10">
-          <motion.div {...reveal} className="flex flex-col md:flex-row items-center gap-6 md:gap-10">
-            {/* Left: brand block */}
-            <div className="flex items-start gap-4 shrink-0">
-              <div className="rounded-2xl border border-violet-500/30 bg-violet-500/10 p-3.5">
-                <KeyRound className="w-7 h-7 text-violet-400" />
-              </div>
-              <div>
-                <div className="text-[9.5px] font-mono uppercase tracking-[0.22em] text-violet-400/80 mb-0.5">
-                  ★ Live Platform · Post-Quantum Secure Comms
-                </div>
-                <h2 className="text-lg font-display font-bold text-foreground leading-tight">
-                  Guardian Posse™ Secure Messenger
-                  <span className="ml-2 text-sm font-normal text-muted-foreground font-sans">— PQ-native, receipt-chained</span>
-                </h2>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  ML-KEM-768 · ML-DSA-65 · 30 inventions · CRTA receipt chain per message
-                </p>
-              </div>
-            </div>
-
-            {/* Middle: capability chips */}
-            <div className="flex-1 flex flex-wrap items-center gap-2 text-[11px] font-mono text-muted-foreground/70">
-              {["ML-KEM-768 Encryption", "ML-DSA-65 Signing", "FAM-SC · 20 Inventions", "FAM-VC · 10 Inventions", "PGMS-CR Chain", "NIST FIPS 203/204"].map((chip, i, arr) => (
-                <span key={chip} className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded bg-violet-500/8 border border-violet-500/20 text-violet-300/80">{chip}</span>
-                  {i < arr.length - 1 && <span className="text-muted-foreground/50">·</span>}
-                </span>
-              ))}
-            </div>
-
-            {/* Right: CTAs */}
-            <div className="shrink-0 flex flex-col sm:flex-row gap-2">
-              <a
-                href="/guardianposse-grid/secure-comms"
-                className="inline-flex items-center gap-2 rounded-lg border border-violet-500/40 bg-violet-500/12 px-5 py-2.5 text-sm font-semibold text-violet-300 hover:bg-violet-500/20 hover:border-violet-400/60 transition-all whitespace-nowrap"
-              >
-                <Shield className="w-4 h-4" />
-                Secure Comms Hub
-              </a>
-              <a
-                href="/guardianposse-grid/secure-meet"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#00FFC8]/50 bg-[#00FFC8]/15 px-5 py-2.5 text-sm font-semibold text-[#00FFC8] hover:bg-[#00FFC8]/25 hover:border-[#00FFC8]/70 transition-all whitespace-nowrap"
-              >
-                <span className="w-2 h-2 rounded-full bg-[#00FFC8] animate-pulse inline-block" />
-                Secure Meet (Live)
-              </a>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── CyberDoc Upload CTA ── */}
-      <section className="border-b border-border/40 bg-gradient-to-r from-emerald-950/40 via-background to-background">
-        <div className="mx-auto max-w-7xl px-6 py-10">
-          <motion.div {...reveal} className="flex flex-col md:flex-row items-center gap-8">
-            {/* Left: icon + label */}
-            <div className="flex items-center gap-4 shrink-0">
-              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
-                <FileUp className="h-8 w-8 text-emerald-400" />
-              </div>
-              <div>
-                <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-400 mb-0.5">
-                  Cybersecurity Document Audit · New
-                </div>
-                <h2 className="text-lg font-display font-bold text-foreground leading-tight">
-                  Upload a Cybersecurity Document
-                </h2>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  Policy · Audit finding · Incident report · Baseline config
-                </p>
-              </div>
-            </div>
-
-            {/* Middle: pipeline steps */}
-            <div className="flex-1 flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground/70">
-              {["Upload", "AI Detection", "Chain Seal", "Nucleus Codec Compress", "gpcybersecurity.com"].map((step, i, arr) => (
-                <span key={step} className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded bg-emerald-500/8 border border-emerald-500/20 text-emerald-300/80">{step}</span>
-                  {i < arr.length - 1 && <span className="text-muted-foreground/30">→</span>}
-                </span>
-              ))}
-            </div>
-
-            {/* Right: CTA */}
-            <a
-              href="/cyber-doc-upload"
-              className="shrink-0 inline-flex items-center gap-2 rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-6 py-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400/70 transition-all"
-            >
-              <FileUp className="w-4 h-4" />
-              Upload Now
-              <ArrowRight className="w-4 h-4" />
-            </a>
-          </motion.div>
-        </div>
-      </section>
-
       {/* ── 7 Competitive Advantages ── */}
       <section id="advantages" className="border-b border-border/30 py-20 bg-gradient-to-br from-primary/3 via-transparent to-transparent">
         <div className="mx-auto max-w-7xl px-6">
@@ -4283,100 +4098,6 @@ export default function Hub() {
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ── BFS AI Services — Featured Partner ── */}
-      <section className="border-t border-cyan-500/20 bg-gradient-to-r from-cyan-950/30 via-background to-background">
-        <div className="mx-auto max-w-7xl px-6 py-14">
-          <motion.div {...reveal}>
-            <div className="rounded-2xl border border-cyan-500/25 bg-card/50 backdrop-blur p-8 md:p-10 relative overflow-hidden">
-              <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-cyan-500/8 blur-[100px] pointer-events-none" />
-              <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-10 relative z-10">
-
-                {/* Left */}
-                <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 text-[11px] font-mono uppercase tracking-[0.18em] mb-5">
-                    <GraduationCap className="w-3.5 h-3.5" />
-                    Featured Partner · AI Services
-                  </div>
-                  <h2 className="text-2xl md:text-3xl font-display font-bold mb-3 leading-tight">
-                    <span className="text-cyan-400">BFS AI Services</span> — Federal AI Deployment
-                  </h2>
-                  <p className="text-muted-foreground text-sm leading-relaxed mb-5 max-w-lg">
-                    Brown Federal Services deploys AI-governed solutions directly into DOE program offices
-                    and nuclear D&amp;D sites — MARSSIM surveys, radiation telemetry, and project controls,
-                    all sealed by Guardian Posse's cryptographic receipt chain. CMMC, FedRAMP, HIPAA, FISMA.
-                    Every deployment offline-capable and auditor-ready.
-                  </p>
-                  {/* Stat strip */}
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {[
-                      { n: "4",        label: "Phases" },
-                      { n: "DOE",      label: "· NRC" },
-                      { n: "CMMC",     label: "L1 + L2" },
-                      { n: "FedRAMP",  label: "+ FISMA" },
-                    ].map(s => (
-                      <div key={s.label} className="flex flex-col items-center px-3 py-2 rounded-lg border border-cyan-500/20 bg-cyan-500/5 min-w-[60px]">
-                        <span className="text-sm font-bold text-cyan-300 leading-none">{s.n}</span>
-                        <span className="text-[10px] font-mono text-cyan-500/70 mt-0.5">{s.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap gap-3">
-                    <a
-                      href="/partners/brown-ai"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-semibold rounded-lg hover:bg-cyan-500/25 transition-all text-sm"
-                    >
-                      Partner deployment story
-                      <ArrowRight className="w-4 h-4" />
-                    </a>
-                    <a
-                      href="https://brownfederalservices.com"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 border border-border text-muted-foreground font-semibold rounded-lg hover:text-foreground transition-all text-sm"
-                    >
-                      brownfederalservices.com
-                      <ArrowUpRight className="w-4 h-4" />
-                    </a>
-                  </div>
-                </div>
-
-                {/* Right — three pillars */}
-                <div className="space-y-3">
-                  {[
-                    {
-                      icon: BookOpen,
-                      title: "AI-Governed Federal Deployment",
-                      body: "4-phase service delivery — Deploy · Harden · Measure · Expand — purpose-built for compliance-bound DOE and NRC program offices.",
-                    },
-                    {
-                      icon: ShieldCheck,
-                      title: "CMMC · FedRAMP · FISMA",
-                      body: "Every deployment maps to an evidence requirement. Program offices receive documentation and cryptographic receipts — not just reports.",
-                    },
-                    {
-                      icon: Server,
-                      title: "On-Prem & Air-Gap Ready",
-                      body: "SpiderClaw + Guardian Posse deployed locally — no cloud dependency, no data egress, fully offline compliance monitoring.",
-                    },
-                  ].map(p => (
-                    <div key={p.title} className="flex items-start gap-3 rounded-xl border border-cyan-500/12 bg-background/40 p-3.5">
-                      <div className="shrink-0 w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
-                        <p.icon className="w-4 h-4 text-cyan-400" />
-                      </div>
-                      <div>
-                        <div className="font-medium text-sm mb-0.5">{p.title}</div>
-                        <p className="text-xs text-muted-foreground leading-relaxed">{p.body}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-              </div>
-            </div>
-          </motion.div>
         </div>
       </section>
 
