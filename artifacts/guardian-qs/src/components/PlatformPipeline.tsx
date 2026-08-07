@@ -177,7 +177,7 @@ export function PlatformPipeline() {
   const ORBIT_R = 148; // px, radius of domain nodes from center
 
   return (
-    <section className="relative border-b border-cyan-500/20 bg-[#030812] overflow-hidden">
+    <section className="relative z-[1] border-b border-cyan-500/20 bg-[#030812] overflow-hidden">
 
       {/* PCM grid backdrop — same treatment as #platform-map section */}
       <div className="absolute inset-0 opacity-[0.07] pointer-events-none">
