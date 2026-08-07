@@ -1837,25 +1837,25 @@ export default function Hub() {
                 <div className="h-px flex-1 max-w-[100px] bg-gradient-to-r from-transparent to-cyan-500/40" />
                 {/* Shield SVG — real Guardian Posse cyberstack badge */}
                 <div className="relative flex flex-col items-center">
-                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+                  <div className="relative w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center">
                     {/* outer glow ring */}
-                    <div className="absolute inset-0 rounded-full bg-cyan-500/10 blur-xl" />
+                    <div className="absolute inset-0 rounded-full bg-cyan-500/15 blur-2xl" />
                     {/* shield body */}
-                    <svg viewBox="0 0 64 72" className="w-full h-full drop-shadow-[0_0_18px_rgba(0,229,255,0.55)]" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M32 2 L60 14 L60 38 C60 54 46 66 32 70 C18 66 4 54 4 38 L4 14 Z" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.7)" strokeWidth="1.5"/>
+                    <svg viewBox="0 0 64 72" className="w-full h-full drop-shadow-[0_0_32px_rgba(0,229,255,0.70)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M32 2 L60 14 L60 38 C60 54 46 66 32 70 C18 66 4 54 4 38 L4 14 Z" fill="rgba(0,229,255,0.12)" stroke="rgba(0,229,255,0.85)" strokeWidth="1.5"/>
                       {/* inner shield */}
-                      <path d="M32 10 L52 19 L52 38 C52 50 42 59 32 63 C22 59 12 50 12 38 L12 19 Z" fill="rgba(0,229,255,0.05)" stroke="rgba(0,229,255,0.3)" strokeWidth="1"/>
+                      <path d="M32 10 L52 19 L52 38 C52 50 42 59 32 63 C22 59 12 50 12 38 L12 19 Z" fill="rgba(0,229,255,0.07)" stroke="rgba(0,229,255,0.4)" strokeWidth="1"/>
                       {/* check / AI mark */}
                       <path d="M22 36 L28 42 L42 28" stroke="rgba(0,229,255,1)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
                       {/* Gov^rnd dot accent */}
-                      <circle cx="32" cy="22" r="3" fill="rgba(0,229,255,0.6)"/>
-                      <circle cx="32" cy="22" r="5" fill="none" stroke="rgba(0,229,255,0.3)" strokeWidth="1"/>
+                      <circle cx="32" cy="22" r="3" fill="rgba(0,229,255,0.75)"/>
+                      <circle cx="32" cy="22" r="5" fill="none" stroke="rgba(0,229,255,0.4)" strokeWidth="1"/>
                     </svg>
                   </div>
                   {/* AI Governer™ certified label */}
-                  <div className="mt-1 flex flex-col items-center gap-0.5">
-                    <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-cyan-300 font-bold">AI Governer™ Certified</span>
-                    <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-cyan-400/60">Gov<sup>rnd</sup> · PCM^RTOS Cyberstack</span>
+                  <div className="mt-2 flex flex-col items-center gap-0.5">
+                    <span className="text-sm font-mono uppercase tracking-[0.22em] text-cyan-300 font-bold">AI Governer™ Certified</span>
+                    <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-cyan-400/70">Gov<sup>rnd</sup> · PCM^RTOS Cyberstack</span>
                   </div>
                 </div>
                 <div className="h-px flex-1 max-w-[100px] bg-gradient-to-l from-transparent to-cyan-500/40" />
@@ -1957,6 +1957,11 @@ export default function Hub() {
           </motion.div>
         </div>
       </section>
+
+      {/* ── Our Innovation Pipeline — every non-medical family, one root ── */}
+      <ErrorBoundary label="Platform Pipeline">
+        <PlatformPipeline />
+      </ErrorBoundary>
 
       {/* ── GP Full Stack trigger banner ──────────────────────────────── */}
       <div className="border-b border-cyan-500/20 bg-[#010c10]">
@@ -2419,8 +2424,8 @@ export default function Hub() {
         </div>
       </section>
 
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden border-b border-border/50">
+      {/* ── Hero (removed) ── */}
+      {false && <section className="relative overflow-hidden border-b border-border/50" aria-hidden>
         <PcmCellGrid maxHeight={320} />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
         <div className="relative mx-auto max-w-6xl px-6 py-20 sm:py-28 text-center">
@@ -2574,91 +2579,7 @@ export default function Hub() {
             </div>
           </motion.div>
         </div>
-      </section>
-
-      {/* ── Pi³ × SpiderClaw™ OT/IT Governance ── */}
-      <section className="border-b border-primary/15 bg-gradient-to-r from-primary/5 via-background to-background">
-        <div className="mx-auto max-w-7xl px-6 py-6">
-          <button
-            onClick={() => setShowPiGov(true)}
-            className="w-full text-left rounded-xl border border-primary/25 bg-primary/5 hover:bg-primary/10 hover:border-primary/40 transition-all p-5 group"
-          >
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
-              <div className="flex items-center gap-3 flex-1">
-                <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
-                  <Cpu className="w-4 h-4 text-primary" />
-                </div>
-                <div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-primary mb-0.5">OT/IT Governance · FAM-PCT GP-#1264–#1271 · FAM-SC2</div>
-                  <p className="text-sm text-foreground font-bold">
-                    Pi³ <span className="text-primary">×</span> SpiderClaw™ — Full End-to-End OT/IT Governance Stack
-                  </p>
-                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5 max-w-2xl">
-                    Raspberry Pi field agents plug into any OT/IT network. SpiderClaw™ runs on-device as the local AI governance agent.
-                    Nucleus Hub aggregates the signed chain. Submarine, sub-sea &amp; air-gap ready — small device, super server power.
-                  </p>
-                </div>
-              </div>
-              <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-primary/15 border border-primary/30 text-primary font-bold rounded-lg font-mono text-xs uppercase tracking-widest group-hover:bg-primary/25 transition-all whitespace-nowrap">
-                <Radio className="w-4 h-4" />
-                View Architecture
-                <ChevronRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {["GP-#1264–#1271 FAM-PCT", "SpiderClaw™ V2", "Nucleus Testbed", "Air-Gap Relay", "Sub-Sea / Sub Ready", "DARPA Edge AI"].map(tag => (
-                <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-primary/8 border border-primary/15 text-primary/80">{tag}</span>
-              ))}
-            </div>
-          </button>
-        </div>
-      </section>
-
-      {/* ── Data Center Mesh Network · 82% Compression · Cost Savings ── */}
-      <section className="border-b border-emerald-500/15 bg-gradient-to-r from-emerald-950/20 via-background to-background">
-        <div className="mx-auto max-w-7xl px-6 py-6">
-          <button
-            onClick={() => setShowDcMesh(true)}
-            className="w-full text-left rounded-xl border border-emerald-500/25 bg-emerald-500/5 hover:bg-emerald-500/10 hover:border-emerald-500/40 transition-all p-5 group"
-          >
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
-              <div className="flex items-center gap-3 flex-1">
-                <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                  <Network className="w-4 h-4 text-emerald-400" />
-                </div>
-                <div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 mb-0.5">Cost Savings · Nucleus PCM · AI Governer · Up to 16 Pi Nodes</div>
-                  <p className="text-sm text-foreground font-bold">
-                    Data Center Mesh Network —{" "}
-                    <span className="text-emerald-400">82% Compression</span>
-                    {" "}<span className="text-cyan-400">×</span>{" "}
-                    <span className="text-violet-400">AI Governer E2E Governance</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5 max-w-2xl">
-                    One edge device compresses 82% before data enters the mesh. Up to 16 Pi nodes governed
-                    end-to-end by AI Governer — receipted, auditable, tamper-evident. The math on savings is in the modal.
-                  </p>
-                </div>
-              </div>
-              <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold rounded-lg font-mono text-xs uppercase tracking-widest group-hover:bg-emerald-500/25 transition-all whitespace-nowrap">
-                <TrendingDown className="w-4 h-4" />
-                View Savings
-                <ChevronRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {["82% Compression · Locked In", "Up to 16 Pi Nodes", "AI Governer · E2E", "Nucleus PCM Edge", "SpiderClaw™ On-Device", "Air-Gap Ready"].map(tag => (
-                <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-emerald-500/8 border border-emerald-500/15 text-emerald-400/80">{tag}</span>
-              ))}
-            </div>
-          </button>
-        </div>
-      </section>
-
-      {/* ── Our Innovation Pipeline — every non-medical family, one root ── */}
-      <ErrorBoundary label="Platform Pipeline">
-        <PlatformPipeline />
-      </ErrorBoundary>
+      </section>}
 
       {/* ── Governance Flow Simulator trigger ── */}
       <section className="border-b border-primary/20 bg-gradient-to-br from-primary/6 via-background to-background">

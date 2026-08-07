@@ -17,3 +17,14 @@ export function getApiBase(): string {
     '',
   );
 }
+
+export function getStoredToken(): string | null {
+  try { return localStorage.getItem('gp_token'); } catch { return null; }
+}
+
+export function apiHeaders(extra?: Record<string, string>): Record<string, string> {
+  const base: Record<string, string> = { 'Content-Type': 'application/json' };
+  const token = getStoredToken();
+  if (token) base['Authorization'] = `Bearer ${token}`;
+  return { ...base, ...(extra ?? {}) };
+}
