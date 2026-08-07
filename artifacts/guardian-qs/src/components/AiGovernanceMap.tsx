@@ -1,13 +1,11 @@
 // AiGovernanceMap.tsx
 // AI Governance Platform Map — same orbit / tab / detail motion as GpPlatformMap
-// 6 governance layers: AI Governor · Audit Chain · Policy Gate · VeriGate · Evidence Vault · Compliance Map
+// No stats bar (duplicate). No links (broken). Detail panel = expanded FAM card grid.
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 
-const BASE = "/guardian-qs/";
-
+// ── Layer data ─────────────────────────────────────────────────────────────────
 const LAYERS = [
   {
     id: "aigovernor",
@@ -18,7 +16,32 @@ const LAYERS = [
     title: "AI Governor™ Runtime",
     desc: "Every AI decision passes through the Governor before delivery. Prompt, context, model, output — each sealed into a cryptographic receipt that cannot be altered after the fact.",
     families: 10,
-    href: "aigoverner-rtos",
+    cards: [
+      {
+        fam: "FAM-AIPT", gp: "GP-#1035–#1044",
+        title: "AI Governance Pen Test Chain",
+        body: "10-gate proof suite. NIST AI RMF 96→98%, FedRAMP 92→94%, CISA CPG 93→96%, CIS 93→96%.",
+        tags: ["AIPT-CR", "AIPF-CR", "AISEC-CR"],
+      },
+      {
+        fam: "FAM-GGA", gp: "GP-#1195–#1202",
+        title: "Gov^rnd Agent Governance Chain",
+        body: "First cryptographic agent-watches-agent chain. Distributed audit over multi-agent inference sessions.",
+        tags: ["GGAD-CR", "GGAV-CR", "GGASD-CR"],
+      },
+      {
+        fam: "FAM-AGMF", gp: "GP-#1998–#2002",
+        title: "Argument-Graph Mutation Firewall",
+        body: "5-mutation parallel engine. Fragility Score 0–100. Every mutation receipted before AI responds.",
+        tags: ["AGMF-CR", "FS-CR", "MM-CR"],
+      },
+      {
+        fam: "FAM-GDT", gp: "GP-#1069–#1075",
+        title: "AI Governor Deployment Tool",
+        body: "Deploys AI Governor runtime to any node. Receipted install, version-locked, air-gap ready.",
+        tags: ["GDTD-CR", "GDTV-CR", "GDTA-CR"],
+      },
+    ],
   },
   {
     id: "auditchain",
@@ -29,7 +52,32 @@ const LAYERS = [
     title: "Real-Time Audit Chain",
     desc: "Every AI interaction is hash-chained at the moment of generation — not assembled retroactively. CRTA anchors provide a single root auditors can verify offline without touching the live system.",
     families: 8,
-    href: "verigate-first-use-case",
+    cards: [
+      {
+        fam: "FAM-CRTA", gp: "GP-#975–#985",
+        title: "Compliance CRTA Anchor",
+        body: "CRTA-anchored compliance receipts. Every audit event hash-chained at generation. Court-admissible provenance.",
+        tags: ["CRTA-CR", "CRTV-CR", "CRTS-CR"],
+      },
+      {
+        fam: "FAM-LAG", gp: "GP-#1854–#1883",
+        title: "Log Aggregation Suite",
+        body: "30-system log aggregation into a unified Merkle-anchored receipt chain. SIEM-ready export.",
+        tags: ["LGSR-CR", "LGES-CR", "LGBD-CR"],
+      },
+      {
+        fam: "FAM-GPWB", gp: "GP-#2005–#2009",
+        title: "GP Writing Platform Bridge",
+        body: "CRTA provenance on every AI-written document. 3-agent content governance layer anchors each output.",
+        tags: ["GPWB-CR", "CGOV-CR", "CPRV-CR"],
+      },
+      {
+        fam: "FAM-VCR", gp: "GP-#1723–#1742",
+        title: "Video Codec RTOS Audit",
+        body: "GOP-level Merkle anchoring on every encoded frame. Temporal chain sealed per CRTA specification.",
+        tags: ["RVSE-CR", "NVCE-CR", "VFAK-CR"],
+      },
+    ],
   },
   {
     id: "policygate",
@@ -40,7 +88,32 @@ const LAYERS = [
     title: "Governance Policy Gate",
     desc: "Policies are enforced at the model boundary — not as post-hoc filters. Role, clearance, use-case, and regulatory context are evaluated per-request and encoded into the receipt.",
     families: 7,
-    href: "aigoverner-rtos",
+    cards: [
+      {
+        fam: "FAM-PCLC", gp: "GP-#860–#869",
+        title: "PCM Level Cybersecurity",
+        body: "CL-0 through CL-IV stacked compliance levels. PCM-DCCVII–DCCXVI. Maturity-gated governance.",
+        tags: ["CLC0-CR", "CLCE-CR", "CLCSD-CR"],
+      },
+      {
+        fam: "FAM-ZTA", gp: "GP-#1894–#1903",
+        title: "Zero Trust Architecture",
+        body: "ML-DSA-65 on PQPI node. Every access decision receipted. Zero implicit trust paths exist.",
+        tags: ["ZTDR-CR", "ZTIA-CR", "ZTPA-CR"],
+      },
+      {
+        fam: "FAM-CMO", gp: "GP-#1924–#1933",
+        title: "Compliance Mesh Orchestration",
+        body: "4-framework enforcement mesh. CMMC + NERC CIP + NIST + ISO 27001 policy gates unified at the boundary.",
+        tags: ["CMOA-CR", "CMOF-CR", "CMOD-CR"],
+      },
+      {
+        fam: "FAM-RBAC", gp: "GP-#750–#760",
+        title: "Role-Based Access Control Chain",
+        body: "Per-role, per-clearance access receipted at every gate. Cannot be bypassed without a chain break.",
+        tags: ["RBAC-CR", "RBAV-CR", "RBAS-CR"],
+      },
+    ],
   },
   {
     id: "verigate",
@@ -51,7 +124,32 @@ const LAYERS = [
     title: "VeriGate Output Sealing",
     desc: "AI outputs are sealed by VeriGate before delivery to any downstream consumer. The seal includes model identity, prompt hash, and governance receipt — making AI outputs legally attestable.",
     families: 5,
-    href: "verigate-first-use-case",
+    cards: [
+      {
+        fam: "FAM-VG2", gp: "GP-#1272–#1279",
+        title: "VeriGate² Dual Gate",
+        body: "Gate A: 7-layer structural check. Gate B: 6-layer semantic check. Handshake-bound CRTA receipt at crossing.",
+        tags: ["VGR-CR", "VGQ-CR", "VGSD-CR"],
+      },
+      {
+        fam: "FAM-LIGF", gp: "GP-#2003–#2004",
+        title: "Legal Image Forensics",
+        body: "3-agent AI forgery detection (GPT/Gemini/Claude). GovernanceWitness cross-examines. Every output sealed.",
+        tags: ["LIGF-CR", "AIFG-CR"],
+      },
+      {
+        fam: "FAM-NCA", gp: "GP-#1673–#1682",
+        title: "Nucleus Codec Attestation",
+        body: "NCAGF-CR ∥ CWESD-CR ∥ CBSSD-CR streams converge at the VeriGate seal. Codec sovereignty closed.",
+        tags: ["NCASD-CR", "NCAGF-CR", "CWESD-CR"],
+      },
+      {
+        fam: "FAM-GPWAI", gp: "GP-#2009",
+        title: "GP Writing AI Output Gate",
+        body: "AI-written output sealed with VeriGate before delivery. Source, model, and prompt are all receipted.",
+        tags: ["GPWAI-CR", "CRTA-CR"],
+      },
+    ],
   },
   {
     id: "evidencevault",
@@ -62,7 +160,32 @@ const LAYERS = [
     title: "AI Evidence Vault",
     desc: "Every governance receipt is aggregated into ATO packages, OSCAL exports, and court-ready evidence bundles — generated continuously, not assembled the week before an audit.",
     families: 9,
-    href: "zeroclaw",
+    cards: [
+      {
+        fam: "FAM-RMF", gp: "GP-#1837–#1846",
+        title: "SSP/SAR RMF Bridge",
+        body: "Full NIST RMF cycle: SSP → SAR → POAM → ATO → Inheritance. Every stage receipted.",
+        tags: ["SSPC-CR", "SSPV-CR", "SAPC-CR"],
+      },
+      {
+        fam: "FAM-STG", gp: "GP-#1827–#1836",
+        title: "STIG Compliance Chain",
+        body: "STIG findings auto-mapped and receipted. POAM auto-generated. Audit package assembled without manual effort.",
+        tags: ["STGB-CR", "STGO-CR", "STGF-CR"],
+      },
+      {
+        fam: "FAM-CCB", gp: "GP-#1807–#1816",
+        title: "Compliance Chain Bridge",
+        body: "Cross-framework evidence relay. CMMC ↔ NERC CIP ↔ NIST. Every cross-walk receipted.",
+        tags: ["RTIR-CR", "VPCR-CR", "CXCB-CR"],
+      },
+      {
+        fam: "FAM-EVC", gp: "GP-#1460–#1470",
+        title: "Evidence Vault Chain",
+        body: "Tamper-evident evidence store. Every item sealed on ingest, chain-verified on export.",
+        tags: ["EVCA-CR", "EVCV-CR", "EVCS-CR"],
+      },
+    ],
   },
   {
     id: "compliancemap",
@@ -73,20 +196,38 @@ const LAYERS = [
     title: "AI Compliance Mapping",
     desc: "Receipts auto-map to NIST AI RMF, EU AI Act risk categories, and CMMC AI governance controls. Every finding, every gap, every remediation — traceable to a chain-anchored receipt.",
     families: 6,
-    href: "zeroclaw",
+    cards: [
+      {
+        fam: "FAM-OTN", gp: "GP-#1934–#1943",
+        title: "OT Network Sovereignty",
+        body: "IEC 62443 + NERC CIP + NRC. Every OT zone transition receipted. Network sovereignty maintained at every layer.",
+        tags: ["OTNZ-CR", "OTNC-CR", "OTNA-CR"],
+      },
+      {
+        fam: "FAM-MELO", gp: "GP-#865–#894",
+        title: "MELODY Governance Framework",
+        body: "SOC2 org layer — CC1, CC2, CC3, CC5, CC6, CC9. 10 inventions from policy to evidence export.",
+        tags: ["MECS-CR", "MEFR-CR", "MEFS-CR"],
+      },
+      {
+        fam: "FAM-NC2", gp: "GP-#885–#895",
+        title: "NERC CIP Extension",
+        body: "Full CIP-002 through CIP-014 coverage. Every control receipted against a running OT topology.",
+        tags: ["NC2A-CR", "NC2B-CR", "NC2C-CR"],
+      },
+      {
+        fam: "FAM-CMO", gp: "GP-#1924–#1933",
+        title: "Compliance Mesh Orchestration",
+        body: "4-framework mesh: CMMC + NERC CIP + NIST + ISO 27001. Unified evidence spine across all frameworks.",
+        tags: ["CMOA-CR", "CMOR-CR", "CMOV-CR"],
+      },
+    ],
   },
 ] as const;
 
 type LayerId = typeof LAYERS[number]["id"];
 
 const HUB = { cx: 50, cy: 50, r: 9 };
-
-const STATS = [
-  { value: "890+", label: "INVENTIONS" },
-  { value: "38",   label: "USPTO FILINGS" },
-  { value: "6",    label: "GOVERNANCE LAYERS" },
-  { value: "36",   label: "PATENT FAMILIES" },
-];
 
 // ── Animated orbit SVG ─────────────────────────────────────────────────────────
 function OrbitSvg({ activeId, onSelect }: {
@@ -108,7 +249,6 @@ function OrbitSvg({ activeId, onSelect }: {
 
   return (
     <svg viewBox="0 0 100 100" className="w-full" style={{ maxHeight: 380 }}>
-      {/* Edges + flow dots */}
       {LAYERS.map((d, i) => {
         const active = activeId === d.id;
         const phase = ((ms / 2800 + i / LAYERS.length) % 1);
@@ -128,7 +268,7 @@ function OrbitSvg({ activeId, onSelect }: {
         );
       })}
 
-      {/* Hub outer glow rings */}
+      {/* Hub glow rings */}
       <circle cx={HUB.cx} cy={HUB.cy} r={HUB.r + 3}
         fill="#6366f1" fillOpacity="0.03" stroke="#6366f1" strokeWidth="0.18" />
       <circle cx={HUB.cx} cy={HUB.cy} r={HUB.r + 1.2}
@@ -136,7 +276,7 @@ function OrbitSvg({ activeId, onSelect }: {
       <circle cx={HUB.cx} cy={HUB.cy} r={HUB.r}
         fill="#6366f1" fillOpacity="0.12" stroke="#6366f1" strokeWidth="0.55" />
 
-      {/* Spinning ring dots — 6 s per revolution */}
+      {/* Spinning ring dots */}
       {[0, 60, 120, 180, 240, 300].map(deg => {
         const rad = (deg + (ms / 6000) * 360) * Math.PI / 180;
         return (
@@ -152,7 +292,6 @@ function OrbitSvg({ activeId, onSelect }: {
         d={`M ${HUB.cx} ${HUB.cy - 5.5} L ${HUB.cx + 4.2} ${HUB.cy - 3.5} L ${HUB.cx + 4.2} ${HUB.cy + 1} Q ${HUB.cx + 4.2} ${HUB.cy + 5} ${HUB.cx} ${HUB.cy + 6} Q ${HUB.cx - 4.2} ${HUB.cy + 5} ${HUB.cx - 4.2} ${HUB.cy + 1} L ${HUB.cx - 4.2} ${HUB.cy - 3.5} Z`}
         fill="#6366f1" fillOpacity="0.18" stroke="#6366f1" strokeWidth="0.42"
       />
-      {/* Checkmark inside shield */}
       <polyline
         points={`${HUB.cx - 1.8},${HUB.cy + 0.3} ${HUB.cx - 0.4},${HUB.cy + 1.8} ${HUB.cx + 2},${HUB.cy - 1.5}`}
         fill="none" stroke="#6366f1" strokeWidth="0.7" strokeLinecap="round" strokeLinejoin="round"
@@ -183,7 +322,6 @@ function OrbitSvg({ activeId, onSelect }: {
             <circle cx={d.cx} cy={d.cy} r={r}
               fill={d.color} fillOpacity={active ? 0.18 : 0.08}
               stroke={d.color} strokeWidth={active ? 0.6 : 0.32} />
-            {/* Mini shield icon per node */}
             <path
               d={`M ${d.cx} ${d.cy - 3.6} L ${d.cx + 2.5} ${d.cy - 2.2} L ${d.cx + 2.5} ${d.cy + 0.4} Q ${d.cx + 2.5} ${d.cy + 2.8} ${d.cx} ${d.cy + 3.4} Q ${d.cx - 2.5} ${d.cy + 2.8} ${d.cx - 2.5} ${d.cy + 0.4} L ${d.cx - 2.5} ${d.cy - 2.2} Z`}
               fill={d.color} fillOpacity={active ? 0.38 : 0.18}
@@ -208,16 +346,6 @@ export default function AiGovernanceMap() {
 
   return (
     <div className="relative mx-auto max-w-5xl px-4 sm:px-6 py-12">
-
-      {/* Stats bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10 text-center">
-        {STATS.map(s => (
-          <div key={s.label}>
-            <div className="text-2xl sm:text-3xl font-black" style={{ color: "#6366f1" }}>{s.value}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/55 mt-0.5">{s.label}</div>
-          </div>
-        ))}
-      </div>
 
       {/* Orbit graph */}
       <div className="max-w-md mx-auto mb-5">
@@ -258,7 +386,8 @@ export default function AiGovernanceMap() {
             boxShadow: `0 0 40px ${active.color}0a`,
           }}
         >
-          <div className="flex items-start justify-between gap-4 flex-wrap">
+          {/* Header row */}
+          <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
             <div className="flex-1 min-w-0">
               <div className="text-[10px] font-mono uppercase tracking-widest mb-1.5" style={{ color: active.color }}>
                 {active.breadcrumb}
@@ -266,19 +395,48 @@ export default function AiGovernanceMap() {
               <h3 className="text-xl sm:text-2xl font-black text-foreground mb-2">{active.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{active.desc}</p>
             </div>
-            <div className="shrink-0 flex flex-col items-end gap-3 pt-1">
+            <div className="shrink-0 pt-1">
               <div className="px-3 py-1.5 rounded-lg text-[11px] font-mono font-bold"
                 style={{ background: `${active.color}16`, color: active.color, border: `1px solid ${active.color}38` }}>
                 {active.families} Patent Families
               </div>
-              <a
-                href={`${BASE}${active.href}`}
-                className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold transition-all hover:gap-3"
-                style={{ color: active.color }}
-              >
-                Open tool <ArrowRight className="w-3 h-3" />
-              </a>
             </div>
+          </div>
+
+          {/* FAM card grid */}
+          <div className="grid sm:grid-cols-2 gap-3">
+            {active.cards.map((card, i) => (
+              <motion.div
+                key={card.fam}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05, duration: 0.18 }}
+                className="rounded-xl border p-4"
+                style={{ background: "#0b0c1e", borderColor: "#1a1c38" }}
+              >
+                {/* Card header */}
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded"
+                    style={{ background: `${active.color}18`, color: active.color, border: `1px solid ${active.color}35` }}>
+                    {card.fam}
+                  </span>
+                  <span className="text-[10px] font-mono text-muted-foreground/50">{card.gp}</span>
+                </div>
+                {/* Title + body */}
+                <div className="font-semibold text-sm text-foreground mb-1.5">{card.title}</div>
+                <div className="text-xs text-muted-foreground/75 leading-relaxed mb-3">{card.body}</div>
+                {/* Receipt tags */}
+                <div className="flex flex-wrap gap-1.5">
+                  {card.tags.map(tag => (
+                    <span key={tag}
+                      className="text-[10px] font-mono px-2 py-0.5 rounded"
+                      style={{ background: "#ffffff08", color: "#94a3b8", border: "1px solid #ffffff12" }}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
           </div>
         </motion.div>
       </AnimatePresence>
