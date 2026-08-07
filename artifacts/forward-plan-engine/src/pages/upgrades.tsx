@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import {
   Cpu,
   Wifi,
+  Home,
   Radio,
   Shield,
   Database,
@@ -552,10 +553,117 @@ export default function Upgrades() {
             SovereignPi Node Lineup
           </div>
           <p className="mb-4 text-sm text-muted-foreground">
-            Six purpose-built nodes. Each one bridges an existing GP patent family into physical hardware — extending the sovereign proof chain from the cloud all the way to the field.
+            Seven purpose-built nodes — from a single ethernet cable at home to a full industrial sovereign stack. Each one bridges an existing GP patent family into physical hardware, extending the proof chain from cloud all the way to the field.
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2">
+
+            {/* HOME-Pi — full-width entry-level card */}
+            <div className="sm:col-span-2 flex flex-col gap-4 rounded-lg border border-[hsl(199_89%_48%/0.35)] bg-[hsl(199_89%_48%/0.04)] p-5 hover-elevate">
+              <div className="flex items-start justify-between flex-wrap gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[hsl(199_89%_48%/0.4)] bg-[hsl(199_89%_48%/0.12)]">
+                    <Home className="h-4 w-4" style={{ color: 'hsl(199 89% 55%)' }} />
+                  </div>
+                  <div>
+                    <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                      GP-#1848 Variant · GHUB-HOME
+                    </div>
+                    <div className="font-bold text-sm text-foreground">HOME-Pi</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(199_89%_48%/0.12)] border border-[hsl(199_89%_48%/0.3)] px-2.5 py-0.5 font-mono text-[9px] font-bold" style={{ color: 'hsl(199 89% 60%)' }}>
+                    ★ START HERE
+                  </span>
+                  <StatusDot status="available" />
+                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'home-pi')} />
+                </div>
+              </div>
+
+              <div className="grid gap-5 md:grid-cols-[1fr_auto]">
+                <div className="flex flex-col gap-4">
+                  <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl">
+                    The simplest SovereignPi node. One ethernet cable into your home router, one USB-C wall plug — or a single PoE cable that does both. No industrial HATs, no cellular modem, no configuration maze.
+                    Powers on as a GP relay and CRTA audit node in under five minutes. Everything the GP sovereign chain needs to see your home network, nothing it doesn't.
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[
+                      { icon: Wifi,       label: 'Plug into router',       desc: 'Standard ethernet — any home or SOHO router', color: 'hsl(199 89% 55%)' },
+                      { icon: Zap,        label: 'USB-C or PoE power',     desc: 'One cable does power + data with a PoE injector', color: 'hsl(150 52% 45%)' },
+                      { icon: HardDrive,  label: 'NVMe local storage',     desc: 'Replace microSD with a fast, long-life SSD', color: 'hsl(38 95% 56%)' },
+                      { icon: Shield,     label: 'CRTA audit out-of-box',  desc: 'Receipt chain starts the moment it powers on', color: 'hsl(265 55% 66%)' },
+                    ].map((s) => (
+                      <div key={s.label} className="flex flex-col gap-1.5 rounded-md border border-border bg-background/40 p-3">
+                        <s.icon className="h-4 w-4" style={{ color: s.color }} />
+                        <div className="font-mono text-[10px] font-bold text-foreground leading-tight">{s.label}</div>
+                        <div className="text-[10px] text-muted-foreground leading-tight">{s.desc}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="rounded-md border border-[hsl(199_89%_48%/0.2)] bg-[hsl(199_89%_48%/0.06)] p-3">
+                    <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-wider" style={{ color: 'hsl(199 89% 60%)' }}>
+                      What you need — that's it
+                    </div>
+                    <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
+                      {[
+                        '① Raspberry Pi 5 (4 GB or 8 GB)',
+                        '② Official NVMe HAT+ + M.2 SSD',
+                        '③ Standard Cat-6 ethernet cable',
+                        '④ USB-C 27W wall plug  —  or a PoE injector to skip the plug entirely',
+                        '⑤ Run the GP offline installer — done',
+                      ].map((step) => (
+                        <div key={step} className="flex items-start gap-1.5 text-[10px] text-muted-foreground col-span-1 sm:first:col-span-3 sm:[&:nth-child(4)]:col-span-3 sm:[&:nth-child(5)]:col-span-3">
+                          <span className="mt-0.5 shrink-0" style={{ color: 'hsl(199 89% 55%)' }}>›</span>
+                          {step}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right column — "vs industrial" quick compare */}
+                <div className="hidden md:flex flex-col gap-2 min-w-[180px] rounded-md border border-border bg-background/30 p-4">
+                  <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground mb-1">
+                    HOME-Pi vs MINT-Pi
+                  </div>
+                  {[
+                    { label: 'Setup time',     home: '~5 min',     mint: '~2 hrs' },
+                    { label: 'HATs required',  home: '1 (NVMe)',   mint: '4' },
+                    { label: 'Protocols',      home: 'TCP/IP only',mint: 'Modbus + CAN' },
+                    { label: 'Power source',   home: 'USB-C / PoE',mint: 'PoE+ / DIN PSU' },
+                    { label: 'Enclosure',      home: 'Any Pi case', mint: 'DIN-rail' },
+                    { label: 'CRTA receipts',  home: '✓',          mint: '✓' },
+                    { label: 'GP relay',       home: '✓',          mint: '✓' },
+                  ].map((row) => (
+                    <div key={row.label} className="grid grid-cols-[auto_1fr_1fr] gap-x-2 items-baseline">
+                      <span className="font-mono text-[8px] text-muted-foreground/60 truncate">{row.label}</span>
+                      <span className="font-mono text-[9px] text-center" style={{ color: 'hsl(199 89% 55%)' }}>{row.home}</span>
+                      <span className="font-mono text-[9px] text-center" style={{ color: 'hsl(191 75% 48%)' }}>{row.mint}</span>
+                    </div>
+                  ))}
+                  <div className="mt-1 grid grid-cols-[auto_1fr_1fr] gap-x-2">
+                    <span />
+                    <span className="font-mono text-[7px] text-center text-muted-foreground/40">HOME</span>
+                    <span className="font-mono text-[7px] text-center text-muted-foreground/40">MINT</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
+                <CompatTag label="Pi 5 — 4GB min" />
+                <CompatTag label="GP Relay" />
+                <CompatTag label="CRTA" />
+                <CompatTag label="VeriGate" />
+                <CompatTag label="No industrial HATs" />
+                <span className="inline-flex items-center gap-1 rounded border border-[hsl(199_89%_48%/0.3)] bg-[hsl(199_89%_48%/0.08)] px-1.5 py-0.5 font-mono text-[9px]" style={{ color: 'hsl(199 89% 60%)' }}>
+                  <Home className="h-2.5 w-2.5" />
+                  Home / SOHO
+                </span>
+              </div>
+            </div>
 
             {/* HUB-Pi Pro */}
             <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5 hover-elevate">
