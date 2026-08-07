@@ -233,18 +233,6 @@ export function Hero() {
               </span>
             </div>
 
-            {/* Status chips — plain-language */}
-            <div className="flex flex-wrap items-center gap-2 mb-5">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold uppercase tracking-widest border-primary/40 bg-primary/8 text-primary">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0" />
-                Compliance Evidence — Live
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold uppercase tracking-widest border-emerald-500/40 bg-emerald-500/8 text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                Pi-Native · Air-Gap Ready
-              </span>
-            </div>
-
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold tracking-tight leading-tight mb-5">
               {vertical.heroLine.split(' ').slice(0, -1).join(' ')}{' '}
               <span className="text-gradient-volt italic">

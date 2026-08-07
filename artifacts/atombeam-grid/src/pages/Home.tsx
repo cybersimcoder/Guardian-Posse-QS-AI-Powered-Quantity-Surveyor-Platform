@@ -315,7 +315,7 @@ const LIVE_TOOLS = [
   { label: "AutoSpec", href: `${window?.location?.origin ?? ""}/autospec/`, badge: "LIVE", external: true },
 ];
 
-// ── Showcase card ─────────────────────────────────────────────────────────────
+// ── Showcase card — full-width horizontal ─────────────────────────────────────
 const ICON_MAP = { cpu: Cpu, shield: Shield, eye: Eye, radio: Radio, film: Film, zap: Zap };
 
 function Card({ card, onClick }: { card: ShowcaseCard; onClick: () => void }) {
@@ -323,48 +323,50 @@ function Card({ card, onClick }: { card: ShowcaseCard; onClick: () => void }) {
   return (
     <motion.button
       onClick={onClick}
-      className="group relative text-left rounded-2xl border overflow-hidden transition-all hover:scale-[1.015]"
-      style={{ borderColor: `${card.color}28`, background: `${card.color}05` }}
-      whileHover={{ boxShadow: `0 0 36px ${card.color}18` }}
+      className="group relative w-full text-left rounded-2xl border overflow-hidden transition-all"
+      style={{ borderColor: `${card.color}28`, background: `${card.color}04` }}
+      whileHover={{ boxShadow: `0 0 40px ${card.color}14`, borderColor: `${card.color}50` }}
     >
-      {/* Accent bar */}
-      <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: card.color, opacity: 0.6 }} />
+      {/* Left accent bar */}
+      <div className="absolute top-0 left-0 bottom-0 w-[3px]" style={{ background: card.color, opacity: 0.7 }} />
 
-      <div className="p-6">
-        {/* Icon */}
-        <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-          style={{ background: `${card.color}14`, color: card.color }}>
-          <Icon className="w-5 h-5" />
+      <div className="flex items-center gap-5 px-6 py-5 pl-8">
+        {/* Icon block */}
+        <div className="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center"
+          style={{ background: `${card.color}12`, color: card.color }}>
+          <Icon className="w-6 h-6" />
         </div>
 
-        {/* Title + tagline */}
-        <div className="text-lg font-black mb-1 tracking-tight" style={{ color: card.color }}>
-          {card.title}
-        </div>
-        <div className="text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">
-          {card.tagline}
-        </div>
-
-        {/* Description */}
-        <p className="text-sm text-muted-foreground/80 leading-relaxed mb-4 line-clamp-2">
-          {card.desc}
-        </p>
-
-        {/* Metric pills */}
-        <div className="flex flex-wrap gap-1.5 mb-4">
-          {card.metrics.map(m => (
-            <span key={m} className="text-[10px] font-mono px-2 py-0.5 rounded-full border"
-              style={{ color: card.color, borderColor: `${card.color}35`, background: `${card.color}08` }}>
-              {m}
+        {/* Title + description — grows */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-baseline gap-3 mb-0.5 flex-wrap">
+            <span className="text-base font-black tracking-tight" style={{ color: card.color }}>
+              {card.title}
             </span>
-          ))}
+            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground">
+              {card.tagline}
+            </span>
+          </div>
+          <p className="text-sm text-muted-foreground/75 leading-relaxed line-clamp-1">
+            {card.desc}
+          </p>
         </div>
 
-        {/* CTA */}
-        <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold"
-          style={{ color: card.color }}>
-          See how it works
-          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+        {/* Right: metric pills + CTA */}
+        <div className="shrink-0 flex items-center gap-3">
+          <div className="hidden sm:flex flex-wrap gap-1.5 justify-end">
+            {card.metrics.map(m => (
+              <span key={m} className="text-[10px] font-mono px-2 py-0.5 rounded-full border whitespace-nowrap"
+                style={{ color: card.color, borderColor: `${card.color}35`, background: `${card.color}08` }}>
+                {m}
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center gap-1 text-[11px] font-mono font-bold shrink-0"
+            style={{ color: card.color }}>
+            <span className="hidden md:inline">Details</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </div>
         </div>
       </div>
     </motion.button>
@@ -407,20 +409,20 @@ export default function Home() {
 
         {/* ── Showcase ─────────────────────────────────────────── */}
         <section id="markets" className="max-w-6xl mx-auto px-4 py-14">
-          <div className="mb-8">
-            <div className="text-xs font-mono font-bold uppercase tracking-widest text-primary/60 mb-2">
-              What We Deliver
+          <div className="mb-10">
+            <div className="text-xs font-mono font-bold uppercase tracking-widest text-primary/60 mb-3">
+              Regulation · Compliance · Tools
             </div>
-            <h2 className="text-3xl font-black mb-2">
-              Six capabilities.<br className="hidden sm:block" />
-              All provable. All Pi-native.
+            <h2 className="text-3xl font-black mb-4 leading-tight">
+              The regulations define the requirement.<br className="hidden sm:block" />
+              The team builds the tool that proves it.
             </h2>
-            <p className="text-sm text-muted-foreground max-w-xl">
-              Each one deploys on a $35 Raspberry Pi, a rack server, or anything in between — and every action it takes generates a tamper-evident audit receipt.
+            <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+              CMMC mandates a provable evidence chain — so we built VeriGate and SpiderClaw. NRC requires auditable AI governance on every inference — so we built the AI Governer. DOE demands air-gap operation and MARSSIM-aligned survey chains — so we built Nucleus on Pi. The capability follows the regulation; the receipt proves the compliance.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="flex flex-col gap-3">
             {CARDS.map(card => (
               <Card key={card.id} card={card} onClick={() => setActiveCard(card)} />
             ))}
