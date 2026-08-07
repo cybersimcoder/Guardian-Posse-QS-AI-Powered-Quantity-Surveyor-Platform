@@ -1358,30 +1358,6 @@ export default function NeurPacTelemetry() {
               verigate
             </span>
           </Link>
-          <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
-            <span className="text-primary font-bold">Nucleus Telemetry</span>
-            <Link
-              href="/verigate-integration"
-              className="hover:text-foreground transition-colors"
-            >
-              Integration Testbed
-            </Link>
-            <Link
-              href="/pipeline"
-              className="hover:text-foreground transition-colors"
-            >
-              Live Pipeline
-            </Link>
-            <Link
-              href="/verigate-pi-testbed"
-              className="hover:text-foreground transition-colors"
-            >
-              ← VeriGate Spec
-            </Link>
-            <Link href="/" className="hover:text-foreground transition-colors">
-              ← Guardian Posse™
-            </Link>
-          </nav>
         </div>
       </header>
 
