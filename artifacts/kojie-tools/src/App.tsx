@@ -369,6 +369,7 @@ import Iec6007914Install from "@/pages/iec60079-14-install";
 import EpaRmpScreening from "@/pages/epa-rmp-screening";
 import RoDesal from "@/pages/ro-desal";
 import WueCalc from "@/pages/wue";
+import DemoStation from "@/pages/DemoStation";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -466,6 +467,7 @@ function Router() {
           <Route path="/soil-gw-remediation" component={SoilGwRemediation} />
           <Route path="/geothermal-directional-drilling" component={GeothermalDirectionalDrilling} />
           <Route path="/pentest-pi" component={PentestPi} />
+          <Route path="/demo-station" component={DemoStation} />
           <Route path="/pentest-hub" component={PentestHub} />
               <Route path="/rmf-hub" component={RmfHub} />
           <Route path="/pcap-analyzer" component={PcapAnalyzer} />
@@ -863,10 +865,21 @@ function PostHogIdentifier() {
 const BASE_KT = ((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "").replace(/\/$/, "");
 const KT_API  = import.meta.env.PROD ? "/api/" : BASE_KT.replace("/kojie-tools", "/api-server/api/");
 
+// Routes that bypass auth entirely (booth demos, public landing pages)
+const PUBLIC_PATHS = ["/demo-station"];
+
 function SiteAuthGate({ children }: { children: React.ReactNode }) {
   const { isLoaded, isSignedIn, user } = useUser();
   const { openSignIn, openSignUp } = useClerk();
   const logged = useRef(false);
+
+  // Bypass auth for public demo paths
+  const rawPath = window.location.pathname;
+  const base = ((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "").replace(/\/$/, "");
+  const relativePath = rawPath.startsWith(base) ? rawPath.slice(base.length) : rawPath;
+  if (PUBLIC_PATHS.some(p => relativePath === p || relativePath.startsWith(p + "/"))) {
+    return <>{children}</>;
+  }
 
   useEffect(() => {
     if (!isSignedIn || !user || logged.current) return;
