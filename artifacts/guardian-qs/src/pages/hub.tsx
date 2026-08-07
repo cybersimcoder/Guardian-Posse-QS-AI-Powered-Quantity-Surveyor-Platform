@@ -16,7 +16,7 @@ import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
 import { PiEdgeAIModal } from "@/components/PiEdgeAIModal";
 import { SecureLawInfraModal } from "@/components/SecureLawInfraModal";
 import GpStackModal from "@/components/GpStackModal";
-import GpPlatformMap from "@/components/GpPlatformMap";
+import AiGovernanceMap from "@/components/AiGovernanceMap";
 import { getApiBase } from "@/lib/api";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
@@ -2234,21 +2234,21 @@ export default function Hub() {
           FAM-VSF · GP-#1563–#1572 · 10 Inventions · 6 Verticals
           One declaration. Every vertical. Every chip. Every site.
       {/* ════════════════════════════════════════════════════════════════════
-          GP PLATFORM MAP — inline domain network graph
-          AI CORE · NETWORK · INFRASTRUCTURE · COMPLIANCE · THREAT INTEL · LEGAL
+          AI GOVERNANCE MAP — 6-layer orbit graph, AI Gov focused
+          AI GOVERNOR · AUDIT CHAIN · POLICY GATE · VERIGATE · EVIDENCE VAULT · COMPLIANCE
       ════════════════════════════════════════════════════════════════════ */}
-      <section id="platform-map" className="relative z-[1] overflow-hidden border-b border-cyan-500/20 bg-[#030812]">
+      <section id="ai-governance-map" className="relative z-[1] overflow-hidden border-b border-indigo-500/20 bg-[#030812]">
         {/* PCM grid backdrop */}
         <div className="absolute inset-0 opacity-[0.07] pointer-events-none">
           <PcmCellGrid maxHeight={320} />
         </div>
         {/* Ambient glow */}
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[400px] rounded-full bg-cyan-500/7 blur-3xl" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[400px] rounded-full bg-indigo-500/7 blur-3xl" />
           <div className="absolute bottom-0 right-0 w-[500px] h-[300px] rounded-full bg-violet-500/5 blur-3xl" />
         </div>
-        <ErrorBoundary label="GP Platform Map">
-          <GpPlatformMap />
+        <ErrorBoundary label="AI Governance Map">
+          <AiGovernanceMap />
         </ErrorBoundary>
       </section>
 
