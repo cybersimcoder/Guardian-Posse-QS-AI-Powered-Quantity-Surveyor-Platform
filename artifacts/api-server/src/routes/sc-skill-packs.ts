@@ -166,6 +166,16 @@ const SKILL_PACKS: SkillPack[] = [
 
 // ── Database table ────────────────────────────────────────────────────────────
 async function ensureTable(): Promise<void> {
+  // RAG document store — used by ingest, RAG search, and context builder
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS sc_rag_docs (
+      id          SERIAL PRIMARY KEY,
+      title       TEXT NOT NULL,
+      content     TEXT NOT NULL,
+      metadata    JSONB NOT NULL DEFAULT '{}',
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
   await pool.query(`
     CREATE TABLE IF NOT EXISTS sc_skill_pack_status (
       pack_id       TEXT PRIMARY KEY,

@@ -1837,25 +1837,25 @@ export default function Hub() {
                 <div className="h-px flex-1 max-w-[100px] bg-gradient-to-r from-transparent to-cyan-500/40" />
                 {/* Shield SVG — real Guardian Posse cyberstack badge */}
                 <div className="relative flex flex-col items-center">
-                  <div className="relative w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center">
+                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
                     {/* outer glow ring */}
-                    <div className="absolute inset-0 rounded-full bg-cyan-500/15 blur-2xl" />
+                    <div className="absolute inset-0 rounded-full bg-cyan-500/10 blur-xl" />
                     {/* shield body */}
-                    <svg viewBox="0 0 64 72" className="w-full h-full drop-shadow-[0_0_32px_rgba(0,229,255,0.70)]" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M32 2 L60 14 L60 38 C60 54 46 66 32 70 C18 66 4 54 4 38 L4 14 Z" fill="rgba(0,229,255,0.12)" stroke="rgba(0,229,255,0.85)" strokeWidth="1.5"/>
+                    <svg viewBox="0 0 64 72" className="w-full h-full drop-shadow-[0_0_18px_rgba(0,229,255,0.55)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M32 2 L60 14 L60 38 C60 54 46 66 32 70 C18 66 4 54 4 38 L4 14 Z" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.7)" strokeWidth="1.5"/>
                       {/* inner shield */}
-                      <path d="M32 10 L52 19 L52 38 C52 50 42 59 32 63 C22 59 12 50 12 38 L12 19 Z" fill="rgba(0,229,255,0.07)" stroke="rgba(0,229,255,0.4)" strokeWidth="1"/>
+                      <path d="M32 10 L52 19 L52 38 C52 50 42 59 32 63 C22 59 12 50 12 38 L12 19 Z" fill="rgba(0,229,255,0.05)" stroke="rgba(0,229,255,0.3)" strokeWidth="1"/>
                       {/* check / AI mark */}
                       <path d="M22 36 L28 42 L42 28" stroke="rgba(0,229,255,1)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
                       {/* Gov^rnd dot accent */}
-                      <circle cx="32" cy="22" r="3" fill="rgba(0,229,255,0.75)"/>
-                      <circle cx="32" cy="22" r="5" fill="none" stroke="rgba(0,229,255,0.4)" strokeWidth="1"/>
+                      <circle cx="32" cy="22" r="3" fill="rgba(0,229,255,0.6)"/>
+                      <circle cx="32" cy="22" r="5" fill="none" stroke="rgba(0,229,255,0.3)" strokeWidth="1"/>
                     </svg>
                   </div>
                   {/* AI Governer™ certified label */}
-                  <div className="mt-2 flex flex-col items-center gap-0.5">
-                    <span className="text-sm font-mono uppercase tracking-[0.22em] text-cyan-300 font-bold">AI Governer™ Certified</span>
-                    <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-cyan-400/70">Gov<sup>rnd</sup> · PCM^RTOS Cyberstack</span>
+                  <div className="mt-1 flex flex-col items-center gap-0.5">
+                    <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-cyan-300 font-bold">AI Governer™ Certified</span>
+                    <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-cyan-400/60">Gov<sup>rnd</sup> · PCM^RTOS Cyberstack</span>
                   </div>
                 </div>
                 <div className="h-px flex-1 max-w-[100px] bg-gradient-to-l from-transparent to-cyan-500/40" />

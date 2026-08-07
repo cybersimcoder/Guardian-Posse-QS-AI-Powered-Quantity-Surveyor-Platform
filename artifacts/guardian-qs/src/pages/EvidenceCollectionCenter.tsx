@@ -699,7 +699,7 @@ function CatoTab() {
           className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-white/50 hover:border-white/25 hover:text-white/70 transition-colors">
           <ExternalLink className="w-3 h-3" /> Evidence Relay
         </button>
-        <button onClick={() => navigate("/cmmc-monitor")}
+        <button onClick={() => { window.location.href = "/ai-governance-evidence/cmmc-monitor"; }}
           className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-white/50 hover:border-white/25 hover:text-white/70 transition-colors">
           <Activity className="w-3 h-3" /> CMMC Monitor
         </button>

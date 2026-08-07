@@ -273,8 +273,8 @@ const CALC_CATEGORIES = [
       { name: "Evidence Relay Bridge",     path: "/evidence-relay",                        icon: Radio },
       { name: "SpiderClaw Platform Hub",      path: "/zeroclaw-platforms",                    icon: Radio },
       { name: "SpiderClaw Compliance",       path: "/zeroclaw-compliance",                   icon: ShieldAlert },
-      { name: "CMMC L2 Evidence Hub",      path: "/cmmc-evidence",                         icon: ShieldCheck },
-      { name: "CMMC Posture Monitor",      path: "/cmmc-monitor",                          icon: Activity },
+      { name: "CMMC L2 Evidence Hub",      path: "/ai-governance-evidence/cmmc-l2",      icon: ShieldCheck, external: true },
+      { name: "CMMC Posture Monitor",      path: "/ai-governance-evidence/cmmc-monitor", icon: Activity,    external: true },
       { name: "SIEM Receipt Bridge",       path: "/siem-bridge",                           icon: Zap },
       { name: "Cross-Platform SDK",        path: "/sdk-console",                           icon: Package },
       { name: "CVSS v3.1 Calculator",      path: "/calc/cvss-calculator",                  icon: Shield },
@@ -315,7 +315,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
 
   const isAdminUser = isAdminEmail(userEmail);
 
-  type NavItem = { name: string; path: string; icon: React.ElementType };
+  type NavItem = { name: string; path: string; icon: React.ElementType; external?: boolean };
   type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald" | "cyan" | "teal" | "rose";
   type NavGroup = { label: string; color?: GroupColor; items: NavItem[] };
 
@@ -660,23 +660,17 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
               </h2>
               <nav className="space-y-0.5">
                 {group.items.map((item) => {
-                  const isActive = location === item.path ||
-                    (item.path !== `/projects/${projectId}` && location.startsWith(item.path));
-                  return (
-                    <Link
-                      key={item.path}
-                      href={item.path}
-                      className={cn(
-                        "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
-                        isActive ? s.active : cn(s.text, s.hover)
-                      )}
-                    >
-                      <item.icon className={cn(
-                        "w-4 h-4 shrink-0",
-                        isActive ? s.iconActive : cn(s.icon, s.iconHover)
-                      )} />
-                      {item.name}
-                    </Link>
+                  const isActive = !item.external && (location === item.path ||
+                    (item.path !== `/projects/${projectId}` && location.startsWith(item.path)));
+                  const cls = cn(
+                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
+                    isActive ? s.active : cn(s.text, s.hover)
+                  );
+                  const icon = <item.icon className={cn("w-4 h-4 shrink-0", isActive ? s.iconActive : cn(s.icon, s.iconHover))} />;
+                  return item.external ? (
+                    <a key={item.path} href={item.path} className={cls}>{icon}{item.name}</a>
+                  ) : (
+                    <Link key={item.path} href={item.path} className={cls}>{icon}{item.name}</Link>
                   );
                 })}
               </nav>
