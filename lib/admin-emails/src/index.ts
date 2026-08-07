@@ -52,6 +52,7 @@ export const ADMIN_EMAILS: readonly string[] = Object.freeze([
   "ivan@virtuocfo.com",
   "melanielgrayson@gmail.com",
   "jubal.collins@yahoo.com",
+  "jubal.collins@gmail.com",
   // ── Power users ────────────────────────────────────────────────────────────
   "teeple9@yahoo.com",
 ]);
