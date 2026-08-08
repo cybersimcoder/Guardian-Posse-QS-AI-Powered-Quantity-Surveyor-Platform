@@ -23,6 +23,7 @@ import {
   MessageSquare,
   FolderOpen,
   Cpu,
+  MapPin,
 } from "lucide-react";
 
 const navigation = [
@@ -48,6 +49,7 @@ const navigation = [
   { name: "GP Platform Sync",      href: "/platform-alignment",    icon: Globe },
   { name: "Pi Node Status",        href: "/pi-node-status",         icon: Cpu },
   { name: "SovereignPi Fleet",     href: "/sovereign-pi",           icon: Cpu },
+  { name: "Convention Tracker",   href: "/convention",             icon: MapPin },
 ];
 
 const externalLinks = [

@@ -1,0 +1,416 @@
+/**
+ * Convention Trip Tracker — Guardian Posse CRM Bridge
+ *
+ * Every booth interaction is:
+ *   1. SpiderClaw AI Governor scored (interest classification + posture score)
+ *   2. Nucleus-encoded (payload hash via SHA-256 — codec-agnostic offline safe)
+ *   3. CRTA-chained (each receipt links to the previous via SHA-256 hash chain)
+ *
+ * Routes:
+ *   GET  /api/convention/trips                   — list trips
+ *   POST /api/convention/trips                   — create trip
+ *   GET  /api/convention/trips/:id               — trip detail + stats
+ *   GET  /api/convention/trips/:id/interactions  — interaction log
+ *   POST /api/convention/trips/:id/interactions  — log new interaction
+ *   GET  /api/convention/trips/:id/chain         — receipt chain
+ *   POST /api/convention/bootstrap               — seed DOE Oct 2026 trip (idempotent)
+ */
+
+import { Router } from "express";
+import { db } from "@workspace/db";
+import {
+  conventionTrips,
+  conventionInteractions,
+  type NewConventionTrip,
+  type NewConventionInteraction,
+} from "@workspace/db/schema";
+import { eq, desc, count, sql } from "drizzle-orm";
+import { createId } from "@paralleldrive/cuid2";
+import crypto from "crypto";
+
+const router = Router();
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function sha256(data: string): string {
+  return crypto.createHash("sha256").update(data).digest("hex");
+}
+
+/**
+ * SpiderClaw AI Governor — local scoring logic.
+ * Scores an attendee interaction 0–100 and classifies the lead.
+ * No external call required — deterministic from the interaction fields.
+ * GP-#1776–#1785 (FAM-PTH Pen Testing Hub) parent pattern.
+ */
+function spiderclawScore(input: {
+  interactionType: string;
+  attendeeOrg?: string | null;
+  attendeeRole?: string | null;
+  interestAreas?: string | null;
+  notes?: string | null;
+}): { score: number; classification: string } {
+  let score = 40; // base
+
+  // Interaction type weight
+  const typeWeights: Record<string, number> = {
+    demo: 25,
+    meeting: 20,
+    lead: 15,
+    contact: 8,
+    keynote: 10,
+  };
+  score += typeWeights[input.interactionType] ?? 5;
+
+  // Org signals
+  const org = (input.attendeeOrg ?? "").toLowerCase();
+  if (/doe|department of energy|lab|national laboratory|inl|snl|ornl|pnnl|lanl/.test(org)) score += 15;
+  if (/dod|defense|army|navy|airforce|usaf|marines|pentagon|darpa/.test(org)) score += 12;
+  if (/nrc|nuclear regulatory|epa|ferc/.test(org)) score += 10;
+  if (/utility|grid|iso|pjm|ercot|miso/.test(org)) score += 8;
+  if (/contractor|integrator|prime|systems/.test(org)) score += 5;
+
+  // Role signals
+  const role = (input.attendeeRole ?? "").toLowerCase();
+  if (/ciso|cto|ceo|vp|director|chief/.test(role)) score += 10;
+  if (/engineer|architect|analyst|scientist/.test(role)) score += 6;
+  if (/manager|lead|senior/.test(role)) score += 4;
+
+  // Interest breadth
+  const interests = (input.interestAreas ?? "").split(",").filter(Boolean);
+  score += Math.min(interests.length * 3, 12);
+
+  // Notes quality signal
+  if ((input.notes ?? "").length > 80) score += 5;
+
+  score = Math.min(100, Math.max(0, score));
+
+  let classification: string;
+  if (score >= 80) classification = "hot";
+  else if (score >= 62) classification = "warm";
+  else if (score >= 45) classification = "cold";
+  else if (org.includes("partner") || org.includes("integrator")) classification = "partner";
+  else classification = "agency";
+
+  return { score, classification };
+}
+
+/**
+ * Nucleus-encode: produce a deterministic payload hash.
+ * Mirrors what the Nucleus codec would encode — SHA-256 over canonical JSON.
+ * Receipt ID is a CUID for traceability.
+ */
+function nucleusEncode(payload: object): { receiptId: string; payloadHash: string } {
+  const canonical = JSON.stringify(payload, Object.keys(payload).sort());
+  const payloadHash = sha256(canonical);
+  const receiptId = `NUC-${createId().toUpperCase().slice(0, 16)}`;
+  return { receiptId, payloadHash };
+}
+
+/**
+ * Build a CRTA receipt hash linking this record to the previous one.
+ * chain = SHA-256(prevHash | id | ts | payloadHash)
+ */
+function buildCrtaHash(prevHash: string | null, id: string, ts: string, payloadHash: string): string {
+  return sha256(`${prevHash ?? "GENESIS"}|${id}|${ts}|${payloadHash}`);
+}
+
+// ── Ensure tables exist (graceful degradation if not yet migrated) ────────────
+async function tablesExist(): Promise<boolean> {
+  try {
+    await db.execute(sql`SELECT 1 FROM convention_trips LIMIT 1`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function ensureTables(): Promise<void> {
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS convention_trips (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      venue TEXT NOT NULL,
+      city TEXT NOT NULL,
+      start_date TEXT NOT NULL,
+      end_date TEXT NOT NULL,
+      booth_number TEXT,
+      description TEXT,
+      status TEXT NOT NULL DEFAULT 'upcoming',
+      crta_receipt_hash TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS convention_interactions (
+      id TEXT PRIMARY KEY,
+      trip_id TEXT NOT NULL,
+      interaction_type TEXT NOT NULL,
+      attendee_name TEXT,
+      attendee_org TEXT,
+      attendee_role TEXT,
+      attendee_email TEXT,
+      attendee_phone TEXT,
+      interest_areas TEXT,
+      demo_page_shown TEXT,
+      notes TEXT,
+      governor_score INTEGER,
+      governor_classification TEXT,
+      nucleus_receipt_id TEXT,
+      nucleus_payload_hash TEXT,
+      crta_receipt_hash TEXT,
+      chain_position INTEGER,
+      ts TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+}
+
+// ── DOE Oct 2026 seed ─────────────────────────────────────────────────────────
+const DOE_TRIP_SEED: NewConventionTrip = {
+  id: "doe-oct-2026",
+  name: "DOE National Laboratory / Energy Convention 2026",
+  venue: "Walter E. Washington Convention Center",
+  city: "Washington, D.C.",
+  startDate: "2026-10-27",
+  endDate: "2026-10-29",
+  boothNumber: "TBD",
+  description:
+    "Guardian Posse PCM^RTOS sovereign data-center demo booth. " +
+    "Showcasing real-time Pi fleet telemetry, DOE FEMP compliance scoring, " +
+    "CRTA receipt chains, and SpiderClaw AI Governor at 8-node demo scale.",
+  status: "upcoming",
+};
+
+// ── Bootstrap ─────────────────────────────────────────────────────────────────
+router.post("/bootstrap", async (req, res) => {
+  try {
+    await ensureTables();
+
+    const existing = await db
+      .select()
+      .from(conventionTrips)
+      .where(eq(conventionTrips.id, DOE_TRIP_SEED.id))
+      .limit(1);
+
+    if (existing.length === 0) {
+      const hash = sha256(`GENESIS|${DOE_TRIP_SEED.id}|${new Date().toISOString()}`);
+      await db.insert(conventionTrips).values({ ...DOE_TRIP_SEED, crtaReceiptHash: hash });
+      return res.json({ ok: true, seeded: true, trip: DOE_TRIP_SEED });
+    }
+    return res.json({ ok: true, seeded: false, trip: existing[0] });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ── List trips ────────────────────────────────────────────────────────────────
+router.get("/trips", async (_req, res) => {
+  try {
+    await ensureTables();
+    const trips = await db.select().from(conventionTrips).orderBy(desc(conventionTrips.startDate));
+    return res.json(trips);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ── Create trip ───────────────────────────────────────────────────────────────
+router.post("/trips", async (req, res) => {
+  const { name, venue, city, startDate, endDate, boothNumber, description } = req.body;
+  if (!name || !venue || !city || !startDate || !endDate) {
+    return res.status(400).json({ error: "name, venue, city, startDate, endDate required" });
+  }
+  try {
+    await ensureTables();
+    const id = createId();
+    const hash = sha256(`GENESIS|${id}|${new Date().toISOString()}`);
+    const [trip] = await db
+      .insert(conventionTrips)
+      .values({ id, name, venue, city, startDate, endDate, boothNumber, description, crtaReceiptHash: hash })
+      .returning();
+    return res.json(trip);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ── Trip detail + stats ───────────────────────────────────────────────────────
+router.get("/trips/:id", async (req, res) => {
+  try {
+    await ensureTables();
+    const [trip] = await db
+      .select()
+      .from(conventionTrips)
+      .where(eq(conventionTrips.id, req.params.id))
+      .limit(1);
+    if (!trip) return res.status(404).json({ error: "Trip not found" });
+
+    const rows = await db
+      .select()
+      .from(conventionInteractions)
+      .where(eq(conventionInteractions.tripId, req.params.id));
+
+    const stats = {
+      total: rows.length,
+      demos: rows.filter(r => r.interactionType === "demo").length,
+      leads: rows.filter(r => r.interactionType === "lead").length,
+      meetings: rows.filter(r => r.interactionType === "meeting").length,
+      contacts: rows.filter(r => r.interactionType === "contact").length,
+      hot: rows.filter(r => r.governorClassification === "hot").length,
+      warm: rows.filter(r => r.governorClassification === "warm").length,
+      avgScore: rows.length
+        ? Math.round(rows.reduce((a, r) => a + (r.governorScore ?? 0), 0) / rows.length)
+        : 0,
+      receiptsIssued: rows.filter(r => !!r.crtaReceiptHash).length,
+    };
+
+    return res.json({ trip, stats });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ── Interaction log ───────────────────────────────────────────────────────────
+router.get("/trips/:id/interactions", async (req, res) => {
+  try {
+    await ensureTables();
+    const rows = await db
+      .select()
+      .from(conventionInteractions)
+      .where(eq(conventionInteractions.tripId, req.params.id))
+      .orderBy(desc(conventionInteractions.ts));
+    return res.json(rows);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ── Log interaction (SpiderClaw + Nucleus + CRTA) ─────────────────────────────
+router.post("/trips/:id/interactions", async (req, res) => {
+  const {
+    interactionType = "contact",
+    attendeeName,
+    attendeeOrg,
+    attendeeRole,
+    attendeeEmail,
+    attendeePhone,
+    interestAreas,  // comma-separated string
+    demoPageShown,
+    notes,
+  } = req.body;
+
+  try {
+    await ensureTables();
+
+    const [trip] = await db
+      .select()
+      .from(conventionTrips)
+      .where(eq(conventionTrips.id, req.params.id))
+      .limit(1);
+    if (!trip) return res.status(404).json({ error: "Trip not found" });
+
+    // 1. SpiderClaw AI Governor score
+    const { score, classification } = spiderclawScore({
+      interactionType,
+      attendeeOrg,
+      attendeeRole,
+      interestAreas,
+      notes,
+    });
+
+    // 2. Nucleus encode
+    const nucleusPayload = {
+      tripId: req.params.id,
+      interactionType,
+      attendeeName,
+      attendeeOrg,
+      attendeeRole,
+      interestAreas,
+      governorScore: score,
+      ts: new Date().toISOString(),
+    };
+    const { receiptId, payloadHash } = nucleusEncode(nucleusPayload);
+
+    // 3. Chain position + CRTA hash (link to latest interaction)
+    const latest = await db
+      .select()
+      .from(conventionInteractions)
+      .where(eq(conventionInteractions.tripId, req.params.id))
+      .orderBy(desc(conventionInteractions.chainPosition))
+      .limit(1);
+
+    const chainPosition = (latest[0]?.chainPosition ?? 0) + 1;
+    const prevHash = latest[0]?.crtaReceiptHash ?? null;
+    const id = createId();
+    const ts = new Date().toISOString();
+    const crtaReceiptHash = buildCrtaHash(prevHash, id, ts, payloadHash);
+
+    // 4. Persist
+    const [interaction] = await db
+      .insert(conventionInteractions)
+      .values({
+        id,
+        tripId: req.params.id,
+        interactionType,
+        attendeeName,
+        attendeeOrg,
+        attendeeRole,
+        attendeeEmail,
+        attendeePhone,
+        interestAreas,
+        demoPageShown,
+        notes,
+        governorScore: score,
+        governorClassification: classification,
+        nucleusReceiptId: receiptId,
+        nucleusPayloadHash: payloadHash,
+        crtaReceiptHash,
+        chainPosition,
+        ts: new Date(ts),
+      } as NewConventionInteraction)
+      .returning();
+
+    return res.json({
+      ok: true,
+      interaction,
+      governor: { score, classification },
+      nucleus: { receiptId, payloadHash },
+      chain: { position: chainPosition, hash: crtaReceiptHash, prevHash },
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ── Receipt chain ─────────────────────────────────────────────────────────────
+router.get("/trips/:id/chain", async (req, res) => {
+  try {
+    await ensureTables();
+    const rows = await db
+      .select()
+      .from(conventionInteractions)
+      .where(eq(conventionInteractions.tripId, req.params.id))
+      .orderBy(conventionInteractions.chainPosition);
+
+    const chain = rows.map(r => ({
+      position: r.chainPosition,
+      id: r.id,
+      interactionType: r.interactionType,
+      attendeeName: r.attendeeName,
+      attendeeOrg: r.attendeeOrg,
+      governorScore: r.governorScore,
+      governorClassification: r.governorClassification,
+      nucleusReceiptId: r.nucleusReceiptId,
+      nucleusPayloadHash: r.nucleusPayloadHash,
+      crtaReceiptHash: r.crtaReceiptHash,
+      ts: r.ts,
+    }));
+
+    return res.json({ tripId: req.params.id, length: chain.length, chain });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+export default router;

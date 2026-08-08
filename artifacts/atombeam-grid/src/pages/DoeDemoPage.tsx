@@ -13,8 +13,9 @@ import { Link } from "wouter";
 import {
   Zap, Droplets, Wind, ShieldCheck, Cpu, Server,
   Play, Square, ChevronRight, Activity, CheckCircle2,
-  Thermometer, Wifi, Hash, Award, BookOpen,
+  Thermometer, Wifi, Hash, Award, BookOpen, MapPin, Loader2,
 } from "lucide-react";
+import { API_BASE } from "@/lib/api";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, LineChart, Line, ReferenceLine,
@@ -763,6 +764,54 @@ function NodeDetailPanel({ active }: { active: NodeId }) {
   );
 }
 
+// ── CRM Bridge — Log Demo to Convention Tracker ───────────────────────────────
+function LogDemoCrmButton() {
+  const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+
+  const log = async () => {
+    setState("loading");
+    try {
+      // Bootstrap the DOE trip first (idempotent)
+      await fetch(`${API_BASE}convention/bootstrap`, { method: "POST" });
+      // Log this page view as a demo interaction
+      const res = await fetch(`${API_BASE}convention/trips/doe-oct-2026/interactions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          interactionType: "demo",
+          demoPageShown: "/doe-demo",
+          interestAreas: "power_efficiency,water,air_quality,compliance,pi_fleet",
+          notes: "DOE Convention Demo page viewed — PCM^RTOS sovereign data center demo",
+        }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      setState("done");
+      setTimeout(() => setState("idle"), 3000);
+    } catch {
+      setState("error");
+      setTimeout(() => setState("idle"), 2000);
+    }
+  };
+
+  return (
+    <button
+      onClick={log}
+      disabled={state === "loading"}
+      title="Log this demo interaction to the Guardian CRM Convention Tracker"
+      className={`text-xs font-mono border px-3 py-1.5 rounded transition-all flex items-center gap-1 ${
+        state === "done"  ? "border-emerald-500/40 text-emerald-400 bg-emerald-500/10" :
+        state === "error" ? "border-red-500/30 text-red-400" :
+                            "text-muted-foreground/60 hover:text-primary border-border/40 hover:border-primary/30"
+      }`}
+    >
+      {state === "loading" ? <Loader2 className="w-3 h-3 animate-spin" /> :
+       state === "done"    ? <CheckCircle2 className="w-3 h-3" /> :
+                             <MapPin className="w-3 h-3" />}
+      {state === "done" ? "Logged to CRM" : state === "error" ? "Retry" : "Log to CRM"}
+    </button>
+  );
+}
+
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function DoeDemoPage() {
@@ -811,7 +860,7 @@ export default function DoeDemoPage() {
                   </div>
                 ))}
               </div>
-              <div className="flex gap-2 lg:justify-end">
+              <div className="flex gap-2 lg:justify-end flex-wrap">
                 <Link href="/data-center-chain">
                   <button className="text-xs font-mono text-muted-foreground/70 hover:text-primary border border-border/40 hover:border-primary/30 px-3 py-1.5 rounded transition-colors flex items-center gap-1">
                     <BookOpen className="w-3 h-3" /> Data Center Chain
@@ -822,6 +871,7 @@ export default function DoeDemoPage() {
                     <Zap className="w-3 h-3" /> PCM Calculators
                   </button>
                 </Link>
+                <LogDemoCrmButton />
               </div>
             </div>
           </div>

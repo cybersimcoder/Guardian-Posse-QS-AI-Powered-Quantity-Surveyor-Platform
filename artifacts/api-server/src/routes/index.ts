@@ -193,6 +193,7 @@ import candidatePacksRouter from "./candidate-packs.js";
 import adminSecretsRouter from "./admin-secrets.js";
 import automationsRouter from "./automations.js";
 import chainEngineRouter from "./chain-engine.js";
+import conventionRouter from "./convention.js";
 import { crmRouter } from "./crm.js";
 import { fpeRouter } from "./fpe.js";
 import arcRouter from "./arc.js";
@@ -537,6 +538,7 @@ router.use(aiRiskRouter);
 // Every action emits a SHA256-chained CRTA receipt co-signed by GOV^RND.
 // Auth handled internally; dashboard + pipeline are public-read; writes require auth.
 router.use("/crm", crmRouter);
+router.use("/convention", conventionRouter);
 router.use(arcRouter);
 router.use(qgxComputePathRouter);
 
