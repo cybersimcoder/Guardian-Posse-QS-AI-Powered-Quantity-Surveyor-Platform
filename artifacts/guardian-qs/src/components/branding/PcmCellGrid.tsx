@@ -59,7 +59,12 @@ export function PcmCellGrid({ maxHeight = 360, fillContainer = false }: { maxHei
     }
     resize();
 
-    const ro = new ResizeObserver(resize);
+    let rafPending = false;
+    const ro = new ResizeObserver(() => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => { rafPending = false; resize(); });
+    });
     if (canvas.parentElement) ro.observe(canvas.parentElement);
 
     function draw() {

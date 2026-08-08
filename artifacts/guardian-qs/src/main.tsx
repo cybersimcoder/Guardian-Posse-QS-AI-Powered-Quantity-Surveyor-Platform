@@ -1,3 +1,20 @@
+// Suppress the benign "ResizeObserver loop" browser notification that Chrome
+// desktop fires when canvas/layout changes happen inside a ResizeObserver
+// callback. This is not an application error — it means some observations were
+// deferred to the next animation frame, which is harmless. Without this guard
+// Vite's runtime-error-plugin catches it as "(unknown runtime error)" and
+// blocks the page with an overlay on desktop Chrome.
+if (typeof window !== "undefined") {
+  const _origOnerror = window.onerror;
+  window.onerror = (msg, ...rest) => {
+    if (typeof msg === "string" && msg.includes("ResizeObserver loop")) return true;
+    return _origOnerror ? _origOnerror.call(window, msg, ...rest) : false;
+  };
+  window.addEventListener("error", (e) => {
+    if (e.message?.includes("ResizeObserver loop")) e.stopImmediatePropagation();
+  }, true);
+}
+
 import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "next-themes";
 import App from "./App";
