@@ -165,6 +165,74 @@ if (currentMdHash !== committedMdHash) {
   pass(`whitepaper markdown sha256 matches committed sidecar`);
 }
 
+// ── 3. OSCAL full document existence + shape drift ─────────────────────────
+// The summary drift (above) catches changes to readiness.ts that were not
+// regenerated, but the FULL OSCAL document (public/oscal/atombeam-cmmc-oscal.json)
+// is what ships to consumers and auditors.  Guard three things:
+//   a. The file exists (wasn't deleted or moved).
+//   b. It is valid JSON and parses without error.
+//   c. Its component count == 1 and implemented-requirements count == derivedFamilyCount.
+//   d. Its docVersion matches the constant in this script (same as the summary).
+
+console.log("\nChecking OSCAL full document drift…");
+
+const FULL_OSCAL_PATH = resolve(ROOT, "public/oscal/atombeam-cmmc-oscal.json");
+
+let fullOscalOk = true;
+let fullOscal: Record<string, unknown> | null = null;
+
+try {
+  const raw = readFileSync(FULL_OSCAL_PATH, "utf8");
+  fullOscal = JSON.parse(raw) as Record<string, unknown>;
+  pass("Full OSCAL file exists and parses as valid JSON");
+} catch (e) {
+  fail("public/oscal/atombeam-cmmc-oscal.json", String(e));
+  fullOscalOk = false;
+}
+
+if (fullOscalOk && fullOscal) {
+  const cd = (fullOscal["component-definition"] ?? fullOscal) as Record<string, unknown>;
+  const meta = (cd["metadata"] ?? {}) as Record<string, unknown>;
+  const components = (cd["components"] ?? []) as unknown[];
+
+  // (c) component count
+  if (components.length !== 1) {
+    fail(
+      `OSCAL full doc: expected 1 component, got ${components.length}`,
+      "The component-definition should have exactly one GP component."
+    );
+  } else {
+    pass("OSCAL full doc: exactly 1 component");
+  }
+
+  // (c) implemented-requirements count == derivedFamilyCount
+  const c0 = (components[0] ?? {}) as Record<string, unknown>;
+  const impls = (c0["control-implementations"] ?? []) as unknown[];
+  const impl0 = (impls[0] ?? {}) as Record<string, unknown>;
+  const reqs = (impl0["implemented-requirements"] ?? []) as unknown[];
+
+  if (reqs.length !== derivedFamilyCount) {
+    fail(
+      `OSCAL full doc: implemented-requirements count is stale`,
+      `file has ${reqs.length} requirements, readiness.ts derives ${derivedFamilyCount}. ` +
+        `Run gen:oscal to refresh.`
+    );
+  } else {
+    pass(`OSCAL full doc: implemented-requirements count matches derivedFamilyCount (${derivedFamilyCount})`);
+  }
+
+  // (d) docVersion
+  const docVersion = meta["version"] as string | undefined;
+  if (docVersion !== DOC_VERSION) {
+    fail(
+      `OSCAL full doc: docVersion is stale`,
+      `file has "${docVersion}", expected "${DOC_VERSION}". Run gen:oscal to refresh.`
+    );
+  } else {
+    pass(`OSCAL full doc: docVersion matches (${DOC_VERSION})`);
+  }
+}
+
 // ── result ─────────────────────────────────────────────────────────────────
 
 if (failures > 0) {

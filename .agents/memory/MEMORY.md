@@ -1,3 +1,4 @@
+- [Guards session 2026-08-08](session-2026-08-08-guards.md) — 20 backlog tasks closed; Clerk mock pattern; @workspace/db mock pitfall; SVG logo threshold; zero-cv guard; OSCAL/slides drift scripts.
 - [Kojie Hub tab structure + training pack auth](kojie-hub-structure.md) — 3 tabs: Installation (default) · Pi Scripts · Fleet Deploy; training packs require Bearer auth; DeployCard uses TrainingPackButton not <a href>.
 - [FAM-GPWB GP Writing Platform Bridge](fam-gpwb-gpwriting-bridge.md) — GP-#2005–#2009; GPWB-CR/CGOV-CR/GPWS-CR/CPRV-CR/GPWAI-CR; creative relay+3-agent content governance+CRTA provenance; GP-NP-112; TOTAL=1009; next GP-#2010.
 - [FAM-LIGF Legal Image Forensics](fam-ligf-legal-image-forensics.md) — GP-#2003–#2004; LIGF-CR/AIFG-CR; 3-agent AI forgery detection (GPT/Gemini/Claude); GovernanceWitness cross-examines; GP-NP-111; TOTAL=1004; next GP-#2005.
@@ -94,7 +95,7 @@
 - [RTOS SDK validator + portability gate + compliance vertical](rtos-sdk-validator.md) — scan=signal; Gemini proxy gemini-2.5-flash; new AI routes join aiLimiter; harness proves BOUNDARY + correctness on build host only.
 - [Local-model AI + offline edition](local-ai-timeout-messaging.md) — public mode-exposure endpoint; AI_PROVIDER_DEFAULT=local; ~25 routes still hardcode hosted OpenAI URL.
 - [KAIROS authorship + brand boundary + AtomBeam rebrand](kairos-attribution.md) — KAIROS=Chris Grauel/Ark-Tos; gpcyber=Kojie Collins; GP™ lead brand; Energration removed front-facing; abcodec identifiers kept.
-- [AtomBeam vs GP ownership + AI-claims boundary + verification honesty](atombeam-gp-ownership-split.md) — NeurPac=AtomBeam only; GP=VeriGate/relay/audit; only VeriGate+legal gate truly re-derive.
+- [AtomBeam vs GP ownership + brand guard rules](atombeam-gp-ownership-split.md) — guardianposse-grid IS GP's own product (dir name "atombeam-grid" is legacy); NeurPac=AtomBeam codec (3rd-party); 4-check brand guard script.
 - [Clerk live MFA admin gate](clerk-mfa-admin-gate.md) — user.twoFactorEnabled per-request; only legal-verify requireClerkAdmin is MFA-wired.
 - [SVG framer-motion r animation bug](svg-framer-motion-r-animation.md) — animating r on motion.circle → "Expected length, undefined"; use scale on g wrapper.
 - [PostHog + Clerk cross-artifact analytics](posthog-clerk-analytics.md) — posthog-js in all 5 artifacts; VITE_POSTHOG_KEY absent = graceful no-op.

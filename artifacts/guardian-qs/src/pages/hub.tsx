@@ -3883,9 +3883,9 @@ export default function Hub() {
           {[
             {
               title: "PCM^RTOS Grid",
-              tagline: "Guardian Posse PCM^RTOS · AtomBeam codec", // atombeam-brand-ok
+              tagline: "Guardian Posse PCM^RTOS — sovereign hardware governance platform",
               desc: "Hardware-rooted compliance at RTOS speed. 28 innovations spanning 7 patent families — VeriGate, PCM codec, KISS install, ARCS certification, and Nucleus codec harness.",
-              href: "/atombeam-grid/",
+              href: "/guardianposse-grid/",
               icon: Cpu,
               color: "#38bdf8",
               badge: "Core Platform",

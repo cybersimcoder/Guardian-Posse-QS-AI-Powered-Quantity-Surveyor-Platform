@@ -230,35 +230,25 @@ function Invoke-Installer {
 # ---------------------------------------------------------------------------
 # Inline URL-derivation logic tests (T1–T3)
 #
-# Rather than running the full installer for each transport case, we test the
-# derivation logic directly.  The logic in install-windows.ps1 can be
-# replicated as a self-contained function because it has no side effects —
-# it only calls pg_isready and sets a variable.
+# These tests use the shared Get-DatabaseUrl.ps1 module — the same file that
+# install-windows.ps1 dot-sources — so the tests CANNOT drift from the
+# installer.  There is no inline copy of the derivation logic here.
+#
+# Task #275: previously an inline Get-DatabaseUrl function lived here.
+# It has been removed.  The module dot-source below is the fix that keeps
+# derivation tests automatically in sync when install-windows.ps1 changes.
 # ---------------------------------------------------------------------------
 
-function Get-DerivedDatabaseUrl {
-    param(
-        [string]$DbName,
-        [bool]$TcpReachable,
-        [bool]$PipeReachable
-    )
-    # Mirrors the derivation block in install-windows.ps1.
-    # Named-pipe URL: host="." + single path separator + dbname (no double slash).
-    if ($TcpReachable) {
-        return "postgresql://localhost:5432/$DbName"
-    } elseif ($PipeReachable) {
-        return "postgresql://./$DbName"
-    } else {
-        return "postgresql://localhost:5432/$DbName"
-    }
-}
+# Dot-source the shared URL-derivation module.  install-windows.ps1 does
+# exactly the same thing, so both files are always in lockstep.
+. (Join-Path $ScriptDir "Get-DatabaseUrl.ps1")
 
 try {
 
 # ---------------------------------------------------------------------------
 # T1: TCP reachable → TCP URL
 # ---------------------------------------------------------------------------
-$url1 = Get-DerivedDatabaseUrl -DbName "guardian_posse_local" -TcpReachable $true -PipeReachable $false
+$url1 = Get-DatabaseUrl -DbName "guardian_posse_local" -TcpReachable $true -PipeReachable $false
 
 if ($url1 -eq "postgresql://localhost:5432/guardian_posse_local") {
     Pass "T1: TCP reachable → postgresql://localhost:5432/<db>"
@@ -279,7 +269,7 @@ if ($url1 -eq "postgresql://localhost:5432/guardian_posse_local") {
 # (with a leading slash) rather than "dbname".  The assertion below
 # explicitly rejects them.
 # ---------------------------------------------------------------------------
-$url2 = Get-DerivedDatabaseUrl -DbName "guardian_posse_local" -TcpReachable $false -PipeReachable $true
+$url2 = Get-DatabaseUrl -DbName "guardian_posse_local" -TcpReachable $false -PipeReachable $true
 
 if ($url2 -eq "postgresql://./guardian_posse_local") {
     Pass "T2: Pipe-only → exact canonical URL 'postgresql://./guardian_posse_local'"
@@ -306,7 +296,7 @@ if ($url2 -notmatch '//\.//') {
 # ---------------------------------------------------------------------------
 # T3: Neither TCP nor pipe reachable → falls back to TCP URL (with warning)
 # ---------------------------------------------------------------------------
-$url3 = Get-DerivedDatabaseUrl -DbName "guardian_posse_local" -TcpReachable $false -PipeReachable $false
+$url3 = Get-DatabaseUrl -DbName "guardian_posse_local" -TcpReachable $false -PipeReachable $false
 
 if ($url3 -eq "postgresql://localhost:5432/guardian_posse_local") {
     Pass "T3: Neither reachable → fallback TCP URL"
@@ -320,9 +310,9 @@ if ($url3 -eq "postgresql://localhost:5432/guardian_posse_local") {
 # ---------------------------------------------------------------------------
 $custom = "my_custom_db"
 
-$urlTcp  = Get-DerivedDatabaseUrl -DbName $custom -TcpReachable $true  -PipeReachable $false
-$urlPipe = Get-DerivedDatabaseUrl -DbName $custom -TcpReachable $false -PipeReachable $true
-$urlFall = Get-DerivedDatabaseUrl -DbName $custom -TcpReachable $false -PipeReachable $false
+$urlTcp  = Get-DatabaseUrl -DbName $custom -TcpReachable $true  -PipeReachable $false
+$urlPipe = Get-DatabaseUrl -DbName $custom -TcpReachable $false -PipeReachable $true
+$urlFall = Get-DatabaseUrl -DbName $custom -TcpReachable $false -PipeReachable $false
 
 if ($urlTcp  -eq "postgresql://localhost:5432/$custom")  { Pass "T4: custom DbName in TCP URL — exact form"      } else { Fail "T4: custom DbName in TCP URL — exact form";      Write-Host "       got: $urlTcp"  -ForegroundColor DarkGray }
 if ($urlPipe -eq "postgresql://./$custom")               { Pass "T4: custom DbName in pipe URL — exact form"     } else { Fail "T4: custom DbName in pipe URL — exact form";     Write-Host "       got: $urlPipe" -ForegroundColor DarkGray }

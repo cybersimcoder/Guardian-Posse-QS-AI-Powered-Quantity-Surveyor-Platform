@@ -1,8 +1,9 @@
 import { useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { getApiBase } from "@/lib/api";
+import { openPrintReport } from "@/lib/print-report";
 import {
-  Shield, CheckCircle2, AlertTriangle, Clock, Hash, ExternalLink,
+  Shield, CheckCircle2, AlertTriangle, Clock, Hash, ExternalLink, Printer,
 } from "lucide-react";
 
 const API_BASE = getApiBase();
@@ -105,6 +106,23 @@ export default function ScoreCard() {
     ? Math.round(Object.values(snapshot).reduce((a, b) => a + b, 0) / Object.keys(snapshot).length)
     : null;
 
+  function handlePrint() {
+    const frameRows = snapshot
+      ? SCORE_META.filter(m => snapshot[m.key] != null)
+          .map(m => `<tr><td>${m.label}</td><td>${m.description}</td><td style="font-weight:bold">${snapshot[m.key]}%</td></tr>`)
+          .join("")
+      : "";
+    const bodyHtml = `
+      <h2>${label}</h2>
+      ${overallPct !== null ? `<p><strong>Overall Posture Score: ${overallPct}%</strong> — ${overallPct >= 90 ? "STRONG" : overallPct >= 70 ? "DEVELOPING" : "NEEDS ATTENTION"}</p>` : ""}
+      ${frameRows ? `<table><thead><tr><th>Framework</th><th>Description</th><th>Score</th></tr></thead><tbody>${frameRows}</tbody></table>` : ""}
+      ${updated ? `<p><strong>Last Verified:</strong> ${new Date(updated).toLocaleString(undefined, { dateStyle: "full", timeStyle: "short" })}</p>` : ""}
+      ${receipt ? `<p style="font-size:9px;word-break:break-all"><strong>CRTA Receipt Hash:</strong> ${receipt}</p>` : ""}
+      <p style="font-size:9px;color:#666">Posture independently re-derived · sha256 receipt chain · Guardian Posse, LLC</p>
+    `;
+    openPrintReport(`${label} — Compliance Scorecard`, bodyHtml);
+  }
+
   return (
     <div className="min-h-screen py-12 px-4">
       <div className="max-w-3xl mx-auto space-y-8">
@@ -191,6 +209,19 @@ export default function ScoreCard() {
             </div>
           </div>
         </div>
+
+        {/* Print / PDF export — task #508 */}
+        {snapshot && (
+          <div className="text-center">
+            <button
+              onClick={handlePrint}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-card border border-border/50 text-sm text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              Print / Save as PDF
+            </button>
+          </div>
+        )}
 
         {/* Footer CTA */}
         <div className="text-center">

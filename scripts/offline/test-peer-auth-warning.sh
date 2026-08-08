@@ -225,6 +225,63 @@ assert_contains "$_LAST_OUTPUT" \
 unset PGHOST 2>/dev/null || true
 
 # ---------------------------------------------------------------------------
+# L3  psql -lqt fails AND createdb also fails (both attempts)
+#     → "Could not list databases" warning appears
+#     → "createdb attempts failed" warning appears
+#     → Hint to run 'sudo -u postgres createdb ...' is emitted
+# ---------------------------------------------------------------------------
+printf '\n--- L3: peer-auth warning when createdb also fails ---\n'
+
+# Make createdb always fail (simulates peer auth blocking DB creation too).
+cat > "$MOCK_BIN/createdb" <<'EOF'
+#!/usr/bin/env bash
+exit 1
+EOF
+chmod +x "$MOCK_BIN/createdb"
+
+# Make sudo exit 1 for -lqt (psql listing) AND for createdb invocations.
+cat > "$MOCK_BIN/sudo" <<'EOF'
+#!/usr/bin/env bash
+for arg in "$@"; do
+  case "$arg" in
+    -lqt)    exit 1 ;;
+    createdb) exit 1 ;;
+  esac
+done
+exit 0
+EOF
+chmod +x "$MOCK_BIN/sudo"
+
+# Add stub scripts so the installer can reach the createdb section.
+mkdir -p "$FAKE_ROOT/scripts/spiderclaw-pi"
+for _stub in \
+    "$FAKE_ROOT/scripts/offline/start.sh" \
+    "$FAKE_ROOT/scripts/offline/install-usb-watcher.sh" \
+    "$FAKE_ROOT/scripts/offline/install-autostart.sh" \
+    "$FAKE_ROOT/scripts/offline/first-boot-register.sh" \
+    "$FAKE_ROOT/scripts/offline/seed-reg-corpus.sh" \
+    "$FAKE_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
+do
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$_stub"
+  chmod +x "$_stub"
+done
+
+unset PGHOST 2>/dev/null || true
+run_installer_capture
+
+assert_contains "$_LAST_OUTPUT" \
+  "Could not list databases" \
+  "L3: 'Could not list databases' warning still emitted when createdb also fails"
+
+assert_contains "$_LAST_OUTPUT" \
+  "createdb" \
+  "L3: createdb hint surfaced when both createdb attempts fail"
+
+assert_contains "$_LAST_OUTPUT" \
+  "postgres" \
+  "L3: 'sudo -u postgres' hint emitted in createdb failure message"
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 echo

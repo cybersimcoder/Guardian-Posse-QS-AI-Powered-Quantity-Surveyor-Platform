@@ -2,9 +2,9 @@
 
 ## Current plan: filed as non-provisional utility applications (DIY, pro se)
 
-The portfolio tracks **64 inventions (#01–#28, #34–#58, #59, #67)**. **42 non-provisional
-utility applications filed, pro se** — 38 on 2026-07-07, 3 on 2026-08-01
-(#56 FAM-CBS, #57 FAM-CWE, #58 FAM-NCA), and 1 on 2026-08-01 (#59 FAM-ACA);
+The portfolio tracks **64 inventions (#01–#28, #34–#58, #59, #60, #61, #67)**. **44 non-provisional
+utility applications filed, pro se** — 38 on 2026-07-07, 6 on 2026-08-01
+(#56 FAM-CBS, #57 FAM-CWE, #58 FAM-NCA, #59 FAM-ACA, #60 FAM-ZKP, #61 FAM-NKS);
 **#29–#33, #44–#55, and #67 remain at stage `preparing`**, not yet filed.
 Every filing is backed by a live, production-tested implementation in this monorepo.
 
@@ -145,8 +145,10 @@ as of 2026-08-01.** Entity status: small entity (38 prior nonprovisionals filed)
 | 57 | Codeword Encryption & Session Verification Suite (FAM-CWE) — ten-receipt chain encrypting every 4–10 bit GP codeword under a codebook-sovereign session key; CWESD-CR in stream header | submitted | Live: POST /cwe/encrypt-session, GET /cwe/sessions; `SovereignCodewordEncryption.tsx`; PATENT_1663–1672 |
 | 58 | Nucleus Codec Attestation Suite (FAM-NCA) — ten-receipt session chain attesting encoder initialization, stream Merkle commitment, compression ratio, decoder pre-verification, round-trip proof, performance telemetry, cross-codec compatibility, and key rotation; NCASD-CR closes the GP Codec Sovereignty Stack | submitted | Live: POST /nca/attest-session, GET /nca/sessions; `SovereignNucleusCodecAttestation.tsx`; PATENT_1673–1682 |
 | 59 | Attestation Composition Algebra Extensions (FAM-ACA) — nine extension systems over GP-NP-28 Trust Monoid: temporal decay (ACATD-CR), cross-domain normalization (ACAXN-CR), DAG dependency contamination (ACADG-CR), forward-integrity revocation (ACAFI-CR), selective partial accumulator proof (ACASP-CR), mutual joint attestation (ACAMJ-CR), policy-indexed sub-composites (ACAPX-CR), receipt chain compression (ACACC-CR), regulatory mapping sub-composites (ACARM-CR); closed by ACASD-CR sovereignty declaration | submitted | Live: `/aca-extensions` in guardian-qs; PATENT_1693–1702; continuation-in-part of GP-NP-28; 17 claims across 9 systems |
+| 60 | Zero-Knowledge Proof Attestation Suite (FAM-ZKP) — nine ZKP systems + ZKPSD-CR sovereignty terminal over GP-NP-28/59 Trust Monoid: membership proof, range proof, set-equality proof, predicate proof, multi-party ZKP, threshold ZKP, recursive ZKP, cross-chain ZKP, and temporal ZKP; each system produces a CRTA-chained receipt | submitted | Live: `/zkp-attestation` in guardian-qs; PATENT_1703–1712; GP-NP-60 filed 2026-08-01 |
+| 61 | Nucleus KISS Sovereignty Suite (FAM-NKS) — seven-receipt KISS install chain: install-trigger, bundle-download, calibration, compression-receipt, RTOS WCET gate, VeriGate gate, offline queue; closed by NKSSR-CR sovereignty declaration; covers offline-first sovereign Pi deployment | submitted | Live: `/nks-sovereignty` in guardian-qs; PATENT_1713–1722; GP-NP-61 filed 2026-08-01 |
 
-### Filing completion status for #56–#59
+### Filing completion status for #56–#61
 
 All four open checklist items have been completed for #56–#58. #59 drawings are now complete.
 

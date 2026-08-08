@@ -40,7 +40,7 @@ router.get("/reg-tracker/frameworks", async (_req, res) => {
        FROM reg_tracker_state`,
     );
 
-    const stateMap = Object.fromEntries(rows.rows.map((r) => [r.framework_id, r]));
+    const stateMap = Object.fromEntries(rows.rows.map((r: { framework_id: string; last_version: string; last_checked_at: Date; url: string }) => [r.framework_id, r]));
 
     const frameworks = TRACKED_FRAMEWORKS.map((fw) => {
       const state = stateMap[fw.id];

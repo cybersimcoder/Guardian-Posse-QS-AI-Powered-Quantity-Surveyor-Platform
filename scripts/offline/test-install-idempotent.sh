@@ -227,6 +227,25 @@ ORIGINAL_PATH="$PATH"
 export PATH="$MOCK_BIN:$ORIGINAL_PATH"
 
 # ---------------------------------------------------------------------------
+# Stub scripts that install.sh invokes as 'bash <path>' at runtime.
+# Without these the installer would exit non-zero when the files are absent
+# inside the fake repo root.
+# ---------------------------------------------------------------------------
+mkdir -p "$FAKE_ROOT/scripts/spiderclaw-pi"
+
+for _stub in \
+    "$FAKE_ROOT/scripts/offline/start.sh" \
+    "$FAKE_ROOT/scripts/offline/install-usb-watcher.sh" \
+    "$FAKE_ROOT/scripts/offline/install-autostart.sh" \
+    "$FAKE_ROOT/scripts/offline/first-boot-register.sh" \
+    "$FAKE_ROOT/scripts/offline/seed-reg-corpus.sh" \
+    "$FAKE_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
+do
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$_stub"
+  chmod +x "$_stub"
+done
+
+# ---------------------------------------------------------------------------
 # Helper: run install.sh and return its exit code without killing this script
 # ---------------------------------------------------------------------------
 run_installer() {

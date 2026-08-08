@@ -269,6 +269,42 @@ assert_contains     "$ENV" "MY_CUSTOM_KEY=keepme"          "W-U2-hub: MY_CUSTOM_
 assert_contains     "$ENV" "PORT=9191"                     "W-U2-hub: customised PORT untouched by --update-url"
 
 # ---------------------------------------------------------------------------
+# W-U3-hub: --update-url against a read-only .env.offline → must fail with
+#           a clear 'not writable' error; DATABASE_URL must remain unchanged.
+#
+# Task #292: macOS installer must warn when .env.offline is read-only before
+# running --update-url, just as it does for normal install.
+# ---------------------------------------------------------------------------
+ENV_RO="$_TMPDIR/env-wu3-ro"
+cat > "$ENV_RO" <<EOF
+DATABASE_URL="$CUSTOM_URL"
+SESSION_SECRET=mysecret
+PORT=8080
+EOF
+chmod a-w "$ENV_RO"
+
+_wu3_out=""; _wu3_rc=0
+_wu3_out="$(apply_hub_env_update "$ENV_RO" "$NEW_URL" "" "1" 2>&1)" || _wu3_rc=$?
+
+if [ "$_wu3_rc" -ne 0 ]; then
+  pass "W-U3-hub: --update-url with read-only .env.offline causes non-zero exit"
+else
+  fail "W-U3-hub: --update-url with read-only .env.offline causes non-zero exit"
+fi
+
+if printf '%s\n' "$_wu3_out" | grep -qi "not writable\|read-only\|chmod"; then
+  pass "W-U3-hub: error output names the problem and the fix"
+else
+  fail "W-U3-hub: error output names the problem and the fix"
+  printf '       actual output:\n' >&2
+  printf '%s\n' "$_wu3_out" | sed 's/^/         /' >&2
+fi
+
+chmod u+w "$ENV_RO"
+assert_contains "$ENV_RO" "DATABASE_URL=\"$CUSTOM_URL\"" \
+  "W-U3-hub: old DATABASE_URL unchanged after read-only abort"
+
+# ---------------------------------------------------------------------------
 # Plist writing helpers
 #
 # write_test_plist PLIST_FILE REPO_ROOT START_SH BREW_BIN LABEL REAL_UID

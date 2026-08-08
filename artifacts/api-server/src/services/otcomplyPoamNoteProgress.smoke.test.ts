@@ -132,6 +132,7 @@ describe.skipIf(!HAS_SESSION_SECRET)(
               open: Array<{
                 id:              string;
                 percentComplete: number;
+                staleDays:       number | null;
                 notes:           Array<{ noteId: string; note: string }>;
               }>;
             };
@@ -162,6 +163,16 @@ describe.skipIf(!HAS_SESSION_SECRET)(
             "The submitted note text must appear in the POAM's notes list " +
             "(new note visible without a page reload)",
           ).toBeDefined();
+
+          // ── Step 5: stale badge disappears after a fresh note (#374) ─────────
+          // staleDays is derived from the last note's timestamp.  A just-added
+          // note yields staleDays=0, which is below the 30-day threshold, so
+          // the "Stale — no update in 30d" badge on the Dashboard must not show.
+          expect(
+            updatedPoam!.staleDays,
+            "staleDays must be 0 immediately after a fresh note is posted " +
+            "(confirms the stale badge disappears without a page reload)",
+          ).toBe(0);
         });
       },
     );

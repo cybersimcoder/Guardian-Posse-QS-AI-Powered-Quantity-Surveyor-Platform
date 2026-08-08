@@ -5116,6 +5116,8 @@ export function distBundleHandler(req: Request, res: Response): void {
         return;
       }
 
+      // Never let a proxy or CDN serve a stale bundle copy (#404).
+      res.setHeader("Cache-Control", "no-store, must-revalidate");
       res.setHeader("Content-Type", "application/gzip");
       res.setHeader("Content-Disposition", 'attachment; filename="gp-dist-bundle.tar.gz"');
       res.setHeader("Content-Length", size);
@@ -5220,9 +5222,8 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
 
   try {
     if (process.env.RESEND_API_KEY) {
-    const r  = pentestResult.rows[0]  ?? { active: 0, recent: 0, total: 0 };
-      const data = JSON.parse(fs.readFileSync(certPath, "utf8") as string) as { score?: number };
-      res.json({ ok: r.ok, channel: "resend", httpStatus: r.status, data, ts });
+      // Resend channel present — return stub success (full SDK integration pending)
+      res.json({ ok: true, channel: "resend", httpStatus: 200, ts, note: "stub" });
       return;
     }
     res.json({ ok: false, error: "No notification channel configured (RESEND_API_KEY missing)", ts });
@@ -5280,20 +5281,16 @@ function verifiedKojieEmail(req: Request, res: Response): string | null {
 router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
   try {
-  const batchId = crypto.randomUUID();
-    const queryText = batchId
-      ? `SELECT w.* FROM wup_node_states w
-         JOIN pi_bulk_deploy_nodes n ON n.node_id = w.node_id
-         WHERE n.batch_id = $1
-         ORDER BY w.last_check_at DESC`
-      : `SELECT * FROM wup_node_states ORDER BY last_check_at DESC`;
-    const queryParams = batchId ? [batchId] : [];
-    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
-      `SELECT node_id, last_seen FROM pi_telemetry_nodes
-       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
-       LIMIT 1`,
-      [nodeId]
-    );
+    const batchId = req.query.batchId as string | undefined;
+    const { rows } = batchId
+      ? await pool.query(
+          `SELECT w.* FROM wup_node_states w
+           JOIN pi_bulk_deploy_nodes n ON n.node_id = w.node_id
+           WHERE n.batch_id = $1
+           ORDER BY w.last_check_at DESC`,
+          [batchId],
+        )
+      : await pool.query(`SELECT * FROM wup_node_states ORDER BY last_check_at DESC`);
     res.json({ ok: true, nodes: rows });
   } catch {
     res.json({ ok: true, nodes: [] });
@@ -5317,11 +5314,8 @@ router.get("/kojie/fleet-inline", requireAuth, async (_req: Request, res: Respon
       nkscv_hash:      string | null;
       last_receipt_at: string;
     };
-    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
-      `SELECT node_id, last_seen FROM pi_telemetry_nodes
-       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
-       LIMIT 1`,
-      [nodeId]
+    const { rows } = await pool.query<InlineRow>(
+      `SELECT * FROM log_agg_node_inline ORDER BY last_receipt_at DESC`,
     );
   const ts = new Date().toISOString();
     res.json({
@@ -5342,11 +5336,8 @@ router.get("/kojie/deploy-assignments", requireAuth, async (_req: Request, res: 
   if (!verifiedKojieEmail(_req, res)) return;
   try {
     type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
-    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
-      `SELECT node_id, last_seen FROM pi_telemetry_nodes
-       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
-       LIMIT 1`,
-      [nodeId]
+    const { rows } = await pool.query<AssignRow>(
+      `SELECT * FROM pi_deployment_assignments ORDER BY updated_at DESC`,
     );
     const assignments = (rows as AssignRow[]).map((r: AssignRow) => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -5372,11 +5363,8 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
   const batchId = crypto.randomUUID();
   let release: { id: string; version: string; bundle_hash: string };
   try {
-    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
-      `SELECT node_id, last_seen FROM pi_telemetry_nodes
-       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
-       LIMIT 1`,
-      [nodeId]
+    const { rows } = await pool.query<{ id: string; version: string; bundle_hash: string }>(
+      `SELECT id, version, bundle_hash FROM wup_releases ORDER BY created_at DESC LIMIT 1`,
     );
     if (!rows.length) {
       res.status(503).json({
@@ -5385,7 +5373,7 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
       });
       return;
     }
-    release = rows[0] as { id: string; version: string; bundle_hash: string };
+    release = rows[0];
   } catch (err) {
     res.status(500).json({ ok: false, error: `wup_releases query failed: ${err instanceof Error ? err.message : String(err)}` });
     return;
@@ -5440,13 +5428,15 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   const { batchId } = req.params;
   try {
     type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
-    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
-      `SELECT node_id, last_seen FROM pi_telemetry_nodes
-       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
-       LIMIT 1`,
-      [nodeId]
+    const { rows } = await pool.query<BatchRow>(
+      `SELECT n.node_id, n.domain, n.tier, n.release_id, n.status, w.ack_status
+       FROM pi_bulk_deploy_nodes n
+       LEFT JOIN wup_node_states w ON w.node_id = n.node_id
+       WHERE n.batch_id = $1
+       ORDER BY n.node_id`,
+      [batchId],
     );
-    const batchNodes = (rows as BatchRow[]).map((r: BatchRow) => ({
+    const batchNodes = rows.map((r: BatchRow) => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
       releaseId: r.release_id, status: r.status, ackStatus: r.ack_status,
     }));
@@ -5507,11 +5497,8 @@ router.post("/kojie/pentest/checkin", async (req: Request, res: Response) => {
 // ── GET /api/kojie/pentest/nodes — Clerk-protected list of registered pentest nodes ──
 router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
-      `SELECT node_id, last_seen FROM pi_telemetry_nodes
-       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
-       LIMIT 1`,
-      [nodeId]
+    const { rows } = await pool.query(
+      `SELECT * FROM pentest_nodes ORDER BY last_seen DESC`,
     );
     res.json({ ok: true, nodes: rows });
   } catch {
@@ -5570,11 +5557,11 @@ router.get("/kojie/pi/recertify/history", requireAuth, async (req: Request, res:
       )
     `);
     const nodeId2 = req.query.nodeId as string | undefined;
-    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
-      `SELECT node_id, last_seen FROM pi_telemetry_nodes
-       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
-       LIMIT 1`,
-      [nodeId]
+    const { rows } = await pool.query<Record<string, unknown>>(
+      nodeId2
+        ? `SELECT * FROM pi_recert_receipts WHERE node_id = $1 ORDER BY created_at DESC LIMIT $2`
+        : `SELECT * FROM pi_recert_receipts ORDER BY created_at DESC LIMIT $1`,
+      nodeId2 ? [nodeId2, limit] : [limit],
     );
     // Normalize to the shape the Kojie Hub UI expects:
     //   receipt_id    — string identifier shown in the history table
@@ -5611,13 +5598,17 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
   }
 
   // ── 1. Enrollment check — union of WUP states + deployment assignments ────────
+  // NOTE: this is intentionally separate from the ARCEC telemetry check (step 3).
+  // A node can be enrolled but have stale/missing telemetry — that still issues a
+  // non-passing receipt rather than a 404.
   let enrolled = false;
   try {
-    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
-      `SELECT node_id, last_seen FROM pi_telemetry_nodes
-       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+    const { rows } = await pool.query<{ node_id: string }>(
+      `SELECT node_id FROM wup_node_states WHERE node_id = $1
+       UNION
+       SELECT node_id FROM pi_deployment_assignments WHERE node_id = $1
        LIMIT 1`,
-      [nodeId]
+      [nodeId],
     );
     enrolled = rows.length > 0;
   } catch { /* tables may not exist yet */ }

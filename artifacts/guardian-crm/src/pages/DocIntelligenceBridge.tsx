@@ -209,7 +209,7 @@ Classification: Internal
 This SOP defines the release gate criteria for all Guardian Posse software product baselines. No build artifact may be promoted to a Product Baseline (PBL) without satisfying all criteria in § 3.
 
 2. SCOPE
-Applies to all GP software artifacts: api-server, guardian-crm, guardian-qs, verified-legal-ai, atombeam-grid, kojie-tools.
+Applies to all GP software artifacts: api-server, guardian-crm, guardian-qs, verified-legal-ai, guardianposse-grid, kojie-tools.
 
 3. GATE CRITERIA
 3.1 All CI tests pass (pnpm run test:ci)

@@ -89,8 +89,19 @@ router.patch("/leads/:id", requireClerkAdmin, async (req, res) => {
     updates.isQualified = req.body.isQualified;
   }
   if (req.body.contractValue !== undefined) {
-    const cv = Number(req.body.contractValue);
-    updates.contractValue = Number.isFinite(cv) && cv >= 0 ? Math.round(cv) : null;
+    if (req.body.contractValue === null) {
+      // Explicit null in the body = intentional clear (admin erasing the value).
+      updates.contractValue = null;
+    } else {
+      const cv = Number(req.body.contractValue);
+      if (Number.isFinite(cv) && cv > 0) {
+        // Positive value — store it (rounded to nearest dollar).
+        updates.contractValue = Math.round(cv);
+      }
+      // cv === 0 or non-finite: skip the field entirely so the existing DB
+      // value is NOT overwritten.  The input field defaults to 0 when blank,
+      // so treating 0 as "no change" prevents accidental erasures (#1018).
+    }
   }
 
   if (Object.keys(updates).length === 0) {

@@ -362,6 +362,8 @@ for (const prefix of ["/api", "/api-server/api"]) {
           res.status(503).json({ error: "Bundle cache missing — retry in 10 s" });
         return;
       }
+      // Never let a proxy or CDN serve a stale bundle copy (#404).
+      res.setHeader("Cache-Control", "no-store, must-revalidate");
       res.setHeader("Content-Type", "application/gzip");
       res.setHeader("Content-Disposition", 'attachment; filename="gp-dist-bundle.tar.gz"');
       res.setHeader("Content-Length", size);

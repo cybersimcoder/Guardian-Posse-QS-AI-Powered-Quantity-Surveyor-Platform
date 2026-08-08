@@ -659,7 +659,7 @@ function PostHogIdentifier() {
       identifyUser(user.id, {
         email: user.primaryEmailAddress?.emailAddress,
         name: user.fullName ?? undefined,
-        app: "atombeam-grid",
+        app: "guardianposse-grid",
       });
     }
   }, [isSignedIn, user]);

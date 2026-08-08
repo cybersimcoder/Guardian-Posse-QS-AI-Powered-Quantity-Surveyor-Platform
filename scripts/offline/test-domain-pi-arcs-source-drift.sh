@@ -130,6 +130,35 @@ for marker in "$M1" "$M2" "$M3"; do
   fi
 done
 
+# ── arcs-certifier: hub-unreachable fallback drift check ─────────────────────
+# The arcs-certifier Pi is a Node.js agent (not a bash script), so it uses
+# a try/catch pattern instead of bash echo warnings.  The mandatory markers:
+#   CERT_M1  "hub unreachable — silently skip, will retry"  (catch comment)
+#   CERT_M2  "setInterval(announce, 30_000)"                (retry loop)
+printf '\n--- arcs-certifier: hub-unreachable fallback (Node.js agent, task #553) ---\n'
+
+CERT_M1="hub unreachable — silently skip, will retry"
+CERT_M2="setInterval(announce, 30_000)"
+
+CERT_BLOCK="$(awk \
+  'BEGIN { found=0 }
+   /target === "arcs-certifier"/ { found=1 }
+   found && /target === "arcs-mesh-monitor"/ { found=0 }
+   found { print }
+  ' "$TS_SOURCE")"
+
+if grep -qF -- "$CERT_M1" <<< "$CERT_BLOCK"; then
+  pass "arcs-certifier: catch comment 'hub unreachable — silently skip, will retry' present"
+else
+  fail "arcs-certifier: catch comment 'hub unreachable — silently skip, will retry' MISSING"
+fi
+
+if grep -qF -- "$CERT_M2" <<< "$CERT_BLOCK"; then
+  pass "arcs-certifier: setInterval(announce, 30_000) retry present"
+else
+  fail "arcs-certifier: setInterval(announce, 30_000) retry MISSING"
+fi
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo
 printf 'Results: %d passed, %d failed\n' "$PASS" "$FAIL"

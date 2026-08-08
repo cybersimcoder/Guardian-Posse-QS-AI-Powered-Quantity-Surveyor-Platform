@@ -1055,28 +1055,4 @@ router.post("/neurpac/c2/pentest/dispatch", requirePentestBridgeKey, (req: Reque
   });
 });
 
-// ── Retired field endpoints — graceful tombstone ──────────────────────────────
-// The NeurPac SDK (lib/neurpac-sdk) previously sent field telemetry to
-// /neurpac/field/heartbeat and /neurpac/field/receipt.  These paths were
-// superseded by /nucleus/field/* but field nodes at static IPs (e.g. 34.96.49.102)
-// may still call the old path until their SDK is updated.  Return 200 so the
-// field node doesn't keep erroring, and log once so ops can track stale nodes.
-const _loggedFieldNodes = new Set<string>();
-router.post("/neurpac/field/heartbeat", (req, res) => {
-  const ip = req.ip ?? "?";
-  if (!_loggedFieldNodes.has(ip)) {
-    _loggedFieldNodes.add(ip);
-    console.warn(`[neurpac/field] stale heartbeat from ${ip} — endpoint retired; update SDK to use /nucleus/field/heartbeat`);
-  }
-  res.json({ ok: true, status: "retired", note: "Endpoint moved to /api/nucleus/field/heartbeat. Please update your SDK." });
-});
-router.post("/neurpac/field/receipt", (req, res) => {
-  const ip = req.ip ?? "?";
-  if (!_loggedFieldNodes.has(`${ip}:rcpt`)) {
-    _loggedFieldNodes.add(`${ip}:rcpt`);
-    console.warn(`[neurpac/field] stale receipt from ${ip} — endpoint retired; update SDK to use /nucleus/field/receipt`);
-  }
-  res.json({ ok: true, status: "retired", note: "Endpoint moved to /api/nucleus/field/receipt. Please update your SDK." });
-});
-
 export default router;

@@ -14,9 +14,7 @@
 import { Router } from "express";
 import crypto from "node:crypto";
 import { createId } from "@paralleldrive/cuid2";
-import { db } from "@workspace/db";
-import { installerPiSessions, installerPiReceipts } from "@workspace/db/schema";
-import { eq } from "drizzle-orm";
+import { pool } from "@workspace/db";
 
 export const installerPiRouter = Router();
 
@@ -174,7 +172,15 @@ async function persistReceipts(sess: InMemorySession) {
     };
     sess.receipts.push({ ...rec, signedAt: now() });
     try {
-      await db.insert(installerPiReceipts).values(rec).onConflictDoNothing();
+      await pool.query(`
+        INSERT INTO installer_pi_receipts
+          (id, session_id, package_id, package_label, sha256, nucleus_id, crta_root,
+           size_bytes, file_count, deployed_to)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+        ON CONFLICT DO NOTHING
+      `, [rec.id, rec.sessionId, rec.packageId, rec.packageLabel, rec.sha256,
+          rec.nucleusId, rec.crtaRoot, rec.sizeBytes, rec.fileCount,
+          JSON.stringify(rec.deployedTo)]);
     } catch { /* non-fatal */ }
   }
 }
@@ -188,10 +194,10 @@ function advancePhase(sess: InMemorySession) {
     // also append COMPLETE log
     sess.log.push(...phaseLogs("COMPLETE", sess.nodes));
     // persist final state
-    db.update(installerPiSessions)
-      .set({ status: "complete", phase: "COMPLETE", phaseIndex: nextIdx, completedAt: new Date() })
-      .where(eq(installerPiSessions.id, sess.id))
-      .catch(() => {});
+    pool.query(
+      `UPDATE installer_pi_sessions SET status='complete', phase='COMPLETE', phase_index=$1, completed_at=NOW() WHERE id=$2`,
+      [nextIdx, sess.id],
+    ).catch(() => {});
     return;
   }
   sess.phaseIdx = nextIdx;
@@ -216,7 +222,7 @@ function startSession(sess: InMemorySession) {
 // ── Ensure DB tables ──────────────────────────────────────────────────────────
 
 async function ensureTables() {
-  await db.execute(`
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS installer_pi_sessions (
       id           TEXT PRIMARY KEY,
       status       TEXT NOT NULL DEFAULT 'idle',
@@ -277,7 +283,7 @@ installerPiRouter.post("/contact", async (req, res) => {
 
   // Best-effort log to convention CRM
   try {
-    await db.execute(`
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS convention_interactions (
         id TEXT PRIMARY KEY,
         trip_id TEXT NOT NULL,
@@ -295,7 +301,7 @@ installerPiRouter.post("/contact", async (req, res) => {
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
     `);
-    await db.execute(
+    await pool.query(
       `INSERT INTO convention_interactions
          (id, trip_id, interaction_type, contact_name, contact_email, contact_org, contact_role,
           interest_areas, notes, spiderclaw_score, classification, created_at)
@@ -345,10 +351,11 @@ installerPiRouter.post("/sessions", async (req, res) => {
   activeSessions.set(id, sess);
 
   try {
-    await db.insert(installerPiSessions).values({
-      id, status: "running", phase: "IDLE", phaseIndex: 0,
-      targetNodes: nodes, log: [], startedAt: new Date(),
-    }).onConflictDoNothing();
+    await pool.query(
+      `INSERT INTO installer_pi_sessions (id, status, phase, phase_index, target_nodes, log, started_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING`,
+      [id, "running", "IDLE", 0, JSON.stringify(nodes), JSON.stringify([]), new Date()],
+    );
   } catch { /* non-fatal */ }
 
   // kick off phase progression

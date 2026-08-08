@@ -1047,6 +1047,28 @@ const INDEXES: { name: string; ddl: string }[] = [
   // Column migration: safe to run on every boot — ALTER TABLE … ADD COLUMN IF NOT EXISTS is a no-op when the column already exists.
   { name: "ai_risk_register_deployment_context_col",
     ddl: "ALTER TABLE ai_risk_register ADD COLUMN IF NOT EXISTS deployment_context TEXT" },
+  // ── Contract Reviews — must be created before legal_image_forensics references it ──
+  {
+    name: "contract_reviews",
+    ddl: `CREATE TABLE IF NOT EXISTS contract_reviews (
+      id               SERIAL PRIMARY KEY,
+      clerk_user_id    TEXT NOT NULL,
+      filename         TEXT,
+      mime_type        TEXT,
+      char_count       INTEGER,
+      contract_type    TEXT,
+      overall_risk     TEXT,
+      risk_score       INTEGER,
+      good_count       INTEGER NOT NULL DEFAULT 0,
+      risk_count       INTEGER NOT NULL DEFAULT 0,
+      missing_count    INTEGER NOT NULL DEFAULT 0,
+      brief            JSONB NOT NULL,
+      analysis_model   TEXT,
+      contract_text    TEXT,
+      created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  },
+  // Column migration: no-op if contract_reviews already has this column (added above).
   { name: "contract_reviews_contract_text_col",
     ddl: "ALTER TABLE contract_reviews ADD COLUMN IF NOT EXISTS contract_text TEXT" },
   // ── Legal Image Forensics ─────────────────────────────────────────────────

@@ -105,7 +105,7 @@ export async function runOnce(opts: { notify?: boolean } = {}): Promise<{
 
     // Mark events as notified regardless of whether email sent (avoid requeue on every run)
     if (events.length > 0) {
-      const ids = events.map((e) => e.id);
+      const ids = events.map((e: { id: number }) => e.id);
       await pool.query(
         `UPDATE reg_update_events SET notified_at = NOW() WHERE id = ANY($1::int[])`,
         [ids],
@@ -117,7 +117,7 @@ export async function runOnce(opts: { notify?: boolean } = {}): Promise<{
       `INSERT INTO reg_tracker_runs
          (ran_at, frameworks_checked, changes_found, email_sent, notify_email)
        VALUES (NOW(), $1, $2, $3, $4)`,
-      [results.length, events.filter((e) => e.change_type !== "baseline_set").length, emailSent, notifyEmail || null],
+      [results.length, events.filter((e: { change_type: string }) => e.change_type !== "baseline_set").length, emailSent, notifyEmail || null],
     );
 
     console.log(

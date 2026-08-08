@@ -690,7 +690,7 @@ export default function SiteComposerPreview() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={copyShareLink}
-              disabled={!hasContent}
+              disabled={!hasContent || shareLinkOverLimit}
               className="w-full flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed"
               style={{ background: hasContent ? accentColor : "#1e2240", color: hasContent ? (lightness(accentColor) < 0.6 ? "#fff" : "#000") : "#4b5563" }}
             >

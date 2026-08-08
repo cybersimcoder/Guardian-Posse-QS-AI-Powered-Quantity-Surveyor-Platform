@@ -163,6 +163,21 @@ describe("SovereignSiteComposer — profile selection writes sessionStorage", ()
     expect(sessionStorage.getItem("ssc_activeId")).toBeNull();
   });
 
+  it("REPLACES (not appends) ssc_activeId when switching from one profile to another", async () => {
+    // Task #673: switching profile A → B must store "B", never "A,B" or "A B".
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    fireEvent.click(screen.getByText("Nuclear Operations"));
+    expect(sessionStorage.getItem("ssc_activeId")).toBe("nuclear");
+    fireEvent.click(screen.getByText("Defense / GovCon"));
+    const stored = sessionStorage.getItem("ssc_activeId");
+    // Must be exactly the new profile ID, not an accumulated list.
+    expect(stored).toBe("defense");
+    expect(stored).not.toContain("nuclear");
+    expect(stored).not.toContain(",");
+    expect(stored).not.toContain(" ");
+  });
+
   it("writes ssc_computeTier=1 when Compute Tier is enabled", async () => {
     const Cmp = await getComponent();
     render(<Cmp />);

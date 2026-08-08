@@ -6,7 +6,8 @@
 
 set -euo pipefail
 
-APPS_DIR="$(cd "$(dirname "$0")/../patent-filing/applications" && pwd)"
+# Allow APPS_DIR to be overridden via env var for isolated testing.
+APPS_DIR="${APPS_DIR:-$(cd "$(dirname "$0")/../patent-filing/applications" && pwd)}"
 
 if [[ ! -d "$APPS_DIR" ]]; then
   echo "ERROR: applications directory not found: $APPS_DIR" >&2

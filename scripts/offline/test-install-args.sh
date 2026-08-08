@@ -162,6 +162,26 @@ chmod +x "$MOCK_BIN/corepack"
 # Prepend mock bin directory; real bash/sed/grep/awk/etc. remain on the tail.
 export PATH="$MOCK_BIN:$PATH"
 
+# ---------------------------------------------------------------------------
+# Stub scripts that install.sh invokes at runtime (not via PATH — they are
+# called as 'bash <path>').  Without these the installer would exit non-zero
+# when the referenced files don't exist inside the fake repo root.
+# ---------------------------------------------------------------------------
+mkdir -p "$FAKE_ROOT/scripts/offline" \
+         "$FAKE_ROOT/scripts/spiderclaw-pi"
+
+for _stub in \
+    "$FAKE_ROOT/scripts/offline/start.sh" \
+    "$FAKE_ROOT/scripts/offline/install-usb-watcher.sh" \
+    "$FAKE_ROOT/scripts/offline/install-autostart.sh" \
+    "$FAKE_ROOT/scripts/offline/first-boot-register.sh" \
+    "$FAKE_ROOT/scripts/offline/seed-reg-corpus.sh" \
+    "$FAKE_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
+do
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$_stub"
+  chmod +x "$_stub"
+done
+
 ENV_FILE="$FAKE_ROOT/.env.offline"
 
 # ---------------------------------------------------------------------------

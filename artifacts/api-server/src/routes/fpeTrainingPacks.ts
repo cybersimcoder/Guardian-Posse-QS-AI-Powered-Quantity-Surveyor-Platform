@@ -63,7 +63,7 @@ router.get("/fpe/training-packs/corpus-stats", async (_req: Request, res: Respon
 
 // ── POST /fpe/training-packs/:packId/install ──────────────────────────────────
 router.post("/fpe/training-packs/:packId/install", async (req: Request, res: Response) => {
-  const { packId } = req.params;
+  const packId = String(req.params.packId);
   try {
     const [pack] = await db
       .select()
@@ -100,7 +100,7 @@ router.post("/fpe/training-packs/:packId/install", async (req: Request, res: Res
 
 // ── DELETE /fpe/training-packs/:packId ───────────────────────────────────────
 router.delete("/fpe/training-packs/:packId", async (req: Request, res: Response) => {
-  const { packId } = req.params;
+  const packId = String(req.params.packId);
   try {
     const [pack] = await db
       .select()

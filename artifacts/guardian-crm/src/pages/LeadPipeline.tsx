@@ -54,7 +54,7 @@ const SOURCE_LABELS: Record<string, string> = {
   "contact-form":     "Contact Form",
   "gp-contact":       "GP Contact",
   "verified-legal":   "Verified Legal AI",
-  atombeam:           "AtomBeam Grid", // atombeam-brand-ok
+  "gp-grid":          "GP Grid",
 };
 
 const SOURCE_COLORS: Record<string, string> = {
@@ -68,7 +68,7 @@ const SOURCE_COLORS: Record<string, string> = {
   "contact-form":     "bg-blue-500/10 text-blue-400 border-blue-500/20",
   "gp-contact":       "bg-blue-500/10 text-blue-400 border-blue-500/20",
   "verified-legal":   "bg-violet-500/10 text-violet-400 border-violet-500/20",
-  atombeam:           "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
+  "gp-grid":          "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
 };
 
 const CONTRACT_LS_KEY = "gqs-bd-pipeline";

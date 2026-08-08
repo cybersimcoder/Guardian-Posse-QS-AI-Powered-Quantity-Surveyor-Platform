@@ -46,6 +46,7 @@ run_guard_with_override() {
     _BRAND_GUARD_KOJIE_TOOLS_SRC="$empty_dir" \
     _BRAND_GUARD_KOJIE_SCOUT_SRC="$empty_dir" \
     _BRAND_GUARD_AGE_SRC="$empty_dir" \
+    _BRAND_GUARD_FPE_SRC="$empty_dir" \
     "$var_name"="$target_dir" \
     bash "$GUARD"
 }
@@ -1070,6 +1071,111 @@ output52=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP52" 2>&1)
 
 [ "$ec52" -ne 0 ] && fail "Guard failed on 'Sovereign Composer™' inside a /* */ block comment (exit $ec52)."
 pass "Guard correctly ignored 'Sovereign Composer™' inside a /* */ block comment."
+
+# ── Helper: inject_neurpac_violation ─────────────────────────────────────────
+# inject_neurpac_violation TEMP_DIR [FILENAME]
+#   Writes a synthetic .tsx file with a rendered "NeurPac" brand label.
+inject_neurpac_violation() {
+  local dir="$1"
+  local fname="${2:-neurpac_violation.tsx}"
+  cat > "$dir/$fname" <<'EOF'
+// Synthetic scratch file — neurpac brand-guard regression test
+export default function ScratchPartnerBrand() {
+  return <p>Powered by NeurPac codec technology</p>;
+}
+EOF
+}
+
+# inject_neurpac_exemption TEMP_DIR [FILENAME]
+inject_neurpac_exemption() {
+  local dir="$1"
+  local fname="${2:-neurpac_exemption.tsx}"
+  cat > "$dir/$fname" <<'EOF'
+// Synthetic scratch file — neurpac brand-guard exemption test
+export default function ScratchPartnerBrandExemption() {
+  return <p>Powered by NeurPac codec technology</p>; {/* neurpac-brand-ok */}
+}
+EOF
+}
+
+# inject_css_classname_violation TEMP_DIR [FILENAME]
+#   "atombeam" appearing inside a className string.
+inject_css_classname_violation() {
+  local dir="$1"
+  local fname="${2:-css_classname_violation.tsx}"
+  cat > "$dir/$fname" <<'EOF'
+// Synthetic scratch file — css classname brand-guard regression test
+export default function ScratchCssClass() {
+  return <div className="atombeam-header text-white">content</div>;
+}
+EOF
+}
+
+# ── Test 53: "NeurPac" in a pure GP artifact — expect exit 1 ──────────────────
+echo ""
+echo "── Test 53: inject 'NeurPac' rendered label in guardian-qs, expect exit 1 ────────────────"
+
+TMP53=$(mktemp -d)
+trap "rm -rf '$TMP53'" EXIT
+inject_neurpac_violation "$TMP53"
+
+output53=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP53" 2>&1) && ec53=$? || ec53=$?
+
+[ "$ec53" -ne 1 ] && fail "Expected exit code 1 for NeurPac violation in guardian-qs, got $ec53."
+echo "$output53" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output for NeurPac test."
+echo "$output53" | grep -q "NeurPac" || fail "Expected 'NeurPac' mentioned in error output."
+pass "Guard correctly detected 'NeurPac' rendered label in guardian-qs."
+
+# ── Test 54: neurpac-brand-ok exemption suppresses the violation ───────────────
+echo ""
+echo "── Test 54: neurpac-brand-ok annotation — expect exit 0 ────────────────────────────────"
+
+TMP54=$(mktemp -d)
+trap "rm -rf '$TMP54'" EXIT
+inject_neurpac_exemption "$TMP54"
+
+output54=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP54" 2>&1) && ec54=$? || ec54=$?
+
+[ "$ec54" -ne 0 ] && fail "Guard failed even though neurpac-brand-ok annotation was present (exit $ec54)."
+pass "Guard correctly ignored 'NeurPac' with neurpac-brand-ok annotation."
+
+# ── Test 55: guard passes once NeurPac scratch is removed ─────────────────────
+echo ""
+echo "── Test 55: after removing NeurPac violation, guard must pass ───────────────────────────"
+
+rm -rf "$TMP53"
+mkdir -p "$TMP53"
+
+output55=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP53" 2>&1) && ec55=$? || ec55=$?
+
+[ "$ec55" -ne 0 ] && fail "Guard failed after NeurPac scratch removed (exit $ec55)."
+pass "Guard correctly returned exit code 0 after removing NeurPac violation."
+
+# ── Test 56: "atombeam" in className attr — expect exit 1 ─────────────────────
+echo ""
+echo "── Test 56: inject 'atombeam' in className attr in guardian-qs, expect exit 1 ──────────"
+
+TMP56=$(mktemp -d)
+trap "rm -rf '$TMP56'" EXIT
+inject_css_classname_violation "$TMP56"
+
+output56=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP56" 2>&1) && ec56=$? || ec56=$?
+
+[ "$ec56" -ne 1 ] && fail "Expected exit code 1 for atombeam className violation, got $ec56."
+echo "$output56" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' for className test."
+pass "Guard correctly detected 'atombeam' in a className attribute."
+
+# ── Test 57: guard passes once CSS className scratch is removed ────────────────
+echo ""
+echo "── Test 57: after removing className violation, guard must pass ─────────────────────────"
+
+rm -rf "$TMP56"
+mkdir -p "$TMP56"
+
+output57=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP56" 2>&1) && ec57=$? || ec57=$?
+
+[ "$ec57" -ne 0 ] && fail "Guard failed after className scratch removed (exit $ec57)."
+pass "Guard correctly returned exit code 0 after removing className violation."
 
 echo ""
 echo "✅  All brand-guard regression tests passed."

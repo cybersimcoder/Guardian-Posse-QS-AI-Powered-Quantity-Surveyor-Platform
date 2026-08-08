@@ -1,36 +1,42 @@
 ---
-name: AtomBeam vs Guardian Posse ownership split
-description: Which company owns which tech in the atombeam-grid artifact narrative — check before writing any copy that names both.
+name: AtomBeam vs GP ownership + brand boundaries
+description: Corrected ownership: guardianposse-grid is GP's own PCM^RTOS product. NeurPac is AtomBeam's codec brand (third-party integration). Brand guard rules and directory legacy.
 ---
 
-## Ownership map
+## Core ownership facts (corrected 2026-08-08)
 
-**Guardian Posse Nucleus owns:**
-- PCM-I through PCM-LXVIII codec innovations (all 70 codec inventions in the Nucleus family)
-- VeriGate (verification/relay/anchor layer)
-- CRTA chain tagging
-- Audit trails, compliance tooling, tokenization
-- The surrounding team/brand narrative and patent estate
+- **`artifacts/atombeam-grid`** is **GP's own** PCM^RTOS grid product.
+  - The directory name `atombeam-grid` is a legacy artefact from the original AtomBeam codec demo.
+  - The live artifact now serves at `/guardianposse-grid/` (confirmed in artifact.toml).
+  - "AtomBeam" must NOT appear as user-visible rendered text in this artifact or any GP artifact.
+  - The grid integrates NeurPac as a third-party codec partner — NeurPac pages there are legitimate.
 
-**AtomBeam owns:**
-- The NeurPac SDK (a future integration path — not yet delivered as of July 2026)
-- The NeurPac compaction codebook/Codebook loader and SDK architecture
-- "Data-as-Codewords" and any compaction performance figures quoted from AtomBeam
-- The NeurPac commercial codec binary and its marks
+- **NeurPac** is AtomBeam's codec brand. GP integrates it as a vendor, not a GP product.
+  - `@workspace/neurpac-pcm` import paths are fine anywhere.
+  - "NeurPac" as a user-visible label must not appear in pure GP artifacts (guardian-qs, guardian-crm, verified-legal-ai, kojie-tools, kojie-talent-scout, ai-governance-evidence, forward-plan-engine).
+  - "NeurPac" in the grid (guardianposse-grid) is OK as it's the codec integration context.
 
-## Attribution rule for copy
+- **VeriGate / relay / audit / KISS / ARCS / Nucleus** — GP's own IP.
 
-- **ALL user-facing copy must say "Nucleus codec" not "NeurPac"** — NeurPac is AtomBeam's trademark; GP's brand name for the codec is "Nucleus codec". (Confirmed 2026-07-21.)
-- "VeriGate · NeurPac · PCM^RTOS" taglines → **"VeriGate · Nucleus Codec · PCM^RTOS"**
-- "NeurPac-compressed" → **"Nucleus codec-compressed"**
-- "NeurPac × Nucleus C2 pipeline" → **"Nucleus C2 pipeline"**
-- FAM-OP/FAM-NP family labels → **"Nucleus Codec Operational/Deployment Evidence"**
-- Breadcrumbs + nav dropdowns referencing the codec → **"Nucleus Codec"**
-- Legal disclaimer sections that explicitly cite "NeurPac" as AtomBeam's trademark → **KEEP** (legal attribution, correct as-is)
-- Internal code identifiers (file names like `pcmNeurPacOperational.ts`, function names, route paths like `/neurpac-testbed`) → **KEEP** (not user-facing)
+## Brand guard rules
 
-**Why:** NeurPac is AtomBeam's registered mark. GP's copy must use its own brand name ("Nucleus codec") for the codec layer to avoid false attribution. Legal disclaimer sections are the only place "NeurPac" should appear in GP artifacts, and those sections explicitly credit AtomBeam.
+Check script: `scripts/check-atombeam-brand.sh`
+Test script: `scripts/test-atombeam-brand-guard.sh`
+Workflows: `atombeam-brand-guard`, `atombeam-brand-guard-test`
 
-**How to apply:** any new user-visible string, label, description, or marketing copy that refers to the codec layer must say "Nucleus codec". Check for "NeurPac" before committing new copy to guardian-qs, verified-legal-ai, kojie-tools, kojie-talent-scout, autospec.
+Four checks:
+1. `AtomBeam` (exact case) in rendered content of any GP artifact → FAIL unless `atombeam-brand-ok`
+2. `atombeam` (lowercase) in CSS className attrs or CSS selectors → FAIL unless `atombeam-brand-ok`
+3. `NeurPac` in rendered content of pure GP artifacts (not the grid) → FAIL unless `neurpac-brand-ok`
+4. `Sovereign Composer™` (with ™) in any GP artifact → FAIL unless `sovereign-composer-tm-ok`
 
-**Also applies to agent responses:** when explaining architecture, deployment, or installation to the user — always say "Nucleus" for the GP-side codec process, never "NeurPac". NeurPac is only correct when explicitly discussing AtomBeam's SDK as a third-party integration path. (Confirmed 2026-07-25.)
+## Directory alias
+- `_BRAND_GUARD_ATOMBEAM_GRID_SRC` overrides `artifacts/atombeam-grid/src` in test runs
+- `_BRAND_GUARD_FPE_SRC` overrides `artifacts/forward-plan-engine/src` (added 2026-08-08)
+
+## What was cleaned up (2026-08-08)
+- `hub.tsx` tagline "AtomBeam codec" removed → "sovereign hardware governance platform"
+- `hub.tsx` + `ProjectChainModel.tsx` href `/atombeam-grid/` → `/guardianposse-grid/`
+- `DocIntelligenceBridge.tsx` SOP scope text updated to `guardianposse-grid`
+- `LeadPipeline.tsx` CRM source key `atombeam:` renamed to `gp-grid:`
+- `App.tsx` PostHog identifier `"atombeam-grid"` → `"guardianposse-grid"`

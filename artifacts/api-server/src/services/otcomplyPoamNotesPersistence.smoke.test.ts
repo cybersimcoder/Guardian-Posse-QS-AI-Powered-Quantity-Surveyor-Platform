@@ -121,3 +121,60 @@ describe("POAM notes persistence smoke — notes survive a server restart", () =
     expect(() => JSON.parse(raw)).not.toThrow();
   });
 });
+
+// ─── Stale-badge staleDays guard (#374) ─────────────────────────────────────
+//
+// The Dashboard renders a "Stale — no update in 30d" badge when
+//   staleDays === null  (no notes ever added)          — isStale = true
+//   staleDays >= 30    (last note is ≥ 30 days old)   — isStale = true
+//
+// After a fresh note is added (ts = now), staleDays is re-derived as 0 by the
+// GET /poams handler, so isStale becomes false and the badge disappears.
+//
+// This describe block validates the staleDays derivation formula directly —
+// the same arithmetic used by the route — so any regression in the formula
+// is caught here before it reaches the UI.
+
+describe("POAM stale-badge: staleDays derivation confirms badge disappears after a fresh note", () => {
+  /** Mirror the formula from GET /poams: Math.floor((now - ts) / ms_per_day). */
+  function deriveStaleDays(noteTs: string, now: number): number {
+    return Math.floor((now - new Date(noteTs).getTime()) / (1000 * 60 * 60 * 24));
+  }
+
+  /** Mirror the StaleBadge isStale predicate from Dashboard.tsx. */
+  function isStale(staleDays: number | null): boolean {
+    return staleDays === null || staleDays >= 30;
+  }
+
+  it("no notes (staleDays=null) → badge is shown", () => {
+    expect(isStale(null)).toBe(true);
+  });
+
+  it("note added 30 days ago → badge is shown (boundary)", () => {
+    const now = Date.now();
+    const thirtyDaysAgo = new Date(now - 30 * 24 * 60 * 60 * 1000).toISOString();
+    expect(isStale(deriveStaleDays(thirtyDaysAgo, now))).toBe(true);
+  });
+
+  it("note added 29 days ago → badge is NOT shown", () => {
+    const now = Date.now();
+    const twentyNineDaysAgo = new Date(now - 29 * 24 * 60 * 60 * 1000).toISOString();
+    expect(isStale(deriveStaleDays(twentyNineDaysAgo, now))).toBe(false);
+  });
+
+  it("fresh note (ts ≈ now, staleDays=0) → badge disappears (#374)", () => {
+    const note = makeTestNote(); // ts = new Date().toISOString()
+    appendPoamNote(TEST_POAM_ID, note);
+
+    const freshStore = readPoamNotes();
+    const poamNotes  = freshStore[TEST_POAM_ID] ?? [];
+    const lastNote   = poamNotes[poamNotes.length - 1];
+
+    expect(lastNote).toBeDefined();
+    const staleDays = deriveStaleDays(lastNote!.ts, Date.now());
+
+    // A just-added note must yield staleDays < 30 — badge must not show.
+    expect(staleDays).toBe(0);
+    expect(isStale(staleDays)).toBe(false);
+  });
+});

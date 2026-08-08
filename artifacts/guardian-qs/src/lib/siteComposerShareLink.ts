@@ -11,6 +11,21 @@
  *  many HTTP proxies reject headers above 8 KB, so we use 8 192 bytes. */
 export const SHARE_URL_LIMIT_BYTES = 8192;
 
+/**
+ * Strip threshold for binary (PNG / JPEG) logos.
+ * Logos at or above this length are dropped before encoding.
+ */
+export const LOGO_STRIP_BYTES = 10240;
+
+/**
+ * Strip threshold for SVG logos (data:image/svg+xml…).
+ * SVG is plain text, so even a "small" SVG can balloon the share URL well
+ * past the 8 KB proxy-safe limit once base64-encoded inside the JSON
+ * payload.  We apply a much stricter 2 KB cap so an SVG logo can never
+ * inflate the link past the limit.  Task #809.
+ */
+export const SVG_LOGO_STRIP_BYTES = 2048;
+
 export interface BrandParams {
   name: string;
   color: string;
@@ -19,15 +34,20 @@ export interface BrandParams {
 
 /**
  * Encode brand params into a base64 query-string value.
- * Logos >= 10 240 bytes are stripped so they never inflate the URL.
+ *
+ * Logos are stripped before encoding when:
+ *   • the logo is an SVG data URL and exceeds SVG_LOGO_STRIP_BYTES (2 KB), OR
+ *   • the logo is a binary image and exceeds LOGO_STRIP_BYTES (10 KB).
+ *
+ * This keeps the share URL under the 8 KB proxy-safe limit for all logo types.
  */
 export function encodeParams(p: BrandParams): string {
+  const isSvg = p.logoDataUrl.startsWith("data:image/svg+xml");
+  const threshold = isSvg ? SVG_LOGO_STRIP_BYTES : LOGO_STRIP_BYTES;
   const toEncode = {
     n: p.name,
     c: p.color,
-    // strip logos that are already too large to fit — keeps the URL under
-    // control even before the 8 KB guard fires for the remaining cases.
-    l: p.logoDataUrl.length < 10240 ? p.logoDataUrl : "",
+    l: p.logoDataUrl.length < threshold ? p.logoDataUrl : "",
   };
   return btoa(unescape(encodeURIComponent(JSON.stringify(toEncode))));
 }

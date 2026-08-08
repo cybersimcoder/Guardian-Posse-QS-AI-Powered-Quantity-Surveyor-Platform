@@ -90,7 +90,7 @@ router.post("/pi/register", async (req: Request, res: Response) => {
 
 // ── PUT /pi/nodes/:nodeId/heartbeat ───────────────────────────────────────────
 router.put("/pi/nodes/:nodeId/heartbeat", async (req: Request, res: Response) => {
-  const { nodeId } = req.params;
+  const nodeId = String(req.params.nodeId);
   const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim()
     ?? req.socket.remoteAddress ?? null;
   try {
@@ -114,7 +114,7 @@ router.get("/pi/nodes", async (_req: Request, res: Response) => {
 
 // ── GET /pi/nodes/:nodeId ─────────────────────────────────────────────────────
 router.get("/pi/nodes/:nodeId", async (req: Request, res: Response) => {
-  const { nodeId } = req.params;
+  const nodeId = String(req.params.nodeId);
   try {
     const [node] = await db.select().from(fpePiNodes).where(eq(fpePiNodes.nodeId, nodeId)).limit(1);
     if (!node) return res.status(404).json({ ok: false, error: "Node not found" });

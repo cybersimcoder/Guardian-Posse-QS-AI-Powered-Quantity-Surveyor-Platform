@@ -1,25 +1,36 @@
 #!/usr/bin/env bash
 # check-atombeam-brand.sh
 #
-# Guard: prevent "AtomBeam" brand copy from appearing in rendered JSX/TSX in
-# the Guardian Posse Grid UI (pages, components, and top-level src files).
+# Guard: prevent brand-split violations across all GP artifact source trees.
 #
-# Brand-split rule: AtomBeam owns the NeurPac codec IP; GP owns VeriGate /
-# relay / audit IP.  "AtomBeam" must never appear as a user-visible string
-# (JSX string literal, rendered label, heading, paragraph, etc.) in these
-# files.  Code comments and import paths are not rendered and are allowed.
+# Brand rules:
+#   1. "AtomBeam" (exact case) must never appear as user-visible rendered copy
+#      in any GP artifact.  Code comments and import paths are allowed.
+#      Annotate intentional exceptions with: {/* atombeam-brand-ok */}
 #
-# To allow an intentional exception (e.g. a NeurPac partnership page that
-# needs to mention the partner brand in rendered copy), add the annotation
-# comment on the same line:
+#   2. "atombeam" (lowercase) must not appear in className attributes, CSS
+#      class selectors, or template-literal class strings in any GP artifact.
+#      The legacy directory name "atombeam-grid" is allowed in URL path strings
+#      only; it must not be used as a CSS class prefix or JS identifier that
+#      leaks into rendered class output.  Annotate exceptions with:
+#      {/* atombeam-brand-ok */}
 #
-#   <p>Powered by AtomBeam Nucleus</p> {/* atombeam-brand-ok */}
+#   3. "NeurPac" (AtomBeam's codec brand) must not appear as user-visible
+#      rendered copy in pure GP artifacts (guardian-qs, guardian-crm,
+#      verified-legal-ai, kojie-tools, kojie-talent-scout,
+#      ai-governance-evidence, forward-plan-engine).  The guardianposse-grid
+#      artifact integrates with NeurPac as a third-party codec and is exempt.
+#      Annotate intentional exceptions with: {/* neurpac-brand-ok */}
 #
-# This script fails with a non-zero exit code if any non-comment, non-exempt
-# match is found.
+#   4. "Sovereign Composer™" (with Unicode ™) is not trademarked — only
+#      "Sovereign Site Composer™" is.  Annotate exceptions with:
+#      {/* sovereign-composer-tm-ok */}
 #
-# Directory overrides (used by test-atombeam-brand-guard.sh to avoid touching
-# the real source tree during concurrent validation runs):
+# The guardianposse-grid (artifacts/atombeam-grid) is GP's own PCM^RTOS
+# platform.  The "atombeam-grid" directory name is a legacy artefact from
+# the original AtomBeam demo context.
+#
+# Directory overrides (used by test-atombeam-brand-guard.sh):
 #   _BRAND_GUARD_ATOMBEAM_GRID_SRC  — replaces artifacts/atombeam-grid/src
 #   _BRAND_GUARD_GQS_SRC            — replaces artifacts/guardian-qs/src
 #   _BRAND_GUARD_CRM_SRC            — replaces artifacts/guardian-crm/src
@@ -28,6 +39,7 @@
 #   _BRAND_GUARD_KOJIE_TOOLS_SRC    — replaces artifacts/kojie-tools/src
 #   _BRAND_GUARD_KOJIE_SCOUT_SRC    — replaces artifacts/kojie-talent-scout/src
 #   _BRAND_GUARD_AGE_SRC            — replaces artifacts/ai-governance-evidence/src
+#   _BRAND_GUARD_FPE_SRC            — replaces artifacts/forward-plan-engine/src
 
 ATOMBEAM_GRID_SRC="${_BRAND_GUARD_ATOMBEAM_GRID_SRC:-artifacts/atombeam-grid/src}"
 GUARDIAN_QS_SRC="${_BRAND_GUARD_GQS_SRC:-artifacts/guardian-qs/src}"
@@ -37,19 +49,18 @@ VLA_COMPONENTS_DIR="${_BRAND_GUARD_VLA_COMPONENTS_DIR:-artifacts/verified-legal-
 KOJIE_TOOLS_SRC="${_BRAND_GUARD_KOJIE_TOOLS_SRC:-artifacts/kojie-tools/src}"
 KOJIE_SCOUT_SRC="${_BRAND_GUARD_KOJIE_SCOUT_SRC:-artifacts/kojie-talent-scout/src}"
 AI_GOVERNANCE_EVIDENCE_SRC="${_BRAND_GUARD_AGE_SRC:-artifacts/ai-governance-evidence/src}"
+FORWARD_PLAN_SRC="${_BRAND_GUARD_FPE_SRC:-artifacts/forward-plan-engine/src}"
 
 # Warn (but do not fail) when a configured scan directory does not exist.
-# A missing directory could indicate a misconfigured override or a fresh checkout
-# where a subdirectory has not been created yet.
-for _dir in "$ATOMBEAM_GRID_SRC" "$GUARDIAN_QS_SRC" "$GUARDIAN_CRM_SRC" "$VERIFIED_LEGAL_AI_SRC" "$VLA_COMPONENTS_DIR" "$KOJIE_TOOLS_SRC" "$KOJIE_SCOUT_SRC"; do
+for _dir in "$ATOMBEAM_GRID_SRC" "$GUARDIAN_QS_SRC" "$GUARDIAN_CRM_SRC" "$VERIFIED_LEGAL_AI_SRC" "$VLA_COMPONENTS_DIR" "$KOJIE_TOOLS_SRC" "$KOJIE_SCOUT_SRC" "$FORWARD_PLAN_SRC"; do
   if [ ! -d "$_dir" ]; then
     echo "⚠️  brand-guard warning: scan directory does not exist and will be skipped: $_dir" >&2
   fi
 done
 
-# Collect all .tsx/.ts files to scan — fully recursive across all artifact src trees.
-# VLA_COMPONENTS_DIR is included separately so _BRAND_GUARD_VLA_COMPONENTS_DIR can be
-# overridden in isolation (e.g. to test just a components/ subtree without touching VLA_SRC).
+# ── File lists ─────────────────────────────────────────────────────────────────
+
+# ALL_FILES — every GP artifact (including guardianposse-grid)
 ALL_FILES=$(find \
     "$ATOMBEAM_GRID_SRC" \
     "$GUARDIAN_QS_SRC" \
@@ -60,6 +71,36 @@ ALL_FILES=$(find \
     "$KOJIE_SCOUT_SRC" \
     "$AI_GOVERNANCE_EVIDENCE_SRC" \
     \( -name "*.tsx" -o -name "*.ts" \) 2>/dev/null | sort -u | grep -v '^$')
+
+# GP_PURE_FILES — all GP artifacts EXCEPT guardianposse-grid (which may legitimately
+# reference the NeurPac codec as a third-party integration).
+GP_PURE_FILES=$(find \
+    "$GUARDIAN_QS_SRC" \
+    "$GUARDIAN_CRM_SRC" \
+    "$VERIFIED_LEGAL_AI_SRC" \
+    "$VLA_COMPONENTS_DIR" \
+    "$KOJIE_TOOLS_SRC" \
+    "$KOJIE_SCOUT_SRC" \
+    "$AI_GOVERNANCE_EVIDENCE_SRC" \
+    "$FORWARD_PLAN_SRC" \
+    \( -name "*.tsx" -o -name "*.ts" \) 2>/dev/null | sort -u | grep -v '^$')
+
+# CSS_FILES — stylesheets across all GP artifacts
+CSS_FILES=$(find \
+    "$ATOMBEAM_GRID_SRC" \
+    "$GUARDIAN_QS_SRC" \
+    "$GUARDIAN_CRM_SRC" \
+    "$VERIFIED_LEGAL_AI_SRC" \
+    "$KOJIE_TOOLS_SRC" \
+    "$KOJIE_SCOUT_SRC" \
+    "$AI_GOVERNANCE_EVIDENCE_SRC" \
+    "$FORWARD_PLAN_SRC" \
+    -name "*.css" 2>/dev/null | sort -u | grep -v '^$')
+
+if [ -z "$ALL_FILES" ]; then
+  echo "✅  No files found to scan — brand guard passed."
+  exit 0
+fi
 
 if [ -z "$ALL_FILES" ]; then
   echo "✅  No files found to scan — brand guard passed."
@@ -168,6 +209,109 @@ FNR == 1 { in_block = 0 }
 }
 ' 2>/dev/null)
 
+# ── CSS class name / template literal check (#590) ───────────────────────────
+# Rule: "atombeam" (lowercase) must not appear in className attribute values,
+# CSS class selectors, or template-literal strings in any GP artifact.
+# URL paths (href="/atombeam-grid/") are excluded because the legacy directory
+# name is intentional; only class-name and non-URL contexts are flagged.
+# Annotate intentional exceptions with: {/* atombeam-brand-ok */}
+CSS_CLASS_TS_MATCHES=$(echo "$ALL_FILES" | tr '\n' '\0' | xargs -0 awk '
+BEGIN { in_block = 0 }
+FNR == 1 { in_block = 0 }
+{
+  line = $0
+  if (in_block) {
+    pos = index(line, "*/")
+    if (pos == 0) { next }
+    in_block = 0
+    line = substr(line, pos + 2)
+    if (line ~ /^[[:space:]]*$/) { next }
+  }
+  while ((open_pos = index(line, "/*")) > 0) {
+    rest = substr(line, open_pos + 2)
+    close_pos = index(rest, "*/")
+    if (close_pos == 0) break
+    line = substr(line, 1, open_pos - 1) substr(rest, close_pos + 2)
+  }
+  if (index(line, "/*") > 0) {
+    in_block = 1
+    sub(/\/\*.*/, "", line)
+  }
+  if (line ~ /^[[:space:]]*$/) { next }
+  if (line ~ /^[[:space:]]*(\/\/|\*)/) next
+  if (index($0, "atombeam-brand-ok") > 0) next
+  # Skip import statements and plain href/src URL path strings
+  if (line ~ /^[[:space:]]*import /) next
+  if (line ~ /from[[:space:]]+["\x27]/) next
+  # Only flag if "atombeam" appears inside a className, class, or template literal
+  # context — NOT in plain href="/atombeam-grid/" path strings.
+  stripped = line
+  # Remove href="..." and src="..." values to avoid false positives on path strings
+  gsub(/href=["\x27][^"'\'']*["\x27]/, "", stripped)
+  gsub(/src=["\x27][^"'\'']*["\x27]/, "", stripped)
+  gsub(/url\([^)]*\)/, "", stripped)
+  gsub(/path[[:space:]]*:[[:space:]]*["\x27][^"'\'']*["\x27]/, "", stripped)
+  gsub(/to[[:space:]]*=[[:space:]]*["\x27][^"'\'']*["\x27]/, "", stripped)
+  if (index(tolower(stripped), "atombeam") > 0) {
+    # Only flag if it appears in a className, CSS-class-like, or template literal context
+    if (stripped ~ /className|class[[:space:]]*=|[`]/ ||
+        stripped ~ /"[^"]*atombeam[^"]*"/ ||
+        stripped ~ /'\''[^'\'']*atombeam[^'\'']*'\''/) {
+      print FILENAME ":" FNR ":" $0
+    }
+  }
+}
+' 2>/dev/null)
+
+CSS_CLASS_CSS_MATCHES=""
+if [ -n "$CSS_FILES" ]; then
+  # Filter out CSS comment lines (lines whose content starts with /* or * continuation)
+  CSS_CLASS_CSS_MATCHES=$(echo "$CSS_FILES" | tr '\n' '\0' | xargs -0 grep -in "atombeam" 2>/dev/null \
+    | grep -v "atombeam-brand-ok" \
+    | grep -v ":[0-9]*:[[:space:]]*/\*" \
+    | grep -v ":[0-9]*:[[:space:]]*\*" \
+    || true)
+fi
+
+# ── NeurPac brand guard for pure GP artifacts (#585) ─────────────────────────
+# Rule: "NeurPac" (AtomBeam's codec brand) must not appear as user-visible
+# rendered copy in pure GP artifacts.  The guardianposse-grid artifact (dir:
+# atombeam-grid) is exempt because it integrates NeurPac as a third-party codec.
+# Import paths and URL paths to the NeurPac C2 API are excluded.
+# Annotate intentional exceptions with: {/* neurpac-brand-ok */}
+NEURPAC_MATCHES=$(echo "$GP_PURE_FILES" | tr '\n' '\0' | xargs -0 awk '
+BEGIN { in_block = 0 }
+FNR == 1 { in_block = 0 }
+{
+  line = $0
+  if (in_block) {
+    pos = index(line, "*/")
+    if (pos == 0) { next }
+    in_block = 0
+    line = substr(line, pos + 2)
+    if (line ~ /^[[:space:]]*$/) { next }
+  }
+  while ((open_pos = index(line, "/*")) > 0) {
+    rest = substr(line, open_pos + 2)
+    close_pos = index(rest, "*/")
+    if (close_pos == 0) break
+    line = substr(line, 1, open_pos - 1) substr(rest, close_pos + 2)
+  }
+  if (index(line, "/*") > 0) {
+    in_block = 1
+    sub(/\/\*.*/, "", line)
+  }
+  if (line ~ /^[[:space:]]*$/) { next }
+  if (line ~ /^[[:space:]]*(\/\/|\*)/) next
+  if (index($0, "neurpac-brand-ok") > 0) next
+  # Skip import lines and fetch() URL strings that reference the API path
+  if (line ~ /^[[:space:]]*import /) next
+  if (line ~ /from[[:space:]]+["\x27]@workspace\/neurpac/) next
+  if (line ~ /neurpac\/c2\//) next
+  if (index(line, "NeurPac") > 0) print FILENAME ":" FNR ":" $0
+}
+' 2>/dev/null)
+
 # ── Combined result ────────────────────────────────────────────────────────────
 BRAND_FAIL=0
 
@@ -177,19 +321,40 @@ else
   BRAND_FAIL=1
   echo ""
   echo "❌  BRAND GUARD FAILED: 'AtomBeam' found in rendered (non-comment) context"
-  echo "    in atombeam-grid/src/, guardian-qs/src/, guardian-crm/src/,"
-  echo "    verified-legal-ai/src/, kojie-tools/src/, kojie-talent-scout/src/, or"
-  echo "    ai-governance-evidence/src/ (all subdirectories)"
   echo ""
-  echo "    Brand-split rule: 'AtomBeam' must not appear as user-visible copy in"
-  echo "    the Guardian Posse Grid UI or Guardian QS sidebar/hub copy."
-  echo "    AtomBeam owns NeurPac codec IP; GP owns VeriGate / relay / audit IP."
+  echo "    Brand rule: Guardian Posse is the product brand. The guardianposse-grid"
+  echo "    is GP's own PCM^RTOS platform; 'AtomBeam' must not appear as user-visible"
+  echo "    copy in any GP artifact. GP integrates NeurPac as a third-party codec."
   echo ""
   echo "    Offending lines:"
   echo "$RENDERED_MATCHES" | sed 's/^/      /'
   echo ""
-  echo "    If this is intentional (e.g. a NeurPac partnership page), add the"
-  echo "    inline annotation on the same line to exempt it:"
+  echo "    To exempt an intentional reference, add on the same line:"
+  echo "      {/* atombeam-brand-ok */}"
+  echo ""
+fi
+
+if [ -z "$CSS_CLASS_TS_MATCHES" ] && [ -z "$CSS_CLASS_CSS_MATCHES" ]; then
+  echo "✅  No 'atombeam' in className attrs, CSS selectors, or template literals — brand guard passed."
+else
+  BRAND_FAIL=1
+  echo ""
+  echo "❌  BRAND GUARD FAILED: 'atombeam' found in a className/CSS/template-literal context"
+  echo ""
+  echo "    Rule: 'atombeam' (lowercase) must not appear as a CSS class prefix or"
+  echo "    template-literal identifier in GP artifacts. URL paths (/atombeam-grid/)"
+  echo "    are allowed; class names and rendered strings are not."
+  echo ""
+  if [ -n "$CSS_CLASS_TS_MATCHES" ]; then
+    echo "    TypeScript/TSX offending lines:"
+    echo "$CSS_CLASS_TS_MATCHES" | sed 's/^/      /'
+  fi
+  if [ -n "$CSS_CLASS_CSS_MATCHES" ]; then
+    echo "    CSS offending lines:"
+    echo "$CSS_CLASS_CSS_MATCHES" | sed 's/^/      /'
+  fi
+  echo ""
+  echo "    To exempt an intentional reference, add on the same line:"
   echo "      {/* atombeam-brand-ok */}"
   echo ""
 fi
@@ -204,14 +369,33 @@ else
   echo ""
   echo "    Brand rule: 'Sovereign Composer' (FAM-SCO, GP-#1603–#1612) is intentionally"
   echo "    NON-trademarked. Only 'Sovereign Site Composer™' (FAM-VSF) carries the ™ mark."
-  echo "    Using ™ on 'Sovereign Composer' creates a false trademark claim and brand"
-  echo "    confusion between FAM-SCO (process authority) and FAM-VSF (product)."
   echo ""
   echo "    Offending lines:"
   echo "$SCO_TM_MATCHES" | sed 's/^/      /'
   echo ""
-  echo "    If this is intentional, add the inline annotation on the same line:"
+  echo "    To exempt an intentional reference, add on the same line:"
   echo "      {/* sovereign-composer-tm-ok */}"
+  echo ""
+fi
+
+if [ -z "$NEURPAC_MATCHES" ]; then
+  echo "✅  No 'NeurPac' brand name in rendered content of pure GP artifacts — brand guard passed."
+else
+  BRAND_FAIL=1
+  echo ""
+  echo "❌  BRAND GUARD FAILED: 'NeurPac' found as user-visible copy in a pure GP artifact"
+  echo ""
+  echo "    Brand rule: 'NeurPac' is AtomBeam's codec brand — a third-party integration."
+  echo "    It must not appear as a rendered label in guardian-qs, guardian-crm,"
+  echo "    verified-legal-ai, kojie-tools, kojie-talent-scout, ai-governance-evidence,"
+  echo "    or forward-plan-engine. (The guardianposse-grid is exempt.)"
+  echo "    Import paths and API URL strings are excluded automatically."
+  echo ""
+  echo "    Offending lines:"
+  echo "$NEURPAC_MATCHES" | sed 's/^/      /'
+  echo ""
+  echo "    To exempt an intentional reference, add on the same line:"
+  echo "      {/* neurpac-brand-ok */}"
   echo ""
 fi
 

@@ -40,7 +40,7 @@ const CORNER_NODES = [
   { key: "kojie",    label: "Kojie Tools",    sub: "263 calcs",   x: 92,  y: 16,  color: "#FB7185", href: "/kojie-tools/",   ext: true  },
   { key: "autospec", label: "AutoSpec",       sub: "28+ calcs",   x: 208, y: 16,  color: "#F59E0B", href: "/kojie-tools/",   ext: true  },
   { key: "crm",      label: "Guardian CRM",   sub: "Provable BD", x: 92,  y: 148, color: "#60A5FA", href: "/guardian-crm/",  ext: true  },
-  { key: "grid",     label: "PCM^RTOS Grid",  sub: "GP-NP-63",    x: 208, y: 148, color: "#A78BFA", href: "/atombeam-grid/", ext: true  },
+  { key: "grid",     label: "PCM^RTOS Grid",  sub: "GP-NP-63",    x: 208, y: 148, color: "#A78BFA", href: "/guardianposse-grid/", ext: true  },
 ] as const;
 
 // ── Component ─────────────────────────────────────────────────────────────────

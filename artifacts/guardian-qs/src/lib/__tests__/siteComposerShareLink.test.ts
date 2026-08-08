@@ -19,6 +19,7 @@ import {
   decodeParams,
   buildShareUrl,
   SHARE_URL_LIMIT_BYTES,
+  SVG_LOGO_STRIP_BYTES,
   type BrandParams,
 } from "../siteComposerShareLink";
 
@@ -105,5 +106,69 @@ describe("buildShareUrl — URL length guard", () => {
 
   it("SHARE_URL_LIMIT_BYTES is 8192", () => {
     expect(SHARE_URL_LIMIT_BYTES).toBe(8192);
+  });
+
+  it("removing an oversized logo (setting logoDataUrl to '') clears the overLimit flag (#808)", () => {
+    // Step 1 — logo just under the strip threshold inflates the URL
+    const bigLogo = "data:image/png;base64," + "A".repeat(10239 - "data:image/png;base64,".length);
+    const brandWithLogo: BrandParams = { name: "BrandX", color: "#6366F1", logoDataUrl: bigLogo };
+    const withLogo = buildShareUrl(brandWithLogo, BASE);
+    expect(withLogo.overLimit).toBe(true);
+
+    // Step 2 — user removes the logo (X button clears logoDataUrl)
+    const brandNoLogo: BrandParams = { name: "BrandX", color: "#6366F1", logoDataUrl: "" };
+    const withoutLogo = buildShareUrl(brandNoLogo, BASE);
+    expect(withoutLogo.overLimit).toBe(false);
+    expect(withoutLogo.byteLength).toBeLessThan(SHARE_URL_LIMIT_BYTES);
+  });
+});
+
+// ── SVG logo — strict threshold guard (#809) ──────────────────────────────────
+
+describe("SVG logo stripping — task #809", () => {
+  it("SVG_LOGO_STRIP_BYTES constant is 2048", () => {
+    expect(SVG_LOGO_STRIP_BYTES).toBe(2048);
+  });
+
+  it("an SVG logo under 2 048 bytes is kept and round-trips", () => {
+    // A small inline SVG (< 2 KB) should pass through encodeParams unchanged.
+    const svg = "data:image/svg+xml," + "<svg xmlns='http://www.w3.org/2000/svg'><circle r='10'/></svg>";
+    expect(svg.length).toBeLessThan(SVG_LOGO_STRIP_BYTES);
+    const p: BrandParams = { name: "Brand", color: "#6366F1", logoDataUrl: svg };
+    const decoded = decodeParams(encodeParams(p));
+    expect(decoded.logoDataUrl).toBe(svg);
+  });
+
+  it("an SVG logo at or above 2 048 bytes is stripped (#809)", () => {
+    // Build an SVG data URL that is >= SVG_LOGO_STRIP_BYTES characters.
+    const padding = "x".repeat(SVG_LOGO_STRIP_BYTES);
+    const svg = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><!-- ${padding} --></svg>`;
+    expect(svg.length).toBeGreaterThanOrEqual(SVG_LOGO_STRIP_BYTES);
+    const p: BrandParams = { name: "Brand", color: "#6366F1", logoDataUrl: svg };
+    const decoded = decodeParams(encodeParams(p));
+    expect(decoded.logoDataUrl).toBe("");
+  });
+
+  it("a large SVG logo does NOT inflate the share URL past 8 KB (#809)", () => {
+    // Without the SVG guard a 4 KB SVG data URL would push the share URL
+    // well above the 8 KB proxy-safe limit.  With the guard it stays clean.
+    const bigSvg =
+      "data:image/svg+xml," +
+      "<svg xmlns='http://www.w3.org/2000/svg'>" +
+      "<!-- " + "x".repeat(4000) + " -->" +
+      "</svg>";
+    expect(bigSvg.length).toBeGreaterThan(SVG_LOGO_STRIP_BYTES);
+    const p: BrandParams = { name: "Acme", color: "#6366F1", logoDataUrl: bigSvg };
+    const { byteLength, overLimit } = buildShareUrl(p, BASE);
+    expect(overLimit).toBe(false);
+    expect(byteLength).toBeLessThan(SHARE_URL_LIMIT_BYTES);
+  });
+
+  it("base64-encoded SVG (data:image/svg+xml;base64,…) above threshold is also stripped", () => {
+    const payload = "data:image/svg+xml;base64," + "A".repeat(SVG_LOGO_STRIP_BYTES);
+    expect(payload.startsWith("data:image/svg+xml")).toBe(true);
+    const p: BrandParams = { name: "Brand", color: "#6366F1", logoDataUrl: payload };
+    const decoded = decodeParams(encodeParams(p));
+    expect(decoded.logoDataUrl).toBe("");
   });
 });
