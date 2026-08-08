@@ -10,6 +10,66 @@ import { desc, count, eq } from "drizzle-orm";
 
 const router = Router();
 
+// ── Startup table init ────────────────────────────────────────────────────────
+// Drizzle schema is the source of truth; these CREATE TABLE IF NOT EXISTS calls
+// ensure the tables exist on first boot without a manual migration step.
+Promise.all([
+  db.execute(`
+    CREATE TABLE IF NOT EXISTS human_oversight_receipts (
+      id SERIAL PRIMARY KEY,
+      hor_serial INTEGER NOT NULL,
+      run_id TEXT NOT NULL,
+      reviewer_id TEXT NOT NULL,
+      decision TEXT NOT NULL,
+      basis TEXT NOT NULL,
+      hor_tag TEXT,
+      prev_hor_tag TEXT,
+      keyed BOOLEAN NOT NULL DEFAULT false,
+      issued_at TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+  `),
+  db.execute(`
+    CREATE TABLE IF NOT EXISTS drift_detection_receipts (
+      id SERIAL PRIMARY KEY,
+      ddr_serial INTEGER NOT NULL,
+      measurement_type TEXT NOT NULL,
+      score TEXT NOT NULL,
+      threshold TEXT NOT NULL,
+      alert_required BOOLEAN NOT NULL,
+      acknowledged_at TEXT,
+      acknowledged_by TEXT,
+      ddr_tag TEXT,
+      prev_ddr_tag TEXT NOT NULL,
+      keyed BOOLEAN NOT NULL DEFAULT false,
+      issued_at TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+  `),
+  db.execute(`
+    CREATE TABLE IF NOT EXISTS model_deployment_receipts (
+      id SERIAL PRIMARY KEY,
+      mdr_serial INTEGER NOT NULL,
+      model_id TEXT NOT NULL,
+      model_version TEXT NOT NULL,
+      endpoint_url TEXT NOT NULL,
+      system_prompt_hash TEXT NOT NULL,
+      temperature TEXT NOT NULL,
+      max_tokens TEXT NOT NULL,
+      deployed_by TEXT NOT NULL,
+      mdr_tag TEXT,
+      prev_mdr_tag TEXT NOT NULL,
+      keyed BOOLEAN NOT NULL DEFAULT false,
+      issued_at TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+  `),
+]).then(() => {
+  console.log("[DB] tables ready: drift_detection_receipts, human_oversight_receipts, model_deployment_receipts");
+}).catch(err => {
+  console.error("[DB] CMMC table init error:", err);
+});
+
 // ─── GET /api/cmmc/posture ───────────────────────────────────────────────────
 // Returns live platform security posture data keyed to CMMC practice evidence.
 // Public to authenticated users (not admin-only) so practitioners can share it.
