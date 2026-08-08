@@ -397,8 +397,6 @@ const FIELD_WRITE_PATHS = new Set([
   "/api-server/api/nucleus/field/heartbeat",
   "/api-server/api/nucleus/field/receipt",
   // Legacy alias: field devices configured before path was standardised
-  "/api/neurpac/field/heartbeat",
-  "/api-server/api/neurpac/field/heartbeat",
 ]);
 
 // Pi node status/fleet — non-secret operational metadata; operators and the

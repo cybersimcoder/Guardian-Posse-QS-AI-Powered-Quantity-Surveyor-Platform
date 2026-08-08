@@ -6,7 +6,7 @@ import {
   humanOversightReceiptsTable,
   modelDeploymentReceiptsTable,
 } from "@workspace/db/schema";
-import { desc, count } from "drizzle-orm";
+import { desc, count, eq } from "drizzle-orm";
 
 const router = Router();
 
@@ -270,32 +270,45 @@ router.get("/heartbeat", requireAuth, async (_req, res) => {
       .limit(1);
     const lastAuditAt = lastAuditRow?.createdAt?.toISOString() ?? null;
 
-    const [lastDriftRow] = await db
-      .select({ createdAt: driftDetectionReceiptsTable.createdAt, alertRequired: driftDetectionReceiptsTable.alertRequired })
-      .from(driftDetectionReceiptsTable)
-      .orderBy(desc(driftDetectionReceiptsTable.createdAt))
-      .limit(1);
-    const lastDriftAt = lastDriftRow?.createdAt?.toISOString() ?? null;
+    // Each optional table is queried in its own try/catch so a missing table
+    // (42P01 — not yet migrated in this environment) returns null rather than
+    // crashing the whole heartbeat response.
+    let lastDriftAt: string | null = null;
+    let openDriftAlerts = 0;
+    try {
+      const [lastDriftRow] = await db
+        .select({ createdAt: driftDetectionReceiptsTable.createdAt })
+        .from(driftDetectionReceiptsTable)
+        .orderBy(desc(driftDetectionReceiptsTable.createdAt))
+        .limit(1);
+      lastDriftAt = lastDriftRow?.createdAt?.toISOString() ?? null;
 
-    const [driftAlertCountRow] = await db
-      .select({ n: count() })
-      .from(driftDetectionReceiptsTable)
-      .where(driftDetectionReceiptsTable.alertRequired as any);
-    const openDriftAlerts = Number(driftAlertCountRow?.n ?? 0);
+      const [driftAlertCountRow] = await db
+        .select({ n: count() })
+        .from(driftDetectionReceiptsTable)
+        .where(eq(driftDetectionReceiptsTable.alertRequired, true));
+      openDriftAlerts = Number(driftAlertCountRow?.n ?? 0);
+    } catch { /* table not yet migrated — treat as dormant */ }
 
-    const [lastOversightRow] = await db
-      .select({ createdAt: humanOversightReceiptsTable.createdAt })
-      .from(humanOversightReceiptsTable)
-      .orderBy(desc(humanOversightReceiptsTable.createdAt))
-      .limit(1);
-    const lastOversightAt = lastOversightRow?.createdAt?.toISOString() ?? null;
+    let lastOversightAt: string | null = null;
+    try {
+      const [lastOversightRow] = await db
+        .select({ createdAt: humanOversightReceiptsTable.createdAt })
+        .from(humanOversightReceiptsTable)
+        .orderBy(desc(humanOversightReceiptsTable.createdAt))
+        .limit(1);
+      lastOversightAt = lastOversightRow?.createdAt?.toISOString() ?? null;
+    } catch { /* table not yet migrated — treat as dormant */ }
 
-    const [lastDeploymentRow] = await db
-      .select({ createdAt: modelDeploymentReceiptsTable.createdAt })
-      .from(modelDeploymentReceiptsTable)
-      .orderBy(desc(modelDeploymentReceiptsTable.createdAt))
-      .limit(1);
-    const lastDeploymentAt = lastDeploymentRow?.createdAt?.toISOString() ?? null;
+    let lastDeploymentAt: string | null = null;
+    try {
+      const [lastDeploymentRow] = await db
+        .select({ createdAt: modelDeploymentReceiptsTable.createdAt })
+        .from(modelDeploymentReceiptsTable)
+        .orderBy(desc(modelDeploymentReceiptsTable.createdAt))
+        .limit(1);
+      lastDeploymentAt = lastDeploymentRow?.createdAt?.toISOString() ?? null;
+    } catch { /* table not yet migrated — treat as dormant */ }
 
     // ── Staleness classifier ──────────────────────────────────────────────────
     const HOUR = 60 * 60 * 1000;

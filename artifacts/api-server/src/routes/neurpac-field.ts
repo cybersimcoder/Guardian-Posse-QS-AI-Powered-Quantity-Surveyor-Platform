@@ -1,5 +1,5 @@
 /**
- * NeurPac Field API — Nucleus registration hub for VPS encoder/decoder nodes
+ * Nucleus Field API — Nucleus registration hub for VPS encoder/decoder nodes
  *
  * Encoder VPS (OtCOMPLY) and Decoder VPS (gpcybersecurity.com) register here,
  * send heartbeats, and push CRTA chain receipts. Raw data never arrives —
@@ -25,8 +25,8 @@ const router = Router();
 // Optional file persistence: set SPIDERCLAW_STATE_DIR env var on long-lived servers.
 
 const STATE_DIR  = process.env.SPIDERCLAW_STATE_DIR ?? "";
-const NODES_PATH = STATE_DIR ? `${STATE_DIR}/neurpac-field-nodes.json` : "";
-const CHAIN_PATH = STATE_DIR ? `${STATE_DIR}/neurpac-field-chain.json` : "";
+const NODES_PATH = STATE_DIR ? `${STATE_DIR}/nucleus-field-nodes.json` : "";
+const CHAIN_PATH = STATE_DIR ? `${STATE_DIR}/nucleus-field-chain.json` : "";
 
 function tryReadFile<T>(p: string): T | null {
   if (!p) return null;
@@ -159,8 +159,6 @@ router.post("/nucleus/field/register-node", (req: Request, res: Response) => {
 });
 
 // ── POST /api/nucleus/field/heartbeat ─────────────────────────────────────────
-// Also aliased at /api/neurpac/field/heartbeat for field devices configured
-// before the nucleus path was standardised.
 
 function handleFieldHeartbeat(req: Request, res: Response): void {
   const { nodeId, nodeLabel, mode, uptimeMs, sessionsTotal, blocksTotal, lastChainHead, ts } =
@@ -195,8 +193,6 @@ function handleFieldHeartbeat(req: Request, res: Response): void {
 }
 
 router.post("/nucleus/field/heartbeat", handleFieldHeartbeat);
-// Legacy alias: field devices configured before the nucleus path was standardised
-router.post("/neurpac/field/heartbeat", handleFieldHeartbeat);
 
 // ── POST /api/nucleus/field/receipt ───────────────────────────────────────────
 
