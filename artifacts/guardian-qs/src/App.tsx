@@ -756,15 +756,7 @@ class ClerkErrorBoundary extends React.Component<
     console.warn("[guardian-qs] Clerk init error — falling back to public mode", err);
   }
   render() {
-    if (this.state.failed) return (
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <OllamaBanner />
-          <Switch><Route><Router /></Route></Switch>
-          <Toaster />
-        </TooltipProvider>
-      </QueryClientProvider>
-    );
+    if (this.state.failed) return <OfflineApp />;
     return this.props.children;
   }
 }
