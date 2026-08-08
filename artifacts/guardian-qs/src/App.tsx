@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
@@ -738,6 +738,37 @@ function Router() {
   return <GatedRouter />;
 }
 
+// ── Clerk error boundary ────────────────────────────────────────────────────
+// Clerk can throw during initialisation (stale session, key mismatch, network
+// failure). Without a boundary React unmounts the whole tree → blank page in
+// production. On error we fall back to OfflineApp which still renders every
+// public route (hub, calculators, etc.) without auth.
+class ClerkErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { failed: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { failed: false };
+  }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(err: unknown) {
+    console.warn("[guardian-qs] Clerk init error — falling back to public mode", err);
+  }
+  render() {
+    if (this.state.failed) return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <OllamaBanner />
+          <Switch><Route><Router /></Route></Switch>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+    return this.props.children;
+  }
+}
+
 function ClerkProviderWithRoutes() {
   const [, setLocation] = useLocation();
 
@@ -798,7 +829,11 @@ function OfflineApp() {
 function App() {
   return (
     <WouterRouter base={basePath}>
-      {isOfflineMode ? <OfflineApp /> : <ClerkProviderWithRoutes />}
+      {isOfflineMode ? <OfflineApp /> : (
+        <ClerkErrorBoundary>
+          <ClerkProviderWithRoutes />
+        </ClerkErrorBoundary>
+      )}
     </WouterRouter>
   );
 }
