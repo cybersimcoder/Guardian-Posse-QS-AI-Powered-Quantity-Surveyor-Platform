@@ -302,6 +302,7 @@ const VideoCodecAnnouncement             = lazy(() => import("@/pages/VideoCodec
 const PiUpgrades                         = lazy(() => import("@/pages/PiUpgrades"));
 const HomeNetworkSovereignty             = lazy(() => import("@/pages/HomeNetworkSovereignty"));
 const PiFleetDashboard                   = lazy(() => import("@/pages/PiFleetDashboard"));
+const DoeDemoPage                        = lazy(() => import("@/pages/DoeDemoPage"));
 const ZeroClawCompliance                 = lazy(() => import("@/pages/ZeroClawCompliance"));
 const AiGovernorHub                      = lazy(() => import("@/pages/AiGovernorHub"));
 const ChainEvidenceExplorer              = lazy(() => import("@/pages/ChainEvidenceExplorer"));
@@ -630,6 +631,7 @@ function Router() {
             <Route path="/pi-upgrades" component={PiUpgrades} />
             <Route path="/home-network" component={HomeNetworkSovereignty} />
             <Route path="/pi-fleet" component={PiFleetDashboard} />
+            <Route path="/doe-demo" component={DoeDemoPage} />
             <Route path="/spiderclaw-compliance" component={ZeroClawCompliance} />
             <Route path="/ai-governor" component={AiGovernorHub} />
             <Route path="/chain-evidence" component={ChainEvidenceExplorer} />
@@ -665,6 +667,13 @@ function PostHogIdentifier() {
 // ── Site-wide auth gate ───────────────────────────────────────────────────────
 // Full-screen sign-in wall. Unauthenticated visitors cannot browse IP-rich
 // pages. Every authenticated access is logged to the audit trail.
+// Routes that are publicly accessible without sign-in (convention demos, etc.)
+const PUBLIC_PATHS = ["/doe-demo"];
+function isPublicPath() {
+  const path = window.location.pathname.replace(/^\/guardianposse-grid/, "");
+  return PUBLIC_PATHS.some(p => path === p || path.startsWith(p + "/"));
+}
+
 function SiteAuthGate({ children }: { children: React.ReactNode }) {
   const { isLoaded, isSignedIn, user } = useUser();
   const { openSignIn, openSignUp } = useClerk();
@@ -688,6 +697,9 @@ function SiteAuthGate({ children }: { children: React.ReactNode }) {
       }),
     }).catch(() => {});
   }, [isSignedIn, user]);
+
+  // Public demo routes — no auth required
+  if (isPublicPath()) return <>{children}</>;
 
   // Loading: show dark screen (no flash)
   if (!isLoaded) {

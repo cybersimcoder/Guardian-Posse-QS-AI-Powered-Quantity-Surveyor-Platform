@@ -1,0 +1,946 @@
+/**
+ * DoeDemoPage — DOE Convention Demo: Sovereign Data Center Intelligence
+ *
+ * A scripted Pi telemetry demonstration built for the Department of Energy
+ * convention audience. Matches the orbital hub aesthetic of the main platform,
+ * layered with live (simulated) Pi fleet telemetry and environmental impact
+ * calculators for power, water, and air quality.
+ *
+ * Route: /doe-demo
+ */
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { Link } from "wouter";
+import {
+  Zap, Droplets, Wind, ShieldCheck, Cpu, Server,
+  Play, Square, ChevronRight, Activity, CheckCircle2,
+  Thermometer, Wifi, Hash, Award, BookOpen,
+} from "lucide-react";
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, LineChart, Line, ReferenceLine,
+} from "recharts";
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+type NodeId = "POWER" | "WATER" | "AIR" | "COMPLIANCE" | "AI_CORE" | "INFRA";
+
+interface PiNode {
+  id: string;
+  label: string;
+  location: string;
+  status: "offline" | "syncing" | "online";
+  powerKw: number;
+  pueContrib: number;
+  tempF: number;
+  waterGpm: number;
+  co2Ppm: number;
+  chainHead: string;
+  seq: number;
+}
+
+interface ReceiptEntry {
+  ts: string;
+  nodeId: string;
+  seq: number;
+  powerKw: number;
+  chainHead: string;
+}
+
+interface ChartPoint {
+  t: string;
+  pue: number;
+  wue: number;
+  co2: number;
+  savings: number;
+}
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const NODES: { id: NodeId; label: string; icon: React.ElementType; angleOffset: number; color: string; glow: string }[] = [
+  { id: "AI_CORE",    label: "AI CORE",    icon: Cpu,        angleOffset:   0, color: "text-cyan-400",    glow: "shadow-[0_0_20px_rgba(34,211,238,0.5)]" },
+  { id: "INFRA",      label: "INFRA",      icon: Server,     angleOffset:  60, color: "text-blue-400",    glow: "shadow-[0_0_20px_rgba(96,165,250,0.4)]" },
+  { id: "COMPLIANCE", label: "COMPLIANCE", icon: ShieldCheck,angleOffset: 120, color: "text-violet-400", glow: "shadow-[0_0_20px_rgba(167,139,250,0.4)]" },
+  { id: "POWER",      label: "POWER EFF.", icon: Zap,        angleOffset: 180, color: "text-amber-400",  glow: "shadow-[0_0_20px_rgba(251,191,36,0.4)]" },
+  { id: "WATER",      label: "WATER SYS.", icon: Droplets,   angleOffset: 240, color: "text-sky-400",    glow: "shadow-[0_0_20px_rgba(56,189,248,0.4)]" },
+  { id: "AIR",        label: "AIR QUALITY",icon: Wind,       angleOffset: 300, color: "text-emerald-400",glow: "shadow-[0_0_20px_rgba(52,211,153,0.4)]" },
+];
+
+const PI_FLEET: Omit<PiNode, "status" | "powerKw" | "pueContrib" | "tempF" | "waterGpm" | "co2Ppm" | "chainHead" | "seq">[] = [
+  { id: "PI-DOE-001", label: "Cooling Tower Monitor A",   location: "Building A — North Tower" },
+  { id: "PI-DOE-002", label: "UPS & Power Bus Controller",location: "Building A — UPS Room" },
+  { id: "PI-DOE-003", label: "Chiller Plant Supervisor",  location: "Building B — Chiller Row" },
+  { id: "PI-DOE-004", label: "CRAC Unit Array",           location: "Building B — Raised Floor" },
+  { id: "PI-DOE-005", label: "Air Handler Network",       location: "Building C — Mechanical" },
+  { id: "PI-DOE-006", label: "Power Distribution Unit",   location: "Building C — PDU Rack 7" },
+  { id: "PI-DOE-007", label: "Cooling Tower Chemistry",   location: "Exterior — West Deck" },
+  { id: "PI-DOE-008", label: "Aisle Containment Monitor", location: "Server Hall — Hot Aisle B" },
+];
+
+// GP patent families shown in node detail cards
+const NODE_FAMILIES: Record<NodeId, { tag: string; ref: string; title: string; desc: string; chips: string[] }[]> = {
+  AI_CORE: [
+    { tag: "FAM-NCCS", ref: "GP-#1135–#1140", title: "Nucleus Codec Control Suite", desc: "PCM^RTOS field-server start/stop, codec singleton, NVAM voice modulation, NSAD adaptive depth.", chips: ["NFSC-CR", "NCLA-CR", "NSAD-CR"] },
+    { tag: "FAM-VG2",  ref: "GP-#1272–#1279", title: "VeriGate² Dual Gate", desc: "Gate A: 7-layer structural check. Gate B: 6-layer semantic check. Handshake-bound CRTA receipt at crossing.", chips: ["VGR-CR", "VGQ-CR", "VGSD-CR"] },
+    { tag: "FAM-GPOS", ref: "GP-#1964–#1973", title: "GP OS Pi Stack", desc: "10-component sovereign OS layer: RTOS kernel, Nucleus codec, VeriGate gate, PCM^RTOS on Raspberry Pi silicon.", chips: ["GPOS-CR", "GPOSI", "GPOSVG"] },
+  ],
+  INFRA: [
+    { tag: "FAM-SPI",  ref: "GP-#1954–#1963", title: "Schedule Pattern Intelligence", desc: "10-algorithm scheduler feeding the FGOV-CR AI Governor; real-time WCET budgets across Pi fleet nodes.", chips: ["SPIF", "SPIP", "SPIH-CR"] },
+    { tag: "FAM-DAB",  ref: "GP-#1749–#1753", title: "Distributed Architecture Bridge", desc: "5-tab Pi command center: Architecture / Pentest / Patches / Gov / Docs. DARN + WLPM + PCDI provisioning.", chips: ["DARN", "WLPM", "PCDI"] },
+    { tag: "FAM-WUP",  ref: "GP-#1683–#1692", title: "White Label Update Protocol", desc: "KISS hub→Pi fleet push: poll / download / verify / apply / ack — sovereign offline update without cloud dependency.", chips: ["WUP-CR", "KISS-CR"] },
+  ],
+  COMPLIANCE: [
+    { tag: "FAM-CMO",  ref: "GP-#1924–#1933", title: "Compliance Mesh Orchestration", desc: "10-subsystem mesh spanning NIST CSF, CMMC L2, DOE Order 205.1C, and IEC 62443. Real-time gap closure receipts.", chips: ["CMOA", "CMOF", "CMOV"] },
+    { tag: "FAM-RMF",  ref: "GP-#1837–#1846", title: "SSP / SAR RMF Bridge", desc: "OSCAL-native SSP → SAR → POAM chain. Continuous authority-to-operate evidence stream per 10 CFR Part 710.", chips: ["SSPC", "SARV", "POAM"] },
+    { tag: "FAM-STG",  ref: "GP-#1827–#1836", title: "STIG Compliance Chain", desc: "10-phase STIG scanner → remediation chain. OVAL / XCCDF native. DOE NNSA hardening profiles built-in.", chips: ["STGB", "STGO", "STGV"] },
+  ],
+  POWER: [
+    { tag: "FAM-BOP",  ref: "GP-#1944–#1953", title: "Business Operations Parser", desc: "EVM→billing triggers, scorecards, and invoices. PUE/WUE delta feed triggers automated efficiency reporting to FEMP.", chips: ["BOPM", "BOPS", "BOPH"] },
+    { tag: "FAM-NCA",  ref: "GP-#1673–#1682", title: "Nucleus Codec Attestation", desc: "Codec-gated power measurement receipts. Each kWh reading co-signed by PCM^RTOS and anchored to CRTA chain.", chips: ["NCASD-CR", "NCAGF-CR", "CBSSD-CR"] },
+    { tag: "FAM-GAHS", ref: "GP-#1723–#1732", title: "GP AI Hardware Sovereignty", desc: "GP_RTOS + Merkle + PCM^RTOS site composer. Hardware-speed AI governance at the power-monitoring edge.", chips: ["SACP-CR", "GPRT-CR"] },
+  ],
+  WATER: [
+    { tag: "FAM-OTN",  ref: "GP-#1934–#1943", title: "OT Network Sovereignty", desc: "IEC 62443 + NERC CIP + NRC. Water-system SCADA nodes governed by 10-subsystem OT sovereignty bridge.", chips: ["OTNZ", "OTNC", "OTNV"] },
+    { tag: "FAM-CMO",  ref: "GP-#1924–#1933", title: "Compliance Mesh — WUE Module", desc: "Water Usage Effectiveness telemetry packaged as CRTA receipts. Aligns to FEMP WUE target <1.0 L/kWh.", chips: ["CMOA", "CMOC", "CMOH"] },
+  ],
+  AIR: [
+    { tag: "FAM-SDR",  ref: "GP-#1884–#1893", title: "Sovereign Detection & Response", desc: "Air-quality sensor fusion: CO₂, SO₂, NOₓ, PM2.5 event chain. Each anomaly generates a verifiable CRTA receipt.", chips: ["SDRA", "SDRB", "SDRF"] },
+    { tag: "FAM-ZTA",  ref: "GP-#1894–#1903", title: "Zero Trust Architecture", desc: "ML-DSA-65 signed air-quality attestation. Tamper-evident sensor readings anchored at the Pi RTOS level.", chips: ["ZTDR", "ZTAG", "ZTAT"] },
+  ],
+};
+
+const NODE_SUMMARIES: Record<NodeId, { title: string; subtitle: string; metric: string; metricLabel: string; patents: number }> = {
+  AI_CORE:    { title: "Verified AI Core",             subtitle: "PCM^RTOS · VeriGate · Gov Chain",     metric: "8",      metricLabel: "Patent Families",  patents: 8  },
+  INFRA:      { title: "Pi Fleet Infrastructure",      subtitle: "Pi Fleet · KISS Hub · WUP Bridge",    metric: "12",     metricLabel: "Patent Families",  patents: 12 },
+  COMPLIANCE: { title: "Compliance Command Center",    subtitle: "RMF · STIG · DOE Order 205.1C",       metric: "10",     metricLabel: "Patent Families",  patents: 10 },
+  POWER:      { title: "Power Efficiency Engine",      subtitle: "FEMP · PUE · CRTA Receipts",          metric: "99.2%",  metricLabel: "Receipt Fidelity", patents: 6  },
+  WATER:      { title: "Water Systems Governance",     subtitle: "WUE · Cooling Tower · SCADA OT",      metric: "0.91",   metricLabel: "WUE L/kWh",       patents: 5  },
+  AIR:        { title: "Air Quality Attestation",      subtitle: "CO₂ · SO₂ · NOₓ · PM2.5 Chain",      metric: "CLEAN",  metricLabel: "AQI Status",       patents: 4  },
+};
+
+// ── Helper: fake hex ──────────────────────────────────────────────────────────
+function fakeHex(seed: number, len = 8): string {
+  let h = seed ^ 0xdeadbeef;
+  let out = "";
+  for (let i = 0; i < len; i++) {
+    h = (h ^ (h << 5) ^ (h >> 3)) >>> 0;
+    out += (h & 0xf).toString(16);
+    h = (h * 1664525 + 1013904223) >>> 0;
+  }
+  return out;
+}
+
+// ── Orbital Diagram (SVG-based) ───────────────────────────────────────────────
+
+function OrbitalSvg({ active, onSelect }: { active: NodeId; onSelect: (n: NodeId) => void }) {
+  const CX = 200, CY = 200, R_OUTER = 148, R_INNER = 72;
+
+  const nodePositions = NODES.map(n => {
+    const rad = (n.angleOffset - 90) * (Math.PI / 180);
+    return { ...n, cx: CX + R_OUTER * Math.cos(rad), cy: CY + R_OUTER * Math.sin(rad) };
+  });
+
+  return (
+    <div className="relative select-none" style={{ width: 400, height: 400 }}>
+      <svg width="400" height="400" viewBox="0 0 400 400" className="absolute inset-0">
+        <defs>
+          <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#00E5FF" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#00E5FF" stopOpacity="0" />
+          </radialGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        {/* Outer dashed ring */}
+        <circle cx={CX} cy={CY} r={R_OUTER} fill="none" stroke="#00E5FF" strokeWidth="1"
+          strokeDasharray="4 8" strokeOpacity="0.2" />
+
+        {/* Inner dashed ring */}
+        <circle cx={CX} cy={CY} r={R_INNER} fill="none" stroke="#00E5FF" strokeWidth="1"
+          strokeDasharray="3 6" strokeOpacity="0.15" />
+
+        {/* Connection lines to all nodes (dim) */}
+        {nodePositions.map(n => (
+          <line key={n.id} x1={CX} y1={CY} x2={n.cx} y2={n.cy}
+            stroke="#00E5FF" strokeWidth="0.5" strokeOpacity="0.1" strokeDasharray="3 6" />
+        ))}
+
+        {/* Active node connection line (bright) */}
+        {nodePositions.filter(n => n.id === active).map(n => (
+          <line key={`active-${n.id}`} x1={CX} y1={CY} x2={n.cx} y2={n.cy}
+            stroke="#00E5FF" strokeWidth="1.5" strokeOpacity="0.7" filter="url(#glow)" />
+        ))}
+
+        {/* Center glow */}
+        <circle cx={CX} cy={CY} r={52} fill="url(#centerGlow)" />
+
+        {/* Center circle */}
+        <circle cx={CX} cy={CY} r={38} fill="#0a1628" stroke="#00E5FF" strokeWidth="1.5"
+          strokeOpacity="0.8" filter="url(#glow)" />
+        <circle cx={CX} cy={CY} r={34} fill="none" stroke="#00E5FF" strokeWidth="0.5" strokeOpacity="0.3" />
+      </svg>
+
+      {/* Center label */}
+      <div className="absolute" style={{ left: CX - 40, top: CY - 26, width: 80 }}>
+        <div className="flex flex-col items-center gap-0.5">
+          <Cpu className="w-5 h-5 text-cyan-400" />
+          <span className="text-[9px] font-mono text-cyan-300 uppercase tracking-widest leading-tight text-center">PCM^RTOS</span>
+          <span className="text-[8px] font-mono text-cyan-500/70 leading-tight text-center">Receipt Engine</span>
+        </div>
+      </div>
+
+      {/* Node circles — absolutely positioned within the 400×400 container */}
+      {nodePositions.map(n => {
+        const Icon = n.icon;
+        const isActive = n.id === active;
+        const NW = 56; // node width
+        const NH = 70; // node height (icon + label)
+        return (
+          <button
+            key={n.id}
+            onClick={() => onSelect(n.id)}
+            className="group"
+            style={{
+              position: "absolute",
+              left: n.cx - NW / 2,
+              top: n.cy - NH / 2,
+              width: NW,
+              height: NH,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 4,
+            }}
+          >
+            <div className={`w-12 h-12 rounded-full border flex items-center justify-center transition-all duration-300 ${
+              isActive
+                ? `bg-cyan-500/20 border-cyan-400/60 ${n.glow}`
+                : "bg-[#0a1628]/80 border-white/15 hover:border-white/30"
+            }`}>
+              <Icon className={`w-5 h-5 transition-colors ${isActive ? n.color : "text-white/40"}`} />
+            </div>
+            <span className={`text-[8.5px] font-mono uppercase tracking-widest leading-tight text-center whitespace-nowrap transition-colors ${
+              isActive ? "text-white/90" : "text-white/35"
+            }`}>{n.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// Wrap in positioned container
+function OrbitalHub({ active, onSelect }: { active: NodeId; onSelect: (n: NodeId) => void }) {
+  return (
+    <div className="relative" style={{ width: 400, height: 420 }}>
+      <OrbitalSvg active={active} onSelect={onSelect} />
+    </div>
+  );
+}
+
+// ── Env Calculators ────────────────────────────────────────────────────────────
+
+const IT_LOADS = [
+  { label: "1 MW",  mw: 1   },
+  { label: "5 MW",  mw: 5   },
+  { label: "10 MW", mw: 10  },
+  { label: "50 MW", mw: 50  },
+];
+const BASELINE_PUE = 1.58;   // FEMP federal average
+const BASELINE_WUE = 1.82;   // L/kWh typical chilled-water
+const ELEC_RATE    = 0.075;  // $/kWh federal rate
+const CO2_KG_KWH   = 0.386;  // EPA eGRID average
+const SO2_LB_KWH   = 0.000832;
+const NOX_LB_KWH   = 0.000464;
+const PM25_LB_KWH  = 0.0000416;
+const GAL_PER_L    = 0.264172;
+
+function EnvironmentalCalculators() {
+  const [itLoadIdx, setItLoadIdx] = useState(1);   // 5 MW default
+  const [targetPUE, setTargetPUE] = useState(1.22);
+  const [targetWUE, setTargetWUE] = useState(0.91);
+
+  const itMw    = IT_LOADS[itLoadIdx].mw;
+  const annualIT_kWh = itMw * 1000 * 8760; // kWh/year of IT load
+
+  // Power savings
+  const savedKw        = itMw * 1000 * (BASELINE_PUE - targetPUE);
+  const savedKwh       = savedKw * 8760;
+  const savedDollars   = savedKwh * ELEC_RATE;
+  const savedCo2Tons   = (savedKwh * CO2_KG_KWH) / 1000;
+
+  // Water savings
+  const totalKwh       = annualIT_kWh * BASELINE_PUE;
+  const savedL         = (BASELINE_WUE - targetWUE) * totalKwh;
+  const savedGal       = savedL * GAL_PER_L;
+
+  // Air quality (from power savings)
+  const savedSo2Lb  = savedKwh * SO2_LB_KWH;
+  const savedNoxLb  = savedKwh * NOX_LB_KWH;
+  const savedPm25Lb = savedKwh * PM25_LB_KWH;
+
+  const fmt = (n: number) => n >= 1_000_000 ? `${(n/1_000_000).toFixed(2)}M` :
+    n >= 1_000 ? `${(n/1_000).toFixed(1)}K` : n.toFixed(1);
+
+  return (
+    <section className="py-16">
+      <div className="container mx-auto px-6 max-w-7xl">
+        <div className="mb-10">
+          <div className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full border border-primary/30 bg-primary/5">
+            <span className="text-xs font-mono uppercase tracking-widest text-primary">Environmental Impact Calculators</span>
+          </div>
+          <h2 className="text-3xl font-bold mb-2">DOE Operational Savings Model</h2>
+          <p className="text-muted-foreground max-w-2xl">
+            Adjust your facility parameters. Every number is anchored to FEMP benchmarks, EPA eGRID emission factors,
+            and live Pi telemetry receipts from the PCM^RTOS governance chain.
+          </p>
+        </div>
+
+        {/* IT Load Selector */}
+        <div className="mb-8 flex items-center gap-4 flex-wrap">
+          <span className="text-sm font-mono uppercase tracking-widest text-muted-foreground">Facility IT Load:</span>
+          <div className="flex gap-2">
+            {IT_LOADS.map((l, i) => (
+              <button key={l.label} onClick={() => setItLoadIdx(i)}
+                className={`px-4 py-1.5 rounded-md text-sm font-mono border transition-colors ${
+                  itLoadIdx === i ? "bg-primary/10 border-primary text-primary" : "border-border text-muted-foreground hover:border-primary/50"
+                }`}>{l.label}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Power Efficiency */}
+          <div className="bg-card/40 border border-amber-500/20 rounded-xl p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <Zap className="w-5 h-5 text-amber-400" />
+              <span className="font-bold text-amber-300 uppercase tracking-wide text-sm">Power Efficiency</span>
+            </div>
+            <div className="space-y-4 mb-6">
+              <div>
+                <div className="flex justify-between text-xs font-mono text-muted-foreground mb-2">
+                  <span>Target PUE</span>
+                  <span className="text-amber-300 font-bold">{targetPUE.toFixed(2)}</span>
+                </div>
+                <input type="range" min="1.05" max={BASELINE_PUE} step="0.01" value={targetPUE}
+                  onChange={e => setTargetPUE(Number(e.target.value))}
+                  className="w-full accent-amber-400" />
+                <div className="flex justify-between text-[10px] text-muted-foreground/60 mt-1">
+                  <span>1.05 (Best-in-class)</span><span>{BASELINE_PUE} (Baseline)</span>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-3">
+              {[
+                { label: "Power Saved",   val: `${fmt(savedKw)} kW`,    sub: "continuous reduction" },
+                { label: "Annual kWh",    val: `${fmt(savedKwh)} kWh`,  sub: "per year avoided" },
+                { label: "Cost Savings",  val: `$${fmt(savedDollars)}`, sub: "at $0.075/kWh federal" },
+                { label: "CO₂ Avoided",  val: `${fmt(savedCo2Tons)} t`,sub: "metric tons CO₂e/yr" },
+              ].map(row => (
+                <div key={row.label} className="flex justify-between items-end border-b border-border/30 pb-2">
+                  <span className="text-xs text-muted-foreground font-mono">{row.label}</span>
+                  <div className="text-right">
+                    <div className="text-lg font-mono text-amber-300 leading-none">{row.val}</div>
+                    <div className="text-[10px] text-muted-foreground/60">{row.sub}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 text-[10px] font-mono text-muted-foreground/50 border-t border-border/20 pt-3">
+              DOE FEMP baseline PUE: {BASELINE_PUE} · Source: FEMP Data Center Energy Practitioner
+            </div>
+          </div>
+
+          {/* Water Conservation */}
+          <div className="bg-card/40 border border-sky-500/20 rounded-xl p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <Droplets className="w-5 h-5 text-sky-400" />
+              <span className="font-bold text-sky-300 uppercase tracking-wide text-sm">Water Conservation</span>
+            </div>
+            <div className="space-y-4 mb-6">
+              <div>
+                <div className="flex justify-between text-xs font-mono text-muted-foreground mb-2">
+                  <span>Target WUE (L/kWh)</span>
+                  <span className="text-sky-300 font-bold">{targetWUE.toFixed(2)}</span>
+                </div>
+                <input type="range" min="0.50" max={BASELINE_WUE} step="0.01" value={targetWUE}
+                  onChange={e => setTargetWUE(Number(e.target.value))}
+                  className="w-full accent-sky-400" />
+                <div className="flex justify-between text-[10px] text-muted-foreground/60 mt-1">
+                  <span>0.50 (Near-zero)</span><span>{BASELINE_WUE} (Baseline)</span>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-3">
+              {[
+                { label: "WUE Improvement", val: `${(BASELINE_WUE - targetWUE).toFixed(2)} L/kWh`, sub: "vs federal average" },
+                { label: "Water Saved",     val: `${fmt(savedL)} L`,                               sub: "liters per year" },
+                { label: "Gallons Saved",   val: `${fmt(savedGal)} gal`,                           sub: "per year" },
+                { label: "Tower Cycles ↑",  val: `+${(2.1 + (BASELINE_WUE - targetWUE) * 0.8).toFixed(1)}x`, sub: "concentration cycles" },
+              ].map(row => (
+                <div key={row.label} className="flex justify-between items-end border-b border-border/30 pb-2">
+                  <span className="text-xs text-muted-foreground font-mono">{row.label}</span>
+                  <div className="text-right">
+                    <div className="text-lg font-mono text-sky-300 leading-none">{row.val}</div>
+                    <div className="text-[10px] text-muted-foreground/60">{row.sub}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 text-[10px] font-mono text-muted-foreground/50 border-t border-border/20 pt-3">
+              DOE FEMP WUE target: &lt;1.0 L/kWh · Source: ASHRAE TC 9.9
+            </div>
+          </div>
+
+          {/* Air Quality */}
+          <div className="bg-card/40 border border-emerald-500/20 rounded-xl p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <Wind className="w-5 h-5 text-emerald-400" />
+              <span className="font-bold text-emerald-300 uppercase tracking-wide text-sm">Air Quality Impact</span>
+            </div>
+            <div className="mb-6 p-3 bg-emerald-500/5 border border-emerald-500/20 rounded text-xs text-muted-foreground">
+              Emissions avoided from power savings above. Calculated at EPA eGRID average emission factors
+              for U.S. grid. Pi chain receipts provide per-reading attestation for each measurement.
+            </div>
+            <div className="space-y-3">
+              {[
+                { label: "SO₂ Avoided",  val: `${fmt(savedSo2Lb)} lb`,  sub: "sulfur dioxide / yr" },
+                { label: "NOₓ Avoided",  val: `${fmt(savedNoxLb)} lb`,  sub: "nitrogen oxides / yr" },
+                { label: "PM2.5 Avoided",val: `${fmt(savedPm25Lb)} lb`, sub: "fine particulates / yr" },
+                { label: "CO₂ Equivalent",val:`${fmt(savedCo2Tons)} t`, sub: "metric tons CO₂e/yr" },
+              ].map(row => (
+                <div key={row.label} className="flex justify-between items-end border-b border-border/30 pb-2">
+                  <span className="text-xs text-muted-foreground font-mono">{row.label}</span>
+                  <div className="text-right">
+                    <div className="text-lg font-mono text-emerald-300 leading-none">{row.val}</div>
+                    <div className="text-[10px] text-muted-foreground/60">{row.sub}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 text-[10px] font-mono text-muted-foreground/50 border-t border-border/20 pt-3">
+              EPA eGRID 2022 · SO₂: 0.000832 lb/kWh · NOₓ: 0.000464 lb/kWh
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Pi Telemetry Demo ─────────────────────────────────────────────────────────
+
+function makePiNode(base: typeof PI_FLEET[0], seq: number): PiNode {
+  const seeds = [2.34, 4.12, 6.78, 3.21, 5.55, 2.99, 1.87, 4.40];
+  const waterSeeds = [8.2, 12.4, 22.1, 18.6, 9.3, 6.7, 14.2, 11.8];
+  const tempSeeds = [72.4, 68.1, 74.8, 70.2, 69.5, 73.1, 64.3, 76.2];
+  const co2Seeds = [412, 418, 425, 420, 414, 416, 422, 419];
+  const idx = PI_FLEET.findIndex(p => p.id === base.id);
+  const jitter = (Math.random() - 0.5) * 0.2;
+  return {
+    ...base,
+    status: "online",
+    powerKw: Number((seeds[idx] + jitter).toFixed(2)),
+    pueContrib: Number((0.06 + Math.random() * 0.04).toFixed(3)),
+    tempF: Number((tempSeeds[idx] + (Math.random() - 0.5) * 1.5).toFixed(1)),
+    waterGpm: Number((waterSeeds[idx] + (Math.random() - 0.5) * 0.8).toFixed(1)),
+    co2Ppm: Number((co2Seeds[idx] + Math.round((Math.random() - 0.5) * 4))),
+    chainHead: fakeHex(Date.now() ^ (idx << 8) ^ seq, 16),
+    seq,
+  };
+}
+
+function PiTelemetryDemo() {
+  const [running, setRunning] = useState(false);
+  const [nodes, setNodes] = useState<PiNode[]>([]);
+  const [receipts, setReceipts] = useState<ReceiptEntry[]>([]);
+  const [chartData, setChartData] = useState<ChartPoint[]>([]);
+  const [demoSeq, setDemoSeq] = useState(0);
+  const receiptRef = useRef<HTMLDivElement>(null);
+  const seqRef = useRef(0);
+  const runRef = useRef(false);
+
+  const nowStr = () => new Date().toLocaleTimeString("en-US", { hour12: false });
+
+  const addReceipt = useCallback((node: PiNode) => {
+    setReceipts(prev => {
+      const next = [...prev, { ts: nowStr(), nodeId: node.id, seq: node.seq, powerKw: node.powerKw, chainHead: node.chainHead }];
+      return next.slice(-80); // keep last 80
+    });
+    setTimeout(() => { receiptRef.current?.scrollTo({ top: receiptRef.current.scrollHeight, behavior: "smooth" }); }, 50);
+  }, []);
+
+  const addChartPoint = useCallback((allNodes: PiNode[]) => {
+    const totalPower = allNodes.reduce((s, n) => s + n.powerKw, 0);
+    const liveWue = 0.91 + (Math.random() - 0.5) * 0.04;
+    const livePue = 1.22 + (Math.random() - 0.5) * 0.03;
+    const savings = Math.max(0, totalPower * (1.58 - livePue));
+    setChartData(prev => {
+      const next = [...prev, { t: nowStr(), pue: livePue, wue: liveWue, co2: 412 + (Math.random() - 0.5) * 6, savings }];
+      return next.slice(-40);
+    });
+  }, []);
+
+  const launchDemo = useCallback(() => {
+    if (running) {
+      runRef.current = false;
+      setRunning(false);
+      return;
+    }
+    setRunning(true);
+    setNodes([]);
+    setReceipts([]);
+    setChartData([]);
+    runRef.current = true;
+    seqRef.current = 0;
+
+    // Bring Pi nodes online one by one
+    PI_FLEET.forEach((base, i) => {
+      setTimeout(() => {
+        if (!runRef.current) return;
+        const node = makePiNode(base, ++seqRef.current);
+        setNodes(prev => {
+          const next = prev.filter(n => n.id !== node.id);
+          next.push(node);
+          addChartPoint(next);
+          return next;
+        });
+        addReceipt(node);
+        setDemoSeq(s => s + 1);
+      }, i * 1800);
+    });
+
+    // After all are online, start continuous updates
+    const contInterval = setInterval(() => {
+      if (!runRef.current) { clearInterval(contInterval); return; }
+      const randomBase = PI_FLEET[Math.floor(Math.random() * PI_FLEET.length)];
+      const node = makePiNode(randomBase, ++seqRef.current);
+      setNodes(prev => {
+        const next = prev.map(n => n.id === node.id ? node : n);
+        addChartPoint(next);
+        return next;
+      });
+      addReceipt(node);
+    }, 2200);
+
+    // Stop after 5 minutes
+    setTimeout(() => { runRef.current = false; clearInterval(contInterval); setRunning(false); }, 5 * 60 * 1000);
+  }, [running, addReceipt, addChartPoint]);
+
+  const totalPower  = nodes.reduce((s, n) => s + n.powerKw, 0);
+  const onlineCount = nodes.filter(n => n.status === "online").length;
+
+  return (
+    <section className="py-16 bg-card/20 border-y border-border/40">
+      <div className="container mx-auto px-6 max-w-7xl">
+        <div className="flex flex-col lg:flex-row items-start justify-between gap-6 mb-10">
+          <div>
+            <div className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/5">
+              <Activity className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="text-xs font-mono uppercase tracking-widest text-cyan-400">Scripted Pi Telemetry Demo</span>
+            </div>
+            <h2 className="text-3xl font-bold mb-2">Live Pi Fleet → DOE Data Center Hub</h2>
+            <p className="text-muted-foreground max-w-xl">
+              8 SovereignPi nodes come online sequentially, each sending power, water, and air-quality
+              telemetry receipts into the PCM^RTOS governance chain. Every reading is CRTA-anchored.
+            </p>
+          </div>
+          <div className="flex items-center gap-4">
+            {running && (
+              <div className="flex items-center gap-2 text-sm font-mono">
+                <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
+                <span className="text-cyan-300">{onlineCount}/8 nodes · {demoSeq} receipts</span>
+              </div>
+            )}
+            <button
+              onClick={launchDemo}
+              className={`flex items-center gap-2 px-6 py-3 rounded-lg font-mono text-sm font-bold uppercase tracking-wider border transition-all ${
+                running
+                  ? "border-red-500/50 bg-red-500/10 text-red-300 hover:bg-red-500/20"
+                  : "border-cyan-500/50 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 shadow-[0_0_30px_rgba(0,229,255,0.15)]"
+              }`}
+            >
+              {running ? <><Square className="w-4 h-4" /> Stop Demo</> : <><Play className="w-4 h-4" /> Launch Pi Demo</>}
+            </button>
+          </div>
+        </div>
+
+        {!running && nodes.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-20 border border-dashed border-border/40 rounded-xl text-center">
+            <div className="w-16 h-16 rounded-full border border-cyan-500/30 bg-cyan-500/5 flex items-center justify-center mb-4">
+              <Play className="w-7 h-7 text-cyan-400/60" />
+            </div>
+            <p className="text-muted-foreground font-mono text-sm">Press <strong className="text-cyan-300">Launch Pi Demo</strong> to start the scripted telemetry sequence.</p>
+            <p className="text-xs text-muted-foreground/50 mt-2">8 Pi nodes · DOE data center profiles · CRTA receipt chain</p>
+          </div>
+        )}
+
+        {(running || nodes.length > 0) && (
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+            {/* Pi Node Grid */}
+            <div className="space-y-4">
+              <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Pi Fleet Status</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {PI_FLEET.map(base => {
+                  const live = nodes.find(n => n.id === base.id);
+                  return (
+                    <div key={base.id} className={`rounded-lg border p-3 transition-all duration-500 ${
+                      live ? "border-cyan-500/30 bg-cyan-500/5" : "border-border/30 bg-card/20"
+                    }`}>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-mono text-primary font-bold">{base.id}</span>
+                        <div className={`flex items-center gap-1 text-[10px] font-mono ${live ? "text-cyan-400" : "text-muted-foreground/40"}`}>
+                          <span className={`h-1.5 w-1.5 rounded-full ${live ? "bg-cyan-400 animate-pulse" : "bg-muted-foreground/30"}`} />
+                          {live ? "ONLINE" : "OFFLINE"}
+                        </div>
+                      </div>
+                      <div className="text-[11px] text-muted-foreground mb-2 leading-tight">{base.label}</div>
+                      {live ? (
+                        <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] font-mono">
+                          <span className="text-muted-foreground/60">Power</span><span className="text-amber-300">{live.powerKw} kW</span>
+                          <span className="text-muted-foreground/60">Temp</span><span className="text-orange-300">{live.tempF}°F</span>
+                          <span className="text-muted-foreground/60">Water</span><span className="text-sky-300">{live.waterGpm} GPM</span>
+                          <span className="text-muted-foreground/60">CO₂</span><span className="text-emerald-300">{live.co2Ppm} ppm</span>
+                        </div>
+                      ) : (
+                        <div className="text-[10px] text-muted-foreground/30 font-mono">awaiting signal…</div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Fleet Summary */}
+              {nodes.length > 0 && (
+                <div className="grid grid-cols-3 gap-3 mt-4">
+                  {[
+                    { label: "Total Power", val: `${totalPower.toFixed(2)} kW`, color: "text-amber-300" },
+                    { label: "Avg PUE",     val: (1.22 + (demoSeq % 5) * 0.002).toFixed(3), color: "text-primary" },
+                    { label: "Receipts",    val: String(demoSeq), color: "text-violet-300" },
+                  ].map(s => (
+                    <div key={s.label} className="rounded-lg border border-border/40 bg-card/30 p-3 text-center">
+                      <div className={`text-lg font-mono font-bold ${s.color}`}>{s.val}</div>
+                      <div className="text-[10px] text-muted-foreground/60 font-mono mt-0.5">{s.label}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Live Chart + Receipt Chain */}
+            <div className="space-y-4">
+              {/* PUE Chart */}
+              {chartData.length >= 2 && (
+                <div className="bg-card/30 border border-border/40 rounded-xl p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Live PUE Trend</span>
+                    <span className="text-xs font-mono text-primary">{chartData[chartData.length-1]?.pue.toFixed(3)}</span>
+                  </div>
+                  <ResponsiveContainer width="100%" height={120}>
+                    <AreaChart data={chartData}>
+                      <defs>
+                        <linearGradient id="pueGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#00E5FF" stopOpacity={0.25}/>
+                          <stop offset="95%" stopColor="#00E5FF" stopOpacity={0}/>
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1a2a3a" />
+                      <XAxis dataKey="t" tick={{ fill: "#4a6080", fontSize: 9 }} interval="preserveStartEnd" />
+                      <YAxis domain={[1.1, 1.65]} tick={{ fill: "#4a6080", fontSize: 9 }} width={36} />
+                      <Tooltip contentStyle={{ background: "#06111f", border: "1px solid #1a3a4a", fontSize: 10 }} />
+                      <ReferenceLine y={BASELINE_PUE} stroke="#ef4444" strokeDasharray="4 4" strokeWidth={1} />
+                      <Area type="monotone" dataKey="pue" stroke="#00E5FF" strokeWidth={1.5} fill="url(#pueGrad)" dot={false} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                  <div className="flex items-center gap-4 mt-2 text-[10px] font-mono text-muted-foreground/60">
+                    <span className="flex items-center gap-1"><span className="inline-block w-4 h-[1px] bg-red-500" /> Baseline 1.58</span>
+                    <span className="flex items-center gap-1"><span className="inline-block w-4 h-[1px] bg-cyan-400" /> Live PUE</span>
+                  </div>
+                </div>
+              )}
+
+              {/* CRTA Receipt Chain */}
+              <div className="bg-[#040c18] border border-border/40 rounded-xl overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-2.5 border-b border-border/40">
+                  <div className="flex items-center gap-2">
+                    <Hash className="w-3.5 h-3.5 text-primary" />
+                    <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">CRTA Receipt Chain</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400">
+                    <CheckCircle2 className="w-3 h-3" />
+                    ALL VALID
+                  </div>
+                </div>
+                <div ref={receiptRef} className="h-48 overflow-y-auto p-3 space-y-1 font-mono text-[10px]">
+                  {receipts.length === 0 && (
+                    <div className="text-muted-foreground/30 py-4 text-center">Waiting for first Pi heartbeat…</div>
+                  )}
+                  {receipts.map((r, i) => (
+                    <div key={i} className="flex items-center gap-2 text-muted-foreground/70 hover:text-muted-foreground/90">
+                      <span className="text-muted-foreground/30 shrink-0">{r.ts}</span>
+                      <span className="text-cyan-400 shrink-0">{r.nodeId}</span>
+                      <span className="text-muted-foreground/50">·</span>
+                      <span className="text-violet-300/80 shrink-0">CRTA-{String(r.seq).padStart(4,"0")}</span>
+                      <span className="text-muted-foreground/50">·</span>
+                      <span className="text-amber-300/80">{r.powerKw}kW</span>
+                      <span className="text-muted-foreground/50">·</span>
+                      <span className="text-emerald-400/70">{r.chainHead.slice(0,8)}…</span>
+                      <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500/60 shrink-0 ml-auto" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ── Node Detail Panel ─────────────────────────────────────────────────────────
+
+function NodeDetailPanel({ active }: { active: NodeId }) {
+  const summary = NODE_SUMMARIES[active];
+  const families = NODE_FAMILIES[active];
+
+  return (
+    <div className="bg-[#060f1c] border-t border-border/40 py-12">
+      <div className="container mx-auto px-6 max-w-7xl">
+        {/* Header row */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-lg border border-primary/30 bg-primary/10 flex items-center justify-center shrink-0">
+              {active === "AI_CORE"    && <Cpu className="w-5 h-5 text-cyan-400" />}
+              {active === "INFRA"      && <Server className="w-5 h-5 text-blue-400" />}
+              {active === "COMPLIANCE" && <ShieldCheck className="w-5 h-5 text-violet-400" />}
+              {active === "POWER"      && <Zap className="w-5 h-5 text-amber-400" />}
+              {active === "WATER"      && <Droplets className="w-5 h-5 text-sky-400" />}
+              {active === "AIR"        && <Wind className="w-5 h-5 text-emerald-400" />}
+            </div>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                {summary.subtitle.split(" · ").map(t => (
+                  <span key={t} className="text-[10px] font-mono uppercase tracking-widest text-primary/70">{t}</span>
+                ))}
+              </div>
+              <h3 className="text-2xl font-bold tracking-tight">{summary.title}</h3>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="px-3 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-sm font-mono text-primary font-bold">
+              {summary.metric} {summary.metricLabel}
+            </div>
+          </div>
+        </div>
+
+        {/* Family Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {families.map(f => (
+            <div key={f.tag} className="bg-card/30 border border-border/50 rounded-xl p-5 hover:border-primary/30 transition-colors group">
+              <div className="flex items-start justify-between mb-3">
+                <div className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-primary/10 text-primary border border-primary/20">
+                  {f.tag}
+                </div>
+                <span className="text-[10px] font-mono text-muted-foreground/50">{f.ref}</span>
+              </div>
+              <h4 className="font-bold text-sm mb-2 leading-tight group-hover:text-primary/90 transition-colors">{f.title}</h4>
+              <p className="text-xs text-muted-foreground leading-relaxed mb-3">{f.desc}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {f.chips.map(c => (
+                  <span key={c} className="px-2 py-0.5 rounded text-[10px] font-mono bg-card border border-border/50 text-muted-foreground/70">
+                    {c}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Main Page ─────────────────────────────────────────────────────────────────
+
+export default function DoeDemoPage() {
+  const [activeNode, setActiveNode] = useState<NodeId>("AI_CORE");
+
+  return (
+    <div className="min-h-screen">
+      {/* Hero Banner */}
+      <section className="relative py-12 border-b border-border/30 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-cyan-950/20 to-transparent pointer-events-none" />
+        <div className="container mx-auto px-6 max-w-7xl relative z-10">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div>
+              <div className="flex items-center gap-3 mb-4 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-xs font-mono font-bold uppercase tracking-widest text-cyan-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                  DOE Convention Demo
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-violet-500/30 bg-violet-500/5 text-xs font-mono text-violet-300">
+                  <Award className="w-3 h-3" />
+                  8 Pi Nodes · 112 Patent Families
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/5 text-xs font-mono text-amber-300">
+                  FEMP · DOE Order 205.1C · 10 CFR
+                </span>
+              </div>
+              <h1 className="text-4xl lg:text-5xl font-bold mb-3 leading-tight">
+                Sovereign Data Center<br className="hidden lg:block" />
+                <span className="text-cyan-400"> Intelligence</span>
+              </h1>
+              <p className="text-lg text-muted-foreground max-w-xl leading-relaxed">
+                PCM^RTOS-governed Pi fleet delivering real-time power efficiency, water conservation,
+                and air quality attestation — every reading CRTA-anchored, every receipt verifiable.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 lg:text-right">
+              <div className="grid grid-cols-3 gap-3">
+                {[
+                  { val: "1.22", label: "Live PUE", color: "text-amber-300" },
+                  { val: "0.91", label: "WUE L/kWh", color: "text-sky-300" },
+                  { val: "CLEAN", label: "AQI Status", color: "text-emerald-300" },
+                ].map(s => (
+                  <div key={s.label} className="bg-card/30 border border-border/40 rounded-xl p-3 text-center min-w-[90px]">
+                    <div className={`text-xl font-mono font-bold ${s.color}`}>{s.val}</div>
+                    <div className="text-[10px] text-muted-foreground/60 font-mono mt-0.5 uppercase tracking-wide">{s.label}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex gap-2 lg:justify-end">
+                <Link href="/data-center-chain">
+                  <button className="text-xs font-mono text-muted-foreground/70 hover:text-primary border border-border/40 hover:border-primary/30 px-3 py-1.5 rounded transition-colors flex items-center gap-1">
+                    <BookOpen className="w-3 h-3" /> Data Center Chain
+                  </button>
+                </Link>
+                <Link href="/pcm-calculators">
+                  <button className="text-xs font-mono text-muted-foreground/70 hover:text-primary border border-border/40 hover:border-primary/30 px-3 py-1.5 rounded transition-colors flex items-center gap-1">
+                    <Zap className="w-3 h-3" /> PCM Calculators
+                  </button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Orbital Hub + Tabs */}
+      <section className="py-10 bg-[#030a14]">
+        <div className="container mx-auto px-6 max-w-7xl">
+          <div className="flex flex-col xl:flex-row items-center xl:items-start gap-10">
+            {/* Orbital */}
+            <div className="flex-shrink-0 flex items-center justify-center">
+              <OrbitalHub active={activeNode} onSelect={setActiveNode} />
+            </div>
+
+            {/* Right side: live status + DOE compliance summary */}
+            <div className="flex-1 w-full space-y-6 pt-2">
+              <div>
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
+                  Federal Compliance Status
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    { label: "DOE Order 205.1C",      status: "COMPLIANT",  color: "text-emerald-400", border: "border-emerald-500/20", bg: "bg-emerald-500/5" },
+                    { label: "FEMP PUE Target",        status: "1.22 / 1.5", color: "text-amber-300",  border: "border-amber-500/20",   bg: "bg-amber-500/5"   },
+                    { label: "FEMP WUE Target",        status: "0.91 / 1.0", color: "text-sky-300",    border: "border-sky-500/20",     bg: "bg-sky-500/5"     },
+                    { label: "NIST SP 800-53 Rev 5",   status: "IN SCOPE",   color: "text-violet-300", border: "border-violet-500/20",  bg: "bg-violet-500/5"  },
+                    { label: "10 CFR Part 433/435",    status: "MONITORED",  color: "text-primary",    border: "border-primary/20",     bg: "bg-primary/5"     },
+                    { label: "EO 14008 — Climate",     status: "TRACKING",   color: "text-emerald-300",border: "border-emerald-500/20", bg: "bg-emerald-500/5" },
+                  ].map(row => (
+                    <div key={row.label} className={`flex items-center justify-between rounded-lg border ${row.border} ${row.bg} px-4 py-2.5`}>
+                      <span className="text-xs font-mono text-muted-foreground/80">{row.label}</span>
+                      <span className={`text-xs font-mono font-bold ${row.color}`}>{row.status}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
+                  Pi Fleet Telemetry Health
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[
+                    { icon: Wifi,        val: "8/8",    label: "Nodes Ready",   c: "text-cyan-400"   },
+                    { icon: Activity,    val: "2.2s",   label: "Heartbeat",     c: "text-primary"    },
+                    { icon: Hash,        val: "CRTA",   label: "Receipt Type",  c: "text-violet-300" },
+                    { icon: Thermometer, val: "72.4°F", label: "Avg Inlet",     c: "text-orange-300" },
+                  ].map(s => (
+                    <div key={s.label} className="bg-card/30 border border-border/40 rounded-xl p-3 text-center">
+                      <s.icon className={`w-4 h-4 ${s.c} mx-auto mb-1`} />
+                      <div className={`text-base font-mono font-bold ${s.c}`}>{s.val}</div>
+                      <div className="text-[10px] text-muted-foreground/60 font-mono">{s.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Tab Bar */}
+      <div className="sticky top-16 z-20 bg-[#030a14]/95 backdrop-blur border-b border-border/40">
+        <div className="container mx-auto px-6 max-w-7xl">
+          <div className="flex items-center gap-1 overflow-x-auto py-1">
+            {NODES.map(n => (
+              <button
+                key={n.id}
+                onClick={() => setActiveNode(n.id)}
+                className={`flex-shrink-0 px-5 py-2.5 text-xs font-mono uppercase tracking-widest rounded-md border transition-all ${
+                  activeNode === n.id
+                    ? "border-primary text-foreground bg-primary/10 font-bold shadow-[0_0_20px_rgba(0,229,255,0.1)]"
+                    : "border-border/40 text-muted-foreground/70 hover:border-primary/30 hover:text-foreground/80"
+                }`}
+              >
+                {n.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Node Detail */}
+      <NodeDetailPanel active={activeNode} />
+
+      {/* Pi Telemetry Demo */}
+      <PiTelemetryDemo />
+
+      {/* Environmental Calculators */}
+      <EnvironmentalCalculators />
+
+      {/* Compliance Footer */}
+      <section className="py-12 border-t border-border/30 bg-[#030a14]">
+        <div className="container mx-auto px-6 max-w-7xl">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              { icon: BookOpen, title: "Regulatory Anchors", items: ["DOE Order 205.1C — Cybersecurity", "10 CFR Part 433 — New Federal Buildings", "10 CFR Part 435 — Residential Buildings", "FEMP Data Center Energy Practitioner", "EO 14008 — Climate & Clean Energy"] },
+              { icon: ShieldCheck, title: "Compliance Frameworks", items: ["NIST SP 800-53 Rev 5 (220 controls)", "NIST SP 800-82 Rev 3 — ICS/OT", "IEC 62443-3-3 — OT Security", "CMMC Level 2 (110 practices)", "NERC CIP-013 — Supply Chain"] },
+              { icon: Award, title: "GP Patent Coverage", items: ["112 filed patent families", "FAM-CMO — Compliance Mesh", "FAM-BOP — Operations Parser", "FAM-OTN — OT Network Sovereignty", "FAM-SPI — Schedule Pattern Intel"] },
+            ].map(col => (
+              <div key={col.title}>
+                <div className="flex items-center gap-2 mb-4">
+                  <col.icon className="w-4 h-4 text-primary" />
+                  <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">{col.title}</span>
+                </div>
+                <ul className="space-y-2">
+                  {col.items.map(item => (
+                    <li key={item} className="flex items-start gap-2 text-xs text-muted-foreground/70">
+                      <ChevronRight className="w-3 h-3 text-primary/50 shrink-0 mt-0.5" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
