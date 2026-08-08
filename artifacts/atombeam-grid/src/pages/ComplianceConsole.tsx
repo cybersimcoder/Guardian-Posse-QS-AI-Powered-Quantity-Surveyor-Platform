@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
+import { Link } from "wouter";
 import {
   Shield, ShieldCheck, AlertTriangle, CheckCircle2,
   Activity, BookOpen, FileText, RefreshCw, Loader2,
@@ -113,7 +114,7 @@ function LivePosture() {
         </div>
       ) : (
         <div className="px-4 py-6 text-sm text-muted-foreground text-center">
-          Live posture data unavailable — <a href="/ot-managed-compliance" className="text-primary hover:underline">visit OT Managed Compliance</a> to connect.
+          Live posture data unavailable — <Link href="/ot-managed-compliance" className="text-primary hover:underline">visit OT Managed Compliance</Link> to connect.
         </div>
       )}
     </div>
@@ -160,26 +161,28 @@ export default function ComplianceConsole() {
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Framework Posture</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {FRAMEWORKS.map((f, i) => (
-              <motion.a key={f.name} href={f.href}
-                initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
+              <Link key={f.name} href={f.href}
                 className="group rounded-lg border border-border bg-card/50 hover:bg-card/80 p-4 space-y-2 transition-colors">
-                <div className="flex justify-between items-start">
-                  <span className="text-sm font-semibold group-hover:text-primary transition-colors">{f.name}</span>
-                  <span className="text-xl font-bold font-mono" style={{ color: f.color }}>{f.score}%</span>
-                </div>
-                <div className="w-full bg-border/30 rounded-full h-1.5 overflow-hidden">
-                  <div className="h-full rounded-full" style={{ background: f.color, width: `${f.score}%` }} />
-                </div>
-                <div className="flex items-center justify-between">
-                  <p className="text-xs text-muted-foreground">{f.note}</p>
-                  <span className={cn("text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ml-2",
-                    f.status === "active"
-                      ? "text-emerald-400 border-emerald-400/40 bg-emerald-400/10"
-                      : "text-amber-400 border-amber-400/40 bg-amber-400/10")}>
-                    {f.status === "active" ? "ACTIVE" : "IN PROGRESS"}
-                  </span>
-                </div>
-              </motion.a>
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
+                  <div className="flex justify-between items-start">
+                    <span className="text-sm font-semibold group-hover:text-primary transition-colors">{f.name}</span>
+                    <span className="text-xl font-bold font-mono" style={{ color: f.color }}>{f.score}%</span>
+                  </div>
+                  <div className="w-full bg-border/30 rounded-full h-1.5 overflow-hidden mt-2">
+                    <div className="h-full rounded-full" style={{ background: f.color, width: `${f.score}%` }} />
+                  </div>
+                  <div className="flex items-center justify-between mt-2">
+                    <p className="text-xs text-muted-foreground">{f.note}</p>
+                    <span className={cn("text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ml-2",
+                      f.status === "active"
+                        ? "text-emerald-400 border-emerald-400/40 bg-emerald-400/10"
+                        : "text-amber-400 border-amber-400/40 bg-amber-400/10")}>
+                      {f.status === "active" ? "ACTIVE" : "IN PROGRESS"}
+                    </span>
+                  </div>
+                </motion.div>
+              </Link>
             ))}
           </div>
         </div>
@@ -192,11 +195,11 @@ export default function ComplianceConsole() {
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Quick Access</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {QUICK_LINKS.map(({ label, href, Icon, color }) => (
-              <a key={label} href={href}
+              <Link key={label} href={href}
                 className="flex items-center gap-2 rounded-lg border border-border bg-card/40 hover:bg-card/70 px-3 py-2.5 transition-colors group">
                 <Icon className={cn("w-4 h-4 shrink-0", color)} />
                 <span className="text-sm group-hover:text-foreground text-muted-foreground transition-colors truncate">{label}</span>
-              </a>
+              </Link>
             ))}
           </div>
         </div>
