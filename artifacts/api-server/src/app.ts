@@ -439,6 +439,8 @@ const GP_RTOS_DISPATCH_RE = /^\/(api|api-server\/api)\/gp-rtos\/dispatch(\/|$)?(
 // Telemetry, vcg-gate, spiderclaw POST are gated by KOJIE_API_KEY in the handler.
 const ARTB_PUBLIC_RE = /^\/(api|api-server\/api)\/artrails\/(status|intelligence|receipts|pq-status)(\/|$)?(\?.*)?$/;
 const ARTB_WRITE_RE  = /^\/(api|api-server\/api)\/artrails\/(telemetry|vcg-gate|spiderclaw)(\/|$)?(\?.*)?$/;
+// InstallerPi — route handler enforces BFS contact gate; both Clerk passes skip.
+const INSTALLER_PI_RE = /^(\/(api|api-server\/api))?\/installer-pi(\/|$)/;
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "POST" && FIELD_WRITE_PATHS.has(req.path)) {
@@ -497,6 +499,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "POST" && ARTB_WRITE_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
+  // InstallerPi Enclave — all sub-paths bypass Clerk; route handler enforces gate.
+  if (INSTALLER_PI_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
   // Fall through to Clerk for everything else (including unauthenticated field calls)
   return (clerkMiddleware((req) => ({
     publishableKey: publishableKeyFromHost(
@@ -540,6 +546,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return next();
   }
   if (req.method === "POST" && ARTB_WRITE_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  // InstallerPi Enclave — skip second Clerk decoration pass; route handler gates itself.
+  if (INSTALLER_PI_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   return (clerkMiddleware((req) => ({

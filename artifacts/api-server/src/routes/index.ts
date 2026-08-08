@@ -800,6 +800,12 @@ router.use(codesearcherBridgeRouter);
 // all unmatched routes and returns not_found if mounted first).
 router.use(fpeRouter);
 
+// ── InstallerPi Enclave ───────────────────────────────────────────────────────
+// MUST be before protectedRouter — the route handler enforces its own BFS
+// contact-gate (contactToken or x-admin-key); no Clerk session required.
+import { installerPiRouter } from "./installer-pi.js";
+router.use("/installer-pi", installerPiRouter);
+
 // ── Protected routes must be mounted BEFORE ClaraNotes — ClaraNotes has a
 // broad router.use() auth guard that intercepts all requests if mounted first,
 // producing "Unauthorized — sign in to access ClaraNotes" on unrelated routes.

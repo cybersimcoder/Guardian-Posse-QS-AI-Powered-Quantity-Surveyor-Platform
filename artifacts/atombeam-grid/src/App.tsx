@@ -303,6 +303,7 @@ const PiUpgrades                         = lazy(() => import("@/pages/PiUpgrades
 const HomeNetworkSovereignty             = lazy(() => import("@/pages/HomeNetworkSovereignty"));
 const PiFleetDashboard                   = lazy(() => import("@/pages/PiFleetDashboard"));
 const DoeDemoPage                        = lazy(() => import("@/pages/DoeDemoPage"));
+const InstallerPiPage                    = lazy(() => import("@/pages/InstallerPiPage"));
 const ZeroClawCompliance                 = lazy(() => import("@/pages/ZeroClawCompliance"));
 const AiGovernorHub                      = lazy(() => import("@/pages/AiGovernorHub"));
 const ChainEvidenceExplorer              = lazy(() => import("@/pages/ChainEvidenceExplorer"));
@@ -632,6 +633,7 @@ function Router() {
             <Route path="/home-network" component={HomeNetworkSovereignty} />
             <Route path="/pi-fleet" component={PiFleetDashboard} />
             <Route path="/doe-demo" component={DoeDemoPage} />
+            <Route path="/installer-pi" component={InstallerPiPage} />
             <Route path="/spiderclaw-compliance" component={ZeroClawCompliance} />
             <Route path="/ai-governor" component={AiGovernorHub} />
             <Route path="/chain-evidence" component={ChainEvidenceExplorer} />
@@ -668,7 +670,7 @@ function PostHogIdentifier() {
 // Full-screen sign-in wall. Unauthenticated visitors cannot browse IP-rich
 // pages. Every authenticated access is logged to the audit trail.
 // Routes that are publicly accessible without sign-in (convention demos, etc.)
-const PUBLIC_PATHS = ["/doe-demo"];
+const PUBLIC_PATHS = ["/doe-demo", "/installer-pi"];
 function isPublicPath() {
   const path = window.location.pathname.replace(/^\/guardianposse-grid/, "");
   return PUBLIC_PATHS.some(p => path === p || path.startsWith(p + "/"));
