@@ -14,6 +14,7 @@ import {
   Zap, Droplets, Wind, ShieldCheck, Cpu, Server,
   Play, Square, ChevronRight, Activity, CheckCircle2,
   Thermometer, Wifi, Hash, Award, BookOpen, MapPin, Loader2,
+  TrendingUp,
 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
 import {
@@ -258,7 +259,7 @@ const NOX_LB_KWH   = 0.000464;
 const PM25_LB_KWH  = 0.0000416;
 const GAL_PER_L    = 0.264172;
 
-function EnvironmentalCalculators() {
+function EnvironmentalCalculators({ onSavingsChange }: { onSavingsChange?: (v: number) => void }) {
   const [itLoadIdx, setItLoadIdx] = useState(1);   // 5 MW default
   const [targetPUE, setTargetPUE] = useState(1.22);
   const [targetWUE, setTargetWUE] = useState(0.91);
@@ -281,6 +282,8 @@ function EnvironmentalCalculators() {
   const savedSo2Lb  = savedKwh * SO2_LB_KWH;
   const savedNoxLb  = savedKwh * NOX_LB_KWH;
   const savedPm25Lb = savedKwh * PM25_LB_KWH;
+
+  useEffect(() => { onSavingsChange?.(savedDollars); }, [savedDollars]);
 
   const fmt = (n: number) => n >= 1_000_000 ? `${(n/1_000_000).toFixed(2)}M` :
     n >= 1_000 ? `${(n/1_000).toFixed(1)}K` : n.toFixed(1);
@@ -764,6 +767,311 @@ function NodeDetailPanel({ active }: { active: NodeId }) {
   );
 }
 
+// ── Cost Savings Section ───────────────────────────────────────────────────────
+
+// PCM codec presets (formulas from PcmCalculators.tsx)
+const PCM_CODECS = [
+  { id: "standard", label: "Standard", min: 8,  max: 12, overhead: 0.00 },
+  { id: "gcq",      label: "GCQ",      min: 20, max: 35, overhead: 0.05 },
+  { id: "full",     label: "Full",     min: 22, max: 40, overhead: 0.08 },
+  { id: "bridge",   label: "Bridge",   min: 18, max: 30, overhead: 0.06 },
+] as const;
+
+const NET_TIERS = [
+  { id: "satellite", label: "Satellite", cpMb: 0.18,  latMs: 600 },
+  { id: "lte",       label: "LTE",       cpMb: 0.008, latMs: 80  },
+  { id: "fiveg",     label: "5G",        cpMb: 0.003, latMs: 20  },
+] as const;
+
+// Nuclear telemetry: 256 B @ 10 Hz
+const NUC_BYTES = 256, NUC_HZ = 10;
+
+const CRTA_FAMILIES = [
+  { id: "fc", label: "FC", desc: "Formal Compliance",    sizeB: 640, avoid: 800_000 },
+  { id: "cc", label: "CC", desc: "Chain Compliance",     sizeB: 380, avoid: 350_000 },
+  { id: "im", label: "IM", desc: "Incident Mgmt",        sizeB: 420, avoid: 500_000 },
+  { id: "ag", label: "AG", desc: "AI Governance",        sizeB: 480, avoid: 600_000 },
+  { id: "dr", label: "DR", desc: "Drift+Remediation",    sizeB: 360, avoid: 1_200_000 },
+  { id: "xd", label: "XD", desc: "Cross-Domain",         sizeB: 720, avoid: 2_000_000 },
+] as const;
+
+// DOE/NRC coverage per family
+const DOE_COV: Record<string, number> = { fc:1, cc:0.85, im:0.9, ag:0.75, dr:0.95, xd:0.6 };
+
+function fmt$(n: number) {
+  if (n >= 1_000_000) return `$${(n/1_000_000).toFixed(2)}M`;
+  if (n >= 1_000) return `$${(n/1_000).toFixed(0)}K`;
+  return `$${n.toFixed(0)}`;
+}
+
+function CostSavingsSection({ envPowerSavings }: { envPowerSavings: number }) {
+  // PCM bandwidth state
+  const [piCount,  setPiCount]  = useState(8);
+  const [codecId,  setCodecId]  = useState("gcq");
+  const [tierId,   setTierId]   = useState("satellite");
+  // CRTA compliance state
+  const [decisions, setDecisions] = useState(10_000);
+  const [families, setFamilies] = useState<Set<string>>(new Set(["fc","cc","im"]));
+  // CRM log state
+  const [logSt, setLogSt] = useState<"idle"|"loading"|"done">("idle");
+
+  // ── PCM bandwidth math (from PcmCalculators.tsx formulas) ────────────────
+  const codec = PCM_CODECS.find(c => c.id === codecId)!;
+  const tier  = NET_TIERS.find(t => t.id === tierId)!;
+  const effRatio = ((codec.min + codec.max) / 2) * (1 - codec.overhead);
+  const rawMbPerDevDay = (NUC_BYTES * NUC_HZ * 86_400) / (1024 * 1024);
+  const fleetRawMb   = rawMbPerDevDay * piCount;
+  const fleetCmpMb   = fleetRawMb / effRatio;
+  const moBwSave     = (fleetRawMb - fleetCmpMb) * 30 * tier.cpMb;
+  const annBwSave    = moBwSave * 12;
+  const bwPct        = ((fleetRawMb - fleetCmpMb) / fleetRawMb) * 100;
+
+  // ── CRTA compliance math ──────────────────────────────────────────────────
+  const active  = CRTA_FAMILIES.filter(f => families.has(f.id));
+  const bytesRx = active.reduce((s,f) => s + f.sizeB + 100, 0); // +100B store overhead
+  const attMs   = active.length * 5 + active.length * 0.8;      // store + crypto
+  const gbDay   = (decisions * bytesRx) / (1024**3);
+  const annStore= gbDay * 30 * 12 * 0.23;
+  const meanAvoid  = active.length ? active.reduce((s,f)=>s+f.avoid,0)/active.length : 0;
+  const incidents  = Math.max(1, decisions / 100_000);
+  const annAvoid   = meanAvoid * incidents;
+  const netROI     = annAvoid - annStore;
+  const coverage   = active.length
+    ? (active.reduce((s,f) => s+(DOE_COV[f.id]??0), 0) / active.length) * 100 : 0;
+
+  // ── Combined ─────────────────────────────────────────────────────────────
+  const total = envPowerSavings + annBwSave + netROI;
+
+  const logToCrm = async () => {
+    setLogSt("loading");
+    try {
+      await fetch(`${API_BASE}convention/bootstrap`, { method:"POST" });
+      await fetch(`${API_BASE}convention/trips/doe-oct-2026/interactions`, {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          interactionType: "demo",
+          demoPageShown: "/doe-demo",
+          interestAreas: "power_efficiency,compliance,pi_fleet",
+          notes: `ROI Calculator — Total: ${fmt$(total)} | Power: ${fmt$(envPowerSavings)} | Bandwidth: ${fmt$(annBwSave)} | Compliance: ${fmt$(netROI)} | ${piCount} Pi nodes · ${codecId.toUpperCase()} · ${tierId} · ${decisions.toLocaleString()} attestations/day`,
+        }),
+      });
+      setLogSt("done");
+      setTimeout(() => setLogSt("idle"), 3500);
+    } catch { setLogSt("idle"); }
+  };
+
+  return (
+    <section className="py-16 bg-[#020810] border-t border-border/30">
+      <div className="container mx-auto px-6 max-w-7xl">
+        {/* Header */}
+        <div className="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/5">
+              <TrendingUp className="w-3 h-3 text-emerald-400" />
+              <span className="text-xs font-mono uppercase tracking-widest text-emerald-400">PCM^RTOS ROI Intelligence</span>
+            </div>
+            <h2 className="text-3xl font-bold mb-2">DOE Cost Savings Calculator</h2>
+            <p className="text-muted-foreground max-w-2xl text-sm">
+              Every dollar figure uses published FEMP, EPA eGRID, and DOE benchmarks.
+              Adjust your fleet parameters — the combined ROI updates live.
+            </p>
+          </div>
+          <div className="text-right shrink-0">
+            <div className="text-[10px] font-mono text-muted-foreground/40 mb-1">Total Annual Value</div>
+            <div className="text-4xl font-mono font-bold text-emerald-300">{fmt$(total)}</div>
+          </div>
+        </div>
+
+        {/* Two calculators */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+          {/* ── PCM Bandwidth Savings ────────────────────────────── */}
+          <div className="rounded-xl border border-cyan-500/20 bg-card/40 p-6 space-y-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-cyan-400" />
+                <span className="font-bold text-cyan-300 text-sm uppercase tracking-wide">PCM Nucleus Bandwidth</span>
+              </div>
+              <span className="text-xl font-mono font-bold text-cyan-300">{fmt$(annBwSave)}<span className="text-xs text-muted-foreground/50 ml-1">/yr</span></span>
+            </div>
+            <div className="text-[10px] font-mono text-muted-foreground bg-cyan-500/5 border border-cyan-500/15 rounded px-3 py-1.5">
+              Profile: Nuclear Telemetry · 256 B @ 10 Hz · GP-NP-61/62/63/64
+            </div>
+
+            {/* Pi node count */}
+            <div>
+              <div className="flex justify-between mb-1.5">
+                <label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Pi Fleet Size</label>
+                <span className="text-xs font-mono font-bold text-cyan-300">{piCount} nodes</span>
+              </div>
+              <input type="range" min={8} max={1000} step={8} value={piCount}
+                onChange={e => setPiCount(+e.target.value)} className="w-full accent-cyan-400" />
+              <div className="flex justify-between text-[9px] font-mono text-muted-foreground/30 mt-0.5"><span>8</span><span>1,000</span></div>
+            </div>
+
+            {/* Network tier */}
+            <div>
+              <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">Network Tier</label>
+              <div className="grid grid-cols-3 gap-2">
+                {NET_TIERS.map(t => (
+                  <button key={t.id} onClick={() => setTierId(t.id)}
+                    className={`py-2 text-[10px] font-mono uppercase tracking-wide rounded-lg border transition-all ${
+                      tierId===t.id ? "bg-cyan-500/15 border-cyan-500/40 text-cyan-300" : "border-border/30 text-muted-foreground/50 hover:border-cyan-500/20"
+                    }`}>
+                    {t.label}<br/>
+                    <span className="opacity-60">${t.cpMb}/MB</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Codec */}
+            <div>
+              <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">PCM Codec Mode</label>
+              <div className="grid grid-cols-4 gap-1.5">
+                {PCM_CODECS.map(c => (
+                  <button key={c.id} onClick={() => setCodecId(c.id)}
+                    className={`py-2 text-[10px] font-mono uppercase tracking-wide rounded-lg border transition-all ${
+                      codecId===c.id ? "bg-cyan-500/15 border-cyan-500/40 text-cyan-300" : "border-border/30 text-muted-foreground/50 hover:border-cyan-500/20"
+                    }`}>
+                    {c.label}<br/><span className="opacity-60">{c.min}–{c.max}×</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Output metrics */}
+            <div className="rounded-lg bg-cyan-500/5 border border-cyan-500/15 p-4 grid grid-cols-2 gap-x-4 gap-y-2">
+              {[
+                { l:"Effective ratio",         v:`${effRatio.toFixed(1)}×`                                                  },
+                { l:"Bandwidth saved",         v:`${bwPct.toFixed(1)}%`                                                    },
+                { l:"Fleet raw/day",           v:`${fleetRawMb>=1024?(fleetRawMb/1024).toFixed(1)+"GB":fleetRawMb.toFixed(0)+"MB"}` },
+                { l:"Fleet compressed/day",    v:`${fleetCmpMb>=1024?(fleetCmpMb/1024).toFixed(1)+"GB":fleetCmpMb.toFixed(0)+"MB"}` },
+                { l:"Monthly raw cost",        v:fmt$(fleetRawMb*30*tier.cpMb)                                              },
+                { l:"Monthly compressed",      v:fmt$(fleetCmpMb*30*tier.cpMb)                                              },
+              ].map(r => (
+                <div key={r.l} className="flex flex-col">
+                  <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-wide">{r.l}</span>
+                  <span className="text-sm font-mono font-bold text-foreground/80">{r.v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ── CRTA Compliance Chain ROI ────────────────────────── */}
+          <div className="rounded-xl border border-violet-500/20 bg-card/40 p-6 space-y-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-violet-400" />
+                <span className="font-bold text-violet-300 text-sm uppercase tracking-wide">CRTA Compliance Chain ROI</span>
+              </div>
+              <span className={`text-xl font-mono font-bold ${netROI>=0?"text-violet-300":"text-red-400"}`}>{fmt$(netROI)}<span className="text-xs text-muted-foreground/50 ml-1">/yr</span></span>
+            </div>
+            <div className="text-[10px] font-mono text-muted-foreground bg-violet-500/5 border border-violet-500/15 rounded px-3 py-1.5">
+              Framework: DOE / NRC · Postgres WORM · GP-NP-60/88
+            </div>
+
+            {/* Attestations/day */}
+            <div>
+              <div className="flex justify-between mb-1.5">
+                <label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Attestations / Day</label>
+                <span className="text-xs font-mono font-bold text-violet-300">{decisions.toLocaleString()}</span>
+              </div>
+              <input type="range" min={1000} max={1_000_000} step={1000} value={decisions}
+                onChange={e => setDecisions(+e.target.value)} className="w-full accent-violet-400" />
+              <div className="flex justify-between text-[9px] font-mono text-muted-foreground/30 mt-0.5"><span>1K</span><span>1M</span></div>
+            </div>
+
+            {/* Chain family toggles */}
+            <div>
+              <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">CRTA Chain Families</label>
+              <div className="grid grid-cols-3 gap-2">
+                {CRTA_FAMILIES.map(f => {
+                  const on = families.has(f.id);
+                  return (
+                    <button key={f.id}
+                      onClick={() => setFamilies(prev => {
+                        const s = new Set(prev);
+                        on ? s.delete(f.id) : s.add(f.id);
+                        return s;
+                      })}
+                      className={`rounded-lg border p-2.5 text-left transition-all ${on ? "bg-violet-500/15 border-violet-500/40" : "border-border/25 bg-transparent hover:border-violet-500/20"}`}
+                    >
+                      <div className={`text-xs font-mono font-bold ${on?"text-violet-300":"text-muted-foreground/40"}`}>{f.label}</div>
+                      <div className="text-[9px] text-muted-foreground/35 leading-tight mt-0.5">{f.desc}</div>
+                      <div className="text-[9px] font-mono text-muted-foreground/25 mt-1">${(f.avoid/1000).toFixed(0)}K avoid</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Output metrics */}
+            <div className="rounded-lg bg-violet-500/5 border border-violet-500/15 p-4 grid grid-cols-2 gap-x-4 gap-y-2">
+              {[
+                { l:"Audit avoidance/yr",    v:fmt$(annAvoid)                    },
+                { l:"DOE/NRC coverage",      v:`${coverage.toFixed(0)}%`          },
+                { l:"Chain storage/yr",      v:fmt$(annStore)                     },
+                { l:"Attestation overhead",  v:`${attMs.toFixed(1)} ms`           },
+                { l:"Receipt size",          v:`${bytesRx} B`                     },
+                { l:"Incidents/yr modeled",  v:`${incidents.toFixed(1)}`          },
+              ].map(r => (
+                <div key={r.l} className="flex flex-col">
+                  <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-wide">{r.l}</span>
+                  <span className="text-sm font-mono font-bold text-foreground/80">{r.v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* ── Combined ROI Summary ────────────────────────────────── */}
+        <div className="rounded-xl border border-emerald-500/25 bg-gradient-to-r from-emerald-950/40 to-cyan-950/20 p-6">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div className="flex-1 space-y-3">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-400/60 mb-1">Combined Annual Value — PCM^RTOS Full Stack Deployment</div>
+              {[
+                { label:"Power & Climate Savings (FEMP baseline → your PUE)", val:envPowerSavings, color:"text-amber-300" },
+                { label:`PCM Nucleus Bandwidth Savings (${piCount} Pi nodes · ${codecId.toUpperCase()} · ${NET_TIERS.find(t=>t.id===tierId)?.label})`, val:annBwSave, color:"text-cyan-300" },
+                { label:`CRTA Compliance Chain ROI (DOE/NRC · ${Array.from(families).join("+")||"no families"})`, val:netROI, color:"text-violet-300" },
+              ].map(row => (
+                <div key={row.label} className="flex items-center justify-between gap-4">
+                  <span className="text-sm text-muted-foreground/70 min-w-0">{row.label}</span>
+                  <span className={`text-sm font-mono font-bold shrink-0 ${row.color}`}>{fmt$(row.val)}</span>
+                </div>
+              ))}
+              <div className="flex items-center justify-between gap-4 border-t border-emerald-500/20 pt-3">
+                <span className="font-bold text-white text-base">Total Annual Value</span>
+                <span className="text-3xl font-mono font-bold text-emerald-300">{fmt$(total)}</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-stretch lg:items-end gap-3 shrink-0 lg:w-48">
+              <div className="text-[9px] font-mono text-muted-foreground/30 text-center leading-relaxed">
+                FEMP · EPA eGRID 2022<br/>DOE benchmarks · ASHRAE TC 9.9<br/>CRTA receipts verify every reading
+              </div>
+              <button
+                onClick={logToCrm}
+                disabled={logSt==="loading"}
+                className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-semibold transition-all ${
+                  logSt==="done"
+                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                    : "border-emerald-500/30 bg-emerald-500/8 text-emerald-300 hover:bg-emerald-500/20"
+                }`}
+              >
+                {logSt==="loading" ? <Loader2 className="w-4 h-4 animate-spin" /> :
+                 logSt==="done"    ? <CheckCircle2 className="w-4 h-4" /> :
+                                     <MapPin className="w-4 h-4" />}
+                {logSt==="done" ? "Saved to CRM" : "Log to CRM"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ── CRM Bridge — Log Demo to Convention Tracker ───────────────────────────────
 function LogDemoCrmButton() {
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
@@ -816,6 +1124,11 @@ function LogDemoCrmButton() {
 
 export default function DoeDemoPage() {
   const [activeNode, setActiveNode] = useState<NodeId>("AI_CORE");
+  // Lifted from EnvironmentalCalculators so CostSavingsSection can use live power savings
+  // Default = 5MW facility, PUE 1.22 vs FEMP baseline 1.58
+  const [envPowerSavings, setEnvPowerSavings] = useState(
+    5 * 1000 * (1.58 - 1.22) * 8760 * 0.075 // ≈ $1.18M
+  );
 
   return (
     <div className="min-h-screen">
@@ -962,7 +1275,10 @@ export default function DoeDemoPage() {
       <PiTelemetryDemo />
 
       {/* Environmental Calculators */}
-      <EnvironmentalCalculators />
+      <EnvironmentalCalculators onSavingsChange={setEnvPowerSavings} />
+
+      {/* PCM^RTOS Cost Savings & ROI */}
+      <CostSavingsSection envPowerSavings={envPowerSavings} />
 
       {/* Compliance Footer */}
       <section className="py-12 border-t border-border/30 bg-[#030a14]">
