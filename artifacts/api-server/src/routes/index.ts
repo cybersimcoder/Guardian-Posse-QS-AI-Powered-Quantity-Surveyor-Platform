@@ -829,6 +829,11 @@ router.use(vgsRouter);
 // across the full OSI stack with IDMZ for home network cybersecurity governance.
 import hnsRouter from "./hns.js";
 router.use(hnsRouter);
+
+// ── FAM-PHN Personal Hub Networking Stack (GP-#2010–#2019) ───────────────────
+// Your own hardware on the Pi Chain. PHNI→WGAT→HNFW→MNAT→PQTL→HBWL→HSID→HNRL→HPSI→PHNX
+import phnRouter from "./phn.js";
+router.use("/phn", phnRouter);
 import spnRouter from "./spn.js";
 import airRouter from "./air.js";
 import cbsRouter from "./cbs.js";

@@ -9,12 +9,13 @@
  */
 
 import { useState }                    from "react";
+import { Link }                        from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence }     from "framer-motion";
 import {
   Server, Wifi, WifiOff, ShieldCheck, Activity, Lock,
   Plus, RefreshCw, AlertTriangle, ChevronDown, ChevronRight,
-  X, CheckCircle2, Circle, Home,
+  X, CheckCircle2, Circle, Home, Network,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 
@@ -70,6 +71,69 @@ async function registerNode(body: { nodeId: string; hostname?: string; tier: str
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   return r.json() as Promise<{ ok: boolean; receipt?: string; message?: string }>;
+}
+
+// ── PHN Posture Panel ─────────────────────────────────────────────────────────
+
+interface PhnPosture {
+  hubId: string; activeTunnels: number; firewallRuleHash: string;
+  pqSessionCount: number; hwIdentityMatch: boolean; dpiAlerts: number;
+  status: "green" | "amber" | "red"; phnxTag: string; receivedAt: string;
+}
+
+function PhnPosturePanel() {
+  const { data } = useQuery<{ ok: boolean; posture: PhnPosture | null }>({
+    queryKey: ["phn-posture"],
+    queryFn: async () => {
+      const r = await fetch(`${BASE}/api/phn/posture`);
+      if (!r.ok) return { ok: false, posture: null };
+      return r.json() as Promise<{ ok: boolean; posture: PhnPosture | null }>;
+    },
+    refetchInterval: 5 * 60 * 1000, // every 5 min (matches agent cadence)
+    retry: false,
+  });
+
+  const posture = data?.posture;
+  if (!posture) return null;
+
+  const statusColor = posture.status === "green"
+    ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/5"
+    : posture.status === "amber"
+      ? "text-amber-400 border-amber-500/30 bg-amber-500/5"
+      : "text-red-400 border-red-500/30 bg-red-500/5";
+
+  const age = posture.receivedAt
+    ? Math.round((Date.now() - new Date(posture.receivedAt).getTime()) / 60000)
+    : null;
+
+  return (
+    <div className={`rounded-xl border p-4 ${statusColor}`}>
+      <div className="flex items-center gap-2 mb-3">
+        <Network className="h-4 w-4" />
+        <span className="font-bold text-sm">Hub Network Posture (FAM-PHN)</span>
+        <span className={`ml-auto text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${statusColor}`}>
+          {posture.status}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        {[
+          { label: "Active Tunnels", value: posture.activeTunnels },
+          { label: "PQ Sessions",    value: posture.pqSessionCount },
+          { label: "DPI Alerts",     value: posture.dpiAlerts },
+          { label: "HW Identity",    value: posture.hwIdentityMatch ? "✓ Match" : "✗ Mismatch" },
+        ].map(({ label, value }) => (
+          <div key={label} className="rounded-lg bg-black/20 px-3 py-2">
+            <div className="text-muted-foreground/60 text-[10px]">{label}</div>
+            <div className="font-mono font-bold mt-0.5">{String(value)}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex items-center gap-3 text-[10px] text-muted-foreground/50">
+        <span className="font-mono">PHNX-CR · {posture.phnxTag}</span>
+        {age !== null && <span>· {age}m ago</span>}
+      </div>
+    </div>
+  );
 }
 
 // ── Copy button ───────────────────────────────────────────────────────────────
@@ -662,18 +726,22 @@ export default function PiFleetDashboard() {
           </div>
         </div>
 
+        {/* ── PHN Network Posture Panel ── */}
+        <PhnPosturePanel />
+
         {/* ── Nav links ── */}
         <div className="flex flex-wrap gap-3">
           {[
-            { label: "Home Network Setup",      href: "/home-network",           icon: Home },
-            { label: "ZeroClaw Compliance Hub", href: "/zeroclaw-compliance",    icon: ShieldCheck },
-            { label: "SovereignPi Hardware",    href: "/sovereignpi-series",     icon: Server },
+            { label: "Home Network Setup",         href: "/home-network",              icon: Home },
+            { label: "ZeroClaw Compliance Hub",    href: "/zeroclaw-compliance",       icon: ShieldCheck },
+            { label: "SovereignPi Hardware",       href: "/sovereignpi-series",        icon: Server },
+            { label: "Personal Hub Networking →",  href: "/personal-hub-networking",   icon: Network },
           ].map(({ label, href, icon: Icon }) => (
-            <a key={href} href={href}
+            <Link key={href} href={href}
               className="flex items-center gap-2 rounded-xl border border-border/30 px-4 py-2.5 text-sm text-muted-foreground hover:bg-muted/20 hover:text-foreground transition-all">
               <Icon className="h-4 w-4" />
               {label}
-            </a>
+            </Link>
           ))}
         </div>
 

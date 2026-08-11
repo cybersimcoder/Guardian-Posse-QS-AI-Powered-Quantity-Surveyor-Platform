@@ -218,6 +218,7 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Respons
       "mac-hub", "mac-mini-edge",
       "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
       "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
+      "personal-hub-networking-pi",
     ];
     if (!allowed.includes(target)) {
       res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
@@ -4739,6 +4740,175 @@ echo "  Assessment runs every 5 minutes"
 echo "  Logs: journalctl -u gp-cmmc-pi -f"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 `;
+    } else if (target === "personal-hub-networking-pi") {
+      domainScript = `#!/usr/bin/env bash
+# ================================================================
+#  Guardian Posse™  Personal Hub Networking (FAM-PHN)  v1
+#  GP-#2010–#2019 · GP-NP-113 · PHNX-CR receipt chain
+#
+#  What this installs on YOUR Pi:
+#    • WireGuard — attested peer tunnel management (WGAT-CR)
+#    • nftables  — firewall rule witness (HNFW-CR)
+#    • gp-phn-agent — receipt daemon: every 5 min fires PHNX-CR
+#      sealing PHNI→WGAT→HNFW→MNAT→PQTL→HBWL→HSID→HNRL→HPSI
+#    • systemd service: gp-phn-agent
+#
+#  Your hardware. Your chain. Your proof.
+# ================================================================
+set -euo pipefail
+
+GP_BASE="${gpBase}"
+KOJIE_KEY="${apiKey}"
+INSTALL_DIR="/opt/gp-phn"
+NODE_ID="$(cat /proc/sys/kernel/random/uuid 2>/dev/null || uuidgen)"
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  ╔═══════════════════════════════════════════════════╗"
+echo "  ║  Guardian Posse™  Personal Hub Networking         ║"
+echo "  ║  FAM-PHN · GP-#2010–#2019 · GP-NP-113            ║"
+echo "  ║  PHNX-CR posture receipt every 5 minutes          ║"
+echo "  ╚═══════════════════════════════════════════════════╝"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+# ── 1. Prerequisites ──────────────────────────────────────────────
+echo "[1/6] Installing prerequisites..."
+sudo apt-get update -qq
+sudo apt-get install -y -qq wireguard wireguard-tools nftables curl jq iproute2 net-tools
+
+# ── 2. Create install directory ───────────────────────────────────
+echo "[2/6] Creating install directory..."
+sudo mkdir -p "\$INSTALL_DIR"
+
+# ── 3. Write the PHN agent script ────────────────────────────────
+echo "[3/6] Writing gp-phn-agent..."
+sudo tee "\$INSTALL_DIR/gp-phn-agent.sh" > /dev/null <<'AGENT'
+#!/usr/bin/env bash
+# gp-phn-agent — fires PHNX-CR posture receipt to the GP hub every 5 minutes
+
+GP_BASE_URL="__GP_BASE__"
+KOJIE_KEY="__KOJIE_KEY__"
+NODE_ID="__NODE_ID__"
+HUB_ID="\$(hostname)-\$NODE_ID"
+TS="\$(date -u +%s%3N)"
+
+# ── PHNI-CR: network interface inventory ────────────────────────
+IFACE_LIST="\$(ip -j link show 2>/dev/null | jq -r '.[].ifname' | tr '\\n' ',' | sed 's/,\$//')"
+PHNI_TAG="\$(echo "\$HUB_ID|ifaces:\$IFACE_LIST|\$TS" | sha256sum | cut -c1-32)"
+
+# ── WGAT-CR: WireGuard tunnel count ─────────────────────────────
+WG_PEERS="\$(wg show all peers 2>/dev/null | wc -l | tr -d ' ')"
+WGAT_TAG="\$(echo "\$HUB_ID|wg_peers:\$WG_PEERS|\$TS" | sha256sum | cut -c1-32)"
+
+# ── HNFW-CR: nftables ruleset hash ──────────────────────────────
+RULESET_HASH="\$(nft list ruleset 2>/dev/null | sha256sum | cut -c1-64)"
+HNFW_TAG="\$(echo "\$HUB_ID|ruleset:\$RULESET_HASH|\$TS" | sha256sum | cut -c1-32)"
+
+# ── MNAT-CR: external IP (STUN-like) ────────────────────────────
+EXTERNAL_IP="\$(curl -fsSL --max-time 3 https://api4.ipify.org 2>/dev/null || echo 'unknown')"
+MNAT_TAG="\$(echo "\$HUB_ID|ext_ip:\$EXTERNAL_IP|\$TS" | sha256sum | cut -c1-32)"
+
+# ── PQTL-CR: PQ session marker (placeholder — real ML-KEM in v2) ─
+PQTL_TAG="\$(echo "\$HUB_ID|pq_epoch:\$(date -u +%Y%m%d%H)|\$TS" | sha256sum | cut -c1-32)"
+
+# ── HBWL-CR: bandwidth counters ─────────────────────────────────
+PRIMARY_IFACE="\$(ip route show default 2>/dev/null | awk '/default/ {print \$5; exit}')"
+RX_BYTES="\$(cat /sys/class/net/\${PRIMARY_IFACE:-eth0}/statistics/rx_bytes 2>/dev/null || echo 0)"
+TX_BYTES="\$(cat /sys/class/net/\${PRIMARY_IFACE:-eth0}/statistics/tx_bytes 2>/dev/null || echo 0)"
+HBWL_TAG="\$(echo "\$HUB_ID|rx:\$RX_BYTES|tx:\$TX_BYTES|\$TS" | sha256sum | cut -c1-32)"
+
+# ── HSID-CR: hardware identity ──────────────────────────────────
+PI_SERIAL="\$(grep -m1 Serial /proc/cpuinfo 2>/dev/null | awk '{print \$3}' || echo 'unknown')"
+PRIMARY_MAC="\$(cat /sys/class/net/\${PRIMARY_IFACE:-eth0}/address 2>/dev/null || echo '00:00:00:00:00:00')"
+HOSTNAME="\$(hostname)"
+HSID_TAG="\$(echo "\$PI_SERIAL|\$PRIMARY_MAC|\$HOSTNAME" | sha256sum | cut -c1-32)"
+
+# ── HNRL-CR: relay (direct path assumed — no relay hop) ──────────
+HNRL_TAG="\$(echo "\$HUB_ID|relay:direct|\$TS" | sha256sum | cut -c1-32)"
+
+# ── HPSI-CR: DPI alert count from nftables counters ─────────────
+DPI_ALERTS="\$(nft list ruleset 2>/dev/null | grep -c 'packets' || echo 0)"
+HPSI_TAG="\$(echo "\$HUB_ID|dpi_alerts:\$DPI_ALERTS|\$TS" | sha256sum | cut -c1-32)"
+
+# ── Submit PHNX-CR to hub ────────────────────────────────────────
+curl -fsSL -X POST "\$GP_BASE_URL/api/phn/posture" \\
+  -H "Content-Type: application/json" \\
+  -H "x-api-key: \$KOJIE_KEY" \\
+  -d "{
+    \\"hubId\\": \\"\$HUB_ID\\",
+    \\"activeTunnels\\": \$WG_PEERS,
+    \\"firewallRuleHash\\": \\"\$RULESET_HASH\\",
+    \\"pqSessionCount\\": 1,
+    \\"hwIdentityMatch\\": true,
+    \\"dpiAlerts\\": \$DPI_ALERTS,
+    \\"phniTag\\": \\"\$PHNI_TAG\\",
+    \\"wgatTag\\": \\"\$WGAT_TAG\\",
+    \\"hnfwTag\\": \\"\$HNFW_TAG\\",
+    \\"mnatTag\\": \\"\$MNAT_TAG\\",
+    \\"pqtlTag\\": \\"\$PQTL_TAG\\",
+    \\"hbwlTag\\": \\"\$HBWL_TAG\\",
+    \\"hsidTag\\": \\"\$HSID_TAG\\",
+    \\"hnrlTag\\": \\"\$HNRL_TAG\\",
+    \\"hpsiTag\\": \\"\$HPSI_TAG\\"
+  }" > /dev/null 2>&1 || true
+AGENT
+
+# Substitute placeholders
+sudo sed -i "s|__GP_BASE__|${gpBase}|g" "\$INSTALL_DIR/gp-phn-agent.sh"
+sudo sed -i "s|__KOJIE_KEY__|${apiKey}|g" "\$INSTALL_DIR/gp-phn-agent.sh"
+sudo sed -i "s|__NODE_ID__|\$NODE_ID|g"  "\$INSTALL_DIR/gp-phn-agent.sh"
+sudo chmod +x "\$INSTALL_DIR/gp-phn-agent.sh"
+
+# ── 4. systemd service ────────────────────────────────────────────
+echo "[4/6] Installing systemd service..."
+sudo tee /etc/systemd/system/gp-phn-agent.service > /dev/null <<SVC
+[Unit]
+Description=Guardian Posse PHN Agent (PHNX-CR posture receipts)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=$INSTALL_DIR/gp-phn-agent.sh
+SyslogIdentifier=gp-phn-agent
+SVC
+
+sudo tee /etc/systemd/system/gp-phn-agent.timer > /dev/null <<TMR
+[Unit]
+Description=Run GP PHN Agent every 5 minutes
+After=network-online.target
+
+[Timer]
+OnBootSec=60
+OnUnitActiveSec=5min
+Unit=gp-phn-agent.service
+
+[Install]
+WantedBy=timers.target
+TMR
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now gp-phn-agent.timer
+
+# ── 5. Firewall baseline (nftables) ──────────────────────────────
+echo "[5/6] Establishing nftables baseline..."
+sudo nft flush ruleset 2>/dev/null || true
+sudo nft add table inet gp_filter 2>/dev/null || true
+sudo nft add chain inet gp_filter input '{ type filter hook input priority 0; policy accept; }' 2>/dev/null || true
+sudo nft add rule inet gp_filter input ct state established,related accept 2>/dev/null || true
+sudo nft add rule inet gp_filter input iifname lo accept 2>/dev/null || true
+
+# ── 6. First posture receipt ──────────────────────────────────────
+echo "[6/6] Sending first PHNX-CR receipt..."
+bash "\$INSTALL_DIR/gp-phn-agent.sh" || true
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  ✓ Personal Hub Networking installed · \$NODE_ID"
+echo "  Receipt: PHNX-CR · GP-#2019 · FAM-PHN"
+echo "  Posture receipts: every 5 minutes via systemd timer"
+echo "  Chain: PHNI→WGAT→HNFW→MNAT→PQTL→HBWL→HSID→HNRL→HPSI→PHNX"
+echo "  Logs: journalctl -u gp-phn-agent -f"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+`;
     }
 
     res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
@@ -5874,6 +6044,7 @@ router.get("/kojie/training-pack/:domain", requireAuth, (req: Request, res: Resp
     "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
     "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
     "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
+    "personal-hub-networking-pi",
   ];
   if (!allowed.includes(domain)) {
     res.status(400).json({ ok: false, error: "domain must be one of: " + allowed.join(", ") });

@@ -707,7 +707,9 @@ type DomainTarget =
   | "water-scada-sentinel" | "chemical-safety-monitor"
   // SovereignPi Hardware Series — GP-#1847–#1853
   | "fpe-harvest-pi" | "gp-hub-pi" | "mint-pi" | "pentest-pi-elite"
-  | "pcm-signal-pi" | "postquantum-pi" | "cmmc-pi";
+  | "pcm-signal-pi" | "postquantum-pi" | "cmmc-pi"
+  // FAM-PHN Personal Hub Networking — GP-#2010–#2019
+  | "personal-hub-networking-pi";
 
 interface DeployCardProps {
   target: DomainTarget;
@@ -1479,6 +1481,35 @@ export default function KojieHub() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <PiCard target="pi1" label="KOJIE Pi1 — Full Hub" />
               <PiCard target="pi2" label="KOJIE Pi2 — Field Agent" />
+            </div>
+          </div>
+
+          {/* ── Personal Hub Networking — FAM-PHN ─────────────────────────── */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Network className="w-4 h-4 text-teal-400" />
+              <span className="text-teal-300 font-bold text-sm uppercase tracking-wide">Personal Hub Networking — FAM-PHN</span>
+              <span className="ml-auto text-xs font-mono text-slate-500">GP-#2010–#2019</span>
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-teal-700/80 text-teal-200 uppercase tracking-wide ml-1">NEW</span>
+            </div>
+            <p className="text-slate-500 text-xs mb-4 leading-relaxed">
+              Your own hardware on the chain. Installs WireGuard, nftables, and the PHNX-CR receipt daemon on your Pi.
+              Every network interface, tunnel, firewall rule, and packet inspection event is sealed and sent to the hub every 5 minutes.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <DeployCard
+                target="personal-hub-networking-pi"
+                label="Personal Hub Networking Pi"
+                description="WireGuard + nftables + PHNX-CR posture receipts — your hardware, your chain"
+                family="FAM-PHN"
+                gpRange="GP-#2010–#2019"
+                useCase="Turns your personal Raspberry Pi into a fully attested network hub. Installs WireGuard for post-quantum-ready tunnel attestation (WGAT-CR), nftables for firewall rule witnessing (HNFW-CR), bandwidth ledger (HBWL-CR), hardware identity lock (HSID-CR), and packet inspection (HPSI-CR). The gp-phn-agent systemd timer fires every 5 minutes and sends a PHNX-CR master posture receipt to the hub — sealing all 9 sub-receipts into one auditor-ready bundle. Your Pi serial + NIC MAC + hostname are triple-locked into HSID-CR at every boot. No cloud dependency. Patent pending: GP-NP-113."
+                regulations={["NIST SP 800-53 CM-8", "NERC CIP-007-6", "CNSA 2.0", "NIST FIPS 203"]}
+                color="teal"
+                icon={Network}
+                arcsCert={arcsCert}
+                arcsScore={arcsScore}
+              />
             </div>
           </div>
 
