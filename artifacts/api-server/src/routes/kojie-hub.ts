@@ -4480,19 +4480,22 @@ mkdir -p "\$WEB_ROOT"
 [ -d "\$INSTALL_DIR/web/guardian-qs" ]   && cp -r "\$INSTALL_DIR/web/guardian-qs"   "\$WEB_ROOT/" && ok "Guardian QS copied"
 [ -d "\$INSTALL_DIR/web/atombeam-grid" ] && cp -r "\$INSTALL_DIR/web/atombeam-grid" "\$WEB_ROOT/" && ok "PCM^RTOS Grid copied"
 chown -R www-data:www-data "\$WEB_ROOT" 2>/dev/null || true
+chmod -R 755 "\$WEB_ROOT" 2>/dev/null || true
 PI1_IP="\$(hostname -I | awk '{print \$1}')"
 
+# NOTE: $WEB_ROOT (no backslash) expands here so nginx gets the literal path.
+# Nginx variables like \$uri / \$host still need the double-backslash escape.
 cat > /etc/nginx/sites-available/guardian-posse <<NGINXEOF
 server {
   listen 80 default_server;
   server_name _;
   location /guardian-qs/ {
-    alias \$WEB_ROOT/guardian-qs/;
+    alias $WEB_ROOT/guardian-qs/;
     try_files \\$uri \\$uri/ /guardian-qs/index.html;
   }
   location = / { return 301 /guardian-qs/; }
   location /atombeam-grid/ {
-    alias \$WEB_ROOT/atombeam-grid/;
+    alias $WEB_ROOT/atombeam-grid/;
     try_files \\$uri \\$uri/ /atombeam-grid/index.html;
   }
   location /api-server/ {
