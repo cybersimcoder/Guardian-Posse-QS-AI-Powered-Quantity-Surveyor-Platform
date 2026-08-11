@@ -1,6 +1,7 @@
 - [Session 2026-08-11 production readiness](session-2026-08-11-production-readiness.md) — Pi2 evidence API shape/auth, projects route drizzle mock pitfall, Vitest nested-describe mock state ordering, GovernanceFlowModal workflow addition.
 - [Guards session 2026-08-08](session-2026-08-08-guards.md) — 20 backlog tasks closed; Clerk mock pattern; @workspace/db mock pitfall; SVG logo threshold; zero-cv guard; OSCAL/slides drift scripts.
 - [Kojie Hub tab structure + training pack auth](kojie-hub-structure.md) — 3 tabs: Installation (default) · Pi Scripts · Fleet Deploy; training packs require Bearer auth; DeployCard uses TrainingPackButton not <a href>.
+- [FAM-PHN Personal Hub Networking Stack](fam-phn-personal-hub-networking.md) — GP-#2010–#2019; PHNI/WGAT/HNFW/MNAT/PQTL/HBWL/HSID/HNRL/HPSI/PHNX-CR; your hardware on the chain; GP-NP-113; TOTAL=1019; next GP-#2020.
 - [FAM-GPWB GP Writing Platform Bridge](fam-gpwb-gpwriting-bridge.md) — GP-#2005–#2009; GPWB-CR/CGOV-CR/GPWS-CR/CPRV-CR/GPWAI-CR; creative relay+3-agent content governance+CRTA provenance; GP-NP-112; TOTAL=1009; next GP-#2010.
 - [FAM-LIGF Legal Image Forensics](fam-ligf-legal-image-forensics.md) — GP-#2003–#2004; LIGF-CR/AIFG-CR; 3-agent AI forgery detection (GPT/Gemini/Claude); GovernanceWitness cross-examines; GP-NP-111; TOTAL=1004; next GP-#2005.
 - [FAM-AGMF Argument-Graph Mutation Firewall](fam-agmf-argument-graph-mutation-firewall.md) — GP-#1998–#2002; AGMF-CR/FS/MM/LB/VR; 5-mutation parallel engine; Fragility Score 0-100; GP-NP-110; TOTAL=1002; next GP-#2003.

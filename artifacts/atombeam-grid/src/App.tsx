@@ -121,6 +121,7 @@ const CmmcC3pao                          = lazy(() => import("@/pages/CmmcC3pao"
 const ItarProvenance                     = lazy(() => import("@/pages/ItarProvenance"));
 const PatentWall                         = lazy(() => import("@/pages/PatentWall"));
 const SovereignPiSeries                  = lazy(() => import("@/pages/SovereignPiSeries"));
+const PersonalHubNetworking              = lazy(() => import("@/pages/PersonalHubNetworking"));
 const LogAggregationSuite                = lazy(() => import("@/pages/LogAggregationSuite"));
 const SovereignDetectionResponse         = lazy(() => import("@/pages/SovereignDetectionResponse"));
 const ZeroTrustArchitecture              = lazy(() => import("@/pages/ZeroTrustArchitecture"));
@@ -602,6 +603,7 @@ function Router() {
             <Route path="/itar-provenance" component={ItarProvenance} />
             <Route path="/patent-wall" component={PatentWall} />
             <Route path="/sovereignpi-series" component={SovereignPiSeries} />
+            <Route path="/personal-hub-networking" component={PersonalHubNetworking} />
             <Route path="/log-aggregation-suite" component={LogAggregationSuite} />
             <Route path="/sovereign-detection-response" component={SovereignDetectionResponse} />
             <Route path="/zero-trust-architecture" component={ZeroTrustArchitecture} />

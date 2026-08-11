@@ -250,6 +250,11 @@ export default function SovereignPiSeries() {
             FAM-SDR Detection & Response <ChevronRight className="w-3.5 h-3.5" />
           </a>
         </Link>
+        <Link href="/personal-hub-networking">
+          <a className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            FAM-PHN Personal Hub Networking <ChevronRight className="w-3.5 h-3.5" />
+          </a>
+        </Link>
       </section>
     </div>
   );

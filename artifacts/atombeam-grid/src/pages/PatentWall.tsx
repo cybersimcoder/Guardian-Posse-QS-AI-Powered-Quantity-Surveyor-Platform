@@ -78,6 +78,7 @@ const KEY_FAMILIES = [
   { fam:'FAM-VGS',         title:'VeriGate Sovereign Bridge',      inventions:10,routes:['/verigate-sovereign-bridge'],        color:'text-green-400'  },
   { fam:'FAM-SPN',         title:'Sovereign Platform Network',     inventions:10,routes:['/sovereign-platform-network'],       color:'text-teal-400'   },
   { fam:'SovereignPi',     title:'SovereignPi Hardware Fleet',        inventions: 7,routes:['/sovereignpi-series'],               color:'text-orange-400' },
+  { fam:'FAM-PHN',         title:'Personal Hub Networking Stack',     inventions:10,routes:['/personal-hub-networking'],           color:'text-teal-400'   },
   { fam:'FAM-LAG',         title:'Log Aggregation Suite',             inventions:30,routes:['/log-aggregation-suite'],            color:'text-emerald-400'},
   { fam:'FAM-SDR',         title:'Sovereign Detection & Response',    inventions:10,routes:['/sovereign-detection-response'],     color:'text-red-400'    },
   { fam:'FAM-ZTA',         title:'Zero Trust Architecture',            inventions:10,routes:['/zero-trust-architecture'],          color:'text-violet-400' },

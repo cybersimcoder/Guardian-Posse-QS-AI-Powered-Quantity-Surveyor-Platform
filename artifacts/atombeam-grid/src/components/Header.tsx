@@ -230,6 +230,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Pi Fleet Dashboard',      href: '/pi-fleet',                  desc: 'All your SovereignPi nodes — live status, heartbeat, and governance receipt in one view' },
             { label: 'Home Network Setup',      href: '/home-network',              desc: 'Three steps — name your network, pick zones, deploy. One-click setup, no commands required.' },
             { label: 'SovereignPi Hardware',    href: '/sovereignpi-series',        desc: 'Seven purpose-built Pi types — Hub · Harvest · MINT · PenTest · PCM-Signal · PostQuantum · CMMC' },
+            { label: 'Personal Hub Networking', href: '/personal-hub-networking',   desc: '10 inventions — WireGuard attestation · PQ tunnels · firewall witness · packet sovereignty · hardware identity lock' },
           ],
         },
       ],
