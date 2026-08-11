@@ -195,30 +195,34 @@ router.get("/kojie/pi/script/signed-url", requireAuth, (req: Request, res: Respo
 // session for portal direct download.  Scripts embed live API keys — keep gated.
 router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Response) => {
   const { token } = req.query;
+  let target = String(req.query.target ?? "pi1").toLowerCase();
   if (token) {
-    const result = validateScriptToken(String(token), String(req.query.target ?? "pi1").toLowerCase());
+    // ── Token path: signed URL from /pi/script/signed-url — no Clerk session needed ──
+    const result = validateScriptToken(String(token), target);
     if (result !== true) {
       res.status(result.status).json({ ok: false, error: result.error });
       return;
     }
   } else {
-  const email = verifiedKojieEmail(req, res);
-  let target = String(req.query.target ?? "pi1").toLowerCase();
-  const allowed = [
-    "pi1", "pi2",  // generic GP-HUB Pi install (default target)
-    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor", "sfp-guardian",
-    "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
-    "medical-device", "medical-device-sentinel", "biosensor-gateway",
-    "drone-c2", "drone-c2-station", "linac-safety-monitor",
-    "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
-    "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
-    "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
-    "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
-  ];
-  if (!allowed.includes(target)) {
-    res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
-    return;
-  }
+    // ── Clerk-verified portal path ────────────────────────────────────────────
+    const email = verifiedKojieEmail(req, res);
+    if (!email) return;
+    const allowed = [
+      "pi1", "pi2",  // generic GP-HUB Pi install (default target)
+      "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor", "sfp-guardian",
+      "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
+      "medical-device", "medical-device-sentinel", "biosensor-gateway",
+      "drone-c2", "drone-c2-station", "linac-safety-monitor",
+      "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
+      "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
+      "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
+      "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
+    ];
+    if (!allowed.includes(target)) {
+      res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
+      return;
+    }
+  } // ── Both paths share script generation below ─────────────────────────────
 
   // Derive the public base from the request so scripts work in both dev and prod
   const proto = req.headers["x-forwarded-proto"] ?? "https";
@@ -4869,7 +4873,6 @@ echo ""
   res.setHeader("Content-Type", "text/plain; charset=utf-8");
   res.setHeader("Content-Disposition", 'attachment; filename="gp-pi2-field-agent-install.sh"');
   res.send(script);
-  } // end else (no token — Clerk-verified path)
 });
 
 // ── Mesh agent JS (reference, not served directly) ────────────────────────────
