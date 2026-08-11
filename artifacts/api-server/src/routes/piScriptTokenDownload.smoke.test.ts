@@ -91,10 +91,13 @@ describe("GET /api/kojie/pi/script — token-path download (SovereignPi targets)
       expect(res.status, `${target}: expected 200, got ${res.status}`).toBe(200);
 
       const ct = res.headers.get("content-type") ?? "";
-      expect(ct, `${target}: wrong Content-Type`).toMatch(/text\/plain/);
+      expect(ct, `${target}: wrong Content-Type`).toMatch(/text\/(plain|x-shellscript)/);
 
+      // Content-Disposition: attachment was removed so `curl … | bash` works on
+      // older Pi OS curl builds.  The download button uses the HTML `download`
+      // attribute instead — verify no attachment header is sent.
       const cd = res.headers.get("content-disposition") ?? "";
-      expect(cd, `${target}: wrong Content-Disposition`).toBe(`attachment; filename="${filename}"`);
+      expect(cd, `${target}: Content-Disposition must NOT be 'attachment' (breaks curl pipe)`).not.toMatch(/attachment/);
 
       const body = await res.text();
       expect(body.length, `${target}: script body is empty (token path regression!)`).toBeGreaterThan(500);
@@ -111,7 +114,7 @@ describe("GET /api/kojie/pi/script — token-path download (core Pi targets)", (
     );
     expect(res.status).toBe(200);
     const ct = res.headers.get("content-type") ?? "";
-    expect(ct).toMatch(/text\/plain/);
+    expect(ct).toMatch(/text\/(plain|x-shellscript)/);
     const body = await res.text();
     expect(body.length).toBeGreaterThan(500);
     expect(body).toMatch(/Full.*Hub|Pi1|pi1/i);

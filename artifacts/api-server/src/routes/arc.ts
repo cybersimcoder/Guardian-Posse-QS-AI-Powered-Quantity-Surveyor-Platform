@@ -462,8 +462,9 @@ router.get("/arc/certify-script", (_req: Request, res: Response) => {
 
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
-      res.setHeader("Content-Type", "text/x-shellscript");
-      res.setHeader("Content-Disposition", 'attachment; filename="certify-pi-node.sh"');
+      // text/x-shellscript — no Content-Disposition: attachment so `curl | bash`
+      // works on older Pi OS curl builds without "cannot generate a binary file".
+      res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
       return res.sendFile(path.resolve(candidate));
     }
   }
@@ -477,8 +478,7 @@ set -euo pipefail
 echo "ARCS™ Certifier — downloading full script…"
 echo "Visit /arc/chain-declaration for receipt"
 `;
-  res.setHeader("Content-Type", "text/x-shellscript");
-  res.setHeader("Content-Disposition", 'attachment; filename="certify-pi-node.sh"');
+  res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
   return res.send(fallback);
 });
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import * as XLSXLib from "xlsx";
+import { buildPoamWorkbook, type PoamRow } from "@/lib/poamXlsx";
 import { useQuery } from "@tanstack/react-query";
 import { getApiBase, apiHeaders, getStoredToken } from "@/lib/api";
 import {
@@ -377,34 +378,93 @@ export default function CmmcEvidence() {
 
   const handlePoamDownload = () => {
     const today = new Date();
-    const practices = CMMC_L2_PRACTICES.filter(p => p.poamMilestone);
-    const rows = practices.map((p, i) => {
-      const match = p.poamMilestone!.match(/(\d+)\s*days?/i);
-      const days = match ? parseInt(match[1]) : 180;
-      const target = new Date(today.getTime() + days * 86_400_000);
-      return {
-        "Item #": i + 1,
-        "Control ID": p.id,
-        "Control Name": p.requirement,
-        "Domain": p.domain,
-        "Status": p.status,
-        "Weakness / Gap": p.gap ?? "",
-        "Plan of Action (Milestone)": p.poamMilestone ?? "",
-        "Responsible Entity": "Guardian Posse",
-        "Resources Required": "Platform engineering + policy team",
-        "Scheduled Completion Date": target.toISOString().slice(0, 10),
-        "Milestone Changes": "",
-        "Risk Level": p.status === "NOT_MET" ? "HIGH" : "MEDIUM",
-      };
+    const todayStr = today.toISOString().slice(0, 10);
+    const assessedDate = "CMMC L2 Self-Assessment — Guardian Posse, LLC";
+
+    // ── Helper: derive scheduled completion from milestone text ───────────────
+    const dueDate = (milestone: string): string => {
+      const m = milestone.match(/(\d+)\s*days?/i);
+      const days = m ? parseInt(m[1]) : 180;
+      return new Date(today.getTime() + days * 86_400_000).toISOString().slice(0, 10);
+    };
+
+    // ── Open POA&Ms: NOT_MET / PARTIAL with a milestone defined ─────────────
+    let openIdx = 0;
+    const openPoams: PoamRow[] = CMMC_L2_PRACTICES
+      .filter(p => (p.status === "NOT_MET" || p.status === "PARTIAL") && p.poamMilestone)
+      .map(p => ({
+        itemIdentifier: `CMMC-${String(++openIdx).padStart(3, "0")}`,
+        weaknessOrDeficiency: p.requirement + (p.gap ? ` — Gap: ${p.gap}` : ""),
+        securityControl: p.id,
+        poc: "Guardian Posse Platform Team",
+        resourcesRequired: "Platform engineering + policy team (internal effort, no additional funding required)",
+        scheduledCompletionDate: dueDate(p.poamMilestone!),
+        milestonesWithDates: p.poamMilestone!,
+        changesToMilestones: "",
+        identifiedBy: assessedDate,
+        riskLevel: p.status === "NOT_MET" ? "High" : "Medium",
+        estimatedCost: "$0 (internal platform effort)",
+        status: "Ongoing",
+        comments: p.gap ?? "",
+      }));
+
+    // ── Completed items: MET controls that previously had a POA&M milestone ──
+    let compIdx = 0;
+    const completedPoams: PoamRow[] = CMMC_L2_PRACTICES
+      .filter(p => p.status === "MET" && p.poamMilestone)
+      .map(p => ({
+        itemIdentifier: `CMMC-C${String(++compIdx).padStart(3, "0")}`,
+        weaknessOrDeficiency: p.requirement,
+        securityControl: p.id,
+        poc: "Guardian Posse Platform Team",
+        resourcesRequired: "N/A",
+        scheduledCompletionDate: "N/A",
+        milestonesWithDates: p.poamMilestone ?? "Completed",
+        changesToMilestones: "",
+        identifiedBy: assessedDate,
+        riskLevel: "Low",
+        estimatedCost: "N/A",
+        status: `Completed ${todayStr}`,
+        comments: "Control fully implemented and evidence verified.",
+      }));
+
+    // ── Baseline Accepted: NA controls (inherited / not applicable) ───────────
+    let baIdx = 0;
+    const baselineAccepted: PoamRow[] = CMMC_L2_PRACTICES
+      .filter(p => p.status === "NA" || p.status === "INHERITED")
+      .map(p => ({
+        itemIdentifier: `CMMC-BA${String(++baIdx).padStart(3, "0")}`,
+        weaknessOrDeficiency: p.requirement,
+        securityControl: p.id,
+        poc: "Compliance Program Manager",
+        resourcesRequired: "N/A",
+        scheduledCompletionDate: "N/A",
+        milestonesWithDates: "N/A — Inherited control or not applicable to platform profile",
+        changesToMilestones: "",
+        identifiedBy: assessedDate,
+        riskLevel: "N/A",
+        estimatedCost: "N/A",
+        status: "Risk Accepted",
+        comments: p.status === "INHERITED"
+          ? "Control fully inherited from IaaS/PaaS provider (SOC 2 Type II evidence on file)."
+          : "Control determined not applicable to the Guardian Posse cloud-native platform profile.",
+      }));
+
+    // ── Build & download ──────────────────────────────────────────────────────
+    const wb = buildPoamWorkbook({
+      systemName: "Guardian Posse Platform",
+      organizationName: "Guardian Posse, LLC",
+      dateOfPoam: todayStr,
+      dateOfLastUpdate: todayStr,
+      issmName: "Guardian Posse Compliance Lead",
+      issmEmail: "compliance@gpcybersecurity.com",
+      isType: "Cloud / SaaS Platform",
+      uid: "GP-CMMC-L2",
+      openPoams,
+      completedPoams,
+      baselineAccepted,
     });
-    const ws = XLSXLib.utils.json_to_sheet(rows);
-    const colWidths = Object.keys(rows[0] ?? {}).map(k => ({
-      wch: Math.max(k.length, ...rows.map(r => String((r as Record<string, unknown>)[k] ?? "").length)) + 2,
-    }));
-    ws["!cols"] = colWidths;
-    const wb = XLSXLib.utils.book_new();
-    XLSXLib.utils.book_append_sheet(wb, ws, "CMMC L2 POA&M");
-    XLSXLib.writeFile(wb, `gp-cmmc-poam-${today.toISOString().slice(0, 10)}.xlsx`);
+    XLSXLib.writeFile(wb, `gp-cmmc-poam-${todayStr}.xlsx`);
   };
 
   const counts = statusCounts();

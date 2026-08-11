@@ -4641,25 +4641,65 @@ fi
 
 # ---- summary ----------------------------------------------------------------
 PI1_IP="\$(hostname -I | awk '{print \$1}')"
+GUI_URL="http://\$PI1_IP/"
+
 echo ""
+echo "  ================================================================"
 echo "  Guardian Posse Pi1 -- Installation Complete"
+echo "  ================================================================"
 echo "  Board    : \$PI_MODEL"
+echo "  Arch     : \$ARCH"
+echo "  RAM      : \${TOTAL_RAM_MB} MB"
 echo "  AI Model : \$OLLAMA_MODEL (offline)"
-echo "  Web UI   : http://\$PI1_IP/"
-echo "  API      : http://\$PI1_IP:\$GP_PORT/health"
-echo "  Pi2 hub  : HUB_URL=http://\$PI1_IP:\$GP_PORT"
 echo ""
-echo "  ARCS™ Certification (FAM-ARC GP-#1493–#1502)"
+echo "  ----------------------------------------------------------------"
+echo "  HOW TO ACCESS THE GUARDIAN POSSE DASHBOARD"
+echo "  ----------------------------------------------------------------"
+echo ""
+echo "  Open a browser on any device on this network and go to:"
+echo ""
+echo "      \$GUI_URL"
+echo ""
+echo "  API health check : http://\$PI1_IP:\$GP_PORT/health"
+echo "  Pi2 hub URL      : HUB_URL=http://\$PI1_IP:\$GP_PORT"
+echo ""
+echo "  Tip: bookmark \$GUI_URL on your phone or laptop now."
+echo "  ----------------------------------------------------------------"
+echo ""
+echo "  ARCS(tm) Certification (FAM-ARC GP-#1493-#1502)"
 echo "  Score    : \${ARCS_SCORE}%"
 echo "  Seal     : \${ARCS_SEAL}"
 echo "  Status   : \${ARCS_STATUS}"
 echo "  Receipt  : \${ARCS_RECEIPT}"
+if [ "\$ARCS_STATUS" = "SKIPPED" ]; then
+  echo ""
+  echo "  To run ARCS certification manually after boot:"
+  echo "    curl -fsSL '${gpBase}/api/arc/certify-script' | sudo bash"
+fi
 echo ""
 echo "  Logs:"
 echo "    journalctl -u gp-api-server -f"
 echo "    journalctl -u gp-mesh-hub   -f"
 echo "    journalctl -u ollama        -f"
+echo "  ================================================================"
 echo ""
+
+# ---- attempt to auto-open the GUI in a browser --------------------------
+# Works when the Pi is running a desktop session (monitor attached).
+# Silently skipped on headless installs — no impact either way.
+if [ -n "\${DISPLAY:-}" ] || [ -n "\${WAYLAND_DISPLAY:-}" ]; then
+  step "Opening Guardian Posse dashboard in browser..."
+  if   command -v xdg-open         >/dev/null 2>&1; then xdg-open         "\$GUI_URL" >/dev/null 2>&1 &
+  elif command -v sensible-browser  >/dev/null 2>&1; then sensible-browser  "\$GUI_URL" >/dev/null 2>&1 &
+  elif command -v chromium-browser  >/dev/null 2>&1; then chromium-browser  "\$GUI_URL" >/dev/null 2>&1 &
+  elif command -v chromium          >/dev/null 2>&1; then chromium          "\$GUI_URL" >/dev/null 2>&1 &
+  elif command -v firefox           >/dev/null 2>&1; then firefox           "\$GUI_URL" >/dev/null 2>&1 &
+  else ok "No browser found -- open \$GUI_URL manually"
+  fi
+  ok "Browser launch attempted -- if it did not open, navigate to: \$GUI_URL"
+else
+  ok "Headless mode -- open \$GUI_URL from any device on this network"
+fi
 `;
     res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
     res.send(pi1Script);

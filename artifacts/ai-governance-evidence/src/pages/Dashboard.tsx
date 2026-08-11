@@ -5,8 +5,10 @@ import {
   Shield, CheckCircle2, AlertCircle, Loader2, RefreshCw,
   ExternalLink, Activity, ClipboardList, BookOpen, Hash,
   TrendingUp, AlertTriangle, Clock, ChevronDown, ChevronRight,
-  MessageSquare, User, Send, Lock,
+  MessageSquare, User, Send, Lock, ArrowDownToLine, FileSpreadsheet,
 } from 'lucide-react';
+import * as XLSX from 'xlsx';
+import { buildPoamWorkbook, type PoamRow } from '@/lib/poamXlsx';
 import { getApiBase } from '@/lib/api';
 import { Link } from 'wouter';
 
@@ -359,6 +361,7 @@ function PoamNoteForm({ poamId, currentPct, onSaved }: NoteFormProps) {
 
 export default function Dashboard() {
   const [expandedPoam, setExpandedPoam] = useState<string | null>(null);
+  const [poamExporting, setPoamExporting] = useState(false);
   const queryClient = useQueryClient();
   const isAdmin = useIsAdmin();
   const { data, isLoading, isError, refetch } = useQuery({
@@ -366,6 +369,83 @@ export default function Dashboard() {
     queryFn: fetchPosture,
     staleTime: 5 * 60 * 1000,
   });
+
+  /** Export live POAM data in the official 6-sheet auditor template format */
+  const handlePoamExport = async () => {
+    setPoamExporting(true);
+    try {
+      const base = getApiBase();
+      const res = await fetch(`${base}/api/otcomply/intelligence/poams`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const payload = await res.json() as {
+        open: Array<{
+          id: string; control: string; title: string;
+          priority: 'High' | 'Medium' | 'Low'; dueDate: string;
+          owner: string; status: string; remediation?: string; gpReceipt: string;
+          percentComplete: number;
+        }>;
+        closed: Array<{ id: string; control: string; title: string; closedDate: string; gpReceipt: string }>;
+      };
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const assessedBy = "CMMC L2 Self-Assessment — Guardian Posse, LLC";
+
+      const openPoams: PoamRow[] = payload.open.map(p => ({
+        itemIdentifier: p.id,
+        weaknessOrDeficiency: p.title,
+        securityControl: p.control,
+        poc: p.owner || "Guardian Posse Platform Team",
+        resourcesRequired: "Platform engineering + policy team (internal effort)",
+        scheduledCompletionDate: p.dueDate,
+        milestonesWithDates: p.remediation ?? "See remediation plan on file.",
+        changesToMilestones: "",
+        identifiedBy: assessedBy,
+        riskLevel: p.priority,
+        estimatedCost: "$0 (internal platform effort)",
+        status: p.percentComplete > 0 ? `Ongoing (${p.percentComplete}% complete)` : "Ongoing",
+        comments: `GP Receipt: ${p.gpReceipt}`,
+      }));
+
+      const closedPoams: PoamRow[] = payload.closed.map(p => ({
+        itemIdentifier: p.id,
+        weaknessOrDeficiency: p.title,
+        securityControl: p.control,
+        poc: "Guardian Posse Platform Team",
+        resourcesRequired: "N/A",
+        scheduledCompletionDate: p.closedDate,
+        milestonesWithDates: "Completed — all milestones met.",
+        changesToMilestones: "",
+        identifiedBy: assessedBy,
+        riskLevel: "N/A",
+        estimatedCost: "N/A",
+        status: `Completed ${p.closedDate}`,
+        comments: `GP Receipt: ${p.gpReceipt}`,
+      }));
+
+      // Completed items tab mirrors closed for AO/SCA reporting per template note
+      const completedPoams: PoamRow[] = closedPoams.map(r => ({ ...r }));
+
+      const wb = buildPoamWorkbook({
+        systemName: "Guardian Posse Platform",
+        organizationName: "Guardian Posse, LLC",
+        dateOfPoam: todayStr,
+        dateOfLastUpdate: todayStr,
+        issmName: "Guardian Posse Compliance Lead",
+        issmEmail: "compliance@gpcybersecurity.com",
+        isType: "Cloud / SaaS Platform",
+        uid: "GP-OTC-L2",
+        openPoams,
+        closedPoams,
+        completedPoams,
+      });
+      XLSX.writeFile(wb, `gp-poam-${todayStr}.xlsx`);
+    } catch (e) {
+      console.error("POA&M export failed:", e);
+      alert("POA&M export failed — check console.");
+    } finally {
+      setPoamExporting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen pt-16">
@@ -528,12 +608,28 @@ export default function Dashboard() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.25 }}
             >
-              <div className="flex items-center gap-2 mb-5">
+              <div className="flex flex-wrap items-center gap-2 mb-5">
                 <ClipboardList className="w-5 h-5 text-yellow-400" />
                 <h2 className="text-xl font-bold text-foreground">Open POAMs</h2>
                 <span className="text-xs font-mono text-yellow-400 bg-yellow-900/20 border border-yellow-700/30 px-2 py-0.5 rounded">
                   {data.poams.open.length} active
                 </span>
+                {data.poams.closedCount > 0 && (
+                  <span className="text-xs font-mono text-emerald-400 bg-emerald-900/20 border border-emerald-700/30 px-2 py-0.5 rounded">
+                    {data.poams.closedCount} closed
+                  </span>
+                )}
+                <button
+                  onClick={handlePoamExport}
+                  disabled={poamExporting}
+                  className="ml-auto flex items-center gap-1.5 px-3 py-1.5 text-xs border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10 rounded transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="Export POA&M to auditor-format XLSX (6-sheet template)"
+                >
+                  {poamExporting
+                    ? <Loader2 className="w-3 h-3 animate-spin" />
+                    : <FileSpreadsheet className="w-3 h-3" />}
+                  {poamExporting ? "Exporting…" : "Export POA&M (.xlsx)"}
+                </button>
               </div>
               <div className="bg-card border border-border rounded-lg overflow-hidden">
                 <table className="w-full text-sm">
