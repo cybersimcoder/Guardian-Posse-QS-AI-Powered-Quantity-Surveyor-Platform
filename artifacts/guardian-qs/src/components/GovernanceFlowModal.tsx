@@ -438,7 +438,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                     <p className="text-lg font-bold text-white mb-1">gp-sovereign-governance · Package Install</p>
                     <p className="text-sm text-white/50 max-w-lg leading-relaxed">
                       Watch a live install of Guardian Posse's AI governance and cybersecurity package — ARCS certification,
-                      GP OS bootstrap, and the full 11-stage governance chain — with every cryptographic receipt issued in sequence.
+                      GP OS bootstrap, and the full {CHAIN_STAGES.length}-stage governance chain — 14 receipts total — issued in sequence.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-1.5 justify-center">
