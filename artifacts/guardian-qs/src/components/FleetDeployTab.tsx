@@ -1,7 +1,7 @@
 /**
  * Fleet Deploy Tab — Pi Vertical Fleet Deployment Console
+ * 4 sub-tabs: Quick Install · Nodes · Configure · Reference
  * Part of the Kojie Hub (/kojie) — gated to KOJIE_EMAILS.
- * Bulk-deploys vertical bundles to Pi mesh nodes via WUP release mechanism.
  */
 
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -9,6 +9,7 @@ import {
   Cpu, RefreshCw, CheckCircle2, AlertTriangle, Clock, MinusCircle,
   ChevronDown, ChevronRight, Printer, Upload, Square, CheckSquare,
   MapPin, Shield, Server, Radio, Trash2, Monitor, GitBranch,
+  Copy, Check, Zap, Settings, BookOpen, Network as NetworkIcon,
 } from "lucide-react";
 import { openPrintReport } from "@/lib/print-report";
 
@@ -67,6 +68,8 @@ type BatchNodeStatus = {
   ackStatus: string | null;
 };
 
+type SubTab = "install" | "nodes" | "configure" | "reference";
+
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const DOMAIN_OPTIONS: { value: string; label: string }[] = [
@@ -103,6 +106,13 @@ const TIER_APPS: Record<string, string> = {
   enterprise: "guardian-qs · grid",
   ot:         "guardian-qs · grid · nuclear",
   nuclear:    "guardian-qs · grid · nuclear · legal-ai",
+};
+
+const TIER_COLORS: Record<string, string> = {
+  home:       "text-sky-400 border-sky-700/50 bg-sky-950/20",
+  enterprise: "text-violet-400 border-violet-700/50 bg-violet-950/20",
+  ot:         "text-amber-400 border-amber-700/50 bg-amber-950/20",
+  nuclear:    "text-rose-400 border-rose-700/50 bg-rose-950/20",
 };
 
 /** Per-vertical process management checklists */
@@ -211,6 +221,8 @@ function getDefaultPlacement(domain: string): PlacementData {
   return { ...EMPTY_PLACEMENT, ...(PLACEMENT_DEFAULTS[domain] ?? {}) };
 }
 
+// ── Small sub-components ──────────────────────────────────────────────────────
+
 function InlineBadge({ info }: { info: NodeInlineStatus }) {
   const [open, setOpen] = useState(false);
   return (
@@ -226,9 +238,7 @@ function InlineBadge({ info }: { info: NodeInlineStatus }) {
       </button>
       {open && (
         <>
-          {/* Backdrop */}
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          {/* Popover */}
           <div className="absolute left-0 top-full mt-1 z-20 w-64 rounded-xl border border-sky-700/60 bg-slate-900 shadow-xl p-3">
             <div className="flex items-center gap-2 mb-2">
               <GitBranch className="w-3.5 h-3.5 text-sky-400" />
@@ -261,7 +271,7 @@ function InlineBadge({ info }: { info: NodeInlineStatus }) {
               )}
             </div>
             <p className="mt-2 text-[9px] text-slate-600 leading-snug">
-              Bump-in-the-wire: packets forwarded LAN↔WAN and intercepted by codec via NFQUEUE {info.nfqueue_num ?? "?"}.
+              Bump-in-the-wire: packets forwarded LAN↔WAN via NFQUEUE {info.nfqueue_num ?? "?"}.
             </p>
           </div>
         </>
@@ -269,6 +279,7 @@ function InlineBadge({ info }: { info: NodeInlineStatus }) {
     </div>
   );
 }
+
 function WupBadge({ status }: { status: string | null }) {
   if (!status) return <span className="text-xs font-mono text-slate-600">— never</span>;
   if (status === "applied")
@@ -290,6 +301,32 @@ function BatchBadge({ status }: { status: string }) {
   return <span className="text-xs font-mono text-slate-500">{status}</span>;
 }
 
+function CopyButton({ text, label = "Copy Command" }: { text: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* fallback: select text */
+    }
+  };
+  return (
+    <button
+      onClick={copy}
+      className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
+        copied
+          ? "bg-emerald-700 text-white border border-emerald-600"
+          : "bg-amber-600 hover:bg-amber-500 text-white border border-amber-500"
+      }`}
+    >
+      {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+      {copied ? "Copied!" : label}
+    </button>
+  );
+}
+
 // ── Main component ────────────────────────────────────────────────────────────
 
 interface FleetDeployTabProps {
@@ -302,12 +339,10 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
   const [wupNodes,    setWupNodes]    = useState<WupNode[]>([]);
   const [assignments, setAssignments] = useState<Record<string, DeployAssignment>>({});
   const [loading,     setLoading]     = useState(false);
-  // NKSCV-CR: per-node inline deployment status keyed by node_id
   const [inlineMap,   setInlineMap]   = useState<Record<string, NodeInlineStatus>>({});
 
   const [selectedNodes,    setSelectedNodes]    = useState<Set<string>>(new Set());
   const [expandedNode,     setExpandedNode]     = useState<string | null>(null);
-  const [expandedChecklist, setExpandedChecklist] = useState<string | null>(null);
 
   const [topologyOffline, setTopologyOffline] = useState(false);
 
@@ -315,40 +350,47 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
   const [batchNodes,    setBatchNodes]    = useState<BatchNodeStatus[]>([]);
   const [deploying,     setDeploying]     = useState(false);
 
-  // Hub service-manager info (macOS / launchd or Linux / systemd)
   const [hubServiceInfo, setHubServiceInfo] = useState<{
     badge: string; os: string; serviceManager: string;
     plistPath?: string; unitPath?: string;
     keepAlive: boolean; runAtLoad: boolean;
   } | null>(null);
 
-  // Per-node placement edits before saving
   const [placementEdits, setPlacementEdits] = useState<Record<string, PlacementData>>({});
 
-  // Checklist tick state — localStorage-backed
   const [checks, setChecks] = useState<Record<string, boolean>>(() => {
     try { return JSON.parse(localStorage.getItem("gp-fleet-checks") ?? "{}"); }
     catch { return {}; }
   });
 
+  // ── Sub-tab state ─────────────────────────────────────────────────────────
+  const [subTab, setSubTab] = useState<SubTab>("install");
+
+  // Quick Install state
+  const [installVertical, setInstallVertical] = useState(DOMAIN_OPTIONS[1].value);
+  const [installTier,     setInstallTier]     = useState("ot");
+
+  // Configure tab: selected node
+  const [configNode, setConfigNode] = useState<string>("");
+
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const emailQ  = encodeURIComponent(userEmail);
 
-  // Fetch hub service info once on mount
+  // ── Effects ───────────────────────────────────────────────────────────────
+
   useEffect(() => {
     fetch(`${API}/api/hub/service-info`)
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d?.badge) setHubServiceInfo(d); })
-      .catch(() => { /* non-critical — badge simply won't render */ });
+      .catch(() => {});
   }, [API]);
 
-  // Auth header for write routes (requireAuth middleware verifies the JWT server-side).
   const authHeaders = (): Record<string, string> => {
     const token = typeof localStorage !== "undefined" ? localStorage.getItem("gp_token") : null;
     return token ? { Authorization: `Bearer ${token}` } : {};
   };
 
-  // ── Data fetching ───────────────────────────────────────────────────────────
+  // ── Data fetching ──────────────────────────────────────────────────────────
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -360,7 +402,6 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
         fetch(`${API}/api/kojie/fleet-inline`, { headers: authHeaders() }).catch(() => null),
       ]);
 
-      // Topology is optional — flag degraded mode if it failed or returned non-ok
       const topoOk = topoRes !== null && topoRes.ok;
       setTopologyOffline(!topoOk);
       const topoData = topoOk ? await topoRes!.json().catch(() => ({})) : {};
@@ -377,7 +418,6 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
         setAssignments(map);
       }
 
-      // NKSCV-CR inline status — optional, gracefully absent if endpoint not yet reached
       if (inlineRes?.ok) {
         const inlineData = await inlineRes.json().catch(() => ({})) as { nodes?: NodeInlineStatus[] };
         if (Array.isArray(inlineData?.nodes)) {
@@ -386,12 +426,11 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
           setInlineMap(m);
         }
       }
-    } catch { /* fleet-status / assign failures — topology state already set above */ } finally { setLoading(false); }
+    } catch { /* silent */ } finally { setLoading(false); }
   }, [API, emailQ]);
 
   useEffect(() => { loadAll(); }, [loadAll]);
 
-  // Batch status polling
   useEffect(() => {
     if (!activeBatchId) { if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; } return; }
     const poll = async () => {
@@ -412,7 +451,7 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
     return () => { if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; } };
   }, [activeBatchId, API, emailQ]);
 
-  // ── Assignment helpers ──────────────────────────────────────────────────────
+  // ── Assignment helpers ────────────────────────────────────────────────────
 
   const saveAssignment = useCallback(async (
     nodeId: string, domain: string, tier: string, placement?: PlacementData
@@ -459,20 +498,15 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
       if (!r.ok) return;
       const d = await r.json().catch(() => ({}));
       if (d.ok !== false) {
-        setAssignments(prev => {
-          const next = { ...prev };
-          delete next[nodeId];
-          return next;
-        });
-        // Collapse the expanded panel if it belongs to this node
+        setAssignments(prev => { const next = { ...prev }; delete next[nodeId]; return next; });
         setExpandedNode(prev => (prev === nodeId ? null : prev));
-        // Remove any pending placement edits for this node
         setPlacementEdits(prev => { const n = { ...prev }; delete n[nodeId]; return n; });
+        if (configNode === nodeId) setConfigNode("");
       }
     } catch { /* silent */ }
-  }, [API, emailQ]);
+  }, [API, emailQ, configNode]);
 
-  // ── Deploy ──────────────────────────────────────────────────────────────────
+  // ── Deploy ────────────────────────────────────────────────────────────────
 
   const deploy = async (nodeIds: string[]) => {
     const nodes = nodeIds
@@ -490,6 +524,7 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
       if (d.batchId) {
         setActiveBatchId(d.batchId);
         setBatchNodes(d.nodes ?? []);
+        setSubTab("nodes"); // Switch to Nodes so user can watch the batch
       } else {
         alert(d.error ?? "Deploy failed");
       }
@@ -498,7 +533,7 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
     } finally { setDeploying(false); }
   };
 
-  // ── Checklist helpers ───────────────────────────────────────────────────────
+  // ── Checklist helpers ────────────────────────────────────────────────────
 
   const toggleCheck = (key: string) => {
     const next = { ...checks, [key]: !checks[key] };
@@ -506,38 +541,25 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
     try { localStorage.setItem("gp-fleet-checks", JSON.stringify(next)); } catch { /* private mode */ }
   };
 
-  // ── Print manifest ──────────────────────────────────────────────────────────
+  // ── Print manifest ────────────────────────────────────────────────────────
 
   const printManifest = () => {
-    // HTML-escape all dynamic (potentially attacker-controlled) values before
-    // interpolating them into the print document. Node IDs and placement fields
-    // originate from unauthenticated mesh/WUP ingestion and must be treated as
-    // untrusted input to prevent stored XSS via document.write.
     const esc = (v: unknown): string => {
       const s = v == null ? "" : String(v);
-      return s
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#x27;");
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+               .replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
     };
-
     function p_locationLabel(a: DeployAssignment) {
       return esc(a.placement?.locationLabel || a.placement?.rackRoom || "location TBD");
     }
-
     const rows = allNodes.map(peer => {
       const a   = assignments[peer.node_id];
       const wup = wupNodes.find(w => w.node_id === peer.node_id);
       const ip  = esc(peer.ip_address ?? wup?.ip_addr ?? "—");
-      // DOMAIN_LABELS values are static strings; still escape for defence-in-depth.
       const domain = esc(a ? (DOMAIN_LABELS[a.domain] ?? a.domain) : "Unassigned");
       const tier   = esc(a?.tier ?? "—");
       const ack    = esc(wup?.ack_status ?? "never");
       const p      = a?.placement;
-      // Build a safe script URL from the static API base + only the domain key,
-      // which is also escaped. Never interpolate the raw user-supplied string directly.
       const scriptUrl = a?.domain
         ? esc(`${API}/api/kojie/pi/script?target=${a.domain}`)
         : "—";
@@ -551,13 +573,10 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
         <td style="font-family:monospace;font-size:8px;word-break:break-all">${scriptUrl}</td>
       </tr>`;
     }).join("");
-
     const checklists = allNodes
       .filter(n => !!assignments[n.node_id]?.domain)
       .map(peer => {
         const a = assignments[peer.node_id]!;
-        // PROCESS_STEPS are hardcoded static strings — safe to interpolate,
-        // but escape for consistency.
         const steps = PROCESS_STEPS[a.domain] ?? [];
         const stepsHtml = steps.map(s => `<li style="margin-bottom:2px">${esc(s)}</li>`).join("");
         return `<div style="margin-bottom:12px">
@@ -566,7 +585,6 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
           <ol style="margin:4px 0 0 16px;font-size:9px;">${stepsHtml}</ol>
         </div>`;
       }).join("");
-
     openPrintReport(
       "GP™ Fleet Deployment Manifest",
       `<h2>Pi Fleet Deployment Manifest</h2>
@@ -580,319 +598,587 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
     );
   };
 
-  // ── Derived data ─────────────────────────────────────────────────────────────
+  // ── Derived data ──────────────────────────────────────────────────────────
 
   const wupOnlyNodes: MeshPeer[] = wupNodes
     .filter(w => !peers.find(p => p.node_id === w.node_id))
     .map(w => ({ node_id: w.node_id, label: w.node_id, ip_address: w.ip_addr, status: "wup-only", last_seen: w.last_check_at }));
-  const allNodes   = [...peers, ...wupOnlyNodes];
+  const allNodes     = [...peers, ...wupOnlyNodes];
   const assignedCount  = allNodes.filter(n => !!assignments[n.node_id]?.domain).length;
   const selectedArr    = Array.from(selectedNodes).filter(id => allNodes.find(n => n.node_id === id));
   const allSelected    = allNodes.length > 0 && selectedNodes.size === allNodes.length;
+  const assignedNodes  = allNodes.filter(n => !!assignments[n.node_id]?.domain);
 
   const toggleSelect    = (nodeId: string) => setSelectedNodes(prev => { const n = new Set(prev); if (n.has(nodeId)) n.delete(nodeId); else n.add(nodeId); return n; });
   const toggleSelectAll = () => setSelectedNodes(allSelected ? new Set() : new Set(allNodes.map(n => n.node_id)));
 
-  // ── Render ────────────────────────────────────────────────────────────────────
+  // Quick Install derived
+  const installCmd = installVertical
+    ? `curl -fsSL "${API}/api/kojie/pi/script?target=${installVertical}" | bash`
+    : "";
+  const installApps = TIER_APPS[installTier] ?? installTier;
+  const installRegZone = PLACEMENT_DEFAULTS[installVertical]?.regulatoryZone ?? "—";
+  const installNetIface = PLACEMENT_DEFAULTS[installVertical]?.networkInterface ?? "eth0";
+  const installSteps = PROCESS_STEPS[installVertical] ?? [];
+
+  // Configure tab
+  const configAssignment = assignments[configNode];
+  const configPeer = allNodes.find(n => n.node_id === configNode);
+  const configPlacement = placementEdits[configNode] ?? configAssignment?.placement ?? (configAssignment?.domain ? getDefaultPlacement(configAssignment.domain) : EMPTY_PLACEMENT);
+  const configIsEditing = !!placementEdits[configNode];
+
+  // ── Tab bar ───────────────────────────────────────────────────────────────
+
+  const TAB_DEFS: { id: SubTab; icon: React.ComponentType<{ className?: string }>; label: string; badge?: string }[] = [
+    { id: "install",   icon: Zap,         label: "Quick Install",  badge: installVertical ? "ready" : undefined },
+    { id: "nodes",     icon: NetworkIcon, label: "Nodes",          badge: allNodes.length > 0 ? String(allNodes.length) : undefined },
+    { id: "configure", icon: Settings,    label: "Configure",      badge: assignedCount > 0 ? String(assignedCount) : undefined },
+    { id: "reference", icon: BookOpen,    label: "Reference" },
+  ];
+
+  // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-0">
 
-      {/* ── Action bar ─────────────────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-amber-300 font-bold text-sm uppercase tracking-wide">Vertical Fleet Deployment</h3>
-            {/* macOS / launchd (or Linux / systemd) hub service badge */}
-            {hubServiceInfo && (
-              <span
-                data-testid="hub-service-badge"
-                title={hubServiceInfo.plistPath ?? hubServiceInfo.unitPath ?? hubServiceInfo.badge}
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-mono font-semibold tracking-wide ${
-                  hubServiceInfo.os === "darwin"
-                    ? "border-sky-700/60 bg-sky-900/20 text-sky-300"
-                    : "border-emerald-700/60 bg-emerald-900/20 text-emerald-300"
-                }`}
-              >
-                <Monitor className="w-3 h-3 flex-shrink-0" />
-                {hubServiceInfo.badge}
-                {hubServiceInfo.keepAlive && (
-                  <span className="ml-0.5 opacity-70">· KeepAlive</span>
-                )}
+      {/* ── Sub-tab bar ──────────────────────────────────────────────────────── */}
+      <div className="flex items-center gap-1 border-b border-slate-800 pb-0 mb-5">
+        {TAB_DEFS.map(t => (
+          <button
+            key={t.id}
+            onClick={() => setSubTab(t.id)}
+            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 transition-all ${
+              subTab === t.id
+                ? "border-amber-500 text-amber-300 bg-amber-950/20"
+                : "border-transparent text-slate-500 hover:text-slate-300 hover:bg-slate-800/40"
+            }`}
+          >
+            <t.icon className="w-3.5 h-3.5" />
+            {t.label}
+            {t.badge && (
+              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ml-0.5 ${
+                subTab === t.id ? "bg-amber-700/60 text-amber-200" : "bg-slate-700 text-slate-400"
+              }`}>
+                {t.badge}
               </span>
             )}
-          </div>
-          <p className="text-slate-500 text-xs mt-0.5">
-            {allNodes.length} {allNodes.length === 1 ? "node" : "nodes"} in mesh · {assignedCount} assigned · bulk push via WUP release chain
-          </p>
+          </button>
+        ))}
+
+        {/* Right-side actions always visible */}
+        <div className="ml-auto flex items-center gap-2">
+          {hubServiceInfo && (
+            <span
+              title={hubServiceInfo.plistPath ?? hubServiceInfo.unitPath ?? hubServiceInfo.badge}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-mono font-semibold ${
+                hubServiceInfo.os === "darwin"
+                  ? "border-sky-700/60 bg-sky-900/20 text-sky-300"
+                  : "border-emerald-700/60 bg-emerald-900/20 text-emerald-300"
+              }`}
+            >
+              <Monitor className="w-3 h-3" />
+              {hubServiceInfo.badge}
+            </span>
+          )}
+          <button onClick={loadAll} disabled={loading}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-800/60 hover:bg-slate-700/60 text-slate-400 text-xs transition-colors disabled:opacity-50">
+            <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
         </div>
-
-        <button onClick={loadAll} disabled={loading}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/60 hover:bg-slate-700/60 text-slate-300 text-xs font-semibold transition-colors disabled:opacity-50">
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </button>
-
-        <button onClick={printManifest} disabled={allNodes.length === 0}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/60 hover:bg-slate-700/60 text-slate-300 text-xs font-semibold transition-colors disabled:opacity-50">
-          <Printer className="w-3.5 h-3.5" />
-          Print Manifest
-        </button>
-
-        <button onClick={() => deploy(selectedArr)} disabled={deploying || selectedArr.length === 0}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-sky-700/60 bg-sky-900/30 hover:bg-sky-800/40 text-sky-300 text-xs font-semibold transition-colors disabled:opacity-40">
-          <Upload className="w-3.5 h-3.5" />
-          Deploy Selected ({selectedArr.length})
-        </button>
-
-        <button onClick={() => deploy(allNodes.map(n => n.node_id))} disabled={deploying || assignedCount === 0}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-700 hover:bg-amber-600 disabled:bg-amber-900/40 text-white text-xs font-bold transition-colors disabled:opacity-40">
-          <Cpu className="w-3.5 h-3.5" />
-          {deploying ? "Deploying…" : `Deploy All (${assignedCount})`}
-        </button>
       </div>
 
-      {/* ── Batch progress strip ────────────────────────────────────────────────── */}
-      {activeBatchId && batchNodes.length > 0 && (
-        <div className="rounded-xl border border-amber-800/50 bg-amber-950/10 p-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-              <span className="text-amber-300 text-xs font-bold uppercase tracking-wide">Deploy Batch Active</span>
-              <span className="font-mono text-xs text-slate-500">{activeBatchId}</span>
+      {/* ══════════════════════════════════════════════════════════════════════
+          TAB: Quick Install
+      ══════════════════════════════════════════════════════════════════════ */}
+      {subTab === "install" && (
+        <div className="space-y-5">
+          <div className="rounded-xl border border-amber-800/40 bg-amber-950/10 p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <Zap className="w-4 h-4 text-amber-400" />
+              <span className="text-amber-300 font-bold text-sm uppercase tracking-wide">Fresh Pi? Get your command in seconds.</span>
             </div>
-            <button onClick={() => setActiveBatchId(null)} className="text-xs text-slate-600 hover:text-slate-400 transition-colors">dismiss</button>
+
+            {/* Pickers */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+              <div>
+                <label className="block text-xs text-slate-400 font-semibold mb-1.5">Vertical / Domain</label>
+                <select
+                  value={installVertical}
+                  onChange={e => setInstallVertical(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-500"
+                >
+                  {DOMAIN_OPTIONS.filter(d => d.value).map(d => (
+                    <option key={d.value} value={d.value}>{d.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 font-semibold mb-1.5">Tier</label>
+                <select
+                  value={installTier}
+                  onChange={e => setInstallTier(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-500"
+                >
+                  {TIER_OPTIONS.map(t => (
+                    <option key={t.value} value={t.value}>{t.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Metadata strip */}
+            {installVertical && (
+              <div className={`flex flex-wrap gap-3 mb-5 p-3 rounded-lg border text-xs font-mono ${TIER_COLORS[installTier] ?? "border-slate-700 bg-slate-900/40 text-slate-400"}`}>
+                <span><span className="text-slate-500">apps:</span> {installApps}</span>
+                <span className="text-slate-700">·</span>
+                <span><span className="text-slate-500">reg:</span> {installRegZone}</span>
+                <span className="text-slate-700">·</span>
+                <span><span className="text-slate-500">iface:</span> {installNetIface}</span>
+              </div>
+            )}
+
+            {/* Command box */}
+            {installCmd && (
+              <div className="rounded-xl border border-slate-700 bg-slate-950 p-4 mb-4">
+                <div className="text-[10px] text-slate-600 font-mono uppercase tracking-widest mb-2">Install command — run this on your Pi</div>
+                <code className="text-emerald-300 text-sm font-mono break-all leading-relaxed">{installCmd}</code>
+              </div>
+            )}
+
+            {/* Action buttons */}
+            {installCmd && (
+              <div className="flex flex-wrap items-center gap-3">
+                <CopyButton text={installCmd} label="Copy Command" />
+                <a
+                  href={`${API}/api/kojie/pi/script?target=${installVertical}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm border border-sky-700/60 bg-sky-950/20 text-sky-300 hover:bg-sky-900/30 transition-all"
+                >
+                  View Script
+                </a>
+                <button
+                  onClick={() => { setSubTab("nodes"); }}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm border border-slate-700 bg-slate-800/60 text-slate-300 hover:bg-slate-700/60 transition-all"
+                >
+                  See Fleet Nodes →
+                </button>
+              </div>
+            )}
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2">
-            {batchNodes.map(bn => (
-              <div key={bn.nodeId} className="rounded-lg bg-slate-900/60 border border-slate-800 p-2.5 flex flex-col gap-1">
-                <div className="text-slate-200 text-xs font-bold truncate">{bn.nodeId}</div>
-                <div className="text-slate-500 text-xs truncate">{DOMAIN_LABELS[bn.domain] ?? bn.domain}</div>
-                <BatchBadge status={bn.ackStatus ?? bn.status} />
+
+          {/* Process steps for selected vertical */}
+          {installVertical && installSteps.length > 0 && (
+            <div className="rounded-xl border border-slate-800 bg-slate-900/20 p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <Shield className="w-4 h-4 text-emerald-400" />
+                <span className="text-emerald-300 text-xs font-bold uppercase tracking-wide">Deployment steps — {DOMAIN_LABELS[installVertical]}</span>
+              </div>
+              <ol className="space-y-2">
+                {installSteps.map((step, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-slate-800 border border-slate-700 text-slate-500 text-xs font-bold flex items-center justify-center mt-0.5">{i + 1}</span>
+                    <span className="text-slate-400 leading-relaxed">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          TAB: Nodes
+      ══════════════════════════════════════════════════════════════════════ */}
+      {subTab === "nodes" && (
+        <div className="space-y-4">
+
+          {/* Action bar */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="text-slate-400 text-xs">
+                {allNodes.length} {allNodes.length === 1 ? "node" : "nodes"} in mesh · {assignedCount} assigned · bulk push via WUP release chain
+              </p>
+            </div>
+            <button onClick={printManifest} disabled={allNodes.length === 0}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/60 hover:bg-slate-700/60 text-slate-300 text-xs font-semibold transition-colors disabled:opacity-50">
+              <Printer className="w-3.5 h-3.5" />
+              Print Manifest
+            </button>
+            <button onClick={() => deploy(selectedArr)} disabled={deploying || selectedArr.length === 0}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-sky-700/60 bg-sky-900/30 hover:bg-sky-800/40 text-sky-300 text-xs font-semibold transition-colors disabled:opacity-40">
+              <Upload className="w-3.5 h-3.5" />
+              Deploy Selected ({selectedArr.length})
+            </button>
+            <button onClick={() => deploy(allNodes.map(n => n.node_id))} disabled={deploying || assignedCount === 0}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-700 hover:bg-amber-600 disabled:bg-amber-900/40 text-white text-xs font-bold transition-colors disabled:opacity-40">
+              <Cpu className="w-3.5 h-3.5" />
+              {deploying ? "Deploying…" : `Deploy All (${assignedCount})`}
+            </button>
+          </div>
+
+          {/* Batch progress */}
+          {activeBatchId && batchNodes.length > 0 && (
+            <div className="rounded-xl border border-amber-800/50 bg-amber-950/10 p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                  <span className="text-amber-300 text-xs font-bold uppercase tracking-wide">Deploy Batch Active</span>
+                  <span className="font-mono text-xs text-slate-500">{activeBatchId}</span>
+                </div>
+                <button onClick={() => setActiveBatchId(null)} className="text-xs text-slate-600 hover:text-slate-400 transition-colors">dismiss</button>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2">
+                {batchNodes.map(bn => (
+                  <div key={bn.nodeId} className="rounded-lg bg-slate-900/60 border border-slate-800 p-2.5 flex flex-col gap-1">
+                    <div className="text-slate-200 text-xs font-bold truncate">{bn.nodeId}</div>
+                    <div className="text-slate-500 text-xs truncate">{DOMAIN_LABELS[bn.domain] ?? bn.domain}</div>
+                    <BatchBadge status={bn.ackStatus ?? bn.status} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Topology offline banner */}
+          {topologyOffline && (
+            <div role="alert" data-testid="topology-offline-banner"
+              className="flex items-center gap-2 rounded-xl border border-yellow-700/60 bg-yellow-950/30 px-4 py-3 text-yellow-300 text-xs font-semibold">
+              <AlertTriangle className="w-4 h-4 flex-shrink-0 text-yellow-400" />
+              Pi mesh topology is unavailable — showing WUP-registered nodes only
+            </div>
+          )}
+
+          {/* Node table */}
+          {loading && allNodes.length === 0 ? (
+            <div className="space-y-2">
+              {[...Array(3)].map((_, i) => <div key={i} className="h-14 rounded-xl border border-slate-800 bg-slate-900/40 animate-pulse" />)}
+            </div>
+          ) : allNodes.length === 0 ? (
+            <div className="rounded-xl border border-slate-800 bg-slate-900/20 p-10 text-center">
+              <Radio className="w-8 h-8 text-slate-600 mx-auto mb-3" />
+              <div className="text-slate-400 text-sm font-semibold">No Pi nodes discovered yet</div>
+              <div className="text-slate-600 text-xs mt-1 max-w-sm mx-auto">
+                Nodes appear once they announce via <code className="font-mono">/api/pi-mesh/announce</code> or check in via the WUP polling cycle.
+              </div>
+              <button
+                onClick={() => setSubTab("install")}
+                className="mt-4 px-4 py-2 rounded-lg bg-amber-700 hover:bg-amber-600 text-white text-xs font-semibold transition-colors"
+              >
+                ← Get install command
+              </button>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-slate-700/50 overflow-hidden">
+              {/* Header */}
+              <div className="grid grid-cols-[32px_minmax(0,1fr)_180px_140px_110px_80px_72px] gap-2 px-4 py-2.5 bg-slate-900/80 border-b border-slate-800 text-xs font-bold text-slate-500 uppercase tracking-wide items-center">
+                <div>
+                  <button onClick={toggleSelectAll} className="hover:text-amber-400 transition-colors">
+                    {allSelected ? <CheckSquare className="w-3.5 h-3.5 text-amber-400" /> : <Square className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+                <div>Node ID</div>
+                <div>Vertical</div>
+                <div>Tier</div>
+                <div>WUP Status</div>
+                <div>IP</div>
+                <div />
+              </div>
+
+              {allNodes.map(peer => {
+                const a          = assignments[peer.node_id];
+                const wup        = wupNodes.find(w => w.node_id === peer.node_id);
+                const isExpanded = expandedNode === peer.node_id;
+                const batchResult = batchNodes.find(bn => bn.nodeId === peer.node_id);
+                const isSelected  = selectedNodes.has(peer.node_id);
+                const inlineInfo  = inlineMap[peer.node_id];
+                const isInline    = inlineInfo?.inline_mode === true;
+
+                return (
+                  <div key={peer.node_id} className="border-b border-slate-800/60 last:border-0">
+                    <div className={`grid grid-cols-[32px_minmax(0,1fr)_180px_140px_110px_80px_72px] gap-2 px-4 py-3 items-center hover:bg-slate-800/30 transition-colors ${isExpanded ? "bg-slate-800/20" : ""}`}>
+                      <div>
+                        <button onClick={() => toggleSelect(peer.node_id)} className="text-slate-500 hover:text-amber-400 transition-colors">
+                          {isSelected ? <CheckSquare className="w-3.5 h-3.5 text-amber-400" /> : <Square className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-slate-200 text-xs font-bold truncate">{peer.node_id}</span>
+                          {isInline && <InlineBadge info={inlineInfo} />}
+                        </div>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${peer.status === "active" ? "bg-emerald-400" : "bg-slate-600"}`} />
+                          <span className="text-xs text-slate-600 truncate">
+                            {peer.last_seen ? new Date(peer.last_seen).toLocaleTimeString() : "never seen"}
+                          </span>
+                        </div>
+                      </div>
+                      <div>
+                        <select value={a?.domain ?? ""} onChange={e => updateDomain(peer.node_id, e.target.value)}
+                          className="w-full bg-slate-900/60 border border-slate-700 rounded-md px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-amber-600">
+                          {DOMAIN_OPTIONS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <select value={a?.tier ?? "ot"} onChange={e => updateTier(peer.node_id, e.target.value)}
+                          disabled={!a?.domain}
+                          className="w-full bg-slate-900/60 border border-slate-700 rounded-md px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-amber-600 disabled:opacity-40">
+                          {TIER_OPTIONS.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        {batchResult
+                          ? <BatchBadge status={batchResult.ackStatus ?? batchResult.status} />
+                          : <WupBadge status={a?.domain ? (wup?.ack_status ?? null) : null} />}
+                      </div>
+                      <div className="text-xs font-mono text-slate-500 truncate">{peer.ip_address ?? wup?.ip_addr ?? "—"}</div>
+                      <div className="flex items-center justify-end gap-1">
+                        {a?.domain && (
+                          <>
+                            <button
+                              onClick={() => { setConfigNode(peer.node_id); setSubTab("configure"); }}
+                              title="Configure placement & checklist"
+                              className="text-slate-600 hover:text-sky-400 transition-colors"
+                            >
+                              <Settings className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => clearAssignment(peer.node_id)}
+                              title="Clear vertical assignment"
+                              className="text-slate-600 hover:text-rose-400 transition-colors"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                        {isInline && (
+                          <button onClick={() => setExpandedNode(isExpanded ? null : peer.node_id)}
+                            className="text-slate-500 hover:text-amber-400 transition-colors">
+                            {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Expanded — only for inline details (placement moved to Configure tab) */}
+                    {isExpanded && isInline && (
+                      <div className="px-4 pb-3 pt-2 bg-slate-900/20 border-t border-slate-800/60">
+                        <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+                          <div className="text-xs text-slate-500 mb-1.5 font-mono uppercase tracking-wide">Install command for this node</div>
+                          {a?.domain ? (
+                            <>
+                              <code className="text-xs text-emerald-300 font-mono break-all">
+                                curl -fsSL "{API}/api/kojie/pi/script?target={a.domain}" | bash
+                              </code>
+                              <div className="mt-1 text-xs text-slate-600 font-mono">
+                                tier: <span className="text-slate-400">{a.tier}</span>
+                                {" · "}apps: <span className="text-slate-400">{TIER_APPS[a.tier] ?? a.tier}</span>
+                              </div>
+                            </>
+                          ) : (
+                            <span className="text-xs text-slate-600">Assign a vertical first</span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          TAB: Configure
+      ══════════════════════════════════════════════════════════════════════ */}
+      {subTab === "configure" && (
+        <div className="space-y-5">
+          {/* Node selector */}
+          <div className="flex items-center gap-3">
+            <label className="text-xs text-slate-400 font-semibold whitespace-nowrap">Select node:</label>
+            {assignedNodes.length === 0 ? (
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-slate-600">No assigned nodes yet.</span>
+                <button onClick={() => setSubTab("nodes")}
+                  className="text-xs text-amber-400 hover:text-amber-300 underline">
+                  Go to Nodes → assign a vertical first
+                </button>
+              </div>
+            ) : (
+              <select
+                value={configNode}
+                onChange={e => setConfigNode(e.target.value)}
+                className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200 focus:outline-none focus:border-amber-500"
+              >
+                <option value="">— pick a node —</option>
+                {assignedNodes.map(n => {
+                  const a = assignments[n.node_id];
+                  return (
+                    <option key={n.node_id} value={n.node_id}>
+                      {n.node_id} — {DOMAIN_LABELS[a?.domain] ?? a?.domain}
+                    </option>
+                  );
+                })}
+              </select>
+            )}
+          </div>
+
+          {configNode && configAssignment && (
+            <>
+              {/* Header strip */}
+              <div className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/40 px-4 py-2.5">
+                <div className="w-2 h-2 rounded-full flex-shrink-0 bg-emerald-400" />
+                <span className="text-slate-200 text-sm font-bold">{configNode}</span>
+                <span className="text-xs text-slate-500">{DOMAIN_LABELS[configAssignment.domain] ?? configAssignment.domain}</span>
+                <span className={`ml-auto text-xs font-mono px-2 py-0.5 rounded border ${TIER_COLORS[configAssignment.tier] ?? "border-slate-700 text-slate-400"}`}>
+                  {configAssignment.tier}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* Physical Placement */}
+                <div className="rounded-xl border border-slate-700/60 bg-slate-900/40 p-5">
+                  <div className="flex items-center gap-2 mb-4">
+                    <MapPin className="w-4 h-4 text-amber-400" />
+                    <span className="text-amber-300 text-xs font-bold uppercase tracking-wide">Physical Placement</span>
+                  </div>
+                  <div className="space-y-3">
+                    {(([
+                      ["locationLabel",    "Location Label",    "e.g. Survey Trailer A — East Wing"],
+                      ["rackRoom",         "Rack / Room",       "e.g. Rack 3B, Row 2, Slot 4"],
+                      ["networkInterface", "Network Interface", "e.g. eth0 — LSC lab LAN"],
+                      ["powerSource",      "Power Source",      "e.g. UPS-backed 5V/3A supply"],
+                      ["connectedSensors", "Connected Sensors", "e.g. GMC-500 (USB0), DHT22 (GPIO)"],
+                      ["regulatoryZone",   "Regulatory Zone",   "e.g. 10 CFR 50 Appendix B Zone"],
+                    ] as const)).map(([key, label, ph]) => (
+                      <div key={key}>
+                        <label className="block text-xs text-slate-500 mb-0.5">{label}</label>
+                        <input type="text" value={configPlacement[key as keyof PlacementData]} placeholder={ph}
+                          onChange={e => setPlacementEdits(prev => ({
+                            ...prev,
+                            [configNode]: { ...configPlacement, [key]: e.target.value }
+                          }))}
+                          className="w-full bg-slate-950/60 border border-slate-700/60 rounded-md px-2.5 py-2 text-xs text-slate-300 placeholder-slate-600 focus:outline-none focus:border-amber-600" />
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    onClick={() => savePlacement(configNode)}
+                    disabled={!configIsEditing}
+                    className="mt-4 w-full py-2 rounded-lg bg-amber-700 hover:bg-amber-600 disabled:bg-slate-800 disabled:text-slate-600 text-white text-xs font-bold transition-colors"
+                  >
+                    {configIsEditing ? "Save Placement" : "Placement Saved ✓"}
+                  </button>
+                </div>
+
+                {/* Process Checklist */}
+                <div className="rounded-xl border border-slate-700/60 bg-slate-900/40 p-5">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Shield className="w-4 h-4 text-emerald-400" />
+                    <span className="text-emerald-300 text-xs font-bold uppercase tracking-wide">Deployment Checklist</span>
+                    {(PROCESS_STEPS[configAssignment.domain] ?? []).length > 0 && (
+                      <span className="ml-auto text-xs font-mono text-slate-600">
+                        {(PROCESS_STEPS[configAssignment.domain] ?? []).filter((_, i) => !!checks[`${configNode}:${i}`]).length}
+                        /{(PROCESS_STEPS[configAssignment.domain] ?? []).length} done
+                      </span>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    {(PROCESS_STEPS[configAssignment.domain] ?? []).map((step, i) => {
+                      const key  = `${configNode}:${i}`;
+                      const done = !!checks[key];
+                      return (
+                        <button key={i} onClick={() => toggleCheck(key)}
+                          className={`w-full flex items-start gap-2.5 text-left p-2.5 rounded-lg transition-colors ${done ? "bg-emerald-950/30 border border-emerald-800/40" : "bg-slate-900/40 border border-slate-800/40 hover:border-slate-700"}`}>
+                          <span className={`mt-0.5 flex-shrink-0 w-4 h-4 rounded border flex items-center justify-center text-xs font-bold ${done ? "bg-emerald-600 border-emerald-500 text-white" : "border-slate-600"}`}>
+                            {done ? "✓" : ""}
+                          </span>
+                          <span className={`text-xs leading-relaxed ${done ? "text-emerald-300/60 line-through" : "text-slate-400"}`}>{step}</span>
+                        </button>
+                      );
+                    })}
+                    {(PROCESS_STEPS[configAssignment.domain] ?? []).length === 0 && (
+                      <p className="text-xs text-slate-600 text-center py-4">No checklist defined for this vertical.</p>
+                    )}
+                  </div>
+                  <div className="mt-3 text-[10px] text-slate-600 text-center">Checklist saved in this browser</div>
+                </div>
+              </div>
+
+              {/* Install command */}
+              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="text-xs text-slate-500 font-mono uppercase tracking-wide">Install command for {configNode}</div>
+                  <CopyButton
+                    text={`curl -fsSL "${API}/api/kojie/pi/script?target=${configAssignment.domain}" | bash`}
+                    label="Copy"
+                  />
+                </div>
+                <code className="text-xs text-emerald-300 font-mono break-all">
+                  curl -fsSL "{API}/api/kojie/pi/script?target={configAssignment.domain}" | bash
+                </code>
+                <div className="mt-1.5 text-xs text-slate-600 font-mono">
+                  tier: <span className="text-slate-400">{configAssignment.tier}</span>
+                  {" · "}apps: <span className="text-slate-400">{TIER_APPS[configAssignment.tier] ?? configAssignment.tier}</span>
+                </div>
+              </div>
+            </>
+          )}
+
+          {configNode && !configAssignment && (
+            <div className="rounded-xl border border-slate-800 bg-slate-900/20 p-6 text-center">
+              <p className="text-slate-500 text-sm">Node <code className="font-mono">{configNode}</code> has no vertical assignment.</p>
+              <button onClick={() => setSubTab("nodes")} className="mt-3 text-xs text-amber-400 underline">Go assign one →</button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          TAB: Reference
+      ══════════════════════════════════════════════════════════════════════ */}
+      {subTab === "reference" && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 px-1">
+            <BookOpen className="w-4 h-4 text-sky-400" />
+            <span className="text-sky-300 text-xs font-bold uppercase tracking-wide">Vertical Deployment Reference</span>
+            <span className="text-xs text-slate-600 ml-auto">{Object.keys(PROCESS_STEPS).length} verticals</span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            {Object.entries(PROCESS_STEPS).map(([domain, steps]) => (
+              <div key={domain} className="rounded-xl border border-slate-800 bg-slate-900/20 overflow-hidden">
+                <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800/60">
+                  <div>
+                    <div className="text-slate-200 text-xs font-bold">{DOMAIN_LABELS[domain] ?? domain}</div>
+                    <div className="text-slate-600 text-[10px] font-mono mt-0.5">{domain}</div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <span className="text-xs font-mono text-slate-600">{steps.length} steps</span>
+                    <button
+                      onClick={() => {
+                        setInstallVertical(domain);
+                        setSubTab("install");
+                      }}
+                      className="text-[10px] font-semibold px-2 py-0.5 rounded border border-amber-700/60 bg-amber-950/20 text-amber-400 hover:bg-amber-900/30 transition-colors"
+                    >
+                      Install →
+                    </button>
+                  </div>
+                </div>
+                <ol className="px-4 py-3 space-y-1.5 list-decimal list-inside">
+                  {steps.map((s, i) => (
+                    <li key={i} className="text-slate-500 text-[11px] leading-relaxed pt-0.5">{s}</li>
+                  ))}
+                </ol>
               </div>
             ))}
           </div>
         </div>
       )}
-
-      {/* ── Topology offline banner ─────────────────────────────────────────────── */}
-      {topologyOffline && (
-        <div
-          role="alert"
-          data-testid="topology-offline-banner"
-          className="flex items-center gap-2 rounded-xl border border-yellow-700/60 bg-yellow-950/30 px-4 py-3 text-yellow-300 text-xs font-semibold"
-        >
-          <AlertTriangle className="w-4 h-4 flex-shrink-0 text-yellow-400" />
-          Pi mesh topology is unavailable — showing WUP-registered nodes only
-        </div>
-      )}
-
-      {/* ── Node topology table ──────────────────────────────────────────────────── */}
-      {loading && allNodes.length === 0 ? (
-        <div className="space-y-2">
-          {[...Array(3)].map((_, i) => <div key={i} className="h-14 rounded-xl border border-slate-800 bg-slate-900/40 animate-pulse" />)}
-        </div>
-      ) : allNodes.length === 0 ? (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/20 p-10 text-center">
-          <Radio className="w-8 h-8 text-slate-600 mx-auto mb-3" />
-          <div className="text-slate-400 text-sm font-semibold">No Pi nodes discovered yet</div>
-          <div className="text-slate-600 text-xs mt-1 max-w-sm mx-auto">
-            Nodes appear here once they announce via <code className="font-mono">/api/pi-mesh/announce</code> or check in via the WUP polling cycle.
-          </div>
-        </div>
-      ) : (
-        <div className="rounded-xl border border-slate-700/50 overflow-hidden">
-          {/* Header */}
-          <div className="grid grid-cols-[32px_minmax(0,1fr)_180px_140px_110px_80px_72px] gap-2 px-4 py-2.5 bg-slate-900/80 border-b border-slate-800 text-xs font-bold text-slate-500 uppercase tracking-wide items-center">
-            <div>
-              <button onClick={toggleSelectAll} className="hover:text-amber-400 transition-colors">
-                {allSelected ? <CheckSquare className="w-3.5 h-3.5 text-amber-400" /> : <Square className="w-3.5 h-3.5" />}
-              </button>
-            </div>
-            <div>Node ID</div>
-            <div>Vertical</div>
-            <div>Tier</div>
-            <div>WUP Status</div>
-            <div>IP</div>
-            <div />
-          </div>
-
-          {allNodes.map(peer => {
-            const a          = assignments[peer.node_id];
-            const wup        = wupNodes.find(w => w.node_id === peer.node_id);
-            const isExpanded = expandedNode === peer.node_id;
-            const batchResult = batchNodes.find(bn => bn.nodeId === peer.node_id);
-            const isSelected  = selectedNodes.has(peer.node_id);
-            const placement   = placementEdits[peer.node_id] ?? a?.placement ?? (a?.domain ? getDefaultPlacement(a.domain) : EMPTY_PLACEMENT);
-            const isEditing   = !!placementEdits[peer.node_id];
-            const inlineInfo  = inlineMap[peer.node_id];
-            const isInline    = inlineInfo?.inline_mode === true;
-
-            return (
-              <div key={peer.node_id} className="border-b border-slate-800/60 last:border-0">
-                {/* Row */}
-                <div className={`grid grid-cols-[32px_minmax(0,1fr)_180px_140px_110px_80px_72px] gap-2 px-4 py-3 items-center hover:bg-slate-800/30 transition-colors ${isExpanded ? "bg-slate-800/20" : ""}`}>
-                  <div>
-                    <button onClick={() => toggleSelect(peer.node_id)} className="text-slate-500 hover:text-amber-400 transition-colors">
-                      {isSelected ? <CheckSquare className="w-3.5 h-3.5 text-amber-400" /> : <Square className="w-3.5 h-3.5" />}
-                    </button>
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-slate-200 text-xs font-bold truncate">{peer.node_id}</span>
-                      {isInline && <InlineBadge info={inlineInfo} />}
-                    </div>
-                    <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${peer.status === "active" ? "bg-emerald-400" : "bg-slate-600"}`} />
-                      <span className="text-xs text-slate-600 truncate">
-                        {peer.last_seen ? new Date(peer.last_seen).toLocaleTimeString() : "never seen"}
-                      </span>
-                    </div>
-                  </div>
-                  <div>
-                    <select value={a?.domain ?? ""} onChange={e => updateDomain(peer.node_id, e.target.value)}
-                      className="w-full bg-slate-900/60 border border-slate-700 rounded-md px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-amber-600">
-                      {DOMAIN_OPTIONS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <select value={a?.tier ?? "ot"} onChange={e => updateTier(peer.node_id, e.target.value)}
-                      disabled={!a?.domain}
-                      className="w-full bg-slate-900/60 border border-slate-700 rounded-md px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-amber-600 disabled:opacity-40">
-                      {TIER_OPTIONS.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    {batchResult
-                      ? <BatchBadge status={batchResult.ackStatus ?? batchResult.status} />
-                      : <WupBadge status={a?.domain ? (wup?.ack_status ?? null) : null} />}
-                  </div>
-                  <div className="text-xs font-mono text-slate-500 truncate">{peer.ip_address ?? wup?.ip_addr ?? "—"}</div>
-                  <div className="flex items-center justify-end gap-1">
-                    {a?.domain && (
-                      <button
-                        onClick={() => clearAssignment(peer.node_id)}
-                        title="Clear vertical assignment"
-                        className="text-slate-600 hover:text-rose-400 transition-colors"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                    <button onClick={() => setExpandedNode(isExpanded ? null : peer.node_id)} disabled={!a?.domain}
-                      className="text-slate-500 hover:text-amber-400 transition-colors disabled:opacity-30">
-                      {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Expanded: placement card + process checklist */}
-                {isExpanded && a?.domain && (
-                  <div className="px-4 pb-4 bg-slate-900/20 border-t border-slate-800/60">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-
-                      {/* Physical Placement Card */}
-                      <div className="rounded-xl border border-slate-700/60 bg-slate-900/40 p-4">
-                        <div className="flex items-center gap-2 mb-3">
-                          <MapPin className="w-4 h-4 text-amber-400" />
-                          <span className="text-amber-300 text-xs font-bold uppercase tracking-wide">Physical Placement</span>
-                        </div>
-                        <div className="space-y-2">
-                          {(([
-                            ["locationLabel",    "Location Label",    "e.g. Survey Trailer A — East Wing"],
-                            ["rackRoom",         "Rack / Room",       "e.g. Rack 3B, Row 2, Slot 4"],
-                            ["networkInterface", "Network Interface", "e.g. eth0 — LSC lab LAN"],
-                            ["powerSource",      "Power Source",      "e.g. UPS-backed 5V/3A supply"],
-                            ["connectedSensors", "Connected Sensors", "e.g. GMC-500 (USB0), DHT22 (GPIO)"],
-                            ["regulatoryZone",   "Regulatory Zone",   "e.g. 10 CFR 50 Appendix B Zone"],
-                          ] as const)).map(([key, label, ph]) => (
-                            <div key={key}>
-                              <label className="block text-xs text-slate-500 mb-0.5">{label}</label>
-                              <input type="text" value={placement[key as keyof PlacementData]} placeholder={ph}
-                                onChange={e => setPlacementEdits(prev => ({ ...prev, [peer.node_id]: { ...placement, [key]: e.target.value } }))}
-                                className="w-full bg-slate-950/60 border border-slate-700/60 rounded-md px-2.5 py-1.5 text-xs text-slate-300 placeholder-slate-600 focus:outline-none focus:border-amber-600" />
-                            </div>
-                          ))}
-                        </div>
-                        <button onClick={() => savePlacement(peer.node_id)} disabled={!isEditing}
-                          className="mt-3 w-full py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 disabled:bg-slate-800 disabled:text-slate-600 text-white text-xs font-semibold transition-colors">
-                          {isEditing ? "Save Placement" : "Placement Saved ✓"}
-                        </button>
-                      </div>
-
-                      {/* Process Management Checklist */}
-                      <div className="rounded-xl border border-slate-700/60 bg-slate-900/40 p-4">
-                        <div className="flex items-center gap-2 mb-3">
-                          <Shield className="w-4 h-4 text-emerald-400" />
-                          <span className="text-emerald-300 text-xs font-bold uppercase tracking-wide">Process Checklist</span>
-                          <span className="ml-auto text-xs text-slate-600 font-mono truncate">{DOMAIN_LABELS[a.domain] ?? a.domain}</span>
-                        </div>
-                        <div className="space-y-2">
-                          {(PROCESS_STEPS[a.domain] ?? []).map((step, i) => {
-                            const key  = `${peer.node_id}:${i}`;
-                            const done = !!checks[key];
-                            return (
-                              <button key={i} onClick={() => toggleCheck(key)}
-                                className={`w-full flex items-start gap-2.5 text-left p-2 rounded-lg transition-colors ${done ? "bg-emerald-950/30 border border-emerald-800/40" : "bg-slate-900/40 border border-slate-800/40 hover:border-slate-700"}`}>
-                                <span className={`mt-0.5 flex-shrink-0 w-4 h-4 rounded border flex items-center justify-center text-xs font-bold ${done ? "bg-emerald-600 border-emerald-500 text-white" : "border-slate-600"}`}>
-                                  {done ? "✓" : ""}
-                                </span>
-                                <span className={`text-xs leading-relaxed ${done ? "text-emerald-300/60 line-through" : "text-slate-400"}`}>{step}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <div className="mt-2 text-xs text-slate-600 text-center">Checklist state saved locally in this browser</div>
-                      </div>
-                    </div>
-
-                    {/* Install command */}
-                    <div className="mt-3 rounded-lg bg-slate-950/60 border border-slate-800 p-3">
-                      <div className="text-xs text-slate-500 mb-1.5 font-mono uppercase tracking-wide">Install command for this node</div>
-                      <code className="text-xs text-emerald-300 font-mono break-all">
-                        curl -fsSL "{API}/api/kojie/pi/script?target={a.domain}" | bash
-                      </code>
-                      <div className="mt-1 text-xs text-slate-600 font-mono">
-                        tier: <span className="text-slate-400">{a.tier}</span>
-                        {" · "}apps: <span className="text-slate-400">{TIER_APPS[a.tier] ?? a.tier}</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* ── Vertical deployment reference ──────────────────────────────────────── */}
-      <div className="rounded-xl border border-slate-800/60 bg-slate-900/20 p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <Server className="w-4 h-4 text-sky-400" />
-          <span className="text-sky-300 text-xs font-bold uppercase tracking-wide">Vertical Deployment Reference</span>
-          <span className="text-xs text-slate-600 ml-auto">click any card to expand checklist</span>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-          {Object.entries(PROCESS_STEPS).map(([domain, steps]) => (
-            <div key={domain} className="rounded-lg bg-slate-900/60 border border-slate-800">
-              <button onClick={() => setExpandedChecklist(expandedChecklist === domain ? null : domain)}
-                className="w-full flex items-center justify-between gap-2 p-3 text-left">
-                <span className="text-slate-200 text-xs font-bold truncate">{DOMAIN_LABELS[domain] ?? domain}</span>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <span className="text-xs font-mono text-slate-600">{steps.length} steps</span>
-                  {expandedChecklist === domain
-                    ? <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
-                    : <ChevronRight className="w-3.5 h-3.5 text-slate-500" />}
-                </div>
-              </button>
-              {expandedChecklist === domain && (
-                <ol className="px-3 pb-3 space-y-1.5 list-decimal list-inside border-t border-slate-800">
-                  {steps.map((s, i) => <li key={i} className="text-slate-500 text-xs leading-relaxed pt-1.5">{s}</li>)}
-                </ol>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
 
     </div>
   );
