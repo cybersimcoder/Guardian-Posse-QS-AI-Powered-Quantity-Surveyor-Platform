@@ -4191,8 +4191,10 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 `;
     }
 
-    res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    res.setHeader("Content-Disposition", `attachment; filename="gp-${target}-install.sh"`);
+    res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
+    // No Content-Disposition here — `attachment` causes older curl builds to
+    // refuse piping to stdout ("cannot generate a binary file").  The download
+    // button in the UI uses the HTML <a download="..."> attribute instead.
     res.send(domainScript);
     return;
   }
@@ -4659,8 +4661,7 @@ echo "    journalctl -u gp-mesh-hub   -f"
 echo "    journalctl -u ollama        -f"
 echo ""
 `;
-    res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    res.setHeader("Content-Disposition", 'attachment; filename="gp-pi1-hub-install.sh"');
+    res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
     res.send(pi1Script);
     return;
   }
@@ -4870,8 +4871,7 @@ echo ""
 `;
 
   // Send PI2 script and return
-  res.setHeader("Content-Type", "text/plain; charset=utf-8");
-  res.setHeader("Content-Disposition", 'attachment; filename="gp-pi2-field-agent-install.sh"');
+  res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
   res.send(script);
 });
 
