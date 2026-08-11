@@ -69,7 +69,7 @@ M2="ARCS certification skipped"
 M3="--skip-arcs set"
 
 # ── Authoritative TARGETS array ───────────────────────────────────────────────
-# 7 SovereignPi targets (GP-#1847–#1853).
+# 8 SovereignPi targets (GP-#1847–#1853 + FAM-PHN GP-#2010–#2019).
 # Keep this list in sync with the "SovereignPi Hardware Series" section of
 # kojie-hub.ts.  The reconciliation block below will catch any mismatch.
 TARGETS=(
@@ -80,6 +80,7 @@ TARGETS=(
   "pcm-signal-pi"
   "postquantum-pi"
   "cmmc-pi"
+  "personal-hub-networking-pi"
 )
 
 # ── Dynamic target extraction from source ─────────────────────────────────────

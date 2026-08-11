@@ -211,7 +211,7 @@ const PI_NODES = [
       { icon: Database, label: "16:1 compression ratio",     color: "hsl(265 55% 66%)" },
       { icon: Lock,     label: "CRTA telemetry chain",       color: "hsl(4 72% 55%)" },
     ],
-    compat: ["PCM^RTOS", "FAM-VCR", "NeurPac", "CRTA"],
+    compat: ["PCM^RTOS", "FAM-VCR", "Nucleus", "CRTA"],
   },
 ];
 

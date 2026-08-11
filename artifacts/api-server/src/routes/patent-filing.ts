@@ -24,14 +24,13 @@ const FILING_DIR = path.resolve(
 );
 
 // Explicit allowlist — no directory traversal possible.
+// NOTE: Drawing PDFs are Guardian Posse IP — not served publicly.
+// Only the PART A specification markdown files are accessible here.
+// Drawing files require partner-level access; contact Guardian Posse, LLC directly.
 const ALLOWED_FILES: Record<string, string> = {
-  "56-sovereign-codebook-sifting-chain-drawings.pdf":     "application/pdf",
   "56-sovereign-codebook-sifting-chain.md":               "text/markdown; charset=utf-8",
-  "57-codeword-encryption-session-suite-drawings.pdf":    "application/pdf",
   "57-codeword-encryption-session-suite.md":              "text/markdown; charset=utf-8",
-  "58-nucleus-codec-attestation-drawings.pdf":            "application/pdf",
   "58-nucleus-codec-attestation.md":                      "text/markdown; charset=utf-8",
-  "88-pcmrtos-governance-bundle-drawings.pdf":            "application/pdf",
   "88-pcmrtos-governance-bundle.md":                      "text/markdown; charset=utf-8",
 };
 

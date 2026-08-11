@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ChevronDown, Cpu, Shield, RefreshCw, BarChart2, Clock, GitMerge, Key, BookOpen, Layers, Lock, Activity, CheckSquare, Zap, CheckCircle2, AlertCircle, FileText, Download } from "lucide-react";
+import { ChevronDown, Cpu, Shield, RefreshCw, BarChart2, Clock, GitMerge, Key, BookOpen, Layers, Lock, Activity, CheckSquare, Zap, CheckCircle2, AlertCircle, FileText } from "lucide-react";
 import { useState } from "react";
 import { getApiBase } from "@/lib/api";
 
@@ -484,52 +484,20 @@ export default function SovereignNucleusCodecAttestation() {
           </div>
         </motion.div>
 
-        {/* Filing Packet */}
-        <motion.div {...reveal} className="rounded-2xl border border-white/8 p-6">
-          <p className="text-[10px] font-mono uppercase tracking-widest mb-4 text-center" style={{ color: `${COLOR}60` }}>
+        {/* Filing Notice */}
+        <motion.div {...reveal} className="rounded-2xl border border-white/8 p-6 text-center">
+          <p className="text-[10px] font-mono uppercase tracking-widest mb-3" style={{ color: `${COLOR}60` }}>
             USPTO Filing Packet · Application #58 · Filed 2026-08-01
           </p>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <a
-              href={`${getApiBase()}/api/patent-filing/applications/58-nucleus-codec-attestation-drawings.pdf`}
-              target="_blank"
-              rel="noopener noreferrer"
-              download
-              className="flex items-start gap-3 p-4 rounded-xl border hover:bg-white/3 transition-colors group"
-              style={{ borderColor: `${COLOR}25`, background: `${COLOR}06` }}
-            >
-              <div className="p-2 rounded-lg shrink-0" style={{ background: `${COLOR}15` }}>
-                <FileText className="h-4 w-4" style={{ color: COLOR }} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: `${COLOR}70` }}>
-                  Drawing PDF · Application #58
-                </p>
-                <p className="text-sm font-semibold text-slate-300 group-hover:text-white transition-colors leading-snug">
-                  Nucleus Codec Attestation System — Drawings
-                </p>
-                <p className="text-[10px] text-slate-600 mt-1">37 CFR 1.84 black-and-white line art</p>
-              </div>
-              <Download className="h-4 w-4 text-slate-600 group-hover:text-slate-400 shrink-0 mt-0.5" />
-            </a>
-            <div className="flex items-start gap-3 p-4 rounded-xl border border-white/6 bg-white/2">
-              <div className="p-2 rounded-lg shrink-0" style={{ background: `${COLOR}10` }}>
-                <FileText className="h-4 w-4 text-slate-500" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5 text-slate-600">
-                  PART A Specification · Application #58
-                </p>
-                <p className="text-sm font-semibold text-slate-400 leading-snug">
-                  58-nucleus-codec-attestation.md
-                </p>
-                <p className="text-[10px] text-slate-600 mt-1">
-                  Full claims + spec · patent-filing/applications/
-                </p>
-              </div>
-            </div>
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <FileText className="h-4 w-4" style={{ color: COLOR }} />
+            <p className="text-sm font-semibold text-slate-300">Nucleus Codec Attestation System</p>
           </div>
-          <p className="text-[10px] font-mono text-slate-700 text-center mt-4">
+          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+            Patent drawings and technical specifications are on file with the USPTO and held under
+            Guardian Posse, LLC IP security. Contact us for partner-level access.
+          </p>
+          <p className="text-[10px] font-mono text-slate-700 mt-4">
             NCAEI-CR · NCAEO-CR · NCACR-CR · NCADR-CR · NCAVR-CR · NCAPT-CR · NCACC-CR · NCAAK-CR · NCAGF-CR · NCASD-CR
           </p>
         </motion.div>

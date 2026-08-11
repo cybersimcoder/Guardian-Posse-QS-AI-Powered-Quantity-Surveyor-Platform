@@ -4,7 +4,7 @@ import {
   Database, Filter, Layers, BarChart3, TrendingUp, BookOpen,
   ShieldCheck, GitBranch, Fingerprint, Lock, ChevronDown,
   ChevronUp, CheckCircle2, ArrowRight, Link2, Activity,
-  FileText, Download
+  FileText
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -361,47 +361,20 @@ export default function SovereignCodebookSuite() {
         </div>
       </section>
 
-      {/* ── Filing Packet ── */}
+      {/* ── Filing Notice ── */}
       <section className="py-16 px-6 border-b border-border/40">
-        <div className="mx-auto max-w-5xl">
-          <div className="text-center mb-8">
-            <p className="text-xs font-mono uppercase tracking-widest text-amber-400/60 mb-2">USPTO Filing Packet · Application #56 · Filed 2026-08-01</p>
-            <h2 className="text-2xl font-display font-bold mb-2">Filing Packet</h2>
-            <p className="text-sm text-slate-400 max-w-lg mx-auto">Download the USPTO drawing PDF and access the PART A specification for application #56.</p>
+        <div className="mx-auto max-w-5xl text-center">
+          <p className="text-xs font-mono uppercase tracking-widest text-amber-400/60 mb-2">USPTO Filing Packet · Application #56 · Filed 2026-08-01</p>
+          <h2 className="text-2xl font-display font-bold mb-3">Patent Filing</h2>
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <FileText className="h-4 w-4 text-amber-400" />
+            <p className="text-sm font-semibold text-slate-300">Governed Codebook Derivation System</p>
           </div>
-          <div className="grid sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
-            <a
-              href={`${getApiBase()}/api/patent-filing/applications/56-sovereign-codebook-sifting-chain-drawings.pdf`}
-              target="_blank"
-              rel="noopener noreferrer"
-              download
-              className="flex items-start gap-3 p-4 rounded-xl border hover:opacity-90 transition-all group"
-              style={{ borderColor: "#f59e0b25", background: "#f59e0b06" }}
-            >
-              <div className="p-2 rounded-lg shrink-0" style={{ background: "#f59e0b15", border: "1px solid #f59e0b25" }}>
-                <FileText className="h-4 w-4 text-amber-400" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5 text-amber-400/70">Drawing PDF · Application #56</p>
-                <p className="text-sm font-semibold text-slate-300 group-hover:text-white transition-colors leading-snug">
-                  Governed Codebook Derivation System — Drawings
-                </p>
-                <p className="text-[10px] text-slate-600 mt-1">37 CFR 1.84 black-and-white line art</p>
-              </div>
-              <Download className="h-4 w-4 text-slate-600 group-hover:text-slate-400 shrink-0 mt-0.5" />
-            </a>
-            <div className="flex items-start gap-3 p-4 rounded-xl border border-white/6 bg-white/2">
-              <div className="p-2 rounded-lg shrink-0" style={{ background: "#f59e0b10", border: "1px solid #f59e0b20" }}>
-                <FileText className="h-4 w-4 text-slate-500" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5 text-slate-600">PART A Specification · Application #56</p>
-                <p className="text-sm font-semibold text-slate-400 leading-snug">56-sovereign-codebook-sifting-chain.md</p>
-                <p className="text-[10px] text-slate-600 mt-1">Full claims + spec · patent-filing/applications/</p>
-              </div>
-            </div>
-          </div>
-          <p className="text-[10px] font-mono text-slate-700 text-center mt-6">
+          <p className="text-sm text-slate-500 max-w-lg mx-auto leading-relaxed">
+            Patent drawings and technical specifications are on file with the USPTO and held under
+            Guardian Posse, LLC IP security. Contact us for partner-level access.
+          </p>
+          <p className="text-[10px] font-mono text-slate-700 mt-6">
             CBSDI-CR · CBSFT-CR · CBSCS-CR · CBSEC-CR · CBSVA-CR · CBSCP-CR · CBSGA-CR · CBSRV-CR · CBSGF-CR · CBSSD-CR
           </p>
         </div>

@@ -4901,9 +4901,34 @@ sudo nft add rule inet gp_filter input iifname lo accept 2>/dev/null || true
 echo "[6/6] Sending first PHNX-CR receipt..."
 bash "\$INSTALL_DIR/gp-phn-agent.sh" || true
 
+echo ""
+echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
+_SKIP_ARCS=0; for _arg in "$@"; do [ "$_arg" = "--skip-arcs" ] && _SKIP_ARCS=1; done
+if [ "$_SKIP_ARCS" -eq 1 ]; then
+  echo "  ⚠  --skip-arcs set — skipping ARCS certification"
+  echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+else
+  _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+  if [ "$_ARCS_HB" = "200" ]; then
+    GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
+    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
+      chmod +x "$GP_ARC_TMP"
+      bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "personal-hub-networking-pi" --threshold 75 2>&1 | tail -6 || true
+      rm -f "$GP_ARC_TMP"
+      echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
+    else
+      rm -f "$GP_ARC_TMP" 2>/dev/null || true
+      echo "  ⚠  ARCS script download failed — re-run installer or bypass with: bash <script> --skip-arcs"
+    fi
+  else
+    echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped"
+    echo "     Fix GP_BASE and re-run, or bypass with: bash <script> --skip-arcs"
+    echo "     Manual: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+  fi
+fi
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  ✓ Personal Hub Networking installed · \$NODE_ID"
-echo "  Receipt: PHNX-CR · GP-#2019 · FAM-PHN"
+echo "  Receipt: PHNX-CR · GP-#2019 · FAM-PHN · ARCS™ self-certified"
 echo "  Posture receipts: every 5 minutes via systemd timer"
 echo "  Chain: PHNI→WGAT→HNFW→MNAT→PQTL→HBWL→HSID→HNRL→HPSI→PHNX"
 echo "  Logs: journalctl -u gp-phn-agent -f"

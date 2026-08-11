@@ -4,12 +4,11 @@
  * Ten inventions that make Nucleus a zero-friction KISS install and extend it
  * into a fully attested compression layer — standalone or woven into the
  * PCM^RTOS chain — with every encode/decode operation producing a VeriGate
- * receipt that composes into the GP-NP-28 attestation algebra.
+ * receipt anchored to the GP governance chain.
  *
  * "The world's first sovereign compression codec. One command. Full receipts."
  *
  * Patent application: GP-NP-61 (non-provisional, filed 2026-08-01).
- * Extends: GP-NP-28, GP-NP-59 (FAM-ACA), GP-NP-60 (FAM-ZKP), FAM-NCA.
  */
 
 import { useState, useEffect, useRef } from "react";
@@ -142,7 +141,7 @@ const INVENTIONS = [
     receiptNote: "NKSSD-CR = SHA-256(NKSIB-CR ∥ NKSSB-CR ∥ NKSAC-CR ∥ NKSCV-CR ∥ NKSRT-CR ∥ NKSRX-CR ∥ NKSVG-CR ∥ NKSCS-CR ∥ NKSOF-CR ∥ nucleus_version ∥ codebook_hash ∥ node_id)",
     claims: ["Binds all 9 FAM-NKS receipts — entire sovereignty stack auditable from one hash", "Includes nucleus_version and codebook_hash — software + codebook are bound together", "NKSSD-CR can be verified by any party with only the 9 constituent receipt hashes", "Related application: GP-NP-61 (non-provisional, filed 2026-08-01)"],
     realWorld: "Annual compliance audits, continuous monitoring dashboards, supply chain attestation — any context where a single authoritative posture claim is needed for a Nucleus field node.",
-    frameworks: ["GP-NP-28 (Trust Monoid composition)", "GP-NP-61 (this family)", "CMMC L2 CA.3.162", "FedRAMP CA-7"],
+    frameworks: ["GP-NP-61 (this family)", "CMMC L2 CA.3.162", "FedRAMP CA-7"],
   },
 ];
 

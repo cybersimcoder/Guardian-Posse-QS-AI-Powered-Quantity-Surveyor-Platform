@@ -245,11 +245,11 @@ const PRODUCTS: Product[] = [
     version: "Cross-Platform Sovereignty Suite · FAM-SC2",
     tagline: "Every Platform. One Cryptographic Handshake.",
     oneLiner:
-      "SpiderClaw V2 is the cross-platform sovereignty layer that unifies every Guardian Posse artifact — AtomBeam Grid, Guardian QS, Verified Legal AI, Kojie Tools, GPCybersecurity.com — into a single sealed sovereignty chain. Nine inventions. One handshake. No platform left unreceipted.", // atombeam-brand-ok
+      "SpiderClaw V2 is the cross-platform sovereignty layer that unifies every Guardian Posse artifact — Guardian Posse Grid, Guardian QS, Verified Legal AI, Kojie Tools, GPCybersecurity.com — into a single sealed sovereignty chain. Nine inventions. One handshake. No platform left unreceipted.",
     specs: [
       { label: "Inventions",    value: "9 · SC2PX/ER/FX/OF/VG/AG/TG/QP/SC2SD-CR" },
       { label: "Receipt chain", value: "SC2PX-CR through SC2SD-CR · Merkle root sealed" },
-      { label: "Platforms",     value: "6 cross-platform bridges · VCG · AtomBeam · QS · Legal AI · Kojie · GP Cyber" }, // atombeam-brand-ok
+      { label: "Platforms",     value: "6 cross-platform bridges · VCG · GP Grid · QS · Legal AI · Kojie · GP Cyber" },
       { label: "Offline mode",  value: "SC2OF-CR · air-gap persisted sovereignty receipt" },
       { label: "VeriGate bind", value: "SC2VG-CR · every platform binding verified by VeriGate²" },
       { label: "Deployment",    value: "SaaS · On-Prem · Air-Gap · Offline bundle" },
@@ -505,7 +505,7 @@ const PRODUCTS: Product[] = [
     ],
     badge: "FAM-SMC · GP-#1161–#1170",
     ctaLabel: "View PQ Messenger",
-    ctaHref: "/pq-messenger",
+    ctaHref: "/guardianposse-grid/pq-messenger",
     patents: "FAM-SMC · GP-#1161–#1170 · FAM-FS frequency sovereignty · GP-#1151–#1160",
   },
 ];
@@ -729,7 +729,8 @@ function ProductModal({ p, onClose }: { p: Product; onClose: () => void }) {
               </div>
             )}
 
-            {/* CTA */}
+            {/* CTA — external (http) and cross-artifact (/guardianposse-grid/*) use plain <a>;
+                 guardian-qs-internal paths use wouter <Link> for client-side navigation. */}
             {p.ctaHref.startsWith("http") ? (
               <a
                 href={p.ctaHref}
@@ -740,6 +741,16 @@ function ProductModal({ p, onClose }: { p: Product; onClose: () => void }) {
               >
                 {p.ctaLabel}
                 <ExternalLink className="w-4 h-4" />
+              </a>
+            ) : p.ctaHref.startsWith("/guardian") ? (
+              /* Cross-artifact navigation — must be a full page load, not a wouter pushState */
+              <a
+                href={p.ctaHref}
+                className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-bold text-sm transition-all duration-200"
+                style={{ background: p.accent, color: "#070a0c" }}
+              >
+                {p.ctaLabel}
+                <ArrowRight className="w-4 h-4" />
               </a>
             ) : (
               <Link

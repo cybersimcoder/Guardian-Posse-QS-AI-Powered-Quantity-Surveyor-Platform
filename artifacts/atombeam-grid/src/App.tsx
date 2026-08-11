@@ -27,18 +27,18 @@ const VerigatePiTestbed                  = lazy(() => import("@/pages/VerigatePi
 const VirtualSwitchTestbed               = lazy(() => import("@/pages/VirtualSwitchTestbed"));
 const VerigateSovereignBridge            = lazy(() => import("@/pages/VerigateSovereignBridge"));
 const SovereignPlatformNetwork           = lazy(() => import("@/pages/SovereignPlatformNetwork"));
-const NeurPacTelemetry                   = lazy(() => import("@/pages/NeurPacTelemetry"));
-const NeurPacHowItWorks                  = lazy(() => import("@/pages/NeurPacHowItWorks"));
+const NucleusCodecTelemetry              = lazy(() => import("@/pages/NeurPacTelemetry"));
+const NucleusHowItWorks                  = lazy(() => import("@/pages/NeurPacHowItWorks"));
 const Maritime                           = lazy(() => import("@/pages/Maritime"));
 const AccreditationMatrix                = lazy(() => import("@/pages/AccreditationMatrix"));
 const ReceiptLedger                      = lazy(() => import("@/pages/ReceiptLedger"));
-const NeurPacFirstUseCase                = lazy(() => import("@/pages/NeurPacFirstUseCase"));
+const NucleusFirstUseCase                = lazy(() => import("@/pages/NeurPacFirstUseCase"));
 const NuclearTelemetry                   = lazy(() => import("@/pages/NuclearTelemetry"));
 const GpNuclearRtos                      = lazy(() => import("@/pages/GpNuclearRtos"));
 const LinacOpticalLab                    = lazy(() => import("@/pages/LinacOpticalLab"));
 const CommsChainHub                      = lazy(() => import("@/pages/CommsChainHub"));
 const SecurityPostureBriefing            = lazy(() => import("@/pages/SecurityPostureBriefing"));
-const NeurPacTestbed                     = lazy(() => import("@/pages/NeurPacTestbed"));
+const NucleusTestbed                     = lazy(() => import("@/pages/NeurPacTestbed"));
 const QuantumReadiness                   = lazy(() => import("@/pages/QuantumReadiness"));
 const NucleusCodec                       = lazy(() => import("@/pages/NucleusCodec"));
 const NucleusCompression                 = lazy(() => import("@/pages/NucleusCompression"));
@@ -100,7 +100,7 @@ const AiGoverner                         = lazy(() => import("@/pages/AiGoverner
 const AiGovernerCyber                    = lazy(() => import("@/pages/AiGovernerCyber"));
 const PcmCybersecurity                   = lazy(() => import("@/pages/PcmCybersecurity"));
 const RtosPcm                            = lazy(() => import("@/pages/RtosPcm"));
-const NeurPacC2Demo                      = lazy(() => import("@/pages/NeurPacC2Demo"));
+const NucleusC2Demo                      = lazy(() => import("@/pages/NeurPacC2Demo"));
 const NucleusGcq                         = lazy(() => import("@/pages/NucleusGcq"));
 const NucleusNativeCodec                 = lazy(() => import("@/pages/NucleusNativeCodec"));
 const GpGovernerCouncil                  = lazy(() => import("@/pages/GpGovernerCouncil"));
@@ -141,7 +141,7 @@ const ArtailsBridge                      = lazy(() => import("@/pages/ArtailsBri
 const RtosAgnosticWrapper                = lazy(() => import("@/pages/RtosAgnosticWrapper"));
 const LocalTrainingGovernance            = lazy(() => import("@/pages/LocalTrainingGovernance"));
 const NucleusOtComplyBridge              = lazy(() => import("@/pages/NucleusOtComplyBridge"));
-const NeurPacFieldTopology               = lazy(() => import("@/pages/NeurPacFieldTopology"));
+const NucleusFieldTopology               = lazy(() => import("@/pages/NeurPacFieldTopology"));
 const NucleusRtosMaritime                = lazy(() => import("@/pages/NucleusRtosMaritime"));
 const NucleusNuclearRtos                 = lazy(() => import("@/pages/NucleusNuclearRtos"));
 const NuclearRtosSecurity                = lazy(() => import("@/pages/NuclearRtosSecurity"));
@@ -227,8 +227,8 @@ const ConfigMgmtEvidence                 = lazy(() => import("@/pages/ConfigMgmt
 const IncidentResponseEvidence           = lazy(() => import("@/pages/IncidentResponseEvidence"));
 const ItOtBridgeEvidence                 = lazy(() => import("@/pages/ItOtBridgeEvidence"));
 const DistributedArchEvidence            = lazy(() => import("@/pages/DistributedArchEvidence"));
-const NeurPacDeploymentEvidence          = lazy(() => import("@/pages/NeurPacDeploymentEvidence"));
-const NeurPacOperationalEvidence         = lazy(() => import("@/pages/NeurPacOperationalEvidence"));
+const NucleusDeploymentEvidence          = lazy(() => import("@/pages/NeurPacDeploymentEvidence"));
+const NucleusOperationalEvidence         = lazy(() => import("@/pages/NeurPacOperationalEvidence"));
 const RecoveryVerificationEvidence       = lazy(() => import("@/pages/RecoveryVerificationEvidence"));
 const AutonomousUpdateEvidence           = lazy(() => import("@/pages/AutonomousUpdateEvidence"));
 const SupplyChainEvidence                = lazy(() => import("@/pages/SupplyChainEvidence"));
@@ -345,8 +345,8 @@ function Router() {
             <Route path="/virtual-switch-testbed" component={VirtualSwitchTestbed} />
             <Route path="/verigate-sovereign-bridge" component={VerigateSovereignBridge} />
             <Route path="/sovereign-platform-network" component={SovereignPlatformNetwork} />
-            <Route path="/pcm-telemetry" component={NeurPacTelemetry} />
-            <Route path="/pcm-how-it-works" component={NeurPacHowItWorks} />
+            <Route path="/pcm-telemetry" component={NucleusCodecTelemetry} />
+            <Route path="/pcm-how-it-works" component={NucleusHowItWorks} />
             <Route path="/maritime" component={Maritime} />
             <Route path="/accreditation" component={AccreditationMatrix} />
             <Route path="/pipeline" component={LivePipeline} />
@@ -359,14 +359,14 @@ function Router() {
             <Route path="/team" component={TeamMatrix} />
             <Route path="/contact" component={Contact} />
             <Route path="/receipts" component={ReceiptLedger} />
-            <Route path="/verigate-first-use-case" component={NeurPacFirstUseCase} />
+            <Route path="/verigate-first-use-case" component={NucleusFirstUseCase} />
             <Route path="/nuclear-telemetry" component={NuclearTelemetry} />
             <Route path="/gpnuclear-rtos" component={GpNuclearRtos} />
             <Route path="/linac" component={LinacOpticalLab} />
             <Route path="/comms-chain" component={CommsChainHub} />
             <Route path="/security-briefing" component={SecurityPostureBriefing} />
-            <Route path="/pcm-testbed" component={NeurPacTestbed} />
-            <Route path="/nucleus-testbed" component={NeurPacTestbed} />
+            <Route path="/pcm-testbed" component={NucleusTestbed} />
+            <Route path="/nucleus-testbed" component={NucleusTestbed} />
             <Route path="/quantum-readiness" component={QuantumReadiness} />
             <Route path="/lwqp-checkpoint" component={LwqpCheckpointVerifier} />
             <Route path="/cyber-ai-governance" component={CyberAiGovernance} />
@@ -388,8 +388,8 @@ function Router() {
             <Route path="/incident-response-evidence" component={IncidentResponseEvidence} />
             <Route path="/it-ot-bridge" component={ItOtBridgeEvidence} />
             <Route path="/distributed-arch" component={DistributedArchEvidence} />
-            <Route path="/pcm-deployment" component={NeurPacDeploymentEvidence} />
-            <Route path="/pcm-operational" component={NeurPacOperationalEvidence} />
+            <Route path="/pcm-deployment" component={NucleusDeploymentEvidence} />
+            <Route path="/pcm-operational" component={NucleusOperationalEvidence} />
             <Route path="/recovery-verification" component={RecoveryVerificationEvidence} />
             <Route path="/autonomous-update" component={AutonomousUpdateEvidence} />
             <Route path="/supply-chain-evidence" component={SupplyChainEvidence} />
@@ -585,7 +585,7 @@ function Router() {
             <Route path="/ai-governer-cyber" component={AiGovernerCyber} />
             <Route path="/pcm-cybersecurity" component={PcmCybersecurity} />
             <Route path="/rtospcm" component={RtosPcm} />
-            <Route path="/pcm-c2" component={NeurPacC2Demo} />
+            <Route path="/pcm-c2" component={NucleusC2Demo} />
             <Route path="/nucleus-gcq" component={NucleusGcq} />
             <Route path="/nucleus-native-codec" component={NucleusNativeCodec} />
             <Route path="/gp-governer-council" component={GpGovernerCouncil} />
@@ -622,7 +622,7 @@ function Router() {
             <Route path="/artrails-bridge" component={ArtailsBridge} />
             <Route path="/rtos-agnostic-wrapper" component={RtosAgnosticWrapper} />
             <Route path="/local-training-governance" component={LocalTrainingGovernance} />
-            <Route path="/nucleus-field-topology" component={NeurPacFieldTopology} />
+            <Route path="/nucleus-field-topology" component={NucleusFieldTopology} />
             <Route path="/nucleus-rtos-maritime" component={NucleusRtosMaritime} />
             <Route path="/nucleus-nuclear-rtos" component={NucleusNuclearRtos} />
             <Route path="/nuclear-rtos-security" component={NuclearRtosSecurity} />

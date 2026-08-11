@@ -287,19 +287,19 @@ export default function SovereignMessengerService() {
 
         {/* Footer CTA */}
         <div className="border-t border-border/40 pt-6 flex flex-wrap items-center gap-4">
-          <Link
-            href="/secure-comms-hub"
+          <a
+            href="/guardianposse-grid/secure-comms"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-mono border transition-colors hover:opacity-80"
             style={{ color: INDIGO, borderColor: `${INDIGO}30`, background: `${INDIGO}08` }}
           >
             <Radio className="w-3.5 h-3.5" /> SecureCommsHub
-          </Link>
-          <Link
-            href="/pq-messenger"
+          </a>
+          <a
+            href="/guardianposse-grid/pq-messenger"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-mono border border-border text-muted-foreground transition-colors hover:border-primary/40"
           >
             PQ Messenger
-          </Link>
+          </a>
           <Link
             href="/verigate-squared"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-mono border border-border text-muted-foreground transition-colors hover:border-primary/40"

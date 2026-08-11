@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Key, Shield, Link2, BarChart3, RefreshCw, Layers, Lock,
   RotateCcw, Fingerprint, CheckCircle2, ChevronDown, ChevronUp,
-  ArrowRight, Activity, Zap, BookOpen, FileText, Download
+  ArrowRight, Activity, Zap, BookOpen, FileText
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -367,47 +367,20 @@ export default function SovereignCodewordEncryption() {
         </div>
       </section>
 
-      {/* ── Filing Packet ── */}
+      {/* ── Filing Notice ── */}
       <section className="py-16 px-6 border-b border-border/40">
-        <div className="mx-auto max-w-5xl">
-          <div className="text-center mb-8">
-            <p className="text-xs font-mono uppercase tracking-widest text-violet-400/60 mb-2">USPTO Filing Packet · Application #57 · Filed 2026-08-01</p>
-            <h2 className="text-2xl font-display font-bold mb-2">Filing Packet</h2>
-            <p className="text-sm text-slate-400 max-w-lg mx-auto">Download the USPTO drawing PDF and access the PART A specification for application #57.</p>
+        <div className="mx-auto max-w-5xl text-center">
+          <p className="text-xs font-mono uppercase tracking-widest text-violet-400/60 mb-2">USPTO Filing Packet · Application #57 · Filed 2026-08-01</p>
+          <h2 className="text-2xl font-display font-bold mb-3">Patent Filing</h2>
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <FileText className="h-4 w-4 text-violet-400" />
+            <p className="text-sm font-semibold text-slate-300">Position-Bound Codeword Encryption System</p>
           </div>
-          <div className="grid sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
-            <a
-              href={`${getApiBase()}/api/patent-filing/applications/57-codeword-encryption-session-suite-drawings.pdf`}
-              target="_blank"
-              rel="noopener noreferrer"
-              download
-              className="flex items-start gap-3 p-4 rounded-xl border hover:opacity-90 transition-all group"
-              style={{ borderColor: "#7c3aed25", background: "#7c3aed06" }}
-            >
-              <div className="p-2 rounded-lg shrink-0" style={{ background: "#7c3aed15", border: "1px solid #7c3aed25" }}>
-                <FileText className="h-4 w-4 text-violet-400" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5 text-violet-400/70">Drawing PDF · Application #57</p>
-                <p className="text-sm font-semibold text-slate-300 group-hover:text-white transition-colors leading-snug">
-                  Position-Bound Codeword Encryption System — Drawings
-                </p>
-                <p className="text-[10px] text-slate-600 mt-1">37 CFR 1.84 black-and-white line art</p>
-              </div>
-              <Download className="h-4 w-4 text-slate-600 group-hover:text-slate-400 shrink-0 mt-0.5" />
-            </a>
-            <div className="flex items-start gap-3 p-4 rounded-xl border border-white/6 bg-white/2">
-              <div className="p-2 rounded-lg shrink-0" style={{ background: "#7c3aed10", border: "1px solid #7c3aed20" }}>
-                <FileText className="h-4 w-4 text-slate-500" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5 text-slate-600">PART A Specification · Application #57</p>
-                <p className="text-sm font-semibold text-slate-400 leading-snug">57-codeword-encryption-session-suite.md</p>
-                <p className="text-[10px] text-slate-600 mt-1">Full claims + spec · patent-filing/applications/</p>
-              </div>
-            </div>
-          </div>
-          <p className="text-[10px] font-mono text-slate-700 text-center mt-6">
+          <p className="text-sm text-slate-500 max-w-lg mx-auto leading-relaxed">
+            Patent drawings and technical specifications are on file with the USPTO and held under
+            Guardian Posse, LLC IP security. Contact us for partner-level access.
+          </p>
+          <p className="text-[10px] font-mono text-slate-700 mt-6">
             CWEGK-CR · CWESC-CR · CWESP-CR · CWECV-CR · CWERT-CR · CWECC-CR · CWEVL-CR · CWEAK-CR · CWEGF-CR · CWESD-CR
           </p>
         </div>

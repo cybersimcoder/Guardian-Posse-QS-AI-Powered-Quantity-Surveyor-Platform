@@ -14,8 +14,6 @@ import { isAdminEmail } from "@workspace/admin-emails";
 import NotFound from "@/pages/not-found";
 import NuclearHubPreview from "@/pages/NuclearHubPreview";
 import SiteCommandCenter from "@/pages/SiteCommandCenter";
-import AcaExtensions from "@/pages/AcaExtensions";
-import ZkpAttestationSuite from "@/pages/ZkpAttestationSuite";
 import NucleusKissSuite from "@/pages/NucleusKissSuite";
 import ArtailsBridge from "@/pages/ArtailsBridge";
 import SafetyBeacon from "@/pages/SafetyBeacon";
@@ -668,8 +666,6 @@ function GatedRouter() {
             <Route path="/white-label-governance" component={WhiteLabelGovernance} />
             <Route path="/sovereign-composer" component={SovereignComposer} />
             <Route path="/white-label-updates" component={WhiteLabelUpdates} />
-            <Route path="/aca-extensions" component={AcaExtensions} />
-            <Route path="/zkp-attestation-suite" component={ZkpAttestationSuite} />
             <Route path="/nucleus-kiss-suite" component={NucleusKissSuite} />
             <Route path="/gp-rtos-ai" component={GpRtosAiSovereignty} />
             <Route path="/pcm4-stack" component={Pcm4SovereigntyStack} />

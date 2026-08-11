@@ -16,13 +16,13 @@
 // time. If DATABASE_URL is absent the suite skips gracefully rather than
 // failing.
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import express from "express";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import jwt from "jsonwebtoken";
 import { generateToken } from "../middleware/security.js";
-import sscRouter from "./ssc.js";
+import sscRouter, { sscTableReady } from "./ssc.js";
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 
@@ -53,6 +53,9 @@ function startTestServer(): Promise<{ url: string; close: () => Promise<void> }>
 // ─────────────────────────────────────────────────────────────────────────────
 
 describeIfDb("SSC admin endpoints — auth gating", () => {
+
+  // Await the runtime table bootstrap before any test seeds or queries the table.
+  beforeAll(async () => { await sscTableReady; });
 
   // ── POST /ssc/bundle-access-approve ─────────────────────────────────────────
 

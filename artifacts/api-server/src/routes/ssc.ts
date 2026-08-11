@@ -20,7 +20,9 @@ const router = Router();
 //           from both succeeding. ON CONFLICT DO NOTHING in the INSERT below
 //           relies on this index; if it cannot be created we hard-abort so that
 //           duplicate alert emails are never silently permitted.
-db.execute(sql`
+//
+// sscTableReady is exported so tests can await it in beforeAll before seeding.
+export const sscTableReady: Promise<void> = db.execute(sql`
   CREATE TABLE IF NOT EXISTS ssc_bundle_access_requests (
     id          SERIAL PRIMARY KEY,
     email       TEXT NOT NULL,
