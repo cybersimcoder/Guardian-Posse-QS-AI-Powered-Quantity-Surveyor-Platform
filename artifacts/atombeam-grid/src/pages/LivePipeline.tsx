@@ -869,7 +869,7 @@ function Mp4FrameDemo() {
       });
 
       video.addEventListener("error", () => {
-        setErrMsg("Could not decode video. Try a different MP4 file.");
+        setErrMsg("Could not decode video. The format may not be supported by this browser — try MP4, WebM, or MOV.");
         setStatus("error");
         URL.revokeObjectURL(url);
       });
@@ -878,7 +878,7 @@ function Mp4FrameDemo() {
     });
 
     video.addEventListener("error", () => {
-      setErrMsg("File could not be loaded. Ensure it is a valid MP4.");
+      setErrMsg("File could not be loaded. Ensure it is a valid video file (MP4, AVI, MOV, MKV, WebM, WMV). Note: AVI/MKV playback depends on your browser's codec support.");
       setStatus("error");
       URL.revokeObjectURL(url);
     });
@@ -900,19 +900,20 @@ function Mp4FrameDemo() {
 
       <div className="p-4 space-y-4">
         <p className="text-xs font-mono text-muted-foreground/88 leading-relaxed">
-          Upload an MP4 to demonstrate VeriGate's frame-level integrity model. The browser extracts up to 20 evenly-spaced
+          Upload a video to demonstrate VeriGate's frame-level integrity model. The browser extracts up to 20 evenly-spaced
           frames, computes an 8×8 perceptual hash (pHash) per frame, and measures Hamming distance between consecutive frames.
           Hamming 0–10 = <span className="text-primary">verified</span> (lossless content continuity), 11–20 = <span className="text-amber-400">anomaly</span> (motion spike or
           compression artifact), &gt;20 = <span className="text-sky-400">scene-cut</span> (expected discontinuity). This mirrors the
           VeriGate <code className="bg-muted/40 px-0.5 rounded">videoFrame.phash</code> chain check logic.
+          Supported formats: <span className="text-foreground/70">MP4, AVI, MOV, MKV, WebM, WMV, FLV</span> (AVI/MKV/WMV require browser codec support).
         </p>
 
         <div className="flex items-center gap-4">
           <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded border border-border bg-muted/20 hover:bg-muted/40 transition-colors text-xs font-mono text-foreground">
-            <span>Choose MP4 file</span>
+            <span>Choose video file</span>
             <input
               type="file"
-              accept="video/mp4,video/*"
+              accept="video/mp4,video/avi,video/x-msvideo,video/quicktime,video/x-matroska,video/webm,video/x-ms-wmv,video/x-flv,video/ogg,video/*,.mp4,.avi,.mov,.mkv,.webm,.wmv,.flv,.ogv"
               className="hidden"
               onChange={handleFile}
             />
