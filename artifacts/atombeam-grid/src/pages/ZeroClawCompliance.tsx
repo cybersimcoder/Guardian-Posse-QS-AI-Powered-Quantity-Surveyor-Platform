@@ -5,6 +5,7 @@
 // FAM-ZC · GP-#769–#884 cross-chain compliance sovereignty
 
 import { useState } from "react";
+import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -592,10 +593,10 @@ export default function ZeroClawCompliance() {
             { label: "← Home Network Setup", href: "/home-network" },
             { label: "SpiderClaw C2 →", href: "/spiderclaw" },
           ].map(({ label, href }) => (
-            <a key={href} href={href}
+            <Link key={href} href={href}
               className="flex items-center gap-2 rounded-xl border border-border/30 px-4 py-2.5 text-sm text-muted-foreground hover:bg-muted/20 hover:text-foreground transition-all">
               {label}
-            </a>
+            </Link>
           ))}
         </div>
       </div>
