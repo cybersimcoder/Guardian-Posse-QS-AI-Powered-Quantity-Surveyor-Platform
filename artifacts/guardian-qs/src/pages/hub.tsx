@@ -2603,25 +2603,27 @@ export default function Hub() {
             {/* Text */}
             <div className="flex-1 text-center md:text-left">
               <div className="text-[10px] font-mono uppercase tracking-widest text-primary mb-1">
-                Live · 11 stages · CRTA-anchored
+                Live · 14 stages · CRTA-anchored
               </div>
               <h3 className="text-xl font-bold text-foreground mb-2">
                 Governance Flow Simulator
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-lg">
-                Watch a real AI decision flow through every capability —
-                PCM^RTOS compression, VeriGate dual gate, AI Governer attestation,
-                SpiderClaw relay, Evidence Vault, Compliance Posture, Secure Law,
-                and the final CRTA root seal — live, stage by stage, with every
-                cryptographic receipt issued in sequence.
+                Watch a live install of Guardian Posse's AI governance package —
+                ARCS self-certification, GP OS bootstrap, then the full 11-stage
+                governance chain through PCM^RTOS compression, VeriGate dual gate,
+                AI Governer, SpiderClaw relay, Evidence Vault, Compliance Posture,
+                Secure Law, and the final CRTA root seal — every cryptographic
+                receipt issued in sequence. Includes a compliance posture update and
+                cost savings configurator.
               </p>
               <div className="mt-4 flex flex-wrap gap-2 justify-center md:justify-start text-[10px] font-mono">
-                {["INPUT-CR","NFSC-CR","VGA-CR","VGB-CR","GGAV-CR","SC2VG-CR","EVCC-CR","OICDB-CR","CRTA-CR"].map(code => (
+                {["PKG-CR","ARCSD-CR","GPOS-CR","INPUT-CR","NFSC-CR","VGA-CR","VGB-CR","GGAV-CR","SC2VG-CR"].map(code => (
                   <span key={code} className="px-2 py-0.5 rounded border border-primary/20 text-primary/60">
                     {code}
                   </span>
                 ))}
-                <span className="px-2 py-0.5 rounded border border-white/10 text-muted-foreground/40">+2 more</span>
+                <span className="px-2 py-0.5 rounded border border-white/10 text-muted-foreground/40">+5 more</span>
               </div>
             </div>
             {/* CTA */}

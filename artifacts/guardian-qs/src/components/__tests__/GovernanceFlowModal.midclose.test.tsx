@@ -3,8 +3,8 @@
  *
  * What is being tested
  * ────────────────────
- * GovernanceFlowModal schedules up to 23 setTimeout calls (2 per stage + 1
- * final).  If the user closes the modal while the simulation is running the
+ * GovernanceFlowModal schedules up to 29 setTimeout calls (2 per stage × 14
+ * stages + 1 final).  If the user closes the modal while the simulation is running the
  * cleanup effect fires, but a race between the timer callbacks and the unmount
  * could still cause "Can't perform a React state update on unmounted component"
  * warnings or silent uncaught exceptions.
@@ -74,14 +74,19 @@ afterEach(() => {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-/** Total simulation wall-clock time: 11 stages × (durationMs + 200 gap) + 200 final */
-const TOTAL_SIM_MS = 11 * (1000 + 200) + 200; // ≈ 13 400 ms (conservative upper bound)
+/**
+ * Total simulation wall-clock time: sum of all 14 stage durations + 200 ms gap
+ * after each + 200 ms final settle.
+ * Stages: 1100+1000+1000+900+1100+1000+1000+1200+900+900+1000+1000+1100+1300 = 14 500 ms
+ * Gaps:   14 × 200 = 2 800 ms   Final: 200 ms   Total: 17 500 ms (rounded up to 20 000)
+ */
+const TOTAL_SIM_MS = 20_000; // conservative upper bound
 
 /** Time to advance before closing (mid-run — several stages still pending) */
 const MID_RUN_MS = 3_000;
 
 /** Extra drain buffer well beyond the full simulation */
-const DRAIN_MS = 15_000;
+const DRAIN_MS = 25_000;
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -109,13 +114,13 @@ describe("GovernanceFlowModal — simulation start", () => {
     vi.useFakeTimers();
   });
 
-  it("shows the 'Simulating…' indicator after clicking Run Simulation", () => {
+  it("shows the 'Installing…' indicator after clicking Run Simulation", () => {
     render(<ModalHarness />);
     const runBtn = screen.getByRole("button", { name: /Run Simulation/i });
     act(() => {
       fireEvent.click(runBtn);
     });
-    expect(screen.getByText(/Simulating/i)).toBeTruthy();
+    expect(screen.getByText(/Installing/i)).toBeTruthy();
   });
 
   it("modal is still open after 3 s (mid-run, stages still pending)", () => {
@@ -128,8 +133,8 @@ describe("GovernanceFlowModal — simulation start", () => {
     });
     // Modal root is still in DOM
     expect(screen.getByText(/Governance Flow Simulator/i)).toBeTruthy();
-    // Simulation still running — "Simulating…" indicator present
-    expect(screen.getByText(/Simulating/i)).toBeTruthy();
+    // Install still running — "Installing…" indicator present
+    expect(screen.getByText(/Installing/i)).toBeTruthy();
   });
 });
 
@@ -146,7 +151,7 @@ describe("GovernanceFlowModal — mid-simulation close (timer leak check)", () =
       fireEvent.click(screen.getByRole("button", { name: /Run Simulation/i }));
     });
 
-    // Advance to mid-run (3 s in, ~5 stages of 11 still pending)
+    // Advance to mid-run (3 s in, ~9 stages of 14 still pending)
     act(() => {
       vi.advanceTimersByTime(MID_RUN_MS);
     });

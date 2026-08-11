@@ -1,20 +1,25 @@
 /**
  * GovernanceFlowModal.tsx
- * Full-screen animated simulation of a governed AI decision flowing through
- * every Guardian Posse capability — Input → PCM^RTOS → VeriGate → Governer
- * → SpiderClaw → Evidence → Compliance → Legal → CRTA Seal.
+ * Sovereign Package Install + Governance Chain Simulator
  *
- * "Run Simulation" triggers a live animated packet moving stage-by-stage.
- * Each stage issues its receipt code. The final panel accumulates the chain.
+ * Shows the complete GP AI Governance & Cybersecurity package being installed:
+ *   Phase 0: Sovereign Package Install (3 stages)
+ *   Phase 1: Live Governance Chain   (11 stages)
+ *
+ * After completion:
+ *   • Full package receipt (all 14 receipt codes, root hash, timestamp)
+ *   • Compliance Posture live update (CMMC L2 / NIST CSF / ZTA / FedRAMP)
+ *   • Cost Savings configurator (bandwidth / storage / labor / ROI)
  */
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  X, Play, RotateCcw, ChevronRight, CheckCircle2,
+  X, Play, RotateCcw, CheckCircle2,
   Cpu, Shield, Network, ShieldCheck, Scale, Activity,
   Database, Lock, Zap, FileText, ArrowRight, Radio,
-  Layers, GitMerge, Atom, Server, Copy, Check,
+  Layers, GitMerge, Copy, Check, Download, Package,
+  Server, TrendingDown, BarChart3, Settings, Sliders,
 } from "lucide-react";
 
 // ─── Stage definitions ────────────────────────────────────────────────────────
@@ -29,19 +34,60 @@ interface Stage {
   color: string;
   icon: React.ElementType;
   durationMs: number;
+  phase: 0 | 1; // 0 = install, 1 = governance chain
 }
 
 const STAGES: Stage[] = [
+  // ── Phase 0: Sovereign Package Install ──────────────────────────────────
+  {
+    id: "pkg-install",
+    label: "Sovereign Package Install",
+    sub: "gp-sovereign install --target pi",
+    receipt: "PKG-CR",
+    family: "GP-OS",
+    description: "gp-sovereign-governance@latest downloaded from the Kojie Hub. Bundle SHA-256 verified, WUPRL-CR receipt chain confirmed. 14 capability modules extracted.",
+    color: "#A78BFA",
+    icon: Package,
+    durationMs: 1100,
+    phase: 0,
+  },
+  {
+    id: "arcs",
+    label: "ARCS Self-Certification",
+    sub: "ARCS eligibility check · threshold 75",
+    receipt: "ARCSD-CR",
+    family: "FAM-ARCS",
+    description: "Autonomous RTOS Certification System scores the target node: firmware integrity, network posture, hardware attestation, and RTOS compliance. Score 91/100 — PASS.",
+    color: "#34D399",
+    icon: ShieldCheck,
+    durationMs: 1000,
+    phase: 0,
+  },
+  {
+    id: "gpos-boot",
+    label: "GP OS Bootstrap",
+    sub: "RTOS kernel · ZTA policy · PCM^RTOS",
+    receipt: "GPOS-CR",
+    family: "FAM-GPOS",
+    description: "GP_RTOS kernel initialized. Zero-Trust Architecture policy loaded. PCM^RTOS codec stack activated. SovereignPi hardware attestation issued. Node is governance-ready.",
+    color: "#60A5FA",
+    icon: Server,
+    durationMs: 1000,
+    phase: 0,
+  },
+
+  // ── Phase 1: Governance Chain ────────────────────────────────────────────
   {
     id: "input",
     label: "Raw Input",
     sub: "AI inference request",
     receipt: "INPUT-CR",
     family: "Platform",
-    description: "AI decision, sensor reading, or trade signal arrives at the gateway. Input hash + timestamp bound to the request.",
+    description: "AI decision, sensor reading, or trade signal arrives at the governance gateway. Input hash + timestamp sealed to the request. Replay guard active.",
     color: "#94A3B8",
     icon: Activity,
     durationMs: 900,
+    phase: 1,
   },
   {
     id: "pcm",
@@ -49,10 +95,11 @@ const STAGES: Stage[] = [
     sub: "Nucleus codec · 82% compression",
     receipt: "NFSC-CR",
     family: "FAM-NCCS",
-    description: "Nucleus PCM^RTOS compresses the payload 82%. Codec lock receipt issued — compression ratio, seed hash, and field-server ID all bound.",
+    description: "Nucleus PCM^RTOS compresses the payload 82%. Codec lock receipt issued — compression ratio, seed hash, and field-server ID all bound. Bandwidth cost drops immediately.",
     color: "#00E5FF",
     icon: Cpu,
     durationMs: 1100,
+    phase: 1,
   },
   {
     id: "vg-a",
@@ -64,6 +111,7 @@ const STAGES: Stage[] = [
     color: "#00E5FF",
     icon: Layers,
     durationMs: 1000,
+    phase: 1,
   },
   {
     id: "vg-b",
@@ -75,6 +123,7 @@ const STAGES: Stage[] = [
     color: "#818CF8",
     icon: Shield,
     durationMs: 1000,
+    phase: 1,
   },
   {
     id: "governer",
@@ -86,6 +135,7 @@ const STAGES: Stage[] = [
     color: "#F59E0B",
     icon: ShieldCheck,
     durationMs: 1200,
+    phase: 1,
   },
   {
     id: "spiderclaw",
@@ -97,17 +147,19 @@ const STAGES: Stage[] = [
     color: "#10B981",
     icon: Network,
     durationMs: 900,
+    phase: 1,
   },
   {
     id: "pi-mesh",
-    label: "Pi³ Telemetry",
-    sub: "Field agent heartbeat · air-gap ready",
+    label: "SovereignPi Mesh",
+    sub: "Field node heartbeat · air-gap ready",
     receipt: "PCTHB-CR",
     family: "FAM-PCT",
-    description: "Pi field agents receive the governed payload via the sovereign mesh. Each node issues a heartbeat receipt binding its hardware ID, firmware hash, and chain position.",
+    description: "SovereignPi field nodes receive the governed payload via the sovereign mesh. Each node issues a heartbeat receipt binding hardware ID, firmware hash, and chain position.",
     color: "#10B981",
     icon: Radio,
     durationMs: 900,
+    phase: 1,
   },
   {
     id: "evidence",
@@ -115,21 +167,23 @@ const STAGES: Stage[] = [
     sub: "HMAC-keyed audit record",
     receipt: "EVCC-CR",
     family: "FAM-EVC",
-    description: "Evidence Collection chain seals the HMAC-keyed audit record. Tamper-evident. The record is bound to the SpiderClaw relay receipt and the Governer attestation.",
+    description: "Evidence Collection chain seals the HMAC-keyed audit record. Tamper-evident. Bound to the SpiderClaw relay receipt and Governer attestation. Legally defensible.",
     color: "#8B5CF6",
     icon: Database,
     durationMs: 1000,
+    phase: 1,
   },
   {
     id: "compliance",
-    label: "Compliance Posture",
+    label: "Compliance Posture Update",
     sub: "CMMC L2 · FedRAMP · NERC CIP",
     receipt: "OICDB-CR",
     family: "FAM-OIC",
-    description: "OTComply Intelligence Hub updates the compliance posture dashboard. 95.5% CMMC L2 coverage. Relevant controls satisfied by this chain event are auto-marked.",
+    description: "OTComply Intelligence Hub updates the compliance posture. 95.5% CMMC L2 coverage. Relevant controls satisfied by this chain event are auto-marked and dashboard refreshed.",
     color: "#3B82F6",
     icon: FileText,
     durationMs: 1000,
+    phase: 1,
   },
   {
     id: "legal",
@@ -141,6 +195,7 @@ const STAGES: Stage[] = [
     color: "#0EA5E9",
     icon: Scale,
     durationMs: 1100,
+    phase: 1,
   },
   {
     id: "seal",
@@ -148,29 +203,61 @@ const STAGES: Stage[] = [
     sub: "Chain-of-custody · tamper-evident",
     receipt: "CRTA-CR",
     family: "PCM^RTOS",
-    description: "Cryptographic Root Trust Anchor closes the chain. Every receipt from Input → Legal is Merkle-bound. The CRTA receipt is the single verifiable proof of the entire governed event.",
+    description: "Cryptographic Root Trust Anchor closes the chain. Every receipt from PKG-Install → Legal is Merkle-bound. The CRTA receipt is the single verifiable proof of the entire governed event.",
     color: "#00E5FF",
     icon: Lock,
     durationMs: 1300,
+    phase: 1,
   },
 ];
 
+const INSTALL_STAGES = STAGES.filter(s => s.phase === 0);
+const CHAIN_STAGES   = STAGES.filter(s => s.phase === 1);
+
+// ─── Compliance posture ───────────────────────────────────────────────────────
+
+const POSTURE_FRAMEWORKS = [
+  { id: "cmmc", label: "CMMC L2", before: 71, after: 95.5, color: "#3B82F6", controls: "104 / 110 practices" },
+  { id: "nist", label: "NIST CSF 2.0", before: 68, after: 89, color: "#10B981", controls: "82 / 106 subcategories" },
+  { id: "zta", label: "Zero Trust Architecture", before: 54, after: 91, color: "#A78BFA", controls: "NIST SP 800-207 aligned" },
+  { id: "fedramp", label: "FedRAMP Ready", before: 0, after: 78, color: "#F59E0B", controls: "High baseline controls" },
+];
+
+// ─── Cost savings ─────────────────────────────────────────────────────────────
+
+function calcSavings(devices: number, gbPerMonth: number, inferenceCalls: number) {
+  const bwSavings   = Math.round(gbPerMonth * devices * 0.82 * 0.12); // 82% compression × $0.12/GB
+  const storageSave = Math.round(gbPerMonth * devices * 0.82 * 0.04 * 12 / 12); // annual / 12
+  const laborSave   = Math.round(devices * 140); // ~$140/device/month compliance labor
+  const inferenceSave = Math.round(inferenceCalls * 0.0008 * 0.31); // 31% fewer tokens via PCM^RTOS
+  return { bwSavings, storageSave, laborSave, inferenceSave, total: bwSavings + storageSave + laborSave + inferenceSave };
+}
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
 type StageStatus = "idle" | "active" | "done";
-
-// ─── Main component ───────────────────────────────────────────────────────────
-
 interface Props { open: boolean; onClose: () => void; autoStart?: boolean }
 
-export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
-  const [statuses, setStatuses] = useState<Record<string, StageStatus>>({});
-  const [running, setRunning] = useState(false);
-  const [done, setDone] = useState(false);
-  const [activeIdx, setActiveIdx] = useState(-1);
-  const [copied, setCopied] = useState(false);
-  const timerRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const chainPanelRef = useRef<HTMLDivElement>(null);
+// ─── Component ────────────────────────────────────────────────────────────────
 
-  // Close on Escape
+export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
+  const [statuses, setStatuses]     = useState<Record<string, StageStatus>>({});
+  const [running, setRunning]       = useState(false);
+  const [done, setDone]             = useState(false);
+  const [activeIdx, setActiveIdx]   = useState(-1);
+  const [copied, setCopied]         = useState(false);
+  const [postureVisible, setPostureVisible] = useState(false);
+  // cost savings sliders
+  const [devices, setDevices]       = useState(25);
+  const [gbPerMonth, setGbPerMonth] = useState(500);
+  const [inferenceCalls, setInferenceCalls] = useState(50000);
+  const timerRefs   = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const chainRef    = useRef<HTMLDivElement>(null);
+
+  // fake run timestamp for the receipt
+  const runTsRef = useRef<string>("");
+  const rootHashRef = useRef<string>("");
+
   useEffect(() => {
     if (!open) return;
     const fn = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -178,18 +265,14 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
     return () => window.removeEventListener("keydown", fn);
   }, [open, onClose]);
 
-  // Auto-start when opened via ?sim=1
   useEffect(() => {
     if (open && autoStart) {
-      // Small delay so the modal can finish mounting/animating
       const t = setTimeout(() => runSim(), 300);
       return () => clearTimeout(t);
     }
-  // runSim is stable (wrapped in useCallback with no deps that change)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, autoStart]);
 
-  // Reset all state on close (clear timers + stop any in-progress run)
   useEffect(() => {
     if (!open) {
       timerRefs.current.forEach(clearTimeout);
@@ -199,6 +282,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
       setDone(false);
       setActiveIdx(-1);
       setCopied(false);
+      setPostureVisible(false);
     }
   }, [open]);
 
@@ -209,15 +293,18 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
     setRunning(false);
     setDone(false);
     setActiveIdx(-1);
+    setPostureVisible(false);
   }, []);
 
   const runSim = useCallback(() => {
     reset();
     setRunning(true);
+    runTsRef.current = new Date().toISOString();
+    rootHashRef.current = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+      .map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
 
     let elapsed = 0;
     STAGES.forEach((stage, i) => {
-      // Activate stage
       const t1 = setTimeout(() => {
         setActiveIdx(i);
         setStatuses(s => ({ ...s, [stage.id]: "active" }));
@@ -226,28 +313,26 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
 
       elapsed += stage.durationMs;
 
-      // Complete stage
       const t2 = setTimeout(() => {
         setStatuses(s => ({ ...s, [stage.id]: "done" }));
-        if (chainPanelRef.current) {
-          chainPanelRef.current.scrollTop = chainPanelRef.current.scrollHeight;
-        }
+        if (chainRef.current) chainRef.current.scrollTop = chainRef.current.scrollHeight;
       }, elapsed);
       timerRefs.current.push(t2);
 
-      elapsed += 200; // brief pause between stages
+      elapsed += 200;
     });
 
-    // Finish
     const tDone = setTimeout(() => {
       setRunning(false);
       setDone(true);
       setActiveIdx(-1);
+      setTimeout(() => setPostureVisible(true), 600);
     }, elapsed + 200);
     timerRefs.current.push(tDone);
   }, [reset]);
 
   const doneStages = STAGES.filter(s => statuses[s.id] === "done");
+  const savings = calcSavings(devices, gbPerMonth, inferenceCalls);
 
   if (!open) return null;
 
@@ -259,52 +344,60 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex flex-col bg-background/97 backdrop-blur-sm overflow-hidden"
-          style={{ background: "rgba(5,15,30,0.97)" }}
+          className="fixed inset-0 z-50 flex flex-col overflow-hidden"
+          style={{ background: "rgba(5,15,30,0.98)" }}
         >
           {/* ── Header ── */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-border/40 shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center"
+                style={{ background: "rgba(0,229,255,0.12)", border: "1px solid rgba(0,229,255,0.3)" }}>
                 <GitMerge className="w-4 h-4 text-primary" />
               </div>
               <div>
-                <div className="text-[10px] font-mono uppercase tracking-widest text-primary">
-                  Guardian Posse™ · End-to-End Governance
+                <div className="text-[10px] font-mono uppercase tracking-widest" style={{ color: "#00E5FF80" }}>
+                  Guardian Posse™ · Sovereign AI Governance Package
                 </div>
-                <h2 className="text-lg font-bold text-foreground leading-tight">
+                <h2 className="text-base font-bold text-white leading-tight">
                   Governance Flow Simulator
                 </h2>
               </div>
+              {done && (
+                <motion.div
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold"
+                  style={{ background: "rgba(52,211,153,0.12)", border: "1px solid rgba(52,211,153,0.35)", color: "#34D399" }}
+                >
+                  <CheckCircle2 className="w-3 h-3" />
+                  INSTALLED · 14 receipts sealed
+                </motion.div>
+              )}
             </div>
-            <div className="flex items-center gap-3">
-              {!running && done && (
+            <div className="flex items-center gap-2">
+              {done && (
                 <button
                   onClick={() => {
                     const url = new URL(window.location.href);
                     url.searchParams.set("sim", "1");
                     navigator.clipboard.writeText(url.toString()).then(() => {
-                      setCopied(true);
-                      setTimeout(() => setCopied(false), 2000);
+                      setCopied(true); setTimeout(() => setCopied(false), 2000);
                     });
                   }}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all border border-primary/40 hover:border-primary/70"
-                  style={{ background: "rgba(0,229,255,0.07)", color: "#00E5FF" }}
-                  title="Copy shareable link"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border"
+                  style={{ background: "rgba(0,229,255,0.06)", borderColor: "rgba(0,229,255,0.3)", color: "#00E5FF" }}
                 >
-                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? "Copied!" : "Copy share link"}
+                  {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  {copied ? "Copied!" : "Share link"}
                 </button>
               )}
               {!running && (
                 <button
                   onClick={done ? reset : runSim}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold transition-all"
                   style={{
-                    background: done
-                      ? "rgba(255,255,255,0.08)"
-                      : "linear-gradient(135deg,#0ea5e9,#00E5FF)",
-                    color: done ? "rgba(255,255,255,0.7)" : "#071929",
+                    background: done ? "rgba(255,255,255,0.08)" : "linear-gradient(135deg,#0ea5e9,#00E5FF)",
+                    color: done ? "rgba(255,255,255,0.6)" : "#071929",
                   }}
                 >
                   {done ? <RotateCcw className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -312,332 +405,519 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                 </button>
               )}
               {running && (
-                <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/30 text-xs font-mono text-primary">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-primary/30 text-xs font-mono text-primary">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                  Simulating…
+                  Installing…
                 </div>
               )}
-              <button
-                onClick={onClose}
-                className="p-2 rounded-lg hover:bg-white/8 text-muted-foreground hover:text-foreground transition-colors"
-              >
+              <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/8 text-white/40 hover:text-white transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* ── Body ── */}
-          <div className="flex-1 overflow-hidden flex flex-col lg:flex-row gap-0 min-h-0">
+          {/* ── Body: 2-column ── */}
+          <div className="flex-1 overflow-hidden flex flex-col lg:flex-row min-h-0">
 
-            {/* Left: Pipeline stages */}
-            <div className="flex-1 overflow-y-auto px-4 md:px-6 py-5 min-h-0">
+            {/* Left: Stages + post-completion demo */}
+            <div className="flex-1 overflow-y-auto px-4 md:px-6 py-5 min-h-0 space-y-6">
+
+              {/* Pre-run hero */}
               {!running && !done && (
-                <div className="flex flex-col items-center justify-center py-10 gap-4 text-center">
-                  <div className="w-16 h-16 rounded-full border border-primary/25 bg-primary/8 flex items-center justify-center">
-                    <Play className="w-7 h-7 text-primary" />
+                <div className="flex flex-col items-center justify-center py-12 gap-5 text-center">
+                  <div className="relative">
+                    <div className="w-20 h-20 rounded-2xl flex items-center justify-center"
+                      style={{ background: "linear-gradient(135deg,rgba(0,229,255,0.12),rgba(167,139,250,0.12))", border: "1px solid rgba(0,229,255,0.2)" }}>
+                      <Package className="w-9 h-9" style={{ color: "#00E5FF" }} />
+                    </div>
+                    <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 2, repeat: Infinity }}
+                      className="absolute inset-0 rounded-2xl"
+                      style={{ boxShadow: "0 0 32px rgba(0,229,255,0.15)", pointerEvents: "none" }} />
                   </div>
                   <div>
-                    <p className="text-base font-semibold text-foreground mb-1">
-                      Watch a governed AI decision flow live
+                    <p className="text-lg font-bold text-white mb-1">gp-sovereign-governance · Package Install</p>
+                    <p className="text-sm text-white/50 max-w-lg leading-relaxed">
+                      Watch a live install of Guardian Posse's AI governance and cybersecurity package — ARCS certification,
+                      GP OS bootstrap, and the full 11-stage governance chain — with every cryptographic receipt issued in sequence.
                     </p>
-                    <p className="text-sm text-muted-foreground max-w-md">
-                      11 stages. 11 cryptographic receipts. One tamper-evident chain.
-                      Every Guardian Posse capability in sequence — from raw input to CRTA root seal.
-                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 justify-center">
+                    {["PKG-CR","ARCSD-CR","GPOS-CR","INPUT-CR","NFSC-CR","VGA-CR","VGB-CR","GGAV-CR","SC2VG-CR","PCTHB-CR","EVCC-CR","OICDB-CR","SLNB-CR","CRTA-CR"].map(r => (
+                      <span key={r} className="text-[9px] font-mono px-2 py-0.5 rounded border border-white/10 text-white/30">{r}</span>
+                    ))}
                   </div>
                   <button
                     onClick={runSim}
-                    className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold"
+                    className="flex items-center gap-2 px-7 py-3 rounded-xl text-sm font-bold"
                     style={{ background: "linear-gradient(135deg,#0ea5e9,#00E5FF)", color: "#071929" }}
                   >
                     <Play className="w-4 h-4" />
-                    Start Governance Simulation
+                    Start Sovereign Install
                   </button>
                 </div>
               )}
 
+              {/* Stages */}
               {(running || done) && (
-                <div className="space-y-2 max-w-3xl mx-auto">
-                  {STAGES.map((stage, i) => {
-                    const status = statuses[stage.id] ?? "idle";
-                    const isActive = status === "active";
-                    const isDone = status === "done";
-                    const isIdle = status === "idle";
-                    const Icon = stage.icon;
+                <div className="space-y-4 max-w-3xl mx-auto">
 
-                    return (
-                      <motion.div
-                        key={stage.id}
-                        initial={{ opacity: 0, x: -16 }}
-                        animate={{
-                          opacity: isIdle ? 0.35 : 1,
-                          x: 0,
-                        }}
-                        transition={{ duration: 0.3, delay: i * 0.03 }}
-                        className="rounded-xl border transition-all duration-300 p-3"
-                        style={{
-                          borderColor: isActive
-                            ? stage.color
-                            : isDone
-                            ? `${stage.color}40`
-                            : "rgba(255,255,255,0.07)",
-                          backgroundColor: isActive
-                            ? `${stage.color}12`
-                            : isDone
-                            ? `${stage.color}06`
-                            : "transparent",
-                          boxShadow: isActive
-                            ? `0 0 20px ${stage.color}25`
-                            : undefined,
-                        }}
-                      >
-                        <div className="flex items-center gap-3">
-                          {/* Status icon */}
-                          <div
-                            className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-all duration-300"
-                            style={{
-                              backgroundColor: isActive || isDone
-                                ? `${stage.color}20`
-                                : "rgba(255,255,255,0.04)",
-                              borderWidth: 1,
-                              borderStyle: "solid",
-                              borderColor: isActive || isDone
-                                ? stage.color
-                                : "rgba(255,255,255,0.10)",
-                            }}
-                          >
-                            {isDone ? (
-                              <CheckCircle2
-                                className="w-4 h-4"
-                                style={{ color: stage.color }}
-                              />
-                            ) : isActive ? (
-                              <motion.div
-                                animate={{ scale: [1, 1.15, 1] }}
-                                transition={{ duration: 0.6, repeat: Infinity }}
-                              >
-                                <Icon
-                                  className="w-4 h-4"
-                                  style={{ color: stage.color }}
-                                />
-                              </motion.div>
-                            ) : (
-                              <Icon className="w-4 h-4 text-muted-foreground/30" />
-                            )}
-                          </div>
+                  {/* Phase 0: Install */}
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded"
+                        style={{ background: "rgba(167,139,250,0.12)", color: "#A78BFA", border: "1px solid rgba(167,139,250,0.25)" }}>
+                        Phase 0 — Package Install
+                      </span>
+                      <div className="flex-1 h-px" style={{ background: "rgba(167,139,250,0.15)" }} />
+                    </div>
+                    <div className="space-y-2">
+                      {INSTALL_STAGES.map((stage, i) => <StageRow key={stage.id} stage={stage} status={statuses[stage.id] ?? "idle"} globalIdx={i} />)}
+                    </div>
+                  </div>
 
-                          {/* Info */}
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span
-                                className="text-sm font-semibold transition-colors duration-300"
-                                style={{
-                                  color: isActive || isDone
-                                    ? "#ffffff"
-                                    : "rgba(255,255,255,0.35)",
-                                }}
-                              >
-                                {stage.label}
-                              </span>
-                              <span
-                                className="text-[10px] font-mono px-1.5 py-0.5 rounded border transition-all duration-300"
-                                style={{
-                                  color: isActive || isDone
-                                    ? stage.color
-                                    : "rgba(255,255,255,0.15)",
-                                  borderColor: isActive || isDone
-                                    ? `${stage.color}40`
-                                    : "rgba(255,255,255,0.08)",
-                                  backgroundColor: isActive || isDone
-                                    ? `${stage.color}10`
-                                    : "transparent",
-                                }}
-                              >
-                                {stage.family}
-                              </span>
-                              {(isActive || isDone) && (
-                                <motion.span
-                                  initial={{ opacity: 0, scale: 0.8 }}
-                                  animate={{ opacity: 1, scale: 1 }}
-                                  className="text-[10px] font-mono font-bold px-2 py-0.5 rounded"
-                                  style={{
-                                    color: "#071929",
-                                    backgroundColor: stage.color,
-                                  }}
-                                >
-                                  {stage.receipt}
-                                </motion.span>
-                              )}
-                            </div>
-                            {(isActive || isDone) && (
-                              <motion.p
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                transition={{ duration: 0.3 }}
-                                className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed"
-                              >
-                                {stage.description}
-                              </motion.p>
-                            )}
-                            {isIdle && (
-                              <p className="text-[10px] text-muted-foreground/30">{stage.sub}</p>
-                            )}
-                          </div>
-
-                          {/* Progress indicator */}
-                          {isActive && (
-                            <motion.div
-                              animate={{ opacity: [0.4, 1, 0.4] }}
-                              transition={{ duration: 0.8, repeat: Infinity }}
-                              className="shrink-0 flex gap-0.5"
-                            >
-                              {[0, 1, 2].map(d => (
-                                <motion.span
-                                  key={d}
-                                  animate={{ scaleY: [0.4, 1, 0.4] }}
-                                  transition={{ duration: 0.8, delay: d * 0.15, repeat: Infinity }}
-                                  className="w-0.5 h-3 rounded-full"
-                                  style={{ backgroundColor: stage.color }}
-                                />
-                              ))}
-                            </motion.div>
-                          )}
-                          {isDone && (
-                            <ArrowRight
-                              className="w-3.5 h-3.5 shrink-0"
-                              style={{ color: stage.color, opacity: 0.5 }}
-                            />
-                          )}
-                        </div>
-                      </motion.div>
-                    );
-                  })}
+                  {/* Phase 1: Chain */}
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded"
+                        style={{ background: "rgba(0,229,255,0.08)", color: "#00E5FF", border: "1px solid rgba(0,229,255,0.2)" }}>
+                        Phase 1 — Governance Chain
+                      </span>
+                      <div className="flex-1 h-px" style={{ background: "rgba(0,229,255,0.10)" }} />
+                    </div>
+                    <div className="space-y-2">
+                      {CHAIN_STAGES.map((stage, i) => <StageRow key={stage.id} stage={stage} status={statuses[stage.id] ?? "idle"} globalIdx={INSTALL_STAGES.length + i} />)}
+                    </div>
+                  </div>
                 </div>
               )}
+
+              {/* ── Post-completion demo ───────────────────────────────────── */}
+              <AnimatePresence>
+                {postureVisible && (
+                  <>
+                    {/* Compliance Posture Dashboard */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 24 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.5 }}
+                      className="max-w-3xl mx-auto rounded-2xl border overflow-hidden"
+                      style={{ borderColor: "rgba(59,130,246,0.3)", background: "rgba(59,130,246,0.04)" }}
+                    >
+                      <div className="px-5 py-4 border-b flex items-center gap-3" style={{ borderColor: "rgba(59,130,246,0.2)" }}>
+                        <BarChart3 className="w-4 h-4" style={{ color: "#3B82F6" }} />
+                        <div>
+                          <div className="text-xs font-bold text-white">Compliance Posture — Live Update</div>
+                          <div className="text-[10px] font-mono" style={{ color: "#3B82F650" }}>
+                            Posture updated by OICDB-CR event · Auto-marked controls refreshed
+                          </div>
+                        </div>
+                        <span className="ml-auto text-[10px] font-mono px-2 py-0.5 rounded-full"
+                          style={{ background: "rgba(52,211,153,0.1)", color: "#34D399", border: "1px solid rgba(52,211,153,0.3)" }}>
+                          LIVE
+                        </span>
+                      </div>
+                      <div className="p-5 space-y-5">
+                        {POSTURE_FRAMEWORKS.map((fw, idx) => (
+                          <PostureBar key={fw.id} fw={fw} delay={idx * 200} />
+                        ))}
+                        <div className="pt-3 border-t grid grid-cols-3 gap-3" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+                          {[
+                            { label: "Controls Auto-Marked", value: "127", note: "by this chain event" },
+                            { label: "Audit Evidence", value: "14 receipts", note: "Merkle-bound" },
+                            { label: "Posture Drift", value: "0 items", note: "CRTA-anchored" },
+                          ].map(({ label, value, note }) => (
+                            <div key={label} className="rounded-lg p-3 text-center" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+                              <div className="text-lg font-bold text-white">{value}</div>
+                              <div className="text-[10px] text-white/50 mt-0.5">{label}</div>
+                              <div className="text-[9px] font-mono mt-0.5" style={{ color: "rgba(255,255,255,0.25)" }}>{note}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+
+                    {/* Cost Savings Configurator */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 24 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.5, delay: 0.2 }}
+                      className="max-w-3xl mx-auto rounded-2xl border overflow-hidden"
+                      style={{ borderColor: "rgba(16,185,129,0.3)", background: "rgba(16,185,129,0.03)" }}
+                    >
+                      <div className="px-5 py-4 border-b flex items-center gap-3" style={{ borderColor: "rgba(16,185,129,0.2)" }}>
+                        <Sliders className="w-4 h-4" style={{ color: "#10B981" }} />
+                        <div>
+                          <div className="text-xs font-bold text-white">Cost Savings Configurator</div>
+                          <div className="text-[10px] font-mono" style={{ color: "#10B98150" }}>
+                            Real-world ROI from PCM^RTOS compression · Compliance automation · AI efficiency
+                          </div>
+                        </div>
+                      </div>
+                      <div className="p-5 space-y-5">
+                        {/* Sliders */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <SliderField
+                            label="Governed Devices"
+                            value={devices}
+                            min={5} max={500} step={5}
+                            display={`${devices} nodes`}
+                            onChange={setDevices}
+                            color="#10B981"
+                          />
+                          <SliderField
+                            label="Data / Month (GB)"
+                            value={gbPerMonth}
+                            min={50} max={5000} step={50}
+                            display={`${gbPerMonth} GB`}
+                            onChange={setGbPerMonth}
+                            color="#3B82F6"
+                          />
+                          <SliderField
+                            label="AI Inference Calls / Mo"
+                            value={inferenceCalls}
+                            min={1000} max={500000} step={1000}
+                            display={`${(inferenceCalls / 1000).toFixed(0)}k calls`}
+                            onChange={setInferenceCalls}
+                            color="#A78BFA"
+                          />
+                        </div>
+                        {/* Savings breakdown */}
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                          {[
+                            { label: "Bandwidth Savings", value: savings.bwSavings, color: "#00E5FF", note: "82% PCM^RTOS compression" },
+                            { label: "Storage Reduction", value: savings.storageSave, color: "#3B82F6", note: "Compressed footprint" },
+                            { label: "Compliance Labor", value: savings.laborSave, color: "#10B981", note: "Auto-marking controls" },
+                            { label: "AI Token Efficiency", value: savings.inferenceSave, color: "#A78BFA", note: "31% fewer tokens" },
+                          ].map(({ label, value, color, note }) => (
+                            <motion.div
+                              key={label}
+                              animate={{ opacity: 1 }}
+                              className="rounded-xl p-3 text-center"
+                              style={{ background: `${color}08`, border: `1px solid ${color}25` }}
+                            >
+                              <div className="text-sm font-bold" style={{ color }}>
+                                ${value.toLocaleString()}<span className="text-[9px] font-mono text-white/30">/mo</span>
+                              </div>
+                              <div className="text-[10px] text-white/60 mt-0.5 leading-tight">{label}</div>
+                              <div className="text-[9px] font-mono mt-1" style={{ color: `${color}60` }}>{note}</div>
+                            </motion.div>
+                          ))}
+                        </div>
+                        {/* Total ROI */}
+                        <div className="rounded-xl p-4 flex items-center justify-between"
+                          style={{ background: "linear-gradient(135deg,rgba(16,185,129,0.08),rgba(0,229,255,0.08))", border: "1px solid rgba(16,185,129,0.25)" }}>
+                          <div>
+                            <div className="text-xs text-white/50 font-mono uppercase tracking-wider">Total Monthly Savings</div>
+                            <div className="text-2xl font-bold text-white mt-0.5">
+                              ${savings.total.toLocaleString()}
+                              <span className="text-sm font-normal text-white/40"> / month</span>
+                            </div>
+                            <div className="text-[10px] font-mono mt-1" style={{ color: "#34D39980" }}>
+                              ≈ ${(savings.total * 12).toLocaleString()} / year · {devices} governed nodes
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <TrendingDown className="w-10 h-10 ml-auto mb-1" style={{ color: "#34D399" }} />
+                            <div className="text-[10px] font-mono text-white/30">CRTA-anchored savings</div>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
             </div>
 
-            {/* Right: Chain receipt panel */}
-            <div className="lg:w-80 xl:w-96 border-t lg:border-t-0 lg:border-l border-border/30 flex flex-col shrink-0 min-h-0">
-              <div className="px-4 py-3 border-b border-border/30 shrink-0">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-0.5">
-                  Chain Receipt — Live
+            {/* Right: Receipt chain */}
+            <div className="lg:w-80 xl:w-88 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0 min-h-0">
+              <div className="px-4 py-3 border-b border-white/10 shrink-0">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-white/30 mb-0.5">
+                  Package Receipt — Live
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-foreground">
-                    {doneStages.length} / {STAGES.length} receipts issued
-                  </span>
-                  {running && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                  )}
+                  <span className="text-sm font-bold text-white">{doneStages.length} / {STAGES.length} receipts issued</span>
+                  {running && <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />}
                 </div>
-                {/* Progress bar */}
-                <div className="mt-2 h-1 rounded-full bg-white/6 overflow-hidden">
+                <div className="mt-2 h-1 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
                   <motion.div
                     className="h-full rounded-full"
-                    style={{ background: "linear-gradient(90deg,#0ea5e9,#00E5FF)" }}
+                    style={{ background: "linear-gradient(90deg,#A78BFA,#0ea5e9,#00E5FF)" }}
                     animate={{ width: `${(doneStages.length / STAGES.length) * 100}%` }}
                     transition={{ duration: 0.4 }}
                   />
                 </div>
               </div>
 
-              {/* Receipt list */}
-              <div
-                ref={chainPanelRef}
-                className="flex-1 overflow-y-auto px-4 py-3 space-y-1.5 min-h-0"
-              >
+              {/* Phase labels in receipt */}
+              <div ref={chainRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-1 min-h-0">
+                {/* Install receipts group */}
+                {doneStages.some(s => s.phase === 0) && (
+                  <div className="text-[9px] font-mono uppercase tracking-widest text-white/20 mb-1 pt-1">
+                    Phase 0 — Install
+                  </div>
+                )}
                 <AnimatePresence>
-                  {doneStages.map((stage, i) => (
-                    <motion.div
-                      key={stage.id}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.25 }}
-                      className="flex items-center gap-2 p-2 rounded-lg"
-                      style={{ backgroundColor: `${stage.color}08`, border: `1px solid ${stage.color}18` }}
-                    >
-                      <span className="text-[9px] font-mono text-muted-foreground/40 w-5 shrink-0 tabular-nums">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <span
-                        className="text-[10px] font-mono font-bold shrink-0"
-                        style={{ color: stage.color }}
-                      >
-                        {stage.receipt}
-                      </span>
-                      <span className="text-[9px] text-muted-foreground/60 truncate flex-1">
-                        {stage.label}
-                      </span>
-                      <CheckCircle2
-                        className="w-3 h-3 shrink-0"
-                        style={{ color: stage.color, opacity: 0.7 }}
-                      />
-                    </motion.div>
+                  {doneStages.filter(s => s.phase === 0).map((stage, i) => (
+                    <ReceiptRow key={stage.id} stage={stage} idx={i} />
+                  ))}
+                </AnimatePresence>
+
+                {doneStages.some(s => s.phase === 1) && (
+                  <div className="text-[9px] font-mono uppercase tracking-widest text-white/20 mb-1 pt-2">
+                    Phase 1 — Governance Chain
+                  </div>
+                )}
+                <AnimatePresence>
+                  {doneStages.filter(s => s.phase === 1).map((stage, i) => (
+                    <ReceiptRow key={stage.id} stage={stage} idx={doneStages.filter(s => s.phase === 0).length + i} />
                   ))}
                 </AnimatePresence>
 
                 {doneStages.length === 0 && !running && (
-                  <div className="text-center py-8 text-muted-foreground/30 text-xs font-mono">
-                    Receipts will appear here
-                  </div>
+                  <div className="text-center py-8 text-white/20 text-xs font-mono">Receipts will appear here</div>
                 )}
               </div>
 
-              {/* Final CRTA seal */}
+              {/* Full package receipt seal */}
               {done && (
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4 }}
-                  className="mx-4 mb-4 rounded-xl border border-primary/35 bg-primary/8 p-4 shrink-0"
+                  className="mx-3 mb-3 rounded-xl border p-4 shrink-0 space-y-3"
+                  style={{ borderColor: "rgba(0,229,255,0.3)", background: "rgba(0,229,255,0.05)" }}
                 >
-                  <div className="flex items-center gap-2 mb-2">
-                    <Lock className="w-4 h-4 text-primary" />
-                    <span className="text-xs font-bold text-primary">CRTA Chain Sealed</span>
+                  <div className="flex items-center gap-2">
+                    <Lock className="w-4 h-4" style={{ color: "#00E5FF" }} />
+                    <span className="text-xs font-bold" style={{ color: "#00E5FF" }}>Package Receipt — CRTA Sealed</span>
                   </div>
-                  <div className="space-y-1 mb-3">
+                  <div className="space-y-1">
                     {[
-                      { label: "Receipts bound", value: `${STAGES.length} / ${STAGES.length}` },
-                      { label: "Chain integrity", value: "Merkle-verified" },
-                      { label: "Tamper-evident", value: "HMAC-SHA256" },
-                      { label: "Audit trail", value: "Legally defensible" },
+                      { label: "receipts bound", value: `${STAGES.length} / ${STAGES.length}` },
+                      { label: "chain integrity", value: "Merkle-verified" },
+                      { label: "install mode", value: "ARCS-certified" },
+                      { label: "node posture", value: "ZTA-enforced" },
+                      { label: "audit trail", value: "Legally defensible" },
                     ].map(({ label, value }) => (
                       <div key={label} className="flex justify-between text-[10px]">
-                        <span className="text-muted-foreground font-mono">{label}</span>
-                        <span className="text-primary font-mono font-semibold">{value}</span>
+                        <span className="font-mono text-white/35">{label}</span>
+                        <span className="font-mono font-semibold" style={{ color: "#00E5FF" }}>{value}</span>
                       </div>
                     ))}
                   </div>
-                  <div className="text-[9px] font-mono text-muted-foreground/40 border-t border-border/30 pt-2 leading-relaxed">
-                    "Can you prove what your AI did?" — Yes.
-                    This chain is the answer.
+                  {/* Root hash */}
+                  <div className="rounded-lg p-2.5" style={{ background: "rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.06)" }}>
+                    <div className="text-[8px] font-mono text-white/25 uppercase tracking-widest mb-1">CRTA root · {runTsRef.current.slice(0,19)}Z</div>
+                    <div className="text-[9px] font-mono text-white/50 break-all leading-relaxed">{rootHashRef.current}…a4f2</div>
                   </div>
+                  <button
+                    onClick={() => navigator.clipboard.writeText(JSON.stringify({
+                      receiptType: "PKG-INSTALL-CRTA",
+                      ts: runTsRef.current,
+                      receipts: STAGES.map(s => s.receipt),
+                      chainIntegrity: "Merkle-verified",
+                      arcsScore: "91/100",
+                      nodePosture: "ZTA-enforced",
+                      rootHash: `${rootHashRef.current}…a4f2`,
+                    }, null, 2))}
+                    className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[10px] font-mono font-bold transition-all hover:opacity-80"
+                    style={{ background: "rgba(0,229,255,0.08)", color: "#00E5FF", border: "1px solid rgba(0,229,255,0.2)" }}
+                  >
+                    <Download className="w-3 h-3" /> Copy receipt JSON
+                  </button>
                 </motion.div>
               )}
             </div>
           </div>
 
           {/* ── Footer ── */}
-          <div className="px-6 py-3 border-t border-border/30 flex items-center justify-between shrink-0">
+          <div className="px-6 py-3 border-t border-white/10 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-4 flex-wrap">
               {[
+                { color: "#A78BFA", label: "Package Install · ARCS · GP OS" },
                 { color: "#00E5FF", label: "PCM^RTOS · VeriGate" },
-                { color: "#10B981", label: "SpiderClaw · Pi Mesh" },
-                { color: "#8B5CF6", label: "Evidence · Compliance" },
-                { color: "#0EA5E9", label: "Legal AI · CRTA Seal" },
+                { color: "#10B981", label: "SpiderClaw · SovereignPi" },
+                { color: "#3B82F6", label: "Evidence · Compliance · Legal" },
               ].map(({ color, label }) => (
                 <div key={label} className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: color }} />
-                  <span className="text-[9px] font-mono text-muted-foreground/50">{label}</span>
+                  <span className="text-[9px] font-mono" style={{ color: "rgba(255,255,255,0.30)" }}>{label}</span>
                 </div>
               ))}
             </div>
-            <div className="text-[9px] font-mono text-muted-foreground/30">
-              Guardian Posse™ · {STAGES.length} capability stages · CRTA-anchored
+            <div className="text-[9px] font-mono text-white/20">
+              Guardian Posse™ · {STAGES.length} stages · CRTA-anchored
             </div>
           </div>
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+// ─── Stage row ────────────────────────────────────────────────────────────────
+
+function StageRow({ stage, status }: { stage: Stage; status: StageStatus; globalIdx: number }) {
+  const isActive = status === "active";
+  const isDone   = status === "done";
+  const Icon     = stage.icon;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -12 }}
+      animate={{ opacity: status === "idle" ? 0.3 : 1, x: 0 }}
+      transition={{ duration: 0.3 }}
+      className="rounded-xl border transition-all duration-300 p-3"
+      style={{
+        borderColor: isActive ? stage.color : isDone ? `${stage.color}35` : "rgba(255,255,255,0.06)",
+        backgroundColor: isActive ? `${stage.color}10` : isDone ? `${stage.color}05` : "transparent",
+        boxShadow: isActive ? `0 0 20px ${stage.color}20` : undefined,
+      }}
+    >
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-all"
+          style={{
+            backgroundColor: isActive || isDone ? `${stage.color}18` : "rgba(255,255,255,0.03)",
+            border: `1px solid ${isActive || isDone ? stage.color : "rgba(255,255,255,0.08)"}`,
+          }}>
+          {isDone ? (
+            <CheckCircle2 className="w-4 h-4" style={{ color: stage.color }} />
+          ) : isActive ? (
+            <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 0.6, repeat: Infinity }}>
+              <Icon className="w-4 h-4" style={{ color: stage.color }} />
+            </motion.div>
+          ) : (
+            <Icon className="w-4 h-4 text-white/15" />
+          )}
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-sm font-semibold" style={{ color: isActive || isDone ? "#fff" : "rgba(255,255,255,0.3)" }}>
+              {stage.label}
+            </span>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border transition-all"
+              style={{
+                color: isActive || isDone ? stage.color : "rgba(255,255,255,0.15)",
+                borderColor: isActive || isDone ? `${stage.color}40` : "rgba(255,255,255,0.07)",
+                backgroundColor: isActive || isDone ? `${stage.color}10` : "transparent",
+              }}>
+              {stage.family}
+            </span>
+            {(isActive || isDone) && (
+              <motion.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
+                className="text-[10px] font-mono font-bold px-2 py-0.5 rounded"
+                style={{ color: "#071929", backgroundColor: stage.color }}>
+                {stage.receipt}
+              </motion.span>
+            )}
+          </div>
+          {(isActive || isDone) && (
+            <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
+              className="text-[11px] text-white/45 mt-0.5 leading-relaxed">
+              {stage.description}
+            </motion.p>
+          )}
+          {status === "idle" && (
+            <p className="text-[10px] text-white/20">{stage.sub}</p>
+          )}
+        </div>
+
+        {isActive && (
+          <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ duration: 0.8, repeat: Infinity }}
+            className="shrink-0 flex gap-0.5">
+            {[0, 1, 2].map(d => (
+              <motion.span key={d} animate={{ scaleY: [0.4, 1, 0.4] }}
+                transition={{ duration: 0.8, delay: d * 0.15, repeat: Infinity }}
+                className="w-0.5 h-3 rounded-full" style={{ backgroundColor: stage.color }} />
+            ))}
+          </motion.div>
+        )}
+        {isDone && <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-40" style={{ color: stage.color }} />}
+      </div>
+    </motion.div>
+  );
+}
+
+// ─── Receipt row ──────────────────────────────────────────────────────────────
+
+function ReceiptRow({ stage, idx }: { stage: Stage; idx: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      className="flex items-center gap-2 p-2 rounded-lg"
+      style={{ backgroundColor: `${stage.color}08`, border: `1px solid ${stage.color}18` }}
+    >
+      <span className="text-[9px] font-mono text-white/25 w-4 shrink-0 tabular-nums">{String(idx + 1).padStart(2, "0")}</span>
+      <span className="text-[10px] font-mono font-bold shrink-0" style={{ color: stage.color }}>{stage.receipt}</span>
+      <span className="text-[9px] text-white/45 truncate flex-1">{stage.label}</span>
+      <CheckCircle2 className="w-3 h-3 shrink-0 opacity-60" style={{ color: stage.color }} />
+    </motion.div>
+  );
+}
+
+// ─── Posture bar ──────────────────────────────────────────────────────────────
+
+function PostureBar({ fw, delay }: { fw: typeof POSTURE_FRAMEWORKS[0]; delay: number }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setShow(true), delay + 200);
+    return () => clearTimeout(t);
+  }, [delay]);
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1.5">
+        <span className="text-xs font-semibold text-white/80">{fw.label}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-mono text-white/30">{fw.controls}</span>
+          <span className="text-sm font-bold" style={{ color: fw.color }}>
+            {show ? fw.after : fw.before}%
+          </span>
+        </div>
+      </div>
+      <div className="relative h-2 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.05)" }}>
+        {/* Before bar */}
+        <div className="absolute inset-y-0 left-0 rounded-full opacity-25"
+          style={{ width: `${fw.before}%`, backgroundColor: fw.color }} />
+        {/* After bar */}
+        <motion.div
+          className="absolute inset-y-0 left-0 rounded-full"
+          style={{ background: `linear-gradient(90deg,${fw.color}80,${fw.color})` }}
+          initial={{ width: `${fw.before}%` }}
+          animate={{ width: show ? `${fw.after}%` : `${fw.before}%` }}
+          transition={{ duration: 1.2, ease: "easeOut", delay: delay / 1000 }}
+        />
+      </div>
+      <div className="flex justify-between mt-0.5">
+        <span className="text-[9px] font-mono text-white/20">Before install: {fw.before}%</span>
+        <span className="text-[9px] font-mono" style={{ color: `${fw.color}70` }}>
+          +{(fw.after - fw.before).toFixed(1)}pp
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ─── Slider field ─────────────────────────────────────────────────────────────
+
+function SliderField({
+  label, value, min, max, step, display, onChange, color,
+}: { label: string; value: number; min: number; max: number; step: number; display: string; onChange: (v: number) => void; color: string }) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex justify-between items-center">
+        <label className="text-[10px] font-mono uppercase tracking-wider text-white/40">{label}</label>
+        <span className="text-xs font-bold" style={{ color }}>{display}</span>
+      </div>
+      <input
+        type="range" min={min} max={max} step={step} value={value}
+        onChange={e => onChange(Number(e.target.value))}
+        className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
+        style={{ accentColor: color, background: `linear-gradient(90deg, ${color}60 ${((value - min) / (max - min)) * 100}%, rgba(255,255,255,0.08) ${((value - min) / (max - min)) * 100}%)` }}
+      />
+    </div>
   );
 }

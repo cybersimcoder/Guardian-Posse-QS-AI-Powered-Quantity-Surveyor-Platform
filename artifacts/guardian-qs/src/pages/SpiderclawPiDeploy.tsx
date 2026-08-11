@@ -82,12 +82,491 @@ export default function SpiderclawPiDeploy() {
         {/* Header */}
         <div>
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl font-bold text-white">Pi Deployment Package</h1>
+            <h1 className="text-2xl font-bold text-white">GP Cybersecurity — Sovereign Pi Deployment</h1>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-emerald-700/50 text-emerald-400 bg-emerald-400/5 tracking-wider">AI GOVERNANCE THROUGH ALIGNMENT</span>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-violet-700/50 text-violet-300 bg-violet-400/5 tracking-wider">WRITE IT · DO IT · PROVE IT</span>
           </div>
-          <p className="text-slate-400 text-sm mt-1">
-            Deploy a governed offline agent on a Raspberry Pi — pre-certified with FAM-CTF character alignment receipts before the node goes air-gapped. Not agreeable. Aligned.
+          <p className="text-slate-400 text-sm mt-1 max-w-3xl leading-relaxed">
+            MacBook Pro hub → Mac Mini edge AI core → Raspberry Pi fleet. Pi 1 is the Sovereign Pi that rules them all.
+            Pi 2 is the Pen Testing + Networking Pi — discovers, assesses, collects evidence, and brings a human into the
+            loop before any configuration change is implemented and baseline documentation is updated.
           </p>
+        </div>
+
+        {/* ── Physical Architecture ── */}
+        <div className="rounded-xl border overflow-hidden" style={{ borderColor: "rgba(0,229,255,0.2)", background: "rgba(0,229,255,0.02)" }}>
+          <div className="px-5 py-4 border-b" style={{ borderColor: "rgba(0,229,255,0.12)" }}>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <div className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "rgba(0,229,255,0.5)" }}>
+                  GP Cyber Stack — Physical Architecture
+                </div>
+                <h2 className="text-white font-semibold text-base">Your Hardware Topology</h2>
+              </div>
+              <div className="flex gap-2 flex-wrap">
+                <span className="text-[9px] font-mono px-2 py-0.5 rounded border border-emerald-700/40 text-emerald-400">POE Hat — production</span>
+                <span className="text-[9px] font-mono px-2 py-0.5 rounded border border-slate-600 text-slate-400">bare Pi — demo ready</span>
+              </div>
+            </div>
+          </div>
+          <div className="p-5">
+
+            {/* Topology diagram */}
+            <div className="flex flex-col md:flex-row items-stretch gap-3 mb-6">
+
+              {/* Tier 1: MacBook Pro Hub */}
+              <div className="flex-1 rounded-xl p-4 border border-sky-700/40 bg-sky-900/10 relative">
+                <div className="absolute -top-2.5 left-4">
+                  <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-sky-600 text-white">TIER 1 — HUB</span>
+                </div>
+                <div className="flex items-start gap-3 mt-1">
+                  <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: "rgba(56,189,248,0.15)", border: "1px solid rgba(56,189,248,0.4)" }}>
+                    <span className="text-lg">💻</span>
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-white">MacBook Pro</div>
+                    <div className="text-[10px] font-mono text-sky-300 mt-0.5">Command · Monitoring · Approval</div>
+                    <ul className="mt-2 space-y-0.5">
+                      {["Kojie Hub — fleet command center", "Human review + config approval gate", "Baseline documentation management", "Evidence review in readable format", "CRTA receipt verification"].map(t => (
+                        <li key={t} className="text-[10px] text-slate-400 flex gap-1.5">
+                          <span className="text-sky-500 mt-0.5">›</span>{t}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              {/* Arrow */}
+              <div className="hidden md:flex flex-col items-center justify-center px-1 text-slate-600">
+                <div className="text-xs">↓</div>
+                <div className="text-[9px] font-mono text-slate-700">relay</div>
+              </div>
+
+              {/* Tier 2: Mac Mini Edge AI */}
+              <div className="flex-1 rounded-xl p-4 border border-violet-700/40 bg-violet-900/10 relative">
+                <div className="absolute -top-2.5 left-4">
+                  <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-violet-700 text-white">TIER 2 — EDGE AI CORE</span>
+                </div>
+                <div className="flex items-start gap-3 mt-1">
+                  <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: "rgba(139,92,246,0.15)", border: "1px solid rgba(139,92,246,0.4)" }}>
+                    <span className="text-lg">🖥️</span>
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-white">Mac Mini — 16 GB RAM</div>
+                    <div className="text-[10px] font-mono text-violet-300 mt-0.5">Heavy AI inference · Edge compute</div>
+                    <ul className="mt-2 space-y-0.5">
+                      {["Local AI inference server (Ollama)", "PCM^RTOS codec compression relay", "SpiderClaw network evidence aggregator", "Compliance posture calculation engine", "Upgrade target: add RAM / NVMe as needed"].map(t => (
+                        <li key={t} className="text-[10px] text-slate-400 flex gap-1.5">
+                          <span className="text-violet-500 mt-0.5">›</span>{t}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              {/* Arrow */}
+              <div className="hidden md:flex flex-col items-center justify-center px-1 text-slate-600">
+                <div className="text-xs">↓</div>
+                <div className="text-[9px] font-mono text-slate-700">mesh</div>
+              </div>
+
+              {/* Tier 3: Pi Fleet */}
+              <div className="flex-1 rounded-xl p-4 border border-emerald-700/40 bg-emerald-900/10 relative">
+                <div className="absolute -top-2.5 left-4">
+                  <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-700 text-white">TIER 3 — FIELD FLEET</span>
+                </div>
+                <div className="flex items-start gap-3 mt-1">
+                  <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: "rgba(16,185,129,0.15)", border: "1px solid rgba(16,185,129,0.4)" }}>
+                    <span className="text-lg">🥧</span>
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-white">Raspberry Pi Fleet</div>
+                    <div className="text-[10px] font-mono text-emerald-300 mt-0.5">Pi 5 / Pi 4B · 16 GB · 128 GB SD</div>
+                    <ul className="mt-2 space-y-0.5">
+                      {["Pi 1: Sovereign Pi (governance root)", "Pi 2: Pentest + Networking Pi", "POE Hat: production field nodes", "Bare Pi: demo / dev mode", "Expand: add Pi nodes as roles grow"].map(t => (
+                        <li key={t} className="text-[10px] text-slate-400 flex gap-1.5">
+                          <span className="text-emerald-500 mt-0.5">›</span>{t}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* The Principle */}
+            <div className="rounded-xl p-4 border" style={{ borderColor: "rgba(0,229,255,0.25)", background: "rgba(0,229,255,0.04)" }}>
+              <div className="flex items-start gap-4 flex-wrap">
+                <div className="flex-1 min-w-0">
+                  <div className="text-[10px] font-mono uppercase tracking-widest mb-1.5" style={{ color: "rgba(0,229,255,0.5)" }}>
+                    The Governing Principle
+                  </div>
+                  <p className="text-base font-bold text-white leading-snug">
+                    "We write down what we do — and we do what we write down."
+                  </p>
+                  <p className="text-xs text-slate-400 mt-2 leading-relaxed max-w-2xl">
+                    The baseline documentation is the single source of truth. It defines what the system should do.
+                    Pi 2 discovers what the system actually does. Evidence surfaces the gap. A human reviews and approves
+                    any change. The implementation closes the gap. The baseline is updated to reflect the new truth.
+                    The chain never breaks — every step issues a cryptographic receipt.
+                  </p>
+                </div>
+                {/* Loop diagram */}
+                <div className="shrink-0">
+                  <div className="flex flex-col gap-1 items-center">
+                    {[
+                      { label: "Baseline Doc", color: "#00E5FF", note: "write it down" },
+                      { label: "Pi 2 Discovers", color: "#A78BFA", note: "find the gap" },
+                      { label: "Evidence Report", color: "#F59E0B", note: "human-readable" },
+                      { label: "Human Approves", color: "#34D399", note: "in the loop" },
+                      { label: "Auto-Implement", color: "#10B981", note: "CRTA receipt" },
+                      { label: "Doc Updated", color: "#00E5FF", note: "loop closed" },
+                    ].map(({ label, color, note }, i) => (
+                      <div key={label} className="flex items-center gap-1.5">
+                        <div className="text-[9px] font-mono text-right w-28" style={{ color }}>{label}</div>
+                        <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                        <div className="text-[9px] font-mono text-slate-600 w-24">{note}</div>
+                        {i < 5 && <div className="absolute ml-[7.75rem] text-[8px] text-slate-700 translate-y-3.5">↓</div>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Pi 1: Sovereign Pi — The One That Rules Them All ── */}
+        <div className="rounded-xl border overflow-hidden" style={{ borderColor: "rgba(167,139,250,0.35)", background: "rgba(167,139,250,0.04)" }}>
+          <div className="px-5 py-4 border-b" style={{ borderColor: "rgba(167,139,250,0.2)" }}>
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div>
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
+                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded text-white"
+                    style={{ background: "linear-gradient(135deg,#7C3AED,#A78BFA)" }}>PI 1</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-violet-700/40 text-violet-300">SOVEREIGN PI</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-emerald-700/40 text-emerald-400">ARCS ≥ 75 · GPOS-CR</span>
+                </div>
+                <h2 className="text-white font-bold text-lg">The Sovereign Pi — The One That Rules Them All</h2>
+                <p className="text-slate-400 text-xs mt-1 max-w-2xl leading-relaxed">
+                  Pi 1 is the governance root of the entire field fleet. It holds the CRTA chain anchor, issues ARCS
+                  self-certification scores for every node that joins, manages the GP OS bootstrap sequence,
+                  and owns the package receipt that proves the GP Cybersecurity package is correctly installed.
+                  Every other Pi registers through Pi 1 before it can participate in the chain.
+                </p>
+              </div>
+              <div className="text-4xl shrink-0">👑</div>
+            </div>
+          </div>
+          <div className="p-5 space-y-5">
+
+            {/* Install sequence */}
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-violet-400 mb-3">
+                Sovereign Install Sequence — GP Cybersecurity Package
+              </div>
+              <div className="space-y-2">
+                {[
+                  { step: "01", receipt: "PKG-CR",   color: "#A78BFA", label: "GP Cybersecurity Package Install",  desc: "gp-sovereign-governance@latest downloaded from Kojie Hub. Bundle SHA-256 verified. 14 capability modules extracted and ready." },
+                  { step: "02", receipt: "ARCSD-CR", color: "#34D399", label: "ARCS Self-Certification",           desc: "Autonomous RTOS Certification System scores Pi 1: firmware integrity, network posture, hardware attestation. Score 91/100 — PASS. Pi 1 is now certified to govern the fleet." },
+                  { step: "03", receipt: "GPOS-CR",  color: "#60A5FA", label: "GP OS Bootstrap",                  desc: "GP_RTOS kernel activated. ZTA policy loaded. PCM^RTOS codec stack running. SovereignPi hardware attestation issued. Pi 1 is governance-ready." },
+                  { step: "04", receipt: "CRTA-CR",  color: "#00E5FF", label: "CRTA Root Seal",                   desc: "All 14 receipts Merkle-bound under the CRTA root. Pi 1 is the trust anchor for the entire network. Every subsequent Pi registers against this root." },
+                ].map(({ step, receipt, color, label, desc }) => (
+                  <div key={step} className="flex items-start gap-3 rounded-lg px-4 py-3 border"
+                    style={{ borderColor: `${color}25`, background: `${color}06` }}>
+                    <span className="text-[10px] font-mono font-bold shrink-0 mt-0.5" style={{ color: `${color}80` }}>{step}</span>
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded shrink-0 self-start"
+                      style={{ background: color, color: "#071929" }}>{receipt}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold text-white">{label}</div>
+                      <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">{desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Sovereign Pi responsibilities */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {[
+                { color: "#A78BFA", title: "Fleet Authority", items: ["Issues node registration receipts to every Pi that joins", "Manages ARCS re-certification schedule", "Owns the CRTA chain anchor — all evidence chains root here", "Broadcasts GP OS policy updates to the fleet"] },
+                { color: "#60A5FA", title: "Hardware", items: ["Raspberry Pi 5 or Pi 4B (recommended start)", "16 GB RAM · 128 GB SD minimum", "POE Hat for production (bare Pi for demo)", "Upgrade path: NVMe HAT, Coral TPU, CM4"] },
+                { color: "#34D399", title: "Governance Receipts", items: ["PKG-CR — package install proof", "ARCSD-CR — self-certification score", "GPOS-CR — OS bootstrap attestation", "CRTA-CR — trust anchor seal"] },
+              ].map(({ color, title, items }) => (
+                <div key={title} className="rounded-xl p-4 border" style={{ borderColor: `${color}25`, background: `${color}06` }}>
+                  <div className="text-xs font-bold mb-2" style={{ color }}>{title}</div>
+                  <ul className="space-y-1">
+                    {items.map(item => (
+                      <li key={item} className="text-[11px] text-slate-400 flex gap-1.5">
+                        <span style={{ color }} className="shrink-0 mt-0.5">›</span>{item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-lg px-4 py-3 border border-violet-700/30 bg-violet-900/10 text-[11px] text-violet-300 leading-relaxed">
+              <span className="font-mono font-bold">Pi 1 Install Command: </span>
+              <code className="font-mono bg-black/30 px-2 py-0.5 rounded ml-1 text-white">
+                curl -fsSL https://kojie.works/gp-sovereign/install.sh | bash --role=sovereign
+              </code>
+              <span className="text-violet-400 ml-2">· Runs ARCS, installs GP OS, seals CRTA root in one command.</span>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Pi 2: Pen Testing + Networking Pi — Human in the Loop ── */}
+        <div className="rounded-xl border overflow-hidden" style={{ borderColor: "rgba(251,146,60,0.35)", background: "rgba(251,146,60,0.03)" }}>
+          <div className="px-5 py-4 border-b" style={{ borderColor: "rgba(251,146,60,0.2)" }}>
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div>
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
+                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded text-white"
+                    style={{ background: "linear-gradient(135deg,#D97706,#FB923C)" }}>PI 2</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-orange-700/40 text-orange-300">PENTEST + NETWORKING</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-yellow-700/40 text-yellow-400">HUMAN IN THE LOOP</span>
+                </div>
+                <h2 className="text-white font-bold text-lg">Pen Testing + Networking Pi — Discover, Assess, Approve, Implement</h2>
+                <p className="text-slate-400 text-xs mt-1 max-w-2xl leading-relaxed">
+                  Pi 2 is the active intelligence node. It continuously discovers the network, runs compliance checks,
+                  collects evidence in human-readable format, and presents proposed configuration changes to the operator
+                  for approval. Nothing changes in the environment without a human saying yes —
+                  and every approved change updates the baseline documentation automatically.
+                </p>
+              </div>
+              <div className="text-4xl shrink-0">🔍</div>
+            </div>
+          </div>
+          <div className="p-5 space-y-5">
+
+            {/* The Loop */}
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-orange-400 mb-3">
+                The Compliance Loop — Write It · Do It · Prove It
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {[
+                  {
+                    num: "01", phase: "Discover", color: "#60A5FA",
+                    auto: true,
+                    title: "Network Discovery",
+                    desc: "SpiderClaw scans the network. Finds devices, open ports, services, firmware versions. Maps the actual topology against the baseline.",
+                    receipts: ["SC2VG-CR", "PCTHB-CR"],
+                  },
+                  {
+                    num: "02", phase: "Assess", color: "#A78BFA",
+                    auto: true,
+                    title: "Pen Test + Compliance Gap",
+                    desc: "FAM-PTH runs automated pen tests. FAM-PTR maps findings to CMMC L2, NIST CSF, and NERC CIP controls. Gap report generated.",
+                    receipts: ["PTRM-CR", "PTRC-CR"],
+                  },
+                  {
+                    num: "03", phase: "Evidence", color: "#F59E0B",
+                    auto: true,
+                    title: "Evidence Collection",
+                    desc: "All findings formatted into a human-readable report: what was found, what it means, which baseline doc section it touches, and the proposed fix.",
+                    receipts: ["EVCC-CR", "OICDB-CR"],
+                  },
+                  {
+                    num: "04", phase: "Human Review", color: "#34D399",
+                    auto: false,
+                    title: "Operator Approval Gate",
+                    desc: "You see exactly what Pi 2 found, what it wants to change, and what the compliance impact will be. Approve each change individually. Nothing runs without your yes.",
+                    receipts: ["HUMAN-GATE"],
+                  },
+                  {
+                    num: "05", phase: "Implement", color: "#10B981",
+                    auto: true,
+                    title: "Auto-Implement on Approval",
+                    desc: "Approved changes deploy automatically with a CRTA receipt issued for each. Rejected changes are logged with your reason — not silently dropped.",
+                    receipts: ["CRTA-CR", "ARCSD-CR"],
+                  },
+                  {
+                    num: "06", phase: "Document", color: "#00E5FF",
+                    auto: true,
+                    title: "Baseline Documentation Updated",
+                    desc: "The baseline doc is updated to match the new approved state. What we write down now matches what we do. The loop closes. The chain is unbroken.",
+                    receipts: ["DOBSD-CR"],
+                  },
+                ].map(({ num, phase, color, auto, title, desc, receipts }) => (
+                  <div key={num} className="rounded-xl p-4 border relative" style={{ borderColor: `${color}30`, background: `${color}05` }}>
+                    {!auto && (
+                      <div className="absolute top-3 right-3">
+                        <span className="text-[8px] font-mono font-bold px-2 py-0.5 rounded-full"
+                          style={{ background: "rgba(52,211,153,0.15)", color: "#34D399", border: "1px solid rgba(52,211,153,0.4)" }}>
+                          HUMAN REQUIRED
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-[9px] font-mono font-bold" style={{ color: `${color}80` }}>{num}</span>
+                      <span className="text-[9px] font-mono uppercase tracking-wider font-bold" style={{ color }}>{phase}</span>
+                      {auto && (
+                        <span className="text-[8px] font-mono px-1.5 py-0.5 rounded" style={{ background: `${color}15`, color }}>auto</span>
+                      )}
+                    </div>
+                    <div className="text-xs font-semibold text-white mb-1">{title}</div>
+                    <p className="text-[11px] text-slate-400 leading-relaxed mb-2">{desc}</p>
+                    <div className="flex gap-1 flex-wrap">
+                      {receipts.map(r => (
+                        <span key={r} className="text-[9px] font-mono px-1.5 py-0.5 rounded"
+                          style={{
+                            background: r === "HUMAN-GATE" ? "rgba(52,211,153,0.12)" : `${color}12`,
+                            color: r === "HUMAN-GATE" ? "#34D399" : color,
+                            border: `1px solid ${r === "HUMAN-GATE" ? "rgba(52,211,153,0.3)" : `${color}30`}`,
+                          }}>
+                          {r}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* What the human sees */}
+            <div className="rounded-xl border border-emerald-700/30 overflow-hidden bg-emerald-900/5">
+              <div className="px-4 py-3 border-b border-emerald-800/30 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-xs font-bold text-white">Evidence Review — What the Operator Sees</span>
+                <span className="text-[9px] font-mono text-emerald-400 ml-auto">Human readable · Not just receipt codes</span>
+              </div>
+              <div className="p-4">
+                <div className="rounded-lg border border-slate-700 overflow-hidden">
+                  <div className="px-4 py-2 bg-slate-800 flex items-center gap-2 border-b border-slate-700">
+                    <div className="w-2 h-2 rounded-full bg-orange-400" />
+                    <span className="text-[10px] font-mono text-slate-300">Pi 2 Evidence Report — Pending Your Review</span>
+                    <span className="ml-auto text-[9px] font-mono text-slate-500">3 findings · 2 changes proposed</span>
+                  </div>
+                  <div className="p-4 space-y-3 bg-slate-950">
+                    {[
+                      {
+                        sev: "HIGH", color: "#EF4444", finding: "SSH port 22 open on 3 nodes — not in baseline",
+                        baseline: "Baseline Doc §3.2 — Secure Remote Access",
+                        proposed: "Restrict SSH to management VLAN only",
+                        compliance: "CMMC AC.1.002 · NIST CSF PR.AC-3",
+                        action: "approve",
+                      },
+                      {
+                        sev: "MED", color: "#F59E0B", finding: "Firmware on Pi-04 is 2 versions behind",
+                        baseline: "Baseline Doc §5.1 — Patch Management",
+                        proposed: "Apply firmware update v1.4.2 → v1.4.4",
+                        compliance: "CMMC SI.1.210 · NIST CSF PR.IP-12",
+                        action: "approve",
+                      },
+                    ].map(({ sev, color, finding, baseline, proposed, compliance }) => (
+                      <div key={finding} className="rounded-lg p-3 border" style={{ borderColor: `${color}25`, background: `${color}05` }}>
+                        <div className="flex items-start justify-between gap-2 mb-1.5">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded"
+                              style={{ background: color, color: "#fff" }}>{sev}</span>
+                            <span className="text-xs font-semibold text-white">{finding}</span>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[10px]">
+                          <div><span className="text-slate-600 uppercase tracking-wider text-[9px]">Baseline section</span><div className="font-mono text-slate-400 mt-0.5">{baseline}</div></div>
+                          <div><span className="text-slate-600 uppercase tracking-wider text-[9px]">Proposed change</span><div className="text-slate-300 mt-0.5">{proposed}</div></div>
+                          <div><span className="text-slate-600 uppercase tracking-wider text-[9px]">Controls satisfied</span><div className="font-mono text-slate-400 mt-0.5">{compliance}</div></div>
+                        </div>
+                        <div className="flex gap-2 mt-2.5">
+                          <button className="text-[10px] font-bold px-3 py-1 rounded-lg" style={{ background: "rgba(52,211,153,0.15)", color: "#34D399", border: "1px solid rgba(52,211,153,0.3)" }}>
+                            ✓ Approve + Update Baseline
+                          </button>
+                          <button className="text-[10px] font-bold px-3 py-1 rounded-lg text-slate-400" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}>
+                            ✕ Reject with Reason
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <p className="text-[10px] text-slate-600 mt-2 leading-relaxed">
+                  Every approved change issues a CRTA receipt and updates the relevant baseline documentation section.
+                  Every rejection is logged with your reasoning — auditors see both what changed and what was deliberately left alone.
+                </p>
+              </div>
+            </div>
+
+            {/* Pi 2 capabilities */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {[
+                { color: "#A78BFA", title: "Pen Testing Capabilities", items: ["SpiderClaw V2 network scanner + topology mapper", "FAM-PTH AI pen testing hub — automated triage", "FAM-PTR CMMC L2 / NIST CSF mapper", "Vulnerability detection with CVE cross-reference", "FAM-ZTA Zero Trust posture validation"] },
+                { color: "#60A5FA", title: "Networking + Compliance", items: ["Auto-discovery of all devices on the network", "Baseline drift detection — what changed since last run", "NERC CIP / IEC 62443 OT network compliance", "FAM-OTN OT Network Sovereignty checks", "POE Hat power management telemetry"] },
+              ].map(({ color, title, items }) => (
+                <div key={title} className="rounded-xl p-4 border" style={{ borderColor: `${color}25`, background: `${color}05` }}>
+                  <div className="text-xs font-bold mb-2" style={{ color }}>{title}</div>
+                  <ul className="space-y-1">
+                    {items.map(item => (
+                      <li key={item} className="text-[11px] text-slate-400 flex gap-1.5">
+                        <span style={{ color }} className="shrink-0 mt-0.5">›</span>{item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-lg px-4 py-3 border border-orange-700/30 bg-orange-900/10 text-[11px] text-orange-300 leading-relaxed">
+              <span className="font-mono font-bold">Pi 2 Install Command: </span>
+              <code className="font-mono bg-black/30 px-2 py-0.5 rounded ml-1 text-white">
+                curl -fsSL https://kojie.works/gp-sovereign/install.sh | bash --role=pentest-network
+              </code>
+              <span className="text-orange-400 ml-2">· Registers through Pi 1 before activating. Human-in-loop gate enabled by default.</span>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Sovereign Governance Package ── */}
+        <div className="rounded-xl border border-violet-700/40 overflow-hidden" style={{ background: "rgba(139,92,246,0.04)" }}>
+          <div className="px-5 py-4 border-b border-violet-800/30 flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-violet-700/40 text-violet-400 bg-violet-900/20">gp-sovereign-governance@latest</span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-emerald-700/40 text-emerald-400 bg-emerald-900/20">ARCS-CERTIFIED</span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-sky-700/40 text-sky-400 bg-sky-900/20">GP OS READY</span>
+              </div>
+              <h2 className="text-white font-semibold text-base">Sovereign Governance Package</h2>
+              <p className="text-slate-400 text-xs mt-1 max-w-xl leading-relaxed">
+                Every Pi node ships with the full GP AI governance package. ARCS self-certification runs before the node goes air-gapped.
+                GP OS bootstraps the RTOS kernel, ZTA policy, and PCM^RTOS codec stack. The package receipt — 14 cryptographic receipts
+                bound in a CRTA root seal — is your audit-ready proof of governance.
+              </p>
+            </div>
+            <a
+              href="/guardian-qs"
+              className="shrink-0 px-4 py-2 rounded-lg text-sm font-bold text-[#071929] hover:opacity-90 transition"
+              style={{ background: "linear-gradient(135deg,#8B5CF6,#00E5FF)" }}
+            >
+              ▶ Run Governance Simulator
+            </a>
+          </div>
+          <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              {
+                receipt: "PKG-CR", color: "#A78BFA", label: "Package Install",
+                desc: "gp-sovereign-governance bundle SHA-256 verified, WUPRL-CR chain confirmed, 14 capability modules extracted.",
+              },
+              {
+                receipt: "ARCSD-CR", color: "#34D399", label: "ARCS Self-Certification",
+                desc: "Autonomous RTOS Certification System scores firmware, network posture, hardware attestation. Score ≥ 75 required.",
+              },
+              {
+                receipt: "GPOS-CR", color: "#60A5FA", label: "GP OS Bootstrap",
+                desc: "GP_RTOS kernel + ZTA policy + PCM^RTOS codec stack initialized. SovereignPi hardware attestation issued.",
+              },
+            ].map(({ receipt, color, label, desc }) => (
+              <div key={receipt} className="rounded-xl p-4 border" style={{ borderColor: `${color}30`, background: `${color}06` }}>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded" style={{ background: color, color: "#071929" }}>{receipt}</span>
+                  <span className="text-xs font-semibold text-white">{label}</span>
+                </div>
+                <p className="text-[11px] text-slate-400 leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Hardware Checklist */}

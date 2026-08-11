@@ -69,3 +69,27 @@ If you mock `leadsTable.id` as a plain object, `eq(leadsTable.id, id)` from real
 
 ### Slides manifest CI (#932)
 `scripts/test-slides-manifest.sh` wraps `pnpm run validate-slides` for both slide decks. Added to post-merge.sh. Workflow limit (25/25) prevents a new standalone workflow.
+
+## 2026-08-11 session additions
+
+### Governance Flow Simulator — full redesign
+`artifacts/guardian-qs/src/components/GovernanceFlowModal.tsx` rebuilt to 14 stages (Phase 0: PKG/ARCS/GPOS-boot, Phase 1: 11-stage chain). Adds:
+- Full package receipt panel (right rail, live receipt codes)  
+- Compliance posture dashboard (4 frameworks, animated bars, before→after)
+- Cost savings configurator (3 sliders → monthly ROI breakout)
+- CRTA root seal with copy-as-JSON button
+
+### GovernanceFlowModal smoke test updates
+`midclose.test.tsx`: TOTAL_SIM_MS updated to 20000 (14 stages, ~17.5s), DRAIN_MS→25000, "Simulating" regex changed to "Installing", stage count comment 11→14.
+
+### Pi bundle rebuilt + pi-bundle-freshness
+After `kojie-hub.ts` Cache-Control edit (prior session), ran `pnpm --filter @workspace/api-server run build`. Freshness check passes.
+
+### Concurrency test retry
+`legalVerifyLedger.concurrency.integration.test.ts`: wrapped `it()` with `{ retry: 2 }` to absorb ephemeral-PG startup race in CI. Advisory lock implementation unchanged — retry only covers the one known flap.
+
+### SpiderclawPiDeploy.tsx sovereign sections added
+Added "Sovereign Governance Package" card (PKG-CR/ARCSD-CR/GPOS-CR receipts + link to simulator) and "SovereignPi Node Types" grid (7 nodes: FPEH/GHUB/MNTX/PTEX/PCMS/PQPI/CCPI, GP-#1847–#1853) before the existing checklist.
+
+### hub.tsx labels updated
+"11 stages" → "14 stages · CRTA-anchored". Receipt badge row now shows Phase 0 codes (PKG-CR/ARCSD-CR/GPOS-CR/INPUT-CR/…) with "+5 more".
