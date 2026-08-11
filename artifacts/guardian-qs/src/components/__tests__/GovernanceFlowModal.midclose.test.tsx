@@ -31,7 +31,7 @@
 import React, { useState } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent, act } from "@testing-library/react";
-import { GovernanceFlowModal } from "../GovernanceFlowModal";
+import { GovernanceFlowModal, ALL_STAGES } from "../GovernanceFlowModal";
 
 // ── Mock framer-motion ────────────────────────────────────────────────────────
 vi.mock("framer-motion", () => {
@@ -297,6 +297,34 @@ describe("GovernanceFlowModal — mid-simulation close (timer leak check)", () =
     });
 
     expect(errorSpy).not.toHaveBeenCalled();
+  });
+});
+
+// ─── Stage-count drift guard ──────────────────────────────────────────────────
+// Prevents the "14 stages" copy from silently diverging from the actual array.
+// If this fails after adding/removing a stage, update BOTH the array AND the copy.
+describe("GovernanceFlowModal — stage count integrity", () => {
+  it("STAGES array has exactly 14 entries (3 install + 11 governance chain)", () => {
+    expect(ALL_STAGES).toHaveLength(14);
+  });
+
+  it("exactly 3 stages are phase 0 (install)", () => {
+    const phase0 = ALL_STAGES.filter(s => s.phase === 0);
+    expect(phase0).toHaveLength(3);
+  });
+
+  it("exactly 11 stages are phase 1 (governance chain)", () => {
+    const phase1 = ALL_STAGES.filter(s => s.phase === 1);
+    expect(phase1).toHaveLength(11);
+  });
+
+  it("every stage has a non-empty id, label, receipt, and family", () => {
+    for (const stage of ALL_STAGES) {
+      expect(stage.id.length, `stage ${stage.id}: missing id`).toBeGreaterThan(0);
+      expect(stage.label.length, `stage ${stage.id}: missing label`).toBeGreaterThan(0);
+      expect(stage.receipt.length, `stage ${stage.id}: missing receipt`).toBeGreaterThan(0);
+      expect(stage.family.length, `stage ${stage.id}: missing family`).toBeGreaterThan(0);
+    }
   });
 });
 

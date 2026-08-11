@@ -921,3 +921,8 @@ function SliderField({
     </div>
   );
 }
+
+// ── Public export — allows stage-count drift guard tests ──────────────────────
+// Named ALL_STAGES to avoid shadowing the module-local CHAIN_STAGES (phase-1 filter).
+export { STAGES as ALL_STAGES };
+export type { Stage as GovernanceStage };

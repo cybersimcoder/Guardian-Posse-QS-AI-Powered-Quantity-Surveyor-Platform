@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ShieldCheck, Radio, Lock, Zap, GitMerge, Activity, ArrowRight, BookOpen } from "lucide-react";
+import { ShieldCheck, Radio, Lock, Zap, GitMerge, Activity, ArrowRight, BookOpen, Download, Loader2 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { ZeroClawComplianceWidget } from "@/components/ZeroClawComplianceWidget";
 import { ZeroClawComplianceScorecard } from "@/components/ZeroClawComplianceScorecard";
@@ -74,10 +74,31 @@ export default function ZeroClawCompliance() {
   const [showTrain,   setShowTrain]   = useState(false);
   const [trainDefault, setTrainDefault] = useState<{ vertical?: string; category?: string }>({});
   const [scoreKey,   setScoreKey]   = useState(0);
+  const [pdfGenerating, setPdfGenerating] = useState(false);
 
   const openTrain = (vertical?: string, category?: string) => {
     setTrainDefault({ vertical, category });
     setShowTrain(true);
+  };
+
+  const downloadScorecardPdf = async () => {
+    setPdfGenerating(true);
+    try {
+      const [{ pdf }, { ScorecardPdf }, React] = await Promise.all([
+        import("@react-pdf/renderer"),
+        import("@/lib/cmmc-scorecard-pdf"),
+        import("react"),
+      ]);
+      const blob = await pdf(React.default.createElement(ScorecardPdf)).toBlob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href     = url;
+      a.download = `gp-cmmc-l2-scorecard-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setPdfGenerating(false);
+    }
   };
 
   return (
@@ -128,14 +149,28 @@ export default function ZeroClawCompliance() {
 
       {/* Compliance Scorecard */}
       <motion.div {...reveal} transition={{ duration: 0.5, delay: 0.08 }}>
-        <div className="mb-3">
-          <h2 className="text-sm font-mono font-bold uppercase tracking-widest text-muted-foreground">
-            Compliance Scorecard — Goal: 100% All Verticals
-          </h2>
-          <p className="text-xs text-muted-foreground/60 mt-1">
-            Submit training documents to advance each vertical toward 100% compliance coverage.
-            Each submission is sealed into the SpiderClaw training chain with a tamper-evident PCM receipt.
-          </p>
+        <div className="mb-3 flex items-start justify-between gap-3 flex-wrap">
+          <div>
+            <h2 className="text-sm font-mono font-bold uppercase tracking-widest text-muted-foreground">
+              Compliance Scorecard — Goal: 100% All Verticals
+            </h2>
+            <p className="text-xs text-muted-foreground/60 mt-1">
+              Submit training documents to advance each vertical toward 100% compliance coverage.
+              Each submission is sealed into the SpiderClaw training chain with a tamper-evident PCM receipt.
+            </p>
+          </div>
+          <button
+            onClick={downloadScorecardPdf}
+            disabled={pdfGenerating}
+            className="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-mono font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-cyan-500/10"
+            style={{ borderColor: "rgba(6,182,212,0.3)", color: "#22d3ee" }}
+            title="Download CMMC L2 compliance scorecard as PDF"
+          >
+            {pdfGenerating
+              ? <><Loader2 className="w-3.5 h-3.5 animate-spin" />Generating…</>
+              : <><Download className="w-3.5 h-3.5" />Export PDF</>
+            }
+          </button>
         </div>
         <ZeroClawComplianceScorecard
           onTrainClick={(v, c) => openTrain(v, c)}

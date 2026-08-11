@@ -5543,6 +5543,94 @@ router.get("/kojie/pentest/status", requireAuth, async (_req: Request, res: Resp
   }
 });
 
+// ── POST /api/kojie/pi2/evidence-decision — Human-in-the-loop approval gate ───
+// Receives an operator's approve/reject decision on a Pi 2 pen-test finding.
+// Issues a CRTA receipt for approved changes; logs rejections with operator reason.
+// Principle: "We write down what we do and do what we write down."
+router.post("/kojie/pi2/evidence-decision", requireAuth, async (req: Request, res: Response) => {
+  const email = verifiedKojieEmail(req, res);
+  if (!email) return;
+  const { findingId, nodeId, decision, reason, sev, finding, baseline, proposed, compliance } = req.body as {
+    findingId: string; nodeId?: string; decision: "approve" | "reject";
+    reason?: string; sev?: string; finding?: string; baseline?: string;
+    proposed?: string; compliance?: string;
+  };
+  if (!findingId || !decision || !["approve", "reject"].includes(decision)) {
+    res.status(400).json({ ok: false, error: "findingId and decision (approve|reject) are required." });
+    return;
+  }
+  if (decision === "reject" && !reason?.trim()) {
+    res.status(400).json({ ok: false, error: "Rejection requires a reason — auditors must see what was deliberately left alone." });
+    return;
+  }
+
+  const ts = new Date().toISOString();
+  const tag = crypto
+    .createHash("sha256")
+    .update(`HUMAN-GATE:${nodeId ?? "pi2"}:${findingId}:${decision}:${email}:${ts}`)
+    .digest("hex")
+    .slice(0, 16)
+    .toUpperCase();
+
+  const receipt = {
+    type: decision === "approve" ? "HUMAN-GATE-APPROVE-CR" : "HUMAN-GATE-REJECT-CR",
+    findingId,
+    nodeId: nodeId ?? "pi2",
+    decision,
+    reason: decision === "reject" ? reason : undefined,
+    sev, finding, baseline, proposed, compliance,
+    operatorEmail: email,
+    crtaTag: tag,
+    ts,
+  };
+
+  try {
+    await pool.query(
+      `CREATE TABLE IF NOT EXISTS pi2_evidence_decisions (
+         id           SERIAL PRIMARY KEY,
+         finding_id   TEXT NOT NULL,
+         node_id      TEXT NOT NULL,
+         decision     TEXT NOT NULL CHECK (decision IN ('approve','reject')),
+         reason       TEXT,
+         operator     TEXT NOT NULL,
+         crta_tag     TEXT NOT NULL,
+         receipt      JSONB NOT NULL,
+         created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+       )`
+    );
+    await pool.query(
+      `INSERT INTO pi2_evidence_decisions (finding_id, node_id, decision, reason, operator, crta_tag, receipt)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [findingId, nodeId ?? "pi2", decision, reason ?? null, email, tag, JSON.stringify(receipt)]
+    );
+    res.json({ ok: true, receipt });
+  } catch (err) {
+    console.error("[pi2-evidence-decision]", err);
+    // Still issue the receipt even if DB write fails — operator decision is captured in response
+    res.json({ ok: true, receipt, persisted: false, warning: "Receipt issued but DB write failed — log this receipt manually." });
+  }
+});
+
+// ── GET /api/kojie/pi2/evidence-decisions — recent decisions for auditors ──────
+router.get("/kojie/pi2/evidence-decisions", requireAuth, async (req: Request, res: Response) => {
+  if (!verifiedKojieEmail(req, res)) return;
+  const limit = Math.min(Number(req.query.limit ?? 50), 200);
+  const nodeId = req.query.nodeId ? String(req.query.nodeId) : null;
+  try {
+    const result = await pool.query(
+      `SELECT id, finding_id, node_id, decision, reason, operator, crta_tag, receipt, created_at
+       FROM pi2_evidence_decisions
+       WHERE ($1::text IS NULL OR node_id = $1)
+       ORDER BY created_at DESC
+       LIMIT $2`,
+      [nodeId, limit]
+    ).catch(() => ({ rows: [] }));
+    res.json({ ok: true, decisions: result.rows });
+  } catch {
+    res.json({ ok: true, decisions: [] });
+  }
+});
+
 // ── GET /api/kojie/pi/recertify/history — last N ARCSD-CR receipts ────────────
 router.get("/kojie/pi/recertify/history", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;

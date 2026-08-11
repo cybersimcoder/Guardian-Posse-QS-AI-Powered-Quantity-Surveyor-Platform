@@ -1,3 +1,4 @@
+- [Session 2026-08-11 production readiness](session-2026-08-11-production-readiness.md) — Pi2 evidence API shape/auth, projects route drizzle mock pitfall, Vitest nested-describe mock state ordering, GovernanceFlowModal workflow addition.
 - [Guards session 2026-08-08](session-2026-08-08-guards.md) — 20 backlog tasks closed; Clerk mock pattern; @workspace/db mock pitfall; SVG logo threshold; zero-cv guard; OSCAL/slides drift scripts.
 - [Kojie Hub tab structure + training pack auth](kojie-hub-structure.md) — 3 tabs: Installation (default) · Pi Scripts · Fleet Deploy; training packs require Bearer auth; DeployCard uses TrainingPackButton not <a href>.
 - [FAM-GPWB GP Writing Platform Bridge](fam-gpwb-gpwriting-bridge.md) — GP-#2005–#2009; GPWB-CR/CGOV-CR/GPWS-CR/CPRV-CR/GPWAI-CR; creative relay+3-agent content governance+CRTA provenance; GP-NP-112; TOTAL=1009; next GP-#2010.

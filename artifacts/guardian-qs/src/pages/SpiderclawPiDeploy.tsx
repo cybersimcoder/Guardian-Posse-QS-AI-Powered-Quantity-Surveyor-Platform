@@ -29,6 +29,41 @@ export default function SpiderclawPiDeploy() {
   const [copied, setCopied] = useState(false);
   const [expandedItem, setExpandedItem] = useState<string | null>(null);
 
+  // Pi 2 human-in-the-loop evidence review state
+  type EvidenceDecision = { decision: "approve" | "reject"; crtaTag: string; ts: string };
+  const [evidenceDecisions, setEvidenceDecisions] = useState<Record<string, EvidenceDecision | "pending">>({});
+  const [rejectReasons, setRejectReasons] = useState<Record<string, string>>({});
+  const [showRejectInput, setShowRejectInput] = useState<Record<string, boolean>>({});
+
+  async function submitEvidenceDecision(
+    findingId: string,
+    decision: "approve" | "reject",
+    meta: { sev: string; finding: string; baseline: string; proposed: string; compliance: string }
+  ) {
+    const reason = rejectReasons[findingId]?.trim();
+    if (decision === "reject" && !reason) {
+      setShowRejectInput(p => ({ ...p, [findingId]: true }));
+      return;
+    }
+    setEvidenceDecisions(p => ({ ...p, [findingId]: "pending" }));
+    try {
+      const r = await fetch(`${API}api/kojie/pi2/evidence-decision`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ findingId, decision, reason, nodeId: "pi2-field", ...meta }),
+      });
+      const d = await r.json() as { ok: boolean; receipt?: { crtaTag: string; ts: string } };
+      if (d.ok && d.receipt) {
+        setEvidenceDecisions(p => ({ ...p, [findingId]: { decision, crtaTag: d.receipt!.crtaTag, ts: d.receipt!.ts } }));
+        setShowRejectInput(p => ({ ...p, [findingId]: false }));
+      } else {
+        setEvidenceDecisions(p => { const n = { ...p }; delete n[findingId]; return n; });
+      }
+    } catch {
+      setEvidenceDecisions(p => { const n = { ...p }; delete n[findingId]; return n; });
+    }
+  }
+
   const loadData = useCallback(async () => {
     try {
       const [clRes, nodesRes] = await Promise.all([
@@ -444,43 +479,85 @@ export default function SpiderclawPiDeploy() {
                   <div className="p-4 space-y-3 bg-slate-950">
                     {[
                       {
+                        id: "ssh-open-3nodes",
                         sev: "HIGH", color: "#EF4444", finding: "SSH port 22 open on 3 nodes — not in baseline",
                         baseline: "Baseline Doc §3.2 — Secure Remote Access",
                         proposed: "Restrict SSH to management VLAN only",
                         compliance: "CMMC AC.1.002 · NIST CSF PR.AC-3",
-                        action: "approve",
                       },
                       {
+                        id: "firmware-pi04-stale",
                         sev: "MED", color: "#F59E0B", finding: "Firmware on Pi-04 is 2 versions behind",
                         baseline: "Baseline Doc §5.1 — Patch Management",
                         proposed: "Apply firmware update v1.4.2 → v1.4.4",
                         compliance: "CMMC SI.1.210 · NIST CSF PR.IP-12",
-                        action: "approve",
                       },
-                    ].map(({ sev, color, finding, baseline, proposed, compliance }) => (
-                      <div key={finding} className="rounded-lg p-3 border" style={{ borderColor: `${color}25`, background: `${color}05` }}>
-                        <div className="flex items-start justify-between gap-2 mb-1.5">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded"
-                              style={{ background: color, color: "#fff" }}>{sev}</span>
-                            <span className="text-xs font-semibold text-white">{finding}</span>
+                    ].map(({ id, sev, color, finding, baseline, proposed, compliance }) => {
+                      const dec = evidenceDecisions[id];
+                      const isDone = dec && dec !== "pending";
+                      const isPending = dec === "pending";
+                      const approved = isDone && (dec as { decision: string }).decision === "approve";
+                      const rejected = isDone && (dec as { decision: string }).decision === "reject";
+                      return (
+                        <div key={id} className="rounded-lg p-3 border transition-all" style={{ borderColor: isDone ? (approved ? "rgba(52,211,153,0.4)" : "rgba(239,68,68,0.3)") : `${color}25`, background: isDone ? (approved ? "rgba(52,211,153,0.06)" : "rgba(239,68,68,0.05)") : `${color}05` }}>
+                          <div className="flex items-start justify-between gap-2 mb-1.5">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded"
+                                style={{ background: color, color: "#fff" }}>{sev}</span>
+                              <span className="text-xs font-semibold text-white">{finding}</span>
+                              {isDone && (
+                                <span className="text-[8px] font-mono font-bold px-2 py-0.5 rounded-full"
+                                  style={{ background: approved ? "rgba(52,211,153,0.15)" : "rgba(239,68,68,0.15)", color: approved ? "#34D399" : "#EF4444", border: `1px solid ${approved ? "rgba(52,211,153,0.4)" : "rgba(239,68,68,0.3)"}` }}>
+                                  {approved ? "✓ APPROVED" : "✕ REJECTED"}
+                                </span>
+                              )}
+                            </div>
                           </div>
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[10px]">
+                            <div><span className="text-slate-600 uppercase tracking-wider text-[9px]">Baseline section</span><div className="font-mono text-slate-400 mt-0.5">{baseline}</div></div>
+                            <div><span className="text-slate-600 uppercase tracking-wider text-[9px]">Proposed change</span><div className="text-slate-300 mt-0.5">{proposed}</div></div>
+                            <div><span className="text-slate-600 uppercase tracking-wider text-[9px]">Controls satisfied</span><div className="font-mono text-slate-400 mt-0.5">{compliance}</div></div>
+                          </div>
+                          {isDone ? (
+                            <div className="mt-2.5 text-[9px] font-mono" style={{ color: approved ? "#34D399" : "#EF4444" }}>
+                              CRTA: {(dec as EvidenceDecision).crtaTag} · {new Date((dec as EvidenceDecision).ts).toLocaleTimeString()}
+                              {rejected && rejectReasons[id] && <span className="text-slate-500 ml-2">Reason: {rejectReasons[id]}</span>}
+                            </div>
+                          ) : (
+                            <div className="mt-2.5 space-y-2">
+                              {showRejectInput[id] && (
+                                <input
+                                  type="text"
+                                  placeholder="Reason for rejection (required for audit trail)…"
+                                  value={rejectReasons[id] ?? ""}
+                                  onChange={e => setRejectReasons(p => ({ ...p, [id]: e.target.value }))}
+                                  className="w-full text-[10px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white placeholder-slate-600 focus:outline-none focus:border-red-600"
+                                />
+                              )}
+                              <div className="flex gap-2">
+                                <button
+                                  disabled={isPending}
+                                  onClick={() => submitEvidenceDecision(id, "approve", { sev, finding, baseline, proposed, compliance })}
+                                  className="text-[10px] font-bold px-3 py-1 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+                                  style={{ background: "rgba(52,211,153,0.15)", color: "#34D399", border: "1px solid rgba(52,211,153,0.3)" }}>
+                                  {isPending ? "Submitting…" : "✓ Approve + Update Baseline"}
+                                </button>
+                                <button
+                                  disabled={isPending}
+                                  onClick={() => {
+                                    if (!showRejectInput[id]) { setShowRejectInput(p => ({ ...p, [id]: true })); return; }
+                                    submitEvidenceDecision(id, "reject", { sev, finding, baseline, proposed, compliance });
+                                  }}
+                                  className="text-[10px] font-bold px-3 py-1 rounded-lg text-slate-400 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+                                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}>
+                                  {showRejectInput[id] ? "✕ Confirm Reject" : "✕ Reject with Reason"}
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[10px]">
-                          <div><span className="text-slate-600 uppercase tracking-wider text-[9px]">Baseline section</span><div className="font-mono text-slate-400 mt-0.5">{baseline}</div></div>
-                          <div><span className="text-slate-600 uppercase tracking-wider text-[9px]">Proposed change</span><div className="text-slate-300 mt-0.5">{proposed}</div></div>
-                          <div><span className="text-slate-600 uppercase tracking-wider text-[9px]">Controls satisfied</span><div className="font-mono text-slate-400 mt-0.5">{compliance}</div></div>
-                        </div>
-                        <div className="flex gap-2 mt-2.5">
-                          <button className="text-[10px] font-bold px-3 py-1 rounded-lg" style={{ background: "rgba(52,211,153,0.15)", color: "#34D399", border: "1px solid rgba(52,211,153,0.3)" }}>
-                            ✓ Approve + Update Baseline
-                          </button>
-                          <button className="text-[10px] font-bold px-3 py-1 rounded-lg text-slate-400" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}>
-                            ✕ Reject with Reason
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
                 <p className="text-[10px] text-slate-600 mt-2 leading-relaxed">
