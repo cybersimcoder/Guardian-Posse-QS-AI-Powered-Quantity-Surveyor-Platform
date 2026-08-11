@@ -21,6 +21,8 @@ import ArtailsBridge from "@/pages/ArtailsBridge";
 import SafetyBeacon from "@/pages/SafetyBeacon";
 import CodeSearcherBridge from "@/pages/CodeSearcherBridge";
 import RegUpdateFeed from "@/pages/RegUpdateFeed";
+import LootCaptures from "@/pages/LootCaptures";
+import FamilyDemo from "@/pages/FamilyDemo";
 
 import Dashboard from "@/pages/dashboard";
 import Hub from "@/pages/hub";
@@ -628,6 +630,8 @@ function GatedRouter() {
             <Route path="/rx-chain" component={RxChain} />
             <Route path="/medical-breakthroughs" component={MedicalBreakthroughs} />
             <Route path="/kojie" component={KojieHub} />
+            <Route path="/loot" component={LootCaptures} />
+            <Route path="/family-demo" component={FamilyDemo} />
             <Route path="/log-agg" component={LogAggPage} />
             <Route path="/demo-live" component={DemoLivePage} />
             <Route path="/demo-live/cmmc" component={DemoLiveCmmcPage} />

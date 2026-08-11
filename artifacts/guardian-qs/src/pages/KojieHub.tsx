@@ -23,6 +23,7 @@ import {
 import { useAuth } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import FleetDeployTab from "@/components/FleetDeployTab";
+import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
 
 const KOJIE_EMAILS = new Set([
   "cpweaeo@gmail.com",
@@ -1007,6 +1008,7 @@ export default function KojieHub() {
   const [notifyState, setNotifyState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [notifyMsg, setNotifyMsg] = useState("");
   const [activeTab, setActiveTab] = useState<"installation" | "pi-scripts" | "fleet-deploy">("installation");
+  const [showGovModal, setShowGovModal] = useState(false);
   const [hubCategory, setHubCategory] = useState<string>("all");
   const [hubSearch, setHubSearch] = useState("");
 
@@ -1475,6 +1477,12 @@ export default function KojieHub() {
               <Monitor className="w-4 h-4 text-sky-400" />
               <span className="text-sky-300 font-bold text-sm uppercase tracking-wide">macOS Fleet — Full Hub · Edge Relay</span>
               <span className="ml-auto text-xs font-mono text-slate-500">Homebrew · LaunchAgents · PCM^RTOS</span>
+              <button
+                onClick={() => setShowGovModal(true)}
+                className="ml-3 flex items-center gap-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 px-3 py-1 text-xs font-semibold text-white transition-colors"
+              >
+                Run Governor Chain
+              </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <MacHubCard />
@@ -3209,7 +3217,34 @@ export default function KojieHub() {
             </button>
           </div>
         </section>
+        <section id="hub-section-field-tools">
+          <div className="flex items-center gap-2 mb-4">
+            <span className="text-violet-300 font-bold text-sm uppercase tracking-wide">Field Tools</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <button onClick={() => setLoc("/loot")}
+              className="rounded-xl border border-violet-800/50 bg-violet-950/10 hover:border-violet-600/60 p-5 flex flex-col gap-2 text-left transition-all">
+              <span className="text-violet-300 font-bold text-sm">Field Captures</span>
+              <p className="text-slate-500 text-xs">HaK5 / OMG Cable loot sync · AI compliance mapping · CMMC+NIST control chips</p>
+              <span className="text-xs font-mono text-violet-400">POST /api/loot/ingest</span>
+            </button>
+            <button onClick={() => setLoc("/family-demo")}
+              className="rounded-xl border border-sky-800/50 bg-sky-950/10 hover:border-sky-600/60 p-5 flex flex-col gap-2 text-left transition-all">
+              <span className="text-sky-300 font-bold text-sm">Family Demo</span>
+              <p className="text-slate-500 text-xs">6-node live fleet · Cloud Hub · MacBook Hub · Mac Mini Edge · Pi1 · Pi2 · Pi Pentest</p>
+              <span className="text-xs font-mono text-sky-400">Live health polling · CRTA chain</span>
+            </button>
+          </div>
+        </section>
         </>)}
+
+      {showGovModal && (
+        <GovernanceFlowModal
+          open={showGovModal}
+          onClose={() => setShowGovModal(false)}
+          autoStart
+        />
+      )}
 
       </div>
     </div>
