@@ -542,6 +542,10 @@ router.use("/convention", conventionRouter);
 router.use(arcRouter);
 router.use(qgxComputePathRouter);
 
+// ── Guardian Posse™ Loot Ingest API (HaK5 / OMG Cable / Pi2 field nodes) ────
+import { lootRouter } from "./loot.js";
+router.use("/loot", lootRouter);
+
 // FAM-VSF — Sovereign Site Composer download-access gate (GP-#1563–#1572)
 // bundle-access-request (public) · bundle-access-check (auth) · approve (admin)
 import sscRouter from "./ssc.js";

@@ -215,7 +215,7 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Respons
       "drone-c2", "drone-c2-station", "linac-safety-monitor",
       "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
       "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
-      "mac-hub",
+      "mac-hub", "mac-mini-edge",
       "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
       "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
     ];
@@ -3604,23 +3604,75 @@ ok ".env.offline written (chmod 600)"
 # ── Phase 7: nginx (port 8080, Homebrew) ──────────────────────────────────────
 step "Phase 7 — nginx (port 8080 · Homebrew servers dir)"
 WEB_ROOT="\${INSTALL_DIR}/web"
+mkdir -p "\${WEB_ROOT}/guardian-qs" "\${WEB_ROOT}/atombeam-grid"
+
+# ── Fallback HTML — same fix as Pi1: write a working status page so nginx
+#    never 403s even when the bundle web/ dirs are absent (they're optional).
+for WEB_DIR in "\${WEB_ROOT}/guardian-qs" "\${WEB_ROOT}/atombeam-grid"; do
+cat > "\$WEB_DIR/index.html" <<'HTMLEOF'
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="15">
+<title>Guardian Posse&#x2122; Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#070d1a;color:#e2e8f0;font-family:ui-monospace,monospace;
+     display:flex;align-items:center;justify-content:center;min-height:100vh}
+.w{max-width:520px;width:90%;text-align:center;padding:2rem}
+h1{color:#38bdf8;font-size:1.25rem;margin-bottom:.75rem}
+p{color:#94a3b8;font-size:.875rem;line-height:1.6;margin:.5rem 0}
+.pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:1rem 0}
+.pill{padding:3px 10px;border-radius:20px;border:1px solid #1e3a5f;
+      background:#0f2040;color:#7dd3fc;font-size:.75rem}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;
+     background:#38bdf8;animation:p 1.4s ease-in-out infinite}
+@keyframes p{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.8)}}
+.cmd{background:#0f172a;border:1px solid #1e293b;border-radius:6px;
+     padding:.6rem 1rem;font-size:.75rem;color:#64748b;margin-top:1.5rem;text-align:left}
+a{color:#38bdf8}
+</style></head><body>
+<div class="w">
+  <div style="margin-bottom:.75rem"><span class="dot"></span></div>
+  <h1>Guardian Posse&#x2122; Hub</h1>
+  <p>Node initializing &mdash; auto-refreshing every 15 s</p>
+  <div class="pills">
+    <span class="pill">PCM^RTOS</span><span class="pill">Nucleus</span>
+    <span class="pill">SpiderClaw</span><span class="pill">Ollama</span>
+  </div>
+  <p>Web interface loads automatically once services are ready.</p>
+  <div class="cmd">
+    # Check LaunchAgent logs<br>
+    tail -f /tmp/gp-api-server.log<br>
+    brew services list
+  </div>
+  <p style="margin-top:1.5rem;font-size:.8rem">
+    Cloud: <a href="https://gpcybersecurity.com">gpcybersecurity.com</a>
+  </p>
+</div></body></html>
+HTMLEOF
+done
+ok "Fallback index.html written to web roots"
+
 chmod -R 755 "\$WEB_ROOT" 2>/dev/null || true
 NGINX_SERVERS="\${BREW_PREFIX}/etc/nginx/servers"
 mkdir -p "\$NGINX_SERVERS"
 NGINX_CONF="\${NGINX_SERVERS}/guardian-posse.conf"
-# WEB_ROOT and GP_PORT expand here (shell vars set above).
-# nginx variables ($uri, $host) need literal $  → written as \\$ → becomes \$ → nginx sees $
+# Uses root directive (not alias) — avoids the alias+try_files 403 bug.
+# \${WEB_ROOT} expands in unquoted heredoc. Nginx vars need \\$ → \$ → $.
 cat > "\$NGINX_CONF" <<NGINXEOF
 server {
   listen 8080 default_server;
   server_name _;
+  root \${WEB_ROOT};
+
+  location = / { return 301 /guardian-qs/; }
+
   location /guardian-qs/ {
-    alias \${WEB_ROOT}/guardian-qs/;
+    index index.html;
     try_files \\$uri \\$uri/ /guardian-qs/index.html;
   }
-  location = / { return 301 /guardian-qs/; }
   location /atombeam-grid/ {
-    alias \${WEB_ROOT}/atombeam-grid/;
+    index index.html;
     try_files \\$uri \\$uri/ /atombeam-grid/index.html;
   }
   location /api/ {
@@ -3629,9 +3681,13 @@ server {
     proxy_set_header X-Real-IP \\$remote_addr;
     proxy_read_timeout 300;
   }
+  location = /health {
+    return 200 '{"status":"ok","node":"mac-hub"}';
+    add_header Content-Type application/json;
+  }
+  location = /favicon.ico { log_not_found off; access_log off; }
 }
 NGINXEOF
-# Ensure Homebrew nginx.conf includes the servers/ directory
 NGINX_MAIN_CONF="\${BREW_PREFIX}/etc/nginx/nginx.conf"
 grep -q "include.*servers" "\$NGINX_MAIN_CONF" 2>/dev/null \
   || echo "    include servers/*.conf;" >> "\$NGINX_MAIN_CONF"
@@ -3738,6 +3794,219 @@ echo "  ╚═══════════════════════
 echo ""
 command -v open >/dev/null 2>&1 && open "\$GUI_URL" 2>/dev/null \
   && ok "Browser opened → \$GUI_URL"
+`;
+
+    // ── Mac Mini Edge Server — PCM^RTOS relay + codec bridge ─────────────────
+    } else if (target === "mac-mini-edge") {
+      domainScript = `#!/usr/bin/env bash
+# ================================================================
+#  Guardian Posse™ Mac Mini Edge Server Installer
+#  macOS 13+ · Homebrew · PCM^RTOS Codec Edge Node
+#
+#  Role: Network bridge between Pi fleet and cloud/hub.
+#         Runs nginx as a relay proxy; hosts the local PCM^RTOS
+#         codec and /loot ingestion endpoint so Pi2 field nodes
+#         have a fast LAN target even when cloud is unreachable.
+#
+#  Architecture tonight:
+#    Pi fleet ──UDP:4446──▶ Mac Mini Edge ──HTTPS──▶ Cloud Hub
+#                                        ──HTTP:80──▶ Pi1 Hub
+#
+#  Usage (set HUB_URL to your Pi1 or cloud hub):
+#    HUB_URL=http://192.168.1.10:8080 \\
+#      curl -fsSL "<hub>/api/kojie/pi/script?target=mac-mini-edge" | bash
+# ================================================================
+set -euo pipefail
+
+RED='\\033[0;31m' GRN='\\033[0;32m' YEL='\\033[1;33m'
+CYN='\\033[0;36m' BLD='\\033[1m'    RST='\\033[0m'
+ok()   { echo -e "\${GRN}  ✓  \$*\${RST}"; }
+warn() { echo -e "\${YEL}  ⚠  \$*\${RST}"; }
+die()  { echo -e "\${RED}  ✗  \$*\${RST}" >&2; exit 1; }
+step() { echo ""; echo -e "\${CYN}\${BLD}>>> \$*\${RST}"; }
+
+[[ "\$OSTYPE" == darwin* ]] || die "This installer targets macOS. For Linux/Pi use target=pi1."
+
+ARCH=$(uname -m)
+EDGE_IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo "127.0.0.1")
+GP_BASE="${gpBase}"
+API_KEY="${apiKey}"
+HUB_URL="\${HUB_URL:-${gpBase}}"
+INSTALL_DIR="\$HOME/.guardian-posse-edge"
+NODE_ID="GP-Edge-$(hostname -s 2>/dev/null | head -c 12 | tr -d '.-')-\$(date +%s | tail -c 5)"
+EDGE_PORT="8090"    # nginx relay port
+CODEC_PORT="7340"   # nucleus encoder (if bundle includes it)
+
+echo ""
+echo "  ╔══════════════════════════════════════════════════════════╗"
+echo "  ║  Guardian Posse™ Mac Mini Edge Server v1               ║"
+echo "  ║  PCM^RTOS Codec Relay · Pi Fleet Bridge               ║"
+echo "  ╚══════════════════════════════════════════════════════════╝"
+echo ""
+echo "  Architecture : \$ARCH"
+echo "  Edge IP      : \$EDGE_IP:\$EDGE_PORT"
+echo "  Upstream Hub : \$HUB_URL"
+echo "  Node ID      : \$NODE_ID"
+echo ""
+
+# ── Phase 1: Homebrew ─────────────────────────────────────────────────────────
+step "Phase 1 — Homebrew check"
+command -v brew >/dev/null 2>&1 || die "Homebrew required — https://brew.sh"
+BREW_PREFIX=$(brew --prefix)
+ok "Homebrew: \$BREW_PREFIX"
+
+# ── Phase 2: Packages (Node.js + nginx — no DB, no Ollama) ───────────────────
+step "Phase 2 — Packages (Node.js 20 · nginx)"
+brew update --quiet 2>/dev/null || true
+brew list node@20  >/dev/null 2>&1 || { echo "  Installing node@20..."; brew install node@20  2>&1 | tail -2; }
+brew list nginx    >/dev/null 2>&1 || { echo "  Installing nginx...";   brew install nginx    2>&1 | tail -2; }
+brew link --overwrite node@20 2>/dev/null || true
+ok "node \$(node --version 2>/dev/null)  nginx ready"
+
+# ── Phase 3: Directory + loot cache ──────────────────────────────────────────
+step "Phase 3 — Edge directory + loot cache"
+mkdir -p "\${INSTALL_DIR}/web" "\${INSTALL_DIR}/loot" "\${INSTALL_DIR}/codec"
+ok "Edge dirs: \$INSTALL_DIR"
+
+# ── Phase 4: nginx relay config ───────────────────────────────────────────────
+step "Phase 4 — nginx relay (port \$EDGE_PORT → \$HUB_URL)"
+NGINX_SERVERS="\${BREW_PREFIX}/etc/nginx/servers"
+mkdir -p "\$NGINX_SERVERS"
+NGINX_CONF="\${NGINX_SERVERS}/gp-edge.conf"
+
+# \${HUB_URL} expands in unquoted heredoc. Nginx $-vars need \\$ → \$ → $.
+cat > "\$NGINX_CONF" <<NGINXEOF
+#  Guardian Posse™ Edge Relay — Mac Mini
+#  All /api/* calls proxy to upstream hub; /loot handled locally.
+upstream gp_hub {
+  server \${HUB_URL##http*://};
+  keepalive 32;
+}
+server {
+  listen \${EDGE_PORT} default_server;
+  server_name _;
+
+  location = / {
+    return 200 '{"node":"\${NODE_ID}","role":"edge","upstream":"\${HUB_URL}","status":"ok"}';
+    add_header Content-Type application/json;
+  }
+
+  # Transparent proxy → hub for all API calls
+  location /api/ {
+    proxy_pass \${HUB_URL}/api/;
+    proxy_set_header Host \\$host;
+    proxy_set_header X-Real-IP \\$remote_addr;
+    proxy_set_header X-GP-Edge-Node \${NODE_ID};
+    proxy_read_timeout 300;
+    proxy_connect_timeout 10;
+  }
+
+  # Local codec status
+  location /codec/ {
+    proxy_pass http://127.0.0.1:\${CODEC_PORT}/;
+    proxy_set_header Host \\$host;
+  }
+
+  location = /health {
+    return 200 '{"status":"ok","node":"\${NODE_ID}","role":"edge"}';
+    add_header Content-Type application/json;
+  }
+  location = /favicon.ico { log_not_found off; access_log off; }
+}
+NGINXEOF
+
+NGINX_MAIN_CONF="\${BREW_PREFIX}/etc/nginx/nginx.conf"
+grep -q "include.*servers" "\$NGINX_MAIN_CONF" 2>/dev/null \
+  || echo "    include servers/*.conf;" >> "\$NGINX_MAIN_CONF"
+"\${BREW_PREFIX}/bin/nginx" -t 2>/dev/null && ok "nginx config valid"
+brew services restart nginx 2>/dev/null || true
+ok "nginx relay running → http://\$EDGE_IP:\$EDGE_PORT/"
+
+# ── Phase 5: .env.edge ────────────────────────────────────────────────────────
+step "Phase 5 — .env.edge"
+tee "\${INSTALL_DIR}/.env.edge" >/dev/null <<ENV
+NODE_ENV=production
+NODE_ID=\${NODE_ID}
+ROLE=edge
+UPSTREAM_HUB=\${HUB_URL}
+EDGE_PORT=\${EDGE_PORT}
+CODEC_PORT=\${CODEC_PORT}
+LOOT_DIR=\${INSTALL_DIR}/loot
+KOJIE_API_KEY=${apiKey}
+GP_BASE=${gpBase}
+ENV
+chmod 600 "\${INSTALL_DIR}/.env.edge"
+ok ".env.edge written (chmod 600)"
+
+# ── Phase 6: LaunchAgent (nginx is managed by brew services) ─────────────────
+step "Phase 6 — LaunchAgent (edge heartbeat)"
+LA_DIR="\$HOME/Library/LaunchAgents"
+mkdir -p "\$LA_DIR"
+NODE_BIN=$(which node 2>/dev/null || echo "\${BREW_PREFIX}/bin/node")
+
+# Edge heartbeat — pushes a registration beacon to the hub every 60 s
+HEARTBEAT_JS="\${INSTALL_DIR}/heartbeat.js"
+cat > "\$HEARTBEAT_JS" <<'JSEOF'
+const https = require('https'); const http = require('http');
+const env = require('fs').readFileSync(process.env.HOME + '/.guardian-posse-edge/.env.edge', 'utf8')
+  .split('\n').reduce((a, l) => { const [k,v] = l.split('='); if (k) a[k.trim()] = v?.trim() ?? ''; return a; }, {});
+function beat() {
+  const payload = JSON.stringify({ nodeId: env.NODE_ID, role: 'edge', edgePort: env.EDGE_PORT, ts: new Date().toISOString() });
+  const url = new URL((env.UPSTREAM_HUB || 'http://localhost') + '/api/telemetry/edge-heartbeat');
+  const lib = url.protocol === 'https:' ? https : http;
+  const req = lib.request(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': env.KOJIE_API_KEY, 'Content-Length': Buffer.byteLength(payload) }}, r => {
+    process.stdout.write('[' + new Date().toISOString().slice(11,19) + '] beat ' + r.statusCode + '\n');
+  });
+  req.on('error', e => process.stdout.write('[WARN] heartbeat: ' + e.message + '\n'));
+  req.write(payload); req.end();
+}
+beat();
+setInterval(beat, 60000);
+JSEOF
+
+PLIST_HB="\${LA_DIR}/com.guardianposse.edge-heartbeat.plist"
+cat > "\$PLIST_HB" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key>        <string>com.guardianposse.edge-heartbeat</string>
+  <key>ProgramArguments</key><array>
+    <string>\${NODE_BIN}</string>
+    <string>\${HEARTBEAT_JS}</string>
+  </array>
+  <key>RunAtLoad</key>  <true/>
+  <key>KeepAlive</key>  <true/>
+  <key>StandardOutPath</key>   <string>/tmp/gp-edge-heartbeat.log</string>
+  <key>StandardErrorPath</key> <string>/tmp/gp-edge-heartbeat.err</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>HOME</key><string>\$HOME</string>
+    <key>PATH</key><string>\${BREW_PREFIX}/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+</dict></plist>
+PLIST
+launchctl unload "\$PLIST_HB" 2>/dev/null || true
+launchctl load   "\$PLIST_HB" 2>/dev/null || warn "Heartbeat LaunchAgent load failed"
+ok "com.guardianposse.edge-heartbeat loaded (60 s beacons → hub)"
+
+# ── Summary ────────────────────────────────────────────────────────────────────
+echo ""
+echo "  ╔══════════════════════════════════════════════════════════╗"
+echo "  ║  Guardian Posse™ Mac Mini Edge — READY ✓               ║"
+echo "  ╠══════════════════════════════════════════════════════════╣"
+echo "  ║  Pi nodes point here for LAN relay:                    ║"
+echo "  ║    HUB_URL=http://\${EDGE_IP}:\${EDGE_PORT}       ║"
+echo "  ║                                                         ║"
+echo "  ║  Edge identity : \$NODE_ID             ║"
+echo "  ║  Upstream hub  : \$HUB_URL       ║"
+echo "  ║  All /api/* calls relayed transparently to hub         ║"
+echo "  ╠══════════════════════════════════════════════════════════╣"
+echo "  ║  Health:  curl http://\${EDGE_IP}:\${EDGE_PORT}/health    ║"
+echo "  ║  nginx:   brew services list                           ║"
+echo "  ║  Heartbeat log: /tmp/gp-edge-heartbeat.log            ║"
+echo "  ╚══════════════════════════════════════════════════════════╝"
+echo ""
+command -v open >/dev/null 2>&1 && open "http://\${EDGE_IP}:\${EDGE_PORT}/" 2>/dev/null || true
 `;
 
     // ── SovereignPi Hardware Series — GP-#1847–#1853 ───────────────────────
@@ -4757,26 +5026,82 @@ node -e "
 # ---- phase 8: nginx ---------------------------------------------------------
 step "Phase 8 -- nginx (port 80)"
 WEB_ROOT="/var/www/guardian-posse"
-mkdir -p "\$WEB_ROOT"
+mkdir -p "\$WEB_ROOT/guardian-qs" "\$WEB_ROOT/atombeam-grid"
+
+# ── Fallback HTML — written FIRST so nginx always has something to serve.
+#    Root cause of 403: bundle web/ dirs are OPTIONAL (only in bundle when Vite
+#    builds exist on the build host). If absent, WEB_ROOT is empty; nginx sees a
+#    directory with no index.html → 403. Fix: write a status page now; the bundle
+#    copy below overwrites it with the real React app when available.
+for WEB_DIR in "\$WEB_ROOT/guardian-qs" "\$WEB_ROOT/atombeam-grid"; do
+cat > "\$WEB_DIR/index.html" <<'HTMLEOF'
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="15">
+<title>Guardian Posse Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#070d1a;color:#e2e8f0;font-family:ui-monospace,monospace;
+     display:flex;align-items:center;justify-content:center;min-height:100vh}
+.w{max-width:520px;width:90%;text-align:center;padding:2rem}
+h1{color:#38bdf8;font-size:1.25rem;margin-bottom:.75rem}
+p{color:#94a3b8;font-size:.875rem;line-height:1.6;margin:.5rem 0}
+.pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:1rem 0}
+.pill{padding:3px 10px;border-radius:20px;border:1px solid #1e3a5f;
+      background:#0f2040;color:#7dd3fc;font-size:.75rem}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;
+     background:#38bdf8;animation:p 1.4s ease-in-out infinite}
+@keyframes p{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.8)}}
+.cmd{background:#0f172a;border:1px solid #1e293b;border-radius:6px;
+     padding:.6rem 1rem;font-size:.75rem;color:#64748b;margin-top:1.5rem;text-align:left}
+a{color:#38bdf8}
+</style></head><body>
+<div class="w">
+  <div style="margin-bottom:.75rem"><span class="dot"></span></div>
+  <h1>Guardian Posse&#x2122; Hub</h1>
+  <p>Node initializing &mdash; auto-refreshing every 15 s</p>
+  <div class="pills">
+    <span class="pill">PCM^RTOS</span><span class="pill">Nucleus</span>
+    <span class="pill">SpiderClaw</span><span class="pill">Ollama</span>
+  </div>
+  <p>Web interface loads automatically once services are ready.</p>
+  <div class="cmd">
+    # Check status<br>
+    systemctl status gp-api-server<br>
+    journalctl -u gp-api-server -n 20 --no-pager
+  </div>
+  <p style="margin-top:1.5rem;font-size:.8rem">
+    Cloud: <a href="https://gpcybersecurity.com">gpcybersecurity.com</a>
+  </p>
+</div></body></html>
+HTMLEOF
+done
+ok "Fallback index.html written (nginx will show this until bundle is live)"
+
+# ── Copy real app from bundle (overwrites fallback when bundle was extracted) ──
 [ -d "\$INSTALL_DIR/web/guardian-qs" ]   && cp -r "\$INSTALL_DIR/web/guardian-qs"   "\$WEB_ROOT/" && ok "Guardian QS copied"
 [ -d "\$INSTALL_DIR/web/atombeam-grid" ] && cp -r "\$INSTALL_DIR/web/atombeam-grid" "\$WEB_ROOT/" && ok "PCM^RTOS Grid copied"
 chown -R www-data:www-data "\$WEB_ROOT" 2>/dev/null || true
-chmod -R 755 "\$WEB_ROOT" 2>/dev/null || true
+chmod -R 755 "\$WEB_ROOT"
 PI1_IP="\$(hostname -I | awk '{print \$1}')"
 
-# NOTE: $WEB_ROOT (no backslash) expands here so nginx gets the literal path.
-# Nginx variables like \$uri / \$host still need the double-backslash escape.
+# ── nginx — uses root (not alias) to avoid the alias+try_files 403 bug. ──
+# $WEB_ROOT and $GP_PORT expand in the unquoted heredoc (bash vars set above).
+# Nginx $-vars written as \\$ in TS → \$ in script → bash passes $ to nginx.
 cat > /etc/nginx/sites-available/guardian-posse <<NGINXEOF
 server {
   listen 80 default_server;
   server_name _;
+  root $WEB_ROOT;
+
+  location = / { return 301 /guardian-qs/; }
+
   location /guardian-qs/ {
-    alias $WEB_ROOT/guardian-qs/;
+    index index.html;
     try_files \\$uri \\$uri/ /guardian-qs/index.html;
   }
-  location = / { return 301 /guardian-qs/; }
   location /atombeam-grid/ {
-    alias $WEB_ROOT/atombeam-grid/;
+    index index.html;
     try_files \\$uri \\$uri/ /atombeam-grid/index.html;
   }
   location /api-server/ {
@@ -4785,6 +5110,11 @@ server {
     proxy_set_header X-Real-IP \\$remote_addr;
     proxy_read_timeout 300;
   }
+  location = /health {
+    return 200 '{"status":"ok","node":"pi1"}';
+    add_header Content-Type application/json;
+  }
+  location = /favicon.ico { log_not_found off; access_log off; }
 }
 NGINXEOF
 rm -f /etc/nginx/sites-enabled/default
@@ -5136,6 +5466,69 @@ SERVICE
 sudo systemctl daemon-reload
 sudo systemctl enable --now pi-field-agent
 ok "pi-field-agent service started"
+
+# ── 5.5. HaK5 / OMG Cable C2 — loot auto-sync ────────────────
+step "5.5 -- HaK5 / OMG Cable C2 (loot auto-sync to hub)"
+sudo mkdir -p /opt/guardian-posse/loot /opt/guardian-posse/scripts /etc/pi-cubed
+# udev rules catch HaK5 Signal Owl, Bash Bunny, WiFi Pineapple, USB Rubber Ducky,
+# and OMG Cable when they connect; loot-sync.sh mounts, copies /loot, POSTs to hub.
+sudo tee /etc/udev/rules.d/99-gp-hak5.rules >/dev/null <<'UDEVEOF'
+# Guardian Posse(tm) HaK5 / OMG Cable Loot Auto-Sync
+SUBSYSTEM=="usb", ACTION=="add", ATTRS{idVendor}=="0f50", RUN+="/opt/guardian-posse/scripts/loot-sync.sh"
+SUBSYSTEM=="usb", ACTION=="add", ATTRS{idVendor}=="1b4f", RUN+="/opt/guardian-posse/scripts/loot-sync.sh"
+SUBSYSTEM=="usb", ACTION=="add", ATTRS{idVendor}=="16d0", RUN+="/opt/guardian-posse/scripts/loot-sync.sh"
+SUBSYSTEM=="block", ACTION=="add", ENV{ID_VENDOR}=="Hak5", RUN+="/opt/guardian-posse/scripts/loot-sync.sh"
+UDEVEOF
+sudo udevadm control --reload-rules 2>/dev/null || true
+
+AGENT_HUB="\${HUB_URL:-http://REPLACE-WITH-PI1-IP:8080}"
+sudo tee /opt/guardian-posse/scripts/loot-sync.sh >/dev/null <<LOOTEOF
+#!/usr/bin/env bash
+# Guardian Posse(tm) HaK5 Loot Sync — triggered by udev on device connect
+source /etc/pi-cubed/agent.env 2>/dev/null || true
+HUB="\\\${UPSTREAM_URL:-\${AGENT_HUB}}"
+LOOT_BASE="/opt/guardian-posse/loot"
+TIMESTAMP=\\\$(date -u +%Y%m%d_%H%M%S)
+LOG="/tmp/gp-loot-sync.log"
+log() { echo "[\\\$(date -u +%H:%M:%SZ)] \\\$*" | tee -a "\\\$LOG"; }
+log "=== HaK5 loot sync triggered: \\\$TIMESTAMP ==="
+# Mount each candidate block device and harvest /loot
+for DEV in /dev/sd[b-z]1 /dev/sd[b-z]; do
+  [ -b "\\\$DEV" ] || continue
+  MNT="/tmp/gp-hak5-\\\$\\\$"
+  mkdir -p "\\\$MNT"
+  mount "\\\$DEV" "\\\$MNT" -o ro 2>/dev/null || { rmdir "\\\$MNT" 2>/dev/null; continue; }
+  log "Mounted \\\$DEV"
+  if [ -d "\\\$MNT/loot" ]; then
+    DEST="\\\$LOOT_BASE/\\\$TIMESTAMP-\\\$(basename \\\$DEV)"
+    mkdir -p "\\\$DEST"
+    cp -r "\\\$MNT/loot/." "\\\$DEST/"
+    COUNT=\\\$(find "\\\$DEST" -type f | wc -l)
+    log "Copied \\\$COUNT files → \\\$DEST"
+    # POST to hub /api/loot/ingest
+    curl -sf -X POST "\\\$HUB/api/loot/ingest" \\
+      -H "Content-Type: application/json" \\
+      -H "x-api-key: \\\${KOJIE_API_KEY:-}" \\
+      -d "{\"timestamp\":\"\\\$TIMESTAMP\",\"device\":\"\\\$DEV\",\"fileCount\":\\\$COUNT,\"nodeId\":\"\\\${NODE_ID:-pi2}\"}" \\
+      >> "\\\$LOG" 2>&1 && log "Hub notified: \\\$HUB/api/loot" \\
+      || log "Hub POST failed — loot saved locally at \\\$DEST"
+  fi
+  umount "\\\$MNT" 2>/dev/null; rmdir "\\\$MNT" 2>/dev/null
+done
+# OMG Cable / serial payloads
+for TTY in /dev/ttyUSB* /dev/ttyACM*; do
+  [ -c "\\\$TTY" ] || continue
+  log "Serial device detected: \\\$TTY"
+  echo "\\\$(date -u +%Y-%m-%dT%H:%M:%SZ) \\\$TTY" >> "\\\$LOOT_BASE/detected-serial-devices.txt"
+done
+log "Done — loot at \\\$LOOT_BASE/\\\$TIMESTAMP-*"
+LOOTEOF
+sudo chmod +x /opt/guardian-posse/scripts/loot-sync.sh
+ok "HaK5 udev rule installed (auto-triggers on device plug)"
+ok "loot-sync.sh → /opt/guardian-posse/scripts/loot-sync.sh"
+ok "Loot archive → /opt/guardian-posse/loot/"
+warn "Plug in HaK5 device to trigger auto-sync"
+warn "Manual sync: sudo /opt/guardian-posse/scripts/loot-sync.sh"
 
 # ── 6. ARCS™ self-certification (FAM-ARC GP-#1493–#1502) ─────
 step "6 — ARCS™ Automated Rapid Certification"

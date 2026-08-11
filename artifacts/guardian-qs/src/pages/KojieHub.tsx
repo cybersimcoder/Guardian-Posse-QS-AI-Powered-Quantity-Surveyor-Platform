@@ -609,6 +609,46 @@ function MacHubCard() {
   );
 }
 
+function MacMiniEdgeCard() {
+  return (
+    <div className="rounded-xl border border-purple-800/50 bg-purple-950/10 p-5 flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg bg-purple-950/60 border border-purple-700/50 flex items-center justify-center">
+          <Monitor className="w-4.5 h-4.5 text-purple-400" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <div className="text-slate-100 font-bold text-sm">Mac Mini Edge</div>
+            <span className="px-1.5 py-0.5 rounded text-xs font-mono bg-purple-900/50 text-purple-300 border border-purple-700/40">EDGE</span>
+            <span className="px-1.5 py-0.5 rounded text-xs font-mono bg-slate-800/60 text-slate-400 border border-slate-700/40">macOS</span>
+          </div>
+          <div className="text-slate-500 text-xs mt-0.5 truncate">Edge Relay — nginx proxy → hub · PCM^RTOS codec bridge · LAN-first</div>
+        </div>
+      </div>
+
+      <div className="rounded-lg bg-slate-900/40 border border-slate-800/60 p-3 text-xs text-slate-400 space-y-1">
+        <div className="font-semibold text-slate-300 mb-1">Lightweight edge profile:</div>
+        <div>① Node.js 20 + nginx only &nbsp;② No Ollama/DB (relays to hub)</div>
+        <div>③ All Pi /api/* calls proxied → hub &nbsp;④ 60 s heartbeat beacons</div>
+        <div>⑤ LaunchAgent auto-start · port 8090</div>
+        <div className="text-slate-500 pt-0.5">
+          Set <code className="bg-slate-800 px-1 rounded">HUB_URL=http://&lt;hub-ip&gt;:8080</code> before running
+        </div>
+      </div>
+
+      <GenerateInstallLinkButton
+        target="mac-mini-edge"
+        filename="gp-mac-mini-edge-install.sh"
+        curlPrefix="HUB_URL=http://HUB-IP:8080 "
+      />
+
+      <div className="text-xs text-slate-500 text-center">
+        Pi fleet → Mac Mini Edge (LAN) → Hub or Cloud · transparent relay, no data stored
+      </div>
+    </div>
+  );
+}
+
 function PiCard({ target, label }: { target: "pi1" | "pi2"; label: string }) {
   const meta = PI_META[target];
 
@@ -1429,15 +1469,16 @@ export default function KojieHub() {
             </div>
           </div>
 
-          {/* ── MacBook Pro Hub ───────────────────────────────────────────── */}
+          {/* ── macOS Fleet ───────────────────────────────────────────────── */}
           <div>
             <div className="flex items-center gap-2 mb-4">
               <Monitor className="w-4 h-4 text-sky-400" />
-              <span className="text-sky-300 font-bold text-sm uppercase tracking-wide">MacBook Pro Hub — macOS Sovereign Node</span>
-              <span className="ml-auto text-xs font-mono text-slate-500">PCM^RTOS · Homebrew · LaunchAgents</span>
+              <span className="text-sky-300 font-bold text-sm uppercase tracking-wide">macOS Fleet — Full Hub · Edge Relay</span>
+              <span className="ml-auto text-xs font-mono text-slate-500">Homebrew · LaunchAgents · PCM^RTOS</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <MacHubCard />
+              <MacMiniEdgeCard />
             </div>
           </div>
 
