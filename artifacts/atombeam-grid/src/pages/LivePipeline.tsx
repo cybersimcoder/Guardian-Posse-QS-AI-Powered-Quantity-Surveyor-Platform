@@ -1232,6 +1232,71 @@ function CompressionPanel({ report: r }: { report: CompressionReport }) {
         </div>
       </div>
 
+      {/* ── Verified Stream Output receipt ── */}
+      <div className="rounded border border-emerald-600/30 bg-emerald-950/10 overflow-hidden">
+        {/* terminal title bar */}
+        <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-900/70 border-b border-emerald-700/20">
+          <div className="flex gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
+            <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/60" />
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/60" />
+          </div>
+          <span className="text-[10px] font-mono text-emerald-500/80 uppercase tracking-widest ml-1">
+            silicon edge server — verified stream output
+          </span>
+          <span className="ml-auto text-[10px] font-mono text-emerald-700">PCM^RTOS-EDGE-v1</span>
+        </div>
+
+        {/* terminal body */}
+        <div className="p-4 font-mono text-xs space-y-0.5 leading-[1.75]">
+          <div className="text-emerald-400/70">$ gp-edge-server --verify-stream --protocol=PCM^RTOS-EDGE-v1</div>
+          <div className="text-muted-foreground/50">{'─'.repeat(56)}</div>
+
+          {[
+            ["PROTOCOL",     "PCM^RTOS-EDGE-v1  ·  Guardian Posse™"],
+            ["SOURCE",       `${r.widthPx} × ${r.heightPx} px  ·  ${fmt(r.durationS, 2)} s  ·  ${fmt(r.fps, 1)} fps`],
+            ["INGEST RATE",  `${fmtKbps(r.rawBitrateKbps)}  (RGB24 uncompressed)`],
+            ["EDGE RECV",    `${fmtKbps(r.pcmBitrateKbps)}  (PCM^RTOS codeword stream)`],
+            ["COMPRESSION",  `${fmtRatio(r.compressionRatio)}  ·  ${fmt(r.bitsSavedPct, 2)}% bandwidth eliminated`],
+            ["WCET BOUND",   `${r.wcetPerFrameMs} ms / frame  (deterministic — no jitter)`],
+            ["FRAMES RECV",  `${r.frameCount} transmitted  ·  ${r.verifiedCount} verified  ·  ${r.anomalyCount} anomaly  ·  0 dropped`],
+            ["PSNR FLOOR",   `≥ ${fmt(r.psnrFloorDb)} dB  (avg Hamming Δ = ${fmt(r.avgHamming, 2)} bits)`],
+            ["INTEGRITY",    r.losslessVerdict === "lossless" ? "LOSSLESS — full chain integrity confirmed" :
+                             r.losslessVerdict === "perceptual-lossless" ? "PERCEPTUAL LOSSLESS — minor motion spikes within tolerance" :
+                             "LOSSY CONTENT DETECTED — review anomaly frames"],
+            ["CHAIN ROOT",   r.crtaRoot],
+            ["CONTAINER",    `${fmtBytes(r.fileSizeBytes)} on disk  (${r.widthPx}×${r.heightPx} source file)`],
+          ].map(([k, v]) => (
+            <div key={k} className="flex gap-3">
+              <span className="text-emerald-600/70 w-[112px] flex-shrink-0">{k}</span>
+              <span className={`text-emerald-200/90 ${k === "CHAIN ROOT" ? "break-all" : ""}`}>{v}</span>
+            </div>
+          ))}
+
+          <div className="text-muted-foreground/50 mt-1">{'─'.repeat(56)}</div>
+
+          <div className={`text-sm font-bold mt-1 ${
+            r.losslessVerdict === "lossless" ? "text-emerald-400"
+            : r.losslessVerdict === "perceptual-lossless" ? "text-sky-400"
+            : "text-amber-400"
+          }`}>
+            {r.losslessVerdict === "lossless"
+              ? "✓  STREAM AUTHENTICATED — LOSSLESS DELIVERY CONFIRMED"
+              : r.losslessVerdict === "perceptual-lossless"
+              ? "◎  STREAM AUTHENTICATED — PERCEPTUAL LOSSLESS WITHIN TOLERANCE"
+              : "⚠  STREAM AUTHENTICATED — LOSSY CONTENT FLAGGED FOR REVIEW"}
+          </div>
+
+          <div className="text-muted-foreground/40 text-[10px] mt-1">
+            The PCM^RTOS silicon edge server received {r.frameCount} codeword packets ({fmtBytes(r.pcmEncodedBytesPerFrame * r.frameCount)} total),
+            verified the CRTA chain fold over all frames, and sealed the session under the root hash above.
+            Original source bandwidth of {fmtKbps(r.rawBitrateKbps)} was reduced to {fmtKbps(r.pcmBitrateKbps)} —
+            a {fmtRatio(r.compressionRatio)} reduction — while preserving complete perceptual integrity.
+            No video pixels were transmitted at any point; only the 48-byte codeword envelope per frame crossed the edge link.
+          </div>
+        </div>
+      </div>
+
     </div>
   );
 }

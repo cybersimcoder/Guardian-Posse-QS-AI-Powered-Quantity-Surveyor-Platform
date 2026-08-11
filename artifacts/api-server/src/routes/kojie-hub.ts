@@ -215,6 +215,7 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Respons
       "drone-c2", "drone-c2-station", "linac-safety-monitor",
       "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
       "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
+      "mac-hub",
       "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
       "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
     ];
@@ -3459,6 +3460,286 @@ echo "  Logs:  /tmp/gp-wifi-defense.log"
 echo "  Start: launchctl start com.guardianposse.wifi-defense"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 `;
+
+    // ── MacBook Pro Hub — macOS full sovereign hub (Homebrew + LaunchAgents) ──
+    } else if (target === "mac-hub") {
+      domainScript = `#!/usr/bin/env bash
+# ================================================================
+#  Guardian Posse™ MacBook Pro Hub Installer
+#  macOS 13+ · Homebrew · Apple Silicon (arm64) + Intel (x86_64)
+#  PCM^RTOS · Nucleus · SpiderClaw · Ollama (local AI, no cloud)
+#
+#  Phases:
+#   1  macOS + Homebrew check
+#   2  Node.js 20 · PostgreSQL 16 · Ollama · nginx  (brew)
+#   3  AI model selection by RAM
+#   4  PostgreSQL init + guardian_posse database
+#   5  GP bundle download + verify
+#   6  .env.offline + hardware binding token
+#   7  nginx config (port 8080 · Homebrew servers dir)
+#   8  LaunchAgents  (api-server + Ollama · auto-start on login)
+#
+#  Usage:
+#    curl -fsSL "<hub-url>/api/kojie/pi/script?target=mac-hub" | bash
+# ================================================================
+set -euo pipefail
+
+RED='\\033[0;31m' GRN='\\033[0;32m' YEL='\\033[1;33m'
+CYN='\\033[0;36m' BLD='\\033[1m'    RST='\\033[0m'
+ok()   { echo -e "\${GRN}  ✓  \$*\${RST}"; }
+warn() { echo -e "\${YEL}  ⚠  \$*\${RST}"; }
+die()  { echo -e "\${RED}  ✗  \$*\${RST}" >&2; exit 1; }
+step() { echo ""; echo -e "\${CYN}\${BLD}>>> \$*\${RST}"; }
+
+[[ "\$OSTYPE" == darwin* ]] || die "This installer targets macOS. For Raspberry Pi use: target=pi1"
+
+ARCH=$(uname -m)
+MAC_IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo "127.0.0.1")
+GP_BASE="${gpBase}"
+API_KEY="${apiKey}"
+INSTALL_DIR="\$HOME/.guardian-posse"
+NODE_ID="GP-MacHub-$(hostname -s 2>/dev/null | head -c 14 | tr -d '.-')"
+GP_PORT="8082"    # api-server; nginx listens on 8080 and proxies /api/ here
+
+echo ""
+echo "  ╔══════════════════════════════════════════════════════════╗"
+echo "  ║  Guardian Posse™ MacBook Pro Hub Installer v1          ║"
+echo "  ║  PCM^RTOS · Nucleus · SpiderClaw · Ollama             ║"
+echo "  ╚══════════════════════════════════════════════════════════╝"
+echo ""
+echo "  Architecture : \$ARCH"
+echo "  IP Address   : \$MAC_IP"
+echo "  Install dir  : \$INSTALL_DIR"
+echo "  Hub base URL : \$GP_BASE"
+echo "  Node ID      : \$NODE_ID"
+echo ""
+
+# ── Phase 1: Homebrew ─────────────────────────────────────────────────────────
+step "Phase 1 — Homebrew check"
+command -v brew >/dev/null 2>&1 || \
+  die "Homebrew is required. Install from https://brew.sh then re-run."
+BREW_PREFIX=$(brew --prefix)
+ok "Homebrew ready: \$BREW_PREFIX"
+
+# ── Phase 2: Packages ─────────────────────────────────────────────────────────
+step "Phase 2 — Packages (Node.js 20 · PostgreSQL 16 · Ollama · nginx)"
+brew update --quiet 2>/dev/null || true
+for pkg in node@20 postgresql@16 nginx; do
+  brew list \$pkg >/dev/null 2>&1 \
+    || { echo "  Installing \$pkg..."; brew install \$pkg 2>&1 | tail -2; }
+done
+brew list ollama >/dev/null 2>&1 \
+  || { echo "  Installing ollama..."; brew install ollama 2>&1 | tail -2; }
+brew link --overwrite node@20 2>/dev/null || true
+NODE_BIN=$(which node 2>/dev/null || echo "\${BREW_PREFIX}/bin/node")
+ok "node \$(node --version 2>/dev/null)  npm \$(npm --version 2>/dev/null)"
+
+# ── Phase 3: AI model selection by RAM ───────────────────────────────────────
+step "Phase 3 — AI model selection"
+RAM_BYTES=$(sysctl -n hw.memsize 2>/dev/null || echo 8589934592)
+RAM_GB=$(( RAM_BYTES / 1073741824 ))
+if   [ "\$RAM_GB" -ge 32 ]; then MODEL="llama3.1:8b"
+elif [ "\$RAM_GB" -ge 16 ]; then MODEL="llama3.2:3b"
+else                              MODEL="phi3:mini"
+fi
+ok "RAM: \${RAM_GB} GB → model: \$MODEL"
+
+# ── Phase 4: PostgreSQL ───────────────────────────────────────────────────────
+step "Phase 4 — PostgreSQL init + guardian_posse database"
+PG_BIN="\${BREW_PREFIX}/opt/postgresql@16/bin"
+PG_DATA="\${BREW_PREFIX}/var/postgresql@16"
+if [ ! -d "\$PG_DATA" ]; then
+  "\${PG_BIN}/initdb" "\$PG_DATA" --auth=trust \
+    --username="\$(whoami)" 2>/dev/null && ok "PostgreSQL data dir initialised"
+fi
+brew services start postgresql@16 2>/dev/null || true
+sleep 3
+"\${PG_BIN}/createdb" guardian_posse 2>/dev/null \
+  || ok "Database guardian_posse already exists"
+ok "PostgreSQL ready on localhost:5432"
+
+# ── Phase 5: GP bundle ────────────────────────────────────────────────────────
+step "Phase 5 — GP bundle download"
+mkdir -p "\${INSTALL_DIR}/bundles" "\${INSTALL_DIR}/web" "\${INSTALL_DIR}/api-server"
+BUNDLE_URL="\${GP_BASE}/api/kojie/pi/bundle"
+ok "Downloading from \$BUNDLE_URL ..."
+BUNDLE_OK=0
+for attempt in 1 2 3; do
+  HTTP_CODE=$(curl -sSL -w "%{http_code}" \
+    -o "\${INSTALL_DIR}/bundles/gp-latest.tar.gz" \
+    -H "Authorization: Bearer \${API_KEY}" "\$BUNDLE_URL" 2>/dev/null) || true
+  gzip -t "\${INSTALL_DIR}/bundles/gp-latest.tar.gz" 2>/dev/null \
+    && { BUNDLE_OK=1; break; }
+  warn "Attempt \$attempt: HTTP \$HTTP_CODE — retrying in 5 s"
+  sleep 5
+done
+if [ "\$BUNDLE_OK" -eq 1 ]; then
+  tar -xzf "\${INSTALL_DIR}/bundles/gp-latest.tar.gz" -C "\${INSTALL_DIR}"
+  ok "Bundle extracted"
+  [ -d "\${INSTALL_DIR}/web/guardian-qs" ]   && ok "Guardian QS web bundle ready"
+  [ -d "\${INSTALL_DIR}/web/atombeam-grid" ] && ok "PCM^RTOS Grid web bundle ready"
+  [ -d "\${INSTALL_DIR}/api-server/dist" ]   && ok "API server dist ready"
+else
+  warn "Bundle unavailable — web UI will be blank until bundle is pushed from portal"
+fi
+
+# ── Phase 6: .env.offline ─────────────────────────────────────────────────────
+step "Phase 6 — .env.offline + hardware binding"
+HW_UUID=$(sysctl -n hw.uuid 2>/dev/null || echo "mac-\$(hostname -s)")
+DB_USER=$(whoami)
+tee "\${INSTALL_DIR}/.env.offline" >/dev/null <<ENV
+NODE_ENV=production
+PORT=\${GP_PORT}
+GP_BASE=\${GP_BASE}
+KOJIE_API_KEY=${apiKey}
+DATABASE_URL=postgresql://\${DB_USER}@localhost/guardian_posse
+NODE_ID=\${NODE_ID}
+HW_BINDING_TOKEN=\${HW_UUID}
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_MODEL=\${MODEL}
+ENV
+chmod 600 "\${INSTALL_DIR}/.env.offline"
+ok ".env.offline written (chmod 600)"
+
+# ── Phase 7: nginx (port 8080, Homebrew) ──────────────────────────────────────
+step "Phase 7 — nginx (port 8080 · Homebrew servers dir)"
+WEB_ROOT="\${INSTALL_DIR}/web"
+chmod -R 755 "\$WEB_ROOT" 2>/dev/null || true
+NGINX_SERVERS="\${BREW_PREFIX}/etc/nginx/servers"
+mkdir -p "\$NGINX_SERVERS"
+NGINX_CONF="\${NGINX_SERVERS}/guardian-posse.conf"
+# WEB_ROOT and GP_PORT expand here (shell vars set above).
+# nginx variables ($uri, $host) need literal $  → written as \\$ → becomes \$ → nginx sees $
+cat > "\$NGINX_CONF" <<NGINXEOF
+server {
+  listen 8080 default_server;
+  server_name _;
+  location /guardian-qs/ {
+    alias \${WEB_ROOT}/guardian-qs/;
+    try_files \\$uri \\$uri/ /guardian-qs/index.html;
+  }
+  location = / { return 301 /guardian-qs/; }
+  location /atombeam-grid/ {
+    alias \${WEB_ROOT}/atombeam-grid/;
+    try_files \\$uri \\$uri/ /atombeam-grid/index.html;
+  }
+  location /api/ {
+    proxy_pass http://127.0.0.1:\${GP_PORT}/api/;
+    proxy_set_header Host \\$host;
+    proxy_set_header X-Real-IP \\$remote_addr;
+    proxy_read_timeout 300;
+  }
+}
+NGINXEOF
+# Ensure Homebrew nginx.conf includes the servers/ directory
+NGINX_MAIN_CONF="\${BREW_PREFIX}/etc/nginx/nginx.conf"
+grep -q "include.*servers" "\$NGINX_MAIN_CONF" 2>/dev/null \
+  || echo "    include servers/*.conf;" >> "\$NGINX_MAIN_CONF"
+"\${BREW_PREFIX}/bin/nginx" -t 2>/dev/null && ok "nginx config valid"
+brew services restart nginx 2>/dev/null || true
+ok "nginx running → http://\$MAC_IP:8080/"
+
+# ── Phase 8: LaunchAgents ─────────────────────────────────────────────────────
+step "Phase 8 — LaunchAgents (api-server + Ollama · auto-start on login)"
+LA_DIR="\$HOME/Library/LaunchAgents"
+mkdir -p "\$LA_DIR"
+
+# api-server plist
+PLIST_API="\${LA_DIR}/com.guardianposse.api-server.plist"
+cat > "\$PLIST_API" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key>         <string>com.guardianposse.api-server</string>
+  <key>ProgramArguments</key><array>
+    <string>\${NODE_BIN}</string>
+    <string>\${INSTALL_DIR}/api-server/dist/index.mjs</string>
+  </array>
+  <key>RunAtLoad</key>    <true/>
+  <key>KeepAlive</key>    <true/>
+  <key>StandardOutPath</key>   <string>/tmp/gp-api-server.log</string>
+  <key>StandardErrorPath</key> <string>/tmp/gp-api-server.err</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>HOME</key>            <string>\$HOME</string>
+    <key>PATH</key>            <string>\${BREW_PREFIX}/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>NODE_ENV</key>        <string>production</string>
+    <key>PORT</key>            <string>\${GP_PORT}</string>
+    <key>KOJIE_API_KEY</key>   <string>${apiKey}</string>
+    <key>DATABASE_URL</key>    <string>postgresql://\${DB_USER}@localhost/guardian_posse</string>
+    <key>OLLAMA_BASE_URL</key> <string>http://127.0.0.1:11434</string>
+    <key>OLLAMA_MODEL</key>    <string>\${MODEL}</string>
+  </dict>
+</dict></plist>
+PLIST
+launchctl unload "\$PLIST_API" 2>/dev/null || true
+launchctl load   "\$PLIST_API" 2>/dev/null \
+  || warn "LaunchAgent load failed — run manually: launchctl load \$PLIST_API"
+ok "com.guardianposse.api-server loaded"
+
+# Ollama plist
+PLIST_OLLAMA="\${LA_DIR}/com.guardianposse.ollama.plist"
+cat > "\$PLIST_OLLAMA" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key>        <string>com.guardianposse.ollama</string>
+  <key>ProgramArguments</key><array>
+    <string>\${BREW_PREFIX}/bin/ollama</string>
+    <string>serve</string>
+  </array>
+  <key>RunAtLoad</key>  <true/>
+  <key>KeepAlive</key>  <true/>
+  <key>StandardOutPath</key>   <string>/tmp/gp-ollama.log</string>
+  <key>StandardErrorPath</key> <string>/tmp/gp-ollama.err</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>HOME</key><string>\$HOME</string>
+    <key>PATH</key><string>\${BREW_PREFIX}/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+</dict></plist>
+PLIST
+launchctl unload "\$PLIST_OLLAMA" 2>/dev/null || true
+launchctl load   "\$PLIST_OLLAMA" 2>/dev/null \
+  || warn "Ollama LaunchAgent load failed — run: launchctl load \$PLIST_OLLAMA"
+ok "com.guardianposse.ollama loaded"
+
+# ── Ollama model pull ─────────────────────────────────────────────────────────
+step "Pulling AI model: \$MODEL (may take several minutes on first run)"
+sleep 3
+"\${BREW_PREFIX}/bin/ollama" pull "\$MODEL" 2>&1 | tail -3 \
+  || warn "Model pull failed — retry with: ollama pull \$MODEL"
+
+# ── Summary banner ────────────────────────────────────────────────────────────
+GUI_URL="http://\${MAC_IP}:8080/"
+echo ""
+echo "  ╔══════════════════════════════════════════════════════════╗"
+echo "  ║  Guardian Posse™ MacBook Pro Hub — INSTALLED ✓         ║"
+echo "  ╠══════════════════════════════════════════════════════════╣"
+echo "  ║  HOW TO ACCESS THE GUARDIAN POSSE DASHBOARD            ║"
+echo "  ║                                                         ║"
+echo "  ║  Open in any browser on this network:                  ║"
+echo "  ║                                                         ║"
+echo "  ║    \$GUI_URL                          ║"
+echo "  ║                                                         ║"
+echo "  ║  Node   : \$NODE_ID              ║"
+echo "  ║  Model  : \$MODEL (\${RAM_GB} GB RAM)          ║"
+echo "  ║  Arch   : \$ARCH                               ║"
+echo "  ╠══════════════════════════════════════════════════════════╣"
+echo "  ║  Auto-starts on login via LaunchAgents                 ║"
+echo "  ║  API logs  : /tmp/gp-api-server.log                    ║"
+echo "  ║  nginx     : brew services list                        ║"
+echo "  ║  Ollama    : /tmp/gp-ollama.log                        ║"
+echo "  ║  Config    : \$INSTALL_DIR/.env.offline         ║"
+echo "  ║                                                         ║"
+echo "  ║  Stop all  : brew services stop nginx                  ║"
+echo "  ║              launchctl unload \$PLIST_API       ║"
+echo "  ╚══════════════════════════════════════════════════════════╝"
+echo ""
+command -v open >/dev/null 2>&1 && open "\$GUI_URL" 2>/dev/null \
+  && ok "Browser opened → \$GUI_URL"
+`;
+
     // ── SovereignPi Hardware Series — GP-#1847–#1853 ───────────────────────
     } else if (target === "fpe-harvest-pi") {
       domainScript = `#!/usr/bin/env bash

@@ -571,6 +571,44 @@ const PI_META: Record<"pi1" | "pi2", { subtitle: string; badge: string; curlPref
   },
 };
 
+function MacHubCard() {
+  return (
+    <div className="rounded-xl border border-sky-800/50 bg-sky-950/10 p-5 flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg bg-sky-950/60 border border-sky-700/50 flex items-center justify-center">
+          <Monitor className="w-4.5 h-4.5 text-sky-400" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <div className="text-slate-100 font-bold text-sm">MacBook Pro Hub</div>
+            <span className="px-1.5 py-0.5 rounded text-xs font-mono bg-sky-900/50 text-sky-300 border border-sky-700/40">HUB</span>
+            <span className="px-1.5 py-0.5 rounded text-xs font-mono bg-slate-800/60 text-slate-400 border border-slate-700/40">macOS</span>
+          </div>
+          <div className="text-slate-500 text-xs mt-0.5 truncate">Full Hub — Homebrew · PostgreSQL · Ollama · nginx · LaunchAgents</div>
+        </div>
+      </div>
+
+      <div className="rounded-lg bg-slate-900/40 border border-slate-800/60 p-3 text-xs text-slate-400 space-y-1">
+        <div className="font-semibold text-slate-300 mb-1">Installs automatically:</div>
+        <div>① Node.js 20 + PostgreSQL 16 &nbsp;② Ollama (local AI, no cloud)</div>
+        <div>③ GP bundle + .env.offline &nbsp;&nbsp;④ nginx web UI on :8080</div>
+        <div>⑤ LaunchAgents (auto-start on login, no sudo required)</div>
+        <div className="text-slate-500 pt-0.5">Requires: macOS 13+ · <a href="https://brew.sh" target="_blank" rel="noreferrer" className="text-sky-500 hover:text-sky-400 underline underline-offset-2">Homebrew</a></div>
+      </div>
+
+      <GenerateInstallLinkButton
+        target="mac-hub"
+        filename="gp-mac-hub-install.sh"
+        curlPrefix=""
+      />
+
+      <div className="text-xs text-slate-500 text-center">
+        Apple Silicon (arm64) + Intel · auto-selects AI model by RAM · opens GUI at http://&lt;MAC-IP&gt;:8080/
+      </div>
+    </div>
+  );
+}
+
 function PiCard({ target, label }: { target: "pi1" | "pi2"; label: string }) {
   const meta = PI_META[target];
 
@@ -1388,6 +1426,18 @@ export default function KojieHub() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <PiCard target="pi1" label="KOJIE Pi1 — Full Hub" />
               <PiCard target="pi2" label="KOJIE Pi2 — Field Agent" />
+            </div>
+          </div>
+
+          {/* ── MacBook Pro Hub ───────────────────────────────────────────── */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Monitor className="w-4 h-4 text-sky-400" />
+              <span className="text-sky-300 font-bold text-sm uppercase tracking-wide">MacBook Pro Hub — macOS Sovereign Node</span>
+              <span className="ml-auto text-xs font-mono text-slate-500">PCM^RTOS · Homebrew · LaunchAgents</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <MacHubCard />
             </div>
           </div>
 
