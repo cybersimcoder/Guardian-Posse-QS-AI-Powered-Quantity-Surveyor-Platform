@@ -30,6 +30,8 @@ MacBook Pro (Hub) → Mac Mini (C2 Edge) → Raspberry Pi fleet
 - UI page: `artifacts/guardian-qs/src/pages/C2EdgeHub.tsx`
 - UI test: `artifacts/guardian-qs/src/pages/__tests__/C2EdgeHub.smoke.test.tsx`
 - Scripts: `scripts/c2edge/certify-c2edge.sh`, `scripts/c2edge/c2edge-daemon.sh`, `scripts/c2edge/install-c2edge.sh`
+- Pi log push client: `scripts/c2edge/pi-push-logs.sh` (journalctl + health snapshot; `--watch` loop; retry cache in `/tmp/gp-pi/log-retry/`)
+- Pi inference client: `scripts/c2edge/pi-inference-client.sh` (single/`--chat`/`--stdin` modes; no-arg = list available models)
 
 ## Route mount
 `router.use("/c2edge", c2EdgeRouter)` in `artifacts/api-server/src/routes/index.ts`
@@ -40,7 +42,9 @@ UI route: `/c2edge-hub` in `artifacts/guardian-qs/src/App.tsx`
 - POST /heartbeat, POST /request-delegation, POST /revoke-delegation
 - POST /gap-records, GET /gap-records
 - POST /inference/register-model, GET /inference/models
+- **POST /inference/relay** (C2EI-CR) — Pi→Edge Ollama proxy; forwards to `GP_OLLAMA_URL` (default `http://localhost:11434`); returns 502 `{error:"ollama_unreachable"}` when Ollama is down; 120 s AbortSignal cap
 - POST /log-relay/flush, GET /log-relay/status
+- **POST /log-ingest** (C2EL-CR) — Pi→Edge log buffer; appends to hourly `.jsonl` in `GP_LOG_BUFFER` dir; non-fatal if fs write fails (audit log still inserted); returns `{ok,buffered,nodeId}`
 - POST /key-grant/request, GET /key-grant/active
 - POST /network/session-receipt, GET /network/topology
 - POST /fleet/health-report, GET /fleet/status
@@ -79,6 +83,16 @@ vi.mock("../middleware/security.js", () => ({
     if (req.headers["x-api-key"] !== "test-key") return res.status(401).json({ error: "Unauthorized" });
     next();
   },
+}));
+```
+
+## Smoke test fs mock pattern (C2EL log-ingest)
+The `/log-ingest` route calls `fs.mkdir` + `fs.appendFile`. Mock `node:fs/promises` in tests to avoid real filesystem writes:
+```ts
+vi.mock("node:fs/promises", () => ({
+  default: { mkdir: vi.fn().mockResolvedValue(undefined), appendFile: vi.fn().mockResolvedValue(undefined) },
+  mkdir: vi.fn().mockResolvedValue(undefined),
+  appendFile: vi.fn().mockResolvedValue(undefined),
 }));
 ```
 

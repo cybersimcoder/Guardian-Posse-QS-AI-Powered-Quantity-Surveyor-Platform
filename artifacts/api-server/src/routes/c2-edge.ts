@@ -20,6 +20,8 @@ import { Router } from "express";
 import { sql } from "drizzle-orm";
 import { db } from "@workspace/db";
 import crypto from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
 import { requireApiKey } from "../middleware/security.js";
 
 // ── Runtime table bootstrap ───────────────────────────────────────────────────
@@ -437,6 +439,98 @@ router.get("/verigate/anchors", async (req, res) => {
         WHERE type = 'verigate'
         ORDER BY ts DESC LIMIT 50`);
   res.json({ ok: true, anchors: rows.rows });
+});
+
+// ────────────────────────────────────────────────────────────────────────────
+// C2EL-CR addition — Pi-to-Edge log ingestion (GP-#2025)
+// Pi nodes POST their buffered logs directly to the Edge; Edge stores locally
+// and flushes to Hub on the next C2EL flush cycle.
+// ────────────────────────────────────────────────────────────────────────────
+
+/** POST /api/c2edge/log-ingest — Pi nodes push logs to the Edge buffer */
+router.post("/log-ingest", async (req, res) => {
+  const { nodeId, events = [], ts } = req.body ?? {};
+  if (!nodeId) { res.status(400).json({ error: "nodeId required" }); return; }
+
+  const bufferDir = process.env.GP_LOG_BUFFER ?? "/tmp/gp-c2edge/log-buffer";
+  const hour = new Date().toISOString().slice(0, 13).replace("T", "-");
+  const bufferFile = path.join(bufferDir, `buffer-${hour}.jsonl`);
+
+  try {
+    await fs.mkdir(bufferDir, { recursive: true });
+    const lines = (events as unknown[])
+      .map(e => JSON.stringify({ piNodeId: nodeId, ts: ts ?? new Date().toISOString(), event: e }))
+      .join("\n");
+    if (lines) await fs.appendFile(bufferFile, lines + "\n");
+  } catch {
+    // Filesystem failures are non-fatal; Hub flush still records the count
+  }
+
+  await c2eTableReady;
+  await db.execute(sql`
+    INSERT INTO c2e_attestation_log (node_id, type, payload)
+    VALUES (${nodeId}, 'log-ingest',
+            ${JSON.stringify({ eventCount: (events as unknown[]).length, bufferFile, ts })})`);
+
+  res.json({ ok: true, buffered: (events as unknown[]).length, nodeId });
+});
+
+// ────────────────────────────────────────────────────────────────────────────
+// C2EI-CR addition — Edge Ollama inference proxy (GP-#2024)
+// Pi nodes route inference requests through the Edge (Mac Mini), which runs
+// larger models than the Pi can handle. Auth: same requireApiKey gate.
+// ────────────────────────────────────────────────────────────────────────────
+
+/** POST /api/c2edge/inference/relay — forward Pi inference request to local Ollama */
+router.post("/inference/relay", async (req, res) => {
+  const { nodeId, model = "llama3.2", prompt, messages, stream: _stream = false } = req.body ?? {};
+  if (!nodeId)              { res.status(400).json({ error: "nodeId required" }); return; }
+  if (!prompt && !messages) { res.status(400).json({ error: "prompt or messages required" }); return; }
+
+  const ollamaUrl = process.env.GP_OLLAMA_URL ?? "http://localhost:11434";
+  const endpoint  = messages ? "chat" : "generate";
+  const ollamaBody = messages
+    ? { model, messages, stream: false }
+    : { model, prompt,  stream: false };
+
+  // Audit the relay request regardless of Ollama outcome
+  await c2eTableReady;
+  await db.execute(sql`
+    INSERT INTO c2e_attestation_log (node_id, type, payload)
+    VALUES (${nodeId}, 'inference-relay',
+            ${JSON.stringify({
+              model,
+              endpoint,
+              hasPrompt:   Boolean(prompt),
+              hasMessages: Boolean(messages),
+              ts:          new Date().toISOString(),
+            })})`);
+
+  try {
+    const ollamaRes = await fetch(`${ollamaUrl}/api/${endpoint}`, {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify(ollamaBody),
+      signal:  AbortSignal.timeout(120_000),
+    });
+
+    if (!ollamaRes.ok) {
+      res.status(502).json({ error: "ollama_error", ollamaStatus: ollamaRes.status });
+      return;
+    }
+
+    const data = await ollamaRes.json() as Record<string, unknown>;
+    res.json({
+      ok:        true,
+      nodeId,
+      model,
+      response:  data.response ?? data.message,
+      relayedAt: new Date().toISOString(),
+    });
+  } catch (e) {
+    const detail = e instanceof Error ? e.message : "unknown";
+    res.status(502).json({ error: "ollama_unreachable", detail });
+  }
 });
 
 export { router as c2EdgeRouter };

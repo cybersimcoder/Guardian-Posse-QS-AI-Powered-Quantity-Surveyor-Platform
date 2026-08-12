@@ -41,6 +41,13 @@ vi.mock("../middleware/security.js", () => ({
     next();
   },
 }));
+// Avoid real filesystem writes from the C2EL log-ingest route
+vi.mock("node:fs/promises", () => ({
+  default: {
+    mkdir:      vi.fn().mockResolvedValue(undefined),
+    appendFile: vi.fn().mockResolvedValue(undefined),
+  },
+}));
 
 // ── Shared server ─────────────────────────────────────────────────────────────
 let server: http.Server;
@@ -173,6 +180,16 @@ describe("c2-edge smoke tests (GP-#2020–#2029)", () => {
     it("POST /verigate/submit → 401 without key", async () => {
       expect((await req("POST", "/verigate/submit")).status).toBe(401);
     });
+
+    // C2EL-CR addition — Pi-to-Edge log ingestion
+    it("POST /log-ingest → 401 without key", async () => {
+      expect((await req("POST", "/log-ingest")).status).toBe(401);
+    });
+
+    // C2EI-CR addition — Edge inference relay
+    it("POST /inference/relay → 401 without key", async () => {
+      expect((await req("POST", "/inference/relay")).status).toBe(401);
+    });
   });
 
   describe("authenticated → 2xx on representative routes", () => {
@@ -198,6 +215,45 @@ describe("c2-edge smoke tests (GP-#2020–#2029)", () => {
         scope: "log-relay",
       });
       expect(status).toBe(200);
+    });
+
+    // C2EL-CR addition — /log-ingest
+    it("POST /log-ingest with key + nodeId → 200", async () => {
+      const { status } = await req("POST", "/log-ingest", true, {
+        nodeId: "pi-smoke-01",
+        events: [{ src: "gp-api-server", msg: "heartbeat ok" }],
+        ts: new Date().toISOString(),
+      });
+      expect(status).toBe(200);
+    });
+    it("POST /log-ingest with key, no nodeId → 400", async () => {
+      const { status } = await req("POST", "/log-ingest", true, {
+        events: [{ src: "gp-api-server", msg: "heartbeat ok" }],
+      });
+      expect(status).toBe(400);
+    });
+    it("POST /log-ingest with key, empty events array → 200", async () => {
+      const { status } = await req("POST", "/log-ingest", true, {
+        nodeId: "pi-smoke-01",
+        events: [],
+      });
+      expect(status).toBe(200);
+    });
+
+    // C2EI-CR addition — /inference/relay (validation only; no Ollama in test env)
+    it("POST /inference/relay with key, no nodeId → 400", async () => {
+      const { status } = await req("POST", "/inference/relay", true, {
+        model: "llama3.2",
+        prompt: "hello",
+      });
+      expect(status).toBe(400);
+    });
+    it("POST /inference/relay with key, no prompt or messages → 400", async () => {
+      const { status } = await req("POST", "/inference/relay", true, {
+        nodeId: "pi-smoke-01",
+        model: "llama3.2",
+      });
+      expect(status).toBe(400);
     });
   });
 });
