@@ -623,3 +623,10 @@ uri = "file://patent-filing/applications/88-pcmrtos-governance-bundle-drawings.p
 type = "pdf"
 title = "GP-NP-88 PCM^RTOS Governance Sovereignty Bundle — Patent Drawings (3 Sheets)"
 description = "USPTO 37 CFR 1.84-compliant line-art drawings. FIG. 1: Full 5-layer system architecture (Hardware → RTOS → Receipts → Anchor → Bridge). FIG. 2: Task-execution receipt construction with RTCR formula, RWA write-authorization gate decision tree, STC chain with deletion-detection example. FIG. 3: Hardware anchor and cross-protocol bridge — RHA cell-state hash, RFG wear-epoch freshness gate, RIS cross-layer integrity seal, RCP bridge receipt."
+
+[[outputs]]
+id = "_BSe5qp8RUO3rca2nNnUs"
+uri = "file://downloads/GP_Mastery_Study_Guide.html"
+type = "text"
+title = "GP Mastery Study Guide"
+description = "Guardian Posse Technical, Product & Sales Mastery — 10-module study document covering the complete technology stack, 11-stage governance chain, all core components, ROI figures, compliance coverage, demo walkthrough, terminology reference, and audience playbook."

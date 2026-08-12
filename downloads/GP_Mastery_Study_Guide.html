@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guardian Posse — Technical, Product & Sales Mastery Study Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --gp-navy: #0a1628;
+    --gp-blue: #1a3a6b;
+    --gp-accent: #2563eb;
+    --gp-gold: #f59e0b;
+    --gp-green: #10b981;
+    --gp-red: #ef4444;
+    --gp-light: #f8fafc;
+    --gp-mid: #e2e8f0;
+    --gp-text: #1e293b;
+    --gp-muted: #64748b;
+    --gp-border: #cbd5e1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--gp-text);
+    background: #fff;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+  }
+
+  /* ── COVER PAGE ── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 80px 0 60px;
+    border-bottom: 4px solid var(--gp-accent);
+    margin-bottom: 60px;
+    page-break-after: always;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: var(--gp-accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 3px;
+    margin-bottom: 28px;
+  }
+  .cover h1 {
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--gp-navy);
+    margin-bottom: 16px;
+  }
+  .cover h1 span { color: var(--gp-accent); }
+  .cover .subtitle {
+    font-size: 20px;
+    color: var(--gp-muted);
+    margin-bottom: 48px;
+    font-weight: 400;
+    max-width: 600px;
+  }
+  .cover-meta {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .cover-meta-item { display: flex; flex-direction: column; }
+  .cover-meta-item .label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gp-muted);
+    margin-bottom: 4px;
+  }
+  .cover-meta-item .value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gp-navy);
+  }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--gp-light);
+    border: 1px solid var(--gp-border);
+    border-radius: 10px;
+    padding: 36px 40px;
+    margin-bottom: 60px;
+    page-break-after: always;
+  }
+  .toc h2 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gp-muted);
+    margin-bottom: 24px;
+  }
+  .toc-section { margin-bottom: 6px; }
+  .toc-section a {
+    text-decoration: none;
+    color: var(--gp-text);
+    display: flex;
+    justify-content: space-between;
+    font-weight: 500;
+    padding: 4px 0;
+    border-bottom: 1px dotted var(--gp-border);
+  }
+  .toc-section a:hover { color: var(--gp-accent); }
+  .toc-section .toc-num {
+    font-size: 12px;
+    color: var(--gp-muted);
+    font-weight: 400;
+  }
+  .toc-sub {
+    padding-left: 20px;
+    font-size: 14px;
+  }
+  .toc-sub a { font-weight: 400; }
+
+  /* ── SECTION HEADERS ── */
+  .module-header {
+    margin: 72px 0 32px;
+    padding-bottom: 16px;
+    border-bottom: 3px solid var(--gp-navy);
+  }
+  .module-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gp-accent);
+    margin-bottom: 8px;
+  }
+  .module-header h2 {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--gp-navy);
+    line-height: 1.15;
+  }
+
+  h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gp-navy);
+    margin: 44px 0 14px;
+    padding-left: 14px;
+    border-left: 4px solid var(--gp-accent);
+  }
+  h4 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gp-blue);
+    margin: 28px 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  p { margin-bottom: 16px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── CALLOUT BOXES ── */
+  .callout {
+    border-left: 5px solid;
+    padding: 18px 22px;
+    border-radius: 0 8px 8px 0;
+    margin: 28px 0;
+  }
+  .callout-blue { background: #eff6ff; border-color: var(--gp-accent); }
+  .callout-gold { background: #fffbeb; border-color: var(--gp-gold); }
+  .callout-green { background: #f0fdf4; border-color: var(--gp-green); }
+  .callout-red { background: #fef2f2; border-color: var(--gp-red); }
+  .callout-navy { background: #f1f5f9; border-color: var(--gp-navy); }
+  .callout-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.7;
+  }
+  .callout p { margin-bottom: 8px; }
+
+  /* ── STAGE CARDS ── */
+  .stages { display: flex; flex-direction: column; gap: 14px; margin: 24px 0; }
+  .stage-card {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 20px 22px;
+    border: 1px solid var(--gp-border);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .stage-num {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    background: var(--gp-navy);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .stage-content { flex: 1; }
+  .stage-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gp-navy);
+    margin-bottom: 6px;
+  }
+  .stage-receipt {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--gp-navy);
+    color: var(--gp-gold);
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin-bottom: 8px;
+  }
+  .stage-desc { font-size: 14px; color: var(--gp-text); line-height: 1.65; }
+
+  /* ── LAYER GRIDS ── */
+  .layer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .layer-item {
+    background: var(--gp-light);
+    border: 1px solid var(--gp-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .layer-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gp-accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .layer-name { font-size: 14px; font-weight: 600; color: var(--gp-navy); margin-bottom: 4px; }
+  .layer-desc { font-size: 13px; color: var(--gp-muted); line-height: 1.55; }
+
+  /* ── ROI TABLE ── */
+  .roi-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 14px;
+  }
+  .roi-table thead tr { background: var(--gp-navy); color: #fff; }
+  .roi-table th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .roi-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--gp-border);
+  }
+  .roi-table tbody tr:nth-child(even) { background: var(--gp-light); }
+  .roi-table .total-row { font-weight: 700; background: #f0fdf4 !important; }
+  .roi-table .value-col { font-weight: 600; color: var(--gp-green); }
+
+  /* ── RECEIPT CHIPS ── */
+  .receipts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .receipt-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--gp-navy);
+    color: var(--gp-gold);
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .receipt-chip .desc {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  /* ── DEFINITION LIST ── */
+  .def-list { margin: 16px 0; }
+  .def-item { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--gp-mid); }
+  .def-item:last-child { border-bottom: none; }
+  .def-term {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gp-accent);
+    margin-bottom: 6px;
+  }
+  .def-meaning { font-size: 14px; color: var(--gp-text); }
+
+  /* ── DEMO STEPS ── */
+  .demo-steps { margin: 20px 0; }
+  .demo-step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid var(--gp-border);
+  }
+  .demo-step-num {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    background: var(--gp-accent);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .demo-step-title { font-weight: 600; color: var(--gp-navy); font-size: 14px; }
+  .demo-step-cmd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--gp-navy);
+    color: #a5f3fc;
+    padding: 6px 10px;
+    border-radius: 4px;
+    margin-top: 6px;
+    display: block;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .demo-step-note { font-size: 13px; color: var(--gp-muted); margin-top: 4px; }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 14px;
+  }
+  .compare-table th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 13px;
+    border-bottom: 2px solid var(--gp-border);
+  }
+  .compare-table td { padding: 11px 16px; border-bottom: 1px solid var(--gp-mid); }
+  .compare-table .col-without { color: var(--gp-red); }
+  .compare-table .col-with { color: var(--gp-green); font-weight: 500; }
+  .col-head-with { background: #f0fdf4; color: var(--gp-green) !important; }
+  .col-head-without { background: #fef2f2; color: var(--gp-red) !important; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--gp-navy);
+    color: #a5f3fc;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin: 16px 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    body { padding: 0 20px 60px; font-size: 13px; }
+    .cover { min-height: auto; padding: 60px 0 40px; }
+    h3 { page-break-after: avoid; }
+    .stage-card, .callout { page-break-inside: avoid; }
+    .module-header { page-break-before: always; }
+  }
+
+  /* ── HIGHLIGHT ── */
+  mark { background: #fef3c7; padding: 1px 4px; border-radius: 3px; font-weight: 500; }
+
+  /* ── PILL TAGS ── */
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin: 2px;
+  }
+  .pill-blue { background: #dbeafe; color: #1e40af; }
+  .pill-green { background: #dcfce7; color: #15803d; }
+  .pill-gold { background: #fef3c7; color: #92400e; }
+  .pill-navy { background: #e0e7ff; color: #3730a3; }
+  .pill-gray { background: #f1f5f9; color: #475569; border: 1px solid var(--gp-border); }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--gp-mid);
+    margin: 40px 0;
+  }
+
+  /* ── ARCH DIAGRAM (text-based) ── */
+  .arch-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 24px 0;
+    align-items: center;
+  }
+  .arch-node {
+    flex: 1;
+    min-width: 100px;
+    text-align: center;
+    padding: 12px 8px;
+    background: var(--gp-navy);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .arch-node:first-child { border-radius: 8px 0 0 8px; }
+  .arch-node:last-child { border-radius: 0 8px 8px 0; }
+  .arch-node .node-sub { font-size: 10px; opacity: 0.6; margin-top: 4px; font-weight: 400; }
+  .arch-arrow {
+    width: 24px;
+    text-align: center;
+    color: var(--gp-accent);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .key-number {
+    display: inline-block;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--gp-accent);
+    line-height: 1;
+  }
+  .key-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gp-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin: 28px 0;
+    text-align: center;
+  }
+  .metric-card {
+    background: var(--gp-light);
+    border: 1px solid var(--gp-border);
+    border-radius: 10px;
+    padding: 24px 16px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     COVER PAGE
+════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-badge">President / CIO Certification Program</div>
+  <h1>Guardian Posse<br><span>Technical Mastery</span><br>Study Guide</h1>
+  <p class="subtitle">A deep working reference covering the complete technology stack, architecture, compliance posture, financial value, and how to explain all of it — to engineers and executives alike.</p>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <span class="label">Organization</span>
+      <span class="value">Guardian Posse</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="label">Role</span>
+      <span class="value">President / CIO</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="label">Edition</span>
+      <span class="value">2026 — Full Stack Sovereign</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="label">Classification</span>
+      <span class="value">Internal Study Material</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     TABLE OF CONTENTS
+════════════════════════════════════════ -->
+<div class="toc">
+  <h2>Table of Contents</h2>
+
+  <div class="toc-section"><a href="#module1"><span>Module 1 — The Problem GP Solves (The Core Narrative)</span><span class="toc-num">§1</span></a></div>
+  <div class="toc-section toc-sub"><a href="#m1-gap"><span>The governance gap every organization has</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#m1-what-is-governance"><span>What AI Governance actually means</span><span class="toc-num"></span></a></div>
+
+  <div class="toc-section"><a href="#module2"><span>Module 2 — The 11-Stage AI Governance Chain</span><span class="toc-num">§2</span></a></div>
+  <div class="toc-section toc-sub"><a href="#m2-stages"><span>All 11 stages with receipts, layers, and what each checks</span><span class="toc-num"></span></a></div>
+
+  <div class="toc-section"><a href="#module3"><span>Module 3 — Core Components Deep Dive</span><span class="toc-num">§3</span></a></div>
+  <div class="toc-section toc-sub"><a href="#pcmrtos"><span>PCM^RTOS Encoder / Nucleus Codec</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#verigate"><span>VeriGate Gates A &amp; B</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#governer"><span>AI Governer (Gov^rnd)</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#spiderclaw"><span>SpiderClaw Enforcement Relay</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#pi3"><span>Pi³ Telemetry (Edge Mesh)</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#evault"><span>Evidence Vault</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#otcomply"><span>OTComply Intelligence Hub</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#legal-ai"><span>Verified Legal AI</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#arcs"><span>ARCS™ — Automated Rapid Certification Suite</span><span class="toc-num"></span></a></div>
+
+  <div class="toc-section"><a href="#module4"><span>Module 4 — Infrastructure: Mac Hub + Pi Mesh</span><span class="toc-num">§4</span></a></div>
+  <div class="toc-section"><a href="#module5"><span>Module 5 — ROI &amp; Financial Value</span><span class="toc-num">§5</span></a></div>
+  <div class="toc-section"><a href="#module6"><span>Module 6 — Compliance Coverage</span><span class="toc-num">§6</span></a></div>
+  <div class="toc-section toc-sub"><a href="#cmmc"><span>CMMC Level 2 / NIST SP 800-171</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#nist-csf"><span>NIST Cybersecurity Framework (all 5 functions)</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#poam"><span>POAM — DoD Standard Export</span><span class="toc-num"></span></a></div>
+
+  <div class="toc-section"><a href="#module7"><span>Module 7 — Advanced Capabilities</span><span class="toc-num">§7</span></a></div>
+  <div class="toc-section toc-sub"><a href="#civic"><span>Civic Visibility Sovereignty</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#recovery"><span>Sovereign Recovery &amp; Business Continuity</span><span class="toc-num"></span></a></div>
+  <div class="toc-section toc-sub"><a href="#spi"><span>Schedule Pattern Intelligence</span><span class="toc-num"></span></a></div>
+
+  <div class="toc-section"><a href="#module8"><span>Module 8 — The Demo Walkthrough (Step-by-Step)</span><span class="toc-num">§8</span></a></div>
+  <div class="toc-section"><a href="#module9"><span>Module 9 — Key Terminology Reference</span><span class="toc-num">§9</span></a></div>
+  <div class="toc-section"><a href="#module10"><span>Module 10 — How to Explain GP (Audience Playbook)</span><span class="toc-num">§10</span></a></div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODULE 1 — THE PROBLEM
+════════════════════════════════════════ -->
+<div id="module1" class="module-header">
+  <div class="module-label">Module 1</div>
+  <h2>The Problem Guardian Posse Solves</h2>
+</div>
+
+<div id="m1-gap">
+<h3>The Governance Gap</h3>
+
+<p>Most organizations using AI today share the same quiet problem: <strong>they cannot prove their AI made a governed decision.</strong></p>
+
+<p>They can show you a model. They can show you an output. They might even show you an audit log. But there is no unbroken chain of evidence from the moment data entered the system — to the moment a decision was made, relayed, and acted upon.</p>
+
+<p>Regulators, auditors, and acquirers are beginning to demand exactly that chain. And most vendors — including the largest cloud AI providers — cannot produce it.</p>
+
+<div class="callout callout-navy">
+  <div class="callout-label">The Core Problem in One Sentence</div>
+  <p>Every AI deployment produces outputs. Almost none produce <em>verifiable proof</em> that the output was authorized, checked, transmitted securely, and mapped to a specific regulatory control before it reached anyone.</p>
+</div>
+
+<p>This is the gap Guardian Posse closes. Not by adding another dashboard. Not by generating a compliance score. But by building a <strong>cryptographic chain of receipts</strong> that independently proves — to anyone, offline — exactly what happened at every step.</p>
+</div>
+
+<div id="m1-what-is-governance">
+<h3>What AI Governance Actually Is</h3>
+
+<p>The term "AI Governance" is used loosely in the market. Understand what it means here precisely — and why it matters.</p>
+
+<div class="callout callout-blue">
+  <div class="callout-label">Definition — AI Governance (GP Standard)</div>
+  <p><strong>AI Governance is the verifiable proof that every AI decision your organization makes was authorized, checked, transmitted securely, logged cryptographically, and mapped to a specific regulatory control — before it reached the end user or system.</strong></p>
+  <p>The operative word is <em>verifiable</em>. Anyone with the receipt chain can independently confirm what happened, in what order, and that nothing was altered in transit.</p>
+</div>
+
+<h4>What It Is NOT</h4>
+<table class="compare-table">
+  <thead>
+    <tr>
+      <th>What Other Vendors Offer</th>
+      <th class="col-head-with">What GP Provides</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="col-without">A compliance dashboard with scores</td>
+      <td class="col-with">A cryptographic chain that proves every step happened</td>
+    </tr>
+    <tr>
+      <td class="col-without">Audit logs you must trust</td>
+      <td class="col-with">HMAC-keyed tamper-evident records auditors can verify offline</td>
+    </tr>
+    <tr>
+      <td class="col-without">Manual evidence collection for compliance</td>
+      <td class="col-with">Auto-marked compliance controls as a byproduct of every governed action</td>
+    </tr>
+    <tr>
+      <td class="col-without">Cloud-dependent AI decisions</td>
+      <td class="col-with">Air-gap capable sovereign AI — no API keys, no cloud required</td>
+    </tr>
+    <tr>
+      <td class="col-without">Point-in-time snapshots</td>
+      <td class="col-with">Continuous, real-time receipted governance from edge to vault</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout callout-gold">
+  <div class="callout-label">Why This Matters Right Now</div>
+  <p>Federal acquisition, DoD contracting, SEC AI disclosure rules, EU AI Act Category 3 classification, and emerging state-level AI liability frameworks are converging. The organizations that can produce an <em>unbroken, independently verifiable governance chain</em> will be the ones that win contracts, pass audits, and survive regulatory review. The ones that cannot will be frozen or excluded.</p>
+  <p>Guardian Posse is the only platform that produces that chain — continuously, automatically, at every decision point — including at the physical edge.</p>
+</div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODULE 2 — THE 11-STAGE CHAIN
+════════════════════════════════════════ -->
+<div id="module2" class="module-header">
+  <div class="module-label">Module 2</div>
+  <h2>The 11-Stage AI Governance Chain</h2>
+</div>
+
+<p>GP built a live simulation of the complete governance chain — eleven sequential stages, each issuing its own cryptographic receipt, all sealed into a single tamper-evident chain. This is not theoretical. It runs today, in real time, on real hardware. Here is every stage, what it does, and why it matters.</p>
+
+<div class="metrics-row">
+  <div class="metric-card">
+    <span class="key-number">11</span>
+    <span class="key-label">Sequential Stages</span>
+  </div>
+  <div class="metric-card">
+    <span class="key-number">11</span>
+    <span class="key-label">Cryptographic Receipts</span>
+  </div>
+  <div class="metric-card">
+    <span class="key-number">1</span>
+    <span class="key-label">Tamper-Evident Chain</span>
+  </div>
+</div>
+
+<div id="m2-stages" class="stages">
+
+  <div class="stage-card">
+    <div class="stage-num">1</div>
+    <div class="stage-content">
+      <div class="stage-title">Raw Input — Gateway Receipt</div>
+      <span class="stage-receipt">GATEWAY-CR</span>
+      <div class="stage-desc">The moment any AI decision, sensor reading, or automated signal enters the system, GP binds the <strong>input hash and timestamp</strong> to a gateway receipt. Nothing enters the governed chain without a provenance anchor. This is the foundation of the entire proof — if stage 1 has a receipt, the input existed and was logged at a known moment in time. There is no way to retroactively insert or alter the starting point.</div>
+    </div>
+  </div>
+
+  <div class="stage-card">
+    <div class="stage-num">2</div>
+    <div class="stage-content">
+      <div class="stage-title">PCM^RTOS Encoder — Codec Lock Receipt</div>
+      <span class="stage-receipt">NCLA-CR (Nucleus Codec Lock)</span>
+      <div class="stage-desc">The Nucleus codec compresses the payload — typically around <strong>82%</strong> — and issues a codec lock receipt recording the compression ratio, the seed hash, and the field-server identity. This is the point where data is protected for transmission. The 82% figure is not marketing language — it is cryptographically confirmed at the edge device before anything enters the mesh. Every receipt downstream can verify the chain started with compressed, integrity-checked data.</div>
+    </div>
+  </div>
+
+  <div class="stage-card">
+    <div class="stage-num">3</div>
+    <div class="stage-content">
+      <div class="stage-title">VeriGate Gate A — Structural Verification</div>
+      <span class="stage-receipt">VERIGATE-A-CR</span>
+      <div class="stage-desc">Seven structural layers are verified in strict sequence: <strong>(1) Schema integrity · (2) Data type · (3) Range bounds · (4) Dependency graph · (5) Version consistency · (6) Cryptographic signature · (7) Temporal ordering.</strong> The chain halts completely if any layer fails. There is no silent pass-through. This gate ensures the data is structurally sound before any semantic analysis occurs — preventing garbage-in from producing receipted garbage-out.</div>
+    </div>
+  </div>
+
+  <div class="stage-card">
+    <div class="stage-num">4</div>
+    <div class="stage-content">
+      <div class="stage-title">VeriGate Gate B — Semantic Verification</div>
+      <span class="stage-receipt">VERIGATE-B-CR</span>
+      <div class="stage-desc">Six semantic layers follow: <strong>(1) Intent coherence · (2) Context binding · (3) Adversarial pattern detection · (4) Replay attack guard · (5) Drift threshold check · (6) Provenance assertion.</strong> This is where AI hallucinations, prompt injections, and policy violations are caught. Gate B catches things Gate A cannot — it checks <em>meaning</em>, not just structure. An attacker who crafts structurally valid but semantically hostile input hits this wall.</div>
+    </div>
+  </div>
+
+  <div class="stage-card">
+    <div class="stage-num">5</div>
+    <div class="stage-content">
+      <div class="stage-title">AI Governer — Authorization Attestation</div>
+      <span class="stage-receipt">ARCAM-CR / ARCSD-CR</span>
+      <div class="stage-desc">The Gov^rnd agent governance chain confirms that the AI actor had <strong>authorization for this specific decision scope, within defined bounds, at this moment</strong>. GP agents watch each other — there is no single point of authority that can be silently overridden. This is not role-based access in a database. It is active, multi-agent, cryptographic confirmation that the right agent acted within the right scope at the right time.</div>
+    </div>
+  </div>
+
+  <div class="stage-card">
+    <div class="stage-num">6</div>
+    <div class="stage-content">
+      <div class="stage-title">SpiderClaw Relay — mTLS Enforcement</div>
+      <span class="stage-receipt">RELAY-CR</span>
+      <div class="stage-desc">Before any data leaves the node, SpiderClaw intercepts it, <strong>verifies the mTLS connection</strong>, and blocks unauthorized C2 (command-and-control) commands. A relay chain receipt is issued. Data that cannot produce this receipt never left a governed node. mTLS means both sides present certificates — neither the server nor the client is trusted implicitly. This defeats man-in-the-middle attacks and rogue C2 injection at the network layer.</div>
+    </div>
+  </div>
+
+  <div class="stage-card">
+    <div class="stage-num">7</div>
+    <div class="stage-content">
+      <div class="stage-title">Pi³ Telemetry — Physical Edge Attestation</div>
+      <span class="stage-receipt">ARCPI-CR (Boot Attestation)</span>
+      <div class="stage-desc">The governed payload reaches field agents — <strong>Raspberry Pi mesh nodes running in your facility, data center, or OT environment</strong>. Each node issues a heartbeat receipt binding its hardware ID, firmware hash, and chain position. This is how governance extends all the way to the physical edge. Not a software agent in the cloud — an actual hardware node, on-premises, air-gap capable, that proves its own integrity at every heartbeat.</div>
+    </div>
+  </div>
+
+  <div class="stage-card">
+    <div class="stage-num">8</div>
+    <div class="stage-content">
+      <div class="stage-title">Evidence Vault — HMAC-Keyed Audit Record</div>
+      <span class="stage-receipt">VAULT-CR</span>
+      <div class="stage-desc">The complete event is sealed into an <strong>HMAC-keyed audit record</strong>. Tamper-evident. Bound to both the SpiderClaw relay receipt and the Governer attestation. The record cannot be altered without invalidating the entire chain. HMAC (Hash-based Message Authentication Code) means the record's integrity is mathematically tied to a key. Changing even one character — anywhere in the chain — produces a different hash. The alteration is immediately detectable.</div>
+    </div>
+  </div>
+
+  <div class="stage-card">
+    <div class="stage-num">9</div>
+    <div class="stage-content">
+      <div class="stage-title">Compliance Posture — Auto-Marked Controls</div>
+      <span class="stage-receipt">CVSSC-CR</span>
+      <div class="stage-desc">The OTComply Intelligence Hub <strong>automatically updates the compliance posture dashboard</strong>. Current live coverage: <strong>95.5% CMMC Level 2</strong>. Every control satisfied by this chain event is auto-marked — this is not manual evidence collection. It happens as a byproduct of every governed decision. No consultant hours needed. No evidence spreadsheets. The compliance record builds itself.</div>
+    </div>
+  </div>
+
+  <div class="stage-card">
+    <div class="stage-num">10</div>
+    <div class="stage-content">
+      <div class="stage-title">Secure Law Infrastructure — Regulatory Evidence Bundle</div>
+      <span class="stage-receipt">LEGAL-CR</span>
+      <div class="stage-desc">Verified Legal AI generates a <strong>per-decision regulatory evidence bundle</strong>: an ABA compliance note, a NIST AI RMF mapping, and an EU AI Act category assertion — all bound to the chain. Each AI decision is individually defensible in a legal or regulatory proceeding. This is not a report generated at the end of a quarter. Every single decision carries its own legal evidence package, produced in real time.</div>
+    </div>
+  </div>
+
+  <div class="stage-card">
+    <div class="stage-num">11</div>
+    <div class="stage-content">
+      <div class="stage-title">Chain Seal — Final Tamper-Evident Anchor</div>
+      <span class="stage-receipt">CHAIN-SEAL-CR</span>
+      <div class="stage-desc">All eleven receipts are combined into a <strong>single tamper-evident sealed chain</strong>. Anyone with the sealed chain can verify offline — without internet, without calling a GP server — that the entire sequence ran correctly, in order, and was not altered. This is the proof that auditors and acquirers can hold in their hands. Not a vendor attestation. Not a dashboard screenshot. A mathematical proof.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="callout callout-green">
+  <div class="callout-label">Chain Integrity Guarantee</div>
+  <p>The chain cannot be partially valid. If any stage fails or is tampered with, every downstream receipt becomes invalid. This is the technical foundation for the claim: "We can prove what happened, in what order, without trusting any single actor in the system — including GP."</p>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODULE 3 — CORE COMPONENTS
+════════════════════════════════════════ -->
+<div id="module3" class="module-header">
+  <div class="module-label">Module 3</div>
+  <h2>Core Components — Deep Dive</h2>
+</div>
+
+<p>For every major component: what it is, why it exists, how it works, how to explain it to an engineer, and how to explain it to an executive.</p>
+
+<!-- PCM^RTOS -->
+<div id="pcmrtos">
+<h3>PCM^RTOS Encoder / Nucleus Codec</h3>
+
+<div class="callout callout-blue">
+  <div class="callout-label">30-Second Executive Explanation</div>
+  <p>PCM^RTOS is our data compression and sovereignty engine. Before anything moves across your network, Nucleus compresses it by 82%, stamps it with a cryptographic lock, and proves that the compressed data matches the original. You get massive bandwidth and storage savings — verified mathematically — with no cloud dependency.</p>
+</div>
+
+<h4>What It Is</h4>
+<p>PCM^RTOS (Pulse Control Memory Real-Time Operating System) is a sovereign codec stack that runs on-device — on a Raspberry Pi or a MacBook — and compresses payload data before it enters the governance chain. The Nucleus codec is the compression engine at the core.</p>
+
+<h4>What It Does</h4>
+<ul style="padding-left: 24px; margin-bottom: 16px;">
+  <li style="margin-bottom: 8px;"><strong>82% compression</strong> — confirmed cryptographically at the edge device before data enters the mesh</li>
+  <li style="margin-bottom: 8px;"><strong>Codec lock receipt (NCLA-CR)</strong> — records the compression ratio, seed hash, and field-server identity</li>
+  <li style="margin-bottom: 8px;"><strong>Real-time operation</strong> — RTOS architecture means deterministic timing; the codec cannot be delayed or preempted by other processes</li>
+  <li style="margin-bottom: 8px;"><strong>Air-gap capable</strong> — runs entirely locally, no cloud API required</li>
+</ul>
+
+<h4>How to Explain It to an Engineer</h4>
+<p>PCM^RTOS runs as a POSIX-compatible RTOS layer on the Pi. The Nucleus codec uses a deterministic seed-based compression algorithm — the seed hash in the receipt lets you reconstruct and verify the compression without re-transmitting the original payload. The codec lock receipt is issued before the compressed payload exits the edge device, so every downstream stage can assert the payload entered the chain at a specific compression ratio and was not modified.</p>
+
+<h4>How to Explain It to an Executive</h4>
+<p>Think of it as a certified postal scale. Before your package ships, we weigh it, stamp the weight on a receipt that travels with the package, and anyone at the destination can verify the package weighs what the receipt says. Except instead of weight, we're verifying data integrity — and the "postal scale" reduces the size of your package by 82% before it ships.</p>
+
+<div class="callout callout-gold">
+  <div class="callout-label">Why 82% Matters</div>
+  <p>On a 1 Gbps WAN connection, 82% compression translates to approximately <strong>$1,476,000 in annual bandwidth savings</strong> alone. On 1 petabyte of storage at S3 rates, it saves approximately <strong>$232,000 per year</strong>. These are not projections — they are derived directly from the compression ratio against standard cloud pricing.</p>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<!-- VERIGATE -->
+<div id="verigate">
+<h3>VeriGate — Dual-Gate Verification Architecture</h3>
+
+<div class="callout callout-blue">
+  <div class="callout-label">30-Second Executive Explanation</div>
+  <p>VeriGate is a two-stage inspection checkpoint that every piece of data must pass before it's accepted into the governance chain. The first gate checks that the data is structurally correct. The second checks that it means what it's supposed to mean — and blocks AI hallucinations, prompt injections, and replay attacks before they reach your system.</p>
+</div>
+
+<h4>Gate A — Structural Verification (7 Layers)</h4>
+<p>Gate A runs seven sequential checks. The chain halts and rejects the payload if any check fails — there is no partial pass.</p>
+
+<div class="layer-grid">
+  <div class="layer-item">
+    <div class="layer-num">Layer 1</div>
+    <div class="layer-name">Schema Integrity</div>
+    <div class="layer-desc">Confirms the data structure matches the expected schema definition — no missing fields, no extra fields, no type mismatches.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Layer 2</div>
+    <div class="layer-name">Data Type</div>
+    <div class="layer-desc">Validates every field is the declared type. A string cannot be silently coerced to a number. A date cannot be an empty object.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Layer 3</div>
+    <div class="layer-name">Range Bounds</div>
+    <div class="layer-desc">Numerical values must fall within pre-defined operational bounds. Out-of-range sensor readings, negative counts, or impossible timestamps are blocked.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Layer 4</div>
+    <div class="layer-name">Dependency Graph</div>
+    <div class="layer-desc">Confirms required upstream receipts exist and are valid before this stage can proceed. Cannot issue a Gate A receipt without a valid Nucleus receipt upstream.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Layer 5</div>
+    <div class="layer-name">Version Consistency</div>
+    <div class="layer-desc">The schema, codec version, and protocol version must match what the receiving node expects. Prevents version drift from silently corrupting the chain.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Layer 6</div>
+    <div class="layer-name">Cryptographic Signature</div>
+    <div class="layer-desc">The payload must carry a valid signature from the originating node's ECDSA key. Unsigned or incorrectly signed payloads are rejected outright.</div>
+  </div>
+</div>
+<div class="layer-item" style="margin-bottom: 20px;">
+  <div class="layer-num">Layer 7</div>
+  <div class="layer-name">Temporal Ordering</div>
+  <div class="layer-desc">Timestamps must be monotonically increasing and within an acceptable window. This prevents replay attacks where old valid payloads are re-submitted to produce new receipts.</div>
+</div>
+
+<h4>Gate B — Semantic Verification (6 Layers)</h4>
+<p>Gate B runs after Gate A clears. It checks <em>meaning</em> — what the data is trying to do — not just structure.</p>
+
+<div class="layer-grid">
+  <div class="layer-item">
+    <div class="layer-num">Layer 1</div>
+    <div class="layer-name">Intent Coherence</div>
+    <div class="layer-desc">The declared intent of the AI action must be coherent with the payload content. A "low-severity alert" payload cannot carry critical-severity data.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Layer 2</div>
+    <div class="layer-name">Context Binding</div>
+    <div class="layer-desc">The payload must match the operational context established at session start. Prevents context-switching attacks where an attacker substitutes a different scenario mid-chain.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Layer 3</div>
+    <div class="layer-name">Adversarial Pattern Detection</div>
+    <div class="layer-desc">Known prompt injection patterns, jailbreak signatures, and adversarial AI attack vectors are checked against a maintained pattern library. Blocks AI manipulation at the gate.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Layer 4</div>
+    <div class="layer-name">Replay Attack Guard</div>
+    <div class="layer-desc">Checks the payload against a rolling window of recently seen payloads. Identical payloads at different timestamps — a classic replay attack — are detected and rejected.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Layer 5</div>
+    <div class="layer-name">Drift Threshold Check</div>
+    <div class="layer-desc">Statistical drift from the established operational baseline triggers a hold. If sensor readings begin drifting in ways inconsistent with the baseline, the chain flags it before it becomes an incident.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Layer 6</div>
+    <div class="layer-name">Provenance Assertion</div>
+    <div class="layer-desc">Final confirmation that the data origin matches the declared source — closes the loop between the gateway receipt (Stage 1) and the semantic gate. No anonymous data enters the governed chain.</div>
+  </div>
+</div>
+
+<div class="callout callout-red">
+  <div class="callout-label">Key Point for Technical Audiences</div>
+  <p>VeriGate's halt-on-failure design is deliberately unforgiving. There are no "warning" states that allow data through. A chain that lets bad data through with a warning is not a governance chain — it's a logging system. VeriGate stops the chain, issues a rejection receipt, and requires explicit remediation before the next payload is accepted.</p>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<!-- AI GOVERNER -->
+<div id="governer">
+<h3>AI Governer (Gov^rnd)</h3>
+
+<div class="callout callout-blue">
+  <div class="callout-label">30-Second Executive Explanation</div>
+  <p>The AI Governer is a multi-agent oversight system where our AI agents watch each other. No single agent can authorize its own action — it must be confirmed by the governance chain. Every AI decision scope, every time boundary, every authorization is checked and receipted. If an agent tries to act outside its approved scope, the chain stops it.</p>
+</div>
+
+<h4>How It Works</h4>
+<p>Gov^rnd is short for "Governance Randomized" — a multi-agent architecture where no single AI agent has unilateral authority. The AI Governer chain runs five confirmation checks at Stage 5:</p>
+
+<ul style="padding-left: 24px; margin-bottom: 16px;">
+  <li style="margin-bottom: 8px;"><strong>ARCPI-CR</strong> — Boot attestation: the node hardware is who it says it is</li>
+  <li style="margin-bottom: 8px;"><strong>CVSSC-CR</strong> — Semantic coherence gate: the AI's stated intent is coherent</li>
+  <li style="margin-bottom: 8px;"><strong>NCLA-CR</strong> — Nucleus codec lock confirmed: 82% compression verified</li>
+  <li style="margin-bottom: 8px;"><strong>CVSGC-CR</strong> — Gov^rnd channel open, bots rejected</li>
+  <li style="margin-bottom: 8px;"><strong>ARCAM-CR</strong> — Assurance manifest sealed</li>
+  <li style="margin-bottom: 8px;"><strong>ARCSD-CR</strong> — Suite definition receipt issued</li>
+</ul>
+
+<div class="receipts">
+  <div class="receipt-chip">ARCPI-CR<span class="desc">Boot Attestation</span></div>
+  <div class="receipt-chip">CVSSC-CR<span class="desc">Semantic Coherence</span></div>
+  <div class="receipt-chip">NCLA-CR<span class="desc">Codec Lock</span></div>
+  <div class="receipt-chip">CVSGC-CR<span class="desc">Gov^rnd Channel</span></div>
+  <div class="receipt-chip">ARCAM-CR<span class="desc">Assurance Manifest</span></div>
+  <div class="receipt-chip">ARCSD-CR<span class="desc">Suite Definition</span></div>
+</div>
+
+<h4>Why Multi-Agent Oversight Matters</h4>
+<p>Single-agent AI systems have a fundamental governance vulnerability: the agent that makes the decision is the same agent (or system) that records it. There is no external check. Gov^rnd eliminates this by distributing governance across agents that must agree before any action proceeds — and none of them can falsify the chain because the receipts are cryptographically chained.</p>
+
+<div class="callout callout-navy">
+  <div class="callout-label">For C-Suite Audiences</div>
+  <p>Think of it like a financial system that requires dual signatures on any transaction over a threshold. But instead of two people, it's multiple AI agents — and instead of a signature on paper, it's a cryptographic receipt that cannot be forged. No routine governance requires a human in the loop. Humans review the exceptions, not every transaction.</p>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<!-- SPIDERCLAW -->
+<div id="spiderclaw">
+<h3>SpiderClaw Enforcement Relay</h3>
+
+<div class="callout callout-blue">
+  <div class="callout-label">30-Second Executive Explanation</div>
+  <p>SpiderClaw is the network enforcement layer. Before any data leaves a governed node, SpiderClaw intercepts it, verifies the encrypted connection, and blocks any unauthorized commands from reaching your system. If data cannot produce a SpiderClaw relay receipt, it did not come from a governed node.</p>
+</div>
+
+<h4>Technical Architecture</h4>
+<p>SpiderClaw operates as an on-device enforcement relay at Stage 6 of the governance chain. Its three primary functions:</p>
+
+<ul style="padding-left: 24px; margin-bottom: 16px;">
+  <li style="margin-bottom: 8px;"><strong>mTLS Verification</strong> — Mutual TLS means both the sender and receiver present cryptographic certificates. Neither side trusts the other implicitly. An attacker who intercepts the connection cannot impersonate either end without the corresponding private key.</li>
+  <li style="margin-bottom: 8px;"><strong>C2 Command Blocking</strong> — SpiderClaw maintains a blocklist of unauthorized command-and-control patterns. AI systems attempting to relay commands outside their authorized scope are blocked at the network layer, not the application layer.</li>
+  <li style="margin-bottom: 8px;"><strong>Relay Chain Receipt (RELAY-CR)</strong> — Every data movement is receipted. The receipt binds the source node ID, the destination, the timestamp, and the mTLS session fingerprint. Data that cannot produce this receipt never legitimately left a governed node.</li>
+</ul>
+
+<h4>SpiderClaw on-Device AI</h4>
+<p>Each Raspberry Pi runs SpiderClaw as a local AI inference layer — not a cloud call. The Pi evaluates data locally before forwarding to the Mac hub. This means SpiderClaw operates in fully air-gapped environments. There is no dependency on network connectivity to enforce governance at the edge.</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- PI³ -->
+<div id="pi3">
+<h3>Pi³ Telemetry — The Physical Edge</h3>
+
+<div class="callout callout-blue">
+  <div class="callout-label">30-Second Executive Explanation</div>
+  <p>Pi³ is how GP governance reaches the physical world — the factory floor, the data center, the OT environment, the field site. Instead of governing decisions in the cloud and hoping the results reach the edge securely, GP runs governance at the edge and proves it. Each Raspberry Pi node attests its own hardware identity, firmware integrity, and chain position at every heartbeat.</p>
+</div>
+
+<h4>What Each Pi Node Does</h4>
+<ul style="padding-left: 24px; margin-bottom: 16px;">
+  <li style="margin-bottom: 8px;"><strong>Runs SpiderClaw on-device AI</strong> — local inference, no cloud</li>
+  <li style="margin-bottom: 8px;"><strong>Connects to the Mac hub</strong> — registers on the local mesh network (same Wi-Fi or Ethernet)</li>
+  <li style="margin-bottom: 8px;"><strong>Issues ARCPI-CR boot attestation</strong> — hardware ID + firmware hash + chain position at every boot</li>
+  <li style="margin-bottom: 8px;"><strong>Compresses data via Nucleus</strong> — 82% before it touches the wire</li>
+  <li style="margin-bottom: 8px;"><strong>Runs ARCS 7-phase certification</strong> — independently certifiable with one command</li>
+  <li style="margin-bottom: 8px;"><strong>Degrades gracefully when hub is unreachable</strong> — air-gap ready; receipts still issue locally</li>
+</ul>
+
+<h4>Scale: Up to 16 Nodes</h4>
+<p>A single Mac hub supports up to <strong>16 simultaneous Raspberry Pi nodes</strong>. Each node is independent — one node failing does not take down the chain for others. The mesh self-heals and continues issuing governance receipts as long as any node remains active.</p>
+
+<div class="callout callout-gold">
+  <div class="callout-label">Hardware Cost vs. Value</div>
+  <p>A full 16-Pi mesh cluster costs approximately <strong>$1,280 in hardware</strong>. The annual bandwidth + storage + consolidation savings it enables: <strong>$1,872,000</strong>. Return on investment: less than one business day.</p>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<!-- EVIDENCE VAULT -->
+<div id="evault">
+<h3>Evidence Vault</h3>
+
+<div class="callout callout-blue">
+  <div class="callout-label">30-Second Executive Explanation</div>
+  <p>The Evidence Vault is the permanent, tamper-evident record of everything that happened in the governance chain. Once a record is sealed, changing even a single character invalidates the entire record mathematically. Auditors, regulators, and legal counsel can verify the vault offline — without calling us, without trusting our systems — using the public verification tools we provide.</p>
+</div>
+
+<h4>Technical Implementation</h4>
+<p>Each vault record is an <strong>HMAC-keyed audit record</strong>. HMAC (Hash-based Message Authentication Code) works as follows:</p>
+<ol style="padding-left: 24px; margin-bottom: 16px;">
+  <li style="margin-bottom: 8px;">The complete event data — all receipts, all timestamps, all agent IDs — is concatenated.</li>
+  <li style="margin-bottom: 8px;">The HMAC algorithm produces a fixed-length authentication code that is uniquely tied to both the content and a signing key.</li>
+  <li style="margin-bottom: 8px;">The record is stored with the HMAC code appended.</li>
+  <li style="margin-bottom: 8px;">To verify: re-run the HMAC on the stored content and compare. If the computed code matches the stored code, the content is unaltered. If it does not match, the record has been tampered with — and the tampering is immediately evident.</li>
+</ol>
+
+<p>The vault record is also bound to both the SpiderClaw relay receipt and the Governer attestation — meaning a vault record that does not reference valid upstream receipts is itself invalid.</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- OTCOMPLY -->
+<div id="otcomply">
+<h3>OTComply Intelligence Hub</h3>
+
+<div class="callout callout-blue">
+  <div class="callout-label">30-Second Executive Explanation</div>
+  <p>OTComply is the compliance engine that turns every governed action into auto-marked compliance evidence. At 95.5% CMMC Level 2 coverage today, OTComply maintains a live compliance posture that updates itself — no manual evidence collection, no consultant hours. Every time a governance chain event completes, the relevant compliance controls are automatically credited.</p>
+</div>
+
+<h4>What It Covers</h4>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0;">
+  <span class="pill pill-blue">CMMC Level 2</span>
+  <span class="pill pill-blue">NIST SP 800-171</span>
+  <span class="pill pill-blue">NIST AI RMF</span>
+  <span class="pill pill-blue">NIST CSF (5 Functions)</span>
+  <span class="pill pill-navy">IEC 62443 (OT)</span>
+  <span class="pill pill-navy">NERC CIP</span>
+  <span class="pill pill-navy">NRC Requirements</span>
+  <span class="pill pill-gold">EU AI Act</span>
+  <span class="pill pill-gold">ABA AI Ethics</span>
+</div>
+
+<h4>How Evidence Auto-Populates</h4>
+<p>Every stage in the governance chain maps to specific control identifiers. When Stage 6 (SpiderClaw relay) completes with a valid receipt, it automatically credits the CMMC controls related to access control and system communications protection. When Stage 8 (Evidence Vault) seals a record, it credits audit and accountability controls. No human touches the mapping — it is wired into the receipt architecture.</p>
+
+<h4>The POAM Export</h4>
+<p>OTComply exports Plans of Action &amp; Milestones in full DoD POAM format — a <strong>12-column .xlsx file</strong>, auto-sized columns, ready to submit. No PDF-to-Word conversion. No reformatting. Open in Excel, submit to the prime contractor or assessor.</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- LEGAL AI -->
+<div id="legal-ai">
+<h3>Verified Legal AI</h3>
+
+<div class="callout callout-blue">
+  <div class="callout-label">30-Second Executive Explanation</div>
+  <p>Verified Legal AI produces a per-decision legal evidence package — automatically, in real time — for every AI action in the chain. Each package includes an ABA compliance note, a NIST AI RMF mapping, and an EU AI Act category assertion. Every AI decision your organization makes is individually defensible in a regulatory proceeding or legal action.</p>
+</div>
+
+<h4>What Each Evidence Bundle Contains</h4>
+<ul style="padding-left: 24px; margin-bottom: 16px;">
+  <li style="margin-bottom: 8px;"><strong>ABA Compliance Note</strong> — Maps the AI action to American Bar Association AI ethics principles. Applicable when legal counsel or courts review AI-assisted legal work.</li>
+  <li style="margin-bottom: 8px;"><strong>NIST AI RMF Mapping</strong> — The AI Risk Management Framework (GOVERN / MAP / MEASURE / MANAGE) category the action falls into, with the specific control it satisfies.</li>
+  <li style="margin-bottom: 8px;"><strong>EU AI Act Category Assertion</strong> — Classifies the AI system's risk category under the EU AI Act. Critical for organizations with any EU exposure or EU-headquartered customers.</li>
+</ul>
+
+<h4>Why This Matters for Sales</h4>
+<p>Most enterprise AI procurements now include a legal and compliance review. The buyer's legal team asks: "If this AI makes a bad decision, how do we prove it was governed?" Most vendors cannot answer that question. With Verified Legal AI, the answer is: "Here is the evidence bundle for every decision the system has ever made, going back to day one — individually signed, individually verified, offline-verifiable."</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- ARCS -->
+<div id="arcs">
+<h3>ARCS™ — Automated Rapid Certification Suite</h3>
+
+<div class="callout callout-blue">
+  <div class="callout-label">30-Second Executive Explanation</div>
+  <p>ARCS is the self-certification engine for Pi nodes. Instead of a manual audit process, each Pi runs a 7-phase automated certification pipeline that produces a signed certification receipt. One command, seven phases, one auditable receipt. DARPA ARCOS-inspired architecture.</p>
+</div>
+
+<h4>The 7-Phase Certification Pipeline</h4>
+<ol style="padding-left: 24px; margin-bottom: 16px;">
+  <li style="margin-bottom: 10px;"><strong>Phase 1 — Hardware Check</strong>: Confirms the Pi's CPU, memory, and storage meet operational requirements. Rejects underpowered or compromised nodes.</li>
+  <li style="margin-bottom: 10px;"><strong>Phase 2 — DB Probe</strong>: Tests database connectivity and confirms the data store is reachable and responsive.</li>
+  <li style="margin-bottom: 10px;"><strong>Phase 3 — Postgres Gate</strong>: Verifies database integrity — schema version, table existence, index health.</li>
+  <li style="margin-bottom: 10px;"><strong>Phase 4 — ECDSA Key Provisioning</strong>: Generates or confirms the node's elliptic curve signing key. This key is used to sign every receipt the node produces.</li>
+  <li style="margin-bottom: 10px;"><strong>Phase 5 — Evidence Harvest</strong>: Collects all available hardware and firmware attestation data and packages it into a structured evidence record.</li>
+  <li style="margin-bottom: 10px;"><strong>Phase 6 — Nucleus Proof Bridge</strong>: Confirms the Nucleus codec is operational and the 82% compression target is achievable on this hardware.</li>
+  <li style="margin-bottom: 10px;"><strong>Phase 7 — ARCSD-CR Signed Receipt</strong>: Issues the final certification receipt, signed with the node's ECDSA key. This receipt is the node's credential for the governance chain.</li>
+</ol>
+
+<div class="code-block">HUB_URL=http://&lt;MAC_IP&gt;:8080 bash scripts/arc/certify-pi-node.sh</div>
+
+<h4>Air-Gap Resilience</h4>
+<p>ARCS degrades gracefully if the hub is unreachable. The certification pipeline still completes phases 1–6, and the ARCSD-CR receipt still issues locally. The node can operate in a fully disconnected state and produce valid receipts that will sync to the hub when connectivity is restored. This is critical for nuclear facilities, classified environments, and overseas deployments.</p>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODULE 4 — INFRASTRUCTURE
+════════════════════════════════════════ -->
+<div id="module4" class="module-header">
+  <div class="module-label">Module 4</div>
+  <h2>Infrastructure — Mac Hub + Pi Mesh</h2>
+</div>
+
+<h3>The Mac Hub</h3>
+
+<p>A MacBook Pro (tested on M5 Max, 48 GB unified memory) runs as the mesh hub. One install script configures everything:</p>
+<ul style="padding-left: 24px; margin-bottom: 20px;">
+  <li style="margin-bottom: 8px;"><strong>PostgreSQL</strong> — local database for governance records and compliance posture</li>
+  <li style="margin-bottom: 8px;"><strong>Ollama</strong> — running llama3.1:32b locally, no cloud, no API keys</li>
+  <li style="margin-bottom: 8px;"><strong>launchd autostart</strong> — the hub starts automatically on login and restarts after sleep</li>
+  <li style="margin-bottom: 8px;"><strong>Local network binding</strong> — every Pi on the same Wi-Fi or Ethernet finds the hub automatically</li>
+</ul>
+
+<div class="code-block">bash scripts/offline/install-mac-hub.sh</div>
+
+<div class="callout callout-gold">
+  <div class="callout-label">The Sovereign AI Claim</div>
+  <p>A $3,499 consumer laptop replaces a cloud subscription and runs sovereign AI at the edge — air-gap capable, no API keys required, no monthly cloud bill. This is not a pilot or a proof-of-concept. It is a production-ready hub that has been demonstrated to clients and has undergone penetration testing.</p>
+</div>
+
+<h3>The Pi Mesh Network</h3>
+
+<p>Up to 16 Raspberry Pi nodes connect to the Mac hub. Each node:</p>
+<ul style="padding-left: 24px; margin-bottom: 20px;">
+  <li style="margin-bottom: 8px;">Runs SpiderClaw on-device AI — local inference</li>
+  <li style="margin-bottom: 8px;">Compresses data 82% via Nucleus PCM codec before it touches the wire</li>
+  <li style="margin-bottom: 8px;">Issues ARCPI-CR boot attestation at startup</li>
+  <li style="margin-bottom: 8px;">Runs the full ARCS 7-phase certification</li>
+  <li style="margin-bottom: 8px;">Connects with one command:</li>
+</ul>
+
+<div class="code-block">bash install-field-agent.sh --hub-url=http://&lt;MAC_IP&gt;:8080</div>
+
+<h3>System Architecture Overview</h3>
+
+<div class="arch-flow">
+  <div class="arch-node">Pi Node<div class="node-sub">SpiderClaw + Nucleus</div></div>
+  <div class="arch-arrow">→</div>
+  <div class="arch-node">mTLS Relay<div class="node-sub">SpiderClaw Gate</div></div>
+  <div class="arch-arrow">→</div>
+  <div class="arch-node">Mac Hub<div class="node-sub">Ollama + Postgres</div></div>
+  <div class="arch-arrow">→</div>
+  <div class="arch-node">VeriGate A+B<div class="node-sub">13 Verification Layers</div></div>
+  <div class="arch-arrow">→</div>
+  <div class="arch-node">AI Governer<div class="node-sub">Gov^rnd Chain</div></div>
+  <div class="arch-arrow">→</div>
+  <div class="arch-node">Evidence Vault<div class="node-sub">HMAC Sealed</div></div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODULE 5 — ROI & FINANCIAL VALUE
+════════════════════════════════════════ -->
+<div id="module5" class="module-header">
+  <div class="module-label">Module 5</div>
+  <h2>ROI &amp; Financial Value</h2>
+</div>
+
+<p>These are the numbers. Know them exactly. Know how they are derived.</p>
+
+<div class="metrics-row">
+  <div class="metric-card">
+    <span class="key-number">82%</span>
+    <span class="key-label">Data Compression (Nucleus)</span>
+  </div>
+  <div class="metric-card">
+    <span class="key-number">$1.87M</span>
+    <span class="key-label">Annual Savings (per deployment)</span>
+  </div>
+  <div class="metric-card">
+    <span class="key-number">$1,280</span>
+    <span class="key-label">Hardware Cost (16-Pi Cluster)</span>
+  </div>
+</div>
+
+<table class="roi-table">
+  <thead>
+    <tr>
+      <th>Savings Vector</th>
+      <th>Basis</th>
+      <th>Annual Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Bandwidth (1 Gbps WAN)</td>
+      <td>82% compression on full WAN throughput</td>
+      <td class="value-col">~$1,476,000</td>
+    </tr>
+    <tr>
+      <td>Storage (1 PB at S3 rates)</td>
+      <td>82% reduction in stored volume vs. S3 pricing</td>
+      <td class="value-col">~$232,000</td>
+    </tr>
+    <tr>
+      <td>Server Consolidation (100 → 18 nodes)</td>
+      <td>Nucleus compression reduces compute node count</td>
+      <td class="value-col">~$164,000</td>
+    </tr>
+    <tr>
+      <td>Power (cluster vs. rack)</td>
+      <td>Pi cluster vs. traditional rack power draw</td>
+      <td class="value-col">~$551 per cluster</td>
+    </tr>
+    <tr class="total-row">
+      <td colspan="2"><strong>Combined Annual Savings</strong></td>
+      <td class="value-col"><strong>~$1,872,000</strong></td>
+    </tr>
+    <tr>
+      <td colspan="2"><em>Hardware cost for full 16-Pi mesh cluster</em></td>
+      <td><em>~$1,280</em></td>
+    </tr>
+    <tr class="total-row">
+      <td colspan="2"><strong>Return on Investment</strong></td>
+      <td class="value-col"><strong>Less than 1 day</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout callout-navy">
+  <div class="callout-label">How to Present This to an Executive</div>
+  <p>The hardware pays for itself in less than one business day based on infrastructure savings alone. That is before counting compliance cost avoidance (CMMC Level 2 assessments run $50,000–$200,000+), breach cost reduction (average federal breach: $4.6M), and contract eligibility (DoD prime and subcontract requirements that mandate CMMC).</p>
+</div>
+
+<h3>Compliance Cost Avoidance</h3>
+<p>CMMC Level 2 assessments cost between $50,000 and $200,000+ depending on organization size and scope. Each assessment requires extensive manual evidence collection — typically 2–6 months of staff time. With OTComply auto-marking controls continuously, the evidence package is always ready. Assessment prep time drops from months to days.</p>
+
+<h3>Contract Eligibility Value</h3>
+<p>Any DoD prime or subcontract involving Controlled Unclassified Information (CUI) now requires CMMC Level 2 certification. Organizations that cannot demonstrate compliance are ineligible to bid. The financial value of contract eligibility is not a savings — it is access to an entire market. For defense contractors, this is the most important financial argument.</p>
+
+
+<!-- ════════════════════════════════════════
+     MODULE 6 — COMPLIANCE COVERAGE
+════════════════════════════════════════ -->
+<div id="module6" class="module-header">
+  <div class="module-label">Module 6</div>
+  <h2>Compliance Coverage</h2>
+</div>
+
+<div id="cmmc">
+<h3>CMMC Level 2 / NIST SP 800-171</h3>
+
+<div class="callout callout-green">
+  <div class="callout-label">Current Coverage</div>
+  <p><strong>95.5% CMMC Level 2 coverage — live, auto-maintained, continuously updated.</strong></p>
+</div>
+
+<h4>What CMMC Level 2 Is</h4>
+<p>CMMC (Cybersecurity Maturity Model Certification) Level 2 requires compliance with all 110 practices from NIST SP 800-171. It applies to any organization that handles Controlled Unclassified Information (CUI) in the DoD supply chain. Level 2 requires a third-party assessment by a C3PAO (Certified Third-Party Assessment Organization).</p>
+
+<h4>What the 110 Practices Cover</h4>
+<p>The 110 NIST SP 800-171 practices are organized across 14 domains:</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0;">
+  <span class="pill pill-gray">Access Control (22)</span>
+  <span class="pill pill-gray">Awareness &amp; Training (3)</span>
+  <span class="pill pill-gray">Audit &amp; Accountability (9)</span>
+  <span class="pill pill-gray">Configuration Management (9)</span>
+  <span class="pill pill-gray">Identification &amp; Authentication (11)</span>
+  <span class="pill pill-gray">Incident Response (3)</span>
+  <span class="pill pill-gray">Maintenance (6)</span>
+  <span class="pill pill-gray">Media Protection (9)</span>
+  <span class="pill pill-gray">Personnel Security (2)</span>
+  <span class="pill pill-gray">Physical Protection (6)</span>
+  <span class="pill pill-gray">Risk Assessment (3)</span>
+  <span class="pill pill-gray">Security Assessment (4)</span>
+  <span class="pill pill-gray">System &amp; Comms Protection (16)</span>
+  <span class="pill pill-gray">System &amp; Info Integrity (7)</span>
+</div>
+
+<p>GP's governance chain directly satisfies controls in Access Control, Audit &amp; Accountability, Identification &amp; Authentication, Incident Response, Risk Assessment, Security Assessment, System &amp; Communications Protection, and System &amp; Information Integrity — the eight most technology-intensive domains.</p>
+</div>
+
+<hr class="section-divider">
+
+<div id="nist-csf">
+<h3>NIST Cybersecurity Framework — All 5 Functions</h3>
+
+<p>GP now covers the complete NIST CSF — all five functions:</p>
+
+<div class="layer-grid">
+  <div class="layer-item">
+    <div class="layer-num">Function 1</div>
+    <div class="layer-name">Identify</div>
+    <div class="layer-desc">Asset management, business environment, governance, risk assessment, and risk management strategy. OTComply maintains a live inventory of all governed assets and their risk posture.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Function 2</div>
+    <div class="layer-name">Protect</div>
+    <div class="layer-desc">Access control, awareness and training, data security, information protection processes. VeriGate Gates A+B enforce protective controls at every data movement.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Function 3</div>
+    <div class="layer-name">Detect</div>
+    <div class="layer-desc">Anomalies and events, security continuous monitoring, detection processes. The governance chain is a continuous monitoring system — every heartbeat is a detection event.</div>
+  </div>
+  <div class="layer-item">
+    <div class="layer-num">Function 4</div>
+    <div class="layer-name">Respond</div>
+    <div class="layer-desc">Response planning, communications, analysis, mitigation, improvements. The chain halt mechanism is an automatic response — and every halt is a receipted, documented event.</div>
+  </div>
+</div>
+<div class="layer-item" style="margin-bottom: 20px; margin-top: 12px;">
+  <div class="layer-num">Function 5</div>
+  <div class="layer-name">Recover</div>
+  <div class="layer-desc">Recovery planning, improvements, communications. The Sovereign Recovery and Business Continuity capability covers backup, recovery, tabletop simulation, and continuity planning — all receipted and mapped to NIST CSF. This is the function most vendors stop before completing.</div>
+</div>
+
+<div class="callout callout-green">
+  <div class="callout-label">The Full-CSF Claim</div>
+  <p>GP is the only platform that covers all five NIST CSF functions with receipted, verifiable evidence — not policy documents, not declarations of intent. The Sovereign Recovery capability was specifically built to close the Recover function gap that most security vendors leave open.</p>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<div id="poam">
+<h3>POAM — DoD Standard Export</h3>
+
+<p>A Plan of Action &amp; Milestones (POAM) is a DoD-required document that details every open security finding, the planned remediation action, and the target completion date. POAM submission is a standard requirement in ATO (Authorization to Operate) packages and CMMC assessment remediation.</p>
+
+<h4>What GP Exports</h4>
+<ul style="padding-left: 24px; margin-bottom: 16px;">
+  <li style="margin-bottom: 8px;"><strong>Full DoD POAM format</strong> — 12-column .xlsx file matching DoD template requirements</li>
+  <li style="margin-bottom: 8px;"><strong>Auto-sized columns</strong> — opens correctly in Excel without manual formatting</li>
+  <li style="margin-bottom: 8px;"><strong>Ready to submit</strong> — no PDF-to-Word conversion, no reformatting</li>
+  <li style="margin-bottom: 8px;"><strong>Drawn from live compliance posture</strong> — reflects the actual current state of all 110 controls</li>
+</ul>
+
+<p>This is a significant practical differentiator. Most organizations spend hours reformatting evidence data into POAM templates. GP produces the submission-ready POAM in one click from data that is already being maintained continuously.</p>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODULE 7 — ADVANCED CAPABILITIES
+════════════════════════════════════════ -->
+<div id="module7" class="module-header">
+  <div class="module-label">Module 7</div>
+  <h2>Advanced Capabilities</h2>
+</div>
+
+<div id="civic">
+<h3>Civic Visibility Sovereignty</h3>
+
+<p>Civic Visibility Sovereignty (GP-#1503–#1512) is a 10-invention chain built around a deliberate design principle: <strong>the opposite of a surveillance state.</strong></p>
+
+<h4>The Core Distinction</h4>
+<table class="compare-table">
+  <thead>
+    <tr>
+      <th>Surveillance State Model</th>
+      <th class="col-head-with">Sovereignty Model (GP)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="col-without">Data collected without consent</td>
+      <td class="col-with">Every data movement is receipted and traceable to the actor</td>
+    </tr>
+    <tr>
+      <td class="col-without">No visibility into how data is used</td>
+      <td class="col-with">Full chain of custody from input to decision</td>
+    </tr>
+    <tr>
+      <td class="col-without">Bots indistinguishable from humans</td>
+      <td class="col-with">Gov^rnd channel actively rejects bots and logs the rejection</td>
+    </tr>
+    <tr>
+      <td class="col-without">AI decisions opaque to regulators</td>
+      <td class="col-with">Every AI decision carries its own legal evidence bundle</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>Live Demo Features</h4>
+<p>The Civic Visibility demo at <code>/sovereign-visibility</code> shows all 10 inventions with a live interactive Gov^rnd channel and a contrast table. The bot-rejection simulation runs in real time — you can observe the system detecting and logging bot patterns as they occur.</p>
+</div>
+
+<hr class="section-divider">
+
+<div id="recovery">
+<h3>Sovereign Recovery &amp; Business Continuity</h3>
+
+<p>Sovereign Recovery closes the NIST CSF Recover function — the function most security vendors stop before completing. It provides:</p>
+<ul style="padding-left: 24px; margin-bottom: 16px;">
+  <li style="margin-bottom: 8px;"><strong>Backup</strong> — receipted backup operations mapped to NIST CSF PR.IP-4 and RC.RP-1</li>
+  <li style="margin-bottom: 8px;"><strong>Recovery</strong> — documented recovery procedures with chain-of-custody receipts through the restoration process</li>
+  <li style="margin-bottom: 8px;"><strong>Tabletop Simulation</strong> — structured incident simulation exercises that produce NIST CSF-mapped evidence</li>
+  <li style="margin-bottom: 8px;"><strong>Continuity Planning</strong> — business continuity documentation tied to the specific GP node architecture</li>
+</ul>
+
+<div class="callout callout-navy">
+  <div class="callout-label">Why This Matters for Clients</div>
+  <p>Most security platforms give clients Identify + Protect + Detect + some Respond. The Recover function requires a continuity plan, tested recovery procedures, and documented improvements — all of which require human process work, not just software configuration. GP receipts the recovery process itself, turning it from an untested document into a proved, auditable capability.</p>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<div id="spi">
+<h3>Schedule Pattern Intelligence</h3>
+
+<p>For clients with program management and project controls requirements — nuclear, DOE, large capital programs — GP now includes an AI-assisted schedule analysis layer.</p>
+
+<h4>What It Does</h4>
+<ul style="padding-left: 24px; margin-bottom: 16px;">
+  <li style="margin-bottom: 8px;"><strong>Reads project schedules</strong> — imports schedule data in standard formats</li>
+  <li style="margin-bottom: 8px;"><strong>Identifies risk patterns</strong> — float consumption, critical path shift, resource conflicts</li>
+  <li style="margin-bottom: 8px;"><strong>Maps to regulatory milestones</strong> — automatically maps schedule risks to regulatory reporting requirements</li>
+  <li style="margin-bottom: 8px;"><strong>Generates NRC citations</strong> — for nuclear, DOE, and large capital programs, generates NRC citations from activity names automatically using a 20-pattern keyword mapper</li>
+</ul>
+
+<h4>Direct Application</h4>
+<p>Applicable to earned value management (EVM) reporting and contract performance reviews. When a client's project slips a critical path activity, the system flags it, maps the delay to the applicable regulatory milestone, and generates the citation language the program manager needs for the required report. This is not a project management tool — it is a compliance intelligence layer that sits on top of schedule data.</p>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODULE 8 — THE DEMO WALKTHROUGH
+════════════════════════════════════════ -->
+<div id="module8" class="module-header">
+  <div class="module-label">Module 8</div>
+  <h2>The Demo Walkthrough</h2>
+</div>
+
+<p>Know every step of the demo. Know what to say while each step runs. Know what each visual proves.</p>
+
+<div class="demo-steps">
+
+  <div class="demo-step">
+    <div class="demo-step-num">1</div>
+    <div>
+      <div class="demo-step-title">Mac Hub Starts</div>
+      <span class="demo-step-cmd">bash scripts/offline/install-mac-hub.sh</span>
+      <div class="demo-step-note">Ollama loads llama3.1:32b locally. No cloud. No API keys. Hub URL prints at the end. Say: "This MacBook just became a sovereign AI hub. Everything that follows runs on this machine — no internet required."</div>
+    </div>
+  </div>
+
+  <div class="demo-step">
+    <div class="demo-step-num">2</div>
+    <div>
+      <div class="demo-step-title">Pi Node Connects</div>
+      <span class="demo-step-cmd">bash install-field-agent.sh --hub-url=http://&lt;MAC_IP&gt;:8080</span>
+      <div class="demo-step-note">Node registers, telemetry flows immediately. Say: "One command. The Pi is now a governed edge node. Every data packet it sends will be receipted."</div>
+    </div>
+  </div>
+
+  <div class="demo-step">
+    <div class="demo-step-num">3</div>
+    <div>
+      <div class="demo-step-title">ARCS Certification Runs</div>
+      <span class="demo-step-cmd">HUB_URL=http://&lt;MAC_IP&gt;:8080 bash scripts/arc/certify-pi-node.sh</span>
+      <div class="demo-step-note">7 phases complete. ARCSD-CR receipt visible at /arc-certification. Say: "Seven phases of hardware and software verification — fully automated. The Pi just certified itself."</div>
+    </div>
+  </div>
+
+  <div class="demo-step">
+    <div class="demo-step-num">4</div>
+    <div>
+      <div class="demo-step-title">AI Governer — Live Chain at /</div>
+      <div class="demo-step-note">All 11 receipts appear green as the chain runs live. Say: "This is the governance chain. Every green receipt is proof that the corresponding stage completed correctly. If any stage had failed, everything downstream would be red — and the chain would have stopped."</div>
+    </div>
+  </div>
+
+  <div class="demo-step">
+    <div class="demo-step-num">5</div>
+    <div>
+      <div class="demo-step-title">Compression Dashboard</div>
+      <div class="demo-step-note">82% lock shown. Savings math appears live. Say: "82% compression, confirmed cryptographically. The math behind it translates to approximately $1.87 million in annual infrastructure savings — on a $1,280 hardware investment."</div>
+    </div>
+  </div>
+
+  <div class="demo-step">
+    <div class="demo-step-num">6</div>
+    <div>
+      <div class="demo-step-title">POAM Downloaded</div>
+      <div class="demo-step-note">DoD-format .xlsx file, opens directly in Excel. Say: "This is a submission-ready POAM. Generated from live compliance data. No reformatting. Open in Excel and submit to your assessor."</div>
+    </div>
+  </div>
+
+  <div class="demo-step">
+    <div class="demo-step-num">7</div>
+    <div>
+      <div class="demo-step-title">Gov^rnd Channel Live at /sovereign-visibility</div>
+      <div class="demo-step-note">Semantic coherence scoring runs. Bot rejection demonstrated in real time. Say: "Watch the bot-rejection simulation. Every attempt is logged, scored, rejected, and receipted. The Gov^rnd channel is not a filter — it is a governance checkpoint with a chain receipt."</div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODULE 9 — KEY TERMINOLOGY
+════════════════════════════════════════ -->
+<div id="module9" class="module-header">
+  <div class="module-label">Module 9</div>
+  <h2>Key Terminology Reference</h2>
+</div>
+
+<p>Master these terms. Be able to define each one precisely — and explain it in plain English without the acronym.</p>
+
+<div class="def-list">
+
+  <div class="def-item">
+    <div class="def-term">PCM^RTOS</div>
+    <div class="def-meaning"><strong>Pulse Control Memory Real-Time Operating System.</strong> GP's sovereign codec and real-time operating environment. Runs on-device (Pi or Mac). Compresses data 82% via the Nucleus codec and operates with deterministic timing — meaning it cannot be delayed or preempted. The foundation of GP's compression and edge sovereignty claims.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">Nucleus Codec</div>
+    <div class="def-meaning">The compression engine inside PCM^RTOS. Achieves 82% payload compression using a seed-based deterministic algorithm. Issues a Nucleus Codec Lock Attestation Receipt (NCLA-CR) that cryptographically proves the compression ratio, seed hash, and originating device identity.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">VeriGate</div>
+    <div class="def-meaning">The dual-gate verification architecture. Gate A checks structural integrity (7 layers). Gate B checks semantic integrity (6 layers). The chain halts and rejects data if any layer fails — there is no partial pass. Think of it as a 13-point inspection checkpoint that every governed payload must clear before proceeding.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">Gov^rnd (AI Governer)</div>
+    <div class="def-meaning"><strong>Governance Randomized.</strong> A multi-agent oversight architecture where no single AI agent has unilateral authority. Agents confirm each other's actions cryptographically. The AI Governer is Stage 5 in the chain — it issues authorization receipts (ARCAM-CR, ARCSD-CR) that confirm the AI acted within its approved scope.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">SpiderClaw</div>
+    <div class="def-meaning">GP's network enforcement relay. Intercepts data before it leaves any governed node, verifies the mTLS connection, blocks unauthorized C2 commands, and issues a relay chain receipt (RELAY-CR). Runs on-device — locally on each Pi, no cloud dependency.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">mTLS (Mutual TLS)</div>
+    <div class="def-meaning">Mutual Transport Layer Security. A cryptographic protocol where both the sender and receiver present certificates and verify each other's identity before any data moves. Standard TLS only authenticates the server. mTLS authenticates both directions — defeating man-in-the-middle and impersonation attacks at the network layer.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">HMAC</div>
+    <div class="def-meaning"><strong>Hash-based Message Authentication Code.</strong> The algorithm GP uses to seal Evidence Vault records. Produces a fixed-length authentication code that is uniquely tied to both the content and a signing key. Changing any part of the record invalidates the code. The mathematical basis for GP's tamper-evidence claims.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">ECDSA</div>
+    <div class="def-meaning"><strong>Elliptic Curve Digital Signature Algorithm.</strong> The signing algorithm used by each Pi node to sign its receipts. ECDSA provides strong cryptographic signatures with small key sizes — important for embedded hardware with limited storage and processing power.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">ARCS™</div>
+    <div class="def-meaning"><strong>Automated Rapid Certification Suite.</strong> GP's self-certification engine for Pi nodes. Runs a 7-phase pipeline (hardware → DB → Postgres → ECDSA keys → evidence → Nucleus proof → signed receipt) and produces an ARCSD-CR certification receipt. DARPA ARCOS-inspired architecture. One command, fully automated.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">CUI</div>
+    <div class="def-meaning"><strong>Controlled Unclassified Information.</strong> The category of sensitive government information that triggers CMMC Level 2 requirements. Any DoD contractor that handles CUI — design drawings, technical specifications, acquisition data, personnel information — must achieve CMMC Level 2 certification to continue receiving contracts.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">CMMC Level 2</div>
+    <div class="def-meaning"><strong>Cybersecurity Maturity Model Certification Level 2.</strong> Requires compliance with all 110 practices from NIST SP 800-171. Mandatory for DoD contractors handling CUI. Requires a third-party assessment by a C3PAO. GP's OTComply maintains 95.5% auto-marked coverage continuously.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">C3PAO</div>
+    <div class="def-meaning"><strong>Certified Third-Party Assessment Organization.</strong> The accredited assessor organizations authorized to perform CMMC Level 2 assessments. Assessments typically cost $50,000–$200,000+ and require extensive evidence packages. GP's continuous compliance posture dramatically reduces assessment preparation time and cost.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">POAM</div>
+    <div class="def-meaning"><strong>Plan of Action and Milestones.</strong> A DoD-required document listing every open security finding, the planned remediation action, and the target completion date. Required in ATO packages and CMMC assessment remediation. GP exports a submission-ready 12-column .xlsx POAM from live compliance data.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">ATO</div>
+    <div class="def-meaning"><strong>Authorization to Operate.</strong> The formal DoD/federal authorization that permits a system to operate in an environment that processes government information. Requires an SSP (System Security Plan), SAR (Security Assessment Report), and POAM. GP's governance chain and OSCAL-ready documentation directly support ATO packages.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">NIST AI RMF</div>
+    <div class="def-meaning"><strong>National Institute of Standards and Technology AI Risk Management Framework.</strong> The federal framework for managing risks in AI systems. Organized around four functions: GOVERN, MAP, MEASURE, MANAGE. Verified Legal AI maps every GP-governed AI decision to a specific NIST AI RMF control in real time.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">NIST CSF</div>
+    <div class="def-meaning"><strong>NIST Cybersecurity Framework.</strong> Five functions: Identify, Protect, Detect, Respond, Recover. GP's Sovereign Recovery capability closes the Recover function — the function most security platforms leave incomplete. GP is one of the only platforms that can demonstrate all five functions with receipted evidence.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">OTComply</div>
+    <div class="def-meaning"><strong>OT Compliance Intelligence Hub.</strong> GP's compliance posture engine. Automatically maps governance chain receipts to regulatory controls and maintains a live, continuously updated compliance dashboard. Current coverage: 95.5% CMMC Level 2. Exports DoD-format POAM on demand.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">RAG</div>
+    <div class="def-meaning"><strong>Retrieval-Augmented Generation.</strong> A technique for grounding AI responses in a specific knowledge base. Instead of relying entirely on training data, the AI retrieves relevant documents at query time and generates responses based on those documents. GP's SpiderClaw local AI uses RAG against your domain-specific regulatory corpus — meaning the AI cites your actual policy documents, not generic training data.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">Sovereign AI</div>
+    <div class="def-meaning">AI that runs entirely on infrastructure you control — with no dependency on cloud providers, external APIs, or internet connectivity. GP's Mac hub running llama3.1:32b via Ollama is sovereign AI. It can operate in a fully air-gapped environment with no network access and produce the same governance receipts as a cloud-connected deployment.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">Air-Gap</div>
+    <div class="def-meaning">A network configuration where a system is physically isolated from external networks — including the internet. Required in many classified government environments, nuclear facilities, and critical infrastructure contexts. GP is designed to operate fully air-gapped — all receipts issue locally, all compliance posture maintained locally, all AI inference runs locally.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">Prompt Injection</div>
+    <div class="def-meaning">An attack technique where malicious instructions are embedded in input data that the AI system processes, causing it to perform unauthorized actions. VeriGate Gate B's adversarial pattern detection layer specifically checks for prompt injection signatures. A prompt injection attempt against a GP-governed AI stops at Gate B with a rejection receipt.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">EVM (Earned Value Management)</div>
+    <div class="def-meaning">A project management technique that integrates scope, schedule, and cost data to provide an objective measure of project performance. Required on many DoD and DOE contracts. GP's Schedule Pattern Intelligence layer reads schedule data and maps it to EVM reporting requirements automatically.</div>
+  </div>
+
+  <div class="def-item">
+    <div class="def-term">NRC</div>
+    <div class="def-meaning"><strong>Nuclear Regulatory Commission.</strong> The U.S. federal agency that regulates civilian nuclear power plants and other uses of nuclear materials. GP's Schedule Pattern Intelligence generates NRC citations from project activity names — directly applicable to nuclear decommissioning and DOE project controls.</div>
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODULE 10 — AUDIENCE PLAYBOOK
+════════════════════════════════════════ -->
+<div id="module10" class="module-header">
+  <div class="module-label">Module 10</div>
+  <h2>How to Explain GP — Audience Playbook</h2>
+</div>
+
+<p>The same technology explained wrong for the audience loses the conversation. Know which frame to use for each person you're in front of.</p>
+
+<h3>For the CISO / Chief Information Security Officer</h3>
+<div class="callout callout-navy">
+  <p>Lead with the chain, not the features. CISOs have seen compliance dashboards. They have not seen a mathematically tamper-evident governance chain that proves what happened at every step — including at the physical edge — and lets them verify it offline without trusting the vendor.</p>
+  <p>Key points: VeriGate halt-on-failure design. No silent pass-through. HMAC-sealed evidence that changes to = invalidation. Bot rejection with receipts. CMMC 95.5% auto-maintained.</p>
+</div>
+
+<h3>For the CFO / Chief Financial Officer</h3>
+<div class="callout callout-gold">
+  <p>Lead with the ROI numbers, then the risk avoidance. $1.87M annual savings. $1,280 hardware cost. ROI in under one day. Then: average federal data breach = $4.6M. CMMC assessment preparation without GP = 2–6 months of staff time. Contract ineligibility without CMMC = excluded from entire DoD contract categories.</p>
+  <p>Do not go technical. The CFO wants to know: is this a cost, a savings, or both? Answer: it is a savings that pays for itself in hours and prevents millions in breach and compliance costs.</p>
+</div>
+
+<h3>For the CTO / Chief Technology Officer</h3>
+<div class="callout callout-blue">
+  <p>Lead with the architecture. mTLS, HMAC, ECDSA, RTOS determinism, multi-agent oversight. Be specific. CTOs respect precision — vague claims about "AI governance" are ignored. Talk about Gate A's 7 structural layers vs. Gate B's 6 semantic layers. Explain why a halt-on-failure design matters vs. a warning-passthrough design. Talk about the air-gap capability and why it matters for classified and OT environments.</p>
+  <p>Have the receipt naming convention ready: ARCPI-CR, NCLA-CR, RELAY-CR. Engineers want to know the system speaks a coherent language — not marketing-invented terms.</p>
+</div>
+
+<h3>For the Program Manager / Contracting Officer</h3>
+<div class="callout callout-green">
+  <p>Lead with CMMC and POAM. Ask: "Is CUI handling a requirement on your current or upcoming contracts?" If yes — you are already at 95.5% CMMC L2 coverage with a submission-ready POAM one click away. If they are currently building their POAM manually: ask how long that took last time. The conversation follows.</p>
+  <p>Then mention ATO package support — SSP, SAR, POAM, OSCAL-ready documentation. GP can compress months of evidence collection into days.</p>
+</div>
+
+<h3>For the General / Admiral / SES (Senior Executive Service)</h3>
+<div class="callout callout-navy">
+  <p>30 seconds only. "Most AI systems can show you what they decided. We can prove it was governed — authorized, checked, logged, and compliant — with evidence a judge can examine. We can do that from a $1,280 hardware cluster with no cloud, no internet, no subscription. And it updates your compliance posture automatically as it works."</p>
+  <p>Then stop. Let them ask. Do not go deeper until invited.</p>
+</div>
+
+<h3>For the Technical Engineer</h3>
+<div class="callout callout-blue">
+  <p>Start with the chain architecture diagram. Explain every receipt type by its function. Go into the ARCS pipeline phases. Explain the ECDSA key provisioning in Phase 4. Show the Gov^rnd multi-agent confirmation model. Discuss how the dependency graph layer in Gate A prevents orphaned receipts. Explain why the Nucleus seed hash lets you verify compression without retransmitting the original.</p>
+  <p>Engineers trust systems they understand. Give them the full technical picture — do not simplify unless they ask you to.</p>
+</div>
+
+<hr class="section-divider">
+
+<h3>Universal Closing Line</h3>
+
+<div class="callout callout-green">
+  <div class="callout-label">Memorize This</div>
+  <p>"The platform has gone from a compliance documentation tool to a full-spectrum sovereign governance system — one that covers your organization from initial ATO through operational monitoring, incident response, and recovery, entirely in writing that can be handed to an auditor or a judge."</p>
+</div>
+
+<div style="margin-top: 60px; padding-top: 32px; border-top: 2px solid var(--gp-mid); color: var(--gp-muted); font-size: 13px;">
+  <p><strong>Guardian Posse — President/CIO Mastery Certification</strong> · Internal Study Material · 2026 Edition</p>
+  <p>All figures are current as of the document date. Compression ratios, compliance coverage percentages, and savings estimates are based on live system performance and standard market pricing.</p>
+</div>
+
+</body>
+</html>

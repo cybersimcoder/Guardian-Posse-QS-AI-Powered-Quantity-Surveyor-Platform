@@ -160,7 +160,7 @@ const PACKAGES = [
   },
 ];
 
-// ── Download helper ───────────────────────────────────────────────────────────
+// ── Download helpers ──────────────────────────────────────────────────────────
 async function downloadPackage(domain: string, token: string | null) {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (token) headers["Authorization"] = `Bearer ${token}`;
@@ -175,12 +175,28 @@ async function downloadPackage(domain: string, token: string | null) {
   URL.revokeObjectURL(url);
 }
 
+async function downloadHtmlReport(domain: string, token: string | null) {
+  const headers: Record<string, string> = {};
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  const res = await fetch(`${getApiBase()}/api/evidence-packages/${domain}?format=html`, { headers });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `gp-cmmc-l2-evidence-report-${new Date().toISOString().slice(0, 10)}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 // ── PackageCard ───────────────────────────────────────────────────────────────
 function PackageCard({ pkg, token }: { pkg: typeof PACKAGES[number]; token: string | null }) {
   const Icon = pkg.icon;
   const [expanded, setExpanded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [loadingHtml, setLoadingHtml] = useState(false);
+  const [doneHtml, setDoneHtml] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   async function handleDownload(e: React.MouseEvent) {
@@ -195,6 +211,21 @@ function PackageCard({ pkg, token }: { pkg: typeof PACKAGES[number]; token: stri
       setErr(e instanceof Error ? e.message : "Download failed");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleDownloadHtml(e: React.MouseEvent) {
+    e.stopPropagation();
+    setErr(null);
+    setLoadingHtml(true);
+    try {
+      await downloadHtmlReport(pkg.id, token);
+      setDoneHtml(true);
+      setTimeout(() => setDoneHtml(false), 3000);
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Download failed");
+    } finally {
+      setLoadingHtml(false);
     }
   }
 
@@ -309,8 +340,11 @@ function PackageCard({ pkg, token }: { pkg: typeof PACKAGES[number]; token: stri
       }}>
         <div style={{ fontSize: 11.5, color: muted, fontFamily: "ui-monospace, monospace" }}>
           JSON · Merkle-rooted · VeriGate chain references · re-derivable
+          {pkg.id === "cmmc-l2" && (
+            <span style={{ marginLeft: 8, opacity: 0.65 }}>· HTML report available</span>
+          )}
         </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           {err && (
             <span style={{ fontSize: 11, color: rose, display: "flex", alignItems: "center", gap: 4 }}>
               <AlertTriangle size={11} /> {err}
@@ -320,6 +354,34 @@ function PackageCard({ pkg, token }: { pkg: typeof PACKAGES[number]; token: stri
             <span style={{ fontSize: 11, color: emerald, display: "flex", alignItems: "center", gap: 4 }}>
               <CheckCircle2 size={11} /> Downloaded
             </span>
+          )}
+          {doneHtml && (
+            <span style={{ fontSize: 11, color: emerald, display: "flex", alignItems: "center", gap: 4 }}>
+              <CheckCircle2 size={11} /> Report saved
+            </span>
+          )}
+          {pkg.id === "cmmc-l2" && (
+            <button
+              onClick={handleDownloadHtml}
+              disabled={loadingHtml}
+              style={{
+                display: "flex", alignItems: "center", gap: 7,
+                padding: "8px 18px", borderRadius: 8,
+                background: loadingHtml ? `${pkg.color}10` : "transparent",
+                border: `1px solid ${pkg.color}40`,
+                color: pkg.color, fontWeight: 600, fontSize: 12,
+                fontFamily: "ui-monospace, monospace",
+                cursor: loadingHtml ? "wait" : "pointer",
+                transition: "background 0.15s",
+                opacity: 0.85,
+              }}
+            >
+              {loadingHtml ? (
+                <><Lock size={12} style={{ animation: "spin 1s linear infinite" }} /> Building…</>
+              ) : (
+                <><Download size={12} /> Report (HTML)</>
+              )}
+            </button>
           )}
           <button
             onClick={handleDownload}

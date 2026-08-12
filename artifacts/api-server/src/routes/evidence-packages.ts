@@ -327,6 +327,265 @@ router.get("/", (_req, res) => {
   res.json({ packages: DOMAINS });
 });
 
+// ── HTML report builder for CMMC L2 ─────────────────────────────────────────
+function buildCmmcL2HtmlReport(generatedAt: string, packageId: string, chainRoot: string): string {
+  const d = buildCmmcL2();
+  const policyGaps = [
+    { control: "AC §3.1.1",       title: "Account Management Lifecycle Policy" },
+    { control: "AC §3.1.4–3.1.5", title: "Privilege Matrix / Separation of Duties Policy" },
+    { control: "AC §3.1.3 / MP §3.8.4", title: "CUI Scope Definition and Data Flow Map" },
+    { control: "IR §3.6.1",       title: "Incident Response Plan" },
+    { control: "AT §3.2.1–3.2.3", title: "Security Awareness Training Program with Completion Records" },
+    { control: "CA §3.12.4",      title: "System Security Plan (SSP) — finalize from current draft" },
+    { control: "CA §3.12.2",      title: "Plan of Action & Milestones — convert gap list to formal POA&M" },
+    { control: "RA §3.11.1",      title: "Risk Assessment per NIST SP 800-30" },
+    { control: "PS §3.9.1",       title: "Personnel Screening Program" },
+    { control: "SC §3.13.10",     title: "Key Management Plan" },
+    { control: "PE §3.10.6",      title: "Alternate Work Site Policy" },
+  ];
+
+  const domainRows = d.domainSummary.map(dom => {
+    const pct = parseInt(dom.score);
+    const color = pct >= 95 ? "#10b981" : pct >= 75 ? "#f59e0b" : "#ef4444";
+    const status = pct === 100 ? "FULL" : pct >= 75 ? "PARTIAL" : "GAP";
+    const statusColor = pct === 100 ? "#10b981" : pct >= 75 ? "#f59e0b" : "#ef4444";
+    return `<tr>
+      <td style="padding:10px 14px;border-bottom:1px solid #1e293b;font-family:ui-monospace,monospace;font-size:12px;color:#94a3b8">${dom.domain.split(" — ")[0]}</td>
+      <td style="padding:10px 14px;border-bottom:1px solid #1e293b;font-size:13px;color:#e2e8f0">${dom.domain.split(" — ")[1] ?? dom.domain}</td>
+      <td style="padding:10px 14px;border-bottom:1px solid #1e293b;text-align:center;font-family:ui-monospace,monospace;font-size:12px;color:#e2e8f0">${dom.practices}</td>
+      <td style="padding:10px 14px;border-bottom:1px solid #1e293b;text-align:center;font-family:ui-monospace,monospace;font-size:12px;color:#10b981">${dom.met}</td>
+      <td style="padding:10px 14px;border-bottom:1px solid #1e293b;text-align:center;font-family:ui-monospace,monospace;font-size:12px;color:#f59e0b">${dom.partial}</td>
+      <td style="padding:10px 14px;border-bottom:1px solid #1e293b;text-align:center">
+        <span style="font-weight:700;font-size:13px;color:${color}">${dom.score}</span>
+      </td>
+      <td style="padding:10px 14px;border-bottom:1px solid #1e293b;text-align:center">
+        <span style="font-size:10px;font-weight:700;letter-spacing:0.05em;padding:2px 8px;border-radius:4px;background:${statusColor}20;color:${statusColor};border:1px solid ${statusColor}50">${status}</span>
+      </td>
+    </tr>`;
+  }).join("");
+
+  const chainRows = d.gpChains.map(c => `
+    <div style="display:flex;gap:16px;align-items:flex-start;padding:16px 20px;background:#0f172a;border:1px solid #1e293b;border-radius:8px;margin-bottom:10px">
+      <div style="flex-shrink:0;font-family:ui-monospace,monospace;font-size:11px;font-weight:700;color:#2563eb;background:#1e3a8a20;border:1px solid #2563eb40;padding:3px 10px;border-radius:4px;white-space:nowrap">${c.family}</div>
+      <div style="flex:1">
+        <div style="font-size:12px;color:#94a3b8;font-family:ui-monospace,monospace;margin-bottom:4px">${c.patents} · ${c.practicesCovered} practices covered</div>
+        <div style="font-size:13px;color:#e2e8f0;line-height:1.6">${c.note}</div>
+      </div>
+    </div>`).join("");
+
+  const gapRows = policyGaps.map((g, i) => `
+    <div style="display:flex;gap:14px;align-items:flex-start;padding:13px 18px;background:#0f172a;border:1px solid #374151;border-left:3px solid #f59e0b;border-radius:0 6px 6px 0;margin-bottom:8px">
+      <span style="font-family:ui-monospace,monospace;font-size:11px;font-weight:700;color:#f59e0b;flex-shrink:0;min-width:140px">${g.control}</span>
+      <span style="font-size:13px;color:#e2e8f0">${g.title}</span>
+    </div>`).join("");
+
+  const receiptMap: Record<string, string[]> = {
+    "AC — Access Control":           ["L1AC-CR","ARCPI-CR","CVSGC-CR"],
+    "AU — Audit & Accountability":   ["EVEP-CR","EVVR-CR","EVID-CR","EVRT-CR"],
+    "AT — Awareness & Training":     ["L1SI-CR","ATOA-CR"],
+    "CA — Security Assessment":      ["CASC-CR","CAFN-CR","CAPT-CR","CAPR-CR","ATOM-CR","ATOC-CR"],
+    "CM — Configuration Management": ["NCPM-CR","L1SI-CR","ARCPI-CR"],
+    "IA — Identification & Auth":    ["L1IA-CR","CVSSC-CR"],
+    "IR — Incident Response":        ["CAIR-CR","NCIR-CR"],
+    "MA — Maintenance":              [],
+    "MP — Media Protection":         ["L1MP-CR","EVID-CR"],
+    "PE — Physical Environment":     ["PEPA-CR","PEPM-CR"],
+    "PL — Planning":                 ["PLSP-CR","PLSA-CR","PLBS-CR"],
+    "PS — Personnel Security":       ["L1SP-CR"],
+    "RA — Risk Assessment":          ["RASC-CR","RARS-CR"],
+    "SC — System & Comms Prot":      ["L1SC-CR","SMVG-CR","SMCC-CR","NCLA-CR"],
+    "SI — System & Info Integrity":  ["L1SI-CR","DSKV-CR","DSML-CR"],
+    "SR — Supply Chain Risk":        ["DSSC-CR","DSCR-CR"],
+  };
+
+  const artifactRows = d.domainSummary.map(dom => {
+    const abbr = dom.domain.split(" — ")[0].trim();
+    const name = dom.domain.split(" — ")[1]?.trim() ?? dom.domain;
+    const receipts = receiptMap[`${abbr} — ${name}`] ?? receiptMap[dom.domain] ?? [];
+    const pct = parseInt(dom.score);
+    const statusColor = pct === 100 ? "#10b981" : pct >= 75 ? "#f59e0b" : "#ef4444";
+    const chips = receipts.length > 0
+      ? receipts.map(r => `<span style="font-family:ui-monospace,monospace;font-size:10px;font-weight:600;padding:2px 8px;border-radius:3px;background:#1e3a8a;color:#93c5fd;border:1px solid #2563eb40;margin:2px">${r}</span>`).join(" ")
+      : `<span style="font-size:11px;color:#64748b;font-style:italic">Physical / procedural controls — documentation-based evidence</span>`;
+    return `<tr>
+      <td style="padding:10px 14px;border-bottom:1px solid #1e293b;font-family:ui-monospace,monospace;font-size:11px;font-weight:700;color:${statusColor}">${abbr}</td>
+      <td style="padding:10px 14px;border-bottom:1px solid #1e293b;font-size:13px;color:#e2e8f0">${name}</td>
+      <td style="padding:10px 14px;border-bottom:1px solid #1e293b">${chips}</td>
+      <td style="padding:10px 14px;border-bottom:1px solid #1e293b;font-size:12px;color:#64748b;font-style:italic">${
+        pct < 100 && dom.partial > 0 ? `${dom.partial} practice${dom.partial > 1 ? "s" : ""} partial — see POAM` :
+        pct === 100 ? "All practices met" : "See policy gap list"
+      }</td>
+    </tr>`;
+  }).join("");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardian Posse — CMMC Level 2 Evidence Package</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #020817; color: #e2e8f0; font-size: 14px; line-height: 1.7; }
+  @media print {
+    body { background: #fff; color: #1e293b; }
+    .no-print { display: none !important; }
+    .page-break { page-break-before: always; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:80px 60px;border-bottom:3px solid #2563eb;background:linear-gradient(135deg,#020817 0%,#0a1628 100%)">
+  <div style="max-width:820px">
+    <div style="display:inline-block;padding:4px 12px;border-radius:4px;background:#2563eb20;border:1px solid #2563eb50;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#60a5fa;margin-bottom:24px;font-family:ui-monospace,monospace">
+      SELF-GENERATED ASSESSMENT ARTIFACT · CMMC 2.0 LEVEL 2 · NIST SP 800-171r2
+    </div>
+    <h1 style="font-size:48px;font-weight:800;line-height:1.1;color:#f8fafc;margin-bottom:16px">
+      Guardian Posse<br><span style="color:#2563eb">CMMC Level 2</span><br>Evidence Package
+    </h1>
+    <p style="font-size:18px;color:#94a3b8;margin-bottom:48px;max-width:600px">
+      110-practice pre-assessment evidence archive. Merkle-rooted. Chain-referenced. Ready for C3PAO pre-assessment engagement.
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(4,auto);gap:40px;margin-bottom:48px">
+      <div><div style="font-size:40px;font-weight:800;color:#10b981;line-height:1">${d.score.selfAssessed}/${d.score.total}</div><div style="font-size:11px;color:#64748b;font-family:ui-monospace,monospace;margin-top:4px">PRACTICES MET</div></div>
+      <div><div style="font-size:40px;font-weight:800;color:#2563eb;line-height:1">${d.score.percent}%</div><div style="font-size:11px;color:#64748b;font-family:ui-monospace,monospace;margin-top:4px">OVERALL SCORE</div></div>
+      <div><div style="font-size:40px;font-weight:800;color:#f59e0b;line-height:1">${d.score.sprs}</div><div style="font-size:11px;color:#64748b;font-family:ui-monospace,monospace;margin-top:4px">SPRS CONTRIBUTION</div></div>
+      <div><div style="font-size:40px;font-weight:800;color:#a78bfa;line-height:1">18</div><div style="font-size:11px;color:#64748b;font-family:ui-monospace,monospace;margin-top:4px">DOMAINS COVERED</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;font-size:12px;font-family:ui-monospace,monospace;color:#64748b">
+      <div><span style="color:#475569">PACKAGE ID:  </span>${packageId}</div>
+      <div><span style="color:#475569">GENERATED:   </span>${generatedAt}</div>
+      <div><span style="color:#475569">CHAIN ROOT:  </span>${chainRoot.slice(0,32)}…</div>
+      <div><span style="color:#475569">REFERENCE:   </span>${d.reference}</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 1: SCORE SUMMARY -->
+<div style="padding:60px 60px 0;max-width:960px;margin:0 auto">
+  <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#2563eb;font-family:ui-monospace,monospace;margin-bottom:12px">SECTION 1</div>
+  <h2 style="font-size:30px;font-weight:700;color:#f8fafc;margin-bottom:8px;border-bottom:2px solid #1e3a8a;padding-bottom:12px">Score Summary & Assessment Methodology</h2>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px">
+    <div style="background:#0f172a;border:1px solid #1e293b;border-top:3px solid #10b981;border-radius:10px;padding:24px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#10b981;text-transform:uppercase;margin-bottom:12px;font-family:ui-monospace,monospace">Scoring Methodology</div>
+      <p style="font-size:13px;color:#cbd5e1;line-height:1.7">${d.score.methodology}</p>
+    </div>
+    <div style="background:#0f172a;border:1px solid #1e293b;border-top:3px solid #f59e0b;border-radius:10px;padding:24px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#f59e0b;text-transform:uppercase;margin-bottom:12px;font-family:ui-monospace,monospace">Partial Practices Note</div>
+      <p style="font-size:13px;color:#cbd5e1;line-height:1.7">${d.score.note}</p>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;background:#0f172a;border:1px solid #1e293b;border-left:4px solid #2563eb;border-radius:0 8px 8px 0;padding:18px 22px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#2563eb;text-transform:uppercase;margin-bottom:8px;font-family:ui-monospace,monospace">Assessment Path</div>
+    <p style="font-size:13px;color:#cbd5e1">${d.assessmentPath}</p>
+  </div>
+</div>
+
+<!-- SECTION 2: DOMAIN TABLE -->
+<div style="padding:48px 60px 0;max-width:960px;margin:0 auto" class="page-break">
+  <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#2563eb;font-family:ui-monospace,monospace;margin-bottom:12px">SECTION 2</div>
+  <h2 style="font-size:30px;font-weight:700;color:#f8fafc;margin-bottom:8px;border-bottom:2px solid #1e3a8a;padding-bottom:12px">Domain-by-Domain Practice Coverage</h2>
+  <p style="font-size:13px;color:#64748b;margin-top:16px;margin-bottom:24px">All 18 NIST SP 800-171 domains. MET = fully implemented with cryptographic receipt evidence. PARTIAL = implemented with documented gap or inherited control. Score methodology: NIST SP 800-171A DoD Assessment.</p>
+
+  <div style="overflow-x:auto;border-radius:10px;border:1px solid #1e293b">
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:#0f172a">
+          <th style="padding:12px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b;font-family:ui-monospace,monospace">Domain</th>
+          <th style="padding:12px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b">Full Name</th>
+          <th style="padding:12px 14px;text-align:center;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b">Total</th>
+          <th style="padding:12px 14px;text-align:center;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#10b981">Met</th>
+          <th style="padding:12px 14px;text-align:center;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#f59e0b">Partial</th>
+          <th style="padding:12px 14px;text-align:center;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b">Score</th>
+          <th style="padding:12px 14px;text-align:center;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b">Status</th>
+        </tr>
+      </thead>
+      <tbody>${domainRows}</tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SECTION 3: ARTIFACT / RECEIPT MAPPING -->
+<div style="padding:48px 60px 0;max-width:960px;margin:0 auto" class="page-break">
+  <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#2563eb;font-family:ui-monospace,monospace;margin-bottom:12px">SECTION 3</div>
+  <h2 style="font-size:30px;font-weight:700;color:#f8fafc;margin-bottom:8px;border-bottom:2px solid #1e3a8a;padding-bottom:12px">Evidence Artifacts — Cryptographic Receipt Map</h2>
+  <p style="font-size:13px;color:#64748b;margin-top:16px;margin-bottom:24px">Each domain is mapped to the specific cryptographic receipts that constitute its evidence. Receipts are HMAC-SHA256 authenticated and independently re-derivable. An assessor can call <code style="font-family:ui-monospace,monospace;color:#60a5fa">GET /api/admin/audit/:id/verify</code> to re-derive any receipt on demand.</p>
+
+  <div style="overflow-x:auto;border-radius:10px;border:1px solid #1e293b">
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:#0f172a">
+          <th style="padding:12px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b;font-family:ui-monospace,monospace;width:60px">Domain</th>
+          <th style="padding:12px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b;width:180px">Control Area</th>
+          <th style="padding:12px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#2563eb">Evidence Receipts (Re-derivable)</th>
+          <th style="padding:12px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b">Assessment Note</th>
+        </tr>
+      </thead>
+      <tbody>${artifactRows}</tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:20px;padding:14px 18px;background:#0f172a;border:1px solid #1e293b;border-left:3px solid #60a5fa;border-radius:0 8px 8px 0;font-size:12px;color:#64748b;font-family:ui-monospace,monospace">
+    RECEIPT VERIFICATION ENDPOINTS — GET /api/admin/audit/:id/verify (per-record HMAC re-derivation) · GET /api/admin/audit/chain/:stream/verify (full chain walk) · GET /api/enclave/posture (enclave security posture) · GET /api/cmmc/posture (live control status)
+  </div>
+</div>
+
+<!-- SECTION 4: GP CHAIN FAMILIES -->
+<div style="padding:48px 60px 0;max-width:960px;margin:0 auto" class="page-break">
+  <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#2563eb;font-family:ui-monospace,monospace;margin-bottom:12px">SECTION 4</div>
+  <h2 style="font-size:30px;font-weight:700;color:#f8fafc;margin-bottom:8px;border-bottom:2px solid #1e3a8a;padding-bottom:12px">Guardian Posse Patent Family Chain Evidence</h2>
+  <p style="font-size:13px;color:#64748b;margin-top:16px;margin-bottom:24px">GP's CMMC L2 posture is backed by 7 patent families, all filed 2026-07-07, spanning 90+ inventions that directly satisfy NIST SP 800-171 practices. Each family produces a specific cryptographic receipt chain that can be independently verified.</p>
+  ${chainRows}
+</div>
+
+<!-- SECTION 5: POLICY GAPS (POA&M BASIS) -->
+<div style="padding:48px 60px 0;max-width:960px;margin:0 auto">
+  <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#f59e0b;font-family:ui-monospace,monospace;margin-bottom:12px">SECTION 5</div>
+  <h2 style="font-size:30px;font-weight:700;color:#f8fafc;margin-bottom:8px;border-bottom:2px solid #92400e;padding-bottom:12px">Open Policy Gaps — POA&amp;M Basis</h2>
+  <p style="font-size:13px;color:#64748b;margin-top:16px;margin-bottom:24px">These items represent documentation and procedural gaps that require policy completion rather than technical implementation. Each should be converted to a formal POA&amp;M entry with a target completion date. Technical controls are already implemented — the gap is in the written policy record.</p>
+  ${gapRows}
+  <div style="margin-top:20px;padding:16px 20px;background:#451a030d;border:1px solid #92400e40;border-radius:8px;font-size:12px;color:#d97706;line-height:1.7">
+    <strong>POA&amp;M action:</strong> Each item above has a known, implementable remediation path. The CMMC Coach at <code style="font-family:ui-monospace,monospace">/spiderclaw-cmmc-coach</code> provides gap-specific remediation guidance. The OTComply dashboard exports a submission-ready 12-column DoD POAM .xlsx from live compliance data.
+  </div>
+</div>
+
+<!-- SECTION 6: AUDIT INFRASTRUCTURE -->
+<div style="padding:48px 60px 0;max-width:960px;margin:0 auto" class="page-break">
+  <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#2563eb;font-family:ui-monospace,monospace;margin-bottom:12px">SECTION 6</div>
+  <h2 style="font-size:30px;font-weight:700;color:#f8fafc;margin-bottom:8px;border-bottom:2px solid #1e3a8a;padding-bottom:12px">Audit Infrastructure — Technical Verification</h2>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px">
+    ${[
+      { label: "Audit Record Format", val: "{ id, userEmail, path, method, statusCode, latencyMs, hmac, prevHmac }", color: "#10b981" },
+      { label: "Integrity Mechanism", val: "HMAC-SHA256 keyed chain — tamper-evident; changing any field invalidates the hash", color: "#2563eb" },
+      { label: "Chain Verification", val: "GET /api/admin/audit/chain/:stream/verify — full chain integrity walk, re-derives all HMACs", color: "#a78bfa" },
+      { label: "Per-Record Verify", val: "GET /api/admin/audit/:id/verify — re-derives HMAC for a specific record on demand", color: "#f59e0b" },
+      { label: "Enclave Posture", val: "GET /api/enclave/posture — enclave security posture report with FIPS and hash-chain status", color: "#10b981" },
+      { label: "Live Control Status", val: "GET /api/cmmc/posture — live per-domain control implementation status", color: "#2563eb" },
+    ].map(item => `
+      <div style="background:#0f172a;border:1px solid #1e293b;border-left:3px solid ${item.color};border-radius:0 8px 8px 0;padding:16px 18px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:${item.color};text-transform:uppercase;margin-bottom:6px;font-family:ui-monospace,monospace">${item.label}</div>
+        <div style="font-size:12px;color:#cbd5e1;font-family:ui-monospace,monospace;line-height:1.6">${item.val}</div>
+      </div>`).join("")}
+  </div>
+</div>
+
+<!-- DISCLAIMER -->
+<div style="padding:48px 60px 80px;max-width:960px;margin:0 auto">
+  <div style="padding:20px 24px;background:#0f172a;border:1px solid #374151;border-radius:10px;font-size:12px;color:#64748b;line-height:1.8">
+    <div style="font-weight:700;color:#94a3b8;margin-bottom:8px;font-size:11px;text-transform:uppercase;letter-spacing:1px">DISCLAIMER</div>
+    This evidence package is a self-generated assessment artifact produced by the Guardian Posse platform (${generatedAt}). It supports pre-assessment preparation, prospect engagement, and continuous posture monitoring. It is <strong>not</strong> a certification or third-party audit opinion. Formal CMMC Level 2 certification requires assessment by an accredited C3PAO (Certified Third-Party Assessment Organization). Package ID: ${packageId} · Chain Root: ${chainRoot} · Federal engagement: Brown Federal Services (BFS) — brownfederalservices.com · Contact: kojie@guardianposse.com
+  </div>
+</div>
+
+</body>
+</html>`;
+}
+
 // ── GET /api/evidence-packages/:domain — download (preview=1 public) ──────────
 router.get("/:domain", async (req, res) => {
   const { domain } = req.params as { domain: string };
@@ -395,6 +654,15 @@ router.get("/:domain", async (req, res) => {
         "It is not a certification or third-party audit opinion. " +
         "Formal certifications (CMMC C3PAO, FedRAMP P-ATO, NRC review) require the respective authorized bodies.",
     };
+
+    // ── HTML report format (cmmc-l2 only) ──────────────────────────────────
+    if (req.query["format"] === "html" && domain === "cmmc-l2") {
+      const html = buildCmmcL2HtmlReport(generatedAt, packageId, chainRoot);
+      const filename = `gp-cmmc-l2-evidence-report-${new Date().toISOString().slice(0, 10)}.html`;
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.send(html);
+    }
 
     if (!preview) {
       const filename = `gp-evidence-${domain}-${new Date().toISOString().slice(0, 10)}.json`;

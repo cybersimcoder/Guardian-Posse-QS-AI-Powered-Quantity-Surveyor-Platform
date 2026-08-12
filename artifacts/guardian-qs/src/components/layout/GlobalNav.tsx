@@ -226,6 +226,7 @@ const CYBERSEC_MENU: DropdownMenuDef = {
   key: "cybersec",
   label: "Cybersecurity",
   icon: ShieldCheck,
+  twoCol: true,
   groups: [
     {
       label: "Evidence & Compliance",
@@ -240,8 +241,20 @@ const CYBERSEC_MENU: DropdownMenuDef = {
         { name: "SIEM Receipt Bridge",    path: "/siem-bridge",                   icon: Zap },
         { name: "ARC Certification",      path: "/arc-certification",             icon: FileCheck2 },
         { name: "Cross-Platform SDK",     path: "/sdk-console",                   icon: Package },
-        { name: "SpiderClaw Compliance",    path: "/zeroclaw-compliance",           icon: ShieldCheck },
+        { name: "SpiderClaw Compliance",  path: "/zeroclaw-compliance",           icon: ShieldCheck },
         { name: "SpiderClaw Platforms",   path: "/zeroclaw-platforms",            icon: Layers },
+      ],
+    },
+    {
+      label: "PQC Secure Comms",
+      items: [
+        { name: "PQC Inventory Scanner",    path: "/calc/pqc-inventory",            icon: Lock },
+        { name: "PQC Migration Roadmap",    path: "/calc/pqc-migration-roadmap",    icon: ArrowRightLeft },
+        { name: "PQC Bandwidth Estimator",  path: "/calc/pqc-bandwidth",            icon: Activity },
+        { name: "PQC Suite Recommender",    path: "/calc/pqc-suite-recommender",    icon: Sparkles },
+        { name: "KAT Verifier (PQC)",       path: "/calc/kat-verifier",             icon: ShieldCheck },
+        { name: "HNDL Adversary Cost",      path: "/calc/hndl-adversary-cost",      icon: Shield },
+        { name: "Crypto Agility Scorecard", path: "/calc/crypto-agility-scorecard", icon: FileCheck2 },
       ],
     },
   ],
