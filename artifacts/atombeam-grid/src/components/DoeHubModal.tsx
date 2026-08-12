@@ -302,6 +302,45 @@ export default function DoeHubModal({ open, onClose }: Props) {
                 </div>
               </div>
 
+              {/* Pi Field Agent Connection Commands */}
+              <div>
+                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+                  Connect a Pi Field Agent
+                </div>
+                <div className="rounded-xl border border-border/40 bg-card/20 divide-y divide-border/20">
+                  {/* Linux / macOS Pi */}
+                  <div className="px-4 py-3">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">Linux / Pi OS</span>
+                    </div>
+                    <code className="block text-[10px] font-mono text-cyan-300/80 bg-black/30 rounded-lg px-3 py-2 leading-relaxed break-all">
+                      bash &lt;(curl -fsSL http://&lt;HUB_IP&gt;:8080/api-server/api/pi-telemetry/install-script) --hub-url http://&lt;HUB_IP&gt;:8080
+                    </code>
+                    <p className="mt-1 text-[10px] text-muted-foreground/50">
+                      Replace <code className="font-mono text-cyan-400/60">&lt;HUB_IP&gt;</code> with the LAN IP from hub-info.env — or from <code className="font-mono text-cyan-400/60">configure-network-demo.sh</code>.
+                    </p>
+                  </div>
+                  {/* Windows Pi (rare, but supported) */}
+                  <div className="px-4 py-3">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">Windows Field Node</span>
+                    </div>
+                    <code className="block text-[10px] font-mono text-emerald-300/80 bg-black/30 rounded-lg px-3 py-2 leading-relaxed break-all">
+                      irm http://&lt;HUB_IP&gt;:8080/api-server/api/pi-telemetry/install-script/win | iex
+                    </code>
+                  </div>
+                  {/* MINT Pi in topology */}
+                  <div className="px-4 py-3 bg-emerald-500/5">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-[10px] font-mono text-emerald-400/70 uppercase tracking-widest">MINT Pi in path</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground/55 leading-relaxed">
+                      When a MINT™ Pi is installed, run <code className="font-mono text-emerald-300/70">configure-network-demo.sh</code> — it auto-detects the topology and prints the correct <code className="font-mono text-emerald-300/70">HUB_URL</code>. Pi field agents use the MINT Pi's fleet IP; their connection command is identical in format.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               {/* Footer note */}
               <div className="flex items-start gap-2 bg-violet-500/5 border border-violet-500/20 rounded-xl px-4 py-3">
                 <CheckCircle2 className="w-4 h-4 text-violet-400 shrink-0 mt-0.5" />

@@ -645,6 +645,44 @@ router.get("/hub/service-info", (_req: Request, res: Response) => {
   }
 });
 
+// ── GET /api/hub/connection-info — Pi field agent connect commands ────────────
+// Returns the HUB_URL, NODE_ROLE, platform, and ready-to-paste connect commands
+// for field Pis and MINT Pi.  Reads only environment variables — no DB access.
+router.get("/hub/connection-info", (_req: Request, res: Response) => {
+  const nodeRole  = process.env.NODE_ROLE ?? "hub";
+  const port      = process.env.PORT ?? "8080";
+  const hubIp     = process.env.HUB_IP ?? "127.0.0.1";
+  const mintPiIp  = process.env.MINT_PI_IP ?? "";
+  const platform  = process.platform;
+
+  // Effective HUB_URL that field Pis should use:
+  // If a MINT Pi is in the topology, field Pis connect to the MINT Pi proxy.
+  // Otherwise they connect directly to the Hub.
+  const effectiveHubUrl = mintPiIp
+    ? `http://${mintPiIp}:${port}`
+    : `http://${hubIp}:${port}`;
+
+  const linuxConnectCmd   = `bash <(curl -fsSL ${effectiveHubUrl}/api-server/api/pi-telemetry/install-script) --hub-url ${effectiveHubUrl}`;
+  const windowsConnectCmd = `irm ${effectiveHubUrl}/api-server/api/pi-telemetry/install-script/win | iex`;
+
+  res.json({
+    nodeRole,
+    hubIp,
+    hubPort:       port,
+    hubUrl:        `http://${hubIp}:${port}`,
+    effectiveHubUrl,
+    mintPiPresent: !!mintPiIp,
+    mintPiIp:      mintPiIp || null,
+    platform:      platform === "darwin" ? "macOS" : platform === "win32" ? "windows" : "linux",
+    connectCommands: {
+      linux:   linuxConnectCmd,
+      windows: windowsConnectCmd,
+    },
+    piHubMode:   process.env.PI_HUB_MODE === "1",
+    nucleusHub:  process.env.NUCLEUS_HUB === "1",
+  });
+});
+
 // ── GET /api/pi-mesh/topology — full mesh state for UI ───────────────────────
 router.get("/pi-mesh/topology", async (_req: Request, res: Response) => {
   try {
