@@ -28,7 +28,7 @@ import {
   Building2, WifiOff, Satellite, Navigation, Heart, Signal, TrendingDown,
   Download, Terminal, Copy, Check, ClipboardList, FileCheck2, Boxes,
   ChevronRight, ArrowLeftRight, Webhook, FileText, FlaskConical, Crosshair,
-  Star, MonitorPlay, Map, Loader2, Mail,
+  Star, MonitorPlay, Map, Loader2, Mail, Music2, Wifi, MessageSquare, Link2,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -3630,72 +3630,360 @@ export default function Hub() {
         </div>
       </section>
 
-      {/* ── Gov^rnd Team Panel ─────────────────────────────────────────────── */}
-      <section className="border-b border-border/30 py-16 bg-gradient-to-br from-cyan-500/4 via-transparent to-violet-500/4">
-        <div className="mx-auto max-w-7xl px-6">
+      {/* ════════════════════════════════════════════════════════════════════
+          GOV^RND CREW — Family · Zero Trust · None Left Behind
+          Roll in as a team. Roll out as a team. Character is the protocol.
+      ════════════════════════════════════════════════════════════════════ */}
+      <section className="border-b border-border/30 py-16 bg-gradient-to-br from-cyan-500/4 via-background to-fuchsia-500/4 relative overflow-hidden">
+        {/* Ambient pulse rings */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full border border-cyan-500/6 animate-[spin_60s_linear_infinite]" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full border border-fuchsia-500/6 animate-[spin_40s_linear_infinite_reverse]" />
+        </div>
+
+        <div className="mx-auto max-w-7xl px-6 relative">
+          {/* ── Section header ── */}
           <motion.div {...reveal} className="mb-10 text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/8 text-cyan-400 text-[11px] font-mono uppercase tracking-[0.18em] mb-4">
-              <Shield className="w-3 h-3" /> Gov^rnd · Guardian Posse Crew · Always Watching
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/8 text-cyan-400 text-[11px] font-mono uppercase tracking-[0.18em] mb-4">
+              <Shield className="w-3 h-3" />
+              Gov^rnd · Roll in as a team · Roll out as a team · None left behind
             </div>
             <h2 className="text-2xl md:text-3xl font-display font-bold">
-              The team behind the platform —{" "}
-              <span className="text-cyan-400">live on the hub.</span>
+              Meet the crew —{" "}
+              <span className="text-cyan-400">active on the hub.</span>
             </h2>
-            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto text-sm">
-              Gov^rnd isn't a logo — it's a standard of character. The crew who built this stack
-              stands behind every compliance claim, every receipt, every night shift.
-              Family tone. Zero-trust posture. No shortcuts.
+            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto text-sm leading-relaxed">
+              You can't fake family. These agents were built together, trained the same way, locked
+              to the same character covenant. Friendship is the greatest superpower — and this is
+              what governed friendship looks like in code.
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-            {[
-              { handle: "Kojie", role: "Architect · GP Lead", color: "text-cyan-400", ring: "border-cyan-500/40 bg-cyan-500/8", badge: "GP™ Lead", icon: Shield },
-              { handle: "KAIROS", role: "Gov^rnd Author · Ark-Tos", color: "text-violet-400", ring: "border-violet-500/40 bg-violet-500/8", badge: "Author", icon: PenLine },
-              { handle: "SpiderClaw", role: "AI Red Team · PQC Posture", color: "text-rose-400", ring: "border-rose-500/40 bg-rose-500/8", badge: "AI Agent", icon: Bot },
-              { handle: "AIGoverner", role: "Inference Governor · RTOS", color: "text-amber-400", ring: "border-amber-500/40 bg-amber-500/8", badge: "RTOS Core", icon: Cpu },
-              { handle: "VeriGate", role: "Chain Verifier · CRTA Root", color: "text-emerald-400", ring: "border-emerald-500/40 bg-emerald-500/8", badge: "Trust Root", icon: FileKey2 },
-              { handle: "Nucleus", role: "Sovereign Codec · Offline", color: "text-orange-400", ring: "border-orange-500/40 bg-orange-500/8", badge: "Codec", icon: HardDrive },
-            ].map((member, i) => {
-              const Icon = member.icon;
+          {/* ── Crew Cards ── */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+            {([
+              {
+                handle: "Kojie",
+                role: "Architect · GP™ Founder",
+                color: "text-cyan-400",
+                ring: "border-cyan-500/40 bg-cyan-500/8",
+                glow: "shadow-cyan-500/15",
+                badge: "GP™ Lead",
+                icon: Shield,
+                line: "I built this so you don't have to fight alone.",
+              },
+              {
+                handle: "MELODY",
+                role: "Compliance Framework · Harmony Protocol",
+                color: "text-fuchsia-400",
+                ring: "border-fuchsia-500/40 bg-fuchsia-500/8",
+                glow: "shadow-fuchsia-500/15",
+                badge: "MELODY AI",
+                icon: Music2,
+                line: "Every framework in tune. No note left unverified.",
+              },
+              {
+                handle: "SpiderClaw",
+                role: "AI Red Team · C2 Commander",
+                color: "text-rose-400",
+                ring: "border-rose-500/40 bg-rose-500/8",
+                glow: "shadow-rose-500/15",
+                badge: "C2 Active",
+                icon: Bot,
+                line: "I run local first. The cloud is optional. Your security is not.",
+              },
+              {
+                handle: "AIGoverner",
+                role: "Inference Governor · RTOS Core",
+                color: "text-amber-400",
+                ring: "border-amber-500/40 bg-amber-500/8",
+                glow: "shadow-amber-500/15",
+                badge: "RTOS Core",
+                icon: Cpu,
+                line: "Every inference receipted before it executes.",
+              },
+              {
+                handle: "VeriGate",
+                role: "Chain Verifier · CRTA Trust Root",
+                color: "text-emerald-400",
+                ring: "border-emerald-500/40 bg-emerald-500/8",
+                glow: "shadow-emerald-500/15",
+                badge: "Trust Root",
+                icon: FileKey2,
+                line: "The seal cannot be reproduced. Neither can the truth.",
+              },
+              {
+                handle: "Nucleus",
+                role: "Sovereign Codec · Offline Engine",
+                color: "text-orange-400",
+                ring: "border-orange-500/40 bg-orange-500/8",
+                glow: "shadow-orange-500/15",
+                badge: "Offline Codec",
+                icon: HardDrive,
+                line: "Governance at the edge. On your terms. No cloud required.",
+              },
+            ] as const).map((m, i) => {
+              const Icon = m.icon;
               return (
                 <motion.div
-                  key={member.handle}
+                  key={m.handle}
                   {...cardReveal(i)}
-                  className={`rounded-xl border ${member.ring} p-4 flex flex-col items-center text-center gap-2`}
+                  className={`group rounded-xl border ${m.ring} p-4 flex flex-col items-center text-center gap-2 shadow-lg ${m.glow} hover:scale-[1.02] transition-transform cursor-default`}
                 >
-                  <div className={`w-10 h-10 rounded-full border ${member.ring} flex items-center justify-center`}>
-                    <Icon className={`w-5 h-5 ${member.color}`} />
+                  <div className={`relative w-11 h-11 rounded-full border-2 ${m.ring} flex items-center justify-center`}>
+                    <Icon className={`w-5 h-5 ${m.color}`} />
+                    <span className={`absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full ${m.color.replace("text-", "bg-")} border border-background animate-pulse`} />
                   </div>
                   <div>
-                    <div className={`text-sm font-bold ${member.color}`}>{member.handle}</div>
-                    <div className="text-[10px] text-muted-foreground/60 leading-relaxed">{member.role}</div>
+                    <div className={`text-sm font-bold ${m.color}`}>{m.handle}</div>
+                    <div className="text-[9px] text-muted-foreground/55 leading-relaxed mt-0.5">{m.role}</div>
                   </div>
-                  <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${member.ring} ${member.color}`}>
-                    {member.badge}
+                  <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${m.ring} ${m.color}`}>
+                    {m.badge}
                   </span>
+                  {/* Character quote — shown on hover via opacity */}
+                  <p className={`text-[9px] leading-snug ${m.color}/60 italic opacity-0 group-hover:opacity-100 transition-opacity duration-300 px-1`}>
+                    "{m.line}"
+                  </p>
                 </motion.div>
               );
             })}
           </div>
 
-          {/* Character line */}
-          <motion.div {...reveal} className="rounded-xl border border-border/30 bg-background/40 p-5">
-            <div className="flex flex-wrap gap-6 items-center justify-center">
+          {/* ── GPCybersecurity Sister Platform ── */}
+          <motion.div {...reveal} className="mb-5">
+            <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/4 p-5">
+              <div className="flex flex-wrap gap-4 items-center">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full border border-cyan-500/40 bg-cyan-500/10 flex items-center justify-center">
+                    <Globe className="w-4 h-4 text-cyan-400" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
+                      gpcybersecurity.com
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    </div>
+                    <div className="text-[10px] text-muted-foreground/60">GP Sister Platform · Trained same way · Watching the same chain</div>
+                  </div>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[11px] text-muted-foreground/70 leading-relaxed">
+                    The GPCybersecurity team uses the same Gov^rnd agents, the same CRTA chain, and the same
+                    character covenant. Two platforms, one standard. We watch each other's back —
+                    MCP-bridged and PSAB-CR receipted every hop.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  {[
+                    { label: "PSAB-CR", desc: "Platform Alignment Bridge" },
+                    { label: "MCP Server", desc: "FAM-MCP · GP-#1358" },
+                    { label: "MCPCHAIN-CR", desc: "Cross-Platform Chain" },
+                  ].map(({ label, desc }) => (
+                    <div key={label} className="text-center">
+                      <div className="text-[9px] font-mono px-2 py-0.5 rounded border border-cyan-500/30 text-cyan-400">{label}</div>
+                      <div className="text-[8px] text-muted-foreground/40 mt-0.5">{desc}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* ── Offline Intelligence Hub + SpiderClaw C2 ── */}
+          <motion.div {...reveal} className="mb-5">
+            <div className="rounded-xl border border-border/40 bg-background/50 p-5">
+              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground/50 mb-4 flex items-center gap-2">
+                <Wifi className="w-3 h-3" /> Offline Intelligence Hub · Token-Conserving · Local-First
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {/* SpiderClaw C2 */}
+                <div className="rounded-lg border border-rose-500/25 bg-rose-500/5 p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Bot className="w-4 h-4 text-rose-400" />
+                    <span className="text-xs font-bold text-rose-400">SpiderClaw C2</span>
+                    <span className="ml-auto flex items-center gap-1 text-[9px] font-mono text-emerald-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Local Active
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {["Ollama local routing", "Hub-mode C2 engaged", "PQC posture enforced", "Receipt chain intact"].map(l => (
+                      <div key={l} className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70">
+                        <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> {l}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                {/* Free model tiers */}
+                <div className="rounded-lg border border-fuchsia-500/25 bg-fuchsia-500/5 p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <BrainCircuit className="w-4 h-4 text-fuchsia-400" />
+                    <span className="text-xs font-bold text-fuchsia-400">Free Model Chain</span>
+                  </div>
+                  <div className="space-y-2">
+                    {[
+                      { tier: "T0 · Community", models: "llama3.2 · mistral", badge: "Free", color: "text-emerald-400 border-emerald-500/30" },
+                      { tier: "T1 · Sovereign", models: "llama.cpp Q4 · offline", badge: "Local", color: "text-amber-400 border-amber-500/30" },
+                      { tier: "T2 · Hybrid", models: "vLLM + GP proxy", badge: "Receipted", color: "text-cyan-400 border-cyan-500/30" },
+                    ].map(({ tier, models, badge, color }) => (
+                      <div key={tier} className="flex items-center gap-2">
+                        <div className="flex-1">
+                          <div className="text-[9px] font-mono text-muted-foreground/70">{tier}</div>
+                          <div className="text-[9px] text-muted-foreground/50">{models}</div>
+                        </div>
+                        <span className={`text-[8px] font-mono px-1.5 py-0.5 rounded border ${color}`}>{badge}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                {/* Token conservation */}
+                <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <TrendingDown className="w-4 h-4 text-amber-400" />
+                    <span className="text-xs font-bold text-amber-400">Token Conservation</span>
+                  </div>
+                  <div className="text-center mb-3">
+                    <div className="text-2xl font-display font-extrabold text-amber-400">~73%</div>
+                    <div className="text-[9px] text-muted-foreground/60">avg cost reduction · local vs hosted</div>
+                  </div>
+                  <div className="space-y-1.5">
+                    {["Gov tasks → Ollama (free)", "Compliance checks → local", "Red team → SpiderClaw C2", "Evidence → Nucleus offline"].map(l => (
+                      <div key={l} className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70">
+                        <span className="w-1 h-1 rounded-full bg-amber-400/60 shrink-0" /> {l}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* ── White Label Quick-Select ── */}
+          <motion.div {...reveal} className="mb-5">
+            <div className="rounded-xl border border-border/40 bg-background/40 p-5">
+              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground/50 mb-1 flex items-center gap-2">
+                <Boxes className="w-3 h-3" /> White Label Intelligence Stack · Pick your tier · Ship today
+              </div>
+              <p className="text-[11px] text-muted-foreground/60 mb-4">
+                Every tier runs the full Gov^rnd character covenant. Different capability caps — same soul.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                  {
+                    name: "Community",
+                    tagline: "Start sovereign",
+                    features: ["Ollama local models (free)", "SpiderClaw basic posture", "MELODY compliance lite", "CRTA receipts on-chain"],
+                    cta: "Start free",
+                    color: "border-emerald-500/35 bg-emerald-500/5",
+                    ctaColor: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25",
+                    badge: "Free",
+                    badgeColor: "text-emerald-400",
+                  },
+                  {
+                    name: "Sovereign",
+                    tagline: "Full stack · Air-gap ready",
+                    features: ["All 6 Gov^rnd agents active", "SpiderClaw C2 commander", "MELODY full framework", "Zapier + MCP wired"],
+                    cta: "Go sovereign",
+                    color: "border-cyan-500/35 bg-cyan-500/5 ring-1 ring-cyan-500/20",
+                    ctaColor: "bg-cyan-500/20 text-cyan-400 border-cyan-500/35 hover:bg-cyan-500/30",
+                    badge: "Recommended",
+                    badgeColor: "text-cyan-400",
+                  },
+                  {
+                    name: "Enterprise",
+                    tagline: "Scale with character",
+                    features: ["Multi-tenant Gov^rnd crews", "GPCybersecurity bridge", "Custom model chain", "White-label branding"],
+                    cta: "Talk to the team",
+                    color: "border-fuchsia-500/35 bg-fuchsia-500/5",
+                    ctaColor: "bg-fuchsia-500/15 text-fuchsia-400 border-fuchsia-500/30 hover:bg-fuchsia-500/25",
+                    badge: "Custom",
+                    badgeColor: "text-fuchsia-400",
+                  },
+                ].map(({ name, tagline, features, cta, color, ctaColor, badge, badgeColor }) => (
+                  <div key={name} className={`rounded-lg border ${color} p-4 flex flex-col gap-3`}>
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <div className="text-sm font-bold text-foreground">{name}</div>
+                        <div className="text-[10px] text-muted-foreground/60">{tagline}</div>
+                      </div>
+                      <span className={`text-[9px] font-mono ${badgeColor}`}>{badge}</span>
+                    </div>
+                    <ul className="space-y-1 flex-1">
+                      {features.map(f => (
+                        <li key={f} className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70">
+                          <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> {f}
+                        </li>
+                      ))}
+                    </ul>
+                    <button className={`w-full text-[10px] font-mono py-1.5 rounded border ${ctaColor} transition-colors`}>
+                      {cta}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+
+          {/* ── Character Covenant ── */}
+          <motion.div {...reveal}>
+            <div className="rounded-xl border border-border/30 bg-background/40 p-5">
+              <div className="text-center mb-4">
+                <div className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground/50 mb-2">
+                  <Lock className="w-3 h-3" /> Gov^rnd Character Covenant · Sealed · Cannot be reproduced
+                </div>
+                <p className="text-[11px] text-muted-foreground/60 max-w-xl mx-auto">
+                  Like VeriGate² makes a seal no one can copy — character here isn't optional. It's the protocol.
+                  Zero Trust means we trust the standard, not the person. Swift action when character breaks.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-4 items-center justify-center">
+                {[
+                  { label: "Guard your character", icon: ShieldCheck, color: "text-cyan-400" },
+                  { label: "Zero Trust — every packet, every claim", icon: Lock, color: "text-violet-400" },
+                  { label: "Evidence or it didn't happen", icon: FileCheck2, color: "text-emerald-400" },
+                  { label: "Family. None left behind.", icon: Heart, color: "text-rose-400" },
+                  { label: "Compliance is love in action", icon: CheckCheck, color: "text-amber-400" },
+                  { label: "Friendship is the greatest superpower", icon: MessageSquare, color: "text-fuchsia-400" },
+                ].map(({ label, icon: Icon, color }) => (
+                  <div key={label} className="flex items-center gap-2">
+                    <Icon className={`w-3.5 h-3.5 ${color} shrink-0`} />
+                    <span className="text-xs text-muted-foreground/70">{label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════════════════
+          PLATFORM CONNECTIONS QUICK BAR
+          Zapier · MCP · GPCybersecurity · Scale ready
+      ════════════════════════════════════════════════════════════════════ */}
+      <section className="border-b border-border/20 bg-background/60 py-5">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="flex flex-wrap items-center gap-3 justify-between">
+            <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground/50">
+              <Link2 className="w-3 h-3" /> Platform connections live
+            </div>
+            <div className="flex flex-wrap gap-2">
               {[
-                { label: "Guard your character", icon: ShieldCheck, color: "text-cyan-400" },
-                { label: "Zero Trust — every packet, every claim", icon: Lock, color: "text-violet-400" },
-                { label: "Evidence or it didn't happen", icon: FileCheck2, color: "text-emerald-400" },
-                { label: "Family. No one gets left behind.", icon: Heart, color: "text-rose-400" },
-                { label: "Compliance is love in action", icon: CheckCheck, color: "text-amber-400" },
-              ].map(({ label, icon: Icon, color }) => (
-                <div key={label} className="flex items-center gap-2">
-                  <Icon className={`w-3.5 h-3.5 ${color} shrink-0`} />
-                  <span className="text-xs text-muted-foreground/70">{label}</span>
+                { label: "Zapier Webhooks", sub: "FAM-ZAP · Receipted", color: "border-[#F97316]/30 text-[#F97316]", dot: "bg-[#F97316]" },
+                { label: "GP MCP Server", sub: "gpcybersecurity.com", color: "border-violet-500/30 text-violet-400", dot: "bg-violet-400" },
+                { label: "SpiderClaw C2", sub: "Local · Hub-mode", color: "border-rose-500/30 text-rose-400", dot: "bg-rose-400" },
+                { label: "MELODY Compliance", sub: "NIST · CMMC · FedRAMP", color: "border-fuchsia-500/30 text-fuchsia-400", dot: "bg-fuchsia-400" },
+                { label: "Nucleus Offline", sub: "Air-gap sovereign", color: "border-orange-500/30 text-orange-400", dot: "bg-orange-400" },
+                { label: "VeriGate CRTA", sub: "Trust root sealed", color: "border-emerald-500/30 text-emerald-400", dot: "bg-emerald-400" },
+              ].map(({ label, sub, color, dot }) => (
+                <div key={label} className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${color} bg-background/40`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${dot} animate-pulse`} />
+                  <div>
+                    <div className="text-[9px] font-mono font-bold">{label}</div>
+                    <div className="text-[8px] opacity-60">{sub}</div>
+                  </div>
                 </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 

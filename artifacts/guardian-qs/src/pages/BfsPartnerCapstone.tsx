@@ -129,7 +129,7 @@ export default function BfsPartnerCapstone() {
                   To: BFS Executive Leadership Team
                 </div>
                 <div className="text-[10px] text-white/40 font-mono mt-0.5">
-                  From: Guardian Posse, LLC — Kojie Collins, Founder &amp; CEO · cc: Chris Grauel, CTO (KAIROS)
+                  From: Guardian Posse, LLC — Kojie Collins, Founder &amp; CEO · GP Tech Lead
                 </div>
               </div>
               <div className="text-[9px] font-mono text-white/25">2026-08-01</div>
