@@ -687,6 +687,12 @@ export default function SpiderclawAgentHub() {
         <div className="flex items-center gap-3 flex-wrap">
           <h1 className="text-2xl font-bold">Governed Offline Agent</h1>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-emerald-700/50 text-emerald-400 bg-emerald-400/5 tracking-wider">AI GOVERNANCE THROUGH ALIGNMENT</span>
+          <a
+            href="/spiderclaw-hak5"
+            className="ml-auto text-[10px] font-mono px-2.5 py-1 rounded border border-cyan-500/30 bg-cyan-500/8 text-cyan-400 hover:bg-cyan-500/15 transition-colors flex items-center gap-1"
+          >
+            🎯 Hak5 Red Team Hub
+          </a>
         </div>
         <p className="text-sm text-muted-foreground mt-1">
           FAM-GOA · FAM-CTF · Pre-equip, align, command, brief, and audit your local AI agent. Character certified before air-gap. Everything stays on-device and on-chain.

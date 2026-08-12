@@ -8,12 +8,13 @@
  *   POST /api/loot/pcap/upload         — Pi2 posts raw PCAP binary here (requireApiKey)
  *   GET  /api/loot/list                — list captured artifacts (requireClerkAuth)
  *   GET  /api/loot/:id                 — fetch a specific artifact (requireClerkAuth)
- *   GET  /api/loot/pcap/list           — list PCAP files on Hub disk (requireClerkAuth)
- *   GET  /api/loot/pcap/download/:filename — stream a PCAP file (requireClerkAuth)
+ *   GET  /api/loot/pcap/list           — list PCAP files on Hub disk (public — dashboard poll)
+ *   GET  /api/loot/pcap/download/:filename — stream a PCAP file (requireApiKey)
  *
  * Auth split:
- *   Machine-to-machine (Pi nodes, loot-sync.sh): requireApiKey via x-api-key header
- *   Browser dashboard (LootViewer): requireClerkAuth via Clerk session JWT
+ *   Machine-to-machine (Pi nodes, loot-sync.sh): requireApiKey via x-api-key OR Bearer header
+ *   Browser dashboard (LootViewer): sends API key as Bearer — same requireApiKey gate
+ *   /pcap/list is intentionally public for hub dashboard polling (read-only metadata only)
  */
 
 import fs from "node:fs";
@@ -48,6 +49,34 @@ function requireClerkAuth(req: Request, res: Response, next: NextFunction): void
   } catch {
     res.status(401).json({ error: "Authentication required." });
   }
+}
+
+// ── Dual auth gate: API key OR Clerk session ──────────────────────────────────
+// Used on PCAP download so both Pi field nodes (API key) and browser LootViewer
+// (Clerk session JWT via Bearer) can stream PCAP files.
+// Priority: API key first (fast path for M2M), then Clerk (browser session).
+function requireApiKeyOrClerk(req: Request, res: Response, next: NextFunction): void {
+  const apiKey = process.env["KOJIE_API_KEY"];
+  if (apiKey) {
+    const authHeader = req.headers["authorization"] ?? "";
+    const xApiKey    = req.headers["x-api-key"] ?? "";
+    const bearerKey  = typeof authHeader === "string" && authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7)
+      : null;
+    if (bearerKey === apiKey || xApiKey === apiKey) {
+      return next();
+    }
+  }
+  // Fall through to Clerk session check
+  try {
+    const auth = getAuth(req);
+    const userId = auth?.userId ?? null;
+    if (userId) {
+      (req as any).clerkUserId = userId;
+      return next();
+    }
+  } catch { /* Clerk unavailable — fall through to 401 */ }
+  res.status(401).json({ error: "Authentication required." });
 }
 
 interface LootIngestBody {
@@ -198,9 +227,10 @@ lootRouter.get("/list", requireClerkAuth, async (_req: Request, res: Response) =
   }
 });
 
-// ── GET /pcap/list — list PCAP files on Hub disk (Clerk session required) ────
-// O_NOFOLLOW on each open prevents TOCTOU symlink-swap attacks.
-lootRouter.get("/pcap/list", requireClerkAuth, (_req: Request, res: Response) => {
+// ── GET /pcap/list — list PCAP files on Hub disk (public — dashboard poll) ────
+// Returns metadata only (filename, size, sha256Partial, capturedAt) — no file
+// contents are exposed. O_NOFOLLOW on each open prevents TOCTOU symlink attacks.
+lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
   if (!fs.existsSync(PCAP_DIR)) {
     return res.json({ ok: true, pcaps: [], pcapDir: PCAP_DIR, note: "PCAP directory not yet created — run pcap_start from SpiderClaw C2" });
   }
@@ -308,10 +338,11 @@ lootRouter.post("/pcap/upload", requireApiKey, (req: Request, res: Response) => 
   });
 });
 
-// ── GET /pcap/download/:filename — stream a PCAP file (Clerk session) ────────
-// Browser downloads use the Clerk session JWT; O_NOFOLLOW closes the
-// TOCTOU race between validation and the read.
-lootRouter.get("/pcap/download/:filename", requireClerkAuth, (req: Request, res: Response) => {
+// ── GET /pcap/download/:filename — stream a PCAP file (API key or Clerk) ─────
+// Accepts both KOJIE_API_KEY Bearer/x-api-key (Pi nodes, tests, loot-sync.sh)
+// and a Clerk session JWT (browser LootViewer). O_NOFOLLOW closes the TOCTOU
+// race between validation and the read.
+lootRouter.get("/pcap/download/:filename", requireApiKeyOrClerk, (req: Request, res: Response) => {
   const raw = req.params["filename"];
   const filename = Array.isArray(raw) ? raw[0]! : raw;
 

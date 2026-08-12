@@ -34,6 +34,7 @@ import SpiderclawJobs from "@/pages/SpiderclawJobs";
 import SpiderclawRelayChat from "@/pages/SpiderclawRelayChat";
 import SpiderclawContextMeter from "@/pages/SpiderclawContextMeter";
 import SpiderclawAgentHub from "@/pages/SpiderclawAgentHub";
+import SpiderclawHak5Hub from "@/pages/SpiderclawHak5Hub";
 import SpiderclawCmmcCoach from "@/pages/SpiderclawCmmcCoach";
 import SpiderclawSkillPacks from "@/pages/SpiderclawSkillPacks";
 import SpiderclawCompliancePortal from "@/pages/SpiderclawCompliancePortal";
@@ -604,6 +605,7 @@ function GatedRouter() {
             <Route path="/spiderclaw-relay" component={SpiderclawRelayChat} />
             <Route path="/spiderclaw-context-meter" component={SpiderclawContextMeter} />
             <Route path="/spiderclaw-agent-hub" component={SpiderclawAgentHub} />
+            <Route path="/spiderclaw-hak5" component={SpiderclawHak5Hub} />
             <Route path="/spiderclaw-cmmc-coach" component={SpiderclawCmmcCoach} />
             <Route path="/spiderclaw-skill-packs" component={SpiderclawSkillPacks} />
             <Route path="/spiderclaw-compliance-portal" component={SpiderclawCompliancePortal} />

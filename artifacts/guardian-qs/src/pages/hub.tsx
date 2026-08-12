@@ -3630,6 +3630,75 @@ export default function Hub() {
         </div>
       </section>
 
+      {/* ── Gov^rnd Team Panel ─────────────────────────────────────────────── */}
+      <section className="border-b border-border/30 py-16 bg-gradient-to-br from-cyan-500/4 via-transparent to-violet-500/4">
+        <div className="mx-auto max-w-7xl px-6">
+          <motion.div {...reveal} className="mb-10 text-center">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/8 text-cyan-400 text-[11px] font-mono uppercase tracking-[0.18em] mb-4">
+              <Shield className="w-3 h-3" /> Gov^rnd · Guardian Posse Crew · Always Watching
+            </div>
+            <h2 className="text-2xl md:text-3xl font-display font-bold">
+              The team behind the platform —{" "}
+              <span className="text-cyan-400">live on the hub.</span>
+            </h2>
+            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto text-sm">
+              Gov^rnd isn't a logo — it's a standard of character. The crew who built this stack
+              stands behind every compliance claim, every receipt, every night shift.
+              Family tone. Zero-trust posture. No shortcuts.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+            {[
+              { handle: "Kojie", role: "Architect · GP Lead", color: "text-cyan-400", ring: "border-cyan-500/40 bg-cyan-500/8", badge: "GP™ Lead", icon: Shield },
+              { handle: "KAIROS", role: "Gov^rnd Author · Ark-Tos", color: "text-violet-400", ring: "border-violet-500/40 bg-violet-500/8", badge: "Author", icon: PenLine },
+              { handle: "SpiderClaw", role: "AI Red Team · PQC Posture", color: "text-rose-400", ring: "border-rose-500/40 bg-rose-500/8", badge: "AI Agent", icon: Bot },
+              { handle: "AIGoverner", role: "Inference Governor · RTOS", color: "text-amber-400", ring: "border-amber-500/40 bg-amber-500/8", badge: "RTOS Core", icon: Cpu },
+              { handle: "VeriGate", role: "Chain Verifier · CRTA Root", color: "text-emerald-400", ring: "border-emerald-500/40 bg-emerald-500/8", badge: "Trust Root", icon: FileKey2 },
+              { handle: "Nucleus", role: "Sovereign Codec · Offline", color: "text-orange-400", ring: "border-orange-500/40 bg-orange-500/8", badge: "Codec", icon: HardDrive },
+            ].map((member, i) => {
+              const Icon = member.icon;
+              return (
+                <motion.div
+                  key={member.handle}
+                  {...cardReveal(i)}
+                  className={`rounded-xl border ${member.ring} p-4 flex flex-col items-center text-center gap-2`}
+                >
+                  <div className={`w-10 h-10 rounded-full border ${member.ring} flex items-center justify-center`}>
+                    <Icon className={`w-5 h-5 ${member.color}`} />
+                  </div>
+                  <div>
+                    <div className={`text-sm font-bold ${member.color}`}>{member.handle}</div>
+                    <div className="text-[10px] text-muted-foreground/60 leading-relaxed">{member.role}</div>
+                  </div>
+                  <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${member.ring} ${member.color}`}>
+                    {member.badge}
+                  </span>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Character line */}
+          <motion.div {...reveal} className="rounded-xl border border-border/30 bg-background/40 p-5">
+            <div className="flex flex-wrap gap-6 items-center justify-center">
+              {[
+                { label: "Guard your character", icon: ShieldCheck, color: "text-cyan-400" },
+                { label: "Zero Trust — every packet, every claim", icon: Lock, color: "text-violet-400" },
+                { label: "Evidence or it didn't happen", icon: FileCheck2, color: "text-emerald-400" },
+                { label: "Family. No one gets left behind.", icon: Heart, color: "text-rose-400" },
+                { label: "Compliance is love in action", icon: CheckCheck, color: "text-amber-400" },
+              ].map(({ label, icon: Icon, color }) => (
+                <div key={label} className="flex items-center gap-2">
+                  <Icon className={`w-3.5 h-3.5 ${color} shrink-0`} />
+                  <span className="text-xs text-muted-foreground/70">{label}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* ── AI Governance posture ── */}
       <section id="posture" className="mx-auto max-w-7xl px-6 py-20">
         <motion.div {...reveal} className="mb-12">

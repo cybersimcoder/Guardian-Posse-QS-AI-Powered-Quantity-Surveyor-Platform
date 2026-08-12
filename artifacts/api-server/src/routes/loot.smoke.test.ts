@@ -1,16 +1,18 @@
 // ── Smoke guard: /api/loot routes ────────────────────────────────────────────
 //
 // Auth contract for this router:
-//   POST /ingest        — requireApiKey  (Pi2 loot-sync.sh, machine-to-machine)
-//   POST /pcap/upload   — requireApiKey  (Pi2 loot-sync.sh, machine-to-machine)
-//   GET  /list          — requireClerkAuth (browser dashboard)
-//   GET  /pcap/list     — requireClerkAuth (browser dashboard)
-//   GET  /pcap/download — requireApiKey  (sync scripts)
-//   GET  /:id           — requireClerkAuth (browser dashboard)
+//   POST /ingest        — requireApiKey      (Pi2 loot-sync.sh, machine-to-machine)
+//   POST /pcap/upload   — requireApiKey      (Pi2 loot-sync.sh, machine-to-machine)
+//   GET  /list          — requireClerkAuth   (browser dashboard)
+//   GET  /pcap/list     — PUBLIC (no auth)   (dashboard poll — metadata only, no file contents)
+//   GET  /pcap/download — requireApiKeyOrClerk (Pi nodes + browser LootViewer)
+//   GET  /:id           — requireClerkAuth   (browser dashboard)
 //
 // In this test environment Clerk middleware is not installed, so requireClerkAuth
 // catches the getAuth() call and returns 401. requireApiKey returns 401 when
-// the x-api-key header is absent.
+// the x-api-key header is absent. /pcap/list is intentionally public — it only
+// returns filenames, sizes, sha256Partial fingerprints, and timestamps; no file
+// contents are ever exposed.
 
 import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import http from "node:http";
@@ -69,9 +71,12 @@ describe("loot routes — auth gates enforced", () => {
     expect(status).toBe(401);
   });
 
-  it("GET /pcap/list → 401 without Clerk session", async () => {
+  it("GET /pcap/list → 200 (public — dashboard poll, metadata only)", async () => {
     const { status } = await get("/pcap/list");
-    expect(status).toBe(401);
+    // /pcap/list is intentionally public: only exposes filenames, sizes, and
+    // sha256Partial fingerprints — no file contents. See loot.pcap.smoke.test.ts
+    // for the full authorized chain tests.
+    expect(status).toBe(200);
   });
 
   it("GET /pcap/download/test.pcap → 401 without x-api-key", async () => {

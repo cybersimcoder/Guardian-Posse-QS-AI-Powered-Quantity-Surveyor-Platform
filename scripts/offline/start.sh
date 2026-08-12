@@ -440,14 +440,14 @@ fi
 PORT=7340 NEURPAC_MODE=encoder \
   NUCLEUS_API_URL="$_API_BASE" \
   NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
-  pnpm --filter @guardian-posse/neurpac-sdk run dev &
+  pnpm --filter @guardian-posse/neurpac-sdk run dev >> /tmp/nucleus-encoder.log 2>&1 &
 ENCODER_PID=$!
 
 echo "Starting Nucleus Decoder on http://localhost:7341 ..."
 PORT=7341 NEURPAC_MODE=decoder \
   NUCLEUS_API_URL="$_API_BASE" \
   NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
-  pnpm --filter @guardian-posse/neurpac-sdk run dev &
+  pnpm --filter @guardian-posse/neurpac-sdk run dev >> /tmp/nucleus-decoder.log 2>&1 &
 DECODER_PID=$!
 
 # Wait for both field servers (up to 15 s each)

@@ -4,6 +4,14 @@ import { render, cleanup } from "@testing-library/react";
 
 vi.mock("@/lib/api", () => ({ API_BASE: "http://localhost:8080/api/" }));
 
+vi.mock("@clerk/react", () => ({
+  useAuth: () => ({ getToken: async () => null, isSignedIn: false, isLoaded: true }),
+  useUser: () => ({ user: null, isLoaded: true, isSignedIn: false }),
+  SignedIn: ({ children }: { children: React.ReactNode }) => children,
+  SignedOut: ({ children }: { children: React.ReactNode }) => children,
+  ClerkProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 // Silence fetch — LootViewer calls fetch on mount; return empty payload so effects resolve fast
 vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
   ok: true,
