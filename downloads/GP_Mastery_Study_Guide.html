@@ -949,8 +949,6 @@
       <a class="nav-link" href="#module11"><span class="num">11</span> Nucleus — How the Math Works</a>
       <a class="nav-sub" href="#m11-codebook">Codebook Mechanics</a>
       <a class="nav-sub" href="#m11-pipeline">PCM Pipeline (I–XII)</a>
-      <a class="nav-sub" href="#m11-patents">Patent Portfolio</a>
-
       <a class="nav-link" href="#module12"><span class="num">12</span> PCM ROI Calculator</a>
       <a class="nav-sub" href="#m12-how">How the Calculator Works</a>
       <a class="nav-sub" href="#m12-verticals">Vertical ROI Profiles</a>
@@ -963,7 +961,7 @@
 
       <a class="nav-link" href="#module14"><span class="num">14</span> The GP Journey</a>
       <a class="nav-sub" href="#m14-origins">Origins &amp; Vision</a>
-      <a class="nav-sub" href="#m14-patents">Patent Strategy</a>
+      <a class="nav-sub" href="#m14-patents">IP &amp; Provisional Strategy</a>
       <a class="nav-sub" href="#m14-live">What's Live Today</a>
     </div>
   </nav>
@@ -2289,7 +2287,7 @@
       <div id="module11" class="module-header">
         <div class="module-label">Module 11</div>
         <h2>Nucleus Codec — How the Math Works</h2>
-        <div class="module-desc">For speakers who need to go deep on the technology. How the codebook is built, why it works on small IoT payloads when gzip fails, the PCM pipeline, and the patent portfolio that protects it.</div>
+        <div class="module-desc">For speakers who need to go deep on the technology. How the codebook is built, why it works on small IoT payloads when gzip fails, and the PCM pipeline from codec to AI governor to post-quantum encryption.</div>
       </div>
 
       <div id="m11-codebook">
@@ -2301,22 +2299,22 @@
         </div>
 
         <h4 id="codebook-build">Step 1 — Build the Codebook (Pre-Deployment)</h4>
-        <p>During the training phase, Nucleus ingests a representative sample of your actual payload stream. It identifies <strong>sourceblocks</strong> — recurring bit patterns of 64, 128, or 200 bits — and assigns each a compact <strong>codeword</strong> of 3 to 10 bits. The mapping is stored in a codebook file. The codebook is deterministic: given the same training corpus, the same codebook is always produced.</p>
+        <p>During the training phase, Nucleus ingests a representative sample of your actual payload stream. It identifies <strong>sourceblocks</strong> — recurring bit patterns of 64, 128, or 200 bits — and assigns each a compressed <strong>codeword</strong> of 4 to 12 bits. The mapping is stored in a codebook file. The codebook is deterministic: given the same training corpus, the same codebook is always produced.</p>
 
         <div class="layer-grid" style="margin:16px 0">
           <div class="layer-item">
             <div class="layer-num">64-bit sourceblock</div>
-            <div class="layer-name">→ 3–5 bit codeword</div>
+            <div class="layer-name">→ 4–6 bit codeword</div>
             <div class="layer-desc">High-frequency patterns — common sensor readings, repeated headers, fixed-format fields.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">128-bit sourceblock</div>
-            <div class="layer-name">→ 5–8 bit codeword</div>
+            <div class="layer-name">→ 6–9 bit codeword</div>
             <div class="layer-desc">Mid-frequency structures — alarm states, protocol overhead, timestamp formats.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">200-bit sourceblock</div>
-            <div class="layer-name">→ 7–10 bit codeword</div>
+            <div class="layer-name">→ 8–12 bit codeword</div>
             <div class="layer-desc">Larger recurring blocks — full message frames, record structures, aggregated telemetry.</div>
           </div>
         </div>
@@ -2324,8 +2322,8 @@
         <h4>Step 2 — Encode at the Edge (Runtime)</h4>
         <p>At runtime the encoder scans each incoming payload for known sourceblocks and replaces them with their codeword. The result is a compressed payload — typically 82% smaller — that carries no extra headers and requires no cross-packet state. A dropped packet never corrupts subsequent decodes.</p>
 
-        <h4>Step 3 — The Mismatch Handler (Patent-Protected)</h4>
-        <p>What happens if the encoder sees a pattern it has never seen before? Without a fallback, the wire format would have to pass raw bytes — silently leaking the codec's weakness. <strong>US Patent 11,687,241 B2</strong> covers the mismatch-probability fallback: the codec recognizes the unknown pattern, emits a special mismatch codeword that signals "this is raw," and the decoder reconstructs it exactly. The codec never silently drops to uncompressed mode. Every mismatch is declared, counted, and visible in the NCLA-CR codec lock receipt.</p>
+        <h4>Step 3 — The Mismatch Handler</h4>
+        <p>What happens if the encoder sees a pattern it has never seen before? Without a fallback, the wire format would have to pass raw bytes — silently leaking the codec's weakness. Nucleus handles this with a mismatch-probability fallback: the codec recognizes the unknown pattern, emits a special mismatch codeword that signals "this is raw," and the decoder reconstructs it exactly. The codec never silently drops to uncompressed mode. Every mismatch is declared, counted, and visible in the NCLA-CR codec lock receipt.</p>
 
         <div class="callout callout-blue">
           <div class="callout-tag">◆ How to Explain Mismatch to a Technical Audience</div>
@@ -2347,7 +2345,7 @@
 
       <div id="m11-pipeline">
         <h3>The PCM Pipeline — PCM-I through PCM-XII</h3>
-        <p>The Nucleus codec is one component in a broader <strong>PCM (Phase Control Memory / Professional Cognitive Machine) pipeline</strong>. The full pipeline runs 12 algorithmic stages, each a separate patented invention, executing on the same host — from codec to AI governor to post-quantum encryption:</p>
+        <p>The Nucleus codec is one component in a broader <strong>PCM (Phase Control Memory / Professional Cognitive Machine) pipeline</strong>. The full pipeline runs 12 algorithmic stages, executing on the same host — from codec to AI governor to post-quantum encryption:</p>
 
         <div class="layer-grid" style="margin:16px 0">
           <div class="layer-item">
@@ -2390,38 +2388,7 @@
 
       <hr class="divider">
 
-      <div id="m11-patents">
-        <h3>The Patent Portfolio Behind Nucleus</h3>
-        <p>The Nucleus compression stack is protected by a suite of issued USPTO patents. These are not pending applications — they are granted, active intellectual property:</p>
-
-        <div class="domain-grid" style="margin:16px 0; display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #2563eb; border-radius:6px; padding:14px;">
-            <div style="font-family:ui-monospace,monospace; font-size:11px; font-weight:700; color:#2563eb; margin-bottom:6px;">US 11,424,760 B2</div>
-            <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:4px;">Data Compaction &amp; Security (Extended)</div>
-            <div style="font-size:12px; color:#64748b;">Sourceblocks + behavior codebook + asymmetric decode. The foundational architecture patent.</div>
-          </div>
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #2563eb; border-radius:6px; padding:14px;">
-            <div style="font-family:ui-monospace,monospace; font-size:11px; font-weight:700; color:#2563eb; margin-bottom:6px;">US 11,687,241 B2</div>
-            <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:4px;">Mismatch-Probability Fallback</div>
-            <div style="font-size:12px; color:#64748b;">The "never silently raw" patent. The declared escape hatch that makes the codec reliable on unseen payloads.</div>
-          </div>
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #2563eb; border-radius:6px; padding:14px;">
-            <div style="font-family:ui-monospace,monospace; font-size:11px; font-weight:700; color:#2563eb; margin-bottom:6px;">US 11,422,978 B2</div>
-            <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:4px;">Storage / Transfer / Sync with Model Training</div>
-            <div style="font-size:12px; color:#64748b;">Automatic codebook retraining from statistical analysis. The codebook improves itself from live traffic.</div>
-          </div>
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #2563eb; border-radius:6px; padding:14px;">
-            <div style="font-family:ui-monospace,monospace; font-size:11px; font-weight:700; color:#2563eb; margin-bottom:6px;">US 20250291485 A1</div>
-            <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:4px;">Full Binary Tree Codebooks</div>
-            <div style="font-size:12px; color:#64748b;">Sorted-probability codebook generation with minimal compute resources. Key for microcontroller / edge deployment.</div>
-          </div>
-        </div>
-
-        <div class="callout callout-green">
-          <div class="callout-tag">✓ Speaker Talking Point</div>
-          <p>"These are not 'patent pending' claims. These are issued, granted, active US patents — August 2022 and later. The core compression architecture, the mismatch handler, the self-retraining mechanism, and the binary tree codebook are all owned. This is not a white-label or licensed component — it is ours."</p>
-        </div>
-      </div>
+      
 
       <!-- ══════════════════════════════════════
            MODULE 12 — PCM BANDWIDTH ROI CALCULATOR
@@ -2700,7 +2667,7 @@ annual_savings  = monthly_savings × 12</pre>
 
         <div class="callout callout-blue">
           <div class="callout-tag">◆ The Journey in Four Phases</div>
-          <p><strong>Phase 1 — The Codec:</strong> Build the Nucleus compression engine. Get the USPTO patents. Prove the math works on real IoT payloads at the edge. The foundation that makes everything else possible.<br><br>
+          <p><strong>Phase 1 — The Codec:</strong> Build the Nucleus compression engine. Prove the math works on real IoT payloads at the edge where gzip fails. The foundation that makes everything else possible.<br><br>
           <strong>Phase 2 — The Chain:</strong> Design the 14-stage governance chain. VeriGate, Gov^rnd, SpiderClaw, Evidence Vault, OTComply. Build the Pi mesh. Prove the chain is tamper-evident and independently verifiable offline.<br><br>
           <strong>Phase 3 — The Compliance Posture:</strong> Map the chain to CMMC Level 2, NIST CSF, NIST AI RMF, EU AI Act. Auto-generate POAM and OSCAL exports. Build ARCS — the autonomous certification system that runs the 7-phase compliance check on every node. Reach 95.5% CMMC L2 auto-maintained.<br><br>
           <strong>Phase 4 — The Vertical Products:</strong> Verified Legal AI. Kojie Tools (263+ nuclear calculators). Kojie Talent Scout. The VeriGate lossless video anchor. The PCM^RTOS grid and defense calculators. Take the chain into specific industries where defensible provenance is the purchase criterion.</p>
@@ -2710,35 +2677,37 @@ annual_savings  = monthly_savings × 12</pre>
       <hr class="divider">
 
       <div id="m14-patents">
-        <h3>The Patent Strategy — Invention Families</h3>
-        <p>GP's intellectual property is organized into <strong>Invention Families (FAMs)</strong> — numbered groups of related patents covering a specific capability domain. As of this guide, the invention register exceeds <strong>2,000 individual inventions</strong> across more than 100 families.</p>
+        <h3>IP &amp; Provisional Filing Strategy — Invention Families</h3>
+        <p>GP's intellectual property is organized into <strong>Invention Families (FAMs)</strong> — numbered groups of related inventions covering a specific capability domain. As of this guide, the invention register exceeds <strong>2,000 individual inventions</strong> across more than 100 families, with more than 113 provisional patent applications filed.</p>
 
         <div class="domain-grid" style="margin:16px 0; display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-left:3px solid #16a34a; border-radius:6px; padding:14px;">
-            <div style="font-size:12px; font-weight:700; color:#16a34a; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Issued USPTO Patents</div>
-            <ul style="margin:0; padding-left:18px; font-size:12.5px; color:#166534; line-height:1.8;">
-              <li>US 11,424,760 B2 — Data Compaction &amp; Security</li>
-              <li>US 11,687,241 B2 — Mismatch-Probability Fallback</li>
-              <li>US 11,422,978 B2 — Storage/Transfer/Sync + Training</li>
-              <li>US 20250291485 A1 — Full Binary Tree Codebooks</li>
-            </ul>
-          </div>
           <div style="background:#eff6ff; border:1px solid #bfdbfe; border-left:3px solid #2563eb; border-radius:6px; padding:14px;">
             <div style="font-size:12px; font-weight:700; color:#2563eb; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">GP Provisional Applications — Filed</div>
             <ul style="margin:0; padding-left:18px; font-size:12.5px; color:#1e3a8a; line-height:1.8;">
               <li>GP-NP-1 through GP-NP-113+ filed</li>
               <li>All at stage: submitted (as of 2026)</li>
-              <li>Coverage: codec → chain → ZKP → PQ → RMF → STIG → ZTA → LAG → SovereignPi → PCM^RTOS governance bundle and 100+ more</li>
+              <li>Coverage: governance chain → ZKP → PQ → RMF → STIG → ZTA → LAG → SovereignPi → PCM^RTOS governance bundle and 100+ more</li>
+            </ul>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #64748b; border-radius:6px; padding:14px;">
+            <div style="font-size:12px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">FAM Coverage Map</div>
+            <ul style="margin:0; padding-left:18px; font-size:12.5px; color:#334155; line-height:1.8;">
+              <li>FAM-NCA — Nucleus codec attestation</li>
+              <li>FAM-ZKP — Zero-knowledge proof attestation</li>
+              <li>FAM-PQE — Post-quantum project enclave (Stage 12)</li>
+              <li>FAM-RMF — SSP/SAR/POAM bridge</li>
+              <li>FAM-STG — STIG compliance chain</li>
             </ul>
           </div>
         </div>
 
-        <p>Each FAM maps directly to a product capability. FAM-NCA covers the Nucleus codec attestation suite. FAM-ZKP covers zero-knowledge proof attestation. FAM-PQE covers the post-quantum project enclave (Stage 12). FAM-RMF covers the SSP/SAR/POAM bridge. FAM-STG covers the STIG compliance chain. The invention system is the product roadmap — every FAM is a set of capabilities we either ship today or are building next.</p>
+        <p>Each FAM maps directly to a product capability. The invention system is the product roadmap — every FAM is a set of capabilities we either ship today or are building next.</p>
 
         <div class="callout callout-gold">
-          <div class="callout-tag">⚡ How to Talk About the Patent Portfolio</div>
-          <p><strong>Do say:</strong> "We have four issued US patents on the core compression stack, and more than 113 provisional applications filed covering the governance chain, post-quantum encryption, compliance automation, and every major vertical we serve."<br><br>
-          <strong>Do not say:</strong> "Patent pending" for issued patents — they are issued. Do not say "granted" for provisionals — they are filed, not yet examined. The correct language for provisionals: "submitted" or "provisional application filed."</p>
+          <div class="callout-tag">⚡ How to Talk About GP's IP</div>
+          <p><strong>Do say:</strong> "We have more than 113 provisional applications filed covering the AI governance chain, post-quantum encryption, compliance automation, and every major vertical we serve."<br><br>
+          <strong>Do not say:</strong> "Issued patents" or "granted patents" for GP's provisionals — they are filed provisional applications, not yet examined. The correct language: "submitted" or "provisional application filed."<br><br>
+          <strong>Note on Nucleus and NeurPac:</strong> Nucleus is GP's own compression implementation. NeurPac is AtomBeam's separate codec technology. Any issued patents on codec compression belong to AtomBeam, not GP. Do not conflate the two.</p>
         </div>
       </div>
 

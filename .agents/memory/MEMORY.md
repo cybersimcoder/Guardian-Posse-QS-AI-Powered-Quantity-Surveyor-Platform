@@ -99,7 +99,8 @@
 - [RTOS SDK validator + portability gate + compliance vertical](rtos-sdk-validator.md) — scan=signal; Gemini proxy gemini-2.5-flash; new AI routes join aiLimiter; harness proves BOUNDARY + correctness on build host only.
 - [Local-model AI + offline edition](local-ai-timeout-messaging.md) — public mode-exposure endpoint; AI_PROVIDER_DEFAULT=local; ~25 routes still hardcode hosted OpenAI URL.
 - [KAIROS authorship + brand boundary + AtomBeam rebrand](kairos-attribution.md) — KAIROS=Chris Grauel/Ark-Tos; gpcyber=Kojie Collins; GP™ lead brand; Energration removed front-facing; abcodec identifiers kept.
-- [AtomBeam vs GP ownership + brand guard rules](atombeam-gp-ownership-split.md) — guardianposse-grid IS GP's own product (dir name "atombeam-grid" is legacy); NeurPac=AtomBeam codec (3rd-party); 4-check brand guard script.
+- [AtomBeam vs GP ownership + brand guard rules](atombeam-gp-ownership-split.md) — guardianposse-grid IS GP's own product (dir name "atombeam-grid" is legacy); NeurPac=AtomBeam codec (3rd-party, IP never delivered); 4-check brand guard script.
+- [Nucleus vs NeurPac IP boundary](nucleus-neurpac-boundary.md) — Nucleus is GP's own compression engine; NeurPac is AtomBeam's (never delivered); AtomBeam holds the codec patents, NOT GP; Nucleus uses "compression" not "compaction"; codewords are 4–12 bit not 3–10 bit.
 - [Clerk live MFA admin gate](clerk-mfa-admin-gate.md) — user.twoFactorEnabled per-request; only legal-verify requireClerkAdmin is MFA-wired.
 - [SVG framer-motion r animation bug](svg-framer-motion-r-animation.md) — animating r on motion.circle → "Expected length, undefined"; use scale on g wrapper.
 - [PostHog + Clerk cross-artifact analytics](posthog-clerk-analytics.md) — posthog-js in all 5 artifacts; VITE_POSTHOG_KEY absent = graceful no-op.

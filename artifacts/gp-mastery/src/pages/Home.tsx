@@ -102,8 +102,8 @@ const MODULES = [
     icon: Cpu,
     color: "#0891b2",
     bg: "#cffafe",
-    summary: "Codebook pre-training on your payload, sourceblocks → codewords (64–200 bit → 3–10 bit), the mismatch-probability fallback (US 11,687,241 B2), and the PCM-I through PCM-XII pipeline.",
-    anchors: ["Codebook Mechanics", "PCM Pipeline (I–XII)", "Patent Portfolio", "NCLA-CR Receipt", "Mismatch Handler"],
+    summary: "Codebook pre-training on your payload, sourceblocks → compressed codewords (64–200 bit → 4–12 bit), the mismatch handler fallback, and the PCM-I through PCM-XII pipeline.",
+    anchors: ["Codebook Mechanics", "PCM Pipeline (I–XII)", "NCLA-CR Receipt", "Mismatch Handler"],
   },
   {
     num: "12",
