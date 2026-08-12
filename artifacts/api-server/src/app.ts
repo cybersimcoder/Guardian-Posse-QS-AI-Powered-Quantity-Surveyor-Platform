@@ -459,6 +459,8 @@ const PLATFORM_PUBLIC_RE = /^\/(api|api-server\/api)\/platform\/(setup-status|se
 const PLATFORM_AUTH_RE = /^\/(api|api-server\/api)\/platform\/(me|users|invite|invites|change-password)(\/|$)?(\?.*)?$/;
 // POST /loot/ingest uses KOJIE_API_KEY bearer — Pi2 loot-sync.sh carries no Clerk session.
 const LOOT_INGEST_RE = /^\/(api|api-server\/api)\/loot\/ingest(\/|$)?(\?.*)?$/;
+// Audit log export — uses X-Admin-Key or platform JWT, never Clerk.
+const AUDIT_EXPORT_RE = /^\/(api|api-server\/api)\/audit\/export(\/|$)?(\?.*)?$/;
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "POST" && FIELD_WRITE_PATHS.has(req.path)) {
@@ -538,6 +540,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "POST" && LOOT_INGEST_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
+  // Audit log export — gated by X-Admin-Key or platform JWT inside the handler.
+  if (req.method === "GET" && AUDIT_EXPORT_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
   // Fall through to Clerk for everything else (including unauthenticated field calls)
   return (clerkMiddleware((req) => ({
     publishableKey: publishableKeyFromHost(
@@ -600,6 +606,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   }
   // Loot ingest — KOJIE_API_KEY bearer; skip Clerk decoration pass.
   if (req.method === "POST" && LOOT_INGEST_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  // Audit log export — X-Admin-Key or platform JWT; skip both Clerk passes.
+  if (req.method === "GET" && AUDIT_EXPORT_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   return (clerkMiddleware((req) => ({

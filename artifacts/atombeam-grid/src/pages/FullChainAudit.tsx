@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { PageMeta } from '@/components/PageMeta';
 import { ChainPageHero } from "@/components/ChainPageHero";
+import { AuditLogExportModal } from "@/components/AuditLogExportModal";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -194,6 +195,7 @@ export default function FullChainAudit() {
   const [chainRoot, setChainRoot] = useState("");
   const [fault, setFault] = useState(false);
   const [faultCountdown, setFaultCountdown] = useState(0);
+  const [exportOpen, setExportOpen] = useState(false);
   const keyRef = useRef<CryptoKey | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const faultTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -265,6 +267,19 @@ export default function FullChainAudit() {
               {chainRoot ? `${chainRoot}…` : "computing…"}
             </div>
           </div>
+          {/* Export audit logs button */}
+          <button
+            onClick={() => setExportOpen(true)}
+            style={{
+              background: "rgba(99,102,241,0.1)",
+              border: "1px solid rgba(99,102,241,0.35)",
+              color: "#a5b4fc",
+              borderRadius: 6, padding: "8px 18px", cursor: "pointer",
+              fontSize: 12, letterSpacing: 1, fontFamily: "monospace", transition: "all 0.2s",
+            }}
+          >
+            ↓ EXPORT AUDIT LOGS
+          </button>
           <button
             onClick={injectFault}
             disabled={fault}
@@ -489,6 +504,8 @@ export default function FullChainAudit() {
       <style>{`
         @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
       `}</style>
+
+      <AuditLogExportModal open={exportOpen} onClose={() => setExportOpen(false)} />
     </div>
   );
 }

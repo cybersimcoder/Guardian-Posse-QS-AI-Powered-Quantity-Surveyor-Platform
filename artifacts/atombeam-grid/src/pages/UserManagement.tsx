@@ -14,6 +14,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import { API_BASE } from "@/lib/api";
+import { AuditLogExportModal } from "@/components/AuditLogExportModal";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type Role = "viewer" | "operator" | "admin" | "superAdmin";
@@ -87,6 +88,7 @@ export default function UserManagement() {
 
   // Change-password modal state
   const [showPwd, setShowPwd] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [curPwd, setCurPwd] = useState("");
   const [newPwd, setNewPwd] = useState("");
   const [confirmPwd, setConfirmPwd] = useState("");
@@ -246,6 +248,12 @@ export default function UserManagement() {
               {ROLE_LABELS[me?.role ?? "viewer"]}
             </span>
           </div>
+          <button
+            onClick={() => setExportOpen(true)}
+            className="text-xs border border-indigo-500/40 px-2.5 py-1.5 rounded hover:border-indigo-500/70 hover:bg-indigo-500/10 text-indigo-400 transition-colors"
+          >
+            ↓ Export Logs
+          </button>
           <button
             onClick={() => setShowPwd(true)}
             className="text-xs border border-border px-2.5 py-1.5 rounded hover:border-primary/50 hover:bg-primary/5 text-muted-foreground transition-colors"
@@ -450,6 +458,8 @@ export default function UserManagement() {
           </div>
         </section>
       </main>
+
+      <AuditLogExportModal open={exportOpen} onClose={() => setExportOpen(false)} />
 
       {/* Change Password Modal */}
       {showPwd && (

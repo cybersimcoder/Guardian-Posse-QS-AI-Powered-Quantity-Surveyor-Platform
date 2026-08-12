@@ -35,7 +35,7 @@ import settingsRouter from "./settings";
 import relayRouter from "./relay";
 import visionQuestionRouter from "./vision-question";
 import dataNormalizeRouter from "./data-normalize";
-import auditRouter from "./audit";
+import auditRouter, { auditExportRouter } from "./audit";
 import calcEventsRouter from "./calc-events";
 import calcSessionsRouter from "./calc-sessions";
 import dbIntelligenceRouter from "./db-intelligence";
@@ -811,6 +811,10 @@ router.use(fpeRouter);
 // contact-gate (contactToken or x-admin-key); no Clerk session required.
 import { installerPiRouter } from "./installer-pi.js";
 router.use("/installer-pi", installerPiRouter);
+
+// ── Audit log export — MUST be before protectedRouter (no Clerk session required).
+// Gated by X-Admin-Key or platform JWT inside the handler.
+router.use(auditExportRouter);
 
 // ── Protected routes must be mounted BEFORE ClaraNotes — ClaraNotes has a
 // broad router.use() auth guard that intercepts all requests if mounted first,
