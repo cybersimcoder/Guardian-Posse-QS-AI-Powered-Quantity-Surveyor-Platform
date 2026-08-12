@@ -10,6 +10,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   X, Cpu, Zap, ShieldCheck, Activity, ArrowRight,
   CheckCircle2, AlertTriangle, Timer, Layers, Radio,
+  Monitor, Apple, Server, Network,
 } from "lucide-react";
 
 interface Props { open: boolean; onClose: () => void; }
@@ -210,6 +211,88 @@ export default function DoeEdgeAiModal({ open, onClose }: Props) {
                       </div>
                     </div>
                   ))}
+                </div>
+              </div>
+
+              {/* Edge Platform Options */}
+              <div>
+                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+                  Edge Platform Options — hardware that runs the on-device governance pipeline
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {/* SovereignPi — primary */}
+                  <div className="bg-card/30 border border-cyan-500/30 rounded-xl p-4 relative overflow-hidden">
+                    <div className="absolute top-2 right-2 text-[8px] font-mono uppercase tracking-widest text-cyan-400/60 bg-cyan-500/10 px-1.5 py-0.5 rounded">Primary</div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Cpu className="w-4 h-4 text-cyan-400 shrink-0" />
+                      <span className="text-xs font-mono font-bold text-cyan-300">SovereignPi</span>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground/70 leading-relaxed mb-2">
+                      Raspberry Pi 5 / CM5 · GP-RTOS · Nucleus KISS codec.
+                      Connects to Mac or Windows Hub via LAN. Used by all current field deployments.
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {["install-field-agent.sh", "GP-RTOS", "Cortex-A76", "8 GB LPDDR5"].map(c => (
+                        <span key={c} className="text-[9px] font-mono px-1.5 py-0.5 bg-cyan-500/10 border border-cyan-500/20 text-cyan-300/70 rounded">{c}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Mac Mini edge */}
+                  <div className="bg-card/30 border border-violet-500/25 rounded-xl p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Apple className="w-4 h-4 text-violet-400 shrink-0" />
+                      <span className="text-xs font-mono font-bold text-violet-300">Mac Mini M4 — Edge Agent</span>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground/70 leading-relaxed mb-2">
+                      16 GB unified memory · runs the Node.js field encoder, Nucleus codec, and VeriGate gate pipeline.
+                      Reports receipts to Mac Hub <em>or</em> Windows Hub — OS-agnostic connection.
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {["install-field-agent.sh", "NODE_ROLE=field", "HUB_URL=<hub-ip>:8080", "→ any Hub"].map(c => (
+                        <span key={c} className="text-[9px] font-mono px-1.5 py-0.5 bg-violet-500/10 border border-violet-500/20 text-violet-300/70 rounded">{c}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Windows edge agent */}
+                  <div className="bg-card/30 border border-blue-500/25 rounded-xl p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Monitor className="w-4 h-4 text-blue-400 shrink-0" />
+                      <span className="text-xs font-mono font-bold text-blue-300">Windows PC — Edge Agent</span>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground/70 leading-relaxed mb-2">
+                      Windows 10 / 11 · 8 GB+ RAM · same Node.js field-encoder pipeline.
+                      For Windows shops that have no Raspberry Pi hardware — pairs with a Windows Hub.
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {["start-windows-hub.ps1", "NODE_ROLE=field", "HUB_URL=<hub-ip>:8080", "→ Windows Hub"].map(c => (
+                        <span key={c} className="text-[9px] font-mono px-1.5 py-0.5 bg-blue-500/10 border border-blue-500/20 text-blue-300/70 rounded">{c}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Fleet topology note */}
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex items-start gap-2 bg-card/20 border border-border/30 rounded-xl px-4 py-3">
+                    <Network className="w-4 h-4 text-muted-foreground/40 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-[10px] font-mono font-bold text-foreground/60 mb-1">Your Mac Setup (unchanged)</div>
+                      <p className="text-[10px] text-muted-foreground/55 leading-relaxed">
+                        MacBook Pro M5 Hub + Mac Mini + SovereignPi fleet. Isolated from Windows deployments — different network, different chain namespace.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2 bg-card/20 border border-border/30 rounded-xl px-4 py-3">
+                    <Server className="w-4 h-4 text-muted-foreground/40 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-[10px] font-mono font-bold text-foreground/60 mb-1">Windows User Setup</div>
+                      <p className="text-[10px] text-muted-foreground/55 leading-relaxed">
+                        Windows Hub + SovereignPi fleet is the standard path. Windows PC edge agents are optional for sites with no Pi hardware. Mac Mini can also be a Windows-Hub edge node.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
 

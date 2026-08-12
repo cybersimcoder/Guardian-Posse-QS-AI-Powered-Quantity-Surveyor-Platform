@@ -20,6 +20,7 @@ import { API_BASE } from "@/lib/api";
 import DoeHubModal from "@/components/DoeHubModal";
 import DoeEdgeAiModal from "@/components/DoeEdgeAiModal";
 import DoePiTelemetryModal, { type PiNodeSnapshot } from "@/components/DoePiTelemetryModal";
+import DoeMintPiModal from "@/components/DoeMintPiModal";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, LineChart, Line, ReferenceLine,
@@ -1151,6 +1152,7 @@ export default function DoeDemoPage() {
   // Modal state
   const [hubOpen, setHubOpen] = useState(false);
   const [edgeAiOpen, setEdgeAiOpen] = useState(false);
+  const [mintPiOpen, setMintPiOpen] = useState(false);
   const [piDetailNode, setPiDetailNode] = useState<PiNodeSnapshot | null>(null);
   const [piModalReceipts, setPiModalReceipts] = useState<{ ts: string; nodeId: string; seq: number; powerKw: number; chainHead: string }[]>([]);
 
@@ -1235,6 +1237,12 @@ export default function DoeDemoPage() {
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/8 text-cyan-300 text-[10px] font-mono uppercase tracking-widest hover:bg-cyan-500/20 transition-colors"
                 >
                   <Network className="w-3 h-3" /> Edge AI Server
+                </button>
+                <button
+                  onClick={() => setMintPiOpen(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/8 text-emerald-300 text-[10px] font-mono uppercase tracking-widest hover:bg-emerald-500/20 transition-colors"
+                >
+                  <Network className="w-3 h-3" /> MINT Pi
                 </button>
               </div>
             </div>
@@ -1327,6 +1335,7 @@ export default function DoeDemoPage() {
       {/* ── Modals ─────────────────────────────────────────────────────── */}
       <DoeHubModal open={hubOpen} onClose={() => setHubOpen(false)} />
       <DoeEdgeAiModal open={edgeAiOpen} onClose={() => setEdgeAiOpen(false)} />
+      <DoeMintPiModal open={mintPiOpen} onClose={() => setMintPiOpen(false)} />
       <DoePiTelemetryModal
         open={piDetailNode !== null}
         onClose={() => setPiDetailNode(null)}

@@ -10,6 +10,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   X, Server, Database, Radio, Cpu, Shield, ArrowDown,
   Hash, CheckCircle2, Zap, Activity, Layers, Network,
+  Monitor, Apple, Terminal,
 } from "lucide-react";
 
 interface Props { open: boolean; onClose: () => void; }
@@ -211,6 +212,93 @@ export default function DoeHubModal({ open, onClose }: Props) {
                       </div>
                     </div>
                   ))}
+                </div>
+              </div>
+
+              {/* Platform Options */}
+              <div>
+                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+                  Hub Platform Options — choose the machine that runs the Hub
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Mac – Power */}
+                  <div className="bg-card/30 border border-violet-500/25 rounded-xl p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Apple className="w-4 h-4 text-violet-400 shrink-0" />
+                      <span className="text-xs font-mono font-bold text-violet-300">macOS — MacBook Pro M5</span>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground/70 leading-relaxed mb-2">
+                      48 GB unified memory · llama3.1:70b local model · full Nucleus KISS codec.
+                      Best for running all 10 vertical stacks simultaneously at a live demo.
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {["install-mac-hub.sh", "NODE_ROLE=hub", "llama3.1:70b", "48 GB"].map(c => (
+                        <span key={c} className="text-[9px] font-mono px-1.5 py-0.5 bg-violet-500/10 border border-violet-500/20 text-violet-300/70 rounded">{c}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Mac – Entry */}
+                  <div className="bg-card/30 border border-cyan-500/25 rounded-xl p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Apple className="w-4 h-4 text-cyan-400 shrink-0" />
+                      <span className="text-xs font-mono font-bold text-cyan-300">macOS — Mac Mini M4</span>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground/70 leading-relaxed mb-2">
+                      16 GB unified memory · llama3.1:32b local model · runs all 8 Pi nodes.
+                      Compact desktop option — sits in a rack or ships to a site.
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {["install-mac-hub.sh", "NODE_ROLE=hub", "llama3.1:32b", "16 GB"].map(c => (
+                        <span key={c} className="text-[9px] font-mono px-1.5 py-0.5 bg-cyan-500/10 border border-cyan-500/20 text-cyan-300/70 rounded">{c}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Windows PC */}
+                  <div className="bg-card/30 border border-blue-500/25 rounded-xl p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Monitor className="w-4 h-4 text-blue-400 shrink-0" />
+                      <span className="text-xs font-mono font-bold text-blue-300">Windows 10 / 11 PC</span>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground/70 leading-relaxed mb-2">
+                      16 GB+ RAM · Node.js + Postgres + Ollama run natively on Windows.
+                      Pi nodes connect over LAN exactly as they do to a Mac Hub.
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {["install-windows.ps1", "install-windows-hub.ps1", "NODE_ROLE=hub", "HOST=0.0.0.0"].map(c => (
+                        <span key={c} className="text-[9px] font-mono px-1.5 py-0.5 bg-blue-500/10 border border-blue-500/20 text-blue-300/70 rounded">{c}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Windows Server */}
+                  <div className="bg-card/30 border border-emerald-500/25 rounded-xl p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Server className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <span className="text-xs font-mono font-bold text-emerald-300">Windows Server 2019 / 2022</span>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground/70 leading-relaxed mb-2">
+                      32 GB+ RAM · enterprise deployment · runs as a Windows Service via NSSM.
+                      Connects up to 64 Pi field nodes; survives server reboots automatically.
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {["install-windows.ps1", "install-windows-hub.ps1", "start-windows-hub.ps1", "NSSM service"].map(c => (
+                        <span key={c} className="text-[9px] font-mono px-1.5 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-300/70 rounded">{c}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Cross-platform note */}
+                <div className="mt-3 flex items-start gap-2 bg-card/20 border border-border/30 rounded-xl px-4 py-3">
+                  <Network className="w-4 h-4 text-muted-foreground/40 shrink-0 mt-0.5" />
+                  <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+                    <strong className="text-foreground/70">Mixed fleet:</strong> Pi field nodes connect by Hub URL — they don't care whether the Hub is Mac or Windows.
+                    A Mac Mini can also act as an <em>edge agent</em> reporting to a Windows Hub by running{" "}
+                    <code className="font-mono text-cyan-400/70 text-[10px]">install-field-agent.sh --hub-url &lt;windows-ip&gt;:8080</code>.
+                    Your Mac Hub and your colleague's Windows Hub are fully independent deployments on separate networks.
+                  </p>
                 </div>
               </div>
 
