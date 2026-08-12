@@ -12,3 +12,4 @@ export * from "./fpe";
 export * from "./log-agg";
 export * from "./convention";
 export * from "./installer-pi";
+export * from "./platform-users";

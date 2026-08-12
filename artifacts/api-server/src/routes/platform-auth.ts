@@ -1,0 +1,397 @@
+/**
+ * Platform Authentication — local account system for offline / customer-owned deployments.
+ *
+ * Public endpoints (no auth required — must be in Clerk bypass list in app.ts):
+ *   GET  /platform/setup-status      — { setupComplete, deploymentName }
+ *   POST /platform/setup             — create first superAdmin (locked once any user exists)
+ *   POST /platform/login             — scrypt verify → platform JWT
+ *   POST /platform/accept-invite     — validate invite token, set name+password → JWT
+ *
+ * Authenticated endpoints (requirePlatformAuth):
+ *   GET  /platform/me                — current user info
+ *   POST /platform/change-password   — change own password
+ *
+ * Admin endpoints (requirePlatformAdmin):
+ *   GET  /platform/users             — list all users
+ *   POST /platform/invite            — create invite link (returns token URL)
+ *   PATCH /platform/users/:id        — update role / active
+ *   DELETE /platform/invites/:id     — revoke a pending invite
+ */
+import { Router } from "express";
+import { scrypt, randomBytes, timingSafeEqual, createHash } from "node:crypto";
+import { promisify } from "node:util";
+import { db } from "@workspace/db";
+import { platformUsersTable, platformInvitesTable } from "@workspace/db";
+import { eq, count, and, gt } from "drizzle-orm";
+import {
+  generatePlatformToken,
+  requirePlatformAuth,
+  requirePlatformAdmin,
+  requirePlatformSuperAdmin,
+} from "../middleware/security.js";
+
+const router = Router();
+const scryptAsync = promisify(scrypt);
+
+const ROLE_ORDER = ["viewer", "operator", "admin", "superAdmin"] as const;
+type Role = typeof ROLE_ORDER[number];
+const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+// ── Password helpers ──────────────────────────────────────────────────────────
+
+async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(16).toString("hex");
+  const derived = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `${salt}:${derived.toString("hex")}`;
+}
+
+async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  const [salt, hashHex] = stored.split(":");
+  if (!salt || !hashHex) return false;
+  try {
+    const storedBuf = Buffer.from(hashHex, "hex");
+    const derived = (await scryptAsync(password, salt, 64)) as Buffer;
+    if (storedBuf.length !== derived.length) return false;
+    return timingSafeEqual(storedBuf, derived);
+  } catch {
+    return false;
+  }
+}
+
+function sha256hex(s: string): string {
+  return createHash("sha256").update(s).digest("hex");
+}
+
+function validatePassword(pw: string): string | null {
+  if (pw.length < 12) return "Password must be at least 12 characters.";
+  if (!/[A-Z]/.test(pw)) return "Password must contain at least one uppercase letter.";
+  if (!/[0-9]/.test(pw)) return "Password must contain at least one number.";
+  return null;
+}
+
+function isValidRole(r: string, max: Role = "admin"): r is Role {
+  const maxIdx = ROLE_ORDER.indexOf(max);
+  const idx = ROLE_ORDER.indexOf(r as Role);
+  return idx >= 0 && idx <= maxIdx;
+}
+
+// ── GET /platform/setup-status ────────────────────────────────────────────────
+router.get("/platform/setup-status", async (_req, res) => {
+  try {
+    const rows = await db.select({ n: count() }).from(platformUsersTable);
+    const userCount = Number(rows[0]?.n ?? 0);
+    return res.json({
+      setupComplete: userCount > 0,
+      deploymentName: process.env.DEPLOYMENT_NAME ?? "Guardian Posse Hub",
+    });
+  } catch (err) {
+    console.error("[platform-auth] setup-status error:", err);
+    return res.status(500).json({ error: "database_unavailable" });
+  }
+});
+
+// ── POST /platform/setup ──────────────────────────────────────────────────────
+// Creates the first superAdmin. Locked after any user exists.
+router.post("/platform/setup", async (req, res) => {
+  try {
+    const rows = await db.select({ n: count() }).from(platformUsersTable);
+    if (Number(rows[0]?.n ?? 0) > 0) {
+      return res.status(409).json({ error: "setup_already_complete", message: "Setup is already complete. Please log in." });
+    }
+
+    const { email, name, password, deploymentName } = req.body as {
+      email?: string; name?: string; password?: string; deploymentName?: string;
+    };
+
+    if (!email || !name || !password) {
+      return res.status(400).json({ error: "missing_fields", message: "email, name, and password are required." });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: "invalid_email" });
+    }
+    const pwErr = validatePassword(password);
+    if (pwErr) return res.status(400).json({ error: "weak_password", message: pwErr });
+
+    // Persist optional deployment name in env (best-effort — not critical if it fails)
+    if (deploymentName) {
+      process.env["DEPLOYMENT_NAME"] = deploymentName.trim().slice(0, 80);
+    }
+
+    const passwordHash = await hashPassword(password);
+    const [user] = await db.insert(platformUsersTable).values({
+      email: email.toLowerCase().trim(),
+      name: name.trim(),
+      passwordHash,
+      role: "superAdmin",
+      active: true,
+      createdBy: null,
+    }).returning();
+
+    if (!user) return res.status(500).json({ error: "user_creation_failed" });
+
+    const token = generatePlatformToken(user.id, user.email, user.name, user.role as Role);
+    console.log(`[platform-auth] First superAdmin created: ${user.email}`);
+
+    return res.json({ ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
+  } catch (err) {
+    console.error("[platform-auth] setup error:", err);
+    return res.status(500).json({ error: "setup_failed" });
+  }
+});
+
+// ── POST /platform/login ──────────────────────────────────────────────────────
+router.post("/platform/login", async (req, res) => {
+  try {
+    const { email, password } = req.body as { email?: string; password?: string };
+    if (!email || !password) {
+      return res.status(400).json({ error: "missing_fields" });
+    }
+
+    const [user] = await db.select().from(platformUsersTable)
+      .where(eq(platformUsersTable.email, email.toLowerCase().trim()))
+      .limit(1);
+
+    if (!user || !user.active) {
+      // Constant-time dummy verify to prevent timing oracle on email existence
+      await verifyPassword(password, "00000000000000000000000000000000:00".padEnd(145, "0"));
+      return res.status(401).json({ error: "invalid_credentials" });
+    }
+
+    const ok = await verifyPassword(password, user.passwordHash);
+    if (!ok) return res.status(401).json({ error: "invalid_credentials" });
+
+    // Update last login time (non-blocking)
+    db.update(platformUsersTable)
+      .set({ lastLoginAt: new Date() })
+      .where(eq(platformUsersTable.id, user.id))
+      .catch(e => console.error("[platform-auth] lastLogin update failed:", e));
+
+    const token = generatePlatformToken(user.id, user.email, user.name, user.role as Role);
+    return res.json({ ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
+  } catch (err) {
+    console.error("[platform-auth] login error:", err);
+    return res.status(500).json({ error: "login_failed" });
+  }
+});
+
+// ── POST /platform/accept-invite ──────────────────────────────────────────────
+router.post("/platform/accept-invite", async (req, res) => {
+  try {
+    const { token, name, password } = req.body as { token?: string; name?: string; password?: string };
+    if (!token || !name || !password) {
+      return res.status(400).json({ error: "missing_fields" });
+    }
+
+    const pwErr = validatePassword(password);
+    if (pwErr) return res.status(400).json({ error: "weak_password", message: pwErr });
+
+    const tokenHash = sha256hex(token);
+    const now = new Date();
+
+    const [invite] = await db.select().from(platformInvitesTable)
+      .where(
+        and(
+          eq(platformInvitesTable.tokenHash, tokenHash),
+          gt(platformInvitesTable.expiresAt, now),
+        )
+      ).limit(1);
+
+    if (!invite) {
+      return res.status(400).json({ error: "invite_invalid_or_expired", message: "This invite link has expired or is invalid." });
+    }
+    if (invite.usedAt) {
+      return res.status(409).json({ error: "invite_already_used" });
+    }
+
+    // Check if email already has an account
+    const existing = await db.select({ id: platformUsersTable.id })
+      .from(platformUsersTable)
+      .where(eq(platformUsersTable.email, invite.email))
+      .limit(1);
+    if (existing.length > 0) {
+      return res.status(409).json({ error: "email_already_registered" });
+    }
+
+    const passwordHash = await hashPassword(password);
+    const [user] = await db.insert(platformUsersTable).values({
+      email: invite.email,
+      name: name.trim(),
+      passwordHash,
+      role: invite.role,
+      active: true,
+      createdBy: invite.createdBy,
+    }).returning();
+
+    if (!user) return res.status(500).json({ error: "user_creation_failed" });
+
+    // Mark invite as used
+    await db.update(platformInvitesTable)
+      .set({ usedAt: now })
+      .where(eq(platformInvitesTable.id, invite.id));
+
+    const jwtToken = generatePlatformToken(user.id, user.email, user.name, user.role as Role);
+    console.log(`[platform-auth] Invite accepted: ${user.email} (role: ${user.role})`);
+
+    return res.json({ ok: true, token: jwtToken, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
+  } catch (err) {
+    console.error("[platform-auth] accept-invite error:", err);
+    return res.status(500).json({ error: "accept_failed" });
+  }
+});
+
+// ── GET /platform/me ──────────────────────────────────────────────────────────
+router.get("/platform/me", requirePlatformAuth, async (req, res) => {
+  const userId = (req as any).platformUserId as string;
+  const [user] = await db.select({
+    id: platformUsersTable.id,
+    email: platformUsersTable.email,
+    name: platformUsersTable.name,
+    role: platformUsersTable.role,
+    active: platformUsersTable.active,
+    createdAt: platformUsersTable.createdAt,
+    lastLoginAt: platformUsersTable.lastLoginAt,
+  }).from(platformUsersTable).where(eq(platformUsersTable.id, userId)).limit(1);
+
+  if (!user || !user.active) return res.status(401).json({ error: "user_inactive" });
+  return res.json({ user });
+});
+
+// ── POST /platform/change-password ───────────────────────────────────────────
+router.post("/platform/change-password", requirePlatformAuth, async (req, res) => {
+  const userId = (req as any).platformUserId as string;
+  const { currentPassword, newPassword } = req.body as { currentPassword?: string; newPassword?: string };
+  if (!currentPassword || !newPassword) return res.status(400).json({ error: "missing_fields" });
+
+  const pwErr = validatePassword(newPassword);
+  if (pwErr) return res.status(400).json({ error: "weak_password", message: pwErr });
+
+  const [user] = await db.select().from(platformUsersTable).where(eq(platformUsersTable.id, userId)).limit(1);
+  if (!user) return res.status(404).json({ error: "not_found" });
+
+  const ok = await verifyPassword(currentPassword, user.passwordHash);
+  if (!ok) return res.status(401).json({ error: "current_password_incorrect" });
+
+  const passwordHash = await hashPassword(newPassword);
+  await db.update(platformUsersTable).set({ passwordHash }).where(eq(platformUsersTable.id, userId));
+
+  return res.json({ ok: true });
+});
+
+// ── GET /platform/users ───────────────────────────────────────────────────────
+router.get("/platform/users", requirePlatformAuth, requirePlatformAdmin, async (_req, res) => {
+  const users = await db.select({
+    id: platformUsersTable.id,
+    email: platformUsersTable.email,
+    name: platformUsersTable.name,
+    role: platformUsersTable.role,
+    active: platformUsersTable.active,
+    createdAt: platformUsersTable.createdAt,
+    lastLoginAt: platformUsersTable.lastLoginAt,
+    createdBy: platformUsersTable.createdBy,
+  }).from(platformUsersTable).orderBy(platformUsersTable.createdAt);
+
+  // Also list pending invites
+  const invites = await db.select({
+    id: platformInvitesTable.id,
+    email: platformInvitesTable.email,
+    role: platformInvitesTable.role,
+    createdBy: platformInvitesTable.createdBy,
+    createdAt: platformInvitesTable.createdAt,
+    expiresAt: platformInvitesTable.expiresAt,
+    usedAt: platformInvitesTable.usedAt,
+  }).from(platformInvitesTable)
+    .where(and(
+      eq(platformInvitesTable.usedAt, null as any),
+      gt(platformInvitesTable.expiresAt, new Date()),
+    ));
+
+  return res.json({ users, pendingInvites: invites });
+});
+
+// ── POST /platform/invite ─────────────────────────────────────────────────────
+router.post("/platform/invite", requirePlatformAuth, requirePlatformAdmin, async (req, res) => {
+  const adminRole = (req as any).platformRole as Role;
+  const adminEmail = (req as any).platformEmail as string;
+  const { email, role = "operator" } = req.body as { email?: string; role?: string };
+
+  if (!email) return res.status(400).json({ error: "missing_email" });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "invalid_email" });
+
+  // Admins can invite up to admin; only superAdmin can invite superAdmin
+  const maxRole: Role = adminRole === "superAdmin" ? "admin" : "operator";
+  if (!isValidRole(role, maxRole)) {
+    return res.status(403).json({ error: "insufficient_privilege", message: `You can only invite users with role ≤ ${maxRole}.` });
+  }
+
+  // Check if email already registered
+  const existing = await db.select({ id: platformUsersTable.id })
+    .from(platformUsersTable).where(eq(platformUsersTable.email, email.toLowerCase().trim())).limit(1);
+  if (existing.length > 0) return res.status(409).json({ error: "email_already_registered" });
+
+  // Invalidate any existing pending invite for this email
+  await db.delete(platformInvitesTable)
+    .where(and(eq(platformInvitesTable.email, email.toLowerCase().trim()), eq(platformInvitesTable.usedAt, null as any)));
+
+  const plainToken = randomBytes(32).toString("hex");
+  const tokenHash = sha256hex(plainToken);
+  const expiresAt = new Date(Date.now() + INVITE_TTL_MS);
+
+  await db.insert(platformInvitesTable).values({
+    email: email.toLowerCase().trim(),
+    role,
+    tokenHash,
+    createdBy: adminEmail,
+    expiresAt,
+  });
+
+  // Return the invite token — admin presents or emails this to the invitee.
+  // The URL is constructed client-side so it works on any hostname/port.
+  console.log(`[platform-auth] Invite created for ${email} (role: ${role}) by ${adminEmail}`);
+  return res.json({
+    ok: true,
+    inviteToken: plainToken,
+    email,
+    role,
+    expiresAt: expiresAt.toISOString(),
+  });
+});
+
+// ── PATCH /platform/users/:id ─────────────────────────────────────────────────
+router.patch("/platform/users/:id", requirePlatformAuth, requirePlatformAdmin, async (req, res) => {
+  const adminRole = (req as any).platformRole as Role;
+  const adminEmail = (req as any).platformEmail as string;
+  const { id } = req.params as { id: string };
+  const { role, active } = req.body as { role?: string; active?: boolean };
+
+  const [target] = await db.select().from(platformUsersTable).where(eq(platformUsersTable.id, id)).limit(1);
+  if (!target) return res.status(404).json({ error: "user_not_found" });
+
+  // Prevent modifying a superAdmin unless caller is also superAdmin
+  if (target.role === "superAdmin" && adminRole !== "superAdmin") {
+    return res.status(403).json({ error: "cannot_modify_super_admin" });
+  }
+  // Cannot deactivate yourself
+  if (target.email === adminEmail && active === false) {
+    return res.status(400).json({ error: "cannot_deactivate_self" });
+  }
+  // Role elevation ceiling
+  if (role && !isValidRole(role, adminRole === "superAdmin" ? "superAdmin" : "admin")) {
+    return res.status(403).json({ error: "cannot_assign_higher_role" });
+  }
+
+  const updates: Partial<typeof platformUsersTable.$inferInsert> = {};
+  if (role !== undefined) updates.role = role;
+  if (active !== undefined) updates.active = active;
+
+  await db.update(platformUsersTable).set(updates).where(eq(platformUsersTable.id, id));
+  return res.json({ ok: true });
+});
+
+// ── DELETE /platform/invites/:id ──────────────────────────────────────────────
+router.delete("/platform/invites/:id", requirePlatformAuth, requirePlatformAdmin, async (req, res) => {
+  const { id } = req.params as { id: string };
+  await db.delete(platformInvitesTable).where(eq(platformInvitesTable.id, id));
+  return res.json({ ok: true });
+});
+
+export default router;

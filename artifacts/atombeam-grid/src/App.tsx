@@ -313,6 +313,11 @@ const DroneOpsHub                        = lazy(() => import("@/pages/DroneOpsHu
 const MaritimeOpsHub                     = lazy(() => import("@/pages/MaritimeOpsHub"));
 const ComplianceConsole                  = lazy(() => import("@/pages/ComplianceConsole"));
 const LootViewer                         = lazy(() => import("@/pages/LootViewer"));
+// ── Platform auth (local account system — offline / customer-owned Hub) ───────
+const PlatformSetup                      = lazy(() => import("@/pages/PlatformSetup"));
+const PlatformLogin                      = lazy(() => import("@/pages/PlatformLogin"));
+const AcceptInvite                       = lazy(() => import("@/pages/AcceptInvite"));
+const UserManagement                     = lazy(() => import("@/pages/UserManagement"));
 
 // ── Shared query client ────────────────────────────────────────────────────────
 const queryClient = new QueryClient();
@@ -638,6 +643,11 @@ function Router() {
             <Route path="/doe-demo" component={DoeDemoPage} />
             <Route path="/loot-viewer" component={LootViewer} />
             <Route path="/installer-pi" component={InstallerPiPage} />
+            {/* Platform auth — local accounts for offline / customer Hub deployments */}
+            <Route path="/platform-setup" component={PlatformSetup} />
+            <Route path="/platform-login" component={PlatformLogin} />
+            <Route path="/accept-invite" component={AcceptInvite} />
+            <Route path="/user-management" component={UserManagement} />
             <Route path="/spiderclaw-compliance" component={ZeroClawCompliance} />
             <Route path="/ai-governor" component={AiGovernorHub} />
             <Route path="/chain-evidence" component={ChainEvidenceExplorer} />
@@ -674,7 +684,11 @@ function PostHogIdentifier() {
 // Full-screen sign-in wall. Unauthenticated visitors cannot browse IP-rich
 // pages. Every authenticated access is logged to the audit trail.
 // Routes that are publicly accessible without sign-in (convention demos, etc.)
-const PUBLIC_PATHS = ["/doe-demo", "/installer-pi", "/loot-viewer"];
+const PUBLIC_PATHS = [
+  "/doe-demo", "/installer-pi", "/loot-viewer",
+  // Platform-auth pages use their own JWT system (no Clerk required)
+  "/platform-setup", "/platform-login", "/accept-invite", "/user-management",
+];
 function isPublicPath() {
   const path = window.location.pathname.replace(/^\/guardianposse-grid/, "");
   return PUBLIC_PATHS.some(p => path === p || path.startsWith(p + "/"));

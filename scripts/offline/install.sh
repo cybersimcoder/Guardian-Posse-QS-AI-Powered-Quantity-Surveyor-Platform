@@ -552,14 +552,21 @@ AI_LOCAL_BASE_URL=http://localhost:11434/v1
 AI_LOCAL_API_KEY=ollama
 AI_LOCAL_MODEL=$OLLAMA_MODEL
 PORT=${PORT_OVERRIDE:-8080}
-# Set a strong random secret before exposing this instance to a network:
-#   echo "SESSION_SECRET=$(openssl rand -hex 32)" >> $ENV_FILE
 #
-# ── Guardian QS frontend auth (Clerk) ────────────────────────────────────────
-# Required to display the Guardian QS browser UI at http://localhost:5173.
-# Copy your publishable key from https://dashboard.clerk.com → API Keys,
-# or from your Replit project Secrets (VITE_CLERK_PUBLISHABLE_KEY).
-# Development keys (pk_test_…) work on localhost without any extra config.
+# ── Hub security keys (auto-generated — do NOT share these) ──────────────────
+# SESSION_SECRET signs all platform login tokens. KOJIE_API_KEY authenticates
+# Pi node check-ins. Both are generated randomly for this specific deployment
+# so your customer's keys are independent from every other installation.
+SESSION_SECRET=$(openssl rand -hex 32 2>/dev/null || python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null || echo "REPLACE_WITH_$(date +%s)_$(hostname)")
+KOJIE_API_KEY=$(openssl rand -hex 32 2>/dev/null || python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null || echo "REPLACE_WITH_$(date +%s)_$(hostname)_KEY")
+#
+# ── Deployment identity ───────────────────────────────────────────────────────
+# Shown on the Hub login page. Set to your customer's organization name.
+DEPLOYMENT_NAME=Guardian Posse Hub
+#
+# ── Guardian QS frontend auth (Clerk) — optional for cloud-connected mode ─────
+# Leave blank for offline / air-gapped deployments (platform accounts work
+# without Clerk). Set to enable cloud SSO, MFA, and Clerk-managed identity.
 VITE_CLERK_PUBLISHABLE_KEY=
 #
 # ── gpcybersecurity.com relay credentials ─────────────────────────────────────

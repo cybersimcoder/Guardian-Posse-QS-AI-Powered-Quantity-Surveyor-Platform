@@ -176,6 +176,90 @@ export function requireActionToken(action: string) {
   };
 }
 
+// ── Platform JWT (local account system — offline / customer deployments) ──────
+//
+// Platform users are stored in platform_users (Postgres). Their JWT is signed
+// with the same SESSION_SECRET but carries source:"platform" so it is
+// distinguishable from legacy session tokens. This lets the two auth systems
+// (Clerk for cloud; platform-local for offline) coexist on the same server.
+//
+// Payload: { sub: userId, email, name, role, source: "platform", iat, exp }
+
+const PLATFORM_TOKEN_EXPIRY = "7d";
+
+export function generatePlatformToken(
+  userId: string,
+  email: string,
+  name: string,
+  role: string,
+): string {
+  if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
+  return jwt.sign(
+    { sub: userId, email, name, role, source: "platform" },
+    JWT_SECRET,
+    { expiresIn: PLATFORM_TOKEN_EXPIRY },
+  );
+}
+
+export function verifyPlatformToken(
+  token: string,
+): { userId: string; email: string; name: string; role: string } | null {
+  if (!JWT_SECRET) return null;
+  try {
+    const p = jwt.verify(token, JWT_SECRET) as Record<string, unknown>;
+    if (p.source !== "platform") return null;
+    if (!p.sub || !p.email || !p.role) return null;
+    return {
+      userId: p.sub as string,
+      email: p.email as string,
+      name: (p.name as string) ?? "",
+      role: p.role as string,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Attaches req.platformUserId / platformEmail / platformRole. Rejects 401 if missing/invalid. */
+export function requirePlatformAuth(req: Request, res: Response, next: NextFunction): void {
+  const authHeader = req.headers["authorization"] as string | undefined;
+  if (!authHeader?.startsWith("Bearer ")) {
+    res.status(401).json({ error: "platform_auth_required", message: "Please sign in to the Hub." });
+    return;
+  }
+  const payload = verifyPlatformToken(authHeader.slice(7));
+  if (!payload) {
+    res.status(401).json({ error: "platform_token_invalid", message: "Session expired — please sign in again." });
+    return;
+  }
+  (req as any).platformUserId = payload.userId;
+  (req as any).platformEmail  = payload.email;
+  (req as any).platformName   = payload.name;
+  (req as any).platformRole   = payload.role;
+  next();
+}
+
+const ADMIN_ROLES = new Set(["admin", "superAdmin"]);
+
+/** Chain AFTER requirePlatformAuth. Rejects 403 if role is viewer or operator. */
+export function requirePlatformAdmin(req: Request, res: Response, next: NextFunction): void {
+  const role = (req as any).platformRole as string | undefined;
+  if (!role || !ADMIN_ROLES.has(role)) {
+    res.status(403).json({ error: "platform_admin_required" });
+    return;
+  }
+  next();
+}
+
+/** Chain AFTER requirePlatformAuth. Rejects 403 if role is not superAdmin. */
+export function requirePlatformSuperAdmin(req: Request, res: Response, next: NextFunction): void {
+  if ((req as any).platformRole !== "superAdmin") {
+    res.status(403).json({ error: "platform_super_admin_required" });
+    return;
+  }
+  next();
+}
+
 // ── requireApiKey middleware ──────────────────────────────────────────────────
 // Server-to-server / programmatic access gate. Validates the `x-api-key`
 // header against the KOJIE_API_KEY env var using a constant-time comparison.

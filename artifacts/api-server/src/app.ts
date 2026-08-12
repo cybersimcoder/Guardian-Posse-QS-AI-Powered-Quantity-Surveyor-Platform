@@ -448,6 +448,15 @@ const INSTALLER_PI_RE = /^(\/(api|api-server\/api))?\/installer-pi(\/|$)/;
 // unauthenticated so the Hub dashboard can poll without a signed-in session.
 // POST /ingest, GET /pcap/download, and GET /:id require KOJIE_API_KEY (checked in loot.ts).
 const LOOT_PUBLIC_RE = /^\/(api|api-server\/api)\/loot\/(list|pcap\/list)(\/|$)?(\?.*)?$/;
+
+// Platform-auth routes — local account system for offline / customer-owned deployments.
+// These endpoints do NOT use Clerk; they issue platform JWTs signed with SESSION_SECRET.
+// The public subset (setup-status, setup, login, accept-invite) must bypass BOTH
+// Clerk middleware passes so unauthenticated first-boot requests reach the handlers.
+const PLATFORM_PUBLIC_RE = /^\/(api|api-server\/api)\/platform\/(setup-status|setup|login|accept-invite)(\/|$)?(\?.*)?$/;
+// Authenticated platform routes (me, users, invite, change-password) also bypass Clerk
+// because platform users are not Clerk users — they auth via requirePlatformAuth instead.
+const PLATFORM_AUTH_RE = /^\/(api|api-server\/api)\/platform\/(me|users|invite|invites|change-password)(\/|$)?(\?.*)?$/;
 // POST /loot/ingest uses KOJIE_API_KEY bearer — Pi2 loot-sync.sh carries no Clerk session.
 const LOOT_INGEST_RE = /^\/(api|api-server\/api)\/loot\/ingest(\/|$)?(\?.*)?$/;
 
@@ -512,6 +521,15 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (INSTALLER_PI_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
+  // Platform auth — local account system (offline / customer-owned Hub).
+  // These routes issue and verify platform JWTs using SESSION_SECRET; they have
+  // no dependency on Clerk and must bypass both Clerk middleware passes.
+  if (PLATFORM_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
   // Loot Viewer public reads — no session needed for the dashboard polls.
   if (req.method === "GET" && LOOT_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
     return next();
@@ -567,6 +585,13 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   }
   // InstallerPi Enclave — skip second Clerk decoration pass; route handler gates itself.
   if (INSTALLER_PI_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  // Platform auth — skip second Clerk decoration pass for both public + authenticated routes.
+  if (PLATFORM_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   // Loot Viewer public reads — skip second Clerk decoration pass.
