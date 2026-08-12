@@ -364,22 +364,22 @@ function PackageCard({ pkg, token }: { pkg: typeof PACKAGES[number]; token: stri
             <button
               onClick={handleDownloadHtml}
               disabled={loadingHtml}
+              title="Download a styled HTML evidence report — opens directly in any browser, no app required"
               style={{
                 display: "flex", alignItems: "center", gap: 7,
                 padding: "8px 18px", borderRadius: 8,
-                background: loadingHtml ? `${pkg.color}10` : "transparent",
-                border: `1px solid ${pkg.color}40`,
-                color: pkg.color, fontWeight: 600, fontSize: 12,
+                background: loadingHtml ? `${pkg.color}10` : `${pkg.color}15`,
+                border: `1px solid ${pkg.color}60`,
+                color: pkg.color, fontWeight: 700, fontSize: 12,
                 fontFamily: "ui-monospace, monospace",
                 cursor: loadingHtml ? "wait" : "pointer",
                 transition: "background 0.15s",
-                opacity: 0.85,
               }}
             >
               {loadingHtml ? (
                 <><Lock size={12} style={{ animation: "spin 1s linear infinite" }} /> Building…</>
               ) : (
-                <><Download size={12} /> Report (HTML)</>
+                <><Download size={12} /> Evidence Report (HTML)</>
               )}
             </button>
           )}

@@ -143,6 +143,17 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Offline Compliance Chain', href: '/offline-compliance-chain',  desc: 'Air-gapped CMMC compliance — receipts sealed locally, uploaded in bulk on reconnect' },
           ],
         },
+        {
+          heading: 'PQC Secure Comms',
+          items: [
+            { label: 'Secure Comms Hub',         href: '/secure-comms',                    desc: '111 post-quantum sovereign comms inventions across 12 families — ML-KEM-768 + ML-DSA-65, CRTA receipt chain on every session' },
+            { label: 'PQ Messenger',             href: '/pq-messenger',                    desc: 'ML-KEM-768 key encapsulation + ML-DSA-65 signing — every message and session governed with CRTA receipts' },
+            { label: 'PQC Video Stream',         href: '/pqc-video-stream',                desc: 'Native codec video segments sealed per-frame — GOP preamble, frame integrity, and adaptive bandwidth receipts' },
+            { label: 'Sovereign Messenger',      href: '/sovereign-messenger-service',     desc: 'Air-gap-capable store-and-forward relay — VeriGate thread seal, C2 link bridge, and identity continuity receipts' },
+            { label: 'SecureMeet Rooms',         href: '/secure-meet',                     desc: 'VeriGate-sealed meeting rooms — PQ key exchange at session start, CRTA receipt on every participant join and leave event' },
+            { label: 'PQC Manifest',             href: '/pqc-manifest',                    desc: 'Full inventory of post-quantum primitives deployed — ML-KEM-768, ML-DSA-65, CNSA 2.0 migration status per endpoint' },
+          ],
+        },
       ],
     ],
   },
