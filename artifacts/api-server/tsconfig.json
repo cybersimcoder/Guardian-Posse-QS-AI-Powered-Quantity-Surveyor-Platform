@@ -4,14 +4,15 @@
     "outDir": "dist",
     "rootDir": "src",
     "types": ["node"],
-    "noImplicitReturns": false,
-    "suppressImplicitAnyIndexErrors": true
+    "noImplicitReturns": false
   },
   "include": ["src"],
   "exclude": [
-    "src/services/legalVerifyOfflineVerifier.drift.test.ts",
-    "src/services/legalVerifyOfflineVerifierPage.smoke.test.ts",
-    "src/services/legalVerifyOfflineVerifierSingleBundleCli.smoke.test.ts"
+    "src/**/*.test.ts",
+    "src/**/*.smoke.test.ts",
+    "src/**/*.drift.test.ts",
+    "src/**/*.integration.test.ts",
+    "src/**/*.concurrency.integration.test.ts"
   ],
   "references": [
     {
