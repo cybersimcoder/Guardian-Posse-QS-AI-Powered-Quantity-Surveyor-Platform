@@ -280,3 +280,6 @@ TOBEN_SDK_URL = "https://sdk.toben.io/neurpac"
 ALERT_PHONE_NUMBER = "+14793242884"
 
 [userenv.development]
+
+[objectStorage]
+defaultBucketID = "replit-objstore-703c78e0-8ef7-48bc-90ef-d466ecfcb652"

@@ -673,6 +673,10 @@ router.use("/authentia", authentiaBridgeRouter);
 import otcomplyIntelligenceRouter from "./otcomply-intelligence.js";
 router.use("/otcomply/intelligence", otcomplyIntelligenceRouter);
 
+// ── CMMC Evidence Hub — unified status, evidence table, Excel/PDF exports, email
+import cmmcEvidenceHubRouter from "./cmmc-evidence-hub.js";
+router.use("/cmmc-hub", cmmcEvidenceHubRouter);
+
 // ── CyberDoc — Cybersecurity Document Audit Pipeline (V3→V2) ─────────────────
 // guardian-qs upload → local AI analysis → Nucleus chain seal → gpcybersecurity.com
 import cyberdocRouter from "./cyberdoc.js";

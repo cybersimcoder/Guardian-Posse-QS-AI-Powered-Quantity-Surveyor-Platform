@@ -1,41 +1,1009 @@
 /**
- * CMMC L2 Evidence Hub — moved to the AI Governance Evidence artifact.
- * This stub redirects users there.
+ * CMMC L2 Evidence Hub — /cmmc-evidence
+ *
+ * Full hub: compliance scorecard, evidence table with OT Comply links + remarks,
+ * PoAM tracker, evidence file uploads, Excel/PDF exports, email report.
  */
-import { useEffect } from "react";
-import { Shield, ExternalLink } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Shield, FileText, Download, Mail, Upload, ChevronDown, ChevronUp,
+  AlertTriangle, CheckCircle2, Clock, ExternalLink, RefreshCw,
+  FileSpreadsheet, FileText as FilePdf, MessageSquare, Paperclip, Search, Filter,
+  Send, X, Plus, Loader2,
+} from "lucide-react";
+import { getApiBase } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
 
-const EVIDENCE_HUB = "/ai-governance-evidence/cmmc-l2";
+const API = getApiBase();
 
-export default function CmmcEvidence() {
-  useEffect(() => {
-    // Auto-redirect after a brief moment so users see the message
-    const t = setTimeout(() => { window.location.href = EVIDENCE_HUB; }, 2000);
-    return () => clearTimeout(t);
-  }, []);
+// ── Brand tokens ──────────────────────────────────────────────────────────────
+const bg     = "#0a0e1a";
+const card   = "#0f1629";
+const text   = "#f0f4ff";
+const muted  = "rgba(240,244,255,0.60)";
+const navy   = "#1a237e";
+const teal   = "#2dd4bf";
+const violet = "#a78bfa";
+const amber  = "#fbbf24";
+const emerald= "#34d399";
+const rose   = "#fb7185";
+const sky    = "#38bdf8";
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface Practice {
+  id: string;
+  domain: string;
+  domainFull: string;
+  level: "L1" | "L2";
+  title: string;
+  description: string;
+  status: "MET" | "PARTIAL" | "NOT_MET" | "N/A";
+  mechanism: string;
+  gpReceipt: string;
+  otComplyLink: string;
+  otComplyApiLink: string;
+  hasOtComplyEvidence: boolean;
+  remarks: string;
+}
+
+interface DomainSummary {
+  domain: string; domainFull: string; total: number; met: number;
+  partial: number; notMet: number; na: number; pct: number;
+}
+
+interface HubStatus {
+  score: { total: number; met: number; partial: number; notMet: number; na: number; applicable: number; pct: number; sprs: number };
+  domains: DomainSummary[];
+  evidenceItemsRecorded: number;
+  poamCount: number;
+  readyForAssessment: boolean;
+  generatedAt: string;
+}
+
+interface PoamItem {
+  poamId: string; practiceId: string; domain: string; domainFull: string;
+  title: string; status: string; weakness: string; scheduledCompletion: string;
+  resourcesRequired: string; milestones: { milestone: string; date: string }[];
+  notes: string[];
+}
+
+interface Upload {
+  uploadId: string; practiceId: string; originalName: string;
+  size: number; description: string; uploadedAt: string;
+}
+
+// ── Status color helpers ──────────────────────────────────────────────────────
+
+function statusColor(s: string): string {
+  return s === "MET" ? emerald : s === "PARTIAL" ? amber : s === "NOT_MET" ? rose : muted;
+}
+function statusBg(s: string): string {
+  return s === "MET" ? `${emerald}18` : s === "PARTIAL" ? `${amber}18` : s === "NOT_MET" ? `${rose}18` : "rgba(240,244,255,0.05)";
+}
+function statusBorder(s: string): string {
+  return s === "MET" ? `${emerald}40` : s === "PARTIAL" ? `${amber}40` : s === "NOT_MET" ? `${rose}40` : "rgba(240,244,255,0.12)";
+}
+
+// ── Tab nav ───────────────────────────────────────────────────────────────────
+
+type Tab = "overview" | "evidence" | "poam" | "exports" | "uploads";
+
+function TabNav({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
+  const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
+    { id: "overview",  label: "Overview",        icon: <Shield size={13} /> },
+    { id: "evidence",  label: "Evidence Table",  icon: <FileText size={13} /> },
+    { id: "poam",      label: "PoAM",            icon: <AlertTriangle size={13} /> },
+    { id: "exports",   label: "Export & Email",  icon: <Download size={13} /> },
+    { id: "uploads",   label: "Evidence Uploads",icon: <Upload size={13} /> },
+  ];
+  return (
+    <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 28 }}>
+      {tabs.map(t => (
+        <button
+          key={t.id}
+          onClick={() => onChange(t.id)}
+          style={{
+            display: "flex", alignItems: "center", gap: 6,
+            padding: "8px 16px", borderRadius: 8, fontSize: 12.5, fontWeight: 600,
+            fontFamily: "ui-monospace, monospace",
+            background: active === t.id ? teal : "transparent",
+            color: active === t.id ? "#0a0e1a" : muted,
+            border: `1px solid ${active === t.id ? teal : "rgba(255,255,255,0.12)"}`,
+            cursor: "pointer", transition: "all 0.15s",
+          }}
+        >
+          {t.icon}{t.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ── Score ring ────────────────────────────────────────────────────────────────
+
+function ScoreRing({ pct, size = 120 }: { pct: number; size?: number }) {
+  const r = (size - 16) / 2;
+  const circ = 2 * Math.PI * r;
+  const dash = circ * (pct / 100);
+  const color = pct >= 90 ? emerald : pct >= 70 ? amber : rose;
+  return (
+    <svg width={size} height={size} style={{ flexShrink: 0 }}>
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={12} />
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={12}
+        strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
+        transform={`rotate(-90 ${size/2} ${size/2})`}
+        style={{ transition: "stroke-dasharray 0.8s ease" }} />
+      <text x={size/2} y={size/2 - 6} textAnchor="middle" fill={color}
+        fontSize={size === 120 ? 22 : 14} fontWeight={700} fontFamily="'Cormorant Garamond', serif">
+        {pct}%
+      </text>
+      <text x={size/2} y={size/2 + 12} textAnchor="middle" fill={muted} fontSize={9} fontFamily="ui-monospace, monospace">
+        CMMC L2
+      </text>
+    </svg>
+  );
+}
+
+// ── Overview tab ──────────────────────────────────────────────────────────────
+
+function OverviewTab({ status }: { status: HubStatus | null }) {
+  if (!status) return <div style={{ color: muted, fontSize: 13, textAlign: "center", padding: "60px 0" }}>Loading scorecard…</div>;
+  const { score, domains } = status;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center space-y-5 max-w-md px-6">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl border border-primary/30 bg-primary/10">
-          <Shield className="w-7 h-7 text-primary" />
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      {/* Top summary row */}
+      <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
+        {/* Score ring card */}
+        <div style={{ background: card, border: `1px solid ${navy}80`, borderRadius: 14, padding: "28px 24px", display: "flex", gap: 28, alignItems: "center", flex: "0 0 auto" }}>
+          <ScoreRing pct={score.pct} size={120} />
+          <div>
+            <div style={{ fontSize: 11, fontFamily: "ui-monospace, monospace", color: teal, textTransform: "uppercase", letterSpacing: "0.15em", marginBottom: 8 }}>CMMC Level 2 Score</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px 24px" }}>
+              {[
+                { label: "MET",     val: score.met,     color: emerald },
+                { label: "PARTIAL", val: score.partial,  color: amber   },
+                { label: "NOT MET", val: score.notMet,   color: rose    },
+                { label: "N/A",     val: score.na,       color: muted   },
+              ].map(r => (
+                <div key={r.label}>
+                  <span style={{ fontSize: 18, fontWeight: 700, color: r.color, fontFamily: "'Cormorant Garamond', serif" }}>{r.val}</span>
+                  <span style={{ fontSize: 10, color: muted, marginLeft: 6, fontFamily: "ui-monospace, monospace" }}>{r.label}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ marginTop: 12, padding: "6px 12px", background: `${navy}40`, borderRadius: 6, fontSize: 12 }}>
+              <span style={{ color: muted }}>SPRS Estimate: </span>
+              <span style={{ color: score.sprs >= 0 ? emerald : rose, fontWeight: 700, fontFamily: "'Cormorant Garamond', serif", fontSize: 16 }}>{score.sprs}</span>
+            </div>
+          </div>
         </div>
-        <div className="space-y-2">
-          <h1 className="text-xl font-bold text-foreground">CMMC L2 Evidence Hub</h1>
-          <p className="text-sm text-muted-foreground">
-            This page has moved to the <strong className="text-foreground">AI Governance Evidence</strong> artifact —
-            the dedicated posture and evidence codebase.
-          </p>
-          <p className="text-xs text-muted-foreground/60">Redirecting in 2 seconds…</p>
+
+        {/* Status cards */}
+        <div style={{ flex: 1, display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 12 }}>
+          {[
+            { label: "Open PoAM Items",   val: status.poamCount,               color: status.poamCount === 0 ? emerald : amber },
+            { label: "Evidence Recorded", val: status.evidenceItemsRecorded,    color: teal },
+            { label: "Assessment Status", val: status.readyForAssessment ? "READY" : "IN PROGRESS", color: status.readyForAssessment ? emerald : amber },
+            { label: "Applicable Practices", val: score.applicable,             color: sky },
+          ].map(c => (
+            <div key={c.label} style={{ background: card, border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 12, padding: "18px 16px" }}>
+              <div style={{ fontSize: 10, color: muted, fontFamily: "ui-monospace, monospace", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8 }}>{c.label}</div>
+              <div style={{ fontSize: 22, fontWeight: 700, color: c.color, fontFamily: "'Cormorant Garamond', serif" }}>{c.val}</div>
+            </div>
+          ))}
         </div>
-        <a
-          href={EVIDENCE_HUB}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity"
-        >
-          Go to Evidence Hub
-          <ExternalLink className="w-3.5 h-3.5" />
+      </div>
+
+      {/* Domain table */}
+      <div style={{ background: card, border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 14, overflow: "hidden" }}>
+        <div style={{ padding: "16px 20px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: text }}>Domain-by-Domain Breakdown</div>
+          <div style={{ fontSize: 11, color: muted, fontFamily: "ui-monospace, monospace", marginTop: 2 }}>All 17 CMMC L2 domains · self-assessed against NIST SP 800-171 Rev 2</div>
+        </div>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+            <thead>
+              <tr style={{ background: `${navy}60` }}>
+                {["Domain","Name","Total","MET","PARTIAL","NOT MET","N/A","Score"].map(h => (
+                  <th key={h} style={{ padding: "10px 14px", textAlign: h === "Name" ? "left" : "center", color: muted, fontFamily: "ui-monospace, monospace", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600, whiteSpace: "nowrap" }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {domains.map((d, i) => (
+                <tr key={d.domain} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)", background: i % 2 === 0 ? "transparent" : "rgba(255,255,255,0.015)" }}>
+                  <td style={{ padding: "9px 14px", fontFamily: "ui-monospace, monospace", fontWeight: 700, color: sky }}>{d.domain}</td>
+                  <td style={{ padding: "9px 14px", color: text, whiteSpace: "nowrap" }}>{d.domainFull}</td>
+                  <td style={{ padding: "9px 14px", textAlign: "center", color: muted }}>{d.total}</td>
+                  <td style={{ padding: "9px 14px", textAlign: "center", color: emerald, fontWeight: 700 }}>{d.met}</td>
+                  <td style={{ padding: "9px 14px", textAlign: "center", color: d.partial > 0 ? amber : muted }}>{d.partial}</td>
+                  <td style={{ padding: "9px 14px", textAlign: "center", color: d.notMet > 0 ? rose : muted }}>{d.notMet}</td>
+                  <td style={{ padding: "9px 14px", textAlign: "center", color: muted }}>{d.na}</td>
+                  <td style={{ padding: "9px 14px", textAlign: "center" }}>
+                    <span style={{ color: d.pct >= 90 ? emerald : d.pct >= 70 ? amber : rose, fontWeight: 700, fontFamily: "'Cormorant Garamond', serif", fontSize: 14 }}>{d.pct}%</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* OT Comply link */}
+      <div style={{ background: `${teal}0a`, border: `1px solid ${teal}30`, borderRadius: 12, padding: "16px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: teal, fontFamily: "ui-monospace, monospace" }}>OT Comply Intelligence</div>
+          <div style={{ fontSize: 12, color: muted, marginTop: 3 }}>Evidence uploaded through OT Comply is linked per-practice in the Evidence Table tab. Use the Document Intelligence API to inspect parsed records.</div>
+        </div>
+        <a href="/ot-comply" style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", background: `${teal}20`, border: `1px solid ${teal}50`, borderRadius: 8, color: teal, fontSize: 12, fontWeight: 700, fontFamily: "ui-monospace, monospace", textDecoration: "none", whiteSpace: "nowrap" }}>
+          Open OT Comply <ExternalLink size={11} />
         </a>
       </div>
+    </div>
+  );
+}
+
+// ── Evidence table tab ────────────────────────────────────────────────────────
+
+function EvidenceTableTab({ token }: { token: string | null }) {
+  const [practices, setPractices] = useState<Practice[]>([]);
+  const [loading, setLoading]     = useState(true);
+  const [search, setSearch]       = useState("");
+  const [domainFilter, setDomainFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editText, setEditText]   = useState("");
+  const [savingId, setSavingId]   = useState<string | null>(null);
+  const [expanded, setExpanded]   = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const r = await fetch(`${API}/api/cmmc-hub/evidence`, { headers });
+      if (r.ok) { const d = await r.json(); setPractices(d.practices ?? []); }
+    } finally { setLoading(false); }
+  }, [token]);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function saveRemarks(id: string, remarks: string) {
+    setSavingId(id);
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      await fetch(`${API}/api/cmmc-hub/evidence/${id}/remarks`, {
+        method: "PATCH", headers, body: JSON.stringify({ remarks }),
+      });
+      setPractices(prev => prev.map(p => p.id === id ? { ...p, remarks } : p));
+      setEditingId(null);
+    } finally { setSavingId(null); }
+  }
+
+  const domains = ["ALL", ...Array.from(new Set(practices.map(p => p.domain))).sort()];
+  const statuses = ["ALL", "MET", "PARTIAL", "NOT_MET", "N/A"];
+
+  const filtered = practices.filter(p => {
+    if (domainFilter !== "ALL" && p.domain !== domainFilter) return false;
+    if (statusFilter !== "ALL" && p.status !== statusFilter) return false;
+    if (search) {
+      const q = search.toLowerCase();
+      return p.id.toLowerCase().includes(q) || p.title.toLowerCase().includes(q) ||
+             p.domainFull.toLowerCase().includes(q) || p.mechanism.toLowerCase().includes(q);
+    }
+    return true;
+  });
+
+  if (loading) return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "80px 0", gap: 10, color: muted }}>
+      <Loader2 size={18} style={{ animation: "spin 1s linear infinite" }} />
+      <span style={{ fontSize: 13, fontFamily: "ui-monospace, monospace" }}>Loading 110 practices…</span>
+    </div>
+  );
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      {/* Filters */}
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+        <div style={{ position: "relative", flex: 1, minWidth: 200 }}>
+          <Search size={13} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: muted }} />
+          <input
+            value={search} onChange={e => setSearch(e.target.value)}
+            placeholder="Search practice ID, title, mechanism…"
+            style={{ width: "100%", background: card, border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "8px 10px 8px 32px", color: text, fontSize: 12.5, fontFamily: "ui-monospace, monospace", boxSizing: "border-box" }}
+          />
+        </div>
+        <select value={domainFilter} onChange={e => setDomainFilter(e.target.value)}
+          style={{ background: card, border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "8px 10px", color: text, fontSize: 12, fontFamily: "ui-monospace, monospace" }}>
+          {domains.map(d => <option key={d} value={d}>{d === "ALL" ? "All Domains" : d}</option>)}
+        </select>
+        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
+          style={{ background: card, border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "8px 10px", color: text, fontSize: 12, fontFamily: "ui-monospace, monospace" }}>
+          {statuses.map(s => <option key={s} value={s}>{s === "ALL" ? "All Statuses" : s}</option>)}
+        </select>
+        <button onClick={load} style={{ display: "flex", alignItems: "center", gap: 5, padding: "8px 12px", background: "transparent", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, color: muted, fontSize: 12, cursor: "pointer" }}>
+          <RefreshCw size={12} /> Refresh
+        </button>
+        <span style={{ fontSize: 11, color: muted, fontFamily: "ui-monospace, monospace" }}>{filtered.length} / {practices.length} practices</span>
+      </div>
+
+      {/* Table */}
+      <div style={{ background: card, border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 14, overflow: "hidden" }}>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+            <thead>
+              <tr style={{ background: `${navy}70` }}>
+                {["Practice","Domain","Lvl","Status","GP Receipt","Mechanism / Evidence","OT Comply","Remarks",""].map(h => (
+                  <th key={h} style={{ padding: "10px 12px", textAlign: "left", color: muted, fontFamily: "ui-monospace, monospace", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600, whiteSpace: "nowrap" }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((p, i) => (
+                <>
+                  <tr key={p.id}
+                    style={{ borderBottom: "1px solid rgba(255,255,255,0.04)", background: i % 2 === 0 ? "transparent" : "rgba(255,255,255,0.015)", cursor: "pointer" }}
+                    onClick={() => setExpanded(expanded === p.id ? null : p.id)}
+                  >
+                    <td style={{ padding: "9px 12px", fontFamily: "ui-monospace, monospace", fontWeight: 700, color: sky, whiteSpace: "nowrap", fontSize: 11 }}>{p.id}</td>
+                    <td style={{ padding: "9px 12px", color: muted, fontFamily: "ui-monospace, monospace", fontSize: 11 }}>{p.domain}</td>
+                    <td style={{ padding: "9px 12px" }}>
+                      <span style={{ fontSize: 9, padding: "2px 6px", borderRadius: 4, background: p.level === "L1" ? `${teal}20` : `${violet}20`, color: p.level === "L1" ? teal : violet, fontFamily: "ui-monospace, monospace", fontWeight: 700 }}>{p.level}</span>
+                    </td>
+                    <td style={{ padding: "9px 12px" }}>
+                      <span style={{ fontSize: 10, padding: "3px 8px", borderRadius: 5, background: statusBg(p.status), color: statusColor(p.status), border: `1px solid ${statusBorder(p.status)}`, fontFamily: "ui-monospace, monospace", fontWeight: 700, whiteSpace: "nowrap" }}>
+                        {p.status === "NOT_MET" ? "NOT MET" : p.status}
+                      </span>
+                    </td>
+                    <td style={{ padding: "9px 12px", fontFamily: "ui-monospace, monospace", fontSize: 10, color: violet, whiteSpace: "nowrap" }}>{p.gpReceipt}</td>
+                    <td style={{ padding: "9px 12px", color: "rgba(240,244,255,0.80)", maxWidth: 280, lineHeight: 1.5 }}>
+                      <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: expanded === p.id ? "normal" : "nowrap", maxWidth: 280 }}>{p.mechanism}</div>
+                    </td>
+                    <td style={{ padding: "9px 12px" }}>
+                      <a
+                        href={p.otComplyApiLink}
+                        target="_blank" rel="noopener noreferrer"
+                        onClick={e => e.stopPropagation()}
+                        title="View OT Comply evidence for this practice"
+                        style={{ display: "flex", alignItems: "center", gap: 4, color: teal, fontSize: 11, fontFamily: "ui-monospace, monospace", textDecoration: "none", whiteSpace: "nowrap" }}
+                      >
+                        <ExternalLink size={10} /> OTC Evidence
+                      </a>
+                    </td>
+                    <td style={{ padding: "9px 12px", maxWidth: 200 }}>
+                      {editingId === p.id ? (
+                        <div style={{ display: "flex", gap: 4 }} onClick={e => e.stopPropagation()}>
+                          <input
+                            autoFocus value={editText} onChange={e => setEditText(e.target.value)}
+                            onKeyDown={e => { if (e.key === "Enter") saveRemarks(p.id, editText); if (e.key === "Escape") setEditingId(null); }}
+                            style={{ flex: 1, background: "#0a0e1a", border: `1px solid ${teal}60`, borderRadius: 5, padding: "4px 8px", color: text, fontSize: 11, fontFamily: "ui-monospace, monospace", minWidth: 120 }}
+                          />
+                          <button onClick={() => saveRemarks(p.id, editText)} disabled={savingId === p.id}
+                            style={{ padding: "4px 8px", background: `${teal}20`, border: `1px solid ${teal}50`, borderRadius: 5, color: teal, fontSize: 10, cursor: "pointer" }}>
+                            {savingId === p.id ? <Loader2 size={10} style={{ animation: "spin 1s linear infinite" }} /> : "✓"}
+                          </button>
+                          <button onClick={() => setEditingId(null)}
+                            style={{ padding: "4px 6px", background: "transparent", border: "none", color: muted, cursor: "pointer" }}>
+                            <X size={10} />
+                          </button>
+                        </div>
+                      ) : (
+                        <div style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={e => e.stopPropagation()}>
+                          <span style={{ color: p.remarks ? text : muted, fontSize: 11, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 160 }}>
+                            {p.remarks || "(add remark)"}
+                          </span>
+                          <button onClick={() => { setEditingId(p.id); setEditText(p.remarks); }}
+                            style={{ background: "transparent", border: "none", color: muted, cursor: "pointer", padding: 2, flexShrink: 0 }}>
+                            <MessageSquare size={10} />
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                    <td style={{ padding: "9px 8px", color: muted }}>
+                      {expanded === p.id ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                    </td>
+                  </tr>
+                  {expanded === p.id && (
+                    <tr key={`${p.id}-exp`} style={{ background: `${navy}30` }}>
+                      <td colSpan={9} style={{ padding: "14px 20px" }}>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                          <div style={{ fontSize: 12, color: text, fontWeight: 600 }}>{p.title}</div>
+                          <div style={{ fontSize: 12, color: muted, lineHeight: 1.6 }}>{p.description}</div>
+                          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 11, fontFamily: "ui-monospace, monospace" }}>
+                            <span style={{ color: muted }}>Domain: <span style={{ color: sky }}>{p.domainFull}</span></span>
+                            <span style={{ color: muted }}>Receipt: <span style={{ color: violet }}>{p.gpReceipt}</span></span>
+                            <span style={{ color: muted }}>Level: <span style={{ color: p.level === "L1" ? teal : violet }}>{p.level}</span></span>
+                          </div>
+                          <a href={p.otComplyApiLink} target="_blank" rel="noopener noreferrer"
+                            style={{ display: "inline-flex", alignItems: "center", gap: 5, color: teal, fontSize: 11, fontFamily: "ui-monospace, monospace", textDecoration: "none" }}>
+                            <ExternalLink size={11} /> View OT Comply intelligence for {p.id}
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* OT Comply note */}
+      <div style={{ padding: "12px 16px", background: `${teal}08`, border: `1px solid ${teal}25`, borderRadius: 10, fontSize: 11.5, color: muted, lineHeight: 1.6 }}>
+        <strong style={{ color: teal }}>OT Comply evidence linking: </strong>
+        Each row links to the OT Comply Document Intelligence API filtered by practice ID. Click "OTC Evidence" to view parsed records uploaded through OT Comply for that specific control. Use the Remarks column to note the source document name, upload date, or assessor notes directly inline.
+      </div>
+    </div>
+  );
+}
+
+// ── PoAM tab ──────────────────────────────────────────────────────────────────
+
+function PoamTab({ token }: { token: string | null }) {
+  const [items, setItems]     = useState<PoamItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [noteId, setNoteId]   = useState<string | null>(null);
+  const [noteText, setNoteText] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const r = await fetch(`${API}/api/cmmc-hub/poam`, { headers });
+      if (r.ok) { const d = await r.json(); setItems(d.items ?? []); }
+    } finally { setLoading(false); }
+  }, [token]);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function addNote(practiceId: string) {
+    if (!noteText.trim()) return;
+    setSavingNote(true);
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      await fetch(`${API}/api/cmmc-hub/poam/${practiceId}/note`, {
+        method: "POST", headers, body: JSON.stringify({ note: noteText }),
+      });
+      setNoteId(null); setNoteText(""); load();
+    } finally { setSavingNote(false); }
+  }
+
+  if (loading) return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "80px 0", gap: 10, color: muted }}>
+      <Loader2 size={18} style={{ animation: "spin 1s linear infinite" }} />
+      <span style={{ fontSize: 13 }}>Loading PoAM items…</span>
+    </div>
+  );
+
+  if (items.length === 0) return (
+    <div style={{ textAlign: "center", padding: "80px 0" }}>
+      <CheckCircle2 size={48} style={{ color: emerald, margin: "0 auto 16px" }} />
+      <div style={{ fontSize: 18, fontWeight: 700, color: emerald, marginBottom: 8 }}>No open PoAM items</div>
+      <div style={{ fontSize: 13, color: muted }}>All applicable CMMC L2 practices are MET or N/A.</div>
+    </div>
+  );
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
+        <div>
+          <div style={{ fontSize: 14, fontWeight: 700, color: text }}>Plan of Action & Milestones</div>
+          <div style={{ fontSize: 11, color: muted, fontFamily: "ui-monospace, monospace", marginTop: 2 }}>{items.length} open items · DoD 12-column format · 90-day remediation window</div>
+        </div>
+      </div>
+
+      {items.map((item, i) => (
+        <div key={item.poamId} style={{
+          background: card, borderRadius: 12,
+          border: `1px solid ${item.status === "PARTIAL" ? `${amber}40` : `${rose}40`}`,
+          borderLeft: `4px solid ${item.status === "PARTIAL" ? amber : rose}`,
+          overflow: "hidden",
+        }}>
+          <div style={{ padding: "16px 20px", cursor: "pointer", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}
+            onClick={() => setExpanded(expanded === item.poamId ? null : item.poamId)}>
+            <div style={{ flex: 1 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 10, fontFamily: "ui-monospace, monospace", fontWeight: 700, color: item.status === "PARTIAL" ? amber : rose, background: item.status === "PARTIAL" ? `${amber}18` : `${rose}18`, padding: "2px 8px", borderRadius: 4 }}>{item.poamId}</span>
+                <span style={{ fontSize: 10, fontFamily: "ui-monospace, monospace", color: sky }}>{item.practiceId}</span>
+                <span style={{ fontSize: 10, fontFamily: "ui-monospace, monospace", color: muted }}>{item.domain} · {item.domainFull}</span>
+              </div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: text, marginBottom: 4 }}>{item.title}</div>
+              <div style={{ fontSize: 11.5, color: muted, lineHeight: 1.6 }}>{item.weakness}</div>
+            </div>
+            <div style={{ textAlign: "right", flexShrink: 0 }}>
+              <div style={{ fontSize: 10, color: muted, fontFamily: "ui-monospace, monospace" }}>Due</div>
+              <div style={{ fontSize: 12, color: amber, fontWeight: 700, fontFamily: "ui-monospace, monospace" }}>{item.scheduledCompletion}</div>
+              <div style={{ marginTop: 6 }}>
+                {expanded === item.poamId ? <ChevronUp size={13} color={muted} /> : <ChevronDown size={13} color={muted} />}
+              </div>
+            </div>
+          </div>
+
+          <AnimatePresence>
+            {expanded === item.poamId && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} style={{ overflow: "hidden" }}>
+                <div style={{ padding: "0 20px 18px", borderTop: `1px solid rgba(255,255,255,0.06)` }}>
+                  {/* Milestones */}
+                  <div style={{ marginTop: 14 }}>
+                    <div style={{ fontSize: 10, fontFamily: "ui-monospace, monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8 }}>Milestones</div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      {item.milestones.map((m, mi) => (
+                        <div key={mi} style={{ background: `${navy}40`, border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 8, padding: "8px 12px", fontSize: 11 }}>
+                          <div style={{ color: teal, fontFamily: "ui-monospace, monospace", fontSize: 10 }}>{m.date}</div>
+                          <div style={{ color: text, marginTop: 2 }}>{m.milestone}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Notes */}
+                  <div style={{ marginTop: 14 }}>
+                    <div style={{ fontSize: 10, fontFamily: "ui-monospace, monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8 }}>Corrective Action Notes</div>
+                    {item.notes.length > 0 ? (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                        {item.notes.map((n, ni) => (
+                          <div key={ni} style={{ fontSize: 11.5, color: "rgba(240,244,255,0.75)", lineHeight: 1.6, padding: "6px 10px", background: "rgba(255,255,255,0.03)", borderRadius: 6, borderLeft: `2px solid ${teal}50` }}>
+                            {n}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div style={{ fontSize: 11, color: muted }}>No notes yet.</div>
+                    )}
+                  </div>
+
+                  {/* Add note */}
+                  {noteId === item.poamId ? (
+                    <div style={{ marginTop: 10, display: "flex", gap: 8 }}>
+                      <input
+                        autoFocus value={noteText} onChange={e => setNoteText(e.target.value)}
+                        onKeyDown={e => { if (e.key === "Enter") addNote(item.practiceId); if (e.key === "Escape") { setNoteId(null); setNoteText(""); } }}
+                        placeholder="Add corrective action note…"
+                        style={{ flex: 1, background: "#0a0e1a", border: `1px solid ${teal}50`, borderRadius: 7, padding: "8px 12px", color: text, fontSize: 12, fontFamily: "ui-monospace, monospace" }}
+                      />
+                      <button onClick={() => addNote(item.practiceId)} disabled={savingNote}
+                        style={{ padding: "8px 14px", background: `${teal}20`, border: `1px solid ${teal}50`, borderRadius: 7, color: teal, cursor: "pointer", fontSize: 12 }}>
+                        {savingNote ? <Loader2 size={12} style={{ animation: "spin 1s linear infinite" }} /> : <Send size={12} />}
+                      </button>
+                      <button onClick={() => { setNoteId(null); setNoteText(""); }}
+                        style={{ padding: "8px 10px", background: "transparent", border: "none", color: muted, cursor: "pointer" }}>
+                        <X size={12} />
+                      </button>
+                    </div>
+                  ) : (
+                    <button onClick={() => setNoteId(item.poamId)}
+                      style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", background: "transparent", border: `1px dashed rgba(255,255,255,0.15)`, borderRadius: 7, color: muted, cursor: "pointer", fontSize: 11 }}>
+                      <Plus size={11} /> Add note
+                    </button>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Exports tab ───────────────────────────────────────────────────────────────
+
+function ExportsTab({ token }: { token: string | null }) {
+  const [downloading, setDownloading] = useState<string | null>(null);
+  const [emailTo, setEmailTo]   = useState("");
+  const [emailNote, setEmailNote] = useState("");
+  const [emailType, setEmailType] = useState<"compliance" | "poam" | "status">("status");
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailResult, setEmailResult] = useState<{ ok?: boolean; error?: string } | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  async function download(path: string, filename: string, key: string) {
+    setErr(null); setDownloading(key);
+    try {
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const r = await fetch(`${API}${path}`, { headers });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+      setDone(key); setTimeout(() => setDone(null), 3000);
+    } catch (e) { setErr(e instanceof Error ? e.message : "Download failed"); }
+    finally { setDownloading(null); }
+  }
+
+  async function sendEmail() {
+    if (!emailTo.includes("@")) { setEmailResult({ error: "Enter a valid email address" }); return; }
+    setSendingEmail(true); setEmailResult(null);
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const r = await fetch(`${API}/api/cmmc-hub/export/email`, {
+        method: "POST", headers,
+        body: JSON.stringify({ to: emailTo, reportType: emailType, note: emailNote }),
+      });
+      const d = await r.json();
+      if (!r.ok) setEmailResult({ error: d.error ?? "Failed to send" });
+      else setEmailResult({ ok: true });
+    } catch { setEmailResult({ error: "Network error" }); }
+    finally { setSendingEmail(false); }
+  }
+
+  const exports = [
+    {
+      key: "compliance", label: "Compliance Scorecard",
+      desc: "All 110 practices · Status · Mechanism · OT Comply links · Remarks",
+      icon: <FileSpreadsheet size={18} />, color: emerald,
+      xlsxPath: "/api/cmmc-hub/export/compliance.xlsx",
+      xlsxFile: `gp-cmmc-compliance-${new Date().toISOString().slice(0,10)}.xlsx`,
+    },
+    {
+      key: "poam", label: "Plan of Action & Milestones",
+      desc: "DoD 12-column PoAM · Partial + Not Met items · Milestones · Notes",
+      icon: <AlertTriangle size={18} />, color: amber,
+      xlsxPath: "/api/cmmc-hub/export/poam.xlsx",
+      xlsxFile: `gp-cmmc-poam-${new Date().toISOString().slice(0,10)}.xlsx`,
+    },
+    {
+      key: "status-xlsx", label: "Full Status Report (Excel)",
+      desc: "Executive summary · Domain breakdown · Compliance detail · PoAM summary — 3 sheets",
+      icon: <FileSpreadsheet size={18} />, color: sky,
+      xlsxPath: "/api/cmmc-hub/export/status-report.xlsx",
+      xlsxFile: `gp-cmmc-status-report-${new Date().toISOString().slice(0,10)}.xlsx`,
+    },
+    {
+      key: "status-pdf", label: "Full Status Report (PDF)",
+      desc: "Printable PDF · Score card · Domain table · PoAM · Evidence list · Suitable for email or audit binder",
+      icon: <FilePdf size={18} />, color: rose,
+      pdfPath: "/api/cmmc-hub/export/status-report.pdf",
+      pdfFile: `gp-cmmc-status-report-${new Date().toISOString().slice(0,10)}.pdf`,
+    },
+  ] as const;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      {/* Export cards */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 14 }}>
+        {exports.map(exp => (
+          <div key={exp.key} style={{ background: card, border: `1px solid ${exp.color}35`, borderTop: `3px solid ${exp.color}60`, borderRadius: 12, padding: "20px 20px 16px", display: "flex", flexDirection: "column", gap: 12 }}>
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+              <div style={{ padding: 10, borderRadius: 9, background: `${exp.color}18`, color: exp.color, flexShrink: 0 }}>{exp.icon}</div>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: text, marginBottom: 4 }}>{exp.label}</div>
+                <div style={{ fontSize: 11.5, color: muted, lineHeight: 1.6 }}>{exp.desc}</div>
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 8, marginTop: "auto", flexWrap: "wrap" }}>
+              {done === exp.key && <span style={{ fontSize: 11, color: emerald, display: "flex", alignItems: "center", gap: 4 }}><CheckCircle2 size={11} /> Downloaded</span>}
+              {err && downloading === null && exp.key === done && <span style={{ fontSize: 11, color: rose }}>{err}</span>}
+              {"xlsxPath" in exp && (
+                <button
+                  onClick={() => download(exp.xlsxPath, exp.xlsxFile, exp.key)}
+                  disabled={downloading === exp.key}
+                  style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: 8, background: `${exp.color}20`, border: `1px solid ${exp.color}50`, color: exp.color, fontWeight: 700, fontSize: 12, fontFamily: "ui-monospace, monospace", cursor: downloading === exp.key ? "wait" : "pointer" }}
+                >
+                  {downloading === exp.key ? <Loader2 size={12} style={{ animation: "spin 1s linear infinite" }} /> : <Download size={12} />}
+                  {downloading === exp.key ? "Building…" : "Download Excel"}
+                </button>
+              )}
+              {"pdfPath" in exp && (
+                <button
+                  onClick={() => download(exp.pdfPath, exp.pdfFile, exp.key)}
+                  disabled={downloading === exp.key}
+                  style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: 8, background: `${exp.color}20`, border: `1px solid ${exp.color}50`, color: exp.color, fontWeight: 700, fontSize: 12, fontFamily: "ui-monospace, monospace", cursor: downloading === exp.key ? "wait" : "pointer" }}
+                >
+                  {downloading === exp.key ? <Loader2 size={12} style={{ animation: "spin 1s linear infinite" }} /> : <Download size={12} />}
+                  {downloading === exp.key ? "Building…" : "Download PDF"}
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Email section */}
+      <div style={{ background: card, border: `1px solid ${violet}35`, borderRadius: 14, padding: "22px 24px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+          <Mail size={18} style={{ color: violet }} />
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: text }}>Email Report</div>
+            <div style={{ fontSize: 11.5, color: muted }}>Send any report as an Excel attachment via Guardian Posse email</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <input value={emailTo} onChange={e => setEmailTo(e.target.value)}
+              placeholder="recipient@example.com"
+              style={{ flex: 2, minWidth: 200, background: "#0a0e1a", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "9px 14px", color: text, fontSize: 12.5, fontFamily: "ui-monospace, monospace" }}
+            />
+            <select value={emailType} onChange={e => setEmailType(e.target.value as typeof emailType)}
+              style={{ flex: 1, minWidth: 180, background: card, border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "9px 14px", color: text, fontSize: 12, fontFamily: "ui-monospace, monospace" }}>
+              <option value="status">Full Status Report</option>
+              <option value="compliance">Compliance Scorecard</option>
+              <option value="poam">PoAM Only</option>
+            </select>
+          </div>
+          <textarea value={emailNote} onChange={e => setEmailNote(e.target.value)}
+            placeholder="Optional note to include in the email body…"
+            rows={2}
+            style={{ background: "#0a0e1a", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "9px 14px", color: text, fontSize: 12.5, fontFamily: "ui-monospace, monospace", resize: "vertical" }}
+          />
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <button
+              onClick={sendEmail} disabled={sendingEmail || !emailTo}
+              style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 20px", borderRadius: 8, background: sendingEmail ? `${violet}10` : `${violet}20`, border: `1px solid ${violet}50`, color: violet, fontWeight: 700, fontSize: 12.5, fontFamily: "ui-monospace, monospace", cursor: sendingEmail ? "wait" : "pointer" }}
+            >
+              {sendingEmail ? <Loader2 size={13} style={{ animation: "spin 1s linear infinite" }} /> : <Send size={13} />}
+              {sendingEmail ? "Sending…" : "Send Report"}
+            </button>
+            {emailResult?.ok && <span style={{ fontSize: 12, color: emerald, display: "flex", alignItems: "center", gap: 5 }}><CheckCircle2 size={13} /> Sent successfully</span>}
+            {emailResult?.error && <span style={{ fontSize: 12, color: rose, display: "flex", alignItems: "center", gap: 5 }}><AlertTriangle size={13} /> {emailResult.error}</span>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Uploads tab ───────────────────────────────────────────────────────────────
+
+function UploadsTab({ token }: { token: string | null }) {
+  const [uploads, setUploads] = useState<Upload[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [practiceId, setPracticeId] = useState("");
+  const [description, setDescription] = useState("");
+  const [uploadResult, setUploadResult] = useState<{ ok?: boolean; error?: string; name?: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const r = await fetch(`${API}/api/cmmc-hub/evidence/uploads`, { headers });
+      if (r.ok) { const d = await r.json(); setUploads(d.uploads ?? []); }
+    } finally { setLoading(false); }
+  }, [token]);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function handleUpload() {
+    const file = fileRef.current?.files?.[0];
+    if (!file) { setUploadResult({ error: "Select a file first" }); return; }
+    setUploading(true); setUploadResult(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      if (practiceId) formData.append("practiceId", practiceId);
+      if (description) formData.append("description", description);
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const r = await fetch(`${API}/api/cmmc-hub/evidence/upload`, { method: "POST", headers, body: formData });
+      const d = await r.json();
+      if (!r.ok) setUploadResult({ error: d.error ?? "Upload failed" });
+      else { setUploadResult({ ok: true, name: d.originalName }); load(); if (fileRef.current) fileRef.current.value = ""; }
+    } catch { setUploadResult({ error: "Network error" }); }
+    finally { setUploading(false); }
+  }
+
+  function formatBytes(b: number) {
+    if (b < 1024) return `${b} B`;
+    if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+    return `${(b / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      {/* Upload card */}
+      <div style={{ background: card, border: `1px solid ${sky}35`, borderRadius: 14, padding: "22px 24px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+          <Paperclip size={18} style={{ color: sky }} />
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: text }}>Upload Evidence Artifact</div>
+            <div style={{ fontSize: 11.5, color: muted }}>PDF, DOCX, PNG, JPG, TXT, ZIP · max 20 MB · Linked to a specific CMMC practice</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.txt,.zip"
+              style={{ flex: 2, minWidth: 200, background: "#0a0e1a", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "8px 12px", color: text, fontSize: 12, fontFamily: "ui-monospace, monospace" }}
+            />
+            <input value={practiceId} onChange={e => setPracticeId(e.target.value)}
+              placeholder="Practice ID (e.g. AC.L2-3.1.5)"
+              style={{ flex: 1, minWidth: 180, background: "#0a0e1a", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "8px 12px", color: text, fontSize: 12, fontFamily: "ui-monospace, monospace" }}
+            />
+          </div>
+          <input value={description} onChange={e => setDescription(e.target.value)}
+            placeholder="Description (e.g. 'Access control policy v2.3 approved 2026-08-01')"
+            style={{ background: "#0a0e1a", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "8px 12px", color: text, fontSize: 12, fontFamily: "ui-monospace, monospace" }}
+          />
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <button onClick={handleUpload} disabled={uploading}
+              style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 20px", borderRadius: 8, background: `${sky}20`, border: `1px solid ${sky}50`, color: sky, fontWeight: 700, fontSize: 12.5, fontFamily: "ui-monospace, monospace", cursor: uploading ? "wait" : "pointer" }}>
+              {uploading ? <Loader2 size={13} style={{ animation: "spin 1s linear infinite" }} /> : <Upload size={13} />}
+              {uploading ? "Uploading…" : "Upload Artifact"}
+            </button>
+            {uploadResult?.ok && <span style={{ fontSize: 12, color: emerald, display: "flex", alignItems: "center", gap: 5 }}><CheckCircle2 size={13} /> {uploadResult.name} uploaded</span>}
+            {uploadResult?.error && <span style={{ fontSize: 12, color: rose, display: "flex", alignItems: "center", gap: 5 }}><AlertTriangle size={13} /> {uploadResult.error}</span>}
+          </div>
+        </div>
+      </div>
+
+      {/* Upload list */}
+      <div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: text }}>{uploads.length} Evidence Artifact{uploads.length !== 1 ? "s" : ""}</div>
+          <button onClick={load} style={{ display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", background: "transparent", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 7, color: muted, cursor: "pointer", fontSize: 11 }}>
+            <RefreshCw size={11} /> Refresh
+          </button>
+        </div>
+        {loading ? (
+          <div style={{ color: muted, fontSize: 13, textAlign: "center", padding: "40px 0" }}>Loading uploads…</div>
+        ) : uploads.length === 0 ? (
+          <div style={{ color: muted, fontSize: 13, textAlign: "center", padding: "40px 0" }}>No evidence artifacts uploaded yet.</div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {uploads.map((u: Upload) => (
+              <div key={u.uploadId} style={{ background: card, border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 10, padding: "14px 16px", display: "flex", alignItems: "flex-start", gap: 14 }}>
+                <div style={{ padding: 8, background: `${sky}15`, borderRadius: 7, color: sky, flexShrink: 0 }}>
+                  <Paperclip size={14} />
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: text, marginBottom: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{u.originalName}</div>
+                  <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 11, color: muted, fontFamily: "ui-monospace, monospace" }}>
+                    {u.practiceId && u.practiceId !== "unlinked" && <span style={{ color: sky }}>Practice: {u.practiceId}</span>}
+                    <span>{formatBytes(u.size)}</span>
+                    <span>{new Date(u.uploadedAt).toLocaleDateString()}</span>
+                  </div>
+                  {u.description && <div style={{ fontSize: 11.5, color: muted, marginTop: 3, lineHeight: 1.5 }}>{u.description}</div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Main page ─────────────────────────────────────────────────────────────────
+
+export default function CmmcEvidence() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const token: string | null = isLoaded && isSignedIn ? (localStorage.getItem("gp_token")) : null;
+
+  const [tab, setTab]     = useState<Tab>("overview");
+  const [status, setStatus] = useState<HubStatus | null>(null);
+  const [loadingStatus, setLoadingStatus] = useState(true);
+
+  const loadStatus = useCallback(async () => {
+    setLoadingStatus(true);
+    try {
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const r = await fetch(`${API}/api/cmmc-hub/status`, { headers });
+      if (r.ok) setStatus(await r.json());
+    } finally { setLoadingStatus(false); }
+  }, [token]);
+
+  useEffect(() => { loadStatus(); }, [loadStatus]);
+
+  return (
+    <div style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "'Raleway', sans-serif" }}>
+      <style>{`
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        * { box-sizing: border-box; }
+        input, textarea, select { outline: none; }
+        input::placeholder, textarea::placeholder { color: rgba(240,244,255,0.30); }
+      `}</style>
+
+      {/* Hero */}
+      <section style={{ padding: "56px 28px 32px", maxWidth: 1100, margin: "0 auto" }}>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 20 }}>
+            <div>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 6, border: `1px solid ${teal}40`, background: `${teal}12`, fontSize: 9.5, fontFamily: "ui-monospace, monospace", letterSpacing: "0.2em", color: teal, fontWeight: 700, textTransform: "uppercase", marginBottom: 12 }}>
+                <Shield size={10} /> Guardian Posse · CMMC L2 Evidence Hub
+              </div>
+              <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(28px,4vw,48px)", fontWeight: 700, margin: "0 0 8px", lineHeight: 1.1, color: text }}>
+                CMMC Level 2{" "}
+                <span style={{ background: `linear-gradient(90deg, ${teal}, ${violet})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+                  Evidence Hub
+                </span>
+              </h1>
+              <p style={{ color: muted, fontSize: 13.5, lineHeight: 1.7, maxWidth: 640, margin: 0 }}>
+                110-practice compliance scorecard · OT Comply evidence links · Inline remarks · DoD PoAM tracking · Excel & PDF exports · Email reports · Evidence artifact uploads
+              </p>
+            </div>
+            {!loadingStatus && status && (
+              <div style={{ display: "flex", gap: 10, alignItems: "center", flexShrink: 0 }}>
+                <ScoreRing pct={status.score.pct} size={80} />
+                <div>
+                  <div style={{ fontSize: 10, color: muted, fontFamily: "ui-monospace, monospace" }}>SPRS</div>
+                  <div style={{ fontSize: 22, fontWeight: 700, color: status.score.sprs >= 0 ? emerald : rose, fontFamily: "'Cormorant Garamond', serif" }}>{status.score.sprs}</div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Auth notice */}
+          {isLoaded && !isSignedIn && (
+            <div style={{ padding: "10px 16px", borderRadius: 9, background: `${amber}0e`, border: `1px solid ${amber}35`, fontSize: 12.5, color: muted, display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
+              <AlertTriangle size={13} style={{ color: amber, flexShrink: 0 }} />
+              Sign in to download exports and access the full evidence hub. Scorecard data shown in read-only mode.
+            </div>
+          )}
+        </motion.div>
+      </section>
+
+      {/* Content */}
+      <section style={{ padding: "0 28px 80px", maxWidth: 1100, margin: "0 auto" }}>
+        <TabNav active={tab} onChange={setTab} />
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+          >
+            {tab === "overview"  && <OverviewTab status={status} />}
+            {tab === "evidence"  && <EvidenceTableTab token={token} />}
+            {tab === "poam"      && <PoamTab token={token} />}
+            {tab === "exports"   && <ExportsTab token={token} />}
+            {tab === "uploads"   && <UploadsTab token={token} />}
+          </motion.div>
+        </AnimatePresence>
+      </section>
+
+      {/* Coach callout */}
+      <section style={{ padding: "0 28px 60px", maxWidth: 1100, margin: "0 auto" }}>
+        <div style={{ background: card, border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 14, padding: "22px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+          <div>
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: text, marginBottom: 4 }}>CMMC Coach — Guided Remediation</div>
+            <div style={{ fontSize: 12, color: muted }}>Use the CMMC L1 Coach or L2 Coach to get plain-English guidance, auto-generate policy templates, and record evidence for individual controls.</div>
+          </div>
+          <div style={{ display: "flex", gap: 10 }}>
+            <a href="/spiderclaw-cmmc-coach" style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", background: `${emerald}18`, border: `1px solid ${emerald}45`, borderRadius: 8, color: emerald, fontSize: 12, fontWeight: 700, fontFamily: "ui-monospace, monospace", textDecoration: "none" }}>
+              L1 Coach (17)
+            </a>
+            <a href="/spiderclaw-cmmc-l2" style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", background: `${violet}18`, border: `1px solid ${violet}45`, borderRadius: 8, color: violet, fontSize: 12, fontWeight: 700, fontFamily: "ui-monospace, monospace", textDecoration: "none" }}>
+              L2 Coach (110)
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Disclaimer */}
+      <section style={{ padding: "0 28px 60px", maxWidth: 1100, margin: "0 auto" }}>
+        <div style={{ padding: "16px 20px", borderRadius: 10, background: card, border: `1px solid rgba(255,255,255,0.06)`, fontSize: 11.5, color: muted, lineHeight: 1.75, display: "flex", gap: 10 }}>
+          <AlertTriangle size={13} style={{ color: amber, flexShrink: 0, marginTop: 2 }} />
+          <span>
+            <strong style={{ color: text }}>Evidence hub disclaimer — </strong>
+            This hub is a self-generated posture artifact produced by the Guardian Posse platform. It supports pre-assessment preparation, federal program engagement, and continuous posture monitoring. It is not a certification or third-party audit opinion. Formal CMMC L2 certification requires a C3PAO assessment. Federal engagement delivered via{" "}
+            <a href="https://brownfederalservices.com" target="_blank" rel="noopener noreferrer" style={{ color: teal }}>Brown Federal Services (BFS)</a>.
+          </span>
+        </div>
+      </section>
+
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Raleway:wght@400;500;600;700&display=swap" />
     </div>
   );
 }
