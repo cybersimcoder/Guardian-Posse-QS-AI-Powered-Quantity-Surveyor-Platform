@@ -98,6 +98,28 @@ async function req(
   return { status: res.status };
 }
 
+/** Like req() but also returns the parsed JSON body */
+async function reqJson(
+  method: string,
+  path: string,
+  withKey = false,
+  body?: object,
+): Promise<{ status: number; body: Record<string, unknown> }> {
+  await serverReady;
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (withKey) headers["x-api-key"] = "test-key";
+  const res = await fetch(`${baseUrl}/c2edge${path}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  let parsed: Record<string, unknown> = {};
+  try { parsed = (await res.json()) as Record<string, unknown>; } catch { /* ignore */ }
+  return { status: res.status, body: parsed };
+}
+
 // ── Tests — 401 without key (all routes) ──────────────────────────────────────
 describe("c2-edge smoke tests (GP-#2020–#2029)", () => {
   describe("unauthenticated → 401 on every route", () => {
@@ -254,6 +276,140 @@ describe("c2-edge smoke tests (GP-#2020–#2029)", () => {
         model: "llama3.2",
       });
       expect(status).toBe(400);
+    });
+  });
+
+  // ── Task 2: C2EL-CR end-to-end log flush chain ────────────────────────────
+  //
+  // Regulatory mapping:
+  //   NIST SP 800-53  AU-9  (Protection of Audit Information)
+  //   NIST SP 800-53  AU-2  (Event Logging)
+  //   IEC 62443-3-3   SR 6.1 (Audit Log Accessibility)
+  //   CMMC L2         AU.L2-3.3.2 (User Actions Traceable)
+  //
+  // Two-hop chain: Pi → /log-ingest (Edge buffer) → /log-relay/flush (Hub store)
+  describe("C2EL-CR end-to-end — Pi ingest → Edge flush (NIST AU-9/AU-2, IEC 62443 SR 6.1, CMMC AU.L2-3.3.2)", () => {
+    it("Pi log-ingest reports buffered:N, then log-relay/flush accepts N events — full audit chain passes", async () => {
+      const events = [
+        { src: "gp-api-server",  msg: "service-start",   level: "info" },
+        { src: "gp-api-server",  msg: "heartbeat-sent",  level: "info" },
+        { src: "gp-fleet-check", msg: "all-nodes-ok",    level: "info" },
+      ];
+      const nodeId  = "pi-e2e-chain-01";
+      const edgeId  = "mac-mini-e2e-01";
+      const ts      = new Date().toISOString();
+
+      // Step 1 — Pi pushes raw log events to Edge buffer (C2EL-CR)
+      const ingest = await reqJson("POST", "/log-ingest", true, { nodeId, events, ts });
+      expect(ingest.status).toBe(200);
+      expect(ingest.body.ok).toBe(true);
+      expect(ingest.body.buffered).toBe(3);
+      expect(ingest.body.nodeId).toBe(nodeId);
+
+      // Step 2 — Edge daemon flushes buffered log count to Hub (C2EL-CR flush)
+      const flush = await reqJson("POST", "/log-relay/flush", true, {
+        nodeId:     edgeId,
+        eventCount: events.length,
+        events,
+        ts,
+      });
+      expect(flush.status).toBe(200);
+      expect(flush.body.ok).toBe(true);
+      expect(flush.body.accepted).toBe(3);
+      // Hub returns an ISO timestamp confirming receipt
+      expect(typeof flush.body.ts).toBe("string");
+    });
+
+    it("log-ingest with empty events array still returns ok:true buffered:0 (no-op is non-fatal — NIST AU-9 non-breaking)", async () => {
+      const r = await reqJson("POST", "/log-ingest", true, {
+        nodeId: "pi-e2e-empty-01",
+        events: [],
+        ts:     new Date().toISOString(),
+      });
+      expect(r.status).toBe(200);
+      expect(r.body.ok).toBe(true);
+      expect(r.body.buffered).toBe(0);
+    });
+
+    it("log-relay/flush without nodeId → 400 (IEC 62443 SR 6.1 — every log record must identify its origin)", async () => {
+      const r = await reqJson("POST", "/log-relay/flush", true, {
+        eventCount: 5,
+      });
+      expect(r.status).toBe(400);
+      expect(typeof r.body.error).toBe("string");
+    });
+  });
+
+  // ── Task 3: C2EI-CR inference relay — Ollama unreachable → 502 ────────────
+  //
+  // Regulatory mapping:
+  //   NIST SP 800-53  SI-10  (Information Input Validation)
+  //   NIST SP 800-53  SC-5   (Denial-of-Service Protection — clear fail, no hang)
+  //   IEC 62443-3-3   SR 7.7 (Control System Management)
+  //   CMMC L2         IA.L2-3.5.1 (Authenticator Management)
+  //
+  // The route must return 502 {error:"ollama_unreachable"} — never hang, never
+  // silently swallow the failure — so Pi clients can surface a clear error.
+  describe("C2EI-CR inference/relay — Ollama unreachable → 502 (NIST SI-10/SC-5, IEC 62443 SR 7.7)", () => {
+    let _realFetch: typeof globalThis.fetch;
+
+    beforeAll(() => {
+      _realFetch = globalThis.fetch;
+      // Intercept only Ollama-bound requests (port 11434 or GP_OLLAMA_URL pattern)
+      // so the test-server fetch calls still work normally.
+      vi.stubGlobal("fetch", async (
+        input: string | URL | Request,
+        init?: RequestInit,
+      ): Promise<Response> => {
+        const urlStr =
+          typeof input === "string"     ? input
+          : input instanceof URL        ? input.href
+          : (input as Request).url;
+        if (urlStr.includes("11434") || urlStr.includes("ollama")) {
+          // Simulate ECONNREFUSED — exactly what the daemon sees when Ollama is down
+          const err = Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:11434"), {
+            code: "ECONNREFUSED",
+          });
+          throw err;
+        }
+        return _realFetch(input, init);
+      });
+    });
+
+    afterAll(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("POST /inference/relay with valid body + Ollama down → 502 error:ollama_unreachable", async () => {
+      const r = await reqJson("POST", "/inference/relay", true, {
+        nodeId: "pi-ollama-down-01",
+        model:  "llama3.2",
+        prompt: "What is the CMMC L2 IR domain requirement?",
+      });
+      expect(r.status).toBe(502);
+      expect(r.body.error).toBe("ollama_unreachable");
+      // detail field surfaces the raw error message to the Pi client
+      expect(typeof r.body.detail).toBe("string");
+    });
+
+    it("POST /inference/relay with messages[] + Ollama down → 502 (chat endpoint also fails clean)", async () => {
+      const r = await reqJson("POST", "/inference/relay", true, {
+        nodeId:   "pi-ollama-down-02",
+        model:    "llama3.2",
+        messages: [{ role: "user", content: "Is NERC CIP-007 about network security?" }],
+      });
+      expect(r.status).toBe(502);
+      expect(r.body.error).toBe("ollama_unreachable");
+    });
+
+    it("authentication gate still fires before Ollama is attempted — 401 without key", async () => {
+      // Should 401 before any fetch to Ollama is attempted
+      const r = await reqJson("POST", "/inference/relay", false, {
+        nodeId: "pi-no-auth",
+        model:  "llama3.2",
+        prompt: "hello",
+      });
+      expect(r.status).toBe(401);
     });
   });
 });

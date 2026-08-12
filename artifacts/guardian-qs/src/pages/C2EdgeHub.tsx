@@ -69,6 +69,173 @@ function arcsColor(status?: string): string {
   return "text-red-400";
 }
 
+// ── Regulatory control definitions ───────────────────────────────────────────
+interface RegMapping { fw: string; id: string; title: string }
+interface SecurityControl {
+  label: string;
+  detail: string;
+  alwaysActive: boolean;
+  activeKey?: string; // resolved at render time
+  regs: RegMapping[];
+}
+
+const SECURITY_CONTROLS: SecurityControl[] = [
+  {
+    label: "API Key Auth (x-api-key)",
+    detail: "Every Hub route requires x-api-key before the handler executes",
+    alwaysActive: true,
+    regs: [
+      { fw: "NIST SP 800-53", id: "AC-3",        title: "Access Enforcement" },
+      { fw: "CMMC L2",        id: "AC.L2-3.1.2", title: "Transaction Control" },
+      { fw: "IEC 62443",      id: "SR 1.1",       title: "Human User Identification" },
+    ],
+  },
+  {
+    label: "VeriGate CRTA Attestation",
+    detail: "Hub countersigns every Edge attestation; Merkle-chained records",
+    alwaysActive: false,
+    activeKey: "anchors",
+    regs: [
+      { fw: "NIST SP 800-53", id: "AU-10",         title: "Non-Repudiation" },
+      { fw: "CMMC L2",        id: "AU.L2-3.3.1",   title: "Audit Events Recorded" },
+      { fw: "IEC 62443",      id: "SR 6.1",         title: "Audit Log Accessibility" },
+    ],
+  },
+  {
+    label: "ML-KEM-768 PQ Key Vault",
+    detail: "Post-quantum key grants issued by Hub, delivered to Pi via Edge",
+    alwaysActive: false,
+    activeKey: "grants",
+    regs: [
+      { fw: "NIST SP 800-53", id: "SC-12",          title: "Cryptographic Key Mgmt" },
+      { fw: "CMMC L2",        id: "SC.L2-3.13.10",  title: "Key Management" },
+      { fw: "NIST SP 800-208",id: "§4",              title: "Post-Quantum Readiness" },
+    ],
+  },
+  {
+    label: "WireGuard PQ Channels (C2EN-CR)",
+    detail: "ML-KEM-768 session keys; CRTA receipt on every topology change",
+    alwaysActive: false,
+    activeKey: "nodes",
+    regs: [
+      { fw: "NIST SP 800-53", id: "SC-8",           title: "Transmission Confidentiality" },
+      { fw: "CMMC L2",        id: "SC.L2-3.13.8",   title: "Data-in-Transit Encryption" },
+      { fw: "IEC 62443",      id: "SR 4.1",          title: "Comms Integrity" },
+    ],
+  },
+  {
+    label: "Hub Absence Protocol (C2EH-CR)",
+    detail: "90 s gap triggers self-issued emergency delegation; scoped token only",
+    alwaysActive: true,
+    regs: [
+      { fw: "NIST SP 800-53", id: "CP-9",           title: "System Backup / Continuity" },
+      { fw: "CMMC L2",        id: "RE.L2-3.11.2",   title: "System Recovery Practice" },
+      { fw: "IEC 62443",      id: "SR 7.1",          title: "DoS Protection" },
+    ],
+  },
+  {
+    label: "Audit Log Chain (c2e_attestation_log)",
+    detail: "Every action writes a tamper-evident type+payload row; full audit trail",
+    alwaysActive: true,
+    regs: [
+      { fw: "NIST SP 800-53", id: "AU-9",           title: "Audit Log Protection" },
+      { fw: "CMMC L2",        id: "AU.L2-3.3.2",    title: "User Actions Traceable" },
+      { fw: "IEC 62443",      id: "SR 6.2",          title: "Continuous Monitoring" },
+    ],
+  },
+  {
+    label: "Pi Log Ingestion Audit (C2EL-CR)",
+    detail: "Pi-side events buffered to .jsonl and audit-logged before Hub flush",
+    alwaysActive: true,
+    regs: [
+      { fw: "NIST SP 800-53", id: "AU-2",           title: "Event Logging" },
+      { fw: "CMMC L2",        id: "AU.L2-3.3.1",    title: "Audit Logging" },
+      { fw: "IEC 62443",      id: "SR 6.1",          title: "Audit Log Availability" },
+    ],
+  },
+  {
+    label: "Edge Inference Relay Auth (C2EI-CR)",
+    detail: "Pi inference requests authenticated before proxying to Ollama; 502 on Ollama down",
+    alwaysActive: true,
+    regs: [
+      { fw: "NIST SP 800-53", id: "SI-10",          title: "Information Input Validation" },
+      { fw: "CMMC L2",        id: "IA.L2-3.5.1",    title: "Authenticator Mgmt" },
+      { fw: "IEC 62443",      id: "SR 1.13",         title: "Access via Untrusted Networks" },
+    ],
+  },
+];
+
+// ── Security Controls Panel ───────────────────────────────────────────────────
+function SecurityControlsPanel({
+  nodes, anchors, grants,
+}: {
+  nodes: EdgeNode[];
+  anchors: AttestationEntry[];
+  grants: AttestationEntry[];
+}) {
+  const activeMap: Record<string, boolean> = {
+    anchors: anchors.length > 0,
+    grants:  grants.length > 0,
+    nodes:   nodes.length > 0,
+  };
+
+  const activeCount = SECURITY_CONTROLS.filter(
+    c => c.alwaysActive || (c.activeKey ? activeMap[c.activeKey] : false),
+  ).length;
+
+  return (
+    <div className="rounded-xl border border-emerald-900/40 bg-emerald-950/20 p-4">
+      <div className="flex items-center gap-2 mb-3 flex-wrap">
+        <Shield size={14} className="text-emerald-400" />
+        <span className="text-sm font-semibold text-emerald-300">Security Controls Active</span>
+        <span className={`text-xs font-mono rounded-full px-2 py-0.5 ${activeCount === SECURITY_CONTROLS.length ? "bg-emerald-900/50 text-emerald-300" : "bg-amber-900/50 text-amber-300"}`}>
+          {activeCount}/{SECURITY_CONTROLS.length}
+        </span>
+        <span className="ml-auto text-[10px] text-slate-500 font-mono hidden sm:inline">
+          NIST SP 800-53 · CMMC L2 · IEC 62443-3-3
+        </span>
+      </div>
+      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-2">
+        {SECURITY_CONTROLS.map(ctrl => {
+          const active = ctrl.alwaysActive || (ctrl.activeKey ? activeMap[ctrl.activeKey] : false);
+          return (
+            <div
+              key={ctrl.label}
+              className={`rounded-lg border px-3 py-2 flex flex-col gap-1 ${
+                active
+                  ? "border-emerald-800/40 bg-emerald-950/30"
+                  : "border-slate-700/40 bg-slate-800/30"
+              }`}
+            >
+              <div className="flex items-center gap-1.5">
+                {active
+                  ? <CheckCircle size={11} className="text-emerald-400 flex-shrink-0" />
+                  : <AlertTriangle size={11} className="text-amber-500 flex-shrink-0" />}
+                <span className={`text-[11px] font-semibold leading-tight ${active ? "text-emerald-200" : "text-slate-400"}`}>
+                  {ctrl.label}
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-500 leading-tight">{ctrl.detail}</p>
+              <div className="flex flex-wrap gap-0.5 mt-1">
+                {ctrl.regs.map(r => (
+                  <span
+                    key={r.id}
+                    title={`${r.fw} ${r.id} — ${r.title}`}
+                    className="text-[9px] font-mono rounded px-1 py-0.5 bg-slate-800/60 border border-slate-700/40 text-slate-400 cursor-default"
+                  >
+                    <span className="text-violet-400">{r.id}</span>
+                    <span className="text-slate-500"> {r.fw.replace("NIST SP 800-53", "800-53").replace("IEC 62443", "62443").replace("NIST SP 800-208", "800-208")}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // ── Sub-components ────────────────────────────────────────────────────────────
 function InventionBadge({ gp, code, label }: { gp: string; code: string; label: string }) {
   return (
@@ -237,7 +404,13 @@ export default function C2EdgeHub() {
           Loading C2 Edge telemetry…
         </div>
       ) : (
-        <div className="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="max-w-6xl mx-auto px-4 py-6 flex flex-col gap-4">
+
+          {/* ── Security Controls + Regulatory Mapping (full-width, always first) ── */}
+          <SecurityControlsPanel nodes={nodes} anchors={anchors} grants={grants} />
+
+          {/* ── Invention cards ── */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
 
           {/* C2EA-CR — Edge Node Status */}
           <SectionCard title="Edge Node Status" icon={ShieldCheck} gp="GP-#2020" code="C2EA-CR" label="ARCS" accent="emerald">
@@ -563,6 +736,7 @@ export default function C2EdgeHub() {
             </div>
           </div>
 
+          </div>
         </div>
       )}
     </div>
