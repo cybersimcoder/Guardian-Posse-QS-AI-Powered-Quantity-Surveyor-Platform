@@ -4,16 +4,23 @@
  * Processes with AI to produce compliance-mapped evidence artifacts.
  *
  * Routes:
- *   POST /api/loot/ingest  — Pi2 loot-sync.sh posts here on device connect
- *   GET  /api/loot/list    — list all captured artifacts (auditor view)
- *   GET  /api/loot/:id     — fetch a specific artifact
+ *   POST /api/loot/ingest              — Pi2 loot-sync.sh posts here on device connect
+ *   GET  /api/loot/list                — list all captured artifacts (public for dashboard)
+ *   GET  /api/loot/:id                 — fetch a specific artifact
+ *   GET  /api/loot/pcap/list           — list PCAP files on Hub disk (public for dashboard)
+ *   GET  /api/loot/pcap/download/:filename — stream a PCAP file (requires API key)
  */
 
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
 import { Router, type Request, type Response } from "express";
 import { requireApiKey } from "../middleware/security.js";
 import { chat } from "../lib/aiClient.js";
 
 export const lootRouter = Router();
+
+const PCAP_DIR = process.env.PCAP_DIR ?? "/var/gp/pcap";
 
 interface LootIngestBody {
   timestamp: string;
@@ -111,12 +118,93 @@ Only include flags and controls that are genuinely relevant.`,
   });
 });
 
-// ── GET /list ─────────────────────────────────────────────────────────────────
-lootRouter.get("/list", requireApiKey, (_req: Request, res: Response) => {
+// ── GET /list — public for dashboard (no auth required) ──────────────────────
+lootRouter.get("/list", (_req: Request, res: Response) => {
   return res.json({
     ok: true,
     count: lootStore.length,
     artifacts: [...lootStore].reverse(), // newest first
+  });
+});
+
+// ── GET /pcap/list — list PCAP files on Hub disk ──────────────────────────────
+lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
+  if (!fs.existsSync(PCAP_DIR)) {
+    return res.json({ ok: true, pcaps: [], pcapDir: PCAP_DIR, note: "PCAP directory not yet created — run pcap_start from SpiderClaw C2" });
+  }
+
+  let pcaps: {
+    filename: string;
+    sizeBytes: number;
+    sha256: string;
+    capturedAt: string;
+    nodeId?: string;
+  }[] = [];
+
+  try {
+    const files = fs.readdirSync(PCAP_DIR).filter(f => f.endsWith(".pcap") || f.endsWith(".pcapng"));
+    pcaps = files.map(filename => {
+      const fullPath = path.join(PCAP_DIR, filename);
+      const stat = fs.statSync(fullPath);
+      // Compute SHA-256 of first 64 KB for quick fingerprint (full hash too slow on large captures)
+      let sha256 = "computing";
+      try {
+        const buf = Buffer.alloc(Math.min(65536, stat.size));
+        const fd = fs.openSync(fullPath, "r");
+        const bytesRead = fs.readSync(fd, buf, 0, buf.length, 0);
+        fs.closeSync(fd);
+        sha256 = crypto.createHash("sha256").update(buf.subarray(0, bytesRead)).digest("hex");
+      } catch { /* skip hash on permission error */ }
+
+      // Extract nodeId from filename pattern: ptp-<ts>.pcap, sharkjack-<ts>.pcap, etc.
+      const nodeMatch = filename.match(/^([a-z-]+)-\d+/);
+      const nodeId = nodeMatch ? nodeMatch[1] : undefined;
+
+      return {
+        filename,
+        sizeBytes: stat.size,
+        sha256,
+        capturedAt: stat.mtime.toISOString(),
+        nodeId,
+      };
+    }).sort((a, b) => b.capturedAt.localeCompare(a.capturedAt)); // newest first
+  } catch (err) {
+    console.error("[loot] pcap/list error:", err);
+    return res.status(500).json({ error: "Failed to read PCAP directory" });
+  }
+
+  return res.json({ ok: true, count: pcaps.length, pcaps, pcapDir: PCAP_DIR });
+});
+
+// ── GET /pcap/download/:filename — stream a PCAP file ────────────────────────
+lootRouter.get("/pcap/download/:filename", requireApiKey, (req: Request, res: Response) => {
+  const raw = req.params["filename"];
+  const filename = Array.isArray(raw) ? raw[0]! : raw;
+
+  // Security: prevent path traversal
+  const safe = path.basename(filename);
+  if (safe !== filename || !safe.match(/^[\w\-.]+\.(pcap|pcapng)$/)) {
+    return res.status(400).json({ error: "Invalid filename" });
+  }
+
+  const fullPath = path.join(PCAP_DIR, safe);
+  if (!fs.existsSync(fullPath)) {
+    return res.status(404).json({ error: "PCAP file not found", filename: safe });
+  }
+
+  const stat = fs.statSync(fullPath);
+  res.set({
+    "Content-Type":        "application/vnd.tcpdump.pcap",
+    "Content-Disposition": `attachment; filename="${safe}"`,
+    "Content-Length":      String(stat.size),
+    "X-GP-PCAP-Dir":      PCAP_DIR,
+  });
+
+  const stream = fs.createReadStream(fullPath);
+  stream.pipe(res);
+  stream.on("error", err => {
+    console.error("[loot] pcap stream error:", err);
+    if (!res.headersSent) res.status(500).json({ error: "Stream error" });
   });
 });
 

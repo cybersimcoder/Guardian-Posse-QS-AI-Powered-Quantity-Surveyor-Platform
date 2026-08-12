@@ -535,7 +535,7 @@ function PentestNodesPanel() {
   const [sending,  setSending]   = useState(false);
   const [sendResult, setSendResult] = useState<string | null>(null);
 
-  const CMDS = ['status_check','arp_harvest','ping_host','wifi_scan','l2_harvest','hak5_status','nmap_scan','pcap_start','pcap_stop'];
+  const CMDS = ['status_check','arp_harvest','ping_host','wifi_scan','l2_harvest','hak5_status','nmap_scan','pcap_start','pcap_stop','sharkjack_capture','bunny_run','create_engagement','loot_sync'];
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -761,6 +761,13 @@ function PentestNodesPanel() {
                         <div className="text-rose-400">{new Date(h.attachedAt).toLocaleTimeString()}</div>
                         <div>{h.hkatCrTag.slice(0, 10)}…</div>
                       </div>
+                      <a
+                        href={`${import.meta.env.BASE_URL}loot-viewer`.replace('//', '/')}
+                        className="shrink-0 flex items-center gap-1 px-2 py-1 rounded border border-rose-800/40 bg-rose-950/30 text-rose-400 text-[9px] font-mono hover:bg-rose-900/40 transition-colors"
+                        title="View loot artifacts and PCAP files"
+                      >
+                        Loot →
+                      </a>
                     </div>
                   ))}
                 </div>

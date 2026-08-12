@@ -1,0 +1,333 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Guardian Posse™ — Hak5 Loot Sync
+#  Pulls loot from a Bash Bunny or Packet Squirrel USB mount and posts it to
+#  the GP Hub's loot ingest API, generating a LOOT-CR compliance receipt.
+#
+#  Usage:
+#    bash scripts/offline/loot-sync.sh [OPTIONS]
+#
+#  Options:
+#    --device auto|bashbunny|squirrel|sharkjack  Which device to pull from
+#                                                (default: auto-detect)
+#    --hub-url URL          Hub URL (default: reads HUB_URL from .env.offline)
+#    --node-id ID           Pi node ID (default: hostname)
+#    --loot-dir DIR         Local loot staging dir (default: /var/gp/loot)
+#    --mount-base DIR       USB mount base dir (default: /media/pi or /run/media)
+#    --dry-run              Print what would be synced without doing it
+#    --quiet                Suppress progress output
+#
+#  Automatic udev trigger (add to /etc/udev/rules.d/99-gp-loot-sync.rules):
+#    SUBSYSTEM=="block", ACTION=="add", ENV{ID_FS_LABEL}=="BASHBUNNY",
+#      RUN+="/bin/bash /opt/gp-pentest-pi/loot-sync.sh --device bashbunny"
+#    SUBSYSTEM=="block", ACTION=="add", ENV{ID_FS_LABEL}=="squirrel",
+#      RUN+="/bin/bash /opt/gp-pentest-pi/loot-sync.sh --device squirrel"
+#
+#  Receipts: LOOT-CR (Hub API) · HKAT-CR (auto from pentest agent)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+set -euo pipefail
+
+# ── Defaults ──────────────────────────────────────────────────────────────────
+DEVICE="auto"
+HUB_URL=""
+NODE_ID="$(hostname | tr -d '.-' | head -c 16)"
+LOOT_DIR="/var/gp/loot"
+DRY_RUN=0
+QUIET=0
+
+# Common mount bases — try in order
+MOUNT_BASES=("/media/pi" "/media/$USER" "/run/media/$USER" "/mnt" "/Volumes")
+
+# Device label → mount subdirectory name
+BASHBUNNY_LABELS=("BASHBUNNY" "BashBunny" "bashbunny")
+SQUIRREL_LABELS=("squirrel" "Squirrel" "SQUIRREL" "PacketSquirrel")
+SHARKJACK_NET="172.16.24.1"   # SharkJack default USB-ethernet IP
+
+# ── Argument parsing ──────────────────────────────────────────────────────────
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --device)       DEVICE="$2"; shift 2 ;;
+    --hub-url)      HUB_URL="$2"; shift 2 ;;
+    --node-id)      NODE_ID="$2"; shift 2 ;;
+    --loot-dir)     LOOT_DIR="$2"; shift 2 ;;
+    --mount-base)   MOUNT_BASES=("$2"); shift 2 ;;
+    --dry-run)      DRY_RUN=1; shift ;;
+    --quiet)        QUIET=1; shift ;;
+    *) printf 'Unknown option: %s\n' "$1" >&2; exit 1 ;;
+  esac
+done
+
+# ── Helpers ───────────────────────────────────────────────────────────────────
+log() { [[ $QUIET -eq 1 ]] && return; printf '  %s\n' "$*"; }
+step() { [[ $QUIET -eq 1 ]] && return; printf '\n  ── %s\n' "$*"; }
+ok()   { printf '  ✓ %s\n' "$*"; }
+warn() { printf '  ⚠ %s\n' "$*" >&2; }
+
+# ── Load Hub URL from .env.offline if not provided ────────────────────────────
+ENV_FILE="${OFFLINE_ENV_FILE:-$HOME/.env.offline}"
+if [[ -z "$HUB_URL" ]]; then
+  if [[ -f "$ENV_FILE" ]]; then
+    _stored_url="$(grep '^HUB_URL=' "$ENV_FILE" 2>/dev/null | head -1 | sed 's/^HUB_URL=//' | tr -d '"' || true)"
+    [[ -n "$_stored_url" ]] && HUB_URL="$_stored_url"
+  fi
+  if [[ -z "$HUB_URL" ]] && [[ -f "$HOME/hub-info.env" ]]; then
+    _stored_url="$(grep '^HUB_URL=' "$HOME/hub-info.env" 2>/dev/null | head -1 | sed 's/^HUB_URL=//' | tr -d '"' || true)"
+    [[ -n "$_stored_url" ]] && HUB_URL="$_stored_url"
+  fi
+fi
+HUB_URL="${HUB_URL:-http://localhost:8080}"
+
+KOJIE_API_KEY="${KOJIE_API_KEY:-$(grep '^KOJIE_API_KEY=' "$ENV_FILE" 2>/dev/null | head -1 | sed 's/^KOJIE_API_KEY=//' | tr -d '"' || true)}"
+
+step "Guardian Posse™ Loot Sync"
+log "Hub        : $HUB_URL"
+log "Node ID    : $NODE_ID"
+log "Loot dir   : $LOOT_DIR"
+log "Device     : $DEVICE"
+[[ $DRY_RUN -eq 1 ]] && log "Mode       : DRY RUN (no files written, no API calls)"
+
+# ── Mount point discovery ─────────────────────────────────────────────────────
+find_mount() {
+  local labels=("$@")
+  for base in "${MOUNT_BASES[@]}"; do
+    for label in "${labels[@]}"; do
+      local path="$base/$label"
+      if [[ -d "$path" ]] && mountpoint -q "$path" 2>/dev/null; then
+        echo "$path"; return 0
+      fi
+      # Also check without requiring mountpoint (some systems)
+      if [[ -d "$path/loot" ]]; then
+        echo "$path"; return 0
+      fi
+    done
+  done
+  return 1
+}
+
+# ── Post to Hub loot ingest API ───────────────────────────────────────────────
+post_loot() {
+  local device="$1" count="$2" files_json="$3" raw_preview="$4"
+  local ts
+  ts="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+
+  if [[ $DRY_RUN -eq 1 ]]; then
+    log "DRYRUN: POST $HUB_URL/api-server/api/loot/ingest"
+    log "DRYRUN:   device=$device count=$count"
+    return 0
+  fi
+
+  local payload
+  payload="$(python3 -c "
+import json, sys
+print(json.dumps({
+  'device':    sys.argv[1],
+  'timestamp': sys.argv[2],
+  'fileCount': int(sys.argv[3]),
+  'nodeId':    sys.argv[4],
+  'raw':       sys.argv[5][:500],
+}))
+" "$device" "$ts" "$count" "$NODE_ID" "$raw_preview" 2>/dev/null || \
+  printf '{"device":"%s","timestamp":"%s","fileCount":%s,"nodeId":"%s","raw":""}' \
+    "$device" "$ts" "$count" "$NODE_ID")"
+
+  local http_code
+  http_code="$(curl -s -o /tmp/gp-loot-resp.json -w "%{http_code}" \
+    --max-time 15 \
+    -X POST "$HUB_URL/api-server/api/loot/ingest" \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $KOJIE_API_KEY" \
+    -d "$payload" 2>/dev/null || echo "000")"
+
+  if [[ "$http_code" == "200" ]]; then
+    local artifact_id
+    artifact_id="$(python3 -c "import json,sys; d=json.load(open('/tmp/gp-loot-resp.json')); print(d.get('artifact',{}).get('id','?'))" 2>/dev/null || echo "?")"
+    ok "Loot receipt: $artifact_id ($count files from $device)"
+    return 0
+  else
+    warn "Hub returned HTTP $http_code — loot not registered"
+    [[ -f /tmp/gp-loot-resp.json ]] && cat /tmp/gp-loot-resp.json >&2 || true
+    return 1
+  fi
+}
+
+# ── BASH BUNNY ────────────────────────────────────────────────────────────────
+sync_bashbunny() {
+  step "Bash Bunny"
+  local mount
+  if ! mount="$(find_mount "${BASHBUNNY_LABELS[@]}")"; then
+    warn "Bash Bunny not found. Is it plugged in with switch at position 3 (Arming Mode)?"
+    warn "Expected mount at: /media/pi/BASHBUNNY or /run/media/<user>/BASHBUNNY"
+    return 1
+  fi
+  log "Mount point : $mount"
+
+  local loot_src="$mount/loot"
+  if [[ ! -d "$loot_src" ]]; then
+    warn "No loot folder at $loot_src — no payloads run yet, or device just mounted"
+    return 1
+  fi
+
+  local dest="$LOOT_DIR/bash-bunny-$(date +%s)"
+  local count file_list raw_preview
+
+  count="$(find "$loot_src" -type f | wc -l | tr -d ' ')"
+  file_list="$(find "$loot_src" -type f | head -50 | xargs -I{} basename {} 2>/dev/null | tr '\n' ' ')"
+  raw_preview="BashBunny loot folder: $count files. Preview: $file_list"
+
+  log "Files found : $count"
+  log "Preview     : $file_list"
+
+  if [[ $DRY_RUN -eq 0 ]]; then
+    mkdir -p "$dest"
+    cp -r "$loot_src/." "$dest/" 2>/dev/null || {
+      warn "Copy failed — check permissions on $loot_src"; return 1
+    }
+    ok "Loot staged to $dest"
+  else
+    log "DRYRUN: would copy $loot_src → $dest"
+  fi
+
+  post_loot "BashBunny" "$count" "[]" "$raw_preview"
+}
+
+# ── PACKET SQUIRREL ───────────────────────────────────────────────────────────
+sync_squirrel() {
+  step "Packet Squirrel"
+  local mount
+  if ! mount="$(find_mount "${SQUIRREL_LABELS[@]}")"; then
+    warn "Packet Squirrel not found in Arming Mode."
+    warn "To enter Arming Mode: hold the button while plugging in — LED turns blue"
+    warn "Expected mount at: /media/pi/squirrel"
+    return 1
+  fi
+  log "Mount point : $mount"
+
+  local pcap_src="$mount/loot"
+  [[ -d "$mount/captures" ]] && pcap_src="$mount/captures"
+  [[ -d "$mount/pcap" ]]     && pcap_src="$mount/pcap"
+
+  if [[ ! -d "$pcap_src" ]]; then
+    warn "No capture folder found on Packet Squirrel mount at $mount"
+    log  "Tried: loot/, captures/, pcap/"
+    return 1
+  fi
+
+  local count pcap_files raw_preview
+  count="$(find "$pcap_src" -name "*.pcap" -o -name "*.pcapng" | wc -l | tr -d ' ')"
+  pcap_files="$(find "$pcap_src" \( -name "*.pcap" -o -name "*.pcapng" \) | head -20)"
+  raw_preview="PacketSquirrel PCAPs: $count files. Sizes: $(du -sh "$pcap_src" 2>/dev/null | cut -f1)"
+
+  log "PCAPs found : $count"
+  log "Source dir  : $pcap_src"
+
+  local pcap_dest="$LOOT_DIR/packet-squirrel-$(date +%s)"
+  local gp_pcap_dir="/var/gp/pcap"
+
+  if [[ $DRY_RUN -eq 0 ]]; then
+    mkdir -p "$pcap_dest" "$gp_pcap_dir"
+    # Copy to both the loot staging area and the GP pcap directory
+    cp -r "$pcap_src/." "$pcap_dest/" 2>/dev/null || { warn "Copy failed"; return 1; }
+    find "$pcap_dest" \( -name "*.pcap" -o -name "*.pcapng" \) -exec cp {} "$gp_pcap_dir/" \; 2>/dev/null || true
+    ok "PCAPs staged to $pcap_dest"
+    ok "PCAPs also copied to $gp_pcap_dir"
+
+    # Post each PCAP as a separate loot artifact with its SHA-256
+    while IFS= read -r pcap; do
+      [[ -z "$pcap" ]] && continue
+      local sha size fname
+      sha="$(sha256sum "$pcap" | cut -d' ' -f1 2>/dev/null || echo "unknown")"
+      size="$(stat -c%s "$pcap" 2>/dev/null || stat -f%z "$pcap" 2>/dev/null || echo "0")"
+      fname="$(basename "$pcap")"
+      post_loot "PacketSquirrel" "1" "[]" "PCAP: $fname sha256=$sha size=${size}B"
+    done < <(find "$pcap_dest" \( -name "*.pcap" -o -name "*.pcapng" \) | head -20)
+  else
+    log "DRYRUN: would copy $pcap_src → $pcap_dest and $gp_pcap_dir"
+    log "DRYRUN: would post $count PCAP artifacts to Hub"
+  fi
+}
+
+# ── SHARKJACK (USB-ethernet SSH pull) ─────────────────────────────────────────
+sync_sharkjack() {
+  step "SharkJack"
+  log "SharkJack appears as a USB ethernet interface at $SHARKJACK_NET"
+
+  # Check if SharkJack is reachable
+  if ! ping -c 1 -W 2 "$SHARKJACK_NET" >/dev/null 2>&1; then
+    warn "SharkJack at $SHARKJACK_NET is not reachable"
+    warn "Make sure it's in Arming Mode (switch UP) and the USB-ethernet interface is up"
+    warn "Run: sudo dhclient <interface>  or set static IP on the USB-ethernet NIC"
+    return 1
+  fi
+
+  log "SharkJack reachable at $SHARKJACK_NET"
+  local dest="$LOOT_DIR/sharkjack-$(date +%s)"
+
+  if [[ $DRY_RUN -eq 0 ]]; then
+    mkdir -p "$dest"
+    log "Pulling /root/loot from SharkJack via SCP..."
+    if scp -o StrictHostKeyChecking=no \
+          -o ConnectTimeout=10 \
+          -r "root@$SHARKJACK_NET:/root/loot/" "$dest/" 2>/dev/null; then
+      local count
+      count="$(find "$dest" -type f | wc -l | tr -d ' ')"
+      ok "SharkJack loot pulled: $count files → $dest"
+      post_loot "SharkJack" "$count" "[]" \
+        "SharkJack loot: $count files from $SHARKJACK_NET. Files: $(ls "$dest/loot" 2>/dev/null | head -10 | tr '\n' ' ')"
+    else
+      warn "SCP failed — SharkJack default password is 'hak5shark'"
+      warn "Try manually: ssh root@$SHARKJACK_NET"
+      return 1
+    fi
+  else
+    log "DRYRUN: would SCP root@$SHARKJACK_NET:/root/loot/ → $dest"
+  fi
+}
+
+# ── AUTO-DETECT ───────────────────────────────────────────────────────────────
+auto_detect() {
+  local found=0
+
+  # Try Bash Bunny
+  if find_mount "${BASHBUNNY_LABELS[@]}" >/dev/null 2>&1; then
+    log "Auto-detected: Bash Bunny"
+    sync_bashbunny && found=$((found+1))
+  fi
+
+  # Try Packet Squirrel
+  if find_mount "${SQUIRREL_LABELS[@]}" >/dev/null 2>&1; then
+    log "Auto-detected: Packet Squirrel"
+    sync_squirrel && found=$((found+1))
+  fi
+
+  # Try SharkJack
+  if ping -c 1 -W 1 "$SHARKJACK_NET" >/dev/null 2>&1; then
+    log "Auto-detected: SharkJack at $SHARKJACK_NET"
+    sync_sharkjack && found=$((found+1))
+  fi
+
+  if [[ $found -eq 0 ]]; then
+    warn "No Hak5 devices detected."
+    log  "Checked: Bash Bunny mount, Packet Squirrel mount, SharkJack at $SHARKJACK_NET"
+    log  "Run with --device bashbunny|squirrel|sharkjack to force a specific device"
+    exit 1
+  fi
+}
+
+# ── Main dispatch ─────────────────────────────────────────────────────────────
+printf '\n  ╔══════════════════════════════════════════════════════╗\n'
+printf   '  ║  Guardian Posse™  Hak5 Loot Sync                    ║\n'
+printf   '  ║  Hub: %-46s║\n' "$HUB_URL"
+printf   '  ╚══════════════════════════════════════════════════════╝\n\n'
+
+case "$DEVICE" in
+  auto)        auto_detect ;;
+  bashbunny)   sync_bashbunny ;;
+  squirrel)    sync_squirrel ;;
+  sharkjack)   sync_sharkjack ;;
+  *) warn "Unknown device: $DEVICE (use auto|bashbunny|squirrel|sharkjack)"; exit 1 ;;
+esac
+
+step "Done"
+log "Loot artifacts visible at: $HUB_URL/loot-viewer"
+log "LOOT-CR receipts issued automatically on ingest"

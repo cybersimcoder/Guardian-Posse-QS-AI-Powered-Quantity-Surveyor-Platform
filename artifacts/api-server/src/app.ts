@@ -444,6 +444,13 @@ const ARTB_WRITE_RE  = /^\/(api|api-server\/api)\/artrails\/(telemetry|vcg-gate|
 // InstallerPi — route handler enforces BFS contact gate; both Clerk passes skip.
 const INSTALLER_PI_RE = /^(\/(api|api-server\/api))?\/installer-pi(\/|$)/;
 
+// Loot Viewer public reads — GET /loot/list and GET /loot/pcap/list are intentionally
+// unauthenticated so the Hub dashboard can poll without a signed-in session.
+// POST /ingest, GET /pcap/download, and GET /:id require KOJIE_API_KEY (checked in loot.ts).
+const LOOT_PUBLIC_RE = /^\/(api|api-server\/api)\/loot\/(list|pcap\/list)(\/|$)?(\?.*)?$/;
+// POST /loot/ingest uses KOJIE_API_KEY bearer — Pi2 loot-sync.sh carries no Clerk session.
+const LOOT_INGEST_RE = /^\/(api|api-server\/api)\/loot\/ingest(\/|$)?(\?.*)?$/;
+
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "POST" && FIELD_WRITE_PATHS.has(req.path)) {
     const apiKey = process.env.OTCOMPLY_API_KEY;
@@ -505,6 +512,14 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (INSTALLER_PI_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
+  // Loot Viewer public reads — no session needed for the dashboard polls.
+  if (req.method === "GET" && LOOT_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  // Loot ingest — Pi2 loot-sync.sh sends KOJIE_API_KEY bearer, no Clerk session.
+  if (req.method === "POST" && LOOT_INGEST_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
   // Fall through to Clerk for everything else (including unauthenticated field calls)
   return (clerkMiddleware((req) => ({
     publishableKey: publishableKeyFromHost(
@@ -552,6 +567,14 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   }
   // InstallerPi Enclave — skip second Clerk decoration pass; route handler gates itself.
   if (INSTALLER_PI_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  // Loot Viewer public reads — skip second Clerk decoration pass.
+  if (req.method === "GET" && LOOT_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  // Loot ingest — KOJIE_API_KEY bearer; skip Clerk decoration pass.
+  if (req.method === "POST" && LOOT_INGEST_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   return (clerkMiddleware((req) => ({

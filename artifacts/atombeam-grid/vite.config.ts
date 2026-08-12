@@ -57,6 +57,11 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    // Limit Rollup's native (Rust) thread pool — prevents "failed to spawn
+    // thread: EAGAIN" SIGABRT when multiple Vite instances run simultaneously.
+    rollupOptions: {
+      maxParallelFileOps: 3,
+    },
   },
   server: {
     port,
