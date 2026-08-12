@@ -520,9 +520,9 @@ router.get("/projects/:projectId/payment-structure", async (req, res) => {
 
 router.put("/projects/:projectId/payment-structure", async (req, res) => {
   const projectId = Number(req.params.projectId);
-  const project = await checkProjectAccess(projectId, req);
-  if (!project) return res.status(404).json({ error: "not_found" });
 
+  // Validate inputs BEFORE the DB/auth lookup so a zero contractValue can
+  // never silently overwrite a real stored value (guard fires even on 401/404).
   const { contractValue, tranches } = req.body;
 
   if (typeof contractValue !== "number" || contractValue <= 0) {
@@ -531,6 +531,9 @@ router.put("/projects/:projectId/payment-structure", async (req, res) => {
   if (!Array.isArray(tranches) || tranches.length === 0) {
     return res.status(400).json({ error: "tranches must be a non-empty array" });
   }
+
+  const project = await checkProjectAccess(projectId, req);
+  if (!project) return res.status(404).json({ error: "not_found" });
 
   const [updated] = await db
     .update(projectsTable)

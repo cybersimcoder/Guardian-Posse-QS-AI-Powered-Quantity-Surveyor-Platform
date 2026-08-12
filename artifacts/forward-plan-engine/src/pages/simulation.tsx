@@ -112,7 +112,7 @@ export default function Simulation() {
         )}
 
         {runSim.isPending && (
-          <div className="flex flex-col items-center justify-center gap-3 py-20 text-muted-foreground">
+          <div data-testid="sim-pending-spinner" className="flex flex-col items-center justify-center gap-3 py-20 text-muted-foreground">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
             <div className="font-mono text-sm">Running {Number(runCount).toLocaleString()} Monte Carlo iterations…</div>
           </div>

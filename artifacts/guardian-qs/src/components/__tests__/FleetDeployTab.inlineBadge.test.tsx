@@ -15,6 +15,12 @@ import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, cleanup, waitFor, fireEvent } from "@testing-library/react";
 import FleetDeployTab from "../FleetDeployTab";
 
+// The node table is only rendered inside the "Nodes" sub-tab.
+function switchToNodesTab() {
+  const btns = screen.getAllByRole("button", { name: /Nodes/i });
+  fireEvent.click(btns[0]);
+}
+
 // ---------------------------------------------------------------------------
 // Fixtures
 // ---------------------------------------------------------------------------
@@ -123,10 +129,11 @@ describe("FleetDeployTab — INLINE badge (NKSCV-CR)", () => {
     });
 
     render(<FleetDeployTab {...BASE_PROPS} />);
+    switchToNodesTab();
 
     await waitFor(() => {
       expect(screen.getByText(nodeId)).toBeTruthy();
-    });
+    }, { timeout: 3000 });
 
     const badges = screen.getAllByTestId("inline-badge");
     expect(badges.length).toBeGreaterThan(0);
@@ -140,10 +147,11 @@ describe("FleetDeployTab — INLINE badge (NKSCV-CR)", () => {
     });
 
     render(<FleetDeployTab {...BASE_PROPS} />);
+    switchToNodesTab();
 
     await waitFor(() => {
       expect(screen.getByText(nodeId)).toBeTruthy();
-    });
+    }, { timeout: 3000 });
 
     expect(screen.queryByTestId("inline-badge")).toBeNull();
   });
@@ -156,10 +164,11 @@ describe("FleetDeployTab — INLINE badge (NKSCV-CR)", () => {
     });
 
     render(<FleetDeployTab {...BASE_PROPS} />);
+    switchToNodesTab();
 
     await waitFor(() => {
       expect(screen.getByText(nodeId)).toBeTruthy();
-    });
+    }, { timeout: 3000 });
 
     expect(screen.queryByTestId("inline-badge")).toBeNull();
   });
@@ -172,10 +181,11 @@ describe("FleetDeployTab — INLINE badge (NKSCV-CR)", () => {
     });
 
     render(<FleetDeployTab {...BASE_PROPS} />);
+    switchToNodesTab();
 
     await waitFor(() => {
       expect(screen.getByTestId("inline-badge")).toBeTruthy();
-    });
+    }, { timeout: 3000 });
 
     fireEvent.click(screen.getByTestId("inline-badge"));
 

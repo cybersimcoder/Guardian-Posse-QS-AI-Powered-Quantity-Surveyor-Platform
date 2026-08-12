@@ -41,6 +41,8 @@ export const KNOWN_NON_AI_FALSE_POSITIVES = {
   "lib/aiConfig.ts": "defines the hooks themselves, not a call site",
   "lib/sparkAI.ts":
     "AI toolkit dev console talks directly to a locally-detected Ollama proxy (/__ai/chat) — inherently local, not branched hosted-vs-local",
+  "pages/LootCaptures.tsx":
+    "calls /api/loot-captures (a CRUD endpoint, not an AI inference endpoint) — no slow-model warning needed",
 };
 
 // Only look at the URL argument of an actual `fetch(...)` /

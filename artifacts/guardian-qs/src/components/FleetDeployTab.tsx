@@ -669,6 +669,7 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
         <div className="ml-auto flex items-center gap-2">
           {hubServiceInfo && (
             <span
+              data-testid="hub-service-badge"
               title={hubServiceInfo.plistPath ?? hubServiceInfo.unitPath ?? hubServiceInfo.badge}
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-mono font-semibold ${
                 hubServiceInfo.os === "darwin"

@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/gp-mastery/"
+title = "GP Mastery — President/CIO Certification Program"
+description = "An intensive, interactive certification training program for Guardian Posse's President/CIO. Covers GP's full technology stack, AI governance architecture, cybersecurity capabilities, federal compliance frameworks, sales scripts, objection handling, industry playbooks, and mastery quizzes — structured as a 7-phase progressive learning curriculum with a 0–100 mastery score per domain."
+version = "1.0.0"
+id = "artifacts/gp-mastery"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/gp-mastery/" ]
+localPort = 25119
+
+[services.development]
+run = "pnpm --filter @workspace/gp-mastery run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/gp-mastery", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/gp-mastery/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25119"
+BASE_PATH = "/gp-mastery/"

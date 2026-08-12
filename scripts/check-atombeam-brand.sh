@@ -97,6 +97,17 @@ CSS_FILES=$(find \
     "$FORWARD_PLAN_SRC" \
     -name "*.css" 2>/dev/null | sort -u | grep -v '^$')
 
+# GP_HTML_FILES — index.html in pure GP artifact roots (guardianposse-grid exempt)
+GP_HTML_FILES=$(find \
+    "artifacts/guardian-qs" \
+    "artifacts/guardian-crm" \
+    "artifacts/verified-legal-ai" \
+    "artifacts/kojie-tools" \
+    "artifacts/kojie-talent-scout" \
+    "artifacts/ai-governance-evidence" \
+    "artifacts/forward-plan-engine" \
+    -maxdepth 1 -name "index.html" 2>/dev/null | sort -u | grep -v '^$')
+
 if [ -z "$ALL_FILES" ]; then
   echo "✅  No files found to scan — brand guard passed."
   exit 0
@@ -312,6 +323,27 @@ FNR == 1 { in_block = 0 }
 }
 ' 2>/dev/null)
 
+# ── NeurPac HTML check — index.html in pure GP artifacts (#585 regression gate) ──
+# Flags visible "NeurPac" text in HTML. Lines where NeurPac appears only inside
+# a URL attribute value (href="..." / src="..." / item="...") are excluded because
+# the neurpac-testbed URL path is a technical reference, not a brand display.
+NEURPAC_HTML_MATCHES=""
+if [ -n "$GP_HTML_FILES" ]; then
+  NEURPAC_HTML_MATCHES=$(echo "$GP_HTML_FILES" | tr '\n' '\0' | xargs -0 awk '
+  {
+    if (index($0, "neurpac-brand-ok") > 0) next
+    if (index($0, "NeurPac") == 0) next
+    # Strip URL-attribute values so only visible text is checked
+    line = $0
+    gsub(/href="[^"]*"/, "", line)
+    gsub(/src="[^"]*"/, "", line)
+    gsub(/item="[^"]*"/, "", line)
+    gsub(/content="[^"]*neurpac[^"]*"/,"", line)
+    if (index(line, "NeurPac") > 0) print FILENAME ":" FNR ":" $0
+  }
+  ' 2>/dev/null)
+fi
+
 # ── Combined result ────────────────────────────────────────────────────────────
 BRAND_FAIL=0
 
@@ -378,7 +410,7 @@ else
   echo ""
 fi
 
-if [ -z "$NEURPAC_MATCHES" ]; then
+if [ -z "$NEURPAC_MATCHES" ] && [ -z "$NEURPAC_HTML_MATCHES" ]; then
   echo "✅  No 'NeurPac' brand name in rendered content of pure GP artifacts — brand guard passed."
 else
   BRAND_FAIL=1
@@ -391,11 +423,18 @@ else
   echo "    or forward-plan-engine. (The guardianposse-grid is exempt.)"
   echo "    Import paths and API URL strings are excluded automatically."
   echo ""
-  echo "    Offending lines:"
-  echo "$NEURPAC_MATCHES" | sed 's/^/      /'
+  if [ -n "$NEURPAC_MATCHES" ]; then
+    echo "    Offending lines (TS/TSX):"
+    echo "$NEURPAC_MATCHES" | sed 's/^/      /'
+  fi
+  if [ -n "$NEURPAC_HTML_MATCHES" ]; then
+    echo "    Offending lines (index.html):"
+    echo "$NEURPAC_HTML_MATCHES" | sed 's/^/      /'
+  fi
   echo ""
   echo "    To exempt an intentional reference, add on the same line:"
-  echo "      {/* neurpac-brand-ok */}"
+  echo "      {/* neurpac-brand-ok */}  (TS/TSX)"
+  echo "      <!-- neurpac-brand-ok --> (HTML)"
   echo ""
 fi
 

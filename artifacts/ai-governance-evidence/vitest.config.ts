@@ -10,8 +10,8 @@ export default defineConfig({
     },
   },
   test: {
-    environment: 'node',
+    environment: 'jsdom',
     globals: false,
-    include: ['src/**/*.drift.test.ts', 'src/**/*.smoke.test.ts'],
+    include: ['src/**/*.drift.test.ts', 'src/**/*.smoke.test.ts', 'src/**/*.smoke.test.tsx', 'src/**/*.test.tsx'],
   },
 });

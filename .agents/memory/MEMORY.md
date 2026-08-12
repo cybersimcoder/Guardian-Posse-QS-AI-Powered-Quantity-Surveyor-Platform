@@ -1,3 +1,4 @@
+- [Coverage push 2026-08-12](session-2026-08-12-coverage-push.md) — GlobalNav offsetWidth jsdom fix; FleetDeployTab node table requires "Nodes" tab click; guardian-qs lib+component batch smoke tests.
 - [SSC runtime-bootstrapped table pattern](ssc-table-bootstrap.md) — ssc_bundle_access_requests not in drizzle schema; tests must await exported sscTableReady in beforeAll.
 - [Session 2026-08-11 production readiness](session-2026-08-11-production-readiness.md) — Pi2 evidence API shape/auth, projects route drizzle mock pitfall, Vitest nested-describe mock state ordering, GovernanceFlowModal workflow addition.
 - [Guards session 2026-08-08](session-2026-08-08-guards.md) — 20 backlog tasks closed; Clerk mock pattern; @workspace/db mock pitfall; SVG logo threshold; zero-cv guard; OSCAL/slides drift scripts.

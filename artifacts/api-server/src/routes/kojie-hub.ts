@@ -1200,6 +1200,19 @@ SERVICE
   sudo systemctl daemon-reload
   sudo systemctl enable gp-arcs-certifier 2>/dev/null || true
 fi
+
+echo ""
+echo "  → Checking hub connectivity..."
+_ARCS_HB=\$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+if [ "$_ARCS_HB" = "200" ]; then
+  echo "  ✓ Hub reachable — certifier will submit ARCS receipts to \${GP_BASE}"
+else
+  echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped at install time"
+  echo "     Agent operates in offline mode: receipts chain locally and hub submission"
+  echo "     retries automatically every 30 s once connectivity is restored."
+  echo "     Fix GP_BASE and restart: sudo systemctl restart gp-arcs-certifier"
+fi
+
 echo "  ✓ ARCS Certifier Pi installed · ARCSHW+ARCSSBOM+ARCSSB+ARCSCM+ARCSSD receipts active"
 `;
     } else if (target === "arcs-mesh-monitor") {

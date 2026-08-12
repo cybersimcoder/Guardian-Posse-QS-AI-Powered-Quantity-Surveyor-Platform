@@ -23,6 +23,8 @@ import {
 import {
   type BrandParams,
   SHARE_URL_LIMIT_BYTES,
+  SVG_LOGO_STRIP_BYTES,
+  LOGO_STRIP_BYTES,
 } from "../lib/siteComposerShareLink";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -62,8 +64,9 @@ interface DecodedParams extends Partial<BrandParams> {
 }
 
 // Local encodeParams supports the logoToken server-storage path introduced by
-// task #800.  The lib version (siteComposerShareLink.ts) is used for pure
-// byte-length checks where tokens are not relevant to the size calculation.
+// task #800.  It also applies the same SVG / binary strip thresholds as the
+// pure library helper (SVG_LOGO_STRIP_BYTES / LOGO_STRIP_BYTES) so that a
+// large inline SVG can never inflate the share URL past the 8 KB limit (#809).
 function encodeParams(p: BrandParams, opts: EncodeOptions = {}): string {
   const toEncode: Record<string, string> = {
     n: p.name,
@@ -72,7 +75,14 @@ function encodeParams(p: BrandParams, opts: EncodeOptions = {}): string {
   if (opts.logoToken) {
     toEncode.t = opts.logoToken; // server-stored path
   } else if (p.logoDataUrl) {
-    toEncode.l = p.logoDataUrl;  // inline base64 path
+    // Apply strip thresholds: SVG capped at 2 KB, binary at 10 KB.
+    const isSvg = p.logoDataUrl.startsWith("data:image/svg+xml");
+    const threshold = isSvg ? SVG_LOGO_STRIP_BYTES : LOGO_STRIP_BYTES;
+    if (p.logoDataUrl.length < threshold) {
+      toEncode.l = p.logoDataUrl; // inline path — within safe threshold
+    }
+    // Logo exceeds threshold: omit 'l' entirely; the page will show the
+    // 8 KB warning and the user can switch to server-stored or remove it.
   }
   return btoa(unescape(encodeURIComponent(JSON.stringify(toEncode))));
 }

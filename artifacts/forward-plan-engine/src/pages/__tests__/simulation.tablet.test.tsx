@@ -128,4 +128,20 @@ describe("Simulation page — tablet layout (768 × 1024)", () => {
     expect(screen.getByTestId("empty-simulation")).toBeTruthy();
     expect(screen.getByText(/No simulation results yet/i)).toBeTruthy();
   });
+
+  it("shows the loading spinner while the simulation mutation is pending", async () => {
+    // Simulate isPending=true (mutation in-flight)
+    mockRunFpeSimulation.mockReturnValue({ mutate: vi.fn(), isPending: true });
+    // No simulation data yet (pending result)
+    mockGetFpeSimulation.mockReturnValue({ data: undefined, isLoading: false, refetch: vi.fn() });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    // The loading spinner must be shown
+    expect(screen.getByTestId("sim-pending-spinner")).toBeTruthy();
+    // The empty-state must NOT be shown while pending
+    expect(screen.queryByTestId("empty-simulation")).toBeNull();
+    // The button must be disabled while the mutation is in-flight
+    const btn = screen.getByTestId("button-run-simulation");
+    expect((btn as HTMLButtonElement).disabled).toBe(true);
+  });
 });

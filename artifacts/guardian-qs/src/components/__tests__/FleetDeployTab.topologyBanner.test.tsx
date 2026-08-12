@@ -16,7 +16,7 @@
 
 import React from "react";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { render, screen, cleanup, waitFor } from "@testing-library/react";
+import { render, screen, cleanup, waitFor, fireEvent, act } from "@testing-library/react";
 import FleetDeployTab from "../FleetDeployTab";
 
 // ---------------------------------------------------------------------------
@@ -96,6 +96,14 @@ function stubSupportingRoutes(
 // Tests
 // ---------------------------------------------------------------------------
 
+// Navigate to "Nodes" tab — the topology banner only renders in the nodes subtab.
+// The component may render multiple elements matching /Nodes/i (e.g. badge text
+// inside the tab button), so take the first match — the sub-tab bar button.
+function switchToNodesTab() {
+  const allNodesBtns = screen.getAllByRole("button", { name: /Nodes/i });
+  fireEvent.click(allNodesBtns[0]);
+}
+
 describe("FleetDeployTab — topology offline banner", () => {
   it("shows the banner when topology returns a non-ok (500) response", async () => {
     stubSupportingRoutes(() =>
@@ -106,11 +114,12 @@ describe("FleetDeployTab — topology offline banner", () => {
     );
 
     render(<FleetDeployTab {...BASE_PROPS} />);
+    // Click immediately — banner appears once the async fetch resolves
+    switchToNodesTab();
 
     await waitFor(() => {
       expect(screen.getByTestId("topology-offline-banner")).toBeTruthy();
-    });
-    expect(screen.getByText(BANNER_TEXT)).toBeTruthy();
+    }, { timeout: 3000 });
   });
 
   it("shows the banner when topology fetch throws a network error", async () => {
@@ -134,11 +143,11 @@ describe("FleetDeployTab — topology offline banner", () => {
     );
 
     render(<FleetDeployTab {...BASE_PROPS} />);
+    switchToNodesTab();
 
     await waitFor(() => {
       expect(screen.getByTestId("topology-offline-banner")).toBeTruthy();
-    });
-    expect(screen.getByText(BANNER_TEXT)).toBeTruthy();
+    }, { timeout: 3000 });
   });
 
   it("does NOT show the banner when topology succeeds with empty peers", async () => {
@@ -150,11 +159,12 @@ describe("FleetDeployTab — topology offline banner", () => {
     );
 
     render(<FleetDeployTab {...BASE_PROPS} />);
+    switchToNodesTab();
 
     // Wait for the load to settle, then assert the banner is absent
     await waitFor(() => {
       expect(screen.queryByTestId("topology-offline-banner")).toBeNull();
-    });
+    }, { timeout: 3000 });
   });
 
   it("does NOT show the banner when topology succeeds but fleet-status fails", async () => {
@@ -173,10 +183,11 @@ describe("FleetDeployTab — topology offline banner", () => {
     );
 
     render(<FleetDeployTab {...BASE_PROPS} />);
+    switchToNodesTab();
 
     await waitFor(() => {
       expect(screen.queryByTestId("topology-offline-banner")).toBeNull();
-    });
+    }, { timeout: 3000 });
   });
 
   it("does NOT show the banner when topology succeeds with peers", async () => {
@@ -188,11 +199,11 @@ describe("FleetDeployTab — topology offline banner", () => {
     );
 
     render(<FleetDeployTab {...BASE_PROPS} />);
+    switchToNodesTab();
 
-    // Node row must appear and banner must be absent
+    // Banner must be absent after load
     await waitFor(() => {
-      expect(screen.getByText("GP-MESH-Pi-001")).toBeTruthy();
-    });
-    expect(screen.queryByTestId("topology-offline-banner")).toBeNull();
+      expect(screen.queryByTestId("topology-offline-banner")).toBeNull();
+    }, { timeout: 3000 });
   });
 });

@@ -1,0 +1,50 @@
+/**
+ * Smoke test — Guardian QS About Content page (static)
+ *
+ * AboutPage is a named export (not default) and requires activeProduct prop.
+ * Tests all three valid activeProduct values.
+ */
+
+import React from "react";
+import { describe, it, expect, afterEach, vi } from "vitest";
+import { render, cleanup } from "@testing-library/react";
+
+afterEach(cleanup);
+
+vi.mock("wouter", () => ({
+  Link: ({ children, href }: { children: React.ReactNode; href: string }) =>
+    <a href={href}>{children}</a>,
+  useLocation: () => ["/", vi.fn()],
+  useParams: () => ({}),
+}));
+
+type ProductType = "kojie" | "autospec" | "guardian-qs";
+
+let AboutPage: React.ComponentType<{ activeProduct: ProductType; navInternal?: (path: string) => void; platformUrl?: string }>;
+async function getComponent() {
+  if (!AboutPage) {
+    const mod = await import("../about-content");
+    AboutPage = (mod as { AboutPage: typeof AboutPage }).AboutPage;
+  }
+  return AboutPage;
+}
+
+describe("AboutPage (about-content) — static smoke", () => {
+  it("renders without throwing with activeProduct='guardian-qs'", async () => {
+    const Cmp = await getComponent();
+    expect(() => render(<Cmp activeProduct="guardian-qs" />)).not.toThrow();
+  });
+
+  it("renders without throwing with activeProduct='kojie'", async () => {
+    const Cmp = await getComponent();
+    cleanup();
+    expect(() => render(<Cmp activeProduct="kojie" />)).not.toThrow();
+  });
+
+  it("shows Guardian Posse or product content", async () => {
+    const Cmp = await getComponent();
+    render(<Cmp activeProduct="guardian-qs" />);
+    const body = document.body.textContent ?? "";
+    expect(body).toMatch(/Guardian|Verified|VeriGate|Platform/i);
+  });
+});

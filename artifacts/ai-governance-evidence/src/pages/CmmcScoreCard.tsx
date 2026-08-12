@@ -1,7 +1,55 @@
 import { useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { getApiBase } from "@/lib/api";
-import { Shield, CheckCircle2, AlertTriangle, Clock, Hash, ExternalLink } from "lucide-react";
+import { Shield, CheckCircle2, AlertTriangle, Clock, Hash, ExternalLink, Printer } from "lucide-react";
+
+/** Open a print-optimised window with the scorecard content and trigger
+ *  the browser print dialog.  The user can "Save as PDF" from there. */
+function printScorecard(
+  label: string,
+  overallPct: number | null,
+  snapshot: Record<string, number> | null,
+  receipt: string | null,
+  updated: string | undefined,
+  SCORE_META: Array<{ key: string; label: string; description: string }>,
+) {
+  const w = window.open("", "_blank", "width=800,height=700");
+  if (!w) return;
+  const rows = SCORE_META.map(m => {
+    const pct = snapshot?.[m.key] ?? null;
+    return pct !== null
+      ? `<tr><td>${m.label}</td><td>${m.description}</td><td style="text-align:right;font-weight:700">${pct}%</td></tr>`
+      : "";
+  }).join("");
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>${label}</title>
+<style>
+  body { font-family: "Space Mono", monospace, sans-serif; padding: 32px; color: #111; }
+  h1   { font-size: 22px; margin-bottom: 4px; }
+  .meta { font-size: 12px; color: #666; margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  th, td { border: 1px solid #ddd; padding: 8px 12px; font-size: 13px; text-align: left; }
+  th { background: #f4f4f4; }
+  .overall { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .receipt { font-size: 10px; color: #888; word-break: break-all; margin-top: 16px; }
+  .footer  { font-size: 11px; color: #aaa; margin-top: 24px; border-top: 1px solid #eee; padding-top: 12px; }
+  @media print { button { display: none; } }
+</style></head><body>
+<h1>${label}</h1>
+<div class="meta">Generated ${new Date().toLocaleString()} · Guardian Posse, LLC</div>
+${overallPct !== null ? `<div class="overall">Overall Posture: ${overallPct}%</div>` : ""}
+<table>
+  <thead><tr><th>Framework</th><th>Description</th><th>Score</th></tr></thead>
+  <tbody>${rows}</tbody>
+</table>
+${updated ? `<div class="meta">Last verified: ${new Date(updated).toLocaleString()}</div>` : ""}
+${receipt ? `<div class="receipt">CRTA Receipt: ${receipt}</div>` : ""}
+<div class="footer">Guardian Posse™ · Compliance posture independently re-derived · sha256 receipt chain</div>
+</body></html>`);
+  w.document.close();
+  w.focus();
+  w.print();
+}
 
 const SCORE_META: Array<{ key: string; label: string; color: string; description: string }> = [
   { key: "cmmc_l2",     label: "CMMC L2",      color: "text-primary",    description: "CMMC Level 2 — 110 practices across 14 families" },
@@ -173,7 +221,14 @@ export default function CmmcScoreCard() {
           </div>
         </div>
 
-        <div className="text-center">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            onClick={() => printScorecard(label, overallPct, snapshot ?? null, receipt ?? null, updated, SCORE_META)}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity"
+          >
+            <Printer className="w-4 h-4" />
+            Print / Save as PDF
+          </button>
           <a href="/ai-governance-evidence/"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-card border border-border/50 text-sm text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all">
             AI Governance Evidence Hub

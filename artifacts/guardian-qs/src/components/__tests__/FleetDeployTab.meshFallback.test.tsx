@@ -17,8 +17,15 @@
 
 import React from "react";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { render, screen, cleanup, waitFor } from "@testing-library/react";
+import { render, screen, cleanup, waitFor, fireEvent } from "@testing-library/react";
 import FleetDeployTab from "../FleetDeployTab";
+
+// The node table is only rendered inside the "Nodes" sub-tab.
+// Call this immediately after render() to switch to that view.
+function switchToNodesTab() {
+  const btns = screen.getAllByRole("button", { name: /Nodes/i });
+  fireEvent.click(btns[0]);
+}
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -133,11 +140,12 @@ describe("FleetDeployTab — Pi mesh topology fallback", () => {
       );
 
       render(<FleetDeployTab {...BASE_PROPS} />);
+      switchToNodesTab();
 
       // Node row appears with the WUP node's ID
       await waitFor(() => {
         expect(screen.getByText(wupNodeId)).toBeTruthy();
-      });
+      }, { timeout: 3000 });
 
       // The "No Pi nodes discovered yet" empty state must NOT be present
       expect(
@@ -155,12 +163,13 @@ describe("FleetDeployTab — Pi mesh topology fallback", () => {
       mockFetch([], []); // both sources empty
 
       render(<FleetDeployTab {...BASE_PROPS} />);
+      switchToNodesTab();
 
       await waitFor(() => {
         expect(
           screen.getByText(/No Pi nodes discovered yet/i),
         ).toBeTruthy();
-      });
+      }, { timeout: 3000 });
     },
   );
 
@@ -178,12 +187,13 @@ describe("FleetDeployTab — Pi mesh topology fallback", () => {
       );
 
       render(<FleetDeployTab {...BASE_PROPS} />);
+      switchToNodesTab();
 
       await waitFor(() => {
         // Both node IDs must appear as rows
         expect(screen.getByText(meshPeerId)).toBeTruthy();
         expect(screen.getByText(wupOnlyId)).toBeTruthy();
-      });
+      }, { timeout: 3000 });
 
       // Empty state must not show
       expect(
@@ -222,12 +232,13 @@ describe("FleetDeployTab — Pi mesh topology fallback", () => {
       );
 
       render(<FleetDeployTab {...BASE_PROPS} />);
+      switchToNodesTab();
 
       await waitFor(() => {
         expect(
           screen.getByText(/No Pi nodes discovered yet/i),
         ).toBeTruthy();
-      });
+      }, { timeout: 3000 });
     },
   );
 
@@ -258,10 +269,11 @@ describe("FleetDeployTab — Pi mesh topology fallback", () => {
       );
 
       render(<FleetDeployTab {...BASE_PROPS} />);
+      switchToNodesTab();
 
       await waitFor(() => {
         expect(screen.getByText(wupNodeId)).toBeTruthy();
-      });
+      }, { timeout: 3000 });
 
       expect(
         screen.queryByText(/No Pi nodes discovered yet/i),
