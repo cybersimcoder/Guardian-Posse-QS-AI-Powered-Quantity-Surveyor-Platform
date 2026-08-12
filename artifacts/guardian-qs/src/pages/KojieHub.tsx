@@ -371,183 +371,412 @@ function TrainingPackButton({ domain }: { domain: string }) {
 }
 
 // ── Installation Tab ──────────────────────────────────────────────────────────
-// Central hub for ALL install scripts, SDKs, and field toolkit downloads.
-// This is the authoritative location — install commands elsewhere in the UI
-// should link here rather than duplicating scripts.
+// Two clear flows: Hub (full platform) and Edge (field agent / relay).
+// Authoritative location — other UI sections link here rather than duplicating.
 
+const REPO_URL = "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform";
 const SPIDERCLAW_INSTALL = "curl -fsSL https://kojie.works/spiderclaw/install.sh | bash";
 const DCSA_TARGETS = [
-  { platform: "Linux",   target: "dcsa-linux",   icon: Terminal,   badge: "systemd",  desc: "Installs as a systemd service on any Debian/Ubuntu host. Auto-starts on boot." },
-  { platform: "macOS",   target: "dcsa-mac",     icon: Laptop,     badge: "launchd",  desc: "LaunchDaemon on macOS 12+. Runs at boot, survives user logout." },
-  { platform: "Windows", target: "dcsa-windows",  icon: Monitor,    badge: "Task Scheduler", desc: "Windows Task Scheduler task — runs at system startup, no UI required." },
+  { platform: "Linux",   target: "dcsa-linux",   icon: Terminal,   badge: "systemd",        desc: "Installs as a systemd service on any Debian/Ubuntu host. Auto-starts on boot." },
+  { platform: "macOS",   target: "dcsa-mac",     icon: Laptop,     badge: "launchd",        desc: "LaunchDaemon on macOS 12+. Runs at boot, survives user logout." },
+  { platform: "Windows", target: "dcsa-windows", icon: Monitor,    badge: "Task Scheduler", desc: "Windows Task Scheduler task — runs at system startup, no UI required." },
 ];
 
+// Small inline code block with copy button
+function CmdBlock({ cmd, label, mono = true }: { cmd: string; label?: string; mono?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex flex-col gap-1">
+      {label && <p className="text-slate-500 text-[10px] font-mono uppercase tracking-wide">{label}</p>}
+      <div className="flex items-center gap-2 rounded-lg bg-slate-950/70 border border-slate-800 px-3 py-2.5">
+        <code className={`flex-1 text-xs text-emerald-300 break-all select-all ${mono ? "font-mono" : ""}`}>{cmd}</code>
+        <button
+          onClick={() => navigator.clipboard.writeText(cmd).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}
+          className="p-1 rounded hover:bg-white/10 text-slate-500 hover:text-slate-200 flex-shrink-0 transition-colors"
+        >
+          {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Numbered step row
+function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-3">
+      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-400 mt-0.5">{n}</div>
+      <div className="flex-1 min-w-0">
+        <p className="text-slate-300 text-xs font-bold mb-2">{title}</p>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Hub install flows — one per platform
+// ──────────────────────────────────────────────────────────────────────────────
+
+function HubMacFlow() {
+  return (
+    <div className="space-y-4 pt-1">
+      <p className="text-slate-500 text-xs leading-relaxed">
+        Turns your Mac into the <strong className="text-slate-300">GP command hub</strong> — PostgreSQL, Ollama (local AI, no cloud),
+        nginx, and launchd auto-start. Optimised for Apple Silicon; runs on Intel too.
+        Safe to re-run — every step is idempotent.
+      </p>
+      <div className="space-y-4">
+        <Step n={1} title="Generate a 30-minute signed install URL, then run it">
+          <GenerateInstallLinkButton
+            target="mac-hub"
+            filename="gp-mac-hub-install.sh"
+            curlPrefix=""
+          />
+          <p className="text-slate-600 text-[10px] mt-2">Options: <code className="font-mono">--port 8080</code> · <code className="font-mono">--hub-ip 192.168.x.x</code> · <code className="font-mono">--skip-model</code></p>
+        </Step>
+        <Step n={2} title="Add your Clerk key (first install only)">
+          <CmdBlock cmd="VITE_CLERK_PUBLISHABLE_KEY=pk_test_…" label="open .env.offline and set:" />
+          <p className="text-slate-600 text-[10px] mt-1.5">Get it at dashboard.clerk.com → API Keys. <code className="font-mono">pk_test_…</code> works on localhost.</p>
+        </Step>
+        <Step n={3} title="Start the hub">
+          <CmdBlock cmd="bash scripts/offline/start.sh" />
+          <p className="text-slate-600 text-[10px] mt-1.5">Or double-click <code className="font-mono">start.command</code>. Opens at <code className="font-mono">http://&lt;MAC-IP&gt;:8080</code></p>
+        </Step>
+      </div>
+      <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-3 text-[10px] text-slate-500 space-y-0.5">
+        <p className="font-semibold text-slate-400 mb-1">What the script installs automatically</p>
+        <p>① Homebrew · Node.js 20 · pnpm&nbsp;&nbsp; ② PostgreSQL 16 (brew service)</p>
+        <p>③ Ollama + model sized for your RAM&nbsp;&nbsp; ④ GP repo + full build</p>
+        <p>⑤ nginx on :8080 · hub-info.env with Pi connect commands</p>
+        <p>⑥ launchd plist (com.guardianposse.hub) — survives reboots</p>
+      </div>
+    </div>
+  );
+}
+
+function HubWindowsFlow() {
+  return (
+    <div className="space-y-4 pt-1">
+      <p className="text-slate-500 text-xs leading-relaxed">
+        Full hub stack on Windows 10 22H2 / Windows 11 / Server 2019+.
+        Installs PostgreSQL, Ollama, Node.js, pnpm via winget (Chocolatey fallback).
+        Run in an <strong className="text-slate-300">Admin PowerShell</strong> window.
+      </p>
+      <div className="space-y-4">
+        <Step n={1} title="Clone the repo (one time)">
+          <CmdBlock cmd={`git clone ${REPO_URL} guardian-qs`} label="PowerShell or Git Bash:" />
+          <CmdBlock cmd="cd guardian-qs" />
+        </Step>
+        <Step n={2} title="Run the Windows hub installer (Admin PowerShell)">
+          <CmdBlock cmd="powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows-hub.ps1" />
+          <p className="text-slate-600 text-[10px] mt-1.5">Options: <code className="font-mono">-Port 8080</code> · <code className="font-mono">-Model llama3.2:3b</code> · <code className="font-mono">-NoModelPull</code> · <code className="font-mono">-UpdateUrl</code></p>
+        </Step>
+        <Step n={3} title="Add your Clerk key">
+          <CmdBlock cmd="VITE_CLERK_PUBLISHABLE_KEY=pk_test_…" label="open .env.offline and set:" />
+        </Step>
+        <Step n={4} title="Start the hub">
+          <CmdBlock cmd="scripts\offline\start.bat" />
+          <p className="text-slate-600 text-[10px] mt-1.5">Opens at <code className="font-mono">http://localhost:8080</code></p>
+        </Step>
+      </div>
+      <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-3 text-[10px] text-slate-500 space-y-0.5">
+        <p className="font-semibold text-slate-400 mb-1">What the script installs automatically</p>
+        <p>① winget → Node.js 20 · pnpm · Git&nbsp;&nbsp; ② PostgreSQL 16 (Windows service)</p>
+        <p>③ Ollama + model pull&nbsp;&nbsp; ④ GP repo build + .env.offline</p>
+        <p>⑤ Task Scheduler entry — runs on system startup</p>
+      </div>
+    </div>
+  );
+}
+
+function HubLinuxFlow() {
+  return (
+    <div className="space-y-4 pt-1">
+      <p className="text-slate-500 text-xs leading-relaxed">
+        Full hub stack on Ubuntu 22.04 LTS / Debian 12 / Raspberry Pi OS (64-bit).
+        Installs Node.js, PostgreSQL, Ollama, pnpm, nginx, and a <strong className="text-slate-300">systemd service</strong>.
+        Raspberry Pi 4 / 5 supported — auto-selects AI model by available RAM.
+      </p>
+      <div className="space-y-4">
+        <Step n={1} title="Clone the repo (one time)">
+          <CmdBlock cmd={`git clone ${REPO_URL} guardian-qs`} />
+          <CmdBlock cmd="cd guardian-qs" />
+        </Step>
+        <Step n={2} title="Run the installer">
+          <CmdBlock cmd="bash scripts/offline/install.sh" />
+          <p className="text-slate-600 text-[10px] mt-1.5">Options: <code className="font-mono">--port 8080</code> · <code className="font-mono">--db-url postgresql://…</code> · <code className="font-mono">--repair</code></p>
+        </Step>
+        <Step n={3} title="Add your Clerk key">
+          <CmdBlock cmd="VITE_CLERK_PUBLISHABLE_KEY=pk_test_…" label="open .env.offline and set:" />
+          <p className="text-slate-600 text-[10px] mt-1.5">Or set <code className="font-mono">CLERK_SECRET_KEY</code> for server-side auth.</p>
+        </Step>
+        <Step n={4} title="Start the hub">
+          <CmdBlock cmd="bash scripts/offline/start.sh" />
+          <p className="text-slate-600 text-[10px] mt-1.5">Starts API server · Nucleus encoder/decoder · UI. Runs on port 8080 by default.</p>
+        </Step>
+      </div>
+      <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-3 text-[10px] text-slate-500 space-y-0.5">
+        <p className="font-semibold text-slate-400 mb-1">What the script installs automatically</p>
+        <p>① curl | bash → Node.js 20 LTS via NodeSource · pnpm</p>
+        <p>② apt → PostgreSQL 16 + schema push&nbsp;&nbsp; ③ Ollama (model auto-sized)</p>
+        <p>④ pnpm install + build&nbsp;&nbsp; ⑤ nginx on :80/:8080&nbsp;&nbsp; ⑥ systemd auto-start</p>
+      </div>
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Edge install flows
+// ──────────────────────────────────────────────────────────────────────────────
+
+function EdgePiFlow() {
+  return (
+    <div className="space-y-4 pt-1">
+      <p className="text-slate-500 text-xs leading-relaxed">
+        Turns a Raspberry Pi 4/5 into a <strong className="text-slate-300">CRTA-signed field sensor</strong> that ships
+        telemetry to your hub every 10 seconds. Lightweight — 4 packages, no Ollama, no Postgres.
+        Hub must already be running before the edge agent comes online.
+      </p>
+      <div className="space-y-4">
+        <Step n={1} title="Know your Hub IP first">
+          <div className="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-400">
+            After running the Hub installer, check <code className="font-mono text-slate-300">cat hub-info.env</code> on the hub machine.
+            The Pi connect commands are printed there. <code className="font-mono text-slate-300">HUB_URL=http://&lt;HUB-IP&gt;:8080</code>
+          </div>
+        </Step>
+        <Step n={2} title="Generate a 30-minute signed install URL, then run it on the Pi">
+          <GenerateInstallLinkButton
+            target="pi2"
+            filename="gp-pi2-install.sh"
+            curlPrefix="sudo "
+            curlSuffix=" -- --hub-url=http://HUB-IP:8080"
+          />
+          <p className="text-slate-600 text-[10px] mt-1.5">Replace <code className="font-mono">HUB-IP</code> with the IP shown in hub-info.env</p>
+        </Step>
+        <Step n={3} title="Verify the agent is reporting">
+          <CmdBlock cmd="systemctl status gp-agent" label="on the Pi:" />
+          <p className="text-slate-600 text-[10px] mt-1.5">First CRTA receipt appears on the hub within 30 seconds of install.</p>
+        </Step>
+      </div>
+      <div className="rounded-lg border border-amber-800/30 bg-amber-950/10 p-3 text-[10px] text-slate-500 space-y-0.5">
+        <p className="font-semibold text-amber-300 mb-1">Pi2 field agent — what it does</p>
+        <p>• Sends signed CRTA receipts every 10 s binding CPU, memory, and uptime</p>
+        <p>• Forwards any domain sensor data (GPIO, USB, SDR) to the hub receipt chain</p>
+        <p>• Queues receipts locally when hub is unreachable — drains on reconnect</p>
+        <p className="pt-1 text-slate-600">For domain-specific agents (nuclear, OT, drone…) →{" "}
+          <span className="text-amber-400">Pi Scripts tab</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function EdgeMacMiniFlow() {
+  return (
+    <div className="space-y-4 pt-1">
+      <p className="text-slate-500 text-xs leading-relaxed">
+        Turns a Mac Mini into a <strong className="text-slate-300">LAN relay</strong> — nginx proxy to hub, PCM^RTOS codec
+        bridge, 60-second heartbeat beacons. Pi fleet talks to the Mac Mini; Mac Mini proxies to the hub.
+        No Ollama, no Postgres — relay only.
+      </p>
+      <div className="space-y-4">
+        <Step n={1} title="Generate a 30-minute signed install URL, then run it">
+          <GenerateInstallLinkButton
+            target="mac-mini-edge"
+            filename="gp-mac-mini-edge-install.sh"
+            curlPrefix="HUB_URL=http://HUB-IP:8080 "
+          />
+          <p className="text-slate-600 text-[10px] mt-1.5">Replace <code className="font-mono">HUB-IP</code> with your hub's LAN IP (shown in hub-info.env)</p>
+        </Step>
+        <Step n={2} title="Point your Pi fleet at the Mac Mini">
+          <CmdBlock cmd="HUB_URL=http://MAC-MINI-IP:8090" label="on each Pi, in hub-info.env or as env var:" />
+          <p className="text-slate-600 text-[10px] mt-1.5">The Mac Mini proxies all <code className="font-mono">/api/*</code> calls transparently to the hub — no data stored on the relay.</p>
+        </Step>
+      </div>
+      <div className="rounded-lg border border-purple-800/30 bg-purple-950/10 p-3 text-[10px] text-slate-500 space-y-0.5">
+        <p className="font-semibold text-purple-300 mb-1">Mac Mini edge — what it does</p>
+        <p>• nginx on :8090 — transparent proxy to hub :8080</p>
+        <p>• PCM^RTOS codec bridge — compresses telemetry before relay</p>
+        <p>• 60 s heartbeat beacons (MEDGE-CR) anchored to the chain</p>
+        <p>• LaunchAgent auto-start — no sudo, survives reboots</p>
+      </div>
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Main InstallationTab
+// ──────────────────────────────────────────────────────────────────────────────
+
+type InstallMode = "hub" | "edge";
+type HubPlatform = "mac" | "windows" | "linux";
+type EdgePlatform = "pi" | "macmini";
+
 function InstallationTab({ onSwitchToScripts }: { onSwitchToScripts: () => void }) {
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const copyText = (text: string, key: string) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 2000);
-    });
-  };
+  const [mode, setMode] = useState<InstallMode>("hub");
+  const [hubPlatform, setHubPlatform] = useState<HubPlatform>("mac");
+  const [edgePlatform, setEdgePlatform] = useState<EdgePlatform>("pi");
+
+  const hubPlatforms: { id: HubPlatform; label: string; icon: React.ComponentType<{ className?: string }>; sub: string }[] = [
+    { id: "mac",     label: "macOS",   icon: Laptop,    sub: "MacBook · Mac Mini · Mac Studio" },
+    { id: "windows", label: "Windows", icon: Monitor,   sub: "Windows 10/11 · Server 2019+" },
+    { id: "linux",   label: "Linux / Pi", icon: Terminal, sub: "Ubuntu · Debian · Raspberry Pi OS" },
+  ];
+
+  const edgePlatforms: { id: EdgePlatform; label: string; icon: React.ComponentType<{ className?: string }>; sub: string }[] = [
+    { id: "pi",      label: "Pi Field Agent", icon: Cpu,     sub: "Raspberry Pi 4/5 · CRTA sensor" },
+    { id: "macmini", label: "Mac Mini Edge",  icon: ServerIcon, sub: "LAN relay · codec bridge" },
+  ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
 
-      {/* ── SpiderClaw ────────────────────────────────────────────────────── */}
-      <section>
-        <div className="flex items-center gap-2 mb-3">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span className="text-emerald-300 font-bold text-sm uppercase tracking-wide">SpiderClaw™ — One-Command Install</span>
-          <span className="ml-auto text-xs font-mono text-slate-500">FAM-SC2 · GP-#1163–#1172</span>
-        </div>
-        <p className="text-slate-500 text-xs mb-4 leading-relaxed">
-          Installs SpiderClaw as a <strong className="text-slate-300">systemd service</strong> on any Linux host or Raspberry Pi 4+.
-          First HMAC-signed CMMC evidence receipt appears within 2 minutes of install.
-        </p>
-        <div className="rounded-xl border border-emerald-800/50 bg-emerald-950/10 p-4 space-y-3">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400/70">Linux · Raspberry Pi 4+</span>
+      {/* ── Hub / Edge mode toggle ──────────────────────────────────────── */}
+      <div className="flex gap-1 p-1 rounded-xl bg-slate-900/70 border border-slate-800">
+        {([
+          { id: "hub"  as const, label: "🖥  Hub Install",  sub: "Full GP platform — the brains" },
+          { id: "edge" as const, label: "⚡  Edge Install", sub: "Field agent / relay — the arms" },
+        ]).map(m => (
+          <button key={m.id} onClick={() => setMode(m.id)}
+            className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-bold transition-all flex flex-col items-center gap-0.5 ${
+              mode === m.id
+                ? "bg-emerald-700 text-white shadow"
+                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+            }`}>
+            <span>{m.label}</span>
+            <span className={`text-[10px] font-normal ${mode === m.id ? "text-emerald-200/70" : "text-slate-600"}`}>{m.sub}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* ── HUB section ────────────────────────────────────────────────── */}
+      {mode === "hub" && (
+        <div className="space-y-5">
+          <div className="flex items-center gap-2">
+            <ServerIcon className="w-4 h-4 text-emerald-400" />
+            <span className="text-emerald-300 font-bold text-sm uppercase tracking-wide">Hub Install</span>
+            <span className="text-slate-600 text-xs ml-1">PostgreSQL · Ollama · API server · CRTA chain</span>
           </div>
-          <div className="flex items-center gap-2 rounded-lg bg-slate-900/70 border border-slate-700 px-3 py-2.5 font-mono text-xs text-emerald-300">
-            <Terminal className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
-            <code className="flex-1 break-all">{SPIDERCLAW_INSTALL}</code>
-            <button
-              onClick={() => copyText(SPIDERCLAW_INSTALL, "spiderclaw")}
-              className="p-1 rounded hover:bg-white/10 text-slate-400 hover:text-slate-200 flex-shrink-0"
-            >
-              {copiedKey === "spiderclaw" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {["CMMC L1–L2", "NRC CDA", "ITAR provenance", "CRTA-anchored"].map(tag => (
-              <span key={tag} className="px-2 py-0.5 rounded-full bg-slate-800/60 border border-slate-700/40 text-xs font-mono text-slate-400">{tag}</span>
+
+          {/* Platform selector */}
+          <div className="grid grid-cols-3 gap-2">
+            {hubPlatforms.map(p => (
+              <button key={p.id} onClick={() => setHubPlatform(p.id)}
+                className={`rounded-xl border p-3 flex flex-col items-center gap-1.5 transition-all text-center ${
+                  hubPlatform === p.id
+                    ? "border-emerald-600/70 bg-emerald-950/20 text-emerald-300"
+                    : "border-slate-700/50 bg-slate-900/40 text-slate-400 hover:border-slate-600 hover:text-slate-200"
+                }`}>
+                <p.icon className={`w-5 h-5 ${hubPlatform === p.id ? "text-emerald-400" : "text-slate-500"}`} />
+                <span className="text-xs font-bold">{p.label}</span>
+                <span className="text-[9px] text-slate-600 leading-tight">{p.sub}</span>
+              </button>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* ── Kojie Field Toolkit ───────────────────────────────────────────── */}
-      <section>
-        <div className="flex items-center gap-2 mb-3">
-          <HardDrive className="w-4 h-4 text-sky-400" />
-          <span className="text-sky-300 font-bold text-sm uppercase tracking-wide">Kojie Field Toolkit — Desktop App</span>
-          <span className="ml-auto text-xs font-mono text-slate-500">v0.1.0 · pending first build</span>
+          {/* Platform-specific steps */}
+          <div className="rounded-xl border border-slate-700/50 bg-slate-900/30 p-5">
+            {hubPlatform === "mac"     && <HubMacFlow />}
+            {hubPlatform === "windows" && <HubWindowsFlow />}
+            {hubPlatform === "linux"   && <HubLinuxFlow />}
+          </div>
+
+          {/* Divider — background agents */}
+          <div className="pt-2 border-t border-slate-800">
+            <div className="flex items-center gap-2 mb-3">
+              <Monitor className="w-4 h-4 text-violet-400" />
+              <span className="text-violet-300 font-bold text-xs uppercase tracking-wide">Desktop Sovereign Agent (DCSA) — background workstation governance</span>
+              <span className="ml-auto text-xs font-mono text-slate-600">FAM-DCSA · GP-#1428–#1437</span>
+            </div>
+            <p className="text-slate-500 text-xs mb-3 leading-relaxed">
+              Separate from the hub install — runs silently on any workstation and generates per-platform CRTA receipts (DCSAL-CR, DCSAM-CR).
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {DCSA_TARGETS.map(t => (
+                <div key={t.platform} className="rounded-xl border border-violet-800/50 bg-violet-950/10 p-4 flex flex-col gap-3">
+                  <div className="flex items-center gap-2">
+                    <t.icon className="w-4 h-4 text-violet-400" />
+                    <span className="text-slate-200 text-xs font-bold">{t.platform}</span>
+                    <span className="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded border border-violet-700/40 text-violet-300 bg-violet-950/40 uppercase">{t.badge}</span>
+                  </div>
+                  <span className="text-slate-500 text-xs">{t.desc}</span>
+                  <GenerateInstallLinkButton target={t.target} filename={`gp-${t.target}-install.sh`} />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-        <p className="text-slate-500 text-xs mb-4 leading-relaxed">
-          Full offline desktop app: 48 radiation/MARSSIM calculators, 100+ nuclear D&D engineering tools,
-          AutoSpec, and Spark/Ollama AI integration. Zero cloud dependency — all compute stays on-device.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {[
-            { label: "Windows Installer",  ext: ".exe",      icon: Monitor,   desc: "Signed NSIS installer, ~180 MB", badge: "Recommended", badgeColor: "text-sky-300 bg-sky-950/40 border-sky-700/40" },
-            { label: "Windows Portable",   ext: "_portable.exe", icon: HardDrive, desc: "No install needed, ~175 MB", badge: "No admin", badgeColor: "text-slate-300 bg-slate-800/40 border-slate-700/40" },
-            { label: "Linux AppImage",     ext: ".AppImage", icon: Laptop,    desc: "x86_64 AppImage, ~185 MB", badge: "Ubuntu 20+", badgeColor: "text-slate-300 bg-slate-800/40 border-slate-700/40" },
-          ].map(item => (
-            <div key={item.label} className="rounded-xl border border-slate-700/50 bg-slate-900/40 p-4 flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <item.icon className="w-4 h-4 text-slate-400" />
-                <span className="text-slate-200 text-xs font-bold">{item.label}</span>
-                <span className={`ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wide ${item.badgeColor}`}>{item.badge}</span>
-              </div>
-              <span className="text-slate-500 text-xs">{item.desc}</span>
+      )}
+
+      {/* ── EDGE section ───────────────────────────────────────────────── */}
+      {mode === "edge" && (
+        <div className="space-y-5">
+          <div className="flex items-center gap-2">
+            <Cpu className="w-4 h-4 text-amber-400" />
+            <span className="text-amber-300 font-bold text-sm uppercase tracking-wide">Edge Install</span>
+            <span className="text-slate-600 text-xs ml-1">Field sensor or LAN relay — connects to hub over LAN</span>
+          </div>
+
+          {/* Edge type selector */}
+          <div className="grid grid-cols-2 gap-2">
+            {edgePlatforms.map(p => (
+              <button key={p.id} onClick={() => setEdgePlatform(p.id)}
+                className={`rounded-xl border p-3 flex flex-col items-center gap-1.5 transition-all text-center ${
+                  edgePlatform === p.id
+                    ? "border-amber-600/70 bg-amber-950/20 text-amber-300"
+                    : "border-slate-700/50 bg-slate-900/40 text-slate-400 hover:border-slate-600 hover:text-slate-200"
+                }`}>
+                <p.icon className={`w-5 h-5 ${edgePlatform === p.id ? "text-amber-400" : "text-slate-500"}`} />
+                <span className="text-xs font-bold">{p.label}</span>
+                <span className="text-[9px] text-slate-600 leading-tight">{p.sub}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Edge-specific steps */}
+          <div className="rounded-xl border border-slate-700/50 bg-slate-900/30 p-5">
+            {edgePlatform === "pi"      && <EdgePiFlow />}
+            {edgePlatform === "macmini" && <EdgeMacMiniFlow />}
+          </div>
+
+          {/* Domain-specific agents callout */}
+          <div className="rounded-xl border border-amber-800/30 bg-amber-950/10 p-4 flex items-start gap-3">
+            <Zap className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-amber-300 text-xs font-bold mb-1">Domain-specific edge agents</p>
+              <p className="text-slate-500 text-xs leading-relaxed">
+                Nuclear D&D · DOE · OT SCADA · SFP Guardian · Medical Device · ARCS Certifier · Drone C2 · Linac Safety · Water SCADA…
+                Each ships its own receipt chain, regulation mapping, and training pack.
+              </p>
               <button
-                disabled
-                className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 text-slate-500 text-xs font-semibold cursor-not-allowed border border-slate-700/50"
-                title="First release build pending — check back shortly"
+                onClick={onSwitchToScripts}
+                className="mt-2 text-amber-400 hover:text-amber-300 text-xs font-bold underline underline-offset-2 transition-colors"
               >
-                <Download className="w-3.5 h-3.5" />
-                Pending first release
+                Open Pi Scripts tab →
               </button>
             </div>
-          ))}
-        </div>
-        <p className="text-slate-600 text-xs mt-3">
-          Full procurement brief (SHA-256, version history, procurement checklist) →{" "}
-          <button
-            onClick={() => window.location.href = "/downloads"}
-            className="text-sky-400 hover:text-sky-300 underline underline-offset-2"
-          >
-            /downloads
-          </button>
-        </p>
-      </section>
+          </div>
 
-      {/* ── Desktop Sovereign Agent (DCSA) ───────────────────────────────── */}
-      <section>
-        <div className="flex items-center gap-2 mb-3">
-          <Monitor className="w-4 h-4 text-violet-400" />
-          <span className="text-violet-300 font-bold text-sm uppercase tracking-wide">Desktop Sovereign Agent (DCSA) — 3 Platforms</span>
-          <span className="ml-auto text-xs font-mono text-slate-500">FAM-DCSA · GP-#1428–#1437</span>
-        </div>
-        <p className="text-slate-500 text-xs mb-4 leading-relaxed">
-          Background cyber-governance agent for workstations. Generates per-platform CRTA receipts (DCSAL-CR, DCSAM-CR, DCSASD-CR).
-          Runs as a system service — no UI, no user interaction required.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {DCSA_TARGETS.map(t => (
-            <div key={t.platform} className="rounded-xl border border-violet-800/50 bg-violet-950/10 p-4 flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <t.icon className="w-4 h-4 text-violet-400" />
-                <span className="text-slate-200 text-xs font-bold">{t.platform}</span>
-                <span className="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded border border-violet-700/40 text-violet-300 bg-violet-950/40 uppercase">{t.badge}</span>
-              </div>
-              <span className="text-slate-500 text-xs">{t.desc}</span>
-              <GenerateInstallLinkButton
-                target={t.target}
-                filename={`gp-${t.target}-install.sh`}
-                className=""
-              />
+          {/* SpiderClaw quick install */}
+          <div className="pt-2 border-t border-slate-800">
+            <div className="flex items-center gap-2 mb-3">
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span className="text-emerald-300 font-bold text-xs uppercase tracking-wide">SpiderClaw™ — one-command governance agent</span>
+              <span className="ml-auto text-xs font-mono text-slate-600">FAM-SC2 · GP-#1163–#1172</span>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Signed-URL Pi Bootstrap ───────────────────────────────────────── */}
-      <section>
-        <div className="flex items-center gap-2 mb-3">
-          <Key className="w-4 h-4 text-amber-400" />
-          <span className="text-amber-300 font-bold text-sm uppercase tracking-wide">Pi Bootstrap — General Fleet</span>
-          <span className="ml-auto text-xs font-mono text-slate-500">FAM-PMN · GP-#1398–#1407</span>
-        </div>
-        <p className="text-slate-500 text-xs mb-4">
-          30-minute signed install URLs for the two general-purpose Pi roles.
-          Use these when deploying a new Pi before the domain-specific stack is known.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {(["pi1", "pi2"] as const).map(t => (
-            <div key={t} className="rounded-xl border border-amber-800/50 bg-amber-950/10 p-4 flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-amber-400" />
-                <span className="text-slate-200 text-xs font-bold">
-                  {t === "pi1" ? "Pi1 — Full Hub" : "Pi2 — Field Agent"}
-                </span>
-                <span className="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded border border-amber-700/40 text-amber-300 bg-amber-950/40 uppercase">
-                  {t === "pi1" ? "HUB" : "SENSOR"}
-                </span>
-              </div>
-              <span className="text-slate-500 text-xs">
-                {t === "pi1"
-                  ? "Node.js · PostgreSQL · Ollama · SpiderClaw · nginx — full GP stack"
-                  : "Lightweight CRTA agent → forwards telemetry to Pi1 every 10 s"}
-              </span>
-              <GenerateInstallLinkButton
-                target={t}
-                filename={`gp-${t}-install.sh`}
-              />
+            <p className="text-slate-500 text-xs mb-3 leading-relaxed">
+              Install SpiderClaw alongside any edge node. First HMAC-signed CMMC receipt appears within 2 minutes.
+            </p>
+            <CmdBlock cmd={SPIDERCLAW_INSTALL} label="Linux · Raspberry Pi 4+:" />
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {["CMMC L1–L2", "NRC CDA", "ITAR provenance", "CRTA-anchored"].map(tag => (
+                <span key={tag} className="px-2 py-0.5 rounded-full bg-slate-800/60 border border-slate-700/40 text-xs font-mono text-slate-400">{tag}</span>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
-        <p className="text-slate-600 text-xs mt-3">
-          For domain-specific Pi targets (nuclear, OT, drone, medical…) →{" "}
-          <button
-            onClick={onSwitchToScripts}
-            className="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >
-            Pi Scripts tab
-          </button>
-        </p>
-      </section>
+      )}
 
     </div>
   );
