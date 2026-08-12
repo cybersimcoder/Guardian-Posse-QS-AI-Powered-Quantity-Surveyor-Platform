@@ -136,7 +136,7 @@ print(json.dumps({
     --max-time 15 \
     -X POST "$HUB_URL/api-server/api/loot/ingest" \
     -H "Content-Type: application/json" \
-    -H "Authorization: Bearer $KOJIE_API_KEY" \
+    -H "x-api-key: $KOJIE_API_KEY" \
     -d "$payload" 2>/dev/null || echo "000")"
 
   if [[ "$http_code" == "200" ]]; then
@@ -180,12 +180,21 @@ sync_bashbunny() {
 
   if [[ $DRY_RUN -eq 0 ]]; then
     mkdir -p "$dest"
-    cp -r "$loot_src/." "$dest/" 2>/dev/null || {
+    # Security: enumerate only regular files (find -type f excludes symlinks).
+    # Symlinks from untrusted USB devices are skipped to prevent traversal attacks.
+    local copied=0
+    while IFS= read -r src_file; do
+      local rel_path="${src_file#$loot_src/}"
+      local dst_file="$dest/$rel_path"
+      mkdir -p "$(dirname "$dst_file")"
+      cp "$src_file" "$dst_file" 2>/dev/null && copied=$((copied+1)) || true
+    done < <(find "$loot_src" -type f)
+    if [[ $copied -eq 0 && "$count" -gt 0 ]]; then
       warn "Copy failed — check permissions on $loot_src"; return 1
-    }
-    ok "Loot staged to $dest"
+    fi
+    ok "Loot staged to $dest ($copied regular files; symlinks skipped)"
   else
-    log "DRYRUN: would copy $loot_src → $dest"
+    log "DRYRUN: would copy $loot_src → $dest (regular files only, symlinks skipped)"
   fi
 
   post_loot "BashBunny" "$count" "[]" "$raw_preview"
@@ -226,9 +235,13 @@ sync_squirrel() {
 
   if [[ $DRY_RUN -eq 0 ]]; then
     mkdir -p "$pcap_dest" "$gp_pcap_dir"
-    # Copy to both the loot staging area and the GP pcap directory
-    cp -r "$pcap_src/." "$pcap_dest/" 2>/dev/null || { warn "Copy failed"; return 1; }
-    find "$pcap_dest" \( -name "*.pcap" -o -name "*.pcapng" \) -exec cp {} "$gp_pcap_dir/" \; 2>/dev/null || true
+    # Security: enumerate only regular files (find -type f excludes symlinks).
+    # Symlinks from untrusted USB devices are skipped to prevent traversal attacks.
+    while IFS= read -r src_file; do
+      cp "$src_file" "$pcap_dest/" 2>/dev/null || true
+    done < <(find "$pcap_src" -type f \( -name "*.pcap" -o -name "*.pcapng" \))
+    # Also copy regular-file PCAPs to the GP pcap directory
+    find "$pcap_dest" -type f \( -name "*.pcap" -o -name "*.pcapng" \) -exec cp {} "$gp_pcap_dir/" \; 2>/dev/null || true
     ok "PCAPs staged to $pcap_dest"
     ok "PCAPs also copied to $gp_pcap_dir"
 

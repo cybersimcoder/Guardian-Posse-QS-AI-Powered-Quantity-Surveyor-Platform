@@ -261,8 +261,10 @@ export function requirePlatformSuperAdmin(req: Request, res: Response, next: Nex
 }
 
 // ── requireApiKey middleware ──────────────────────────────────────────────────
-// Server-to-server / programmatic access gate. Validates the `x-api-key`
-// header against the KOJIE_API_KEY env var using a constant-time comparison.
+// Server-to-server / programmatic access gate. Validates the key against
+// KOJIE_API_KEY using a constant-time comparison. Accepted in two forms:
+//   • x-api-key: <key>           (preferred — machine-to-machine / shell scripts)
+//   • Authorization: Bearer <key> (browser clients using apiHeaders() pattern)
 // Fail-closed: if KOJIE_API_KEY is unset, every request is rejected.
 const KOJIE_API_KEY = process.env.KOJIE_API_KEY ?? null;
 if (!KOJIE_API_KEY) {
@@ -281,8 +283,14 @@ export function requireApiKey(req: Request, res: Response, next: NextFunction): 
     res.status(503).json({ error: "api_key_not_configured" });
     return;
   }
-  const raw = req.headers["x-api-key"];
-  const provided = Array.isArray(raw) ? raw[0] : raw;
+  // x-api-key header (preferred)
+  const rawXApiKey = req.headers["x-api-key"];
+  const xApiKey = Array.isArray(rawXApiKey) ? rawXApiKey[0] : rawXApiKey;
+  // Authorization: Bearer <key> fallback (browser clients)
+  const authHeader = req.headers["authorization"] as string | undefined;
+  const bearerKey = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : undefined;
+
+  const provided = xApiKey ?? bearerKey;
   if (!provided || !constantTimeEqual(provided, KOJIE_API_KEY)) {
     res.status(401).json({ error: "invalid_api_key" });
     return;

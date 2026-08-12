@@ -3,15 +3,19 @@
  * Shows loot artifacts ingested from SharkJack, Bash Bunny, and Packet Squirrel.
  * Each artifact carries an AI-generated CMMC/NIST compliance mapping and CRTA tag.
  *
+ * Auth: uses Clerk session token (useAuth().getToken()) — the shared KOJIE_API_KEY
+ * is never stored or sent from the browser.
+ *
  * Route: /loot-viewer
  */
 
 import { useState, useEffect, useCallback } from "react";
+import { useAuth } from "@clerk/react";
 import { API_BASE } from "@/lib/api";
 import {
-  Download, Radio, RefreshCw, ShieldAlert, FileSearch,
+  Download, Radio, RefreshCw, ShieldAlert,
   Database, AlertTriangle, ChevronDown, ChevronUp, Package,
-  Wifi, HardDrive, Cpu,
+  Wifi, HardDrive, Cpu, Lock,
 } from "lucide-react";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -37,129 +41,82 @@ interface PcapFile {
   nodeId?: string;
 }
 
-// ── Device icon mapping ──────────────────────────────────────────────────────
-function DeviceIcon({ device }: { device: string }) {
-  const d = device.toLowerCase();
-  if (d.includes("sharkjack"))     return <Wifi className="w-4 h-4 text-rose-400" />;
-  if (d.includes("bunny"))         return <Cpu className="w-4 h-4 text-violet-400" />;
-  if (d.includes("squirrel"))      return <HardDrive className="w-4 h-4 text-amber-400" />;
-  if (d.includes("pineapple"))     return <Radio className="w-4 h-4 text-orange-400" />;
-  return <Package className="w-4 h-4 text-zinc-400" />;
-}
-
-function deviceColor(device: string): string {
-  const d = device.toLowerCase();
-  if (d.includes("sharkjack")) return "rose";
-  if (d.includes("bunny"))     return "violet";
-  if (d.includes("squirrel"))  return "amber";
-  if (d.includes("pineapple")) return "orange";
-  return "zinc";
-}
-
-const FLAG_STYLES: Record<string, string> = {
-  "credential-exposure":       "bg-red-950/30 border-red-800/40 text-red-400",
-  "network-map":               "bg-amber-950/30 border-amber-800/40 text-amber-400",
-  "unauthorized-access-attempt": "bg-rose-950/30 border-rose-800/40 text-rose-400",
-  "pii-risk":                  "bg-purple-950/30 border-purple-800/40 text-purple-400",
-  "configuration-data":        "bg-blue-950/30 border-blue-800/40 text-blue-400",
-  "manual-review-required":    "bg-zinc-900/60 border-zinc-700/40 text-zinc-400",
+// ── Flag badge ────────────────────────────────────────────────────────────────
+const FLAG_COLORS: Record<string, string> = {
+  "credential-exposure":         "bg-red-900/40 text-red-300 border-red-700/40",
+  "network-map":                 "bg-orange-900/40 text-orange-300 border-orange-700/40",
+  "unauthorized-access-attempt": "bg-red-900/40 text-red-300 border-red-700/40",
+  "pii-risk":                    "bg-yellow-900/40 text-yellow-300 border-yellow-700/40",
+  "configuration-data":          "bg-blue-900/40 text-blue-300 border-blue-700/40",
+  "manual-review-required":      "bg-slate-800/60 text-slate-400 border-slate-600/40",
 };
 
-// ── Loot Artifact Card ───────────────────────────────────────────────────────
+function FlagBadge({ flag }: { flag: string }) {
+  const cls = FLAG_COLORS[flag] ?? "bg-slate-800/60 text-slate-400 border-slate-600/40";
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono border ${cls}`}>
+      {flag}
+    </span>
+  );
+}
+
+// ── Artifact card ─────────────────────────────────────────────────────────────
 function ArtifactCard({ artifact }: { artifact: LootArtifact }) {
   const [expanded, setExpanded] = useState(false);
-  const color = deviceColor(artifact.device);
-
+  const deviceColor = artifact.device === "BashBunny" ? "rose" :
+                      artifact.device === "PacketSquirrel" ? "amber" : "violet";
   return (
-    <div
-      className={`rounded-xl border bg-zinc-950/60 transition-all ${
-        color === "rose"   ? "border-rose-900/40" :
-        color === "violet" ? "border-violet-900/40" :
-        color === "amber"  ? "border-amber-900/40" :
-        "border-zinc-800/50"
-      }`}
-    >
-      {/* Header row */}
-      <div className="p-4 flex items-start gap-3">
-        <div className={`mt-0.5 p-1.5 rounded-lg ${
-          color === "rose"   ? "bg-rose-950/40" :
-          color === "violet" ? "bg-violet-950/40" :
-          color === "amber"  ? "bg-amber-950/40" :
-          "bg-zinc-900/60"
-        }`}>
-          <DeviceIcon device={artifact.device} />
-        </div>
-
+    <div className="rounded-xl border border-zinc-800/50 bg-zinc-900/20 overflow-hidden">
+      <button
+        onClick={() => setExpanded(e => !e)}
+        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-zinc-900/40 transition-colors text-left"
+      >
+        <Cpu className={`w-4 h-4 shrink-0 ${deviceColor === "rose" ? "text-rose-400" : deviceColor === "amber" ? "text-amber-400" : "text-violet-400"}`} />
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap mb-1">
-            <span className={`text-xs font-bold font-mono uppercase tracking-wide ${
-              color === "rose"   ? "text-rose-300" :
-              color === "violet" ? "text-violet-300" :
-              color === "amber"  ? "text-amber-300" :
-              "text-zinc-200"
-            }`}>
-              {artifact.device}
-            </span>
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-zinc-700/40 bg-zinc-900/40 text-zinc-500">
-              {artifact.fileCount} file{artifact.fileCount !== 1 ? "s" : ""}
-            </span>
-            <span className="text-[10px] font-mono text-zinc-600 ml-auto">
-              {new Date(artifact.createdAt).toLocaleString()}
-            </span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-semibold text-zinc-200">{artifact.device}</span>
+            <span className="text-[10px] font-mono text-zinc-500">node:{artifact.nodeId}</span>
+            <span className="text-[10px] font-mono text-zinc-600">{artifact.fileCount} files</span>
           </div>
-
-          <p className="text-sm text-zinc-300 mb-2 leading-relaxed">{artifact.summary}</p>
-
-          {/* Compliance flags */}
-          {artifact.complianceFlags.length > 0 && (
-            <div className="flex flex-wrap gap-1 mb-2">
-              {artifact.complianceFlags.map(f => (
-                <span key={f}
-                  className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${FLAG_STYLES[f] ?? "bg-zinc-900/40 border-zinc-700/40 text-zinc-400"}`}>
-                  {f}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {/* CMMC/NIST chips */}
-          {(artifact.cmmc.length > 0 || artifact.nist.length > 0) && (
-            <div className="flex flex-wrap gap-1">
-              {artifact.cmmc.map(c => (
-                <span key={c} className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-cyan-800/30 bg-cyan-950/20 text-cyan-400/80">
-                  CMMC {c}
-                </span>
-              ))}
-              {artifact.nist.map(n => (
-                <span key={n} className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-blue-800/30 bg-blue-950/20 text-blue-400/80">
-                  NIST {n}
-                </span>
-              ))}
-            </div>
-          )}
+          <div className="text-[11px] text-zinc-400 mt-0.5 truncate">{artifact.summary}</div>
         </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[10px] font-mono text-zinc-600">
+            {new Date(artifact.createdAt).toLocaleDateString()}
+          </span>
+          {expanded ? <ChevronUp className="w-3.5 h-3.5 text-zinc-600" /> : <ChevronDown className="w-3.5 h-3.5 text-zinc-600" />}
+        </div>
+      </button>
 
-        <button
-          onClick={() => setExpanded((prev: boolean) => !prev)}
-          className="text-zinc-600 hover:text-zinc-300 transition-colors shrink-0"
-        >
-          {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-        </button>
-      </div>
-
-      {/* Expanded: CRTA tag + metadata */}
       {expanded && (
-        <div className="border-t border-zinc-800/40 px-4 py-3 space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">CRTA Tag</span>
-            <code className="text-[10px] font-mono text-emerald-400 bg-emerald-950/20 px-2 py-0.5 rounded border border-emerald-800/30">
-              {artifact.crtaTag}
-            </code>
+        <div className="px-4 pb-4 border-t border-zinc-800/40 pt-3 space-y-3">
+          <div className="flex flex-wrap gap-1.5">
+            {artifact.complianceFlags.map(f => <FlagBadge key={f} flag={f} />)}
           </div>
-          <div className="flex items-center gap-4 text-[10px] font-mono text-zinc-600">
-            <span>Node: {artifact.nodeId}</span>
-            <span>ID: {artifact.id}</span>
-            <span>Captured: {new Date(artifact.timestamp).toLocaleString()}</span>
+          {(artifact.cmmc.length > 0 || artifact.nist.length > 0) && (
+            <div className="flex gap-6 text-[10px] font-mono">
+              {artifact.cmmc.length > 0 && (
+                <div>
+                  <div className="text-zinc-500 uppercase tracking-widest mb-1">CMMC L2</div>
+                  <div className="flex flex-wrap gap-1">
+                    {artifact.cmmc.map(c => <span key={c} className="px-1.5 py-0.5 rounded bg-emerald-950/30 border border-emerald-800/30 text-emerald-400">{c}</span>)}
+                  </div>
+                </div>
+              )}
+              {artifact.nist.length > 0 && (
+                <div>
+                  <div className="text-zinc-500 uppercase tracking-widest mb-1">NIST 800-171</div>
+                  <div className="flex flex-wrap gap-1">
+                    {artifact.nist.map(n => <span key={n} className="px-1.5 py-0.5 rounded bg-blue-950/30 border border-blue-800/30 text-blue-400">{n}</span>)}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          <div className="flex items-center gap-2 text-[10px] font-mono text-zinc-600">
+            <Package className="w-3 h-3" />
+            <span>{artifact.crtaTag}</span>
+            <span className="ml-3 text-zinc-700">{artifact.id}</span>
           </div>
         </div>
       )}
@@ -168,14 +125,15 @@ function ArtifactCard({ artifact }: { artifact: LootArtifact }) {
 }
 
 // ── PCAP File Row ────────────────────────────────────────────────────────────
-function PcapRow({ pcap, apiKey }: { pcap: PcapFile; apiKey: string }) {
+function PcapRow({ pcap, getToken }: { pcap: PcapFile; getToken: () => Promise<string | null> }) {
   const [downloading, setDownloading] = useState(false);
 
   const download = async () => {
     setDownloading(true);
     try {
+      const token = await getToken();
       const r = await fetch(`${API_BASE}loot/pcap/download/${encodeURIComponent(pcap.filename)}`, {
-        headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const blob = await r.blob();
@@ -222,19 +180,20 @@ function PcapRow({ pcap, apiKey }: { pcap: PcapFile; apiKey: string }) {
 
 // ── Main Page ────────────────────────────────────────────────────────────────
 export default function LootViewer() {
+  const { getToken, isSignedIn, isLoaded } = useAuth();
   const [artifacts,  setArtifacts]  = useState<LootArtifact[]>([]);
   const [pcaps,      setPcaps]      = useState<PcapFile[]>([]);
   const [loading,    setLoading]    = useState(false);
   const [lastUpdate, setLastUpdate] = useState<string | null>(null);
-  const [apiKey,     setApiKey]     = useState(() => localStorage.getItem("loot_api_key") ?? "");
-  const [keyInput,   setKeyInput]   = useState(apiKey);
   const [filter,     setFilter]     = useState<string>("all");
 
   const fetchAll = useCallback(async () => {
+    if (!isSignedIn) return;
     setLoading(true);
     try {
-      const headers: Record<string, string> = apiKey
-        ? { Authorization: `Bearer ${apiKey}` }
+      const token = await getToken();
+      const headers: Record<string, string> = token
+        ? { Authorization: `Bearer ${token}` }
         : {};
 
       const [lootRes, pcapRes] = await Promise.all([
@@ -253,17 +212,27 @@ export default function LootViewer() {
       setLastUpdate(new Date().toLocaleTimeString());
     } catch { /* network not reachable */ }
     finally { setLoading(false); }
-  }, [apiKey]);
+  }, [isSignedIn, getToken]);
 
   useEffect(() => { void fetchAll(); }, [fetchAll]);
 
-  const saveKey = () => {
-    localStorage.setItem("loot_api_key", keyInput);
-    setApiKey(keyInput);
-  };
-
   const devices: string[] = ["all", ...Array.from(new Set(artifacts.map((a: LootArtifact) => a.device)))];
   const visible: LootArtifact[] = filter === "all" ? artifacts : artifacts.filter((a: LootArtifact) => a.device === filter);
+
+  // ── Sign-in gate ─────────────────────────────────────────────────────────
+  if (isLoaded && !isSignedIn) {
+    return (
+      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center">
+        <div className="text-center max-w-sm">
+          <Lock className="w-10 h-10 text-rose-500 mx-auto mb-4" />
+          <h2 className="text-xl font-bold mb-2">Sign in required</h2>
+          <p className="text-zinc-400 text-sm">
+            The Hak5 Loot Viewer requires a Guardian Posse account. Sign in from the navigation bar to access captured loot artifacts and PCAP files.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 pt-6 pb-24">
@@ -283,21 +252,12 @@ export default function LootViewer() {
           </p>
         </div>
 
-        {/* API key bar */}
+        {/* Toolbar */}
         <div className="rounded-xl border border-zinc-800/50 bg-zinc-900/30 p-4 mb-6 flex items-center gap-3 flex-wrap">
-          <FileSearch className="w-4 h-4 text-zinc-500 shrink-0" />
-          <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">API Key</span>
-          <input
-            type="password"
-            value={keyInput}
-            onInput={e => setKeyInput((e.target as HTMLInputElement).value)}
-            placeholder="KOJIE_API_KEY (from .env.offline)"
-            className="flex-1 min-w-48 bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-rose-600"
-          />
-          <button onClick={saveKey}
-            className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-semibold transition-colors">
-            Apply
-          </button>
+          <Wifi className="w-4 h-4 text-zinc-500 shrink-0" />
+          <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest flex-1">
+            Session authenticated · refresh to pull latest loot
+          </span>
           <button onClick={() => void fetchAll()} disabled={loading}
             className={`p-1.5 rounded-lg border border-zinc-700 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors ${loading ? "animate-spin" : ""}`}>
             <RefreshCw className="w-3.5 h-3.5" />
@@ -384,7 +344,7 @@ export default function LootViewer() {
             </div>
           ) : (
             <div className="space-y-2">
-              {pcaps.map((p: PcapFile) => <PcapRow key={p.filename} pcap={p} apiKey={apiKey} />)}
+              {pcaps.map((p: PcapFile) => <PcapRow key={p.filename} pcap={p} getToken={getToken} />)}
             </div>
           )}
         </section>
