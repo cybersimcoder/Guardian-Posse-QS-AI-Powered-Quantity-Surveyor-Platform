@@ -711,6 +711,13 @@ router.use("/attestation", attestationRouter);
 import piTelemetryRouter from "./pi-telemetry.js";
 router.use(piTelemetryRouter);
 
+// ── FAM-C2E: C2 Edge Sovereignty Suite (GP-#2020–#2029) ─────────────────────
+// Mac Mini C2 Edge node: ARCS self-cert, heartbeat/absence protocol,
+// delegation handshake, resume attestation, log flush, fleet orchestration,
+// key grant refresh, WireGuard session recording, VeriGate anchor submission.
+import { c2EdgeRouter } from "./c2-edge.js";
+router.use("/c2edge", c2EdgeRouter);
+
 // ── FAM-LAG: Log Aggregation, Search & Sift Suite (GP-#1854–#1883) ───────────
 // 30 sovereign log intelligence mechanisms: stream routing, timeframe/effect
 // search, FTS, AI Q&A, causal analysis, impact mapping, ML anomaly detection,

@@ -1,4 +1,5 @@
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
+- [FAM-C2E C2 Edge Sovereignty Suite](fam-c2e-c2-edge-sovereignty.md) — GP-#2020–#2029; C2EA/C2EH/C2ED/C2ER/C2EI/C2EL/C2EK/C2EN/C2EF/C2EV; Mac Mini topology; GET smoke tests fail (use POST); supertest not installed.
 - [Coverage push 2026-08-12](session-2026-08-12-coverage-push.md) — GlobalNav offsetWidth jsdom fix; FleetDeployTab node table requires "Nodes" tab click; guardian-qs lib+component batch smoke tests.
 - [SSC runtime-bootstrapped table pattern](ssc-table-bootstrap.md) — ssc_bundle_access_requests not in drizzle schema; tests must await exported sscTableReady in beforeAll.
 - [Session 2026-08-11 production readiness](session-2026-08-11-production-readiness.md) — Pi2 evidence API shape/auth, projects route drizzle mock pitfall, Vitest nested-describe mock state ordering, GovernanceFlowModal workflow addition.
