@@ -562,7 +562,7 @@ KOJIE_API_KEY=$(openssl rand -hex 32 2>/dev/null || python3 -c "import secrets; 
 #
 # ── Deployment identity ───────────────────────────────────────────────────────
 # Shown on the Hub login page. Set to your customer's organization name.
-DEPLOYMENT_NAME=Guardian Posse Hub
+DEPLOYMENT_NAME="Guardian Posse Hub"
 #
 # ── Guardian QS frontend auth (Clerk) — optional for cloud-connected mode ─────
 # Leave blank for offline / air-gapped deployments (platform accounts work
