@@ -913,8 +913,8 @@
       <a class="nav-sub" href="#m1-gap">The Governance Gap</a>
       <a class="nav-sub" href="#m1-what">What AI Governance Is</a>
 
-      <a class="nav-link" href="#module2"><span class="num">02</span> 11-Stage Chain</a>
-      <a class="nav-sub" href="#m2-stages">All 11 Stages + Receipts</a>
+      <a class="nav-link" href="#module2"><span class="num">02</span> 14-Stage Chain</a>
+      <a class="nav-sub" href="#m2-stages">All 14 Stages + Receipts</a>
 
       <a class="nav-link" href="#module3"><span class="num">03</span> Core Components</a>
       <a class="nav-sub" href="#pcmrtos">PCM^RTOS / Nucleus</a>
@@ -945,6 +945,26 @@
       <a class="nav-link" href="#module9"><span class="num">09</span> Key Terminology</a>
 
       <a class="nav-link" href="#module10"><span class="num">10</span> Audience Playbook</a>
+
+      <a class="nav-link" href="#module11"><span class="num">11</span> Nucleus — How the Math Works</a>
+      <a class="nav-sub" href="#m11-codebook">Codebook Mechanics</a>
+      <a class="nav-sub" href="#m11-pipeline">PCM Pipeline (I–XII)</a>
+      <a class="nav-sub" href="#m11-patents">Patent Portfolio</a>
+
+      <a class="nav-link" href="#module12"><span class="num">12</span> PCM ROI Calculator</a>
+      <a class="nav-sub" href="#m12-how">How the Calculator Works</a>
+      <a class="nav-sub" href="#m12-verticals">Vertical ROI Profiles</a>
+
+      <a class="nav-link" href="#module13"><span class="num">13</span> Vertical Market Playbook</a>
+      <a class="nav-sub" href="#m13-grid">Grid Energy</a>
+      <a class="nav-sub" href="#m13-nuclear">Nuclear / DOE</a>
+      <a class="nav-sub" href="#m13-defense">Defense &amp; Maritime</a>
+      <a class="nav-sub" href="#m13-others">All Other Verticals</a>
+
+      <a class="nav-link" href="#module14"><span class="num">14</span> The GP Journey</a>
+      <a class="nav-sub" href="#m14-origins">Origins &amp; Vision</a>
+      <a class="nav-sub" href="#m14-patents">Patent Strategy</a>
+      <a class="nav-sub" href="#m14-live">What's Live Today</a>
     </div>
   </nav>
 
@@ -1059,18 +1079,18 @@
       ══════════════════════════════════════ -->
       <div id="module2" class="module-header">
         <div class="module-label">Module 2</div>
-        <h2>The 11-Stage AI Governance Chain</h2>
-        <div class="module-desc">GP built a live simulation of the complete governance chain — eleven sequential stages, each issuing its own cryptographic receipt, all sealed into a single tamper-evident chain.</div>
+        <h2>The 14-Stage AI Governance Chain</h2>
+        <div class="module-desc">GP built a live simulation of the complete governance chain — fourteen sequential stages, each issuing its own cryptographic receipt, all sealed into a single tamper-evident chain. The three additions beyond the original 11 close the post-quantum gap, formalize node-level certification, and produce a self-contained offline audit pack.</div>
       </div>
 
       <div class="stat-row">
         <div class="stat-card accent">
-          <div class="stat-num accent">11</div>
+          <div class="stat-num accent">14</div>
           <div class="stat-label">Sequential Stages</div>
           <div class="stat-sub">Each one runs in strict order</div>
         </div>
         <div class="stat-card accent">
-          <div class="stat-num accent">11</div>
+          <div class="stat-num accent">14</div>
           <div class="stat-label">Cryptographic Receipts</div>
           <div class="stat-sub">One per stage, cannot be forged</div>
         </div>
@@ -1176,17 +1196,44 @@
         <div class="stage-card">
           <div class="stage-num">11</div>
           <div class="stage-content">
-            <div class="stage-title">Chain Seal — Final Tamper-Evident Anchor</div>
+            <div class="stage-title">Chain Seal — Intermediate Tamper-Evident Anchor</div>
             <span class="stage-receipt">CHAIN-SEAL-CR</span>
-            <div class="stage-desc">All eleven receipts are combined into a <strong>single tamper-evident sealed chain</strong>. Anyone with the sealed chain can verify offline — without internet, without calling a GP server — that the entire sequence ran correctly, in order, and was not altered. Not a vendor attestation. Not a dashboard screenshot. A mathematical proof.</div>
+            <div class="stage-desc">All preceding receipts are sealed into a <strong>Merkle-rooted tamper-evident chain</strong> at this point. Any alteration upstream produces a divergent root — the change is immediately detectable. Stages 12–14 then extend this chain with post-quantum binding, node certification, and the final exportable audit pack.</div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-num">12</div>
+          <div class="stage-content">
+            <div class="stage-title">Post-Quantum Key Binding — PQC Receipt</div>
+            <span class="stage-receipt">PQKB-CR · ML-KEM-768 + ML-DSA-65</span>
+            <div class="stage-desc">Every chain receipt is co-signed with <strong>ML-KEM-768 key encapsulation and ML-DSA-65 lattice signature</strong> — NIST FIPS 203/204 compliant, CNSA 2.0 aligned, SHA-384/512 hash agility (CNSA 2.0). This closes the "harvest-now, decrypt-later" vulnerability. A nation-state adversary that captures today's traffic cannot decrypt or forge receipts even after quantum computers become available. The PQ binding ensures the chain is legally defensible through the 2030s and beyond — a requirement for any sensitive government or critical-infrastructure program.</div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-num">13</div>
+          <div class="stage-content">
+            <div class="stage-title">ARCS™ Certification — Node Sovereignty Seal</div>
+            <span class="stage-receipt">ARCS-CR · 7-Phase Autonomous Certification</span>
+            <div class="stage-desc">The Autonomous Regulatory Compliance System executes all <strong>7 certification phases in sequence: Discovery → Policy Mapping → Evidence Collection → Gap Analysis → Remediation Dispatch → Verification → Certification Seal</strong>. Each Pi node in the mesh issues a self-signed certification receipt proving it completed autonomous compliance verification against the active policy set. The seal is issued on-device — no human approver, no third-party auditor required at the node level. When you walk into a CMMC Level 2 assessment, every node in your mesh already carries an ARCS certification seal. This is not a claim — it is a cryptographic fact, independently verifiable offline.</div>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-num">14</div>
+          <div class="stage-content">
+            <div class="stage-title">Sovereign Export — Offline-Verifiable Audit Pack</div>
+            <span class="stage-receipt">SOEX-CR · Self-Contained Proof Bundle</span>
+            <div class="stage-desc">All fourteen receipts — plus the auto-generated POAM (12-column DoD format), OSCAL compliance data, NIST CSF mapping, and per-decision regulatory evidence bundle — are packaged into a <strong>single offline-verifiable sovereign export</strong>. The pack includes a standalone verification script: any auditor with a laptop can confirm the entire 14-stage chain without internet access, without calling GP's servers, and without proprietary software. Hand this to a IG investigator, a C3PAO assessor, or a Congressional staffer. The mathematics are public. The proof is self-contained. This is the document that wins contracts.</div>
           </div>
         </div>
 
       </div>
 
       <div class="callout callout-green">
-        <div class="callout-tag">✓ Chain Integrity Guarantee</div>
-        <p>The chain cannot be partially valid. If any stage fails or is tampered with, every downstream receipt becomes invalid. This is the technical foundation for the claim: <strong>"We can prove what happened, in what order, without trusting any single actor in the system — including GP."</strong></p>
+        <div class="callout-tag">✓ 14-Stage Chain Integrity Guarantee</div>
+        <p>The chain cannot be partially valid. If any of the fourteen stages fails or is tampered with, every downstream receipt becomes invalid. Stages 12–14 extend this guarantee into the post-quantum era and produce a sovereign, offline-verifiable proof bundle. This is the technical foundation for the claim: <strong>"We don't ask you to trust us. We give you a mathematical proof. You can verify it yourself, offline, right now, without our servers."</strong></p>
       </div>
 
       <!-- ══════════════════════════════════════
@@ -2233,6 +2280,509 @@
       <div class="callout callout-green" style="margin-top:32px">
         <div class="callout-tag">✓ Universal Closing Line</div>
         <p><strong>"We don't ask you to trust us. We give you a mathematical proof. You can verify it yourself, offline, right now, without our servers. That's the difference between governance theater and actual governance."</strong></p>
+      </div>
+
+
+      <!-- ══════════════════════════════════════
+           MODULE 11 — NUCLEUS CODEC: HOW THE MATH WORKS
+      ══════════════════════════════════════ -->
+      <div id="module11" class="module-header">
+        <div class="module-label">Module 11</div>
+        <h2>Nucleus Codec — How the Math Works</h2>
+        <div class="module-desc">For speakers who need to go deep on the technology. How the codebook is built, why it works on small IoT payloads when gzip fails, the PCM pipeline, and the patent portfolio that protects it.</div>
+      </div>
+
+      <div id="m11-codebook">
+        <h3>The Codebook Mechanics</h3>
+
+        <div class="callout callout-blue">
+          <div class="callout-tag">◆ Why Standard Compression Fails at the Edge</div>
+          <p>gzip and zlib need large data blocks to find statistical redundancies. A 64-byte radiation monitor ping every second gives them nothing to work with — the overhead of the compression headers can actually <em>increase</em> payload size. Nucleus takes a completely different approach: it pre-trains the codebook on your specific payload structure <em>before</em> deployment, so the encoder knows your data at startup.</p>
+        </div>
+
+        <h4 id="codebook-build">Step 1 — Build the Codebook (Pre-Deployment)</h4>
+        <p>During the training phase, Nucleus ingests a representative sample of your actual payload stream. It identifies <strong>sourceblocks</strong> — recurring bit patterns of 64, 128, or 200 bits — and assigns each a compact <strong>codeword</strong> of 3 to 10 bits. The mapping is stored in a codebook file. The codebook is deterministic: given the same training corpus, the same codebook is always produced.</p>
+
+        <div class="layer-grid" style="margin:16px 0">
+          <div class="layer-item">
+            <div class="layer-num">64-bit sourceblock</div>
+            <div class="layer-name">→ 3–5 bit codeword</div>
+            <div class="layer-desc">High-frequency patterns — common sensor readings, repeated headers, fixed-format fields.</div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-num">128-bit sourceblock</div>
+            <div class="layer-name">→ 5–8 bit codeword</div>
+            <div class="layer-desc">Mid-frequency structures — alarm states, protocol overhead, timestamp formats.</div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-num">200-bit sourceblock</div>
+            <div class="layer-name">→ 7–10 bit codeword</div>
+            <div class="layer-desc">Larger recurring blocks — full message frames, record structures, aggregated telemetry.</div>
+          </div>
+        </div>
+
+        <h4>Step 2 — Encode at the Edge (Runtime)</h4>
+        <p>At runtime the encoder scans each incoming payload for known sourceblocks and replaces them with their codeword. The result is a compressed payload — typically 82% smaller — that carries no extra headers and requires no cross-packet state. A dropped packet never corrupts subsequent decodes.</p>
+
+        <h4>Step 3 — The Mismatch Handler (Patent-Protected)</h4>
+        <p>What happens if the encoder sees a pattern it has never seen before? Without a fallback, the wire format would have to pass raw bytes — silently leaking the codec's weakness. <strong>US Patent 11,687,241 B2</strong> covers the mismatch-probability fallback: the codec recognizes the unknown pattern, emits a special mismatch codeword that signals "this is raw," and the decoder reconstructs it exactly. The codec never silently drops to uncompressed mode. Every mismatch is declared, counted, and visible in the NCLA-CR codec lock receipt.</p>
+
+        <div class="callout callout-blue">
+          <div class="callout-tag">◆ How to Explain Mismatch to a Technical Audience</div>
+          <p>"Think of it as a Huffman code with a declared escape hatch. The escape codeword is part of the alphabet — it's not a failure mode, it's a designed state. Every occurrence is logged in the chain receipt. If a new payload pattern starts recurring, the codebook can be retrained on-schedule without interrupting operations."</p>
+        </div>
+
+        <h4>Step 4 — The NCLA-CR Codec Lock Receipt</h4>
+        <p>Before the compressed payload exits the edge device, Nucleus issues the <strong>NCLA-CR (Nucleus Codec Lock Attestation Receipt)</strong>. It contains:</p>
+        <ul>
+          <li><strong>Compression ratio achieved</strong> — the actual ratio for this payload, not an average</li>
+          <li><strong>Seed hash</strong> — the deterministic identifier of the codebook used; lets any auditor reconstruct and verify the compression without re-transmitting the original</li>
+          <li><strong>Field-server identity</strong> — the Pi node that performed the compression, bound by ECDSA signature</li>
+          <li><strong>Mismatch count</strong> — number of patterns that triggered the fallback handler</li>
+          <li><strong>Timestamp + input hash</strong> — bound to the Stage 1 GATEWAY-CR, closing the provenance chain</li>
+        </ul>
+      </div>
+
+      <hr class="divider">
+
+      <div id="m11-pipeline">
+        <h3>The PCM Pipeline — PCM-I through PCM-XII</h3>
+        <p>The Nucleus codec is one component in a broader <strong>PCM (Phase Control Memory / Professional Cognitive Machine) pipeline</strong>. The full pipeline runs 12 algorithmic stages, each a separate patented invention, executing on the same host — from codec to AI governor to post-quantum encryption:</p>
+
+        <div class="layer-grid" style="margin:16px 0">
+          <div class="layer-item">
+            <div class="layer-num">PCM-I / GCQ</div>
+            <div class="layer-name">Governed Codec Quotient</div>
+            <div class="layer-desc">The core compression engine — sourceblock → codeword substitution with a deterministic quotient that feeds the NCLA-CR receipt.</div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-num">PCM-II / APWR</div>
+            <div class="layer-name">Adaptive Power-Weight Ratio</div>
+            <div class="layer-desc">Dynamically adjusts compression aggressiveness based on available RTOS task-budget and link conditions without breaking the receipt chain.</div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-num">PCM-III / TRP</div>
+            <div class="layer-name">Temporal Receipt Proof</div>
+            <div class="layer-desc">Binds the compression epoch to a high-resolution wall-clock timestamp — proving when the compression happened, not just that it happened.</div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-num">PCM-IV–VI</div>
+            <div class="layer-name">Codebook Sovereignty Suite</div>
+            <div class="layer-desc">Codebook generation, version control, and key binding — the codebook itself is treated as a sovereign asset with its own chain receipt.</div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-num">PCM-VII–IX</div>
+            <div class="layer-name">AI Governor Integration</div>
+            <div class="layer-desc">PCM-QPCM7 (AI Governor Safety Monitor) and PCM-QPCM8 (SpiderClaw-PCM Bridge) — every AI inference on a PCM-equipped node is governed and receipted.</div>
+          </div>
+          <div class="layer-item">
+            <div class="layer-num">PCM-X–XII</div>
+            <div class="layer-name">Post-Quantum + RTOS Scheduler</div>
+            <div class="layer-desc">ML-KEM-768 key vault integration, ML-DSA-65 receipt signing, and the RTOS hard-deadline scheduler that ensures codec tasks run at interrupt priority — no preemption, no silent drops.</div>
+          </div>
+        </div>
+
+        <div class="callout callout-blue">
+          <div class="callout-tag">◆ RTOS Hard-Deadline Guarantee</div>
+          <p>The codec runs at interrupt priority inside the RTOS task scheduler. A missed deadline is a <em>chain event</em>, not a silent drop — it generates an explicit receipt marking the failure. This means you can prove <strong>not just what was governed, but also what was not.</strong> No other AI governance platform can say that.</p>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div id="m11-patents">
+        <h3>The Patent Portfolio Behind Nucleus</h3>
+        <p>The Nucleus compression stack is protected by a suite of issued USPTO patents. These are not pending applications — they are granted, active intellectual property:</p>
+
+        <div class="domain-grid" style="margin:16px 0; display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #2563eb; border-radius:6px; padding:14px;">
+            <div style="font-family:ui-monospace,monospace; font-size:11px; font-weight:700; color:#2563eb; margin-bottom:6px;">US 11,424,760 B2</div>
+            <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:4px;">Data Compaction &amp; Security (Extended)</div>
+            <div style="font-size:12px; color:#64748b;">Sourceblocks + behavior codebook + asymmetric decode. The foundational architecture patent.</div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #2563eb; border-radius:6px; padding:14px;">
+            <div style="font-family:ui-monospace,monospace; font-size:11px; font-weight:700; color:#2563eb; margin-bottom:6px;">US 11,687,241 B2</div>
+            <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:4px;">Mismatch-Probability Fallback</div>
+            <div style="font-size:12px; color:#64748b;">The "never silently raw" patent. The declared escape hatch that makes the codec reliable on unseen payloads.</div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #2563eb; border-radius:6px; padding:14px;">
+            <div style="font-family:ui-monospace,monospace; font-size:11px; font-weight:700; color:#2563eb; margin-bottom:6px;">US 11,422,978 B2</div>
+            <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:4px;">Storage / Transfer / Sync with Model Training</div>
+            <div style="font-size:12px; color:#64748b;">Automatic codebook retraining from statistical analysis. The codebook improves itself from live traffic.</div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #2563eb; border-radius:6px; padding:14px;">
+            <div style="font-family:ui-monospace,monospace; font-size:11px; font-weight:700; color:#2563eb; margin-bottom:6px;">US 20250291485 A1</div>
+            <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:4px;">Full Binary Tree Codebooks</div>
+            <div style="font-size:12px; color:#64748b;">Sorted-probability codebook generation with minimal compute resources. Key for microcontroller / edge deployment.</div>
+          </div>
+        </div>
+
+        <div class="callout callout-green">
+          <div class="callout-tag">✓ Speaker Talking Point</div>
+          <p>"These are not 'patent pending' claims. These are issued, granted, active US patents — August 2022 and later. The core compression architecture, the mismatch handler, the self-retraining mechanism, and the binary tree codebook are all owned. This is not a white-label or licensed component — it is ours."</p>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           MODULE 12 — PCM BANDWIDTH ROI CALCULATOR
+      ══════════════════════════════════════ -->
+      <div id="module12" class="module-header">
+        <div class="module-label">Module 12</div>
+        <h2>PCM Bandwidth ROI Calculator</h2>
+        <div class="module-desc">The calculator is one of our most powerful demo tools. It turns a compression ratio into a real dollar number in seconds — live, in front of the prospect. This module explains the math behind it and how to use it per vertical.</div>
+      </div>
+
+      <div id="m12-how">
+        <h3>How the Calculator Works — The Formula</h3>
+
+        <div class="callout callout-blue">
+          <div class="callout-tag">◆ The Math Behind Every Number</div>
+          <p>The calculator is transparent about its assumptions. Every number it shows is derivable from five inputs: device count, payload size (bytes), polling frequency (Hz), compression ratio (×), and network cost ($/MB). There is no proprietary model — the formula is standard operations math applied to your payload profile.</p>
+        </div>
+
+        <h4>Monthly Raw Bandwidth per Device</h4>
+        <pre style="background:#0f172a; color:#7dd3fc; padding:16px; border-radius:8px; font-size:13px; overflow-x:auto; font-family:ui-monospace,monospace; line-height:1.7;">bytes_per_month = payload_bytes × hz × 60 × 60 × 24 × 30
+mb_per_month    = bytes_per_month ÷ (1,024 × 1,024)
+total_raw_mb    = mb_per_month × device_count
+total_comp_mb   = total_raw_mb ÷ compression_ratio
+monthly_savings = (total_raw_mb − total_comp_mb) × cost_per_mb
+annual_savings  = monthly_savings × 12</pre>
+
+        <p>The compression ratio is the measured codebook reduction for that device type — <em>not</em> a marketing claim. Each device profile in the calculator carries a specific, labeled ratio with a benchmark status (pilot-in-progress / pending-validation / reference-deployment).</p>
+
+        <h4>What to Say About Benchmark Status</h4>
+        <ul>
+          <li><strong>Pilot-in-progress</strong> — live compression running; ratio confirmed in a production-adjacent environment but not yet at scale-validated reference status. Use "our pilot is confirming X×" language.</li>
+          <li><strong>Pending-validation</strong> — ratio is a mathematical projection from the payload profile. Say "our model projects X× on your payload structure — we validate this at onboarding." Never present as confirmed.</li>
+          <li><strong>Reference-deployment</strong> — ratio validated in a production deployment at this device class. Can be cited as confirmed.</li>
+        </ul>
+      </div>
+
+      <hr class="divider">
+
+      <div id="m12-verticals">
+        <h3>Vertical ROI Profiles — What the Calculator Shows</h3>
+
+        <table style="width:100%; border-collapse:collapse; font-size:13px; margin:16px 0;">
+          <thead>
+            <tr style="background:#0a1628; color:#fff;">
+              <th style="padding:10px 14px; text-align:left; font-weight:700; border-right:1px solid rgba(255,255,255,0.1);">Vertical</th>
+              <th style="padding:10px 14px; text-align:left; font-weight:700; border-right:1px solid rgba(255,255,255,0.1);">Default Device</th>
+              <th style="padding:10px 14px; text-align:left; font-weight:700; border-right:1px solid rgba(255,255,255,0.1);">Peak Ratio</th>
+              <th style="padding:10px 14px; text-align:left; font-weight:700;">High-ROI Network</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700; color:#0a1628;">Grid Energy</td>
+              <td style="padding:10px 14px; color:#475569;">AMI Smart Meter (10K devices)</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700; font-family:ui-monospace,monospace;">8.0× (IED)</td>
+              <td style="padding:10px 14px; color:#475569;">Satellite SBD — $1.10/KB</td>
+            </tr>
+            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700; color:#0a1628;">Defense Maritime</td>
+              <td style="padding:10px 14px; color:#475569;">Shipboard Sensor Bus (250 nodes)</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700; font-family:ui-monospace,monospace;">7.0× (DC Workload)</td>
+              <td style="padding:10px 14px; color:#475569;">Mil-Sat Narrowband — $0.83/KB</td>
+            </tr>
+            <tr style="border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700; color:#0a1628;">Drone / UAS</td>
+              <td style="padding:10px 14px; color:#475569;">UAS Mission Telemetry (500 drones)</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700; font-family:ui-monospace,monospace;">6.0× (Cmd-Adjacent)</td>
+              <td style="padding:10px 14px; color:#475569;">L-Band SATCOM — $0.23/KB</td>
+            </tr>
+            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700; color:#0a1628;">Nuclear Ops / DOE</td>
+              <td style="padding:10px 14px; color:#475569;">Process Instrumentation (500 sensors)</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700; font-family:ui-monospace,monospace;">8.0× (MARSSIM Survey)</td>
+              <td style="padding:10px 14px; color:#475569;">NRC Reporting Link — $0.45/MB</td>
+            </tr>
+            <tr style="border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700; color:#0a1628;">Space / SpaceRTOS</td>
+              <td style="padding:10px 14px; color:#475569;">Satellite Health Bus (50 sats)</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700; font-family:ui-monospace,monospace;">6.0× (Ground Relay)</td>
+              <td style="padding:10px 14px; color:#475569;">X-Band Downlink — $0.18/KB</td>
+            </tr>
+            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700; color:#0a1628;">Logistics IoT</td>
+              <td style="padding:10px 14px; color:#475569;">Robotics Telemetry Bus (5,000)</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700; font-family:ui-monospace,monospace;">7.0× (Package State)</td>
+              <td style="padding:10px 14px; color:#475569;">Cellular LTE-M — $2.50/MB</td>
+            </tr>
+            <tr style="border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700; color:#0a1628;">Legal Infrastructure</td>
+              <td style="padding:10px 14px; color:#475569;">Indexing Output (200 nodes)</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700; font-family:ui-monospace,monospace;">9.0× (Cross-Border)</td>
+              <td style="padding:10px 14px; color:#475569;">Cross-Border Premium — $0.25/MB</td>
+            </tr>
+            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700; color:#0a1628;">Subsea / ROV</td>
+              <td style="padding:10px 14px; color:#475569;">ROV Mission Telemetry (20 ROVs)</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700; font-family:ui-monospace,monospace;">6.5× (Subsea Inst.)</td>
+              <td style="padding:10px 14px; color:#475569;">Acoustic Modem — $1.17/KB</td>
+            </tr>
+            <tr style="border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700; color:#0a1628;">Automotive / ADAS</td>
+              <td style="padding:10px 14px; color:#475569;">EV Battery Telemetry (10,000 EVs)</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700; font-family:ui-monospace,monospace;">7.0× (Fleet Ops)</td>
+              <td style="padding:10px 14px; color:#475569;">Cellular 5G — $0.60/MB</td>
+            </tr>
+            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700; color:#0a1628;">VR / Synthetic</td>
+              <td style="padding:10px 14px; color:#475569;">XR Headset Telemetry (200)</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700; font-family:ui-monospace,monospace;">6.0× (Training Range)</td>
+              <td style="padding:10px 14px; color:#475569;">Tactical LTE — $1.20/MB</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 14px; font-weight:700; color:#0a1628;">Optical / Linac Lab</td>
+              <td style="padding:10px 14px; color:#475569;">Linac Positioning Telemetry (12)</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700; font-family:ui-monospace,monospace;">7.5× (Inspection Log)</td>
+              <td style="padding:10px 14px; color:#475569;">Secure WAN — $0.35/MB</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-gold">
+          <div class="callout-tag">⚡ Demo Move — Live in Front of the Prospect</div>
+          <p>Navigate to the calculator on the Guardian Posse PCM^RTOS page. Ask the prospect: "How many devices do you have on that network? What's your current backhaul?" Type their number in. Let them watch the annual savings figure change in real time. Do not pre-set it — let them drive. The number that comes out is their number, not ours.</p>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           MODULE 13 — VERTICAL MARKET PLAYBOOK
+      ══════════════════════════════════════ -->
+      <div id="module13" class="module-header">
+        <div class="module-label">Module 13</div>
+        <h2>Vertical Market Playbook</h2>
+        <div class="module-desc">Eleven verticals. For each: the positioning headline, the compression proof point, the compliance story, the live product (if we ship one), and what to say to the buyer in that vertical.</div>
+      </div>
+
+      <div id="m13-grid">
+        <h3>Grid Energy — AMI, DERMS, Substation</h3>
+        <div class="callout callout-blue">
+          <div class="callout-tag">◆ One-Line Positioning</div>
+          <p>"Lossless compression and cryptographic frame custody — no protocol changes — on AMI, DERMS, IEC 61850, and wide-area PMUs."</p>
+        </div>
+        <div class="def-grid">
+          <dl class="def-list">
+            <dt>Peak compression</dt><dd>8.0× on Substation IED (MMS/GOOSE messages are highly structured)</dd>
+            <dt>Default scenario</dt><dd>10,000 AMI smart meters at 6.0× on cellular LTE-M</dd>
+            <dt>Key standards</dt><dd>IEC 61850, DNP3, NERC CIP, IEEE C37.118.2</dd>
+            <dt>Compliance story</dt><dd>NERC CIP auto-receipted; OTComply maps every grid governance event to CIP controls</dd>
+            <dt>Satellite scenario</dt><dd>At Iridium SBD ($1.10/KB), 10K meters save ~$2.4M/year — show this number on the calculator</dd>
+            <dt>Benchmark status</dt><dd>Pilot-in-progress. Use "our pilot is confirming 6×" for AMI, not "confirmed."</dd>
+          </dl>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div id="m13-nuclear">
+        <h3>Nuclear Operations &amp; DOE Decommissioning</h3>
+        <div class="callout callout-blue">
+          <div class="callout-tag">◆ One-Line Positioning</div>
+          <p>"MARSSIM-aligned evidence chains and NucleusRTOS compression — on every radiation monitor, process instrument, and FSS survey package — with full chain-of-custody for NRC regulatory submissions."</p>
+        </div>
+        <div class="def-grid">
+          <dl class="def-list">
+            <dt>Peak compression</dt><dd>8.0× on MARSSIM Final Status Survey data packages</dd>
+            <dt>Live product</dt><dd>Kojie Tools — 263+ nuclear decommissioning engineering calculators, live today, free, verifiable</dd>
+            <dt>ARCS story</dt><dd>Every Pi node in a nuclear facility carries an ARCS certification seal — autonomous, without requiring NRC to approve the mesh itself</dd>
+            <dt>Key standards</dt><dd>10 CFR 20, 10 CFR 50 App. B, MARSSIM, NUREG-1757, DOE O 458.1</dd>
+            <dt>Regulatory narrative</dt><dd>NRC citations auto-generated from schedule activity names — the compliance record builds itself from operations data</dd>
+            <dt>DOE Demo moment</dt><dd>Show the PCM calculator with 500 process instrumentation sensors on Plant Fiber — then show the Kojie Tools nuclear calculators as the live proof of vertical commitment</dd>
+          </dl>
+        </div>
+        <div class="callout callout-green">
+          <div class="callout-tag">✓ Key Differentiator</div>
+          <p>No other AI governance platform has 263 live nuclear decommissioning calculators. That is not positioning — it is a product. The buyer in this vertical is the decommissioning contractor. They already need these calculators. We give them the tools and the governance chain together.</p>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div id="m13-defense">
+        <h3>Defense Maritime &amp; Secure Infrastructure</h3>
+        <div class="callout callout-blue">
+          <div class="callout-tag">◆ One-Line Positioning</div>
+          <p>"Shipboard telemetry and secure operational messaging at maritime edge — PCM lossless on every constrained mil-sat and Iridium link, CRTA receipt on every frame."</p>
+        </div>
+        <div class="def-grid">
+          <dl class="def-list">
+            <dt>Default scenario</dt><dd>250 sensor nodes on Mil-Sat Narrowband ($0.83/KB) — show the calculator live</dd>
+            <dt>DC Workload story</dt><dd>GTS-adjacent path: 7.0× on datacenter workload telemetry inside large-scale secure compute</dd>
+            <dt>Protected accounts</dt><dd>Global Technical Systems (GTS), NAVSEA-related programs, Maritime ISR programs</dd>
+            <dt>Key caution</dt><dd>DOE / sensitive deployments require codebook generation inside approved secure enclaves or air-gapped environments — always state this</dd>
+            <dt>PQC story</dt><dd>Stage 12 ML-KEM-768 + ML-DSA-65 is the answer to "are your receipts quantum-safe?" — yes, by design</dd>
+            <dt>Benchmark status</dt><dd>Pending-validation. Present as "our model projects X× on your sensor profile."</dd>
+          </dl>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div id="m13-others">
+        <h3>All Other Verticals — Quick Reference</h3>
+        <table style="width:100%; border-collapse:collapse; font-size:13px; margin:16px 0;">
+          <thead>
+            <tr style="background:#0a1628; color:#fff;">
+              <th style="padding:10px 14px; text-align:left; font-weight:700;">Vertical</th>
+              <th style="padding:10px 14px; text-align:left; font-weight:700;">One-Line Hook</th>
+              <th style="padding:10px 14px; text-align:left; font-weight:700;">Live Product</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700;">Drone / UAS</td>
+              <td style="padding:10px 14px; color:#475569;">"Operational telemetry, logistics, and command-adjacent messaging — never inside the flight loop." DO-178C flight-critical tier is a target with a met portability precondition only.</td>
+              <td style="padding:10px 14px; color:#475569;">—</td>
+            </tr>
+            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700;">Logistics IoT</td>
+              <td style="padding:10px 14px; color:#475569;">"60-day RTOS-ready build for Amazon, AWS Public Sector, and Project Kuiper. Portability boundary already formally proved."</td>
+              <td style="padding:10px 14px; color:#475569;">—</td>
+            </tr>
+            <tr style="border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700;">Legal Infrastructure</td>
+              <td style="padding:10px 14px; color:#475569;">"Backend efficiency for high-volume discovery, indexing, and cross-border repositories — with a verification process any law firm can audit."</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700;">Verified Legal AI (live)</td>
+            </tr>
+            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700;">Space / SpaceRTOS</td>
+              <td style="padding:10px 14px; color:#475569;">"SpaceRTOS portability boundary formally proven — codec stays inside the SafeRTOS-safe API subset. Every downlink frame receipted."</td>
+              <td style="padding:10px 14px; color:#475569;">—</td>
+            </tr>
+            <tr style="border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700;">Automotive / ADAS</td>
+              <td style="padding:10px 14px; color:#475569;">"EV battery state, V2X adjacent, fleet ops — not safety-critical onboard ADAS without separate certification rider."</td>
+              <td style="padding:10px 14px; color:#475569;">—</td>
+            </tr>
+            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700;">Subsea / ROV</td>
+              <td style="padding:10px 14px; color:#475569;">"Acoustic modem compression is the highest-ROI link in commercial operations. CRTA chain on every HD inspection frame."</td>
+              <td style="padding:10px 14px; color:#475569;">—</td>
+            </tr>
+            <tr style="border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700;">VR / Synthetic</td>
+              <td style="padding:10px 14px; color:#475569;">"VeriGate CRTA chain on every synthetic frame — proving no manipulation between capture and delivery. Defense training ranges."</td>
+              <td style="padding:10px 14px; color:#475569;">—</td>
+            </tr>
+            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+              <td style="padding:10px 14px; font-weight:700;">Optical / Linac Lab</td>
+              <td style="padding:10px 14px; color:#475569;">"Bit-exact lossless frame integrity for HD radiographic captures — nuclear NDE, aerospace NDT, pipeline CT. Compression on positioning telemetry only, never the image."</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700;">VeriGate Lossless Anchor (live)</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 14px; font-weight:700;">Recruiting / HR</td>
+              <td style="padding:10px 14px; color:#475569;">"Every candidate action, response, and disposition chained and auditable — EEOC/FTC trail, GDPR Art. 22, NY LL 144 AI-recruiting compliance built in."</td>
+              <td style="padding:10px 14px; color:#059669; font-weight:700;">Kojie Talent Scout (live)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           MODULE 14 — THE GP JOURNEY
+      ══════════════════════════════════════ -->
+      <div id="module14" class="module-header">
+        <div class="module-label">Module 14</div>
+        <h2>The GP Journey — Where We Came From and Where We Are Going</h2>
+        <div class="module-desc">For convention speakers who need to tell the full story: the origins, the invention system, the patent strategy, what is live today, and what the convention represents in the GP arc.</div>
+      </div>
+
+      <div id="m14-origins">
+        <h3>Origins &amp; Vision</h3>
+        <p>Guardian Posse (GP) was founded on a single observation: <strong>every organization deploying AI has a governance gap they cannot close</strong>. Not because they lack good intentions — but because the tooling to produce a cryptographic proof of governed AI decision-making simply did not exist.</p>
+
+        <p>The founding insight was that governance is a <em>chain</em> problem, not a <em>dashboard</em> problem. A dashboard can show you a score. A chain can prove what happened. The difference between those two things is the difference between compliance theater and actual defensibility in a regulatory action, a lawsuit, or a Congressional hearing.</p>
+
+        <p>GP set out to build the chain — starting from the physical edge (the Raspberry Pi mesh), working through compression (Nucleus / PCM^RTOS), dual-gate verification (VeriGate), AI agent governance (Gov^rnd / SpiderClaw), and ending at the compliance export (POAM, OSCAL, ARCS certification).</p>
+
+        <div class="callout callout-blue">
+          <div class="callout-tag">◆ The Journey in Four Phases</div>
+          <p><strong>Phase 1 — The Codec:</strong> Build the Nucleus compression engine. Get the USPTO patents. Prove the math works on real IoT payloads at the edge. The foundation that makes everything else possible.<br><br>
+          <strong>Phase 2 — The Chain:</strong> Design the 14-stage governance chain. VeriGate, Gov^rnd, SpiderClaw, Evidence Vault, OTComply. Build the Pi mesh. Prove the chain is tamper-evident and independently verifiable offline.<br><br>
+          <strong>Phase 3 — The Compliance Posture:</strong> Map the chain to CMMC Level 2, NIST CSF, NIST AI RMF, EU AI Act. Auto-generate POAM and OSCAL exports. Build ARCS — the autonomous certification system that runs the 7-phase compliance check on every node. Reach 95.5% CMMC L2 auto-maintained.<br><br>
+          <strong>Phase 4 — The Vertical Products:</strong> Verified Legal AI. Kojie Tools (263+ nuclear calculators). Kojie Talent Scout. The VeriGate lossless video anchor. The PCM^RTOS grid and defense calculators. Take the chain into specific industries where defensible provenance is the purchase criterion.</p>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div id="m14-patents">
+        <h3>The Patent Strategy — Invention Families</h3>
+        <p>GP's intellectual property is organized into <strong>Invention Families (FAMs)</strong> — numbered groups of related patents covering a specific capability domain. As of this guide, the invention register exceeds <strong>2,000 individual inventions</strong> across more than 100 families.</p>
+
+        <div class="domain-grid" style="margin:16px 0; display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-left:3px solid #16a34a; border-radius:6px; padding:14px;">
+            <div style="font-size:12px; font-weight:700; color:#16a34a; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Issued USPTO Patents</div>
+            <ul style="margin:0; padding-left:18px; font-size:12.5px; color:#166534; line-height:1.8;">
+              <li>US 11,424,760 B2 — Data Compaction &amp; Security</li>
+              <li>US 11,687,241 B2 — Mismatch-Probability Fallback</li>
+              <li>US 11,422,978 B2 — Storage/Transfer/Sync + Training</li>
+              <li>US 20250291485 A1 — Full Binary Tree Codebooks</li>
+            </ul>
+          </div>
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-left:3px solid #2563eb; border-radius:6px; padding:14px;">
+            <div style="font-size:12px; font-weight:700; color:#2563eb; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">GP Provisional Applications — Filed</div>
+            <ul style="margin:0; padding-left:18px; font-size:12.5px; color:#1e3a8a; line-height:1.8;">
+              <li>GP-NP-1 through GP-NP-113+ filed</li>
+              <li>All at stage: submitted (as of 2026)</li>
+              <li>Coverage: codec → chain → ZKP → PQ → RMF → STIG → ZTA → LAG → SovereignPi → PCM^RTOS governance bundle and 100+ more</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>Each FAM maps directly to a product capability. FAM-NCA covers the Nucleus codec attestation suite. FAM-ZKP covers zero-knowledge proof attestation. FAM-PQE covers the post-quantum project enclave (Stage 12). FAM-RMF covers the SSP/SAR/POAM bridge. FAM-STG covers the STIG compliance chain. The invention system is the product roadmap — every FAM is a set of capabilities we either ship today or are building next.</p>
+
+        <div class="callout callout-gold">
+          <div class="callout-tag">⚡ How to Talk About the Patent Portfolio</div>
+          <p><strong>Do say:</strong> "We have four issued US patents on the core compression stack, and more than 113 provisional applications filed covering the governance chain, post-quantum encryption, compliance automation, and every major vertical we serve."<br><br>
+          <strong>Do not say:</strong> "Patent pending" for issued patents — they are issued. Do not say "granted" for provisionals — they are filed, not yet examined. The correct language for provisionals: "submitted" or "provisional application filed."</p>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div id="m14-live">
+        <h3>What Is Live Today</h3>
+        <p>Everything listed below is deployed, running, and publicly accessible. These are not mockups, not coming-soon pages, and not demo environments — they are production systems:</p>
+
+        <div class="domain-grid" style="margin:16px 0; display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:14px;">
+            <div style="font-size:13px; font-weight:700; color:#0a1628; margin-bottom:6px;">Guardian Posse PCM^RTOS Platform</div>
+            <div style="font-size:12px; color:#64748b; line-height:1.65;">11 market verticals with live bandwidth ROI calculators. VeriGate lossless video anchor. PCM-I through PCM-XII pipeline live. CRTA chain on every demo frame. Live CMMC posture at 95.5%. ARCS certification running on Pi mesh.</div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:14px;">
+            <div style="font-size:13px; font-weight:700; color:#0a1628; margin-bottom:6px;">Verified Legal AI</div>
+            <div style="font-size:12px; color:#64748b; line-height:1.65;">Multi-agent re-derivation gate on every answer. Auditable ingestion with content hashing, citation detection, and quality scoring. ABA + NIST + EU AI Act evidence bundle per decision. The same chain discipline behind VeriGate, applied to legal research.</div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:14px;">
+            <div style="font-size:13px; font-weight:700; color:#0a1628; margin-bottom:6px;">Kojie Tools — Nuclear Decommissioning</div>
+            <div style="font-size:12px; color:#64748b; line-height:1.65;">263+ engineering calculators for radiation shielding, isotope decay, dose rate, MARSSIM FSS workflows, and NRC regulatory submissions. Free, verifiable, and backed by the VeriGate evidence chain. The only nuclear decommissioning calculator platform with AI governance receipts.</div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:14px;">
+            <div style="font-size:13px; font-weight:700; color:#0a1628; margin-bottom:6px;">Kojie Talent Scout</div>
+            <div style="font-size:12px; color:#64748b; line-height:1.65;">AI-assisted recruiting with verifiable sourcing workflows. Every outreach action, response, and disposition chained and auditable. EEOC/FTC trail built in. Serving nuclear, engineering, and specialized verticals.</div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:14px;">
+            <div style="font-size:13px; font-weight:700; color:#0a1628; margin-bottom:6px;">Forward Plan Engine</div>
+            <div style="font-size:12px; color:#64748b; line-height:1.65;">Project controls intelligence with DCMA schedule health checks, NRC regulatory citation mapping, EVM analysis, and AI governance receipts on every analysis. Built for nuclear D&amp;D, DOE, and federal project management.</div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:14px;">
+            <div style="font-size:13px; font-weight:700; color:#0a1628; margin-bottom:6px;">GP Mastery Platform</div>
+            <div style="font-size:12px; color:#64748b; line-height:1.65;">This study guide. The President/CIO Certification Program. The offline-verifiable reference for every speaker at this convention. Everything in one place — accessible online and downloadable as a single self-contained HTML file that works with no internet connection.</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:32px">What the Convention Represents</h3>
+        <p>The convention is Phase 4 — the transition from "we built the chain" to "we are deploying it at scale, with trained advocates in every vertical." Every speaker trained on this guide is a force multiplier. The goal is not to explain GP — it is to make the case so clearly that the prospect can explain GP to their own team after the meeting.</p>
+
+        <div class="callout callout-green" style="margin-top:28px">
+          <div class="callout-tag">✓ The Single Most Important Thing to Leave Behind</div>
+          <p><strong>"We don't ask you to trust us. We give you a mathematical proof. You can verify it yourself, offline, right now, without our servers. That's the difference between governance theater and actual governance."</strong></p>
+          <p style="margin-top:10px; color:#475569; font-size:13px;">If they remember nothing else, they remember this. Every other talking point is in service of this one sentence.</p>
+        </div>
       </div>
 
     </div><!-- /content -->
