@@ -464,8 +464,25 @@ echo "  -> Nucleus field servers ready"
 # silent connection failure if the user hasn't disabled that feature.  Use
 # 5173 (Vite's own default) which is safe on macOS and Linux.
 GUARDIAN_PORT=5173
+GUARDIAN_DIST="$REPO_ROOT/artifacts/guardian-qs/dist/public/index.html"
+
+# Build the production bundle if it doesn't exist yet.  The build only needs
+# to run once after install (or after a code update via the GP update checker).
+# It is skipped on subsequent starts so the hub comes up in ~1 second instead
+# of waiting 30–60 s for Vite to JIT-compile everything.
+if [ ! -f "$GUARDIAN_DIST" ]; then
+  echo "Building Guardian QS (first run — this takes ~30 s)..."
+  BASE_PATH="/" \
+  VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
+    pnpm --filter @workspace/guardian-qs run build
+  echo "  -> Guardian QS build complete"
+fi
+
 echo "Starting Guardian QS on http://localhost:${GUARDIAN_PORT} (opens automatically) ..."
-PORT=$GUARDIAN_PORT pnpm --filter @workspace/guardian-qs run dev &
+# Use `vite preview` (serves the pre-built static files) instead of `vite dev`
+# so the hub runs a production bundle — faster startup, no JIT overhead, and
+# no Vite development-server artefacts in the browser console.
+PORT=$GUARDIAN_PORT pnpm --filter @workspace/guardian-qs run serve &
 WEB_PID=$!
 
 if [ "$NO_OPEN" != "1" ]; then

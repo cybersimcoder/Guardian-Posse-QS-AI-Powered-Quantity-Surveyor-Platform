@@ -228,7 +228,12 @@ FNR == 1 { in_block = 0 }
 # Annotate intentional exceptions with: {/* atombeam-brand-ok */}
 CSS_CLASS_TS_MATCHES=$(echo "$ALL_FILES" | tr '\n' '\0' | xargs -0 awk '
 BEGIN { in_block = 0 }
-FNR == 1 { in_block = 0 }
+FNR == 1 {
+  in_block = 0
+  # Skip test/spec files — describe() identifiers are not user-visible brand names
+  skip_file = (FILENAME ~ /\.(test|spec)\.(tsx?|jsx?)$/ || FILENAME ~ /\.smoke\.test\.(tsx?|jsx?)$/ || FILENAME ~ /\.integration\.test\.(tsx?|jsx?)$/)
+}
+skip_file { next }
 {
   line = $0
   if (in_block) {

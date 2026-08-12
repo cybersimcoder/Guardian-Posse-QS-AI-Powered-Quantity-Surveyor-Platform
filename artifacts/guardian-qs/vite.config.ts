@@ -93,5 +93,18 @@ export default defineConfig({
     port,
     host: "0.0.0.0",
     allowedHosts: true,
+    // Same proxy rules as server so `vite preview` (used by start.sh) can
+    // reach the API server running on port 8080.
+    proxy: {
+      "/api-server/api": {
+        target: "http://localhost:8080",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api-server/, ""),
+      },
+      "/api": {
+        target: "http://localhost:8080",
+        changeOrigin: true,
+      },
+    },
   },
 });

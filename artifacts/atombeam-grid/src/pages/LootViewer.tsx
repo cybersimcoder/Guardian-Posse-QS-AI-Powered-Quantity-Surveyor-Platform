@@ -126,6 +126,8 @@ function ArtifactCard({ artifact }: { artifact: LootArtifact }) {
 }
 
 // ── PCAP File Row ────────────────────────────────────────────────────────────
+// Downloads use the Clerk session token (Authorization: Bearer) since
+// pcap/download accepts requireClerkAuth in the browser context.
 function PcapRow({ pcap, getToken }: { pcap: PcapFile; getToken: () => Promise<string | null> }) {
   const [downloading, setDownloading] = useState(false);
 

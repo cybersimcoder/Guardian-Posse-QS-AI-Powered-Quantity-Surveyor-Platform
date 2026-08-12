@@ -2072,16 +2072,16 @@ export default function KojieHub() {
                   { label: "API server",          url: "http://localhost:8080", desc: "handles data, relay, AI, and PCM^RTOS receipts" },
                   { label: "Nucleus Encoder",     url: "http://localhost:7340", desc: "GCQ codec encoder with CRTA receipt chain" },
                   { label: "Nucleus Decoder",     url: "http://localhost:7341", desc: "GCQ codec decoder with CRTA chain verification" },
-                  { label: "Guardian QS interface", url: "http://localhost:5173", desc: "the main browser UI" },
+                  { label: "Guardian QS interface", url: typeof window !== "undefined" ? window.location.origin : "http://localhost:5173", desc: "the main browser UI (this page)" },
                 ].map(({ label, url, desc }) => (
-                  <div key={url} className="flex items-baseline gap-2 text-xs">
+                  <div key={label} className="flex items-baseline gap-2 text-xs">
                     <span className="text-slate-300 font-semibold w-36 flex-shrink-0">{label}</span>
                     <span className="font-mono text-slate-400 flex-shrink-0">{url}</span>
                     <span className="text-slate-600">— {desc}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-slate-600 text-xs">After a few seconds open <span className="font-mono text-slate-400">http://localhost:5173</span> in your browser.</p>
+              <p className="text-slate-600 text-xs">After a few seconds open <span className="font-mono text-slate-400">{typeof window !== "undefined" ? window.location.origin : "http://localhost:5173"}</span> in your browser.</p>
 
               {/* Clerk key notice */}
               <div className="mt-3 rounded-md border border-amber-800/40 bg-amber-950/20 p-3">

@@ -5,6 +5,7 @@
  *
  * Routes:
  *   POST /api/loot/ingest              — Pi2 loot-sync.sh posts here (requireApiKey)
+ *   POST /api/loot/pcap/upload         — Pi2 posts raw PCAP binary here (requireApiKey)
  *   GET  /api/loot/list                — list captured artifacts (requireClerkAuth)
  *   GET  /api/loot/:id                 — fetch a specific artifact (requireClerkAuth)
  *   GET  /api/loot/pcap/list           — list PCAP files on Hub disk (requireClerkAuth)
@@ -22,6 +23,9 @@ import { Router, type Request, type Response, type NextFunction } from "express"
 import { getAuth } from "@clerk/express";
 import { requireApiKey } from "../middleware/security.js";
 import { chat } from "../lib/aiClient.js";
+import { db } from "@workspace/db";
+import { lootArtifactsTable } from "@workspace/db/schema";
+import { desc, eq } from "drizzle-orm";
 
 export const lootRouter = Router();
 
@@ -69,9 +73,31 @@ interface LootArtifact {
   createdAt: string;
 }
 
-// In-memory store — persists across requests for the lifetime of the process.
-// Replace with a DB table (loot_artifacts) when ready to add persistence.
-const lootStore: LootArtifact[] = [];
+function parseJsonArray(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Convert a DB row to the LootArtifact wire shape the frontend expects. */
+function rowToArtifact(row: typeof lootArtifactsTable.$inferSelect): LootArtifact {
+  return {
+    id:              row.lootId,
+    timestamp:       row.timestamp,
+    device:          row.device,
+    fileCount:       row.fileCount,
+    nodeId:          row.nodeId,
+    summary:         row.summary,
+    complianceFlags: parseJsonArray(row.complianceFlags),
+    cmmc:            parseJsonArray(row.cmmc),
+    nist:            parseJsonArray(row.nist),
+    crtaTag:         row.crtaTag,
+    createdAt:       row.createdAt.toISOString(),
+  };
+}
 
 // ── POST /ingest — machine-to-machine (Pi node → Hub) ────────────────────────
 lootRouter.post("/ingest", requireApiKey, async (req: Request, res: Response) => {
@@ -83,13 +109,11 @@ lootRouter.post("/ingest", requireApiKey, async (req: Request, res: Response) =>
   const id = `LOOT-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
   const crtaTag = `LOOT-CR-${id}`;
 
-  // Default values before AI enrichment
   let summary = `${body.fileCount ?? 0} files captured from ${body.device}`;
   let complianceFlags: string[] = ["manual-review-required"];
   let cmmc: string[] = [];
   let nist: string[] = [];
 
-  // AI compliance mapping — graceful fallback if unavailable
   try {
     const resp = await chat<{ summary?: string; flags?: string[]; cmmc?: string[]; nist?: string[] }>(
       [
@@ -117,9 +141,37 @@ Only include flags and controls that are genuinely relevant.`,
     // Non-fatal — loot is stored regardless of AI availability
   }
 
-  const artifact = lootStore.find(a => a.id === req.params.id);
+  try {
+    await db.insert(lootArtifactsTable).values({
+      lootId:          id,
+      timestamp:       body.timestamp,
+      device:          body.device,
+      fileCount:       body.fileCount ?? 0,
+      nodeId:          body.nodeId ?? "pi2-unknown",
+      summary,
+      complianceFlags: JSON.stringify(complianceFlags),
+      cmmc:            JSON.stringify(cmmc),
+      nist:            JSON.stringify(nist),
+      crtaTag,
+    });
+  } catch (err) {
+    console.error("[loot] DB insert failed:", err);
+    return res.status(500).json({ error: "Failed to persist loot artifact" });
+  }
 
-  lootStore.push(artifact);
+  const artifact: LootArtifact = {
+    id,
+    timestamp:       body.timestamp,
+    device:          body.device,
+    fileCount:       body.fileCount ?? 0,
+    nodeId:          body.nodeId ?? "pi2-unknown",
+    summary,
+    complianceFlags,
+    cmmc,
+    nist,
+    crtaTag,
+    createdAt:       new Date().toISOString(),
+  };
 
   console.log(`[loot] ingested ${id} from ${body.device} (${body.fileCount} files)`);
 
@@ -130,21 +182,25 @@ Only include flags and controls that are genuinely relevant.`,
   });
 });
 
-// ── GET /list — intentionally PUBLIC (dashboard reads without a key) ───────────
-// Pi2 LootViewer polls this from the Hub dashboard without a Clerk session.
-lootRouter.get("/list", (_req: Request, res: Response) => {
-  return res.json({
-    ok: true,
-    count: lootStore.length,
-    artifacts: [...lootStore].reverse(), // newest first
-  });
+// ── GET /list — browser dashboard (Clerk session required) ───────────────────
+lootRouter.get("/list", requireClerkAuth, async (_req: Request, res: Response) => {
+  try {
+    const rows = await db
+      .select()
+      .from(lootArtifactsTable)
+      .orderBy(desc(lootArtifactsTable.createdAt));
+
+    const artifacts = rows.map(rowToArtifact);
+    return res.json({ ok: true, count: artifacts.length, artifacts });
+  } catch (err) {
+    console.error("[loot] DB list failed:", err);
+    return res.status(500).json({ error: "Failed to retrieve loot artifacts" });
+  }
 });
 
-// ── GET /pcap/list — list PCAP files on Hub disk (public) ────────────────────
-// O_NOFOLLOW on each open prevents TOCTOU symlink-swap attacks: the lstat and
-// the subsequent hash/stat are performed on the same file descriptor, not two
-// separate pathname lookups with a race window between them.
-lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
+// ── GET /pcap/list — list PCAP files on Hub disk (Clerk session required) ────
+// O_NOFOLLOW on each open prevents TOCTOU symlink-swap attacks.
+lootRouter.get("/pcap/list", requireClerkAuth, (_req: Request, res: Response) => {
   if (!fs.existsSync(PCAP_DIR)) {
     return res.json({ ok: true, pcaps: [], pcapDir: PCAP_DIR, note: "PCAP directory not yet created — run pcap_start from SpiderClaw C2" });
   }
@@ -152,8 +208,6 @@ lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
   let pcaps: {
     filename: string;
     sizeBytes: number;
-    // SHA-256 of the first 64 KiB only — a fast fingerprint for UI display.
-    // Consumers needing full-file integrity should compute sha256(file) independently.
     sha256Partial: string;
     capturedAt: string;
     nodeId?: string;
@@ -162,18 +216,16 @@ lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
   try {
     const files = fs.readdirSync(PCAP_DIR).filter(f => f.endsWith(".pcap") || f.endsWith(".pcapng"));
     pcaps = files.flatMap(filename => {
-  const fullPath = path.join(PCAP_DIR, safe);
+      const fullPath = path.join(PCAP_DIR, filename);
 
-  // Security: open with O_NOFOLLOW — kernel atomically rejects symlinks.
-  // fstatSync on the held fd (not a fresh pathname lookup) verifies type.
-  let fd: number;
-  try {
-    fd = fs.openSync(fullPath, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
-  } catch {
-    return res.status(404).json({ error: "PCAP file not found", filename: safe });
-  }
+      let fd: number;
+      try {
+        fd = fs.openSync(fullPath, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+      } catch {
+        return [];
+      }
 
-  let fdStat: fs.Stats;
+      let fdStat: fs.Stats;
       try {
         fdStat = fs.fstatSync(fd);
         if (!fdStat.isFile()) { fs.closeSync(fd); return []; }
@@ -182,7 +234,6 @@ lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
         return [];
       }
 
-      // Compute SHA-256 of first 64 KB for quick fingerprint
       let sha256Partial = "computing";
       try {
         const buf = Buffer.alloc(Math.min(65536, fdStat.size));
@@ -191,7 +242,6 @@ lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
         sha256Partial = crypto.createHash("sha256").update(buf.subarray(0, bytesRead)).digest("hex");
       } catch { /* skip hash on read error */ }
 
-      // Extract nodeId from filename pattern: squirrel-<ts>.pcap, sharkjack-<ts>.pcap, etc.
       const nodeMatch = filename.match(/^([a-z-]+)-\d+/);
       const nodeId = nodeMatch ? nodeMatch[1] : undefined;
 
@@ -202,7 +252,7 @@ lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
         capturedAt: fdStat.mtime.toISOString(),
         nodeId,
       }];
-    }).sort((a, b) => b.capturedAt.localeCompare(a.capturedAt)); // newest first
+    }).sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
   } catch (err) {
     console.error("[loot] pcap/list error:", err);
     return res.status(500).json({ error: "Failed to read PCAP directory" });
@@ -212,28 +262,23 @@ lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
 });
 
 // ── POST /pcap/upload — Pi2 loot-sync.sh posts raw PCAP binary here ──────────
-// app.ts registers express.raw({ type: "*/*" }) for this path BEFORE the global
-// express.text() that parses application/octet-stream, so req.body is a Buffer.
 lootRouter.post("/pcap/upload", requireApiKey, (req: Request, res: Response) => {
   const rawFilename =
     (req.query["filename"] as string | undefined) ||
     (req.headers["x-pcap-filename"] as string | undefined) ||
     "";
+  const filename = rawFilename;
   const safe = path.basename(filename);
   if (safe !== filename || !safe.match(/^[\w\-.]+\.(pcap|pcapng)$/)) {
     return res.status(400).json({ error: "Invalid filename" });
   }
 
-  const fullPath = path.join(PCAP_DIR, safe);
+  if (!fs.existsSync(PCAP_DIR)) {
+    try { fs.mkdirSync(PCAP_DIR, { recursive: true }); } catch { /* ignore */ }
+  }
 
-  // app.ts mounts express.raw({ type: "*/*" }) on this path BEFORE the global
-  // express.text() that would otherwise consume application/octet-stream into a
-  // string. When the raw middleware runs first, it stores the body as a Buffer
-  // in req.body. We write that Buffer directly — no pipe race condition.
-  // Fallback: if req.body is absent (direct router-mount tests without the
-  // global middleware), collect chunks from the raw stream.
-  const bodyBuf: Buffer | undefined =
-    req.body instanceof Buffer ? req.body : undefined;
+  const fullPath = path.join(PCAP_DIR, safe);
+  const bodyBuf: Buffer | undefined = req.body instanceof Buffer ? req.body : undefined;
 
   const writeBody = (buf: Buffer): void => {
     try {
@@ -252,12 +297,8 @@ lootRouter.post("/pcap/upload", requireApiKey, (req: Request, res: Response) => 
     }
   };
 
-  if (bodyBuf) {
-    writeBody(bodyBuf);
-    return;
-  }
+  if (bodyBuf) { writeBody(bodyBuf); return; }
 
-  // Fallback: stream to disk (used when middleware is not the production stack)
   const chunks: Buffer[] = [];
   req.on("data", (chunk: Buffer) => chunks.push(chunk));
   req.on("end", () => writeBody(Buffer.concat(chunks)));
@@ -267,15 +308,13 @@ lootRouter.post("/pcap/upload", requireApiKey, (req: Request, res: Response) => 
   });
 });
 
-// ── GET /pcap/download/:filename — stream a PCAP file ────────────────────────
-// Opens the file with O_NOFOLLOW + O_RDONLY and streams from the same fd that
-// was validated with fstatSync, closing the race window between validation and
-// access that a lstatSync + separate open would create.
-lootRouter.get("/pcap/download/:filename", requireApiKey, (req: Request, res: Response) => {
+// ── GET /pcap/download/:filename — stream a PCAP file (Clerk session) ────────
+// Browser downloads use the Clerk session JWT; O_NOFOLLOW closes the
+// TOCTOU race between validation and the read.
+lootRouter.get("/pcap/download/:filename", requireClerkAuth, (req: Request, res: Response) => {
   const raw = req.params["filename"];
   const filename = Array.isArray(raw) ? raw[0]! : raw;
 
-  // Security: basename + allowlist pattern prevents path traversal via ../
   const safe = path.basename(filename);
   if (safe !== filename || !safe.match(/^[\w\-.]+\.(pcap|pcapng)$/)) {
     return res.status(400).json({ error: "Invalid filename" });
@@ -283,8 +322,6 @@ lootRouter.get("/pcap/download/:filename", requireApiKey, (req: Request, res: Re
 
   const fullPath = path.join(PCAP_DIR, safe);
 
-  // Security: open with O_NOFOLLOW — kernel atomically rejects symlinks.
-  // fstatSync on the held fd (not a fresh pathname lookup) verifies type.
   let fd: number;
   try {
     fd = fs.openSync(fullPath, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
@@ -311,7 +348,6 @@ lootRouter.get("/pcap/download/:filename", requireApiKey, (req: Request, res: Re
     "Content-Length":      String(fdStat.size),
   });
 
-  // Stream from the validated fd — autoClose lets Node close it when done.
   const stream = fs.createReadStream(fullPath, { fd, autoClose: true });
   stream.pipe(res);
   stream.on("error", err => {
@@ -320,9 +356,24 @@ lootRouter.get("/pcap/download/:filename", requireApiKey, (req: Request, res: Re
   });
 });
 
-// ── GET /:id ──────────────────────────────────────────────────────────────────
-lootRouter.get("/:id", requireApiKey, (req: Request, res: Response) => {
-  const artifact = lootStore.find(a => a.id === req.params.id);
-  if (!artifact) return res.status(404).json({ error: "Artifact not found", id: req.params.id });
-  return res.json({ ok: true, artifact });
+// ── GET /:id — browser dashboard (Clerk session required) ────────────────────
+lootRouter.get("/:id", requireClerkAuth, async (req: Request, res: Response) => {
+  try {
+    const rawId = req.params["id"];
+    const lootId: string = Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "");
+
+    const rows = await db
+      .select()
+      .from(lootArtifactsTable)
+      .where(eq(lootArtifactsTable.lootId, lootId))
+      .limit(1);
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: "Artifact not found", id: lootId });
+    }
+    return res.json({ ok: true, artifact: rowToArtifact(rows[0]!) });
+  } catch (err) {
+    console.error("[loot] DB fetch failed:", err);
+    return res.status(500).json({ error: "Failed to retrieve loot artifact" });
+  }
 });
