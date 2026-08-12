@@ -6,9 +6,10 @@ import {
 import { cn } from "@/lib/utils";
 
 import { readEvmBridge, type EvmBridge as EvmData } from "@/lib/bridgeReaders";
+import { hubAppOrigin } from "@/lib/hubUrl";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const KOJIE_BASE = "/kojie-tools";
+const KOJIE_BASE = `${hubAppOrigin("/kojie-tools")}/kojie-tools`;
 const STALE_MS   = 4 * 60 * 60 * 1000; // 4 hours
 
 // Schema + cost-field positivity validation (BAC/PV/EV/AC ≥ 0) in

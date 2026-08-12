@@ -494,6 +494,63 @@ if [ "$NO_OPEN" != "1" ]; then
   fi
 fi
 
+# ── Sibling artifacts (hub mode — all apps on their own ports) ────────────────
+# Each artifact is built once (cached after first run) and served via
+# `vite preview`.  Port assignments must match artifacts/guardian-qs/src/lib/hubUrl.ts
+# so that cross-app links in GlobalNav resolve correctly on the offline hub.
+#
+#  PORT   ARTIFACT                  BROWSER PATH
+#  5174   forward-plan-engine       /forward-plan-engine/
+#  5175   gp-mastery                /gp-mastery/
+#  5176   atombeam-grid             /guardianposse-grid/
+#  5177   guardian-crm              /guardian-crm/
+#  5178   verified-legal-ai         /verified-legal-ai/
+#  5179   ai-governance-evidence    /ai-governance-evidence/
+#  5180   kojie-tools               /kojie-tools/
+#  5181   kojie-talent-scout        /talent-scout/
+#
+# Set CORE_ONLY=1 to skip these (e.g. on a resource-constrained Pi):
+#   CORE_ONLY=1 bash scripts/offline/start.sh
+
+SIBLING_PIDS=()
+
+if [[ "${CORE_ONLY:-0}" != "1" ]]; then
+  # Each entry: "pkg-name:port:base-path"
+  SIBLING_CONFIG=(
+    "forward-plan-engine:5174:/forward-plan-engine/"
+    "gp-mastery:5175:/gp-mastery/"
+    "atombeam-grid:5176:/guardianposse-grid/"
+    "guardian-crm:5177:/guardian-crm/"
+    "verified-legal-ai:5178:/verified-legal-ai/"
+    "ai-governance-evidence:5179:/ai-governance-evidence/"
+    "kojie-tools:5180:/kojie-tools/"
+    "kojie-talent-scout:5181:/talent-scout/"
+  )
+
+  for _entry in "${SIBLING_CONFIG[@]}"; do
+    _app="${_entry%%:*}"
+    _rest="${_entry#*:}"
+    _port="${_rest%%:*}"
+    _base="${_rest#*:}"
+    _pkg="@workspace/${_app}"
+    _dist="${REPO_ROOT}/artifacts/${_app}/dist/public/index.html"
+
+    if [ ! -f "$_dist" ]; then
+      echo "Building ${_app} for hub (first run — this may take ~30 s)..."
+      BASE_PATH="${_base}" \
+      VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
+        pnpm --filter "${_pkg}" run build
+      echo "  -> ${_app} build complete"
+    fi
+
+    echo "Starting ${_app} on http://localhost:${_port}${_base} ..."
+    PORT=${_port} pnpm --filter "${_pkg}" run serve &
+    SIBLING_PIDS+=($!)
+  done
+else
+  echo "(CORE_ONLY=1: skipping sibling artifacts — GlobalNav cross-app links will use cloud URLs)"
+fi
+
 # ── GP White Label Update Checker (FAM-WUP) ──────────────────────────────────
 # Runs silently in the background. Polls the hub every 15 min (configurable via
 # UPDATE_CHECK_INTERVAL env var). Set AUTO_UPDATE=false in .env.offline to
@@ -508,15 +565,27 @@ else
   UPDATE_CHECKER_PID=""
 fi
 
+_SIBLING_COUNT="${#SIBLING_PIDS[@]}"
+_TOTAL_SERVICES=$((5 + _SIBLING_COUNT))
 echo
-echo "Offline edition is running (5 services). Press Ctrl+C to stop."
-echo "  API server:      http://localhost:${PORT:-8080}"
-echo "  Nucleus Encoder: http://localhost:7340  (POST /encode, GET /health)"
-echo "  Nucleus Decoder: http://localhost:7341  (POST /decode, GET /health)"
-echo "  Guardian QS:     http://localhost:${GUARDIAN_PORT}"
-echo "  Update Checker:  background (see update-checker.log)"
+echo "Offline edition is running (${_TOTAL_SERVICES} services). Press Ctrl+C to stop."
+echo "  API server:             http://localhost:${PORT:-8080}"
+echo "  Nucleus Encoder:        http://localhost:7340  (POST /encode, GET /health)"
+echo "  Nucleus Decoder:        http://localhost:7341  (POST /decode, GET /health)"
+echo "  Guardian QS:            http://localhost:${GUARDIAN_PORT}"
+if [[ "${CORE_ONLY:-0}" != "1" ]]; then
+  echo "  Forward Plan Engine:    http://localhost:5174/forward-plan-engine/"
+  echo "  GP Mastery:             http://localhost:5175/gp-mastery/"
+  echo "  PCM^RTOS Grid:          http://localhost:5176/guardianposse-grid/"
+  echo "  Guardian CRM:           http://localhost:5177/guardian-crm/"
+  echo "  Verified Legal AI:      http://localhost:5178/verified-legal-ai/"
+  echo "  AI Governance Evidence: http://localhost:5179/ai-governance-evidence/"
+  echo "  Kojie Nuclear Tools:    http://localhost:5180/kojie-tools/"
+  echo "  Kojie Talent Scout:     http://localhost:5181/talent-scout/"
+fi
+echo "  Update Checker:         background (see update-checker.log)"
 if [[ -n "${UPDATE_CHECKER_PID:-}" ]]; then
-  wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID" "$UPDATE_CHECKER_PID"
+  wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID" "${SIBLING_PIDS[@]}" "$UPDATE_CHECKER_PID"
 else
-  wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID"
+  wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID" "${SIBLING_PIDS[@]}"
 fi

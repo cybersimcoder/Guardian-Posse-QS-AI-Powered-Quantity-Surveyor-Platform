@@ -14,6 +14,7 @@
 import { useState, useEffect } from "react";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { AlertTriangle, Activity, Zap, RefreshCw, ExternalLink } from "lucide-react";
+import { resolveHubUrl } from "@/lib/hubUrl";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 
@@ -125,7 +126,7 @@ export default function AlaraLiveDashboard({
       <div className="text-xs text-muted-foreground/50 font-mono py-4 text-center">
         No dose records for this project yet.
         <br />
-        <a href="/kojie-tools/alara-dose-budget"
+        <a href={resolveHubUrl("/kojie-tools/alara-dose-budget")}
           className="text-primary hover:underline inline-flex items-center gap-1 mt-1">
           Open ALARA Dose Budget <ExternalLink className="w-3 h-3" />
         </a>

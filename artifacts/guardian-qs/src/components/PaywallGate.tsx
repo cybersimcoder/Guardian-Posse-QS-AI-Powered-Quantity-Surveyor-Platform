@@ -18,9 +18,10 @@ const getStoredEmail = () => "";
 const getStoredToken = () => "";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
+import { hubAppOrigin } from "@/lib/hubUrl";
 const API_BASE = getApiBase();
 
-const KOJIE_TOOLS_BASE = `${window.location.origin}/kojie-tools`;
+const KOJIE_TOOLS_BASE = `${hubAppOrigin("/kojie-tools") || window.location.origin}/kojie-tools`;
 
 const GPCYBER_URL = "https://gpcybersecurity.com";
 

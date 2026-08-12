@@ -18,6 +18,7 @@ import {
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { resolveHubUrl } from "@/lib/hubUrl";
 import { isAdminEmail } from "@workspace/admin-emails";
 
 interface SidebarProps {
@@ -388,7 +389,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       items: [
         { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
-        { name: "PCM Testbed",            path: "/guardianposse-grid/pcm-testbed", icon: FlaskConical },
+        { name: "PCM Testbed",            path: "/guardianposse-grid/pcm-testbed", icon: FlaskConical, external: true },
         { name: "SpiderClaw V2",          path: "/spiderclaw-v2",              icon: Shield },
         { name: "Pi Telemetry Mesh",      path: "/pi-telemetry",               icon: Cpu },
         { name: "Compliance Command",     path: "/spiderclaw-compliance-portal", icon: ShieldCheck },
@@ -668,7 +669,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                   );
                   const icon = <item.icon className={cn("w-4 h-4 shrink-0", isActive ? s.iconActive : cn(s.icon, s.iconHover))} />;
                   return item.external ? (
-                    <a key={item.path} href={item.path} className={cls}>{icon}{item.name}</a>
+                    <a key={item.path} href={resolveHubUrl(item.path)} className={cls}>{icon}{item.name}</a>
                   ) : (
                     <Link key={item.path} href={item.path} className={cls}>{icon}{item.name}</Link>
                   );

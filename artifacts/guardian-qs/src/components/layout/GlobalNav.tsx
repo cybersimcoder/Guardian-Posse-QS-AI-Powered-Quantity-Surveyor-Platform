@@ -30,6 +30,7 @@ import {
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
+import { resolveHubUrl } from "@/lib/hubUrl";
 
 interface NavItem  { name: string; path: string; icon: React.ElementType; external?: boolean }
 interface NavGroup { label: string; items: NavItem[] }
@@ -570,7 +571,7 @@ export function GlobalNav() {
           return item.external ? (
             <a
               key={item.path}
-              href={item.path}
+              href={resolveHubUrl(item.path)}
               onClick={() => { setOpen(null); setAnchor(null); }}
               className={linkClass}
             >
@@ -795,7 +796,7 @@ export function GlobalNav() {
                           return item.external ? (
                             <a
                               key={item.path}
-                              href={item.path}
+                              href={resolveHubUrl(item.path)}
                               onClick={() => setMobileOpen(false)}
                               className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-primary/10 hover:text-white"
                             >

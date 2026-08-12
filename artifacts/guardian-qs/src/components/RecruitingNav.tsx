@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, ShieldCheck, Globe2, Users, Inbox } from "lucide-react";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { resolveHubUrl } from "@/lib/hubUrl";
 
 const API_BASE = getApiBase();
 
@@ -39,12 +40,12 @@ export function RecruitingNav({ current }: { current?: "moderation" | "board" | 
     { key: "moderation", icon: ShieldCheck, label: "Pending review",  count: s.pendingModeration, sub: "submissions",
       href: "/guardian-qs/recruiting-moderation", accent: "amber" },
     { key: "board",      icon: Globe2,      label: "Public board",     count: s.approvedJobs,       sub: "approved jobs",
-      href: "/talent-scout/jobs",                  accent: "teal" },
+      href: resolveHubUrl("/talent-scout/jobs"),     accent: "teal" },
     { key: "scouts",     icon: Users,       label: "Active scouts",    count: s.activeScouts,       sub: "sequences",
-      href: "/talent-scout/app/scouts",            accent: "teal" },
+      href: resolveHubUrl("/talent-scout/app/scouts"),            accent: "teal" },
     { key: "inbox",      icon: Inbox,       label: "Inbox",            count: s.inboxPending + s.inboxSent + s.inboxReplies,
       sub: `${s.inboxPending} pending · ${s.inboxSent} sent · ${s.inboxReplies} replies`,
-      href: "/talent-scout/app/inbox",             accent: "teal" },
+      href: resolveHubUrl("/talent-scout/app/inbox"),             accent: "teal" },
   ] as const;
 
   return (

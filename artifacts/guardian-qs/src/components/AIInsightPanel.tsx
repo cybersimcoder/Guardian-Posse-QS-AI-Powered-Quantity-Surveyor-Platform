@@ -13,6 +13,7 @@ import { useAiLoadingMessage, AI_SLOW_MODEL_NOTICE } from "@/lib/aiConfig";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { resolveHubUrl } from "@/lib/hubUrl";
 import {
   ChevronDown, ChevronUp, Brain, AlertTriangle, Info,
   Zap, Link2, Calculator, RefreshCw, Send, Sparkles,
@@ -160,7 +161,7 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
 
   const handleCalc = (calc: Calculator) => {
     const params = new URLSearchParams({ src: "guardian-qs", ...calc.preFill });
-    window.open(`/kojie-tools/calc/${calc.slug}?${params}`, "_blank");
+    window.open(resolveHubUrl(`/kojie-tools/calc/${calc.slug}?${params}`), "_blank");
   };
 
   const handleAsk = () => {

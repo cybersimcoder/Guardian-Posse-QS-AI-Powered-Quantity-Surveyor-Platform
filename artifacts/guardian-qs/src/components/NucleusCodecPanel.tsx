@@ -14,6 +14,7 @@
  */
 import { useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { resolveHubUrl } from "@/lib/hubUrl";
 import {
   Cpu, ChevronRight, ArrowRight, RefreshCw, ExternalLink,
   CheckCircle2, AlertTriangle, BookOpen, Zap,
@@ -197,7 +198,7 @@ export function NucleusCodecPanel() {
           </div>
         </div>
         <a
-          href={`${window.location.origin}/guardianposse-grid/nucleus-codec`}
+          href={resolveHubUrl("/guardianposse-grid/nucleus-codec")}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1.5 text-[10px] font-mono text-violet-400 hover:text-violet-300 transition-colors border border-violet-800/40 rounded px-2 py-1"
@@ -395,7 +396,7 @@ export function NucleusCodecPanel() {
       {/* Footer links */}
       <div className="flex items-center justify-between pt-1 border-t border-slate-800/40">
         <a
-          href={`${window.location.origin}/guardianposse-grid/nucleus-native-codec`}
+          href={resolveHubUrl("/guardianposse-grid/nucleus-native-codec")}
           target="_blank"
           rel="noopener noreferrer"
           className="text-[10px] text-slate-500 hover:text-cyan-400 transition-colors flex items-center gap-1"
@@ -403,7 +404,7 @@ export function NucleusCodecPanel() {
           Native Codec Harness <ExternalLink className="w-2.5 h-2.5" />
         </a>
         <a
-          href={`${window.location.origin}/guardianposse-grid/nucleus-codec`}
+          href={resolveHubUrl("/guardianposse-grid/nucleus-codec")}
           target="_blank"
           rel="noopener noreferrer"
           className="text-[10px] text-slate-500 hover:text-violet-400 transition-colors flex items-center gap-1"

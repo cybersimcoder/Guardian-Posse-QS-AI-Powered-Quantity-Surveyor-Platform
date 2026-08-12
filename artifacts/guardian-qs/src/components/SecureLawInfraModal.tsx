@@ -12,6 +12,7 @@
  */
 
 import { AnimatePresence, motion } from "framer-motion";
+import { resolveHubUrl } from "@/lib/hubUrl";
 import {
   X, Scale, Database, Cpu, Lock, Shield, FileCheck, Key,
   Link2, Layers, ArrowRight, Activity, Timer, GitMerge,
@@ -324,7 +325,7 @@ export function SecureLawInfraModal({ open, onClose }: Props) {
               {/* CTAs */}
               <div className="flex flex-wrap gap-3 pb-2">
                 <a
-                  href="/verified-legal-ai/secure-law-infrastructure"
+                  href={resolveHubUrl("/verified-legal-ai/secure-law-infrastructure")}
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-400/15 border border-emerald-400/35 text-emerald-400 font-bold rounded-lg hover:bg-emerald-400/25 transition-all font-mono text-xs uppercase tracking-widest"
                 >
                   <Scale className="w-4 h-4" />
@@ -332,21 +333,21 @@ export function SecureLawInfraModal({ open, onClose }: Props) {
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <a
-                  href="/verified-legal-ai/"
+                  href={resolveHubUrl("/verified-legal-ai/")}
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-cyan-400/10 border border-cyan-400/30 text-cyan-400 font-bold rounded-lg hover:bg-cyan-400/20 transition-all font-mono text-xs uppercase tracking-widest"
                 >
                   <Activity className="w-4 h-4" />
                   Verified Legal AI
                 </a>
                 <a
-                  href="/guardianposse-grid/gp-rtos"
+                  href={resolveHubUrl("/guardianposse-grid/gp-rtos")}
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-violet-400/10 border border-violet-400/30 text-violet-400 font-bold rounded-lg hover:bg-violet-400/20 transition-all font-mono text-xs uppercase tracking-widest"
                 >
                   <Cpu className="w-4 h-4" />
                   GP^RTOS
                 </a>
                 <a
-                  href="/guardianposse-grid/nucleus-codec"
+                  href={resolveHubUrl("/guardianposse-grid/nucleus-codec")}
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-sky-400/10 border border-sky-400/30 text-sky-400 font-bold rounded-lg hover:bg-sky-400/20 transition-all font-mono text-xs uppercase tracking-widest"
                 >
                   <Database className="w-4 h-4" />
