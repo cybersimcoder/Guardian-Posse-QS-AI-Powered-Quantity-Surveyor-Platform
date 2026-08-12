@@ -14,9 +14,12 @@ import {
   Zap, Droplets, Wind, ShieldCheck, Cpu, Server,
   Play, Square, ChevronRight, Activity, CheckCircle2,
   Thermometer, Wifi, Hash, Award, BookOpen, MapPin, Loader2,
-  TrendingUp,
+  TrendingUp, Network,
 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
+import DoeHubModal from "@/components/DoeHubModal";
+import DoeEdgeAiModal from "@/components/DoeEdgeAiModal";
+import DoePiTelemetryModal, { type PiNodeSnapshot } from "@/components/DoePiTelemetryModal";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, LineChart, Line, ReferenceLine,
@@ -133,7 +136,7 @@ function fakeHex(seed: number, len = 8): string {
 
 // ── Orbital Diagram (SVG-based) ───────────────────────────────────────────────
 
-function OrbitalSvg({ active, onSelect }: { active: NodeId; onSelect: (n: NodeId) => void }) {
+function OrbitalSvg({ active, onSelect, onHubClick }: { active: NodeId; onSelect: (n: NodeId) => void; onHubClick?: () => void }) {
   const CX = 200, CY = 200, R_OUTER = 148, R_INNER = 72;
 
   const nodePositions = NODES.map(n => {
@@ -184,14 +187,19 @@ function OrbitalSvg({ active, onSelect }: { active: NodeId; onSelect: (n: NodeId
         <circle cx={CX} cy={CY} r={34} fill="none" stroke="#00E5FF" strokeWidth="0.5" strokeOpacity="0.3" />
       </svg>
 
-      {/* Center label */}
-      <div className="absolute" style={{ left: CX - 40, top: CY - 26, width: 80 }}>
+      {/* Center label — clickable to open Hub Modal */}
+      <button
+        onClick={onHubClick}
+        className="absolute group"
+        style={{ left: CX - 40, top: CY - 26, width: 80 }}
+        title="View Nucleus Hub Architecture"
+      >
         <div className="flex flex-col items-center gap-0.5">
-          <Cpu className="w-5 h-5 text-cyan-400" />
-          <span className="text-[9px] font-mono text-cyan-300 uppercase tracking-widest leading-tight text-center">PCM^RTOS</span>
-          <span className="text-[8px] font-mono text-cyan-500/70 leading-tight text-center">Receipt Engine</span>
+          <Cpu className="w-5 h-5 text-cyan-400 group-hover:text-cyan-200 transition-colors" />
+          <span className="text-[9px] font-mono text-cyan-300 group-hover:text-white uppercase tracking-widest leading-tight text-center transition-colors">PCM^RTOS</span>
+          <span className="text-[8px] font-mono text-cyan-500/70 group-hover:text-cyan-400/90 leading-tight text-center transition-colors">Receipt Engine</span>
         </div>
-      </div>
+      </button>
 
       {/* Node circles — absolutely positioned within the 400×400 container */}
       {nodePositions.map(n => {
@@ -234,10 +242,10 @@ function OrbitalSvg({ active, onSelect }: { active: NodeId; onSelect: (n: NodeId
 }
 
 // Wrap in positioned container
-function OrbitalHub({ active, onSelect }: { active: NodeId; onSelect: (n: NodeId) => void }) {
+function OrbitalHub({ active, onSelect, onHubClick }: { active: NodeId; onSelect: (n: NodeId) => void; onHubClick?: () => void }) {
   return (
     <div className="relative" style={{ width: 400, height: 420 }}>
-      <OrbitalSvg active={active} onSelect={onSelect} />
+      <OrbitalSvg active={active} onSelect={onSelect} onHubClick={onHubClick} />
     </div>
   );
 }
@@ -456,7 +464,7 @@ function makePiNode(base: typeof PI_FLEET[0], seq: number): PiNode {
   };
 }
 
-function PiTelemetryDemo() {
+function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipts: ReceiptEntry[]) => void }) {
   const [running, setRunning] = useState(false);
   const [nodes, setNodes] = useState<PiNode[]>([]);
   const [receipts, setReceipts] = useState<ReceiptEntry[]>([]);
@@ -589,15 +597,25 @@ function PiTelemetryDemo() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {PI_FLEET.map(base => {
                   const live = nodes.find(n => n.id === base.id);
+                  const isClickable = !!live && !!onNodeClick;
                   return (
-                    <div key={base.id} className={`rounded-lg border p-3 transition-all duration-500 ${
-                      live ? "border-cyan-500/30 bg-cyan-500/5" : "border-border/30 bg-card/20"
-                    }`}>
+                    <div
+                      key={base.id}
+                      onClick={() => live && onNodeClick?.(live, receipts)}
+                      className={`rounded-lg border p-3 transition-all duration-500 ${
+                        live ? "border-cyan-500/30 bg-cyan-500/5" : "border-border/30 bg-card/20"
+                      } ${isClickable ? "cursor-pointer hover:border-cyan-400/60 hover:bg-cyan-500/10 hover:shadow-[0_0_16px_rgba(34,211,238,0.12)]" : ""}`}
+                    >
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-mono text-primary font-bold">{base.id}</span>
-                        <div className={`flex items-center gap-1 text-[10px] font-mono ${live ? "text-cyan-400" : "text-muted-foreground/40"}`}>
-                          <span className={`h-1.5 w-1.5 rounded-full ${live ? "bg-cyan-400 animate-pulse" : "bg-muted-foreground/30"}`} />
-                          {live ? "ONLINE" : "OFFLINE"}
+                        <div className="flex items-center gap-2">
+                          {isClickable && (
+                            <span className="text-[8.5px] font-mono text-cyan-400/50 uppercase tracking-wide">tap for detail</span>
+                          )}
+                          <div className={`flex items-center gap-1 text-[10px] font-mono ${live ? "text-cyan-400" : "text-muted-foreground/40"}`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${live ? "bg-cyan-400 animate-pulse" : "bg-muted-foreground/30"}`} />
+                            {live ? "ONLINE" : "OFFLINE"}
+                          </div>
                         </div>
                       </div>
                       <div className="text-[11px] text-muted-foreground mb-2 leading-tight">{base.label}</div>
@@ -1130,6 +1148,12 @@ export default function DoeDemoPage() {
     5 * 1000 * (1.58 - 1.22) * 8760 * 0.075 // ≈ $1.18M
   );
 
+  // Modal state
+  const [hubOpen, setHubOpen] = useState(false);
+  const [edgeAiOpen, setEdgeAiOpen] = useState(false);
+  const [piDetailNode, setPiDetailNode] = useState<PiNodeSnapshot | null>(null);
+  const [piModalReceipts, setPiModalReceipts] = useState<{ ts: string; nodeId: string; seq: number; powerKw: number; chainHead: string }[]>([]);
+
   return (
     <div className="min-h-screen">
       {/* Hero Banner */}
@@ -1196,8 +1220,23 @@ export default function DoeDemoPage() {
         <div className="container mx-auto px-6 max-w-7xl">
           <div className="flex flex-col xl:flex-row items-center xl:items-start gap-10">
             {/* Orbital */}
-            <div className="flex-shrink-0 flex items-center justify-center">
-              <OrbitalHub active={activeNode} onSelect={setActiveNode} />
+            <div className="flex-shrink-0 flex flex-col items-center gap-3">
+              <OrbitalHub active={activeNode} onSelect={setActiveNode} onHubClick={() => setHubOpen(true)} />
+              {/* Quick-open buttons below orbital */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setHubOpen(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-violet-500/30 bg-violet-500/8 text-violet-300 text-[10px] font-mono uppercase tracking-widest hover:bg-violet-500/20 transition-colors"
+                >
+                  <Server className="w-3 h-3" /> Hub Detail
+                </button>
+                <button
+                  onClick={() => setEdgeAiOpen(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/8 text-cyan-300 text-[10px] font-mono uppercase tracking-widest hover:bg-cyan-500/20 transition-colors"
+                >
+                  <Network className="w-3 h-3" /> Edge AI Server
+                </button>
+              </div>
             </div>
 
             {/* Right side: live status + DOE compliance summary */}
@@ -1272,13 +1311,28 @@ export default function DoeDemoPage() {
       <NodeDetailPanel active={activeNode} />
 
       {/* Pi Telemetry Demo */}
-      <PiTelemetryDemo />
+      <PiTelemetryDemo
+        onNodeClick={(node, receipts) => {
+          setPiDetailNode(node as PiNodeSnapshot);
+          setPiModalReceipts(receipts);
+        }}
+      />
 
       {/* Environmental Calculators */}
       <EnvironmentalCalculators onSavingsChange={setEnvPowerSavings} />
 
       {/* PCM^RTOS Cost Savings & ROI */}
       <CostSavingsSection envPowerSavings={envPowerSavings} />
+
+      {/* ── Modals ─────────────────────────────────────────────────────── */}
+      <DoeHubModal open={hubOpen} onClose={() => setHubOpen(false)} />
+      <DoeEdgeAiModal open={edgeAiOpen} onClose={() => setEdgeAiOpen(false)} />
+      <DoePiTelemetryModal
+        open={piDetailNode !== null}
+        onClose={() => setPiDetailNode(null)}
+        node={piDetailNode}
+        receipts={piModalReceipts}
+      />
 
       {/* Compliance Footer */}
       <section className="py-12 border-t border-border/30 bg-[#030a14]">
