@@ -223,8 +223,8 @@ sync_squirrel() {
   fi
 
   local count pcap_files raw_preview
-  count="$(find "$pcap_src" -name "*.pcap" -o -name "*.pcapng" | wc -l | tr -d ' ')"
-  pcap_files="$(find "$pcap_src" \( -name "*.pcap" -o -name "*.pcapng" \) | head -20)"
+  count="$(find "$pcap_src" \( -name "*.pcap" -o -name "*.pcapng" \) | wc -l | tr -d ' ')"
+  pcap_files="$(find "$pcap_src" \( -name "*.pcap" -o -name "*.pcapng" \))"
   raw_preview="PacketSquirrel PCAPs: $count files. Sizes: $(du -sh "$pcap_src" 2>/dev/null | cut -f1)"
 
   log "PCAPs found : $count"
@@ -245,17 +245,38 @@ sync_squirrel() {
     ok "PCAPs staged to $pcap_dest"
     ok "PCAPs also copied to $gp_pcap_dir"
 
-    # Post each PCAP as a separate loot artifact with its SHA-256
+    # Upload each PCAP to the Hub so it appears in /api/loot/pcap/list even
+    # when the Pi and Hub are separate machines. Falls back gracefully if the
+    # Hub is unreachable (local copy in $gp_pcap_dir is still the source of
+    # truth on a collocated single-machine deployment).
     while IFS= read -r pcap; do
       [[ -z "$pcap" ]] && continue
-      local sha size fname
+      local sha size fname enc_fname http_code
       sha="$(sha256sum "$pcap" | cut -d' ' -f1 2>/dev/null || echo "unknown")"
       size="$(stat -c%s "$pcap" 2>/dev/null || stat -f%z "$pcap" 2>/dev/null || echo "0")"
       fname="$(basename "$pcap")"
+      enc_fname="$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "$fname" 2>/dev/null || printf '%s' "$fname")"
+
+      # Upload binary to Hub PCAP store
+      http_code="$(curl -s -o /tmp/gp-pcap-upload-resp.json -w "%{http_code}" \
+        --max-time 60 \
+        -X POST "$HUB_URL/api-server/api/loot/pcap/upload?filename=${enc_fname}" \
+        -H "Authorization: Bearer $KOJIE_API_KEY" \
+        -H "Content-Type: application/octet-stream" \
+        --data-binary "@$pcap" 2>/dev/null || echo "000")"
+
+      if [[ "$http_code" == "200" ]]; then
+        ok "PCAP uploaded to Hub: $fname (sha256=${sha:0:12}… size=${size}B)"
+      else
+        warn "Hub PCAP upload returned HTTP $http_code for $fname — local copy still at $gp_pcap_dir/$fname"
+      fi
+
+      # Post metadata receipt (compliance artifact) regardless of upload result
       post_loot "PacketSquirrel" "1" "[]" "PCAP: $fname sha256=$sha size=${size}B"
-    done < <(find "$pcap_dest" \( -name "*.pcap" -o -name "*.pcapng" \) | head -20)
+    done < <(find "$pcap_dest" \( -name "*.pcap" -o -name "*.pcapng" \))
   else
     log "DRYRUN: would copy $pcap_src → $pcap_dest and $gp_pcap_dir"
+    log "DRYRUN: would POST each PCAP binary to $HUB_URL/api-server/api/loot/pcap/upload"
     log "DRYRUN: would post $count PCAP artifacts to Hub"
   fi
 }

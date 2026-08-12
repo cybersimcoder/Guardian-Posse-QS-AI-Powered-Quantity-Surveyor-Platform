@@ -117,19 +117,7 @@ Only include flags and controls that are genuinely relevant.`,
     // Non-fatal — loot is stored regardless of AI availability
   }
 
-  const artifact: LootArtifact = {
-    id,
-    timestamp: body.timestamp,
-    device: body.device,
-    fileCount: body.fileCount ?? 0,
-    nodeId: body.nodeId ?? "pi2-unknown",
-    summary,
-    complianceFlags,
-    cmmc,
-    nist,
-    crtaTag,
-    createdAt: new Date().toISOString(),
-  };
+  const artifact = lootStore.find(a => a.id === req.params.id);
 
   lootStore.push(artifact);
 
@@ -142,8 +130,9 @@ Only include flags and controls that are genuinely relevant.`,
   });
 });
 
-// ── GET /list — browser dashboard (Clerk session required) ────────────────────
-lootRouter.get("/list", requireClerkAuth, (_req: Request, res: Response) => {
+// ── GET /list — intentionally PUBLIC (dashboard reads without a key) ───────────
+// Pi2 LootViewer polls this from the Hub dashboard without a Clerk session.
+lootRouter.get("/list", (_req: Request, res: Response) => {
   return res.json({
     ok: true,
     count: lootStore.length,
@@ -151,11 +140,11 @@ lootRouter.get("/list", requireClerkAuth, (_req: Request, res: Response) => {
   });
 });
 
-// ── GET /pcap/list — list PCAP files on Hub disk ──────────────────────────────
+// ── GET /pcap/list — list PCAP files on Hub disk (public) ────────────────────
 // O_NOFOLLOW on each open prevents TOCTOU symlink-swap attacks: the lstat and
 // the subsequent hash/stat are performed on the same file descriptor, not two
 // separate pathname lookups with a race window between them.
-lootRouter.get("/pcap/list", requireClerkAuth, (_req: Request, res: Response) => {
+lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
   if (!fs.existsSync(PCAP_DIR)) {
     return res.json({ ok: true, pcaps: [], pcapDir: PCAP_DIR, note: "PCAP directory not yet created — run pcap_start from SpiderClaw C2" });
   }
@@ -163,7 +152,9 @@ lootRouter.get("/pcap/list", requireClerkAuth, (_req: Request, res: Response) =>
   let pcaps: {
     filename: string;
     sizeBytes: number;
-    sha256: string;
+    // SHA-256 of the first 64 KiB only — a fast fingerprint for UI display.
+    // Consumers needing full-file integrity should compute sha256(file) independently.
+    sha256Partial: string;
     capturedAt: string;
     nodeId?: string;
   }[] = [];
@@ -171,18 +162,18 @@ lootRouter.get("/pcap/list", requireClerkAuth, (_req: Request, res: Response) =>
   try {
     const files = fs.readdirSync(PCAP_DIR).filter(f => f.endsWith(".pcap") || f.endsWith(".pcapng"));
     pcaps = files.flatMap(filename => {
-      const fullPath = path.join(PCAP_DIR, filename);
+  const fullPath = path.join(PCAP_DIR, safe);
 
-      // Security: open with O_NOFOLLOW so the kernel rejects symlinks atomically.
-      // If the open succeeds, we fstat the fd we hold — no race window.
-      let fd: number;
-      try {
-        fd = fs.openSync(fullPath, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
-      } catch {
-        return []; // ELOOP = symlink target; ENOENT/EACCES = gone/denied — skip
-      }
+  // Security: open with O_NOFOLLOW — kernel atomically rejects symlinks.
+  // fstatSync on the held fd (not a fresh pathname lookup) verifies type.
+  let fd: number;
+  try {
+    fd = fs.openSync(fullPath, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+  } catch {
+    return res.status(404).json({ error: "PCAP file not found", filename: safe });
+  }
 
-      let fdStat: fs.Stats;
+  let fdStat: fs.Stats;
       try {
         fdStat = fs.fstatSync(fd);
         if (!fdStat.isFile()) { fs.closeSync(fd); return []; }
@@ -192,23 +183,22 @@ lootRouter.get("/pcap/list", requireClerkAuth, (_req: Request, res: Response) =>
       }
 
       // Compute SHA-256 of first 64 KB for quick fingerprint
-      let sha256 = "computing";
+      let sha256Partial = "computing";
       try {
         const buf = Buffer.alloc(Math.min(65536, fdStat.size));
         const bytesRead = fs.readSync(fd, buf, 0, buf.length, 0);
-        sha256 = crypto.createHash("sha256").update(buf.subarray(0, bytesRead)).digest("hex");
-      } catch { /* skip hash on read error */ } finally {
-        try { fs.closeSync(fd); } catch { /* ignore */ }
-      }
+        fs.closeSync(fd);
+        sha256Partial = crypto.createHash("sha256").update(buf.subarray(0, bytesRead)).digest("hex");
+      } catch { /* skip hash on read error */ }
 
-      // Extract nodeId from filename pattern: ptp-<ts>.pcap, sharkjack-<ts>.pcap, etc.
+      // Extract nodeId from filename pattern: squirrel-<ts>.pcap, sharkjack-<ts>.pcap, etc.
       const nodeMatch = filename.match(/^([a-z-]+)-\d+/);
       const nodeId = nodeMatch ? nodeMatch[1] : undefined;
 
       return [{
         filename,
         sizeBytes: fdStat.size,
-        sha256,
+        sha256Partial,
         capturedAt: fdStat.mtime.toISOString(),
         nodeId,
       }];
@@ -221,11 +211,67 @@ lootRouter.get("/pcap/list", requireClerkAuth, (_req: Request, res: Response) =>
   return res.json({ ok: true, count: pcaps.length, pcaps, pcapDir: PCAP_DIR });
 });
 
+// ── POST /pcap/upload — Pi2 loot-sync.sh posts raw PCAP binary here ──────────
+// app.ts registers express.raw({ type: "*/*" }) for this path BEFORE the global
+// express.text() that parses application/octet-stream, so req.body is a Buffer.
+lootRouter.post("/pcap/upload", requireApiKey, (req: Request, res: Response) => {
+  const rawFilename =
+    (req.query["filename"] as string | undefined) ||
+    (req.headers["x-pcap-filename"] as string | undefined) ||
+    "";
+  const safe = path.basename(filename);
+  if (safe !== filename || !safe.match(/^[\w\-.]+\.(pcap|pcapng)$/)) {
+    return res.status(400).json({ error: "Invalid filename" });
+  }
+
+  const fullPath = path.join(PCAP_DIR, safe);
+
+  // app.ts mounts express.raw({ type: "*/*" }) on this path BEFORE the global
+  // express.text() that would otherwise consume application/octet-stream into a
+  // string. When the raw middleware runs first, it stores the body as a Buffer
+  // in req.body. We write that Buffer directly — no pipe race condition.
+  // Fallback: if req.body is absent (direct router-mount tests without the
+  // global middleware), collect chunks from the raw stream.
+  const bodyBuf: Buffer | undefined =
+    req.body instanceof Buffer ? req.body : undefined;
+
+  const writeBody = (buf: Buffer): void => {
+    try {
+      fs.writeFileSync(fullPath, buf);
+      const sizeBytes = buf.length;
+      let sha256Partial = "unknown";
+      try {
+        const slice = buf.subarray(0, Math.min(65536, sizeBytes));
+        sha256Partial = crypto.createHash("sha256").update(slice).digest("hex");
+      } catch { /* skip hash on error */ }
+      console.log(`[loot] pcap/upload received ${safe} (${sizeBytes} bytes)`);
+      res.json({ ok: true, filename: safe, sizeBytes, sha256Partial });
+    } catch (err) {
+      console.error("[loot] pcap/upload write error:", err);
+      if (!res.headersSent) res.status(500).json({ error: "Failed to write PCAP file" });
+    }
+  };
+
+  if (bodyBuf) {
+    writeBody(bodyBuf);
+    return;
+  }
+
+  // Fallback: stream to disk (used when middleware is not the production stack)
+  const chunks: Buffer[] = [];
+  req.on("data", (chunk: Buffer) => chunks.push(chunk));
+  req.on("end", () => writeBody(Buffer.concat(chunks)));
+  req.on("error", (err: Error) => {
+    console.error("[loot] pcap/upload req error:", err);
+    if (!res.headersSent) res.status(500).json({ error: "Upload interrupted" });
+  });
+});
+
 // ── GET /pcap/download/:filename — stream a PCAP file ────────────────────────
 // Opens the file with O_NOFOLLOW + O_RDONLY and streams from the same fd that
 // was validated with fstatSync, closing the race window between validation and
 // access that a lstatSync + separate open would create.
-lootRouter.get("/pcap/download/:filename", requireClerkAuth, (req: Request, res: Response) => {
+lootRouter.get("/pcap/download/:filename", requireApiKey, (req: Request, res: Response) => {
   const raw = req.params["filename"];
   const filename = Array.isArray(raw) ? raw[0]! : raw;
 
@@ -275,7 +321,7 @@ lootRouter.get("/pcap/download/:filename", requireClerkAuth, (req: Request, res:
 });
 
 // ── GET /:id ──────────────────────────────────────────────────────────────────
-lootRouter.get("/:id", requireClerkAuth, (req: Request, res: Response) => {
+lootRouter.get("/:id", requireApiKey, (req: Request, res: Response) => {
   const artifact = lootStore.find(a => a.id === req.params.id);
   if (!artifact) return res.status(404).json({ error: "Artifact not found", id: req.params.id });
   return res.json({ ok: true, artifact });

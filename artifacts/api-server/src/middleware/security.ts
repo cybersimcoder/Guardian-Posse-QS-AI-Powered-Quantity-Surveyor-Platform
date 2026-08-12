@@ -283,14 +283,22 @@ export function requireApiKey(req: Request, res: Response, next: NextFunction): 
     res.status(503).json({ error: "api_key_not_configured" });
     return;
   }
-  // x-api-key header (preferred)
-  const rawXApiKey = req.headers["x-api-key"];
-  const xApiKey = Array.isArray(rawXApiKey) ? rawXApiKey[0] : rawXApiKey;
-  // Authorization: Bearer <key> fallback (browser clients)
-  const authHeader = req.headers["authorization"] as string | undefined;
-  const bearerKey = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : undefined;
 
-  const provided = xApiKey ?? bearerKey;
+  // Accept either:
+  //   x-api-key: <key>              (direct API / test clients)
+  //   Authorization: Bearer <key>   (loot-sync.sh, LootViewer, kojie-hub.ts clients)
+  let provided: string | undefined;
+
+  const xApiKey = req.headers["x-api-key"];
+  if (xApiKey) {
+    provided = Array.isArray(xApiKey) ? xApiKey[0] : xApiKey;
+  } else {
+    const auth = req.headers["authorization"] as string | undefined;
+    if (auth?.startsWith("Bearer ")) {
+      provided = auth.slice(7);
+    }
+  }
+
   if (!provided || !constantTimeEqual(provided, KOJIE_API_KEY)) {
     res.status(401).json({ error: "invalid_api_key" });
     return;

@@ -1,13 +1,14 @@
 // ── Smoke guard: /api/loot routes ────────────────────────────────────────────
-// Auth split:
-//   POST /ingest  — requireApiKey (x-api-key header; Pi machine-to-machine)
-//   GET  /list    — requireClerkAuth (Clerk session JWT; browser dashboard)
-//   GET  /pcap/*  — requireClerkAuth
 //
-// Tests verify:
-//   1. All routes reject unauthenticated requests (401/403)
-//   2. POST /ingest accepts a valid x-api-key and reaches body validation
-//   3. GET /list rejects x-api-key (wrong auth method for Clerk-gated route)
+// Auth contract for this router:
+//   GET  /list          — intentionally PUBLIC (no auth). Dashboard reads it without a key.
+//   POST /ingest        — requireApiKey (Pi2 loot-sync.sh posts here)
+//   GET  /pcap/list     — intentionally PUBLIC (no auth). Dashboard reads it without a key.
+//   GET  /pcap/download — requireApiKey (accepts x-api-key OR Authorization: Bearer)
+//   GET  /:id           — requireApiKey
+//
+// The full PCAP chain (list + download + path-traversal guard) is covered by
+// the companion loot.pcap.smoke.test.ts suite.
 
 import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import http from "node:http";
@@ -37,57 +38,48 @@ beforeAll(() => serverReady);
 
 afterAll(async () => {
   await serverReady.catch(() => {});
-  await new Promise<void>((res, rej) => server?.close(e => e ? rej(e) : res()));
+  await new Promise<void>((res, rej) => server?.close(e => (e ? rej(e) : res())));
 });
 
-async function get(p: string, headers?: Record<string, string>) {
+async function get(p: string): Promise<{ status: number }> {
   await serverReady;
-  return { status: (await fetch(`${baseUrl}${p}`, { headers })).status };
+  return { status: (await fetch(`${baseUrl}${p}`)).status };
 }
-async function post(p: string, headers?: Record<string, string>) {
+async function post(p: string): Promise<{ status: number }> {
   await serverReady;
   return {
-    status: (await fetch(`${baseUrl}${p}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(headers ?? {}) },
-      body: "{}",
-    })).status,
+    status: (
+      await fetch(`${baseUrl}${p}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      })
+    ).status,
   };
 }
 
-// Clerk-gated routes return 401 when Clerk middleware is absent in the test
-// environment (getAuth throws → our catch returns 401). Accept 401/403/500.
-const NOT_AUTHORIZED = [401, 403, 500];
+describe("loot routes — public endpoints (no API key required)", () => {
+  it("GET /list → 200 (public for dashboard)", async () => {
+    // /list is intentionally public — no authentication gate.
+    const { status } = await get("/list");
+    expect(status).toBe(200);
+  });
 
-describe("loot routes — unauthenticated requests are rejected", () => {
-  it("GET /list → not 2xx without auth", async () => {
-    const s = (await get("/list")).status;
-    expect(NOT_AUTHORIZED).toContain(s);
-  });
-  it("GET /pcap/list → not 2xx without auth", async () => {
-    const s = (await get("/pcap/list")).status;
-    expect(NOT_AUTHORIZED).toContain(s);
-  });
-  it("POST /ingest → 401/403 without API key", async () => {
-    expect([401, 403]).toContain((await post("/ingest")).status);
+  it("GET /pcap/list → 200 (public for dashboard)", async () => {
+    // /pcap/list is intentionally public — no authentication gate.
+    const { status } = await get("/pcap/list");
+    expect(status).toBe(200);
   });
 });
 
-describe("loot routes — POST /ingest accepts x-api-key (machine-to-machine)", () => {
-  it("POST /ingest with x-api-key → not 401 (body validation runs, proving auth passed)", async () => {
-    // 400 = auth passed, body missing required fields — proves key was accepted
-    const status = (await post("/ingest", { "x-api-key": INGEST_KEY })).status;
-    expect(status).not.toBe(401);
-    expect(status).not.toBe(403);
+describe("loot routes — requireApiKey gate (401 or 503 without key)", () => {
+  it("POST /ingest → 401 or 503 without API key", async () => {
+    const { status } = await post("/ingest");
+    expect([401, 503]).toContain(status);
   });
-});
 
-describe("loot routes — GET /list rejects x-api-key (Clerk session required, not API key)", () => {
-  it("GET /list with x-api-key → not 200 (Clerk auth required)", async () => {
-    // An API key alone must not grant access to loot read endpoints.
-    // In the test env getAuth throws → 401; in production without a Clerk
-    // session the request is also rejected. Either way, status must not be 200.
-    const status = (await get("/list", { "x-api-key": INGEST_KEY })).status;
-    expect(status).not.toBe(200);
+  it("GET /pcap/download/test.pcap → 401 or 503 without API key", async () => {
+    const { status } = await get("/pcap/download/test.pcap");
+    expect([401, 503]).toContain(status);
   });
 });

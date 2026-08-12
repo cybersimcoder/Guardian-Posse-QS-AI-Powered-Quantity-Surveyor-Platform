@@ -36,7 +36,8 @@ interface LootArtifact {
 interface PcapFile {
   filename: string;
   sizeBytes: number;
-  sha256: string;
+  /** SHA-256 of the first 64 KiB only — a fast fingerprint for display. */
+  sha256Partial: string;
   capturedAt: string;
   nodeId?: string;
 }
@@ -160,7 +161,7 @@ function PcapRow({ pcap, getToken }: { pcap: PcapFile; getToken: () => Promise<s
         <div className="text-[10px] font-mono text-zinc-500 flex gap-3 mt-0.5">
           <span>{fmt(pcap.sizeBytes)}</span>
           {pcap.nodeId && <span>node: {pcap.nodeId}</span>}
-          <span className="truncate">sha256: {pcap.sha256.slice(0, 12)}…</span>
+          <span className="truncate" title="SHA-256 of first 64 KiB (partial fingerprint)">fp: {pcap.sha256Partial.slice(0, 12)}…</span>
         </div>
       </div>
       <span className="text-[10px] font-mono text-zinc-600 shrink-0">

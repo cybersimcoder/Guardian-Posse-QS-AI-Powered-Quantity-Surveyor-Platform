@@ -254,6 +254,13 @@ app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 // Only allow large payloads for document/photo upload paths
 app.use("/api/upload",        express.raw({ type: "*/*", limit: "50mb" }));
 app.use("/api-server/upload", express.raw({ type: "*/*", limit: "50mb" }));
+// PCAP upload from Pi field nodes (loot-sync.sh, SpiderClaw C2).
+// Must be registered BEFORE the global express.text() that parses
+// application/octet-stream, because text() would consume the body into
+// a string and leave req.pipe() with an empty stream. express.raw() here
+// captures the body first as a Buffer, which the route handler uses directly.
+app.use("/api/loot/pcap/upload",        express.raw({ type: "*/*", limit: "100mb" }));
+app.use("/api-server/api/loot/pcap/upload", express.raw({ type: "*/*", limit: "100mb" }));
 // Schedule/XER uploads (Primavera P6 exports for large nuclear D&D programs
 // regularly run 20–40 MB). Keep this aligned with /api/upload (50 MB).
 app.use(express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "50mb" }));
@@ -444,9 +451,7 @@ const ARTB_WRITE_RE  = /^\/(api|api-server\/api)\/artrails\/(telemetry|vcg-gate|
 // InstallerPi — route handler enforces BFS contact gate; both Clerk passes skip.
 const INSTALLER_PI_RE = /^(\/(api|api-server\/api))?\/installer-pi(\/|$)/;
 
-// Loot Viewer public reads — GET /loot/list and GET /loot/pcap/list are intentionally
-// unauthenticated so the Hub dashboard can poll without a signed-in session.
-// POST /ingest, GET /pcap/download, and GET /:id require KOJIE_API_KEY (checked in loot.ts).
+const LOOT_RE = /^\/(api|api-server\/api)\/loot(\/|$)/;
 const LOOT_PUBLIC_RE = /^\/(api|api-server\/api)\/loot\/(list|pcap\/list)(\/|$)?(\?.*)?$/;
 
 // Platform-auth routes — local account system for offline / customer-owned deployments.
@@ -465,13 +470,13 @@ const AUDIT_EXPORT_RE = /^\/(api|api-server\/api)\/audit\/export(\/|$)?(\?.*)?$/
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "POST" && FIELD_WRITE_PATHS.has(req.path)) {
     const apiKey = process.env.OTCOMPLY_API_KEY;
-    const bearer = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
+    const bearer     = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
     if (apiKey && bearer && bearer === apiKey) return next();
   }
   // Pi Fleet write paths (FAM-PCT + FAM-PMN) — authenticated with KOJIE_API_KEY.
   if (req.method === "POST" && PI_WRITE_PATHS_RE.test(req.originalUrl.split("?")[0])) {
     const kojieKey = process.env.KOJIE_API_KEY;
-    const bearer   = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
+    const bearer     = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
     if (kojieKey && bearer && bearer === kojieKey) return next();
   }
   // PTEX pentest nodes use PENTEST_API_KEY — accepted only for the two PTEX
@@ -532,12 +537,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
-  // Loot Viewer public reads — no session needed for the dashboard polls.
-  if (req.method === "GET" && LOOT_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
-    return next();
-  }
-  // Loot ingest — Pi2 loot-sync.sh sends KOJIE_API_KEY bearer, no Clerk session.
-  if (req.method === "POST" && LOOT_INGEST_RE.test(req.originalUrl.split("?")[0])) {
+  // Loot Ingest API — Pi2 nodes carry no Clerk session; requireApiKey is the gate.
+  // LOOT_RE covers all loot sub-paths (list, pcap/list, pcap/upload, pcap/download,
+  // ingest, by-id) so POST /pcap/upload and GET /pcap/download are not blocked.
+  if (LOOT_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   // Audit log export — gated by X-Admin-Key or platform JWT inside the handler.
@@ -600,12 +603,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
-  // Loot Viewer public reads — skip second Clerk decoration pass.
-  if (req.method === "GET" && LOOT_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
-    return next();
-  }
-  // Loot ingest — KOJIE_API_KEY bearer; skip Clerk decoration pass.
-  if (req.method === "POST" && LOOT_INGEST_RE.test(req.originalUrl.split("?")[0])) {
+  // Loot Ingest API — skip second Clerk decoration pass; requireApiKey gates writes.
+  if (LOOT_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   // Audit log export — X-Admin-Key or platform JWT; skip both Clerk passes.
