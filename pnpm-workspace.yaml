@@ -7,6 +7,15 @@ packages:
   - lib/integrations/*
   - scripts
 
+allowBuilds:
+  '@clerk/shared': true
+  '@google/genai': true
+  core-js: true
+  electron: true
+  esbuild: true
+  protobufjs: true
+  sharp: true
+
 autoInstallPeers: false
 
 catalog:
