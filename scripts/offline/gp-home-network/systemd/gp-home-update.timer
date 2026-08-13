@@ -1,0 +1,10 @@
+[Unit]
+Description=GP Home Network — Daily Update Check
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=3600
+
+[Install]
+WantedBy=timers.target

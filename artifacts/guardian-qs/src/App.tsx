@@ -167,6 +167,7 @@ import CtfAlignment from "@/pages/CtfAlignment";
 import FamDac from "@/pages/FamDac";
 import MintNetworking from "@/pages/MintNetworking";
 import HomeNetworkSovereignty from "@/pages/HomeNetworkSovereignty";
+import GpHomeNetworkPage from "@/pages/GpHomeNetworkPage";
 import VeriGateSovereignBridge from "@/pages/VeriGateSovereignBridge";
 import VcgSupercharge from "@/pages/VcgSupercharge";
 import GpRtosAiSovereignty from "@/pages/GpRtosAiSovereignty";
@@ -647,6 +648,7 @@ function GatedRouter() {
             <Route path="/demo-station" component={DemoStation} />
             <Route path="/mint-networking" component={MintNetworking} />
             <Route path="/home-network-sovereignty" component={HomeNetworkSovereignty} />
+            <Route path="/gp-home-network" component={GpHomeNetworkPage} />
             <Route path="/verigate-sovereign-bridge" component={VeriGateSovereignBridge} />
             <Route path="/vcg-bridge" component={VeriGateSovereignBridge} />
             <Route path="/vcg-supercharge" component={VcgSupercharge} />

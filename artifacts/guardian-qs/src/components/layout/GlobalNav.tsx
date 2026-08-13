@@ -269,6 +269,7 @@ const CYBERSEC_MENU: DropdownMenuDef = {
         { name: "CMMC L2 Evidence Hub",      path: "/cmmc-evidence",                        icon: ShieldCheck },
         { name: "CMMC L1 Evidence",          path: "/demo-live/cmmc",                        icon: Shield },
         { name: "CMMC Posture Monitor",      path: "/ai-governance-evidence/cmmc-monitor",   icon: Activity, external: true },
+        { name: "GP Home Network Pi",        path: "/gp-home-network",                       icon: Home },
         { name: "ARC Certification",         path: "/arc-certification",                     icon: FileCheck2 },
         { name: "Cross-Platform SDK",        path: "/sdk-console",                           icon: Package },
       ],

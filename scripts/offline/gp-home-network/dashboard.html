@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GP Home Network — Sovereign Management Dashboard</title>
+<style>
+  :root {
+    --bg:       #0a0a0f;
+    --bg2:      #0f0f1a;
+    --bg3:      #13131f;
+    --border:   #1e2035;
+    --emerald:  #34d399;
+    --violet:   #a78bfa;
+    --amber:    #fbbf24;
+    --red:      #f87171;
+    --slate400: #94a3b8;
+    --slate500: #64748b;
+    --slate300: #cbd5e1;
+    --white:    #f1f5f9;
+    --mono:     'Courier New', Courier, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--white); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; height: 100vh; display: flex; flex-direction: column; }
+  .topbar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 1.5rem; height: 56px; display: flex; align-items: center; gap: 1rem; flex-shrink: 0; }
+  .logo { font-family: var(--mono); font-size: 0.7rem; line-height: 1.2; color: var(--emerald); }
+  .logo b { font-size: 0.95rem; color: var(--white); letter-spacing: 0.05em; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); margin-left: auto; flex-shrink: 0; }
+  .status-dot.amber { background: var(--amber); }
+  .status-dot.red   { background: var(--red); }
+  .status-label { font-family: var(--mono); font-size: 0.65rem; color: var(--slate400); }
+  .version-badge { background: var(--border); color: var(--slate400); font-family: var(--mono); font-size: 0.6rem; padding: 2px 8px; border-radius: 9999px; }
+
+  .layout { display: flex; flex: 1; overflow: hidden; }
+  .sidebar { width: 200px; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
+  .nav-item { padding: 0.6rem 1rem; cursor: pointer; font-size: 0.8rem; color: var(--slate400); display: flex; align-items: center; gap: 0.6rem; border-left: 2px solid transparent; transition: all 0.15s; }
+  .nav-item:hover  { color: var(--white); background: var(--bg3); }
+  .nav-item.active { color: var(--emerald); border-left-color: var(--emerald); background: var(--bg3); }
+  .nav-section { padding: 0.8rem 1rem 0.3rem; font-size: 0.6rem; font-family: var(--mono); color: var(--slate500); letter-spacing: 0.1em; text-transform: uppercase; }
+  .nav-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 0.55rem; padding: 1px 5px; border-radius: 9999px; }
+
+  .main { flex: 1; overflow-y: auto; padding: 1.5rem; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; margin-bottom: 1rem; }
+  .card-title { font-size: 0.7rem; font-family: var(--mono); color: var(--slate500); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.75rem; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+  @media (max-width: 700px) { .grid2, .grid3 { grid-template-columns: 1fr; } .sidebar { width: 160px; } }
+
+  .stat { text-align: center; }
+  .stat .val { font-size: 1.5rem; font-family: var(--mono); font-weight: 700; }
+  .stat .lbl { font-size: 0.65rem; color: var(--slate400); font-family: var(--mono); margin-top: 0.25rem; }
+  .stat .val.green  { color: var(--emerald); }
+  .stat .val.amber  { color: var(--amber); }
+  .stat .val.red    { color: var(--red); }
+
+  .row { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; border-bottom: 1px solid var(--border); }
+  .row:last-child { border-bottom: none; }
+  .key { font-family: var(--mono); font-size: 0.65rem; color: var(--slate400); width: 130px; flex-shrink: 0; }
+  .val-text { font-family: var(--mono); font-size: 0.75rem; color: var(--white); }
+  .badge { font-family: var(--mono); font-size: 0.6rem; padding: 2px 8px; border-radius: 9999px; border: 1px solid; }
+  .badge.green  { color: var(--emerald); border-color: var(--emerald); background: rgba(52,211,153,0.08); }
+  .badge.amber  { color: var(--amber);   border-color: var(--amber);   background: rgba(251,191,36,0.08); }
+  .badge.red    { color: var(--red);     border-color: var(--red);     background: rgba(248,113,113,0.08); }
+  .badge.violet { color: var(--violet);  border-color: var(--violet);  background: rgba(167,139,250,0.08); }
+
+  input, select { background: var(--bg3); border: 1px solid var(--border); color: var(--white); padding: 0.45rem 0.75rem; border-radius: 6px; font-size: 0.8rem; width: 100%; outline: none; }
+  input:focus, select:focus { border-color: var(--emerald); }
+  .btn { padding: 0.45rem 1rem; border-radius: 6px; font-size: 0.78rem; cursor: pointer; border: 1px solid; transition: all 0.15s; font-family: inherit; }
+  .btn-primary { background: rgba(52,211,153,0.1); border-color: var(--emerald); color: var(--emerald); }
+  .btn-primary:hover { background: rgba(52,211,153,0.2); }
+  .btn-danger  { background: rgba(248,113,113,0.1); border-color: var(--red); color: var(--red); }
+  .btn-danger:hover  { background: rgba(248,113,113,0.2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .form-group { margin-bottom: 0.75rem; }
+  .form-group label { display: block; font-size: 0.65rem; font-family: var(--mono); color: var(--slate400); margin-bottom: 0.3rem; }
+
+  .terminal { background: #000; border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem 1rem; font-family: var(--mono); font-size: 0.7rem; color: var(--emerald); white-space: pre-wrap; max-height: 200px; overflow-y: auto; }
+  .terminal.hidden { display: none; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+  th { font-family: var(--mono); font-size: 0.6rem; color: var(--slate500); text-align: left; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--border); }
+  td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); color: var(--slate300); }
+  tr:last-child td { border-bottom: none; }
+
+  /* Wizard overlay */
+  .wizard-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+  .wizard-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 440px; padding: 2rem; }
+  .wizard-title { font-family: var(--mono); font-size: 0.65rem; color: var(--slate500); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .wizard-h { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .wizard-sub { font-size: 0.8rem; color: var(--slate400); margin-bottom: 1.5rem; }
+  .wizard-steps { display: flex; gap: 0.4rem; margin-bottom: 1.5rem; }
+  .wizard-step { flex: 1; height: 3px; border-radius: 9999px; background: var(--border); }
+  .wizard-step.done   { background: var(--emerald); }
+  .wizard-step.active { background: var(--violet); }
+
+  .crta-strip { font-family: var(--mono); font-size: 0.6rem; color: var(--slate500); border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.75rem; word-break: break-all; }
+  .loading { opacity: 0.5; pointer-events: none; }
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--emerald); border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ── Wizard Overlay ──────────────────────────────────────────────────────── -->
+<div id="wizard" class="wizard-overlay" style="display:none">
+  <div class="wizard-card">
+    <div class="wizard-title">GP HOME NETWORK · SETUP WIZARD</div>
+    <div id="wiz-title" class="wizard-h">Welcome to GP Home Network</div>
+    <div id="wiz-sub"   class="wizard-sub">Let's get your sovereign home network running. This takes about 3 minutes.</div>
+    <div class="wizard-steps">
+      <div class="wizard-step active" id="ws0"></div>
+      <div class="wizard-step" id="ws1"></div>
+      <div class="wizard-step" id="ws2"></div>
+      <div class="wizard-step" id="ws3"></div>
+      <div class="wizard-step" id="ws4"></div>
+    </div>
+    <div id="wiz-body"></div>
+    <div class="crta-strip" id="wiz-crta" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ── Login Overlay ──────────────────────────────────────────────────────── -->
+<div id="login-overlay" class="wizard-overlay" style="display:none">
+  <div class="wizard-card">
+    <div class="wizard-title">GP HOME NETWORK</div>
+    <div class="wizard-h">Dashboard Login</div>
+    <div class="wizard-sub">Enter your admin password to continue.</div>
+    <div class="form-group">
+      <label>ADMIN PASSWORD</label>
+      <input type="password" id="login-pw" placeholder="Enter password" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Sign In</button>
+    <div id="login-err" style="color:var(--red);font-size:0.75rem;margin-top:0.5rem;display:none"></div>
+  </div>
+</div>
+
+<!-- ── App Shell ─────────────────────────────────────────────────────────── -->
+<div id="app-shell" style="display:none;flex-direction:column;height:100%">
+  <div class="topbar">
+    <div class="logo"><b>GP HOME NETWORK</b><br>Sovereign Management Dashboard</div>
+    <span class="version-badge" id="hdr-version">v1.0.0</span>
+    <div class="status-dot" id="hdr-dot"></div>
+    <span class="status-label" id="hdr-status">Loading...</span>
+  </div>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="nav-section">System</div>
+      <div class="nav-item active" onclick="nav('status')" id="n-status">📊 Status</div>
+      <div class="nav-item" onclick="nav('devices')" id="n-devices">🔌 Devices</div>
+      <div class="nav-section">Security</div>
+      <div class="nav-item" onclick="nav('vpn')"      id="n-vpn">🔐 VPN</div>
+      <div class="nav-item" onclick="nav('vlan')"     id="n-vlan">🗂 VLANs</div>
+      <div class="nav-item" onclick="nav('firewall')" id="n-firewall">🛡 Firewall</div>
+      <div class="nav-section">Operations</div>
+      <div class="nav-item" onclick="nav('ddns')"     id="n-ddns">🌐 Dynamic DNS</div>
+      <div class="nav-item" onclick="nav('updates')"  id="n-updates">⬆ Updates</div>
+      <div class="nav-section">Audit</div>
+      <div class="nav-item" onclick="nav('health')"   id="n-health">❤ Diagnostics</div>
+      <div class="nav-item" onclick="nav('receipts')" id="n-receipts">📋 CRTA Receipts</div>
+    </div>
+
+    <div class="main">
+
+      <!-- STATUS ──────────────────────────────────────────────────────────── -->
+      <div class="panel active" id="p-status">
+        <div class="grid3" id="stat-grid">
+          <div class="card stat"><div class="val green" id="s-uptime">—</div><div class="lbl">UPTIME</div></div>
+          <div class="card stat"><div class="val" id="s-disk">—</div><div class="lbl">DISK USED</div></div>
+          <div class="card stat"><div class="val" id="s-temp">—</div><div class="lbl">CPU TEMP</div></div>
+          <div class="card stat"><div class="val" id="s-mem">—</div><div class="lbl">MEMORY USED</div></div>
+          <div class="card stat"><div class="val" id="s-load">—</div><div class="lbl">LOAD AVG (1m)</div></div>
+          <div class="card stat"><div class="val" id="s-lic">—</div><div class="lbl">LICENSE</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Device Info</div>
+          <div class="row"><span class="key">Hostname</span><span class="val-text" id="inf-host">—</span></div>
+          <div class="row"><span class="key">Dashboard IP</span><span class="val-text" id="inf-ip">—</span></div>
+          <div class="row"><span class="key">Version</span><span class="val-text" id="inf-ver">—</span></div>
+          <div class="row"><span class="key">Setup</span><span class="val-text" id="inf-setup">—</span></div>
+        </div>
+      </div>
+
+      <!-- VPN ─────────────────────────────────────────────────────────────── -->
+      <div class="panel" id="p-vpn">
+        <div class="grid2">
+          <div class="card">
+            <div class="card-title">OpenVPN Server</div>
+            <div class="row"><span class="key">Status</span><span id="vpn-status" class="badge">—</span></div>
+            <div class="row"><span class="key">Port</span><span class="val-text">1194/UDP</span></div>
+            <div class="row"><span class="key">Cipher</span><span class="val-text">AES-256-GCM</span></div>
+            <div class="row"><span class="key">Connected</span><span class="val-text" id="vpn-connected">0 clients</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title">WireGuard</div>
+            <div class="row"><span class="key">Status</span><span id="wg-status" class="badge">—</span></div>
+            <div class="row"><span class="key">Port</span><span class="val-text">51820/UDP</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Client Configs</div>
+          <table>
+            <thead><tr><th>Client Name</th><th>Actions</th></tr></thead>
+            <tbody id="vpn-clients"></tbody>
+          </table>
+          <div style="margin-top:1rem;display:flex;gap:0.75rem;align-items:flex-end">
+            <div class="form-group" style="flex:1;margin:0">
+              <label>NEW CLIENT NAME</label>
+              <input type="text" id="new-client-name" placeholder="e.g. my-laptop">
+            </div>
+            <button class="btn btn-primary" onclick="addVpnClient()">Add Client</button>
+          </div>
+        </div>
+        <div class="card" id="qr-card" style="display:none">
+          <div class="card-title">Mobile QR Code</div>
+          <div style="text-align:center">
+            <img id="vpn-qr" src="" alt="VPN QR Code" style="max-width:220px;border:1px solid var(--border);border-radius:6px">
+            <div style="font-size:0.7rem;color:var(--slate400);margin-top:0.5rem">Scan with your VPN client app (OpenVPN Connect)</div>
+          </div>
+        </div>
+        <div class="terminal hidden" id="vpn-terminal"></div>
+      </div>
+
+      <!-- DEVICES ─────────────────────────────────────────────────────────── -->
+      <div class="panel" id="p-devices">
+        <div class="card">
+          <div class="card-title">LAN Devices <button class="btn btn-primary" style="float:right;padding:2px 10px" onclick="loadDevices()">Refresh</button></div>
+          <table>
+            <thead><tr><th>Hostname</th><th>IP Address</th><th>MAC Address</th></tr></thead>
+            <tbody id="device-list"></tbody>
+          </table>
+          <div id="device-empty" style="color:var(--slate500);font-family:var(--mono);font-size:0.7rem;padding:0.75rem 0;display:none">
+            No devices found — ARP table may need time to populate
+          </div>
+        </div>
+      </div>
+
+      <!-- VLAN ────────────────────────────────────────────────────────────── -->
+      <div class="panel" id="p-vlan">
+        <div class="grid3">
+          <div class="card">
+            <div class="card-title">IoT Zone</div>
+            <div class="row"><span class="key">Subnet</span><span class="val-text">192.168.100.0/24</span></div>
+            <div class="row"><span class="key">Policy</span><span class="badge amber">Internet only</span></div>
+            <div class="row"><span class="key">→ Personal</span><span class="badge red">BLOCKED</span></div>
+            <div class="row"><span class="key">→ Trusted</span><span class="badge red">BLOCKED</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Personal Zone</div>
+            <div class="row"><span class="key">Subnet</span><span class="val-text">192.168.1.0/24</span></div>
+            <div class="row"><span class="key">Policy</span><span class="badge green">Internet + Trusted</span></div>
+            <div class="row"><span class="key">→ IoT</span><span class="badge amber">Limited</span></div>
+            <div class="row"><span class="key">→ Trusted</span><span class="badge green">ALLOWED</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Trusted Zone</div>
+            <div class="row"><span class="key">Subnet</span><span class="val-text">192.168.10.0/24</span></div>
+            <div class="row"><span class="key">Policy</span><span class="badge violet">Full access</span></div>
+            <div class="row"><span class="key">VPN Access</span><span class="badge green">ALLOWED</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Apply VLAN Governance</div>
+          <p style="font-size:0.8rem;color:var(--slate400);margin-bottom:1rem">
+            Applies iptables rules to enforce zone isolation. Safe to run multiple times (idempotent).
+          </p>
+          <button class="btn btn-primary" onclick="applyVlan()">Apply VLAN Rules</button>
+          <div class="terminal hidden" id="vlan-terminal" style="margin-top:0.75rem"></div>
+        </div>
+      </div>
+
+      <!-- FIREWALL ────────────────────────────────────────────────────────── -->
+      <div class="panel" id="p-firewall">
+        <div class="card">
+          <div class="card-title">FORWARD Rules <button class="btn btn-primary" style="float:right;padding:2px 10px" onclick="loadFirewall()">Refresh</button></div>
+          <table>
+            <thead><tr><th>#</th><th>Target</th><th>Proto</th><th>Source</th><th>Destination</th></tr></thead>
+            <tbody id="fw-rules"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">Add Rule</div>
+          <div class="grid2">
+            <div class="form-group"><label>ACTION</label>
+              <select id="fw-action"><option>DROP</option><option>ACCEPT</option><option>REJECT</option></select></div>
+            <div class="form-group"><label>PROTOCOL</label>
+              <select id="fw-proto"><option value="all">all</option><option value="tcp">tcp</option><option value="udp">udp</option></select></div>
+            <div class="form-group"><label>SOURCE CIDR (optional)</label><input id="fw-src" placeholder="e.g. 192.168.100.0/24"></div>
+            <div class="form-group"><label>DESTINATION CIDR (optional)</label><input id="fw-dst" placeholder="e.g. 192.168.1.0/24"></div>
+          </div>
+          <div class="form-group"><label>COMMENT</label><input id="fw-comment" placeholder="GP-CUSTOM"></div>
+          <button class="btn btn-primary" onclick="addFwRule()">Add Rule</button>
+        </div>
+      </div>
+
+      <!-- DDNS ────────────────────────────────────────────────────────────── -->
+      <div class="panel" id="p-ddns">
+        <div class="card">
+          <div class="card-title">Dynamic DNS — Remote Access Setup</div>
+          <p style="font-size:0.8rem;color:var(--slate400);margin-bottom:1rem">
+            Configure dynamic DNS so your Pi is reachable remotely even when your home IP address changes.
+            Your VPN .ovpn files will be automatically updated with the new address.
+          </p>
+          <div class="grid2">
+            <div class="form-group"><label>PROVIDER</label>
+              <select id="ddns-provider">
+                <option value="duckdns">DuckDNS (free)</option>
+                <option value="cloudflare">Cloudflare</option>
+                <option value="noip">No-IP</option>
+              </select>
+            </div>
+            <div class="form-group"><label>DOMAIN</label><input id="ddns-domain" placeholder="yourhome (for DuckDNS) or sub.yourdomain.com"></div>
+          </div>
+          <div class="form-group"><label>API TOKEN / PASSWORD</label><input type="password" id="ddns-token" placeholder="Your DDNS API token"></div>
+          <button class="btn btn-primary" onclick="setupDdns()">Configure Dynamic DNS</button>
+          <div class="terminal hidden" id="ddns-terminal" style="margin-top:0.75rem"></div>
+        </div>
+      </div>
+
+      <!-- UPDATES ─────────────────────────────────────────────────────────── -->
+      <div class="panel" id="p-updates">
+        <div class="card">
+          <div class="card-title">GP Home Network Updates</div>
+          <div class="row"><span class="key">Current version</span><span class="val-text" id="upd-current">—</span></div>
+          <div class="row"><span class="key">Update server</span><span class="val-text">gpcybersecurity.com</span></div>
+          <div class="row"><span class="key">Source code</span><span class="badge red">NOT included</span></div>
+          <div style="margin-top:1rem;display:flex;gap:0.75rem">
+            <button class="btn btn-primary" onclick="checkUpdate()">Check for Update</button>
+            <button class="btn btn-primary" id="apply-btn" style="display:none" onclick="applyUpdate()">Apply Update</button>
+          </div>
+          <div class="terminal hidden" id="upd-terminal" style="margin-top:0.75rem"></div>
+        </div>
+      </div>
+
+      <!-- HEALTH ──────────────────────────────────────────────────────────── -->
+      <div class="panel" id="p-health">
+        <div class="card">
+          <div class="card-title">System Diagnostics <button class="btn btn-primary" style="float:right;padding:2px 10px" onclick="loadHealth()">Refresh</button></div>
+          <div id="health-body"><div style="color:var(--slate400);font-size:0.8rem">Loading...</div></div>
+        </div>
+      </div>
+
+      <!-- RECEIPTS ────────────────────────────────────────────────────────── -->
+      <div class="panel" id="p-receipts">
+        <div class="card">
+          <div class="card-title">CRTA Sovereign Chain Receipts</div>
+          <table>
+            <thead><tr><th>Receipt</th><th>GP #</th><th>Timestamp</th><th>CRTA Tag</th></tr></thead>
+            <tbody id="receipt-list"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- main -->
+  </div><!-- layout -->
+</div><!-- app-shell -->
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────────
+let TOKEN = localStorage.getItem('gp_home_token') || '';
+let currentPanel = 'status';
+let systemStatus = null;
+
+// ── API ───────────────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` },
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({ error: 'Bad response' }));
+  return { ok: res.ok, status: res.status, data };
+}
+
+// ── Navigation ─────────────────────────────────────────────────────────────────
+function nav(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  document.getElementById('n-' + id).classList.add('active');
+  currentPanel = id;
+  if (id === 'status')   loadStatus();
+  if (id === 'vpn')      loadVpn();
+  if (id === 'devices')  loadDevices();
+  if (id === 'firewall') loadFirewall();
+  if (id === 'health')   loadHealth();
+  if (id === 'receipts') loadReceipts();
+}
+
+// ── Boot ───────────────────────────────────────────────────────────────────────
+async function boot() {
+  // Check if first run
+  if (!TOKEN) {
+    const r = await api('GET', '/api/status');
+    if (r.status === 403) {
+      // Not logged in
+      const pingR = await fetch('/api/auth/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{"password":"__probe__"}' });
+      const body  = await pingR.json().catch(() => ({}));
+      if (body.firstRun) {
+        showWizard();
+      } else {
+        showLogin();
+      }
+      return;
+    }
+  }
+  // Try auth
+  const r = await api('GET', '/api/status');
+  if (r.status === 401 || r.status === 403) {
+    // Token expired or invalid
+    const probe = await fetch('/api/auth/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{"password":"__probe__"}' });
+    const body  = await probe.json().catch(() => ({}));
+    if (body.firstRun) { showWizard(); } else { showLogin(); }
+    return;
+  }
+  systemStatus = r.data;
+  showApp();
+  loadStatus();
+}
+
+// ── Login ──────────────────────────────────────────────────────────────────────
+function showLogin() {
+  document.getElementById('login-overlay').style.display = 'flex';
+  document.getElementById('app-shell').style.display     = 'none';
+  document.getElementById('wizard').style.display        = 'none';
+}
+
+async function doLogin() {
+  const pw = document.getElementById('login-pw').value;
+  document.getElementById('login-err').style.display = 'none';
+  const r = await fetch('/api/auth/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: pw }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.ok && data.token) {
+    TOKEN = data.token;
+    localStorage.setItem('gp_home_token', TOKEN);
+    document.getElementById('login-overlay').style.display = 'none';
+    showApp();
+    loadStatus();
+  } else {
+    document.getElementById('login-err').textContent = data.error || 'Login failed';
+    document.getElementById('login-err').style.display = 'block';
+  }
+}
+
+document.getElementById('login-pw').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+// ── Wizard (first run) ─────────────────────────────────────────────────────────
+let wizStep = 0;
+const wizSteps = [
+  {
+    title: 'Welcome to GP Home Network',
+    sub: "You're about to set up your sovereign home network. No cloud required.",
+    body: `<div class="form-group"><label>DEVICE NAME (optional)</label><input id="wiz-hostname" placeholder="gp-home" value="gp-home"></div>
+           <button class="btn btn-primary" style="width:100%" onclick="wizNext()">Continue →</button>`,
+  },
+  {
+    title: 'Set Admin Password',
+    sub: 'This password protects your dashboard. Choose something strong.',
+    body: `<div class="form-group"><label>PASSWORD (min 8 chars)</label><input type="password" id="wiz-pw1" placeholder="Admin password"></div>
+           <div class="form-group"><label>CONFIRM PASSWORD</label><input type="password" id="wiz-pw2" placeholder="Confirm password"></div>
+           <div id="wiz-pw-err" style="color:var(--red);font-size:0.75rem;margin-bottom:0.5rem;display:none"></div>
+           <button class="btn btn-primary" style="width:100%" onclick="wizSetPassword()">Set Password →</button>`,
+  },
+  {
+    title: 'VPN Auto-Provisioning',
+    sub: 'Generating your OpenVPN server and a mobile QR code. This takes ~30 seconds.',
+    body: `<div style="text-align:center;padding:1rem 0"><span class="spinner"></span> <span style="color:var(--slate400);font-size:0.8rem">Provisioning OpenVPN PKI...</span></div>
+           <div class="terminal hidden" id="wiz-vpn-out"></div>`,
+    onEnter: wizProvisionVpn,
+  },
+  {
+    title: 'Network Segmentation',
+    sub: 'Applying VLAN governance rules (IoT / Personal / Trusted zones).',
+    body: `<div style="text-align:center;padding:1rem 0"><span class="spinner"></span> <span style="color:var(--slate400);font-size:0.8rem">Configuring VLAN isolation...</span></div>
+           <div class="terminal hidden" id="wiz-vlan-out"></div>`,
+    onEnter: wizApplyVlan,
+  },
+  {
+    title: 'All Done!',
+    sub: 'Your GP Home Network is live and sovereign.',
+    body: `<div class="row"><span class="key">Dashboard</span><span class="val-text">http://gp-home.local:3000</span></div>
+           <div class="row"><span class="key">VPN</span><span class="badge green">PROVISIONED</span></div>
+           <div class="row"><span class="key">VLANs</span><span class="badge green">ACTIVE</span></div>
+           <div style="margin-top:1.5rem"><button class="btn btn-primary" style="width:100%" onclick="wizFinish()">Open Dashboard →</button></div>`,
+  },
+];
+
+function showWizard() {
+  document.getElementById('wizard').style.display = 'flex';
+  renderWizStep(0);
+}
+
+function renderWizStep(step) {
+  wizStep = step;
+  const s = wizSteps[step];
+  document.getElementById('wiz-title').textContent = s.title;
+  document.getElementById('wiz-sub').textContent   = s.sub;
+  document.getElementById('wiz-body').innerHTML    = s.body;
+  for (let i = 0; i < 5; i++) {
+    const el = document.getElementById('ws' + i);
+    el.className = 'wizard-step ' + (i < step ? 'done' : i === step ? 'active' : '');
+  }
+  if (s.onEnter) s.onEnter();
+}
+
+function wizNext() { renderWizStep(wizStep + 1); }
+
+async function wizSetPassword() {
+  const pw1 = document.getElementById('wiz-pw1').value;
+  const pw2 = document.getElementById('wiz-pw2').value;
+  const err = document.getElementById('wiz-pw-err');
+  err.style.display = 'none';
+  if (pw1.length < 8) { err.textContent = 'Password must be ≥8 characters'; err.style.display = 'block'; return; }
+  if (pw1 !== pw2)   { err.textContent = 'Passwords do not match'; err.style.display = 'block'; return; }
+  const r = await fetch('/api/auth/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw1 }) });
+  const d = await r.json().catch(() => ({}));
+  if (r.ok && d.token) {
+    TOKEN = d.token;
+    localStorage.setItem('gp_home_token', TOKEN);
+    wizNext();
+  } else {
+    err.textContent = d.error || 'Setup failed';
+    err.style.display = 'block';
+  }
+}
+
+async function wizProvisionVpn() {
+  const out = document.getElementById('wiz-vpn-out');
+  const r = await api('POST', '/api/vpn/new-client', { name: 'gp-mobile' });
+  if (out) {
+    out.classList.remove('hidden');
+    out.textContent = r.data.detail || r.data.error || 'VPN client provisioned';
+  }
+  if (r.ok) {
+    document.getElementById('wiz-body').innerHTML +=
+      `<div style="margin-top:1rem"><div class="badge green" style="display:inline-block">✓ OpenVPN Ready</div></div>
+       <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="wizNext()">Continue →</button>`;
+  }
+}
+
+async function wizApplyVlan() {
+  const r = await api('POST', '/api/vlan/config', {});
+  const out = document.getElementById('wiz-vlan-out');
+  if (out) {
+    out.classList.remove('hidden');
+    out.textContent = r.data.output || r.data.error || '';
+  }
+  setTimeout(() => {
+    document.getElementById('wiz-body').innerHTML +=
+      `<div style="margin-top:1rem"><div class="badge green" style="display:inline-block">✓ VLANs Active</div></div>
+       <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="wizNext()">Continue →</button>`;
+  }, 2000);
+}
+
+function wizFinish() {
+  document.getElementById('wizard').style.display = 'none';
+  showApp();
+  loadStatus();
+}
+
+// ── App ────────────────────────────────────────────────────────────────────────
+function showApp() {
+  const shell = document.getElementById('app-shell');
+  shell.style.display = 'flex';
+  shell.style.flexDirection = 'column';
+  shell.style.height = '100vh';
+}
+
+async function loadStatus() {
+  const r = await api('GET', '/api/status');
+  if (!r.ok) return;
+  const s = r.data;
+  systemStatus = s;
+  document.getElementById('hdr-version').textContent = 'v' + s.version;
+  document.getElementById('hdr-status').textContent  = s.hostname;
+  document.getElementById('s-uptime').textContent    = s.uptimeHuman || '—';
+  const diskEl = document.getElementById('s-disk');
+  diskEl.textContent = s.diskPct + '%';
+  diskEl.className = 'val ' + (s.diskPct > 85 ? 'red' : s.diskPct > 70 ? 'amber' : 'green');
+  const tempEl = document.getElementById('s-temp');
+  tempEl.textContent = s.cpuTempC ? s.cpuTempC + '°C' : 'N/A';
+  tempEl.className = 'val ' + (s.cpuTempC > 80 ? 'red' : s.cpuTempC > 70 ? 'amber' : 'green');
+  const memEl = document.getElementById('s-mem');
+  memEl.textContent = s.memUsedPct + '%';
+  memEl.className = 'val ' + (s.memUsedPct > 85 ? 'red' : s.memUsedPct > 70 ? 'amber' : 'green');
+  document.getElementById('s-load').textContent   = s.loadAvg1;
+  const licEl = document.getElementById('s-lic');
+  licEl.textContent = s.licensed ? 'ACTIVE' : 'GRACE';
+  licEl.className = 'val ' + (s.licensed ? 'green' : 'amber');
+  document.getElementById('inf-host').textContent  = s.hostname;
+  document.getElementById('inf-ip').textContent    = window.location.hostname;
+  document.getElementById('inf-ver').textContent   = s.version;
+  document.getElementById('inf-setup').textContent = s.setup ? 'Complete' : 'In progress';
+  document.getElementById('upd-current').textContent = s.version;
+  const dot = document.getElementById('hdr-dot');
+  dot.className = 'status-dot ' + (s.diskPct > 85 || s.cpuTempC > 80 ? 'red' : s.memUsedPct > 85 ? 'amber' : '');
+}
+
+async function loadVpn() {
+  const r = await api('GET', '/api/vpn/status');
+  if (!r.ok) return;
+  const v = r.data;
+  const vs = document.getElementById('vpn-status');
+  vs.textContent = v.ovpnActive ? 'RUNNING' : 'STOPPED';
+  vs.className = 'badge ' + (v.ovpnActive ? 'green' : 'red');
+  const ws = document.getElementById('wg-status');
+  ws.textContent = v.wgActive ? 'RUNNING' : 'STOPPED';
+  ws.className = 'badge ' + (v.wgActive ? 'green' : 'amber');
+  document.getElementById('vpn-connected').textContent = v.connectedClients.length + ' clients';
+  const tbody = document.getElementById('vpn-clients');
+  tbody.innerHTML = v.clients.map(c => `
+    <tr>
+      <td style="font-family:var(--mono)">${c}</td>
+      <td>
+        <a href="/api/vpn/config?client=${c}" class="badge green" style="text-decoration:none;margin-right:4px">↓ .ovpn</a>
+        <button class="btn btn-primary" style="padding:2px 8px;font-size:0.65rem" onclick="showQr('${c}')">QR</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="2" style="color:var(--slate500);font-family:var(--mono);font-size:0.7rem">No clients — add one below or run first-boot wizard</td></tr>';
+}
+
+async function showQr(clientName) {
+  const card = document.getElementById('qr-card');
+  const img  = document.getElementById('vpn-qr');
+  img.src = `/api/vpn/qr.png?client=${clientName}&t=${Date.now()}`;
+  card.style.display = 'block';
+  card.scrollIntoView({ behavior: 'smooth' });
+}
+
+async function addVpnClient() {
+  const name    = document.getElementById('new-client-name').value.trim() || `gp-client-${Date.now()}`;
+  const term    = document.getElementById('vpn-terminal');
+  term.className = 'terminal';
+  term.textContent = 'Generating client cert...';
+  const r = await api('POST', '/api/vpn/new-client', { name });
+  term.textContent = r.data.detail || r.data.error || r.data.message || '';
+  loadVpn();
+}
+
+async function loadDevices() {
+  const r = await api('GET', '/api/devices');
+  if (!r.ok) return;
+  const devices = r.data.devices || [];
+  const tbody = document.getElementById('device-list');
+  const empty = document.getElementById('device-empty');
+  if (!devices.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = devices.map(d => `<tr><td style="font-family:var(--mono)">${d.hostname}</td><td style="font-family:var(--mono)">${d.ip}</td><td style="font-family:var(--mono)">${d.mac}</td></tr>`).join('');
+}
+
+async function loadFirewall() {
+  const r = await api('GET', '/api/firewall');
+  if (!r.ok) return;
+  const rules = r.data.rules || [];
+  document.getElementById('fw-rules').innerHTML = rules.map(r =>
+    `<tr><td>${r.num}</td><td><span class="badge ${r.target==='ACCEPT'?'green':'red'}">${r.target}</span></td><td>${r.proto}</td><td style="font-family:var(--mono)">${r.src}</td><td style="font-family:var(--mono)">${r.dst}</td></tr>`
+  ).join('') || '<tr><td colspan="5" style="color:var(--slate500);font-size:0.7rem">No rules found</td></tr>';
+}
+
+async function addFwRule() {
+  const r = await api('POST', '/api/firewall/rule', {
+    action:  document.getElementById('fw-action').value,
+    proto:   document.getElementById('fw-proto').value,
+    src:     document.getElementById('fw-src').value,
+    dst:     document.getElementById('fw-dst').value,
+    comment: document.getElementById('fw-comment').value || 'GP-CUSTOM',
+  });
+  loadFirewall();
+}
+
+async function applyVlan() {
+  const term = document.getElementById('vlan-terminal');
+  term.className = 'terminal';
+  term.textContent = 'Applying VLAN rules...';
+  const r = await api('POST', '/api/vlan/config', {});
+  term.textContent = r.data.output || r.data.error || 'Done';
+}
+
+async function setupDdns() {
+  const term = document.getElementById('ddns-terminal');
+  term.className = 'terminal';
+  term.textContent = 'Configuring DDNS...';
+  const r = await api('POST', '/api/ddns/setup', {
+    provider: document.getElementById('ddns-provider').value,
+    token:    document.getElementById('ddns-token').value,
+    domain:   document.getElementById('ddns-domain').value,
+  });
+  term.textContent = r.data.output || r.data.error || 'Done';
+}
+
+async function checkUpdate() {
+  const term = document.getElementById('upd-terminal');
+  term.className = 'terminal';
+  term.textContent = 'Checking for updates...';
+  const r = await api('GET', '/api/update/check');
+  term.textContent = r.data.output || r.data.error || '';
+  if (r.data.updateAvailable) {
+    document.getElementById('apply-btn').style.display = 'inline-flex';
+  }
+}
+
+async function applyUpdate() {
+  const term = document.getElementById('upd-terminal');
+  term.className = 'terminal';
+  term.textContent = 'Downloading and applying update (this may take a few minutes)...';
+  document.getElementById('apply-btn').disabled = true;
+  const r = await api('POST', '/api/update/apply', {});
+  term.textContent = r.data.output || r.data.error || 'Done';
+  document.getElementById('apply-btn').disabled = false;
+}
+
+async function loadHealth() {
+  const r = await api('GET', '/api/health');
+  const body = document.getElementById('health-body');
+  if (!r.ok) { body.innerHTML = '<div style="color:var(--red)">Could not load health data</div>'; return; }
+  const h = r.data;
+  const statusColor = h.status === 'green' ? 'green' : h.status === 'amber' ? 'amber' : 'red';
+  body.innerHTML = `
+    <div class="row"><span class="key">Status</span><span class="badge ${statusColor}">${h.status.toUpperCase()}</span></div>
+    <div class="row"><span class="key">Checked at</span><span class="val-text">${h.checkedAt || '—'}</span></div>
+    <div class="row"><span class="key">Disk</span><span class="val-text">${h.disk?.usedPct ?? '—'}%</span></div>
+    <div class="row"><span class="key">CPU Temp</span><span class="val-text">${h.cpuTempC ?? '—'}°C</span></div>
+    <div class="row"><span class="key">Memory</span><span class="val-text">${h.memUsedPct ?? '—'}%</span></div>
+    <div class="row"><span class="key">Internet</span><span class="badge ${h.internet ? 'green' : 'red'}">${h.internet ? 'ONLINE' : 'OFFLINE'}</span></div>
+    <div class="row"><span class="key">Tamper</span><span class="badge ${h.tamperDetected ? 'red' : 'green'}">${h.tamperDetected ? 'DETECTED' : 'CLEAN'}</span></div>
+    ${h.errors?.length ? '<div style="margin-top:0.75rem"><div class="card-title" style="color:var(--red)">ERRORS</div>' + h.errors.map(e => `<div style="font-family:var(--mono);font-size:0.7rem;color:var(--red);padding:0.25rem 0">${e}</div>`).join('') + '</div>' : ''}
+    ${h.warnings?.length ? '<div style="margin-top:0.75rem"><div class="card-title" style="color:var(--amber)">WARNINGS</div>' + h.warnings.map(w => `<div style="font-family:var(--mono);font-size:0.7rem;color:var(--amber);padding:0.25rem 0">${w}</div>`).join('') + '</div>' : ''}
+  `;
+}
+
+async function loadReceipts() {
+  const r = await api('GET', '/api/receipts');
+  if (!r.ok) return;
+  const receipts = r.data.receipts || [];
+  document.getElementById('receipt-list').innerHTML = receipts.map(r =>
+    `<tr>
+      <td><span class="badge violet">${r.receipt || '—'}</span></td>
+      <td style="font-family:var(--mono);font-size:0.65rem">${r.gp || '—'}</td>
+      <td style="font-family:var(--mono);font-size:0.65rem">${r.at || r.provisionedAt || r.configuredAt || '—'}</td>
+      <td style="font-family:var(--mono);font-size:0.6rem;color:var(--emerald)">${(r.crtaTag || '—').slice(0, 24)}...</td>
+    </tr>`
+  ).join('') || '<tr><td colspan="4" style="color:var(--slate500);font-size:0.7rem">No receipts yet</td></tr>';
+}
+
+// ── Auto-refresh ────────────────────────────────────────────────────────────────
+setInterval(() => {
+  if (currentPanel === 'status') loadStatus();
+}, 30000);
+
+// ── Init ─────────────────────────────────────────────────────────────────────────
+boot();
+</script>
+</body>
+</html>

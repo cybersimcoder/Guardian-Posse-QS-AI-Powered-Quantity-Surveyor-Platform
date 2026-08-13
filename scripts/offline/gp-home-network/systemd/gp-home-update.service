@@ -1,0 +1,16 @@
+[Unit]
+Description=GP Home Network — Sovereign Update Agent (GP-#2106 GHNWUP-CR)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/gp-home/update-agent.sh --apply
+Environment=GP_HOME_DIR=/opt/gp-home
+WorkingDirectory=/opt/gp-home
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gp-home-update
+
+[Install]
+WantedBy=multi-user.target

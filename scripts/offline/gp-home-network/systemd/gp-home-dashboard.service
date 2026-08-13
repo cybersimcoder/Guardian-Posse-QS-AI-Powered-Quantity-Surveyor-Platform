@@ -1,0 +1,20 @@
+[Unit]
+Description=GP Home Network — Local Sovereign Management Dashboard (GP-#2102 GHNDASH-CR)
+After=network.target gp-home-first-boot.service
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/node /opt/gp-home/dashboard-server.js
+Restart=always
+RestartSec=5
+Environment=PORT=3000
+Environment=GP_HOME_DIR=/opt/gp-home
+Environment=SCRIPTS_DIR=/opt/gp-home
+WorkingDirectory=/opt/gp-home
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gp-home-dashboard
+
+[Install]
+WantedBy=multi-user.target

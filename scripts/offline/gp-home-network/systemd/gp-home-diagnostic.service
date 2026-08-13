@@ -1,0 +1,19 @@
+[Unit]
+Description=GP Home Network — Self-Diagnostic Integrity Daemon (GP-#2104 GHNDIAG-CR)
+After=gp-home-dashboard.service
+Wants=gp-home-dashboard.service
+
+[Service]
+Type=simple
+ExecStart=/bin/bash /opt/gp-home/self-diagnostic.sh
+Restart=always
+RestartSec=10
+Environment=GP_HOME_DIR=/opt/gp-home
+Environment=DASHBOARD_PORT=3000
+WorkingDirectory=/opt/gp-home
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gp-home-diagnostic
+
+[Install]
+WantedBy=multi-user.target

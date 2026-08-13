@@ -986,12 +986,14 @@ import cbsRouter from "./cbs.js";
 import cweRouter from "./cwe.js";
 import ncaRouter from "./nca.js";
 import wupRouter from "./wup.js";
+import gpHomeRouter from "./gp-home-network.js";
 router.use("/spn", spnRouter);
 router.use("/air", airRouter);
 router.use("/cbs", cbsRouter);
 router.use("/cwe", cweRouter);
 router.use("/nca", ncaRouter);
 router.use("/wup", wupRouter);
+router.use("/gp-home", gpHomeRouter);
 
 // ── Patent Filing Asset Server — Drawing PDFs for applications #56–#58 ───────
 // Auditors access USPTO filing packets directly from the GP Codec Sovereignty

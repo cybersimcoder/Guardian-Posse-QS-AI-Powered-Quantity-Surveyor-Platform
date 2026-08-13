@@ -1,0 +1,16 @@
+[Unit]
+Description=GP Home Network — First Boot Sovereign Provisioning (GP-#2100 GHNFB-CR)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=!/opt/gp-home/.first-boot-complete
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/gp-home/first-boot.sh
+RemainAfterExit=yes
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gp-home-first-boot
+
+[Install]
+WantedBy=multi-user.target
