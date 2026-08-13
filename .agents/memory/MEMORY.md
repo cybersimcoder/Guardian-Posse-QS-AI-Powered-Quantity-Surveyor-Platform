@@ -7,6 +7,7 @@
 - [FAM-FSO Fleet Sovereign Operations](fam-fso-fleet-sovereign-ops.md) — GP-#2040–#2049; FSOA/FSOD/FSOM/FSOC/FSOR/FSOK/FSOF/FSOG/FSOE/FSOQ; Merkle+CRTA+ML-KEM-768 fleet command; GP-NP-115; TOTAL=1049; next GP-#2050.
 - [FAM-HPA Hub Provisioning Automation Suite](fam-hpa-hub-provisioning-automation.md) — GP-#2030–#2039; HPAS/HPAD/HPAB/HPAC/HPAV/HPAQ/HPAM/HPAP/HPAR/HPAX; SSE bundle stream; PQ ML-KEM-768 bootstrap; GP-NP-114; TOTAL=1039; next GP-#2040.
 - [FAM-C2E C2 Edge Sovereignty Suite](fam-c2e-c2-edge-sovereignty.md) — GP-#2020–#2029; C2EA/C2EH/C2ED/C2ER/C2EI/C2EL/C2EK/C2EN/C2EF/C2EV; Mac Mini topology; GET smoke tests fail (use POST); supertest not installed.
+- [Round 3 hub+Pi security hardening](session-2026-08-13-round3-security.md) — harden-hub/verify-hub/pi-tamper-guard scripts; hub-integrity+pi-network API; WUP download-token registration fix; Pi bundle 5/IP/hour rate limiter; GP-#1886–#1890.
 - [Coverage push 2026-08-12](session-2026-08-12-coverage-push.md) — GlobalNav offsetWidth jsdom fix; FleetDeployTab node table requires "Nodes" tab click; guardian-qs lib+component batch smoke tests.
 - [SSC runtime-bootstrapped table pattern](ssc-table-bootstrap.md) — ssc_bundle_access_requests not in drizzle schema; tests must await exported sscTableReady in beforeAll.
 - [Session 2026-08-11 production readiness](session-2026-08-11-production-readiness.md) — Pi2 evidence API shape/auth, projects route drizzle mock pitfall, Vitest nested-describe mock state ordering, GovernanceFlowModal workflow addition.
