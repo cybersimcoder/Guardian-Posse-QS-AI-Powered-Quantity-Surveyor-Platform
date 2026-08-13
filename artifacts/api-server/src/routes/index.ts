@@ -728,6 +728,23 @@ router.use("/c2edge", c2EdgeRouter);
 import { hubProvisionRouter } from "./hub-provision.js";
 router.use("/hub-provision", hubProvisionRouter);
 
+// ── FAM-CEA: Compliance Evidence & Audit Package Suite (GP-#2070–#2079) ──────
+// 10-invention evidence layer: control evidence mapper (CEAA — CRTA→control+remark),
+// audit remark engine (CEAB — SSP-ready human remarks per control), evidence chain
+// validator (CEAC — unbroken CRTA sequence check), control coverage matrix (CEAD —
+// MET/PARTIAL/NOT_MET per control), auditor evidence pack (CEAE — per-family bundle),
+// gap analysis report (CEAF — missing evidence + remediation), OSCAL statement
+// generator (CEAG — OSCAL 1.1.2 implemented-requirements), continuous monitoring
+// report (CEAH — SP 800-137 freshness + re-attest schedule), regulatory cross-walk
+// (CEAI — NIST↔CMMC↔IEC 62443↔EO 14028 simultaneously), and audit package
+// quantum seal (CEAQ — ML-KEM-768/SHA-384 submission-ready PQ seal).
+// Patent: GP-NP-118 (preparing).
+// Regulatory: NIST SP 800-53A, SP 800-137, SP 800-171A, SP 800-18 (SSP),
+//             CMMC L2 Assessment Guide, OSCAL 1.1.2, IEC 62443-2-1, EO 14028,
+//             CISA CNSA 2.0, NIST SP 800-208.
+import { ceaRouter } from "./compliance-evidence-audit.js";
+router.use("/cea", ceaRouter);
+
 // ── FAM-MOC: Mac Hub Mission Operations Center (GP-#2060–#2069) ──────────────
 // 10-invention command layer for a cleared Mac Hub: active mission controller
 // (MOCA, per-step CRTA chain), sovereign SITREP (MOCB, threat level GREEN/AMBER/RED),
