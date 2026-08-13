@@ -281,8 +281,10 @@ router.post("/bundle-launch", (req: Request, res: Response) => {
  * NIST AU-2 (audit events), SI-7 (integrity during transfer)
  */
 router.get("/bundle-stream/:sessionId", (req: Request, res: Response) => {
-  const { sessionId } = req.params;
-  const session = sseSessions.get(sessionId ?? "");
+  // req.params values are always string, but TypeScript may infer string | string[]
+  // when the router generic isn't specialised — cast explicitly.
+  const sessionId = String(req.params["sessionId"] ?? "");
+  const session = sseSessions.get(sessionId);
   if (!session) {
     res.status(404).json({ error: "session not found" });
     return;

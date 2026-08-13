@@ -11,6 +11,7 @@ import healthRouter from "./health";
 import brandLogoRouter from "./brand-logo";
 import aiConfigRouter from "./ai-config";
 import ollamaHealthRouter from "./ollama-health";
+import hubHealthRouter from "./hubHealth";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
 import marssimRouter from "./marssim";
@@ -214,6 +215,7 @@ router.use(brandLogoRouter);
 // ai-config.ts for why only the boolean is ever exposed.
 router.use(aiConfigRouter);
 router.use(ollamaHealthRouter);
+router.use(hubHealthRouter);    // deep health check for Pi pre-flight (/api/hub/health)
 router.use(leadsRouter);
 // Clerk-authenticated CRM lead admin routes (Bearer token from useAuth().getToken()).
 // Must follow leadsRouter: requireAdmin in leadsRouter calls next('router') when a

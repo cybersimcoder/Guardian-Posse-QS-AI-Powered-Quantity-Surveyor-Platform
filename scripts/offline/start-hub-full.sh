@@ -393,6 +393,37 @@ else
   _check_port "$GQS_PORT"            "Guardian QS"    1
 fi
 
+# ── Stage 6c: Hub Watchdog — auto-restart crashed services ───────────────────
+_sep
+_info "Stage 6c — Hub Watchdog (auto-restart on crash)"
+WATCHDOG_SCRIPT="$SCRIPT_DIR/hub-watchdog.sh"
+WATCHDOG_PID_FILE="$REPO_ROOT/logs/hub-watchdog.pid"
+
+if [[ -x "$WATCHDOG_SCRIPT" ]]; then
+  # Kill any stale watchdog from a previous run
+  if [[ -f "$WATCHDOG_PID_FILE" ]]; then
+    OLD_PID="$(cat "$WATCHDOG_PID_FILE" 2>/dev/null || true)"
+    if [[ -n "$OLD_PID" ]] && kill -0 "$OLD_PID" 2>/dev/null; then
+      kill "$OLD_PID" 2>/dev/null || true
+      sleep 1
+    fi
+    rm -f "$WATCHDOG_PID_FILE"
+  fi
+
+  bash "$WATCHDOG_SCRIPT" >> "$REPO_ROOT/logs/hub-watchdog.log" 2>&1 &
+  WATCHDOG_PID=$!
+  sleep 1
+  if kill -0 "$WATCHDOG_PID" 2>/dev/null; then
+    _ok   "Hub Watchdog running (PID $WATCHDOG_PID) — monitors every ${WATCHDOG_INTERVAL:-30}s"
+    _info "  SIGUSR1 → status dump: kill -USR1 $WATCHDOG_PID"
+    _info "  To stop: kill $WATCHDOG_PID"
+  else
+    _warn "Watchdog did not start — services will not auto-restart on crash"
+  fi
+else
+  _warn "hub-watchdog.sh not found — skipping watchdog (services will not auto-restart)"
+fi
+
 # ── Browser launch ────────────────────────────────────────────────────────────
 if [[ "$NO_OPEN" == 0 ]]; then
   COMMAND_CENTER_URL="http://127.0.0.1:$GQS_PORT/guardian-qs/site-command-center"
