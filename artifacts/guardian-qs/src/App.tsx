@@ -25,6 +25,7 @@ import HubProvisionPanel from "@/pages/HubProvisionPanel";
 import FleetOpsPanel from "@/pages/FleetOpsPanel";
 import MacHubReadinessPanel from "@/pages/MacHubReadinessPanel";
 import MacHubMissionOpsPanel from "@/pages/MacHubMissionOpsPanel";
+import HubTokenAuthorityPanel from "@/pages/HubTokenAuthorityPanel";
 import ComplianceEvidenceAuditPanel from "@/pages/ComplianceEvidenceAuditPanel";
 import AssessorReportGenPanel from "@/pages/AssessorReportGenPanel";
 import TamperProofAttestationPanel from "@/pages/TamperProofAttestationPanel";
@@ -695,6 +696,7 @@ function GatedRouter() {
             <Route path="/fleet-ops-panel" component={FleetOpsPanel} />
             <Route path="/mac-hub-readiness" component={MacHubReadinessPanel} />
             <Route path="/mac-hub-moc" component={MacHubMissionOpsPanel} />
+            <Route path="/hub-token-authority" component={HubTokenAuthorityPanel} />
             <Route path="/compliance-evidence-audit" component={ComplianceEvidenceAuditPanel} />
             <Route path="/assessor-report-gen" component={AssessorReportGenPanel} />
             <Route path="/tamper-proof-attestation" component={TamperProofAttestationPanel} />
