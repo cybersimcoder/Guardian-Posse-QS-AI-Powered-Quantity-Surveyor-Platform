@@ -728,6 +728,19 @@ router.use("/c2edge", c2EdgeRouter);
 import { hubProvisionRouter } from "./hub-provision.js";
 router.use("/hub-provision", hubProvisionRouter);
 
+// ── FAM-MOR: Mac Hub Operational Readiness Suite (GP-#2050–#2059) ────────────
+// 10-invention pipeline that moves a MacBook Pro / Mac Mini Hub from cold boot
+// to sovereign operational readiness.  Stages: Secure Boot attestation (MORA),
+// network sovereignty lock (MORB), Pi fleet mDNS beacon (MORC), ML-KEM-768
+// key ceremony (MORD), operational health dashboard (MORE), macOS firmware &
+// patch gate (MORF), governance baseline lock (MORG), offline readiness proof
+// (MORH), MFA mission authorisation terminal (MORI), and PQ quantum seal
+// "cleared-for-ops" anchor (MORQ).  Patent: GP-NP-116 (preparing).
+// Regulatory: NIST SI-2/7/CM-6/7/IA-2/5/SC-5/7/8/12/13/AU-2/10/CP-9/10/SA-10;
+//             CMMC L2; CISA CNSA 2.0; SP 800-208; Apple Platform Security; EO 14028.
+import { macHubReadinessRouter } from "./mac-hub-readiness.js";
+router.use("/mac-hub-readiness", macHubReadinessRouter);
+
 // ── FAM-FSO: Fleet Sovereign Operations Suite (GP-#2040–#2049) ───────────────
 // 10-invention sovereign fleet command pipeline: health attestation (Merkle
 // aggregate), delta-deploy, C2 mission broadcast, compliance quorum (N/M),
