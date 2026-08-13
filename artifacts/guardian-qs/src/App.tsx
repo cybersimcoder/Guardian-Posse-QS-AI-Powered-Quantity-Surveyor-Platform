@@ -32,6 +32,7 @@ import HubNetworkControlPanel from "@/pages/HubNetworkControlPanel";
 import PqKeyRotationPanel from "@/pages/PqKeyRotationPanel";
 import SovereignHubPage from "@/pages/SovereignHubPage";
 import SovereignThreatPanel from "@/pages/SovereignThreatPanel";
+import SovereignVulnerabilityPanel from "@/pages/SovereignVulnerabilityPanel";
 import ComplianceEvidenceAuditPanel from "@/pages/ComplianceEvidenceAuditPanel";
 import AssessorReportGenPanel from "@/pages/AssessorReportGenPanel";
 import TamperProofAttestationPanel from "@/pages/TamperProofAttestationPanel";
@@ -709,6 +710,7 @@ function GatedRouter() {
             <Route path="/pq-key-rotation" component={PqKeyRotationPanel} />
             <Route path="/sovereign-hub" component={SovereignHubPage} />
             <Route path="/sovereign-threat" component={SovereignThreatPanel} />
+            <Route path="/sovereign-vulnerability" component={SovereignVulnerabilityPanel} />
             <Route path="/compliance-evidence-audit" component={ComplianceEvidenceAuditPanel} />
             <Route path="/assessor-report-gen" component={AssessorReportGenPanel} />
             <Route path="/tamper-proof-attestation" component={TamperProofAttestationPanel} />

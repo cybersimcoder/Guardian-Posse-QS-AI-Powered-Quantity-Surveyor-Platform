@@ -176,6 +176,7 @@ const DEPLOY_MENU: DropdownMenuDef = {
       items: [
         { name: "Sovereign Hub",          path: "/sovereign-hub",             icon: Layers },
         { name: "Threat Analytics",       path: "/sovereign-threat",          icon: AlertTriangle },
+        { name: "Vulnerability Chain",    path: "/sovereign-vulnerability",   icon: ShieldAlert },
         { name: "Hub Provision Panel",    path: "/hub-provision-panel",       icon: Cpu },
         { name: "Mac Hub Readiness",      path: "/mac-hub-readiness",         icon: Cpu },
         { name: "Mission Ops Center",     path: "/mac-hub-moc",               icon: Signal },
