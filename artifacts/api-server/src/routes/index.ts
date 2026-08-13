@@ -963,6 +963,12 @@ router.use(auditExportRouter);
 import mcpIntelRouter from "./mcp-intelligence.js";
 router.use(mcpIntelRouter);
 
+// ── FAM-HTB Hak5 RTOS Telemetry Bridge — MUST be before protectedRouter.
+// SSE /stream and /health are intentionally public for dashboard polling;
+// mutating endpoints enforce Bearer PENTEST_API_KEY internally.
+import { hak5RtosRouter } from "./hak5-rtos.js";
+router.use(hak5RtosRouter);
+
 // ── Protected routes must be mounted BEFORE ClaraNotes — ClaraNotes has a
 // broad router.use() auth guard that intercepts all requests if mounted first,
 // producing "Unauthorized — sign in to access ClaraNotes" on unrelated routes.
