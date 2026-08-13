@@ -22,6 +22,7 @@ import RegUpdateFeed from "@/pages/RegUpdateFeed";
 import C2EdgeHub from "@/pages/C2EdgeHub";
 import PiCrossoverProvision from "@/pages/PiCrossoverProvision";
 import HubProvisionPanel from "@/pages/HubProvisionPanel";
+import FleetOpsPanel from "@/pages/FleetOpsPanel";
 import LootCaptures from "@/pages/LootCaptures";
 import FamilyDemo from "@/pages/FamilyDemo";
 
@@ -684,6 +685,7 @@ function GatedRouter() {
             <Route path="/c2edge-hub" component={C2EdgeHub} />
             <Route path="/pi-crossover-provision" component={PiCrossoverProvision} />
             <Route path="/hub-provision-panel" component={HubProvisionPanel} />
+            <Route path="/fleet-ops-panel" component={FleetOpsPanel} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>

@@ -728,6 +728,18 @@ router.use("/c2edge", c2EdgeRouter);
 import { hubProvisionRouter } from "./hub-provision.js";
 router.use("/hub-provision", hubProvisionRouter);
 
+// ── FAM-FSO: Fleet Sovereign Operations Suite (GP-#2040–#2049) ───────────────
+// 10-invention sovereign fleet command pipeline: health attestation (Merkle
+// aggregate), delta-deploy, C2 mission broadcast, compliance quorum (N/M),
+// coordinated rollback, ML-KEM-768 fleet PQ key rotation, SBOM-sealed firmware
+// attestation, governance gate, egress control, and quantum seal (ML-KEM-768 /
+// SHA-384 fleet state snapshot).  Every op emits a CRTA receipt.
+// Patent: GP-NP-115 (preparing).
+// Regulatory: NIST CM-2/6/7/IA-3/SC-5/7/8/10/12/13/SI-3/7/AU-10/CP-9/10/SA-10;
+//             CMMC L2 CM/IA/SC/MA/SI; IEC 62443-2-1; CISA CNSA 2.0; EO 14028.
+import { fleetOpsRouter } from "./fleet-ops.js";
+router.use("/fleet-ops", fleetOpsRouter);
+
 // ── FAM-LAG: Log Aggregation, Search & Sift Suite (GP-#1854–#1883) ───────────
 // 30 sovereign log intelligence mechanisms: stream routing, timeframe/effect
 // search, FTS, AI Q&A, causal analysis, impact mapping, ML anomaly detection,
