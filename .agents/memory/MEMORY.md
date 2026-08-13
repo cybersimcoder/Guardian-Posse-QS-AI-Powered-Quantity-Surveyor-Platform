@@ -1,4 +1,5 @@
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
+- [FAM-MOC Mac Hub Mission Operations Center](fam-moc-mission-ops-center.md) — GP-#2060–#2069; MOCA/MOCB/MOCC/MOCD/MOCE/MOCF/MOCG/MOCH/MOCI/MOCQ; mission start→IR→AAR→PQ seal; GP-NP-117; TOTAL=1069; next GP-#2070.
 - [FAM-MOR Mac Hub Operational Readiness](fam-mor-mac-hub-readiness.md) — GP-#2050–#2059; MORA/MORB/MORC/MORD/MORE/MORF/MORG/MORH/MORI/MORQ; Mac boot→cleared-for-ops; GP-NP-116; TOTAL=1059; next GP-#2060.
 - [FAM-FSO Fleet Sovereign Operations](fam-fso-fleet-sovereign-ops.md) — GP-#2040–#2049; FSOA/FSOD/FSOM/FSOC/FSOR/FSOK/FSOF/FSOG/FSOE/FSOQ; Merkle+CRTA+ML-KEM-768 fleet command; GP-NP-115; TOTAL=1049; next GP-#2050.
 - [FAM-HPA Hub Provisioning Automation Suite](fam-hpa-hub-provisioning-automation.md) — GP-#2030–#2039; HPAS/HPAD/HPAB/HPAC/HPAV/HPAQ/HPAM/HPAP/HPAR/HPAX; SSE bundle stream; PQ ML-KEM-768 bootstrap; GP-NP-114; TOTAL=1039; next GP-#2040.

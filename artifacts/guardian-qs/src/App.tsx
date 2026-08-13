@@ -24,6 +24,7 @@ import PiCrossoverProvision from "@/pages/PiCrossoverProvision";
 import HubProvisionPanel from "@/pages/HubProvisionPanel";
 import FleetOpsPanel from "@/pages/FleetOpsPanel";
 import MacHubReadinessPanel from "@/pages/MacHubReadinessPanel";
+import MacHubMissionOpsPanel from "@/pages/MacHubMissionOpsPanel";
 import LootCaptures from "@/pages/LootCaptures";
 import FamilyDemo from "@/pages/FamilyDemo";
 
@@ -688,6 +689,7 @@ function GatedRouter() {
             <Route path="/hub-provision-panel" component={HubProvisionPanel} />
             <Route path="/fleet-ops-panel" component={FleetOpsPanel} />
             <Route path="/mac-hub-readiness" component={MacHubReadinessPanel} />
+            <Route path="/mac-hub-moc" component={MacHubMissionOpsPanel} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>

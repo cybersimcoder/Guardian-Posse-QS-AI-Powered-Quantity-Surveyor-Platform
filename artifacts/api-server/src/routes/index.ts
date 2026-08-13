@@ -728,6 +728,21 @@ router.use("/c2edge", c2EdgeRouter);
 import { hubProvisionRouter } from "./hub-provision.js";
 router.use("/hub-provision", hubProvisionRouter);
 
+// ── FAM-MOC: Mac Hub Mission Operations Center (GP-#2060–#2069) ──────────────
+// 10-invention command layer for a cleared Mac Hub: active mission controller
+// (MOCA, per-step CRTA chain), sovereign SITREP (MOCB, threat level GREEN/AMBER/RED),
+// compliance evidence harvester (MOCC), incident response terminal (MOCD,
+// SP 800-61 Rev 2 three-phase), fleet posture reassessment (MOCE), mission
+// after-action report (MOCF), operator handoff ceremony (MOCG, MFA re-auth),
+// hub downgrade protection (MOCH, OS regression → MISSION_HOLD), mission abort
+// & graceful shutdown (MOCI, per-node stand-down receipts), and post-mission
+// ML-KEM-768 / SHA-384 quantum seal (MOCQ).  Patent: GP-NP-117 (preparing).
+// Regulatory: NIST IR-4/5/6/8, CP-2/4/10, AU-6/10/11, SI-2/4/7, CM-6/7,
+//             IA-2/5, SC-5/8/12/13, SA-10; CMMC L2 IR/CP/AU/SI/CM/IA/SC;
+//             NIST SP 800-61 Rev 2; CISA CNSA 2.0; SP 800-208; EO 14028.
+import { macHubMocRouter } from "./mac-hub-mission-ops.js";
+router.use("/moc", macHubMocRouter);
+
 // ── FAM-MOR: Mac Hub Operational Readiness Suite (GP-#2050–#2059) ────────────
 // 10-invention pipeline that moves a MacBook Pro / Mac Mini Hub from cold boot
 // to sovereign operational readiness.  Stages: Secure Boot attestation (MORA),
