@@ -191,6 +191,7 @@ const DEPLOY_MENU: DropdownMenuDef = {
         { name: "Gov^rnd Council",      path: "/govrnd-council",            icon: Users },
         { name: "Hive Mind",            path: "/govrnd-hive-mind",          icon: Brain },
         { name: "Cross-Chain",          path: "/govrnd-cross-chain",        icon: GitMerge },
+        { name: "Zapier Evidence",      path: "/zapier-evidence",           icon: Zap },
       ],
     },
     {

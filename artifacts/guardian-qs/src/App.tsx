@@ -35,6 +35,7 @@ import SovereignThreatPanel from "@/pages/SovereignThreatPanel";
 import SovereignVulnerabilityPanel from "@/pages/SovereignVulnerabilityPanel";
 import SovereignConfigPanel from "@/pages/SovereignConfigPanel";
 import GovrndCouncilHub from "@/pages/GovrndCouncilHub";
+import ZapierEvidenceInbox from "@/pages/ZapierEvidenceInbox";
 import GpgvHiveMind from "@/pages/GpgvHiveMind";
 import GpccCrossChain from "@/pages/GpccCrossChain";
 import ComplianceEvidenceAuditPanel from "@/pages/ComplianceEvidenceAuditPanel";
@@ -717,6 +718,7 @@ function GatedRouter() {
             <Route path="/sovereign-vulnerability" component={SovereignVulnerabilityPanel} />
             <Route path="/sovereign-config" component={SovereignConfigPanel} />
             <Route path="/govrnd-council" component={GovrndCouncilHub} />
+            <Route path="/zapier-evidence" component={ZapierEvidenceInbox} />
             <Route path="/govrnd-hive-mind" component={GpgvHiveMind} />
             <Route path="/govrnd-cross-chain" component={GpccCrossChain} />
             <Route path="/compliance-evidence-audit" component={ComplianceEvidenceAuditPanel} />
