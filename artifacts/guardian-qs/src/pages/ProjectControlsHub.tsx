@@ -352,8 +352,8 @@ export default function ProjectControlsHub() {
               badge="Versioned"
               cots={["P6 Baselines", "Cobra Budgets", "EcoSys CBB"]}
               links={[
-                { label: "Baselines",        path: "/baselines" },
-                { label: "Baseline Compare", path: "/baseline-compare" },
+                { label: "FPE Baselines",        path: FPE + "projects", external: true },
+                { label: "FPE Baseline Compare", path: FPE + "projects", external: true },
               ]}
             />
 
