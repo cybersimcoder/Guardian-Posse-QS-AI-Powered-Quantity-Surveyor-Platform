@@ -286,10 +286,10 @@ export default function SpiderclawOfflineOps() {
                   SpiderClaw™ · Offline Business Ops · N8N-Style Automation
                 </span>
               </div>
-              <h1 className="text-2xl font-display font-bold tracking-tight">
+              <h1 className="text-3xl font-display font-bold tracking-tight text-white">
                 Agentic Automation Hub
               </h1>
-              <p className="text-sm text-white/50 mt-1 max-w-2xl">
+              <p className="text-sm text-slate-300 mt-1.5 max-w-2xl leading-relaxed">
                 Plug a Pi into any network. Local AI handles tasks offline.
                 When online, Zapier and the GP MCP server extend every workflow.
                 Network security is passive — nothing changes without your approval.
@@ -333,7 +333,7 @@ export default function SpiderclawOfflineOps() {
                 <div className={`text-xl font-mono font-bold flex items-center gap-1.5 ${s.color}`}>
                   {s.icon}{s.value}
                 </div>
-                <div className="text-[11px] font-mono uppercase tracking-widest text-white/40">{s.label}</div>
+                <div className="text-[11px] font-mono uppercase tracking-widest text-slate-300">{s.label}</div>
               </div>
             ))}
           </div>
@@ -347,7 +347,7 @@ export default function SpiderclawOfflineOps() {
                 className={`px-4 py-2 text-xs font-mono uppercase tracking-widest border-b-2 transition -mb-px capitalize ${
                   tab === t
                     ? "border-cyan-400 text-cyan-400"
-                    : "border-transparent text-white/40 hover:text-white/70"
+                    : "border-transparent text-slate-400 hover:text-white"
                 }`}
               >
                 {t === "approvals" && totalPending > 0
@@ -374,7 +374,7 @@ export default function SpiderclawOfflineOps() {
                   <Bot className="h-4 w-4 text-emerald-400" />
                   <span className="text-sm font-mono font-bold text-emerald-300">Local AI (Always)</span>
                 </div>
-                <p className="text-xs text-white/50">Ollama on the Pi handles tasks offline. No cloud dependency. Available on any network.</p>
+                <p className="text-xs text-slate-300">Ollama on the Pi handles tasks offline. No cloud dependency. Available on any network.</p>
               </div>
               <div className={`rounded-lg border p-4 transition ${online ? "border-yellow-700/40 bg-yellow-950/20" : "border-white/10 bg-white/5 opacity-40"}`}>
                 <div className="flex items-center gap-2 mb-2">
@@ -383,7 +383,7 @@ export default function SpiderclawOfflineOps() {
                     Zapier {online ? "Active" : "Offline"}
                   </span>
                 </div>
-                <p className="text-xs text-white/50">
+                <p className="text-xs text-slate-300">
                   {online
                     ? "Webhooks fire when triggered. Queued offline tasks will flush now."
                     : "Zapier triggers are queued locally and will fire when connectivity restores."}
@@ -396,7 +396,7 @@ export default function SpiderclawOfflineOps() {
                     GP MCP {online && status?.mcpAvailable ? "Connected" : "Offline"}
                   </span>
                 </div>
-                <p className="text-xs text-white/50">
+                <p className="text-xs text-slate-300">
                   {online && status?.mcpAvailable
                     ? "MCP tools at gpcybersecurity.com available. Local AI fallback always running."
                     : "MCP calls queue locally. Local AI equivalent runs instead."}
@@ -410,7 +410,7 @@ export default function SpiderclawOfflineOps() {
                 <div className="flex items-center gap-2">
                   <Zap className="h-4 w-4 text-yellow-400" />
                   <span className="text-sm font-mono font-bold">Zapier Webhook Registry</span>
-                  <span className="text-[11px] font-mono text-white/40">MARKETING_API_KEY · Bearer token</span>
+                  <span className="text-[11px] font-mono text-slate-400">MARKETING_API_KEY · Bearer token</span>
                 </div>
                 <button
                   onClick={() => setShowHook(true)}
@@ -420,7 +420,7 @@ export default function SpiderclawOfflineOps() {
                 </button>
               </div>
               {hooks.length === 0 ? (
-                <p className="text-xs font-mono text-white/30">
+                <p className="text-xs font-mono text-slate-400">
                   No Zapier webhooks registered yet. Register a hook to fire when tasks complete, security events occur, or workflows finish.
                 </p>
               ) : (
@@ -428,10 +428,10 @@ export default function SpiderclawOfflineOps() {
                   {hooks.map(h => (
                     <div key={h.id} className="flex items-center gap-3 px-3 py-2 rounded bg-black/30 border border-white/5">
                       <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${h.active ? "bg-yellow-400" : "bg-white/20"}`} />
-                      <span className="text-xs font-mono flex-1">{h.name}</span>
-                      <span className="text-[11px] font-mono text-white/30 bg-white/5 px-2 py-0.5 rounded">{h.event_type}</span>
-                      <span className="text-[11px] font-mono text-white/30">{h.fire_count} fired</span>
-                      {h.last_fired && <span className="text-[11px] font-mono text-white/20">{fmtTs(h.last_fired)}</span>}
+                      <span className="text-xs font-mono flex-1 text-slate-200">{h.name}</span>
+                      <span className="text-[11px] font-mono text-slate-300 bg-white/8 px-2 py-0.5 rounded border border-white/10">{h.event_type}</span>
+                      <span className="text-[11px] font-mono text-slate-400">{h.fire_count} fired</span>
+                      {h.last_fired && <span className="text-[11px] font-mono text-slate-500">{fmtTs(h.last_fired)}</span>}
                     </div>
                   ))}
                 </div>
@@ -445,7 +445,7 @@ export default function SpiderclawOfflineOps() {
                 <span className="text-sm font-mono font-bold">Recent Tasks</span>
               </div>
               {tasks.length === 0 ? (
-                <p className="text-xs font-mono text-white/30">No tasks yet. Create one or run a workflow.</p>
+                <p className="text-xs font-mono text-slate-400">No tasks yet. Create one or run a workflow.</p>
               ) : (
                 <div className="space-y-1.5">
                   {tasks.slice(0, 8).map(t => (
@@ -453,9 +453,9 @@ export default function SpiderclawOfflineOps() {
                       <span className={`px-1.5 py-0.5 rounded border text-[10px] font-mono uppercase tracking-widest shrink-0 ${TASK_STATUS_COLORS[t.status] ?? "text-white/40"}`}>
                         {t.status.replace("_", " ")}
                       </span>
-                      <span className="text-xs font-mono flex-1 truncate">{t.title}</span>
-                      <span className="text-[11px] font-mono text-white/30 bg-white/5 px-1.5 py-0.5 rounded shrink-0">{t.task_type}</span>
-                      <span className="text-[11px] font-mono text-white/20 shrink-0">{fmtTs(t.created_at)}</span>
+                      <span className="text-xs font-mono flex-1 truncate text-slate-200">{t.title}</span>
+                      <span className="text-[11px] font-mono text-slate-300 bg-white/8 px-1.5 py-0.5 rounded border border-white/10 shrink-0">{t.task_type}</span>
+                      <span className="text-[11px] font-mono text-slate-500 shrink-0">{fmtTs(t.created_at)}</span>
                     </div>
                   ))}
                 </div>
@@ -473,7 +473,7 @@ export default function SpiderclawOfflineOps() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
                       <span className="font-mono font-semibold text-sm">{wf.name}</span>
-                      <span className="text-[11px] font-mono text-white/30 bg-white/5 px-1.5 py-0.5 rounded">
+                      <span className="text-[11px] font-mono text-slate-300 bg-white/8 px-1.5 py-0.5 rounded border border-white/10">
                         {TRIGGER_LABELS[wf.trigger_type] ?? wf.trigger_type}
                       </span>
                       <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded border ${wf.run_offline ? "border-cyan-700/30 text-cyan-400" : "border-white/10 text-white/20"}`}>
@@ -486,13 +486,13 @@ export default function SpiderclawOfflineOps() {
                       )}
                     </div>
                     {wf.description && (
-                      <p className="text-xs text-white/40 mt-0.5 mb-2">{wf.description}</p>
+                      <p className="text-xs text-slate-300 mt-0.5 mb-2">{wf.description}</p>
                     )}
                     {/* Steps pipeline */}
                     <div className="flex items-center gap-1 flex-wrap mt-1">
                       {(Array.isArray(wf.steps) ? wf.steps : []).map((step, i) => (
                         <div key={step.id ?? i} className="flex items-center gap-1">
-                          {i > 0 && <span className="text-white/20 text-xs">→</span>}
+                          {i > 0 && <span className="text-slate-500 text-xs">→</span>}
                           <span className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono border ${
                             step.requires_approval
                               ? "border-amber-700/40 bg-amber-900/20 text-amber-300"
@@ -510,9 +510,9 @@ export default function SpiderclawOfflineOps() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[11px] font-mono text-white/30">{wf.run_count} run(s)</span>
+                    <span className="text-[11px] font-mono text-slate-400">{wf.run_count} run(s)</span>
                     {wf.last_run_at && (
-                      <span className="text-[11px] font-mono text-white/20">{fmtTs(wf.last_run_at)}</span>
+                      <span className="text-[11px] font-mono text-slate-500">{fmtTs(wf.last_run_at)}</span>
                     )}
                     <button
                       onClick={() => toggleWorkflow(wf.id)}
@@ -543,7 +543,7 @@ export default function SpiderclawOfflineOps() {
           <div className="space-y-3">
             <div className="flex items-start gap-3 px-4 py-3 rounded-lg border border-cyan-700/20 bg-cyan-950/20">
               <Lock className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
-              <div className="text-xs text-white/50">
+              <div className="text-xs text-slate-300">
                 <span className="text-cyan-300 font-mono font-bold">Passive scan only.</span>{" "}
                 The Pi reads the local ARP table and probes ports via TCP connect — no packets sent beyond a SYN.
                 Nothing on your network changes without explicit human approval below.
@@ -554,7 +554,7 @@ export default function SpiderclawOfflineOps() {
             {findings.length === 0 ? (
               <div className="border border-dashed border-white/10 rounded-lg p-12 text-center">
                 <Shield className="h-8 w-8 text-white/20 mx-auto mb-3" />
-                <div className="text-sm font-mono text-white/30 mb-4">No findings yet. Run a network scan to discover devices and check for security issues.</div>
+                <div className="text-sm font-mono text-slate-400 mb-4">No findings yet. Run a network scan to discover devices and check for security issues.</div>
                 <button
                   onClick={runNetworkScan}
                   disabled={scanning}
@@ -574,16 +574,16 @@ export default function SpiderclawOfflineOps() {
                     </span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-mono font-semibold text-white/80">{f.device_ip}</span>
-                        {f.device_mac && <span className="text-[11px] font-mono text-white/30">{f.device_mac}</span>}
-                        <span className="text-[11px] font-mono text-white/20 bg-white/5 px-1.5 py-0.5 rounded">{f.finding_type}</span>
+                        <span className="text-xs font-mono font-semibold text-white">{f.device_ip}</span>
+                        {f.device_mac && <span className="text-[11px] font-mono text-slate-400">{f.device_mac}</span>}
+                        <span className="text-[11px] font-mono text-slate-300 bg-white/8 px-1.5 py-0.5 rounded border border-white/10">{f.finding_type}</span>
                       </div>
-                      <p className="text-xs text-white/60 mt-1">{f.description}</p>
-                      <p className="text-[11px] font-mono text-cyan-300/70 mt-1">
+                      <p className="text-xs text-slate-300 mt-1">{f.description}</p>
+                      <p className="text-[11px] font-mono text-cyan-300 mt-1">
                         → {f.recommendation}
                       </p>
                     </div>
-                    <span className="text-[11px] font-mono text-white/20 shrink-0">{fmtTs(f.found_at)}</span>
+                    <span className="text-[11px] font-mono text-slate-500 shrink-0">{fmtTs(f.found_at)}</span>
                     {f.status === "pending" && (
                       <div className="flex gap-1.5 shrink-0">
                         <button
@@ -619,7 +619,7 @@ export default function SpiderclawOfflineOps() {
           <div className="space-y-4">
             <div className="flex items-start gap-3 px-4 py-3 rounded-lg border border-amber-700/20 bg-amber-950/10">
               <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-              <div className="text-xs text-white/50">
+              <div className="text-xs text-slate-300">
                 <span className="text-amber-300 font-mono font-bold">Human-in-the-loop gate.</span>{" "}
                 Any task that touches the network, executes system changes, or is flagged high-risk waits here.
                 Approve to queue for execution. Reject to cancel. Nothing runs until you approve.
@@ -640,8 +640,8 @@ export default function SpiderclawOfflineOps() {
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-mono font-semibold">{t.title}</div>
-                        {t.description && <div className="text-xs text-white/40 mt-0.5">{t.description}</div>}
-                        <div className="text-[11px] font-mono text-white/30 mt-0.5">
+                        {t.description && <div className="text-xs text-slate-300 mt-0.5">{t.description}</div>}
+                        <div className="text-[11px] font-mono text-slate-400 mt-0.5">
                           Source: {t.source} · Priority: {t.priority} · {fmtTs(t.created_at)}
                         </div>
                       </div>
@@ -674,9 +674,9 @@ export default function SpiderclawOfflineOps() {
                         {f.severity}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs font-mono font-semibold text-white/80">{f.device_ip} · {f.finding_type}</div>
-                        <p className="text-xs text-white/50 mt-0.5">{f.description}</p>
-                        <p className="text-[11px] font-mono text-cyan-300/60 mt-1">→ {f.recommendation}</p>
+                        <div className="text-xs font-mono font-semibold text-white">{f.device_ip} · {f.finding_type}</div>
+                        <p className="text-xs text-slate-300 mt-0.5">{f.description}</p>
+                        <p className="text-[11px] font-mono text-cyan-300 mt-1">→ {f.recommendation}</p>
                       </div>
                       <div className="flex gap-1.5 shrink-0">
                         <button onClick={() => approveFinding(f.id)}
@@ -697,7 +697,7 @@ export default function SpiderclawOfflineOps() {
             {totalPending === 0 && (
               <div className="border border-dashed border-white/10 rounded-lg p-12 text-center">
                 <CheckCircle className="h-8 w-8 text-emerald-400 mx-auto mb-3" />
-                <div className="text-sm font-mono text-white/40">No pending approvals. All clear.</div>
+                <div className="text-sm font-mono text-slate-300">No pending approvals. All clear.</div>
               </div>
             )}
           </div>
@@ -711,13 +711,13 @@ export default function SpiderclawOfflineOps() {
             <div>
               <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-cyan-400 mb-1">Agentic Task</div>
               <h2 className="text-lg font-display font-bold">Create Task</h2>
-              <p className="text-xs text-white/40 mt-1">
+              <p className="text-xs text-slate-300 mt-1">
                 Offline tasks run via local Ollama. Network-touching tasks go to the Approvals queue automatically.
               </p>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="text-[11px] font-mono uppercase tracking-widest text-white/40">Task Title *</label>
+                <label className="text-[11px] font-mono uppercase tracking-widest text-slate-300">Task Title *</label>
                 <input
                   className="w-full mt-1 px-3 py-2 bg-black/50 border border-white/15 rounded text-sm font-mono focus:outline-none focus:border-cyan-500"
                   placeholder="e.g. Summarize compliance posture for Q3"
@@ -727,7 +727,7 @@ export default function SpiderclawOfflineOps() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[11px] font-mono uppercase tracking-widest text-white/40">Type</label>
+                  <label className="text-[11px] font-mono uppercase tracking-widest text-slate-300">Type</label>
                   <select
                     className="w-full mt-1 px-3 py-2 bg-black/50 border border-white/15 rounded text-sm font-mono focus:outline-none focus:border-cyan-500"
                     value={taskType}
@@ -742,7 +742,7 @@ export default function SpiderclawOfflineOps() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[11px] font-mono uppercase tracking-widest text-white/40">Priority</label>
+                  <label className="text-[11px] font-mono uppercase tracking-widest text-slate-300">Priority</label>
                   <select
                     className="w-full mt-1 px-3 py-2 bg-black/50 border border-white/15 rounded text-sm font-mono focus:outline-none focus:border-cyan-500"
                     value={taskPriority}
@@ -777,23 +777,23 @@ export default function SpiderclawOfflineOps() {
             <div>
               <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-yellow-400 mb-1">Zapier Webhook</div>
               <h2 className="text-lg font-display font-bold">Register Webhook</h2>
-              <p className="text-xs text-white/40 mt-1">
+              <p className="text-xs text-slate-300 mt-1">
                 Webhooks fire via MARKETING_API_KEY (Bearer) when the selected event occurs. Queued offline.
               </p>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="text-[11px] font-mono uppercase tracking-widest text-white/40">Name *</label>
+                <label className="text-[11px] font-mono uppercase tracking-widest text-slate-300">Name *</label>
                 <input className="w-full mt-1 px-3 py-2 bg-black/50 border border-white/15 rounded text-sm font-mono focus:outline-none focus:border-yellow-500"
                   placeholder="e.g. Security Alert → Slack" value={hookName} onChange={e => setHookName(e.target.value)} />
               </div>
               <div>
-                <label className="text-[11px] font-mono uppercase tracking-widest text-white/40">Zapier Webhook URL *</label>
+                <label className="text-[11px] font-mono uppercase tracking-widest text-slate-300">Zapier Webhook URL *</label>
                 <input className="w-full mt-1 px-3 py-2 bg-black/50 border border-white/15 rounded text-sm font-mono focus:outline-none focus:border-yellow-500"
                   placeholder="https://hooks.zapier.com/hooks/catch/…" value={hookUrl} onChange={e => setHookUrl(e.target.value)} />
               </div>
               <div>
-                <label className="text-[11px] font-mono uppercase tracking-widest text-white/40">Event Type</label>
+                <label className="text-[11px] font-mono uppercase tracking-widest text-slate-300">Event Type</label>
                 <select className="w-full mt-1 px-3 py-2 bg-black/50 border border-white/15 rounded text-sm font-mono focus:outline-none focus:border-yellow-500"
                   value={hookEvent} onChange={e => setHookEvent(e.target.value)}>
                   {["task_complete","task_approved","task_rejected","security_scan_complete",
