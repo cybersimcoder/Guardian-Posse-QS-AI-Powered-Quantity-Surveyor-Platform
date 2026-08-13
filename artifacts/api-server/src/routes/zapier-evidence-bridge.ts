@@ -427,7 +427,7 @@ router.get("/", (_req: Request, res: Response) => {
     family:      "FAM-ZEB — Zapier Evidence Bridge",
     gp_range:    "GP-#2200–#2209",
     patent:      "GP-NP-131",
-    inventions: ["ZEBA","ZEBC","ZEBR","ZEBS","ZEBP","ZEBG","ZEBH","ZEBQ","ZEBO","ZEBX"],
+    inventions: ["ZEBA","ZEBC","ZEBR","ZEBS","ZEBP","ZEBG","ZEBH","ZEBQ","ZEBO","ZEBX","ZEBDI","ZEBOP"],
     frameworks: ["CMMC L2","NIST SP 800-53","NIST AI RMF","NERC CIP","NRC / 10 CFR"],
     routes: [
       "POST /api/zapier/evidence",
@@ -439,9 +439,15 @@ router.get("/", (_req: Request, res: Response) => {
       "POST /api/zapier/query",
       "GET  /api/zapier/outbound-config",
       "GET  /api/zapier/posture",
+      "POST /api/zapier/doc-ingest",
+      "POST /api/zapier/outbound-push",
       "GET  /api/zapier/",
     ],
   });
 });
+
+// Note: POST /api/zapier/doc-ingest and POST /api/zapier/outbound-push
+// are implemented in routes/mcp-intelligence.ts (mounted before protectedRouter)
+// so they are reachable with an API key without requiring a user JWT.
 
 export default router;

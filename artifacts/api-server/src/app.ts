@@ -4,6 +4,7 @@ import cors from "cors";
 import compression from "compression";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import { calcGuardMiddleware } from "./services/calcPromptGuard.js";
 import { clerkMiddleware } from "@clerk/express";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
 import {
@@ -329,6 +330,26 @@ app.use([
   "/api/sdk/document/process",
   "/api-server/api/sdk/document/process",
 ], aiLimiter);
+
+// ── Calc prompt injection guard on AI-backed calculator routes ────────────────
+// Sanitizes every string field in req.body before it reaches an LLM.
+// Strips injection vocabulary, invisible chars, role-reset phrases, and
+// calculator-specific manipulation patterns. Wraps platform-supplied data
+// in an explicit "DATA CONTEXT" envelope at the prompt-assembly level.
+// Runs AFTER the body parser so req.body is already populated.
+// Fire-and-forget audit log for flagged hits (calc_injection_audit_log table).
+app.use([
+  "/api/nuclear-ai",            "/api-server/api/nuclear-ai",
+  "/api/document-assist",       "/api-server/api/document-assist",
+  "/api/compliance-review",     "/api-server/api/compliance-review",
+  "/api/recommend-calculators", "/api-server/api/recommend-calculators",
+  "/api/autospec-ai",           "/api-server/api/autospec-ai",
+  "/api/vision-question",       "/api-server/api/vision-question",
+  "/api/reg-assist",            "/api-server/api/reg-assist",
+  "/api/contractor-forensics",  "/api-server/api/contractor-forensics",
+  "/api/chat",                  "/api-server/api/chat",
+  "/api/sdk/document/process",  "/api-server/api/sdk/document/process",
+], calcGuardMiddleware);
 
 // External API proxy rate limiter
 app.use([

@@ -956,6 +956,13 @@ router.use("/installer-pi", installerPiRouter);
 // Gated by X-Admin-Key or platform JWT inside the handler.
 router.use(auditExportRouter);
 
+// ── GP Intelligence Layer MCP Server — MUST be before protectedRouter.
+// The MCP server handles its own key-based auth internally; it must NOT
+// be inside protectedRouter or the requireAuth middleware blocks all
+// unauthenticated callers (including gp_kb_summary which is intentionally open).
+import mcpIntelRouter from "./mcp-intelligence.js";
+router.use(mcpIntelRouter);
+
 // ── Protected routes must be mounted BEFORE ClaraNotes — ClaraNotes has a
 // broad router.use() auth guard that intercepts all requests if mounted first,
 // producing "Unauthorized — sign in to access ClaraNotes" on unrelated routes.
