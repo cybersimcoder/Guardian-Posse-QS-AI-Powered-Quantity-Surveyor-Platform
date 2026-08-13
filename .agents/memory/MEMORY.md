@@ -1,4 +1,5 @@
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
+- [FAM-PIA Pi Identity Attestation Suite](fam-pia-pi-identity-attestation.md) — GP-#2120–#2129; PIAA/PIAB/PIAC/PIAD/PIAE/PIAF/PIAG/PIAH/PIAI/PIAQ; 4 tables; /api/pi-ia; GP-NP-123; TOTAL=1129; next GP-#2130.
 - [FAM-HTA Hub Token Authority Suite](fam-hta-hub-token-authority.md) — GP-#2110–#2119; HTKA/HTPR/HTRV/HTRT/HTAU/HTHS/HTFL/HTAL/HTEB/HTCR; hub_pi_registrations+hub_token_audit; /api/hub-ta; GP-NP-122; TOTAL=1119; next GP-#2120.
 - [FAM-GHN GP Home Network Sovereign Pi](fam-ghn-gp-home-network.md) — GP-#2100–#2109; GHNFB/GHNVPN/GHNDASH/GHNDNS/GHNDIAG/GHNLIC/GHNWUP/GHNIMG/GHNVLAN/GHNQR; dashboard-server.js zero-npm; GP-NP-121; TOTAL=1109; next GP-#2110.
 - [FAM-TPA Tamper-Proof Attestation & Regulatory Bridge](fam-tpa-tamper-proof-attestation.md) — GP-#2090–#2099; CRTA forgery cryptographically impossible; HMAC re-derivation + replay guard + reg bridge; GP-NP-120; TOTAL=1099; next GP-#2100.
