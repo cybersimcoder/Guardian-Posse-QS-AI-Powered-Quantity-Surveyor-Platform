@@ -192,6 +192,7 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
         { name: "Mac Hub Readiness",        path: "/mac-hub-readiness",         icon: Cpu },
         { name: "Mission Ops Center",       path: "/mac-hub-moc",               icon: Signal },
         { name: "Hub Token Authority",      path: "/hub-token-authority",       icon: Key },
+        { name: "Pi Identity Attestation",  path: "/pi-identity-attestation",   icon: ShieldCheck },
         { name: "Pi Deploy Center",         path: "/spiderclaw-pi-deploy",      icon: Cpu },
         { name: "C2 Edge Hub",              path: "/c2edge-hub",                icon: Signal },
         { name: "Offline Ops",              path: "/spiderclaw-offline-ops",    icon: EyeOff },
