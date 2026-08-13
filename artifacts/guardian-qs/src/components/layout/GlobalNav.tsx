@@ -186,6 +186,14 @@ const DEPLOY_MENU: DropdownMenuDef = {
       ],
     },
     {
+      label: "Gov^rnd",
+      items: [
+        { name: "Gov^rnd Council",      path: "/govrnd-council",            icon: Users },
+        { name: "Hive Mind",            path: "/govrnd-hive-mind",          icon: Brain },
+        { name: "Cross-Chain",          path: "/govrnd-cross-chain",        icon: GitMerge },
+      ],
+    },
+    {
       label: "Pi Fleet",
       items: [
         { name: "Pi Deploy Center",       path: "/spiderclaw-pi-deploy",      icon: Cpu },

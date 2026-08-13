@@ -34,6 +34,9 @@ import SovereignHubPage from "@/pages/SovereignHubPage";
 import SovereignThreatPanel from "@/pages/SovereignThreatPanel";
 import SovereignVulnerabilityPanel from "@/pages/SovereignVulnerabilityPanel";
 import SovereignConfigPanel from "@/pages/SovereignConfigPanel";
+import GovrndCouncilHub from "@/pages/GovrndCouncilHub";
+import GpgvHiveMind from "@/pages/GpgvHiveMind";
+import GpccCrossChain from "@/pages/GpccCrossChain";
 import ComplianceEvidenceAuditPanel from "@/pages/ComplianceEvidenceAuditPanel";
 import AssessorReportGenPanel from "@/pages/AssessorReportGenPanel";
 import TamperProofAttestationPanel from "@/pages/TamperProofAttestationPanel";
@@ -713,6 +716,9 @@ function GatedRouter() {
             <Route path="/sovereign-threat" component={SovereignThreatPanel} />
             <Route path="/sovereign-vulnerability" component={SovereignVulnerabilityPanel} />
             <Route path="/sovereign-config" component={SovereignConfigPanel} />
+            <Route path="/govrnd-council" component={GovrndCouncilHub} />
+            <Route path="/govrnd-hive-mind" component={GpgvHiveMind} />
+            <Route path="/govrnd-cross-chain" component={GpccCrossChain} />
             <Route path="/compliance-evidence-audit" component={ComplianceEvidenceAuditPanel} />
             <Route path="/assessor-report-gen" component={AssessorReportGenPanel} />
             <Route path="/tamper-proof-attestation" component={TamperProofAttestationPanel} />
