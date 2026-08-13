@@ -1,5 +1,6 @@
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
 - [MCP + ZEB public webhook routing](mcp-zeb-public-routing.md) — protectedRouter mounts at line ~962 with no path prefix; anything after it is behind requireAuth; MCP router and public Zapier webhooks MUST be mounted before that line; service JWT (generateToken) needed for internal calls to protected routes like parse-universal.
+- [FAM-PIE Pi Installer Enclave](fam-pie-pi-installer-enclave.md) — GP-#2220–#2229; GP-NP-133; crossover-cable super-admin; PIEA–PIEQ-CR; /api/pi-enclave; /pi-enclave page; next GP-#2230.
 - [FAM-HTB Hak5 RTOS Telemetry Bridge](fam-htb-hak5-rtos-bridge.md) — GP-#2210–#2219; GP-NP-132; 6-device kit (O.M.G. Cable not Rubber Ducky); HTBA/BB/BI/BQ-CR; RtosTab + /api/hak5-rtos; next GP-#2220.
 - [FAM-ZEB Zapier Evidence Bridge](fam-zeb-zapier-evidence-bridge.md) — GP-#2200–#2209; inbound webhook→5-framework AI mapper→CRTA seal→CEA; /api/zapier; GP-NP-131; TOTAL=1209; next GP-#2210.
 - [FAM-GPCR Gov^rnd Chain Relay](fam-gpcr-govrnd-chain-relay.md) — GP-#2190–#2199; STAG loop closed; SCM council gate; 3 UI pages; /api/gpcr; GP-NP-130; TOTAL=1199.

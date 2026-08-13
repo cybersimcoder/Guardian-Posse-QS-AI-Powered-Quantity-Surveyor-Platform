@@ -395,6 +395,27 @@ router.use(hubIntegrityRouter);
 import piNetworkRouter from "./pi-network.js";
 router.use(piNetworkRouter);
 
+// ── Pi Installer Enclave — FAM-PIE GP-#2220–#2229 GP-NP-133 ──────────────────
+// "The One Pi to Rule Them All" — crossover-cable super-admin installer.
+// MUST stay before protectedRouter — enclave endpoints authenticate via their
+// own short-lived JWT (source:"enclave-crossover"), not the standard Clerk/platform
+// auth.  The Hub's trust anchor is the source IP being on the enclave subnet.
+//
+// GET  /api/pi-enclave/ping                        — detect enclave subnet (PIEA-CR)
+// POST /api/pi-enclave/key-ceremony                — HMAC challenge/response (PIEF-CR)
+// POST /api/pi-enclave/announce                    — issue super-admin JWT (PIEB-CR)
+// POST /api/pi-enclave/heartbeat                   — keepalive (PIED-CR)
+// GET  /api/pi-enclave/install/progress/:sessionId — SSE stream (PIEH-CR)
+// POST /api/pi-enclave/install/push-bundle         — stream offline bundle (PIEC-CR)
+// POST /api/pi-enclave/install/run-step            — execute install step (PIEH-CR)
+// GET  /api/pi-enclave/status                      — session status (PIEE-CR)
+// POST /api/pi-enclave/install/rollback            — restore checkpoint (PIEI-CR)
+// POST /api/pi-enclave/seal                        — Merkle sovereignty capstone (PIEQ-CR)
+// GET  /api/pi-enclave/install-script              — download bash installer
+// GET  /api/pi-enclave/audit                       — read audit chain (PIEE-CR)
+import { piEnclaveRouter } from "./pi-enclave.js";
+router.use(piEnclaveRouter);
+
 // ── Regulation Update Tracker — GP-#1992 ─────────────────────────────────────
 // Public read endpoints (frameworks, events, status) + admin-gated manual run.
 // MUST stay before protectedRouter — public endpoints need no auth.

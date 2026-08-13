@@ -336,6 +336,7 @@ import BrineMineralRecovery from "@/pages/BrineMineralRecovery";
 import SoilGwRemediation from "@/pages/SoilGwRemediation";
 import GeothermalDirectionalDrilling from "@/pages/GeothermalDirectionalDrilling";
 import PentestPi from "@/pages/PentestPi";
+import PiEnclave from "@/pages/PiEnclave";
 import PentestHub from "@/pages/PentestHub";
 import RmfHub from "@/pages/RmfHub";
 import PcapAnalyzer from "@/pages/PcapAnalyzer";
@@ -467,6 +468,7 @@ function Router() {
           <Route path="/soil-gw-remediation" component={SoilGwRemediation} />
           <Route path="/geothermal-directional-drilling" component={GeothermalDirectionalDrilling} />
           <Route path="/pentest-pi" component={PentestPi} />
+          <Route path="/pi-enclave" component={PiEnclave} />
           <Route path="/demo-station" component={DemoStation} />
           <Route path="/pentest-hub" component={PentestHub} />
               <Route path="/rmf-hub" component={RmfHub} />
