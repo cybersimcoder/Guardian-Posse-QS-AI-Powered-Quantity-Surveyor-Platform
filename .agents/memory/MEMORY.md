@@ -1,4 +1,5 @@
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
+- [FAM-GHN GP Home Network Sovereign Pi](fam-ghn-gp-home-network.md) — GP-#2100–#2109; GHNFB/GHNVPN/GHNDASH/GHNDNS/GHNDIAG/GHNLIC/GHNWUP/GHNIMG/GHNVLAN/GHNQR; dashboard-server.js zero-npm; GP-NP-121; TOTAL=1109; next GP-#2110.
 - [FAM-TPA Tamper-Proof Attestation & Regulatory Bridge](fam-tpa-tamper-proof-attestation.md) — GP-#2090–#2099; CRTA forgery cryptographically impossible; HMAC re-derivation + replay guard + reg bridge; GP-NP-120; TOTAL=1099; next GP-#2100.
 - [FAM-ARG Assessor Report Generation](fam-arg-assessor-report-gen.md) — GP-#2080–#2089; ARGA/ARGB/ARGC/ARGD/ARGE/ARGF/ARGG/ARGH/ARGI/ARGQ; SAR→POAM→exec summary→findings→ECI→risk posture→CA→handoff→JSONL→PQ seal; GP-NP-119; TOTAL=1089; next GP-#2090.
 - [FAM-CEA Compliance Evidence & Audit Package](fam-cea-compliance-evidence-audit.md) — GP-#2070–#2079; CEAA/CEAB/CEAC/CEAD/CEAE/CEAF/CEAG/CEAH/CEAI/CEAQ; CRTA→control+remark→coverage→OSCAL→PQ seal; GP-NP-118; TOTAL=1079; next GP-#2080.
