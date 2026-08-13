@@ -20,6 +20,7 @@ import SafetyBeacon from "@/pages/SafetyBeacon";
 import CodeSearcherBridge from "@/pages/CodeSearcherBridge";
 import RegUpdateFeed from "@/pages/RegUpdateFeed";
 import C2EdgeHub from "@/pages/C2EdgeHub";
+import PiCrossoverProvision from "@/pages/PiCrossoverProvision";
 import LootCaptures from "@/pages/LootCaptures";
 import FamilyDemo from "@/pages/FamilyDemo";
 
@@ -680,6 +681,7 @@ function GatedRouter() {
             <Route path="/codesearcher-bridge" component={CodeSearcherBridge} />
             <Route path="/reg-tracker" component={RegUpdateFeed} />
             <Route path="/c2edge-hub" component={C2EdgeHub} />
+            <Route path="/pi-crossover-provision" component={PiCrossoverProvision} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>

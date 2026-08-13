@@ -343,6 +343,15 @@
       "addedAt": "2026-08-08",
       "reviewedAt": "2026-08-08",
       "expires": "2026-11-06"
+    },
+    {
+      "id": "GHSA-jmr9-qjv8-65gv",
+      "package": "extract-zip",
+      "severity": "high",
+      "reason": "Path-traversal advisory in extract-zip (transitive dependency). No GP route accepts user-supplied zip archives; exploitation requires attacker-controlled archive content not possible through current API surface. Tracked for remediation. Not a safety determination.",
+      "addedAt": "2026-08-13",
+      "reviewedAt": "2026-08-13",
+      "expires": "2026-11-13"
     }
   ]
 }

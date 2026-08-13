@@ -452,6 +452,50 @@ router.get("/arc/sacp-cr-export", (req: Request, res: Response) => {
   });
 });
 
+// ── POST /arcs/certify  (ARCPI-CR — GP-#1494, crossover/LAN provisioning) ────
+/**
+ * POST /arcs/certify
+ * Called by the Pi Direct Provision wizard after bundle install.
+ * Body: { nodeId, hubIp, piIp, source }
+ * Returns: { ok, crtaTag, certifiedAt, nodeId }
+ *
+ * Regulatory citations:
+ *   NIST SP 800-53 IA-3   — Device identification & authentication
+ *   NIST SP 800-53 CM-2   — Baseline configuration
+ *   CMMC L2 IA.L2-3.5.3  — Multi-factor / device attestation
+ *   IEC 62443-2-1 §4.3.3.6 — Industrial device identity
+ */
+router.post("/arcs/certify", (req: Request, res: Response) => {
+  const { nodeId, hubIp, piIp, source = "crossover" } = req.body ?? {};
+  if (!nodeId) {
+    res.status(400).json({ error: "nodeId required" });
+    return;
+  }
+
+  const ts = new Date().toISOString();
+  const payload = { nodeId, hubIp, piIp, source, ts };
+  const crtaTag = hmacHex(sha256hex(JSON.stringify(payload)), ARC_HMAC_KEY);
+
+  res.json({
+    ok: true,
+    receiptId: "ARCPI-CR",
+    gp: "GP-#1494",
+    family: "FAM-ARC",
+    nodeId,
+    hubIp: hubIp ?? null,
+    piIp: piIp ?? null,
+    source,
+    crtaTag,
+    certifiedAt: ts,
+    regulatoryBasis: [
+      "NIST SP 800-53 IA-3 — Device identification",
+      "NIST SP 800-53 CM-2 — Baseline configuration",
+      "CMMC L2 IA.L2-3.5.3 — Device attestation",
+      "IEC 62443-2-1 §4.3.3.6 — Industrial device identity",
+    ],
+  });
+});
+
 // ── GET /arc/certify-script  Download certify-pi-node.sh ─────────────────────
 router.get("/arc/certify-script", (_req: Request, res: Response) => {
   // Search for the script relative to the repo root

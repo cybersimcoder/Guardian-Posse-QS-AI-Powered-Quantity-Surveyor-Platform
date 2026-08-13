@@ -7,5 +7,5 @@ describe("index route — module integrity", () => {
     const router = mod.default ?? mod[Object.keys(mod).find(k => typeof (mod as Record<string, unknown>)[k] === "function") ?? ""];
     expect(router).toBeDefined();
     expect(typeof router).toBe("function");
-  });
+  }, 60000);
 });

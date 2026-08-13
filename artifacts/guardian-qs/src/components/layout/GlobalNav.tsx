@@ -30,7 +30,7 @@ import {
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
-import { resolveHubUrl } from "@/lib/hubUrl";
+import { resolveHubUrl, isOfflineHub } from "@/lib/hubUrl";
 
 interface NavItem  { name: string; path: string; icon: React.ElementType; external?: boolean }
 interface NavGroup { label: string; items: NavItem[] }
@@ -179,6 +179,16 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
         { name: "AI Governer™",             path: "/ai-governer",              icon: Shield },
       ],
     },
+    {
+      label: "Hub-Local (always available)",
+      items: [
+        { name: "Downloads",                path: "/downloads",                 icon: Download },
+        { name: "Pi Direct Provision",      path: "/pi-crossover-provision",    icon: Network },
+        { name: "Pi Deploy Center",         path: "/spiderclaw-pi-deploy",      icon: Cpu },
+        { name: "C2 Edge Hub",              path: "/c2edge-hub",                icon: Signal },
+        { name: "Offline Ops",              path: "/spiderclaw-offline-ops",    icon: EyeOff },
+      ],
+    },
   ],
 };
 
@@ -213,6 +223,7 @@ const SPIDERCLAW_MENU: DropdownMenuDef = {
       label: "Pi Deployment",
       items: [
         { name: "Pi Deploy Center",       path: "/spiderclaw-pi-deploy",         icon: Cpu },
+        { name: "Pi Direct Provision",    path: "/pi-crossover-provision",       icon: Network },
         { name: "Offline Ops",            path: "/spiderclaw-offline-ops",       icon: EyeOff },
         { name: "Pi Telemetry Mesh",      path: "/pi-telemetry",                 icon: Signal },
         { name: "Pi ROI Calculator",      path: "/pi-roi-calculator",            icon: Activity },
@@ -574,10 +585,17 @@ export function GlobalNav() {
               href={resolveHubUrl(item.path)}
               onClick={() => { setOpen(null); setAnchor(null); }}
               className={linkClass}
+              title={isOfflineHub() ? `Local: ${resolveHubUrl(item.path)}` : item.name}
             >
               <Icon className={iconClass} />
               <span className="flex-1 truncate">{item.name}</span>
-              <ArrowRight className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
+              {isOfflineHub() ? (
+                <span className="text-[8px] font-mono bg-cyan-500/10 text-cyan-400/80 border border-cyan-500/20 px-1 py-px rounded uppercase tracking-widest shrink-0">
+                  LAN
+                </span>
+              ) : (
+                <ArrowRight className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
+              )}
             </a>
           ) : (
             <Link

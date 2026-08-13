@@ -22,7 +22,15 @@ import { db } from "@workspace/db";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { exec } from "node:child_process";
 import { requireApiKey } from "../middleware/security.js";
+
+// ── SSRF guard: only allow private/LAN IPs for the ping proxy ────────────────
+const PRIVATE_IP_RE = /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|127\.\d{1,3}\.\d{1,3}\.\d{1,3})$/;
+
+function isPrivateIp(ip: string): boolean {
+  return PRIVATE_IP_RE.test(ip.trim());
+}
 
 // ── Runtime table bootstrap ───────────────────────────────────────────────────
 export const c2eTableReady: Promise<void> = (async () => {
@@ -141,6 +149,48 @@ router.post("/arcs-receipt", async (req, res) => {
 
   const countersig = mkHubSig(receipt);
   res.json({ ok: true, accepted: true, countersig });
+});
+
+/**
+ * GET /api/c2edge/ping?target=<LAN_IP>
+ * C2EH-CR / C2EA-CR — Hub-side connectivity probe to a Pi or Edge node.
+ * Only private/LAN IPs are permitted (SSRF guard).
+ *
+ * Regulatory citations:
+ *   NIST SP 800-53 SI-7   — Software / information integrity
+ *   NIST SP 800-53 SC-5   — Denial-of-service protection (SSRF prevention)
+ *   CMMC L2 CM.L2-3.4.6  — Least-functionality: restrict outbound reach
+ *   IEC 62443-2-1 §4.3.3.6 — Industrial device reachability check
+ */
+router.get("/ping", async (req, res) => {
+  const target = String(req.query["target"] ?? "").trim();
+  if (!target) {
+    res.status(400).json({ error: "target query param required" });
+    return;
+  }
+  if (!isPrivateIp(target)) {
+    res.status(403).json({
+      error: "ssrf_blocked",
+      detail: "Only private/LAN IP addresses are permitted (10.x, 192.168.x, 172.16-31.x, 127.x)",
+      nist: "SC-5 — SSRF prevention",
+    });
+    return;
+  }
+
+  const start = Date.now();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      // -c 1 = one packet, -W 2 = 2 s timeout, works on Linux (Pi OS / macOS uses -W for wait)
+      exec(`ping -c 1 -W 2 ${target}`, { timeout: 4000 }, (err) => {
+        if (err) reject(err); else resolve();
+      });
+    });
+    const latencyMs = Date.now() - start;
+    res.json({ ok: true, reachable: true, target, latencyMs });
+  } catch {
+    const latencyMs = Date.now() - start;
+    res.json({ ok: true, reachable: false, target, latencyMs });
+  }
 });
 
 /** GET /api/c2edge/status — list all registered Edge nodes */
