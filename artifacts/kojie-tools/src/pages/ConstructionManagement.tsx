@@ -244,40 +244,60 @@ export default function ConstructionManagement() {
           </div>
         </div>
 
-        <div className="mb-14 rounded-xl border border-primary/30 bg-primary/5 p-8">
-          <div className="flex items-start gap-4 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
-              <Building2 className="w-6 h-6 text-primary" />
+        {/* ── Capstone — GP × BFS Joint Public Announcement ──────────────────── */}
+        <div className="mb-14 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-8">
+          {/* Co-brand header */}
+          <div className="flex items-start gap-4 mb-2">
+            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shrink-0">
+              <Building2 className="w-6 h-6 text-emerald-400" />
             </div>
-            <div>
-              <h2 className="text-xl font-black text-foreground mb-1">Guardian QS — Full Project Management</h2>
-              <p className="text-muted-foreground text-sm">When the free tools aren't enough and you need to manage the whole project</p>
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/12 border border-emerald-500/25 rounded px-2 py-0.5">Guardian Posse</span>
+                <span className="text-emerald-500/40 font-mono text-sm">×</span>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/12 border border-emerald-500/25 rounded px-2 py-0.5">Brown Federal Services</span>
+              </div>
+              <h2 className="text-xl font-black text-foreground mb-1">AI-Governed Project Controls — Built for Every Vertical</h2>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Guardian Posse and Brown Federal Services are jointly bringing cryptographically-audited project intelligence to the teams that need it most — nuclear D&D, federal construction, environmental remediation, defense infrastructure, and data center development. One platform. Every vertical. No proprietary lock-in.
+              </p>
             </div>
           </div>
+
+          {/* Verticals strip */}
+          <div className="flex flex-wrap gap-1.5 mb-6 mt-4">
+            {["Nuclear D&D", "Federal Construction", "Environmental Remediation", "Defense Infrastructure", "Data Centers", "Hazmat & Industrial"].map(v => (
+              <span key={v} className="text-[10px] font-mono font-semibold uppercase tracking-wider text-emerald-400/80 bg-emerald-500/8 border border-emerald-500/20 rounded px-2 py-0.5">
+                {v}
+              </span>
+            ))}
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
             {[
               { icon: <BarChart2 className="w-5 h-5" />, label: "MARSSIM Survey Management", desc: "Survey unit tracking, WRS test, final status reporting" },
               { icon: <Shield className="w-5 h-5" />, label: "ALARA Documentation", desc: "Dose tracking, RWP management, worker protection records" },
               { icon: <DollarSign className="w-5 h-5" />, label: "Progress Claims & BOQ", desc: "Quantity take-off, milestone billing, subcontractor claims" },
               { icon: <TrendingUp className="w-5 h-5" />, label: "Monte Carlo Risk Analysis", desc: "P50/P80/P90 cost and schedule — board-ready charts" },
-              { icon: <Users className="w-5 h-5" />, label: "AI Focus Group Agent", desc: "Four-agent AI consensus engine for regulatory decisions" },
+              { icon: <Users className="w-5 h-5" />, label: "AI Consensus Engine", desc: "Four-agent AI consensus for regulatory and scope decisions" },
               { icon: <Star className="w-5 h-5" />, label: "White-Label Reporting", desc: "NRC-ready documentation with your firm's branding" },
             ].map(f => (
-              <div key={f.label} className="rounded-lg border border-border bg-card p-4">
-                <div className="text-primary mb-2">{f.icon}</div>
+              <div key={f.label} className="rounded-lg border border-emerald-500/15 bg-card p-4">
+                <div className="text-emerald-400 mb-2">{f.icon}</div>
                 <p className="text-sm font-bold text-foreground mb-1">{f.label}</p>
                 <p className="text-xs text-muted-foreground">{f.desc}</p>
               </div>
             ))}
           </div>
+
           <div className="flex flex-wrap gap-3">
             <a href="https://calendly.com/cpwe" target="_blank" rel="noopener noreferrer"
-              className="flex items-center gap-2 bg-primary text-white font-bold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-colors text-sm">
+              className="flex items-center gap-2 bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-xl hover:bg-emerald-500 transition-colors text-sm">
               <Calendar className="w-4 h-4" />
-              Schedule a 15-Minute Call
+              Talk to the Team
             </a>
             <button onClick={() => nav("/")}
-              className="flex items-center gap-2 border border-border text-foreground font-bold px-5 py-2.5 rounded-xl hover:border-primary/50 hover:text-primary transition-colors text-sm">
+              className="flex items-center gap-2 border border-emerald-500/30 text-emerald-300 font-bold px-5 py-2.5 rounded-xl hover:border-emerald-400/60 hover:text-emerald-200 transition-colors text-sm">
               Browse All 267 Calculators
               <ArrowRight className="w-4 h-4" />
             </button>
