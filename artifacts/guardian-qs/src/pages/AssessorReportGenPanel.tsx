@@ -378,25 +378,25 @@ function ResultCard({ step }: { step: ReportStep }) {
     <div className="mt-3 rounded-lg border border-[#1a1a2e] bg-[#07070e] overflow-hidden text-xs font-mono">
       {/* Header strip */}
       <div className="flex items-center gap-4 px-3 py-2 border-b border-[#1a1a2e] flex-wrap">
-        {ctag && <><span className="text-slate-600">CRTA</span><span className="text-emerald-400">{ctag}</span></>}
+        {ctag && <><span className="text-slate-400">CRTA</span><span className="text-emerald-400">{ctag}</span></>}
         {r.determination && <DetermChip det={String(r.determination)} />}
         {r.riskColor && <span><RiskColorDot color={String(r.riskColor)} /><span className={String(r.riskColor) === "GREEN" ? "text-emerald-400" : String(r.riskColor) === "AMBER" ? "text-amber-400" : "text-red-400"}>{String(r.riskColor)}</span></span>}
         {r.overallRisk && !r.riskColor && <span className={String(r.overallRisk) === "LOW" ? "text-emerald-400" : String(r.overallRisk) === "MODERATE" ? "text-amber-400" : "text-red-400"}>Risk: {String(r.overallRisk)}</span>}
         {r.coverageTrend && <span className={String(r.coverageTrend) === "IMPROVING" ? "text-emerald-400" : String(r.coverageTrend) === "STABLE" ? "text-sky-400" : "text-amber-400"}>Trend: {String(r.coverageTrend)}</span>}
         {r.submissionReady && <span className="text-emerald-400 border border-emerald-700 px-1.5 py-0.5 rounded">SUBMISSION READY</span>}
-        {r.pqTag && <><span className="text-slate-600">PQ</span><span className="text-violet-400">{String(r.pqTag).slice(0, 32)}…</span></>}
+        {r.pqTag && <><span className="text-slate-400">PQ</span><span className="text-violet-400">{String(r.pqTag).slice(0, 32)}…</span></>}
       </div>
 
       {/* Metrics row */}
       <div className="px-3 py-2 grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-0.5 border-b border-[#1a1a2e]">
-        {r.coveragePct != null && <><span className="text-slate-600">Coverage</span><span className="text-emerald-300">{String(r.coveragePct)}%</span></>}
-        {r.controlCount != null && <><span className="text-slate-600">Controls</span><span className="text-slate-300">{String(r.controlCount)}</span></>}
-        {r.rowCount != null && <><span className="text-slate-600">Rows</span><span className="text-slate-300">{String(r.rowCount)}</span></>}
-        {r.totalItems != null && <><span className="text-slate-600">POAM items</span><span className="text-amber-400">{String(r.totalItems)}</span></>}
-        {r.entryCount != null && <><span className="text-slate-600">ECI entries</span><span className="text-slate-300">{String(r.entryCount)}</span></>}
-        {r.lineCount != null && <><span className="text-slate-600">JSONL lines</span><span className="text-slate-300">{String(r.lineCount)}</span></>}
-        {r.completeness != null && <><span className="text-slate-600">Completeness</span><span className="text-emerald-300">{String(r.completeness)}/{String(r.totalExpected)} docs</span></>}
-        {r.currentCoveragePct != null && <><span className="text-slate-600">Coverage</span><span className="text-emerald-300">{String(r.currentCoveragePct)}%</span></>}
+        {r.coveragePct != null && <><span className="text-slate-400">Coverage</span><span className="text-emerald-300">{String(r.coveragePct)}%</span></>}
+        {r.controlCount != null && <><span className="text-slate-400">Controls</span><span className="text-slate-300">{String(r.controlCount)}</span></>}
+        {r.rowCount != null && <><span className="text-slate-400">Rows</span><span className="text-slate-300">{String(r.rowCount)}</span></>}
+        {r.totalItems != null && <><span className="text-slate-400">POAM items</span><span className="text-amber-400">{String(r.totalItems)}</span></>}
+        {r.entryCount != null && <><span className="text-slate-400">ECI entries</span><span className="text-slate-300">{String(r.entryCount)}</span></>}
+        {r.lineCount != null && <><span className="text-slate-400">JSONL lines</span><span className="text-slate-300">{String(r.lineCount)}</span></>}
+        {r.completeness != null && <><span className="text-slate-400">Completeness</span><span className="text-emerald-300">{String(r.completeness)}/{String(r.totalExpected)} docs</span></>}
+        {r.currentCoveragePct != null && <><span className="text-slate-400">Coverage</span><span className="text-emerald-300">{String(r.currentCoveragePct)}%</span></>}
       </div>
 
       {/* Deliverable preview */}
@@ -404,21 +404,21 @@ function ResultCard({ step }: { step: ReportStep }) {
         {/* SAR executive summary */}
         {r.report && typeof r.report === "object" && (r.report as Record<string,unknown>).executiveSummary && (
           <div>
-            <div className="text-slate-600 mb-1">EXECUTIVE SUMMARY EXTRACT</div>
+            <div className="text-slate-400 mb-1">EXECUTIVE SUMMARY EXTRACT</div>
             {Object.entries((r.report as Record<string,unknown>).executiveSummary as Record<string,unknown>).slice(0, 5).map(([k, v]) => (
-              <div key={k} className="flex gap-2"><span className="text-slate-600 w-36 shrink-0">{k}</span><span className="text-slate-300 break-all">{String(v)}</span></div>
+              <div key={k} className="flex gap-2"><span className="text-slate-400 w-36 shrink-0">{k}</span><span className="text-slate-300 break-all">{String(v)}</span></div>
             ))}
           </div>
         )}
         {/* POAM items preview */}
         {r.items && Array.isArray(r.items) && (
           <div>
-            <div className="text-slate-600 mb-1">POAM ITEMS</div>
+            <div className="text-slate-400 mb-1">POAM ITEMS</div>
             {(r.items as Array<Record<string,unknown>>).slice(0, 3).map((item) => (
               <div key={String(item.poamItemId)} className="mb-1.5">
                 <span className={String(item.severity) === "HIGH" ? "text-red-400" : "text-amber-400"}>[{String(item.severity)}]</span>
-                <span className="text-slate-500 ml-2">{String(item.poamItemId)}</span>
-                <span className="text-slate-600 ml-2">{String(item.controlId)} — due {String(item.scheduledCompletion)}</span>
+                <span className="text-slate-400 ml-2">{String(item.poamItemId)}</span>
+                <span className="text-slate-400 ml-2">{String(item.controlId)} — due {String(item.scheduledCompletion)}</span>
               </div>
             ))}
           </div>
@@ -426,15 +426,15 @@ function ResultCard({ step }: { step: ReportStep }) {
         {/* Findings table preview */}
         {r.rows && Array.isArray(r.rows) && (
           <div>
-            <div className="text-slate-600 mb-1.5">FINDINGS TABLE (first 5 rows)</div>
+            <div className="text-slate-400 mb-1.5">FINDINGS TABLE (first 5 rows)</div>
             {(r.rows as Array<{controlId:string; title:string; findingCode:string; primaryEvidence:string}>).slice(0, 5).map((row) => (
               <div key={row.controlId} className="flex items-center gap-2 mb-0.5">
-                <span className="text-slate-500 w-12 shrink-0">{row.controlId}</span>
+                <span className="text-slate-400 w-12 shrink-0">{row.controlId}</span>
                 <FindingBadge code={row.findingCode} />
-                <span className="text-slate-600 truncate flex-1">{row.title}</span>
+                <span className="text-slate-400 truncate flex-1">{row.title}</span>
               </div>
             ))}
-            {r.findingSummary && <div className="mt-1 text-slate-600">Summary: S={String((r.findingSummary as Record<string,number>).S)} · S/P={String((r.findingSummary as Record<string,number>)["S/P"])} · NS={String((r.findingSummary as Record<string,number>).NS)}</div>}
+            {r.findingSummary && <div className="mt-1 text-slate-400">Summary: S={String((r.findingSummary as Record<string,number>).S)} · S/P={String((r.findingSummary as Record<string,number>)["S/P"])} · NS={String((r.findingSummary as Record<string,number>).NS)}</div>}
           </div>
         )}
         {/* Risk posture statement */}

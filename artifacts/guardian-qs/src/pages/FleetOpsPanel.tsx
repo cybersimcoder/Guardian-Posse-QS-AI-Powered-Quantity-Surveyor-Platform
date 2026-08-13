@@ -508,7 +508,7 @@ export default function FleetOpsPanel() {
                   <span className="text-xs font-mono text-slate-500">
                     {op.gp}
                   </span>
-                  <span className="text-xs font-mono text-slate-600">·</span>
+                  <span className="text-xs font-mono text-slate-400">·</span>
                   <span className="text-xs font-mono text-emerald-500">
                     {op.receipt}
                   </span>
@@ -531,7 +531,7 @@ export default function FleetOpsPanel() {
               {op.description}
             </p>
 
-            <div className="text-xs font-mono text-slate-600 mb-3">
+            <div className="text-xs font-mono text-slate-400 mb-3">
               {op.regulatory}
             </div>
 
@@ -541,7 +541,7 @@ export default function FleetOpsPanel() {
       </div>
 
       {/* ── Security posture footer ── */}
-      <div className="mt-10 border-t border-slate-800 pt-6 text-xs font-mono text-slate-600">
+      <div className="mt-10 border-t border-slate-800 pt-6 text-xs font-mono text-slate-400">
         <div className="mb-1 text-slate-500">SECURITY POSTURE</div>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
           <div>SSRF guard: all outbound probes</div>

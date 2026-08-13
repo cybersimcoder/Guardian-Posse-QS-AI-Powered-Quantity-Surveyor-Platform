@@ -331,17 +331,17 @@ function ResultPane({ op }: { op: MocOp }) {
   return (
     <div className="mt-2 rounded bg-[#0a0a14] border border-[#1e1e32] px-3 py-2 text-xs font-mono space-y-0.5">
       {r.crtaTag && (
-        <div><span className="text-slate-600">CRTA  </span><span className="text-emerald-300">{String(r.crtaTag)}</span></div>
+        <div><span className="text-slate-400">CRTA  </span><span className="text-emerald-300">{String(r.crtaTag)}</span></div>
       )}
       {r.missionCrtaTag && (
-        <div><span className="text-slate-600">MCRTA </span><span className="text-emerald-300">{String(r.missionCrtaTag)}</span></div>
+        <div><span className="text-slate-400">MCRTA </span><span className="text-emerald-300">{String(r.missionCrtaTag)}</span></div>
       )}
       {r.pqTag && (
-        <div><span className="text-slate-600">PQ    </span><span className="text-violet-300">{String(r.pqTag).slice(0, 40)}…</span></div>
+        <div><span className="text-slate-400">PQ    </span><span className="text-violet-300">{String(r.pqTag).slice(0, 40)}…</span></div>
       )}
       {r.threatLevel && (
         <div>
-          <span className="text-slate-600">SITREP </span>
+          <span className="text-slate-400">SITREP </span>
           <span className={r.threatLevel === "GREEN" ? "text-emerald-400" : r.threatLevel === "AMBER" ? "text-amber-400" : "text-red-400"}>
             ● {String(r.threatLevel)} — {String(r.anomalyCount ?? 0)} anomaly node(s)
           </span>
@@ -358,10 +358,10 @@ function ResultPane({ op }: { op: MocOp }) {
         </div>
       )}
       {r.aarId && (
-        <div><span className="text-slate-600">AAR   </span><span className="text-sky-300">{String(r.aarId)}</span></div>
+        <div><span className="text-slate-400">AAR   </span><span className="text-sky-300">{String(r.aarId)}</span></div>
       )}
       {r.outcome && (
-        <div><span className="text-slate-600">Outcome </span>
+        <div><span className="text-slate-400">Outcome </span>
           <span className={r.outcome === "SUCCESS" ? "text-emerald-400" : r.outcome === "ABORTED" ? "text-amber-400" : "text-red-400"}>
             {String(r.outcome)}
           </span>
@@ -430,7 +430,7 @@ export default function MacHubMissionOpsPanel() {
       <div key={phase}>
         <div className="flex items-center gap-3 mb-3">
           <div className="h-px flex-1 bg-[#1a1a2e]" />
-          <span className="text-xs font-mono text-slate-600 tracking-widest uppercase">{label}</span>
+          <span className="text-xs font-mono text-slate-400 tracking-widest uppercase">{label}</span>
           <div className="h-px flex-1 bg-[#1a1a2e]" />
         </div>
         <div className="space-y-3">
@@ -460,12 +460,12 @@ export default function MacHubMissionOpsPanel() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                      <span className="text-xs font-mono text-slate-600">{op.gp}</span>
+                      <span className="text-xs font-mono text-slate-400">{op.gp}</span>
                       <span className="text-xs font-mono text-emerald-600">{op.receipt}</span>
                       <PhaseChip phase={op.phase} />
                     </div>
                     <div className="font-semibold text-white text-sm">{op.name}</div>
-                    <div className="text-xs text-slate-600 font-mono">{op.subtitle}</div>
+                    <div className="text-xs text-slate-400 font-mono">{op.subtitle}</div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <StatusLabel status={op.status} />
@@ -480,7 +480,7 @@ export default function MacHubMissionOpsPanel() {
                 </div>
 
                 <p className="mt-2 text-xs text-slate-500 leading-relaxed">{op.description}</p>
-                <div className="mt-1 text-xs font-mono text-slate-700">{op.regulatory}</div>
+                <div className="mt-1 text-xs font-mono text-slate-400">{op.regulatory}</div>
                 <ResultPane op={op} />
               </div>
             </div>
@@ -501,7 +501,7 @@ export default function MacHubMissionOpsPanel() {
         <span className="ml-3 flex-1 text-center text-slate-400">
           Guardian Posse Hub — MacBook Pro M3 Max — Mission Operations Center
         </span>
-        <span className="text-slate-700">FAM-MOC · GP-NP-117</span>
+        <span className="text-slate-400">FAM-MOC · GP-NP-117</span>
       </div>
 
       {/* Header */}
@@ -522,7 +522,7 @@ export default function MacHubMissionOpsPanel() {
 
         {/* Mission ID strip */}
         <div className="mt-4 flex items-center gap-3 px-3 py-2 rounded-lg bg-[#0f0f1a] border border-[#1a1a2e] text-xs font-mono">
-          <span className="text-slate-600">ACTIVE MISSION</span>
+          <span className="text-slate-400">ACTIVE MISSION</span>
           <span className="text-emerald-400">{missionId}</span>
           <span className="text-slate-700">·</span>
           <span className="text-slate-600">OPERATOR</span>

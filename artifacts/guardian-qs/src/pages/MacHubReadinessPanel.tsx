@@ -291,25 +291,25 @@ function ResultDetail({ stage }: { stage: Stage }) {
     <div className="mt-2 rounded bg-slate-950 border border-slate-800 px-3 py-2 text-xs font-mono space-y-0.5">
       {r.crtaTag && (
         <div>
-          <span className="text-slate-600">CRTA </span>
+          <span className="text-slate-400">CRTA </span>
           <span className="text-emerald-300">{String(r.crtaTag)}</span>
         </div>
       )}
       {r.pqTag && (
         <div>
-          <span className="text-slate-600">PQ   </span>
+          <span className="text-slate-400">PQ   </span>
           <span className="text-violet-300">{String(r.pqTag).slice(0, 40)}…</span>
         </div>
       )}
       {r.pubFingerprint && (
         <div>
-          <span className="text-slate-600">Key  </span>
+          <span className="text-slate-400">Key  </span>
           <span className="text-sky-300">{String(r.pubFingerprint).slice(0, 40)}…</span>
         </div>
       )}
       {r.enrolledCount != null && (
         <div>
-          <span className="text-slate-600">Fleet </span>
+          <span className="text-slate-400">Fleet </span>
           <span className="text-emerald-300">
             {String(r.enrolledCount)} enrolled · {String(r.rejectedCount ?? 0)} rejected
           </span>
@@ -322,13 +322,13 @@ function ResultDetail({ stage }: { stage: Stage }) {
       )}
       {r.avgLanPingMs != null && (
         <div>
-          <span className="text-slate-600">LAN  </span>
+          <span className="text-slate-400">LAN  </span>
           <span className="text-emerald-300">{String(r.avgLanPingMs)} ms avg</span>
         </div>
       )}
       {r.macosVersion && (
         <div>
-          <span className="text-slate-600">macOS </span>
+          <span className="text-slate-400">macOS </span>
           <span className="text-emerald-300">{String(r.macosVersion)}</span>
         </div>
       )}
@@ -409,7 +409,7 @@ export default function MacHubReadinessPanel() {
         <span className="ml-3 flex-1 text-center text-slate-400">
           Guardian Posse Hub — MacBook Pro M3 Max — Sovereign Command Station
         </span>
-        <span className="text-slate-600">FAM-MOR · GP-NP-116</span>
+        <span className="text-slate-400">FAM-MOR · GP-NP-116</span>
       </div>
 
       {/* ── Header ── */}
@@ -532,8 +532,8 @@ export default function MacHubReadinessPanel() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                      <span className="text-xs font-mono text-slate-600">{String(idx + 1).padStart(2, "0")}</span>
-                      <span className="text-xs font-mono text-slate-600">{stage.gp}</span>
+                      <span className="text-xs font-mono text-slate-400">{String(idx + 1).padStart(2, "0")}</span>
+                      <span className="text-xs font-mono text-slate-400">{stage.gp}</span>
                       <span className="text-xs font-mono text-emerald-600">{stage.receipt}</span>
                     </div>
                     <div className="font-semibold text-white text-sm">{stage.name}</div>
@@ -555,7 +555,7 @@ export default function MacHubReadinessPanel() {
                 <p className="mt-2 text-xs text-slate-500 leading-relaxed">{stage.description}</p>
 
                 {/* Regulatory */}
-                <div className="mt-1.5 text-xs font-mono text-slate-700">{stage.regulatory}</div>
+                <div className="mt-1.5 text-xs font-mono text-slate-400">{stage.regulatory}</div>
 
                 {/* Result */}
                 <ResultDetail stage={stage} />
@@ -566,8 +566,8 @@ export default function MacHubReadinessPanel() {
       </div>
 
       {/* ── Security posture footer ── */}
-      <div className="mt-10 border-t border-[#1e2035] pt-6 text-xs font-mono text-slate-700">
-        <div className="mb-1 text-slate-600">SECURITY POSTURE</div>
+      <div className="mt-10 border-t border-[#1e2035] pt-6 text-xs font-mono text-slate-400">
+        <div className="mb-1 text-slate-500">SECURITY POSTURE</div>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
           <div>SSRF guard: mDNS enrollment (RFC-1918 only)</div>
           <div>HMAC-SHA256 CRTA: every stage receipt</div>

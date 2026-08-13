@@ -265,13 +265,13 @@ function ResultPanel({ step }: { step: AuditStep }) {
       <div className="px-3 py-2 border-b border-[#16162a] flex items-center gap-4 flex-wrap">
         {r.crtaTag && (
           <div className="text-xs font-mono">
-            <span className="text-slate-600">CRTA </span>
+            <span className="text-slate-400">CRTA </span>
             <span className="text-emerald-400">{String(r.crtaTag)}</span>
           </div>
         )}
         {r.pqTag && (
           <div className="text-xs font-mono">
-            <span className="text-slate-600">PQ </span>
+            <span className="text-slate-400">PQ </span>
             <span className="text-violet-400">{String(r.pqTag).slice(0, 36)}…</span>
           </div>
         )}
@@ -284,39 +284,39 @@ function ResultPanel({ step }: { step: AuditStep }) {
 
       {/* Key metrics */}
       <div className="px-3 py-2 grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-1 text-xs font-mono">
-        {r.mappedCount != null && <><span className="text-slate-600">Mapped</span><span className="text-emerald-300">{String(r.mappedCount)} receipts</span></>}
-        {r.totalControlMappings != null && <><span className="text-slate-600">Controls</span><span className="text-emerald-300">{String(r.totalControlMappings)} total</span></>}
-        {r.remarkCount != null && <><span className="text-slate-600">Remarks</span><span className="text-emerald-300">{String(r.remarkCount)} generated</span></>}
-        {r.evidencePresentCount != null && <><span className="text-slate-600">With evidence</span><span className="text-emerald-300">{String(r.evidencePresentCount)}</span></>}
-        {r.chainIntact != null && <><span className="text-slate-600">Chain</span><span className={r.chainIntact ? "text-emerald-300" : "text-red-400"}>{r.chainIntact ? "INTACT" : "BROKEN"}</span></>}
+        {r.mappedCount != null && <><span className="text-slate-400">Mapped</span><span className="text-emerald-300">{String(r.mappedCount)} receipts</span></>}
+        {r.totalControlMappings != null && <><span className="text-slate-400">Controls</span><span className="text-emerald-300">{String(r.totalControlMappings)} total</span></>}
+        {r.remarkCount != null && <><span className="text-slate-400">Remarks</span><span className="text-emerald-300">{String(r.remarkCount)} generated</span></>}
+        {r.evidencePresentCount != null && <><span className="text-slate-400">With evidence</span><span className="text-emerald-300">{String(r.evidencePresentCount)}</span></>}
+        {r.chainIntact != null && <><span className="text-slate-400">Chain</span><span className={r.chainIntact ? "text-emerald-300" : "text-red-400"}>{r.chainIntact ? "INTACT" : "BROKEN"}</span></>}
         {r.missingRequired != null && (Array.isArray(r.missingRequired)) && r.missingRequired.length > 0 && (
-          <><span className="text-slate-600">Missing</span><span className="text-amber-400">{(r.missingRequired as string[]).join(", ")}</span></>
+          <><span className="text-slate-400">Missing</span><span className="text-amber-400">{(r.missingRequired as string[]).join(", ")}</span></>
         )}
-        {r.coveragePct != null && <><span className="text-slate-600">Coverage</span><span className="text-emerald-300">{String(r.coveragePct)}%</span></>}
+        {r.coveragePct != null && <><span className="text-slate-400">Coverage</span><span className="text-emerald-300">{String(r.coveragePct)}%</span></>}
         {r.metCount != null && r.partialCount != null && r.notMetCount != null && (
-          <><span className="text-slate-600">Matrix</span><span className="text-slate-300">{String(r.metCount)} MET · {String(r.partialCount)} PARTIAL · {String(r.notMetCount)} NOT MET</span></>
+          <><span className="text-slate-400">Matrix</span><span className="text-slate-300">{String(r.metCount)} MET · {String(r.partialCount)} PARTIAL · {String(r.notMetCount)} NOT MET</span></>
         )}
-        {r.gapCount != null && <><span className="text-slate-600">Gaps</span><span className={Number(r.gapCount) === 0 ? "text-emerald-300" : "text-amber-400"}>{String(r.gapCount)} {Number(r.highSeverityGaps) > 0 ? `(${String(r.highSeverityGaps)} HIGH)` : ""}</span></>}
-        {r.controlCount != null && r.receipt !== "CEAD-CR" && <><span className="text-slate-600">Controls</span><span className="text-emerald-300">{String(r.controlCount)}</span></>}
-        {r.staleCount != null && <><span className="text-slate-600">Stale</span><span className={Number(r.staleCount) === 0 ? "text-emerald-300" : "text-amber-400"}>{String(r.staleCount)}</span></>}
-        {r.freshControls != null && <><span className="text-slate-600">Fresh</span><span className="text-emerald-300">{String(r.freshControls)} controls</span></>}
-        {r.receiptCount != null && r.receipt === "CEAI-CR" && <><span className="text-slate-600">Receipts</span><span className="text-emerald-300">{String(r.receiptCount)} cross-walked</span></>}
+        {r.gapCount != null && <><span className="text-slate-400">Gaps</span><span className={Number(r.gapCount) === 0 ? "text-emerald-300" : "text-amber-400"}>{String(r.gapCount)} {Number(r.highSeverityGaps) > 0 ? `(${String(r.highSeverityGaps)} HIGH)` : ""}</span></>}
+        {r.controlCount != null && r.receipt !== "CEAD-CR" && <><span className="text-slate-400">Controls</span><span className="text-emerald-300">{String(r.controlCount)}</span></>}
+        {r.staleCount != null && <><span className="text-slate-400">Stale</span><span className={Number(r.staleCount) === 0 ? "text-emerald-300" : "text-amber-400"}>{String(r.staleCount)}</span></>}
+        {r.freshControls != null && <><span className="text-slate-400">Fresh</span><span className="text-emerald-300">{String(r.freshControls)} controls</span></>}
+        {r.receiptCount != null && r.receipt === "CEAI-CR" && <><span className="text-slate-400">Receipts</span><span className="text-emerald-300">{String(r.receiptCount)} cross-walked</span></>}
       </div>
 
       {/* Coverage matrix preview — first 6 rows */}
       {r.matrix && Array.isArray(r.matrix) && (
         <div className="border-t border-[#16162a] px-3 py-2">
-          <div className="text-xs font-mono text-slate-600 mb-1.5">COVERAGE PREVIEW (first 6 controls)</div>
+          <div className="text-xs font-mono text-slate-400 mb-1.5">COVERAGE PREVIEW (first 6 controls)</div>
           <div className="space-y-0.5">
             {(r.matrix as Array<{ controlId: string; title: string; status: string; family: string }>).slice(0, 6).map((row) => (
               <div key={row.controlId} className="flex items-center gap-3 text-xs font-mono">
-                <span className="text-slate-500 w-12 shrink-0">{row.controlId}</span>
+                <span className="text-slate-400 w-12 shrink-0">{row.controlId}</span>
                 <span className="text-slate-400 flex-1 truncate">{row.title}</span>
                 <CoverageBadge status={row.status} />
               </div>
             ))}
             {(r.matrix as unknown[]).length > 6 && (
-              <div className="text-xs font-mono text-slate-700">… {(r.matrix as unknown[]).length - 6} more controls</div>
+              <div className="text-xs font-mono text-slate-400">… {(r.matrix as unknown[]).length - 6} more controls</div>
             )}
           </div>
         </div>
@@ -325,7 +325,7 @@ function ResultPanel({ step }: { step: AuditStep }) {
       {/* Gap analysis preview */}
       {r.gaps && Array.isArray(r.gaps) && (r.gaps as unknown[]).length > 0 && (
         <div className="border-t border-[#16162a] px-3 py-2">
-          <div className="text-xs font-mono text-slate-600 mb-1.5">GAPS (first 4)</div>
+          <div className="text-xs font-mono text-slate-400 mb-1.5">GAPS (first 4)</div>
           <div className="space-y-0.5">
             {(r.gaps as Array<{ controlId: string; title: string; severity: string; missingMechanisms: string[] }>).slice(0, 4).map((gap) => (
               <div key={gap.controlId} className="flex items-start gap-3 text-xs font-mono">
@@ -341,7 +341,7 @@ function ResultPanel({ step }: { step: AuditStep }) {
       {/* Remark preview */}
       {r.remarks && Array.isArray(r.remarks) && (r.remarks as unknown[]).length > 0 && (
         <div className="border-t border-[#16162a] px-3 py-2">
-          <div className="text-xs font-mono text-slate-600 mb-1.5">SAMPLE REMARK — {(r.remarks as Array<{ controlId: string; remark: string }>)[0].controlId}</div>
+          <div className="text-xs font-mono text-slate-400 mb-1.5">SAMPLE REMARK — {(r.remarks as Array<{ controlId: string; remark: string }>)[0].controlId}</div>
           <p className="text-xs text-slate-400 leading-relaxed italic">
             "{(r.remarks as Array<{ controlId: string; remark: string }>)[0].remark.slice(0, 220)}…"
           </p>
@@ -351,10 +351,10 @@ function ResultPanel({ step }: { step: AuditStep }) {
       {/* Cross-walk preview */}
       {r.crosswalk && Array.isArray(r.crosswalk) && (
         <div className="border-t border-[#16162a] px-3 py-2">
-          <div className="text-xs font-mono text-slate-600 mb-1.5">CROSS-WALK SAMPLE — {(r.crosswalk as Array<{ op: string; frameworks: Record<string, string[]> }>)[0]?.op}</div>
+          <div className="text-xs font-mono text-slate-400 mb-1.5">CROSS-WALK SAMPLE — {(r.crosswalk as Array<{ op: string; frameworks: Record<string, string[]> }>)[0]?.op}</div>
           {Object.entries((r.crosswalk as Array<{ op: string; frameworks: Record<string, string[]> }>)[0]?.frameworks ?? {}).map(([fw, cids]) => (
             <div key={fw} className="flex items-center gap-2 text-xs font-mono mb-0.5">
-              <span className="text-slate-600 w-32 shrink-0">{fw}</span>
+              <span className="text-slate-400 w-32 shrink-0">{fw}</span>
               <span className="text-slate-400">{(cids as string[]).join(", ") || "—"}</span>
             </div>
           ))}
@@ -427,7 +427,7 @@ export default function ComplianceEvidenceAuditPanel() {
         <span className="ml-3 flex-1 text-center text-slate-400">
           Guardian Posse Hub — Compliance Evidence &amp; Audit Package — FAM-CEA
         </span>
-        <span className="text-slate-700">GP-NP-118</span>
+        <span className="text-slate-400">GP-NP-118</span>
       </div>
 
       {/* Header */}
@@ -450,7 +450,7 @@ export default function ComplianceEvidenceAuditPanel() {
         {/* Live coverage chip */}
         {liveCoverage != null && (
           <div className="mt-4 inline-flex items-center gap-3 px-4 py-2 rounded-lg bg-[#08081a] border border-emerald-900/40">
-            <span className="text-xs font-mono text-slate-600">COVERAGE</span>
+            <span className="text-xs font-mono text-slate-400">COVERAGE</span>
             <span className={`text-2xl font-bold font-mono ${liveCoverage >= 80 ? "text-emerald-400" : liveCoverage >= 50 ? "text-amber-400" : "text-red-400"}`}>
               {liveCoverage}%
             </span>
@@ -483,7 +483,7 @@ export default function ComplianceEvidenceAuditPanel() {
 
       {/* Evidence source strip */}
       <div className="mb-6 px-4 py-3 rounded-xl bg-[#08081a] border border-[#14142a] text-xs font-mono">
-        <div className="text-slate-600 mb-1.5">EVIDENCE SOURCE — {DEMO_RECEIPTS.length} CRTA RECEIPTS FROM SOVEREIGN CHAIN</div>
+        <div className="text-slate-400 mb-1.5">EVIDENCE SOURCE — {DEMO_RECEIPTS.length} CRTA RECEIPTS FROM SOVEREIGN CHAIN</div>
         <div className="flex flex-wrap gap-1.5">
           {DEMO_RECEIPTS.map((r) => (
             <span key={r.receiptId} className="px-1.5 py-0.5 rounded bg-[#0f0f1e] border border-[#1a1a30] text-emerald-700">{r.op}</span>
@@ -494,7 +494,7 @@ export default function ComplianceEvidenceAuditPanel() {
       {/* Progress */}
       {(running || complete) && (
         <div className="mb-6">
-          <div className="flex justify-between text-xs font-mono text-slate-600 mb-1">
+          <div className="flex justify-between text-xs font-mono text-slate-400 mb-1">
             <span>{doneCount}/{steps.length} steps complete · {pct}%</span>
             <span>{passCount} PASS · {failCount} FAIL</span>
           </div>
@@ -524,7 +524,7 @@ export default function ComplianceEvidenceAuditPanel() {
         <button
           onClick={() => { setSteps(makeSteps()); setComplete(false); }}
           disabled={running}
-          className="px-4 py-2.5 rounded-lg border border-[#14142a] hover:border-slate-700 text-slate-600 hover:text-slate-400 text-sm transition-colors disabled:opacity-40"
+          className="px-4 py-2.5 rounded-lg border border-[#14142a] hover:border-slate-700 text-slate-400 hover:text-slate-200 text-sm transition-colors disabled:opacity-40"
         >
           Reset
         </button>
@@ -554,12 +554,12 @@ export default function ComplianceEvidenceAuditPanel() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                      <span className="text-xs font-mono text-slate-700">{String(idx + 1).padStart(2, "0")}</span>
-                      <span className="text-xs font-mono text-slate-600">{step.gp}</span>
+                      <span className="text-xs font-mono text-slate-400">{String(idx + 1).padStart(2, "0")}</span>
+                      <span className="text-xs font-mono text-slate-400">{step.gp}</span>
                       <span className="text-xs font-mono text-emerald-700">{step.receipt}</span>
                     </div>
                     <h3 className="font-semibold text-white text-sm">{step.name}</h3>
-                    <div className="text-xs text-slate-600 font-mono">{step.subtitle}</div>
+                    <div className="text-xs text-slate-400 font-mono">{step.subtitle}</div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <StatusLabel status={step.status} />
@@ -574,7 +574,7 @@ export default function ComplianceEvidenceAuditPanel() {
                 </div>
 
                 <p className="mt-2 text-xs text-slate-500 leading-relaxed">{step.description}</p>
-                <div className="mt-1 text-xs font-mono text-slate-700">{step.regulatory}</div>
+                <div className="mt-1 text-xs font-mono text-slate-400">{step.regulatory}</div>
                 <ResultPanel step={step} />
               </div>
             </div>
@@ -583,8 +583,8 @@ export default function ComplianceEvidenceAuditPanel() {
       </div>
 
       {/* Audit posture footer */}
-      <div className="mt-10 border-t border-[#14142a] pt-6 text-xs font-mono text-slate-700">
-        <div className="mb-1 text-slate-600">AUDIT POSTURE</div>
+      <div className="mt-10 border-t border-[#14142a] pt-6 text-xs font-mono text-slate-400">
+        <div className="mb-1 text-slate-500">AUDIT POSTURE</div>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
           <div>Remarks: SSP-ready human language per control</div>
           <div>Evidence: CRTA tag cited in every remark</div>
