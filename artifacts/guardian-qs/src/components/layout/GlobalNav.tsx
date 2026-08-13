@@ -195,6 +195,7 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
         { name: "Pi Identity Attestation",  path: "/pi-identity-attestation",   icon: ShieldCheck },
         { name: "Fleet Command Crypto",     path: "/fleet-command-crypto",      icon: Lock },
         { name: "Hub Network Control",      path: "/hub-network-control",       icon: Network },
+        { name: "PQ Key Rotation",          path: "/pq-key-rotation",           icon: RefreshCw },
         { name: "Pi Deploy Center",         path: "/spiderclaw-pi-deploy",      icon: Cpu },
         { name: "C2 Edge Hub",              path: "/c2edge-hub",                icon: Signal },
         { name: "Offline Ops",              path: "/spiderclaw-offline-ops",    icon: EyeOff },
