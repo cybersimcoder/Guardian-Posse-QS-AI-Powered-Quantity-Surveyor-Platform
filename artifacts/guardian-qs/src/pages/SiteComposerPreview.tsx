@@ -509,21 +509,21 @@ export default function SiteComposerPreview() {
             Brand Your{" "}
             <span style={{ color: "#8b5cf6" }}>Governance Suite</span>
           </h1>
-          <p className="text-base text-white/50 max-w-xl">
+          <p className="text-base text-slate-300 max-w-xl">
             Enter your brand name, pick your color, and see an instant preview of your
             white-label compliance dashboard — exactly as your customers would see it.
           </p>
 
           <div className="flex gap-3 mt-4 flex-wrap">
             <Link href="/sovereign-site-composer">
-              <a className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white/70 transition-colors">
+              <a className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
                 <ChevronRight size={12} className="rotate-180" />
                 Site Composer
               </a>
             </Link>
-            <span className="text-white/15">·</span>
+            <span className="text-white/30">·</span>
             <Link href="/bfs-partner-capstone">
-              <a className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white/70 transition-colors">
+              <a className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
                 BFS Partner Brief
                 <ChevronRight size={12} />
               </a>
@@ -545,7 +545,7 @@ export default function SiteComposerPreview() {
               className="rounded-xl border p-5 space-y-3"
               style={{ background: "#0d0f1f", borderColor: "#1e2240" }}
             >
-              <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-white/30">
+              <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-400">
                 Step 1 · Brand Name
               </div>
               <input
@@ -561,7 +561,7 @@ export default function SiteComposerPreview() {
                   "--tw-ring-color": accentColor + "40",
                 }}
               />
-              <p className="text-[10px] text-white/30">
+              <p className="text-[11px] text-slate-400">
                 This name appears in the nav bar, footer, and all partner-facing surfaces.
               </p>
             </div>
@@ -571,7 +571,7 @@ export default function SiteComposerPreview() {
               className="rounded-xl border p-5 space-y-3"
               style={{ background: "#0d0f1f", borderColor: "#1e2240" }}
             >
-              <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-white/30">
+              <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-400">
                 Step 2 · Primary Brand Color
               </div>
               <div className="flex items-center gap-3">
@@ -632,8 +632,8 @@ export default function SiteComposerPreview() {
               className="rounded-xl border p-5 space-y-3"
               style={{ background: "#0d0f1f", borderColor: "#1e2240" }}
             >
-              <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-white/30">
-                Step 3 · Logo <span className="text-white/20">(optional)</span>
+              <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-400">
+                Step 3 · Logo <span className="text-white/40">(optional)</span>
               </div>
 
               {brand.logoDataUrl ? (
@@ -646,7 +646,7 @@ export default function SiteComposerPreview() {
                   />
                   <div className="flex-1 min-w-0">
                     <div className="text-xs text-white/60">Logo uploaded</div>
-                    <div className="text-[10px] text-white/30">Appears in nav bar and receipt headers</div>
+                    <div className="text-[10px] text-slate-400">Appears in nav bar and receipt headers</div>
                   </div>
                   <button
                     onClick={() => {
@@ -667,10 +667,10 @@ export default function SiteComposerPreview() {
                   style={{ borderColor: "#1e2240" }}
                 >
                   <Upload size={18} className="text-white/25" />
-                  <span className="text-xs text-white/35">
+                  <span className="text-xs text-slate-400">
                     {logoStoring ? "Storing logo…" : "Click to upload PNG, SVG, JPG, or WebP"}
                   </span>
-                  <span className="text-[10px] text-white/20">
+                  <span className="text-[10px] text-slate-500">
                     Under 512 KB — embedded in link · Over 512 KB — stored for 7 days
                   </span>
                 </button>
@@ -743,7 +743,7 @@ export default function SiteComposerPreview() {
                   <p className="text-[11px] font-semibold" style={{ color: "#f59e0b" }}>
                     Share link too long
                   </p>
-                  <p className="text-[10px] text-white/45 mt-0.5 leading-snug">
+                  <p className="text-[10px] text-slate-300 mt-0.5 leading-snug">
                     The encoded URL exceeds the {SHARE_URL_LIMIT_BYTES / 1024} KB proxy-safe limit
                     ({shareInfo?.byteLength ?? 0} bytes).
                     Remove the logo or shorten the brand name to restore a reliable link.
@@ -752,7 +752,7 @@ export default function SiteComposerPreview() {
               </div>
             )}
 
-            <p className="text-[10px] text-white/25 text-center px-2">
+            <p className="text-[10px] text-slate-500 text-center px-2">
               {logoToken
                 ? "Logo is stored server-side — the link is good for 7 days. Brand name and color are always embedded in the URL."
                 : "Brand tokens are encoded directly in the URL — forward it to your team for an instant branded preview."}
@@ -774,7 +774,7 @@ export default function SiteComposerPreview() {
                 ].map(({ label, href }) => (
                   <Link key={href} href={href}>
                     <a
-                      className="flex items-center gap-2 text-xs text-white/50 hover:text-white/80 transition-colors group"
+                      className="flex items-center gap-2 text-xs text-slate-400 hover:text-white transition-colors group"
                     >
                       <ArrowRight size={11} style={{ color: accentColor }} className="flex-shrink-0 group-hover:translate-x-0.5 transition-transform" />
                       {label}
@@ -794,7 +794,7 @@ export default function SiteComposerPreview() {
           >
             <div className="sticky top-4">
               <div className="flex items-center justify-between mb-3">
-                <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-white/30">
+                <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-400">
                   Live Preview · Updates as you type
                 </div>
                 {hasContent && (
@@ -833,8 +833,8 @@ export default function SiteComposerPreview() {
                     style={{ background: "#0d0f1f", borderColor: "#1e2240" }}
                   >
                     <Icon size={12} style={{ color: accentColor }} className="mx-auto mb-1" />
-                    <div className="text-[9px] font-bold text-white/60">{label}</div>
-                    <div className="text-[8px] font-mono text-white/25">{sub}</div>
+                    <div className="text-[9px] font-bold text-slate-300">{label}</div>
+                    <div className="text-[8px] font-mono text-slate-500">{sub}</div>
                   </div>
                 ))}
               </div>
