@@ -994,6 +994,7 @@ import hncRouter from "./hub-network-control.js";
 import pqrRouter from "./pq-key-rotation.js";
 import staRouter from "./sovereign-threat-analytics.js";
 import svcRouter from "./sovereign-vulnerability-chain.js";
+import scmRouter from "./sovereign-config-management.js";
 router.use("/spn", spnRouter);
 router.use("/air", airRouter);
 router.use("/cbs", cbsRouter);
@@ -1008,6 +1009,7 @@ router.use("/hnc", hncRouter);
 router.use("/pqr", pqrRouter);
 router.use("/sta", staRouter);
 router.use("/svc", svcRouter);
+router.use("/scm", scmRouter);
 
 // ── Patent Filing Asset Server — Drawing PDFs for applications #56–#58 ───────
 // Auditors access USPTO filing packets directly from the GP Codec Sovereignty
