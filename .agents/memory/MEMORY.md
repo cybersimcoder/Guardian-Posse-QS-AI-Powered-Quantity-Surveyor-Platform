@@ -1,4 +1,5 @@
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
+- [FAM-PQR Post-Quantum Key Rotation Suite](fam-pqr-post-quantum-key-rotation.md) — GP-#2150–#2159; PQRA/PQRB/PQRC/PQRD/PQRE/PQRF/PQRG/PQRH/PQRI/PQRQ; 4 tables; /api/pqr; GP-NP-126; TOTAL=1159; next GP-#2160.
 - [FAM-HNC Hub Network Control Suite](fam-hnc-hub-network-control.md) — GP-#2140–#2149; HNCA/HNCB/HNCC/HNCD/HNCE/HNCF/HNCG/HNCH/HNCI/HNCQ; 6 tables; /api/hnc; GP-NP-125; TOTAL=1149; next GP-#2150.
 - [FAM-FCC Fleet Command Cryptography Suite](fam-fcc-fleet-command-crypto.md) — GP-#2130–#2139; FCCA/FCCB/FCCC/FCCD/FCCE/FCCF/FCCG/FCCH/FCCI/FCCQ; 3 tables; /api/fcc; GP-NP-124; TOTAL=1139; next GP-#2140.
 - [FAM-PIA Pi Identity Attestation Suite](fam-pia-pi-identity-attestation.md) — GP-#2120–#2129; PIAA/PIAB/PIAC/PIAD/PIAE/PIAF/PIAG/PIAH/PIAI/PIAQ; 4 tables; /api/pi-ia; GP-NP-123; TOTAL=1129; next GP-#2130.
