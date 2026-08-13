@@ -49,18 +49,41 @@ interface DropdownMenuDef {
 
 const SCHEDULES_MENU: DropdownMenuDef = {
   key: "schedules",
-  label: "Schedules",
-  icon: CalendarCheck,
+  label: "Project Management",
+  icon: Briefcase,
+  twoCol: true,
   groups: [
     {
-      label: "Intelligence",
+      label: "Command Center",
       items: [
-        { name: "Upload Schedule",         path: "/schedule-snapshot",  icon: CalendarCheck },
-        { name: "Program Dashboard",       path: "/program",            icon: Briefcase },
-        { name: "Site Intelligence Brief", path: "/site-intelligence",  icon: Brain },
-        { name: "Reg Assist",              path: "/reg-assist",         icon: FileText },
-        { name: "ADAMS Search",            path: "/adams-search",       icon: Database },
-        { name: "Knowledge Graph",         path: "/knowledge-graph",    icon: Network },
+        { name: "PM & Controls Hub",       path: "/project-controls-hub", icon: Layers },
+        { name: "BFS Partner Capstone",    path: "/bfs-partner-capstone", icon: Building2 },
+        { name: "Forward Plan Engine",     path: "/forward-plan-engine/", icon: Layers, external: true },
+        { name: "Program Dashboard",       path: "/program",              icon: Briefcase },
+        { name: "Project Calendar",        path: "/calendar",             icon: CalendarDays },
+        { name: "Project Data Hub",        path: "/project-data-hub",     icon: Database },
+      ],
+    },
+    {
+      label: "Schedule Controls",
+      items: [
+        { name: "Upload Schedule",         path: "/schedule-snapshot",    icon: CalendarCheck },
+        { name: "Site Intelligence Brief", path: "/site-intelligence",    icon: Brain },
+        { name: "Knowledge Graph",         path: "/knowledge-graph",      icon: Network },
+        { name: "Baselines",               path: "/baselines",            icon: GitMerge },
+        { name: "Baseline Compare",        path: "/baseline-compare",     icon: ArrowRightLeft },
+        { name: "Reg Assist",              path: "/reg-assist",           icon: FileText },
+      ],
+    },
+    {
+      label: "Cost & Risk",
+      items: [
+        { name: "Spend Forensics",         path: "/contractor-forensics", icon: DollarSign },
+        { name: "AI Risk Register",        path: "/ai-risk-register",     icon: AlertTriangle },
+        { name: "Doc Intelligence",        path: "/doc-intelligence",     icon: Brain },
+        { name: "ADAMS Search",            path: "/adams-search",         icon: Database },
+        { name: "Zapier Evidence Bridge",  path: "/zapier-evidence",      icon: Zap },
+        { name: "Command Log",             path: "/command-log",          icon: NotebookPen },
       ],
     },
   ],
