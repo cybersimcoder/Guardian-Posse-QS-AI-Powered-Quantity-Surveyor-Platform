@@ -231,7 +231,7 @@ export default function VariationsPage() {
             )}
             {!isLoading && variations.length === 0 && (
               <div className="text-center py-16 border border-dashed border-slate-800 rounded-lg">
-                <FileText className="h-10 w-10 text-slate-700 mx-auto mb-3" />
+                <FileText className="h-10 w-10 text-slate-400 mx-auto mb-3" />
                 <p className="text-slate-400">No variations yet.</p>
                 <Button size="sm" onClick={() => setShowCreate(true)} className="mt-3 bg-violet-600 hover:bg-violet-500">
                   <Plus className="h-4 w-4 mr-1" /> Create first VAR

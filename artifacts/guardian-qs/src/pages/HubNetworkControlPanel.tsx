@@ -488,7 +488,7 @@ export default function HubNetworkControlPanel() {
                     Restore
                   </button>
                 )}
-                <span className="text-[9px] font-mono text-slate-700 self-center">
+                <span className="text-[9px] font-mono text-slate-400 self-center">
                   updated {relTime(p.updated_at)} · CRTA {p.crta_tag.slice(0, 8)}…
                 </span>
               </div>
@@ -541,7 +541,7 @@ export default function HubNetworkControlPanel() {
                 <span className="text-slate-400">→</span>
                 <span className="text-slate-300 flex-1 min-w-0">{r.value}</span>
                 <span className="text-slate-600 shrink-0">TTL {r.ttl_seconds}s</span>
-                <span className="text-[9px] text-slate-700 shrink-0">{r.crta_tag.slice(0, 8)}…</span>
+                <span className="text-[9px] text-slate-400 shrink-0">{r.crta_tag.slice(0, 8)}…</span>
               </div>
             ))}
           </div>
@@ -727,7 +727,7 @@ export default function HubNetworkControlPanel() {
               {e.node_id && <span className="text-slate-400">{e.node_id}</span>}
               <span className="text-slate-600 text-[10px] shrink-0">by {e.actor}</span>
               <span className="flex-1" />
-              <span className="text-[9px] text-slate-700 shrink-0">{e.crta_tag.slice(0, 8)}…</span>
+              <span className="text-[9px] text-slate-400 shrink-0">{e.crta_tag.slice(0, 8)}…</span>
             </div>
           ))}
         </div>

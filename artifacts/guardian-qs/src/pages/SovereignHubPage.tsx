@@ -189,7 +189,7 @@ export default function SovereignHubPage() {
                         <div className="flex flex-wrap items-center gap-2 mb-0.5">
                           <span className={`text-base font-semibold ${cl.text}`}>{c.title}</span>
                           <span className="text-[10px] font-mono text-slate-600">{c.family}</span>
-                          <span className="text-[10px] font-mono text-slate-700">{c.gp}</span>
+                          <span className="text-[10px] font-mono text-slate-400">{c.gp}</span>
                           {/* Live status for PQR */}
                           {c.statusEndpoint && pqrEpoch && (
                             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-violet-500/30 bg-violet-500/10 text-violet-400">
@@ -230,7 +230,7 @@ export default function SovereignHubPage() {
                 <div className="group bg-[#161620] border border-[#2a2a3a] rounded-xl px-4 py-3 cursor-pointer hover:border-slate-600/50 transition-colors">
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-slate-300 font-medium group-hover:text-white transition-colors">{item.title}</span>
-                    <span className="text-slate-700 group-hover:text-slate-400 transition-colors text-xs font-mono">→</span>
+                    <span className="text-slate-400 group-hover:text-slate-400 transition-colors text-xs font-mono">→</span>
                   </div>
                   <p className="text-xs text-slate-600 mt-0.5 leading-snug">{item.desc}</p>
                 </div>
@@ -250,7 +250,7 @@ export default function SovereignHubPage() {
                 <div className="group bg-[#161620] border border-[#2a2a3a] rounded-xl px-4 py-3 cursor-pointer hover:border-slate-600/50 transition-colors">
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-slate-300 font-medium group-hover:text-white transition-colors">{item.title}</span>
-                    <span className="text-slate-700 group-hover:text-slate-400 transition-colors text-xs font-mono">→</span>
+                    <span className="text-slate-400 group-hover:text-slate-400 transition-colors text-xs font-mono">→</span>
                   </div>
                   <p className="text-xs text-slate-600 mt-0.5 leading-snug">{item.desc}</p>
                 </div>
@@ -301,7 +301,7 @@ export default function SovereignHubPage() {
                     const cl = COLOR_MAP[CHAIN[ci]!.color];
                     return (
                       <td key={ci} className="text-center px-2 py-2">
-                        {yes ? <span className={`${cl.text} font-bold`}>✓</span> : <span className="text-slate-800">–</span>}
+                        {yes ? <span className={`${cl.text} font-bold`}>✓</span> : <span className="text-slate-400">–</span>}
                       </td>
                     );
                   })}
@@ -333,7 +333,7 @@ export default function SovereignHubPage() {
             "12. Export compliance evidence from each chain panel",
           ].map(step => (
             <div key={step} className="flex items-start gap-2 py-1">
-              <span className="text-slate-700 mt-0.5">☐</span>
+              <span className="text-slate-400 mt-0.5">☐</span>
               <span>{step}</span>
             </div>
           ))}

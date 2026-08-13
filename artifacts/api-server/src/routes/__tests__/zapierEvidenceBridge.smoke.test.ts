@@ -5,10 +5,10 @@
  */
 import { describe, it, expect, vi, beforeAll } from "vitest";
 
-// ── Mock DB pool ──────────────────────────────────────────────────────────────
+// ── Mock DB (drizzle) ─────────────────────────────────────────────────────────
 vi.mock("@workspace/db", () => ({
-  default: {
-    query: vi.fn().mockResolvedValue({ rows: [] }),
+  db: {
+    execute: vi.fn().mockResolvedValue({ rows: [] }),
   },
 }));
 
@@ -163,11 +163,10 @@ describe("FAM-ZEB — Zapier Evidence Bridge", () => {
     expect(paths.has("/")).toBe(true);
   });
 
-  it("db pool mock is installed and query is a spy function", async () => {
-    const pool = (await import("@workspace/db")).default as { query: ReturnType<typeof vi.fn> };
-    // The mock is registered — query should be a vi.fn regardless of call count
-    expect(typeof pool.query).toBe("function");
-    expect(pool.query).toBeDefined();
+  it("db mock is installed and execute is a spy function", async () => {
+    const mod = await import("@workspace/db") as unknown as { db: { execute: ReturnType<typeof vi.fn> } };
+    expect(typeof mod.db.execute).toBe("function");
+    expect(mod.db.execute).toBeDefined();
   });
 
   it("frameworks array covers all 5 required regulatory frameworks", () => {

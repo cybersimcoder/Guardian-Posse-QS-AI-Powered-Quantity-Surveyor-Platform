@@ -458,7 +458,7 @@ export default function WhiteLabelUpdates() {
                       </td>
                       <td className="px-4 py-3 text-slate-500">
                         <div>{n.hostname || "—"}</div>
-                        <div className="text-slate-700">{n.ip_addr || "—"}</div>
+                        <div className="text-slate-400">{n.ip_addr || "—"}</div>
                       </td>
                       <td className="px-4 py-3">
                         <span className="text-cyan-300">{n.current_version}</span>
@@ -473,7 +473,7 @@ export default function WhiteLabelUpdates() {
                       </td>
                       <td className="px-4 py-3 text-slate-500">{reltime(n.last_check_at)}</td>
                       <td className="px-4 py-3 text-slate-500">{reltime(n.last_ack_at)}</td>
-                      <td className="px-4 py-3 text-slate-700" title={n.wupsd_cr ?? ""}>
+                      <td className="px-4 py-3 text-slate-400" title={n.wupsd_cr ?? ""}>
                         {n.wupsd_cr ? `${n.wupsd_cr.slice(0, 8)}…` : "—"}
                       </td>
                     </tr>
@@ -495,7 +495,7 @@ export default function WhiteLabelUpdates() {
             {["WUPRL-CR","WUPBM-CR","WUPDS-CR","WUPNN-CR","WUPPI-CR","WUPVR-CR","WUPRD-CR","WUPAK-CR","WUPGF-CR","WUPSD-CR"].map((r, i, arr) => (
               <span key={r} className="flex items-center gap-1.5">
                 <span className={r.endsWith("SD-CR") ? "text-cyan-400 font-bold" : ""}>{r}</span>
-                {i < arr.length - 1 && <span className="text-slate-700">→</span>}
+                {i < arr.length - 1 && <span className="text-slate-400">→</span>}
               </span>
             ))}
           </div>

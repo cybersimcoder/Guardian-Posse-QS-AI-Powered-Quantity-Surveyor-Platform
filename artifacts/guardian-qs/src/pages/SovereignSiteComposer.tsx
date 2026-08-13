@@ -603,7 +603,7 @@ export default function SovereignSiteComposer() {
 
                         {/* QGXSI bridge */}
                         <div className="flex justify-center mb-2">
-                          <div className="text-xs font-mono text-gray-600 px-3 py-1 rounded border" style={{ borderColor: BORDER }}>
+                          <div className="text-xs font-mono text-slate-400 px-3 py-1 rounded border" style={{ borderColor: BORDER }}>
                             QGXSI-CR · Silicon Invariance — codec ratio identical across all tiers
                           </div>
                         </div>
@@ -628,7 +628,7 @@ export default function SovereignSiteComposer() {
                               style={{ background: "rgba(139,92,246,0.12)", color: "#8b5cf6", border: "1px solid #8b5cf640" }}>
                               VSFGF-CR · Governance Fusion Receipt
                             </span>
-                            <span className="text-gray-600 mt-1">→ VSFSD-CR Site Declaration</span>
+                            <span className="text-slate-400 mt-1">→ VSFSD-CR Site Declaration</span>
                           </div>
                         </div>
                       </div>
@@ -1059,8 +1059,8 @@ export default function SovereignSiteComposer() {
             >
               <div className="text-xs font-mono font-bold mb-1" style={{ color: inv.color }}>{inv.code}</div>
               <div className="text-xs text-gray-300 font-medium mb-2 leading-snug">{inv.title}</div>
-              <div className="text-xs font-mono text-gray-600">{inv.gp}</div>
-              <div className="text-xs font-mono text-gray-600">{inv.pcm}</div>
+              <div className="text-xs font-mono text-slate-400">{inv.gp}</div>
+              <div className="text-xs font-mono text-slate-400">{inv.pcm}</div>
               <div className="mt-2 flex items-center gap-1">
                 <div className="w-1.5 h-1.5 rounded-full" style={{ background: "#4ade80" }} />
                 <span className="text-xs font-mono" style={{ color: "#4ade80" }}>submitted</span>

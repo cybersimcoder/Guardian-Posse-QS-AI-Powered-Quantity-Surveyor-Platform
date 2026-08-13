@@ -396,7 +396,7 @@ export default function HubTokenAuthorityPanel() {
               <span className="text-slate-400 shrink-0">{e.node_id}</span>
               <span className="text-slate-600 shrink-0">by {e.actor}</span>
               <span className="flex-1 text-slate-600 truncate">{JSON.stringify(e.detail)}</span>
-              <span className="text-[9px] text-slate-700 shrink-0" title="CRTA tag">
+              <span className="text-[9px] text-slate-400 shrink-0" title="CRTA tag">
                 {e.crta_tag.slice(0, 8)}…
               </span>
             </div>

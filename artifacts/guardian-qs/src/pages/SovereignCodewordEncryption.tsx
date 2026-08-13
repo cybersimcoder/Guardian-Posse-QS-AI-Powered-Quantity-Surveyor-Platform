@@ -380,7 +380,7 @@ export default function SovereignCodewordEncryption() {
             Patent drawings and technical specifications are on file with the USPTO and held under
             Guardian Posse, LLC IP security. Contact us for partner-level access.
           </p>
-          <p className="text-[10px] font-mono text-slate-700 mt-6">
+          <p className="text-[10px] font-mono text-slate-400 mt-6">
             CWEGK-CR · CWESC-CR · CWESP-CR · CWECV-CR · CWERT-CR · CWECC-CR · CWEVL-CR · CWEAK-CR · CWEGF-CR · CWESD-CR
           </p>
         </div>

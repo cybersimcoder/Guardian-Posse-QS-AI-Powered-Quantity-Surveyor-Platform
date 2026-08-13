@@ -270,7 +270,7 @@ export default function SovereignThreatPanel() {
 
               {/* CRTA seal */}
               <div className="bg-[#0e0e18] border border-[#2a2a3a] rounded-xl p-3">
-                <div className="text-[10px] font-mono text-slate-700 mb-1">STAI CRTA Posture Seal</div>
+                <div className="text-[10px] font-mono text-slate-400 mb-1">STAI CRTA Posture Seal</div>
                 <div className="text-[10px] font-mono text-slate-600 break-all">{posture.crta_hash}</div>
               </div>
 
@@ -328,12 +328,12 @@ export default function SovereignThreatPanel() {
                     <td className="px-3 py-2 text-slate-400">{s.signal_type}</td>
                     <td className="px-3 py-2"><Badge v={s.severity} /></td>
                     <td className="px-3 py-2">{fmtDelta(s.baseline_delta)}</td>
-                    <td className="px-3 py-2 text-slate-700">{s.stix_ref ? "✓" : "—"}</td>
-                    <td className="px-3 py-2 text-slate-700">{s.correlated_id ?? "—"}</td>
+                    <td className="px-3 py-2 text-slate-400">{s.stix_ref ? "✓" : "—"}</td>
+                    <td className="px-3 py-2 text-slate-400">{s.correlated_id ?? "—"}</td>
                     <td className="px-3 py-2 text-slate-600">{new Date(s.created_at).toLocaleTimeString()}</td>
                   </tr>
                 ))}
-                {!signals.length && <tr><td colSpan={9} className="px-3 py-4 text-slate-700 text-center">No signals yet</td></tr>}
+                {!signals.length && <tr><td colSpan={9} className="px-3 py-4 text-slate-400 text-center">No signals yet</td></tr>}
               </tbody>
             </table>
           </div>
@@ -360,7 +360,7 @@ export default function SovereignThreatPanel() {
                   <span>{c.node_count} node{c.node_count !== 1 ? "s" : ""}</span>
                   <span>{new Date(c.created_at).toLocaleString()}</span>
                 </div>
-                {c.crta_hash && <div className="text-[9px] font-mono text-slate-800 truncate mb-1">CRTA: {c.crta_hash}</div>}
+                {c.crta_hash && <div className="text-[9px] font-mono text-slate-400 truncate mb-1">CRTA: {c.crta_hash}</div>}
                 {c.status !== "resolved" && (
                   <button onClick={() => resolveCorr(c.id)} className="text-[10px] font-mono text-emerald-500 hover:text-emerald-400">
                     Mark Resolved
@@ -368,7 +368,7 @@ export default function SovereignThreatPanel() {
                 )}
               </div>
             ))}
-            {!correlations.length && <div className="text-slate-700 text-sm font-mono py-4">No correlations yet — run the correlation engine above.</div>}
+            {!correlations.length && <div className="text-slate-400 text-sm font-mono py-4">No correlations yet — run the correlation engine above.</div>}
           </div>
         </div>
       )}
@@ -420,7 +420,7 @@ export default function SovereignThreatPanel() {
                     <td className="px-3 py-2 text-slate-600">{new Date(a.dispatched_at).toLocaleTimeString()}</td>
                   </tr>
                 ))}
-                {!actions.length && <tr><td colSpan={8} className="px-3 py-4 text-slate-700 text-center">No response actions yet</td></tr>}
+                {!actions.length && <tr><td colSpan={8} className="px-3 py-4 text-slate-400 text-center">No response actions yet</td></tr>}
               </tbody>
             </table>
           </div>
@@ -432,7 +432,7 @@ export default function SovereignThreatPanel() {
         <div className="space-y-4">
           <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-4">
             <div className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-2">STAF — Active STIX 2.1 Indicators</div>
-            <p className="text-[10px] text-slate-700">To ingest: POST /api/sta/feed/ingest with a STIX 2.1 bundle JSON body.</p>
+            <p className="text-[10px] text-slate-400">To ingest: POST /api/sta/feed/ingest with a STIX 2.1 bundle JSON body.</p>
           </div>
           <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl overflow-hidden">
             <table className="w-full text-xs font-mono">
@@ -449,10 +449,10 @@ export default function SovereignThreatPanel() {
                     <td className="px-3 py-2 text-slate-600">{(s.kill_chain ?? []).join(", ") || "—"}</td>
                     <td className="px-3 py-2 text-slate-300 font-bold">{s.match_count}</td>
                     <td className="px-3 py-2 text-slate-600">{s.valid_until ? new Date(s.valid_until).toLocaleDateString() : "∞"}</td>
-                    <td className="px-3 py-2 text-slate-700">{s.source_feed ?? "—"}</td>
+                    <td className="px-3 py-2 text-slate-400">{s.source_feed ?? "—"}</td>
                   </tr>
                 ))}
-                {!stix.length && <tr><td colSpan={6} className="px-3 py-4 text-slate-700 text-center">No active STIX indicators</td></tr>}
+                {!stix.length && <tr><td colSpan={6} className="px-3 py-4 text-slate-400 text-center">No active STIX indicators</td></tr>}
               </tbody>
             </table>
           </div>
@@ -477,13 +477,13 @@ export default function SovereignThreatPanel() {
                   <td className="px-3 py-2 text-slate-600">{a.id}</td>
                   <td className="px-3 py-2 text-slate-400">{a.action}</td>
                   <td className="px-3 py-2 text-slate-500">{a.actor}</td>
-                  <td className="px-3 py-2 text-slate-700">{a.correlation_id ?? "—"}</td>
-                  <td className="px-3 py-2 text-slate-700">{a.signal_id ?? "—"}</td>
-                  <td className="px-3 py-2 text-slate-800 text-[9px] font-mono truncate max-w-[80px]">{a.hmac.slice(0, 12)}…</td>
+                  <td className="px-3 py-2 text-slate-400">{a.correlation_id ?? "—"}</td>
+                  <td className="px-3 py-2 text-slate-400">{a.signal_id ?? "—"}</td>
+                  <td className="px-3 py-2 text-slate-400 text-[9px] font-mono truncate max-w-[80px]">{a.hmac.slice(0, 12)}…</td>
                   <td className="px-3 py-2 text-slate-600">{new Date(a.created_at).toLocaleTimeString()}</td>
                 </tr>
               ))}
-              {!audit.length && <tr><td colSpan={7} className="px-3 py-4 text-slate-700 text-center">No audit entries yet</td></tr>}
+              {!audit.length && <tr><td colSpan={7} className="px-3 py-4 text-slate-400 text-center">No audit entries yet</td></tr>}
             </tbody>
           </table>
         </div>

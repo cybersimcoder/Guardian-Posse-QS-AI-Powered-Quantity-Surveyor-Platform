@@ -341,7 +341,7 @@ export default function FamilyDemo() {
                   {n.label}
                 </span>
                 {i < NODES.length - 1 && CONNECTIONS.some(([a, b]) => a === NODES[i].id && b === NODES[i+1].id) && (
-                  <span className="text-slate-700">→</span>
+                  <span className="text-slate-400">→</span>
                 )}
               </span>
             ))}

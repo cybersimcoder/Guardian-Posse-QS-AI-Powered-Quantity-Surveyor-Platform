@@ -323,9 +323,9 @@ export default function GovrndCouncilHub() {
                   <td className="px-3 py-2 text-slate-600">{d.council_epoch ?? "—"}</td>
                   <td className="px-3 py-2 text-slate-500">{(d.layers_affected as unknown as string[]).join(", ") || "—"}</td>
                   <td className="px-3 py-2 text-slate-400">{(d.ai_confidence * 100).toFixed(0)}%</td>
-                  <td className="px-3 py-2">{d.sta_signal_id ? <span className="text-emerald-500">#{d.sta_signal_id}</span> : <span className="text-slate-700">—</span>}</td>
-                  <td className="px-3 py-2">{d.dispatched_at ? <span className="text-emerald-400">✓</span> : <span className="text-slate-700">—</span>}</td>
-                  <td className="px-3 py-2 text-slate-800 text-[9px] truncate max-w-[50px]">{d.crta_hash.slice(0,10)}…</td>
+                  <td className="px-3 py-2">{d.sta_signal_id ? <span className="text-emerald-500">#{d.sta_signal_id}</span> : <span className="text-slate-400">—</span>}</td>
+                  <td className="px-3 py-2">{d.dispatched_at ? <span className="text-emerald-400">✓</span> : <span className="text-slate-400">—</span>}</td>
+                  <td className="px-3 py-2 text-slate-400 text-[9px] truncate max-w-[50px]">{d.crta_hash.slice(0,10)}…</td>
                   <td className="px-3 py-2">
                     {!d.dispatched_at && (
                       <button onClick={() => dispatch(d.id)} className="text-[10px] text-fuchsia-500 hover:text-fuchsia-400 font-mono">
@@ -335,7 +335,7 @@ export default function GovrndCouncilHub() {
                   </td>
                 </tr>
               ))}
-              {!decisions.length && <tr><td colSpan={10} className="px-3 py-4 text-slate-700 text-center">No decisions yet — register one above</td></tr>}
+              {!decisions.length && <tr><td colSpan={10} className="px-3 py-4 text-slate-400 text-center">No decisions yet — register one above</td></tr>}
             </tbody>
           </table>
         </div>
@@ -388,7 +388,7 @@ export default function GovrndCouncilHub() {
                     <td className="px-3 py-2 text-slate-600">{new Date(o.requested_at).toLocaleDateString()}</td>
                   </tr>
                 ))}
-                {!pending.length && <tr><td colSpan={6} className="px-3 py-4 text-slate-700 text-center">No pending SCM change orders</td></tr>}
+                {!pending.length && <tr><td colSpan={6} className="px-3 py-4 text-slate-400 text-center">No pending SCM change orders</td></tr>}
               </tbody>
             </table>
           </div>
@@ -416,11 +416,11 @@ export default function GovrndCouncilHub() {
                   <td className="px-3 py-2"><Badge v={f.verdict} map={VERDICT_CLS} /></td>
                   <td className="px-3 py-2 text-slate-500">{f.source_layer}</td>
                   <td className={`px-3 py-2 font-mono ${OUTCOME_CLS[f.outcome] ?? "text-slate-400"}`}>{f.outcome}</td>
-                  <td className="px-3 py-2 text-slate-800 text-[9px]">{f.crta_hash.slice(0,10)}…</td>
+                  <td className="px-3 py-2 text-slate-400 text-[9px]">{f.crta_hash.slice(0,10)}…</td>
                   <td className="px-3 py-2 text-slate-600">{new Date(f.recorded_at).toLocaleString()}</td>
                 </tr>
               ))}
-              {!feedback.length && <tr><td colSpan={8} className="px-3 py-4 text-slate-700 text-center">No feedback yet</td></tr>}
+              {!feedback.length && <tr><td colSpan={8} className="px-3 py-4 text-slate-400 text-center">No feedback yet</td></tr>}
             </tbody>
           </table>
         </div>
@@ -444,12 +444,12 @@ export default function GovrndCouncilHub() {
                   <td className="px-3 py-2 text-slate-600">{a.id}</td>
                   <td className="px-3 py-2 text-slate-400">{a.action}</td>
                   <td className="px-3 py-2 text-slate-500">{a.actor}</td>
-                  <td className="px-3 py-2 text-slate-700">{a.decision_id ?? "—"}</td>
-                  <td className="px-3 py-2 text-slate-800 text-[9px] truncate">{a.hmac.slice(0,12)}…</td>
+                  <td className="px-3 py-2 text-slate-400">{a.decision_id ?? "—"}</td>
+                  <td className="px-3 py-2 text-slate-400 text-[9px] truncate">{a.hmac.slice(0,12)}…</td>
                   <td className="px-3 py-2 text-slate-600">{new Date(a.created_at).toLocaleTimeString()}</td>
                 </tr>
               ))}
-              {!audit.length && <tr><td colSpan={6} className="px-3 py-4 text-slate-700 text-center">No audit entries yet</td></tr>}
+              {!audit.length && <tr><td colSpan={6} className="px-3 py-4 text-slate-400 text-center">No audit entries yet</td></tr>}
             </tbody>
           </table>
         </div>

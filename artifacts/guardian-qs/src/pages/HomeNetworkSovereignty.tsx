@@ -420,7 +420,7 @@ export default function HomeNetworkSovereignty() {
                        style={{ borderColor: `${v.color}40`, background: `${v.color}08` }}>
                     <div className="text-[10px] font-bold" style={{ color: v.color }}>{v.name}</div>
                     <div className="text-[9px] font-mono text-slate-600 mt-0.5">VLAN {v.id}</div>
-                    <div className="text-[9px] font-mono text-slate-700">{v.cidr}</div>
+                    <div className="text-[9px] font-mono text-slate-400">{v.cidr}</div>
                   </div>
                 ))}
               </div>
@@ -866,7 +866,7 @@ export default function HomeNetworkSovereignty() {
               <BadgeCheck className="w-4 h-4" /> ARCS Self-Certification
             </a>
           </div>
-          <p className="text-center text-[11px] font-mono text-slate-700 mt-6">
+          <p className="text-center text-[11px] font-mono text-slate-400 mt-6">
             FAM-HNS · GP-#1613–#1622 · PCM^RTOS-compatible · VSF × MNT bridge · All submissions 2026-08-01
           </p>
         </div>

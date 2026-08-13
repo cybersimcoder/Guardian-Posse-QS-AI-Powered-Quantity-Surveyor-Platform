@@ -315,7 +315,7 @@ function InvRow({ gp, code, title, chain, icon, color }: DacInv & { color: strin
         <span className="text-xs text-slate-400 truncate flex-1">{title}</span>
         {open
           ? <ChevronUp className="w-3 h-3 shrink-0" style={{ color }} />
-          : <ChevronDown className="w-3 h-3 shrink-0 text-slate-700" />}
+          : <ChevronDown className="w-3 h-3 shrink-0 text-slate-400" />}
       </div>
       <AnimatePresence initial={false}>
         {open && (

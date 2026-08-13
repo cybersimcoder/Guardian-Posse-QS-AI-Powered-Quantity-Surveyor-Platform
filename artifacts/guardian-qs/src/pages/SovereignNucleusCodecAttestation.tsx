@@ -293,7 +293,7 @@ export default function SovereignNucleusCodecAttestation() {
                   <span style={{ color: s.color, fontWeight: s.bold ? 700 : 400 }} className="whitespace-pre-wrap text-center leading-tight">{s.label}</span>
                   {s.tip && <span className="text-[8px] text-slate-600">{s.tip}</span>}
                 </div>
-                {i < arr.length - 1 && <span className="text-slate-700">→</span>}
+                {i < arr.length - 1 && <span className="text-slate-400">→</span>}
               </div>
             ))}
           </div>
@@ -339,7 +339,7 @@ export default function SovereignNucleusCodecAttestation() {
                       }}>
                       {step.label}
                     </div>
-                    {i < arr.length - 1 && <span className="text-slate-700">→</span>}
+                    {i < arr.length - 1 && <span className="text-slate-400">→</span>}
                   </div>
                 </div>
               ))}
@@ -422,7 +422,7 @@ export default function SovereignNucleusCodecAttestation() {
                     <div className="font-bold leading-tight" style={{ color: s.color, fontWeight: s.bold ? 700 : 500 }}>{s.label}</div>
                     <div className="text-[8px] mt-0.5" style={{ color: `${s.color}60` }}>{s.sub}</div>
                   </div>
-                  {i < arr.length - 1 && <span className="text-slate-700">→</span>}
+                  {i < arr.length - 1 && <span className="text-slate-400">→</span>}
                 </div>
               ))}
             </div>
@@ -497,7 +497,7 @@ export default function SovereignNucleusCodecAttestation() {
             Patent drawings and technical specifications are on file with the USPTO and held under
             Guardian Posse, LLC IP security. Contact us for partner-level access.
           </p>
-          <p className="text-[10px] font-mono text-slate-700 mt-4">
+          <p className="text-[10px] font-mono text-slate-400 mt-4">
             NCAEI-CR · NCAEO-CR · NCACR-CR · NCADR-CR · NCAVR-CR · NCAPT-CR · NCACC-CR · NCAAK-CR · NCAGF-CR · NCASD-CR
           </p>
         </motion.div>

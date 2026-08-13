@@ -262,22 +262,22 @@ function RequestRow({
 
           {req.org && (
             <div className="text-xs text-gray-400 mb-1">
-              <span className="text-gray-600 font-mono">org: </span>{req.org}
+              <span className="text-slate-400 font-mono">org: </span>{req.org}
             </div>
           )}
 
           {req.reason && (
             <p className="text-xs text-gray-400 mt-1 leading-relaxed max-w-lg">
-              <span className="text-gray-600 font-mono">reason: </span>{req.reason}
+              <span className="text-slate-400 font-mono">reason: </span>{req.reason}
             </p>
           )}
 
           <div className="flex flex-wrap items-center gap-4 mt-2">
-            <span className="flex items-center gap-1 text-xs font-mono text-gray-600">
+            <span className="flex items-center gap-1 text-xs font-mono text-slate-400">
               <Clock size={11} /> {fmt(req.created_at)}
             </span>
             {req.reviewed_at && (
-              <span className="text-xs font-mono text-gray-600">
+              <span className="text-xs font-mono text-slate-400">
                 reviewed {fmt(req.reviewed_at)}
               </span>
             )}

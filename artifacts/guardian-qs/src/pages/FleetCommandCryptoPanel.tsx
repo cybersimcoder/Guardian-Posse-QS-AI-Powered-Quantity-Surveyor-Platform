@@ -327,7 +327,7 @@ export default function FleetCommandCryptoPanel() {
 
             <div>
               <label className="text-xs font-mono text-slate-400 block mb-1">
-                Payload (JSON) <span className="text-slate-700">— optional, encrypted AES-256-GCM</span>
+                Payload (JSON) <span className="text-slate-400">— optional, encrypted AES-256-GCM</span>
               </label>
               <textarea value={customPayload} onChange={e => setCustomPayload(e.target.value)}
                 rows={3}
@@ -341,7 +341,7 @@ export default function FleetCommandCryptoPanel() {
               <input type="range" min={30} max={3600} step={30}
                 value={ttl} onChange={e => setTtl(Number(e.target.value))}
                 className="w-full accent-cyan-500" />
-              <div className="flex justify-between text-[10px] font-mono text-slate-700 mt-0.5">
+              <div className="flex justify-between text-[10px] font-mono text-slate-400 mt-0.5">
                 <span>30s</span><span>1h</span>
               </div>
             </div>
@@ -377,7 +377,7 @@ export default function FleetCommandCryptoPanel() {
                 ))}
                 <div className="pt-2 border-t border-[#2a2a3a]">
                   <div className="text-[10px] font-mono text-slate-600 mb-1">Encrypted Command Envelope (FCCC)</div>
-                  <div className="text-[10px] font-mono text-slate-700 break-all">
+                  <div className="text-[10px] font-mono text-slate-400 break-all">
                     {(() => {
                       const enc = dispatchResult["encryptedCommand"] as Record<string, string>;
                       return `iv:${enc?.["iv"]?.slice(0, 8)}… ct:${enc?.["ciphertext"]?.slice(0, 16)}… tag:${enc?.["authTag"]?.slice(0, 8)}…`;
@@ -410,7 +410,7 @@ export default function FleetCommandCryptoPanel() {
                 </div>
               ))}
             </div>
-            <div className="mt-3 pt-3 border-t border-[#2a2a3a] text-[10px] font-mono text-slate-700">
+            <div className="mt-3 pt-3 border-t border-[#2a2a3a] text-[10px] font-mono text-slate-400">
               ML-KEM-768 upgrade path: replace HKDF in FCCB with KEM.Encaps() → shared secret — no API changes required (NIST SP 800-208 / CNSA 2.0)
             </div>
           </div>
@@ -435,7 +435,7 @@ export default function FleetCommandCryptoPanel() {
                   cmd: {cmd.command_id.slice(0, 20)}… · dispatched {relTime(cmd.dispatched_at)}
                   · expires {new Date(cmd.expires_at).toLocaleTimeString()}
                 </div>
-                <div className="text-[9px] font-mono text-slate-700 mt-0.5">CRTA {cmd.crta_tag.slice(0, 8)}…</div>
+                <div className="text-[9px] font-mono text-slate-400 mt-0.5">CRTA {cmd.crta_tag.slice(0, 8)}…</div>
               </div>
               <span className={statusColor(cmd.status, cmd.overdue)}>
                 {cmd.overdue ? "overdue" : cmd.status}
@@ -511,7 +511,7 @@ export default function FleetCommandCryptoPanel() {
                   {e.detail["outcome"] as string}
                 </span>
               )}
-              <span className="text-[9px] text-slate-700 shrink-0">{e.crta_tag.slice(0, 8)}…</span>
+              <span className="text-[9px] text-slate-400 shrink-0">{e.crta_tag.slice(0, 8)}…</span>
             </div>
           ))}
         </div>

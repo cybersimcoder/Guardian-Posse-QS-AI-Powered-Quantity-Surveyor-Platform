@@ -246,7 +246,7 @@ export default function QuadradisicCompute() {
                 <div className="text-xs text-gray-500 font-mono mb-2">{p.arch}</div>
                 <div className="flex justify-between text-xs">
                   <span style={{ color: p.color }}>{p.flops}</span>
-                  <span className="text-gray-600">{p.power}</span>
+                  <span className="text-slate-400">{p.power}</span>
                 </div>
                 <div className="mt-2 text-xs font-mono px-2 py-0.5 rounded inline-block"
                   style={{ background: `${p.color}18`, color: p.color }}>{p.crta}</div>
@@ -352,7 +352,7 @@ export default function QuadradisicCompute() {
 
             {/* QGXSI bridge */}
             <div className="flex justify-center mb-2">
-              <div className="text-xs font-mono text-gray-600 px-3 py-1 rounded border" style={{ borderColor: EDGE }}>
+              <div className="text-xs font-mono text-slate-400 px-3 py-1 rounded border" style={{ borderColor: EDGE }}>
                 QGXSI-CR · Silicon Invariance — codec ratio identical across all tiers
               </div>
             </div>
@@ -459,7 +459,7 @@ export default function QuadradisicCompute() {
                     <div className="w-full pl-5 text-xs font-mono break-words" style={{ color: b.color }}>{b.path}</div>
                   )}
                   {activeBudget !== i && (
-                    <ChevronRight size={13} className="ml-auto text-gray-600" />
+                    <ChevronRight size={13} className="ml-auto text-slate-400" />
                   )}
                 </div>
               </button>
@@ -630,8 +630,8 @@ export default function QuadradisicCompute() {
             <div key={inv.code} className="rounded-xl p-4 border" style={{ background: BG, borderColor: `${inv.color}40` }}>
               <div className="text-xs font-mono font-bold mb-1" style={{ color: inv.color }}>{inv.code}</div>
               <div className="text-xs text-gray-300 font-medium mb-2 leading-snug">{inv.title}</div>
-              <div className="text-xs font-mono text-gray-600">{inv.gp}</div>
-              <div className="text-xs font-mono text-gray-600">{inv.pcm}</div>
+              <div className="text-xs font-mono text-slate-400">{inv.gp}</div>
+              <div className="text-xs font-mono text-slate-400">{inv.pcm}</div>
               <div className="mt-2 flex items-center gap-1">
                 <div className="w-1.5 h-1.5 rounded-full" style={{ background: "#4ade80" }} />
                 <span className="text-xs font-mono" style={{ color: "#4ade80" }}>submitted</span>

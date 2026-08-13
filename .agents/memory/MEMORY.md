@@ -1,5 +1,6 @@
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
-- [FAM-GPCR Gov^rnd Chain Relay](fam-gpcr-govrnd-chain-relay.md) — GP-#2190–#2199; STAG loop closed; SCM council gate; 3 UI pages; /api/gpcr; GP-NP-130; TOTAL=1199; next GP-#2200.
+- [FAM-ZEB Zapier Evidence Bridge](fam-zeb-zapier-evidence-bridge.md) — GP-#2200–#2209; inbound webhook→5-framework AI mapper→CRTA seal→CEA; /api/zapier; GP-NP-131; TOTAL=1209; next GP-#2210.
+- [FAM-GPCR Gov^rnd Chain Relay](fam-gpcr-govrnd-chain-relay.md) — GP-#2190–#2199; STAG loop closed; SCM council gate; 3 UI pages; /api/gpcr; GP-NP-130; TOTAL=1199.
 - [FAM-SCM Sovereign Config Management](fam-scm-sovereign-config-management.md) — GP-#2180–#2189; SCMA–SCMQ; 4 tables; /api/scm; GP-NP-129; HMAC baselines + drift gate + change order + CRTA; TOTAL=1189.
 - [FAM-SVC Sovereign Vulnerability Chain](fam-svc-sovereign-vulnerability-chain.md) — GP-#2170–#2179; SVCA–SVCQ; 4 tables; /api/svc; GP-NP-128; CISA KEV match + SRS 0–100 + FCC patches; TOTAL=1179.
 - [FAM-STA Sovereign Threat Analytics Suite](fam-sta-sovereign-threat-analytics.md) — GP-#2160–#2169; STAA–STAQ; 5 tables; /api/sta; cross-chain correlation + STIX 2.1 + FCC response; GP-NP-127; TOTAL=1169.

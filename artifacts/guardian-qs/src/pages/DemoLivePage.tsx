@@ -715,7 +715,7 @@ export default function DemoLivePage() {
                     </code>
                     <div className="flex justify-between">
                       <span className="text-[8px] text-slate-600 font-mono">{fmtBytes(r.bytesIn)} → {fmtBytes(r.bytesOut)}</span>
-                      <span className="text-[8px] text-slate-700 font-mono">{new Date(r.ts).toLocaleTimeString()}</span>
+                      <span className="text-[8px] text-slate-400 font-mono">{new Date(r.ts).toLocaleTimeString()}</span>
                     </div>
                   </motion.div>
                 ))}
@@ -723,7 +723,7 @@ export default function DemoLivePage() {
 
               {(!snap?.recentReceipts?.length) && (
                 <div className="flex flex-col items-center justify-center h-full gap-2 py-8">
-                  <Shield className="w-8 h-8 text-slate-700" />
+                  <Shield className="w-8 h-8 text-slate-400" />
                   <p className="text-xs text-slate-600 text-center">Press Start to begin<br />generating proof receipts</p>
                 </div>
               )}

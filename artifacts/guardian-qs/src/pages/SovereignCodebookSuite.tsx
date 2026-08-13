@@ -374,7 +374,7 @@ export default function SovereignCodebookSuite() {
             Patent drawings and technical specifications are on file with the USPTO and held under
             Guardian Posse, LLC IP security. Contact us for partner-level access.
           </p>
-          <p className="text-[10px] font-mono text-slate-700 mt-6">
+          <p className="text-[10px] font-mono text-slate-400 mt-6">
             CBSDI-CR · CBSFT-CR · CBSCS-CR · CBSEC-CR · CBSVA-CR · CBSCP-CR · CBSGA-CR · CBSRV-CR · CBSGF-CR · CBSSD-CR
           </p>
         </div>

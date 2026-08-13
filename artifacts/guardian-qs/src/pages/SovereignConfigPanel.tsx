@@ -289,7 +289,7 @@ export default function SovereignConfigPanel() {
               </div>
 
               <div className="bg-[#0e0e18] border border-[#2a2a3a] rounded-xl p-3">
-                <div className="text-[10px] font-mono text-slate-700 mb-1">SCMI CRTA Posture Seal</div>
+                <div className="text-[10px] font-mono text-slate-400 mb-1">SCMI CRTA Posture Seal</div>
                 <div className="text-[10px] font-mono text-slate-600 break-all">{posture.crta_hash}</div>
               </div>
             </>
@@ -333,13 +333,13 @@ export default function SovereignConfigPanel() {
                     <td className="px-3 py-2 text-slate-600">{b.node_layer}</td>
                     <td className="px-3 py-2 text-slate-500">{b.baseline_name}</td>
                     <td className="px-3 py-2 text-violet-400">{b.version}</td>
-                    <td className="px-3 py-2 text-slate-700 text-[9px] truncate max-w-[60px]">{b.config_hash.slice(0,10)}…</td>
+                    <td className="px-3 py-2 text-slate-400 text-[9px] truncate max-w-[60px]">{b.config_hash.slice(0,10)}…</td>
                     <td className="px-3 py-2">
                       <span className={`text-[10px] border rounded px-1 py-0.5 ${b.status === "active" ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/30" : "text-slate-600 bg-slate-500/10 border-slate-500/20"}`}>
                         {b.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-slate-700">{b.broadcast_id ? "✓" : "—"}</td>
+                    <td className="px-3 py-2 text-slate-400">{b.broadcast_id ? "✓" : "—"}</td>
                     <td className="px-3 py-2">
                       {b.status === "active" && !b.broadcast_id && (
                         <button onClick={() => broadcast(b.id)}
@@ -350,7 +350,7 @@ export default function SovereignConfigPanel() {
                     </td>
                   </tr>
                 ))}
-                {!bases.length && <tr><td colSpan={9} className="px-3 py-4 text-slate-700 text-center">No baselines yet</td></tr>}
+                {!bases.length && <tr><td colSpan={9} className="px-3 py-4 text-slate-400 text-center">No baselines yet</td></tr>}
               </tbody>
             </table>
           </div>
@@ -407,7 +407,7 @@ export default function SovereignConfigPanel() {
                     </td>
                   </tr>
                 ))}
-                {!drifts.length && <tr><td colSpan={7} className="px-3 py-4 text-slate-700 text-center">No drift events</td></tr>}
+                {!drifts.length && <tr><td colSpan={7} className="px-3 py-4 text-slate-400 text-center">No drift events</td></tr>}
               </tbody>
             </table>
           </div>
@@ -448,7 +448,7 @@ export default function SovereignConfigPanel() {
                     <td className="px-3 py-2 text-slate-500 truncate max-w-[120px]">{o.change_summary}</td>
                     <td className="px-3 py-2 text-slate-600">{o.requested_by}</td>
                     <td className="px-3 py-2"><Badge v={o.status} map={CO_STATUS} /></td>
-                    <td className="px-3 py-2 text-slate-700 text-[9px] truncate max-w-[80px]">{o.fcc_command_id?.slice(-12) ?? "—"}</td>
+                    <td className="px-3 py-2 text-slate-400 text-[9px] truncate max-w-[80px]">{o.fcc_command_id?.slice(-12) ?? "—"}</td>
                     <td className="px-3 py-2 text-slate-600">{new Date(o.requested_at).toLocaleDateString()}</td>
                     <td className="px-3 py-2 flex gap-2">
                       {o.status === "pending" && <>
@@ -458,7 +458,7 @@ export default function SovereignConfigPanel() {
                     </td>
                   </tr>
                 ))}
-                {!orders.length && <tr><td colSpan={8} className="px-3 py-4 text-slate-700 text-center">No change orders yet</td></tr>}
+                {!orders.length && <tr><td colSpan={8} className="px-3 py-4 text-slate-400 text-center">No change orders yet</td></tr>}
               </tbody>
             </table>
           </div>
@@ -484,14 +484,14 @@ export default function SovereignConfigPanel() {
                   <td className="px-3 py-2 text-slate-400">{a.action}</td>
                   <td className="px-3 py-2 text-slate-500">{a.actor}</td>
                   <td className="px-3 py-2 text-slate-600 truncate max-w-[60px]">{a.node_id ?? "—"}</td>
-                  <td className="px-3 py-2 text-slate-700">{a.baseline_id ?? "—"}</td>
-                  <td className="px-3 py-2 text-slate-700">{a.drift_id ?? "—"}</td>
-                  <td className="px-3 py-2 text-slate-700">{a.change_id ?? "—"}</td>
-                  <td className="px-3 py-2 text-slate-800 text-[9px] truncate max-w-[60px]">{a.hmac.slice(0, 12)}…</td>
+                  <td className="px-3 py-2 text-slate-400">{a.baseline_id ?? "—"}</td>
+                  <td className="px-3 py-2 text-slate-400">{a.drift_id ?? "—"}</td>
+                  <td className="px-3 py-2 text-slate-400">{a.change_id ?? "—"}</td>
+                  <td className="px-3 py-2 text-slate-400 text-[9px] truncate max-w-[60px]">{a.hmac.slice(0, 12)}…</td>
                   <td className="px-3 py-2 text-slate-600">{new Date(a.created_at).toLocaleTimeString()}</td>
                 </tr>
               ))}
-              {!audit.length && <tr><td colSpan={9} className="px-3 py-4 text-slate-700 text-center">No audit entries yet</td></tr>}
+              {!audit.length && <tr><td colSpan={9} className="px-3 py-4 text-slate-400 text-center">No audit entries yet</td></tr>}
             </tbody>
           </table>
         </div>

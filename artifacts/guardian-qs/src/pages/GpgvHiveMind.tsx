@@ -157,7 +157,7 @@ export default function GpgvHiveMind() {
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-mono font-bold text-purple-400">{r.code}</span>
                     <span className="text-xs text-slate-400">{r.label}</span>
-                    <span className="ml-auto text-slate-700 text-xs">{activeReceipt?.code === r.code ? "▲" : "▼"}</span>
+                    <span className="ml-auto text-slate-400 text-xs">{activeReceipt?.code === r.code ? "▲" : "▼"}</span>
                   </div>
                   {activeReceipt?.code === r.code && (
                     <p className="mt-2 text-[11px] text-slate-500 leading-relaxed">{r.desc}</p>

@@ -121,7 +121,7 @@ function StepCard({
             <div className="flex items-center gap-2 mb-0.5">
               <span className="text-sm font-semibold text-white">{title}</span>
               <span className="text-[9px] font-mono text-violet-400/60">{id}</span>
-              <span className="text-[9px] font-mono text-slate-700">{gp}</span>
+              <span className="text-[9px] font-mono text-slate-400">{gp}</span>
             </div>
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">{description}</p>
             {active && children}
@@ -586,7 +586,7 @@ export default function PqKeyRotationPanel() {
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <span className="font-mono font-bold text-white">Epoch {e.epoch}</span>
                 {badge(STATUS_COLORS[e.status], e.status)}
-                <span className="text-[9px] font-mono text-slate-700">{e.alg}</span>
+                <span className="text-[9px] font-mono text-slate-400">{e.alg}</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-mono text-slate-500">
                 <span>Generated <span className="text-slate-300">{relTime(e.generated_at)}</span></span>
@@ -659,7 +659,7 @@ export default function PqKeyRotationPanel() {
                   <span className="font-mono text-sm text-white">{a.node_id}</span>
                   {badge("border-emerald-500/30 bg-emerald-500/10 text-emerald-400", "adopted")}
                   <span className="text-[10px] font-mono text-slate-600">{relTime(a.adopted_at)}</span>
-                  <span className="text-[10px] font-mono text-slate-700 flex-1 text-right">CRTA {a.crta_tag.slice(0, 8)}…</span>
+                  <span className="text-[10px] font-mono text-slate-400 flex-1 text-right">CRTA {a.crta_tag.slice(0, 8)}…</span>
                 </div>
               ))}
             </>
@@ -684,7 +684,7 @@ export default function PqKeyRotationPanel() {
               <span className="text-slate-500">epoch {e.epoch}</span>
               {e.actor && <span className="text-slate-600 text-[10px]">by {e.actor}</span>}
               <span className="flex-1" />
-              <span className="text-[9px] text-slate-700 shrink-0">{e.crta_tag.slice(0, 8)}…</span>
+              <span className="text-[9px] text-slate-400 shrink-0">{e.crta_tag.slice(0, 8)}…</span>
             </div>
           ))}
         </div>
@@ -723,7 +723,7 @@ export default function PqKeyRotationPanel() {
             </div>
           ))}
         </div>
-        <div className="mt-3 text-[10px] font-mono text-slate-700">
+        <div className="mt-3 text-[10px] font-mono text-slate-400">
           FAM-FCC FCCB reads the active epoch key from pqr_key_epochs WHERE status='active' — no routing changes when upgrading from HKDF-SHA256 simulation to native ml_kem768 (@noble/post-quantum FIPS 203)
         </div>
       </div>

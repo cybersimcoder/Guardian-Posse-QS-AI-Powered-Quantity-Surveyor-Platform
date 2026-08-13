@@ -2886,7 +2886,7 @@ export default function KojieHub() {
                 <div className="text-emerald-400 text-[10px] font-semibold mb-1">Chain-of-Custody Flow</div>
                 <div className="flex items-center gap-1 flex-wrap">
                   {["HKAT-CR", "→", "PTSC-CR", "→", "PCAP-CR", "→", "L2SR-CR", "→", "L4AS-CR", "→", "PTBB-CR", "→", "VGPT-CR", "→", "RPCA-CR", "→", "VeriGate"].map((s, i) => (
-                    <span key={i} className={`text-[10px] ${s === "→" ? "text-slate-700" : s === "VeriGate" ? "text-emerald-400 font-bold" : "text-slate-500 font-mono"}`}>{s}</span>
+                    <span key={i} className={`text-[10px] ${s === "→" ? "text-slate-400" : s === "VeriGate" ? "text-emerald-400 font-bold" : "text-slate-500 font-mono"}`}>{s}</span>
                   ))}
                 </div>
               </div>
@@ -3038,7 +3038,7 @@ export default function KojieHub() {
                       </div>
                       <div className="text-slate-500 text-xs font-mono truncate">{p.node_id}</div>
                       {p.ip_address && <div className="text-slate-600 text-xs">IP: {p.ip_address} · Port: {p.mesh_port}</div>}
-                      <div className="text-slate-700 text-xs font-mono">CRTA: {p.crta_identity?.slice(0, 16)}…</div>
+                      <div className="text-slate-400 text-xs font-mono">CRTA: {p.crta_identity?.slice(0, 16)}…</div>
                       {p.last_seen && <div className="text-slate-600 text-xs">Last seen: {new Date(p.last_seen).toLocaleTimeString()}</div>}
                       {/* Last ARCSD-CR receipt summary */}
                       {latestRecert && (
@@ -3217,7 +3217,7 @@ export default function KojieHub() {
                         <td className="py-2.5 px-3 text-slate-500">
                           {r.created_at ? new Date(r.created_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—"}
                         </td>
-                        <td className="py-2.5 px-3 text-slate-700 max-w-[120px] truncate">{r.tag?.slice(0, 16)}…</td>
+                        <td className="py-2.5 px-3 text-slate-400 max-w-[120px] truncate">{r.tag?.slice(0, 16)}…</td>
                       </tr>
                     );
                   })}

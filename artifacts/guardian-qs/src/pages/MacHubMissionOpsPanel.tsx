@@ -528,7 +528,7 @@ export default function MacHubMissionOpsPanel() {
         <div className="mt-4 flex items-center gap-3 px-3 py-2 rounded-lg bg-[#0f0f1a] border border-[#1a1a2e] text-xs font-mono">
           <span className="text-slate-400">ACTIVE MISSION</span>
           <span className="text-emerald-400">{missionId}</span>
-          <span className="text-slate-700">·</span>
+          <span className="text-slate-400">·</span>
           <span className="text-slate-600">OPERATOR</span>
           <span className="text-sky-400">{DEMO_OPERATOR}</span>
         </div>
@@ -593,7 +593,7 @@ export default function MacHubMissionOpsPanel() {
       </div>
 
       {/* Security posture footer */}
-      <div className="mt-10 border-t border-[#1a1a2e] pt-6 text-xs font-mono text-slate-700">
+      <div className="mt-10 border-t border-[#1a1a2e] pt-6 text-xs font-mono text-slate-400">
         <div className="mb-1 text-slate-600">SECURITY POSTURE</div>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
           <div>CRTA per step: mission controller chain of custody</div>

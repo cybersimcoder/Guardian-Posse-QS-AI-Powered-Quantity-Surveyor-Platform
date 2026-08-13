@@ -470,7 +470,7 @@ function ResultCard({ step }: { step: ReportStep }) {
               <div key={doc} className="flex items-center gap-2 mb-0.5">
                 <span className={id !== "PENDING" ? "text-emerald-400" : "text-slate-600"}>●</span>
                 <span className="text-slate-500 flex-1">{doc}</span>
-                <span className={id !== "PENDING" ? "text-slate-400" : "text-slate-700"}>{id !== "PENDING" ? "INCLUDED" : "PENDING"}</span>
+                <span className={id !== "PENDING" ? "text-slate-400" : "text-slate-400"}>{id !== "PENDING" ? "INCLUDED" : "PENDING"}</span>
               </div>
             ))}
           </div>
@@ -552,7 +552,7 @@ export default function AssessorReportGenPanel() {
         <span className="ml-3 flex-1 text-center text-slate-400">
           Guardian Posse Hub — Assessor Report Generation — FAM-ARG
         </span>
-        <span className="text-slate-700">GP-NP-119</span>
+        <span className="text-slate-400">GP-NP-119</span>
       </div>
 
       {/* Header */}
@@ -576,10 +576,10 @@ export default function AssessorReportGenPanel() {
         <div className="mt-4 flex items-center gap-3 px-3 py-2 rounded-lg bg-[#07071a] border border-[#12122a] text-xs font-mono">
           <span className="text-slate-600">SYSTEM</span>
           <span className="text-sky-400">{DEMO_SYSTEM}</span>
-          <span className="text-slate-700">·</span>
+          <span className="text-slate-400">·</span>
           <span className="text-slate-600">COVERAGE</span>
           <span className={`font-bold ${DEMO_COVERAGE_PCT >= 80 ? "text-emerald-400" : "text-amber-400"}`}>{DEMO_COVERAGE_PCT}%</span>
-          <span className="text-slate-700">·</span>
+          <span className="text-slate-400">·</span>
           <span className="text-slate-600">OPEN GAPS</span>
           <span className={DEMO_GAPS.length === 0 ? "text-emerald-400" : "text-amber-400"}>{DEMO_GAPS.length}</span>
         </div>
@@ -646,7 +646,7 @@ export default function AssessorReportGenPanel() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                      <span className="text-xs font-mono text-slate-700">{String(idx + 1).padStart(2, "0")}</span>
+                      <span className="text-xs font-mono text-slate-400">{String(idx + 1).padStart(2, "0")}</span>
                       <span className="text-xs font-mono text-slate-600">{step.gp}</span>
                       <span className="text-xs font-mono text-emerald-700">{step.receipt}</span>
                       <span className="text-xs font-mono text-sky-800 border border-sky-900 px-1 rounded">{step.deliverable}</span>
@@ -668,7 +668,7 @@ export default function AssessorReportGenPanel() {
                   </div>
                 </div>
                 <p className="mt-2 text-xs text-slate-500 leading-relaxed">{step.description}</p>
-                <div className="mt-1 text-xs font-mono text-slate-700">{step.regulatory}</div>
+                <div className="mt-1 text-xs font-mono text-slate-400">{step.regulatory}</div>
                 <ResultCard step={step} />
               </div>
             </div>
@@ -677,7 +677,7 @@ export default function AssessorReportGenPanel() {
       </div>
 
       {/* Footer */}
-      <div className="mt-10 border-t border-[#12122a] pt-6 text-xs font-mono text-slate-700">
+      <div className="mt-10 border-t border-[#12122a] pt-6 text-xs font-mono text-slate-400">
         <div className="mb-1 text-slate-600">REPORT POSTURE</div>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
           <div>SAR: S/S-P/NS findings per SP 800-53A</div>

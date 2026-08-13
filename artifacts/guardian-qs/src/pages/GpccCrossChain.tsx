@@ -153,15 +153,15 @@ export default function GpccCrossChain() {
                     <span className={`h-1.5 w-1.5 rounded-full ${bridge?.status === "connected" ? "bg-emerald-500" : "bg-amber-500"}`} />
                     <span className="font-bold w-12" style={{ color: l.color }}>{l.label}</span>
                     <span className="text-slate-600 flex-1">{l.desc}</span>
-                    <span className="text-slate-700">{bridge ? `${bridge.count} records` : "—"}</span>
-                    <Link href={l.path} className="text-slate-700 hover:text-slate-500">↗</Link>
+                    <span className="text-slate-400">{bridge ? `${bridge.count} records` : "—"}</span>
+                    <Link href={l.path} className="text-slate-400 hover:text-slate-500">↗</Link>
                   </div>
                 );
               })}
             </div>
 
             <div className="bg-[#0e0e18] rounded-xl p-3 border border-[#2a2a3a]">
-              <div className="text-[9px] font-mono text-slate-700 mb-1">CCRC-CR simulated root (bridge state hash)</div>
+              <div className="text-[9px] font-mono text-slate-400 mb-1">CCRC-CR simulated root (bridge state hash)</div>
               <div className="text-[10px] font-mono text-indigo-800 break-all">{crossChainHash}</div>
             </div>
 
@@ -202,7 +202,7 @@ export default function GpccCrossChain() {
                 className="w-full flex items-center gap-3 px-4 py-3 hover:bg-[#1e1e2e]/50 transition-colors">
                 <span className="text-xs font-mono font-bold text-indigo-400 w-20 shrink-0">{r.code}</span>
                 <span className="text-xs text-slate-300 flex-1 text-left">{r.label}</span>
-                <span className="text-slate-700 text-xs">{expanded === r.code ? "▲" : "▼"}</span>
+                <span className="text-slate-400 text-xs">{expanded === r.code ? "▲" : "▼"}</span>
               </button>
               {expanded === r.code && (
                 <div className="px-4 pb-4 border-t border-[#2a2a3a]">

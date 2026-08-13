@@ -175,7 +175,7 @@ export default function SpiderclawPiDeploy() {
               {/* Arrow */}
               <div className="hidden md:flex flex-col items-center justify-center px-1 text-slate-600">
                 <div className="text-xs">↓</div>
-                <div className="text-[9px] font-mono text-slate-700">relay</div>
+                <div className="text-[9px] font-mono text-slate-400">relay</div>
               </div>
 
               {/* Tier 2: Mac Mini Edge AI */}
@@ -204,7 +204,7 @@ export default function SpiderclawPiDeploy() {
               {/* Arrow */}
               <div className="hidden md:flex flex-col items-center justify-center px-1 text-slate-600">
                 <div className="text-xs">↓</div>
-                <div className="text-[9px] font-mono text-slate-700">mesh</div>
+                <div className="text-[9px] font-mono text-slate-400">mesh</div>
               </div>
 
               {/* Tier 3: Pi Fleet */}
@@ -263,7 +263,7 @@ export default function SpiderclawPiDeploy() {
                         <div className="text-[9px] font-mono text-right w-28" style={{ color }}>{label}</div>
                         <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
                         <div className="text-[9px] font-mono text-slate-600 w-24">{note}</div>
-                        {i < 5 && <div className="absolute ml-[7.75rem] text-[8px] text-slate-700 translate-y-3.5">↓</div>}
+                        {i < 5 && <div className="absolute ml-[7.75rem] text-[8px] text-slate-400 translate-y-3.5">↓</div>}
                       </div>
                     ))}
                   </div>

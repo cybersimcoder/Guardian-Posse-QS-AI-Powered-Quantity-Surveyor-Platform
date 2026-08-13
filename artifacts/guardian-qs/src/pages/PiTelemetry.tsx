@@ -579,7 +579,7 @@ export default function PiTelemetry() {
               <div className="text-primary text-xs mb-3">PCTSD-CR · Sovereign Dispatch Compact Receipt</div>
               {FAM_PCT_PATENTS.map((p, i) => (
                 <div key={p.gp} className="flex items-center gap-2">
-                  <span className="text-slate-700">{String(i + 1).padStart(2, "0")}.</span>
+                  <span className="text-slate-400">{String(i + 1).padStart(2, "0")}.</span>
                   <span className="text-primary">{p.gp}</span>
                   <span className="text-slate-600">{p.code}</span>
                   <span className="text-slate-500">—</span>
@@ -590,7 +590,7 @@ export default function PiTelemetry() {
               <div className="pt-3 border-t border-white/5 text-slate-600">
                 chain: FAM-SC2 → FAM-PCT · next free GP-#1272
               </div>
-              <div className="text-slate-700">issued: {new Date().toISOString().slice(0, 10)} · Guardian Posse™</div>
+              <div className="text-slate-400">issued: {new Date().toISOString().slice(0, 10)} · Guardian Posse™</div>
             </div>
           </div>
         )}

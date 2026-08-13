@@ -200,7 +200,7 @@ export default function PredictiveSignalsPage() {
           <FilterPill active={filter === "schedule_slip"}        onClick={() => setFilter("schedule_slip")}       label="Schedule" />
           <FilterPill active={filter === "cost_overrun"}         onClick={() => setFilter("cost_overrun")}        label="Cost" />
           <FilterPill active={filter === "risk_crystallization"} onClick={() => setFilter("risk_crystallization")} label="Risk" />
-          <span className="mx-2 text-slate-700">|</span>
+          <span className="mx-2 text-slate-400">|</span>
           <FilterPill active={statusView === "active"} onClick={() => setStatusView("active")} label="Active only" />
           <FilterPill active={statusView === "all"}    onClick={() => setStatusView("all")}    label="Include promoted + dismissed" />
         </div>
@@ -227,7 +227,7 @@ export default function PredictiveSignalsPage() {
           </div>
         ) : sorted.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-slate-800 rounded-lg">
-            <Sparkles className="w-10 h-10 mx-auto text-slate-700" />
+            <Sparkles className="w-10 h-10 mx-auto text-slate-400" />
             <p className="text-slate-400 mt-3">No signals yet. Click "Re-run predictions" to generate them.</p>
             <p className="text-slate-600 text-xs mt-1">Signals are also auto-generated whenever you upload an XER or Excel schedule.</p>
           </div>

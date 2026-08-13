@@ -428,8 +428,8 @@ export default function GpFriends() {
             <div key={inv.code} className="rounded-xl p-4 border" style={{ background: BG, borderColor: `${inv.color}40` }}>
               <div className="text-xs font-mono font-bold mb-1" style={{ color: inv.color }}>{inv.code}</div>
               <div className="text-xs text-gray-300 font-medium mb-2 leading-snug">{inv.title}</div>
-              <div className="text-xs font-mono text-gray-600">{inv.gp}</div>
-              <div className="text-xs text-gray-600">Step {inv.step}</div>
+              <div className="text-xs font-mono text-slate-400">{inv.gp}</div>
+              <div className="text-xs text-slate-400">Step {inv.step}</div>
               <div className="mt-2 flex items-center gap-1">
                 <div className="w-1.5 h-1.5 rounded-full" style={{ background: EMERALD }} />
                 <span className="text-xs font-mono" style={{ color: EMERALD }}>submitted</span>
@@ -469,12 +469,12 @@ export default function GpFriends() {
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-mono font-bold" style={{ color: ref.color }}>{ref.chain}</span>
-                  <span className="text-xs font-mono text-gray-600">{ref.gp}</span>
+                  <span className="text-xs font-mono text-slate-400">{ref.gp}</span>
                 </div>
                 <div className="font-bold text-sm text-white mb-1 group-hover:underline">{ref.title}</div>
                 <div className="text-xs text-gray-400 leading-relaxed">{ref.desc}</div>
               </div>
-              <ArrowRight size={13} className="ml-auto flex-shrink-0 mt-1 text-gray-600 group-hover:text-gray-400" />
+              <ArrowRight size={13} className="ml-auto flex-shrink-0 mt-1 text-slate-400 group-hover:text-gray-400" />
             </a>
           ))}
         </div>

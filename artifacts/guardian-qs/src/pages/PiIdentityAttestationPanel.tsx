@@ -416,7 +416,7 @@ export default function PiIdentityAttestationPanel() {
                     ["CPU Model",                         wizCpu,      setWizCpu,      "Cortex-A72"],
                   ].map(([label, val, setter, ph]) => (
                     <div key={label as string}>
-                      <label className="text-xs font-mono text-slate-500 block mb-1">{label as string} <span className="text-slate-700">(optional)</span></label>
+                      <label className="text-xs font-mono text-slate-500 block mb-1">{label as string} <span className="text-slate-400">(optional)</span></label>
                       <input
                         value={val as string}
                         onChange={e => (setter as (v: string) => void)(e.target.value)}
@@ -508,7 +508,7 @@ export default function PiIdentityAttestationPanel() {
               ].map(([label, val, setter, ph, opt]) => (
                 <div key={label as string}>
                   <label className="text-xs font-mono text-slate-400 block mb-1">
-                    {label as string} {opt && <span className="text-slate-700">(optional)</span>}
+                    {label as string} {opt && <span className="text-slate-400">(optional)</span>}
                   </label>
                   <input value={val as string} onChange={e => (setter as (v: string) => void)(e.target.value)}
                     placeholder={ph as string}
@@ -594,8 +594,8 @@ export default function PiIdentityAttestationPanel() {
               {e.drift_fields?.length > 0 && (
                 <span className="text-amber-400/70 text-[10px]">{e.drift_fields.join(", ")}</span>
               )}
-              <span className="flex-1 text-slate-700 truncate text-[10px]">{e.fingerprint.slice(0, 20)}…</span>
-              <span className="text-[9px] text-slate-700 shrink-0" title="CRTA">{e.crta_tag.slice(0, 8)}…</span>
+              <span className="flex-1 text-slate-400 truncate text-[10px]">{e.fingerprint.slice(0, 20)}…</span>
+              <span className="text-[9px] text-slate-400 shrink-0" title="CRTA">{e.crta_tag.slice(0, 8)}…</span>
             </div>
           ))}
         </div>
@@ -623,19 +623,19 @@ export default function PiIdentityAttestationPanel() {
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
           {[
             ["Pi boots", "text-slate-400"],
-            ["→", "text-slate-700"],
+            ["→", "text-slate-400"],
             ["PIAC: request nonce", "text-violet-400"],
-            ["→", "text-slate-700"],
+            ["→", "text-slate-400"],
             ["PIAA: derive fingerprint", "text-violet-400"],
-            ["→", "text-slate-700"],
+            ["→", "text-slate-400"],
             ["PIAB: hash boot chain", "text-violet-400"],
-            ["→", "text-slate-700"],
+            ["→", "text-slate-400"],
             ["sign(nonce+fingerprint)", "text-cyan-400"],
-            ["→", "text-slate-700"],
+            ["→", "text-slate-400"],
             ["Hub verifies sig + drift", "text-cyan-400"],
-            ["→", "text-slate-700"],
+            ["→", "text-slate-400"],
             ["PASS → HTPR issues JWT", "text-emerald-400"],
-            ["|", "text-slate-700"],
+            ["|", "text-slate-400"],
             ["DRIFT → PIAG quarantine", "text-red-400"],
           ].map(([label, color], i) => (
             <span key={i} className={color}>{label}</span>

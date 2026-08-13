@@ -778,7 +778,7 @@ export default function VeriGateSovereignBridge() {
               </a>
             ))}
           </div>
-          <p className="text-center text-[11px] font-mono text-slate-700 mt-6">
+          <p className="text-center text-[11px] font-mono text-slate-400 mt-6">
             FAM-VGS · GP-#1623–#1632 · Blockchain on blockchain with codewords Ω₁–Ω₄ · Gate A (7L) × Gate B (6L) · All submissions 2026-08-01
           </p>
         </div>

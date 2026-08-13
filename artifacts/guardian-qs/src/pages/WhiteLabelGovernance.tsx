@@ -462,7 +462,7 @@ export default function WhiteLabelGovernance() {
               <div key={inv.code} className="rounded-xl px-4 py-3"
                 style={{ background: CARD, border: `1px solid ${inv.color}25` }}>
                 <div className="text-[11px] font-mono font-bold mb-0.5" style={{ color: inv.color }}>{inv.code}</div>
-                <div className="text-[10px] font-mono text-gray-600 mb-1">{inv.gp}</div>
+                <div className="text-[10px] font-mono text-slate-400 mb-1">{inv.gp}</div>
                 <div className="text-xs text-gray-300 leading-tight">{inv.title}</div>
               </div>
             ))}
@@ -521,7 +521,7 @@ export default function WhiteLabelGovernance() {
                       style={{ background: statusColor(co.status) + "18", color: statusColor(co.status), border: `1px solid ${statusColor(co.status)}40` }}>
                       {co.status}
                     </span>
-                    <span className="text-xs font-mono text-gray-600">{co.change_type}</span>
+                    <span className="text-xs font-mono text-slate-400">{co.change_type}</span>
                   </div>
                   {co.change_title && <div className="text-sm text-white mb-1">{co.change_title}</div>}
                   {co.receipt_hash && (
@@ -532,7 +532,7 @@ export default function WhiteLabelGovernance() {
                   {co.reviewer_note && (
                     <div className="text-xs text-gray-400 mt-1 italic">Note: {co.reviewer_note}</div>
                   )}
-                  <div className="text-[11px] font-mono text-gray-600 mt-2">{fmt(co.created_at)}</div>
+                  <div className="text-[11px] font-mono text-slate-400 mt-2">{fmt(co.created_at)}</div>
                 </div>
               ))}
             </div>
@@ -584,14 +584,14 @@ export default function WhiteLabelGovernance() {
             </div>
 
             {loadingOrders && (
-              <div className="text-center py-12 font-mono text-sm text-gray-600">Loading…</div>
+              <div className="text-center py-12 font-mono text-sm text-slate-400">Loading…</div>
             )}
 
             {!loadingOrders && orders.length === 0 && (
               <div className="flex flex-col items-center justify-center py-12 rounded-2xl"
                 style={{ background: CARD, border: `1px solid ${BORDER}` }}>
                 <Inbox size={32} style={{ color: "#374151", marginBottom: "0.75rem" }} />
-                <p className="text-sm font-mono text-gray-600">No change orders yet</p>
+                <p className="text-sm font-mono text-slate-400">No change orders yet</p>
               </div>
             )}
 
@@ -647,11 +647,11 @@ export default function WhiteLabelGovernance() {
                         )}
                       </div>
                       <div className="flex items-center gap-3 mt-1">
-                        <span className="flex items-center gap-1 text-[11px] font-mono text-gray-600">
+                        <span className="flex items-center gap-1 text-[11px] font-mono text-slate-400">
                           <Clock size={10} /> {fmt(co.created_at)}
                         </span>
                         {co.reviewed_at && (
-                          <span className="text-[11px] font-mono text-gray-600">reviewed {fmt(co.reviewed_at)}</span>
+                          <span className="text-[11px] font-mono text-slate-400">reviewed {fmt(co.reviewed_at)}</span>
                         )}
                       </div>
                     </div>
@@ -722,31 +722,31 @@ export default function WhiteLabelGovernance() {
                     <div className="px-5 pb-5 pt-0 space-y-3 border-t" style={{ borderColor: BORDER }}>
                       {co.description && (
                         <div>
-                          <div className="text-[10px] font-mono text-gray-600 mb-1">DESCRIPTION</div>
+                          <div className="text-[10px] font-mono text-slate-400 mb-1">DESCRIPTION</div>
                           <p className="text-sm text-gray-300 leading-relaxed">{co.description}</p>
                         </div>
                       )}
                       {co.affected_components && (
                         <div>
-                          <div className="text-[10px] font-mono text-gray-600 mb-1">AFFECTED COMPONENTS</div>
+                          <div className="text-[10px] font-mono text-slate-400 mb-1">AFFECTED COMPONENTS</div>
                           <p className="text-sm text-gray-300">{co.affected_components}</p>
                         </div>
                       )}
                       {co.deployment_id && (
                         <div>
-                          <div className="text-[10px] font-mono text-gray-600 mb-1">DEPLOYMENT ID</div>
+                          <div className="text-[10px] font-mono text-slate-400 mb-1">DEPLOYMENT ID</div>
                           <p className="text-sm font-mono text-violet-300/80">{co.deployment_id}</p>
                         </div>
                       )}
                       {co.receipt_hash && (
                         <div>
-                          <div className="text-[10px] font-mono text-gray-600 mb-1">WLGCO-CR RECEIPT</div>
+                          <div className="text-[10px] font-mono text-slate-400 mb-1">WLGCO-CR RECEIPT</div>
                           <p className="text-[11px] font-mono text-violet-400/60 break-all">{co.receipt_hash}</p>
                         </div>
                       )}
                       {effStatus === "pending" && (
                         <div>
-                          <div className="text-[10px] font-mono text-gray-600 mb-1">REVIEWER NOTE (optional)</div>
+                          <div className="text-[10px] font-mono text-slate-400 mb-1">REVIEWER NOTE (optional)</div>
                           <textarea rows={2} value={reviewNote[co.id] ?? ""} onChange={e => setReviewNote(n => ({ ...n, [co.id]: e.target.value }))}
                             placeholder="Add a note for the partner…"
                             className="w-full px-3 py-2 rounded-lg text-sm text-white outline-none resize-none"
@@ -755,7 +755,7 @@ export default function WhiteLabelGovernance() {
                       )}
                       {co.reviewer_note && effStatus !== "pending" && (
                         <div>
-                          <div className="text-[10px] font-mono text-gray-600 mb-1">REVIEWER NOTE</div>
+                          <div className="text-[10px] font-mono text-slate-400 mb-1">REVIEWER NOTE</div>
                           <p className="text-sm text-gray-400 italic">{co.reviewer_note}</p>
                         </div>
                       )}
@@ -792,12 +792,12 @@ export default function WhiteLabelGovernance() {
               <div className="flex flex-col items-center justify-center py-10 rounded-2xl"
                 style={{ background: CARD, border: `1px solid ${BORDER}` }}>
                 <KeyRound size={28} style={{ color: "#374151", marginBottom: "0.75rem" }} />
-                <p className="text-sm font-mono text-gray-600">No agreement acks on file</p>
+                <p className="text-sm font-mono text-slate-400">No agreement acks on file</p>
               </div>
             )}
 
             {acksLoading && (
-              <div className="text-center py-10 font-mono text-sm text-gray-600">Loading…</div>
+              <div className="text-center py-10 font-mono text-sm text-slate-400">Loading…</div>
             )}
 
             {acks.length > 0 && (
@@ -806,7 +806,7 @@ export default function WhiteLabelGovernance() {
                   <thead>
                     <tr style={{ background: CARD, borderBottom: `1px solid ${BORDER}` }}>
                       {["Partner email", "Org", "Version", "Hash (truncated)", "Acked at", "Status"].map(h => (
-                        <th key={h} className="text-left px-4 py-3 font-mono text-gray-600 uppercase tracking-wider text-[10px]">{h}</th>
+                        <th key={h} className="text-left px-4 py-3 font-mono text-slate-400 uppercase tracking-wider text-[10px]">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -917,19 +917,19 @@ export default function WhiteLabelGovernance() {
                 )}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="col-span-2">
-                    <label className="block text-xs font-mono text-gray-600 mb-1.5">Partner email *</label>
+                    <label className="block text-xs font-mono text-slate-400 mb-1.5">Partner email *</label>
                     <input type="email" value={coEmail} onChange={e => setCoEmail(e.target.value)}
                       placeholder="partner@org.com" className="w-full px-3 py-2 rounded-lg text-sm text-white outline-none"
                       style={{ background: "#ffffff08", border: `1px solid #ffffff15` }} />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-gray-600 mb-1.5">Organisation</label>
+                    <label className="block text-xs font-mono text-slate-400 mb-1.5">Organisation</label>
                     <input type="text" value={coOrg} onChange={e => setCoOrg(e.target.value)}
                       placeholder="Org name" className="w-full px-3 py-2 rounded-lg text-sm text-white outline-none"
                       style={{ background: "#ffffff08", border: `1px solid #ffffff15` }} />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-gray-600 mb-1.5">Deployment ID</label>
+                    <label className="block text-xs font-mono text-slate-400 mb-1.5">Deployment ID</label>
                     <input type="text" value={coDeployId} onChange={e => setCoDeployId(e.target.value)}
                       placeholder="e.g. bfs-nuclear-001" className="w-full px-3 py-2 rounded-lg text-sm text-white outline-none"
                       style={{ background: "#ffffff08", border: `1px solid #ffffff15` }} />
@@ -937,7 +937,7 @@ export default function WhiteLabelGovernance() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-gray-600 mb-1.5">Change type *</label>
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5">Change type *</label>
                   <select value={coType} onChange={e => setCoType(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg text-sm text-white outline-none"
                     style={{ background: "#0d1021", border: `1px solid #ffffff15` }}>
@@ -946,21 +946,21 @@ export default function WhiteLabelGovernance() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-gray-600 mb-1.5">Change title *</label>
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5">Change title *</label>
                   <input type="text" value={coTitle} onChange={e => setCoTitle(e.target.value)}
                     placeholder="Brief summary of the change" className="w-full px-3 py-2 rounded-lg text-sm text-white outline-none"
                     style={{ background: "#ffffff08", border: `1px solid #ffffff15` }} />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-gray-600 mb-1.5">Affected components</label>
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5">Affected components</label>
                   <input type="text" value={coComponents} onChange={e => setCoComponents(e.target.value)}
                     placeholder="e.g. SpiderClaw agent, Pi firmware, evidence pack" className="w-full px-3 py-2 rounded-lg text-sm text-white outline-none"
                     style={{ background: "#ffffff08", border: `1px solid #ffffff15` }} />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-gray-600 mb-1.5">Priority</label>
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5">Priority</label>
                   <div className="grid grid-cols-2 gap-2">
                     {PRIORITY_OPTS.map(p => (
                       <button key={p.value} onClick={() => setCoPriority(p.value)}
@@ -977,7 +977,7 @@ export default function WhiteLabelGovernance() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-gray-600 mb-1.5">Description</label>
+                  <label className="block text-xs font-mono text-slate-400 mb-1.5">Description</label>
                   <textarea rows={3} value={coDesc} onChange={e => setCoDesc(e.target.value)}
                     placeholder="What does this change do, why is it needed, and what is the rollback plan?"
                     className="w-full px-3 py-2 rounded-lg text-sm text-white outline-none resize-none"
