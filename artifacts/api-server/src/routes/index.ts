@@ -728,6 +728,24 @@ router.use("/c2edge", c2EdgeRouter);
 import { hubProvisionRouter } from "./hub-provision.js";
 router.use("/hub-provision", hubProvisionRouter);
 
+// ── FAM-ARG: Assessor Report Generation Suite (GP-#2080–#2089) ───────────────
+// 10-invention report layer: SAR (ARGA — narrative audit report + determination),
+// POAM (ARGB — CA-5 plan of action, 30/90/180-day milestone schedule),
+// executive summary (ARGC — AO/C-suite one-pager, risk color, recommendation),
+// control findings table (ARGD — S/S-P/NS rows per SP 800-53A),
+// evidence citation index (ARGE — CRTA-tag→control citation lookup),
+// risk posture statement (ARGF — AO/ISSO-signable residual-risk statement),
+// continuous authorization report (ARGG — SP 800-137 trend+re-attest schedule),
+// assessor handoff package (ARGH — completeness-checked 6-doc bundle manifest),
+// audit trail export (ARGI — JSONL for Splunk/Elastic/Archer/XACTA/Drata/Vanta),
+// and report quantum seal (ARGQ — ML-KEM-768/SHA-384 AO submission package).
+// Patent: GP-NP-119 (preparing).
+// Regulatory: NIST SP 800-53A, SP 800-37 Rev 2, SP 800-115, SP 800-137,
+//             SP 800-18 (SSP/SAR), OMB A-130, CMMC L2 Assessment Guide,
+//             DoD CMMC Scoping Guide, CISA CNSA 2.0, NIST SP 800-208.
+import { argRouter } from "./assessor-report-gen.js";
+router.use("/arg", argRouter);
+
 // ── FAM-CEA: Compliance Evidence & Audit Package Suite (GP-#2070–#2079) ──────
 // 10-invention evidence layer: control evidence mapper (CEAA — CRTA→control+remark),
 // audit remark engine (CEAB — SSP-ready human remarks per control), evidence chain
