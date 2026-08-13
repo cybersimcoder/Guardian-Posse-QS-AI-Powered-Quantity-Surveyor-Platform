@@ -555,11 +555,11 @@ export default function DroneCommandHub() {
               <Cpu className="w-4 h-4" />AI Governer<ArrowRight className="w-3.5 h-3.5" />
             </div>
           </Link>
-          <a href="/guardianposse-grid/gp-governer-council">
+          <Link href="/govrnd-council">
             <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/8 text-emerald-300 text-sm font-semibold hover:bg-emerald-500/15 transition-colors cursor-pointer">
               <Network className="w-4 h-4" />Gov^rnd Council<ArrowRight className="w-3.5 h-3.5" />
             </div>
-          </a>
+          </Link>
         </section>
 
         {/* ── Receipt strip ── */}
