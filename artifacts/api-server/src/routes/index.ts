@@ -992,6 +992,7 @@ import piaRouter from "./pi-identity-attestation.js";
 import fccRouter from "./fleet-command-crypto.js";
 import hncRouter from "./hub-network-control.js";
 import pqrRouter from "./pq-key-rotation.js";
+import staRouter from "./sovereign-threat-analytics.js";
 router.use("/spn", spnRouter);
 router.use("/air", airRouter);
 router.use("/cbs", cbsRouter);
@@ -1004,6 +1005,7 @@ router.use("/pi-ia", piaRouter);
 router.use("/fcc", fccRouter);
 router.use("/hnc", hncRouter);
 router.use("/pqr", pqrRouter);
+router.use("/sta", staRouter);
 
 // ── Patent Filing Asset Server — Drawing PDFs for applications #56–#58 ───────
 // Auditors access USPTO filing packets directly from the GP Codec Sovereignty
