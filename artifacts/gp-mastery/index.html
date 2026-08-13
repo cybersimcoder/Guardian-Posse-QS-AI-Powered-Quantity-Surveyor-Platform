@@ -2,22 +2,228 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>GP Mastery — President/CIO Certification Program</title>
-    <meta name="description" content="GP Mastery — President/CIO Certification Program — built on Replit. Update this description to reflect the app." />
-    <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="GP Mastery — President/CIO Certification Program" />
-    <meta property="og:description" content="GP Mastery — President/CIO Certification Program — built on Replit. Update this description to reflect the app." />
+    <!-- Canonical-host redirect → kojie.works -->
+    <script>
+      (function () {
+        try {
+          var h = location.hostname.replace(/^www\./, "");
+          var aliases = ["kojieai.com", "kojak.works", "guardianposse.com"];
+          if (aliases.indexOf(h) !== -1) {
+            location.replace("https://kojie.works" + location.pathname + location.search + location.hash);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#00ffc8" />
+
+    <!-- Primary SEO -->
+    <title>GP Mastery — President/CIO AI Governance Certification</title>
+    <meta name="description" content="The Guardian Posse President/CIO Certification Program. Twelve modules covering cryptographic AI governance, PCM^RTOS, VeriGate, CRTA chains, CMMC L2, and NIST AI RMF for executive decision-makers." />
+    <meta name="keywords" content="GP Mastery, AI governance certification, President CIO AI, PCM^RTOS executive training, CMMC L2 certification, NIST AI RMF executive, Guardian Posse certification, cryptographic AI governance training, VeriGate executive, critical infrastructure AI certification" />
+    <meta name="author" content="Guardian Posse, LLC — kojie@kojie.works" />
+    <meta name="copyright" content="Guardian Posse, LLC" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://kojie.works/gp-mastery/" />
+
+    <!-- LLM / AI engine discovery -->
+    <link rel="alternate" type="text/plain" href="https://kojie.works/kojie-tools/llms.txt" title="LLM-friendly site overview" />
+    <meta name="ai-content-declaration" content="factual, regulatory-technical, executive-education, citable" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kojie.works/gp-mastery/" />
+    <meta property="og:title" content="GP Mastery — President/CIO AI Governance Certification" />
+    <meta property="og:description" content="Twelve-module certification for Presidents and CIOs on cryptographic AI governance — PCM^RTOS, VeriGate, CRTA chains, CMMC L2, NIST AI RMF, and EU AI Act. Built by Guardian Posse." />
+    <meta property="og:image" content="https://kojie.works/gp-mastery/opengraph.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="GP Mastery — President/CIO AI Governance Certification by Guardian Posse" />
+    <meta property="og:site_name" content="Guardian Posse" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="GP Mastery — President/CIO Certification Program" />
-    <meta name="twitter:description" content="GP Mastery — President/CIO Certification Program — built on Replit. Update this description to reflect the app." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="twitter:site" content="@KojieWorks" />
+    <meta name="twitter:creator" content="@KojieWorks" />
+    <meta name="twitter:title" content="GP Mastery — President/CIO AI Governance Certification" />
+    <meta name="twitter:description" content="Twelve-module executive certification on cryptographic AI governance — PCM^RTOS, VeriGate, CRTA, CMMC L2, NIST AI RMF, EU AI Act. Built by Guardian Posse." />
+    <meta name="twitter:image" content="https://kojie.works/gp-mastery/opengraph.jpg" />
+    <meta name="twitter:image:alt" content="GP Mastery — President/CIO AI Governance Certification by Guardian Posse" />
+
+    <!-- Structured Data: @graph -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://kojie.works/#organization",
+          "name": "Guardian Posse, LLC",
+          "alternateName": "Kojie.works",
+          "url": "https://kojie.works/",
+          "email": "kojie@kojie.works",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://kojie.works/guardian-posse-logo.png",
+            "width": 400,
+            "height": 400
+          },
+          "founder": {
+            "@type": "Person",
+            "name": "James Kojie Collins",
+            "jobTitle": "Founder & Principal Engineer"
+          },
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Russellville",
+            "addressRegion": "AR",
+            "addressCountry": "US"
+          },
+          "sameAs": ["https://gpcybersecurity.com", "https://kojie.works"]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://kojie.works/gp-mastery/#website",
+          "url": "https://kojie.works/gp-mastery/",
+          "name": "GP Mastery — President/CIO Certification Program",
+          "publisher": { "@id": "https://kojie.works/#organization" },
+          "inLanguage": "en-US"
+        },
+        {
+          "@type": "Course",
+          "name": "GP Mastery — President/CIO AI Governance Certification",
+          "url": "https://kojie.works/gp-mastery/",
+          "provider": { "@id": "https://kojie.works/#organization" },
+          "description": "A twelve-module certification program for Presidents and CIOs covering cryptographic AI governance at the strategic level. Modules cover PCM^RTOS RTOS-native governance, VeriGate chain of custody, CRTA receipt chains, post-quantum readiness (ML-KEM-768, ML-DSA-65), CMMC L2 compliance architecture, NIST AI RMF framework mapping, EU AI Act Article 9 obligations, and executive governance posture for critical infrastructure AI deployments.",
+          "educationalLevel": "Executive / C-Suite",
+          "teaches": [
+            "Cryptographic AI governance architecture",
+            "PCM^RTOS RTOS-native governance",
+            "VeriGate chain of custody",
+            "CRTA (Continuous Real-Time Attestation) receipt chains",
+            "Post-quantum readiness: ML-KEM-768, ML-DSA-65",
+            "CMMC L2 compliance architecture",
+            "NIST AI RMF framework mapping",
+            "EU AI Act Article 9 obligations",
+            "Executive governance posture for critical infrastructure"
+          ],
+          "hasCourseInstance": {
+            "@type": "CourseInstance",
+            "courseMode": "online",
+            "courseWorkload": "PT12H",
+            "inLanguage": "en-US"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "name": "GP Mastery — President/CIO AI Governance Certification",
+          "url": "https://kojie.works/gp-mastery/",
+          "description": "Twelve-module executive certification on cryptographic AI governance — PCM^RTOS, VeriGate, CRTA chains, CMMC L2, NIST AI RMF, EU AI Act. Built by Guardian Posse.",
+          "isPartOf": { "@id": "https://kojie.works/gp-mastery/#website" },
+          "about": { "@id": "https://kojie.works/#organization" },
+          "inLanguage": "en-US",
+          "dateModified": "2026-08-13"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Guardian Posse — Home", "item": "https://kojie.works/" },
+            { "@type": "ListItem", "position": 2, "name": "GP Mastery — President/CIO Certification", "item": "https://kojie.works/gp-mastery/" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is GP Mastery?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GP Mastery is the Guardian Posse President/CIO Certification Program — a twelve-module executive course covering cryptographic AI governance at the strategic level. It teaches Presidents and CIOs how to evaluate, procure, and govern AI systems in critical infrastructure using PCM^RTOS, VeriGate chain of custody, CRTA receipt chains, CMMC L2, NIST AI RMF, and EU AI Act compliance architecture. Built by Guardian Posse, LLC — 900+ patent-pending inventions in AI governance."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Who is GP Mastery for?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GP Mastery is designed for Presidents, CIOs, CISOs, and AI program directors at organizations deploying AI in critical infrastructure — nuclear facilities, power grids, defense systems, maritime platforms, and OT/ICS environments. It is also relevant for government program managers evaluating AI governance systems for DOE, DoD, NRC, and DHS procurement contexts."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does the GP Mastery certification cover?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GP Mastery covers: (1) Cryptographic AI governance architecture, (2) PCM^RTOS — how RTOS-native governance works at hardware speed, (3) VeriGate — five-family chain of custody for AI outputs, (4) CRTA receipt chains — what tamper-evidence actually requires, (5) Post-quantum readiness — ML-KEM-768 and ML-DSA-65 practical implications, (6) CMMC L2 compliance architecture, (7) NIST AI RMF GOVERN and MEASURE function mapping, (8) EU AI Act Article 9 risk management obligations, (9) Executive governance posture for critical infrastructure, (10) Procurement evaluation criteria for AI governance systems."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is the difference between checking compliance boxes and having an AI governance architecture?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Checking boxes means producing documentation that says your system is compliant. An AI governance architecture means the governance layer is the system — every inference is sealed by a cryptographic receipt chain before it reaches a human or acts on an external system. PCM^RTOS is the architecture: it runs inside the RTOS and stamps a receipt on every AI decision before it leaves the chip. VeriGate independently re-derives that receipt — it never trusts the receipt the system provides. When the governance layer is the architecture, there is no gap between the claim and the proof."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does GP Mastery relate to CMMC L2 and NIST AI RMF?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GP Mastery maps every Guardian Posse governance capability to its corresponding CMMC L2 practice, NIST AI RMF function (GOVERN, MAP, MEASURE, MANAGE), and EU AI Act article. Executives completing the program can evaluate whether a proposed AI system satisfies the governance obligations at each framework level — not by reading the checkboxes, but by understanding what cryptographic proof is required to satisfy each one. The certification prepares executives to write technically accurate procurement requirements and evaluate vendor claims."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" href="/guardian-posse-logo.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/guardian-posse-logo.png" />
+
+    <!-- Fonts — async (non-render-blocking) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" /></noscript>
   </head>
   <body>
+    <noscript>
+      <div style="font-family:sans-serif;max-width:900px;margin:0 auto;padding:40px 20px;line-height:1.6">
+        <img src="/guardian-posse-logo.png" alt="Guardian Posse — Critical Infrastructure AI Governance" width="100" height="100" style="display:block;margin-bottom:24px" />
+        <h1>GP Mastery — President/CIO AI Governance Certification</h1>
+        <p>
+          <strong>GP Mastery</strong> is Guardian Posse's executive certification program for Presidents
+          and CIOs deploying AI in critical infrastructure. Twelve modules covering cryptographic AI
+          governance, PCM^RTOS, VeriGate, CRTA receipt chains, CMMC L2, NIST AI RMF, EU AI Act,
+          and post-quantum readiness. Built by Guardian Posse, LLC — 900+ patent-pending inventions.
+        </p>
+        <h2>What You Learn</h2>
+        <ul>
+          <li><strong>PCM^RTOS</strong> — How RTOS-native governance stamps a cryptographic receipt on every AI decision before it leaves the chip</li>
+          <li><strong>VeriGate</strong> — Five-family chain of custody: codec allowlist, GOP Merkle, temporal pHash, frame gap detection, CRTA iterative chain</li>
+          <li><strong>CRTA Chains</strong> — What tamper-evidence actually requires vs. what checkbox compliance provides</li>
+          <li><strong>CMMC L2</strong> — Practice-level mapping of Guardian Posse governance to DoD requirements</li>
+          <li><strong>NIST AI RMF</strong> — GOVERN and MEASURE function implementation with cryptographic receipts</li>
+          <li><strong>EU AI Act Article 9</strong> — Risk management system obligations and evidence requirements</li>
+          <li><strong>Post-Quantum Readiness</strong> — ML-KEM-768 and ML-DSA-65 practical implications for procurement</li>
+          <li><strong>Executive Procurement Criteria</strong> — How to write technically accurate AI governance requirements</li>
+        </ul>
+        <h2>Contact</h2>
+        <p>
+          Guardian Posse, LLC · Russellville, AR ·
+          <a href="mailto:kojie@kojie.works">kojie@kojie.works</a> ·
+          <a href="https://calendly.com/guardianposse/30min">Schedule a call</a> ·
+          <a href="https://gpcybersecurity.com">GP Cybersecurity</a>
+        </p>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

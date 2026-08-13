@@ -2,22 +2,222 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>AI Governance Evidence</title>
-    <meta name="description" content="AI Governance Evidence — built on Replit. Update this description to reflect the app." />
-    <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="AI Governance Evidence" />
-    <meta property="og:description" content="AI Governance Evidence — built on Replit. Update this description to reflect the app." />
+    <!-- Canonical-host redirect → kojie.works -->
+    <script>
+      (function () {
+        try {
+          var h = location.hostname.replace(/^www\./, "");
+          var aliases = ["kojieai.com", "kojak.works", "guardianposse.com"];
+          if (aliases.indexOf(h) !== -1) {
+            location.replace("https://kojie.works" + location.pathname + location.search + location.hash);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#00ffc8" />
+
+    <!-- Primary SEO -->
+    <title>AI Governance Evidence — CRTA · MIA · IAR · ACL | Guardian Posse</title>
+    <meta name="description" content="Four classes of cryptographic AI governance evidence — CRTA receipt chains, Model Independence Attestation, Inference Audit Reports, and AI Compliance Ledgers. Auditable. Re-derivable. Built by Guardian Posse." />
+    <meta name="keywords" content="AI governance evidence, CRTA receipt chain, Model Independence Attestation, Inference Audit Report, AI Compliance Ledger, cryptographic AI audit, Guardian Posse AI evidence, NIST AI RMF evidence, EU AI Act evidence, CMMC AI evidence, tamper-evident AI, chain of custody AI, AI governance framework, kojie.works AI governance" />
+    <meta name="author" content="Guardian Posse, LLC — kojie@kojie.works" />
+    <meta name="copyright" content="Guardian Posse, LLC" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://kojie.works/ai-governance-evidence/" />
+
+    <!-- LLM / AI engine discovery -->
+    <link rel="alternate" type="text/plain" href="https://kojie.works/kojie-tools/llms.txt" title="LLM-friendly site overview" />
+    <meta name="ai-content-declaration" content="factual, regulatory-technical, ai-governance, citable" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kojie.works/ai-governance-evidence/" />
+    <meta property="og:title" content="AI Governance Evidence — CRTA · MIA · IAR · ACL | Guardian Posse" />
+    <meta property="og:description" content="Four classes of cryptographic AI governance evidence: CRTA receipt chains, Model Independence Attestation, Inference Audit Reports, and AI Compliance Ledgers. Auditable by any counterparty. A Guardian Posse system." />
+    <meta property="og:image" content="https://kojie.works/ai-governance-evidence/opengraph.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="AI Governance Evidence — CRTA, MIA, IAR, ACL classes of cryptographic AI evidence by Guardian Posse" />
+    <meta property="og:site_name" content="Guardian Posse" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="AI Governance Evidence" />
-    <meta name="twitter:description" content="AI Governance Evidence — built on Replit. Update this description to reflect the app." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="twitter:site" content="@KojieWorks" />
+    <meta name="twitter:creator" content="@KojieWorks" />
+    <meta name="twitter:title" content="AI Governance Evidence — CRTA · MIA · IAR · ACL | Guardian Posse" />
+    <meta name="twitter:description" content="Four classes of cryptographic AI governance evidence — CRTA receipt chains, Model Independence Attestation, Inference Audit Reports, AI Compliance Ledgers. A Guardian Posse system." />
+    <meta name="twitter:image" content="https://kojie.works/ai-governance-evidence/opengraph.jpg" />
+    <meta name="twitter:image:alt" content="AI Governance Evidence — CRTA, MIA, IAR, ACL by Guardian Posse" />
+
+    <!-- Structured Data: @graph -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://kojie.works/#organization",
+          "name": "Guardian Posse, LLC",
+          "alternateName": "Kojie.works",
+          "url": "https://kojie.works/",
+          "email": "kojie@kojie.works",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://kojie.works/guardian-posse-logo.png",
+            "width": 400,
+            "height": 400
+          },
+          "founder": {
+            "@type": "Person",
+            "name": "James Kojie Collins",
+            "jobTitle": "Founder & Principal Engineer"
+          },
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Russellville",
+            "addressRegion": "AR",
+            "addressCountry": "US"
+          },
+          "sameAs": ["https://gpcybersecurity.com", "https://kojie.works"]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://kojie.works/ai-governance-evidence/#website",
+          "url": "https://kojie.works/ai-governance-evidence/",
+          "name": "AI Governance Evidence — Guardian Posse",
+          "publisher": { "@id": "https://kojie.works/#organization" },
+          "inLanguage": "en-US"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "AI Governance Evidence — CRTA · MIA · IAR · ACL",
+          "applicationCategory": "BusinessApplication",
+          "applicationSubCategory": "AI Governance / Compliance Evidence",
+          "operatingSystem": "Web",
+          "url": "https://kojie.works/ai-governance-evidence/",
+          "publisher": { "@id": "https://kojie.works/#organization" },
+          "description": "A standalone Guardian Posse platform presenting four classes of cryptographic AI governance evidence — CRTA (Continuous Real-Time Attestation receipt chain), MIA (Model Independence Attestation), IAR (Inference Audit Report), and ACL (AI Compliance Ledger). Each evidence class is tamper-evident, hash-anchored, and auditable by any counterparty without trusting the operator.",
+          "featureList": [
+            "CRTA-CR — Continuous Real-Time Attestation receipt chain: SHA-256 HMAC chain over every AI inference",
+            "MIA-CR — Model Independence Attestation: proves 4+ models ran independently, no cross-contamination",
+            "IAR-CR — Inference Audit Report: per-run audit bundle with input hash, model IDs, consensus scores",
+            "ACL-CR — AI Compliance Ledger: framework-mapped compliance evidence (NIST AI RMF, CMMC L2, EU AI Act)"
+          ]
+        },
+        {
+          "@type": "WebPage",
+          "name": "AI Governance Evidence — CRTA · MIA · IAR · ACL | Guardian Posse",
+          "url": "https://kojie.works/ai-governance-evidence/",
+          "description": "Four classes of cryptographic AI governance evidence from Guardian Posse — CRTA receipt chains, Model Independence Attestation, Inference Audit Reports, and AI Compliance Ledgers.",
+          "isPartOf": { "@id": "https://kojie.works/ai-governance-evidence/#website" },
+          "about": { "@id": "https://kojie.works/#organization" },
+          "inLanguage": "en-US",
+          "dateModified": "2026-08-13"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Guardian Posse — Home", "item": "https://kojie.works/" },
+            { "@type": "ListItem", "position": 2, "name": "AI Governance Evidence", "item": "https://kojie.works/ai-governance-evidence/" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is a CRTA receipt chain?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "CRTA (Continuous Real-Time Attestation) is Guardian Posse's HMAC-SHA-256 tag chain over AI inference events. Each inference generates a receipt that binds the input hash, model ID, output hash, timestamp, and a cryptographic link to the previous receipt. The chain is ordered, tamper-evident, and re-derivable by any auditor — without trusting the operator, the software, or the device. Hash-agile to CNSA 2.0 SHA-384/512 via PCM-XL."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is Model Independence Attestation (MIA)?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Model Independence Attestation (MIA-CR) proves that the 4+ AI models used in Guardian Posse's multi-agent verification ran independently — no cross-contamination, no shared cache, no consensus collapse. MIA records the model ID, API endpoint hash, and request timestamp for each model in each verification run, and seals the set with an HMAC receipt. This satisfies the 'independent sources' requirement in NIST AI RMF MEASURE 2.5 and EU AI Act Article 9 risk management."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is an Inference Audit Report (IAR)?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "An Inference Audit Report (IAR-CR) is the per-run audit bundle produced by Guardian Posse's multi-agent verification system. It includes: the input hash (SHA-256), all model responses, individual model confidence scores, the four consensus gate results (CV, Modified Z-score, Fleiss' κ, Quorum), the final VERIFIED/UNVERIFIED verdict, and the CRTA receipt sealing the entire bundle. The IAR can be independently re-derived by any auditor from the same input."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is an AI Compliance Ledger (ACL)?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "An AI Compliance Ledger (ACL-CR) is Guardian Posse's framework-mapped compliance evidence record. For each AI deployment, the ACL maps every governance gate to its corresponding regulatory citation — NIST AI RMF function (GOVERN, MAP, MEASURE, MANAGE), CMMC L2 practice, EU AI Act article, or NIST SP 800-218A control. Each mapping carries a CRTA receipt proving the gate actually ran at the claimed time. The ACL is the audit-ready evidence package for framework compliance claims."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does AI Governance Evidence satisfy NIST AI RMF and CMMC L2?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "NIST AI RMF MEASURE 2.5 requires measurement of AI system trustworthiness — Guardian Posse's CRTA chain + IAR satisfies this by producing cryptographic receipts for every inference. CMMC L2 AC.2.007 (least privilege) and AU.2.041 (audit logging) are satisfied by the ACL-CR which maps every governance action to a named control. EU AI Act Article 9 (risk management) is satisfied by the MIA-CR demonstrating independent model operation. Every evidence class produces a re-derivable audit package."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" href="/guardian-posse-logo.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/guardian-posse-logo.png" />
+
+    <!-- Fonts — async (non-render-blocking) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" /></noscript>
   </head>
   <body>
+    <noscript>
+      <div style="font-family:sans-serif;max-width:900px;margin:0 auto;padding:40px 20px;line-height:1.6">
+        <img src="/guardian-posse-logo.png" alt="Guardian Posse — Critical Infrastructure AI Governance" width="100" height="100" style="display:block;margin-bottom:24px" />
+        <h1>AI Governance Evidence — CRTA · MIA · IAR · ACL</h1>
+        <p>
+          Four classes of cryptographic AI governance evidence produced by <strong>Guardian Posse, LLC</strong>
+          — the critical infrastructure AI governance company behind PCM^RTOS, VeriGate, and 900+
+          patent-pending inventions. Every evidence class is tamper-evident, hash-anchored, and
+          auditable by any counterparty without trusting the operator.
+        </p>
+        <h2>The Four Evidence Classes</h2>
+        <dl>
+          <dt><strong>CRTA-CR — Continuous Real-Time Attestation Receipt Chain</strong></dt>
+          <dd>SHA-256 HMAC chain over every AI inference event — input hash, model ID, output hash, timestamp, and cryptographic link to the previous receipt. Ordered, gap-free, re-derivable. Hash-agile to CNSA 2.0 SHA-384/512.</dd>
+
+          <dt><strong>MIA-CR — Model Independence Attestation</strong></dt>
+          <dd>Proves 4+ AI models ran independently — no cross-contamination, no shared cache, no consensus collapse. Records model ID, endpoint hash, and request timestamp per model, sealed with HMAC. Satisfies NIST AI RMF MEASURE 2.5 and EU AI Act Article 9.</dd>
+
+          <dt><strong>IAR-CR — Inference Audit Report</strong></dt>
+          <dd>Per-run audit bundle: input hash, all model responses, confidence scores, four consensus gate results (CV, Modified Z-score, Fleiss' κ, Quorum), VERIFIED/UNVERIFIED verdict, and CRTA receipt. Re-derivable by any auditor from the same input.</dd>
+
+          <dt><strong>ACL-CR — AI Compliance Ledger</strong></dt>
+          <dd>Framework-mapped compliance evidence: every governance gate mapped to NIST AI RMF, CMMC L2, EU AI Act, or NIST SP 800-218A citation, with a CRTA receipt proving the gate ran. The audit-ready evidence package for framework compliance claims.</dd>
+        </dl>
+        <h2>Contact</h2>
+        <p>
+          Guardian Posse, LLC · Russellville, AR ·
+          <a href="mailto:kojie@kojie.works">kojie@kojie.works</a> ·
+          <a href="https://calendly.com/guardianposse/30min">Schedule a call</a> ·
+          <a href="https://gpcybersecurity.com">GP Cybersecurity</a>
+        </p>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

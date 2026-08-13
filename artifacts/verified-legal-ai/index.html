@@ -2,22 +2,41 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <!-- Canonical-host redirect → kojie.works -->
+    <script>
+      (function () {
+        try {
+          var h = location.hostname.replace(/^www\./, "");
+          var aliases = ["kojieai.com", "kojak.works", "guardianposse.com"];
+          if (aliases.indexOf(h) !== -1) {
+            location.replace("https://kojie.works" + location.pathname + location.search + location.hash);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <!-- Accessible zoom: no maximum-scale so users can zoom freely -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b1220" />
 
     <!-- Primary SEO -->
-    <title>Guardian Posse — Verified Legal AI | Chain of Custody for the Law</title>
-    <meta name="description" content="Every citation independently re-derived. Every run sealed into a sha256-chained receipt. SOC II · EU AI Act · NIST AI RMF. A Guardian Posse system — 500+ filed innovations." />
-    <meta name="keywords" content="Guardian Posse, legal AI verification, citation verification, chain of custody legal research, AI hallucination detection legal, primary authority verification, verified legal reasoning, SOC II legal AI, PCM receipt chain" />
+    <title>Verified Legal AI — Chain of Custody for Legal Research | Guardian Posse</title>
+    <meta name="description" content="Every citation independently re-derived before it reaches a lawyer. Every run sealed into a SHA-256-chained receipt. SOC II · EU AI Act · NIST AI RMF. 900+ filed innovations. A Guardian Posse system." />
+    <meta name="keywords" content="Guardian Posse, legal AI verification, citation verification, chain of custody legal research, AI hallucination detection legal, primary authority verification, verified legal reasoning, SOC II legal AI, PCM receipt chain, multi-agent legal verification, NIST AI RMF legal, EU AI Act legal AI" />
     <meta name="author" content="Guardian Posse, LLC — kojie@kojie.works" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="copyright" content="Guardian Posse, LLC" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://kojie.works/verified-legal-ai/" />
+
+    <!-- LLM / AI engine discovery -->
+    <link rel="alternate" type="text/plain" href="https://kojie.works/kojie-tools/llms.txt" title="LLM-friendly site overview" />
+    <link rel="alternate" type="text/plain" href="https://kojie.works/kojie-tools/llms-full.txt" title="LLM-friendly full reference" />
+    <meta name="ai-content-declaration" content="factual, regulatory-technical, legal-verification, citable" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://kojie.works/verified-legal-ai/" />
-    <meta property="og:title" content="Guardian Posse — Verified Legal AI | Chain of Custody for the Law" />
-    <meta property="og:description" content="Every citation independently re-derived before it reaches a lawyer. Every run sealed into a sha256-chained receipt. SOC II · EU AI Act · NIST AI RMF. 500+ filed innovations." />
+    <meta property="og:title" content="Verified Legal AI — Chain of Custody for Legal Research | Guardian Posse" />
+    <meta property="og:description" content="Every citation independently re-derived before it reaches a lawyer. Every run sealed into a SHA-256-chained receipt. SOC II · EU AI Act · NIST AI RMF. 900+ filed innovations. A Guardian Posse system." />
     <meta property="og:image" content="https://kojie.works/verified-legal-ai/opengraph.jpg" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="720" />
@@ -30,80 +49,192 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@KojieWorks" />
     <meta name="twitter:creator" content="@KojieWorks" />
-    <meta name="twitter:title" content="Guardian Posse — Verified Legal AI | Chain of Custody for the Law" />
-    <meta name="twitter:description" content="Every citation independently re-derived. Every run sealed into a sha256-chained receipt. SOC II · EU AI Act · NIST AI RMF. 500+ filed innovations." />
+    <meta name="twitter:title" content="Verified Legal AI — Chain of Custody for Legal Research | Guardian Posse" />
+    <meta name="twitter:description" content="Every citation independently re-derived. Every run sealed into a SHA-256-chained receipt. SOC II · EU AI Act · NIST AI RMF. 900+ filed innovations. A Guardian Posse system." />
     <meta name="twitter:image" content="https://kojie.works/verified-legal-ai/opengraph.jpg" />
-    <meta name="twitter:image:alt" content="Guardian Posse — Verified Legal AI, a chain of custody for legal reasoning" />
+    <meta name="twitter:image:alt" content="Guardian Posse — Verified Legal AI, chain of custody for legal reasoning" />
 
-    <!-- Structured Data: SoftwareApplication -->
+    <!-- Structured Data: @graph (Google-recommended single-script pattern) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "Guardian Posse — Verified Legal AI",
-      "applicationCategory": "BusinessApplication",
-      "applicationSubCategory": "Legal",
-      "operatingSystem": "Web",
-      "url": "https://kojie.works/verified-legal-ai/",
-      "description": "Every citation independently re-derived before it reaches a lawyer. Every run sealed into a sha256-chained cryptographic receipt. SOC II · EU AI Act · NIST AI RMF. 500+ filed innovations. A Guardian Posse system.",
-      "publisher": {
-        "@type": "Organization",
-        "name": "Guardian Posse, LLC",
-        "url": "https://kojie.works",
-        "logo": "https://kojie.works/verified-legal-ai/logo.svg"
-      }
-    }
-    </script>
-
-    <!-- Structured Data: Organization -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Guardian Posse, LLC",
-      "alternateName": "Kojie.works",
-      "url": "https://kojie.works/",
-      "email": "kojie@kojie.works",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Russellville",
-        "addressRegion": "AR",
-        "addressCountry": "US"
-      }
-    }
-    </script>
-
-    <!-- Structured Data: WebSite -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Guardian Posse — Verified Legal AI",
-      "url": "https://kojie.works/verified-legal-ai/",
-      "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" },
-      "inLanguage": "en-US"
-    }
-    </script>
-
-    <!-- Structured Data: WebPage -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      "name": "Guardian Posse — Verified Legal AI | Chain of Custody for the Law",
-      "url": "https://kojie.works/verified-legal-ai/",
-      "description": "Citation-verified legal research with a chain of custody. Verification reduces unsupported citations — it is not a guarantee of legal correctness.",
-      "isPartOf": { "@type": "WebSite", "url": "https://kojie.works/verified-legal-ai/" },
-      "inLanguage": "en-US"
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://kojie.works/#organization",
+          "name": "Guardian Posse, LLC",
+          "alternateName": "Kojie.works",
+          "url": "https://kojie.works/",
+          "email": "kojie@kojie.works",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://kojie.works/guardian-posse-logo.png",
+            "width": 400,
+            "height": 400
+          },
+          "founder": {
+            "@type": "Person",
+            "name": "James Kojie Collins",
+            "jobTitle": "Founder & Principal Engineer"
+          },
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Russellville",
+            "addressRegion": "AR",
+            "addressCountry": "US"
+          },
+          "sameAs": ["https://gpcybersecurity.com", "https://kojie.works"]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://kojie.works/verified-legal-ai/#website",
+          "url": "https://kojie.works/verified-legal-ai/",
+          "name": "Guardian Posse — Verified Legal AI",
+          "description": "Chain of custody for legal research — every citation independently re-derived, every run sealed into a SHA-256-chained receipt.",
+          "publisher": { "@id": "https://kojie.works/#organization" },
+          "inLanguage": "en-US",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://kojie.works/verified-legal-ai/?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Guardian Posse — Verified Legal AI",
+          "applicationCategory": "BusinessApplication",
+          "applicationSubCategory": "Legal / AI Verification",
+          "operatingSystem": "Web",
+          "url": "https://kojie.works/verified-legal-ai/",
+          "publisher": { "@id": "https://kojie.works/#organization" },
+          "description": "Every citation independently re-derived before it reaches a lawyer. Every run sealed into a SHA-256-chained cryptographic receipt. Multi-agent AI verification catches hallucinated citations and overruled law. SOC II · EU AI Act · NIST AI RMF. 900+ filed innovations.",
+          "featureList": [
+            "Every citation independently re-derived — not assumed, not self-reported",
+            "Multi-agent verification: 4+ independent models check every cite simultaneously",
+            "Four consensus gates: CV, Modified Z-score, Fleiss' κ, Quorum — all must pass",
+            "SHA-256-chained receipt for every run — tamper-evident, durable, re-derivable",
+            "Catches hallucinated citations, overruled law, and misquoted statutes",
+            "Chain of custody from query to reviewed output",
+            "NIST AI RMF MEASURE 2.5 — independent evidence of trustworthiness",
+            "EU AI Act Article 9 — risk management for high-risk AI in legal context"
+          ],
+          "offers": {
+            "@type": "Offer",
+            "description": "Contact Guardian Posse for enterprise pricing and API access."
+          }
+        },
+        {
+          "@type": "WebPage",
+          "name": "Verified Legal AI — Chain of Custody for Legal Research | Guardian Posse",
+          "url": "https://kojie.works/verified-legal-ai/",
+          "description": "Citation-verified legal research with a chain of custody. Verification reduces unsupported citations — it is not a guarantee of legal correctness.",
+          "isPartOf": { "@id": "https://kojie.works/verified-legal-ai/#website" },
+          "about": { "@id": "https://kojie.works/#organization" },
+          "inLanguage": "en-US",
+          "dateModified": "2026-08-13"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Guardian Posse — Home", "item": "https://kojie.works/" },
+            { "@type": "ListItem", "position": 2, "name": "Verified Legal AI — Chain of Custody for the Law", "item": "https://kojie.works/verified-legal-ai/" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is Verified Legal AI?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Verified Legal AI is Guardian Posse's multi-agent legal research system where every citation is independently re-derived — not assumed, not self-reported by the AI that generated it. Four or more independent AI models check every citation simultaneously against primary authority. Four consensus gates must all pass (Coefficient of Variation ≤ 1.0%, Modified Z-score ≤ 3.5, Fleiss' κ ≥ 0.75, Quorum). Every run is sealed into a SHA-256-chained cryptographic receipt. The system catches hallucinated citations, overruled law, and misquoted statutes before they reach a lawyer."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does multi-agent legal citation verification work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Each legal citation is submitted simultaneously to 4+ independent AI models. Each model independently locates and verifies the primary authority — the actual statute, case, or regulation cited. The results are compared using four statistical gates: Coefficient of Variation (CV ≤ 1.0%), Modified Z-score for outlier detection (|Mᵢ| ≤ 3.5), Fleiss' κ for inter-model agreement (≥ 0.75), and Quorum (simple majority). If any gate fails, the citation surfaces as UNVERIFIED. Every run — pass or fail — is sealed with a cryptographic receipt any auditor can re-derive."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What types of legal errors does Verified Legal AI catch?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Verified Legal AI catches: (1) Hallucinated citations — case names, docket numbers, or statutory sections that do not exist; (2) Overruled or reversed cases — citations to precedent that has since been overruled; (3) Misquoted text — citations that exist but where the quoted language differs from the actual holding; (4) Wrong jurisdiction — citations to law from a different state or circuit than the one applicable; (5) Superseded statutes — citations to statutory text that has since been amended or repealed. Verification reduces unsupported citations — it is not a guarantee of legal correctness."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is the chain of custody for legal research?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Every Verified Legal AI run produces a SHA-256-chained receipt that binds the query input hash, model IDs, verification verdicts, and timestamp. The chain is ordered, tamper-evident, and re-derivable — any auditor can verify that the cited output came from the stated verification run without trusting the operator or the AI. This chain of custody satisfies NIST AI RMF MEASURE 2.5 (independent trustworthiness evidence), EU AI Act Article 9 (risk management documentation), and SOC II audit trail requirements."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does Verified Legal AI relate to NIST AI RMF and EU AI Act?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "NIST AI RMF MEASURE 2.5 requires measurement of AI system trustworthiness with independent evidence — Verified Legal AI's multi-agent consensus receipts satisfy this directly. EU AI Act Article 9 requires high-risk AI systems (which include AI used for legal interpretation) to implement risk management systems — the cryptographic receipt chain is the risk management record. Each run produces an Inference Audit Report (IAR) that maps to specific framework controls, making the compliance evidence auditable rather than self-reported."
+              }
+            }
+          ]
+        }
+      ]
     }
     </script>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Fonts — async (non-render-blocking, Core Web Vitals safe) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" /></noscript>
   </head>
   <body>
+    <noscript>
+      <div style="font-family:sans-serif;max-width:900px;margin:0 auto;padding:40px 20px;line-height:1.6">
+        <img src="/guardian-posse-logo.png" alt="Guardian Posse — Verified Legal AI" width="100" height="100" style="display:block;margin-bottom:24px" />
+        <h1>Verified Legal AI — Chain of Custody for Legal Research</h1>
+        <p>
+          <strong>Verified Legal AI</strong> by Guardian Posse — every citation independently
+          re-derived before it reaches a lawyer. Every run sealed into a SHA-256-chained
+          cryptographic receipt. 4+ independent AI models. Four consensus gates must all pass.
+          Catches hallucinated citations, overruled law, and misquoted statutes.
+          SOC II · EU AI Act · NIST AI RMF. 900+ filed innovations.
+        </p>
+        <h2>How It Works</h2>
+        <ul>
+          <li><strong>Independent re-derivation</strong> — each citation is checked by 4+ models simultaneously against primary authority</li>
+          <li><strong>Four consensus gates</strong> — CV ≤ 1.0%, Modified Z-score ≤ 3.5, Fleiss' κ ≥ 0.75, Quorum — all must pass</li>
+          <li><strong>Cryptographic receipt</strong> — every run sealed into a SHA-256-chained receipt; tamper-evident, durable, re-derivable</li>
+          <li><strong>Chain of custody</strong> — from query to reviewed output, every step has a receipt</li>
+          <li><strong>VERIFIED / UNVERIFIED verdict</strong> — no ambiguity; any failure surfaces as UNVERIFIED</li>
+        </ul>
+        <h2>What It Catches</h2>
+        <ul>
+          <li>Hallucinated citations — case names, dockets, statutory sections that don't exist</li>
+          <li>Overruled or reversed precedent</li>
+          <li>Misquoted text — citation exists but the quoted language differs from the actual holding</li>
+          <li>Wrong jurisdiction citations</li>
+          <li>Superseded or amended statutes</li>
+        </ul>
+        <p><em>Verification reduces unsupported citations — it is not a guarantee of legal correctness.</em></p>
+        <h2>Contact</h2>
+        <p>
+          Guardian Posse, LLC · Russellville, AR ·
+          <a href="mailto:kojie@kojie.works">kojie@kojie.works</a> ·
+          <a href="https://calendly.com/guardianposse/30min">Schedule a call</a>
+        </p>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

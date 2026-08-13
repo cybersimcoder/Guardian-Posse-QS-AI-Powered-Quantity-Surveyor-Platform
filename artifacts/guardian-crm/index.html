@@ -2,22 +2,213 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <!-- Canonical-host redirect → kojie.works -->
+    <script>
+      (function () {
+        try {
+          var h = location.hostname.replace(/^www\./, "");
+          var aliases = ["kojieai.com", "kojak.works", "guardianposse.com"];
+          if (aliases.indexOf(h) !== -1) {
+            location.replace("https://kojie.works" + location.pathname + location.search + location.hash);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#00ffc8" />
+
+    <!-- Primary SEO -->
     <title>Guardian Posse CRM — Provable Business Development</title>
-    <meta name="description" content="Guardian Posse CRM — Provable Business Development — built on Replit. Update this description to reflect the app." />
-    <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="Guardian Posse CRM — Provable Business Development" />
-    <meta property="og:description" content="Guardian Posse CRM — Provable Business Development — built on Replit. Update this description to reflect the app." />
+    <meta name="description" content="Every sales touch sealed with a cryptographic receipt. Guardian Posse CRM gives your BD team a tamper-evident pipeline where every deal milestone is CRTA-chained and auditable." />
+    <meta name="keywords" content="Guardian Posse CRM, provable business development, CRTA receipt chain, AI governance CRM, cryptographic pipeline, tamper-evident sales, Guardian Posse business development, kojie.works CRM" />
+    <meta name="author" content="Guardian Posse, LLC — kojie@kojie.works" />
+    <meta name="copyright" content="Guardian Posse, LLC" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://kojie.works/guardian-crm/" />
+
+    <!-- LLM / AI engine discovery -->
+    <link rel="alternate" type="text/plain" href="https://kojie.works/kojie-tools/llms.txt" title="LLM-friendly site overview" />
+    <meta name="ai-content-declaration" content="factual, regulatory-technical, business-development, citable" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kojie.works/guardian-crm/" />
+    <meta property="og:title" content="Guardian Posse CRM — Provable Business Development" />
+    <meta property="og:description" content="Every sales touch sealed with a cryptographic receipt. Guardian Posse CRM — tamper-evident pipeline where every deal milestone is CRTA-chained and auditable. A Guardian Posse system." />
+    <meta property="og:image" content="https://kojie.works/guardian-crm/opengraph.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="Guardian Posse CRM — Provable Business Development with CRTA receipt chain" />
+    <meta property="og:site_name" content="Guardian Posse" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@KojieWorks" />
+    <meta name="twitter:creator" content="@KojieWorks" />
     <meta name="twitter:title" content="Guardian Posse CRM — Provable Business Development" />
-    <meta name="twitter:description" content="Guardian Posse CRM — Provable Business Development — built on Replit. Update this description to reflect the app." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="twitter:description" content="Every sales touch sealed with a cryptographic receipt. Tamper-evident pipeline where every deal milestone is CRTA-chained. A Guardian Posse system." />
+    <meta name="twitter:image" content="https://kojie.works/guardian-crm/opengraph.jpg" />
+    <meta name="twitter:image:alt" content="Guardian Posse CRM — Provable Business Development with CRTA receipt chain" />
+
+    <!-- Structured Data: @graph (Google-recommended single-script pattern) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://kojie.works/#organization",
+          "name": "Guardian Posse, LLC",
+          "alternateName": "Kojie.works",
+          "url": "https://kojie.works/",
+          "email": "kojie@kojie.works",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://kojie.works/guardian-posse-logo.png",
+            "width": 400,
+            "height": 400
+          },
+          "founder": {
+            "@type": "Person",
+            "name": "James Kojie Collins",
+            "jobTitle": "Founder & Principal Engineer"
+          },
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Russellville",
+            "addressRegion": "AR",
+            "addressCountry": "US"
+          },
+          "sameAs": ["https://gpcybersecurity.com", "https://kojie.works"]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://kojie.works/guardian-crm/#website",
+          "url": "https://kojie.works/guardian-crm/",
+          "name": "Guardian Posse CRM",
+          "description": "Provable Business Development — every deal touch sealed with a CRTA cryptographic receipt chain.",
+          "publisher": { "@id": "https://kojie.works/#organization" },
+          "inLanguage": "en-US"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Guardian Posse CRM — Provable Business Development",
+          "applicationCategory": "BusinessApplication",
+          "applicationSubCategory": "CRM / Sales Pipeline",
+          "operatingSystem": "Web",
+          "url": "https://kojie.works/guardian-crm/",
+          "publisher": { "@id": "https://kojie.works/#organization" },
+          "description": "A cryptographically provable CRM for Guardian Posse's BD team. Every pipeline stage, contact event, and deal milestone is sealed with a CRTA (Continuous Real-Time Attestation) receipt chain — tamper-evident, hash-anchored, and auditable by any counterparty. No CRM claim goes unreceipted.",
+          "featureList": [
+            "CRTA-chained deal timeline — every touch has a tamper-evident receipt",
+            "Contact chain of custody — first touch through close, receipted",
+            "Pipeline stages with cryptographic milestone seals",
+            "AI-assisted outreach with multi-agent verification",
+            "Guardian Posse relay sync with gpcybersecurity.com",
+            "OTComply-integrated compliance posture per prospect",
+            "Exportable CRTA audit package for regulatory BD contexts"
+          ]
+        },
+        {
+          "@type": "WebPage",
+          "name": "Guardian Posse CRM — Provable Business Development",
+          "url": "https://kojie.works/guardian-crm/",
+          "description": "Every sales touch sealed with a cryptographic receipt. Guardian Posse CRM — tamper-evident pipeline where every deal milestone is CRTA-chained and auditable.",
+          "isPartOf": { "@id": "https://kojie.works/guardian-crm/#website" },
+          "about": { "@id": "https://kojie.works/#organization" },
+          "inLanguage": "en-US",
+          "dateModified": "2026-08-13"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Guardian Posse — Home", "item": "https://kojie.works/" },
+            { "@type": "ListItem", "position": 2, "name": "Guardian Posse CRM — Provable Business Development", "item": "https://kojie.works/guardian-crm/" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is Guardian Posse CRM?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Guardian Posse CRM is a provable business development platform where every deal touch, contact event, and pipeline milestone is sealed with a CRTA (Continuous Real-Time Attestation) cryptographic receipt. Unlike conventional CRMs that store notes with no verifiability, Guardian Posse CRM produces a tamper-evident hash-anchored chain any counterparty can audit. Built by Guardian Posse, LLC — the critical infrastructure AI governance company with 900+ patent-pending inventions."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is Provable Business Development?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Provable Business Development means every claim made in the sales process is backed by a cryptographic receipt — not a CRM note, not a screenshot, not a self-reported entry. When Guardian Posse tells a prospect that a demo happened, that a commitment was made, or that a compliance posture was shared, the CRTA chain proves it. Every touch is hash-anchored (SHA-256, hash-agile to CNSA 2.0) and sealed before any network hop."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does the CRTA receipt chain work in a CRM context?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "CRTA (Continuous Real-Time Attestation) is Guardian Posse's HMAC-SHA-256 tag chain. In the CRM, every deal event — first contact, demo, proposal sent, objection handled, close — generates a CRTA receipt that includes the event type, timestamp, actor ID, and a cryptographic link to the previous receipt. The chain is ordered, tamper-evident, and re-derivable. Any auditor can verify the full BD timeline without trusting the CRM operator."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Who uses Guardian Posse CRM?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Guardian Posse CRM is used internally by the Guardian Posse business development team for DOE/EM contractor outreach, NRC licensee partnerships, silicon and licensing partner conversations for PCM^RTOS, and CMMC L2 / critical infrastructure compliance engagements. The CRM is the operational layer behind gpcybersecurity.com business development."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" href="/guardian-posse-logo.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/guardian-posse-logo.png" />
+
+    <!-- Fonts — async (non-render-blocking, Core Web Vitals safe) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" /></noscript>
   </head>
   <body>
+    <noscript>
+      <div style="font-family:sans-serif;max-width:900px;margin:0 auto;padding:40px 20px;line-height:1.6">
+        <img src="/guardian-posse-logo.png" alt="Guardian Posse — Critical Infrastructure AI Governance" width="100" height="100" style="display:block;margin-bottom:24px" />
+        <h1>Guardian Posse CRM — Provable Business Development</h1>
+        <p>
+          <strong>Guardian Posse CRM</strong> is the operational BD layer for Guardian Posse, LLC —
+          the critical infrastructure AI governance company behind PCM^RTOS, VeriGate, Guardian QS,
+          and 900+ patent-pending inventions. Every deal touch is sealed with a CRTA cryptographic receipt.
+          No CRM claim goes unreceipted.
+        </p>
+        <h2>What Makes It Provable</h2>
+        <ul>
+          <li>Every pipeline event generates a CRTA (Continuous Real-Time Attestation) receipt</li>
+          <li>Hash-anchored (SHA-256, hash-agile to CNSA 2.0 SHA-384/512)</li>
+          <li>Tamper-evident chain — ordered, gap-free, re-derivable by any auditor</li>
+          <li>AI-assisted outreach with multi-agent verification (not self-reported)</li>
+          <li>OTComply-integrated compliance posture per prospect</li>
+          <li>Guardian Posse relay sync with gpcybersecurity.com</li>
+        </ul>
+        <h2>Contact</h2>
+        <p>
+          Guardian Posse, LLC · Russellville, AR ·
+          <a href="mailto:kojie@kojie.works">kojie@kojie.works</a> ·
+          <a href="https://calendly.com/guardianposse/30min">Schedule a call</a> ·
+          <a href="https://gpcybersecurity.com">GP Cybersecurity</a>
+        </p>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
