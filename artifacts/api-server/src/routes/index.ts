@@ -374,6 +374,27 @@ router.use(fpeTrainingPacksRouter);
 import piNodesRouter from "./piNodes.js";
 router.use(piNodesRouter);
 
+// ── Hub Integrity & Tamper Monitoring — GP-#1886–#1888 ───────────────────────
+// POST /api/hub/seal                (admin) Run harden-hub.sh + record seal
+// GET  /api/hub/integrity           (admin) Latest seal record + tamper summary
+// POST /api/hub/report-tamper       (node/admin) Pi tamper report → hub alert
+// GET  /api/hub/tamper-log          (admin) Full tamper event log
+// POST /api/hub/tamper-log/:id/ack  (admin) Acknowledge investigated event
+// Regulatory: SI-7, IR-6, AU-2, AU-9, CA-7
+import hubIntegrityRouter from "./hub-integrity.js";
+router.use(hubIntegrityRouter);
+
+// ── Pi Network Sovereignty — GP-#1889 PILW-CR ────────────────────────────────
+// GET  /api/pi/network/info               Node network identity (IP, hostname)
+// GET  /api/pi/network/scan               ARP/neighbor scan → device list
+// GET  /api/pi/network/firewall/rules     Current allow/deny rules
+// POST /api/pi/network/firewall/allow     Allow an IP (admin-auth)
+// POST /api/pi/network/firewall/deny      Block an IP (admin-auth)
+// DELETE /api/pi/network/firewall/rules/:id  Remove a rule (admin-auth)
+// Regulatory: SC-7, AC-3, AC-17, CA-7, SI-4
+import piNetworkRouter from "./pi-network.js";
+router.use(piNetworkRouter);
+
 // ── Regulation Update Tracker — GP-#1992 ─────────────────────────────────────
 // Public read endpoints (frameworks, events, status) + admin-gated manual run.
 // MUST stay before protectedRouter — public endpoints need no auth.

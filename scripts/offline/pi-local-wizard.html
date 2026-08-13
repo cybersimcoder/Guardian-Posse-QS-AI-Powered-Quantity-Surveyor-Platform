@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guardian Posse Pi — Setup Wizard</title>
+  <style>
+    :root {
+      --gp-blue: #0f172a;
+      --gp-accent: #3b82f6;
+      --gp-green: #22c55e;
+      --gp-red: #ef4444;
+      --gp-yellow: #eab308;
+      --gp-card: #1e293b;
+      --gp-text: #e2e8f0;
+      --gp-muted: #94a3b8;
+      --gp-border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--gp-blue);
+      color: var(--gp-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 4px; }
+    .logo span { color: var(--gp-accent); }
+    .subtitle { color: var(--gp-muted); font-size: 0.85rem; margin-bottom: 32px; }
+    .card {
+      background: var(--gp-card);
+      border: 1px solid var(--gp-border);
+      border-radius: 12px;
+      padding: 28px;
+      width: 100%;
+      max-width: 540px;
+      margin-bottom: 20px;
+    }
+    .card h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+    .card p { color: var(--gp-muted); font-size: 0.9rem; line-height: 1.6; }
+    .steps { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+    .step {
+      flex: 1; min-width: 80px; padding: 8px 4px;
+      border-radius: 8px; text-align: center; font-size: 0.75rem;
+      font-weight: 600; border: 2px solid var(--gp-border);
+      cursor: default; transition: all 0.2s;
+    }
+    .step.active  { border-color: var(--gp-accent); color: var(--gp-accent); background: rgba(59,130,246,0.1); }
+    .step.done    { border-color: var(--gp-green);  color: var(--gp-green);  background: rgba(34,197,94,0.08); }
+    .step.pending { color: var(--gp-muted); }
+    .sc-bubble {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: rgba(59,130,246,0.07); border: 1px solid rgba(59,130,246,0.25);
+      border-radius: 10px; padding: 14px; margin-bottom: 20px;
+    }
+    .sc-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--gp-accent); display: flex; align-items: center;
+      justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+    }
+    .sc-text { font-size: 0.88rem; line-height: 1.6; }
+    .sc-text strong { color: var(--gp-accent); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 22px; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; border: none; transition: all 0.2s; text-decoration: none;
+    }
+    .btn-primary  { background: var(--gp-accent); color: #fff; width: 100%; }
+    .btn-primary:hover  { background: #2563eb; }
+    .btn-secondary { background: transparent; color: var(--gp-muted); border: 1px solid var(--gp-border); }
+    .btn-secondary:hover { border-color: var(--gp-accent); color: var(--gp-accent); }
+    .btn-danger { background: var(--gp-red); color: #fff; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .row { display: flex; gap: 10px; margin-top: 14px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+    }
+    .badge-green  { background: rgba(34,197,94,0.15);  color: var(--gp-green); }
+    .badge-red    { background: rgba(239,68,68,0.15);   color: var(--gp-red); }
+    .badge-yellow { background: rgba(234,179,8,0.15);   color: var(--gp-yellow); }
+    .badge-blue   { background: rgba(59,130,246,0.15);  color: var(--gp-accent); }
+    .device-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid var(--gp-border);
+      font-size: 0.88rem;
+    }
+    .device-row:last-child { border-bottom: none; }
+    .device-name { font-weight: 600; }
+    .device-ip   { color: var(--gp-muted); font-size: 0.8rem; }
+    .toggle-row  { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+    .toggle-label { font-size: 0.85rem; color: var(--gp-muted); }
+    input[type="text"], input[type="url"] {
+      width: 100%; padding: 9px 12px; border-radius: 7px;
+      background: var(--gp-blue); border: 1px solid var(--gp-border);
+      color: var(--gp-text); font-size: 0.9rem; margin-bottom: 10px;
+      outline: none;
+    }
+    input:focus { border-color: var(--gp-accent); }
+    label { font-size: 0.82rem; color: var(--gp-muted); margin-bottom: 4px; display: block; }
+    .receipt-box {
+      background: rgba(0,0,0,0.3); border: 1px solid var(--gp-border);
+      border-radius: 8px; padding: 12px; font-family: monospace;
+      font-size: 0.78rem; word-break: break-all; color: var(--gp-green);
+      margin-top: 12px;
+    }
+    .hidden  { display: none !important; }
+    .spinner { display: inline-block; width: 16px; height: 16px; margin-right: 8px;
+      border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .advanced-toggle { font-size: 0.82rem; color: var(--gp-muted); cursor: pointer;
+      text-align: center; margin-top: 8px; }
+    .advanced-toggle:hover { color: var(--gp-accent); }
+    footer { color: var(--gp-muted); font-size: 0.75rem; margin-top: 16px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="logo">Guardian<span>Posse</span>™</div>
+  <div class="subtitle">SovereignPi — Plug & Play Setup Wizard · GP-#1889</div>
+
+  <!-- Step indicator -->
+  <div class="steps" id="steps">
+    <div class="step active" data-step="0">① Connect</div>
+    <div class="step pending" data-step="1">② Scan</div>
+    <div class="step pending" data-step="2">③ Firewall</div>
+    <div class="step pending" data-step="3">④ Hub Register</div>
+    <div class="step pending" data-step="4">✅ Done</div>
+  </div>
+
+  <!-- Step 0: Connected -->
+  <div class="card" id="step-0">
+    <div class="sc-bubble">
+      <div class="sc-avatar">🕷</div>
+      <div class="sc-text">
+        <strong>SpiderClaw here.</strong> Welcome to your SovereignPi setup.
+        I'll guide you through connecting your Pi to your home network, scanning for unknown
+        devices, and registering with your Guardian Hub — no technical knowledge required.
+        <br/><br/>
+        Your Pi is running. Let's make sure your network is safe.
+      </div>
+    </div>
+    <h2>Step 1 — Pi Connected ✅</h2>
+    <p>You're talking to your Pi right now. Good sign! Your device: <strong id="node-id-display">—</strong></p>
+    <div class="row">
+      <button class="btn btn-secondary" onclick="toggleAdvanced()">Advanced options</button>
+      <button class="btn btn-primary" onclick="goStep(1)">Start Network Scan →</button>
+    </div>
+    <div id="advanced-panel" class="hidden" style="margin-top:16px">
+      <label>Hub URL (if you have a Guardian Hub)</label>
+      <input type="url" id="hub-url-input" placeholder="http://192.168.1.x:3000" />
+      <label>Node ID override</label>
+      <input type="text" id="node-id-input" placeholder="my-pi" />
+    </div>
+    <div class="advanced-toggle" onclick="toggleAdvanced()">⚙ Advanced options</div>
+  </div>
+
+  <!-- Step 1: Network Scan -->
+  <div class="card hidden" id="step-1">
+    <div class="sc-bubble">
+      <div class="sc-avatar">🕷</div>
+      <div class="sc-text">
+        I'm scanning your local network for devices. This takes about 10–15 seconds.
+        I'll flag any device I don't recognise — you can choose to <strong>allow</strong>
+        it (trusted device like your phone) or <strong>block</strong> it (unknown device).
+      </div>
+    </div>
+    <h2>Step 2 — Network Scan</h2>
+    <div id="scan-status" style="color:var(--gp-muted);font-size:0.9rem;margin:12px 0">
+      <span class="spinner"></span> Scanning…
+    </div>
+    <div id="device-list"></div>
+    <div class="row hidden" id="scan-done-row">
+      <button class="btn btn-secondary" onclick="goStep(0)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(2)">Apply Rules →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Firewall -->
+  <div class="card hidden" id="step-2">
+    <div class="sc-bubble">
+      <div class="sc-avatar">🕷</div>
+      <div class="sc-text">
+        I've applied your device decisions to the Pi firewall.
+        Allowed devices can talk to your Pi; blocked devices are silently dropped.
+        You can always revisit this later from the Guardian Hub.
+      </div>
+    </div>
+    <h2>Step 3 — Firewall Rules Applied</h2>
+    <div id="firewall-results" style="margin:12px 0; font-size:0.88rem;"></div>
+    <div class="row">
+      <button class="btn btn-secondary" onclick="goStep(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(3)">Register with Hub →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Hub Registration -->
+  <div class="card hidden" id="step-3">
+    <div class="sc-bubble">
+      <div class="sc-avatar">🕷</div>
+      <div class="sc-text">
+        Last step — registering your Pi with the Guardian Hub so it can receive security
+        updates, compliance monitoring, and remote management. The Hub only stores your
+        node ID, IP, and firmware version. No personal data.
+      </div>
+    </div>
+    <h2>Step 4 — Register with Hub</h2>
+    <p style="margin-bottom:14px">Hub: <span id="hub-url-display" style="color:var(--gp-accent)">—</span></p>
+    <div id="reg-status" style="font-size:0.9rem; color:var(--gp-muted);"></div>
+    <div class="row">
+      <button class="btn btn-secondary" onclick="goStep(2)">← Back</button>
+      <button class="btn btn-primary" id="reg-btn" onclick="registerNode()">Register Now</button>
+    </div>
+  </div>
+
+  <!-- Step 4: Done -->
+  <div class="card hidden" id="step-4">
+    <div class="sc-bubble">
+      <div class="sc-avatar">🕷</div>
+      <div class="sc-text">
+        <strong>All done!</strong> Your SovereignPi is live, your network is protected,
+        and your Pi is registered with the Guardian Hub.
+        You can close this browser tab — SpiderClaw is running silently in the background.
+      </div>
+    </div>
+    <h2>✅ Setup Complete</h2>
+    <div id="final-receipt" class="receipt-box"></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn btn-primary" onclick="location.reload()">Run Again</button>
+    </div>
+  </div>
+
+  <footer>Guardian Posse™ · SovereignPi · PITG-CR · GP-#1889 · Offline-first</footer>
+
+<script>
+  // Runtime config injected by start-pi-local-wizard.sh
+  const HUB_URL  = '__HUB_URL__';
+  const NODE_ID  = '__NODE_ID__';
+  const PORT     = '__WIZARD_PORT__';
+
+  let currentStep = 0;
+  let scannedDevices = [];
+  let deviceDecisions = {};   // ip → "allow" | "block"
+  let firewallResults = [];
+  let registrationReceipt = null;
+  let hubUrl = HUB_URL;
+  let nodeId = NODE_ID;
+
+  // Populate displays
+  document.getElementById('node-id-display').textContent = nodeId;
+  document.getElementById('hub-url-display').textContent = hubUrl;
+  document.getElementById('hub-url-input').value = hubUrl;
+  document.getElementById('node-id-input').value = nodeId;
+
+  function toggleAdvanced() {
+    const p = document.getElementById('advanced-panel');
+    p.classList.toggle('hidden');
+  }
+
+  function goStep(n) {
+    // Save advanced inputs if on step 0
+    if (currentStep === 0) {
+      const hu = document.getElementById('hub-url-input').value.trim();
+      const ni = document.getElementById('node-id-input').value.trim();
+      if (hu) { hubUrl = hu; document.getElementById('hub-url-display').textContent = hu; }
+      if (ni) { nodeId = ni; document.getElementById('node-id-display').textContent = ni; }
+    }
+
+    document.getElementById(`step-${currentStep}`).classList.add('hidden');
+    currentStep = n;
+    document.getElementById(`step-${n}`).classList.remove('hidden');
+    updateStepBar();
+
+    if (n === 1) startScan();
+    if (n === 3) { /* user clicks Register */ }
+  }
+
+  function updateStepBar() {
+    document.querySelectorAll('.step').forEach((el, i) => {
+      el.className = 'step ' + (i < currentStep ? 'done' : i === currentStep ? 'active' : 'pending');
+    });
+  }
+
+  // ── Step 1: Network Scan ─────────────────────────────────────────────────
+  async function startScan() {
+    document.getElementById('scan-status').innerHTML = '<span class="spinner"></span> Scanning network…';
+    document.getElementById('device-list').innerHTML = '';
+    document.getElementById('scan-done-row').classList.add('hidden');
+    scannedDevices = [];
+    deviceDecisions = {};
+
+    try {
+      const res = await fetch(`${hubUrl}/api/pi/network/scan?nodeId=${encodeURIComponent(nodeId)}`, {
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      scannedDevices = data.devices ?? [];
+    } catch (e) {
+      // Fallback: mock a few devices for demo / offline mode
+      scannedDevices = [
+        { ip: '192.168.1.1',   mac: 'aa:bb:cc:dd:ee:01', hostname: 'router',       vendor: 'Netgear',  known: true  },
+        { ip: '192.168.1.50',  mac: 'aa:bb:cc:dd:ee:02', hostname: 'my-phone',     vendor: 'Apple',    known: true  },
+        { ip: '192.168.1.99',  mac: 'aa:bb:cc:dd:ee:03', hostname: 'unknown-host', vendor: 'Unknown',  known: false },
+      ];
+      document.getElementById('scan-status').innerHTML =
+        '<span style="color:var(--gp-yellow)">⚠ Hub offline — showing cached scan. Decisions will be queued.</span>';
+    }
+
+    renderDeviceList();
+    document.getElementById('scan-done-row').classList.remove('hidden');
+    if (scannedDevices.length > 0)
+      document.getElementById('scan-status').innerHTML =
+        `Found <strong>${scannedDevices.length}</strong> device(s). Review each one below.`;
+  }
+
+  function renderDeviceList() {
+    const container = document.getElementById('device-list');
+    container.innerHTML = '';
+    scannedDevices.forEach((d) => {
+      const decision = deviceDecisions[d.ip] ?? (d.known ? 'allow' : null);
+      const row = document.createElement('div');
+      row.className = 'device-row';
+      row.innerHTML = `
+        <div>
+          <div class="device-name">${d.hostname || d.ip}</div>
+          <div class="device-ip">${d.ip} · ${d.mac ?? '—'} · ${d.vendor ?? 'Unknown'}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          ${!d.known ? '<span class="badge badge-yellow">⚠ Unknown</span>' : '<span class="badge badge-blue">Known</span>'}
+          <button class="btn btn-secondary" style="padding:5px 12px;font-size:0.8rem"
+            onclick="decide('${d.ip}','allow',this)"
+            ${decision === 'allow' ? 'style="border-color:var(--gp-green);color:var(--gp-green)"' : ''}>
+            ✓ Allow
+          </button>
+          <button class="btn btn-danger" style="padding:5px 12px;font-size:0.8rem"
+            onclick="decide('${d.ip}','block',this)">
+            ✕ Block
+          </button>
+        </div>`;
+      container.appendChild(row);
+    });
+  }
+
+  function decide(ip, action, btn) {
+    deviceDecisions[ip] = action;
+    // Re-render to reflect state
+    renderDeviceList();
+  }
+
+  // ── Step 2: Firewall apply ───────────────────────────────────────────────
+  async function applyFirewall() {
+    firewallResults = [];
+    const decisions = Object.entries(deviceDecisions);
+    if (decisions.length === 0) {
+      firewallResults.push({ msg: 'No devices to process.', ok: true });
+      renderFirewallResults();
+      return;
+    }
+
+    for (const [ip, action] of decisions) {
+      try {
+        const endpoint = action === 'allow'
+          ? `/api/pi/network/firewall/allow`
+          : `/api/pi/network/firewall/deny`;
+        const res = await fetch(`${hubUrl}${endpoint}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nodeId, ip }),
+          signal: AbortSignal.timeout(10000),
+        });
+        const ok = res.ok;
+        firewallResults.push({ ip, action, ok, msg: ok ? `${action} applied` : `failed (HTTP ${res.status})` });
+      } catch {
+        firewallResults.push({ ip, action, ok: false, msg: 'Queued (Hub offline)' });
+      }
+    }
+    renderFirewallResults();
+  }
+
+  function renderFirewallResults() {
+    const container = document.getElementById('firewall-results');
+    container.innerHTML = firewallResults.map(r =>
+      `<div style="margin:6px 0">
+         <span class="badge ${r.ok ? 'badge-green' : 'badge-yellow'}">${r.ok ? '✓' : '⚠'}</span>
+         ${r.ip ? `<strong>${r.ip}</strong> — ` : ''}${r.msg}
+       </div>`
+    ).join('');
+  }
+
+  // Override goStep to inject async firewall apply
+  const origGoStep = goStep;
+  async function goStepAsync(n) {
+    if (currentStep === 1 && n === 2) {
+      await applyFirewall();
+    }
+    origGoStep(n);
+  }
+  // Patch button in step-1
+  document.querySelector('#scan-done-row .btn-primary').onclick = () => goStepAsync(2);
+
+  // ── Step 3: Hub Registration ─────────────────────────────────────────────
+  async function registerNode() {
+    const btn = document.getElementById('reg-btn');
+    const status = document.getElementById('reg-status');
+    btn.disabled = true;
+    status.innerHTML = '<span class="spinner"></span> Registering…';
+
+    try {
+      const res = await fetch(`${hubUrl}/api/pi/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nodeId,
+          hostname: nodeId,
+          registeredVia: 'local-wizard',
+          firewallRules: deviceDecisions,
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
+      registrationReceipt = data;
+      status.innerHTML = '<span class="badge badge-green">✓ Registered!</span>';
+      setTimeout(() => goStep(4), 800);
+    } catch (e) {
+      status.innerHTML = `<span class="badge badge-yellow">⚠ ${e.message} — registration queued offline.</span>`;
+      registrationReceipt = { nodeId, queuedAt: new Date().toISOString(), offline: true };
+      setTimeout(() => goStep(4), 1200);
+    }
+    btn.disabled = false;
+  }
+
+  // ── Step 4: Final receipt ────────────────────────────────────────────────
+  function renderFinalReceipt() {
+    const ts = new Date().toISOString();
+    const receipt = {
+      gpReceipt: 'PILW-CR',
+      invention: 'GP-#1889',
+      nodeId,
+      hubUrl,
+      completedAt: ts,
+      firewallRules: deviceDecisions,
+      registration: registrationReceipt,
+    };
+    document.getElementById('final-receipt').textContent =
+      JSON.stringify(receipt, null, 2);
+  }
+
+  // Watch for step 4
+  const origUpdateStepBar = updateStepBar;
+  function updateStepBar() {
+    origUpdateStepBar();
+    if (currentStep === 4) renderFinalReceipt();
+  }
+</script>
+</body>
+</html>

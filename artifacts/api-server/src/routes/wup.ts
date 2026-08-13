@@ -411,10 +411,35 @@ router.get("/releases", requireAuth, requireSuperAdmin, async (_req: Request, re
 });
 
 // ── GET /wup/download-token ───────────────────────────────────────────────────
+// FIX GP-#1890: Require nodeId to be a registered node in wup_node_states
+// before issuing a download token. Unregistered nodes cannot obtain a valid
+// HMAC token and therefore cannot download Pi bundles.
+//
+// Regulatory: AC-3 (Access Enforcement), SI-7 (Software Integrity)
 
 router.get("/download-token", async (req: Request, res: Response) => {
   const { nodeId, releaseId: rId } = req.query as Record<string, string>;
   if (!nodeId || !rId) return res.status(400).json({ error: "nodeId + releaseId required" });
+
+  // ── Registration check — GP-#1890 security fix ──────────────────────────
+  try {
+    const nodeCheck = await db.execute(sql`
+      SELECT node_id FROM wup_node_states WHERE node_id = ${nodeId} LIMIT 1
+    `);
+    if ((nodeCheck.rows as any[]).length === 0) {
+      console.warn(`[wup] download-token denied: node "${nodeId}" not registered`);
+      return res.status(403).json({
+        error: "Node not registered. Complete first-boot registration before requesting a download token.",
+        nodeId,
+        regulatory: ["AC-3", "SI-7"],
+      });
+    }
+  } catch (dbErr) {
+    // If DB is unavailable, fail closed — do not issue a token.
+    console.error("[wup] download-token DB check failed:", dbErr);
+    return res.status(503).json({ error: "Registration check unavailable — retry shortly." });
+  }
+
   const token = hmac(HUB_KEY(), `${nodeId}|${rId}`);
   res.json({ token, nodeId, releaseId: rId });
 });

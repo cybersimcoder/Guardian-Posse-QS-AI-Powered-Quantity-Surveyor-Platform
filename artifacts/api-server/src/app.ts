@@ -342,6 +342,45 @@ app.use([
   "/api/nist",         "/api-server/api/nist",
 ], externalApiLimiter);
 
+// ── Pi dist-bundle download rate limiter (GP-#1890 clone-detection) ──────────
+// 5 downloads per IP per hour. If more than 3 unique IPs hit the endpoint
+// within the same hour we log a clone-attempt alert. The general 200/min
+// limiter still applies on top; this limiter is stricter and scoped to the
+// bundle path only.
+const piBundleDownloads = new Map<string, { count: number; hourStart: number }>();
+const PI_BUNDLE_MAX_PER_HOUR = 5;
+const piBundleIpTracker: { ts: number; ip: string }[] = [];
+
+function checkPiBundleRateLimit(ip: string): { allowed: boolean; remaining: number } {
+  const now = Date.now();
+  const hourMs = 60 * 60 * 1000;
+  const entry = piBundleDownloads.get(ip);
+  if (!entry || now - entry.hourStart > hourMs) {
+    piBundleDownloads.set(ip, { count: 1, hourStart: now });
+    // Track for multi-IP clone detection
+    piBundleIpTracker.push({ ts: now, ip });
+    // Prune entries older than 1 hour
+    const cutoff = now - hourMs;
+    while (piBundleIpTracker.length > 0 && piBundleIpTracker[0].ts < cutoff) {
+      piBundleIpTracker.shift();
+    }
+    // Clone-detection alert: >3 unique IPs in the last hour
+    const recentIps = new Set(piBundleIpTracker.filter((e) => e.ts >= cutoff).map((e) => e.ip));
+    if (recentIps.size > 3) {
+      console.warn(
+        `[pi-bundle] CLONE ALERT: ${recentIps.size} unique IPs downloaded in the last hour — ` +
+        `IPs: ${[...recentIps].join(", ")}`
+      );
+    }
+    return { allowed: true, remaining: PI_BUNDLE_MAX_PER_HOUR - 1 };
+  }
+  if (entry.count >= PI_BUNDLE_MAX_PER_HOUR) {
+    return { allowed: false, remaining: 0 };
+  }
+  entry.count++;
+  return { allowed: true, remaining: PI_BUNDLE_MAX_PER_HOUR - entry.count };
+}
+
 // ── Pi dist-bundle (pre-Clerk, API-key only) ─────────────────────────────────
 // Pi nodes have no browser session; Clerk's dev-mode gate actively rejects
 // requests without a dev-browser cookie, so this route must be registered
@@ -358,6 +397,24 @@ for (const prefix of ["/api", "/api-server/api"]) {
       res.status(401).json({ error: "Unauthorized" });
       return;
     }
+
+    // ── Per-IP download rate limit (GP-#1890 clone-detection) ─────────────
+    const clientIp =
+      ((req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim()) ??
+      req.socket?.remoteAddress ??
+      "unknown";
+    const rl = checkPiBundleRateLimit(clientIp);
+    if (!rl.allowed) {
+      console.warn(`[pi-bundle] rate-limit hit ip=${clientIp}`);
+      res.status(429).json({
+        error: "pi_bundle_rate_limit",
+        message: "Too many Pi bundle downloads from this IP. Maximum 5 per hour.",
+        retryAfterMs: 3600_000,
+      });
+      return;
+    }
+    console.info(`[pi-bundle] download ip=${clientIp} remaining=${rl.remaining}`);
+
     try {
       const bundlePath = await getPiBundle();
       let size: number;
