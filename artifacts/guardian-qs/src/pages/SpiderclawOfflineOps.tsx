@@ -11,8 +11,9 @@ import {
   Wifi, WifiOff, Zap, Bot, Shield, GitBranch,
   CheckCircle, XCircle, Clock, AlertTriangle,
   Play, ToggleLeft, ToggleRight, Plus, RefreshCw,
-  Globe, Cpu, Lock,
+  Globe, Cpu, Lock, BarChart2, Users,
 } from "lucide-react";
+import { Link } from "wouter";
 
 const API = getApiBase();
 
@@ -401,6 +402,45 @@ export default function SpiderclawOfflineOps() {
                     ? "MCP tools at gpcybersecurity.com available. Local AI fallback always running."
                     : "MCP calls queue locally. Local AI equivalent runs instead."}
                 </p>
+              </div>
+            </div>
+
+            {/* BFS Partner Tools shortcuts */}
+            <div className="rounded-lg border border-white/10 bg-white/5 p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <Users className="h-4 w-4 text-cyan-400" />
+                <span className="text-sm font-mono font-bold">BFS Partner Tools</span>
+                <span className="text-[11px] font-mono text-slate-400">Quick access · Project Controls &amp; Capstone</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Link href="/project-controls-hub">
+                  <div className="group cursor-pointer rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 hover:border-cyan-700/40 transition p-4 flex items-start gap-3">
+                    <div className="mt-0.5 p-1.5 rounded bg-cyan-900/30 border border-cyan-700/30">
+                      <BarChart2 className="h-4 w-4 text-cyan-400" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-mono font-bold text-white group-hover:text-cyan-300 transition">PM &amp; Controls Hub</div>
+                      <div className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                        Schedule, EVM, Monte Carlo, spend forensics, and COTS integrations — all project controls disciplines in one place.
+                      </div>
+                    </div>
+                    <Globe className="h-3.5 w-3.5 text-slate-500 group-hover:text-cyan-400 transition shrink-0 mt-0.5" />
+                  </div>
+                </Link>
+                <Link href="/bfs-partner-capstone">
+                  <div className="group cursor-pointer rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 hover:border-emerald-700/40 transition p-4 flex items-start gap-3">
+                    <div className="mt-0.5 p-1.5 rounded bg-emerald-900/30 border border-emerald-700/30">
+                      <Shield className="h-4 w-4 text-emerald-400" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-mono font-bold text-white group-hover:text-emerald-300 transition">BFS Partner Capstone</div>
+                      <div className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                        Platform production brief, white-label capstone, and deployment tiers from home networks to nuclear DMZs.
+                      </div>
+                    </div>
+                    <Globe className="h-3.5 w-3.5 text-slate-500 group-hover:text-emerald-400 transition shrink-0 mt-0.5" />
+                  </div>
+                </Link>
               </div>
             </div>
 
