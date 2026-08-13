@@ -30,6 +30,7 @@ import PiIdentityAttestationPanel from "@/pages/PiIdentityAttestationPanel";
 import FleetCommandCryptoPanel from "@/pages/FleetCommandCryptoPanel";
 import HubNetworkControlPanel from "@/pages/HubNetworkControlPanel";
 import PqKeyRotationPanel from "@/pages/PqKeyRotationPanel";
+import SovereignHubPage from "@/pages/SovereignHubPage";
 import ComplianceEvidenceAuditPanel from "@/pages/ComplianceEvidenceAuditPanel";
 import AssessorReportGenPanel from "@/pages/AssessorReportGenPanel";
 import TamperProofAttestationPanel from "@/pages/TamperProofAttestationPanel";
@@ -705,6 +706,7 @@ function GatedRouter() {
             <Route path="/fleet-command-crypto" component={FleetCommandCryptoPanel} />
             <Route path="/hub-network-control" component={HubNetworkControlPanel} />
             <Route path="/pq-key-rotation" component={PqKeyRotationPanel} />
+            <Route path="/sovereign-hub" component={SovereignHubPage} />
             <Route path="/compliance-evidence-audit" component={ComplianceEvidenceAuditPanel} />
             <Route path="/assessor-report-gen" component={AssessorReportGenPanel} />
             <Route path="/tamper-proof-attestation" component={TamperProofAttestationPanel} />

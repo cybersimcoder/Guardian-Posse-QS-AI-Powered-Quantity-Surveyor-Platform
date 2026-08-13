@@ -178,7 +178,7 @@ function generateKeyPair(epoch: number): {
   // Public key: HKDF-SHA256(seed, epoch_salt, "pq:ek") → 32 bytes
   // ML-KEM-768 upgrade: replace with ml_kem768.keygen(seed).ek
   const salt = Buffer.from(`pqr:epoch:${epoch}`, "utf8");
-  const pkBytes = crypto.hkdfSync("sha256", seed, salt, Buffer.from("pq:ek"), 32);
+  const pkBytes = Buffer.from(crypto.hkdfSync("sha256", seed, salt, Buffer.from("pq:ek"), 32));
 
   // Fingerprint: SHA-256 of the public key (used by Pi for adoption confirmation)
   const pkFingerprint = crypto.createHash("sha256").update(pkBytes).digest("hex");

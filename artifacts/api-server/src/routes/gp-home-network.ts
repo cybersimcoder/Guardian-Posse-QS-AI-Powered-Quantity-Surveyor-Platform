@@ -199,7 +199,7 @@ const downloadTokenCache = new Map<string, { nodeId: string; version: string; ex
 // Streams the bundle file to the authenticated Pi.
 router.get("/update-bundle/download/:token", async (req: Request, res: Response) => {
   if (!ensureTable(res)) return;
-  const { token } = req.params;
+  const token = String(req.params["token"]);
   const entry = downloadTokenCache.get(token);
 
   if (!entry || Date.now() > entry.exp) {

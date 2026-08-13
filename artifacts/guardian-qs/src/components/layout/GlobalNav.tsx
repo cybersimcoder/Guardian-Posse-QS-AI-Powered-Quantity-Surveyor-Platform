@@ -153,52 +153,78 @@ const NUCLEAR_MENU: DropdownMenuDef = {
   ],
 };
 
+// ── Sovereign Deploy — the end-to-end deployment package ─────────────────────
+// Hub Setup → Sovereign Chain (5 layers in order) → Pi Fleet
+const DEPLOY_MENU: DropdownMenuDef = {
+  key: "deploy",
+  label: "Sovereign Deploy",
+  icon: Package,
+  twoCol: true,
+  groups: [
+    {
+      label: "① Sovereign Chain — deploy in order",
+      items: [
+        { name: "1 · Pi Identity Attestation",  path: "/pi-identity-attestation",  icon: ShieldCheck },
+        { name: "2 · Hub Token Authority",       path: "/hub-token-authority",       icon: Key },
+        { name: "3 · Fleet Command Crypto",      path: "/fleet-command-crypto",      icon: Lock },
+        { name: "4 · Hub Network Control",       path: "/hub-network-control",       icon: Network },
+        { name: "5 · PQ Key Rotation",           path: "/pq-key-rotation",           icon: RefreshCw },
+      ],
+    },
+    {
+      label: "Hub Setup",
+      items: [
+        { name: "Sovereign Hub",          path: "/sovereign-hub",             icon: Layers },
+        { name: "Hub Provision Panel",    path: "/hub-provision-panel",       icon: Cpu },
+        { name: "Mac Hub Readiness",      path: "/mac-hub-readiness",         icon: Cpu },
+        { name: "Mission Ops Center",     path: "/mac-hub-moc",               icon: Signal },
+        { name: "C2 Edge Hub",            path: "/c2edge-hub",                icon: Signal },
+        { name: "Downloads",              path: "/downloads",                 icon: Download },
+      ],
+    },
+    {
+      label: "Pi Fleet",
+      items: [
+        { name: "Pi Deploy Center",       path: "/spiderclaw-pi-deploy",      icon: Cpu },
+        { name: "Pi Direct Provision",    path: "/pi-crossover-provision",    icon: Network },
+        { name: "Fleet Sovereign Ops",    path: "/fleet-ops-panel",           icon: Signal },
+        { name: "Pi Telemetry Mesh",      path: "/pi-telemetry",              icon: Signal },
+        { name: "Offline Ops",            path: "/spiderclaw-offline-ops",    icon: EyeOff },
+        { name: "Pi ROI Calculator",      path: "/pi-roi-calculator",         icon: Activity },
+        { name: "Live Demo Dashboard",    path: "/demo-live",                 icon: Activity },
+      ],
+    },
+  ],
+};
+
+// ── Apps — GP workspace + QS tools ───────────────────────────────────────────
 const ECOSYSTEM_MENU: DropdownMenuDef = {
   key: "ecosystem",
   label: "Apps",
   icon: Globe,
-  twoCol: true,
+  twoCol: false,
   groups: [
     {
-      label: "GP Workspace Apps",
+      label: "GP Workspace",
       items: [
         { name: "PCM^RTOS Grid",            path: "/guardianposse-grid/",        icon: Cpu,          external: true },
-        { name: "Forward Plan Engine",      path: "/forward-plan-engine/",      icon: Layers,       external: true },
-        { name: "Guardian CRM",             path: "/guardian-crm/",             icon: Users,        external: true },
-        { name: "Verified Legal AI",        path: "/verified-legal-ai/",        icon: Scale,        external: true },
-        { name: "AI Governance Evidence",   path: "/ai-governance-evidence/",   icon: ShieldCheck,  external: true },
-        { name: "Kojie Nuclear Tools",      path: "/kojie-tools/",              icon: Radiation,    external: true },
-        { name: "Talent Scout",             path: "/talent-scout/",             icon: Briefcase,    external: true },
+        { name: "Forward Plan Engine",      path: "/forward-plan-engine/",       icon: Layers,       external: true },
+        { name: "Guardian CRM",             path: "/guardian-crm/",              icon: Users,        external: true },
+        { name: "Verified Legal AI",        path: "/verified-legal-ai/",         icon: Scale,        external: true },
+        { name: "AI Governance Evidence",   path: "/ai-governance-evidence/",    icon: ShieldCheck,  external: true },
+        { name: "Kojie Nuclear Tools",      path: "/kojie-tools/",               icon: Radiation,    external: true },
+        { name: "Talent Scout",             path: "/talent-scout/",              icon: Briefcase,    external: true },
       ],
     },
     {
-      label: "Guardian QS Tools",
+      label: "QS Tools",
       items: [
-        { name: "Dashboard",                path: "/dashboard",                 icon: LayoutDashboard },
-        { name: "Project Data Hub",         path: "/project-data-hub",          icon: Database },
-        { name: "Spend Forensics",          path: "/contractor-forensics",      icon: DollarSign },
-        { name: "Doc Intelligence",         path: "/doc-intelligence",          icon: Brain },
-        { name: "Sovereign AI Router",      path: "/sovereign-ai-router",       icon: Network },
-        { name: "AI Governer™",             path: "/ai-governer",              icon: Shield },
-      ],
-    },
-    {
-      label: "Hub-Local (always available)",
-      items: [
-        { name: "Downloads",                path: "/downloads",                 icon: Download },
-        { name: "Pi Direct Provision",      path: "/pi-crossover-provision",    icon: Network },
-        { name: "Hub Provision Panel",      path: "/hub-provision-panel",       icon: Cpu },
-        { name: "Fleet Sovereign Ops",      path: "/fleet-ops-panel",           icon: Signal },
-        { name: "Mac Hub Readiness",        path: "/mac-hub-readiness",         icon: Cpu },
-        { name: "Mission Ops Center",       path: "/mac-hub-moc",               icon: Signal },
-        { name: "Hub Token Authority",      path: "/hub-token-authority",       icon: Key },
-        { name: "Pi Identity Attestation",  path: "/pi-identity-attestation",   icon: ShieldCheck },
-        { name: "Fleet Command Crypto",     path: "/fleet-command-crypto",      icon: Lock },
-        { name: "Hub Network Control",      path: "/hub-network-control",       icon: Network },
-        { name: "PQ Key Rotation",          path: "/pq-key-rotation",           icon: RefreshCw },
-        { name: "Pi Deploy Center",         path: "/spiderclaw-pi-deploy",      icon: Cpu },
-        { name: "C2 Edge Hub",              path: "/c2edge-hub",                icon: Signal },
-        { name: "Offline Ops",              path: "/spiderclaw-offline-ops",    icon: EyeOff },
+        { name: "Dashboard",                path: "/dashboard",                  icon: LayoutDashboard },
+        { name: "Project Data Hub",         path: "/project-data-hub",           icon: Database },
+        { name: "Spend Forensics",          path: "/contractor-forensics",       icon: DollarSign },
+        { name: "Doc Intelligence",         path: "/doc-intelligence",           icon: Brain },
+        { name: "Sovereign AI Router",      path: "/sovereign-ai-router",        icon: Network },
+        { name: "AI Governer™",             path: "/ai-governer",                icon: Shield },
       ],
     },
   ],
@@ -229,21 +255,6 @@ const SPIDERCLAW_MENU: DropdownMenuDef = {
         { name: "Jobs Queue",             path: "/spiderclaw-jobs",              icon: ClipboardList },
         { name: "Relay Chat",             path: "/spiderclaw-relay",             icon: ArrowRightLeft },
         { name: "Context Meter",          path: "/spiderclaw-context-meter",     icon: Activity },
-      ],
-    },
-    {
-      label: "Pi Deployment",
-      items: [
-        { name: "Pi Deploy Center",       path: "/spiderclaw-pi-deploy",         icon: Cpu },
-        { name: "Pi Direct Provision",    path: "/pi-crossover-provision",       icon: Network },
-        { name: "Hub Provision Panel",    path: "/hub-provision-panel",          icon: Cpu },
-        { name: "Fleet Sovereign Ops",    path: "/fleet-ops-panel",              icon: Signal },
-        { name: "Mac Hub Readiness",      path: "/mac-hub-readiness",            icon: Cpu },
-        { name: "Mission Ops Center",     path: "/mac-hub-moc",                  icon: Signal },
-        { name: "Offline Ops",            path: "/spiderclaw-offline-ops",       icon: EyeOff },
-        { name: "Pi Telemetry Mesh",      path: "/pi-telemetry",                 icon: Signal },
-        { name: "Pi ROI Calculator",      path: "/pi-roi-calculator",            icon: Activity },
-        { name: "Live Demo Dashboard",    path: "/demo-live",                    icon: Activity },
       ],
     },
   ],
@@ -427,6 +438,7 @@ export function GlobalNav() {
     SCHEDULES_MENU,
     PLATFORM_MENU,
     NUCLEAR_MENU,
+    DEPLOY_MENU,
     ECOSYSTEM_MENU,
     ...(isAdmin ? [SPIDERCLAW_MENU, CYBERSEC_MENU, SOVEREIGNTY_MENU, COMMAND_MENU] : []),
   ];

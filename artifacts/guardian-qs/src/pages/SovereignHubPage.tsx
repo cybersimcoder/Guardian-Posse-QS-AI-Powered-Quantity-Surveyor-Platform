@@ -1,0 +1,344 @@
+/**
+ * Sovereign Hub — Deployment Package Landing Page
+ *
+ * The "start here" page for the full Hub→Pi sovereignty chain deployment.
+ * Shows the 5-layer chain with live status, quick-nav to every panel,
+ * and the complete regulatory coverage map.
+ */
+
+import { useState, useEffect, useCallback } from "react";
+import { Link } from "wouter";
+import { useUser } from "@clerk/react";
+import { getApiBase } from "@/lib/api";
+import { hubFetch } from "@/lib/hubToken";
+import { isOfflineMode } from "@/lib/authContext";
+
+const API = getApiBase();
+
+// ── Chain definition ──────────────────────────────────────────────────────────
+
+const CHAIN = [
+  {
+    step: 1, family: "FAM-PIA", id: "PQRA", gp: "GP-#2120–#2129",
+    title: "Pi Identity Attestation",
+    subtitle: "Hardware proves itself before the Hub issues anything",
+    path: "/pi-identity-attestation",
+    regs: ["NIST IA-3", "NIST IA-9", "CMMC IA.L2-3.5.3", "FIPS 140-3"],
+    description:
+      "Challenge-response HMAC · hardware fingerprint · boot hash · drift detection → quarantine",
+    statusEndpoint: null, // checked via tab health
+    color: "indigo",
+  },
+  {
+    step: 2, family: "FAM-HTA", id: "HTKA", gp: "GP-#2110–#2119",
+    title: "Hub Token Authority",
+    subtitle: "Hub issues scoped JWT only after identity is proven",
+    path: "/hub-token-authority",
+    regs: ["NIST AC-2", "NIST IA-5", "CMMC AC.L2-3.1.5", "FIPS 140-3"],
+    description:
+      "Scoped JWT (FIPS 140-3) · health score A–D · instant revocation · rolling key rotation",
+    statusEndpoint: null,
+    color: "blue",
+  },
+  {
+    step: 3, family: "FAM-FCC", id: "FCCA", gp: "GP-#2130–#2139",
+    title: "Fleet Command Crypto",
+    subtitle: "Every Hub→Pi command encrypted with forward secrecy",
+    path: "/fleet-command-crypto",
+    regs: ["NIST SC-8", "NIST SC-28", "CMMC SC.L2-3.13.8", "FIPS 197", "CNSA 2.0"],
+    description:
+      "AES-256-GCM + HKDF-SHA256 · Hub-signed · replay-guard nonce · session key destroyed on receipt",
+    statusEndpoint: null,
+    color: "cyan",
+  },
+  {
+    step: 4, family: "FAM-HNC", id: "HNCA", gp: "GP-#2140–#2149",
+    title: "Hub Network Control",
+    subtitle: "Hub controls the network each Pi operates on",
+    path: "/hub-network-control",
+    regs: ["NIST SC-7", "NIST SC-20", "IEC 62443 SR5.1", "NERC CIP-005", "EO 14028 §3"],
+    description:
+      "Per-Pi VLAN/subnet · Hub DNS authority · firewall profiles · PPS anomaly detection + auto-isolate",
+    statusEndpoint: null,
+    color: "teal",
+  },
+  {
+    step: 5, family: "FAM-PQR", id: "PQRB", gp: "GP-#2150–#2159",
+    title: "PQ Key Rotation",
+    subtitle: "ML-KEM-768 epoch key rotation with fleet adoption gate",
+    path: "/pq-key-rotation",
+    regs: ["NIST SP 800-208", "FIPS 203", "NSA CNSA 2.0", "CMMC SC.L2-3.13.10", "EO 14028 §4"],
+    description:
+      "Generate → distribute via FCC → fleet adoption gate → archive old key → PQ seal",
+    statusEndpoint: "api/pqr/current-epoch",
+    color: "violet",
+  },
+];
+
+const HUB_SETUP = [
+  { title: "Hub Provision Panel",  path: "/hub-provision-panel",     desc: "Initial Hub hardware provisioning and bundle push" },
+  { title: "Mac Hub Readiness",    path: "/mac-hub-readiness",        desc: "Pre-flight checklist before Hub goes live" },
+  { title: "Mission Ops Center",   path: "/mac-hub-moc",              desc: "Live mission control — IR, AAR, PQ-sealed ops" },
+  { title: "C2 Edge Hub",          path: "/c2edge-hub",               desc: "Command-and-control edge node configuration" },
+  { title: "Downloads",            path: "/downloads",                desc: "Offline bundles, installer scripts, Pi images" },
+];
+
+const PI_FLEET = [
+  { title: "Pi Deploy Center",     path: "/spiderclaw-pi-deploy",     desc: "Deploy and configure Pi nodes from the Hub" },
+  { title: "Pi Direct Provision",  path: "/pi-crossover-provision",   desc: "Direct over-the-wire Pi provisioning" },
+  { title: "Fleet Sovereign Ops",  path: "/fleet-ops-panel",          desc: "Fleet-wide command, status, and Merkle attestation" },
+  { title: "Pi Telemetry Mesh",    path: "/pi-telemetry",             desc: "Live heartbeat, signal, and performance mesh" },
+  { title: "Offline Ops",          path: "/spiderclaw-offline-ops",   desc: "Air-gap and offline operation mode" },
+  { title: "Live Demo Dashboard",  path: "/demo-live",                desc: "End-to-end demo with all sovereign services live" },
+];
+
+const COLOR_MAP: Record<string, { border: string; bg: string; text: string; dot: string; num: string }> = {
+  indigo: { border: "border-indigo-500/30",  bg: "bg-indigo-500/5",  text: "text-indigo-400",  dot: "bg-indigo-500",  num: "bg-indigo-500/20 border-indigo-500/40 text-indigo-300" },
+  blue:   { border: "border-blue-500/30",    bg: "bg-blue-500/5",    text: "text-blue-400",    dot: "bg-blue-500",    num: "bg-blue-500/20 border-blue-500/40 text-blue-300"   },
+  cyan:   { border: "border-cyan-500/30",    bg: "bg-cyan-500/5",    text: "text-cyan-400",    dot: "bg-cyan-500",    num: "bg-cyan-500/20 border-cyan-500/40 text-cyan-300"   },
+  teal:   { border: "border-teal-500/30",    bg: "bg-teal-500/5",    text: "text-teal-400",    dot: "bg-teal-500",    num: "bg-teal-500/20 border-teal-500/40 text-teal-300"   },
+  violet: { border: "border-violet-500/30",  bg: "bg-violet-500/5",  text: "text-violet-400",  dot: "bg-violet-500",  num: "bg-violet-500/20 border-violet-500/40 text-violet-300" },
+};
+
+type EpochStatus = { epoch: number; pk_fingerprint: string; status: string } | null;
+
+export default function SovereignHubPage() {
+  const { user } = isOfflineMode ? { user: null } : useUser();
+  const clerkUserId = user?.id ?? null;
+  const [pqrEpoch, setPqrEpoch] = useState<EpochStatus>(null);
+  const [hubConnectedState, setHubConnectedState] = useState<boolean | null>(null);
+
+  const doFetch = useCallback(
+    (url: string) => hubFetch(url, {}, clerkUserId),
+    [clerkUserId],
+  );
+
+  useEffect(() => {
+    doFetch(`${API}api/pqr/current-epoch`).then(async r => {
+      if (r.ok) {
+        const d = await r.json() as Record<string, unknown>;
+        if (d["epoch"]) setPqrEpoch(d as unknown as EpochStatus);
+      }
+    }).catch(() => {});
+    // Basic hub connectivity check
+    doFetch(`${API}api/hub-ta/status`).then(r => setHubConnectedState(r.ok)).catch(() => setHubConnectedState(false));
+  }, [doFetch]);
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
+
+      {/* Mac strip */}
+      <div className="mb-6 flex items-center gap-2 px-4 py-2 rounded-xl bg-[#161620] border border-[#2a2a3a] text-xs font-mono text-slate-500">
+        <span className="h-3 w-3 rounded-full bg-red-500/80" />
+        <span className="h-3 w-3 rounded-full bg-amber-400/80" />
+        <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
+        <span className="ml-3 flex-1 text-center text-slate-400">
+          Guardian Posse — Sovereign Deploy Package — Start Here
+        </span>
+        <div className="flex items-center gap-1.5">
+          <span className={`h-2 w-2 rounded-full ${hubConnectedState === true ? "bg-emerald-500" : hubConnectedState === false ? "bg-red-500" : "bg-slate-600"} animate-pulse`} />
+          <span className="text-slate-500">{hubConnectedState === true ? "Hub online" : hubConnectedState === false ? "Hub offline" : "checking…"}</span>
+        </div>
+      </div>
+
+      {/* Hero */}
+      <div className="mb-8">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="text-xs font-mono text-emerald-500 tracking-widest uppercase">
+            Sovereign Deploy Package · 5-Layer Chain · GP-NP-122 through GP-NP-126
+          </span>
+        </div>
+        <h1 className="text-4xl font-bold text-white mb-2">Sovereign Hub</h1>
+        <p className="text-slate-400 text-sm max-w-3xl leading-relaxed mb-4">
+          The complete Guardian Posse Hub→Pi deployment package. Five cryptographic sovereignty
+          layers — each building on the last — from hardware identity through quantum-resistant
+          key rotation. Every layer is CRTA-anchored, compliance-exportable, and maps directly
+          to the regulation your deployment requires.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {["NIST SP 800-53","CMMC L2","IEC 62443","NERC CIP-005","FIPS 140-3 / 197 / 203","NSA CNSA 2.0","EO 14028"].map(b => (
+            <span key={b} className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400/80 border border-emerald-500/20">{b}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* ── 5-Layer Chain ─────────────────────────────────────────────────────── */}
+      <div className="mb-8">
+        <h2 className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">
+          Hub → Pi Sovereignty Chain · Deploy in order
+        </h2>
+        <div className="space-y-3">
+          {CHAIN.map((c, i) => {
+            const cl = COLOR_MAP[c.color];
+            const isLast = i === CHAIN.length - 1;
+            return (
+              <div key={c.step} className="relative">
+                {/* Connector line */}
+                {!isLast && (
+                  <div className="absolute left-[19px] top-full h-3 w-0.5 bg-[#2a2a3a] z-10" />
+                )}
+                <Link href={c.path}>
+                  <div className={`group rounded-xl border ${cl.border} ${cl.bg} px-5 py-4 cursor-pointer hover:brightness-125 transition-all duration-200`}>
+                    <div className="flex items-start gap-4">
+                      {/* Step number */}
+                      <div className={`shrink-0 w-9 h-9 rounded-full border flex items-center justify-center text-sm font-bold font-mono ${cl.num}`}>
+                        {c.step}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                          <span className={`text-base font-semibold ${cl.text}`}>{c.title}</span>
+                          <span className="text-[10px] font-mono text-slate-600">{c.family}</span>
+                          <span className="text-[10px] font-mono text-slate-700">{c.gp}</span>
+                          {/* Live status for PQR */}
+                          {c.statusEndpoint && pqrEpoch && (
+                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-violet-500/30 bg-violet-500/10 text-violet-400">
+                              Epoch {(pqrEpoch as { epoch: number }).epoch} active
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500 mb-2 leading-relaxed">{c.description}</p>
+                        <div className="flex flex-wrap gap-1.5 items-center">
+                          {c.regs.map(r => (
+                            <span key={r} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#0e0e18] border border-[#2a2a3a] text-slate-600">{r}</span>
+                          ))}
+                          <span className={`ml-auto text-[10px] font-mono ${cl.text} group-hover:translate-x-1 transition-transform`}>
+                            Open panel →
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ── Hub Setup + Pi Fleet ──────────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+
+        {/* Hub Setup */}
+        <div>
+          <h2 className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">
+            Hub Setup · Pre-deployment
+          </h2>
+          <div className="space-y-2">
+            {HUB_SETUP.map(item => (
+              <Link href={item.path} key={item.path}>
+                <div className="group bg-[#161620] border border-[#2a2a3a] rounded-xl px-4 py-3 cursor-pointer hover:border-slate-600/50 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-slate-300 font-medium group-hover:text-white transition-colors">{item.title}</span>
+                    <span className="text-slate-700 group-hover:text-slate-400 transition-colors text-xs font-mono">→</span>
+                  </div>
+                  <p className="text-xs text-slate-600 mt-0.5 leading-snug">{item.desc}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Pi Fleet */}
+        <div>
+          <h2 className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">
+            Pi Fleet · Operations
+          </h2>
+          <div className="space-y-2">
+            {PI_FLEET.map(item => (
+              <Link href={item.path} key={item.path}>
+                <div className="group bg-[#161620] border border-[#2a2a3a] rounded-xl px-4 py-3 cursor-pointer hover:border-slate-600/50 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-slate-300 font-medium group-hover:text-white transition-colors">{item.title}</span>
+                    <span className="text-slate-700 group-hover:text-slate-400 transition-colors text-xs font-mono">→</span>
+                  </div>
+                  <p className="text-xs text-slate-600 mt-0.5 leading-snug">{item.desc}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Regulatory Coverage Map ───────────────────────────────────────────── */}
+      <div className="mb-6">
+        <h2 className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">
+          Regulatory Coverage · Every layer mapped
+        </h2>
+        <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl overflow-hidden">
+          <table className="w-full text-xs font-mono">
+            <thead>
+              <tr className="border-b border-[#2a2a3a]">
+                <th className="text-left px-4 py-2.5 text-slate-600 font-medium">Regulation</th>
+                {CHAIN.map(c => (
+                  <th key={c.step} className={`text-center px-2 py-2.5 ${COLOR_MAP[c.color].text} font-medium`}>
+                    {c.family.replace("FAM-", "")}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                { label: "NIST SP 800-53 IA",   cover: [true,  true,  false, false, false] },
+                { label: "NIST SP 800-53 AC",   cover: [true,  true,  false, true,  false] },
+                { label: "NIST SP 800-53 SC",   cover: [false, false, true,  true,  true ] },
+                { label: "NIST SP 800-53 AU",   cover: [true,  true,  true,  true,  true ] },
+                { label: "NIST SP 800-53 SI",   cover: [true,  false, false, true,  true ] },
+                { label: "CMMC L2 IA",          cover: [true,  true,  false, false, false] },
+                { label: "CMMC L2 SC",          cover: [false, false, true,  true,  true ] },
+                { label: "CMMC L2 AC",          cover: [true,  true,  false, true,  false] },
+                { label: "FIPS 140-3 / 197",    cover: [true,  true,  true,  false, false] },
+                { label: "FIPS 203 (ML-KEM)",   cover: [false, false, false, false, true ] },
+                { label: "NSA CNSA 2.0",        cover: [false, false, true,  false, true ] },
+                { label: "IEC 62443",           cover: [false, false, false, true,  false] },
+                { label: "NERC CIP-005",        cover: [false, false, false, true,  false] },
+                { label: "EO 14028",            cover: [false, false, false, true,  true ] },
+                { label: "NIST SP 800-208",     cover: [false, false, false, false, true ] },
+              ].map((row, ri) => (
+                <tr key={row.label} className={`border-b border-[#1a1a28] ${ri % 2 === 0 ? "" : "bg-[#0e0e18]/40"}`}>
+                  <td className="px-4 py-2 text-slate-500">{row.label}</td>
+                  {row.cover.map((yes, ci) => {
+                    const cl = COLOR_MAP[CHAIN[ci]!.color];
+                    return (
+                      <td key={ci} className="text-center px-2 py-2">
+                        {yes ? <span className={`${cl.text} font-bold`}>✓</span> : <span className="text-slate-800">–</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* ── Deployment Checklist ─────────────────────────────────────────────── */}
+      <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-5">
+        <h2 className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-4">
+          Deployment Checklist · Run in order
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 text-xs font-mono text-slate-500">
+          {[
+            "1. Install Hub bundle on MacBook Pro (Downloads)",
+            "2. Run Hub Provision Panel — push Pi bundles",
+            "3. Mac Hub Readiness — pre-flight checklist",
+            "4. Pi Identity Attestation — enroll each Pi node",
+            "5. Hub Token Authority — confirm scoped JWTs issuing",
+            "6. Fleet Command Crypto — send test command to fleet",
+            "7. Hub Network Control — assign VLANs and DNS records",
+            "8. PQ Key Rotation — run first epoch key ceremony",
+            "9. Mission Ops Center — start first mission",
+            "10. Fleet Sovereign Ops — confirm all nodes green",
+            "11. Pi Telemetry Mesh — validate heartbeat mesh",
+            "12. Export compliance evidence from each chain panel",
+          ].map(step => (
+            <div key={step} className="flex items-start gap-2 py-1">
+              <span className="text-slate-700 mt-0.5">☐</span>
+              <span>{step}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -145,7 +145,7 @@ function deriveSessionKey(commandId: string, salt: string): Buffer {
   // CNSA 2.0 note: KEM ciphertext is stored as session_key_enc.
   const ikm = Buffer.from(hubKey());
   const info = Buffer.from(`fcc:session:${commandId}:${salt}`);
-  return crypto.hkdfSync("sha256", ikm, Buffer.from(salt, "hex"), info, 32);
+  return Buffer.from(crypto.hkdfSync("sha256", ikm, Buffer.from(salt, "hex"), info, 32));
 }
 
 /**
