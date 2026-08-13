@@ -353,9 +353,13 @@ export default function MacHubReadinessPanel() {
     updateStage(stage.id, { status: "running", result: undefined });
     try {
       const body = stage.buildBody();
+      const token = localStorage.getItem("gp_token");
+      const headers: Record<string, string> = {};
+      if (body) headers["Content-Type"] = "application/json";
+      if (token) headers["Authorization"] = `Bearer ${token}`;
       const r = await fetch(`${API}api/${stage.endpoint}`, {
         method: stage.method,
-        headers: body ? { "Content-Type": "application/json" } : {},
+        headers,
         credentials: "include",
         body: body ? JSON.stringify(body) : undefined,
       });

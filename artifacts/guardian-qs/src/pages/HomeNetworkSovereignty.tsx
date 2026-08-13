@@ -121,9 +121,12 @@ export default function HomeNetworkSovereignty() {
     setDeploying(true);
     setDeployError(null);
     try {
+      const token = localStorage.getItem("gp_token");
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
       const res = await fetch(`${getApiBase()}/api/hns/deploy`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         credentials: "include",
         body: JSON.stringify({
           homeId: deployForm.homeId.trim(),
@@ -150,9 +153,12 @@ export default function HomeNetworkSovereignty() {
       setLockdownMode("locked");
       if (deployForm.homeId) {
         try {
+          const token = localStorage.getItem("gp_token");
+          const hdrs: Record<string, string> = { "Content-Type": "application/json" };
+          if (token) hdrs["Authorization"] = `Bearer ${token}`;
           await fetch(`${getApiBase()}/api/hns/grandma-lockdown`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: hdrs,
             credentials: "include",
             body: JSON.stringify({ homeId: deployForm.homeId }),
           });
