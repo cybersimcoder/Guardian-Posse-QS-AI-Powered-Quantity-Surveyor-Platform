@@ -718,6 +718,16 @@ router.use(piTelemetryRouter);
 import { c2EdgeRouter } from "./c2-edge.js";
 router.use("/c2edge", c2EdgeRouter);
 
+// ── FAM-HPA: Hub Provisioning Automation Suite (GP-#2030–#2039) ──────────────
+// 10 sovereign provisioning mechanisms: auto-scan, DHCP-less IP assignment,
+// SSE bundle stream deploy, config chain receipt, verified provisioning receipt,
+// PQ key bootstrap (ML-KEM-768), manifest lock (SBOM seal), policy baseline push
+// (NIST CM-7), replay-safe idempotent re-provision, cross-certification exchange.
+// Patent: GP-NP-114 (preparing). Regulatory: NIST CM-2/CM-6/CM-7/IA-3/SC-5/
+// SC-8/SI-7/AU-10; CMMC L2 CM.L2-3.4.x/IA.L2-3.5.3; IEC 62443-2-1 §4.3.3.6.
+import { hubProvisionRouter } from "./hub-provision.js";
+router.use("/hub-provision", hubProvisionRouter);
+
 // ── FAM-LAG: Log Aggregation, Search & Sift Suite (GP-#1854–#1883) ───────────
 // 30 sovereign log intelligence mechanisms: stream routing, timeframe/effect
 // search, FTS, AI Q&A, causal analysis, impact mapping, ML anomaly detection,

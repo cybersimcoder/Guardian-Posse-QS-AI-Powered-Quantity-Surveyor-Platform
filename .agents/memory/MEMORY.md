@@ -1,4 +1,5 @@
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
+- [FAM-HPA Hub Provisioning Automation Suite](fam-hpa-hub-provisioning-automation.md) — GP-#2030–#2039; HPAS/HPAD/HPAB/HPAC/HPAV/HPAQ/HPAM/HPAP/HPAR/HPAX; SSE bundle stream; PQ ML-KEM-768 bootstrap; GP-NP-114; TOTAL=1039; next GP-#2040.
 - [FAM-C2E C2 Edge Sovereignty Suite](fam-c2e-c2-edge-sovereignty.md) — GP-#2020–#2029; C2EA/C2EH/C2ED/C2ER/C2EI/C2EL/C2EK/C2EN/C2EF/C2EV; Mac Mini topology; GET smoke tests fail (use POST); supertest not installed.
 - [Coverage push 2026-08-12](session-2026-08-12-coverage-push.md) — GlobalNav offsetWidth jsdom fix; FleetDeployTab node table requires "Nodes" tab click; guardian-qs lib+component batch smoke tests.
 - [SSC runtime-bootstrapped table pattern](ssc-table-bootstrap.md) — ssc_bundle_access_requests not in drizzle schema; tests must await exported sscTableReady in beforeAll.

@@ -184,6 +184,7 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
       items: [
         { name: "Downloads",                path: "/downloads",                 icon: Download },
         { name: "Pi Direct Provision",      path: "/pi-crossover-provision",    icon: Network },
+        { name: "Hub Provision Panel",      path: "/hub-provision-panel",       icon: Cpu },
         { name: "Pi Deploy Center",         path: "/spiderclaw-pi-deploy",      icon: Cpu },
         { name: "C2 Edge Hub",              path: "/c2edge-hub",                icon: Signal },
         { name: "Offline Ops",              path: "/spiderclaw-offline-ops",    icon: EyeOff },
@@ -224,6 +225,7 @@ const SPIDERCLAW_MENU: DropdownMenuDef = {
       items: [
         { name: "Pi Deploy Center",       path: "/spiderclaw-pi-deploy",         icon: Cpu },
         { name: "Pi Direct Provision",    path: "/pi-crossover-provision",       icon: Network },
+        { name: "Hub Provision Panel",    path: "/hub-provision-panel",          icon: Cpu },
         { name: "Offline Ops",            path: "/spiderclaw-offline-ops",       icon: EyeOff },
         { name: "Pi Telemetry Mesh",      path: "/pi-telemetry",                 icon: Signal },
         { name: "Pi ROI Calculator",      path: "/pi-roi-calculator",            icon: Activity },
