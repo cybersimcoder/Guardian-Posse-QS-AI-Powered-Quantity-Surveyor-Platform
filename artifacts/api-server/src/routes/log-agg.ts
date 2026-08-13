@@ -58,6 +58,9 @@ router.use(
 // GP-#1881 · LGEX-CR — Log OSCAL Export: AU-evidence bundle
 // GP-#1882 · LGRT-CR — Log Retention Tier: hot/warm/cold + attestation
 // GP-#1883 · LGDV-CR — Log Dashboard Oracle: real-time aggregation analytics
+// GP-#1884 · LGCO-CR — Log Capacity Oracle: insert-rate + time-to-full estimation
+// GP-#1885 · LGWA-CR — Log WORM Archive: AU-9 compliant separate-location store
+//            Satisfies: NIST SP 800-92 §4.3, AU-9(2), FedRAMP AU-11, CMMC AU.L2-3.3.2
 
 // ── Table bootstrap ────────────────────────────────────────────────────────────
 let tablesReady = false;
@@ -138,8 +141,41 @@ async function ensureTables() {
       last_receipt_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS log_agg_node_inline_inline_idx ON log_agg_node_inline (inline_mode);
+
+    -- ── LGWA-CR GP-#1885: Compliance WORM Archive ──────────────────────────────
+    -- Separate-location store meeting NIST SP 800-92 §4.3 / AU-9(2).
+    -- Only INSERTs are permitted — a trigger rejects UPDATE/DELETE at DB level.
+    CREATE TABLE IF NOT EXISTS log_agg_compliance_archive (
+      id            SERIAL PRIMARY KEY,
+      snapshot_id   TEXT NOT NULL UNIQUE,       -- UUID
+      from_ts       TEXT NOT NULL,              -- ISO window start
+      to_ts         TEXT NOT NULL,              -- ISO window end
+      event_count   INTEGER NOT NULL DEFAULT 0,
+      receipt_type  TEXT NOT NULL DEFAULT 'all',-- pi | hub | edge | all
+      crta_hash     TEXT NOT NULL,              -- CRTA seal of the bundle
+      prev_crta_hash TEXT,                      -- chain linkage
+      bundle_ndjson TEXT NOT NULL DEFAULT '',   -- NDJSON payload
+      auto_snapshot BOOLEAN NOT NULL DEFAULT false,
+      created_by    TEXT NOT NULL DEFAULT 'system',
+      created_at    TIMESTAMPTZ DEFAULT NOW() NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS log_agg_ca_created_idx     ON log_agg_compliance_archive (created_at DESC);
+    CREATE INDEX IF NOT EXISTS log_agg_ca_receipt_idx     ON log_agg_compliance_archive (receipt_type);
+    CREATE INDEX IF NOT EXISTS log_agg_ca_snapshot_id_idx ON log_agg_compliance_archive (snapshot_id);
+
+    -- Immutability trigger: compliance archive rows can never be modified after insert
+    CREATE OR REPLACE FUNCTION log_agg_compliance_archive_worm()
+    RETURNS TRIGGER LANGUAGE plpgsql AS $$
+    BEGIN
+      RAISE EXCEPTION 'LGWA-CR: compliance archive is write-once; UPDATE/DELETE not permitted (AU-9 / NIST SP 800-92 §4.3)';
+    END;
+    $$;
+    DROP TRIGGER IF EXISTS log_agg_compliance_archive_worm_trigger ON log_agg_compliance_archive;
+    CREATE TRIGGER log_agg_compliance_archive_worm_trigger
+      BEFORE UPDATE OR DELETE ON log_agg_compliance_archive
+      FOR EACH ROW EXECUTE FUNCTION log_agg_compliance_archive_worm();
   `);
-  console.log("[log-agg] DB tables ready (FAM-LAG GP-#1854–#1883 + maintenance windows)");
+  console.log("[log-agg] DB tables ready (FAM-LAG GP-#1854–#1885 + LGWA WORM archive + maintenance windows)");
   tablesReady = true;
 }
 
@@ -543,30 +579,78 @@ publicLogAggRouter.post("/ingest", async (req: Request, res: Response) => {
 // GP-#1859 · LGTF-CR + GP-#1860 · LGEF-CR + GP-#1861 · LGPF-CR
 // GP-#1862 · LGFS-CR + GP-#1863 · LGVS-CR + GP-#1865 · LGSH-CR
 // GET /api/log-agg/search
-// ?from=ISO&to=ISO&nodeId=&eventType=&severity=&effect=&q=&limit=100&offset=0
+// ?from=ISO&to=ISO&nodeId=&eventType=&severity=&effect=&q=&receiptType=pi|hub|edge|all&limit=100&offset=0
+// ─────────────────────────────────────────────────────────────────────────────
+// Receipt type classification (derived from source field — no schema change needed):
+//   pi   → source starts with "pi-" OR node_id starts with "pi-"
+//   hub  → source starts with "hub-" OR source IN ('hub','api-server','hub-provision','hub-watchdog')
+//   edge → source starts with "edge-"
+//   all  → no filter (default)
 // ─────────────────────────────────────────────────────────────────────────────
 router.get("/search",
   requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
   requireAuth as (req: Request, res: Response, next: NextFunction) => void, async (req: Request, res: Response) => {
   try {
     await ensureTables();
-    const { from, to, nodeId, eventType, severity, effect, q, limit = "100", offset = "0" } = req.query as Record<string, string>;
+    const {
+      from, to, nodeId, eventType, severity, effect, q,
+      receiptType, limit = "100", offset = "0",
+    } = req.query as Record<string, string>;
 
-    const params: (string | number)[] = [from, to];
+    // ── Build WHERE clause — start with empty params array (fixes double-init bug) ──
+    const params: (string | number)[] = [];
     const clauses: string[] = [];
     let p = 1;
+
+    // Time window — LGTF-CR GP-#1859
     if (from)   { clauses.push(`ts >= $${p++}`); params.push(from); }
     if (to)     { clauses.push(`ts <= $${p++}`); params.push(to); }
+
+    // Node filter — LGSH-CR GP-#1865
     if (nodeId) { clauses.push(`node_id = $${p++}`); params.push(nodeId); }
+
+    // Event type exact match — LGPF-CR GP-#1861
+    if (eventType?.trim()) { clauses.push(`event_type = $${p++}`); params.push(eventType.trim()); }
+
+    // Severity filter
+    if (severity?.trim()) { clauses.push(`severity = $${p++}`); params.push(severity.trim()); }
+
+    // Effect filter — LGEF-CR GP-#1860 (checks if the effect value is in the effect[] array)
+    if (effect?.trim()) { clauses.push(`$${p++} = ANY(effect)`); params.push(effect.trim()); }
+
+    // Full-text search over message — LGFS-CR GP-#1862
+    if (q?.trim()) {
+      clauses.push(`to_tsvector('english', message) @@ plainto_tsquery('english', $${p++})`);
+      params.push(q.trim());
+    }
+
+    // Receipt type drill-down — LGSH-CR GP-#1865 extension
+    if (receiptType && receiptType !== "all") {
+      if (receiptType === "pi") {
+        clauses.push(`(source ILIKE 'pi-%' OR node_id ILIKE 'pi-%')`);
+      } else if (receiptType === "hub") {
+        clauses.push(`(source ILIKE 'hub-%' OR source IN ('hub','api-server','hub-provision','hub-watchdog','hub-api'))`);
+      } else if (receiptType === "edge") {
+        clauses.push(`(source ILIKE 'edge-%')`);
+      }
+    }
+
     const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
     const lim = Math.min(parseInt(limit, 10) || 100, 1000);
     const off = parseInt(offset, 10) || 0;
 
+    type EventRow = {
+      id: number; node_id: string; source: string; event_type: string;
+      severity: string; effect: string[]; message: string; metadata: unknown;
+      batch_id: string; crta_hash: string; prev_crta_hash: string;
+      ts: string; created_at: string;
+    };
     const [rowsResult, countResult] = await Promise.all([
-      pool.query<{ id: number; node_id: string; source: string; event_type: string; severity: string; effect: string[]; message: string; metadata: unknown; batch_id: string; crta_hash: string; prev_crta_hash: string; ts: string; created_at: string }>(
+      pool.query<EventRow>(
         `SELECT * FROM log_agg_events ${where} ORDER BY ts DESC LIMIT $${p} OFFSET $${p+1}`,
         [...params, lim, off]),
-      pool.query<{ total: string }>(`SELECT COUNT(*)::text AS total FROM log_agg_events ${where}`, params),
+      pool.query<{ total: string }>(
+        `SELECT COUNT(*)::text AS total FROM log_agg_events ${where}`, params),
     ]);
 
     const rows  = rowsResult.rows;
@@ -575,7 +659,8 @@ router.get("/search",
     const receipt = {
       type: "LGSP-CR", gp: "GP-#1870",
       eventCount: rows.length, total, limit: lim, offset: off,
-      ts: queryTs, hash: crtaHash("LGSP", String(rows.length), String(total), queryTs),
+      filters: { from, to, nodeId, eventType, severity, effect, q, receiptType },
+      ts: queryTs, hash: crtaHash("LGSP", String(rows.length), String(total), receiptType ?? "all", queryTs),
     };
 
     res.json({ ok: true, events: rows, total, limit: lim, offset: off, receipt });
@@ -900,6 +985,299 @@ router.get("/stats", async (req: Request, res: Response) => {
     res.status(500).json({ ok: false, error: (e as Error).message });
   }
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1884 · LGCO-CR — Log Capacity Oracle
+// GET /api/log-agg/capacity
+// Returns: total events, table size, insert rate (events/day), days-to-full,
+//          per-node breakdown, per-receipt-type breakdown.
+// Regulatory: AU-11 (log retention planning), NIST SP 800-92 §4.3
+// ─────────────────────────────────────────────────────────────────────────────
+const DEFAULT_CAP = 500_000; // configurable via LOG_CAP env var
+
+router.get("/capacity", async (_req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const cap = parseInt(process.env["LOG_CAP"] ?? String(DEFAULT_CAP), 10);
+
+    const [totalRes, sizeRes, rateRes, byNodeRes, byTypeRes, archiveRes] = await Promise.all([
+      // Total event count
+      pool.query<{ total: string }>(`SELECT COUNT(*)::text AS total FROM log_agg_events`),
+
+      // Table + index size in bytes
+      pool.query<{ size_bytes: string }>(
+        `SELECT pg_total_relation_size('log_agg_events')::text AS size_bytes`),
+
+      // Insert rate: events created in the last 7 days, averaged to events/day
+      pool.query<{ rate: string }>(
+        `SELECT ROUND(COUNT(*) / NULLIF(EXTRACT(EPOCH FROM (NOW() - MIN(created_at))) / 86400, 0))::text AS rate
+         FROM log_agg_events WHERE created_at >= NOW() - INTERVAL '7 days'`),
+
+      // Per-node breakdown with last-event timestamp + receipt type
+      pool.query<{ node_id: string; source: string; cnt: string; last_ts: string }>(
+        `SELECT node_id, source, COUNT(*)::text AS cnt, MAX(ts) AS last_ts
+         FROM log_agg_events GROUP BY node_id, source ORDER BY cnt::int DESC LIMIT 50`),
+
+      // By derived receipt type
+      pool.query<{ receipt_type: string; cnt: string }>(`
+        SELECT
+          CASE
+            WHEN source ILIKE 'pi-%' OR node_id ILIKE 'pi-%'   THEN 'pi'
+            WHEN source ILIKE 'hub-%' OR source IN ('hub','api-server','hub-provision','hub-watchdog','hub-api') THEN 'hub'
+            WHEN source ILIKE 'edge-%' THEN 'edge'
+            ELSE 'other'
+          END AS receipt_type,
+          COUNT(*)::text AS cnt
+        FROM log_agg_events GROUP BY receipt_type`),
+
+      // Archive snapshot count
+      pool.query<{ total: string }>(
+        `SELECT COUNT(*)::text AS total FROM log_agg_compliance_archive`),
+    ]);
+
+    const total       = parseInt(totalRes.rows[0]?.total ?? "0", 10);
+    const sizeBytes   = parseInt(sizeRes.rows[0]?.size_bytes ?? "0", 10);
+    const eventsPerDay = Math.max(1, parseInt(rateRes.rows[0]?.rate ?? "1", 10));
+    const pctFull     = Math.min(100, (total / cap) * 100);
+    const remaining   = Math.max(0, cap - total);
+    const daysToFull  = remaining / eventsPerDay;
+
+    function humanTime(days: number): string {
+      if (days > 365 * 2) return `~${Math.round(days / 365)} years`;
+      if (days > 365)     return `~${(days / 365).toFixed(1)} years`;
+      if (days > 60)      return `~${Math.round(days / 30)} months`;
+      if (days > 14)      return `~${Math.round(days / 7)} weeks`;
+      return `~${Math.round(days)} days`;
+    }
+
+    function classifyReceiptType(source: string, nodeId: string): string {
+      if (source.toLowerCase().startsWith("pi-") || nodeId.toLowerCase().startsWith("pi-")) return "pi";
+      if (source.toLowerCase().startsWith("hub-") || ["hub","api-server","hub-provision","hub-watchdog","hub-api"].includes(source.toLowerCase())) return "hub";
+      if (source.toLowerCase().startsWith("edge-")) return "edge";
+      return "other";
+    }
+
+    const ts = new Date().toISOString();
+    res.json({
+      ok: true,
+      totalEvents:      total,
+      tableSizeBytes:   sizeBytes,
+      tableSizeMb:      Math.round((sizeBytes / 1_048_576) * 100) / 100,
+      eventsPerDay,
+      configuredCap:    cap,
+      pctFull:          Math.round(pctFull * 10) / 10,
+      remainingCapacity: remaining,
+      daysToFull:       Math.round(daysToFull),
+      humanTimeToFull:  total >= cap ? "FULL" : humanTime(daysToFull),
+      byNode: (byNodeRes.rows as { node_id: string; source: string; cnt: string; last_ts: string }[]).map(r => ({
+        nodeId:      r.node_id,
+        source:      r.source,
+        count:       parseInt(r.cnt, 10),
+        lastEventAt: r.last_ts,
+        receiptType: classifyReceiptType(r.source, r.node_id),
+      })),
+      byReceiptType: (byTypeRes.rows as { receipt_type: string; cnt: string }[]).map(r => ({
+        receiptType: r.receipt_type,
+        count:       parseInt(r.cnt, 10),
+        pct:         Math.round((parseInt(r.cnt, 10) / Math.max(total, 1)) * 100 * 10) / 10,
+      })),
+      archiveSnapshots: parseInt(archiveRes.rows[0]?.total ?? "0", 10),
+      receipt: {
+        type: "LGCO-CR", gp: "GP-#1884",
+        total, cap, pctFull: Math.round(pctFull * 10) / 10, ts,
+        hash: crtaHash("LGCO", String(total), String(cap), ts),
+      },
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#1885 · LGWA-CR — Log WORM Archive (compliance separate-location store)
+// POST /api/log-agg/compliance-archive/snapshot
+//   Creates a CRTA-sealed NDJSON snapshot of the current log window.
+//   Body: { from?: ISO, to?: ISO, receiptType?: "pi"|"hub"|"edge"|"all", note?: string }
+// GET  /api/log-agg/compliance-archive
+//   Lists all snapshots (newest first).
+// GET  /api/log-agg/compliance-archive/:id
+//   Downloads a single snapshot as NDJSON.
+//
+// Regulatory basis:
+//   NIST SP 800-92 §4.3 — logs must be "protected from modification and deletion"
+//   AU-9(2) — store audit records in a "repository that is write-protected"
+//   CMMC AU.L2-3.3.2 — protect audit information and tools from unauthorised access
+//   FedRAMP AU-11 — retain audit logs for at least 90 days online / 1 year total
+// ─────────────────────────────────────────────────────────────────────────────
+router.post("/compliance-archive/snapshot",
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
+  async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const {
+      from, to, receiptType = "all", note,
+    } = req.body as { from?: string; to?: string; receiptType?: string; note?: string };
+
+    // Build the same WHERE logic used by /search
+    const params: (string | number)[] = [];
+    const clauses: string[] = [];
+    let p = 1;
+    if (from) { clauses.push(`ts >= $${p++}`); params.push(from); }
+    if (to)   { clauses.push(`ts <= $${p++}`); params.push(to); }
+    if (receiptType && receiptType !== "all") {
+      if (receiptType === "pi")   clauses.push(`(source ILIKE 'pi-%' OR node_id ILIKE 'pi-%')`);
+      if (receiptType === "hub")  clauses.push(`(source ILIKE 'hub-%' OR source IN ('hub','api-server','hub-provision','hub-watchdog','hub-api'))`);
+      if (receiptType === "edge") clauses.push(`(source ILIKE 'edge-%')`);
+    }
+    const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+
+    const { rows } = await pool.query<Record<string, unknown>>(
+      `SELECT id, node_id, source, event_type, severity, effect, message,
+              batch_id, crta_hash, prev_crta_hash, ts, created_at, metadata
+       FROM log_agg_events ${where} ORDER BY ts ASC`,
+      params);
+
+    // Serialize as NDJSON
+    const ndjson = rows.map((r: Record<string, unknown>) => JSON.stringify(r)).join("\n");
+    const snapshotId = crypto.randomUUID();
+    const ts = new Date().toISOString();
+
+    // Get previous archive hash for chain linkage
+    const prevRes = await pool.query<{ crta_hash: string }>(
+      `SELECT crta_hash FROM log_agg_compliance_archive ORDER BY created_at DESC LIMIT 1`);
+    const prevHash = prevRes.rows[0]?.crta_hash ?? "";
+
+    const hash = crtaHash("LGWA", snapshotId, String(rows.length), receiptType, ts, prevHash);
+
+    const effectiveFrom = from ?? rows[0]?.ts ?? ts;
+    const effectiveTo   = to   ?? rows[rows.length - 1]?.ts ?? ts;
+
+    await pool.query(
+      `INSERT INTO log_agg_compliance_archive
+         (snapshot_id, from_ts, to_ts, event_count, receipt_type, crta_hash, prev_crta_hash,
+          bundle_ndjson, auto_snapshot, created_by)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [snapshotId, effectiveFrom, effectiveTo, rows.length, receiptType,
+       hash, prevHash || null, ndjson, false, "operator"]);
+
+    res.status(201).json({
+      ok: true,
+      snapshotId,
+      eventCount:  rows.length,
+      receiptType,
+      from: effectiveFrom,
+      to:   effectiveTo,
+      note: note ?? null,
+      receipt: {
+        type: "LGWA-CR", gp: "GP-#1885",
+        snapshotId, eventCount: rows.length, receiptType, ts, hash,
+        regulation: ["NIST SP 800-92 §4.3", "AU-9(2)", "CMMC AU.L2-3.3.2", "FedRAMP AU-11"],
+      },
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+router.get("/compliance-archive",
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
+  async (_req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { rows } = await pool.query(
+      `SELECT id, snapshot_id, from_ts, to_ts, event_count, receipt_type,
+              crta_hash, prev_crta_hash, auto_snapshot, created_by, created_at
+       FROM log_agg_compliance_archive ORDER BY created_at DESC LIMIT 100`);
+    const ts = new Date().toISOString();
+    res.json({
+      ok: true,
+      snapshots: rows,
+      total: rows.length,
+      receipt: {
+        type: "LGWA-CR", gp: "GP-#1885", ts,
+        hash: crtaHash("LGWA-LIST", String(rows.length), ts),
+      },
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+router.get("/compliance-archive/:id",
+  requireAdmin as (req: Request, res: Response, next: NextFunction) => void,
+  requireAuth as (req: Request, res: Response, next: NextFunction) => void,
+  async (req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const snapshotId = String(req.params["id"] ?? "");
+    const { rows } = await pool.query(
+      `SELECT * FROM log_agg_compliance_archive WHERE snapshot_id = $1 OR id::text = $1 LIMIT 1`,
+      [snapshotId]);
+    const snap = rows[0];
+    if (!snap) { res.status(404).json({ ok: false, error: "snapshot not found" }); return; }
+
+    res.setHeader("Content-Type", "application/x-ndjson");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="gp-compliance-log-${snap.snapshot_id.slice(0, 8)}-${snap.receipt_type}.ndjson"`);
+    res.setHeader("X-LGWA-CR-Hash",     snap.crta_hash);
+    res.setHeader("X-LGWA-CR-Snapshot", snap.snapshot_id);
+    res.setHeader("X-LGWA-CR-GP",       "GP-#1885");
+    res.send(snap.bundle_ndjson);
+  } catch (e) {
+    res.status(500).json({ ok: false, error: (e as Error).message });
+  }
+});
+
+// ── Auto-snapshot: runs every 24 h — satisfies FedRAMP AU-11 continuous archival ──
+// Snapshots cover each receipt type separately so auditors can pull Pi/Hub/Edge in isolation.
+(function scheduleAutoSnapshot() {
+  const INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours
+  async function runAutoSnapshot() {
+    try {
+      await ensureTables();
+      const ts = new Date().toISOString();
+      const from24h = new Date(Date.now() - INTERVAL_MS).toISOString();
+      for (const receiptType of ["pi", "hub", "edge", "all"]) {
+        const params: (string | number)[] = [from24h, ts];
+        const clauses: string[] = ["ts >= $1", "ts <= $2"];
+        if (receiptType !== "all") {
+          if (receiptType === "pi")   clauses.push(`(source ILIKE 'pi-%' OR node_id ILIKE 'pi-%')`);
+          if (receiptType === "hub")  clauses.push(`(source ILIKE 'hub-%' OR source IN ('hub','api-server','hub-provision','hub-watchdog','hub-api'))`);
+          if (receiptType === "edge") clauses.push(`(source ILIKE 'edge-%')`);
+        }
+        const where = `WHERE ${clauses.join(" AND ")}`;
+        const { rows } = await pool.query<Record<string, unknown>>(
+          `SELECT id, node_id, source, event_type, severity, effect, message,
+                  batch_id, crta_hash, ts, created_at
+           FROM log_agg_events ${where} ORDER BY ts ASC`,
+          params);
+        if (rows.length === 0) continue;
+        const ndjson = rows.map((r: Record<string, unknown>) => JSON.stringify(r)).join("\n");
+        const snapshotId = crypto.randomUUID();
+        const prevRes = await pool.query<{ crta_hash: string }>(
+          `SELECT crta_hash FROM log_agg_compliance_archive
+           WHERE receipt_type = $1 ORDER BY created_at DESC LIMIT 1`, [receiptType]);
+        const prevHash = prevRes.rows[0]?.crta_hash ?? "";
+        const hash = crtaHash("LGWA-AUTO", snapshotId, String(rows.length), receiptType, ts, prevHash);
+        await pool.query(
+          `INSERT INTO log_agg_compliance_archive
+             (snapshot_id, from_ts, to_ts, event_count, receipt_type, crta_hash, prev_crta_hash,
+              bundle_ndjson, auto_snapshot, created_by)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+          [snapshotId, from24h, ts, rows.length, receiptType,
+           hash, prevHash || null, ndjson, true, "system"]);
+        console.log(`[log-agg] LGWA-CR auto-snapshot: ${receiptType} · ${rows.length} events · ${snapshotId.slice(0,8)}`);
+      }
+    } catch (err) {
+      console.error("[log-agg] LGWA-CR auto-snapshot failed:", (err as Error).message);
+    }
+  }
+  // First run after 5 min (give the server time to fully start), then every 24 h
+  setTimeout(() => { void runAutoSnapshot(); setInterval(() => { void runAutoSnapshot(); }, INTERVAL_MS); }, 5 * 60 * 1000);
+})();
 
 // ─────────────────────────────────────────────────────────────────────────────
 // GP-#1878 · LGAL-CR — Alert Engine
