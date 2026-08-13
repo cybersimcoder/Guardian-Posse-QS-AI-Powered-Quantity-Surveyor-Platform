@@ -1,5 +1,6 @@
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
-- [FAM-SVC Sovereign Vulnerability Chain](fam-svc-sovereign-vulnerability-chain.md) — GP-#2170–#2179; SVCA–SVCQ; 4 tables; /api/svc; GP-NP-128; CISA KEV match + SRS 0–100 + FCC patches; TOTAL=1179; next GP-#2180.
+- [FAM-SCM Sovereign Config Management](fam-scm-sovereign-config-management.md) — GP-#2180–#2189; SCMA–SCMQ; 4 tables; /api/scm; GP-NP-129; HMAC baselines + drift gate + change order + CRTA; TOTAL=1189; next GP-#2190.
+- [FAM-SVC Sovereign Vulnerability Chain](fam-svc-sovereign-vulnerability-chain.md) — GP-#2170–#2179; SVCA–SVCQ; 4 tables; /api/svc; GP-NP-128; CISA KEV match + SRS 0–100 + FCC patches; TOTAL=1179.
 - [FAM-STA Sovereign Threat Analytics Suite](fam-sta-sovereign-threat-analytics.md) — GP-#2160–#2169; STAA–STAQ; 5 tables; /api/sta; cross-chain correlation + STIX 2.1 + FCC response; GP-NP-127; TOTAL=1169.
 - [FAM-PQR Post-Quantum Key Rotation Suite](fam-pqr-post-quantum-key-rotation.md) — GP-#2150–#2159; PQRA/PQRB/PQRC/PQRD/PQRE/PQRF/PQRG/PQRH/PQRI/PQRQ; 4 tables; /api/pqr; GP-NP-126; TOTAL=1159.
 - [FAM-HNC Hub Network Control Suite](fam-hnc-hub-network-control.md) — GP-#2140–#2149; HNCA/HNCB/HNCC/HNCD/HNCE/HNCF/HNCG/HNCH/HNCI/HNCQ; 6 tables; /api/hnc; GP-NP-125; TOTAL=1149; next GP-#2150.
