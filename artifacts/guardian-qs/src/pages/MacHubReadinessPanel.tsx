@@ -2,7 +2,8 @@
  * FAM-MOR — Mac Hub Operational Readiness Panel
  * GP-#2050–#2059 · Patent GP-NP-116 (preparing)
  *
- * MacBook Pro (or Mac Mini) Hub moves from cold boot → cleared-for-ops.
+ * MacBook Pro Hub moves from cold boot → cleared-for-ops.
+ * MacBook Pro = Hub (command station). Mac Mini = C2 Edge node (optional, separate device).
  * 10 staged readiness checks, each emitting a CRTA receipt.
  * The final Quantum Seal is only issuable once all 9 prior stages pass.
  *
@@ -15,7 +16,10 @@
  */
 
 import { useState } from "react";
+import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
+import { hubFetch } from "@/lib/hubToken";
+import { isOfflineMode } from "@/lib/authContext";
 
 const API = getApiBase();
 
@@ -339,6 +343,8 @@ function ResultDetail({ stage }: { stage: Stage }) {
 // ── Main panel ────────────────────────────────────────────────────────────────
 
 export default function MacHubReadinessPanel() {
+  const { user } = isOfflineMode ? { user: null } : useUser();
+  const clerkUserId = user?.id ?? null;
   const [stages, setStages] = useState<Stage[]>(makeStages);
   const [running, setRunning] = useState(false);
   const [complete, setComplete] = useState(false);
@@ -353,16 +359,13 @@ export default function MacHubReadinessPanel() {
     updateStage(stage.id, { status: "running", result: undefined });
     try {
       const body = stage.buildBody();
-      const token = localStorage.getItem("gp_token");
       const headers: Record<string, string> = {};
       if (body) headers["Content-Type"] = "application/json";
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-      const r = await fetch(`${API}api/${stage.endpoint}`, {
+      const r = await hubFetch(`${API}api/${stage.endpoint}`, {
         method: stage.method,
         headers,
-        credentials: "include",
         body: body ? JSON.stringify(body) : undefined,
-      });
+      }, clerkUserId);
       const data: StageResult = await r.json();
 
       // quantum-seal returns 422 when prior stages incomplete
@@ -407,7 +410,8 @@ export default function MacHubReadinessPanel() {
         <span className="h-3 w-3 rounded-full bg-amber-400/80" />
         <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
         <span className="ml-3 flex-1 text-center text-slate-400">
-          Guardian Posse Hub — MacBook Pro M3 Max — Sovereign Command Station
+          Guardian Posse Hub — MacBook Pro (Hub) — Sovereign Command Station
+          <span className="ml-3 text-slate-600 text-[10px]">C2 Edge → Mac Mini · Pi Fleet</span>
         </span>
         <span className="text-slate-400">FAM-MOR · GP-NP-116</span>
       </div>

@@ -14,7 +14,10 @@
  */
 
 import { useState } from "react";
+import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
+import { hubFetch } from "@/lib/hubToken";
+import { isOfflineMode } from "@/lib/authContext";
 
 const API = getApiBase();
 
@@ -348,6 +351,8 @@ function ResultPane({ op }: { op: FleetOp }) {
 
 // ── Main panel ───────────────────────────────────────────────────────────────
 export default function FleetOpsPanel() {
+  const { user } = isOfflineMode ? { user: null } : useUser();
+  const clerkUserId = user?.id ?? null;
   const [ops, setOps] = useState<FleetOp[]>(makeOps);
   const [running, setRunning] = useState(false);
   const [sequenceComplete, setSequenceComplete] = useState(false);
@@ -360,12 +365,11 @@ export default function FleetOpsPanel() {
   async function runSingle(op: FleetOp) {
     updateOp(op.id, { status: "running", result: undefined });
     try {
-      const r = await fetch(`${API}api/${op.endpoint}`, {
+      const r = await hubFetch(`${API}api/${op.endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(op.buildBody()),
-      });
+      }, clerkUserId);
       const data: OpResult = await r.json();
       updateOp(op.id, { status: r.ok ? "pass" : "fail", result: data });
     } catch (err) {

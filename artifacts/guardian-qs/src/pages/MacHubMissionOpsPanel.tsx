@@ -11,7 +11,10 @@
  */
 
 import { useState, useCallback } from "react";
+import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
+import { hubFetch } from "@/lib/hubToken";
+import { isOfflineMode } from "@/lib/authContext";
 
 const API = getApiBase();
 
@@ -374,6 +377,8 @@ function ResultPane({ op }: { op: MocOp }) {
 // ── Main panel ────────────────────────────────────────────────────────────────
 
 export default function MacHubMissionOpsPanel() {
+  const { user } = isOfflineMode ? { user: null } : useUser();
+  const clerkUserId = user?.id ?? null;
   const [ops, setOps] = useState<MocOp[]>(makeMocOps);
   const [running, setRunning] = useState(false);
   const [complete, setComplete] = useState(false);
@@ -386,12 +391,11 @@ export default function MacHubMissionOpsPanel() {
     updateOp(op.id, { status: "running", result: undefined });
     try {
       const body = op.buildBody(missionId);
-      const r = await fetch(`${API}api/${op.endpoint}`, {
+      const r = await hubFetch(`${API}api/${op.endpoint}`, {
         method: op.method,
         headers: body ? { "Content-Type": "application/json" } : {},
-        credentials: "include",
         body: body ? JSON.stringify(body) : undefined,
-      });
+      }, clerkUserId);
       const data: OpResult = await r.json();
       // MOCH downgrade check returns 422 with integrityViolation — treat as warn, not fail
       const status: OpStatus = r.ok ? "pass" : data.integrityViolation ? "warn" : "fail";

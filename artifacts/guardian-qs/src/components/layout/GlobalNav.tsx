@@ -29,6 +29,9 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
+import { hubConnected, exchangeHubToken } from "@/lib/hubToken";
+import { useUser } from "@clerk/react";
+import { isOfflineMode } from "@/lib/authContext";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import { resolveHubUrl, isOfflineHub } from "@/lib/hubUrl";
 
@@ -575,13 +578,46 @@ export function GlobalNav() {
     );
   }
 
+  // ── Hub connection status badge ───────────────────────────────────────────
+  const [hubOk, setHubOk] = useState<boolean>(() => hubConnected());
+  const [hubConnecting, setHubConnecting] = useState(false);
+  const { user: clerkUser } = isOfflineMode ? { user: null } : useUser();
+
+  // Re-check the badge whenever the dropdown opens or token may have changed
+  useEffect(() => { setHubOk(hubConnected()); }, [open]);
+
+  async function reconnectHub() {
+    if (!clerkUser?.id || hubConnecting) return;
+    setHubConnecting(true);
+    const ok = await exchangeHubToken(clerkUser.id);
+    setHubOk(ok);
+    setHubConnecting(false);
+  }
+
   function renderGroup(group: NavGroup) {
+    const isHubLocal = group.label.toLowerCase().includes("hub-local");
     return (
       <div key={group.label} className="mb-2">
-        <div className="px-3 py-1 mb-0.5">
+        <div className="px-3 py-1 mb-0.5 flex items-center gap-2">
           <span className="text-[9px] font-mono text-primary/70 uppercase tracking-widest">
             {group.label}
           </span>
+          {isHubLocal && (
+            <button
+              onClick={hubOk ? undefined : reconnectHub}
+              disabled={hubConnecting}
+              title={hubOk ? "Hub token active — MacBook Pro connected" : "Hub token missing — click to reconnect"}
+              className={cn(
+                "flex items-center gap-1 px-1.5 py-0.5 rounded text-[8px] font-mono uppercase tracking-wider transition-colors select-none",
+                hubOk
+                  ? "text-emerald-400/80 bg-emerald-500/10 border border-emerald-500/20 cursor-default"
+                  : "text-amber-400/80 bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20 cursor-pointer"
+              )}
+            >
+              <span className={cn("h-1.5 w-1.5 rounded-full", hubOk ? "bg-emerald-400" : "bg-amber-400")} />
+              {hubConnecting ? "connecting…" : hubOk ? "connected" : "reconnect"}
+            </button>
+          )}
         </div>
         {group.items.map(item => {
           const Icon = item.icon;

@@ -28,20 +28,23 @@ export const AuthContext = createContext<AuthContextValue>({
   isSignedIn: false,
 });
 
-async function exchangeClerkToken(clerkUserId: string, apiBase: string): Promise<void> {
+async function exchangeClerkToken(clerkUserId: string, apiBase: string): Promise<boolean> {
   try {
     const res = await fetch(`${apiBase}/api/auth/clerk-exchange`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ clerkUserId }),
     });
-    if (!res.ok) return;
+    if (!res.ok) return false;
     const data = await res.json();
     if (data.token) {
       localStorage.setItem("gp_token", data.token);
+      return true;
     }
+    return false;
   } catch {
-    // non-fatal — API calls will fail gracefully with 401
+    // non-fatal — API calls will fail gracefully with 401; will retry next render
+    return false;
   }
 }
 
@@ -57,9 +60,13 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isLoaded || !user?.id) return;
     if (exchangedRef.current === user.id) return;
-    exchangedRef.current = user.id;
+    // Don't mark the exchange as done until it actually succeeds.
+    // This allows the effect to retry on the next render if the API was temporarily down.
+    const userId = user.id;
     const apiBase = getApiBase();
-    exchangeClerkToken(user.id, apiBase);
+    exchangeClerkToken(userId, apiBase).then((ok) => {
+      if (ok) exchangedRef.current = userId;
+    });
   }, [isLoaded, user?.id]);
 
   function signOut() {
