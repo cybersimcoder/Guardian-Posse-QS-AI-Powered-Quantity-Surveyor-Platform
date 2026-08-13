@@ -210,22 +210,41 @@ export default function SovereignConfigPanel() {
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
 
       {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center gap-2 mb-1">
+      <div className="mb-7">
+        <div className="flex items-center gap-2 mb-2">
           <span className="h-2 w-2 rounded-full bg-violet-500 animate-pulse" />
-          <span className="text-xs font-mono text-violet-500/80 tracking-widest uppercase">
+          <span className="text-[10px] font-mono text-violet-400 tracking-widest uppercase">
             Sovereign Configuration Management · FAM-SCM · GP-#2180–#2189 · GP-NP-129
           </span>
         </div>
-        <h1 className="text-3xl font-bold text-white mb-1">Config Management</h1>
-        <p className="text-sm text-slate-500 max-w-2xl">
-          HMAC-sealed configuration baselines for every Pi node. Unauthorized drift triggers
-          instant alerts. All changes flow through a governed approval gate before FCC dispatch.
-          CRTA seals every post-change attestation.
+        <h1 className="text-3xl font-bold text-white mb-2">Config Management</h1>
+        <p className="text-base text-slate-200 font-medium max-w-2xl mb-2">
+          Lock down every Pi node configuration — and get an immediate alert if anything changes without approval.
         </p>
-        <div className="flex flex-wrap gap-1.5 mt-2">
-          {["NIST CM-2","NIST CM-3","NIST CM-6","CMMC CM.L2-3.4.1","NERC CIP-010-4","NIST SP 800-128","EO 14028 §4(d)"].map(r => (
-            <span key={r} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#0e0e18] border border-[#2a2a3a] text-slate-600">{r}</span>
+        <p className="text-sm text-slate-400 max-w-2xl mb-4 leading-relaxed">
+          Configuration drift is how attackers persist after an initial compromise. This panel creates
+          HMAC-sealed baselines for every Pi node — a mathematical fingerprint of its "known good" state.
+          Any unauthorized change triggers an instant STA signal. Approved changes go through a council
+          gate before FCC dispatch, and every action is CRTA-sealed for your audit package.
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            { label: "NIST CM-2",        color: "violet" },
+            { label: "NIST CM-3",        color: "violet" },
+            { label: "NIST CM-6",        color: "violet" },
+            { label: "CMMC CM.L2-3.4.1", color: "blue" },
+            { label: "NERC CIP-010-4",   color: "amber" },
+            { label: "NIST SP 800-128",  color: "slate" },
+            { label: "EO 14028 §4(d)",   color: "slate" },
+          ].map(r => (
+            <span key={r.label}
+              className={`text-[10px] font-mono px-2 py-0.5 rounded border
+                ${r.color === "violet" ? "bg-violet-500/10 border-violet-500/30 text-violet-300"
+                : r.color === "blue"   ? "bg-blue-500/10   border-blue-500/30   text-blue-300"
+                : r.color === "amber"  ? "bg-amber-500/10  border-amber-500/30  text-amber-300"
+                : "bg-[#0e0e18] border-[#2a2a3a] text-slate-400"}`}>
+              {r.label}
+            </span>
           ))}
         </div>
       </div>
@@ -234,17 +253,17 @@ export default function SovereignConfigPanel() {
       <div className="flex flex-wrap gap-1 mb-5 border-b border-[#1e1e2e] pb-2">
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 text-xs font-mono rounded-t transition-colors flex items-center gap-1.5
-              ${tab === t.id ? "bg-[#161620] text-slate-100 border-b-2 border-violet-500" : "text-slate-500 hover:text-slate-300"}`}>
+            className={`px-4 py-2 text-sm font-medium rounded-t transition-colors flex items-center gap-1.5
+              ${tab === t.id ? "bg-[#161620] text-white border-b-2 border-violet-500" : "text-slate-400 hover:text-slate-200 hover:bg-[#12121c]"}`}>
             {t.label}
             {t.badge !== undefined && t.badge > 0 && (
-              <span className="px-1 py-0.5 rounded text-[9px] bg-violet-500/20 text-violet-400 border border-violet-500/30">{t.badge}</span>
+              <span className="px-1.5 py-0.5 rounded text-[9px] bg-violet-500/20 text-violet-300 border border-violet-500/40">{t.badge}</span>
             )}
           </button>
         ))}
         <button onClick={loadAll} disabled={loading}
-          className="ml-auto px-3 py-1.5 text-[10px] font-mono text-slate-500 hover:text-slate-300 disabled:opacity-40 transition-colors">
-          {loading ? "refreshing…" : "↺ refresh"}
+          className="ml-auto flex items-center gap-1.5 px-3 py-2 text-xs text-slate-400 hover:text-slate-200 disabled:opacity-40 transition-colors">
+          {loading ? "Loading…" : "↺ Refresh"}
         </button>
       </div>
 
@@ -277,7 +296,7 @@ export default function SovereignConfigPanel() {
               </div>
 
               <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-4">
-                <div className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">Regulatory Compliance</div>
+                <div className="text-sm font-semibold text-slate-200 mb-3">Regulatory Compliance</div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {Object.entries(posture.regulations).map(([reg, status]) => (
                     <div key={reg} className="flex items-center gap-2 text-xs font-mono">
@@ -301,7 +320,7 @@ export default function SovereignConfigPanel() {
       {tab === "baselines" && (
         <div className="space-y-4">
           <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-4">
-            <div className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">SCMA — Create Sealed Baseline</div>
+            <div className="text-sm font-semibold text-slate-200 mb-3">SCMA — Create Sealed Baseline</div>
             <div className="grid grid-cols-3 gap-3 mb-3">
               <input value={bForm.node_id} onChange={e => setBForm(f => ({ ...f, node_id: e.target.value }))}
                 placeholder="node_id" className="bg-[#0e0e18] border border-[#2a2a3a] rounded-lg px-3 py-2 text-xs font-mono text-slate-300" />
@@ -361,7 +380,7 @@ export default function SovereignConfigPanel() {
       {tab === "drift" && (
         <div className="space-y-4">
           <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-4">
-            <div className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">SCMD — Report Configuration Drift</div>
+            <div className="text-sm font-semibold text-slate-200 mb-3">SCMD — Report Configuration Drift</div>
             <div className="grid grid-cols-3 gap-3 mb-3">
               <input value={dForm.node_id} onChange={e => setDForm(f => ({ ...f, node_id: e.target.value }))}
                 placeholder="node_id" className="bg-[#0e0e18] border border-[#2a2a3a] rounded-lg px-3 py-2 text-xs font-mono text-slate-300" />
@@ -400,7 +419,7 @@ export default function SovereignConfigPanel() {
                     <td className="px-3 py-2 text-slate-600">{new Date(d.detected_at).toLocaleString()}</td>
                     <td className="px-3 py-2">
                       {d.status === "open" && (
-                        <button onClick={() => ackDrift(d.id)} className="text-[10px] text-slate-400 hover:text-slate-300 font-mono">
+                        <button onClick={() => ackDrift(d.id)} className="text-xs text-slate-300 hover:text-slate-300 font-mono">
                           Acknowledge
                         </button>
                       )}
@@ -418,7 +437,7 @@ export default function SovereignConfigPanel() {
       {tab === "changes" && (
         <div className="space-y-4">
           <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-4">
-            <div className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">SCMF — Request Governed Change Order</div>
+            <div className="text-sm font-semibold text-slate-200 mb-3">SCMF — Request Governed Change Order</div>
             <div className="grid grid-cols-3 gap-3 mb-3">
               <input value={coForm.node_id} onChange={e => setCoForm(f => ({ ...f, node_id: e.target.value }))}
                 placeholder="node_id" className="bg-[#0e0e18] border border-[#2a2a3a] rounded-lg px-3 py-2 text-xs font-mono text-slate-300" />
@@ -469,7 +488,7 @@ export default function SovereignConfigPanel() {
       {tab === "audit" && (
         <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl overflow-hidden">
           <div className="px-4 py-3 border-b border-[#2a2a3a]">
-            <div className="text-xs font-mono text-slate-600 uppercase tracking-widest">SCMI Tamper-Evident Audit Log (HMAC-SHA256)</div>
+            <div className="text-sm font-semibold text-slate-200">SCMI Tamper-Evident Audit Log (HMAC-SHA256)</div>
           </div>
           <table className="w-full text-xs font-mono">
             <thead><tr className="border-b border-[#2a2a3a]">

@@ -183,21 +183,40 @@ export default function SovereignThreatPanel() {
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
 
       {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center gap-2 mb-1">
+      <div className="mb-7">
+        <div className="flex items-center gap-2 mb-2">
           <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-          <span className="text-xs font-mono text-red-500/80 tracking-widest uppercase">
+          <span className="text-[10px] font-mono text-red-400 tracking-widest uppercase">
             Sovereign Threat Analytics · FAM-STA · GP-#2160–#2169 · GP-NP-127
           </span>
         </div>
-        <h1 className="text-3xl font-bold text-white mb-1">Threat Analytics</h1>
-        <p className="text-sm text-slate-500 max-w-2xl">
-          Hub-level threat intelligence across all five sovereignty layers.
-          Cross-node correlation · STIX 2.1 feed · FCC-bridged response · CRTA-sealed posture.
+        <h1 className="text-3xl font-bold text-white mb-2">Threat Analytics</h1>
+        <p className="text-base text-slate-200 font-medium max-w-2xl mb-2">
+          Know about threats across your Pi fleet before they become incidents.
         </p>
-        <div className="flex flex-wrap gap-1.5 mt-2">
-          {["NIST IR-4","NIST SI-4","CMMC IR.L2-3.6.1","NERC CIP-007-6","IEC 62443 SR 6.2","EO 14028 §7"].map(r => (
-            <span key={r} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#0e0e18] border border-[#2a2a3a] text-slate-600">{r}</span>
+        <p className="text-sm text-slate-400 max-w-2xl mb-4 leading-relaxed">
+          Most organizations find out about threats from breach notifications — after the damage is done.
+          This panel aggregates signals from all five sovereignty layers in real time, correlates them
+          into composite events, and dispatches FCC-bridged responses before a threat can move laterally.
+          Every posture snapshot is CRTA-sealed so you can prove your security posture at any point in time.
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            { label: "NIST IR-4",         color: "red" },
+            { label: "NIST SI-4",         color: "red" },
+            { label: "CMMC IR.L2-3.6.1",  color: "orange" },
+            { label: "NERC CIP-007-6",    color: "amber" },
+            { label: "IEC 62443 SR 6.2",  color: "slate" },
+            { label: "EO 14028 §7",       color: "slate" },
+          ].map(r => (
+            <span key={r.label}
+              className={`text-[10px] font-mono px-2 py-0.5 rounded border
+                ${r.color === "red"    ? "bg-red-500/10 border-red-500/30 text-red-300"
+                : r.color === "orange" ? "bg-orange-500/10 border-orange-500/30 text-orange-300"
+                : r.color === "amber"  ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
+                : "bg-[#0e0e18] border-[#2a2a3a] text-slate-400"}`}>
+              {r.label}
+            </span>
           ))}
         </div>
       </div>
@@ -206,17 +225,17 @@ export default function SovereignThreatPanel() {
       <div className="flex flex-wrap gap-1 mb-5 border-b border-[#1e1e2e] pb-2">
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 text-xs font-mono rounded-t transition-colors flex items-center gap-1.5
-              ${tab === t.id ? "bg-[#161620] text-slate-100 border-b-2 border-red-500" : "text-slate-500 hover:text-slate-300"}`}>
+            className={`px-4 py-2 text-sm font-medium rounded-t transition-colors flex items-center gap-1.5
+              ${tab === t.id ? "bg-[#161620] text-white border-b-2 border-red-500" : "text-slate-400 hover:text-slate-200 hover:bg-[#12121c]"}`}>
             {t.label}
             {t.badge !== undefined && t.badge > 0 && (
-              <span className="px-1 py-0.5 rounded text-[9px] bg-red-500/20 text-red-400 border border-red-500/30">{t.badge}</span>
+              <span className="px-1.5 py-0.5 rounded text-[9px] bg-red-500/20 text-red-300 border border-red-500/40">{t.badge}</span>
             )}
           </button>
         ))}
         <button onClick={loadAll} disabled={loading}
-          className="ml-auto px-3 py-1.5 text-[10px] font-mono text-slate-500 hover:text-slate-300 transition-colors disabled:opacity-40">
-          {loading ? "refreshing…" : "↺ refresh"}
+          className="ml-auto flex items-center gap-1.5 px-3 py-2 text-xs text-slate-400 hover:text-slate-200 transition-colors disabled:opacity-40">
+          {loading ? "Loading…" : "↺ Refresh"}
         </button>
       </div>
 
@@ -257,7 +276,7 @@ export default function SovereignThreatPanel() {
 
               {/* Regulatory mapping */}
               <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-4">
-                <div className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">Regulatory Compliance</div>
+                <div className="text-sm font-semibold text-slate-200 mb-3">Regulatory Compliance</div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {Object.entries(posture.regulations).map(([reg, status]) => (
                     <div key={reg} className="flex items-center gap-2 text-xs font-mono">
@@ -290,7 +309,7 @@ export default function SovereignThreatPanel() {
         <div className="space-y-4">
           {/* Ingest form */}
           <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-4">
-            <div className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">STAA — Ingest Signal</div>
+            <div className="text-sm font-semibold text-slate-200 mb-3">STAA — Ingest Signal</div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
               <select value={sigForm.layer} onChange={e => setSigForm(f => ({ ...f, layer: e.target.value }))}
                 className="bg-[#0e0e18] border border-[#2a2a3a] rounded-lg px-3 py-2 text-xs font-mono text-slate-300">
@@ -378,7 +397,7 @@ export default function SovereignThreatPanel() {
         <div className="space-y-4">
           {/* Dispatch form */}
           <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-4">
-            <div className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">STAH — Dispatch Response Action</div>
+            <div className="text-sm font-semibold text-slate-200 mb-3">STAH — Dispatch Response Action</div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
               <input value={actForm.correlation_id} onChange={e => setActForm(f => ({ ...f, correlation_id: e.target.value }))}
                 placeholder="correlation_id (optional)" className="bg-[#0e0e18] border border-[#2a2a3a] rounded-lg px-3 py-2 text-xs font-mono text-slate-300" />
@@ -431,8 +450,8 @@ export default function SovereignThreatPanel() {
       {tab === "stix" && (
         <div className="space-y-4">
           <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-4">
-            <div className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-2">STAF — Active STIX 2.1 Indicators</div>
-            <p className="text-[10px] text-slate-400">To ingest: POST /api/sta/feed/ingest with a STIX 2.1 bundle JSON body.</p>
+            <div className="text-sm font-semibold text-slate-200 mb-2">STAF — Active STIX 2.1 Indicators</div>
+            <p className="text-xs text-slate-300">To ingest: POST /api/sta/feed/ingest with a STIX 2.1 bundle JSON body.</p>
           </div>
           <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl overflow-hidden">
             <table className="w-full text-xs font-mono">
@@ -463,7 +482,7 @@ export default function SovereignThreatPanel() {
       {tab === "audit" && (
         <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl overflow-hidden">
           <div className="px-4 py-3 border-b border-[#2a2a3a]">
-            <div className="text-xs font-mono text-slate-600 uppercase tracking-widest">STAI Tamper-Evident Audit Log (HMAC-SHA256)</div>
+            <div className="text-sm font-semibold text-slate-200">STAI Tamper-Evident Audit Log (HMAC-SHA256)</div>
           </div>
           <table className="w-full text-xs font-mono">
             <thead><tr className="border-b border-[#2a2a3a]">

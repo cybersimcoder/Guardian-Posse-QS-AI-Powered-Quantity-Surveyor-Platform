@@ -211,62 +211,89 @@ export default function ZapierEvidenceInbox() {
       <div className="max-w-6xl mx-auto space-y-6">
 
         {/* ── Header ── */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Zap className="w-6 h-6" style={{ color: ZAP }} />
-              <h1 className="text-2xl font-bold tracking-tight">Zapier Evidence Inbox</h1>
-            </div>
-            <p className="text-sm text-slate-400 max-w-xl">
-              Auto-collected business events mapped to CMMC · NIST 800-53 · NIST AI RMF · NERC CIP · NRC controls.
-              Every record is CRTA-sealed and promotable into the compliance chain.
-            </p>
-            <div className="mt-2 font-mono text-[10px] text-slate-600">
-              FAM-ZEB · GP-#2200–#2209 · GP-NP-131 · ZEBA/ZEBC/ZEBR/ZEBS/ZEBP/ZEBG/ZEBH/ZEBQ/ZEBO/ZEBX
-            </div>
+        <div>
+          <div className="flex items-center gap-2 mb-2">
+            <span className="h-2 w-2 rounded-full animate-pulse" style={{ background: ZAP }} />
+            <span className="text-[10px] font-mono tracking-widest uppercase" style={{ color: ZAP }}>
+              FAM-ZEB · GP-#2200–#2209 · GP-NP-131
+            </span>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500">{total} records</span>
-            <button
-              onClick={() => { void loadRecords(); void loadPosture(); void loadBridge(); }}
-              className="p-2 rounded-lg border border-border/40 bg-card/30 hover:bg-card/50 transition-colors"
-            >
-              <RefreshCw className={`w-4 h-4 text-slate-400 ${loading ? "animate-spin" : ""}`} />
-            </button>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex-1">
+              <div className="flex items-center gap-2.5 mb-2">
+                <Zap className="w-7 h-7" style={{ color: ZAP }} />
+                <h1 className="text-3xl font-bold tracking-tight text-white">Zapier Evidence Inbox</h1>
+              </div>
+              <p className="text-base text-slate-200 font-medium max-w-xl mb-2">
+                Turn every business tool event into a compliance evidence record — automatically.
+              </p>
+              <p className="text-sm text-slate-400 max-w-xl mb-4 leading-relaxed">
+                Manual evidence collection is slow, inconsistent, and always incomplete when auditors arrive.
+                This inbox connects to any Zapier-integrated tool (GitHub, Linear, Google Sheets, Jira, Slack…)
+                and auto-maps every event to the right CMMC, NIST 800-53, AI RMF, NERC CIP, or NRC control —
+                then CRTA-seals it. One webhook, complete audit trail.
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { label: "CMMC CA.L2-3.12.3", color: "#6366f1" },
+                  { label: "NIST CA-7",          color: "#0ea5e9" },
+                  { label: "NIST AI RMF GOVERN 1.1", color: "#a855f7" },
+                  { label: "NERC CIP-007-R4",    color: "#f59e0b" },
+                  { label: "NRC 10 CFR 73.54",   color: "#ef4444" },
+                ].map(r => (
+                  <span key={r.label} className="text-[10px] font-mono px-2 py-0.5 rounded border"
+                    style={{ background: `${r.color}15`, color: r.color, borderColor: `${r.color}40` }}>
+                    {r.label}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 mt-1">
+              <span className="text-xs text-slate-400">{total} records</span>
+              <button
+                onClick={() => { void loadRecords(); void loadPosture(); void loadBridge(); }}
+                className="p-2 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
+              >
+                <RefreshCw className={`w-4 h-4 text-slate-300 ${loading ? "animate-spin" : ""}`} />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* ── KPI strip ── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { label: "Total Events",    value: total,                               icon: <Zap className="w-4 h-4" style={{ color: ZAP }} /> },
-            { label: "Promoted",        value: posture?.by_status.find((s) => s.status === "promoted")?.count ?? 0, icon: <CheckCircle2 className="w-4 h-4 text-green-400" /> },
-            { label: "Pending Review",  value: posture?.by_status.find((s) => s.status === "pending")?.count ?? 0,  icon: <Clock className="w-4 h-4 text-orange-400" /> },
-            { label: "Frameworks Hit",  value: posture?.by_framework.length ?? 0,   icon: <ShieldCheck className="w-4 h-4 text-indigo-400" /> },
-          ].map(({ label, value, icon }) => (
-            <div key={label} className="rounded-xl border border-border/40 bg-card/20 px-4 py-3 flex items-center gap-3">
+            { label: "Total Events",   sub: "auto-collected",          value: total,                                icon: <Zap className="w-4 h-4" style={{ color: ZAP }} /> },
+            { label: "In CEA Vault",   sub: "promoted to compliance",  value: posture?.by_status.find((s) => s.status === "promoted")?.count ?? 0, icon: <CheckCircle2 className="w-4 h-4 text-green-400" /> },
+            { label: "Pending Review", sub: "awaiting promotion",      value: posture?.by_status.find((s) => s.status === "pending")?.count ?? 0,  icon: <Clock className="w-4 h-4 text-orange-400" /> },
+            { label: "Frameworks Hit", sub: "regulatory coverage",     value: posture?.by_framework.length ?? 0,   icon: <ShieldCheck className="w-4 h-4 text-indigo-400" /> },
+          ].map(({ label, sub, value, icon }) => (
+            <div key={label} className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 flex items-center gap-3 hover:border-white/20 transition-colors">
               {icon}
               <div>
-                <div className="text-xl font-bold">{value}</div>
-                <div className="text-[11px] text-slate-500">{label}</div>
+                <div className="text-xl font-bold text-white">{value}</div>
+                <div className="text-xs text-slate-200 font-medium">{label}</div>
+                <div className="text-[10px] text-slate-500">{sub}</div>
               </div>
             </div>
           ))}
         </div>
 
         {/* ── Tabs ── */}
-        <div className="flex gap-1 border-b border-border/30">
+        <div className="flex gap-1 border-b border-white/10">
           {TABS.map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`px-4 py-2 text-sm font-medium transition-colors rounded-t-lg
-                ${tab === t ? "border border-b-0 border-border/40 bg-card/30 text-white" : "text-slate-500 hover:text-slate-300"}`}
+              className={`px-4 py-2 text-sm font-medium transition-colors rounded-t-lg flex items-center gap-1.5
+                ${tab === t
+                  ? "border border-b-0 border-white/20 bg-white/8 text-white"
+                  : "text-slate-400 hover:text-slate-200 hover:bg-white/5"}`}
             >
-              {t === "Inbox" && <Zap className="inline w-3.5 h-3.5 mr-1" style={{ color: ZAP }} />}
-              {t === "Posture" && <BarChart2 className="inline w-3.5 h-3.5 mr-1 text-indigo-400" />}
-              {t === "Bridge" && <Network className="inline w-3.5 h-3.5 mr-1 text-sky-400" />}
-              {t === "Ingest" && <Activity className="inline w-3.5 h-3.5 mr-1 text-orange-400" />}
+              {t === "Inbox" && <Zap className="w-3.5 h-3.5" style={{ color: ZAP }} />}
+              {t === "Posture" && <BarChart2 className="w-3.5 h-3.5 text-indigo-400" />}
+              {t === "Bridge" && <Network className="w-3.5 h-3.5 text-sky-400" />}
+              {t === "Ingest" && <Activity className="w-3.5 h-3.5 text-orange-400" />}
               {t}
             </button>
           ))}
