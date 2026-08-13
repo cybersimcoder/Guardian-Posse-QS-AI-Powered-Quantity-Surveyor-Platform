@@ -27,6 +27,7 @@ import MacHubReadinessPanel from "@/pages/MacHubReadinessPanel";
 import MacHubMissionOpsPanel from "@/pages/MacHubMissionOpsPanel";
 import ComplianceEvidenceAuditPanel from "@/pages/ComplianceEvidenceAuditPanel";
 import AssessorReportGenPanel from "@/pages/AssessorReportGenPanel";
+import TamperProofAttestationPanel from "@/pages/TamperProofAttestationPanel";
 import LootCaptures from "@/pages/LootCaptures";
 import FamilyDemo from "@/pages/FamilyDemo";
 
@@ -694,6 +695,7 @@ function GatedRouter() {
             <Route path="/mac-hub-moc" component={MacHubMissionOpsPanel} />
             <Route path="/compliance-evidence-audit" component={ComplianceEvidenceAuditPanel} />
             <Route path="/assessor-report-gen" component={AssessorReportGenPanel} />
+            <Route path="/tamper-proof-attestation" component={TamperProofAttestationPanel} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>

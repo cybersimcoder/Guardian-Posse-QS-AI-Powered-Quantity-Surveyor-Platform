@@ -746,6 +746,27 @@ router.use("/hub-provision", hubProvisionRouter);
 import { argRouter } from "./assessor-report-gen.js";
 router.use("/arg", argRouter);
 
+// ── FAM-TPA: Tamper-Proof Attestation & Regulatory Bridge (GP-#2090–#2099) ──
+// Makes CRTA forgery cryptographically impossible: TPAA-CR re-derives the
+// HMAC-SHA256 tag from the submitted payload and SESSION_SECRET — a forged
+// tag (structurally valid but wrong value) returns HTTP 422 and is sealed in
+// the tamper evidence log. Also provides: replay attack guard (TPAB, 5-min
+// window + jti nonce store), receipt genealogy verifier (TPAC, parent→child
+// chain), versioned key rotation (TPAD), dual-layer seal (TPAE, inner+outer
+// HMAC), tamper evidence log (TPAF, each entry itself HMAC-sealed), regulatory
+// completeness bridge (TPAG, every FAM-C2E→ARG mechanism → NIST/CMMC/IEC
+// 62443/EO 14028 citation), CMMC practice evidence bridge (TPAH, objective/
+// method/result per L2 practice), IEC 62443 OT zone bridge (TPAI, SL-1→SL-4
+// per zone), and production readiness quantum seal (TPAQ, ML-KEM-768/SHA-384
+// AO submission package, score ≥ 80/100 = recommend authorization).
+// Patent: GP-NP-120 (preparing). TOTAL_INVENTIONS = 1099.
+// Regulatory: FIPS 198-1 (HMAC), NIST SP 800-53 (AU-10, SC-12/13, IA-2/5),
+//   SP 800-57 Part 1, SP 800-131A, SP 800-63B §5.1.4, SP 800-37 Rev 2,
+//   CMMC L2 Assessment Guide, IEC 62443-2-1, IEC 62443-3-3,
+//   CISA CNSA 2.0, NIST SP 800-208 (ML-KEM-768), EO 14028 §4.
+import { tpaRouter } from "./tamper-proof-attestation.js";
+router.use("/tpa", tpaRouter);
+
 // ── FAM-CEA: Compliance Evidence & Audit Package Suite (GP-#2070–#2079) ──────
 // 10-invention evidence layer: control evidence mapper (CEAA — CRTA→control+remark),
 // audit remark engine (CEAB — SSP-ready human remarks per control), evidence chain
