@@ -110,13 +110,49 @@ set +a
 PORT="${PORT:-8080}"
 NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-7340}"
 NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
+
+# ── Detect LAN IP (same logic as install-mac-hub.sh) ─────────────────────────
+# HUB_IP must be the LAN IP, not 127.0.0.1, so Pi nodes and LAN clients can
+# use the URLs printed in the status board.
+HUB_IP=""
+if command -v ipconfig >/dev/null 2>&1; then
+  for _iface in en0 en1 en2; do
+    _ip="$(ipconfig getifaddr "$_iface" 2>/dev/null || true)"
+    if [[ -n "$_ip" ]]; then HUB_IP="$_ip"; break; fi
+  done
+fi
+if [[ -z "$HUB_IP" ]]; then
+  HUB_IP="$(ifconfig 2>/dev/null \
+    | grep -Eo 'inet (addr:)?([0-9]{1,3}\.){3}[0-9]{1,3}' \
+    | grep -v '127\.0\.0\.' \
+    | awk '{print $NF}' | head -1 || true)"
+fi
+if [[ -z "$HUB_IP" ]]; then
+  HUB_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
+fi
+# Fall back to hub-info.env if detection failed
+if [[ -z "$HUB_IP" && -f "$HUB_INFO" ]]; then
+  HUB_IP="$(grep ^HUB_IP= "$HUB_INFO" 2>/dev/null | cut -d= -f2 || true)"
+fi
 HUB_IP="${HUB_IP:-127.0.0.1}"
 
 # ── Status-only mode ──────────────────────────────────────────────────────────
+# _check_port tests BOTH localhost (is it running?) and the LAN IP (can remote
+# clients reach it?).  Showing "OPEN" on localhost while the LAN is blocked was
+# the source of the "can't reach on different ports" problem.
 _check_port() {
-  local port="$1" label="$2"
-  if nc -z 127.0.0.1 "$port" 2>/dev/null; then
-    _ok "$label — port $port OPEN"
+  local port="$1" label="$2" net_exposed="${3:-1}"
+  if nc -z -w2 127.0.0.1 "$port" 2>/dev/null; then
+    if [[ "$net_exposed" == "1" && "$HUB_IP" != "127.0.0.1" ]]; then
+      if nc -z -w2 "$HUB_IP" "$port" 2>/dev/null; then
+        _ok "$label — port $port OPEN  (localhost + LAN ${HUB_IP})"
+      else
+        _warn "$label — port $port LISTENING on localhost but ${C_RED}BLOCKED from LAN${C_RESET}${C_AMBER}"
+        _warn "       Run:  bash $SCRIPT_DIR/verify-hub-ports.sh --fix  to open firewall"
+      fi
+    else
+      _ok "$label — port $port OPEN  (localhost)"
+    fi
   else
     _warn "$label — port $port NOT LISTENING"
   fi
@@ -125,11 +161,11 @@ _check_port() {
 if [[ "$STATUS_ONLY" == 1 ]]; then
   _info "Service status check (read-only — not starting anything)"
   _sep
-  _check_port "$PORT"                   "API Server (Guardian Posse)"
-  _check_port "$NUCLEUS_ENCODER_PORT"   "Nucleus Codec Encoder"
-  _check_port "$NUCLEUS_DECODER_PORT"   "Nucleus Codec Decoder"
-  _check_port 11434                     "Ollama (local AI)"
-  _check_port 5432                      "PostgreSQL"
+  _check_port "$PORT"                   "API Server (Guardian Posse)"  1
+  _check_port "$NUCLEUS_ENCODER_PORT"   "Nucleus Codec Encoder"         1
+  _check_port "$NUCLEUS_DECODER_PORT"   "Nucleus Codec Decoder"         1
+  _check_port 11434                     "Ollama (local AI)"             1
+  _check_port 5432                      "PostgreSQL"                    0
   _sep
   echo ""
   exit 0
@@ -201,7 +237,7 @@ if nc -z 127.0.0.1 "$NUCLEUS_ENCODER_PORT" 2>/dev/null; then
   _ok "Nucleus encoder already running on port $NUCLEUS_ENCODER_PORT"
 else
   _info "Starting Nucleus encoder on port $NUCLEUS_ENCODER_PORT…"
-  NODE_ENV=production PORT="$NUCLEUS_ENCODER_PORT" NUCLEUS_MODE=encoder \
+  NODE_ENV=production PORT="$NUCLEUS_ENCODER_PORT" HOST="0.0.0.0" NUCLEUS_MODE=encoder \
     nohup node "$REPO_ROOT/artifacts/api-server/dist/nucleus-field-server.js" \
     > "$REPO_ROOT/.nucleus/logs/encoder.log" 2>&1 &
   disown
@@ -217,7 +253,7 @@ if nc -z 127.0.0.1 "$NUCLEUS_DECODER_PORT" 2>/dev/null; then
   _ok "Nucleus decoder already running on port $NUCLEUS_DECODER_PORT"
 else
   _info "Starting Nucleus decoder on port $NUCLEUS_DECODER_PORT…"
-  NODE_ENV=production PORT="$NUCLEUS_DECODER_PORT" NUCLEUS_MODE=decoder \
+  NODE_ENV=production PORT="$NUCLEUS_DECODER_PORT" HOST="0.0.0.0" NUCLEUS_MODE=decoder \
     nohup node "$REPO_ROOT/artifacts/api-server/dist/nucleus-field-server.js" \
     > "$REPO_ROOT/.nucleus/logs/decoder.log" 2>&1 &
   disown
@@ -320,8 +356,8 @@ printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Pi Telemetry Mesh:" "http://$HUB_IP:
 printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "ARCS Certification:" "http://$HUB_IP:$GQS_PORT/guardian-qs/arc-certification"
 printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "CMMC L2 Evidence Hub:" "http://$HUB_IP:$GQS_PORT/guardian-qs/cmmc-evidence"
 printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Clinical Intelligence:" "http://$HUB_IP:$GQS_PORT/guardian-qs/medical-breakthroughs"
-printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Nucleus Encoder:" "http://127.0.0.1:$NUCLEUS_ENCODER_PORT"
-printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Nucleus Decoder:" "http://127.0.0.1:$NUCLEUS_DECODER_PORT"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Nucleus Encoder:" "http://$HUB_IP:$NUCLEUS_ENCODER_PORT"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Nucleus Decoder:" "http://$HUB_IP:$NUCLEUS_DECODER_PORT"
 printf "  ${C_AMBER}%-30s${C_RESET}  %s\n" "ARCS Self-Cert:" "$ARCS_RESULT"
 echo ""
 
@@ -335,6 +371,28 @@ if [[ -f "$HUB_INFO" ]]; then
   echo ""
 fi
 
+# ── Stage 6b: Port verification — confirm LAN reachability ───────────────────
+# This is the critical step that was missing: proving services are reachable
+# from Pi nodes and other LAN machines, not just locally on the hub.
+_sep
+_info "Stage 6b — Port verification (LAN reachability)"
+VERIFY_SCRIPT="$SCRIPT_DIR/verify-hub-ports.sh"
+if [[ -x "$VERIFY_SCRIPT" ]]; then
+  bash "$VERIFY_SCRIPT" --quiet --hub-ip "$HUB_IP" 2>&1 | \
+    sed 's/^/  /' || {
+      echo ""
+      _warn "One or more hub ports are not reachable from the network."
+      _warn "Run the following to diagnose and fix:"
+      _warn "  bash scripts/offline/verify-hub-ports.sh"
+      _warn "  bash scripts/offline/verify-hub-ports.sh --fix   (applies firewall exceptions)"
+  }
+else
+  _check_port "$PORT"                 "API Server"     1
+  _check_port "$NUCLEUS_ENCODER_PORT" "Nucleus Encoder" 1
+  _check_port "$NUCLEUS_DECODER_PORT" "Nucleus Decoder" 1
+  _check_port "$GQS_PORT"            "Guardian QS"    1
+fi
+
 # ── Browser launch ────────────────────────────────────────────────────────────
 if [[ "$NO_OPEN" == 0 ]]; then
   COMMAND_CENTER_URL="http://127.0.0.1:$GQS_PORT/guardian-qs/site-command-center"
@@ -345,5 +403,6 @@ fi
 echo ""
 if [[ "$QUIET" == 0 ]]; then
   echo -e "  ${C_DIM}Logs: $REPO_ROOT/.nucleus/logs/  |  Stop: kill \$(lsof -ti:$PORT) or brew services stop postgresql${C_RESET}"
+  echo -e "  ${C_DIM}Port check: bash scripts/offline/verify-hub-ports.sh${C_RESET}"
   echo ""
 fi

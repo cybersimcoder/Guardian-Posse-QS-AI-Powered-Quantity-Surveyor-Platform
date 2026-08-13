@@ -571,6 +571,47 @@ if [ -f "$HARNESS" ]; then
   fi
 fi
 
+# ── 8b. macOS Application Firewall — open hub service ports ───────────────────
+# Without this step the Application Firewall blocks all inbound LAN connections
+# to the hub services even though they are bound to 0.0.0.0, producing the
+# symptom "service appears up locally but Pi nodes / LAN clients can't reach it".
+step "8b. macOS Firewall — opening hub ports for LAN access"
+
+FIREWALL_CMD="/usr/libexec/ApplicationFirewall/socketfilterfw"
+FW_STATE="$($FIREWALL_CMD --getglobalstate 2>/dev/null || true)"
+if echo "$FW_STATE" | grep -qi "enabled"; then
+  info "Application Firewall is active — adding exceptions for hub processes"
+
+  # Resolve binaries that run the hub services
+  _FW_NODE="$(command -v node 2>/dev/null || true)"
+  [[ -z "$_FW_NODE" ]] && _FW_NODE="$(ls /opt/homebrew/bin/node /usr/local/bin/node 2>/dev/null | head -1 || true)"
+
+  _FW_PNPM="$(command -v pnpm 2>/dev/null || true)"
+  _FW_OLLAMA="$(command -v ollama 2>/dev/null || true)"
+
+  _fw_add() {
+    local bin="$1" name="$2"
+    [[ -z "$bin" || ! -x "$bin" ]] && { warn "  $name binary not found — skipping"; return; }
+    $FIREWALL_CMD --add "$bin"       >/dev/null 2>&1 && \
+    $FIREWALL_CMD --unblockapp "$bin" >/dev/null 2>&1 && \
+    ok  "  Firewall exception: $name  ($bin)" || \
+    warn "  Could not set exception for $name — run installer with sudo, or run:"$'\n'"      sudo bash scripts/offline/verify-hub-ports.sh --fix"
+  }
+
+  _fw_add "$_FW_NODE"   "Node.js  (API server + Nucleus encoder/decoder)"
+  _fw_add "$_FW_PNPM"   "pnpm     (Guardian QS dev server)"
+  _fw_add "$_FW_OLLAMA" "Ollama   (local AI)"
+
+  # Disable stealth mode so Pi nodes can ping the hub
+  $FIREWALL_CMD --setstealthmode off >/dev/null 2>&1 && \
+    ok "  Stealth mode disabled (Pi nodes can reach hub)" || true
+
+else
+  ok "Application Firewall is inactive — no exceptions needed"
+fi
+
+info "Run  bash scripts/offline/verify-hub-ports.sh  to confirm all ports are LAN-reachable"
+
 # ── 9. Detect local IP + write hub-info.env ────────────────────────────────────
 step "9. Network detection — Pi connection info"
 
