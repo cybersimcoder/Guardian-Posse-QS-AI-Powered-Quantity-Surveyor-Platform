@@ -553,6 +553,34 @@ export default function BfsPartnerCapstone() {
                       </a>
                     </Link>
                   </div>
+
+                  {/* ── Forward Plan Engine CTA ── */}
+                  <div
+                    className="rounded-xl border px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+                    style={{ background: `${EMERALD}0a`, borderColor: `${EMERALD}35` }}
+                  >
+                    <div className="flex-1">
+                      <div className="text-xs font-bold text-white mb-1">
+                        See the Forward Plan Engine on a real D&D schedule
+                      </div>
+                      <p className="text-[11px] text-white/50 leading-relaxed">
+                        The Forward Plan Engine runs EVM, Monte Carlo, DCMA 14-point health,
+                        and MARSSIM scan coverage on a live nuclear decommissioning schedule.
+                        BFS SMEs see exactly how a field project controller works in GP — no
+                        demo call, no credentials required.
+                      </p>
+                    </div>
+                    <a
+                      href="/forward-plan-engine/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all hover:opacity-90"
+                      style={{ background: EMERALD, color: "#ffffff" }}
+                    >
+                      <BarChart3 size={14} />
+                      Open Forward Plan Engine
+                    </a>
+                  </div>
                 </div>
               </FadeIn>
 

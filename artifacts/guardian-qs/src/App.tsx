@@ -129,6 +129,8 @@ import SupplyChain from "@/pages/project/supply-chain";
 import IntelNotes from "@/pages/project/intel-notes";
 import BaselinesPage from "@/pages/project/baselines";
 import BaselineComparePage from "@/pages/project/baseline-compare";
+import BaselinesHub from "@/pages/BaselinesHub";
+import BaselineCompareHub from "@/pages/BaselineCompareHub";
 import FSSRPage from "@/pages/project/fssr";
 import RwpPage from "@/pages/project/rwp";
 import SurveyPlan from "@/pages/project/survey-plan";
@@ -775,6 +777,8 @@ function Router() {
   if (normalized === "/services") return <PublicShell><AuthProvider><Services /></AuthProvider></PublicShell>;
   if (normalized === "/legal") return <PublicShell><Legal /></PublicShell>;
   if (normalized === "/downloads") return <PublicShell><Downloads /></PublicShell>;
+  if (normalized === "/baselines") return <AuthProvider><BaselinesHub /></AuthProvider>;
+  if (normalized === "/baseline-compare") return <AuthProvider><BaselineCompareHub /></AuthProvider>;
   if (normalized === "/ai-console") return <PublicShell><AIConsole /></PublicShell>;
   if (normalized === "/preview/nuclear-hub-current") return <NuclearHubPreview variant="current" />;
   if (normalized === "/preview/nuclear-hub-sharpened") return <NuclearHubPreview variant="sharpened" />;
