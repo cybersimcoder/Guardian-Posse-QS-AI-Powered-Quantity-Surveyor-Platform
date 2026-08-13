@@ -76,9 +76,35 @@ if ($nodeRole -ne "hub") {
 
 $hubPort  = Get-EnvVar "PORT"
 if ([string]::IsNullOrEmpty($hubPort)) { $hubPort = "8080" }
-$hubUrl   = "http://localhost:${hubPort}"
+$encPort  = Get-EnvVar "NUCLEUS_ENCODER_PORT"; if ([string]::IsNullOrEmpty($encPort)) { $encPort = "7340" }
+$decPort  = Get-EnvVar "NUCLEUS_DECODER_PORT"; if ([string]::IsNullOrEmpty($decPort)) { $decPort = "7341" }
+$gqsPort  = "5175"   # Guardian QS Vite dev server
 
-# ── Status check ──────────────────────────────────────────────────────────────
+# ── Detect LAN IP ─────────────────────────────────────────────────────────────
+# Must be the actual LAN IP so the status board shows URLs that Pi nodes and
+# other LAN machines can actually use — not localhost.
+$HubLanIp = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+    Where-Object {
+        $_.IPAddress -notmatch "^127\." -and
+        $_.IPAddress -notmatch "^169\.254\." -and
+        ($_.IPAddress -match "^10\." -or
+         $_.IPAddress -match "^172\.(1[6-9]|2[0-9]|3[01])\." -or
+         $_.IPAddress -match "^192\.168\.")
+    } |
+    Sort-Object -Property InterfaceIndex |
+    Select-Object -First 1 -ExpandProperty IPAddress
+
+if ([string]::IsNullOrEmpty($HubLanIp)) {
+    $HubLanIp = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+        Where-Object { $_.IPAddress -notmatch "^127\." -and $_.IPAddress -notmatch "^169\.254\." } |
+        Select-Object -First 1 -ExpandProperty IPAddress
+}
+if ([string]::IsNullOrEmpty($HubLanIp)) { $HubLanIp = "127.0.0.1" }
+
+$hubUrl   = "http://${HubLanIp}:${hubPort}"
+
+# ── Port test helpers ─────────────────────────────────────────────────────────
+# Test-PortOpen: is the process listening locally?
 function Test-PortOpen([int]$port) {
     try {
         $tcp = [System.Net.Sockets.TcpClient]::new("127.0.0.1", $port)
@@ -86,11 +112,28 @@ function Test-PortOpen([int]$port) {
     } catch { return $false }
 }
 
+# Test-LanPortOpen: is the port reachable from the LAN IP?
+# This catches the case where the service binds on localhost only, or the
+# Windows Defender Firewall blocks inbound connections.
+function Test-LanPortOpen([string]$ip, [int]$port) {
+    if ($ip -eq "127.0.0.1") { return Test-PortOpen $port }
+    try {
+        $tcp = [System.Net.Sockets.TcpClient]::new($ip, $port)
+        $tcp.Close(); return $true
+    } catch { return $false }
+}
+
 if ($StatusOnly) {
+    Write-Host ""
+    Write-Host "  Hub LAN IP : $HubLanIp"
     Write-Host "  PostgreSQL : $( if ((Get-Service -Name 'postgresql*' -EA SilentlyContinue | Where-Object Status -eq 'Running')) { 'RUNNING' } else { 'STOPPED' })"
-    Write-Host "  Ollama     : $( if (Test-PortOpen 11434) { 'RUNNING (:11434)' } else { 'STOPPED' })"
-    Write-Host "  Hub API    : $( if (Test-PortOpen ([int]$hubPort)) { "RUNNING ($hubUrl)" } else { 'STOPPED' })"
-    Write-Host "  Encoder    : $( if (Test-PortOpen 7340) { 'RUNNING (:7340)' } else { 'NOT STARTED' })"
+    Write-Host "  Ollama     : $( if (Test-PortOpen 11434) { "RUNNING (:11434)  LAN:$( if (Test-LanPortOpen $HubLanIp 11434) {'open'} else {'BLOCKED'} )" } else { 'STOPPED' })"
+    Write-Host "  Hub API    : $( if (Test-PortOpen ([int]$hubPort)) { "RUNNING  LAN:$( if (Test-LanPortOpen $HubLanIp ([int]$hubPort)) {'open'} else {'BLOCKED'} ) — $hubUrl" } else { 'STOPPED' })"
+    Write-Host "  Guardian QS: $( if (Test-PortOpen ([int]$gqsPort)) { "RUNNING  LAN:$( if (Test-LanPortOpen $HubLanIp ([int]$gqsPort)) {'open'} else {'BLOCKED'} ) — http://${HubLanIp}:${gqsPort}" } else { 'NOT STARTED' })"
+    Write-Host "  Encoder    : $( if (Test-PortOpen ([int]$encPort)) { "RUNNING  LAN:$( if (Test-LanPortOpen $HubLanIp ([int]$encPort)) {'open'} else {'BLOCKED'} ) — :$encPort" } else { 'NOT STARTED' })"
+    Write-Host "  Decoder    : $( if (Test-PortOpen ([int]$decPort)) { "RUNNING  LAN:$( if (Test-LanPortOpen $HubLanIp ([int]$decPort)) {'open'} else {'BLOCKED'} ) — :$decPort" } else { 'NOT STARTED' })"
+    Write-Host ""
+    Write-Host "  Run  powershell -File scripts\offline\verify-hub-ports.ps1  for full port diagnostics"
     exit 0
 }
 
@@ -198,6 +241,56 @@ if (Test-PortOpen ([int]$hubPort)) {
     }
 }
 
+# ── Step 5: Port verification — confirm LAN reachability ─────────────────────
+# The critical step that was missing: proving services are reachable from Pi
+# nodes and other LAN machines, not just locally on the hub.
+Write-Step "5. Port verification (LAN reachability)"
+Write-Host ""
+
+$PortChecks = @(
+    [PSCustomObject]@{ Port = [int]$hubPort; Label = "API Server     ";  Exposed = $true },
+    [PSCustomObject]@{ Port = [int]$gqsPort; Label = "Guardian QS UI ";  Exposed = $true },
+    [PSCustomObject]@{ Port = [int]$encPort; Label = "Nucleus Encoder";  Exposed = $true },
+    [PSCustomObject]@{ Port = [int]$decPort; Label = "Nucleus Decoder";  Exposed = $true },
+    [PSCustomObject]@{ Port = 11434;          Label = "Ollama (AI)    ";  Exposed = $true },
+    [PSCustomObject]@{ Port = 5432;           Label = "PostgreSQL     ";  Exposed = $false }
+)
+
+$PortsBlocked = @()
+foreach ($pc in $PortChecks) {
+    $portStr = ":$($pc.Port)".PadRight(7)
+    $lbl     = $pc.Label
+
+    if (-not (Test-PortOpen $pc.Port)) {
+        Write-Host "  $portStr  $lbl  " -NoNewline
+        Write-Host "NOT RUNNING" -ForegroundColor DarkGray
+        continue
+    }
+
+    if ($pc.Exposed -and $HubLanIp -ne "127.0.0.1") {
+        if (Test-LanPortOpen $HubLanIp $pc.Port) {
+            Write-Host "  $portStr  $lbl  " -NoNewline
+            Write-Host "OPEN  (localhost + LAN $HubLanIp)" -ForegroundColor Green
+        } else {
+            Write-Host "  $portStr  $lbl  " -NoNewline
+            Write-Host "BLOCKED from LAN — Windows Firewall inbound rule missing" -ForegroundColor Red
+            $PortsBlocked += $pc.Port
+        }
+    } else {
+        Write-Host "  $portStr  $lbl  " -NoNewline
+        Write-Host "LISTENING (localhost)" -ForegroundColor Green
+    }
+}
+
+if ($PortsBlocked.Count -gt 0) {
+    Write-Host ""
+    Write-Warn "$($PortsBlocked.Count) port(s) blocked at network level: $($PortsBlocked -join ', ')"
+    Write-Warn "Fix: powershell -ExecutionPolicy Bypass -File scripts\offline\verify-hub-ports.ps1 -Fix"
+} else {
+    Write-Host ""
+    Write-Ok "All hub ports are LAN-reachable"
+}
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 $hubInfoFile = Join-Path $RepoRoot "hub-info.env"
 $hubInfoLine = if (Test-Path $hubInfoFile) { "  hub-info  : $hubInfoFile`n  Copy to Pi: scp hub-info.env pi@<PI_IP>:~/hub-info.env" } else { "  Run install-windows-hub.ps1 to generate hub-info.env" }
@@ -207,20 +300,26 @@ Write-Host "  ══════════════════════
 Write-Host "  ✓  Guardian Posse Windows Hub is running" -ForegroundColor Green
 Write-Host "  ══════════════════════════════════════════════════════════" -ForegroundColor Green
 Write-Host ""
-Write-Host "  Hub URL   : $hubUrl" -ForegroundColor Cyan
+Write-Host "  Hub LAN IP  : $HubLanIp" -ForegroundColor Cyan
+Write-Host "  API Server  : http://${HubLanIp}:${hubPort}" -ForegroundColor Cyan
+Write-Host "  Guardian QS : http://${HubLanIp}:${gqsPort}" -ForegroundColor Cyan
+Write-Host "  Nucleus Enc : http://${HubLanIp}:${encPort}" -ForegroundColor Cyan
+Write-Host "  Nucleus Dec : http://${HubLanIp}:${decPort}" -ForegroundColor Cyan
+Write-Host "  Ollama      : http://${HubLanIp}:11434" -ForegroundColor Cyan
 Write-Host $hubInfoLine
 Write-Host ""
 
 if (-not $NoOpen -and -not $env:OFFLINE_NO_BROWSER) {
+    $openUrl = "http://127.0.0.1:${hubPort}"
     Start-Sleep -Seconds 1
-    Start-Process $hubUrl
+    Start-Process $openUrl
     Write-Ok "Browser opened"
 }
 
 Write-Host "  Pi node connect command:" -ForegroundColor White
-Write-Host "    bash scripts/offline/install-field-agent.sh --hub-url <HUB_URL_FROM_hub-info.env>" -ForegroundColor Yellow
+Write-Host "    bash scripts/offline/install-field-agent.sh --hub-url http://${HubLanIp}:${hubPort}" -ForegroundColor Yellow
 Write-Host ""
-Write-Host "  Mac Mini edge → this Windows Hub:" -ForegroundColor White
-Write-Host "    export HUB_URL=<this-machine-ip>:$hubPort" -ForegroundColor Yellow
-Write-Host "    bash scripts/offline/install-field-agent.sh --hub-url \$HUB_URL" -ForegroundColor Yellow
+Write-Host "  Port diagnostics:" -ForegroundColor White
+Write-Host "    powershell -File scripts\offline\verify-hub-ports.ps1" -ForegroundColor Yellow
+Write-Host "    powershell -File scripts\offline\verify-hub-ports.ps1 -Fix   # opens firewall" -ForegroundColor Yellow
 Write-Host ""

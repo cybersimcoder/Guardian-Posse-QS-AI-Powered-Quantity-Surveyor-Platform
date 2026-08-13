@@ -200,6 +200,51 @@ $HubUrl = "http://${resolvedIp}:${HubPort}"
 Write-Ok "Hub IP  : $resolvedIp"
 Write-Ok "Hub URL : $HubUrl"
 
+# ── Step 3b: Windows Firewall — open hub service ports ────────────────────────
+# Without inbound rules the Windows Defender Firewall silently blocks all LAN
+# connections even when services bind on 0.0.0.0, producing the "service is
+# running but Pi nodes can't reach it" symptom.
+Write-Step "3b. Windows Firewall — opening hub ports for LAN access"
+
+$GpFwPorts = @(
+    [PSCustomObject]@{ Port = $HubPort; Name = "GP-Hub-API";     Desc = "Guardian Posse Hub API Server" },
+    [PSCustomObject]@{ Port = 5175;     Name = "GP-Hub-QS";      Desc = "Guardian QS UI" },
+    [PSCustomObject]@{ Port = 7340;     Name = "GP-Nucleus-Enc"; Desc = "Nucleus Codec Encoder" },
+    [PSCustomObject]@{ Port = 7341;     Name = "GP-Nucleus-Dec"; Desc = "Nucleus Codec Decoder" },
+    [PSCustomObject]@{ Port = 11434;    Name = "GP-Ollama";       Desc = "Ollama Local AI" }
+)
+
+$fwAvailable = Get-Command "New-NetFirewallRule" -ErrorAction SilentlyContinue
+if ($fwAvailable) {
+    foreach ($rule in $GpFwPorts) {
+        $ruleName = "$($rule.Name)-Inbound"
+        $existing = Get-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue
+        if ($existing) {
+            Write-Info "Firewall rule already set: $($rule.Desc) (:$($rule.Port))"
+        } else {
+            try {
+                New-NetFirewallRule `
+                    -DisplayName  $ruleName `
+                    -Direction    Inbound `
+                    -Protocol     TCP `
+                    -LocalPort    $rule.Port `
+                    -Action       Allow `
+                    -Profile      Any `
+                    -Description  $rule.Desc | Out-Null
+                Write-Ok "Firewall rule added: $($rule.Desc) (:$($rule.Port))"
+            } catch {
+                Write-Warn "Could not add rule for :$($rule.Port) — run PowerShell as Administrator"
+                Write-Warn "Or run manually: New-NetFirewallRule -DisplayName '$ruleName' -Direction Inbound -Protocol TCP -LocalPort $($rule.Port) -Action Allow"
+            }
+        }
+    }
+} else {
+    Write-Warn "New-NetFirewallRule not available (older Windows or limited permissions)"
+    Write-Warn "Add inbound rules for TCP ports: $($GpFwPorts.Port -join ', ')"
+    Write-Warn "Or run: powershell -ExecutionPolicy Bypass -File scripts\offline\verify-hub-ports.ps1 -Fix"
+}
+Write-Info "Run  powershell -File scripts\offline\verify-hub-ports.ps1  to confirm all ports are LAN-reachable"
+
 # ── Step 4: Write hub-info.env ────────────────────────────────────────────────
 Write-Step "4. Writing hub-info.env"
 

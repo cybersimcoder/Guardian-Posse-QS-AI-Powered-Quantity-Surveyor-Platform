@@ -187,6 +187,60 @@ else
   fail "N8: --help exits 0 (exit code $?)"
 fi
 
+# ── N9: Step 2b (service port verification) appears in output ─────────────────
+# The updated script checks all hub service ports (not just 8080) after the hub
+# is found.  The step header must appear in the output when a hub URL is known.
+if [[ $MOCK_AVAILABLE -eq 1 ]]; then
+  N9_OUT="$(bash "$SCRIPT" \
+    --hub-url "http://127.0.0.1:${MOCK_PORT}" \
+    2>&1 || true)"
+  if echo "$N9_OUT" | grep -qi "service port\|2b\|7340\|5175"; then
+    pass "N9: Step 2b (hub service port check) appears in output"
+  else
+    fail "N9: Step 2b (hub service port check) not found in output"
+  fi
+else
+  pass "N9: Step 2b content test skipped (no mock Hub available)"
+fi
+
+# ── N10: Service port results appear in the summary table ─────────────────────
+if [[ $MOCK_AVAILABLE -eq 1 ]]; then
+  N10_OUT="$(bash "$SCRIPT" \
+    --hub-url "http://127.0.0.1:${MOCK_PORT}" \
+    2>&1 || true)"
+  if echo "$N10_OUT" | grep -qi "Svc ports\|svc port"; then
+    pass "N10: 'Svc ports' row appears in network health summary"
+  else
+    fail "N10: 'Svc ports' row missing from network health summary"
+  fi
+else
+  pass "N10: Svc ports summary test skipped (no mock Hub available)"
+fi
+
+# ── N11: Blocked-port remediation hints include Mac and Windows commands ──────
+N11_OUT="$(bash "$SCRIPT" \
+  --hub-url "http://127.0.0.1:19999" \
+  --timeout 1 \
+  --quiet 2>&1 || true)"
+if echo "$N11_OUT" | grep -qi "verify-hub-ports\|Start the Hub\|start-hub-full\|start-windows-hub"; then
+  pass "N11: Remediation hints include hub restart commands"
+else
+  fail "N11: Remediation hints missing hub restart commands"
+fi
+
+# ── N12: SVC_BLOCKED variable does not cause unbound-var crash ───────────────
+# When no hub is found, Step 2b is skipped and SVC_BLOCKED is never set.
+# The summary must not crash with "unbound variable" on SVC_BLOCKED.
+N12_OUT="$(bash "$SCRIPT" \
+  --hub-url "http://127.0.0.1:19999" \
+  --timeout 1 \
+  --quiet 2>&1 || true)"
+if echo "$N12_OUT" | grep -qi "unbound variable\|SVC_BLOCKED"; then
+  fail "N12: SVC_BLOCKED unbound variable error when no hub found"
+else
+  pass "N12: No unbound-variable crash when hub not found (SVC_BLOCKED defaults cleanly)"
+fi
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo
 printf 'Results: %d passed, %d failed\n' "$PASS" "$FAIL"

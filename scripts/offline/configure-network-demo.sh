@@ -55,6 +55,7 @@ TIMEOUT_SEC=3
 QUIET=0
 WRITE_HUB_INFO=0
 ISSUES=0
+SVC_BLOCKED=0   # set to >0 in Step 2b if hub service ports are blocked
 FOUND_HUB_URL=""
 
 while [[ $# -gt 0 ]]; do
@@ -260,6 +261,49 @@ else
   ok "Hub URL: $FOUND_HUB_URL"
 fi
 
+# ── Step 2b: Hub service port verification ────────────────────────────────────
+# Checks that ALL service ports are reachable, not just the API on HUB_PORT.
+# A Pi that can see port 8080 but not 5175/7340/7341 will fail at the UI or
+# codec layer — problems that are hard to diagnose mid-demo.
+if [[ -n "$FOUND_HUB_URL" ]]; then
+  step "2b. Hub service port verification"
+  _hub_lan_ip="$(echo "$FOUND_HUB_URL" | sed 's|http[s]*://||' | cut -d: -f1)"
+
+  declare -a SVC_PORTS=(
+    "${HUB_PORT}:API Server"
+    "5175:Guardian QS UI"
+    "7340:Nucleus Encoder"
+    "7341:Nucleus Decoder"
+    "11434:Ollama (local AI)"
+  )
+
+  SVC_BLOCKED=0
+  for _sdef in "${SVC_PORTS[@]}"; do
+    _sp="${_sdef%%:*}"
+    _sl="${_sdef#*:}"
+    printf "  %-6s  %-28s" "$_sp" "$_sl"
+    if tcp_reachable "$_hub_lan_ip" "$_sp" 2>/dev/null; then
+      echo -e "  ${GRN}✓ OPEN${RST}"
+    else
+      echo -e "  ${RED}✗ BLOCKED${RST}"
+      SVC_BLOCKED=$((SVC_BLOCKED+1))
+      ISSUES=$((ISSUES+1))
+    fi
+  done
+
+  if [[ $SVC_BLOCKED -gt 0 ]]; then
+    warn "$SVC_BLOCKED hub service port(s) blocked — Pi nodes cannot use those services"
+    warn "Fix (on the hub machine):"
+    if [[ "$(uname -s 2>/dev/null)" == "Darwin" ]]; then
+      warn "  sudo bash scripts/offline/verify-hub-ports.sh --fix  (Mac)"
+    else
+      warn "  powershell -File scripts\\offline\\verify-hub-ports.ps1 -Fix  (Windows)"
+    fi
+  else
+    ok "All hub service ports are reachable from this node"
+  fi
+fi
+
 # ── Step 3: MINT Pi detection ─────────────────────────────────────────────────
 step "3. MINT Pi detection"
 MINT_PI_DETECTED=0
@@ -386,6 +430,7 @@ echo -e "  Interfaces  : ${MY_IPS[*]:-none}"
 echo -e "  Hub found   : $( [[ -n "$FOUND_HUB_URL" ]] && echo "${GRN}YES${RST} $FOUND_HUB_URL" || echo "${RED}NO${RST}" )"
 echo -e "  MINT Pi     : $( [[ $MINT_PI_DETECTED -eq 1 ]] && echo "${GRN}YES${RST} $MINT_PI_URL" || echo "${DIM}not detected${RST}" )"
 echo -e "  Field Pis   : ${#PI_IPS[@]} discovered  (${PI_OK} OK / ${PI_FAIL} unreachable)"
+echo -e "  Svc ports   : $( [[ "${SVC_BLOCKED:-0}" -eq 0 ]] && echo "${GRN}all open${RST}" || echo "${RED}${SVC_BLOCKED} blocked${RST}" )"
 echo -e "  Issues      : $ISSUES"
 echo
 
@@ -394,6 +439,10 @@ if [[ $ISSUES -gt 0 ]]; then
   [[ -z "$FOUND_HUB_URL" ]] && \
     echo -e "  • Start the Hub:  bash scripts/offline/start-hub-full.sh  (Mac)" && \
     echo -e "                 or  powershell -File scripts\\offline\\start-windows-hub.ps1  (Windows)"
+  [[ "${SVC_BLOCKED:-0}" -gt 0 ]] && \
+    echo -e "  • Hub service ports blocked — run on the hub machine:" && \
+    echo -e "    Mac:     sudo bash scripts/offline/verify-hub-ports.sh --fix" && \
+    echo -e "    Windows: powershell -File scripts\\offline\\verify-hub-ports.ps1 -Fix"
   [[ $PI_FAIL -gt 0 ]] && \
     echo -e "  • Field Pi can't reach Hub: confirm Pi's HUB_URL matches output above" && \
     echo -e "  • If MINT Pi is present: confirm gp-mint-proxy is running on the MINT Pi"

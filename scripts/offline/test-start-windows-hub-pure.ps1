@@ -142,6 +142,88 @@ $role7 = Get-HubStartEnvVar -Key "NODE_ROLE" -EnvFile $env7
 if ($role7 -eq "hub") { Pass "G7: Extra whitespace trimmed from NODE_ROLE value" }
 else { Fail "G7: Extra whitespace trimmed from NODE_ROLE value (got '$role7')" }
 
+# ── F8: LAN IP detection logic — non-loopback addresses excluded correctly ───
+# Mirrors the Get-NetIPAddress filter in start-windows-hub.ps1
+
+function Get-MockLanIp([string[]]$candidates) {
+    # Simulate the private-range filter
+    return $candidates | Where-Object {
+        $_ -notmatch "^127\." -and
+        $_ -notmatch "^169\.254\." -and
+        ($_ -match "^10\." -or
+         $_ -match "^172\.(1[6-9]|2[0-9]|3[01])\." -or
+         $_ -match "^192\.168\.")
+    } | Select-Object -First 1
+}
+
+$ip8 = Get-MockLanIp @("127.0.0.1", "192.168.1.50", "169.254.0.1")
+if ($ip8 -eq "192.168.1.50") { Pass "F8: LAN IP filter picks 192.168.x.x and skips loopback/link-local" }
+else { Fail "F8: LAN IP filter — expected 192.168.1.50, got '$ip8'" }
+
+$ip8b = Get-MockLanIp @("127.0.0.1", "10.0.0.42")
+if ($ip8b -eq "10.0.0.42") { Pass "F8b: LAN IP filter picks 10.x.x.x range" }
+else { Fail "F8b: LAN IP filter — expected 10.0.0.42, got '$ip8b'" }
+
+$ip8c = Get-MockLanIp @("127.0.0.1", "169.254.0.1")
+if ([string]::IsNullOrEmpty($ip8c)) { Pass "F8c: LAN IP filter returns empty when only loopback/link-local present" }
+else { Fail "F8c: LAN IP filter — expected empty, got '$ip8c'" }
+
+# ── F9: Hub URL uses LAN IP variable, not hardcoded localhost ────────────────
+# Simulates the URL construction in start-windows-hub.ps1
+function Build-HubUrl([string]$LanIp, [string]$Port) {
+    return "http://${LanIp}:${Port}"
+}
+
+$url9 = Build-HubUrl "192.168.1.50" "8080"
+if ($url9 -eq "http://192.168.1.50:8080") { Pass "F9: Hub URL built with LAN IP: $url9" }
+else { Fail "F9: Hub URL wrong — expected http://192.168.1.50:8080, got '$url9'" }
+
+# Ensure it does NOT use "localhost"
+if ($url9 -notmatch "localhost") { Pass "F9b: Hub URL does not contain 'localhost'" }
+else { Fail "F9b: Hub URL still contains 'localhost'" }
+
+# ── F10: Firewall rule naming convention is consistent ────────────────────────
+# verify-hub-ports.ps1 and install-windows-hub.ps1 must use the same rule name
+# format so rules added by install are detected (not duplicated) by verify.
+$FwRuleNames = @(
+    "GP-Hub-API-Inbound",
+    "GP-Hub-QS-Inbound",
+    "GP-Nucleus-Enc-Inbound",
+    "GP-Nucleus-Dec-Inbound",
+    "GP-Ollama-Inbound"
+)
+$ScriptDir2  = Split-Path -Parent $MyInvocation.MyCommand.Path
+$InstallHubPs1 = Join-Path $ScriptDir2 "install-windows-hub.ps1"
+$VerifyPortsPs1 = Join-Path $ScriptDir2 "verify-hub-ports.ps1"
+
+if (Test-Path $InstallHubPs1) {
+    $installContent = Get-Content $InstallHubPs1 -Raw -ErrorAction SilentlyContinue
+    $match10 = $true
+    foreach ($name in $FwRuleNames) {
+        if ($installContent -notmatch [regex]::Escape($name)) {
+            Fail "F10: Firewall rule '$name' missing from install-windows-hub.ps1"
+            $match10 = $false
+        }
+    }
+    if ($match10) { Pass "F10: All GP firewall rule names present in install-windows-hub.ps1" }
+} else {
+    Pass "F10: install-windows-hub.ps1 not found — skipped"
+}
+
+if (Test-Path $VerifyPortsPs1) {
+    $verifyContent = Get-Content $VerifyPortsPs1 -Raw -ErrorAction SilentlyContinue
+    $match10v = $true
+    foreach ($name in $FwRuleNames) {
+        if ($verifyContent -notmatch [regex]::Escape($name)) {
+            Fail "F10v: Firewall rule '$name' missing from verify-hub-ports.ps1"
+            $match10v = $false
+        }
+    }
+    if ($match10v) { Pass "F10v: All GP firewall rule names present in verify-hub-ports.ps1" }
+} else {
+    Pass "F10v: verify-hub-ports.ps1 not found — skipped"
+}
+
 } finally {
     Remove-Item -Recurse -Force $TestDir -ErrorAction SilentlyContinue
 }
