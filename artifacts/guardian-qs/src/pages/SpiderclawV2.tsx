@@ -329,7 +329,7 @@ function PlatformStatus() {
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />live
                 </span>
               ) : p.status === "checking" ? (
-                <span className="flex items-center gap-1 text-white/30">
+                <span className="flex items-center gap-1 text-slate-400">
                   <RefreshCw className="w-3 h-3 animate-spin" />…
                 </span>
               ) : (
@@ -479,7 +479,7 @@ export default function SpiderclawV2() {
         <div className="container mx-auto px-6 max-w-5xl flex items-center gap-0">
           {(["overview", "inventions", "feed", "platforms"] as const).map(t => (
             <button key={t} onClick={() => setTab(t)}
-              className={`px-5 py-3.5 text-xs font-mono font-bold uppercase tracking-widest transition-colors border-b-2 ${tab === t ? "border-cyan-400 text-cyan-400" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+              className={`px-5 py-3.5 text-xs font-mono font-bold uppercase tracking-widest transition-colors border-b-2 ${tab === t ? "border-cyan-400 text-cyan-400" : "border-transparent text-slate-400 hover:text-white"}`}>
               {t === "overview" ? "V2 Architecture" : t === "inventions" ? "9 Inventions" : t === "feed" ? "Error→Fix Feed" : "Platforms"}
             </button>
           ))}

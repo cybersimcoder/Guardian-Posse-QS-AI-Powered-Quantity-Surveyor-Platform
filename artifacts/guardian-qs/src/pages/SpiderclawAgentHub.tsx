@@ -708,7 +708,7 @@ export default function SpiderclawAgentHub() {
             className={`px-4 py-2 text-sm whitespace-nowrap transition-colors border-b-2 -mb-px flex items-center gap-1.5
               ${tab === t.id
                 ? "border-primary text-foreground font-medium"
-                : "border-transparent text-muted-foreground hover:text-foreground"
+                : "border-transparent text-slate-400 hover:text-white"
               }`}
           >
             {t.label}
