@@ -57,24 +57,6 @@ const TEAM: Member[] = [
     accentColor: primary,
   },
   {
-    id: "randy-moore",
-    name: "Randy Moore",
-    initials: "RM",
-    role: "Chief Financial Officer · Bookkeeping",
-    tagline:
-      "Founder & CEO of VirtuoCFO — 25+ years in trucking and logistics finance, bringing fractional-CFO, controller, payroll, and IFTA-compliance depth. Local bookkeeping lead for the team.",
-    location: "Dardanelle, AR",
-    basis: "self-reported",
-    highlights: [
-      { metric: "25+", detail: "years in trucking & logistics finance" },
-      { metric: "CFO", detail: "Founder & CEO of VirtuoCFO (est. 2021)" },
-      { metric: "B.B.A.", detail: "Accounting — University of Central Arkansas" },
-    ],
-    coreSkills: ["CFO Services", "Bookkeeping", "Payroll", "Financial Accounting", "Cash-Flow Forecasting", "IFTA Compliance", "QuickBooks"],
-    certifications: [],
-    accentColor: gold,
-  },
-  {
     id: "travis-taylor",
     name: "Travis A. Taylor",
     initials: "TT",
@@ -166,7 +148,7 @@ export default function Team() {
     <>
       <SiteMeta
         title="Guardian Posse Team — The People Behind the Platform"
-        description="Meet the Guardian Posse team: eight professionals spanning cybersecurity, nuclear operations, federal strategy, defense technology, software engineering, and finance."
+        description="Meet the Guardian Posse team: four professionals spanning cybersecurity, nuclear operations, federal strategy, defense technology, and software engineering."
         keywords="Guardian Posse team, Kojie Collins, Travis Taylor, Jeremy Millen, Greg Hyatt, nuclear decommissioning team, AI cyber team"
         path="/team"
       />
@@ -188,7 +170,7 @@ export default function Team() {
               The Team
             </h1>
             <p style={{ fontSize: 16, color: mutedHi, lineHeight: 1.6, maxWidth: 620, margin: "0 auto" }}>
-              Five practitioners spanning cybersecurity, nuclear operations, federal strategy, defense technology, software engineering, and finance — building the platform that professionals stake their work on.
+              Four practitioners spanning cybersecurity, nuclear operations, federal strategy, defense technology, and software engineering — building the platform that professionals stake their work on.
             </p>
           </div>
 

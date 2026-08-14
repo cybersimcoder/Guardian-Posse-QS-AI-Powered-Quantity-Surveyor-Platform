@@ -1,4 +1,6 @@
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
+- [FAM-TAX Tax Intelligence Chain](fam-tax-intelligence-chain.md) — GP-#2230–#2239; TAXCP/RD/QBI/AG/SOL/OZ/HSA/AI/AUDIT/Q; /api/tax; multi-model brief; next GP-#2240.
+- [Legal Verify Consensus Engine](legal-verify-consensus-engine.md) — GPT-5+Claude+Gemini 3-way vote; engine=consensus on POST /legal-verify; not ledger-persisted; frontend toggle in Demo.tsx.
 - [MCP + ZEB public webhook routing](mcp-zeb-public-routing.md) — protectedRouter mounts at line ~962 with no path prefix; anything after it is behind requireAuth; MCP router and public Zapier webhooks MUST be mounted before that line; service JWT (generateToken) needed for internal calls to protected routes like parse-universal.
 - [FAM-PIE Pi Installer Enclave](fam-pie-pi-installer-enclave.md) — GP-#2220–#2229; GP-NP-133; crossover-cable super-admin; PIEA–PIEQ-CR; /api/pi-enclave; /pi-enclave page; next GP-#2230.
 - [FAM-HTB Hak5 RTOS Telemetry Bridge](fam-htb-hak5-rtos-bridge.md) — GP-#2210–#2219; GP-NP-132; 6-device kit (O.M.G. Cable not Rubber Ducky); HTBA/BB/BI/BQ-CR; RtosTab + /api/hak5-rtos; next GP-#2220.
@@ -148,6 +150,7 @@
 - [Medical Breakthroughs Hub + Clinical Intelligence families](fam-medical-breakthroughs-hub.md) — /medical-breakthroughs; 6-family hub (CIED/CGM/BCI/PSY/SFX/EHR/RX GP-#1288–#1347); uses wouter useLocation NOT @solidjs/router.
 - [SpiderClaw Local AI Inventions #6–#10](spiderclaw-local-ai-inventions.md) — RAG/Shootout/Jobs/RelayChat/ContextMeter; routes sc-rag/sc-shootout/sc-jobs/sc-relay-chat/sc-context-meter.
 - [Cluster Control Center admin report button](ccc-admin-report-button.md) — ClusterAdminReport component at @/components/ClusterAdminReport.tsx; fixed bottom-right; added to all 25 CCC sub-pages; GlobalNav label = "Cluster Control Center".
+- [PS1 UTF-16 encoding trap](ps1-utf16-encoding.md) — readFileSync(ps1,"utf8") garbles UTF-16 LE files; use grep-based fileContains() for .ps1 assertions.
 - [CI expansion and enclave coverage — Aug 14](session-2026-08-14-ci-expansion.md) — 9 artifact suites in CI; 6 enclave smoke tests; hub-ta/status 404 fix; verify-hub-ports wired; About.tsx duplicate key fixed.
 - [GP Mastery study guide 2026-08-14 overhaul](gp-mastery-overhaul-aug14.md) — Hub rename, plain-English expansions, Zapier/AI agents, acronym glossary, 14 Modules count, Civic Visibility expansion.
 - [FAM-PTP Pi2 Pen Testing Enclave](fam-ptp-pi2-enclave.md) — PIE-style ingest for Pi2 (LAN not crossover); /api/pi2-enclave/*; PT2A/B/K/Q-CR; UI at /pi-enclave Pi2 tab; build-pentest-bundle.sh.

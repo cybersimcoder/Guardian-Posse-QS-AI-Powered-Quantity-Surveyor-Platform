@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
+import { openPrintReport } from "@/lib/print-report";
 
 const API = getApiBase();
 
@@ -327,6 +328,50 @@ function EvidenceTableTab({ token }: { token: string | null }) {
         </select>
         <button onClick={load} style={{ display: "flex", alignItems: "center", gap: 5, padding: "8px 12px", background: "transparent", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, color: muted, fontSize: 12, cursor: "pointer" }}>
           <RefreshCw size={12} /> Refresh
+        </button>
+        <button
+          onClick={() => {
+            const byDomain: Record<string, typeof filtered> = {};
+            for (const p of filtered) {
+              (byDomain[p.domain] ??= []).push(p);
+            }
+            const statusColor: Record<string, string> = {
+              MET: "#22c55e", PARTIAL: "#f59e0b", "NOT MET": "#ef4444", "N/A": "#94a3b8",
+            };
+            const rows = filtered.map(p => `
+              <tr>
+                <td style="padding:6px 8px;font-family:monospace;font-size:11px">${p.id}</td>
+                <td style="padding:6px 8px;font-size:12px">${p.domain ?? ""}</td>
+                <td style="padding:6px 8px;text-align:center">
+                  <span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;background:${statusColor[p.status] ?? "#6b7280"}22;color:${statusColor[p.status] ?? "#6b7280"}">${p.status}</span>
+                </td>
+                <td style="padding:6px 8px;font-size:11px;max-width:260px">${(p as any).mechanism ?? (p as any).evidence ?? ""}</td>
+                <td style="padding:6px 8px;font-size:11px;color:#64748b">${(p as any).remarks ?? ""}</td>
+              </tr>`).join("");
+            const summary = Object.entries(
+              filtered.reduce<Record<string, number>>((acc, p) => { acc[p.status] = (acc[p.status] ?? 0) + 1; return acc; }, {})
+            ).map(([s, n]) => `<span style="margin-right:16px"><b>${n}</b> ${s}</span>`).join("");
+            const bodyHtml = `
+              <h2 style="font-family:monospace;font-size:13px;color:#334155;margin:0 0 8px">CMMC L2 Compliance Scorecard</h2>
+              <p style="font-size:12px;color:#64748b;margin:0 0 16px">${summary}</p>
+              <table style="width:100%;border-collapse:collapse;font-family:sans-serif">
+                <thead>
+                  <tr style="background:#f1f5f9">
+                    <th style="padding:6px 8px;font-size:11px;text-align:left;color:#475569">Practice</th>
+                    <th style="padding:6px 8px;font-size:11px;text-align:left;color:#475569">Domain</th>
+                    <th style="padding:6px 8px;font-size:11px;text-align:left;color:#475569">Status</th>
+                    <th style="padding:6px 8px;font-size:11px;text-align:left;color:#475569">Mechanism / Evidence</th>
+                    <th style="padding:6px 8px;font-size:11px;text-align:left;color:#475569">Remarks</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>`;
+            openPrintReport("CMMC L2 Compliance Scorecard", bodyHtml);
+          }}
+          data-testid="btn-export-scorecard-pdf"
+          style={{ display: "flex", alignItems: "center", gap: 5, padding: "8px 12px", background: "transparent", border: `1px solid rgba(99,179,237,0.35)`, borderRadius: 8, color: "#63b3ed", fontSize: 12, cursor: "pointer" }}
+        >
+          <FilePdf size={12} /> Print / Export PDF
         </button>
         <span style={{ fontSize: 11, color: muted, fontFamily: "ui-monospace, monospace" }}>{filtered.length} / {practices.length} practices</span>
       </div>

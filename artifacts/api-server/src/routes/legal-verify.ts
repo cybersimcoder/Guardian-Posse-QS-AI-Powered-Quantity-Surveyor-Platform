@@ -31,6 +31,7 @@ import { pool } from "@workspace/db";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { isGeminiConfigured } from "../lib/geminiClient.js";
 import { runGemini, buildCuratedManifest, computeInputHash, type RunManifest } from "../services/legalVerifyEngine.js";
+import { runConsensusVerification } from "../services/legalVerifyConsensusEngine.js";
 import {
   recordRun,
   getRun,
@@ -734,12 +735,48 @@ router.post("/legal-verify", requireClerkAuth, async (req, res) => {
   // so the demo's outcome is reliable and reproducible rather than dependent
   // on a live model's variable self-report.
   const forceCurated = req.body?.forceCurated === true;
+  const engine = (req.body?.engine === "consensus") ? "consensus" : "gemini";
 
   if (!question || question.length < 6) {
     return res.status(400).json({ error: "Please enter a legal question (at least a few words)." });
   }
   if (question.length > 1000) {
     return res.status(400).json({ error: "Question is too long. Please keep it under 1000 characters." });
+  }
+
+  // ── Multi-model consensus path ─────────────────────────────────────────────
+  if (engine === "consensus" && !forceCurated) {
+    try {
+      const consensus = await runConsensusVerification(question, jurisdiction, "");
+      return res.json({
+        verdict: consensus.verdict,
+        confidence: consensus.confidence,
+        summary: consensus.summary,
+        agents: consensus.votes.map(v => ({
+          id:      v.agent_id,
+          name:    v.agent_id,
+          role:    v.agent_id,
+          status:  "complete" as const,
+          summary: v.summary,
+          findings: v.flags,
+        })),
+        citations:      [],
+        passes:         [`Multi-model consensus: ${consensus.agents_responded}/3 agents responded`],
+        flags:          consensus.flags,
+        engineVersion:  consensus.engine_version,
+        engine:         "gpt5-consensus",
+        lead_model:     consensus.lead_model,
+        stable:         consensus.stable,
+        agents_queried: consensus.agents_queried,
+        agents_responded: consensus.agents_responded,
+        agent_votes:    consensus.votes,
+        output_hash:    consensus.output_hash,
+        audit:          { persisted: false, note: "Consensus results are not persisted to the run ledger" },
+      });
+    } catch (err: any) {
+      console.warn("[legal-verify] consensus path failed, falling back to Gemini:", err?.message);
+      // fall through to Gemini path
+    }
   }
 
   try {

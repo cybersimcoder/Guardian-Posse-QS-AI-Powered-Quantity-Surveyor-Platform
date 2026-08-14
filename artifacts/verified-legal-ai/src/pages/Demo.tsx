@@ -132,6 +132,7 @@ export default function Demo() {
   const { session } = useSession();
   const [question, setQuestion] = useState("");
   const [jurisdiction, setJurisdiction] = useState("");
+  const [engine, setEngine] = useState<"gemini" | "consensus">("gemini");
   const [practiceArea, setPracticeArea] = useState("");
   const [matterType, setMatterType] = useState("");
   const [opposingConcern, setOpposingConcern] = useState("");
@@ -176,7 +177,7 @@ export default function Demo() {
 
     try {
       const [res] = await Promise.all([
-        runVerification(trimmed, j.trim(), true),
+        runVerification(trimmed, j.trim(), false, engine),
         new Promise((r) => setTimeout(r, 1100)),
       ]);
       setResult(res);
@@ -330,6 +331,40 @@ export default function Demo() {
                 </select>
                 <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
               </div>
+            </div>
+
+            {/* Engine selector — GPT-5 multi-model consensus vs Gemini standard */}
+            <div>
+              <label htmlFor="engine-select" className="block text-xs font-semibold text-foreground mb-2 uppercase tracking-wide">
+                Verification Engine
+              </label>
+              <div className="flex gap-2">
+                {(["gemini", "consensus"] as const).map((e) => (
+                  <button
+                    key={e}
+                    type="button"
+                    id={e === "gemini" ? "engine-select" : undefined}
+                    disabled={busy}
+                    onClick={() => setEngine(e)}
+                    data-testid={`engine-btn-${e}`}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors disabled:opacity-60 ${
+                      engine === e
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background text-foreground/70 border-border hover:border-primary/40"
+                    }`}
+                    title={e === "gemini"
+                      ? "Standard: single Gemini 2.5 Flash pass with 4-role internal verification"
+                      : "Multi-Model Consensus: GPT-5 lead · Claude adversarial · Gemini citation — 3-way vote"}
+                  >
+                    {e === "gemini" ? "Gemini (standard)" : "Multi-Model Consensus"}
+                  </button>
+                ))}
+              </div>
+              {engine === "consensus" && (
+                <p className="mt-1.5 text-[11px] text-muted-foreground">
+                  GPT-5 lead · Claude adversarial · Gemini citation — majority verdict, trimmed-mean confidence
+                </p>
+              )}
             </div>
 
             {/* Legal question */}

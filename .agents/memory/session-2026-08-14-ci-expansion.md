@@ -1,6 +1,6 @@
 ---
 name: CI expansion and enclave coverage — Aug 14 2026
-description: 9 artifact suites now in CI; 6 enclave smoke tests; hub-ta/status live 404 fix; post-merge wiring; backlog sweep.
+description: 9 artifact suites in CI; 6 enclave smoke tests; hub-ta/status 404 fix; verify-hub-ports wired; About.tsx duplicate key fixed; Aug-14 cont #7 adds 6 new drift tests + brand-guard gp-mastery fix.
 ---
 
 ## CI test workflow now covers 9 artifact suites (was 6)
