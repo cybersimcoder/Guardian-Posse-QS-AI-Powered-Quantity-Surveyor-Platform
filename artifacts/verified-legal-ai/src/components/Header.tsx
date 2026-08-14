@@ -49,6 +49,7 @@ const NAV_GROUPS = [
     items: [
       { label: "Contract Review",    href: "/contract-review",   external: false },
       { label: "Mutation Engine",    href: "/mutation-analysis", external: false },
+      { label: "Tax Intelligence",   href: "/tax-intelligence",  external: false },
     ],
   },
 ];

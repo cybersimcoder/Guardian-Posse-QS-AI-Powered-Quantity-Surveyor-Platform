@@ -20,6 +20,7 @@ import GovernerBridge from "@/pages/GovernerBridge";
 import SecureLawInfrastructure from "@/pages/SecureLawInfrastructure";
 import ContractReview from "@/pages/ContractReview";
 import MutationAnalysis from "@/pages/MutationAnalysis";
+import TaxIntelligence from "@/pages/TaxIntelligence";
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 
@@ -157,6 +158,19 @@ function ReplayGate() {
   );
 }
 
+function TaxIntelligenceGate() {
+  return (
+    <>
+      <Show when="signed-in">
+        <TaxIntelligence />
+      </Show>
+      <Show when="signed-out">
+        <Redirect to="/sign-in" />
+      </Show>
+    </>
+  );
+}
+
 function Router() {
   return (
     <Switch>
@@ -173,6 +187,7 @@ function Router() {
       <Route path="/secure-law-infrastructure" component={SecureLawInfrastructure} />
       <Route path="/contract-review"   component={ContractReview} />
       <Route path="/mutation-analysis" component={MutationAnalysis} />
+      <Route path="/tax-intelligence"  component={TaxIntelligenceGate} />
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route component={NotFound} />

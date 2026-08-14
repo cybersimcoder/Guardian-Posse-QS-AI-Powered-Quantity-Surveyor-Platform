@@ -1574,4 +1574,231 @@ Respond ONLY in valid JSON — no markdown, no commentary, no extra keys:
   });
 });
 
+// ── POST /api/legal-verify/tax-intelligence ───────────────────────────────────
+// Financial Intelligence + Tax Reduction Engine
+// Accepts:  base64-encoded financial document (P&L, balance sheet, CSV)
+//           OR pasted financial text
+//           PLUS business context: grossRevenue, netIncome, ownerSalary,
+//                                  entityType, state, additionalContext
+// Returns:  Structured TaxBrief with federal IRC + Arkansas state strategies,
+//           asset breakdown, purchase plan, retirement strategies, action plan.
+router.post("/legal-verify/tax-intelligence", requireClerkAuth, async (req: any, res: any) => {
+  try {
+    let financialText = "";
+
+    // ── Extract text from uploaded document ────────────────────────────────
+    if (typeof req.body.content === "string" && req.body.content.length > 0) {
+      const buf  = Buffer.from(req.body.content, "base64");
+      const mime = (req.body.mimeType ?? "text/plain") as string;
+
+      if (mime === "application/pdf") {
+        try {
+          const { default: pdfParse } = await import("pdf-parse");
+          const parsed = await pdfParse(buf);
+          financialText = parsed.text.slice(0, 50_000);
+        } catch {
+          financialText = buf.toString("utf-8").replace(/[^\x20-\x7E\n\r\t]/g, " ").slice(0, 50_000);
+        }
+      } else if (
+        mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+        mime === "application/msword" ||
+        (req.body.filename as string | undefined)?.toLowerCase().endsWith(".docx")
+      ) {
+        try {
+          const mammoth = await import("mammoth");
+          const result  = await mammoth.extractRawText({ buffer: buf });
+          financialText = result.value.slice(0, 50_000);
+        } catch {
+          financialText = buf.toString("utf-8").replace(/[^\x20-\x7E\n\r\t]/g, " ").slice(0, 50_000);
+        }
+      } else {
+        // CSV, TXT, XLSX raw text, etc.
+        financialText = buf.toString("utf-8").slice(0, 50_000);
+      }
+    } else if (typeof req.body.text === "string" && req.body.text.trim()) {
+      financialText = req.body.text.slice(0, 50_000);
+    }
+
+    // ── Build context block ────────────────────────────────────────────────
+    const entityType        = (req.body.entityType as string)        || "S-Corp + LLC Holding Company";
+    const state             = (req.body.state as string)             || "Arkansas";
+    const grossRevenue      = (req.body.grossRevenue as string)      || "not provided";
+    const netIncome         = (req.body.netIncome as string)         || "not provided";
+    const ownerSalary       = (req.body.ownerSalary as string)       || "not provided";
+    const additionalContext = (req.body.additionalContext as string)  || "";
+
+    const contextBlock = [
+      `Entity Structure: ${entityType}`,
+      `State of Operations: ${state}`,
+      `Gross Revenue (estimate): ${grossRevenue}`,
+      `Net Income / Profit (estimate): ${netIncome}`,
+      `Owner W-2 Salary from S-Corp: ${ownerSalary}`,
+      additionalContext ? `Additional Context: ${additionalContext}` : "",
+      financialText ? `\n--- UPLOADED FINANCIAL DOCUMENT ---\n${financialText}\n--- END DOCUMENT ---` : "",
+    ].filter(Boolean).join("\n");
+
+    // ── AI system prompt ───────────────────────────────────────────────────
+    const systemPrompt = `You are a senior CPA and tax attorney specializing in small business tax strategy for S-Corporations and LLCs in the United States. You have deep expertise in:
+- IRC (Internal Revenue Code) Sections 179, 199A (QBI), 1375, 1362, 1361, 401(k), SEP-IRA, SIMPLE IRA, 105, 125, 162, 168 (bonus depreciation), 280A (home office), 280F (listed property), 1031 exchanges
+- Arkansas state income tax (Ark. Code Ann. Title 26), Arkansas corporate and pass-through taxation, Arkansas S-Corp treatment, Arkansas Economic Development incentives, AR business deductions
+- S-Corp salary/distribution optimization (IRS "reasonable compensation" standard per Rev. Rul. 74-44)
+- Holding company (LLC) strategies: IP holding, equipment leasing between entities, real estate holding, income shifting
+- The Augusta Rule (IRC § 280A(g)) — 14-day rental of personal residence to business
+- Qualified Business Income (QBI) deduction for S-Corps under IRC § 199A
+- Health insurance deduction for S-Corp shareholders (IRC § 162(l))
+- Accountable plan expense reimbursements
+- Year-end tax acceleration vs. deferral strategies
+
+Analyze the provided business context and financial data and return a structured intelligence brief as valid JSON (no markdown, no code fences — raw JSON only).
+
+The JSON must have EXACTLY these fields:
+{
+  "executiveSummary": "3-4 sentence executive summary of tax situation and top opportunities",
+  "taxableIncomeEstimate": "estimated federal taxable income range based on data provided",
+  "potentialAnnualSavings": "realistic total potential annual tax savings range (e.g. '$18,000–$34,000')",
+  "effectiveRateEstimate": "estimated combined federal + Arkansas effective tax rate before and after strategies",
+  "entityAnalysis": {
+    "sCorpAssessment": "2-3 sentence analysis of the S-Corp structure, salary vs. distribution optimization opportunity, QBI eligibility, and key risks",
+    "llcHoldingAssessment": "2-3 sentence analysis of the LLC holding company opportunity and how it interacts with the S-Corp",
+    "intercompanyOpportunities": [
+      "specific opportunity string — e.g. 'LLC holds equipment and leases it to S-Corp at fair market rent, creating a deductible expense in the S-Corp and unearned income in the LLC not subject to self-employment tax'"
+    ],
+    "recommendations": [
+      {
+        "finding": "specific finding",
+        "action": "concrete action to take",
+        "impact": "dollar or percentage impact",
+        "priority": "HIGH" | "MEDIUM" | "LOW"
+      }
+    ]
+  },
+  "federalStrategies": [
+    {
+      "title": "strategy name",
+      "description": "detailed actionable description — what to do, how to do it, and why it saves taxes",
+      "estimatedSavings": "dollar range or percentage (e.g. '$3,000–$8,000/yr')",
+      "difficulty": "EASY" | "MODERATE" | "COMPLEX",
+      "urgency": "IMMEDIATE" | "QUARTERLY" | "ANNUAL",
+      "irsCode": "e.g. § 179",
+      "arCode": null or "AR code if also applies at state level"
+    }
+  ],
+  "arkansasStrategies": [
+    {
+      "title": "strategy name",
+      "description": "detailed actionable description specific to Arkansas tax law",
+      "estimatedSavings": "dollar range",
+      "difficulty": "EASY" | "MODERATE" | "COMPLEX",
+      "urgency": "IMMEDIATE" | "QUARTERLY" | "ANNUAL",
+      "irsCode": null or relevant IRC section,
+      "arCode": "e.g. Ark. Code Ann. § 26-51-404"
+    }
+  ],
+  "assetBreakdown": [
+    {
+      "category": "Asset category name",
+      "icon": "one of: equipment, vehicle, tech, real_estate, retirement, insurance, software, home",
+      "description": "what assets in this category to consider purchasing and why",
+      "taxBenefit": "e.g. '100% Section 179 immediate expensing'",
+      "relevantCode": "IRC § ### or AR Code",
+      "estimatedDeduction": "e.g. 'Up to $1,160,000 (2023 limit)' or percentage",
+      "notes": "any holding company / LLC structuring notes or Arkansas-specific notes"
+    }
+  ],
+  "taxBreakPurchases": [
+    {
+      "item": "specific purchase item",
+      "estimatedCost": "typical cost range",
+      "deductionType": "e.g. Section 179 full expensing, Bonus Depreciation, Standard Deduction",
+      "taxSavingsEstimate": "estimated tax dollars saved",
+      "irsCode": "IRC § ###",
+      "deadline": "e.g. 'Dec 31 of tax year' or 'Before year-end'"
+    }
+  ],
+  "retirementStrategies": [
+    {
+      "plan": "plan name (e.g. Solo 401(k), SEP-IRA, SIMPLE IRA)",
+      "maxContribution": "2024 maximum contribution amount",
+      "taxSavingsEstimate": "estimated tax savings at combined fed+state effective rate",
+      "notes": "specific notes on S-Corp context, deadlines, and employer vs. employee contributions"
+    }
+  ],
+  "immediateActions": [
+    {
+      "action": "specific concrete action to take",
+      "deadline": "deadline (e.g. 'December 31', 'March 15 following year')",
+      "impact": "specific dollar or percentage impact"
+    }
+  ],
+  "regulatoryBasis": [
+    {
+      "code": "e.g. IRC § 179 or Ark. Code Ann. § 26-51-101",
+      "title": "official title of the code section",
+      "relevance": "one sentence on how it applies to this situation"
+    }
+  ],
+  "disclaimer": "This analysis is an AI-generated research aid based on IRC and Arkansas tax law as of the analysis date. It does not constitute legal or tax advice. Consult a licensed CPA or tax attorney before implementing any strategy. Tax law changes frequently; verify all code citations with current IRS publications and Arkansas DFA guidance."
+}
+
+Include 5–8 federal strategies, 3–5 Arkansas strategies, 5–8 asset categories, 6–10 specific purchase items, 2–4 retirement plan options, and 5–8 immediate actions. Be specific, concrete, and dollar-grounded. Reference actual IRC section numbers and Arkansas Code Annotated citations. Do not hallucinate code sections — only cite sections you know to be real.`;
+
+    const userPrompt = `BUSINESS CONTEXT AND FINANCIAL DATA:\n\n${contextBlock}`;
+
+    // ── Call AI ────────────────────────────────────────────────────────────
+    const aiBaseUrl = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+    const aiApiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
+
+    const aiRes = await fetch(`${aiBaseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(aiApiKey ? { "Authorization": `Bearer ${aiApiKey}` } : {}),
+      },
+      body: JSON.stringify({
+        model:           "gpt-4o",
+        messages:        [
+          { role: "system", content: systemPrompt },
+          { role: "user",   content: userPrompt },
+        ],
+        temperature:     0.2,
+        max_tokens:      4000,
+        response_format: { type: "json_object" },
+      }),
+      signal: AbortSignal.timeout(90_000),
+    });
+
+    if (!aiRes.ok) {
+      const errText = await aiRes.text().catch(() => "");
+      return res.status(502).json({ error: "AI analysis failed.", detail: errText.slice(0, 200) });
+    }
+
+    const aiData    = (await aiRes.json()) as any;
+    const rawContent: string = aiData?.choices?.[0]?.message?.content ?? "";
+
+    let brief: Record<string, unknown>;
+    try {
+      brief = JSON.parse(rawContent);
+    } catch {
+      return res.status(502).json({ error: "AI returned malformed JSON.", raw: rawContent.slice(0, 500) });
+    }
+
+    const ts            = new Date().toISOString();
+    const analysisModel = aiData?.model ?? "gpt-4o";
+
+    return res.json({
+      ok:    true,
+      brief,
+      meta:  {
+        timestamp:     ts,
+        analysisModel,
+        entityType,
+        state,
+        documentLength: financialText.length,
+      },
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: "Tax intelligence analysis failed.", detail: err?.message ?? String(err) });
+  }
+});
+
 export default router;
