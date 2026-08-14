@@ -18,6 +18,7 @@ import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
 import { isOfflineMode } from "@/lib/authContext";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 const API = getApiBase();
 
@@ -208,6 +209,24 @@ export default function SovereignConfigPanel() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
+      <ClusterAdminReport
+        pageTitle="Sovereign Config Management"
+        adminEmail={user?.primaryEmailAddress?.emailAddress}
+        getData={() => [
+          { title: "Config Management Summary", rows: [
+            { label: "Baselines", value: (bases ?? []).length },
+            { label: "Drift Events", value: (drifts ?? []).length },
+            { label: "Change Orders", value: (orders ?? []).length },
+            { label: "Audit Entries", value: (audit ?? []).length },
+            { label: "Active Tab", value: tab },
+          ]},
+          { title: "Last Actions", rows: [
+            { label: "Baseline Msg", value: bMsg ?? "—" },
+            { label: "Drift Msg", value: dMsg ?? "—" },
+            { label: "Change Order Msg", value: coMsg ?? "—" },
+          ]},
+        ]}
+      />
 
       {/* Header */}
       <div className="mb-7">

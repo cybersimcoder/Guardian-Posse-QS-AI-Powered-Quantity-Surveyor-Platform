@@ -12,6 +12,7 @@
 
 import { useState } from "react";
 import { Link } from "wouter";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 // ── Agent definitions ─────────────────────────────────────────────────────────
 
@@ -52,6 +53,15 @@ export default function GpgvHiveMind() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
+      <ClusterAdminReport
+        pageTitle="Governor Hive Mind"
+        getData={() => [
+          { title: "Governor Hive Mind Summary", rows: [
+            { label: "Selected Agent", value: (selected as any)?.id ?? "none" },
+            { label: "Active Receipt", value: (activeReceipt as any)?.code ?? "none" },
+          ]},
+        ]}
+      />
 
       {/* Header */}
       <div className="mb-6">

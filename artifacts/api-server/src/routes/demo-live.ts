@@ -53,10 +53,22 @@ interface StoredPiNode {
   announceCount: number;
 }
 
+// Environmental / sensor reading — optional per-node
+export interface NodeSensorData {
+  powerKw:  number;
+  tempF:    number;
+  waterGpm: number;
+  co2Ppm:   number;
+  pue?:     number;
+  wue?:     number;
+  ts:       string;
+}
+
 // Returned to clients — includes tiered status computed at read time
 interface PiNode extends StoredPiNode {
   ageSeconds: number;
   status:     "live" | "recent";
+  sensors:    NodeSensorData | null;
 }
 
 interface DemoState {
@@ -105,6 +117,9 @@ let state: DemoState = {
 
 const piNodes = new Map<string, StoredPiNode>();
 
+// Per-node environmental sensor readings (latest push only)
+const nodeSensors = new Map<string, NodeSensorData>();
+
 /**
  * Register or refresh a Pi node from any ingestion path (pi-announce, heartbeat).
  * Exported so pi-telemetry.ts can call this when a heartbeat arrives, ensuring the
@@ -147,6 +162,7 @@ function activePiNodes(): PiNode[] {
         ...n,
         ageSeconds,
         status: ageSeconds <= 60 ? "live" : "recent",
+        sensors: nodeSensors.get(n.nodeId) ?? null,
       } as PiNode;
     });
 }
@@ -364,13 +380,19 @@ router.get("/demo-live/stats", (_req: Request, res: Response) => {
   });
 });
 
-// POST /api/demo-live/ingest  — real Pi pushes codec events
+// POST /api/demo-live/ingest  — real Pi pushes codec events (+ optional sensor fields)
 router.post("/demo-live/ingest", (req: Request, res: Response) => {
-  const { bytesIn, bytesOut, nodeId, nodeLabel } = req.body as {
-    bytesIn:    number;
-    bytesOut:   number;
-    nodeId?:    string;
-    nodeLabel?: string;
+  const { bytesIn, bytesOut, nodeId, nodeLabel, powerKw, tempF, waterGpm, co2Ppm, pue, wue } = req.body as {
+    bytesIn:     number;
+    bytesOut:    number;
+    nodeId?:     string;
+    nodeLabel?:  string;
+    powerKw?:    number;
+    tempF?:      number;
+    waterGpm?:   number;
+    co2Ppm?:     number;
+    pue?:        number;
+    wue?:        number;
   };
 
   if (!bytesIn || !bytesOut) {
@@ -390,12 +412,32 @@ router.post("/demo-live/ingest", (req: Request, res: Response) => {
   if (!state.startedAt) state.startedAt = Date.now();
   state.running = true;
 
+  // Store sensor data if provided
+  if (nodeId && (powerKw !== undefined || tempF !== undefined)) {
+    const ip = ((req.headers["x-forwarded-for"] as string) || req.socket.remoteAddress || "unknown").split(",")[0].trim();
+    registerDemoPiNode(nodeId, nodeLabel || nodeId, "doe-datacenter", ip);
+    nodeSensors.set(nodeId, {
+      powerKw:  Number(powerKw)  || 0,
+      tempF:    Number(tempF)    || 70,
+      waterGpm: Number(waterGpm) || 0,
+      co2Ppm:   Number(co2Ppm)   || 412,
+      pue:      pue !== undefined ? Number(pue) : undefined,
+      wue:      wue !== undefined ? Number(wue) : undefined,
+      ts:       new Date().toISOString(),
+    });
+  }
+
   const r = mintReceipt(bytesIn, bytesOut);
   state.receipts.unshift(r);
   if (state.receipts.length > 100) state.receipts.length = 100;
 
   // Immediate broadcast when real data arrives
-  broadcast({ type: "ingest", receipt: r, nodeId: state.config.nodeId });
+  broadcast({
+    type:    "ingest",
+    receipt: r,
+    nodeId:  state.config.nodeId,
+    sensors: nodeId ? (nodeSensors.get(nodeId) ?? null) : null,
+  });
   res.json({ ok: true, receipt: r });
 });
 
@@ -456,6 +498,131 @@ router.post("/demo-live/pi-announce", (req: Request, res: Response) => {
 // GET /api/demo-live/pi-nodes  — list of recently-seen Pi nodes
 router.get("/demo-live/pi-nodes", (_req: Request, res: Response) => {
   res.json({ nodes: activePiNodes(), count: piNodes.size });
+});
+
+// POST /api/demo-live/telemetry  — Pi pushes sensor-only readings (no codec bytes required)
+// Body: { nodeId, nodeLabel?, domain?, powerKw, tempF, waterGpm, co2Ppm, pue?, wue? }
+router.post("/demo-live/telemetry", (req: Request, res: Response) => {
+  const { nodeId, nodeLabel, domain, powerKw, tempF, waterGpm, co2Ppm, pue, wue } = req.body as {
+    nodeId:      string;
+    nodeLabel?:  string;
+    domain?:     string;
+    powerKw?:    number;
+    tempF?:      number;
+    waterGpm?:   number;
+    co2Ppm?:     number;
+    pue?:        number;
+    wue?:        number;
+  };
+  if (!nodeId) { res.status(400).json({ error: "nodeId required" }); return; }
+
+  const ip = ((req.headers["x-forwarded-for"] as string) || req.socket.remoteAddress || "unknown")
+    .split(",")[0].trim();
+
+  // Register or refresh the Pi in the node registry
+  registerDemoPiNode(nodeId, nodeLabel || nodeId, domain || "doe-datacenter", ip);
+
+  // Store latest sensor reading
+  const reading: NodeSensorData = {
+    powerKw:  Number(powerKw)  || 0,
+    tempF:    Number(tempF)    || 70,
+    waterGpm: Number(waterGpm) || 0,
+    co2Ppm:   Number(co2Ppm)   || 412,
+    pue:      pue !== undefined ? Number(pue) : undefined,
+    wue:      wue !== undefined ? Number(wue) : undefined,
+    ts:       new Date().toISOString(),
+  };
+  nodeSensors.set(nodeId, reading);
+
+  // Mint a lightweight CRTA receipt (sensor JSON payload size → compressed)
+  const raw        = JSON.stringify(reading).length + 64;   // framing overhead
+  const compressed = Math.floor(raw / 2.8);
+  state.bytesIn    += raw;
+  state.bytesOut   += compressed;
+  state.bytesSaved += raw - compressed;
+  state.packetsTotal++;
+  state.deltaIn    += raw;
+  state.deltaOut   += compressed;
+  if (!state.startedAt) state.startedAt = Date.now();
+  state.running = true;
+
+  const r = mintReceipt(raw, compressed);
+  state.receipts.unshift(r);
+  if (state.receipts.length > 100) state.receipts.length = 100;
+
+  // Broadcast a targeted event so the DOE Demo live panel updates immediately
+  broadcast({
+    type:      "node-telemetry",
+    nodeId,
+    nodeLabel: nodeLabel || nodeId,
+    domain:    domain    || "doe-datacenter",
+    ip,
+    sensors:   reading,
+    receipt:   r,
+    piNodes:   activePiNodes(),
+  });
+
+  res.json({ ok: true, receipt: r });
+});
+
+// GET /api/demo-live/telemetry-snapshot  — current sensor readings for all active Pi nodes
+router.get("/demo-live/telemetry-snapshot", (_req: Request, res: Response) => {
+  const nodes = activePiNodes();
+  res.json({
+    nodes,
+    sensorCount: nodeSensors.size,
+    ts: new Date().toISOString(),
+  });
+});
+
+// GET /api/demo-live/connect-script  — returns a ready-to-paste shell script
+// The Hub URL is derived from the request so the script points at the real server.
+router.get("/demo-live/connect-script", (req: Request, res: Response) => {
+  const proto    = req.headers["x-forwarded-proto"] || req.protocol || "https";
+  const host     = req.headers["x-forwarded-host"]  || req.headers.host || "localhost:8080";
+  const hubBase  = `${proto}://${host}`;
+  const apiBase  = `${hubBase}/api`;
+
+  const script = `#!/usr/bin/env bash
+# ─────────────────────────────────────────────────────────────────
+#  GP SovereignPi — DOE Demo Live Telemetry Bridge
+#  Hub: ${hubBase}
+#  Source: GET ${apiBase}/demo-live/connect-script
+# ─────────────────────────────────────────────────────────────────
+
+HUB="${apiBase}"
+NODE_ID="\${1:-PI-DOE-001}"
+NODE_LABEL="\${2:-SovereignPi Field Node}"
+DOMAIN="doe-datacenter"
+INTERVAL=2   # seconds between readings
+
+echo "[GP] Announcing \$NODE_ID to Hub..."
+curl -sf -X POST "\$HUB/demo-live/pi-announce" \\
+  -H "Content-Type: application/json" \\
+  -d "{\\"nodeId\\":\\"\$NODE_ID\\",\\"nodeLabel\\":\\"\$NODE_LABEL\\",\\"domain\\":\\"\$DOMAIN\\"}"
+echo ""
+
+echo "[GP] Starting telemetry loop (Ctrl+C to stop)..."
+while true; do
+  POWER_KW=$(awk 'BEGIN{srand(); printf "%.2f", 1.8 + rand()*1.2}')
+  TEMP_F=$(awk   'BEGIN{srand(); printf "%.1f", 68 + rand()*8}')
+  WATER_GPM=$(awk 'BEGIN{srand(); printf "%.1f", 6 + rand()*6}')
+  CO2_PPM=$(awk  'BEGIN{srand(); printf "%d",   410 + int(rand()*14)}')
+  PUE=$(awk      'BEGIN{srand(); printf "%.3f", 1.20 + rand()*0.05}')
+  WUE=$(awk      'BEGIN{srand(); printf "%.3f", 0.89 + rand()*0.04}')
+
+  curl -sf -X POST "\$HUB/demo-live/telemetry" \\
+    -H "Content-Type: application/json" \\
+    -d "{\\"nodeId\\":\\"\$NODE_ID\\",\\"nodeLabel\\":\\"\$NODE_LABEL\\",\\"domain\\":\\"\$DOMAIN\\",\\"powerKw\\":\$POWER_KW,\\"tempF\\":\$TEMP_F,\\"waterGpm\\":\$WATER_GPM,\\"co2Ppm\\":\$CO2_PPM,\\"pue\\":\$PUE,\\"wue\\":\$WUE}" \\
+    > /dev/null
+  echo -n "."
+  sleep \$INTERVAL
+done
+`;
+
+  res.setHeader("Content-Type", "text/plain");
+  res.setHeader("Content-Disposition", `attachment; filename="gp-doe-connect-${Date.now()}.sh"`);
+  res.send(script);
 });
 
 // GET /api/demo-live/stream  — SSE

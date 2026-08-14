@@ -19,6 +19,7 @@ import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
 import { isOfflineMode } from "@/lib/authContext";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 const API = getApiBase();
 
@@ -331,6 +332,26 @@ export default function PqKeyRotationPanel() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
+      <ClusterAdminReport
+        pageTitle="PQ Key Rotation"
+        adminEmail={user?.primaryEmailAddress?.emailAddress}
+        getData={() => [
+          { title: "PQ Key Rotation Summary", rows: [
+            { label: "Current Epoch", value: currentEpoch != null ? String(currentEpoch) : "—" },
+            { label: "Key Epochs", value: (epochs ?? []).length },
+            { label: "Adoptions", value: (adoptions ?? []).length },
+            { label: "Schedule Cadence", value: schedCadence ?? "—" },
+            { label: "Last Completion", value: lastCompletion ?? "—" },
+            { label: "Evidence Status", value: evidenceStatus ?? "—" },
+            { label: "Active Tab", value: tab },
+          ]},
+          { title: "Last Actions", rows: [
+            { label: "Adopt Result", value: adoptResult ?? "not run" },
+            { label: "Complete Result", value: completeResult ?? "not run" },
+            { label: "Distribute Result", value: distributeResult ?? "not run" },
+          ]},
+        ]}
+      />
 
       {/* Mac strip */}
       <div className="mb-6 flex items-center gap-2 px-4 py-2 rounded-xl bg-[#161620] border border-[#2a2a3a] text-xs font-mono text-slate-500">

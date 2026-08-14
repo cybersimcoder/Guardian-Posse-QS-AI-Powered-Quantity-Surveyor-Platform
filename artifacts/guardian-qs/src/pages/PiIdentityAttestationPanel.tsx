@@ -18,6 +18,7 @@ import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
 import { isOfflineMode } from "@/lib/authContext";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 const API = getApiBase();
 
@@ -279,6 +280,23 @@ export default function PiIdentityAttestationPanel() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
+      <ClusterAdminReport
+        pageTitle="Pi Identity Attestation"
+        adminEmail={user?.primaryEmailAddress?.emailAddress}
+        getData={() => [
+          { title: "Pi Identity Attestation Summary", rows: [
+            { label: "Attestation Records", value: (attestLog ?? []).length },
+            { label: "Golden Records", value: (goldenRecs ?? []).length },
+            { label: "Quarantine Entries", value: (quarantine ?? []).length },
+            { label: "Active Tab", value: tab },
+            { label: "Evidence Status", value: evidenceStatus ?? "—" },
+          ]},
+          { title: "Last Wizard Run", rows: [
+            { label: "Wizard Result", value: wizResult ?? "not run" },
+            { label: "Golden Record Result", value: grResult ?? "not run" },
+          ]},
+        ]}
+      />
 
       {/* ── Mac strip ── */}
       <div className="mb-6 flex items-center gap-2 px-4 py-2 rounded-xl bg-[#161620] border border-[#2a2a3a] text-xs font-mono text-slate-500">

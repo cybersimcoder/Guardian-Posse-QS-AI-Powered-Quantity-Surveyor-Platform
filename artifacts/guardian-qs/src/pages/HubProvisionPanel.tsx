@@ -17,6 +17,7 @@ import {
   CheckCircle2, Clock, AlertCircle, Play, Loader2,
 } from "lucide-react";
 import { getApiBase } from "@/lib/api";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type StepStatus = "idle" | "running" | "done" | "error";
@@ -303,6 +304,19 @@ export default function HubProvisionPanel() {
 
   return (
     <div className="space-y-6">
+      <ClusterAdminReport
+        pageTitle="Hub Provision Panel"
+        getData={() => [
+          { title: "Hub Provision Summary", rows: [
+            { label: "Node ID", value: nodeId || "not set" },
+            { label: "Pi IP", value: piIp || "not set" },
+            { label: "Hub IP", value: hubIp || "not set" },
+            { label: "Auto-Running", value: autoRunning },
+            { label: "Bundle Progress", value: String(bundleProgress ?? "—") },
+          ]},
+          { title: "Step States", rows: Object.entries(stepStates ?? {}).map(([k, v]) => ({ label: k, value: String(v) })) },
+        ]}
+      />
       {/* Header */}
       <div className="bg-slate-900 border border-slate-700 rounded-xl p-5">
         <div className="flex items-start justify-between gap-4">

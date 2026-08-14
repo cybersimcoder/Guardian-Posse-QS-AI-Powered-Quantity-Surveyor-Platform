@@ -20,6 +20,7 @@ import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
 import { isOfflineMode } from "@/lib/authContext";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 const API = getApiBase();
 
@@ -403,6 +404,18 @@ export default function MacHubReadinessPanel() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
+      <ClusterAdminReport
+        pageTitle="Mac Hub Readiness"
+        adminEmail={user?.primaryEmailAddress?.emailAddress}
+        getData={() => [
+          { title: "Mac Hub Readiness Summary", rows: [
+            { label: "Total Stages", value: (stages ?? []).length },
+            { label: "Running", value: running },
+            { label: "Complete", value: complete },
+            { label: "Cleared for Ops", value: clearedForOps },
+          ]},
+        ]}
+      />
 
       {/* ── Mac menubar aesthetic strip ── */}
       <div className="mb-6 flex items-center gap-2 px-4 py-2 rounded-xl bg-[#161620] border border-[#2a2a3a] text-xs font-mono text-slate-500">

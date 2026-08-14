@@ -15,6 +15,7 @@ import {
   FileCheck2, Brain, Activity,
 } from "lucide-react";
 import { getApiBase } from "@/lib/api";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -208,6 +209,19 @@ export default function ZapierEvidenceInbox() {
 
   return (
     <div className="min-h-screen bg-[#0a0f1a] text-white px-4 py-8">
+      <ClusterAdminReport
+        pageTitle="Zapier Evidence Inbox"
+        getData={() => [
+          { title: "Zapier Evidence Inbox Summary", rows: [
+            { label: "Evidence Records", value: (records ?? []).length },
+            { label: "Total Records", value: total ?? 0 },
+            { label: "Active Tab", value: tab },
+            { label: "Search Filter", value: search || "none" },
+            { label: "Framework Filter", value: filterFw || "all" },
+            { label: "Last Ingest Result", value: ingestResult ?? "—" },
+          ]},
+        ]}
+      />
       <div className="max-w-6xl mx-auto space-y-6">
 
         {/* ── Header ── */}

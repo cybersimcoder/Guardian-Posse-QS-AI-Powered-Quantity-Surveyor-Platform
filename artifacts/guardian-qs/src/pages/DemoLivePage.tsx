@@ -14,6 +14,7 @@ import {
   ChevronRight, Settings, X, Radio,
 } from "lucide-react";
 import { getApiBase } from "../lib/api";
+import { ClusterAdminReport } from "../components/ClusterAdminReport";
 
 const BASE = getApiBase();
 
@@ -398,6 +399,21 @@ export default function DemoLivePage() {
       ref={containerRef}
       className="min-h-screen bg-[#08111e] text-white flex flex-col select-none overflow-hidden"
     >
+      <ClusterAdminReport
+        pageTitle="Live Demo Dashboard"
+        getData={() => [
+          { title: "Live Demo Dashboard Summary", rows: [
+            { label: "Mode", value: mode },
+            { label: "SSE Connected", value: connected },
+            { label: "Pi Nodes", value: (piNodes ?? []).length },
+            { label: "Node Label", value: nodeLabel || "—" },
+            { label: "Bytes In", value: (snap as any)?.bytesIn ?? 0 },
+            { label: "Bytes Out", value: (snap as any)?.bytesOut ?? 0 },
+            { label: "Compression Ratio", value: (snap as any)?.ratio ?? "—" },
+            { label: "Total Packets", value: (snap as any)?.packetsTotal ?? 0 },
+          ]},
+        ]}
+      />
       {/* ── Header bar ─────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between px-6 py-3 bg-slate-900/80 border-b border-slate-800 backdrop-blur-sm">
         <div className="flex items-center gap-3">

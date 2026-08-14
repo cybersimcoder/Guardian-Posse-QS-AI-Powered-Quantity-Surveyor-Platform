@@ -16,6 +16,7 @@
 
 import { useState, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import {
   CheckCircle2, Circle, Copy, Check, AlertTriangle, Wifi,
   Cpu, Network, Terminal, ShieldCheck, ArrowRight, ExternalLink,
@@ -337,6 +338,22 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
 
   return (
     <div className="min-h-screen bg-[#050c10] text-foreground px-4 py-6">
+      <ClusterAdminReport
+        pageTitle="Pi Direct Provision"
+        getData={() => [
+          { title: "Pi Crossover Provision Summary", rows: [
+            { label: "Active Step", value: activeStep },
+            { label: "Hub IP", value: hubIp || "not set" },
+            { label: "Pi IP", value: piIp || "not set" },
+            { label: "Node ID", value: nodeId || "—" },
+            { label: "Pinging", value: pinging },
+            { label: "Ping Result", value: pingResult ?? "not run" },
+            { label: "ARCS Running", value: arcsRunning },
+            { label: "ARCS Result", value: arcsResult ?? "not run" },
+          ]},
+          { title: "Step Status", rows: Object.entries(stepStatus ?? {}).map(([k, v]) => ({ label: k, value: String(v) })) },
+        ]}
+      />
       <div className="max-w-3xl mx-auto">
 
         {/* Header */}

@@ -18,6 +18,7 @@ import { Link } from "wouter";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
 import { isOfflineMode } from "@/lib/authContext";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 const API = getApiBase();
 
@@ -102,6 +103,17 @@ export default function GpccCrossChain() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
+      <ClusterAdminReport
+        pageTitle="Gov^rnd Cross-Chain"
+        adminEmail={user?.primaryEmailAddress?.emailAddress}
+        getData={() => [
+          { title: "Cross-Chain Attestation Summary", rows: [
+            { label: "Bridge Records", value: (bridges ?? []).length },
+            { label: "Correlations", value: (correlate ?? []).length },
+            { label: "Loading", value: loading },
+          ]},
+        ]}
+      />
 
       {/* Header */}
       <div className="mb-6">

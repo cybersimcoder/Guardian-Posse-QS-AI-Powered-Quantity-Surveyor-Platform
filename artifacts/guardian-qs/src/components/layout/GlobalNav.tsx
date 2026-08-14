@@ -176,11 +176,11 @@ const NUCLEAR_MENU: DropdownMenuDef = {
   ],
 };
 
-// ── Sovereign Deploy — the end-to-end deployment package ─────────────────────
+// ── Cluster Control Center — online/offline monitoring & reporting hub ────────
 // Hub Setup → Sovereign Chain (5 layers in order) → Pi Fleet
 const DEPLOY_MENU: DropdownMenuDef = {
   key: "deploy",
-  label: "Sovereign Deploy",
+  label: "Cluster Control Center",
   icon: Package,
   twoCol: true,
   groups: [

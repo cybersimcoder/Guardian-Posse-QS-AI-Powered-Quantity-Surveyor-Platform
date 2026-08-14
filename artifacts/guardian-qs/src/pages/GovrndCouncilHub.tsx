@@ -9,6 +9,7 @@ import { Link } from "wouter";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
 import { isOfflineMode } from "@/lib/authContext";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import {
   Shield, GitMerge, AlertTriangle, CheckCircle,
   Network, RefreshCw, Activity, Lock, BarChart3,
@@ -203,6 +204,25 @@ export default function GovrndCouncilHub() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
+      <ClusterAdminReport
+        pageTitle="Gov^rnd Council"
+        adminEmail={user?.primaryEmailAddress?.emailAddress}
+        getData={() => [
+          { title: "Gov^rnd Council Summary", rows: [
+            { label: "Bridge Records", value: (bridges ?? []).length },
+            { label: "Correlations", value: (correlate ?? []).length },
+            { label: "Council Decisions", value: (decisions ?? []).length },
+            { label: "Feedback Items", value: (feedback ?? []).length },
+            { label: "Pending Items", value: (pending ?? []).length },
+            { label: "Audit Entries", value: (audit ?? []).length },
+            { label: "Active Tab", value: tab },
+          ]},
+          { title: "Last Actions", rows: [
+            { label: "Decision Msg", value: dMsg ?? "—" },
+            { label: "Feedback Msg", value: gMsg ?? "—" },
+          ]},
+        ]}
+      />
 
       {/* ── Page Header ──────────────────────────────────────────────────────── */}
       <div className="mb-7">

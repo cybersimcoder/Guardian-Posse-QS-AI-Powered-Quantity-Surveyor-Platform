@@ -15,6 +15,7 @@ import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
 import { isOfflineMode } from "@/lib/authContext";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 const API = getApiBase();
 
@@ -496,6 +497,18 @@ export default function MacHubMissionOpsPanel() {
 
   return (
     <div className="min-h-screen bg-[#06060f] text-slate-100 p-6 font-sans">
+      <ClusterAdminReport
+        pageTitle="Mission Operations Center"
+        adminEmail={user?.primaryEmailAddress?.emailAddress}
+        getData={() => [
+          { title: "Mission Operations Summary", rows: [
+            { label: "Mission ID", value: missionId ?? "—" },
+            { label: "Operations Run", value: (ops ?? []).length },
+            { label: "Running", value: running },
+            { label: "Complete", value: complete },
+          ]},
+        ]}
+      />
 
       {/* Mac menubar strip */}
       <div className="mb-6 flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0f0f1a] border border-[#1a1a2e] text-xs font-mono text-slate-500">

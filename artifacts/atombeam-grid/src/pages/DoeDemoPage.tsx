@@ -14,7 +14,7 @@ import {
   Zap, Droplets, Wind, ShieldCheck, Cpu, Server,
   Play, Square, ChevronRight, Activity, CheckCircle2,
   Thermometer, Wifi, Hash, Award, BookOpen, MapPin, Loader2,
-  TrendingUp, Network,
+  TrendingUp, Network, Signal, Radio, Terminal, Download,
 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
 import DoeHubModal from "@/components/DoeHubModal";
@@ -465,7 +465,83 @@ function makePiNode(base: typeof PI_FLEET[0], seq: number): PiNode {
   };
 }
 
+// ── Connect-Pi snippet shown in Live Mode when no Pis are connected ───────────
+function ConnectPiSnippet() {
+  const [copied, setCopied] = useState<string | null>(null);
+  const hubBase = window.location.origin;
+  const apiBase = `${hubBase}/api`;
+
+  const announceCmd = `curl -X POST "${apiBase}/demo-live/pi-announce" \\
+  -H "Content-Type: application/json" \\
+  -d '{"nodeId":"PI-DOE-001","nodeLabel":"Cooling Tower Monitor","domain":"doe-datacenter"}'`;
+
+  const telemetryCmd = `# Run on the Pi — pushes readings every 2 s
+while true; do
+  curl -sf -X POST "${apiBase}/demo-live/telemetry" \\
+    -H "Content-Type: application/json" \\
+    -d '{"nodeId":"PI-DOE-001","powerKw":2.34,"tempF":72.4,"waterGpm":8.2,"co2Ppm":412}'
+  sleep 2
+done`;
+
+  const scriptUrl = `${apiBase}/demo-live/connect-script`;
+
+  const copy = (text: string, key: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(key);
+      setTimeout(() => setCopied(null), 2000);
+    });
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 mb-2">
+        <Signal className="w-4 h-4 text-emerald-400" />
+        <span className="text-xs font-mono uppercase tracking-widest text-emerald-400">Connect a Real Pi</span>
+      </div>
+
+      {/* Method A — announce */}
+      <div className="rounded-lg border border-emerald-500/20 bg-emerald-950/20 overflow-hidden">
+        <div className="flex items-center justify-between px-3 py-2 bg-emerald-900/20 border-b border-emerald-500/10">
+          <span className="text-[10px] font-mono text-emerald-300/80 uppercase tracking-widest">Step 1 — Announce Pi to Hub</span>
+          <button onClick={() => copy(announceCmd, "announce")} className="text-[10px] font-mono text-emerald-400/60 hover:text-emerald-300 flex items-center gap-1 transition-colors">
+            {copied === "announce" ? <CheckCircle2 className="w-3 h-3" /> : <Terminal className="w-3 h-3" />}
+            {copied === "announce" ? "Copied" : "Copy"}
+          </button>
+        </div>
+        <pre className="p-3 text-[10px] font-mono text-emerald-300/70 whitespace-pre-wrap break-all leading-relaxed">{announceCmd}</pre>
+      </div>
+
+      {/* Method B — telemetry loop */}
+      <div className="rounded-lg border border-cyan-500/20 bg-cyan-950/20 overflow-hidden">
+        <div className="flex items-center justify-between px-3 py-2 bg-cyan-900/20 border-b border-cyan-500/10">
+          <span className="text-[10px] font-mono text-cyan-300/80 uppercase tracking-widest">Step 2 — Stream Sensor Telemetry</span>
+          <button onClick={() => copy(telemetryCmd, "telemetry")} className="text-[10px] font-mono text-cyan-400/60 hover:text-cyan-300 flex items-center gap-1 transition-colors">
+            {copied === "telemetry" ? <CheckCircle2 className="w-3 h-3" /> : <Terminal className="w-3 h-3" />}
+            {copied === "telemetry" ? "Copied" : "Copy"}
+          </button>
+        </div>
+        <pre className="p-3 text-[10px] font-mono text-cyan-300/70 whitespace-pre-wrap break-all leading-relaxed">{telemetryCmd}</pre>
+      </div>
+
+      {/* Download full script */}
+      <a href={scriptUrl} download className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground/50 hover:text-primary transition-colors">
+        <Download className="w-3 h-3" />
+        Download full connect script (gp-doe-connect.sh)
+      </a>
+
+      <div className="text-[10px] text-muted-foreground/35 font-mono border-t border-border/20 pt-3">
+        Fields: nodeId · nodeLabel · domain · powerKw · tempF · waterGpm · co2Ppm · pue · wue<br />
+        All readings auto-generate a CRTA receipt. Hub URL: <span className="text-cyan-400/60">{hubBase}</span>
+      </div>
+    </div>
+  );
+}
+
 function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipts: ReceiptEntry[]) => void }) {
+  // ── mode ───────────────────────────────────────────────────────────────────
+  const [mode, setMode] = useState<"scripted" | "live">("scripted");
+
+  // ── scripted mode state ────────────────────────────────────────────────────
   const [running, setRunning] = useState(false);
   const [nodes, setNodes] = useState<PiNode[]>([]);
   const [receipts, setReceipts] = useState<ReceiptEntry[]>([]);
@@ -475,15 +551,161 @@ function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipt
   const seqRef = useRef(0);
   const runRef = useRef(false);
 
+  // ── live mode state ────────────────────────────────────────────────────────
+  const [liveConnected, setLiveConnected] = useState(false);
+  const esRef = useRef<EventSource | null>(null);
+
   const nowStr = () => new Date().toLocaleTimeString("en-US", { hour12: false });
 
+  // scroll receipt list to bottom
+  const scrollReceipts = useCallback(() => {
+    setTimeout(() => { receiptRef.current?.scrollTo({ top: receiptRef.current.scrollHeight, behavior: "smooth" }); }, 50);
+  }, []);
+
+  // ── SSE subscription (live mode only) ─────────────────────────────────────
+  useEffect(() => {
+    if (mode !== "live") {
+      esRef.current?.close();
+      esRef.current = null;
+      setLiveConnected(false);
+      return;
+    }
+
+    const es = new EventSource(`${API_BASE}demo-live/stream`);
+    esRef.current = es;
+    es.onopen  = () => setLiveConnected(true);
+    es.onerror = () => setLiveConnected(false);
+
+    es.onmessage = (e: MessageEvent) => {
+      try {
+        const data = JSON.parse(e.data as string) as Record<string, unknown>;
+
+        // ── Per-second telemetry broadcast ──────────────────────────────────
+        if (data.type === "telemetry" || data.type === "init") {
+          const piNodes = data.piNodes as Array<Record<string, unknown>> | undefined;
+          if (piNodes && Array.isArray(piNodes)) {
+            const withSensors = piNodes.filter(n => n.sensors);
+            if (withSensors.length > 0) {
+              setNodes(prev => {
+                const next = [...prev];
+                for (const livePi of withSensors) {
+                  const s = livePi.sensors as Record<string, number>;
+                  const nodeId = livePi.nodeId as string;
+                  const idx = next.findIndex(n => n.id === nodeId);
+                  const receipt = (data.recentReceipts as Array<{ hash: string }> | undefined)?.[0];
+                  const liveNode: PiNode = {
+                    id: nodeId,
+                    label: (livePi.nodeLabel as string) || nodeId,
+                    location: `${livePi.domain as string} · ${livePi.ip as string}`,
+                    status: "online",
+                    powerKw: s.powerKw ?? 0,
+                    pueContrib: 0.07,
+                    tempF:    s.tempF ?? 70,
+                    waterGpm: s.waterGpm ?? 0,
+                    co2Ppm:   s.co2Ppm ?? 412,
+                    chainHead: receipt?.hash?.slice(0, 16) || fakeHex(Date.now(), 16),
+                    seq: (idx >= 0 ? next[idx].seq : 0) + 1,
+                  };
+                  if (idx >= 0) next[idx] = liveNode;
+                  else next.push(liveNode);
+                }
+                return next;
+              });
+            }
+          }
+          // feed chart from codec ratio proxy
+          const ratio = data.ratio as number | undefined;
+          if (data.running && ratio && ratio > 0) {
+            const livePue = Math.min(1.58, Math.max(1.05, 1.58 / ratio));
+            setChartData(prev => {
+              const next = [...prev, {
+                t:       nowStr(),
+                pue:     livePue,
+                wue:     0.91 + (Math.random() - 0.5) * 0.02,
+                co2:     412  + (Math.random() - 0.5) * 3,
+                savings: 0,
+              }];
+              return next.slice(-40);
+            });
+            setDemoSeq(s => s + 1);
+          }
+        }
+
+        // ── Targeted sensor push ─────────────────────────────────────────────
+        if (data.type === "node-telemetry") {
+          const nodeId    = data.nodeId as string;
+          const nodeLabel = data.nodeLabel as string | undefined;
+          const s         = data.sensors as Record<string, number> | undefined;
+          const r         = data.receipt as { seq: number; hash: string } | undefined;
+          if (s && nodeId) {
+            setNodes(prev => {
+              const next = [...prev];
+              const idx  = next.findIndex(n => n.id === nodeId);
+              const liveNode: PiNode = {
+                id:        nodeId,
+                label:     nodeLabel || nodeId,
+                location:  `${(data.domain as string) || "doe-datacenter"} · ${(data.ip as string) || "?"}`,
+                status:    "online",
+                powerKw:   s.powerKw ?? 0,
+                pueContrib: 0.07,
+                tempF:     s.tempF ?? 70,
+                waterGpm:  s.waterGpm ?? 0,
+                co2Ppm:    s.co2Ppm ?? 412,
+                chainHead: r?.hash?.slice(0, 16) || fakeHex(Date.now(), 16),
+                seq:       r?.seq ?? ((idx >= 0 ? next[idx].seq : 0) + 1),
+              };
+              if (idx >= 0) next[idx] = liveNode;
+              else next.push(liveNode);
+              return next;
+            });
+            if (r) {
+              setReceipts(prev => {
+                const next = [...prev, {
+                  ts:        nowStr(),
+                  nodeId,
+                  seq:       r.seq,
+                  powerKw:   s.powerKw ?? 0,
+                  chainHead: r.hash.slice(0, 16),
+                }];
+                scrollReceipts();
+                return next.slice(-80);
+              });
+            }
+          }
+        }
+
+        // ── Codec ingest receipt ──────────────────────────────────────────────
+        if (data.type === "ingest") {
+          const r = data.receipt as { seq: number; hash: string } | undefined;
+          const sensors = data.sensors as { powerKw?: number } | null | undefined;
+          if (r) {
+            setReceipts(prev => {
+              const next = [...prev, {
+                ts:        nowStr(),
+                nodeId:    (data.nodeId as string) || "LIVE",
+                seq:       r.seq,
+                powerKw:   sensors?.powerKw ?? 0,
+                chainHead: r.hash.slice(0, 16),
+              }];
+              scrollReceipts();
+              return next.slice(-80);
+            });
+          }
+        }
+      } catch { /* ignore parse errors */ }
+    };
+
+    return () => { es.close(); esRef.current = null; setLiveConnected(false); };
+  }, [mode, scrollReceipts]);
+
+  // ── Scripted mode helpers ──────────────────────────────────────────────────
   const addReceipt = useCallback((node: PiNode) => {
     setReceipts(prev => {
       const next = [...prev, { ts: nowStr(), nodeId: node.id, seq: node.seq, powerKw: node.powerKw, chainHead: node.chainHead }];
-      return next.slice(-80); // keep last 80
+      return next.slice(-80);
     });
-    setTimeout(() => { receiptRef.current?.scrollTo({ top: receiptRef.current.scrollHeight, behavior: "smooth" }); }, 50);
-  }, []);
+    scrollReceipts();
+  }, [scrollReceipts]);
 
   const addChartPoint = useCallback((allNodes: PiNode[]) => {
     const totalPower = allNodes.reduce((s, n) => s + n.powerKw, 0);
@@ -509,7 +731,6 @@ function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipt
     runRef.current = true;
     seqRef.current = 0;
 
-    // Bring Pi nodes online one by one
     PI_FLEET.forEach((base, i) => {
       setTimeout(() => {
         if (!runRef.current) return;
@@ -525,7 +746,6 @@ function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipt
       }, i * 1800);
     });
 
-    // After all are online, start continuous updates
     const contInterval = setInterval(() => {
       if (!runRef.current) { clearInterval(contInterval); return; }
       const randomBase = PI_FLEET[Math.floor(Math.random() * PI_FLEET.length)];
@@ -538,49 +758,99 @@ function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipt
       addReceipt(node);
     }, 2200);
 
-    // Stop after 5 minutes
     setTimeout(() => { runRef.current = false; clearInterval(contInterval); setRunning(false); }, 5 * 60 * 1000);
   }, [running, addReceipt, addChartPoint]);
 
+  // ── Derived display values ─────────────────────────────────────────────────
   const totalPower  = nodes.reduce((s, n) => s + n.powerKw, 0);
   const onlineCount = nodes.filter(n => n.status === "online").length;
+  const isLive      = mode === "live";
+  const liveEmpty   = isLive && nodes.length === 0;
+
+  // In scripted mode, grid is always PI_FLEET. In live mode, use whatever arrived.
+  const gridNodes: Array<{ id: string; label: string; location: string; live: PiNode | undefined }> = isLive
+    ? nodes.map(n => ({ id: n.id, label: n.label, location: n.location, live: n }))
+    : PI_FLEET.map(base => ({ id: base.id, label: base.label, location: base.location, live: nodes.find(n => n.id === base.id) }));
 
   return (
     <section className="py-16 bg-card/20 border-y border-border/40">
       <div className="container mx-auto px-6 max-w-7xl">
+
+        {/* ── Header ── */}
         <div className="flex flex-col lg:flex-row items-start justify-between gap-6 mb-10">
           <div>
             <div className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/5">
               <Activity className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="text-xs font-mono uppercase tracking-widest text-cyan-400">Scripted Pi Telemetry Demo</span>
+              <span className="text-xs font-mono uppercase tracking-widest text-cyan-400">
+                {isLive ? "Live Pi Telemetry Bridge" : "Scripted Pi Telemetry Demo"}
+              </span>
             </div>
-            <h2 className="text-3xl font-bold mb-2">Live Pi Fleet → DOE Data Center Hub</h2>
+            <h2 className="text-3xl font-bold mb-2">Pi Fleet → DOE Data Center Hub</h2>
             <p className="text-muted-foreground max-w-xl">
-              8 SovereignPi nodes come online sequentially, each sending power, water, and air-quality
-              telemetry receipts into the PCM^RTOS governance chain. Every reading is CRTA-anchored.
+              {isLive
+                ? "Real Pi nodes push sensor readings into the PCM^RTOS governance chain via the Hub API. Every reading is CRTA-anchored and immediately visible below."
+                : "8 SovereignPi nodes come online sequentially, each sending power, water, and air-quality telemetry receipts into the PCM^RTOS governance chain. Every reading is CRTA-anchored."}
             </p>
           </div>
-          <div className="flex items-center gap-4">
-            {running && (
-              <div className="flex items-center gap-2 text-sm font-mono">
-                <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
-                <span className="text-cyan-300">{onlineCount}/8 nodes · {demoSeq} receipts</span>
+
+          {/* ── Controls ── */}
+          <div className="flex flex-col items-end gap-3">
+            {/* Mode toggle */}
+            <div className="flex items-center gap-1 rounded-lg border border-border/50 bg-card/30 p-1">
+              <button
+                onClick={() => { setMode("scripted"); setNodes([]); setReceipts([]); setChartData([]); setRunning(false); runRef.current = false; }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-widest transition-all ${
+                  !isLive ? "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30" : "text-muted-foreground/50 hover:text-muted-foreground"
+                }`}
+              >
+                <Play className="w-3 h-3" /> Scripted
+              </button>
+              <button
+                onClick={() => { setMode("live"); setRunning(false); runRef.current = false; setNodes([]); setReceipts([]); setChartData([]); }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-widest transition-all ${
+                  isLive ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "text-muted-foreground/50 hover:text-muted-foreground"
+                }`}
+              >
+                <Radio className="w-3 h-3" />
+                {isLive && liveConnected ? <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" /> : null}
+                Live
+              </button>
+            </div>
+
+            {/* Action button */}
+            {!isLive && (
+              <div className="flex items-center gap-4">
+                {running && (
+                  <div className="flex items-center gap-2 text-sm font-mono">
+                    <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
+                    <span className="text-cyan-300">{onlineCount}/8 nodes · {demoSeq} receipts</span>
+                  </div>
+                )}
+                <button
+                  onClick={launchDemo}
+                  className={`flex items-center gap-2 px-6 py-3 rounded-lg font-mono text-sm font-bold uppercase tracking-wider border transition-all ${
+                    running
+                      ? "border-red-500/50 bg-red-500/10 text-red-300 hover:bg-red-500/20"
+                      : "border-cyan-500/50 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 shadow-[0_0_30px_rgba(0,229,255,0.15)]"
+                  }`}
+                >
+                  {running ? <><Square className="w-4 h-4" /> Stop Demo</> : <><Play className="w-4 h-4" /> Launch Pi Demo</>}
+                </button>
               </div>
             )}
-            <button
-              onClick={launchDemo}
-              className={`flex items-center gap-2 px-6 py-3 rounded-lg font-mono text-sm font-bold uppercase tracking-wider border transition-all ${
-                running
-                  ? "border-red-500/50 bg-red-500/10 text-red-300 hover:bg-red-500/20"
-                  : "border-cyan-500/50 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 shadow-[0_0_30px_rgba(0,229,255,0.15)]"
-              }`}
-            >
-              {running ? <><Square className="w-4 h-4" /> Stop Demo</> : <><Play className="w-4 h-4" /> Launch Pi Demo</>}
-            </button>
+
+            {isLive && (
+              <div className="flex items-center gap-2 text-sm font-mono">
+                {liveConnected
+                  ? <><span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" /><span className="text-emerald-300">SSE connected · {onlineCount} Pi{onlineCount !== 1 ? "s" : ""} live</span></>
+                  : <><span className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse" /><span className="text-yellow-300">Connecting to Hub…</span></>}
+              </div>
+            )}
           </div>
         </div>
 
-        {!running && nodes.length === 0 && (
+        {/* ── Scripted empty state ── */}
+        {!isLive && !running && nodes.length === 0 && (
           <div className="flex flex-col items-center justify-center py-20 border border-dashed border-border/40 rounded-xl text-center">
             <div className="w-16 h-16 rounded-full border border-cyan-500/30 bg-cyan-500/5 flex items-center justify-center mb-4">
               <Play className="w-7 h-7 text-cyan-400/60" />
@@ -590,36 +860,69 @@ function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipt
           </div>
         )}
 
-        {(running || nodes.length > 0) && (
+        {/* ── Live empty state — show connect instructions ── */}
+        {liveEmpty && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            <div className="flex flex-col items-center justify-center py-12 border border-dashed border-emerald-500/30 rounded-xl text-center bg-emerald-950/10">
+              <div className="w-16 h-16 rounded-full border border-emerald-500/30 bg-emerald-500/5 flex items-center justify-center mb-4">
+                <Signal className="w-7 h-7 text-emerald-400/60 animate-pulse" />
+              </div>
+              <p className="text-muted-foreground font-mono text-sm mb-1">Waiting for a Pi to connect…</p>
+              <p className="text-xs text-muted-foreground/50">Send a POST to <code className="text-emerald-400/70">/api/demo-live/pi-announce</code></p>
+              <p className="text-xs text-muted-foreground/40 mt-1">then push readings to <code className="text-cyan-400/70">/api/demo-live/telemetry</code></p>
+            </div>
+            <ConnectPiSnippet />
+          </div>
+        )}
+
+        {/* ── Main telemetry grid (scripted or live with nodes) ── */}
+        {((!isLive && (running || nodes.length > 0)) || (isLive && nodes.length > 0)) && (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
             {/* Pi Node Grid */}
             <div className="space-y-4">
-              <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Pi Fleet Status</h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Pi Fleet Status</h3>
+                {isLive && (
+                  <button
+                    onClick={() => {}}
+                    className="text-[10px] font-mono text-emerald-400/50 hover:text-emerald-300 flex items-center gap-1 transition-colors"
+                    title="How to connect another Pi"
+                  >
+                    <Signal className="w-3 h-3" /> Add Pi
+                  </button>
+                )}
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {PI_FLEET.map(base => {
-                  const live = nodes.find(n => n.id === base.id);
+                {gridNodes.map(({ id, label, location, live }) => {
                   const isClickable = !!live && !!onNodeClick;
                   return (
                     <div
-                      key={base.id}
+                      key={id}
                       onClick={() => live && onNodeClick?.(live, receipts)}
                       className={`rounded-lg border p-3 transition-all duration-500 ${
-                        live ? "border-cyan-500/30 bg-cyan-500/5" : "border-border/30 bg-card/20"
+                        live
+                          ? isLive
+                            ? "border-emerald-500/30 bg-emerald-500/5"
+                            : "border-cyan-500/30 bg-cyan-500/5"
+                          : "border-border/30 bg-card/20"
                       } ${isClickable ? "cursor-pointer hover:border-cyan-400/60 hover:bg-cyan-500/10 hover:shadow-[0_0_16px_rgba(34,211,238,0.12)]" : ""}`}
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-mono text-primary font-bold">{base.id}</span>
+                        <span className="text-xs font-mono text-primary font-bold">{id}</span>
                         <div className="flex items-center gap-2">
                           {isClickable && (
                             <span className="text-[8.5px] font-mono text-cyan-400/50 uppercase tracking-wide">tap for detail</span>
                           )}
-                          <div className={`flex items-center gap-1 text-[10px] font-mono ${live ? "text-cyan-400" : "text-muted-foreground/40"}`}>
-                            <span className={`h-1.5 w-1.5 rounded-full ${live ? "bg-cyan-400 animate-pulse" : "bg-muted-foreground/30"}`} />
-                            {live ? "ONLINE" : "OFFLINE"}
+                          <div className={`flex items-center gap-1 text-[10px] font-mono ${live ? (isLive ? "text-emerald-400" : "text-cyan-400") : "text-muted-foreground/40"}`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${live ? (isLive ? "bg-emerald-400 animate-pulse" : "bg-cyan-400 animate-pulse") : "bg-muted-foreground/30"}`} />
+                            {live ? (isLive ? "LIVE" : "ONLINE") : "OFFLINE"}
                           </div>
                         </div>
                       </div>
-                      <div className="text-[11px] text-muted-foreground mb-2 leading-tight">{base.label}</div>
+                      <div className="text-[11px] text-muted-foreground mb-1 leading-tight">{label}</div>
+                      {isLive && live && (
+                        <div className="text-[9px] text-muted-foreground/40 mb-1.5 font-mono truncate">{location}</div>
+                      )}
                       {live ? (
                         <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] font-mono">
                           <span className="text-muted-foreground/60">Power</span><span className="text-amber-300">{live.powerKw} kW</span>
@@ -628,7 +931,9 @@ function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipt
                           <span className="text-muted-foreground/60">CO₂</span><span className="text-emerald-300">{live.co2Ppm} ppm</span>
                         </div>
                       ) : (
-                        <div className="text-[10px] text-muted-foreground/30 font-mono">awaiting signal…</div>
+                        <div className="text-[10px] text-muted-foreground/30 font-mono">
+                          {isLive ? "not connected" : "awaiting signal…"}
+                        </div>
                       )}
                     </div>
                   );
@@ -639,9 +944,11 @@ function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipt
               {nodes.length > 0 && (
                 <div className="grid grid-cols-3 gap-3 mt-4">
                   {[
-                    { label: "Total Power", val: `${totalPower.toFixed(2)} kW`, color: "text-amber-300" },
-                    { label: "Avg PUE",     val: (1.22 + (demoSeq % 5) * 0.002).toFixed(3), color: "text-primary" },
-                    { label: "Receipts",    val: String(demoSeq), color: "text-violet-300" },
+                    { label: "Total Power", val: `${totalPower.toFixed(2)} kW`,                              color: "text-amber-300"  },
+                    { label: "Avg PUE",     val: isLive
+                        ? (chartData[chartData.length-1]?.pue?.toFixed(3) ?? "—")
+                        : (1.22 + (demoSeq % 5) * 0.002).toFixed(3),                                         color: "text-primary"    },
+                    { label: "Receipts",    val: String(isLive ? receipts.length : demoSeq),                 color: "text-violet-300" },
                   ].map(s => (
                     <div key={s.label} className="rounded-lg border border-border/40 bg-card/30 p-3 text-center">
                       <div className={`text-lg font-mono font-bold ${s.color}`}>{s.val}</div>
@@ -649,6 +956,18 @@ function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipt
                     </div>
                   ))}
                 </div>
+              )}
+
+              {/* In live mode also show the connect snippet at bottom */}
+              {isLive && nodes.length > 0 && (
+                <details className="group">
+                  <summary className="cursor-pointer text-[10px] font-mono text-muted-foreground/40 hover:text-emerald-300 flex items-center gap-1.5 transition-colors list-none">
+                    <Signal className="w-3 h-3" /> Add another Pi ▸
+                  </summary>
+                  <div className="mt-3">
+                    <ConnectPiSnippet />
+                  </div>
+                </details>
               )}
             </div>
 
@@ -658,15 +977,17 @@ function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipt
               {chartData.length >= 2 && (
                 <div className="bg-card/30 border border-border/40 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Live PUE Trend</span>
+                    <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                      {isLive ? "Live PUE Proxy (codec ratio)" : "Live PUE Trend"}
+                    </span>
                     <span className="text-xs font-mono text-primary">{chartData[chartData.length-1]?.pue.toFixed(3)}</span>
                   </div>
                   <ResponsiveContainer width="100%" height={120}>
                     <AreaChart data={chartData}>
                       <defs>
                         <linearGradient id="pueGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#00E5FF" stopOpacity={0.25}/>
-                          <stop offset="95%" stopColor="#00E5FF" stopOpacity={0}/>
+                          <stop offset="5%"  stopColor={isLive ? "#10b981" : "#00E5FF"} stopOpacity={0.25}/>
+                          <stop offset="95%" stopColor={isLive ? "#10b981" : "#00E5FF"} stopOpacity={0}/>
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#1a2a3a" />
@@ -674,12 +995,13 @@ function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipt
                       <YAxis domain={[1.1, 1.65]} tick={{ fill: "#4a6080", fontSize: 9 }} width={36} />
                       <Tooltip contentStyle={{ background: "#06111f", border: "1px solid #1a3a4a", fontSize: 10 }} />
                       <ReferenceLine y={BASELINE_PUE} stroke="#ef4444" strokeDasharray="4 4" strokeWidth={1} />
-                      <Area type="monotone" dataKey="pue" stroke="#00E5FF" strokeWidth={1.5} fill="url(#pueGrad)" dot={false} />
+                      <Area type="monotone" dataKey="pue" stroke={isLive ? "#10b981" : "#00E5FF"} strokeWidth={1.5} fill="url(#pueGrad)" dot={false} />
                     </AreaChart>
                   </ResponsiveContainer>
                   <div className="flex items-center gap-4 mt-2 text-[10px] font-mono text-muted-foreground/60">
                     <span className="flex items-center gap-1"><span className="inline-block w-4 h-[1px] bg-red-500" /> Baseline 1.58</span>
-                    <span className="flex items-center gap-1"><span className="inline-block w-4 h-[1px] bg-cyan-400" /> Live PUE</span>
+                    <span className="flex items-center gap-1"><span className={`inline-block w-4 h-[1px] ${isLive ? "bg-emerald-400" : "bg-cyan-400"}`} /> {isLive ? "Live proxy" : "Live PUE"}</span>
+                    {isLive && <span className="text-emerald-400/40">· derived from codec compression ratio</span>}
                   </div>
                 </div>
               )}
@@ -690,6 +1012,7 @@ function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipt
                   <div className="flex items-center gap-2">
                     <Hash className="w-3.5 h-3.5 text-primary" />
                     <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">CRTA Receipt Chain</span>
+                    {isLive && <span className="text-[9px] font-mono text-emerald-400/60 ml-1">· real</span>}
                   </div>
                   <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400">
                     <CheckCircle2 className="w-3 h-3" />
@@ -698,16 +1021,20 @@ function PiTelemetryDemo({ onNodeClick }: { onNodeClick?: (node: PiNode, receipt
                 </div>
                 <div ref={receiptRef} className="h-48 overflow-y-auto p-3 space-y-1 font-mono text-[10px]">
                   {receipts.length === 0 && (
-                    <div className="text-muted-foreground/30 py-4 text-center">Waiting for first Pi heartbeat…</div>
+                    <div className="text-muted-foreground/30 py-4 text-center">
+                      {isLive ? "Waiting for first Pi telemetry push…" : "Waiting for first Pi heartbeat…"}
+                    </div>
                   )}
                   {receipts.map((r, i) => (
                     <div key={i} className="flex items-center gap-2 text-muted-foreground/70 hover:text-muted-foreground/90">
                       <span className="text-muted-foreground/30 shrink-0">{r.ts}</span>
-                      <span className="text-cyan-400 shrink-0">{r.nodeId}</span>
+                      <span className={`shrink-0 ${isLive ? "text-emerald-400" : "text-cyan-400"}`}>{r.nodeId}</span>
                       <span className="text-muted-foreground/50">·</span>
                       <span className="text-violet-300/80 shrink-0">CRTA-{String(r.seq).padStart(4,"0")}</span>
-                      <span className="text-muted-foreground/50">·</span>
-                      <span className="text-amber-300/80">{r.powerKw}kW</span>
+                      {r.powerKw > 0 && <>
+                        <span className="text-muted-foreground/50">·</span>
+                        <span className="text-amber-300/80">{r.powerKw.toFixed(2)}kW</span>
+                      </>}
                       <span className="text-muted-foreground/50">·</span>
                       <span className="text-emerald-400/70">{r.chainHead.slice(0,8)}…</span>
                       <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500/60 shrink-0 ml-auto" />

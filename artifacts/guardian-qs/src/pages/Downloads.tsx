@@ -4,6 +4,7 @@ import {
   Cpu, Layers, ChevronRight, ExternalLink, CheckCircle2,
   Sparkles, Terminal, Server,
 } from "lucide-react";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 /**
  * Downloads — the procurement-grade landing page for the Kojie Field
@@ -122,6 +123,15 @@ export default function Downloads() {
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
+      <ClusterAdminReport
+        pageTitle="Downloads"
+        getData={() => [
+          { title: "Downloads Summary", rows: [
+            { label: "Release Version", value: RELEASE_VERSION },
+            { label: "SHA256 Copied", value: sha256Copied },
+          ]},
+        ]}
+      />
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="border-b border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950">
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">

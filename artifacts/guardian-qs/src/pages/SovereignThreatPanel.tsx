@@ -18,6 +18,7 @@ import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
 import { isOfflineMode } from "@/lib/authContext";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 const API = getApiBase();
 
@@ -181,6 +182,24 @@ export default function SovereignThreatPanel() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
+      <ClusterAdminReport
+        pageTitle="Sovereign Threat Analytics"
+        adminEmail={user?.primaryEmailAddress?.emailAddress}
+        getData={() => [
+          { title: "Threat Analytics Summary", rows: [
+            { label: "Threat Signals", value: (signals ?? []).length },
+            { label: "Correlations", value: (correlations ?? []).length },
+            { label: "Response Actions", value: (actions ?? []).length },
+            { label: "STIX Objects", value: (stix ?? []).length },
+            { label: "Audit Entries", value: (audit ?? []).length },
+            { label: "Active Tab", value: tab },
+          ]},
+          { title: "Last Actions", rows: [
+            { label: "Signal Msg", value: sigMsg ?? "—" },
+            { label: "Action Msg", value: actMsg ?? "—" },
+          ]},
+        ]}
+      />
 
       {/* Header */}
       <div className="mb-7">

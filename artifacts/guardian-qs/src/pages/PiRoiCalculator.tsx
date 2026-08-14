@@ -5,6 +5,7 @@ import {
   BookmarkPlus, GitCompare, X, Droplets, Wind, Flame,
 } from "lucide-react";
 import { openPrintReport } from "../lib/print-report";
+import { ClusterAdminReport } from "../components/ClusterAdminReport";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Config {
@@ -811,6 +812,19 @@ export default function PiRoiCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-8">
+      <ClusterAdminReport
+        pageTitle="Pi ROI Calculator"
+        getData={() => [
+          { title: "Pi ROI Calculator Summary", rows: [
+            { label: "Pi Clusters", value: clusters },
+            { label: "Data Rate (Mbps)", value: dataRateMbps },
+            { label: "Electric Rate ($/kWh)", value: electricRate },
+            { label: "BW Cost ($/GB)", value: bwCostPerGB },
+            { label: "Ops Rate ($/hr)", value: opsRate },
+            { label: "Saved Scenarios", value: (savedScenarios ?? []).length },
+          ]},
+        ]}
+      />
 
       {/* Header */}
       <div className="flex items-start gap-4">

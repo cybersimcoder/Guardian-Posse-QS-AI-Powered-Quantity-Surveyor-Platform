@@ -18,6 +18,7 @@ import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
 import { isOfflineMode } from "@/lib/authContext";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 const API = getApiBase();
 
@@ -400,6 +401,17 @@ export default function FleetOpsPanel() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 p-6">
+      <ClusterAdminReport
+        pageTitle="Fleet Sovereign Operations"
+        adminEmail={user?.primaryEmailAddress?.emailAddress}
+        getData={() => [
+          { title: "Fleet Sovereign Operations Summary", rows: [
+            { label: "Operations Run", value: (ops ?? []).length },
+            { label: "Running", value: running },
+            { label: "Sequence Complete", value: sequenceComplete },
+          ]},
+        ]}
+      />
       {/* ── Header ── */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">

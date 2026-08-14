@@ -1930,14 +1930,13 @@ export default function Hub() {
               GP Grid
             </a>
 
-            {/* Pi Deployments — offline */}
+            {/* Cluster Control Center */}
             <a
-              href="/spiderclaw-pi-deploy"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border/50 text-muted-foreground font-semibold text-sm hover:border-primary/40 hover:text-foreground transition-colors"
+              href="/sovereign-hub"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-semibold text-sm hover:bg-emerald-500/20 hover:border-emerald-400/60 transition-colors"
             >
-              <Server className="w-4 h-4" />
-              Pi Deployments
-              <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 ml-0.5">offline</span>
+              <Layers className="w-4 h-4" />
+              Cluster Control Center
             </a>
           </motion.div>
 

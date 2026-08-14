@@ -14,6 +14,7 @@ import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
 import { isOfflineMode } from "@/lib/authContext";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 const API = getApiBase();
 
@@ -201,6 +202,23 @@ export default function FleetCommandCryptoPanel() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
+      <ClusterAdminReport
+        pageTitle="Fleet Command Crypto"
+        adminEmail={user?.primaryEmailAddress?.emailAddress}
+        getData={() => [
+          { title: "Fleet Command Crypto Summary", rows: [
+            { label: "Pending Commands", value: (pending ?? []).length },
+            { label: "Audit Entries", value: (audit ?? []).length },
+            { label: "Node Statuses", value: (nodes ?? []).length },
+            { label: "Evidence Status", value: evidenceStatus ?? "—" },
+            { label: "Active Tab", value: tab },
+          ]},
+          { title: "Last Dispatch", rows: [
+            { label: "Result", value: dispatchResult ? "Dispatched" : "not run" },
+            { label: "Error", value: dispatchError ?? "none" },
+          ]},
+        ]}
+      />
 
       {/* ── Mac strip ── */}
       <div className="mb-6 flex items-center gap-2 px-4 py-2 rounded-xl bg-[#161620] border border-[#2a2a3a] text-xs font-mono text-slate-500">

@@ -5,6 +5,7 @@ import {
   AlertTriangle, CheckCircle, Clock, ArrowRightLeft,
   Terminal, Layers, Link2, Lock,
 } from "lucide-react";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface EdgeNode {
@@ -333,6 +334,21 @@ export default function C2EdgeHub() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
+      <ClusterAdminReport
+        pageTitle="C2 Edge Hub"
+        getData={() => [
+          { title: "C2 Edge Hub Summary", rows: [
+            { label: "Edge Nodes", value: (nodes ?? []).length },
+            { label: "Fleet Reports", value: (fleetReports ?? []).length },
+            { label: "Active Relays", value: (relays ?? []).length },
+            { label: "CRTA Anchors", value: (anchors ?? []).length },
+            { label: "AI Models", value: (models ?? []).length },
+            { label: "Key Grants", value: (grants ?? []).length },
+            { label: "Gap Records", value: (gapRecords ?? []).length },
+            { label: "Loading", value: loading },
+          ]},
+        ]}
+      />
       {/* ── Hero ── */}
       <div className="border-b border-slate-800 bg-slate-900/80">
         <div className="max-w-6xl mx-auto px-4 py-6">

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 const API = getApiBase();
 
@@ -112,6 +113,19 @@ export default function SpiderclawPiDeploy() {
 
   return (
     <div className="min-h-screen bg-[#030810] text-white p-6">
+      <ClusterAdminReport
+        pageTitle="Pi Deploy Center"
+        getData={() => [
+          { title: "Pi Deploy Summary", rows: [
+            { label: "Deployed Nodes", value: (nodes ?? []).length },
+            { label: "Node ID", value: nodeId || "—" },
+            { label: "Generating", value: generating },
+            { label: "Script Ready", value: !!script },
+            { label: "Selected Packs", value: (selectedPacks ?? []).join(", ") || "none" },
+            { label: "Checklist Items", value: (checklist ?? []).length },
+          ]},
+        ]}
+      />
       <div className="max-w-5xl mx-auto space-y-6">
 
         {/* Header */}

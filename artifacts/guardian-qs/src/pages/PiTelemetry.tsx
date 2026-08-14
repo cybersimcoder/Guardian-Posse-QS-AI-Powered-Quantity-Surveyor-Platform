@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import {
   Cpu, Radio, Server, Wifi, WifiOff, Activity,
   Download, RefreshCw, Shield, ChevronRight, Clock,
@@ -160,6 +161,19 @@ export default function PiTelemetry() {
 
   return (
     <div className="min-h-screen bg-[#0A0F1E] text-white font-mono">
+      <ClusterAdminReport
+        pageTitle="Pi Telemetry Mesh"
+        getData={() => [
+          { title: "Pi Telemetry Mesh Summary", rows: [
+            { label: "Telemetry Nodes", value: (nodes ?? []).length },
+            { label: "Packets", value: (packets ?? []).length },
+            { label: "Live Packets", value: (livePackets ?? []).length },
+            { label: "SSE Status", value: sseStatus ?? "—" },
+            { label: "Active Tab", value: activeTab },
+            { label: "Hub URL", value: hubUrl || "not connected" },
+          ]},
+        ]}
+      />
       {/* Header */}
       <div className="border-b border-white/10 bg-[#0D1627]/80 px-6 py-5">
         <div className="flex items-center justify-between max-w-7xl mx-auto">

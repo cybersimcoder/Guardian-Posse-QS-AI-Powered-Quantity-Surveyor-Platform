@@ -7,6 +7,7 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import {
   Wifi, WifiOff, Zap, Bot, Shield, GitBranch,
   CheckCircle, XCircle, Clock, AlertTriangle,
@@ -240,6 +241,20 @@ export default function SpiderclawOfflineOps() {
 
   return (
     <div className="min-h-screen bg-[#030810] text-white">
+      <ClusterAdminReport
+        pageTitle="Offline Ops"
+        getData={() => [
+          { title: "Offline Ops Summary", rows: [
+            { label: "Active Tasks", value: (tasks ?? []).length },
+            { label: "Workflows", value: (workflows ?? []).length },
+            { label: "Findings", value: (findings ?? []).length },
+            { label: "Webhooks", value: (hooks ?? []).length },
+            { label: "Active Tab", value: tab },
+            { label: "Scanning", value: scanning },
+            { label: "Last Scan Msg", value: scanMsg ?? "—" },
+          ]},
+        ]}
+      />
 
       {/* ── Online / Offline Banner ─────────────────────────────────────────── */}
       <div className={`border-b px-6 py-3 flex items-center gap-3 ${
