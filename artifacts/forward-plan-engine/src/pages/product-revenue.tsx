@@ -451,6 +451,65 @@ export default function ProductRevenue() {
           </div>
         </div>
 
+        {/* ── Pipeline Summary ──────────────────────────────────────────────── */}
+        <div>
+          <SectionLabel className="mb-4">Active Sales Pipeline</SectionLabel>
+          <div className="grid gap-3 sm:grid-cols-3 mb-4">
+            {[
+              { label: 'Opportunities', value: '5', sub: 'across 4 verticals' },
+              { label: 'Potential MRR', value: '$251K', sub: 'if all close' },
+              { label: 'Weighted MRR', value: '$142K', sub: 'probability-adjusted' },
+            ].map((m) => (
+              <div key={m.label} className="rounded-xl border border-card-border bg-card px-4 py-3">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{m.label}</div>
+                <div className="mt-1 font-mono text-xl font-bold text-foreground">{m.value}</div>
+                <div className="text-[10px] text-muted-foreground">{m.sub}</div>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-2">
+            {[
+              { name: 'Eastern Seaboard Power Grid', products: 'White Label + GP_RTOS + SACL', mrr: 65, prob: 75, stage: 'Proposal Sent', stageColor: '#f59e0b', close: 'Sep 30' },
+              { name: 'Pacific Maritime Fleet', products: 'KojieHub + GP_RTOS', mrr: 31, prob: 80, stage: 'Contract Review', stageColor: '#22c55e', close: 'Sep 15' },
+              { name: 'Argonne National Laboratory', products: 'Guardian QS + GP_RTOS', mrr: 42, prob: 60, stage: 'Technical Eval', stageColor: '#22d3ee', close: 'Oct 31' },
+              { name: 'National Defense Integrators', products: 'White Label + GQS + SACL', mrr: 85, prob: 35, stage: 'Discovery', stageColor: '#a78bfa', close: 'Dec 31' },
+              { name: 'Southwest Water Authority', products: 'White Label + KojieHub', mrr: 28, prob: 45, stage: 'Demo Scheduled', stageColor: '#3b82f6', close: 'Nov 15' },
+            ].sort((a, b) => b.prob - a.prob).map((d) => (
+              <div key={d.name} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-card-border bg-card px-4 py-3">
+                <div className="min-w-0">
+                  <div className="font-semibold text-foreground text-sm truncate">{d.name}</div>
+                  <div className="text-[10px] text-muted-foreground">{d.products}</div>
+                </div>
+                <div className="flex items-center gap-4 shrink-0">
+                  <div className="text-right">
+                    <div className="font-mono text-xs font-bold text-foreground">${d.mrr}K/mo</div>
+                    <div className="text-[9px] text-muted-foreground">potential</div>
+                  </div>
+                  <div className="flex flex-col items-center gap-1 w-16">
+                    <span className={`font-mono text-[11px] font-bold ${d.prob >= 70 ? 'text-emerald-400' : d.prob >= 50 ? 'text-amber-400' : 'text-muted-foreground'}`}>
+                      {d.prob}%
+                    </span>
+                    <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
+                      <div className="h-full rounded-full" style={{ width: `${d.prob}%`, background: d.stageColor }} />
+                    </div>
+                  </div>
+                  <div className="text-right w-20">
+                    <div className="font-mono text-xs font-bold text-emerald-400">${Math.round(d.mrr * d.prob / 100)}K</div>
+                    <div className="text-[9px] text-muted-foreground">weighted</div>
+                  </div>
+                  <span
+                    className="rounded-md px-2 py-1 text-[9px] font-semibold whitespace-nowrap"
+                    style={{ background: `${d.stageColor}20`, color: d.stageColor }}
+                  >
+                    {d.stage}
+                  </span>
+                  <div className="font-mono text-[10px] text-muted-foreground w-12 text-right">{d.close}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* ── Portfolio EVM Footnote ─────────────────────────────────────────── */}
         <div className="rounded-xl border border-card-border bg-card/50 px-5 py-4">
           <div className="flex flex-wrap items-start justify-between gap-4">

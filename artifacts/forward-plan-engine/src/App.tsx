@@ -20,6 +20,7 @@ import SpendForensics from '@/pages/spend-forensics';
 import ActionQueue from '@/pages/action-queue';
 import AgenticIntelligence from '@/pages/agentic-intelligence';
 import ProductRevenue from '@/pages/product-revenue';
+import ClientPortfolio from '@/pages/client-portfolio';
 
 const queryClient = new QueryClient();
 
@@ -42,6 +43,7 @@ function Router() {
         <Route path="/upgrades" component={Upgrades} />
         <Route path="/agentic" component={AgenticIntelligence} />
         <Route path="/revenue" component={ProductRevenue} />
+        <Route path="/clients" component={ClientPortfolio} />
         <Route component={NotFound} />
       </Switch>
     </FpeShell>

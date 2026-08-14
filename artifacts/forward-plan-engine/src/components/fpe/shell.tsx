@@ -18,6 +18,7 @@ import {
   Zap,
   Bot,
   BarChart2,
+  Users,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useGetFpeProject } from '@/lib/api';
@@ -133,6 +134,20 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
             <span>Revenue Intel</span>
             <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-amber-500/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-amber-400">
               GP
+            </span>
+          </Link>
+          <Link
+            href="/clients"
+            className={cn(
+              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
+              location === '/clients' ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
+            )}
+            data-testid="link-nav-clients"
+          >
+            <Users className="h-4 w-4" />
+            <span>Clients</span>
+            <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-emerald-500/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-emerald-400">
+              8
             </span>
           </Link>
           <Link
