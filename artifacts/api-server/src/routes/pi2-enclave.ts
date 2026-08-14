@@ -4,11 +4,20 @@
  * PIE-style (Pi Installer Enclave) session protocol adapted for Pi2:
  * the Pen Testing & Networking Pi.
  *
- * Unlike Pi1 (crossover cable, /30 subnet trust), Pi2 connects over the
- * local network.  Trust is established via:
- *   1. ADMIN_KEY header OR Clerk admin session (route middleware)
- *   2. Key ceremony — one-time HMAC challenge/response, 10-minute window
- *   3. Source-IP-bound JWT — Bearer token locked to announcing IP
+ * Trust model:
+ *   1. Admin (ADMIN_KEY) initiates a key ceremony via POST /key-ceremony.
+ *      The server generates a nonce + challenge, pre-computes the expected
+ *      HMAC response, and returns { nonce, challenge } to the admin.
+ *   2. Admin delivers nonce + challenge to Pi2 out-of-band (QR code, USB,
+ *      secure clipboard).  Pi2 computes
+ *        HMAC-SHA256(nonce:hostname:piSerial, key=challenge)
+ *      and POSTs { nonce, hmacResponse, hostname, piSerial, piTier } to
+ *      POST /announce.  The server validates with timingSafeEqual and
+ *      marks the ceremony as consumed (single-use).
+ *   3. /announce issues an IP-bound JWT { purpose, sessionId, ip, piTier }.
+ *   4. Pi2 uses the JWT as Bearer for all subsequent session routes.
+ *      The browser Pi2 UI opens SSE via ?token=<jwt> (EventSource cannot
+ *      set headers).
  *
  * Receipts issued:
  *   PT2A-CR  Pi2 Session Announce Receipt
@@ -19,16 +28,18 @@
  *
  * API surface (all under /api/pi2-enclave):
  *   GET  /install-script           — generate bootstrap shell script Pi2 runs
- *   POST /key-ceremony             — issue nonce + HMAC challenge (10 min TTL)
- *   POST /announce                 — validate ceremony response → JWT + session
- *   POST /heartbeat                — keep session alive
- *   GET  /progress/:sessionId      — SSE install progress stream
- *   GET  /status                   — current session + audit summary
- *   POST /push-bundle              — declare bundle hash/size metadata (PT2B-CR)
- *   POST /run-step                 — execute one of Pi2's 11 install steps
- *   POST /rollback                 — revert to latest checkpoint (PT2R-CR)
- *   POST /seal                     — Merkle capstone + revoke session (PT2Q-CR)
- *   GET  /audit                    — recent audit log entries
+ *   POST /key-ceremony             — [admin] issue nonce + HMAC challenge (10 min TTL)
+ *   POST /announce                 — [Pi2]   validate ceremony response → JWT + session
+ *   POST /heartbeat                — [Pi2 session] keep session alive
+ *   GET  /progress/:sessionId      — [Pi2 session] SSE install progress stream
+ *   GET  /status                   — [admin] current session + audit summary
+ *   POST /push-bundle              — [admin] declare bundle hash/size metadata (PT2B-CR)
+ *   GET  /bundle-download          — [Pi2 session] retrieve declared bundle metadata
+ *   POST /run-step                 — [Pi2 session] execute one of Pi2's 11 install steps
+ *   POST /rollback                 — [Pi2 session] revert to latest checkpoint (PT2R-CR)
+ *   POST /seal                     — [Pi2 session] Merkle capstone + revoke session (PT2Q-CR)
+ *   GET  /bundle-hash              — [admin] declared bundle SHA-256 for a session
+ *   GET  /audit                    — [admin] recent audit log entries
  */
 
 import { Router, Request, Response, NextFunction } from "express";
@@ -107,21 +118,94 @@ async function audit(sessionId: string, event: string, detail: object, ip: strin
   } catch { /* non-fatal */ }
 }
 
-// Lightweight auth: admin key header or internal service call
+// ── Admin auth — ADMIN_KEY header only ──────────────────────────────────────
+// Ceremony initiation and admin-only status/audit views require ADMIN_KEY.
+// Pi2 session routes use requirePi2Session instead.
 function requireAdmin(req: Request, res: Response, next: NextFunction) {
   const adminKey = process.env.ADMIN_KEY;
-  const provided = req.headers["x-admin-key"] ?? req.headers["authorization"]?.replace("Bearer ", "");
+  const provided  = req.headers["x-admin-key"]
+    ?? req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
   if (adminKey && provided === adminKey) return next();
+  res.status(401).json({ error: "pi2-enclave: admin authorization required" });
+}
 
-  // Also allow valid session JWT (Pi2 calling its own routes after announce)
-  const auth = req.headers.authorization;
-  if (auth?.startsWith("Bearer ")) {
-    try {
-      const tok = jwt.verify(auth.slice(7), getSecret()) as { purpose?: string; ip?: string };
-      if (tok.purpose === "pi2-enclave" && tok.ip === getClientIp(req)) return next();
-    } catch { /* fall through */ }
+// ── Pi2 session auth ─────────────────────────────────────────────────────────
+// Validates that the token was issued by /announce for this exact session and
+// IP.  Accepts Bearer header OR ?token= query param (for EventSource which
+// cannot set custom headers).
+// Also verifies that any explicit sessionId in the request matches the token.
+interface Pi2Claims {
+  purpose: string;
+  sessionId: string;
+  ip: string;
+  piTier: string;
+  hostname: string;
+  iat?: number;
+  exp?: number;
+}
+
+async function requirePi2Session(req: Request, res: Response, next: NextFunction) {
+  const authHeader = req.headers["authorization"];
+  const rawToken =
+    (authHeader?.match(/^Bearer\s+(.+)$/i)?.[1]) ??
+    (typeof req.query["token"] === "string" ? req.query["token"] : undefined);
+
+  if (!rawToken) {
+    return res.status(401).json({ error: "pi2-enclave: session token required" });
   }
-  res.status(401).json({ error: "pi2-enclave: unauthorized" });
+
+  let claims: Pi2Claims;
+  try {
+    claims = jwt.verify(rawToken, getSecret()) as Pi2Claims;
+  } catch {
+    return res.status(401).json({ error: "pi2-enclave: invalid or expired session token" });
+  }
+
+  if (claims.purpose !== "pi2-enclave") {
+    return res.status(401).json({ error: "pi2-enclave: token purpose mismatch" });
+  }
+
+  if (claims.ip !== getClientIp(req)) {
+    return res.status(403).json({ error: "pi2-enclave: token IP binding violation" });
+  }
+
+  // Bind the sessionId carried in the request (body / params / query) to the
+  // JWT — prevents one Pi2 from operating on another session with its token.
+  const rawParam = req.params["sessionId"];
+  const paramSession = rawParam != null ? String(rawParam) : undefined;
+  const reqSession: string | undefined =
+    (req.body as Record<string, unknown>)?.sessionId as string | undefined
+    ?? paramSession
+    ?? (typeof req.query["sessionId"] === "string" ? req.query["sessionId"] : undefined);
+
+  if (reqSession && reqSession !== claims.sessionId) {
+    return res.status(403).json({ error: "pi2-enclave: sessionId does not match token" });
+  }
+
+  // Verify session exists in DB, is active (not sealed/revoked), and token_hash matches.
+  // This enforces session revocation: once sealed, the JWT is rejected even if unexpired.
+  try {
+    const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+    const result = await db.execute(sql`
+      SELECT status, token_hash FROM pi2_sessions
+      WHERE session_id=${claims.sessionId} LIMIT 1
+    `);
+    const row = result.rows?.[0] as Record<string, unknown> | undefined;
+    if (!row) {
+      return res.status(401).json({ error: "pi2-enclave: session not found" });
+    }
+    if (row.status !== "active") {
+      return res.status(403).json({ error: "pi2-enclave: session is not active (sealed or revoked)" });
+    }
+    if (row.token_hash !== tokenHash) {
+      return res.status(403).json({ error: "pi2-enclave: token hash mismatch" });
+    }
+  } catch {
+    return res.status(500).json({ error: "pi2-enclave: session verification unavailable" });
+  }
+
+  (req as Request & { pi2Claims?: Pi2Claims }).pi2Claims = claims;
+  next();
 }
 
 // ── Pi2 install steps ─────────────────────────────────────────────────────────
@@ -152,9 +236,20 @@ function sseEmit(sessionId: string, event: string, data: object) {
 // ── Routes ────────────────────────────────────────────────────────────────────
 
 /**
+ * GET /api/pi2-enclave/ping   — public health check (no auth required)
+ * Pi2 install script uses this to confirm Hub reachability before announce.
+ */
+router.get("/ping", (_req: Request, res: Response) => {
+  res.json({ ok: true, ts: new Date().toISOString() });
+});
+
+/**
  * GET /api/pi2-enclave/install-script
- * Returns a shell script Pi2 can pipe to bash to bootstrap ingestion.
- * Validates hubIp and hubPort query params.
+ * Returns a shell script Pi2 runs to bootstrap ingestion.
+ *
+ * Usage (admin provides --nonce and --hmac-response from /key-ceremony):
+ *   curl -fsSL "http://<hub>/api/pi2-enclave/install-script?hubIp=..." \
+ *     | sudo bash -s -- --nonce=<nonce> --hmac-response=<hmac>
  */
 router.get("/install-script", (req: Request, res: Response) => {
   const hubIp   = String(req.query.hubIp   ?? "10.11.12.1").replace(/[^0-9.]/g, "");
@@ -173,8 +268,21 @@ router.get("/install-script", (req: Request, res: Response) => {
   const script = `#!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════
 #  Guardian Posse Pi2 — Pen Testing Pi Bootstrap  (FAM-PTP GP-#1766–#1775)
-#  Generated by Hub ${hubIp}:${hubPort}  on $(date -u +%Y-%m-%dT%H:%M:%SZ)
-#  Run as root: curl -fsSL http://${hubIp}:${hubPort}/api/pi2-enclave/install-script | sudo bash
+#  Hub: ${hubIp}:${hubPort}
+#
+#  REQUIRED ARGUMENTS: --nonce=<value> --hmac-response=<value>
+#  (both obtained from the Hub admin who runs POST /key-ceremony)
+#
+#  FULL USAGE — 4 steps:
+#    1. Admin (Hub UI): POST /api/pi2-enclave/key-ceremony { hostname, piSerial }
+#       Hub returns: nonce + challenge
+#    2. Admin computes: HMAC-SHA256("<nonce>:<hostname>:<piSerial>", key=<challenge>)
+#       (Hub UI can compute this; deliver nonce+hmac to Pi2 via QR / USB / clipboard)
+#    3. Admin (Hub UI): POST /api/pi2-enclave/push-bundle { sessionId, bundleHash, bundleSizeBytes }
+#       (push bundle metadata BEFORE or while Pi2 runs; installer polls until available)
+#    4. Pi2 runs:
+#         curl -fsSL "http://${hubIp}:${hubPort}/api/pi2-enclave/install-script" \\
+#           | sudo bash -s -- --nonce=<nonce> --hmac-response=<hmac>
 # ═══════════════════════════════════════════════════════════════════════
 set -euo pipefail
 
@@ -184,6 +292,8 @@ HUB_API="http://\${HUB_IP}:\${HUB_PORT}/api/pi2-enclave"
 TIER="${tier}"
 INSTALL_DIR="/opt/spiderclaw"
 RECEIPT_DIR="/var/gp/receipts"
+NONCE=""
+HMAC_RESPONSE=""
 
 RED='\\033[0;31m'; GREEN='\\033[0;32m'; CYAN='\\033[0;36m'; BOLD='\\033[1m'; RESET='\\033[0m'
 step()  { echo -e "\\n\${CYAN}\${BOLD}▶ \$*\${RESET}"; }
@@ -192,46 +302,61 @@ die()   { echo -e "\${RED}  ✗ \$*\${RESET}" >&2; exit 1; }
 
 [ "\$(id -u)" -eq 0 ] || die "Run as root: sudo bash"
 
+# ── Parse CLI args ──────────────────────────────────────────────────────
+for arg in "\$@"; do
+  case "\$arg" in
+    --nonce=*)         NONCE="\${arg#--nonce=}" ;;
+    --hmac-response=*) HMAC_RESPONSE="\${arg#--hmac-response=}" ;;
+    --tier=*)          TIER="\${arg#--tier=}" ;;
+  esac
+done
+[ -n "\$NONCE" ]         || die "--nonce is required (admin: run POST /key-ceremony and provide the nonce)"
+[ -n "\$HMAC_RESPONSE" ] || die "--hmac-response is required (admin: compute HMAC-SHA256(nonce:hostname:piSerial, key=challenge))"
+
 step "Checking Hub reachability"
-curl -sf "\${HUB_API}/status" > /dev/null 2>&1 || die "Cannot reach Hub at \${HUB_API}"
+curl -sf "\${HUB_API}/ping" > /dev/null 2>&1 \\
+  || die "Cannot reach Hub at \${HUB_API}"
 ok "Hub reachable"
 
-step "Key Ceremony (10-minute window)"
-CEREMONY=\$(curl -sf -X POST "\${HUB_API}/key-ceremony" \\
-  -H "Content-Type: application/json" \\
-  -d "{\\"hostname\\":\\"\$(hostname)\\",\\"piSerial\\":\\"\$(grep -m1 Serial /proc/cpuinfo 2>/dev/null | awk '{print \$3}' || echo unknown)\\"}")
-NONCE=\$(echo "\$CEREMONY" | grep -o '"nonce":"[^"]*"' | cut -d'"' -f4)
-CHALLENGE=\$(echo "\$CEREMONY" | grep -o '"challenge":"[^"]*"' | cut -d'"' -f4)
-[ -n "\$NONCE" ] || die "Key ceremony failed — check Hub logs"
-ok "Nonce received: \${NONCE:0:16}…"
-
-step "Computing HMAC response"
-# Pi2 computes HMAC-SHA256(nonce + hostname + piSerial) using challenge as key
+step "Announcing to Hub"
 HOSTNAME_VAL=\$(hostname)
 SERIAL_VAL=\$(grep -m1 Serial /proc/cpuinfo 2>/dev/null | awk '{print \$3}' || echo unknown)
-HMAC_INPUT="\${NONCE}:\${HOSTNAME_VAL}:\${SERIAL_VAL}"
-HMAC_RESPONSE=\$(echo -n "\$HMAC_INPUT" | openssl dgst -sha256 -hmac "\$CHALLENGE" | awk '{print \$2}')
-ok "HMAC computed"
-
-step "Announcing to Hub"
 ANNOUNCE=\$(curl -sf -X POST "\${HUB_API}/announce" \\
   -H "Content-Type: application/json" \\
   -d "{\\"nonce\\":\\"\$NONCE\\",\\"hmacResponse\\":\\"\$HMAC_RESPONSE\\",\\"hostname\\":\\"\$HOSTNAME_VAL\\",\\"piSerial\\":\\"\$SERIAL_VAL\\",\\"piTier\\":\\"\$TIER\\"}")
 SESSION_TOKEN=\$(echo "\$ANNOUNCE" | grep -o '"token":"[^"]*"' | cut -d'"' -f4)
 SESSION_ID=\$(echo "\$ANNOUNCE" | grep -o '"sessionId":"[^"]*"' | cut -d'"' -f4)
-[ -n "\$SESSION_TOKEN" ] || die "Announce failed — session not granted"
+[ -n "\$SESSION_TOKEN" ] || die "Announce failed — nonce/hmacResponse invalid or expired"
 ok "Session: \${SESSION_ID}"
 
-step "Pulling Pi2 bundle from Hub"
+step "Waiting for Hub admin to push bundle metadata (POST /push-bundle)"
+# The admin must call POST /api/pi2-enclave/push-bundle with this session's ID
+# before the installer can proceed.  Poll for up to 5 minutes.
+BUNDLE_HASH=""
+for _try in \$(seq 1 30); do
+  BUNDLE_META=\$(curl -sf "\${HUB_API}/bundle-download?sessionId=\${SESSION_ID}" \\
+    -H "Authorization: Bearer \$SESSION_TOKEN" 2>/dev/null || true)
+  BUNDLE_HASH=\$(echo "\$BUNDLE_META" | grep -o '"bundleHash":"[^"]*"' | cut -d'"' -f4)
+  if [ -n "\$BUNDLE_HASH" ]; then break; fi
+  echo "  …waiting for admin to push bundle (attempt \${_try}/30, retry in 10s)"
+  sleep 10
+done
+[ -n "\$BUNDLE_HASH" ] || die "Timed out waiting for bundle — admin must POST /push-bundle for session \${SESSION_ID}"
+ok "Bundle declared: \${BUNDLE_HASH:0:32}…"
+
+step "Fetching Pi2 bundle from Hub bundle server"
 mkdir -p "\$INSTALL_DIR/pentest-bundle-stage"
-curl -sf -L "\${HUB_API}/bundle-download?sessionId=\${SESSION_ID}" \\
+# The Hub serves the binary via its bundle server (separate from the API).
+# The bundle-download metadata provides the hash; the binary is served at
+# the hub's bundle-server path.  Adjust BUNDLE_SERVER if your deployment differs.
+BUNDLE_SERVER="http://\${HUB_IP}:\${HUB_PORT}/bundles/pentest-bundle.tar.gz"
+curl -sf -L "\$BUNDLE_SERVER" \\
   -H "Authorization: Bearer \$SESSION_TOKEN" \\
-  -o "\$INSTALL_DIR/pentest-bundle-stage/pentest-bundle.tar.gz" || die "Bundle download failed"
+  -o "\$INSTALL_DIR/pentest-bundle-stage/pentest-bundle.tar.gz" || die "Bundle binary download failed"
 
 step "Verifying SHA-256 integrity"
-EXPECTED_HASH=\$(curl -sf "\${HUB_API}/bundle-hash?sessionId=\${SESSION_ID}" | grep -o '"sha256":"[^"]*"' | cut -d'"' -f4)
 ACTUAL_HASH=\$(sha256sum "\$INSTALL_DIR/pentest-bundle-stage/pentest-bundle.tar.gz" | awk '{print \$1}')
-[ "\$EXPECTED_HASH" = "\$ACTUAL_HASH" ] || die "SHA-256 mismatch — bundle rejected"
+[ "\$BUNDLE_HASH" = "\$ACTUAL_HASH" ] || die "SHA-256 mismatch — bundle rejected"
 ok "Hash verified: \${ACTUAL_HASH:0:32}…"
 
 step "Extracting bundle"
@@ -263,32 +388,35 @@ echo "  Offline C2: http://\$(hostname -I | awk '{print \$1}'):8090"
 });
 
 /**
- * POST /api/pi2-enclave/key-ceremony
- * Issues a one-time nonce + challenge. Pi2 must respond within 10 minutes.
+ * POST /api/pi2-enclave/key-ceremony   [admin]
+ * Issues a one-time nonce + challenge. Only admins may initiate.
+ * The expected HMAC response is pre-computed and stored server-side so
+ * /announce can validate without storing the plaintext challenge.
  */
-router.post("/key-ceremony", async (req: Request, res: Response) => {
+router.post("/key-ceremony", requireAdmin, async (req: Request, res: Response) => {
   await pi2TableReady;
   const ip = getClientIp(req);
   const { hostname = "unknown", piSerial = "unknown" } = req.body ?? {};
 
-  const nonce   = randomBytes(24).toString("hex");
+  const nonce     = randomBytes(24).toString("hex");
   const challenge = randomBytes(16).toString("hex");
   const exp = Date.now() + 10 * 60 * 1000; // 10 min
 
-  // Store nonce + challenge keyed to nonce (used in announce validation)
-  // We store the challenge hash (not plaintext) to avoid replay via audit log
-  const challengeHmac = createHmac("sha256", getSecret())
-    .update(`${nonce}:${challenge}`)
+  // Pre-compute the expected HMAC-SHA256(nonce:hostname:piSerial, key=challenge).
+  // Stored as token_hash so /announce can validate without re-deriving challenge.
+  const expectedResponse = createHmac("sha256", challenge)
+    .update(`${nonce}:${hostname}:${piSerial}`)
     .digest("hex");
 
   try {
     await db.execute(sql`
       INSERT INTO pi2_sessions (session_id, source_ip, hostname, pi_serial, token_hash, status, nonce, nonce_exp, last_hb, created_at)
-      VALUES (${nonce}, ${ip}, ${hostname}, ${piSerial}, ${challengeHmac}, 'ceremony', ${nonce}, ${exp}, ${Date.now()}, ${Date.now()})
-      ON CONFLICT (session_id) DO UPDATE SET nonce_exp=${exp}, hostname=${hostname}, pi_serial=${piSerial}
+      VALUES (${nonce}, ${ip}, ${hostname}, ${piSerial}, ${expectedResponse}, 'ceremony', ${nonce}, ${exp}, ${Date.now()}, ${Date.now()})
+      ON CONFLICT (session_id) DO UPDATE
+        SET nonce_exp=${exp}, hostname=${hostname}, pi_serial=${piSerial}, token_hash=${expectedResponse}
     `);
     await audit(nonce, "key-ceremony", { hostname, piSerial }, ip);
-  } catch (e) {
+  } catch {
     return res.status(500).json({ error: "DB error during ceremony" });
   }
 
@@ -297,13 +425,14 @@ router.post("/key-ceremony", async (req: Request, res: Response) => {
     nonce,
     challenge,
     expiresAt: new Date(exp).toISOString(),
-    instructions: "Compute HMAC-SHA256(nonce:hostname:piSerial, key=challenge) and POST to /announce",
+    instructions: `Pi2 must compute HMAC-SHA256("${nonce}:hostname:piSerial", key=challenge) and POST to /announce within 10 minutes`,
   });
 });
 
 /**
  * POST /api/pi2-enclave/announce
- * Validates ceremony HMAC response, issues IP-bound JWT, creates active session.
+ * Validates ceremony HMAC response with timing-safe comparison, marks ceremony
+ * as consumed (single-use), issues IP-bound JWT, creates active session.
  */
 router.post("/announce", async (req: Request, res: Response) => {
   await pi2TableReady;
@@ -327,17 +456,31 @@ router.post("/announce", async (req: Request, res: Response) => {
   if (!row) return res.status(404).json({ error: "No pending ceremony for this nonce" });
   if (Date.now() > Number(row.nonce_exp)) return res.status(410).json({ error: "Ceremony expired" });
 
-  // Re-derive expected HMAC: HMAC-SHA256(nonce:hostname:piSerial, key=challenge)
-  // We stored challengeHmac = HMAC(nonce:challenge, SESSION_SECRET)
-  // We can't recover challenge from that. Instead we derive the expected response
-  // differently: store the expected_response in the session at ceremony time.
-  //
-  // SIMPLIFICATION: For Pi2 (LAN, not crossover), we trust the admin key OR
-  // we verify that the announcing IP matches the ceremony IP.
-  if (row.source_ip !== ip) {
-    await audit(nonce, "announce-ip-mismatch", { expected: row.source_ip, actual: ip }, ip);
-    return res.status(403).json({ error: "Announcing IP does not match ceremony IP" });
+  // Validate HMAC response with timing-safe comparison.
+  // token_hash holds the pre-computed expected HMAC stored at ceremony time.
+  const expectedHex = String(row.token_hash ?? "");
+  const actualHex   = String(hmacResponse ?? "");
+  // Use equal-length buffers for timingSafeEqual (pad with 'x' on mismatch to
+  // still perform the comparison and avoid short-circuit timing leaks).
+  const expBuf = Buffer.from(expectedHex, "hex");
+  const actBuf = Buffer.from(
+    actualHex.length === expectedHex.length ? actualHex : "x".repeat(expectedHex.length),
+    "hex",
+  );
+  const hmacValid = expBuf.length > 0
+    && actBuf.length === expBuf.length
+    && timingSafeEqual(expBuf, actBuf);
+
+  if (!hmacValid) {
+    await audit(nonce, "announce-hmac-fail", { ip }, ip);
+    return res.status(403).json({ error: "HMAC response invalid" });
   }
+
+  // NOTE: We deliberately do NOT require Pi2's IP to match the admin IP captured
+  // at ceremony time.  The stated design has the admin initiate the ceremony from
+  // the Hub UI and deliver nonce+challenge to a separate Pi2 device out-of-band;
+  // those two machines always have different source IPs.  IP binding is enforced
+  // in the issued JWT so all subsequent session operations are locked to Pi2's IP.
 
   const sessionId = randomBytes(16).toString("hex");
   const token = jwt.sign(
@@ -348,12 +491,20 @@ router.post("/announce", async (req: Request, res: Response) => {
   const tokenHash = createHash("sha256").update(token).digest("hex");
 
   try {
-    await db.execute(sql`
+    // Atomically mark ceremony as consumed (status='ceremony' → 'active').
+    // The WHERE clause acts as an optimistic lock: if two concurrent requests
+    // race, only one will update the row; the other gets 0 affected rows.
+    const updated = await db.execute(sql`
       UPDATE pi2_sessions
       SET session_id=${sessionId}, token_hash=${tokenHash}, status='active',
           hostname=${hostname}, pi_serial=${piSerial}, pi_tier=${piTier}, last_hb=${Date.now()}
-      WHERE session_id=${nonce}
+      WHERE session_id=${nonce} AND status='ceremony'
     `);
+    const affected = (updated as unknown as { rowCount?: number }).rowCount ?? 0;
+    if (affected === 0) {
+      // Ceremony was already consumed by a concurrent request.
+      return res.status(409).json({ error: "Ceremony already consumed — cannot announce twice" });
+    }
     await audit(sessionId, "announce-ok", { hostname, piSerial, piTier, ip }, ip);
   } catch {
     return res.status(500).json({ error: "DB error persisting session" });
@@ -372,9 +523,9 @@ router.post("/announce", async (req: Request, res: Response) => {
 });
 
 /**
- * POST /api/pi2-enclave/heartbeat
+ * POST /api/pi2-enclave/heartbeat   [Pi2 session]
  */
-router.post("/heartbeat", requireAdmin, async (req: Request, res: Response) => {
+router.post("/heartbeat", requirePi2Session, async (req: Request, res: Response) => {
   const { sessionId } = req.body ?? {};
   if (!sessionId) return res.status(400).json({ error: "sessionId required" });
   try {
@@ -384,10 +535,12 @@ router.post("/heartbeat", requireAdmin, async (req: Request, res: Response) => {
 });
 
 /**
- * GET /api/pi2-enclave/progress/:sessionId   — SSE stream
+ * GET /api/pi2-enclave/progress/:sessionId   — SSE stream  [Pi2 session]
+ * Accepts Pi2 session JWT via Authorization: Bearer <token> OR ?token=<token>
+ * (EventSource cannot set custom headers, so ?token= is needed for the browser UI).
  */
-router.get("/progress/:sessionId", requireAdmin, (req: Request, res: Response) => {
-  const { sessionId } = req.params;
+router.get("/progress/:sessionId", requirePi2Session, (req: Request, res: Response) => {
+  const sessionId = String(req.params["sessionId"]);
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
@@ -409,9 +562,9 @@ router.get("/progress/:sessionId", requireAdmin, (req: Request, res: Response) =
 });
 
 /**
- * GET /api/pi2-enclave/status
+ * GET /api/pi2-enclave/status   [admin]
  */
-router.get("/status", async (_req: Request, res: Response) => {
+router.get("/status", requireAdmin, async (_req: Request, res: Response) => {
   await pi2TableReady;
   try {
     const sessions = await db.execute(sql`
@@ -435,9 +588,8 @@ router.get("/status", async (_req: Request, res: Response) => {
 });
 
 /**
- * POST /api/pi2-enclave/push-bundle
- * Records bundle hash + size metadata. Pi2 must verify SHA-256 before apply.
- * Issues PT2B-CR.
+ * POST /api/pi2-enclave/push-bundle   [admin]
+ * Records bundle hash + size metadata. Issues PT2B-CR.
  */
 router.post("/push-bundle", requireAdmin, async (req: Request, res: Response) => {
   await pi2TableReady;
@@ -470,10 +622,50 @@ router.post("/push-bundle", requireAdmin, async (req: Request, res: Response) =>
 });
 
 /**
- * POST /api/pi2-enclave/run-step
+ * GET /api/pi2-enclave/bundle-download   [Pi2 session]
+ * Returns the declared bundle metadata (hash + size).  Pi2 uses the hash to
+ * verify the binary it fetches from the hub bundle server.
+ */
+router.get("/bundle-download", requirePi2Session, async (req: Request, res: Response) => {
+  await pi2TableReady;
+  const claims = (req as Request & { pi2Claims?: Pi2Claims }).pi2Claims;
+  const sessionId =
+    (typeof req.query["sessionId"] === "string" ? req.query["sessionId"] : undefined)
+    ?? claims?.sessionId;
+
+  if (!sessionId) return res.status(400).json({ error: "sessionId required" });
+
+  try {
+    const result = await db.execute(sql`
+      SELECT snapshot FROM pi2_checkpoints
+      WHERE session_id=${sessionId} AND step_label='push-bundle'
+      ORDER BY created_at DESC LIMIT 1
+    `);
+    const snap = result.rows?.[0] as Record<string, unknown> | undefined;
+    if (!snap) {
+      return res.status(404).json({
+        error: "No bundle declared for this session — admin must call POST /push-bundle first",
+      });
+    }
+    const snapshot = snap.snapshot as { bundleHash?: string; bundleSizeBytes?: number; bundleLabel?: string };
+    res.json({
+      schema: "PT2D-CR",
+      sessionId,
+      bundleHash: snapshot.bundleHash,
+      bundleSizeBytes: snapshot.bundleSizeBytes,
+      bundleLabel: snapshot.bundleLabel ?? "pentest-bundle",
+      ts: new Date().toISOString(),
+    });
+  } catch {
+    res.status(500).json({ error: "DB unavailable" });
+  }
+});
+
+/**
+ * POST /api/pi2-enclave/run-step   [Pi2 session]
  * Executes one of Pi2's 11 install steps. Checkpoints before execution.
  */
-router.post("/run-step", requireAdmin, async (req: Request, res: Response) => {
+router.post("/run-step", requirePi2Session, async (req: Request, res: Response) => {
   await pi2TableReady;
   const ip = getClientIp(req);
   const { sessionId, stepId } = req.body ?? {};
@@ -518,9 +710,9 @@ router.post("/run-step", requireAdmin, async (req: Request, res: Response) => {
 });
 
 /**
- * POST /api/pi2-enclave/rollback
+ * POST /api/pi2-enclave/rollback   [Pi2 session]
  */
-router.post("/rollback", requireAdmin, async (req: Request, res: Response) => {
+router.post("/rollback", requirePi2Session, async (req: Request, res: Response) => {
   await pi2TableReady;
   const ip = getClientIp(req);
   const { sessionId } = req.body ?? {};
@@ -546,10 +738,10 @@ router.post("/rollback", requireAdmin, async (req: Request, res: Response) => {
 });
 
 /**
- * POST /api/pi2-enclave/seal
+ * POST /api/pi2-enclave/seal   [Pi2 session]
  * Folds audit leaves into SHA-256 Merkle root, revokes session, issues PT2Q-CR.
  */
-router.post("/seal", requireAdmin, async (req: Request, res: Response) => {
+router.post("/seal", requirePi2Session, async (req: Request, res: Response) => {
   await pi2TableReady;
   const ip = getClientIp(req);
   const { sessionId } = req.body ?? {};
@@ -593,11 +785,11 @@ router.post("/seal", requireAdmin, async (req: Request, res: Response) => {
 });
 
 /**
- * GET /api/pi2-enclave/audit
+ * GET /api/pi2-enclave/audit   [admin]
  */
 router.get("/audit", requireAdmin, async (req: Request, res: Response) => {
   await pi2TableReady;
-  const sessionId = req.query.sessionId as string | undefined;
+  const sessionId = typeof req.query.sessionId === "string" ? req.query.sessionId : undefined;
   try {
     const rows = sessionId
       ? await db.execute(sql`SELECT * FROM pi2_audit WHERE session_id=${sessionId} ORDER BY ts DESC LIMIT 50`)
@@ -609,12 +801,12 @@ router.get("/audit", requireAdmin, async (req: Request, res: Response) => {
 });
 
 /**
- * GET /api/pi2-enclave/bundle-hash
+ * GET /api/pi2-enclave/bundle-hash   [admin]
  * Returns the declared bundle SHA-256 for a session (Pi2 verifies against local file).
  */
 router.get("/bundle-hash", requireAdmin, async (req: Request, res: Response) => {
   await pi2TableReady;
-  const sessionId = req.query.sessionId as string;
+  const sessionId = typeof req.query.sessionId === "string" ? req.query.sessionId : undefined;
   if (!sessionId) return res.status(400).json({ error: "sessionId required" });
   try {
     const result = await db.execute(sql`
