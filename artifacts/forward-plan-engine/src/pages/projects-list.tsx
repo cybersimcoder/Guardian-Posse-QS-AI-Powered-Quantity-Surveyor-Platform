@@ -8,7 +8,7 @@ import {
   getListFpeProjectsQueryKey,
   ImportFpeFileBodyFileType,
 } from '@/lib/api';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { PageHeader } from '@/components/fpe/shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,6 +52,7 @@ import {
   FolderKanban,
   Loader2,
   FileUp,
+  Sparkles,
 } from 'lucide-react';
 import { formatDate, projectStatusLabel, FILE_TYPE_LABELS } from '@/lib/fpe-format';
 
@@ -74,6 +75,29 @@ export default function ProjectsList() {
   const createProject = useCreateFpeProject();
   const importFile = useImportFpeFile();
   const deleteProject = useDeleteFpeProject();
+
+  const seedDemo = useMutation({
+    mutationFn: async (projectId?: number) => {
+      const res = await fetch(`${window.location.origin}/api/fpe/seed-gp-demo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(projectId ? { projectId } : {}),
+      });
+      if (!res.ok) throw new Error(`Seed failed: ${res.status}`);
+      return res.json() as Promise<{ projectId: number; name: string; activitiesSeeded: number }>;
+    },
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: getListFpeProjectsQueryKey() });
+      toast({
+        title: 'GP Demo loaded',
+        description: `"${result.name}" — ${result.activitiesSeeded} activities seeded across 5 product subprojects.`,
+      });
+      setLocation(`/projects/${result.projectId}`);
+    },
+    onError: () => {
+      toast({ title: 'Seed failed', description: 'Could not load demo data. Make sure you are signed in.', variant: 'destructive' });
+    },
+  });
 
   const filtered = useMemo(() => {
     if (!data) return [];
@@ -165,6 +189,22 @@ export default function ProjectsList() {
         title="Projects"
         description="Every schedule and cost dataset under Forward Plan Engine control."
         actions={
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                const firstId = data?.[0]?.id;
+                seedDemo.mutate(firstId);
+              }}
+              disabled={seedDemo.isPending}
+              data-testid="button-seed-gp-demo"
+              className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10 hover:border-amber-500/50"
+            >
+              {seedDemo.isPending
+                ? <Loader2 className="h-4 w-4 animate-spin" />
+                : <Sparkles className="h-4 w-4" />}
+              Load GP Demo
+            </Button>
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <DialogTrigger asChild>
               <Button data-testid="button-new-project">
@@ -226,6 +266,7 @@ export default function ProjectsList() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+          </div>
         }
       />
 

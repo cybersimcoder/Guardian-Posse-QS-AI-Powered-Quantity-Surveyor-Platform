@@ -19,6 +19,7 @@ import AiGovernor from '@/pages/ai-governor';
 import SpendForensics from '@/pages/spend-forensics';
 import ActionQueue from '@/pages/action-queue';
 import AgenticIntelligence from '@/pages/agentic-intelligence';
+import ProductRevenue from '@/pages/product-revenue';
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ function Router() {
         <Route path="/projects/:id/export" component={ExportCenter} />
         <Route path="/upgrades" component={Upgrades} />
         <Route path="/agentic" component={AgenticIntelligence} />
+        <Route path="/revenue" component={ProductRevenue} />
         <Route component={NotFound} />
       </Switch>
     </FpeShell>

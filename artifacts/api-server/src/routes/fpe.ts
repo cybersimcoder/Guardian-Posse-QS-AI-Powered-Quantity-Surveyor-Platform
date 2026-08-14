@@ -870,6 +870,248 @@ fpeRouter.get("/fpe/projects/:id", async (req, res) => {
   }
 });
 
+fpeRouter.patch("/fpe/projects/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const { name, description, dataDate, status } = req.body as {
+      name?: string;
+      description?: string;
+      dataDate?: string;
+      status?: string;
+    };
+    const updates: Record<string, unknown> = { updatedAt: new Date() };
+    if (name?.trim()) updates.name = name.trim();
+    if (description !== undefined) updates.description = description;
+    if (dataDate !== undefined) updates.dataDate = dataDate;
+    if (status !== undefined) updates.status = status;
+    const [proj] = await db.update(fpeProjects).set(updates).where(eq(fpeProjects.id, id)).returning();
+    if (!proj) return res.status(404).json({ error: "Project not found" });
+    return res.json(proj);
+  } catch (err) {
+    return res.status(500).json({ error: String(err) });
+  }
+});
+
+// ── GP Demo seed: creates / reseeds the Guardian Posse Demo project ────────────
+fpeRouter.post("/fpe/seed-gp-demo", async (req, res) => {
+  try {
+    const { projectId } = req.body as { projectId?: number };
+
+    // Resolve or create the demo project
+    let proj;
+    if (projectId) {
+      const [existing] = await db.select().from(fpeProjects).where(eq(fpeProjects.id, projectId));
+      if (existing) {
+        [proj] = await db
+          .update(fpeProjects)
+          .set({
+            name: "Guardian Posse Demo — Product Portfolio",
+            description:
+              "GP sovereign product suite delivery — White Label Platform, GP_RTOS, KojieHub, SACL Intelligence, and Guardian QS compliance automation.",
+            dataDate: "2026-08-14",
+            status: "active",
+            updatedAt: new Date(),
+          })
+          .where(eq(fpeProjects.id, projectId))
+          .returning();
+      }
+    }
+    if (!proj) {
+      [proj] = await db
+        .insert(fpeProjects)
+        .values({
+          name: "Guardian Posse Demo — Product Portfolio",
+          description:
+            "GP sovereign product suite delivery — White Label Platform, GP_RTOS, KojieHub, SACL Intelligence, and Guardian QS compliance automation.",
+          dataDate: "2026-08-14",
+          status: "active",
+        })
+        .returning();
+    }
+
+    // Clear existing activities
+    await db.delete(fpeActivities).where(eq(fpeActivities.projectId, proj.id));
+
+    // Seed GP product activities
+    const now = new Date().toISOString();
+    const acts = [
+      // ── White Label Platform ──────────────────────────────────────────────
+      {
+        projectId: proj.id, activityId: "WLP-001", wbsCode: "1.1", subproject: "White Label Platform",
+        activityName: "Enterprise Integration Framework", riskLevel: "low",
+        plannedStart: "2025-10-01", plannedFinish: "2026-06-30",
+        actualStart: "2025-10-01", actualFinish: null,
+        originalDuration: 200, remainingDuration: 40, percentComplete: 80,
+        budgetedCost: 120000, earnedValue: 96000, actualCost: 89500,
+        totalFloat: 5, isCritical: false, dataSource: "gp-demo",
+      },
+      {
+        projectId: proj.id, activityId: "WLP-002", wbsCode: "1.2", subproject: "White Label Platform",
+        activityName: "Client Onboarding Automation", riskLevel: "low",
+        plannedStart: "2025-11-01", plannedFinish: "2026-07-31",
+        actualStart: "2025-11-01", actualFinish: null,
+        originalDuration: 180, remainingDuration: 18, percentComplete: 90,
+        budgetedCost: 80000, earnedValue: 72000, actualCost: 67800,
+        totalFloat: 8, isCritical: false, dataSource: "gp-demo",
+      },
+      {
+        projectId: proj.id, activityId: "WLP-003", wbsCode: "1.3", subproject: "White Label Platform",
+        activityName: "Multi-Tenant Architecture Hardening", riskLevel: "medium",
+        plannedStart: "2026-01-15", plannedFinish: "2026-09-30",
+        actualStart: "2026-01-15", actualFinish: null,
+        originalDuration: 150, remainingDuration: 45, percentComplete: 70,
+        budgetedCost: 150000, earnedValue: 105000, actualCost: 97500,
+        totalFloat: 12, isCritical: false, dataSource: "gp-demo",
+      },
+      {
+        projectId: proj.id, activityId: "WLP-004", wbsCode: "1.4", subproject: "White Label Platform",
+        activityName: "Brand Portal & Licensing Engine", riskLevel: "low",
+        plannedStart: "2026-03-01", plannedFinish: "2026-10-31",
+        actualStart: "2026-03-01", actualFinish: null,
+        originalDuration: 120, remainingDuration: 48, percentComplete: 60,
+        budgetedCost: 60000, earnedValue: 36000, actualCost: 33200,
+        totalFloat: 18, isCritical: false, dataSource: "gp-demo",
+      },
+      // ── GP_RTOS ──────────────────────────────────────────────────────────
+      {
+        projectId: proj.id, activityId: "RTOS-001", wbsCode: "2.1", subproject: "GP_RTOS",
+        activityName: "RTOS Kernel Integration & Certification", riskLevel: "low",
+        plannedStart: "2025-09-01", plannedFinish: "2026-05-31",
+        actualStart: "2025-09-01", actualFinish: null,
+        originalDuration: 180, remainingDuration: 18, percentComplete: 90,
+        budgetedCost: 180000, earnedValue: 162000, actualCost: 155000,
+        totalFloat: 0, isCritical: true, dataSource: "gp-demo",
+      },
+      {
+        projectId: proj.id, activityId: "RTOS-002", wbsCode: "2.2", subproject: "GP_RTOS",
+        activityName: "PCM^RTOS Codec Certification Suite", riskLevel: "low",
+        plannedStart: "2025-12-01", plannedFinish: "2026-08-31",
+        actualStart: "2025-12-01", actualFinish: null,
+        originalDuration: 160, remainingDuration: 48, percentComplete: 70,
+        budgetedCost: 90000, earnedValue: 63000, actualCost: 58800,
+        totalFloat: 5, isCritical: false, dataSource: "gp-demo",
+      },
+      {
+        projectId: proj.id, activityId: "RTOS-003", wbsCode: "2.3", subproject: "GP_RTOS",
+        activityName: "Fleet RTOS Deployment Automation", riskLevel: "medium",
+        plannedStart: "2026-02-01", plannedFinish: "2026-10-31",
+        actualStart: "2026-02-01", actualFinish: null,
+        originalDuration: 140, remainingDuration: 42, percentComplete: 70,
+        budgetedCost: 120000, earnedValue: 84000, actualCost: 78500,
+        totalFloat: 10, isCritical: false, dataSource: "gp-demo",
+      },
+      {
+        projectId: proj.id, activityId: "RTOS-004", wbsCode: "2.4", subproject: "GP_RTOS",
+        activityName: "RTOS Telemetry Bridge — Pi Fleet", riskLevel: "low",
+        plannedStart: "2026-01-01", plannedFinish: "2026-08-31",
+        actualStart: "2026-01-01", actualFinish: null,
+        originalDuration: 120, remainingDuration: 24, percentComplete: 80,
+        budgetedCost: 75000, earnedValue: 60000, actualCost: 55900,
+        totalFloat: 7, isCritical: false, dataSource: "gp-demo",
+      },
+      // ── KojieHub ─────────────────────────────────────────────────────────
+      {
+        projectId: proj.id, activityId: "KHUB-001", wbsCode: "3.1", subproject: "KojieHub",
+        activityName: "Hub Provisioning & Token Authority Engine", riskLevel: "low",
+        plannedStart: "2025-10-15", plannedFinish: "2026-06-30",
+        actualStart: "2025-10-15", actualFinish: null,
+        originalDuration: 160, remainingDuration: 32, percentComplete: 80,
+        budgetedCost: 95000, earnedValue: 76000, actualCost: 70800,
+        totalFloat: 6, isCritical: false, dataSource: "gp-demo",
+      },
+      {
+        projectId: proj.id, activityId: "KHUB-002", wbsCode: "3.2", subproject: "KojieHub",
+        activityName: "Pi Fleet Management & CRTA Attestation", riskLevel: "low",
+        plannedStart: "2026-01-01", plannedFinish: "2026-09-30",
+        actualStart: "2026-01-01", actualFinish: null,
+        originalDuration: 150, remainingDuration: 45, percentComplete: 70,
+        budgetedCost: 85000, earnedValue: 59500, actualCost: 55200,
+        totalFloat: 9, isCritical: false, dataSource: "gp-demo",
+      },
+      {
+        projectId: proj.id, activityId: "KHUB-003", wbsCode: "3.3", subproject: "KojieHub",
+        activityName: "HaK5 Loot Bridge & SACL Integration", riskLevel: "low",
+        plannedStart: "2026-03-01", plannedFinish: "2026-10-31",
+        actualStart: "2026-03-01", actualFinish: null,
+        originalDuration: 100, remainingDuration: 20, percentComplete: 80,
+        budgetedCost: 65000, earnedValue: 52000, actualCost: 48400,
+        totalFloat: 14, isCritical: false, dataSource: "gp-demo",
+      },
+      // ── Guardian QS ──────────────────────────────────────────────────────
+      {
+        projectId: proj.id, activityId: "GQS-001", wbsCode: "4.1", subproject: "Guardian QS",
+        activityName: "Compliance Evidence Engine & CRTA Sealing", riskLevel: "low",
+        plannedStart: "2025-09-15", plannedFinish: "2026-05-31",
+        actualStart: "2025-09-15", actualFinish: null,
+        originalDuration: 170, remainingDuration: 17, percentComplete: 90,
+        budgetedCost: 110000, earnedValue: 99000, actualCost: 92800,
+        totalFloat: 4, isCritical: true, dataSource: "gp-demo",
+      },
+      {
+        projectId: proj.id, activityId: "GQS-002", wbsCode: "4.2", subproject: "Guardian QS",
+        activityName: "CMMC L2 Automation — 110 Practices", riskLevel: "medium",
+        plannedStart: "2026-01-15", plannedFinish: "2026-09-30",
+        actualStart: "2026-01-15", actualFinish: null,
+        originalDuration: 150, remainingDuration: 45, percentComplete: 70,
+        budgetedCost: 90000, earnedValue: 63000, actualCost: 58800,
+        totalFloat: 11, isCritical: false, dataSource: "gp-demo",
+      },
+      {
+        projectId: proj.id, activityId: "GQS-003", wbsCode: "4.3", subproject: "Guardian QS",
+        activityName: "OSCAL Integration & RMF Bridge", riskLevel: "low",
+        plannedStart: "2026-02-15", plannedFinish: "2026-10-15",
+        actualStart: "2026-02-15", actualFinish: null,
+        originalDuration: 130, remainingDuration: 39, percentComplete: 70,
+        budgetedCost: 70000, earnedValue: 49000, actualCost: 45800,
+        totalFloat: 16, isCritical: false, dataSource: "gp-demo",
+      },
+      // ── SACL Intelligence ─────────────────────────────────────────────────
+      {
+        projectId: proj.id, activityId: "SACL-001", wbsCode: "5.1", subproject: "SACL Intelligence",
+        activityName: "Sovereign Agentic Command Loop — Core Engine", riskLevel: "low",
+        plannedStart: "2026-04-01", plannedFinish: "2026-11-30",
+        actualStart: "2026-04-01", actualFinish: null,
+        originalDuration: 140, remainingDuration: 42, percentComplete: 70,
+        budgetedCost: 130000, earnedValue: 91000, actualCost: 84900,
+        totalFloat: 0, isCritical: true, dataSource: "gp-demo",
+      },
+      {
+        projectId: proj.id, activityId: "SACL-002", wbsCode: "5.2", subproject: "SACL Intelligence",
+        activityName: "GPT-4o Synthesis & Multi-Model Consensus", riskLevel: "low",
+        plannedStart: "2026-05-01", plannedFinish: "2026-11-30",
+        actualStart: "2026-05-01", actualFinish: null,
+        originalDuration: 110, remainingDuration: 22, percentComplete: 80,
+        budgetedCost: 80000, earnedValue: 64000, actualCost: 59700,
+        totalFloat: 6, isCritical: false, dataSource: "gp-demo",
+      },
+      {
+        projectId: proj.id, activityId: "SACL-003", wbsCode: "5.3", subproject: "SACL Intelligence",
+        activityName: "CRTA Evidence Sealing & Relay Dispatch", riskLevel: "low",
+        plannedStart: "2026-06-01", plannedFinish: "2026-12-31",
+        actualStart: "2026-06-01", actualFinish: null,
+        originalDuration: 90, remainingDuration: 18, percentComplete: 80,
+        budgetedCost: 60000, earnedValue: 48000, actualCost: 44800,
+        totalFloat: 10, isCritical: false, dataSource: "gp-demo",
+      },
+    ];
+
+    await db.insert(fpeActivities).values(acts.map((a) => ({
+      ...a,
+      predecessors: null,
+      successors: null,
+      pertOptimistic: null,
+      pertMostLikely: null,
+      pertPessimistic: null,
+      piNodeId: null,
+    })));
+
+    const count = acts.length;
+    return res.status(201).json({ projectId: proj.id, name: proj.name, activitiesSeeded: count });
+  } catch (err) {
+    return res.status(500).json({ error: String(err) });
+  }
+});
+
 fpeRouter.delete("/fpe/projects/:id", async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
