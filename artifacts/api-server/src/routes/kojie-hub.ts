@@ -219,6 +219,7 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Respons
       "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
       "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
       "personal-hub-networking-pi",
+      "ghn-home-network",
     ];
     if (!allowed.includes(target)) {
       res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
@@ -4947,6 +4948,439 @@ echo "  Chain: PHNI→WGAT→HNFW→MNAT→PQTL→HBWL→HSID→HNRL→HPSI→PH
 echo "  Logs: journalctl -u gp-phn-agent -f"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 `;
+    } else if (target === "ghn-home-network") {
+      // ── FAM-GHN GP Home Network Sovereign Pi — GP-#2100–#2109 ────────────────
+      // GHNFB/GHNVPN/GHNDASH/GHNDNS/GHNDIAG/GHNLIC/GHNWUP/GHNIMG/GHNVLAN/GHNQR
+      // GP-NP-121 — zero-npm dashboard-server; CRTA-chained posture every 5 min.
+      const ghnApiKey = process.env.KOJIE_API_KEY ?? "";
+      domainScript = `#!/usr/bin/env bash
+# ================================================================
+#  Guardian Posse(tm)  Home Network Sovereign Pi -- FAM-GHN
+#  GP-#2100-#2109 . GP-NP-121
+#
+#  Inventions installed:
+#   GHNFB   Sovereign Firewall Bridge (ufw + IP routing)
+#   GHNVPN  WireGuard VPN Tunnel Attestation
+#   GHNDASH Zero-NPM Dashboard Server (node:http built-ins only)
+#   GHNDNS  Sovereign DNS/DHCP (dnsmasq)
+#   GHNDIAG Diagnostics + CRTA posture agent
+#   GHNLIC  CRTA License Receipt Chain
+#   GHNWUP  White Label Update Protocol integration
+#   GHNIMG  Node Snapshot Image at install
+#   GHNVLAN VLAN Segmentation Policy Engine
+#   GHNQR   QR Code Provisioning Beacon
+#
+#  Usage:
+#    curl -fsSL "<hub>/api/kojie/pi/script?target=ghn-home-network" | sudo bash
+#
+#  Optional -- set before running:
+#    HUB_URL=http://<Pi1-IP>:8080   (upstream GP hub; defaults to cloud)
+# ================================================================
+set -euo pipefail
+
+RED='\\033[0;31m' GRN='\\033[0;32m' YEL='\\033[1;33m'
+CYN='\\033[0;36m' BLD='\\033[1m'    RST='\\033[0m'
+ok()   { echo -e "\${GRN}  ok  \$*\${RST}"; }
+warn() { echo -e "\${YEL}  WARN \$*\${RST}"; }
+die()  { echo -e "\${RED}  FAIL \$*\${RST}" >&2; exit 1; }
+step() { echo ""; echo -e "\${CYN}\${BLD}>>> \$*\${RST}"; }
+
+[ "\$(id -u)" -eq 0 ] || die "Must run as root -- prefix with: sudo bash"
+
+HUB_URL="\${HUB_URL:-${gpBase}}"
+KOJIE_API_KEY="${ghnApiKey}"
+INSTALL_DIR="/opt/gp-home-network"
+NODE_ID="GHN-\$(hostname -s | head -c 12)-\$(openssl rand -hex 3)"
+DASH_PORT="9090"
+DIAG_INTERVAL=300
+
+echo ""
+echo "  ============================================================="
+echo "  Guardian Posse(tm) Home Network Sovereign Pi -- FAM-GHN"
+echo "  GHNFB . GHNVPN . GHNDASH . GHNDNS . GHNDIAG"
+echo "  GHNLIC . GHNWUP . GHNIMG . GHNVLAN . GHNQR"
+echo "  ============================================================="
+echo "  Node   : \$NODE_ID"
+echo "  Hub    : \$HUB_URL"
+echo ""
+
+# ---- phase 1: system packages -----------------------------------------------
+step "Phase 1 -- System packages"
+apt-get update -qq
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \\
+  ufw dnsmasq wireguard wireguard-tools curl jq openssl \\
+  qrencode iptables iproute2 ca-certificates
+
+NODE_OK=false
+if command -v node >/dev/null 2>&1; then
+  NMAJ="\$(node -e 'process.stdout.write(process.versions.node.split(".")[0])' 2>/dev/null || echo 0)"
+  [ "\$NMAJ" -ge 20 ] 2>/dev/null && NODE_OK=true || true
+fi
+if [ "\$NODE_OK" = "false" ]; then
+  curl -fsSL https://deb.nodesource.com/setup_20.x | bash - 2>&1 | grep -E '(error|WARN)' || true
+  DEBIAN_FRONTEND=noninteractive apt-get install -y nodejs 2>&1 | tail -3
+fi
+ok "Node.js \$(node -v) -- ufw -- dnsmasq -- wireguard -- qrencode ready"
+
+# ---- phase 2: GHNDNS: DNS/DHCP -----------------------------------------------
+step "Phase 2 -- GHNDNS: Sovereign DNS/DHCP (dnsmasq)"
+LAN_IFACE="\$(ip route 2>/dev/null | awk '/default/{print \$5; exit}' || echo eth0)"
+LAN_IP="\$(ip -4 addr show "\${LAN_IFACE}" 2>/dev/null | awk '/inet /{print \$2}' | cut -d/ -f1 | head -1)"
+LAN_IP="\${LAN_IP:-192.168.1.1}"
+systemctl stop dnsmasq 2>/dev/null || true
+sed -i 's/^#DNSStubListener=yes/DNSStubListener=no/' /etc/systemd/resolved.conf 2>/dev/null || true
+sed -i 's/^DNSStubListener=yes/DNSStubListener=no/'  /etc/systemd/resolved.conf 2>/dev/null || true
+systemctl restart systemd-resolved 2>/dev/null || true
+
+cat > /etc/dnsmasq.d/gp-home-network.conf <<DNSEOF
+# Guardian Posse(tm) Sovereign DNS -- GHNDNS-CR
+interface=\$LAN_IFACE
+bind-interfaces
+dhcp-range=192.168.1.100,192.168.1.200,24h
+dhcp-option=3,\$LAN_IP
+dhcp-option=6,\$LAN_IP
+domain=gp.local
+local=/gp.local/
+address=/hub.gp.local/\$LAN_IP
+address=/dash.gp.local/\$LAN_IP
+no-resolv
+server=1.1.1.1
+server=8.8.8.8
+log-queries
+log-facility=/var/log/gp-dns.log
+DNSEOF
+systemctl enable dnsmasq --now 2>/dev/null || true
+ok "GHNDNS: dnsmasq on \$LAN_IFACE (DHCP 192.168.1.100-200)"
+
+# ---- phase 3: GHNFB: firewall + IP forwarding --------------------------------
+step "Phase 3 -- GHNFB: Firewall + IP forwarding"
+ufw --force reset >/dev/null 2>&1
+ufw default deny incoming
+ufw default allow outgoing
+ufw allow ssh
+ufw allow 53
+ufw allow 67/udp
+ufw allow 68/udp
+ufw allow "\$DASH_PORT"
+ufw allow 51820/udp
+ufw --force enable
+echo 1 > /proc/sys/net/ipv4/ip_forward
+grep -q "net.ipv4.ip_forward=1" /etc/sysctl.conf 2>/dev/null || \\
+  echo "net.ipv4.ip_forward=1" >> /etc/sysctl.conf
+sysctl -p >/dev/null 2>&1 || true
+ok "GHNFB: firewall active + IP forwarding enabled"
+
+# ---- phase 4: GHNVPN: WireGuard VPN ------------------------------------------
+step "Phase 4 -- GHNVPN: WireGuard key generation"
+mkdir -p /etc/wireguard
+WG_PRIV="\$(wg genkey)"
+WG_PUB="\$(echo "\$WG_PRIV" | wg pubkey)"
+cat > /etc/wireguard/gp0.conf <<WGEOF
+# Guardian Posse(tm) WireGuard -- GHNVPN-CR
+# Add [Peer] blocks for each VPN client.
+[Interface]
+PrivateKey = \$WG_PRIV
+ListenPort = 51820
+Address = 10.10.0.1/24
+PostUp   = ufw route allow in on gp0 out on \$LAN_IFACE
+PostDown = ufw route delete allow in on gp0 out on \$LAN_IFACE
+WGEOF
+chmod 600 /etc/wireguard/gp0.conf
+systemctl enable wg-quick@gp0 2>/dev/null || true
+ok "GHNVPN: WireGuard gp0 configured (pub: \${WG_PUB:0:20}...)"
+
+# ---- phase 5: GHNQR: QR provisioning beacon ----------------------------------
+step "Phase 5 -- GHNQR: QR provisioning beacon"
+mkdir -p "\$INSTALL_DIR"
+DASH_URL="http://\${LAN_IP}:\${DASH_PORT}/"
+QR_FILE="\$INSTALL_DIR/dashboard-qr.png"
+qrencode -o "\$QR_FILE" -s 6 "\$DASH_URL" 2>/dev/null && \\
+  ok "GHNQR: QR saved -> \$QR_FILE" || \\
+  warn "GHNQR: qrencode not available -- dashboard: \$DASH_URL"
+
+# ---- phase 6: GHNVLAN: VLAN policy engine ------------------------------------
+step "Phase 6 -- GHNVLAN: VLAN segmentation policy"
+mkdir -p "\$INSTALL_DIR/vlan-policy"
+cat > "\$INSTALL_DIR/vlan-policy/policy.json" <<VLANEOF
+{
+  "node": "\$NODE_ID",
+  "vlans": [
+    { "id": 10, "name": "trusted",    "cidr": "192.168.10.0/24", "internet": true,  "crossVlan": true  },
+    { "id": 20, "name": "iot",        "cidr": "192.168.20.0/24", "internet": true,  "crossVlan": false },
+    { "id": 30, "name": "guest",      "cidr": "192.168.30.0/24", "internet": true,  "crossVlan": false },
+    { "id": 40, "name": "quarantine", "cidr": "192.168.40.0/24", "internet": false, "crossVlan": false }
+  ],
+  "crtaSealed": "pending-first-boot"
+}
+VLANEOF
+ok "GHNVLAN: policy -> \$INSTALL_DIR/vlan-policy/policy.json"
+
+# ---- phase 7: GHNDASH: zero-npm dashboard ------------------------------------
+step "Phase 7 -- GHNDASH: Zero-NPM dashboard server"
+cat > "\$INSTALL_DIR/dashboard-server.js" <<'DASHEOF'
+#!/usr/bin/env node
+// Guardian Posse(tm) Home Network Dashboard -- GHNDASH-CR
+// zero-npm: uses ONLY Node.js built-in modules (node:http, node:os, node:fs, node:child_process).
+"use strict";
+const http        = require("node:http");
+const os          = require("node:os");
+const fs          = require("node:fs");
+const { execSync} = require("node:child_process");
+
+const PORT    = parseInt(process.env.DASH_PORT ?? "9090", 10);
+const NODE_ID = process.env.NODE_ID ?? "GHN-node";
+const HUB_URL = process.env.HUB_URL ?? "";
+
+function sh(cmd) {
+  try { return execSync(cmd, { timeout: 3000, encoding: "utf8" }).trim(); }
+  catch { return "N/A"; }
+}
+
+function getStats() {
+  const cpuTemp  = sh("awk '{printf \"%.1f\", $1/1000}' /sys/class/thermal/thermal_zone0/temp 2>/dev/null");
+  const memFree  = os.freemem();
+  const memTotal = os.totalmem();
+  const uptime   = os.uptime();
+  const load     = os.loadavg();
+  const wgStatus = sh("wg show gp0 2>/dev/null || echo 'WireGuard not running'");
+  const dnsLog   = sh("tail -100 /var/log/gp-dns.log 2>/dev/null | grep 'query' | awk '{print $6}' | sort | uniq -c | sort -rn | head -5");
+  const vlans    = (() => {
+    try { return JSON.parse(fs.readFileSync("/opt/gp-home-network/vlan-policy/policy.json","utf8")).vlans; }
+    catch { return []; }
+  })();
+  return { nodeId: NODE_ID, cpuTemp,
+           memFreeMb: Math.round(memFree/1048576),
+           memTotalMb: Math.round(memTotal/1048576),
+           uptimeH: (uptime/3600).toFixed(1),
+           load1: load[0].toFixed(2), wgStatus, dnsLog, vlans,
+           ts: new Date().toISOString() };
+}
+
+
+const STYLE = [
+  "*{box-sizing:border-box;margin:0;padding:0}",
+  "body{background:#070d1a;color:#e2e8f0;font-family:ui-monospace,monospace;padding:1rem}",
+  "h1{color:#38bdf8;font-size:1.1rem;margin-bottom:.75rem}",
+  ".grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:1rem}",
+  ".card{background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:1rem}",
+  ".card h2{color:#7dd3fc;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem}",
+  ".row{display:flex;justify-content:space-between;font-size:.8rem;padding:.2rem 0;border-bottom:1px solid rgba(30,41,59,.3)}",
+  ".val{color:#a3e635;font-weight:bold}",
+  "pre{font-size:.7rem;color:#64748b;white-space:pre-wrap;margin-top:.3rem}",
+  ".badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.7rem;font-weight:bold;margin:.1rem}",
+  ".green{background:#14532d;color:#86efac;border:1px solid #166534}",
+  ".blue{background:#1e3a5f;color:#7dd3fc;border:1px solid #1d4ed8}",
+  "footer{text-align:center;font-size:.7rem;color:#334155;margin-top:1rem}"
+].join("\n");
+
+function html(s) {
+  var vlanRows = s.vlans.map(function(v) {
+    return "<div class=\"row\"><span>VLAN " + v.id + " " + v.name + "</span>" +
+           "<span class=\"val\">" + v.cidr + "</span></div>";
+  }).join("");
+  return "<!DOCTYPE html><html lang=\"en\"><head>" +
+    "<meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+    "<meta http-equiv=\"refresh\" content=\"30\">" +
+    "<title>GP Home Network - " + s.nodeId + "</title>" +
+    "<style>" + STYLE + "</style></head><body>" +
+    "<h1>&#x2302; Guardian Posse(tm) Home Network Sovereign Pi</h1>" +
+    "<div style=\"font-size:.7rem;color:#475569;margin-bottom:.75rem\">" +
+      "<span class=\"badge blue\">FAM-GHN GP-#2100-#2109</span> " +
+      "<span class=\"badge blue\">" + s.nodeId + "</span> " +
+      "<span class=\"badge green\">GHNDASH-CR</span>" +
+    "</div>" +
+    "<div class=\"grid\">" +
+      "<div class=\"card\"><h2>System (GHNDIAG)</h2>" +
+        "<div class=\"row\"><span>CPU Temp</span><span class=\"val\">" + s.cpuTemp + "C</span></div>" +
+        "<div class=\"row\"><span>RAM Free</span><span class=\"val\">" + s.memFreeMb + "/" + s.memTotalMb + " MB</span></div>" +
+        "<div class=\"row\"><span>Uptime</span><span class=\"val\">" + s.uptimeH + " h</span></div>" +
+        "<div class=\"row\"><span>Load 1m</span><span class=\"val\">" + s.load1 + "</span></div>" +
+      "</div>" +
+      "<div class=\"card\"><h2>WireGuard VPN (GHNVPN)</h2>" +
+        "<pre>" + String(s.wgStatus).slice(0,300) + "</pre>" +
+      "</div>" +
+      "<div class=\"card\"><h2>Top DNS Queries (GHNDNS)</h2>" +
+        "<pre>" + (s.dnsLog || "(no queries yet)") + "</pre>" +
+      "</div>" +
+      "<div class=\"card\"><h2>VLAN Policy (GHNVLAN)</h2>" + vlanRows + "</div>" +
+    "</div>" +
+    "<footer>Guardian Posse(tm) GHNDASH-CR - auto-refresh 30s - " + s.ts + "</footer>" +
+    "</body></html>";
+}
+
+const srv = http.createServer(function(req, res) {
+  if (req.url === "/health") {
+    res.writeHead(200, {"Content-Type":"application/json"});
+    return res.end(JSON.stringify({status:"ok",node:NODE_ID,ts:new Date().toISOString()}));
+  }
+  if (req.url === "/api/stats") {
+    res.writeHead(200, {"Content-Type":"application/json"});
+    return res.end(JSON.stringify(getStats()));
+  }
+  res.writeHead(200, {"Content-Type":"text/html;charset=utf-8"});
+  res.end(html(getStats()));
+});
+
+srv.listen(PORT, "0.0.0.0", function() {
+  console.log("[GHNDASH] http://0.0.0.0:" + PORT + "/");
+});
+DASHEOF
+chmod +x "\$INSTALL_DIR/dashboard-server.js"
+ok "GHNDASH: zero-npm dashboard-server.js written"
+
+# ---- phase 8: GHNIMG: node snapshot ------------------------------------------
+step "Phase 8 -- GHNIMG: Node snapshot at install time"
+PI_MODEL="\$(grep -m1 '^Model' /proc/cpuinfo 2>/dev/null | cut -d: -f2 | xargs || echo unknown)"
+cat > "\$INSTALL_DIR/node-snapshot.json" <<SNAPEOF
+{
+  "nodeId": "\$NODE_ID",
+  "piModel": "\$PI_MODEL",
+  "arch": "\$(uname -m)",
+  "kernelVersion": "\$(uname -r)",
+  "lanIface": "\$LAN_IFACE",
+  "lanIp": "\$LAN_IP",
+  "wgPubKey": "\$WG_PUB",
+  "installedAt": "\$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "hubUrl": "\$HUB_URL",
+  "inventions": ["GHNFB","GHNVPN","GHNDASH","GHNDNS","GHNDIAG","GHNLIC","GHNWUP","GHNIMG","GHNVLAN","GHNQR"],
+  "patent": "GP-NP-121"
+}
+SNAPEOF
+ok "GHNIMG: snapshot -> \$INSTALL_DIR/node-snapshot.json"
+
+# ---- phase 9: GHNLIC + GHNWUP: CRTA receipt daemon --------------------------
+step "Phase 9 -- GHNLIC + GHNWUP: CRTA posture daemon"
+cat > "\$INSTALL_DIR/ghn-agent.sh" <<'AGENTEOF'
+#!/usr/bin/env bash
+# Guardian Posse(tm) GHN Posture Agent -- GHNLIC-CR + GHNWUP-CR
+source /etc/gp-home-network/agent.env 2>/dev/null || true
+NODE_ID="\${NODE_ID:-GHN-node}"
+HUB_URL="\${HUB_URL:-}"
+INTERVAL="\${DIAG_INTERVAL:-300}"
+EPOCH_SEQ=0
+PREV_HASH="GENESIS"
+
+crta() { echo -n "\${NODE_ID}:\${1}:\${2}:\${3}" | openssl dgst -sha256 2>/dev/null | awk '{print $2}'; }
+
+collect() {
+  local temp="$(awk '{printf "%.1f", $1/1000}' /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo N/A)"
+  local mf="$(awk '/MemFree/{print $2}' /proc/meminfo)"
+  local mt="$(awk '/MemTotal/{print $2}' /proc/meminfo)"
+  local up="$(awk '{print int($1)}' /proc/uptime)"
+  local wg_peers="$(wg show all peers 2>/dev/null | wc -l || echo 0)"
+  jq -nc --arg t "$temp" --argjson mf "$mf" --argjson mt "$mt"     --argjson up "$up" --argjson wg "$wg_peers"     '{"cpuTempC":$t,"memFreeKb":$mf,"memTotalKb":$mt,"uptimeS":$up,"wgPeers":$wg}'
+}
+
+echo "[$(date -u +%H:%M:%SZ)] GHN agent \${NODE_ID} started"
+
+while true; do
+  EPOCH_SEQ=$((EPOCH_SEQ + 1))
+  TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  DIAG="$(collect 2>/dev/null || echo '{}')"
+  SEAL="$(crta "$EPOCH_SEQ" "$DIAG" "$PREV_HASH")"
+  PKT="$(jq -nc --arg nid "$NODE_ID" --arg role "ghn"     --argjson seq "$EPOCH_SEQ" --argjson d "$DIAG"     --arg ts "$TS" --arg seal "$SEAL" --arg prev "$PREV_HASH"     '{"nodeId":$nid,"role":$role,"epochSeq":$seq,"payload":$d,"timestamp":$ts,"crtaHash":$seal,"prevCrtaHash":$prev}')"
+  if [ -n "$HUB_URL" ]; then
+    curl -sf --connect-timeout 5 --max-time 15       -X POST "\${HUB_URL}/api/telemetry/ingest"       -H "Content-Type: application/json"       -H "x-api-key: \${KOJIE_API_KEY:-}"       -d "$PKT" >/dev/null 2>&1 &&       echo "[$(date -u +%H:%M:%SZ)] epoch=\${EPOCH_SEQ} seal=\${SEAL:0:12}... -> hub OK" ||       echo "[$(date -u +%H:%M:%SZ)] epoch=\${EPOCH_SEQ} hub unreachable"
+  else
+    echo "[$(date -u +%H:%M:%SZ)] epoch=\${EPOCH_SEQ} seal=\${SEAL:0:12}... (local only)"
+  fi
+  PREV_HASH="$SEAL"
+  sleep "$INTERVAL"
+done
+AGENTEOF
+chmod +x "\$INSTALL_DIR/ghn-agent.sh"
+ok "GHNLIC/GHNWUP: CRTA posture daemon written"
+
+# ---- phase 10: systemd services ---------------------------------------------
+step "Phase 10 -- Systemd services"
+mkdir -p /etc/gp-home-network
+cat > /etc/gp-home-network/agent.env <<ENVEOF
+NODE_ID=\$NODE_ID
+HUB_URL=\$HUB_URL
+DASH_PORT=\$DASH_PORT
+DIAG_INTERVAL=\$DIAG_INTERVAL
+KOJIE_API_KEY=\$KOJIE_API_KEY
+ENVEOF
+chmod 600 /etc/gp-home-network/agent.env
+
+NODE_KEY="\$(openssl rand -hex 32)"
+printf '%s\\n' "\$NODE_KEY" > /etc/gp-home-network/node.key
+chmod 600 /etc/gp-home-network/node.key
+
+cat > /etc/systemd/system/gp-ghn-dashboard.service <<SVCEOF
+[Unit]
+Description=Guardian Posse Home Network Dashboard (GHNDASH)
+After=network.target
+[Service]
+Type=simple
+EnvironmentFile=/etc/gp-home-network/agent.env
+ExecStart=/usr/bin/node $INSTALL_DIR/dashboard-server.js
+Restart=always
+RestartSec=5
+SyslogIdentifier=gp-ghn-dashboard
+[Install]
+WantedBy=multi-user.target
+SVCEOF
+
+cat > /etc/systemd/system/gp-ghn-agent.service <<SVCEOF
+[Unit]
+Description=Guardian Posse Home Network CRTA Agent (GHNLIC/GHNWUP)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+EnvironmentFile=/etc/gp-home-network/agent.env
+ExecStart=/usr/bin/bash $INSTALL_DIR/ghn-agent.sh
+Restart=always
+RestartSec=10
+SyslogIdentifier=gp-ghn-agent
+[Install]
+WantedBy=multi-user.target
+SVCEOF
+
+systemctl daemon-reload
+systemctl enable --now gp-ghn-dashboard 2>/dev/null || true
+systemctl enable --now gp-ghn-agent     2>/dev/null || true
+systemctl enable --now wg-quick@gp0    2>/dev/null || true
+ok "gp-ghn-dashboard started -> http://\$(hostname -I | awk '{print \$1}'):\$DASH_PORT/"
+ok "gp-ghn-agent started (CRTA posture every \${DIAG_INTERVAL}s)"
+
+# ---- ARCS self-certification ------------------------------------------------
+step "ARCS(tm) self-certification"
+if curl -sf --connect-timeout 15 \\
+    -H "x-api-key: \$KOJIE_API_KEY" \\
+    -o /tmp/certify-ghn.sh \\
+    "${gpBase}/api/arc/certify-script" 2>/dev/null; then
+  chmod +x /tmp/certify-ghn.sh
+  bash /tmp/certify-ghn.sh --hub-url="\${HUB_URL}" --threshold=75 || true
+  ok "ARCS(tm) certification attempted"
+else
+  warn "ARCS certifier not reachable -- run manually after boot"
+fi
+
+# ---- summary ----------------------------------------------------------------
+echo ""
+echo "  ============================================================="
+echo "  Guardian Posse(tm) Home Network Pi -- Setup Complete"
+echo "  ============================================================="
+echo "  Node ID  : \$NODE_ID"
+echo "  LAN      : \$LAN_IFACE / \$LAN_IP"
+echo "  Dashboard: http://\$LAN_IP:\$DASH_PORT/"
+echo "  WG pub   : \$WG_PUB"
+echo "  DNS/DHCP : dnsmasq :53/:67 (192.168.1.100-200)"
+echo "  Firewall : ufw enabled + IP forwarding"
+echo "  ============================================================="
+echo "  Inventions: GHNFB GHNVPN GHNDASH GHNDNS GHNDIAG"
+echo "              GHNLIC GHNWUP GHNIMG GHNVLAN GHNQR"
+echo "  Patent pending: GP-NP-121"
+echo "  ============================================================="
+echo "  Logs:"
+echo "    journalctl -u gp-ghn-dashboard -f"
+echo "    journalctl -u gp-ghn-agent -f"
+echo "    tail -f /var/log/gp-dns.log"
+echo "  ============================================================="
+echo ""
+`;
     }
 
     res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
@@ -5223,13 +5657,12 @@ else
 fi
 
 export DATABASE_URL="postgresql://\${DB_USER}:\${DB_PASS}@127.0.0.1:5432/\${DB_NAME}"
-node -e "
-  const {Pool}=require('pg');
-  new Pool({connectionString:process.env.DATABASE_URL})
-    .query('SELECT 1')
-    .then(()=>{console.log('  DB ping OK');process.exit(0);})
-    .catch(e=>{console.error('  DB ping FAIL:',e.message);process.exit(1);});
-" && ok "Database reachable" || warn "DB not responding -- check PostgreSQL"
+# Use pg_isready — no pg module required, works on a fresh Pi install
+if pg_isready -h 127.0.0.1 -p 5432 -U "\${DB_USER}" -d "\${DB_NAME}" >/dev/null 2>&1; then
+  ok "Database reachable"
+else
+  warn "DB not responding yet -- check: systemctl status postgresql"
+fi
 
 # ---- phase 8: nginx ---------------------------------------------------------
 step "Phase 8 -- nginx (port 80)"

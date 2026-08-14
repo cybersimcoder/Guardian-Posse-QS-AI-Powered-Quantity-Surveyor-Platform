@@ -880,6 +880,45 @@ function MacMiniEdgeCard() {
   );
 }
 
+function HomeNetworkPiCard() {
+  return (
+    <div className="rounded-xl border border-emerald-800/50 bg-emerald-950/10 p-5 flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg bg-emerald-950/60 border border-emerald-700/50 flex items-center justify-center">
+          <Network className="w-4.5 h-4.5 text-emerald-400" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="text-slate-100 font-bold text-sm">GHN Home Network Pi</div>
+            <span className="px-1.5 py-0.5 rounded text-xs font-mono bg-emerald-900/50 text-emerald-300 border border-emerald-700/40">GHN</span>
+            <span className="px-1.5 py-0.5 rounded text-xs font-mono bg-slate-800/60 text-slate-400 border border-slate-700/40">FAM-GHN</span>
+          </div>
+          <div className="text-slate-500 text-xs mt-0.5 truncate">Firewall · DNS/DHCP · WireGuard · Zero-NPM Dashboard · CRTA posture chain</div>
+        </div>
+      </div>
+
+      <div className="rounded-lg bg-slate-900/40 border border-slate-800/60 p-3 text-xs text-slate-400 space-y-1">
+        <div className="font-semibold text-slate-300 mb-1">Installs automatically:</div>
+        <div>① UFW firewall + IP forwarding (GHNFB)</div>
+        <div>② WireGuard VPN peer template (GHNVPN)</div>
+        <div>③ dnsmasq DNS/DHCP server (GHNDNS)</div>
+        <div>④ Zero-NPM dashboard on :9090 (GHNDASH)</div>
+        <div>⑤ CRTA posture receipts → hub every 5 min (GHNLIC)</div>
+        <div>⑥ QR provisioning beacon (GHNQR)</div>
+      </div>
+
+      <GenerateInstallLinkButton
+        target="ghn-home-network"
+        filename="gp-ghn-home-network-install.sh"
+      />
+
+      <div className="text-xs text-slate-500 text-center">
+        GP-#2100–#2109 · GP-NP-121 · Raspberry Pi OS (arm64/armhf) · no cloud required
+      </div>
+    </div>
+  );
+}
+
 function PiCard({ target, label }: { target: "pi1" | "pi2"; label: string }) {
   const meta = PI_META[target];
 
@@ -1711,9 +1750,10 @@ export default function KojieHub() {
               <span className="text-amber-300 font-bold text-sm uppercase tracking-wide">General Fleet — FAM-PMN</span>
               <span className="ml-auto text-xs font-mono text-slate-500">GP-#1398–#1407</span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <PiCard target="pi1" label="KOJIE Pi1 — Full Hub" />
               <PiCard target="pi2" label="KOJIE Pi2 — Field Agent" />
+              <HomeNetworkPiCard />
             </div>
           </div>
           )}

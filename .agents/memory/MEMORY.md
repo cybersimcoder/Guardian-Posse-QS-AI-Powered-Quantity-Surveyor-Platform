@@ -1,3 +1,4 @@
+- [GHN script embedding pitfall](ghn-script-embedding-pitfall.md) — bash scripts embedded in TS template literals must avoid backtick template literals and unescaped ${} in heredoc content; use string concatenation arrays instead.
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
 - [FAM-TAX Tax Intelligence Chain](fam-tax-intelligence-chain.md) — GP-#2230–#2239; TAXCP/RD/QBI/AG/SOL/OZ/HSA/AI/AUDIT/Q; /api/tax; multi-model brief; next GP-#2240.
 - [Legal Verify Consensus Engine](legal-verify-consensus-engine.md) — GPT-5+Claude+Gemini 3-way vote; engine=consensus on POST /legal-verify; not ledger-persisted; frontend toggle in Demo.tsx.
