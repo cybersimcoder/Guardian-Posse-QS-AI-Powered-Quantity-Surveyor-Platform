@@ -134,6 +134,7 @@ run_arcs_block() {
     doe-facility)  service_name="gp-doe-facility"  ;;
     ot-sensor)     service_name="gp-ot-sensor"     ;;
     sfp-guardian)  service_name="gp-sfp-guardian"  ;;
+    arcs-certifier) service_name="gp-arcs-certifier" ;;
     *)             service_name="gp-${domain}"     ;;
   esac
 
@@ -254,6 +255,7 @@ DOMAINS=(
   "doe-facility"
   "ot-sensor"
   "sfp-guardian"
+  "arcs-certifier"
 )
 
 TS_SOURCE="artifacts/api-server/src/routes/kojie-hub.ts"

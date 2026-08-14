@@ -8,17 +8,46 @@
  * Routes to: POST /api/legal-verify/tax-intelligence
  */
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Link } from "wouter";
 import {
   Upload, FileText, Loader2, ShieldCheck, ArrowLeft, Download,
   DollarSign, TrendingDown, Building2, Scale, BookOpen, Zap,
   ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, Star,
   BarChart2, Landmark, Calculator, Clock, RefreshCw, Info,
-  Package, Home, Car, Briefcase, PiggyBank, Receipt,
+  Package, Home, Car, Briefcase, PiggyBank, Receipt, History,
 } from "lucide-react";
 import Header from "@/components/Header";
 import { API_BASE } from "@/lib/api";
+
+// ── US States ─────────────────────────────────────────────────────────────────
+
+const US_STATES = [
+  "Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut",
+  "Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa",
+  "Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan",
+  "Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada",
+  "New Hampshire","New Jersey","New Mexico","New York","North Carolina",
+  "North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island",
+  "South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont",
+  "Virginia","Washington","West Virginia","Wisconsin","Wyoming",
+  "District of Columbia",
+];
+
+// ── History run (list view) ───────────────────────────────────────────────────
+
+interface HistoryRun {
+  id: number;
+  filename: string | null;
+  entity_type: string | null;
+  state: string | null;
+  gross_revenue: string | null;
+  net_income: string | null;
+  potential_savings: string | null;
+  effective_rate: string | null;
+  analysis_model: string | null;
+  created_at: string;
+}
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -287,9 +316,46 @@ export default function TaxIntelligence() {
   const [grossRevenue,    setGrossRevenue]    = useState("");
   const [netIncome,       setNetIncome]       = useState("");
   const [ownerSalary,     setOwnerSalary]     = useState("");
+  const [selectedState,   setSelectedState]   = useState("Arkansas");
   const [additionalContext, setAdditionalCtx] = useState(
-    "S-Corp is the operating company. I have just opened a new LLC for a holding company. Based in Arkansas. Goal: reduce IRS and Arkansas state tax liability for the current tax year.",
+    "S-Corp is the operating company. I have just opened a new LLC for a holding company. Goal: reduce IRS and state tax liability for the current tax year.",
   );
+
+  // ── History ───────────────────────────────────────────────────────────────
+  const [history,        setHistory]        = useState<HistoryRun[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+
+  const loadHistory = useCallback(async () => {
+    setHistoryLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}legal-verify/tax-intelligence-runs`, {
+        credentials: "include",
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setHistory(data.runs ?? []);
+      }
+    } catch { /* silent */ } finally {
+      setHistoryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadHistory(); }, [loadHistory]);
+
+  const reloadRun = useCallback(async (id: number) => {
+    try {
+      const res = await fetch(`${API_BASE}legal-verify/tax-intelligence-runs/${id}`, {
+        credentials: "include",
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.run?.brief) {
+        setBrief(data.run.brief as TaxBrief);
+        setMeta({ timestamp: data.run.createdAt, model: data.run.analysisModel ?? "gpt-4o" });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch { /* silent */ }
+  }, []);
 
   const onDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -310,7 +376,7 @@ export default function TaxIntelligence() {
     try {
       const body: Record<string, unknown> = {
         entityType:         "S-Corp + LLC Holding",
-        state:              "Arkansas",
+        state:              selectedState,
         grossRevenue,
         netIncome,
         ownerSalary,
@@ -340,6 +406,8 @@ export default function TaxIntelligence() {
       const data = await res.json();
       setBrief(data.brief);
       setMeta({ timestamp: data.meta.timestamp, model: data.meta.analysisModel });
+      // refresh history list in background
+      loadHistory();
     } catch (e: any) {
       setError(e?.message ?? "Analysis failed.");
     } finally {
@@ -371,7 +439,7 @@ export default function TaxIntelligence() {
               <Calculator className="w-4 h-4 text-cyan-400" />
             </div>
             <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400">
-              Tax Intelligence Engine · Federal + Arkansas
+              Tax Intelligence Engine · Federal + {selectedState}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-serif font-medium text-white leading-snug mb-2">
@@ -379,11 +447,11 @@ export default function TaxIntelligence() {
           </h1>
           <p className="text-sm text-white/50 max-w-2xl leading-relaxed">
             Upload your P&L, balance sheet, or financial summary. Our AI engine analyzes your two-entity
-            structure against current IRC codes and Arkansas tax statutes to surface every legitimate
-            deduction, purchase strategy, and year-end action available to you.
+            structure against current IRC codes and {selectedState} state tax statutes to surface every
+            legitimate deduction, purchase strategy, and year-end action available to you.
           </p>
           <div className="flex flex-wrap gap-2 mt-3">
-            {["S-Corp Optimization", "LLC Holding Strategies", "IRC § 179", "QBI Deduction", "AR Tax Code", "Asset Planning", "Retirement Plans"].map(t => (
+            {["S-Corp Optimization", "LLC Holding Strategies", "IRC § 179", "QBI Deduction", `${selectedState} Tax Code`, "Asset Planning", "Retirement Plans"].map(t => (
               <span key={t} className="text-[9px] font-mono font-bold uppercase tracking-widest px-2 py-1 rounded-full border border-white/10 text-white/35">
                 {t}
               </span>
@@ -401,7 +469,18 @@ export default function TaxIntelligence() {
             Pre-filled for your situation. Add numbers if you haven't uploaded a financial document.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label className="block text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">State</label>
+              <select
+                value={selectedState}
+                onChange={e => setSelectedState(e.target.value)}
+                className="w-full bg-white/05 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500/50 appearance-none"
+                style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.3)' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 10px center" }}
+              >
+                {US_STATES.map(s => <option key={s} value={s} style={{ background: "#0d1e33" }}>{s}</option>)}
+              </select>
+            </div>
             <div>
               <label className="block text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">Gross Revenue (est.)</label>
               <input
@@ -536,6 +615,55 @@ export default function TaxIntelligence() {
             <div>
               <p className="text-sm font-semibold text-red-300">Analysis failed</p>
               <p className="text-xs text-red-300/70 mt-0.5">{error}</p>
+            </div>
+          </div>
+        )}
+
+        {/* ── Past Runs History ─────────────────────────────────────────── */}
+        {!brief && history.length > 0 && (
+          <div className="rounded-xl border border-white/10 bg-white/[0.018] overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-white/08">
+              <div className="flex items-center gap-2">
+                <History className="w-4 h-4 text-white/40" />
+                <span className="text-xs font-mono font-bold uppercase tracking-widest text-white/40">
+                  Past Analyses
+                </span>
+              </div>
+              {historyLoading && <Loader2 className="w-3.5 h-3.5 text-white/25 animate-spin" />}
+            </div>
+            <div className="divide-y divide-white/05">
+              {history.map(run => (
+                <div key={run.id} className="flex items-center gap-4 px-5 py-3 hover:bg-white/[0.02] transition-colors group">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-medium text-white/70 truncate">
+                        {run.filename ?? (run.entity_type ?? "Tax Brief")}
+                      </span>
+                      {run.state && (
+                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-violet-500/25 bg-violet-500/08 text-violet-400">
+                          {run.state}
+                        </span>
+                      )}
+                      {run.potential_savings && (
+                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-emerald-500/25 bg-emerald-500/08 text-emerald-400 font-bold">
+                          {run.potential_savings}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-white/30 font-mono mt-0.5">
+                      {new Date(run.created_at).toLocaleString()}
+                      {run.gross_revenue ? ` · Revenue ${run.gross_revenue}` : ""}
+                      {run.net_income    ? ` · Net ${run.net_income}`        : ""}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => reloadRun(run.id)}
+                    className="shrink-0 text-[10px] font-mono text-white/30 hover:text-cyan-400 group-hover:text-white/50 transition-colors px-3 py-1.5 rounded border border-white/08 hover:border-cyan-500/30"
+                  >
+                    Reload →
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
         )}

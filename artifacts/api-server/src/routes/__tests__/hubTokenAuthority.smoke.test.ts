@@ -107,10 +107,16 @@ describe("FAM-HTA hub-token-authority — route coverage (GP-#2110–#2119)", ()
     expect(eb?.methods["post"]).toBe(true);
   });
 
-  it("all 9 required routes are present", () => {
+  it("registers /status as GET (hub connectivity check — no admin required)", () => {
+    const st = routeMethods().find(r => r.path === "/status");
+    expect(st?.methods["get"]).toBe(true);
+  });
+
+  it("all 10 required routes are present", () => {
     const paths = routePaths();
     const required = [
       "/inventions",
+      "/status",
       "/pi-register", "/pi-verify",
       "/pi-revoke", "/key-rotate",
       "/fleet-liveness", "/audit-log",

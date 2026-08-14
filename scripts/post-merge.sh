@@ -470,3 +470,92 @@ pnpm --filter @workspace/atombeam-grid run gen:whitepaper-pdf
 # Drift guards — catch stale generated files and manifest mismatches (#148, #932)
 bash scripts/test-oscal-full-doc-drift.sh
 bash scripts/test-slides-manifest.sh
+
+# Derivation sync guard — install-windows.ps1 must delegate to Get-DatabaseUrl.ps1 (#275)
+bash scripts/test-install-windows-derivation-sync.sh
+echo "sync-check: install-windows.ps1 derivation delegates to Get-DatabaseUrl.ps1 — OK"
+
+# STATUS.md filing-count drift guard — header count must match table rows (#745)
+bash scripts/test-status-md-drift.sh
+echo "sync-check: STATUS.md filing summary consistent with table rows — OK"
+
+# ARCS certifier Pi hub-unreachable fallback guard — confirms Node agent catches
+# fetch failures rather than crashing the certification loop (#553)
+bash scripts/test-arcs-certifier-pi-fallback.sh
+echo "sync-check: ARCS certifier Pi fallback patterns present in generated agent — OK"
+
+# Sovereign Pi ARCS warning guard — unreachable hub emits advisory, exit 0 (#553)
+bash scripts/offline/test-sovereign-pi-arcs-warning.sh
+echo "offline-installer: sovereign Pi ARCS hub-unreachable warning tests passed"
+
+# ARCS shebang guard — every certify-script download block has the shebang guard
+bash scripts/offline/test-arcs-shebang-guard.sh
+echo "sync-check: ARCS shebang guards present in all certify-script download blocks — OK"
+
+# Sovereign Pi ARCS source-drift guard — canonical markers present in generated agent
+bash scripts/offline/test-sovereign-pi-arcs-source-drift.sh
+echo "sync-check: sovereign Pi ARCS source markers in sync — OK"
+
+# Domain Pi ARCS source-drift guard — canonical markers present for all four domain Pi scripts
+bash scripts/offline/test-domain-pi-arcs-source-drift.sh
+echo "sync-check: domain Pi ARCS source markers in sync — OK"
+
+# AtomBeam brand guard regression test suite
+bash scripts/test-atombeam-brand-guard.sh
+echo "brand-guard: AtomBeam brand guard test suite passed — OK"
+
+# ARCS offline fallback — domain Pi installers exit cleanly when hub is unreachable (stubbed)
+bash scripts/offline/test-arcs-offline-fallback.sh
+echo "sync-check: ARCS offline fallback behavior verified — OK"
+
+# Hub watchdog unit tests — bash syntax + behavioral logic checks (no real services)
+bash scripts/offline/test-hub-watchdog.sh
+echo "sync-check: hub watchdog logic verified — OK"
+
+# Hub port-verification unit tests — static checks, no live network required (13/13 pass)
+bash scripts/offline/test-verify-hub-ports.sh
+echo "sync-check: hub port-verification logic verified — OK"
+
+# Nucleus bind-address drift — static check that HOST=0.0.0.0 is set for encoder/decoder
+bash scripts/offline/test-nucleus-bind-address.sh
+echo "sync-check: Nucleus bind-address guard passed — OK"
+
+# Drawings status check test (both scripts cover the same feature from different angles)
+bash scripts/test-drawings-status.sh
+echo "sync-check: drawings status check patterns verified — OK"
+
+# Pi bundle freshness — dist is newer than the source route file (static mtime check only)
+bash scripts/check-pi-bundle-freshness.sh
+echo "freshness: Pi bundle dist is newer than source — OK"
+
+# USB tamper rejection — corrupted/missing-receipt USB bundles are blocked before extraction
+bash scripts/offline/test-usb-tamper-rejection.sh
+echo "security: USB tamper rejection T1–T8 verified — OK"
+
+# Offline installer and network suite — all pass without live servers
+bash scripts/test-check-drawings-status.sh
+echo "sync-check: check-drawings-status patterns verified — OK"
+
+bash scripts/offline/test-configure-network-demo.sh
+echo "sync-check: network demo mock cluster routing verified — OK"
+
+bash scripts/offline/test-inline-install.sh
+echo "sync-check: inline install script logic verified — OK"
+
+bash scripts/offline/test-install-mint-pi.sh
+echo "sync-check: mint-pi dry-run installer verified — OK"
+
+bash scripts/offline/test-loot-sync-auto-detect.sh
+echo "sync-check: loot sync auto-detect (dry-run) verified — OK"
+
+bash scripts/offline/test-pi-preflight-check.sh
+echo "sync-check: Pi preflight checks verified — OK"
+
+bash scripts/offline/test-postgres-version.sh
+echo "sync-check: Postgres version/socket-path logic verified — OK"
+
+bash scripts/offline/test-start-env.sh
+echo "sync-check: start-env flag handling verified — OK"
+
+bash scripts/offline/test-supercharge.sh
+echo "sync-check: supercharge Pi tier/hardware profile tests verified — OK"

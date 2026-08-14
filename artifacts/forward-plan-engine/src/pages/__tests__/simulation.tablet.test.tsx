@@ -17,7 +17,7 @@
 
 import React from "react";
 import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 
 // ── jsdom stubs ─────────────────────────────────────────────────────────────
 
@@ -45,13 +45,16 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup();
+  mockMutate.mockClear();
   vi.restoreAllMocks();
 });
 
 // ── Module mocks ─────────────────────────────────────────────────────────────
 
+// Persistent mutate spy — shared so click tests can assert it was called
+const mockMutate = vi.fn();
 const mockRunFpeSimulation = vi.fn(() => ({
-  mutate: vi.fn(),
+  mutate: mockMutate,
   isPending: false,
 }));
 const mockGetFpeSimulation = vi.fn(() => ({
@@ -131,7 +134,7 @@ describe("Simulation page — tablet layout (768 × 1024)", () => {
 
   it("shows the loading spinner while the simulation mutation is pending", async () => {
     // Simulate isPending=true (mutation in-flight)
-    mockRunFpeSimulation.mockReturnValue({ mutate: vi.fn(), isPending: true });
+    mockRunFpeSimulation.mockReturnValue({ mutate: mockMutate, isPending: true });
     // No simulation data yet (pending result)
     mockGetFpeSimulation.mockReturnValue({ data: undefined, isLoading: false, refetch: vi.fn() });
     const Cmp = await getComponent();
@@ -143,5 +146,61 @@ describe("Simulation page — tablet layout (768 × 1024)", () => {
     // The button must be disabled while the mutation is in-flight
     const btn = screen.getByTestId("button-run-simulation");
     expect((btn as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("clicking Run Simulation fires the mutation with correct payload (#488)", async () => {
+    // Cold mount — no prior simulation
+    mockGetFpeSimulation.mockReturnValue({ data: undefined, isLoading: false, refetch: vi.fn() });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    const btn = screen.getByTestId("button-run-simulation");
+    // Simulate user click at 768 px tablet viewport
+    fireEvent.click(btn);
+    // mutation.mutate must have been called exactly once
+    expect(mockMutate).toHaveBeenCalledTimes(1);
+    // First arg: { id, data: { runCount, distributionType } }
+    const [callArg] = mockMutate.mock.calls[0];
+    expect(callArg).toMatchObject({
+      id: 1,
+      data: expect.objectContaining({
+        runCount: expect.any(Number),
+        distributionType: expect.any(String),
+      }),
+    });
+    // runCount must be a positive integer
+    expect(callArg.data.runCount).toBeGreaterThan(0);
+  });
+
+  it("results tiles are visible after simulation completes (#488)", async () => {
+    // Pre-populate with mock simulation result so the results section renders
+    const mockSim = {
+      id: 42,
+      runCount: 10000,
+      distributionType: "pert_beta",
+      runDurationMs: 1234,
+      p10FinishDate: "2027-01-10",
+      p50FinishDate: "2027-03-15",
+      p80FinishDate: "2027-05-20",
+      p90FinishDate: "2027-07-01",
+      meanDurationDays: 300,
+      stdDevDays: 30,
+      p50TotalCost: 1000000,
+      p80TotalCost: 1200000,
+      p90TotalCost: 1400000,
+      p10TotalCost: 800000,
+      sCurveData: [],
+      completionDistribution: [],
+    };
+    mockGetFpeSimulation.mockReturnValue({ data: mockSim, isLoading: false, refetch: vi.fn() });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    // Empty state must not be shown when results are present
+    expect(screen.queryByTestId("empty-simulation")).toBeNull();
+    // The median (P50) finish tile must be rendered
+    expect(screen.getByTestId("tile-p50")).toBeTruthy();
+    // The P80 finish tile (recommended) must be rendered
+    expect(screen.getByTestId("tile-p80")).toBeTruthy();
+    // The spinner must not be shown
+    expect(screen.queryByTestId("sim-pending-spinner")).toBeNull();
   });
 });

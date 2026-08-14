@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   History,
   Loader2,
@@ -207,8 +207,10 @@ export default function Replay() {
 
   const [batchReplaying, setBatchReplaying] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
+  const cancelBatchRef = useRef(false);
   const [batchResult, setBatchResult] = useState<ReplayStaleResult | null>(null);
   const [batchProgress, setBatchProgress] = useState<{ replayed: number; total: number } | null>(null);
+  const [lastBatchRefreshedAt, setLastBatchRefreshedAt] = useState<string | null>(null);
 
   const [exportingPack, setExportingPack] = useState(false);
   const [packError, setPackError] = useState<string | null>(null);
@@ -300,6 +302,7 @@ export default function Replay() {
   }
 
   async function handleReplayStale() {
+    cancelBatchRef.current = false;
     setBatchReplaying(true);
     setBatchError(null);
     setBatchResult(null);
@@ -318,7 +321,7 @@ export default function Replay() {
       const resultsById = new Map<string, ReplayStaleResult["results"][number]>();
       let last: ReplayStaleResult | null = null;
 
-      for (let wave = 0; wave < MAX_WAVES; wave++) {
+      for (let wave = 0; wave < MAX_WAVES && !cancelBatchRef.current; wave++) {
         const result = await replayStaleRuns();
         last = result;
         // The first wave's staleFound is the full backlog we set out to clear.
@@ -330,8 +333,9 @@ export default function Replay() {
 
         setBatchProgress({ replayed: accReplayed, total: Math.max(totalBacklog, accReplayed) });
 
-        // Backlog cleared.
+        // Backlog cleared, cancelled, or no forward progress.
         if (result.skippedDueToCap <= 0) break;
+        if (cancelBatchRef.current) break;
         // No forward progress this wave (e.g. every candidate errored, so none
         // were persisted as fresh): stop to avoid retrying the same batch
         // forever. Errors are still surfaced in the accumulated results.
@@ -356,6 +360,7 @@ export default function Replay() {
     } finally {
       setBatchReplaying(false);
       setBatchProgress(null);
+      setLastBatchRefreshedAt(new Date().toLocaleTimeString());
     }
   }
 
@@ -408,6 +413,35 @@ export default function Replay() {
                   : "Replaying stale…"
                 : "Replay all stale runs"}
             </button>
+            {/* Task #21 — stop/cancel mid-drain; sets ref checked between waves */}
+            {batchReplaying && (
+              <button
+                onClick={() => { cancelBatchRef.current = true; }}
+                className="inline-flex items-center gap-1.5 rounded-md border border-red-400/50 px-2.5 py-1 text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                data-testid="button-cancel-replay"
+                title="Stop after the current wave finishes — the in-flight server request completes but no further waves are started"
+              >
+                Stop
+              </button>
+            )}
+            {/* Task #22 — progress bar while backlog drains */}
+            {batchReplaying && batchProgress && (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground" data-testid="drain-progress-bar">
+                <div className="w-24 h-1.5 rounded-full bg-border overflow-hidden">
+                  <div
+                    className="h-full bg-primary transition-all duration-300"
+                    style={{ width: `${Math.round((batchProgress.replayed / Math.max(batchProgress.total, 1)) * 100)}%` }}
+                  />
+                </div>
+                <span>{batchProgress.replayed}/{batchProgress.total}</span>
+              </div>
+            )}
+            {/* Task #23 — last refresh timestamp */}
+            {!batchReplaying && lastBatchRefreshedAt && (
+              <span className="text-[11px] text-muted-foreground" data-testid="last-batch-refreshed">
+                Last refreshed {lastBatchRefreshedAt}
+              </span>
+            )}
             <button
               onClick={handleExportAuditPack}
               disabled={exportingPack}

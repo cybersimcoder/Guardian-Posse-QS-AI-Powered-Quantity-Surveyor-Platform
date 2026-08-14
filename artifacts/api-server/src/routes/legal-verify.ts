@@ -782,11 +782,18 @@ router.post("/legal-verify", requireClerkAuth, async (req, res) => {
 
 // ── Admin: run ledger inspection + replay ──────────────────────────────────────
 
-// List recent runs (most recent first).
+// List recent runs (most recent first). Supports optional filter params:
+//   ?limit=N  (max 200)
+//   ?q=text   (ILIKE search across question + jurisdiction)
+//   ?verdict=stable|unstable|conflict
+//   ?source=live|curated
 router.get("/legal-verify/runs", requireClerkAdmin, async (req, res) => {
   const limit = Number.parseInt(String(req.query.limit ?? "50"), 10) || 50;
+  const q       = typeof req.query.q       === "string" && req.query.q.trim()       ? req.query.q.trim()       : undefined;
+  const verdict = typeof req.query.verdict === "string" && req.query.verdict.trim() ? req.query.verdict.trim() : undefined;
+  const source  = typeof req.query.source  === "string" && req.query.source.trim()  ? req.query.source.trim()  : undefined;
   try {
-    const runs = await listRuns(limit);
+    const runs = await listRuns({ limit, q, verdict, source });
     const stabilityMap = await buildStabilityMap(runs.map((r) => r.runId));
     const runsWithStability = runs.map((r) => ({
       ...r,
@@ -1785,9 +1792,40 @@ Include 5–8 federal strategies, 3–5 Arkansas strategies, 5–8 asset categor
     const ts            = new Date().toISOString();
     const analysisModel = aiData?.model ?? "gpt-4o";
 
+    // ── Persist to tax_intelligence_runs (fire-and-forget) ────────────────────
+    let savedId: number | null = null;
+    try {
+      const b = brief as any;
+      const ins = await pool.query<{ id: number }>(
+        `INSERT INTO tax_intelligence_runs
+           (clerk_user_id, filename, entity_type, state,
+            gross_revenue, net_income, potential_savings, effective_rate,
+            document_length, analysis_model, brief)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+         RETURNING id`,
+        [
+          req.clerkUserId,
+          (req.body.filename as string | null) ?? null,
+          entityType,
+          state,
+          grossRevenue !== "not provided" ? grossRevenue : null,
+          netIncome    !== "not provided" ? netIncome    : null,
+          b.potentialAnnualSavings ?? null,
+          b.effectiveRateEstimate  ?? null,
+          financialText.length,
+          analysisModel,
+          JSON.stringify(brief),
+        ],
+      );
+      savedId = ins.rows[0]?.id ?? null;
+    } catch {
+      // non-fatal
+    }
+
     return res.json({
       ok:    true,
       brief,
+      id:    savedId,
       meta:  {
         timestamp:     ts,
         analysisModel,
@@ -1798,6 +1836,73 @@ Include 5–8 federal strategies, 3–5 Arkansas strategies, 5–8 asset categor
     });
   } catch (err: any) {
     return res.status(500).json({ error: "Tax intelligence analysis failed.", detail: err?.message ?? String(err) });
+  }
+});
+
+// ── GET /api/legal-verify/tax-intelligence-runs ───────────────────────────────
+// Returns the signed-in user's past tax intelligence runs (list, no full brief).
+router.get("/legal-verify/tax-intelligence-runs", requireClerkAuth, async (req: any, res: any) => {
+  try {
+    const { rows } = await pool.query<{
+      id: number; filename: string | null; entity_type: string | null;
+      state: string | null; gross_revenue: string | null; net_income: string | null;
+      potential_savings: string | null; effective_rate: string | null;
+      analysis_model: string | null; created_at: string;
+    }>(
+      `SELECT id, filename, entity_type, state,
+              gross_revenue, net_income, potential_savings, effective_rate,
+              analysis_model, created_at
+       FROM   tax_intelligence_runs
+       WHERE  clerk_user_id = $1
+       ORDER  BY created_at DESC
+       LIMIT  20`,
+      [req.clerkUserId],
+    );
+    return res.json({ ok: true, runs: rows });
+  } catch (err: any) {
+    return res.status(500).json({ error: "Could not load history.", detail: err?.message });
+  }
+});
+
+// ── GET /api/legal-verify/tax-intelligence-runs/:id ───────────────────────────
+// Returns the full brief for a single past run (owner-scoped).
+router.get("/legal-verify/tax-intelligence-runs/:id", requireClerkAuth, async (req: any, res: any) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: "Invalid id." });
+  try {
+    const { rows } = await pool.query<{
+      id: number; filename: string | null; entity_type: string | null;
+      state: string | null; gross_revenue: string | null; net_income: string | null;
+      potential_savings: string | null; effective_rate: string | null;
+      analysis_model: string | null; created_at: string; brief: unknown;
+    }>(
+      `SELECT id, filename, entity_type, state,
+              gross_revenue, net_income, potential_savings, effective_rate,
+              analysis_model, created_at, brief
+       FROM   tax_intelligence_runs
+       WHERE  id = $1 AND clerk_user_id = $2`,
+      [id, req.clerkUserId],
+    );
+    if (!rows[0]) return res.status(404).json({ error: "Run not found." });
+    const row = rows[0];
+    return res.json({
+      ok: true,
+      run: {
+        id:               row.id,
+        filename:         row.filename,
+        entityType:       row.entity_type,
+        state:            row.state,
+        grossRevenue:     row.gross_revenue,
+        netIncome:        row.net_income,
+        potentialSavings: row.potential_savings,
+        effectiveRate:    row.effective_rate,
+        analysisModel:    row.analysis_model,
+        createdAt:        row.created_at,
+        brief:            row.brief,
+      },
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: "Could not load run.", detail: err?.message });
   }
 });
 

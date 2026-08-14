@@ -164,6 +164,10 @@ export default function Demo() {
       setError("Enter a legal question (at least a few words).");
       return;
     }
+    if (trimmed.length > 1000) {
+      setError("Question is too long (1,000 character limit). Please shorten it before verifying.");
+      return;
+    }
     clearTimers();
     setError(null);
     setResult(null);
@@ -339,11 +343,13 @@ export default function Demo() {
                 onChange={(e) => setQuestion(e.target.value)}
                 disabled={busy}
                 rows={3}
+                maxLength={1000}
                 placeholder="e.g., Our client signed a non-compete in California. Can the former employer enforce it in federal court under diversity jurisdiction?"
                 className="w-full rounded-lg border border-border bg-background px-3.5 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40 disabled:opacity-60 resize-none leading-relaxed"
               />
-              <p className="mt-1 text-[11px] text-muted-foreground">
-                Be as specific as you would in a research request to a junior associate — the more context, the sharper the verification.
+              <p className="mt-1 text-[11px] text-muted-foreground flex justify-between">
+                <span>Be as specific as you would in a research request to a junior associate — the more context, the sharper the verification.</span>
+                <span className={question.length > 950 ? "text-amber-500 font-medium" : ""}>{question.length}/1000</span>
               </p>
             </div>
 

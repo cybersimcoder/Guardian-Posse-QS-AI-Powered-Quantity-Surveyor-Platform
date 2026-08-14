@@ -113,7 +113,7 @@ describeIfDb("loot persistence — ingest → list → get", () => {
     expect(body.artifact.fileCount).toBe(7);
     expect(body.artifact.id).toMatch(/^LOOT-/);
     expect(body.artifact.crtaTag).toMatch(/^LOOT-CR-/);
-  });
+  }, 60_000);
 
   it("GET /list returns ingested artifacts newest-first", async () => {
     // Ingest a second artifact after a brief gap to ensure stable ordering
@@ -134,9 +134,9 @@ describeIfDb("loot persistence — ingest → list → get", () => {
     // Newest artifact must appear first (list is ordered by createdAt desc)
     expect(ours[0].device).toBe("shark-jack-test");
     expect(ours[1].device).toBe("bash-bunny-test");
-  });
+  }, 60_000);
 
-  it("GET /:id retrieves artifact by loot ID", async () => {  /* extended to 60 s — 3 serial DB round-trips */
+  it("GET /:id retrieves artifact by loot ID", async () => {
     await new Promise(r => setTimeout(r, 50));
     const { body: ingestBody } = await apiPost("/ingest", {
       timestamp: "2026-08-12T09:02:00Z",

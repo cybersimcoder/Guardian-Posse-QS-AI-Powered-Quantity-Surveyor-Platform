@@ -487,8 +487,21 @@ export interface ReplayResult {
   replay: ReplaySide;
 }
 
-export async function listRuns(limit = 50): Promise<{ runs: RunSummary[]; engineVersion: string }> {
-  const res = await fetch(`${API_BASE}legal-verify/runs?limit=${limit}`, { credentials: "include" });
+export interface ListRunsOpts {
+  limit?: number;
+  q?: string;
+  verdict?: string;
+  source?: string;
+}
+
+export async function listRuns(opts: ListRunsOpts | number = 50): Promise<{ runs: RunSummary[]; engineVersion: string }> {
+  const filter: ListRunsOpts = typeof opts === "number" ? { limit: opts } : opts;
+  const params = new URLSearchParams();
+  if (filter.limit)   params.set("limit",   String(filter.limit));
+  if (filter.q)       params.set("q",       filter.q);
+  if (filter.verdict) params.set("verdict", filter.verdict);
+  if (filter.source)  params.set("source",  filter.source);
+  const res = await fetch(`${API_BASE}legal-verify/runs?${params}`, { credentials: "include" });
   if (res.status === 401) throw new Error("Please sign in.");
   if (res.status === 403) throw new Error("Admin access required to view the run ledger.");
   if (!res.ok) throw new Error(await parseError(res, "Failed to load runs."));

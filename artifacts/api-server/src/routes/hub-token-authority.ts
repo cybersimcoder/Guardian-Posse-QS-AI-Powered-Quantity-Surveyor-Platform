@@ -136,6 +136,27 @@ router.get("/inventions", (_req, res) => {
   res.json({ family: "FAM-HTA", patent: "GP-NP-122", inventions: INVENTIONS });
 });
 
+// ── GET /api/hub-ta/status ────────────────────────────────────────────────────
+// Lightweight hub-connectivity check used by SovereignHubPage (no admin required).
+// Returns: online=true, pi registration count, last audit event timestamp.
+router.get("/status", async (_req: Request, res: Response) => {
+  if (!tablesReady) {
+    return res.json({ online: true, piCount: 0, lastAuditAt: null, tablesReady: false });
+  }
+  try {
+    const [piRow, auditRow] = await Promise.all([
+      db.execute(sql`SELECT COUNT(*)::int AS n FROM hub_pi_registrations`),
+      db.execute(sql`SELECT MAX(ts) AS last FROM hub_token_audit`),
+    ]);
+    const piCount = (piRow.rows[0] as { n: number } | undefined)?.n ?? 0;
+    const lastAuditAt = (auditRow.rows[0] as { last: string | null } | undefined)?.last ?? null;
+    return res.json({ online: true, piCount, lastAuditAt, tablesReady: true });
+  } catch {
+    // DB error — still signal hub is reachable
+    return res.json({ online: true, piCount: 0, lastAuditAt: null, tablesReady: false });
+  }
+});
+
 // ── POST /api/hub-ta/pi-register ──────────────────────────────────────────────
 router.post("/pi-register", async (req: Request, res: Response) => {
   if (!ready(res)) return;

@@ -46,6 +46,11 @@ async function importComponent(path: string) {
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 const COMPONENTS = [
+  "AuditLogExportModal",
+  "DoeEdgeAiModal",
+  "DoeHubModal",
+  "DoeMintPiModal",
+  "DoePiTelemetryModal",
   "AIGovAmbient",
   "AiGovernanceSection",
   "Architecture",

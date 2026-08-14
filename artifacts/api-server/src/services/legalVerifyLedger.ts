@@ -9,7 +9,7 @@
 import { createHash } from "node:crypto";
 import { db } from "@workspace/db";
 import { legalVerifyRunsTable } from "@workspace/db/schema";
-import { eq, desc, inArray, and, isNull, isNotNull, sql } from "drizzle-orm";
+import { eq, desc, inArray, and, isNull, isNotNull, sql, ilike, or } from "drizzle-orm";
 import type { RunManifest } from "./legalVerifyEngine.js";
 import { chainHeadOf } from "./legalVerifyBundle.js";
 
@@ -282,9 +282,34 @@ export async function listReplayableOriginals(limit = 200) {
     .limit(lim);
 }
 
-export async function listRuns(limit = 50) {
-  const lim = Math.max(1, Math.min(limit, 200));
-  return db
+export interface ListRunsFilter {
+  limit?: number;
+  /** Full-text search across question + jurisdiction (ILIKE) */
+  q?: string;
+  /** Filter by exact verdict value, e.g. "stable" | "unstable" | "conflict" */
+  verdict?: string;
+  /** Filter by exact source value, e.g. "live" | "curated" */
+  source?: string;
+}
+
+export async function listRuns(opts: ListRunsFilter | number = 50) {
+  const filter: ListRunsFilter = typeof opts === "number" ? { limit: opts } : opts;
+  const lim = Math.max(1, Math.min(filter.limit ?? 50, 200));
+
+  const conditions: ReturnType<typeof eq>[] = [];
+  if (filter.q) {
+    const pattern = `%${filter.q.replace(/[%_]/g, "\\$&")}%`;
+    conditions.push(
+      or(
+        ilike(legalVerifyRunsTable.question, pattern),
+        ilike(legalVerifyRunsTable.jurisdiction, pattern),
+      ) as ReturnType<typeof eq>,
+    );
+  }
+  if (filter.verdict) conditions.push(eq(legalVerifyRunsTable.verdict, filter.verdict) as ReturnType<typeof eq>);
+  if (filter.source)  conditions.push(eq(legalVerifyRunsTable.source, filter.source) as ReturnType<typeof eq>);
+
+  const query = db
     .select({
       runId: legalVerifyRunsTable.runId,
       source: legalVerifyRunsTable.source,
@@ -301,7 +326,11 @@ export async function listRuns(limit = 50) {
       latencyMs: legalVerifyRunsTable.latencyMs,
       createdAt: legalVerifyRunsTable.createdAt,
     })
-    .from(legalVerifyRunsTable)
-    .orderBy(desc(legalVerifyRunsTable.createdAt))
-    .limit(lim);
+    .from(legalVerifyRunsTable);
+
+  const withWhere = conditions.length
+    ? query.where(conditions.length === 1 ? conditions[0] : and(...conditions))
+    : query;
+
+  return withWhere.orderBy(desc(legalVerifyRunsTable.createdAt)).limit(lim);
 }
