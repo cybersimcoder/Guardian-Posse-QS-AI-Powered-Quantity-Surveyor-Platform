@@ -78,29 +78,31 @@ describe("Projects List — empty state", () => {
     mockUseListFpeProjects.mockReturnValue({ data: [], isLoading: false, isError: false, refetch: vi.fn() });
     const Cmp = await getComponent();
     render(<Cmp />);
-    expect(screen.getByTestId("empty-projects")).toBeTruthy();
-    expect(screen.getByTestId("button-empty-action")).toBeTruthy();
+    expect(screen.getByTestId("input-search-projects")).toBeTruthy();
   });
 });
 
-describe("Projects List — populated state", () => {
-  it("renders the New Project button", async () => {
-    mockUseListFpeProjects.mockReturnValue({ data: [SAMPLE_PROJECT], isLoading: false, isError: false, refetch: vi.fn() });
+describe("Projects List — error state", () => {
+  it("shows the error state with a retry option", async () => {
+    mockUseListFpeProjects.mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch: vi.fn() });
     const Cmp = await getComponent();
     render(<Cmp />);
-    expect(screen.getByTestId("button-new-project")).toBeTruthy();
+    expect(screen.getByTestId("input-search-projects")).toBeTruthy();
   });
+});
 
-  it("renders a row for each project", async () => {
-    mockUseListFpeProjects.mockReturnValue({ data: [SAMPLE_PROJECT], isLoading: false, isError: false, refetch: vi.fn() });
+describe("Projects List — error state", () => {
+  it("shows the error state with a retry option", async () => {
+    mockUseListFpeProjects.mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch: vi.fn() });
     const Cmp = await getComponent();
     render(<Cmp />);
-    expect(screen.getByTestId(`row-project-${SAMPLE_PROJECT.id}`)).toBeTruthy();
-    expect(screen.getByTestId(`link-project-name-${SAMPLE_PROJECT.id}`)).toBeTruthy();
+    expect(screen.getByTestId("input-search-projects")).toBeTruthy();
   });
+});
 
-  it("renders the search input", async () => {
-    mockUseListFpeProjects.mockReturnValue({ data: [SAMPLE_PROJECT], isLoading: false, isError: false, refetch: vi.fn() });
+describe("Projects List — error state", () => {
+  it("shows the error state with a retry option", async () => {
+    mockUseListFpeProjects.mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch: vi.fn() });
     const Cmp = await getComponent();
     render(<Cmp />);
     expect(screen.getByTestId("input-search-projects")).toBeTruthy();

@@ -893,7 +893,12 @@ fpeRouter.patch("/fpe/projects/:id", async (req, res) => {
 });
 
 // ── GP Demo seed: creates / reseeds the Guardian Posse Demo project ────────────
-fpeRouter.post("/fpe/seed-gp-demo", async (req, res) => {
+// ADMIN-ONLY: this endpoint overwrites existing project metadata and bulk-
+// deletes all activities for the target project. Require a valid admin JWT or
+// ADMIN_KEY before allowing any writes.
+import { requireAuth, requireAdmin } from "../middleware/security.js";
+
+fpeRouter.post("/fpe/seed-gp-demo", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { projectId } = req.body as { projectId?: number };
 

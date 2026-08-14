@@ -26,11 +26,7 @@
 - [FAM-FSO Fleet Sovereign Operations](fam-fso-fleet-sovereign-ops.md) — GP-#2040–#2049; FSOA/FSOD/FSOM/FSOC/FSOR/FSOK/FSOF/FSOG/FSOE/FSOQ; Merkle+CRTA+ML-KEM-768 fleet command; GP-NP-115; TOTAL=1049; next GP-#2050.
 - [FAM-HPA Hub Provisioning Automation Suite](fam-hpa-hub-provisioning-automation.md) — GP-#2030–#2039; HPAS/HPAD/HPAB/HPAC/HPAV/HPAQ/HPAM/HPAP/HPAR/HPAX; SSE bundle stream; PQ ML-KEM-768 bootstrap; GP-NP-114; TOTAL=1039; next GP-#2040.
 - [FAM-C2E C2 Edge Sovereignty Suite](fam-c2e-c2-edge-sovereignty.md) — GP-#2020–#2029; C2EA/C2EH/C2ED/C2ER/C2EI/C2EL/C2EK/C2EN/C2EF/C2EV; Mac Mini topology; GET smoke tests fail (use POST); supertest not installed.
-- [Round 3 hub+Pi security hardening](session-2026-08-13-round3-security.md) — harden-hub/verify-hub/pi-tamper-guard scripts; hub-integrity+pi-network API; WUP download-token registration fix; Pi bundle 5/IP/hour rate limiter; GP-#1886–#1890.
-- [Coverage push 2026-08-12](session-2026-08-12-coverage-push.md) — GlobalNav offsetWidth jsdom fix; FleetDeployTab node table requires "Nodes" tab click; guardian-qs lib+component batch smoke tests.
 - [SSC runtime-bootstrapped table pattern](ssc-table-bootstrap.md) — ssc_bundle_access_requests not in drizzle schema; tests must await exported sscTableReady in beforeAll.
-- [Session 2026-08-11 production readiness](session-2026-08-11-production-readiness.md) — Pi2 evidence API shape/auth, projects route drizzle mock pitfall, Vitest nested-describe mock state ordering, GovernanceFlowModal workflow addition.
-- [Guards session 2026-08-08](session-2026-08-08-guards.md) — 20 backlog tasks closed; Clerk mock pattern; @workspace/db mock pitfall; SVG logo threshold; zero-cv guard; OSCAL/slides drift scripts.
 - [Kojie Hub tab structure + training pack auth](kojie-hub-structure.md) — 3 tabs: Installation (default) · Pi Scripts · Fleet Deploy; training packs require Bearer auth; DeployCard uses TrainingPackButton not <a href>.
 - [FAM-PHN Personal Hub Networking Stack](fam-phn-personal-hub-networking.md) — GP-#2010–#2019; PHNI/WGAT/HNFW/MNAT/PQTL/HBWL/HSID/HNRL/HPSI/PHNX-CR; your hardware on the chain; GP-NP-113; TOTAL=1019; next GP-#2020.
 - [FAM-GPWB GP Writing Platform Bridge](fam-gpwb-gpwriting-bridge.md) — GP-#2005–#2009; GPWB-CR/CGOV-CR/GPWS-CR/CPRV-CR/GPWAI-CR; creative relay+3-agent content governance+CRTA provenance; GP-NP-112; TOTAL=1009; next GP-#2010.
@@ -144,6 +140,4 @@
 - [PS1 UTF-16 encoding trap](ps1-utf16-encoding.md) — readFileSync(ps1,"utf8") garbles UTF-16 LE files; use grep-based fileContains() for .ps1 assertions.
 - [Nucleus FastCodec Phase 1·2·3](nucleus-fastcodec.md) — LUT + nibble pack + Huffman in fastCodec.ts; hash-chain LZ77 v2 in embeddedCodec.ts; 34 tests green.
 - [NeurPac→Nucleus rename resolution](neurpac-nucleus-rename.md) — types.ts backward-compat aliases; test file renames; testbed/nucleus-harness dir rename; 603/603 green post-rename.
-- [CI expansion and enclave coverage — Aug 14](session-2026-08-14-ci-expansion.md) — 9 artifact suites in CI; 6 enclave smoke tests; hub-ta/status 404 fix; verify-hub-ports wired; About.tsx duplicate key fixed.
-- [GP Mastery study guide 2026-08-14 overhaul](gp-mastery-overhaul-aug14.md) — Hub rename, plain-English expansions, Zapier/AI agents, acronym glossary, 14 Modules count, Civic Visibility expansion.
-- [FAM-PTP Pi2 Pen Testing Enclave](fam-ptp-pi2-enclave.md) — PIE-style ingest for Pi2 (LAN not crossover); /api/pi2-enclave/*; PT2A/B/K/Q-CR; UI at /pi-enclave Pi2 tab; build-pentest-bundle.sh.
+- [SACL route auth pattern](sacl-route-auth.md) — POST /api/agentic/report + GET /api/agentic/stream are legitimately public (Pi agents / Zapier); all other SACL routes (/reports /metrics /synthesize /intelligence /command /status) require requireAuth.

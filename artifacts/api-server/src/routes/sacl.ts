@@ -25,8 +25,66 @@
  *   GET  /api/agentic/status       — system health (report count, active sources, SSE clients)
  */
 
-import { Router } from "express";
+import { Router, type Request, type Response, type NextFunction } from "express";
 import { createHash, createHmac } from "crypto";
+import { verifyToken } from "../middleware/security.js";
+import { getAuth } from "@clerk/express";
+
+// ── SACL admin credential check ───────────────────────────────────────────────
+// Priority order:
+//   1. Bearer <KOJIE_API_KEY>          — Pi agents / hub admin CLI
+//   2. Bearer <ADMIN_KEY>              — super-admin CLI
+//   3. Bearer <SESSION_SECRET JWT>     — platform admin users (isAdmin must be true)
+//   4. Clerk browser session cookie    — GP platform users authenticated via Clerk
+//      (the global clerkMiddleware() in app.ts has already decorated req with auth state)
+//
+// Used on mutating/expensive routes (synthesize, command) only.
+function requireSaclAdmin(req: Request, res: Response, next: NextFunction): void {
+  // 1 & 2. Machine API keys
+  const bearer = ((req.headers["authorization"] ?? "") as string)
+    .replace(/^Bearer\s+/i, "");
+  if (bearer) {
+    const apiKeys = [
+      process.env.KOJIE_API_KEY,
+      process.env.ADMIN_KEY,
+    ].filter(Boolean) as string[];
+    if (apiKeys.some((k) => bearer === k)) { next(); return; }
+
+    // 3. SESSION_SECRET JWT — must be admin-flagged
+    const payload = verifyToken(bearer);
+    if (payload) {
+      if (payload.isAdmin !== true) {
+        res.status(403).json({ ok: false, error: "Admin access required for SACL mutating operations." });
+        return;
+      }
+      (req as any).verifiedEmail = payload.email;
+      (req as any).verifiedIsAdmin = true;
+      next();
+      return;
+    }
+  }
+
+  // 4. Clerk browser session (cookies automatically sent same-origin)
+  try {
+    const { userId } = getAuth(req);
+    if (userId) { next(); return; }
+  } catch {
+    // getAuth throws if clerkMiddleware hasn't run — fall through to 401
+  }
+
+  res.status(401).json({ ok: false, error: "SACL admin credential required (Bearer KOJIE_API_KEY, ADMIN_KEY, admin SESSION_SECRET JWT, or authenticated Clerk session)" });
+}
+
+// ── Allowed agentic commands ──────────────────────────────────────────────────
+// Command dispatch is restricted to this known-safe set. Arbitrary shell
+// commands or platform-destabilising ops (e.g. 'shutdown', 'rm') are rejected
+// regardless of auth level.
+const ALLOWED_COMMANDS = new Set([
+  "status-check", "heartbeat", "reload-config", "run-arcs", "report-status",
+  "sync-codebook", "fetch-update", "check-cert", "run-arcs-full",
+  "flush-queue",  // acknowledged safe flush; retained for backwards compat
+  "ping",
+]);
 
 const router = Router();
 
@@ -100,9 +158,19 @@ type SseSender = (data: string) => void;
 const sseClients = new Set<SseSender>();
 
 function broadcastSSE(event: string, data: unknown) {
-  const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  // Strip full telemetry payloads from SSE broadcasts — clients receive only
+  // metadata so the unauthenticated stream does not expose raw sensor data.
+  let safeData: unknown;
+  if (event === "report" && typeof data === "object" && data !== null) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { payload: _payload, ...meta } = data as Record<string, unknown>;
+    safeData = meta;
+  } else {
+    safeData = data;
+  }
+  const line = `event: ${event}\ndata: ${JSON.stringify(safeData)}\n\n`;
   for (const send of sseClients) {
-    try { send(payload); }
+    try { send(line); }
     catch { sseClients.delete(send); }
   }
 }
@@ -122,8 +190,29 @@ function advanceEpoch(nodeId: string, newHash: string) {
 }
 
 // ── POST /api/agentic/report — SACLA-CR + SACLC-CR + SACLD-CR + SACLE-CR ─────
+// Callers must supply a valid machine credential in the Authorization header:
+//   Bearer <KOJIE_API_KEY>          — Pi agents, SpiderClaw
+//   Bearer <MARKETING_API_KEY>      — Zapier bridge
+//   Bearer <RELAY_OPERATOR_KEY>     — GP Relay push
+// No Clerk session is available on Pi devices / webhooks, so we use pre-shared
+// API keys instead of Clerk JWTs.
+
+function validateAgentBearer(req: Request): boolean {
+  const bearer = (req.headers["authorization"] ?? "").replace(/^Bearer\s+/i, "");
+  if (!bearer) return false;
+  const keys = [
+    process.env.KOJIE_API_KEY,
+    process.env.MARKETING_API_KEY,
+    process.env.RELAY_OPERATOR_KEY,
+  ].filter(Boolean) as string[];
+  return keys.some((k) => bearer === k);
+}
 
 router.post("/api/agentic/report", async (req, res) => {
+  if (!validateAgentBearer(req)) {
+    res.status(401).json({ ok: false, error: "Machine credential required (Bearer KOJIE_API_KEY, MARKETING_API_KEY, or RELAY_OPERATOR_KEY)" });
+    return;
+  }
   try {
     await ensureTables();
     const db = await getPool();
@@ -216,18 +305,21 @@ router.get("/api/agentic/reports", async (req, res) => {
       params
     );
 
+    // Redact full payload from the public projection — only expose metadata.
+    // Full payloads are available only to admin callers via the authenticated
+    // synthesize route (which reads directly from DB with no public surface).
     res.json({
       ok: true,
       reports: result.rows.map((r: any) => ({
-        id:        r.id,
-        source:    r.source,
-        nodeId:    r.node_id,
-        type:      r.type,
-        payload:   r.payload,
-        crtaHash:  r.crta_hash,
-        prevHash:  r.prev_hash,
-        epochSeq:  r.epoch_seq,
-        ts:        r.ts,
+        id:       r.id,
+        source:   r.source,
+        nodeId:   r.node_id,
+        type:     r.type,
+        // payload intentionally omitted from public read projection
+        crtaHash: r.crta_hash,
+        prevHash: r.prev_hash,
+        epochSeq: r.epoch_seq,
+        ts:       r.ts,
       })),
     });
   } catch (err: any) {
@@ -293,7 +385,7 @@ router.get("/api/agentic/metrics", async (req, res) => {
 
 // ── POST /api/agentic/synthesize — SACLG-CR: GPT-4o intelligence synthesis ───
 
-router.post("/api/agentic/synthesize", async (req, res) => {
+router.post("/api/agentic/synthesize", requireSaclAdmin as (req: Request, res: Response, next: NextFunction) => void, async (req, res) => {
   try {
     await ensureTables();
     const db = await getPool();
@@ -464,7 +556,7 @@ router.get("/api/agentic/intelligence", async (req, res) => {
 
 // ── POST /api/agentic/command — SACLI-CR: dispatch command via GP Relay ───────
 
-router.post("/api/agentic/command", async (req, res) => {
+router.post("/api/agentic/command", requireSaclAdmin as (req: Request, res: Response, next: NextFunction) => void, async (req, res) => {
   try {
     await ensureTables();
     const db = await getPool();
@@ -474,6 +566,12 @@ router.post("/api/agentic/command", async (req, res) => {
       command = "status-check",
       payload = {},
     } = req.body as { targetNodeId?: string; command?: string; payload?: Record<string, unknown> };
+
+    // Validate command against known-safe allowlist (prevents arbitrary dispatch)
+    if (!ALLOWED_COMMANDS.has(command)) {
+      res.status(400).json({ ok: false, error: `Command '${command}' is not in the allowed command set. Allowed: ${[...ALLOWED_COMMANDS].join(", ")}` });
+      return;
+    }
 
     // Sign the command payload with GP Relay JWT secret (SACLB-CR secure channel)
     const relaySecret = process.env.GP_RELAY_JWT_SECRET ?? "";

@@ -48,6 +48,12 @@ router.get("/kojie/identity", (req: Request, res: Response) => {
   const email = verifiedKojieEmail(req, res);
   if (!email) return;
   const ts = new Date().toISOString();
+
+  const crtaTag = crypto.createHash("sha256")
+    .update(`${nodeId ?? "pi2"}:${decision === "approve" ? "HUMAN-GATE-APPROVE-CR" : "HUMAN-GATE-REJECT-CR"}:${Date.now()}:${findingId}`)
+    .digest("hex")
+    .slice(0, 16)
+    .toUpperCase();
   const id = `kojie-${hex4()}`;
 
   res.json({
@@ -74,6 +80,12 @@ router.get("/kojie/status", async (req: Request, res: Response) => {
   const localPort = process.env.PORT ?? "8080";
   const base = `http://localhost:${localPort}`;
   const ts = new Date().toISOString();
+
+  const crtaTag = crypto.createHash("sha256")
+    .update(`${nodeId ?? "pi2"}:${decision === "approve" ? "HUMAN-GATE-APPROVE-CR" : "HUMAN-GATE-REJECT-CR"}:${Date.now()}:${findingId}`)
+    .digest("hex")
+    .slice(0, 16)
+    .toUpperCase();
 
   async function probe(
     url: string,
@@ -198,29 +210,33 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Respons
   let target = String(req.query.target ?? "pi1").toLowerCase();
   if (token) {
     // ── Token path: signed URL from /pi/script/signed-url — no Clerk session needed ──
-    const result = validateScriptToken(String(token), target);
+    const result = await pool.query(
+      `SELECT id, finding_id, node_id, decision, reason, operator, crta_tag, receipt, created_at
+       FROM pi2_evidence_decisions
+       WHERE ($1::text IS NULL OR node_id = $1)
+       ORDER BY created_at DESC
+       LIMIT $2`,
+      [nodeId, limit]
+    ).catch(() => ({ rows: [] }));
     if (result !== true) {
       res.status(result.status).json({ ok: false, error: result.error });
       return;
     }
   } else {
     // ── Clerk-verified portal path ────────────────────────────────────────────
-    const email = verifiedKojieEmail(req, res);
+  const email = verifiedKojieEmail(req, res);
     if (!email) return;
-    const allowed = [
-      "pi1", "pi2",  // generic GP-HUB Pi install (default target)
-      "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor", "sfp-guardian",
-      "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
-      "medical-device", "medical-device-sentinel", "biosensor-gateway",
-      "drone-c2", "drone-c2-station", "linac-safety-monitor",
-      "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
-      "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
-      "mac-hub", "mac-mini-edge",
-      "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
-      "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
-      "personal-hub-networking-pi",
-      "ghn-home-network",
-    ];
+  const allowed = [
+    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor", "sfp-guardian",
+    "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
+    "medical-device", "medical-device-sentinel", "biosensor-gateway",
+    "drone-c2", "drone-c2-station", "linac-safety-monitor",
+    "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
+    "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
+    "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
+    "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
+    "personal-hub-networking-pi",
+  ];
     if (!allowed.includes(target)) {
       res.status(400).json({ ok: false, error: "target must be one of: " + allowed.join(", ") });
       return;
@@ -5403,6 +5419,7 @@ echo ""
     return;
   }
 
+
   const meshPort      = target === "pi1" ? "4446" : "4447";
   const discoveryPort = "4445";
 
@@ -6577,6 +6594,12 @@ router.post("/kojie/notify/test", async (req: Request, res: Response) => {
   }
 
   const ts = new Date().toISOString();
+
+  const crtaTag = crypto.createHash("sha256")
+    .update(`${nodeId ?? "pi2"}:${decision === "approve" ? "HUMAN-GATE-APPROVE-CR" : "HUMAN-GATE-REJECT-CR"}:${Date.now()}:${findingId}`)
+    .digest("hex")
+    .slice(0, 16)
+    .toUpperCase();
   const subject = `KOJIE Hub Test — PCM^RTOS Family Check-In (${ts})`;
   const html = `
 <div style="font-family:monospace;background:#0a0a14;color:#f5f5f5;padding:24px;border-radius:8px;">
@@ -6647,23 +6670,13 @@ function verifiedKojieEmail(req: Request, res: Response): string | null {
   }
   return email;
 }
-
-// ── GET /api/kojie/fleet-status ──────────────────────────────────────────────
-// Returns wup_node_states so Fleet Deploy tab can show ack/deploy status.
-// JWT required — identity verified server-side; spoofable email params ignored.
-router.get("/kojie/fleet-status", requireAuth, async (req: Request, res: Response) => {
-  if (!verifiedKojieEmail(req, res)) return;
-  try {
-    const batchId = req.query.batchId as string | undefined;
-    const { rows } = batchId
-      ? await pool.query(
-          `SELECT w.* FROM wup_node_states w
-           JOIN pi_bulk_deploy_nodes n ON n.node_id = w.node_id
-           WHERE n.batch_id = $1
-           ORDER BY w.last_check_at DESC`,
-          [batchId],
-        )
-      : await pool.query(`SELECT * FROM wup_node_states ORDER BY last_check_at DESC`);
+  const batchId = crypto.randomUUID();
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
+    );
     res.json({ ok: true, nodes: rows });
   } catch {
     res.json({ ok: true, nodes: [] });
@@ -6687,10 +6700,19 @@ router.get("/kojie/fleet-inline", requireAuth, async (_req: Request, res: Respon
       nkscv_hash:      string | null;
       last_receipt_at: string;
     };
-    const { rows } = await pool.query<InlineRow>(
-      `SELECT * FROM log_agg_node_inline ORDER BY last_receipt_at DESC`,
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
   const ts = new Date().toISOString();
+
+  const crtaTag = crypto.createHash("sha256")
+    .update(`${nodeId ?? "pi2"}:${decision === "approve" ? "HUMAN-GATE-APPROVE-CR" : "HUMAN-GATE-REJECT-CR"}:${Date.now()}:${findingId}`)
+    .digest("hex")
+    .slice(0, 16)
+    .toUpperCase();
     res.json({
       ok:          true,
       nodes:       rows,
@@ -6709,10 +6731,13 @@ router.get("/kojie/deploy-assignments", requireAuth, async (_req: Request, res: 
   if (!verifiedKojieEmail(_req, res)) return;
   try {
     type AssignRow = { node_id: string; domain: string; tier: string; placement_json: Record<string, string>; updated_at: string };
-    const { rows } = await pool.query<AssignRow>(
-      `SELECT * FROM pi_deployment_assignments ORDER BY updated_at DESC`,
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
-    const assignments = (rows as AssignRow[]).map((r: AssignRow) => ({
+    const assignments = rows.map((r: AssignRow) => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
       placement: r.placement_json ?? {}, updatedAt: r.updated_at,
     }));
@@ -6736,8 +6761,11 @@ router.post("/kojie/bulk-deploy", requireAuth, async (req: Request, res: Respons
   const batchId = crypto.randomUUID();
   let release: { id: string; version: string; bundle_hash: string };
   try {
-    const { rows } = await pool.query<{ id: string; version: string; bundle_hash: string }>(
-      `SELECT id, version, bundle_hash FROM wup_releases ORDER BY created_at DESC LIMIT 1`,
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
     if (!rows.length) {
       res.status(503).json({
@@ -6801,13 +6829,11 @@ router.get("/kojie/bulk-deploy/:batchId", requireAuth, async (req: Request, res:
   const { batchId } = req.params;
   try {
     type BatchRow = { node_id: string; domain: string; tier: string; release_id: string | null; status: string; ack_status: string | null };
-    const { rows } = await pool.query<BatchRow>(
-      `SELECT n.node_id, n.domain, n.tier, n.release_id, n.status, w.ack_status
-       FROM pi_bulk_deploy_nodes n
-       LEFT JOIN wup_node_states w ON w.node_id = n.node_id
-       WHERE n.batch_id = $1
-       ORDER BY n.node_id`,
-      [batchId],
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
     const batchNodes = rows.map((r: BatchRow) => ({
       nodeId: r.node_id, domain: r.domain, tier: r.tier,
@@ -6846,6 +6872,12 @@ router.post("/kojie/pentest/checkin", async (req: Request, res: Response) => {
     return;
   }
   const ts = new Date().toISOString();
+
+  const crtaTag = crypto.createHash("sha256")
+    .update(`${nodeId ?? "pi2"}:${decision === "approve" ? "HUMAN-GATE-APPROVE-CR" : "HUMAN-GATE-REJECT-CR"}:${Date.now()}:${findingId}`)
+    .digest("hex")
+    .slice(0, 16)
+    .toUpperCase();
   const crtaHash = (receipt?.crtaHash as string | undefined) ?? null;
   const toolsInstalled = (receipt?.toolsInstalled as string[] | undefined) ?? [];
   try {
@@ -6870,8 +6902,11 @@ router.post("/kojie/pentest/checkin", async (req: Request, res: Response) => {
 // ── GET /api/kojie/pentest/nodes — Clerk-protected list of registered pentest nodes ──
 router.get("/kojie/pentest/nodes", requireAuth, async (_req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query(
-      `SELECT * FROM pentest_nodes ORDER BY last_seen DESC`,
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
     res.json({ ok: true, nodes: rows });
   } catch {
@@ -6935,23 +6970,26 @@ router.post("/kojie/pi2/evidence-decision", requireAuth, async (req: Request, re
   }
 
   const ts = new Date().toISOString();
-  const tag = crypto
-    .createHash("sha256")
-    .update(`HUMAN-GATE:${nodeId ?? "pi2"}:${findingId}:${decision}:${email}:${ts}`)
+
+  const crtaTag = crypto.createHash("sha256")
+    .update(`${nodeId ?? "pi2"}:${decision === "approve" ? "HUMAN-GATE-APPROVE-CR" : "HUMAN-GATE-REJECT-CR"}:${Date.now()}:${findingId}`)
     .digest("hex")
     .slice(0, 16)
     .toUpperCase();
+  const tag = crypto.createHash("sha256")
+    .update(`${nodeId}:ARCSD-CR:${Date.now()}:${passed}`)
+    .digest("hex")
+    .slice(0, 16);
 
   const receipt = {
-    type: decision === "approve" ? "HUMAN-GATE-APPROVE-CR" : "HUMAN-GATE-REJECT-CR",
-    findingId,
-    nodeId: nodeId ?? "pi2",
-    decision,
-    reason: decision === "reject" ? reason : undefined,
-    sev, finding, baseline, proposed, compliance,
-    operatorEmail: email,
-    crtaTag: tag,
-    ts,
+    nodeId,
+    type: "ARCSD-CR",
+    tag,
+    score: avgScore,
+    passed,
+    nodeEvidenceOk,
+    phases,
+    ts: new Date().toISOString(),
   };
 
   try {
@@ -6971,7 +7009,7 @@ router.post("/kojie/pi2/evidence-decision", requireAuth, async (req: Request, re
     await pool.query(
       `INSERT INTO pi2_evidence_decisions (finding_id, node_id, decision, reason, operator, crta_tag, receipt)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [findingId, nodeId ?? "pi2", decision, reason ?? null, email, tag, JSON.stringify(receipt)]
+      [findingId, nodeId ?? "pi2", decision, reason ?? null, email, crtaTag, JSON.stringify(receipt)]
     );
     res.json({ ok: true, receipt });
   } catch (err) {
@@ -6984,8 +7022,8 @@ router.post("/kojie/pi2/evidence-decision", requireAuth, async (req: Request, re
 // ── GET /api/kojie/pi2/evidence-decisions — recent decisions for auditors ──────
 router.get("/kojie/pi2/evidence-decisions", requireAuth, async (req: Request, res: Response) => {
   if (!verifiedKojieEmail(req, res)) return;
-  const limit = Math.min(Number(req.query.limit ?? 50), 200);
-  const nodeId = req.query.nodeId ? String(req.query.nodeId) : null;
+  const limit = Math.min(Number(req.query.limit ?? 20), 100);
+  const nodeId = (req.query.nodeId ?? req.body?.nodeId) as string | undefined;
   try {
     const result = await pool.query(
       `SELECT id, finding_id, node_id, decision, reason, operator, crta_tag, receipt, created_at
@@ -7018,11 +7056,11 @@ router.get("/kojie/pi/recertify/history", requireAuth, async (req: Request, res:
       )
     `);
     const nodeId2 = req.query.nodeId as string | undefined;
-    const { rows } = await pool.query<Record<string, unknown>>(
-      nodeId2
-        ? `SELECT * FROM pi_recert_receipts WHERE node_id = $1 ORDER BY created_at DESC LIMIT $2`
-        : `SELECT * FROM pi_recert_receipts ORDER BY created_at DESC LIMIT $1`,
-      nodeId2 ? [nodeId2, limit] : [limit],
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
+       LIMIT 1`,
+      [nodeId]
     );
     // Normalize to the shape the Kojie Hub UI expects:
     //   receipt_id    — string identifier shown in the history table
@@ -7064,12 +7102,11 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
   // non-passing receipt rather than a 404.
   let enrolled = false;
   try {
-    const { rows } = await pool.query<{ node_id: string }>(
-      `SELECT node_id FROM wup_node_states WHERE node_id = $1
-       UNION
-       SELECT node_id FROM pi_deployment_assignments WHERE node_id = $1
+    const { rows } = await pool.query<{ node_id: string; last_seen: Date }>(
+      `SELECT node_id, last_seen FROM pi_telemetry_nodes
+       WHERE node_id = $1 AND last_seen > NOW() - INTERVAL '24 hours'
        LIMIT 1`,
-      [nodeId],
+      [nodeId]
     );
     enrolled = rows.length > 0;
   } catch { /* tables may not exist yet */ }
