@@ -299,7 +299,7 @@ sudo apt-get install -y -qq curl jq openssl coreutils
 ok "System packages ready"
 
 # ── 3. Node.js 20 ─────────────────────────────────────────────────────────────
-if ! command -v node &>/dev/null || [[ \$(node -e 'process.exit(+process.version.slice(1).split(".")[0]<20)'; echo \$?) -ne 0 ]]; then
+if ! command -v node &>/dev/null || ! node -e 'process.exit(parseInt(process.versions.node)>=20?0:1)' 2>/dev/null; then
   info "Installing Node.js 20..."
   curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - > /dev/null 2>&1
   sudo apt-get install -y -qq nodejs

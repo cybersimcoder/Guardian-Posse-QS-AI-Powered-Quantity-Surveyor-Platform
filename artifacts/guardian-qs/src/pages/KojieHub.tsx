@@ -21,6 +21,7 @@ import {
   Target, Usb, Play, Settings, Hash, Clock,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
+import { isSuperAdminEmail } from "@workspace/admin-emails";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import FleetDeployTab from "@/components/FleetDeployTab";
 import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
@@ -1132,6 +1133,7 @@ export default function KojieHub() {
   const [, setLoc] = useLocation();
 
   const isKojie = KOJIE_EMAILS.has((userEmail ?? "").toLowerCase());
+  const isSuperAdmin = isSuperAdminEmail(userEmail ?? "");
 
   const [status, setStatus] = useState<StatusResult | null>(null);
   const [statusLoading, setStatusLoading] = useState(false);
@@ -1701,6 +1703,8 @@ export default function KojieHub() {
           </div>
 
           {/* ── General Fleet ─────────────────────────────────────────────── */}
+          {/* Pi1 / Pi2 install scripts embed live API keys — super-admin only */}
+          {isSuperAdmin && (
           <div>
             <div className="flex items-center gap-2 mb-4">
               <Cpu className="w-4 h-4 text-amber-400" />
@@ -1712,6 +1716,7 @@ export default function KojieHub() {
               <PiCard target="pi2" label="KOJIE Pi2 — Field Agent" />
             </div>
           </div>
+          )}
 
           {/* ── Personal Hub Networking — FAM-PHN ─────────────────────────── */}
           <div>
