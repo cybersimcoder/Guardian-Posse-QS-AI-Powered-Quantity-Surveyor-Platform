@@ -220,7 +220,6 @@ const DEPLOY_MENU: DropdownMenuDef = {
     {
       label: "Pi Fleet",
       items: [
-        { name: "Pi Deploy Center",       path: "/spiderclaw-pi-deploy",      icon: Cpu },
         { name: "Pi Direct Provision",    path: "/pi-crossover-provision",    icon: Network },
         { name: "Fleet Sovereign Ops",    path: "/fleet-ops-panel",           icon: Signal },
         { name: "Pi Telemetry Mesh",      path: "/pi-telemetry",              icon: Signal },

@@ -792,3 +792,141 @@ export function deriveActionItems(opts: {
   const order: Record<ActionSeverity, number> = { critical: 0, warning: 1, info: 2 };
   return items.sort((a, b) => order[a.severity] - order[b.severity]);
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-SACL — Sovereign Agentic Command Loop (GP-#2240–#2249)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type AgenticReport = {
+  id: number;
+  source: 'pi' | 'zapier' | 'spiderclaw' | 'relay' | 'manual';
+  nodeId: string;
+  type: string;
+  payload: Record<string, unknown>;
+  crtaHash: string;
+  prevHash: string;
+  epochSeq: number;
+  ts: string;
+};
+
+export type AgenticRecommendation = {
+  severity: 'critical' | 'warning' | 'info';
+  category: 'schedule' | 'cost' | 'compliance' | 'security' | 'operational' | 'agentic';
+  title: string;
+  description: string;
+  action: string;
+};
+
+export type AgenticIntelligenceResult = {
+  id: number;
+  model: string;
+  reportCount: number;
+  recommendations: AgenticRecommendation[];
+  crtaHash: string;
+  ts: string;
+};
+
+export type AgenticMetrics = {
+  dailyBySource: Array<{
+    date: string;
+    pi: number;
+    zapier: number;
+    spiderclaw: number;
+    relay: number;
+    manual: number;
+    total: number;
+  }>;
+  totalReports: number;
+  activeSources: string[];
+  lastSynthesisTs: string | null;
+  openCommands: number;
+};
+
+export type AgenticStatus = {
+  ok: boolean;
+  totalReports: number;
+  activeSources: string[];
+  lastSynthesisTs: string | null;
+  openCommands: number;
+  sseClients: number;
+};
+
+export type AgenticReportsResponse = {
+  ok: boolean;
+  reports: AgenticReport[];
+};
+
+// ── Hooks ─────────────────────────────────────────────────────────────────────
+
+export const getAgenticStatusQueryKey   = () => ['agenticStatus'];
+export const getAgenticReportsQueryKey  = (params?: any) => ['agenticReports', params];
+export const getAgenticMetricsQueryKey  = () => ['agenticMetrics'];
+export const getAgenticIntelQueryKey    = () => ['agenticIntelligence'];
+
+export function useGetAgenticStatus(options?: any) {
+  return useQuery<AgenticStatus>({
+    queryKey: getAgenticStatusQueryKey(),
+    queryFn: () => apiFetch<AgenticStatus>('/agentic/status'),
+    refetchInterval: 30_000,
+    retry: 1,
+    ...options?.query,
+  });
+}
+
+export function useGetAgenticReports(params?: { limit?: number; source?: string; type?: string }, options?: any) {
+  return useQuery<AgenticReportsResponse>({
+    queryKey: getAgenticReportsQueryKey(params),
+    queryFn: async () => {
+      const qs = new URLSearchParams();
+      if (params?.limit)  qs.set('limit',  String(params.limit));
+      if (params?.source) qs.set('source', params.source);
+      if (params?.type)   qs.set('type',   params.type);
+      const suffix = qs.toString() ? `?${qs}` : '';
+      return apiFetch<AgenticReportsResponse>(`/agentic/reports${suffix}`);
+    },
+    refetchInterval: 15_000,
+    retry: 1,
+    ...options?.query,
+  });
+}
+
+export function useGetAgenticMetrics(options?: any) {
+  return useQuery<AgenticMetrics>({
+    queryKey: getAgenticMetricsQueryKey(),
+    queryFn: () => apiFetch<AgenticMetrics>('/agentic/metrics'),
+    refetchInterval: 60_000,
+    retry: 1,
+    ...options?.query,
+  });
+}
+
+export function useGetAgenticIntelligence(options?: any) {
+  return useQuery<{ ok: boolean; intelligence: AgenticIntelligenceResult | null }>({
+    queryKey: getAgenticIntelQueryKey(),
+    queryFn: () => apiFetch<{ ok: boolean; intelligence: AgenticIntelligenceResult | null }>('/agentic/intelligence'),
+    refetchInterval: 60_000,
+    retry: 1,
+    ...options?.query,
+  });
+}
+
+export function useSynthesizeAgentic() {
+  return useMutation<{ ok: boolean; intelligence: AgenticIntelligenceResult }, Error, Record<string, never>>({
+    mutationFn: () =>
+      apiFetch<{ ok: boolean; intelligence: AgenticIntelligenceResult }>('/agentic/synthesize', { method: 'POST', body: '{}' }),
+  });
+}
+
+export function useDispatchAgenticCommand() {
+  return useMutation<{ ok: boolean; command: any }, Error, { targetNodeId: string; command: string; payload?: Record<string, unknown> }>({
+    mutationFn: (data) =>
+      apiFetch<{ ok: boolean; command: any }>('/agentic/command', { method: 'POST', body: JSON.stringify(data) }),
+  });
+}
+
+export function useIngestAgenticReport() {
+  return useMutation<{ ok: boolean; report: AgenticReport }, Error, { source: string; nodeId: string; type: string; payload?: Record<string, unknown> }>({
+    mutationFn: (data) =>
+      apiFetch<{ ok: boolean; report: AgenticReport }>('/agentic/report', { method: 'POST', body: JSON.stringify(data) }),
+  });
+}

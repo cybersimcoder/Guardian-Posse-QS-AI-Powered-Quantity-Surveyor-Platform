@@ -761,7 +761,7 @@ export default function MintNetworking() {
                 body: "MINT's relay bridge pattern mirrors DACAC-CR bilateral session seals — the same architecture that governs drone A2C comms now governs OT network egress." },
               { icon: <Cpu className="w-4 h-4" />, color: TEAL,
                 label: "Offline / Pi Deploy",
-                link: "/spiderclaw-pi-deploy",
+                link: "/kojie-hub",
                 gp: "FAM-GOA offline gate",
                 body: "MINT installs with the same offline installer pattern as Pi Deploy. Air-gap compatible. No cloud access required during install. GP relay credential provisioned via local config file." },
               { icon: <Activity className="w-4 h-4" />, color: SKY,
@@ -1083,7 +1083,7 @@ export default function MintNetworking() {
               <Activity className="w-4 h-4" />SIEM Receipt Bridge<ArrowRight className="w-3.5 h-3.5" />
             </div>
           </Link>
-          <Link href="/spiderclaw-pi-deploy">
+          <Link href="/kojie-hub">
             <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-teal-500/30 bg-teal-500/8 text-teal-300 text-sm font-semibold hover:bg-teal-500/15 transition-colors cursor-pointer">
               <Cpu className="w-4 h-4" />Pi / Offline Deploy<ArrowRight className="w-3.5 h-3.5" />
             </div>

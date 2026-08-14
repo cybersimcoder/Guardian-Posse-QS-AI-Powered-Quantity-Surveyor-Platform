@@ -197,7 +197,9 @@ import automationsRouter from "./automations.js";
 import chainEngineRouter from "./chain-engine.js";
 import conventionRouter from "./convention.js";
 import { crmRouter } from "./crm.js";
+// FAM-SACL — Sovereign Agentic Command Loop (GP-#2240–#2249)
 import { fpeRouter } from "./fpe.js";
+import saclRouter from "./sacl.js";
 import arcRouter from "./arc.js";
 import qgxComputePathRouter from "./qgxComputePath.js";
 import aitRouter from "./ait.js";
@@ -986,6 +988,13 @@ router.use(codesearcherBridgeRouter);
 // Must be before ClaraNotes (ClaraNotes has a broad auth guard that intercepts
 // all unmatched routes and returns not_found if mounted first).
 router.use(fpeRouter);
+
+// ── FAM-SACL — Sovereign Agentic Command Loop (GP-#2240–#2249) ───────────────
+// Public-mounted: POST /api/agentic/report is called by Pi agents and Zapier
+// without a Clerk session (they use x-api-key / HMAC CRTA signing instead).
+// GET /api/agentic/stream is an SSE endpoint with no session requirement.
+// POST /api/agentic/synthesize and /api/agentic/command are trusted-network only.
+router.use(saclRouter);
 
 // ── InstallerPi Enclave ───────────────────────────────────────────────────────
 // MUST be before protectedRouter — the route handler enforces its own BFS

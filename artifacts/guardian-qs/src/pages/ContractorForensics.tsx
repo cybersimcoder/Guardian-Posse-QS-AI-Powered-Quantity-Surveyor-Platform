@@ -533,12 +533,12 @@ function PiExportPanel({ entries }: { entries: CorpusEntry[] }) {
 
               <div className="flex flex-wrap gap-3">
                 <a
-                  href="/spiderclaw-pi-deploy"
+                  href="/kojie-hub"
                   className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold
                     bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/25 transition-all"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  Pi Deploy Center
+                  KojieHub
                 </a>
                 <a
                   href="/doc-intelligence"
@@ -552,7 +552,7 @@ function PiExportPanel({ entries }: { entries: CorpusEntry[] }) {
 
               <p className="text-[10px] font-mono text-muted-foreground/40">
                 Pi bundle version is included in the main Guardian QS distribution.
-                See Pi Deploy Center for installation instructions and system requirements.
+                See KojieHub for installation instructions and system requirements.
               </p>
             </div>
           </motion.div>

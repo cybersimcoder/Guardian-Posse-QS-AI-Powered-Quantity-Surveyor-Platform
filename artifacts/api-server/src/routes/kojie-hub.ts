@@ -6085,7 +6085,7 @@ ok "Field agent loop written"
 
 # ── 5. Systemd service ────────────────────────────────────────
 step "5 — Systemd service"
-sudo tee /etc/systemd/system/pi-field-agent.service >/dev/null <<SERVICE
+sudo tee /etc/systemd/system/pi-field-agent.service >/dev/null <<'SERVICE'
 [Unit]
 Description=Guardian Posse Pi2 Field Agent (FAM-PMN)
 After=network-online.target
@@ -6122,12 +6122,11 @@ SUBSYSTEM=="block", ACTION=="add", ENV{ID_VENDOR}=="Hak5", RUN+="/opt/guardian-p
 UDEVEOF
 sudo udevadm control --reload-rules 2>/dev/null || true
 
-AGENT_HUB="\${HUB_URL:-http://REPLACE-WITH-PI1-IP:8080}"
 sudo tee /opt/guardian-posse/scripts/loot-sync.sh >/dev/null <<LOOTEOF
 #!/usr/bin/env bash
 # Guardian Posse(tm) HaK5 Loot Sync — triggered by udev on device connect
 source /etc/pi-cubed/agent.env 2>/dev/null || true
-HUB="\\\${UPSTREAM_URL:-\${AGENT_HUB}}"
+HUB="\\\${UPSTREAM_URL:-http://REPLACE-WITH-PI1-IP:8080}"
 LOOT_BASE="/opt/guardian-posse/loot"
 TIMESTAMP=\\\$(date -u +%Y%m%d_%H%M%S)
 LOG="/tmp/gp-loot-sync.log"

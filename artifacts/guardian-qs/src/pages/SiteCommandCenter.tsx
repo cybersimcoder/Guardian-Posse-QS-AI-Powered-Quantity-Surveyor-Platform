@@ -104,7 +104,6 @@ const FAMILIES: Family[] = [
     links: [
       { label: "Pi Telemetry Mesh", path: "/pi-telemetry" },
       { label: "ARC Certification", path: "/arc-certification" },
-      { label: "Pi Deploy Center",  path: "/spiderclaw-pi-deploy" },
     ],
   },
   {
@@ -539,12 +538,6 @@ export default function SiteCommandCenter() {
                 className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 transition-colors"
               >
                 <ShieldCheck className="w-3 h-3" /> ARCS Certification
-              </button>
-              <button
-                onClick={() => navigate("/spiderclaw-pi-deploy")}
-                className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 transition-colors"
-              >
-                <Zap className="w-3 h-3" /> Pi Deploy Center
               </button>
               <button
                 onClick={() => navigate("/spiderclaw-offline-ops")}

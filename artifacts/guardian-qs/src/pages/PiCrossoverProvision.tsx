@@ -578,10 +578,10 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
                   <Cpu className="w-3.5 h-3.5" /> C2 Edge Hub
                 </a>
                 <a
-                  href="/spiderclaw-pi-deploy"
+                  href="/kojie-hub"
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cyan-500/20 bg-[#060d12] text-xs text-cyan-300/70 hover:bg-cyan-950/20 transition-colors"
                 >
-                  <Network className="w-3.5 h-3.5" /> Pi Deploy Center
+                  <Network className="w-3.5 h-3.5" /> KojieHub
                 </a>
                 <a
                   href="/pi-telemetry"

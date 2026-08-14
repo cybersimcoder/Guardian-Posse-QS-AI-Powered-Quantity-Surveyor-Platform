@@ -64,7 +64,6 @@ import SpiderclawCompliancePortal from "@/pages/SpiderclawCompliancePortal";
 import SpiderclawComplianceRepo from "@/pages/SpiderclawComplianceRepo";
 import SpiderclawOfflineOps from "@/pages/SpiderclawOfflineOps";
 import SpiderclawCmmcL2 from "@/pages/SpiderclawCmmcL2";
-import SpiderclawPiDeploy from "@/pages/SpiderclawPiDeploy";
 import PiRoiCalculator from "@/pages/PiRoiCalculator";
 import SpiderclawV2 from "@/pages/SpiderclawV2";
 import VcgTradeGovernance from "@/pages/VcgTradeGovernance";
@@ -638,7 +637,6 @@ function GatedRouter() {
             <Route path="/spiderclaw-compliance-repo" component={SpiderclawComplianceRepo} />
             <Route path="/spiderclaw-offline-ops" component={SpiderclawOfflineOps} />
             <Route path="/spiderclaw-cmmc-l2" component={SpiderclawCmmcL2} />
-            <Route path="/spiderclaw-pi-deploy" component={SpiderclawPiDeploy} />
             <Route path="/pi-roi-calculator" component={PiRoiCalculator} />
             <Route path="/spiderclaw-v2" component={SpiderclawV2} />
             <Route path="/vcg-trade-governance" component={VcgTradeGovernance} />

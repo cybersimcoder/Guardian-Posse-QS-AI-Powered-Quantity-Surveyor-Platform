@@ -408,11 +408,11 @@ export default function Downloads() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <a
-              href="/spiderclaw-pi-deploy"
+              href="/kojie-hub"
               className="inline-flex items-center gap-2 rounded-lg border border-teal-700/60 bg-teal-900/20 px-5 py-2.5 text-sm font-semibold text-teal-300 hover:bg-teal-900/40 transition-colors"
             >
               <Terminal className="h-4 w-4" />
-              Open Pi Deploy dashboard
+              Open KojieHub
             </a>
             <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/50 px-5 py-2.5 text-sm text-slate-400">
               <Lock className="h-4 w-4 text-emerald-400 shrink-0" />

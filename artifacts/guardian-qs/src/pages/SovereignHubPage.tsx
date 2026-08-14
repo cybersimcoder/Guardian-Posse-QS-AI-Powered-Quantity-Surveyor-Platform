@@ -85,7 +85,6 @@ const HUB_SETUP = [
 ];
 
 const PI_FLEET = [
-  { title: "Pi Deploy Center",     path: "/spiderclaw-pi-deploy",     desc: "Deploy and configure Pi nodes from the Hub" },
   { title: "Pi Direct Provision",  path: "/pi-crossover-provision",   desc: "Direct over-the-wire Pi provisioning" },
   { title: "Fleet Sovereign Ops",  path: "/fleet-ops-panel",          desc: "Fleet-wide command, status, and Merkle attestation" },
   { title: "Pi Telemetry Mesh",    path: "/pi-telemetry",             desc: "Live heartbeat, signal, and performance mesh" },

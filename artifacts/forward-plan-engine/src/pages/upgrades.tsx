@@ -545,715 +545,108 @@ export default function Upgrades() {
           </div>
         </section>
 
-        {/* ══════════════════════════════════════════════════════════════════
-            SovereignPi Node Lineup
-        ══════════════════════════════════════════════════════════════════ */}
+        {/* ══ Active Intelligence Node ════════════════════════════════════ */}
         <section>
           <div className="mb-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            SovereignPi Node Lineup
+            Active Intelligence Node
           </div>
-          <p className="mb-4 text-sm text-muted-foreground">
-            Seven purpose-built nodes — from a single ethernet cable at home to a full industrial sovereign stack. Each one bridges an existing GP patent family into physical hardware, extending the proof chain from cloud all the way to the field.
+          <p className="mb-4 text-sm text-muted-foreground max-w-3xl">
+            One sovereign node, fully operational. The Sovereign Pi1 compliance Pi feeds
+            real-time CRTA-anchored telemetry into the SACL Agentic Command Loop, driving
+            intelligent forward-plan decisions from live field evidence — every epoch sealed
+            and dispatched automatically.
           </p>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="relative overflow-hidden rounded-xl border border-[hsl(150_52%_45%/0.3)] bg-card">
+            <div className="fpe-sweep pointer-events-none absolute inset-0" />
+            <div className="flex flex-col gap-6 p-6 md:p-8">
 
-            {/* HOME-Pi — full-width entry-level card */}
-            <div className="sm:col-span-2 flex flex-col gap-4 rounded-lg border border-[hsl(199_89%_48%/0.35)] bg-[hsl(199_89%_48%/0.04)] p-5 hover-elevate">
-              <div className="flex items-start justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[hsl(199_89%_48%/0.4)] bg-[hsl(199_89%_48%/0.12)]">
-                    <Home className="h-4 w-4" style={{ color: 'hsl(199 89% 55%)' }} />
-                  </div>
-                  <div>
-                    <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-                      GP-#1848 Variant · GHUB-HOME
-                    </div>
-                    <div className="font-bold text-sm text-foreground">HOME-Pi</div>
-                  </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusDot status="available" />
+                <PatentTag gp="GP-#2120 · PIAA-CR" />
+                <CompatTag label="Pi 5 · 8GB" />
+                <CompatTag label="SpiderClaw" />
+                <CompatTag label="SACL LIVE" />
+                <LiveFleetBadge node={findFleetNode(fleetNodes, 'pi1')} />
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[hsl(150_52%_45%/0.4)] bg-[hsl(150_52%_45%/0.1)]">
+                  <Radio className="h-5 w-5" style={{ color: 'hsl(150 52% 45%)' }} />
                 </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(199_89%_48%/0.12)] border border-[hsl(199_89%_48%/0.3)] px-2.5 py-0.5 font-mono text-[9px] font-bold" style={{ color: 'hsl(199 89% 60%)' }}>
-                    ★ START HERE
-                  </span>
-                  <StatusDot status="available" />
-                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'home-pi')} />
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                    GP — FAM-PIA · Pi1 Sovereign Compliance
+                  </div>
+                  <h2 className="text-xl font-bold tracking-tight text-foreground">
+                    Sovereign Pi1
+                  </h2>
                 </div>
               </div>
 
-              <div className="grid gap-5 md:grid-cols-[1fr_auto]">
-                <div className="flex flex-col gap-4">
-                  <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl">
-                    The simplest SovereignPi node. One ethernet cable into your home router, one USB-C wall plug — or a single PoE cable that does both. No industrial HATs, no cellular modem, no configuration maze.
-                    Powers on as a GP relay and CRTA audit node in under five minutes. Everything the GP sovereign chain needs to see your home network, nothing it doesn't.
-                  </p>
+              <p className="max-w-2xl text-sm text-muted-foreground leading-relaxed">
+                The fully deployed compliance and attestation node. Runs the full Guardian Posse
+                offline installer stack, streams CRTA-chained posture ticks, WireGuard VPN status,
+                and harvest events directly into the Forward Plan Engine via the SACL Agentic
+                Command Loop. Past telemetry is analyzed by GPT-4o (SACLG-CR) and pushed as
+                actionable forward-plan recommendations into the Action Queue automatically.
+              </p>
 
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {[
-                      { icon: Wifi,       label: 'Plug into router',       desc: 'Standard ethernet — any home or SOHO router', color: 'hsl(199 89% 55%)' },
-                      { icon: Zap,        label: 'USB-C or PoE power',     desc: 'One cable does power + data with a PoE injector', color: 'hsl(150 52% 45%)' },
-                      { icon: HardDrive,  label: 'NVMe local storage',     desc: 'Replace microSD with a fast, long-life SSD', color: 'hsl(38 95% 56%)' },
-                      { icon: Shield,     label: 'CRTA audit out-of-box',  desc: 'Receipt chain starts the moment it powers on', color: 'hsl(265 55% 66%)' },
-                    ].map((s) => (
-                      <div key={s.label} className="flex flex-col gap-1.5 rounded-md border border-border bg-background/40 p-3">
-                        <s.icon className="h-4 w-4" style={{ color: s.color }} />
-                        <div className="font-mono text-[10px] font-bold text-foreground leading-tight">{s.label}</div>
-                        <div className="text-[10px] text-muted-foreground leading-tight">{s.desc}</div>
-                      </div>
-                    ))}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                {([
+                  { icon: Shield,    label: 'CRTA-Anchored',  desc: 'Every posture tick sealed and epoch-chained',      color: 'hsl(150 52% 45%)' },
+                  { icon: Wifi,      label: 'WireGuard VPN',  desc: 'GP Relay tunnel — ML-KEM-768 PQ protected',        color: 'hsl(191 75% 48%)' },
+                  { icon: Activity,  label: 'SACL Live Feed', desc: 'Real-time SSE telemetry → FPE Action Queue',       color: 'hsl(265 55% 66%)' },
+                  { icon: Database,  label: 'SpiderClaw',     desc: 'CMMC L1 evidence collected on-device',             color: 'hsl(38 95% 56%)' },
+                  { icon: Network,   label: 'VLAN Policy',    desc: 'Subnet segmentation + dnsmasq DNS/DHCP',           color: 'hsl(4 72% 55%)' },
+                  { icon: BarChart3, label: 'FPE Data Feed',  desc: 'Harvest events → activity register updates',      color: 'hsl(199 89% 55%)' },
+                ] as Array<{ icon: typeof Radio; label: string; desc: string; color: string }>).map((s) => (
+                  <div key={s.label} className="flex flex-col gap-1.5 rounded-md border border-border bg-background/50 p-3">
+                    <s.icon className="h-4 w-4" style={{ color: s.color }} />
+                    <div className="font-mono text-[10px] font-bold text-foreground leading-tight">{s.label}</div>
+                    <div className="text-[10px] text-muted-foreground leading-tight">{s.desc}</div>
                   </div>
+                ))}
+              </div>
 
-                  <div className="rounded-md border border-[hsl(199_89%_48%/0.2)] bg-[hsl(199_89%_48%/0.06)] p-3">
-                    <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-wider" style={{ color: 'hsl(199 89% 60%)' }}>
-                      What you need — that's it
-                    </div>
-                    <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
-                      {[
-                        '① Raspberry Pi 5 (4 GB or 8 GB)',
-                        '② Official NVMe HAT+ + M.2 SSD',
-                        '③ Standard Cat-6 ethernet cable',
-                        '④ USB-C 27W wall plug  —  or a PoE injector to skip the plug entirely',
-                        '⑤ Run the GP offline installer — done',
-                      ].map((step) => (
-                        <div key={step} className="flex items-start gap-1.5 text-[10px] text-muted-foreground col-span-1 sm:first:col-span-3 sm:[&:nth-child(4)]:col-span-3 sm:[&:nth-child(5)]:col-span-3">
-                          <span className="mt-0.5 shrink-0" style={{ color: 'hsl(199 89% 55%)' }}>›</span>
-                          {step}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+              {/* SACL integration panel */}
+              <div className="rounded-md border border-[hsl(150_52%_45%/0.25)] bg-[hsl(150_52%_45%/0.06)] p-4">
+                <div className="mb-3 font-mono text-[10px] font-bold uppercase tracking-wider text-[hsl(150_52%_55%)]">
+                  FAM-SACL Agentic Loop Integration · GP-#2240–#2249
                 </div>
-
-                {/* Right column — "vs industrial" quick compare */}
-                <div className="hidden md:flex flex-col gap-2 min-w-[180px] rounded-md border border-border bg-background/30 p-4">
-                  <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground mb-1">
-                    HOME-Pi vs MINT-Pi
-                  </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {[
-                    { label: 'Setup time',     home: '~5 min',     mint: '~2 hrs' },
-                    { label: 'HATs required',  home: '1 (NVMe)',   mint: '4' },
-                    { label: 'Protocols',      home: 'TCP/IP only',mint: 'Modbus + CAN' },
-                    { label: 'Power source',   home: 'USB-C / PoE',mint: 'PoE+ / DIN PSU' },
-                    { label: 'Enclosure',      home: 'Any Pi case', mint: 'DIN-rail' },
-                    { label: 'CRTA receipts',  home: '✓',          mint: '✓' },
-                    { label: 'GP relay',       home: '✓',          mint: '✓' },
-                  ].map((row) => (
-                    <div key={row.label} className="grid grid-cols-[auto_1fr_1fr] gap-x-2 items-baseline">
-                      <span className="font-mono text-[8px] text-muted-foreground/60 truncate">{row.label}</span>
-                      <span className="font-mono text-[9px] text-center" style={{ color: 'hsl(199 89% 55%)' }}>{row.home}</span>
-                      <span className="font-mono text-[9px] text-center" style={{ color: 'hsl(191 75% 48%)' }}>{row.mint}</span>
+                    { label: 'Ingest endpoint',  value: 'POST /api/agentic/report' },
+                    { label: 'Live SSE feed',     value: 'GET /api/agentic/stream' },
+                    { label: 'Command channel',   value: 'GP Relay JWT + HMAC-SHA256' },
+                    { label: 'Synthesis model',   value: 'GPT-4o (SACLG-CR)' },
+                    { label: 'Seal method',       value: 'SHA-256 CRTA epoch chain' },
+                    { label: 'Dispatch receipt',  value: 'SACLQ-CR audit log' },
+                  ].map((item) => (
+                    <div key={item.label} className="flex items-center gap-2 text-[10px]">
+                      <ChevronRight className="h-3 w-3 shrink-0 text-[hsl(150_52%_45%)]" />
+                      <span className="text-muted-foreground">{item.label}:</span>
+                      <span className="ml-1 font-mono font-bold text-foreground">{item.value}</span>
                     </div>
                   ))}
-                  <div className="mt-1 grid grid-cols-[auto_1fr_1fr] gap-x-2">
-                    <span />
-                    <span className="font-mono text-[7px] text-center text-muted-foreground/40">HOME</span>
-                    <span className="font-mono text-[7px] text-center text-muted-foreground/40">MINT</span>
-                  </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
-                <CompatTag label="Pi 5 — 4GB min" />
-                <CompatTag label="GP Relay" />
-                <CompatTag label="CRTA" />
-                <CompatTag label="VeriGate" />
-                <CompatTag label="No industrial HATs" />
-                <span className="inline-flex items-center gap-1 rounded border border-[hsl(199_89%_48%/0.3)] bg-[hsl(199_89%_48%/0.08)] px-1.5 py-0.5 font-mono text-[9px]" style={{ color: 'hsl(199 89% 60%)' }}>
-                  <Home className="h-2.5 w-2.5" />
-                  Home / SOHO
-                </span>
-              </div>
-            </div>
-
-            {/* HUB-Pi Pro */}
-            <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5 hover-elevate">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[hsl(38_95%_56%/0.3)] bg-[hsl(38_95%_56%/0.1)]">
-                    <Server className="h-4 w-4 text-primary" />
-                  </div>
-                  <div>
-                    <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-                      GP-#1848 · GHUB-CR
-                    </div>
-                    <div className="font-bold text-sm text-foreground">GP-HUB-Pi Pro</div>
-                  </div>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  <StatusDot status="preview" />
-                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'hub-pi')} />
-                </div>
-              </div>
-
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                The sovereign command node for the entire GP Pi fleet. Hosts Forward Plan Engine,
-                SpiderClaw, MINT networking, and PCM^RTOS locally with NVMe persistence. Bridges
-                all field nodes via PoE+ and provides 5G uplink for remote-site deployments.
-                4-hour UPS runtime survives grid interruptions.
-              </p>
-
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { icon: HardDrive, label: '1TB NVMe SSD HAT', color: 'hsl(38 95% 56%)' },
-                  { icon: Network,   label: 'Quad-Ethernet HAT', color: 'hsl(191 75% 48%)' },
-                  { icon: Signal,    label: '5G Dual-SIM HAT',   color: 'hsl(4 72% 55%)' },
-                  { icon: Battery,   label: 'UPS HAT — 4hr',     color: 'hsl(150 52% 45%)' },
-                  { icon: Zap,       label: 'PoE+ Out HAT',      color: 'hsl(265 55% 66%)' },
-                  { icon: Lock,      label: 'ATECC608 Crypto HAT', color: 'hsl(38 95% 56%)' },
-                ].map((h) => (
-                  <div key={h.label} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                    <h.icon className="h-3 w-3 shrink-0" style={{ color: h.color }} />
-                    {h.label}
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
-                <CompatTag label="FPE" />
-                <CompatTag label="SpiderClaw" />
-                <CompatTag label="PCM^RTOS" />
-                <CompatTag label="MINT" />
-                <CompatTag label="VeriGate" />
-                <PatentTag gp="GP-#1848" />
-              </div>
-            </div>
-
-            {/* MINT-Pi Industrial */}
-            <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5 hover-elevate">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[hsl(191_75%_48%/0.3)] bg-[hsl(191_75%_48%/0.1)]">
-                    <Network className="h-4 w-4 text-accent" />
-                  </div>
-                  <div>
-                    <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-                      GP-#1849 · MNTX-CR · FAM-MNT
-                    </div>
-                    <div className="font-bold text-sm text-foreground">MINT-Pi Industrial</div>
-                  </div>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  <StatusDot status="available" />
-                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'mint-pi')} />
-                </div>
-              </div>
-
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Extends FAM-MNT MINT Networking into the industrial Purdue stack. A Pi 5 adjacent
-                to any vendor L3 distribution switch gains RS-485/Modbus for PLC/HMI polling and
-                CAN bus for machinery telemetry — no switch firmware changes, no VPN, one GP relay
-                credential. DIN-rail enclosure compatible.
-              </p>
-
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { icon: Cpu,        label: 'RS-485 / Modbus HAT', color: 'hsl(191 75% 48%)' },
-                  { icon: CircuitBoard, label: 'CAN Bus HAT',       color: 'hsl(150 52% 45%)' },
-                  { icon: Network,    label: 'Quad-Ethernet HAT',   color: 'hsl(38 95% 56%)' },
-                  { icon: Zap,        label: 'PoE HAT — DIN mount', color: 'hsl(265 55% 66%)' },
-                  { icon: Lock,       label: 'MNTLS Sovereignty',   color: 'hsl(191 75% 48%)' },
-                  { icon: Eye,        label: 'SNMPv3 / RESTCONF',   color: 'hsl(4 72% 55%)' },
-                ].map((h) => (
-                  <div key={h.label} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                    <h.icon className="h-3 w-3 shrink-0" style={{ color: h.color }} />
-                    {h.label}
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
-                <CompatTag label="MINT Networking" />
-                <CompatTag label="Cisco / Arista / HP" />
-                <CompatTag label="Modbus RTU" />
-                <CompatTag label="CAN ISO-11898" />
-                <PatentTag gp="GP-#1849" />
-              </div>
-            </div>
-
-            {/* PenTest-Pi Elite */}
-            <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5 hover-elevate">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[hsl(4_72%_55%/0.3)] bg-[hsl(4_72%_55%/0.1)]">
-                    <Shield className="h-4 w-4 text-destructive" />
-                  </div>
-                  <div>
-                    <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-                      GP-#1850 · PTEX-CR · FAM-PTP
-                    </div>
-                    <div className="font-bold text-sm text-foreground">PenTest-Pi Elite</div>
-                  </div>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  <StatusDot status="preview" />
-                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'pentest-pi')} />
-                </div>
-              </div>
-
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Extends the FAM-PTP Pen Testing family into hardware attack surface assessment.
-                Adds RF spectrum capture (50 MHz–2 GHz), logic analysis, JTAG/SWD embedded debug,
-                and a 7-port HAK5 ecosystem dock. All captures are PCAP-hashed and CRTA-chained
-                back to the GP audit trail.
-              </p>
-
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { icon: Radio,        label: 'SDR HAT 50MHz–2GHz',  color: 'hsl(4 72% 55%)' },
-                  { icon: CircuitBoard, label: 'Logic Analyzer HAT 8ch', color: 'hsl(38 95% 56%)' },
-                  { icon: Wrench,       label: 'JTAG / SWD Debug HAT', color: 'hsl(265 55% 66%)' },
-                  { icon: Cpu,          label: 'HAK5 USB Hub Dock',    color: 'hsl(191 75% 48%)' },
-                  { icon: Eye,          label: 'PCAP auto-hash chain', color: 'hsl(150 52% 45%)' },
-                  { icon: Lock,         label: 'CRTA pentest receipts', color: 'hsl(4 72% 55%)' },
-                ].map((h) => (
-                  <div key={h.label} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                    <h.icon className="h-3 w-3 shrink-0" style={{ color: h.color }} />
-                    {h.label}
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
-                <CompatTag label="FAM-PTP" />
-                <CompatTag label="HAK5 Ecosystem" />
-                <CompatTag label="RTL-SDR" />
-                <CompatTag label="OpenOCD" />
-                <PatentTag gp="GP-#1850" />
-              </div>
-            </div>
-
-            {/* PCM-SIGNAL-Pi */}
-            <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5 hover-elevate">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[hsl(265_55%_66%/0.3)] bg-[hsl(265_55%_66%/0.1)]">
-                    <BarChart3 className="h-4 w-4" style={{ color: 'hsl(265 55% 66%)' }} />
-                  </div>
-                  <div>
-                    <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-                      GP-#1851 · PCMS-CR · FAM-PCM4
-                    </div>
-                    <div className="font-bold text-sm text-foreground">PCM-SIGNAL-Pi</div>
-                  </div>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  <StatusDot status="coming-soon" />
-                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'pcmsignal-pi')} />
-                </div>
-              </div>
-
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                A real-time telemetry compression node. Runs PCM^RTOS on-device to deliver 16:1
-                compression of analog sensor streams before relay, with sub-millisecond WCET-bounded
-                processing. 16-channel 24-bit ADC and CAN bus HATs feed directly into the
-                PCM codec pipeline.
-              </p>
-
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { icon: Cpu,       label: '16-ch 24-bit ADC HAT', color: 'hsl(265 55% 66%)' },
-                  { icon: Signal,    label: 'CAN Bus HAT ISO-11898', color: 'hsl(191 75% 48%)' },
-                  { icon: Zap,       label: 'PCM^RTOS codec on-device', color: 'hsl(38 95% 56%)' },
-                  { icon: Clock,     label: 'WCET-bounded gates',    color: 'hsl(150 52% 45%)' },
-                  { icon: Database,  label: '16:1 compression ratio',color: 'hsl(265 55% 66%)' },
-                  { icon: Lock,      label: 'CRTA telemetry chain',  color: 'hsl(4 72% 55%)' },
-                ].map((h) => (
-                  <div key={h.label} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                    <h.icon className="h-3 w-3 shrink-0" style={{ color: h.color }} />
-                    {h.label}
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
-                <CompatTag label="PCM^RTOS" />
-                <CompatTag label="FAM-PCM4" />
-                <CompatTag label="Nucleus" />
-                <CompatTag label="CRTA" />
-                <PatentTag gp="GP-#1851" />
-              </div>
-            </div>
-
-            {/* PostQuantum-Pi */}
-            <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5 hover-elevate">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[hsl(150_52%_45%/0.3)] bg-[hsl(150_52%_45%/0.1)]">
-                    <Lock className="h-4 w-4" style={{ color: 'hsl(150 52% 45%)' }} />
-                  </div>
-                  <div>
-                    <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-                      GP-#1852 · PQPI-CR · FAM-PQE
-                    </div>
-                    <div className="font-bold text-sm text-foreground">PostQuantum-Pi</div>
-                  </div>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  <StatusDot status="coming-soon" />
-                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'postquantum-pi')} />
-                </div>
-              </div>
-
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Extends FAM-PQE into dedicated field hardware. Runs an ML-KEM-768 key vault and
-                ML-DSA-65 signing engine on a hardened Pi 5 with ATECC608B secure element.
-                Enforces post-quantum comms for every node in the SovereignPi fleet — no
-                classical-only channels permitted after commissioning. Air-gap bridge mode
-                supported via USB sealed asset transfer.
-              </p>
-
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { icon: Lock,        label: 'ML-KEM-768 key vault',    color: 'hsl(150 52% 45%)' },
-                  { icon: Shield,      label: 'ML-DSA-65 signing engine', color: 'hsl(191 75% 48%)' },
-                  { icon: Cpu,         label: 'ATECC608B secure element', color: 'hsl(38 95% 56%)' },
-                  { icon: HardDrive,   label: 'Sealed asset USB bridge',  color: 'hsl(265 55% 66%)' },
-                  { icon: Eye,         label: 'PQ-only channel gate',     color: 'hsl(150 52% 45%)' },
-                  { icon: Activity,    label: 'SIEM bridge + C2 dispatch', color: 'hsl(4 72% 55%)' },
-                ].map((h) => (
-                  <div key={h.label} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                    <h.icon className="h-3 w-3 shrink-0" style={{ color: h.color }} />
-                    {h.label}
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
-                <CompatTag label="FAM-PQE" />
-                <CompatTag label="ML-KEM-768" />
-                <CompatTag label="ML-DSA-65" />
-                <CompatTag label="CNSA 2.0" />
-                <PatentTag gp="GP-#1852" />
-              </div>
-            </div>
-
-            {/* CMMC-Pi */}
-            <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5 hover-elevate">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[hsl(38_95%_56%/0.3)] bg-[hsl(38_95%_56%/0.1)]">
-                    <Eye className="h-4 w-4 text-primary" />
-                  </div>
-                  <div>
-                    <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-                      GP-#1853 · CCPI-CR · FAM-SCA
-                    </div>
-                    <div className="font-bold text-sm text-foreground">CMMC-Pi</div>
-                  </div>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  <StatusDot status="preview" />
-                  <LiveFleetBadge node={findFleetNode(fleetNodes, 'cmmc-pi')} />
-                </div>
-              </div>
-
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                A dedicated SpiderClaw compliance node that continuously scans the local OT/IT
-                network against CMMC L1 and L2 practices — without routing traffic off-premises.
-                Each scan cycle generates CRTA-chained evidence receipts that feed directly into
-                the SpiderClaw evidence hub. Replaces ad-hoc manual assessments with a
-                always-on, provable compliance heartbeat at the edge.
-              </p>
-
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { icon: Eye,       label: 'CMMC L1 + L2 practice scan', color: 'hsl(38 95% 56%)' },
-                  { icon: Network,   label: 'Local OT/IT network scope',   color: 'hsl(191 75% 48%)' },
-                  { icon: Lock,      label: 'CRTA evidence receipts',      color: 'hsl(150 52% 45%)' },
-                  { icon: Database,  label: 'SpiderClaw evidence feed',    color: 'hsl(265 55% 66%)' },
-                  { icon: Clock,     label: 'Continuous 24/7 heartbeat',   color: 'hsl(38 95% 56%)' },
-                  { icon: FileText,  label: 'On-device assessment report', color: 'hsl(4 72% 55%)' },
-                ].map((h) => (
-                  <div key={h.label} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                    <h.icon className="h-3 w-3 shrink-0" style={{ color: h.color }} />
-                    {h.label}
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
-                <CompatTag label="SpiderClaw" />
-                <CompatTag label="CMMC L1/L2" />
-                <CompatTag label="110 Practices" />
-                <CompatTag label="CRTA" />
-                <PatentTag gp="GP-#1853" />
-              </div>
-            </div>
-
-          </div>
-        </section>
-
-        {/* ══════════════════════════════════════════════════════════════════
-            Universal GPIO Upgrade Cards
-        ══════════════════════════════════════════════════════════════════ */}
-        <section>
-          <div className="mb-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            SovereignPi Universal HAT Upgrades
-          </div>
-          <p className="mb-4 text-sm text-muted-foreground">
-            Drop-in HAT upgrades compatible with every SovereignPi node. Stack as needed — each HAT is
-            inventoried in the CRTA asset register at commissioning.
-          </p>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <GpioUpgradeCard
-              icon={Zap}
-              name="PoE HAT"
-              desc="Power over Ethernet — eliminates separate power supply. Deploy anywhere with a Cat-6 run."
-              spec="IEEE 802.3af/at · 5V/4A max"
-              color="hsl(38 95% 56%)"
-            />
-            <GpioUpgradeCard
-              icon={HardDrive}
-              name="NVMe HAT"
-              desc="Replace the microSD with a PCIe Gen 3 NVMe SSD. 100× the IOPS, eliminates wear-out failures."
-              spec="PCIe M.2 2230/2242 · up to 2TB"
-              color="hsl(191 75% 48%)"
-            />
-            <GpioUpgradeCard
-              icon={Clock}
-              name="RTC HAT"
-              desc="Hardware real-time clock with battery backup. Maintains CRTA-grade timestamps through power loss."
-              spec="DS3231 · ±2ppm accuracy · CR2032"
-              color="hsl(265 55% 66%)"
-            />
-            <GpioUpgradeCard
-              icon={Lock}
-              name="Crypto HAT"
-              desc="ATECC608B secure element for hardware key storage. Private keys never leave silicon."
-              spec="ATECC608B · ECC P-256 / SHA-256 · I²C"
-              color="hsl(150 52% 45%)"
-            />
-            <GpioUpgradeCard
-              icon={Signal}
-              name="5G / LTE HAT"
-              desc="Cellular uplink for remote sites and air-gap bridge. Dual SIM, automatic failover."
-              spec="SIM7600 / RM520N · 4G/5G · GPS"
-              color="hsl(4 72% 55%)"
-            />
-            <GpioUpgradeCard
-              icon={Battery}
-              name="UPS HAT"
-              desc="Uninterruptible power supply with graceful-shutdown trigger. 4+ hour runtime on Pi 5."
-              spec="18650 cells · I²C fuel gauge · 5V/5A"
-              color="hsl(38 95% 56%)"
-            />
-          </div>
-        </section>
-
-        {/* ══════════════════════════════════════════════════════════════════
-            Architecture — How it connects
-        ══════════════════════════════════════════════════════════════════ */}
-        <section>
-          <div className="mb-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            SovereignPi Ecosystem Architecture
-          </div>
-          <p className="mb-4 text-sm text-muted-foreground">
-            Every SovereignPi node routes CRTA receipts through the GP sovereign chain. No raw telemetry,
-            no unauthenticated uplink — the proof chain starts at the physical sensor.
-          </p>
-
-          <div className="relative overflow-hidden rounded-lg border border-border bg-card p-6">
-            {/* Flow diagram */}
-            <div className="flex flex-col items-center gap-0">
-
-              {/* Top row — field nodes */}
-              <div className="flex w-full flex-wrap justify-center gap-3">
-                {[
-                  { name: 'FPE-HARVEST-Pi',   icon: Activity,  color: 'hsl(38 95% 56%)',  desc: 'EV data · labour · weather' },
-                  { name: 'MINT-Pi Indust.',  icon: Network,   color: 'hsl(191 75% 48%)', desc: 'OT segments · Modbus · CAN' },
-                  { name: 'PenTest-Pi Elite', icon: Shield,    color: 'hsl(4 72% 55%)',   desc: 'RF · PCAP · JTAG scan' },
-                  { name: 'PCM-SIGNAL-Pi',   icon: BarChart3,  color: 'hsl(265 55% 66%)', desc: '16-ch ADC · compressed feed' },
-                  { name: 'PostQuantum-Pi',   icon: Lock,      color: 'hsl(150 52% 45%)', desc: 'ML-KEM-768 · PQ key vault' },
-                  { name: 'CMMC-Pi',          icon: Eye,       color: 'hsl(38 95% 56%)',  desc: 'L1/L2 scan · CRTA receipts' },
-                ].map((node) => (
-                  <div
-                    key={node.name}
-                    className="flex flex-col items-center gap-1.5 rounded-md border px-3 py-2.5 text-center"
-                    style={{ borderColor: `${node.color}33`, backgroundColor: `${node.color}0a` }}
-                  >
-                    <node.icon className="h-4 w-4" style={{ color: node.color }} />
-                    <div className="font-mono text-[10px] font-bold" style={{ color: node.color }}>
-                      {node.name}
-                    </div>
-                    <div className="text-[9px] text-muted-foreground">{node.desc}</div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Connector arrows down to hub */}
-              <div className="flex h-8 w-full items-center justify-center">
-                <div className="h-full w-px border-l border-dashed border-border" />
-              </div>
-
-              {/* Hub */}
-              <div className="flex w-full max-w-xs flex-col items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/8 px-4 py-3 text-center">
-                <Server className="h-5 w-5 text-primary" />
-                <div className="font-mono text-[11px] font-bold text-primary">GP-HUB-Pi Pro</div>
-                <div className="text-[9px] text-muted-foreground">
-                  Local relay · CRTA chain · NVMe persistence · PoE+ fleet power
-                </div>
-              </div>
-
-              {/* Connector down to cloud */}
-              <div className="flex h-8 w-full items-center justify-center">
-                <div className="h-full w-px border-l border-dashed border-border" />
-              </div>
-
-              {/* Cloud services */}
-              <div className="flex w-full flex-wrap justify-center gap-3">
-                {[
-                  { name: 'Forward Plan Engine', icon: MapPin,   color: 'hsl(38 95% 56%)' },
-                  { name: 'VeriGate Audit',       icon: Lock,    color: 'hsl(150 52% 45%)' },
-                  { name: 'SpiderClaw CMMC',      icon: Eye,     color: 'hsl(191 75% 48%)' },
-                  { name: 'GP Relay / Hub',       icon: Wifi,    color: 'hsl(265 55% 66%)' },
-                ].map((svc) => (
-                  <div
-                    key={svc.name}
-                    className="flex items-center gap-1.5 rounded-md border border-border bg-background/60 px-2.5 py-1.5"
-                  >
-                    <svc.icon className="h-3 w-3" style={{ color: svc.color }} />
-                    <span className="font-mono text-[10px] text-muted-foreground">{svc.name}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Annotation */}
-            <p className="mt-4 text-center font-mono text-[9px] text-muted-foreground/50">
-              All inter-node traffic is CRTA-receipt-chained · No raw telemetry escapes the sovereign boundary
-            </p>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="flex flex-col items-center gap-3 rounded-lg border border-border bg-card px-6 py-8 text-center">
-          <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Deploy SovereignPi
-          </div>
-          <h3 className="text-lg font-bold text-foreground">
-            The mission is in hardware now. Let's put it in the field.
-          </h3>
-          <p className="max-w-lg text-sm text-muted-foreground">
-            SovereignPi nodes are procured, assembled, firmware-commissioned, and field-deployed
-            by Brown Federal Services. Every node arrives pre-registered in the GP sovereign chain,
-            ready to generate provable evidence from the moment it powers on.
-          </p>
-          <a href="https://www.brownfederalservices.com/contact" target="_blank" rel="noopener noreferrer">
-            <Button className="mt-1 gap-2 font-mono">
-              <ExternalLink className="h-4 w-4" />
-              Contact Brown Federal Services
-            </Button>
-          </a>
-        </section>
-
-        {/* ── AI Governer Model Installer ──────────────────────────────── */}
-        <section>
-          <div className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
-            AI Governer · Offline Governance Intelligence
-          </div>
-          <div className="relative overflow-hidden rounded-xl border border-primary/25 bg-card">
-            <div className="fpe-sweep pointer-events-none absolute inset-0 opacity-40" />
-            <div className="relative p-6 md:p-8">
-              <div className="flex flex-wrap items-center gap-2 mb-4">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-400">
-                  <Activity className="h-2.5 w-2.5" /> Offline-First
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/25 px-2.5 py-0.5 font-mono text-[10px] font-bold text-primary">
-                  <Shield className="h-2.5 w-2.5" /> CRTA-Sealed Receipts
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-0.5 font-mono text-[10px] text-cyan-400">
-                  DOE-STD-7101 · ANSI/EIA-748 · NRC IP 88100
-                </span>
-              </div>
-              <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10">
-                  <BarChart3 className="h-6 w-6 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-lg font-bold text-foreground">AI Governer for Pi Nodes</h3>
-                  <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground leading-relaxed">
-                    Each SovereignPi node can run the AI Governer locally via Ollama — analyzing schedule performance,
-                    PERT estimate integrity, EVM compliance, and forward plan risk without sending data to the cloud.
-                    Governance briefs are generated on-device, sealed with a CRTA receipt, and surfaced in the
-                    Forward Plan Engine's AI Governer tab.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {([
-                  { tier: 'Home Network', model: 'llama3.2:3b', ram: '2 GB RAM', time: '~8–15 s', cap: 'Schedule narrative, PERT flags', pull: 'ollama pull llama3.2:3b', color: 'border-sky-500/25 bg-sky-500/5', badge: '' },
-                  { tier: 'Enterprise LAN', model: 'llama3.1:8b', ram: '5 GB RAM', time: '~25–45 s', cap: 'Full EVM + ANSI/EIA-748 scan', pull: 'ollama pull llama3.1:8b', color: 'border-primary/35 bg-primary/8', badge: 'Recommended' },
-                  { tier: 'OT / Industrial', model: 'deepseek-r1:7b', ram: '5 GB RAM', time: '~30–60 s', cap: 'DOE-STD-7101 reasoning chain', pull: 'ollama pull deepseek-r1:7b', color: 'border-amber-500/25 bg-amber-500/5', badge: '' },
-                  { tier: 'Nuclear DMZ', model: 'deepseek-r1:7b', ram: '5 GB RAM', time: '~30–60 s', cap: 'NRC IP 88100 + MARSSIM review', pull: 'ollama pull deepseek-r1:7b', color: 'border-red-500/20 bg-red-500/5', badge: 'Air-Gapped' },
-                ] as const).map((entry) => (
-                  <div key={entry.tier} className={`rounded-xl border p-4 flex flex-col gap-3 ${entry.color}`}>
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">{entry.tier}</div>
-                        {entry.badge && (
-                          <span className="rounded bg-primary/15 border border-primary/25 px-1.5 py-0.5 font-mono text-[8px] font-bold text-primary">{entry.badge}</span>
-                        )}
-                      </div>
-                      <div className="mt-0.5 font-mono text-[13px] font-bold text-foreground">{entry.model}</div>
-                    </div>
-                    <div className="flex gap-2 font-mono text-[10px] text-muted-foreground flex-wrap">
-                      <span className="flex items-center gap-0.5"><Cpu className="h-2.5 w-2.5" /> {entry.ram}</span>
-                      <span className="flex items-center gap-0.5"><Clock className="h-2.5 w-2.5" /> {entry.time}</span>
-                    </div>
-                    <div className="text-[11px] text-foreground/60">{entry.cap}</div>
-                    <div className="mt-auto rounded bg-black/30 border border-border/20 px-2.5 py-1.5">
-                      <code className="font-mono text-[10px] text-emerald-400">{entry.pull}</code>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-5 grid gap-3 md:grid-cols-2">
-                <div className="rounded-lg border border-border/40 bg-card/40 p-4">
-                  <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Quick Setup on Pi</div>
-                  <div className="flex flex-col gap-1.5">
-                    {[
-                      'curl -fsSL https://ollama.ai/install.sh | sh',
-                      'ollama pull llama3.1:8b',
-                      'ollama serve &',
-                    ].map((cmd) => (
-                      <div key={cmd} className="rounded bg-black/40 border border-border/20 px-2.5 py-1.5">
-                        <code className="font-mono text-[11px] text-emerald-400">{cmd}</code>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="rounded-lg border border-border/40 bg-card/40 p-4">
-                  <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Governance Frameworks Applied</div>
-                  <div className="flex flex-col gap-1">
-                    {[
-                      ['DOE-STD-7101', 'EVMS compliance requirements'],
-                      ['ANSI/EIA-748', '32-criteria earned value management'],
-                      ['NRC IP 88100', 'Nuclear project schedule oversight'],
-                      ['DOE Order 413.3B', 'Capital asset project management'],
-                      ['MARSSIM / NUREG-1575', 'D&D survey schedule governance'],
-                    ].map(([code, desc]) => (
-                      <div key={code} className="flex items-center gap-2 text-[11px]">
-                        <span className="font-mono text-[9px] text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">{code}</span>
-                        <span className="text-muted-foreground">{desc}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center gap-2.5">
-                <a href="/projects/1/ai-governer">
-                  <Button className="gap-2 font-mono text-xs">
-                    <BarChart3 className="h-3.5 w-3.5" />
-                    Open AI Governer
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  className="gap-1.5 font-mono text-xs"
+                  onClick={() => { window.location.href = window.location.origin + import.meta.env.BASE_URL.replace(/\/$/, '') + '/agentic'; }}
+                >
+                  <Activity className="h-3.5 w-3.5" />
+                  Agentic Intelligence
+                </Button>
+                <a href="https://www.brownfederalservices.com/contact" target="_blank" rel="noopener noreferrer">
+                  <Button variant="outline" size="sm" className="gap-1.5 font-mono text-xs">
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Procure via BFS
                   </Button>
                 </a>
-                <p className="text-[11px] text-muted-foreground">
-                  Run a governance scan on any project · Ollama auto-detected at <code className="text-cyan-400">localhost:11434</code>
-                </p>
               </div>
             </div>
           </div>
@@ -1261,7 +654,6 @@ export default function Upgrades() {
 
         {/* ── Regulation Training Packs ───────────────────────────────────── */}
         <RegulationTrainingPacksSection />
-
       </div>
     </div>
   );

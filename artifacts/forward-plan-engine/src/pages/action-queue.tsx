@@ -279,7 +279,7 @@ export default function ActionQueue() {
               <div className="text-xs text-muted-foreground font-mono">
                 {actions.length} action{actions.length !== 1 ? 's' : ''} across {new Set(actions.map(a => a.category)).size} domains ·
                 Live from {' '}
-                <span className="text-foreground font-bold">EVM · Monte Carlo · Activities · Forward Plan · Forensics</span>
+                <span className="text-foreground font-bold">EVM · Monte Carlo · Activities · Forward Plan · Forensics · SACL</span>
               </div>
               <div className="flex gap-2">
                 <Link href={`/projects/${projectId}/simulation`}>
