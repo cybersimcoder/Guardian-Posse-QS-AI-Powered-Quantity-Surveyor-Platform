@@ -1010,6 +1010,13 @@ router.use(mcpIntelRouter);
 import { hak5RtosRouter } from "./hak5-rtos.js";
 router.use(hak5RtosRouter);
 
+// ── FAM-HNS Home Network Sovereignty Suite (GP-#1613–#1622) ──────────────────
+// Grandma-friendly home network protection. POST /hns/deploy is intentionally
+// PUBLIC (no auth) so unauthenticated users can register a new homeId.
+// MUST be before protectedRouter so the global requireAuth doesn't block it.
+import hnsRouter from "./hns.js";
+router.use(hnsRouter);
+
 // ── Protected routes must be mounted BEFORE ClaraNotes — ClaraNotes has a
 // broad router.use() auth guard that intercepts all requests if mounted first,
 // producing "Unauthorized — sign in to access ClaraNotes" on unrelated routes.
@@ -1023,12 +1030,6 @@ router.use(claraNotesCnRouter);
 // "Blockchain on blockchain with codewords." Bridges VTG × VG2 × VSF × SCO.
 import vgsRouter from "./vgs.js";
 router.use(vgsRouter);
-
-// ── FAM-HNS Home Network Sovereignty Suite (GP-#1613–#1622) ──────────────────
-// Bridges FAM-VSF (Sovereign Site Composer) + FAM-MNT (MINT Networking)
-// across the full OSI stack with IDMZ for home network cybersecurity governance.
-import hnsRouter from "./hns.js";
-router.use(hnsRouter);
 
 // ── FAM-PHN Personal Hub Networking Stack (GP-#2010–#2019) ───────────────────
 // Your own hardware on the Pi Chain. PHNI→WGAT→HNFW→MNAT→PQTL→HBWL→HSID→HNRL→HPSI→PHNX

@@ -58,7 +58,9 @@ async function deployHome(body: {
     credentials: "include",
     body: JSON.stringify(body),
   });
-  return r.json();
+  const data: DeployResult = await r.json();
+  if (!data.ok) throw new Error(data.error ?? `Server error ${r.status}`);
+  return data;
 }
 
 async function triggerLockdown(homeId: string): Promise<{ ok: boolean; lockdownReceipt: string; posture: string }> {
@@ -272,10 +274,8 @@ export default function HomeNetworkSovereignty() {
       },
     }),
     onSuccess: (data) => {
-      if (data.ok) {
-        setDeployResult(data);
-        setExistingHomeId(data.homeId);
-      }
+      setDeployResult(data);
+      setExistingHomeId(data.homeId);
     },
   });
 

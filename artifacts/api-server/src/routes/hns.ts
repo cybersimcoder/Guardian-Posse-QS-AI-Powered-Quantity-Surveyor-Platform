@@ -57,7 +57,9 @@ db.execute(sql`
 
 // ── POST /hns/deploy ─────────────────────────────────────────────────────────
 // Issue HNSVB-CR (VSF-MNT bridge) + HNSZN-CR (IDMZ zone) receipts.
-router.post("/hns/deploy", requireAuth, async (req: Request, res: Response) => {
+// No Clerk auth required — the homeId is the credential; anyone can register a
+// new homeId. Re-deploy of an EXISTING homeId is gated by owner_email check below.
+router.post("/hns/deploy", async (req: Request, res: Response) => {
   try {
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     const {
