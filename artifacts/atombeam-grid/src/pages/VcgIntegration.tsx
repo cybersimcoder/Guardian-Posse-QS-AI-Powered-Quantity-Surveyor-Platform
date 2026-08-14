@@ -9,7 +9,7 @@ import {
   encodeState, decodeState, verifyInjectivity, fcpVerify,
   wesEntropyBound, wesGate, rwaGate,
   type MlcState, type WesCell,
-} from "@workspace/neurpac-pcm";
+} from "@workspace/nucleus-pcm";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const API  = BASE.replace("/guardianposse-grid", "/api-server/api");

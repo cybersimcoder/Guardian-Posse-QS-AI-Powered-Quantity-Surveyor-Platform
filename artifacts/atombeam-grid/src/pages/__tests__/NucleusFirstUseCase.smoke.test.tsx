@@ -1,12 +1,12 @@
 /**
- * Module-integrity smoke test — atombeam-grid NeurPacFirstUseCase
+ * Module-integrity smoke test — atombeam-grid NucleusFirstUseCase
  * Imports a static image asset that vitest can't resolve → module-integrity-only.
  */
 import { describe, it, expect } from "vitest";
 
-describe("atombeam-grid NeurPacFirstUseCase — module integrity", () => {
+describe("atombeam-grid NucleusFirstUseCase — module integrity", () => {
   it("is skipped due to unresolvable static asset import in vitest", () => {
-    // NeurPacFirstUseCase.tsx imports @assets/gpPenTest_1784890901918.PNG
+    // NucleusFirstUseCase.tsx imports @assets/gpPenTest_1784890901918.PNG
     // which vitest cannot resolve without vite asset pipeline.
     // The import-time guard is satisfied by the route smoke test that mounts
     // this page through the full Vite dev server.

@@ -15,7 +15,7 @@
  *     distance (GCQ.1 property from formal/LeapB/GCQ_Properties.thy)
  *
  * Usage:
- *   pnpm --filter @guardian-posse/neurpac-sdk run build:codebook
+ *   pnpm --filter @guardian-posse/nucleus-sdk run build:codebook
  * Or via shell wrapper:
  *   bash scripts/offline/build-codebook.sh
  *

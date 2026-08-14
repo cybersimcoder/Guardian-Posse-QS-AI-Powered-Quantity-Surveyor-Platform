@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { flagAndRedact, type DcraFlag } from "@workspace/neurpac-pcm";
+import { flagAndRedact, type DcraFlag } from "@workspace/nucleus-pcm";
 import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";

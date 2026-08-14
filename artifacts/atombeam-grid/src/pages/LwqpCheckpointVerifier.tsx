@@ -24,7 +24,7 @@ import {
   type CheckpointCheckReport,
   type DcraRedactionResult,
   type LegalDocumentPipelineResult,
-} from "@workspace/neurpac-pcm";
+} from "@workspace/nucleus-pcm";
 import { Header } from "../components/Header";
 
 type TensorInfo = ReturnType<typeof listSafetensorsTensors>[number];
@@ -514,7 +514,7 @@ export default function LwqpCheckpointVerifier() {
             SDK equivalent — legal document pipeline
           </div>
           <pre className="overflow-x-auto text-xs bg-background/60 rounded p-3">
-{`import { flagAndRedact, signLegalDocumentPipeline, generateLegalPipelineKeypair } from "@workspace/neurpac-pcm";
+{`import { flagAndRedact, signLegalDocumentPipeline, generateLegalPipelineKeypair } from "@workspace/nucleus-pcm";
 
 const { redactedText } = flagAndRedact(documentText);
 // send redactedText directly to your own local model endpoint — not through this SDK
@@ -554,7 +554,7 @@ pnpm --filter @workspace/scripts run lwqp:verify -- \\
             directly in your own build/CI pipeline):
           </div>
           <pre className="overflow-x-auto text-xs bg-background/60 rounded p-3 mt-2">
-{`import { verifySafetensorsCheckpoint } from "@workspace/neurpac-pcm";
+{`import { verifySafetensorsCheckpoint } from "@workspace/nucleus-pcm";
 
 const report = await verifySafetensorsCheckpoint(fileBytes);
 report.result.receipt.entry.verdict; // DISTORTION_ACCEPTABLE | DISTORTION_EXCEEDS_BOUND`}

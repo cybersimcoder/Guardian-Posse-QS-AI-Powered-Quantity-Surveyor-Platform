@@ -1,5 +1,5 @@
 /**
- * @workspace/neurpac-pcm — orchestrator smoke tests
+ * @workspace/nucleus-pcm — orchestrator smoke tests
  *
  * These run entirely in surrogate mode — no hardware required.
  * Each test validates one PCM innovation behaves correctly.

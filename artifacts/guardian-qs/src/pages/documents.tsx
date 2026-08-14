@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { getApiBase, apiHeaders } from "@/lib/api";
-import { flagAndRedact } from "@workspace/neurpac-pcm";
+import { flagAndRedact } from "@workspace/nucleus-pcm";
 import {
   Upload, FileText, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp,
   Database, Eye, Shield, TrendingUp, Activity, GitBranch, Calendar,

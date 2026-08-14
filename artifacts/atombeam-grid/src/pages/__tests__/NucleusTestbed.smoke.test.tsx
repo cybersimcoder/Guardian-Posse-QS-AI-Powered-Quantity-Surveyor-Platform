@@ -25,9 +25,9 @@ beforeAll(() => {
 });
 afterEach(cleanup);
 
-describe("atombeam-grid NeurPacDeploymentEvidence — smoke", () => {
+describe("atombeam-grid NucleusTestbed — smoke", () => {
   it("renders without throwing", async () => {
-    const { default: C } = await import("../NeurPacDeploymentEvidence");
+    const { default: C } = await import("../NucleusTestbed");
     expect(() => render(React.createElement(C))).not.toThrow();
   });
 });

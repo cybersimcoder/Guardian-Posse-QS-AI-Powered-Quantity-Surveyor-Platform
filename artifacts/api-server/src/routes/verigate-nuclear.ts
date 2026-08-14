@@ -1,5 +1,5 @@
 /**
- * VeriGate Nuclear Anchor Routes — GP-NEURPAC-TEL-001
+ * VeriGate Nuclear Anchor Routes — GP-NUCLEUS-TEL-001
  *
  * Bridges nuclear decommissioning survey tools to the VeriGate
  * tamper-evident audit chain.

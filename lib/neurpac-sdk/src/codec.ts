@@ -1,5 +1,5 @@
 /**
- * NeurPac Field Codec — Node.js implementation
+ * Nucleus Field Codec — Node.js implementation
  *
  * Implements the same algorithmic design as nucleusCodec.ts (browser) but
  * uses Node.js built-in crypto for HMAC-SHA256 instead of WebCrypto.

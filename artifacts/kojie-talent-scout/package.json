@@ -56,7 +56,7 @@
     "@workspace/admin-emails": "workspace:*",
     "@workspace/api-client-react": "workspace:*",
     "@workspace/brand-tokens": "workspace:*",
-    "@workspace/neurpac-pcm": "workspace:*",
+    "@workspace/nucleus-pcm": "workspace:*",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "cmdk": "^1.1.1",

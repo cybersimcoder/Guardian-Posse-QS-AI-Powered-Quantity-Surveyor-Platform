@@ -8,7 +8,7 @@
  * Why this exists:
  *   Cloud models (GPT-5) have some GP context from training data. A locally-
  *   served 7–14B model (llama3.1, phi-3-mini, mistral-7b) knows nothing about
- *   Guardian Posse, VeriGate, PCM^RTOS, NeurPac, or the FAM patent chains.
+ *   Guardian Posse, VeriGate, PCM^RTOS, Nucleus, or the FAM patent chains.
  *   Without explicit knowledge injection the local model cannot answer questions
  *   about GP's products with any accuracy. These blocks are injected when
  *   `endpoint.isLocal === true`.
@@ -80,9 +80,9 @@ VeriGate has a Clerk-gated demo page. The /verigate route is the canonical speci
 `.trim(),
   },
 
-  pcm_rtos_neurpac: {
+  pcm_rtos_nucleus: {
     topics: [
-      "pcm", "pcm^rtos", "neurpac", "codec", "compression", "atombeam",
+      "pcm", "pcm^rtos", "nucleus", "codec", "compression", "atombeam",
       "nucleus", "nucleus codec", "codebook", "encoder", "decoder",
       "40%", "65%", "server reduction", "bandwidth reduction",
       "rtos", "real-time", "freertos", "safertos", "vxworks", "qnx",

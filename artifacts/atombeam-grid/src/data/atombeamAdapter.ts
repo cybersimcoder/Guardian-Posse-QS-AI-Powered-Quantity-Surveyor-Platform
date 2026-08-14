@@ -18,7 +18,7 @@
 // US11424760B2: "sourceblocks are segments of data to be compressed via behavior codebook"
 
 /** One atomically-compressed unit of raw telemetry. */
-export interface NeurPacSourceBlock {
+export interface NucleusSourceBlock {
   /** Raw bytes of one sourceblock (64, 128, or 200 bits per patent claims). */
   bytes: Uint8Array;
   /** Originating sensor/node identifier (e.g. "rpi-edge-A7"). */
@@ -98,7 +98,7 @@ export interface PcmEncoder {
    * The encoder stamps the CRTA tag over the codeword and codebook metadata.
    * @param block Raw sourceblock with sequence number.
    */
-  encode(block: NeurPacSourceBlock): Promise<PcmCodeword>;
+  encode(block: NucleusSourceBlock): Promise<PcmCodeword>;
   /** Currently active codebook ID. */
   codebookId(): string;
   /** Currently active codebook version. */

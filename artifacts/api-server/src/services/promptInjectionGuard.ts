@@ -29,7 +29,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { geminiText } from "../lib/webSearch.js";
-import { flagAndRedact, type DcraFlag } from "@workspace/neurpac-pcm";
+import { flagAndRedact, type DcraFlag } from "@workspace/nucleus-pcm";
 
 // Patterns documented in academic + industry prompt-injection corpora
 // (Greshake et al. 2023 "Not what you've signed up for"; OWASP LLM01).

@@ -9,7 +9,7 @@
  * mirror it, rather than regenerating on demand.
  *
  * To freeze a NEW run: run the harness, copy its out/telemetry-run-*.jsonl into
- * testbed/neurpac-harness/out/, update CANONICAL below, then re-run this script
+ * testbed/nucleus-harness/out/, update CANONICAL below, then re-run this script
  * and commit BOTH files. The drift guard (verigateTelemetryFixture.drift.test.ts)
  * fails CI if the public copy ever diverges from CANONICAL.
  */
@@ -23,7 +23,7 @@ const ROOT = resolve(here, "../../..");
 
 const CANONICAL = resolve(
   ROOT,
-  "testbed/neurpac-harness/out/telemetry-run-20260601-180945.jsonl",
+  "testbed/nucleus-harness/out/telemetry-run-20260601-180945.jsonl",
 );
 const PUBLIC_COPY = resolve(
   ROOT,

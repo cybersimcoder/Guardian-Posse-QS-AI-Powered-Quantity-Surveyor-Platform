@@ -17,7 +17,7 @@
 import {
   encodeState, decodeState, fcpVerify, wesEntropyBound, wesGate, rwaGate,
   type MlcState, type WesCell,
-} from "@workspace/neurpac-pcm";
+} from "@workspace/nucleus-pcm";
 
 // ── Config ────────────────────────────────────────────────────────────────────
 const ENDPOINT = (process.env.VCG_ENDPOINT ?? "http://localhost:8080/api/vcg").replace(/\/$/, "");

@@ -1,7 +1,7 @@
 /**
  * PCM-XVIII: Temporal Residual PCM (TRP) — Invention #38
  *
- * Extends NeurPac PCM from telemetry frames to multimedia video by operating
+ * Extends Nucleus PCM from telemetry frames to multimedia video by operating
  * on inter-frame residuals rather than raw source blocks. Three novel claims:
  *
  * TRP.1  KWW-gated residual coherence — same KWW stretched-exponential gate
@@ -20,7 +20,7 @@
  *         residuals index the residual codebook. WearOracle (PCM-I) integration
  *         flags hot residual patterns before they cause perceptual drift (TRP.3).
  *
- * Live production backing: wired into lib/neurpac-pcm; usable at the VeriGate
+ * Live production backing: wired into lib/nucleus-pcm; usable at the VeriGate
  * gateway to attest lossy or lossless multimedia video frames.
  * Filed 2026-07-07, GP-#38.
  */

@@ -1,8 +1,8 @@
 /**
- * NeurPac C2 — Reference Toben Endpoint
+ * Nucleus C2 — Reference Toben Endpoint
  *
  * This route implements the exact HTTP contract that Toben's SDK must satisfy
- * (see lib/neurpac-pcm/src/toben-adapter.ts — the TODO blocks).  It uses the
+ * (see lib/nucleus-pcm/src/toben-adapter.ts — the TODO blocks).  It uses the
  * PCM surrogate codec so the full pipeline — wear oracle, phase coherence,
  * evolution engine, CRTA chain, norm binding, PUF key — runs end-to-end with
  * zero external dependencies.
@@ -16,12 +16,12 @@
  *
  * PUBLIC endpoints (no auth — the C2 demo page calls these anonymously):
  *
- *   GET  /neurpac/c2/health           — probe endpoint; TobenSdkAdapter.probe() hits this
- *   GET  /neurpac/c2/status           — mode + corpus info
- *   GET  /neurpac/c2/frames           — full C2 corpus (24 representative frames)
- *   GET  /neurpac/c2/frames/next      — single frame by ?seq= (wraps around corpus)
- *   POST /neurpac/c2/encode           — encode a source block; full PCM result
- *   POST /neurpac/c2/decode           — decode a codeword; reconstructed frame
+ *   GET  /nucleus/c2/health           — probe endpoint; TobenSdkAdapter.probe() hits this
+ *   GET  /nucleus/c2/status           — mode + corpus info
+ *   GET  /nucleus/c2/frames           — full C2 corpus (24 representative frames)
+ *   GET  /nucleus/c2/frames/next      — single frame by ?seq= (wraps around corpus)
+ *   POST /nucleus/c2/encode           — encode a source block; full PCM result
+ *   POST /nucleus/c2/decode           — decode a codeword; reconstructed frame
  */
 
 import { Router, type Request, type Response } from "express";
@@ -484,11 +484,11 @@ function pcmEncode(
 // ── Routes ────────────────────────────────────────────────────────────────────
 
 /**
- * GET /neurpac/c2/health
+ * GET /nucleus/c2/health
  * Probe endpoint — TobenSdkAdapter.probe() calls this.
  * Must return 200 OK for the adapter to switch to live mode.
  */
-router.get("/neurpac/c2/health", (_req: Request, res: Response) => {
+router.get("/nucleus/c2/health", (_req: Request, res: Response) => {
   res.json({
     ok:          true,
     mode:        "reference",
@@ -500,10 +500,10 @@ router.get("/neurpac/c2/health", (_req: Request, res: Response) => {
 });
 
 /**
- * GET /neurpac/c2/status
+ * GET /nucleus/c2/status
  * Full status for the C2 demo page badge.
  */
-router.get("/neurpac/c2/status", (_req: Request, res: Response) => {
+router.get("/nucleus/c2/status", (_req: Request, res: Response) => {
   const tobenUrlConfigured = Boolean(process.env["TOBEN_SDK_URL"]);
   res.json({
     mode:                "reference",
@@ -522,25 +522,25 @@ router.get("/neurpac/c2/status", (_req: Request, res: Response) => {
 });
 
 /**
- * GET /neurpac/c2/frames
+ * GET /nucleus/c2/frames
  * Full C2 corpus.
  */
-router.get("/neurpac/c2/frames", (_req: Request, res: Response) => {
+router.get("/nucleus/c2/frames", (_req: Request, res: Response) => {
   res.json({ frames: C2_CORPUS, count: C2_CORPUS.length });
 });
 
 /**
- * GET /neurpac/c2/frames/next?seq=N
+ * GET /nucleus/c2/frames/next?seq=N
  * Single frame from the corpus by sequence number (wraps around).
  */
-router.get("/neurpac/c2/frames/next", (req: Request, res: Response) => {
+router.get("/nucleus/c2/frames/next", (req: Request, res: Response) => {
   const seq = parseInt(String(req.query["seq"] ?? "0"), 10) || 0;
   const frame = C2_CORPUS[seq % C2_CORPUS.length];
   res.json({ frame: { ...frame, seq } });
 });
 
 /**
- * POST /neurpac/c2/encode
+ * POST /nucleus/c2/encode
  *
  * Implements the Toben encode contract.
  * Request:  { seq: number; sensorId?: string; bytes?: string (hex) }
@@ -553,7 +553,7 @@ router.get("/neurpac/c2/frames/next", (req: Request, res: Response) => {
  * Everything else — the request/response shape, the CRTA chain, the verdict —
  * stays exactly as-is.
  */
-router.post("/neurpac/c2/encode", async (req: Request, res: Response) => {
+router.post("/nucleus/c2/encode", async (req: Request, res: Response) => {
   const { seq = 0, sensorId, bytes: bytesHex, biometricHash } = req.body as {
     seq?: number; sensorId?: string; bytes?: string; biometricHash?: string;
   };
@@ -621,7 +621,7 @@ router.post("/neurpac/c2/encode", async (req: Request, res: Response) => {
 });
 
 /**
- * POST /neurpac/c2/decode
+ * POST /nucleus/c2/decode
  *
  * Implements the Toben decode contract.
  * Request:  { bits, codebookId, version, sequence, crtaTag }
@@ -629,7 +629,7 @@ router.post("/neurpac/c2/encode", async (req: Request, res: Response) => {
  *
  * TODO (Toben): replace the lookup below with a call to your real decoder.
  */
-router.post("/neurpac/c2/decode", (req: Request, res: Response) => {
+router.post("/nucleus/c2/decode", (req: Request, res: Response) => {
   const { bits, sequence = 0 } = req.body as {
     bits?: string; codebookId?: string; version?: number;
     sequence?: number; crtaTag?: string;
@@ -664,7 +664,7 @@ router.post("/neurpac/c2/decode", (req: Request, res: Response) => {
 });
 
 /**
- * POST /neurpac/c2/consensus
+ * POST /nucleus/c2/consensus
  *
  * Innovation #1 — Cross-Node CRTA Consensus (Swarm C2).
  * Accepts N CRTA tags from independent nodes, builds a Merkle root,
@@ -673,7 +673,7 @@ router.post("/neurpac/c2/decode", (req: Request, res: Response) => {
  * Request:  { crtaTags: string[]; quorum?: number }
  * Response: { merkleRoot, nodeCount, quorum, quorumMet, consensusVerified }
  */
-router.post("/neurpac/c2/consensus", (req: Request, res: Response) => {
+router.post("/nucleus/c2/consensus", (req: Request, res: Response) => {
   const { crtaTags, quorum = 2 } = req.body as {
     crtaTags?: string[]; quorum?: number;
   };
@@ -699,13 +699,13 @@ router.post("/neurpac/c2/consensus", (req: Request, res: Response) => {
 });
 
 /**
- * GET /neurpac/c2/session/init
+ * GET /nucleus/c2/session/init
  * T001: Initialize a new session epoch. Resets the CRTA chain and PCM state.
  * Returns the new sessionId (embedded in every subsequent normCrtaTag HMAC material)
  * and sessionKey (public — used by offline verifier to confirm session binding).
  * Calling this before starting a stream prevents cross-session replay attacks.
  */
-router.get("/neurpac/c2/session/init", (_req: Request, res: Response) => {
+router.get("/nucleus/c2/session/init", (_req: Request, res: Response) => {
   const s = initSession();
   res.json({
     ...s,
@@ -716,13 +716,13 @@ router.get("/neurpac/c2/session/init", (_req: Request, res: Response) => {
 });
 
 /**
- * GET /neurpac/c2/bundle/export
+ * GET /nucleus/c2/bundle/export
  * T005: Export the current CRTA chain as a verifiable offline bundle.
  * The bundle can be verified by /verify-c2-bundle.html without any server access.
  * Chain entries include: seq, bits, normH, prev, normCrtaTag, crtaTag, verdict, epochMs.
  * The offline verifier re-derives crtaTags and walks the prev-chain.
  */
-router.get("/neurpac/c2/bundle/export", (_req: Request, res: Response) => {
+router.get("/nucleus/c2/bundle/export", (_req: Request, res: Response) => {
   const chain = [...crtaChainLog];
   const chainHead = chain.length > 0 ? chain[chain.length - 1]!.normCrtaTag : "genesis";
   res.json({
@@ -741,7 +741,7 @@ router.get("/neurpac/c2/bundle/export", (_req: Request, res: Response) => {
 });
 
 /**
- * POST /neurpac/c2/roe-legal
+ * POST /nucleus/c2/roe-legal
  * T003: VeriLegal + RoE Bridge.
  * Bundles a CRTA attestation receipt with a structured legal compliance verdict
  * mapping each RoE rule to its authoritative DoD/LOAC citation.
@@ -752,7 +752,7 @@ router.get("/neurpac/c2/bundle/export", (_req: Request, res: Response) => {
  * Request:  { frameSeq, crtaTag, normCrtaTag, roeStatus, roeRules }
  * Response: { crtaAttestation, legalVerdict, combinedBundleId, auditReceiptTag }
  */
-router.post("/neurpac/c2/roe-legal", (req: Request, res: Response) => {
+router.post("/nucleus/c2/roe-legal", (req: Request, res: Response) => {
   const {
     frameSeq = 0, crtaTag = "", normCrtaTag = "",
     roeStatus = "COMPLIANT", roeRules = [],
@@ -829,7 +829,7 @@ router.post("/neurpac/c2/roe-legal", (req: Request, res: Response) => {
   });
 });
 
-// ── POST /neurpac/c2/ingest  — C2 adapter telemetry intake ───────────────────
+// ── POST /nucleus/c2/ingest  — C2 adapter telemetry intake ───────────────────
 //
 // Brown Federal Services AI (and other whitelabel partners) POST one record per
 // C2 protocol frame from their adapter layer. GP does NOT receive the raw frame
@@ -870,7 +870,7 @@ interface IngestChainEntry {
 const ingestChain: IngestChainEntry[] = [];
 let ingestPrevTag = "genesis";
 
-router.post("/neurpac/c2/ingest", (req: Request, res: Response) => {
+router.post("/nucleus/c2/ingest", (req: Request, res: Response) => {
   const body = req.body as Partial<C2IngestBody>;
 
   // ── Validate required fields ──────────────────────────────────────────────
@@ -928,12 +928,12 @@ router.post("/neurpac/c2/ingest", (req: Request, res: Response) => {
     prevCrtaTag:     entry.prevCrtaTag,
     chainDepth:      ingestChain.length,
     complianceScope: entry.complianceScope,
-    note:            "Record chained. Export ingest bundle with GET /neurpac/c2/ingest/bundle",
+    note:            "Record chained. Export ingest bundle with GET /nucleus/c2/ingest/bundle",
   });
 });
 
-// GET /neurpac/c2/ingest/bundle — export the ingest CRTA chain for offline verification
-router.get("/neurpac/c2/ingest/bundle", (_req: Request, res: Response) => {
+// GET /nucleus/c2/ingest/bundle — export the ingest CRTA chain for offline verification
+router.get("/nucleus/c2/ingest/bundle", (_req: Request, res: Response) => {
   return res.json({
     format:    "neurpac-c2-ingest-bundle-v1",
     exportedAt: new Date().toISOString(),
@@ -950,17 +950,17 @@ router.get("/neurpac/c2/ingest/bundle", (_req: Request, res: Response) => {
 // console.  They delegate to the shared pentestC2Bridge service which pentest-pi
 // writes to on every findings/ingest and hkat call.
 //
-// No auth required on GET (same public posture as the rest of /neurpac/c2/*).
+// No auth required on GET (same public posture as the rest of /nucleus/c2/*).
 // The dispatch endpoint validates the command against the pentest-pi allowlist
 // inside the registered dispatchFn.
 
 /**
- * GET /neurpac/c2/pentest/findings
+ * GET /nucleus/c2/pentest/findings
  * Returns latest pen-test findings forwarded from Pi nodes (newest-first).
  * Query params:
  *   ?limit=N  (max 100, default 50)
  */
-router.get("/neurpac/c2/pentest/findings", (req: Request, res: Response) => {
+router.get("/nucleus/c2/pentest/findings", (req: Request, res: Response) => {
   const limit = Math.min(parseInt(String(req.query["limit"] ?? "50"), 10), 100);
   const findings  = getFindings(limit);
   const hkat      = getHkatEvents(20);
@@ -999,12 +999,12 @@ function requirePentestBridgeKey(req: Request, res: Response, next: () => void):
 }
 
 /**
- * GET /neurpac/c2/pentest/nodes
+ * GET /nucleus/c2/pentest/nodes
  * Returns registered pen-test nodes with online status + pending command counts.
  * Public read — consistent with other SpiderClaw C2 status endpoints.
  * Sensitive write operations (dispatch) still require PENTEST_API_KEY.
  */
-router.get("/neurpac/c2/pentest/nodes", (_req: Request, res: Response) => {
+router.get("/nucleus/c2/pentest/nodes", (_req: Request, res: Response) => {
   const nodes  = getNodes();
   const status = bridgeStatus();
   res.json({
@@ -1016,14 +1016,14 @@ router.get("/neurpac/c2/pentest/nodes", (_req: Request, res: Response) => {
 });
 
 /**
- * POST /neurpac/c2/pentest/dispatch
+ * POST /nucleus/c2/pentest/dispatch
  * SpiderClaw operator dispatches a command to a registered pen-test node.
  * The command is queued in the pentest-pi C2 queue — the Pi polls and executes.
  * Requires PENTEST_API_KEY — this is an operational control-plane write.
  *
  * Body: { nodeId, engagementId, command, params?, dispatchedBy? }
  */
-router.post("/neurpac/c2/pentest/dispatch", requirePentestBridgeKey, (req: Request, res: Response) => {
+router.post("/nucleus/c2/pentest/dispatch", requirePentestBridgeKey, (req: Request, res: Response) => {
   const { nodeId, engagementId, command, params = {}, dispatchedBy = "spiderclaw-operator" } =
     req.body as Partial<BridgeDispatchRequest & { params?: Record<string, unknown> }>;
 

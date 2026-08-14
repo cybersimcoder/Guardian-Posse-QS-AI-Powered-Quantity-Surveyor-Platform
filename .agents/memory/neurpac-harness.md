@@ -1,6 +1,6 @@
 ---
-name: NeurPac measurement harness design
-description: Non-obvious design constraints for testbed/neurpac-harness (synthetic data + zstd surrogate codec standing in for AtomBeam NeurPac). Read before changing corpus/drift/codec.
+name: Nucleus measurement harness design
+description: Non-obvious design constraints for testbed/nucleus-harness (synthetic data + zstd surrogate codec standing in for AtomBeam NeurPac). Read before changing corpus/drift/codec. Directory was renamed from neurpac-harness during the NeurPac→Nucleus rename.
 ---
 
 The harness must run end-to-end on SYNTHETIC telemetry with a SURROGATE codec and
@@ -36,7 +36,7 @@ Per-channel JS has a finite-sample noise floor (~0.04 at these split sizes); the
 injected-drift signal is ~1.0. Threshold is 0.10 (config.py) — above the floor,
 far below the signal. Histogram bins=16 in _feature_js keep variance low.
 **How to apply:** if you change split sizes or bin count, re-check that the
-control stays unflagged via `.venv/bin/python testbed/neurpac-harness/selftest.py`.
+control stays unflagged via `.venv/bin/python testbed/nucleus-harness/selftest.py`.
 
 ## Verify with the acceptance self-test
 selftest.py (no pytest dependency) asserts: all corpora bit-perfect, real corpora

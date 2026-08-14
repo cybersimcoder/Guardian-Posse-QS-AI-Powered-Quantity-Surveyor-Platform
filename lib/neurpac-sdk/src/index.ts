@@ -1,10 +1,10 @@
 /**
- * @guardian-posse/neurpac-sdk
+ * @guardian-posse/nucleus-sdk
  *
  * VPS field SDK — encoder / decoder nodes with Nucleus heartbeat.
  *
  * Quick start:
- *   import { createSession, encodeBuffer, decodePayload } from "@guardian-posse/neurpac-sdk";
+ *   import { createSession, encodeBuffer, decodePayload } from "@guardian-posse/nucleus-sdk";
  *
  *   const session = createSession();
  *   const result  = encodeBuffer(session, Buffer.from("sensor telemetry data"));

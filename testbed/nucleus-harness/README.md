@@ -18,10 +18,10 @@ AtomBeam.
 
 ```bash
 # from the repo root, using the project venv
-.venv/bin/python testbed/neurpac-harness/run.py
+.venv/bin/python testbed/nucleus-harness/run.py
 ```
 
-Outputs land in `testbed/neurpac-harness/out/`:
+Outputs land in `testbed/nucleus-harness/out/`:
 
 | Artifact | What it is |
 |----------|------------|

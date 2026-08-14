@@ -11,7 +11,7 @@
  *
  * Typical integration (Node or browser, same call):
  *
- *   import { verifySafetensorsCheckpoint, generateLwqpKeypair } from "@workspace/neurpac-pcm";
+ *   import { verifySafetensorsCheckpoint, generateLwqpKeypair } from "@workspace/nucleus-pcm";
  *
  *   const { secretKey, publicKey } = generateLwqpKeypair();
  *   const report = await verifySafetensorsCheckpoint(fileBytes, { secretKey, publicKey });

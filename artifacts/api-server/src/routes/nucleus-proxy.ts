@@ -19,6 +19,19 @@
 import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
 import { embeddedCodec, nc2Encode, nc2Decode } from "../lib/embeddedCodec.js";
+import { encodeFull, decodeFull } from "../../../../lib/neurpac-sdk/src/fastCodec.js";
+import { createSession, type CodebookEntry } from "../../../../lib/neurpac-sdk/src/codec.js";
+
+// ── Module-level Nucleus Full codec cache ─────────────────────────────────────
+// Built once per process; shared across all encode/decode calls in embedded mode.
+// createSession() with no key uses deterministic initial centroids (codec.ts L63).
+let _codebook: CodebookEntry[] | null = null;
+let _cachedLut: Uint8Array | null = null;
+
+function getCodebook(): CodebookEntry[] {
+  if (!_codebook) _codebook = createSession().codebook;
+  return _codebook;
+}
 
 const router = Router();
 
@@ -78,11 +91,31 @@ router.post("/nucleus/encode", async (req: Request, res: Response) => {
     return;
   }
 
-  // Embedded mode: use in-process codec (GP-#1137 NECB)
+  // Embedded mode: five-phase Nucleus full pipeline (GP-#1137 NECB)
+  // Phases 1–5: LZ pre-scan → entropy gate → GCQ LUT + Huffman
   if (embeddedCodec.active && embeddedCodec.encoderUp) {
-    const data = (body as { data: string }).data;
-    const result = nc2Encode(typeof data === "string" ? data : JSON.stringify(data));
-    res.json(result);
+    const raw = (body as { data: string }).data;
+    const str = typeof raw === "string" ? raw : JSON.stringify(raw);
+    const buf = Buffer.from(str, "utf8");
+
+    const result = encodeFull(getCodebook(), buf, { lutCache: _cachedLut ?? undefined });
+    _cachedLut = result.lut;   // reuse across calls — skips the 5 ms LUT rebuild
+
+    // Advance the embedded codec block counter (GCQ blocks only; LZ/raw excluded)
+    embeddedCodec.blocksEncoded += result.stats.gcqBytes >> 1;
+
+    res.json({
+      ok:            true,
+      compressed:    Buffer.from(result.packed).toString("base64"),
+      originalBytes: result.originalBytes,
+      packedBytes:   result.packedBytes,
+      ratio:         result.compressionRatio,
+      mode:          "nucleus-full",
+      blockId:       crypto.randomBytes(8).toString("hex"),
+      receiptId:     crypto.randomBytes(8).toString("hex"),
+      seq:           embeddedCodec.blocksEncoded,
+      stats:         result.stats,
+    });
     return;
   }
 
@@ -105,13 +138,23 @@ router.post("/nucleus/decode", async (req: Request, res: Response) => {
     return;
   }
 
-  // Embedded mode: use in-process codec (GP-#1137 NECB)
+  // Embedded mode: dispatch on mode field for backward compatibility
   if (embeddedCodec.active && embeddedCodec.decoderUp) {
-    const compressed = (body as { compressed?: string }).compressed;
+    const { compressed, mode } = body as { compressed?: string; mode?: string };
     if (!compressed) {
       res.status(400).json({ ok: false, error: '"compressed" field required' });
       return;
     }
+
+    if (mode === "nucleus-full") {
+      // Five-phase decode: reads originalBytes header, dispatches GCQ/LZ/RAW tokens
+      const encoded = new Uint8Array(Buffer.from(compressed, "base64"));
+      const decoded = decodeFull(getCodebook(), encoded);
+      res.json({ ok: true, data: decoded.toString("utf8"), mode: "nucleus-full" });
+      return;
+    }
+
+    // Legacy nc2 path (payloads encoded before the Phase 1–5 upgrade)
     const result = nc2Decode(compressed);
     res.json(result);
     return;

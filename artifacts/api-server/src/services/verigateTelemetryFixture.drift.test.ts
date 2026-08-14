@@ -18,7 +18,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(here, "../../../..");
 const CANONICAL = resolve(
   ROOT,
-  "testbed/neurpac-harness/out/telemetry-run-20260601-180945.jsonl",
+  "testbed/nucleus-harness/out/telemetry-run-20260601-180945.jsonl",
 );
 const PUBLIC_COPY = resolve(
   ROOT,

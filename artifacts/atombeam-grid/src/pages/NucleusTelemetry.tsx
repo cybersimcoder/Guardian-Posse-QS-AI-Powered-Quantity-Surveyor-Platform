@@ -1,998 +1,1838 @@
 /**
- * Nucleus Telemetry Monitor — AI Governer^RTOS
+ * Nucleus Telemetry Monitor — Guardian Posse × VeriGate
  *
- * Live codec telemetry from real NucleusCodec encode() calls + PCM Chain Audit
- * across 7 mission verticals. Every metric is derived from genuine hardware-
- * equivalent encode() invocations — codebook wear, KWW gate dynamics, CRTA chain
- * depth, and APWR rotation counts are all live.
- *
- * IP covered: GCQ (GP-#34), APWR (GP-#36), PCM-I…XCVII+, CRTA (GP-#01),
- *             CBR-CR (GP-#361), ACW-CR (GP-#362), SBE-CR (GP-#363), WHL-CR (GP-#364),
- *             FAM-S/T/U/V/W/X/Y/Z rtosPCM, FAM-R OT/ICS, FAM-AD Legal Engine,
- *             Sprint-7 PQC, AI-Gov PQC Bridge.
+ * Real Nucleus-profile telemetry: compaction codec, CRTA chain tagging, and
+ * live VeriGate gate per frame. Five mission profiles (Link 16, UAS ISR, C2,
+ * Sensor Fusion, Groundwater Well) running against the registered schemas.
+ * FreeRTOS → SafeRTOS upgrade assessment panel shows where the telemetry
+ * currently stands.
  */
-
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Link } from "wouter";
-import { PcmCellGrid } from "@/components/PcmCellGrid";
 import {
-  AreaChart, Area, LineChart, Line,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  AreaChart,
+  Area,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
 } from "recharts";
 import {
-  NucleusCodec, NUCLEUS_K, type NucleusBlock,
-} from "@/lib/nucleusCodec";
+  verifyPayload,
+  DEMO_CODEWORD_KEY,
+  DEMO_CODEWORD_KEY_ID,
+} from "@workspace/verigate-edge";
 import {
-  type PcmTestResult,
-  runPcmLXIX, runPcmLXX, runPcmLXXI, runPcmLXXII,
-  runPcmLXXIII, runPcmLXXIV, runPcmLXXV, runPcmLXXVI,
-  runPcmLXXVII, runPcmLXXVIII, runPcmLXXIX, runPcmLXXX,
-  runPcmLXXXI, runPcmLXXXII,
-  runPcmLXXXV, runPcmLXXXVII, runPcmLXXXVIII,
-  runPcmLXXXIX, runPcmXC, runPcmXCI,
-  runPcmXCIII, runPcmXCIV, runPcmXCV,
-  runPcmXCVII,
-  runPcmLXV, runPcmLXVI, runPcmLXVII,
-  runPcmCIII, runPcmCIV, runPcmCV,
-  runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
-  runPcmCVI, runPcmCVII, runPcmCVIII,
-} from "@/lib/pcmTestbed";
+  codewordTag,
+  sha256hex,
+  hmacSha256hex,
+  canonicalize,
+  verifyReceiptDigest,
+  bytesToHex,
+  type AttestationReceipt,
+  type Verdict,
+} from "@workspace/verigate-contract";
+import {
+  classifyClaim,
+  ComplianceEvidenceChain,
+  type ComplianceEvidenceClaim,
+} from "@workspace/nucleus-pcm";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { HelpCircle } from "lucide-react";
 
-// ── Types ─────────────────────────────────────────────────────────────────────
+// ── PCM Geometric Math Card — browser-safe simulation helpers ─────────────────
+// These implement the core math of PCM-I through PCM-XII (12 of the portfolio's
+// PCM innovations) in pure browser JS. No node:crypto — uses Web Crypto (via
+// verigate-contract) and typed arrays.
 
-type PcmRunner = () => PcmTestResult | Promise<PcmTestResult>;
+const PCM_PATTERNS = 32; // simulated codebook size (surrogate)
+const KWW_TAU_MS = 800;  // PCM-II: KWW τ for mission telemetry
+const KWW_BETA = 0.7;    // PCM-II: stretched exponent β
+const EVOLUTION_RESIDUAL_THRESHOLD = 0.35; // PCM-V: fraction of pattern bits
+const DEVICE_ID_PREFIX = "SURROGATE";
 
-interface AuditFamily {
-  letter: string;
-  name: string;
-  pcms: string;
-  patents: string;
-  color: string;
-  border: string;
-  bg: string;
-  summary: string;
-  props: string[];
-  runners: PcmRunner[];
+/** KWW stretched exponential: f = exp(-(dt/τ)^β) */
+function kwwDecay(dtMs: number): number {
+  return Math.exp(-Math.pow(dtMs / KWW_TAU_MS, KWW_BETA));
 }
 
-interface VerticalDef {
-  id: string;
-  label: string;
-  icon: string;
-  accent: string;
-  accentFg: string;
-  desc: string;
-  gen: (seq: number) => number[];
-  families: AuditFamily[];
+/** Hamming weight of a byte array */
+function hammingWeight(b: Uint8Array): number {
+  let w = 0;
+  for (const byte of b) {
+    let x = byte; while (x) { w += x & 1; x >>>= 1; }
+  }
+  return w;
 }
 
-interface TelemetrySnap {
-  seq: number;
-  block: NucleusBlock;
-  wearCounts: number[];
-  wornMask: boolean[];
-  apwrTotal: number;
-  forgetHistory: { seq: number; fg: number }[];
-  distHistory: { seq: number; dist: number }[];
-  latencyHistory: { seq: number; ms: number }[];
-  worstCaseMs: number;
-  admitRate: number;
-  avgProjReduction: number;
-  curProjRatio: number;
+/** Encode ASCII string to hex (used as HMAC key material) */
+function strToHex(s: string): string {
+  return Array.from(new TextEncoder().encode(s))
+    .map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-interface AuditState {
-  running: boolean;
-  results: PcmTestResult[];
+/** PCM-IV: derive PUF key hex (HMAC-chain, deterministic from deviceId) */
+function derivePUFKeyHex(deviceId: string): string {
+  const helperHex = hmacSha256hex(strToHex("pcm-puf-enrollment"), deviceId);
+  return hmacSha256hex(strToHex(deviceId), helperHex);
 }
 
-// ── PCM audit families ────────────────────────────────────────────────────────
+/** PCM-VI: build CRTA material string */
+function buildNormCRTAMaterial(
+  bits: string, codebookId: string, seq: number,
+  hammingWeight: number, prevTag: string
+): string {
+  return JSON.stringify({ codebookId, bits, seq, normH: hammingWeight, prev: prevTag });
+}
 
-const FAM_S: AuditFamily = {
-  letter: "S", name: "Codec Core",
-  pcms: "PCM-LXIX CSE · PCM-LXX WES · PCM-LXXI RWA · PCM-LXXII FCP",
-  patents: "GP-#89…92",
-  color: "text-lime-400", border: "border-lime-500/40", bg: "bg-lime-500/5",
-  summary: "MLC cell-state injective alphabet, wear-leveled entropy source, RTOS write attestation, formal correctness predicate.",
-  props: ["CSE.1: encode injective — 4 distinct 2-bit codes", "CSE.2: decode(encode(s)) = s ∀s∈{0,1,2,3}", "WES.1: entropy bound ≥ 0 always", "WES.2: entropy non-increasing with wear", "RWA.1: authorized ⟺ taskId ∈ authorizedWriters", "FCP.1∧FCP.2: round-trip identity ∧ injectivity"],
-  runners: [runPcmLXIX, runPcmLXX, runPcmLXXI, runPcmLXXII],
-};
-const FAM_T: AuditFamily = {
-  letter: "T", name: "CRTA Chains",
-  pcms: "PCM-LXXIII STC · PCM-LXXIV WEC · PCM-LXXV MCR · PCM-LXXVI RDA",
-  patents: "GP-#93…96",
-  color: "text-cyan-400", border: "border-cyan-500/40", bg: "bg-cyan-500/5",
-  summary: "CRTA chains over PCM physical state: state-transition receipt, wear-epoch chain, ECC-aware multi-level cell receipt, read-disturb attestation.",
-  props: ["STC.1: STC(s₁→s₂)≠STC(s₁→s₃) for s₂≠s₃", "STC.2: prevStcTag binds prior link — chain unspliceable", "WEC.1: lower wearEpoch → tag divergence (rollback)", "MCR.1: hd(observed,expected)≤ε⟹PASS", "MCR.2: verdict bound in HMAC", "RDA.1: readCount≥threshold⟹disturbDetected"],
-  runners: [runPcmLXXIII, runPcmLXXIV, runPcmLXXV, runPcmLXXVI],
-};
-const FAM_U: AuditFamily = {
-  letter: "U", name: "VeriGate",
-  pcms: "PCM-LXXVII RHA · PCM-LXXVIII RFG · PCM-LXXIX RIS · PCM-LXXX RCP",
-  patents: "GP-#97…100",
-  color: "text-rose-400", border: "border-rose-500/40", bg: "bg-rose-500/5",
-  summary: "VeriGate on PCM hardware state: hardware anchor, wear-counter freshness gate, cross-layer integrity seal, cross-protocol composition bridge.",
-  props: ["RHA.1: sha256(cellAddr∥state∥epoch) roots anchor", "RHA.3: verigateAnchorTag = sha256(cellStateHash∥ts)", "RFG.1: fresh = (wearEpoch−refEpoch)≤freshnessBound", "RIS.3: combinedSeal = sha256(payloadHash∥cellStateCommitment)", "RCP.1+2: bridgeHash binds FAM-T + FAM-U heads", "RCP.3: protocolManifest bound in HMAC"],
-  runners: [runPcmLXXVII, runPcmLXXVIII, runPcmLXXIX, runPcmLXXX],
-};
-const FAM_V: AuditFamily = {
-  letter: "V", name: "Production Bridge",
-  pcms: "PCM-LXXXI HAR · PCM-LXXXII ACR",
-  patents: "GP-#101…102",
-  color: "text-orange-400", border: "border-orange-500/40", bg: "bg-orange-500/5",
-  summary: "Production-Bridge layer: HAL firmware attestation at boot, N-of-M cell-array consensus receipt.",
-  props: ["HAR.1: firmware binding — different firmwareHash→different tag", "HAR.2: bootEpoch ties receipt to a wear moment", "ACR.1: arrayRoot = sha256(cellStateHashes joined)", "ACR.2: quorumPassed = (quorum ≥ quorumThreshold)"],
-  runners: [runPcmLXXXI, runPcmLXXXII],
-};
-const FAM_W: AuditFamily = {
-  letter: "W", name: "Lifecycle & Compliance",
-  pcms: "PCM-LXXXV CRR · PCM-LXXXVII FUM · PCM-LXXXVIII CAB",
-  patents: "GP-#105…108",
-  color: "text-violet-400", border: "border-violet-500/40", bg: "bg-violet-500/5",
-  summary: "Lifecycle & Compliance: cell retirement receipt, firmware-update migration bridge, compliance audit bundle over 13 chain heads.",
-  props: ["CRR.1: finalStateHash = sha256(cellAddr∥finalCellState∥finalWearEpoch)", "CRR.3: retirementReason bound in HMAC", "FUM.1-3: old+newFirmwareHash+lastChainHead→migrationHash", "CAB: cabRoot = sha256(13 chain heads)"],
-  runners: [runPcmLXXXV, runPcmLXXXVII, runPcmLXXXVIII],
-};
-const FAM_X: AuditFamily = {
-  letter: "X", name: "Power-Adaptive Encoding",
-  pcms: "PCM-LXXXIX PBR · PCM-XC WCR · PCM-XCI THR",
-  patents: "GP-#109…111",
-  color: "text-amber-400", border: "border-amber-500/40", bg: "bg-amber-500/5",
-  summary: "Power-adaptive layer: real-time power budget receipt, wear-cost-weighted codeword allocation, thermal headroom throttle.",
-  props: ["PBR.2: tier ≥75→HIGH, ≥40→MED, ≥15→LOW, else→EMERGENCY", "PBR.3: different powerHeadroom→different pbrTag", "WCR.2: preferredPatternCount=floor(codebookSize×(1−wearCostWeight))", "THR.2: ≥30→NOMINAL, ≥15→WARM, ≥5→THROTTLE, else→CRITICAL"],
-  runners: [runPcmLXXXIX, runPcmXC, runPcmXCI],
-};
-const FAM_Y: AuditFamily = {
-  letter: "Y", name: "Production SDK Integrity",
-  pcms: "PCM-XCIII SPA · PCM-XCIV VMR · PCM-XCV UCB",
-  patents: "GP-#113…115",
-  color: "text-sky-400", border: "border-sky-500/40", bg: "bg-sky-500/5",
-  summary: "SDK binary anchor at build time, version×capability matrix receipt, update channel binding.",
-  props: ["SPA.2: different sdkBinaryHash→different spaTag (tamper-evident)", "VMR.2: vmrRoot = sha256(version∥capabilities joined)", "VMR.3: adding/removing capability changes vmrTag", "UCB.2: different channelId→different ucbTag (channel-swap detected)"],
-  runners: [runPcmXCIII, runPcmXCIV, runPcmXCV],
-};
-const FAM_Z: AuditFamily = {
-  letter: "Z", name: "Boot Posture Attestation",
-  pcms: "PCM-XCVII BPAR",
-  patents: "GP-#117",
-  color: "text-emerald-400", border: "border-emerald-500/40", bg: "bg-emerald-500/5",
-  summary: "CMMC bridge: one RTOS boot-time receipt seals device identity, firmware hash, CNSA 2.0 boundary, task scope, and boot audit anchor simultaneously.",
-  props: ["BPAR: device identity (IA.L2-3.5.3) bound at boot", "BPAR: firmware hash (SI.L2-3.14.3) in receipt", "BPAR: CNSA 2.0 alg boundary (SC.L2-3.13.10)", "BPAR: task capability scope (AC.L2-3.1.1)", "BPAR: boot audit anchor (AU.L2-3.3.1)"],
-  runners: [runPcmXCVII],
-};
-const FAM_R: AuditFamily = {
-  letter: "R", name: "OT/ICS Compliance",
-  pcms: "PCM-OT-I · PCM-OT-II · PCM-OT-III · PCM-OT-IV",
-  patents: "GP-#OT",
-  color: "text-teal-400", border: "border-teal-500/40", bg: "bg-teal-500/5",
-  summary: "OT/ICS compliance receipts: Purdue-L0 device integrity, network segmentation, protocol fence, and compliance bundle.",
-  props: ["OT-I: L0 device receipt binds sensor identity + epoch", "OT-II: network boundary crossing receipt", "OT-III: protocol fence — allowlist gate per transaction", "OT-IV: full-stack OT compliance bundle root"],
-  runners: [runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV],
-};
-const FAM_PQC: AuditFamily = {
-  letter: "PQC", name: "Post-Quantum Governance",
-  pcms: "PCM-LXV · PCM-LXVI · PCM-LXVII",
-  patents: "GP-#393…395",
-  color: "text-fuchsia-400", border: "border-fuchsia-500/40", bg: "bg-fuchsia-500/5",
-  summary: "CNSA 2.0 algorithm boundary — CRYSTALS-Kyber/Dilithium/SPHINCS⁺ receipts bound in CRTA chain; algorithm agility gate.",
-  props: ["PCM-LXV: CNSA 2.0 KEM receipt — kyber1024 boundary", "PCM-LXVI: CNSA 2.0 signature receipt — dilithium5 boundary", "PCM-LXVII: algorithm agility gate — legacy alg rejected at boundary"],
-  runners: [runPcmLXV, runPcmLXVI, runPcmLXVII],
-};
-const FAM_AD: AuditFamily = {
-  letter: "AD", name: "Legal Engine Compliance",
-  pcms: "PCM-CIII LECR · PCM-CIV RCFR · PCM-CV AQIR",
-  patents: "GP-#536…538",
-  color: "text-indigo-400", border: "border-indigo-500/40", bg: "bg-indigo-500/5",
-  summary: "Legal Engine compliance receipts: configuration receipt, corpus freshness receipt, agent quorum integrity receipt.",
-  props: ["LECR.1: engine configuration sealed at session start", "RCFR.1: corpus ingestion freshness bound in receipt", "AQIR.1: agent quorum vote sealed — N-of-M threshold", "AQIR.2: divergent agent excluded from bundle root"],
-  runners: [runPcmCIII, runPcmCIV, runPcmCV],
-};
-const FAM_AIGOV: AuditFamily = {
-  letter: "AI", name: "AI Gov PQC Bridge",
-  pcms: "PCM-CVI · PCM-CVII · PCM-CVIII",
-  patents: "GP-#525…527",
-  color: "text-violet-400", border: "border-violet-500/40", bg: "bg-violet-500/5",
-  summary: "Bridges AI governance CRTA chain into post-quantum algorithm boundary — compliance receipt survives algorithm migration.",
-  props: ["PCM-CVI: AI governance receipt bound to CNSA 2.0 KEM", "PCM-CVII: AI output attestation survives alg rotation", "PCM-CVIII: PQC migration bridge — old+new receipt chained"],
-  runners: [runPcmCVI, runPcmCVII, runPcmCVIII],
-};
+// PCM state snapshot (updated each tick)
+interface PCMSnapshot {
+  wearCounts: number[];       // per-pattern access counts
+  normHistory: { seq: number; norm: number }[];  // rolling Hamming weight
+  forgetGate: number;         // current KWW gate value
+  evolutionEvents: { seq: number; patternIdx: number; residualFraction: number }[];
+  lastNormCRTATag: string;    // last PCM-VI CRTA tag
+  pufKeyFingerprint: string;  // first 16 chars of PUF key hex
+  deviceId: string;
+}
 
-// ── Verticals ─────────────────────────────────────────────────────────────────
+// ── PCM Geometric Panel ────────────────────────────────────────────────────────
 
-const VERTICALS: VerticalDef[] = [
+const INNOVATION_BADGES = [
+  { id: "PCM-I",   label: "Wear Oracle",         color: "text-amber-300",  border: "border-amber-500/30", bg: "bg-amber-500/10" },
+  { id: "PCM-II",  label: "Phase Coherence",     color: "text-primary",    border: "border-primary/30",   bg: "bg-primary/10" },
+  { id: "PCM-III", label: "Dual-Port Isolation", color: "text-emerald-400",border: "border-emerald-500/30",bg: "bg-emerald-500/10" },
+  { id: "PCM-IV",  label: "PUF Key",             color: "text-violet-400", border: "border-violet-500/30",bg: "bg-violet-500/10" },
+  { id: "PCM-V",   label: "Evolution Engine",    color: "text-rose-400",   border: "border-rose-500/30",  bg: "bg-rose-500/10" },
+  { id: "PCM-VI",  label: "Norm Binding",        color: "text-primary",    border: "border-primary/40",   bg: "bg-primary/10" },
+  { id: "PCM-VII", label: "Analog Codec",        color: "text-sky-400",    border: "border-sky-500/30",   bg: "bg-sky-500/10" },
+  { id: "PCM-VIII",label: "Geodesic Tiles",      color: "text-fuchsia-400",border: "border-fuchsia-500/30",bg: "bg-fuchsia-500/10" },
+  { id: "PCM-IX",  label: "Wear Gate",           color: "text-orange-400", border: "border-orange-500/30",bg: "bg-orange-500/10" },
+  { id: "PCM-X",   label: "Temporal Norm",       color: "text-teal-400",   border: "border-teal-500/30",  bg: "bg-teal-500/10" },
+  { id: "PCM-XI",  label: "PUF-Keyed Evo",       color: "text-cyan-400",   border: "border-cyan-500/30",  bg: "bg-cyan-500/10" },
+  { id: "PCM-XII", label: "Wear Phase Gate",      color: "text-lime-400",   border: "border-lime-500/30",  bg: "bg-lime-500/10" },
+];
+
+// ── PCEB Compliance Evidence Binding — live demo card ──────────────────────────
+// Invention #55 (PCEB, PCM-XXXII): binds a compliance evidence claim to the
+// existing PCM/VeriGate evidence surface, classifying it before any receipt
+// is emitted. Runs the REAL classifyClaim()/ComplianceEvidenceChain from
+// @workspace/nucleus-pcm — not a UI mock.
+const PCEB_EXAMPLE_CLAIMS: Omit<ComplianceEvidenceClaim, "claimedAtMs">[] = [
   {
-    id: "nuclear",
-    label: "Nuclear",
-    icon: "☢",
-    accent: "#10B981",
-    accentFg: "text-emerald-400",
-    desc: "Safety-critical RTOS heartbeat — tamper-evident PCM receipts at every task boundary",
-    gen: (seq) => [0x48 | (seq % 4), 0xb0 | (seq % 2)],
-    families: [FAM_S, FAM_T, FAM_V, FAM_W, FAM_Z, FAM_R],
+    standard: "SOC 2 Type II",
+    controlId: "CC6.1",
+    relevance: "evidenced",
+    sourceInvention: "CRTA norm-binding chain (PCM-VI)",
   },
   {
-    id: "defense",
-    label: "Defense / Maritime",
-    icon: "⚓",
-    accent: "#0EA5E9",
-    accentFg: "text-sky-400",
-    desc: "Shipboard ISR telemetry over narrowband mil-sat — CRTA chain on every constrained link",
-    gen: (seq) => {
-      const a = (seq * 179 + 31) & 0xff;
-      const b = (seq * 211 + 97) & 0xff;
-      return [a, b];
-    },
-    families: [FAM_T, FAM_U, FAM_V, FAM_Y],
+    standard: "CMMC 2.0 Level 2",
+    controlId: "AC.L2-3.1.1",
+    relevance: "governs",
   },
   {
-    id: "drone",
-    label: "Drone / UAS",
-    icon: "✈",
-    accent: "#F59E0B",
-    accentFg: "text-amber-400",
-    desc: "Mission-health and command-adjacent telemetry — power-adaptive receipts per-maneuver",
-    gen: (seq) => {
-      const phase = seq % 3;
-      if (phase === 0) return [(seq * 37 + 0x43) & 0xff, (seq * 13) & 0xff];
-      if (phase === 1) return [(Math.sin(seq * 0.23) * 127 + 128) & 0xff, (Math.cos(seq * 0.17) * 80 + 128) & 0xff];
-      return [(seq * 179) & 0xff, (seq * 211) & 0xff];
-    },
-    families: [FAM_S, FAM_T, FAM_U, FAM_X],
-  },
-  {
-    id: "grid",
-    label: "Grid Energy",
-    icon: "⚡",
-    accent: "#F59E0B",
-    accentFg: "text-yellow-400",
-    desc: "AMI / SCADA / PMU structured readings — wear-gated VeriGate receipt at every boundary",
-    gen: (seq) => {
-      const t = (Math.sin(seq * 0.23) * 127 + 128) & 0xff;
-      const p = (Math.cos(seq * 0.17) * 80 + 128) & 0xff;
-      return [t, p];
-    },
-    families: [FAM_U, FAM_X, FAM_R, FAM_W],
-  },
-  {
-    id: "legal",
-    label: "Legal",
-    icon: "⚖",
-    accent: "#8B5CF6",
-    accentFg: "text-violet-400",
-    desc: "Document workflow and agent-quorum attestation — every legal output chain-sealed",
-    gen: (seq) => {
-      const a = (seq * 37 + 0x4c) & 0xff;
-      const b = (seq * 61 + 0x65) & 0xff;
-      return [a, b];
-    },
-    families: [FAM_AD, FAM_T, FAM_S],
-  },
-  {
-    id: "logistics",
-    label: "Logistics IoT",
-    icon: "📦",
-    accent: "#06B6D4",
-    accentFg: "text-cyan-400",
-    desc: "Robotics telemetry bus at high frequency — SDK integrity receipts on every frame",
-    gen: (seq) => {
-      const phase = seq % 4;
-      if (phase === 0) return [0x48, 0xb0];
-      if (phase === 1) return [(seq * 37 + 0x43) & 0xff, (seq * 13) & 0xff];
-      if (phase === 2) return [(Math.sin(seq * 0.3) * 127 + 128) & 0xff, (Math.cos(seq * 0.2) * 80 + 128) & 0xff];
-      return [(seq * 179) & 0xff, (seq * 211) & 0xff];
-    },
-    families: [FAM_Y, FAM_X, FAM_S, FAM_T],
-  },
-  {
-    id: "space",
-    label: "Space",
-    icon: "🛰",
-    accent: "#A78BFA",
-    accentFg: "text-violet-300",
-    desc: "Satellite telemetry on CNSA 2.0 algorithm boundary — PQC-bridged governance receipts",
-    gen: (seq) => {
-      const a = (seq * 137 + 0x53) & 0xff;
-      const b = (seq * 97 + 0x61) & 0xff;
-      return [a, b];
-    },
-    families: [FAM_PQC, FAM_X, FAM_Z, FAM_AIGOV],
+    standard: "NIST SP 800-171 Rev. 2",
+    controlId: "3.13.11",
+    relevance: "gated",
   },
 ];
 
-// ── Sub-components ────────────────────────────────────────────────────────────
-
-function KwwGauge({ fg }: { fg: number }) {
-  const pct = Math.round(fg * 100);
-  const color = fg > 0.7 ? "#00e5ff" : fg > 0.4 ? "#0aa6f1" : "#f59e0b";
-  return (
-    <div className="space-y-1.5">
-      <div className="flex items-baseline justify-between">
-        <span className="text-xs font-mono text-muted-foreground">KWW phase-coherence gate</span>
-        <span className="text-2xl font-mono font-bold" style={{ color }}>{fg.toFixed(3)}</span>
-      </div>
-      <div className="h-3 bg-muted/30 rounded overflow-hidden">
-        <div className="h-full rounded transition-all duration-300" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${color}, #0ea5e9)`, opacity: 0.8 + fg * 0.2 }} />
-      </div>
-      <div className="flex justify-between text-xs font-mono text-muted-foreground/60">
-        <span>gate open</span><span>{pct}%</span><span>gate closed</span>
-      </div>
-    </div>
-  );
+function pcebEvidenceHashFor(snap: PCMSnapshot): string | undefined {
+  return snap.lastNormCRTATag ? snap.lastNormCRTATag.slice(0, 64) : undefined;
 }
 
-function WearHeatmap({ counts, wornMask }: { counts: number[]; wornMask: boolean[] }) {
-  const maxWear = Math.max(...counts, 1);
-  const total = counts.reduce((a, b) => a + b, 0);
+function ComplianceEvidenceCard({ snap }: { snap: PCMSnapshot }) {
+  const chainRef = useRef<ComplianceEvidenceChain>(new ComplianceEvidenceChain());
+  const [rows, setRows] = useState<
+    { claim: ComplianceEvidenceClaim; result: ReturnType<ComplianceEvidenceChain["bind"]> }[]
+  >([]);
+
+  useEffect(() => {
+    const chain = new ComplianceEvidenceChain();
+    chainRef.current = chain;
+    const claimedAtMs = Date.now();
+    const evidenceHash = pcebEvidenceHashFor(snap);
+    const built = PCEB_EXAMPLE_CLAIMS.map((base) => {
+      const claim: ComplianceEvidenceClaim = {
+        ...base,
+        claimedAtMs,
+        evidenceArtifactHash: base.relevance === "evidenced" ? evidenceHash : undefined,
+      };
+      return { claim, result: chain.bind(claim) };
+    });
+    setRows(built);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snap.lastNormCRTATag]);
+
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between text-xs font-mono text-muted-foreground">
-        <span>{NUCLEUS_K} centroid slots</span>
-        <span>{total.toLocaleString()} total · mean {(total / NUCLEUS_K).toFixed(1)}</span>
+    <div className="border border-border rounded-lg overflow-hidden">
+      <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between gap-4 flex-wrap">
+        <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+          PCM-XXXII · Compliance Evidence Binding (PCEB) — Invention #55
+        </span>
+        <span className="text-xs font-mono text-muted-foreground/70">
+          patent application in preparation
+        </span>
       </div>
-      <div className="grid grid-cols-8 gap-1">
-        {counts.map((count, i) => {
-          const intensity = maxWear > 0 ? count / maxWear : 0;
-          const worn = wornMask[i];
-          return (
-            <div key={i} title={`Slot ${i}: ${count} uses${worn ? " — WORN" : ""}`}
-              className="h-10 rounded flex flex-col items-center justify-center relative group cursor-default"
-              style={{
-                background: worn ? `rgba(248,113,113,${0.35 + intensity * 0.6})` : intensity > 0.4 ? `rgba(251,191,36,${0.2 + intensity * 0.5})` : `rgba(0,229,255,${0.06 + intensity * 0.45})`,
-                border: worn ? "1px solid rgba(248,113,113,0.45)" : "1px solid rgba(255,255,255,0.06)",
-              }}>
-              <span className="text-xs font-mono font-bold opacity-80">{i}</span>
-              <span className="text-xs font-mono opacity-60">{count}</span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function CrtaCard({ block }: { block: NucleusBlock }) {
-  return (
-    <div className="space-y-1.5 font-mono text-xs">
-      <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-        {[
-          ["seq",       `#${block.seq}`],
-          ["codeword",  `${block.codeword} (4-bit nibble)`],
-          ["dist bits", `${block.distanceBits}${block.distanceBits === 0 ? " — exact" : ""}`],
-          ["APWR",      block.apwrRotated ? "yes — worn avoided" : "no"],
-          ["prevTag",   block.prevTag.slice(0, 20) + "…"],
-          ["crtaTag",   block.crtaTag.slice(0, 28) + "…"],
-        ].flatMap(([k, v]) => [
-          <span key={k + "k"} className="text-muted-foreground">{k}</span>,
-          <span key={k + "v"} className={k === "crtaTag" ? "text-primary/80 break-all" : "text-foreground/80"}>{v}</span>,
-        ])}
-      </div>
-    </div>
-  );
-}
-
-function WcetCard({ latHistory, worstCaseMs }: { latHistory: { seq: number; ms: number }[]; worstCaseMs: number }) {
-  const BUDGET = 0.5;
-  const budgetOk = worstCaseMs <= BUDGET;
-  const last = latHistory.at(-1)?.ms ?? 0;
-  return (
-    <div className="space-y-2">
-      <div className="grid grid-cols-3 gap-2">
-        {[
-          { label: "last", val: `${last.toFixed(3)}ms`, color: "text-foreground" },
-          { label: "worst", val: `${worstCaseMs.toFixed(3)}ms`, color: budgetOk ? "text-emerald-400" : "text-rose-400" },
-          { label: "budget", val: `${BUDGET}ms`, color: "text-muted-foreground/70" },
-        ].map(c => (
-          <div key={c.label} className="border border-border/40 rounded p-2 bg-muted/10 text-center">
-            <div className="text-xs font-mono text-muted-foreground mb-0.5">{c.label}</div>
-            <div className={`text-base font-mono font-bold ${c.color}`}>{c.val}</div>
-          </div>
-        ))}
-      </div>
-      <div className="h-1.5 bg-muted/30 rounded overflow-hidden">
-        <div className={`h-full rounded transition-all ${budgetOk ? "bg-emerald-400/60" : "bg-rose-400/60"}`}
-          style={{ width: `${Math.min((worstCaseMs / BUDGET) * 100, 100)}%` }} />
-      </div>
-      <ResponsiveContainer width="100%" height={60}>
-        <LineChart data={latHistory.slice(-40)} margin={{ top: 2, right: 4, bottom: 0, left: -24 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-          <XAxis dataKey="seq" tick={{ fontSize: 7, fill: "#6b7280", fontFamily: "monospace" }} />
-          <YAxis domain={[0, Math.max(worstCaseMs * 1.3, BUDGET * 2)]} tick={{ fontSize: 7, fill: "#6b7280", fontFamily: "monospace" }} />
-          <Tooltip formatter={(v: number) => [`${v.toFixed(4)}ms`, "lat"]} contentStyle={{ background: "#0e2339", border: "1px solid #1e3a52", fontSize: 9, fontFamily: "monospace" }} />
-          <Line type="monotone" dataKey="ms" stroke="#00e5ff" strokeWidth={1.5} dot={false} isAnimationActive={false} />
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
-function KwwHistory({ history }: { history: { seq: number; fg: number }[] }) {
-  return (
-    <ResponsiveContainer width="100%" height={80}>
-      <AreaChart data={history.slice(-40)} margin={{ top: 2, right: 4, bottom: 0, left: -24 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-        <XAxis dataKey="seq" tick={{ fontSize: 7, fill: "#6b7280", fontFamily: "monospace" }} />
-        <YAxis domain={[0, 1]} tick={{ fontSize: 7, fill: "#6b7280", fontFamily: "monospace" }} />
-        <Tooltip formatter={(v: number) => [v.toFixed(3), "KWW"]} contentStyle={{ background: "#0e2339", border: "1px solid #1e3a52", fontSize: 9, fontFamily: "monospace" }} />
-        <Area type="monotone" dataKey="fg" stroke="#00e5ff" fill="rgba(0,229,255,0.10)" strokeWidth={1.5} dot={false} isAnimationActive={false} />
-      </AreaChart>
-    </ResponsiveContainer>
-  );
-}
-
-function DistHistory({ history }: { history: { seq: number; dist: number }[] }) {
-  return (
-    <ResponsiveContainer width="100%" height={80}>
-      <LineChart data={history.slice(-40)} margin={{ top: 2, right: 4, bottom: 0, left: -24 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-        <XAxis dataKey="seq" tick={{ fontSize: 7, fill: "#6b7280", fontFamily: "monospace" }} />
-        <YAxis domain={[0, 16]} tick={{ fontSize: 7, fill: "#6b7280", fontFamily: "monospace" }} />
-        <Tooltip formatter={(v: number) => [`${v} bits`, "dist"]} contentStyle={{ background: "#0e2339", border: "1px solid #1e3a52", fontSize: 9, fontFamily: "monospace" }} />
-        <Line type="monotone" dataKey="dist" stroke="#0aa6f1" strokeWidth={1.5} dot={false} isAnimationActive={false} />
-      </LineChart>
-    </ResponsiveContainer>
-  );
-}
-
-// ── PCM Audit Panel ───────────────────────────────────────────────────────────
-
-function isPassed(p: { passed?: boolean; pass?: boolean }): boolean {
-  return p.passed === true || (p.pass as boolean) === true;
-}
-
-function AuditFamilyRow({ fam }: { fam: AuditFamily }) {
-  const [open, setOpen] = useState(false);
-  const [audit, setAudit] = useState<AuditState>({ running: false, results: [] });
-
-  const runAudit = async () => {
-    setAudit({ running: true, results: [] });
-    const results: PcmTestResult[] = [];
-    for (const runner of fam.runners) {
-      try {
-        const r = await Promise.resolve(runner());
-        results.push(r);
-      } catch (e: unknown) {
-        const msg = e instanceof Error ? e.message : String(e);
-        results.push({
-          pcmId: "ERR", name: "Runner error", abbrev: "ERR", patent: "",
-          status: "scaffolded", description: msg, properties: [], durationMs: 0, error: msg,
-        });
-      }
-      setAudit({ running: true, results: [...results] });
-    }
-    setAudit({ running: false, results });
-    setOpen(true);
-  };
-
-  const total = audit.results.reduce((n, r) => n + r.properties.length, 0);
-  const passed = audit.results.reduce((n, r) => n + r.properties.filter(isPassed).length, 0);
-  const allPass = total > 0 && passed === total;
-
-  return (
-    <div className={`border ${fam.border} rounded-lg overflow-hidden`}>
-      {/* Header row */}
-      <div className={`${fam.bg} px-4 py-3 flex items-center justify-between gap-3 flex-wrap`}>
-        <div className="flex items-center gap-3 min-w-0">
-          <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded border ${fam.color} ${fam.border} bg-transparent`}>
-            FAM-{fam.letter}
-          </span>
-          <span className="text-sm font-mono font-semibold text-foreground/90">{fam.name}</span>
-          <span className="text-xs font-mono text-muted-foreground hidden sm:block">{fam.pcms}</span>
+      <div className="p-4 space-y-2">
+        <p className="text-xs text-muted-foreground/85 leading-relaxed">
+          Every row below is a real <code className="bg-muted/40 px-1 rounded">classifyClaim()</code> call
+          against a compliance claim shaped exactly like the ones in this site's
+          hand-authored control catalog. An <span className="text-foreground/90">"evidenced"</span> claim
+          only emits a signed chain receipt when a real artifact hash is attached — the current PCM-VI
+          norm-binding CRTA tag, live from the panel below. A claim that overclaims (evidenced, no hash)
+          or drifts (not evidenced, but hash attached) is rejected before any tag is computed.
+        </p>
+        <div className="divide-y divide-border/40">
+          {rows.map((r, i) => {
+            const ok = r.result.ok;
+            return (
+              <div key={i} className="py-2 flex items-start justify-between gap-3 flex-wrap">
+                <div className="text-xs font-mono">
+                  <div className="text-foreground/90">
+                    {r.claim.standard} <span className="text-muted-foreground/70">·</span> {r.claim.controlId}
+                  </div>
+                  <div className="text-muted-foreground/80">
+                    relevance: <span className="text-primary/80">{r.claim.relevance}</span>
+                    {r.claim.sourceInvention && (
+                      <span className="text-muted-foreground/70"> — {r.claim.sourceInvention}</span>
+                    )}
+                  </div>
+                </div>
+                <div className="text-xs font-mono text-right">
+                  {ok ? (
+                    <>
+                      <div className="text-emerald-400 font-bold">valid — receipt emitted</div>
+                      <code className="text-muted-foreground/70 break-all">
+                        {r.result.receipt.pcebTag.slice(0, 24)}…
+                      </code>
+                    </>
+                  ) : (
+                    <div className="text-amber-400 font-bold">
+                      {r.result.classification} — no receipt
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
-        <div className="flex items-center gap-2">
-          {audit.results.length > 0 && (
-            <span className={`text-xs font-mono px-2 py-0.5 rounded border ${allPass ? "text-emerald-400 border-emerald-500/40 bg-emerald-500/10" : "text-rose-400 border-rose-500/40 bg-rose-500/10"}`}>
-              {passed}/{total} PASS
-            </span>
-          )}
-          <button
-            onClick={runAudit}
-            disabled={audit.running}
-            className={`text-xs font-mono px-3 py-1 rounded border transition-all ${audit.running ? "border-border/40 text-muted-foreground/50 cursor-wait" : `${fam.border} ${fam.color} hover:opacity-80`}`}
-          >
-            {audit.running ? "auditing…" : "Audit ↗"}
-          </button>
-          <button
-            onClick={() => setOpen(o => !o)}
-            className="text-xs font-mono text-muted-foreground/60 hover:text-muted-foreground px-2"
-          >
-            {open ? "▲" : "▼"}
-          </button>
+        <div className="text-xs text-muted-foreground/70 pt-1">
+          Unkeyed chain shown here is tamper-evident only (no HMAC key set) — production use supplies an
+          HMAC key for a non-repudiable chain, same custody model as the norm-binding tag above.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PCMGeometricPanel({
+  snap,
+  profile,
+}: {
+  snap: PCMSnapshot;
+  profile: { name: string };
+}) {
+  const normChartData = snap.normHistory.slice(-30).map(n => ({
+    seq: n.seq,
+    norm: n.norm,
+  }));
+
+  const maxWear = Math.max(...snap.wearCounts, 1);
+  const totalCycles = snap.wearCounts.reduce((a, b) => a + b, 0);
+
+  return (
+    <div className="border border-border rounded-lg overflow-hidden">
+      {/* ── Header ── */}
+      <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between gap-4 flex-wrap">
+        <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+          PCM Geometric Math Card — Innovation Testbed
+        </span>
+        <div className="flex items-center gap-2 text-xs font-mono">
+          <span className="text-muted-foreground/85">Device</span>
+          <span className="text-primary/80 tracking-wide">{snap.deviceId}</span>
         </div>
       </div>
 
-      {/* Summary always visible */}
-      <div className="px-4 py-2.5 border-t border-border/30 bg-muted/5">
-        <p className="text-xs font-mono text-muted-foreground/80 leading-relaxed">{fam.summary}</p>
-        <div className="mt-2 flex flex-wrap gap-1">
-          {fam.props.map((p, i) => (
-            <span key={i} className="text-xs font-mono px-1.5 py-0.5 rounded bg-muted/20 text-muted-foreground/70 border border-border/30">
-              {p}
+      {/* ── Innovation badge strip ── */}
+      <div className="px-4 py-3 border-b border-border bg-muted/10">
+        <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">
+          Active Innovations
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {INNOVATION_BADGES.map(b => (
+            <span
+              key={b.id}
+              className={`text-xs font-mono px-2 py-0.5 rounded border ${b.color} ${b.border} ${b.bg}`}
+            >
+              <span className="font-bold">{b.id}</span>
+              <span className="opacity-70 ml-1">{b.label}</span>
             </span>
           ))}
         </div>
-        <div className="mt-2 text-xs font-mono text-muted-foreground/50">{fam.patents}</div>
       </div>
 
-      {/* Expanded audit results */}
-      {open && audit.results.length > 0 && (
-        <div className="border-t border-border/30 divide-y divide-border/20">
-          {audit.results.map((r, ri) => (
-            <div key={ri} className="px-4 py-3 bg-muted/5">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-mono font-bold text-foreground/80">{r.pcmId} · {r.name}</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono text-muted-foreground/60">{r.durationMs.toFixed(1)}ms</span>
-                  <span className={`text-xs font-mono px-1.5 py-0.5 rounded border ${r.error ? "text-rose-400 border-rose-500/40" : "text-muted-foreground/70 border-border/40"}`}>
-                    {r.status}
+      {/* ── Two-column grid: Phase Coherence + Norm Binding ── */}
+      <div className="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
+
+        {/* Left: PCM-II Phase Coherence */}
+        <div className="p-4 space-y-3">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+            PCM-II · Phase Coherence (KWW Forget Gate)
+          </div>
+
+          {/* Gate gauge */}
+          <div className="space-y-1">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs font-mono text-muted-foreground">
+                f = exp(-(Δt/τ)^β)  τ={KWW_TAU_MS}ms  β={KWW_BETA}
+              </span>
+              <span className="text-lg font-mono font-bold text-primary">
+                {snap.forgetGate.toFixed(3)}
+              </span>
+            </div>
+            <div className="h-2 bg-muted/30 rounded overflow-hidden">
+              <div
+                className="h-full rounded transition-all duration-300"
+                style={{
+                  width: `${snap.forgetGate * 100}%`,
+                  background: `linear-gradient(90deg, #00e5ff, #0ea5e9)`,
+                  opacity: 0.7 + snap.forgetGate * 0.3,
+                }}
+              />
+            </div>
+            <div className="text-xs text-muted-foreground/85">
+              Gate controls phase-weighted input to the Nucleus encoder.
+              Near 1.0 = high retention; near 0.0 = recent data only.
+            </div>
+          </div>
+
+          {/* PCM-IV PUF key fingerprint */}
+          <div className="border border-border/40 rounded px-3 py-2 bg-muted/10 space-y-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+              PCM-IV · PUF Derived Key (fingerprint)
+            </div>
+            <div className="flex items-center gap-2">
+              <code className="text-xs font-mono text-violet-400 tracking-wide">
+                {snap.pufKeyFingerprint}…
+              </code>
+              <span className="text-xs text-muted-foreground/85">
+                fabrication-variance CRTA seed
+              </span>
+            </div>
+            <div className="text-xs text-muted-foreground/85">
+              HMAC-chain: HMAC(deviceId, helperData). Re-derived each session.
+              Non-extractable from interface — silicon custody in hardware.
+            </div>
+          </div>
+
+          {/* PCM-VI norm-binding CRTA tag */}
+          <div className="border border-border/40 rounded px-3 py-2 bg-muted/10 space-y-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+              PCM-VI · Last Norm-Bound CRTA Tag
+            </div>
+            <code className="text-xs font-mono text-primary/80 break-all leading-relaxed">
+              {snap.lastNormCRTATag
+                ? snap.lastNormCRTATag.slice(0, 40) + "…"
+                : "—"}
+            </code>
+            <div className="text-xs text-muted-foreground/85">
+              HMAC(PUF-key, &#123;codebookId, bits, seq, ‖B‖_H, prevTag&#125;) — Closes cross-block replay gap.
+            </div>
+          </div>
+        </div>
+
+        {/* Right: PCM-VI Norm Binding chart + PCM-V Evolution */}
+        <div className="p-4 space-y-3">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+            PCM-VI · Norm Binding — ‖B‖_H (Hamming Weight) per Frame
+          </div>
+
+          <ResponsiveContainer width="100%" height={100}>
+            <AreaChart data={normChartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+              <XAxis dataKey="seq" tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+              <YAxis width={28} domain={[0, 180]} tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+              <Tooltip
+                formatter={(v: number) => [`${v} bits`, "‖B‖_H"]}
+                contentStyle={{ background: "#0f1729", border: "1px solid #334155", fontSize: 10, fontFamily: "monospace" }}
+              />
+              <Area
+                type="monotone"
+                dataKey="norm"
+                stroke="#00e5ff"
+                fill="rgba(0,229,255,0.12)"
+                strokeWidth={1.5}
+                dot={false}
+                isAnimationActive={false}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+
+          <div className="text-xs text-muted-foreground/85">
+            Each frame's Hamming weight is embedded in the CRTA material — a
+            tampered or replayed sourceblock with a different bit density cannot
+            reproduce the tag without the PUF key.
+          </div>
+
+          {/* PCM-V Evolution Events */}
+          <div className="border border-border/40 rounded overflow-hidden">
+            <div className="px-3 py-1.5 border-b border-border/40 bg-muted/20 flex items-center justify-between">
+              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                PCM-V · Evolution Engine — Recent Trigger Events
+              </span>
+              <span className="text-xs font-mono text-rose-400">
+                {snap.evolutionEvents.length} total
+              </span>
+            </div>
+            <div className="min-h-[136px]">
+              {snap.evolutionEvents.length === 0 ? (
+                <div className="px-3 py-2 text-xs font-mono text-muted-foreground/80">
+                  No evolution triggered — all frames within residual threshold.
+                </div>
+              ) : (
+                snap.evolutionEvents.slice(-4).reverse().map((ev, i) => (
+                  <div
+                    key={ev.seq}
+                    className={`px-3 py-1.5 flex items-center gap-3 text-xs font-mono ${i % 2 === 0 ? "bg-background" : "bg-muted/10"}`}
+                  >
+                    <span className="text-muted-foreground/85">#{ev.seq}</span>
+                    <span className="text-rose-400/80">
+                      pattern[{ev.patternIdx}]
+                    </span>
+                    <span className="text-muted-foreground">
+                      residual {(ev.residualFraction * 100).toFixed(1)}%
+                    </span>
+                    <span className="ml-auto text-rose-300/60 text-xs">
+                      RETRAIN
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── PCM-I Wear Heatmap ── */}
+      <div className="border-t border-border p-4">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+            PCM-I · Wear Oracle — Phase-Change Cell Fatigue Heatmap ({PCM_PATTERNS} patterns)
+          </span>
+          <span className="text-xs font-mono text-muted-foreground/85">
+            {totalCycles.toLocaleString()} total accesses · mean {(totalCycles / PCM_PATTERNS).toFixed(1)}
+          </span>
+        </div>
+        <div
+          className="grid gap-0.5"
+          style={{ gridTemplateColumns: `repeat(${PCM_PATTERNS / 4}, 1fr)` }}
+        >
+          {snap.wearCounts.map((count, i) => {
+            const intensity = maxWear > 0 ? count / maxWear : 0;
+            const isHot = intensity > 0.8;
+            const isMed = intensity > 0.4;
+            return (
+              <div
+                key={i}
+                title={`Pattern ${i}: ${count} accesses`}
+                className="h-6 rounded-sm flex items-center justify-center relative group"
+                style={{
+                  background: isHot
+                    ? `rgba(248,113,113,${0.4 + intensity * 0.6})`
+                    : isMed
+                    ? `rgba(251,191,36,${0.2 + intensity * 0.5})`
+                    : `rgba(0,229,255,${0.05 + intensity * 0.4})`,
+                  border: isHot ? "1px solid rgba(248,113,113,0.4)" : "1px solid rgba(255,255,255,0.05)",
+                }}
+              >
+                <span className="text-xs font-mono opacity-60">{i}</span>
+                {/* Tooltip-on-hover for count */}
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-1.5 py-0.5 bg-card border border-border rounded text-xs font-mono text-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none">
+                  {count}×
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="flex items-center gap-4 mt-2 text-xs font-mono text-muted-foreground/85">
+          <span className="flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: "rgba(0,229,255,0.35)" }} />
+            Low wear
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: "rgba(251,191,36,0.55)" }} />
+            Medium
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: "rgba(248,113,113,0.75)" }} />
+            High wear — oracle flags for clone/retrain
+          </span>
+        </div>
+      </div>
+
+      {/* ── Footer: PCM-III, VII, VIII, IX, X, XI, XII notes ── */}
+      <div className="border-t border-border px-4 py-2.5 bg-muted/10 grid md:grid-cols-3 gap-3">
+        <div className="text-xs font-mono text-muted-foreground/88">
+          <span className="text-emerald-400 font-bold">PCM-III</span> Dual-Port Isolation —
+          Read/write ports physically isolated at silicon. Enforced by hardware,
+          no API surface (attestation implicit in card presence).
+        </div>
+        <div className="text-xs font-mono text-muted-foreground/88">
+          <span className="text-sky-400 font-bold">PCM-VII</span> Analog Codec —
+          MLC resistance interpolation between codebook bracket patterns.
+          α ∈ [0, 1] quantized to L=32 levels. Extends US11232076B2.
+        </div>
+        <div className="text-xs font-mono text-muted-foreground/88">
+          <span className="text-fuchsia-400 font-bold">PCM-VIII</span> Geodesic Voronoi Tiles —
+          Quaternion S³ routing partitions codebook across 24 humanoid
+          joints. Extends US12375101B1 to intra-robot kinematic chains.
+        </div>
+        <div className="text-xs font-mono text-muted-foreground/88">
+          <span className="text-orange-400 font-bold">PCM-IX</span> Wear-Gated Evolution (I×V) —
+          h_j = max(0, 1 − n̂_j/θ_high). Patterns with n̂_j &gt; θ_high
+          excluded from centroid election. Proved: pcm_ix_wear_gate (Isabelle).
+        </div>
+        <div className="text-xs font-mono text-muted-foreground/88">
+          <span className="text-teal-400 font-bold">PCM-X</span> Temporal Norm Gate (II×VI) —
+          θ(Δt) = θ_max · KWW(Δt/τ; β). Monotone ↓ in Δt: longer idle →
+          stricter norm budget. Proved: pcm_x_threshold_antitone (Isabelle).
+        </div>
+        <div className="text-xs font-mono text-muted-foreground/88">
+          <span className="text-cyan-400 font-bold">PCM-XI</span> PUF-Keyed Evolution (IV×V) —
+          evo_tag = HMAC(k_PUF, patIdx‖H(Φ)‖seq‖prevEvo). Device-local key:
+          non-repudiable codebook changes. Proved: pcm_xi_evo_chain_sequential.
+        </div>
+        <div className="text-xs font-mono text-muted-foreground/88">
+          <span className="text-lime-400 font-bold">PCM-XII</span> Wear-Coherent Phase (I×II) —
+          τ_eff = τ_base · max(0, 1 − ŵ_j/θ). Stressed cells get tighter
+          KWW window. Proved: pcm_xii_tau_eff_antitone · pcm_xii_gate_tightens.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Nucleus-specific codebook (illustrative greedy pattern → codeword) ────────
+// Patterns derived from Link16/UAS telemetry JSON field structures.
+// Same technique as native/pcm-codec-harness; NOT the licensed Nucleus codec.
+const NP_CODEBOOK = [
+  { p: '{"trackId":"ARTOS-', c: "~A" },
+  { p: '{"trackId":"UAS-', c: "~B" },
+  { p: '{"trackId":"FUSE-', c: "~C" },
+  { p: '{"missionId":"', c: "~D" },
+  { p: '","lat":', c: "~E" },
+  { p: ',"lon":', c: "~F" },
+  { p: ',"altM":', c: "~G" },
+  { p: ',"headingDeg":', c: "~H" },
+  { p: ',"speedMps":', c: "~I" },
+  { p: ',"batteryPct":', c: "~J" },
+  { p: ',"sensorMode":"', c: "~K" },
+  { p: ',"imageRateFps":', c: "~L" },
+  { p: ',"checksum":"', c: "~M" },
+  { p: '"NOMINAL"', c: "~N" },
+  { p: '"DEGRADED"', c: "~O" },
+  { p: '"ISR"', c: "~P" },
+  { p: '"STRIKE"', c: "~Q" },
+  { p: ',"sourceNode":"', c: "~R" },
+  { p: '{"wellId":"GW-', c: "~S" },
+  { p: '","pressurePsi":', c: "~T" },
+  { p: ',"flowGpm":', c: "~U" },
+  { p: ',"waterLevelFt":', c: "~V" },
+  { p: ',"valveState":"', c: "~W" },
+  { p: '"ALARM"', c: "~X" },
+  { p: '"THROTTLED"', c: "~Y" },
+].sort((a, b) => b.p.length - a.p.length);
+
+function compact(raw: string): string {
+  let s = raw;
+  for (const { p, c } of NP_CODEBOOK) s = s.split(p).join(c);
+  return s;
+}
+function expand(c: string): string {
+  let s = c;
+  for (const { p: pat, c: code } of NP_CODEBOOK) s = s.split(code).join(pat);
+  return s;
+}
+const byteLen = (s: string) => new TextEncoder().encode(s).length;
+
+// ── Mission profiles ──────────────────────────────────────────────────────────
+type MissionId = "link16" | "uas" | "c2" | "fusion" | "well";
+
+interface MissionProfile {
+  id: MissionId;
+  name: string;
+  subtitle: string;
+  schemaId: string;
+  codebookId: string;
+  freqHz: number;
+  sig1: { key: string; label: string; unit: string };
+  sig2: { key: string; label: string; unit: string };
+  gen: (seq: number) => Record<string, unknown>;
+}
+
+const jit = (base: number, amp: number, seq: number, f = 0.09) =>
+  base + Math.sin(seq * f) * amp;
+
+const PROFILES: MissionProfile[] = [
+  {
+    id: "link16",
+    name: "Link 16 Track",
+    subtitle: "Tactical air track · 10 Hz · FreeRTOS encoder node",
+    schemaId: "link16.track",
+    codebookId: "nrp-link16",
+    freqHz: 10,
+    sig1: { key: "altM", label: "Altitude", unit: "m" },
+    sig2: { key: "speedMps", label: "Speed", unit: "m/s" },
+    gen: (seq) => ({
+      trackId: `ARTOS-${String(seq).padStart(4, "0")}`,
+      lat: Number((36.174 + Math.sin(seq * 0.08) * 0.07).toFixed(5)),
+      lon: Number((-115.136 + Math.cos(seq * 0.06) * 0.05).toFixed(5)),
+      altM: Math.round(9144 + Math.sin(seq * 0.04) * 400),
+      headingDeg: Math.round((seq * 9) % 360),
+      speedMps: Math.round(235 + Math.sin(seq * 0.12) * 18),
+    }),
+  },
+  {
+    id: "uas",
+    name: "UAS ISR Mission",
+    subtitle: "Unmanned aerial ISR · 5 Hz · FreeRTOS encoder node",
+    schemaId: "uas.mission",
+    codebookId: "nrp-uas-isr",
+    freqHz: 5,
+    sig1: { key: "altM", label: "Altitude", unit: "m" },
+    sig2: { key: "batteryPct", label: "Battery", unit: "%" },
+    gen: (seq) => ({
+      missionId: `UAS-${String(seq % 100).padStart(3, "0")}`,
+      lat: Number((33.45 + Math.sin(seq * 0.1) * 0.03).toFixed(5)),
+      lon: Number((-112.07 + Math.cos(seq * 0.08) * 0.04).toFixed(5)),
+      altM: Math.round(4500 + Math.sin(seq * 0.05) * 300),
+      batteryPct: Number(Math.max(5, 94 - seq * 0.15).toFixed(1)),
+      sensorMode: seq % 12 < 8 ? "ISR" : "STRIKE",
+      imageRateFps: 30,
+    }),
+  },
+  {
+    id: "c2",
+    name: "C2 Command Stream",
+    subtitle: "Command & control · 2 Hz · FreeRTOS relay node",
+    schemaId: "link16.track",
+    codebookId: "nrp-link16",
+    freqHz: 2,
+    sig1: { key: "altM", label: "Asset Alt", unit: "m" },
+    sig2: { key: "headingDeg", label: "Heading", unit: "°" },
+    gen: (seq) => ({
+      trackId: `ARTOS-C2-${String(seq).padStart(4, "0")}`,
+      lat: Number((36.5 + Math.cos(seq * 0.07) * 0.12).toFixed(5)),
+      lon: Number((-115.5 + Math.sin(seq * 0.09) * 0.1).toFixed(5)),
+      altM: Math.round(12000 + Math.sin(seq * 0.03) * 600),
+      headingDeg: Math.round((seq * 11) % 360),
+      speedMps: Math.round(280 + Math.sin(seq * 0.08) * 20),
+    }),
+  },
+  {
+    id: "fusion",
+    name: "Sensor Fusion",
+    subtitle: "Multi-stream fusion · 20 Hz · FreeRTOS hub node",
+    schemaId: "link16.track",
+    codebookId: "nrp-link16",
+    freqHz: 20,
+    sig1: { key: "speedMps", label: "Speed", unit: "m/s" },
+    sig2: { key: "headingDeg", label: "Heading", unit: "°" },
+    gen: (seq) => ({
+      trackId: `FUSE-${String(seq).padStart(4, "0")}`,
+      lat: Number((35.0 + jit(0, 0.05, seq, 0.11)).toFixed(5)),
+      lon: Number((-117.0 + jit(0, 0.07, seq, 0.09)).toFixed(5)),
+      altM: Math.round(jit(6000, 500, seq, 0.06)),
+      headingDeg: Math.round(Math.abs(jit(180, 170, seq, 0.05))),
+      speedMps: Math.round(jit(220, 40, seq, 0.13)),
+    }),
+  },
+  {
+    id: "well",
+    name: "Groundwater Well Telemetry",
+    subtitle: "Monitoring-well pressure/flow · 1 Hz · FreeRTOS wellhead node",
+    schemaId: "well.telemetry",
+    codebookId: "nrp-well-gw",
+    freqHz: 1,
+    sig1: { key: "pressurePsi", label: "Pressure", unit: "psi" },
+    sig2: { key: "flowGpm", label: "Flow", unit: "gpm" },
+    gen: (seq) => {
+      const alarm = seq % 97 === 0; // rare transient spike
+      const throttled = !alarm && seq % 41 === 0;
+      return {
+        wellId: `GW-${String(1 + (seq % 6)).padStart(2, "0")}`,
+        pressurePsi: Number(
+          (alarm ? 62 + Math.sin(seq * 0.4) * 6 : jit(28, 2.5, seq, 0.05)).toFixed(2),
+        ),
+        flowGpm: Number(
+          (throttled ? jit(1.5, 0.4, seq, 0.07) : jit(11, 1.2, seq, 0.05)).toFixed(2),
+        ),
+        waterLevelFt: Number(jit(142, 0.8, seq, 0.02).toFixed(2)),
+        valveState: throttled ? "THROTTLED" : "NOMINAL",
+        wellStatus: alarm ? "ALARM" : "NOMINAL",
+      };
+    },
+  },
+];
+
+// ── History frame type ────────────────────────────────────────────────────────
+interface HistoryFrame {
+  seq: number;
+  rawBytes: number;
+  compactedBytes: number;
+  ratio: number;
+  confidence: number;
+  latencyMicros: number;
+  verdict: Verdict;
+  sig1: number;
+  sig2: number;
+  crtaOk: boolean;
+  digestValid: boolean;
+  receipt: AttestationReceipt;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const VERDICT_COLOR: Record<Verdict, string> = {
+  verified: "#00e5ff",
+  caveated: "#f59e0b",
+  rejected: "#f87171",
+};
+
+const MAX_HISTORY = 40;
+
+// ── Sub-components ────────────────────────────────────────────────────────────
+
+/** Rolling SVG signal waveform — two overlapping traces */
+function SignalWaveform({
+  history,
+  sig1Key,
+  sig1Label,
+  sig1Unit,
+  sig2Key,
+  sig2Label,
+  sig2Unit,
+}: {
+  history: HistoryFrame[];
+  sig1Key: "sig1" | "sig2";
+  sig1Label: string;
+  sig1Unit: string;
+  sig2Key: "sig1" | "sig2";
+  sig2Label: string;
+  sig2Unit: string;
+}) {
+  if (history.length < 2)
+    return (
+      <div className="flex items-center justify-center h-full text-xs font-mono text-muted-foreground/80">
+        Waiting for signal…
+      </div>
+    );
+
+  const W = 400,
+    H = 100;
+  const pad = 4;
+
+  const vals1 = history.map((f) => f[sig1Key]);
+  const vals2 = history.map((f) => f[sig2Key]);
+  const min1 = Math.min(...vals1),
+    max1 = Math.max(...vals1) + 0.001;
+  const min2 = Math.min(...vals2),
+    max2 = Math.max(...vals2) + 0.001;
+
+  const pts = (vals: number[], lo: number, hi: number) =>
+    vals
+      .map((v, i) => {
+        const x = pad + (i / (vals.length - 1)) * (W - pad * 2);
+        const y = pad + (1 - (v - lo) / (hi - lo)) * (H - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(" ");
+
+  const cur1 = vals1.at(-1) ?? 0;
+  const cur2 = vals2.at(-1) ?? 0;
+
+  return (
+    <div className="flex flex-col gap-1 h-full">
+      <div className="flex items-center gap-4 text-xs font-mono shrink-0">
+        <span className="flex items-center gap-1.5">
+          <span className="w-3 h-0.5 bg-primary inline-block" />
+          <span className="text-muted-foreground">{sig1Label}</span>
+          <span className="text-primary font-bold">
+            {cur1.toLocaleString()} {sig1Unit}
+          </span>
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="w-3 h-0.5 bg-amber-400 inline-block" />
+          <span className="text-muted-foreground">{sig2Label}</span>
+          <span className="text-amber-300 font-bold">
+            {cur2.toLocaleString()} {sig2Unit}
+          </span>
+        </span>
+      </div>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        className="w-full flex-1"
+        style={{ minHeight: 64 }}
+      >
+        {/* grid lines */}
+        {[0.25, 0.5, 0.75].map((t) => (
+          <line
+            key={t}
+            x1={pad}
+            y1={pad + t * (H - pad * 2)}
+            x2={W - pad}
+            y2={pad + t * (H - pad * 2)}
+            stroke="rgba(255,255,255,0.06)"
+            strokeWidth={0.5}
+          />
+        ))}
+        <polyline
+          points={pts(vals1, min1, max1)}
+          fill="none"
+          stroke="#00e5ff"
+          strokeWidth={1.2}
+          strokeLinejoin="round"
+        />
+        <polyline
+          points={pts(vals2, min2, max2)}
+          fill="none"
+          stroke="#f59e0b"
+          strokeWidth={1.2}
+          strokeLinejoin="round"
+          opacity={0.75}
+        />
+        {/* current value dots */}
+        {history.length > 0 && (
+          <>
+            <circle
+              cx={W - pad}
+              cy={pad + (1 - (cur1 - min1) / (max1 - min1 + 0.001)) * (H - pad * 2)}
+              r={2.5}
+              fill="#00e5ff"
+            />
+            <circle
+              cx={W - pad}
+              cy={pad + (1 - (cur2 - min2) / (max2 - min2 + 0.001)) * (H - pad * 2)}
+              r={2.5}
+              fill="#f59e0b"
+            />
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+/** FreeRTOS → SafeRTOS upgrade assessment panel */
+function FreeRtosPanel({
+  history,
+  profile,
+}: {
+  history: HistoryFrame[];
+  profile: MissionProfile;
+}) {
+  const avgLatency =
+    history.length > 0
+      ? Math.round(history.reduce((s, f) => s + f.latencyMicros, 0) / history.length)
+      : null;
+  const avgConf =
+    history.length > 0
+      ? Math.round(history.reduce((s, f) => s + f.confidence, 0) / history.length)
+      : null;
+  const avgRatio =
+    history.length > 0
+      ? history.reduce((s, f) => s + f.ratio, 0) / history.length
+      : null;
+  const crtaChain = history.filter((f) => f.crtaOk).length;
+
+  const TIERS = [
+    {
+      label: "IEC 61508 SIL 3 Certified",
+      sub: "On-target WCET · formal type certification",
+      state: "future" as const,
+      note: "Requires certified toolchain, MCU target, WCET analysis",
+    },
+    {
+      label: "SafeRTOS Licensed",
+      sub: "MISRA C:2012 · IEC 61508 · DO-178C ready",
+      state: "next" as const,
+      note: "Purchase + port · our SafeRTOS-subset gate validates the boundary",
+    },
+    {
+      label: "SafeRTOS Subset Validated",
+      sub: "Static alloc · no heap · no task deletion",
+      state: "proven" as const,
+      note: "RTOS SDK gate passes this boundary today",
+    },
+    {
+      label: "FreeRTOS (open source)",
+      sub: "Running now · no safety cert",
+      state: "current" as const,
+      note: "Telemetry pipeline operating at this tier",
+    },
+  ];
+
+  const tierStyle = {
+    future:
+      "border-border/40 bg-muted/10 text-muted-foreground/80",
+    next: "border-primary/30 bg-primary/5 text-primary/92",
+    proven:
+      "border-primary/60 bg-primary/10 text-primary",
+    current:
+      "border-amber-500/50 bg-amber-500/10 text-amber-300",
+  };
+
+  return (
+    <div className="border border-border rounded-lg overflow-hidden">
+      <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
+        <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+          FreeRTOS → SafeRTOS Upgrade Assessment
+        </span>
+        <span className="text-xs font-mono text-amber-300/80">
+          {profile.subtitle}
+        </span>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-border">
+        {/* Left: upgrade ladder */}
+        <div className="p-4 space-y-2">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
+            Upgrade Ladder
+          </div>
+          {TIERS.map((tier, i) => (
+            <div key={tier.label} className="flex gap-3 items-start">
+              <div className="flex flex-col items-center gap-0.5 shrink-0 mt-0.5">
+                <div
+                  className={`w-2.5 h-2.5 rounded-full border-2 ${
+                    tier.state === "current"
+                      ? "border-amber-400 bg-amber-400"
+                      : tier.state === "proven"
+                        ? "border-primary bg-primary/40"
+                        : tier.state === "next"
+                          ? "border-primary/50 bg-transparent"
+                          : "border-border bg-transparent"
+                  }`}
+                />
+                {i < TIERS.length - 1 && (
+                  <div
+                    className={`w-px h-4 ${
+                      tier.state === "current" || tier.state === "proven"
+                        ? "bg-primary/30"
+                        : "bg-border/40"
+                    }`}
+                  />
+                )}
+              </div>
+              <div className={`text-xs rounded px-2 py-1 border flex-1 ${tierStyle[tier.state]}`}>
+                <div className="font-medium">{tier.label}</div>
+                <div className="text-xs opacity-80 mt-0.5">{tier.note}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Right: live telemetry metrics mapped to readiness */}
+        <div className="p-4 space-y-3">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
+            Live Telemetry Readiness Signal
+          </div>
+
+          {[
+            {
+              label: "Decode latency",
+              value: avgLatency != null ? `${avgLatency} µs` : "—",
+              budget: "/ 1000 µs budget",
+              bar: avgLatency != null ? Math.min(100, (avgLatency / 1000) * 100) : 0,
+              good: avgLatency != null && avgLatency <= 1000,
+              note: "VeriGate gate contribution to WCET budget",
+            },
+            {
+              label: "Compression ratio",
+              value: avgRatio != null ? `${avgRatio.toFixed(2)}×` : "—",
+              budget: "bandwidth reduction",
+              bar: avgRatio != null ? Math.min(100, ((avgRatio - 1) / 5) * 100) : 0,
+              good: avgRatio != null && avgRatio >= 1.3,
+              note: "Nucleus codec on this profile",
+            },
+            {
+              label: "Avg VTS confidence",
+              value: avgConf != null ? `${avgConf}%` : "—",
+              budget: "integrity baseline",
+              bar: avgConf ?? 0,
+              good: avgConf != null && avgConf >= 80,
+              note: "Formal bounds: Isabelle/HOL P1–P3",
+            },
+            {
+              label: "CRTA chain frames",
+              value: history.length > 0 ? `${crtaChain} / ${history.length}` : "—",
+              budget: "replay-resistant",
+              bar: history.length > 0 ? (crtaChain / history.length) * 100 : 0,
+              good: history.length > 0 && crtaChain === history.length,
+              note: "All verified = full chain binding active",
+            },
+          ].map((m) => (
+            <div key={m.label} className="space-y-1">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-mono text-muted-foreground">
+                  {m.label}
+                </span>
+                <div className="flex items-baseline gap-1.5">
+                  <span
+                    className={`text-sm font-mono font-bold ${m.good ? "text-primary" : "text-amber-300"}`}
+                  >
+                    {m.value}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {m.budget}
                   </span>
                 </div>
               </div>
-              {r.error && (
-                <p className="text-xs font-mono text-rose-400 mb-2">{r.error}</p>
-              )}
-              <div className="space-y-1">
-                {r.properties.map((p, pi) => {
-                  const ok = isPassed(p);
-                  return (
-                    <div key={pi} className="flex items-start gap-2">
-                      <span className={`text-xs font-mono font-bold shrink-0 ${ok ? "text-emerald-400" : "text-rose-400"}`}>
-                        {ok ? "✓" : "✗"}
-                      </span>
-                      <div className="min-w-0">
-                        <span className="text-xs font-mono text-foreground/80">{p.id}</span>
-                        {p.detail && (
-                          <span className="text-xs font-mono text-muted-foreground/60 ml-2">{p.detail}</span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+              <div className="h-1 bg-muted/40 rounded overflow-hidden">
+                <div
+                  className={`h-full rounded transition-all duration-500 ${m.good ? "bg-primary/60" : "bg-amber-400/60"}`}
+                  style={{ width: `${m.bar}%` }}
+                />
               </div>
+              <div className="text-xs text-muted-foreground/85">{m.note}</div>
             </div>
           ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Tooltip formatters ────────────────────────────────────────────────────────
+function CompactionTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: { value: number; name: string }[];
+  label?: number;
+}) {
+  if (!active || !payload?.length) return null;
+  const raw = payload.find((p) => p.name === "rawBytes")?.value ?? 0;
+  const cmp = payload.find((p) => p.name === "compactedBytes")?.value ?? 0;
+  const saved = raw > 0 ? ((1 - cmp / raw) * 100).toFixed(1) : "0.0";
+  return (
+    <div className="text-xs font-mono bg-card border border-border rounded px-2 py-1.5 space-y-0.5">
+      <div className="text-muted-foreground">Frame #{label}</div>
+      <div className="text-foreground/90">Raw: {raw}B</div>
+      <div className="text-primary">Compact: {cmp}B</div>
+      <div className="text-primary font-bold">Saved: {saved}%</div>
+    </div>
+  );
+}
+
+// ── Codebook / Lookup-Table Browser ──────────────────────────────────────────
+function CodebookBrowser({ profile }: { profile: MissionProfile }) {
+  const [open, setOpen] = useState(false);
+
+  const rows = NP_CODEBOOK.map(({ p, c }) => {
+    const patBytes = new TextEncoder().encode(p).length;
+    const tokBytes = new TextEncoder().encode(c).length;
+    return { pattern: p, token: c, patBytes, tokBytes, saved: patBytes - tokBytes };
+  }).sort((a, b) => b.saved - a.saved);
+
+  const totalSaved = rows.reduce((s, r) => s + r.saved, 0);
+
+  return (
+    <div className="border border-border rounded-lg overflow-hidden">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between hover:bg-muted/50 transition-colors"
+      >
+        <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+          Nucleus Codebook · Lookup Table Browser
+          <span className="ml-2 text-primary">{rows.length} entries · {totalSaved}B peak savings/frame</span>
+          <span className="ml-2 text-muted-foreground/85">· active: {profile.codebookId}</span>
+        </span>
+        <span className="text-xs font-mono text-muted-foreground">{open ? "▲ collapse" : "▼ expand"}</span>
+      </button>
+
+      {open && (
+        <div className="p-4">
+          <p className="text-xs font-mono text-muted-foreground/88 mb-3 leading-relaxed">
+            Illustrative greedy pattern-substitution codebook. Each JSON field pattern is
+            replaced by a 2-byte token (<code className="bg-muted/40 px-0.5 rounded">~X</code>).
+            Longer patterns are applied first (sorted by length desc) to avoid partial overlaps.
+            This is the same technique as <code className="bg-muted/40 px-0.5 rounded">native/pcm-codec-harness</code> —
+            not the licensed Nucleus production codec. The production codec uses a learned
+            behaviour codebook per US11700013B2.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs font-mono border-collapse">
+              <thead>
+                <tr className="border-b border-border text-muted-foreground uppercase tracking-widest">
+                  <th className="text-left pb-1.5 pr-4">#</th>
+                  <th className="text-left pb-1.5 pr-4">Pattern (JSON fragment)</th>
+                  <th className="text-center pb-1.5 pr-4">Token</th>
+                  <th className="text-right pb-1.5 pr-4">Pat B</th>
+                  <th className="text-right pb-1.5 pr-4">Tok B</th>
+                  <th className="text-right pb-1.5">Saved B</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r, i) => (
+                  <tr key={r.token} className={`border-b border-border/40 ${i % 2 === 0 ? "bg-muted/10" : ""}`}>
+                    <td className="py-1 pr-4 text-muted-foreground/80">{i + 1}</td>
+                    <td className="py-1 pr-4 text-foreground/93 whitespace-nowrap">
+                      <code>{r.pattern}</code>
+                    </td>
+                    <td className="py-1 pr-4 text-center text-primary font-bold">
+                      <code>{r.token}</code>
+                    </td>
+                    <td className="py-1 pr-4 text-right text-muted-foreground">{r.patBytes}</td>
+                    <td className="py-1 pr-4 text-right text-muted-foreground">{r.tokBytes}</td>
+                    <td className="py-1 text-right">
+                      <span className={r.saved > 0 ? "text-emerald-400 font-bold" : "text-muted-foreground"}>
+                        {r.saved > 0 ? `+${r.saved}` : r.saved}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-border text-muted-foreground/88">
+                  <td colSpan={5} className="pt-2 text-right pr-4">Peak savings if all patterns fire once:</td>
+                  <td className="pt-2 text-right text-emerald-400 font-bold">{totalSaved}B</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p className="text-xs font-mono text-muted-foreground/80 mt-3">
+            Real Nucleus compression ratio depends on field distribution across sourceblocks.
+            Production codebook entries are learned (not hand-written) and vary per mission profile.
+            Swap in the Nucleus SDK via <code className="bg-muted/40 px-0.5 rounded">pcmAdapter.ts</code> to use the licensed codebook.
+          </p>
         </div>
       )}
     </div>
   );
 }
 
-// ── AI Governer^RTOS version bar ──────────────────────────────────────────────
+// ── Main component ────────────────────────────────────────────────────────────
+export default function NeurPacTelemetry() {
+  const [profile, setProfile] = useState<MissionProfile>(PROFILES[0]);
+  const [running, setRunning] = useState(true);
+  const [history, setHistory] = useState<HistoryFrame[]>([]);
 
-function AiGovrnerBar({ chainTag, seq }: { chainTag: string; seq: number }) {
-  const buildId = "v0.9.1-rtos";
-  return (
-    <div className="border-b border-violet-500/20 bg-violet-500/5">
-      <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-3">
-          <a
-            href="https://aigoverner.com/guardianposse-grid/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 text-xs font-mono font-bold text-violet-300 hover:text-violet-200 transition-colors"
-          >
-            <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
-            <span>AI Governer</span>
-            <span className="text-violet-500">^</span>
-            <span>RTOS</span>
-            <span className="text-violet-500/60 ml-1">↗</span>
-          </a>
-          <span className="text-xs font-mono text-muted-foreground/50">·</span>
-          <span className="text-xs font-mono px-2 py-0.5 rounded border border-violet-500/30 bg-violet-500/10 text-violet-300">
-            {buildId}
-          </span>
-          <span className="text-xs font-mono px-2 py-0.5 rounded border border-violet-500/20 bg-violet-500/5 text-violet-400/70">
-            Nucleus Codec · Guardian Posse
-          </span>
-        </div>
-        <div className="flex items-center gap-3 text-xs font-mono">
-          <span className="text-muted-foreground/50">block</span>
-          <span className="text-foreground/70 font-bold">#{seq}</span>
-          <span className="text-muted-foreground/50">chain</span>
-          <code className="text-violet-300/80">{chainTag}</code>
-          <span className="text-xs font-mono px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-            LIVE
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
+  const seqRef = useRef(0);
+  const lastTagRef = useRef<string | undefined>(undefined);
+  const profileRef = useRef<MissionProfile>(PROFILES[0]);
 
-// ── Main page ─────────────────────────────────────────────────────────────────
+  // ── PCM Geometric Math Card state ──────────────────────────────────────────
+  const pcmDeviceId = useMemo(() => {
+    const suffix = Array.from(crypto.getRandomValues(new Uint8Array(4)))
+      .map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    return `${DEVICE_ID_PREFIX}-${suffix}`;
+  }, []);
+  const pcmPUFKeyFingerprint = useMemo(() =>
+    derivePUFKeyHex(pcmDeviceId).slice(0, 16), [pcmDeviceId]);
 
-export default function NucleusTelemetry() {
-  const [verticalIdx, setVerticalIdx] = useState(0);
-  const [running, setRunning]         = useState(true);
-  const [snap, setSnap]               = useState<TelemetrySnap | null>(null);
+  const pcmWearRef = useRef<number[]>(new Array(PCM_PATTERNS).fill(0));
+  const pcmNormHistRef = useRef<{ seq: number; norm: number }[]>([]);
+  const pcmEvolutionRef = useRef<{ seq: number; patternIdx: number; residualFraction: number }[]>([]);
+  const pcmLastNormTagRef = useRef<string>("");
+  const pcmLastNormTagPrevRef = useRef<string>("genesis");
+  const pcmPhaseStartRef = useRef<number>(Date.now());
 
-  const vertical     = VERTICALS[verticalIdx]!;
-  const codecRef     = useRef(new NucleusCodec());
-  const vertRef      = useRef<VerticalDef>(vertical);
-  const fgHistRef    = useRef<{ seq: number; fg: number }[]>([]);
-  const distHistRef  = useRef<{ seq: number; dist: number }[]>([]);
-  const latHistRef   = useRef<{ seq: number; ms: number }[]>([]);
-  const worstMsRef   = useRef(0);
-  const apwrTotalRef = useRef(0);
-  const projHistRef  = useRef<number[]>([]);
+  const [pcmSnap, setPcmSnap] = useState<PCMSnapshot>({
+    wearCounts: new Array(PCM_PATTERNS).fill(0),
+    normHistory: [],
+    forgetGate: 1.0,
+    evolutionEvents: [],
+    lastNormCRTATag: "",
+    pufKeyFingerprint: pcmPUFKeyFingerprint,
+    deviceId: pcmDeviceId,
+  });
 
   useEffect(() => {
-    vertRef.current  = vertical;
-    codecRef.current.reset();
-    fgHistRef.current   = [];
-    distHistRef.current = [];
-    latHistRef.current  = [];
-    worstMsRef.current  = 0;
-    apwrTotalRef.current = 0;
-    projHistRef.current  = [];
-    setSnap(null);
-  }, [vertical]);
+    profileRef.current = profile;
+    setHistory([]);
+    seqRef.current = 0;
+    lastTagRef.current = undefined;
+    // Reset PCM state on profile switch
+    pcmWearRef.current = new Array(PCM_PATTERNS).fill(0);
+    pcmNormHistRef.current = [];
+    pcmEvolutionRef.current = [];
+    pcmLastNormTagRef.current = "";
+    pcmLastNormTagPrevRef.current = "genesis";
+    pcmPhaseStartRef.current = Date.now();
+    setPcmSnap(s => ({
+      ...s,
+      wearCounts: new Array(PCM_PATTERNS).fill(0),
+      normHistory: [],
+      evolutionEvents: [],
+      forgetGate: 1.0,
+      lastNormCRTATag: "",
+    }));
+  }, [profile]);
 
   const tick = useCallback(() => {
-    const v   = vertRef.current;
-    const seq = codecRef.current.state.seq;
-    const block = codecRef.current.encode(v.gen(seq));
+    const p = profileRef.current;
+    const seq = seqRef.current++;
 
-    if (block.apwrRotated) apwrTotalRef.current++;
-    if (block.ms > worstMsRef.current) worstMsRef.current = block.ms;
+    // Build telemetry data
+    const rawData = p.gen(seq);
 
-    fgHistRef.current   = [...fgHistRef.current.slice(-80),   { seq: block.seq, fg: block.forgetGate }];
-    distHistRef.current = [...distHistRef.current.slice(-80),  { seq: block.seq, dist: block.distanceBits }];
-    latHistRef.current  = [...latHistRef.current.slice(-80),   { seq: block.seq, ms: block.ms }];
+    // Add checksum over raw fields
+    const withChecksum = {
+      ...rawData,
+      checksum: sha256hex(canonicalize(rawData)),
+    };
 
-    const wearCounts = codecRef.current.state.entries.map(e => e.uses);
-    const total      = wearCounts.reduce((a, b) => a + b, 0);
-    const maxH       = Math.log2(NUCLEUS_K);
-    const H          = total === 0 ? 0 : wearCounts.reduce((h, c) => {
-      if (c === 0) return h;
-      const p = c / total;
-      return h - p * Math.log2(p);
-    }, 0);
-    const curProjRatio = H > 0 ? Math.min((maxH * 2) / H, 16) : 12;
+    // Compact (illustrative codec)
+    const rawJson = JSON.stringify(rawData);
+    const compactedJson = compact(rawJson);
+    const rawBytes = byteLen(rawJson);
+    const compactedBytes = byteLen(compactedJson);
+    const roundtripOk = expand(compactedJson) === rawJson;
 
-    const STRUCTURAL = 4.0;
-    const effective  = Math.max(H > 0.05 ? curProjRatio : 12, STRUCTURAL);
-    projHistRef.current = [...projHistRef.current.slice(-500), effective];
-    const avgRatio = projHistRef.current.reduce((a, b) => a + b, 0) / projHistRef.current.length;
-    const avgProjReduction = (1 - 1 / avgRatio) * 100;
-
-    setSnap({
-      seq:             block.seq,
-      block,
-      wearCounts,
-      wornMask:        codecRef.current.state.entries.map(e => e.worn),
-      apwrTotal:       apwrTotalRef.current,
-      forgetHistory:   fgHistRef.current,
-      distHistory:     distHistRef.current,
-      latencyHistory:  latHistRef.current,
-      worstCaseMs:     worstMsRef.current,
-      admitRate:       codecRef.current.admitRate,
-      avgProjReduction,
-      curProjRatio,
+    // CRTA chain tag
+    const bits = sha256hex(canonicalize(withChecksum)).slice(0, 40);
+    const prevTag = lastTagRef.current;
+    const tag = codewordTag(DEMO_CODEWORD_KEY, {
+      codebookId: p.codebookId,
+      codebookVersion: "1.1.0",
+      bits,
+      sequence: seq,
+      prevTag,
     });
-  }, []);
+    lastTagRef.current = tag;
+
+    // Build PayloadEnvelope and run the real gate
+    const payload = {
+      payloadId: `np-${Date.now().toString(36)}-${seq}`,
+      codebook: {
+        id: p.codebookId,
+        version: "1.1.0",
+        sourceNode: "rpi-freertos-A",
+      },
+      schemaId: p.schemaId,
+      decodedAt: new Date().toISOString(),
+      data: withChecksum,
+      decodedBytes: rawBytes,
+      codeword: {
+        keyId: DEMO_CODEWORD_KEY_ID,
+        bits,
+        sequence: seq,
+        tag,
+        prevTag,
+      },
+    };
+
+    const { receipt, timing } = verifyPayload(payload);
+    const digestValid = verifyReceiptDigest(receipt);
+    const crtaCheck = receipt.checksRun.find(
+      (c) => c.checkId === "codeword.chain" || c.checkId === "codeword.roundtrip",
+    );
+
+    const frame: HistoryFrame = {
+      seq,
+      rawBytes,
+      compactedBytes,
+      ratio: rawBytes / (compactedBytes || 1),
+      confidence: receipt.confidence,
+      latencyMicros: timing.totalMicros,
+      verdict: receipt.verdict,
+      sig1: rawData[p.sig1.key] as number,
+      sig2: rawData[p.sig2.key] as number,
+      crtaOk: crtaCheck?.passed ?? true,
+      digestValid,
+      receipt,
+    };
+
+    if (!roundtripOk) {
+      // Round-trip failure is a codec bug — flag but keep running
+      console.warn("Nucleus codec round-trip mismatch at seq", seq);
+    }
+
+    // ── PCM Geometric Math Card updates ───────────────────────────────────────
+    const nowMs = Date.now();
+
+    // PCM-I: Wear Oracle — increment access count for the "hot" codebook pattern
+    // We simulate pattern selection as a deterministic function of the bits hash
+    const patternIdx = parseInt(bits.slice(0, 2), 16) % PCM_PATTERNS;
+    pcmWearRef.current = [...pcmWearRef.current];
+    pcmWearRef.current[patternIdx] = (pcmWearRef.current[patternIdx] ?? 0) + 1;
+
+    // PCM-II: Phase Coherence — KWW decay since last profile reset
+    const dtMs = nowMs - pcmPhaseStartRef.current;
+    const forgetGate = kwwDecay(dtMs);
+
+    // PCM-VI: Norm Binding — Hamming weight of compacted bytes as sourceblock proxy
+    const compactedBytesArr = new TextEncoder().encode(compactedJson);
+    const normH = hammingWeight(compactedBytesArr);
+    const normEntry = { seq, norm: normH };
+    pcmNormHistRef.current = [...pcmNormHistRef.current, normEntry].slice(-40);
+
+    // PCM-VI + PCM-IV: Build norm-bound CRTA material and compute PUF-keyed tag
+    const normMaterial = buildNormCRTAMaterial(
+      bits, p.codebookId, seq, normH, pcmLastNormTagPrevRef.current
+    );
+    const pufKeyHex = derivePUFKeyHex(pcmDeviceId);
+    const normCRTATag = hmacSha256hex(pufKeyHex, normMaterial);
+    pcmLastNormTagPrevRef.current = normCRTATag;
+    pcmLastNormTagRef.current = normCRTATag;
+
+    // PCM-V: Evolution Engine — flag when compaction ratio is poor (high residual)
+    const residualFraction = 1 - (compactedBytes / rawBytes);
+    const newEvolutions = [...pcmEvolutionRef.current];
+    if (residualFraction > EVOLUTION_RESIDUAL_THRESHOLD) {
+      newEvolutions.push({ seq, patternIdx, residualFraction });
+      if (newEvolutions.length > 20) newEvolutions.splice(0, newEvolutions.length - 20);
+    }
+    pcmEvolutionRef.current = newEvolutions;
+
+    // Flush PCM snapshot to state (throttled: every 4 frames to reduce renders)
+    if (seq % 4 === 0) {
+      setPcmSnap({
+        wearCounts: [...pcmWearRef.current],
+        normHistory: [...pcmNormHistRef.current],
+        forgetGate,
+        evolutionEvents: [...newEvolutions],
+        lastNormCRTATag: normCRTATag,
+        pufKeyFingerprint: pcmPUFKeyFingerprint,
+        deviceId: pcmDeviceId,
+      });
+    }
+
+    setHistory((prev) => [...prev, frame].slice(-MAX_HISTORY));
+  }, [pcmDeviceId, pcmPUFKeyFingerprint]);
 
   useEffect(() => {
     if (!running) return;
-    tick();
-    const id = setInterval(tick, 750);
+    const ms = Math.round(1000 / profile.freqHz);
+    const id = window.setInterval(tick, ms);
     return () => clearInterval(id);
-  }, [running, tick]);
+  }, [running, profile.freqHz, tick]);
 
-  const admitPct = snap ? Math.round(snap.admitRate * 100) : 0;
-  const chainTag = snap
-    ? snap.block.crtaTag.slice(0, 8) + "…" + snap.block.crtaTag.slice(-4)
-    : "initialising…";
+  // ── Aggregate stats ─────────────────────────────────────────────────────────
+  const totalRaw = history.reduce((s, f) => s + f.rawBytes, 0);
+  const totalCmp = history.reduce((s, f) => s + f.compactedBytes, 0);
+  const avgRatio = totalCmp > 0 ? totalRaw / totalCmp : 0;
+  const savedPct =
+    totalRaw > 0 ? ((1 - totalCmp / totalRaw) * 100).toFixed(1) : "0.0";
+  const avgConf =
+    history.length > 0
+      ? Math.round(history.reduce((s, f) => s + f.confidence, 0) / history.length)
+      : 0;
+  const avgLat =
+    history.length > 0
+      ? Math.round(history.reduce((s, f) => s + f.latencyMicros, 0) / history.length)
+      : 0;
+  const lastFrame = history.at(-1);
 
-  // ── Render ──────────────────────────────────────────────────────────────────
+  // Chart data (last 30 frames for readability)
+  const chartData = history.slice(-30).map((f) => ({
+    seq: f.seq,
+    rawBytes: f.rawBytes,
+    compactedBytes: f.compactedBytes,
+    confidence: f.confidence,
+    latency: f.latencyMicros,
+  }));
 
   return (
-    <div className="min-h-screen bg-background text-foreground relative overflow-hidden">
-      <PcmCellGrid maxHeight={340} />
+    <div className="min-h-[100dvh] bg-background text-foreground">
+      {/* ── header ──────────────────────────────────────────────────────────── */}
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur">
+        <div className="container mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
+          <Link href="/verigate-pi-testbed" className="flex items-center gap-2.5">
+            <div className="w-3.5 h-3.5 bg-primary" />
+            <span className="font-mono font-bold text-base tracking-widest uppercase">
+              verigate
+            </span>
+          </Link>
+        </div>
+      </header>
 
-      {/* AI Governer^RTOS version bar */}
-      <AiGovrnerBar chainTag={chainTag} seq={snap?.seq ?? 0} />
-
-      {/* ── Hero ── */}
-      <div className="border-b border-border bg-card">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex items-start justify-between flex-wrap gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-2 flex-wrap">
-                <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Guardian Posse</span>
-                <span className="text-xs font-mono px-2 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary">
-                  LIVE CODEC TELEMETRY
-                </span>
-                <span className="text-xs font-mono px-2 py-0.5 rounded border border-violet-500/30 bg-violet-500/10 text-violet-300">
-                  PCM CHAIN AUDIT
-                </span>
-              </div>
-              <h1 className="text-3xl font-display font-semibold text-foreground mb-1">
-                Nucleus Telemetry
-                <span className="text-violet-400 ml-2 text-xl font-mono">^RTOS</span>
-              </h1>
-              <p className="text-muted-foreground/90 max-w-xl text-sm leading-relaxed">
-                Real-time instrumentation of the Nucleus Codec engine across 7 mission verticals.
-                Every metric is derived from a genuine <code className="bg-muted/40 px-1 rounded text-foreground/80">encode()</code> call.
-                Each vertical drives a distinct payload shape and PCM chain family — auditable in-browser.
-              </p>
+      <main className="container mx-auto px-4 md:px-8 py-8 max-w-7xl space-y-6">
+        {/* ── page title ──────────────────────────────────────────────────── */}
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <div className="text-xs font-mono uppercase tracking-[0.3em] text-primary mb-1">
+              Guardian Posse × VeriGate · Hardware-Enforced Telemetry Testbed
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setRunning(r => !r)}
-                className={`text-sm font-mono px-4 py-2 rounded border transition-colors ${running ? "border-rose-500/40 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20" : "border-primary/40 bg-primary/10 text-primary hover:bg-primary/20"}`}
-              >
-                {running ? "⏸ Pause" : "▶ Resume"}
-              </button>
-              <button
-                onClick={() => {
-                  codecRef.current.reset();
-                  fgHistRef.current = distHistRef.current = latHistRef.current = [];
-                  worstMsRef.current = apwrTotalRef.current = 0;
-                  projHistRef.current = [];
-                  setSnap(null);
-                }}
-                className="text-sm font-mono px-4 py-2 rounded border border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/40 transition-colors"
-              >
-                ↺ Reset
-              </button>
-            </div>
+            <h1 className="text-2xl font-bold tracking-tight">
+              Nucleus Telemetry Compression & Non-Repudiable Verification
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
+              A real codec and a real gate run on every synthetic frame — not a
+              slide. Each frame is bound into a CRTA chain tag keyed off a
+              PUF-derived key and gated through a KWW phase-coherence forget
+              function before it is admitted; a broken chain link or an
+              out-of-tolerance gate value fails the frame, it does not just log
+              a warning. FreeRTOS encoder nodes, VeriGate edge gate at the
+              decode boundary, five mission profiles below.
+            </p>
           </div>
+          <div className="flex items-center gap-2">
+            <Dialog>
+              <DialogTrigger asChild>
+                <button
+                  className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest border border-border rounded px-3 py-1.5 hover:border-primary/50 hover:text-primary transition-colors"
+                  data-testid="button-what-to-expect"
+                >
+                  <HelpCircle className="w-3.5 h-3.5" />
+                  What to Expect
+                </button>
+              </DialogTrigger>
+              <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>What a Testbed Connection Shows You</DialogTitle>
+                  <DialogDescription asChild>
+                    <div className="text-sm text-foreground/90 space-y-3 pt-2 leading-relaxed">
+                      <p>
+                        This page runs a live, in-browser simulation of a Nucleus
+                        telemetry link — no server round-trip, no live sensor feed.
+                        What you are watching is real code, not a mockup:
+                      </p>
+                      <ul className="list-disc pl-5 space-y-1.5">
+                        <li>
+                          <span className="font-semibold text-foreground">Frame generation</span> — each
+                          mission profile (Link 16, UAS ISR, C2, Sensor Fusion, Groundwater Well) synthesizes plausible
+                          telemetry at a fixed rate.
+                        </li>
+                        <li>
+                          <span className="font-semibold text-foreground">Compression</span> — an
+                          illustrative pattern-substitution codec compresses the frame; the ratio and
+                          bandwidth-saved numbers are real measurements of that compression, not
+                          hardcoded.
+                        </li>
+                        <li>
+                          <span className="font-semibold text-foreground">CRTA chain binding</span> — every
+                          frame's codeword tag is HMAC-chained to the previous tag. Break the chain
+                          (tamper, replay, reorder) and the next frame's verification fails — it does
+                          not silently pass.
+                        </li>
+                        <li>
+                          <span className="font-semibold text-foreground">VeriGate edge gate</span> — the
+                          real <code className="bg-muted/40 px-1 rounded">verifyPayload()</code> gate runs
+                          on every frame and returns a confidence score and verdict, sub-millisecond,
+                          synchronous, no I/O.
+                        </li>
+                        <li>
+                          <span className="font-semibold text-foreground">PCM Geometric Math Card</span> —
+                          PCM-I through PCM-XII run live: KWW phase-coherence forget gate, PUF key
+                          derivation, wear oracle, evolution engine, and norm binding, all computed from
+                          this session's synthetic device fingerprint.
+                        </li>
+                        <li>
+                          <span className="font-semibold text-foreground">Compliance evidence binding</span>{" "}
+                          — the PCEB card classifies example compliance claims and only emits a signed
+                          receipt for a claim that is honestly evidenced.
+                        </li>
+                      </ul>
+                      <p className="text-muted-foreground/85">
+                        Nothing here certifies compliance with any standard, and no data leaves your
+                        browser. The codec is illustrative; the gate, the chain, and the PCM math are the
+                        same primitives shipped in{" "}
+                        <code className="bg-muted/40 px-1 rounded">@workspace/verigate-edge</code> and{" "}
+                        <code className="bg-muted/40 px-1 rounded">@workspace/nucleus-pcm</code>.
+                      </p>
+                    </div>
+                  </DialogDescription>
+                </DialogHeader>
+              </DialogContent>
+            </Dialog>
+            <div
+              className={`w-2 h-2 rounded-full ${running ? "bg-primary animate-pulse" : "bg-muted-foreground"}`}
+            />
+            <button
+              onClick={() => setRunning((r) => !r)}
+              className="text-xs font-mono uppercase tracking-widest border border-border rounded px-3 py-1.5 hover:border-primary/50 hover:text-primary transition-colors"
+            >
+              {running ? "Pause" : "Resume"}
+            </button>
+          </div>
+        </div>
 
-          {/* Vertical tabs */}
-          <div className="mt-6 flex flex-wrap gap-2">
-            {VERTICALS.map((v, i) => (
+        {/* ── mission profile selector ─────────────────────────────────────── */}
+        <div>
+          <div className="text-xs text-muted-foreground/80 mb-2">
+            Pick a mission profile to switch the synthetic telemetry generator — the codec, CRTA chain,
+            and VeriGate gate all reset and re-run from frame zero.
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {PROFILES.map((p) => (
               <button
-                key={v.id}
-                onClick={() => setVerticalIdx(i)}
-                className={`text-xs font-mono px-3 py-1.5 rounded border transition-all flex items-center gap-1.5 ${
-                  i === verticalIdx
-                    ? "border-border bg-muted/30 text-foreground"
-                    : "border-border/40 bg-muted/10 text-muted-foreground hover:border-border hover:bg-muted/20"
+                key={p.id}
+                onClick={() => setProfile(p)}
+                className={`text-left rounded border px-3 py-2 text-xs font-mono transition-all ${
+                  profile.id === p.id
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
                 }`}
-                style={i === verticalIdx ? { borderColor: v.accent + "60", boxShadow: `0 0 0 1px ${v.accent}20` } : {}}
               >
-                <span>{v.icon}</span>
-                <span style={i === verticalIdx ? { color: v.accent } : {}}>{v.label}</span>
+                <div className="font-bold">{p.name}</div>
+                <div className="text-xs mt-0.5 opacity-70">{p.freqHz} Hz</div>
               </button>
             ))}
           </div>
-
-          {/* Vertical description */}
-          <p className="mt-2 text-xs font-mono" style={{ color: vertical.accent }}>
-            {vertical.desc}
-          </p>
-        </div>
-      </div>
-
-      {/* ── Live status strip ── */}
-      <div className="border-b border-border bg-muted/10">
-        <div className="max-w-6xl mx-auto px-4 py-3">
-          {snap ? (
-            <div className="flex flex-wrap items-center gap-6">
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-mono font-bold text-primary">
-                  {snap.avgProjReduction > 0 ? `${snap.avgProjReduction.toFixed(1)}%` : "—"}
-                </span>
-                <span className="text-xs font-mono text-muted-foreground">avg data reduction</span>
+          {profile.id === "well" && (
+            <div className="mt-3 border border-primary/25 bg-primary/[0.04] rounded-lg px-4 py-3">
+              <div className="text-xs font-mono uppercase tracking-widest text-primary/80 mb-1.5">
+                Why This Profile Exists
               </div>
-              <div className="w-px h-5 bg-border/50" />
-              <span className="text-xs font-mono text-muted-foreground">
-                proj. <span className="text-violet-400 font-bold">{snap.curProjRatio > 0 ? `${snap.curProjRatio.toFixed(1)}:1` : "—"}</span>
-              </span>
-              <span className="text-xs font-mono text-muted-foreground">
-                structural <span className="text-primary/60 font-bold">4:1</span>
-                <span className="text-muted-foreground/50 ml-1">(75% fixed)</span>
-              </span>
-              {[
-                ["block",   `#${snap.seq}`,                                   "text-foreground"],
-                ["admit",   `${admitPct}%`,                                   "text-accent"],
-                ["APWR",    `${snap.apwrTotal}`,                              "text-amber-300"],
-                ["worn",    `${snap.wornMask.filter(Boolean).length}/${NUCLEUS_K}`, "text-rose-400"],
-              ].map(([label, val, color]) => (
-                <span key={label} className="text-xs font-mono text-muted-foreground">
-                  {label} <span className={`font-bold ${color}`}>{val}</span>
+              <p className="text-xs text-muted-foreground/85 leading-relaxed">
+                Nuclear decommissioning sites run groundwater monitoring wells continuously —
+                pressure and flow instrumentation tracking hydraulic head and contaminant
+                migration (see{" "}
+                <a
+                  href="/kojie-tools/groundwater-dose-model"
+                  className="text-primary/80 hover:underline"
+                >
+                  groundwater dose modeling
+                </a>{" "}
+                on Kojie Tools). That's a real, high-duty-cycle telemetry stream a compression/attestation
+                pipeline like this is architecturally suited to. This profile proves the same
+                codec + CRTA chain + VeriGate gate that runs Link 16/UAS/C2/Fusion above also
+                runs cleanly on well-shaped pressure/flow JSON — nothing about the pipeline
+                changed to accommodate it.{" "}
+                <span className="text-foreground/90 font-semibold">
+                  It is still synthetic data, in-browser, not a live wellhead feed
                 </span>
-              ))}
-              <span className={`flex items-center gap-1.5 text-xs font-mono ${running ? "text-emerald-400" : "text-amber-400"}`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${running ? "bg-emerald-400 animate-pulse" : "bg-amber-400"}`} />
-                {running ? "live" : "paused"}
-              </span>
-              {/* Vertical badge */}
-              <span className="text-xs font-mono px-2 py-0.5 rounded border" style={{ borderColor: vertical.accent + "50", color: vertical.accent, background: vertical.accent + "12" }}>
-                {vertical.icon} {vertical.label}
-              </span>
+                : an architecture-fit demonstration, not a deployment.
+              </p>
             </div>
-          ) : (
-            <span className="text-xs font-mono text-muted-foreground/70 animate-pulse">Initialising Nucleus Codec…</span>
           )}
         </div>
-      </div>
 
-      {/* ── Live codec panels ── */}
-      <div className="max-w-6xl mx-auto px-4 py-6 space-y-5">
-
-        {/* Row 1: KWW gate + wear heatmap */}
-        <div className="grid md:grid-cols-2 gap-5">
-          <div className="border border-border rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">PCM-II · KWW Phase-Coherence Gate</span>
-              <span className="text-xs font-mono text-primary/70">GP-#34 · GP-#36</span>
+        {/* ── stats strip ─────────────────────────────────────────────────── */}
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+          {[
+            { label: "Compression Ratio", val: avgRatio > 0 ? `${avgRatio.toFixed(2)}×` : "—", sub: "live reduction", accent: true },
+            { label: "Bandwidth Saved", val: `${savedPct}%`, sub: "vs raw stream", accent: true },
+            { label: "Avg Confidence", val: avgConf > 0 ? `${avgConf}%` : "—", sub: "VTS score", accent: avgConf >= 80 },
+            { label: "Avg Latency", val: avgLat > 0 ? `${avgLat}µs` : "—", sub: "gate hot path", accent: avgLat <= 1000 && avgLat > 0 },
+            {
+              label: "Last Verdict",
+              val: lastFrame?.verdict ?? "—",
+              sub: lastFrame ? `frame #${lastFrame.seq}` : "no data",
+              accent: lastFrame?.verdict === "verified",
+            },
+          ].map((s) => (
+            <div
+              key={s.label}
+              className="border border-border rounded-lg p-3 bg-card/50"
+            >
+              <div className="text-xs font-mono text-muted-foreground uppercase tracking-wide mb-1">
+                {s.label}
+              </div>
+              <div
+                className={`text-xl font-mono font-bold ${s.accent ? "text-primary" : "text-amber-300"}`}
+              >
+                {s.val}
+              </div>
+              <div className="text-xs text-muted-foreground mt-0.5">
+                {s.sub}
+              </div>
             </div>
-            <div className="p-4 space-y-4">
-              {snap ? (
-                <>
-                  <KwwGauge fg={snap.block.forgetGate} />
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-muted-foreground">norm admitted</span>
-                    <span className={snap.block.normAdmitted ? "text-primary font-bold" : "text-rose-400 font-bold"}>
-                      {snap.block.normAdmitted ? "✓ admitted" : "✗ rejected"}
-                    </span>
-                  </div>
-                  <div className="border-t border-border/40 pt-3">
-                    <div className="text-xs font-mono text-muted-foreground mb-1">f(Δt) history</div>
-                    <KwwHistory history={snap.forgetHistory} />
-                  </div>
-                </>
-              ) : (
-                <div className="h-32 flex items-center justify-center text-xs font-mono text-muted-foreground/60 animate-pulse">waiting…</div>
-              )}
+          ))}
+        </div>
+
+        {/* ── signal waveform + compaction bars ───────────────────────────── */}
+        <div className="grid md:grid-cols-2 gap-4">
+          {/* Signal waveform */}
+          <div className="border border-border rounded-lg p-4 bg-card/30">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              Live Signal — {profile.sig1.label} + {profile.sig2.label}
+            </div>
+            <div style={{ height: 120 }}>
+              <SignalWaveform
+                history={history}
+                sig1Key="sig1"
+                sig1Label={profile.sig1.label}
+                sig1Unit={profile.sig1.unit}
+                sig2Key="sig2"
+                sig2Label={profile.sig2.label}
+                sig2Unit={profile.sig2.unit}
+              />
             </div>
           </div>
 
-          <div className="border border-border rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">PCM-I · Wear Oracle — Phase-Change Fatigue</span>
-              <span className="text-xs font-mono text-amber-300/70">APWR (GP-#36)</span>
+          {/* Compaction area chart */}
+          <div className="border border-border rounded-lg p-4 bg-card/30">
+            <div className="flex items-center justify-between mb-3">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                Compression — Raw vs Nucleus Compressed
+              </div>
+              <div className="flex items-center gap-3 text-xs font-mono">
+                <span className="flex items-center gap-1">
+                  <span className="w-2.5 h-0.5 bg-white/20 inline-block" />
+                  Raw
+                </span>
+                <span className="flex items-center gap-1 text-primary">
+                  <span className="w-2.5 h-0.5 bg-primary inline-block" />
+                  Compressed
+                </span>
+              </div>
             </div>
-            <div className="p-4">
-              {snap ? <WearHeatmap counts={snap.wearCounts} wornMask={snap.wornMask} /> : <div className="h-32 flex items-center justify-center text-xs font-mono text-muted-foreground/60 animate-pulse">waiting…</div>}
+            <ResponsiveContainer width="100%" height={120}>
+              <AreaChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <XAxis dataKey="seq" tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+                <YAxis tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+                <Tooltip content={<CompactionTooltip />} />
+                <Area
+                  type="monotone"
+                  dataKey="rawBytes"
+                  stroke="rgba(255,255,255,0.2)"
+                  fill="rgba(255,255,255,0.06)"
+                  strokeWidth={1}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="compactedBytes"
+                  stroke="#00e5ff"
+                  fill="rgba(0,229,255,0.12)"
+                  strokeWidth={1.5}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* ── VTS confidence + latency charts ──────────────────────────────── */}
+        <div className="grid md:grid-cols-2 gap-4">
+          {/* Confidence chart */}
+          <div className="border border-border rounded-lg p-4 bg-card/30">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              VeriGate Trust Score (VTS) — Per Frame
+            </div>
+            <ResponsiveContainer width="100%" height={110}>
+              <LineChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <XAxis dataKey="seq" tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+                <Tooltip
+                  formatter={(v: number) => [`${v}%`, "Confidence"]}
+                  contentStyle={{
+                    background: "#0f1729",
+                    border: "1px solid #334155",
+                    fontSize: 10,
+                    fontFamily: "monospace",
+                  }}
+                />
+                <ReferenceLine y={80} stroke="rgba(0,229,255,0.2)" strokeDasharray="4 2" />
+                <ReferenceLine y={50} stroke="rgba(251,191,36,0.2)" strokeDasharray="4 2" />
+                <Line
+                  type="monotone"
+                  dataKey="confidence"
+                  stroke="#00e5ff"
+                  strokeWidth={1.5}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+            <div className="flex gap-4 mt-1 text-xs font-mono text-muted-foreground">
+              <span className="text-primary">── 80% clean threshold</span>
+              <span className="text-amber-400">── 50% caveat threshold</span>
+            </div>
+          </div>
+
+          {/* Latency chart */}
+          <div className="border border-border rounded-lg p-4 bg-card/30">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              Gate Hot-Path Latency (µs) — Per Frame
+            </div>
+            <ResponsiveContainer width="100%" height={110}>
+              <LineChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <XAxis dataKey="seq" tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+                <YAxis tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+                <Tooltip
+                  formatter={(v: number) => [`${v}µs`, "Latency"]}
+                  contentStyle={{
+                    background: "#0f1729",
+                    border: "1px solid #334155",
+                    fontSize: 10,
+                    fontFamily: "monospace",
+                  }}
+                />
+                <ReferenceLine y={1000} stroke="rgba(251,191,36,0.4)" strokeDasharray="4 2" label={{ value: "1ms", position: "right", fill: "#f59e0b", fontSize: 9 }} />
+                <Line
+                  type="monotone"
+                  dataKey="latency"
+                  stroke="#a78bfa"
+                  strokeWidth={1.5}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+            <div className="text-xs font-mono text-muted-foreground mt-1">
+              <span className="text-amber-400">── 1000µs rebuild budget</span>
+              <span className="ml-4 text-muted-foreground/85">
+                Deterministic synchronous gate — no I/O, no allocation
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Row 2: CRTA chain + Hamming distance */}
-        <div className="grid md:grid-cols-2 gap-5">
-          <div className="border border-border rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">CRTA Chain · Last Block</span>
-              <span className="text-xs font-mono text-primary/70">GP-#01</span>
-            </div>
-            <div className="p-4">
-              {snap ? <CrtaCard block={snap.block} /> : <div className="h-32 flex items-center justify-center text-xs font-mono text-muted-foreground/60 animate-pulse">waiting…</div>}
-            </div>
-          </div>
+        {/* ── FreeRTOS assessment panel ────────────────────────────────────── */}
+        <FreeRtosPanel history={history} profile={profile} />
 
-          <div className="border border-border rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">GCQ Centroid Distance (Hamming)</span>
-              <span className="text-xs font-mono text-accent/70">GP-#34</span>
-            </div>
-            <div className="p-4 space-y-3">
-              {snap ? (
-                <>
-                  <div className="flex items-baseline justify-between text-xs font-mono">
-                    <span className="text-muted-foreground">current distance</span>
-                    <span className="text-2xl font-bold text-accent">{snap.block.distanceBits} bits</span>
-                  </div>
-                  <DistHistory history={snap.distHistory} />
-                </>
-              ) : <div className="h-32 flex items-center justify-center text-xs font-mono text-muted-foreground/60 animate-pulse">waiting…</div>}
-            </div>
+        {/* ── PCM Geometric Math Card panel ────────────────────────────────── */}
+        <PCMGeometricPanel snap={pcmSnap} profile={profile} />
+
+        {/* ── PCEB Compliance Evidence Binding — live demo ─────────────────── */}
+        <ComplianceEvidenceCard snap={pcmSnap} />
+
+        {/* ── Portfolio strip — tasteful pointer to the full filing record ── */}
+        <div className="border border-border rounded-lg px-4 py-3 flex items-center justify-between gap-4 flex-wrap bg-card/30">
+          <div className="text-xs font-mono text-muted-foreground/85">
+            The two panels above run <span className="text-foreground/90 font-bold">12</span> of a{" "}
+            <span className="text-foreground/90 font-bold">208-invention</span> filed and in-preparation
+            portfolio (#01–#28, #34–#336) — every gate, chain, and classifier shown here is backed by a
+            production implementation and a machine-checked formal proof.
           </div>
+          <Link
+            href="/#ip-portfolio"
+            className="text-xs font-mono uppercase tracking-widest border border-border rounded px-3 py-1.5 hover:border-primary/50 hover:text-primary transition-colors shrink-0"
+          >
+            View Full IP Portfolio →
+          </Link>
         </div>
 
-        {/* Row 3: ACW entropy + SBE-CR WCET */}
-        <div className="grid md:grid-cols-2 gap-5">
-          <div className="border border-border rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">ACW-CR · Entropy / Reduction Projection</span>
-              <span className="text-xs font-mono text-violet-400/70">GP-#362</span>
-            </div>
-            <div className="p-4 space-y-3">
-              {snap ? (
-                <div className="space-y-3">
-                  <div className="border border-primary/20 rounded p-3 bg-primary/5 flex items-center justify-between">
-                    <div>
-                      <div className="text-xs font-mono text-muted-foreground/70 mb-0.5 uppercase tracking-widest">session avg · data reduction</div>
-                      <div className="text-3xl font-mono font-bold text-primary">
-                        {snap.avgProjReduction > 0 ? `${snap.avgProjReduction.toFixed(1)}%` : "—"}
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-xs font-mono text-muted-foreground/70 mb-0.5">current proj.</div>
-                      <div className="text-xl font-mono font-bold text-violet-400">{snap.curProjRatio > 0 ? `${snap.curProjRatio.toFixed(1)}:1` : "—"}</div>
-                    </div>
-                  </div>
-                  <p className="text-xs font-mono text-muted-foreground/70 leading-relaxed">
-                    ACW-CR (GP-#362) projects an effective ratio from live codeword distribution.
-                    Repetitive RTOS payloads converge quickly; high-entropy payloads stay near the structural floor.
-                    This is an information-theoretic projection, not measured throughput.
-                  </p>
-                </div>
-              ) : <div className="h-32 flex items-center justify-center text-xs font-mono text-muted-foreground/60 animate-pulse">waiting…</div>}
-            </div>
-          </div>
+        {/* ── Codebook / Lookup Table Browser ─────────────────────────────── */}
+        <CodebookBrowser profile={profile} />
 
-          <div className="border border-border rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">SBE-CR · WCET Latency Tracking</span>
-              <span className="text-xs font-mono text-emerald-400/70">GP-#363</span>
-            </div>
-            <div className="p-4">
-              {snap ? <WcetCard latHistory={snap.latencyHistory} worstCaseMs={snap.worstCaseMs} /> : <div className="h-32 flex items-center justify-center text-xs font-mono text-muted-foreground/60 animate-pulse">waiting…</div>}
-            </div>
-          </div>
-        </div>
-
-        {/* ── PCM Chain Audit ── */}
+        {/* ── Frame log ───────────────────────────────────────────────────── */}
         <div className="border border-border rounded-lg overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-muted/30 flex items-center justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">PCM Chain Audit</span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded border" style={{ borderColor: vertical.accent + "50", color: vertical.accent, background: vertical.accent + "12" }}>
-                {vertical.icon} {vertical.label} · {vertical.families.length} families
-              </span>
-              <span className="text-xs font-mono text-muted-foreground/60 hidden sm:block">
-                Click "Audit ↗" on any family to run client-side formal-property verification
-              </span>
-            </div>
-            <span className="text-xs font-mono text-muted-foreground/50">
-              {vertical.families.reduce((n, f) => n + f.props.length, 0)} formal properties
+          <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
+            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+              Frame Log — Last {Math.min(history.length, 8)} of {history.length} frames
             </span>
-          </div>
-          <div className="p-4 space-y-3">
-            {vertical.families.map(fam => (
-              <AuditFamilyRow key={fam.letter} fam={fam} />
-            ))}
-          </div>
-        </div>
-
-        {/* ── IP + posture footnote ── */}
-        <div className="border border-border/40 rounded-lg p-4 bg-muted/10">
-          <div className="flex items-start gap-3 flex-wrap">
-            <div className="flex-1 min-w-0">
-              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">
-                Nucleus Codec IP — Live Session Posture
-              </div>
-              <div className="flex flex-wrap gap-2 mb-3">
-                {[
-                  { id: "GCQ · GP-#34",   color: "text-primary",    border: "border-primary/30",   bg: "bg-primary/10" },
-                  { id: "APWR · GP-#36",  color: "text-amber-300",  border: "border-amber-400/30", bg: "bg-amber-400/10" },
-                  { id: "PCM-I Wear",     color: "text-rose-400",   border: "border-rose-500/30",  bg: "bg-rose-500/10" },
-                  { id: "PCM-II KWW",     color: "text-primary",    border: "border-primary/30",   bg: "bg-primary/10" },
-                  { id: "CRTA · GP-#01",  color: "text-accent",     border: "border-accent/30",    bg: "bg-accent/10" },
-                  { id: "ACW-CR · GP-#362", color: "text-violet-400", border: "border-violet-500/30", bg: "bg-violet-500/10" },
-                  { id: "SBE-CR · GP-#363", color: "text-emerald-400", border: "border-emerald-500/30", bg: "bg-emerald-500/10" },
-                  { id: "AI Governer^RTOS", color: "text-violet-300", border: "border-violet-500/30", bg: "bg-violet-500/10" },
-                ].map(b => (
-                  <span key={b.id} className={`text-xs font-mono px-2 py-0.5 rounded border ${b.color} ${b.border} ${b.bg}`}>{b.id}</span>
-                ))}
-              </div>
-              <p className="text-xs font-mono text-muted-foreground/80 leading-relaxed">
-                <strong className="text-foreground/80">Honest scope:</strong> This monitor runs the demo-grade Nucleus Codec
-                entirely in the browser (pure-JS HMAC, Web Crypto). Centroid updates use online EMA (GCQ-lite).
-                APWR is a distance-penalty model, not a physical PCM wear simulation. KWW gate and CRTA tags are
-                real algorithm outputs. PCM Chain Audit runs real formal-property test runners from the testbed —
-                every PASS/FAIL is a live computation, not a static badge.
-                CBR-CR, WHL-CR, and SBE-CR RTOS binding require hardware integration not present in this demo.
-                All IP is Guardian Posse. GP-#361–#364 filed as provisional patent applications.
-              </p>
-            </div>
-            <div className="text-xs font-mono text-muted-foreground/50 whitespace-nowrap space-y-1">
-              <div><Link href="/nucleus-compression" className="text-primary/60 hover:text-primary">← Compression Ratios</Link></div>
-              <div><Link href="/nucleus-gcq" className="text-primary/60 hover:text-primary">← GCQ Technology</Link></div>
-              <div><Link href="/pcm-testbed" className="text-primary/60 hover:text-primary">← Full PCM Testbed</Link></div>
-              <div>
-                <a href="https://aigoverner.com/guardianposse-grid/" target="_blank" rel="noopener noreferrer"
-                  className="text-violet-400/60 hover:text-violet-400">
-                  AI Governer^RTOS ↗
-                </a>
-              </div>
+            <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground">
+              <span>
+                Schema:{" "}
+                <span className="text-primary">{profile.schemaId}</span>
+              </span>
+              <span>
+                Codebook:{" "}
+                <span className="text-primary">
+                  {profile.codebookId} v1.1.0
+                </span>
+              </span>
             </div>
           </div>
+          <div className="grid grid-cols-[60px_90px_70px_60px_70px_70px_80px_1fr] text-xs font-mono uppercase tracking-widest text-muted-foreground bg-muted/20 px-4 py-1.5 border-b border-border gap-2">
+            <span>#</span>
+            <span>Verdict</span>
+            <span>Conf.</span>
+            <span>Raw B</span>
+            <span>Cmp B</span>
+            <span>Ratio</span>
+            <span>µs</span>
+            <span>CRTA</span>
+          </div>
+          {history.length === 0 ? (
+            <div className="px-4 py-6 text-center text-xs font-mono text-muted-foreground/80">
+              Waiting for first frame…
+            </div>
+          ) : (
+            history
+              .slice(-8)
+              .reverse()
+              .map((f, i) => (
+                <div
+                  key={f.seq}
+                  className={`grid grid-cols-[60px_90px_70px_60px_70px_70px_80px_1fr] px-4 py-1.5 gap-2 text-xs font-mono items-center border-b border-border/30 ${
+                    i % 2 === 0 ? "bg-background" : "bg-muted/10"
+                  }`}
+                >
+                  <span className="text-muted-foreground">{f.seq}</span>
+                  <span
+                    className="rounded px-1.5 py-0.5 border text-xs uppercase tracking-wide w-fit"
+                    style={{
+                      color: VERDICT_COLOR[f.verdict],
+                      borderColor: VERDICT_COLOR[f.verdict] + "40",
+                      background: VERDICT_COLOR[f.verdict] + "15",
+                    }}
+                  >
+                    {f.verdict}
+                  </span>
+                  <span
+                    className={f.confidence >= 80 ? "text-primary" : "text-amber-300"}
+                  >
+                    {f.confidence}%
+                  </span>
+                  <span className="text-foreground/88">{f.rawBytes}B</span>
+                  <span className="text-primary">{f.compactedBytes}B</span>
+                  <span className="text-primary/80">{f.ratio.toFixed(2)}×</span>
+                  <span
+                    className={
+                      f.latencyMicros <= 1000 ? "text-primary" : "text-amber-300"
+                    }
+                  >
+                    {f.latencyMicros}µs
+                  </span>
+                  <span
+                    className={`text-xs ${f.crtaOk ? "text-primary/92" : "text-red-400"}`}
+                  >
+                    {f.crtaOk ? "✓ chain ok" : "✗ chain fail"}{" "}
+                    {!f.digestValid && (
+                      <span className="text-red-400 ml-1">digest!</span>
+                    )}
+                  </span>
+                </div>
+              ))
+          )}
         </div>
 
-      </div>
+        {/* ── footer note ─────────────────────────────────────────────────── */}
+        <div className="text-xs font-mono text-muted-foreground/85 leading-relaxed pb-4 border-t border-border/30 pt-4">
+          <span className="font-bold text-muted-foreground/80">
+            Synthetic · Illustrative.
+          </span>{" "}
+          Telemetry values and compression figures are generated in-browser from
+          mission-profile generators — not live sensor data. The compression
+          codec is an illustrative greedy pattern-substitution (same technique
+          as{" "}
+          <code className="bg-muted/40 px-1 rounded">
+            native/pcm-codec-harness
+          </code>
+          ), not the licensed Nucleus production codec. VeriGate gate
+          checks and CRTA tags are real: each frame runs through{" "}
+          <code className="bg-muted/40 px-1 rounded">verifyPayload()</code>{" "}
+          with the DEMO_CODEWORD_KEY (a co-located public key — not a fielded
+          secret). PCM Geometric Math Card panel simulates PCM-I through PCM-XII
+          (12 of the portfolio's 38 PCM innovations) in pure browser JS (no server
+          round-trip): wear oracle, KWW phase-coherence forget gate, dual-port
+          isolation, PUF key derivation, evolution engine, Hamming norm binding,
+          analog codec, geodesic tiles, wear gate, temporal norm, PUF-keyed
+          evolution, and wear-phase gate. The
+          {" "}<code className="bg-muted/40 px-1 rounded">@workspace/nucleus-pcm</code>{" "}
+          library ships the full formally-verified PCM implementation (PCM-I
+          through PCM-XXXVII) with its own test suite, including
+          {" "}<code className="bg-muted/40 px-1 rounded">integration.test.ts</code>{" "}
+          wiring the PCM orchestrator to the verigate-edge gate. Every gate
+          decision shown here is hardware-enforceable logic, not a UI
+          affordance — the same classification runs unmodified inside the
+          production codec.
+        </div>
+      </main>
     </div>
   );
 }

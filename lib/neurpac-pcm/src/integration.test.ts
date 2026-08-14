@@ -1,5 +1,5 @@
 /**
- * @workspace/neurpac-pcm — Integration tests
+ * @workspace/nucleus-pcm — Integration tests
  *
  * Wires neurpac-pcm orchestrator → verigate-edge verifier in a full round-trip.
  * Tests that norm-bound CRTA tags produced by the PCM pipeline are verifiable

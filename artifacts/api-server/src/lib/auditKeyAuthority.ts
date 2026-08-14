@@ -34,7 +34,7 @@ export type AuditAuthorityName = "local" | "aws-kms";
 
 // ─── Hash agility (CNSA 2.0) — additive, opt-in, backward-compatible ─────────
 //
-// Tag format mirrors the browser-side HACR primitive (lib/neurpac-pcm's
+// Tag format mirrors the browser-side HACR primitive (lib/nucleus-pcm's
 // hashAgileCrta.ts, PCM-XL / Invention #60): `algId:hex`. algId 0 (SHA-256) is
 // the sole exception — it is written BARE (no prefix) so every record ever
 // signed by this authority before this change verifies byte-for-byte

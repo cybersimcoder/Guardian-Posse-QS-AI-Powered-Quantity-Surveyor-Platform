@@ -114,7 +114,7 @@ export const PATENT_33: PatentStatus = { stage: "preparing" };
  * Invention #34 — Geometric Centroid Quantization (GCQ).
  * Lattice-constrained LBG codebook design for {0,1}^n (G_k^(1) lattice).
  * Bitwise majority centroid minimises total Hamming distance (GCQ.1, proved).
- * Live production backing: gcq() / GcqCodebook in lib/neurpac-pcm.
+ * Live production backing: gcq() / GcqCodebook in lib/nucleus-pcm.
  * Filed 2026-07-07.
  */
 export const PATENT_34: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
@@ -123,7 +123,7 @@ export const PATENT_34: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * Invention #35 — Quaternion VQ-VAE on S³.
  * Three novel constructions: geodesic quantisation, Fréchet mean codebook update
  * (dominant eigenvector of scatter matrix), vMF entropy regulariser, Exp-map STE.
- * Live production backing: QVQCodebook in lib/neurpac-pcm; tile centroids trained
+ * Live production backing: QVQCodebook in lib/nucleus-pcm; tile centroids trained
  * via frechetMeanQuaternion in GeodesicTileNetwork.
  * Filed 2026-07-07.
  */
@@ -133,7 +133,7 @@ export const PATENT_35: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * Invention #36 — Automorphism-Preserving Write Rotation (APWR).
  * PCM wear-leveling for geometric k-d tree addressing: exploits the
  * (ℤ/2ℤ)^(D−1) automorphism group to rotate writes toward cool cells.
- * Live production backing: ApwrWearLevelTable in lib/neurpac-pcm;
+ * Live production backing: ApwrWearLevelTable in lib/nucleus-pcm;
  * wired into PCM maintenance cycle.
  * Filed 2026-07-07.
  */
@@ -156,7 +156,7 @@ export const PATENT_37: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * Extends Nucleus PCM to multimedia video inter-frame residuals. Three claims:
  * KWW-gated scene-cut detection (TRP.1), L∞-bounded lossy residual gate with
  * proved PSNR lower bound (TRP.2), lossless mode zero-residual gate (TRP.3).
- * Live: temporalResidualPcm.ts in lib/neurpac-pcm; wired into VeriGate gateway.
+ * Live: temporalResidualPcm.ts in lib/nucleus-pcm; wired into VeriGate gateway.
  * Filed 2026-07-07.
  */
 export const PATENT_38: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
@@ -167,7 +167,7 @@ export const PATENT_38: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * Extends VeriGate evidence family A from binary lossless/lossy to a continuous
  * quality scale. Three claims: PSNR-gated CRTA tag (PQA.1), simplified SSIM
  * continuity (PQA.2), HMAC quality-chain monotone attestation (PQA.3).
- * Live: perceptualQualityAttestation.ts in lib/neurpac-pcm.
+ * Live: perceptualQualityAttestation.ts in lib/nucleus-pcm.
  * Filed 2026-07-07.
  */
 export const PATENT_39: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
@@ -180,7 +180,7 @@ export const PATENT_39: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * compressedBytes. Three claims: ratio commitment (RQA.1), rate-distortion
  * ordering antitone proof (RQA.2), joint rate-quality chain tag (RQA.3).
  * Evidence family G — rate-quality commitment.
- * Live: rateQualityAttestation.ts in lib/neurpac-pcm.
+ * Live: rateQualityAttestation.ts in lib/nucleus-pcm.
  * Filed 2026-07-07.
  */
 export const PATENT_40: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
@@ -192,7 +192,7 @@ export const PATENT_40: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * compressed chunks — a splice attack at a GOP boundary is undetectable.
  * Three claims: I-frame commitment (GBC.1), GOP sequence strict monotonicity
  * (GBC.2), enriched Merkle root implies GBC.1 (GBC.3).
- * Live: gopBoundaryCommitment.ts in lib/neurpac-pcm.
+ * Live: gopBoundaryCommitment.ts in lib/nucleus-pcm.
  * Filed 2026-07-07.
  */
 export const PATENT_41: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
@@ -204,7 +204,7 @@ export const PATENT_41: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * Three claims: source chain binding (TPR.1), quality preservation bound
  * (TPR.2 — equivalent to PQA.1 at matching threshold), transcoder identity
  * binding (TPR.3). Evidence family H — transcoding provenance.
- * Live: transcodingProvenanceReceipt.ts in lib/neurpac-pcm.
+ * Live: transcodingProvenanceReceipt.ts in lib/nucleus-pcm.
  * Filed 2026-07-07.
  */
 export const PATENT_42: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
@@ -217,7 +217,7 @@ export const PATENT_42: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * time window. Three claims: sync Merkle commitment (CSTB.1), jitter bound
  * monotone-increasing in stream count (CSTB.2), master chain inheritance (CSTB.3).
  * Evidence family I — cross-stream temporal binding.
- * Live: crossStreamTemporalBinding.ts in lib/neurpac-pcm.
+ * Live: crossStreamTemporalBinding.ts in lib/nucleus-pcm.
  * Filed 2026-07-07.
  */
 export const PATENT_43: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
@@ -229,7 +229,7 @@ export const PATENT_43: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * Two claims: veto soundness (WRCG.1), non-interference on the safe subset
  * (WRCG.2). Closes a previously un-composed gap between two independently
  * proved primitives.
- * Live: wearRotationCoherenceGate.ts in lib/neurpac-pcm.
+ * Live: wearRotationCoherenceGate.ts in lib/nucleus-pcm.
  * Conceived 2026-07-08 — not yet filed.
  */
 export const PATENT_44: PatentStatus = { stage: "preparing" };
@@ -253,7 +253,7 @@ export const PATENT_45: PatentStatus = { stage: "preparing" };
  * rollback that the existing codebookId-only per-symbol tag cannot see.
  * Two claims: chain integrity via HMAC preimage resistance (QPB.1), rollback
  * classification soundness (QPB.2). Creates VeriGate evidence family J.
- * Live: quantizationProvenanceBinding.ts in lib/neurpac-pcm.
+ * Live: quantizationProvenanceBinding.ts in lib/nucleus-pcm.
  * Conceived 2026-07-08 — not yet filed.
  */
 export const PATENT_46: PatentStatus = { stage: "preparing" };
@@ -279,7 +279,7 @@ export const PATENT_47: PatentStatus = { stage: "preparing" };
  * ensuring a genuine authentication tag computed for one port never
  * verifies against another port's claim. Two claims: sub-key derivation
  * distinctness (PKPI.1), cross-port verification rejection (PKPI.2).
- * Live: pufKeyedPortIsolation.ts in lib/neurpac-pcm.
+ * Live: pufKeyedPortIsolation.ts in lib/nucleus-pcm.
  * Conceived 2026-07-08 — not yet filed.
  */
 export const PATENT_48: PatentStatus = { stage: "preparing" };
@@ -306,7 +306,7 @@ export const PATENT_49: PatentStatus = { stage: "preparing" };
  * check. Three claims: retention veto soundness (TRWCG.1), strict
  * subsumption of WRCG whenever retention is safe (TRWCG.2), joint
  * exhaustiveness of the two veto conditions (TRWCG.3).
- * Live: tripleRetentionWearCoherenceGate.ts in lib/neurpac-pcm.
+ * Live: tripleRetentionWearCoherenceGate.ts in lib/nucleus-pcm.
  * Conceived 2026-07-08 — not yet filed.
  */
 export const PATENT_50: PatentStatus = { stage: "preparing" };
@@ -318,7 +318,7 @@ export const PATENT_50: PatentStatus = { stage: "preparing" };
  * AnalogCodec's (PCM-VII) quantized interpolation coordinate; byte-identical
  * to the unmodified builder's output when no analog companion is supplied.
  * Two claims: level boundedness (ADNB.1), quantization step bound (ADNB.2).
- * Live: analogDigitalNormBridge.ts in lib/neurpac-pcm.
+ * Live: analogDigitalNormBridge.ts in lib/nucleus-pcm.
  * Conceived 2026-07-08 — not yet filed.
  */
 export const PATENT_51: PatentStatus = { stage: "preparing" };
@@ -330,7 +330,7 @@ export const PATENT_51: PatentStatus = { stage: "preparing" };
  * and vetoes any routed access to a mixed tile or a port-mismatched pure
  * tile. Three claims: classification soundness (GPBTA.1), mixed-tile veto
  * soundness (GPBTA.2), non-interference on matching pure tiles (GPBTA.3).
- * Live: geodesicPortBoundTileAttestation.ts in lib/neurpac-pcm.
+ * Live: geodesicPortBoundTileAttestation.ts in lib/nucleus-pcm.
  * Conceived 2026-07-08 — not yet filed.
  */
 export const PATENT_52: PatentStatus = { stage: "preparing" };
@@ -342,7 +342,7 @@ export const PATENT_52: PatentStatus = { stage: "preparing" };
  * HMAC material; supports re-evaluating admission at a different floor
  * without re-deriving the key. Two claims: admission soundness (PEGKA.1),
  * floor anti-tone monotonicity (PEGKA.2).
- * Live: pufEntropyGatedKeyAdmission.ts in lib/neurpac-pcm.
+ * Live: pufEntropyGatedKeyAdmission.ts in lib/nucleus-pcm.
  * Conceived 2026-07-08 — not yet filed.
  */
 export const PATENT_53: PatentStatus = { stage: "preparing" };
@@ -355,7 +355,7 @@ export const PATENT_53: PatentStatus = { stage: "preparing" };
  * candidates before commit. Three claims: classification exhaustiveness
  * (GGEV.1), unsafe-ownership veto soundness (GGEV.2), non-interference on
  * unambiguous ownership (GGEV.3).
- * Live: geodesicGatedEvolutionVeto.ts in lib/neurpac-pcm.
+ * Live: geodesicGatedEvolutionVeto.ts in lib/nucleus-pcm.
  * Conceived 2026-07-08 — not yet filed.
  */
 export const PATENT_54: PatentStatus = { stage: "preparing" };
@@ -369,7 +369,7 @@ export const PATENT_54: PatentStatus = { stage: "preparing" };
  * real artifact, or a "governs"/"gated" row with one attached, is rejected
  * before any tag is computed. Two claims: classification soundness
  * (PCEB.1), binding soundness (PCEB.2).
- * Live: pcmComplianceEvidenceBinding.ts in lib/neurpac-pcm.
+ * Live: pcmComplianceEvidenceBinding.ts in lib/nucleus-pcm.
  * Conceived 2026-07-08 — not yet filed.
  */
 export const PATENT_55: PatentStatus = { stage: "preparing" };
@@ -388,7 +388,7 @@ export const PATENT_55: PatentStatus = { stage: "preparing" };
  * Scoped to LLM/AI-generated output provenance — {modelId, promptHash,
  * outputHash, generatedAtMs} — a domain no prior PCM invention addressed.
  * Two claims: chain integrity (PLPC.1), asymmetric verification (PLPC.2).
- * Live: pqcLlmProvenanceChain.ts in lib/neurpac-pcm.
+ * Live: pqcLlmProvenanceChain.ts in lib/nucleus-pcm.
  * Filed 2026-08-01.
  */
 export const PATENT_56: PatentStatus = { stage: "submitted", filingDate: "2026-08-01" };
@@ -407,7 +407,7 @@ export const PATENT_56: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * shared secret. Closes a real supply-chain gap: an unsigned quantized
  * checkpoint's provenance and error bound are otherwise unverifiable.
  * Two claims: chain integrity (LWQP.1), distortion-gate soundness (LWQP.2).
- * Live: llmWeightQuantizationProvenance.ts in lib/neurpac-pcm.
+ * Live: llmWeightQuantizationProvenance.ts in lib/nucleus-pcm.
  * Filed 2026-08-01. No formal (Isabelle/Z3) proof
  * written yet; LWQP.1/LWQP.2 are tested TypeScript properties only.
  * SCOPE: parses REAL safetensors container files (a real from-scratch
@@ -417,7 +417,7 @@ export const PATENT_56: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * .bin/.pt files (unsupported by design; would require an unpickler this
  * repo doesn't ship), and not a replacement for production INT4/AWQ/GPTQ
  * quantizers (this is a real but different uniform binary-pattern scheme).
- * Shipped as a one-call SDK (verifySafetensorsCheckpoint in lib/neurpac-pcm),
+ * Shipped as a one-call SDK (verifySafetensorsCheckpoint in lib/nucleus-pcm),
  * a production CLI (lwqp:verify — list/quantize/verify-only), and a browser
  * page (/lwqp-checkpoint) that all run the identical pipeline. Also ships
  * self-asserted compliance-evidence mapping (buildLwqpComplianceEvidence)
@@ -446,7 +446,7 @@ export const PATENT_57: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * Two claims: redaction-completeness commitment (DCRA.1), compaction-ratio
  * commitment (DCRA.2).
  * Live: documentCompactionRedactionAttestation.ts + legalDocumentPipelineIntegration.ts
- * in lib/neurpac-pcm; wired into the "On-Prem Legal Document Pipeline"
+ * in lib/nucleus-pcm; wired into the "On-Prem Legal Document Pipeline"
  * section of /lwqp-checkpoint.
  * Filed 2026-08-01. No formal (Isabelle/Z3) proof
  * written yet; DCRA.1/DCRA.2 are tested TypeScript properties only.
@@ -484,7 +484,7 @@ export const PATENT_58: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * made, so an attacker cannot use decryption as an oracle), authenticated
  * round-trip integrity (LCSS.2 — GCM tag + independent plaintext hash both
  * must match, or decryption hard-fails).
- * Live: localCryptographicSafetySuite.ts in lib/neurpac-pcm (18 passing
+ * Live: localCryptographicSafetySuite.ts in lib/nucleus-pcm (18 passing
  * tests covering round-trip, tamper/forgery rejection, wrong-key rejection,
  * AAD binding).
  * Conceived 2026-07-09 — not yet filed. No formal (Isabelle/Z3) proof
@@ -522,7 +522,7 @@ export const PATENT_59: PatentStatus = { stage: "preparing" };
  * attack surface) and uniform tamper detection (HACR.3 — message or key
  * tampering is rejected identically at every supported strength,
  * including the legacy untagged form).
- * Live: hashAgileCrta.ts in lib/neurpac-pcm (5 passing tests covering
+ * Live: hashAgileCrta.ts in lib/nucleus-pcm (5 passing tests covering
  * HACR.1–3 and CNSA 2.0 strength classification), wired into the
  * Nucleus PCM testbed as PCM-XL. Uses Web Crypto (`crypto.subtle`), so —
  * unlike LCSS (#59) — it is browser-safe and barrel-exported.

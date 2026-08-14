@@ -3,7 +3,7 @@
  * LWQP checkpoint CLI — production tool to bind and verify quantization
  * provenance for a REAL safetensors checkpoint file on disk.
  *
- * Thin wrapper over @workspace/neurpac-pcm's `verifySafetensorsCheckpoint`
+ * Thin wrapper over @workspace/nucleus-pcm's `verifySafetensorsCheckpoint`
  * one-call SDK function — this file owns only CLI arg parsing / stdout
  * formatting, not the quantization or signing logic itself.
  *
@@ -33,7 +33,7 @@ import {
   verifySafetensorsCheckpoint,
   verifyLwqpReceiptHex,
   type LwqpReceipt,
-} from "@workspace/neurpac-pcm";
+} from "@workspace/nucleus-pcm";
 
 function arg(name: string, argv: string[]): string | undefined {
   const idx = argv.indexOf(`--${name}`);

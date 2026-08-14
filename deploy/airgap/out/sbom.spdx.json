@@ -630,7 +630,7 @@
     },
     {
       "SPDXID": "SPDXRef-Package--workspace-neurpac-pcm-0.1.0",
-      "name": "@workspace/neurpac-pcm",
+      "name": "@workspace/nucleus-pcm",
       "versionInfo": "0.1.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,

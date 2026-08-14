@@ -1,5 +1,5 @@
 /**
- * NeurPac Field Server — Express HTTP API
+ * Nucleus Field Server — Express HTTP API
  *
  * Encoder mode  (NEURPAC_MODE=encoder)
  *   POST /encode        — encode data, return compressed payload + CRTA receipt

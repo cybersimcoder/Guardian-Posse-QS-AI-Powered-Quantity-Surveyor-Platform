@@ -13,7 +13,7 @@ import { useState } from "react";
 import { Atom, Sparkles, AlertTriangle, ChevronDown, ChevronUp, XCircle, Beaker, Lightbulb, ShieldCheck } from "lucide-react";
 import { safeFetchJson } from "@/lib/aiFetch";
 import { useIsLocalAiMode } from "@/lib/aiConfig";
-import { flagAndRedact } from "@workspace/neurpac-pcm";
+import { flagAndRedact } from "@workspace/nucleus-pcm";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");

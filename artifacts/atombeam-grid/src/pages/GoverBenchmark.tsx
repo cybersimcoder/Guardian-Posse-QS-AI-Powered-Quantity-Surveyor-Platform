@@ -13,7 +13,7 @@ import {
   Play, RefreshCw, ShieldCheck, Cpu, Activity,
   Clock, BarChart2, CheckCircle, ExternalLink, AlertTriangle,
 } from "lucide-react";
-import { encodeState, decodeState, fcpVerify } from "@workspace/neurpac-pcm";
+import { encodeState, decodeState, fcpVerify } from "@workspace/nucleus-pcm";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const API  = BASE.replace("/guardianposse-grid", "/api-server/api");

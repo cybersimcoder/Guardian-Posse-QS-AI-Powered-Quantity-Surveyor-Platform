@@ -1,10 +1,10 @@
-// ── Module-integrity smoke: neurpac-c2 route ─────────────────────────────────────
+// ── Module-integrity smoke: nucleus-c2 route ─────────────────────────────────────
 // Ensures the module loads and exports a router without crashing.
 import { describe, it, expect } from "vitest";
 
-describe("neurpac-c2 route — module integrity", () => {
+describe("nucleus-c2 route — module integrity", () => {
   it("exports a callable (Router)", async () => {
-    const mod = await import("./neurpac-c2.js");
+    const mod = await import("./nucleus-c2.js");
     const router = mod.default ?? mod[Object.keys(mod).find(k => typeof mod[k] === "function") ?? ""];
     expect(router).toBeDefined();
     expect(typeof router).toBe("function");

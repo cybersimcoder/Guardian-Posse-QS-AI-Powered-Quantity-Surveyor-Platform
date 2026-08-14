@@ -143,7 +143,7 @@ import {
   buildRcrResult,
   verifyRcrTag,
   GENESIS_RCR_TAG,
-} from "@workspace/neurpac-pcm";
+} from "@workspace/nucleus-pcm";
 
 // ---------------------------------------------------------------------------
 // Result types
@@ -193,7 +193,7 @@ function mkCard(size = 32) {
   return new PCMSurrogateCard({ codebookSize: size, patternBits: 128 });
 }
 
-function mkBlock(byte: number): import("@workspace/neurpac-pcm").NeurPacSourceBlock {
+function mkBlock(byte: number): import("@workspace/nucleus-pcm").NucleusSourceBlock {
   return {
     bytes: new Uint8Array(16).fill(byte),
     sensorId: "testbed",
@@ -5367,7 +5367,7 @@ export async function runPcmXCVIII(): Promise<PcmTestResult> {
 // ---------------------------------------------------------------------------
 
 export async function runPcmXCIX(): Promise<PcmTestResult> {
-  const { buildSperResult, GENESIS_SPER_TAG } = await import("@workspace/neurpac-pcm");
+  const { buildSperResult, GENESIS_SPER_TAG } = await import("@workspace/nucleus-pcm");
   const key = "test-sper-key-".padEnd(32, "0");
 
   const enc = new TextEncoder();
@@ -5430,7 +5430,7 @@ export async function runPcmXCIX(): Promise<PcmTestResult> {
 }
 
 export async function runPcmC(): Promise<PcmTestResult> {
-  const { buildSsvrResult, computeFramesMerkleRoot, GENESIS_SSVR_TAG } = await import("@workspace/neurpac-pcm");
+  const { buildSsvrResult, computeFramesMerkleRoot, GENESIS_SSVR_TAG } = await import("@workspace/nucleus-pcm");
   const key = "test-ssvr-key-".padEnd(32, "0");
 
   const enc = new TextEncoder();
@@ -5500,7 +5500,7 @@ export async function runPcmC(): Promise<PcmTestResult> {
 // ---------------------------------------------------------------------------
 
 export async function runPcmCIII(): Promise<PcmTestResult> {
-  const { buildLecrResult, GENESIS_LECR_TAG } = await import("@workspace/neurpac-pcm");
+  const { buildLecrResult, GENESIS_LECR_TAG } = await import("@workspace/nucleus-pcm");
   const key = "test-lecr-key-".padEnd(32, "0");
 
   const base = {
@@ -5539,7 +5539,7 @@ export async function runPcmCIII(): Promise<PcmTestResult> {
 }
 
 export async function runPcmCIV(): Promise<PcmTestResult> {
-  const { buildRcfrResult, hashCorpus, GENESIS_RCFR_TAG } = await import("@workspace/neurpac-pcm");
+  const { buildRcfrResult, hashCorpus, GENESIS_RCFR_TAG } = await import("@workspace/nucleus-pcm");
   const key = "test-rcfr-key-".padEnd(32, "0");
 
   const corpus2024 = { version: "ABA-2024", rules: ["Rule 1.1 — Competence", "Rule 3.3 — Candor", "Rule 5.3 — Supervision"] };
@@ -5583,7 +5583,7 @@ export async function runPcmCIV(): Promise<PcmTestResult> {
 }
 
 export async function runPcmCV(): Promise<PcmTestResult> {
-  const { buildAqirResult, GENESIS_AQIR_TAG } = await import("@workspace/neurpac-pcm");
+  const { buildAqirResult, GENESIS_AQIR_TAG } = await import("@workspace/nucleus-pcm");
   const key = "test-aqir-key-".padEnd(32, "0");
 
   const base = {
@@ -5626,7 +5626,7 @@ export async function runPcmCV(): Promise<PcmTestResult> {
 // ---------------------------------------------------------------------------
 
 export async function runPcmCI(): Promise<PcmTestResult> {
-  const { buildRccrResult, hashEventPayload, GENESIS_RCCR_TAG } = await import("@workspace/neurpac-pcm");
+  const { buildRccrResult, hashEventPayload, GENESIS_RCCR_TAG } = await import("@workspace/nucleus-pcm");
   const key = "test-rccr-key-".padEnd(32, "0");
 
   const eventPayload1 = { subject: "Opportunity at Kojie.works", body: "We'd love to connect…", to: "alice@example.com" };
@@ -5685,7 +5685,7 @@ export async function runPcmCI(): Promise<PcmTestResult> {
 }
 
 export async function runPcmCII(): Promise<PcmTestResult> {
-  const { buildSirResult, hashSequenceConfig, GENESIS_SIR_TAG } = await import("@workspace/neurpac-pcm");
+  const { buildSirResult, hashSequenceConfig, GENESIS_SIR_TAG } = await import("@workspace/nucleus-pcm");
   const key = "test-sir-key-".padEnd(32, "0");
 
   const config1 = {

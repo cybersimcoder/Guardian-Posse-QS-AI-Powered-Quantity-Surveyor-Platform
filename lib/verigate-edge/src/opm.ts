@@ -124,7 +124,7 @@ export function standardProvedProperties(): string[] {
   return [
     "VTS_Properties.vts_bounded",         // T ∈ [ε_hard, 1]  — P1
     "VTS_Properties.vts_cons_mono_second", // monotone in each r_i — P2
-    "NeurPac_Codebook.lossless",           // decode ∘ encode = id for valid codebook
+    "Nucleus_Codebook.lossless",           // decode ∘ encode = id for valid codebook
   ];
 }
 

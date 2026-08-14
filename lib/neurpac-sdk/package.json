@@ -1,20 +1,20 @@
 {
-  "name": "@guardian-posse/neurpac-sdk",
+  "name": "@guardian-posse/nucleus-sdk",
   "version": "1.0.0",
-  "description": "NeurPac VPS field SDK — encoder/decoder nodes with Nucleus heartbeat",
+  "description": "Nucleus VPS field SDK — encoder/decoder nodes with Nucleus heartbeat",
   "type": "module",
   "main": "dist/index.js",
   "exports": {
     ".": "./dist/index.js"
   },
   "bin": {
-    "neurpac-field": "dist/bin/neurpac-field.js"
+    "nucleus-field": "dist/bin/neurpac-field.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node dist/bin/neurpac-field.js",
-    "start:encoder": "NEURPAC_MODE=encoder node dist/bin/neurpac-field.js",
-    "start:decoder": "NEURPAC_MODE=decoder node dist/bin/neurpac-field.js",
+    "start:encoder": "NUCLEUS_MODE=encoder node dist/bin/neurpac-field.js",
+    "start:decoder": "NUCLEUS_MODE=decoder node dist/bin/neurpac-field.js",
     "dev": "tsx src/bin/neurpac-field.ts",
     "build:codebook": "tsx src/bin/build-codebook.ts"
   },

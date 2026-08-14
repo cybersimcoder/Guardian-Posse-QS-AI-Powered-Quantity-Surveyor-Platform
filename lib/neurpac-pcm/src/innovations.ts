@@ -1,5 +1,5 @@
 /**
- * @workspace/neurpac-pcm — PCM Innovation modules
+ * @workspace/nucleus-pcm — PCM Innovation modules
  *
  * Browser-safe: uses only @workspace/verigate-contract for crypto (no node:crypto).
  * Each module accepts a PCMGeometricCard and implements one PCM innovation.

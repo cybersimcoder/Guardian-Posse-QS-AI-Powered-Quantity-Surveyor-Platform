@@ -25,9 +25,9 @@ beforeAll(() => {
 });
 afterEach(cleanup);
 
-describe("atombeam-grid NeurPacFieldTopology — smoke", () => {
+describe("atombeam-grid NucleusHowItWorks — smoke", () => {
   it("renders without throwing", async () => {
-    const { default: C } = await import("../NeurPacFieldTopology");
+    const { default: C } = await import("../NucleusHowItWorks");
     expect(() => render(React.createElement(C))).not.toThrow();
   });
 });

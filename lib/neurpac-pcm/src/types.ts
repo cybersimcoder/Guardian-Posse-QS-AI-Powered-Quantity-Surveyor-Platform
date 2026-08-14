@@ -1,5 +1,5 @@
 /**
- * @workspace/neurpac-pcm — shared types
+ * @workspace/nucleus-pcm — shared types
  *
  * NeurPac types are defined here as compatible interfaces so this lib package
  * does not take a dependency on any artifact. Keep in sync with
@@ -7,11 +7,11 @@
  */
 
 // ---------------------------------------------------------------------------
-// NeurPac core types (mirror of atombeamAdapter.ts interfaces)
+// Nucleus core types (mirror of atombeamAdapter.ts interfaces)
 // ---------------------------------------------------------------------------
 
 /** One atomically-compressed unit of raw telemetry. US11700013B2. */
-export interface NeurPacSourceBlock {
+export interface NucleusSourceBlock {
   bytes: Uint8Array;           // 64, 128, or 200 bits per patent claims
   sensorId: string;
   timestampMs: number;
@@ -19,7 +19,7 @@ export interface NeurPacSourceBlock {
 }
 
 /** Compressed codeword produced by the NeurPac encoder. US11232076B2. */
-export interface NeurPacCodeword {
+export interface NucleusCodeword {
   bits: string;                 // hex-encoded 3–10 bit codeword
   codebookId: string;
   version: number;
@@ -28,12 +28,19 @@ export interface NeurPacCodeword {
 }
 
 /** Minimal NeurPac encoder/decoder interface needed by the orchestrator. */
-export interface NeurPacSdkMinimal {
-  encode(block: NeurPacSourceBlock): Promise<NeurPacCodeword>;
-  decode(codeword: NeurPacCodeword): Promise<NeurPacSourceBlock>;
+export interface NucleusSdkMinimal {
+  encode(block: NucleusSourceBlock): Promise<NucleusCodeword>;
+  decode(codeword: NucleusCodeword): Promise<NucleusSourceBlock>;
   getCodebookId(): string;
   getCodebookVersion(): number;
 }
+
+// Backward-compat aliases — internal package files (orchestrator, innovations,
+// toben-adapter, analogDigitalNormBridge) import the original NeurPac names.
+// Keep these until those files are updated.
+export type NeurPacSourceBlock = NucleusSourceBlock;
+export type NeurPacCodeword    = NucleusCodeword;
+export type NeurPacSdkMinimal  = NucleusSdkMinimal;
 
 // ---------------------------------------------------------------------------
 // PCM Geometric Math Card — hardware abstraction types
@@ -89,7 +96,7 @@ export interface PhaseCoherenceState {
 }
 
 export interface TemporallyWeightedBlock {
-  block: NeurPacSourceBlock;
+  block: NucleusSourceBlock;
   appliedForgetGate: number;
   coherenceState: PhaseCoherenceState;
 }
@@ -266,7 +273,7 @@ export const DEFAULT_PCM_CONFIG: PCMOrchestratorConfig = {
 };
 
 export interface EnhancedEncodeResult {
-  codeword: NeurPacCodeword;
+  codeword: NucleusCodeword;
   normBinding?: NormBinding;
   analogCodeword?: AnalogCodeword;
   tileRoute?: TileRouteResult;

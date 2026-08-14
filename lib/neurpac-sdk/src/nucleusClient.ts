@@ -81,7 +81,7 @@ export class NucleusClient {
       lastChainHead:  this.lastChainHead,
     };
     try {
-      await fetch(`${this.cfg.nucleusApiUrl}/api/neurpac/field/heartbeat`, {
+      await fetch(`${this.cfg.nucleusApiUrl}/api/nucleus/field/heartbeat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -96,7 +96,7 @@ export class NucleusClient {
   async sendReceipt(receipt: Omit<ReceiptPayload, "nodeId" | "ts">): Promise<void> {
     const payload: ReceiptPayload = { ...receipt, nodeId: this.cfg.nodeId, ts: new Date().toISOString() };
     try {
-      await fetch(`${this.cfg.nucleusApiUrl}/api/neurpac/field/receipt`, {
+      await fetch(`${this.cfg.nucleusApiUrl}/api/nucleus/field/receipt`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

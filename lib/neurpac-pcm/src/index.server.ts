@@ -1,10 +1,10 @@
 /**
- * Server-only barrel for @workspace/neurpac-pcm.
+ * Server-only barrel for @workspace/nucleus-pcm.
  *
  * Re-exports everything in the browser-safe barrel (./index.ts) PLUS
  * PCM-XXXIX (Local Cryptographic Safety Suite, GP-#59), which uses
  * node:crypto's Ed25519/AES-GCM APIs directly and must never be bundled into
- * a browser client. Import from "@workspace/neurpac-pcm/server" in
+ * a browser client. Import from "@workspace/nucleus-pcm/server" in
  * api-server/Node-only code paths only.
  */
 export * from "./index.js";

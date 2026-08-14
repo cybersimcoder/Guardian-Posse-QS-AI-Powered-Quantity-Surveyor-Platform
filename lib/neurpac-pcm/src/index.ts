@@ -1,5 +1,5 @@
 /**
- * @workspace/neurpac-pcm
+ * @workspace/nucleus-pcm
  *
  * PCM Geometric Math Card orchestration layer for NeurPac.
  *
@@ -16,7 +16,7 @@
  *   PCM-X    TemporalNormGate     — (II×VI) KWW-contracted norm threshold
  *
  * Quick start:
- *   import { createSurrogateOrchestrator } from "@workspace/neurpac-pcm";
+ *   import { createSurrogateOrchestrator } from "@workspace/nucleus-pcm";
  *
  *   const orch = createSurrogateOrchestrator(myNeurPacSdk);
  *   const result = await orch.encode(sourceBlock);
@@ -25,7 +25,8 @@
 
 // Main orchestrator + factories
 export {
-  NeurPacPCMOrchestrator,
+  NeurPacPCMOrchestrator as NucleusPCMOrchestrator,
+  NeurPacPCMOrchestrator,                            // backward-compat alias
   createSurrogateOrchestrator,
   createHumanoidOrchestrator,
   createDataCenterOrchestrator,
@@ -119,7 +120,11 @@ export type { PCMGeometricCard } from "./pcm-card.js";
 
 // All types
 export type {
-  // NeurPac compat
+  // Nucleus names (preferred — defined in types.ts)
+  NucleusSourceBlock,
+  NucleusCodeword,
+  NucleusSdkMinimal,
+  // Backward-compat aliases (also in types.ts — internal files still use NeurPac names)
   NeurPacSourceBlock,
   NeurPacCodeword,
   NeurPacSdkMinimal,
@@ -403,9 +408,9 @@ export type {
 // NOTE: PCM-XXXIX (Local Cryptographic Safety Suite, GP-#59) is intentionally
 // NOT exported from this barrel. It uses node:crypto's Ed25519/AES-GCM APIs
 // directly, which are not browser-shimmed — bundling it into this file breaks
-// every browser client that imports from "@workspace/neurpac-pcm" (Vite
+// every browser client that imports from "@workspace/nucleus-pcm" (Vite
 // externalizes node:crypto and the module throws at runtime on first use).
-// Server-only code should import it from "@workspace/neurpac-pcm/server".
+// Server-only code should import it from "@workspace/nucleus-pcm/server".
 
 // PCM-XL: Hash-Agile CRTA (HACR, GP-#60) — algorithm-tagged, additive-only
 // HMAC-SHA256/384/512 tag migration layer. Uses Web Crypto's `crypto.subtle`

@@ -385,7 +385,7 @@ importers:
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
-      '@workspace/neurpac-pcm':
+      '@workspace/nucleus-pcm':
         specifier: workspace:*
         version: link:../../lib/neurpac-pcm
       '@workspace/verifier-signing':
@@ -669,7 +669,7 @@ importers:
       '@workspace/brand-tokens':
         specifier: workspace:*
         version: link:../../lib/brand-tokens
-      '@workspace/neurpac-pcm':
+      '@workspace/nucleus-pcm':
         specifier: workspace:*
         version: link:../../lib/neurpac-pcm
       '@workspace/verigate-contract':
@@ -1854,7 +1854,7 @@ importers:
       '@workspace/kojie-tools':
         specifier: workspace:*
         version: link:../kojie-tools
-      '@workspace/neurpac-pcm':
+      '@workspace/nucleus-pcm':
         specifier: workspace:*
         version: link:../../lib/neurpac-pcm
       '@workspace/object-storage-web':
@@ -2174,7 +2174,7 @@ importers:
       '@workspace/brand-tokens':
         specifier: workspace:*
         version: link:../../lib/brand-tokens
-      '@workspace/neurpac-pcm':
+      '@workspace/nucleus-pcm':
         specifier: workspace:*
         version: link:../../lib/neurpac-pcm
       class-variance-authority:
@@ -2270,7 +2270,7 @@ importers:
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../../lib/i18n
-      '@workspace/neurpac-pcm':
+      '@workspace/nucleus-pcm':
         specifier: workspace:*
         version: link:../../lib/neurpac-pcm
       html-to-image:
@@ -2964,7 +2964,7 @@ importers:
       '@noble/post-quantum':
         specifier: ^0.6.1
         version: 0.6.1
-      '@workspace/neurpac-pcm':
+      '@workspace/nucleus-pcm':
         specifier: workspace:*
         version: link:../lib/neurpac-pcm
     devDependencies:
