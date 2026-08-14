@@ -928,7 +928,7 @@
       <a class="nav-sub" href="#arcs">ARCS™ Certification</a>
 
       <a class="nav-link" href="#module4"><span class="num">04</span> Infrastructure</a>
-      <a class="nav-sub" href="#m4-mac">Mac Hub</a>
+      <a class="nav-sub" href="#m4-mac">Hub</a>
       <a class="nav-sub" href="#m4-pi">Pi Mesh Network</a>
 
       <a class="nav-link" href="#module5"><span class="num">05</span> ROI &amp; Financial Value</a>
@@ -963,6 +963,11 @@
       <a class="nav-sub" href="#m14-origins">Origins &amp; Vision</a>
       <a class="nav-sub" href="#m14-patents">IP &amp; Provisional Strategy</a>
       <a class="nav-sub" href="#m14-live">What's Live Today</a>
+
+      <a class="nav-link" href="#acronym-glossary">◆ Acronym Glossary</a>
+      <a class="nav-sub" href="#acronym-glossary">Chain Receipts</a>
+      <a class="nav-sub" href="#acronym-glossary">Systems &amp; Suites</a>
+      <a class="nav-sub" href="#acronym-glossary">Standards &amp; Regulations</a>
     </div>
   </nav>
 
@@ -1064,6 +1069,13 @@
             </tr>
           </tbody>
         </table>
+
+        <div class="callout callout-green">
+          <div class="callout-tag">✓ Comparison Table — Common Questions Answered</div>
+          <p><strong>Q: "Don't we have our own GUI now?"</strong><br>Yes. GP has a live graphical interface — the OTComply posture dashboard, the 14-stage chain simulation, the POAM screen, and the ARCS certification view are all real running GUI screens. The distinction in the table is not "dashboard vs. no dashboard" — it's <em>what backs the dashboard</em>. Other vendors have dashboards too. On GP's dashboard, if a record is altered anywhere in the chain, the HMAC mismatch makes it visible on the next verification. Competitor dashboards cannot make that claim.</p>
+          <p><strong>Q: "Does auto-marked compliance mean it all happens automatically?"</strong><br>Yes — for every control that a chain event satisfies, the evidence credit is applied automatically with no human input. When SpiderClaw completes a relay receipt, it auto-credits access control and communications protection controls. When the Vault seals a record, it auto-credits audit and accountability. You still review gaps and sign off on assessments — but the evidence collection, control mapping, and posture score all build themselves continuously.</p>
+          <p><strong>Q: "What does 'from edge to vault' mean?"</strong><br>It means governance starts the moment data is created at a physical edge device — a Raspberry Pi on a factory floor, a radiation monitor in a nuclear facility, a sensor in an OT environment — and does not stop until that data is sealed into the tamper-evident Evidence Vault at the Hub. The 14-stage chain documents every step of that physical journey with a cryptographic receipt. "From edge to vault" is the spatial claim: there is no ungoverned gap between the device that creates the data and the system that archives it.</p>
+        </div>
 
         <div class="callout callout-gold">
           <div class="callout-tag">⚡ Why This Matters Right Now</div>
@@ -1229,6 +1241,27 @@
 
       </div>
 
+      <div class="callout callout-navy" style="margin-bottom:20px">
+        <div class="callout-tag">◆ The 14 Stages — In Plain English</div>
+        <p>Here is the same chain explained without technical terms, as a sequence of checkpoints:</p>
+        <ol style="margin-top:10px; font-size:13.5px; line-height:2.0;">
+          <li><strong>Front Door Log</strong> — The moment data enters the system, a timestamped sign-in record is created. Nothing can be retroactively inserted before this point.</li>
+          <li><strong>Compression Stamp</strong> — Data is shrunk by 82% and sealed with a verified weight label. Like a certified postal scale receipt that travels with the package.</li>
+          <li><strong>Structure Inspection (7 checks)</strong> — Seven automatic inspectors verify the data is properly formed. Any failure stops the line completely — no partial passes, no warnings.</li>
+          <li><strong>Meaning Inspection (6 checks)</strong> — Six inspectors check what the data is trying to do. Does the intent match the content? Is this a repeated old message? Are there hidden attack instructions? This gate catches things that look correct but are semantically wrong.</li>
+          <li><strong>Agent Authorization</strong> — Multiple AI agents cross-check each other to confirm the AI that acted had permission for exactly this action, at this scope, at this moment. No single agent can authorize its own action.</li>
+          <li><strong>Secure Exit Check</strong> — Before data leaves the node, the encrypted connection is verified on both sides. A receipt proves the data left a governed node.</li>
+          <li><strong>Physical Device Proof</strong> — The data reaches actual hardware at your facility. That hardware proves its own identity and firmware are intact. Governance reaches the physical world.</li>
+          <li><strong>Permanent Sealed Record</strong> — The full event is sealed into a tamper-evident archive. Change one character anywhere — it shows up instantly on the next verification.</li>
+          <li><strong>Auto-Compliance Credit</strong> — Every regulatory control this chain event satisfies is automatically marked as covered. The compliance record builds itself.</li>
+          <li><strong>Legal Evidence Package</strong> — A legal bundle is automatically produced: ethics note + regulatory framework mapping + AI Act classification. Every AI decision has its own legal defense document.</li>
+          <li><strong>Intermediate Seal</strong> — All 10 previous receipts are combined into a single mathematical seal. Altering anything upstream makes the seal fail — visibly and immediately.</li>
+          <li><strong>Quantum-Safe Lock</strong> — The chain is co-signed with next-generation encryption so a future quantum computer cannot forge or decrypt receipts from today.</li>
+          <li><strong>Node Self-Certification</strong> — Each Raspberry Pi runs its own 7-step self-certification and produces a signed certificate. No human auditor required at the node level.</li>
+          <li><strong>Sovereign Export Pack</strong> — All 14 receipts, the POAM, and the legal bundles are packaged into a single file any auditor can verify offline on a laptop with no internet access.</li>
+        </ol>
+      </div>
+
       <div class="callout callout-green">
         <div class="callout-tag">✓ 14-Stage Chain Integrity Guarantee</div>
         <p>The chain cannot be partially valid. If any of the fourteen stages fails or is tampered with, every downstream receipt becomes invalid. Stages 12–14 extend this guarantee into the post-quantum era and produce a sovereign, offline-verifiable proof bundle. This is the technical foundation for the claim: <strong>"We don't ask you to trust us. We give you a mathematical proof. You can verify it yourself, offline, right now, without our servers."</strong></p>
@@ -1283,6 +1316,53 @@
 
         <h4>How to Explain It to an Executive</h4>
         <p>Think of it as a certified postal scale. Before your package ships, we weigh it, stamp the weight on a receipt that travels with the package, and anyone at the destination can verify the package weighs what the receipt says. Except instead of weight, we're verifying data integrity — and the "postal scale" reduces the size of your package by 82% before it ships.</p>
+
+        <h4>Common Technical Questions — Answered</h4>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ What specifically is the 82% compression based on?</div>
+          <p>The 82% figure is the measured compression ratio from codebook pre-training on structured, repetitive IoT telemetry payloads — the kind produced by sensor networks, process instrumentation, AMI smart meters, and field monitoring equipment. The codebook is built by ingesting a representative sample of <em>your actual payload stream</em> before deployment. The 82% is not a marketing average — it is the ratio confirmed by the NCLA-CR codec lock receipt issued at the edge device for each payload. Payloads with highly repetitive structure achieve 82% or better. Payloads with more variation compress less, and the codebook mismatch handler explicitly declares any pattern it cannot compress — nothing is claimed that is not confirmed in the receipt.</p>
+        </div>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ What is the "cryptographic lock"?</div>
+          <p>The cryptographic lock is the <strong>NCLA-CR (Nucleus Codec Lock Attestation Receipt)</strong> — a signed digital record that cannot be forged without the Pi's private key. It contains: the exact compression ratio for this specific payload, the seed hash (a unique identifier for the codebook used), the ECDSA digital signature of the Pi node that performed the compression, a mismatch count, and the timestamp bound to the Stage 1 gateway receipt. Any downstream verifier — an auditor, a regulator, a legal counsel — can confirm what compression was applied, by which device, at what time, and whether the result is consistent with the declared codebook. The lock is mathematical, not a declaration of intent.</p>
+        </div>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ What does "verified mathematically" mean?</div>
+          <p>The seed hash in the NCLA-CR is a deterministic identifier: given the same codebook seed and the same input data, Nucleus always produces the same output. To verify: (1) take the compressed payload and the NCLA-CR receipt, (2) re-run the decoder using the seed hash to reconstruct the original payload, (3) compare the re-derived payload to the stored original. Match = compressed exactly as claimed. Mismatch = tampered. You do not need to trust GP's servers. The public seed hash in the receipt lets anyone with the compressed payload reconstruct and verify the compression independently.</p>
+        </div>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ What does "deterministic" mean?</div>
+          <p>Deterministic means the output is always identical for the same input — no randomness, no variation between runs. Given the same payload and the same codebook seed, Nucleus produces the same compressed output every single time. This is what makes independent verification possible: if the encoder made random choices at compression time, no one could verify the result. Determinism is the mathematical property that turns the compression claim from "trust us" into "verify it yourself."</p>
+        </div>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ Why can the codec not be delayed or preempted?</div>
+          <p>PCM^RTOS runs on a Real-Time Operating System. In a standard OS, any process can be paused by the scheduler to give CPU time to other tasks. In an RTOS, high-priority tasks have hard deadlines — the scheduler guarantees they run to completion within a defined window. The Nucleus codec runs at interrupt priority, the highest scheduling tier. Nothing preempts it while running. This matters for governance: if the codec could be paused mid-run, a race condition could cause a receipt to be issued for data that was never properly compressed — creating an undetected gap in the chain. The RTOS hard-deadline guarantee eliminates that gap. A missed deadline generates an explicit failure receipt — never silently dropped.</p>
+        </div>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ Air-gap capable — how exactly?</div>
+          <p>The Nucleus codec and the full PCM^RTOS stack are compiled and stored on the Pi's local storage at install time. The codebook — the lookup table that drives compression — is generated from your payload sample and stored locally on the device. There is no runtime API call to any external server, no key exchange with the cloud, no model download required. The Pi has everything it needs to compress, sign, and issue receipts from the moment it boots — completely disconnected. When disconnected from the Hub, receipts still issue locally and queue for sync when connectivity returns. This is not a degraded mode — it is the designed operating mode. The internet is optional; governance is not.</p>
+        </div>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ What is POSIX-compatible?</div>
+          <p>POSIX (Portable Operating System Interface) is a family of standards defining how software interacts with the OS — file I/O, process management, threading, time functions, and network sockets. A POSIX-compatible RTOS follows those standard interfaces. This means: (1) engineers can port standard Linux code to run on it without rewriting from scratch, (2) it runs on standard hardware like Raspberry Pi and ARM boards with no custom chips required, and (3) security auditors can validate its behavior using standard analysis tools. "Any capable silicon host, no custom silicon" is only possible because the RTOS layer is POSIX-compatible.</p>
+        </div>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ Video compression capabilities</div>
+          <p>GP's video compression capability is handled by the <strong>FAM-VCR Video Codec RTOS</strong> — applying the PCM^RTOS governance chain to video frame data. The GOP (Group of Pictures) structure is Merkle-anchored at the codec layer, temporal receipt proofs bind each compressed frame to a chain timestamp, and the CRTA seal closes the loop on the full video stream. The VeriGate lossless video anchor applies chain-of-custody governance from capture to archive — every frame carries a receipt proving it was not altered between camera and evidence vault. For optical and NDT applications (nuclear inspection, aerospace imaging), compression applies to positioning telemetry only — the image is stored losslessly with its VeriGate anchor intact.</p>
+        </div>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ What are codebooks and how are they used?</div>
+          <p>A codebook is a pre-trained lookup table — a dictionary that maps frequent bit patterns in your data to shorter replacement codes. Think of it as specialized shorthand: in a legal document you might abbreviate a long phrase to "P1." The codebook does this for your specific data patterns — a common sensor reading that normally takes 128 bits gets replaced with a 6-bit codeword. The codebook is built once (during pre-deployment training on your actual payload stream), stored locally on the device, and used for every compression at runtime. Key properties: (1) deterministic — same codebook + same data = same result every time; (2) the seed hash in the NCLA-CR identifies exactly which codebook was used, so any verifier can reconstruct and check; (3) the codebook is a sovereign asset with its own chain receipt and version control (PCM-IV through PCM-VI in the pipeline). If your payload distribution changes significantly, the codebook can be retrained on a scheduled maintenance window without interrupting operations.</p>
+        </div>
       </div>
 
       <hr class="divider">
@@ -1322,37 +1402,44 @@
             <div class="layer-num">Layer 1</div>
             <div class="layer-name">Schema Integrity</div>
             <div class="layer-desc">Confirms the data structure matches the expected schema — no missing fields, no extra fields, no type mismatches.</div>
+            <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> Think of it as checking that a required form is completely and correctly filled out — all fields present, no blanks, no wrong type of answer in the wrong box. One missing field and the whole form is rejected.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">Layer 2</div>
             <div class="layer-name">Data Type</div>
             <div class="layer-desc">Validates every field is the declared type. A string cannot be silently coerced to a number.</div>
+            <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> If a field is supposed to be a number (e.g. a sensor reading), it cannot contain text — even text that looks like a number. This prevents attackers from hiding commands inside fields that look valid.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">Layer 3</div>
             <div class="layer-name">Range Bounds</div>
             <div class="layer-desc">Numerical values must fall within pre-defined operational bounds. Out-of-range sensor readings or impossible timestamps are blocked.</div>
+            <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> If a temperature sensor should read between 0–200°C, a reading of 99,999°C is physically impossible and gets blocked — even if the format is correct. This catches corrupted data and spoofed sensor values.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">Layer 4</div>
             <div class="layer-name">Dependency Graph</div>
             <div class="layer-desc">Confirms required upstream receipts exist and are valid. Cannot issue a Gate A receipt without a valid Nucleus receipt upstream.</div>
+            <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> Every checkpoint requires the previous checkpoint's stamp. You cannot skip Stage 2 and show up at Stage 3 — Gate A checks that Stage 2's receipt actually exists and is valid before accepting this payload.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">Layer 5</div>
             <div class="layer-name">Version Consistency</div>
             <div class="layer-desc">Schema, codec version, and protocol version must match what the receiving node expects. Prevents version drift from corrupting the chain.</div>
+            <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> If the sending device is running firmware version 2.1 and the receiving node expects version 2.1, they must match. A mismatch — even a minor one — can cause data to be misinterpreted. This layer blocks mixed-version payloads before they corrupt the chain.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">Layer 6</div>
             <div class="layer-name">Cryptographic Signature</div>
             <div class="layer-desc">Payload must carry a valid ECDSA signature from the originating node's key. Unsigned or incorrectly signed payloads are rejected outright.</div>
+            <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> Every payload must be digitally signed by the device that sent it — like a notarized signature that only that device's private key can create. No signature (or a forged one) = rejected. This is what prevents an attacker from injecting data while impersonating a legitimate node.</div>
           </div>
         </div>
         <div class="layer-item" style="margin-bottom:20px">
           <div class="layer-num">Layer 7</div>
           <div class="layer-name">Temporal Ordering</div>
           <div class="layer-desc">Timestamps must be monotonically increasing and within an acceptable window. Prevents replay attacks where old valid payloads are re-submitted to produce new receipts.</div>
+          <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> Timestamps must always be moving forward in time and must be recent. If an attacker captures a valid payload from yesterday and tries to re-submit it today, Layer 7 catches it — the timestamp is too old and the chain already moved past that point. This is called a replay attack, and Layer 7 is the specific defense against it.</div>
         </div>
 
         <h4>Gate B — Semantic Verification (6 Layers)</h4>
@@ -1363,37 +1450,52 @@
             <div class="layer-num">Layer 1</div>
             <div class="layer-name">Intent Coherence</div>
             <div class="layer-desc">The declared intent of the AI action must be coherent with the payload content. A "low-severity alert" cannot carry critical-severity data.</div>
+            <div style="font-size:11.5px; color:#7c3aed; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #c4b5fd;"><strong>Plain English:</strong> If a message says "this is a routine status update" but the data inside contains emergency alert flags, that contradiction is caught here. An AI that mislabels what it is sending is blocked before anyone acts on it.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">Layer 2</div>
             <div class="layer-name">Context Binding</div>
             <div class="layer-desc">Payload must match the operational context established at session start. Prevents context-switching attacks mid-chain.</div>
+            <div style="font-size:11.5px; color:#7c3aed; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #c4b5fd;"><strong>Plain English:</strong> If you started a session as a "routine monitoring session" and mid-chain something tries to suddenly expand into "administrative commands," this layer catches that scope change. The context you started with is locked — it cannot be switched mid-stream without starting a new properly credentialed session.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">Layer 3</div>
             <div class="layer-name">Adversarial Pattern Detection</div>
             <div class="layer-desc">Known prompt injection patterns, jailbreak signatures, and adversarial AI attack vectors checked against a maintained pattern library.</div>
+            <div style="font-size:11.5px; color:#7c3aed; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #c4b5fd;"><strong>Plain English:</strong> Attackers sometimes hide malicious instructions inside data that looks innocent — like writing secret commands inside a sensor reading hoping the AI will execute them. This layer maintains a library of known attack patterns and blocks anything that matches. A prompt injection attempt stops here with a rejection receipt.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">Layer 4</div>
             <div class="layer-name">Replay Attack Guard</div>
             <div class="layer-desc">Checks the payload against a rolling window of recently seen payloads. Identical payloads at different timestamps are detected and rejected.</div>
+            <div style="font-size:11.5px; color:#7c3aed; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #c4b5fd;"><strong>Plain English:</strong> Unlike Layer 7 in Gate A (which checks timestamps), this layer checks the actual payload content. Even if someone changes the timestamp on a previously valid message to make it look new, the content fingerprint will match the rolling history window — and it gets blocked. This is the second line of defense against replay attacks.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">Layer 5</div>
             <div class="layer-name">Drift Threshold Check</div>
             <div class="layer-desc">Statistical drift from the established operational baseline triggers a hold before it becomes an incident.</div>
+            <div style="font-size:11.5px; color:#7c3aed; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #c4b5fd;"><strong>Plain English:</strong> If your system normally processes 50 requests per minute and suddenly receives 5,000 — even if each individual request looks valid — this layer flags the statistical anomaly. It catches coordinated attacks and operational failures that don't show up in individual payload checks but are obvious when you look at the pattern.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">Layer 6</div>
             <div class="layer-name">Provenance Assertion</div>
             <div class="layer-desc">Final confirmation that the data origin matches the declared source — closes the loop between the gateway receipt and the semantic gate.</div>
+            <div style="font-size:11.5px; color:#7c3aed; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #c4b5fd;"><strong>Plain English:</strong> This is the final identity check. The payload says it came from Pi Node #7 in Building A. This layer goes back to the Stage 1 gateway receipt and confirms that is exactly where it entered the chain. If the declared origin and the actual entry point don't match, it is rejected — even if all six previous layers passed.</div>
           </div>
         </div>
 
         <div class="callout callout-red">
-          <div class="callout-tag">⚠ Key Point for Technical Audiences</div>
+          <div class="callout-tag">⚠ Key Point for Technical Audiences — What "Explicit Remediation" Means</div>
           <p>VeriGate's halt-on-failure design is deliberately unforgiving. There are no "warning" states that allow data through. A chain that lets bad data through with a warning is not a governance chain — it's a logging system. VeriGate stops the chain, issues a rejection receipt, and requires explicit remediation before the next payload is accepted.</p>
+          <p style="margin-top:10px;"><strong>What "requires explicit remediation" means in practice:</strong> When VeriGate halts on a failure, the rejected payload is logged with a specific rejection receipt that identifies which layer failed and why. The next payload from that source is also held until an explicit remediation action is taken. Remediation depends on which layer failed:</p>
+          <ul style="font-size:13.5px; margin-top:8px; line-height:1.8;">
+            <li><strong>Schema / Type / Range failure (Layers 1–3)</strong> — The sending device or application must correct the payload format and re-submit. This usually means fixing a software bug or a configuration error in the data source. A human operator reviews the rejection receipt and approves resumption.</li>
+            <li><strong>Dependency failure (Layer 4)</strong> — A missing upstream receipt must be located or the chain must be reset from the last valid anchor. This could indicate a skipped step or a network partition that dropped a receipt in transit.</li>
+            <li><strong>Version mismatch (Layer 5)</strong> — Firmware or software on the sending device must be updated to match the receiving node's expected version. An administrator must approve the version update and re-run ARCS certification on the device.</li>
+            <li><strong>Signature failure (Layer 6)</strong> — This is a security event. The device's signing key may be compromised or the payload was altered in transit. The node is suspended from the chain, an incident is opened in OTComply, and a new key ceremony must be run before the node can rejoin.</li>
+            <li><strong>Adversarial pattern / replay (Layers 3–4 Gate B)</strong> — A human security reviewer must inspect the rejection receipt, confirm the attack pattern, clear the source from quarantine, and explicitly mark the incident as resolved in the OTComply posture dashboard before the next payload from that source is accepted.</li>
+          </ul>
+          <p style="margin-top:10px;">The key point: remediation is never automatic. It always requires a deliberate action — either by the sending system correcting its output, or by a human operator reviewing and clearing the incident. This ensures that the chain cannot be silently restarted after a security event without someone seeing it.</p>
         </div>
       </div>
 
@@ -1426,6 +1528,29 @@
           <div class="callout-tag">◆ For C-Suite Audiences</div>
           <p>Think of it like a financial system that requires dual signatures on any transaction over a threshold. But instead of two people, it's multiple AI agents — and instead of a signature on paper, it's a cryptographic receipt that cannot be forged. No routine governance requires a human in the loop. Humans review the exceptions, not every transaction.</p>
         </div>
+
+        <h4>How Many Agents Are There?</h4>
+        <p>Gov^rnd does not operate with a fixed single agent count — the architecture scales with the deployment. A standard GP deployment runs <strong>at minimum 3 primary governance council agents</strong> plus specialized sub-agents for each chain function. Total active agents in a standard deployment: typically <strong>8–12 coordinated agents</strong>.</p>
+        <ul>
+          <li><strong>Primary Gov^rnd Council Agents (3+)</strong> — The core oversight agents. No action proceeds without quorum agreement among the council. Each agent independently evaluates the proposed action and issues its own authorization receipt or rejection. In vertical-specific deployments (nuclear, defense, grid), additional domain-specialized agents join the council.</li>
+          <li><strong>SpiderClaw Network Enforcement Agent</strong> — Operates at the network layer; enforces mTLS, blocks unauthorized C2 commands, issues relay receipts. This is the "network cop" of the system.</li>
+          <li><strong>VeriGate Evaluation Agents</strong> — Separate agents run the 7 structural checks (Gate A) and 6 semantic checks (Gate B) in sequence.</li>
+          <li><strong>OTComply Mapping Agent</strong> — Maps chain receipts to regulatory controls automatically and maintains the live compliance posture score.</li>
+          <li><strong>Verified Legal AI Sub-Agents (ABA / NIST / EU)</strong> — Three specialized sub-agents that each produce one part of the legal evidence bundle per decision: one for ABA ethics mapping, one for NIST AI RMF, one for EU AI Act classification.</li>
+          <li><strong>Zapier Evidence Bridge Agent</strong> — When Zapier integration is active, an inbound webhook receiver maps external workflow events to the 5-framework compliance chain, sealing each inbound event with a CRTA receipt. Outbound Zapier pushes fire on chain events (rejections, certification completions, POAM updates) to your existing notification tools — Slack, Teams, email, PagerDuty — within seconds of the chain event.</li>
+        </ul>
+
+        <h4>Can an Agent Act Outside Its Approved Scope? What Happens?</h4>
+        <p>Yes — and the chain is specifically designed to catch it. Each Gov^rnd agent has a declared scope: the action types it may authorize, the payload categories it may evaluate, and the time windows it may operate in. If an agent attempts to issue an authorization receipt for an action outside its scope:</p>
+        <ol>
+          <li><strong>The receipt is rejected</strong> — The council verification logic checks each agent's scope declaration against the proposed action before accepting the receipt. An out-of-scope receipt is invalid and the chain halts at Stage 5.</li>
+          <li><strong>A rejection receipt is issued</strong> — The rejection is itself a chain event. The out-of-scope attempt is permanently logged — you can prove it happened, when, and which agent was involved.</li>
+          <li><strong>Notification propagates</strong> — The rejection receipt triggers an OTComply posture alert, which appears in the POAM as an open finding. If Zapier integration is active, an outbound webhook fires to your notification system within seconds. Air-gapped deployments surface the alert in the OTComply dashboard on the Hub immediately, and it syncs externally when connectivity is restored.</li>
+        </ol>
+        <div class="callout callout-red">
+          <div class="callout-tag">⚠ This Is the Point</div>
+          <p>The value of catching an agent acting out of scope is not just security — it is auditability. In a regulatory action, you can produce a receipt showing the AI system detected, logged, and halted the out-of-scope attempt. You are not saying "our AI behaved itself." You are proving it with a timestamped, cryptographically signed record that no one — including GP — can alter retroactively.</p>
+        </div>
       </div>
 
       <hr class="divider">
@@ -1447,7 +1572,17 @@
         </ul>
 
         <h4>SpiderClaw On-Device AI</h4>
-        <p>Each Raspberry Pi runs SpiderClaw as a local AI inference layer — not a cloud call. The Pi evaluates data locally before forwarding to the Mac hub. SpiderClaw operates in fully air-gapped environments with no dependency on network connectivity to enforce governance at the edge.</p>
+        <p>Each Raspberry Pi runs SpiderClaw as a local AI inference layer — not a cloud call. The Pi evaluates data locally before forwarding to the Hub. SpiderClaw operates in fully air-gapped environments with no dependency on network connectivity to enforce governance at the edge.</p>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ What "Network Enforcement Layer" Means — and Why It Matters</div>
+          <p>SpiderClaw does not sit inside an application — it sits <strong>between every data movement and the physical network interface</strong>. This distinction is fundamental:</p>
+          <ul style="font-size:13.5px; margin-top:8px; line-height:1.8;">
+            <li><strong>Application-layer enforcement</strong> (what most systems do): software rules check data as it passes through the application. This can be bypassed — an attacker with application-level access can route data around the checks, or inject commands through a path the application does not inspect.</li>
+            <li><strong>Network-layer enforcement</strong> (what SpiderClaw does): enforcement runs below the application, at the OS networking interface. Nothing leaves a governed node without passing SpiderClaw's mTLS check and C2 blocklist scan. There is no application-level bypass path because SpiderClaw does not rely on the application to call it — it intercepts at the network layer regardless of which application generated the traffic.</li>
+          </ul>
+          <p>The practical consequence: even if an attacker fully compromises an application running on a governed Pi node, SpiderClaw's network-layer enforcement still blocks unauthorized data exfiltration. The application cannot "call home" without a valid SpiderClaw relay receipt authorizing that specific outbound connection. Every outbound connection is an explicit decision — logged, receipted, and auditable.</p>
+        </div>
       </div>
 
       <hr class="divider">
@@ -1464,8 +1599,8 @@
         <div class="stat-row">
           <div class="stat-card accent">
             <div class="stat-num accent">16</div>
-            <div class="stat-label">Max Nodes per Hub</div>
-            <div class="stat-sub">Each independent — one failure doesn't stop others</div>
+            <div class="stat-label">Max Primary Nodes per Hub</div>
+            <div class="stat-sub">Extendable via router to secondary nodes — not limited to direct Wi-Fi/Ethernet topology</div>
           </div>
           <div class="stat-card navy">
             <div class="stat-num" style="font-size:28px;">$1,280</div>
@@ -1482,12 +1617,43 @@
         <h4>What Each Pi Node Does</h4>
         <ul>
           <li><strong>Runs SpiderClaw on-device AI</strong> — local inference, no cloud</li>
-          <li><strong>Connects to the Mac hub</strong> — registers on the local mesh network</li>
+          <li><strong>Connects to the Hub</strong> — registers on the local mesh network; primary nodes connect directly; secondary nodes connect via a router for extended-range deployments</li>
           <li><strong>Issues ARCPI-CR boot attestation</strong> — hardware ID + firmware hash + chain position at every boot</li>
           <li><strong>Compresses data via Nucleus</strong> — 82% before it touches the wire</li>
           <li><strong>Runs ARCS 7-phase certification</strong> — independently certifiable with one command</li>
-          <li><strong>Degrades gracefully when hub is unreachable</strong> — air-gap ready; receipts still issue locally</li>
+          <li><strong>Degrades gracefully when hub is unreachable</strong> — air-gap ready; receipts still issue locally and queue for sync</li>
         </ul>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ ARCPI-CR Boot Attestation — What It Actually Is</div>
+          <p>At every boot, the Pi runs a hardware attestation sequence that generates the <strong>ARCPI-CR (ARCS Pi Identity Credential Receipt)</strong>. This receipt binds three pieces of information into one signed record: (1) the Pi's hardware serial number — its physical identity; (2) the firmware hash — a digital fingerprint of the operating system that proves it has not been tampered with since the last verified boot; (3) the Pi's current chain position — which Hub it is registered to, what role it plays, and what certification it holds. The ARCPI-CR is the Pi's session credential. If any component mismatches what the Hub expects, the attestation fails, the ARCPI-CR is not issued, and the Pi does not join the chain for that session. The boot check is automatic — no human triggers it, no human approves it. It just runs.</p>
+        </div>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ ARCS 7-Phase Self-Certification — In Plain English</div>
+          <p>Think of it as the Pi passing its own inspection before it is allowed onto the job site — hardware, database, keys, compression proof, and final signed credential — automatically, in sequence, with no human needed.</p>
+          <ul style="font-size:13.5px; margin-top:8px; line-height:1.8;">
+            <li><strong>Phase 1 — Hardware:</strong> The Pi checks its own CPU, memory, and storage. An underpowered or damaged node fails here before it can cause problems in the chain.</li>
+            <li><strong>Phase 2 — DB Probe:</strong> Confirms the local database is reachable and responsive. If the data store is unavailable, receipts cannot be persisted — so the node cannot operate.</li>
+            <li><strong>Phase 3 — Schema Gate:</strong> Verifies the database tables, indexes, and schema version are intact and match what the chain expects. A corrupted schema fails here.</li>
+            <li><strong>Phase 4 — Keys:</strong> Generates or confirms the node's ECDSA signing key. This key signs every receipt the Pi produces. No valid key = no receipts = no chain participation.</li>
+            <li><strong>Phase 5 — Evidence Harvest:</strong> Collects all hardware attestation data (CPU ID, firmware hash, MAC address) into the structured evidence bundle that becomes part of the ARCPI-CR.</li>
+            <li><strong>Phase 6 — Nucleus Proof:</strong> Confirms the Nucleus codec is loaded, the codebook is valid, and 82% compression is achievable on this hardware right now. If the codec is corrupted or the codebook mismatches, the Pi does not proceed.</li>
+            <li><strong>Phase 7 — Signed Credential:</strong> Issues the ARCSD-CR — the final certification receipt signed with the Pi's private key. This is the Pi's membership card for the governance chain. The Hub verifies this receipt every time it accepts data from this node.</li>
+          </ul>
+        </div>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ "Degrades Gracefully" — What Actually Happens When the Hub Is Unreachable</div>
+          <p>The Pi does not stop working or stop issuing receipts when it loses contact with the Hub. This is by design:</p>
+          <ul style="font-size:13.5px; margin-top:8px; line-height:1.8;">
+            <li><strong>Receipts continue to issue on-device</strong> — Every governance receipt (compression, relay, attestation) still generates locally and is stored on the Pi's own storage.</li>
+            <li><strong>Compliance posture updates locally</strong> — The Pi maintains its own posture state and updates it based on local chain events. No posture credit is lost.</li>
+            <li><strong>SpiderClaw continues enforcing network governance</strong> — mTLS enforcement does not stop because the Hub is unreachable. The Pi still blocks unauthorized connections and still issues relay receipts.</li>
+            <li><strong>Receipts sync in order when reconnected</strong> — The queued receipts sync to the Hub chronologically as soon as the connection is restored. The chain reconstructs the full history with no gaps and no duplicates.</li>
+          </ul>
+          <p>The Pi is not a thin client that depends on the Hub to function — it is a sovereign node that benefits from the Hub but does not require it. This architecture is critical for nuclear facilities, classified environments, and deployments where connectivity is intermittent by design.</p>
+        </div>
       </div>
 
       <hr class="divider">
@@ -1503,13 +1669,25 @@
 
         <h4>How HMAC Tamper-Evidence Works</h4>
         <ol>
-          <li>The complete event data — all receipts, all timestamps, all agent IDs — is concatenated.</li>
-          <li>The HMAC algorithm produces a fixed-length authentication code uniquely tied to both the content and a signing key.</li>
-          <li>The record is stored with the HMAC code appended.</li>
-          <li>To verify: re-run the HMAC on the stored content and compare. Match = unaltered. Mismatch = tampered — immediately evident.</li>
+          <li>The complete event data — all receipts, all timestamps, all agent IDs — is concatenated into a single structured record.</li>
+          <li>The HMAC-SHA256 algorithm processes the record using a signing key held only by the chain authority, producing a fixed-length authentication code uniquely tied to both the content and the key. Change one character anywhere and you get a completely different code.</li>
+          <li>The record is stored with the HMAC code appended. The HMAC is also cross-referenced to the SpiderClaw relay receipt and the Gov^rnd attestation — a vault record without valid upstream receipts is itself invalid.</li>
+          <li>To verify: re-run the HMAC on the stored content and compare. Match = unaltered. Mismatch = tampered — immediately and unambiguously visible. There is no gray state.</li>
         </ol>
 
-        <p>The vault record is also bound to both the SpiderClaw relay receipt and the Governer attestation — meaning a vault record that does not reference valid upstream receipts is itself invalid.</p>
+        <h4>How to Verify a Vault Record — Step by Step</h4>
+        <p>This process does not require GP's servers, tools, or permission. Any auditor, legal counsel, or government assessor can do this independently:</p>
+        <ol>
+          <li>Obtain the vault record file — included in the Stage 14 Sovereign Export Pack, which any GP deployment generates on demand with one command.</li>
+          <li>Run the verification script bundled with the export pack: <code>bash verify-vault-record.sh &lt;vault-record.json&gt;</code></li>
+          <li>The script re-derives the HMAC from the stored content using the public verification key included in the export pack.</li>
+          <li>The terminal prints either <strong style="color:#059669;">✓ MATCH</strong> — the record is exactly as sealed — or <strong style="color:#dc2626;">✗ MISMATCH</strong> — something changed after sealing. No ambiguous middle state exists.</li>
+          <li>If the record includes upstream receipts (ARCPI-CR, RELAY-CR, Gov^rnd attestation), the script also verifies each upstream receipt's signature against the originating node's public key. All signatures must match for the record to pass.</li>
+        </ol>
+        <div class="callout callout-green">
+          <div class="callout-tag">✓ This Is What "Independently Verifiable" Means</div>
+          <p>The export pack is a self-contained archive. Put it on a laptop with no internet access. Run the script. The result is definitive. You do not call GP, you do not send us anything, and you do not need to trust our systems. The cryptographic proof is in the file itself — sealed the moment the vault record was created.</p>
+        </div>
       </div>
 
       <hr class="divider">
@@ -1600,14 +1778,14 @@
       ══════════════════════════════════════ -->
       <div id="module4" class="module-header">
         <div class="module-label">Module 4</div>
-        <h2>Infrastructure — Mac Hub + Pi Mesh</h2>
-        <div class="module-desc">The complete deployment architecture: a consumer MacBook as a sovereign AI hub, and a Raspberry Pi mesh as the governed edge network.</div>
+        <h2>Infrastructure — Hub + Pi Mesh</h2>
+        <div class="module-desc">The complete deployment architecture: a silicon-chipped sovereign AI Hub — not limited to any single hardware brand — and a Raspberry Pi mesh as the governed edge network. Up to 16 primary nodes connect directly; additional nodes extend through a router.</div>
       </div>
 
       <div id="m4-mac">
-        <h3>The Mac Hub</h3>
+        <h3>The Hub</h3>
 
-        <p>A MacBook Pro (tested on M5 Max, 48 GB unified memory) runs as the mesh hub. One install script configures everything:</p>
+        <p>The sovereign AI Hub — currently configured and tested on Apple Silicon (M5 Max, 48 GB unified memory), but designed to run on any capable silicon host — runs as the mesh hub. One install script configures everything:</p>
         <ul>
           <li><strong>PostgreSQL</strong> — local database for governance records and compliance posture</li>
           <li><strong>Ollama running llama3.1:32b</strong> — locally, no cloud, no API keys</li>
@@ -1619,14 +1797,14 @@
 
         <div class="callout callout-gold">
           <div class="callout-tag">⚡ The Sovereign AI Claim</div>
-          <p>A $3,499 consumer laptop replaces a cloud subscription and runs sovereign AI at the edge — air-gap capable, no API keys required, no monthly cloud bill. This is not a pilot or a proof-of-concept. It is a production-ready hub that has been demonstrated to clients and has undergone penetration testing.</p>
+          <p>A single silicon-chipped hub replaces a cloud subscription and runs sovereign AI at the edge — air-gap capable, no API keys required, no monthly cloud bill. The Hub will not always be a MacBook — it will be whatever silicon makes sense for the deployment context. The design intentionally works on any capable hardware. This is a production-ready hub that has been demonstrated to clients and has undergone penetration testing.</p>
         </div>
       </div>
 
       <div id="m4-pi">
         <h3>The Pi Mesh Network</h3>
 
-        <p>Up to 16 Raspberry Pi nodes connect to the Mac hub. Each node: runs SpiderClaw on-device AI, compresses data 82% via Nucleus PCM codec, issues ARCPI-CR boot attestation at startup, and runs the full ARCS 7-phase certification.</p>
+        <p>Up to 16 Raspberry Pi nodes connect to the Hub. Each node: runs SpiderClaw on-device AI, compresses data 82% via Nucleus PCM codec, issues ARCPI-CR boot attestation at startup, and runs the full ARCS 7-phase certification.</p>
 
         <div class="code">bash install-field-agent.sh --hub-url=http://&lt;MAC_IP&gt;:8080</div>
 
@@ -1636,7 +1814,7 @@
           <span class="arch-arrow">→</span>
           <div class="arch-node"><div class="arch-node-name">mTLS Relay</div><div class="arch-node-sub">SpiderClaw Gate</div></div>
           <span class="arch-arrow">→</span>
-          <div class="arch-node"><div class="arch-node-name">Mac Hub</div><div class="arch-node-sub">Ollama + Postgres</div></div>
+          <div class="arch-node"><div class="arch-node-name">Hub</div><div class="arch-node-sub">Ollama + Postgres</div></div>
           <span class="arch-arrow">→</span>
           <div class="arch-node"><div class="arch-node-name">VeriGate A+B</div><div class="arch-node-sub">13 Layers</div></div>
           <span class="arch-arrow">→</span>
@@ -1931,7 +2109,41 @@
         </tbody>
       </table>
 
-      <p>The Civic Visibility demo at <code>/sovereign-visibility</code> shows all 10 inventions with a live interactive Gov^rnd channel. The bot-rejection simulation runs in real time.</p>
+      <h4>What Civic Visibility Sovereignty Actually Is</h4>
+      <p>Civic Visibility Sovereignty is a 10-invention discipline built on a single principle: <strong>governance should be visible to those it affects, and sovereign — controlled by the entity it governs, not by a third-party cloud platform.</strong> It is the answer to the question regulators and AI ethicists are increasingly asking: "How do we know this AI was actually governed, and how do citizens know that governance applied to them?"</p>
+
+      <h4>What the 10 Inventions Cover</h4>
+      <div class="def-grid">
+        <dl class="def-list" style="font-size:13px; line-height:1.7;">
+          <dt>Civic Accountability Chain</dt><dd>Every AI decision affecting a citizen, user, or constituent is receipted and traceable. The receipt persists in the Evidence Vault — available to regulators or legal proceedings without needing to subpoena a cloud provider.</dd>
+          <dt>Visibility Interface</dt><dd>A live dashboard showing what AI actions have been taken, by which agent, under which authorization, with links to the corresponding chain receipts. Not a report — a live, verifiable view.</dd>
+          <dt>Bot Rejection Gov^rnd Channel</dt><dd>Real-time semantic governance on every inbound message. Bot signatures, prompt injection patterns, and adversarial intent are evaluated and rejected with receipts — not silently dropped.</dd>
+          <dt>Audit Export</dt><dd>The full civic chain record is exportable as a signed archive that any regulator can verify independently, offline, without GP's participation.</dd>
+          <dt>Transparency Disclosure</dt><dd>Automated disclosure generation: what AI was used, what it was authorized to do, and what evidence exists that it operated within scope. Regulators get this on demand.</dd>
+          <dt>Sovereign Infrastructure Declaration</dt><dd>Formal documentation that governance runs on the organization's own infrastructure — not a vendor's cloud. Binds the chain to the organization's jurisdiction and data residency requirements.</dd>
+          <dt>Consent Chain</dt><dd>User consent records are chained with the same receipt architecture as governance records — so consent is as provable and independently verifiable as the AI decisions it covers.</dd>
+          <dt>Regulatory Notification Bridge</dt><dd>When a chain event triggers a mandatory regulatory reporting obligation, the notification is auto-generated and receipted — creating a verifiable record that the report was produced on time.</dd>
+          <dt>Public Verifier Interface</dt><dd>A public-facing page where any stakeholder can verify that a specific AI decision was governed. They enter the decision ID; they get the chain receipt and verification result. No login required.</dd>
+          <dt>Inter-Jurisdictional Sovereignty Lock</dt><dd>Ensures governance records cannot be transferred to a different jurisdiction's infrastructure without an ECO (Engineering Change Order) approval receipt in the chain — preventing silent data residency violations.</dd>
+        </dl>
+      </div>
+
+      <h4>What "Visibility" Means in Practice</h4>
+      <p>Visibility means that the people and entities affected by AI decisions can <em>see and verify</em> that those decisions were governed — not just that you claim they were. A citizen or user receives a decision with an attached or linked chain receipt. They — or their advocate, attorney, or regulator — can take that receipt to the public verifier and confirm: (1) this decision happened, (2) it was made by the stated AI system, (3) the system was operating within its declared authorization at that moment, and (4) the decision has not been altered since it was made. This is fundamentally different from a transparency report or a privacy policy. It is a verifiable proof, not a declaration of intent.</p>
+
+      <h4>What "Sovereignty" Means Here</h4>
+      <p>Sovereignty means the governance infrastructure runs on <em>your</em> hardware, under your jurisdiction, subject to your policies — not on a vendor's cloud. Concrete implications: the data does not leave your controlled environment; the receipts are signed by keys you hold; the audit record is yours to keep, export, and present — not a SaaS provider's logs that you access through a portal that can be revoked if you cancel your subscription. If you ever migrate away from GP, you take the full chain archive with you. It is yours.</p>
+
+      <h4>What the Bot-Rejection Gov^rnd Channel Does</h4>
+      <p>The Gov^rnd bot-rejection channel is a real-time semantic governance checkpoint on every inbound message to a governed system. When a message arrives:</p>
+      <ol style="font-size:13.5px; line-height:1.8;">
+        <li>The Gov^rnd channel evaluates it against bot-signature patterns, prompt injection signatures, and adversarial content patterns — the same Gate B semantic evaluation used throughout the 14-stage chain.</li>
+        <li>If the message passes, it proceeds with a clearance receipt attached to its session.</li>
+        <li>If it fails, it is rejected immediately. A rejection receipt is issued logging: the rejection timestamp, which pattern triggered the rejection, what score the message received, and the content fingerprint of the rejected message.</li>
+        <li>The rejection is not a silent drop — it is a chain event. You can prove the bot attempted access, at what time, and that it was stopped. In a regulatory proceeding or litigation, you can produce these receipts to demonstrate that the AI system was actively defended against abuse throughout its operation.</li>
+      </ol>
+
+      <p>The Civic Visibility demo at <code>/sovereign-visibility</code> runs the full 10-invention stack with a live interactive Gov^rnd channel. Watch the bot-rejection receipt generate in real time as a simulated bot attempt is blocked — each rejection visible, logged, and receipted on screen.</p>
 
       <hr class="divider">
 
@@ -1976,9 +2188,9 @@
         <div class="demo-step">
           <div class="demo-num">1</div>
           <div class="demo-content">
-            <div class="demo-title">Mac Hub Starts</div>
+            <div class="demo-title">Hub Starts</div>
             <span class="demo-cmd">bash scripts/offline/install-mac-hub.sh</span>
-            <div class="demo-say">Ollama loads llama3.1:32b locally. No cloud. No API keys. Hub URL prints at the end. Say: <em>"This MacBook just became a sovereign AI hub. Everything that follows runs on this machine — no internet required."</em></div>
+            <div class="demo-say">Ollama loads llama3.1:32b locally. No cloud. No API keys. Hub URL prints at the end. Say: <em>"This silicon hub just became a sovereign AI governance node. Everything that follows runs on this machine — no internet required."</em></div>
           </div>
         </div>
 
@@ -2075,7 +2287,11 @@
         </div>
         <div class="def-item">
           <div class="def-term">Sovereign AI</div>
-          <div class="def-meaning">AI that runs entirely on infrastructure you control — with no dependency on cloud providers, external APIs, or internet connectivity. GP's Mac hub running llama3.1:32b via Ollama is sovereign AI. It can operate in a fully air-gapped environment with no network access and produce the same governance receipts as a cloud-connected deployment.</div>
+          <div class="def-meaning">AI that runs entirely on infrastructure you control — with no dependency on cloud providers, external APIs, or internet connectivity. GP's Hub running llama3.1:32b via Ollama is sovereign AI. It can operate in a fully air-gapped environment with no network access and produce the same governance receipts as a cloud-connected deployment.</div>
+        </div>
+        <div class="def-item">
+          <div class="def-term">Attestation</div>
+          <div class="def-meaning"><strong>A formal declaration — witnessed and signed — that something is true.</strong> Three real-world examples of what attestation already means before GP: <em>(1) Legal Documents:</em> signing a will, deed, or contract as a witness — you are attesting that you saw the principal sign and believe they understood it. <em>(2) Business and Finance:</em> auditors attesting that a company's financial statements accurately represent its financial condition — their signature is their formal declaration. <em>(3) Compliance and Security:</em> vendors signing formal compliance statements — their signature attests that the described controls are in place and accurate. In GP's system: the Pi attests its own hardware identity and firmware integrity — cryptographically, automatically, at every boot — producing a signed receipt that is its sworn statement: "I am exactly the device I claim to be, running exactly the software I was certified to run." No human signature needed. The Pi signs it with its private ECDSA key.</div>
         </div>
       </div>
 
@@ -2207,7 +2423,7 @@
         <div class="audience-body">
           <span class="lead">Hook: "No cloud dependency. No API keys. No vendor lock-in to a SaaS compliance dashboard. The entire stack runs on hardware you own."</span>
           <ul>
-            <li>POSIX-compatible RTOS layer — runs on Pi or MacBook, no custom silicon</li>
+            <li>POSIX-compatible RTOS layer — runs on Pi or any capable silicon host, no custom silicon required</li>
             <li>ECDSA + HMAC + mTLS — standard cryptographic primitives, no proprietary black boxes</li>
             <li>82% compression confirmed by seed hash — verifiable by any engineer with the receipt</li>
             <li>Full offline capability — all governance receipts issue locally even without internet</li>
@@ -2352,37 +2568,51 @@
             <div class="layer-num">PCM-I / GCQ</div>
             <div class="layer-name">Governed Codec Quotient</div>
             <div class="layer-desc">The core compression engine — sourceblock → codeword substitution with a deterministic quotient that feeds the NCLA-CR receipt.</div>
+            <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> This is the actual compression step — raw data goes in, compressed codewords come out. "Governed" means every compression transaction produces a receipt proving exactly what happened.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">PCM-II / APWR</div>
             <div class="layer-name">Adaptive Power-Weight Ratio</div>
             <div class="layer-desc">Dynamically adjusts compression aggressiveness based on available RTOS task-budget and link conditions without breaking the receipt chain.</div>
+            <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> If the device is running at high CPU load or the link is congested, this stage dials back compression intensity to stay within the RTOS time budget — without breaking the receipt chain or dropping data. It is the "self-adjusting throttle" of the codec.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">PCM-III / TRP</div>
             <div class="layer-name">Temporal Receipt Proof</div>
             <div class="layer-desc">Binds the compression epoch to a high-resolution wall-clock timestamp — proving when the compression happened, not just that it happened.</div>
+            <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> This stage stamps a precise time onto the compressed payload before it leaves the device. "When it happened" is as important as "that it happened" — for chain integrity, regulatory reporting, and replay attack prevention.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">PCM-IV–VI</div>
             <div class="layer-name">Codebook Sovereignty Suite</div>
             <div class="layer-desc">Codebook generation, version control, and key binding — the codebook itself is treated as a sovereign asset with its own chain receipt.</div>
+            <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> These three stages manage the "dictionary" that drives compression. Stage IV builds it (training on your payload data), Stage V versions it (so you always know which codebook produced which receipts), and Stage VI key-binds it (cryptographically tying the codebook to the device that uses it). The codebook is a sovereign asset — not just a file.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">PCM-VII–IX</div>
             <div class="layer-name">AI Governor Integration</div>
             <div class="layer-desc">PCM-QPCM7 (AI Governor Safety Monitor) and PCM-QPCM8 (SpiderClaw-PCM Bridge) — every AI inference on a PCM-equipped node is governed and receipted.</div>
+            <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> These stages wire the compression pipeline into the AI governor and the network enforcement layer. The AI Governor Safety Monitor ensures that any AI-generated payload goes through compression governance before transmission. The SpiderClaw-PCM Bridge ensures that the relay receipt and the compression receipt are chained together — so you cannot have one without the other.</div>
           </div>
           <div class="layer-item">
             <div class="layer-num">PCM-X–XII</div>
             <div class="layer-name">Post-Quantum + RTOS Scheduler</div>
             <div class="layer-desc">ML-KEM-768 key vault integration, ML-DSA-65 receipt signing, and the RTOS hard-deadline scheduler that ensures codec tasks run at interrupt priority — no preemption, no silent drops.</div>
+            <div style="font-size:11.5px; color:#1d4ed8; font-style:italic; margin-top:6px; padding-top:6px; border-top:1px dashed #bfdbfe;"><strong>Plain English:</strong> These final stages add the quantum-safe lock and the timing guarantee. ML-KEM-768 encrypts the key vault so even a future quantum computer cannot break the encryption. ML-DSA-65 signs every receipt with quantum-safe math. The RTOS scheduler is the "traffic cop" that ensures the codec always runs on time — it cannot be bumped or delayed by lower-priority tasks.</div>
           </div>
         </div>
 
         <div class="callout callout-blue">
-          <div class="callout-tag">◆ RTOS Hard-Deadline Guarantee</div>
+          <div class="callout-tag">◆ RTOS Hard-Deadline Guarantee — and What Happens When a Deadline Is Missed</div>
           <p>The codec runs at interrupt priority inside the RTOS task scheduler. A missed deadline is a <em>chain event</em>, not a silent drop — it generates an explicit receipt marking the failure. This means you can prove <strong>not just what was governed, but also what was not.</strong> No other AI governance platform can say that.</p>
+          <p style="margin-top:10px;"><strong>Who is notified and where does the missed-deadline receipt go?</strong></p>
+          <ul style="font-size:13.5px; margin-top:6px; line-height:1.8;">
+            <li><strong>Evidence Vault</strong> — The missed-deadline receipt is sealed into the Evidence Vault as a chain event, creating a permanent and verifiable record of the failure.</li>
+            <li><strong>OTComply posture dashboard</strong> — The Hub dashboard flags the missed deadline as an open chain event alert visible in real time to anyone watching the posture screen.</li>
+            <li><strong>POAM entry</strong> — A POAM finding is automatically generated so the gap appears in the next assessment export without requiring manual entry.</li>
+            <li><strong>Notification channel</strong> — If Zapier integration is active, an outbound webhook fires to the configured notification system (Slack, Teams, PagerDuty, email) within seconds. Air-gapped deployments queue the alert locally and surface it immediately on the Hub dashboard; it syncs externally when connectivity is restored.</li>
+          </ul>
+          <p style="margin-top:8px;">Missed deadlines are never silent. The chain documents what was governed and what was not — both matter equally for a defensible compliance posture.</p>
         </div>
       </div>
 
@@ -2397,6 +2627,13 @@
         <div class="module-label">Module 12</div>
         <h2>PCM Bandwidth ROI Calculator</h2>
         <div class="module-desc">The calculator is one of our most powerful demo tools. It turns a compression ratio into a real dollar number in seconds — live, in front of the prospect. This module explains the math behind it and how to use it per vertical.</div>
+        <div style="margin-top:14px; font-size:13.5px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:12px 16px;">
+          <strong>Live Calculator Links:</strong>
+          <ul style="margin:8px 0 0 0; padding-left:18px; line-height:2.0;">
+            <li><strong>PCM Bandwidth ROI Calculator</strong> — Live on the Guardian Posse PCM^RTOS platform. Navigate to the calculator section on the platform page (guardianposse.replit.app or the production domain) to use it live in front of prospects.</li>
+            <li><strong>Nuclear Decommissioning Engineering Calculators (263+)</strong> — Live and free at <a href="https://kojie.works/kojie-tools/" target="_blank" style="color:#2563eb; text-decoration:underline;">kojie.works/kojie-tools/</a> — radiation shielding, isotope decay, dose rate, MARSSIM FSS, NRC submissions, and more. Use these for nuclear vertical demos.</li>
+          </ul>
+        </div>
       </div>
 
       <div id="m12-how">
@@ -2512,6 +2749,7 @@ annual_savings  = monthly_savings × 12</pre>
         <div class="callout callout-gold">
           <div class="callout-tag">⚡ Demo Move — Live in Front of the Prospect</div>
           <p>Navigate to the calculator on the Guardian Posse PCM^RTOS page. Ask the prospect: "How many devices do you have on that network? What's your current backhaul?" Type their number in. Let them watch the annual savings figure change in real time. Do not pre-set it — let them drive. The number that comes out is their number, not ours.</p>
+          <p style="margin-top:10px; font-size:13px; color:#475569;">For nuclear vertical demos: use <strong><a href="https://kojie.works/kojie-tools/" target="_blank" style="color:#2563eb;">kojie.works/kojie-tools/</a></strong> to show the 263+ engineering calculators alongside the ROI calculator. The combination — bandwidth savings on instrumentation + verified nuclear engineering tools — closes the vertical credibility gap in one demo.</p>
         </div>
       </div>
 
@@ -2738,10 +2976,6 @@ annual_savings  = monthly_savings × 12</pre>
             <div style="font-size:13px; font-weight:700; color:#0a1628; margin-bottom:6px;">Forward Plan Engine</div>
             <div style="font-size:12px; color:#64748b; line-height:1.65;">Project controls intelligence with DCMA schedule health checks, NRC regulatory citation mapping, EVM analysis, and AI governance receipts on every analysis. Built for nuclear D&amp;D, DOE, and federal project management.</div>
           </div>
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:14px;">
-            <div style="font-size:13px; font-weight:700; color:#0a1628; margin-bottom:6px;">GP Mastery Platform</div>
-            <div style="font-size:12px; color:#64748b; line-height:1.65;">This study guide. The President/CIO Certification Program. The offline-verifiable reference for every speaker at this convention. Everything in one place — accessible online and downloadable as a single self-contained HTML file that works with no internet connection.</div>
-          </div>
         </div>
 
         <h3 style="margin-top:32px">What the Convention Represents</h3>
@@ -2752,6 +2986,71 @@ annual_savings  = monthly_savings × 12</pre>
           <p><strong>"We don't ask you to trust us. We give you a mathematical proof. You can verify it yourself, offline, right now, without our servers. That's the difference between governance theater and actual governance."</strong></p>
           <p style="margin-top:10px; color:#475569; font-size:13px;">If they remember nothing else, they remember this. Every other talking point is in service of this one sentence.</p>
         </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           ACRONYM GLOSSARY
+      ══════════════════════════════════════ -->
+      <div id="acronym-glossary" class="module-header">
+        <div class="module-label">Reference</div>
+        <h2>Acronym Glossary</h2>
+        <div class="module-desc">Every abbreviated term used in this guide, defined in one place. All acronyms are alphabetical within categories.</div>
+      </div>
+
+      <h4>Chain Receipts &amp; Attestation</h4>
+      <div class="def-list">
+        <div class="def-item"><div class="def-term">ARCAM-CR</div><div class="def-meaning">ARCS Assurance Manifest Receipt — Gov^rnd Stage 5 authorization receipt confirming the AI acted within its approved scope.</div></div>
+        <div class="def-item"><div class="def-term">ARCPI-CR</div><div class="def-meaning">ARCS Pi Identity Credential Receipt — Boot attestation binding hardware serial, firmware hash, and chain position. Issued at every Pi boot.</div></div>
+        <div class="def-item"><div class="def-term">ARCSD-CR</div><div class="def-meaning">ARCS Suite Definition Receipt — The final signed certification receipt produced after all 7 ARCS phases pass. The Pi's chain membership credential.</div></div>
+        <div class="def-item"><div class="def-term">CRTA</div><div class="def-meaning">Compliance Receipt and Tamper Attestation — The master tamper-evidence receipt format used across the GP chain. Anchors all downstream receipts to a verifiable origin.</div></div>
+        <div class="def-item"><div class="def-term">CVSSC-CR</div><div class="def-meaning">Civic Visibility Semantic Coherence Receipt — Confirms the payload's semantic content is coherent with its declared intent (Gov^rnd Stage 5).</div></div>
+        <div class="def-item"><div class="def-term">CVSGC-CR</div><div class="def-meaning">Civic Visibility Gov^rnd Channel Receipt — Confirms the Gov^rnd governance channel is open and authorized for this session.</div></div>
+        <div class="def-item"><div class="def-term">GATEWAY-CR</div><div class="def-meaning">Gateway Chain Receipt — Stage 1 receipt. The timestamped entry record for every payload entering the governance chain.</div></div>
+        <div class="def-item"><div class="def-term">NCLA-CR</div><div class="def-meaning">Nucleus Codec Lock Attestation Receipt — Stage 2 receipt. Cryptographically proves the compression ratio, seed hash, and originating device for a specific payload.</div></div>
+        <div class="def-item"><div class="def-term">RELAY-CR</div><div class="def-meaning">Relay Chain Receipt — SpiderClaw network relay receipt. Binds source node ID, destination, timestamp, and mTLS session fingerprint to every data movement.</div></div>
+      </div>
+
+      <h4>Systems &amp; Suites</h4>
+      <div class="def-list">
+        <div class="def-item"><div class="def-term">ARCS™</div><div class="def-meaning">Automated Rapid Certification Suite — 7-phase self-certification pipeline for Pi nodes. One command, fully automated, produces a signed ARCSD-CR credential.</div></div>
+        <div class="def-item"><div class="def-term">ATO</div><div class="def-meaning">Authority to Operate — The formal authorization granted by a federal AO (Authorizing Official) permitting an IT system to operate. GP's chain produces ATO-ready evidence packages.</div></div>
+        <div class="def-item"><div class="def-term">C2</div><div class="def-meaning">Command and Control — In security contexts, C2 refers to the communication channel an attacker uses to control malware remotely. SpiderClaw's C2 blocklist prevents unauthorized C2 exfiltration.</div></div>
+        <div class="def-item"><div class="def-term">CMMC</div><div class="def-meaning">Cybersecurity Maturity Model Certification — DoD's cybersecurity standard for defense contractors. GP achieves 95.5% CMMC Level 2 (110 practices) coverage, auto-maintained.</div></div>
+        <div class="def-item"><div class="def-term">CRTA</div><div class="def-meaning">Compliance Receipt and Tamper Attestation — see Chain Receipts above.</div></div>
+        <div class="def-item"><div class="def-term">DARPA ARCOS</div><div class="def-meaning">Defense Advanced Research Projects Agency Automated Rapid Certification of Software — the academic program that inspired GP's ARCS certification architecture.</div></div>
+        <div class="def-item"><div class="def-term">DCMA</div><div class="def-meaning">Defense Contract Management Agency — Administers performance-based contracts for DoD. GP's Forward Plan Engine auto-generates DCMA 14-Point Schedule Health Check results.</div></div>
+        <div class="def-item"><div class="def-term">EVM</div><div class="def-meaning">Earned Value Management — A project management methodology that integrates scope, schedule, and cost performance. GP's BOP engine auto-generates EVM reporting.</div></div>
+        <div class="def-item"><div class="def-term">FAM</div><div class="def-meaning">Invention Family — GP's internal organizational unit for related inventions. Each FAM covers a specific capability domain and maps to a provisional patent application.</div></div>
+        <div class="def-item"><div class="def-term">Gov^rnd</div><div class="def-meaning">Governance Randomized — GP's multi-agent AI oversight architecture where no single agent has unilateral authority. Runs Stage 5 of the 14-stage chain.</div></div>
+        <div class="def-item"><div class="def-term">HMAC</div><div class="def-meaning">Hash-Based Message Authentication Code — The cryptographic algorithm used to seal vault records. HMAC-SHA256 binds record content to a signing key; any alteration changes the code.</div></div>
+        <div class="def-item"><div class="def-term">mTLS</div><div class="def-meaning">Mutual Transport Layer Security — A form of encrypted communication where both the sender and receiver present certificates. SpiderClaw requires mTLS on every governed connection.</div></div>
+        <div class="def-item"><div class="def-term">NIST AI RMF</div><div class="def-meaning">National Institute of Standards and Technology Artificial Intelligence Risk Management Framework — A federal framework for managing AI risk. GP maps every AI action to GOVERN / MAP / MEASURE / MANAGE categories.</div></div>
+        <div class="def-item"><div class="def-term">NIST CSF</div><div class="def-meaning">NIST Cybersecurity Framework — Five-function security framework (Identify / Protect / Detect / Respond / Recover). GP covers all five functions, including the Recover function most vendors skip.</div></div>
+        <div class="def-item"><div class="def-term">NIST SP 800-171</div><div class="def-meaning">NIST Special Publication 800-171 — The 110-practice federal standard for protecting Controlled Unclassified Information (CUI). CMMC Level 2 aligns to this standard.</div></div>
+        <div class="def-item"><div class="def-term">OSCAL</div><div class="def-meaning">Open Security Controls Assessment Language — A machine-readable format for compliance documentation published by NIST. GP exports OSCAL documents automatically from the compliance chain.</div></div>
+        <div class="def-item"><div class="def-term">OTComply</div><div class="def-meaning">OT Compliance Intelligence Hub — GP's compliance posture engine. Auto-maps receipts to regulatory controls, maintains live dashboard, exports DoD POAM.</div></div>
+        <div class="def-item"><div class="def-term">PCM^RTOS</div><div class="def-meaning">Pulse Control Memory Real-Time Operating System — GP's sovereign codec and real-time operating environment. Compresses data 82%, issues NCLA-CR, runs on-device with POSIX-compatible RTOS architecture.</div></div>
+        <div class="def-item"><div class="def-term">POAM</div><div class="def-meaning">Plan of Action and Milestones — DoD-standard document listing open security findings and remediation timelines. GP auto-generates POAM in 12-column .xlsx format on demand.</div></div>
+        <div class="def-item"><div class="def-term">POSIX</div><div class="def-meaning">Portable Operating System Interface — A set of standards defining how software interacts with the OS. POSIX-compatible code runs on Linux, macOS, and other Unix-like systems without modification — including both Raspberry Pi and silicon hub hardware.</div></div>
+        <div class="def-item"><div class="def-term">PQ / PQC</div><div class="def-meaning">Post-Quantum / Post-Quantum Cryptography — Encryption algorithms designed to remain secure against future quantum computers. GP uses ML-KEM-768 (key encapsulation) and ML-DSA-65 (digital signatures) — Stage 12 of the chain.</div></div>
+        <div class="def-item"><div class="def-term">RTOS</div><div class="def-meaning">Real-Time Operating System — An OS that guarantees tasks complete within defined time windows. GP's PCM^RTOS runs the Nucleus codec at interrupt priority — it cannot be preempted or silently delayed.</div></div>
+        <div class="def-item"><div class="def-term">VeriGate</div><div class="def-meaning">GP's dual-gate verification architecture. Gate A checks structural integrity (7 layers); Gate B checks semantic integrity (6 layers). The chain halts and rejects if any layer fails.</div></div>
+        <div class="def-item"><div class="def-term">ZEB</div><div class="def-meaning">Zapier Evidence Bridge — GP's inbound webhook integration that maps external workflow events (from Zapier-connected tools) to the 5-framework compliance chain, sealing each event with a CRTA receipt.</div></div>
+      </div>
+
+      <h4>Standards &amp; Regulations</h4>
+      <div class="def-list">
+        <div class="def-item"><div class="def-term">ABA AI Ethics</div><div class="def-meaning">American Bar Association AI ethics principles for legal practice — one of the three frameworks GP's Verified Legal AI maps to per decision.</div></div>
+        <div class="def-item"><div class="def-term">EU AI Act</div><div class="def-meaning">European Union Artificial Intelligence Act — Risk-based AI regulation. GP's chain classifies every AI system's risk category and maps actions to applicable obligations.</div></div>
+        <div class="def-item"><div class="def-term">IEC 62443</div><div class="def-meaning">International Electrotechnical Commission standard for OT (Operational Technology) cybersecurity — industrial control systems, SCADA, and process automation. OTComply maps to this standard.</div></div>
+        <div class="def-item"><div class="def-term">MARSSIM</div><div class="def-meaning">Multi-Agency Radiation Survey and Site Investigation Manual — The NRC/DOE standard methodology for final status surveys of decommissioned nuclear facilities.</div></div>
+        <div class="def-item"><div class="def-term">NERC CIP</div><div class="def-meaning">North American Electric Reliability Corporation Critical Infrastructure Protection — Mandatory cybersecurity standards for bulk electric system operators. OTComply auto-maps grid governance events to CIP controls.</div></div>
+        <div class="def-item"><div class="def-term">NRC</div><div class="def-meaning">Nuclear Regulatory Commission — The U.S. federal agency that licenses and regulates civilian use of nuclear materials. GP's nuclear tools auto-generate NRC-citation language from schedule activity names.</div></div>
+        <div class="def-item"><div class="def-term">RMF</div><div class="def-meaning">Risk Management Framework — The NIST/DoD process for authorizing IT systems to operate (ATO). GP's chain produces NIST RMF artifacts: SSP, SAR, POAM, and OSCAL exports.</div></div>
+        <div class="def-item"><div class="def-term">SAR</div><div class="def-meaning">Security Assessment Report — The document produced by an authorized assessor after evaluating an IT system for ATO. GP auto-generates a SAR template from chain evidence.</div></div>
+        <div class="def-item"><div class="def-term">SSP</div><div class="def-meaning">System Security Plan — The document describing a system's security posture, controls, and boundaries — a core RMF artifact. GP auto-generates and maintains the SSP from chain data.</div></div>
+        <div class="def-item"><div class="def-term">STIG</div><div class="def-meaning">Security Technical Implementation Guide — DISA's (Defense Information Systems Agency) hardening guidelines for DoD systems. GP's STIG compliance chain maps technical checks to POAM findings automatically.</div></div>
+        <div class="def-item"><div class="def-term">ZTA</div><div class="def-meaning">Zero Trust Architecture — A security model where no user or system is trusted by default; every access request is verified. GP's chain implements ZTA principles at the network layer via SpiderClaw and mTLS.</div></div>
       </div>
 
     </div><!-- /content -->

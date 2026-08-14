@@ -147,3 +147,4 @@
 - [AI Governance Evidence artifact](ai-governance-evidence-artifact.md) — standalone react-vite product at /ai-governance-evidence/; 4 pages; no backend; CRTA-CR/MIA-CR/IAR-CR/ACL-CR primitives; watch for apostrophe-in-single-quote string bugs.
 - [Medical Breakthroughs Hub + Clinical Intelligence families](fam-medical-breakthroughs-hub.md) — /medical-breakthroughs; 6-family hub (CIED/CGM/BCI/PSY/SFX/EHR/RX GP-#1288–#1347); uses wouter useLocation NOT @solidjs/router.
 - [SpiderClaw Local AI Inventions #6–#10](spiderclaw-local-ai-inventions.md) — RAG/Shootout/Jobs/RelayChat/ContextMeter; routes sc-rag/sc-shootout/sc-jobs/sc-relay-chat/sc-context-meter.
+- [GP Mastery study guide 2026-08-14 overhaul](gp-mastery-overhaul-aug14.md) — Hub rename, plain-English expansions, Zapier/AI agents, acronym glossary, 14 Modules count, Civic Visibility expansion.

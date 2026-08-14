@@ -35,12 +35,12 @@ const MODULES = [
   },
   {
     num: "04",
-    title: "Infrastructure — Mac Hub + Pi Mesh",
+    title: "Infrastructure — Hub + Pi Mesh",
     icon: Network,
     color: "#059669",
     bg: "#d1fae5",
-    summary: "One MacBook as a sovereign AI hub. Up to 16 Raspberry Pi nodes. One install command. No cloud required.",
-    anchors: ["Mac Hub Setup", "Pi Mesh Network", "System Architecture Flow"],
+    summary: "A sovereign AI hub — silicon-chipped, no cloud required. Up to 16 primary Raspberry Pi nodes, expandable via router. One install command.",
+    anchors: ["Hub Setup", "Pi Mesh Network", "System Architecture Flow"],
   },
   {
     num: "05",
@@ -76,7 +76,7 @@ const MODULES = [
     color: "#0f172a",
     bg: "#f1f5f9",
     summary: "7 steps with exact commands and talk tracks. Know what to say while each step runs.",
-    anchors: ["Mac Hub Start", "Pi Node Connect", "ARCS Certification", "Live Chain", "POAM Download"],
+    anchors: ["Hub Start", "Pi Node Connect", "ARCS Certification", "Live Chain", "POAM Download"],
   },
   {
     num: "09",
@@ -270,7 +270,7 @@ export default function Home() {
           <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "3px", textTransform: "uppercase", color: "#2563eb", marginBottom: 10 }}>
             Study Guide Contents
           </div>
-          <h2 style={{ fontSize: 28, fontWeight: 800, color: "#0a1628", letterSpacing: "-0.5px" }}>10 Modules — Everything You Need</h2>
+          <h2 style={{ fontSize: 28, fontWeight: 800, color: "#0a1628", letterSpacing: "-0.5px" }}>14 Modules — Everything You Need</h2>
           <p style={{ fontSize: 14, color: "#64748b", marginTop: 8, lineHeight: 1.65 }}>
             Click any module to see what's inside. Each section deep-links directly into the study guide.
           </p>
