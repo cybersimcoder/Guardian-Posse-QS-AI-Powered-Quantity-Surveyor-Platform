@@ -81,6 +81,7 @@ TARGETS=(
   "postquantum-pi"
   "cmmc-pi"
   "personal-hub-networking-pi"
+  "ghn-home-network"
 )
 
 # ── Dynamic target extraction from source ─────────────────────────────────────

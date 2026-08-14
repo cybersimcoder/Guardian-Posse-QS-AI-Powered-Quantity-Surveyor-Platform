@@ -126,6 +126,7 @@ export default function Header() {
           <Link href="/verify"         className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-verify">Verify</Link>
           <Link href="/contract-review"   className="text-primary hover:text-primary/80 transition-colors" title="Upload a contract for AI intelligence review">Contract Review</Link>
           <Link href="/mutation-analysis" className="text-primary hover:text-primary/80 transition-colors" title="Argument-Graph Mutation Firewall — fragility score your legal verdict">Mutation Engine</Link>
+          <Link href="/tax-intelligence"  className="text-primary hover:text-primary/80 transition-colors" title="Multi-model tax intelligence brief — QBI, OZ, HSA, AI deductions and more">Tax Intelligence</Link>
         </nav>
 
         {/* Right-side controls */}

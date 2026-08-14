@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { Link } from 'wouter';
 import { PageHeader } from '@/components/fpe/shell';
 import { MetricTile, SectionLabel } from '@/components/fpe/metric-tile';
@@ -18,8 +18,54 @@ import {
   Clock,
   CheckCircle2,
   CircleDot,
+  Upload,
+  FileText,
+  FileUp,
+  Loader2,
+  CheckCheck,
+  XCircle,
+  ExternalLink,
+  Sparkles,
+  Send,
+  ChevronDown,
+  Lock,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+// ── Document Intake types ─────────────────────────────────────────────────────
+
+type UploadStatus = 'queued' | 'uploading' | 'parsing' | 'ready' | 'syncing' | 'synced' | 'error';
+
+interface ParsedContact {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  company: string;
+  title: string;
+  stage: string;
+  cmmcPosture: string;
+  tags: string[];
+  notes: string;
+  contractValue: number | null;
+  products: string[];
+  complianceFrameworks: string[];
+  cuiCategories: string[];
+  confidence: number;
+}
+
+interface UploadEntry {
+  id: string;
+  file: File;
+  fileName: string;
+  fileSize: number;
+  status: UploadStatus;
+  error?: string;
+  parsed?: ParsedContact;
+  edits: Partial<ParsedContact>;
+  crmContactId?: number;
+  expanded: boolean;
+}
 
 // ── Client data ───────────────────────────────────────────────────────────────
 
@@ -303,21 +349,142 @@ const TIER_STYLE = {
 
 export default function ClientPortfolio() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'roster' | 'intake'>('roster');
+  const [uploads, setUploads] = useState<UploadEntry[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const totalMrr = CLIENTS.reduce((s, c) => s + c.mrr, 0);
   const renewalSoon = CLIENTS.filter((c) => daysUntil(c.renewalDate) <= 90 && daysUntil(c.renewalDate) > 0);
   const atRisk = CLIENTS.filter((c) => healthScore(c.spi, c.cpi) !== 'green');
-  const avgRetention = 91;
 
   const totalPipelineMrr = PIPELINE.reduce((s, d) => s + d.mrrPotential, 0);
   const weightedMrr = Math.round(PIPELINE.reduce((s, d) => s + d.mrrPotential * d.probability / 100, 0));
+
+  // ── Upload logic ──────────────────────────────────────────────────────────
+
+  function setEntry(id: string, patch: Partial<UploadEntry>) {
+    setUploads((prev) => prev.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+  }
+
+  async function processFile(entry: UploadEntry) {
+    setEntry(entry.id, { status: 'uploading' });
+    try {
+      const formData = new FormData();
+      formData.append('file', entry.file);
+      setEntry(entry.id, { status: 'parsing' });
+      const res = await fetch(`${window.location.origin}/api/fpe/parse-client-docs`, {
+        method: 'POST',
+        body: formData,
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+        throw new Error(err.error ?? `HTTP ${res.status}`);
+      }
+      const data = await res.json() as { ok: boolean; parsed: ParsedContact };
+      setEntry(entry.id, {
+        status: 'ready',
+        parsed: data.parsed,
+        edits: { ...data.parsed },
+        expanded: true,
+      });
+    } catch (err: unknown) {
+      setEntry(entry.id, { status: 'error', error: String(err) });
+    }
+  }
+
+  function addFiles(files: File[]) {
+    const newEntries: UploadEntry[] = files.map((f) => ({
+      id: crypto.randomUUID(),
+      file: f,
+      fileName: f.name,
+      fileSize: f.size,
+      status: 'queued',
+      edits: {},
+      expanded: false,
+    }));
+    setUploads((prev) => [...prev, ...newEntries]);
+    newEntries.forEach((e) => processFile(e));
+  }
+
+  const onDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    const files = Array.from(e.dataTransfer.files).filter((f) =>
+      ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain', 'text/csv'].includes(f.type) ||
+      f.name.match(/\.(pdf|docx|txt|csv)$/i)
+    );
+    if (files.length) addFiles(files);
+  }, []);
+
+  async function syncToCrm(entryId: string) {
+    const entry = uploads.find((e) => e.id === entryId);
+    if (!entry) return;
+    const data = { ...entry.parsed, ...entry.edits };
+    setEntry(entryId, { status: 'syncing' });
+    try {
+      const res = await fetch(`${window.location.origin}/api/crm/contacts`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          firstName: data.firstName || 'Unknown',
+          lastName: data.lastName || 'Contact',
+          email: data.email || undefined,
+          phone: data.phone || undefined,
+          company: data.company || undefined,
+          title: data.title || undefined,
+          stage: data.stage || 'prospect',
+          cmmcPosture: data.cmmcPosture || 'none',
+          tags: data.tags || [],
+          notes: [
+            data.notes,
+            data.complianceFrameworks?.length ? `Frameworks: ${data.complianceFrameworks.join(', ')}` : '',
+            data.cuiCategories?.length ? `CUI: ${data.cuiCategories.join(', ')}` : '',
+            data.products?.length ? `Products: ${data.products.join(', ')}` : '',
+            data.contractValue ? `Contract Value: $${data.contractValue.toLocaleString()}` : '',
+          ].filter(Boolean).join('\n\n'),
+        }),
+      });
+      if (!res.ok) throw new Error(`CRM sync failed: HTTP ${res.status}`);
+      const contact = await res.json() as { id: number };
+      setEntry(entryId, { status: 'synced', crmContactId: contact.id });
+    } catch (err: unknown) {
+      setEntry(entryId, { status: 'error', error: String(err) });
+    }
+  }
+
+  function fmtBytes(n: number) {
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / 1024 / 1024).toFixed(1)} MB`;
+  }
+
+  const STATUS_ICON: Record<UploadStatus, React.ReactNode> = {
+    queued: <Clock className="h-3.5 w-3.5 text-muted-foreground" />,
+    uploading: <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />,
+    parsing: <Sparkles className="h-3.5 w-3.5 animate-pulse text-amber-400" />,
+    ready: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />,
+    syncing: <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-400" />,
+    synced: <CheckCheck className="h-3.5 w-3.5 text-emerald-400" />,
+    error: <XCircle className="h-3.5 w-3.5 text-red-400" />,
+  };
+
+  const STATUS_LABEL: Record<UploadStatus, string> = {
+    queued: 'Queued',
+    uploading: 'Uploading…',
+    parsing: 'AI Parsing…',
+    ready: 'Ready to sync',
+    syncing: 'Syncing to CRM…',
+    synced: 'Synced ✓',
+    error: 'Error',
+  };
 
   return (
     <div className="flex-1 overflow-y-auto pb-16">
       <PageHeader
         eyebrow="Commercial Intelligence"
         title="Client Portfolio"
-        description="Enterprise client delivery health, contract status, and expansion intelligence — Aug 14, 2026."
+        description="Enterprise client delivery health, contract status, and document intake pipeline."
         actions={
           <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
@@ -326,6 +493,278 @@ export default function ClientPortfolio() {
         }
       />
 
+      {/* ── Tabs ──────────────────────────────────────────────────────────── */}
+      <div className="flex gap-1 border-b border-border px-4 md:px-8">
+        {(['roster', 'intake'] as const).map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={cn(
+              'flex items-center gap-1.5 border-b-2 px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-widest transition-colors',
+              activeTab === tab
+                ? 'border-primary text-primary'
+                : 'border-transparent text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {tab === 'roster' ? <Users className="h-3.5 w-3.5" /> : <FileUp className="h-3.5 w-3.5" />}
+            {tab === 'roster' ? 'Client Roster' : 'Document Intake'}
+            {tab === 'intake' && uploads.length > 0 && (
+              <span className="ml-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary/20 px-1 text-[9px] font-bold text-primary">
+                {uploads.length}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* ── Document Intake Tab ────────────────────────────────────────────── */}
+      {activeTab === 'intake' && (
+        <div className="space-y-6 px-4 py-6 md:px-8">
+
+          {/* Drop zone */}
+          <div
+            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={onDrop}
+            onClick={() => fileInputRef.current?.click()}
+            className={cn(
+              'flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-8 py-14 transition-all',
+              dragging
+                ? 'border-primary bg-primary/8 scale-[1.01]'
+                : 'border-border bg-card hover:border-primary/50 hover:bg-card-foreground/3',
+            )}
+          >
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
+              <Upload className="h-7 w-7 text-primary" />
+            </div>
+            <div className="text-center">
+              <div className="font-semibold text-foreground">Drop paperwork here or click to browse</div>
+              <div className="mt-1 text-sm text-muted-foreground">
+                Contracts · SOWs · NDAs · Compliance assessments · CUI docs
+              </div>
+              <div className="mt-1 font-mono text-[10px] text-muted-foreground/60">
+                PDF · DOCX · TXT · CSV — up to 50 MB each
+              </div>
+            </div>
+            <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/8 px-3 py-1.5">
+              <Lock className="h-3 w-3 text-emerald-400" />
+              <span className="font-mono text-[10px] text-emerald-400">
+                Parsed on your Pi · CUI-safe · CRTA-sealed extraction
+              </span>
+            </div>
+          </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept=".pdf,.docx,.txt,.csv"
+            className="hidden"
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []);
+              if (files.length) addFiles(files);
+              e.target.value = '';
+            }}
+          />
+
+          {/* Upload queue */}
+          {uploads.length > 0 && (
+            <div className="space-y-3">
+              <SectionLabel>Processing Queue — {uploads.length} file{uploads.length !== 1 ? 's' : ''}</SectionLabel>
+              {uploads.map((entry) => (
+                <div key={entry.id} className="overflow-hidden rounded-xl border border-card-border bg-card">
+                  {/* Row header */}
+                  <div className="flex items-center gap-3 px-4 py-3">
+                    <FileText className="h-5 w-5 shrink-0 text-primary/60" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate font-semibold text-sm text-foreground">{entry.fileName}</span>
+                        <span className="shrink-0 font-mono text-[10px] text-muted-foreground">{fmtBytes(entry.fileSize)}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        {STATUS_ICON[entry.status]}
+                        <span className={cn(
+                          'font-mono text-[10px]',
+                          entry.status === 'error' ? 'text-red-400' :
+                          entry.status === 'synced' ? 'text-emerald-400' :
+                          entry.status === 'parsing' ? 'text-amber-400' :
+                          'text-muted-foreground',
+                        )}>
+                          {entry.status === 'error' ? entry.error : STATUS_LABEL[entry.status]}
+                        </span>
+                        {entry.status === 'ready' && entry.parsed && (
+                          <span className="ml-1 rounded-sm bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] text-emerald-400">
+                            {Math.round((entry.parsed.confidence ?? 0) * 100)}% confidence
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {entry.status === 'ready' && (
+                        <button
+                          onClick={() => syncToCrm(entry.id)}
+                          className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-mono text-[11px] font-bold text-primary-foreground hover:bg-primary/90"
+                        >
+                          <Send className="h-3 w-3" />
+                          Sync to CRM
+                        </button>
+                      )}
+                      {entry.status === 'synced' && entry.crmContactId && (
+                        <a
+                          href={`/guardian-crm/contacts/${entry.crmContactId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-mono text-[11px] font-bold text-emerald-400 hover:bg-emerald-500/20"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          View in CRM
+                        </a>
+                      )}
+                      {(entry.status === 'ready' || entry.status === 'synced') && (
+                        <button
+                          onClick={() => setEntry(entry.id, { expanded: !entry.expanded })}
+                          className="rounded-lg border border-border px-2 py-1.5 text-muted-foreground hover:text-foreground"
+                        >
+                          <ChevronDown className={cn('h-4 w-4 transition-transform', entry.expanded && 'rotate-180')} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Expanded parsed data */}
+                  {entry.expanded && entry.parsed && (
+                    <div className="border-t border-border bg-card-foreground/3 px-4 py-4">
+                      <div className="mb-3 flex items-center gap-2">
+                        <Sparkles className="h-3.5 w-3.5 text-amber-400" />
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                          AI Extracted — Review before syncing
+                        </span>
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {([
+                          { key: 'firstName', label: 'First Name' },
+                          { key: 'lastName', label: 'Last Name' },
+                          { key: 'company', label: 'Company' },
+                          { key: 'title', label: 'Title' },
+                          { key: 'email', label: 'Email' },
+                          { key: 'phone', label: 'Phone' },
+                        ] as { key: keyof ParsedContact; label: string }[]).map(({ key, label }) => (
+                          <div key={key}>
+                            <label className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{label}</label>
+                            <input
+                              type="text"
+                              value={String((entry.edits[key] ?? entry.parsed![key]) || '')}
+                              onChange={(e) => setEntry(entry.id, { edits: { ...entry.edits, [key]: e.target.value } })}
+                              className="mt-1 w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                            />
+                          </div>
+                        ))}
+                        <div>
+                          <label className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Stage</label>
+                          <select
+                            value={String(entry.edits.stage ?? entry.parsed.stage ?? 'prospect')}
+                            onChange={(e) => setEntry(entry.id, { edits: { ...entry.edits, stage: e.target.value } })}
+                            className="mt-1 w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                          >
+                            {['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost'].map((s) => (
+                              <option key={s} value={s}>{s.replace('_', ' ')}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">CMMC Posture</label>
+                          <select
+                            value={String(entry.edits.cmmcPosture ?? entry.parsed.cmmcPosture ?? 'none')}
+                            onChange={(e) => setEntry(entry.id, { edits: { ...entry.edits, cmmcPosture: e.target.value } })}
+                            className="mt-1 w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                          >
+                            {['none', 'l1', 'l2', 'l3'].map((p) => (
+                              <option key={p} value={p}>{p === 'none' ? 'None' : `CMMC ${p.toUpperCase()}`}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Notes */}
+                      <div className="mt-3">
+                        <label className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Notes (sent to CRM)</label>
+                        <textarea
+                          rows={3}
+                          value={String(entry.edits.notes ?? entry.parsed.notes ?? '')}
+                          onChange={(e) => setEntry(entry.id, { edits: { ...entry.edits, notes: e.target.value } })}
+                          className="mt-1 w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                        />
+                      </div>
+
+                      {/* Detected extras */}
+                      {(entry.parsed.complianceFrameworks?.length || entry.parsed.cuiCategories?.length || entry.parsed.products?.length) ? (
+                        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                          {entry.parsed.complianceFrameworks?.length ? (
+                            <div>
+                              <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Frameworks</div>
+                              <div className="flex flex-wrap gap-1">
+                                {entry.parsed.complianceFrameworks.map((f) => (
+                                  <span key={f} className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[9px] text-cyan-400">{f}</span>
+                                ))}
+                              </div>
+                            </div>
+                          ) : null}
+                          {entry.parsed.cuiCategories?.length ? (
+                            <div>
+                              <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground mb-1">CUI Categories</div>
+                              <div className="flex flex-wrap gap-1">
+                                {entry.parsed.cuiCategories.map((c) => (
+                                  <span key={c} className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] text-amber-400">{c}</span>
+                                ))}
+                              </div>
+                            </div>
+                          ) : null}
+                          {entry.parsed.products?.length ? (
+                            <div>
+                              <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground mb-1">GP Products</div>
+                              <div className="flex flex-wrap gap-1">
+                                {entry.parsed.products.map((p) => (
+                                  <span key={p} className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[9px] text-primary">{p}</span>
+                                ))}
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
+                      ) : null}
+
+                      {/* Sync button (repeated in expanded) */}
+                      {entry.status === 'ready' && (
+                        <div className="mt-4 flex justify-end">
+                          <button
+                            onClick={() => syncToCrm(entry.id)}
+                            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-bold text-primary-foreground hover:bg-primary/90"
+                          >
+                            <Send className="h-3.5 w-3.5" />
+                            Sync to Guardian CRM
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Empty state */}
+          {uploads.length === 0 && (
+            <div className="rounded-xl border border-card-border bg-card px-8 py-10 text-center">
+              <FileText className="mx-auto mb-3 h-8 w-8 text-muted-foreground/40" />
+              <div className="font-semibold text-muted-foreground">No documents in queue</div>
+              <div className="mt-1 text-sm text-muted-foreground/60">
+                Drop files above — each document is AI-parsed to extract a complete CRM contact record.
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── Roster Tab ────────────────────────────────────────────────────────── */}
+      {activeTab === 'roster' && (
       <div className="space-y-8 px-4 py-6 md:px-8">
 
         {/* ── KPIs ──────────────────────────────────────────────────────────── */}
@@ -722,6 +1161,8 @@ export default function ClientPortfolio() {
         </div>
 
       </div>
+      )}
+
     </div>
   );
 }

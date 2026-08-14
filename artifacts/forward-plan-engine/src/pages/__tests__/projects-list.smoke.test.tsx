@@ -36,6 +36,14 @@ vi.mock("@/hooks/use-toast", () => ({
 
 vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+  useMutation: (opts: { mutationFn: (...args: unknown[]) => Promise<unknown> }) => ({
+    mutate: vi.fn(),
+    mutateAsync: vi.fn((...args: unknown[]) => opts.mutationFn(...args)),
+    isPending: false,
+    isError: false,
+    isSuccess: false,
+    reset: vi.fn(),
+  }),
 }));
 
 let ProjectsList: React.ComponentType;

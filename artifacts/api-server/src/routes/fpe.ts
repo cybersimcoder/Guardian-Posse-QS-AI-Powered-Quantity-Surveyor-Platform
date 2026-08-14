@@ -2412,3 +2412,120 @@ fpeRouter.get("/fpe/projects/:id/spend-forensics/latest", async (req, res) => {
     return res.status(500).json({ error: String(err) });
   }
 });
+
+// ── POST /fpe/parse-client-docs ───────────────────────────────────────────────
+// Accepts a PDF, DOCX, or TXT upload; extracts text; calls OpenAI to pull
+// structured CRM contact data + FPE compliance metadata; returns the result for
+// user review before an optional CRM sync.
+fpeRouter.post(
+  "/fpe/parse-client-docs",
+  upload.single("file"),
+  async (req: Request, res: Response) => {
+    if (!req.file) return res.status(400).json({ error: "No file uploaded" });
+
+    const { originalname, mimetype, buffer } = req.file;
+
+    try {
+      // ── 1. Extract plain text ──────────────────────────────────────────────
+      let text = "";
+      const ext = (originalname.split(".").pop() ?? "").toLowerCase();
+
+      if (mimetype === "application/pdf" || ext === "pdf") {
+        const { default: pdfParse } = await import("pdf-parse") as any;
+        const parsed = await pdfParse(buffer);
+        text = parsed.text ?? "";
+      } else if (
+        mimetype === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+        ext === "docx"
+      ) {
+        const mammoth = await import("mammoth");
+        const result = await mammoth.extractRawText({ buffer });
+        text = result.value ?? "";
+      } else {
+        // TXT, CSV, or any other text-based format
+        text = buffer.toString("utf-8");
+      }
+
+      // Trim to 12 000 chars to stay well within token budget
+      const excerpt = text.slice(0, 12000);
+
+      if (excerpt.trim().length < 20) {
+        return res.status(422).json({ error: "Could not extract meaningful text from this file." });
+      }
+
+      // ── 2. OpenAI extraction ───────────────────────────────────────────────
+      const openaiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+      const openaiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "";
+
+      const systemPrompt = `You are a precision document parser for a sovereign compliance CRM used by government contractors and infrastructure operators. Extract contact and compliance data from the document text.
+
+Return ONLY a valid JSON object — no markdown fences, no explanation — with this exact shape:
+{
+  "firstName": "string (required — guess from context if needed)",
+  "lastName": "string (required — use company name fragment if person name absent)",
+  "email": "string or empty string",
+  "phone": "string or empty string",
+  "company": "string (required)",
+  "title": "string or empty string",
+  "stage": "prospect | qualified | proposal | negotiation | closed_won",
+  "cmmcPosture": "none | l1 | l2 | l3",
+  "tags": ["array of relevant topic tags, max 6"],
+  "notes": "2-3 sentence plain-English summary of key facts in this document",
+  "contractValue": number or null,
+  "products": ["GP product names mentioned: White Label Platform, GP_RTOS, KojieHub, Guardian QS, SACL Intelligence, Forward Plan Engine"],
+  "complianceFrameworks": ["e.g. CMMC L2, NIST 800-171, FedRAMP, NERC CIP, IEC 62443, NRC, ITAR, HIPAA"],
+  "cuiCategories": ["CUI categories detected: CTI, OPSEC, PRVCY, LEGAL, INTEL, PROC, INFRA"],
+  "confidence": 0.0
+}
+
+Rules:
+- stage: "prospect" = no commitment; "qualified" = stated need; "proposal" = SOW/RFP; "negotiation" = pricing/terms; "closed_won" = signed/executed
+- cmmcPosture: infer from explicit CMMC language or practice counts; default "none"
+- confidence: 0.0–1.0 reflecting how much explicit data was found (0.9+ = name+company+email all explicit)
+- Required fields firstName, lastName, company must always have a non-empty value`;
+
+      const aiRes = await fetch(`${openaiBase}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          temperature: 0.1,
+          max_tokens: 900,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: `Document text:\n\n${excerpt}` },
+          ],
+        }),
+      });
+
+      if (!aiRes.ok) {
+        const errText = await aiRes.text();
+        console.error("[FPE/parse-client-docs] OpenAI error:", errText);
+        return res.status(502).json({ error: "AI extraction failed", detail: errText.slice(0, 200) });
+      }
+
+      const aiJson = await aiRes.json() as any;
+      const rawContent: string = aiJson.choices?.[0]?.message?.content ?? "{}";
+
+      let parsed: Record<string, unknown>;
+      try {
+        // Strip any accidental markdown fences
+        const cleaned = rawContent.replace(/^```[a-z]*\n?/i, "").replace(/```$/i, "").trim();
+        parsed = JSON.parse(cleaned);
+      } catch {
+        return res.status(502).json({ error: "AI returned non-JSON response", raw: rawContent.slice(0, 500) });
+      }
+
+      return res.json({
+        ok: true,
+        fileName: originalname,
+        textLength: text.length,
+        parsed,
+      });
+
+    } catch (err) {
+      console.error("[FPE/parse-client-docs] error:", err);
+      return res.status(500).json({ error: String(err) });
+    }
+  }
+);

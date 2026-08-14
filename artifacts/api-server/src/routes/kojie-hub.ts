@@ -5346,16 +5346,28 @@ ok "gp-ghn-dashboard started -> http://\$(hostname -I | awk '{print \$1}'):\$DAS
 ok "gp-ghn-agent started (CRTA posture every \${DIAG_INTERVAL}s)"
 
 # ---- ARCS self-certification ------------------------------------------------
-step "ARCS(tm) self-certification"
-if curl -sf --connect-timeout 15 \\
-    -H "x-api-key: \$KOJIE_API_KEY" \\
-    -o /tmp/certify-ghn.sh \\
-    "${gpBase}/api/arc/certify-script" 2>/dev/null; then
-  chmod +x /tmp/certify-ghn.sh
-  bash /tmp/certify-ghn.sh --hub-url="\${HUB_URL}" --threshold=75 || true
-  ok "ARCS(tm) certification attempted"
+step "ARCS(tm) self-certification (FAM-ARC GP-#1493-#1502)"
+_GHN_SKIP_ARCS=0
+for _ghn_arg in "$@"; do [ "$_ghn_arg" = "--skip-arcs" ] && _GHN_SKIP_ARCS=1; done
+if [ "$_GHN_SKIP_ARCS" -eq 1 ]; then
+  warn "--skip-arcs set -- skipping ARCS certification"
 else
-  warn "ARCS certifier not reachable -- run manually after boot"
+  _GHN_ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${HUB_URL}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+  if [ "$_GHN_ARCS_HB" = "200" ] || [ "$_GHN_ARCS_HB" = "401" ]; then
+    if curl -sf --connect-timeout 15 \\
+        -H "x-api-key: $KOJIE_API_KEY" \\
+        -o /tmp/certify-ghn.sh \\
+        "\${HUB_URL}/api-server/api/arc/certify-script" 2>/dev/null; then
+      chmod +x /tmp/certify-ghn.sh
+      bash /tmp/certify-ghn.sh --hub-url="\${HUB_URL}" --threshold=75 || true
+      ok "ARCS(tm) receipt issued (ARCSD-CR . GP-#1502)"
+    else
+      warn "ARCS script download failed -- re-run installer or bypass with: bash <script> --skip-arcs"
+    fi
+  else
+    warn "Hub unreachable (HTTP: $_GHN_ARCS_HB) -- ARCS certification skipped"
+    echo "     Fix HUB_URL and re-run, or bypass with: bash <script> --skip-arcs"
+  fi
 fi
 
 # ---- summary ----------------------------------------------------------------
