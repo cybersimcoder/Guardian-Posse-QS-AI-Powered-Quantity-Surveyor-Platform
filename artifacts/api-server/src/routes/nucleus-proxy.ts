@@ -19,8 +19,7 @@
 import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
 import { embeddedCodec, nc2Encode, nc2Decode } from "../lib/embeddedCodec.js";
-import { encodeFull, decodeFull } from "../../../../lib/neurpac-sdk/src/fastCodec.js";
-import { createSession, type CodebookEntry } from "../../../../lib/neurpac-sdk/src/codec.js";
+import { encodeFull, decodeFull, createSession, type CodebookEntry } from "@guardian-posse/nucleus-sdk";
 
 // ── Module-level Nucleus Full codec cache ─────────────────────────────────────
 // Built once per process; shared across all encode/decode calls in embedded mode.

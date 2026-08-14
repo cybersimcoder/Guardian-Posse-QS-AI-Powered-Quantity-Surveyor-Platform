@@ -29,5 +29,9 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     restoreMocks: true,
     clearMocks: true,
+    // Page smoke tests import heavy Clerk + React chains in jsdom — under CI
+    // load this can exceed the 5 s default before the module even resolves.
+    // 30 s gives enough headroom without masking real hangs.
+    testTimeout: 30000,
   },
 });

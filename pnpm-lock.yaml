@@ -352,6 +352,9 @@ importers:
       '@google/genai':
         specifier: ^2.6.0
         version: 2.6.0
+      '@guardian-posse/nucleus-sdk':
+        specifier: workspace:*
+        version: link:../../lib/neurpac-sdk
       '@noble/post-quantum':
         specifier: ^0.6.1
         version: 0.6.1
