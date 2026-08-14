@@ -678,3 +678,7 @@ router.post("/zapier/outbound-push", async (req: Request, res: Response) => {
     res.status(502).json({ error: "push_failed", message: e.message });
   }
 });
+
+// ── Named exports for CI smoke tests ─────────────────────────────────────────
+// These expose pure-logic pieces that can be tested without a live server.
+export { TOOL_MANIFEST, FRAMEWORK_PATTERNS, checkMcpAuth, handleKbSummary };

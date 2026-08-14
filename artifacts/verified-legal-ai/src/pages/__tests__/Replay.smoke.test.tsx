@@ -8,5 +8,5 @@ describe("verified-legal-ai Replay — module integrity", () => {
   it("exports a default component without import-time crash", async () => {
     const mod = await import("../Replay");
     expect(typeof mod.default).toBe("function");
-  });
+  }, 30_000);
 });

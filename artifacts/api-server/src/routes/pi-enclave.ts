@@ -21,13 +21,22 @@
  *  PIEQ-CR  Pi Enclave Sovereignty Seal (Merkle capstone)
  */
 
-import { Router, Request, Response } from "express";
-import { createHmac, randomBytes, createHash } from "crypto";
+import { Router, Request, Response, NextFunction } from "express";
+import { createHmac, randomBytes, createHash, timingSafeEqual } from "crypto";
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import jwt from "jsonwebtoken";
 
-const SESSION_SECRET = process.env.SESSION_SECRET ?? "dev-secret";
+// SECURITY: never fall back to a known string — that makes token forgery trivial
+// in misconfigured deployments. Routes return 503 when this is absent.
+const SESSION_SECRET = process.env.SESSION_SECRET;
+
+/** Throws if SESSION_SECRET is not set — ensures no crypto function silently degrades. */
+function getSecret(): string {
+  if (!SESSION_SECRET) throw new Error("SESSION_SECRET not configured");
+  return SESSION_SECRET;
+}
+
 const router = Router();
 
 // ── Enclave subnet detection (PIEA-CR / PIEG-CR) ─────────────────────────────
@@ -35,21 +44,55 @@ const router = Router();
 //   Pi  → eth0  10.11.12.2/30
 //   Hub → eth0  10.11.12.1/30
 // Fallback: IPv4 link-local auto-config (169.254.x.x/16, APIPA)
-const ENCLAVE_SUBNETS = [
-  { prefix: "10.11.12.", bits: 30 },   // dedicated crossover /30
-  { prefix: "169.254.", bits: 16 },    // link-local (APIPA)
-  { prefix: "127.", bits: 8 },         // loopback — allow in dev/test
-];
+//
+// SECURITY notes:
+//   - The /30 subnet (10.11.12.0/30) has exactly 2 host IPs: .1 and .2.
+//     Prefix-based /24 matching would be too permissive; only the exact
+//     host set is trusted.
+//   - Loopback (127.x.x.x) is NOT in the trusted set in production. A
+//     reverse proxy running on the same machine would forward requests as
+//     loopback, silently granting enclave trust. Loopback may be added in
+//     test environments via ENCLAVE_ALLOW_LOOPBACK=1.
 
-function isEnclaveIp(rawIp: string): boolean {
-  const ip = rawIp.replace(/^::ffff:/, ""); // strip IPv6-mapped IPv4
-  return ENCLAVE_SUBNETS.some(s => ip.startsWith(s.prefix));
+/** Exact host IPs that form the crossover /30 segment. */
+const ENCLAVE_HOST_IPS = new Set(["10.11.12.1", "10.11.12.2"]);
+
+/** Link-local APIPA prefix — the full /16 range. */
+const LINK_LOCAL_PREFIX = "169.254.";
+
+/**
+ * SECURITY: link-local (169.254.0.0/16) covers every APIPA peer on any
+ * shared L2 segment. Granting it by default would let a different device on
+ * the same switch/VLAN obtain an enclave token because the ceremony response
+ * is derivable from values the Hub returns in the same round-trip.
+ * Enable ONLY when the enclave interface is physically isolated (point-to-point
+ * crossover) AND auto-MDIX/APIPA must be used instead of static addressing.
+ */
+const ENCLAVE_ALLOW_LINK_LOCAL = process.env.ENCLAVE_ALLOW_LINK_LOCAL === "1";
+
+/** Allow loopback only in explicit test mode — never in production. */
+const ENCLAVE_ALLOW_LOOPBACK =
+  process.env.ENCLAVE_ALLOW_LOOPBACK === "1" ||
+  process.env.NODE_ENV === "test";
+
+function isEnclaveIp(ip: string): boolean {
+  // Primary trust boundary: the exact /30 host pair.
+  if (ENCLAVE_HOST_IPS.has(ip)) return true;
+  // Link-local: opt-in only — see security note above.
+  if (ENCLAVE_ALLOW_LINK_LOCAL && ip.startsWith(LINK_LOCAL_PREFIX)) return true;
+  // Loopback: dev/test only — never in production.
+  if (ENCLAVE_ALLOW_LOOPBACK && (ip === "127.0.0.1" || ip === "::1")) return true;
+  return false;
 }
 
+/**
+ * SECURITY: never read X-Forwarded-For for trust decisions — it is fully
+ * client-controlled. Physical-wire trust requires the real TCP socket address.
+ * IPv6-mapped IPv4 addresses (::ffff:10.x.x.x) are normalised to IPv4 form.
+ */
 function getClientIp(req: Request): string {
-  const fwd = req.headers["x-forwarded-for"];
-  if (typeof fwd === "string") return fwd.split(",")[0].trim();
-  return req.socket?.remoteAddress ?? "unknown";
+  const raw = req.socket?.remoteAddress ?? "unknown";
+  return raw.replace(/^::ffff:/, "");
 }
 
 // ── DB table bootstrap (PIEE-CR audit chain) ─────────────────────────────────
@@ -101,7 +144,7 @@ async function writeAudit(
   payload?: Record<string, unknown>
 ) {
   const msg = JSON.stringify({ sessionId, action, actorIp, payload, ts: new Date().toISOString(), prev: _prevHmac });
-  const hmac = createHmac("sha256", SESSION_SECRET).update(msg).digest("hex");
+  const hmac = createHmac("sha256", getSecret()).update(msg).digest("hex");
   await db.execute(sql`
     INSERT INTO pi_enclave_audit (session_id, action, actor_ip, payload, hmac, prev_hmac)
     VALUES (${sessionId}, ${action}, ${actorIp}, ${JSON.stringify(payload ?? {})}::jsonb, ${hmac}, ${_prevHmac})
@@ -113,7 +156,7 @@ async function writeAudit(
 // ── CRTA receipt builder ──────────────────────────────────────────────────────
 function makeCrta(invention: string, data: Record<string, unknown>) {
   const payload = { invention, ts: new Date().toISOString(), ...data };
-  const hmac = createHmac("sha256", SESSION_SECRET)
+  const hmac = createHmac("sha256", getSecret())
     .update(JSON.stringify(payload))
     .digest("hex");
   return { ...payload, hmac, schema: "CRTA-1.0" };
@@ -122,35 +165,110 @@ function makeCrta(invention: string, data: Record<string, unknown>) {
 // ── Enclave JWT factory (PIEB-CR) ─────────────────────────────────────────────
 function issueEnclaveToken(sessionId: string, hardwareId: string, sourceIp: string): string {
   return jwt.sign(
-    {
-      sessionId,
-      hardwareId,
-      sourceIp,
-      source: "enclave-crossover",
-      role: "super-admin",
-    },
-    SESSION_SECRET,
+    { sessionId, hardwareId, sourceIp, source: "enclave-crossover", role: "super-admin" },
+    getSecret(),
     { expiresIn: "30m" }
   );
 }
 
-function verifyEnclaveToken(authHeader: string | undefined): { sessionId: string; sourceIp: string } | null {
+function verifyEnclaveToken(authHeader: string | undefined): {
+  sessionId: string; sourceIp: string; hardwareId: string;
+} | null {
+  if (!SESSION_SECRET) return null;
   if (!authHeader?.startsWith("Bearer ")) return null;
   try {
     const decoded = jwt.verify(authHeader.slice(7), SESSION_SECRET) as Record<string, unknown>;
     if (decoded.source !== "enclave-crossover") return null;
-    return { sessionId: decoded.sessionId as string, sourceIp: decoded.sourceIp as string };
+    return {
+      sessionId:  decoded.sessionId  as string,
+      sourceIp:   decoded.sourceIp   as string,
+      hardwareId: decoded.hardwareId as string,
+    };
   } catch {
     return null;
   }
 }
 
+// ── requireEnclaveAuth middleware (PIEG-CR) ────────────────────────────────────
+// Applied to every protected route. Enforces:
+//   1. SESSION_SECRET is configured (fail-closed)
+//   2. Valid, unexpired enclave JWT
+//   3. Request source IP matches the IP bound at session creation (source-binding)
+//   4. Session is not revoked in the DB (revocation check)
+interface EnclaveLocals { enclaveToken: ReturnType<typeof verifyEnclaveToken> & object }
+
+async function requireEnclaveAuth(
+  req: Request, res: Response<unknown, EnclaveLocals>, next: NextFunction
+): Promise<void> {
+  if (!SESSION_SECRET) {
+    res.status(503).json({ error: "Pi Enclave unavailable: SESSION_SECRET not configured" });
+    return;
+  }
+  const token = verifyEnclaveToken(req.headers.authorization);
+  if (!token) {
+    res.status(401).json({ error: "Invalid or expired enclave token" });
+    return;
+  }
+
+  // SECURITY: source-IP binding — current socket IP must match the IP that
+  // was on the crossover cable when the session was issued.
+  const currentIp = getClientIp(req);
+  const boundIp   = token.sourceIp;
+  if (currentIp !== boundIp) {
+    res.status(403).json({
+      error:     "Enclave token IP mismatch",
+      detail:    "Token was issued to a different source IP — possible token exfiltration.",
+      boundIp,
+      currentIp,
+    });
+    return;
+  }
+
+  // SECURITY: re-check DB for revocation and expiry on every protected request.
+  try {
+    const rows = await db.execute(sql`
+      SELECT revoked, expires_at FROM pi_enclave_sessions
+      WHERE session_id = ${token.sessionId}
+      LIMIT 1
+    `);
+    const session = rows.rows[0] as { revoked: boolean; expires_at: string } | undefined;
+    if (!session) {
+      res.status(401).json({ error: "Enclave session not found" });
+      return;
+    }
+    if (session.revoked) {
+      res.status(401).json({ error: "Enclave session has been revoked" });
+      return;
+    }
+    if (new Date(session.expires_at) < new Date()) {
+      res.status(401).json({ error: "Enclave session has expired" });
+      return;
+    }
+  } catch {
+    res.status(503).json({ error: "Enclave session lookup failed" });
+    return;
+  }
+
+  res.locals.enclaveToken = token;
+  next();
+}
+
 // ── SSE install progress bus ──────────────────────────────────────────────────
+// SECURITY: connections are bounded per session to prevent memory exhaustion.
+const MAX_SSE_PER_SESSION = 3;
 const progressBus = new Map<string, Response[]>();
+
 function emitProgress(sessionId: string, event: Record<string, unknown>) {
   const clients = progressBus.get(sessionId) ?? [];
   const data = `event: pie-progress\ndata: ${JSON.stringify(event)}\n\n`;
   clients.forEach(c => { try { c.write(data); } catch { /* ignore */ } });
+}
+
+function removeSseClient(sessionId: string, res: Response) {
+  const list = progressBus.get(sessionId) ?? [];
+  const idx = list.indexOf(res);
+  if (idx !== -1) list.splice(idx, 1);
+  if (list.length === 0) progressBus.delete(sessionId); // prevent progressBus from leaking empty entries
 }
 
 // =============================================================================
@@ -164,7 +282,10 @@ router.get("/pi-enclave/ping", (req, res) => {
   res.json({
     ok: trusted,
     sourceIp: ip,
-    enclaveSubnets: ENCLAVE_SUBNETS.map(s => `${s.prefix}0/${s.bits}`),
+    enclaveSubnets: [
+      "10.11.12.0/30",
+      ...(ENCLAVE_ALLOW_LINK_LOCAL ? [`${LINK_LOCAL_PREFIX}0/16 (link-local, opt-in)`] : []),
+    ],
     message: trusted
       ? "Enclave subnet confirmed — crossover cable detected (PIEA-CR)"
       : `Source IP ${ip} is not in an enclave subnet. Connect via crossover cable to 10.11.12.1.`,
@@ -184,8 +305,11 @@ router.post("/pi-enclave/key-ceremony", async (req, res) => {
   const { hardwareId } = req.body as { hardwareId?: string };
   if (!hardwareId) return res.status(400).json({ error: "hardwareId required" });
 
+  if (!SESSION_SECRET) {
+    return res.status(503).json({ error: "Pi Enclave unavailable: SESSION_SECRET not configured" });
+  }
   const nonce = randomBytes(32).toString("hex");
-  const serverChallenge = createHmac("sha256", SESSION_SECRET)
+  const serverChallenge = createHmac("sha256", getSecret())
     .update(`${hardwareId}:${nonce}:${ip}`)
     .digest("hex");
 
@@ -203,15 +327,70 @@ router.post("/pi-enclave/key-ceremony", async (req, res) => {
 });
 
 // ── PIEB: Announce — Pi authenticates, Hub issues enclave super-admin JWT ─────
+// SECURITY: announce requires:
+//   1. Source IP on the enclave subnet (physical wire check, PIEG-CR)
+//   2. A valid ceremony response (PIEF-CR) — a one-time request-flow/replay
+//      guard that proves the caller completed the /key-ceremony round trip.
+//      Note: the ceremony is NOT an additional identity secret because the
+//      Hub returns both nonce and serverChallenge to the caller; any caller
+//      that can reach /key-ceremony (i.e. one already on the enclave subnet
+//      due to check 1) can compute the response. The primary trust anchor is
+//      the physical crossover cable and the IP-fenced role gate. The ceremony
+//      prevents replay of a previously captured token without re-running
+//      the ceremony and guarantees the session is freshly negotiated.
+//      Stronger authentication (pre-provisioned Pi public key) can be layered
+//      on top via the PIEF-CR extension slot without changing this flow.
 router.post("/pi-enclave/announce", async (req, res) => {
+  if (!SESSION_SECRET) {
+    return res.status(503).json({ error: "Pi Enclave unavailable: SESSION_SECRET not configured" });
+  }
   if (!tableReady) await tableReadyPromise;
   const ip = getClientIp(req);
   if (!isEnclaveIp(ip)) {
     return res.status(403).json({ error: "Not on enclave subnet (PIEG-CR)", sourceIp: ip });
   }
 
-  const { hardwareId, role = "installer" } = req.body as { hardwareId?: string; role?: string };
+  const { hardwareId, ceremonyResponse, role = "installer" } = req.body as {
+    hardwareId?: string;
+    ceremonyResponse?: string;
+    role?: string;
+  };
   if (!hardwareId) return res.status(400).json({ error: "hardwareId required" });
+  if (!ceremonyResponse) {
+    return res.status(400).json({
+      error: "ceremonyResponse required — call POST /api/pi-enclave/key-ceremony first",
+    });
+  }
+
+  // Verify ceremony credential
+  const challenge = challenges.get(hardwareId);
+  if (!challenge) {
+    return res.status(403).json({ error: "No pending key ceremony for this hardwareId — start ceremony first" });
+  }
+  if (Date.now() > challenge.expires) {
+    challenges.delete(hardwareId);
+    return res.status(403).json({ error: "Key ceremony expired — restart ceremony" });
+  }
+
+  // Expected response: HMAC-SHA256(key=nonce, data=serverChallenge)
+  // serverChallenge = HMAC-SHA256(key=SESSION_SECRET, data=hardwareId:nonce:ip) — computed during ceremony
+  const serverChallenge = createHmac("sha256", getSecret())
+    .update(`${hardwareId}:${challenge.nonce}:${ip}`)
+    .digest("hex");
+  const expectedResponse = createHmac("sha256", challenge.nonce)
+    .update(serverChallenge)
+    .digest("hex");
+
+  try {
+    const respBuf = Buffer.from(ceremonyResponse, "hex");
+    const expBuf  = Buffer.from(expectedResponse, "hex");
+    if (respBuf.length !== expBuf.length || !timingSafeEqual(respBuf, expBuf)) {
+      return res.status(403).json({ error: "Invalid ceremony response (PIEF-CR)" });
+    }
+  } catch {
+    return res.status(403).json({ error: "Invalid ceremony response format" });
+  }
+  challenges.delete(hardwareId); // one-time use
 
   const sessionId = `PIE-${Date.now()}-${randomBytes(6).toString("hex")}`;
   const expiresAt = new Date(Date.now() + 30 * 60_000);
@@ -238,33 +417,108 @@ router.post("/pi-enclave/announce", async (req, res) => {
       bundleEndpoint: `POST /api/pi-enclave/install/push-bundle`,
       progressStream: `GET /api/pi-enclave/install/progress/:sessionId`,
     },
-    message: `Super-admin enclave session established (PIEB-CR). Token valid 30 min. Crossover cable is the trust anchor.`,
+    message: `Super-admin enclave session established (PIEB-CR). Token valid 30 min. Crossover cable + ceremony are the trust anchors.`,
   });
 });
 
 // ── PIED: Heartbeat — Pi keepalive, session expiry detection ─────────────────
-router.post("/pi-enclave/heartbeat", async (req, res) => {
+router.post("/pi-enclave/heartbeat", requireEnclaveAuth, async (req, res) => {
   if (!tableReady) await tableReadyPromise;
-  const token = verifyEnclaveToken(req.headers.authorization);
-  if (!token) return res.status(401).json({ error: "Invalid or expired enclave token" });
-
+  const token = res.locals.enclaveToken!;
   const ip = getClientIp(req);
   await db.execute(sql`
     UPDATE pi_enclave_sessions SET last_hb = NOW()
     WHERE session_id = ${token.sessionId} AND NOT revoked
   `);
   await writeAudit(token.sessionId, "session.heartbeat", ip);
-
   res.json({ ok: true, sessionId: token.sessionId, ts: new Date().toISOString(), invention: "PIED-CR" });
 });
 
 // ── PIEH: SSE install progress stream ─────────────────────────────────────────
-router.get("/pi-enclave/install/progress/:sessionId", (req, res) => {
+// ── PIEH-SSE: Authenticated install progress stream ───────────────────────────
+// SECURITY DESIGN NOTES
+// ─────────────────────
+// 1. Native EventSource (browser) cannot send an Authorization header, so the
+//    token is accepted as a ?token= query parameter.  curl and other API
+//    clients may use Authorization: Bearer <token> instead.
+// 2. Connections per session are bounded (MAX_SSE_PER_SESSION) to prevent an
+//    attacker from exhausting progressBus memory by opening many connections
+//    to guessed/observed session IDs.
+// 3. Access-Control-Allow-Origin is NOT set to "*" — the session is sensitive
+//    installation telemetry and must not be readable cross-origin.
+// 4. Source-IP binding is verified: the connecting IP must match the IP
+//    recorded in the token at announce time.
+router.get("/pi-enclave/install/progress/:sessionId", async (req, res) => {
+  if (!SESSION_SECRET) {
+    res.status(503).json({ error: "Pi Enclave unavailable: SESSION_SECRET not configured" });
+    return;
+  }
+
   const { sessionId } = req.params;
+
+  // Accept token from Authorization header (curl/API) OR ?token= query param (browser EventSource).
+  const authHeader = req.headers.authorization;
+  const queryToken = typeof req.query.token === "string"
+    ? `Bearer ${req.query.token}`
+    : undefined;
+  const rawAuth = authHeader ?? queryToken;
+
+  const tokenPayload = verifyEnclaveToken(rawAuth);
+  if (!tokenPayload) {
+    res.status(401).json({ error: "Valid enclave token required (Authorization header or ?token= query param)" });
+    return;
+  }
+
+  // Token must be scoped to the requested session.
+  if (tokenPayload.sessionId !== sessionId) {
+    res.status(403).json({ error: "Token sessionId does not match requested progress stream" });
+    return;
+  }
+
+  // Source-IP binding: the connecting IP must match what was recorded at announce time.
+  const currentIp = getClientIp(req);
+  if (currentIp !== tokenPayload.sourceIp) {
+    res.status(403).json({ error: "Enclave token IP mismatch — connect from the enclave subnet" });
+    return;
+  }
+
+  // SECURITY: DB-backed revocation + expiry check — mirrors requireEnclaveAuth.
+  // A sealed/revoked session must not continue reading installation telemetry.
+  try {
+    const rows = await db.execute(sql`
+      SELECT revoked, expires_at FROM pi_enclave_sessions
+      WHERE session_id = ${sessionId}
+      LIMIT 1
+    `);
+    const session = rows.rows[0] as { revoked: boolean; expires_at: string } | undefined;
+    if (!session) {
+      res.status(401).json({ error: "Enclave session not found" });
+      return;
+    }
+    if (session.revoked) {
+      res.status(401).json({ error: "Enclave session has been revoked" });
+      return;
+    }
+    if (new Date(session.expires_at) < new Date()) {
+      res.status(401).json({ error: "Enclave session has expired" });
+      return;
+    }
+  } catch {
+    res.status(503).json({ error: "Enclave session lookup failed" });
+    return;
+  }
+
+  // Bound connections per session to prevent memory/connection exhaustion.
+  const existing = progressBus.get(sessionId) ?? [];
+  if (existing.length >= MAX_SSE_PER_SESSION) {
+    res.status(429).json({ error: "Too many concurrent progress stream connections for this session" });
+    return;
+  }
+
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  // No Access-Control-Allow-Origin: * — sensitive installation telemetry.
 
   if (!progressBus.has(sessionId)) progressBus.set(sessionId, []);
   progressBus.get(sessionId)!.push(res);
@@ -277,17 +531,14 @@ router.get("/pi-enclave/install/progress/:sessionId", (req, res) => {
 
   req.on("close", () => {
     clearInterval(hb);
-    const list = progressBus.get(sessionId) ?? [];
-    const idx = list.indexOf(res);
-    if (idx !== -1) list.splice(idx, 1);
+    removeSseClient(sessionId, res);
   });
 });
 
 // ── PIEC: Bundle push — Pi streams offline bundle to Hub ──────────────────────
-router.post("/pi-enclave/install/push-bundle", async (req, res) => {
+router.post("/pi-enclave/install/push-bundle", requireEnclaveAuth, async (req, res) => {
   if (!tableReady) await tableReadyPromise;
-  const token = verifyEnclaveToken(req.headers.authorization);
-  if (!token) return res.status(401).json({ error: "Invalid or expired enclave token" });
+  const token = res.locals.enclaveToken!;
 
   const { bundleHash, bundleSizeBytes, bundleLabel = "offline-bundle" } = req.body as {
     bundleHash?: string; bundleSizeBytes?: number; bundleLabel?: string;
@@ -325,10 +576,9 @@ const INSTALL_STEPS = [
 
 type InstallStep = typeof INSTALL_STEPS[number];
 
-router.post("/pi-enclave/install/run-step", async (req, res) => {
+router.post("/pi-enclave/install/run-step", requireEnclaveAuth, async (req, res) => {
   if (!tableReady) await tableReadyPromise;
-  const token = verifyEnclaveToken(req.headers.authorization);
-  if (!token) return res.status(401).json({ error: "Invalid or expired enclave token" });
+  const token = res.locals.enclaveToken!;
 
   const { step, params = {} } = req.body as { step?: InstallStep; params?: Record<string, unknown> };
   if (!step || !INSTALL_STEPS.includes(step)) {
@@ -369,18 +619,9 @@ router.post("/pi-enclave/install/run-step", async (req, res) => {
 });
 
 // ── PIEH: Install status ───────────────────────────────────────────────────────
-router.get("/pi-enclave/status", async (req, res) => {
+router.get("/pi-enclave/status", requireEnclaveAuth, async (req, res) => {
   if (!tableReady) await tableReadyPromise;
-  const token = verifyEnclaveToken(req.headers.authorization);
-  if (!token) {
-    const ip = getClientIp(req);
-    return res.json({
-      enclaveActive: false,
-      sourceIp: ip,
-      isEnclaveIp: isEnclaveIp(ip),
-      subnets: ENCLAVE_SUBNETS.map(s => `${s.prefix}0/${s.bits}`),
-    });
-  }
+  const token = res.locals.enclaveToken!;
 
   const rows = await db.execute(sql`
     SELECT session_id, hardware_id, source_ip, issued_at, expires_at, last_hb, revoked
@@ -405,10 +646,9 @@ router.get("/pi-enclave/status", async (req, res) => {
 });
 
 // ── PIEI: Rollback ────────────────────────────────────────────────────────────
-router.post("/pi-enclave/install/rollback", async (req, res) => {
+router.post("/pi-enclave/install/rollback", requireEnclaveAuth, async (req, res) => {
   if (!tableReady) await tableReadyPromise;
-  const token = verifyEnclaveToken(req.headers.authorization);
-  if (!token) return res.status(401).json({ error: "Invalid or expired enclave token" });
+  const token = res.locals.enclaveToken!;
 
   const { label } = req.body as { label?: string };
   const ip = getClientIp(req);
@@ -430,10 +670,9 @@ router.post("/pi-enclave/install/rollback", async (req, res) => {
 });
 
 // ── PIEQ: Sovereignty seal — Merkle capstone of all enclave operations ─────────
-router.post("/pi-enclave/seal", async (req, res) => {
+router.post("/pi-enclave/seal", requireEnclaveAuth, async (req, res) => {
   if (!tableReady) await tableReadyPromise;
-  const token = verifyEnclaveToken(req.headers.authorization);
-  if (!token) return res.status(401).json({ error: "Invalid or expired enclave token" });
+  const token = res.locals.enclaveToken!;
 
   const ip = getClientIp(req);
 
@@ -488,22 +727,73 @@ router.post("/pi-enclave/seal", async (req, res) => {
 });
 
 // ── PIEH: Install script download — the actual bash the Pi runs ──────────────
+// SECURITY: hubIp and hubPort are interpolated into a generated Bash script
+// that will be executed under sudo. Strict allowlist validation is REQUIRED
+// to prevent shell injection via crafted query parameters.
+const SAFE_IP_RE     = /^(\d{1,3}\.){3}\d{1,3}$/;
+const SAFE_HOST_RE   = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+const SAFE_PORT_RE   = /^\d{1,5}$/;
+
 router.get("/pi-enclave/install-script", (req, res) => {
-  const hubIp = req.query.hubIp ?? "10.11.12.1";
-  const hubPort = req.query.hubPort ?? "8080";
+  // SECURITY: reject multi-value params (arrays)
+  if (Array.isArray(req.query.hubIp) || Array.isArray(req.query.hubPort)) {
+    return res.status(400).json({ error: "hubIp and hubPort must be single string values" });
+  }
+
+  const rawIp   = typeof req.query.hubIp   === "string" ? req.query.hubIp   : "10.11.12.1";
+  const rawPort = typeof req.query.hubPort === "string" ? req.query.hubPort : "8080";
+
+  // Validate hubIp:
+  // - If it contains ONLY digits and dots → must pass strict IPv4 validation
+  //   with each octet in [0, 255]. (10.11.999.1 has a valid hostname form
+  //   but is NOT a valid IPv4 address; treat any all-digit/dot string as an
+  //   IPv4 attempt and reject on range failure.)
+  // - Otherwise → must match the RFC-1123 hostname allowlist (a-z A-Z 0-9 . -)
+  //   with no other characters. Shell metacharacters ($, `, ;, &, etc.) are
+  //   outside the allowlist and therefore always rejected.
+  const LOOKS_LIKE_IP = /^[\d.]+$/;
+  if (LOOKS_LIKE_IP.test(rawIp)) {
+    // Treat as IPv4: require exact 4-octet form and range check
+    if (!SAFE_IP_RE.test(rawIp) || rawIp.split(".").some(o => Number(o) > 255)) {
+      return res.status(400).json({
+        error: "hubIp must be a valid IPv4 address (e.g. 10.11.12.1)",
+      });
+    }
+  } else {
+    // Treat as hostname: allowlist only; reject anything outside [a-zA-Z0-9.-]
+    if (!SAFE_HOST_RE.test(rawIp) || rawIp.length > 253) {
+      return res.status(400).json({
+        error: "hubIp must be a valid IPv4 address (e.g. 10.11.12.1) or RFC-1123 hostname",
+      });
+    }
+  }
+
+  // Validate hubPort: digits only, value 1–65535
+  const portNum = Number(rawPort);
+  if (!SAFE_PORT_RE.test(rawPort) || portNum < 1 || portNum > 65535) {
+    return res.status(400).json({ error: "hubPort must be a numeric value between 1 and 65535" });
+  }
+
+  // safeHubIp / safeHubPort: validated above. IPv4/hostname chars
+  // (0-9, a-z, A-Z, ., -) and port digits cannot break out of a
+  // double-quoted Bash assignment, so interpolation is safe.
+  const safeHubIp   = rawIp;
+  const safeHubPort = rawPort;
   const script = `#!/bin/bash
 # ═══════════════════════════════════════════════════════════════════════════════
 # GP Pi Installer Enclave — "The One Pi to Rule Them All"
 # FAM-PIE GP-#2220–#2229  GP-NP-133
 #
 # Run this on your dedicated Installer Pi, connected to the Hub via a
-# CROSSOVER Ethernet cable.  The physical wire IS the trust credential.
-# No passwords required — the Hub grants super-admin because only a device
-# plugged into that cable can be on the enclave subnet.
+# CROSSOVER Ethernet cable.  The physical wire IS the trust anchor.
+# No password required — the Hub grants super-admin because only a device
+# physically plugged into the crossover cable can be on the enclave subnet
+# (10.11.12.0/30) and pass the IP-fenced role gate (PIEG-CR).
 # ═══════════════════════════════════════════════════════════════════════════════
 set -euo pipefail
 
-GP_HUB="http://${hubIp}:${hubPort}"
+# Hub address — validated server-side; only IPv4/hostname + numeric port allowed.
+GP_HUB="http://${safeHubIp}:${safeHubPort}"
 IFACE="\${GP_ENCLAVE_IFACE:-eth0}"
 PI_IP="10.11.12.2"
 NETMASK="30"
@@ -522,7 +812,7 @@ sudo ip addr add "\$PI_IP/\$NETMASK" dev "\$IFACE" 2>/dev/null || \\
   echo "  Note: IP already set on \$IFACE"
 sudo ip link set "\$IFACE" up
 echo "  ✓ Enclave IP: \$PI_IP/\$NETMASK on \$IFACE"
-echo "  ✓ Hub IP expected at: ${hubIp}"
+echo "  ✓ Hub IP expected at: ${safeHubIp}"
 sleep 1
 
 # ── Step 2: Verify Hub reachable on enclave subnet (PIEA-CR) ──────────────────
@@ -538,15 +828,33 @@ if [ "\$IS_TRUSTED" != "True" ]; then
 fi
 echo "  ✓ Hub confirmed enclave trust (PIEA-CR)"
 
-# ── Step 3: Key ceremony — optional HMAC challenge (PIEF-CR) ──────────────────
+# ── Step 3: Key ceremony — HMAC challenge-response (PIEF-CR) ──────────────────
 HARDWARE_ID="\$(grep -m1 Serial /proc/cpuinfo | awk '{print \$3}' 2>/dev/null || hostname)"
 echo "[PIE] Hardware ID: \$HARDWARE_ID"
+
+echo "[PIE] Starting key ceremony (PIEF-CR) ..."
+CEREMONY_RESP=\$(curl -sf -X POST "\$GP_HUB/api/pi-enclave/key-ceremony" \\
+  -H "Content-Type: application/json" \\
+  -d "{\\"hardwareId\\":\\"\$HARDWARE_ID\\"}")
+
+NONCE=\$(echo "\$CEREMONY_RESP" | python3 -c "import sys,json; print(json.load(sys.stdin)['nonce'])")
+SERVER_CHALLENGE=\$(echo "\$CEREMONY_RESP" | python3 -c "import sys,json; print(json.load(sys.stdin)['serverChallenge'])")
+
+if [ -z "\$NONCE" ] || [ -z "\$SERVER_CHALLENGE" ]; then
+  echo "  ✗ Key ceremony failed. Is the Hub running and is the enclave subnet configured?"
+  exit 1
+fi
+
+# Compute HMAC-SHA256(key=nonce, data=serverChallenge) to prove we received
+# the signed challenge over the wire (PIEF-CR ceremony response).
+CEREMONY_RESPONSE=\$(printf '%s' "\$SERVER_CHALLENGE" | openssl dgst -sha256 -hmac "\$NONCE" | awk '{print \$2}')
+echo "  ✓ Key ceremony complete (PIEF-CR)"
 
 # ── Step 4: Announce — get super-admin JWT (PIEB-CR) ──────────────────────────
 echo "[PIE] Announcing to Hub and requesting enclave JWT ..."
 ANNOUNCE_RESP=\$(curl -sf -X POST "\$GP_HUB/api/pi-enclave/announce" \\
   -H "Content-Type: application/json" \\
-  -d "{\\"hardwareId\\":\\"\$HARDWARE_ID\\",\\"role\\":\\"installer\\"}")
+  -d "{\\"hardwareId\\":\\"\$HARDWARE_ID\\",\\"ceremonyResponse\\":\\"\$CEREMONY_RESPONSE\\",\\"role\\":\\"installer\\"}")
 
 SESSION_ID=\$(echo "\$ANNOUNCE_RESP" | python3 -c "import sys,json; print(json.load(sys.stdin)['sessionId'])")
 TOKEN=\$(echo "\$ANNOUNCE_RESP" | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
@@ -613,10 +921,9 @@ echo ""
 });
 
 // ── PIEE: Read audit trail ─────────────────────────────────────────────────────
-router.get("/pi-enclave/audit", async (req, res) => {
+router.get("/pi-enclave/audit", requireEnclaveAuth, async (req, res) => {
   if (!tableReady) await tableReadyPromise;
-  const token = verifyEnclaveToken(req.headers.authorization);
-  if (!token) return res.status(401).json({ error: "Invalid or expired enclave token" });
+  const token = res.locals.enclaveToken!;
 
   const rows = await db.execute(sql`
     SELECT id, action, ts, actor_ip, payload, hmac, prev_hmac

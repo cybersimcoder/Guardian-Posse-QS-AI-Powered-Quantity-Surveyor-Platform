@@ -162,7 +162,8 @@ export default function PiEnclave() {
   // SSE progress subscription
   useEffect(() => {
     if (!sessionId) return;
-    const es = new EventSource(`${getApiBase()}/api/pi-enclave/install/progress/${sessionId}`);
+    // Native EventSource cannot send Authorization headers; pass token as ?token= query param.
+    const es = new EventSource(`${getApiBase()}/api/pi-enclave/install/progress/${sessionId}?token=${encodeURIComponent(token ?? "")}`);
     esRef.current = es;
     es.addEventListener("pie-progress", (e: MessageEvent) => {
       try {
@@ -177,7 +178,7 @@ export default function PiEnclave() {
       } catch { /* ignore */ }
     });
     return () => { es.close(); };
-  }, [sessionId]);
+  }, [sessionId, token]);
 
   // Ping Hub
   const ping = useCallback(async () => {
@@ -189,21 +190,69 @@ export default function PiEnclave() {
     finally { setPinging(false); }
   }, []);
 
-  // Announce — get enclave JWT
+  // Announce — full two-step ceremony then JWT (PIEF-CR + PIEB-CR)
   const announce = useCallback(async () => {
     setAnnouncing(true);
     try {
       const hardwareId = user?.id ?? `pie-${Date.now()}`;
+
+      // ── Step A: key ceremony ─────────────────────────────────────────────────
+      const ceremonyRes = await fetch(`${getApiBase()}/api/pi-enclave/key-ceremony`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hardwareId }),
+      });
+      if (!ceremonyRes.ok) {
+        const err = await ceremonyRes.json().catch(() => ({})) as { error?: string };
+        setProgress(prev => [...prev, {
+          step: "key-ceremony", status: "error",
+          result: err.error ?? `HTTP ${ceremonyRes.status} — check that Hub IP is on the enclave subnet`,
+          ts: new Date().toISOString(),
+        }]);
+        return;
+      }
+      const { nonce, serverChallenge } = await ceremonyRes.json() as { nonce: string; serverChallenge: string };
+
+      // ── Step B: compute HMAC-SHA256(key=nonce, data=serverChallenge) ─────────
+      // This proves the client received the signed challenge over the crossover
+      // wire (PIEF-CR). Uses the Web Crypto API — no third-party library needed.
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(nonce),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"],
+      );
+      const sigBuf = await crypto.subtle.sign(
+        "HMAC",
+        keyMaterial,
+        new TextEncoder().encode(serverChallenge),
+      );
+      const ceremonyResponse = Array.from(new Uint8Array(sigBuf))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+
+      setProgress(prev => [...prev, { step: "key-ceremony", status: "complete", result: "PIEF-CR ceremony signed", ts: new Date().toISOString() }]);
+
+      // ── Step C: announce with ceremony credential ─────────────────────────────
       const res = await fetch(`${getApiBase()}/api/pi-enclave/announce`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ hardwareId, role: "installer" }),
+        body: JSON.stringify({ hardwareId, ceremonyResponse, role: "installer" }),
       });
-      if (!res.ok) return;
-      const data = await res.json();
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({})) as { error?: string };
+        setProgress(prev => [...prev, { step: "announce", status: "error", result: err.error ?? `HTTP ${res.status}`, ts: new Date().toISOString() }]);
+        return;
+      }
+      const data = await res.json() as { token: string; sessionId: string };
       setToken(data.token);
       setSessionId(data.sessionId);
-      setProgress(prev => [...prev, { step: "announce", status: "complete", result: `Session: ${data.sessionId}`, ts: new Date().toISOString() }]);
+      setProgress(prev => [...prev, {
+        step: "announce", status: "complete",
+        result: `Session: ${data.sessionId} — super-admin JWT issued (PIEB-CR)`,
+        ts: new Date().toISOString(),
+      }]);
     } finally { setAnnouncing(false); }
   }, [user]);
 

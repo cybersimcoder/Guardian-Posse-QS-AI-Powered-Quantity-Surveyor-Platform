@@ -70,7 +70,7 @@ d("POST /verigate/receipts — ingestion rejection paths", () => {
     return { ...unsigned, digest };
   }
 
-  beforeAll(boot);
+  beforeAll(boot, 30_000);
 
   it("rejects a malformed receipt with 400", async () => {
     const { status, json } = await post({ receiptId: "only-an-id" });

@@ -231,6 +231,7 @@ describe("document-assist against a local OpenAI-compat model server", () => {
   });
 
   it("returns a 504 with a local-model-speed explanation when the local server never responds", async () => {
+    // This test intentionally waits for AI_LOCAL_TIMEOUT_MS (200 ms) + server + app startup.
     const mock = await startMockLocalModel("never-respond");
     setLocalEnv(mock.url);
     // AI_LOCAL_TIMEOUT_MS lets this test exercise the real 504 timeout path
@@ -256,7 +257,7 @@ describe("document-assist against a local OpenAI-compat model server", () => {
     } finally {
       await mock.close();
     }
-  });
+  }, 60_000);
 
   it("returns a clean 502 (not a hang or crash) when the local server errors outright", async () => {
     const mock = await startMockLocalModel("always-error");

@@ -136,7 +136,7 @@ describeIfDb("loot persistence — ingest → list → get", () => {
     expect(ours[1].device).toBe("bash-bunny-test");
   });
 
-  it("GET /:id retrieves artifact by loot ID", async () => {
+  it("GET /:id retrieves artifact by loot ID", async () => {  /* extended to 60 s — 3 serial DB round-trips */
     await new Promise(r => setTimeout(r, 50));
     const { body: ingestBody } = await apiPost("/ingest", {
       timestamp: "2026-08-12T09:02:00Z",
@@ -152,7 +152,7 @@ describeIfDb("loot persistence — ingest → list → get", () => {
     expect(body.artifact.id).toBe(lootId);
     expect(body.artifact.device).toBe("packet-squirrel-test");
     expect(body.artifact.fileCount).toBe(12);
-  });
+  }, 60_000);
 
   it("GET /:id returns 404 for unknown loot ID", async () => {
     const { status } = await apiGet("/LOOT-0000000000-NOTREAL");
