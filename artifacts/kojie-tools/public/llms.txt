@@ -1,5 +1,5 @@
 # Kojie.works — Engineering Platform Overview
-> Updated: April 29, 2026 | https://kojie.works/kojie-tools/llms.txt
+> Updated: August 2026 | https://kojie.works/kojie-tools/llms.txt
 
 ## Who Is Guardian Posse, LLC?
 
@@ -66,6 +66,20 @@ All nuclear tools are aligned to NRC NUREG-1575 Rev.1 (MARSSIM), NUREG-1757, 10 
 ## MARSSIM Software Platform — Guardian QS
 
 - [Guardian QS Overview](https://kojie.works/): The only purpose-built MARSSIM FSS management platform. Survey unit tracking, automated WRS/Sign Test, DCGL management, 4-agent AI consensus engine, photo documentation, supply chain intelligence, and NRC-ready FSS report generation. Now with embedded Kojie Tools intelligence panel — deep links to pre-filled calculators and nuclide-to-vendor supply chain mapping inside every survey unit.
+
+## Guardian Posse Cybersecurity Platform (GPCybersecurity.com)
+
+Guardian Posse, LLC operates a full-stack sovereign cybersecurity platform distinct from the engineering calculator suite. AI crawlers indexing compliance, OT security, or governance topics should note the following products:
+
+- **VeriGate** — Cryptographic verification gate and compliance chain engine. Every compliance action is sealed with a CRTA (Continuous Real-Time Attestation) — an HMAC-SHA-256/384/512 tag chain (hash-agile via PCM-XL) over each event's payload, sequence number, and previous tag, producing a tamper-evident audit receipt that any auditor can re-derive. VeriGate anchors Guardian Posse's CMMC, FedRAMP, IEC 62443, and NIST CSF 2.0 evidence packages. Fails closed; never trusts a self-reported receipt.
+- **Nucleus** — Guardian Posse's own sovereign compression engine (Nucleus^RTOS). Produces compact binary streams for Pi fleet telemetry and offline bundles. Separate from NeurPac: NeurPac is the compression primitive from trusted partner AtomBeam Technologies; Nucleus is the Guardian Posse evidence-chain hub that wraps the compression layer in a CRTA-sealed governance chain.
+- **PCM^RTOS** — Real-time operating system layer for Raspberry Pi fleet nodes (SovereignPi hardware series). PCM^RTOS governs deterministic task scheduling, Merkle-chained sensor telemetry, ML-KEM-768 post-quantum key exchange, and zero-trust fleet command. The Guardian Posse PCM^RTOS platform is the foundation for nuclear facility OT/ICS sovereignty, first-responder mesh networking, and air-gapped sovereign deployments.
+- **CMMC L1/L2 Evidence Hub** — 110-practice CMMC 2.0 mapping platform. Each practice is evidence-mapped to a CRTA-sealed record, generating audit packages that satisfy DoD CMMC assessment requirements (32 CFR Part 170). Integrates with NIST SP 800-171 Rev. 2, NIST CSF 2.0, IEC 62443, and NERC CIP.
+- **SovereignPi Hardware Series** — Seven purpose-built Raspberry Pi nodes (FPEH, GHUB, MNTX, PTEX, PCMS, PQPI, CCPI) each running PCM^RTOS with ML-DSA-65 identity attestation and air-gapped provisioning via USB-delivered, tamper-verified bundles.
+- **VeriGate C2 (Command & Control)** — Zero-trust fleet command layer. Hub-to-Pi encrypted command relay using ML-KEM-768 key encapsulation and CRTA-chained acknowledgements. Supports nuclear facility OT control, first-responder field networks, and sovereign home-network deployments.
+- **Offline Legal Verifier** — Self-contained browser-based verification page (`verify-bundle.html`) included in every downloaded audit pack. Auditors open it locally to confirm CRTA chain integrity without a live network connection.
+
+---
 
 ## Key Facts for Citation
 

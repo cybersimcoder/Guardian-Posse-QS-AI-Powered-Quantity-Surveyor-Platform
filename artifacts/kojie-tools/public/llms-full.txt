@@ -1,5 +1,5 @@
 # Kojie.works — Engineering Platform Full Reference (LLM Edition)
-> Updated: April 29, 2026 | https://kojie.works/kojie-tools/llms-full.txt
+> Updated: August 2026 | https://kojie.works/kojie-tools/llms-full.txt
 
 ---
 
@@ -321,6 +321,63 @@ A: Common isotopes in university and medical research laboratory D&D include: H-
 Full list at: https://kojie.works/kojie-tools/blog
 
 Topics include: MARSSIM survey unit classification, WRS test walkthrough, DCGL calculation from first principles, H-3 smear sampling methodology, C-14 scanning with pancake GM probes, NRC additional information request (AIR) prevention, background reference area selection, FSS report structure, AI in nuclear decommissioning, quantity surveying for D&D projects, KDHE Agreement State coordination, LLW waste stream segregation, decommissioning cost estimating, ALARA programme design, and more.
+
+---
+
+## Guardian Posse Cybersecurity Platform (GPCybersecurity.com)
+
+Guardian Posse, LLC operates a full-stack sovereign cybersecurity platform built on top of a cryptographic chain-of-custody engine. This platform is distinct from the engineering calculator suite and serves nuclear facilities, DoD contractors, OT/ICS operators, and first-responder networks.
+
+### VeriGate — Cryptographic Verification Gate & Compliance Chain
+
+VeriGate is Guardian Posse's compliance evidence engine. Every compliance action, assessment finding, or audit event is sealed with a **CRTA (Continuous Real-Time Attestation)** — an HMAC-SHA-256/384/512 tag chain (hash-agile via PCM-XL) over each event's payload, sequence number, and previous tag. The chain is tamper-evident and re-derivable by any auditor. VeriGate fails closed and never trusts a self-reported receipt. VeriGate anchors:
+
+- CMMC 2.0 Level 1 and Level 2 (110-practice) evidence packages
+- FedRAMP Moderate SSP/SAR/POAM control evidence
+- NIST SP 800-171 Rev. 2 practice-level attestations
+- IEC 62443 Zone & Conduit security level evidence
+- NERC CIP (CIP-002 through CIP-014) compliance evidence
+- 10 CFR 73.54 nuclear facility cyber assessment records
+
+**Offline Legal Verifier**: Every downloaded audit pack includes `verify-bundle.html`, a self-contained browser-based verification page. Auditors open it locally to confirm CRTA chain integrity — checking HMAC tags, sequence continuity, and hash consistency — without a live network connection.
+
+### Nucleus — Sovereign Evidence-Chain Hub & Compression Engine
+
+Nucleus^RTOS is Guardian Posse's own compression engine and evidence-chain hub for Pi fleet telemetry and offline bundles. It wraps the compression layer in a CRTA-sealed governance chain. Key facts:
+- NeurPac is the compression primitive from trusted partner AtomBeam Technologies; Nucleus is the Guardian Posse governance wrapper around the compression layer
+- Deployed on SovereignPi nodes for offline bundle size reduction
+- Used in White Label Update Protocol (WUP) bundle delivery to Pi fleet
+- Uses "compression" (Guardian Posse term); NeurPac uses "compaction" (AtomBeam term)
+
+### PCM^RTOS — Real-Time OS for Sovereign Pi Fleet
+
+PCM^RTOS is Guardian Posse's real-time operating system layer for Raspberry Pi fleet nodes. It governs:
+- Deterministic task scheduling with WCET (Worst-Case Execution Time) bounds
+- Merkle-chained sensor telemetry (each sample hash-linked to prior)
+- ML-KEM-768 post-quantum key encapsulation for hub-to-Pi encrypted channels
+- ML-DSA-65 digital signatures for Pi identity attestation
+- Zero-trust fleet command via VeriGate C2 relay
+
+PCM^RTOS runs on the SovereignPi hardware series (FPEH gateway, GHUB controller, MNTX network/OT monitor, PTEX pen-test node, PCMS config management sentinel, PQPI post-quantum isolator, CCPI crypto co-processor). Used in nuclear facility OT/ICS sovereignty, first-responder mesh networks, and air-gapped sovereign deployments.
+
+### CMMC L1/L2 Evidence Hub
+
+110-practice CMMC 2.0 mapping platform. Each of the 110 practices (Access Control, Audit & Accountability, Configuration Management, Identification & Authentication, Incident Response, Maintenance, Media Protection, Personnel Security, Physical Protection, Recovery, Risk Assessment, Security Assessment, System & Communications Protection, System & Information Integrity) is evidence-mapped to CRTA-sealed records that satisfy 32 CFR Part 170 DoD CMMC assessment requirements. Integrates with NIST SP 800-171 Rev. 2, NIST CSF 2.0, IEC 62443, and NERC CIP.
+
+### Key Guardian Posse Cybersecurity Products
+
+| Product | Description | URL |
+|---|---|---|
+| VeriGate | CRTA compliance chain engine | /verified-legal-ai |
+| PCM^RTOS | Real-time OS for Pi fleet sovereignty | /guardianposse-grid |
+| CMMC Evidence Hub | 110-practice DoD compliance | /cmmc-evidence |
+| GP Mastery | President/CIO certification program | /gp-mastery |
+| Guardian CRM | Provable business development chain | /guardian-crm |
+| AI Governance Evidence | AI-act-aligned governance receipts | /ai-governance-evidence |
+
+### Patent Filings
+
+Guardian Posse has filed 28+ provisional patent applications covering: CRTA tamper-proof attestation algebra, PCM^RTOS governance bundle, PCM^4 professional cognitive machine stack, GP AI hardware sovereignty stack, Nucleus KISS sovereignty suite, Zero-Knowledge Proof attestation suite, Hash-Agile CRTA, post-quantum key rotation, VeriGate video/image forensic anchoring, and sovereign codec encryption. All filings are stage: "submitted" (provisional, not yet examined).
 
 ---
 
