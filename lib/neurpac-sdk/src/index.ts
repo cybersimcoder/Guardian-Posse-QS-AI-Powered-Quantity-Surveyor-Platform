@@ -32,6 +32,26 @@ export {
 } from "./codec.js";
 
 export {
+  buildLut,
+  packNibbles,
+  unpackNibbles,
+  buildHuffman,
+  huffmanEncode,
+  huffmanDecode,
+  encodeFast,
+  decodeFast,
+  estimateEntropy,
+  encodeFull,
+  decodeFull,
+  ENTROPY_THRESHOLD,
+  ENTROPY_SAMPLE_SIZE,
+  type HuffmanTree,
+  type FastEncodeResult,
+  type FullEncodeResult,
+  type FullStats,
+} from "./fastCodec.js";
+
+export {
   NucleusClient,
   type NucleusClientConfig,
   type HeartbeatPayload,

@@ -1,17 +1,20 @@
 /**
- * Embedded Nucleus Codec — in-process NC2-LZ77 encoder/decoder
+ * Embedded Nucleus Codec — in-process NC2-LZ77 v2 encoder/decoder
  *
  * GP-#1137 (NECB — Nucleus Embedded Codec Bridge)
  * GP-#1135 (NFSC — Nucleus Field Server Control)
  *
- * When external VPS field servers (NUCLEUS_ENCODER_URL / NUCLEUS_DECODER_URL)
- * are unavailable, the API server can activate embedded mode. Encode/decode
- * operations run in-process using the same NC2-LZ77 algorithm, and every
- * block mints a CRTA-compatible receipt so governance continuity is preserved.
+ * When external VPS field servers are unavailable, the API server activates
+ * embedded mode.  Every block mints a CRTA-compatible receipt so governance
+ * continuity is preserved.
  *
- * The state object is a module-level singleton — imported by both
- * nucleus-field-server.ts (lifecycle control) and nucleus-proxy.ts
- * (encode/decode routing + status).
+ * v2 algorithm improvements vs. the original NC2-LZ77:
+ *   • Hash-chain matching — O(hops) per position instead of O(WINDOW) brute-force
+ *   • 32 KB sliding window (was 255 bytes) — captures longer repeated patterns
+ *   • 2-byte offset encoding (was 1-byte) — supports the larger window
+ *   • Match token: 0xfe off_hi off_lo len  (4 bytes, offset ≥ 1)
+ *   • Literal 0xfe sentinel: 0xfe 0x00 0x00  (3 bytes, offset = 0 = impossible match)
+ *   • All other bytes emitted as single literals
  */
 import * as crypto from "node:crypto";
 
@@ -39,10 +42,14 @@ export const embeddedCodec: EmbeddedCodecState = {
   nodeId:        `EMBEDDED-${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
 };
 
-// ── NC2-LZ77 Encoder ─────────────────────────────────────────────────────────
+// ── NC2-LZ77 v2 Encoder ───────────────────────────────────────────────────────
+
+const WINDOW_SIZE = 32768;   // 32 KB sliding window
+const MAX_MATCH   = 255;     // max match length (fits in 1 byte)
+const MIN_MATCH   = 3;       // minimum length to emit a back-reference
 
 /**
- * Encode UTF-8 string using a sliding-window LZ77 variant.
+ * Encode UTF-8 string using hash-chain LZ77 with a 32 KB window.
  * Returns base64-encoded compressed bytes + governance receipt.
  */
 export function nc2Encode(input: string): {
@@ -57,43 +64,89 @@ export function nc2Encode(input: string): {
   mode:            "embedded";
 } {
   const src = Buffer.from(input, "utf8");
+  const n   = src.length;
   const out: number[] = [];
-  let i = 0;
-  const WINDOW = 255;
-  const MAX_LEN = 255;
 
-  while (i < src.length) {
-    let bestLen = 0;
-    let bestOff = 0;
-    const maxLook = Math.min(i, WINDOW);
-    const maxLen  = Math.min(src.length - i, MAX_LEN);
+  if (n > 0) {
+    // Hash table: 16-bit hash → most-recent position (Int32Array for signed -1 sentinel)
+    const HEAD  = new Int32Array(65536).fill(-1);
+    // Chain: position → previous position with the same hash
+    const CHAIN = new Int32Array(n).fill(-1);
 
-    for (let off = 1; off <= maxLook; off++) {
-      let len = 0;
-      while (len < maxLen && src[i - off + len] === src[i + len]) len++;
-      if (len > bestLen) { bestLen = len; bestOff = off; }
-    }
-
-    if (bestLen >= 3) {
-      out.push(0xfe, bestOff, bestLen);
-      i += bestLen;
-    } else {
-      const b = src[i]!;
-      out.push(b === 0xfe ? 0xfe : b, b === 0xfe ? 0 : 0, b === 0xfe ? 1 : 0);
-      if (b === 0xfe) {
-        out.push(0xfe);
-      } else {
-        out.length -= 2;
-        out[out.length - 1] = b;
+    let i = 0;
+    while (i < n) {
+      // Tail too short for a 3-byte hash — emit as literals
+      if (i + MIN_MATCH - 1 >= n) {
+        const b = src[i]!;
+        if (b === 0xfe) out.push(0xfe, 0x00, 0x00);
+        else             out.push(b);
+        i++;
+        continue;
       }
-      i++;
+
+      // FNV-inspired 16-bit hash over 3 bytes for good distribution
+      const h = (((src[i]! * 2654435761) ^
+                   (src[i + 1]! * 2246822519) ^
+                   (src[i + 2]! * 3266489917)) >>> 0) & 0xffff;
+
+      // Walk the hash chain to find the best match in the window
+      let bestLen = 0;
+      let bestOff = 0;
+      let pos     = HEAD[h]!;
+      let hops    = 0;
+
+      while (pos >= 0 && (i - pos) <= WINDOW_SIZE && hops < 32) {
+        // Quick 3-byte pre-check before extending
+        if (
+          src[pos]!     === src[i]! &&
+          src[pos + 1]! === src[i + 1]! &&
+          src[pos + 2]! === src[i + 2]!
+        ) {
+          let len = 3;
+          const maxLen = Math.min(MAX_MATCH, n - i);
+          while (len < maxLen && src[pos + len] === src[i + len]) len++;
+          if (len > bestLen) {
+            bestLen = len;
+            bestOff = i - pos;
+            if (bestLen === MAX_MATCH) break;   // can't improve further
+          }
+        }
+        pos = CHAIN[pos]!;
+        hops++;
+      }
+
+      // Register current position in hash chain
+      CHAIN[i] = HEAD[h]!;
+      HEAD[h]  = i;
+
+      if (bestLen >= MIN_MATCH) {
+        // Emit match token: 0xfe off_hi off_lo len  (4 bytes)
+        out.push(0xfe, (bestOff >> 8) & 0xff, bestOff & 0xff, bestLen);
+
+        // Update hash chain for interior positions of the matched span
+        // so future searches can reference them
+        for (let k = 1; k < bestLen; k++) {
+          if (i + k + 2 < n) {
+            const hk = (((src[i + k]! * 2654435761) ^
+                          (src[i + k + 1]! * 2246822519) ^
+                          (src[i + k + 2]! * 3266489917)) >>> 0) & 0xffff;
+            CHAIN[i + k] = HEAD[hk]!;
+            HEAD[hk]     = i + k;
+          }
+        }
+        i += bestLen;
+      } else {
+        // Emit literal
+        const b = src[i]!;
+        if (b === 0xfe) out.push(0xfe, 0x00, 0x00);
+        else             out.push(b);
+        i++;
+      }
     }
   }
 
-  // Simpler fallback: just store literal if larger than input
-  const packed = out.length >= src.length
-    ? Array.from(src)
-    : out;
+  // Fall back to uncompressed if compression expanded the data
+  const packed = out.length >= n ? Array.from(src) : out;
 
   const blockId   = crypto.randomBytes(6).toString("hex").toUpperCase();
   const receiptId = `NECB-ENC-${blockId}`;
@@ -104,9 +157,9 @@ export function nc2Encode(input: string): {
   return {
     ok:              true,
     compressed:      Buffer.from(packed).toString("base64"),
-    originalBytes:   src.length,
+    originalBytes:   n,
     compressedBytes: packed.length,
-    ratio:           +(packed.length / Math.max(src.length, 1)).toFixed(4),
+    ratio:           +(packed.length / Math.max(n, 1)).toFixed(4),
     blockId,
     receiptId,
     seq:             embeddedCodec.blocksEncoded,
@@ -114,10 +167,16 @@ export function nc2Encode(input: string): {
   };
 }
 
-// ── NC2-LZ77 Decoder ─────────────────────────────────────────────────────────
+// ── NC2-LZ77 v2 Decoder ───────────────────────────────────────────────────────
 
 /**
- * Decode base64-compressed bytes back to the original UTF-8 string.
+ * Decode base64-compressed bytes produced by nc2Encode back to the original
+ * UTF-8 string.
+ *
+ * Token format (v2):
+ *   0xfe  0x00  0x00          → literal 0xfe byte (offset = 0 sentinel)
+ *   0xfe  off_hi  off_lo  len → back-reference: copy len bytes from (pos - offset)
+ *   <any other byte>           → literal byte
  */
 export function nc2Decode(compressedBase64: string): {
   ok:          true;
@@ -126,21 +185,33 @@ export function nc2Decode(compressedBase64: string): {
   seq:         number;
   mode:        "embedded";
 } {
-  const src  = Array.from(Buffer.from(compressedBase64, "base64"));
+  const src = Buffer.from(compressedBase64, "base64");
   const out: number[] = [];
   let i = 0;
 
   while (i < src.length) {
-    if (src[i] === 0xfe && i + 2 < src.length) {
-      const off = src[i + 1]!;
-      const len = src[i + 2]!;
-      if (off === 0 && len === 1) {
+    if (src[i] === 0xfe) {
+      // Need at least 2 more bytes to read the offset
+      if (i + 2 >= src.length) { out.push(0xfe); i++; continue; }
+
+      const offHi = src[i + 1]!;
+      const offLo = src[i + 2]!;
+      const off   = (offHi << 8) | offLo;
+
+      if (off === 0) {
+        // Sentinel: literal 0xfe byte
         out.push(0xfe);
         i += 3;
       } else {
+        // Back-reference: need 1 more byte for length
+        if (i + 3 >= src.length) { out.push(0xfe); i++; continue; }
+        const len   = src[i + 3]!;
         const start = out.length - off;
-        for (let j = 0; j < len; j++) out.push(out[start + j]!);
-        i += 3;
+        for (let j = 0; j < len; j++) {
+          // Copy byte by byte to handle overlapping (run-length) references
+          out.push(out[start + j]!);
+        }
+        i += 4;
       }
     } else {
       out.push(src[i]!);

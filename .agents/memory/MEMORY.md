@@ -151,6 +151,7 @@
 - [SpiderClaw Local AI Inventions #6–#10](spiderclaw-local-ai-inventions.md) — RAG/Shootout/Jobs/RelayChat/ContextMeter; routes sc-rag/sc-shootout/sc-jobs/sc-relay-chat/sc-context-meter.
 - [Cluster Control Center admin report button](ccc-admin-report-button.md) — ClusterAdminReport component at @/components/ClusterAdminReport.tsx; fixed bottom-right; added to all 25 CCC sub-pages; GlobalNav label = "Cluster Control Center".
 - [PS1 UTF-16 encoding trap](ps1-utf16-encoding.md) — readFileSync(ps1,"utf8") garbles UTF-16 LE files; use grep-based fileContains() for .ps1 assertions.
+- [Nucleus FastCodec Phase 1·2·3](nucleus-fastcodec.md) — LUT + nibble pack + Huffman in fastCodec.ts; hash-chain LZ77 v2 in embeddedCodec.ts; 34 tests green.
 - [CI expansion and enclave coverage — Aug 14](session-2026-08-14-ci-expansion.md) — 9 artifact suites in CI; 6 enclave smoke tests; hub-ta/status 404 fix; verify-hub-ports wired; About.tsx duplicate key fixed.
 - [GP Mastery study guide 2026-08-14 overhaul](gp-mastery-overhaul-aug14.md) — Hub rename, plain-English expansions, Zapier/AI agents, acronym glossary, 14 Modules count, Civic Visibility expansion.
 - [FAM-PTP Pi2 Pen Testing Enclave](fam-ptp-pi2-enclave.md) — PIE-style ingest for Pi2 (LAN not crossover); /api/pi2-enclave/*; PT2A/B/K/Q-CR; UI at /pi-enclave Pi2 tab; build-pentest-bundle.sh.
