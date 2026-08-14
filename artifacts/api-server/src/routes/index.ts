@@ -416,6 +416,26 @@ router.use(piNetworkRouter);
 import { piEnclaveRouter } from "./pi-enclave.js";
 router.use(piEnclaveRouter);
 
+// ── Pi2 Pen Testing Enclave — FAM-PTP GP-#1766–#1775 ─────────────────────────
+// PIE-style session/key ceremony/SSE protocol for the Pen Testing Pi.
+// Network-connected (LAN) rather than crossover cable; trust via admin key +
+// key ceremony + source-IP-bound JWT.
+//
+// GET  /api/pi2-enclave/install-script  — generate Pi2 bootstrap shell script
+// POST /api/pi2-enclave/key-ceremony    — nonce + HMAC challenge (10-min TTL)
+// POST /api/pi2-enclave/announce        — validate ceremony → IP-bound JWT
+// POST /api/pi2-enclave/heartbeat       — keepalive
+// GET  /api/pi2-enclave/progress/:id    — SSE install progress stream
+// GET  /api/pi2-enclave/status          — session + audit summary
+// POST /api/pi2-enclave/push-bundle     — declare bundle hash/size (PT2B-CR)
+// POST /api/pi2-enclave/run-step        — execute Pi2 install step (PT2S-CR)
+// POST /api/pi2-enclave/rollback        — revert to checkpoint (PT2R-CR)
+// POST /api/pi2-enclave/seal            — Merkle capstone (PT2Q-CR)
+// GET  /api/pi2-enclave/audit           — audit log entries
+// GET  /api/pi2-enclave/bundle-hash     — declared bundle SHA-256 for verification
+import pi2EnclaveRouter from "./pi2-enclave.js";
+router.use("/api/pi2-enclave", pi2EnclaveRouter);
+
 // ── Regulation Update Tracker — GP-#1992 ─────────────────────────────────────
 // Public read endpoints (frameworks, events, status) + admin-gated manual run.
 // MUST stay before protectedRouter — public endpoints need no auth.

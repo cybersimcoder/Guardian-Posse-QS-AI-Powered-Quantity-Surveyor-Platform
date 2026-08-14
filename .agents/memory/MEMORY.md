@@ -148,3 +148,4 @@
 - [Medical Breakthroughs Hub + Clinical Intelligence families](fam-medical-breakthroughs-hub.md) — /medical-breakthroughs; 6-family hub (CIED/CGM/BCI/PSY/SFX/EHR/RX GP-#1288–#1347); uses wouter useLocation NOT @solidjs/router.
 - [SpiderClaw Local AI Inventions #6–#10](spiderclaw-local-ai-inventions.md) — RAG/Shootout/Jobs/RelayChat/ContextMeter; routes sc-rag/sc-shootout/sc-jobs/sc-relay-chat/sc-context-meter.
 - [GP Mastery study guide 2026-08-14 overhaul](gp-mastery-overhaul-aug14.md) — Hub rename, plain-English expansions, Zapier/AI agents, acronym glossary, 14 Modules count, Civic Visibility expansion.
+- [FAM-PTP Pi2 Pen Testing Enclave](fam-ptp-pi2-enclave.md) — PIE-style ingest for Pi2 (LAN not crossover); /api/pi2-enclave/*; PT2A/B/K/Q-CR; UI at /pi-enclave Pi2 tab; build-pentest-bundle.sh.
