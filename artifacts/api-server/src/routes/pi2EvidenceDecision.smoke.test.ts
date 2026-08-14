@@ -29,13 +29,14 @@ const mockQuery = pool.query as ReturnType<typeof vi.fn>;
 vi.mock("../middleware/security.js", () => {
   const pass = (_r: unknown, _s: unknown, n: () => void) => n();
   return {
-    requireKojieAuth: pass,
-    requireAuth:      pass,
-    requireClerkAdmin:pass,
-    authLimiter:      pass,
-    apiLimiter:       pass,
-    aiLimiter:        pass,
-    uploadLimiter:    pass,
+    requireKojieAuth:  pass,
+    requireAuth:       pass,
+    requireSuperAdmin: pass,
+    requireClerkAdmin: pass,
+    authLimiter:       pass,
+    apiLimiter:        pass,
+    aiLimiter:         pass,
+    uploadLimiter:     pass,
   };
 });
 

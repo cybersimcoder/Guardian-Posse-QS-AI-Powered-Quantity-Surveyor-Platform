@@ -17,7 +17,7 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { pool } from "@workspace/db";
-import { requireAuth } from "../middleware/security.js";
+import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 
 const __dirnameHub = path.dirname(fileURLToPath(import.meta.url));
 
@@ -174,7 +174,7 @@ function scriptAuthMiddleware(req: Request, res: Response, next: NextFunction) {
 // ── GET /api/kojie/pi/script/signed-url ───────────────────────────────────────
 // Requires Kojie identity. Returns a 30-minute signed token + ready-made URL for
 // use in curl commands and download links — so the Pi installer runs without auth.
-router.get("/kojie/pi/script/signed-url", requireAuth, (req: Request, res: Response) => {
+router.get("/kojie/pi/script/signed-url", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
   const email = verifiedKojieEmail(req, res);
   if (!email) return;
   let target = String(req.query.target ?? "pi1").toLowerCase();
