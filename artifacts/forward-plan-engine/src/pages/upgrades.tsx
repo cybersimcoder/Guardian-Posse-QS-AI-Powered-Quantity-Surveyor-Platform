@@ -234,6 +234,30 @@ const MINT_PINS: PinDef[] = [
   { ...P_GND, used: true }, gp('RXD0','hsl(4 72% 55%)'),
 ];
 
+/* ─── Service Pi GPIO maps (software-focused; shared pin profile) ─────────── */
+const SVC_PI_COMMON: PinDef[] = [
+  { ...P_3V3, used: true }, { ...P_5V, used: true },            // 1–2
+  gp('SDA', 'hsl(191 75% 48%)'), { ...P_5V, used: false },      // 3–4  OLED I²C SDA
+  gp('SCL', 'hsl(191 75% 48%)'), { ...P_GND, used: true },      // 5–6  OLED I²C SCL
+  gp('RTC', 'hsl(265 55% 66%)'), P_FREE,                        // 7–8  RTC DS3231
+  { ...P_GND, used: true }, P_FREE,                             // 9–10
+  gp('LED1', 'hsl(150 52% 45%)'), gp('HWD', 'hsl(4 72% 55%)'), // 11–12 Status LED / Watchdog
+  gp('LED2', 'hsl(38 95% 56%)'), { ...P_GND, used: false },     // 13–14 Chain activity LED
+  gp('LED3', 'hsl(199 89% 55%)'), P_FREE,                       // 15–16 Alert LED
+  { ...P_3V3, used: false }, P_FREE,                            // 17–18
+  P_FREE, { ...P_GND, used: false },                            // 19–20
+  P_FREE, P_FREE,                                               // 21–22
+  P_FREE, P_FREE,                                               // 23–24
+  { ...P_GND, used: false }, P_FREE,                            // 25–26
+  P_FREE, P_FREE,                                               // 27–28
+  P_FREE, { ...P_GND, used: false },                            // 29–30
+  P_FREE, P_FREE,                                               // 31–32
+  P_FREE, { ...P_GND, used: false },                            // 33–34
+  P_FREE, P_FREE,                                               // 35–36
+  P_FREE, gp('TXD0', 'hsl(4 72% 55%)'),                        // 37–38 UART Debug
+  { ...P_GND, used: true }, gp('RXD0', 'hsl(4 72% 55%)'),      // 39–40 UART Debug
+];
+
 /* ─── Card components ─────────────────────────────────────────────────────── */
 function CompatTag({ label }: { label: string }) {
   return (
@@ -342,6 +366,68 @@ function GpioUpgradeCard({
       </div>
       <div className="mt-auto font-mono text-[10px] text-muted-foreground/60 border-t border-border pt-2">
         {spec}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Service Pi Card — medium-detail card for GP software service nodes ───── */
+interface ServicePiCapability { icon: React.ElementType; label: string; desc: string }
+interface ServicePiCardProps {
+  icon: React.ElementType;
+  name: string;
+  fam: string;
+  gp: string;
+  receipt: string;
+  status: 'available' | 'preview' | 'coming-soon';
+  color: string;
+  specs: string[];
+  capabilities: ServicePiCapability[];
+  telemetry: string;
+  scriptId: string;
+}
+function ServicePiCard({ icon: Icon, name, fam, gp, receipt, status, color, specs, capabilities, telemetry, scriptId }: ServicePiCardProps) {
+  return (
+    <div className="relative overflow-hidden rounded-xl border bg-card" style={{ borderColor: `${color}33` }}>
+      <div className="fpe-sweep pointer-events-none absolute inset-0 opacity-20" />
+      <div className="relative flex flex-col gap-4 p-5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <StatusDot status={status} />
+          <PatentTag gp={`${gp} · ${receipt}`} />
+          {specs.map((s) => <CompatTag key={s} label={s} />)}
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border"
+               style={{ borderColor: `${color}44`, backgroundColor: `${color}12`, color }}>
+            <Icon className="h-[18px] w-[18px]" />
+          </div>
+          <div>
+            <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{fam}</div>
+            <h3 className="font-bold tracking-tight text-foreground">{name}</h3>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {capabilities.map((c) => (
+            <div key={c.label} className="flex flex-col gap-1 rounded-md border border-border bg-background/40 p-2.5">
+              <c.icon className="h-3.5 w-3.5" style={{ color }} />
+              <div className="font-mono text-[10px] font-bold text-foreground leading-tight">{c.label}</div>
+              <div className="text-[10px] text-muted-foreground leading-tight">{c.desc}</div>
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center justify-between rounded-md border px-3 py-2"
+             style={{ borderColor: `${color}22`, backgroundColor: `${color}08` }}>
+          <span className="font-mono text-[10px] font-bold" style={{ color }}>{receipt}</span>
+          <span className="font-mono text-[9px] text-muted-foreground">{telemetry}</span>
+        </div>
+        <div className="flex items-center justify-between">
+          <code className="font-mono text-[9px] text-muted-foreground/40">{scriptId}</code>
+          <a href="/kojie-tools"
+             className="inline-flex items-center gap-1.5 rounded border border-border px-2 py-1 font-mono text-[10px] text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors">
+            <Download className="h-2.5 w-2.5" />
+            KojieHub Script
+          </a>
+        </div>
       </div>
     </div>
   );
@@ -649,6 +735,114 @@ export default function Upgrades() {
                 </a>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* ══ GP Service Intelligence Pi Nodes ═══════════════════════════ */}
+        <section>
+          <div className="mb-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            GP Service Intelligence Pi Nodes
+          </div>
+          <p className="mb-4 text-sm text-muted-foreground max-w-3xl leading-relaxed">
+            Purpose-engineered Pi nodes for each Guardian Posse software service — running sovereign software stacks at the edge.
+            Every node CRTA-seals its own evidence chain, reports live telemetry to the GP Hub, and self-certifies via ARCS™.
+            Download the installer script from KojieHub.
+          </p>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {([
+              {
+                icon: Shield,
+                name: 'Guardian QS Pi',
+                fam: 'FAM-GQS · Guardian QS Service Node',
+                gp: 'GP-#2320',
+                receipt: 'GQSP-CR',
+                status: 'available' as const,
+                color: 'hsl(150 52% 45%)',
+                specs: ['Pi 5 · 8GB', 'SpiderClaw', 'CRTA'],
+                capabilities: [
+                  { icon: Shield,   label: 'SpiderClaw CMMC',  desc: 'Local 110-practice evidence collection, sealed on-device' },
+                  { icon: Database, label: 'QS Compliance',    desc: 'Project controls, cost tracking, posture reporting' },
+                  { icon: Lock,     label: 'CRTA Chain',       desc: 'Every compliance event sealed in tamper-evident epoch chain' },
+                  { icon: Eye,      label: 'VeriGate Audit',   desc: 'Document verification + governance receipts at the edge' },
+                ],
+                telemetry: '/api/pi-telemetry/heartbeat',
+                scriptId: 'guardian-qs-pi',
+              },
+              {
+                icon: Activity,
+                name: 'SACL Intelligence Pi',
+                fam: 'FAM-SACL · Sovereign Agentic Node · GP-#2240',
+                gp: 'GP-#2321',
+                receipt: 'SACLI-CR',
+                status: 'available' as const,
+                color: 'hsl(265 55% 66%)',
+                specs: ['Pi 5 · 8GB', 'GPT-4o', 'GP Relay'],
+                capabilities: [
+                  { icon: Activity,  label: 'SACL Loop',       desc: 'Agentic SSE telemetry stream → FPE Action Queue synthesis' },
+                  { icon: Zap,       label: 'GPT-4o Analysis', desc: 'Forward-plan recommendations from live field evidence' },
+                  { icon: Wifi,      label: 'GP Relay',        desc: 'JWT + HMAC-SHA256 command channel, ML-KEM-768 PQ tunnel' },
+                  { icon: Lock,      label: 'SACLQ-CR',        desc: 'Every synthesis cycle cryptographically sealed on-device' },
+                ],
+                telemetry: '/api/agentic/report',
+                scriptId: 'sacl-intelligence-pi',
+              },
+              {
+                icon: Layers,
+                name: 'White Label Platform Pi',
+                fam: 'FAM-WLP · White Label Governance Node',
+                gp: 'GP-#2322',
+                receipt: 'WLPP-CR',
+                status: 'preview' as const,
+                color: 'hsl(199 89% 55%)',
+                specs: ['Pi 5 · 8GB', 'VeriGate', 'CRTA'],
+                capabilities: [
+                  { icon: Layers,    label: 'WLP Governance',  desc: 'Client-facing governance receipts generated on-device' },
+                  { icon: Lock,      label: 'CRTA Chain',      desc: 'Chain root for every client delivery, sovereign boundary' },
+                  { icon: Shield,    label: 'VeriGate Bridge', desc: 'Document seal + evidence packaging at the edge' },
+                  { icon: Wifi,      label: 'Relay Sync',      desc: 'Governance state pushed to GP Hub via GP Relay' },
+                ],
+                telemetry: '/api/pi-telemetry/heartbeat',
+                scriptId: 'white-label-pi',
+              },
+              {
+                icon: Thermometer,
+                name: 'HIPAA Wellness Pi',
+                fam: 'FAM-HWB · HIPAA Wellness Governance Node',
+                gp: 'GP-#2323',
+                receipt: 'HWPI-CR',
+                status: 'available' as const,
+                color: 'hsl(191 75% 48%)',
+                specs: ['Pi 5 · 4GB', 'SpiderClaw V2', '45 CFR 164'],
+                capabilities: [
+                  { icon: Shield,    label: 'HIPAA Posture',   desc: '17 safeguards (§164.308/310/312) assessed continuously on-device' },
+                  { icon: Lock,      label: 'SC2PX-CR Events', desc: 'Every PHI access event receipted without touching PHI data' },
+                  { icon: Database,  label: '45 CFR Audit',    desc: 'Admin + Physical + Technical safeguard chain sealed locally' },
+                  { icon: FileText,  label: 'Edge Contracts',  desc: 'HIPAA auth forms + BAAs generated and CRTA-sealed on-device' },
+                ],
+                telemetry: '/api/hipaa/event',
+                scriptId: 'hipaa-wellness-pi',
+              },
+              {
+                icon: BookOpen,
+                name: 'Verified Legal AI Pi',
+                fam: 'FAM-VLA · Legal Governance Edge Node',
+                gp: 'GP-#2324',
+                receipt: 'VLAP-CR',
+                status: 'preview' as const,
+                color: 'hsl(38 95% 56%)',
+                specs: ['Pi 5 · 8GB', 'CIB-CR', 'CRTA Seal'],
+                capabilities: [
+                  { icon: FileText,  label: 'Legal Review',    desc: 'AI contract review + CIB-CR receipt generated at the edge' },
+                  { icon: Lock,      label: 'CRTA Sealing',    desc: 'Every legal output cryptographically sealed on-device' },
+                  { icon: Eye,       label: 'Consensus Forge', desc: 'GPT-4o + Claude + Gemini 3-way verdict on key clauses' },
+                  { icon: Database,  label: 'Doc Chain',       desc: 'Merkle-rooted evidence package, audit-ready on extraction' },
+                ],
+                telemetry: '/api/pi-telemetry/heartbeat',
+                scriptId: 'verified-legal-pi',
+              },
+            ] satisfies ServicePiCardProps[]).map((node) => (
+              <ServicePiCard key={node.scriptId} {...node} />
+            ))}
           </div>
         </section>
 

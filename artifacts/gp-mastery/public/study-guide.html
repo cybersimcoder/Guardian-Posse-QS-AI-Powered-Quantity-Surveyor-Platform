@@ -912,6 +912,7 @@
       <a class="nav-link" href="#module1"><span class="num">01</span> The Problem GP Solves</a>
       <a class="nav-sub" href="#m1-gap">The Governance Gap</a>
       <a class="nav-sub" href="#m1-what">What AI Governance Is</a>
+      <a class="nav-sub" href="#m1-vendors">GP vs. Other Vendors</a>
 
       <a class="nav-link" href="#module2"><span class="num">02</span> 14-Stage Chain</a>
       <a class="nav-sub" href="#m2-stages">All 14 Stages + Receipts</a>
@@ -930,6 +931,7 @@
       <a class="nav-link" href="#module4"><span class="num">04</span> Infrastructure</a>
       <a class="nav-sub" href="#m4-mac">Hub</a>
       <a class="nav-sub" href="#m4-pi">Pi Mesh Network</a>
+      <a class="nav-sub" href="#m4-arch">System Architecture Flow</a>
 
       <a class="nav-link" href="#module5"><span class="num">05</span> ROI &amp; Financial Value</a>
 
@@ -957,6 +959,7 @@
       <a class="nav-sub" href="#m13-grid">Grid Energy</a>
       <a class="nav-sub" href="#m13-nuclear">Nuclear / DOE</a>
       <a class="nav-sub" href="#m13-defense">Defense &amp; Maritime</a>
+      <a class="nav-sub" href="#m13-space">Space / SpaceRTOS</a>
       <a class="nav-sub" href="#m13-others">All Other Verticals</a>
 
       <a class="nav-link" href="#module14"><span class="num">14</span> The GP Journey</a>
@@ -964,6 +967,7 @@
       <a class="nav-sub" href="#m14-patents">IP &amp; Provisional Strategy</a>
       <a class="nav-sub" href="#m14-live">What's Live Today</a>
 
+      <a class="nav-link" href="#quick-reference">◆ Quick Reference</a>
       <a class="nav-link" href="#acronym-glossary">◆ Acronym Glossary</a>
       <a class="nav-sub" href="#acronym-glossary">Chain Receipts</a>
       <a class="nav-sub" href="#acronym-glossary">Systems &amp; Suites</a>
@@ -1038,7 +1042,7 @@
           <p>The operative word is <em>verifiable</em>. Anyone with the receipt chain can independently confirm what happened, in what order, and that nothing was altered in transit.</p>
         </div>
 
-        <h4>GP vs. What Other Vendors Offer</h4>
+        <h4 id="m1-vendors">GP vs. What Other Vendors Offer</h4>
         <table class="compare-table">
           <thead>
             <tr>
@@ -1085,7 +1089,7 @@
       </div>
 
       <!-- ══════════════════════════════════════
-           MODULE 2 — THE 11-STAGE CHAIN
+           MODULE 2 — THE 14-STAGE CHAIN
       ══════════════════════════════════════ -->
       <div id="module2" class="module-header">
         <div class="module-label">Module 2</div>
@@ -1849,7 +1853,7 @@
 
         <div class="code">bash install-field-agent.sh --hub-url=http://&lt;MAC_IP&gt;:8080</div>
 
-        <h3>System Architecture Flow</h3>
+        <h3 id="m4-arch">System Architecture Flow</h3>
         <div class="arch-flow">
           <div class="arch-node"><div class="arch-node-name">Pi Node</div><div class="arch-node-sub">SpiderClaw + Nucleus</div></div>
           <span class="arch-arrow">→</span>
@@ -2257,7 +2261,7 @@
           <div class="demo-num">4</div>
           <div class="demo-content">
             <div class="demo-title">AI Governer — Live Chain at /</div>
-            <div class="demo-say">All 11 receipts appear green as the chain runs live. Say: <em>"This is the governance chain. Every green receipt is proof that the corresponding stage completed correctly. If any stage had failed, everything downstream would be red — and the chain would have stopped."</em></div>
+            <div class="demo-say">All 14 receipts appear green as the chain runs live. Say: <em>"This is the governance chain. Every green receipt is proof that the corresponding stage completed correctly. If any stage had failed, everything downstream would be red — and the chain would have stopped."</em></div>
           </div>
         </div>
 
@@ -2944,6 +2948,34 @@ annual_savings  = monthly_savings × 12</pre>
 
       <hr class="divider">
 
+      <hr class="divider">
+
+      <div id="m13-space">
+        <h3>Space / SpaceRTOS</h3>
+        <div class="callout callout-blue">
+          <div class="callout-tag">◆ One-Line Positioning</div>
+          <p>"SpaceRTOS portability boundary formally proven — Nucleus codec stays inside the SafeRTOS-safe API subset. Every downlink frame receipted, every telemetry packet individually defensible."</p>
+        </div>
+        <div class="def-grid">
+          <dl class="def-list">
+            <dt>Peak compression</dt><dd>6.0× on Ground Relay (satellite health bus downlink)</dd>
+            <dt>Default scenario</dt><dd>50 satellite health bus nodes on X-Band Downlink ($0.18/KB)</dd>
+            <dt>Portability story</dt><dd>SpaceRTOS portability boundary formally proved — codec API is SafeRTOS-safe subset only; no dynamic allocation, no unbounded loops</dd>
+            <dt>Receipt chain</dt><dd>Every downlink frame carries a CRTA receipt — chain of custody from satellite bus to ground station, tamper-evident</dd>
+            <dt>Key standards</dt><dd>ECSS-Q-ST-80C (software dependability), RTCA DO-178C (portability precondition only — not current certification), ISO 26262-adjacent assurance patterns</dd>
+            <dt>Benchmark status</dt><dd>Pending-validation. Present as "our model projects 6× on your health bus payload structure." Never claim flight-critical certification — DO-178C is a target with a met precondition, not a current credential.</dd>
+          </dl>
+        </div>
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ What "Formally Proven" Means — and What It Does Not</div>
+          <p>The SpaceRTOS portability boundary is a formal proof artifact: GP's SafeRTOS-subset gate compiles and checks the Nucleus codec against the certified API surface. The gate passes if and only if every function call, allocation pattern, and timing assumption falls within the allowed boundary. The proof is inspectable and reproducible — not dependent on GP's word that it works.</p>
+          <p style="margin-top:8px;"><strong>What GP does not claim:</strong> Flight-critical DO-178C certification requires a separate, independent certification campaign. The portability proof says the codec <em>can be</em> submitted for that path — it does not say GP has completed that campaign. Present SpaceRTOS as ground-relay telemetry governance and health-bus data custody, not flight-critical command uplink.</p>
+          <p style="margin-top:8px;"><strong>Demo move:</strong> Show the PCM calculator with 50 satellite health bus nodes on X-Band ($0.18/KB). The per-year savings on a low-cost downlink link are meaningful even at modest ratios — and the CRTA chain on every frame is the differentiator no COTS codec can match.</p>
+        </div>
+      </div>
+
+      <hr class="divider">
+
       <div id="m13-others">
         <h3>All Other Verticals — Quick Reference</h3>
         <table style="width:100%; border-collapse:collapse; font-size:13px; margin:16px 0;">
@@ -2971,26 +3003,21 @@ annual_savings  = monthly_savings × 12</pre>
               <td style="padding:10px 14px; color:#059669; font-weight:700;">Verified Legal AI (live)</td>
             </tr>
             <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
-              <td style="padding:10px 14px; font-weight:700;">Space / SpaceRTOS</td>
-              <td style="padding:10px 14px; color:#475569;">"SpaceRTOS portability boundary formally proven — codec stays inside the SafeRTOS-safe API subset. Every downlink frame receipted."</td>
-              <td style="padding:10px 14px; color:#475569;">—</td>
-            </tr>
-            <tr style="border-bottom:1px solid #e2e8f0;">
               <td style="padding:10px 14px; font-weight:700;">Automotive / ADAS</td>
               <td style="padding:10px 14px; color:#475569;">"EV battery state, V2X adjacent, fleet ops — not safety-critical onboard ADAS without separate certification rider."</td>
               <td style="padding:10px 14px; color:#475569;">—</td>
             </tr>
-            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+            <tr style="border-bottom:1px solid #e2e8f0;">
               <td style="padding:10px 14px; font-weight:700;">Subsea / ROV</td>
               <td style="padding:10px 14px; color:#475569;">"Acoustic modem compression is the highest-ROI link in commercial operations. CRTA chain on every HD inspection frame."</td>
               <td style="padding:10px 14px; color:#475569;">—</td>
             </tr>
-            <tr style="border-bottom:1px solid #e2e8f0;">
+            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
               <td style="padding:10px 14px; font-weight:700;">VR / Synthetic</td>
               <td style="padding:10px 14px; color:#475569;">"VeriGate CRTA chain on every synthetic frame — proving no manipulation between capture and delivery. Defense training ranges."</td>
               <td style="padding:10px 14px; color:#475569;">—</td>
             </tr>
-            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+            <tr style="border-bottom:1px solid #e2e8f0;">
               <td style="padding:10px 14px; font-weight:700;">Optical / Linac Lab</td>
               <td style="padding:10px 14px; color:#475569;">"Bit-exact lossless frame integrity for HD radiographic captures — nuclear NDE, aerospace NDT, pipeline CT. Compression on positioning telemetry only, never the image."</td>
               <td style="padding:10px 14px; color:#059669; font-weight:700;">VeriGate Lossless Anchor (live)</td>
@@ -3104,6 +3131,95 @@ annual_savings  = monthly_savings × 12</pre>
           <p><strong>"We don't ask you to trust us. We give you a mathematical proof. You can verify it yourself, offline, right now, without our servers. That's the difference between governance theater and actual governance."</strong></p>
           <p style="margin-top:10px; color:#475569; font-size:13px;">If they remember nothing else, they remember this. Every other talking point is in service of this one sentence.</p>
         </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           QUICK REFERENCE — SPEAKER CHEAT SHEET
+      ══════════════════════════════════════ -->
+      <div id="quick-reference" class="module-header">
+        <div class="module-label">Reference</div>
+        <h2>Speaker Quick Reference</h2>
+        <div class="module-desc">Everything a speaker needs at a glance: the eight key numbers, the universal close, and the three demo commands. Memorize this page before any presentation.</div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-bottom:32px;">
+        <div>
+          <h4>Key Numbers to Know</h4>
+          <table class="data-table">
+            <tbody>
+              <tr>
+                <td style="font-family:ui-monospace,monospace;font-weight:900;color:#059669;font-size:15px;white-space:nowrap;width:80px;">82%</td>
+                <td>Nucleus compression — governed data streams (video + telemetry, data center / enterprise)</td>
+              </tr>
+              <tr>
+                <td style="font-family:ui-monospace,monospace;font-weight:900;color:#059669;font-size:15px;white-space:nowrap;">≥80%</td>
+                <td>Bandwidth reduction — residential / surveillance video on Pi (GHVC-CR · GP-#1727)</td>
+              </tr>
+              <tr>
+                <td style="font-family:ui-monospace,monospace;font-weight:900;color:#059669;font-size:15px;white-space:nowrap;">40–65%</td>
+                <td>Server count reduction — operational outcome of running Nucleus across active streams</td>
+              </tr>
+              <tr>
+                <td style="font-family:ui-monospace,monospace;font-weight:900;color:#059669;font-size:15px;white-space:nowrap;">$1,280</td>
+                <td>Full 16-Pi mesh hardware cost</td>
+              </tr>
+              <tr>
+                <td style="font-family:ui-monospace,monospace;font-weight:900;color:#059669;font-size:15px;white-space:nowrap;">$1.87M</td>
+                <td>Annual infrastructure savings (bandwidth + storage + compute)</td>
+              </tr>
+              <tr>
+                <td style="font-family:ui-monospace,monospace;font-weight:900;color:#059669;font-size:15px;white-space:nowrap;">95.5%</td>
+                <td>CMMC Level 2 live auto-maintained coverage</td>
+              </tr>
+              <tr>
+                <td style="font-family:ui-monospace,monospace;font-weight:900;color:#059669;font-size:15px;white-space:nowrap;">110</td>
+                <td>Total CMMC L2 practices — 14 domains, auto-receipted</td>
+              </tr>
+              <tr>
+                <td style="font-family:ui-monospace,monospace;font-weight:900;color:#059669;font-size:15px;white-space:nowrap;">&lt; 1 day</td>
+                <td>Return on investment on hardware</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h4>The Universal Close</h4>
+          <div class="callout callout-green">
+            <div class="callout-tag">✓ Say this. Memorize it word for word.</div>
+            <p><strong>"We don't ask you to trust us. We give you a mathematical proof. You can verify it yourself, offline, right now, without our servers. That's the difference between governance theater and actual governance."</strong></p>
+          </div>
+
+          <h4 style="margin-top:24px;">The Three Demo Commands</h4>
+          <p style="font-size:13px; color:#475569; margin-bottom:10px;">In order. Know what each one does before you type it.</p>
+          <div class="code">bash scripts/offline/install-mac-hub.sh</div>
+          <div class="code" style="margin-top:6px;">bash install-field-agent.sh --hub-url=http://&lt;MAC_IP&gt;:8080</div>
+          <div class="code" style="margin-top:6px;">HUB_URL=http://&lt;MAC_IP&gt;:8080 bash scripts/arc/certify-pi-node.sh</div>
+          <p style="font-size:12px; color:#64748b; margin-top:12px;">Command 1 = Hub start (sovereign AI, no cloud). Command 2 = Pi node registers. Command 3 = ARCS 7-phase certification, produces ARCSD-CR receipt.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-navy" style="margin-bottom:32px;">
+        <div class="callout-tag">◆ Four Numbers That Win Four Conversations</div>
+        <table style="width:100%; border-collapse:collapse; font-size:13px; margin-top:12px;">
+          <tbody>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+              <td style="padding:9px 14px; font-weight:700; color:#4ade80; font-family:ui-monospace,monospace; white-space:nowrap; width:90px;">$1.87M</td>
+              <td style="padding:9px 14px; color:rgba(255,255,255,0.75);">Annual savings → wins the CFO in under 60 seconds. ROI in under one business day on $1,280 hardware.</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+              <td style="padding:9px 14px; font-weight:700; color:#4ade80; font-family:ui-monospace,monospace;">95.5%</td>
+              <td style="padding:9px 14px; color:rgba(255,255,255,0.75);">CMMC L2 coverage → wins the CISO. Auto-maintained, not a snapshot. No consultant hours.</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+              <td style="padding:9px 14px; font-weight:700; color:#4ade80; font-family:ui-monospace,monospace;">14</td>
+              <td style="padding:9px 14px; color:rgba(255,255,255,0.75);">Chain stages, each with its own cryptographic receipt → wins the CTO. Not a dashboard — a proof.</td>
+            </tr>
+            <tr>
+              <td style="padding:9px 14px; font-weight:700; color:#4ade80; font-family:ui-monospace,monospace;">< 1 day</td>
+              <td style="padding:9px 14px; color:rgba(255,255,255,0.75);">ROI → wins the General / Admiral. Hardware pays for itself before the second briefing.</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <!-- ══════════════════════════════════════
