@@ -465,6 +465,14 @@ router.use(grcRelayRouter);
 import fdaCorpusRouter from "./fda-corpus.js";
 router.use(fdaCorpusRouter);
 
+// FAM-HNL — Home Network Log Intelligence (GP-#2380–#2384)
+import { hnlPublicRouter, hnlProtectedRouter } from "./hn-logs.js";
+router.use(hnlPublicRouter);            // POST /hn-logs/ingest — Pi bearer token, before auth wall
+
+// FAM-BBW — Bash Bunny Wizard (GP-#2385–#2394)
+import { bbwPublicRouter, bbwPrivateRouter } from "./hak5-bbw.js";
+router.use(bbwPublicRouter);            // POST /hak5-bbw/usb-report, /hak5-bbw/loot — PENTEST/KOJIE key
+
 // FAM-LCH — Local Channel Hub public endpoints (GP-#2290–#2299)
 // No auth — localhost trust model. POST /send, GET /feed (SSE), GET /status, POST /subscribe
 import { lchPublicRouter, lchProtectedRouter } from "./lch.js";
@@ -484,6 +492,9 @@ import calcPhaseTagsRouter from "./calc-phase-tags";
 // FAM-LNA — LAN Network Analyst (GP-#2260–#2269)
 import lnaRouter from "./lna.js";
 protectedRouter.use(lnaRouter);
+
+protectedRouter.use(hnlProtectedRouter); // GET /hn-logs/stream|entries|threats|analyze|status
+protectedRouter.use(bbwPrivateRouter);   // GET/POST /hak5-bbw/devices|templates|payloads|loot|campaigns
 
 // FAM-LAG — Local Action Guard (GP-#2270–#2279)
 import lagRouter from "./lag.js";

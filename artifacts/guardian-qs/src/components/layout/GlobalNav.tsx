@@ -25,7 +25,7 @@ import {
   UserCircle2, Menu, X, ArrowRight, Radiation, Navigation,
   EyeOff, Signal, FileCheck2, ClipboardList, AlertTriangle,
   Building2, Code2, ArrowRightLeft, Hash, Swords, DollarSign,
-  MoreHorizontal,
+  MoreHorizontal, Usb,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -324,6 +324,8 @@ const CYBERSEC_MENU: DropdownMenuDef = {
         { name: "CMMC L1 Evidence",          path: "/demo-live/cmmc",                        icon: Shield },
         { name: "CMMC Posture Monitor",      path: "/ai-governance-evidence/cmmc-monitor",   icon: Activity, external: true },
         { name: "GP Home Network Pi",        path: "/gp-home-network",                       icon: Home },
+        { name: "Home Network Logs",         path: "/hn-logs",                               icon: Radio },
+        { name: "Bash Bunny Wizard",         path: "/hak5-bunny",                            icon: Usb },
         { name: "ARC Certification",         path: "/arc-certification",                     icon: FileCheck2 },
         { name: "Cross-Platform SDK",        path: "/sdk-console",                           icon: Package },
       ],

@@ -61,6 +61,8 @@ pool.query(`
   console.log("[FDA] corpus tables ready");
   // Seed essential GP corpus entries if empty
   seedCorpusIfEmpty().catch((e: unknown) => console.warn("[FDA] seed error:", e));
+  // Always-run idempotent seeder for Hak5 / BBW training corpus (BBWG)
+  seedHak5Corpus().catch((e: unknown) => console.warn("[FDA] hak5 seed error:", e));
 }).catch((e: unknown) => console.warn("[FDA] table init:", e));
 
 // ── Seed function ─────────────────────────────────────────────────────────────
@@ -164,6 +166,97 @@ async function seedCorpusIfEmpty() {
     ).catch(() => {});
   }
   console.log(`[FDA] seeded ${seeds.length} GP corpus chunks`);
+}
+
+// ── BBWG: Hak5 manual training corpus (always-idempotent) ────────────────────
+async function seedHak5Corpus() {
+  const hak5Seeds = [
+    {
+      framework: "HAK5",
+      section_id: "bash-bunny-overview",
+      title: "Bash Bunny Mark II — Platform Overview",
+      content: "The Hak5 Bash Bunny is a multi-function USB attack platform for authorized security testing. It presents as a trusted USB device (keyboard, storage, ethernet adapter, or combination) to a target machine. Switch positions: LEFT = payload1, MIDDLE = arming mode (USB mass storage, payload editing), RIGHT = payload2. LED colors: MAGENTA = booting, YELLOW = arming mode ready, CYAN = payload running, GREEN = payload success, RED = error. Payload directory: /payloads/switch1/ and /payloads/switch2/. Language: BunnyScript (superset of DuckyScript). VID:PID in arming mode: f000:ff00. Attack modes: HID (keyboard emulation), STORAGE (USB drive), ECM_ETHERNET (Linux/Mac network adapter), RNDIS_ETHERNET (Windows network adapter).",
+      tags: ["hak5", "bash-bunny", "usb-attack", "compliance-testing"],
+    },
+    {
+      framework: "HAK5",
+      section_id: "bash-bunny-payload-structure",
+      title: "Bash Bunny Payload Structure — BunnyScript Reference",
+      content: "BunnyScript payload file: payload.txt in /payloads/switch1/ or /payloads/switch2/. Required first line: ATTACKMODE (e.g. ATTACKMODE HID STORAGE). Key commands: DELAY <ms> (pause), STRING <text> (type text), ENTER, GUI r (Win+R), QUACK STRING <text> (alias for STRING), LED <color> (SETUP/ATTACK/FINISH/R/G/B/W/OFF), LOOT <path> (copy file to loot dir), REM (comment). Loot folder: F:\\loot\\ (Windows drive letter varies). Special vars: $TARGET_IP, $TARGET_HOSTNAME, $SWITCH_POSITION. Payloads must be UTF-8 encoded. Max payload size: 32 KB recommended. QUACK prefix is alias for DuckyScript compatibility.",
+      tags: ["hak5", "bash-bunny", "duckyscript", "payload-writing", "bunny-script"],
+    },
+    {
+      framework: "HAK5",
+      section_id: "omg-cable-overview",
+      title: "O.M.G. Cable Elite — HID Implant Reference",
+      content: "The Hak5 O.M.G. Cable Elite is a USB cable with a built-in HID attack implant. It looks and functions as a normal charging/data cable. When triggered, it emulates a keyboard (HID) to inject keystrokes into the connected device. Features: WiFi-enabled remote triggering (192.168.0.1 web interface when in AP mode), DuckyScript payload execution, geofencing (trigger only in specific locations), keylogger mode. Detected by OS as: keyboard (VID:PID 0f13:1337). Connects via USB-A to USB-C or USB-A to Lightning. Used in compliance testing to validate PE.L1-3.10.1 physical access controls — can an unauthorized cable inject into an unattended workstation?",
+      tags: ["hak5", "omg-cable", "hid-attack", "compliance-testing", "keystroke-injection"],
+    },
+    {
+      framework: "HAK5",
+      section_id: "shark-jack-overview",
+      title: "Shark Jack — Inline Network Attack Reference",
+      content: "The Hak5 Shark Jack is a pocket-sized network implant for inline Ethernet attacks and passive packet capture. Plugs between a device and an Ethernet port. Attack modes: ARMING (switch left, SSH access at 172.16.24.1), ATTACK (switch right, runs payload.sh). Capabilities: ARP scanning (nmap -sn), passive PCAP capture (tcpdump), DHCP starvation testing, LLMNR/NBT-NS poisoning detection, network inventory. Loot folder: /root/loot/ on device, synced via SSH. Key compliance use: validates SC.L1-3.13.1 network boundary protection — does the network segment block unauthorized inline taps?",
+      tags: ["hak5", "shark-jack", "network-attack", "compliance-testing", "packet-capture"],
+    },
+    {
+      framework: "HAK5",
+      section_id: "wifi-pineapple-overview",
+      title: "WiFi Pineapple Mark VII — Wireless Audit Reference",
+      content: "The Hak5 WiFi Pineapple Mark VII is a wireless man-in-the-middle platform for authorized 802.11 audits. Dual-radio: 2.4GHz (attack) + 5GHz (management). PineAP suite: deauthentication attacks, beacon flooding, client association tracking, evil portal (captive portal credential capture). Modules: Wifite (WPA handshake capture), airodump-ng (passive survey), hostapd-wpe (EAP credential capture). Connects via USB-C. Management UI at http://172.16.42.1:1471. Compliance use: tests AC.L1-3.1.2 wireless access controls — are clients protected against rogue APs? Evidence: PineAP log exported as CSV + CRTA receipt.",
+      tags: ["hak5", "wifi-pineapple", "wireless-audit", "compliance-testing", "802-11"],
+    },
+    {
+      framework: "HAK5",
+      section_id: "lan-turtle-overview",
+      title: "LAN Turtle — Covert Network Implant Reference",
+      content: "The Hak5 LAN Turtle is a covert network access and man-in-the-middle device that looks like a USB Ethernet adapter. Plugs into a USB port and provides a pass-through Ethernet connection. When connected, it intercepts traffic between the host and the network. Capabilities: SSH reverse tunnel (persistent remote access), mitmproxy (SSL interception), nmap scanning, DNS spoofing. Management via SSH: autossh tunnel to C2. Default IP: 172.16.84.1. Compliance use: tests whether network monitoring (DE.CM-7) detects unauthorized inline network implants. Evidence: connection log, traffic capture, detection timestamp.",
+      tags: ["hak5", "lan-turtle", "network-implant", "compliance-testing", "reverse-tunnel"],
+    },
+    {
+      framework: "HAK5",
+      section_id: "compliance-mapping",
+      title: "Hak5 Tools — CMMC/NIST Compliance Control Mapping",
+      content: "Hak5 tool-to-control mapping for authorized compliance testing: Bash Bunny (USB attack) → PE.L1-3.10.1 (physical access), AC.L2-3.1.18 (removable media), CM.L2-3.4.6 (autorun prevention). O.M.G. Cable (HID implant) → PE.L1-3.10.1, AC.L1-3.1.1 (authorized access). Shark Jack (inline Ethernet) → SC.L1-3.13.1 (network boundary), DE.CM-7 (monitoring). WiFi Pineapple (wireless MITM) → AC.L1-3.1.2 (wireless access), SC.L2-3.13.8 (encryption). LAN Turtle (covert implant) → DE.CM-7 (monitoring), AU.L2-3.3.1 (audit logs). All test results should be uploaded as loot, tagged with control IDs, and sealed with CRTA receipt via BBWQ-CR.",
+      tags: ["hak5", "cmmc", "nist", "compliance-mapping", "control-evidence"],
+    },
+    {
+      framework: "HAK5",
+      section_id: "loot-handling",
+      title: "Hak5 Loot Collection and Evidence Handling",
+      content: "Best practices for loot collection in compliance testing: 1) All loot files must be collected from F:\\loot\\ (Windows) or /root/loot/ (Shark Jack/LAN Turtle) immediately after payload execution. 2) Upload loot to GP Loot Vault via POST /hak5-bbw/loot with PENTEST_API_KEY. 3) Classify each loot item with a loot_class (patch-audit, network-survey, usb-history, credential-recon, autorun-check, firewall-state). 4) CMMC/NIST tags are auto-applied based on loot_class. 5) Close the test campaign to generate a CRTA-sealed BBWQ-CR receipt that can be used as formal evidence in a CMMC audit. Chain of custody: loot SHA-256 is recorded on upload; campaign CRTA seals the Merkle root of all loot hashes.",
+      tags: ["hak5", "loot", "evidence", "chain-of-custody", "cmmc-audit"],
+    },
+    {
+      framework: "HAK5",
+      section_id: "safe-testing-practices",
+      title: "Hak5 Safe Testing Practices — Authorized Use Only",
+      content: "All Hak5 testing MUST be conducted only on systems you own or have explicit written authorization to test. Before any test: 1) Obtain written scope-of-engagement (SOE) document signed by system owner. 2) Confirm test window and notify IT/SOC team to avoid triggering incident response. 3) Document target host(s), IP range, and authorized actions in a GP Campaign. 4) Ensure LSOA agent USB watcher is running to log device attach events. During test: use LED status to monitor payload state (CYAN=running, GREEN=success, RED=error). After test: retrieve loot immediately, upload to GP Loot Vault, close campaign with CRTA seal. Never leave a Bash Bunny plugged in after testing — a plugged-in Bunny in non-arming mode will auto-execute its payload on reconnect.",
+      tags: ["hak5", "safe-testing", "authorized-use", "scope-of-engagement", "compliance"],
+    },
+    {
+      framework: "HAK5",
+      section_id: "packet-squirrel-overview",
+      title: "Packet Squirrel — Passive Packet Mirror Reference",
+      content: "The Hak5 Packet Squirrel is an inline network tool that passively mirrors packets between two Ethernet ports while executing payloads. Unlike the Shark Jack (active), the Packet Squirrel is transparent to the network. Switch positions: LEFT = tcpdump (passive capture), MIDDLE = arming (SSH at 172.16.32.1), RIGHT = custom payload.sh. Capabilities: full packet capture (pcap), DNS spoof, nmap scan, openvpn tunnel. Loot: pcap files saved to USB storage, retrieved via SSH. Compliance use: validates DE.CM-7 continuous monitoring — does your SIEM detect an inline passive tap? Payload exit codes: 0=success (GREEN LED), non-zero=error (RED LED).",
+      tags: ["hak5", "packet-squirrel", "passive-capture", "compliance-testing", "packet-mirror"],
+    },
+  ];
+
+  let inserted = 0;
+  for (const s of hak5Seeds) {
+    try {
+      const cpCompress = (text: string) => ({ compressedPayload: Buffer.from(text).toString("base64"), sealTag: "hak5-seed", cps: 50 });
+      const compressed = cpCompress(s.content);
+      const r = await pool.query(
+        `INSERT INTO fda_corpus_chunks (framework, section_id, title, content, compressed_payload, seal_tag, cps, tags)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (framework, section_id) DO NOTHING`,
+        [s.framework, s.section_id, s.title, s.content, compressed.compressedPayload, compressed.sealTag, compressed.cps, s.tags]
+      );
+      if (r.rowCount && r.rowCount > 0) inserted++;
+    } catch { /* skip */ }
+  }
+  if (inserted > 0) console.log(`[FDA] seeded ${inserted} Hak5 BBW corpus chunks`);
 }
 
 // ── Retrieval helper ──────────────────────────────────────────────────────────

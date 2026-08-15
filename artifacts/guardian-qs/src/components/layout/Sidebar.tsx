@@ -13,7 +13,7 @@ import {
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
   GitMerge, Package, Radio, Swords, Navigation, Heart, Globe, Crosshair,
-  Star, Pill, EyeOff, FileCheck2, Siren, Landmark, Inbox, Home,
+  Star, Pill, EyeOff, FileCheck2, Siren, Landmark, Inbox, Home, Usb,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -410,6 +410,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Financial Infrastructure",  path: "/financial-infrastructure",   icon: Landmark },
         { name: "Site Composer",             path: "/sovereign-site-composer",    icon: Layers },
         { name: "Home Net Sovereignty",      path: "/home-network-sovereignty",     icon: Home },
+        { name: "Home Network Logs",         path: "/hn-logs",                      icon: Radio },
+        { name: "Bash Bunny Wizard",         path: "/hak5-bunny",                   icon: Usb },
         { name: "VeriGate Sovereign Bridge", path: "/verigate-sovereign-bridge",  icon: GitMerge },
         { name: "Sovereign Platform Network", path: "/sovereign-platform-network", icon: Network },
         { name: "AI Intelligence Router",     path: "/sovereign-ai-router",       icon: Brain },
