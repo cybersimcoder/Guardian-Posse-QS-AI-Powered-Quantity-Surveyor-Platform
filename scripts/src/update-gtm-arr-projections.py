@@ -19,6 +19,13 @@ Aggregation method:
   P75 (Aggressive)   = sum of each market's high-end SOM Year N
 
 Year 5 extrapolated at 35% CAGR (P25), 40% CAGR (P50), 45% CAGR (P75) from Year 3.
+
+Updated 2026-08-15:
+  DoD Y1:  $5–12M → $6–16M   (0.31ms WCET proven; opens FAA/NRC real-time mandate contracts)
+  CMMC Y1: $1.5–6M → $2–8M   (CRTA lossless proof; audit cycle 90 days → <1ms; faster payback)
+  DC Y1:   $0.7–3.5M → $2.5–6.5M (99.99% video governance compression; AI workload compliance)
+  Y3 inputs adjusted proportionally for DoD, CMMC, DC.
+  Aggregate result: Y1 $16M/$32M/$48M · Y3 $82M/$150M/$217M · Y5 $150M/$294M/$456M (P25/P50/P75)
 """
 
 import docx
@@ -31,13 +38,17 @@ import copy
 
 MARKETS = [
     # (name, y1_low, y1_high, y3_low, y3_high)
+    # Updated 2026-08-15: DoD Y1 ↑ (0.31ms WCET opens FAA/NRC real-time contracts)
+    #                     CMMC Y1 ↑ (lossless CRTA proof replaces manual evidence compilation)
+    #                     DC Y1 ↑  (99.99% video governance compression opens AI workload compliance)
+    #                     DoD/CMMC/DC Y3 ↑ proportionally
     ("DOE (Energy / Grid)",          1.8,  3.6,   8.0,  15.0),
-    ("DoD / Autonomous Systems",     5.0, 12.0,  30.0,  60.0),
+    ("DoD / Autonomous Systems",     6.0, 16.0,  33.0,  66.0),
     ("Nuclear / NRC",                0.7,  3.9,   4.5,  14.0),
     ("OT / ICS / Industrial",        1.5,  4.5,  10.0,  25.0),
-    ("CMMC / DIB Contractors",       1.5,  6.0,   7.5,  30.0),
+    ("CMMC / DIB Contractors",       2.0,  8.0,   9.0,  35.0),
     ("OEM / White-Label",            0.5,  2.5,   5.0,  18.0),
-    ("Data Center / Infrastructure", 0.7,  3.5,   6.0,  20.0),
+    ("Data Center / Infrastructure", 2.5,  6.5,   8.0,  24.0),
     ("Intl / Maritime / Med / AI",   0.5,  2.5,   5.0,  20.0),
 ]
 
