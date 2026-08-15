@@ -119,7 +119,7 @@ router.post(
   async (req: Request, res: Response) => {
     try {
       const user = (req as any).user;
-      const channelId = parseInt(req.params.id, 10);
+      const channelId = parseInt(req.params["id"] as string, 10);
       const { plaintext, deliveryRoute } = req.body as { plaintext?: string; deliveryRoute?: string };
 
       if (!plaintext || typeof plaintext !== "string" || plaintext.trim().length < 1) {
@@ -174,7 +174,7 @@ router.get(
   ["/api/sxc/channels/:id/messages", "/api-server/api/sxc/channels/:id/messages"],
   async (req: Request, res: Response) => {
     try {
-      const channelId = parseInt(req.params.id, 10);
+      const channelId = parseInt(req.params["id"] as string, 10);
       const { rows } = await pool.query(
         `SELECT id, sender_email, plaintext, crta_tag, prev_crta_tag,
                 delivery_status, delivery_route, sent_at
@@ -201,7 +201,7 @@ router.get(
   ["/api/sxc/channels/:id/audit", "/api-server/api/sxc/channels/:id/audit"],
   async (req: Request, res: Response) => {
     try {
-      const channelId = parseInt(req.params.id, 10);
+      const channelId = parseInt(req.params["id"] as string, 10);
       const { rows: [ch] } = await pool.query(`SELECT * FROM sxc_channels WHERE id = $1`, [channelId]);
       if (!ch) { res.status(404).json({ error: "channel not found" }); return; }
       const { rows: messages } = await pool.query(
