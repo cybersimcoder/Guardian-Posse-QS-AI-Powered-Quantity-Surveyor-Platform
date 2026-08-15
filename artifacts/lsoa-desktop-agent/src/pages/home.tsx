@@ -110,6 +110,11 @@ export default function Home() {
       title: "Agent Qualification Receipt",
       icon: <Fingerprint className="w-5 h-5 text-secondary" />,
       desc: "Self-proving posture. Verifies model provenance, tool catalog hash, and M365 scope on every launch. CRTA-signed."
+    },
+    {
+      title: "Compliance Automation & Control",
+      icon: <ShieldCheck className="w-5 h-5 text-primary" />,
+      desc: "Cryptographic control gate on every agent action. CRTA-chained trigger → risk-scored gate → 5-hop evidence pipeline → multi-system reconciliation. Human approval required for risk ≥ 80. Every decision is audit-replayable."
     }
   ];
 
