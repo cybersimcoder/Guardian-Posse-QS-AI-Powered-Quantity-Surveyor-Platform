@@ -647,14 +647,14 @@ export default function Home() {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium mb-7"
                 style={{ border: "1px solid rgba(0,229,255,0.45)", background: "rgba(0,229,255,0.10)", color: "#00E5FF", boxShadow: "0 0 20px rgba(0,229,255,0.08)" }}>
                 <BrainCircuit className="w-4 h-4" />
-                <span>Engineered on Gilbert's Worthy Performance · W = A / B</span>
+                <span>AI recruiting for nuclear, medical &amp; cleared talent</span>
               </div>
 
               <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-bold mb-6 leading-[1.05]">
-                Verified contacts.{" "}
-                <span className="block">Staged candidates.</span>
+                Find the 5 who fit.{" "}
+                <span className="block">Not the 500</span>
                 <span className="gold-text italic relative inline-block">
-                  Audited
+                  who don't.
                   <motion.span
                     aria-hidden="true"
                     className="absolute -bottom-2 left-0 h-[3px] bg-gold/70 rounded-full"
@@ -662,18 +662,17 @@ export default function Home() {
                     animate={{ width: "100%" }}
                     transition={{ duration: 1.2, delay: 0.6, ease: "easeOut" }}
                   />
-                </span>{" "}
-                outcomes.
+                </span>
               </h1>
 
               <p className="text-lg text-white/75 mb-7 font-sans leading-relaxed max-w-xl">
-                Kojie Talent Scout is engineered against Thomas Gilbert's worthy-performance ratio:
-                the durable accomplishments you produce, divided by the credits and minutes spent
-                producing them. Organized by <span className="text-[#00E5FF] font-medium">vertical</span> —
-                starter scouts ship for nuclear D&amp;D, reactor engineering, ICS cybersecurity, and now
-                medical (physicians, hospitalists, NPs) — with the same typed model underneath, so two
-                recruiters in two professions see the same candidate the same way and a third vertical
-                (legal, finance, life sciences) spins up without a code change.
+                Generic tools return keyword matches. Nuclear D&amp;D projects stall because recruiters can't
+                tell a MARSSIM surveyor from a radiation worker. Hospitalist slots stay open for months because
+                sourcing tools don't know what "float-capable" actually means. Cleared roles sit unfilled
+                because no one scoped the search right the first time.
+                {" "}<span className="text-[#00E5FF] font-medium">Kojie Talent Scout</span> was built for
+                exactly these verticals — sourcing, staging, and scoring candidates by what they've actually
+                accomplished, so you place the right person and stop burning credits on the wrong ones.
               </p>
 
               {/* Vertical chips — now real <Link>s into the four launched
