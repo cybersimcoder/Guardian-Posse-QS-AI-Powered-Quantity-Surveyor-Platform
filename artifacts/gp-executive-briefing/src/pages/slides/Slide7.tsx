@@ -423,7 +423,7 @@ const Slide7: React.FC = () => {
             fontSize: "calc(14pt * var(--pptx-font-scale, 1))",
             fontFamily: "'Inter', sans-serif",
             color: "#99AABB"
-          }}>{"A single 1 GW hyperscale facility spends ~$100M/year on energy. AI inference loads inflate that further. Guardian Posse's governance codec cuts transmitted data by 90% at source \u2014 before storage, cooling, and network costs accumulate. The codec is the highest-leverage energy intervention in the AI stack."}</span></p></div><div key={18} style={{
+          }}>{"A single 1 GW hyperscale facility spends ~$100M/year on energy. AI inference loads inflate that further. Guardian Posse\u2019s governance codec cuts transmitted data by 90%+ at source \u2014 before storage, cooling, and network costs accumulate. The governance codeword is 48 B/frame at all resolutions: a 4K stream and a 480p stream consume the same 11.5 Kbps of governance bandwidth at 30 fps. The codec is the highest-leverage energy intervention in the AI stack."}</span></p></div><div key={18} style={{
         position: "absolute",
         left: "873.6px",
         top: "403.2px",

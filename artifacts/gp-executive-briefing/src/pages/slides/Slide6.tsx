@@ -560,7 +560,7 @@ const Slide6: React.FC = () => {
             fontSize: "calc(14pt * var(--pptx-font-scale, 1))",
             fontFamily: "'Inter', sans-serif",
             color: "#99AABB"
-          }}>{"Only pre-approved compression operations are permitted. Any deviation causes an immediate governance failure \u2014 not silent degradation. The allowlist is itself receipted in Nucleus."}</span></p></div><div key={26} style={{
+          }}>{"Only pre-approved compression operations are permitted. Any deviation causes an immediate governance failure \u2014 not silent degradation. The allowlist is itself receipted in Nucleus. Codeword spec: 48 B/frame (pHash 8B + CRTA tag 32B + seq/ts 8B) · 0.31 ms WCET/frame deterministic · 11.5 Kbps at broadcast 30 fps, resolution-independent · lossless roundtrip proven by CRTA chain root match."}</span></p></div><div key={26} style={{
         position: "absolute",
         left: "28.8px",
         top: "662.4px",
