@@ -271,6 +271,59 @@ export default function SovereignHubPage() {
         </div>
       </div>
 
+      {/* ── Network Visibility — Two Perspectives ────────────────────────────── */}
+      <div className="mb-6">
+        <h2 className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-1">
+          Network Visibility · Cloud outside view + Desktop Agent inside view
+        </h2>
+        <p className="text-xs text-slate-700 mb-3 leading-relaxed">
+          A compromised Pi can look healthy from the cloud while behaving abnormally on the LAN. Cross-referencing both perspectives closes that gap.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Cloud Hub — Outside View */}
+          <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-xs font-mono text-emerald-500 tracking-widest uppercase">Cloud Hub — Outside View</span>
+            </div>
+            <p className="text-xs text-slate-500 leading-relaxed mb-3">
+              The Hub watches your Pi devices from the internet — it sees what each Pi exposes outward: which ports are open, what responses they serve, how they respond to cloud requests.
+            </p>
+            <div className="space-y-1.5">
+              {["External port & service fingerprint", "Cloud-reachability probe per Pi", "Cert validity + TLS version check", "Response-time anomaly detection"].map(item => (
+                <div key={item} className="flex items-center gap-2 text-xs text-slate-500">
+                  <span className="text-emerald-500 font-bold">✓</span>
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Desktop Agent — Inside View */}
+          <div className="bg-[#0f1316] border border-emerald-500/15 rounded-xl p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="h-2 w-2 rounded-full bg-amber-400" />
+              <span className="text-xs font-mono text-amber-500/80 tracking-widest uppercase">Desktop Agent — Inside View</span>
+              <span className="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded border border-amber-500/20 bg-amber-500/10 text-amber-400/70">Not connected</span>
+            </div>
+            <p className="text-xs text-slate-500 leading-relaxed mb-3">
+              The Desktop Agent runs on the same LAN as your Pis and sees what they broadcast internally — ARP presence, inside-facing ports, and traffic patterns that only exist within the subnet.
+            </p>
+            <div className="space-y-1.5 mb-4">
+              {["LAN-side ARP discovery + mDNS", "Inside-facing port fingerprint", "Subnet traffic anomaly detection", "Rogue device flagging"].map(item => (
+                <div key={item} className="flex items-center gap-2 text-xs text-slate-600">
+                  <span className="text-amber-500/60 font-bold">–</span>
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+            <a href="/sovereign-desktop-agent" className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-500 hover:text-emerald-400 transition-colors">
+              Install the Sovereign Desktop Agent to enable inside-LAN scanning →
+            </a>
+          </div>
+        </div>
+      </div>
+
       {/* ── Regulatory Coverage Map ───────────────────────────────────────────── */}
       <div className="mb-6">
         <h2 className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">

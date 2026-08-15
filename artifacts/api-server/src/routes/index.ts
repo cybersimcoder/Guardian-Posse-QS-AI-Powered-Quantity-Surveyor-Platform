@@ -444,6 +444,12 @@ router.use("/api/pi2-enclave", pi2EnclaveRouter);
 import regTrackerRouter from "./reg-tracker.js";
 router.use(regTrackerRouter);
 
+// ── LSOA Early Access — public, no auth required ─────────────────────────────
+// MUST stay before protectedRouter — anyone landing on the public product page
+// should be able to sign up without a Guardian Posse account.
+import lsoaRouter from "./lsoa.js";
+router.use(lsoaRouter);
+
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);

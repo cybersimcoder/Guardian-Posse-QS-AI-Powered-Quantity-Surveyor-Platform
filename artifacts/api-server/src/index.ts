@@ -307,6 +307,24 @@ async function runStartupTasks() {
     `);
     console.log("[DB] ai_risk_register.deployment_context column ready");
   });
+  // Ensure lsoa_early_access table exists for FAM-LSOA early access signups.
+  await step("migrateLsoaEarlyAccess", async () => {
+    const { pool } = await import("@workspace/db");
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS lsoa_early_access (
+        id          SERIAL PRIMARY KEY,
+        name        TEXT        NOT NULL,
+        email       TEXT        NOT NULL UNIQUE,
+        os          TEXT        NOT NULL DEFAULT 'unknown',
+        uses_ollama BOOLEAN     NOT NULL DEFAULT FALSE,
+        notes       TEXT,
+        created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    console.log("[DB] lsoa_early_access table ready");
+  });
+
   // Ensure contract_value column exists on leads for deployments that pre-date
   // the task #1012 schema addition (contractValue integer on leadsTable).
   await step("migrateLeadsContractValue", async () => {

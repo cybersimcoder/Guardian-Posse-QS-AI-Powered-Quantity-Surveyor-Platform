@@ -1,4 +1,6 @@
+import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import { getApiBase } from "@/lib/api";
 
 const bg       = "#080b0d";
 const card     = "#0f1316";
@@ -149,6 +151,34 @@ const STEPS = [
 ];
 
 export default function SovereignDesktopAgent() {
+  const [showModal, setShowModal]   = useState(false);
+  const [formName, setFormName]     = useState("");
+  const [formEmail, setFormEmail]   = useState("");
+  const [formOs, setFormOs]         = useState<"windows" | "macos" | "linux">("macos");
+  const [formOllama, setFormOllama] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted]   = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
+  async function handleEarlyAccess(e: React.FormEvent) {
+    e.preventDefault();
+    if (submitting || submitted) return;
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const res = await fetch(`${getApiBase()}/lsoa/early-access`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: formName, email: formEmail, os: formOs, usesOllama: formOllama }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setSubmitted(true);
+    } catch {
+      setSubmitError("Something went wrong — email kojie@guardianposse.com directly.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
   return (
     <div style={{ background: bg, minHeight: "100vh", fontFamily: "'Raleway', system-ui, sans-serif", color: fg, position: "relative" }}>
       <SiteMeta
@@ -421,16 +451,115 @@ export default function SovereignDesktopAgent() {
           <p style={{ fontSize: 14, color: mutedHi, lineHeight: 1.65, margin: "0 auto 24px", maxWidth: 560 }}>
             The GP Sovereign Desktop Agent is in active development. Early access opens to Guardian Posse subscribers first. No cloud lock-in. No subscription for the local features. One download.
           </p>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 12, padding: "16px 32px", background: "rgba(0,200,160,0.20)", border: `1px solid ${primary}`, borderRadius: 14, cursor: "default" }}>
+          <button
+            onClick={() => { setShowModal(true); setSubmitted(false); setSubmitError(""); }}
+            style={{ display: "inline-flex", alignItems: "center", gap: 12, padding: "16px 32px", background: "rgba(0,200,160,0.20)", border: `1px solid ${primary}`, borderRadius: 14, cursor: "pointer", outline: "none", transition: "background 0.2s" }}
+            onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,200,160,0.30)")}
+            onMouseLeave={e => (e.currentTarget.style.background = "rgba(0,200,160,0.20)")}
+          >
             <div style={{ width: 8, height: 8, borderRadius: "50%", background: gold, boxShadow: `0 0 10px ${gold}` }} />
-            <span style={{ fontSize: 14, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 700, letterSpacing: "0.06em" }}>Notify me when early access opens →</span>
-          </div>
+            <span style={{ fontSize: 14, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 700, letterSpacing: "0.06em" }}>Request early access →</span>
+          </button>
           <div style={{ marginTop: 16, fontSize: 11, color: muted, fontFamily: "'JetBrains Mono', monospace" }}>
             Contact: gpcybersecurity.com · kojie@guardianposse.com
           </div>
         </div>
 
       </div>
+
+      {/* ── EARLY ACCESS MODAL ─────────────────────────────────────────────── */}
+      {showModal && (
+        <div
+          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.80)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}
+          onClick={() => setShowModal(false)}
+        >
+        <div
+          style={{ background: card, border: `1px solid ${primaryBorder}`, borderRadius: 20, padding: "36px 32px", maxWidth: 460, width: "100%" }}
+          onClick={e => e.stopPropagation()}
+        >
+          {submitted ? (
+            <div style={{ textAlign: "center", padding: "16px 0" }}>
+              <div style={{ fontSize: 32, marginBottom: 16 }}>✓</div>
+              <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 700, color: fg, margin: "0 0 10px" }}>You're on the list.</h3>
+              <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6, margin: "0 0 24px" }}>
+                We reach out before anyone else. Expect an email when early access opens — usually 48h before the public announcement.
+              </p>
+              <button onClick={() => setShowModal(false)} style={{ padding: "10px 24px", background: primaryDim, border: `1px solid ${primary}`, borderRadius: 10, color: primary, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", cursor: "pointer", fontWeight: 700 }}>
+                Close
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleEarlyAccess}>
+              <div style={{ fontSize: 9, color: primary, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>GP Sovereign Desktop Agent · Early Access</div>
+              <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 700, color: fg, margin: "0 0 20px", lineHeight: 1.1 }}>
+                Reserve your spot before we go wide.
+              </h3>
+
+              <div style={{ marginBottom: 14 }}>
+                <label style={{ display: "block", fontSize: 10, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 6 }}>Full name</label>
+                <input
+                  required value={formName} onChange={e => setFormName(e.target.value)}
+                  style={{ width: "100%", padding: "10px 14px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, color: fg, fontSize: 13, outline: "none", boxSizing: "border-box" }}
+                  placeholder="Jane Smith"
+                />
+              </div>
+
+              <div style={{ marginBottom: 14 }}>
+                <label style={{ display: "block", fontSize: 10, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 6 }}>Work email</label>
+                <input
+                  required type="email" value={formEmail} onChange={e => setFormEmail(e.target.value)}
+                  style={{ width: "100%", padding: "10px 14px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, color: fg, fontSize: 13, outline: "none", boxSizing: "border-box" }}
+                  placeholder="jane@company.com"
+                />
+              </div>
+
+              <div style={{ marginBottom: 14 }}>
+                <label style={{ display: "block", fontSize: 10, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 6 }}>Primary machine</label>
+                <div style={{ display: "flex", gap: 8 }}>
+                  {(["macos", "windows", "linux"] as const).map(os => (
+                    <button
+                      key={os} type="button"
+                      onClick={() => setFormOs(os)}
+                      style={{ flex: 1, padding: "8px 0", background: formOs === os ? primaryDim : cardDeep, border: `1px solid ${formOs === os ? primary : border}`, borderRadius: 8, color: formOs === os ? primary : muted, fontSize: 11, fontFamily: "'JetBrains Mono', monospace", cursor: "pointer", fontWeight: formOs === os ? 700 : 400, textTransform: "capitalize" }}
+                    >
+                      {os === "macos" ? "macOS" : os.charAt(0).toUpperCase() + os.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ marginBottom: 20, display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }} onClick={() => setFormOllama(v => !v)}>
+                <div style={{ width: 18, height: 18, borderRadius: 4, border: `1px solid ${formOllama ? primary : border}`, background: formOllama ? primaryDim : cardDeep, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  {formOllama && <span style={{ color: primary, fontSize: 11, fontWeight: 700 }}>✓</span>}
+                </div>
+                <span style={{ fontSize: 12, color: mutedHi }}>I already run Ollama or LM Studio locally</span>
+              </div>
+
+              {submitError && (
+                <div style={{ marginBottom: 14, padding: "10px 14px", background: "rgba(248,113,113,0.10)", border: "1px solid rgba(248,113,113,0.25)", borderRadius: 8, fontSize: 12, color: red }}>
+                  {submitError}
+                </div>
+              )}
+
+              <div style={{ display: "flex", gap: 10 }}>
+                <button
+                  type="submit" disabled={submitting}
+                  style={{ flex: 1, padding: "13px 0", background: submitting ? primaryDim : "rgba(0,200,160,0.20)", border: `1px solid ${primary}`, borderRadius: 10, color: primary, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", cursor: submitting ? "not-allowed" : "pointer", fontWeight: 700 }}
+                >
+                  {submitting ? "Saving…" : "Request early access →"}
+                </button>
+                <button
+                  type="button" onClick={() => setShowModal(false)}
+                  style={{ padding: "13px 18px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 10, color: muted, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", cursor: "pointer" }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+      )}
     </div>
   );
 }
