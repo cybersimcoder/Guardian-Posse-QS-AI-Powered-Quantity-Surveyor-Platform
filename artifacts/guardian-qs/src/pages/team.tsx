@@ -168,15 +168,27 @@ export default function Team() {
 
         <div style={{ textAlign: "center", marginBottom: 48 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 16px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.16em", fontWeight: 700, marginBottom: 20 }}>
-            ◆ THE TEAM · GUARDIAN POSSE, LLC
+            ◆ Meet the Team · Guardian Posse, LLC
           </div>
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(36px, 6vw, 60px)", fontWeight: 700, lineHeight: 1.05, margin: "0 auto 14px", letterSpacing: "-0.015em", maxWidth: 820 }}>
             Built by the people who<br />
             <span style={{ color: primary }}>live in the problem.</span>
           </h1>
-          <p style={{ fontSize: 16, color: mutedHi, lineHeight: 1.55, margin: "0 auto", maxWidth: 660 }}>
+          <p style={{ fontSize: 16, color: mutedHi, lineHeight: 1.55, margin: "0 auto 24px", maxWidth: 660 }}>
             Nuclear decommissioning operators, military veterans, cybersecurity architects, and AI engineers — united by one standard: <span style={{ color: fg }}>verification before publication.</span>
           </p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 12, maxWidth: 900, margin: "0 auto", textAlign: "left" }}>
+            {[
+              { color: primary, label: "Why we came together", text: "We kept running into the same wall — AI tools that produce answers you can't trace, can't defend, and can't hand to a regulator. We decided to build the alternative." },
+              { color: gold, label: "What we do together", text: "Each person owns a different part of the problem: platform engineering, cybersecurity operations, web and product execution, and field hardware. Together we ship verified AI tools for the industries that can least afford to get the answer wrong." },
+              { color: violet, label: "Our standard", text: "Every number published by this platform is math-gated by four independent AI models, hash-chained for traceability, and provable on demand. If it can't be defended in front of a regulator, it doesn't ship." },
+            ].map(item => (
+              <div key={item.label} style={{ padding: "18px 20px", background: card, border: `1px solid ${border}`, borderLeft: `2px solid ${item.color}`, borderRadius: 12 }}>
+                <div style={{ fontSize: 9, color: item.color, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 700, marginBottom: 8 }}>{item.label}</div>
+                <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.65, margin: 0 }}>{item.text}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 520px), 1fr))", gap: 20 }}>

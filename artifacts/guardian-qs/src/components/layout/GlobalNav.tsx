@@ -72,7 +72,7 @@ const SCHEDULES_MENU: DropdownMenuDef = {
         { name: "Knowledge Graph",         path: "/knowledge-graph",      icon: Network },
         { name: "Baselines",               path: "/baselines",             icon: GitMerge },
         { name: "Baseline Compare",        path: "/baseline-compare",      icon: ArrowRightLeft },
-        { name: "Reg Assist",              path: "/reg-assist",           icon: FileText },
+        { name: "Regulation Assistant",    path: "/reg-assist",           icon: FileText },
       ],
     },
     {
@@ -95,9 +95,9 @@ const PLATFORM_MENU: DropdownMenuDef = {
   icon: Sparkles,
   groups: [
     {
-      label: "Tools",
+      label: "Quick Access",
       items: [
-        { name: "How It Works",         path: "/intelligence",   icon: Sparkles },
+        { name: "See How It Works",     path: "/intelligence",   icon: Sparkles },
         { name: "Field Mode",           path: "/field-mode",     icon: Hammer },
         { name: "System Reports",       path: "/reports",        icon: FileText },
         { name: "Project Calendar",     path: "/calendar",       icon: CalendarDays },
@@ -105,13 +105,13 @@ const PLATFORM_MENU: DropdownMenuDef = {
       ],
     },
     {
-      label: "Community",
+      label: "About Us",
       items: [
-        { name: "About GP",             path: "/about",          icon: Globe },
-        { name: "Team",                 path: "/team",           icon: Users },
-        { name: "Family",               path: "/family",         icon: Heart },
-        { name: "Blogs",                path: "/blogs",          icon: FileText },
-        { name: "Careers",              path: "/careers",        icon: Briefcase },
+        { name: "Who We Are",           path: "/about",          icon: Globe },
+        { name: "Meet the Team",        path: "/team",           icon: Users },
+        { name: "GP Family",            path: "/family",         icon: Heart },
+        { name: "Blog",                 path: "/blogs",          icon: FileText },
+        { name: "Join the Team",        path: "/careers",        icon: Briefcase },
       ],
     },
   ],
@@ -148,7 +148,7 @@ const NUCLEAR_MENU: DropdownMenuDef = {
       ],
     },
     {
-      label: "HP Field Calculators",
+      label: "Health Physics Calculators",
       items: [
         { name: "DAC Calculator",            path: "/calc/dac-calculator",                   icon: Radiation },
         { name: "Air Sample Calculator",     path: "/calc/air-sample-calculator",            icon: Activity },
@@ -163,7 +163,7 @@ const NUCLEAR_MENU: DropdownMenuDef = {
       ],
     },
     {
-      label: "More Nuclear Tools",
+      label: "Additional Tools",
       items: [
         { name: "All Nuclear Calculators",   path: "/kojie-tools/",                          icon: Star,      external: true },
         { name: "MARSSIM Software",          path: "/calc/marssim-software",                 icon: BookOpen },

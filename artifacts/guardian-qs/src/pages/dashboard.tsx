@@ -121,12 +121,12 @@ export default function Dashboard() {
       >
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <div className="text-[10px] tracking-[0.2em] text-[#FFB800] mb-1.5">GUARDIAN POSSE™ · NUCLEAR D&amp;D INTELLIGENCE LAYER</div>
+            <div className="text-[10px] tracking-[0.2em] text-[#FFB800] mb-1.5">GUARDIAN POSSE™ · AI-VERIFIED NUCLEAR D&amp;D</div>
             <div className="font-display text-xl text-foreground">
               Engineering reports you can <em className="text-[#FFB800] not-italic">prove</em>, not just print.
             </div>
             <div className="text-xs text-muted-foreground mt-1">
-              4× AI consensus · sha256 receipts · 24/7 reg monitor · 263 calculators · 30+ regulations
+              Four AI models check every number · traceable receipts · 263 calculators · 30+ regulations
             </div>
           </div>
           <div className="text-sm font-mono text-primary group-hover:translate-x-1 transition-transform">
@@ -137,9 +137,9 @@ export default function Dashboard() {
 
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-display font-bold text-foreground">Active Projects</h1>
+          <h1 className="text-3xl font-display font-bold text-foreground">Your Projects</h1>
           <p className="text-muted-foreground mt-1">
-            Kojie command center — nuclear D&D project management and gateway to 263 free engineering calculators across 22 domains.
+            Start or open a nuclear D&D project to access your schedule, MARSSIM surveys, compliance tools, and 263 engineering calculators — all in one place.
           </p>
         </div>
         <div className="flex items-center gap-3">

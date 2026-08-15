@@ -67,22 +67,38 @@ export function AboutPage({
             style={{ height: 88, width: 88, objectFit: "contain", marginBottom: 20, filter: "drop-shadow(0 0 22px rgba(0,200,160,0.35))" }}
           />
           <div style={{ marginBottom: 6, fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.42)", letterSpacing: "0.22em", textTransform: "uppercase" }}>
-            CRITICAL INFRASTRUCTURE AI GOVERNANCE
+            Guardian Posse, LLC · Russellville, AR
           </div>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 18px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.14em", fontWeight: 700, marginBottom: 24 }}>
             <span style={{ width: 7, height: 7, borderRadius: "50%", background: primary, boxShadow: `0 0 8px ${primary}`, animation: "gp-pulse 1.6s ease-in-out infinite" }} />
-            THE COMPANY · EST. 2024
+            Who We Are · Est. 2024
           </div>
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(44px, 7vw, 72px)", fontWeight: 700, lineHeight: 1.0, margin: "0 auto 16px", letterSpacing: "-0.02em", maxWidth: 940 }}>
             We catch hallucinations.<br />
             <em style={{ color: gold }}>Cryptographically.</em>
           </h1>
           <p style={{ fontSize: 17, color: mutedHi, lineHeight: 1.55, margin: "0 auto", maxWidth: 720 }}>
-            One verified AI engine. Three audiences. Three products. Every answer math-gated by a four-model consensus and stamped with a sha256 receipt chain — so it can be defended in front of a regulator. <span style={{ color: fg }}>Audit-ready by construction.</span>
+            One verified AI engine. Three products. Every answer math-gated by four independent AI models and stamped with a traceable receipt — so you can defend it in front of a regulator, an inspector, or a client. <span style={{ color: fg }}>Audit-ready by construction.</span>
           </p>
         </div>
 
-        <div style={{ marginTop: 36, marginBottom: 36, padding: "28px 32px", background: card, border: `1px solid ${primaryBorder}`, borderLeft: `3px solid ${primary}`, borderRadius: 16, textAlign: "center" }}>
+        {/* Origin story — who we are and why we built this */}
+        <div style={{ marginBottom: 36, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: 16 }}>
+          <div style={{ padding: "26px 28px", background: card, border: `1px solid ${border}`, borderTop: `2px solid ${primary}`, borderRadius: 16 }}>
+            <div style={{ fontSize: 9, color: primary, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.20em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>The Problem We Solve</div>
+            <p style={{ fontSize: 14, color: mutedHi, lineHeight: 1.7, margin: 0 }}>
+              In nuclear decommissioning, a wrong number means a failed license termination review. In process safety, it means a bypassed interlock. In legal compliance, it means you're on your own in front of a regulator. AI gives confident answers — but confidence isn't proof. We built Guardian Posse because the industries that can least afford a wrong answer were being handed tools that couldn't explain themselves.
+            </p>
+          </div>
+          <div style={{ padding: "26px 28px", background: card, border: `1px solid ${border}`, borderTop: `2px solid ${gold}`, borderRadius: 16 }}>
+            <div style={{ fontSize: 9, color: gold, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.20em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>Who We Are</div>
+            <p style={{ fontSize: 14, color: mutedHi, lineHeight: 1.7, margin: 0 }}>
+              We're a small team from Russellville, Arkansas — nuclear decommissioning operators, military veterans, cybersecurity architects, and AI engineers. We have 28 filed inventions, active DoD security clearances, and decades of combined experience in the exact environments where getting the answer wrong has consequences. We built this platform for ourselves first, then opened it up.
+            </p>
+          </div>
+        </div>
+
+        <div style={{ marginBottom: 36, padding: "28px 32px", background: card, border: `1px solid ${primaryBorder}`, borderLeft: `3px solid ${primary}`, borderRadius: 16, textAlign: "center" }}>
           <p style={{ fontSize: "clamp(16px, 2.2vw, 20px)", color: fg, lineHeight: 1.55, margin: "0 auto 14px", maxWidth: 680, fontFamily: "'Cormorant Garamond', serif", fontStyle: "italic", fontWeight: 600 }}>
             "Show me an AI answer worth bringing to a regulator. Then we'll talk about productivity."
           </p>
@@ -94,7 +110,7 @@ export function AboutPage({
 
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
           <div style={{ height: 1, flex: 1, background: border }} />
-          <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The thesis · three layers · all required</p>
+          <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>How we make AI answers defensible</p>
           <div style={{ height: 1, flex: 1, background: border }} />
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 14, marginBottom: 36 }}>
@@ -111,7 +127,7 @@ export function AboutPage({
 
         <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: "24px 24px", marginBottom: 36 }}>
           <div style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 14, textAlign: "center" }}>
-            Anatomy of one verified answer
+            What happens every time you get an answer
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 110px), 1fr))", gap: 8, marginBottom: 14 }}>
             {[
@@ -149,7 +165,7 @@ export function AboutPage({
 
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
           <div style={{ height: 1, flex: 1, background: border }} />
-          <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>VeriGate · the verification gate</p>
+          <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The verification layer that catches the mistakes</p>
           <div style={{ height: 1, flex: 1, background: border }} />
         </div>
         <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: "24px 24px", marginBottom: 36 }}>
@@ -177,7 +193,7 @@ export function AboutPage({
 
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
           <div style={{ height: 1, flex: 1, background: border }} />
-          <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>One engine · three products · three audiences</p>
+          <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>What we've built — one engine powering three products</p>
           <div style={{ height: 1, flex: 1, background: border }} />
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 14, marginBottom: 36 }}>
@@ -224,7 +240,7 @@ export function AboutPage({
         {/* ── Standards we are reaching for ──────────────────────────── */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
           <div style={{ height: 1, flex: 1, background: border }} />
-          <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Standards we are reaching for · honest posture</p>
+          <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Where we stand against each standard — no spin</p>
           <div style={{ height: 1, flex: 1, background: border }} />
         </div>
         <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: "24px 24px", marginBottom: 22 }}>
