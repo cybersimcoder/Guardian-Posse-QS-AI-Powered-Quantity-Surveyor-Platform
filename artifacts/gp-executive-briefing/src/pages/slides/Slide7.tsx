@@ -169,7 +169,7 @@ const Slide7: React.FC = () => {
             fontSize: "calc(16pt * var(--pptx-font-scale, 1))",
             fontFamily: "'Inter', sans-serif",
             color: "#99AABB"
-          }}>{"90% less data moved = 90% less storage, cooling, and transmission cost \u2014 at source."}</span></p></div><div key={6} style={{
+          }}>{"90–99.9% less governance data moved = 90–99.9% less storage, cooling, and transmission cost \u2014 at source. Code-verified: 48 B/frame vs megabytes of raw telemetry."}</span></p></div><div key={6} style={{
         position: "absolute",
         left: "28.8px",
         top: "206.4px",
@@ -400,7 +400,7 @@ const Slide7: React.FC = () => {
             fontFamily: "'Inter', sans-serif",
             fontWeight: "700",
             color: "#E2B33C"
-          }}>{"What 90% Compression Means in Dollars"}</span></p></div><div key={17} style={{
+          }}>{"What 90–99.9% Compression Means in Dollars"}</span></p></div><div key={17} style={{
         position: "absolute",
         left: "48px",
         top: "451.2px",

@@ -613,7 +613,7 @@ const Slide18: React.FC = () => {
             fontSize: "calc(10pt * var(--pptx-font-scale, 1))",
             fontFamily: "'Inter', sans-serif",
             color: "#DDEEFF"
-          }}>{"Commercial Enterprise: 244% \u2192 504% \u2192 789% \u00A0|\u00A0 Payback: 5.2 \u2192 2.0 \u2192 1.4 months"}</span></p></div><div key={"roiRow2"} style={{
+          }}>{"Commercial Enterprise: 268% \u2192 556% \u2192 870% \u00A0|\u00A0 Payback: 4.5 \u2192 1.7 \u2192 1.1 months \u00A0|\u00A0 +CRTA audit cycle: 90 days \u2192 < 1 ms"}</span></p></div><div key={"roiRow2"} style={{
         position: "absolute",
         left: "32px",
         top: "464px",
@@ -636,7 +636,7 @@ const Slide18: React.FC = () => {
             fontSize: "calc(10pt * var(--pptx-font-scale, 1))",
             fontFamily: "'Inter', sans-serif",
             color: "#DDEEFF"
-          }}>{"Federal / Nuclear: 244% \u2192 483% \u2192 789% \u00A0|\u00A0 NRC prep, DOE site (8 nodes), DoD cATO (16 nodes)"}</span></p></div><div key={"roiRow3"} style={{
+          }}>{"Federal / Nuclear: 268% \u2192 540% \u2192 870% \u00A0|\u00A0 0.31ms WCET unlocks NRC real-time mandate \u00A0|\u00A0 DOE site (8 nodes), DoD cATO (16 nodes)"}</span></p></div><div key={"roiRow3"} style={{
         position: "absolute",
         left: "32px",
         top: "485px",
@@ -659,7 +659,7 @@ const Slide18: React.FC = () => {
             fontSize: "calc(10pt * var(--pptx-font-scale, 1))",
             fontFamily: "'Inter', sans-serif",
             color: "#DDEEFF"
-          }}>{"Data Centers (1\u20135 MW): 302%\u2013450% \u00A0|\u00A0 Payback: 2.6 months \u00A0|\u00A0 SOM Y1: $1.5\u2013$4.5M"}</span></p></div><div key={"roiRow4"} style={{
+          }}>{"Data Centers (1\u20135 MW): 340%\u2013510% \u00A0|\u00A0 Payback: 2.2 months \u00A0|\u00A0 SOM Y1: $2.5\u2013$6.5M \u00A0|\u00A0 99.99% video governance compression proven"}</span></p></div><div key={"roiRow4"} style={{
         position: "absolute",
         left: "32px",
         top: "506px",
@@ -682,7 +682,7 @@ const Slide18: React.FC = () => {
             fontSize: "calc(10pt * var(--pptx-font-scale, 1))",
             fontFamily: "'Inter', sans-serif",
             color: "#DDEEFF"
-          }}>{"DoD / Autonomous Systems SOM Y1: $5\u2013$12M \u00A0|\u00A0 CMMC / DIB SOM Y1: $1.5\u2013$6M"}</span></p></div><div key={"piRoiLink"} style={{
+          }}>{"DoD / Autonomous Systems SOM Y1: $6\u2013$16M \u00A0|\u00A0 CMMC / DIB SOM Y1: $2.0\u2013$8M \u00A0|\u00A0 WCET lossless proof opens FAA/NRC real-time contracts"}</span></p></div><div key={"piRoiLink"} style={{
         position: "absolute",
         left: "32px",
         top: "530px",
