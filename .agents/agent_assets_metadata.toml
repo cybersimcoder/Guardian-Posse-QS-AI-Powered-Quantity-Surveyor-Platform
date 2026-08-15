@@ -626,8 +626,8 @@ title = "GP Mastery Study Guide HTML — Updated with LSOA"
 description = "14 LSOA references across Module 3, 4, 7, 9, and 14 — including capability table, two-perspective architecture diagram, comparison table, terminology entry, and live-products card."
 
 [[outputs]]
-id = "cYfXiF3UdOIR7SSyVb6zH"
-uri = "file://attached_assets/GP_Mastery_Study_Guide_2026.docx"
+id = "mwaU2YlFtTjiiPArjjdTH"
+uri = "file://artifacts/gp-mastery/public/GP_Mastery_Study_Guide.docx"
 type = "word_document"
-title = "GP Mastery Technical Guide — System Architecture Flow Added"
-description = "Module 4 now includes the 6-node architecture flow diagram: Pi Node (SpiderClaw + Nucleus) → mTLS Relay → Mac Hub → VeriGate A+B → AI Governer → Evidence Vault (HMAC Sealed), styled with dark navy nodes and teal subtitles."
+title = "GP Mastery Study Guide DOCX — Complete"
+description = "700 paragraphs · 107 headings · 23 tables. Rebuilt from the full study-guide.html: all Plain English callouts, Common Technical Questions, How Many Agents, How to Verify a Vault Record, Nucleus Video Codec (GHVC-CR), Acronym Glossary, Speaker Quick Reference, LSOA, all 11 verticals, and all other previously missing sections."
