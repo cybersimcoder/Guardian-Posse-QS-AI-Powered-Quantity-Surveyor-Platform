@@ -105,6 +105,10 @@ vi.mock("@workspace/db", () => ({
     }),
     delete: () => ({ where: () => Promise.resolve() }),
   },
+  // crm.ts calls pool.query() at module-init time for column bootstrap
+  pool: {
+    query: () => Promise.resolve({ rows: [] }),
+  },
   crmMeetings:       {},
   crmContacts:       {},
   crmDeals:          {},

@@ -2,7 +2,7 @@
 // FAM-BO — Offline Business Operations Continuity Chain
 // GP-#609–#612 · PCM-CCCCXCVI–CCCCXCIX
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SpiderClawPaywallGate } from '@/components/SpiderClawPaywallGate';
@@ -12,6 +12,7 @@ import {
   WifiOff, Wifi, Clock, AlertTriangle, Lock, Database,
   Terminal, Package, Layers, Building2,
   FileSpreadsheet, X, Cpu, Network, HardDrive, Zap, Cable, MonitorSmartphone,
+  Plus, Play, Globe, Bot, Webhook,
 } from 'lucide-react';
 import { PATENT_609, PATENT_610, PATENT_611, PATENT_612 } from '@/lib/patent';
 
@@ -248,6 +249,492 @@ const USE_CASES = [
     bg:   'bg-rose-400/8 border-rose-500/20',
   },
 ];
+
+// ─── Local Automation Bridge — LSOA + Zapier + MCP ───────────────────────────
+
+type ZapierHook = { id: string; name: string; webhook_url: string; event_type: string; fire_count: number; active?: boolean };
+type McpStatus  = { available: boolean; reason?: string; endpoint?: string };
+type BridgeTab  = 'lsoa' | 'zapier' | 'mcp';
+
+const BRIDGE_TABS: { id: BridgeTab; label: string; icon: React.ElementType; color: string }[] = [
+  { id: 'lsoa',   label: 'Desktop Agent',       icon: Bot,     color: 'text-violet-400' },
+  { id: 'zapier', label: 'Zapier Automation',   icon: Zap,     color: 'text-orange-400' },
+  { id: 'mcp',    label: 'MCP Local Tools',     icon: Network, color: 'text-cyan-400'   },
+];
+
+function LocalAutomationBridge() {
+  const [tab,       setTab]       = useState<BridgeTab>('lsoa');
+  const [hooks,     setHooks]     = useState<ZapierHook[]>([]);
+  const [mcpStatus, setMcpStatus] = useState<McpStatus | null>(null);
+  const [hookName,  setHookName]  = useState('');
+  const [hookUrl,   setHookUrl]   = useState('');
+  const [hookEvent, setHookEvent] = useState('task_complete');
+  const [mcpTool,   setMcpTool]   = useState('');
+  const [mcpArgs,   setMcpArgs]   = useState('{}');
+  const [result,    setResult]    = useState<string | null>(null);
+  const [busy,      setBusy]      = useState(false);
+
+  useEffect(() => {
+    fetch('/api/offline-ops/zapier-hooks')
+      .then(r => r.json()).then(d => setHooks(d.hooks ?? [])).catch(() => {});
+    fetch('/api/offline-ops/mcp/status')
+      .then(r => r.json()).then(d => setMcpStatus(d)).catch(() => {});
+  }, []);
+
+  async function addHook() {
+    if (!hookName || !hookUrl) return;
+    setBusy(true);
+    try {
+      const r = await fetch('/api/offline-ops/zapier-hooks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: hookName, webhook_url: hookUrl, event_type: hookEvent }),
+      }).then(r => r.json());
+      if (r.ok) {
+        setHookName(''); setHookUrl('');
+        fetch('/api/offline-ops/zapier-hooks').then(r => r.json()).then(d => setHooks(d.hooks ?? [])).catch(() => {});
+      }
+    } catch {}
+    setBusy(false);
+  }
+
+  async function triggerZapier(event: string) {
+    setBusy(true); setResult(null);
+    try {
+      const r = await fetch('/api/offline-ops/zapier/trigger', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event }),
+      }).then(r => r.json());
+      setResult(r.queued
+        ? `⏸ Queued offline — fires on reconnect (task: ${r.taskId ?? '—'})`
+        : `✓ Fired: HTTP ${r.status ?? '—'}`);
+    } catch { setResult('Error triggering hook'); }
+    setBusy(false);
+  }
+
+  async function invokeMcp() {
+    if (!mcpTool.trim()) return;
+    setBusy(true); setResult(null);
+    let args: object = {};
+    try { args = JSON.parse(mcpArgs); } catch {}
+    try {
+      const r = await fetch('/api/offline-ops/mcp/invoke', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tool: mcpTool, args }),
+      }).then(r => r.json());
+      setResult(r.queued
+        ? `⏸ Queued offline — task ID: ${r.taskId ?? '—'}`
+        : JSON.stringify(r.result ?? r, null, 2));
+    } catch { setResult('Error invoking tool'); }
+    setBusy(false);
+  }
+
+  const tabData = BRIDGE_TABS.find(t => t.id === tab)!;
+
+  return (
+    <section className="border-b border-border/40 py-20 bg-gradient-to-b from-background to-card/20">
+      <div className="mx-auto max-w-7xl px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }} transition={{ duration: 0.5 }}
+          className="mb-10 text-center"
+        >
+          <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+            FAM-LSOA · FAM-ZEB · FAM-MCP · Offline-First Automation
+          </div>
+          <h2 className="text-3xl md:text-4xl font-display font-bold mb-3">
+            Offline Agent Automation{' '}
+            <span className="text-primary">Bridge</span>
+          </h2>
+          <p className="text-muted-foreground text-sm leading-relaxed max-w-2xl mx-auto">
+            Your desktop agent, Zapier workflows, and MCP tool suite — all offline-capable.
+            When the network is dark, every invocation queues locally with a BLOC-CR receipt.
+            On reconnect, the queue drains and the chain proves what ran and when.
+          </p>
+        </motion.div>
+
+        {/* ── Capability overview pills */}
+        <div className="grid sm:grid-cols-3 gap-4 mb-10">
+          {[
+            {
+              icon: Bot, color: 'text-violet-400', bg: 'border-violet-500/25 bg-violet-500/5',
+              label: 'LSOA Desktop Agent',
+              desc:  'Local Sovereign Operator Agent — Ollama + MCP + Zapier wired to your Pi. Runs offline, receipts every action.',
+              tags: ['Ollama llama3.1:32b', 'M365 calendar', 'Local LAN scan', 'CRTA-sealed actions'],
+            },
+            {
+              icon: Zap, color: 'text-orange-400', bg: 'border-orange-500/25 bg-orange-500/5',
+              label: 'Zapier Automation',
+              desc:  'Register event hooks, fire triggers on FAM-BO events. Offline → BLOC-CR queue. Online → fires immediately.',
+              tags: ['task_complete', 'report_ready', 'sync_done', 'continuity_check'],
+            },
+            {
+              icon: Network, color: 'text-cyan-400', bg: 'border-cyan-500/25 bg-cyan-500/5',
+              label: 'MCP Local Tools',
+              desc:  'Model Context Protocol tool invocations — queued when dark, executed on reconnect, each sealed with a receipt.',
+              tags: ['Local queue', 'Tool registry', 'CRTA receipt', 'Offline-first'],
+            },
+          ].map(({ icon: Icon, color, bg, label, desc, tags }) => (
+            <motion.div
+              key={label}
+              initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className={`rounded-2xl border p-5 ${bg}`}
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <Icon className={`w-5 h-5 ${color}`} />
+                <span className={`text-sm font-semibold ${color}`}>{label}</span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed mb-3">{desc}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {tags.map(t => (
+                  <span key={t} className={`px-2 py-0.5 rounded text-[11px] font-mono border ${bg} ${color} opacity-80`}>{t}</span>
+                ))}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* ── Interactive panel */}
+        <div className="rounded-2xl border border-border/60 bg-card/40 overflow-hidden">
+
+          {/* Tab bar */}
+          <div className="flex items-center border-b border-border/40 bg-black/20 px-1 pt-1">
+            {BRIDGE_TABS.map(t => {
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => { setTab(t.id); setResult(null); }}
+                  className={`flex items-center gap-2 px-5 py-3 text-sm font-medium rounded-t-lg transition-colors ${
+                    tab === t.id
+                      ? `bg-card border-t border-l border-r border-border/40 ${t.color}`
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {t.label}
+                </button>
+              );
+            })}
+            <div className="ml-auto flex items-center gap-2 px-4">
+              <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+              <span className="text-[11px] font-mono text-amber-400/70">air-gap mode</span>
+            </div>
+          </div>
+
+          <div className="p-6">
+            <AnimatePresence mode="wait">
+
+              {/* ── LSOA Desktop Agent tab */}
+              {tab === 'lsoa' && (
+                <motion.div key="lsoa" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }}>
+                  <div className="grid md:grid-cols-2 gap-6">
+
+                    {/* Left: LSOA connection topology */}
+                    <div className="rounded-xl border border-violet-500/25 bg-violet-500/5 p-5">
+                      <div className="flex items-center gap-2 mb-4">
+                        <Bot className="w-4 h-4 text-violet-400" />
+                        <span className="text-sm font-semibold text-violet-300">Local Sovereign Operator Agent</span>
+                      </div>
+                      <div className="space-y-3 font-mono text-xs">
+                        {[
+                          { label: 'LLM engine',        value: 'Ollama llama3.1:32b · local',      status: 'ok'  },
+                          { label: 'MCP bridge',         value: 'localhost:3001 · connected',        status: 'ok'  },
+                          { label: 'Zapier relay',       value: 'offline-queued · 0 pending',        status: 'warn'},
+                          { label: 'M365 calendar',      value: 'sync-on-reconnect configured',      status: 'ok'  },
+                          { label: 'LAN scanner',        value: 'mDNS sweep · 4 devices visible',    status: 'ok'  },
+                          { label: 'CRTA chain',         value: 'last sealed LSOA-CR-2026-08-15',    status: 'ok'  },
+                        ].map(({ label, value, status }) => (
+                          <div key={label} className="flex items-center gap-3 py-1.5 border-b border-border/20 last:border-0">
+                            <div className={`w-2 h-2 rounded-full shrink-0 ${
+                              status === 'ok' ? 'bg-emerald-400' : status === 'warn' ? 'bg-amber-400 animate-pulse' : 'bg-red-400'
+                            }`} />
+                            <span className="text-muted-foreground/50 w-28 shrink-0">{label}</span>
+                            <span className="text-foreground/70 truncate">{value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Right: Deploy command + offline action log */}
+                    <div className="space-y-4">
+                      <div className="rounded-xl border border-violet-500/20 bg-[#08040d] overflow-hidden">
+                        <div className="px-4 py-2 border-b border-violet-500/15 flex items-center gap-2">
+                          <Terminal className="w-3.5 h-3.5 text-violet-400/60" />
+                          <span className="text-[11px] font-mono text-violet-400/50 uppercase tracking-widest">LSOA Deploy Command</span>
+                        </div>
+                        <div className="p-4 font-mono text-xs text-violet-200 leading-relaxed select-all">
+                          <span className="text-muted-foreground/40"># Install LSOA with offline-ops + Zapier + MCP</span><br />
+                          curl -fsSL https://kojie.works/lsoa/install.sh | bash<br />
+                          {'  '}--profile offline-business-ops \<br />
+                          {'  '}--enable zapier,mcp,lan-scan \<br />
+                          {'  '}--bloc-chain fam-bo<br /><br />
+                          <span className="text-muted-foreground/40"># Start agent daemon</span><br />
+                          lsoa agent start --offline-first
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-border/40 bg-black/20 p-4">
+                        <div className="text-[11px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-3">Recent Offline Actions (LSOA-CR)</div>
+                        <div className="space-y-1.5">
+                          {[
+                            { ts: '09:41:02', action: 'calendar.read',      receipt: 'LSOA-001', ok: true  },
+                            { ts: '10:02:17', action: 'zapier.queue',        receipt: 'LSOA-002', ok: true  },
+                            { ts: '10:15:44', action: 'mcp.invoke.queued',   receipt: 'LSOA-003', ok: true  },
+                            { ts: '10:22:08', action: 'lan.scan',            receipt: 'LSOA-004', ok: true  },
+                          ].map(a => (
+                            <div key={a.ts} className="flex items-center gap-2 text-xs font-mono py-1.5 border-b border-border/10 last:border-0">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                              <span className="text-muted-foreground/40 w-14 shrink-0">{a.ts}</span>
+                              <span className="text-foreground/60 flex-1">{a.action}</span>
+                              <span className="text-primary/60 border border-primary/20 rounded px-1.5 py-0.5 text-[11px]">{a.receipt}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* ── Zapier Automation tab */}
+              {tab === 'zapier' && (
+                <motion.div key="zapier" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }}>
+                  <div className="grid md:grid-cols-2 gap-6">
+
+                    {/* Left: Registered hooks */}
+                    <div>
+                      <div className="text-sm font-semibold text-orange-300 mb-3 flex items-center gap-2">
+                        <Webhook className="w-4 h-4 text-orange-400" />
+                        Registered Zapier Hooks
+                      </div>
+                      {hooks.length === 0 ? (
+                        <div className="rounded-xl border border-border/30 bg-card/30 p-6 text-center">
+                          <Zap className="w-6 h-6 text-muted-foreground/30 mx-auto mb-2" />
+                          <p className="text-xs text-muted-foreground/50">No hooks registered yet — add one below.</p>
+                          <p className="text-[11px] text-muted-foreground/30 mt-1">Hooks fire on FAM-BO events. Queue when offline.</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          {hooks.map(h => (
+                            <div key={h.id} className="rounded-xl border border-orange-500/20 bg-orange-500/5 p-3 flex items-start gap-3">
+                              <Zap className="w-4 h-4 text-orange-400 mt-0.5 shrink-0" />
+                              <div className="flex-1 min-w-0">
+                                <div className="text-sm font-medium text-orange-200 truncate">{h.name}</div>
+                                <div className="text-[11px] font-mono text-muted-foreground/50 truncate">{h.webhook_url}</div>
+                                <div className="text-[11px] text-muted-foreground/40 mt-0.5">event: {h.event_type} · fired: {h.fire_count ?? 0}×</div>
+                              </div>
+                              <button
+                                onClick={() => triggerZapier(h.event_type)}
+                                disabled={busy}
+                                className="shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-orange-500/15 border border-orange-500/30 text-xs text-orange-300 hover:bg-orange-500/25 disabled:opacity-50 transition-colors"
+                              >
+                                <Play className="w-3 h-3" />
+                                Fire
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Right: Add hook form */}
+                    <div className="rounded-xl border border-orange-500/20 bg-orange-500/5 p-5">
+                      <div className="text-sm font-semibold text-orange-300 mb-4 flex items-center gap-2">
+                        <Plus className="w-4 h-4" />
+                        Register New Hook
+                      </div>
+                      <div className="space-y-3">
+                        <div>
+                          <label className="text-[11px] font-mono text-muted-foreground/50 uppercase tracking-widest">Hook Name</label>
+                          <input
+                            value={hookName}
+                            onChange={e => setHookName(e.target.value)}
+                            placeholder="e.g. Invoice Notify"
+                            className="mt-1 w-full rounded-lg border border-border/40 bg-black/30 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:border-orange-500/50"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-mono text-muted-foreground/50 uppercase tracking-widest">Zapier Webhook URL</label>
+                          <input
+                            value={hookUrl}
+                            onChange={e => setHookUrl(e.target.value)}
+                            placeholder="https://hooks.zapier.com/..."
+                            className="mt-1 w-full rounded-lg border border-border/40 bg-black/30 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:border-orange-500/50"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-mono text-muted-foreground/50 uppercase tracking-widest">FAM-BO Event Type</label>
+                          <select
+                            value={hookEvent}
+                            onChange={e => setHookEvent(e.target.value)}
+                            className="mt-1 w-full rounded-lg border border-border/40 bg-black/30 px-3 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
+                          >
+                            {['task_complete', 'report_ready', 'sync_done', 'continuity_check', 'alert_triggered', 'invoice_created', 'contract_signed'].map(e => (
+                              <option key={e} value={e}>{e}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <button
+                          onClick={addHook}
+                          disabled={busy || !hookName || !hookUrl}
+                          className="w-full flex items-center justify-center gap-2 rounded-lg bg-orange-500/20 border border-orange-500/40 px-4 py-2.5 text-sm font-semibold text-orange-300 hover:bg-orange-500/30 disabled:opacity-40 transition-colors"
+                        >
+                          <Plus className="w-4 h-4" />
+                          Register Hook
+                        </button>
+                        <div className="flex items-start gap-2 mt-2 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3">
+                          <WifiOff className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                          <p className="text-[11px] text-amber-400/70 leading-relaxed">
+                            Offline-first: triggers queue as BLOC-CR records when the network is dark. The queue drains on reconnect — Zapier receives every event in order, with a BSYN-CR proving the sequence.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  {result && (
+                    <div className="mt-4 rounded-lg border border-border/30 bg-black/30 px-4 py-3 font-mono text-xs text-foreground/70">
+                      {result}
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+              {/* ── MCP Local Tools tab */}
+              {tab === 'mcp' && (
+                <motion.div key="mcp" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }}>
+                  <div className="grid md:grid-cols-2 gap-6">
+
+                    {/* Left: MCP status + available tools */}
+                    <div className="space-y-4">
+                      {/* Status badge */}
+                      <div className={`rounded-xl border p-4 flex items-center gap-3 ${
+                        mcpStatus?.available
+                          ? 'border-emerald-500/30 bg-emerald-500/5'
+                          : 'border-amber-500/30 bg-amber-500/5'
+                      }`}>
+                        <Globe className={`w-5 h-5 ${mcpStatus?.available ? 'text-emerald-400' : 'text-amber-400'}`} />
+                        <div>
+                          <div className={`text-sm font-semibold ${mcpStatus?.available ? 'text-emerald-300' : 'text-amber-300'}`}>
+                            {mcpStatus == null ? 'Checking MCP status…' : mcpStatus.available ? 'MCP Server Online' : 'MCP Offline — Queue Mode'}
+                          </div>
+                          <div className="text-xs text-muted-foreground/50 mt-0.5">
+                            {mcpStatus?.reason ?? mcpStatus?.endpoint ?? 'Invocations queue locally when offline'}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Tool catalogue */}
+                      <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4">
+                        <div className="text-[11px] font-mono text-cyan-400/50 uppercase tracking-widest mb-3">Local Tool Registry</div>
+                        <div className="space-y-1.5">
+                          {[
+                            { name: 'bloc.record',       desc: 'Emit a BLOC-CR mutation receipt'    },
+                            { name: 'brep.generate',     desc: 'Generate BREP-CR report proof'      },
+                            { name: 'bsyn.token',        desc: 'Issue BSYN sync-provenance token'   },
+                            { name: 'bctr.check',        desc: 'Run business continuity check'      },
+                            { name: 'lsoa.schedule',     desc: 'Schedule local agent task'          },
+                            { name: 'lsoa.lan.scan',     desc: 'Trigger LAN device discovery'       },
+                            { name: 'zapier.trigger',    desc: 'Fire queued Zapier event'           },
+                          ].map(t => (
+                            <button
+                              key={t.name}
+                              onClick={() => setMcpTool(t.name)}
+                              className={`w-full text-left flex items-center gap-3 rounded-lg px-3 py-2 transition-colors ${
+                                mcpTool === t.name
+                                  ? 'bg-cyan-500/15 border border-cyan-500/30'
+                                  : 'hover:bg-cyan-500/8 border border-transparent'
+                              }`}
+                            >
+                              <Network className="w-3.5 h-3.5 text-cyan-400/60 shrink-0" />
+                              <div>
+                                <div className="text-xs font-mono text-cyan-300">{t.name}</div>
+                                <div className="text-[11px] text-muted-foreground/40">{t.desc}</div>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right: Invocation form */}
+                    <div className="rounded-xl border border-cyan-500/20 bg-[#040a0f] overflow-hidden">
+                      <div className="px-5 py-3 border-b border-cyan-500/15 flex items-center gap-2">
+                        <Terminal className="w-3.5 h-3.5 text-cyan-400/60" />
+                        <span className="text-[11px] font-mono text-cyan-400/50 uppercase tracking-widest">MCP Invoke</span>
+                      </div>
+                      <div className="p-5 space-y-4">
+                        <div>
+                          <label className="text-[11px] font-mono text-muted-foreground/50 uppercase tracking-widest">Tool Name</label>
+                          <input
+                            value={mcpTool}
+                            onChange={e => setMcpTool(e.target.value)}
+                            placeholder="e.g. bloc.record"
+                            className="mt-1 w-full rounded-lg border border-border/40 bg-black/40 px-3 py-2 text-sm font-mono text-cyan-200 placeholder:text-muted-foreground/20 focus:outline-none focus:border-cyan-500/50"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-mono text-muted-foreground/50 uppercase tracking-widest">Arguments (JSON)</label>
+                          <textarea
+                            value={mcpArgs}
+                            onChange={e => setMcpArgs(e.target.value)}
+                            rows={4}
+                            className="mt-1 w-full rounded-lg border border-border/40 bg-black/40 px-3 py-2 text-xs font-mono text-cyan-200/70 placeholder:text-muted-foreground/20 focus:outline-none focus:border-cyan-500/50 resize-none"
+                          />
+                        </div>
+                        <button
+                          onClick={invokeMcp}
+                          disabled={busy || !mcpTool.trim()}
+                          className="w-full flex items-center justify-center gap-2 rounded-lg bg-cyan-500/15 border border-cyan-500/35 px-4 py-2.5 text-sm font-semibold text-cyan-300 hover:bg-cyan-500/25 disabled:opacity-40 transition-colors"
+                        >
+                          {busy ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+                          {busy ? 'Invoking…' : 'Invoke Tool'}
+                        </button>
+                        {result && (
+                          <div className="rounded-lg border border-border/30 bg-black/50 px-4 py-3 font-mono text-xs text-foreground/60 max-h-32 overflow-auto whitespace-pre-wrap">
+                            {result}
+                          </div>
+                        )}
+                        <div className="flex items-start gap-2 rounded-lg border border-amber-500/15 bg-amber-500/5 p-3">
+                          <WifiOff className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                          <p className="text-[11px] text-amber-400/70 leading-relaxed">
+                            Offline mode: tool invocations are queued as BLOC-CR records and executed in sequence on reconnect. Each queued call is cryptographically ordered — no silent drops, no ordering ambiguity.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* ── Receipt chain summary */}
+        <div className="mt-6 grid sm:grid-cols-4 gap-3">
+          {[
+            { tag: 'BLOC-CR', desc: 'Every automation action receipted', color: 'text-emerald-400 border-emerald-500/25 bg-emerald-500/5' },
+            { tag: 'BSYN-CR', desc: 'Queue drains proved on reconnect',  color: 'text-blue-400   border-blue-500/25   bg-blue-500/5'   },
+            { tag: 'LSOA-CR', desc: 'Agent action fully sealed',         color: 'text-violet-400 border-violet-500/25 bg-violet-500/5' },
+            { tag: 'MCP-CR',  desc: 'Tool invocation chain receipt',     color: 'text-cyan-400   border-cyan-500/25   bg-cyan-500/5'   },
+          ].map(({ tag, desc, color }) => (
+            <div key={tag} className={`rounded-xl border px-4 py-3 flex items-center gap-3 ${color}`}>
+              <CheckCircle2 className={`w-4 h-4 shrink-0 ${color.split(' ')[0]}`} />
+              <div>
+                <div className={`text-xs font-mono font-bold ${color.split(' ')[0]}`}>{tag}</div>
+                <div className="text-[11px] text-muted-foreground/50">{desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function PatentBadge({ status }: { status: typeof PATENT_609 }) {
   const map: Record<string, { label: string; cls: string }> = {
@@ -959,6 +1446,8 @@ export default function OfflineBusinessOps() {
           </SpiderClawPaywallGate>
         </div>
       </section>
+
+      <LocalAutomationBridge />
 
       {/* ══════════════════════════════════════════════════════════════ CTA */}
       <section className="py-20 px-6">
