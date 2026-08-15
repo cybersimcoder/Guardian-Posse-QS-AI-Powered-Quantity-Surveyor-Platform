@@ -439,17 +439,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Site Intelligence Brief", path: "/site-intelligence", icon: Brain },
       ],
     },
-    {
-      label: "Platform",
-      color: "default",
-      items: [
-        { name: "How It Works",         path: "/intelligence", icon: Sparkles },
-        { name: "Field Mode",           path: "/field-mode",   icon: Hammer },
-        { name: "System Reports",       path: "/reports",      icon: FileText },
-        { name: "Project Calendar",     path: "/calendar",     icon: CalendarDays },
-        { name: "Command Log",          path: "/command-log",  icon: NotebookPen },
-      ],
-    },
     ...(isAdminUser ? [{
       label: "Admin",
       color: "default" as GroupColor,

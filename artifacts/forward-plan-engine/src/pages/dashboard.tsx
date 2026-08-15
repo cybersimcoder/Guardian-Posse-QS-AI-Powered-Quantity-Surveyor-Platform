@@ -27,9 +27,9 @@ export default function Dashboard() {
   return (
     <div className="flex-1 overflow-y-auto pb-16">
       <PageHeader
-        eyebrow="Portfolio Command"
+        eyebrow="Guardian Posse Demo"
         title="Forward Plan Engine"
-        description="Portfolio-level schedule and cost health across all site intelligence programs."
+        description="C-Tank Farm Closure & D&D — live Pi-harvested schedule, cost, and regulatory intelligence."
         actions={
           <Link href="/projects">
             <Button data-testid="button-view-projects">

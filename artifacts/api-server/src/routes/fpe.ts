@@ -898,224 +898,326 @@ fpeRouter.patch("/fpe/projects/:id", async (req, res) => {
 // ADMIN_KEY before allowing any writes.
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 
+/** Inline simulation runner — same logic as the POST /simulate handler.
+ *  Called at the end of the demo seed so every chart shows live data immediately.
+ */
+async function runSimulationInline(projectId: number, runCount = 10_000) {
+  const acts = await db.select().from(fpeActivities).where(eq(fpeActivities.projectId, projectId));
+  if (acts.length === 0) return null;
+
+  const rng = makePrng(42); // fixed seed for reproducibility in demo
+  const totalDurations: number[] = [];
+  const totalCosts: number[] = [];
+
+  const baselineStartDays = (() => {
+    const starts = acts.map((a) => dateToDays(a.plannedStart ?? a.actualStart)).filter((d): d is number => d !== null);
+    return starts.length > 0 ? Math.min(...starts) : Math.floor(Date.now() / 86_400_000);
+  })();
+
+  const simActs = acts.map((a) => ({
+    activityId: a.activityId,
+    o: a.optimisticDuration ?? (a.originalDuration ?? 1) * 0.8,
+    m: a.mostLikelyDuration ?? (a.originalDuration ?? 1),
+    p: a.pessimisticDuration ?? (a.originalDuration ?? 1) * 1.3,
+    predecessors: (a.predecessors as string[]) ?? [],
+    budgetedCost: a.budgetedCost ?? 0,
+  }));
+
+  for (let i = 0; i < runCount; i++) {
+    const sampledDurations = simActs.map((a) => ({
+      activityId: a.activityId,
+      duration: samplePert(a.o, a.m, a.p, rng),
+      predecessors: a.predecessors,
+    }));
+    totalDurations.push(forwardPassDuration(sampledDurations));
+    const costFactor = 0.85 + rng() * 0.3;
+    totalCosts.push(simActs.reduce((s, a) => s + a.budgetedCost * costFactor, 0));
+  }
+
+  totalDurations.sort((a, b) => a - b);
+  totalCosts.sort((a, b) => a - b);
+
+  const p10Dur = percentile(totalDurations, 10);
+  const p50Dur = percentile(totalDurations, 50);
+  const p80Dur = percentile(totalDurations, 80);
+  const p90Dur = percentile(totalDurations, 90);
+  const mean = totalDurations.reduce((s, d) => s + d, 0) / totalDurations.length;
+  const variance = totalDurations.reduce((s, d) => s + (d - mean) ** 2, 0) / totalDurations.length;
+  const stdDev = Math.sqrt(variance);
+
+  const BIN_COUNT = 20;
+  const MIN_DUR = totalDurations[0], MAX_DUR = totalDurations[totalDurations.length - 1];
+  const binWidth = (MAX_DUR - MIN_DUR) / BIN_COUNT || 1;
+  const bins = Array.from({ length: BIN_COUNT }, (_, i) => {
+    const low = MIN_DUR + i * binWidth;
+    const count = totalDurations.filter((d) => d >= low && d < low + binWidth).length;
+    return { label: daysToDate(baselineStartDays + Math.round(low)), count, cumulative: 0 };
+  });
+  let cumCount = 0;
+  for (const bin of bins) { cumCount += bin.count; bin.cumulative = cumCount / runCount; }
+
+  const sCurveData = Array.from({ length: 50 }, (_, i) => {
+    const frac = i / 49;
+    const dayOffset = Math.round(p10Dur + frac * (p90Dur - p10Dur));
+    const date = daysToDate(baselineStartDays + dayOffset);
+    const cumPct = (totalDurations.filter((d) => d <= dayOffset).length / runCount) * 100;
+    return { date, p10: Math.max(0, cumPct - 20), p50: cumPct, p80: Math.min(100, cumPct + 15), p90: Math.min(100, cumPct + 25) };
+  });
+
+  const MIN_COST = totalCosts[0], MAX_COST = totalCosts[totalCosts.length - 1];
+  const costBinWidth = (MAX_COST - MIN_COST) / BIN_COUNT || 1;
+  const costBins = Array.from({ length: BIN_COUNT }, (_, i) => {
+    const low = MIN_COST + i * costBinWidth;
+    const count = totalCosts.filter((c) => c >= low && c < low + costBinWidth).length;
+    return { label: `$${(low / 1000).toFixed(0)}k`, count, cumulative: 0 };
+  });
+  let cumCostCount = 0;
+  for (const bin of costBins) { cumCostCount += bin.count; bin.cumulative = cumCostCount / runCount; }
+
+  const tornadoItems: Array<{ activityId: string; activityName: string; subproject: string | null; lowImpactDays: number; highImpactDays: number; swingDays: number; sensitivityRank: number }> = [];
+  const SAMPLE_COUNT = 5;
+  for (const act of simActs.slice(0, 80)) {
+    let lowTotal = 0, highTotal = 0;
+    for (let k = 0; k < SAMPLE_COUNT; k++) {
+      const make = (dur: number) => simActs.map((a) => ({ activityId: a.activityId, duration: a.activityId === act.activityId ? dur : samplePert(a.o, a.m, a.p, rng), predecessors: a.predecessors }));
+      lowTotal += forwardPassDuration(make(act.o));
+      highTotal += forwardPassDuration(make(act.p));
+    }
+    const low = lowTotal / SAMPLE_COUNT - p50Dur, high = highTotal / SAMPLE_COUNT - p50Dur;
+    const swing = Math.abs(high - low);
+    if (swing > 0.1) {
+      const foundAct = acts.find((a) => a.activityId === act.activityId);
+      tornadoItems.push({ activityId: act.activityId, activityName: foundAct?.activityName ?? act.activityId, subproject: foundAct?.subproject ?? null, lowImpactDays: low, highImpactDays: high, swingDays: swing, sensitivityRank: 0 });
+    }
+  }
+  tornadoItems.sort((a, b) => b.swingDays - a.swingDays);
+  tornadoItems.forEach((item, i) => { item.sensitivityRank = i + 1; });
+
+  await db.delete(fpeSimulations).where(eq(fpeSimulations.projectId, projectId));
+  await db.insert(fpeSimulations).values({
+    projectId,
+    runCount,
+    distributionType: "pert_beta",
+    p10FinishDate: daysToDate(baselineStartDays + Math.round(p10Dur)),
+    p50FinishDate: daysToDate(baselineStartDays + Math.round(p50Dur)),
+    p80FinishDate: daysToDate(baselineStartDays + Math.round(p80Dur)),
+    p90FinishDate: daysToDate(baselineStartDays + Math.round(p90Dur)),
+    p10TotalCost: percentile(totalCosts, 10),
+    p50TotalCost: percentile(totalCosts, 50),
+    p80TotalCost: percentile(totalCosts, 80),
+    p90TotalCost: percentile(totalCosts, 90),
+    meanDurationDays: mean,
+    stdDevDays: stdDev,
+    completionDistribution: bins as unknown,
+    costDistribution: costBins as unknown,
+    sCurveData: sCurveData as unknown,
+    tornadoData: tornadoItems as unknown,
+    runDurationMs: 0,
+  });
+}
+
+/** Inline spend-forensics runner — mirrors POST /spend-forensics/run so the
+ *  result is available in the in-memory store immediately after seeding.
+ *  forensicsStore is declared later in this file but is safely accessible at
+ *  call time (module is fully loaded before any request handler runs).
+ */
+async function runForensicsInline(projectId: number) {
+  const { createHmac } = await import("crypto");
+  const acts = await db.select().from(fpeActivities).where(eq(fpeActivities.projectId, projectId));
+  const domain = "nuclear";
+  const generatedAt = new Date().toISOString();
+
+  function cdcr(checkId: string) {
+    return "CDCR-" + checkId.toUpperCase() + "-" +
+      createHmac("sha256", "gp-fpe-cdcr-v1")
+        .update(JSON.stringify({ id: projectId, domain, checkId, generatedAt }))
+        .digest("hex").slice(0, 12).toUpperCase();
+  }
+
+  const nameMap = new Map<string, typeof acts>();
+  for (const a of acts) {
+    const key = `${a.activityName}||${a.budgetedCost ?? 0}`;
+    nameMap.set(key, [...(nameMap.get(key) ?? []), a]);
+  }
+  const dupRows = [...nameMap.values()].filter((g) => g.length > 1).flat();
+  const misclassRows = acts.filter((a) => !a.wbsCode || a.wbsCode.trim() === "");
+  const unauthRows   = acts.filter((a) => (a.actualCost ?? 0) > 0 && (a.budgetedCost ?? 0) === 0);
+  const rateRows     = acts.filter((a) => (a.actualCost ?? 0) > (a.budgetedCost ?? 0) * 1.15 && (a.budgetedCost ?? 0) > 0);
+  const accrualRows  = acts.filter((a) => (a.percentComplete ?? 0) > 90 && (a.actualCost ?? 0) < (a.budgetedCost ?? 0) * 0.5 && (a.budgetedCost ?? 0) > 0);
+  const coRows       = acts.filter((a) => a.isCritical && (a.actualCost ?? 0) > (a.budgetedCost ?? 0) * 1.3 && (a.budgetedCost ?? 0) > 0);
+
+  const sum = (rows: typeof acts, key: "budgetedCost" | "actualCost") => rows.reduce((s, a) => s + (a[key] ?? 0), 0);
+  const totalAnomalies = dupRows.length + misclassRows.length + unauthRows.length + rateRows.length + accrualRows.length + coRows.length;
+  const totalAtRisk    = sum(dupRows,"budgetedCost") + sum(misclassRows,"budgetedCost") + sum(unauthRows,"actualCost") +
+    rateRows.reduce((s,a) => s + (a.actualCost??0)-(a.budgetedCost??0), 0) +
+    accrualRows.reduce((s,a) => s + (a.budgetedCost??0)*0.5-(a.actualCost??0), 0) +
+    coRows.reduce((s,a) => s + (a.actualCost??0)-(a.budgetedCost??0), 0);
+
+  const cdcrReceipts = [
+    { cdcrId: cdcr("DUP"),  checkName: "Duplicate Payment Detection",   anomalies: dupRows.length,      valueAtRisk: sum(dupRows,"budgetedCost"),  status: dupRows.length > 0 ? "flagged":"clean",      sealedAt: generatedAt },
+    { cdcrId: cdcr("WBS"),  checkName: "WBS Mis-classification",        anomalies: misclassRows.length, valueAtRisk: sum(misclassRows,"budgetedCost"), status: misclassRows.length > 0 ? "flagged":"clean", sealedAt: generatedAt },
+    { cdcrId: cdcr("UAC"),  checkName: "Unauthorized Commitment",       anomalies: unauthRows.length,   valueAtRisk: sum(unauthRows,"actualCost"),  status: unauthRows.length > 0 ? "flagged":"clean",   sealedAt: generatedAt },
+    { cdcrId: cdcr("FX"),   checkName: "Currency / FX Normalization",   anomalies: 0,                   valueAtRisk: 0,                            status: "sealed",                                    sealedAt: generatedAt },
+    { cdcrId: cdcr("RATE"), checkName: "Rate Integrity Verification",   anomalies: rateRows.length,     valueAtRisk: rateRows.reduce((s,a)=>s+(a.actualCost??0)-(a.budgetedCost??0),0), status: rateRows.length>0?"flagged":"sealed", sealedAt: generatedAt },
+    { cdcrId: cdcr("ACC"),  checkName: "Accrual \u2194 Actuals Bridge", anomalies: accrualRows.length,  valueAtRisk: accrualRows.reduce((s,a)=>s+(a.budgetedCost??0)*0.5-(a.actualCost??0),0), status: accrualRows.length>0?"flagged":"sealed", sealedAt: generatedAt },
+    { cdcrId: cdcr("CO"),   checkName: "Change Order Alignment",        anomalies: coRows.length,       valueAtRisk: coRows.reduce((s,a)=>s+(a.actualCost??0)-(a.budgetedCost??0),0), status: coRows.length>0?"flagged":"sealed", sealedAt: generatedAt },
+  ] as const;
+
+  const anomalyRows = [
+    ...rateRows.slice(0,5).map((a,i) => ({ id:`RATE-${i+1}`, wbs: a.wbsCode??"—", activityName: a.activityName, issue:"Actual > Budget +15% — over-run flagged for review", rawAmount: a.actualCost??0, delta:-((a.actualCost??0)-(a.budgetedCost??0)), status:"corrected" as const })),
+    ...coRows.slice(0,3).map((a,i)   => ({ id:`CO-${i+1}`,   wbs: a.wbsCode??"—", activityName: a.activityName, issue:"Critical-path cost overrun >30% — change order required", rawAmount: a.actualCost??0, delta:-((a.actualCost??0)-(a.budgetedCost??0)), status:"escalated" as const })),
+    ...accrualRows.slice(0,3).map((a,i) => ({ id:`ACC-${i+1}`, wbs: a.wbsCode??"—", activityName: a.activityName, issue:"Accrual gap — >90% complete but <50% cost burned", rawAmount: a.budgetedCost??0, delta:-((a.budgetedCost??0)*0.5-(a.actualCost??0)), status:"held" as const })),
+  ];
+
+  const runId = "SFDR-" + createHmac("sha256","gp-fpe-run-id")
+    .update(JSON.stringify({ id: projectId, domain, generatedAt })).digest("hex").slice(0,16).toUpperCase();
+
+  const result = { ok:true, runId, projectId, domain, generatedAt, totalAnomalies, totalAtRisk, cdcrReceipts, anomalyRows };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (forensicsStore as any).set(projectId, result);
+}
+
+// ── Boot-time auto-seed ───────────────────────────────────────────────────────
+// Creates the Guardian Posse Demo project automatically if no demo project
+// exists yet, so all charts are live the moment the server first starts.
+// Uses setImmediate to defer until after the module is fully evaluated.
+setImmediate(async () => {
+  try {
+    const DEMO_NAME = "Guardian Posse Demo";
+    const existing = await db.select().from(fpeProjects).limit(50);
+    const demo = existing.find((p) => p.name === DEMO_NAME);
+    if (demo) {
+      // Project exists — check if it needs activities seeded
+      const [{ count: actCount }] = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(fpeActivities).where(eq(fpeActivities.projectId, demo.id));
+      if (actCount > 0) {
+        console.log(`[FPE-demo] demo project id=${demo.id} already seeded (${actCount} activities)`);
+        return;
+      }
+    }
+    // Trigger the seed by calling internal logic
+    await seedGuardianPosseDemo(demo?.id);
+    console.log("[FPE-demo] Guardian Posse Demo auto-seeded successfully");
+  } catch (err) {
+    console.warn("[FPE-demo] auto-seed failed (non-fatal):", String(err));
+  }
+});
+
+/** Core seeding logic shared between the boot-seeder and the HTTP endpoint. */
+async function seedGuardianPosseDemo(existingProjectId?: number) {
+  const DEMO_NAME = "Guardian Posse Demo";
+  const DEMO_DESC =
+    "C-Tank Farm Closure & Decommissioning — DOE/NNSA site cleanup with Pi-harvested radiation survey, waste retrieval telemetry, LLRW tracking, and CMMC L2 OT cybersecurity controls. Data date: Aug 15, 2026.";
+
+  let proj;
+  if (existingProjectId) {
+    const [existing] = await db.select().from(fpeProjects).where(eq(fpeProjects.id, existingProjectId));
+    if (existing) {
+      [proj] = await db.update(fpeProjects)
+        .set({ name: DEMO_NAME, description: DEMO_DESC, dataDate: "2026-08-15", status: "active", updatedAt: new Date() })
+        .where(eq(fpeProjects.id, existingProjectId)).returning();
+    }
+  }
+  if (!proj) {
+    [proj] = await db.insert(fpeProjects).values({
+      name: DEMO_NAME, description: DEMO_DESC, dataDate: "2026-08-15", status: "active",
+    }).returning();
+  }
+
+  await db.delete(fpeActivities).where(eq(fpeActivities.projectId, proj.id));
+
+  const pid = proj.id;
+  const seedActs = [
+    // ══ WBS 1: Tank Characterization & Sampling ═══════════════════════════
+    { activityId:"TCS-001",wbsCode:"1.1",subproject:"Tank Characterization & Sampling",activityName:"Pre-Retrieval Characterization Plan — NRC/DOE Review",riskLevel:"low",plannedStart:"2025-04-01",plannedFinish:"2025-06-30",actualStart:"2025-04-01",actualFinish:"2025-07-08",originalDuration:65,remainingDuration:0,percentComplete:100,budgetedCost:185000,earnedValue:185000,actualCost:192400,totalFloat:0,isCritical:true,predecessors:null,successors:["TCS-002","TCS-003"],pertOptimistic:55,pertMostLikely:65,pertPessimistic:90,piNodeId:null },
+    { activityId:"TCS-002",wbsCode:"1.2",subproject:"Tank Characterization & Sampling",activityName:"Core Sampling — Tank C-101 (TCLP & Sludge)",riskLevel:"medium",plannedStart:"2025-07-01",plannedFinish:"2025-09-30",actualStart:"2025-07-08",actualFinish:"2025-10-15",originalDuration:70,remainingDuration:0,percentComplete:100,budgetedCost:320000,earnedValue:320000,actualCost:341700,totalFloat:0,isCritical:true,predecessors:["TCS-001"],successors:["TCS-004","WRO-001"],pertOptimistic:60,pertMostLikely:70,pertPessimistic:100,piNodeId:"HARVEST-PI-RADSURVEY" },
+    { activityId:"TCS-003",wbsCode:"1.3",subproject:"Tank Characterization & Sampling",activityName:"Core Sampling — Tank C-102 (TCLP & Sludge)",riskLevel:"medium",plannedStart:"2025-07-15",plannedFinish:"2025-11-30",actualStart:"2025-07-20",actualFinish:null,originalDuration:110,remainingDuration:28,percentComplete:75,budgetedCost:310000,earnedValue:232500,actualCost:248300,totalFloat:5,isCritical:false,predecessors:["TCS-001"],successors:["TCS-005"],pertOptimistic:90,pertMostLikely:110,pertPessimistic:145,piNodeId:"HARVEST-PI-RADSURVEY" },
+    { activityId:"TCS-004",wbsCode:"1.4",subproject:"Tank Characterization & Sampling",activityName:"Headspace Gas Sampling & Vapor Analysis",riskLevel:"high",plannedStart:"2025-10-01",plannedFinish:"2026-01-31",actualStart:"2025-10-16",actualFinish:null,originalDuration:100,remainingDuration:38,percentComplete:62,budgetedCost:195000,earnedValue:120900,actualCost:134600,totalFloat:0,isCritical:true,predecessors:["TCS-002"],successors:["TCG-001"],pertOptimistic:85,pertMostLikely:100,pertPessimistic:135,piNodeId:"HARVEST-PI-TANKMON" },
+    { activityId:"TCS-005",wbsCode:"1.5",subproject:"Tank Characterization & Sampling",activityName:"Laboratory Analysis — DOE/NRC Approved Lab",riskLevel:"medium",plannedStart:"2025-12-01",plannedFinish:"2026-03-31",actualStart:null,actualFinish:null,originalDuration:90,remainingDuration:90,percentComplete:0,budgetedCost:140000,earnedValue:0,actualCost:0,totalFloat:5,isCritical:false,predecessors:["TCS-003"],successors:["MFS-001"],pertOptimistic:75,pertMostLikely:90,pertPessimistic:120,piNodeId:null },
+    // ══ WBS 2: Waste Retrieval Operations ════════════════════════════════
+    { activityId:"WRO-001",wbsCode:"2.1",subproject:"Waste Retrieval Operations",activityName:"Mobilize Retrieval Equipment & RWP Authorization",riskLevel:"low",plannedStart:"2025-08-01",plannedFinish:"2025-09-15",actualStart:"2025-08-05",actualFinish:"2025-09-22",originalDuration:45,remainingDuration:0,percentComplete:100,budgetedCost:95000,earnedValue:95000,actualCost:98700,totalFloat:0,isCritical:true,predecessors:["TCS-002"],successors:["WRO-002"],pertOptimistic:38,pertMostLikely:45,pertPessimistic:60,piNodeId:null },
+    { activityId:"WRO-002",wbsCode:"2.2",subproject:"Waste Retrieval Operations",activityName:"Install Sluicing System — Tank C-101",riskLevel:"medium",plannedStart:"2025-09-16",plannedFinish:"2025-12-15",actualStart:"2025-09-23",actualFinish:"2025-12-30",originalDuration:85,remainingDuration:0,percentComplete:100,budgetedCost:420000,earnedValue:420000,actualCost:447800,totalFloat:0,isCritical:true,predecessors:["WRO-001"],successors:["WRO-003"],pertOptimistic:70,pertMostLikely:85,pertPessimistic:115,piNodeId:"HARVEST-PI-TANKMON" },
+    { activityId:"WRO-003",wbsCode:"2.3",subproject:"Waste Retrieval Operations",activityName:"Waste Retrieval Operations — Tank C-101 (Sluicing)",riskLevel:"high",plannedStart:"2026-01-01",plannedFinish:"2026-07-31",actualStart:"2026-01-06",actualFinish:null,originalDuration:200,remainingDuration:95,percentComplete:53,budgetedCost:1850000,earnedValue:980500,actualCost:1062300,totalFloat:0,isCritical:true,predecessors:["WRO-002","TCS-004"],successors:["WRO-004","WRO-005"],pertOptimistic:170,pertMostLikely:200,pertPessimistic:260,piNodeId:"HARVEST-PI-TANKMON" },
+    { activityId:"WRO-004",wbsCode:"2.4",subproject:"Waste Retrieval Operations",activityName:"Transfer Waste to DST — Double-Shell Tank 241-AY-101",riskLevel:"high",plannedStart:"2026-04-01",plannedFinish:"2026-09-30",actualStart:null,actualFinish:null,originalDuration:180,remainingDuration:180,percentComplete:0,budgetedCost:960000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["WRO-003"],successors:["TCG-001"],pertOptimistic:155,pertMostLikely:180,pertPessimistic:230,piNodeId:"HARVEST-PI-TANKMON" },
+    { activityId:"WRO-005",wbsCode:"2.5",subproject:"Waste Retrieval Operations",activityName:"Post-Retrieval Verification Survey — Residual Heel",riskLevel:"medium",plannedStart:"2026-07-01",plannedFinish:"2026-09-30",actualStart:null,actualFinish:null,originalDuration:65,remainingDuration:65,percentComplete:0,budgetedCost:215000,earnedValue:0,actualCost:0,totalFloat:3,isCritical:false,predecessors:["WRO-003"],successors:["TCG-002"],pertOptimistic:55,pertMostLikely:65,pertPessimistic:90,piNodeId:"HARVEST-PI-RADSURVEY" },
+    // ══ WBS 3: Tank Closure & Grouting ════════════════════════════════════
+    { activityId:"TCG-001",wbsCode:"3.1",subproject:"Tank Closure & Grouting",activityName:"Residual Waste Heel Assessment — MARSSIM-Compliant",riskLevel:"medium",plannedStart:"2026-08-01",plannedFinish:"2026-10-31",actualStart:null,actualFinish:null,originalDuration:90,remainingDuration:90,percentComplete:0,budgetedCost:280000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["WRO-004"],successors:["TCG-002"],pertOptimistic:75,pertMostLikely:90,pertPessimistic:120,piNodeId:"HARVEST-PI-RADSURVEY" },
+    { activityId:"TCG-002",wbsCode:"3.2",subproject:"Tank Closure & Grouting",activityName:"ICV Grout Mix Design — ACI 229R Controlled Low-Strength",riskLevel:"low",plannedStart:"2026-06-01",plannedFinish:"2026-09-30",actualStart:null,actualFinish:null,originalDuration:120,remainingDuration:120,percentComplete:0,budgetedCost:175000,earnedValue:0,actualCost:0,totalFloat:8,isCritical:false,predecessors:["WRO-005"],successors:["TCG-003"],pertOptimistic:100,pertMostLikely:120,pertPessimistic:150,piNodeId:null },
+    { activityId:"TCG-003",wbsCode:"3.3",subproject:"Tank Closure & Grouting",activityName:"Tank Grouting Operations — C-101 Void Fill",riskLevel:"high",plannedStart:"2026-11-01",plannedFinish:"2027-04-30",actualStart:null,actualFinish:null,originalDuration:180,remainingDuration:180,percentComplete:0,budgetedCost:2100000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["TCG-001","TCG-002"],successors:["TCG-004"],pertOptimistic:150,pertMostLikely:180,pertPessimistic:240,piNodeId:"HARVEST-PI-WEATHER" },
+    { activityId:"TCG-004",wbsCode:"3.4",subproject:"Tank Closure & Grouting",activityName:"Post-Grout Structural Integrity Assessment",riskLevel:"medium",plannedStart:"2027-05-01",plannedFinish:"2027-07-31",actualStart:null,actualFinish:null,originalDuration:90,remainingDuration:90,percentComplete:0,budgetedCost:145000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["TCG-003"],successors:["REG-005"],pertOptimistic:75,pertMostLikely:90,pertPessimistic:115,piNodeId:null },
+    // ══ WBS 4: MARSSIM Final Status Survey ════════════════════════════════
+    { activityId:"MFS-001",wbsCode:"4.1",subproject:"MARSSIM Final Status Survey",activityName:"Survey Unit Delineation & DQO Development",riskLevel:"low",plannedStart:"2025-11-01",plannedFinish:"2026-02-28",actualStart:"2025-11-10",actualFinish:null,originalDuration:115,remainingDuration:42,percentComplete:64,budgetedCost:120000,earnedValue:76800,actualCost:81200,totalFloat:7,isCritical:false,predecessors:["TCS-005"],successors:["MFS-002","MFS-003"],pertOptimistic:95,pertMostLikely:115,pertPessimistic:145,piNodeId:null },
+    { activityId:"MFS-002",wbsCode:"4.2",subproject:"MARSSIM Final Status Survey",activityName:"Instrument Calibration & QA/QC — Ludlum & RO-2",riskLevel:"low",plannedStart:"2025-12-01",plannedFinish:"2026-01-31",actualStart:"2025-12-08",actualFinish:"2026-02-14",originalDuration:55,remainingDuration:0,percentComplete:100,budgetedCost:48000,earnedValue:48000,actualCost:50200,totalFloat:12,isCritical:false,predecessors:["MFS-001"],successors:["MFS-003"],pertOptimistic:45,pertMostLikely:55,pertPessimistic:70,piNodeId:"HARVEST-PI-RADSURVEY" },
+    { activityId:"MFS-003",wbsCode:"4.3",subproject:"MARSSIM Final Status Survey",activityName:"Systematic Grid Survey — Auxiliary Building (SU-3017-02)",riskLevel:"medium",plannedStart:"2026-02-01",plannedFinish:"2026-06-30",actualStart:"2026-02-15",actualFinish:null,originalDuration:130,remainingDuration:55,percentComplete:58,budgetedCost:310000,earnedValue:179800,actualCost:191400,totalFloat:0,isCritical:true,predecessors:["MFS-002"],successors:["MFS-004"],pertOptimistic:110,pertMostLikely:130,pertPessimistic:175,piNodeId:"HARVEST-PI-RADSURVEY" },
+    { activityId:"MFS-004",wbsCode:"4.4",subproject:"MARSSIM Final Status Survey",activityName:"Smear Sample Collection & Lab Analysis — DCGL Verification",riskLevel:"medium",plannedStart:"2026-06-15",plannedFinish:"2026-09-30",actualStart:null,actualFinish:null,originalDuration:105,remainingDuration:105,percentComplete:0,budgetedCost:185000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["MFS-003"],successors:["MFS-005"],pertOptimistic:88,pertMostLikely:105,pertPessimistic:140,piNodeId:"HARVEST-PI-RADSURVEY" },
+    { activityId:"MFS-005",wbsCode:"4.5",subproject:"MARSSIM Final Status Survey",activityName:"FSS Report — MARSSIM Compliance & NRC Submittal",riskLevel:"medium",plannedStart:"2026-10-01",plannedFinish:"2026-12-31",actualStart:null,actualFinish:null,originalDuration:90,remainingDuration:90,percentComplete:0,budgetedCost:95000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["MFS-004"],successors:["REG-003"],pertOptimistic:75,pertMostLikely:90,pertPessimistic:125,piNodeId:null },
+    // ══ WBS 5: LLRW Packaging & Disposal ══════════════════════════════════
+    { activityId:"LLP-001",wbsCode:"5.1",subproject:"LLRW Packaging & Disposal",activityName:"Waste Characterization Profile — Class A/B/C Determination",riskLevel:"low",plannedStart:"2025-10-01",plannedFinish:"2025-12-31",actualStart:"2025-10-05",actualFinish:"2025-12-22",originalDuration:85,remainingDuration:0,percentComplete:100,budgetedCost:165000,earnedValue:165000,actualCost:159800,totalFloat:10,isCritical:false,predecessors:null,successors:["LLP-002"],pertOptimistic:70,pertMostLikely:85,pertPessimistic:110,piNodeId:"HARVEST-PI-RADSURVEY" },
+    { activityId:"LLP-002",wbsCode:"5.2",subproject:"LLRW Packaging & Disposal",activityName:"Container Staging, Labeling & RFID Tagging — 10 CFR 61",riskLevel:"low",plannedStart:"2026-01-01",plannedFinish:"2026-06-30",actualStart:"2026-01-08",actualFinish:null,originalDuration:175,remainingDuration:68,percentComplete:61,budgetedCost:340000,earnedValue:207400,actualCost:219800,totalFloat:4,isCritical:false,predecessors:["LLP-001"],successors:["LLP-003","LLP-004"],pertOptimistic:148,pertMostLikely:175,pertPessimistic:225,piNodeId:"HARVEST-PI-RFID" },
+    { activityId:"LLP-003",wbsCode:"5.3",subproject:"LLRW Packaging & Disposal",activityName:"WIPP TRU Waste Certification — NDA/DA Confirmation",riskLevel:"high",plannedStart:"2026-05-01",plannedFinish:"2026-10-31",actualStart:null,actualFinish:null,originalDuration:185,remainingDuration:185,percentComplete:0,budgetedCost:520000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["LLP-002"],successors:["LLP-005"],pertOptimistic:155,pertMostLikely:185,pertPessimistic:245,piNodeId:"HARVEST-PI-RFID" },
+    { activityId:"LLP-004",wbsCode:"5.4",subproject:"LLRW Packaging & Disposal",activityName:"Uniform Hazardous Waste Manifest — RCRA Compliance",riskLevel:"medium",plannedStart:"2026-06-01",plannedFinish:"2026-09-30",actualStart:null,actualFinish:null,originalDuration:120,remainingDuration:120,percentComplete:0,budgetedCost:85000,earnedValue:0,actualCost:0,totalFloat:6,isCritical:false,predecessors:["LLP-002"],successors:["LLP-005"],pertOptimistic:100,pertMostLikely:120,pertPessimistic:155,piNodeId:null },
+    { activityId:"LLP-005",wbsCode:"5.5",subproject:"LLRW Packaging & Disposal",activityName:"Waste Shipment to WIPP / Hanford WTP — Manifest Closure",riskLevel:"high",plannedStart:"2026-11-01",plannedFinish:"2027-03-31",actualStart:null,actualFinish:null,originalDuration:150,remainingDuration:150,percentComplete:0,budgetedCost:780000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["LLP-003","LLP-004"],successors:["REG-004"],pertOptimistic:125,pertMostLikely:150,pertPessimistic:200,piNodeId:"HARVEST-PI-RFID" },
+    // ══ WBS 6: OT/ICS Cybersecurity — CMMC L2 ════════════════════════════
+    { activityId:"OTC-001",wbsCode:"6.1",subproject:"OT/ICS Cybersecurity — CMMC L2",activityName:"OT Network Architecture Assessment — SCADA/DCS Baseline",riskLevel:"low",plannedStart:"2025-09-01",plannedFinish:"2025-11-30",actualStart:"2025-09-03",actualFinish:"2025-12-12",originalDuration:90,remainingDuration:0,percentComplete:100,budgetedCost:210000,earnedValue:210000,actualCost:224500,totalFloat:15,isCritical:false,predecessors:null,successors:["OTC-002","OTC-003"],pertOptimistic:75,pertMostLikely:90,pertPessimistic:120,piNodeId:"HARVEST-PI-OT" },
+    { activityId:"OTC-002",wbsCode:"6.2",subproject:"OT/ICS Cybersecurity — CMMC L2",activityName:"SCADA/PLC Hardening — Tank Control System Patching",riskLevel:"high",plannedStart:"2025-12-01",plannedFinish:"2026-05-31",actualStart:"2025-12-13",actualFinish:null,originalDuration:175,remainingDuration:62,percentComplete:65,budgetedCost:485000,earnedValue:315250,actualCost:338400,totalFloat:0,isCritical:true,predecessors:["OTC-001"],successors:["OTC-004"],pertOptimistic:148,pertMostLikely:175,pertPessimistic:230,piNodeId:"HARVEST-PI-OT" },
+    { activityId:"OTC-003",wbsCode:"6.3",subproject:"OT/ICS Cybersecurity — CMMC L2",activityName:"ICS Patch Management & Change-Control Implementation",riskLevel:"medium",plannedStart:"2026-01-01",plannedFinish:"2026-06-30",actualStart:"2026-01-06",actualFinish:null,originalDuration:180,remainingDuration:78,percentComplete:57,budgetedCost:295000,earnedValue:168150,actualCost:177200,totalFloat:8,isCritical:false,predecessors:["OTC-001"],successors:["OTC-004"],pertOptimistic:150,pertMostLikely:180,pertPessimistic:230,piNodeId:"HARVEST-PI-OT" },
+    { activityId:"OTC-004",wbsCode:"6.4",subproject:"OT/ICS Cybersecurity — CMMC L2",activityName:"CMMC L2 Evidence Collection — 110 Practices (Pi-Harvested)",riskLevel:"medium",plannedStart:"2026-05-01",plannedFinish:"2026-09-30",actualStart:null,actualFinish:null,originalDuration:155,remainingDuration:155,percentComplete:0,budgetedCost:320000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["OTC-002","OTC-003"],successors:["OTC-005"],pertOptimistic:130,pertMostLikely:155,pertPessimistic:200,piNodeId:"HARVEST-PI-OT" },
+    { activityId:"OTC-005",wbsCode:"6.5",subproject:"OT/ICS Cybersecurity — CMMC L2",activityName:"System Security Plan (SSP) Final Submission — NIST SP 800-82",riskLevel:"medium",plannedStart:"2026-10-01",plannedFinish:"2026-12-31",actualStart:null,actualFinish:null,originalDuration:90,remainingDuration:90,percentComplete:0,budgetedCost:155000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["OTC-004"],successors:["REG-002"],pertOptimistic:75,pertMostLikely:90,pertPessimistic:120,piNodeId:null },
+    // ══ WBS 7: NRC/DOE Regulatory Submittals ══════════════════════════════
+    { activityId:"REG-001",wbsCode:"7.1",subproject:"NRC/DOE Regulatory Submittals",activityName:"License Termination Plan (LTP) Preparation — 10 CFR 50.82",riskLevel:"medium",plannedStart:"2026-01-01",plannedFinish:"2026-06-30",actualStart:"2026-01-06",actualFinish:null,originalDuration:180,remainingDuration:82,percentComplete:55,budgetedCost:480000,earnedValue:264000,actualCost:278500,totalFloat:0,isCritical:true,predecessors:null,successors:["REG-003"],pertOptimistic:150,pertMostLikely:180,pertPessimistic:240,piNodeId:null },
+    { activityId:"REG-002",wbsCode:"7.2",subproject:"NRC/DOE Regulatory Submittals",activityName:"RCRA Closure Plan Submittal — EPA Region 10",riskLevel:"medium",plannedStart:"2026-09-01",plannedFinish:"2026-11-30",actualStart:null,actualFinish:null,originalDuration:90,remainingDuration:90,percentComplete:0,budgetedCost:185000,earnedValue:0,actualCost:0,totalFloat:5,isCritical:false,predecessors:["OTC-005"],successors:["REG-004"],pertOptimistic:75,pertMostLikely:90,pertPessimistic:120,piNodeId:null },
+    { activityId:"REG-003",wbsCode:"7.3",subproject:"NRC/DOE Regulatory Submittals",activityName:"Environmental Assessment (EA) — CERCLA/NEPA Review",riskLevel:"high",plannedStart:"2026-11-01",plannedFinish:"2027-04-30",actualStart:null,actualFinish:null,originalDuration:180,remainingDuration:180,percentComplete:0,budgetedCost:390000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["REG-001","MFS-005"],successors:["REG-004"],pertOptimistic:150,pertMostLikely:180,pertPessimistic:240,piNodeId:null },
+    { activityId:"REG-004",wbsCode:"7.4",subproject:"NRC/DOE Regulatory Submittals",activityName:"NRC License Amendment Request — Decommission Approval",riskLevel:"high",plannedStart:"2027-05-01",plannedFinish:"2027-10-31",actualStart:null,actualFinish:null,originalDuration:185,remainingDuration:185,percentComplete:0,budgetedCost:620000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["REG-003","REG-002","LLP-005"],successors:["REG-005"],pertOptimistic:155,pertMostLikely:185,pertPessimistic:250,piNodeId:null },
+    { activityId:"REG-005",wbsCode:"7.5",subproject:"NRC/DOE Regulatory Submittals",activityName:"Final Decommissioning Report — NRC License Termination",riskLevel:"medium",plannedStart:"2027-11-01",plannedFinish:"2028-03-31",actualStart:null,actualFinish:null,originalDuration:150,remainingDuration:150,percentComplete:0,budgetedCost:350000,earnedValue:0,actualCost:0,totalFloat:0,isCritical:true,predecessors:["REG-004","TCG-004"],successors:null,pertOptimistic:120,pertMostLikely:150,pertPessimistic:200,piNodeId:null },
+  ];
+
+  await db.insert(fpeActivities).values(seedActs.map((a) => ({
+    projectId:           pid,
+    activityId:          a.activityId,
+    wbsCode:             a.wbsCode,
+    subproject:          a.subproject,
+    activityName:        a.activityName,
+    riskLevel:           a.riskLevel,
+    plannedStart:        a.plannedStart,
+    plannedFinish:       a.plannedFinish,
+    actualStart:         a.actualStart  ?? null,
+    actualFinish:        a.actualFinish ?? null,
+    originalDuration:    a.originalDuration,
+    remainingDuration:   a.remainingDuration,
+    percentComplete:     a.percentComplete,
+    budgetedCost:        a.budgetedCost,
+    earnedValue:         a.earnedValue,
+    actualCost:          a.actualCost,
+    totalFloat:          a.totalFloat,
+    isCritical:          a.isCritical,
+    dataSource:          "gp-demo",
+    predecessors:        a.predecessors ?? [],
+    successors:          a.successors   ?? [],
+    optimisticDuration:  a.pertOptimistic  ?? null,
+    mostLikelyDuration:  a.pertMostLikely  ?? null,
+    pessimisticDuration: a.pertPessimistic ?? null,
+    piNodeId:            a.piNodeId ?? null,
+  })));
+
+  await runSimulationInline(proj.id);
+  await runForensicsInline(proj.id);
+  return proj;
+}
+
 fpeRouter.post("/fpe/seed-gp-demo", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { projectId } = req.body as { projectId?: number };
-
-    // Resolve or create the demo project
-    let proj;
-    if (projectId) {
-      const [existing] = await db.select().from(fpeProjects).where(eq(fpeProjects.id, projectId));
-      if (existing) {
-        [proj] = await db
-          .update(fpeProjects)
-          .set({
-            name: "Guardian Posse Demo — Product Portfolio",
-            description:
-              "GP sovereign product suite delivery — White Label Platform, GP_RTOS, KojieHub, SACL Intelligence, and Guardian QS compliance automation.",
-            dataDate: "2026-08-14",
-            status: "active",
-            updatedAt: new Date(),
-          })
-          .where(eq(fpeProjects.id, projectId))
-          .returning();
-      }
-    }
-    if (!proj) {
-      [proj] = await db
-        .insert(fpeProjects)
-        .values({
-          name: "Guardian Posse Demo — Product Portfolio",
-          description:
-            "GP sovereign product suite delivery — White Label Platform, GP_RTOS, KojieHub, SACL Intelligence, and Guardian QS compliance automation.",
-          dataDate: "2026-08-14",
-          status: "active",
-        })
-        .returning();
-    }
-
-    // Clear existing activities
-    await db.delete(fpeActivities).where(eq(fpeActivities.projectId, proj.id));
-
-    // Seed GP product activities
-    const now = new Date().toISOString();
-    const acts = [
-      // ── White Label Platform ──────────────────────────────────────────────
-      {
-        projectId: proj.id, activityId: "WLP-001", wbsCode: "1.1", subproject: "White Label Platform",
-        activityName: "Enterprise Integration Framework", riskLevel: "low",
-        plannedStart: "2025-10-01", plannedFinish: "2026-06-30",
-        actualStart: "2025-10-01", actualFinish: null,
-        originalDuration: 200, remainingDuration: 40, percentComplete: 80,
-        budgetedCost: 120000, earnedValue: 96000, actualCost: 89500,
-        totalFloat: 5, isCritical: false, dataSource: "gp-demo",
-      },
-      {
-        projectId: proj.id, activityId: "WLP-002", wbsCode: "1.2", subproject: "White Label Platform",
-        activityName: "Client Onboarding Automation", riskLevel: "low",
-        plannedStart: "2025-11-01", plannedFinish: "2026-07-31",
-        actualStart: "2025-11-01", actualFinish: null,
-        originalDuration: 180, remainingDuration: 18, percentComplete: 90,
-        budgetedCost: 80000, earnedValue: 72000, actualCost: 67800,
-        totalFloat: 8, isCritical: false, dataSource: "gp-demo",
-      },
-      {
-        projectId: proj.id, activityId: "WLP-003", wbsCode: "1.3", subproject: "White Label Platform",
-        activityName: "Multi-Tenant Architecture Hardening", riskLevel: "medium",
-        plannedStart: "2026-01-15", plannedFinish: "2026-09-30",
-        actualStart: "2026-01-15", actualFinish: null,
-        originalDuration: 150, remainingDuration: 45, percentComplete: 70,
-        budgetedCost: 150000, earnedValue: 105000, actualCost: 97500,
-        totalFloat: 12, isCritical: false, dataSource: "gp-demo",
-      },
-      {
-        projectId: proj.id, activityId: "WLP-004", wbsCode: "1.4", subproject: "White Label Platform",
-        activityName: "Brand Portal & Licensing Engine", riskLevel: "low",
-        plannedStart: "2026-03-01", plannedFinish: "2026-10-31",
-        actualStart: "2026-03-01", actualFinish: null,
-        originalDuration: 120, remainingDuration: 48, percentComplete: 60,
-        budgetedCost: 60000, earnedValue: 36000, actualCost: 33200,
-        totalFloat: 18, isCritical: false, dataSource: "gp-demo",
-      },
-      // ── GP_RTOS ──────────────────────────────────────────────────────────
-      {
-        projectId: proj.id, activityId: "RTOS-001", wbsCode: "2.1", subproject: "GP_RTOS",
-        activityName: "RTOS Kernel Integration & Certification", riskLevel: "low",
-        plannedStart: "2025-09-01", plannedFinish: "2026-05-31",
-        actualStart: "2025-09-01", actualFinish: null,
-        originalDuration: 180, remainingDuration: 18, percentComplete: 90,
-        budgetedCost: 180000, earnedValue: 162000, actualCost: 155000,
-        totalFloat: 0, isCritical: true, dataSource: "gp-demo",
-      },
-      {
-        projectId: proj.id, activityId: "RTOS-002", wbsCode: "2.2", subproject: "GP_RTOS",
-        activityName: "PCM^RTOS Codec Certification Suite", riskLevel: "low",
-        plannedStart: "2025-12-01", plannedFinish: "2026-08-31",
-        actualStart: "2025-12-01", actualFinish: null,
-        originalDuration: 160, remainingDuration: 48, percentComplete: 70,
-        budgetedCost: 90000, earnedValue: 63000, actualCost: 58800,
-        totalFloat: 5, isCritical: false, dataSource: "gp-demo",
-      },
-      {
-        projectId: proj.id, activityId: "RTOS-003", wbsCode: "2.3", subproject: "GP_RTOS",
-        activityName: "Fleet RTOS Deployment Automation", riskLevel: "medium",
-        plannedStart: "2026-02-01", plannedFinish: "2026-10-31",
-        actualStart: "2026-02-01", actualFinish: null,
-        originalDuration: 140, remainingDuration: 42, percentComplete: 70,
-        budgetedCost: 120000, earnedValue: 84000, actualCost: 78500,
-        totalFloat: 10, isCritical: false, dataSource: "gp-demo",
-      },
-      {
-        projectId: proj.id, activityId: "RTOS-004", wbsCode: "2.4", subproject: "GP_RTOS",
-        activityName: "RTOS Telemetry Bridge — Pi Fleet", riskLevel: "low",
-        plannedStart: "2026-01-01", plannedFinish: "2026-08-31",
-        actualStart: "2026-01-01", actualFinish: null,
-        originalDuration: 120, remainingDuration: 24, percentComplete: 80,
-        budgetedCost: 75000, earnedValue: 60000, actualCost: 55900,
-        totalFloat: 7, isCritical: false, dataSource: "gp-demo",
-      },
-      // ── KojieHub ─────────────────────────────────────────────────────────
-      {
-        projectId: proj.id, activityId: "KHUB-001", wbsCode: "3.1", subproject: "KojieHub",
-        activityName: "Hub Provisioning & Token Authority Engine", riskLevel: "low",
-        plannedStart: "2025-10-15", plannedFinish: "2026-06-30",
-        actualStart: "2025-10-15", actualFinish: null,
-        originalDuration: 160, remainingDuration: 32, percentComplete: 80,
-        budgetedCost: 95000, earnedValue: 76000, actualCost: 70800,
-        totalFloat: 6, isCritical: false, dataSource: "gp-demo",
-      },
-      {
-        projectId: proj.id, activityId: "KHUB-002", wbsCode: "3.2", subproject: "KojieHub",
-        activityName: "Pi Fleet Management & CRTA Attestation", riskLevel: "low",
-        plannedStart: "2026-01-01", plannedFinish: "2026-09-30",
-        actualStart: "2026-01-01", actualFinish: null,
-        originalDuration: 150, remainingDuration: 45, percentComplete: 70,
-        budgetedCost: 85000, earnedValue: 59500, actualCost: 55200,
-        totalFloat: 9, isCritical: false, dataSource: "gp-demo",
-      },
-      {
-        projectId: proj.id, activityId: "KHUB-003", wbsCode: "3.3", subproject: "KojieHub",
-        activityName: "HaK5 Loot Bridge & SACL Integration", riskLevel: "low",
-        plannedStart: "2026-03-01", plannedFinish: "2026-10-31",
-        actualStart: "2026-03-01", actualFinish: null,
-        originalDuration: 100, remainingDuration: 20, percentComplete: 80,
-        budgetedCost: 65000, earnedValue: 52000, actualCost: 48400,
-        totalFloat: 14, isCritical: false, dataSource: "gp-demo",
-      },
-      // ── Guardian QS ──────────────────────────────────────────────────────
-      {
-        projectId: proj.id, activityId: "GQS-001", wbsCode: "4.1", subproject: "Guardian QS",
-        activityName: "Compliance Evidence Engine & CRTA Sealing", riskLevel: "low",
-        plannedStart: "2025-09-15", plannedFinish: "2026-05-31",
-        actualStart: "2025-09-15", actualFinish: null,
-        originalDuration: 170, remainingDuration: 17, percentComplete: 90,
-        budgetedCost: 110000, earnedValue: 99000, actualCost: 92800,
-        totalFloat: 4, isCritical: true, dataSource: "gp-demo",
-      },
-      {
-        projectId: proj.id, activityId: "GQS-002", wbsCode: "4.2", subproject: "Guardian QS",
-        activityName: "CMMC L2 Automation — 110 Practices", riskLevel: "medium",
-        plannedStart: "2026-01-15", plannedFinish: "2026-09-30",
-        actualStart: "2026-01-15", actualFinish: null,
-        originalDuration: 150, remainingDuration: 45, percentComplete: 70,
-        budgetedCost: 90000, earnedValue: 63000, actualCost: 58800,
-        totalFloat: 11, isCritical: false, dataSource: "gp-demo",
-      },
-      {
-        projectId: proj.id, activityId: "GQS-003", wbsCode: "4.3", subproject: "Guardian QS",
-        activityName: "OSCAL Integration & RMF Bridge", riskLevel: "low",
-        plannedStart: "2026-02-15", plannedFinish: "2026-10-15",
-        actualStart: "2026-02-15", actualFinish: null,
-        originalDuration: 130, remainingDuration: 39, percentComplete: 70,
-        budgetedCost: 70000, earnedValue: 49000, actualCost: 45800,
-        totalFloat: 16, isCritical: false, dataSource: "gp-demo",
-      },
-      // ── SACL Intelligence ─────────────────────────────────────────────────
-      {
-        projectId: proj.id, activityId: "SACL-001", wbsCode: "5.1", subproject: "SACL Intelligence",
-        activityName: "Sovereign Agentic Command Loop — Core Engine", riskLevel: "low",
-        plannedStart: "2026-04-01", plannedFinish: "2026-11-30",
-        actualStart: "2026-04-01", actualFinish: null,
-        originalDuration: 140, remainingDuration: 42, percentComplete: 70,
-        budgetedCost: 130000, earnedValue: 91000, actualCost: 84900,
-        totalFloat: 0, isCritical: true, dataSource: "gp-demo",
-      },
-      {
-        projectId: proj.id, activityId: "SACL-002", wbsCode: "5.2", subproject: "SACL Intelligence",
-        activityName: "GPT-4o Synthesis & Multi-Model Consensus", riskLevel: "low",
-        plannedStart: "2026-05-01", plannedFinish: "2026-11-30",
-        actualStart: "2026-05-01", actualFinish: null,
-        originalDuration: 110, remainingDuration: 22, percentComplete: 80,
-        budgetedCost: 80000, earnedValue: 64000, actualCost: 59700,
-        totalFloat: 6, isCritical: false, dataSource: "gp-demo",
-      },
-      {
-        projectId: proj.id, activityId: "SACL-003", wbsCode: "5.3", subproject: "SACL Intelligence",
-        activityName: "CRTA Evidence Sealing & Relay Dispatch", riskLevel: "low",
-        plannedStart: "2026-06-01", plannedFinish: "2026-12-31",
-        actualStart: "2026-06-01", actualFinish: null,
-        originalDuration: 90, remainingDuration: 18, percentComplete: 80,
-        budgetedCost: 60000, earnedValue: 48000, actualCost: 44800,
-        totalFloat: 10, isCritical: false, dataSource: "gp-demo",
-      },
-    ];
-
-    await db.insert(fpeActivities).values(acts.map((a) => ({
-      ...a,
-      predecessors: null,
-      successors: null,
-      pertOptimistic: null,
-      pertMostLikely: null,
-      pertPessimistic: null,
-      piNodeId: null,
-    })));
-
-    const count = acts.length;
+    const proj = await seedGuardianPosseDemo(projectId);
+    const [{ count }] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(fpeActivities).where(eq(fpeActivities.projectId, proj.id));
     return res.status(201).json({ projectId: proj.id, name: proj.name, activitiesSeeded: count });
   } catch (err) {
     return res.status(500).json({ error: String(err) });
   }
 });
+
 
 fpeRouter.delete("/fpe/projects/:id", async (req, res) => {
   try {

@@ -89,33 +89,6 @@ const SCHEDULES_MENU: DropdownMenuDef = {
   ],
 };
 
-const PLATFORM_MENU: DropdownMenuDef = {
-  key: "platform",
-  label: "Platform",
-  icon: Sparkles,
-  groups: [
-    {
-      label: "Quick Access",
-      items: [
-        { name: "See How It Works",     path: "/intelligence",   icon: Sparkles },
-        { name: "Field Mode",           path: "/field-mode",     icon: Hammer },
-        { name: "System Reports",       path: "/reports",        icon: FileText },
-        { name: "Project Calendar",     path: "/calendar",       icon: CalendarDays },
-        { name: "Command Log",          path: "/command-log",    icon: NotebookPen },
-      ],
-    },
-    {
-      label: "About Us",
-      items: [
-        { name: "Who We Are",           path: "/about",          icon: Globe },
-        { name: "Meet the Team",        path: "/team",           icon: Users },
-        { name: "GP Family",            path: "/family",         icon: Heart },
-        { name: "Blog",                 path: "/blogs",          icon: FileText },
-        { name: "Join the Team",        path: "/careers",        icon: Briefcase },
-      ],
-    },
-  ],
-};
 
 const NUCLEAR_MENU: DropdownMenuDef = {
   key: "nuclear",
@@ -249,6 +222,8 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
         { name: "AI Governance Evidence",   path: "/ai-governance-evidence/",    icon: ShieldCheck,  external: true },
         { name: "Kojie Nuclear Tools",      path: "/kojie-tools/",               icon: Radiation,    external: true },
         { name: "Talent Scout",             path: "/talent-scout/",              icon: Briefcase,    external: true },
+        { name: "Sovereign Desktop Agent",  path: "/lsoa-desktop-agent/",        icon: Monitor,      external: true },
+        { name: "Brown Federal Services",   path: "/brown-federal-services/",    icon: Building2,    external: true },
       ],
     },
     {
@@ -482,7 +457,6 @@ export function GlobalNav() {
 
   const menus: DropdownMenuDef[] = [
     SCHEDULES_MENU,
-    PLATFORM_MENU,
     NUCLEAR_MENU,
     DEPLOY_MENU,
     ECOSYSTEM_MENU,

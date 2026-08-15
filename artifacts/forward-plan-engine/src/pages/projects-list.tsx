@@ -89,8 +89,8 @@ export default function ProjectsList() {
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: getListFpeProjectsQueryKey() });
       toast({
-        title: 'GP Demo loaded',
-        description: `"${result.name}" — ${result.activitiesSeeded} activities seeded across 5 product subprojects.`,
+        title: 'Guardian Posse Demo loaded',
+        description: `"${result.name}" — ${result.activitiesSeeded} activities seeded across 7 D&D subprojects. Monte Carlo simulation pre-run.`,
       });
       setLocation(`/projects/${result.projectId}`);
     },
