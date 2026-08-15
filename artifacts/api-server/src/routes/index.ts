@@ -483,6 +483,11 @@ router.use(lchPublicRouter);
 import { lapPublicRouter, lapProtectedRouter } from "./lap.js";
 router.use(lapPublicRouter);
 
+// White Label Registry — public GETs only (GlobalNav fetches active partners
+// without requiring the user to be signed in).
+import { wlrPublicRouter, wlrProtectedRouter } from "./white-label-registry.js";
+router.use(wlrPublicRouter);
+
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);
@@ -492,6 +497,7 @@ import calcPhaseTagsRouter from "./calc-phase-tags";
 // FAM-LNA — LAN Network Analyst (GP-#2260–#2269)
 import lnaRouter from "./lna.js";
 protectedRouter.use(lnaRouter);
+protectedRouter.use(wlrProtectedRouter); // White Label Registry mutations
 
 protectedRouter.use(hnlProtectedRouter); // GET /hn-logs/stream|entries|threats|analyze|status
 protectedRouter.use(bbwPrivateRouter);   // GET/POST /hak5-bbw/devices|templates|payloads|loot|campaigns

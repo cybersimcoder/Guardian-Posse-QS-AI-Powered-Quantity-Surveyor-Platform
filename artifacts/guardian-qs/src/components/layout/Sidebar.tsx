@@ -423,6 +423,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Compression + Intelligence", path: "/grc-dashboard",            icon: Layers },
         { name: "Quadradisic Compute",       path: "/quadradisic-compute",        icon: Cpu },
         { name: "GP Friends™",               path: "/gp-friends",                 icon: Heart },
+        { name: "Partner Registry",           path: "/white-label-registry",       icon: Building2 },
         { name: "WL Governance",             path: "/white-label-governance",     icon: GitMerge },
         { name: "Fleet Updates",             path: "/white-label-updates",        icon: RefreshCw },
         { name: "Sovereign Composer",        path: "/sovereign-composer",         icon: Layers },

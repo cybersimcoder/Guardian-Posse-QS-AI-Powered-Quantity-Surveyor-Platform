@@ -244,6 +244,7 @@ import GpFriends from "@/pages/GpFriends";
 import WhiteLabelGovernance from "@/pages/WhiteLabelGovernance";
 import SovereignComposer from "@/pages/SovereignComposer";
 import WhiteLabelUpdates from "@/pages/WhiteLabelUpdates";
+import WhiteLabelRegistryPage from "@/pages/WhiteLabelRegistryPage";
 import SiteComposerPreview from "@/pages/SiteComposerPreview";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
@@ -714,6 +715,7 @@ function GatedRouter() {
             <Route path="/white-label-governance" component={WhiteLabelGovernance} />
             <Route path="/sovereign-composer" component={SovereignComposer} />
             <Route path="/white-label-updates" component={WhiteLabelUpdates} />
+            <Route path="/white-label-registry" component={WhiteLabelRegistryPage} />
             <Route path="/nucleus-kiss-suite" component={NucleusKissSuite} />
             <Route path="/gp-rtos-ai" component={GpRtosAiSovereignty} />
             <Route path="/pcm4-stack" component={Pcm4SovereigntyStack} />

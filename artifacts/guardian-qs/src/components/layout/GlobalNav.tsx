@@ -34,6 +34,7 @@ import { useUser } from "@clerk/react";
 import { isOfflineMode } from "@/lib/authContext";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import { resolveHubUrl, isOfflineHub } from "@/lib/hubUrl";
+import { getApiBase } from "@/lib/api";
 
 interface NavItem  { name: string; path: string; icon: React.ElementType; external?: boolean }
 interface NavGroup { label: string; items: NavItem[] }
@@ -447,6 +448,26 @@ export function GlobalNav() {
    *  null = all items visible (no overflow). */
   const [overflowStart, setOverflowStart] = useState<number | null>(null);
 
+  // Dynamic white label partners — fetched once at mount, injected into Apps menu
+  const [wlPartners, setWlPartners] = useState<{ name: string; artifact_path: string }[]>([]);
+  useEffect(() => {
+    fetch(`${getApiBase()}/api/white-label-registry?status=active`)
+      .then(r => r.ok ? r.json() as Promise<{ partners: { name: string; artifact_path: string | null }[] }> : null)
+      .then(d => {
+        if (!d?.partners) return;
+        // Only surface partners that have an artifact path and are not already
+        // hard-coded in the static ECOSYSTEM_MENU GP Workspace group.
+        const staticPaths = new Set(
+          ECOSYSTEM_MENU.groups[0].items.map(i => i.path.replace(/\/$/, "")),
+        );
+        const novel = d.partners.filter(
+          p => p.artifact_path && !staticPaths.has(p.artifact_path.replace(/\/$/, "")),
+        ) as { name: string; artifact_path: string }[];
+        setWlPartners(novel);
+      })
+      .catch(() => {});
+  }, []);
+
   const navRef          = useRef<HTMLElement>(null);
   const dropdownRef     = useRef<HTMLDivElement>(null);
   const navItemsRef     = useRef<HTMLDivElement>(null);
@@ -455,11 +476,30 @@ export function GlobalNav() {
   const menuButtonRefs  = useRef<(HTMLButtonElement | null)[]>([]);
   const moreButtonRef   = useRef<HTMLButtonElement>(null);
 
+  // Build the Apps menu: static base + dynamically-registered partners
+  const appsMenu: DropdownMenuDef = wlPartners.length > 0
+    ? {
+        ...ECOSYSTEM_MENU,
+        groups: [
+          ...ECOSYSTEM_MENU.groups,
+          {
+            label: "White Label Partners",
+            items: wlPartners.map(p => ({
+              name: p.name,
+              path: p.artifact_path.endsWith("/") ? p.artifact_path : `${p.artifact_path}/`,
+              icon: Building2,
+              external: true,
+            })),
+          },
+        ],
+      }
+    : ECOSYSTEM_MENU;
+
   const menus: DropdownMenuDef[] = [
     SCHEDULES_MENU,
     NUCLEAR_MENU,
     DEPLOY_MENU,
-    ECOSYSTEM_MENU,
+    appsMenu,
     ...(isAdmin ? [SPIDERCLAW_MENU, CYBERSEC_MENU, SOVEREIGNTY_MENU, COMMAND_MENU] : []),
   ];
 
