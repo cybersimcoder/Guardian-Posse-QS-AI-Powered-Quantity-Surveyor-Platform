@@ -666,6 +666,129 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── WHO IS THIS FOR ──────────────────────────────────────────────── */}
+      <section className="px-6 md:px-12 lg:px-20 py-24 border-b border-white/8 bg-white/[0.02]">
+        <div className="max-w-5xl mx-auto">
+          <div className="mb-14">
+            <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">WHO IS THIS FOR</p>
+            <h2 className="text-4xl font-bold mb-3">You will get value from LSOA if —</h2>
+          </div>
+          <div className="grid md:grid-cols-3 gap-5">
+            {[
+              {
+                role: 'IT Director or CIO',
+                pain: 'You need to show auditors that your AI tools are governed and logged.',
+                gain: 'LSOA gives you a full audit trail for every AI action — ready to export on demand.',
+                color: 'emerald',
+              },
+              {
+                role: 'CMMC Practitioner',
+                pain: 'You spend hours manually documenting access control and audit events.',
+                gain: 'Every agent action auto-maps to a CMMC practice. The evidence writes itself.',
+                color: 'blue',
+              },
+              {
+                role: 'Compliance Officer',
+                pain: 'Cloud AI tools make you nervous because you cannot see what they are doing.',
+                gain: 'Every action runs locally and is sealed before it executes. Nothing is hidden.',
+                color: 'violet',
+              },
+              {
+                role: 'MSP / White-Label Partner',
+                pain: 'Your clients want AI governance but you cannot afford to build it yourself.',
+                gain: 'White-label the agent under your brand. Your client adds their own keys.',
+                color: 'orange',
+              },
+              {
+                role: 'OT / ICS Security Engineer',
+                pain: 'Cloud AI cannot touch your air-gapped network.',
+                gain: 'LSOA runs fully offline. Local models only. No internet required.',
+                color: 'red',
+              },
+              {
+                role: 'Anyone running a Pi fleet',
+                pain: 'The cloud Hub shows you the outside view. You need the inside view too.',
+                gain: 'The agent scans your LAN from the inside and cross-references both views.',
+                color: 'emerald',
+              },
+            ].map(({ role, pain, gain, color }) => {
+              const cls = {
+                emerald: 'border-emerald-500/25 text-emerald-400',
+                blue:    'border-blue-500/25    text-blue-400',
+                violet:  'border-violet-500/25  text-violet-400',
+                orange:  'border-orange-500/25  text-orange-400',
+                red:     'border-red-500/25     text-red-400',
+              }[color] ?? 'border-emerald-500/25 text-emerald-400';
+              return (
+                <div key={role} className="p-5 border border-white/8 bg-white/3 rounded-xl hover:bg-white/5 transition-colors">
+                  <p className={`text-xs font-mono mb-3 ${cls.split(' ')[1]}`}>{role}</p>
+                  <p className="text-sm text-white/45 mb-3 leading-relaxed">
+                    <span className="text-white/25 text-xs">Problem: </span>{pain}
+                  </p>
+                  <p className="text-sm text-white/70 leading-relaxed">
+                    <span className={`text-xs font-mono ${cls.split(' ')[1]}`}>→ </span>{gain}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ──────────────────────────────────────────────────────────── */}
+      <section className="px-6 md:px-12 lg:px-20 py-24 border-b border-white/8">
+        <div className="max-w-3xl mx-auto">
+          <div className="mb-14">
+            <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">COMMON QUESTIONS</p>
+            <h2 className="text-4xl font-bold">Things people ask first</h2>
+          </div>
+          <div className="space-y-0 divide-y divide-white/8">
+            {[
+              {
+                q: 'Do I need Ollama installed?',
+                a: 'No. Ollama is the easiest path for local AI, but LSOA also works with LM Studio, GPT4All, or any server that speaks the OpenAI API format on localhost. If you want to use a cloud model (OpenAI, Claude, Gemini), you can set that as your fallback — it is never the default.',
+              },
+              {
+                q: 'Does my data ever leave my machine?',
+                a: 'By default, no. All AI inference runs on your local hardware. The only time data leaves is if you explicitly opt in to a cloud model, or if you activate the Hub relay connection. Both are off by default and clearly labeled when you turn them on.',
+              },
+              {
+                q: 'What does "sealed before execution" actually mean?',
+                a: "Before the agent does anything — read a file, send an email, run a script — it creates a cryptographic record of what it's about to do, who asked, and when. That record is locked. If anyone changes it later, the lock breaks and you can prove it. Think of it as a tamper-evident receipt that exists before the action, not after.",
+              },
+              {
+                q: 'How is this different from just using ChatGPT?',
+                a: 'ChatGPT runs in a browser tab — your data goes to OpenAI, actions are not logged to your compliance system, and there is no audit trail. LSOA runs on your machine, keeps your data local, maps every action to your CMMC or NIST controls, and gives you a signed evidence log. It is the difference between using a tool and owning the proof that you used it correctly.',
+              },
+              {
+                q: 'Can it run on an air-gapped machine?',
+                a: 'Yes. If you run Ollama locally and disable the Hub relay connection, LSOA operates with no internet required. The compliance evidence, audit chain, and dashboard all work offline.',
+              },
+              {
+                q: 'What is white-labeling?',
+                a: 'MSPs and integrators can deploy LSOA under their own brand name, logo, and domain. Your customers download your branded installer, go through your setup wizard, and add their own AI keys. None of their data or keys pass through your infrastructure.',
+              },
+              {
+                q: 'Where does CMMC evidence actually live?',
+                a: 'On your machine first, then synced to your Guardian Hub dashboard if you connect. In the dashboard it is at Compliance → CMMC Evidence. Each entry shows the action, the control it satisfies, the timestamp, and the seal. You can export as PDF or JSON any time.',
+              },
+              {
+                q: 'Is this production-ready right now?',
+                a: 'We are in early access. The installer, local AI engine, M365 bridge, and audit chain are functional. Zapier and MCP integration are in final testing. Sign up and you get the binary before public release.',
+              },
+            ].map(({ q, a }) => (
+              <details key={q} className="group py-5">
+                <summary className="cursor-pointer text-white font-medium text-base flex items-center justify-between gap-4 list-none">
+                  {q}
+                  <ChevronRight className="w-4 h-4 text-white/30 group-open:rotate-90 transition-transform flex-shrink-0" />
+                </summary>
+                <p className="mt-3 text-white/55 text-sm leading-relaxed">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── EARLY ACCESS ─────────────────────────────────────────────────── */}
       <section id="early-access" className="px-6 md:px-12 lg:px-20 py-24 bg-white/[0.02]">
         <div className="max-w-xl mx-auto">

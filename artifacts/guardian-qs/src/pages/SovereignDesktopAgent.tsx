@@ -199,17 +199,17 @@ export default function SovereignDesktopAgent() {
 
         {/* ── HERO ──────────────────────────────────────────────────────────── */}
         <div style={{ textAlign: "center", marginBottom: 64 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "5px 16px", borderRadius: 999, background: "rgba(248,113,113,0.12)", border: "1px solid rgba(248,113,113,0.35)", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: red, letterSpacing: "0.18em", fontWeight: 700, marginBottom: 20 }}>
-            ◉ INVENTION · GP-#2250–#2259 · GP-NP-134
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "5px 16px", borderRadius: 999, background: "rgba(0,200,160,0.10)", border: "1px solid rgba(0,200,160,0.28)", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.18em", fontWeight: 700, marginBottom: 20 }}>
+            ◉ LOCAL SOVEREIGN OPERATOR AGENT — EARLY ACCESS 2026
           </div>
 
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(42px, 6.5vw, 78px)", fontWeight: 700, lineHeight: 1.0, margin: "0 auto 18px", letterSpacing: "-0.025em", maxWidth: 1000 }}>
-            GP Sovereign<br />
-            <span style={{ color: primary }}>Desktop Agent</span>
+            Your AI assistant runs<br />
+            <span style={{ color: primary }}>on your own machine.</span>
           </h1>
 
           <p style={{ fontSize: 18, color: mutedHi, lineHeight: 1.6, margin: "0 auto 28px", maxWidth: 740 }}>
-            A local-first AI agent that lives on your machine and governs everything around it — your files, your M365 workspace, your Zapier automations, your MCP tools, and your Pi fleet as seen from <em style={{ color: fg }}>inside</em> your own network.
+            LSOA connects to your files, Microsoft 365, Zapier, your local AI models, and your Pi network — all from one agent on your desktop. Every action it takes is sealed and mapped to your compliance evidence automatically.
           </p>
 
           <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
@@ -235,7 +235,7 @@ export default function SovereignDesktopAgent() {
         <div style={{ marginBottom: 64 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
             <div style={{ height: 1, flex: 1, background: border }} />
-            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The insight that makes this different</p>
+            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Why two views beat one</p>
             <div style={{ height: 1, flex: 1, background: border }} />
           </div>
 
@@ -312,7 +312,7 @@ export default function SovereignDesktopAgent() {
         <div style={{ marginBottom: 64, padding: "28px 32px", background: cardDeep, border: `1px solid ${primaryBorder}`, borderRadius: 18 }}>
           <div style={{ display: "flex", alignItems: "flex-start", gap: 24, flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 320px" }}>
-              <div style={{ fontSize: 9, color: primary, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.20em", textTransform: "uppercase", fontWeight: 700, marginBottom: 10 }}>Local model support — LSOAL · GP-#2250</div>
+              <div style={{ fontSize: 9, color: primary, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.20em", textTransform: "uppercase", fontWeight: 700, marginBottom: 10 }}>Local AI models — no account needed, no data leaves your machine</div>
               <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 700, color: fg, margin: "0 0 12px", lineHeight: 1.1 }}>
                 Your compute. Your data. <span style={{ color: primary }}>Your choice.</span>
               </h3>
@@ -344,7 +344,7 @@ export default function SovereignDesktopAgent() {
         <div style={{ marginBottom: 64 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
             <div style={{ height: 1, flex: 1, background: border }} />
-            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Ten capability modules — LSOA family</p>
+            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>What the agent can do — ten built-in capabilities</p>
             <div style={{ height: 1, flex: 1, background: border }} />
           </div>
 
@@ -356,7 +356,6 @@ export default function SovereignDesktopAgent() {
                     <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 20, color: m.color, fontWeight: 700 }}>{m.icon}</span>
                     <div>
                       <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 700, color: fg, lineHeight: 1.1 }}>{m.title}</div>
-                      <div style={{ fontSize: 9, color: m.color, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.14em", fontWeight: 700, textTransform: "uppercase", marginTop: 2 }}>{m.code} · {m.gp}</div>
                     </div>
                   </div>
                 </div>
@@ -380,8 +379,8 @@ export default function SovereignDesktopAgent() {
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
             <span style={{ fontFamily: "'JetBrains Mono', monospace", color: gold, fontSize: 22, fontWeight: 700 }}>◆</span>
             <div>
-              <div style={{ fontSize: 10, color: gold, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 700, marginBottom: 4 }}>LSOAD · GP-#2257 — Nothing silently executes</div>
-              <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 700, color: fg, margin: 0, lineHeight: 1.1 }}>Every action the agent takes is provably recorded before it happens.</h3>
+              <div style={{ fontSize: 10, color: gold, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 700, marginBottom: 4 }}>Nothing runs without your knowledge</div>
+              <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 700, color: fg, margin: 0, lineHeight: 1.1 }}>Every action the agent takes is recorded before it happens — not after.</h3>
             </div>
           </div>
 
@@ -389,10 +388,10 @@ export default function SovereignDesktopAgent() {
             {[
               { step: "01", label: "Instruction received", detail: "Natural language command captured + timestamped", color: primary },
               { step: "02", label: "Model resolves action", detail: "Local model determines which tool to call + with what parameters", color: blue },
-              { step: "03", label: "Confirmation gate", detail: "Destructive or sensitive actions pause for user confirmation", color: orange },
-              { step: "04", label: "Pre-execution seal", detail: "CRTA receipt generated: instruction · model · params · timestamp", color: gold },
+              { step: "03", label: "You confirm (if needed)", detail: "Destructive or sensitive actions pause and wait for your approval", color: orange },
+              { step: "04", label: "Sealed before it runs", detail: "A tamper-evident record is created: what, who asked, which model, when", color: gold },
               { step: "05", label: "Action executes", detail: "The tool runs. Result captured.", color: violet },
-              { step: "06", label: "Chain link added", detail: "Result + sha256 hash of prior receipt sealed into chain", color: red },
+              { step: "06", label: "Locked into the chain", detail: "Result is cryptographically linked to every prior action — the record cannot be altered", color: red },
             ].map(s => (
               <div key={s.step} style={{ padding: "14px 16px", background: card, border: `1px solid ${border}`, borderLeft: `2px solid ${s.color}`, borderRadius: 10 }}>
                 <div style={{ fontSize: 9, color: s.color, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.12em", marginBottom: 4 }}>STEP {s.step}</div>
@@ -403,7 +402,7 @@ export default function SovereignDesktopAgent() {
           </div>
 
           <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.65, margin: 0, maxWidth: 780 }}>
-            The full action chain — from your first instruction to the last tool call — is exportable as a NIST SP 800-53 AU-compliant evidence package. If you ever need to answer "what did the agent do and when?", you have a cryptographically provable answer.
+            The full action chain — from your first instruction to the last tool call — is exportable as a compliance evidence package. If you ever need to answer "what did the agent do and when?", you have a provable, timestamped answer that auditors accept.
           </p>
         </div>
 
