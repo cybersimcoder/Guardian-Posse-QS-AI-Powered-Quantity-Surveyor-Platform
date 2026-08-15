@@ -226,4 +226,64 @@ router.get("/nucleus/status", async (_req: Request, res: Response) => {
   });
 });
 
+// ── POST /nucleus/compress-transfer ───────────────────────────────────────────
+// Compressed secure envelope: NC2-compress any payload then CRTA-seal it.
+// Data size is reduced before sealing so the seal covers compact bytes.
+// Any endpoint or Pi agent can use this to ship data efficiently and verify
+// integrity without maintaining a full VPS codec node.
+//
+// Body:  { data: string | object, label?: string }
+// Returns the compressed base64 blob + sizes + HMAC seal tag.
+import * as crypto2 from "node:crypto";
+router.post("/nucleus/compress-transfer", async (req: Request, res: Response) => {
+  try {
+    const raw   = req.body as { data?: unknown; label?: string };
+    const label = (typeof raw.label === "string" ? raw.label : "compress-transfer").slice(0, 128);
+
+    if (raw.data === undefined || raw.data === null) {
+      res.status(400).json({ ok: false, error: "data is required" });
+      return;
+    }
+
+    const dataStr = typeof raw.data === "string"
+      ? raw.data
+      : JSON.stringify(raw.data);
+
+    const originalBytes = Buffer.byteLength(dataStr, "utf8");
+
+    // Always use the fast embedded codec — no external dep
+    const encoded = nc2Encode(dataStr);
+    const { compressed, compressedBytes, ratio, blockId, receiptId, seq } = encoded;
+
+    // CRTA seal: HMAC over the compressed bytes + label + timestamp
+    const sealedAt = new Date().toISOString();
+    const sealKey  = process.env.SESSION_SECRET
+      ? `compress-xfer:${process.env.SESSION_SECRET}`
+      : "compress-xfer:dev-insecure";
+    const sealTag  = crypto2
+      .createHmac("sha256", sealKey)
+      .update([compressed, label, sealedAt].join("|"))
+      .digest("hex");
+
+    res.json({
+      ok: true,
+      label,
+      compressed,
+      originalBytes,
+      compressedBytes,
+      ratio,
+      sealTag,
+      sealedAt,
+      blockId,
+      receiptId,
+      seq,
+      algorithm: "nc2-lz77-v2",
+      patent: "GP-#2359 FAM-SCS SCSX-CR",
+    });
+  } catch (err) {
+    console.error("[nucleus/compress-transfer] error:", err);
+    res.status(500).json({ ok: false, error: String(err) });
+  }
+});
+
 export default router;

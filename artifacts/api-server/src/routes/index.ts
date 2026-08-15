@@ -451,6 +451,11 @@ router.use(regTrackerRouter);
 import lsoaRouter from "./lsoa.js";
 router.use(lsoaRouter);
 
+// FAM-SCS — Sovereign Code Seal (GP-#2355–#2357)
+// Merkle-tree + CRTA chain seal of source code — IP protection
+import sourceSealRouter from "./sourceSeal.js";
+router.use(sourceSealRouter);
+
 // FAM-LCH — Local Channel Hub public endpoints (GP-#2290–#2299)
 // No auth — localhost trust model. POST /send, GET /feed (SSE), GET /status, POST /subscribe
 import { lchPublicRouter, lchProtectedRouter } from "./lch.js";

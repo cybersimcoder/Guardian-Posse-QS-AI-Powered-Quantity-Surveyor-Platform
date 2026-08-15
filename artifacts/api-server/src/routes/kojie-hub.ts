@@ -7005,54 +7005,254 @@ export function distBundleHandler(req: Request, res: Response): void {
 export function getPiBundle(): Promise<string> { return _getPiBundle(); }
 export function resetPiBundleCache(): void { _piBundleBuild = null; }
 
+// ── Training pack helpers ──────────────────────────────────────────────────────
+
+const TRAINING_PACK_ALLOWED = [
+  "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor", "sfp-guardian",
+  "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
+  "medical-device", "medical-device-sentinel", "biosensor-gateway",
+  "drone-c2", "drone-c2-station", "linac-safety-monitor",
+  "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
+  "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
+  "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
+  "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
+  "personal-hub-networking-pi",
+] as const;
+
+const TRAINING_PACK_FAMILY: Record<string, string> = {
+  "nuclear-dnd":            "FAM-NDP GP-#1408-1417",
+  "doe-facility":           "FAM-DFI GP-#1418-1427",
+  "ot-security":            "FAM-DFI GP-#1419",
+  "arcs-certification":     "FAM-ARC GP-#1493-1502",
+  "medical-device":         "FAM-CIED GP-#1288-1297 FAM-BCI GP-#1308-1317",
+  "drone-c2":               "FAM-DAC GP-#1203-1210 FAM-LCC GP-#1171-1178",
+  "mcp-doc-server":         "FAM-ARC GP-#1493-1502 MCP-Protocol",
+  "mcp-relay-bridge":       "FAM-PMN GP-#1398-1407 FAM-ARC GP-#1498",
+  "water-scada-sentinel":   "FAM-DFI GP-#1418-1427",
+  "chemical-safety-monitor":"FAM-DFI GP-#1419 IEC-61511",
+};
+
+/**
+ * NC2-LZ77 v2 compressor — inline, no external dep.
+ * Same algorithm as embeddedCodec.ts; returns compressed bytes + base64 string.
+ * Patent: GP-#2358 FAM-SCS SCSO-CR
+ */
+function compressTrainingPack(content: string): {
+  compressed: string;   // base64
+  originalBytes: number;
+  compressedBytes: number;
+  ratio: number;
+} {
+  const src = Buffer.from(content, "utf8");
+  const n   = src.length;
+  const out: number[] = [];
+  const WINDOW  = 32768;
+  const MAX_M   = 255;
+  const MIN_M   = 3;
+
+  if (n > 0) {
+    const HEAD  = new Int32Array(65536).fill(-1);
+    const CHAIN = new Int32Array(n).fill(-1);
+    let i = 0;
+    while (i < n) {
+      if (i + MIN_M - 1 >= n) {
+        const b = src[i]!;
+        if (b === 0xfe) { out.push(0xfe, 0, 0); } else { out.push(b); }
+        i++; continue;
+      }
+      const h = ((src[i]! << 8) ^ (src[i + 1]! << 4) ^ src[i + 2]!) & 0xffff;
+      let bestLen = 0, bestOff = 0;
+      let pos = HEAD[h] ?? -1;
+      for (let hops = 0; pos !== -1 && hops < 64; hops++) {
+        const off = i - pos;
+        if (off > WINDOW) break;
+        let len = 0;
+        while (len < MAX_M && i + len < n && src[pos + len] === src[i + len]) len++;
+        if (len > bestLen) { bestLen = len; bestOff = off; }
+        pos = CHAIN[pos] ?? -1;
+      }
+      CHAIN[i] = HEAD[h] ?? -1;
+      HEAD[h]  = i;
+      if (bestLen >= MIN_M) {
+        out.push(0xfe, (bestOff >> 8) & 0xff, bestOff & 0xff, bestLen);
+        i += bestLen;
+      } else {
+        const b = src[i]!;
+        if (b === 0xfe) { out.push(0xfe, 0, 0); } else { out.push(b); }
+        i++;
+      }
+    }
+  }
+
+  const compressedBuf  = Buffer.from(out);
+  const compressedBytes = compressedBuf.length;
+  return {
+    compressed:    compressedBuf.toString("base64"),
+    originalBytes: n,
+    compressedBytes,
+    ratio:         n > 0 ? compressedBytes / n : 1,
+  };
+}
+
 // ── GET /api/kojie/training-pack/:domain — serve JSONL training data ──────────
 // Gated behind requireAuth so training packs are never publicly downloadable.
+// Optional query param: ?compressed=1 → NC2-compressed base64 + manifest JSON
+// Optional query param: ?stats=1     → stats only (no payload)
+// Patent: GP-#2358 FAM-SCS SCSO-CR
 router.get("/kojie/training-pack/:domain", requireAuth, (req: Request, res: Response) => {
-  const domain = String(req.params.domain);
-  const allowed = [
-    "nuclear-dnd", "doe-facility", "ot-security", "ot-sensor", "sfp-guardian",
-    "arcs-certification", "arcs-certifier", "arcs-mesh-monitor",
-    "medical-device", "medical-device-sentinel", "biosensor-gateway",
-    "drone-c2", "drone-c2-station", "linac-safety-monitor",
-    "mcp-doc-server", "mcp-relay-bridge", "water-scada-sentinel", "chemical-safety-monitor",
-    "pentest-pi", "pentest-linux", "pentest-mac", "mac-wifi-defense",
-    "fpe-harvest-pi", "gp-hub-pi", "mint-pi", "pentest-pi-elite",
-    "pcm-signal-pi", "postquantum-pi", "cmmc-pi",
-    "personal-hub-networking-pi",
-  ];
-  if (!allowed.includes(domain)) {
-    res.status(400).json({ ok: false, error: "domain must be one of: " + allowed.join(", ") });
+  const domain     = String(req.params.domain);
+  const wantComp   = req.query.compressed === "1" || req.query.compressed === "true";
+  const wantStats  = req.query.stats === "1";
+
+  if (!TRAINING_PACK_ALLOWED.includes(domain as typeof TRAINING_PACK_ALLOWED[number])) {
+    res.status(400).json({ ok: false, error: "domain must be one of: " + TRAINING_PACK_ALLOWED.join(", ") });
     return;
   }
   try {
     const filePath = path.resolve(__dirnameHub, `../data/training-packs/${domain}.jsonl`);
+
+    // Check compressed cache first (written by optimize-training-packs --write)
+    const cachePath = path.resolve(__dirnameHub, `../data/training-packs/.cache/${domain}.nc2`);
+    const manifestPath = path.resolve(__dirnameHub, `../data/training-packs/.cache/${domain}.manifest.json`);
+
     if (!fs.existsSync(filePath)) {
       res.status(404).json({ ok: false, error: "Training pack not found on server" });
       return;
     }
-    const content = fs.readFileSync(filePath, "utf8");
+
+    const content   = fs.readFileSync(filePath, "utf8");
     const lineCount = content.split("\n").filter(l => l.trim()).length;
+    const family    = TRAINING_PACK_FAMILY[domain] ?? "FAM-GP";
+
+    if (wantStats) {
+      // Stats-only: show compression potential without sending pack
+      const { originalBytes, compressedBytes, ratio } = compressTrainingPack(content);
+      res.json({
+        ok: true, domain, lineCount, originalBytes, compressedBytes,
+        ratio: Math.round(ratio * 1000) / 1000,
+        savings: originalBytes - compressedBytes,
+        tokenGain: originalBytes > 0 ? Math.round(originalBytes / compressedBytes * 100) / 100 : 1,
+        hasCachedCompression: fs.existsSync(cachePath),
+        patent: "GP-#2358 FAM-SCS SCSO-CR",
+      });
+      return;
+    }
+
+    if (wantComp) {
+      // Serve compressed form — use on-disk cache if available, else compute live
+      let compressed: string, originalBytes: number, compressedBytes: number, ratio: number;
+      let fromCache = false;
+
+      if (fs.existsSync(cachePath) && fs.existsSync(manifestPath)) {
+        const cacheManifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
+          originalBytes: number; cleanedBytes: number; compressedBytes: number; ratio: number;
+        };
+        compressed     = fs.readFileSync(cachePath).toString("base64");
+        originalBytes  = cacheManifest.originalBytes;
+        compressedBytes = cacheManifest.compressedBytes;
+        ratio          = cacheManifest.ratio;
+        fromCache      = true;
+      } else {
+        ({ compressed, originalBytes, compressedBytes, ratio } = compressTrainingPack(content));
+      }
+
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Content-Disposition", `attachment; filename="gp-training-${domain}.nc2.json"`);
+      res.setHeader("X-GP-Training-Domain",       domain);
+      res.setHeader("X-GP-Training-Lines",         String(lineCount));
+      res.setHeader("X-GP-Patent-Family",          family);
+      res.setHeader("X-GP-Compression-Algorithm",  "nc2-lz77-v2");
+      res.setHeader("X-GP-Compression-Ratio",      String(Math.round(ratio * 1000) / 1000));
+      res.setHeader("X-GP-Original-Bytes",         String(originalBytes));
+      res.setHeader("X-GP-Compressed-Bytes",       String(compressedBytes));
+      res.setHeader("X-GP-From-Cache",             String(fromCache));
+      res.json({
+        ok: true,
+        domain,
+        algorithm: "nc2-lz77-v2",
+        compressed,
+        originalBytes,
+        compressedBytes,
+        ratio: Math.round(ratio * 1000) / 1000,
+        lineCount,
+        patent: "GP-#2358 FAM-SCS SCSO-CR",
+      });
+      return;
+    }
+
+    // Default: raw JSONL (unchanged behaviour)
     res.setHeader("Content-Type", "application/jsonlines+json; charset=utf-8");
     res.setHeader("Content-Disposition", `attachment; filename="gp-training-${domain}.jsonl"`);
     res.setHeader("X-GP-Training-Domain", domain);
-    res.setHeader("X-GP-Training-Lines", String(lineCount));
-    const familyMap: Record<string, string> = {
-      "nuclear-dnd":       "FAM-NDP GP-#1408-1417",
-      "doe-facility":      "FAM-DFI GP-#1418-1427",
-      "ot-security":       "FAM-DFI GP-#1419",
-      "arcs-certification":"FAM-ARC GP-#1493-1502",
-      "medical-device":    "FAM-CIED GP-#1288-1297 FAM-BCI GP-#1308-1317",
-      "drone-c2":          "FAM-DAC GP-#1203-1210 FAM-LCC GP-#1171-1178",
-      "mcp-doc-server":    "FAM-ARC GP-#1493-1502 MCP-Protocol",
-      "mcp-relay-bridge":  "FAM-PMN GP-#1398-1407 FAM-ARC GP-#1498",
-      "water-scada-sentinel":   "FAM-DFI GP-#1418-1427",
-      "chemical-safety-monitor":"FAM-DFI GP-#1419 IEC-61511",
-    };
-    res.setHeader("X-GP-Patent-Family", familyMap[domain] ?? "FAM-GP");
+    res.setHeader("X-GP-Training-Lines",  String(lineCount));
+    res.setHeader("X-GP-Patent-Family",   family);
     res.send(content);
   } catch (err) {
     console.error("[training-pack] serve error:", err);
     res.status(500).json({ ok: false, error: "Failed to read training pack" });
+  }
+});
+
+// ── GET /api/kojie/training-pack-stats — compression posture for all packs ────
+// Shows all training packs with original size, compressed size, and ratio.
+// No payload — purely informational for admin dashboards.
+// Patent: GP-#2358 FAM-SCS SCSO-CR
+router.get("/kojie/training-pack-stats", requireAuth, (_req: Request, res: Response) => {
+  try {
+    const packDir  = path.resolve(__dirnameHub, "../data/training-packs");
+    const cacheDir = path.join(packDir, ".cache");
+
+    const results = TRAINING_PACK_ALLOWED.map(domain => {
+      const filePath = path.join(packDir, `${domain}.jsonl`);
+      if (!fs.existsSync(filePath)) return { domain, exists: false };
+
+      const content   = fs.readFileSync(filePath, "utf8");
+      const lineCount = content.split("\n").filter(l => l.trim()).length;
+      const { originalBytes, compressedBytes, ratio } = compressTrainingPack(content);
+
+      // Check for pre-optimized cache manifest
+      const manifestPath = path.join(cacheDir, `${domain}.manifest.json`);
+      let cachedManifest: Record<string, unknown> | null = null;
+      if (fs.existsSync(manifestPath)) {
+        try { cachedManifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as Record<string, unknown>; }
+        catch { /* ignore */ }
+      }
+
+      return {
+        domain,
+        exists:         true,
+        lineCount,
+        originalBytes,
+        compressedBytes,
+        ratio:          Math.round(ratio * 1000) / 1000,
+        savings:        originalBytes - compressedBytes,
+        tokenGain:      originalBytes > 0 ? Math.round(originalBytes / compressedBytes * 100) / 100 : 1,
+        optimized:      cachedManifest !== null,
+        cachedManifest,
+        family:         TRAINING_PACK_FAMILY[domain] ?? "FAM-GP",
+      };
+    });
+
+    const existing   = results.filter(r => r.exists);
+    const totalOrig  = existing.reduce((s, r) => s + (r.originalBytes ?? 0), 0);
+    const totalComp  = existing.reduce((s, r) => s + (r.compressedBytes ?? 0), 0);
+
+    res.json({
+      ok: true,
+      packs: results,
+      summary: {
+        total:          TRAINING_PACK_ALLOWED.length,
+        existing:       existing.length,
+        totalOriginalBytes:  totalOrig,
+        totalCompressedBytes: totalComp,
+        overallRatio:   totalOrig > 0 ? Math.round(totalComp / totalOrig * 1000) / 1000 : 1,
+        totalSavings:   totalOrig - totalComp,
+      },
+      patent: "GP-#2358 FAM-SCS SCSO-CR",
+    });
+  } catch (err) {
+    console.error("[training-pack-stats] error:", err);
+    res.status(500).json({ ok: false, error: String(err) });
   }
 });
 
