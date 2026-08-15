@@ -430,6 +430,12 @@ async function runStartupTasks() {
     console.log("[DB] LAG schema ready");
   });
 
+  // SGGA — Restore LCH chain head from DB after schema is ready
+  await step("initLchChainHead", async () => {
+    const { initLchChain } = await import("./routes/lch.js");
+    await initLchChain();
+  });
+
   // FAM-LNA — LAN Network Analyst DB schema (GP-#2260–#2269)
   await step("migrateLnaSchema", async () => {
     const { pool } = await import("@workspace/db");

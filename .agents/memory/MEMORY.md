@@ -1,6 +1,7 @@
 - [GHN script embedding pitfall](ghn-script-embedding-pitfall.md) — bash scripts embedded in TS template literals must avoid backtick template literals and unescaped ${} in heredoc content; use string concatenation arrays instead.
 - [GHN LOOTEOF heredoc escape rule](ghn-looteof-escape-rule.md) — `\\\$VAR` in TS template literals is REQUIRED for runtime bash vars in unquoted heredocs; converting to `<<'QUOTED'` heredocs breaks the typecheck and runtime expansion.
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
+- [FAM-SGG Sovereign Governance Gateway](fam-sgg-sovereign-governance-gateway.md) — GP-#2300–#2309; composite 0–100 score; unified LNA+LAG+SXC+LCH timeline; sealed report; GP-NP-139; next GP-#2310.
 - [FAM-LCH Local Channel Hub](fam-lch-local-channel-hub.md) — GP-#2290–#2299; curl-first local IPC; SSE live feed; no-auth localhost trust; CRTA-sealed; named channels; GP-NP-138; next GP-#2300.
 - [FAM-SXC Sovereign Exchange Channel](fam-sxc-sovereign-exchange-channel.md) — GP-#2280–#2289; Merkle-chained CRTA-sealed comms; Pi relay router; ML-KEM-768 envelope; GP-NP-137; next GP-#2290.
 - [FAM-LAG Local Action Guard](fam-lag-local-action-guard.md) — GP-#2270–#2279; risk-scored approve/deny queue for every Desktop Agent action; CRTA-sealed; offline-capable intent parser; GP-NP-136; next GP-#2280.

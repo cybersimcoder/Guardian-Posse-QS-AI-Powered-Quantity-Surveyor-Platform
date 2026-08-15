@@ -33,6 +33,24 @@ type SseSender = (data: string) => void;
 const sseClients = new Set<SseSender>();
 let messageCount = 0;
 
+// ── SGGA · Chain-head persistence — call after DB migration on startup ────────
+export async function initLchChain() {
+  try {
+    const { rows } = await pool.query(
+      `SELECT crta_tag, id FROM lch_messages ORDER BY id DESC LIMIT 1`,
+    );
+    if (rows[0]?.crta_tag) {
+      prevTag      = rows[0].crta_tag;
+      messageCount = rows[0].id;
+      console.log(`[LCH] chain head restored from DB: ${prevTag.slice(0, 16)}… (msg #${messageCount})`);
+    } else {
+      console.log("[LCH] chain head initialised at genesis (no prior messages)");
+    }
+  } catch {
+    console.log("[LCH] chain head init skipped (table not yet ready)");
+  }
+}
+
 function broadcastLch(event: string, data: unknown) {
   const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
   for (const send of sseClients) {

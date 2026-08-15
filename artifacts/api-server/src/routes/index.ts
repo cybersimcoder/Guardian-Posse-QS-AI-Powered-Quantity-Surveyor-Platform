@@ -476,6 +476,10 @@ protectedRouter.use(sxcRouter);
 // FAM-LCH — Local Channel Hub protected endpoints (history + subscribers)
 protectedRouter.use(lchProtectedRouter);
 
+// FAM-SGG — Sovereign Governance Gateway (GP-#2300–#2309)
+import sggRouter from "./sgg.js";
+protectedRouter.use(sggRouter);
+
 protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);
 // leadsAdminRouter has its own requireClerkAuth gate — see leadsAdmin.ts
