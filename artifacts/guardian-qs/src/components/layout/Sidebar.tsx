@@ -402,6 +402,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Sovereign Messenger",    path: "/sovereign-messenger-service", icon: Lock },
         { name: "Automations",            path: "/automations",                icon: Zap },
         { name: "Compliance Automation",  path: "/compliance-automation",      icon: ListChecks },
+        { name: "Inside/Outside Posture", path: "/inside-outside-posture",     icon: ArrowRightLeft },
         { name: "AI Transparency Chain",  path: "/ai-transparency",            icon: Brain },
         { name: "Grid Sovereignty Chain", path: "/grid-sovereignty",           icon: BatteryCharging },
         { name: "Workstation Mesh",          path: "/workstation-mesh",           icon: Monitor },

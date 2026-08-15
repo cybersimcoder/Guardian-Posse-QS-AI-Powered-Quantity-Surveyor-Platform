@@ -502,6 +502,11 @@ import cacRouter, { cacTableReady } from "./cac.js";
 router.use(cacRouter);   // public endpoints (trigger/fire, gate/evaluate, connections, relay/ingest)
 cacTableReady().catch(e => console.error("[DB] CAC bootstrap error:", e.message));
 
+// FAM-IOP — Inside/Outside Posture Convergence Suite (GP-#2345–#2354)
+import iopRouter, { iopTableReady } from "./iop.js";
+router.use(iopRouter);   // public: /api/iop/inside/ingest, /api/iop/outside/:id, /api/iop/spec
+iopTableReady().catch(e => console.error("[DB] IOP bootstrap error:", e.message));
+
 protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);
 // leadsAdminRouter has its own requireClerkAuth gate — see leadsAdmin.ts

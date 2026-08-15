@@ -115,6 +115,11 @@ export default function Home() {
       title: "Compliance Automation & Control",
       icon: <ShieldCheck className="w-5 h-5 text-primary" />,
       desc: "Cryptographic control gate on every agent action. CRTA-chained trigger → risk-scored gate → 5-hop evidence pipeline → multi-system reconciliation. Human approval required for risk ≥ 80. Every decision is audit-replayable."
+    },
+    {
+      title: "Inside / Outside Posture",
+      icon: <Eye className="w-5 h-5 text-secondary" />,
+      desc: "Dual-perspective sovereignty. Cryptographically proves that what your network looks like internally matches what you've reported externally. Live divergence detection seals the gap between your inside view and your regulatory disclosures."
     }
   ];
 

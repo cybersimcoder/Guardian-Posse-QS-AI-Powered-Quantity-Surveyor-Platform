@@ -40,6 +40,7 @@ import SovereignGovernance from "@/pages/SovereignGovernance";
 import LocalAgentProtocol from "@/pages/LocalAgentProtocol";
 import AiTaskScheduler from "@/pages/AiTaskScheduler";
 import ComplianceAutomation from "@/pages/ComplianceAutomation";
+import InsideOutsidePosture from "@/pages/InsideOutsidePosture";
 import SovereignThreatPanel from "@/pages/SovereignThreatPanel";
 import SovereignVulnerabilityPanel from "@/pages/SovereignVulnerabilityPanel";
 import SovereignConfigPanel from "@/pages/SovereignConfigPanel";
@@ -737,6 +738,7 @@ function GatedRouter() {
             <Route path="/local-agent-protocol" component={LocalAgentProtocol} />
             <Route path="/ai-task-scheduler" component={AiTaskScheduler} />
             <Route path="/compliance-automation" component={ComplianceAutomation} />
+            <Route path="/inside-outside-posture" component={InsideOutsidePosture} />
             <Route path="/sovereign-threat" component={SovereignThreatPanel} />
             <Route path="/sovereign-vulnerability" component={SovereignVulnerabilityPanel} />
             <Route path="/sovereign-config" component={SovereignConfigPanel} />
