@@ -22882,6 +22882,144 @@ export const PATENT_1898: PatentStatus = { stage: "preparing" };
  * Route: POST /api/spi/spih.
  */
 export const PATENT_1899: PatentStatus = { stage: "preparing" };
-// Next free: GP-#1964
 
-export const TOTAL_INVENTIONS = 962; // +10 FAM-BOP (#1944–#1953) +10 FAM-SPI (#1954–#1963)
+/**
+ * PATENT_1900 — SVEA-CR: Sovereign Video Engine Aggregator Receipt (SVE-I)
+ * GP-#1964 · FAM-SVE
+ * Top-level orchestrator that accepts raw frame data, scores each tile with the
+ * Compression Posture Score (SVEB), dispatches to the appropriate encoding path
+ * (skip / quantize / lossless) per the Sovereign Bit Allocator (SVEC), assembles
+ * GOP structures via the Adaptive GOP Governor (SVED), and emits a CRTA-chained
+ * bitstream with full Merkle-rooted provenance. First codec where posture — not
+ * a fixed transform — governs every bit-allocation decision.
+ * SVEA-n = HMAC(K, inputHash ∥ mode ∥ gopCount ∥ chainHead ∥ issuedAt ∥ prevTag).
+ * Route: POST /api/sve/encode.
+ */
+export const PATENT_1900: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1901 — SVEB-CR: Compression Posture Scorer Receipt (SVE-II)
+ * GP-#1965 · FAM-SVE
+ * Per-tile 0–100 Compression Posture Score (CPS) derived from four independent
+ * signals: entropy (unique adjacent byte pairs), repetition (run-length ratio),
+ * range spread (max−min byte value), and zero density. The weighted combination
+ * produces a score that predicts compressibility without a full entropy model.
+ * No prior codec uses a posture score as the primary bit-allocation input.
+ * SVEB-n = HMAC(K, tileIndex ∥ cps ∥ entropyScore ∥ repetitionScore
+ *   ∥ rangeScore ∥ zeroScore ∥ issuedAt ∥ prevTag).
+ * Used in: sovereignVideoEngine.ts computeCPS().
+ */
+export const PATENT_1901: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1902 — SVEC-CR: Sovereign Bit Allocator Receipt (SVE-III)
+ * GP-#1966 · FAM-SVE
+ * Maps (CPS, mode, powerBudgetWatts) → TileMode (skip | quantize2 | quantize4
+ * | lossless). Power budget tightens skip/quantize thresholds: at 1W the
+ * allocator skips more aggressively; at 10W it preserves more quality. The
+ * allocation decision is CRTA-sealed per tile — auditors can verify exactly
+ * which compression path was chosen for every tile in a session.
+ * SVEC-n = HMAC(K, tileIndex ∥ cps ∥ tileMode ∥ powerWatts ∥ prevTag).
+ */
+export const PATENT_1902: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1903 — SVED-CR: Adaptive GOP Governor Receipt (SVE-IV)
+ * GP-#1967 · FAM-SVE
+ * Computes inter-frame motion (byte-diff ratio) and selects GOP length
+ * dynamically: 4 frames for high motion (>60% byte change), 8 for medium,
+ * 16 for static scenes. Each GOP is sealed with a Merkle root computed over
+ * all constituent tile CRTA tags, making the GOP boundary tamper-evident.
+ * GOP length adapts per scene without manual configuration.
+ * SVED-n = HMAC(K, gopIndex ∥ motionScore ∥ gopLength ∥ merkleRoot ∥ prevTag).
+ */
+export const PATENT_1903: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1904 — SVEE-CR: Lossless Posture Path Receipt (SVE-V)
+ * GP-#1968 · FAM-SVE
+ * Routes each tile to one of four encoding paths based on CPS and mode:
+ * "skip" (1-byte sentinel + representative value for constant tiles),
+ * "quantize2" (4-level quantization + RLE, 4:1), "quantize4" (16-level, 2:1),
+ * or "lossless" (RLE on raw bytes). The first codec to mix lossless and lossy
+ * encoding at the tile level with a per-tile cryptographic proof of which
+ * path was taken. Medical/legal tiles route lossless while background skips.
+ * SVEE-n = HMAC(K, tileIndex ∥ tilePath ∥ originalBytes ∥ compressedBytes
+ *   ∥ ratio ∥ prevTag).
+ */
+export const PATENT_1904: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1905 — SVEF-CR: Power Budget Aware Encoder Receipt (SVE-VI)
+ * GP-#1969 · FAM-SVE
+ * Accepts a watt budget and adjusts tile size, skip thresholds, and GOP
+ * structure to stay within the power envelope. At ≤2W: 128-byte tiles,
+ * aggressive skip; at ≤5W: 64-byte tiles, balanced; at >5W: 32-byte tiles,
+ * full-quality. No commercial or open-source codec exposes a power budget as
+ * a first-class encoding input. Critical for robots, drones, and embedded
+ * vision systems where compute power is a hard constraint.
+ * SVEF-n = HMAC(K, powerBudgetWatts ∥ effectiveTileSize ∥ estimatedWatts
+ *   ∥ mode ∥ prevTag).
+ */
+export const PATENT_1905: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1906 — SVEG-CR: Transport-Aware Recovery Chain Receipt (SVE-VII)
+ * GP-#1970 · FAM-SVE
+ * Each GOP carries a recovery seed = HMAC(K, gopIndex ∥ firstFrameHash).
+ * A downstream decoder that receives only the recovery seed can verify the
+ * GOP boundary without processing all prior GOPs — enabling resync from any
+ * frame in mesh, satellite, or OT networks where keyframe delivery is
+ * unreliable. The recovery seed is sealed in the GOP header alongside the
+ * Merkle root so integrity and resync capability are provably linked.
+ * SVEG-n = HMAC(K, gopIndex ∥ firstFrameHash ∥ recoverySeed ∥ prevTag).
+ */
+export const PATENT_1906: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1907 — SVEH-CR: Sovereign Decode Verifier Receipt (SVE-VIII)
+ * GP-#1971 · FAM-SVE
+ * Before a single decoded pixel is rendered, the verifier checks: (1) CRTA
+ * chain continuity across all tile receipts; (2) Merkle root consistency
+ * within each GOP. Any mismatch — from bit-flip, network corruption, or
+ * deliberate tampering — produces a structured tamper-evidence report and
+ * aborts decode. No prior codec rejects content at the cryptographic layer
+ * before the decode pipeline executes.
+ * SVEH-n = HMAC(K, streamId ∥ chainVerified ∥ merkleVerified ∥ tamperEvidence
+ *   ∥ gopCount ∥ prevTag).
+ */
+export const PATENT_1907: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1908 — SVEI-CR: Economy-Mode Compressor Receipt (SVE-IX)
+ * GP-#1972 · FAM-SVE
+ * Accepts a cost target in $/GB and selects the encoding mode that achieves
+ * the target savings floor: probes "speed" first, falls back to "balanced",
+ * then "lossless". Cost-as-input is a novel codec API — no existing standard
+ * (H.264, H.265, AV1, VP9) exposes monetary cost as an encoding parameter.
+ * The Economy Mode receipt seals the selected mode, achieved savings, and
+ * estimated cost reduction so the choice is auditable.
+ * SVEI-n = HMAC(K, costPerGB ∥ selectedMode ∥ savings ∥ estimatedSavingUSD
+ *   ∥ prevTag).
+ */
+export const PATENT_1908: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_1909 — SVEQ-CR: Sovereign Video Engine Convergence Receipt (SVE-X)
+ * GP-#1973 · FAM-SVE  ·  Terminal receipt
+ * Seals the complete provenance of an SVE encoding session: original/compressed
+ * byte counts, savings percentage, CPS histogram (10 buckets), lossless vs
+ * quantized vs skipped tile counts, GOP count, estimated watts consumed,
+ * estimated cost saving per GB, and the full CRTA chain head. The SVEQ-CR is
+ * the legally-defensible compression provenance document — it proves not only
+ * what was compressed but how every tile was treated and at what power cost.
+ * SVEQ-n = HMAC(K, version ∥ mode ∥ originalBytes ∥ compressedBytes
+ *   ∥ savingsPercent ∥ cpsHistogramHash ∥ gopCount ∥ estimatedWatts
+ *   ∥ chainHead ∥ issuedAt ∥ prevTag).
+ * Route: POST /api/sve/encode (included in convergenceReceipt field).
+ */
+export const PATENT_1909: PatentStatus = { stage: "preparing" };
+
+// Next free: GP-#1974
+
+export const TOTAL_INVENTIONS = 972; // +10 FAM-BOP (#1944–#1953) +10 FAM-SPI (#1954–#1963) +10 FAM-SVE (#1964–#1973)

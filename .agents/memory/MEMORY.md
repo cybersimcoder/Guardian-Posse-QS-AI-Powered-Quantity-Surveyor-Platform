@@ -6,6 +6,7 @@
 - [FAM-ATS AI Task Scheduler](fam-ats-ai-task-scheduler.md) — GP-#2325–#2334; priority-queue Pi fleet task dispatcher; ATSA–ATSQ; 4 tables; /api/ats; GP-NP-141; next GP-#2335.
 - [FAM-CAC Compliance Automation & Control Suite](fam-cac-compliance-automation-control.md) — GP-#2335–#2344; LSOA→CRTA-chained trigger→control gate→5-hop flow→connection mesh→evidence relay→control ledger→remediation→reconcile→convergence; 8 tables; GP-NP-142; next GP-#2345.
 - [FAM-IOP Inside/Outside Posture Convergence Suite](fam-iop-inside-outside-posture.md) — GP-#2345–#2354; CRTA-provable divergence detection inside≠outside; IOPA–IOPQ; 7 tables; iop_visibility_gates.stakeholder UNIQUE; GP-NP-143; next GP-#2355.
+- [FAM-SVE Sovereign Video Engine](fam-sve-sovereign-video-engine.md) — GP-#1964–#1973; CPS (Compression Posture Score) drives all bit-allocation; SVEA–SVEQ; PATENT_1900–PATENT_1909; GP-NP-144 (preparing); TOTAL_INVENTIONS=972; next GP-#1974.
 - [GP Service Intelligence Pi Nodes](gp-service-pi-nodes.md) — GP-#2320–#2324; 5 service-linked Pi scripts in KojieHub; GQSP/SACLI/WLPP/HWPI/VLAP-CR; FPE SovereignPi page has matching ServicePiCard grid.
 - [FAM-LCH Local Channel Hub](fam-lch-local-channel-hub.md) — GP-#2290–#2299; curl-first local IPC; SSE live feed; no-auth localhost trust; CRTA-sealed; named channels; GP-NP-138; next GP-#2300.
 - [FAM-SXC Sovereign Exchange Channel](fam-sxc-sovereign-exchange-channel.md) — GP-#2280–#2289; Merkle-chained CRTA-sealed comms; Pi relay router; ML-KEM-768 envelope; GP-NP-137; next GP-#2290.

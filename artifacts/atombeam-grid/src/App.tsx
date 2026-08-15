@@ -300,6 +300,7 @@ const ComplianceHub                      = lazy(() => import("@/pages/Compliance
 const PolicyLibrary                      = lazy(() => import("@/pages/PolicyLibrary"));
 const GpRelayLive                        = lazy(() => import("@/pages/GpRelayLive"));
 const VideoCodecAnnouncement             = lazy(() => import("@/pages/VideoCodecAnnouncement"));
+const SovereignVideoEngine               = lazy(() => import("@/pages/SovereignVideoEngine"));
 const PiUpgrades                         = lazy(() => import("@/pages/PiUpgrades"));
 const HomeNetworkSovereignty             = lazy(() => import("@/pages/HomeNetworkSovereignty"));
 const PiFleetDashboard                   = lazy(() => import("@/pages/PiFleetDashboard"));
@@ -637,6 +638,7 @@ function Router() {
             <Route path="/policy-library" component={PolicyLibrary} />
             <Route path="/gp-relay-live" component={GpRelayLive} />
             <Route path="/video-codec-announcement" component={VideoCodecAnnouncement} />
+            <Route path="/sovereign-video-engine" component={SovereignVideoEngine} />
             <Route path="/pi-upgrades" component={PiUpgrades} />
             <Route path="/home-network" component={HomeNetworkSovereignty} />
             <Route path="/pi-fleet" component={PiFleetDashboard} />

@@ -505,6 +505,9 @@ cacTableReady().catch(e => console.error("[DB] CAC bootstrap error:", e.message)
 // FAM-IOP — Inside/Outside Posture Convergence Suite (GP-#2345–#2354)
 import iopRouter, { iopTableReady } from "./iop.js";
 router.use(iopRouter);   // public: /api/iop/inside/ingest, /api/iop/outside/:id, /api/iop/spec
+
+import sveRouter from "./sve.js";
+router.use("/api/sve", sveRouter);   // public: /api/sve/encode, /api/sve/modes, /api/sve/spec
 iopTableReady().catch(e => console.error("[DB] IOP bootstrap error:", e.message));
 
 protectedRouter.use(calcWorkflowsRouter);

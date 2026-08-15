@@ -206,7 +206,7 @@ async function lastCrta(table: string): Promise<string | undefined> {
 async function auditLog(event_type: string, payload: object, actor = "system"): Promise<void> {
   const prev = await lastCrta("iop_audit");
   const tag = crta("iop_audit", event_type, prev);
-  await db.execute(
+  await pool.query(
     `INSERT INTO iop_audit(event_type,actor,payload,crta_tag,prev_crta_tag) VALUES($1,$2,$3,$4,$5)`,
     [event_type, actor, JSON.stringify(payload), tag, prev ?? null]
   );
@@ -270,7 +270,7 @@ router.post("/api/iop/inside/ingest", async (req, res) => {
     const prev = await lastCrta("iop_inside_snapshots");
     const crta_tag = crta("iop_inside_snapshots", `${source}:${risk_score}`, prev);
 
-    const r = await db.execute(
+    const r = await pool.query(
       `INSERT INTO iop_inside_snapshots
          (source,lan_device_count,open_port_count,risk_score,framework_scores,raw_payload,crta_tag,prev_crta_tag)
        VALUES($1,$2,$3,$4,$5,$6,$7,$8)
@@ -293,7 +293,7 @@ router.post("/api/iop/inside/ingest", async (req, res) => {
 router.get("/api/iop/outside/:broadcastId", async (req, res) => {
   try {
     const { broadcastId } = req.params;
-    const r = await db.execute(
+    const r = await pool.query(
       `SELECT broadcast_id,title,audience,framework_scores,summary,control_count,crta_tag,created_at
        FROM iop_outside_broadcasts WHERE broadcast_id=$1`,
       [broadcastId]
@@ -357,8 +357,8 @@ router.post("/api/iop/outside/broadcast", async (req, res) => {
 
     // Pull latest inside snapshot (or specified one)
     const snapQ = snapshot_id
-      ? await db.execute(`SELECT * FROM iop_inside_snapshots WHERE snapshot_id=$1`, [snapshot_id])
-      : await db.execute(`SELECT * FROM iop_inside_snapshots ORDER BY captured_at DESC LIMIT 1`);
+      ? await pool.query(`SELECT * FROM iop_inside_snapshots WHERE snapshot_id=$1`, [snapshot_id])
+      : await pool.query(`SELECT * FROM iop_inside_snapshots ORDER BY captured_at DESC LIMIT 1`);
 
     const snap = snapQ.rows[0] as {
       snapshot_id: string; framework_scores: Record<string, number>;
@@ -374,7 +374,7 @@ router.post("/api/iop/outside/broadcast", async (req, res) => {
     const prev = await lastCrta("iop_outside_broadcasts");
     const crta_tag = crta("iop_outside_broadcasts", `${title}:${audience}`, prev);
 
-    const r = await db.execute(
+    const r = await pool.query(
       `INSERT INTO iop_outside_broadcasts
          (title,audience,framework_scores,summary,control_count,crta_tag,prev_crta_tag,composed_from_snapshot_id)
        VALUES($1,$2,$3,$4,$5,$6,$7,$8)
@@ -389,7 +389,7 @@ router.post("/api/iop/outside/broadcast", async (req, res) => {
     const divergences = detectDivergences(insideScores, outsideScores);
     for (const div of divergences) {
       const dTag = crta("iop_divergence_alerts", div.divergence_type);
-      await db.execute(
+      await pool.query(
         `INSERT INTO iop_divergence_alerts
            (inside_snapshot_id,outside_broadcast_id,divergence_type,inside_value,outside_value,delta,severity,crta_tag)
          VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
@@ -441,7 +441,7 @@ router.post("/api/iop/divergence/reconcile/:alertId", async (req, res) => {
   try {
     const { alertId } = req.params;
     const { note = "", actor = "admin" } = req.body as { note?: string; actor?: string };
-    await db.execute(
+    await pool.query(
       `UPDATE iop_divergence_alerts
        SET status='reconciled', reconciled_by=$1, reconciled_at=NOW()
        WHERE alert_id=$2`,
@@ -469,7 +469,7 @@ router.post("/api/iop/evidence-relay/create", async (req, res) => {
       return res.status(400).json({ error: "evidence_type, payload_hash, destination required" });
 
     const crta_tag = crta("iop_evidence_relays", `${direction}:${evidence_type}:${payload_hash}`);
-    const r = await db.execute(
+    const r = await pool.query(
       `INSERT INTO iop_evidence_relays(direction,evidence_type,payload_hash,destination,crta_tag)
        VALUES($1,$2,$3,$4,$5) RETURNING relay_id,crta_tag,relayed_at`,
       [direction, evidence_type, payload_hash, destination, crta_tag]
@@ -520,7 +520,7 @@ router.post("/api/iop/visibility-gates", async (req, res) => {
     };
     if (!stakeholder) return res.status(400).json({ error: "stakeholder required" });
     const crta_tag = crta("iop_visibility_gates", stakeholder);
-    const r = await db.execute(
+    const r = await pool.query(
       `INSERT INTO iop_visibility_gates(stakeholder,stakeholder_type,visible_fields,masked_fields,crta_tag)
        VALUES($1,$2,$3,$4,$5) RETURNING gate_id,crta_tag`,
       [stakeholder, stakeholder_type, JSON.stringify(visible_fields), JSON.stringify(masked_fields), crta_tag]
@@ -541,7 +541,7 @@ router.post("/api/iop/regulatory/submit", async (req, res) => {
       return res.status(400).json({ error: "framework and broadcast_id required" });
 
     // Fetch broadcast to validate
-    const bcQ = await db.execute(
+    const bcQ = await pool.query(
       `SELECT broadcast_id,crta_tag FROM iop_outside_broadcasts WHERE broadcast_id=$1`, [broadcast_id]
     );
     if (!bcQ.rows.length) return res.status(404).json({ error: "Broadcast not found" });
@@ -549,7 +549,7 @@ router.post("/api/iop/regulatory/submit", async (req, res) => {
     const crta_tag = crta("iop_regulatory_submissions", `${framework}:${broadcast_id}`);
     const ref = `GP-IOP-${framework}-${randomUUID().slice(0, 8).toUpperCase()}`;
 
-    const r = await db.execute(
+    const r = await pool.query(
       `INSERT INTO iop_regulatory_submissions(framework,broadcast_id,status,submission_ref,crta_tag)
        VALUES($1,$2,'submitted',$3,$4) RETURNING submission_id,crta_tag,submitted_at`,
       [framework, broadcast_id, ref, crta_tag]
