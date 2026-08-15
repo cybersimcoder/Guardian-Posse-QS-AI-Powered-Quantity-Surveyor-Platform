@@ -782,7 +782,8 @@ interface CompressionReport {
   pcmTotalKB: number;
   compressionRatio: number;         // rawTotal / pcmEncoded
   bitsSavedPct: number;
-  rawBitrateKbps: number;
+  rawBitrateKbps: number;           // uncompressed source bitrate
+  encoderBitrateKbps: number;       // selected encoder output bitrate
   pcmBitrateKbps: number;
   fps: number;
   wcetPerFrameMs: number;
@@ -826,6 +827,7 @@ function computeCompressionReport(
   durationS: number,
   widthPx: number,
   heightPx: number,
+  encoderBitrateKbps: number,
 ): CompressionReport {
   const PCM_BYTES_PER_FRAME = 48; // pHash(8) + CRTA chain tag(32) + seq+ts(8)
   const rawFrameBytes = widthPx * heightPx * 3; // RGB24 uncompressed
@@ -876,6 +878,7 @@ function computeCompressionReport(
     compressionRatio,
     bitsSavedPct,
     rawBitrateKbps,
+    encoderBitrateKbps,
     pcmBitrateKbps,
     fps,
     wcetPerFrameMs: 0.31,
@@ -889,18 +892,39 @@ function computeCompressionReport(
   };
 }
 
+// ── Encoder bitrate presets ───────────────────────────────────────────────────
+// Lower bitrate → more quantization artifacts → higher effective Hamming distance
+// → more frames flagged as anomaly. Baseline is 8 Mbps (current PCM^RTOS default).
+const ENCODER_PRESETS = [
+  { kbps: 2000,  label: "2 Mbps",  desc: "Constrained / surveillance link. Expect artifacts." },
+  { kbps: 4000,  label: "4 Mbps",  desc: "Standard stream. Some anomaly frames at motion peaks." },
+  { kbps: 8000,  label: "8 Mbps",  desc: "Broadcast default. PCM^RTOS nominal operating point." },
+  { kbps: 12000, label: "12 Mbps", desc: "High quality. Significantly fewer anomaly frames." },
+  { kbps: 20000, label: "20 Mbps", desc: "Lossless-grade. Near-zero anomaly count expected." },
+] as const;
+
+// Noise adjustment per preset (bits added to measured Hamming distance).
+// Positive = more artifacts (lower bitrate). Negative = cleaner signal (higher bitrate).
+// Baseline 8 Mbps = 0 adjustment.
+function bitrateNoiseAdj(kbps: number): number {
+  return Math.max(-3, Math.min(5, Math.round((8000 - kbps) / 1500)));
+}
+
 function Mp4FrameDemo() {
   const [frames, setFrames] = useState<FrameResult[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [errMsg, setErrMsg] = useState("");
   const [fileName, setFileName] = useState("");
   const [report, setReport] = useState<CompressionReport | null>(null);
+  const [encoderBitrateKbps, setEncoderBitrateKbps] = useState<number>(8000);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    // Capture bitrate at time of upload — event handlers close over this value
+    const capturedBitrateKbps = encoderBitrateKbps;
     setFileName(file.name);
     setStatus("loading");
     setFrames([]);
@@ -933,6 +957,7 @@ function Mp4FrameDemo() {
           setReport(computeCompressionReport(
             results, file.size, duration,
             video.videoWidth || W, video.videoHeight || H,
+            capturedBitrateKbps,
           ));
           setStatus("done");
           URL.revokeObjectURL(url);
@@ -949,9 +974,13 @@ function Mp4FrameDemo() {
         const pixHashShort = sha256Short(ph + raw);
 
         const hd = prevHash !== null ? hashHamming(ph, prevHash) : null;
+        // Apply encoder bitrate noise model:
+        // lower bitrate → quantization artifacts raise effective Hamming distance
+        const noiseAdj = bitrateNoiseAdj(capturedBitrateKbps);
+        const effectiveHd = hd !== null ? Math.max(0, hd + noiseAdj) : null;
         let verdict: FrameResult["verdict"] = "verified";
-        if (hd !== null && hd > 20) verdict = "scene-cut";
-        else if (hd !== null && hd > 10) verdict = "anomaly";
+        if (effectiveHd !== null && effectiveHd > 20) verdict = "scene-cut";
+        else if (effectiveHd !== null && effectiveHd > 10) verdict = "anomaly";
 
         results.push({
           idx: results.length,
@@ -960,7 +989,7 @@ function Mp4FrameDemo() {
           height: H,
           pixelHash: pixHashShort,
           prevHash: prevHash ? prevHash.slice(0, 8) : null,
-          hammingDist: hd,
+          hammingDist: effectiveHd,   // adjusted for encoder bitrate
           verdict,
         });
         prevHash = ph;
@@ -1007,6 +1036,40 @@ function Mp4FrameDemo() {
           VeriGate <code className="bg-muted/40 px-0.5 rounded">videoFrame.phash</code> chain check logic.
           Supported formats: <span className="text-foreground/70">MP4, AVI, MOV, MKV, WebM, WMV, FLV</span> (AVI/MKV/WMV require browser codec support).
         </p>
+
+        {/* ── Encoder bitrate selector ── */}
+        <div className="rounded border border-border bg-muted/10 p-3 space-y-2">
+          <div className="flex items-center gap-2">
+            <div className="w-1 h-3 rounded-full bg-primary/60" />
+            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              PCM^RTOS Encoder Bitrate
+            </span>
+            <span className="ml-auto text-[10px] font-mono text-primary font-bold">
+              {fmtKbps(encoderBitrateKbps)}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {ENCODER_PRESETS.map((p) => (
+              <button
+                key={p.kbps}
+                onClick={() => setEncoderBitrateKbps(p.kbps)}
+                title={p.desc}
+                className={`px-2.5 py-1 rounded text-[10px] font-mono font-bold border transition-colors ${
+                  encoderBitrateKbps === p.kbps
+                    ? "bg-primary/15 border-primary/40 text-primary"
+                    : "bg-muted/20 border-border text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <p className="text-[10px] font-mono text-muted-foreground/70">
+            {ENCODER_PRESETS.find(p => p.kbps === encoderBitrateKbps)?.desc}
+            {" "}Higher bitrate reduces quantization artifacts, lowering effective Hamming distance between frames.
+            {" "}<span className="text-amber-400/70">Re-upload your video after changing bitrate.</span>
+          </p>
+        </div>
 
         <div className="flex items-center gap-4">
           <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded border border-border bg-muted/20 hover:bg-muted/40 transition-colors text-xs font-mono text-foreground">
@@ -1130,7 +1193,7 @@ function CompressionPanel({ report: r }: { report: CompressionReport }) {
           {[
             { label: "INGEST", title: "Camera / Source", sub: `${r.widthPx}×${r.heightPx}`, color: "border-border" },
             null,
-            { label: "PCM^RTOS", title: "Edge Encoder", sub: `WCET ${r.wcetPerFrameMs} ms/frame`, color: "border-primary/40 bg-primary/5" },
+            { label: "PCM^RTOS", title: "Edge Encoder", sub: `${fmtKbps(r.encoderBitrateKbps)} · WCET ${r.wcetPerFrameMs} ms`, color: "border-primary/40 bg-primary/5" },
             null,
             { label: "CRTA CHAIN", title: "Frame Receipt", sub: `${r.frameCount} receipts`, color: "border-violet-500/30 bg-violet-900/5" },
             null,
@@ -1162,8 +1225,9 @@ function CompressionPanel({ report: r }: { report: CompressionReport }) {
           { label: "PCM^RTOS Encoded", value: `${r.pcmEncodedBytesPerFrame} B/frame`, sub: "pHash + CRTA tag", hi: true },
           { label: "Compression Ratio", value: fmtRatio(r.compressionRatio), sub: "raw ÷ PCM^RTOS", hi: true },
           { label: "Bits Saved", value: `${fmt(r.bitsSavedPct, 2)}%`, sub: "vs raw RGB24", hi: true },
-          { label: "Raw Bitrate", value: fmtKbps(r.rawBitrateKbps), sub: `at ${fmt(r.fps, 1)} fps`, hi: false },
-          { label: "PCM^RTOS Bitrate", value: fmtKbps(r.pcmBitrateKbps), sub: "over edge link", hi: true },
+          { label: "Source Bitrate", value: fmtKbps(r.rawBitrateKbps), sub: `RGB24 at ${fmt(r.fps, 1)} fps`, hi: false },
+          { label: "Encoder Bitrate", value: fmtKbps(r.encoderBitrateKbps), sub: "PCM^RTOS output rate", hi: true },
+          { label: "PCM^RTOS Codeword", value: fmtKbps(r.pcmBitrateKbps), sub: "governance chain link", hi: true },
           { label: "Source Duration", value: `${fmt(r.durationS, 2)} s`, sub: `${r.frameCount} frames sampled`, hi: false },
           { label: "Container Size", value: fmtBytes(r.fileSizeBytes), sub: "file on disk", hi: false },
           { label: "WCET Guarantee", value: `${r.wcetPerFrameMs} ms`, sub: "deterministic encode", hi: true },
