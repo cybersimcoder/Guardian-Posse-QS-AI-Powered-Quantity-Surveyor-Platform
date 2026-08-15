@@ -587,8 +587,8 @@ description = "USPTO-formatted nonprovisional utility application: dual-gate edg
 id = "HpZLWAxOjPJR49XlpLTU0"
 uri = "file://attached_assets/GP_AI_Governor_Executive_GTM_Plan_EXPANDED_2026.docx"
 type = "word_document"
-title = "Guardian Posse AI Governor — Executive GTM Plan (Expanded Edition) — Verified Aug 15 2026"
-description = "Full accuracy audit complete. All numbers verified, stale references eliminated, structural duplicates removed."
+title = "Guardian Posse AI Governor — Executive GTM Plan (Expanded Edition) — Content-Verified Aug 15 2026"
+description = "Full content audit complete. Stage count corrected to 14, chain table rebuilt with all receipts, Gate B semantic layers fixed, WCET spec added to pitch."
 
 [[outputs]]
 id = "YjXPL_cbbohl2ZWgUOr_l"
