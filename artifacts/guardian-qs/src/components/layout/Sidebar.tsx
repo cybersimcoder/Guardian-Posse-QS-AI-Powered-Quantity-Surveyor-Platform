@@ -401,6 +401,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Compliance Command",     path: "/spiderclaw-compliance-portal", icon: ShieldCheck },
         { name: "Sovereign Messenger",    path: "/sovereign-messenger-service", icon: Lock },
         { name: "Automations",            path: "/automations",                icon: Zap },
+        { name: "Compliance Automation",  path: "/compliance-automation",      icon: ListChecks },
         { name: "AI Transparency Chain",  path: "/ai-transparency",            icon: Brain },
         { name: "Grid Sovereignty Chain", path: "/grid-sovereignty",           icon: BatteryCharging },
         { name: "Workstation Mesh",          path: "/workstation-mesh",           icon: Monitor },
@@ -639,13 +640,18 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
               </div>
             </Link>
             <Link
-              href={projectId ? `/projects/${projectId}/marssim?tab=marsame` : "/dashboard"}
-              title={projectId ? "MARSAME Equipment / Materials Release Planner" : "Open or create a project to start a MARSAME plan"}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group text-white/90 hover:bg-primary/10 hover:text-white"
+              href={projectId ? `/projects/${projectId}/marsame` : "/dashboard"}
+              title={projectId ? "MARSAME Equipment / Materials Release Survey" : "Open or create a project to start a MARSAME survey"}
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
+                projectId && location === `/projects/${projectId}/marsame`
+                  ? "bg-primary/15 text-white border border-primary/40"
+                  : "text-white/90 hover:bg-primary/10 hover:text-white"
+              )}
             >
               <ClipboardList className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-primary" />
               <div className="flex-1 min-w-0">
-                <div>MARSAME Planner</div>
+                <div>MARSAME Surveys</div>
                 {!projectId && (
                   <div className="text-[11px] font-normal text-slate-400 group-hover:text-slate-300 mt-0.5">
                     Pick a project first

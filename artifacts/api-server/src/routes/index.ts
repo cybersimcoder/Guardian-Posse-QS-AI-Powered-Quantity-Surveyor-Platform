@@ -15,6 +15,7 @@ import hubHealthRouter from "./hubHealth";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
 import marssimRouter from "./marssim";
+import marsameRouter from "./marsame";
 import photosRouter from "./photos";
 import reportsRouter from "./reports";
 import documentsRouter from "./documents";
@@ -496,12 +497,18 @@ router.use(atsPublicRouter);
 // FAM-ATS — AI Task Scheduler protected admin views (GP-#2325–#2334)
 protectedRouter.use(atsProtectedRouter);
 
+// FAM-CAC — Compliance Automation & Control Suite (GP-#2335–#2344)
+import cacRouter, { cacTableReady } from "./cac.js";
+router.use(cacRouter);   // public endpoints (trigger/fire, gate/evaluate, connections, relay/ingest)
+cacTableReady().catch(e => console.error("[DB] CAC bootstrap error:", e.message));
+
 protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);
 // leadsAdminRouter has its own requireClerkAuth gate — see leadsAdmin.ts
 protectedRouter.use(projectsRouter);
 protectedRouter.use(storageRouter);
 protectedRouter.use(marssimRouter);
+protectedRouter.use(marsameRouter);
 protectedRouter.use(alaraRouter);
 protectedRouter.use(photosRouter);
 protectedRouter.use(reportsRouter);

@@ -39,6 +39,7 @@ import LocalChannelHub from "@/pages/LocalChannelHub";
 import SovereignGovernance from "@/pages/SovereignGovernance";
 import LocalAgentProtocol from "@/pages/LocalAgentProtocol";
 import AiTaskScheduler from "@/pages/AiTaskScheduler";
+import ComplianceAutomation from "@/pages/ComplianceAutomation";
 import SovereignThreatPanel from "@/pages/SovereignThreatPanel";
 import SovereignVulnerabilityPanel from "@/pages/SovereignVulnerabilityPanel";
 import SovereignConfigPanel from "@/pages/SovereignConfigPanel";
@@ -89,6 +90,7 @@ import AskQuestion from "@/pages/project/ask";
 import MeasurementsDashboard from "@/pages/project/measurements";
 import ProgressClaims from "@/pages/project/claims";
 import MarssimSurvey from "@/pages/project/marssim";
+import MarsamePage from "@/pages/project/marsame";
 import ALARADashboard from "@/pages/project/alara";
 import RiskRegister from "@/pages/project/risk";
 import PredictiveSignals from "@/pages/project/predictive-signals";
@@ -548,6 +550,7 @@ function GatedRouter() {
             <Route path="/projects/:id/measurements" component={MeasurementsDashboard} />
             <Route path="/projects/:id/claims" component={ProgressClaims} />
             <Route path="/projects/:id/marssim" component={MarssimSurvey} />
+            <Route path="/projects/:id/marsame" component={MarsamePage} />
             <Route path="/projects/:id/alara" component={ALARADashboard} />
             <Route path="/projects/:id/timeline" component={ProjectTimeline} />
             <Route path="/projects/:id/risk" component={RiskRegister} />
@@ -733,6 +736,7 @@ function GatedRouter() {
             <Route path="/sovereign-governance" component={SovereignGovernance} />
             <Route path="/local-agent-protocol" component={LocalAgentProtocol} />
             <Route path="/ai-task-scheduler" component={AiTaskScheduler} />
+            <Route path="/compliance-automation" component={ComplianceAutomation} />
             <Route path="/sovereign-threat" component={SovereignThreatPanel} />
             <Route path="/sovereign-vulnerability" component={SovereignVulnerabilityPanel} />
             <Route path="/sovereign-config" component={SovereignConfigPanel} />
