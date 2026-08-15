@@ -629,5 +629,5 @@ description = "14 LSOA references across Module 3, 4, 7, 9, and 14 — including
 id = "cYfXiF3UdOIR7SSyVb6zH"
 uri = "file://attached_assets/GP_Mastery_Study_Guide_2026.docx"
 type = "word_document"
-title = "GP Mastery Technical Guide — Updated with LSOA"
-description = "8 LSOA insertions: Module 3 (full component section), Module 4 (inside-LAN infrastructure layer), Module 7 (4th advanced capability), Module 9 (terminology definition), Module 14 (What Is Live Today card)."
+title = "GP Mastery Technical Guide — Visual Elements Added"
+description = "Now includes: dark code-block styling on 3 command blocks, 6-line formula block (bytes_per_month), Two-Perspective table (5 rows) and 10-Module capability table (11 rows) in both LSOA sections (Module 3 + Module 7)."
