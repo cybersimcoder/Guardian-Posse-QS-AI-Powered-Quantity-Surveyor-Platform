@@ -629,5 +629,5 @@ description = "14 LSOA references across Module 3, 4, 7, 9, and 14 — including
 id = "cYfXiF3UdOIR7SSyVb6zH"
 uri = "file://attached_assets/GP_Mastery_Study_Guide_2026.docx"
 type = "word_document"
-title = "GP Mastery Technical Guide — Visual Elements Added"
-description = "Now includes: dark code-block styling on 3 command blocks, 6-line formula block (bytes_per_month), Two-Perspective table (5 rows) and 10-Module capability table (11 rows) in both LSOA sections (Module 3 + Module 7)."
+title = "GP Mastery Technical Guide — System Architecture Flow Added"
+description = "Module 4 now includes the 6-node architecture flow diagram: Pi Node (SpiderClaw + Nucleus) → mTLS Relay → Mac Hub → VeriGate A+B → AI Governer → Evidence Vault (HMAC Sealed), styled with dark navy nodes and teal subtitles."
