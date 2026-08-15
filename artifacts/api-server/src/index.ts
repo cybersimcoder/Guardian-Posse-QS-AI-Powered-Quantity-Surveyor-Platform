@@ -325,6 +325,34 @@ async function runStartupTasks() {
     console.log("[DB] lsoa_early_access table ready");
   });
 
+  // FAM-LCH — Local Channel Hub DB schema (GP-#2290–#2299)
+  await step("migrateLchSchema", async () => {
+    const { pool } = await import("@workspace/db");
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS lch_messages (
+        id               SERIAL PRIMARY KEY,
+        channel          TEXT        NOT NULL DEFAULT 'ops',
+        sender_process   TEXT        NOT NULL DEFAULT 'anonymous',
+        message          TEXT        NOT NULL,
+        priority         TEXT        NOT NULL DEFAULT 'normal',
+        crta_tag         TEXT        NOT NULL,
+        subscriber_count INTEGER     NOT NULL DEFAULT 0,
+        sent_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE TABLE IF NOT EXISTS lch_subscribers (
+        id             SERIAL PRIMARY KEY,
+        process_name   TEXT        NOT NULL UNIQUE,
+        callback_url   TEXT,
+        channels       JSONB       NOT NULL DEFAULT '["all"]',
+        registered_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        last_seen_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS lch_messages_channel_idx ON lch_messages(channel);
+      CREATE INDEX IF NOT EXISTS lch_messages_sent_idx    ON lch_messages(sent_at DESC)
+    `);
+    console.log("[DB] LCH schema ready");
+  });
+
   // FAM-SXC — Sovereign Exchange Channel DB schema (GP-#2280–#2289)
   await step("migrateSxcSchema", async () => {
     const { pool } = await import("@workspace/db");

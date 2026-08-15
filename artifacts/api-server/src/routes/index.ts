@@ -450,6 +450,11 @@ router.use(regTrackerRouter);
 import lsoaRouter from "./lsoa.js";
 router.use(lsoaRouter);
 
+// FAM-LCH — Local Channel Hub public endpoints (GP-#2290–#2299)
+// No auth — localhost trust model. POST /send, GET /feed (SSE), GET /status, POST /subscribe
+import { lchPublicRouter, lchProtectedRouter } from "./lch.js";
+router.use(lchPublicRouter);
+
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);
@@ -467,6 +472,9 @@ protectedRouter.use(lagRouter);
 // FAM-SXC — Sovereign Exchange Channel (GP-#2280–#2289)
 import sxcRouter from "./sxc.js";
 protectedRouter.use(sxcRouter);
+
+// FAM-LCH — Local Channel Hub protected endpoints (history + subscribers)
+protectedRouter.use(lchProtectedRouter);
 
 protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);
