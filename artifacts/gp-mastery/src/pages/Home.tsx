@@ -3,6 +3,7 @@ import { BookOpen, Download, ChevronRight, ExternalLink, Shield, Cpu, Network, D
 
 const BASE = import.meta.env.BASE_URL ?? "/gp-mastery/";
 const GUIDE_URL = `${BASE}study-guide.html`;
+const DOCX_URL  = `${BASE}GP_Mastery_Study_Guide.docx`;
 
 // ── Module catalogue ──────────────────────────────────────────────────────────
 const MODULES = [
@@ -186,7 +187,20 @@ export default function Home() {
               textDecoration: "none", textTransform: "uppercase",
             }}
           >
-            <Download size={11} /> Download
+            <Download size={11} /> HTML
+          </a>
+          <a
+            href={DOCX_URL}
+            download="GP_Mastery_Study_Guide.docx"
+            style={{
+              display: "flex", alignItems: "center", gap: 6,
+              padding: "6px 14px", borderRadius: 6,
+              background: "#166534", color: "#fff",
+              fontFamily: "ui-monospace, monospace", fontSize: 11, fontWeight: 700, letterSpacing: "1px",
+              textDecoration: "none", textTransform: "uppercase",
+            }}
+          >
+            <Download size={11} /> DOCX
           </a>
         </div>
       </div>
@@ -259,6 +273,21 @@ export default function Home() {
             >
               <Download size={18} />
               Download (HTML — offline ready)
+            </a>
+            <a
+              href={DOCX_URL}
+              download="GP_Mastery_Study_Guide.docx"
+              style={{
+                display: "flex", alignItems: "center", gap: 10,
+                padding: "16px 32px", borderRadius: 10,
+                background: "rgba(34,197,94,0.15)",
+                border: "1px solid rgba(34,197,94,0.4)",
+                color: "#4ade80", fontSize: 15, fontWeight: 600,
+                textDecoration: "none",
+              }}
+            >
+              <Download size={18} />
+              Download (DOCX — Word)
             </a>
           </div>
         </div>
@@ -474,6 +503,19 @@ export default function Home() {
               }}
             >
               <Download size={15} /> Download HTML
+            </a>
+            <a
+              href={DOCX_URL}
+              download="GP_Mastery_Study_Guide.docx"
+              style={{
+                display: "flex", alignItems: "center", gap: 8,
+                padding: "12px 24px", borderRadius: 8,
+                background: "#166534", color: "#fff",
+                fontSize: 13.5, fontWeight: 700,
+                textDecoration: "none",
+              }}
+            >
+              <Download size={15} /> Download DOCX
             </a>
           </div>
         </div>
