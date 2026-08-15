@@ -22,74 +22,75 @@ const CHAIN = [
   {
     step: 1, family: "FAM-PIA", id: "PQRA", gp: "GP-#2120–#2129",
     title: "Pi Identity Attestation",
-    subtitle: "Hardware proves itself before the Hub issues anything",
+    subtitle: "Confirm your Pi is who it claims to be — before trusting it with anything",
     path: "/pi-identity-attestation",
     regs: ["NIST IA-3", "NIST IA-9", "CMMC IA.L2-3.5.3", "FIPS 140-3"],
     description:
-      "Challenge-response HMAC · hardware fingerprint · boot hash · drift detection → quarantine",
+      "Your Pi proves its identity via a hardware challenge. If the fingerprint doesn't match — tampered device, hardware swap, or unexpected boot change — it's automatically quarantined before it can affect the rest of your fleet.",
     statusEndpoint: null, // checked via tab health
     color: "indigo",
   },
   {
     step: 2, family: "FAM-HTA", id: "HTKA", gp: "GP-#2110–#2119",
     title: "Hub Token Authority",
-    subtitle: "Hub issues scoped JWT only after identity is proven",
+    subtitle: "Issue secure access passes to Pi devices that passed identity check",
     path: "/hub-token-authority",
     regs: ["NIST AC-2", "NIST IA-5", "CMMC AC.L2-3.1.5", "FIPS 140-3"],
     description:
-      "Scoped JWT (FIPS 140-3) · health score A–D · instant revocation · rolling key rotation",
+      "Like a building access badge — the Hub issues a signed, scoped pass to each Pi that proved its identity. You can see each Pi's health grade (A–D), revoke access instantly if something looks wrong, or rotate keys on demand without touching the devices.",
     statusEndpoint: null,
     color: "blue",
   },
   {
     step: 3, family: "FAM-FCC", id: "FCCA", gp: "GP-#2130–#2139",
     title: "Fleet Command Crypto",
-    subtitle: "Every Hub→Pi command encrypted with forward secrecy",
+    subtitle: "Every command sent to your Pi fleet is encrypted — no one can intercept or replay it",
     path: "/fleet-command-crypto",
     regs: ["NIST SC-8", "NIST SC-28", "CMMC SC.L2-3.13.8", "FIPS 197", "CNSA 2.0"],
     description:
-      "AES-256-GCM + HKDF-SHA256 · Hub-signed · replay-guard nonce · session key destroyed on receipt",
+      "Commands travel fully encrypted end-to-end. Each session key is destroyed the moment it's received, so even if someone captures a command in transit they can't replay it later. Every command is Hub-signed so Pi devices reject anything that didn't come from your Hub.",
     statusEndpoint: null,
     color: "cyan",
   },
   {
     step: 4, family: "FAM-HNC", id: "HNCA", gp: "GP-#2140–#2149",
     title: "Hub Network Control",
-    subtitle: "Hub controls the network each Pi operates on",
+    subtitle: "Isolate, firewall, and auto-quarantine any Pi that behaves unexpectedly",
     path: "/hub-network-control",
     regs: ["NIST SC-7", "NIST SC-20", "IEC 62443 SR5.1", "NERC CIP-005", "EO 14028 §3"],
     description:
-      "Per-Pi VLAN/subnet · Hub DNS authority · firewall profiles · PPS anomaly detection + auto-isolate",
+      "Each Pi gets its own isolated network segment. If a Pi starts sending unusual traffic, makes unexpected DNS lookups, or trips a firewall rule, the Hub locks it down automatically — before you even see the alert. You control the firewall profiles and can isolate any node in one click.",
     statusEndpoint: null,
     color: "teal",
   },
   {
     step: 5, family: "FAM-PQR", id: "PQRB", gp: "GP-#2150–#2159",
     title: "PQ Key Rotation",
-    subtitle: "ML-KEM-768 epoch key rotation with fleet adoption gate",
+    subtitle: "Stay ahead of quantum threats by rotating encryption keys across your whole fleet",
     path: "/pq-key-rotation",
     regs: ["NIST SP 800-208", "FIPS 203", "NSA CNSA 2.0", "CMMC SC.L2-3.13.10", "EO 14028 §4"],
     description:
-      "Generate → distribute via FCC → fleet adoption gate → archive old key → PQ seal",
+      "Quantum computers will eventually break today's encryption. This runs a key ceremony that generates new quantum-resistant keys, pushes them to every Pi, and confirms every device adopted the new key before the old one is sealed and archived. Run this on a schedule — your auditors will ask for it.",
     statusEndpoint: "api/pqr/current-epoch",
     color: "violet",
   },
 ];
 
 const HUB_SETUP = [
-  { title: "Hub Provision Panel",  path: "/hub-provision-panel",     desc: "Initial Hub hardware provisioning and bundle push" },
-  { title: "Mac Hub Readiness",    path: "/mac-hub-readiness",        desc: "Pre-flight checklist before Hub goes live" },
-  { title: "Mission Ops Center",   path: "/mac-hub-moc",              desc: "Live mission control — IR, AAR, PQ-sealed ops" },
-  { title: "C2 Edge Hub",          path: "/c2edge-hub",               desc: "Command-and-control edge node configuration" },
-  { title: "Downloads",            path: "/downloads",                desc: "Offline bundles, installer scripts, Pi images" },
+  { title: "Hub Provision Panel",  path: "/hub-provision-panel",     desc: "First time setting up? Start here to configure your Hub hardware and push the initial software bundle." },
+  { title: "Mac Hub Readiness",    path: "/mac-hub-readiness",        desc: "Work through the pre-flight checklist to confirm your Mac Hub is fully ready before going live." },
+  { title: "Mission Ops Center",   path: "/mac-hub-moc",              desc: "Active mission control — start missions, respond to incidents, and file after-action reports with a sealed record." },
+  { title: "C2 Edge Hub",          path: "/c2edge-hub",               desc: "Configure a remote edge node to extend Hub command coverage to disconnected or forward-deployed sites." },
+  { title: "Gather Logs",          path: "/log-agg",                  desc: "Search, filter, and download logs from every Pi in your fleet. Start here when something goes wrong." },
+  { title: "Downloads",            path: "/downloads",                desc: "Download offline installer bundles, Pi OS images, and setup scripts for air-gapped deployments." },
 ];
 
 const PI_FLEET = [
-  { title: "Pi Direct Provision",  path: "/pi-crossover-provision",   desc: "Direct over-the-wire Pi provisioning" },
-  { title: "Fleet Sovereign Ops",  path: "/fleet-ops-panel",          desc: "Fleet-wide command, status, and Merkle attestation" },
-  { title: "Pi Telemetry Mesh",    path: "/pi-telemetry",             desc: "Live heartbeat, signal, and performance mesh" },
-  { title: "Offline Ops",          path: "/spiderclaw-offline-ops",   desc: "Air-gap and offline operation mode" },
-  { title: "Live Demo Dashboard",  path: "/demo-live",                desc: "End-to-end demo with all sovereign services live" },
+  { title: "Pi Direct Provision",  path: "/pi-crossover-provision",   desc: "Adding a new Pi? Connect via crossover cable and provision it directly — no network required." },
+  { title: "Fleet Sovereign Ops",  path: "/fleet-ops-panel",          desc: "Send commands to your entire Pi fleet at once, check every node's status, and verify the integrity chain." },
+  { title: "Pi Telemetry Mesh",    path: "/pi-telemetry",             desc: "Live view of every Pi's heartbeat, signal strength, and performance — spot a problem before it becomes an outage." },
+  { title: "Offline Ops",          path: "/spiderclaw-offline-ops",   desc: "Running on a classified or disconnected network? Manage your fleet with no internet connection required." },
+  { title: "Live Demo Dashboard",  path: "/demo-live",                desc: "Walk your team or leadership through the full system running live — all sovereign services in one view." },
 ];
 
 const COLOR_MAP: Record<string, { border: string; bg: string; text: string; dot: string; num: string }> = {
@@ -159,12 +160,12 @@ export default function SovereignHubPage() {
             Sovereign Deploy Package · 5-Layer Chain · GP-NP-122 through GP-NP-126
           </span>
         </div>
-        <h1 className="text-4xl font-bold text-white mb-2">Sovereign Hub</h1>
+        <h1 className="text-4xl font-bold text-white mb-2">Cluster Control Center</h1>
         <p className="text-slate-400 text-sm max-w-3xl leading-relaxed mb-4">
-          The complete Guardian Posse Hub→Pi deployment package. Five cryptographic sovereignty
-          layers — each building on the last — from hardware identity through quantum-resistant
-          key rotation. Every layer is CRTA-anchored, compliance-exportable, and maps directly
-          to the regulation your deployment requires.
+          This is your command center once a Pi is connected. Work through the five security steps
+          in order — each one builds on the last. After setup, use Hub Management to monitor your
+          fleet, gather logs, respond to threats, and keep your compliance posture current.
+          Every action is cryptographically sealed so you always have proof of what happened and when.
         </p>
         <div className="flex flex-wrap gap-2">
           {["NIST SP 800-53","CMMC L2","IEC 62443","NERC CIP-005","FIPS 140-3 / 197 / 203","NSA CNSA 2.0","EO 14028"].map(b => (
@@ -176,7 +177,7 @@ export default function SovereignHubPage() {
       {/* ── 5-Layer Chain ─────────────────────────────────────────────────────── */}
       <div className="mb-8">
         <h2 className="text-xs font-mono text-slate-600 uppercase tracking-widest mb-3">
-          Hub → Pi Sovereignty Chain · Deploy in order
+          Step-by-step security setup — complete these in order when connecting a Pi
         </h2>
         <div className="space-y-3">
           {CHAIN.map((c, i) => {

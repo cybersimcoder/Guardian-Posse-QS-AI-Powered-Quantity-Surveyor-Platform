@@ -300,10 +300,10 @@ export default function LogAggPage() {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Layers className="w-5 h-5 text-amber-400" />
-              <h1 className="text-lg font-bold text-white tracking-tight">Log Aggregation &amp; Intelligence</h1>
-              <span className="text-[9px] font-bold px-1.5 py-0.5 bg-amber-700/80 text-amber-200 rounded uppercase tracking-wide">FAM-LAG</span>
+              <h1 className="text-lg font-bold text-white tracking-tight">Gather Logs</h1>
+              <span className="text-[9px] font-bold px-1.5 py-0.5 bg-amber-700/80 text-amber-200 rounded uppercase tracking-wide">Log Intelligence</span>
             </div>
-            <p className="text-slate-400 text-xs">GP-#1854–#1883 · 30 inventions · Search by timeframe or effect · AI Q&amp;A · Compliance mapping · Anomaly detection</p>
+            <p className="text-slate-400 text-xs">All logs from your Pi fleet land here automatically once devices are connected. Search for a specific event, ask the AI what went wrong, check your compliance posture, or spot anomalies — all in one place.</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             {statsData?.total != null && (
@@ -418,13 +418,13 @@ export default function LogAggPage() {
         {/* ── Tab nav ─────────────────────────────────────────────────────── */}
         <div className="flex gap-1 border-b border-slate-800 flex-wrap">
           {([
-            ["search",      <Search className="w-3.5 h-3.5" />,      "Search"],
-            ["ai",          <Brain className="w-3.5 h-3.5" />,       "AI Query"],
-            ["compliance",  <Shield className="w-3.5 h-3.5" />,      "Compliance"],
-            ["anomalies",   <Activity className="w-3.5 h-3.5" />,    "Anomalies"],
-            ["alerts",      <Bell className="w-3.5 h-3.5" />,        "Alerts"],
-            ["stats",       <BarChart3 className="w-3.5 h-3.5" />,   "Stats"],
-            ["capacity",    <HardDrive className="w-3.5 h-3.5" />,   "Capacity"],
+            ["search",      <Search className="w-3.5 h-3.5" />,      "Search Logs"],
+            ["ai",          <Brain className="w-3.5 h-3.5" />,       "Ask AI"],
+            ["compliance",  <Shield className="w-3.5 h-3.5" />,      "Compliance Report"],
+            ["anomalies",   <Activity className="w-3.5 h-3.5" />,    "Anomaly Alerts"],
+            ["alerts",      <Bell className="w-3.5 h-3.5" />,        "Alert Rules"],
+            ["stats",       <BarChart3 className="w-3.5 h-3.5" />,   "Log Stats"],
+            ["capacity",    <HardDrive className="w-3.5 h-3.5" />,   "Storage"],
           ] as const).map(([id, icon, label]) => (
             <button key={id} onClick={() => setTab(id as typeof tab)}
               className={`flex items-center gap-1.5 px-4 py-2 text-xs font-medium border-b-2 transition-colors ${tab === id ? "border-amber-500 text-amber-300" : "border-transparent text-slate-500 hover:text-slate-300"}
@@ -448,8 +448,9 @@ export default function LogAggPage() {
               )}
             </div>
             {events.length === 0 && !searching && (
-              <div className="text-center py-16 text-slate-600 text-sm">
-                No events in the selected window. Use the ingest demo below or send events via POST /api/log-agg/ingest.
+              <div className="text-center py-16 text-slate-500 text-sm space-y-2">
+                <p className="font-medium text-slate-400">No logs found in this time window.</p>
+                <p className="text-xs text-slate-600 max-w-sm mx-auto">Your Pi devices send logs here automatically once connected. To test the connection, use the <span className="text-amber-400 font-medium">Send Test Log</span> panel below — or try a different time range above.</p>
               </div>
             )}
             <div className="flex flex-col gap-1.5">
@@ -503,12 +504,12 @@ export default function LogAggPage() {
 
             {/* ── Ingest demo panel (LGSR-CR GP-#1854) ── */}
             <div className="mt-4 border border-slate-800 rounded-xl bg-slate-900 p-4">
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex items-center gap-2 mb-1">
                 <Download className="w-4 h-4 text-amber-400" />
-                <span className="text-sm font-bold text-slate-200">Ingest Events</span>
+                <span className="text-sm font-bold text-slate-200">Send a Test Log</span>
                 <span className="text-[9px] font-mono text-amber-500">LGSR-CR GP-#1854</span>
-                <span className="text-xs text-slate-500 ml-2">POST /api/log-agg/ingest · accepts array of events</span>
               </div>
+              <p className="text-xs text-slate-500 mb-3">Use this to verify your Pi is sending logs correctly, or to send a sample event. Paste a JSON log array below and click Send — it will appear in the search results immediately.</p>
               <textarea
                 value={ingestJson}
                 onChange={e => setIngestJson(e.target.value)}
