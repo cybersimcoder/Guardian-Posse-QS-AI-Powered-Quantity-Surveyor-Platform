@@ -433,6 +433,99 @@ function ServicePiCard({ icon: Icon, name, fam, gp, receipt, status, color, spec
   );
 }
 
+/* ─── FPE-HARVEST-Pi inline script download ──────────────────────────────── */
+function FpeHarvestDownloadButton() {
+  const [phase, setPhase] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [signedUrl, setSignedUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function generate() {
+    setPhase('loading');
+    setErr(null);
+    try {
+      const token: string | null = await (window as any).Clerk?.session?.getToken?.() ?? null;
+      const r = await fetch(
+        `${window.location.origin}/api/kojie/pi/script/signed-url?target=fpe-harvest-pi`,
+        token ? { headers: { Authorization: `Bearer ${token}` } } : {},
+      );
+      if (!r.ok) {
+        const d = await r.json().catch(() => null) as { error?: string } | null;
+        throw new Error(d?.error ?? 'Failed to generate install token');
+      }
+      const d = await r.json() as { scriptUrl: string };
+      setSignedUrl(d.scriptUrl);
+      setPhase('ready');
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Error');
+      setPhase('error');
+    }
+  }
+
+  if (phase !== 'ready') {
+    return (
+      <div className="flex flex-col gap-1.5">
+        <Button
+          size="sm"
+          className="gap-1.5 font-mono text-xs bg-primary/90 hover:bg-primary"
+          onClick={generate}
+          disabled={phase === 'loading'}
+        >
+          <Download className="h-3.5 w-3.5" />
+          {phase === 'loading' ? 'Generating…' : 'Download Install Script'}
+        </Button>
+        {phase === 'error' && (
+          <p className="font-mono text-[10px] text-destructive leading-tight">{err}</p>
+        )}
+      </div>
+    );
+  }
+
+  const curlCmd = `curl -fsSL "${signedUrl}" | bash`;
+  return (
+    <div className="flex flex-col gap-2 w-full">
+      {/* Signed curl one-liner */}
+      <div className="rounded-md border border-primary/30 bg-primary/5 p-2.5">
+        <div className="font-mono text-[9px] uppercase tracking-wider text-primary mb-1.5 flex items-center gap-1">
+          <Check className="h-2.5 w-2.5" />
+          Signed · expires 30 min — run on your Pi:
+        </div>
+        <div className="flex items-start gap-2">
+          <code className="font-mono text-[10px] text-foreground/80 break-all flex-1 leading-relaxed">
+            {curlCmd}
+          </code>
+          <button
+            onClick={() => {
+              void navigator.clipboard.writeText(curlCmd).then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              });
+            }}
+            className="shrink-0 rounded px-2 py-1 font-mono text-[9px] border border-border hover:border-primary/40 text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {copied ? '✓' : 'Copy'}
+          </button>
+        </div>
+      </div>
+      {/* Direct .sh download */}
+      <a
+        href={signedUrl!}
+        download="gp-fpe-harvest-pi-install.sh"
+        className="inline-flex items-center justify-center gap-1.5 rounded border border-border px-3 py-1.5 font-mono text-[11px] text-foreground hover:border-primary/40 hover:text-primary transition-colors"
+      >
+        <Download className="h-3 w-3" />
+        gp-fpe-harvest-pi-install.sh
+      </a>
+      <button
+        onClick={() => { setPhase('idle'); setSignedUrl(null); }}
+        className="font-mono text-[9px] text-muted-foreground hover:text-foreground transition-colors text-left"
+      >
+        Regenerate link
+      </button>
+    </div>
+  );
+}
+
 function heartbeatAge(lastSeenMs: number): string {
   const ageS = Math.floor((Date.now() - lastSeenMs) / 1000);
   if (ageS < 5)   return 'just now';
@@ -492,7 +585,7 @@ export default function Upgrades() {
               {/* Left */}
               <div className="flex flex-col gap-5 p-6 md:p-8">
                 <div className="flex flex-wrap items-center gap-2">
-                  <StatusDot status="preview" />
+                  <StatusDot status="available" />
                   <PatentTag gp="GP-#1847 · FPEH-CR" />
                   <CompatTag label="FPE v1.0" />
                   <CompatTag label="Pi 5 · 8GB" />
@@ -592,17 +685,20 @@ export default function Upgrades() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                  <a href="https://www.brownfederalservices.com/contact" target="_blank" rel="noopener noreferrer">
-                    <Button size="sm" className="gap-1.5 font-mono text-xs">
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      Order via BFS
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-wrap gap-2">
+                    <a href="https://www.brownfederalservices.com/contact" target="_blank" rel="noopener noreferrer">
+                      <Button size="sm" className="gap-1.5 font-mono text-xs">
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        Order via BFS
+                      </Button>
+                    </a>
+                    <Button variant="outline" size="sm" className="gap-1.5 font-mono text-xs">
+                      <FileText className="h-3.5 w-3.5" />
+                      Spec Sheet
                     </Button>
-                  </a>
-                  <Button variant="outline" size="sm" className="gap-1.5 font-mono text-xs">
-                    <FileText className="h-3.5 w-3.5" />
-                    Spec Sheet
-                  </Button>
+                  </div>
+                  <FpeHarvestDownloadButton />
                 </div>
               </div>
 
