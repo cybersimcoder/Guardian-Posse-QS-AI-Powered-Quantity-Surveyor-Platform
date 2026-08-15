@@ -415,6 +415,7 @@ const COMMAND_MENU: DropdownMenuDef = {
         { name: "Sovereign Exchange",      path: "/sovereign-exchange",         icon: Lock },
         { name: "Local Channel Hub",       path: "/local-channel-hub",          icon: Radio },
         { name: "Sovereign Governance",    path: "/sovereign-governance",       icon: Activity },
+        { name: "Local Agent Protocol",    path: "/local-agent-protocol",       icon: Cpu },
         { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
         { name: "Gov Agent Chain",        path: "/gov-agent-chain",            icon: Brain },

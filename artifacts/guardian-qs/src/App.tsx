@@ -37,6 +37,7 @@ import LocalActionGuard from "@/pages/LocalActionGuard";
 import SovereignExchange from "@/pages/SovereignExchange";
 import LocalChannelHub from "@/pages/LocalChannelHub";
 import SovereignGovernance from "@/pages/SovereignGovernance";
+import LocalAgentProtocol from "@/pages/LocalAgentProtocol";
 import SovereignThreatPanel from "@/pages/SovereignThreatPanel";
 import SovereignVulnerabilityPanel from "@/pages/SovereignVulnerabilityPanel";
 import SovereignConfigPanel from "@/pages/SovereignConfigPanel";
@@ -727,6 +728,7 @@ function GatedRouter() {
             <Route path="/sovereign-exchange" component={SovereignExchange} />
             <Route path="/local-channel-hub" component={LocalChannelHub} />
             <Route path="/sovereign-governance" component={SovereignGovernance} />
+            <Route path="/local-agent-protocol" component={LocalAgentProtocol} />
             <Route path="/sovereign-threat" component={SovereignThreatPanel} />
             <Route path="/sovereign-vulnerability" component={SovereignVulnerabilityPanel} />
             <Route path="/sovereign-config" component={SovereignConfigPanel} />

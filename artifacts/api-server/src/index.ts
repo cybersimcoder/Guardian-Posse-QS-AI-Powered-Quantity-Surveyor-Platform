@@ -436,6 +436,52 @@ async function runStartupTasks() {
     await initLchChain();
   });
 
+  // FAM-LAP — Local Agent Protocol DB schema (GP-#2310–#2319)
+  await step("migrateLapSchema", async () => {
+    const { pool } = await import("@workspace/db");
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS lap_agents (
+        id            SERIAL PRIMARY KEY,
+        agent_id      TEXT        NOT NULL UNIQUE,
+        agent_name    TEXT        NOT NULL,
+        capabilities  JSONB       NOT NULL DEFAULT '[]',
+        host          TEXT,
+        lap_version   TEXT        NOT NULL DEFAULT '1.0.0',
+        status        TEXT        NOT NULL DEFAULT 'active',
+        registered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        last_seen_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE TABLE IF NOT EXISTS lap_sessions (
+        id                  SERIAL PRIMARY KEY,
+        agent_id            TEXT        NOT NULL,
+        session_token       TEXT        NOT NULL UNIQUE,
+        chain_anchor        TEXT        NOT NULL,
+        started_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        last_heartbeat      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        ended_at            TIMESTAMPTZ,
+        status              TEXT        NOT NULL DEFAULT 'active',
+        events_emitted      INTEGER     NOT NULL DEFAULT 0,
+        intents_submitted   INTEGER     NOT NULL DEFAULT 0,
+        intents_approved    INTEGER     NOT NULL DEFAULT 0
+      );
+      CREATE TABLE IF NOT EXISTS lap_receipts (
+        id                   SERIAL PRIMARY KEY,
+        agent_id             TEXT        NOT NULL,
+        session_id           INTEGER     NOT NULL,
+        session_duration_sec INTEGER,
+        events_emitted       INTEGER     NOT NULL DEFAULT 0,
+        intents_approved     INTEGER     NOT NULL DEFAULT 0,
+        intents_denied       INTEGER     NOT NULL DEFAULT 0,
+        crta_tag             TEXT        NOT NULL,
+        sealed_at            TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS lap_agents_status_idx   ON lap_agents(status);
+      CREATE INDEX IF NOT EXISTS lap_sessions_agent_idx  ON lap_sessions(agent_id);
+      CREATE INDEX IF NOT EXISTS lap_receipts_agent_idx  ON lap_receipts(agent_id)
+    `);
+    console.log("[DB] LAP schema ready");
+  });
+
   // FAM-LNA — LAN Network Analyst DB schema (GP-#2260–#2269)
   await step("migrateLnaSchema", async () => {
     const { pool } = await import("@workspace/db");

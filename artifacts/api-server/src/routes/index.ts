@@ -455,6 +455,11 @@ router.use(lsoaRouter);
 import { lchPublicRouter, lchProtectedRouter } from "./lch.js";
 router.use(lchPublicRouter);
 
+// FAM-LAP — Local Agent Protocol public endpoints (GP-#2310–#2319)
+// No JWT — agent identity via LAP-Agent-Id header; localhost trust model.
+import { lapPublicRouter, lapProtectedRouter } from "./lap.js";
+router.use(lapPublicRouter);
+
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);
@@ -479,6 +484,9 @@ protectedRouter.use(lchProtectedRouter);
 // FAM-SGG — Sovereign Governance Gateway (GP-#2300–#2309)
 import sggRouter from "./sgg.js";
 protectedRouter.use(sggRouter);
+
+// FAM-LAP — Local Agent Protocol protected admin views (GP-#2310–#2319)
+protectedRouter.use(lapProtectedRouter);
 
 protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);

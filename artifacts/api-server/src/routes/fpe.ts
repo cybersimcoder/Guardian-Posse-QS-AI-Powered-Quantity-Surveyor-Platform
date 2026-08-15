@@ -6,7 +6,7 @@
  * infrastructure project controllers.
  */
 
-import { Router } from "express";
+import { Router, Request, Response } from "express";
 import multer from "multer";
 import { db } from "@workspace/db";
 import {
@@ -2422,11 +2422,12 @@ fpeRouter.get("/fpe/projects/:id/spend-forensics/latest", async (req, res) => {
 // Accepts a PDF, DOCX, or TXT upload; extracts text; calls OpenAI to pull
 // structured CRM contact data + FPE compliance metadata; returns the result for
 // user review before an optional CRM sync.
-fpeRouter.post(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(fpeRouter as any).post(
   "/fpe/parse-client-docs",
   upload.single("file"),
-  async (req: Request, res: Response) => {
-    if (!req.file) return res.status(400).json({ error: "No file uploaded" });
+  async (req: Request & { file?: Express.Multer.File }, res: Response) => {
+    if (!req.file) { res.status(400).json({ error: "No file uploaded" }); return; }
 
     const { originalname, mimetype, buffer } = req.file;
 
@@ -2455,7 +2456,7 @@ fpeRouter.post(
       const excerpt = text.slice(0, 12000);
 
       if (excerpt.trim().length < 20) {
-        return res.status(422).json({ error: "Could not extract meaningful text from this file." });
+        res.status(422).json({ error: "Could not extract meaningful text from this file." }); return;
       }
 
       // ── 2. OpenAI extraction ───────────────────────────────────────────────
@@ -2506,7 +2507,7 @@ Rules:
       if (!aiRes.ok) {
         const errText = await aiRes.text();
         console.error("[FPE/parse-client-docs] OpenAI error:", errText);
-        return res.status(502).json({ error: "AI extraction failed", detail: errText.slice(0, 200) });
+        res.status(502).json({ error: "AI extraction failed", detail: errText.slice(0, 200) }); return;
       }
 
       const aiJson = await aiRes.json() as any;
@@ -2518,10 +2519,10 @@ Rules:
         const cleaned = rawContent.replace(/^```[a-z]*\n?/i, "").replace(/```$/i, "").trim();
         parsed = JSON.parse(cleaned);
       } catch {
-        return res.status(502).json({ error: "AI returned non-JSON response", raw: rawContent.slice(0, 500) });
+        res.status(502).json({ error: "AI returned non-JSON response", raw: rawContent.slice(0, 500) }); return;
       }
 
-      return res.json({
+      res.json({
         ok: true,
         fileName: originalname,
         textLength: text.length,
@@ -2530,7 +2531,7 @@ Rules:
 
     } catch (err) {
       console.error("[FPE/parse-client-docs] error:", err);
-      return res.status(500).json({ error: String(err) });
+      res.status(500).json({ error: String(err) });
     }
   }
 );
