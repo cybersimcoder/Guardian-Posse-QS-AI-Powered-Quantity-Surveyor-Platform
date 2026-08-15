@@ -409,6 +409,7 @@ const COMMAND_MENU: DropdownMenuDef = {
     {
       label: "Operations",
       items: [
+        { name: "Sovereign Desktop Agent", path: "/sovereign-desktop-agent",    icon: Monitor },
         { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
         { name: "Gov Agent Chain",        path: "/gov-agent-chain",            icon: Brain },
