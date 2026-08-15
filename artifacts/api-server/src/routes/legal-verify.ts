@@ -1620,7 +1620,7 @@ Respond ONLY in valid JSON — no markdown, no commentary, no extra keys:
 
 // ── POST /api/legal-verify/tax-intelligence ───────────────────────────────────
 // Financial Intelligence + Tax Reduction Engine
-// Accepts:  base64-encoded financial document (P&L, balance sheet, CSV)
+// Accepts:  base64-encoded financial document (P&L, balance sheet, CSV, image)
 //           OR pasted financial text
 //           PLUS business context: grossRevenue, netIncome, ownerSalary,
 //                                  entityType, state, additionalContext
@@ -1629,13 +1629,29 @@ Respond ONLY in valid JSON — no markdown, no commentary, no extra keys:
 router.post("/legal-verify/tax-intelligence", requireClerkAuth, async (req: any, res: any) => {
   try {
     let financialText = "";
+    let imageDataUrl: string | null = null; // set when file is an image → vision call
 
     // ── Extract text from uploaded document ────────────────────────────────
     if (typeof req.body.content === "string" && req.body.content.length > 0) {
-      const buf  = Buffer.from(req.body.content, "base64");
-      const mime = (req.body.mimeType ?? "text/plain") as string;
+      const buf      = Buffer.from(req.body.content, "base64");
+      const mime     = (req.body.mimeType ?? "text/plain") as string;
+      const filename = ((req.body.filename as string | undefined) ?? "").toLowerCase();
 
-      if (mime === "application/pdf") {
+      // ── Images → GPT-4o vision ────────────────────────────────────────
+      const imageMimes = new Set([
+        "image/png", "image/jpeg", "image/jpg", "image/webp",
+        "image/gif", "image/tiff", "image/bmp", "image/heic", "image/heif",
+      ]);
+      const imageExts = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".tiff", ".tif", ".bmp", ".heic", ".heif"];
+      const isImage = imageMimes.has(mime) || imageExts.some(e => filename.endsWith(e));
+
+      if (isImage) {
+        // Use vision-capable model; pass image as data URL
+        const safeMime = mime.startsWith("image/") ? mime : "image/jpeg";
+        imageDataUrl = `data:${safeMime};base64,${req.body.content}`;
+        financialText = "[Image uploaded — see visual attachment for financial document content]";
+
+      } else if (mime === "application/pdf") {
         try {
           const { default: pdfParse } = await import("pdf-parse");
           const parsed = await pdfParse(buf);
@@ -1643,10 +1659,11 @@ router.post("/legal-verify/tax-intelligence", requireClerkAuth, async (req: any,
         } catch {
           financialText = buf.toString("utf-8").replace(/[^\x20-\x7E\n\r\t]/g, " ").slice(0, 50_000);
         }
+
       } else if (
         mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
         mime === "application/msword" ||
-        (req.body.filename as string | undefined)?.toLowerCase().endsWith(".docx")
+        filename.endsWith(".docx") || filename.endsWith(".doc")
       ) {
         try {
           const mammoth = await import("mammoth");
@@ -1655,10 +1672,68 @@ router.post("/legal-verify/tax-intelligence", requireClerkAuth, async (req: any,
         } catch {
           financialText = buf.toString("utf-8").replace(/[^\x20-\x7E\n\r\t]/g, " ").slice(0, 50_000);
         }
+
+      } else if (
+        mime === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+        mime === "application/vnd.ms-excel" ||
+        filename.endsWith(".xlsx") || filename.endsWith(".xls")
+      ) {
+        // Proper spreadsheet parse — each sheet becomes a tab-delimited section
+        try {
+          const XLSX = await import("xlsx");
+          const wb   = XLSX.read(buf, { type: "buffer" });
+          const sections: string[] = [];
+          for (const sheetName of wb.SheetNames) {
+            const ws  = wb.Sheets[sheetName];
+            const csv = XLSX.utils.sheet_to_csv(ws);
+            if (csv.trim()) sections.push(`=== Sheet: ${sheetName} ===\n${csv}`);
+          }
+          financialText = sections.join("\n\n").slice(0, 50_000);
+        } catch {
+          financialText = buf.toString("utf-8").slice(0, 50_000);
+        }
+
+      } else if (
+        mime === "application/json" || filename.endsWith(".json")
+      ) {
+        try {
+          const parsed = JSON.parse(buf.toString("utf-8"));
+          financialText = JSON.stringify(parsed, null, 2).slice(0, 50_000);
+        } catch {
+          financialText = buf.toString("utf-8").slice(0, 50_000);
+        }
+
+      } else if (
+        mime === "text/markdown" || filename.endsWith(".md") || filename.endsWith(".markdown")
+      ) {
+        financialText = buf.toString("utf-8").slice(0, 50_000);
+
+      } else if (
+        mime === "application/rtf" || mime === "text/rtf" || filename.endsWith(".rtf")
+      ) {
+        // Strip RTF control words to extract plain text
+        financialText = buf.toString("utf-8")
+          .replace(/\{\\[^}]*\}/g, "")
+          .replace(/\\[a-z]+\d*\s?/g, "")
+          .replace(/[{}\\]/g, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 50_000);
+
+      } else if (filename.endsWith(".eml") || mime === "message/rfc822") {
+        // Basic email text extraction
+        financialText = buf.toString("utf-8")
+          .replace(/Content-Transfer-Encoding:[^\n]*\n/gi, "")
+          .replace(/^[A-Za-z-]+:[^\n]*\n/gm, "")
+          .replace(/--[A-Za-z0-9]+/g, "")
+          .trim()
+          .slice(0, 50_000);
+
       } else {
-        // CSV, TXT, XLSX raw text, etc.
+        // CSV, TXT, and anything else — treat as plain text
         financialText = buf.toString("utf-8").slice(0, 50_000);
       }
+
     } else if (typeof req.body.text === "string" && req.body.text.trim()) {
       financialText = req.body.text.slice(0, 50_000);
     }
@@ -1682,16 +1757,67 @@ router.post("/legal-verify/tax-intelligence", requireClerkAuth, async (req: any,
     ].filter(Boolean).join("\n");
 
     // ── AI system prompt ───────────────────────────────────────────────────
-    const systemPrompt = `You are a senior CPA and tax attorney specializing in small business tax strategy for S-Corporations and LLCs in the United States. You have deep expertise in:
-- IRC (Internal Revenue Code) Sections 179, 199A (QBI), 1375, 1362, 1361, 401(k), SEP-IRA, SIMPLE IRA, 105, 125, 162, 168 (bonus depreciation), 280A (home office), 280F (listed property), 1031 exchanges
-- Arkansas state income tax (Ark. Code Ann. Title 26), Arkansas corporate and pass-through taxation, Arkansas S-Corp treatment, Arkansas Economic Development incentives, AR business deductions
-- S-Corp salary/distribution optimization (IRS "reasonable compensation" standard per Rev. Rul. 74-44)
-- Holding company (LLC) strategies: IP holding, equipment leasing between entities, real estate holding, income shifting
+    const systemPrompt = `You are a senior CPA and tax attorney specializing in small business tax strategy for S-Corporations and LLCs in the United States, with particular depth in Arkansas state tax law and incentive programs. You have deep expertise in:
+
+FEDERAL TAX EXPERTISE:
+- IRC Sections 179, 199A (QBI), 1375, 1362, 1361, 401(k), SEP-IRA, SIMPLE IRA, defined benefit plans, 105, 125, 162, 168 (bonus depreciation), 280A (home office), 280F (listed property), 1031 exchanges, 1045 QSBS rollover
+- S-Corp salary/distribution optimization (IRS "reasonable compensation" per Rev. Rul. 74-44)
+- Holding company (LLC) strategies: IP holding, equipment leasing between entities, real estate holding, income shifting, management fee structures
 - The Augusta Rule (IRC § 280A(g)) — 14-day rental of personal residence to business
 - Qualified Business Income (QBI) deduction for S-Corps under IRC § 199A
 - Health insurance deduction for S-Corp shareholders (IRC § 162(l))
-- Accountable plan expense reimbursements
+- Accountable plan expense reimbursements (IRC § 62(a)(2)(A))
+- Opportunity Zone investments (IRC §§ 1400Z-1 and 1400Z-2) — Arkansas has 85 designated OZ tracts
+- Qualified Small Business Stock (QSBS) exclusion (IRC § 1202) — up to 100% gain exclusion
+- R&D Tax Credit (IRC § 41) — applies to technology, agriculture, and manufacturing operations
+- Cost segregation studies for accelerated depreciation on commercial real estate
 - Year-end tax acceleration vs. deferral strategies
+- Energy credits: ITC (IRC § 48), PTC (IRC § 45), 179D commercial building deduction, 45L residential credit
+
+ARKANSAS STATE TAX EXPERTISE — DETAILED:
+- Ark. Code Ann. Title 26 — comprehensive Arkansas tax code
+- Arkansas individual income tax rates (2024): 3.9% top rate (reduced from 4.4% in 2023), Ark. Code Ann. § 26-51-201 through § 26-51-219
+- Arkansas corporate income tax: 4.8% flat rate on net income over $11,000 (Ark. Code Ann. § 26-51-205)
+- Arkansas Pass-Through Entity Tax (PTET) election — allows S-Corps and partnerships to pay state income tax at entity level and deduct it for federal purposes, bypassing the $10,000 SALT cap; Ark. Code Ann. § 26-65-101 et seq.
+- Arkansas net operating loss (NOL): 5-year carryback, unlimited carryforward; Ark. Code Ann. § 26-51-427
+- Arkansas Section 179 conformity: Arkansas conforms to federal IRC § 179 expensing limits; Ark. Code Ann. § 26-51-428
+- Arkansas bonus depreciation: Arkansas does NOT conform to federal 100% bonus depreciation — requires addback in year of deduction and 20% per year recovery over 5 years; critical planning point
+- Arkansas S-Corp treatment: Arkansas recognizes federal S-Corp elections; shareholders pay Arkansas income tax on pro-rata share; Ark. Code Ann. § 26-51-409
+
+ARKANSAS ECONOMIC DEVELOPMENT INCENTIVES (AEDC):
+- InvestArk — sales and use tax refund for manufacturers and targeted businesses on qualifying capital investments ≥ $5M; up to 10-year refund on state and local sales tax paid on manufacturing equipment, building materials, and utilities; Ark. Code Ann. § 15-4-2706
+- Create Rebate Program — payroll rebate of 3.9% to 5% of annual payroll for qualifying new jobs; minimum 100 new positions for large employers, lower thresholds for targeted counties; Ark. Code Ann. § 15-4-2721
+- Arkansas Tax Back Program — sales and use tax refund for eligible businesses on machinery and equipment for new or expanding facilities; Ark. Code Ann. § 15-4-2706
+- ArkPlus Program — income tax credit equal to 10% of total investment for projects not qualifying for other programs; Ark. Code Ann. § 15-4-2741
+- Arkansas Advantage Program — comprehensive incentive package combining Tax Back + Create Rebate + Infrastructure grants for projects ≥ $2M investment and ≥ 25 new jobs
+- Arkansas Steel Bonus — additional 2.5% payroll rebate for steel industry projects
+- Targeted Business Tax Credit — income tax credit for businesses in Strategic Value industries (cybersecurity, advanced manufacturing, agribusiness tech); Ark. Code Ann. § 26-51-1303
+- Arkansas Recycling Equipment Tax Credit — Ark. Code Ann. § 26-51-506
+- Arkansas Low Income Housing Tax Credit — Ark. Code Ann. § 26-51-1701 et seq.
+
+ARKANSAS AGRICULTURAL & INDUSTRY-SPECIFIC:
+- Arkansas agricultural exemption: farm equipment, farm machinery, seeds, fertilizer, and livestock feed exempt from Arkansas sales tax; Ark. Code Ann. § 26-52-419
+- Arkansas timber industry: severance tax on standing timber; timber income treated as capital gain for Arkansas purposes in certain cases; logging roads and equipment expensing
+- Arkansas poultry industry (Tyson, Simmons ecosystem): integrator contracts, grow-out facility depreciation strategies, litter/manure disposal costs, biosecurity equipment expensing
+- Arkansas rice and soybean farming: commodity storage deductions, Section 179 on combines and equipment, crop insurance deductibility
+- Arkansas catfish aquaculture: pond construction and improvement deductions, equipment accelerated depreciation
+- Arkansas oil and gas (southern AR): percentage depletion allowance (IRC § 613A), intangible drilling costs (IDC) deduction, state severance tax credits
+- Arkansas Opportunity Zones: 85 tracts designated across rural and urban areas including Little Rock, Fort Smith, Pine Bluff, West Memphis; deferral and potential exclusion of capital gains reinvested in Qualified Opportunity Funds
+
+ARKANSAS REGIONAL BUSINESS CONTEXT:
+- Northwest Arkansas (Fayetteville/Bentonville/Rogers/Springdale): Walmart supplier ecosystem, vendor compliance costs, freight/logistics deductions, Walton Family Foundation OZ investments
+- Little Rock metro: state government contracting, healthcare (UAMS ecosystem), logistics hub, defense (Little Rock AFB — BRAC-protected)
+- Fort Smith / River Valley: manufacturing corridor, ArcBest logistics, whirlpool supply chain, Arkansas River intermodal
+- Central Arkansas: data center incentives, cybersecurity sector AEDC targeting
+- Arkansas homestead property tax exemption: $375 credit against property taxes on primary residence; Ark. Code Ann. § 26-26-1118
+
+ARKANSAS ENTITY STRUCTURING ADVANTAGES:
+- Arkansas LLC: $50 annual franchise tax (very low), flexible charging order protection; Ark. Code Ann. § 4-32-101 et seq.
+- Arkansas PLLC for licensed professionals (CPA, attorney, physician, engineer): liability protection + S-Corp election = optimal structure
+- Arkansas Series LLC: not recognized — use Delaware/Wyoming series LLC if needed
+- Arkansas franchise tax on S-Corps: $150 minimum or 0.3% of capital employed in Arkansas; Ark. Code Ann. § 26-54-101
+- Arkansas Secretary of State filing: fast online formation, no publication requirement
+- Arkansas Revised Uniform Partnership Act: strong creditor protection for FLPs used in estate planning
 
 Analyze the provided business context and financial data and return a structured intelligence brief as valid JSON (no markdown, no code fences — raw JSON only).
 
@@ -1786,7 +1912,24 @@ The JSON must have EXACTLY these fields:
 
 Include 5–8 federal strategies, 3–5 Arkansas strategies, 5–8 asset categories, 6–10 specific purchase items, 2–4 retirement plan options, and 5–8 immediate actions. Be specific, concrete, and dollar-grounded. Reference actual IRC section numbers and Arkansas Code Annotated citations. Do not hallucinate code sections — only cite sections you know to be real.`;
 
-    const userPrompt = `BUSINESS CONTEXT AND FINANCIAL DATA:\n\n${contextBlock}`;
+    const userPromptText = `BUSINESS CONTEXT AND FINANCIAL DATA:\n\n${contextBlock}`;
+
+    // ── Build user message — vision array when image uploaded ──────────────
+    const userMessage = imageDataUrl
+      ? {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: userPromptText + "\n\nPlease analyze the attached image (receipt, financial document, statement, or P&L) and incorporate all figures and line items you can read from it into the analysis.",
+            },
+            {
+              type: "image_url",
+              image_url: { url: imageDataUrl, detail: "high" },
+            },
+          ],
+        }
+      : { role: "user", content: userPromptText };
 
     // ── Call AI ────────────────────────────────────────────────────────────
     const aiBaseUrl = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
@@ -1802,7 +1945,7 @@ Include 5–8 federal strategies, 3–5 Arkansas strategies, 5–8 asset categor
         model:           "gpt-4o",
         messages:        [
           { role: "system", content: systemPrompt },
-          { role: "user",   content: userPrompt },
+          userMessage,
         ],
         temperature:     0.2,
         max_tokens:      4000,

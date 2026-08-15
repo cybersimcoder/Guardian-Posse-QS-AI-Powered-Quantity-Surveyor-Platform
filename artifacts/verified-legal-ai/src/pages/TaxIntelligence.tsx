@@ -545,7 +545,7 @@ export default function TaxIntelligence() {
             <input
               id="tax-file-input"
               type="file"
-              accept=".pdf,.txt,.csv,.xlsx,.xls,.docx,.doc"
+              accept=".pdf,.txt,.csv,.xlsx,.xls,.docx,.doc,.png,.jpg,.jpeg,.heic,.webp,.tiff,.bmp,.json,.md,.rtf,.eml"
               onChange={onFileChange}
               className="sr-only"
             />
@@ -560,8 +560,8 @@ export default function TaxIntelligence() {
             ) : (
               <>
                 <Upload className="w-8 h-8 text-white/20 mx-auto mb-3" />
-                <p className="text-sm text-white/50 font-medium">Drop your P&L, balance sheet, or financial export here</p>
-                <p className="text-xs text-white/30 mt-1">PDF · DOCX · TXT · CSV — or click to browse</p>
+                <p className="text-sm text-white/50 font-medium">Drop your P&L, balance sheet, financial export, or receipt photo here</p>
+                <p className="text-xs text-white/30 mt-1">PDF · DOCX · XLSX · CSV · TXT · JSON · PNG · JPG · HEIC — or click to browse</p>
               </>
             )}
           </div>
