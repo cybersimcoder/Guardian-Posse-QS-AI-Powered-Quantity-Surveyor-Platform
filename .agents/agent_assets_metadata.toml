@@ -587,8 +587,8 @@ description = "USPTO-formatted nonprovisional utility application: dual-gate edg
 id = "HpZLWAxOjPJR49XlpLTU0"
 uri = "file://attached_assets/GP_AI_Governor_Executive_GTM_Plan_EXPANDED_2026.docx"
 type = "word_document"
-title = "Guardian Posse AI Governor — Executive GTM Plan (Expanded Edition) — Content-Verified Aug 15 2026"
-description = "Full content audit complete. Stage count corrected to 14, chain table rebuilt with all receipts, Gate B semantic layers fixed, WCET spec added to pitch."
+title = "GP AI Governor Executive GTM Plan — Updated with LSOA"
+description = "6 LSOA insertions: new Section 3.2 (value prop), Section 4 federal/defense differentiator, Section 6 pricing tier, Section 10 roadmap milestone, and contact/resources listing."
 
 [[outputs]]
 id = "YjXPL_cbbohl2ZWgUOr_l"
@@ -622,12 +622,12 @@ description = "USPTO 37 CFR 1.84-compliant line-art drawings. FIG. 1: Full 5-lay
 id = "_BSe5qp8RUO3rca2nNnUs"
 uri = "file://downloads/GP_Mastery_Study_Guide.html"
 type = "text"
-title = "GP Mastery Study Guide — Enhanced 2026"
-description = "Fully rebuilt: sticky sidebar navigation, visual stat cards, compliance progress bars, ROI hero section, audience playbook cards, and cleaner data tables throughout."
+title = "GP Mastery Study Guide HTML — Updated with LSOA"
+description = "14 LSOA references across Module 3, 4, 7, 9, and 14 — including capability table, two-perspective architecture diagram, comparison table, terminology entry, and live-products card."
 
 [[outputs]]
 id = "cYfXiF3UdOIR7SSyVb6zH"
 uri = "file://attached_assets/GP_Mastery_Study_Guide_2026.docx"
 type = "word_document"
-title = "GP Mastery Technical Study Guide 2026"
-description = "Fully updated DOCX generated from the canonical GP_Mastery_Study_Guide.html — all 14 modules, 40 tables, terminology, demo walkthrough, ROI calculator, vertical playbook, and audience playbook included."
+title = "GP Mastery Technical Guide — Updated with LSOA"
+description = "8 LSOA insertions: Module 3 (full component section), Module 4 (inside-LAN infrastructure layer), Module 7 (4th advanced capability), Module 9 (terminology definition), Module 14 (What Is Live Today card)."
