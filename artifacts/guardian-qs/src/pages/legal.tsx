@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { exportLegalPDF } from "@/lib/export-legal-pdf";
 
-type Tab = "privacy" | "terms" | "cookies" | "acceptable-use" | "dpa" | "regulation" | "payments" | "software-license" | "government-contracts";
+type Tab = "privacy" | "terms" | "cookies" | "acceptable-use" | "dpa" | "regulation" | "payments" | "software-license" | "government-contracts" | "security-policy";
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "privacy",              label: "Privacy Policy",      icon: <Lock className="w-3.5 h-3.5" /> },
@@ -16,10 +16,11 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "payments",             label: "Payments & Refunds",  icon: <CreditCard className="w-3.5 h-3.5" /> },
   { id: "software-license",     label: "Software License",    icon: <FileText className="w-3.5 h-3.5" /> },
   { id: "government-contracts", label: "Gov Contract",        icon: <Building2 className="w-3.5 h-3.5" /> },
+  { id: "security-policy",      label: "Security Policy",     icon: <Shield className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "4 August 2026";
-const VERSION = "v4.11.0";
+const EFFECTIVE_DATE = "15 August 2026";
+const VERSION = "v4.12.0";
 const COMPANY = "Guardian Posse, LLC";
 const PLATFORM = "Kojie.works";
 
@@ -116,6 +117,7 @@ function PrivacyPolicy() {
             { label: "Compliance Posture Repository — CRTA-Anchored Documents", detail: "When the Compliance Posture Repository feature is used, the platform stores: the document identifier and source system (SpiderClaw, OTComply, or Manual), a SHA-256 content hash of the compliance document, a VeriGate CRTA cryptographic receipt (HMAC-SHA256 chain anchoring the hash to a tamper-evident sequence), and Engineering Change Order (ECO) records including the requestor description, approver identity, and approval/rejection timestamp. The raw document body is not stored by the server — only the content hash and associated CRTA receipt chain are persisted. CRTA receipts are immutable once written; any modification requires a formal ECO workflow with admin approval. Receipt data may be synced to gpcybersecurity.com via the MARKETING_API_KEY credential (same Guardian Posse, LLC legal entity) as disclosed in the GP Relay section of the DPA tab.", sensitive: false },
             { label: "On-Premises Pi Network Scan Data — Device Discovery", detail: "When the SpiderClaw Offline Business Ops module is deployed on a Raspberry Pi, the Pi agent reads the OS ARP table (/proc/net/arp) to discover devices on the local network segment. For each device found, the following is recorded in the local database on the Pi: IP address, MAC address (if present), and inferred network interface. The Pi also performs passive TCP SYN port probes on eight known-risk ports (Telnet/23, FTP/21, HTTP/80, HTTP-alt/8080, SMB/445, RDP/3389, VNC/5900, SNMP/161) — no data payload is sent beyond the SYN; the probe only tests reachability. Resulting security findings (device IP, MAC, port, severity, recommendation) are stored locally on the Pi. No raw packet capture or deep-packet inspection is performed. This data is never transmitted off the Pi unless an administrator explicitly uses the GP Sync or Zapier outbound features. The operator deploying a Pi is responsible for ensuring they own or have explicit written authorization to perform passive network discovery on that network segment — see Acceptable Use §4 and Terms §3.", sensitive: true },
             { label: "Offline Business Ops — Task Queue & Workflow Logs", detail: "The Offline Business Ops module stores locally: task title, type (ai_local, zapier, mcp, network_scan, etc.), execution status, priority, source, and the result payload. Workflow definitions (name, trigger type, step configuration) and Zapier webhook registry entries (name, event type, fire count — not payload contents) are also stored. Task payloads submitted to the local Ollama AI agent never leave the Pi. Payloads sent via Zapier outbound webhooks are transmitted to the operator-configured third-party webhook URL as disclosed below.", sensitive: false },
+            { label: "GP Sovereign Desktop Agent (LSOA) — Local Operator Telemetry", detail: "When the Local Sovereign Operator Agent (LSOA) desktop agent is deployed, the following is collected and processed exclusively on the operator's local hardware: natural-language operator commands and LSOA action plans; CRTA-sealed action receipts (action type, timestamp, Merkle root, seal tag — no payload contents); Local Action Guard (LAG) approval queue entries including intent classification and risk score (0–100); inside-LAN Pi discovery data as described above; and Ollama inference logs (prompt token count, model used, latency — no raw prompt text). Action receipts are transmitted to the platform audit ledger only when the operator explicitly enables relay sync via the LSOA settings panel. LSOA inference runs entirely offline on the operator's hardware using Ollama — no query text is transmitted to Guardian Posse or any AI provider unless the operator manually enables the hosted-AI fallback mode. The operator deploying LSOA accepts full responsibility for the scope of access configured (file system paths, MCP-connected services, network interfaces, M365/Zapier integration scopes).", sensitive: true },
           ].map(({ label, detail, sensitive }) => (
             <div key={label} className="bg-background/50 rounded-lg border border-border p-3">
               <div className="flex items-center gap-2 mb-1.5">
@@ -214,6 +216,8 @@ function PrivacyPolicy() {
                 { type: "Compliance Posture Repository — CRTA Receipts & ECO Records", period: "Indefinite (immutable audit chain)", basis: "Contractual necessity — compliance evidence integrity; tamper-evident chain cannot be truncated without breaking chain continuity" },
                 { type: "Pi Network Scan Findings (device IP/MAC, open ports)", period: "Project lifetime + 24 months (deletable by admin)", basis: "Operational security necessity — network posture record; personal data component (MAC address) deletable on request" },
                 { type: "Offline Task Queue & Workflow Run Logs", period: "90 days rolling (auto-purged)", basis: "Operational necessity — task audit trail; no regulatory retention requirement" },
+                { type: "LSOA Action Receipts (CRTA-sealed, relay-synced)", period: "Indefinite (immutable audit chain)", basis: "Contractual necessity — CRTA receipt chain cannot be truncated; governs operator accountability for autonomous agent actions" },
+                { type: "LSOA LAG Approval Queue Entries", period: "Project lifetime + 24 months (deletable by admin)", basis: "Operational security — human-in-the-loop governance audit; personal data component (approver identity) deletable on request" },
               ].map(row => (
                 <tr key={row.type}>
                   <td className="py-2 pr-4 text-foreground font-medium">{row.type}</td>
@@ -267,6 +271,7 @@ function TermsOfService() {
           "Produces Sovereign 144 cryptographic verification hashes for decommissioning audit trail integrity",
           "Operates the PCM^RTOS governance engine (890+ filed patent-pending inventions across 100+ patent families) providing cryptographically receipted configuration management for OT/ICS and nuclear D&D environments — covering PLC firmware integrity, control network topology anchoring, Safety Instrumented System receipts, autonomous drone command governance, frequency sovereignty, sovereign mesh comms, satellite C2, post-quantum messaging, and AI agent governance chains — mapped to ISA/IEC 62443, IEC 61511, NERC CIP-005/010/013, 10 CFR 73.54, CMMC L2, and NIST AI RMF",
           "Provides nuclear I&C cybersecurity posture documentation mapped to 10 CFR 73.54, 10 CFR 50 Appendix B (Criteria V, XVI, XVII), NRC Regulatory Guide 5.71, and NUREG-0800 BTP 7-14",
+          "Deploys the GP Sovereign Desktop Agent (LSOA) — a local-first AI operator for OT/ICS and regulated environments; the LSOA runs Ollama-based inference on the operator's own hardware, gates every action through the Local Action Guard (LAG) human-approval queue, and submits CRTA-sealed action receipts to the platform audit ledger only when the operator explicitly enables relay sync",
         ]} />
         <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-4 space-y-2">
           <p className="text-xs font-bold text-orange-400 flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5" /> Critical Regulatory Limitation — Guardian QS</p>
@@ -292,6 +297,9 @@ function TermsOfService() {
           "Ensuring that Zapier webhook URLs registered in the Offline Business Ops module do not transmit regulated data categories (MARSSIM radiation survey records, personally identifiable information, HIPAA-regulated health data, or classified information) unless the Zapier automation is separately reviewed and authorized for those data types",
           "Reviewing and approving all network security findings and agentic task queue items before execution — the platform surfaces these in the Approvals tab and requires explicit human approval before any network-touching action is taken; approvals constitute the operator's authorization for those actions",
           "Understanding that agentic tasks executed by a local Ollama model on a Pi are not reviewed, moderated, or audited by {COMPANY} — the operator accepts full responsibility for the outputs of locally-running AI agents",
+          "Ensuring that the GP Sovereign Desktop Agent (LSOA) is deployed only in environments the operator controls — the agent has access to local network interfaces, file system paths, and MCP-connected services as configured by the operator, and the operator is solely responsible for the scope of that access",
+          "Not configuring the LSOA to process, transmit, or act on classified information, protected health information (PHI), or export-controlled technical data (EAR/ITAR) without the appropriate clearances, data handling agreements, and agency waivers in place",
+          "Reviewing all LSOA action plan proposals in the Local Action Guard (LAG) approval queue before execution — actions approved without review constitute the operator's authorization, and {COMPANY} bears no liability for the downstream effects of those actions",
         ]} />
       </SectionBlock>
 
@@ -326,6 +334,8 @@ function TermsOfService() {
             "Indirect, consequential, or punitive damages of any kind under Arkansas law",
             "Any legal, regulatory, or civil liability arising from network scanning performed on a network the operator did not own or did not have explicit written authorization to scan — the operator's decision to deploy a Pi on a network constitutes a representation that such authorization exists",
             "Actions taken by a locally-running Ollama agent on a Pi, including any task output, automation result, or downstream effect of an AI decision made in offline mode without platform oversight",
+            "Actions, outputs, or downstream effects of the GP Sovereign Desktop Agent (LSOA) operating in autonomous mode — the platform provides CRTA-governance receipts and LAG human-approval gates; bypassing those gates by suppressing or bulk-approving the approval queue without individual review is the operator's sole responsibility",
+            "Any civil, regulatory, or legal liability arising from LSOA access to file system paths, MCP-connected services, or network interfaces configured by the operator — the operator's configuration of LSOA access scope constitutes acceptance of responsibility for all actions taken within that scope",
             "Zapier payload contents or downstream effects of Zapier automations triggered by the Offline Business Ops module — the operator is solely responsible for their Zapier workflow design, the data it processes, and any third-party terms implicated by that data",
           ]} />
           <P>The Consultant agrees to <Highlight>indemnify and hold harmless</Highlight> {COMPANY} from claims arising from regulatory submissions made using Platform data that has not been independently verified and certified by a licensed RPS per the applicable Agreement State regulations.</P>
@@ -1816,11 +1826,122 @@ function GovernmentContracts() {
   );
 }
 
+// ── SECURITY POLICY ────────────────────────────────────────────────────────
+function SecurityPolicy() {
+  return (
+    <div className="space-y-10">
+      <div className="bg-card border border-border rounded-xl p-5 space-y-3">
+        <div className="flex items-center gap-2 mb-4">
+          <Shield className="w-4 h-4 text-primary" />
+          <p className="text-xs font-mono text-primary uppercase tracking-wider">TL;DR — How We Handle Security</p>
+        </div>
+        <KeyPoint type="green">GP platform infrastructure, SDKs, and agents are covered by this policy. Report vulnerabilities to <strong className="text-foreground">kojie@kojie.works</strong> — we respond within 72 hours and commit to no legal action against good-faith researchers.</KeyPoint>
+        <KeyPoint type="blue">The Nucleus^RTOS SDK, LSOA desktop agent, Pi installer scripts, and all GP-authored packages are in scope. Third-party dependencies (Ollama, PostgreSQL, OS libraries) are out of scope — report those to the upstream vendor.</KeyPoint>
+        <KeyPoint type="yellow">We follow a 90-day coordinated disclosure timeline: patch within 45 days for critical findings, public advisory after patch is available, CVE requested for CVSS ≥ 7.0 findings.</KeyPoint>
+        <KeyPoint type="orange">No automated scanning, fuzzing, or load testing against production infrastructure without prior written authorization. The AI Escape Pentest suite is the only self-service security testing interface available to authorized PENTEST_API_KEY holders.</KeyPoint>
+      </div>
+
+      <SectionBlock title="1. Scope" icon={<Globe className="w-4 h-4" />}>
+        <P><Highlight>In scope — please report:</Highlight></P>
+        <div className="grid grid-cols-1 gap-2 not-prose">
+          {[
+            { item: "Guardian Posse platform API (gpcybersecurity.com, kojie.works)", detail: "Authentication bypass, authorization flaws, injection attacks, SSRF, insecure direct object references, unprotected admin endpoints" },
+            { item: "Nucleus^RTOS SDK (@guardian-posse/nucleus-rtos-sdk)", detail: "Supply chain integrity, malicious dependency, CRTA receipt forgery, key provisioning bypass, API key exposure in client bundles" },
+            { item: "GP Sovereign Desktop Agent (LSOA) — installer and runtime", detail: "Privilege escalation on install, arbitrary code execution via MCP connection, LAG approval queue bypass, relay credential exposure, CRTA seal forgery" },
+            { item: "Pi installer scripts (install-pi.sh, install-windows.ps1, sc-pi-deploy.ts)", detail: "Command injection in shell scripts, insecure download without signature check, .env.offline credential leakage to process table, peer-auth misconfiguration exposure" },
+            { item: "VeriGate CRTA receipt chain (legal-verify API, verifier-hashes surface)", detail: "Receipt replay attacks, hash collision exploitation, signer key exposure, chain truncation without detection" },
+            { item: "GP Relay (relay JWT, relay heartbeat, Zapier webhook ingress)", detail: "JWT forgery, relay credential exfiltration, unauthenticated webhook ingestion, SSRF via outbound webhook targeting" },
+          ].map(({ item, detail }) => (
+            <div key={item} className="bg-background/50 rounded-lg border border-border p-3">
+              <p className="text-xs font-bold text-foreground mb-1">{item}</p>
+              <p className="text-[10px] text-muted-foreground leading-relaxed">{detail}</p>
+            </div>
+          ))}
+        </div>
+        <P className="mt-4"><Highlight>Out of scope:</Highlight></P>
+        <Ul items={[
+          "Third-party dependencies (Ollama, PostgreSQL, Node.js runtime, OS kernel) — report to the upstream vendor",
+          "Social engineering or phishing attacks against GP personnel",
+          "Physical attacks against customer-operated Pi hardware",
+          "Findings already publicly disclosed or filed against an upstream dependency",
+          "Theoretical vulnerabilities without a working proof of concept",
+          "Rate-limit or availability findings against public endpoints without prior authorization",
+        ]} />
+      </SectionBlock>
+
+      <SectionBlock title="2. Responsible Disclosure Process" icon={<BookOpen className="w-4 h-4" />}>
+        <div className="grid grid-cols-1 gap-3 not-prose">
+          {[
+            { step: "1 — Email report", detail: "Send a plaintext email to kojie@kojie.works with subject line: [SECURITY] <brief title>. Include: affected component, reproduction steps, impact assessment, your recommended severity (CVSS if known), and any supporting logs or screenshots. Do not attach executable files." },
+            { step: "2 — Acknowledgement (72 hours)", detail: "GP will acknowledge receipt within 72 hours. If you do not receive acknowledgement within that window, send a follow-up. We will not dismiss legitimate reports." },
+            { step: "3 — Triage & remediation", detail: "Critical (CVSS ≥ 9.0): patch target 14 days. High (CVSS 7.0–8.9): patch target 30 days. Medium/Low: patch target 45 days. We will keep you informed of progress. If we need more than 45 days we will notify you with a new target date and explanation." },
+            { step: "4 — Coordinated disclosure", detail: "After a patch is available, we will coordinate public disclosure timing with you. Default timeline: 90 days from initial report. We request you not publicly disclose the finding before the patch is released, unless we fail to remediate within the agreed timeline." },
+            { step: "5 — CVE & advisory", detail: "For CVSS ≥ 7.0 findings, GP will request a CVE identifier and publish a public security advisory within 7 days of patch release. You will be credited by name or handle per your preference." },
+          ].map(({ step, detail }) => (
+            <div key={step} className="flex gap-3 bg-background/50 border border-border rounded-lg p-3">
+              <p className="text-xs font-bold text-primary shrink-0 font-mono min-w-[180px]">{step}</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">{detail}</p>
+            </div>
+          ))}
+        </div>
+      </SectionBlock>
+
+      <SectionBlock title="3. Safe Harbor" icon={<CheckCircle2 className="w-4 h-4" />}>
+        <div className="bg-green-500/5 border border-green-500/20 rounded-lg p-4 space-y-2">
+          <p className="text-xs font-bold text-green-400">Good-Faith Research Protection</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">Guardian Posse, LLC will not pursue civil or criminal action against security researchers who discover and report vulnerabilities in good faith under this policy, provided that the researcher: (1) does not access, exfiltrate, modify, or destroy any data beyond what is minimally necessary to demonstrate the vulnerability; (2) does not exploit the vulnerability for personal gain or to harm any GP customer; (3) does not disrupt platform availability or degrade service for other users; (4) reports the finding promptly per §2 rather than selling or disclosing it to third parties; and (5) complies with all applicable laws in the jurisdiction from which they conduct research.</p>
+          <p className="text-xs text-muted-foreground leading-relaxed mt-2">This policy applies only to research conducted against GP-operated infrastructure and GP-authored software. Researchers are solely responsible for complying with the terms of any third-party services used in their research environment.</p>
+        </div>
+      </SectionBlock>
+
+      <SectionBlock title="4. SDK & Agent Security Architecture" icon={<Cpu className="w-4 h-4" />}>
+        <div className="grid grid-cols-1 gap-2 not-prose">
+          {[
+            { control: "CRTA Receipt Integrity", detail: "Every SDK action produces a CRTA-sealed receipt (HMAC-SHA256 chained). Receipts are tamper-evident — any modification produces a chain break detectable by VeriGate. Receipt forgery is cryptographically infeasible without the SDK's HMAC key." },
+            { control: "API Key Scoping", detail: "SDK keys are scoped: VPS(IN) keys can only read receipts for that installation; VPS(CO) keys are compliance-scope read-only; admin keys for rotateKey() require explicit admin grant and are time-limited. Keys never appear in client-side bundles." },
+            { control: "LAG Human-in-the-Loop Gate (LSOA)", detail: "Every LSOA autonomous action proposal goes through the Local Action Guard — a local risk scorer (0–100) and approval queue. Actions with risk ≥ 30 require explicit human approval before execution. Bulk approval is logged as a security event." },
+            { control: "ML-KEM-768 Post-Quantum Relay Envelope", detail: "Relay communications between LSOA and the GP platform are wrapped in an ML-KEM-768 key encapsulation envelope for quantum-resistant confidentiality. Transport layer: TLS 1.3 minimum." },
+            { control: "Pi Bundle Signature Verification", detail: "Pi bundle downloads include a SHA-256 manifest. The installer verifies the manifest before decompression — tampered bundles are rejected before any file is written to disk." },
+            { control: "Offline-First Isolation", detail: "LSOA and Pi agents operate fully offline by default. Relay sync, Zapier outbound, and hosted-AI fallback are all opt-in. Network-off mode produces no external traffic from the agent." },
+          ].map(({ control, detail }) => (
+            <div key={control} className="bg-background/50 rounded-lg border border-border p-3">
+              <p className="text-xs font-bold text-foreground mb-1">{control}</p>
+              <p className="text-[10px] text-muted-foreground leading-relaxed">{detail}</p>
+            </div>
+          ))}
+        </div>
+      </SectionBlock>
+
+      <SectionBlock title="5. Security Contact" icon={<Scale className="w-4 h-4" />}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 not-prose">
+          {[
+            { label: "Security email", val: "kojie@kojie.works" },
+            { label: "Subject line format", val: "[SECURITY] <brief title>" },
+            { label: "PGP key", val: "Available on request — email to request fingerprint" },
+            { label: "Response SLA", val: "72 hours acknowledgement; 14–45 days remediation depending on severity" },
+            { label: "Bug bounty", val: "No paid bounty program at this time. Researcher credit in advisory and private acknowledgement on resolution." },
+            { label: "Legal basis", val: "Safe harbor per §3 above. Good-faith researchers acting within this policy will not face legal action." },
+          ].map(({ label, val }) => (
+            <div key={label} className="bg-background/50 rounded-lg border border-border p-3">
+              <p className="text-[10px] font-mono text-muted-foreground/70 uppercase tracking-wider mb-0.5">{label}</p>
+              <p className="text-xs font-medium text-foreground">{val}</p>
+            </div>
+          ))}
+        </div>
+        <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-4 mt-4">
+          <p className="text-xs font-bold text-orange-400 mb-1">Critical Findings — Escalate Immediately</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">If you believe you have found a vulnerability that allows forgery of a CRTA compliance receipt, bypass of LAG approval gating, or exfiltration of API keys from a deployed agent — treat this as Critical severity and email immediately. Do not file a public GitHub issue or share details in any public forum before coordinating with us.</p>
+        </div>
+      </SectionBlock>
+    </div>
+  );
+}
+
 // ── MAIN COMPONENT ─────────────────────────────────────────────────────────
 export default function Legal() {
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     const p = new URLSearchParams(window.location.search).get("tab");
-    const valid: Tab[] = ["privacy", "terms", "cookies", "acceptable-use", "dpa", "regulation", "payments", "software-license", "government-contracts"];
+    const valid: Tab[] = ["privacy", "terms", "cookies", "acceptable-use", "dpa", "regulation", "payments", "software-license", "government-contracts", "security-policy"];
     return (valid.includes(p as Tab) ? p : "privacy") as Tab;
   });
 
@@ -1834,6 +1955,7 @@ export default function Legal() {
     payments: <PaymentsAndRefunds />,
     "software-license": <SoftwareLicenseAgreement />,
     "government-contracts": <GovernmentContracts />,
+    "security-policy": <SecurityPolicy />,
   };
 
   return (

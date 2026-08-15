@@ -6,6 +6,7 @@
  */
 
 import { useState, useCallback } from "react";
+import { Link } from "wouter";
 import { SpiderClawPaywallGate } from "@/components/SpiderClawPaywallGate";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -992,15 +993,15 @@ CMD ["node", "dist/server.js"]`} />
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
-            <a href="/contact"
+            <Link href="/contact"
               className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-colors"
               style={{ background: T, color: NAVY }}>
               Contact Sales <ArrowRight className="w-4 h-4" />
-            </a>
-            <a href="/nucleus-cybersecurity"
+            </Link>
+            <Link href="/nucleus-cybersecurity"
               className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold border border-white/20 text-white hover:bg-white/5 transition-colors">
               VPS³ Full Spec <ExternalLink className="w-4 h-4" />
-            </a>
+            </Link>
           </div>
         </div>
       </section>
