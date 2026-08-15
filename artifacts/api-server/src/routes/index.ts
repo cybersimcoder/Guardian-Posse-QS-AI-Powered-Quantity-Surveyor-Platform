@@ -456,6 +456,9 @@ router.use(lsoaRouter);
 import sourceSealRouter from "./sourceSeal.js";
 router.use(sourceSealRouter);
 
+import awbRouter from "./awb.js";
+router.use(awbRouter);
+
 // FAM-LCH — Local Channel Hub public endpoints (GP-#2290–#2299)
 // No auth — localhost trust model. POST /send, GET /feed (SSE), GET /status, POST /subscribe
 import { lchPublicRouter, lchProtectedRouter } from "./lch.js";

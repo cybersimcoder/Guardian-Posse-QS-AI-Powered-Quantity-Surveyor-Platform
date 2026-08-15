@@ -409,6 +409,7 @@ const COMMAND_MENU: DropdownMenuDef = {
     {
       label: "Operations",
       items: [
+        { name: "Agent Watchback Suite",   path: "/agent-watchback",            icon: Shield },
         { name: "Sovereign Desktop Agent", path: "/sovereign-desktop-agent",    icon: Monitor },
         { name: "LAN Network Analyst",     path: "/lan-network-analyst",        icon: Network },
         { name: "Local Action Guard",      path: "/local-action-guard",         icon: ShieldCheck },

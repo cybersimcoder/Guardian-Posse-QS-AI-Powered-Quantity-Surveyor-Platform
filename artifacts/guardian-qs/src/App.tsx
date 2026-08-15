@@ -33,6 +33,7 @@ import PqKeyRotationPanel from "@/pages/PqKeyRotationPanel";
 import SovereignHubPage from "@/pages/SovereignHubPage";
 import SovereignDesktopAgent from "@/pages/SovereignDesktopAgent";
 import LsoaDashboard from "@/pages/LsoaDashboard";
+import AgentWatchback from "@/pages/AgentWatchback";
 import LanNetworkAnalyst from "@/pages/LanNetworkAnalyst";
 import LocalActionGuard from "@/pages/LocalActionGuard";
 import SovereignExchange from "@/pages/SovereignExchange";
@@ -732,6 +733,7 @@ function GatedRouter() {
             <Route path="/sovereign-hub" component={SovereignHubPage} />
             <Route path="/sovereign-desktop-agent" component={SovereignDesktopAgent} />
             <Route path="/lsoa-dashboard" component={LsoaDashboard} />
+            <Route path="/agent-watchback" component={AgentWatchback} />
             <Route path="/lan-network-analyst" component={LanNetworkAnalyst} />
             <Route path="/local-action-guard" component={LocalActionGuard} />
             <Route path="/sovereign-exchange" component={SovereignExchange} />

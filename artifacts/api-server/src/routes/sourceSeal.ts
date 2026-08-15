@@ -365,13 +365,12 @@ router.get("/source-seal/history", requireAuth, async (req: Request, res: Respon
 });
 
 /**
- * GET /source-seal/proof/:encodedPath
+ * GET /source-seal/proof?path=<urlencoded-relative-path>
  * Return a Merkle proof for a single file so any party can independently verify
  * that the file was included in the most recent seal.
- * :encodedPath should be the relative file path, URL-encoded.
  */
-router.get("/source-seal/proof/*", requireAuth, async (req: Request, res: Response) => {
-  const raw = (req.params as Record<string, string | undefined>)["0"] ?? "";
+router.get("/source-seal/proof", requireAuth, async (req: Request, res: Response) => {
+  const raw = ((req.query as Record<string, string | undefined>)["path"]) ?? "";
   const filePath = decodeURIComponent(raw);
   try {
     const latestRow = await pool.query(

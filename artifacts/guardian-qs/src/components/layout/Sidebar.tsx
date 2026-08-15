@@ -417,6 +417,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Codeword Encryption Suite",  path: "/codeword-encryption",       icon: Key },
         { name: "Nucleus Codec Attestation",  path: "/nucleus-codec-attestation", icon: Cpu },
         { name: "SSC Access Inbox",          path: "/ssc-access-admin",           icon: Inbox },
+        { name: "Agent Watchback Suite",     path: "/agent-watchback",            icon: Shield },
         { name: "Quadradisic Compute",       path: "/quadradisic-compute",        icon: Cpu },
         { name: "GP Friends™",               path: "/gp-friends",                 icon: Heart },
         { name: "WL Governance",             path: "/white-label-governance",     icon: GitMerge },
