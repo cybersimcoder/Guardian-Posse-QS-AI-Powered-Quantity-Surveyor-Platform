@@ -13,6 +13,7 @@
 - [FAM-LAG Local Action Guard](fam-lag-local-action-guard.md) — GP-#2270–#2279; risk-scored approve/deny queue for every Desktop Agent action; CRTA-sealed; offline-capable intent parser; GP-NP-136; next GP-#2280.
 - [FAM-LNA LAN Network Analyst](fam-lna-lan-network-analyst.md) — GP-#2260–#2269; inside-subnet ARP/mDNS/port scan + LNAI Cross-View Reconciler; discrepancy score 0–100; GP-NP-135; next GP-#2270.
 - [FAM-LSOA Local Sovereign Operator Agent](fam-lsoa-local-sovereign-operator-agent.md) — GP-#2250–#2259; local desktop agent: Ollama/M365/Zapier/MCP/inside-LAN Pi scanner/CRTA-sealed actions; GP-NP-134; early-access form live at /sovereign-desktop-agent (guardian-qs) + /lsoa-desktop-agent/ (public product page).
+- [FAM-LSOA Production API](fam-lsoa-production-api.md) — 17 live endpoints; seal_ts TEXT column fix; route prefix rule (/lsoa/* not /api/lsoa/* inside router); CMMC/NIST mapping; full smoke test green.
 - [FAM-SACL Sovereign Agentic Command Loop](fam-sacl-sovereign-agentic-command-loop.md) — GP-#2240–#2249; SSE+GPT-4o+GP Relay; sacl.ts before protectedRouter; no node-fetch; no db.query<T>; next GP-#2250.
 - [FAM-TAX Tax Intelligence Chain](fam-tax-intelligence-chain.md) — GP-#2230–#2239; TAXCP/RD/QBI/AG/SOL/OZ/HSA/AI/AUDIT/Q; /api/tax; multi-model brief; next GP-#2240.
 - [Legal Verify Consensus Engine](legal-verify-consensus-engine.md) — GPT-5+Claude+Gemini 3-way vote; engine=consensus on POST /legal-verify; not ledger-persisted; frontend toggle in Demo.tsx.
