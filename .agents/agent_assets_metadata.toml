@@ -577,12 +577,6 @@ type = "word_document"
 title = "VAR Agreement — Guardian Posse × Brown Federal Services"
 
 [[outputs]]
-id = "ep4sQ0Y0xCsuJ3uynl1Kv"
-uri = "file://attached_assets/GP_AI_Governor_Executive_GTM_Plan.docx"
-type = "word_document"
-title = "Guardian Posse AI Governor — Executive GTM Plan (Final)"
-
-[[outputs]]
 id = "azcw5ZC-evPCmB3_dww2m"
 uri = "file://patent-filing/applications/02-verigate-unified.docx"
 type = "word_document"
@@ -593,8 +587,8 @@ description = "USPTO-formatted nonprovisional utility application: dual-gate edg
 id = "HpZLWAxOjPJR49XlpLTU0"
 uri = "file://attached_assets/GP_AI_Governor_Executive_GTM_Plan_EXPANDED_2026.docx"
 type = "word_document"
-title = "GP AI Governor — Executive GTM Plan (Expanded Edition)"
-description = "Version 2.0 — All 8 target markets expanded to Data Center (§4.7) benchmark quality. Each section includes executive overview, TAM/SAM/SOM, pain point tables, buyer personas, competitive landscape, cost vectors, ROI scenarios, regulatory convergence, pricing, unit economics, and strategic messaging. August 2026."
+title = "Guardian Posse AI Governor — Executive GTM Plan (Expanded Edition) — Updated Aug 15 2026"
+description = "All financial projections, compression specs, WCET, CAC payback, and exit valuation updated to reflect code-verified capabilities. Zero stale 82% references remain."
 
 [[outputs]]
 id = "YjXPL_cbbohl2ZWgUOr_l"
@@ -630,10 +624,3 @@ uri = "file://downloads/GP_Mastery_Study_Guide.html"
 type = "text"
 title = "GP Mastery Study Guide — Enhanced 2026"
 description = "Fully rebuilt: sticky sidebar navigation, visual stat cards, compliance progress bars, ROI hero section, audience playbook cards, and cleaner data tables throughout."
-
-[[outputs]]
-id = "Go0jLCyPMGX_dAy8b1Hm8"
-uri = "file://attached_assets/GP_AI_Governor_Executive_GTM_Plan_1785725253213.docx"
-type = "word_document"
-title = "GP AI Governor — Executive GTM Plan (Final) — Updated Aug 15 2026"
-description = "All financial projections, compression specs, WCET, patent count, and exit valuation updated to reflect code-verified capabilities."
