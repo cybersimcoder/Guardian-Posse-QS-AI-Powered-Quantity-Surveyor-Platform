@@ -630,3 +630,10 @@ uri = "file://downloads/GP_Mastery_Study_Guide.html"
 type = "text"
 title = "GP Mastery Study Guide — Enhanced 2026"
 description = "Fully rebuilt: sticky sidebar navigation, visual stat cards, compliance progress bars, ROI hero section, audience playbook cards, and cleaner data tables throughout."
+
+[[outputs]]
+id = "Go0jLCyPMGX_dAy8b1Hm8"
+uri = "file://attached_assets/GP_AI_Governor_Executive_GTM_Plan_1785725253213.docx"
+type = "word_document"
+title = "GP AI Governor — Executive GTM Plan (Final) — Updated Aug 15 2026"
+description = "All financial projections, compression specs, WCET, patent count, and exit valuation updated to reflect code-verified capabilities."
