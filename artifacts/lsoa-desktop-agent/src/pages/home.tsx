@@ -770,11 +770,15 @@ export default function Home() {
               },
               {
                 q: 'Where does CMMC evidence actually live?',
-                a: 'On your machine first, then synced to your Guardian Hub dashboard if you connect. In the dashboard it is at Compliance → CMMC Evidence. Each entry shows the action, the control it satisfies, the timestamp, and the seal. You can export as PDF or JSON any time.',
+                a: 'On your machine first, then synced to your Guardian Hub dashboard if you connect the relay. In the Hub, the LSOA dashboard shows your full action history, which CMMC 2.0 L2 practices each action satisfies, and a chain-integrity status. You can export as JSONL or JSON any time.',
+              },
+              {
+                q: 'What happens to my data?',
+                a: 'Every action is stored in your session\'s audit chain — locked with a tamper-evident seal before it runs. Each record includes what the agent did, what instruction it received, the timestamp, and the compliance controls it satisfies. Nothing is shared outside your session unless you activate the Hub relay. You can export or delete your chain at any time.',
               },
               {
                 q: 'Is this production-ready right now?',
-                a: 'We are in early access. The installer, local AI engine, M365 bridge, and audit chain are functional. Zapier and MCP integration are in final testing. Sign up and you get the binary before public release.',
+                a: 'The backend is live. Session management, model discovery, action sealing, the audit chain, CMMC/NIST control mapping, and compliance evidence export are all running in production and verified. The desktop installer app and the Microsoft 365 Graph bridge are still in progress — those are the pieces you\'re signing up for early access to. Everything else is not a mockup.',
               },
             ].map(({ q, a }) => (
               <details key={q} className="group py-5">

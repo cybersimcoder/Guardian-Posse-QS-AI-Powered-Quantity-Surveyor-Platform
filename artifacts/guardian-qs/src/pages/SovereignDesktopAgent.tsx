@@ -450,15 +450,25 @@ export default function SovereignDesktopAgent() {
           <p style={{ fontSize: 14, color: mutedHi, lineHeight: 1.65, margin: "0 auto 24px", maxWidth: 560 }}>
             The GP Sovereign Desktop Agent is in active development. Early access opens to Guardian Posse subscribers first. No cloud lock-in. No subscription for the local features. One download.
           </p>
-          <button
-            onClick={() => { setShowModal(true); setSubmitted(false); setSubmitError(""); }}
-            style={{ display: "inline-flex", alignItems: "center", gap: 12, padding: "16px 32px", background: "rgba(0,200,160,0.20)", border: `1px solid ${primary}`, borderRadius: 14, cursor: "pointer", outline: "none", transition: "background 0.2s" }}
-            onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,200,160,0.30)")}
-            onMouseLeave={e => (e.currentTarget.style.background = "rgba(0,200,160,0.20)")}
-          >
-            <div style={{ width: 8, height: 8, borderRadius: "50%", background: gold, boxShadow: `0 0 10px ${gold}` }} />
-            <span style={{ fontSize: 14, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 700, letterSpacing: "0.06em" }}>Request early access →</span>
-          </button>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, flexWrap: "wrap" }}>
+            <button
+              onClick={() => { setShowModal(true); setSubmitted(false); setSubmitError(""); }}
+              style={{ display: "inline-flex", alignItems: "center", gap: 12, padding: "16px 32px", background: "rgba(0,200,160,0.20)", border: `1px solid ${primary}`, borderRadius: 14, cursor: "pointer", outline: "none", transition: "background 0.2s" }}
+              onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,200,160,0.30)")}
+              onMouseLeave={e => (e.currentTarget.style.background = "rgba(0,200,160,0.20)")}
+            >
+              <div style={{ width: 8, height: 8, borderRadius: "50%", background: gold, boxShadow: `0 0 10px ${gold}` }} />
+              <span style={{ fontSize: 14, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 700, letterSpacing: "0.06em" }}>Request early access →</span>
+            </button>
+            <a
+              href="/lsoa-dashboard"
+              style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "16px 28px", background: primaryDim, border: `1px solid ${primaryBorder}`, borderRadius: 14, cursor: "pointer", textDecoration: "none", transition: "background 0.2s" }}
+              onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,200,160,0.18)")}
+              onMouseLeave={e => (e.currentTarget.style.background = primaryDim)}
+            >
+              <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.06em" }}>Launch to Hub →</span>
+            </a>
+          </div>
           <div style={{ marginTop: 16, fontSize: 11, color: muted, fontFamily: "'JetBrains Mono', monospace" }}>
             Contact: gpcybersecurity.com · kojie@guardianposse.com
           </div>
