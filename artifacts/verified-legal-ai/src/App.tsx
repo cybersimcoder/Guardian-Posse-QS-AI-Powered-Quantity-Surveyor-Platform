@@ -21,6 +21,7 @@ import SecureLawInfrastructure from "@/pages/SecureLawInfrastructure";
 import ContractReview from "@/pages/ContractReview";
 import MutationAnalysis from "@/pages/MutationAnalysis";
 import TaxIntelligence from "@/pages/TaxIntelligence";
+import HipaaContracts from "@/pages/HipaaContracts";
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 
@@ -188,6 +189,7 @@ function Router() {
       <Route path="/contract-review"   component={ContractReview} />
       <Route path="/mutation-analysis" component={MutationAnalysis} />
       <Route path="/tax-intelligence"  component={TaxIntelligenceGate} />
+      <Route path="/hipaa-contracts"  component={HipaaContracts} />
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route component={NotFound} />

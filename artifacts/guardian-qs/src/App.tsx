@@ -51,6 +51,7 @@ import AssessorReportGenPanel from "@/pages/AssessorReportGenPanel";
 import TamperProofAttestationPanel from "@/pages/TamperProofAttestationPanel";
 import LootCaptures from "@/pages/LootCaptures";
 import FamilyDemo from "@/pages/FamilyDemo";
+import HipaaGovernance from "@/pages/HipaaGovernance";
 
 import Dashboard from "@/pages/dashboard";
 import Hub from "@/pages/hub";
@@ -662,6 +663,7 @@ function GatedRouter() {
             <Route path="/medical-breakthroughs" component={MedicalBreakthroughs} />
             <Route path="/kojie" component={KojieHub} />
             <Route path="/loot" component={LootCaptures} />
+            <Route path="/hipaa-governance" component={HipaaGovernance} />
             <Route path="/family-demo" component={FamilyDemo} />
             <Route path="/log-agg" component={LogAggPage} />
             <Route path="/demo-live" component={DemoLivePage} />

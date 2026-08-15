@@ -996,6 +996,10 @@ router.use(gpRtosRouter);
 import gpwritingBridgeRouter from "./gpwriting-bridge.js";
 router.use(gpwritingBridgeRouter);
 
+// HIPAA Wellness Governance Bridge — SpiderClaw V2 + 45 CFR Part 164 + DOE contracts
+import hipaaWellnessBridgeRouter from "./hipaa-wellness-bridge.js";
+router.use(hipaaWellnessBridgeRouter);
+
 // ── ARTrails VCG Bridge — FAM-ARTB GP-#1974–#1979 · GP-NP-106 ───────────────
 // Bidirectional relay between ARtrails.replit.app (DuckHuntingAR.com) and GP.
 // VCG govern gate (x-api-key). Status + intelligence endpoints are public;
