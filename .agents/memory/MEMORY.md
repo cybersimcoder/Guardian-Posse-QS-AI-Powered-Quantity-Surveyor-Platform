@@ -3,6 +3,7 @@
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
 - [FAM-SGG Sovereign Governance Gateway](fam-sgg-sovereign-governance-gateway.md) — GP-#2300–#2309; composite 0–100 score; unified LNA+LAG+SXC+LCH timeline; sealed report; GP-NP-139; next GP-#2310.
 - [FAM-LAP Local Agent Protocol](fam-lap-local-agent-protocol.md) — GP-#2310–#2319; 6-step certified protocol; CRTA receipt on deregister; risk<30 auto-approve; GP-NP-140; next GP-#2325.
+- [FAM-ATS AI Task Scheduler](fam-ats-ai-task-scheduler.md) — GP-#2325–#2334; priority-queue Pi fleet task dispatcher; ATSA–ATSQ; 4 tables; /api/ats; GP-NP-141; next GP-#2335.
 - [GP Service Intelligence Pi Nodes](gp-service-pi-nodes.md) — GP-#2320–#2324; 5 service-linked Pi scripts in KojieHub; GQSP/SACLI/WLPP/HWPI/VLAP-CR; FPE SovereignPi page has matching ServicePiCard grid.
 - [FAM-LCH Local Channel Hub](fam-lch-local-channel-hub.md) — GP-#2290–#2299; curl-first local IPC; SSE live feed; no-auth localhost trust; CRTA-sealed; named channels; GP-NP-138; next GP-#2300.
 - [FAM-SXC Sovereign Exchange Channel](fam-sxc-sovereign-exchange-channel.md) — GP-#2280–#2289; Merkle-chained CRTA-sealed comms; Pi relay router; ML-KEM-768 envelope; GP-NP-137; next GP-#2290.

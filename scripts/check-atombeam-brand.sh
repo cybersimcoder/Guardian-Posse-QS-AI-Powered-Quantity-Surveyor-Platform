@@ -71,6 +71,8 @@ ALL_FILES=$(find \
     "$KOJIE_TOOLS_SRC" \
     "$KOJIE_SCOUT_SRC" \
     "$AI_GOVERNANCE_EVIDENCE_SRC" \
+    "$FORWARD_PLAN_SRC" \
+    "$GP_MASTERY_SRC" \
     \( -name "*.tsx" -o -name "*.ts" \) 2>/dev/null | sort -u | grep -v '^$')
 
 # GP_PURE_FILES — all GP artifacts EXCEPT guardianposse-grid (which may legitimately
@@ -97,6 +99,7 @@ CSS_FILES=$(find \
     "$KOJIE_SCOUT_SRC" \
     "$AI_GOVERNANCE_EVIDENCE_SRC" \
     "$FORWARD_PLAN_SRC" \
+    "$GP_MASTERY_SRC" \
     -name "*.css" 2>/dev/null | sort -u | grep -v '^$')
 
 # GP_HTML_FILES — index.html in pure GP artifact roots (guardianposse-grid exempt)

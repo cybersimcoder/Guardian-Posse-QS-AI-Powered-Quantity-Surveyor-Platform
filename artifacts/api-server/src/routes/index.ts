@@ -488,6 +488,14 @@ protectedRouter.use(sggRouter);
 // FAM-LAP — Local Agent Protocol protected admin views (GP-#2310–#2319)
 protectedRouter.use(lapProtectedRouter);
 
+// FAM-ATS — AI Task Scheduler public endpoints (GP-#2325–#2334)
+// No user auth — Pi agents submit results & progress via task credentials.
+import { atsPublicRouter, atsProtectedRouter } from "./ats.js";
+router.use(atsPublicRouter);
+
+// FAM-ATS — AI Task Scheduler protected admin views (GP-#2325–#2334)
+protectedRouter.use(atsProtectedRouter);
+
 protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);
 // leadsAdminRouter has its own requireClerkAuth gate — see leadsAdmin.ts

@@ -264,6 +264,24 @@ crmRouter.patch("/deals/:id", async (req, res) => {
   try {
     const id = parseInt(req.params.id);
     const updates = req.body;
+
+    // #1018 — Prevent zero from overwriting a real contract value.
+    // If the caller sends value:0 (or value:"0"), fetch the current row and
+    // drop the incoming zero so an existing positive value is preserved.
+    if (updates.value !== undefined) {
+      const cv = Number(updates.value);
+      if (!isFinite(cv) || cv <= 0) {
+        const [existing] = await db
+          .select({ value: crmDeals.value })
+          .from(crmDeals)
+          .where(eq(crmDeals.id, id));
+        if (existing && Number(existing.value) > 0) {
+          delete updates.value;
+        }
+        // If existing value is already 0, allow it through (no real value to protect).
+      }
+    }
+
     if (updates.stage) {
       updates.omegaScore = computeOmegaScore({ stage: updates.stage });
     }
