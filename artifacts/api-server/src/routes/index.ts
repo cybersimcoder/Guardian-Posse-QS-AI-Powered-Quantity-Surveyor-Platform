@@ -460,6 +460,10 @@ import calcPhaseTagsRouter from "./calc-phase-tags";
 import lnaRouter from "./lna.js";
 protectedRouter.use(lnaRouter);
 
+// FAM-LAG — Local Action Guard (GP-#2270–#2279)
+import lagRouter from "./lag.js";
+protectedRouter.use(lagRouter);
+
 protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);
 // leadsAdminRouter has its own requireClerkAuth gate — see leadsAdmin.ts

@@ -325,6 +325,50 @@ async function runStartupTasks() {
     console.log("[DB] lsoa_early_access table ready");
   });
 
+  // FAM-LAG — Local Action Guard DB schema (GP-#2270–#2279)
+  await step("migrateLagSchema", async () => {
+    const { pool } = await import("@workspace/db");
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS lag_actions (
+        id               SERIAL PRIMARY KEY,
+        intent           TEXT        NOT NULL,
+        structured_plan  JSONB       NOT NULL DEFAULT '[]',
+        risk_score       INTEGER     NOT NULL DEFAULT 20,
+        risk_label       TEXT        NOT NULL DEFAULT 'LOW',
+        category         TEXT        NOT NULL DEFAULT 'GENERAL',
+        status           TEXT        NOT NULL DEFAULT 'pending',
+        policy_triggered TEXT,
+        deny_reason      TEXT,
+        source           TEXT        NOT NULL DEFAULT 'guardian-qs',
+        operator_email   TEXT,
+        decided_by       TEXT,
+        crta_tag         TEXT,
+        proposed_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        decided_at       TIMESTAMPTZ,
+        executed_at      TIMESTAMPTZ
+      );
+      CREATE TABLE IF NOT EXISTS lag_policies (
+        id          SERIAL PRIMARY KEY,
+        label       TEXT    NOT NULL,
+        pattern     TEXT    NOT NULL,
+        action      TEXT    NOT NULL CHECK (action IN ('allow','block')),
+        priority    INTEGER NOT NULL DEFAULT 50,
+        is_active   BOOLEAN NOT NULL DEFAULT TRUE,
+        created_by  TEXT,
+        created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    // Seed two starter policies so the UI isn't empty on first load
+    await pool.query(`
+      INSERT INTO lag_policies (label, pattern, action, priority, created_by)
+      VALUES
+        ('Block permanent deletion', 'delete|\\brm\\b|wipe|purge|destroy', 'block', 90, 'system'),
+        ('Allow LAN scans', 'scan|discover|arp|ping|lan', 'allow', 80, 'system')
+      ON CONFLICT DO NOTHING
+    `);
+    console.log("[DB] LAG schema ready");
+  });
+
   // FAM-LNA — LAN Network Analyst DB schema (GP-#2260–#2269)
   await step("migrateLnaSchema", async () => {
     const { pool } = await import("@workspace/db");
