@@ -108,6 +108,7 @@ export default function SovereignHubPage() {
   const clerkUserId = user?.id ?? null;
   const [pqrEpoch, setPqrEpoch] = useState<EpochStatus>(null);
   const [hubConnectedState, setHubConnectedState] = useState<boolean | null>(null);
+  const [lnaReconcile, setLnaReconcile] = useState<Record<string, unknown> | null>(null);
 
   const doFetch = useCallback(
     (url: string) => hubFetch(url, {}, clerkUserId),
@@ -123,6 +124,10 @@ export default function SovereignHubPage() {
     }).catch(() => {});
     // Basic hub connectivity check
     doFetch(`${API}api/hub-ta/status`).then(r => setHubConnectedState(r.ok)).catch(() => setHubConnectedState(false));
+    // FAM-LNA: Cross-View Reconciler — latest scan summary
+    doFetch(`${API}api/lna/reconcile`).then(async r => {
+      if (r.ok) { const d = await r.json(); if (!d.noData) setLnaReconcile(d); }
+    }).catch(() => {});
   }, [doFetch]);
 
   return (
@@ -299,27 +304,83 @@ export default function SovereignHubPage() {
             </div>
           </div>
 
-          {/* Desktop Agent — Inside View */}
-          <div className="bg-[#0f1316] border border-emerald-500/15 rounded-xl p-5">
+          {/* Desktop Agent — Inside View (FAM-LNA live data) */}
+          <div className={`bg-[#0f1316] rounded-xl p-5 border transition-colors ${
+            lnaReconcile
+              ? (lnaReconcile.posture === "CRITICAL" ? "border-red-500/30" : lnaReconcile.posture === "WARNING" ? "border-amber-500/25" : "border-emerald-500/20")
+              : "border-emerald-500/15"
+          }`}>
             <div className="flex items-center gap-2 mb-3">
-              <div className="h-2 w-2 rounded-full bg-amber-400" />
-              <span className="text-xs font-mono text-amber-500/80 tracking-widest uppercase">Desktop Agent — Inside View</span>
-              <span className="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded border border-amber-500/20 bg-amber-500/10 text-amber-400/70">Not connected</span>
+              <div className={`h-2 w-2 rounded-full ${lnaReconcile ? "bg-emerald-400 animate-pulse" : "bg-amber-400"}`} />
+              <span className={`text-xs font-mono tracking-widest uppercase ${lnaReconcile ? "text-emerald-500" : "text-amber-500/80"}`}>
+                Desktop Agent — Inside View
+              </span>
+              <span className={`ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                lnaReconcile
+                  ? lnaReconcile.posture === "CRITICAL"
+                    ? "bg-red-500/10 border-red-500/30 text-red-400"
+                    : lnaReconcile.posture === "WARNING"
+                      ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
+                      : "bg-emerald-500/10 border-emerald-500/25 text-emerald-400"
+                  : "bg-amber-500/10 border-amber-500/20 text-amber-400/70"
+              }`}>
+                {lnaReconcile ? (lnaReconcile.posture as string) : "Not connected"}
+              </span>
             </div>
-            <p className="text-xs text-slate-500 leading-relaxed mb-3">
-              The Desktop Agent runs on the same LAN as your Pis and sees what they broadcast internally — ARP presence, inside-facing ports, and traffic patterns that only exist within the subnet.
-            </p>
-            <div className="space-y-1.5 mb-4">
-              {["LAN-side ARP discovery + mDNS", "Inside-facing port fingerprint", "Subnet traffic anomaly detection", "Rogue device flagging"].map(item => (
-                <div key={item} className="flex items-center gap-2 text-xs text-slate-600">
-                  <span className="text-amber-500/60 font-bold">–</span>
-                  <span>{item}</span>
+
+            {lnaReconcile ? (
+              <>
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  {[
+                    { label: "Devices",     value: lnaReconcile.totalDevices, color: "text-slate-200" },
+                    { label: "Pi Nodes",    value: lnaReconcile.piCount,      color: "text-emerald-400" },
+                    { label: "LAN-Only Pi", value: lnaReconcile.lanOnlyPis,   color: "text-amber-400" },
+                    { label: "Rogues",      value: lnaReconcile.rogueCount,   color: (lnaReconcile.rogueCount as number) > 0 ? "text-red-400" : "text-slate-500" },
+                  ].map(s => (
+                    <div key={s.label} className="bg-[#0a0d10] rounded-lg px-3 py-2">
+                      <div className={`text-base font-mono font-bold ${s.color}`}>{s.value as number}</div>
+                      <div className="text-[9px] font-mono text-slate-700 uppercase tracking-widest">{s.label}</div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <a href="/sovereign-desktop-agent" className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-500 hover:text-emerald-400 transition-colors">
-              Install the Sovereign Desktop Agent to enable inside-LAN scanning →
-            </a>
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="flex-1 h-1.5 bg-[#161620] rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        (lnaReconcile.discrepancyScore as number) === 0 ? "bg-emerald-500"
+                        : (lnaReconcile.discrepancyScore as number) < 25 ? "bg-blue-500"
+                        : (lnaReconcile.discrepancyScore as number) < 50 ? "bg-amber-500"
+                        : "bg-red-500"
+                      }`}
+                      style={{ width: `${lnaReconcile.discrepancyScore}%` }}
+                    />
+                  </div>
+                  <span className="text-[10px] font-mono text-slate-600">
+                    discrepancy {lnaReconcile.discrepancyScore as number}/100
+                  </span>
+                </div>
+                <Link href="/lan-network-analyst" className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-500 hover:text-emerald-400 transition-colors">
+                  Open LAN Network Analyst →
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-slate-500 leading-relaxed mb-3">
+                  The Desktop Agent scans your LAN from inside the subnet — ARP discovery, mDNS, inside-facing ports, and rogue device flagging. Cross-referencing with the cloud Hub view closes the visibility gap.
+                </p>
+                <div className="space-y-1.5 mb-4">
+                  {["LAN-side ARP discovery + mDNS", "Inside-facing port fingerprint", "Rogue device flagging", "Cross-view discrepancy score"].map(item => (
+                    <div key={item} className="flex items-center gap-2 text-xs text-slate-600">
+                      <span className="text-amber-500/60 font-bold">–</span>
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+                <a href="/sovereign-desktop-agent" className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-500 hover:text-emerald-400 transition-colors">
+                  Install the Sovereign Desktop Agent to enable →
+                </a>
+              </>
+            )}
           </div>
         </div>
       </div>

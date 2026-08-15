@@ -456,6 +456,10 @@ protectedRouter.use(requireAuth);
 
 import calcWorkflowsRouter from "./calc-workflows";
 import calcPhaseTagsRouter from "./calc-phase-tags";
+// FAM-LNA — LAN Network Analyst (GP-#2260–#2269)
+import lnaRouter from "./lna.js";
+protectedRouter.use(lnaRouter);
+
 protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);
 // leadsAdminRouter has its own requireClerkAuth gate — see leadsAdmin.ts

@@ -325,6 +325,46 @@ async function runStartupTasks() {
     console.log("[DB] lsoa_early_access table ready");
   });
 
+  // FAM-LNA — LAN Network Analyst DB schema (GP-#2260–#2269)
+  await step("migrateLnaSchema", async () => {
+    const { pool } = await import("@workspace/db");
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS lna_scan_sessions (
+        id                SERIAL PRIMARY KEY,
+        agent_id          TEXT        NOT NULL DEFAULT 'unknown',
+        agent_version     TEXT        NOT NULL DEFAULT '0.0.0',
+        operator_email    TEXT,
+        status            TEXT        NOT NULL DEFAULT 'running',
+        device_count      INTEGER,
+        rogue_count       INTEGER     DEFAULT 0,
+        pi_count          INTEGER     DEFAULT 0,
+        lan_only_pi_count INTEGER     DEFAULT 0,
+        crta_tag          TEXT,
+        started_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        completed_at      TIMESTAMPTZ
+      );
+      CREATE TABLE IF NOT EXISTS lna_devices (
+        id            SERIAL PRIMARY KEY,
+        session_id    INTEGER     NOT NULL REFERENCES lna_scan_sessions(id) ON DELETE CASCADE,
+        mac_address   TEXT        NOT NULL,
+        ip_address    TEXT,
+        hostname      TEXT,
+        os_guess      TEXT,
+        open_ports    JSONB       NOT NULL DEFAULT '[]',
+        mdns_services JSONB       NOT NULL DEFAULT '[]',
+        is_pi         BOOLEAN     NOT NULL DEFAULT FALSE,
+        is_rogue      BOOLEAN     NOT NULL DEFAULT FALSE,
+        vendor        TEXT,
+        cloud_visible BOOLEAN     NOT NULL DEFAULT FALSE,
+        anomaly_score INTEGER     NOT NULL DEFAULT 0,
+        crta_tag      TEXT,
+        discovered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (session_id, mac_address)
+      )
+    `);
+    console.log("[DB] LNA schema ready");
+  });
+
   // Ensure contract_value column exists on leads for deployments that pre-date
   // the task #1012 schema addition (contractValue integer on leadsTable).
   await step("migrateLeadsContractValue", async () => {
