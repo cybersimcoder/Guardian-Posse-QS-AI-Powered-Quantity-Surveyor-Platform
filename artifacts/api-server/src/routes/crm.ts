@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { Readable } from "node:stream";
 import { createHash } from "node:crypto";
+import { pool } from "@workspace/db";
+import { pushCeaEvidence } from "./compliance-evidence-audit.js";
 import { db } from "@workspace/db";
 import { crmContacts, crmDeals, crmActivities, crmAuditLog, crmWorkOrders, crmChangeOrders, crmCommunications, crmMeetings } from "@workspace/db";
 import { eq, and, ilike, or, desc, sql } from "drizzle-orm";
@@ -17,6 +19,13 @@ import {
 import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
 
 export const crmRouter = Router();
+
+// ── Runtime column bootstrap for deal-close sealing ──────────────────────────
+pool.query(`
+  ALTER TABLE crm_deals
+    ADD COLUMN IF NOT EXISTS close_crta_tag TEXT,
+    ADD COLUMN IF NOT EXISTS cea_close_ref  TEXT
+`).catch(() => { /* table may not exist yet */ });
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -293,7 +302,39 @@ crmRouter.patch("/deals/:id", async (req, res) => {
     if (!updated) return res.status(404).json({ error: "Deal not found" });
     const [contact] = await db.select().from(crmContacts).where(eq(crmContacts.id, updated.contactId));
     await appendAuditLog("deal.updated", "deal", id, updates);
-    res.json({ ...updated, contactName: contact ? `${contact.firstName} ${contact.lastName}` : null });
+
+    // #1342 — Seal a closed_won deal with a CRTA receipt fed into CEA
+    let closeCrtaTag: string | null = null;
+    let ceaCloseRef: string | null  = null;
+    if (updates.stage === "closed_won") {
+      const closeTs  = Date.now().toString();
+      closeCrtaTag   = createHash("sha256")
+        .update(`crm:close:${id}:${updated.contactId ?? ""}:${closeTs}`)
+        .digest("hex");
+      ceaCloseRef = `crm-deal-${id}-close`;
+      // Persist close seal onto the deal row (best-effort, non-blocking)
+      pool.query(
+        `UPDATE crm_deals SET close_crta_tag=$1, cea_close_ref=$2 WHERE id=$3`,
+        [closeCrtaTag, ceaCloseRef, id],
+      ).catch(() => {});
+      // Feed into CEA evidence store
+      try {
+        pushCeaEvidence({
+          receiptId:  ceaCloseRef,
+          op:         "CRM-CLOSE-CR",
+          crtaTag:    closeCrtaTag,
+          issuedAt:   new Date().toISOString(),
+          operatorId: String(id),
+        });
+      } catch { /* non-blocking */ }
+      await appendAuditLog("deal.closed_won.sealed", "deal", id, { closeCrtaTag, ceaCloseRef });
+    }
+
+    res.json({
+      ...updated,
+      contactName:  contact ? `${contact.firstName} ${contact.lastName}` : null,
+      ...(closeCrtaTag ? { closeCrtaTag, ceaCloseRef, sealCertification: "CRM-CLOSE-CR · GP business win cryptographically provable" } : {}),
+    });
   } catch (err) {
     console.error("[CRM] PATCH /deals/:id error:", err);
     res.status(500).json({ error: "Internal server error" });

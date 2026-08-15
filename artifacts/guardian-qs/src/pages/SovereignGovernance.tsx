@@ -21,7 +21,7 @@ interface LayerStatus {
 interface Posture {
   governanceScore: number;
   grade: "A" | "B" | "C" | "D" | "F";
-  layers: { lna: LayerStatus; lag: LayerStatus; sxc: LayerStatus; lch: LayerStatus };
+  layers: { lna: LayerStatus; lag: LayerStatus; sxc: LayerStatus; lch: LayerStatus; ats: LayerStatus };
   alerts: string[];
   crtaTag: string;
   generatedAt: string;
@@ -218,7 +218,7 @@ export default function SovereignGovernance() {
           </div>
           <h1 className="text-2xl font-bold text-slate-100 mb-1">Sovereign Governance Gateway</h1>
           <p className="text-sm text-slate-500 max-w-2xl">
-            End-to-end governance across LNA · LAG · SXC · LCH — one score, one timeline, one sealed report.
+            End-to-end governance across LNA · LAG · SXC · LCH · ATS — one score, one timeline, one sealed report.
           </p>
           {lastRefresh && (
             <div className="text-[9px] font-mono text-slate-700 mt-1">
@@ -376,6 +376,8 @@ export default function SovereignGovernance() {
              ["NIST SC-8", "NIST SC-28", "CMMC SC.L2-3.13.8", "FIPS 197"]],
             ["LCH", "Local Channel Hub", posture.layers.lch, "/local-channel-hub",
              ["NIST AU-3", "NIST SI-7", "CMMC AU.L2-3.3.2", "NIST SP 800-92"]],
+            ["ATS", "AI Task Scheduler", posture.layers.ats, "/ai-task-scheduler",
+             ["NIST AU-2", "NIST SI-7", "NIST CM-7", "CMMC AU.L2-3.3.1"]],
           ] as const).map(([key, name, layer, path, controls]) => (
             <div key={key} className={`bg-[#0f1316] border rounded-xl p-5 ${layer.ok ? "border-[#2a2a3a]" : "border-red-500/25"}`}>
               <div className="flex items-center gap-3 mb-3">

@@ -207,8 +207,25 @@ const MECHANISM_CONTROL_MAP: Record<string, string[]> = {
   "FSOF-CR": ["SI-7", "SA-10"],
   "FSOG-CR": ["CM-6", "CM-7"],
   "FSOE-CR": ["SC-5", "CM-7"],
-  "FSOQ-CR": ["AU-11", "CP-9"],
+  "FSOQ-CR":       ["AU-11", "CP-9"],
+  // ATS — AI Task Scheduler receipts
+  "ATSQ-CR":       ["AU-2", "SI-7", "CM-7"],  // AI task execution: audit, integrity, least functionality
+  // CRM — deal close evidence
+  "CRM-CLOSE-CR":  ["AU-10", "AU-2", "AC-2"],  // Non-repudiation, audit events, account/deal lifecycle
 };
+
+// ── Programmatic evidence push (for in-process callers: ATS, CRM) ────────────
+// Exported so other route modules can feed evidence without HTTP round-trips.
+export function pushCeaEvidence(record: Omit<EvidenceRecord, "controlIds">): void {
+  const controlIds = MECHANISM_CONTROL_MAP[record.op] ?? [];
+  const existing = evidenceStore.find((e) => e.receiptId === record.receiptId);
+  if (existing) {
+    existing.controlIds = controlIds;
+    existing.crtaTag    = record.crtaTag; // refresh if re-submitted
+  } else {
+    evidenceStore.push({ ...record, controlIds });
+  }
+}
 
 ceaRouter.post(
   "/evidence/map",

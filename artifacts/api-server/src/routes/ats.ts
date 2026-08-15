@@ -38,6 +38,7 @@
  */
 import { Router, Request, Response } from "express";
 import { pool } from "@workspace/db";
+import { pushCeaEvidence } from "./compliance-evidence-audit.js";
 import crypto from "node:crypto";
 
 // ── ATS constants ─────────────────────────────────────────────────────────────
@@ -423,15 +424,30 @@ atsPublicRouter.post(
         );
       } catch { /* lch table optional */ }
 
+      // ATSQ→CEA — feed completed task receipt into compliance evidence store
+      const ceaReceiptId = `ats-task-${taskId}`;
+      if (success) {
+        try {
+          pushCeaEvidence({
+            receiptId:  ceaReceiptId,
+            op:         "ATSQ-CR",
+            crtaTag:    receiptCrta,
+            issuedAt:   new Date().toISOString(),
+            operatorId: agentId,
+          });
+        } catch { /* non-blocking */ }
+      }
+
       console.log(`[ATS] task ${taskId} result=${finalStatus} agent=${agentId}`);
       res.json({
-        ok:          true,
+        ok:             true,
         taskId,
-        status:      finalStatus,
+        status:         finalStatus,
         resultCrta,
         receiptCrta,
+        ceaEvidenceRef: success ? ceaReceiptId : null,
         auditTag,
-        certification: "ATS-COMPLETE · ATSQ-CR · GP-#2334 · GP-NP-141",
+        certification:  "ATS-COMPLETE · ATSQ-CR · GP-#2334 · GP-NP-141",
       });
     } catch (err) {
       console.error("[ATS] result error:", err);
@@ -473,7 +489,7 @@ atsPublicRouter.get(
         atsVersion: ATS_VERSION,
         generatedAt: new Date().toISOString(),
         taskSummary: summary,
-        agents: agents.map(a => ({
+        agents: agents.map((a: AgentLoadRow) => ({
           agentId:        a.agent_id,
           agentName:      a.agent_name,
           capabilities:   (() => { try { return JSON.parse(a.capabilities); } catch { return []; } })(),

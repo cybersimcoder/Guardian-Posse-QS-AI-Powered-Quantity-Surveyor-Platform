@@ -128,6 +128,7 @@ interface PostureResult {
     lag: LayerStatus;
     sxc: LayerStatus;
     lch: LayerStatus;
+    ats: LayerStatus;
   };
   alerts:         string[];
   crtaTag:        string;
@@ -219,8 +220,38 @@ async function buildPosture(): Promise<PostureResult> {
     };
   } catch { /* table not ready */ }
 
-  // ── SGGD composite score ──────────────────────────────────────────────────
-  const raw = (lna.score * 0.35 + lag.score * 0.35 + sxc.score * 0.15 + lch.score * 0.15);
+  // ── ATS layer ─────────────────────────────────────────────────────────────
+  let ats: LayerStatus = { ok: true, detail: "No AI tasks yet", score: 100, data: {} };
+  try {
+    const { rows: [agg] } = await pool.query(
+      `SELECT
+         COUNT(*) FILTER (WHERE status IN ('queued','scheduled','in-progress')) AS active,
+         COUNT(*) FILTER (WHERE status = 'completed')                           AS completed,
+         COUNT(*) FILTER (WHERE status = 'failed')                              AS failed,
+         COUNT(*) FILTER (WHERE status = 'overdue')                             AS overdue,
+         COUNT(*)                                                                AS total
+       FROM ats_tasks`,
+    );
+    const completed = parseInt(agg.completed ?? "0");
+    const failed    = parseInt(agg.failed    ?? "0");
+    const overdue   = parseInt(agg.overdue   ?? "0");
+    const active    = parseInt(agg.active    ?? "0");
+    const total     = parseInt(agg.total     ?? "0");
+    const terminal  = completed + failed;
+    const rate      = terminal > 0 ? Math.round((completed / terminal) * 100) : 100;
+    const score     = Math.max(0, rate - overdue * 10 - failed * 5);
+    if (overdue > 0) alerts.push(`ATS: ${overdue} overdue AI task(s) on Pi fleet`);
+    if (failed  > 0) alerts.push(`ATS: ${failed} failed AI task(s) — check Pi logs`);
+    ats = {
+      ok:     overdue === 0 && failed === 0,
+      detail: total === 0 ? "No tasks yet" : `${completed}/${terminal} completed · ${active} active · ${rate}% success`,
+      score:  Math.min(100, score),
+      data:   { completed, failed, overdue, active, total, completionRate: rate },
+    };
+  } catch { /* ats_tasks table may not be bootstrapped yet */ }
+
+  // ── SGGD composite score — LNA 30% · LAG 30% · SXC 12% · LCH 12% · ATS 16%
+  const raw = (lna.score * 0.30 + lag.score * 0.30 + sxc.score * 0.12 + lch.score * 0.12 + ats.score * 0.16);
   const governanceScore = Math.round(raw);
   const grade = governanceScore >= 95 ? "A" : governanceScore >= 85 ? "B" : governanceScore >= 70 ? "C" : governanceScore >= 50 ? "D" : "F";
 
@@ -230,7 +261,7 @@ async function buildPosture(): Promise<PostureResult> {
     .update(`sgg:posture:${governanceScore}:${grade}:${Date.now()}`)
     .digest("hex");
 
-  return { governanceScore, grade, layers: { lna, lag, sxc, lch }, alerts, crtaTag, generatedAt: new Date().toISOString() };
+  return { governanceScore, grade, layers: { lna, lag, sxc, lch, ats }, alerts, crtaTag, generatedAt: new Date().toISOString() };
 }
 
 // ── SGGG · GET /api/sgg/posture ──────────────────────────────────────────────
