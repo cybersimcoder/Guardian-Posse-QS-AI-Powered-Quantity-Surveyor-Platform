@@ -466,7 +466,7 @@ export default function NucleusOtComplyBridge() {
           <a href="/on-prem-deploy" className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border/40 text-xs text-muted-foreground hover:text-foreground transition-colors">
             On-Prem Deploy Guide →
           </a>
-          <a href="/guardian-qs/partners/brown-ai" className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border/40 text-xs text-muted-foreground hover:text-foreground transition-colors">
+          <a href="/partners/brown-ai" className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border/40 text-xs text-muted-foreground hover:text-foreground transition-colors">
             Brown Federal Partner Story →
           </a>
         </div>

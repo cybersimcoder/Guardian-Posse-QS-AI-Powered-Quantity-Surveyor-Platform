@@ -177,7 +177,7 @@ export default function ReceiptLedger() {
           </div>
           <div className="flex items-center gap-3">
             <a
-              href="/guardianposse-grid/readiness"
+              href="/guardianposse-grid/soc2-readiness"
               className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors"
             >
               ← Readiness Dashboard

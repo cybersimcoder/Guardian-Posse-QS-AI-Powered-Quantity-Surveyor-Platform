@@ -860,7 +860,7 @@ export default function HomeNetworkSovereignty() {
                style={{ borderColor: `${CYAN}50`, color: CYAN, background: `${CYAN}10` }}>
               <Lock className="w-4 h-4" /> Sovereign Composer (CO Process)
             </a>
-            <a href="/arcs-certifier"
+            <a href="/sovereign-site-composer"
                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm border transition-all hover:scale-105"
                style={{ borderColor: `${GREEN}50`, color: GREEN, background: `${GREEN}10` }}>
               <BadgeCheck className="w-4 h-4" /> ARCS Self-Certification

@@ -628,7 +628,7 @@ export default function RtosGate() {
             ← Edge Verification Gate
           </a>
           <a
-            href={`${BASE}readiness`}
+            href={`${BASE}soc2-readiness`}
             className="inline-flex px-7 py-3.5 text-muted-foreground hover:text-foreground font-bold transition-all uppercase tracking-wide text-sm underline decoration-border underline-offset-4"
           >
             Readiness dashboard

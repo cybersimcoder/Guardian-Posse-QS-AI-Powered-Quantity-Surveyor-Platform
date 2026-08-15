@@ -428,7 +428,7 @@ export default function SecureLawInfrastructure() {
                   product: "VeriGate™",
                   receipt: "SLCC-CR",
                   desc: "SLCC-CR extends VeriGate's chain-of-custody from media evidence to legal documents — every handoff from intake to attorney delivery is a VeriGate-compatible receipt.",
-                  href: "/guardianposse-grid/verigate",
+                  href: "/guardianposse-grid/verigate-pi-testbed",
                   external: true,
                 },
                 {
@@ -442,7 +442,7 @@ export default function SecureLawInfrastructure() {
                   product: "Sovereign Messenger",
                   receipt: "SLPQ-CR",
                   desc: "SLPQ-CR borrows the ML-KEM-768 + zero-knowledge relay architecture from Sovereign Messenger and applies it specifically to attorney-client privileged communication channels.",
-                  href: "/guardian-qs/sovereign-messenger-service",
+                  href: "/sovereign-messenger-service",
                   external: true,
                 },
                 {

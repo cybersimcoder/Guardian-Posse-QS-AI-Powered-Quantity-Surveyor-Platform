@@ -404,7 +404,7 @@ export default function GpRtosAiSovereignty() {
               </div>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/site-composer">
+              <Link href="/sovereign-site-composer">
                 <a
                   className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2.5 rounded-lg transition-colors"
                   style={{ background: GOLD, color: "#030810" }}
@@ -412,7 +412,7 @@ export default function GpRtosAiSovereignty() {
                   Site Composer <ArrowRight size={13} />
                 </a>
               </Link>
-              <Link href="/hub">
+              <Link href="/dashboard">
                 <a
                   className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2.5 rounded-lg border transition-colors"
                   style={{ borderColor: BORDER, color: "rgba(255,255,255,0.6)" }}

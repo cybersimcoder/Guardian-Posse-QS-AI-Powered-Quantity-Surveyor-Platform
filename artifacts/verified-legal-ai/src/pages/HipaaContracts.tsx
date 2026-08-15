@@ -381,7 +381,7 @@ export default function HipaaContracts() {
                     <Download size={14} />
                   </button>
                   <a
-                    href={`/guardian-qs/hipaa-governance`}
+                    href={`/hipaa-governance`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold border border-primary/30 bg-primary/10 text-primary"

@@ -374,21 +374,21 @@ export default function GovernerBridge() {
           <div className="grid sm:grid-cols-3 gap-4">
             {[
               {
-                href: "/guardian-qs/verigate-sovereign-bridge",
+                href: "/verigate-sovereign-bridge",
                 badge: "VGSSD-CR",
                 label: "VeriGate Sovereign Bridge",
                 desc: "Gate A (7-layer) + Gate B (6-layer) run on sovereign site output — same verification math as legal governance.",
                 color: "#22c55e",
               },
               {
-                href: "/guardian-qs/secure-law-infrastructure",
+                href: "/secure-law-infrastructure",
                 badge: "SLNB-CR → SLISD-CR",
                 label: "Secure Law Infrastructure",
                 desc: "FAM-SLI: Nucleus + PCM^RTOS on the full legal data path — 8 inventions, GP-#1280–#1287.",
                 color: "#8b5cf6",
               },
               {
-                href: "/guardian-qs/",
+                href: "/",
                 badge: "GP-#1–#1642",
                 label: "Guardian QS — Full Innovation Suite",
                 desc: "160+ GP receipt chains across legal, medical, nuclear, grid, and federal compliance.",
