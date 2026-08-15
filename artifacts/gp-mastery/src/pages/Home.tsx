@@ -384,7 +384,9 @@ export default function Home() {
               Key Numbers to Know
             </div>
             {[
-              { v: "82%", l: "Nucleus compression ratio — confirmed cryptographically at edge" },
+              { v: "82%", l: "Nucleus compression — governed data streams (video + telemetry, data center / enterprise)" },
+              { v: "≥80%", l: "Bandwidth reduction — residential / surveillance video on Pi (GHVC-CR · GP-#1727)" },
+              { v: "40–65%", l: "Server count reduction — operational outcome of running Nucleus across active streams" },
               { v: "$1,280", l: "Full 16-Pi mesh hardware cost" },
               { v: "$1.87M", l: "Annual infrastructure savings (bandwidth + storage + compute)" },
               { v: "95.5%", l: "CMMC Level 2 live auto-maintained coverage" },

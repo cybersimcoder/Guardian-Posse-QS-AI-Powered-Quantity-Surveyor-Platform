@@ -1127,7 +1127,7 @@
           <div class="stage-content">
             <div class="stage-title">PCM^RTOS Encoder — Codec Lock Receipt</div>
             <span class="stage-receipt">NCLA-CR (Nucleus Codec Lock)</span>
-            <div class="stage-desc">The Nucleus codec compresses the payload — typically <strong>82%</strong> — and issues a codec lock receipt recording the compression ratio, seed hash, and field-server identity. This is the point where data is protected for transmission. The 82% figure is cryptographically confirmed at the edge device before anything enters the mesh.</div>
+            <div class="stage-desc">The Nucleus codec compresses the payload and issues a codec lock receipt recording the compression ratio, seed hash, and field-server identity. This is the point where data is protected for transmission. Compression figures are context-specific and cryptographically confirmed at the edge: <strong>82%</strong> on governed data streams (video + telemetry, data center); <strong>≥80%</strong> bandwidth reduction on residential/surveillance video (GHVC-CR, Pi-resident); <strong>&gt;90% bit-level compaction</strong> on narrow-band IoT sensor streams (not video). Every ratio is locked into the receipt — nothing is claimed that isn't confirmed.</div>
           </div>
         </div>
 
@@ -1246,7 +1246,7 @@
         <p>Here is the same chain explained without technical terms, as a sequence of checkpoints:</p>
         <ol style="margin-top:10px; font-size:13.5px; line-height:2.0;">
           <li><strong>Front Door Log</strong> — The moment data enters the system, a timestamped sign-in record is created. Nothing can be retroactively inserted before this point.</li>
-          <li><strong>Compression Stamp</strong> — Data is shrunk by 82% and sealed with a verified weight label. Like a certified postal scale receipt that travels with the package.</li>
+          <li><strong>Compression Stamp</strong> — Data is shrunk (82% on governed data streams; ≥80% on residential video; &gt;90% on narrow-band IoT) and sealed with a verified weight label. Like a certified postal scale receipt that travels with the package. The exact ratio for this payload is locked into the receipt — not an average.</li>
           <li><strong>Structure Inspection (7 checks)</strong> — Seven automatic inspectors verify the data is properly formed. Any failure stops the line completely — no partial passes, no warnings.</li>
           <li><strong>Meaning Inspection (6 checks)</strong> — Six inspectors check what the data is trying to do. Does the intent match the content? Is this a repeated old message? Are there hidden attack instructions? This gate catches things that look correct but are semantically wrong.</li>
           <li><strong>Agent Authorization</strong> — Multiple AI agents cross-check each other to confirm the AI that acted had permission for exactly this action, at this scope, at this moment. No single agent can authorize its own action.</li>
@@ -1282,31 +1282,69 @@
 
         <div class="callout callout-blue">
           <div class="callout-tag">◆ 30-Second Executive Explanation</div>
-          <p>PCM^RTOS is our data compression and sovereignty engine. Before anything moves across your network, Nucleus compresses it by 82%, stamps it with a cryptographic lock, and proves that the compressed data matches the original. You get massive bandwidth and storage savings — verified mathematically — with no cloud dependency.</p>
+          <p>PCM^RTOS is our data compression and sovereignty engine. Before anything moves across your network, Nucleus compresses it, stamps it with a cryptographic lock, and proves the compressed data matches the original. You get massive bandwidth and storage savings — verified mathematically — with no cloud dependency. The compression figure depends on payload type: <strong>82%</strong> on governed data streams (the primary claim for video + telemetry in data center or enterprise contexts), <strong>≥80%</strong> on residential/surveillance video running on a Pi, and <strong>&gt;90%</strong> on narrow-band IoT sensor streams.</p>
+        </div>
+
+        <div class="callout callout-navy" style="margin-bottom:18px;">
+          <div class="callout-tag">◆ Compression Claims by Context — Use the Right Number for the Right Conversation</div>
+          <table style="width:100%; border-collapse:collapse; font-size:13px; margin-top:10px;">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.2);">
+                <th style="text-align:left; padding:8px 12px; color:rgba(255,255,255,0.5); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">Context</th>
+                <th style="text-align:left; padding:8px 12px; color:rgba(255,255,255,0.5); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">Claim</th>
+                <th style="text-align:left; padding:8px 12px; color:rgba(255,255,255,0.5); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">Receipt / Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.07);">
+                <td style="padding:9px 12px; color:rgba(255,255,255,0.85);">Residential / surveillance video (Pi, local)</td>
+                <td style="padding:9px 12px; font-weight:700; color:#4ade80;">≥80% bandwidth reduction</td>
+                <td style="padding:9px 12px; font-family:monospace; font-size:11px; color:#60a5fa;">GHVC-CR · GP-#1727</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.07);">
+                <td style="padding:9px 12px; color:rgba(255,255,255,0.85);">Governed data streams — video + telemetry (data center / enterprise)</td>
+                <td style="padding:9px 12px; font-weight:700; color:#4ade80;">82% compression</td>
+                <td style="padding:9px 12px; font-family:monospace; font-size:11px; color:#60a5fa;">NCLA-CR · DataCenterMeshModal</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.07);">
+                <td style="padding:9px 12px; color:rgba(255,255,255,0.85);">Data center operational outcome (server count)</td>
+                <td style="padding:9px 12px; font-weight:700; color:#fbbf24;">40–65% server count reduction</td>
+                <td style="padding:9px 12px; font-family:monospace; font-size:11px; color:#60a5fa;">GP Knowledge Base</td>
+              </tr>
+              <tr>
+                <td style="padding:9px 12px; color:rgba(255,255,255,0.85);">Narrow-band IoT sensor streams <em>(not video)</em></td>
+                <td style="padding:9px 12px; font-weight:700; color:#a78bfa;">&gt;90% bit-level compaction</td>
+                <td style="padding:9px 12px; font-family:monospace; font-size:11px; color:#60a5fa;">Favorable conditions only</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="margin-top:10px; font-size:12px; color:rgba(255,255,255,0.45);">⚠ The &gt;90% figure is real but applies to narrow-band IoT sensor streams under favorable codebook conditions — using it for video would be a misrepresentation. Use 82% for video in customer or demo conversations; use ≥80% as the conservative floor for local/residential video deployments.</p>
         </div>
 
         <div class="stat-row">
           <div class="stat-card green">
             <div class="stat-num green">82%</div>
-            <div class="stat-label">Compression Ratio</div>
-            <div class="stat-sub">Confirmed cryptographically at the edge</div>
+            <div class="stat-label">Governed Streams Compression</div>
+            <div class="stat-sub">Video + telemetry · data center / enterprise</div>
+          </div>
+          <div class="stat-card green" style="border-color:#34d399;">
+            <div class="stat-num green" style="color:#34d399;">≥80%</div>
+            <div class="stat-label">Residential Video Reduction</div>
+            <div class="stat-sub">GHVC-CR · Pi-resident · PSNR ≥ 38 dB</div>
           </div>
           <div class="stat-card gold">
-            <div class="stat-num gold" style="font-size:28px;">$1.47M</div>
-            <div class="stat-label">Annual Bandwidth Savings</div>
-            <div class="stat-sub">On 1 Gbps WAN (derived from ratio)</div>
-          </div>
-          <div class="stat-card gold">
-            <div class="stat-num gold" style="font-size:28px;">$232K</div>
-            <div class="stat-label">Annual Storage Savings</div>
-            <div class="stat-sub">On 1 PB at S3 pricing</div>
+            <div class="stat-num gold" style="font-size:28px;">40–65%</div>
+            <div class="stat-label">Server Count Reduction</div>
+            <div class="stat-sub">Operational outcome · data center</div>
           </div>
         </div>
 
         <h4>What It Does</h4>
         <ul>
-          <li><strong>82% compression</strong> — confirmed cryptographically at the edge device before data enters the mesh</li>
-          <li><strong>Codec lock receipt (NCLA-CR)</strong> — records the compression ratio, seed hash, and field-server identity</li>
+          <li><strong>82% compression on governed data streams</strong> — confirmed cryptographically at the edge device for video + telemetry in data center and enterprise contexts</li>
+          <li><strong>≥80% bandwidth reduction for residential/surveillance video</strong> — GHVC-CR (GP-#1727), Pi-resident, no cloud relay, PSNR ≥ 38 dB maintained</li>
+          <li><strong>&gt;90% bit-level compaction for narrow-band IoT</strong> — sensor streams under favorable codebook conditions; do <em>not</em> use this figure for video</li>
+          <li><strong>Codec lock receipt (NCLA-CR)</strong> — records the exact compression ratio, seed hash, and field-server identity for this payload</li>
           <li><strong>Real-time operation</strong> — RTOS architecture means deterministic timing; the codec cannot be delayed or preempted</li>
           <li><strong>Air-gap capable</strong> — runs entirely locally, no cloud API required</li>
         </ul>
@@ -1320,8 +1358,11 @@
         <h4>Common Technical Questions — Answered</h4>
 
         <div class="callout callout-navy">
-          <div class="callout-tag">◆ What specifically is the 82% compression based on?</div>
-          <p>The 82% figure is the measured compression ratio from codebook pre-training on structured, repetitive IoT telemetry payloads — the kind produced by sensor networks, process instrumentation, AMI smart meters, and field monitoring equipment. The codebook is built by ingesting a representative sample of <em>your actual payload stream</em> before deployment. The 82% is not a marketing average — it is the ratio confirmed by the NCLA-CR codec lock receipt issued at the edge device for each payload. Payloads with highly repetitive structure achieve 82% or better. Payloads with more variation compress less, and the codebook mismatch handler explicitly declares any pattern it cannot compress — nothing is claimed that is not confirmed in the receipt.</p>
+          <div class="callout-tag">◆ What compression figure do I use — and when?</div>
+          <p><strong>82%</strong> is the primary claim for governed data streams — video plus telemetry — in data center and enterprise contexts. It is confirmed by the NCLA-CR codec lock receipt and is the number backed by the DataCenterMeshModal simulation. Use this in customer conversations, demos, and proposals for data center or enterprise deployments.</p>
+          <p style="margin-top:8px;"><strong>≥80% bandwidth reduction</strong> is the conservative, documented floor for residential and surveillance video running through the Nucleus codebook on a Raspberry Pi (GHVC-CR, GP-#1727). Real-world numbers: 4–8 Mbps H.264 compressed to 0.8–1.5 Mbps with PSNR ≥ 38 dB. Use this when the prospect is deploying Pi-resident video governance without a data center.</p>
+          <p style="margin-top:8px;"><strong>&gt;90% bit-level compaction</strong> applies to narrow-band IoT sensor streams under favorable codebook conditions — structured, highly repetitive payloads such as AMI smart meter pings or radiation monitor telemetry. This figure does <em>not</em> apply to video. Using it for video would be a misrepresentation.</p>
+          <p style="margin-top:8px;"><strong>40–65% server count reduction</strong> is the honest operational outcome of running Nucleus across active data center streams. This is not a compression ratio — it is what happens to your server farm when 82% of the bandwidth load disappears. Use this with CFOs and infrastructure directors, not as the compression claim itself.</p>
         </div>
 
         <div class="callout callout-navy">
@@ -2259,11 +2300,11 @@
       <div class="def-list">
         <div class="def-item">
           <div class="def-term">PCM^RTOS</div>
-          <div class="def-meaning"><strong>Pulse Control Memory Real-Time Operating System.</strong> GP's sovereign codec and real-time operating environment. Runs on-device (Pi or Mac). Compresses data 82% via the Nucleus codec and operates with deterministic timing — meaning it cannot be delayed or preempted. The foundation of GP's compression and edge sovereignty claims.</div>
+          <div class="def-meaning"><strong>Pulse Control Memory Real-Time Operating System.</strong> GP's sovereign codec and real-time operating environment. Runs on-device (Pi or Mac). Compresses data via the Nucleus codec and operates with deterministic timing — meaning it cannot be delayed or preempted. Compression figures are context-specific: 82% on governed data streams (video + telemetry, data center/enterprise); ≥80% bandwidth reduction on residential/surveillance video (GHVC-CR); &gt;90% on narrow-band IoT sensor streams. The foundation of GP's compression and edge sovereignty claims.</div>
         </div>
         <div class="def-item">
           <div class="def-term">Nucleus Codec</div>
-          <div class="def-meaning">The compression engine inside PCM^RTOS. Achieves 82% payload compression using a seed-based deterministic algorithm. Issues a Nucleus Codec Lock Attestation Receipt (NCLA-CR) that cryptographically proves the compression ratio, seed hash, and originating device identity.</div>
+          <div class="def-meaning">The compression engine inside PCM^RTOS. Achieves compression ratios that vary by deployment context: <strong>82%</strong> on governed data streams (video + telemetry, data center/enterprise — the primary demo and customer claim); <strong>≥80% bandwidth reduction</strong> on residential/surveillance video running on a Pi (GHVC-CR, GP-#1727, PSNR ≥ 38 dB); <strong>&gt;90% bit-level compaction</strong> on narrow-band IoT sensor streams (favorable conditions; not applicable to video). Uses a seed-based deterministic algorithm. Issues a Nucleus Codec Lock Attestation Receipt (NCLA-CR) that cryptographically proves the exact compression ratio, seed hash, and originating device identity for each payload.</div>
         </div>
         <div class="def-item">
           <div class="def-term">VeriGate</div>
@@ -2536,7 +2577,7 @@
         </div>
 
         <h4>Step 2 — Encode at the Edge (Runtime)</h4>
-        <p>At runtime the encoder scans each incoming payload for known sourceblocks and replaces them with their codeword. The result is a compressed payload — typically 82% smaller — that carries no extra headers and requires no cross-packet state. A dropped packet never corrupts subsequent decodes.</p>
+        <p>At runtime the encoder scans each incoming payload for known sourceblocks and replaces them with their codeword. The result is a compressed payload — <strong>82%</strong> smaller on governed data streams (video + telemetry, data center), <strong>≥80%</strong> bandwidth reduction on residential/surveillance video, <strong>&gt;90%</strong> on narrow-band IoT sensor streams — carrying no extra headers and requiring no cross-packet state. A dropped packet never corrupts subsequent decodes.</p>
 
         <h4>Step 3 — The Mismatch Handler</h4>
         <p>What happens if the encoder sees a pattern it has never seen before? Without a fallback, the wire format would have to pass raw bytes — silently leaking the codec's weakness. Nucleus handles this with a mismatch-probability fallback: the codec recognizes the unknown pattern, emits a special mismatch codeword that signals "this is raw," and the decoder reconstructs it exactly. The codec never silently drops to uncompressed mode. Every mismatch is declared, counted, and visible in the NCLA-CR codec lock receipt.</p>
@@ -2555,6 +2596,83 @@
           <li><strong>Mismatch count</strong> — number of patterns that triggered the fallback handler</li>
           <li><strong>Timestamp + input hash</strong> — bound to the Stage 1 GATEWAY-CR, closing the provenance chain</li>
         </ul>
+      </div>
+
+      <hr class="divider">
+
+      <div id="m11-video-codec">
+        <h3>Nucleus Video Codec — GHVC-CR (GP-#1727)</h3>
+
+        <div class="callout callout-blue">
+          <div class="callout-tag">◆ What Is the Grandma's House Video Codec?</div>
+          <p>GHVC-CR is the Pi-resident sovereign video encoder. It runs Nucleus compression locally on a $35 Raspberry Pi — no cloud relay required. The full governance chain is computed and verified on-device. It is GP's documented answer to residential and surveillance video sovereignty.</p>
+        </div>
+
+        <div class="callout callout-navy" style="margin-bottom:18px;">
+          <div class="callout-tag">◆ Video Codec Compression Claims — Precise, Not Interchangeable</div>
+          <table style="width:100%; border-collapse:collapse; font-size:13px; margin-top:10px;">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.2);">
+                <th style="text-align:left; padding:8px 12px; color:rgba(255,255,255,0.5); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">Context</th>
+                <th style="text-align:left; padding:8px 12px; color:rgba(255,255,255,0.5); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">Claim</th>
+                <th style="text-align:left; padding:8px 12px; color:rgba(255,255,255,0.5); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.07);">
+                <td style="padding:9px 12px; color:rgba(255,255,255,0.85);">Residential / surveillance video (Pi, local)</td>
+                <td style="padding:9px 12px; font-weight:700; color:#4ade80;">≥80% bandwidth reduction</td>
+                <td style="padding:9px 12px; font-size:12px; color:rgba(255,255,255,0.55);">GHVC-CR · PSNR ≥ 38 dB · no cloud relay</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.07);">
+                <td style="padding:9px 12px; color:rgba(255,255,255,0.85);">Data center governed streams (video + telemetry)</td>
+                <td style="padding:9px 12px; font-weight:700; color:#4ade80;">82% compression</td>
+                <td style="padding:9px 12px; font-size:12px; color:rgba(255,255,255,0.55);">NCLA-CR · primary demo / customer claim</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.07);">
+                <td style="padding:9px 12px; color:rgba(255,255,255,0.85);">Server count reduction (operational outcome)</td>
+                <td style="padding:9px 12px; font-weight:700; color:#fbbf24;">40–65% fewer servers</td>
+                <td style="padding:9px 12px; font-size:12px; color:rgba(255,255,255,0.55);">Not a compression ratio — infrastructure impact</td>
+              </tr>
+              <tr>
+                <td style="padding:9px 12px; color:rgba(255,255,255,0.85);">Narrow-band IoT sensor streams <span style="color:#f87171;">(NOT video)</span></td>
+                <td style="padding:9px 12px; font-weight:700; color:#a78bfa;">&gt;90% bit-level compaction</td>
+                <td style="padding:9px 12px; font-size:12px; color:rgba(255,255,255,0.55);">Favorable conditions only · misrepresentation if used for video</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Technical Specification — GHVC-CR</h4>
+        <ul>
+          <li><strong>Deployment</strong> — Pi-resident encoder; runs on a $35 Raspberry Pi, no cloud dependency</li>
+          <li><strong>Compression floor</strong> — ≥80% bandwidth reduction at residential bitrates (documented for residential / home-network deployment)</li>
+          <li><strong>Input → output</strong> — 4–8 Mbps H.264 raw → 0.8–1.5 Mbps GHVC-CR compressed (≈80–81% reduction in practice)</li>
+          <li><strong>Quality floor</strong> — PSNR ≥ 38 dB maintained (broadcast-quality threshold)</li>
+          <li><strong>Governance chain receipts issued</strong> — GHVC-CR · VKRV-CR · VCSN-CR · MTDO-CR</li>
+          <li><strong>Codec key rotation</strong> — VKRV-CR rotates codec keys in hardware at RTOS speed</li>
+          <li><strong>Sovereign P2P sharing</strong> — VCSN-CR enables sovereign video sharing between nodes without cloud relay</li>
+          <li><strong>Tier orchestration</strong> — MTDO-CR orchestrates from home Pi to any external node in the mesh</li>
+        </ul>
+
+        <h4>How to Explain GHVC-CR to a Prospect</h4>
+        <div class="callout callout-blue">
+          <div class="callout-tag">◆ Executive Version</div>
+          <p>"Every security camera at your facility streams uncompressed video to a cloud server you don't control — consuming bandwidth, charging you per-frame, and leaving your video in a vendor's hands. GHVC-CR runs on a $35 Pi at your site. It compresses that stream ≥80% before a single frame leaves the building, stamps every compression with a cryptographic receipt, and gives you a chain-of-custody log any auditor can verify offline. The vendor never sees your video. The bandwidth cost drops by 80%. The governance receipt is mathematically unforgeable."</p>
+        </div>
+
+        <div class="callout callout-blue">
+          <div class="callout-tag">◆ Engineer Version</div>
+          <p>"GHVC-CR is a POSIX-compatible Pi process running the Nucleus codebook against H.264 video streams. The codebook is pre-trained on your specific camera output profile — not a generic video codec. The compression is deterministic: given the same codebook seed and the same frame, the encoder always produces identical output. PSNR ≥ 38 dB is enforced by the codebook quality gate. Key rotation (VKRV-CR) happens in hardware at RTOS interrupt priority. The GHVC-CR receipt contains the exact compression ratio, seed hash, PSNR assertion, and frame boundary timestamps — all ECDSA-signed by the Pi's sovereign key."</p>
+        </div>
+
+        <div class="callout callout-navy">
+          <div class="callout-tag">◆ What the 82% number means for video — and what it doesn't</div>
+          <p>The 82% figure that appears in demos (GovernanceFlowModal, DataCenterMeshModal) is the governed-streams compression figure for video <em>plus</em> telemetry in a data center context — where structured AI telemetry and video are co-compressed by the Nucleus codebook. It is the correct number for enterprise and data center sales conversations.</p>
+          <p style="margin-top:8px;">The ≥80% figure (GHVC-CR) is the documented floor specifically for residential and surveillance video on a Pi. It is not a lower performance number — it is the conservative, verifiable floor for a different deployment context (local, Pi-resident, no data center).</p>
+          <p style="margin-top:8px;">The &gt;90% figure applies to narrow-band IoT sensor streams (AMI, MARSSIM, process instruments) under favorable codebook conditions. It does not apply to video. Using it for video in a customer conversation is a misrepresentation.</p>
+          <p style="margin-top:8px;"><strong>Bottom line for video:</strong> 82% in demo conversations; ≥80% as the conservative published floor; never &gt;90%.</p>
+        </div>
       </div>
 
       <hr class="divider">

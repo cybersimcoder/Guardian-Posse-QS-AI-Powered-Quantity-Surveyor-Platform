@@ -624,3 +624,10 @@ uri = "file://downloads/GP_Mastery_Study_Guide.html"
 type = "text"
 title = "GP Mastery Study Guide — Enhanced 2026"
 description = "Fully rebuilt: sticky sidebar navigation, visual stat cards, compliance progress bars, ROI hero section, audience playbook cards, and cleaner data tables throughout."
+
+[[outputs]]
+id = "cYfXiF3UdOIR7SSyVb6zH"
+uri = "file://attached_assets/GP_Mastery_Study_Guide_2026.docx"
+type = "word_document"
+title = "GP Mastery Study Guide 2026 — DOCX"
+description = "14-module certification guide with correct video codec claims: ≥80% residential video (GHVC-CR), 82% governed streams, 40–65% server reduction, >90% IoT only."
