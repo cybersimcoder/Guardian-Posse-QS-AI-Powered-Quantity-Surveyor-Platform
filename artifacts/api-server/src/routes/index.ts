@@ -464,6 +464,10 @@ protectedRouter.use(lnaRouter);
 import lagRouter from "./lag.js";
 protectedRouter.use(lagRouter);
 
+// FAM-SXC — Sovereign Exchange Channel (GP-#2280–#2289)
+import sxcRouter from "./sxc.js";
+protectedRouter.use(sxcRouter);
+
 protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);
 // leadsAdminRouter has its own requireClerkAuth gate — see leadsAdmin.ts

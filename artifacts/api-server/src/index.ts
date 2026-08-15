@@ -325,6 +325,39 @@ async function runStartupTasks() {
     console.log("[DB] lsoa_early_access table ready");
   });
 
+  // FAM-SXC — Sovereign Exchange Channel DB schema (GP-#2280–#2289)
+  await step("migrateSxcSchema", async () => {
+    const { pool } = await import("@workspace/db");
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS sxc_channels (
+        id           SERIAL PRIMARY KEY,
+        name         TEXT        NOT NULL,
+        participants JSONB       NOT NULL DEFAULT '[]',
+        channel_type TEXT        NOT NULL DEFAULT 'direct',
+        created_by   TEXT        NOT NULL,
+        crta_tag     TEXT        NOT NULL,
+        created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE TABLE IF NOT EXISTS sxc_messages (
+        id              SERIAL PRIMARY KEY,
+        channel_id      INTEGER     NOT NULL REFERENCES sxc_channels(id) ON DELETE CASCADE,
+        sender_email    TEXT        NOT NULL,
+        plaintext       TEXT        NOT NULL,
+        ciphertext      TEXT        NOT NULL,
+        prev_crta_tag   TEXT        NOT NULL,
+        crta_tag        TEXT        NOT NULL,
+        delivery_status TEXT        NOT NULL DEFAULT 'delivered',
+        delivery_route  TEXT        NOT NULL DEFAULT 'direct',
+        sent_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        delivered_at    TIMESTAMPTZ,
+        read_at         TIMESTAMPTZ
+      );
+      CREATE INDEX IF NOT EXISTS sxc_messages_channel_idx ON sxc_messages(channel_id);
+      CREATE INDEX IF NOT EXISTS sxc_channels_created_idx ON sxc_channels(created_at DESC)
+    `);
+    console.log("[DB] SXC schema ready");
+  });
+
   // FAM-LAG — Local Action Guard DB schema (GP-#2270–#2279)
   await step("migrateLagSchema", async () => {
     const { pool } = await import("@workspace/db");

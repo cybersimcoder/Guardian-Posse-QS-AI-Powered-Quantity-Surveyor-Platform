@@ -412,6 +412,7 @@ const COMMAND_MENU: DropdownMenuDef = {
         { name: "Sovereign Desktop Agent", path: "/sovereign-desktop-agent",    icon: Monitor },
         { name: "LAN Network Analyst",     path: "/lan-network-analyst",        icon: Network },
         { name: "Local Action Guard",      path: "/local-action-guard",         icon: ShieldCheck },
+        { name: "Sovereign Exchange",      path: "/sovereign-exchange",         icon: Lock },
         { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
         { name: "Gov Agent Chain",        path: "/gov-agent-chain",            icon: Brain },

@@ -34,6 +34,7 @@ import SovereignHubPage from "@/pages/SovereignHubPage";
 import SovereignDesktopAgent from "@/pages/SovereignDesktopAgent";
 import LanNetworkAnalyst from "@/pages/LanNetworkAnalyst";
 import LocalActionGuard from "@/pages/LocalActionGuard";
+import SovereignExchange from "@/pages/SovereignExchange";
 import SovereignThreatPanel from "@/pages/SovereignThreatPanel";
 import SovereignVulnerabilityPanel from "@/pages/SovereignVulnerabilityPanel";
 import SovereignConfigPanel from "@/pages/SovereignConfigPanel";
@@ -721,6 +722,7 @@ function GatedRouter() {
             <Route path="/sovereign-desktop-agent" component={SovereignDesktopAgent} />
             <Route path="/lan-network-analyst" component={LanNetworkAnalyst} />
             <Route path="/local-action-guard" component={LocalActionGuard} />
+            <Route path="/sovereign-exchange" component={SovereignExchange} />
             <Route path="/sovereign-threat" component={SovereignThreatPanel} />
             <Route path="/sovereign-vulnerability" component={SovereignVulnerabilityPanel} />
             <Route path="/sovereign-config" component={SovereignConfigPanel} />
