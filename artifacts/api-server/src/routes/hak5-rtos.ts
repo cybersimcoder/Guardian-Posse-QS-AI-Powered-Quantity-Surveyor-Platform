@@ -782,7 +782,10 @@ const SCRIPT_WHITELIST: Record<string, string> = {
   "network-config":   "gp-network-config.sh",
 };
 
-hak5RtosRouter.get("/hak5-rtos/scripts/:name", requireHtbKey, (req: Request, res: Response) => {
+// Scripts are public — they contain no embedded credentials (all auth happens at
+// runtime via the operator's own env vars: GP_HUB_URL + PENTEST_API_KEY).
+// Whitelisted names only — unknown names return 404, no directory traversal.
+hak5RtosRouter.get("/hak5-rtos/scripts/:name", (req: Request, res: Response) => {
   const name = req.params.name;
   const filename = SCRIPT_WHITELIST[name];
   if (!filename) {

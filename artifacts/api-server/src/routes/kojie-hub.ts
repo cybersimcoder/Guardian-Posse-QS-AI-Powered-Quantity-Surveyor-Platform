@@ -171,6 +171,35 @@ function scriptAuthMiddleware(req: Request, res: Response, next: NextFunction) {
   }
 }
 
+// ── GET /api/fpe/pi/script/signed-url ─────────────────────────────────────────
+// FPE-specific alias: accepts KOJIE_API_KEY Bearer token instead of Clerk session.
+// The Forward Plan Engine has no Clerk provider, so this lets operators generate
+// signed Pi install URLs directly from the FPE Upgrades page.
+router.get("/fpe/pi/script/signed-url", (req: Request, res: Response) => {
+  const kojieKey = process.env.KOJIE_API_KEY;
+  if (!kojieKey) {
+    res.status(503).json({ ok: false, error: "KOJIE_API_KEY not configured on this server." });
+    return;
+  }
+  const auth = req.headers.authorization ?? "";
+  const provided = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (!provided || provided !== kojieKey) {
+    res.status(401).json({ ok: false, error: "Invalid or missing KOJIE_API_KEY." });
+    return;
+  }
+  const target = String(req.query.target ?? "fpe-harvest-pi").toLowerCase();
+  const tokenResult = makeScriptToken(target);
+  if (!tokenResult) {
+    res.status(503).json({ ok: false, error: "SESSION_SECRET not configured — script token signing unavailable." });
+    return;
+  }
+  const { token, expiresAt } = tokenResult;
+  const proto = req.headers["x-forwarded-proto"] ?? "https";
+  const host  = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
+  const scriptUrl = `${proto}://${host}/api/kojie/pi/script?target=${target}&token=${encodeURIComponent(token)}`;
+  res.json({ ok: true, token, scriptUrl, expiresAt });
+});
+
 // ── GET /api/kojie/pi/script/signed-url ───────────────────────────────────────
 // Requires Kojie identity. Returns a 30-minute signed token + ready-made URL for
 // use in curl commands and download links — so the Pi installer runs without auth.

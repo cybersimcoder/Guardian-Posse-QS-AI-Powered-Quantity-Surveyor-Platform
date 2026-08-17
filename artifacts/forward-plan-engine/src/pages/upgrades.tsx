@@ -433,24 +433,38 @@ function ServicePiCard({ icon: Icon, name, fam, gp, receipt, status, color, spec
   );
 }
 
+const FPE_KEY_STORAGE = 'fpe_kojie_api_key';
+
 /* ─── FPE-HARVEST-Pi inline script download ──────────────────────────────── */
 function FpeHarvestDownloadButton() {
-  const [phase, setPhase] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [phase, setPhase]       = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+  const [copied, setCopied]     = useState(false);
+  const [err, setErr]           = useState<string | null>(null);
+  const [apiKey, setApiKey]     = useState<string>(() =>
+    typeof localStorage !== 'undefined' ? (localStorage.getItem(FPE_KEY_STORAGE) ?? '') : ''
+  );
+  const [showKey, setShowKey]   = useState(false);
+  const [keyInput, setKeyInput] = useState('');
 
   async function generate() {
+    const key = apiKey.trim();
+    if (!key) { setShowKey(true); return; }
     setPhase('loading');
     setErr(null);
     try {
-      const token: string | null = await (window as any).Clerk?.session?.getToken?.() ?? null;
       const r = await fetch(
-        `${window.location.origin}/api/kojie/pi/script/signed-url?target=fpe-harvest-pi`,
-        token ? { headers: { Authorization: `Bearer ${token}` } } : {},
+        `${window.location.origin}/api/fpe/pi/script/signed-url?target=fpe-harvest-pi`,
+        { headers: { Authorization: `Bearer ${key}` } },
       );
       if (!r.ok) {
         const d = await r.json().catch(() => null) as { error?: string } | null;
+        // If key was wrong, clear it so user can re-enter
+        if (r.status === 401) {
+          localStorage.removeItem(FPE_KEY_STORAGE);
+          setApiKey('');
+          setShowKey(true);
+        }
         throw new Error(d?.error ?? 'Failed to generate install token');
       }
       const d = await r.json() as { scriptUrl: string };
@@ -460,6 +474,41 @@ function FpeHarvestDownloadButton() {
       setErr(e instanceof Error ? e.message : 'Error');
       setPhase('error');
     }
+  }
+
+  function saveKey() {
+    const k = keyInput.trim();
+    if (!k) return;
+    localStorage.setItem(FPE_KEY_STORAGE, k);
+    setApiKey(k);
+    setKeyInput('');
+    setShowKey(false);
+  }
+
+  // Key-entry overlay
+  if (showKey) {
+    return (
+      <div className="flex flex-col gap-2 rounded-md border border-border bg-muted/30 p-3">
+        <p className="font-mono text-[10px] text-muted-foreground leading-relaxed">
+          Enter your <span className="text-foreground">KOJIE_API_KEY</span> to generate a signed Pi install URL.
+          <br />Find it in the Replit Secrets panel — it's stored locally and never sent to any third party.
+        </p>
+        <div className="flex gap-2">
+          <input
+            type="password"
+            placeholder="Paste KOJIE_API_KEY…"
+            value={keyInput}
+            onChange={e => setKeyInput(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && saveKey()}
+            className="flex-1 rounded border border-border bg-background px-2 py-1.5 font-mono text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40"
+          />
+          <Button size="sm" className="font-mono text-xs" onClick={saveKey} disabled={!keyInput.trim()}>
+            Save
+          </Button>
+        </div>
+        {err && <p className="font-mono text-[10px] text-destructive">{err}</p>}
+      </div>
+    );
   }
 
   if (phase !== 'ready') {
