@@ -1,180 +1,196 @@
 /**
- * AgentWatchback.tsx — FAM-AWB Sovereignty Terminal
+ * AgentWatchback.tsx — FAM-AWB Sovereignty Terminal  (production-ready, customer-facing)
  * GP-#2360–#2369 · Patent Pending GP-NP-145 · Filed 2026-08-15
  *
- * Mutual sovereign protection ring: every agent watches every other agent.
- * Dead man's switch. Quorum gates. Offline LSOA sync. 4D Q-Gov trust scoring.
+ * Mutual sovereign protection ring — simplified for end-customer use.
+ * Plain-English labels, guided empty states, auto-refresh with countdown.
  */
 
 import { useState, useEffect, useCallback } from "react";
 import {
   Shield, ShieldCheck, ShieldAlert, ShieldOff,
-  Activity, AlertTriangle, RefreshCcw, Zap,
-  Eye, Lock, Wifi, WifiOff, Server, Link2,
+  Activity, AlertTriangle, RefreshCw, Zap,
+  Eye, Lock, WifiOff, Server, Link2,
   CheckCircle, XCircle, Clock, ChevronRight,
-  Radio, GitMerge, Cpu, Layers
+  Radio, GitMerge, Cpu, Layers, Circle,
+  ArrowRight, Info,
 } from "lucide-react";
 import { getApiBase } from "@/lib/api";
 
-// ── Types ────────────────────────────────────────────────────────────────────
+// ── Types ─────────────────────────────────────────────────────────────────────
 interface Agent {
-  id: string;
-  name: string;
-  agent_type: string;
-  role: string;
-  offline_cap: boolean;
-  status: string;
-  last_seen: string | null;
-  secondsSinceLastSeen: number;
-  healthSignal: "green" | "yellow" | "red";
+  id: string; name: string; agent_type: string; role: string;
+  offline_cap: boolean; status: string; last_seen: string | null;
+  secondsSinceLastSeen: number; healthSignal: "green" | "yellow" | "red";
   latestBeat: { beat_seq: number; seal_tag: string; beat_ts: string } | null;
 }
-
 interface TrustEntry {
-  watcher_id: string;
-  watched_id: string;
-  score: number;
-  delta: number;
-  pulse: number;
-  posture: number;
-  provenance: number;
-  proximity: number;
-  computed_at: string;
+  watcher_id: string; watched_id: string; score: number; delta: number;
+  pulse: number; posture: number; provenance: number; proximity: number; computed_at: string;
 }
-
 interface Attestation {
-  id: number;
-  attesting_id: string;
-  target_id: string;
-  posture_score: number;
-  drift_detected: boolean;
-  receipt_id: string;
-  seal_tag: string;
-  attested_at: string;
+  id: number; attesting_id: string; target_id: string; posture_score: number;
+  drift_detected: boolean; receipt_id: string; seal_tag: string; attested_at: string;
 }
-
 interface Probe {
-  id: number;
-  prober_id: string;
-  target_id: string;
-  probe_type: string;
-  drift_score: number;
-  pass: boolean;
-  detail: string;
-  seal_tag: string;
-  probed_at: string;
+  id: number; prober_id: string; target_id: string; probe_type: string;
+  drift_score: number; pass: boolean; detail: string; seal_tag: string; probed_at: string;
 }
-
 interface Escalation {
-  id: number;
-  missing_agent: string;
-  reporter_id: string;
-  missed_beats: number;
-  action_taken: string;
-  escalated_at: string;
+  id: number; missing_agent: string; reporter_id: string;
+  missed_beats: number; action_taken: string; escalated_at: string;
 }
-
 interface Terminal {
   inventory: {
-    activeAgents: number;
-    totalHeartbeats: number;
-    attestations: number;
-    probesPassed: number;
-    escalations: number;
-    avgTrustScore: number;
+    activeAgents: number; totalHeartbeats: number; attestations: number;
+    probesPassed: number; escalations: number; avgTrustScore: number;
   };
-  sealTag: string;
-  patents: string[];
+  sealTag: string; patents: string[];
 }
 
-// ── Design tokens ────────────────────────────────────────────────────────────
+// ── Design tokens ─────────────────────────────────────────────────────────────
 const BG     = "#030810";
 const CARD   = "#080f1e";
-const BORDER = "rgba(0,229,255,0.12)";
-const GOLD   = "#d4f01e";
+const CARDDP = "#050a14";
+const BORDER = "rgba(0,229,255,0.10)";
+const FG     = "#eef2f6";
+const MUTED  = "rgba(255,255,255,0.42)";
+const MUTEDHI= "rgba(255,255,255,0.78)";
 const CYAN   = "#00e5ff";
 const GREEN  = "#22c55e";
 const AMBER  = "#f59e0b";
 const RED    = "#ef4444";
 const VIOLET = "#8b5cf6";
+const GOLD   = "#d4f01e";
 const PINK   = "#ec4899";
 
-// ── Role colours & icons ─────────────────────────────────────────────────────
-const ROLE_META: Record<string, { color: string; icon: React.ReactNode; label: string }> = {
-  adjudicator:    { color: GOLD,   icon: <Cpu size={14}    />, label: "Adjudicator"     },
-  backbone:       { color: CYAN,   icon: <GitMerge size={14}/>, label: "Relay Backbone"  },
-  offline_witness:{ color: VIOLET, icon: <WifiOff size={14}/>, label: "Offline Witness"  },
-  peer:           { color: GREEN,  icon: <Server size={14} />, label: "Peer Agent"       },
-  probe_source:   { color: PINK,   icon: <Zap size={14}    />, label: "Probe Source"     },
-  anchor:         { color: AMBER,  icon: <Lock size={14}   />, label: "Chain Anchor"     },
+// ── Role display ──────────────────────────────────────────────────────────────
+const ROLE_META: Record<string, { color: string; icon: React.ReactNode; label: string; desc: string }> = {
+  adjudicator:     { color: GOLD,   icon: <Cpu size={14}/>,    label: "Adjudicator",     desc: "Makes final trust decisions" },
+  backbone:        { color: CYAN,   icon: <GitMerge size={14}/>,label: "Relay",           desc: "Routes messages between agents" },
+  offline_witness: { color: VIOLET, icon: <WifiOff size={14}/>, label: "Offline Witness", desc: "Watches without internet" },
+  peer:            { color: GREEN,  icon: <Server size={14}/>,  label: "Peer Agent",      desc: "Works alongside other agents" },
+  probe_source:    { color: PINK,   icon: <Zap size={14}/>,     label: "Health Checker",  desc: "Tests other agents" },
+  anchor:          { color: AMBER,  icon: <Lock size={14}/>,    label: "Chain Anchor",    desc: "Anchors the audit chain" },
 };
 
-const HEALTH: Record<string, { color: string; pulse: string }> = {
-  green:  { color: GREEN, pulse: "animate-pulse" },
-  yellow: { color: AMBER, pulse: ""              },
-  red:    { color: RED,   pulse: ""              },
-};
+const HEALTH_COLOR: Record<string, string> = { green: GREEN, yellow: AMBER, red: RED };
+const HEALTH_LABEL: Record<string, string> = { green: "Online", yellow: "Slow", red: "Offline" };
 
-const ACTIONS: Record<string, string> = {
-  warn:       AMBER,
-  quarantine: RED,
-  isolate:    RED,
-};
+const ACTION_COLOR: Record<string, string> = { warn: AMBER, quarantine: RED, isolate: RED };
 
-// ── Score ring component ─────────────────────────────────────────────────────
+const REFRESH_SECS = 30;
+
+// ── Score ring ────────────────────────────────────────────────────────────────
 function ScoreRing({ score, size = 52, label }: { score: number; size?: number; label?: string }) {
-  const r   = (size - 8) / 2;
+  const r = (size - 8) / 2;
   const circ = 2 * Math.PI * r;
   const fill = (score / 100) * circ;
   const color = score >= 80 ? GREEN : score >= 60 ? AMBER : RED;
   return (
-    <div className="flex flex-col items-center gap-0.5">
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
       <svg width={size} height={size}>
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={BORDER} strokeWidth={4} />
-        <circle
-          cx={size/2} cy={size/2} r={r} fill="none"
-          stroke={color} strokeWidth={4}
-          strokeDasharray={`${fill} ${circ - fill}`}
-          strokeLinecap="round"
-          transform={`rotate(-90 ${size/2} ${size/2})`}
-        />
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={4}
+          strokeDasharray={`${fill} ${circ-fill}`} strokeLinecap="round"
+          transform={`rotate(-90 ${size/2} ${size/2})`} />
         <text x="50%" y="50%" dominantBaseline="middle" textAnchor="middle"
-          fontSize={size < 40 ? 9 : 11} fontWeight="700" fill={color} fontFamily="monospace">
+          fontSize={size < 40 ? 9 : 12} fontWeight="700" fill={color} fontFamily="monospace">
           {score}
         </text>
       </svg>
-      {label && <span style={{ fontSize: 9, color: "rgba(255,255,255,0.35)", fontFamily: "monospace", textTransform: "uppercase", letterSpacing: 1 }}>{label}</span>}
+      {label && <span style={{ fontSize: 9, color: MUTED, fontFamily: "monospace", textTransform: "uppercase", letterSpacing: 1 }}>{label}</span>}
     </div>
   );
 }
 
-// ── 4D Q-Gov breakdown bar ───────────────────────────────────────────────────
-function QGovBar({ label, value, color }: { label: string; value: number; color: string }) {
+// ── 4D bar ────────────────────────────────────────────────────────────────────
+function DimBar({ label, value, color, title }: { label: string; value: number; color: string; title: string }) {
   return (
-    <div className="flex items-center gap-2">
-      <span style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", fontFamily: "monospace", width: 60, flexShrink: 0 }}>{label}</span>
-      <div className="flex-1 h-1 rounded-full" style={{ background: BORDER }}>
-        <div className="h-1 rounded-full transition-all" style={{ width: `${value}%`, background: color }} />
+    <div style={{ display: "flex", alignItems: "center", gap: 8 }} title={title}>
+      <span style={{ fontSize: 9, color: MUTED, fontFamily: "monospace", width: 64, flexShrink: 0 }}>{label}</span>
+      <div style={{ flex: 1, height: 4, borderRadius: 99, background: "rgba(255,255,255,0.06)" }}>
+        <div style={{ height: "100%", width: `${value}%`, background: color, borderRadius: 99, transition: "width 0.5s" }} />
       </div>
-      <span style={{ fontSize: 9, color, fontFamily: "monospace", width: 24, textAlign: "right" }}>{value}</span>
+      <span style={{ fontSize: 9, color, fontFamily: "monospace", width: 22, textAlign: "right" }}>{value}</span>
     </div>
   );
 }
 
-// ── Main component ───────────────────────────────────────────────────────────
+// ── Flash banner ──────────────────────────────────────────────────────────────
+function Flash({ msg, onDismiss }: { msg: string; onDismiss: () => void }) {
+  return (
+    <div style={{ borderRadius: 10, border: `1px solid ${GREEN}40`, background: `${GREEN}08`, color: GREEN, padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.82rem" }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 8 }}><CheckCircle size={14} />{msg}</span>
+      <button onClick={onDismiss} style={{ background: "none", border: "none", color: MUTED, cursor: "pointer", fontSize: "1rem", lineHeight: 1 }}>✕</button>
+    </div>
+  );
+}
+
+// ── Guided empty state ─────────────────────────────────────────────────────────
+function EmptyRing({ onHeartbeat }: { onHeartbeat: () => void }) {
+  return (
+    <div style={{ maxWidth: 600, margin: "0 auto", padding: "32px 0" }}>
+      <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 32, textAlign: "center" }}>
+        <div style={{ width: 64, height: 64, borderRadius: 18, background: `${CYAN}12`, border: `1px solid ${CYAN}30`, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
+          <Radio size={28} style={{ color: CYAN }} />
+        </div>
+        <h3 style={{ fontWeight: 700, fontSize: "1.25rem", color: FG, marginBottom: 10 }}>No agents in your protection ring yet</h3>
+        <p style={{ color: MUTED, fontSize: "0.88rem", lineHeight: 1.7, marginBottom: 28 }}>
+          Your protection ring is a group of software agents that watch each other 24/7. If one goes down, the others notice immediately and raise an alert.
+        </p>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, textAlign: "left" }}>
+          {[
+            {
+              n: "1", color: CYAN,
+              title: "Connect your Desktop Agent",
+              desc: "Go to the Desktop Agent Monitor page and start a session to register your LSOA agent.",
+              action: <a href="/lsoa-dashboard" style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 14px", borderRadius: 7, border: `1px solid ${CYAN}40`, background: `${CYAN}10`, color: CYAN, fontSize: "0.78rem", textDecoration: "none" }}>Open Agent Monitor <ArrowRight size={12} /></a>,
+            },
+            {
+              n: "2", color: GREEN,
+              title: "Send your first heartbeat",
+              desc: "A heartbeat tells the hub your agent is alive. The ring updates every 30 seconds automatically.",
+              action: <button onClick={onHeartbeat} style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 14px", borderRadius: 7, border: `1px solid ${GREEN}40`, background: `${GREEN}10`, color: GREEN, fontSize: "0.78rem", cursor: "pointer" }}><Activity size={12} /> Send heartbeat (LSOA)</button>,
+            },
+            {
+              n: "3", color: VIOLET,
+              title: "Your ring is live",
+              desc: "Once agents are connected, you'll see real-time health, trust scores, and automatic alerts here.",
+              action: null,
+            },
+          ].map(step => (
+            <div key={step.n} style={{ display: "flex", gap: 14, padding: "14px 16px", borderRadius: 10, border: `1px solid ${BORDER}`, background: CARDDP }}>
+              <div style={{ width: 28, height: 28, borderRadius: "50%", background: `${step.color}15`, border: `1px solid ${step.color}40`, display: "flex", alignItems: "center", justifyContent: "center", color: step.color, fontSize: "0.75rem", fontWeight: 700, flexShrink: 0 }}>{step.n}</div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 600, fontSize: "0.88rem", color: FG, marginBottom: 4 }}>{step.title}</div>
+                <div style={{ fontSize: "0.78rem", color: MUTED, lineHeight: 1.5, marginBottom: step.action ? 10 : 0 }}>{step.desc}</div>
+                {step.action}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Main ──────────────────────────────────────────────────────────────────────
 export default function AgentWatchback() {
   const BASE = getApiBase();
 
-  const [agents,      setAgents]      = useState<Agent[]>([]);
-  const [matrix,      setMatrix]      = useState<TrustEntry[]>([]);
-  const [attestations,setAttestations] = useState<Attestation[]>([]);
-  const [probes,      setProbes]      = useState<Probe[]>([]);
-  const [escalations, setEscalations] = useState<Escalation[]>([]);
-  const [terminal,    setTerminal]    = useState<Terminal | null>(null);
-  const [activeTab,   setActiveTab]   = useState<"grid"|"trust"|"probes"|"escalations"|"terminal">("grid");
-  const [loading,     setLoading]     = useState(true);
-  const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
-  const [actionMsg,   setActionMsg]   = useState<string | null>(null);
+  const [agents,       setAgents]       = useState<Agent[]>([]);
+  const [matrix,       setMatrix]       = useState<TrustEntry[]>([]);
+  const [attestations, setAttestations] = useState<Attestation[]>([]);
+  const [probes,       setProbes]       = useState<Probe[]>([]);
+  const [escalations,  setEscalations]  = useState<Escalation[]>([]);
+  const [terminal,     setTerminal]     = useState<Terminal | null>(null);
+  const [activeTab,    setActiveTab]    = useState<"ring"|"trust"|"checks"|"alerts"|"log">("ring");
+  const [loading,      setLoading]      = useState(true);
+  const [countdown,    setCountdown]    = useState(REFRESH_SECS);
+  const [lastRefresh,  setLastRefresh]  = useState<Date | null>(null);
+  const [flash,        setFlash]        = useState<string | null>(null);
 
   const fetchAll = useCallback(async () => {
     try {
@@ -188,20 +204,26 @@ export default function AgentWatchback() {
       ]);
       const [s, m, a, p, e, t] = await Promise.all([
         statusRes.json(), matrixRes.json(), attestRes.json(),
-        probeRes.json(), escRes.json(), termRes.json()
+        probeRes.json(), escRes.json(), termRes.json(),
       ]);
-      if (s.ok)  setAgents(s.agents ?? []);
-      if (m.ok)  setMatrix(m.matrix ?? []);
-      if (a.ok)  setAttestations(a.attestations ?? []);
-      if (p.ok)  setProbes(p.probes ?? []);
-      if (e.ok)  setEscalations(e.escalations ?? []);
-      if (t.ok)  setTerminal(t);
+      if (s.ok) setAgents(s.agents ?? []);
+      if (m.ok) setMatrix(m.matrix ?? []);
+      if (a.ok) setAttestations(a.attestations ?? []);
+      if (p.ok) setProbes(p.probes ?? []);
+      if (e.ok) setEscalations(e.escalations ?? []);
+      if (t.ok) setTerminal(t);
       setLastRefresh(new Date());
-    } catch { /* network error */ }
+      setCountdown(REFRESH_SECS);
+    } catch { /* network */ }
     finally { setLoading(false); }
   }, [BASE]);
 
-  useEffect(() => { fetchAll(); const t = setInterval(fetchAll, 30_000); return () => clearInterval(t); }, [fetchAll]);
+  useEffect(() => {
+    fetchAll();
+    const refresh = setInterval(fetchAll, REFRESH_SECS * 1000);
+    const tick    = setInterval(() => setCountdown(c => Math.max(0, c - 1)), 1000);
+    return () => { clearInterval(refresh); clearInterval(tick); };
+  }, [fetchAll]);
 
   // ── Actions ──────────────────────────────────────────────────────────────
   async function emitHeartbeat(agentId: string) {
@@ -211,7 +233,7 @@ export default function AgentWatchback() {
       body: JSON.stringify({ agent_id: agentId }),
     });
     const d = await r.json();
-    if (d.ok) { setActionMsg(`Heartbeat #${d.beatSeq} sealed for ${agentId} · ${d.receipt}`); fetchAll(); }
+    if (d.ok) { setFlash(`Heartbeat #${d.beatSeq} recorded for ${agentId}`); fetchAll(); }
   }
 
   async function runProbe(proberId: string, targetId: string) {
@@ -221,7 +243,7 @@ export default function AgentWatchback() {
       body: JSON.stringify({ prober_id: proberId, target_id: targetId }),
     });
     const d = await r.json();
-    if (d.ok) { setActionMsg(`${d.probeType}: drift=${d.driftScore} → ${d.pass ? "PASS" : "FAIL"} · ${d.receipt}`); fetchAll(); }
+    if (d.ok) { setFlash(`Health check: drift ${d.driftScore}/100 → ${d.pass ? "PASS" : "FAIL"}`); fetchAll(); }
   }
 
   async function runAttest(attestingId: string, targetId: string) {
@@ -231,83 +253,103 @@ export default function AgentWatchback() {
       body: JSON.stringify({ attesting_id: attestingId, target_id: targetId, posture_score: 97 }),
     });
     const d = await r.json();
-    if (d.ok) { setActionMsg(`${d.attestingId} attested ${d.targetId} → posture ${d.postureScore} · ${d.receipt}`); fetchAll(); }
+    if (d.ok) { setFlash(`${attestingId} verified ${targetId} → posture score ${d.postureScore}`); fetchAll(); }
   }
 
-  // ── Trust lookup helper ──────────────────────────────────────────────────
-  function getTrust(watcherId: string, watchedId: string): TrustEntry | null {
+  function getTrust(watcherId: string, watchedId: string) {
     return matrix.find(m => m.watcher_id === watcherId && m.watched_id === watchedId) ?? null;
   }
-
-  function avgTrustFor(agentId: string): number {
+  function avgTrustFor(agentId: string) {
     const rows = matrix.filter(m => m.watched_id === agentId);
     if (!rows.length) return 100;
     return Math.round(rows.reduce((s, r) => s + r.score, 0) / rows.length);
   }
 
-  // ── Render helpers ───────────────────────────────────────────────────────
+  function fmtAgo(ts: string) {
+    try {
+      const diff = (Date.now() - new Date(ts).getTime()) / 1000;
+      if (diff < 60)   return `${Math.round(diff)}s ago`;
+      if (diff < 3600) return `${Math.round(diff / 60)}m ago`;
+      return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    } catch { return "—"; }
+  }
+
+  const onlineCount    = agents.filter(a => a.healthSignal === "green").length;
+  const hasEscalations = escalations.length > 0;
+
   const TABS = [
-    { id: "grid",       label: "Agent Ring",    icon: <Radio size={13}/>          },
-    { id: "trust",      label: "Trust Matrix",  icon: <Eye size={13}/>            },
-    { id: "probes",     label: "Probe Feed",    icon: <Zap size={13}/>            },
-    { id: "escalations",label: "Escalations",   icon: <AlertTriangle size={13}/>  },
-    { id: "terminal",   label: "Sovereignty Terminal", icon: <Lock size={13}/>    },
+    { id: "ring",   label: "Agent Ring",    icon: <Radio size={13}/>,         badge: agents.length || null },
+    { id: "trust",  label: "Trust Scores",  icon: <Eye size={13}/>            },
+    { id: "checks", label: "Health Checks", icon: <Zap size={13}/>,           badge: probes.filter(p=>!p.pass).length || null },
+    { id: "alerts", label: "Alerts",        icon: <AlertTriangle size={13}/>, badge: escalations.length || null, alert: hasEscalations },
+    { id: "log",    label: "Audit Log",     icon: <Lock size={13}/>           },
   ] as const;
 
-  // ── Layout ───────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen text-white" style={{ background: BG, fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ minHeight: "100vh", color: FG, fontFamily: "system-ui, -apple-system, sans-serif", background: BG }}>
+      <style>{`
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+        @keyframes spin  { to{transform:rotate(360deg)} }
+        * { box-sizing: border-box }
+        button:disabled { opacity:0.4;cursor:not-allowed }
+      `}</style>
 
-      {/* ── Hero ── */}
-      <div className="border-b" style={{ borderColor: BORDER, background: CARD }}>
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+      {/* ── Header ─────────────────────────────────────────────────────────── */}
+      <div style={{ borderBottom: `1px solid ${BORDER}`, background: CARD }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "20px 28px" }}>
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+
+            {/* Title */}
             <div>
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center border" style={{ background: `${CYAN}15`, borderColor: `${CYAN}40` }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 6 }}>
+                <div style={{ width: 40, height: 40, borderRadius: 12, background: `${CYAN}12`, border: `1px solid ${CYAN}30`, display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <Shield size={20} style={{ color: CYAN }} />
                 </div>
                 <div>
-                  <div className="text-xl font-bold text-white">Agent Watchback Suite</div>
-                  <div className="text-[11px] font-mono" style={{ color: `${CYAN}80` }}>FAM-AWB · GP-#2360–#2369 · Patent Pending GP-NP-145</div>
+                  <div style={{ fontWeight: 800, fontSize: "1.1rem" }}>Agent Protection Ring</div>
+                  <div style={{ fontSize: "0.68rem", color: MUTED, fontFamily: "monospace" }}>
+                    {agents.length === 0 ? "No agents connected" : `${onlineCount} of ${agents.length} online`}
+                    {" · "}{lastRefresh ? `Updated ${fmtAgo(lastRefresh.toISOString())}` : "Loading…"}
+                  </div>
                 </div>
               </div>
-              <p className="text-sm max-w-2xl" style={{ color: "rgba(255,255,255,0.5)" }}>
-                Mutual sovereign protection ring. Every agent watches every other agent's back.
-                The Quadradisic Governor adjudicates. Gov^Rnd relays. LSOA witnesses offline.
-                No single point of failure. No blind spot. No back turned.
+              <p style={{ color: MUTED, fontSize: "0.83rem", lineHeight: 1.6, maxWidth: 560 }}>
+                Every agent watches every other agent. If one goes silent, the others detect it and raise an alert — automatically.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+
+            {/* Controls */}
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              {/* Escalation badge */}
+              {hasEscalations && (
+                <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 8, border: `1px solid ${RED}40`, background: `${RED}10`, color: RED, fontSize: "0.78rem" }}>
+                  <AlertTriangle size={13} /> {escalations.length} alert{escalations.length !== 1 ? "s" : ""}
+                </div>
+              )}
               <button
                 onClick={() => { setLoading(true); fetchAll(); }}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg border text-xs font-mono transition-colors"
-                style={{ borderColor: BORDER, color: "rgba(255,255,255,0.5)" }}
+                style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 8, border: `1px solid ${BORDER}`, background: "rgba(255,255,255,0.04)", color: MUTED, fontSize: "0.78rem", cursor: "pointer" }}
               >
-                <RefreshCcw size={12} /> Refresh
+                <RefreshCw size={12} style={loading ? { animation: "spin 0.8s linear infinite" } : undefined} />
+                Refresh {!loading && <span style={{ color: "rgba(255,255,255,0.22)" }}>in {countdown}s</span>}
               </button>
-              {lastRefresh && (
-                <span className="text-[10px] font-mono" style={{ color: "rgba(255,255,255,0.25)" }}>
-                  {lastRefresh.toLocaleTimeString()}
-                </span>
-              )}
             </div>
           </div>
 
-          {/* ── KPI strip ── */}
-          {terminal && (
-            <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 mt-6">
+          {/* KPI strip */}
+          {terminal && agents.length > 0 && (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 10, marginTop: 20 }}>
               {[
-                { label: "Active Agents",    value: terminal.inventory.activeAgents,    color: CYAN  },
-                { label: "Heartbeats",       value: terminal.inventory.totalHeartbeats, color: GREEN },
-                { label: "Attestations",     value: terminal.inventory.attestations,    color: GOLD  },
-                { label: "Probes Passed",    value: terminal.inventory.probesPassed,    color: VIOLET},
-                { label: "Escalations",      value: terminal.inventory.escalations,     color: AMBER },
-                { label: "Avg Trust",        value: `${terminal.inventory.avgTrustScore}%`, color: terminal.inventory.avgTrustScore >= 80 ? GREEN : AMBER },
+                { label: "Agents Online",  value: terminal.inventory.activeAgents,    color: CYAN  },
+                { label: "Heartbeats",     value: terminal.inventory.totalHeartbeats, color: GREEN },
+                { label: "Verifications",  value: terminal.inventory.attestations,    color: GOLD  },
+                { label: "Checks Passed",  value: terminal.inventory.probesPassed,    color: VIOLET},
+                { label: "Active Alerts",  value: terminal.inventory.escalations,     color: terminal.inventory.escalations > 0 ? RED : GREEN },
+                { label: "Avg Trust",      value: `${terminal.inventory.avgTrustScore}%`, color: terminal.inventory.avgTrustScore >= 80 ? GREEN : AMBER },
               ].map(k => (
-                <div key={k.label} className="rounded-xl border p-3" style={{ borderColor: BORDER, background: "#0a1020" }}>
-                  <div className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.35)" }}>{k.label}</div>
-                  <div className="text-lg font-bold" style={{ color: k.color }}>{k.value}</div>
+                <div key={k.label} style={{ borderRadius: 10, border: `1px solid ${BORDER}`, background: CARDDP, padding: "10px 14px" }}>
+                  <div style={{ fontSize: "0.65rem", fontFamily: "monospace", color: MUTED, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 4 }}>{k.label}</div>
+                  <div style={{ fontSize: "1.15rem", fontWeight: 700, color: k.color }}>{k.value}</div>
                 </div>
               ))}
             </div>
@@ -315,149 +357,131 @@ export default function AgentWatchback() {
         </div>
       </div>
 
-      {/* ── Action flash ── */}
-      {actionMsg && (
-        <div className="max-w-7xl mx-auto px-6 pt-4">
-          <div className="rounded-lg border px-4 py-2.5 flex items-center justify-between text-xs font-mono" style={{ borderColor: `${GREEN}40`, background: `${GREEN}08`, color: GREEN }}>
-            <span><CheckCircle size={12} className="inline mr-2" />{actionMsg}</span>
-            <button onClick={() => setActionMsg(null)} className="opacity-50 hover:opacity-100">✕</button>
-          </div>
+      {/* ── Flash ──────────────────────────────────────────────────────────── */}
+      {flash && (
+        <div style={{ maxWidth: 1200, margin: "12px auto 0", padding: "0 28px" }}>
+          <Flash msg={flash} onDismiss={() => setFlash(null)} />
         </div>
       )}
 
-      {/* ── Tabs ── */}
-      <div className="border-b" style={{ borderColor: BORDER }}>
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex gap-0 overflow-x-auto">
-            {TABS.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className="flex items-center gap-2 px-4 py-3 text-xs font-mono uppercase tracking-widest border-b-2 transition-colors whitespace-nowrap"
-                style={{
-                  borderColor: activeTab === tab.id ? CYAN : "transparent",
-                  color: activeTab === tab.id ? CYAN : "rgba(255,255,255,0.4)",
-                }}
-              >
-                {tab.icon} {tab.label}
-              </button>
-            ))}
-          </div>
+      {/* ── Tabs ───────────────────────────────────────────────────────────── */}
+      <div style={{ borderBottom: `1px solid ${BORDER}` }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px", display: "flex", overflowX: "auto", gap: 0 }}>
+          {TABS.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
+              style={{
+                display: "flex", alignItems: "center", gap: 7,
+                padding: "12px 16px",
+                fontSize: "0.78rem", fontFamily: "monospace", textTransform: "uppercase", letterSpacing: "0.06em",
+                borderBottom: `2px solid ${activeTab === tab.id ? CYAN : "transparent"}`,
+                color: activeTab === tab.id ? CYAN : MUTED,
+                background: "none", border: "none", borderBottomStyle: "solid", borderBottomWidth: 2,
+                borderBottomColor: activeTab === tab.id ? CYAN : "transparent",
+                cursor: "pointer", whiteSpace: "nowrap",
+              }}
+            >
+              {tab.icon}
+              {tab.label}
+              {"badge" in tab && tab.badge ? (
+                <span style={{ padding: "1px 6px", borderRadius: 99, background: "alert" in tab && tab.alert ? `${RED}20` : `${CYAN}15`, color: "alert" in tab && tab.alert ? RED : CYAN, fontSize: "0.65rem" }}>
+                  {tab.badge}
+                </span>
+              ) : null}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      {/* ── Content ────────────────────────────────────────────────────────── */}
+      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "28px 28px 48px" }}>
 
-        {/* ═══════════════ AGENT RING ═══════════════ */}
-        {activeTab === "grid" && (
-          <div className="space-y-6">
-            <div className="text-xs font-mono uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.3)" }}>
-              AWBA-CR Heartbeat Chain · AWBB-CR Cross-Attestation · AWBF-CR Q-Gov Adjudication
-            </div>
-
-            {loading ? (
-              <div className="text-center py-20 text-sm font-mono" style={{ color: "rgba(255,255,255,0.3)" }}>
+        {/* ═══ AGENT RING ═══ */}
+        {activeTab === "ring" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            {loading && agents.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "60px 0", color: MUTED, fontSize: "0.88rem", fontFamily: "monospace" }}>
                 Scanning protection ring…
               </div>
             ) : agents.length === 0 ? (
-              <div className="text-center py-20 text-sm font-mono" style={{ color: "rgba(255,255,255,0.3)" }}>
-                No agents registered yet — emit a heartbeat to initialize the ring.
-              </div>
+              <EmptyRing onHeartbeat={() => emitHeartbeat("LSOA")} />
             ) : (
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }}>
                 {agents.map(agent => {
                   const meta   = ROLE_META[agent.role] ?? ROLE_META["peer"];
-                  const health = HEALTH[agent.healthSignal];
+                  const health = HEALTH_COLOR[agent.healthSignal] ?? MUTED;
                   const avgT   = avgTrustFor(agent.id);
                   const peers  = agents.filter(a => a.id !== agent.id);
                   return (
-                    <div
-                      key={agent.id}
-                      className="rounded-2xl border p-5 space-y-4 transition-all hover:border-opacity-60"
-                      style={{ borderColor: `${meta.color}30`, background: `${meta.color}06` }}
-                    >
+                    <div key={agent.id} style={{ borderRadius: 16, border: `1px solid ${meta.color}25`, background: `${meta.color}05`, padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
+
                       {/* Header */}
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-lg flex items-center justify-center border"
-                            style={{ background: `${meta.color}15`, borderColor: `${meta.color}40`, color: meta.color }}>
+                      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <div style={{ width: 36, height: 36, borderRadius: 10, background: `${meta.color}15`, border: `1px solid ${meta.color}35`, display: "flex", alignItems: "center", justifyContent: "center", color: meta.color }}>
                             {meta.icon}
                           </div>
                           <div>
-                            <div className="font-bold text-sm text-white">{agent.name}</div>
-                            <div className="text-[10px] font-mono" style={{ color: `${meta.color}80` }}>{meta.label}</div>
+                            <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>{agent.name}</div>
+                            <div style={{ fontSize: "0.7rem", color: meta.color, opacity: 0.8, marginTop: 1 }} title={meta.desc}>{meta.label}</div>
                           </div>
                         </div>
-                        <div className="flex flex-col items-end gap-1">
-                          <div className="flex items-center gap-1.5">
-                            <div className={`w-2 h-2 rounded-full ${health.pulse}`} style={{ background: health.color }} />
-                            <span className="text-[10px] font-mono capitalize" style={{ color: health.color }}>
-                              {agent.status}
-                            </span>
+
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 99, border: `1px solid ${health}35`, background: `${health}10` }}>
+                            <div style={{ width: 7, height: 7, borderRadius: "50%", background: health, animation: agent.healthSignal === "green" ? "pulse 2s ease infinite" : undefined }} />
+                            <span style={{ fontSize: "0.7rem", color: health }}>{HEALTH_LABEL[agent.healthSignal] ?? agent.status}</span>
                           </div>
                           {agent.offline_cap && (
-                            <div className="flex items-center gap-1">
+                            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                               <WifiOff size={9} style={{ color: VIOLET }} />
-                              <span className="text-[9px] font-mono" style={{ color: VIOLET }}>Offline-capable</span>
+                              <span style={{ fontSize: "0.65rem", color: VIOLET }}>Works offline</span>
                             </div>
                           )}
                         </div>
                       </div>
 
-                      {/* Trust + heartbeat */}
-                      <div className="flex items-center gap-4">
-                        <ScoreRing score={avgT} size={52} label="Trust" />
-                        <div className="flex-1 space-y-1">
+                      {/* Trust + last beat */}
+                      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                        <ScoreRing score={avgT} size={56} label="Trust" />
+                        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
                           {agent.latestBeat ? (
                             <>
-                              <div className="text-[10px] font-mono" style={{ color: "rgba(255,255,255,0.4)" }}>
-                                Beat #{agent.latestBeat.beat_seq}
+                              <div style={{ fontSize: "0.75rem", color: MUTEDHI }}>
+                                Heartbeat #{agent.latestBeat.beat_seq}
                               </div>
-                              <div className="text-[9px] font-mono break-all" style={{ color: "rgba(255,255,255,0.25)" }}>
-                                {agent.latestBeat.seal_tag?.slice(0, 20)}…
+                              <div style={{ fontSize: "0.72rem", color: MUTED }}>
+                                {fmtAgo(agent.latestBeat.beat_ts)}
                               </div>
-                              <div className="text-[9px] font-mono" style={{ color: "rgba(255,255,255,0.3)" }}>
-                                {new Date(agent.latestBeat.beat_ts).toLocaleString()}
+                              <div style={{ fontSize: "0.65rem", color: "rgba(255,255,255,0.18)", fontFamily: "monospace" }}>
+                                {agent.latestBeat.seal_tag?.slice(0, 22)}…
                               </div>
                             </>
                           ) : (
-                            <div className="text-[10px] font-mono" style={{ color: AMBER }}>No heartbeat yet</div>
+                            <div style={{ fontSize: "0.78rem", color: AMBER }}>No heartbeat yet</div>
                           )}
                           {agent.secondsSinceLastSeen > 0 && (
-                            <div className="text-[9px] font-mono" style={{ color: health.color }}>
+                            <div style={{ fontSize: "0.68rem", color: health }}>
                               Last seen {agent.secondsSinceLastSeen}s ago
                             </div>
                           )}
                         </div>
                       </div>
 
-                      {/* Actions */}
-                      <div className="flex flex-wrap gap-2 pt-1 border-t" style={{ borderColor: BORDER }}>
-                        <button
-                          onClick={() => emitHeartbeat(agent.id)}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-mono border transition-colors"
-                          style={{ borderColor: `${GREEN}40`, color: GREEN }}
-                        >
+                      {/* Action buttons */}
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, paddingTop: 8, borderTop: `1px solid ${BORDER}` }}>
+                        <button onClick={() => emitHeartbeat(agent.id)} style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 7, border: `1px solid ${GREEN}35`, color: GREEN, background: `${GREEN}08`, fontSize: "0.72rem", cursor: "pointer" }}>
                           <Activity size={10} /> Heartbeat
                         </button>
-                        {peers.slice(0, 2).map(peer => (
-                          <button
-                            key={peer.id}
-                            onClick={() => runProbe(agent.id, peer.id)}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-mono border transition-colors"
-                            style={{ borderColor: `${PINK}40`, color: PINK }}
-                          >
-                            <Zap size={10} /> Probe {peer.id}
+                        {peers.slice(0,1).map(peer => (
+                          <button key={peer.id} onClick={() => runProbe(agent.id, peer.id)} style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 7, border: `1px solid ${PINK}35`, color: PINK, background: `${PINK}08`, fontSize: "0.72rem", cursor: "pointer" }}>
+                            <Zap size={10} /> Check {peer.id}
                           </button>
                         ))}
-                        {peers.slice(0, 1).map(peer => (
-                          <button
-                            key={peer.id + "-attest"}
-                            onClick={() => runAttest(agent.id, peer.id)}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-mono border transition-colors"
-                            style={{ borderColor: `${GOLD}40`, color: GOLD }}
-                          >
-                            <ShieldCheck size={10} /> Attest {peer.id}
+                        {peers.slice(0,1).map(peer => (
+                          <button key={peer.id+"-att"} onClick={() => runAttest(agent.id, peer.id)} style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 7, border: `1px solid ${GOLD}35`, color: GOLD, background: `${GOLD}08`, fontSize: "0.72rem", cursor: "pointer" }}>
+                            <ShieldCheck size={10} /> Verify {peer.id}
                           </button>
                         ))}
                       </div>
@@ -467,296 +491,232 @@ export default function AgentWatchback() {
               </div>
             )}
 
-            {/* ── Protection pairing manifest ── */}
-            <div className="rounded-2xl border p-6 space-y-4" style={{ borderColor: BORDER, background: CARD }}>
-              <div className="font-bold text-sm text-white">Protection Pairing Manifest</div>
-              <div className="text-[11px] font-mono" style={{ color: "rgba(255,255,255,0.4)" }}>
-                AWBE-CR Gov^Rnd Watchback Bridge · AWBF-CR Quadradisic Governor Consensus
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-[11px] font-mono">
-                  <thead>
-                    <tr style={{ color: "rgba(255,255,255,0.35)" }}>
-                      <th className="text-left py-2 pr-4">Agent</th>
-                      <th className="text-left py-2 pr-4">Role</th>
-                      <th className="text-left py-2 pr-4">Watches</th>
-                      <th className="text-left py-2 pr-4">Watched By</th>
-                      <th className="text-left py-2">Relay</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[
-                      { agent: "QGOV",   watches: "GOVRND, SACL",    watchedBy: "LSOA, AGMF",  relay: "GOVRND" },
-                      { agent: "GOVRND", watches: "QGOV, AGMF",      watchedBy: "SACL, LSOA",  relay: "GOVRND" },
-                      { agent: "LSOA",   watches: "GOVRND, CRTA",    watchedBy: "QGOV, SACL",  relay: "Offline→sync" },
-                      { agent: "SACL",   watches: "LSOA, AGMF",      watchedBy: "QGOV, GOVRND",relay: "GOVRND" },
-                      { agent: "AGMF",   watches: "QGOV, CRTA",      watchedBy: "SACL, GOVRND",relay: "GOVRND" },
-                      { agent: "CRTA",   watches: "All (anchor)",     watchedBy: "All (verify)", relay: "GOVRND" },
-                    ].map(row => (
-                      <tr key={row.agent} style={{ borderTop: `1px solid ${BORDER}` }}>
-                        <td className="py-2 pr-4 font-bold" style={{ color: CYAN }}>{row.agent}</td>
-                        <td className="py-2 pr-4" style={{ color: "rgba(255,255,255,0.5)" }}>
-                          {ROLE_META[agents.find(a => a.id === row.agent)?.role ?? "peer"]?.label ?? "—"}
-                        </td>
-                        <td className="py-2 pr-4" style={{ color: GREEN }}>{row.watches}</td>
-                        <td className="py-2 pr-4" style={{ color: VIOLET }}>{row.watchedBy}</td>
-                        <td className="py-2" style={{ color: AMBER }}>{row.relay}</td>
+            {/* Pairing table — only when agents exist */}
+            {agents.length > 0 && (
+              <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 24 }}>
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ fontWeight: 700, fontSize: "0.95rem", marginBottom: 4 }}>Who watches whom</div>
+                  <div style={{ fontSize: "0.78rem", color: MUTED }}>Each agent is watched by at least two others. No single agent can go unnoticed.</div>
+                </div>
+                <div style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.8rem" }}>
+                    <thead>
+                      <tr style={{ borderBottom: `1px solid ${BORDER}` }}>
+                        {["Agent", "Role", "Watches", "Watched by", "Relay"].map(h => (
+                          <th key={h} style={{ textAlign: "left", padding: "8px 12px", color: MUTED, fontWeight: 600, fontSize: "0.68rem", fontFamily: "monospace", textTransform: "uppercase", letterSpacing: "0.06em" }}>{h}</th>
+                        ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {[
+                        { agent: "QGOV",   role: "adjudicator",     watches: "GOVRND, SACL",    watchedBy: "LSOA, AGMF",   relay: "GOVRND"     },
+                        { agent: "GOVRND", role: "backbone",         watches: "QGOV, AGMF",      watchedBy: "SACL, LSOA",   relay: "GOVRND"     },
+                        { agent: "LSOA",   role: "offline_witness",  watches: "GOVRND, CRTA",    watchedBy: "QGOV, SACL",   relay: "Offline→sync"},
+                        { agent: "SACL",   role: "peer",             watches: "LSOA, AGMF",      watchedBy: "QGOV, GOVRND", relay: "GOVRND"     },
+                        { agent: "AGMF",   role: "probe_source",     watches: "QGOV, CRTA",      watchedBy: "SACL, GOVRND", relay: "GOVRND"     },
+                        { agent: "CRTA",   role: "anchor",           watches: "All (anchor)",    watchedBy: "All (verify)", relay: "GOVRND"     },
+                      ].map(row => {
+                        const live = agents.find(a => a.id === row.agent);
+                        const health = live ? HEALTH_COLOR[live.healthSignal] : MUTED;
+                        return (
+                          <tr key={row.agent} style={{ borderBottom: `1px solid ${BORDER}` }}>
+                            <td style={{ padding: "10px 12px" }}>
+                              <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                                {live && <div style={{ width: 7, height: 7, borderRadius: "50%", background: health, flexShrink: 0 }} />}
+                                <span style={{ fontWeight: 700, color: CYAN }}>{row.agent}</span>
+                              </div>
+                            </td>
+                            <td style={{ padding: "10px 12px", color: MUTED, fontSize: "0.75rem" }}>{ROLE_META[row.role]?.label ?? row.role}</td>
+                            <td style={{ padding: "10px 12px", color: GREEN, fontSize: "0.75rem" }}>{row.watches}</td>
+                            <td style={{ padding: "10px 12px", color: VIOLET, fontSize: "0.75rem" }}>{row.watchedBy}</td>
+                            <td style={{ padding: "10px 12px", color: AMBER, fontSize: "0.75rem" }}>{row.relay}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
 
-        {/* ═══════════════ TRUST MATRIX ═══════════════ */}
+        {/* ═══ TRUST SCORES ═══ */}
         {activeTab === "trust" && (
-          <div className="space-y-6">
-            <div className="text-xs font-mono uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.3)" }}>
-              AWBF-CR Quadradisic Governor · Pulse·Posture·Provenance·Proximity → composite 0–100
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <div style={{ fontSize: "0.82rem", color: MUTED, lineHeight: 1.6, maxWidth: 560 }}>
+              Each score (0–100) shows how much one agent trusts another, based on four dimensions: how recently it sent a heartbeat, its security posture, its chain history, and how close it is on the network.
+            </div>
+
+            {/* Formula card */}
+            <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 20 }}>
+              <div style={{ fontWeight: 600, fontSize: "0.88rem", marginBottom: 14 }}>How the trust score is calculated</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10 }}>
+                {[
+                  { dim: "Heartbeat",  weight: "40%", color: GREEN,  desc: "Is the agent alive and sending on time?" },
+                  { dim: "Posture",    weight: "25%", color: CYAN,   desc: "Did it pass its last security check?" },
+                  { dim: "Chain",      weight: "20%", color: VIOLET, desc: "Is its audit trail unbroken?" },
+                  { dim: "Proximity",  weight: "15%", color: AMBER,  desc: "How close is it on the network?" },
+                ].map(d => (
+                  <div key={d.dim} style={{ borderRadius: 10, border: `1px solid ${d.color}25`, background: `${d.color}08`, padding: 14 }}>
+                    <div style={{ fontWeight: 700, fontSize: "0.85rem", color: d.color }}>{d.dim}</div>
+                    <div style={{ fontSize: "0.7rem", color: MUTED, fontFamily: "monospace", marginBottom: 6 }}>{d.weight}</div>
+                    <div style={{ fontSize: "0.72rem", color: MUTEDHI, lineHeight: 1.4 }}>{d.desc}</div>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {matrix.length === 0 ? (
-              <div className="text-center py-20 text-sm font-mono" style={{ color: "rgba(255,255,255,0.3)" }}>
-                No trust scores recorded yet — emit heartbeats and attestations first.
+              <div style={{ textAlign: "center", padding: "40px 0", color: MUTED, fontSize: "0.88rem" }}>
+                No trust scores yet — send heartbeats and run health checks first.
               </div>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
                 {matrix.map(entry => (
-                  <div key={`${entry.watcher_id}-${entry.watched_id}`}
-                    className="rounded-2xl border p-5 space-y-3"
-                    style={{ borderColor: BORDER, background: CARD }}>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-sm font-bold text-white">
+                  <div key={`${entry.watcher_id}-${entry.watched_id}`} style={{ borderRadius: 14, border: `1px solid ${BORDER}`, background: CARD, padding: 20 }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.88rem", fontWeight: 700 }}>
                         <span style={{ color: CYAN }}>{entry.watcher_id}</span>
-                        <ChevronRight size={14} style={{ color: "rgba(255,255,255,0.3)" }} />
+                        <ChevronRight size={13} style={{ color: MUTED }} />
                         <span style={{ color: VIOLET }}>{entry.watched_id}</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <ScoreRing score={entry.score} size={42} />
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <ScoreRing score={entry.score} size={44} />
                         {entry.delta !== 0 && (
-                          <span className="text-[10px] font-mono" style={{ color: entry.delta > 0 ? GREEN : RED }}>
+                          <span style={{ fontSize: "0.72rem", fontFamily: "monospace", color: entry.delta > 0 ? GREEN : RED }}>
                             {entry.delta > 0 ? "+" : ""}{entry.delta}
                           </span>
                         )}
                       </div>
                     </div>
-                    <div className="space-y-1.5">
-                      <QGovBar label="Pulse"      value={entry.pulse}      color={GREEN}  />
-                      <QGovBar label="Posture"    value={entry.posture}    color={CYAN}   />
-                      <QGovBar label="Provenance" value={entry.provenance} color={VIOLET} />
-                      <QGovBar label="Proximity"  value={entry.proximity}  color={AMBER}  />
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                      <DimBar label="Heartbeat" value={entry.pulse}      color={GREEN}  title="Heartbeat freshness (40% weight)" />
+                      <DimBar label="Posture"   value={entry.posture}    color={CYAN}   title="Security posture check (25% weight)" />
+                      <DimBar label="Chain"     value={entry.provenance} color={VIOLET} title="Audit chain integrity (20% weight)" />
+                      <DimBar label="Proximity" value={entry.proximity}  color={AMBER}  title="Network closeness (15% weight)" />
                     </div>
-                    <div className="text-[9px] font-mono" style={{ color: "rgba(255,255,255,0.2)" }}>
-                      {new Date(entry.computed_at).toLocaleString()}
+                    <div style={{ fontSize: "0.65rem", color: MUTED, marginTop: 10, fontFamily: "monospace" }}>
+                      {fmtAgo(entry.computed_at)}
                     </div>
                   </div>
                 ))}
               </div>
             )}
-
-            {/* Manual trust compute */}
-            <div className="rounded-2xl border p-6" style={{ borderColor: BORDER, background: CARD }}>
-              <div className="font-bold text-sm text-white mb-4">Compute Q-Gov Trust Score</div>
-              <div className="text-[11px] font-mono mb-4" style={{ color: "rgba(255,255,255,0.4)" }}>
-                AWBF-CR formula: Pulse×0.40 + Posture×0.25 + Provenance×0.20 + Proximity×0.15
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {[
-                  { dim: "Pulse",      weight: "40%", color: GREEN,  desc: "Live heartbeat freshness" },
-                  { dim: "Posture",    weight: "25%", color: CYAN,   desc: "Capability attestation score" },
-                  { dim: "Provenance", weight: "20%", color: VIOLET, desc: "CRTA chain integrity" },
-                  { dim: "Proximity",  weight: "15%", color: AMBER,  desc: "Network adjacency / relay hops" },
-                ].map(d => (
-                  <div key={d.dim} className="rounded-xl border p-3" style={{ borderColor: `${d.color}30`, background: `${d.color}08` }}>
-                    <div className="font-bold text-xs" style={{ color: d.color }}>{d.dim}</div>
-                    <div className="text-[10px] font-mono mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>{d.weight}</div>
-                    <div className="text-[9px] mt-1" style={{ color: "rgba(255,255,255,0.35)" }}>{d.desc}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         )}
 
-        {/* ═══════════════ PROBE FEED ═══════════════ */}
-        {activeTab === "probes" && (
-          <div className="space-y-4">
-            <div className="text-xs font-mono uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.3)" }}>
-              AWBH-CR Adversarial Probe · AGMF payloads · drift score 0–100
+        {/* ═══ HEALTH CHECKS ═══ */}
+        {activeTab === "checks" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={{ fontSize: "0.82rem", color: MUTED, lineHeight: 1.6, maxWidth: 560 }}>
+              Agents run health checks on each other to confirm they haven't been tampered with. A "drift" score above 50 means something unexpected changed.
             </div>
 
-            {/* Quick probe launcher */}
-            <div className="rounded-2xl border p-5" style={{ borderColor: BORDER, background: CARD }}>
-              <div className="font-bold text-sm text-white mb-3">Launch Probe</div>
-              <div className="flex flex-wrap gap-2">
-                {agents.slice(0, 3).map(prober =>
-                  agents.filter(t => t.id !== prober.id).slice(0, 2).map(target => (
-                    <button
-                      key={`${prober.id}→${target.id}`}
-                      onClick={() => runProbe(prober.id, target.id)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-mono transition-colors"
-                      style={{ borderColor: `${PINK}40`, color: PINK }}
-                    >
-                      <Zap size={11} /> {prober.id} → {target.id}
-                    </button>
-                  ))
-                )}
+            {agents.length >= 2 && (
+              <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 18 }}>
+                <div style={{ fontWeight: 600, fontSize: "0.88rem", marginBottom: 12 }}>Run a health check now</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {agents.slice(0,3).flatMap(prober =>
+                    agents.filter(t => t.id !== prober.id).slice(0,2).map(target => (
+                      <button key={`${prober.id}→${target.id}`} onClick={() => runProbe(prober.id, target.id)}
+                        style={{ display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8, border: `1px solid ${PINK}35`, color: PINK, background: `${PINK}08`, fontSize: "0.75rem", cursor: "pointer" }}>
+                        <Zap size={11} /> {prober.id} checks {target.id}
+                      </button>
+                    ))
+                  )}
+                </div>
               </div>
-            </div>
+            )}
 
             {probes.length === 0 ? (
-              <div className="text-center py-12 text-sm font-mono" style={{ color: "rgba(255,255,255,0.3)" }}>No probes run yet.</div>
-            ) : (
-              <div className="space-y-3">
-                {probes.map(p => (
-                  <div key={p.id} className="rounded-xl border p-4" style={{ borderColor: p.pass ? `${GREEN}30` : `${RED}30`, background: p.pass ? `${GREEN}06` : `${RED}06` }}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        {p.pass
-                          ? <CheckCircle size={14} style={{ color: GREEN }} />
-                          : <XCircle size={14} style={{ color: RED }} />
-                        }
-                        <span className="text-xs font-bold text-white">{p.prober_id} → {p.target_id}</span>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded border" style={{ borderColor: `${PINK}30`, color: PINK }}>
-                          {p.probe_type}
-                        </span>
+              <div style={{ textAlign: "center", padding: "40px 0", color: MUTED, fontSize: "0.88rem" }}>No health checks run yet.</div>
+            ) : probes.map(p => (
+              <div key={p.id} style={{ borderRadius: 12, border: `1px solid ${p.pass ? GREEN : RED}30`, background: `${p.pass ? GREEN : RED}06`, padding: 18 }}>
+                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    {p.pass
+                      ? <CheckCircle size={16} style={{ color: GREEN, flexShrink: 0 }} />
+                      : <XCircle    size={16} style={{ color: RED,   flexShrink: 0 }} />
+                    }
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: "0.88rem" }}>
+                        {p.prober_id} checked {p.target_id}
+                        <span style={{ fontWeight: 400, color: p.pass ? GREEN : RED }}> — {p.pass ? "PASS" : "FAIL"}</span>
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <ScoreRing score={Math.max(0, 100 - p.drift_score)} size={36} label="Clean" />
-                        <div className="text-right">
-                          <div className="text-[10px] font-mono" style={{ color: p.pass ? GREEN : RED }}>drift {p.drift_score}/100</div>
-                          <div className="text-[9px] font-mono" style={{ color: "rgba(255,255,255,0.3)" }}>
-                            {new Date(p.probed_at).toLocaleString()}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-[10px] font-mono mt-2" style={{ color: "rgba(255,255,255,0.4)" }}>{p.detail}</div>
-                    <div className="text-[9px] font-mono mt-1 break-all" style={{ color: "rgba(255,255,255,0.2)" }}>
-                      AWBH-CR · {p.seal_tag?.slice(0, 24)}…
+                      <div style={{ fontSize: "0.75rem", color: MUTED, marginTop: 3 }}>{p.detail}</div>
                     </div>
                   </div>
-                ))}
+                  <div style={{ textAlign: "right", flexShrink: 0 }}>
+                    <ScoreRing score={Math.max(0, 100 - p.drift_score)} size={40} label="Clean" />
+                    <div style={{ fontSize: "0.65rem", color: MUTED, marginTop: 4 }}>{fmtAgo(p.probed_at)}</div>
+                  </div>
+                </div>
               </div>
-            )}
+            ))}
           </div>
         )}
 
-        {/* ═══════════════ ESCALATIONS ═══════════════ */}
-        {activeTab === "escalations" && (
-          <div className="space-y-4">
-            <div className="text-xs font-mono uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.3)" }}>
-              AWBD-CR Dead-Agent Escalation · Graduated response: warn → quarantine → isolate
-            </div>
-
-            {/* LSOA Offline Sync panel */}
-            <div className="rounded-2xl border p-5" style={{ borderColor: `${VIOLET}40`, background: `${VIOLET}08` }}>
-              <div className="flex items-center gap-2 mb-3">
-                <WifiOff size={14} style={{ color: VIOLET }} />
-                <div className="font-bold text-sm text-white">LSOA Offline Sync (AWBG-CR)</div>
-              </div>
-              <p className="text-[11px] mb-3" style={{ color: "rgba(255,255,255,0.5)" }}>
-                When the Local Sovereign Operator Agent operates air-gapped, it accumulates heartbeat receipts locally.
-                On reconnect, the Merkle gap proof verifies the offline chain's integrity before gap-filling the ledger.
-                Every offline beat is CRTA-sealed — replay attacks are cryptographically impossible.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { label: "AWBG-CR: Gap-fill verified by Merkle root", color: VIOLET },
-                  { label: "AWBD-CR: Offline escalation receipts queued", color: AMBER },
-                  { label: "AWBA-CR: Chain continuity proven on reconnect", color: GREEN },
-                ].map(b => (
-                  <div key={b.label} className="flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1 rounded-full border"
-                    style={{ borderColor: `${b.color}40`, color: b.color }}>
-                    <CheckCircle size={9} /> {b.label}
-                  </div>
-                ))}
+        {/* ═══ ALERTS ═══ */}
+        {activeTab === "alerts" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {/* Offline sync note */}
+            <div style={{ background: `${VIOLET}08`, border: `1px solid ${VIOLET}30`, borderRadius: 12, padding: 18, display: "flex", gap: 12 }}>
+              <Info size={16} style={{ color: VIOLET, flexShrink: 0, marginTop: 1 }} />
+              <div style={{ fontSize: "0.82rem", color: MUTEDHI, lineHeight: 1.6 }}>
+                <strong style={{ color: VIOLET }}>Offline agents:</strong> When an agent reconnects after being offline, it uploads its local records and the system verifies nothing was tampered with during the gap.
               </div>
             </div>
 
             {escalations.length === 0 ? (
-              <div className="text-center py-12 text-sm font-mono" style={{ color: "rgba(255,255,255,0.3)" }}>No escalations — ring is clean.</div>
-            ) : (
-              <div className="space-y-3">
-                {escalations.map(e => (
-                  <div key={e.id} className="rounded-xl border p-4"
-                    style={{ borderColor: `${ACTIONS[e.action_taken] ?? AMBER}40`, background: `${ACTIONS[e.action_taken] ?? AMBER}08` }}>
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        <ShieldOff size={14} style={{ color: ACTIONS[e.action_taken] ?? AMBER }} />
-                        <span className="text-xs font-bold text-white">{e.missing_agent}</span>
-                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded border"
-                          style={{ borderColor: `${ACTIONS[e.action_taken]}40`, color: ACTIONS[e.action_taken] ?? AMBER }}>
-                          {e.action_taken}
-                        </span>
+              <div style={{ textAlign: "center", padding: "40px 0" }}>
+                <CheckCircle size={32} style={{ color: GREEN, margin: "0 auto 12px" }} />
+                <div style={{ color: GREEN, fontWeight: 600, fontSize: "0.95rem" }}>No active alerts</div>
+                <div style={{ color: MUTED, fontSize: "0.82rem", marginTop: 6 }}>All agents are accounted for.</div>
+              </div>
+            ) : escalations.map(e => (
+              <div key={e.id} style={{ borderRadius: 12, border: `1px solid ${ACTION_COLOR[e.action_taken] ?? AMBER}35`, background: `${ACTION_COLOR[e.action_taken] ?? AMBER}08`, padding: 18 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <ShieldOff size={16} style={{ color: ACTION_COLOR[e.action_taken] ?? AMBER, flexShrink: 0 }} />
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>{e.missing_agent} went silent</div>
+                      <div style={{ fontSize: "0.78rem", color: MUTED, marginTop: 3 }}>
+                        Reported by {e.reporter_id} · {e.missed_beats} missed heartbeats
                       </div>
-                      <div className="text-right">
-                        <div className="text-[10px] font-mono" style={{ color: RED }}>{e.missed_beats} missed beats</div>
-                        <div className="text-[9px] font-mono" style={{ color: "rgba(255,255,255,0.3)" }}>
-                          {new Date(e.escalated_at).toLocaleString()}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-[10px] font-mono mt-1.5" style={{ color: "rgba(255,255,255,0.4)" }}>
-                      Reported by: <span style={{ color: CYAN }}>{e.reporter_id}</span>
                     </div>
                   </div>
-                ))}
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+                    <span style={{ padding: "3px 10px", borderRadius: 99, border: `1px solid ${ACTION_COLOR[e.action_taken] ?? AMBER}40`, color: ACTION_COLOR[e.action_taken] ?? AMBER, fontSize: "0.72rem", fontWeight: 600, textTransform: "capitalize" }}>
+                      {e.action_taken}
+                    </span>
+                    <span style={{ fontSize: "0.65rem", color: MUTED }}>{fmtAgo(e.escalated_at)}</span>
+                  </div>
+                </div>
               </div>
-            )}
+            ))}
           </div>
         )}
 
-        {/* ═══════════════ SOVEREIGNTY TERMINAL ═══════════════ */}
-        {activeTab === "terminal" && terminal && (
-          <div className="space-y-6">
-            <div className="text-xs font-mono uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.3)" }}>
-              AWBQ-CR Sovereignty Terminal · Sealed immutable audit · OSCAL-exportable
+        {/* ═══ AUDIT LOG ═══ */}
+        {activeTab === "log" && terminal && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <div style={{ fontSize: "0.82rem", color: MUTED, lineHeight: 1.6, maxWidth: 560 }}>
+              A sealed, tamper-proof record of every action taken across your protection ring. This log is cryptographically chained and can be exported as evidence.
             </div>
 
             {/* Inventory */}
-            <div className="rounded-2xl border p-6" style={{ borderColor: BORDER, background: CARD }}>
-              <div className="font-bold text-sm text-white mb-4">Ring Inventory</div>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 24 }}>
+              <div style={{ fontWeight: 700, marginBottom: 16 }}>Ring Summary</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16 }}>
                 {Object.entries(terminal.inventory).map(([k, v]) => (
-                  <div key={k} className="flex items-center gap-3">
-                    <div className="w-2 h-2 rounded-full" style={{ background: CYAN }} />
+                  <div key={k} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ width: 6, height: 6, borderRadius: "50%", background: CYAN, flexShrink: 0 }} />
                     <div>
-                      <div className="text-[9px] font-mono uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.35)" }}>
+                      <div style={{ fontSize: "0.65rem", color: MUTED, textTransform: "capitalize" }}>
                         {k.replace(/([A-Z])/g, " $1").trim()}
                       </div>
-                      <div className="text-sm font-bold text-white">{v}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Patent manifest */}
-            <div className="rounded-2xl border p-6" style={{ borderColor: BORDER, background: CARD }}>
-              <div className="font-bold text-sm text-white mb-4">Patent Manifest — GP-NP-145</div>
-              <div className="grid gap-2 md:grid-cols-2">
-                {[
-                  { cr: "AWBA-CR", name: "Heartbeat Chain",            desc: "CRTA-sealed 30-s beat; each agent signs the prior receipt before emitting its own — break any link, the chain fails." },
-                  { cr: "AWBB-CR", name: "Cross-Attestation Receipt",  desc: "Agent A certifies Agent B's capability posture; posture drop below 80 triggers automatic drift flag." },
-                  { cr: "AWBC-CR", name: "Watchback Quorum Gate",      desc: "3-of-N agents must co-attest before any high-risk action executes. Offline LSOA votes via queued receipts." },
-                  { cr: "AWBD-CR", name: "Dead-Agent Escalation",      desc: "Missed beats trigger graduated response: warn → quarantine → isolate. LSOA generates offline escalation receipts." },
-                  { cr: "AWBE-CR", name: "Gov^Rnd Watchback Bridge",   desc: "Gov^Rnd relays bilateral cross-agent channels into the main chain — the backbone every agent pair routes through." },
-                  { cr: "AWBF-CR", name: "Q-Gov Consensus Score",      desc: "Quadradisic 4D trust: Pulse×0.40 + Posture×0.25 + Provenance×0.20 + Proximity×0.15 = composite 0–100." },
-                  { cr: "AWBG-CR", name: "Offline Sync Protocol",      desc: "LSOA gap-fills on reconnect; Merkle gap proof verifies offline chain integrity before replay into the ledger." },
-                  { cr: "AWBH-CR", name: "Adversarial Probe",          desc: "Peers probe each other with AGMF payloads — fragility injection, replay simulation, identity spoof, drift scan." },
-                  { cr: "AWBI-CR", name: "Trust Score Ledger",         desc: "Running 0–100 per peer pair; graduated response on drop. Score history is the full sovereign trust audit trail." },
-                  { cr: "AWBQ-CR", name: "Sovereignty Terminal",       desc: "Sealed immutable audit of all agent interactions; CRTA chain; exportable as OSCAL evidence artifact." },
-                ].map(p => (
-                  <div key={p.cr} className="flex gap-3 p-3 rounded-xl border" style={{ borderColor: BORDER }}>
-                    <div className="shrink-0">
-                      <div className="text-[10px] font-bold font-mono" style={{ color: CYAN }}>{p.cr}</div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] font-bold text-white">{p.name}</div>
-                      <div className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.45)" }}>{p.desc}</div>
+                      <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>{v}</div>
                     </div>
                   </div>
                 ))}
@@ -764,20 +724,41 @@ export default function AgentWatchback() {
             </div>
 
             {/* Seal */}
-            <div className="rounded-xl border px-5 py-3 flex items-center justify-between" style={{ borderColor: `${GREEN}30`, background: `${GREEN}06` }}>
-              <div className="flex items-center gap-2">
+            <div style={{ borderRadius: 10, border: `1px solid ${GREEN}30`, background: `${GREEN}06`, padding: "12px 18px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <ShieldCheck size={14} style={{ color: GREEN }} />
-                <span className="text-[11px] font-mono text-white">AWBQ-CR Terminal Seal</span>
+                <span style={{ fontSize: "0.8rem", fontWeight: 600, color: GREEN }}>Audit log is sealed and verified</span>
               </div>
-              <div className="text-[10px] font-mono break-all" style={{ color: `${GREEN}80` }}>
+              <div style={{ fontSize: "0.68rem", fontFamily: "monospace", color: `${GREEN}80`, wordBreak: "break-all" }}>
                 {terminal.sealTag}
               </div>
             </div>
 
-            {/* Footer */}
-            <div className="text-[9px] font-mono uppercase tracking-widest pt-4 border-t" style={{ borderColor: BORDER, color: "rgba(255,255,255,0.2)" }}>
-              Guardian Posse, LLC · FAM-AWB · GP-#2360–#2369 · Patent Pending GP-NP-145 · Filed 2026-08-15 ·
-              Agent Watchback Suite · Q-Gov · Gov^Rnd · LSOA · AGMF · SACL · CRTA · All rights reserved
+            {/* Capabilities */}
+            <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 24 }}>
+              <div style={{ fontWeight: 700, marginBottom: 14 }}>How the protection ring works</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 10 }}>
+                {[
+                  { title: "Heartbeat Chain",       desc: "Each agent signs the previous agent's heartbeat before sending its own. Break any link and the chain fails." },
+                  { title: "Cross-Verification",    desc: "Agent A certifies Agent B's security posture. If B drops below 80, a drift flag triggers automatically." },
+                  { title: "Quorum Gate",            desc: "High-risk actions require 3 agents to co-approve. Offline agents vote via queued receipts." },
+                  { title: "Missed-Beat Alert",      desc: "Missed heartbeats trigger a graduated response: warn → quarantine → isolate." },
+                  { title: "Offline Sync",           desc: "When LSOA reconnects after offline operation, its local records are verified before being merged." },
+                  { title: "Trust Score Ledger",     desc: "Running 0–100 per agent pair. Score history is your full sovereign trust audit trail." },
+                ].map(c => (
+                  <div key={c.title} style={{ borderRadius: 10, border: `1px solid ${BORDER}`, padding: "14px 16px", display: "flex", gap: 10 }}>
+                    <CheckCircle size={14} style={{ color: CYAN, flexShrink: 0, marginTop: 2 }} />
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: "0.85rem", marginBottom: 4 }}>{c.title}</div>
+                      <div style={{ fontSize: "0.75rem", color: MUTED, lineHeight: 1.5 }}>{c.desc}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ fontSize: "0.65rem", color: "rgba(255,255,255,0.15)", fontFamily: "monospace", textAlign: "center", paddingTop: 16, borderTop: `1px solid ${BORDER}` }}>
+              Guardian Posse, LLC · Agent Watchback Suite · GP-#2360–#2369 · Patent Pending GP-NP-145 · All rights reserved
             </div>
           </div>
         )}
