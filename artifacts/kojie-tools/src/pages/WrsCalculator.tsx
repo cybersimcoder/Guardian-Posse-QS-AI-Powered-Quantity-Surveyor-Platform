@@ -114,8 +114,8 @@ export default function WrsCalculator() {
   const [activeTest, setActiveTest] = useState<"wrs" | "sign">("wrs");
 
   // WRS state
-  const [bgRaw,      setBgRaw]      = useState(params.bg  ?? "118 124 131 138 122 135 127 142 119 133");
-  const [svRaw,      setSvRaw]      = useState(params.sv  ?? "129 141 136 152 127 144 138 148 131 140");
+  const [bgRaw,      setBgRaw]      = useState(params.bg  ?? "0.12 0.18 0.09 0.15 0.21 0.11 0.17 0.14 0.20 0.08 0.16 0.13 0.19 0.10 0.22 0.07 0.14 0.11 0.18 0.13");
+  const [svRaw,      setSvRaw]      = useState(params.sv  ?? "0.19 0.27 0.15 0.31 0.24 0.18 0.35 0.22 0.29 0.16 0.33 0.21 0.28 0.17 0.38 0.14 0.25 0.20 0.30 0.23");
   const [showWrsDetails, setShowWrsDetails] = useState(false);
 
   // Sign Test state
