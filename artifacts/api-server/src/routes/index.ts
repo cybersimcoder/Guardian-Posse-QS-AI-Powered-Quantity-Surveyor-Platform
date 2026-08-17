@@ -473,6 +473,12 @@ router.use(hnlPublicRouter);            // POST /hn-logs/ingest — Pi bearer to
 import { bbwPublicRouter, bbwPrivateRouter } from "./hak5-bbw.js";
 router.use(bbwPublicRouter);            // POST /hak5-bbw/usb-report, /hak5-bbw/loot — PENTEST/KOJIE key
 
+// FAM-HTB — Hak5 RTOS Telemetry Bridge (GP-#2210–#2219)
+// SSE /stream, GET /health, GET /receipts are public for dashboard polling.
+// All mutating endpoints enforce Bearer PENTEST_API_KEY internally — safe before auth wall.
+import { hak5RtosRouter } from "./hak5-rtos.js";
+router.use(hak5RtosRouter);
+
 // FAM-LCH — Local Channel Hub public endpoints (GP-#2290–#2299)
 // No auth — localhost trust model. POST /send, GET /feed (SSE), GET /status, POST /subscribe
 import { lchPublicRouter, lchProtectedRouter } from "./lch.js";
@@ -1108,12 +1114,6 @@ router.use(auditExportRouter);
 // unauthenticated callers (including gp_kb_summary which is intentionally open).
 import mcpIntelRouter from "./mcp-intelligence.js";
 router.use(mcpIntelRouter);
-
-// ── FAM-HTB Hak5 RTOS Telemetry Bridge — MUST be before protectedRouter.
-// SSE /stream and /health are intentionally public for dashboard polling;
-// mutating endpoints enforce Bearer PENTEST_API_KEY internally.
-import { hak5RtosRouter } from "./hak5-rtos.js";
-router.use(hak5RtosRouter);
 
 // ── FAM-HNS Home Network Sovereignty Suite (GP-#1613–#1622) ──────────────────
 // Grandma-friendly home network protection. POST /hns/deploy is intentionally

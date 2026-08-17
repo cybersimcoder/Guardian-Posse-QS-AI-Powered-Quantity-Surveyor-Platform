@@ -160,6 +160,21 @@ const sseClients = new Set<Response>();
 const telemetryBus: TelemetryEvent[] = [];
 const BUS_CAP = 200;
 
+// ── Per-schema receipt ring buffer ─────────────────────────────────────────────
+// Stores the last 20 full receipts for each device schema so the UI can fetch
+// past results after reconnecting (the SSE stream only delivers live events).
+const RECEIPT_RING = new Map<string, Record<string, unknown>[]>();
+const RECEIPT_CAP  = 20;
+
+function storeReceipt(receipt: Record<string, unknown>) {
+  const schema = receipt.schema as string;
+  if (!schema) return;
+  if (!RECEIPT_RING.has(schema)) RECEIPT_RING.set(schema, []);
+  const ring = RECEIPT_RING.get(schema)!;
+  ring.push(receipt);
+  if (ring.length > RECEIPT_CAP) ring.splice(0, ring.length - RECEIPT_CAP);
+}
+
 function publishTelemetry(ev: TelemetryEvent) {
   telemetryBus.push(ev);
   if (telemetryBus.length > BUS_CAP) telemetryBus.splice(0, telemetryBus.length - BUS_CAP);
@@ -221,7 +236,7 @@ function emitFromReceipt(receipt: Record<string, unknown>, summary: string) {
 
 // ── GET /api/hak5-rtos/health — public ────────────────────────────────────────
 
-hak5RtosRouter.get("/api/hak5-rtos/health", (_req, res) => {
+hak5RtosRouter.get("/hak5-rtos/health", (_req, res) => {
   res.json({
     ok:       true,
     family:   "FAM-HTB",
@@ -247,7 +262,7 @@ const AttachSchema = z.object({
   note:       z.string().optional(),
 });
 
-hak5RtosRouter.post("/api/hak5-rtos/attach", requireHtbKey, (req: Request, res: Response) => {
+hak5RtosRouter.post("/hak5-rtos/attach", requireHtbKey, (req: Request, res: Response) => {
   const p = AttachSchema.safeParse(req.body);
   if (!p.success) { res.status(400).json({ ok: false, error: z.prettifyError(p.error) }); return; }
   const d = p.data;
@@ -271,7 +286,7 @@ const OmgSchema = z.object({
   note:             z.string().optional(),
 });
 
-hak5RtosRouter.post("/api/hak5-rtos/omg-guard", requireHtbKey, (req: Request, res: Response) => {
+hak5RtosRouter.post("/hak5-rtos/omg-guard", requireHtbKey, (req: Request, res: Response) => {
   const p = OmgSchema.safeParse(req.body);
   if (!p.success) { res.status(400).json({ ok: false, error: z.prettifyError(p.error) }); return; }
   const d = p.data;
@@ -312,7 +327,7 @@ const SharkSchema = z.object({
   note:          z.string().optional(),
 });
 
-hak5RtosRouter.post("/api/hak5-rtos/shark-gate", requireHtbKey, (req: Request, res: Response) => {
+hak5RtosRouter.post("/hak5-rtos/shark-gate", requireHtbKey, (req: Request, res: Response) => {
   const p = SharkSchema.safeParse(req.body);
   if (!p.success) { res.status(400).json({ ok: false, error: z.prettifyError(p.error) }); return; }
   const d = p.data;
@@ -323,6 +338,7 @@ hak5RtosRouter.post("/api/hak5-rtos/shark-gate", requireHtbKey, (req: Request, r
     data: { captureId, packetCount: d.packetCount, byteCount: d.byteCount,
       topProtos: d.topProtos ?? [], suspiciousIps: d.suspiciousIps ?? [], note: d.note ?? "" },
   });
+  storeReceipt(receipt);
   emitFromReceipt(receipt, `Shark Jack v1 — ${d.packetCount} pkts / ${(d.byteCount/1024).toFixed(1)} KB gated`);
   res.json({ ok: true, receipt, captureId, schema: "HTBC-CR", invention: "GP-#2212" });
 });
@@ -338,7 +354,7 @@ const SquirrelSchema = z.object({
   note:         z.string().optional(),
 });
 
-hak5RtosRouter.post("/api/hak5-rtos/squirrel-drain", requireHtbKey, (req: Request, res: Response) => {
+hak5RtosRouter.post("/hak5-rtos/squirrel-drain", requireHtbKey, (req: Request, res: Response) => {
   const p = SquirrelSchema.safeParse(req.body);
   if (!p.success) { res.status(400).json({ ok: false, error: z.prettifyError(p.error) }); return; }
   const d = p.data;
@@ -366,7 +382,7 @@ const TurtleSchema = z.object({
   note:        z.string().optional(),
 });
 
-hak5RtosRouter.post("/api/hak5-rtos/turtle-relay", requireHtbKey, (req: Request, res: Response) => {
+hak5RtosRouter.post("/hak5-rtos/turtle-relay", requireHtbKey, (req: Request, res: Response) => {
   const p = TurtleSchema.safeParse(req.body);
   if (!p.success) { res.status(400).json({ ok: false, error: z.prettifyError(p.error) }); return; }
   const d = p.data;
@@ -396,7 +412,7 @@ const PineappleSchema = z.object({
   note:          z.string().optional(),
 });
 
-hak5RtosRouter.post("/api/hak5-rtos/pineapple-rf", requireHtbKey, (req: Request, res: Response) => {
+hak5RtosRouter.post("/hak5-rtos/pineapple-rf", requireHtbKey, (req: Request, res: Response) => {
   const p = PineappleSchema.safeParse(req.body);
   if (!p.success) { res.status(400).json({ ok: false, error: z.prettifyError(p.error) }); return; }
   const d = p.data;
@@ -413,6 +429,7 @@ hak5RtosRouter.post("/api/hak5-rtos/pineapple-rf", requireHtbKey, (req: Request,
       verdict: rogue > 0 ? `ALERT — ${rogue} rogue AP(s) flagged` : "CLEAR — no rogue APs detected",
     },
   });
+  storeReceipt(receipt);
   emitFromReceipt(receipt, `WiFi Pineapple RF — ${d.apCount} APs · ${rogue} rogue${rogue !== 1 ? "s" : ""}`);
   res.json({ ok: true, receipt, surveyId, rogueApCount: rogue, schema: "HTBF-CR", invention: "GP-#2215" });
 });
@@ -429,7 +446,7 @@ const BunnySchema = z.object({
   note:         z.string().optional(),
 });
 
-hak5RtosRouter.post("/api/hak5-rtos/bunny-governor", requireHtbKey, (req: Request, res: Response) => {
+hak5RtosRouter.post("/hak5-rtos/bunny-governor", requireHtbKey, (req: Request, res: Response) => {
   const p = BunnySchema.safeParse(req.body);
   if (!p.success) { res.status(400).json({ ok: false, error: z.prettifyError(p.error) }); return; }
   const d = p.data;
@@ -460,7 +477,7 @@ const FleetSchema = z.object({
   })).min(1),
 });
 
-hak5RtosRouter.post("/api/hak5-rtos/fleet-mesh", requireHtbKey, (req: Request, res: Response) => {
+hak5RtosRouter.post("/hak5-rtos/fleet-mesh", requireHtbKey, (req: Request, res: Response) => {
   const p = FleetSchema.safeParse(req.body);
   if (!p.success) { res.status(400).json({ ok: false, error: z.prettifyError(p.error) }); return; }
   const d = p.data;
@@ -490,7 +507,7 @@ hak5RtosRouter.post("/api/hak5-rtos/fleet-mesh", requireHtbKey, (req: Request, r
 
 // ── GET /api/hak5-rtos/stream — HTBI-CR SSE live telemetry ───────────────────
 
-hak5RtosRouter.get("/api/hak5-rtos/stream", (req: Request, res: Response) => {
+hak5RtosRouter.get("/hak5-rtos/stream", (req: Request, res: Response) => {
   res.setHeader("Content-Type",  "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection",    "keep-alive");
@@ -529,9 +546,32 @@ hak5RtosRouter.get("/api/hak5-rtos/stream", (req: Request, res: Response) => {
   });
 });
 
+// ── GET /api/hak5-rtos/receipts — replay stored receipts by schema ────────────
+// Public read-only endpoint so the UI can fetch past results after SSE reconnect.
+// ?schema=HTBF-CR   → last 20 WiFi Pineapple RF surveys
+// ?schema=HTBC-CR   → last 20 Shark Jack packet-gate receipts
+// ?schema=           → list available schemas + counts
+
+hak5RtosRouter.get("/hak5-rtos/receipts", (req: Request, res: Response) => {
+  const schema = (req.query.schema as string | undefined)?.trim().toUpperCase();
+  if (!schema) {
+    const index: Record<string, number> = {};
+    RECEIPT_RING.forEach((v, k) => { index[k] = v.length; });
+    res.json({ ok: true, schemas: index });
+    return;
+  }
+  const ring = RECEIPT_RING.get(schema) ?? [];
+  res.json({
+    ok:       true,
+    schema,
+    count:    ring.length,
+    receipts: [...ring].reverse(),  // newest first
+  });
+});
+
 // ── GET /api/hak5-rtos/capstone — HTBQ-CR fleet sovereignty proof ─────────────
 
-hak5RtosRouter.get("/api/hak5-rtos/capstone", requireHtbKey, (req: Request, res: Response) => {
+hak5RtosRouter.get("/hak5-rtos/capstone", requireHtbKey, (req: Request, res: Response) => {
   const deviceSummaries = [
     { device: "WiFiPineapple",   schema: "HTBF-CR", gp: "GP-#2215", role: "RF spectrum attestation" },
     { device: "BashBunny",       schema: "HTBG-CR", gp: "GP-#2216", role: "Payload stage governor" },

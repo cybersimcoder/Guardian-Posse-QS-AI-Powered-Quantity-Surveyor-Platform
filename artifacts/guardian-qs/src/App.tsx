@@ -674,6 +674,7 @@ function GatedRouter() {
             <Route path="/medical-breakthroughs" component={MedicalBreakthroughs} />
             <Route path="/kojie" component={KojieHub} />
             <Route path="/loot" component={LootCaptures} />
+            <Route path="/pcap-analyzer">{() => <Redirect to="/loot" />}</Route>
             <Route path="/hipaa-governance" component={HipaaGovernance} />
             <Route path="/family-demo" component={FamilyDemo} />
             <Route path="/log-agg" component={LogAggPage} />

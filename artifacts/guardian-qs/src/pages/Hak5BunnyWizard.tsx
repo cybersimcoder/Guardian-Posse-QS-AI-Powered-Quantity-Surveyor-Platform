@@ -250,6 +250,217 @@ const COLOR_TEXT: Record<string, string> = {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ── NetworkDevicePanels — Pineapple + Shark Jack live receipt viewer ─────────
+
+interface NetReceipt {
+  ts: string;
+  tag?: string;
+  data?: Record<string, unknown>;
+  rtos?: Record<string, unknown>;
+  [k: string]: unknown;
+}
+
+function NetworkDevicePanels({
+  apiBase,
+  sseEvents,
+}: {
+  apiBase: string;
+  sseEvents: SseEvent[];
+}) {
+  const [pineapple, setPineapple] = useState<NetReceipt[]>([]);
+  const [shark, setShark] = useState<NetReceipt[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  async function fetchReceipts() {
+    setLoading(true);
+    try {
+      const [pR, sR] = await Promise.all([
+        fetch(`${apiBase}/api/hak5-rtos/receipts?schema=HTBF-CR`),
+        fetch(`${apiBase}/api/hak5-rtos/receipts?schema=HTBC-CR`),
+      ]);
+      if (pR.ok) { const j = await pR.json(); setPineapple(j.receipts ?? []); }
+      if (sR.ok) { const j = await sR.json(); setShark(j.receipts ?? []); }
+    } catch { /* offline fallback */ } finally { setLoading(false); }
+  }
+
+  // Hydrate from ring buffer on mount
+  useEffect(() => { fetchReceipts(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Also watch SSE stream for live events and prepend them without re-fetching
+  useEffect(() => {
+    const last = sseEvents[sseEvents.length - 1];
+    if (!last) return;
+    if (last.schema === "HTBF-CR") setPineapple(prev => [last as unknown as NetReceipt, ...prev.slice(0, 19)]);
+    if (last.schema === "HTBC-CR") setShark(prev => [last as unknown as NetReceipt, ...prev.slice(0, 19)]);
+  }, [sseEvents]);
+
+  function copyCmd(cmd: string) {
+    navigator.clipboard.writeText(cmd).catch(() => {});
+    setCopied(cmd.slice(0, 20));
+    setTimeout(() => setCopied(null), 2000);
+  }
+
+  const pineappleCmd = `# Push scan result from WiFi Pineapple TETRA/NANO (run from Pi on 172.16.42.1 net):
+curl -sX POST \\
+  -H "Authorization: Bearer $PENTEST_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"sessionId":"'$(hostname)'-'$(date +%s)'","apCount":12,"clientCount":4,"rogueApCount":0,"channelCount":11,"topSsids":["Home-Net"],"durationSec":30}' \\
+  $GP_HUB_URL/api/hak5-rtos/pineapple-rf`;
+
+  const sharkCmd = `# Push packet gate result from Shark Jack v1 (run from Pi after loot-sync):
+curl -sX POST \\
+  -H "Authorization: Bearer $PENTEST_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"sessionId":"'$(hostname)'-'$(date +%s)'","captureId":"SJ-'$(date +%s)'","packetCount":1800,"byteCount":204800,"topProtos":["TCP","ARP","DNS"]}' \\
+  $GP_HUB_URL/api/hak5-rtos/shark-gate`;
+
+  const latestP = pineapple[0];
+  const latestS = shark[0];
+
+  const pData = latestP?.data as Record<string, unknown> | undefined;
+  const sData  = latestS?.data as Record<string, unknown> | undefined;
+  const pRtos  = latestP?.rtos as Record<string, unknown> | undefined;
+  const sRtos  = latestS?.rtos as Record<string, unknown> | undefined;
+
+  const rogueCount = (pData?.rogueApCount as number) ?? 0;
+  const pVerdict = pData?.verdict as string | undefined;
+  const sharkPkts = sData?.packetCount as number | undefined;
+  const sharkBytes = sData?.byteCount as number | undefined;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+          <Antenna className="w-3.5 h-3.5 text-cyan-400" />
+          Network Devices — Live Receipts
+        </h2>
+        <button
+          onClick={fetchReceipts}
+          disabled={loading}
+          className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 disabled:opacity-40"
+        >
+          <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} /> Refresh
+        </button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        {/* ── WiFi Pineapple ──────────────────────────────────────── */}
+        <div className={`rounded-xl border p-4 space-y-3 ${
+          latestP
+            ? rogueCount > 0
+              ? "bg-red-500/10 border-red-500/40"
+              : "bg-emerald-500/8 border-emerald-500/30"
+            : "bg-slate-900 border-slate-800"
+        }`}>
+          <div className="flex items-center gap-2">
+            <Wifi className={`w-4 h-4 shrink-0 ${rogueCount > 0 ? "text-red-400" : latestP ? "text-emerald-400" : "text-slate-600"}`} />
+            <span className="text-sm font-semibold text-white">WiFi Pineapple</span>
+            <span className="ml-auto text-[10px] font-mono bg-slate-800 border border-slate-700 rounded px-1.5 text-slate-400">HTBF-CR</span>
+          </div>
+
+          {latestP ? (
+            <div className="space-y-1.5 text-xs">
+              <div className={`font-semibold ${rogueCount > 0 ? "text-red-300" : "text-emerald-300"}`}>
+                {pVerdict ?? (rogueCount > 0 ? `ALERT — ${rogueCount} rogue AP(s)` : "CLEAR")}
+              </div>
+              <div className="text-slate-400 grid grid-cols-2 gap-x-4 gap-y-0.5">
+                <span>APs: <span className="text-slate-200">{String(pData?.apCount ?? "—")}</span></span>
+                <span>Clients: <span className="text-slate-200">{String(pData?.clientCount ?? "—")}</span></span>
+                <span>Channels: <span className="text-slate-200">{String(pData?.channelCount ?? "—")}</span></span>
+                <span>Duration: <span className="text-slate-200">{String(pData?.durationSec ?? "—")}s</span></span>
+                {pRtos && (
+                  <>
+                    <span>WCET: <span className={pRtos.wcetCompliant ? "text-emerald-300" : "text-red-300"}>{pRtos.wcetCompliant ? "PASS" : "FAIL"}</span></span>
+                    <span>PCM×: <span className="text-slate-200">{String(pRtos.pcmRatio ?? "—")}</span></span>
+                  </>
+                )}
+              </div>
+              <div className="flex items-center justify-between mt-1">
+                <span className="font-mono text-[10px] text-slate-600 truncate" title={latestP.tag as string}>{(latestP.tag as string)?.slice(0,16)}…</span>
+                <span className="text-[10px] text-slate-600">{new Date(latestP.ts as string).toLocaleTimeString()}</span>
+              </div>
+            </div>
+          ) : (
+            <div className="text-xs text-slate-600 text-center py-2">No Pineapple scans yet — run sync or paste the curl below</div>
+          )}
+
+          <div className="relative">
+            <pre className="text-[10px] text-slate-500 bg-slate-950 border border-slate-800 rounded p-2 overflow-x-auto whitespace-pre-wrap select-all leading-relaxed">
+              {`curl -sX POST -H "Auth: Bearer $PENTEST_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"sessionId":"pi-1","apCount":12,"rogueApCount":0}' \\
+  $GP_HUB_URL/api/hak5-rtos/pineapple-rf`}
+            </pre>
+            <button
+              onClick={() => copyCmd(pineappleCmd)}
+              className="absolute top-1.5 right-1.5 text-[10px] text-slate-500 hover:text-slate-300 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5"
+            >{copied?.startsWith("# Push scan") ? "✓ Copied" : "Full cmd"}</button>
+          </div>
+        </div>
+
+        {/* ── Shark Jack ──────────────────────────────────────────── */}
+        <div className={`rounded-xl border p-4 space-y-3 ${
+          latestS ? "bg-cyan-500/8 border-cyan-500/30" : "bg-slate-900 border-slate-800"
+        }`}>
+          <div className="flex items-center gap-2">
+            <Network className={`w-4 h-4 shrink-0 ${latestS ? "text-cyan-400" : "text-slate-600"}`} />
+            <span className="text-sm font-semibold text-white">Shark Jack v1</span>
+            <span className="ml-auto text-[10px] font-mono bg-slate-800 border border-slate-700 rounded px-1.5 text-slate-400">HTBC-CR</span>
+          </div>
+
+          {latestS ? (
+            <div className="space-y-1.5 text-xs">
+              <div className="font-semibold text-cyan-300">GATE: {String(sData?.captureId ?? "—")}</div>
+              <div className="text-slate-400 grid grid-cols-2 gap-x-4 gap-y-0.5">
+                <span>Packets: <span className="text-slate-200">{sharkPkts?.toLocaleString() ?? "—"}</span></span>
+                <span>Bytes: <span className="text-slate-200">{sharkBytes ? `${(sharkBytes/1024).toFixed(1)} KB` : "—"}</span></span>
+                {Array.isArray(sData?.topProtos) && (
+                  <span className="col-span-2">Protos: <span className="text-slate-200">{(sData!.topProtos as string[]).join(" · ")}</span></span>
+                )}
+                {Array.isArray(sData?.suspiciousIps) && (sData!.suspiciousIps as string[]).length > 0 && (
+                  <span className="col-span-2 text-amber-400">Suspicious: {(sData!.suspiciousIps as string[]).join(", ")}</span>
+                )}
+                {sRtos && (
+                  <>
+                    <span>WCET: <span className={sRtos.wcetCompliant ? "text-emerald-300" : "text-red-300"}>{sRtos.wcetCompliant ? "PASS" : "FAIL"}</span></span>
+                    <span>PCM×: <span className="text-slate-200">{String(sRtos.pcmRatio ?? "—")}</span></span>
+                  </>
+                )}
+              </div>
+              <div className="flex items-center justify-between mt-1">
+                <span className="font-mono text-[10px] text-slate-600 truncate" title={latestS.tag as string}>{(latestS.tag as string)?.slice(0,16)}…</span>
+                <span className="text-[10px] text-slate-600">{new Date(latestS.ts as string).toLocaleTimeString()}</span>
+              </div>
+            </div>
+          ) : (
+            <div className="text-xs text-slate-600 text-center py-2">No Shark Jack captures yet — plug in + run loot-sync or paste curl below</div>
+          )}
+
+          <div className="relative">
+            <pre className="text-[10px] text-slate-500 bg-slate-950 border border-slate-800 rounded p-2 overflow-x-auto whitespace-pre-wrap select-all leading-relaxed">
+              {`curl -sX POST -H "Auth: Bearer $PENTEST_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"sessionId":"pi-1","packetCount":1800,"byteCount":204800}' \\
+  $GP_HUB_URL/api/hak5-rtos/shark-gate`}
+            </pre>
+            <button
+              onClick={() => copyCmd(sharkCmd)}
+              className="absolute top-1.5 right-1.5 text-[10px] text-slate-500 hover:text-slate-300 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5"
+            >{copied?.startsWith("# Push packet") ? "✓ Copied" : "Full cmd"}</button>
+          </div>
+        </div>
+      </div>
+
+      {(pineapple.length > 0 || shark.length > 0) && (
+        <div className="text-[10px] text-slate-600 text-right">
+          {pineapple.length} Pineapple · {shark.length} Shark Jack receipts in buffer (last 20 each)
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Hak5BunnyWizard() {
   const [tab, setTab] = useState<TabId>("radar");
 
@@ -805,6 +1016,9 @@ export default function Hak5BunnyWizard() {
                 </div>
               </div>
             </div>
+
+            {/* ── Network Device Live Panels (Pineapple + Shark Jack) ──────── */}
+            <NetworkDevicePanels apiBase={API} sseEvents={sseEvents} />
 
             {/* Quick setup snippet */}
             <div className="bg-slate-900 border border-slate-700 rounded-xl p-4">
