@@ -35,6 +35,13 @@ import { Router, type Request, type Response } from "express";
 import { z } from "zod/v4";
 import { createHmac, createHash, randomUUID } from "node:crypto";
 import { timingSafeEqual } from "node:crypto";
+import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join, resolve } from "node:path";
+
+// Resolve path to workspace scripts/pentest dir (works in dev and tsx runtime)
+const _thisDir = dirname(fileURLToPath(import.meta.url));
+const SCRIPTS_DIR = resolve(_thisDir, "../../../../scripts/pentest");
 
 export const hak5RtosRouter = Router();
 
@@ -483,8 +490,9 @@ hak5RtosRouter.post("/hak5-rtos/bunny-governor", requireHtbKey, (req: Request, r
       verdict: d.approved ? `APPROVED — RTOS scheduler released stage ${d.stage}` : `BLOCKED — RTOS governor halted at stage ${d.stage}`,
     },
   });
+  storeReceipt(receipt);
   emitFromReceipt(receipt, `Bash Bunny stage ${d.stage} — ${d.approved ? "APPROVED" : "BLOCKED"} by RTOS governor`);
-  res.json({ ok: true, receipt, payloadId, approved: d.approved, schema: "HTBG-CR", invention: "GP-#2216" });
+  res.json({ ok: true, receipt, payloadId, approved: d.approved, verdict: receipt.verdict, schema: "HTBG-CR", invention: "GP-#2216" });
 });
 
 // ── POST /api/hak5-rtos/fleet-mesh — HTBH-CR multi-device Merkle batch ─────────
@@ -567,6 +575,36 @@ hak5RtosRouter.get("/hak5-rtos/stream", (req: Request, res: Response) => {
     clearInterval(interval);
     sseClients.delete(res);
   });
+});
+
+// ── GET /api/hak5-rtos/scripts/:name — serve relay scripts for Pi download ────
+// Pi one-liner: curl -sH "Authorization: Bearer $PENTEST_API_KEY" $HUB/api/hak5-rtos/scripts/turtle-scan | bash
+
+const SCRIPT_WHITELIST: Record<string, string> = {
+  "turtle-scan":  "gp-turtle-scan.sh",
+  "bunny-relay":  "gp-bunny-relay.sh",
+  "usb-watcher":  "gp-usb-watcher.py",
+};
+
+hak5RtosRouter.get("/hak5-rtos/scripts/:name", requireHtbKey, (req: Request, res: Response) => {
+  const name = req.params.name;
+  const filename = SCRIPT_WHITELIST[name];
+  if (!filename) {
+    res.status(404).json({ ok: false, error: `Unknown script "${name}". Available: ${Object.keys(SCRIPT_WHITELIST).join(", ")}` });
+    return;
+  }
+  const scriptPath = join(SCRIPTS_DIR, filename);
+  if (!existsSync(scriptPath)) {
+    res.status(503).json({ ok: false, error: `Script file not found on Hub: ${filename}` });
+    return;
+  }
+  const content = readFileSync(scriptPath, "utf8");
+  const contentType = filename.endsWith(".py") ? "text/x-python; charset=utf-8" : "text/x-shellscript; charset=utf-8";
+  res.setHeader("Content-Type", contentType);
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  res.setHeader("X-GP-Script", name);
+  res.setHeader("X-GP-Schema", "HTBG-CR");
+  res.send(content);
 });
 
 // ── GET /api/hak5-rtos/receipts — replay stored receipts by schema ────────────
