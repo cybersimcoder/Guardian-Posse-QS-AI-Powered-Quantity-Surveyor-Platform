@@ -116,7 +116,9 @@ export default function WrsCalculator() {
   // WRS state
   const [bgRaw,      setBgRaw]      = useState(params.bg  ?? "0.12 0.18 0.09 0.15 0.21 0.11 0.17 0.14 0.20 0.08 0.16 0.13 0.19 0.10 0.22 0.07 0.14 0.11 0.18 0.13");
   const [svRaw,      setSvRaw]      = useState(params.sv  ?? "0.19 0.27 0.15 0.31 0.24 0.18 0.35 0.22 0.29 0.16 0.33 0.21 0.28 0.17 0.38 0.14 0.25 0.20 0.30 0.23");
+  const [wrsDcglRaw, setWrsDcglRaw] = useState(params.dcglw ?? "");
   const [showWrsDetails, setShowWrsDetails] = useState(false);
+  const [wrsDcglBridge, setWrsDcglBridge] = useState(() => bridgeDcgl.load());
 
   // Sign Test state
   const [signMeasRaw,  setSignMeasRaw]  = useState(params.measurements ?? "1820 2340 980 1540 3200 760 1100 4100 2800 1650 890 2100 1380 960 3700 1240 2650 1480 820 1720");
@@ -131,18 +133,28 @@ export default function WrsCalculator() {
   const bgStats   = stats(bg);
   const svStats   = stats(sv);
 
+  // WRS DCGL / EMC
+  const wrsDcglW   = Number(wrsDcglRaw) || 0;
+  const wrsDcglEmc = wrsDcglW * 3;
+  const wrsEmcViolations = wrsDcglW > 0 ? sv.filter(v => v > wrsDcglEmc) : [];
+  const wrsDcglViolations = wrsDcglW > 0 ? sv.filter(v => v > wrsDcglW) : [];
+
   // Sign Test calculation
   const signMeas  = parseValues(signMeasRaw);
   const signDcglW = Number(signDcglRaw) || 0;
   const signResult = signMeas.length >= 4 && signDcglW > 0 ? signTest(signMeas, signDcglW) : null;
 
   // Engineering interpretation notes for report
+  const dcglClause = wrsDcglW > 0
+    ? ` EMC check: ${wrsEmcViolations.length === 0 ? `all ${sv.length} survey readings are below DCGL_EMC (${wrsDcglEmc} — 3× DCGL_W of ${wrsDcglW}).` : `${wrsEmcViolations.length} reading(s) exceed DCGL_EMC (${wrsDcglEmc}): ${wrsEmcViolations.join(", ")} — each requires a separate NCR.`}`
+    : " No DCGL_W entered — EMC check not performed.";
+
   const wrsEngNote = wrsResult ? (
     !wrsResult.pass
-      ? `WRS FAIL — W_s (${wrsResult.W_s.toFixed(1)}) exceeds W_critical (${wrsResult.W_critical.toFixed(1)}) at n=${wrsResult.n} background, m=${wrsResult.m} survey readings (α=0.05). The survey unit is statistically elevated above background and cannot be released for unrestricted use per MARSSIM NUREG-1575 Ch.9. Required: (1) identify and remediate elevated sub-areas using individual measurement data; (2) re-survey with same or augmented sample size after remediation; (3) resubmit to WRS test. Document in a Corrective Action Report per NUREG-1757 §3.7. Do not proceed to Final Status Survey submission until this test passes.`
+      ? `WRS FAIL — W_s (${wrsResult.W_s.toFixed(1)}) exceeds W_critical (${wrsResult.W_critical.toFixed(1)}) at n=${wrsResult.n} background, m=${wrsResult.m} survey readings (α=0.05). The survey unit is statistically elevated above background and cannot be released for unrestricted use per MARSSIM NUREG-1575 Ch.9. Required: (1) identify and remediate elevated sub-areas using individual measurement data; (2) re-survey with same or augmented sample size after remediation; (3) resubmit to WRS test. Document in a Corrective Action Report per NUREG-1757 §3.7. Do not proceed to Final Status Survey submission until this test passes.${dcglClause}`
     : wrsResult.W_s / wrsResult.W_critical > 0.9
-      ? `Marginal WRS PASS — W_s (${wrsResult.W_s.toFixed(1)}) ≤ W_critical (${wrsResult.W_critical.toFixed(1)}) but within 10% of the critical value. Statistically acceptable under NUREG-1575, but a marginal result increases the risk that additional measurements could reverse the outcome. Consider augmented sampling to strengthen statistical confidence before finalizing the Final Status Survey. Include the W_s/W_critical ratio in your Survey Unit Summary Report.`
-      : `WRS PASS — W_s (${wrsResult.W_s.toFixed(1)}) ≤ W_critical (${wrsResult.W_critical.toFixed(1)}) at n=${wrsResult.n} background, m=${wrsResult.m} survey readings. Survey unit meets the MARSSIM clearance criterion for Class 1 areas. Document in your Survey Unit Summary Report as the governing statistical test per NUREG-1575 §9.3.3. Combine with individual DCGL_EMC checks before submitting the FSS data package.`
+      ? `Marginal WRS PASS — W_s (${wrsResult.W_s.toFixed(1)}) ≤ W_critical (${wrsResult.W_critical.toFixed(1)}) but within 10% of the critical value. Statistically acceptable under NUREG-1575, but a marginal result increases the risk that additional measurements could reverse the outcome. Consider augmented sampling to strengthen statistical confidence before finalizing the Final Status Survey. Include the W_s/W_critical ratio in your Survey Unit Summary Report.${dcglClause}`
+      : `WRS PASS — W_s (${wrsResult.W_s.toFixed(1)}) ≤ W_critical (${wrsResult.W_critical.toFixed(1)}) at n=${wrsResult.n} background, m=${wrsResult.m} survey readings. Survey unit meets the MARSSIM clearance criterion for Class 1 areas. Document in your Survey Unit Summary Report as the governing statistical test per NUREG-1575 §9.3.3.${dcglClause}`
   ) : undefined;
 
   const signEngNote = signResult ? (
@@ -272,9 +284,54 @@ export default function WrsCalculator() {
         {/* ── WRS TEST ────────────────────────────────────────────────────────── */}
         {activeTest === "wrs" && (
           <div className="space-y-6">
+
+            {/* DCGL cross-calc bridge banner */}
+            {wrsDcglBridge && (
+              <CrossCalcBanner
+                tool="DCGL Calculator"
+                detail={`${wrsDcglBridge.isotope} · DCGL_W = ${wrsDcglBridge.dcglW.toLocaleString()} ${wrsDcglBridge.unit}`}
+                storageKey="kojie_xc_wrs_dcgl"
+                onLoad={() => { setWrsDcglRaw(String(wrsDcglBridge.dcglW)); setWrsDcglBridge(null); }}
+              />
+            )}
+
             <div className="grid md:grid-cols-2 gap-6">
               {/* Inputs */}
               <div className="space-y-5">
+
+                {/* DCGL_W input */}
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
+                  <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 text-xs flex items-center justify-center font-mono">D</span>
+                    DCGL_W <span className="text-muted-foreground font-normal">(optional — enables EMC check)</span>
+                  </h2>
+                  <input
+                    type="number"
+                    value={wrsDcglRaw}
+                    onChange={e => setWrsDcglRaw(e.target.value)}
+                    placeholder="e.g. 5000 — leave blank to skip EMC"
+                    className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground font-mono"
+                  />
+                  {wrsDcglW > 0 && (
+                    <div className="space-y-1 pt-1 text-[13px] font-mono">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">DCGL_W</span>
+                        <span className="text-orange-400">{wrsDcglW.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">DCGL_EMC (= 3 × DCGL_W)</span>
+                        <span className="text-red-400">{wrsDcglEmc.toLocaleString()}</span>
+                      </div>
+                      {wrsDcglViolations.length > 0 && (
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Survey readings &gt; DCGL_W</span>
+                          <span className="text-orange-400 font-bold">{wrsDcglViolations.length} of {sv.length}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
@@ -286,7 +343,7 @@ export default function WrsCalculator() {
                   <textarea
                     value={bgRaw}
                     onChange={e => setBgRaw(e.target.value)}
-                    placeholder="e.g.: 120 135 142 118 155 129 140&#10;Minimum 3 values required"
+                    placeholder="Paste any number of values — space, comma, or newline separated&#10;e.g.: 0.12 0.18 0.09 0.15 ..."
                     rows={5}
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground font-mono resize-none placeholder:text-muted-foreground/50"
                   />
@@ -318,7 +375,7 @@ export default function WrsCalculator() {
                   <textarea
                     value={svRaw}
                     onChange={e => setSvRaw(e.target.value)}
-                    placeholder="e.g.: 138 151 127 144 160 133 148&#10;Minimum 3 values required"
+                    placeholder="Paste any number of values — space, comma, or newline separated&#10;e.g.: 0.19 0.27 0.15 0.31 ..."
                     rows={5}
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground font-mono resize-none placeholder:text-muted-foreground/50"
                   />
@@ -467,6 +524,56 @@ export default function WrsCalculator() {
                     </div>
                   );
                 })()}
+
+                {/* EMC check panel — only shown when DCGL_W is entered */}
+                {wrsDcglW > 0 && sv.length > 0 && (
+                  <div className={`p-5 border rounded-xl space-y-3 ${
+                    wrsEmcViolations.length > 0
+                      ? "border-red-500/30 bg-red-500/5"
+                      : "border-primary/20 bg-primary/5"
+                  }`}>
+                    <p className={`text-xs font-bold flex items-center gap-2 ${wrsEmcViolations.length > 0 ? "text-red-400" : "text-primary"}`}>
+                      <AlertTriangle className="w-4 h-4" />
+                      Elevated Measurement Comparison (EMC) — NUREG-1575 §8.5
+                    </p>
+                    <div className="space-y-1.5 text-[13px] font-mono">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">DCGL_W</span>
+                        <span className="text-orange-400">{wrsDcglW.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">DCGL_EMC (3 × DCGL_W)</span>
+                        <span className="text-red-400">{wrsDcglEmc.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between border-t border-border/40 pt-1.5 mt-1.5">
+                        <span className="text-muted-foreground">Readings &gt; DCGL_EMC</span>
+                        <span className={wrsEmcViolations.length > 0 ? "text-red-400 font-bold" : "text-primary font-bold"}>
+                          {wrsEmcViolations.length} / {sv.length}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Readings &gt; DCGL_W</span>
+                        <span className={wrsDcglViolations.length > 0 ? "text-orange-400 font-bold" : "text-primary font-bold"}>
+                          {wrsDcglViolations.length} / {sv.length}
+                        </span>
+                      </div>
+                    </div>
+                    {wrsEmcViolations.length > 0 ? (
+                      <div className="flex items-start gap-2 p-2.5 rounded-lg bg-red-500/10 border border-red-500/25">
+                        <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
+                        <p className="text-[13px] text-muted-foreground">
+                          <span className="font-bold text-red-400">NCR Required: </span>
+                          {wrsEmcViolations.length} measurement{wrsEmcViolations.length > 1 ? "s" : ""} exceed DCGL_EMC ({wrsDcglEmc.toLocaleString()}): {wrsEmcViolations.map(v => v.toLocaleString()).join(", ")}. Each EMC exceedance requires a separate Non-Conformance Report regardless of WRS test outcome.
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="text-[13px] text-muted-foreground">
+                        ✓ All {sv.length} survey readings are below DCGL_EMC. No individual EMC exceedances detected.
+                        {wrsDcglViolations.length > 0 && ` Note: ${wrsDcglViolations.length} reading(s) exceed DCGL_W — the WRS test governs clearance, not individual comparison.`}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">
                   <p className="text-xs text-muted-foreground">Manage survey units, run WRS tests automatically, and generate NRC-ready reports</p>
