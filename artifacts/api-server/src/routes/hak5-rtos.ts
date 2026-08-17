@@ -45,6 +45,42 @@ const SCRIPTS_DIR = resolve(_thisDir, "../../../../scripts/pentest");
 
 export const hak5RtosRouter = Router();
 
+// ── DB persistence (lazy pool — SSC pattern, same as sacl.ts) ─────────────────
+// Receipts are written async (fire-and-forget) so the ring buffer remains the
+// hot path. On a cold start (server restart / page navigation after reboot) the
+// GET /receipts endpoint falls back to the DB so panels never go blank.
+
+let _pool: any = null;
+async function getPool() {
+  if (_pool) return _pool;
+  const { default: pg } = await import("pg");
+  _pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  return _pool;
+}
+
+let _hak5TableReady: Promise<void> | null = null;
+function ensureHak5Tables(): Promise<void> {
+  if (_hak5TableReady) return _hak5TableReady;
+  _hak5TableReady = (async () => {
+    const db = await getPool();
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS hak5_receipts (
+        id         SERIAL PRIMARY KEY,
+        schema     TEXT    NOT NULL,
+        device     TEXT    NOT NULL DEFAULT '',
+        session_id TEXT    NOT NULL DEFAULT '',
+        verdict    TEXT,
+        payload    JSONB   NOT NULL DEFAULT '{}',
+        crta_tag   TEXT,
+        ts         TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS hak5_receipts_schema_ts
+        ON hak5_receipts(schema, ts DESC);
+    `);
+  })();
+  return _hak5TableReady;
+}
+
 // ── Auth ───────────────────────────────────────────────────────────────────────
 
 const PENTEST_KEY = process.env.PENTEST_API_KEY ?? "";
@@ -176,10 +212,31 @@ const RECEIPT_CAP  = 20;
 function storeReceipt(receipt: Record<string, unknown>) {
   const schema = receipt.schema as string;
   if (!schema) return;
+  // Hot path: ring buffer (always instant)
   if (!RECEIPT_RING.has(schema)) RECEIPT_RING.set(schema, []);
   const ring = RECEIPT_RING.get(schema)!;
   ring.push(receipt);
   if (ring.length > RECEIPT_CAP) ring.splice(0, ring.length - RECEIPT_CAP);
+  // Persistence path: write to DB async — fire-and-forget, never blocks HTTP response
+  ensureHak5Tables().then(async () => {
+    try {
+      const db = await getPool();
+      await db.query(
+        `INSERT INTO hak5_receipts
+           (schema, device, session_id, verdict, payload, crta_tag, ts)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [
+          schema,
+          String(receipt.device   ?? ""),
+          String(receipt.sessionId ?? ""),
+          receipt.verdict ? String(receipt.verdict) : null,
+          JSON.stringify(receipt),
+          receipt.tag ? String(receipt.tag) : null,
+          receipt.ts  ? String(receipt.ts)  : new Date().toISOString(),
+        ],
+      );
+    } catch { /* non-fatal — ring buffer already has the record */ }
+  }).catch(() => {});
 }
 
 function publishTelemetry(ev: TelemetryEvent) {
@@ -581,9 +638,10 @@ hak5RtosRouter.get("/hak5-rtos/stream", (req: Request, res: Response) => {
 // Pi one-liner: curl -sH "Authorization: Bearer $PENTEST_API_KEY" $HUB/api/hak5-rtos/scripts/turtle-scan | bash
 
 const SCRIPT_WHITELIST: Record<string, string> = {
-  "turtle-scan":  "gp-turtle-scan.sh",
-  "bunny-relay":  "gp-bunny-relay.sh",
-  "usb-watcher":  "gp-usb-watcher.py",
+  "turtle-scan":    "gp-turtle-scan.sh",
+  "bunny-relay":    "gp-bunny-relay.sh",
+  "pineapple-sync": "gp-pineapple-sync.sh",
+  "usb-watcher":    "gp-usb-watcher.py",
 };
 
 hak5RtosRouter.get("/hak5-rtos/scripts/:name", requireHtbKey, (req: Request, res: Response) => {
@@ -613,7 +671,7 @@ hak5RtosRouter.get("/hak5-rtos/scripts/:name", requireHtbKey, (req: Request, res
 // ?schema=HTBC-CR   → last 20 Shark Jack packet-gate receipts
 // ?schema=           → list available schemas + counts
 
-hak5RtosRouter.get("/hak5-rtos/receipts", (req: Request, res: Response) => {
+hak5RtosRouter.get("/hak5-rtos/receipts", async (req: Request, res: Response) => {
   const schema = (req.query.schema as string | undefined)?.trim().toUpperCase();
   if (!schema) {
     const index: Record<string, number> = {};
@@ -621,12 +679,39 @@ hak5RtosRouter.get("/hak5-rtos/receipts", (req: Request, res: Response) => {
     res.json({ ok: true, schemas: index });
     return;
   }
-  const ring = RECEIPT_RING.get(schema) ?? [];
+
+  let ring = RECEIPT_RING.get(schema) ?? [];
+
+  // Cold-start fallback: ring empty (e.g. after server restart / reboot) →
+  // load the last RECEIPT_CAP rows from the DB and warm the ring buffer so
+  // the next call is served instantly from memory.
+  if (ring.length === 0) {
+    try {
+      await ensureHak5Tables();
+      const db = await getPool();
+      const { rows } = await db.query<{ payload: Record<string, unknown> }>(
+        `SELECT payload FROM hak5_receipts
+          WHERE schema = $1
+          ORDER BY ts DESC
+          LIMIT $2`,
+        [schema, RECEIPT_CAP],
+      );
+      if (rows.length > 0) {
+        const newestFirst = rows.map((r) => r.payload);
+        // Ring stores oldest-first; warm it that way so live prepend works correctly
+        RECEIPT_RING.set(schema, [...newestFirst].reverse());
+        ring = newestFirst; // already newest-first for the response
+        res.json({ ok: true, schema, count: newestFirst.length, receipts: newestFirst, source: "db" });
+        return;
+      }
+    } catch { /* DB unavailable — fall through and return empty */ }
+  }
+
   res.json({
     ok:       true,
     schema,
     count:    ring.length,
-    receipts: [...ring].reverse(),  // newest first
+    receipts: [...ring].reverse(),  // newest-first
   });
 });
 
