@@ -19,6 +19,7 @@
 export const SUPER_ADMINS: readonly string[] = Object.freeze([
   "kojie@guardianposse.com",  // James "Kojie" Collins — Platform Super Admin
   "kojie@kojie.works",
+  "cpweaeo@gmail.com",        // Chris — co-founder, field operations super-admin
 ]);
 
 const SUPER_ADMIN_SET = new Set(SUPER_ADMINS.map((e) => e.toLowerCase()));
