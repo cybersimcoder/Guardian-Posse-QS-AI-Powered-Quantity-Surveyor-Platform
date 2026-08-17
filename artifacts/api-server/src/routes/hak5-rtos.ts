@@ -371,15 +371,23 @@ hak5RtosRouter.post("/hak5-rtos/squirrel-drain", requireHtbKey, (req: Request, r
 // ── POST /api/hak5-rtos/turtle-relay — HTBE-CR LAN Turtle v1 relay session ────
 
 const TurtleSchema = z.object({
-  sessionId:   z.string().min(1),
-  relayId:     z.string().optional(),
-  srcIp:       z.string().optional(),
-  dstIp:       z.string().optional(),
-  protocol:    z.string().optional(),
-  bytesIn:     z.number().int().min(0).optional(),
-  bytesOut:    z.number().int().min(0).optional(),
-  durationSec: z.number().min(0).optional(),
-  note:        z.string().optional(),
+  sessionId:         z.string().min(1),
+  relayId:           z.string().optional(),
+  srcIp:             z.string().optional(),
+  dstIp:             z.string().optional(),
+  protocol:          z.string().optional(),
+  bytesIn:           z.number().int().min(0).optional(),
+  bytesOut:          z.number().int().min(0).optional(),
+  durationSec:       z.number().min(0).optional(),
+  // Network scan fields (populated by gp-turtle-scan.sh)
+  deviceCount:       z.number().int().min(0).optional(),
+  rogueDeviceCount:  z.number().int().min(0).optional(),
+  openPortsFound:    z.array(z.string()).optional(),
+  suspiciousHosts:   z.array(z.string()).optional(),
+  topProtocols:      z.array(z.string()).optional(),
+  subnet:            z.string().optional(),
+  verdict:           z.string().optional(),
+  note:              z.string().optional(),
 });
 
 hak5RtosRouter.post("/hak5-rtos/turtle-relay", requireHtbKey, (req: Request, res: Response) => {
@@ -387,14 +395,29 @@ hak5RtosRouter.post("/hak5-rtos/turtle-relay", requireHtbKey, (req: Request, res
   if (!p.success) { res.status(400).json({ ok: false, error: z.prettifyError(p.error) }); return; }
   const d = p.data;
   const relayId = d.relayId ?? `LT-${randomUUID().slice(0,8).toUpperCase()}`;
+  const rogue = d.rogueDeviceCount ?? 0;
+  const verdict = d.verdict ?? (rogue > 0
+    ? `ALERT — ${rogue} rogue device${rogue !== 1 ? "s" : ""} detected`
+    : d.deviceCount != null ? `CLEAR — ${d.deviceCount} device${d.deviceCount !== 1 ? "s" : ""} on subnet` : "RELAY OK");
   const receipt = buildHtbReceipt({
     schema: "HTBE-CR", invention: "GP-#2214", family: "FAM-HTB",
     deviceType: "LanTurtle", sessionId: d.sessionId,
-    data: { relayId, srcIp: d.srcIp ?? "?", dstIp: d.dstIp ?? "?", protocol: d.protocol ?? "TCP",
-      bytesIn: d.bytesIn ?? 0, bytesOut: d.bytesOut ?? 0, durationSec: d.durationSec ?? 0 },
+    data: {
+      relayId,
+      srcIp: d.srcIp ?? "?", dstIp: d.dstIp ?? "?", protocol: d.protocol ?? "TCP",
+      bytesIn: d.bytesIn ?? 0, bytesOut: d.bytesOut ?? 0, durationSec: d.durationSec ?? 0,
+      deviceCount: d.deviceCount ?? 0,
+      rogueDeviceCount: rogue,
+      openPortsFound: d.openPortsFound ?? [],
+      suspiciousHosts: d.suspiciousHosts ?? [],
+      topProtocols: d.topProtocols ?? [],
+      subnet: d.subnet ?? "",
+      verdict,
+    },
   });
-  emitFromReceipt(receipt, `LAN Turtle v1 relay ${d.srcIp ?? "?"} → ${d.dstIp ?? "?"} (${d.protocol ?? "TCP"})`);
-  res.json({ ok: true, receipt, relayId, schema: "HTBE-CR", invention: "GP-#2214" });
+  storeReceipt(receipt);
+  emitFromReceipt(receipt, `LAN Turtle — ${verdict}`);
+  res.json({ ok: true, receipt, relayId, verdict, schema: "HTBE-CR", invention: "GP-#2214" });
 });
 
 // ── POST /api/hak5-rtos/pineapple-rf — HTBF-CR WiFi Pineapple RF attestation ──

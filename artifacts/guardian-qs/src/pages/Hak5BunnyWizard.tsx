@@ -250,7 +250,7 @@ const COLOR_TEXT: Record<string, string> = {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-// ── NetworkDevicePanels — Pineapple + Shark Jack live receipt viewer ─────────
+// ── NetworkDevicePanels — Pineapple + Shark Jack + LAN Turtle live receipt viewer
 
 interface NetReceipt {
   ts: string;
@@ -268,19 +268,22 @@ function NetworkDevicePanels({
   sseEvents: SseEvent[];
 }) {
   const [pineapple, setPineapple] = useState<NetReceipt[]>([]);
-  const [shark, setShark] = useState<NetReceipt[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [shark, setShark]         = useState<NetReceipt[]>([]);
+  const [turtle, setTurtle]       = useState<NetReceipt[]>([]);
+  const [loading, setLoading]     = useState(true);
+  const [copied, setCopied]       = useState<string | null>(null);
 
   async function fetchReceipts() {
     setLoading(true);
     try {
-      const [pR, sR] = await Promise.all([
+      const [pR, sR, tR] = await Promise.all([
         fetch(`${apiBase}/api/hak5-rtos/receipts?schema=HTBF-CR`),
         fetch(`${apiBase}/api/hak5-rtos/receipts?schema=HTBC-CR`),
+        fetch(`${apiBase}/api/hak5-rtos/receipts?schema=HTBE-CR`),
       ]);
       if (pR.ok) { const j = await pR.json(); setPineapple(j.receipts ?? []); }
       if (sR.ok) { const j = await sR.json(); setShark(j.receipts ?? []); }
+      if (tR.ok) { const j = await tR.json(); setTurtle(j.receipts ?? []); }
     } catch { /* offline fallback */ } finally { setLoading(false); }
   }
 
@@ -293,40 +296,53 @@ function NetworkDevicePanels({
     if (!last) return;
     if (last.schema === "HTBF-CR") setPineapple(prev => [last as unknown as NetReceipt, ...prev.slice(0, 19)]);
     if (last.schema === "HTBC-CR") setShark(prev => [last as unknown as NetReceipt, ...prev.slice(0, 19)]);
+    if (last.schema === "HTBE-CR") setTurtle(prev => [last as unknown as NetReceipt, ...prev.slice(0, 19)]);
   }, [sseEvents]);
 
-  function copyCmd(cmd: string) {
+  function copyCmd(cmd: string, key: string) {
     navigator.clipboard.writeText(cmd).catch(() => {});
-    setCopied(cmd.slice(0, 20));
+    setCopied(key);
     setTimeout(() => setCopied(null), 2000);
   }
 
-  const pineappleCmd = `# Push scan result from WiFi Pineapple TETRA/NANO (run from Pi on 172.16.42.1 net):
+  const pineappleCmd = `# WiFi Pineapple RF survey → Hub (run from Pi on 172.16.42.1 net):
 curl -sX POST \\
   -H "Authorization: Bearer $PENTEST_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"sessionId":"'$(hostname)'-'$(date +%s)'","apCount":12,"clientCount":4,"rogueApCount":0,"channelCount":11,"topSsids":["Home-Net"],"durationSec":30}' \\
   $GP_HUB_URL/api/hak5-rtos/pineapple-rf`;
 
-  const sharkCmd = `# Push packet gate result from Shark Jack v1 (run from Pi after loot-sync):
+  const sharkCmd = `# Shark Jack inline packet gate → Hub (run from Pi after loot-sync):
 curl -sX POST \\
   -H "Authorization: Bearer $PENTEST_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"sessionId":"'$(hostname)'-'$(date +%s)'","captureId":"SJ-'$(date +%s)'","packetCount":1800,"byteCount":204800,"topProtos":["TCP","ARP","DNS"]}' \\
   $GP_HUB_URL/api/hak5-rtos/shark-gate`;
 
-  const latestP = pineapple[0];
-  const latestS = shark[0];
+  const turtleCmd = `# LAN Turtle network scan → Hub (use gp-turtle-scan.sh for full auto):
+curl -sX POST \\
+  -H "Authorization: Bearer $PENTEST_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"sessionId":"'$(hostname)'-'$(date +%s)'","subnet":"192.168.1.0/24","deviceCount":8,"rogueDeviceCount":0,"topProtocols":["TCP","ARP","DNS"],"durationSec":30}' \\
+  $GP_HUB_URL/api/hak5-rtos/turtle-relay`;
 
-  const pData = latestP?.data as Record<string, unknown> | undefined;
-  const sData  = latestS?.data as Record<string, unknown> | undefined;
-  const pRtos  = latestP?.rtos as Record<string, unknown> | undefined;
-  const sRtos  = latestS?.rtos as Record<string, unknown> | undefined;
+  const latestP  = pineapple[0] as NetReceipt | undefined;
+  const latestS  = shark[0]    as NetReceipt | undefined;
+  const latestT  = turtle[0]   as NetReceipt | undefined;
 
-  const rogueCount = (pData?.rogueApCount as number) ?? 0;
-  const pVerdict = pData?.verdict as string | undefined;
-  const sharkPkts = sData?.packetCount as number | undefined;
-  const sharkBytes = sData?.byteCount as number | undefined;
+  // buildHtbReceipt spreads opts.data to the top level — fields live directly
+  // on the receipt object, NOT nested under a .data key.
+  const pRtos = latestP?.rtos as Record<string, unknown> | undefined;
+  const sRtos = latestS?.rtos as Record<string, unknown> | undefined;
+
+  const rogueCount  = (latestP?.rogueApCount as number)    ?? 0;
+  const pVerdict    = latestP?.verdict as string | undefined;
+  const sharkPkts   = latestS?.packetCount as number | undefined;
+  const sharkBytes  = latestS?.byteCount   as number | undefined;
+  const tRogue      = (latestT?.rogueDeviceCount as number) ?? 0;
+  const tVerdict    = latestT?.verdict  as string   | undefined;
+  const tDevices    = latestT?.deviceCount as number | undefined;
+  const tSuspicious = latestT?.suspiciousHosts as string[] | undefined;
 
   return (
     <div className="space-y-3">
@@ -348,9 +364,7 @@ curl -sX POST \\
         {/* ── WiFi Pineapple ──────────────────────────────────────── */}
         <div className={`rounded-xl border p-4 space-y-3 ${
           latestP
-            ? rogueCount > 0
-              ? "bg-red-500/10 border-red-500/40"
-              : "bg-emerald-500/8 border-emerald-500/30"
+            ? rogueCount > 0 ? "bg-red-500/10 border-red-500/40" : "bg-emerald-500/8 border-emerald-500/30"
             : "bg-slate-900 border-slate-800"
         }`}>
           <div className="flex items-center gap-2">
@@ -365,10 +379,10 @@ curl -sX POST \\
                 {pVerdict ?? (rogueCount > 0 ? `ALERT — ${rogueCount} rogue AP(s)` : "CLEAR")}
               </div>
               <div className="text-slate-400 grid grid-cols-2 gap-x-4 gap-y-0.5">
-                <span>APs: <span className="text-slate-200">{String(pData?.apCount ?? "—")}</span></span>
-                <span>Clients: <span className="text-slate-200">{String(pData?.clientCount ?? "—")}</span></span>
-                <span>Channels: <span className="text-slate-200">{String(pData?.channelCount ?? "—")}</span></span>
-                <span>Duration: <span className="text-slate-200">{String(pData?.durationSec ?? "—")}s</span></span>
+                <span>APs: <span className="text-slate-200">{String(latestP?.apCount ?? "—")}</span></span>
+                <span>Clients: <span className="text-slate-200">{String(latestP?.clientCount ?? "—")}</span></span>
+                <span>Channels: <span className="text-slate-200">{String(latestP?.channelCount ?? "—")}</span></span>
+                <span>Duration: <span className="text-slate-200">{String(latestP?.durationSec ?? "—")}s</span></span>
                 {pRtos && (
                   <>
                     <span>WCET: <span className={pRtos.wcetCompliant ? "text-emerald-300" : "text-red-300"}>{pRtos.wcetCompliant ? "PASS" : "FAIL"}</span></span>
@@ -377,25 +391,25 @@ curl -sX POST \\
                 )}
               </div>
               <div className="flex items-center justify-between mt-1">
-                <span className="font-mono text-[10px] text-slate-600 truncate" title={latestP.tag as string}>{(latestP.tag as string)?.slice(0,16)}…</span>
+                <span className="font-mono text-[10px] text-slate-600 truncate">{(latestP.tag as string)?.slice(0,16)}…</span>
                 <span className="text-[10px] text-slate-600">{new Date(latestP.ts as string).toLocaleTimeString()}</span>
               </div>
             </div>
           ) : (
-            <div className="text-xs text-slate-600 text-center py-2">No Pineapple scans yet — run sync or paste the curl below</div>
+            <div className="text-xs text-slate-600 text-center py-2">No Pineapple scans yet — run sync or paste curl below</div>
           )}
 
           <div className="relative">
             <pre className="text-[10px] text-slate-500 bg-slate-950 border border-slate-800 rounded p-2 overflow-x-auto whitespace-pre-wrap select-all leading-relaxed">
-              {`curl -sX POST -H "Auth: Bearer $PENTEST_API_KEY" \\
+              {`curl -sX POST -H "Authorization: Bearer $PENTEST_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"sessionId":"pi-1","apCount":12,"rogueApCount":0}' \\
   $GP_HUB_URL/api/hak5-rtos/pineapple-rf`}
             </pre>
             <button
-              onClick={() => copyCmd(pineappleCmd)}
+              onClick={() => copyCmd(pineappleCmd, "pineapple")}
               className="absolute top-1.5 right-1.5 text-[10px] text-slate-500 hover:text-slate-300 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5"
-            >{copied?.startsWith("# Push scan") ? "✓ Copied" : "Full cmd"}</button>
+            >{copied === "pineapple" ? "✓ Copied" : "Full cmd"}</button>
           </div>
         </div>
 
@@ -411,15 +425,15 @@ curl -sX POST \\
 
           {latestS ? (
             <div className="space-y-1.5 text-xs">
-              <div className="font-semibold text-cyan-300">GATE: {String(sData?.captureId ?? "—")}</div>
+              <div className="font-semibold text-cyan-300">GATE: {String(latestS?.captureId ?? "—")}</div>
               <div className="text-slate-400 grid grid-cols-2 gap-x-4 gap-y-0.5">
                 <span>Packets: <span className="text-slate-200">{sharkPkts?.toLocaleString() ?? "—"}</span></span>
                 <span>Bytes: <span className="text-slate-200">{sharkBytes ? `${(sharkBytes/1024).toFixed(1)} KB` : "—"}</span></span>
-                {Array.isArray(sData?.topProtos) && (
-                  <span className="col-span-2">Protos: <span className="text-slate-200">{(sData!.topProtos as string[]).join(" · ")}</span></span>
+                {Array.isArray(latestS?.topProtos) && (
+                  <span className="col-span-2">Protos: <span className="text-slate-200">{(latestS!.topProtos as string[]).join(" · ")}</span></span>
                 )}
-                {Array.isArray(sData?.suspiciousIps) && (sData!.suspiciousIps as string[]).length > 0 && (
-                  <span className="col-span-2 text-amber-400">Suspicious: {(sData!.suspiciousIps as string[]).join(", ")}</span>
+                {Array.isArray(latestS?.suspiciousIps) && (latestS!.suspiciousIps as string[]).length > 0 && (
+                  <span className="col-span-2 text-amber-400">Suspicious: {(latestS!.suspiciousIps as string[]).join(", ")}</span>
                 )}
                 {sRtos && (
                   <>
@@ -429,7 +443,7 @@ curl -sX POST \\
                 )}
               </div>
               <div className="flex items-center justify-between mt-1">
-                <span className="font-mono text-[10px] text-slate-600 truncate" title={latestS.tag as string}>{(latestS.tag as string)?.slice(0,16)}…</span>
+                <span className="font-mono text-[10px] text-slate-600 truncate">{(latestS.tag as string)?.slice(0,16)}…</span>
                 <span className="text-[10px] text-slate-600">{new Date(latestS.ts as string).toLocaleTimeString()}</span>
               </div>
             </div>
@@ -439,22 +453,83 @@ curl -sX POST \\
 
           <div className="relative">
             <pre className="text-[10px] text-slate-500 bg-slate-950 border border-slate-800 rounded p-2 overflow-x-auto whitespace-pre-wrap select-all leading-relaxed">
-              {`curl -sX POST -H "Auth: Bearer $PENTEST_API_KEY" \\
+              {`curl -sX POST -H "Authorization: Bearer $PENTEST_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"sessionId":"pi-1","packetCount":1800,"byteCount":204800}' \\
   $GP_HUB_URL/api/hak5-rtos/shark-gate`}
             </pre>
             <button
-              onClick={() => copyCmd(sharkCmd)}
+              onClick={() => copyCmd(sharkCmd, "shark")}
               className="absolute top-1.5 right-1.5 text-[10px] text-slate-500 hover:text-slate-300 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5"
-            >{copied?.startsWith("# Push packet") ? "✓ Copied" : "Full cmd"}</button>
+            >{copied === "shark" ? "✓ Copied" : "Full cmd"}</button>
           </div>
         </div>
       </div>
 
-      {(pineapple.length > 0 || shark.length > 0) && (
+      {/* ── LAN Turtle — full-width row ──────────────────────────────────────── */}
+      <div className={`rounded-xl border p-4 space-y-3 ${
+        latestT
+          ? tRogue > 0 ? "bg-red-500/10 border-red-500/40" : "bg-violet-500/8 border-violet-500/30"
+          : "bg-slate-900 border-slate-800"
+      }`}>
+        <div className="flex items-center gap-2">
+          <Server className={`w-4 h-4 shrink-0 ${tRogue > 0 ? "text-red-400" : latestT ? "text-violet-400" : "text-slate-600"}`} />
+          <span className="text-sm font-semibold text-white">LAN Turtle</span>
+          <span className="text-[10px] text-slate-500 ml-1">— inline crossover scan</span>
+          <span className="ml-auto text-[10px] font-mono bg-slate-800 border border-slate-700 rounded px-1.5 text-slate-400">HTBE-CR</span>
+        </div>
+
+        {latestT ? (
+          <div className="space-y-2">
+            <div className={`text-xs font-semibold ${tRogue > 0 ? "text-red-300" : "text-violet-300"}`}>
+              {tVerdict ?? "RELAY OK"}
+            </div>
+            <div className="grid grid-cols-4 gap-x-6 gap-y-1 text-xs text-slate-400">
+              <span>Subnet: <span className="text-slate-200">{String(latestT?.subnet || "—")}</span></span>
+              <span>Devices: <span className="text-slate-200">{tDevices ?? "—"}</span></span>
+              <span>Rogue: <span className={tRogue > 0 ? "text-red-300 font-semibold" : "text-emerald-300"}>{tRogue}</span></span>
+              <span>Duration: <span className="text-slate-200">{String(latestT?.durationSec ?? "—")}s</span></span>
+              {Array.isArray(latestT?.topProtocols) && (latestT!.topProtocols as string[]).length > 0 && (
+                <span className="col-span-2">Protocols: <span className="text-slate-200">{(latestT!.topProtocols as string[]).join(" · ")}</span></span>
+              )}
+              {Array.isArray(latestT?.openPortsFound) && (latestT!.openPortsFound as string[]).length > 0 && (
+                <span className="col-span-2">Open ports: <span className="text-slate-200">{(latestT!.openPortsFound as string[]).slice(0,6).join(", ")}</span></span>
+              )}
+            </div>
+            {Array.isArray(tSuspicious) && tSuspicious.length > 0 && (
+              <div className="text-xs text-amber-400 bg-amber-500/10 border border-amber-500/25 rounded px-2 py-1">
+                ⚠ Suspicious hosts: {tSuspicious.join(", ")}
+              </div>
+            )}
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] text-slate-600">{(latestT.tag as string)?.slice(0,20)}…</span>
+              <span className="text-[10px] text-slate-600">{new Date(latestT.ts as string).toLocaleTimeString()}</span>
+            </div>
+          </div>
+        ) : (
+          <div className="text-xs text-slate-600 text-center py-2">
+            No Turtle scans yet — run <code className="text-violet-400">gp-turtle-scan.sh</code> on Pi1 or paste the curl below
+          </div>
+        )}
+
+        <div className="relative">
+          <pre className="text-[10px] text-slate-500 bg-slate-950 border border-slate-800 rounded p-2 overflow-x-auto whitespace-pre-wrap select-all leading-relaxed">
+            {`# Quick manual push (gp-turtle-scan.sh sends this automatically):
+curl -sX POST -H "Authorization: Bearer $PENTEST_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"sessionId":"pi1-'$(date +%s)'","subnet":"192.168.1.0/24","deviceCount":8,"rogueDeviceCount":0,"topProtocols":["TCP","ARP","DNS"],"durationSec":30}' \\
+  $GP_HUB_URL/api/hak5-rtos/turtle-relay`}
+          </pre>
+          <button
+            onClick={() => copyCmd(turtleCmd, "turtle")}
+            className="absolute top-1.5 right-1.5 text-[10px] text-slate-500 hover:text-slate-300 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5"
+          >{copied === "turtle" ? "✓ Copied" : "Full cmd"}</button>
+        </div>
+      </div>
+
+      {(pineapple.length > 0 || shark.length > 0 || turtle.length > 0) && (
         <div className="text-[10px] text-slate-600 text-right">
-          {pineapple.length} Pineapple · {shark.length} Shark Jack receipts in buffer (last 20 each)
+          {pineapple.length} Pineapple · {shark.length} Shark Jack · {turtle.length} LAN Turtle receipts in buffer (last 20 each)
         </div>
       )}
     </div>
