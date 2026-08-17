@@ -473,6 +473,27 @@ bbwPublicRouter.post("/hak5-bbw/loot", requireKojieOrPentest, async (req, res) =
   const sha = createHash("sha256").update(content).digest("hex");
   const controls = loot_class ? LOOT_CONTROL_MAP[loot_class] : null;
   try {
+    // ── SHA-256 deduplication: same hash + same campaign → return existing record ──
+    const dup = await pool.query(
+      `SELECT id, collected_at FROM bbw_loot_items
+       WHERE sha256=$1
+         AND (($2::int IS NULL AND campaign_id IS NULL) OR campaign_id=$2)
+       LIMIT 1`,
+      [sha, campaign_id ?? null]
+    );
+    if (dup.rows.length) {
+      res.json({
+        ok: true,
+        id:           dup.rows[0].id,
+        sha256:       sha,
+        duplicate:    true,
+        cmmc_tags:    controls?.cmmc ?? [],
+        nist_tags:    controls?.nist ?? [],
+        collected_at: dup.rows[0].collected_at,
+      });
+      return;
+    }
+
     const r = await pool.query(
       `INSERT INTO bbw_loot_items
          (campaign_id,session_id,filename,content_type,content,size_bytes,loot_class,cmmc_tags,nist_tags,sha256)
@@ -486,7 +507,6 @@ bbwPublicRouter.post("/hak5-bbw/loot", requireKojieOrPentest, async (req, res) =
         sha,
       ]
     );
-    // bump campaign loot count
     if (campaign_id) {
       await pool.query(
         `UPDATE bbw_campaigns SET loot_count = loot_count + 1 WHERE id = $1`,
@@ -495,10 +515,11 @@ bbwPublicRouter.post("/hak5-bbw/loot", requireKojieOrPentest, async (req, res) =
     }
     res.json({
       ok: true,
-      id: r.rows[0].id,
-      sha256: sha,
-      cmmc_tags: controls?.cmmc ?? [],
-      nist_tags: controls?.nist ?? [],
+      id:           r.rows[0].id,
+      sha256:       sha,
+      duplicate:    false,
+      cmmc_tags:    controls?.cmmc ?? [],
+      nist_tags:    controls?.nist ?? [],
       collected_at: r.rows[0].collected_at,
     });
   } catch (e) {
@@ -636,6 +657,80 @@ bbwPrivateRouter.post("/hak5-bbw/campaigns/:id/close", async (req, res) => {
     crta_tag: crta,
     receipt: `BBWQ-CR:${crta}`,
   });
+});
+
+/** GET /hak5-bbw/campaigns/:id/report — full campaign export (JSON) */
+bbwPrivateRouter.get("/hak5-bbw/campaigns/:id/report", async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) { res.status(400).json({ ok: false, error: "invalid id" }); return; }
+  try {
+    const [camp, loot] = await Promise.all([
+      pool.query(`SELECT * FROM bbw_campaigns WHERE id=$1`, [id]),
+      pool.query(
+        `SELECT id,filename,loot_class,cmmc_tags,nist_tags,sha256,size_bytes,collected_at
+         FROM bbw_loot_items WHERE campaign_id=$1 ORDER BY collected_at ASC`,
+        [id]
+      ),
+    ]);
+    if (!camp.rows.length) { res.status(404).json({ ok: false, error: "not found" }); return; }
+
+    const campaign = camp.rows[0];
+    const items    = loot.rows;
+
+    // ── CMMC coverage summary ──────────────────────────────────────────────────
+    const cmmcSet  = new Set<string>();
+    const nistSet  = new Set<string>();
+    const byClass: Record<string, number> = {};
+    for (const item of items) {
+      (item.cmmc_tags ?? []).forEach((t: string) => cmmcSet.add(t));
+      (item.nist_tags ?? []).forEach((t: string) => nistSet.add(t));
+      if (item.loot_class) byClass[item.loot_class] = (byClass[item.loot_class] ?? 0) + 1;
+    }
+
+    const report = {
+      ok:         true,
+      report_ts:  now(),
+      campaign: {
+        id:          campaign.id,
+        name:        campaign.name,
+        description: campaign.description,
+        scope:       campaign.scope,
+        status:      campaign.status,
+        created_at:  campaign.created_at,
+        closed_at:   campaign.closed_at,
+        crta_tag:    campaign.crta_tag ? `BBWQ-CR:${campaign.crta_tag}` : null,
+      },
+      loot_summary: {
+        total_items:       items.length,
+        total_bytes:       items.reduce((s: number, r: { size_bytes: number }) => s + (r.size_bytes ?? 0), 0),
+        by_loot_class:     byClass,
+        cmmc_controls_hit: [...cmmcSet].sort(),
+        nist_controls_hit: [...nistSet].sort(),
+        cmmc_coverage:     cmmcSet.size,
+        nist_coverage:     nistSet.size,
+      },
+      loot_items: items.map((r: {
+        id: number; filename: string; loot_class: string | null;
+        cmmc_tags: string[] | null; nist_tags: string[] | null;
+        sha256: string; size_bytes: number; collected_at: string;
+      }) => ({
+        id:          r.id,
+        filename:    r.filename,
+        loot_class:  r.loot_class,
+        cmmc_tags:   r.cmmc_tags ?? [],
+        nist_tags:   r.nist_tags ?? [],
+        sha256:      r.sha256,
+        size_bytes:  r.size_bytes,
+        collected_at: r.collected_at,
+      })),
+      invention: "BBWI — GP-#2393",
+    };
+
+    res.json(report);
+  } catch (e) {
+    console.error("[BBW] campaign report error:", e);
+    res.status(500).json({ ok: false, error: "db error" });
+  }
 });
 
 /** GET /hak5-bbw/control-map — CMMC/NIST control reference */
@@ -821,11 +916,27 @@ bbwPrivateRouter.post("/hak5-bbw/loot/browser", async (req, res) => {
   const parsed = BrowserLootSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ ok: false, error: parsed.error.issues }); return; }
   const { filename, content, loot_class, campaign_id, session_id, encoding } = parsed.data;
-  // Decode base64 if needed, keep as text for storage
   const text   = encoding === "base64" ? Buffer.from(content, "base64").toString("utf8") : content;
   const sha    = createHash("sha256").update(text).digest("hex");
   const ctrls  = loot_class ? LOOT_CONTROL_MAP[loot_class] : null;
   try {
+    // ── SHA-256 dedup (same hash + same campaign → skip re-insert) ──
+    const dup = await pool.query(
+      `SELECT id, collected_at FROM bbw_loot_items
+       WHERE sha256=$1
+         AND (($2::int IS NULL AND campaign_id IS NULL) OR campaign_id=$2)
+       LIMIT 1`,
+      [sha, campaign_id ?? null]
+    );
+    if (dup.rows.length) {
+      res.json({
+        ok: true, id: dup.rows[0].id, sha256: sha, duplicate: true,
+        cmmc_tags: ctrls?.cmmc ?? [], nist_tags: ctrls?.nist ?? [],
+        collected_at: dup.rows[0].collected_at,
+      });
+      return;
+    }
+
     const r = await pool.query(
       `INSERT INTO bbw_loot_items
          (campaign_id,session_id,filename,content_type,content,size_bytes,loot_class,cmmc_tags,nist_tags,sha256)

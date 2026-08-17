@@ -1351,41 +1351,60 @@ system_profiler SPUSBDataType -json | python3 gp-usb-watcher.py --hub $GP_HUB_UR
                   <div>
                     <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">1 — Install GP Pentest Pi (one-time, on the Pi)</p>
                     <pre className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-emerald-300 overflow-x-auto select-all">{`# On the Pi (Raspberry Pi OS Lite, Debian, or Ubuntu):
-curl -fsSL https://gpcybersecurity.com/scripts/install-pentest-pi.sh | \\
-  PENTEST_API_KEY=$PENTEST_API_KEY \\
-  HUB_URL=$GP_HUB_URL \\
-  bash`}</pre>
+curl -fsSL https://gpcybersecurity.com/scripts/install-pentest-pi.sh | bash -s -- \\
+  --api-key YOUR_PENTEST_API_KEY \\
+  --hub-url https://your-hub.replit.app
+
+# Installs to /opt/spiderclaw/
+# Provisions key in /opt/spiderclaw/.env  (chmod 600)`}</pre>
                   </div>
 
                   <div>
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">2 — Sync loot manually (any time after running a payload)</p>
-                    <pre className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-amber-300 overflow-x-auto select-all">{`# Auto-detects Bash Bunny, Packet Squirrel, and SharkJack:
-bash loot-sync.sh --hub-url $GP_HUB_URL --device auto
+                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">2 — Start USB watcher (auto-advances wizard when you plug in)</p>
+                    <pre className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-sky-300 overflow-x-auto select-all">{`# Copy scripts to the Pi first:
+scp scripts/pentest/gp-usb-watcher.py   pi@your-pi:/opt/spiderclaw/
+scp scripts/pentest/gp-push-consumer.py pi@your-pi:/opt/spiderclaw/
+
+# Run on the Pi (or the operator's Mac/Windows machine):
+python3 /opt/spiderclaw/gp-usb-watcher.py \\
+  --hub-url https://your-hub.replit.app \\
+  --api-key YOUR_PENTEST_API_KEY
+
+# Separate terminal — writes payloads to the Bash Bunny drive automatically:
+python3 /opt/spiderclaw/gp-push-consumer.py \\
+  --hub-url https://your-hub.replit.app \\
+  --api-key YOUR_PENTEST_API_KEY`}</pre>
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">3 — Sync loot manually (any time after running a payload)</p>
+                    <pre className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-amber-300 overflow-x-auto select-all">{`# Auto-detects all 5 network-connected devices + USB mounts:
+bash /opt/spiderclaw/loot-sync.sh --hub-url $GP_HUB_URL --device auto
 
 # Force a specific device:
-bash loot-sync.sh --hub-url $GP_HUB_URL --device bashbunny
-bash loot-sync.sh --hub-url $GP_HUB_URL --device squirrel
-bash loot-sync.sh --hub-url $GP_HUB_URL --device sharkjack`}</pre>
+bash /opt/spiderclaw/loot-sync.sh --hub-url $GP_HUB_URL --device bashbunny
+bash /opt/spiderclaw/loot-sync.sh --hub-url $GP_HUB_URL --device pineapple
+bash /opt/spiderclaw/loot-sync.sh --hub-url $GP_HUB_URL --device lanturtle
+bash /opt/spiderclaw/loot-sync.sh --hub-url $GP_HUB_URL --device sharkjack
+bash /opt/spiderclaw/loot-sync.sh --hub-url $GP_HUB_URL --device squirrel`}</pre>
                   </div>
 
                   <div>
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">3 — udev auto-sync on plug-in (Pi Linux only)</p>
+                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">4 — udev auto-sync on plug-in (Pi Linux only)</p>
                     <pre className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-300 overflow-x-auto select-all">{`# /etc/udev/rules.d/99-gp-loot-sync.rules
-# Bash Bunny mounts as "BASHBUNNY":
 SUBSYSTEM=="block", ACTION=="add", ENV{ID_FS_LABEL}=="BASHBUNNY", \\
-  RUN+="/bin/bash /opt/gp-pentest-pi/loot-sync.sh --device bashbunny"
+  RUN+="/bin/bash /opt/spiderclaw/loot-sync.sh --device bashbunny"
 
-# Packet Squirrel mounts as "squirrel":
 SUBSYSTEM=="block", ACTION=="add", ENV{ID_FS_LABEL}=="squirrel", \\
-  RUN+="/bin/bash /opt/gp-pentest-pi/loot-sync.sh --device squirrel"
+  RUN+="/bin/bash /opt/spiderclaw/loot-sync.sh --device squirrel"
 
 # Reload rules:
 sudo udevadm control --reload-rules && sudo udevadm trigger`}</pre>
                   </div>
 
                   <div>
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">4 — Send a USB attach event from any host</p>
-                    <pre className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-300 overflow-x-auto select-all">{`# Reports the device to USB Radar tab immediately:
+                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">5 — Manual USB radar report (curl, any host)</p>
+                    <pre className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-300 overflow-x-auto select-all">{`# Reports to Radar tab immediately (use gp-usb-watcher.py for auto):
 curl -sX POST \\
   -H "Authorization: Bearer $PENTEST_API_KEY" \\
   -H "Content-Type: application/json" \\
