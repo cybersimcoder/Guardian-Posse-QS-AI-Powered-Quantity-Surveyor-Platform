@@ -610,3 +610,91 @@ bbwPrivateRouter.post("/hak5-bbw/campaigns/:id/close", async (req, res) => {
 bbwPrivateRouter.get("/hak5-bbw/control-map", (_req, res) => {
   res.json({ ok: true, controls: LOOT_CONTROL_MAP });
 });
+
+// ── BBWC: Bunny governor stage receipt (Clerk-protected wrapper) ──────────────
+// The UI uses this so the browser never holds PENTEST_API_KEY.
+// Builds a minimal HTBG-CR style receipt and returns it to the wizard.
+
+const StageSchema = z.object({
+  sessionId:   z.string().min(1).max(64),
+  payloadName: z.string().max(128).optional(),
+  stage:       z.number().int().min(1).max(6),
+  stageLabel:  z.string().max(64).optional(),
+  approved:    z.boolean().default(true),
+  slot:        z.string().max(16).optional(),
+});
+
+bbwPrivateRouter.post("/hak5-bbw/stage", async (req, res) => {
+  const p = StageSchema.safeParse(req.body);
+  if (!p.success) { res.status(400).json({ ok: false, error: p.error.issues }); return; }
+  const d = p.data;
+  const ts  = now();
+  const tag = bbwTag({ sessionId: d.sessionId, stage: d.stage, approved: d.approved, slot: d.slot ?? "payload1", ts });
+  res.json({
+    ok:          true,
+    stage:       d.stage,
+    stageLabel:  d.stageLabel ?? `Stage ${d.stage}`,
+    approved:    d.approved,
+    verdict:     d.approved
+      ? `APPROVED — RTOS governor cleared stage ${d.stage}`
+      : `BLOCKED  — RTOS governor halted at stage ${d.stage}`,
+    htbg_cr:    `HTBG-CR:${tag}`,
+    invention:  "GP-#2216",
+    ts,
+  });
+});
+
+// ── BBWD: Loot drag-and-drop file upload (multipart-free, base64 content) ─────
+// Same as the public loot upload but authenticated via Clerk session.
+// Allows operators to upload directly from the hub UI (drag-and-drop from
+// the Bash Bunny drive in their file manager).
+
+const BrowserLootSchema = z.object({
+  filename:    z.string().max(256),
+  content:     z.string().max(2_000_000),   // 2 MB per browser upload
+  loot_class:  z.enum(Object.keys(LOOT_CONTROL_MAP) as [string, ...string[]]).optional(),
+  campaign_id: z.number().int().optional(),
+  session_id:  z.string().max(64).optional(),
+  encoding:    z.enum(["utf8","base64"]).default("utf8"),
+});
+
+bbwPrivateRouter.post("/hak5-bbw/loot/browser", async (req, res) => {
+  const parsed = BrowserLootSchema.safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ ok: false, error: parsed.error.issues }); return; }
+  const { filename, content, loot_class, campaign_id, session_id, encoding } = parsed.data;
+  // Decode base64 if needed, keep as text for storage
+  const text   = encoding === "base64" ? Buffer.from(content, "base64").toString("utf8") : content;
+  const sha    = createHash("sha256").update(text).digest("hex");
+  const ctrls  = loot_class ? LOOT_CONTROL_MAP[loot_class] : null;
+  try {
+    const r = await pool.query(
+      `INSERT INTO bbw_loot_items
+         (campaign_id,session_id,filename,content_type,content,size_bytes,loot_class,cmmc_tags,nist_tags,sha256)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+       RETURNING id, collected_at`,
+      [
+        campaign_id ?? null, session_id ?? null, filename,
+        "text/plain", text, Buffer.byteLength(text),
+        loot_class ?? null,
+        ctrls?.cmmc ?? null, ctrls?.nist ?? null, sha,
+      ]
+    );
+    if (campaign_id) {
+      await pool.query(
+        `UPDATE bbw_campaigns SET loot_count = loot_count + 1 WHERE id = $1`,
+        [campaign_id]
+      );
+    }
+    res.json({
+      ok:          true,
+      id:          r.rows[0].id,
+      sha256:      sha,
+      cmmc_tags:   ctrls?.cmmc ?? [],
+      nist_tags:   ctrls?.nist ?? [],
+      collected_at: r.rows[0].collected_at,
+    });
+  } catch (e) {
+    console.error("[BBW] browser loot upload error:", e);
+    res.status(500).json({ ok: false, error: "db error" });
+  }
+});
