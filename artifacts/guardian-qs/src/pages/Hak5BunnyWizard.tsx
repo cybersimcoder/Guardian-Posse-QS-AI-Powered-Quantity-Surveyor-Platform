@@ -100,6 +100,12 @@ interface SseEvent {
   pcmRatio?: number;
   windowId?: string;
   eventsInWindow?: number;
+  // BBW device events (broadcast by usb-report → broadcastDeviceEvent)
+  bbwEvent?:   "attach" | "detach";
+  bbwDevice?:  string;
+  bbwMode?:    string;
+  bbwSession?: string;
+  bbwHost?:    string | null;
 }
 
 type SwitchState = "idle" | "detected" | "loading" | "ready" | "executing" | "done";
@@ -199,8 +205,8 @@ const DEVICES = [
     arming: "Connect to target machine. O.M.G. creates its own WiFi AP named 'O.MG'",
     modes: ["implant — active, WiFi AP up, keylog/inject ready", "charging — passive, looks like a normal cable"],
     leds: [],   // No external LED — status via web UI
-    loot: "Connect to the O.MG WiFi → http://mg.lol/keylog for keystroke captures",
-    collect: "Download keystroke log from http://mg.lol/keylog — paste content to Loot Vault",
+    loot: "Connect to 'O.MG' WiFi AP → http://mg.lol/keylog (or http://192.168.0.1/keylog) for keystroke captures",
+    collect: "1) Join O.MG WiFi AP  2) Browse http://mg.lol/keylog  3) Download log  4) Drag to Loot Vault. No fixed IP — AP address shown in Cable's web UI under 'Network'.",
   },
 ] as const;
 
@@ -308,6 +314,61 @@ export default function Hak5BunnyWizard() {
 
     return () => { es.close(); setSseConnected(false); };
   }, []);
+
+  // ── Wizard auto-advance from SSE device events ───────────────────────────────
+  // Watches the SSE stream for BBW device events broadcast by the LSOA agent's
+  // usb-report calls. Advances the wizard automatically so the operator never
+  // has to click "Advance" for hardware events — only for the one physical action
+  // they control (moving the switch).
+
+  const switchStateRef = useRef<SwitchState>("idle");
+  switchStateRef.current = switchState;  // keep in sync without closure staleness
+
+  useEffect(() => {
+    const latest = sseEvents[sseEvents.length - 1];
+    if (!latest?.bbwEvent || latest.bbwDevice !== "bash-bunny") return;
+
+    const state  = switchStateRef.current;
+    const mode   = latest.bbwMode ?? "";
+    const host   = latest.bbwHost ? ` on ${latest.bbwHost}` : "";
+    const t      = () => `[${new Date().toLocaleTimeString()}]`;
+
+    if (latest.bbwEvent === "attach") {
+      if (mode === "arming" && state === "idle") {
+        // Bash Bunny just plugged in — jump straight to detected
+        setSwitchState("detected");
+        setSwitchLog([`${t()} 🔌 Bash Bunny detected${host} (arming mode) — select a template and click Advance to stage the payload`]);
+        setTab("workshop");
+        return;
+      }
+      if ((mode === "hid" || mode === "hid+storage" || mode === "ecm_ethernet") &&
+          (state === "loading" || state === "ready")) {
+        // Switch was moved to position 1 or 2 — device is now executing
+        setSwitchState("executing");
+        setSwitchLog(l => [...l,
+          `${t()} ⚡ Auto-detected: Bash Bunny switched to ${mode.toUpperCase()} mode — payload is executing`,
+          `${t()} Watch LED: BLUE = running · GREEN = done · RED = error`,
+        ]);
+        return;
+      }
+      if (mode === "arming" && state === "executing") {
+        // Device returned to arming mode — payload finished, loot is ready
+        setSwitchState("done");
+        setSwitchLog(l => [...l,
+          `${t()} ✅ Bash Bunny back in arming mode — payload complete`,
+          `${t()} Loot is available at F:\\loot\\ — drag files to the Loot Vault or let loot-sync.sh collect automatically`,
+        ]);
+        stopPushPoll();
+        fetchLoot();
+        return;
+      }
+    }
+
+    if (latest.bbwEvent === "detach" && (state === "executing" || state === "ready")) {
+      setSwitchLog(l => [...l, `${t()} 🔌 Device disconnected — check LED status then re-attach in arming mode`]);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sseEvents]);
 
   // ── Data fetchers ────────────────────────────────────────────────────────────
 
@@ -790,27 +851,41 @@ system_profiler SPUSBDataType -json | python3 gp-usb-watcher.py --hub $GP_HUB_UR
                 ))}
               </div>
 
-              {/* Current instruction */}
-              <div className={`rounded-lg p-4 mb-3 border ${
-                switchState === "ready"     ? "bg-amber-500/10 border-amber-500/40" :
-                switchState === "executing" ? "bg-blue-500/10 border-blue-500/40" :
-                switchState === "done"      ? "bg-emerald-500/10 border-emerald-500/40" :
-                "bg-slate-800 border-slate-700"
-              }`}>
-                <p className={`text-sm font-medium ${
-                  switchState === "ready"     ? "text-amber-300" :
-                  switchState === "executing" ? "text-blue-300" :
-                  switchState === "done"      ? "text-emerald-300" :
-                  "text-slate-300"
+              {/* Current instruction — "SWITCH NOW" gets a big callout */}
+              {switchState === "ready" ? (
+                <div className="rounded-xl p-4 mb-3 border-2 border-amber-400/70 bg-amber-500/15 animate-pulse">
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="text-2xl">🎯</span>
+                    <span className="text-lg font-bold text-amber-300 tracking-wide">MOVE SWITCH NOW</span>
+                  </div>
+                  <p className="text-sm text-amber-200 leading-relaxed">
+                    Payload is on the device. Slide the switch to <strong>POSITION 1</strong> (or 2 for the second slot).
+                    The wizard will auto-advance the moment the LSOA agent detects the mode change.
+                    You don't need to click anything — just flip the switch.
+                  </p>
+                  <p className="text-xs text-amber-400/70 mt-2 font-mono">
+                    LED: YELLOW solid = booting · BLUE flashing = payload running · GREEN = done · RED = error
+                  </p>
+                </div>
+              ) : (
+                <div className={`rounded-lg p-4 mb-3 border ${
+                  switchState === "executing" ? "bg-blue-500/10 border-blue-500/40" :
+                  switchState === "done"      ? "bg-emerald-500/10 border-emerald-500/40" :
+                  "bg-slate-800 border-slate-700"
                 }`}>
-                  {switchState === "idle"      && "→ Plug Bash Bunny in MIDDLE (arming) position, then click Advance"}
-                  {switchState === "detected"  && "→ Device detected. Select a template below, enter a payload name, then click Advance."}
-                  {switchState === "loading"   && "→ Copy the script to F:\\payloads\\switch1\\payload.txt on the Bash Bunny, then click Advance."}
-                  {switchState === "ready"     && "⚠ Payload loaded. Move the switch to POSITION 1 or 2 when ready. Click Advance after moving the switch."}
-                  {switchState === "executing" && "⚡ Payload running — LED is BLUE. Wait for it to turn GREEN (success) or RED (error), then click Advance."}
-                  {switchState === "done"      && "✅ Done. Move switch back to ARMING position to retrieve loot from F:\\loot\\, then drag files to Loot Vault."}
-                </p>
-              </div>
+                  <p className={`text-sm font-medium ${
+                    switchState === "executing" ? "text-blue-300" :
+                    switchState === "done"      ? "text-emerald-300" :
+                    "text-slate-300"
+                  }`}>
+                    {switchState === "idle"     && "→ Plug Bash Bunny in MIDDLE position (arming mode). Wizard auto-advances when detected."}
+                    {switchState === "detected" && "→ Device detected. Select a template below, enter a payload name, then click Advance to push the payload."}
+                    {switchState === "loading"  && "→ Payload push queued. LSOA agent is writing to F:\\payloads\\switch1\\payload.txt — confirm in the log below, then click Advance."}
+                    {switchState === "executing" && "⚡ Payload executing — LED is BLUE. Wizard auto-advances when the device switches back to arming mode."}
+                    {switchState === "done"     && "✅ Complete. Loot is on the device at F:\\loot\\ — drag files to the Loot Vault, or loot-sync.sh will collect automatically."}
+                  </p>
+                </div>
+              )}
 
               {/* Governor log */}
               {switchLog.length > 0 && (

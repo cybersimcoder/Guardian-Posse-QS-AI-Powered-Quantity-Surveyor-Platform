@@ -169,6 +169,41 @@ function publishTelemetry(ev: TelemetryEvent) {
   }
 }
 
+/**
+ * broadcastDeviceEvent — called from bbw.ts usb-report to push attach/detach
+ * events into the shared RTOS telemetry SSE stream so the wizard can auto-advance
+ * wizard stages in real-time without waiting for the 8-second device poll.
+ */
+export function broadcastDeviceEvent(payload: {
+  bbwEvent: "attach" | "detach";
+  device:   string;
+  mode:     string;
+  session_id: string;
+  hostname?: string | null;
+}) {
+  const ev = {
+    ts:                  new Date().toISOString(),
+    schema:              "bbw-device-event",
+    invention:           "BBWA",
+    deviceType:          payload.device,
+    tag:                 "",
+    wcetCompliant:       true,
+    pcmRatio:            1,
+    interruptLatencyUs:  0,
+    summary:             `[BBW] ${payload.bbwEvent} ${payload.device} (${payload.mode})`,
+    // BBW-specific fields (picked up by wizard SseEvent interface)
+    bbwEvent:   payload.bbwEvent,
+    bbwDevice:  payload.device,
+    bbwMode:    payload.mode,
+    bbwSession: payload.session_id,
+    bbwHost:    payload.hostname ?? null,
+  };
+  const data = `data: ${JSON.stringify(ev)}\n\n`;
+  for (const r of sseClients) {
+    try { r.write(data); } catch { sseClients.delete(r); }
+  }
+}
+
 function emitFromReceipt(receipt: Record<string, unknown>, summary: string) {
   const rtos = receipt.rtos as Record<string, unknown>;
   publishTelemetry({

@@ -30,6 +30,7 @@ import { z } from "zod/v4";
 import { createHmac, createHash, randomUUID } from "node:crypto";
 import { timingSafeEqual } from "node:crypto";
 import { pool } from "@workspace/db";
+import { broadcastDeviceEvent } from "./hak5-rtos.js";
 
 export const bbwPublicRouter  = Router();
 export const bbwPrivateRouter = Router();
@@ -432,6 +433,15 @@ bbwPublicRouter.post("/hak5-bbw/usb-report", requireKojieOrPentest, async (req, 
         [sid]
       );
     }
+    // Broadcast to RTOS SSE stream so the wizard auto-advances in real-time
+    broadcastDeviceEvent({
+      bbwEvent:   event,
+      device:     info?.device ?? "unknown",
+      mode:       info?.mode   ?? "unknown",
+      session_id: sid,
+      hostname:   hostname ?? null,
+    });
+
     res.json({
       ok: true,
       session_id: sid,
