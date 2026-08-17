@@ -42,7 +42,9 @@ MOUNT_BASES=("/media/pi" "/media/$USER" "/run/media/$USER" "/mnt" "/Volumes")
 # Device label → mount subdirectory name
 BASHBUNNY_LABELS=("BASHBUNNY" "BashBunny" "bashbunny")
 SQUIRREL_LABELS=("squirrel" "Squirrel" "SQUIRREL" "PacketSquirrel")
-SHARKJACK_NET="172.16.24.1"   # SharkJack default USB-ethernet IP
+SHARKJACK_NET="172.16.24.1"      # SharkJack default USB-ethernet IP
+PINEAPPLE_NET="172.16.42.1"      # WiFi Pineapple Mark VII default management IP
+LANTURTLE_NET="172.16.32.1"      # LAN Turtle default USB-ethernet IP
 
 # ── Argument parsing ──────────────────────────────────────────────────────────
 while [[ $# -gt 0 ]]; do
@@ -318,32 +320,129 @@ sync_sharkjack() {
   fi
 }
 
+# ── WIFI PINEAPPLE (SSH pull from management IP) ──────────────────────────────
+sync_pineapple() {
+  step "WiFi Pineapple"
+  log "WiFi Pineapple management IP: $PINEAPPLE_NET"
+
+  if ! ping -c 1 -W 2 "$PINEAPPLE_NET" >/dev/null 2>&1; then
+    warn "WiFi Pineapple at $PINEAPPLE_NET is not reachable"
+    warn "Make sure it is powered, connected via USB/ethernet, and the management interface is up"
+    warn "Run: ssh root@$PINEAPPLE_NET  (default password: pineapple)"
+    return 1
+  fi
+
+  log "WiFi Pineapple reachable at $PINEAPPLE_NET"
+  local dest="$LOOT_DIR/pineapple-$(date +%s)"
+
+  if [[ $DRY_RUN -eq 0 ]]; then
+    mkdir -p "$dest"
+
+    # Pull module captures (PineAP logs, client data, handshakes)
+    log "Pulling /pineapple/modules/recon/sites, /pineapple/modules/cabinet..."
+    scp -o StrictHostKeyChecking=no \
+        -o ConnectTimeout=10 \
+        -r "root@$PINEAPPLE_NET:/pineapple/modules/" "$dest/" 2>/dev/null || true
+
+    # Pull PineAP client log if present
+    scp -o StrictHostKeyChecking=no \
+        -o ConnectTimeout=10 \
+        "root@$PINEAPPLE_NET:/tmp/pineap.log" "$dest/pineap.log" 2>/dev/null || true
+
+    local count
+    count="$(find "$dest" -type f | wc -l | tr -d ' ')"
+
+    if [[ $count -eq 0 ]]; then
+      warn "No loot files found on Pineapple — it may not have run any modules yet"
+      return 1
+    fi
+
+    ok "WiFi Pineapple loot pulled: $count files → $dest"
+    post_loot "WiFiPineapple" "$count" '["AC.L1-3.1.1","SC.L2-3.13.8"]' \
+      "WiFi Pineapple loot: $count files from $PINEAPPLE_NET. Module data: $(ls "$dest/modules" 2>/dev/null | head -5 | tr '\n' ' ')"
+  else
+    log "DRYRUN: would SCP root@$PINEAPPLE_NET:/pineapple/modules/ → $dest"
+    log "DRYRUN: would SCP root@$PINEAPPLE_NET:/tmp/pineap.log → $dest/pineap.log"
+  fi
+}
+
+# ── LAN TURTLE (SSH pull from USB-ethernet management IP) ─────────────────────
+sync_lanturtle() {
+  step "LAN Turtle"
+  log "LAN Turtle management IP: $LANTURTLE_NET"
+
+  if ! ping -c 1 -W 2 "$LANTURTLE_NET" >/dev/null 2>&1; then
+    warn "LAN Turtle at $LANTURTLE_NET is not reachable"
+    warn "Make sure it is plugged into USB-ethernet and the DHCP lease is active"
+    warn "Run: ssh root@$LANTURTLE_NET  (default password: hak5turtle)"
+    return 1
+  fi
+
+  log "LAN Turtle reachable at $LANTURTLE_NET"
+  local dest="$LOOT_DIR/lanturtle-$(date +%s)"
+
+  if [[ $DRY_RUN -eq 0 ]]; then
+    mkdir -p "$dest"
+
+    # Pull /tmp/loot (autossh sessions, scan results, module outputs)
+    log "Pulling /tmp/loot from LAN Turtle..."
+    if scp -o StrictHostKeyChecking=no \
+          -o ConnectTimeout=10 \
+          -r "root@$LANTURTLE_NET:/tmp/loot/" "$dest/" 2>/dev/null; then
+      local count
+      count="$(find "$dest" -type f | wc -l | tr -d ' ')"
+      ok "LAN Turtle loot pulled: $count files → $dest"
+      post_loot "LANTurtle" "$count" '["IA.L1-3.5.1","AC.L1-3.1.1"]' \
+        "LAN Turtle loot: $count files from $LANTURTLE_NET. Files: $(ls "$dest/loot" 2>/dev/null | head -10 | tr '\n' ' ')"
+    else
+      warn "SCP from LAN Turtle failed — default password: hak5turtle"
+      warn "Try manually: ssh root@$LANTURTLE_NET"
+      return 1
+    fi
+  else
+    log "DRYRUN: would SCP root@$LANTURTLE_NET:/tmp/loot/ → $dest"
+  fi
+}
+
 # ── AUTO-DETECT ───────────────────────────────────────────────────────────────
 auto_detect() {
   local found=0
 
-  # Try Bash Bunny
+  # Try Bash Bunny (USB mass storage mount)
   if find_mount "${BASHBUNNY_LABELS[@]}" >/dev/null 2>&1; then
     log "Auto-detected: Bash Bunny"
     sync_bashbunny && found=$((found+1))
   fi
 
-  # Try Packet Squirrel
+  # Try Packet Squirrel (USB mass storage mount)
   if find_mount "${SQUIRREL_LABELS[@]}" >/dev/null 2>&1; then
     log "Auto-detected: Packet Squirrel"
     sync_squirrel && found=$((found+1))
   fi
 
-  # Try SharkJack
+  # Try SharkJack (USB-ethernet at 172.16.24.1)
   if ping -c 1 -W 1 "$SHARKJACK_NET" >/dev/null 2>&1; then
     log "Auto-detected: SharkJack at $SHARKJACK_NET"
     sync_sharkjack && found=$((found+1))
   fi
 
+  # Try WiFi Pineapple (management IP at 172.16.42.1)
+  if ping -c 1 -W 1 "$PINEAPPLE_NET" >/dev/null 2>&1; then
+    log "Auto-detected: WiFi Pineapple at $PINEAPPLE_NET"
+    sync_pineapple && found=$((found+1))
+  fi
+
+  # Try LAN Turtle (USB-ethernet at 172.16.32.1)
+  if ping -c 1 -W 1 "$LANTURTLE_NET" >/dev/null 2>&1; then
+    log "Auto-detected: LAN Turtle at $LANTURTLE_NET"
+    sync_lanturtle && found=$((found+1))
+  fi
+
   if [[ $found -eq 0 ]]; then
     warn "No Hak5 devices detected."
-    log  "Checked: Bash Bunny mount, Packet Squirrel mount, SharkJack at $SHARKJACK_NET"
-    log  "Run with --device bashbunny|squirrel|sharkjack to force a specific device"
+    log  "Checked: Bash Bunny mount, Packet Squirrel mount, SharkJack at $SHARKJACK_NET,"
+    log  "         WiFi Pineapple at $PINEAPPLE_NET, LAN Turtle at $LANTURTLE_NET"
+    log  "Run with --device bashbunny|squirrel|sharkjack|pineapple|lanturtle to force"
     exit 1
   fi
 }
@@ -355,11 +454,13 @@ printf   '  ║  Hub: %-46s║\n' "$HUB_URL"
 printf   '  ╚══════════════════════════════════════════════════════╝\n\n'
 
 case "$DEVICE" in
-  auto)        auto_detect ;;
-  bashbunny)   sync_bashbunny ;;
-  squirrel)    sync_squirrel ;;
-  sharkjack)   sync_sharkjack ;;
-  *) warn "Unknown device: $DEVICE (use auto|bashbunny|squirrel|sharkjack)"; exit 1 ;;
+  auto)         auto_detect ;;
+  bashbunny)    sync_bashbunny ;;
+  squirrel)     sync_squirrel ;;
+  sharkjack)    sync_sharkjack ;;
+  pineapple)    sync_pineapple ;;
+  lanturtle)    sync_lanturtle ;;
+  *) warn "Unknown device: $DEVICE (use auto|bashbunny|squirrel|sharkjack|pineapple|lanturtle)"; exit 1 ;;
 esac
 
 step "Done"

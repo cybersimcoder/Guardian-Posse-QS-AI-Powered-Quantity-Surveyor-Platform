@@ -140,7 +140,7 @@ const DEVICES = [
       { color: "🔴", label: "Red blink", meaning: "Error or no internet" },
     ],
     loot: "Download from web UI at http://172.16.42.1 → Recon → Export, or SSH root@172.16.42.1",
-    collect: "SCP: scp root@172.16.42.1:/pineapple/modules/*/logs/* ./loot/",
+    collect: "loot-sync.sh auto-detects Pineapple at 172.16.42.1 and SCP-pulls modules/ + pineap.log",
   },
   {
     id: "shark-jack",
@@ -188,7 +188,7 @@ const DEVICES = [
       { color: "🟢", label: "Green solid", meaning: "Online — modules running" },
     ],
     loot: "SSH: ssh root@172.16.32.1  then check /tmp/loot/ and module logs",
-    collect: "Manual SCP pull from /tmp/loot/ — or set a cron to POST to hub /hak5-bbw/loot",
+    collect: "loot-sync.sh auto-detects LAN Turtle at 172.16.32.1 and SCP-pulls /tmp/loot/",
   },
   {
     id: "omg-cable",
@@ -396,13 +396,45 @@ export default function Hak5BunnyWizard() {
     } finally { setLoading(false); }
   }
 
-  // ── Switch wizard — real governor calls ──────────────────────────────────────
+  // ── Switch wizard — real governor calls + auto-push ──────────────────────────
+
+  // Push-status polling ref
+  const pushIdRef = useRef<number | null>(null);
+  const pushPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  function stopPushPoll() {
+    if (pushPollRef.current) { clearInterval(pushPollRef.current); pushPollRef.current = null; }
+  }
+
+  function pollPushStatus(pushId: number) {
+    stopPushPoll();
+    pushPollRef.current = setInterval(async () => {
+      try {
+        const r = await fetch(`${API}/hak5-bbw/push-status/${pushId}`);
+        if (!r.ok) return;
+        const { status, written_path } = await r.json();
+        if (status === "written") {
+          stopPushPoll();
+          setSwitchLog(l => [...l,
+            `[${new Date().toLocaleTimeString()}] ✅ LSOA agent wrote payload to ${written_path ?? "device"} — move switch to PAYLOAD position when ready`,
+          ]);
+        } else if (status === "failed") {
+          stopPushPoll();
+          const slotDir = payloadSlot === "payload2" ? "switch2" : "switch1";
+          setSwitchLog(l => [...l,
+            `[${new Date().toLocaleTimeString()}] ⚠ Agent write failed — copy script manually to F:\\payloads\\${slotDir}\\payload.txt`,
+          ]);
+        }
+      } catch { /* silent */ }
+    }, 3000);
+    setTimeout(() => stopPushPoll(), 120_000);
+  }
 
   async function advanceSwitch() {
     const stageMap: Record<SwitchState, { next: SwitchState; stage: number; label: string; msg: string }> = {
       idle:      { next: "detected",  stage: 1, label: "device-detected",  msg: "🔌 Bash Bunny detected. Move switch to MIDDLE (arming) position." },
       detected:  { next: "loading",   stage: 2, label: "payload-staging",  msg: `📂 Staging payload "${payloadName || "selected"}" to ${payloadSlot}…` },
-      loading:   { next: "ready",     stage: 3, label: "payload-loaded",   msg: "✅ Payload loaded on device. Move switch to PAYLOAD position when ready." },
+      loading:   { next: "ready",     stage: 3, label: "payload-loaded",   msg: "✅ Payload staged. Move switch to PAYLOAD position when ready." },
       ready:     { next: "executing", stage: 4, label: "switch-moved",     msg: "⚡ Switch moved — payload executing. Watch LED: BLUE = running, GREEN = done." },
       executing: { next: "done",      stage: 5, label: "loot-ready",       msg: "🏁 Execution complete. Move switch back to ARMING to retrieve loot from F:\\loot\\" },
       done:      { next: "idle",      stage: 6, label: "wizard-reset",     msg: "🔄 Wizard reset. Ready for next run." },
@@ -411,7 +443,35 @@ export default function Hak5BunnyWizard() {
     const { next, stage, label, msg } = stageMap[switchState];
     setSwitchWorking(true);
 
-    // Call the real governor endpoint (HTBG-CR receipt)
+    // Stage 2 (detected → loading): auto-push script to the Bash Bunny via LSOA agent.
+    // If no agent is running the push goes into the queue and the operator copies manually —
+    // no regression, the manual fallback instruction still shows.
+    if (stage === 2 && script && armingDevice) {
+      try {
+        const pr = await fetch(`${API}/hak5-bbw/push-payload`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id:   armingDevice.session_id,
+            slot:         payloadSlot,
+            script,
+            payload_name: payloadName || "payload",
+          }),
+        });
+        if (pr.ok) {
+          const { push_id, crta_tag } = await pr.json();
+          pushIdRef.current = push_id;
+          const slotDir = payloadSlot === "payload2" ? "switch2" : "switch1";
+          setSwitchLog(l => [...l,
+            `[${new Date().toLocaleTimeString()}] 📤 Push queued → F:\\payloads\\${slotDir}\\payload.txt · ${crta_tag}`,
+            `[${new Date().toLocaleTimeString()}]    Waiting for LSOA agent to confirm write… (or copy manually if no agent)`,
+          ]);
+          pollPushStatus(push_id);
+        }
+      } catch { /* no connectivity — manual fallback shown in instruction panel */ }
+    }
+
+    // Governor receipt for stages 2–5 (HTBG-CR)
     let receiptLine = "";
     if (stage >= 2 && stage <= 5) {
       try {
@@ -424,17 +484,17 @@ export default function Hak5BunnyWizard() {
           const { htbg_cr } = await r.json();
           receiptLine = ` · ${htbg_cr}`;
         }
-      } catch { /* governor call failed — still advance */ }
+      } catch { /* governor offline — still advance */ }
     }
 
     setSwitchLog(l => [...l, `[${new Date().toLocaleTimeString()}] ${msg}${receiptLine}`]);
     setSwitchState(next);
     setSwitchWorking(false);
 
-    if (next === "done") { await fetchLoot(); }
+    if (next === "done") { stopPushPoll(); await fetchLoot(); }
   }
 
-  function resetSwitch() { setSwitchState("idle"); setSwitchLog([]); }
+  function resetSwitch() { setSwitchState("idle"); setSwitchLog([]); stopPushPoll(); }
 
   // ── Loot detail ──────────────────────────────────────────────────────────────
 
