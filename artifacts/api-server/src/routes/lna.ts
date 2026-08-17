@@ -22,6 +22,28 @@ import crypto from "node:crypto";
 
 const router = Router();
 
+// ── Hak5 trusted subnet registry ─────────────────────────────────────────────
+// These four /24 subnets correspond to the canonical factory-default IPs of
+// the four Hak5 devices in the user's kit.  Any IP inside these subnets is
+// NEVER flagged as a rogue — it's an expected, named member of the GP fleet.
+// Keep in sync with hak5_known_devices default rows in hak5-rtos.ts.
+const HAK5_TRUSTED_SUBNETS = [
+  { prefix: "172.16.32.", label: "LAN Turtle",     device: "lan-turtle" },
+  { prefix: "172.16.42.", label: "WiFi Pineapple",  device: "wifi-pineapple" },
+  { prefix: "172.16.64.", label: "Bash Bunny ECM",  device: "bash-bunny" },
+  { prefix: "172.16.24.", label: "Shark Jack",       device: "shark-jack" },
+];
+
+/** Returns true if the IP falls inside any Hak5 trusted /24 subnet. */
+function isHak5Ip(ip: string): boolean {
+  return HAK5_TRUSTED_SUBNETS.some((s) => ip.startsWith(s.prefix));
+}
+
+/** Returns the Hak5 label for a given IP, or null if not in a Hak5 subnet. */
+function hak5Label(ip: string): string | null {
+  return HAK5_TRUSTED_SUBNETS.find((s) => ip.startsWith(s.prefix))?.label ?? null;
+}
+
 // ── LNAA · Simulated LAN scan result set ─────────────────────────────────────
 // In production the Desktop Agent pushes real ARP/mDNS/port data via LNAQ.
 // The server stores and seals whatever the agent reports; simulation mode
@@ -118,6 +140,63 @@ function simulateLanDevices() {
       vendor: "Sonos",
       cloud_visible: false,
       mdns_services: ["_http._tcp", "_sonos._tcp"],
+      anomaly_score: 0,
+    },
+    // ── Hak5 trusted devices — always included, NEVER flagged as rogue ─────
+    // These four devices live on dedicated /24 subnets via crossover cable or
+    // USB ethernet adapter.  isHak5Ip() enforces this at the rogue-check layer
+    // so even if a real LNAQ push arrives with is_rogue:true for these IPs,
+    // the Hub overrides it to false.
+    {
+      mac: "00:13:37:ha:k5:01",
+      ip: "172.16.32.1",
+      hostname: "lan-turtle.local",
+      os_guess: "OpenWRT (LAN Turtle v1)",
+      open_ports: [22],
+      is_pi: false,
+      is_rogue: false,
+      vendor: "Hak5 — LAN Turtle",
+      cloud_visible: false,
+      mdns_services: ["_ssh._tcp", "_gp-hak5._tcp"],
+      anomaly_score: 0,
+    },
+    {
+      mac: "00:13:37:ha:k5:02",
+      ip: "172.16.42.1",
+      hostname: "wifi-pineapple.local",
+      os_guess: "OpenWRT (WiFi Pineapple)",
+      open_ports: [22, 80, 1471, 8080],
+      is_pi: false,
+      is_rogue: false,
+      vendor: "Hak5 — WiFi Pineapple",
+      cloud_visible: false,
+      mdns_services: ["_http._tcp", "_ssh._tcp", "_gp-hak5._tcp"],
+      anomaly_score: 0,
+    },
+    {
+      mac: "00:13:37:ha:k5:03",
+      ip: "172.16.64.1",
+      hostname: "bash-bunny.local",
+      os_guess: "Debian (Bash Bunny ECM)",
+      open_ports: [22],
+      is_pi: false,
+      is_rogue: false,
+      vendor: "Hak5 — Bash Bunny",
+      cloud_visible: false,
+      mdns_services: ["_ssh._tcp", "_gp-hak5._tcp"],
+      anomaly_score: 0,
+    },
+    {
+      mac: "00:13:37:ha:k5:04",
+      ip: "172.16.24.1",
+      hostname: "shark-jack.local",
+      os_guess: "OpenWRT (Shark Jack v1)",
+      open_ports: [22],
+      is_pi: false,
+      is_rogue: false,
+      vendor: "Hak5 — Shark Jack",
+      cloud_visible: false,
+      mdns_services: ["_ssh._tcp", "_gp-hak5._tcp"],
       anomaly_score: 0,
     },
   ];

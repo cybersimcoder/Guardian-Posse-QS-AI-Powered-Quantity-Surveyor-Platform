@@ -76,6 +76,40 @@ function ensureHak5Tables(): Promise<void> {
       );
       CREATE INDEX IF NOT EXISTS hak5_receipts_schema_ts
         ON hak5_receipts(schema, ts DESC);
+
+      -- Trusted device registry: one row per physical Hak5 device across all
+      -- installs.  Pre-seeded with the four canonical devices + their default IPs
+      -- so LNA never flags them as rogues and every new install inherits them.
+      CREATE TABLE IF NOT EXISTS hak5_known_devices (
+        id             SERIAL PRIMARY KEY,
+        device_name    TEXT    NOT NULL,
+        device_type    TEXT    NOT NULL,        -- bash-bunny | lan-turtle | wifi-pineapple | shark-jack
+        expected_ip    TEXT    NOT NULL,        -- factory default gateway IP
+        actual_ip      TEXT,                   -- last observed IP (may differ)
+        mac_address    TEXT,                   -- populated by gp-device-register.sh
+        vid            TEXT    NOT NULL DEFAULT '',   -- USB vendor ID
+        pid            TEXT    NOT NULL DEFAULT '',   -- USB product ID
+        interface_type TEXT    NOT NULL DEFAULT 'usb', -- crossover-eth | usb-ecm | usb-ethernet | usb-storage
+        subnet_cidr    TEXT    NOT NULL DEFAULT '',   -- e.g. 172.16.32.0/24
+        notes          TEXT,
+        trusted        BOOLEAN NOT NULL DEFAULT TRUE,
+        node_id        TEXT    NOT NULL DEFAULT 'default',  -- which Pi/host registered it
+        registered_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        last_seen_at   TIMESTAMPTZ,
+        UNIQUE(device_type, node_id)
+      );
+      CREATE INDEX IF NOT EXISTS hak5_known_devices_trusted ON hak5_known_devices(trusted);
+      CREATE INDEX IF NOT EXISTS hak5_known_devices_type    ON hak5_known_devices(device_type);
+
+      -- Insert the four canonical devices (idempotent — skipped if already present)
+      INSERT INTO hak5_known_devices
+        (device_name, device_type, expected_ip, vid, pid, interface_type, subnet_cidr, notes, node_id)
+      VALUES
+        ('LAN Turtle',     'lan-turtle',     '172.16.32.1', '0525', 'a4a2', 'crossover-eth', '172.16.32.0/24', 'SSH root@172.16.32.1 (crossover cable)',          'default'),
+        ('WiFi Pineapple', 'wifi-pineapple', '172.16.42.1', '0bda', '8152', 'usb-ethernet',  '172.16.42.0/24', 'Web UI http://172.16.42.1  SSH root@172.16.42.1', 'default'),
+        ('Bash Bunny',     'bash-bunny',     '172.16.64.1', 'f000', 'ff02', 'usb-ecm',       '172.16.64.0/24', 'ECM ethernet mode (switch pos 2); arming at 172.16.64.1', 'default'),
+        ('Shark Jack',     'shark-jack',     '172.16.24.1', '0f13', '1111', 'crossover-eth', '172.16.24.0/24', 'Arming mode SSH root@172.16.24.1; loot at /root/loot/', 'default')
+      ON CONFLICT (device_type, node_id) DO NOTHING;
     `);
   })();
   return _hak5TableReady;
@@ -634,14 +668,118 @@ hak5RtosRouter.get("/hak5-rtos/stream", (req: Request, res: Response) => {
   });
 });
 
+// ── GET /api/hak5-rtos/device-registry — list all trusted Hak5 devices ────────
+// Returns the persistent trusted device registry.  Includes last_seen_at so the
+// UI can show online/offline status (green = seen < 5 min ago).
+
+hak5RtosRouter.get("/hak5-rtos/device-registry", requireHtbKey, async (req: Request, res: Response) => {
+  try {
+    await ensureHak5Tables();
+    const db = await getPool();
+    const { rows } = await db.query(
+      `SELECT id, device_name, device_type, expected_ip, actual_ip, mac_address,
+              vid, pid, interface_type, subnet_cidr, notes, trusted, node_id,
+              registered_at, last_seen_at
+         FROM hak5_known_devices
+        ORDER BY device_type`,
+    );
+    res.json({ ok: true, devices: rows, count: rows.length });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: String(err) });
+  }
+});
+
+// ── POST /api/hak5-rtos/device-registry — register or update a device ─────────
+// Called by gp-device-register.sh after a successful ping.
+// Body: { deviceType, actualIp?, macAddress?, nodeId?, notes? }
+
+hak5RtosRouter.post("/hak5-rtos/device-registry", requireHtbKey, async (req: Request, res: Response) => {
+  try {
+    await ensureHak5Tables();
+    const db   = await getPool();
+    const body = req.body as Record<string, unknown>;
+    const deviceType = String(body.deviceType ?? "").toLowerCase();
+    const actualIp   = body.actualIp   ? String(body.actualIp)   : null;
+    const macAddress = body.macAddress ? String(body.macAddress)  : null;
+    const nodeId     = body.nodeId     ? String(body.nodeId)      : "default";
+    const notes      = body.notes      ? String(body.notes)       : null;
+
+    if (!deviceType) {
+      res.status(400).json({ ok: false, error: "deviceType is required" });
+      return;
+    }
+
+    // Upsert: update last_seen + actual_ip + mac for the matching device/node pair.
+    // If the node_id is new (e.g. a second Pi), insert a copy of the default row.
+    const { rows } = await db.query(
+      `INSERT INTO hak5_known_devices
+         (device_name, device_type, expected_ip, actual_ip, mac_address,
+          interface_type, subnet_cidr, vid, pid, notes, trusted, node_id,
+          registered_at, last_seen_at)
+       SELECT device_name, device_type, expected_ip, $2, $3,
+              interface_type, subnet_cidr, vid, pid,
+              COALESCE($4, notes), TRUE, $5,
+              NOW(), NOW()
+         FROM hak5_known_devices
+        WHERE device_type = $1 AND node_id = 'default'
+        LIMIT 1
+       ON CONFLICT (device_type, node_id)
+       DO UPDATE SET
+         actual_ip    = COALESCE($2, EXCLUDED.actual_ip),
+         mac_address  = COALESCE($3, EXCLUDED.mac_address),
+         notes        = COALESCE($4, EXCLUDED.notes),
+         last_seen_at = NOW()
+       RETURNING id, device_name, device_type, expected_ip, actual_ip,
+                 mac_address, trusted, last_seen_at`,
+      [deviceType, actualIp, macAddress, notes, nodeId],
+    );
+    if (rows.length === 0) {
+      res.status(404).json({ ok: false, error: `Unknown device type: ${deviceType}` });
+      return;
+    }
+    res.json({ ok: true, device: rows[0] });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: String(err) });
+  }
+});
+
+// ── GET /api/hak5-rtos/trusted-subnets — machine-readable subnet list ─────────
+// Used by gp-network-config.sh to build pf / iptables rules without hardcoding.
+
+hak5RtosRouter.get("/hak5-rtos/trusted-subnets", requireHtbKey, async (req: Request, res: Response) => {
+  try {
+    await ensureHak5Tables();
+    const db = await getPool();
+    const { rows } = await db.query(
+      `SELECT DISTINCT ON (subnet_cidr)
+              device_name, device_type, subnet_cidr, expected_ip, interface_type
+         FROM hak5_known_devices
+        WHERE trusted = TRUE AND subnet_cidr <> ''
+        ORDER BY subnet_cidr`,
+    );
+    // Also return the raw CIDR list for easy shell parsing: ?format=list
+    const fmt = (req.query.format as string | undefined) ?? "json";
+    if (fmt === "list") {
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.send(rows.map((r: any) => r.subnet_cidr).join("\n") + "\n");
+      return;
+    }
+    res.json({ ok: true, subnets: rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: String(err) });
+  }
+});
+
 // ── GET /api/hak5-rtos/scripts/:name — serve relay scripts for Pi download ────
 // Pi one-liner: curl -sH "Authorization: Bearer $PENTEST_API_KEY" $HUB/api/hak5-rtos/scripts/turtle-scan | bash
 
 const SCRIPT_WHITELIST: Record<string, string> = {
-  "turtle-scan":    "gp-turtle-scan.sh",
-  "bunny-relay":    "gp-bunny-relay.sh",
-  "pineapple-sync": "gp-pineapple-sync.sh",
-  "usb-watcher":    "gp-usb-watcher.py",
+  "turtle-scan":      "gp-turtle-scan.sh",
+  "bunny-relay":      "gp-bunny-relay.sh",
+  "pineapple-sync":   "gp-pineapple-sync.sh",
+  "usb-watcher":      "gp-usb-watcher.py",
+  "device-register":  "gp-device-register.sh",
+  "network-config":   "gp-network-config.sh",
 };
 
 hak5RtosRouter.get("/hak5-rtos/scripts/:name", requireHtbKey, (req: Request, res: Response) => {

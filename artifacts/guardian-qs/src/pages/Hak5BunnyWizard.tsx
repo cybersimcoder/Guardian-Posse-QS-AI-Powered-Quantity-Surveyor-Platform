@@ -260,6 +260,56 @@ interface NetReceipt {
   [k: string]: unknown;
 }
 
+interface KnownDevice {
+  id: number;
+  device_name: string;
+  device_type: string;
+  expected_ip: string;
+  actual_ip: string | null;
+  mac_address: string | null;
+  interface_type: string;
+  subnet_cidr: string;
+  notes: string | null;
+  trusted: boolean;
+  node_id: string;
+  registered_at: string;
+  last_seen_at: string | null;
+}
+
+/** Returns "online" | "recent" | "stale" | "never" based on last_seen_at */
+function deviceOnlineStatus(last: string | null): "online" | "recent" | "stale" | "never" {
+  if (!last) return "never";
+  const age = Date.now() - new Date(last).getTime();
+  if (age < 5 * 60 * 1000)   return "online";   // < 5 min
+  if (age < 60 * 60 * 1000)  return "recent";   // < 1 hr
+  return "stale";
+}
+
+const STATUS_COLOR: Record<string, string> = {
+  online: "text-emerald-400",
+  recent: "text-amber-400",
+  stale:  "text-red-400",
+  never:  "text-slate-600",
+};
+const STATUS_DOT: Record<string, string> = {
+  online: "bg-emerald-400",
+  recent: "bg-amber-400",
+  stale:  "bg-red-400",
+  never:  "bg-slate-700",
+};
+const STATUS_LABEL: Record<string, string> = {
+  online: "Online",
+  recent: "Recent",
+  stale:  "Offline",
+  never:  "Not seen",
+};
+const DEVICE_TYPE_ICON: Record<string, string> = {
+  "lan-turtle":     "🐢",
+  "wifi-pineapple": "🍍",
+  "bash-bunny":     "🐰",
+  "shark-jack":     "🦈",
+};
+
 function NetworkDevicePanels({
   apiBase,
   sseEvents,
@@ -267,26 +317,31 @@ function NetworkDevicePanels({
   apiBase: string;
   sseEvents: SseEvent[];
 }) {
-  const [pineapple, setPineapple] = useState<NetReceipt[]>([]);
-  const [shark, setShark]         = useState<NetReceipt[]>([]);
-  const [turtle, setTurtle]       = useState<NetReceipt[]>([]);
-  const [bunny, setBunny]         = useState<NetReceipt[]>([]);
-  const [loading, setLoading]     = useState(true);
-  const [copied, setCopied]       = useState<string | null>(null);
+  const [pineapple, setPineapple]     = useState<NetReceipt[]>([]);
+  const [shark, setShark]             = useState<NetReceipt[]>([]);
+  const [turtle, setTurtle]           = useState<NetReceipt[]>([]);
+  const [bunny, setBunny]             = useState<NetReceipt[]>([]);
+  const [knownDevices, setKnownDevices] = useState<KnownDevice[]>([]);
+  const [loading, setLoading]         = useState(true);
+  const [copied, setCopied]           = useState<string | null>(null);
 
   async function fetchReceipts() {
     setLoading(true);
     try {
-      const [pR, sR, tR, bR] = await Promise.all([
+      const [pR, sR, tR, bR, regR] = await Promise.all([
         fetch(`${apiBase}/api/hak5-rtos/receipts?schema=HTBF-CR`),
         fetch(`${apiBase}/api/hak5-rtos/receipts?schema=HTBC-CR`),
         fetch(`${apiBase}/api/hak5-rtos/receipts?schema=HTBE-CR`),
         fetch(`${apiBase}/api/hak5-rtos/receipts?schema=HTBG-CR`),
+        fetch(`${apiBase}/api/hak5-rtos/device-registry`, {
+          headers: { Authorization: `Bearer ${(window as any).__PENTEST_KEY__ ?? ""}` }
+        }).catch(() => null),
       ]);
       if (pR.ok) { const j = await pR.json(); setPineapple(j.receipts ?? []); }
       if (sR.ok) { const j = await sR.json(); setShark(j.receipts ?? []); }
       if (tR.ok) { const j = await tR.json(); setTurtle(j.receipts ?? []); }
       if (bR.ok) { const j = await bR.json(); setBunny(j.receipts ?? []); }
+      if (regR?.ok) { const j = await regR.json(); setKnownDevices(j.devices ?? []); }
     } catch { /* offline fallback */ } finally { setLoading(false); }
   }
 
@@ -380,6 +435,92 @@ curl -sX POST -H "Authorization: Bearer $PENTEST_API_KEY" \\
         >
           <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} /> Refresh
         </button>
+      </div>
+
+      {/* ── Fleet Device Registry ─────────────────────────────────────────── */}
+      <div className="rounded-xl border border-slate-700/60 bg-slate-900/60 p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Shield className="w-3.5 h-3.5 text-violet-400" />
+            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              Fleet Device Registry
+            </span>
+            <span className="text-[10px] text-slate-600 font-mono bg-slate-800 rounded px-1.5 border border-slate-700">
+              {knownDevices.length} trusted
+            </span>
+          </div>
+          <div className="flex items-center gap-3 text-[10px] text-slate-600">
+            <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" /> &lt;5 min</span>
+            <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" /> &lt;1 hr</span>
+            <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-red-400 inline-block" /> offline</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          {knownDevices.length === 0 ? (
+            <div className="col-span-full text-xs text-slate-600 text-center py-3">
+              Registry loading — run <span className="font-mono text-slate-500">gp-device-register.sh</span> on your Mac Mini to populate
+            </div>
+          ) : knownDevices.map((dev) => {
+            const status = deviceOnlineStatus(dev.last_seen_at);
+            const icon = DEVICE_TYPE_ICON[dev.device_type] ?? "📡";
+            return (
+              <div key={dev.id} className={`rounded-lg border p-3 space-y-2 ${
+                status === "online"  ? "bg-emerald-500/5 border-emerald-500/25" :
+                status === "recent"  ? "bg-amber-500/5 border-amber-500/20" :
+                status === "stale"   ? "bg-red-500/5 border-red-500/20" :
+                                      "bg-slate-800/40 border-slate-700/40"
+              }`}>
+                <div className="flex items-center gap-2">
+                  <span className="text-base">{icon}</span>
+                  <span className="text-xs font-semibold text-white truncate">{dev.device_name}</span>
+                  <span className={`ml-auto w-2 h-2 rounded-full shrink-0 ${STATUS_DOT[status]}`} title={STATUS_LABEL[status]} />
+                </div>
+                <div className="text-[10px] text-slate-400 space-y-0.5">
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Expected</span>
+                    <span className="font-mono text-slate-300">{dev.expected_ip}</span>
+                  </div>
+                  {dev.actual_ip && dev.actual_ip !== dev.expected_ip && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Actual</span>
+                      <span className="font-mono text-amber-300">{dev.actual_ip}</span>
+                    </div>
+                  )}
+                  {dev.mac_address && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">MAC</span>
+                      <span className="font-mono text-slate-400 truncate max-w-[100px]">{dev.mac_address}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Interface</span>
+                    <span className="text-slate-400">{dev.interface_type}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Status</span>
+                    <span className={STATUS_COLOR[status]}>{STATUS_LABEL[status]}</span>
+                  </div>
+                  {dev.last_seen_at && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Last seen</span>
+                      <span className="text-slate-500">{new Date(dev.last_seen_at).toLocaleTimeString()}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* One-liner to register all devices from Mac Mini */}
+        <div className="pt-1 border-t border-slate-800">
+          <div className="text-[10px] text-slate-600 mb-1">Register all devices from Mac Mini (pings each device + updates last_seen):</div>
+          <pre className="text-[10px] font-mono text-slate-500 bg-slate-950 border border-slate-800 rounded p-2 overflow-x-auto whitespace-pre select-all">
+{`curl -sH "Authorization: Bearer $PENTEST_API_KEY" \\
+  $GP_HUB_URL/api/hak5-rtos/scripts/device-register | bash`}
+          </pre>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
