@@ -58,14 +58,15 @@ const lsoaTableReady: Promise<void> = (async () => {
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS lsoa_early_access (
-        id         SERIAL PRIMARY KEY,
-        name       TEXT NOT NULL,
-        email      TEXT UNIQUE NOT NULL,
-        os         TEXT NOT NULL DEFAULT 'unknown',
-        uses_ollama BOOLEAN NOT NULL DEFAULT false,
-        notes      TEXT,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        id               SERIAL PRIMARY KEY,
+        name             TEXT NOT NULL,
+        email            TEXT UNIQUE NOT NULL,
+        os               TEXT NOT NULL DEFAULT 'unknown',
+        uses_ollama      BOOLEAN NOT NULL DEFAULT false,
+        notes            TEXT,
+        installer_sent_at TIMESTAMPTZ,
+        created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
       CREATE TABLE IF NOT EXISTS lsoa_sessions (
@@ -1751,6 +1752,12 @@ router.post(
 </body></html>`,
       });
 
+      if (emailSent) {
+        await pool.query(
+          "UPDATE lsoa_early_access SET installer_sent_at = NOW() WHERE email = $1",
+          [targetEmail],
+        ).catch(() => {});
+      }
       console.log(`[LSOA] installer emailed to ${targetEmail} — sent=${emailSent}`);
       res.json({ ok: true, sent: emailSent });
     } catch (err) {

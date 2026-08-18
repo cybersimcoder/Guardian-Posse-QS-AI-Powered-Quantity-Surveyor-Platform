@@ -21,6 +21,7 @@ interface Signup {
   os: 'windows' | 'macos' | 'linux' | 'unknown';
   uses_ollama: boolean;
   notes: string | null;
+  installer_sent_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -141,10 +142,8 @@ export default function Admin() {
   const [err, setErr] = useState('');
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
   const [sendingEmail, setSendingEmail] = useState<string | null>(null);
-  const [sentEmails, setSentEmails] = useState<Set<string>>(() => {
-    try { return new Set(JSON.parse(localStorage.getItem('lsoa_sent_emails') ?? '[]')); }
-    catch { return new Set(); }
-  });
+  // installer_sent_at now comes from the server — no longer localStorage
+  const [localSent, setLocalSent] = useState<Set<string>>(new Set()); // tracks sends made this session before re-fetch
   const [osFilter, setOsFilter] = useState<'all' | 'windows' | 'macos' | 'linux'>('all');
 
   const baseUrl = window.location.origin;
@@ -170,10 +169,8 @@ export default function Admin() {
     if (adminKey) load(adminKey);
   }, [adminKey, load]);
 
-  function markSent(email: string) {
-    const next = new Set(sentEmails).add(email);
-    setSentEmails(next);
-    localStorage.setItem('lsoa_sent_emails', JSON.stringify([...next]));
+  function markLocalSent(email: string) {
+    setLocalSent(prev => new Set([...prev, email]));
   }
 
   async function sendInstaller(email: string) {
@@ -185,8 +182,10 @@ export default function Admin() {
       );
       if (res.ok) {
         const { sent } = await res.json();
-        if (sent) markSent(email);
-        else alert(`API returned ok but email may not have sent — check GMAIL_EMAIL secret is configured.`);
+        markLocalSent(email);
+        if (!sent) alert(`API returned ok but email may not have sent — check GMAIL_EMAIL secret is configured.`);
+        // Reload to pick up server-side installer_sent_at
+        await load(adminKey);
       } else {
         alert(`Failed: ${res.status} ${res.statusText}`);
       }
@@ -209,7 +208,7 @@ export default function Admin() {
   const total     = signups.length;
   const byOs = { windows: 0, macos: 0, linux: 0, unknown: 0 } as Record<string, number>;
   signups.forEach(s => { byOs[s.os] = (byOs[s.os] ?? 0) + 1; });
-  const sentCount = signups.filter(s => sentEmails.has(s.email)).length;
+  const sentCount = signups.filter(s => s.installer_sent_at || localSent.has(s.email)).length;
 
   return (
     <div className="min-h-screen bg-[#070a0d] text-white">
@@ -380,7 +379,7 @@ export default function Admin() {
 
               <AnimatePresence>
                 {filtered.map((s, i) => {
-                  const sent = sentEmails.has(s.email);
+                  const sent = Boolean(s.installer_sent_at) || localSent.has(s.email);
                   const sending = sendingEmail === s.email;
                   return (
                     <motion.div

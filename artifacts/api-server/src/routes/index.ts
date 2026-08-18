@@ -510,6 +510,13 @@ protectedRouter.use(wlrProtectedRouter); // White Label Registry mutations
 protectedRouter.use(hnlProtectedRouter); // GET /hn-logs/stream|entries|threats|analyze|status
 protectedRouter.use(bbwPrivateRouter);   // GET/POST /hak5-bbw/devices|templates|payloads|loot|campaigns
 
+// FAM-OTW — Operator Threat Watch (GP-#2395–#2404) · GP-NP-146
+// Sovereign threat aggregation: BBW loot + HNL network logs → unified watch
+// surface with severity scoring, CRTA receipts, email/SMS alerting, AI brief.
+// Regulatory: NIST SP 800-53 IR-4/5/6, SI-4, AU-6; CMMC L2 IR.2.092/IR.3.098.
+import otwRouter from "./otw.js";
+protectedRouter.use(otwRouter);
+
 // FAM-LAG — Local Action Guard (GP-#2270–#2279)
 import lagRouter from "./lag.js";
 protectedRouter.use(lagRouter);

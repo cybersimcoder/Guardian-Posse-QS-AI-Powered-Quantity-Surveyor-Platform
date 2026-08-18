@@ -34,6 +34,7 @@ import SovereignHubPage from "@/pages/SovereignHubPage";
 import SovereignDesktopAgent from "@/pages/SovereignDesktopAgent";
 import LsoaDashboard from "@/pages/LsoaDashboard";
 import AgentWatchback from "@/pages/AgentWatchback";
+import OperatorThreatWatch from "@/pages/OperatorThreatWatch";
 import GrcDashboard from "@/pages/GrcDashboard";
 import LanNetworkAnalyst from "@/pages/LanNetworkAnalyst";
 import LocalActionGuard from "@/pages/LocalActionGuard";
@@ -734,6 +735,7 @@ function GatedRouter() {
             <Route path="/sovereign-desktop-agent" component={SovereignDesktopAgent} />
             <Route path="/lsoa-dashboard" component={LsoaDashboard} />
             <Route path="/agent-watchback" component={AgentWatchback} />
+            <Route path="/otw-dashboard" component={OperatorThreatWatch} />
             <Route path="/grc-dashboard" component={GrcDashboard} />
             <Route path="/lan-network-analyst" component={LanNetworkAnalyst} />
             <Route path="/local-action-guard" component={LocalActionGuard} />

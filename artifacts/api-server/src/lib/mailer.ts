@@ -35,6 +35,7 @@ export interface MailOptions {
   subject: string;
   text: string;
   html?: string;
+  replyTo?: string;
   attachments?: MailAttachment[];
 }
 
@@ -50,7 +51,8 @@ export async function sendMail(opts: MailOptions): Promise<boolean> {
   }
   const from = process.env.GMAIL_EMAIL!;
   try {
-    await transporter.sendMail({ from, ...opts });
+    const { replyTo, ...rest } = opts;
+    await transporter.sendMail({ from, replyTo, ...rest });
     console.log(`[mailer] sent → ${opts.to} | ${opts.subject}`);
     return true;
   } catch (err) {

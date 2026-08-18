@@ -6,7 +6,7 @@
 
 import { Router } from "express";
 import { z } from "zod";
-import { sendEmail, isEmailConfigured } from "../emailService.js";
+import { sendMail } from "../lib/mailer.js";
 import { sendLeadAlert } from "../lib/leadAlert.js";
 import { db, leadsTable } from "@workspace/db";
 import { sql } from "drizzle-orm";
@@ -32,9 +32,8 @@ router.post("/contact", async (req, res) => {
   const { name, email, verticals, message } = parsed.data;
   const ts = new Date().toLocaleString("en-US", { timeZone: "America/Chicago", hour12: true });
 
-  if (isEmailConfigured()) {
-    const verticalList = verticals.map(v => `• ${v}`).join("\n");
-    const html = `
+  const verticalList = verticals.map(v => `• ${v}`).join("\n");
+  const html = `
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"/><style>
@@ -71,29 +70,25 @@ body{margin:0;padding:0;background:#0a0f1c;font-family:-apple-system,BlinkMacSys
 </body>
 </html>`.trim();
 
-    const text = [
-      `New contact form — Guardian Posse`,
-      ``,
-      `From: ${name} <${email}>`,
-      ``,
-      `Verticals of interest:`,
-      verticalList,
-      message ? `\nMessage:\n${message}` : "",
-      ``,
-      `Received: ${ts} CT`,
-    ].join("\n");
+  const text = [
+    `New contact form — Guardian Posse`,
+    ``,
+    `From: ${name} <${email}>`,
+    ``,
+    `Verticals of interest:`,
+    verticalList,
+    message ? `\nMessage:\n${message}` : "",
+    ``,
+    `Received: ${ts} CT`,
+  ].join("\n");
 
-    sendEmail({
-      to:          CONTACT_TO,
-      subject:     `New contact: ${name} — ${verticals.slice(0, 2).join(", ")}`,
-      html,
-      text,
-      replyTo:     email,
-      fromName:    "Guardian Posse Contact Form",
-    }).catch(err => console.error("[contact] email failed (non-fatal):", err));
-  } else {
-    console.warn("[contact] RESEND_API_KEY not set — email dormant, form submission logged only.");
-  }
+  sendMail({
+    to:      CONTACT_TO,
+    subject: `New contact: ${name} — ${verticals.slice(0, 2).join(", ")}`,
+    html,
+    text,
+    replyTo: email,
+  }).catch(err => console.error("[contact] email failed (non-fatal):", err));
 
   // Persist as a lead record so it surfaces in the CRM pipeline — fire-and-forget
   db.insert(leadsTable)
