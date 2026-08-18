@@ -121,8 +121,9 @@ router.get("/poam", requireAuth, (req, res) => {
 router.post("/poam/:id/note", requireAuth, (req, res) => {
   const { text } = req.body as { text?: string };
   if (!text) return void res.status(400).json({ error: "text required" });
-  const notes = readJson<Record<string, string[]>>(NOTES_PATH, {});
-  notes[req.params.id] = [...(notes[req.params.id] ?? []), `${new Date().toISOString()} — ${text}`];
+  const noteId = req.params["id"] as string;
+  const notes  = readJson<Record<string, string[]>>(NOTES_PATH, {});
+  notes[noteId] = [...(notes[noteId] ?? []), `${new Date().toISOString()} — ${text}`];
   writeJson(NOTES_PATH, notes);
   res.json({ ok: true });
 });
