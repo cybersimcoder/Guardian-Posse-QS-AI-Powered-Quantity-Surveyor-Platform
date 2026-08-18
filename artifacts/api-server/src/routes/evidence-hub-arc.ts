@@ -131,7 +131,7 @@ const ASSESSOR_QUESTIONS: Record<string, string[]> = {
   ],
 };
 
-function getAssessorQuestions(family: string): string[] {
+export function getAssessorQuestions(family: string): string[] {
   return ASSESSOR_QUESTIONS[family] ?? [
     `Provide documentation showing ${family} controls are implemented and tested.`,
     `Show evidence of management approval for ${family} policies.`,
@@ -139,7 +139,7 @@ function getAssessorQuestions(family: string): string[] {
   ];
 }
 
-function confidenceLevel(pct: number): { level: "HIGH" | "MEDIUM" | "LOW"; label: string } {
+export function confidenceLevel(pct: number): { level: "HIGH" | "MEDIUM" | "LOW"; label: string } {
   if (pct >= 90) return { level: "HIGH",   label: "HIGH — Ready for assessment" };
   if (pct >= 70) return { level: "MEDIUM", label: "MEDIUM — Minor gaps; address before assessment" };
   return          { level: "LOW",    label: "LOW — Significant gaps; remediation required" };

@@ -38,12 +38,12 @@ const FRAMEWORK_META: Record<string, { name: string; version: string; endpoint: 
   "ISO-27001":   { name: "ISO/IEC 27001:2022",       version: "ISO/IEC 27001:2022",         endpoint: "iso27001-hub",   controlsKey: "controls",  controlsPath: "/controls" },
 };
 
-function oscalUuid(seed: string): string {
+export function oscalUuid(seed: string): string {
   return crypto.createHash("sha256").update(seed).digest("hex")
     .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, "$1-$2-$3-$4-$5");
 }
 
-function implementationStatus(status: string): { state: string; remarks: string } {
+export function implementationStatus(status: string): { state: string; remarks: string } {
   switch (status) {
     case "MET":     return { state: "implemented",         remarks: "Control fully implemented and evidence collected." };
     case "PARTIAL": return { state: "partially-implemented", remarks: "Control partially implemented; POA&M item open." };
@@ -201,9 +201,54 @@ oscalRouter.get("/ssp/:frameworkId", requireAuth, async (req, res) => {
 
 // ── GET /oscal/component-definition ──────────────────────────────────────────
 
-oscalRouter.get("/component-definition", requireAuth, (_req, res) => {
-  const now = new Date().toISOString();
+/** Exported for smoke-testing: converts a raw control record into an OSCAL
+ *  implemented-requirement object. Pure — no I/O. */
+export function buildImplementedRequirement(fwId: string, c: Record<string, unknown>) {
+  const ctrlId = String(c["id"] ?? c["practiceId"] ?? "");
+  return {
+    uuid:           oscalUuid(`comp-req-${fwId}-${ctrlId}`),
+    "control-id":  ctrlId,
+    description:   String(c["mechanism"] ?? c["requirement"] ?? ""),
+    "implementation-status": implementationStatus(String(c["status"] ?? "")),
+    remarks: `GP Receipt: ${String(c["gpReceipt"] ?? "CRTA-CR")} · Family: ${String(c["family"] ?? c["domain"] ?? "")} · Artifact: ${String(c["artifact"] ?? "")}`,
+  };
+}
+
+oscalRouter.get("/component-definition", requireAuth, async (req, res) => {
+  const PORT    = process.env["PORT"] ?? 5000;
+  const baseUrl = `http://127.0.0.1:${PORT}`;
+  const token   = String(req.headers["authorization"] ?? "");
+  const now     = new Date().toISOString();
   const compUuid = oscalUuid("gp-platform-component");
+
+  // ── Fetch controls for all 8 frameworks in parallel ──────────────────────
+  const fetched = await Promise.all(
+    Object.entries(FRAMEWORK_META).map(async ([fwId, meta]) => {
+      try {
+        const r = await fetch(`${baseUrl}/api/${meta.endpoint}${meta.controlsPath}`, {
+          headers: { authorization: token },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!r.ok) return { fwId, meta, controls: [] as Record<string, unknown>[] };
+        const data = await r.json() as Record<string, unknown>;
+        return {
+          fwId, meta,
+          controls: (data[meta.controlsKey] ?? []) as Record<string, unknown>[],
+        };
+      } catch {
+        return { fwId, meta, controls: [] as Record<string, unknown>[] };
+      }
+    }),
+  );
+
+  const controlImplementations = fetched.map(({ fwId, meta, controls }) => ({
+    uuid:        oscalUuid(`ci-${fwId}`),
+    source:      CATALOG_HREFS[fwId] ?? `https://csrc.nist.gov/oscal/${fwId.toLowerCase()}`,
+    description: `${meta.name} (${meta.version}) control implementations by the GP AI Governance Evidence Platform. ${controls.length} controls · ${controls.filter(c => c["status"] === "MET").length} implemented · ${controls.filter(c => c["status"] === "PARTIAL").length} partially implemented · ${controls.filter(c => c["status"] === "NOT_MET").length} planned. Evidence chain-anchored via CRTA-CR receipts.`,
+    "implemented-requirements": controls.map(c => buildImplementedRequirement(fwId, c)),
+  }));
+
+  const totalControls = fetched.reduce((a, { controls }) => a + controls.length, 0);
 
   const componentDef = {
     "component-definition": {
@@ -213,28 +258,30 @@ oscalRouter.get("/component-definition", requireAuth, (_req, res) => {
         "last-modified": now,
         version:         "1.0",
         "oscal-version": OSCAL_VERSION,
-        remarks:         "Defines GP platform components and their control implementation claims across all supported frameworks.",
+        remarks:         `Defines GP platform components and their control implementation claims across all 8 supported frameworks. Total controls: ${totalControls}. Generated: ${now}.`,
         parties: [{
           uuid:  oscalUuid("gp-org"),
           type:  "organization",
           name:  "Guardian Posse, LLC",
+          "email-addresses": ["compliance@gpcybersecurity.com"],
           remarks: "VOSB — Veteran-Owned Small Business · AI Governance Evidence Platform",
         }],
+        roles: [
+          { id: "provider",  title: "Component Provider" },
+          { id: "prepared-by", title: "Prepared By" },
+        ],
+        "responsible-parties": [
+          { "role-id": "provider",    "party-uuids": [oscalUuid("gp-org")] },
+          { "role-id": "prepared-by", "party-uuids": [oscalUuid("gp-org")] },
+        ],
       },
       components: [{
         uuid:        compUuid,
         type:        "software",
         title:       "Guardian Posse AI Governance Evidence Platform",
-        description: "Multi-framework compliance evidence platform providing CRTA-anchored control evidence, chain custody ledger, posture trend analytics, and machine-readable OSCAL export across CMMC, FedRAMP, HIPAA, NERC CIP, SOC 2, PCI DSS, ISO 27001, and NIST 800-171.",
-        "responsible-roles": [{
-          "role-id": "provider", "party-uuids": [oscalUuid("gp-org")],
-        }],
-        "control-implementations": Object.entries(FRAMEWORK_META).map(([fwId, m]) => ({
-          uuid:         oscalUuid(`ci-${fwId}`),
-          source:       CATALOG_HREFS[fwId] ?? `https://csrc.nist.gov/oscal/${fwId.toLowerCase()}`,
-          description:  `${m.name} (${m.version}) control implementations by the GP platform. Evidence chain-anchored via CRTA-CR receipts.`,
-          "implemented-requirements": [],
-        })),
+        description: `Multi-framework compliance evidence platform providing CRTA-anchored control evidence, chain custody ledger, posture trend analytics, and machine-readable OSCAL export across CMMC, FedRAMP, HIPAA, NERC CIP, SOC 2, PCI DSS, ISO 27001, and NIST 800-171. Total: ${totalControls} controls tracked.`,
+        "responsible-roles": [{ "role-id": "provider", "party-uuids": [oscalUuid("gp-org")] }],
+        "control-implementations": controlImplementations,
       }],
     },
   };

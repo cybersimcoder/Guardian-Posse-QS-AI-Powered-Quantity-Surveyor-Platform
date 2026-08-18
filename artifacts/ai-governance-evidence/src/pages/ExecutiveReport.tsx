@@ -9,7 +9,7 @@ import { getApiBase, apiHeaders } from '@/lib/api';
 import {
   FileText, Loader2, FileSpreadsheet, Printer,
   ShieldCheck, AlertTriangle, XCircle, TrendingUp,
-  TrendingDown, Minus, CheckCircle2,
+  TrendingDown, Minus, CheckCircle2, Mail, X,
 } from 'lucide-react';
 
 interface HubSnap {
@@ -63,8 +63,16 @@ async function triggerDownload(url: string, filename: string) {
 export default function ExecutiveReport() {
   const [data,    setData]    = useState<CexrData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [xlsxBusy, setXlsxBusy] = useState(false);
+  const [xlsxBusy,  setXlsxBusy]  = useState(false);
   const [printBusy, setPrintBusy] = useState(false);
+
+  // Send Report modal
+  const [showModal,  setShowModal]  = useState(false);
+  const [emailTo,    setEmailTo]    = useState('');
+  const [emailSubj,  setEmailSubj]  = useState('');
+  const [emailNote,  setEmailNote]  = useState('');
+  const [sendBusy,   setSendBusy]   = useState(false);
+  const [sendResult, setSendResult] = useState<{ ok: boolean; msg: string } | null>(null);
 
   useEffect(() => {
     fetch(`${getApiBase()}/api/evidence-hub/cexr/data`, { headers: apiHeaders() })
@@ -77,8 +85,7 @@ export default function ExecutiveReport() {
   async function openPrint() {
     setPrintBusy(true);
     try {
-      const url = `${getApiBase()}/api/evidence-hub/cexr/print`;
-      const res = await fetch(url, { headers: apiHeaders() });
+      const res = await fetch(`${getApiBase()}/api/evidence-hub/cexr/print`, { headers: apiHeaders() });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const html = await res.text();
       const win  = window.open('', '_blank');
@@ -94,6 +101,32 @@ export default function ExecutiveReport() {
         `gp-compliance-executive-report-${new Date().toISOString().slice(0,10)}.xlsx`,
       );
     } catch { /* */ } finally { setXlsxBusy(false); }
+  }
+
+  async function sendReport(e: React.FormEvent) {
+    e.preventDefault();
+    if (!emailTo.trim() || !emailTo.includes('@')) return;
+    setSendBusy(true); setSendResult(null);
+    try {
+      const res = await fetch(`${getApiBase()}/api/evidence-hub/cexr/send-email`, {
+        method: 'POST',
+        headers: { ...apiHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to:      emailTo.trim(),
+          subject: emailSubj.trim() || undefined,
+          note:    emailNote.trim() || undefined,
+        }),
+      });
+      const json = await res.json() as { ok?: boolean; error?: string };
+      if (json.ok) {
+        setSendResult({ ok: true, msg: `Report sent to ${emailTo.trim()}` });
+        setEmailTo(''); setEmailSubj(''); setEmailNote('');
+      } else {
+        setSendResult({ ok: false, msg: json.error ?? 'Send failed — check email configuration.' });
+      }
+    } catch {
+      setSendResult({ ok: false, msg: 'Network error — please try again.' });
+    } finally { setSendBusy(false); }
   }
 
   const s = data?.summary;
@@ -129,6 +162,14 @@ export default function ExecutiveReport() {
             >
               {xlsxBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
               Download Excel Report
+            </button>
+            <button
+              onClick={() => { setShowModal(true); setSendResult(null); }}
+              disabled={loading}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/40 bg-primary/5 text-primary text-sm font-semibold hover:bg-primary/10 hover:border-primary/60 transition-all disabled:opacity-50"
+            >
+              <Mail className="w-4 h-4" />
+              Send Report
             </button>
           </div>
         </div>
@@ -282,5 +323,111 @@ export default function ExecutiveReport() {
         )}
       </div>
     </div>
+
+    {/* ── Send Report Modal ──────────────────────────────────────────────── */}
+    {showModal && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        {/* Backdrop */}
+        <div
+          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+          onClick={() => setShowModal(false)}
+        />
+        {/* Dialog */}
+        <div className="relative z-10 w-full max-w-md bg-card border border-border/60 rounded-2xl shadow-2xl overflow-hidden">
+          {/* Header */}
+          <div className="flex items-center justify-between px-6 py-4 border-b border-border/40 bg-muted/20">
+            <div className="flex items-center gap-2.5">
+              <Mail className="w-4 h-4 text-primary" />
+              <span className="font-semibold text-sm text-foreground">Send Compliance Executive Report</span>
+            </div>
+            <button
+              onClick={() => setShowModal(false)}
+              className="p-1 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Body */}
+          <form onSubmit={sendReport} className="px-6 py-5 space-y-4">
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Sends the current compliance posture report as a formatted email with
+              an Excel workbook attached. The recipient receives the same data visible
+              on this page, anchored to the current moment.
+            </p>
+
+            <div>
+              <label className="block text-xs font-semibold text-foreground mb-1.5">
+                Recipient Email <span className="text-red-400">*</span>
+              </label>
+              <input
+                type="email"
+                required
+                value={emailTo}
+                onChange={e => setEmailTo(e.target.value)}
+                placeholder="cio@agency.gov"
+                className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 focus:border-primary/60 focus:outline-none focus:ring-1 focus:ring-primary/30 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-foreground mb-1.5">
+                Subject <span className="text-muted-foreground font-normal">(optional — auto-generated if blank)</span>
+              </label>
+              <input
+                type="text"
+                value={emailSubj}
+                onChange={e => setEmailSubj(e.target.value)}
+                placeholder="Guardian Posse — Compliance Executive Report"
+                className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 focus:border-primary/60 focus:outline-none focus:ring-1 focus:ring-primary/30 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-foreground mb-1.5">
+                Note <span className="text-muted-foreground font-normal">(optional — shown as a callout in the email)</span>
+              </label>
+              <textarea
+                rows={3}
+                value={emailNote}
+                onChange={e => setEmailNote(e.target.value)}
+                placeholder="Sharing ahead of our quarterly ATO review…"
+                className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 focus:border-primary/60 focus:outline-none focus:ring-1 focus:ring-primary/30 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors resize-none"
+              />
+            </div>
+
+            {/* Result banner */}
+            {sendResult && (
+              <div className={`flex items-start gap-2.5 p-3 rounded-lg text-xs font-medium ${sendResult.ok ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400' : 'bg-red-500/10 border border-red-500/30 text-red-400'}`}>
+                {sendResult.ok
+                  ? <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
+                  : <XCircle className="w-4 h-4 mt-0.5 shrink-0" />}
+                <span>{sendResult.msg}</span>
+              </div>
+            )}
+
+            {/* Actions */}
+            <div className="flex gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowModal(false)}
+                className="flex-1 px-4 py-2 rounded-lg border border-border/60 text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={sendBusy || !emailTo.trim()}
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
+              >
+                {sendBusy
+                  ? <><Loader2 className="w-4 h-4 animate-spin" />Sending…</>
+                  : <><Mail className="w-4 h-4" />Send Report</>}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    )}
   );
 }

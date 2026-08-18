@@ -15,6 +15,7 @@ import { requireAuth } from "../middleware/security.js";
 import { pool } from "@workspace/db";
 import { snapshotTableReady } from "./evidence-hub-trend.js";
 import { ecclTableReady } from "./evidence-hub-eccl.js";
+import { sendMail } from "../lib/mailer.js";
 
 export const cexrRouter = Router();
 
@@ -392,5 +393,206 @@ cexrRouter.get("/export.xlsx", requireAuth, async (_req, res) => {
     res.end();
   } catch (err) {
     res.status(500).json({ error: "CEXR xlsx failed", detail: String(err) });
+  }
+});
+
+// ── POST /cexr/send-email ─────────────────────────────────────────────────────
+
+cexrRouter.post("/send-email", requireAuth, async (req, res) => {
+  const { to, subject, note } = req.body as { to?: string; subject?: string; note?: string };
+  if (!to || !to.includes("@")) {
+    return void res.status(400).json({ error: "Valid recipient email required" });
+  }
+
+  const today   = new Date().toISOString().slice(0, 10);
+  const todayFull = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+  try {
+    const [snaps, ecclCount] = await Promise.all([gatherSnaps(), gatherEcclCount()]);
+    const loaded    = snaps.filter(s => s.score !== null);
+    const avgScore  = loaded.length > 0 ? Math.round(loaded.reduce((a, s) => a + (s.score ?? 0), 0) / loaded.length) : null;
+    const authorized = snaps.filter(s => s.status === "AUTHORIZED").length;
+    const atRisk     = snaps.filter(s => s.status === "AT_RISK").length;
+    const nonComp    = snaps.filter(s => s.status === "NON_COMPLIANT").length;
+    const openPoam   = snaps.reduce((a, s) => a + s.partial + s.notMet, 0);
+    const overdue    = snaps.reduce((a, s) => a + s.overdue, 0);
+
+    const STATUS_LABEL: Record<string, string> = {
+      AUTHORIZED: "✓ AUTHORIZED", AT_RISK: "⚠ AT RISK", NON_COMPLIANT: "✕ NON-COMPLIANT", NO_DATA: "— NO DATA",
+    };
+    const STATUS_COLOR: Record<string, string> = {
+      AUTHORIZED: "#065F46", AT_RISK: "#92400E", NON_COMPLIANT: "#B91C1C", NO_DATA: "#94A3B8",
+    };
+
+    // ── Email HTML (table-based for client compatibility) ────────────────────
+    const frameworkRows = snaps.map((s, idx) => `
+      <tr style="background:${idx % 2 === 0 ? "#ffffff" : "#f8fafc"}">
+        <td style="padding:8px 12px;font-family:Arial,sans-serif;font-size:12px;color:#1e293b;border-bottom:1px solid #e2e8f0">${s.frameworkName}</td>
+        <td style="padding:8px 12px;font-family:'Courier New',monospace;font-size:13px;font-weight:bold;text-align:center;border-bottom:1px solid #e2e8f0;color:${s.score !== null && s.score >= s.threshold ? "#059669" : "#dc2626"}">${s.score !== null ? s.score + "%" : "—"}</td>
+        <td style="padding:8px 12px;font-family:'Courier New',monospace;font-size:10px;font-weight:bold;text-align:center;border-bottom:1px solid #e2e8f0;color:${STATUS_COLOR[s.status] ?? "#64748b"}">${STATUS_LABEL[s.status] ?? "—"}</td>
+        <td style="padding:8px 12px;font-family:'Courier New',monospace;font-size:11px;text-align:center;border-bottom:1px solid #e2e8f0;color:${s.partial + s.notMet > 0 ? "#d97706" : "#64748b"}">${s.partial + s.notMet}</td>
+        <td style="padding:8px 12px;font-family:'Courier New',monospace;font-size:11px;text-align:center;border-bottom:1px solid #e2e8f0;color:${s.overdue > 0 ? "#dc2626" : "#64748b"}">${s.overdue}</td>
+      </tr>`).join("");
+
+    const emailHtml = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"/></head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:32px 0">
+<tr><td align="center">
+<table width="640" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08)">
+
+  <!-- Header -->
+  <tr><td style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:32px 36px">
+    <p style="margin:0;font-size:11px;letter-spacing:3px;color:#94a3b8;text-transform:uppercase;font-family:Arial,sans-serif">Guardian Posse®</p>
+    <h1 style="margin:8px 0 4px;font-size:22px;color:#f1f5f9;font-family:Arial,sans-serif;font-weight:800">Compliance Executive Report</h1>
+    <p style="margin:0;font-size:12px;color:#94a3b8;font-family:Arial,sans-serif">${todayFull} · VOSB — Veteran-Owned Small Business</p>
+  </td></tr>
+
+  ${note ? `<!-- Note -->
+  <tr><td style="padding:20px 36px 0;background:#fefce8;border-bottom:2px solid #fbbf24">
+    <p style="margin:0;font-size:13px;color:#78350f;font-family:Arial,sans-serif"><strong>Note:</strong> ${note}</p>
+  </td></tr>` : ""}
+
+  <!-- KPIs -->
+  <tr><td style="padding:28px 36px 12px">
+    <table width="100%" cellpadding="0" cellspacing="8">
+    <tr>
+      ${[
+        { label: "Avg Score",     value: avgScore !== null ? `${avgScore}%` : "—", color: (avgScore ?? 0) >= 85 ? "#059669" : "#d97706" },
+        { label: "Controls",      value: snaps.reduce((a,s)=>a+s.total,0).toString(), color: "#2563eb" },
+        { label: "Met",           value: snaps.reduce((a,s)=>a+s.met,0).toString(),   color: "#059669" },
+        { label: "Open POA&M",   value: openPoam.toString(),  color: openPoam > 0 ? "#d97706" : "#059669" },
+        { label: "Overdue",       value: overdue.toString(),   color: overdue > 0 ? "#dc2626" : "#059669" },
+        { label: "Authorized",    value: `${authorized}/8`,    color: "#1d4ed8" },
+      ].map(k => `<td align="center" style="background:#f8fafc;border-radius:8px;padding:12px 8px;width:16%">
+        <div style="font-size:20px;font-weight:800;color:${k.color};font-family:'Courier New',monospace">${k.value}</div>
+        <div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-top:4px;font-family:Arial,sans-serif">${k.label}</div>
+      </td>`).join("")}
+    </tr>
+    </table>
+  </td></tr>
+
+  <!-- ATO Status -->
+  <tr><td style="padding:0 36px 12px">
+    <div style="background:${authorized === 8 ? "#d1fae5" : atRisk > 0 ? "#fef3c7" : "#fee2e2"};border-radius:8px;padding:12px 16px;border-left:4px solid ${authorized === 8 ? "#059669" : atRisk > 0 ? "#d97706" : "#dc2626"}">
+      <p style="margin:0;font-size:13px;font-weight:bold;color:${authorized === 8 ? "#065f46" : atRisk > 0 ? "#92400e" : "#b91c1c"};font-family:Arial,sans-serif">
+        ${authorized === 8 ? "✓ All 8 frameworks authorized — continuous ATO maintained."
+          : `${authorized}/8 authorized · ${atRisk} at risk · ${nonComp} non-compliant`}
+      </p>
+    </div>
+  </td></tr>
+
+  <!-- Framework Table -->
+  <tr><td style="padding:0 36px 24px">
+    <p style="font-size:10px;font-weight:bold;color:#64748b;text-transform:uppercase;letter-spacing:2px;margin:0 0 10px;font-family:Arial,sans-serif">Framework Posture Summary</p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
+      <tr style="background:#0f172a">
+        <th style="padding:8px 12px;font-size:9px;color:#e2e8f0;text-align:left;font-family:Arial,sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase">Framework</th>
+        <th style="padding:8px 12px;font-size:9px;color:#e2e8f0;text-align:center;font-family:Arial,sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase">Score</th>
+        <th style="padding:8px 12px;font-size:9px;color:#e2e8f0;text-align:center;font-family:Arial,sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase">ATO Status</th>
+        <th style="padding:8px 12px;font-size:9px;color:#e2e8f0;text-align:center;font-family:Arial,sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase">Open POA&M</th>
+        <th style="padding:8px 12px;font-size:9px;color:#e2e8f0;text-align:center;font-family:Arial,sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase">Overdue</th>
+      </tr>
+      ${frameworkRows}
+    </table>
+  </td></tr>
+
+  <!-- Footer -->
+  <tr><td style="background:#0f172a;padding:20px 36px;text-align:center">
+    <p style="margin:0;font-size:10px;color:#64748b;font-family:Arial,sans-serif">
+      Guardian Posse® AI Governance Evidence Platform · VOSB · gpcybersecurity.com<br/>
+      Generated: ${todayFull} · ${ecclCount} ECCL chain events · CRTA-CR anchored
+    </p>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body></html>`;
+
+    // ── Build xlsx workbook and convert to Buffer ────────────────────────────
+    const wb = new ExcelJS.Workbook();
+    wb.creator = "Guardian Posse — Compliance Executive Report";
+    wb.created = new Date(); wb.modified = new Date();
+    const ws1 = wb.addWorksheet("📋 Executive Summary");
+    ws1.mergeCells("A1:I1");
+    const t1 = ws1.getCell("A1");
+    t1.value = "GUARDIAN POSSE — COMPLIANCE EXECUTIVE REPORT";
+    t1.font = { bold: true, size: 14, color: { argb: "FFC9A227" }, name: "Calibri" };
+    t1.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F172A" } };
+    t1.alignment = { horizontal: "center", vertical: "middle" };
+    ws1.getRow(1).height = 30;
+    const t2 = ws1.getCell("A2"); ws1.mergeCells("A2:I2");
+    t2.value = `Generated: ${today}  ·  VOSB — Veteran-Owned Small Business  ·  Guardian Posse, LLC`;
+    t2.font = { size: 10, color: { argb: "FFE2E8F0" }, name: "Calibri" };
+    t2.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A5F" } };
+    t2.alignment = { horizontal: "center", vertical: "middle" };
+    ws1.getRow(2).height = 18; ws1.addRow([]);
+    [
+      ["Avg Posture Score",          avgScore !== null ? `${avgScore}%` : "—"],
+      ["Total Controls Tracked",     snaps.reduce((a, s) => a + s.total, 0)],
+      ["Controls Met",               snaps.reduce((a, s) => a + s.met, 0)],
+      ["Open POA&M Items",          openPoam],
+      ["Overdue POA&M Items",       overdue],
+      ["Frameworks Authorized",      authorized],
+      ["Frameworks At Risk",         atRisk],
+      ["Frameworks Non-Compliant",   nonComp],
+      ["ECCL Chain Events",          ecclCount],
+    ].forEach(([k, v]) => {
+      const r = ws1.addRow([k, v]);
+      r.getCell(1).font = { size: 11, bold: true, color: { argb: "FF374151" }, name: "Calibri" };
+      r.getCell(2).font = { size: 13, bold: true, color: { argb: "FF0F172A" }, name: "Calibri" };
+      r.height = 22;
+    });
+    ws1.getColumn(1).width = 32; ws1.getColumn(2).width = 20;
+
+    const ws2 = wb.addWorksheet("🛡 Framework Status");
+    ws2.mergeCells("A1:J1");
+    const f1 = ws2.getCell("A1");
+    f1.value = "FRAMEWORK POSTURE STATUS"; f1.font = { bold: true, size: 13, color: { argb: "FFC9A227" }, name: "Calibri" };
+    f1.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F172A" } };
+    f1.alignment = { horizontal: "center", vertical: "middle" }; ws2.getRow(1).height = 28;
+    ["Framework","Short","Score","Threshold","Status","Controls","Met","Open POA&M","Overdue","30d Trend"].forEach((h, i) => {
+      const c = ws2.getCell(2, i + 1);
+      c.value = h; c.font = { bold: true, size: 9, color: { argb: "FFFFFFFF" }, name: "Calibri" };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E293B" } };
+      c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+    });
+    ws2.getRow(2).height = 26;
+    ws2.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: 10 } };
+    [32,10,10,12,18,12,10,14,10,12].forEach((w, i) => { ws2.getColumn(i + 1).width = w; });
+    const SF: Record<string,string> = { AUTHORIZED:"FFD1FAE5",AT_RISK:"FFFEF3C7",NON_COMPLIANT:"FFFEE2E2",NO_DATA:"FFF1F5F9" };
+    const SG: Record<string,string> = { AUTHORIZED:"FF065F46",AT_RISK:"FF92400E",NON_COMPLIANT:"FFB91C1C",NO_DATA:"FF94A3B8" };
+    snaps.forEach((s, idx) => {
+      const r = ws2.addRow([s.frameworkName,s.short,s.score !== null ? `${s.score}%` : "—",`${s.threshold}%`,s.status,s.total,s.met,s.partial+s.notMet,s.overdue,s.trend30d===null?"—":(s.trend30d>=0?"+":"")+s.trend30d+"%"]);
+      r.height = 22;
+      const bg = idx % 2 === 0 ? "FFFFFFFF" : "FFF8FAFC";
+      r.eachCell((cell, col) => {
+        cell.font = { size: 10, name: "Calibri" };
+        cell.alignment = { horizontal: col === 1 ? "left" : "center", vertical: "middle" };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: bg } };
+        if (col === 5) { cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: SF[s.status]??bg } }; cell.font = { size: 10, bold: true, color: { argb: SG[s.status]??"FF0F172A" }, name: "Calibri" }; }
+      });
+    });
+
+    const xlsxBuf = Buffer.from(await wb.xlsx.writeBuffer());
+    const xlsxFilename = `gp-compliance-executive-report-${today}.xlsx`;
+
+    // ── Send email ───────────────────────────────────────────────────────────
+    const sent = await sendMail({
+      to,
+      subject: subject || `Guardian Posse — Compliance Executive Report · ${todayFull}`,
+      text: `Compliance Executive Report attached.\n\nAvg Score: ${avgScore !== null ? avgScore + "%" : "—"} · Authorized: ${authorized}/8 · Open POA&M: ${openPoam} · Overdue: ${overdue}${note ? "\n\n" + note : ""}\n\n—\nGuardian Posse® AI Governance Evidence Platform · VOSB`,
+      html: emailHtml,
+      attachments: [{ filename: xlsxFilename, content: xlsxBuf, contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }],
+    });
+
+    if (sent) {
+      res.json({ ok: true, to, subject: subject || `Guardian Posse — Compliance Executive Report · ${todayFull}` });
+    } else {
+      res.status(503).json({ error: "Email delivery failed — GMAIL_EMAIL / GMAIL_APP_PASSWORD not configured or SMTP error." });
+    }
+  } catch (err) {
+    res.status(500).json({ error: "CEXR send-email failed", detail: String(err) });
   }
 });

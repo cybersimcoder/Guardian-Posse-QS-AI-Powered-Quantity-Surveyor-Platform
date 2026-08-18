@@ -24,11 +24,18 @@ function getTransporter() {
   });
 }
 
+export interface MailAttachment {
+  filename: string;
+  content:  Buffer | string;
+  contentType?: string;
+}
+
 export interface MailOptions {
   to: string;
   subject: string;
   text: string;
   html?: string;
+  attachments?: MailAttachment[];
 }
 
 /**
