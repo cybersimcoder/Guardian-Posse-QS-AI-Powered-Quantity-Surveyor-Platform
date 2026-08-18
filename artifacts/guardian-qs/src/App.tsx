@@ -42,7 +42,6 @@ import LocalChannelHub from "@/pages/LocalChannelHub";
 import SovereignGovernance from "@/pages/SovereignGovernance";
 import LocalAgentProtocol from "@/pages/LocalAgentProtocol";
 import AiTaskScheduler from "@/pages/AiTaskScheduler";
-import ComplianceAutomation from "@/pages/ComplianceAutomation";
 import InsideOutsidePosture from "@/pages/InsideOutsidePosture";
 import SovereignThreatPanel from "@/pages/SovereignThreatPanel";
 import SovereignVulnerabilityPanel from "@/pages/SovereignVulnerabilityPanel";
@@ -52,7 +51,6 @@ import ZapierEvidenceInbox from "@/pages/ZapierEvidenceInbox";
 import ProjectControlsHub from "@/pages/ProjectControlsHub";
 import GpgvHiveMind from "@/pages/GpgvHiveMind";
 import GpccCrossChain from "@/pages/GpccCrossChain";
-import ComplianceEvidenceAuditPanel from "@/pages/ComplianceEvidenceAuditPanel";
 import AssessorReportGenPanel from "@/pages/AssessorReportGenPanel";
 import TamperProofAttestationPanel from "@/pages/TamperProofAttestationPanel";
 import LootCaptures from "@/pages/LootCaptures";
@@ -74,8 +72,6 @@ import SpiderclawAgentHub from "@/pages/SpiderclawAgentHub";
 import SpiderclawHak5Hub from "@/pages/SpiderclawHak5Hub";
 import SpiderclawCmmcCoach from "@/pages/SpiderclawCmmcCoach";
 import SpiderclawSkillPacks from "@/pages/SpiderclawSkillPacks";
-import SpiderclawCompliancePortal from "@/pages/SpiderclawCompliancePortal";
-import SpiderclawComplianceRepo from "@/pages/SpiderclawComplianceRepo";
 import SpiderclawOfflineOps from "@/pages/SpiderclawOfflineOps";
 import SpiderclawCmmcL2 from "@/pages/SpiderclawCmmcL2";
 import PiRoiCalculator from "@/pages/PiRoiCalculator";
@@ -188,7 +184,6 @@ import EvidenceCollectionCenter from "@/pages/EvidenceCollectionCenter";
 import AiRiskRegister from "@/pages/AiRiskRegister";
 import CmmcMonitor from "@/pages/CmmcMonitor";
 import SiemBridge from "@/pages/SiemBridge";
-import ZeroClawCompliance from "@/pages/ZeroClawCompliance";
 import CyberDocUpload from "@/pages/CyberDocUpload";
 import ZeroClawPlatformHub from "@/pages/ZeroClawPlatformHub";
 import AIGoverner from "@/pages/AIGoverner";
@@ -637,7 +632,6 @@ function GatedRouter() {
             <Route path="/ai-risk-register" component={AiRiskRegister} />
             <Route path="/cmmc-monitor" component={CmmcMonitor} />
             <Route path="/siem-bridge" component={SiemBridge} />
-            <Route path="/zeroclaw-compliance" component={ZeroClawCompliance} />
             <Route path="/zeroclaw-platforms" component={ZeroClawPlatformHub} />
             <Route path="/sdk-console" component={SdkConsole} />
             <Route path="/automations" component={Automations} />
@@ -652,8 +646,6 @@ function GatedRouter() {
             <Route path="/spiderclaw-hak5" component={SpiderclawHak5Hub} />
             <Route path="/spiderclaw-cmmc-coach" component={SpiderclawCmmcCoach} />
             <Route path="/spiderclaw-skill-packs" component={SpiderclawSkillPacks} />
-            <Route path="/spiderclaw-compliance-portal" component={SpiderclawCompliancePortal} />
-            <Route path="/spiderclaw-compliance-repo" component={SpiderclawComplianceRepo} />
             <Route path="/spiderclaw-offline-ops" component={SpiderclawOfflineOps} />
             <Route path="/spiderclaw-cmmc-l2" component={SpiderclawCmmcL2} />
             <Route path="/pi-roi-calculator" component={PiRoiCalculator} />
@@ -750,7 +742,6 @@ function GatedRouter() {
             <Route path="/sovereign-governance" component={SovereignGovernance} />
             <Route path="/local-agent-protocol" component={LocalAgentProtocol} />
             <Route path="/ai-task-scheduler" component={AiTaskScheduler} />
-            <Route path="/compliance-automation" component={ComplianceAutomation} />
             <Route path="/inside-outside-posture" component={InsideOutsidePosture} />
             <Route path="/sovereign-threat" component={SovereignThreatPanel} />
             <Route path="/sovereign-vulnerability" component={SovereignVulnerabilityPanel} />
@@ -760,7 +751,6 @@ function GatedRouter() {
             <Route path="/project-controls-hub" component={ProjectControlsHub} />
             <Route path="/govrnd-hive-mind" component={GpgvHiveMind} />
             <Route path="/govrnd-cross-chain" component={GpccCrossChain} />
-            <Route path="/compliance-evidence-audit" component={ComplianceEvidenceAuditPanel} />
             <Route path="/assessor-report-gen" component={AssessorReportGenPanel} />
             <Route path="/tamper-proof-attestation" component={TamperProofAttestationPanel} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>

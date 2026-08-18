@@ -23,6 +23,15 @@ const COMPLIANCE_ITEMS = [
   { label: 'Verticals',              href: '/verticals',                      icon: FileText,    external: false },
 ];
 
+/* ── SpiderClaw Compliance dropdown (login-required) ─────────────────── */
+const SPIDERCLAW_ITEMS = [
+  { label: 'Compliance Portal',      href: '/spiderclaw-compliance-portal',   icon: ShieldCheck, external: false },
+  { label: 'Compliance Posture Repo',href: '/spiderclaw-compliance-repo',     icon: Database,    external: false },
+  { label: 'Evidence Audit Panel',   href: '/compliance-evidence-audit',      icon: FileCheck2,  external: false },
+  { label: 'Chain Compliance',       href: '/zeroclaw-compliance',            icon: Activity,    external: false },
+  { label: 'Compliance Automation',  href: '/compliance-automation',          icon: Zap,         external: false },
+];
+
 /* ── Frameworks dropdown — one page per standard ─────────────────────── */
 const FRAMEWORK_ITEMS = [
   { label: 'Compliance Overview',      href: '/compliance-overview', icon: LayoutGrid,  external: false },
@@ -133,8 +142,9 @@ export default function Navigation() {
     { href: '/about',     label: 'About',      icon: Info },
   ];
 
-  const complianceActive = COMPLIANCE_ITEMS.some(i => !i.external && location.startsWith(i.href));
-  const frameworkActive  = FRAMEWORK_ITEMS.some(i => location.startsWith(i.href));
+  const complianceActive   = COMPLIANCE_ITEMS.some(i => !i.external && location.startsWith(i.href));
+  const frameworkActive    = FRAMEWORK_ITEMS.some(i => location.startsWith(i.href));
+  const spiderclawActive   = SPIDERCLAW_ITEMS.some(i => location.startsWith(i.href));
 
   return (
     <>
@@ -179,6 +189,9 @@ export default function Navigation() {
 
               {/* Compliance Tools dropdown */}
               <DropdownMenu label="Compliance Tools" items={COMPLIANCE_ITEMS} isAnyActive={complianceActive} />
+
+              {/* SpiderClaw Compliance dropdown (login-required) */}
+              <DropdownMenu label="SpiderClaw" items={SPIDERCLAW_ITEMS} isAnyActive={spiderclawActive} />
             </div>
 
             {/* Auth section */}
@@ -231,7 +244,7 @@ export default function Navigation() {
                 <button
                   onClick={() => setMobileMenuOpen(o => !o)}
                   className={`p-2 rounded transition-all ${
-                    mobileMenuOpen || complianceActive || frameworkActive
+                    mobileMenuOpen || complianceActive || frameworkActive || spiderclawActive
                       ? 'text-primary bg-primary/10'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                   }`}

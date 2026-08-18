@@ -1,10 +1,15 @@
+import { useState, useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Route, Switch, Router as WouterRouter } from 'wouter';
+import { ShieldCheck } from 'lucide-react';
 
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
+import SignInModal from '@/components/SignInModal';
+import { getToken } from '@/lib/auth';
+
 import Home from '@/pages/Home';
 import Dashboard from '@/pages/Dashboard';
 import Registry from '@/pages/Registry';
@@ -24,9 +29,53 @@ import ComplianceOverview from '@/pages/ComplianceOverview';
 import CmmcEvidence from '@/pages/CmmcEvidence';
 import CmmcMonitor from '@/pages/CmmcMonitor';
 import CmmcScoreCard from '@/pages/CmmcScoreCard';
+// Moved from Guardian QS
+import SpiderclawCompliancePortal from '@/pages/SpiderclawCompliancePortal';
+import SpiderclawComplianceRepo from '@/pages/SpiderclawComplianceRepo';
+import ComplianceEvidenceAuditPanel from '@/pages/ComplianceEvidenceAuditPanel';
+import ZeroClawCompliance from '@/pages/ZeroClawCompliance';
+import ComplianceAutomation from '@/pages/ComplianceAutomation';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
+
+/** Wraps a page component — renders a sign-in wall if the user is not logged in. */
+function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+  const [token, setToken] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setToken(getToken());
+    sync();
+    window.addEventListener('gp-auth-changed', sync);
+    return () => window.removeEventListener('gp-auth-changed', sync);
+  }, []);
+
+  if (!token) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-6 px-4 py-20">
+        <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
+          <ShieldCheck className="w-8 h-8 text-primary" />
+        </div>
+        <div className="text-center space-y-2 max-w-sm">
+          <h2 className="text-xl font-bold tracking-tight">Sign in required</h2>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            This compliance tool is available after signing in to your Guardian Posse account.
+          </p>
+        </div>
+        <button
+          onClick={() => setModalOpen(true)}
+          className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
+        >
+          Sign In
+        </button>
+        <SignInModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      </div>
+    );
+  }
+
+  return <Component />;
+}
 
 function Router() {
   return (
@@ -51,6 +100,22 @@ function Router() {
         <Route path="/cmmc-l2" component={CmmcEvidence} />
         <Route path="/cmmc-monitor" component={CmmcMonitor} />
         <Route path="/score/:token" component={CmmcScoreCard} />
+        {/* SpiderClaw compliance suite — require sign-in */}
+        <Route path="/spiderclaw-compliance-portal">
+          {() => <ProtectedRoute component={SpiderclawCompliancePortal} />}
+        </Route>
+        <Route path="/spiderclaw-compliance-repo">
+          {() => <ProtectedRoute component={SpiderclawComplianceRepo} />}
+        </Route>
+        <Route path="/compliance-evidence-audit">
+          {() => <ProtectedRoute component={ComplianceEvidenceAuditPanel} />}
+        </Route>
+        <Route path="/zeroclaw-compliance">
+          {() => <ProtectedRoute component={ZeroClawCompliance} />}
+        </Route>
+        <Route path="/compliance-automation">
+          {() => <ProtectedRoute component={ComplianceAutomation} />}
+        </Route>
         <Route path="/about" component={About} />
         <Route component={NotFound} />
       </Switch>
