@@ -4,7 +4,7 @@ import {
   Shield, FileText, Info, Package, LayoutDashboard, Database,
   LogIn, LogOut, User, AlertTriangle, Zap, Radio,
   ChevronDown, ShieldCheck, Activity, BookOpen, ExternalLink,
-  FileCheck2, Network, Radiation, Menu, X, TrendingUp, LayoutGrid,
+  FileCheck2, Network, Radiation, Menu, X, TrendingUp, LayoutGrid, Usb,
 } from 'lucide-react';
 import { getToken, clearToken, decodeTokenPayload, tokenSecondsUntilExpiry } from '@/lib/auth';
 import SignInModal from './SignInModal';
@@ -30,6 +30,7 @@ const SPIDERCLAW_ITEMS = [
   { label: 'Evidence Audit Panel',   href: '/compliance-evidence-audit',      icon: FileCheck2,  external: false },
   { label: 'Chain Compliance',       href: '/zeroclaw-compliance',            icon: Activity,    external: false },
   { label: 'Compliance Automation',  href: '/compliance-automation',          icon: Zap,         external: false },
+  { label: 'Hak5 Evidence Tools',    href: '/hak5-pentest',                   icon: Usb,         external: false },
 ];
 
 /* ── Frameworks dropdown — one page per standard ─────────────────────── */

@@ -37,6 +37,8 @@ import SpiderclawComplianceRepo from '@/pages/SpiderclawComplianceRepo';
 import ComplianceEvidenceAuditPanel from '@/pages/ComplianceEvidenceAuditPanel';
 import ZeroClawCompliance from '@/pages/ZeroClawCompliance';
 import ComplianceAutomation from '@/pages/ComplianceAutomation';
+// Hak5 evidence tools — login-required
+import Hak5BunnyWizard from '@/pages/Hak5BunnyWizard';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
@@ -119,6 +121,10 @@ function Router() {
         </Route>
         <Route path="/compliance-automation">
           {() => <ProtectedRoute component={ComplianceAutomation} />}
+        </Route>
+        {/* Hak5 Device Intelligence — login-required */}
+        <Route path="/hak5-pentest">
+          {() => <ProtectedRoute component={Hak5BunnyWizard} />}
         </Route>
         <Route path="/about" component={About} />
         <Route component={NotFound} />
