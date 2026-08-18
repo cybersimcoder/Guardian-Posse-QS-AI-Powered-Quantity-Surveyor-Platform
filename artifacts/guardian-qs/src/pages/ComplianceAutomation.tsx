@@ -323,6 +323,25 @@ export default function ComplianceAutomation() {
         )}
       </div>
 
+      {/* ── Evidence Hub cross-link ─────────────────────────────────────────── */}
+      <a
+        href="/ai-governance-evidence/evidence-hub"
+        className="flex items-center justify-between gap-4 mb-5 px-4 py-3 rounded-xl border border-orange-700/30 bg-orange-900/10 hover:bg-orange-900/20 transition-colors group"
+      >
+        <div className="flex items-center gap-3">
+          <span className="text-orange-400 text-lg">🛡</span>
+          <div>
+            <div className="text-sm font-bold text-orange-300 group-hover:text-orange-200 transition-colors">
+              Multi-Framework Evidence Hub
+            </div>
+            <div className="text-[11px] text-slate-400">
+              Live POA&M registers + Excel exports for CMMC · FedRAMP · HIPAA · NERC CIP · SOC 2
+            </div>
+          </div>
+        </div>
+        <span className="text-orange-400/60 group-hover:text-orange-400 transition-colors text-sm">↗</span>
+      </a>
+
       {/* ── Tabs ────────────────────────────────────────────────────────────── */}
       <div className="flex gap-0.5 flex-wrap mb-6 border-b border-border pb-0">
         {TABS.map(t => (

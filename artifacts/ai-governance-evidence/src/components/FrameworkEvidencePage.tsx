@@ -4,7 +4,7 @@
  * Accepts typed framework data and renders the same
  * family-accordion / per-control-artifact view as the CMMC Registry.
  */
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield, CheckCircle2, AlertTriangle, Clock,
@@ -70,13 +70,78 @@ function StatusChip({ status }: { status: ControlStatus }) {
   );
 }
 
+// ── POA&M closure notes panel ────────────────────────────────────────────────
+
+function PoamNotesPanel({
+  controlId,
+  notes,
+  onAdd,
+}: {
+  controlId: string;
+  notes: string[];
+  onAdd: (id: string, text: string) => void;
+}) {
+  const [text, setText] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  async function submit() {
+    if (!text.trim() || saving) return;
+    setSaving(true);
+    try { await onAdd(controlId, text); setText(''); }
+    finally { setSaving(false); }
+  }
+
+  return (
+    <div className="mt-3 pt-3 border-t border-border/40">
+      {notes.length > 0 && (
+        <div className="mb-2 space-y-1">
+          {notes.map((n, i) => {
+            const [ts, ...rest] = n.split(' — ');
+            const noteText = rest.join(' — ');
+            const dateStr  = ts ? new Date(ts).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) : '';
+            return (
+              <div key={i} className="flex items-start gap-2">
+                {dateStr && (
+                  <span className="shrink-0 text-[9px] font-mono text-muted-foreground/60 pt-px">{dateStr}</span>
+                )}
+                <span className="text-[11px] text-muted-foreground leading-snug">{noteText || n}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div className="flex gap-2 items-center">
+        <input
+          value={text}
+          onChange={e => setText(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }}
+          placeholder="Add closure note… (Enter to save)"
+          className="flex-1 text-[11px] bg-muted/30 border border-border/60 rounded px-2.5 py-1.5 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40"
+        />
+        <button
+          disabled={saving || !text.trim()}
+          onClick={submit}
+          className="shrink-0 px-3 py-1.5 text-[11px] bg-primary/10 border border-primary/30 text-primary rounded hover:bg-primary/20 transition-all disabled:opacity-40"
+        >
+          {saving ? '…' : 'Add'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Family accordion block ────────────────────────────────────────────────────
+
 function FamilyBlock({
-  family, filter, searchQ, accent,
+  family, filter, searchQ, accent, hubId, poamNotes, addNote,
 }: {
   family: FrameworkFamily;
   filter: string;
   searchQ: string;
   accent: string;
+  hubId?: string;
+  poamNotes: Record<string, string[]>;
+  addNote: (id: string, text: string) => void;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -169,6 +234,13 @@ function FamilyBlock({
                         </span>
                         <span className="text-[10px] text-muted-foreground/70 font-mono">{ctrl.artifact}</span>
                       </div>
+                      {hubId && (ctrl.status === 'PARTIAL' || ctrl.status === 'OPEN-POAM') && (
+                        <PoamNotesPanel
+                          controlId={ctrl.id}
+                          notes={poamNotes[ctrl.id] ?? []}
+                          onAdd={addNote}
+                        />
+                      )}
                     </div>
                   </div>
                 </div>
@@ -205,6 +277,43 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
   const [filter, setFilter]       = useState('ALL');
   const [searchQ, setSearchQ]     = useState('');
   const [dlState, setDlState]     = useState<Record<string, boolean>>({});
+  const [poamNotes, setPoamNotes] = useState<Record<string, string[]>>({});
+
+  // Fetch existing POAM notes from the backend hub when a hubId is wired
+  useEffect(() => {
+    if (!fw.hubId) return;
+    fetch(`${getApiBase()}/api/${fw.hubId}/poam`, { headers: apiHeaders() })
+      .then(r => r.ok ? r.json() : null)
+      .then((data: { items: Array<{ controlId: string; notes: string[] }> } | null) => {
+        if (!data?.items) return;
+        const map: Record<string, string[]> = {};
+        data.items.forEach(i => { map[i.controlId] = i.notes; });
+        setPoamNotes(map);
+      })
+      .catch(() => {}); // silent — notes are optional; unauthenticated users see static view
+  }, [fw.hubId]);
+
+  function addNote(controlId: string, text: string) {
+    if (!fw.hubId || !text.trim()) return;
+    fetch(
+      `${getApiBase()}/api/${fw.hubId}/poam/${encodeURIComponent(controlId)}/note`,
+      {
+        method: 'POST',
+        headers: { ...apiHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      },
+    )
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d) return;
+        const ts = new Date().toISOString();
+        setPoamNotes(prev => ({
+          ...prev,
+          [controlId]: [...(prev[controlId] ?? []), `${ts} — ${text}`],
+        }));
+      })
+      .catch(() => {});
+  }
 
   const allControls = fw.families.flatMap(f => f.controls);
   const total   = allControls.length;
@@ -357,6 +466,9 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
               filter={filter}
               searchQ={searchQ}
               accent={fw.accentColor}
+              hubId={fw.hubId}
+              poamNotes={poamNotes}
+              addNote={addNote}
             />
           ))}
         </div>

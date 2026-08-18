@@ -4271,13 +4271,13 @@ export default function Hub() {
             },
             {
               title: "AI Governance Evidence",
-              tagline: "Standalone evidence artifact",
-              desc: "Point-in-time AI governance evidence package — CRTA-CR, MIA-CR, IAR-CR, ACL-CR primitives. Export-ready for auditors, inspectors, and ATO packages.",
-              href: "/ai-governance-evidence/",
+              tagline: "Multi-framework evidence · 5 standards",
+              desc: "Unified compliance posture across CMMC L2, FedRAMP Moderate, HIPAA Security Rule, NERC CIP, and SOC 2. Live POA&M registers and evidence collection workbooks — one-click Excel export per framework.",
+              href: "/ai-governance-evidence/evidence-hub",
               icon: ShieldCheck,
               color: "#f97316",
-              badge: "Evidence",
-              bullets: ["CRTA/MIA/IAR/ACL receipts", "Auditor-ready export", "ATO package support"],
+              badge: "Evidence Hub",
+              bullets: ["FedRAMP · HIPAA · NERC CIP · SOC 2 · CMMC", "POA&M + Evidence xlsx per framework", "CRTA-anchored · ATO package support"],
             },
             {
               title: "Kojie AI — Nuclear Tools",
