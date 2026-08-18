@@ -315,6 +315,28 @@ const CYBERSEC_MENU: DropdownMenuDef = {
         { name: "Crypto Agility Scorecard", path: "/calc/crypto-agility-scorecard", icon: FileCheck2 },
       ],
     },
+    {
+      label: "Security Operations",
+      items: [
+        { name: "Security Risk Metrics",       path: "/srm-dashboard",   icon: ShieldAlert },
+        { name: "Privileged Access Mgmt",      path: "/pam-dashboard",   icon: Key },
+        { name: "Data Center Security",        path: "/dce-dashboard",   icon: Database },
+        { name: "Cybersecurity Ops Center",    path: "/cyb-dashboard",   icon: Monitor },
+        { name: "Threat Hunting Platform",     path: "/thr-dashboard",   icon: Crosshair },
+        { name: "AI Risk Governance",          path: "/air-dashboard",   icon: Brain },
+        { name: "Network Security Monitor",    path: "/nsm-dashboard",   icon: Network },
+        { name: "Forensics & Response Node",   path: "/frn-dashboard",   icon: FlaskConical },
+        { name: "Security Awareness Training", path: "/saw-dashboard",   icon: BookOpen },
+      ],
+    },
+    {
+      label: "Risk & Resilience",
+      items: [
+        { name: "Operational Risk Mgmt 2.0",  path: "/orm2-dashboard",  icon: ShieldAlert },
+        { name: "Business Continuity",         path: "/bcr-dashboard",   icon: RefreshCw },
+        { name: "Supply Chain Risk",           path: "/sct-dashboard",   icon: Package },
+      ],
+    },
   ],
 };
 
@@ -743,49 +765,98 @@ export function GlobalNav() {
 
   return (
     <>
-      {/* ── Nav bar ─────────────────────────────────────────────────────────── */}
+      {/* ── Nav bar — 2-row desktop layout ──────────────────────────────────── */}
       <nav
         ref={navRef}
-        className="sticky top-0 z-40 flex items-center h-14 px-4 bg-[#050c10] border-b border-cyan-500/20 shrink-0 overflow-hidden"
+        className="sticky top-0 z-40 flex flex-col bg-[#050c10] border-b border-cyan-500/20 shrink-0"
       >
-        {/* Subtle PCM background on nav bar */}
+        {/* Subtle PCM background */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.07]">
           <PcmCellGrid />
         </div>
 
-        {/* ── Logo ── */}
-        <a
-          href="https://guardianposse.com"
-          className="relative flex items-center gap-2.5 mr-6 shrink-0 hover:opacity-85 transition-opacity"
-          aria-label="Guardian Posse hub"
-        >
-          <img
-            src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
-            alt="Guardian Posse"
-            className="w-8 h-8 object-contain"
-          />
-          <div className="flex-col hidden sm:flex leading-tight">
-            <span className="font-display font-black text-sm tracking-wider leading-none">
-              <span className="text-primary">GUARDIAN</span>
-              <span className="text-white"> POSSE™</span>
-            </span>
-            <span className="text-[8px] font-mono tracking-widest uppercase" style={{ color: "#F2A900" }}>
-              gpcybersecurity.com
-            </span>
-          </div>
-        </a>
+        {/* ── Row 1: Logo + user controls ───────────────────────────────────── */}
+        <div className="relative flex items-center h-12 px-4">
+          {/* Logo */}
+          <a
+            href="https://guardianposse.com"
+            className="flex items-center gap-2.5 shrink-0 hover:opacity-85 transition-opacity"
+            aria-label="Guardian Posse hub"
+          >
+            <img
+              src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+              alt="Guardian Posse"
+              className="w-7 h-7 object-contain"
+            />
+            <div className="flex-col hidden sm:flex leading-tight">
+              <span className="font-display font-black text-sm tracking-wider leading-none">
+                <span className="text-primary">GUARDIAN</span>
+                <span className="text-white"> POSSE™</span>
+              </span>
+              <span className="text-[8px] font-mono tracking-widest uppercase" style={{ color: "#F2A900" }}>
+                gpcybersecurity.com
+              </span>
+            </div>
+          </a>
 
-        {/* ── Desktop nav items ─────────────────────────────────────────────── */}
+          <div className="flex-1" />
+
+          {/* Desktop user controls */}
+          <div className="relative hidden md:flex items-center gap-2 shrink-0">
+            {userEmail && (
+              <div
+                className="flex items-center justify-center w-7 h-7 rounded-lg border border-border/50 bg-background/60 shrink-0"
+                title={userEmail}
+              >
+                <UserCircle2 className="w-3.5 h-3.5 text-primary" />
+              </div>
+            )}
+            {openBillingPortal && (
+              <button
+                onClick={openBillingPortal}
+                title="Manage billing"
+                className="flex items-center gap-1 px-2 py-1 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-white hover:border-primary/30 transition-colors"
+              >
+                <CreditCard className="w-3 h-3" />
+              </button>
+            )}
+            {signOut && (
+              <button
+                onClick={signOut}
+                title="Sign out"
+                className="flex items-center gap-1 px-2 py-1 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors"
+              >
+                <LogOut className="w-3 h-3" />
+              </button>
+            )}
+            <div className="flex items-center gap-1.5 pl-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest hidden lg:block">Live</span>
+            </div>
+          </div>
+
+          {/* Mobile hamburger */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(v => !v)}
+            className="md:hidden ml-2 p-2 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground transition-colors"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+
+        {/* ── Row 2: All nav buttons — wraps to 2 lines on narrower screens ── */}
         <div
           ref={navItemsRef}
-          className="relative hidden md:flex items-center gap-0.5 flex-1 min-w-0 overflow-hidden"
+          className="relative hidden md:flex flex-wrap items-center gap-0.5 px-3 pb-1.5 border-t border-cyan-500/10"
         >
-          {/* All Projects — direct link */}
+          {/* Projects direct link */}
           <Link
             ref={projectsLinkRef}
             href="/dashboard"
             className={cn(
-              "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors shrink-0",
+              "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0",
               location === "/dashboard"
                 ? "text-primary bg-primary/15"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -795,93 +866,30 @@ export function GlobalNav() {
             <span>Projects</span>
           </Link>
 
-          {/* Visible dropdown menus */}
-          {visibleMenus.map((menu, i) => {
+          {/* Every menu button — all always visible, wraps naturally */}
+          {menus.map((menu, i) => {
             const isActive = isActiveMenu(menu);
             const isOpen   = open === menu.key;
             const Icon     = menu.icon;
             return (
-              <div key={menu.key} className="shrink-0">
-                <button
-                  ref={el => { menuButtonRefs.current[i] = el; }}
-                  onClick={(e) => toggleMenu(menu.key, e)}
-                  className={cn(
-                    "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors select-none",
-                    isActive || isOpen
-                      ? "text-primary bg-primary/15"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                  )}
-                >
-                  {Icon && <Icon className="w-3.5 h-3.5 shrink-0" />}
-                  <span>{menu.label}</span>
-                  <ChevronDown className={cn("w-3 h-3 transition-transform duration-150", isOpen && "rotate-180")} />
-                </button>
-              </div>
+              <button
+                key={menu.key}
+                ref={el => { menuButtonRefs.current[i] = el; }}
+                onClick={(e) => toggleMenu(menu.key, e)}
+                className={cn(
+                  "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors select-none shrink-0",
+                  isActive || isOpen
+                    ? "text-primary bg-primary/15"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                )}
+              >
+                {Icon && <Icon className="w-3.5 h-3.5 shrink-0" />}
+                <span>{menu.label}</span>
+                <ChevronDown className={cn("w-3 h-3 transition-transform duration-150", isOpen && "rotate-180")} />
+              </button>
             );
           })}
-
-          {/* "More →" overflow button — always rendered so moreButtonRef is measurable */}
-          <button
-            ref={moreButtonRef}
-            onClick={(e) => toggleMenu(MORE_KEY, e)}
-            className={cn(
-              "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors select-none shrink-0",
-              !hasOverflow && "invisible pointer-events-none",
-              (isMoreActive || open === MORE_KEY)
-                ? "text-primary bg-primary/15"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-            )}
-            aria-hidden={!hasOverflow}
-          >
-            <MoreHorizontal className="w-3.5 h-3.5 shrink-0" />
-            <span>More</span>
-            <ChevronDown className={cn("w-3 h-3 transition-transform duration-150", open === MORE_KEY && "rotate-180")} />
-          </button>
         </div>
-
-        {/* ── Right: user controls ─────────────────────────────────────────── */}
-        <div className="relative hidden md:flex items-center gap-2 ml-2 shrink-0">
-          {userEmail && (
-            <div
-              className="flex items-center justify-center w-8 h-8 rounded-lg border border-border/50 bg-background/60 shrink-0"
-              title={userEmail}
-            >
-              <UserCircle2 className="w-4 h-4 text-primary" />
-            </div>
-          )}
-          {openBillingPortal && (
-            <button
-              onClick={openBillingPortal}
-              title="Manage billing"
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-white hover:border-primary/30 transition-colors"
-            >
-              <CreditCard className="w-3.5 h-3.5" />
-            </button>
-          )}
-          {signOut && (
-            <button
-              onClick={signOut}
-              title="Sign out"
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
-          )}
-          <div className="flex items-center gap-1.5 pl-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest hidden lg:block">Live</span>
-          </div>
-        </div>
-
-        {/* ── Mobile hamburger ─────────────────────────────────────────────── */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen(v => !v)}
-          className="md:hidden relative ml-auto p-2 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground transition-colors"
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
       </nav>
 
       {/* ── Desktop dropdown panels — portalled to body to escape nav stacking context ── */}

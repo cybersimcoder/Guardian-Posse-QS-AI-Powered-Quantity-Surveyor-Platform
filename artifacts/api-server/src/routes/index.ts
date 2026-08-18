@@ -1598,4 +1598,16 @@ router.use("/zapier", zebRouter);
 import patentFilingRouter from "./patent-filing.js";
 router.use(patentFilingRouter);
 
+// ── FAM-ORM2 — Operational Risk Management 2.0 (GP-#2915–#2924, GP-NP-198) ──
+import { orm2Router } from "./orm2.js";
+router.use(orm2Router);
+
+// ── FAM-BCR — Business Continuity & Recovery (GP-#2925–#2934, GP-NP-199) ────
+import { bcrRouter } from "./bcr.js";
+router.use(bcrRouter);
+
+// ── FAM-SCT — Supply Chain & Third-Party Risk (GP-#2935–#2944, GP-NP-200) ───
+import { sctRouter } from "./sct.js";
+router.use(sctRouter);
+
 export default router;

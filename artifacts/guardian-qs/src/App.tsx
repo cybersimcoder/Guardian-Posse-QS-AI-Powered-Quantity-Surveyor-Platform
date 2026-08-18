@@ -83,6 +83,9 @@ import AIRiskGovernance from "@/pages/AIRiskGovernance";
 import NetworkSecurityMonitoring from "@/pages/NetworkSecurityMonitoring";
 import ForensicsResponseNode from "@/pages/ForensicsResponseNode";
 import SecurityAwarenessTraining from "@/pages/SecurityAwarenessTraining";
+import OperationalRiskManagement2 from "@/pages/OperationalRiskManagement2";
+import BusinessContinuityRecovery from "@/pages/BusinessContinuityRecovery";
+import SupplyChainThirdPartyRisk from "@/pages/SupplyChainThirdPartyRisk";
 import CloudSecurityPosture from "@/pages/CloudSecurityPosture";
 import EnterpriseRiskManagement from "@/pages/EnterpriseRiskManagement";
 import GrcDashboard from "@/pages/GrcDashboard";
@@ -835,6 +838,9 @@ function GatedRouter() {
             <Route path="/nsm-dashboard" component={NetworkSecurityMonitoring} />
             <Route path="/frn-dashboard" component={ForensicsResponseNode} />
             <Route path="/saw-dashboard" component={SecurityAwarenessTraining} />
+            <Route path="/orm2-dashboard" component={OperationalRiskManagement2} />
+            <Route path="/bcr-dashboard" component={BusinessContinuityRecovery} />
+            <Route path="/sct-dashboard" component={SupplyChainThirdPartyRisk} />
             <Route path="/cld-dashboard" component={CloudSecurityPosture} />
             <Route path="/erm-dashboard" component={EnterpriseRiskManagement} />
             <Route path="/grc-dashboard" component={GrcDashboard} />

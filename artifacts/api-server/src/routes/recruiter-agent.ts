@@ -1784,7 +1784,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
 router.get("/recruiter/messages", handle(async (req: Request, res: Response) => {
   const sequenceId = req.query.sequenceId ? Number(req.query.sequenceId) : null;
   const status = typeof req.query.status === "string" ? req.query.status : null;
-  const conditions = [];
+  const conditions: ReturnType<typeof eq>[] = [];
   if (sequenceId !== null) {
     if (!Number.isInteger(sequenceId)) { res.status(400).json({ error: "Bad sequenceId" }); return; }
     conditions.push(eq(recruiterMessagesTable.sequenceId, sequenceId));

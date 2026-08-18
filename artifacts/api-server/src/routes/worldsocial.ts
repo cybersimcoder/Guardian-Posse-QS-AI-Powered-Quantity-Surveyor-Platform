@@ -293,7 +293,7 @@ router.post("/worldsocial/generate-tip", requireAuth, async (req, res) => {
   try {
     const tipContent = await generateAiTip(category, tone);
 
-    let posted = null;
+    let posted: Awaited<ReturnType<typeof ws.shareTip>> | null = null;
     if (post_to_community) {
       posted = await ws.shareTip(tipContent, category ?? "general");
     }

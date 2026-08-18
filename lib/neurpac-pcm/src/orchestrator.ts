@@ -131,7 +131,7 @@ export class NeurPacPCMOrchestrator {
     const nowMs = Date.now();
 
     // ── PCM-VIII: Geodesic tile routing ────────────────────────────────────
-    let tileRoute = undefined;
+    let tileRoute: any;
     if (this.config.enableGeodesicTiles && this.tileNetwork) {
       tileRoute = this.tileNetwork.route(block);
       enhancements.push("PCM-VIII:geodesic-tile");
@@ -139,7 +139,7 @@ export class NeurPacPCMOrchestrator {
 
     // ── PCM-II: Phase coherence ────────────────────────────────────────────
     let activeBlock = block;
-    let phaseCoherenceState = undefined;
+    let phaseCoherenceState: any;
     if (this.config.enablePhaseCoherence && this.phaseCoherence) {
       const result = this.phaseCoherence.apply(block, nowMs);
       activeBlock = result.block;
@@ -178,14 +178,14 @@ export class NeurPacPCMOrchestrator {
     }
 
     // ── PCM-VII: Analog codec (lossy path) ─────────────────────────────────
-    let analogCodeword = undefined;
+    let analogCodeword: any;
     if (this.config.enableAnalogCodec) {
       analogCodeword = this.analogCodec.encode(activeBlock);
       enhancements.push(`PCM-VII:analog-codec(α=${analogCodeword.alpha.toFixed(3)})`);
     }
 
     // ── PCM-VI: Norm binding ───────────────────────────────────────────────
-    let normBinding = undefined;
+    let normBinding: any;
     let finalCrtaTag = codeword.crtaTag;
 
     if (this.config.enableNormBinding) {

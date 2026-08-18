@@ -62,7 +62,7 @@ router.get("/admin/audit", async (req, res) => {
   if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
 
   const { type, user, since } = req.query as Record<string, string | undefined>;
-  const conditions = [];
+  const conditions: ReturnType<typeof eq>[] = [];
 
   if (type) conditions.push(eq(auditLogsTable.eventType, type));
   if (user) conditions.push(eq(auditLogsTable.userEmail, user.toLowerCase()));

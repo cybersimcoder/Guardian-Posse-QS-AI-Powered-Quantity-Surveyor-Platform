@@ -400,7 +400,7 @@ router.post("/awb/sync", requireAuth, async (req, res) => {
       if (expected !== offline_beats[i].seal_tag) { chainOk = false; break; }
     }
 
-    const synced = [];
+    const synced: number[] = [];
     for (const beat of offline_beats) {
       try {
         await pool.query(

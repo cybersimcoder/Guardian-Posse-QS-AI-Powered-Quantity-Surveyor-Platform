@@ -2118,7 +2118,7 @@ router.get("/evidence/posture/alerts", (_req: Request, res: Response) => {
   const score  = health.percent;
   const ts     = new Date().toISOString();
   const threshold = 80;
-  const alerts = [];
+  const alerts: { level: string; message: string; [k: string]: unknown }[] = [];
   if (score < threshold) {
     alerts.push({
       level:   "warning",

@@ -68,7 +68,7 @@ router.get("/projects", async (req, res) => {
     ? await db.select().from(projectsTable).orderBy(projectsTable.createdAt)
     : await db.select().from(projectsTable).where(eq(projectsTable.ownerEmail, userEmail)).orderBy(projectsTable.createdAt);
 
-  const result = [];
+  const result: ReturnType<typeof toProjectResponse>[] = [];
   for (const p of rows) {
     const [{ cnt }] = await db
       .select({ cnt: count() })

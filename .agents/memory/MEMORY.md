@@ -1,3 +1,4 @@
+- [FAM-ORM2/BCR/SCT families + typecheck clean](fam-orm2-bcr-sct.md) — GP-#2915–#2944, GP-NP-198–200; typecheck now 0 errors (neurpac-pcm any fix + 6 never[] fixes); nav menu updated with Security Operations + Risk & Resilience groups.
 - [GHN script embedding pitfall](ghn-script-embedding-pitfall.md) — bash scripts embedded in TS template literals must avoid backtick template literals and unescaped ${} in heredoc content; use string concatenation arrays instead.
 - [GHN LOOTEOF heredoc escape rule](ghn-looteof-escape-rule.md) — `\\\$VAR` in TS template literals is REQUIRED for runtime bash vars in unquoted heredocs; converting to `<<'QUOTED'` heredocs breaks the typecheck and runtime expansion.
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
