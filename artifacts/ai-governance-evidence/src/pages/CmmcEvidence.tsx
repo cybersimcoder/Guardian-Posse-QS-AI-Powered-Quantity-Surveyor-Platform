@@ -44,7 +44,10 @@ import {
   Building2,
   Users,
   FileText,
+  FileDown,
+  Loader2 as DocxLoader,
 } from "lucide-react";
+import { downloadEvidenceDoc } from "@/lib/evidenceWordDoc";
 
 // ── Status helpers ─────────────────────────────────────────────────────────────
 
@@ -132,6 +135,25 @@ function DomainSummaryRow({ domain }: { domain: DomainCode }) {
 // ── Practice card ──────────────────────────────────────────────────────────────
 
 function PracticeRow({ p, mode }: { p: CmmcPractice; mode: "posture" | "customer" }) {
+  const [docxBusy, setDocxBusy] = useState(false);
+
+  async function handleDocxDownload(e: React.MouseEvent) {
+    e.stopPropagation();
+    setDocxBusy(true);
+    try {
+      const safe = p.id.replace(/[^A-Za-z0-9_-]/g, "-");
+      const date = new Date().toISOString().slice(0, 10);
+      await downloadEvidenceDoc(
+        { kind: "cmmc", practice: p, mode },
+        `gp-evidence-cmmc-l2-${safe}-${date}.docx`,
+      );
+    } catch (err) {
+      console.error("Evidence .docx generation failed", err);
+    } finally {
+      setDocxBusy(false);
+    }
+  }
+
   return (
     <AccordionItem value={p.id} className="border-b border-zinc-800/60 last:border-0">
       <AccordionTrigger className="py-3 px-0 hover:no-underline group">
@@ -184,6 +206,24 @@ function PracticeRow({ p, mode }: { p: CmmcPractice; mode: "posture" | "customer
               </div>
             </>
           )}
+
+          {/* ── Evidence .docx download ─────────────────────────────────────── */}
+          <div className="pt-1 border-t border-zinc-800/60">
+            <button
+              onClick={handleDocxDownload}
+              disabled={docxBusy}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border border-primary/40 bg-primary/5 text-primary hover:bg-primary/15 hover:border-primary/70 transition-all disabled:opacity-40 disabled:cursor-wait"
+              title="Download print-ready evidence package for your compliance binder"
+            >
+              {docxBusy
+                ? <><DocxLoader className="w-3.5 h-3.5 animate-spin" /> Building…</>
+                : <><FileDown className="w-3.5 h-3.5" /> Evidence .docx</>
+              }
+            </button>
+            <span className="ml-2 text-[10px] text-muted-foreground/60">
+              Print-ready Word report · For compliance binder
+            </span>
+          </div>
         </div>
       </AccordionContent>
     </AccordionItem>

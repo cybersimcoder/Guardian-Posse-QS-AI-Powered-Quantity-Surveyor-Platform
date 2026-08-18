@@ -9,9 +9,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield, CheckCircle2, AlertTriangle, Clock,
   ChevronDown, ChevronUp, Search, Download, ExternalLink,
-  FileSpreadsheet, Printer, Loader2,
+  FileSpreadsheet, Printer, Loader2, FileDown,
 } from 'lucide-react';
 import { getApiBase, apiHeaders } from '@/lib/api';
+import { downloadEvidenceDoc } from '@/lib/evidenceWordDoc';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -133,7 +134,7 @@ function PoamNotesPanel({
 // ── Family accordion block ────────────────────────────────────────────────────
 
 function FamilyBlock({
-  family, filter, searchQ, accent, hubId, poamNotes, addNote,
+  family, filter, searchQ, accent, hubId, poamNotes, addNote, fwMeta,
 }: {
   family: FrameworkFamily;
   filter: string;
@@ -142,8 +143,32 @@ function FamilyBlock({
   hubId?: string;
   poamNotes: Record<string, string[]>;
   addNote: (id: string, text: string) => void;
+  fwMeta: { id: string; name: string; version: string; badgeLabel: string };
 }) {
   const [open, setOpen] = useState(false);
+  const [docxBusy, setDocxBusy] = useState<Record<string, boolean>>({});
+
+  async function handleDocxDownload(ctrl: FrameworkControl) {
+    setDocxBusy(s => ({ ...s, [ctrl.id]: true }));
+    try {
+      const safe = ctrl.id.replace(/[^A-Za-z0-9_-]/g, '-');
+      const date = new Date().toISOString().slice(0, 10);
+      await downloadEvidenceDoc(
+        {
+          kind: 'framework',
+          framework: fwMeta,
+          family: { abbrev: family.abbrev, name: family.name },
+          control: ctrl,
+          poamNotes: poamNotes[ctrl.id] ?? [],
+        },
+        `gp-evidence-${fwMeta.id}-${safe}-${date}.docx`,
+      );
+    } catch (e) {
+      console.error('Evidence .docx generation failed', e);
+    } finally {
+      setDocxBusy(s => ({ ...s, [ctrl.id]: false }));
+    }
+  }
 
   const total  = family.controls.length;
   const met    = family.controls.filter(c => c.status === 'MET').length;
@@ -233,6 +258,18 @@ function FamilyBlock({
                           {ctrl.gpReceipt}
                         </span>
                         <span className="text-[10px] text-muted-foreground/70 font-mono">{ctrl.artifact}</span>
+                        <button
+                          onClick={() => handleDocxDownload(ctrl)}
+                          disabled={!!docxBusy[ctrl.id]}
+                          title="Download evidence package as Word (.docx) — print-ready binder report"
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded border border-primary/30 bg-primary/5 text-primary hover:bg-primary/15 hover:border-primary/60 transition-all disabled:opacity-40 disabled:cursor-wait"
+                        >
+                          {docxBusy[ctrl.id]
+                            ? <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                            : <FileDown className="w-2.5 h-2.5" />
+                          }
+                          {docxBusy[ctrl.id] ? 'Building…' : 'Evidence .docx'}
+                        </button>
                       </div>
                       {hubId && (ctrl.status === 'PARTIAL' || ctrl.status === 'OPEN-POAM') && (
                         <PoamNotesPanel
@@ -469,6 +506,7 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
               hubId={fw.hubId}
               poamNotes={poamNotes}
               addNote={addNote}
+              fwMeta={{ id: fw.id, name: fw.name, version: fw.version, badgeLabel: fw.badgeLabel }}
             />
           ))}
         </div>
