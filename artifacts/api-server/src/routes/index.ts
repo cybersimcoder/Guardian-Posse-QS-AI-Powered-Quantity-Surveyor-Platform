@@ -858,6 +858,14 @@ router.use("/pci-hub",        pciDssEvidenceHubRouter);
 router.use("/iso27001-hub",   iso27001EvidenceHubRouter);
 router.use("/nist800171-hub", nist800171EvidenceHubRouter);
 
+// ── CEXR · OSCAL · ARC — executive reports + machine-readable compliance ─────
+import { cexrRouter }        from "./evidence-hub-cexr.js";
+import { oscalRouter }       from "./evidence-hub-oscal.js";
+import { arcRouter as evidenceArcRouter } from "./evidence-hub-arc.js";
+router.use("/evidence-hub/cexr",  requireAuth, cexrRouter);
+router.use("/evidence-hub/oscal", requireAuth, oscalRouter);
+router.use("/evidence-hub/arc",   requireAuth, evidenceArcRouter);
+
 // ── CPRE · CATOIE · ECCL — new evidence intelligence inventions ───────────────
 import { cpreRouter }   from "./evidence-hub-cpre.js";
 import { catoieRouter } from "./evidence-hub-catoie.js";

@@ -46,6 +46,9 @@ import Nist800171Evidence from '@/pages/Nist800171Evidence';
 import GapAnalysis from '@/pages/GapAnalysis';
 import CatoMonitor from '@/pages/CatoMonitor';
 import EvidenceProvenance from '@/pages/EvidenceProvenance';
+import ExecutiveReport from '@/pages/ExecutiveReport';
+import OscalSsp from '@/pages/OscalSsp';
+import AssessmentReadiness from '@/pages/AssessmentReadiness';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
@@ -140,6 +143,9 @@ function Router() {
         <Route path="/gap-analysis" component={GapAnalysis} />
         <Route path="/cato-monitor" component={CatoMonitor} />
         <Route path="/evidence-provenance" component={EvidenceProvenance} />
+        <Route path="/executive-report" component={ExecutiveReport} />
+        <Route path="/oscal-ssp" component={OscalSsp} />
+        <Route path="/assessment-readiness" component={AssessmentReadiness} />
         <Route path="/about" component={About} />
         <Route component={NotFound} />
       </Switch>

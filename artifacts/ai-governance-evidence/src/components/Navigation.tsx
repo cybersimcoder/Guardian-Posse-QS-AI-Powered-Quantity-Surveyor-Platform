@@ -5,6 +5,7 @@ import {
   LogIn, LogOut, User, AlertTriangle, Zap, Radio,
   ChevronDown, ShieldCheck, Activity, BookOpen, ExternalLink,
   FileCheck2, Network, Radiation, Menu, X, TrendingUp, LayoutGrid, Usb,
+  Code2, ClipboardCheck,
 } from 'lucide-react';
 import { getToken, clearToken, decodeTokenPayload, tokenSecondsUntilExpiry } from '@/lib/auth';
 import SignInModal from './SignInModal';
@@ -24,6 +25,9 @@ const COMPLIANCE_ITEMS = [
   { label: 'CPRE — Gap Analysis',    href: '/gap-analysis',                   icon: TrendingUp,  external: false },
   { label: 'CATOIE — cATO Monitor',  href: '/cato-monitor',                   icon: ShieldCheck, external: false },
   { label: 'ECCL — Chain Custody',   href: '/evidence-provenance',            icon: Activity,    external: false },
+  { label: 'CEXR — Executive Report', href: '/executive-report',              icon: FileText,    external: false },
+  { label: 'OSCAL SSP Generator',    href: '/oscal-ssp',                      icon: Code2,       external: false },
+  { label: 'ARC — Assessment Ready', href: '/assessment-readiness',           icon: ClipboardCheck, external: false },
 ];
 
 /* ── SpiderClaw Compliance dropdown (login-required) ─────────────────── */
