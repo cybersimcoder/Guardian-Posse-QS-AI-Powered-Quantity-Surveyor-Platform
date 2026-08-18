@@ -39,6 +39,10 @@ import ZeroClawCompliance from '@/pages/ZeroClawCompliance';
 import ComplianceAutomation from '@/pages/ComplianceAutomation';
 // Hak5 evidence tools — login-required
 import Hak5BunnyWizard from '@/pages/Hak5BunnyWizard';
+// New framework evidence pages
+import PciDssEvidence from '@/pages/PciDssEvidence';
+import Iso27001Evidence from '@/pages/Iso27001Evidence';
+import Nist800171Evidence from '@/pages/Nist800171Evidence';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
@@ -126,6 +130,10 @@ function Router() {
         <Route path="/hak5-pentest">
           {() => <ProtectedRoute component={Hak5BunnyWizard} />}
         </Route>
+        {/* New framework evidence pages */}
+        <Route path="/pci-dss" component={PciDssEvidence} />
+        <Route path="/iso-27001" component={Iso27001Evidence} />
+        <Route path="/nist-800-171" component={Nist800171Evidence} />
         <Route path="/about" component={About} />
         <Route component={NotFound} />
       </Switch>

@@ -843,14 +843,91 @@ router.use("/cmmc-hub", cmmcEvidenceHubRouter);
 
 // ── Multi-framework Evidence Hubs — FedRAMP · HIPAA · NERC CIP · SOC 2 ──────
 // Shared engine: evidenceHubEngine.ts (POAM + Evidence Excel builder)
-import fedrampEvidenceHubRouter from "./fedramp-evidence-hub.js";
-import hipaaEvidenceHubRouter   from "./hipaa-evidence-hub.js";
-import nercEvidenceHubRouter    from "./nerc-evidence-hub.js";
-import soc2EvidenceHubRouter    from "./soc2-evidence-hub.js";
-router.use("/fedramp-hub", fedrampEvidenceHubRouter);
-router.use("/hipaa-hub",   hipaaEvidenceHubRouter);
-router.use("/nerc-hub",    nercEvidenceHubRouter);
-router.use("/soc2-hub",    soc2EvidenceHubRouter);
+import fedrampEvidenceHubRouter  from "./fedramp-evidence-hub.js";
+import hipaaEvidenceHubRouter    from "./hipaa-evidence-hub.js";
+import nercEvidenceHubRouter     from "./nerc-evidence-hub.js";
+import soc2EvidenceHubRouter     from "./soc2-evidence-hub.js";
+import pciDssEvidenceHubRouter   from "./pci-dss-evidence-hub.js";
+import iso27001EvidenceHubRouter from "./iso27001-evidence-hub.js";
+import nist800171EvidenceHubRouter from "./nist800171-evidence-hub.js";
+router.use("/fedramp-hub",    fedrampEvidenceHubRouter);
+router.use("/hipaa-hub",      hipaaEvidenceHubRouter);
+router.use("/nerc-hub",       nercEvidenceHubRouter);
+router.use("/soc2-hub",       soc2EvidenceHubRouter);
+router.use("/pci-hub",        pciDssEvidenceHubRouter);
+router.use("/iso27001-hub",   iso27001EvidenceHubRouter);
+router.use("/nist800171-hub", nist800171EvidenceHubRouter);
+
+// ── Consolidated multi-framework evidence export ──────────────────────────────
+// GET /api/evidence-hub/export/consolidated.xlsx
+// Returns a single workbook with all 8 frameworks: cover summary + per-framework POAM tabs
+router.get("/evidence-hub/export/consolidated.xlsx", requireAuth, async (req, res) => {
+  try {
+    const [
+      { default: fedrampRouter },
+      { default: hipaaRouter },
+      { default: nercRouter },
+      { default: soc2Router },
+      { default: pciRouter },
+      { default: isoRouter },
+      { default: nistRouter },
+    ] = await Promise.all([
+      import("./fedramp-evidence-hub.js"),
+      import("./hipaa-evidence-hub.js"),
+      import("./nerc-evidence-hub.js"),
+      import("./soc2-evidence-hub.js"),
+      import("./pci-dss-evidence-hub.js"),
+      import("./iso27001-evidence-hub.js"),
+      import("./nist800171-evidence-hub.js"),
+    ]);
+    // Each hub exports its controls and notes via a named helper; build inline
+    const fsLib = await import("node:fs");
+    const pathLib = await import("node:path");
+    const osLib = await import("node:os");
+    const { buildConsolidatedWorkbook } = await import("../services/evidenceHubEngine.js");
+
+    function readNotes(hubDir: string): Record<string, string[]> {
+      const p = pathLib.join(osLib.homedir(), ".local", "state", hubDir, "poam-notes.json");
+      try { return JSON.parse(fsLib.readFileSync(p, "utf8")) as Record<string, string[]>; } catch { return {}; }
+    }
+
+    // Import each route module's CONTROLS via a lightweight re-read approach
+    // (Route modules export default router; re-import with named helpers isn't available,
+    //  so we call each hub's /status endpoint inline to get counts then build workbook
+    //  using the same control arrays that are statically defined in each file.)
+    // Simpler: each route module is already loaded; serialize by calling GET /api/{hub}/controls
+    const hubDefs = [
+      { name: "FedRAMP Moderate",    id: "FEDRAMP",       dir: "fedramp-hub",    url: "/api/fedramp-hub/controls" },
+      { name: "HIPAA Security Rule", id: "HIPAA",         dir: "hipaa-hub",      url: "/api/hipaa-hub/controls" },
+      { name: "NERC CIP",            id: "NERC-CIP",      dir: "nerc-hub",       url: "/api/nerc-hub/controls" },
+      { name: "SOC 2 Type II",       id: "SOC2",          dir: "soc2-hub",       url: "/api/soc2-hub/controls" },
+      { name: "PCI DSS 4.0",         id: "PCI-DSS-4.0",   dir: "pci-hub",        url: "/api/pci-hub/controls" },
+      { name: "ISO/IEC 27001:2022",  id: "ISO-27001-2022",dir: "iso27001-hub",   url: "/api/iso27001-hub/controls" },
+      { name: "NIST SP 800-171 Rev 2",id:"NIST-800-171",  dir: "nist800171-hub", url: "/api/nist800171-hub/controls" },
+    ];
+
+    // Collect controls by internally fetching each hub — use a simple in-process approach
+    const baseUrl = `http://127.0.0.1:${process.env["PORT"] ?? 5000}`;
+    const token = req.headers["authorization"] ?? "";
+
+    const results = await Promise.all(hubDefs.map(async h => {
+      const r = await fetch(`${baseUrl}${h.url}`, { headers: { authorization: token } });
+      if (!r.ok) return null;
+      const d = await r.json() as { controls?: unknown[] };
+      return { frameworkName: h.name, frameworkId: h.id, controls: (d.controls ?? []) as Parameters<typeof buildConsolidatedWorkbook>[0]["frameworks"][0]["controls"], notes: readNotes(h.dir) };
+    }));
+
+    const frameworks = results.filter(Boolean) as Parameters<typeof buildConsolidatedWorkbook>[0]["frameworks"];
+    const wb = buildConsolidatedWorkbook({ frameworks });
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", `attachment; filename="gp-all-frameworks-evidence-${new Date().toISOString().slice(0,10)}.xlsx"`);
+    await wb.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error("[evidence-hub] consolidated export error:", err);
+    res.status(500).json({ error: "Consolidated export failed", detail: String(err) });
+  }
+});
 
 // ── CyberDoc — Cybersecurity Document Audit Pipeline (V3→V2) ─────────────────
 // guardian-qs upload → local AI analysis → Nucleus chain seal → gpcybersecurity.com

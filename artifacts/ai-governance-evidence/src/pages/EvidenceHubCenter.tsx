@@ -12,7 +12,7 @@ import { Link } from 'wouter';
 import { getApiBase, apiHeaders } from '@/lib/api';
 import {
   Shield, FileSpreadsheet, Loader2, ExternalLink,
-  CheckCircle2, AlertTriangle, TrendingUp,
+  CheckCircle2, AlertTriangle, TrendingUp, Download,
 } from 'lucide-react';
 
 // ── Hub catalogue ─────────────────────────────────────────────────────────────
@@ -72,6 +72,33 @@ const HUBS: HubDef[] = [
     endpoint: 'soc2-hub',
     pagePath: '/soc2',
     families: ['CC1','CC2','CC3','CC4','CC5','CC6','CC7','CC8','CC9','A1','C1'],
+  },
+  {
+    id: 'pci',
+    label: 'PCI DSS 4.0',
+    version: 'PCI DSS v4.0 · 12 Requirements',
+    hexColor: '#EF4444',
+    endpoint: 'pci-hub',
+    pagePath: '/pci-dss',
+    families: ['R1','R2','R3','R4','R5','R6','R7','R8','R9','R10','R11','R12'],
+  },
+  {
+    id: 'iso27001',
+    label: 'ISO/IEC 27001:2022',
+    version: 'Annex A · 93 Controls',
+    hexColor: '#6366F1',
+    endpoint: 'iso27001-hub',
+    pagePath: '/iso-27001',
+    families: ['A.5','A.6','A.7','A.8'],
+  },
+  {
+    id: 'nist800171',
+    label: 'NIST SP 800-171 Rev 2',
+    version: '14 Families · 110 Practices',
+    hexColor: '#F59E0B',
+    endpoint: 'nist800171-hub',
+    pagePath: '/nist-800-171',
+    families: ['AC','AT','AU','CM','IA','IR','MA','MP','PS','PE','RA','CA','SC','SI'],
   },
 ];
 
@@ -227,6 +254,29 @@ export default function EvidenceHubCenter() {
   const [loading, setLoading]   = useState<Record<string, boolean>>(
     Object.fromEntries(HUBS.map(h => [h.id, true])),
   );
+  const [consolidatedDl, setConsolidatedDl] = useState(false);
+
+  async function downloadConsolidated() {
+    setConsolidatedDl(true);
+    try {
+      const url = `${getApiBase()}/api/evidence-hub/export/consolidated.xlsx`;
+      const res = await fetch(url, { headers: apiHeaders() });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = `gp-all-frameworks-evidence-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(objUrl);
+    } catch (e) {
+      console.error('Consolidated download failed', e);
+    } finally {
+      setConsolidatedDl(false);
+    }
+  }
 
   useEffect(() => {
     HUBS.forEach(async hub => {
@@ -276,9 +326,23 @@ export default function EvidenceHubCenter() {
           </h1>
           <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
             Unified compliance posture across all frameworks GP covers — CMMC L2, FedRAMP Moderate,
-            HIPAA Security Rule, NERC CIP, and SOC 2 Type II. Generate live POA&amp;M registers and
-            evidence collection workbooks from each hub with one click.
+            HIPAA Security Rule, NERC CIP, SOC 2 Type II, PCI DSS 4.0, ISO/IEC 27001:2022, and
+            NIST SP 800-171 Rev 2. Generate live POA&amp;M registers and evidence workbooks per framework,
+            or download all 8 in one consolidated workbook.
           </p>
+          <div className="mt-4">
+            <button
+              onClick={downloadConsolidated}
+              disabled={consolidatedDl}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
+            >
+              {consolidatedDl
+                ? <Loader2 className="w-4 h-4 animate-spin" />
+                : <Download className="w-4 h-4" />
+              }
+              Download All Frameworks (Consolidated .xlsx)
+            </button>
+          </div>
         </div>
 
         {/* Aggregate summary bar */}

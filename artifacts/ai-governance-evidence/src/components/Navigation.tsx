@@ -43,6 +43,9 @@ const FRAMEWORK_ITEMS = [
   { label: 'HIPAA Security Rule',      href: '/hipaa',               icon: ShieldCheck, external: false },
   { label: 'NERC CIP',                 href: '/nerc-cip',            icon: Radiation,   external: false },
   { label: 'NIST AI RMF',              href: '/nist-ai-rmf',         icon: BookOpen,    external: false },
+  { label: 'NIST SP 800-171 Rev 2',    href: '/nist-800-171',        icon: ShieldCheck, external: false },
+  { label: 'PCI DSS 4.0',             href: '/pci-dss',             icon: ShieldCheck, external: false },
+  { label: 'ISO/IEC 27001:2022',       href: '/iso-27001',           icon: ShieldCheck, external: false },
   { label: 'SOC 2 Type II',            href: '/soc2',                icon: FileCheck2,  external: false },
 ];
 
