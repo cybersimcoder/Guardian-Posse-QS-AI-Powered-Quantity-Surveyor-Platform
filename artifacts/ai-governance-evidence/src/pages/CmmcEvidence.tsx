@@ -4,6 +4,13 @@ import { buildPoamWorkbook, type PoamRow } from "@/lib/poamXlsx";
 import { useQuery } from "@tanstack/react-query";
 import { getApiBase, apiHeaders, getStoredToken } from "@/lib/api";
 import {
+  buildCmmcBinderDoc,
+  buildFrameworkChecklistDoc,
+  triggerDownload,
+  type BinderCmmcPractice,
+  type BinderFramework,
+} from "@/lib/evidenceWordDoc";
+import {
   CMMC_L2_PRACTICES,
   DOMAIN_ORDER,
   DOMAIN_NAMES,
@@ -375,9 +382,75 @@ export default function CmmcEvidence() {
   const [mode, setMode] = useState<"posture" | "customer">("posture");
   const [filterStatus, setFilterStatus] = useState<PracticeStatus | "ALL">("ALL");
   const [domainFilter, setDomainFilter] = useState<DomainCode | "ALL">("ALL");
-  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfBusy, setPdfBusy]           = useState(false);
+  const [binderBusy, setBinderBusy]     = useState(false);
+  const [checklistBusy, setChecklistBusy] = useState(false);
+  const [focusBusy, setFocusBusy]       = useState(false);
 
   const totalPractices = CMMC_L2_PRACTICES.length;
+
+  // ── Binder tool handlers ──────────────────────────────────────────────────
+
+  async function handleCmmcBinderDownload(filter: 'ALL' | 'OPEN' = 'ALL') {
+    const setBusy = filter === 'OPEN' ? setFocusBusy : setBinderBusy;
+    setBusy(true);
+    try {
+      const practices: BinderCmmcPractice[] = CMMC_L2_PRACTICES.map(p => ({
+        id: p.id,
+        domain: p.domain,
+        domainName: p.domainName ?? (DOMAIN_NAMES[p.domain as DomainCode] ?? p.domain),
+        ref: p.ref,
+        level: p.level,
+        requirement: p.requirement,
+        status: p.status,
+        evidenceMethods: p.evidenceMethods,
+        platformEvidence: p.platformEvidence,
+        evidenceArtifact: p.evidenceArtifact,
+        gap: p.gap,
+        poamMilestone: p.poamMilestone,
+        customerGuidance: p.customerGuidance,
+        sprsWeight: p.sprsWeight,
+      }));
+      const blob = await buildCmmcBinderDoc(practices, mode, filter);
+      const suffix = filter === 'OPEN' ? '-open-items' : '';
+      await triggerDownload(blob, `gp-binder-cmmc-l2${suffix}-${new Date().toISOString().slice(0, 10)}.docx`);
+    } catch (e) { console.error('CMMC binder generation failed', e); }
+    finally { setBusy(false); }
+  }
+
+  async function handleCmmcChecklistDownload() {
+    setChecklistBusy(true);
+    try {
+      // Build a BinderFramework shape so we can reuse the framework checklist generator
+      const fwForChecklist: BinderFramework = {
+        id: 'cmmc-l2',
+        name: 'Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2',
+        version: 'NIST SP 800-171r2 · 110 Practices',
+        badgeLabel: 'CMMC 2.0 L2',
+        accentColor: '#3B82F6',
+        families: DOMAIN_ORDER.map(domain => ({
+          abbrev: domain,
+          name: DOMAIN_NAMES[domain as DomainCode] ?? domain,
+          controls: CMMC_L2_PRACTICES
+            .filter(p => p.domain === domain)
+            .map(p => ({
+              id: p.id,
+              title: p.requirement.slice(0, 80) + (p.requirement.length > 80 ? '…' : ''),
+              status: (p.status === 'NOT_MET' ? 'OPEN-POAM'
+                : p.status === 'PARTIAL' ? 'PARTIAL'
+                : 'MET') as 'MET' | 'PARTIAL' | 'OPEN-POAM',
+              mechanism: p.platformEvidence,
+              gpReceipt: p.evidenceArtifact ?? 'CRTA-CR',
+              artifact: p.platformEvidence.slice(0, 80),
+              poamId: p.poamMilestone ? `POA&M-${p.id}` : undefined,
+            })),
+        })).filter(f => f.controls.length > 0),
+      };
+      const blob = await buildFrameworkChecklistDoc(fwForChecklist);
+      await triggerDownload(blob, `gp-checklist-cmmc-l2-${new Date().toISOString().slice(0, 10)}.docx`);
+    } catch (e) { console.error('CMMC checklist generation failed', e); }
+    finally { setChecklistBusy(false); }
+  }
 
   const handleScorecardPdf = async () => {
     setPdfBusy(true);
@@ -521,6 +594,54 @@ export default function CmmcEvidence() {
           Per-practice mapping of all 110 NIST SP 800-171r2 requirements to Guardian Posse platform
           capabilities — with live evidence, gap disclosure, and POA&amp;M milestones. Supports both
           GP's own CMMC posture and customer evidence generation for OSC assessments.
+        </p>
+      </div>
+
+      {/* ── Binder Tools ──────────────────────────────────────────────────── */}
+      <div className="rounded-xl border border-zinc-800/60 bg-zinc-900/40 p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <BookOpen className="h-3.5 w-3.5 text-blue-400/70" />
+          <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">Binder Tools</span>
+          <span className="text-[10px] text-zinc-500">— generate print-ready Word documents for your compliance binder</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {/* Complete Binder */}
+          <button
+            onClick={() => handleCmmcBinderDownload('ALL')}
+            disabled={binderBusy}
+            title="Complete CMMC L2 Evidence Binder — one Word document with cover, evidence index, per-domain dividers, all 110 practices, and attestation. Ready to print and file."
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-blue-500/40 bg-blue-500/5 text-blue-400 hover:bg-blue-500/15 hover:border-blue-500/60 rounded-lg transition-all disabled:opacity-40 disabled:cursor-wait"
+          >
+            {binderBusy ? <DocxLoader className="h-3.5 w-3.5 animate-spin" /> : <BookOpen className="h-3.5 w-3.5" />}
+            {binderBusy ? 'Building Binder…' : 'Complete Binder .docx'}
+          </button>
+
+          {/* Evidence Checklist */}
+          <button
+            onClick={handleCmmcChecklistDownload}
+            disabled={checklistBusy}
+            title="Evidence Collection Checklist — landscape Word document with one checkbox row per practice. Use to track artifact collection as you assemble the physical binder."
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-zinc-700 bg-zinc-900 text-zinc-400 hover:text-zinc-200 hover:border-zinc-600 rounded-lg transition-all disabled:opacity-40 disabled:cursor-wait"
+          >
+            {checklistBusy ? <DocxLoader className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5" />}
+            {checklistBusy ? 'Building Checklist…' : 'Evidence Checklist .docx'}
+          </button>
+
+          {/* Open Items Focus Package */}
+          <button
+            onClick={() => handleCmmcBinderDownload('OPEN')}
+            disabled={focusBusy}
+            title="Remediation Focus Package — isolated binder for PARTIAL and NOT MET practices only. Designed for the remediation team."
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-amber-500/40 bg-amber-500/5 text-amber-400 hover:bg-amber-500/15 hover:border-amber-500/60 rounded-lg transition-all disabled:opacity-40 disabled:cursor-wait"
+          >
+            {focusBusy ? <DocxLoader className="h-3.5 w-3.5 animate-spin" /> : <ArrowDownToLine className="h-3.5 w-3.5" />}
+            {focusBusy ? 'Building Package…' : 'Remediation Package .docx'}
+          </button>
+        </div>
+        <p className="mt-2.5 text-[10px] text-zinc-500">
+          <strong className="text-zinc-400">Complete Binder</strong> — cover · index · domain dividers · per-practice pages · attestation · signature block&nbsp;&nbsp;·&nbsp;&nbsp;
+          <strong className="text-zinc-400">Checklist</strong> — landscape, checkbox per practice, reviewer initials + date columns&nbsp;&nbsp;·&nbsp;&nbsp;
+          <strong className="text-zinc-400">Remediation Package</strong> — focused sub-binder for PARTIAL &amp; NOT MET practices only
         </p>
       </div>
 

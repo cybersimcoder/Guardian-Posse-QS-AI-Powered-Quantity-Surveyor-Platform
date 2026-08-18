@@ -10,9 +10,16 @@ import {
   Shield, CheckCircle2, AlertTriangle, Clock,
   ChevronDown, ChevronUp, Search, Download, ExternalLink,
   FileSpreadsheet, Printer, Loader2, FileDown,
+  BookOpen, ClipboardList, AlertOctagon,
 } from 'lucide-react';
 import { getApiBase, apiHeaders } from '@/lib/api';
-import { downloadEvidenceDoc } from '@/lib/evidenceWordDoc';
+import {
+  downloadEvidenceDoc,
+  buildFrameworkBinderDoc,
+  buildFrameworkChecklistDoc,
+  triggerDownload,
+  type BinderFramework,
+} from '@/lib/evidenceWordDoc';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -311,10 +318,13 @@ async function downloadExcel(hubId: string, type: 'poam' | 'evidence', fwId: str
 }
 
 export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
-  const [filter, setFilter]       = useState('ALL');
-  const [searchQ, setSearchQ]     = useState('');
-  const [dlState, setDlState]     = useState<Record<string, boolean>>({});
-  const [poamNotes, setPoamNotes] = useState<Record<string, string[]>>({});
+  const [filter, setFilter]             = useState('ALL');
+  const [searchQ, setSearchQ]           = useState('');
+  const [dlState, setDlState]           = useState<Record<string, boolean>>({});
+  const [poamNotes, setPoamNotes]       = useState<Record<string, string[]>>({});
+  const [binderBusy, setBinderBusy]     = useState(false);
+  const [checklistBusy, setChecklistBusy] = useState(false);
+  const [focusBusy, setFocusBusy]       = useState(false);
 
   // Fetch existing POAM notes from the backend hub when a hubId is wired
   useEffect(() => {
@@ -358,6 +368,35 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
   const partial = allControls.filter(c => c.status === 'PARTIAL').length;
   const poam    = allControls.filter(c => c.status === 'OPEN-POAM').length;
   const score   = total > 0 ? Math.round((met / total) * 100) : 0;
+  const hasOpenItems = partial > 0 || poam > 0;
+
+  // Binder-compatible fw shape (matches BinderFramework)
+  const fwBinder: BinderFramework = {
+    id: fw.id, name: fw.name, version: fw.version,
+    badgeLabel: fw.badgeLabel, accentColor: fw.accentColor,
+    asOfDate: fw.asOfDate,
+    families: fw.families,
+  };
+
+  async function handleBinderDownload(filterMode: 'ALL' | 'PARTIAL' | 'OPEN-POAM' = 'ALL') {
+    const setBusy = filterMode !== 'ALL' ? setFocusBusy : setBinderBusy;
+    setBusy(true);
+    try {
+      const blob = await buildFrameworkBinderDoc(fwBinder, poamNotes, filterMode);
+      const suffix = filterMode !== 'ALL' ? `-${filterMode.toLowerCase().replace('-','_')}` : '';
+      await triggerDownload(blob, `gp-binder-${fw.id}${suffix}-${new Date().toISOString().slice(0, 10)}.docx`);
+    } catch (e) { console.error('Binder generation failed', e); }
+    finally { setBusy(false); }
+  }
+
+  async function handleChecklistDownload() {
+    setChecklistBusy(true);
+    try {
+      const blob = await buildFrameworkChecklistDoc(fwBinder);
+      await triggerDownload(blob, `gp-checklist-${fw.id}-${new Date().toISOString().slice(0, 10)}.docx`);
+    } catch (e) { console.error('Checklist generation failed', e); }
+    finally { setChecklistBusy(false); }
+  }
 
   const scoreColor = score >= 95 ? 'text-emerald-400' : score >= 80 ? 'text-yellow-400' : 'text-red-400';
   const barColor   = score >= 95 ? 'bg-emerald-500' : score >= 80 ? 'bg-yellow-500' : 'bg-red-500';
@@ -462,6 +501,58 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
           {/* Static-data provenance label */}
           <p className="mt-2 text-[11px] text-muted-foreground font-mono">
             Per evidence mapping as of {fw.asOfDate ?? 'current build'} · Scores computed from static control arrays in this file
+          </p>
+        </div>
+
+        {/* ── Binder Tools ──────────────────────────────────────────────── */}
+        <div className="mb-6 rounded-xl border border-border/50 bg-card/50 p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <BookOpen className="w-3.5 h-3.5 text-primary/70" />
+            <span className="text-xs font-semibold text-foreground/80 uppercase tracking-wider">Binder Tools</span>
+            <span className="text-[10px] text-muted-foreground">— generate print-ready Word documents for your compliance binder</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {/* Complete Binder */}
+            <button
+              onClick={() => handleBinderDownload('ALL')}
+              disabled={binderBusy}
+              title="Complete Evidence Binder — one Word document with cover page, evidence index, per-family dividers, all controls, POA&M register, and attestation. Ready to print."
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-primary/40 bg-primary/5 text-primary hover:bg-primary/15 hover:border-primary/70 rounded-lg transition-all disabled:opacity-40 disabled:cursor-wait"
+            >
+              {binderBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BookOpen className="w-3.5 h-3.5" />}
+              {binderBusy ? 'Building Binder…' : 'Complete Binder .docx'}
+            </button>
+
+            {/* Evidence Checklist */}
+            <button
+              onClick={handleChecklistDownload}
+              disabled={checklistBusy}
+              title="Evidence Collection Checklist — landscape Word document with one checkbox row per control. Use to track artifact collection as you assemble the binder."
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-border/60 bg-card text-muted-foreground hover:text-foreground hover:border-border rounded-lg transition-all disabled:opacity-40 disabled:cursor-wait"
+            >
+              {checklistBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ClipboardList className="w-3.5 h-3.5" />}
+              {checklistBusy ? 'Building Checklist…' : 'Evidence Checklist .docx'}
+            </button>
+
+            {/* Open Items Focus Package — only visible if there are open items */}
+            {hasOpenItems && (
+              <button
+                onClick={() => handleBinderDownload('OPEN-POAM')}
+                disabled={focusBusy}
+                title={`Open Items Focus Package — isolated binder document for the ${poam} open POA&M and ${partial} partial control(s). Designed for the remediation team.`}
+                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-amber-500/40 bg-amber-500/5 text-amber-400 hover:bg-amber-500/15 hover:border-amber-500/70 rounded-lg transition-all disabled:opacity-40 disabled:cursor-wait"
+              >
+                {focusBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <AlertOctagon className="w-3.5 h-3.5" />}
+                {focusBusy
+                  ? 'Building Package…'
+                  : `Open Items Package .docx (${partial + poam})`}
+              </button>
+            )}
+          </div>
+          <p className="mt-2.5 text-[10px] text-muted-foreground">
+            <strong>Complete Binder</strong> — cover · index · family dividers · per-control pages · POA&amp;M register · attestation · signature block&nbsp;&nbsp;·&nbsp;&nbsp;
+            <strong>Checklist</strong> — landscape, checkbox per control, reviewer initials + date columns&nbsp;&nbsp;·&nbsp;&nbsp;
+            <strong>Open Items</strong> — remediation-focused sub-binder for PARTIAL &amp; POA&amp;M controls only
           </p>
         </div>
 
