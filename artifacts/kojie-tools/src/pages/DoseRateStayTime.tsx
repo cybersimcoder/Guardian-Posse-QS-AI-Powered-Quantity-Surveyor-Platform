@@ -24,6 +24,7 @@ import {
   AlertTriangle, CheckCircle2, Printer, Info,
   Plus, Trash2, ShieldAlert, Clock, Activity, ArrowRight,
 } from "lucide-react";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 import { bridgeDoseRate } from "@/lib/calcDataBridge";
@@ -271,6 +272,96 @@ export default function DoseRateStayTime() {
     });
   }, [hasResult, totalPlannedDose, rateAt30cm]);
   const labelCls  = "text-[13px] font-mono text-muted-foreground uppercase tracking-wider";
+
+  function handlePrint() {
+    openNuclearReport({
+      title:    "Dose Rate Survey, Stay Time & Area Posting",
+      subtitle: "Inverse Square Law · Stay Time Authorization · 10 CFR 835 Area Posting",
+      standard: "10 CFR 835.603 · 10 CFR 835.202 · DOE-STD-1098-2008",
+      surveyId:    surveyId,
+      date:        surveyDate || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      facility:    site,
+      location:    [building, location].filter(Boolean).join(" / "),
+      preparedBy:  rct,
+      rwpNumber:   rwpNum,
+      instrument:  instrument,
+      instrSn:     instrSn,
+      calDue:      calDue,
+      inputs: [
+        { label: "Measured Dose Rate",       value: `${measRate} ${RATE_UNITS[measRateUnit].label}`,   note: `= ${measRateInMremHr.toFixed(4)} mrem/hr` },
+        { label: "Measurement Distance",     value: `${measDist} ${DIST_UNITS[measDistUnit].label}`,   note: `= ${measDistCm.toFixed(1)} cm` },
+        { label: "Background Rate",          value: `${bgRate} ${RATE_UNITS[bgRateUnit].label}`,        note: `= ${bgRateInMremHr.toFixed(4)} mrem/hr` },
+        { label: "Net Measured Rate",        value: netMeasRate.toFixed(4),  unit: "mrem/hr" },
+        { label: "Dose Budget (job limit)",  value: budgetMrem,              unit: "mrem" },
+        { label: "ALARA Goal",              value: `${alaraGoalPct}% = ${alaraGoal.toFixed(1)}`, unit: "mrem" },
+        { label: "Annual Dose Limit",        value: ANNUAL_LIMITS[annualLimitIdx].value.toString(), unit: "mrem/yr", note: ANNUAL_LIMITS[annualLimitIdx].label },
+        { label: "Year-to-Date Dose",        value: ytdDose || "0",          unit: "mrem" },
+      ],
+      calcChain: hasResult ? [
+        {
+          step:    "Background Subtraction",
+          formula: `Net = Gross − Background = ${measRateInMremHr.toFixed(4)} − ${bgRateInMremHr.toFixed(4)} mrem/hr`,
+          result:  `${netMeasRate.toFixed(4)} mrem/hr at ${measDistCm.toFixed(1)} cm`,
+        },
+        {
+          step:    "Inverse Square Law → Rate at 30 cm",
+          formula: `H_30 = H_meas × (d_meas / 30)² = ${netMeasRate.toFixed(4)} × (${measDistCm.toFixed(1)}/30)²`,
+          result:  fmtRate(rateAt30cm) + " at 30 cm",
+        },
+        {
+          step:    "10 CFR 835.603 Posting Determination",
+          formula: "Compare H_30 cm against RA (≥5), HRA (≥100), VHRA (≥500,000 mrem/hr) thresholds",
+          result:  posting.label + " — " + posting.ref,
+        },
+        {
+          step:    "Stay Time (budget limit)",
+          formula: `t_max = Budget / H_loc = ${budgetMrem} mrem ÷ H (mrem/hr)`,
+          result:  locResults[0] ? fmtTime(stayTimes[0]?.budget) + " at primary location" : "See location table",
+        },
+      ] : [],
+      results: hasResult ? [
+        { label: "Net Rate at Measurement Point", value: fmtRate(netMeasRate),  status: "INFO" },
+        { label: "Rate at 30 cm (posting ref.)",  value: fmtRate(rateAt30cm),   unit: "at 30 cm", status: rateAt30cm >= 100000 ? "FAIL" : rateAt30cm >= 100 ? "WARN" : rateAt30cm >= 5 ? "INFO" : "PASS" },
+        { label: "Area Posting Category",         value: posting.label,          status: rateAt30cm >= 100000 ? "FAIL" : rateAt30cm >= 100 ? "WARN" : rateAt30cm >= 5 ? "INFO" : "PASS", note: posting.ref },
+        { label: "Required Posting Sign",         value: posting.sign ?? "None required", status: posting.sign ? "INFO" : "PASS" },
+        { label: "Total Planned Dose",            value: `${totalPlannedDose.toFixed(2)} mrem`, unit: `of ${budgetMrem} mrem budget`, status: totalPlannedDose > parseFloat(budgetMrem) ? "FAIL" : totalPlannedDose > alaraGoal ? "WARN" : "PASS" },
+      ] : [],
+      pointTable: locResults.length > 0 && hasResult ? {
+        headers: ["Location / Task", "Distance", "Rate", "Duration", "Dose", "Stay Time (Budget)", "Stay Time (ALARA)", "Posting"],
+        rows: locResults.map((loc, i) => ({
+          cells: [
+            loc.name || `Location ${i + 1}`,
+            `${loc.distValue} ${DIST_UNITS[loc.distUnit].label}`,
+            fmtRate(loc.rateAtLoc),
+            `${loc.durationMin} min`,
+            `${loc.doseAtLoc.toFixed(2)} mrem`,
+            fmtTime(stayTimes[i]?.budget ?? Infinity),
+            fmtTime(stayTimes[i]?.alaraGoal ?? Infinity),
+            loc.postAtLoc.label,
+          ],
+          status: loc.doseAtLoc > parseFloat(budgetMrem) ? "FAIL" as const
+            : loc.postAtLoc.id === "very_high"      ? "FAIL" as const
+            : loc.postAtLoc.id === "high_radiation" ? "WARN" as const
+            : loc.postAtLoc.id === "radiation_area" ? "INFO" as const
+            : "PASS" as const,
+        })),
+      } : undefined,
+      findings: hasResult ? [
+        `Area posting: ${posting.label}. ${posting.sign ? `Required sign: ${posting.sign}.` : "No posting sign required."} (${posting.ref})`,
+        ...( posting.id === "high_radiation" ? ["HIGH RADIATION AREA: Continuous communication or direct observation of worker required. Dose-alarming dosimeter required (10 CFR 835.502)."] : []),
+        ...( posting.id === "very_high"      ? ["VERY HIGH RADIATION AREA: Physical barriers preventing inadvertent entry are REQUIRED. RADIOLOGICAL CONTROL APPROVAL REQUIRED before entry."] : []),
+        ...( totalPlannedDose > parseFloat(budgetMrem) ? [`DOSE BUDGET EXCEEDED: Planned dose (${totalPlannedDose.toFixed(2)} mrem) > job budget (${budgetMrem} mrem). Replanning required before work proceeds.`] : []),
+      ] : ["No dose rate entered — enter measured rate to generate findings."],
+      references: [
+        "10 CFR 835.202 — Occupational dose limits (5,000 mrem/yr TED)",
+        "10 CFR 835.603(a)(1) — Radiation Area: ≥ 5 mrem/hr at 30 cm from source",
+        "10 CFR 835.603(a)(2) — High Radiation Area: ≥ 100 mrem/hr at 30 cm",
+        "10 CFR 835.603(a)(3) — Very High Radiation Area: ≥ 500 rad/hr at 1 m from source",
+        "10 CFR 835.502 — Dosimetry requirements for high radiation areas",
+        "DOE-STD-1098-2008 — Radiological Control Standard",
+      ],
+    });
+  }
 
   function UnitSelect({ options, value, onChange }: { options: { label: string }[]; value: number; onChange: (v: number) => void }) {
     return (
@@ -675,9 +766,9 @@ export default function DoseRateStayTime() {
               <Clock className="w-5 h-5 text-primary" />
               <h2 className="text-lg font-bold text-foreground">Stay Time Authorization Sheet</h2>
             </div>
-            <button onClick={() => window.print()}
+            <button onClick={handlePrint}
               className="flex items-center gap-2 text-xs bg-primary text-primary-foreground px-4 py-2 rounded-lg font-bold hover:bg-primary/90">
-              <Printer className="w-3.5 h-3.5" /> Print / Save PDF
+              <Printer className="w-3.5 h-3.5" /> Print Calc Sheet
             </button>
           </div>
 

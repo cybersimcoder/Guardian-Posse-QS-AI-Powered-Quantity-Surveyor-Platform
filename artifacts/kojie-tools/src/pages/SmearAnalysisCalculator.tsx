@@ -29,6 +29,7 @@ import {
   CheckCircle2, AlertTriangle, XCircle, Printer,
   Plus, Trash2, Info, ChevronDown, ArrowRight,
 } from "lucide-react";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 import NuclearAIPanel from "@/components/NuclearAIPanel";
@@ -260,6 +261,80 @@ export default function SmearAnalysisCalculator() {
 
   const fieldCls   = "w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40";
   const labelCls   = "text-[13px] font-mono text-muted-foreground uppercase tracking-wider";
+
+  function handlePrint() {
+    openNuclearReport({
+      title:    "Surface Contamination Count Analysis",
+      subtitle: "Swipe / Smear Release Survey — 10 CFR 835 Appendix D",
+      standard: "10 CFR 835 Appendix D · NUREG-1507 · DOE-STD-1098-2008",
+      surveyId:    surveyId,
+      date:        surveyDate || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      facility:    site,
+      location:    [building, location].filter(Boolean).join(" / "),
+      preparedBy:  rct,
+      rwpNumber:   rwpNum,
+      purpose:     purpose,
+      instrument:  instrModel,
+      instrSn:     instrSn,
+      calDue:      instrCal,
+      inputs: [
+        { label: "Nuclide / Release Group",        value: group.label,     note: group.ref },
+        { label: "Removable Limit",               value: removableLimit.toString(), unit: "dpm/100 cm²" },
+        { label: "Total (Fixed) Limit",            value: totalLimit.toString(),     unit: "dpm/100 cm²" },
+        { label: "Background Counts",             value: bkgdCounts,       unit: "counts" },
+        { label: "Background Duration",           value: bkgdDuration,     unit: "min" },
+        { label: "Background CPM",                value: bkgdCpm_n.toFixed(3), unit: "CPM" },
+        { label: "Alpha Counting Factor (CF)",    value: cf },
+        { label: "Beta Counting Factor (CF)",     value: cfBeta },
+        { label: "Alpha Removal Efficiency (RE)", value: `${(parseFloat(reAlpha) * 100).toFixed(1)}%` },
+        { label: "Beta Removal Efficiency (RE)",  value: `${(parseFloat(reBeta)  * 100).toFixed(1)}%` },
+        { label: "Swipe Area",                    value: swipeArea, unit: "cm²" },
+      ],
+      results: [
+        { label: "Survey Pass / Fail",                    value: surveyPass ? "PASS — RELEASE CRITERIA MET" : "FAIL — ABOVE LIMITS",       status: surveyPass ? "PASS" : "FAIL" },
+        { label: "Total Survey Points",                   value: stats.total.toString() },
+        { label: "Detected Points",                       value: stats.detected.toString(),     status: "INFO" },
+        { label: "Non-Detect (ND) Points",                value: stats.nonDetects.toString(),   status: stats.nonDetects > 0 ? "ND" : "PASS" },
+        { label: "Points Above Removable Limit",          value: stats.aboveRemovable.toString(), status: stats.aboveRemovable > 0 ? "WARN" : "PASS" },
+        { label: "Points Above Total (Fixed) Limit",      value: stats.aboveTotal.toString(),     status: stats.aboveTotal > 0 ? "FAIL" : "PASS" },
+        { label: "Max Surface Concentration",             value: stats.max > 0 ? fmtN(stats.max) : "< MDC", unit: "dpm/100 cm²", status: stats.max > totalLimit ? "FAIL" : stats.max > removableLimit ? "WARN" : "PASS" },
+        { label: "Avg Surface Concentration (detected)",  value: stats.avg > 0 ? fmtN(stats.avg) : "< MDC", unit: "dpm/100 cm²", status: "INFO" },
+      ],
+      pointTable: hasResults ? {
+        headers: ["Pt", "Rad", "Location", "Gross CPM", "Net CPM", "Activity (dpm)", "Lc (dpm)", "Surface (dpm/100cm²)", "MDC"],
+        rows: results.map((pt, i) => {
+          const r = pt.result;
+          if (!r) return { cells: [String(i + 1), pt.radiation, pt.location || "—", "—", "—", "—", "—", "—", "—"], status: "INFO" as const };
+          return {
+            cells: [
+              String(i + 1),
+              pt.radiation === "alpha" ? "α" : "β",
+              pt.location || "—",
+              r.grossCpm.toFixed(2),
+              r.netCpm.toFixed(2),
+              r.nonDetect ? "ND" : fmtN(r.activity_dpm),
+              fmtN(r.lc_dpm),
+              r.nonDetect ? `< ${fmtN(r.mdc)}` : fmtN(r.surfaceConc),
+              fmtN(r.mdc),
+            ],
+            status: r.nonDetect ? "ND" as const : r.aboveTotal ? "FAIL" as const : r.aboveRemovable ? "WARN" as const : "PASS" as const,
+          };
+        }),
+      } : undefined,
+      findings: [
+        surveyPass
+          ? "All survey points meet 10 CFR 835 Appendix D release criteria. Proceed to next release step per site Release Survey Procedure."
+          : `RELEASE CRITERIA NOT MET: ${stats.aboveTotal} point(s) above total limit · ${stats.aboveRemovable} point(s) above removable limit. Decontamination and resurvey required.`,
+        ...( stats.nonDetects > 0 ? [`${stats.nonDetects} non-detect result(s) present. Results reported as < MDC per NUREG-1507 Lc methodology. MDC values shown in point table.`] : []),
+      ],
+      references: [
+        "10 CFR 835 Appendix D — Surface Contamination Values (dpm/100 cm²)",
+        "NUREG-1507 — Minimum Detectable Concentrations with Typical Radiation Survey Instruments",
+        "DOE-STD-1098-2008 — Radiological Control Standard (Section 4.5, Surface Contamination)",
+        "Currie (1968) — Limits for Qualitative Detection and Quantitative Determination (Lc formula basis)",
+      ],
+    });
+  }
 
   function PointRow({ pt }: { pt: typeof results[0] }) {
     const r = pt.result;
@@ -625,11 +700,11 @@ export default function SmearAnalysisCalculator() {
               <p className="text-xs text-muted-foreground">Per 10 CFR 835 Appendix D · {group.short}</p>
             </div>
             <DownloadGate
-              onProceed={() => window.print()}
-              label="Print / Save PDF"
+              onProceed={handlePrint}
+              label="Print Calc Sheet"
               className="flex items-center gap-2 text-xs bg-primary text-primary-foreground px-4 py-2 rounded-lg font-bold hover:bg-primary/90 disabled:opacity-60"
             >
-              <Printer className="w-3.5 h-3.5" /> Print / Save PDF
+              <Printer className="w-3.5 h-3.5" /> Print Calc Sheet
             </DownloadGate>
           </div>
 

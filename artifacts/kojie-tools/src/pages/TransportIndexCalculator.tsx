@@ -23,7 +23,8 @@ import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
-import { AlertTriangle, CheckCircle2, Info, ChevronDown, Package, Truck, ShieldAlert, Copy } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, ChevronDown, Package, Truck, ShieldAlert, Copy, Printer } from "lucide-react";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 
 const BASE = import.meta.env.BASE_URL as string;
 
@@ -143,6 +144,68 @@ export default function TransportIndexCalculator() {
 
   const a2Ci  = nuclide ? (nuclide.a2_TBq * TBQ_TO_CI).toPrecision(3) : "—";
   const a1Ci  = nuclide ? (nuclide.a1_TBq >= 1e5 ? "Unlimited" : (nuclide.a1_TBq * TBQ_TO_CI).toPrecision(3)) : "—";
+
+  function handlePrint() {
+    if (!result) return;
+    const a2Num = parseFloat(a2Ci);
+    openNuclearReport({
+      title:    "RAM Transport Index Calculation Sheet",
+      subtitle: "DOT Radioactive Material Shipping Determination",
+      standard: "49 CFR 173.403 / 173.416 / 173.421 / 173.431–433 · IAEA SSR-6 Rev.1",
+      date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      inputs: [
+        { label: "Measured Dose Rate",                   value: drMeasured,   unit: "mrem/hr" },
+        { label: "Measurement Distance",                 value: measuredDist, unit: "m" },
+        { label: "Surface Dose Rate (accessible surface)", value: surfaceDr,  unit: "mrem/hr" },
+        { label: "Radionuclide",                         value: `${nuclide?.name ?? selectedNuclide} (${selectedNuclide})` },
+        { label: "A1 Activity Limit (special form)",     value: a1Ci,         unit: "Ci" },
+        { label: "A2 Activity Limit (normal form)",      value: a2Ci,         unit: "Ci" },
+        { label: "Package Activity",                     value: activityCi,   unit: "Ci" },
+      ],
+      calcChain: [
+        {
+          step:    "Transport Index via Inverse Square Law",
+          formula: `TI = H_measured × d² = ${drMeasured} mrem/hr × (${measuredDist} m)²`,
+          result:  `${result.ti_raw.toFixed(4)} mrem/hr at 1 m`,
+        },
+        {
+          step:    "TI Rounding — 49 CFR 173.403(l)",
+          formula: result.ti_raw < 0.05 ? "TI_raw < 0.05 → reported TI = 0" : "Round to nearest 0.1 (always round up); minimum = 0.1",
+          result:  `TI = ${result.ti}`,
+        },
+        ...( result.pkgResult && !isNaN(parseFloat(activityCi)) && !isNaN(a2Num) && a2Num > 0 ? [{
+          step:    "Activity / A2 Ratio",
+          formula: `${activityCi} Ci ÷ ${a2Ci} Ci (A2)`,
+          result:  `${(parseFloat(activityCi) / a2Num).toFixed(4)} × A2 → ${result.pkgResult.type}`,
+        }] : []),
+      ],
+      results: [
+        { label: "Transport Index (TI)",        value: result.ti === 0 ? "0" : result.ti.toFixed(1), unit: "mrem/hr at 1 m",   status: result.ti > 10 ? "WARN" : "PASS" },
+        { label: "Surface Dose Rate",           value: result.surf.toFixed(2),                        unit: "mrem/hr",           status: result.surf > 1000 ? "FAIL" : result.surf > 200 ? "WARN" : result.surf > 50 ? "INFO" : "PASS" },
+        { label: "DOT RAM Label Category",      value: result.label.label,                                                       status: result.label.code === "BLOCKED" ? "FAIL" : result.label.code === "WHITE-I" ? "PASS" : result.label.code === "YELLOW-II" ? "INFO" : "WARN" },
+        { label: "Exclusive Use Required",      value: result.label.exclusiveUse ? "YES" : "NO",                                 status: result.label.exclusiveUse ? "WARN" : "PASS" },
+        { label: "Vehicle Placarding Required", value: result.label.placard ? "YES — 49 CFR 172.500" : "NO",                    status: result.label.placard ? "WARN" : "PASS" },
+        ...( result.pkgResult ? [{ label: "Package Type", value: result.pkgResult.type, unit: result.pkgResult.ref, status: result.pkgResult.code === "typeB" ? "WARN" as const : "PASS" as const }] : []),
+      ],
+      findings: [
+        result.label.description,
+        ...( result.label.placard ? ["PLACARDING REQUIRED: Radioactive placard on vehicle required per 49 CFR 172.500 when cumulative TI of load ≥ 50."] : []),
+        ...( result.label.exclusiveUse && result.label.code !== "BLOCKED" ? ["EXCLUSIVE USE: Shipper must provide written instructions to driver per 49 CFR 173.441. Survey interior after delivery."] : []),
+        ...( result.label.code === "BLOCKED" ? ["TRANSPORT NOT PERMITTED: Surface dose rate > 1,000 mrem/h. Add shielding or request Special Arrangement (49 CFR 173.7)."] : []),
+        ...( nuclide?.note ? [`NUCLIDE NOTE (${selectedNuclide}): ${nuclide.note}`] : []),
+      ],
+      references: [
+        "49 CFR 173.403 — Definitions: Transport Index (TI), surface dose rate",
+        "49 CFR 173.416 — Labeling: White-I / Yellow-II / Yellow-III categories",
+        "49 CFR 173.421 — Excepted packages (activity < A2/1000)",
+        "49 CFR 173.431 — A1 and A2 activity limits by radionuclide",
+        "49 CFR 173.432 — Type A package activity limits",
+        "49 CFR 173.433 — Type B package activity limits",
+        "49 CFR 172.500 — Radioactive vehicle placarding requirements",
+        "IAEA SSR-6 Rev.1 — Regulations for the Safe Transport of Radioactive Material",
+      ],
+    });
+  }
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6 font-mono">
@@ -321,7 +384,13 @@ export default function TransportIndexCalculator() {
                 </div>
               )}
 
-              <div className="flex justify-end">
+              <div className="flex justify-end gap-2">
+                <button
+                  onClick={handlePrint}
+                  className="flex items-center gap-1.5 text-[13px] font-mono text-primary border border-primary/40 bg-primary/5 rounded px-3 py-1.5 hover:bg-primary/10 hover:border-primary/60 transition-colors font-semibold"
+                >
+                  <Printer className="w-3 h-3" /> Print Calc Sheet
+                </button>
                 <button
                   className="flex items-center gap-1.5 text-[13px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-3 py-1.5 hover:bg-muted/20 transition-colors"
                   onClick={() => {
