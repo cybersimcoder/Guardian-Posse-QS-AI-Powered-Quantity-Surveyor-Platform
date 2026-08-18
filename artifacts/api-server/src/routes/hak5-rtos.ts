@@ -786,7 +786,7 @@ const SCRIPT_WHITELIST: Record<string, string> = {
 // runtime via the operator's own env vars: GP_HUB_URL + PENTEST_API_KEY).
 // Whitelisted names only — unknown names return 404, no directory traversal.
 hak5RtosRouter.get("/hak5-rtos/scripts/:name", (req: Request, res: Response) => {
-  const name = req.params.name;
+  const name = String(req.params["name"]);
   const filename = SCRIPT_WHITELIST[name];
   if (!filename) {
     res.status(404).json({ ok: false, error: `Unknown script "${name}". Available: ${Object.keys(SCRIPT_WHITELIST).join(", ")}` });
@@ -830,15 +830,16 @@ hak5RtosRouter.get("/hak5-rtos/receipts", async (req: Request, res: Response) =>
     try {
       await ensureHak5Tables();
       const db = await getPool();
-      const { rows } = await db.query<{ payload: Record<string, unknown> }>(
+      const qr = await db.query(
         `SELECT payload FROM hak5_receipts
           WHERE schema = $1
           ORDER BY ts DESC
           LIMIT $2`,
         [schema, RECEIPT_CAP],
       );
+      const rows = qr.rows as { payload: Record<string, unknown> }[];
       if (rows.length > 0) {
-        const newestFirst = rows.map((r) => r.payload);
+        const newestFirst = rows.map((r: { payload: Record<string, unknown> }) => r.payload);
         // Ring stores oldest-first; warm it that way so live prepend works correctly
         RECEIPT_RING.set(schema, [...newestFirst].reverse());
         ring = newestFirst; // already newest-first for the response

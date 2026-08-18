@@ -476,7 +476,7 @@ export default function WrsCalculator() {
     ].sort((a, b) => a.v - b.v || (a.type === "R" ? -1 : 1));
 
     let ri = 0;
-    const rankedRows: { v: number; type: string; srcIdx: number; rank: number }[] = [];
+    const rankedRows: { v: number; type: string; idx: number; rank: number }[] = [];
     while (ri < combined.length) {
       let rj = ri;
       while (rj < combined.length && combined[rj].v === combined[ri].v) rj++;
@@ -496,7 +496,7 @@ export default function WrsCalculator() {
         <td>${i + 1}</td>
         <td>${fmt(r.v)}</td>
         <td>${r.type === "R" ? "Reference" : "Survey Unit"}</td>
-        <td>${r.type === "R" ? `R${r.srcIdx}` : `S${r.srcIdx}`}</td>
+        <td>${r.type === "R" ? `R${r.idx}` : `S${r.idx}`}</td>
         <td>${r.rank % 1 === 0 ? r.rank : r.rank.toFixed(1)}</td>
         <td>${r.type === "S" ? fmt(r.rank) : "—"}</td>
       </tr>`

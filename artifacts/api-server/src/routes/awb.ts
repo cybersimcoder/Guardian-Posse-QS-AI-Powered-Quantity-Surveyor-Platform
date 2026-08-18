@@ -17,7 +17,7 @@
  */
 
 import { Router } from "express";
-import { db } from "@workspace/db";
+import { pool } from "@workspace/db";
 import { requireAuth } from "../middleware/security.js";
 import crypto from "crypto";
 
@@ -35,7 +35,7 @@ function crta(payload: string): string {
 
 // ── Bootstrap tables ────────────────────────────────────────────────────────
 export const awbTableReady = (async () => {
-  await db.execute(`
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS awb_agent_registry (
       id            TEXT PRIMARY KEY,
       name          TEXT NOT NULL,
@@ -137,7 +137,7 @@ export const awbTableReady = (async () => {
   `);
 
   // Seed the canonical agent roster on first run
-  await db.execute(`
+  await pool.query(`
     INSERT INTO awb_agent_registry (id, name, agent_type, role, offline_cap) VALUES
       ('QGOV',  'Quadradisic Governor',      'orchestrator', 'adjudicator', false),
       ('GOVRND','Gov^Rnd Chain Relay',        'relay',        'backbone',   false),
@@ -158,7 +158,7 @@ function qgovScore(pulse: number, posture: number, provenance: number, proximity
 }
 
 async function getLatestBeat(agentId: string) {
-  const rows = await db.execute(
+  const rows = await pool.query(
     `SELECT * FROM awb_heartbeat_chain WHERE agent_id=$1 ORDER BY beat_seq DESC LIMIT 1`,
     [agentId]
   );
@@ -166,7 +166,7 @@ async function getLatestBeat(agentId: string) {
 }
 
 async function updateAgentSeen(agentId: string) {
-  await db.execute(
+  await pool.query(
     `UPDATE awb_agent_registry SET last_seen=NOW(), status='active' WHERE id=$1`,
     [agentId]
   );
@@ -182,7 +182,7 @@ router.post("/awb/register", requireAuth, async (req, res) => {
     if (!id || !name || !agent_type) return res.status(400).json({ error: "id, name, agent_type required" });
 
     await awbTableReady;
-    await db.execute(
+    await pool.query(
       `INSERT INTO awb_agent_registry (id, name, agent_type, role, offline_cap, endpoint_hint, public_key, last_seen)
        VALUES ($1,$2,$3,$4,$5,$6,$7,NOW())
        ON CONFLICT (id) DO UPDATE SET name=$2, agent_type=$3, role=$4, offline_cap=$5, endpoint_hint=$6, public_key=$7, last_seen=NOW()`,
@@ -211,7 +211,7 @@ router.post("/awb/heartbeat", requireAuth, async (req, res) => {
     // AWBA-CR: each beat seals the prior agent's receipt tag in its own CRTA seal
     const sealTag = crta(`awb:hb:${agent_id}:${beatSeq}:${priorTag ?? "genesis"}:${beatTs}`);
 
-    await db.execute(
+    await pool.query(
       `INSERT INTO awb_heartbeat_chain (agent_id, beat_seq, prior_tag, seal_tag, beat_ts, status)
        VALUES ($1,$2,$3,$4,$5,'ok')`,
       [agent_id, beatSeq, priorTag, sealTag, beatTs]
@@ -239,7 +239,7 @@ router.post("/awb/attest", requireAuth, async (req, res) => {
     const receiptId  = `AWBB-${Date.now().toString(36).toUpperCase()}`;
     const sealTag    = crta(`awb:attest:${attesting_id}→${target_id}:${score}:${capHash}:${attestedAt}`);
 
-    await db.execute(
+    await pool.query(
       `INSERT INTO awb_cross_attestations
          (attesting_id, target_id, capability_hash, posture_score, drift_detected, seal_tag, receipt_id, attested_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
@@ -285,7 +285,7 @@ router.post("/awb/probe", requireAuth, async (req, res) => {
 
     const sealTag = crta(`awb:probe:${prober_id}→${target_id}:${payloadHash}:${driftScore}:${probedAt}`);
 
-    await db.execute(
+    await pool.query(
       `INSERT INTO awb_probe_results
          (prober_id, target_id, probe_type, payload_hash, drift_score, pass, detail, seal_tag, probed_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
@@ -312,14 +312,14 @@ router.post("/awb/escalate", requireAuth, async (req, res) => {
     const escalatedAt = new Date().toISOString();
     const sealTag = crta(`awb:esc:${missing_agent}:reporter=${reporter_id}:beats=${beats}:${escalatedAt}`);
 
-    await db.execute(
+    await pool.query(
       `INSERT INTO awb_escalations (missing_agent, reporter_id, missed_beats, offline_mode, action_taken, seal_tag, escalated_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7)`,
       [missing_agent, reporter_id, beats, offline_mode ?? false, action, sealTag, escalatedAt]
     );
 
     // Mark missing agent as degraded
-    await db.execute(
+    await pool.query(
       `UPDATE awb_agent_registry SET status=$1 WHERE id=$2`,
       [action === "isolate" ? "isolated" : "degraded", missing_agent]
     );
@@ -342,7 +342,7 @@ router.post("/awb/quorum", requireAuth, async (req, res) => {
     await awbTableReady;
 
     // Check if gate already exists
-    const existing = await db.execute(
+    const existing = await pool.query(
       `SELECT * FROM awb_quorum_gates WHERE action_id=$1`,
       [action_id]
     );
@@ -352,7 +352,7 @@ router.post("/awb/quorum", requireAuth, async (req, res) => {
 
     if (existing.rows.length === 0) {
       // Open new quorum gate
-      await db.execute(
+      await pool.query(
         `INSERT INTO awb_quorum_gates (action_id, action_type, initiated_by, required_n, received_n, status, seal_tag, opened_at)
          VALUES ($1,$2,$3,$4,0,'pending',$5,$6)`,
         [action_id, action_type, initiated_by ?? "unknown", required_n ?? 3, sealTag, openedAt]
@@ -361,7 +361,7 @@ router.post("/awb/quorum", requireAuth, async (req, res) => {
 
     if (vote_agent) {
       // Record a vote
-      const updated = await db.execute(
+      const updated = await pool.query(
         `UPDATE awb_quorum_gates
          SET received_n = received_n + 1,
              status = CASE WHEN received_n + 1 >= required_n THEN 'approved' ELSE 'pending' END,
@@ -403,7 +403,7 @@ router.post("/awb/sync", requireAuth, async (req, res) => {
     const synced = [];
     for (const beat of offline_beats) {
       try {
-        await db.execute(
+        await pool.query(
           `INSERT INTO awb_heartbeat_chain (agent_id, beat_seq, prior_tag, seal_tag, beat_ts, status)
            VALUES ($1,$2,$3,$4,$5,'offline_sync')
            ON CONFLICT DO NOTHING`,
@@ -448,7 +448,7 @@ router.post("/awb/trust", requireAuth, async (req, res) => {
     const score = qgovScore(p1, p2, p3, p4);
 
     // Get prior score for delta
-    const prior = await db.execute(
+    const prior = await pool.query(
       `SELECT score FROM awb_trust_ledger WHERE watcher_id=$1 AND watched_id=$2 ORDER BY created_at DESC LIMIT 1`,
       [watcher_id, watched_id]
     );
@@ -458,7 +458,7 @@ router.post("/awb/trust", requireAuth, async (req, res) => {
     const computedAt = new Date().toISOString();
     const sealTag    = crta(`awb:trust:${watcher_id}→${watched_id}:${score}:${computedAt}`);
 
-    await db.execute(
+    await pool.query(
       `INSERT INTO awb_trust_ledger (watcher_id, watched_id, score, delta, pulse, posture, provenance, proximity, reason, seal_tag, computed_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
       [watcher_id, watched_id, score, delta, p1, p2, p3, p4, reason ?? null, sealTag, computedAt]
@@ -474,8 +474,8 @@ router.post("/awb/trust", requireAuth, async (req, res) => {
 router.get("/awb/status", requireAuth, async (_req, res) => {
   try {
     await awbTableReady;
-    const agents  = await db.execute(`SELECT * FROM awb_agent_registry ORDER BY registered_at`);
-    const latestBeats = await db.execute(`
+    const agents  = await pool.query(`SELECT * FROM awb_agent_registry ORDER BY registered_at`);
+    const latestBeats = await pool.query(`
       SELECT DISTINCT ON (agent_id) agent_id, beat_seq, seal_tag, beat_ts, status, late_ms
       FROM awb_heartbeat_chain ORDER BY agent_id, beat_seq DESC
     `);
@@ -507,7 +507,7 @@ router.get("/awb/status", requireAuth, async (_req, res) => {
 router.get("/awb/trust-matrix", requireAuth, async (_req, res) => {
   try {
     await awbTableReady;
-    const scores = await db.execute(`
+    const scores = await pool.query(`
       SELECT DISTINCT ON (watcher_id, watched_id) watcher_id, watched_id, score, delta, pulse, posture, provenance, proximity, seal_tag, computed_at
       FROM awb_trust_ledger ORDER BY watcher_id, watched_id, created_at DESC
     `);
@@ -522,7 +522,7 @@ router.get("/awb/chain/:agent_id", requireAuth, async (req, res) => {
   try {
     await awbTableReady;
     const { agent_id } = req.params;
-    const chain = await db.execute(
+    const chain = await pool.query(
       `SELECT * FROM awb_heartbeat_chain WHERE agent_id=$1 ORDER BY beat_seq DESC LIMIT 50`,
       [agent_id]
     );
@@ -536,7 +536,7 @@ router.get("/awb/chain/:agent_id", requireAuth, async (req, res) => {
 router.get("/awb/attestations", requireAuth, async (_req, res) => {
   try {
     await awbTableReady;
-    const rows = await db.execute(
+    const rows = await pool.query(
       `SELECT * FROM awb_cross_attestations ORDER BY created_at DESC LIMIT 100`
     );
     res.json({ ok: true, attestations: rows.rows, count: rows.rows.length });
@@ -549,7 +549,7 @@ router.get("/awb/attestations", requireAuth, async (_req, res) => {
 router.get("/awb/probes", requireAuth, async (_req, res) => {
   try {
     await awbTableReady;
-    const rows = await db.execute(
+    const rows = await pool.query(
       `SELECT * FROM awb_probe_results ORDER BY created_at DESC LIMIT 100`
     );
     res.json({ ok: true, probes: rows.rows, count: rows.rows.length });
@@ -562,7 +562,7 @@ router.get("/awb/probes", requireAuth, async (_req, res) => {
 router.get("/awb/escalations", requireAuth, async (_req, res) => {
   try {
     await awbTableReady;
-    const rows = await db.execute(
+    const rows = await pool.query(
       `SELECT * FROM awb_escalations ORDER BY created_at DESC LIMIT 50`
     );
     res.json({ ok: true, escalations: rows.rows, count: rows.rows.length });
@@ -576,12 +576,12 @@ router.get("/awb/terminal", requireAuth, async (_req, res) => {
   try {
     await awbTableReady;
     const [agents, beats, attests, probes, escs, scores] = await Promise.all([
-      db.execute(`SELECT count(*) as n FROM awb_agent_registry WHERE status='active'`),
-      db.execute(`SELECT count(*) as n FROM awb_heartbeat_chain`),
-      db.execute(`SELECT count(*) as n FROM awb_cross_attestations`),
-      db.execute(`SELECT count(*) as n FROM awb_probe_results WHERE pass=true`),
-      db.execute(`SELECT count(*) as n FROM awb_escalations`),
-      db.execute(`SELECT avg(score) as avg_score FROM awb_trust_ledger`),
+      pool.query(`SELECT count(*) as n FROM awb_agent_registry WHERE status='active'`),
+      pool.query(`SELECT count(*) as n FROM awb_heartbeat_chain`),
+      pool.query(`SELECT count(*) as n FROM awb_cross_attestations`),
+      pool.query(`SELECT count(*) as n FROM awb_probe_results WHERE pass=true`),
+      pool.query(`SELECT count(*) as n FROM awb_escalations`),
+      pool.query(`SELECT avg(score) as avg_score FROM awb_trust_ledger`),
     ]);
 
     const sealTag = crta(`awb:terminal:${Date.now()}`);

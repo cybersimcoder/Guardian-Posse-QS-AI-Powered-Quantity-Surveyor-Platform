@@ -30,6 +30,7 @@ import {
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 import { findNuclide } from "@/ontology";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 
 // ── 10 CFR 835 Appendix A DAC values (μCi/mL) ────────────────────────────────
 //
@@ -357,6 +358,98 @@ export default function DacCalculator() {
     if (anyIodine && !r.vaporOk) return false;
     return r.apf >= totalFraction;
   })[0];
+
+  function handlePrint() {
+    const fmtFrac = (v: number) => v === 0 ? "0" : v < 0.0001 ? v.toExponential(3) : v.toFixed(4);
+    openNuclearReport({
+      title:    "DAC-Hour Airborne Radioactivity Assessment",
+      subtitle: `Respiratory Protection Adequacy — ${inputMode === "field" ? "Field Method (alpha/beta-gamma)" : "Analytical Method (nuclide-specific)"}`,
+      standard: "10 CFR 835.209 · 10 CFR 835.603 · 10 CFR 835.702 · DOE-STD-1098-2008 · ICRP-68",
+      date:        surveyDate || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      facility:    facility,
+      location:    location,
+      preparedBy:  samplerName,
+      inputs: [
+        { label: "Input Mode",              value: inputMode === "field" ? "Field — alpha / beta-gamma gross concentrations" : "Analytical — nuclide-specific concentrations" },
+        { label: "Sample Duration",         value: sampleDuration,  unit: "min" },
+        { label: "Sample Flow Rate",        value: flowRate,         unit: "L/min" },
+        { label: "Respirator / PPE",        value: respirator.name, note: `APF = ${apf}` },
+        ...( inputMode === "field" ? [
+          { label: "Alpha Concentration",       value: alphaUciMl > 0 ? alphaUciMl.toExponential(4) : "0",  unit: "µCi/mL", note: `Method: ${alphaMethod}` },
+          { label: "Beta/Gamma Concentration",  value: bgUciMl > 0 ? bgUciMl.toExponential(4) : "0",         unit: "µCi/mL", note: `Method: ${bgMethod}` },
+        ] : analyticalRows.map(r => ({
+          label: `${r.nuclide.name} (${r.row.symbol})`,
+          value: r.uciMl > 0 ? r.uciMl.toExponential(4) : "0",
+          unit:  "µCi/mL",
+          note:  `DAC = ${r.nuclide.dac.toExponential(4)} µCi/mL · C/DAC = ${r.fraction.toFixed(4)}`,
+        }))),
+      ],
+      calcChain: [
+        {
+          step:    "Σ(C/DAC) — Total DAC Fraction",
+          formula: inputMode === "field"
+            ? `(α conc / α DAC) + (β/γ conc / β/γ DAC) = ${fmtFrac(alphaCalc.fraction)} + ${fmtFrac(bgCalc.fraction)}`
+            : analyticalRows.length > 0
+              ? analyticalRows.map(r => `${r.row.symbol}: ${r.uciMl.toExponential(2)} / ${r.nuclide.dac.toExponential(2)}`).join(" + ")
+              : "No nuclides entered",
+          result:  `Σ(C/DAC) = ${fmtFrac(totalFraction)}`,
+        },
+        {
+          step:    "Effective In-Facepiece Fraction",
+          formula: `Effective = Σ(C/DAC) / APF = ${fmtFrac(totalFraction)} / ${apf}`,
+          result:  `${fmtFrac(effectiveFraction)} (concentration inside facepiece)`,
+        },
+        {
+          step:    "DAC-Hours — Max Individual Worker",
+          formula: `DAC-hrs = Σ(C/DAC) × time in area`,
+          result:  `Max unprotected: ${maxDach.toFixed(3)} DAC-hrs · Max APF-adjusted: ${maxDachAdj.toFixed(3)} DAC-hrs`,
+        },
+        {
+          step:    "Collective DAC-Hours",
+          formula: `Σ DAC-hrs across ${workers.length} worker(s) in area`,
+          result:  `${collectiveDach.toFixed(3)} DAC-hrs unprotected · ${collectiveDachAdj.toFixed(3)} adjusted`,
+        },
+      ],
+      results: [
+        { label: "Total Σ(C/DAC)",                     value: fmtFrac(totalFraction),     status: totalFraction >= 1 ? "FAIL" : isARA ? "WARN" : totalFraction > 0 ? "PASS" : "PASS",   note: totalFraction >= 1 ? "> 1 DAC — RWP required" : isARA ? "≥ 0.1 DAC — ARA required" : "< 0.1 DAC" },
+        { label: "Effective Σ(C/DAC) with APF",        value: fmtFrac(effectiveFraction), status: effectiveFraction >= 1 ? "FAIL" : effectiveFraction > 0.1 ? "WARN" : "PASS" },
+        { label: "Respirator APF Adequate",             value: respiratorAdequate ? "YES" : "NO — UPGRADE REQUIRED",        status: respiratorAdequate ? "PASS" : "FAIL" },
+        { label: "Airborne Radioactivity Area (ARA)",   value: isARA ? "YES" : "NO",        status: isARA ? "WARN" : "PASS",    note: "Σ(C/DAC) ≥ 0.1 · 10 CFR 835.603 Appendix A" },
+        { label: "Weekly DAC-Hour Trigger (≥12)",       value: isWeekly ? "EXCEEDED" : "Not exceeded", status: isWeekly ? "WARN" : "PASS" },
+        { label: "Investigation Level (≥40 DAC-hrs)",   value: isInvest ? "EXCEEDED" : "Not exceeded", status: isInvest ? "WARN" : "PASS" },
+        { label: "Protective Action Level (≥100 DAC-hrs)", value: isAction ? "EXCEEDED — SUSPEND WORK" : "Not exceeded",  status: isAction ? "FAIL" : "PASS" },
+        { label: "Max Individual (unprotected)",        value: `${maxDach.toFixed(3)} / ${ALI_DACH} DAC-hrs`, unit: `${(maxDach / ALI_DACH * 100).toFixed(2)}% ALI`, status: maxDach >= ACTION ? "FAIL" : maxDach >= INVEST ? "WARN" : maxDach > 0 ? "INFO" : "PASS" },
+        { label: "Collective DAC-Hours (all workers)",  value: `${collectiveDach.toFixed(3)} DAC-hrs`, status: "INFO" },
+      ],
+      pointTable: workers.length > 0 && totalFraction > 0 ? {
+        headers: ["Worker", "Hours in Area", "DAC-hrs (unprotected)", "DAC-hrs (w/ APF)", "% ALI (unprot.)"],
+        rows: workerResults.map(w => ({
+          cells: [w.name, w.hrs.toFixed(2), w.dach.toFixed(3), w.dachAdj.toFixed(3), `${w.pctALI.toFixed(2)}%`],
+          status: w.dach >= ACTION ? "FAIL" as const : w.dach >= INVEST ? "WARN" as const : w.dach >= ARA_DACH ? "INFO" as const : "PASS" as const,
+        })),
+      } : undefined,
+      findings: [
+        ...( isAction ? ["PROTECTIVE ACTION LEVEL EXCEEDED (≥100 DAC-hrs): Suspend work immediately. Notify Radiological Control Management. Internal dose assessment required per 10 CFR 835.204."] : []),
+        ...( isInvest && !isAction ? ["INVESTIGATION LEVEL (≥40 DAC-hrs): Initiate bioassay / internal dose investigation per DOE-STD-1098-2008 Section 6."] : []),
+        ...( isWeekly && !isInvest ? ["WEEKLY TRIGGER (≥12 DAC-hrs): Enhanced monitoring and RWP supervisory review required."] : []),
+        ...( isARA && !isWeekly ? ["ARA POSTING REQUIRED: Σ(C/DAC) ≥ 0.1. Post and control airborne radioactivity area per 10 CFR 835.603 Appendix A."] : []),
+        ...( !isARA && totalFraction > 0 ? ["Below ARA threshold. Standard airborne contamination controls apply."] : []),
+        ...( totalFraction === 0 ? ["No airborne radioactivity quantified. No ARA postings required for this sample period."] : []),
+        ...respWarnings.map(w => `${w.level === "error" ? "CRITICAL" : "WARNING"}: ${w.msg}`),
+        ...( recResp && !respiratorAdequate ? [`MINIMUM RECOMMENDED RESPIRATOR: ${recResp.name} (APF ${recResp.apf})`] : []),
+        ...( anyHTO ? ["H-3 HTO PRESENT: Air-purifying respirators provide NO protection against HTO vapor. Mandatory: pressure-demand SAR or SCBA. TEDE assessment required (skin absorption pathway)."] : []),
+      ],
+      references: [
+        "10 CFR 835.209 — Derived Air Concentrations (DAC); 2,000 DAC-hrs = 1 ALI ≈ 5,000 mrem CEDE",
+        "10 CFR 835.603 / Appendix A — Airborne Radioactivity Area (ARA) posting thresholds",
+        "10 CFR 835.702 — Use of respiratory protection equipment",
+        "10 CFR 835.204 — Dose investigation and notification",
+        "DOE-STD-1098-2008 — Radiological Control Standard, Section 6 (Internal Dosimetry)",
+        "ICRP Publication 68 — Dose coefficients for intakes of radionuclides by workers",
+        "ANSI/HPS N13.39 — Design of Internal Dosimetry Programs",
+      ],
+    });
+  }
 
   // ── Shared sub-components ──
   function ConcInput({ value, onChange, unit, onUnit, testId, placeholder = "e.g. 1.5e-3" }: {
@@ -1018,8 +1111,8 @@ export default function DacCalculator() {
               <h2 className="text-lg font-bold">DAC-Hour Report</h2>
               <span className="text-xs text-muted-foreground font-mono">10 CFR 835 Compliant</span>
             </div>
-            <button onClick={() => window.print()} className="flex items-center gap-2 text-xs bg-primary text-primary-foreground px-3 py-2 rounded-lg font-bold hover:bg-primary/90">
-              <Printer className="w-3.5 h-3.5" /> Print / Save PDF
+            <button onClick={handlePrint} className="flex items-center gap-2 text-xs bg-primary text-primary-foreground px-3 py-2 rounded-lg font-bold hover:bg-primary/90">
+              <Printer className="w-3.5 h-3.5" /> Print Calc Sheet
             </button>
           </div>
 

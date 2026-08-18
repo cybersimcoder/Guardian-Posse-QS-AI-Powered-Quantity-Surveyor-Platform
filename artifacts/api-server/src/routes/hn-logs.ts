@@ -324,7 +324,7 @@ protectedRouter.get("/hn-logs/entries", requireAuth, async (req: Request, res: R
   ]);
 
   res.json({
-    entries: rows.rows.map(r => ({ ...r, id: String(r.id) })),
+    entries: rows.rows.map((r: Record<string, unknown>) => ({ ...r, id: String(r["id"]) })),
     total:   parseInt(total.rows[0].count),
     limit,
     offset,
@@ -375,7 +375,7 @@ protectedRouter.get("/hn-logs/threats", requireAuth, async (_req: Request, res: 
   res.json({
     digest: {
       top_threat_sources: topSources.rows,
-      recent_high_score:  recentHigh.rows.map(r => ({ ...r, id: String(r.id) })),
+      recent_high_score:  recentHigh.rows.map((r: Record<string, unknown>) => ({ ...r, id: String(r["id"]) })),
       distribution_24h:   distribution.rows[0],
     },
     summary: summary.rows[0],
@@ -408,8 +408,8 @@ protectedRouter.post("/hn-logs/analyze", requireAuth, async (req: Request, res: 
   }
 
   // Build a structured summary for FDA inference
-  const summary = logs.rows.map(r =>
-    `[${r.threat_score}] ${r.severity.toUpperCase()} | ${r.source_ip ?? "unknown"} | ${r.process_name ?? "-"} | ${r.message}`
+  const summary = logs.rows.map((r: Record<string, unknown>) =>
+    `[${r["threat_score"]}] ${String(r["severity"] ?? "").toUpperCase()} | ${String(r["source_ip"] ?? "unknown")} | ${String(r["process_name"] ?? "-")} | ${String(r["message"] ?? "")}`
   ).join("\n");
 
   const prompt = `You are a home network security analyst reviewing log entries from a sovereign home network Pi.

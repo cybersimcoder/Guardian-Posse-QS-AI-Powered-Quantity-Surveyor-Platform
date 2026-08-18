@@ -30,6 +30,7 @@ import {
   Info, ChevronDown, Plus, Trash2, Activity, RefreshCw,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 import { PLATFORM_URL } from "@/lib/platform";
 import NuclearAIPanel from "@/components/NuclearAIPanel";
 
@@ -285,6 +286,97 @@ export default function AirSampleCalculator() {
   // ── Field helpers ─────────────────────────────────────────────────────────
   const fieldCls = "w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40";
   const labelCls = "text-[13px] font-mono text-muted-foreground uppercase tracking-wider";
+
+  function handlePrint() {
+    openNuclearReport({
+      title:    "Radiological Air Sample Field Count Report",
+      subtitle: "DAC-Hour Assessment · 10 CFR 835 Airborne Radioactivity Evaluation",
+      standard: "10 CFR 835.209 · 10 CFR 835.702 · DOE-STD-1098-2008 · EPA-402-R-11-001",
+      surveyId:    sampleId,
+      date:        new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      facility:    site,
+      location:    [building, location].filter(Boolean).join(" / "),
+      preparedBy:  samplerType,
+      instrument:  counterModel,
+      instrSn:     counterSn,
+      calDue:      calDue,
+      purpose:     workActivity,
+      inputs: [
+        { label: "Sample Type / Sampler",      value: samplerType || "—" },
+        { label: "Work Activity",              value: workActivity || "—" },
+        { label: "Sample Reason",              value: sampleReason || "—" },
+        { label: "Respirator Used",            value: respiratorType || "None" },
+        { label: "Total Sample Time",          value: totalMinutes.toFixed(1), unit: "min", note: `= ${sampleHours.toFixed(3)} hrs` },
+        { label: "Total Sample Volume",        value: V > 0 ? V.toExponential(4) : "0", unit: "mL" },
+        { label: "Protection Factor (PF)",     value: PF.toString(), note: RESPIRATOR_OPTIONS[pfIdx].label },
+        { label: "Collection Efficiency (CE)", value: CE.toString(), note: CE_OPTIONS[ceIdx].label },
+        { label: "Alpha DAC",                  value: alphaDacInput || "not entered", unit: "µCi/mL" },
+        { label: "Beta/Gamma DAC",             value: betaDacInput  || "not entered", unit: "µCi/mL" },
+      ],
+      calcChain: hasResult ? [
+        {
+          step:    "Background Subtraction — Alpha",
+          formula: `Net α CPM = Gross α CPM − Background α CPM = ${fmtCpm(aCalc.grossCpm)} − ${fmtCpm(aCalc.bkgdCpm)}`,
+          result:  `Net α CPM = ${fmtCpm(aCalc.netCpm)} · Activity = ${fmtSci(aCalc.activity_dpm)} dpm`,
+        },
+        {
+          step:    "Background Subtraction — Beta/Gamma",
+          formula: `Net β CPM = ${fmtCpm(bCalc.grossCpm)} − ${fmtCpm(bCalc.bkgdCpm)}`,
+          result:  `Net β CPM = ${fmtCpm(bCalc.netCpm)} · Activity = ${fmtSci(bCalc.activity_dpm)} dpm`,
+        },
+        {
+          step:    "Air Concentration — Alpha",
+          formula: `C_α = Activity / (Volume × CE) = ${fmtSci(aCalc.activity_dpm)} dpm × (1/2.22×10⁶) / (${V > 0 ? V.toExponential(3) : "V"} mL × ${CE})`,
+          result:  alphaAirConc > 0 ? `${fmtSci(alphaAirConc)} µCi/mL` : "Below detection",
+        },
+        {
+          step:    "Air Concentration — Beta/Gamma",
+          formula: `C_β = ${fmtSci(bCalc.activity_dpm)} dpm × (1/2.22×10⁶) / (${V > 0 ? V.toExponential(3) : "V"} mL × ${CE})`,
+          result:  betaAirConc > 0 ? `${fmtSci(betaAirConc)} µCi/mL` : "Below detection",
+        },
+        {
+          step:    "DAC Fractions",
+          formula: `α fraction = C_α / DAC_α; β fraction = C_β / DAC_β`,
+          result:  `α: ${fmtSci(alphaDacFrac)} · β: ${fmtSci(betaDacFrac)} · Total: ${fmtSci(alphaDacFrac + betaDacFrac)}`,
+        },
+        {
+          step:    "DAC-Hours",
+          formula: `DAC-hrs = Σ(C/DAC) × sample hours = ${fmtSci(alphaDacFrac + betaDacFrac)} × ${sampleHours.toFixed(3)} hrs`,
+          result:  `${totalDacHrs.toFixed(4)} DAC-hrs unprotected · ${dacHrsWPF.toFixed(4)} with PF=${PF}`,
+        },
+      ] : [],
+      results: [
+        { label: "Alpha Air Concentration",    value: alphaAirConc > 0 ? fmtSci(alphaAirConc) : "< LLD", unit: "µCi/mL",    status: "INFO" },
+        { label: "Beta/Gamma Air Concentration", value: betaAirConc > 0 ? fmtSci(betaAirConc) : "< LLD", unit: "µCi/mL",   status: "INFO" },
+        { label: "Alpha DAC Fraction",         value: fmtSci(alphaDacFrac), status: alphaDacFrac >= 1 ? "FAIL" : alphaDacFrac > 0.1 ? "WARN" : "PASS" },
+        { label: "Beta DAC Fraction",          value: fmtSci(betaDacFrac),  status: betaDacFrac  >= 1 ? "FAIL" : betaDacFrac  > 0.1 ? "WARN" : "PASS" },
+        { label: "Total DAC-Hours (unprotected)", value: totalDacHrs.toFixed(4), unit: "DAC-hrs", status: totalDacHrs >= 100 ? "FAIL" : totalDacHrs >= 40 ? "WARN" : totalDacHrs >= 12 ? "INFO" : "PASS" },
+        { label: "DAC-Hours with PF",          value: dacHrsWPF.toFixed(4),   unit: `DAC-hrs (PF=${PF})`, status: dacHrsWPF >= 100 ? "FAIL" : dacHrsWPF >= 12 ? "WARN" : "PASS" },
+        { label: "CEDE Estimate",              value: `${(totalDacHrs * 2.5).toFixed(2)} mrem`, note: "2,000 DAC-hrs = 1 ALI ≈ 5,000 mrem per 10 CFR 835 App A", status: "INFO" },
+        { label: "Above 0.1 DAC-hr Reportable", value: aboveReportable ? "YES — Report required" : "NO",  status: aboveReportable ? "WARN" : "PASS" },
+      ],
+      findings: hasResult ? [
+        totalDacHrs >= 100
+          ? "PROTECTIVE ACTION LEVEL EXCEEDED (≥100 DAC-hrs): Suspend work. Management notification and dose assessment required per 10 CFR 835.204."
+          : totalDacHrs >= 40
+          ? "INVESTIGATION LEVEL (≥40 DAC-hrs): Bioassay / internal dose investigation required per DOE-STD-1098-2008."
+          : totalDacHrs >= 12
+          ? "WEEKLY TRIGGER (≥12 DAC-hrs): Enhanced monitoring and RWP review required."
+          : totalDacHrs > 0.1
+          ? "Above 0.1 DAC-hr: Document in radiological work records."
+          : "Sample results below ARA threshold. Standard controls apply.",
+        ...( alphaDacFrac + betaDacFrac >= 0.1 ? ["Σ(C/DAC) ≥ 0.1: Confirm Airborne Radioactivity Area posting is in place per 10 CFR 835.603 Appendix A."] : []),
+      ] : ["No count data entered — enter gross/background counts to generate findings."],
+      references: [
+        "10 CFR 835.209 — DAC values for airborne radioactivity; 2,000 DAC-hrs = 1 ALI",
+        "10 CFR 835.603 / Appendix A — Airborne Radioactivity Area posting thresholds",
+        "10 CFR 835.702 — Respiratory protection requirements",
+        "DOE-STD-1098-2008 — Radiological Control Standard (Sections 5–6)",
+        "EPA-402-R-11-001 — EPA Radiogenic Cancer Risk Models (dose context)",
+        "Currie (1968) — Decision threshold and detection limit definitions",
+      ],
+    });
+  }
 
   function CountRowInput({ label, value, onChange, row }: { label: string; value: CountRow; onChange: (v: CountRow) => void; row: "α" | "β" }) {
     const c = calcCount(value);
@@ -786,11 +878,11 @@ export default function AirSampleCalculator() {
               <h2 className="text-lg font-bold text-foreground">Radiological Airborne Radioactivity Field Count Report</h2>
             </div>
             <DownloadGate
-              onProceed={() => window.print()}
-              label="Print / Save PDF"
+              onProceed={handlePrint}
+              label="Print Calc Sheet"
               className="flex items-center gap-2 text-xs bg-primary text-primary-foreground px-4 py-2 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-60"
             >
-              <Printer className="w-3.5 h-3.5" /> Print / Save PDF
+              <Printer className="w-3.5 h-3.5" /> Print Calc Sheet
             </DownloadGate>
           </div>
 

@@ -40,6 +40,7 @@ import { useState, useMemo, useEffect } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { AlertTriangle, CheckCircle2, Info, Radiation, Printer, Activity } from "lucide-react";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 
@@ -242,6 +243,95 @@ export default function SourceGeometryCalculator() {
   const fieldCls = "w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40";
   const labelCls = "text-[13px] font-mono text-muted-foreground uppercase tracking-wider";
   const selCls   = `${fieldCls} cursor-pointer`;
+
+  function handlePrint() {
+    if (!results) return;
+    const isLine = results.type === "line" && "λ_mCiPerM" in results;
+    const lineR  = isLine ? results as typeof results & { λ_mCiPerM: number; L_m: number; a: number; b: number; midH: number; endH: number; infH: number } : null;
+    openNuclearReport({
+      title:    "External Photon Dose Rate Calculation Sheet",
+      subtitle: mode === "point" ? "Point Source Geometry — Inverse Square Law" : "Finite Line Source Geometry — Finite-Source Arctangent Formula",
+      standard: "10 CFR 835.603 · NCRP Report 49 · Unger & Trinkle Gamma Constants",
+      surveyId:    surveyId,
+      date:        surveyDate || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      facility:    site,
+      preparedBy:  surveyor,
+      inputs: [
+        { label: "Source Geometry",              value: mode === "point" ? "Point Source" : "Finite Line Source" },
+        { label: "Radionuclide",                 value: `${nuclide.name} (${nuclide.symbol})` },
+        { label: "Primary Energy",               value: nuclide.primaryMeV, unit: "MeV" },
+        { label: "Half-Life",                    value: nuclide.halfLife },
+        { label: "Gamma Constant (Γ)",           value: nuclide.gamma.toExponential(4), unit: "mR·m²/(mCi·hr)" },
+        { label: "Source Activity",              value: `${activity} ${actUnit}`, note: `= ${(parseFloat(activity) || 0).toFixed(4)} mCi normalized` },
+        { label: "Measurement Distance",         value: `${distance} ${distUnit}`, note: `= ${(parseFloat(distance) || 0).toFixed(4)} m` },
+        ...( isLine && lineR ? [
+          { label: "Source Length",              value: `${sourceLen} ${lenUnit}`, note: `= ${lineR.L_m.toFixed(4)} m` },
+          { label: "Measurement Position (frac)",value: position, note: `a = ${lineR.a.toFixed(4)} m, b = ${lineR.b.toFixed(4)} m` },
+          { label: "Linear Activity (λ)",        value: lineR.λ_mCiPerM.toExponential(4), unit: "mCi/m" },
+        ] : []),
+      ],
+      calcChain: [
+        mode === "point" ? {
+          step:    "Point Source Dose Rate",
+          formula: `H = Γ × A / r² = ${nuclide.gamma.toExponential(4)} × ${(parseFloat(activity) || 0).toFixed(4)} mCi / (${(parseFloat(distance) || 0).toFixed(4)} m)²`,
+          result:  fmtDose(results.H),
+        } : {
+          step:    "Finite Line Source (Sievert integral)",
+          formula: `H = (Γ × λ / 2r) × [arctan(a/r) + arctan(b/r)]`,
+          result:  fmtDose(results.H),
+        },
+        ...( isLine && lineR ? [
+          { step: "Midpoint (max dose position)",  formula: `H_mid = (Γ × λ / r) × arctan(L/2r)`,   result: fmtDose(lineR.midH) },
+          { step: "End-on geometry",               formula: `H_end = (Γ × λ / 2r) × arctan(L/r)`,   result: fmtDose(lineR.endH) },
+          { step: "Infinite line limiting value",  formula: `H_inf = (Γ × λ × π) / (2r)`,           result: fmtDose(lineR.infH) },
+        ] : []),
+        {
+          step:    "10 CFR 835.603 Posting Determination",
+          formula: "Compare H at 30 cm against RA (≥5), HRA (≥100), VHRA (≥500,000 mrem/hr) thresholds",
+          result:  posting ? `${posting.label} — ${posting.reg}` : "No posting required",
+        },
+      ],
+      results: [
+        { label: "Dose Rate at Measurement Point", value: fmtDose(results.H),            status: results.H >= 100000 ? "FAIL" : results.H >= 100 ? "WARN" : results.H >= 5 ? "INFO" : "PASS" },
+        { label: "Area Posting Category",           value: posting?.label ?? "No Posting Required",  status: posting?.label.includes("Very High") ? "FAIL" as const : posting?.label.includes("High") ? "WARN" as const : posting ? "INFO" as const : "PASS" as const, note: posting?.reg },
+        ...( isLine && lineR ? [
+          { label: "Dose Rate — Midpoint (max)",   value: fmtDose(lineR.midH),  status: "INFO" as const },
+          { label: "Dose Rate — End-on",           value: fmtDose(lineR.endH),  status: "INFO" as const },
+          { label: "Dose Rate — Infinite Line",    value: fmtDose(lineR.infH),  status: "INFO" as const },
+        ] : []),
+      ],
+      pointTable: {
+        headers: ["Distance", "Dose Rate", ...(isLine ? ["ISL Estimate", "ISL Error %"] : []), "Posting"],
+        rows: results.table.map(row => {
+          const p = posting ? { label: posting.label } : { label: "None" };
+          const pt = "pointDose" in row ? row as typeof row & { pointDose: number } : null;
+          const islErr = pt ? ((pt.pointDose - row.dose) / row.dose * 100) : 0;
+          return {
+            cells: [
+              `${row.dist} m`,
+              fmtDose(row.dose),
+              ...( isLine && pt ? [fmtDose(pt.pointDose), `${islErr > 0 ? "+" : ""}${islErr.toFixed(1)}%`] : []),
+              p.label,
+            ],
+            status: row.dose >= 100000 ? "FAIL" as const : row.dose >= 100 ? "WARN" as const : row.dose >= 5 ? "INFO" as const : "PASS" as const,
+          };
+        }),
+      },
+      findings: [
+        posting ? `${posting.label}: ${posting.reg}.` : "Dose rate below all posting thresholds at measurement point. No area posting required.",
+        ...( results.H >= 100 ? ["HIGH RADIATION AREA: Continuous communication or direct observation of worker required. Dose-alarming dosimeter required (10 CFR 835.502)."] : []),
+        ...( results.H >= 100000 ? ["VERY HIGH RADIATION AREA: Physical barrier preventing inadvertent entry REQUIRED. RADIOLOGICAL CONTROL APPROVAL REQUIRED."] : []),
+        ...( isLine ? ["Line source result: ISL (point source approximation) overestimates dose near the source midpoint and underestimates away from it. Use line-source formula for shielding/ALARA planning."] : []),
+      ],
+      references: [
+        "10 CFR 835.603 — Posting requirements: Radiation Area, High Radiation Area, Very High Radiation Area",
+        "10 CFR 835.502 — Dosimetry requirements for High Radiation Areas",
+        "NCRP Report 49 — Structural Shielding Design and Evaluation",
+        "Unger & Trinkle — Photon Dose Factors (gamma constants Γ by nuclide)",
+        "DOE-STD-1098-2008 — Radiological Control Standard",
+      ],
+    });
+  }
 
   // Group nuclides for grouped <select>
   const groupOrder: Nuclide["group"][] = ["medical-nuc-med", "medical-therapy", "calibration", "industrial-dd", "research"];
@@ -505,9 +595,9 @@ export default function SourceGeometryCalculator() {
             <div className="bg-card border border-border rounded-2xl overflow-hidden">
               <div className="bg-muted/40 border-b border-border px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
                 <h2 className="text-sm font-bold text-foreground">Dose Rate vs. Distance</h2>
-                <button onClick={() => window.print()}
+                <button onClick={handlePrint}
                   className="flex items-center gap-1 text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90">
-                  <Printer className="w-3 h-3" /> Print
+                  <Printer className="w-3 h-3" /> Print Calc Sheet
                 </button>
               </div>
               <div className="overflow-x-auto">

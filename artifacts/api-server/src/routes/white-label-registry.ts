@@ -65,7 +65,7 @@ const tableReady = pool.query(`
     ON CONFLICT (slug) DO NOTHING
   `);
   console.log("[white-label-registry] table ready");
-}).catch(e => console.error("[white-label-registry] table error:", e));
+}).catch((e: unknown) => console.error("[white-label-registry] table error:", e));
 
 // ── GET /api/white-label-registry  (public) ──────────────────────────────────
 wlrPublicRouter.get("/white-label-registry", async (req, res) => {

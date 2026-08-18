@@ -71,14 +71,14 @@ export function grcDecode(compressed: string, sealTag: string): {
   receiptId?: string;
 } {
   if (!grcVerify(compressed, sealTag)) {
-    return { ok: false, error: "GRC-CR: seal verification failed — payload may be tampered" };
+    return { ok: false, data: undefined, error: "GRC-CR: seal verification failed — payload may be tampered" };
   }
   try {
     const result = nc2Decode(compressed);
     const data = JSON.parse(result.data);
     return { ok: true, data, receiptId: result.receiptId };
   } catch (err) {
-    return { ok: false, error: `GRC-CR: decode failed — ${String(err)}` };
+    return { ok: false, data: undefined, error: `GRC-CR: decode failed — ${String(err)}` };
   }
 }
 
