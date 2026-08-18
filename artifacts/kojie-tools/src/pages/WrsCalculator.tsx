@@ -186,7 +186,286 @@ export default function WrsCalculator() {
   const signDcglEmc = signDcglW * 3;
   const emcViolations = signMeas.filter(m => m > signDcglEmc);
 
-  // ── Professional Report Generator ─────────────────────────────────────────
+  // ── Sign Test Report Generator ────────────────────────────────────────────
+  const generateSignReport = () => {
+    if (!signResult) return;
+
+    const fmt = (n: number) => {
+      if (Number.isInteger(n)) return n.toLocaleString();
+      const s = n.toString();
+      return s.length > 10 ? n.toFixed(4) : s;
+    };
+
+    const now = new Date();
+    const reportDate = meta.reportDate || now.toISOString().slice(0, 10);
+    const verdict = signResult.pass
+      ? "PASS — SURVEY UNIT MEETS MARSSIM CLEARANCE CRITERION"
+      : "FAIL — REMEDIATION OR ADDITIONAL SURVEY REQUIRED";
+    const verdictColor = signResult.pass ? "#16a34a" : "#dc2626";
+    const dcglEmc = signDcglW * 3;
+    const emcViol = signMeas.filter(m => m > dcglEmc);
+
+    const measRows = signMeas.map((v, i) => {
+      const below  = v < signDcglW;
+      const excEmc = v > dcglEmc;
+      const excDcgl = v > signDcglW;
+      const sign   = excEmc ? "⛔ EMC" : excDcgl ? "S⁺ (above DCGL_W)" : below ? "S⁻ (below DCGL_W)" : "= DCGL_W (tied, excl.)";
+      const cls    = excEmc ? "fail" : excDcgl ? "warn" : "pass";
+      return `<tr>
+        <td>M${i+1}</td>
+        <td>${fmt(v)}</td>
+        <td class="${cls}">${sign}</td>
+      </tr>`;
+    }).join("");
+
+    const emcSection = `
+      <section>
+        <h2>4. Elevated Measurement Comparison (EMC)</h2>
+        <p>Per NUREG-1575 §8.5 and NUREG-1757 Vol. 2, each individual measurement must also be compared to 
+           DCGL<sub>EMC</sub> = 3 × DCGL<sub>W</sub>. An EMC exceedance requires a Non-Conformance Report (NCR) 
+           and investigation, independent of the Sign Test result.</p>
+        <table>
+          <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>DCGL<sub>W</sub></td><td>${signDcglW.toLocaleString()} ${meta.units || "dpm/100cm²"}</td></tr>
+            <tr><td>DCGL<sub>EMC</sub> (= 3 × DCGL<sub>W</sub>)</td><td>${dcglEmc.toLocaleString()} ${meta.units || "dpm/100cm²"}</td></tr>
+            <tr><td>EMC exceedances</td><td class="${emcViol.length > 0 ? "fail" : "pass"}">${emcViol.length} of ${signMeas.length}${emcViol.length > 0 ? " — NCR REQUIRED FOR EACH" : " — None"}</td></tr>
+          </tbody>
+        </table>
+      </section>`;
+
+    const engText = signResult.pass
+      ? signResult.sMinus / signResult.nEff > 0.9
+        ? `The Sign Test passes at α = 0.05 with S⁻ = ${signResult.sMinus} of ${signResult.nEff} effective measurements below DCGL_W (p = ${signResult.pValue.toFixed(4)}). 
+           The pass margin is comfortable. This constitutes the governing statistical evidence for Class 2/3 clearance under NUREG-1575 §9.3.4. 
+           Next steps: (1) confirm no individual measurement exceeds DCGL_EMC; (2) include this result in the Survey Unit Summary Report; (3) submit to the Consultant of Record for FSS package review.`
+        : `The Sign Test passes at α = 0.05 with S⁻ = ${signResult.sMinus} of ${signResult.nEff} effective measurements below DCGL_W (p = ${signResult.pValue.toFixed(4)}). 
+           The result is statistically significant but the margin to the critical S⁻ value (${signResult.critSMinus}) is narrow — only ${signResult.sMinus - signResult.critSMinus} measurement(s) above the threshold. 
+           Consider augmented sampling to strengthen statistical confidence before final submission. 
+           Document the marginal margin in the Survey Unit Summary Report.`
+      : `The Sign Test fails at α = 0.05 with S⁻ = ${signResult.sMinus} of ${signResult.nEff} effective measurements below DCGL_W (p = ${signResult.pValue.toFixed(4)}). 
+         The minimum S⁻ required to pass is ${signResult.critSMinus}. The survey unit cannot be released for unrestricted use under 10 CFR 20.1402 in its current condition. 
+         Required actions: (1) identify elevated sub-areas using the individual measurement data table in Section 3; 
+         (2) remediate and re-survey; (3) resubmit to the Sign Test. Document all remediation in a Corrective Action Report per NUREG-1757 §3.7.`;
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MARSSIM Sign Test Report${meta.surveyUnit ? " — " + meta.surveyUnit : ""}${meta.reportNo ? " — " + meta.reportNo : ""}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #111; background: #fff; }
+  .page { max-width: 8.5in; margin: 0 auto; padding: 0.75in 0.85in 1in; }
+  h1 { font-size: 14pt; font-weight: bold; text-align: center; margin-bottom: 4px; }
+  h2 { font-size: 11pt; font-weight: bold; margin: 22px 0 8px; border-bottom: 1.5px solid #222; padding-bottom: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+  h3 { font-size: 10.5pt; font-weight: bold; margin: 14px 0 6px; }
+  p { margin: 6px 0; line-height: 1.55; }
+  .header-box { border: 2px solid #111; margin-bottom: 20px; }
+  .header-top { background: #1e3a5f; color: #fff; text-align: center; padding: 10px 14px 8px; }
+  .header-top h1 { color: #fff; font-size: 15pt; margin-bottom: 2px; }
+  .header-top .sub { color: #bfdbfe; font-size: 10pt; margin: 2px 0; }
+  .header-meta { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #111; }
+  .meta-cell { padding: 6px 12px; font-size: 9.5pt; border-right: 1px solid #ccc; }
+  .meta-cell:nth-child(even) { border-right: none; }
+  .meta-cell:nth-child(n+3) { border-top: 1px solid #ccc; }
+  .meta-label { font-weight: bold; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.05em; color: #555; display: block; }
+  .meta-value { font-size: 10pt; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 9.5pt; }
+  th { background: #1e3a5f; color: #fff; padding: 6px 9px; text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; }
+  td { padding: 5px 9px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .verdict-box { border: 3px solid ${verdictColor}; border-radius: 4px; padding: 14px 20px; margin: 16px 0; text-align: center; }
+  .verdict-label { font-size: 8.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.08em; color: ${verdictColor}; }
+  .verdict-text { font-size: 16pt; font-weight: bold; color: ${verdictColor}; margin: 4px 0; }
+  .verdict-sub { font-size: 9pt; color: #555; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 16px; }
+  .stats-box { border: 1px solid #cbd5e1; border-radius: 3px; padding: 10px 14px; }
+  .stats-box h3 { font-size: 9pt; margin: 0 0 8px; }
+  .stats-row { display: flex; justify-content: space-between; font-size: 9.5pt; padding: 2px 0; border-bottom: 1px dotted #e2e8f0; }
+  .stats-row:last-child { border: none; }
+  .pass { color: #16a34a; font-weight: bold; }
+  .fail { color: #dc2626; font-weight: bold; }
+  .warn { color: #d97706; font-weight: bold; }
+  .reg-cite { font-size: 8.5pt; color: #475569; margin: 3px 0; padding-left: 14px; }
+  section { margin-bottom: 4px; }
+  .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 8px; }
+  .sig-block { border-top: 1.5px solid #111; padding-top: 6px; }
+  .sig-label { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; color: #555; }
+  .sig-name { font-size: 10pt; margin-top: 2px; }
+  .sig-date { font-size: 9pt; color: #555; margin-top: 2px; }
+  .footer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #cbd5e1; font-size: 8pt; color: #64748b; text-align: center; }
+  .caveat { background: #fefce8; border: 1px solid #fde68a; padding: 8px 12px; font-size: 8.5pt; color: #78350f; margin: 12px 0; border-radius: 3px; }
+  .class-badge { display: inline-block; background: #1e3a5f; color: #fff; font-size: 9pt; font-weight: bold; padding: 2px 10px; border-radius: 3px; margin-bottom: 10px; }
+  @media print {
+    body { padding: 0; }
+    .page { padding: 0.5in 0.65in 0.75in; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header-box">
+    <div class="header-top">
+      <h1>MARSSIM Final Status Survey — Statistical Test Report</h1>
+      <div class="sub">Sign Test · Class 2 / Class 3 Survey Unit Clearance</div>
+      <div class="sub" style="color:#93c5fd;font-size:9pt;margin-top:4px">Per NUREG-1575 Rev. 1 (MARSSIM) §9.3.4 · 10 CFR 20.1402 · NUREG-1757 Vol. 2</div>
+    </div>
+    <div class="header-meta">
+      <div class="meta-cell"><span class="meta-label">Report Number</span><span class="meta-value">${meta.reportNo || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Report Date</span><span class="meta-value">${reportDate}</span></div>
+      <div class="meta-cell"><span class="meta-label">Facility / Site</span><span class="meta-value">${meta.facility || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Project Number</span><span class="meta-value">${meta.projectNo || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Survey Unit ID</span><span class="meta-value">${meta.surveyUnit || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Survey Class</span><span class="meta-value">${meta.refArea ? "Class 2 / 3 — " + meta.refArea : "Class 2 or Class 3 (no reference area required)"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Radionuclide / Isotope</span><span class="meta-value">${meta.isotope || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Measurement Units</span><span class="meta-value">${meta.units || "dpm/100cm²"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Prepared By</span><span class="meta-value">${meta.preparedBy || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Reviewed By</span><span class="meta-value">${meta.reviewedBy || "—"}</span></div>
+    </div>
+  </div>
+
+  <div class="caveat">
+    <strong>Notice:</strong> This report was generated by the Kojie / Guardian Posse MARSSIM Sign Test Calculator.
+    The Sign Test uses a continuity-corrected normal approximation to the Binomial(n_eff, 0.5) distribution per NUREG-1575 Ch. 9.
+    Results support — but do not replace — a licensed health physicist's review. Final determinations are subject to regulatory authority approval.
+  </div>
+
+  <section>
+    <h2>1. Test Overview</h2>
+    <p>The <strong>Sign Test</strong> is the governing statistical clearance test for <strong>Class 2 and Class 3 survey units</strong> under MARSSIM (NUREG-1575 Rev. 1, §9.3.4). Unlike the Wilcoxon Rank Sum test used for Class 1 areas, the Sign Test does not require a background reference area — it directly tests whether the survey unit measurements are statistically below the DCGL<sub>W</sub>.</p>
+    <p><strong>Null hypothesis H₀:</strong> The survey unit median ≥ DCGL<sub>W</sub> (area fails clearance).<br>
+    <strong>Alternative H_A:</strong> The survey unit median &lt; DCGL<sub>W</sub> (area passes clearance).<br>
+    <strong>Test statistic:</strong> S⁻ = count of measurements strictly below DCGL<sub>W</sub>.<br>
+    <strong>Decision rule:</strong> Reject H₀ (PASS) if p-value ≤ α = 0.05.</p>
+  </section>
+
+  <section>
+    <h2>2. Input Data Summary</h2>
+    <div class="stats-grid">
+      <div class="stats-box">
+        <h3>Survey Unit Measurements — n = ${signResult.n}</h3>
+        ${signStats ? `
+        <div class="stats-row"><span>Minimum</span><span>${signStats.min} ${meta.units || ""}</span></div>
+        <div class="stats-row"><span>Maximum</span><span>${signStats.max} ${meta.units || ""}</span></div>
+        <div class="stats-row"><span>Mean</span><span>${signStats.mean} ${meta.units || ""}</span></div>
+        <div class="stats-row"><span>Median</span><span>${signStats.median} ${meta.units || ""}</span></div>` : ""}
+      </div>
+      <div class="stats-box">
+        <h3>DCGL Parameters</h3>
+        <div class="stats-row"><span>DCGL<sub>W</sub></span><span>${signDcglW.toLocaleString()} ${meta.units || "dpm/100cm²"}</span></div>
+        <div class="stats-row"><span>DCGL<sub>EMC</sub> (3 × DCGL<sub>W</sub>)</span><span>${dcglEmc.toLocaleString()} ${meta.units || "dpm/100cm²"}</span></div>
+        <div class="stats-row"><span>S⁻ needed to PASS (min)</span><span>${signResult.critSMinus} of ${signResult.nEff}</span></div>
+        <div class="stats-row"><span>α (significance level)</span><span>0.05</span></div>
+      </div>
+    </div>
+
+    <h3>Raw Data Listing</h3>
+    <p style="font-family:monospace;font-size:9pt;background:#f0f9ff;padding:8px 12px;border:1px solid #bae6fd;border-radius:3px;word-break:break-all">${signMeas.map((v, i) => `M${i+1}: ${fmt(v)}`).join("  |  ")}</p>
+  </section>
+
+  <section>
+    <h2>3. Sign Test Calculation</h2>
+    <p>Each measurement is classified relative to DCGL<sub>W</sub>. Measurements exactly equal to DCGL<sub>W</sub> are ties and are excluded from the effective sample size n_eff.</p>
+
+    <h3>Individual Measurement Classification</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Value (${meta.units || "dpm/100cm²"})</th>
+          <th>Classification</th>
+        </tr>
+      </thead>
+      <tbody>${measRows}</tbody>
+    </table>
+
+    <h3>Test Statistics</h3>
+    <table>
+      <thead><tr><th>Parameter</th><th>Symbol</th><th>Value</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Total measurements</td><td>n</td><td>${signResult.n}</td><td></td></tr>
+        <tr><td>Tied at DCGL<sub>W</sub></td><td>n_tied</td><td>${signResult.nTied}</td><td>Excluded from test</td></tr>
+        <tr><td>Effective sample size</td><td>n_eff</td><td>${signResult.nEff}</td><td>n − n_tied</td></tr>
+        <tr><td>S⁻ (below DCGL<sub>W</sub>)</td><td>S⁻</td><td>${signResult.sMinus}</td><td>Count of measurements strictly below DCGL<sub>W</sub></td></tr>
+        <tr><td>S⁺ (above DCGL<sub>W</sub>)</td><td>S⁺</td><td>${signResult.sPlus}</td><td>${signResult.sPlus > 0 ? "⚠ Above-DCGL readings — see individual table" : "None"}</td></tr>
+        <tr><td>Expected value under H₀</td><td>μ</td><td>${(signResult.nEff * 0.5).toFixed(3)}</td><td>n_eff / 2</td></tr>
+        <tr><td>Standard deviation under H₀</td><td>σ</td><td>${Math.sqrt(signResult.nEff * 0.25).toFixed(3)}</td><td>√(n_eff / 4)</td></tr>
+        <tr><td>Z-score (continuity corrected)</td><td>Z</td><td>${signResult.Z.toFixed(4)}</td><td>(S⁻ − 0.5 − μ) / σ</td></tr>
+        <tr><td>p-value (one-sided)</td><td>p</td><td>${signResult.pValue.toFixed(4)}</td><td>P(X ≥ S⁻ | Binomial(n_eff, 0.5))</td></tr>
+        <tr><td>Minimum S⁻ to achieve significance</td><td>S⁻<sub>crit</sub></td><td>${signResult.critSMinus}</td><td>⌈μ + 1.645σ + 0.5⌉</td></tr>
+        <tr><td>Margin (S⁻ − S⁻<sub>crit</sub>)</td><td>—</td><td class="${signResult.sMinus >= signResult.critSMinus ? (signResult.sMinus - signResult.critSMinus < 2 ? "warn" : "pass") : "fail"}">${signResult.sMinus - signResult.critSMinus >= 0 ? "+" : ""}${signResult.sMinus - signResult.critSMinus}</td><td>${signResult.sMinus - signResult.critSMinus < 2 && signResult.sMinus >= signResult.critSMinus ? "Marginal — consider augmented sampling" : signResult.sMinus < signResult.critSMinus ? "Insufficient — additional measurements or remediation required" : "Comfortable margin"}</td></tr>
+      </tbody>
+    </table>
+
+    <div class="verdict-box">
+      <div class="verdict-label">Sign Test Verdict (α = 0.05)</div>
+      <div class="verdict-text">${verdict}</div>
+      <div class="verdict-sub">
+        S⁻ = ${signResult.sMinus} ${signResult.pass ? "≥" : "<"} S⁻<sub>crit</sub> = ${signResult.critSMinus} &nbsp;|&nbsp;
+        Z = ${signResult.Z.toFixed(3)} &nbsp;|&nbsp; p = ${signResult.pValue.toFixed(4)} &nbsp;|&nbsp;
+        n_eff = ${signResult.nEff}
+        ${signResult.n < 4 ? "<br><strong>⚠ Minimum 4 measurements required per NUREG-1575 Table 5.3 for Class 3; Class 2 requires 5.</strong>" : ""}
+      </div>
+    </div>
+  </section>
+
+  ${emcSection}
+
+  <section>
+    <h2>5. Engineering Interpretation</h2>
+    <p>${engText}</p>
+  </section>
+
+  <section>
+    <h2>6. Regulatory Basis</h2>
+    <p class="reg-cite">• NUREG-1575, Rev. 1 — MARSSIM, Chapter 9 §9.3.4: Sign Test for Class 2 and Class 3 Survey Units</p>
+    <p class="reg-cite">• NUREG-1757, Vol. 2 — Consolidated Decommissioning Guidance §4.5: Elevated Measurement Comparison</p>
+    <p class="reg-cite">• 10 CFR 20.1402 — Radiological criteria for unrestricted use</p>
+    <p class="reg-cite">• 10 CFR 20.1403 — Criteria for license termination under restricted conditions</p>
+    <p class="reg-cite">• NUREG-1700, Rev. 2 — Standard Review Plan for License Termination Plans, Appendix B</p>
+    <p class="reg-cite">• ANSI/HPS N13.59 — Criteria for Performing Multiple Radionuclide Bioassay</p>
+  </section>
+
+  <section>
+    <h2>7. Attestation and Signatures</h2>
+    <p>The undersigned attest that the data, calculations, and conclusions presented in this report are accurate to the best of their knowledge
+    and have been prepared in accordance with the applicable regulatory requirements cited above.</p>
+    <div class="sig-grid">
+      <div class="sig-block">
+        <div class="sig-label">Prepared By (Health Physicist / RSO)</div>
+        <div class="sig-name">${meta.preparedBy || "&nbsp;"}</div>
+        <div class="sig-date">Signature: ______________________________</div>
+        <div class="sig-date">Date: ${reportDate}</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-label">Reviewed By (Senior HP / Consultant of Record)</div>
+        <div class="sig-name">${meta.reviewedBy || "&nbsp;"}</div>
+        <div class="sig-date">Signature: ______________________________</div>
+        <div class="sig-date">Date: ____________________</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    Generated ${now.toISOString().replace("T", " ").slice(0, 19)} UTC by Kojie / Guardian Posse MARSSIM Sign Test Calculator &nbsp;·&nbsp;
+    kojie.works/kojie-tools/wrs-calculator &nbsp;·&nbsp;
+    For regulatory submissions, this report must be reviewed and countersigned by a licensed health physicist.
+  </div>
+
+</div>
+<script>window.onload = function(){ window.print(); }</script>
+</body>
+</html>`;
+
+    const w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(html);
+    w.document.close();
+  };
+
+  // ── WRS Professional Report Generator ─────────────────────────────────────
   const generateWrsReport = () => {
     if (!wrsResult) return;
 
@@ -1180,6 +1459,18 @@ export default function WrsCalculator() {
                     outputs={{ pass: signResult.pass, sMinus: signResult.sMinus, sPlus: signResult.sPlus, pValue: signResult.pValue, n: signResult.n, ...(signEngNote ? { engineeringNote: signEngNote } : {}) }}
                     resultSummary={`Sign Test ${signResult.pass ? "PASS" : "FAIL"} — p=${signResult.pValue.toFixed(4)}`}
                   />
+                )}
+
+                {/* Generate Sign Test Report button */}
+                {signResult && (
+                  <button
+                    onClick={generateSignReport}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blue-600 text-white font-bold text-sm hover:bg-blue-500 transition-colors shadow-[0_0_16px_rgba(59,130,246,0.22)]"
+                  >
+                    <FileText className="w-4 h-4" />
+                    Generate Professional Report
+                    <span className="text-xs font-normal opacity-70 ml-1">(opens print-ready PDF)</span>
+                  </button>
                 )}
 
                 <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">

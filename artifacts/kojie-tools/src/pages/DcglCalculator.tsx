@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Calculator, CheckCircle2, AlertTriangle, Info, ChevronDown } from "lucide-react";
+import { Calculator, CheckCircle2, AlertTriangle, Info, ChevronDown, FileText, ChevronRight } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import RegGuideCallout from "@/components/RegGuideCallout";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -55,6 +55,14 @@ export default function DcglCalculator() {
   const [customDcgl, setCustomDcgl] = useState(params.dcglw ?? "");
   const [areaInput, setAreaInput] = useState(params.area ?? "100");
   const [showDetails, setShowDetails] = useState(false);
+  const [showMeta, setShowMeta] = useState(false);
+  const [meta, setMeta] = useState({
+    facility: "", surveyUnit: "", location: "", preparedBy: "",
+    reviewedBy: "", reportDate: new Date().toISOString().slice(0, 10),
+    reportNo: "", projectNo: "", sampleId: "",
+  });
+  const setMetaField = (k: keyof typeof meta) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setMeta(p => ({ ...p, [k]: e.target.value }));
 
   const isotope = ISOTOPES.find(i => i.id === isotopeId)!;
   const dcglW = isotopeId === "custom" ? Number(customDcgl) : isotope.dcglW;
@@ -90,6 +98,200 @@ export default function DcglCalculator() {
       bridgeNuclide.save({ isotope: isotopeId, dcglW: typeof dcglW === "number" ? dcglW : parseFloat(String(dcglW)), dcglUnit: "dpm/100cm²", source: "dcgl-calculator" });
     }
   }, [hasResult, isotopeId, dcglW]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function generateDcglReport() {
+    if (!hasResult) return;
+    const now = new Date();
+    const verdictColor = pass ? "#16a34a" : "#dc2626";
+    const emcThreshold = dcglW * 3;
+    const isEmc = measuredVal > emcThreshold;
+    const methodLabel = method === "direct-scan" ? "Direct Scan Survey (GM Detector)"
+      : method === "smear" ? "Smear / Wipe Survey"
+      : "Liquid Scintillation Counting (LSC)";
+    const residualDose = ratio ? ((measuredVal / scaledDcgl) * 25).toFixed(1) : "—";
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DCGL Measurement Record${meta.sampleId ? " — " + meta.sampleId : ""}${meta.reportNo ? " — " + meta.reportNo : ""}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #111; background: #fff; }
+  .page { max-width: 8.5in; margin: 0 auto; padding: 0.75in 0.85in 1in; }
+  h1 { font-size: 14pt; font-weight: bold; text-align: center; }
+  h2 { font-size: 11pt; font-weight: bold; margin: 22px 0 8px; border-bottom: 1.5px solid #222; padding-bottom: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+  h3 { font-size: 10.5pt; font-weight: bold; margin: 14px 0 6px; }
+  p { margin: 6px 0; line-height: 1.55; }
+  .header-box { border: 2px solid #111; margin-bottom: 20px; }
+  .header-top { background: #7c2d12; color: #fff; text-align: center; padding: 10px 14px 8px; }
+  .header-top h1 { color: #fff; font-size: 15pt; margin-bottom: 2px; }
+  .header-top .sub { color: #fed7aa; font-size: 10pt; margin: 2px 0; }
+  .header-meta { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #111; }
+  .meta-cell { padding: 6px 12px; font-size: 9.5pt; border-right: 1px solid #ccc; }
+  .meta-cell:nth-child(even) { border-right: none; }
+  .meta-cell:nth-child(n+3) { border-top: 1px solid #ccc; }
+  .meta-label { font-weight: bold; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.05em; color: #555; display: block; }
+  .meta-value { font-size: 10pt; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 9.5pt; }
+  th { background: #7c2d12; color: #fff; padding: 6px 9px; text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; }
+  td { padding: 5px 9px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .verdict-box { border: 3px solid ${verdictColor}; border-radius: 4px; padding: 14px 20px; margin: 16px 0; text-align: center; }
+  .verdict-label { font-size: 8.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.08em; color: ${verdictColor}; }
+  .verdict-text { font-size: 16pt; font-weight: bold; color: ${verdictColor}; margin: 4px 0; }
+  .verdict-sub { font-size: 9pt; color: #555; }
+  .emc-box { background: #fef2f2; border: 2px solid #dc2626; border-radius: 3px; padding: 10px 14px; margin: 12px 0; }
+  .emc-title { font-weight: bold; color: #dc2626; font-size: 10pt; }
+  .caveat { background: #fefce8; border: 1px solid #fde68a; padding: 8px 12px; font-size: 8.5pt; color: #78350f; margin: 12px 0; border-radius: 3px; }
+  .reg-cite { font-size: 8.5pt; color: #475569; margin: 3px 0; padding-left: 14px; }
+  section { margin-bottom: 4px; }
+  .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 8px; }
+  .sig-block { border-top: 1.5px solid #111; padding-top: 6px; }
+  .sig-label { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; color: #555; }
+  .sig-name { font-size: 10pt; margin-top: 2px; }
+  .sig-date { font-size: 9pt; color: #555; margin-top: 2px; }
+  .footer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #cbd5e1; font-size: 8pt; color: #64748b; text-align: center; }
+  @media print { body { padding: 0; } .page { padding: 0.5in 0.65in 0.75in; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header-box">
+    <div class="header-top">
+      <h1>MARSSIM Final Status Survey — Individual Measurement Record</h1>
+      <div class="sub">DCGL Comparison · 10 CFR 20.1402 Unrestricted Release Criterion</div>
+      <div class="sub" style="color:#fdba74;font-size:9pt;margin-top:4px">NUREG-1575 Rev. 1 · NUREG-1757 Vol. 2 · EMC Check per §8.5</div>
+    </div>
+    <div class="header-meta">
+      <div class="meta-cell"><span class="meta-label">Report Number</span><span class="meta-value">${meta.reportNo || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Report Date</span><span class="meta-value">${meta.reportDate}</span></div>
+      <div class="meta-cell"><span class="meta-label">Facility / Site</span><span class="meta-value">${meta.facility || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Project Number</span><span class="meta-value">${meta.projectNo || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Survey Unit ID</span><span class="meta-value">${meta.surveyUnit || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Sample / Location ID</span><span class="meta-value">${meta.sampleId || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Location Description</span><span class="meta-value">${meta.location || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Radionuclide</span><span class="meta-value">${isotopeId}</span></div>
+      <div class="meta-cell"><span class="meta-label">Prepared By</span><span class="meta-value">${meta.preparedBy || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Reviewed By</span><span class="meta-value">${meta.reviewedBy || "—"}</span></div>
+    </div>
+  </div>
+
+  <div class="caveat">
+    <strong>Notice:</strong> This record was generated by the Kojie DCGL Calculator.
+    A single-point DCGL comparison does not constitute survey unit clearance —
+    the governing clearance decision is the WRS or Sign Test at survey unit level per NUREG-1575 Ch. 9.
+    Results must be reviewed and countersigned by a licensed health physicist.
+  </div>
+
+  <section>
+    <h2>1. Measurement Details</h2>
+    <table>
+      <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Radionuclide</td><td>${isotopeId}${isotope.halfLife !== "—" ? " (t½ = " + isotope.halfLife + ")" : ""}</td></tr>
+        <tr><td>Measurement method</td><td>${methodLabel}</td></tr>
+        <tr><td>Measured activity</td><td>${measuredVal.toLocaleString()} dpm${area !== 100 ? ` (over ${area} cm² surface area)` : " / 100 cm²"}</td></tr>
+        <tr><td>Survey area</td><td>${area.toLocaleString()} cm²</td></tr>
+        <tr><td>Measurement date</td><td>${meta.reportDate}</td></tr>
+        <tr><td>Instrument / method reference</td><td>${methodLabel}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>2. DCGL Comparison</h2>
+    <table>
+      <thead><tr><th>Parameter</th><th>Value</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>DCGL<sub>W</sub> (unrestricted release criterion)</td><td>${dcglW.toLocaleString()} dpm/100cm²</td><td>NUREG-1757 Vol. 2 / site-specific</td></tr>
+        <tr><td>DCGL<sub>W</sub> scaled to survey area (${area} cm²)</td><td>${scaledDcgl.toLocaleString()} dpm</td><td>DCGL<sub>W</sub> × (${area} / 100)</td></tr>
+        <tr><td>Measured activity</td><td>${measuredVal.toLocaleString()} dpm</td><td>Field measurement</td></tr>
+        <tr><td>Fraction of DCGL<sub>W</sub></td><td>${ratio}%</td><td>${Number(ratio) > 90 ? "⚠ High — marginal" : Number(ratio) > 50 ? "Moderate" : "✓ Low"}</td></tr>
+        <tr><td>Residual dose estimate</td><td>${residualDose} mrem/yr</td><td>(${ratio}% of 25 mrem/yr NRC limit)</td></tr>
+        <tr><td>DCGL<sub>EMC</sub> (= 3 × DCGL<sub>W</sub>)</td><td>${emcThreshold.toLocaleString()} dpm/100cm²</td><td>NUREG-1575 §8.5, NUREG-1757 Vol. 2 §4.5</td></tr>
+        <tr><td>EMC exceedance</td><td class="${isEmc ? "color:#dc2626;font-weight:bold" : ""}">${isEmc ? "⛔ YES — NCR REQUIRED" : "✓ No"}</td><td>Measured ${isEmc ? ">" : "≤"} DCGL<sub>EMC</sub></td></tr>
+      </tbody>
+    </table>
+
+    <div class="verdict-box">
+      <div class="verdict-label">DCGL Comparison Result</div>
+      <div class="verdict-text">${pass ? "PASS" : "FAIL"} — ${ratio}% of DCGL<sub>W</sub></div>
+      <div class="verdict-sub">
+        ${measuredVal.toLocaleString()} dpm ${pass ? "≤" : ">"} ${scaledDcgl.toLocaleString()} dpm (DCGL<sub>W</sub> scaled to ${area} cm²) · 
+        Residual dose ≈ ${residualDose} mrem/yr vs. 25 mrem/yr limit
+      </div>
+    </div>
+
+    ${isEmc ? `<div class="emc-box">
+      <p class="emc-title">⛔ EMC EXCEEDANCE — Non-Conformance Report (NCR) Required</p>
+      <p style="margin-top:6px;font-size:9.5pt">
+        The measured activity (${measuredVal.toLocaleString()} dpm) exceeds DCGL<sub>EMC</sub> 
+        (${emcThreshold.toLocaleString()} dpm = 3 × DCGL<sub>W</sub>). Per MARSSIM NUREG-1575 §8.5 and 
+        NUREG-1757 Vol. 2 §4.5, this requires a mandatory individual investigation independent of the 
+        WRS or Sign Test result. An NCR must be raised, root-cause investigated, and resolved before 
+        the Final Status Survey is declared complete.
+      </p>
+    </div>` : ""}
+  </section>
+
+  <section>
+    <h2>3. Next Steps</h2>
+    ${pass
+      ? `<p>✓ This individual measurement passes the DCGL<sub>W</sub> comparison.</p>
+         <p>Include this data point in the survey unit dataset for the WRS or Sign Test (per survey class assignment). 
+         A single-point pass does not constitute survey unit clearance — the governing statistical decision is 
+         made at the unit level per NUREG-1575 §9.3.</p>
+         ${Number(ratio) > 90 ? "<p>⚠ Marginal result (&gt;90% of DCGL_W): flag as an elevated data point in the Survey Unit Summary Report.</p>" : ""}`
+      : `<p>This measurement fails the DCGL<sub>W</sub> criterion. Required actions:</p>
+         <p>1. Issue a Non-Conformance Report (NCR) identifying the elevated location.</p>
+         <p>2. Perform targeted decontamination at this location.</p>
+         <p>3. Re-survey this specific location after decontamination before including in the survey unit dataset.</p>
+         <p>4. Document all remediation in the Site Corrective Action Report per NUREG-1757 §3.7.</p>`}
+  </section>
+
+  <section>
+    <h2>4. Regulatory Basis</h2>
+    <p class="reg-cite">• 10 CFR 20.1402 — Radiological criteria for unrestricted use (25 mrem/yr TEDE)</p>
+    <p class="reg-cite">• NUREG-1575, Rev. 1 — MARSSIM §8.5: Derived Concentration Guideline Level (DCGL) comparisons</p>
+    <p class="reg-cite">• NUREG-1757, Vol. 2 — Consolidated Decommissioning Guidance §4.5: Elevated Measurement Comparison (EMC)</p>
+    <p class="reg-cite">• NUREG-1757, Vol. 2 §4.3: Measurement methods by radionuclide</p>
+  </section>
+
+  <section>
+    <h2>5. Attestation</h2>
+    <p>The undersigned attest that the measurement data and calculations recorded herein are accurate and have been
+    performed in accordance with site-specific radiological procedures and applicable NRC requirements.</p>
+    <div class="sig-grid">
+      <div class="sig-block">
+        <div class="sig-label">Measured By / Prepared By</div>
+        <div class="sig-name">${meta.preparedBy || "&nbsp;"}</div>
+        <div class="sig-date">Signature: ______________________________</div>
+        <div class="sig-date">Date: ${meta.reportDate}</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-label">Reviewed By (Health Physicist / RSO)</div>
+        <div class="sig-name">${meta.reviewedBy || "&nbsp;"}</div>
+        <div class="sig-date">Signature: ______________________________</div>
+        <div class="sig-date">Date: ____________________</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    Generated ${now.toISOString().replace("T"," ").slice(0,19)} UTC by Kojie DCGL Calculator · kojie.works/kojie-tools/dcgl-calculator ·
+    This record must be reviewed and countersigned by a licensed health physicist before inclusion in an FSS data package.
+  </div>
+</div>
+<script>window.onload=function(){window.print();}</script>
+</body></html>`;
+
+    const w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(html);
+    w.document.close();
+  }
 
   return (
     <>
@@ -524,6 +726,56 @@ export default function DcglCalculator() {
                 </div>
               );
             })()}
+
+            {/* Report header info + Generate Report */}
+            <div className="space-y-3">
+              <div className="bg-card border border-border rounded-xl overflow-hidden">
+                <button
+                  onClick={() => setShowMeta(p => !p)}
+                  className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-muted/30 transition-colors"
+                >
+                  <span className="flex items-center gap-2 text-xs font-bold text-foreground">
+                    <FileText className="w-3.5 h-3.5 text-orange-400" /> Report Header Info
+                    <span className="text-xs font-normal text-muted-foreground">(optional — fills the measurement record)</span>
+                  </span>
+                  <ChevronRight className={`w-4 h-4 text-muted-foreground transition-transform ${showMeta ? "rotate-90" : ""}`} />
+                </button>
+                {showMeta && (
+                  <div className="px-4 pb-4 border-t border-border grid grid-cols-2 gap-2.5 pt-3.5">
+                    {([
+                      ["facility",    "Facility / Site Name"],
+                      ["surveyUnit",  "Survey Unit ID"],
+                      ["sampleId",    "Sample / Location ID"],
+                      ["location",    "Location Description"],
+                      ["projectNo",   "Project Number"],
+                      ["reportNo",    "Report Number"],
+                      ["reportDate",  "Report Date"],
+                      ["preparedBy",  "Prepared By"],
+                      ["reviewedBy",  "Reviewed By"],
+                    ] as [keyof typeof meta, string][]).map(([k, label]) => (
+                      <div key={k} className="space-y-1">
+                        <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
+                        <input
+                          type={k === "reportDate" ? "date" : "text"}
+                          value={meta[k]}
+                          onChange={setMetaField(k)}
+                          className="w-full bg-background border border-border rounded-lg px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                          placeholder={label}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                onClick={generateDcglReport}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-orange-800 hover:bg-orange-700 text-white font-bold text-xs transition-colors"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                Generate Professional Report (Individual Measurement Record)
+              </button>
+            </div>
 
             {/* CTA */}
             <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">

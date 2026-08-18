@@ -6,7 +6,7 @@
  * Generates an SVG floor plan showing scan lines and grid coordinates.
  */
 import { useState, useMemo, useEffect } from "react";
-import { Grid3x3, AlertTriangle, Clock, Ruler, Info } from "lucide-react";
+import { Grid3x3, AlertTriangle, Clock, Ruler, Info, FileText, ChevronRight } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
@@ -63,6 +63,14 @@ export default function ScanPlanner() {
   const [customWidth, setCustomWidth] = useState("30");
   const [speedCmS, setSpeedCmS] = useState("5");
   const [showCoords, setShowCoords] = useState(true);
+  const [showMeta, setShowMeta] = useState(false);
+  const [meta, setMeta] = useState({
+    facility: "", surveyUnit: "", instrument: "", preparedBy: "",
+    reviewedBy: "", reportDate: new Date().toISOString().slice(0, 10),
+    reportNo: "", projectNo: "", isotope: "",
+  });
+  const setMetaField = (k: keyof typeof meta) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setMeta(p => ({ ...p, [k]: e.target.value }));
 
   useEffect(() => { trackCalcUse("scan-planner"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -117,6 +125,206 @@ export default function ScanPlanner() {
     }
     return lines;
   }, [nLines, spacing_ft, W_ft, L_ft]);
+
+  function generateScanReport() {
+    if (!L_ft || !W_ft || instrWidth <= 0) return;
+    const now = new Date();
+    const instrLabel = instrIdx === INSTRUMENTS.length - 1
+      ? `Custom / ${instrWidth} cm probe`
+      : INSTRUMENTS[instrIdx].label;
+    const fieldInstructions = scanLines.map((line, i) => {
+      const even = i % 2 === 0;
+      return `<tr>
+        <td>${i + 1}</td>
+        <td>${line.y.toFixed(1)}'</td>
+        <td>${(line.y * 30.48).toFixed(0)} cm</td>
+        <td>${even ? "→ West to East" : "← East to West"}</td>
+        <td>${L_ft.toFixed(0)} ft (${(L_ft * 30.48).toFixed(0)} cm)</td>
+      </tr>`;
+    }).join("");
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MARSSIM Scan Survey Plan${meta.surveyUnit ? " — " + meta.surveyUnit : ""}${meta.reportNo ? " — " + meta.reportNo : ""}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #111; background: #fff; }
+  .page { max-width: 8.5in; margin: 0 auto; padding: 0.75in 0.85in 1in; }
+  h1 { font-size: 14pt; font-weight: bold; text-align: center; }
+  h2 { font-size: 11pt; font-weight: bold; margin: 22px 0 8px; border-bottom: 1.5px solid #222; padding-bottom: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+  h3 { font-size: 10.5pt; font-weight: bold; margin: 14px 0 6px; }
+  p { margin: 6px 0; line-height: 1.55; }
+  .header-box { border: 2px solid #111; margin-bottom: 20px; }
+  .header-top { background: #0c4a6e; color: #fff; text-align: center; padding: 10px 14px 8px; }
+  .header-top h1 { color: #fff; font-size: 15pt; margin-bottom: 2px; }
+  .header-top .sub { color: #bae6fd; font-size: 10pt; margin: 2px 0; }
+  .header-meta { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #111; }
+  .meta-cell { padding: 6px 12px; font-size: 9.5pt; border-right: 1px solid #ccc; }
+  .meta-cell:nth-child(even) { border-right: none; }
+  .meta-cell:nth-child(n+3) { border-top: 1px solid #ccc; }
+  .meta-label { font-weight: bold; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.05em; color: #555; display: block; }
+  .meta-value { font-size: 10pt; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 9.5pt; }
+  th { background: #0c4a6e; color: #fff; padding: 6px 9px; text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; }
+  td { padding: 5px 9px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f0f9ff; }
+  .params-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 16px; }
+  .params-box { border: 1px solid #cbd5e1; border-radius: 3px; padding: 10px 14px; }
+  .params-box h3 { font-size: 9pt; margin: 0 0 8px; }
+  .params-row { display: flex; justify-content: space-between; font-size: 9.5pt; padding: 2px 0; border-bottom: 1px dotted #e2e8f0; }
+  .params-row:last-child { border: none; }
+  .class-badge { display: inline-block; padding: 4px 12px; border-radius: 3px; font-weight: bold; font-size: 10pt; margin-bottom: 10px; color: #fff; background: ${clsConfig.cls === 1 ? "#dc2626" : clsConfig.cls === 2 ? "#d97706" : "#16a34a"}; }
+  .caveat { background: #fefce8; border: 1px solid #fde68a; padding: 8px 12px; font-size: 8.5pt; color: #78350f; margin: 12px 0; border-radius: 3px; }
+  .reg-cite { font-size: 8.5pt; color: #475569; margin: 3px 0; padding-left: 14px; }
+  section { margin-bottom: 4px; }
+  .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 8px; }
+  .sig-block { border-top: 1.5px solid #111; padding-top: 6px; }
+  .sig-label { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; color: #555; }
+  .sig-name { font-size: 10pt; margin-top: 2px; }
+  .sig-date { font-size: 9pt; color: #555; margin-top: 2px; }
+  .footer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #cbd5e1; font-size: 8pt; color: #64748b; text-align: center; }
+  @media print { body { padding: 0; } .page { padding: 0.5in 0.65in 0.75in; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header-box">
+    <div class="header-top">
+      <h1>MARSSIM Final Status Survey — Scan Survey Procedure Sheet</h1>
+      <div class="sub">Scan Grid Plan · NUREG-1575 Rev. 1, §9.4 · ${clsConfig.label}</div>
+      <div class="sub" style="color:#7dd3fc;font-size:9pt;margin-top:4px">10 CFR 20.1402 · MARSSIM Scan Coverage Requirements</div>
+    </div>
+    <div class="header-meta">
+      <div class="meta-cell"><span class="meta-label">Report Number</span><span class="meta-value">${meta.reportNo || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Report Date</span><span class="meta-value">${meta.reportDate}</span></div>
+      <div class="meta-cell"><span class="meta-label">Facility / Site</span><span class="meta-value">${meta.facility || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Project Number</span><span class="meta-value">${meta.projectNo || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Survey Unit ID</span><span class="meta-value">${meta.surveyUnit || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Radionuclide</span><span class="meta-value">${meta.isotope || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Prepared By</span><span class="meta-value">${meta.preparedBy || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Reviewed By</span><span class="meta-value">${meta.reviewedBy || "—"}</span></div>
+    </div>
+  </div>
+
+  <div class="caveat">
+    <strong>Notice:</strong> This scan procedure sheet was generated by the Kojie MARSSIM Scan Grid Planner.
+    Scan times are estimates at constant speed — actual survey time will be 2–3× larger due to setup, turnarounds, and documentation.
+    This document must be reviewed and approved by a licensed health physicist before field implementation.
+  </div>
+
+  <section>
+    <h2>1. Survey Classification</h2>
+    <div class="class-badge">${clsConfig.label}</div>
+    <p>${clsConfig.desc}</p>
+    <p><strong>Required scan coverage:</strong> ${(clsConfig.coverage * 100).toFixed(0)}% — scan lines must be placed at intervals not exceeding ${spacing_cm.toFixed(1)} cm (${spacing_in.toFixed(1)} in) per NUREG-1575 §9.4.</p>
+  </section>
+
+  <section>
+    <h2>2. Survey Unit Parameters</h2>
+    <div class="params-grid">
+      <div class="params-box">
+        <h3>Room / Area Dimensions</h3>
+        <div class="params-row"><span>Length (scan direction)</span><span>${L_ft.toFixed(1)} ft (${L_cm.toFixed(0)} cm)</span></div>
+        <div class="params-row"><span>Width (perpendicular)</span><span>${W_ft.toFixed(1)} ft (${W_cm.toFixed(0)} cm)</span></div>
+        <div class="params-row"><span>Total area</span><span>${areaSqFt.toFixed(0)} ft² (${(areaSqFt * 929.03).toFixed(0)} cm²)</span></div>
+      </div>
+      <div class="params-box">
+        <h3>Scan Parameters</h3>
+        <div class="params-row"><span>Instrument / probe</span><span>${meta.instrument || instrLabel}</span></div>
+        <div class="params-row"><span>Probe effective width</span><span>${instrWidth} cm (${(instrWidth / 2.54).toFixed(1)} in)</span></div>
+        <div class="params-row"><span>Grid spacing (max allowed)</span><span>${spacing_cm.toFixed(1)} cm · ${spacing_in.toFixed(1)}" · ${spacing_ft.toFixed(2)} ft</span></div>
+        <div class="params-row"><span>Scan speed (target)</span><span>${speedCmS} cm/s (${(parseFloat(speedCmS) / 30.48 * 60).toFixed(1)} ft/min)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Scan Grid Summary</h2>
+    <table>
+      <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Number of scan lines</td><td><strong>${nLines}</strong></td></tr>
+        <tr><td>Line spacing</td><td>${spacing_cm.toFixed(1)} cm (${spacing_in.toFixed(1)} in)</td></tr>
+        <tr><td>Total scan distance</td><td>${totalDistFt.toFixed(0)} ft (${totalDistCm.toFixed(0)} cm)</td></tr>
+        <tr><td>Estimated minimum scan time (at ${speedCmS} cm/s)</td><td>${timeSec < 60 ? timeSec.toFixed(0) + " s" : timeSec < 3600 ? (timeSec/60).toFixed(1) + " min" : (timeSec/3600).toFixed(2) + " hr"}</td></tr>
+        <tr><td>Practical survey time (2–3× estimate for setup/turnaround)</td><td>${(timeSec * 2 / 60).toFixed(0)} – ${(timeSec * 3 / 60).toFixed(0)} min</td></tr>
+        <tr><td>Scan pattern</td><td>Serpentine (alternating direction each line)</td></tr>
+        <tr><td>Coverage achieved</td><td>${(clsConfig.coverage * 100).toFixed(0)}% (${clsConfig.label} requirement)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>4. Field Instructions — Scan Line Positions</h2>
+    <p>Starting at the south/west corner of the survey unit, proceed along each scan line in the direction indicated. Use measurement tape or chalk line to mark scan line positions before beginning. Announce each line number verbally for the recorder.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Line #</th>
+          <th>Position (from start edge)</th>
+          <th>Position (cm)</th>
+          <th>Direction</th>
+          <th>Distance to scan</th>
+        </tr>
+      </thead>
+      <tbody>${fieldInstructions}</tbody>
+    </table>
+    ${nLines > 30 ? `<p style="font-size:8.5pt;color:#64748b;font-style:italic">Table shows all ${nLines} scan lines. Print additional copies if needed for field use.</p>` : ""}
+  </section>
+
+  <section>
+    <h2>5. Field Documentation Requirements</h2>
+    <p>The surveyor must record the following for each scan line per NUREG-1575 §9.4 and site-specific procedures:</p>
+    <p>□ Surveyor name, date, and time of each scan pass</p>
+    <p>□ Instrument ID, serial number, and calibration date</p>
+    <p>□ Background count rate measured before and after each survey unit</p>
+    <p>□ Any elevated readings (&gt; 2× background) — location and maximum reading</p>
+    <p>□ Any areas skipped (fixed equipment, etc.) — documented with dimensions</p>
+    <p>□ Actual scan speed estimated (count any 10-second intervals)</p>
+  </section>
+
+  <section>
+    <h2>6. Regulatory Basis</h2>
+    <p class="reg-cite">• NUREG-1575, Rev. 1 — MARSSIM, §9.4: Scan Survey Coverage Requirements</p>
+    <p class="reg-cite">• NUREG-1575, Table 7.1: Scanning minimum detectable concentrations</p>
+    <p class="reg-cite">• NUREG-1757, Vol. 2 — Consolidated Decommissioning Guidance</p>
+    <p class="reg-cite">• 10 CFR 20.1402 — Radiological criteria for unrestricted use</p>
+  </section>
+
+  <section>
+    <h2>7. Approvals</h2>
+    <div class="sig-grid">
+      <div class="sig-block">
+        <div class="sig-label">Prepared By (Health Physicist / RSO)</div>
+        <div class="sig-name">${meta.preparedBy || "&nbsp;"}</div>
+        <div class="sig-date">Signature: ______________________________</div>
+        <div class="sig-date">Date: ${meta.reportDate}</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-label">Reviewed By (Senior HP / Consultant of Record)</div>
+        <div class="sig-name">${meta.reviewedBy || "&nbsp;"}</div>
+        <div class="sig-date">Signature: ______________________________</div>
+        <div class="sig-date">Date: ____________________</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    Generated ${now.toISOString().replace("T"," ").slice(0,19)} UTC by Kojie MARSSIM Scan Grid Planner · kojie.works/kojie-tools/scan-planner ·
+    For regulatory submissions, this procedure must be reviewed and countersigned by a licensed health physicist.
+  </div>
+</div>
+<script>window.onload=function(){window.print();}</script>
+</body></html>`;
+
+    const w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(html);
+    w.document.close();
+  }
 
   return (
     <>
@@ -410,6 +618,58 @@ export default function ScanPlanner() {
             typically 2–3× the calculated scan time. Scan grid must be documented in the Final Status Survey Plan per NUREG-1575 §9.
           </div>
         </div>
+
+        {/* Report header info + Generate Report */}
+        {L_ft > 0 && W_ft > 0 && instrWidth > 0 && (
+          <div className="space-y-3">
+            <div className="bg-card border border-border rounded-2xl overflow-hidden">
+              <button
+                onClick={() => setShowMeta(p => !p)}
+                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-muted/30 transition-colors"
+              >
+                <span className="flex items-center gap-2 text-sm font-bold text-foreground">
+                  <FileText className="w-4 h-4 text-sky-400" /> Report Header Info
+                  <span className="text-xs font-normal text-muted-foreground">(optional — fills the procedure sheet)</span>
+                </span>
+                <ChevronRight className={`w-4 h-4 text-muted-foreground transition-transform ${showMeta ? "rotate-90" : ""}`} />
+              </button>
+              {showMeta && (
+                <div className="px-5 pb-5 border-t border-border grid grid-cols-2 gap-3 pt-4">
+                  {([
+                    ["facility",    "Facility / Site Name"],
+                    ["surveyUnit",  "Survey Unit ID"],
+                    ["isotope",     "Radionuclide"],
+                    ["instrument",  "Instrument / Serial No."],
+                    ["projectNo",   "Project Number"],
+                    ["reportNo",    "Report Number"],
+                    ["reportDate",  "Report Date"],
+                    ["preparedBy",  "Prepared By"],
+                    ["reviewedBy",  "Reviewed By"],
+                  ] as [keyof typeof meta, string][]).map(([k, label]) => (
+                    <div key={k} className="space-y-1">
+                      <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
+                      <input
+                        type={k === "reportDate" ? "date" : "text"}
+                        value={meta[k]}
+                        onChange={setMetaField(k)}
+                        className="w-full bg-background border border-border rounded-lg px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                        placeholder={label}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={generateScanReport}
+              className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-sky-700 hover:bg-sky-600 text-white font-bold text-sm transition-colors"
+            >
+              <FileText className="w-4 h-4" />
+              Generate Professional Report (Scan Survey Procedure Sheet)
+            </button>
+          </div>
+        )}
 
         <CalcLeadCapture hasResult={true} source="scan-planner" />
       </div>
