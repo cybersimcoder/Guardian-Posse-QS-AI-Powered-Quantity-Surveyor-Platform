@@ -20,7 +20,9 @@ import {
   PieChart, Pie, Legend,
 } from "recharts";
 import SiteMeta from "@/components/SiteMeta";
-import { openNuclearReport } from "@/lib/openNuclearReport";
+import { openNuclearReport, type NuclearReportConfig } from "@/lib/openNuclearReport";
+import { emailCalcSheet } from "@/lib/emailCalcSheet";
+import { toast } from "sonner";
 
 // ── Regulatory thresholds (mrem/yr) ─────────────────────────────────────────
 const LIMITS = {
@@ -227,8 +229,9 @@ export default function AlaraCalculator() {
   // Days remaining at current rate to reach limit
   const dailyDose = totalAnnual / 365;
 
-  function handlePrint() {
-    openNuclearReport({
+  async function handlePrint(action: "print" | "email" = "print") {
+    if (entries.length === 0 || !(totalAnnual > 0)) { toast.error("Add at least one dose entry with values before printing."); return; }
+    const cfg: NuclearReportConfig = {
       title:    "Annual Occupational Dose Projection — ALARA Assessment",
       subtitle: `${limits.label} · ${limits.reg}`,
       standard: "10 CFR 20.1201 · 10 CFR 20.1301 · 10 CFR 20.1208 · 10 CFR 835.101 · NRC RG 8.29",
@@ -313,7 +316,9 @@ export default function AlaraCalculator() {
         "NRC RG 8.29 Rev.1 — Instruction Concerning Risks from Occupational Radiation Exposure",
         "NRC RG 8.10 — Operating Philosophy for Maintaining Occupational Exposure ALARA",
       ],
-    });
+    };
+    if (action === "print") openNuclearReport(cfg);
+    else await emailCalcSheet(cfg);
   }
   const daysToLimit = dailyDose > 0 ? (limits.annual - totalAnnual) / dailyDose : Infinity;
   const daysToAction = dailyDose > 0 ? (limits.alara_act - totalAnnual) / dailyDose : Infinity;
@@ -631,7 +636,7 @@ export default function AlaraCalculator() {
                   </p>
                   <p className="text-xs text-muted-foreground">projected annual dose</p>
                 </div>
-                <button onClick={handlePrint} className="flex items-center gap-1 text-xs bg-background/30 border border-white/20 text-foreground px-3 py-1.5 rounded-lg hover:bg-background/50 ml-4 shrink-0">
+                <button onClick={() => handlePrint()} className="flex items-center gap-1 text-xs bg-background/30 border border-white/20 text-foreground px-3 py-1.5 rounded-lg hover:bg-background/50 ml-4 shrink-0">
                   <Printer className="w-3 h-3" /> Print Calc Sheet
                 </button>
               </div>

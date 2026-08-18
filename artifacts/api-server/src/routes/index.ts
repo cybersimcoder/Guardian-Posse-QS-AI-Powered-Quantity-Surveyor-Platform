@@ -500,9 +500,11 @@ protectedRouter.use(requireAuth);
 
 import calcWorkflowsRouter from "./calc-workflows";
 import calcPhaseTagsRouter from "./calc-phase-tags";
+import calcSheetEmailRouter from "./calc-sheet-email.js";
 // FAM-LNA — LAN Network Analyst (GP-#2260–#2269)
 import lnaRouter from "./lna.js";
 protectedRouter.use(lnaRouter);
+protectedRouter.use(calcSheetEmailRouter); // POST /calc-sheet/email — nuclear calc sheets by email
 protectedRouter.use(wlrProtectedRouter); // White Label Registry mutations
 
 protectedRouter.use(hnlProtectedRouter); // GET /hn-logs/stream|entries|threats|analyze|status

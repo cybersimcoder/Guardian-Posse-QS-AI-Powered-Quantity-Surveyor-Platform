@@ -33,7 +33,9 @@ import { useState, useMemo } from "react";
 import { Activity, Plus, Trash2, Download, Info, AlertTriangle, Printer } from "lucide-react";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
-import { openNuclearReport } from "@/lib/openNuclearReport";
+import { openNuclearReport, type NuclearReportConfig } from "@/lib/openNuclearReport";
+import { emailCalcSheet } from "@/lib/emailCalcSheet";
+import { toast } from "sonner";
 
 const bg = "#080b0d";
 const card = "#0f1316";
@@ -123,8 +125,9 @@ export default function AlaraDoseBudget() {
   // Per-worker average projection check vs 10 CFR 20.1201 (5000 mrem/yr)
   const perWorkerAvgFinal = crewSize > 0 ? projectedFinal / crewSize : 0;
 
-  function handlePrint() {
-    openNuclearReport({
+  async function handlePrint(action: "print" | "email" = "print") {
+    if (!(goalPersonMrem > 0)) { toast.error("Set an ALARA dose goal before printing."); return; }
+    const cfg: NuclearReportConfig = {
       title:    "ALARA Job Dose Budget — Variance Analysis",
       subtitle: jobName || jobId || "Radiological Job",
       standard: "10 CFR 835.1002 · 10 CFR 20.1201 · 10 CFR 20.1101(b) · DOE-STD-1098-2008 §1.5 · NRC RG 8.10",
@@ -193,7 +196,9 @@ export default function AlaraDoseBudget() {
         "DOE G 441.1-1C — Radiation Protection Programs Guide (job dose budget methodology)",
         "NRC RG 8.10 — Operating Philosophy for Maintaining Occupational Exposure ALARA",
       ],
-    });
+    };
+    if (action === "print") openNuclearReport(cfg);
+    else await emailCalcSheet(cfg);
   }
 
   // ── Markdown report ─────────────────────────────────────────────────────
@@ -417,7 +422,8 @@ export default function AlaraDoseBudget() {
               Markdown deliverable: job setup, planned task projection (with per-task collective and % of goal), daily accrual ledger, variance analysis, action tier flag, per-worker check vs 10 CFR 20.1201, code basis — sha256-fingerprinted on inputs.
             </p>
           </div>
-          <button onClick={handlePrint} style={{ ...btnPrimary, background: "#0f172a", border: "1px solid #334155" }} data-testid="print-budget"><Printer style={{ width: 16, height: 16 }} /> Print Calc Sheet</button>
+          <button onClick={() => handlePrint()} style={{ ...btnPrimary, background: "#0f172a", border: "1px solid #334155" }} data-testid="print-budget"><Printer style={{ width: 16, height: 16 }} /> Print Calc Sheet</button>
+          <button onClick={() => handlePrint("email")} style={{ ...btnPrimary, background: "#1d4ed8", border: "1px solid #1e40af", marginLeft: 8 }} data-testid="email-budget">✉ Email</button>
           <button onClick={downloadReport} style={btnPrimary} data-testid="download-budget"><Download style={{ width: 16, height: 16 }} /> Download .md report</button>
         </div>
 

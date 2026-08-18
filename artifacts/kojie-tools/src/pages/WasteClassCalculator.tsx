@@ -20,7 +20,9 @@ import {
 } from "recharts";
 import { Plus, Trash2, AlertTriangle, CheckCircle2, Info, Archive, ChevronDown, Printer } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { openNuclearReport } from "@/lib/openNuclearReport";
+import { openNuclearReport, type NuclearReportConfig } from "@/lib/openNuclearReport";
+import { emailCalcSheet } from "@/lib/emailCalcSheet";
+import { toast } from "sonner";
 import { findNuclide } from "@/ontology";
 
 // ── 10 CFR 61.55 Nuclide Database ───────────────────────────────────────────
@@ -282,8 +284,9 @@ export default function WasteClassCalculator() {
   const costLow  = volNum * costs.low;
   const costHigh = volNum * costs.high;
 
-  function handlePrint() {
-    openNuclearReport({
+  async function handlePrint(action: "print" | "email" = "print") {
+    if (result.rows.length === 0) { toast.error("Add nuclide concentrations before printing."); return; }
+    const cfg: NuclearReportConfig = {
       title:    "Radioactive Waste Classification Assessment",
       subtitle: "10 CFR 61.55 Sum-of-Fractions Classification",
       standard: "10 CFR 61.55 · 10 CFR 61.56 · NRC RG 1.86 · NUREG-1757 Vol.2",
@@ -352,7 +355,9 @@ export default function WasteClassCalculator() {
         "NUREG-1757 Vol.2 — Consolidated Decommissioning Guidance; waste characterization",
         "NRC Branch Technical Position on GTCC — Classification and disposal requirements",
       ],
-    });
+    };
+    if (action === "print") openNuclearReport(cfg);
+    else await emailCalcSheet(cfg);
   }
 
   const fmt = (n: number) =>
@@ -625,9 +630,14 @@ export default function WasteClassCalculator() {
             {/* Classification verdict */}
             <div className="rounded-2xl border p-6 text-center relative"
               style={{ background: CLASS_BG[overallClass], borderColor: `${CLASS_COLOR[overallClass]}40` }}>
-              <button onClick={handlePrint} className="absolute top-4 right-4 flex items-center gap-1 text-xs bg-background/40 border border-white/20 text-foreground px-3 py-1.5 rounded-lg hover:bg-background/60">
-                <Printer className="w-3 h-3" /> Print Calc Sheet
-              </button>
+              <div className="absolute top-4 right-4 flex gap-1">
+                <button onClick={() => handlePrint()} className="flex items-center gap-1 text-xs bg-background/40 border border-white/20 text-foreground px-3 py-1.5 rounded-lg hover:bg-background/60">
+                  <Printer className="w-3 h-3" /> Print
+                </button>
+                <button onClick={() => handlePrint("email")} className="flex items-center gap-1 text-xs bg-blue-600/70 border border-blue-500/30 text-white px-3 py-1.5 rounded-lg hover:bg-blue-600">
+                  ✉ Email
+                </button>
+              </div>
               <div className="flex items-center justify-center gap-2 mb-3">
                 {overallClass === "GTCC" || overallClass === "Class C"
                   ? <AlertTriangle className="w-5 h-5" style={{ color: CLASS_COLOR[overallClass] }} />

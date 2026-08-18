@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { CheckCircle2, Calculator, BookOpen, AlertTriangle, BarChart2, Printer } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { openNuclearReport } from "@/lib/openNuclearReport";
+import { openNuclearReport, type NuclearReportConfig } from "@/lib/openNuclearReport";
+import { emailCalcSheet } from "@/lib/emailCalcSheet";
+import { toast } from "sonner";
 
 // Adaptive sample-size calculator for MARSSIM WRS / Sign tests.
 // Given current N samples (mean & sd), DCGL_W, σ background, and α/β risks,
@@ -154,8 +156,9 @@ export default function AdaptiveSurveyAdequacy() {
     : out.pPass >= 0.5 ? `CONTINUE — collect ${out.nAdd} more sample(s)`
     : "REVIEW — large mean shift required, contamination likely";
 
-  function handlePrint() {
-    openNuclearReport({
+  async function handlePrint(action: "print" | "email" = "print") {
+    if (!(Number(n) > 0) || !(parseFloat(dcgl) > 0)) { toast.error("Enter sample count and DCGL_W before printing."); return; }
+    const cfg: NuclearReportConfig = {
       title:    "MARSSIM Adaptive Survey Adequacy Assessment",
       subtitle: "Bayesian Stop-or-Continue Decision — NUREG-1575 §5.5.2.5",
       standard: "NUREG-1575 Rev.1 (MARSSIM) §5.5.2.5 · §8.3 · §8.4 · 10 CFR 20.1402 · ANSI N13.30",
@@ -220,7 +223,9 @@ export default function AdaptiveSurveyAdequacy() {
         "ANSI N13.30 — Performance Criteria for Radiobioassay (instrument MDC methodology)",
         "Currie L.A. (1968) — Limits for qualitative detection and quantitative determination",
       ],
-    });
+    };
+    if (action === "print") openNuclearReport(cfg);
+    else await emailCalcSheet(cfg);
   }
 
   const verdictColor = !isFinite(out.pPass) ? muted
@@ -279,8 +284,11 @@ export default function AdaptiveSurveyAdequacy() {
             <div className="p-4 rounded-xl border" style={{ borderColor: `${verdictColor}55`, background: `${verdictColor}11` }}>
               <div className="text-[13px] font-mono uppercase tracking-widest" style={{ color: muted }}>Recommendation</div>
               <div className="text-lg font-bold mt-1" style={{ color: verdictColor }}>{verdict}</div>
-              <button onClick={handlePrint} className="mt-3 flex items-center gap-1 text-xs bg-background/40 border px-3 py-1.5 rounded-lg hover:bg-background/60 w-fit" style={{ borderColor: border, color: muted }}>
+              <button onClick={() => handlePrint()} className="mt-3 flex items-center gap-1 text-xs bg-background/40 border px-3 py-1.5 rounded-lg hover:bg-background/60 w-fit" style={{ borderColor: border, color: muted }}>
                 <Printer className="w-3 h-3" /> Print Calc Sheet
+              </button>
+              <button onClick={() => handlePrint("email")} className="mt-1 flex items-center gap-1 text-xs bg-blue-600/20 border border-blue-500/30 text-blue-300 px-3 py-1.5 rounded-lg hover:bg-blue-600/30 w-fit">
+                ✉ Email Calc Sheet
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3">

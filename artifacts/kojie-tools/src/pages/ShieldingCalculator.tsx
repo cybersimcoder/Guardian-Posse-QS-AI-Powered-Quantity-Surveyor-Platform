@@ -7,7 +7,9 @@
  */
 import { useState, useMemo, useEffect } from "react";
 import { ShieldCheck, AlertTriangle, Info, ZapOff, Printer } from "lucide-react";
-import { openNuclearReport } from "@/lib/openNuclearReport";
+import { openNuclearReport, type NuclearReportConfig } from "@/lib/openNuclearReport";
+import { emailCalcSheet } from "@/lib/emailCalcSheet";
+import { toast } from "sonner";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
 import {
@@ -123,8 +125,9 @@ export default function ShieldingCalculator() {
 
   const noShieldingNeeded = H0 <= target;
 
-  function handlePrint() {
-    openNuclearReport({
+  async function handlePrint(action: "print" | "email" = "print") {
+    if (!(A > 0)) { toast.error("Enter source activity and distance before printing."); return; }
+    const cfg: NuclearReportConfig = {
       title:    "Photon Shielding Design Calculation Sheet",
       subtitle: mode === "thickness"
         ? "Required Shielding Thickness — HVL Method (Narrow-Beam, Conservative)"
@@ -216,7 +219,9 @@ export default function ShieldingCalculator() {
         "10 CFR 835.603 — Radiation area posting requirements (RA / HRA / VHRA definitions)",
         "DOE-STD-1098-2008 §3 — Radiological area definitions and posting requirements",
       ],
-    });
+    };
+    if (action === "print") openNuclearReport(cfg);
+    else await emailCalcSheet(cfg);
   }
 
   return (
@@ -388,8 +393,11 @@ export default function ShieldingCalculator() {
             <div className="rounded-2xl border border-border bg-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-display font-bold">Required Shielding Thickness</h3>
-                <button onClick={handlePrint} className="flex items-center gap-1 text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90">
+                <button onClick={() => handlePrint()} className="flex items-center gap-1 text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90">
                   <Printer className="w-3 h-3" /> Print Calc Sheet
+                </button>
+                <button onClick={() => handlePrint("email")} className="flex items-center gap-1 text-xs bg-blue-600/20 border border-blue-500/30 text-blue-300 px-3 py-1.5 rounded-lg hover:bg-blue-600/30 ml-1">
+                  ✉ Email
                 </button>
               </div>
               <div className="grid md:grid-cols-2 gap-4">

@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
 import { Printer } from "lucide-react";
-import { openNuclearReport } from "@/lib/openNuclearReport";
+import { openNuclearReport, type NuclearReportConfig } from "@/lib/openNuclearReport";
+import { emailCalcSheet } from "@/lib/emailCalcSheet";
+import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -310,9 +312,10 @@ export default function VolumetricActivationEstimator() {
   const [tCoolStr, setTCoolStr] = useState("10");      // yr
   const [shown, setShown] = useState(false);
 
-  function handlePrint() {
+  async function handlePrint(action: "print" | "email" = "print") {
+    if (!canCalc) { toast.error("Enter material, mass, neutron flux, and irradiation time before printing."); return; }
     if (!result) return;
-    openNuclearReport({
+    const cfg: NuclearReportConfig = {
       title:    "Neutron Activation Waste Classification — Volumetric Screening",
       subtitle: `10 CFR 61.55 Screening · ${result.mass_g >= 1000 ? `${(result.mass_g/1000).toFixed(0)} kg` : `${result.mass_g.toFixed(0)} g`} ${matKey} · ${tCoolStr} yr cooled`,
       standard: "10 CFR 61.55 · 10 CFR 20.1402 · NUREG-1640 · NUREG/CR-4289 · ASTM E261",
@@ -390,7 +393,9 @@ export default function VolumetricActivationEstimator() {
         "ASTM E261 — Standard Practice for Determining Neutron Fluence and Fluence Rate",
         "IAEA TRS-389 — Radiological Characterization of Shut Down Nuclear Reactors",
       ],
-    });
+    };
+    if (action === "print") openNuclearReport(cfg);
+    else await emailCalcSheet(cfg);
   }
 
   const canCalc = useMemo(() => {
@@ -560,8 +565,11 @@ export default function VolumetricActivationEstimator() {
                 <Activity className="w-4 h-4 text-primary" />
                 <p className="text-sm font-bold text-foreground">Per-nuclide specific activity</p>
                 <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider ml-auto">{result.nuclides.length} pathways</span>
-                <button onClick={handlePrint} className="flex items-center gap-1 text-[11px] bg-primary text-primary-foreground px-2 py-1 rounded hover:bg-primary/90 ml-2">
+                <button onClick={() => handlePrint()} className="flex items-center gap-1 text-[11px] bg-primary text-primary-foreground px-2 py-1 rounded hover:bg-primary/90 ml-2">
                   <Printer className="w-3 h-3" /> Print
+                </button>
+                <button onClick={() => handlePrint("email")} className="flex items-center gap-1 text-[11px] bg-blue-600/20 border border-blue-500/30 text-blue-300 px-2 py-1 rounded hover:bg-blue-600/30 ml-1">
+                  ✉ Email
                 </button>
               </div>
               <div className="overflow-x-auto">

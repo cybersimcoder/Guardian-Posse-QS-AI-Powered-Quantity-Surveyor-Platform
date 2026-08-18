@@ -16,7 +16,9 @@ import {
 } from "recharts";
 import { Clock, AlertTriangle, CheckCircle2, TrendingDown, DollarSign, Printer } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { openNuclearReport } from "@/lib/openNuclearReport";
+import { openNuclearReport, type NuclearReportConfig } from "@/lib/openNuclearReport";
+import { emailCalcSheet } from "@/lib/emailCalcSheet";
+import { toast } from "sonner";
 
 // ── Nuclide data (practical DIS candidates — half-life < 200 yr) ─────────────
 interface DisNuclide {
@@ -163,8 +165,9 @@ export default function DecayStorageCalculator() {
 
   const needsDIS = currentClass !== "Exempt" && currentClass !== "Class A";
 
-  function handlePrint() {
-    openNuclearReport({
+  async function handlePrint(action: "print" | "email" = "print") {
+    if (!(c0 > 0)) { toast.error("Select a nuclide and enter initial concentration before printing."); return; }
+    const cfg: NuclearReportConfig = {
       title:    "Radioactive Waste Decay-in-Storage Assessment",
       subtitle: `${nuclide?.name ?? nuclideSymbol} — 10 CFR 61.56 Decay-in-Storage Evaluation`,
       standard: "10 CFR 61.55 · 10 CFR 61.56 · NRC Branch Technical Position on DIS",
@@ -220,7 +223,9 @@ export default function DecayStorageCalculator() {
         "NRC Branch Technical Position on DIS — Decay-in-storage for short-lived radionuclides",
         "NRC Information Notice 2013-20 — LLW disposal cost trends and classification considerations",
       ],
-    });
+    };
+    if (action === "print") openNuclearReport(cfg);
+    else await emailCalcSheet(cfg);
   }
 
   // ── Bridge: publish post-decay snapshot to Waste Class Calculator (B3) ────
@@ -356,8 +361,11 @@ export default function DecayStorageCalculator() {
         {c0 > 0 && (
           <>
             <div className="flex justify-end">
-              <button onClick={handlePrint} className="flex items-center gap-1 text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90">
+              <button onClick={() => handlePrint()} className="flex items-center gap-1 text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90">
                 <Printer className="w-3 h-3" /> Print Calc Sheet
+              </button>
+              <button onClick={() => handlePrint("email")} className="flex items-center gap-1 text-xs bg-blue-600/20 border border-blue-500/30 text-blue-300 px-3 py-1.5 rounded-lg hover:bg-blue-600/30 ml-1">
+                ✉ Email
               </button>
             </div>
             {/* Current class & DIS verdict */}

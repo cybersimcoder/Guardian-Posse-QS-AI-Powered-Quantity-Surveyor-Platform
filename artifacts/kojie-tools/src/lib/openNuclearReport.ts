@@ -7,9 +7,10 @@
  *
  * No runtime dependencies — pure DOM/string generation.
  *
- * Usage:
- *   import { openNuclearReport } from "@/lib/openNuclearReport";
- *   openNuclearReport({ title, standard, inputs, results, ... });
+ * Exports:
+ *   generateDocNumber()        — sequential CALC-YYYY-MM-DD-NNN using localStorage
+ *   buildNuclearReportHtml()   — pure HTML string builder (use for email delivery)
+ *   openNuclearReport()        — build + open in new browser tab
  */
 
 export type ReportStatus = "PASS" | "FAIL" | "WARN" | "INFO" | "ND";
@@ -40,7 +41,7 @@ export interface NuclearReportConfig {
   title:      string;            // e.g. "RAM Transport Index Calculation Sheet"
   subtitle?:  string;            // e.g. "DOT Radioactive Material Shipping Determination"
   standard:   string;            // e.g. "49 CFR 173.403 / 173.416"
-  docNumber?: string;            // optional calc sheet number
+  docNumber?: string;            // optional calc sheet number (auto-generated if omitted)
 
   // ── Survey / job header ─────────────────────────────────────────────────────
   surveyId?:   string;
@@ -70,6 +71,19 @@ export interface NuclearReportConfig {
   };
 }
 
+// ── Document control number ────────────────────────────────────────────────────
+/**
+ * Generates a sequential document control number for the current calendar day.
+ * Format: CALC-YYYY-MM-DD-NNN (NNN resets each day, persisted in localStorage).
+ */
+export function generateDocNumber(): string {
+  const today   = new Date().toISOString().slice(0, 10); // "2026-08-18"
+  const key     = `gp-calc-docnum-${today}`;
+  const counter = parseInt(localStorage.getItem(key) ?? "0", 10) + 1;
+  localStorage.setItem(key, String(counter));
+  return `CALC-${today}-${String(counter).padStart(3, "0")}`;
+}
+
 // ── Status chip styling ────────────────────────────────────────────────────────
 function statusChip(s?: ReportStatus): string {
   if (!s) return "";
@@ -84,7 +98,7 @@ function statusChip(s?: ReportStatus): string {
   return `<span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:0.05em;background:${m.bg};color:${m.color}">${s}</span>`;
 }
 
-function row(status?: ReportStatus): string {
+function rowBg(status?: ReportStatus): string {
   if (!status) return "#ffffff";
   return status === "PASS" ? "#f0fdf4" : status === "FAIL" ? "#fff5f5" : status === "WARN" ? "#fffbeb" : "#eff6ff";
 }
@@ -100,10 +114,16 @@ function field(label: string, value: string): string {
   </div>`;
 }
 
-// ── Main export ────────────────────────────────────────────────────────────────
-export function openNuclearReport(cfg: NuclearReportConfig): void {
-  const now = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-  const time = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+// ── Pure HTML builder ──────────────────────────────────────────────────────────
+/**
+ * Builds the full HTML string for a nuclear calculation sheet.
+ * Pure function — no DOM side effects. Use this to get the HTML for email delivery.
+ * If cfg.docNumber is not set a new sequential number is generated automatically.
+ */
+export function buildNuclearReportHtml(cfg: NuclearReportConfig): string {
+  const now     = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  const time    = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+  const docNum  = cfg.docNumber || generateDocNumber();
 
   // ── Header block ────────────────────────────────────────────────────────────
   const headerFields = [
@@ -195,7 +215,7 @@ export function openNuclearReport(cfg: NuclearReportConfig): void {
         </thead>
         <tbody>
           ${cfg.pointTable.rows.map((r2, i) => `
-          <tr style="background:${r2.status ? row(r2.status) : i%2===0?"#ffffff":"#f8fafc"}">
+          <tr style="background:${r2.status ? rowBg(r2.status) : i%2===0?"#ffffff":"#f8fafc"}">
             ${r2.cells.map(c2 => `<td style="padding:5px 8px;border:1px solid #e2e8f0;text-align:center;font-family:'Courier New',monospace;color:#0f172a">${esc(c2)}</td>`).join("")}
             <td style="padding:5px 8px;border:1px solid #e2e8f0;text-align:center">${statusChip(r2.status)}</td>
           </tr>`).join("")}
@@ -221,7 +241,7 @@ export function openNuclearReport(cfg: NuclearReportConfig): void {
         </thead>
         <tbody>
           ${cfg.results.map(res => `
-          <tr style="background:${row(res.status)}">
+          <tr style="background:${rowBg(res.status)}">
             <td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:700;color:#0f172a">${esc(res.label)}</td>
             <td style="padding:8px 10px;border:1px solid #e2e8f0;text-align:right;font-family:'Courier New',monospace;font-size:14px;font-weight:800;color:#0f172a">${esc(res.value)}</td>
             <td style="padding:8px 10px;border:1px solid #e2e8f0;color:#64748b;font-family:'Courier New',monospace;font-size:11px">${esc(res.unit ?? "")}</td>
@@ -277,12 +297,12 @@ export function openNuclearReport(cfg: NuclearReportConfig): void {
     </table>`;
 
   // ── Full HTML document ────────────────────────────────────────────────────────
-  const html = `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>${esc(cfg.title)}</title>
+  <title>${esc(docNum)} · ${esc(cfg.title)}</title>
   <style>
     @page { size: letter portrait; margin: 0.75in 0.75in 0.75in 0.75in; }
     * { box-sizing: border-box; }
@@ -301,7 +321,7 @@ export function openNuclearReport(cfg: NuclearReportConfig): void {
   <div class="no-print" style="position:fixed;top:0;left:0;right:0;background:#0f172a;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.4)">
     <div style="display:flex;align-items:center;gap:12px">
       <span style="font-size:11px;font-weight:800;color:#f1f5f9;letter-spacing:0.1em;text-transform:uppercase;font-family:Arial,sans-serif">Guardian Posse® Kojie Nuclear Tools</span>
-      <span style="font-size:10px;color:#64748b;font-family:Arial,sans-serif">— Radiological Calculation Sheet</span>
+      <span style="font-size:10px;color:#64748b;font-family:Arial,sans-serif">— ${esc(docNum)}</span>
     </div>
     <button onclick="window.print()"
       style="background:#c9a227;color:#0f172a;border:none;border-radius:6px;padding:7px 20px;font-size:12px;font-weight:800;cursor:pointer;letter-spacing:0.05em;font-family:Arial,sans-serif">
@@ -318,7 +338,7 @@ export function openNuclearReport(cfg: NuclearReportConfig): void {
       <div style="background:#0f172a;color:#f1f5f9;padding:14px 18px;border-radius:4px 4px 0 0;display:flex;align-items:center;justify-content:space-between">
         <div>
           <div style="font-size:9px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:4px;font-family:Arial,sans-serif">
-            Guardian Posse® Kojie Nuclear Tools · Radiological Calculation Sheet${cfg.docNumber ? ` · ${esc(cfg.docNumber)}` : ""}
+            Guardian Posse® Kojie Nuclear Tools · ${esc(docNum)}
           </div>
           <div style="font-size:18px;font-weight:800;font-family:Arial,sans-serif;line-height:1.2">${esc(cfg.title)}</div>
           ${cfg.subtitle ? `<div style="font-size:12px;color:#94a3b8;margin-top:3px;font-family:Arial,sans-serif">${esc(cfg.subtitle)}</div>` : ""}
@@ -362,8 +382,17 @@ export function openNuclearReport(cfg: NuclearReportConfig): void {
   </div>
 </body>
 </html>`;
+}
 
-  const win = window.open("", "_blank");
+// ── Tab opener (browser-only) ──────────────────────────────────────────────────
+/**
+ * Builds the calc sheet HTML and opens it in a new browser tab.
+ * Automatically generates a document control number if cfg.docNumber is not set.
+ */
+export function openNuclearReport(cfg: NuclearReportConfig): void {
+  const docNum = cfg.docNumber || generateDocNumber();
+  const html   = buildNuclearReportHtml({ ...cfg, docNumber: docNum });
+  const win    = window.open("", "_blank");
   if (win) {
     win.document.write(html);
     win.document.close();

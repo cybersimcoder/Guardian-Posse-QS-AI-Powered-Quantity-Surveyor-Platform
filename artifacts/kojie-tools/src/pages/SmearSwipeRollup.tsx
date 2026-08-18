@@ -32,7 +32,9 @@ import { useState, useMemo } from "react";
 import { ClipboardList, Plus, Trash2, AlertTriangle, CheckCircle2, Download, Info, Printer } from "lucide-react";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
-import { openNuclearReport } from "@/lib/openNuclearReport";
+import { openNuclearReport, type NuclearReportConfig } from "@/lib/openNuclearReport";
+import { emailCalcSheet } from "@/lib/emailCalcSheet";
+import { toast } from "sonner";
 
 const bg = "#080b0d";
 const card = "#0f1316";
@@ -238,8 +240,9 @@ export default function SmearSwipeRollup() {
     return L.join("\n");
   };
 
-  function handlePrint() {
-    openNuclearReport({
+  async function handlePrint(action: "print" | "email" = "print") {
+    if (stats.N === 0) { toast.error("Add smear measurements before printing."); return; }
+    const cfg: NuclearReportConfig = {
       title:    "Smear / Swipe Survey Unit — Removable Contamination Rollup",
       subtitle: `MARSSIM Class ${marssimClass} Survey Unit · ${suName || suId || "SU"}`,
       standard: "NUREG-1575 Rev.1 (MARSSIM) §5–6 · 10 CFR 835 App D · NRC RG 1.86 · NUREG-1507",
@@ -314,7 +317,9 @@ export default function SmearSwipeRollup() {
         "ANSI N13.12 — Control of Radioactive Surface Contamination",
         "Currie L.A. (1968) — Limits for qualitative detection and quantitative determination. Anal. Chem. 40:586",
       ],
-    });
+    };
+    if (action === "print") openNuclearReport(cfg);
+    else await emailCalcSheet(cfg);
   }
 
   const downloadReport = async () => {
@@ -427,7 +432,8 @@ export default function SmearSwipeRollup() {
               Markdown deliverable: survey unit setup, applied limits, all smear rows with per-smear pass/fail, rollup statistics, MARSSIM coverage check, code basis — sha256-fingerprinted on inputs.
             </p>
           </div>
-          <button onClick={handlePrint} style={{ ...btnPrimary, background: "#0f172a", border: "1px solid #334155" }} data-testid="print-rollup"><Printer style={{ width: 16, height: 16 }} /> Print Calc Sheet</button>
+          <button onClick={() => handlePrint()} style={{ ...btnPrimary, background: "#0f172a", border: "1px solid #334155" }} data-testid="print-rollup"><Printer style={{ width: 16, height: 16 }} /> Print Calc Sheet</button>
+          <button onClick={() => handlePrint("email")} style={{ ...btnPrimary, background: "#1d4ed8", border: "1px solid #1e40af", marginLeft: 8 }} data-testid="email-rollup">✉ Email</button>
           <button onClick={downloadReport} style={btnPrimary} data-testid="download-rollup"><Download style={{ width: 16, height: 16 }} /> Download .md report</button>
         </div>
 

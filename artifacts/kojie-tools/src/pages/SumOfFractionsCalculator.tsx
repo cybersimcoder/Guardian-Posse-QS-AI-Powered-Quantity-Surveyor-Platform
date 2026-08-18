@@ -22,7 +22,9 @@ import {
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
-import { openNuclearReport } from "@/lib/openNuclearReport";
+import { openNuclearReport, type NuclearReportConfig } from "@/lib/openNuclearReport";
+import { emailCalcSheet } from "@/lib/emailCalcSheet";
+import { toast } from "sonner";
 import { findNuclide } from "@/ontology";
 
 // ── Volumetric Release screening levels (pCi/g) ───────────────────────────────
@@ -260,7 +262,9 @@ export default function SumOfFractionsCalculator() {
     { key: "dac",        label: "④ Mixed Airborne (DAC)",          short: "Mixed Airborne DAC" },
   ];
 
-  const handlePrint = () => openNuclearReport({
+  const handlePrint = async (action: "print" | "email" = "print") => {
+    if (currentSOF === 0) { toast.error("Add at least one nuclide measurement before printing."); return; }
+    const cfg: NuclearReportConfig = {
     title:    "Sum-of-Fractions Radiological Survey Unit Assessment",
     subtitle: `MARSSIM ${MODES.find(m2 => m2.key === mode)?.label ?? mode} Mode`,
     standard: "NUREG-1575 Rev.1 (MARSSIM) · 10 CFR 20.1402 · 10 CFR 61.55 · NRC RG 1.86",
@@ -317,7 +321,10 @@ export default function SumOfFractionsCalculator() {
       "NRC RG 1.86 — Termination of Operating Licenses; surface contamination limits",
       "ANSI N13.12 — Control of Radioactive Surface Contamination on Materials and Facilities",
     ],
-  });
+  };
+    if (action === "print") openNuclearReport(cfg);
+    else await emailCalcSheet(cfg);
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground px-4 sm:px-6 py-10">
@@ -803,7 +810,7 @@ export default function SumOfFractionsCalculator() {
               </h2>
             </div>
             <button
-              onClick={handlePrint}
+              onClick={() => handlePrint()}
               className="flex items-center gap-2 text-xs bg-primary text-primary-foreground px-4 py-2 rounded-lg font-bold hover:bg-primary/90 transition-colors"
             >
               <Printer className="w-3.5 h-3.5" /> Print / Save PDF
