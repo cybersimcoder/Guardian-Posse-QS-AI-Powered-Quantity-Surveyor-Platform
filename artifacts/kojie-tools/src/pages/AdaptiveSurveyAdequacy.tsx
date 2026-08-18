@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
-import { CheckCircle2, Calculator, BookOpen, AlertTriangle, BarChart2 } from "lucide-react";
+import { CheckCircle2, Calculator, BookOpen, AlertTriangle, BarChart2, Printer } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 
 // Adaptive sample-size calculator for MARSSIM WRS / Sign tests.
 // Given current N samples (mean & sd), DCGL_W, σ background, and α/β risks,
@@ -153,6 +154,75 @@ export default function AdaptiveSurveyAdequacy() {
     : out.pPass >= 0.5 ? `CONTINUE — collect ${out.nAdd} more sample(s)`
     : "REVIEW — large mean shift required, contamination likely";
 
+  function handlePrint() {
+    openNuclearReport({
+      title:    "MARSSIM Adaptive Survey Adequacy Assessment",
+      subtitle: "Bayesian Stop-or-Continue Decision — NUREG-1575 §5.5.2.5",
+      standard: "NUREG-1575 Rev.1 (MARSSIM) §5.5.2.5 · §8.3 · §8.4 · 10 CFR 20.1402 · ANSI N13.30",
+      date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      inputs: [
+        { label: "Current N (samples)",      value: n.toString() },
+        { label: "Sample Mean (x̄)",          value: mean, unit: "dpm/100cm²" },
+        { label: "Sample Std Dev (s)",        value: sd, unit: "dpm/100cm²" },
+        { label: "DCGL_W",                   value: dcgl, unit: "dpm/100cm²" },
+        { label: "Background Sigma (σ_B)",   value: sigmaB, unit: "dpm/100cm²" },
+        { label: "α (Type I error)",          value: alpha },
+        { label: "β (Type II error)",         value: beta },
+        { label: "Confidence Target",         value: confTarget, unit: "%" },
+      ],
+      calcChain: [
+        {
+          step:    "Combined Standard Deviation",
+          formula: "σ_combined = √(s² + σ_B²)",
+          result:  `σ_combined = ${out.sCombined.toFixed(2)} dpm/100cm²`,
+        },
+        {
+          step:    "Effect Size (Δ = headroom to DCGL)",
+          formula: `Δ = DCGL − x̄ = ${dcgl} − ${mean}`,
+          result:  `Δ = ${out.delta.toFixed(2)} dpm/100cm² (${out.delta > 0 ? "positive = headroom available" : "NEGATIVE = already exceeds DCGL"})`,
+        },
+        {
+          step:    "Posterior Probability of Passing",
+          formula: "P(pass) from t-distribution with T = Δ / σ_combined",
+          result:  `T = ${out.tStat.toFixed(3)} · P(pass) = ${isFinite(out.pPass) ? `${(out.pPass * 100).toFixed(1)}%` : "—"}`,
+        },
+        {
+          step:    "MARSSIM N_min Recomputation",
+          formula: "N_min = [(z_α + z_β) × σ_combined / Δ]² per NUREG-1575 §5.5.2.5",
+          result:  isFinite(out.Nmarssim) ? `N_min = ${out.Nmarssim} · Additional needed: ${out.nAddInfeasible ? `> ${out.N_CAP.toLocaleString()} (infeasible)` : out.nAdd.toString()}` : "Not calculable (Δ ≤ 0)",
+        },
+        {
+          step:    "Δ/σ Relative Shift",
+          formula: "Δ/σ = (DCGL − x̄) / σ_combined",
+          result:  `${out.dOverSigma.toFixed(2)} σ (${out.dOverSigma >= 1 ? "well separated" : out.dOverSigma >= 0.5 ? "marginal" : "poor"})`,
+        },
+      ],
+      results: [
+        { label: "Posterior P(pass)",        value: isFinite(out.pPass) ? `${(out.pPass * 100).toFixed(1)}%` : "—",           status: out.pPass >= 0.95 ? "PASS" : out.pPass >= 0.5 ? "INFO" : "WARN" as const },
+        { label: "Headroom to DCGL (Δ)",     value: `${out.delta.toFixed(1)} dpm/100cm²`,                                     status: out.delta > 0 ? "PASS" : "FAIL" as const },
+        { label: "Combined σ",               value: `${out.sCombined.toFixed(1)} dpm/100cm²`,                                 status: "INFO" as const },
+        { label: "Δ/σ Relative Shift",       value: out.dOverSigma.toFixed(2),                                                status: out.dOverSigma >= 1 ? "PASS" : out.dOverSigma >= 0.5 ? "INFO" : "WARN" as const },
+        { label: "MARSSIM N_min",            value: isFinite(out.Nmarssim) ? out.Nmarssim.toString() : "∞ (Δ ≤ 0)",           status: out.nAdd === 0 ? "PASS" : out.nAddInfeasible ? "FAIL" : "WARN" as const },
+        { label: "Additional Samples Needed",value: out.nAddInfeasible ? `> ${out.N_CAP.toLocaleString()} (infeasible)` : out.nAdd.toString(), status: out.nAdd === 0 ? "PASS" : out.nAddInfeasible ? "FAIL" : "WARN" as const },
+        { label: "Recommendation",           value: verdict.split(" — ")[0] || verdict,                                       status: out.pPass >= 0.95 ? "PASS" : out.delta <= 0 ? "FAIL" : "WARN" as const },
+      ],
+      findings: [
+        verdict,
+        ...(out.delta <= 0 ? ["CRITICAL: Sample mean ≥ DCGL. This survey unit CANNOT pass regardless of additional sampling. Remediation required before final status survey."] : []),
+        ...(out.nAddInfeasible ? [`INFEASIBLE: > ${out.N_CAP.toLocaleString()} additional samples required to achieve target confidence. Reduce measurement variance or revisit DCGL assumptions.`] : []),
+        ...(out.pPass >= 0.95 ? ["Survey unit meets target confidence. Proceed to final WRS/Sign Test per NUREG-1575 §8.3–8.4 for regulatory clearance."] : []),
+      ],
+      references: [
+        "NUREG-1575 Rev.1 (MARSSIM) §5.5.2.5 — Adaptive sampling: when to stop collecting data",
+        "NUREG-1575 Rev.1 §8.3 — Sign Test methodology for Class 2/3 survey units",
+        "NUREG-1575 Rev.1 §8.4 — Wilcoxon Rank-Sum Test for Class 1 survey units",
+        "10 CFR 20.1402 — Radiological criteria for license termination (unrestricted use)",
+        "ANSI N13.30 — Performance Criteria for Radiobioassay (instrument MDC methodology)",
+        "Currie L.A. (1968) — Limits for qualitative detection and quantitative determination",
+      ],
+    });
+  }
+
   const verdictColor = !isFinite(out.pPass) ? muted
     : out.delta <= 0 ? danger
     : out.pPass >= 0.95 ? teal
@@ -209,6 +279,9 @@ export default function AdaptiveSurveyAdequacy() {
             <div className="p-4 rounded-xl border" style={{ borderColor: `${verdictColor}55`, background: `${verdictColor}11` }}>
               <div className="text-[13px] font-mono uppercase tracking-widest" style={{ color: muted }}>Recommendation</div>
               <div className="text-lg font-bold mt-1" style={{ color: verdictColor }}>{verdict}</div>
+              <button onClick={handlePrint} className="mt-3 flex items-center gap-1 text-xs bg-background/40 border px-3 py-1.5 rounded-lg hover:bg-background/60 w-fit" style={{ borderColor: border, color: muted }}>
+                <Printer className="w-3 h-3" /> Print Calc Sheet
+              </button>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {[

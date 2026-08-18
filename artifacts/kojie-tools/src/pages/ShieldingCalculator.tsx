@@ -6,7 +6,8 @@
  * Covers lead, concrete, iron, and water/HDPE for common D&D gamma emitters.
  */
 import { useState, useMemo, useEffect } from "react";
-import { ShieldCheck, AlertTriangle, Info, ZapOff } from "lucide-react";
+import { ShieldCheck, AlertTriangle, Info, ZapOff, Printer } from "lucide-react";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
 import {
@@ -121,6 +122,102 @@ export default function ShieldingCalculator() {
   }));
 
   const noShieldingNeeded = H0 <= target;
+
+  function handlePrint() {
+    openNuclearReport({
+      title:    "Photon Shielding Design Calculation Sheet",
+      subtitle: mode === "thickness"
+        ? "Required Shielding Thickness — HVL Method (Narrow-Beam, Conservative)"
+        : "Dose Rate After Shielding — HVL Attenuation Method",
+      standard: "NCRP Report 49 · NCRP Report 151 · 10 CFR 835.603 · Shultis & Faw (2000) Ch. 7",
+      date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      inputs: [
+        { label: "Source Nuclide",            value: `${nuclide.name} (${nuclide.symbol})` },
+        { label: "Primary Photon Energy",     value: nuclide.primaryMeV, unit: "MeV" },
+        { label: "Half-Life",                 value: nuclide.halfLife },
+        { label: "Gamma Constant (Γ)",        value: nuclide.gammaSI.toExponential(3), unit: "mR·m²/(mCi·hr)" },
+        { label: "Source Activity",           value: activityCi, unit: "Ci" },
+        { label: "Reference Distance",        value: distM, unit: "m" },
+        { label: "Unshielded Dose Rate (H₀)", value: H0.toFixed(3), unit: "mrem/hr" },
+        ...(mode === "thickness"
+          ? [{ label: "Design Target Dose Rate", value: targetMremHr, unit: "mrem/hr" }]
+          : MATERIALS.map(m => ({ label: `${m.label} Thickness`, value: userThick[m.key], unit: "cm" }))),
+      ],
+      calcChain: [
+        {
+          step:    "Point-Source Dose Rate (Unshielded)",
+          formula: `H₀ = Γ × A / r² = ${nuclide.gammaSI.toExponential(3)} × ${A.toFixed(4)} Ci / (${r.toFixed(2)} m)²`,
+          result:  `H₀ = ${fmtDose(H0)}`,
+        },
+        ...(mode === "thickness" && !noShieldingNeeded ? [
+          {
+            step:    "Required Half-Value Layers",
+            formula: `N_HVL = log₂(H₀ / H_target) = log₂(${H0.toFixed(3)} / ${target.toFixed(3)})`,
+            result:  `N_HVL = ${nHvl(H0, target).toFixed(3)}`,
+          },
+          {
+            step:    "Thickness per Material = N_HVL × HVL_material",
+            formula: "Narrow-beam (no buildup) — conservative upper bound",
+            result:  MATERIALS.map(m => `${m.label.split(" ")[0]}: ${fmtThick(thickness[m.key])}`).join(" · "),
+          },
+        ] : []),
+        ...(mode === "dose" ? [{
+          step:    "Transmitted Dose Rate — H = H₀ × 2^(−x/HVL)",
+          formula: "Applied for each material at the specified thickness",
+          result:  MATERIALS.map(m => `${m.label.split(" ")[0]} (${userThick[m.key]} cm): ${fmtDose(attenuatedDose[m.key])}`).join(" · "),
+        }] : []),
+      ],
+      results: [
+        { label: "Unshielded H₀", value: fmtDose(H0),
+          status: H0 >= 100000 ? "FAIL" : H0 >= 100 ? "WARN" : H0 >= 5 ? "INFO" : "PASS" as const },
+        ...(noShieldingNeeded && mode === "thickness" ? [
+          { label: "Shielding Required", value: "NO — H₀ ≤ target", status: "PASS" as const,
+            note: `${fmtDose(H0)} already meets ${fmtDose(target)} ALARA goal` },
+        ] : []),
+        ...(mode === "thickness" && !noShieldingNeeded ? MATERIALS.map(m => ({
+          label:  `Thickness — ${m.label.split(" ")[0]} (ρ = ${m.density})`,
+          value:  fmtThick(thickness[m.key]),
+          unit:   `(HVL = ${nuclide.hvl[m.key].toFixed(2)} cm)`,
+          status: "INFO" as const,
+        })) : []),
+        ...(mode === "dose" ? MATERIALS.map(m => ({
+          label:  `Transmitted — ${m.label.split(" ")[0]} at ${userThick[m.key]} cm`,
+          value:  fmtDose(attenuatedDose[m.key]),
+          status: (attenuatedDose[m.key] >= 100000 ? "FAIL" : attenuatedDose[m.key] >= 100 ? "WARN" : attenuatedDose[m.key] >= 5 ? "INFO" : "PASS") as "FAIL" | "WARN" | "INFO" | "PASS",
+        })) : []),
+      ],
+      pointTable: {
+        headers: ["Distance (m)", "H₀ Unshielded (mrem/hr)", "10 CFR 835.603 Posting"],
+        rows: distanceTable.map(row => ({
+          cells: [
+            `${row.d} m`,
+            row.dose >= 1000 ? `${(row.dose / 1000).toFixed(1)} rem/hr` : `${row.dose.toFixed(1)} mrem/hr`,
+            row.dose >= 100000 ? "Very High Radiation Area (≥500 rem/hr)"
+              : row.dose >= 100 ? "High Radiation Area (≥100 mrem/hr)"
+              : row.dose >= 5   ? "Radiation Area (≥5 mrem/hr)"
+              : "No posting required",
+          ],
+          status: (row.dose >= 100000 ? "FAIL" : row.dose >= 100 ? "WARN" : row.dose >= 5 ? "INFO" : "PASS") as "FAIL" | "WARN" | "INFO" | "PASS",
+        })),
+      },
+      findings: [
+        ...(noShieldingNeeded && mode === "thickness" ? ["No shielding required — H₀ already at or below the design target dose rate."] : []),
+        ...(!noShieldingNeeded && mode === "thickness" ? [
+          `Minimum required: lead ${fmtThick(thickness.lead)}, concrete ${fmtThick(thickness.concrete)}, steel ${fmtThick(thickness.iron)}, water ${fmtThick(thickness.water)}.`,
+          "CONSERVATIVE NOTE: Narrow-beam (no buildup factor included). Actual attenuation in broad-beam geometry will be better. Consult a licensed Health Physicist for final design.",
+        ] : []),
+        `10 CFR 835.603 postings: RA ≥5 mrem/hr · HRA ≥100 mrem/hr · VHRA ≥500,000 mrem/hr (at 30 cm from source or nearest accessible surface).`,
+      ],
+      references: [
+        "NCRP Report 49 — Structural Shielding Design and Evaluation for Medical Use of X-Rays (1976)",
+        "NCRP Report 151 — Structural Shielding Design for Medical X-Ray Imaging Facilities (2005)",
+        "Shultis & Faw — Radiation Shielding (2000), Chapter 7: Point-Kernel Methods",
+        "Turner — Atoms, Radiation, and Radiation Protection, 3rd Ed. (2007)",
+        "10 CFR 835.603 — Radiation area posting requirements (RA / HRA / VHRA definitions)",
+        "DOE-STD-1098-2008 §3 — Radiological area definitions and posting requirements",
+      ],
+    });
+  }
 
   return (
     <>
@@ -289,7 +386,12 @@ export default function ShieldingCalculator() {
           <>
             {/* Thickness table */}
             <div className="rounded-2xl border border-border bg-card p-6">
-              <h3 className="font-display font-bold mb-4">Required Shielding Thickness</h3>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-display font-bold">Required Shielding Thickness</h3>
+                <button onClick={handlePrint} className="flex items-center gap-1 text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90">
+                  <Printer className="w-3 h-3" /> Print Calc Sheet
+                </button>
+              </div>
               <div className="grid md:grid-cols-2 gap-4">
                 {MATERIALS.map(m => (
                   <div key={m.key} className="rounded-xl border p-4 flex items-center gap-4"

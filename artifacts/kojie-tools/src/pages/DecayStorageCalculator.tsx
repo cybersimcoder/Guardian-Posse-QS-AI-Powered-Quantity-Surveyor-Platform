@@ -14,8 +14,9 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ReferenceLine, ResponsiveContainer, Legend,
 } from "recharts";
-import { Clock, AlertTriangle, CheckCircle2, TrendingDown, DollarSign } from "lucide-react";
+import { Clock, AlertTriangle, CheckCircle2, TrendingDown, DollarSign, Printer } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 
 // ── Nuclide data (practical DIS candidates — half-life < 200 yr) ─────────────
 interface DisNuclide {
@@ -162,6 +163,66 @@ export default function DecayStorageCalculator() {
 
   const needsDIS = currentClass !== "Exempt" && currentClass !== "Class A";
 
+  function handlePrint() {
+    openNuclearReport({
+      title:    "Radioactive Waste Decay-in-Storage Assessment",
+      subtitle: `${nuclide?.name ?? nuclideSymbol} — 10 CFR 61.56 Decay-in-Storage Evaluation`,
+      standard: "10 CFR 61.55 · 10 CFR 61.56 · NRC Branch Technical Position on DIS",
+      date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      inputs: [
+        { label: "Radionuclide",              value: nuclide?.name ? `${nuclide.name} (${nuclideSymbol})` : nuclideSymbol },
+        { label: "Initial Concentration (C₀)", value: conc0 || "—", unit: "Ci/m³" },
+        { label: "Volume",                    value: volume || "—", unit: "ft³" },
+        { label: "Class A Limit",             value: nuclide?.classA != null ? fmtConc(nuclide.classA) : "—", unit: "Ci/m³", note: "10 CFR 61.55 Table 1/2" },
+        { label: "Current Waste Class",       value: currentClass },
+        { label: "Decay-in-Storage Required", value: needsDIS ? "YES" : "NO" },
+      ],
+      calcChain: [
+        {
+          step:    "Initial Classification",
+          formula: "Compare C₀ to 10 CFR 61.55 Table 1 (long-lived) or Table 2 (short-lived) limits",
+          result:  `C₀ = ${c0 > 0 ? c0.toExponential(4) : "0"} Ci/m³ → ${currentClass}`,
+        },
+        {
+          step:    "Exponential Decay",
+          formula: `C(t) = C₀ × e^(−λt) where λ = ln(2) / t½`,
+          result:  needsDIS ? "Tracking decay toward Class A demotion" : "Already Class A or Exempt — no DIS required",
+        },
+        ...(needsDIS && timeToA != null ? [{
+          step:    "Time to Class A Demotion",
+          formula: `t = −ln(Limit_A / C₀) / λ`,
+          result:  `${timeToA.toFixed(2)} years until Class A threshold`,
+        }] : []),
+      ],
+      results: [
+        { label: "Current Waste Class",  value: currentClass,       status: (currentClass === "GTCC" ? "FAIL" : currentClass === "Class C" ? "WARN" : currentClass === "Class B" ? "INFO" : "PASS") as "FAIL" | "WARN" | "INFO" | "PASS" },
+        { label: "DIS Required",         value: needsDIS ? "YES" : "NO", status: (needsDIS ? "WARN" : "PASS") as "WARN" | "PASS" },
+        ...(timeToA != null ? [{ label: "Time to Class A",   value: `${timeToA.toFixed(2)} years`,  status: (timeToA > 30 ? "WARN" : "INFO") as "WARN" | "INFO" }] : []),
+        ...(savingsA != null ? [{ label: "Est. Disposal Cost Savings vs. Dispose Now", value: `$${savingsA.toLocaleString(undefined, {maximumFractionDigits: 0})}`, unit: `for ${volume} ft³`, status: "INFO" as "INFO" }] : []),
+      ],
+      pointTable: milestoneRows.length > 0 ? {
+        headers: ["Milestone", "Time (years)", "Target Class"],
+        rows: milestoneRows.map((r) => ({
+          cells: [`${r.yr} yr`, `${r.conc.toExponential(4)} Ci/m³`, String(r.cls)],
+          status: (r.cls === "Exempt" ? "PASS" : r.cls === "Class A" ? "PASS" : r.cls === "Class B" ? "INFO" : "WARN") as "FAIL" | "WARN" | "INFO" | "PASS",
+        })),
+      } : undefined,
+      findings: [
+        needsDIS
+          ? `DECAY-IN-STORAGE REQUIRED: Current ${currentClass} waste must be stored until it decays to Class A (${timeToA != null ? `~${timeToA.toFixed(1)} years` : "see table"}) before disposal at a standard LLW facility.`
+          : `No DIS required: Waste is already ${currentClass}. Standard LLW disposal procedures apply.`,
+        ...(currentClass === "GTCC" ? ["GTCC WASTE: No licensed commercial near-surface disposal available. DOE management required per 10 CFR 61.55(a)(2)(iv)."] : []),
+        `10 CFR 61.56 waste form requirements apply regardless of class. Confirm waste form stability before transfer.`,
+      ],
+      references: [
+        "10 CFR 61.55 — Waste classification: Table 1 (long-lived), Table 2 (short-lived nuclide limits)",
+        "10 CFR 61.56 — Waste characteristics and stability requirements for near-surface disposal",
+        "NRC Branch Technical Position on DIS — Decay-in-storage for short-lived radionuclides",
+        "NRC Information Notice 2013-20 — LLW disposal cost trends and classification considerations",
+      ],
+    });
+  }
+
   // ── Bridge: publish post-decay snapshot to Waste Class Calculator (B3) ────
   useEffect(() => {
     if (c0 <= 0) return;
@@ -294,6 +355,11 @@ export default function DecayStorageCalculator() {
         {/* Results */}
         {c0 > 0 && (
           <>
+            <div className="flex justify-end">
+              <button onClick={handlePrint} className="flex items-center gap-1 text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90">
+                <Printer className="w-3 h-3" /> Print Calc Sheet
+              </button>
+            </div>
             {/* Current class & DIS verdict */}
             <div className="grid md:grid-cols-2 gap-4">
               <div className="rounded-2xl border p-5"

@@ -29,9 +29,10 @@
  *   10 CFR 20.1402      Unrestricted use criteria (residual radioactivity)
  */
 import { useState, useMemo } from "react";
-import { ClipboardList, Plus, Trash2, AlertTriangle, CheckCircle2, Download, Info } from "lucide-react";
+import { ClipboardList, Plus, Trash2, AlertTriangle, CheckCircle2, Download, Info, Printer } from "lucide-react";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 
 const bg = "#080b0d";
 const card = "#0f1316";
@@ -237,6 +238,85 @@ export default function SmearSwipeRollup() {
     return L.join("\n");
   };
 
+  function handlePrint() {
+    openNuclearReport({
+      title:    "Smear / Swipe Survey Unit — Removable Contamination Rollup",
+      subtitle: `MARSSIM Class ${marssimClass} Survey Unit · ${suName || suId || "SU"}`,
+      standard: "NUREG-1575 Rev.1 (MARSSIM) §5–6 · 10 CFR 835 App D · NRC RG 1.86 · NUREG-1507",
+      surveyId:  suId,
+      date:      new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      facility:  suName,
+      inputs: [
+        { label: "Survey Unit ID",      value: suId    || "—" },
+        { label: "Survey Unit Name",    value: suName  || "—" },
+        { label: "Survey Unit Area",    value: suAreaM2 ? `${suAreaM2} m²` : "—" },
+        { label: "MARSSIM Class",       value: marssimClass },
+        { label: "Number of Smears",    value: smears.length.toString() },
+      ],
+      calcChain: [
+        {
+          step:    "Net CPM per Smear",
+          formula: "Net CPM = Gross CPM − Background CPM (background-corrected for counting geometry)",
+          result:  `${stats.N} smears processed`,
+        },
+        {
+          step:    "Removable Activity (dpm/100 cm²)",
+          formula: "Activity = Net CPM / (Efficiency × Geometry factor × Area factor)",
+          result:  `Mean = ${stats.mean.toFixed(2)} dpm/100cm² · Max = ${stats.max.toFixed(2)} dpm/100cm²`,
+        },
+        {
+          step:    "MDC Determination",
+          formula: "MDC = (2.71 + 4.65√B) / (T × E × A) per Currie (1968)",
+          result:  `${stats.numAboveMdc} of ${stats.N} smears above MDC`,
+        },
+        {
+          step:    "MARSSIM Statistical Summary",
+          formula: `N = ${stats.N} · N_min = ${stats.minN} · SD = ${stats.stdev.toFixed(2)} dpm/100cm²`,
+          result:  stats.allPass ? "PASS — all smears within removable limits" : `FAIL — ${stats.numExceedances} smear(s) exceed removable limit`,
+        },
+      ],
+      results: [
+        { label: "N (smears)",          value: stats.N.toString(),                                      status: "INFO" as const },
+        { label: "Mean (dpm/100cm²)",   value: stats.mean.toFixed(2),                                   status: "INFO" as const },
+        { label: "Std Dev",             value: stats.stdev.toFixed(2),                                  status: "INFO" as const },
+        { label: "Maximum",             value: stats.max.toFixed(2), unit: "dpm/100cm²",                status: "INFO" as const },
+        { label: "Above MDC",           value: `${stats.numAboveMdc} / ${stats.N}`,                    status: stats.numAboveMdc === 0 ? "PASS" : "INFO" as const },
+        { label: "Exceeding Limit",     value: `${stats.numExceedances} / ${stats.N}`,                  status: stats.numExceedances > 0 ? "FAIL" : "PASS" as const },
+        { label: "N ≥ MARSSIM N_min",   value: stats.enoughN ? `YES (${stats.N} ≥ ${stats.minN})` : `NO (${stats.N} < ${stats.minN})`, status: stats.enoughN ? "PASS" : "WARN" as const },
+        { label: "Survey Unit Result",  value: stats.allPass ? "PASS" : "FAIL",                         status: stats.allPass ? "PASS" : "FAIL" as const },
+      ],
+      pointTable: rows.length > 0 ? {
+        headers: ["Smear #", "Net CPM", "Removable (dpm/100cm²)", "MDC (dpm/100cm²)", "Above MDC", "Pass Limit"],
+        rows: rows.map((r, i) => ({
+          cells: [
+            `${i + 1}`,
+            r.netCpm.toFixed(2),
+            r.removableDpm100.toFixed(2),
+            r.mdcDpm100.toFixed(2),
+            r.aboveMdc ? "YES" : "NO",
+            r.passRemovable ? "PASS" : "FAIL",
+          ],
+          status: (!r.passRemovable ? "FAIL" : r.aboveMdc ? "INFO" : "PASS") as "FAIL" | "WARN" | "INFO" | "PASS",
+        })),
+      } : undefined,
+      findings: [
+        stats.allPass
+          ? `Survey unit PASS: All ${stats.N} smears within removable contamination limits. MARSSIM Class ${marssimClass} survey adequate.`
+          : `Survey unit FAIL: ${stats.numExceedances} smear(s) exceed removable contamination limits. Decontamination or reclassification required.`,
+        ...(!stats.enoughN ? [`INSUFFICIENT DATA: ${stats.N} smears collected vs. MARSSIM minimum ${stats.minN}. Collect additional smears to meet NUREG-1575 sampling requirements.`] : []),
+        `10 CFR 835 Appendix D removable limits: alpha ≤ 20 dpm/100cm², beta/gamma ≤ 1,000 dpm/100cm² · NRC RG 1.86: alpha ≤ 100 dpm/100cm², beta/gamma ≤ 5,000 dpm/100cm².`,
+      ],
+      references: [
+        "NUREG-1575 Rev.1 (MARSSIM) — Sections 5–6: Survey Unit Design and Smear Methodology",
+        "NUREG-1507 — Minimum Detectable Concentrations with Typical Radiation Survey Instruments",
+        "10 CFR 835 Appendix D — Surface Contamination Values (DOE facilities)",
+        "NRC RG 1.86 — Termination of Operating Licenses; surface contamination limits",
+        "ANSI N13.12 — Control of Radioactive Surface Contamination",
+        "Currie L.A. (1968) — Limits for qualitative detection and quantitative determination. Anal. Chem. 40:586",
+      ],
+    });
+  }
+
   const downloadReport = async () => {
     const md = await buildReport();
     const blob = new Blob([md], { type: "text/markdown" });
@@ -347,6 +427,7 @@ export default function SmearSwipeRollup() {
               Markdown deliverable: survey unit setup, applied limits, all smear rows with per-smear pass/fail, rollup statistics, MARSSIM coverage check, code basis — sha256-fingerprinted on inputs.
             </p>
           </div>
+          <button onClick={handlePrint} style={{ ...btnPrimary, background: "#0f172a", border: "1px solid #334155" }} data-testid="print-rollup"><Printer style={{ width: 16, height: 16 }} /> Print Calc Sheet</button>
           <button onClick={downloadReport} style={btnPrimary} data-testid="download-rollup"><Download style={{ width: 16, height: 16 }} /> Download .md report</button>
         </div>
 

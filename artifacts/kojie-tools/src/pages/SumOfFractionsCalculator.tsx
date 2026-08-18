@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 import { findNuclide } from "@/ontology";
 
 // ── Volumetric Release screening levels (pCi/g) ───────────────────────────────
@@ -259,7 +260,64 @@ export default function SumOfFractionsCalculator() {
     { key: "dac",        label: "④ Mixed Airborne (DAC)",          short: "Mixed Airborne DAC" },
   ];
 
-  const handlePrint = () => window.print();
+  const handlePrint = () => openNuclearReport({
+    title:    "Sum-of-Fractions Radiological Survey Unit Assessment",
+    subtitle: `MARSSIM ${MODES.find(m2 => m2.key === mode)?.label ?? mode} Mode`,
+    standard: "NUREG-1575 Rev.1 (MARSSIM) · 10 CFR 20.1402 · 10 CFR 61.55 · NRC RG 1.86",
+    surveyId:   sampleId,
+    date:       surveyDate || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+    facility:   facility,
+    location:   location,
+    preparedBy: surveyor,
+    purpose:    surveyUnit,
+    inputs: [
+      { label: "Facility",        value: facility    || "—" },
+      { label: "Location",        value: location    || "—" },
+      { label: "Survey Unit",     value: surveyUnit  || "—" },
+      { label: "Sample ID",       value: sampleId    || "—" },
+      { label: "Survey Date",     value: surveyDate  || "—" },
+      { label: "Prepared By",     value: surveyor    || "—" },
+      { label: "Analysis Mode",   value: MODES.find(m2 => m2.key === mode)?.label ?? mode },
+      { label: "Nuclide Rows",    value: marsRows.length.toString() },
+    ],
+    calcChain: [
+      ...(marsRows.length > 0 ? [{ step: "MARSSIM DCGL Surface — Sum of Fractions", formula: "SOF = Σ(C_i / DCGL_W_i)", result: `SOF = ${sofMars.toFixed(4)} — ${marsPass ? "PASS ≤ 1.0" : "FAIL > 1.0"}` }] : []),
+      ...(wcRows.length > 0 ? [{ step: "10 CFR 61.55 Waste Classification", formula: "SOF_Class = Σ(C_i / Limit_Class_i)", result: `SOF_A = ${sofA.toFixed(4)} · SOF_C = ${sofC_t1.toFixed(4)} → ${wcClass}` }] : []),
+      ...(dacRows.length > 0 ? [{ step: "10 CFR 835 DAC-Based Surface DCGL", formula: "SOF_DAC = Σ(C_i / DAC_Limit_i)", result: `SOF = ${sofDac.toFixed(4)} — ${dacPass ? "PASS ≤ 1.0" : "FAIL > 1.0"}` }] : []),
+      { step: "Overall Determination", formula: "All SOF ≤ 1.0 for PASS", result: currentPass ? "PASS — all modes ≤ 1.0" : "FAIL — one or more modes > 1.0" },
+    ],
+    results: [
+      ...(marsRows.length > 0 ? [{ label: "MARSSIM SOF", value: sofMars.toFixed(4), status: (marsPass ? "PASS" : "FAIL") as "PASS" | "FAIL", note: "NUREG-1575 §8.3 / §9.3" }] : []),
+      ...(wcRows.length > 0 ? [
+        { label: "10 CFR 61.55 Classification", value: `Class ${wcClass}`, status: (wcClass === "GTCC" ? "FAIL" : wcClass === "C" ? "WARN" : "INFO") as "FAIL" | "WARN" | "INFO" },
+        { label: "SOF Class A",   value: sofA.toFixed(4),    status: (sofA <= 1   ? "PASS" : "WARN") as "PASS" | "WARN" },
+        { label: "SOF Class C",   value: sofC_t1.toFixed(4), status: (sofC_t1 <= 1 ? "PASS" : "FAIL") as "PASS" | "FAIL" },
+        { label: "GTCC Present",  value: hasGTCC ? "YES" : "NO", status: (hasGTCC ? "FAIL" : "PASS") as "FAIL" | "PASS" },
+      ] : []),
+      ...(dacRows.length > 0 ? [{ label: "DAC SOF", value: sofDac.toFixed(4), status: (dacPass ? "PASS" : "FAIL") as "PASS" | "FAIL" }] : []),
+      { label: "Overall Result", value: currentPass ? "PASS — all SOF ≤ 1.0" : "FAIL — one or more SOF > 1.0", status: (currentPass ? "PASS" : "FAIL") as "PASS" | "FAIL" },
+    ],
+    pointTable: marsRows.length > 0 ? {
+      headers: ["Nuclide", "Measured (Ci/m²)", "DCGL_W (Ci/m²)", "C/DCGL Fraction", "Result"],
+      rows: marsRows.map(r => ({
+        cells: [r.nuclide?.label ?? r.nuclide?.id ?? "—", r.measured.toExponential(4), r.limit > 0 ? r.limit.toExponential(4) : "—", r.fraction.toFixed(4), r.fraction > 1 ? "FAIL" : "PASS"],
+        status: (r.fraction > 1 ? "FAIL" : r.fraction > 0.5 ? "WARN" : "PASS") as "FAIL" | "WARN" | "INFO" | "PASS",
+      })),
+    } : undefined,
+    findings: [
+      currentPass ? "All sum-of-fractions ≤ 1.0. Survey unit meets applicable DCGL thresholds per NUREG-1575." : "FAIL: One or more SOF > 1.0. Remediate and resurvey, or obtain NRC-approved site-specific release criteria.",
+      ...(hasGTCC ? ["GTCC NUCLIDES PRESENT: No licensed commercial near-surface disposal available. DOE management required. Contact NRC immediately per 10 CFR 61.55(a)(2)(iv)."] : []),
+      ...(wcClass === "C" ? ["CLASS C waste — near-surface disposal at a specifically licensed facility only. 500-year intruder protection period required per 10 CFR 61.56."] : []),
+    ],
+    references: [
+      "NUREG-1575 Rev.1 (MARSSIM) — Survey Design and Implementation for Final Status Surveys",
+      "NUREG-1757 Vol.2 — Consolidated NMSS Decommissioning Guidance",
+      "10 CFR 20.1402 — Radiological criteria for unrestricted use",
+      "10 CFR 61.55 — Waste classification: Table 1 (long-lived), Table 2 (short-lived nuclides)",
+      "NRC RG 1.86 — Termination of Operating Licenses; surface contamination limits",
+      "ANSI N13.12 — Control of Radioactive Surface Contamination on Materials and Facilities",
+    ],
+  });
 
   return (
     <div className="min-h-screen bg-background text-foreground px-4 sm:px-6 py-10">

@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import { Printer } from "lucide-react";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -308,6 +310,89 @@ export default function VolumetricActivationEstimator() {
   const [tCoolStr, setTCoolStr] = useState("10");      // yr
   const [shown, setShown] = useState(false);
 
+  function handlePrint() {
+    if (!result) return;
+    openNuclearReport({
+      title:    "Neutron Activation Waste Classification — Volumetric Screening",
+      subtitle: `10 CFR 61.55 Screening · ${result.mass_g >= 1000 ? `${(result.mass_g/1000).toFixed(0)} kg` : `${result.mass_g.toFixed(0)} g`} ${matKey} · ${tCoolStr} yr cooled`,
+      standard: "10 CFR 61.55 · 10 CFR 20.1402 · NUREG-1640 · NUREG/CR-4289 · ASTM E261",
+      date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      inputs: [
+        { label: "Material",              value: matKey },
+        { label: "Mass",                  value: massStr, unit: "kg" },
+        { label: "Neutron Flux",          value: fluxStr, unit: "n/cm²/s" },
+        { label: "Irradiation Period",    value: tIrrStr, unit: "years" },
+        { label: "Duty Factor",           value: dutyStr, note: "fraction of time at power" },
+        { label: "Cooling Period",        value: tCoolStr, unit: "years (after shutdown)" },
+        { label: "Density",               value: `${result.density_g_cm3} g/cm³` },
+        { label: "Bulk Volume",           value: `${fmt(result.volume_m3, 3)} m³` },
+        { label: "Activation Pathways",   value: `${result.nuclides.length}` },
+      ],
+      calcChain: [
+        {
+          step:    "Saturation Activity per Isotope (Bateman equations)",
+          formula: "A_sat = φ × σ × N_target × (1 − e^(−λ × t_irr × duty))",
+          result:  `${result.nuclides.length} product nuclides computed`,
+        },
+        {
+          step:    "Decay Cooling",
+          formula: `A(t_cool) = A_sat × e^(−λ × t_cool)`,
+          result:  `After ${tCoolStr} yr cooling — controlling nuclide: ${result.controllingNuclide ?? "—"}`,
+        },
+        {
+          step:    "10 CFR 61.55 Table 1 Sum-of-Fractions",
+          formula: "SOF_ClassA = Σ(Bq/g_i / ClassA_limit_i)",
+          result:  `SOF_ClassA = ${result.sumFractionClassA_Table1.toFixed(4)} · SOF_ClassC = ${result.sumFractionClassC_Table1.toFixed(4)}`,
+        },
+        {
+          step:    "Classification Verdict",
+          formula: "SOF_ClassA ≤ 1 → Class A; SOF_ClassC ≤ 1 → Class C; else GTCC",
+          result:  result.verdict,
+        },
+      ],
+      results: [
+        { label: "10 CFR 61.55 Classification", value: result.verdict,
+          status: (result.verdict.includes("GTCC") ? "FAIL" : result.verdict.includes("Class B/C") ? "WARN" : result.verdict.includes("margin") ? "INFO" : "PASS") as "FAIL" | "WARN" | "INFO" | "PASS" },
+        { label: "Controlling Nuclide",          value: result.controllingNuclide ?? "—",   status: "INFO" as const },
+        { label: "SOF Class A (Table 1)",        value: result.sumFractionClassA_Table1.toFixed(4), status: result.sumFractionClassA_Table1 <= 1 ? "PASS" : "WARN" as const },
+        { label: "SOF Class C (Table 1)",        value: result.sumFractionClassC_Table1.toFixed(4), status: result.sumFractionClassC_Table1 <= 1 ? "PASS" : "FAIL" as const },
+        { label: "Short-Lived Pool",             value: `${result.totalShortLived_Ci_m3.toExponential(3)} Ci/m³`, status: "INFO" as const },
+      ],
+      pointTable: result.nuclides.length > 0 ? {
+        headers: ["Nuclide", "Bq/g", "nCi/g", "Frac. Class A", "Frac. Class C"],
+        rows: result.nuclides.map((n) => ({
+          cells: [
+            n.product,
+            n.Bq_per_g.toExponential(3),
+            n.nCi_per_g != null ? n.nCi_per_g.toExponential(3) : "—",
+            n.fractionOfClassA != null ? n.fractionOfClassA.toFixed(4) : "—",
+            n.fractionOfClassC != null ? n.fractionOfClassC.toFixed(4) : "—",
+          ],
+          status: ((n.fractionOfClassC ?? 0) > 1 ? "FAIL" : (n.fractionOfClassA ?? 0) > 1 ? "WARN" : "PASS") as "FAIL" | "WARN" | "INFO" | "PASS",
+        })),
+      } : undefined,
+      findings: [
+        result.verdict.includes("GTCC")
+          ? "GREATER-THAN-CLASS-C: No licensed commercial near-surface disposal available. DOE management required. Contact NRC immediately per 10 CFR 61.55(a)(2)(iv)."
+          : result.verdict.includes("Class B/C")
+          ? "CLASS B/C RANGE: Formal 10 CFR 61.55 SOF calculation required. Near-surface disposal restrictions apply. Contact NRC-licensed disposal facility."
+          : result.verdict.includes("margin")
+          ? `CLASS A (marginal): SOF Class A = ${result.sumFractionClassA_Table1.toFixed(4)} — margin < 2×. Verify with site-specific measurements per NUREG-1640.`
+          : `CLASS A SCREENING: SOF Class A = ${result.sumFractionClassA_Table1.toFixed(4)} — within Class A limits. Feed Bq/g column into formal Waste Classification Calculator for binding determination.`,
+        `Controlling nuclide: ${result.controllingNuclide ?? "—"}. Short-lived pool: ${result.totalShortLived_Ci_m3.toExponential(3)} Ci/m³.`,
+        "This is a CONSERVATIVE SCREENING. For regulatory-binding determination use site-specific flux measurements and formal isotope-specific calculations per NUREG-1640.",
+      ],
+      references: [
+        "10 CFR 61.55 — Waste classification: Table 1 (long-lived), Table 2 (short-lived nuclide limits)",
+        "10 CFR 20.1402 — Radiological criteria for unrestricted use",
+        "NUREG-1640 — Radiological Assessments for Clearance of Equipment and Materials",
+        "NUREG/CR-4289 — Activation Product Inventory for Reactor Decommissioning",
+        "ASTM E261 — Standard Practice for Determining Neutron Fluence and Fluence Rate",
+        "IAEA TRS-389 — Radiological Characterization of Shut Down Nuclear Reactors",
+      ],
+    });
+  }
+
   const canCalc = useMemo(() => {
     const m = parseFloat(massStr); const f = parseFloat(fluxStr);
     const ti = parseFloat(tIrrStr); const d = parseFloat(dutyStr); const tc = parseFloat(tCoolStr);
@@ -475,6 +560,9 @@ export default function VolumetricActivationEstimator() {
                 <Activity className="w-4 h-4 text-primary" />
                 <p className="text-sm font-bold text-foreground">Per-nuclide specific activity</p>
                 <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider ml-auto">{result.nuclides.length} pathways</span>
+                <button onClick={handlePrint} className="flex items-center gap-1 text-[11px] bg-primary text-primary-foreground px-2 py-1 rounded hover:bg-primary/90 ml-2">
+                  <Printer className="w-3 h-3" /> Print
+                </button>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">

@@ -6,7 +6,7 @@
  * Supports multiple exposure locations / tasks for a cumulative dose summary.
  */
 import { useState, useMemo, useEffect } from "react";
-import { Plus, Trash2, AlertTriangle, CheckCircle2, Activity, DollarSign, Radiation, Loader2, RefreshCw, Info } from "lucide-react";
+import { Plus, Trash2, AlertTriangle, CheckCircle2, Activity, DollarSign, Radiation, Loader2, RefreshCw, Info, Printer } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import RegGuideCallout from "@/components/RegGuideCallout";
 import { trackCalcUse } from "@/lib/calcTrack";
@@ -20,6 +20,7 @@ import {
   PieChart, Pie, Legend,
 } from "recharts";
 import SiteMeta from "@/components/SiteMeta";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 
 // ── Regulatory thresholds (mrem/yr) ─────────────────────────────────────────
 const LIMITS = {
@@ -225,6 +226,95 @@ export default function AlaraCalculator() {
 
   // Days remaining at current rate to reach limit
   const dailyDose = totalAnnual / 365;
+
+  function handlePrint() {
+    openNuclearReport({
+      title:    "Annual Occupational Dose Projection — ALARA Assessment",
+      subtitle: `${limits.label} · ${limits.reg}`,
+      standard: "10 CFR 20.1201 · 10 CFR 20.1301 · 10 CFR 20.1208 · 10 CFR 835.101 · NRC RG 8.29",
+      date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      inputs: [
+        { label: "Person Type",            value: limits.label },
+        { label: "Annual Dose Limit",      value: limits.annual.toLocaleString(), unit: "mrem/yr", note: limits.reg },
+        { label: "Quarterly Dose Limit",   value: limits.quarterly.toLocaleString(), unit: "mrem/qtr" },
+        { label: "Number of Tasks/Locations", value: entries.length.toString() },
+        ...entries.map((e, i) => ({
+          label: `${e.name || `Entry ${i+1}`}`,
+          value: `${e.doseRateMremHr} mrem/hr × ${e.hoursPerWeek} hr/wk × ${e.weeksPerYear} wk/yr`,
+          note: `= ${((parseFloat(e.doseRateMremHr)||0) * (parseFloat(e.hoursPerWeek)||0) * (parseFloat(e.weeksPerYear)||0)).toFixed(1)} mrem/yr`,
+        })),
+      ],
+      calcChain: [
+        {
+          step:    "Annual Dose per Task",
+          formula: "Annual_i = dose rate (mrem/hr) × hours/week × weeks/year",
+          result:  `${entries.length} tasks → total ${totalAnnual.toFixed(2)} mrem/yr`,
+        },
+        {
+          step:    "Quarterly Dose",
+          formula: "Quarterly = Annual / 4 (uniform distribution assumption)",
+          result:  `${totalQuarterly.toFixed(2)} mrem/qtr vs. limit ${limits.quarterly} mrem/qtr`,
+        },
+        {
+          step:    "ALARA Status Determination",
+          formula: `OK < 10% of limit · INVEST 10–30% · ACTION > 30% · EXCEED > 100%`,
+          result:  `${statusConfig.label} — ${((totalAnnual / limits.annual) * 100).toFixed(1)}% of ${limits.annual} mrem/yr limit`,
+        },
+        {
+          step:    "Daily Dose & Time-to-Limit",
+          formula: `Daily = Annual / 365; Days to limit = Limit / Daily`,
+          result:  `Daily = ${dailyDose.toFixed(3)} mrem/day · Days to limit = ${isFinite(daysToLimit) && daysToLimit > 0 ? daysToLimit.toFixed(0) : "N/A"} days`,
+        },
+      ],
+      results: [
+        {
+          label:  "Projected Annual Dose",
+          value:  `${fmtDose(totalAnnual)} / ${limits.annual.toLocaleString()} mrem/yr`,
+          status: alaraStatus === "EXCEED" ? "FAIL" : alaraStatus === "ACTION" ? "WARN" : alaraStatus === "INVEST" ? "INFO" : "PASS" as const,
+          note:   `${((totalAnnual / limits.annual) * 100).toFixed(1)}% of annual limit`,
+        },
+        {
+          label:  "Projected Quarterly Dose",
+          value:  `${fmtDose(totalQuarterly)} / ${limits.quarterly.toLocaleString()} mrem/qtr`,
+          status: totalQuarterly > limits.quarterly ? "FAIL" : totalQuarterly > 0.3 * limits.quarterly ? "WARN" : "PASS" as const,
+        },
+        { label: "Daily Dose Rate",            value: `${dailyDose.toFixed(3)} mrem/day`,   status: "INFO" as const },
+        { label: "Days to Annual Limit",       value: isFinite(daysToLimit) && daysToLimit > 0 ? `${daysToLimit.toFixed(0)} days` : "—", status: daysToLimit < 30 ? "WARN" : "INFO" as const },
+        { label: "Days to ALARA Action Level", value: isFinite(daysToAction) && daysToAction > 0 ? `${daysToAction.toFixed(0)} days` : "Already exceeded", status: (daysToAction < 30 || !isFinite(daysToAction)) ? "WARN" : "PASS" as const },
+        { label: "ALARA Status",               value: statusConfig.label, status: alaraStatus === "EXCEED" ? "FAIL" : alaraStatus === "ACTION" ? "WARN" : alaraStatus === "INVEST" ? "INFO" : "PASS" as const },
+      ],
+      pointTable: entries.length > 0 ? {
+        headers: ["Task / Location", "Dose Rate (mrem/hr)", "Hr/Wk", "Wk/Yr", "Annual (mrem)", "% of Limit"],
+        rows: entries.map((e, i) => {
+          const ann = (parseFloat(e.doseRateMremHr) || 0) * (parseFloat(e.hoursPerWeek) || 0) * (parseFloat(e.weeksPerYear) || 0);
+          const pct = (ann / limits.annual) * 100;
+          return {
+            cells: [e.name || `Entry ${i+1}`, e.doseRateMremHr, e.hoursPerWeek, e.weeksPerYear, ann.toFixed(1), `${pct.toFixed(1)}%`],
+            status: (pct >= 100 ? "FAIL" : pct >= 30 ? "WARN" : pct >= 10 ? "INFO" : "PASS") as "FAIL" | "WARN" | "INFO" | "PASS",
+          };
+        }),
+      } : undefined,
+      findings: [
+        alaraStatus === "EXCEED"
+          ? `DOSE LIMIT EXCEEDED: ${fmtDose(totalAnnual)} > ${limits.annual} mrem/yr limit (${limits.reg}). Immediate corrective action and dose investigation required.`
+          : alaraStatus === "ACTION"
+          ? `ALARA ACTION LEVEL: ${((totalAnnual/limits.annual)*100).toFixed(1)}% of limit. Implement engineering controls, time or distance optimization.`
+          : alaraStatus === "INVEST"
+          ? `ALARA INVESTIGATION LEVEL: ${((totalAnnual/limits.annual)*100).toFixed(1)}% of limit. Evaluate dose reduction measures per 10 CFR 20.1101.`
+          : `ALARA OK: ${fmtDose(totalAnnual)} projected (${((totalAnnual/limits.annual)*100).toFixed(1)}% of limit). Maintain and document current controls.`,
+        ...(alaraEngNote ? [alaraEngNote] : []),
+      ],
+      references: [
+        "10 CFR 20.1201 — Occupational dose limits: 5,000 mrem/yr TEDE · 50,000 mrem/yr shallow dose",
+        "10 CFR 20.1301 — Dose limits to members of the public: 100 mrem/yr TEDE",
+        "10 CFR 20.1208 — Dose to an embryo/fetus: 500 mrem during entire gestation",
+        "10 CFR 20.1101(b) — ALARA requirement for licensed operations",
+        "10 CFR 835.101 — DOE ALARA occupational radiation protection requirement",
+        "NRC RG 8.29 Rev.1 — Instruction Concerning Risks from Occupational Radiation Exposure",
+        "NRC RG 8.10 — Operating Philosophy for Maintaining Occupational Exposure ALARA",
+      ],
+    });
+  }
   const daysToLimit = dailyDose > 0 ? (limits.annual - totalAnnual) / dailyDose : Infinity;
   const daysToAction = dailyDose > 0 ? (limits.alara_act - totalAnnual) / dailyDose : Infinity;
 
@@ -541,6 +631,9 @@ export default function AlaraCalculator() {
                   </p>
                   <p className="text-xs text-muted-foreground">projected annual dose</p>
                 </div>
+                <button onClick={handlePrint} className="flex items-center gap-1 text-xs bg-background/30 border border-white/20 text-foreground px-3 py-1.5 rounded-lg hover:bg-background/50 ml-4 shrink-0">
+                  <Printer className="w-3 h-3" /> Print Calc Sheet
+                </button>
               </div>
 
               {/* Progress bars */}

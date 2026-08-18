@@ -30,9 +30,10 @@
  *   DOE G 441.1-1C      DOE ALARA implementation guide
  */
 import { useState, useMemo } from "react";
-import { Activity, Plus, Trash2, Download, Info, AlertTriangle } from "lucide-react";
+import { Activity, Plus, Trash2, Download, Info, AlertTriangle, Printer } from "lucide-react";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 
 const bg = "#080b0d";
 const card = "#0f1316";
@@ -121,6 +122,79 @@ export default function AlaraDoseBudget() {
 
   // Per-worker average projection check vs 10 CFR 20.1201 (5000 mrem/yr)
   const perWorkerAvgFinal = crewSize > 0 ? projectedFinal / crewSize : 0;
+
+  function handlePrint() {
+    openNuclearReport({
+      title:    "ALARA Job Dose Budget — Variance Analysis",
+      subtitle: jobName || jobId || "Radiological Job",
+      standard: "10 CFR 835.1002 · 10 CFR 20.1201 · 10 CFR 20.1101(b) · DOE-STD-1098-2008 §1.5 · NRC RG 8.10",
+      date:    new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      purpose: `Job ${jobId || "—"}${startDate && endDate ? `  ·  ${startDate} → ${endDate}` : ""}`,
+      inputs: [
+        { label: "Job ID",           value: jobId   || "—" },
+        { label: "Job Name",         value: jobName || "—" },
+        { label: "Start Date",       value: startDate || "—" },
+        { label: "End Date",         value: endDate   || "—" },
+        { label: "Crew Size",        value: crewSize.toString(), unit: "workers" },
+        { label: "ALARA Dose Goal",  value: goalPersonMrem.toFixed(1), unit: "person-mrem" },
+        { label: "% Job Complete",   value: percentComplete.toString(), unit: "%" },
+        { label: "Planned Tasks",    value: tasks.length.toString() },
+        { label: "Accrual Entries",  value: accruals.length.toString() },
+      ],
+      calcChain: [
+        {
+          step:    "Planned Job Dose (task-level projection)",
+          formula: "Σ (dose rate × workers × expected hours) per task",
+          result:  `${projectedJobDose.toFixed(2)} person-mrem`,
+        },
+        {
+          step:    "Actual-to-Date (ED accruals)",
+          formula: "Σ individual accrual log entries",
+          result:  `${actualToDate.toFixed(2)} person-mrem`,
+        },
+        {
+          step:    "Projected Final at Current Pace",
+          formula: `Actual × (100 / % complete) = ${actualToDate.toFixed(2)} × (100 / ${Math.max(1, percentComplete)})`,
+          result:  `${projectedFinal.toFixed(2)} person-mrem`,
+        },
+        {
+          step:    "Variance vs. ALARA Goal",
+          formula: "(Projected Final − Goal) / Goal × 100",
+          result:  `${variancePct.toFixed(1)}% variance · Current tier: ${tier.label} · Projected tier: ${projectedTier.label}`,
+        },
+        {
+          step:    "Per-Worker Average (check vs. 10 CFR 20.1201)",
+          formula: `Projected Final / crew size = ${projectedFinal.toFixed(2)} / ${crewSize}`,
+          result:  `${perWorkerAvgFinal.toFixed(2)} mrem avg vs. 5,000 mrem/yr individual limit`,
+        },
+      ],
+      results: [
+        { label: "ALARA Dose Goal",       value: `${goalPersonMrem.toFixed(1)} person-mrem`, status: "INFO" as const },
+        { label: "Planned (task sum)",    value: `${projectedJobDose.toFixed(2)} person-mrem`, status: projectedJobDose > goalPersonMrem * 1.2 ? "WARN" : "INFO" as const },
+        { label: "Actual To-Date",        value: `${actualToDate.toFixed(2)} person-mrem`, status: "INFO" as const },
+        { label: "Projected Final",       value: `${projectedFinal.toFixed(2)} person-mrem`, status: projectedFinal > goalPersonMrem ? "WARN" : "PASS" as const },
+        { label: "Variance",              value: `${variancePct.toFixed(1)}%`, status: Math.abs(variancePct) > 50 ? "WARN" : Math.abs(variancePct) > 20 ? "INFO" : "PASS" as const },
+        { label: "Current Dose Tier",     value: tier.label,         status: (tier.label === "ACTION" ? "FAIL" : tier.label === "INVEST" ? "WARN" : "INFO") as "FAIL" | "WARN" | "INFO" },
+        { label: "Projected Final Tier",  value: projectedTier.label, status: (projectedTier.label === "ACTION" ? "FAIL" : projectedTier.label === "INVEST" ? "WARN" : "INFO") as "FAIL" | "WARN" | "INFO" },
+        { label: "Per-Worker Average",    value: `${perWorkerAvgFinal.toFixed(2)} mrem`, status: perWorkerAvgFinal > 500 ? "WARN" : "PASS" as const, note: "vs. 5,000 mrem/yr limit (10 CFR 20.1201)" },
+      ],
+      findings: [
+        projectedFinal > goalPersonMrem
+          ? `OVER BUDGET: Projected ${projectedFinal.toFixed(1)} person-mrem exceeds ALARA goal of ${goalPersonMrem.toFixed(1)} person-mrem by ${variancePct.toFixed(1)}%. Engineering or schedule controls required.`
+          : `Within ALARA budget: Projected ${projectedFinal.toFixed(1)} person-mrem vs. goal ${goalPersonMrem.toFixed(1)} (${variancePct.toFixed(1)}% variance).`,
+        ...(tier.label === "ACTION" ? ["ACTION TIER: Job dose at or above ALARA action threshold. Engineering controls and RCM notification required before continuing."] : []),
+        `Per-worker average: ${perWorkerAvgFinal.toFixed(2)} mrem projected. Verify no individual exceeds 5,000 mrem/yr total effective dose equivalent (10 CFR 20.1201).`,
+      ],
+      references: [
+        "10 CFR 835.1002 — DOE ALARA dose goal requirements for planned exposures",
+        "10 CFR 20.1201 — Annual occupational dose limits (5,000 mrem/yr TEDE)",
+        "10 CFR 20.1101(b) — ALARA requirement; minimize doses commensurate with purpose",
+        "DOE-STD-1098-2008 §1.5 — Radiological job planning, dose projections, and control",
+        "DOE G 441.1-1C — Radiation Protection Programs Guide (job dose budget methodology)",
+        "NRC RG 8.10 — Operating Philosophy for Maintaining Occupational Exposure ALARA",
+      ],
+    });
+  }
 
   // ── Markdown report ─────────────────────────────────────────────────────
   const buildReport = async (): Promise<string> => {
@@ -343,6 +417,7 @@ export default function AlaraDoseBudget() {
               Markdown deliverable: job setup, planned task projection (with per-task collective and % of goal), daily accrual ledger, variance analysis, action tier flag, per-worker check vs 10 CFR 20.1201, code basis — sha256-fingerprinted on inputs.
             </p>
           </div>
+          <button onClick={handlePrint} style={{ ...btnPrimary, background: "#0f172a", border: "1px solid #334155" }} data-testid="print-budget"><Printer style={{ width: 16, height: 16 }} /> Print Calc Sheet</button>
           <button onClick={downloadReport} style={btnPrimary} data-testid="download-budget"><Download style={{ width: 16, height: 16 }} /> Download .md report</button>
         </div>
 

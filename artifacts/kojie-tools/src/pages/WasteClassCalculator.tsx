@@ -18,8 +18,9 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ReferenceLine, ResponsiveContainer, Cell,
 } from "recharts";
-import { Plus, Trash2, AlertTriangle, CheckCircle2, Info, Archive, ChevronDown } from "lucide-react";
+import { Plus, Trash2, AlertTriangle, CheckCircle2, Info, Archive, ChevronDown, Printer } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { openNuclearReport } from "@/lib/openNuclearReport";
 import { findNuclide } from "@/ontology";
 
 // ── 10 CFR 61.55 Nuclide Database ───────────────────────────────────────────
@@ -280,6 +281,79 @@ export default function WasteClassCalculator() {
   const volNum = parseFloat(volume) || 0;
   const costLow  = volNum * costs.low;
   const costHigh = volNum * costs.high;
+
+  function handlePrint() {
+    openNuclearReport({
+      title:    "Radioactive Waste Classification Assessment",
+      subtitle: "10 CFR 61.55 Sum-of-Fractions Classification",
+      standard: "10 CFR 61.55 · 10 CFR 61.56 · NRC RG 1.86 · NUREG-1757 Vol.2",
+      date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      inputs: [
+        { label: "Volume",       value: volume || "—", unit: "ft³" },
+        { label: "Nuclides",     value: entries.length.toString() },
+      ],
+      calcChain: [
+        {
+          step:    "Concentration Conversion",
+          formula: "Convert each entry to Ci/m³ for comparison with 10 CFR 61.55 Table 1/2 limits",
+          result:  `${entries.length} nuclide(s) processed`,
+        },
+        {
+          step:    "Sum-of-Fractions — Class A",
+          formula: "SOF_A = Σ(C_i / Limit_A_i)",
+          result:  `SOF_A = ${result.rows.reduce((s: number, r: {fracA: number}) => s + r.fracA, 0).toFixed(4)}`,
+        },
+        {
+          step:    "Sum-of-Fractions — Class C",
+          formula: "SOF_C = Σ(C_i / Limit_C_i) where Class C limits apply",
+          result:  `SOF_C = ${result.rows.filter((r: {fracC: number | null}) => r.fracC != null).reduce((s: number, r: {fracC: number | null}) => s + (r.fracC ?? 0), 0).toFixed(4)}`,
+        },
+        {
+          step:    "Classification",
+          formula: "Class A: SOF_A ≤ 1.0; Class B: SOF_A > 1 & SOF_C ≤ 1; Class C: SOF_C > 1; GTCC: exceeds all Class C limits",
+          result:  overallClass,
+        },
+      ],
+      results: [
+        { label: "10 CFR 61.55 Classification", value: overallClass,
+          status: (overallClass === "GTCC" ? "FAIL" : overallClass === "Class C" ? "WARN" : overallClass === "Class B" ? "INFO" : "PASS") as "FAIL" | "WARN" | "INFO" | "PASS" },
+        ...(volNum > 0 && costLow > 0 ? [
+          { label: "Estimated Disposal Cost", value: `$${costLow.toLocaleString()} – $${costHigh.toLocaleString()}`, unit: `for ${volNum} ft³`, status: "INFO" as const },
+        ] : []),
+      ],
+      pointTable: result.rows.length > 0 ? {
+        headers: ["Nuclide", "Conc. (Ci/m³)", "Frac. of Class A", "Frac. of Class C", "Row Result"],
+        rows: (result.rows as Array<{nuclideSymbol: string; concCiM3: number; fracA: number; fracC: number | null}>).map(row => ({
+          cells: [
+            row.nuclideSymbol,
+            row.concCiM3.toExponential(4),
+            row.fracA.toFixed(4),
+            row.fracC != null ? row.fracC.toFixed(4) : "—",
+            (row.fracC ?? 0) > 1 ? "Exceeds Class C" : row.fracA > 1 ? "Exceeds Class A" : "Within A",
+          ],
+          status: ((row.fracC ?? 0) > 1 ? "FAIL" : row.fracA > 1 ? "WARN" : "PASS") as "FAIL" | "WARN" | "INFO" | "PASS",
+        })),
+      } : undefined,
+      findings: [
+        overallClass === "GTCC"
+          ? "GREATER-THAN-CLASS-C: No licensed commercial near-surface disposal currently available. DOE management required. Contact NRC immediately. Per 10 CFR 61.55(a)(2)(iv)."
+          : overallClass === "Class C"
+          ? "CLASS C LLW: Near-surface disposal only at a specifically licensed facility. 500-year intruder protection required. Per 10 CFR 61.55(a)(2)(iii)."
+          : overallClass === "Class B"
+          ? "CLASS B LLW: Greater waste-form stability requirements. 300-year intruder protection period. Per 10 CFR 61.55(a)(2)(ii)."
+          : overallClass === "Class A"
+          ? "CLASS A LLW: Lowest-restriction LLW. Disposable at any licensed LLW facility. 100-year intruder protection. Per 10 CFR 61.55(a)(2)(i)."
+          : "EXEMPT: Below screening thresholds. Verify with Agreement State before disposal.",
+      ],
+      references: [
+        "10 CFR 61.55 — Waste classification: Table 1 (long-lived nuclides), Table 2 (short-lived nuclides)",
+        "10 CFR 61.56 — Waste characteristics: minimum requirements for waste form stability",
+        "NRC RG 1.86 — Termination of Operating Licenses; surface contamination limits",
+        "NUREG-1757 Vol.2 — Consolidated Decommissioning Guidance; waste characterization",
+        "NRC Branch Technical Position on GTCC — Classification and disposal requirements",
+      ],
+    });
+  }
 
   const fmt = (n: number) =>
     n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` :
@@ -549,8 +623,11 @@ export default function WasteClassCalculator() {
         {result.rows.length > 0 && (
           <>
             {/* Classification verdict */}
-            <div className="rounded-2xl border p-6 text-center"
+            <div className="rounded-2xl border p-6 text-center relative"
               style={{ background: CLASS_BG[overallClass], borderColor: `${CLASS_COLOR[overallClass]}40` }}>
+              <button onClick={handlePrint} className="absolute top-4 right-4 flex items-center gap-1 text-xs bg-background/40 border border-white/20 text-foreground px-3 py-1.5 rounded-lg hover:bg-background/60">
+                <Printer className="w-3 h-3" /> Print Calc Sheet
+              </button>
               <div className="flex items-center justify-center gap-2 mb-3">
                 {overallClass === "GTCC" || overallClass === "Class C"
                   ? <AlertTriangle className="w-5 h-5" style={{ color: CLASS_COLOR[overallClass] }} />
