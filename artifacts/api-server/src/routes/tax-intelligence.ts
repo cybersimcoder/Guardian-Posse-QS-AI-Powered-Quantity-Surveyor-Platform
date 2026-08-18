@@ -33,7 +33,7 @@
  */
 
 import { Router, type Request, type Response } from "express";
-import { db } from "@workspace/db";
+import { db, pool } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { requireAdmin } from "../middleware/security.js";
 import crypto from "node:crypto";
@@ -80,7 +80,9 @@ let tablesReady = false;
 
 export const taxTablesReady = (async () => {
   try {
-    await db.execute(sql`
+    // Split into individual pool.query() calls — drizzle db.execute with ${param}
+    // creates a prepared statement that cannot run multiple commands at once.
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS tax_deductions (
         id               SERIAL PRIMARY KEY,
         type             TEXT NOT NULL,
@@ -94,10 +96,11 @@ export const taxTablesReady = (async () => {
         docs             JSONB,
         crta_tag         TEXT NOT NULL,
         logged_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      );
-      CREATE INDEX IF NOT EXISTS tax_ded_type     ON tax_deductions(type);
-      CREATE INDEX IF NOT EXISTS tax_ded_year     ON tax_deductions(tax_year);
-
+      )
+    `);
+    await pool.query(`CREATE INDEX IF NOT EXISTS tax_ded_type ON tax_deductions(type)`);
+    await pool.query(`CREATE INDEX IF NOT EXISTS tax_ded_year ON tax_deductions(tax_year)`);
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS tax_briefs (
         id                SERIAL PRIMARY KEY,
         fy                INT NOT NULL,
@@ -109,9 +112,10 @@ export const taxTablesReady = (async () => {
         deduction_ids     JSONB,
         crta_tag          TEXT NOT NULL,
         generated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      );
-      CREATE INDEX IF NOT EXISTS tax_brief_fy ON tax_briefs(fy);
-
+      )
+    `);
+    await pool.query(`CREATE INDEX IF NOT EXISTS tax_brief_fy ON tax_briefs(fy)`);
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS tax_agri_assets (
         id               SERIAL PRIMARY KEY,
         asset_name       TEXT NOT NULL,
@@ -124,9 +128,10 @@ export const taxTablesReady = (async () => {
         state            TEXT NOT NULL DEFAULT 'AR',
         crta_tag         TEXT NOT NULL,
         logged_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      );
-      CREATE INDEX IF NOT EXISTS tax_agri_type ON tax_agri_assets(asset_type);
-
+      )
+    `);
+    await pool.query(`CREATE INDEX IF NOT EXISTS tax_agri_type ON tax_agri_assets(asset_type)`);
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS tax_oz_investments (
         id                    SERIAL PRIMARY KEY,
         fund_name             TEXT NOT NULL,
@@ -139,9 +144,9 @@ export const taxTablesReady = (async () => {
         basis_notes           TEXT,
         crta_tag              TEXT NOT NULL,
         logged_at             TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      );
-      CREATE INDEX IF NOT EXISTS tax_oz_state ON tax_oz_investments(state);
+      )
     `);
+    await pool.query(`CREATE INDEX IF NOT EXISTS tax_oz_state ON tax_oz_investments(state)`);
     tablesReady = true;
   } catch (err) {
     console.error("[FAM-TAX] table bootstrap error:", err);

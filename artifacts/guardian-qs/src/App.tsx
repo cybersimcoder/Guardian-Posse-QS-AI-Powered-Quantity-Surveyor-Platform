@@ -35,6 +35,56 @@ import SovereignDesktopAgent from "@/pages/SovereignDesktopAgent";
 import LsoaDashboard from "@/pages/LsoaDashboard";
 import AgentWatchback from "@/pages/AgentWatchback";
 import OperatorThreatWatch from "@/pages/OperatorThreatWatch";
+import CyberSituationalCompass from "@/pages/CyberSituationalCompass";
+import EdgeIntelligenceAggregator from "@/pages/EdgeIntelligenceAggregator";
+import SovereignThreatClassifier from "@/pages/SovereignThreatClassifier";
+import ZeroTrustNetwork from "@/pages/ZeroTrustNetwork";
+import SovereignOperationsCenter from "@/pages/SovereignOperationsCenter";
+import VulnerabilityPrioritization from "@/pages/VulnerabilityPrioritization";
+import ContinuousComplianceMonitor from "@/pages/ContinuousComplianceMonitor";
+import ThreatActorIntelligence from "@/pages/ThreatActorIntelligence";
+import InsiderThreatSurveillance from "@/pages/InsiderThreatSurveillance";
+import DataLossPrevention from "@/pages/DataLossPrevention";
+import CyberRiskIntelligence from "@/pages/CyberRiskIntelligence";
+import SupplyChainSecurityMonitor from "@/pages/SupplyChainSecurityMonitor";
+import IncidentResponseManagement from "@/pages/IncidentResponseManagement";
+import AccessControlManagement from "@/pages/AccessControlManagement";
+import NetworkConfigMonitor from "@/pages/NetworkConfigMonitor";
+import AssetVulnerabilityManager from "@/pages/AssetVulnerabilityManager";
+import ThirdPartyVendorMonitor from "@/pages/ThirdPartyVendorMonitor";
+import ContinuousThreatProtection from "@/pages/ContinuousThreatProtection";
+import PrivacyHealthMonitor from "@/pages/PrivacyHealthMonitor";
+import OperationalRiskManagement from "@/pages/OperationalRiskManagement";
+import SecurityComplianceReporting from "@/pages/SecurityComplianceReporting";
+import DataGovernance from "@/pages/DataGovernance";
+import AdversarialBehaviorMonitor from "@/pages/AdversarialBehaviorMonitor";
+import SecurityRiskAssessment from "@/pages/SecurityRiskAssessment";
+import IdentityAccessProvisioning from "@/pages/IdentityAccessProvisioning";
+import EndpointProtectionResponse from "@/pages/EndpointProtectionResponse";
+import SecurityEventCorrelation from "@/pages/SecurityEventCorrelation";
+import DataPrivacyRights from "@/pages/DataPrivacyRights";
+import BusinessContinuityManagement from "@/pages/BusinessContinuityManagement";
+import PhishingHumanThreat from "@/pages/PhishingHumanThreat";
+import NetworkRiskMonitor from "@/pages/NetworkRiskMonitor";
+import DataLossPreventionEngine from "@/pages/DataLossPreventionEngine";
+import ComplianceManagementGateway from "@/pages/ComplianceManagementGateway";
+import IdentityAccessGovernance from "@/pages/IdentityAccessGovernance";
+import CspPostureDash from "@/pages/CloudSecurityPostureDash";
+import ThreatIntelligenceMarketplace from "@/pages/ThreatIntelligenceMarketplace";
+import EndpointDetectionResponse from "@/pages/EndpointDetectionResponse";
+import InsiderThreatAnomalyPlatform from "@/pages/InsiderThreatAnomalyPlatform";
+import GovernanceRiskComplianceHub from "@/pages/GovernanceRiskComplianceHub";
+import SecurityRiskMetrics from "@/pages/SecurityRiskMetrics";
+import PrivilegedAccessManagement from "@/pages/PrivilegedAccessManagement";
+import DataCenterEnvironmentSecurity from "@/pages/DataCenterEnvironmentSecurity";
+import CybersecurityOperationsCenter from "@/pages/CybersecurityOperationsCenter";
+import ThreatHuntingPlatform from "@/pages/ThreatHuntingPlatform";
+import AIRiskGovernance from "@/pages/AIRiskGovernance";
+import NetworkSecurityMonitoring from "@/pages/NetworkSecurityMonitoring";
+import ForensicsResponseNode from "@/pages/ForensicsResponseNode";
+import SecurityAwarenessTraining from "@/pages/SecurityAwarenessTraining";
+import CloudSecurityPosture from "@/pages/CloudSecurityPosture";
+import EnterpriseRiskManagement from "@/pages/EnterpriseRiskManagement";
 import GrcDashboard from "@/pages/GrcDashboard";
 import LanNetworkAnalyst from "@/pages/LanNetworkAnalyst";
 import LocalActionGuard from "@/pages/LocalActionGuard";
@@ -736,6 +786,57 @@ function GatedRouter() {
             <Route path="/lsoa-dashboard" component={LsoaDashboard} />
             <Route path="/agent-watchback" component={AgentWatchback} />
             <Route path="/otw-dashboard" component={OperatorThreatWatch} />
+            <Route path="/csc-dashboard" component={CyberSituationalCompass} />
+            <Route path="/eia-dashboard" component={EdgeIntelligenceAggregator} />
+            <Route path="/stc-dashboard" component={SovereignThreatClassifier} />
+            <Route path="/ztn-dashboard" component={ZeroTrustNetwork} />
+            <Route path="/soc-dashboard" component={SovereignOperationsCenter} />
+            <Route path="/vpr-dashboard" component={VulnerabilityPrioritization} />
+            <Route path="/cpm-dashboard" component={ContinuousComplianceMonitor} />
+            <Route path="/tai-dashboard" component={ThreatActorIntelligence} />
+            <Route path="/ins-dashboard" component={InsiderThreatSurveillance} />
+            <Route path="/dlp-dashboard" component={DataLossPrevention} />
+            <Route path="/cri-dashboard" component={CyberRiskIntelligence} />
+            <Route path="/scm-dashboard" component={SupplyChainSecurityMonitor} />
+            <Route path="/irm-dashboard" component={IncidentResponseManagement} />
+            <Route path="/acm-dashboard" component={AccessControlManagement} />
+            <Route path="/ncm-dashboard" component={NetworkConfigMonitor} />
+            <Route path="/avm-dashboard" component={AssetVulnerabilityManager} />
+            <Route path="/tvm-dashboard" component={ThirdPartyVendorMonitor} />
+            <Route path="/ctp-dashboard" component={ContinuousThreatProtection} />
+            <Route path="/phm-dashboard" component={PrivacyHealthMonitor} />
+            <Route path="/orm-dashboard" component={OperationalRiskManagement} />
+            <Route path="/scr-dashboard" component={SecurityComplianceReporting} />
+            <Route path="/dgv-dashboard" component={DataGovernance} />
+            <Route path="/abm-dashboard" component={AdversarialBehaviorMonitor} />
+            <Route path="/sra-dashboard" component={SecurityRiskAssessment} />
+            <Route path="/iap-dashboard" component={IdentityAccessProvisioning} />
+            <Route path="/epr-dashboard" component={EndpointProtectionResponse} />
+            <Route path="/sec-dashboard" component={SecurityEventCorrelation} />
+            <Route path="/dpr-dashboard" component={DataPrivacyRights} />
+            <Route path="/bcm-dashboard" component={BusinessContinuityManagement} />
+            <Route path="/ssm-dashboard" component={SupplyChainSecurityMonitor} />
+            <Route path="/pht-dashboard" component={PhishingHumanThreat} />
+            <Route path="/nrm-dashboard" component={NetworkRiskMonitor} />
+            <Route path="/dlp-dashboard" component={DataLossPreventionEngine} />
+            <Route path="/cmg-dashboard" component={ComplianceManagementGateway} />
+            <Route path="/idm-dashboard" component={IdentityAccessGovernance} />
+            <Route path="/csp-dashboard" component={CspPostureDash} />
+            <Route path="/tim-dashboard" component={ThreatIntelligenceMarketplace} />
+            <Route path="/edr-dashboard" component={EndpointDetectionResponse} />
+            <Route path="/insider-threat" component={InsiderThreatAnomalyPlatform} />
+            <Route path="/grcm-dashboard" component={GovernanceRiskComplianceHub} />
+            <Route path="/srm-dashboard" component={SecurityRiskMetrics} />
+            <Route path="/pam-dashboard" component={PrivilegedAccessManagement} />
+            <Route path="/dce-dashboard" component={DataCenterEnvironmentSecurity} />
+            <Route path="/cyb-dashboard" component={CybersecurityOperationsCenter} />
+            <Route path="/thr-dashboard" component={ThreatHuntingPlatform} />
+            <Route path="/air-dashboard" component={AIRiskGovernance} />
+            <Route path="/nsm-dashboard" component={NetworkSecurityMonitoring} />
+            <Route path="/frn-dashboard" component={ForensicsResponseNode} />
+            <Route path="/saw-dashboard" component={SecurityAwarenessTraining} />
+            <Route path="/cld-dashboard" component={CloudSecurityPosture} />
+            <Route path="/erm-dashboard" component={EnterpriseRiskManagement} />
             <Route path="/grc-dashboard" component={GrcDashboard} />
             <Route path="/lan-network-analyst" component={LanNetworkAnalyst} />
             <Route path="/local-action-guard" component={LocalActionGuard} />

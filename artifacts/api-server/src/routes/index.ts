@@ -510,6 +510,295 @@ protectedRouter.use(wlrProtectedRouter); // White Label Registry mutations
 protectedRouter.use(hnlProtectedRouter); // GET /hn-logs/stream|entries|threats|analyze|status
 protectedRouter.use(bbwPrivateRouter);   // GET/POST /hak5-bbw/devices|templates|payloads|loot|campaigns
 
+// FAM-GRC-M — Governance Risk & Compliance Management Hub (GP-#2815–#2824) · GP-NP-188
+import grcmRouter from "./grcm.js";
+protectedRouter.use(grcmRouter);
+
+// FAM-SRM — Security Risk Metrics (GP-#2825–#2834) · GP-NP-189
+import { srmRouter } from "./srm.js";
+protectedRouter.use(srmRouter);
+
+// FAM-PAM — Privileged Access Management (GP-#2835–#2844) · GP-NP-190
+import { pamRouter } from "./pam.js";
+protectedRouter.use(pamRouter);
+
+// FAM-DCE — Data Center & Environment Security (GP-#2845–#2854) · GP-NP-191
+import { dceRouter } from "./dce.js";
+protectedRouter.use(dceRouter);
+
+// FAM-CYB — Cybersecurity Operations Center (GP-#2855–#2864) · GP-NP-192
+import { cybRouter } from "./cyb.js";
+protectedRouter.use(cybRouter);
+
+// FAM-THR — Threat Hunting Platform (GP-#2865–#2874) · GP-NP-193
+import { thrRouter } from "./thr.js";
+protectedRouter.use(thrRouter);
+
+// FAM-AIR — AI Risk Governance (GP-#2875–#2884) · GP-NP-194
+import { airRouter } from "./air.js";
+protectedRouter.use(airRouter);
+
+// FAM-NSM — Network Security Monitoring (GP-#2885–#2894) · GP-NP-195
+import { nsmRouter } from "./nsm.js";
+protectedRouter.use(nsmRouter);
+
+// FAM-FRN — Forensics & Response Node (GP-#2895–#2904) · GP-NP-196
+import { frnRouter } from "./frn.js";
+protectedRouter.use(frnRouter);
+
+// FAM-SAW — Security Awareness & Training (GP-#2905–#2914) · GP-NP-197
+import { sawRouter } from "./saw.js";
+protectedRouter.use(sawRouter);
+
+// FAM-IAP — Insider Threat & Anomaly Platform (GP-#2805–#2814) · GP-NP-187
+import iapRouter from "./iap.js";
+protectedRouter.use(iapRouter);
+
+// FAM-EDR — Endpoint Detection & Response (GP-#2795–#2804) · GP-NP-186
+import edrRouter from "./edr.js";
+protectedRouter.use(edrRouter);
+
+// FAM-TIM — Threat Intelligence Marketplace (GP-#2785–#2794) · GP-NP-185
+import timRouter from "./tim.js";
+protectedRouter.use(timRouter);
+
+// FAM-CSP — Cloud Security Posture (GP-#2775–#2784) · GP-NP-184
+import cspRouter from "./csp.js";
+protectedRouter.use(cspRouter);
+
+// FAM-IDM — Identity & Access Governance (GP-#2765–#2774) · GP-NP-183
+import idmRouter from "./idm.js";
+protectedRouter.use(idmRouter);
+
+// FAM-CMG — Compliance Management Gateway (GP-#2755–#2764) · GP-NP-182
+import cmgRouter from "./cmg.js";
+protectedRouter.use(cmgRouter);
+
+// FAM-DLP — Data Loss Prevention Engine (GP-#2745–#2754) · GP-NP-181
+import dlpRouter from "./dlp.js";
+protectedRouter.use(dlpRouter);
+
+// FAM-NRM — Network Risk Monitor (GP-#2735–#2744) · GP-NP-180
+import nrmRouter from "./nrm.js";
+protectedRouter.use(nrmRouter);
+
+// FAM-PHT — Phishing & Human Threat Engine (GP-#2725–#2734) · GP-NP-179
+import phtRouter from "./pht.js";
+protectedRouter.use(phtRouter);
+
+// FAM-SSM — Supply Chain Security Monitor (GP-#2715–#2724) · GP-NP-178
+import ssmRouter from "./ssm.js";
+protectedRouter.use(ssmRouter);
+
+// FAM-BCM — Business Continuity Management (GP-#2705–#2714) · GP-NP-177
+import bcmRouter from "./bcm.js";
+protectedRouter.use(bcmRouter);
+
+// FAM-DPR — Data Privacy & Rights Engine (GP-#2695–#2704) · GP-NP-176
+// GDPR/CCPA/HIPAA lifecycle: 18 data categories, consent ledger, DSAR 30-day
+// tracker, DPIA risk assessor, retention engine, 72-hour breach reporter,
+// cross-border transfers, privacy notice manager, minimization scanner.
+import dprRouter from "./dpr.js";
+protectedRouter.use(dprRouter);
+
+// FAM-SEC — Security Event Correlation (GP-#2685–#2694) · GP-NP-175
+// SIEM-grade event correlation: 15 correlation rules, dedup/suppression,
+// incident case manager, escalation workflow, 6 TI feeds, MITRE chain, artifact vault.
+import secRouter from "./sec.js";
+protectedRouter.use(secRouter);
+
+// FAM-CLD — Cloud Security Posture (GP-#2675–#2684) · GP-NP-174
+// CSPM: multi-cloud asset inventory, 25 CIS misconfig findings,
+// IAM overprivilege scanner, storage exposure, 5-framework mapper, CSPM score.
+import cldRouter from "./cld.js";
+protectedRouter.use(cldRouter);
+
+// FAM-EPR — Endpoint Protection & Response (GP-#2665–#2674) · GP-NP-173
+// EDR: 15 behavioral patterns, quarantine log, forensic timeline,
+// live response sessions, health scorecard 0–100, 10 hunt queries, lateral movement.
+import eprRouter from "./epr.js";
+protectedRouter.use(eprRouter);
+
+// FAM-ERM — Enterprise Risk Management (GP-#2655–#2664) · GP-NP-172
+// COSO ERM 2017 + ISO 31000; 40-risk universe (8 categories), 12 KRIs,
+// bow-tie, stress-test, interconnection mapper, board risk report.
+import ermRouter from "./erm.js";
+protectedRouter.use(ermRouter);
+
+// FAM-IAP — Identity & Access Provisioning (GP-#2645–#2654) · GP-NP-171
+// Superseded by FAM-IAP Insider Threat & Anomaly Platform (GP-#2805–#2814).
+// Router already mounted above — do not re-import.
+
+// FAM-SRA — Security Risk Assessment (GP-#2635–#2644) · GP-NP-170
+// NIST SP 800-30 5×5 matrix, 15 threat scenarios, control maturity scorer,
+// residual risk calc, RAR workflow, treatment planner, 90-day review cadence.
+import sraRouter from "./sra.js";
+protectedRouter.use(sraRouter);
+
+// FAM-ABM — Adversarial Behavior Monitor (GP-#2625–#2634) · GP-NP-169
+// 20 ATT&CK techniques, 10 detection rules, emulation planner, purple team,
+// red team findings, honeypot traps, dwell-time analytics, alert correlation.
+import abmRouter from "./abm.js";
+protectedRouter.use(abmRouter);
+
+// FAM-DGV — Data Governance & Classification (GP-#2615–#2624) · GP-NP-168
+// 5-tier classification, 15 governance policies, ownership registry, quality scorecard,
+// MDM golden record, lineage mapper, metadata manager, access audit.
+import dgvRouter from "./dgv.js";
+protectedRouter.use(dgvRouter);
+
+// FAM-SCR — Security Compliance Reporting (GP-#2605–#2614) · GP-NP-167
+// 200+ seeded controls, test engine, deficiency tracker, POAM generator,
+// evidence traceability, 30-day score trend, gap analyzer, attestation workflow.
+import scrRouter from "./scr.js";
+protectedRouter.use(scrRouter);
+
+// FAM-ORM — Operational Risk Management (GP-#2595–#2604) · GP-NP-166
+// Risk register (5×5), BIA, BCP tracker, RTO/RPO monitor, RAR workflow,
+// operational events, crisis checklist, KRI engine. ISO 22301/31000, NIST CP-1–12.
+import ormRouter from "./orm.js";
+protectedRouter.use(ormRouter);
+
+// FAM-PHM — PHI/PII Privacy & Health Monitor (GP-#2585–#2594) · GP-NP-165
+// 20-category PII/PHI catalog, consent management, data flow mapper, HIPAA breach,
+// GDPR/CCPA rights tracker, retention enforcer, de-ID audit, PIA generator.
+import phmRouter from "./phm.js";
+protectedRouter.use(phmRouter);
+
+// FAM-CTP — Continuous Threat Protection (GP-#2575–#2584) · GP-NP-164
+// Endpoint telemetry, 10 behavioral patterns, IoC correlation, threat hunting,
+// intel feeds, alert dedup, auto-containment, forensic artifacts, dwell-time tracker.
+// Regulatory: NIST SP 800-53 SI-3/SI-4/SI-7, CMMC IR.2.092/SI.1.210/SI.2.214.
+import ctpRouter from "./ctp.js";
+protectedRouter.use(ctpRouter);
+
+// FAM-TVM — Third-Party Vendor Monitor (GP-#2565–#2574) · GP-NP-163
+// Vendor registry+tiering, 20-Q security questionnaire, contract compliance,
+// fourth-party risk mapper, vendor incidents, SLA monitoring, risk score engine.
+// Regulatory: NIST SP 800-161r1 C-SCRM, CMMC SR.1.016/SR.2.002, PCI DSS 12.8.
+import tvmRouter from "./tvm.js";
+protectedRouter.use(tvmRouter);
+
+// FAM-AVM — Asset & Vulnerability Manager (GP-#2555–#2564) · GP-NP-162
+// CMDB asset register, vuln-to-asset mapping, CISA KEV 15-day SLA tracking,
+// risk-weighted remediation queue, asset risk scorer, SBOM linker, patch compliance.
+// Regulatory: NIST SP 800-53 CM-8/RA-5/SI-2, CMMC RA.3.077/RA.3.078, PCI DSS 6.3.
+import avmRouter from "./avm.js";
+protectedRouter.use(avmRouter);
+
+// FAM-NCM — Network Configuration Monitor (GP-#2545–#2554) · GP-NP-161
+// Baseline config capture, drift detection, 20 STIG checks, change control workflow,
+// firewall/ACL rule reviewer, config compliance map, versioned config history.
+// Regulatory: NIST SP 800-53 CM-1–CM-11, CMMC CM.2.061/CM.2.062, PCI DSS 1.1/1.2.
+import ncmRouter from "./ncm.js";
+protectedRouter.use(ncmRouter);
+
+// FAM-ACM — Access Control Management (GP-#2535–#2544) · GP-NP-160
+// RBAC engine, PAM session tracking, JIT access workflow, access review/certification,
+// orphaned account detector, SoD conflict detector, least-privilege scorer,
+// privileged account inventory, identity governance report, CRTA-sealed evidence.
+// Regulatory: NIST SP 800-53 AC-1–AC-20, CMMC AC.1.001/AC.3.014, PCI DSS 7.1/8.1.
+import acmRouter from "./acm.js";
+protectedRouter.use(acmRouter);
+
+// FAM-IRM — Incident Response Management (GP-#2525–#2534) · GP-NP-159
+// Full IR lifecycle: triage, 12 NIST SP 800-61r2 playbooks, containment, eradication,
+// recovery tracking, lessons-learned, MTTD/MTTR SLA, team assignment, exec IR brief.
+// Regulatory: NIST SP 800-61r2, CMMC IR.2.092/IR.2.093, PCI DSS 12.10, ISO 27035.
+import irmRouter from "./irm.js";
+protectedRouter.use(irmRouter);
+
+// FAM-SCM — Supply Chain Security Monitor (GP-#2515–#2524) · GP-NP-158
+// Vendor risk register, SBOM ingestion, dependency vuln linker, provenance attestation,
+// vendor security questionnaire, critical vendor tiering, incident tracker, CISA SCRM
+// guidance mapper, exec brief, CRTA-sealed evidence bundle.
+// Regulatory: NIST SP 800-161r1, EO 14028 §4, CMMC SR.2.111/SR.2.119, NERC CIP-013.
+import famScmRouter from "./scm.js";
+protectedRouter.use(famScmRouter);
+
+// FAM-CRI — Cyber Risk Intelligence (GP-#2505–#2514) · GP-NP-157
+// FAIR-lite ALE quantification, 5×5 matrix, residual risk calculator, treatment tracker,
+// risk acceptance workflow, heat map, board-ready exec brief, CRTA-sealed evidence.
+// Regulatory: NIST SP 800-39, NIST SP 800-53 RA-2/RA-3, CMMC RA.2.141, ISO 27005.
+import criRouter from "./cri.js";
+protectedRouter.use(criRouter);
+
+// FAM-DLP — Data Loss Prevention (GP-#2495–#2504) · GP-NP-156
+// Classification engine (PII/PCI/PHI/CUI/classified), exfil detector, policy engine,
+// real-time blocking gate, violation case manager, org DLP risk score, compliance mapper
+// (HIPAA/PCI/GDPR/CMMC/FISMA), channel coverage monitor, posture report, CRTA evidence.
+// Regulatory: NIST SP 800-53 AC-4/SC-28/SC-7, CMMC AC.2.006/SC.3.177, HIPAA §164.312(e).
+import dlpRouter from "./dlp.js";
+protectedRouter.use(dlpRouter);
+
+// FAM-INS — Insider Threat Surveillance (GP-#2485–#2494) · GP-NP-155
+// Behavioral baseline, anomaly scoring, privilege escalation monitor, data exfil
+// detector, after-hours access, account sharing, cumulative user risk score (0-100),
+// case lifecycle manager, HR integration flag, CRTA-sealed case evidence bundle.
+// Regulatory: NIST SP 800-53 AU-12/PS-4/SI-4, CMMC AU.2.041/PS.2.127, EO 13587.
+import insRouter from "./ins.js";
+protectedRouter.use(insRouter);
+
+// FAM-TAI — Threat Actor Intelligence (GP-#2475–#2484) · GP-NP-154
+// APT/nation-state actor profiles (5 seeded), IOC tracker with STIX export,
+// attack pattern correlator (SOC→ATT&CK TTP), probabilistic attribution engine,
+// dark web signal monitor, org threat score, CRTA-sealed TI evidence bundle.
+// Regulatory: NIST SP 800-150, SP 800-53 PM-16/RA-10, EO 14028 §6, STIX 2.1.
+import taiRouter from "./tai.js";
+protectedRouter.use(taiRouter);
+
+// FAM-CPM — Continuous Compliance Posture Monitor (GP-#2465–#2474) · GP-NP-153
+// Live control health across NIST/CMMC/FedRAMP; composite 0-100 score; evidence
+// freshness (90d); drift detection (30m snapshots); multi-framework NIST↔CMMC↔DISA
+// mapping; deficiency pipeline; executive attestation generator.
+// Regulatory: NIST SP 800-137 ISCM, SP 800-53 CA-7/CA-2, CMMC CA.2.157/CA.3.161.
+import cpmRouter from "./cpm.js";
+protectedRouter.use(cpmRouter);
+
+// FAM-VPR — Vulnerability Prioritization & Remediation (GP-#2455–#2464) · GP-NP-152
+// CVE/CVSS ingestion, risk-scored prioritization (CVSS×asset×exploit), CISA KEV-aware
+// SLA scheduler, POAM generator, patch verification gate, risk acceptance workflow,
+// CRTA-sealed evidence bundles per vuln.
+// Regulatory: NIST SP 800-40 Rev 4, SP 800-53 SI-2/RA-5, CMMC SI.2.214/RM.2.141.
+import vprRouter from "./vpr.js";
+protectedRouter.use(vprRouter);
+
+// FAM-SOC — Sovereign Operations Center (GP-#2445–#2454) · GP-NP-151
+// Capstone SOC command layer: unified alert queue (OTW+HNL+BBW+STC), analyst
+// workflow state machine, MTTD/MTTR SLA, shift handoff, escalation chain,
+// CRTA-sealed evidence bundles, daily compliance report generator.
+// Regulatory: NIST SP 800-61 Rev 2, IR-4/IR-5/IR-6/IR-8, CMMC IR.3.098/IR.3.099.
+import socRouter from "./soc.js";
+protectedRouter.use(socRouter);
+
+// FAM-ZTN — Zero Trust Network (GP-#2435–#2444) · GP-NP-150
+// NIST SP 800-207 ZTA, CISA ZTM v2.0 five-pillar maturity scoring, PDP decision
+// log, micro-segmentation, continuous trust re-evaluation, DoD ZT evidence bundle.
+// Regulatory: NIST SP 800-207, DoD ZT Strategy 2022, CISA ZTM v2.0.
+import ztnRouter from "./ztn.js";
+protectedRouter.use(ztnRouter);
+
+// FAM-STC — Sovereign Threat Classifier (GP-#2425–#2434) · GP-NP-149
+// MITRE ATT&CK tactic/technique classification, Lockheed Martin kill-chain
+// mapping, SP 800-61 Rev 2 playbook routing, threat correlation, Navigator export.
+// Regulatory: NIST SP 800-61 Rev 2, IR-4/IR-5/SI-3/SI-4, CMMC IR.3.098.
+import stcRouter from "./stc.js";
+protectedRouter.use(stcRouter);
+
+// FAM-EIA — Edge Intelligence Aggregator (GP-#2415–#2424) · GP-NP-148
+// Daily sovereign intelligence digest: 7-day trend analysis, risk projection,
+// AI executive brief, scheduled email delivery, CRTA-sealed digest archive.
+// Regulatory: NIST SP 800-53 AU-6/CA-7/PM-12, CMMC L2 CA.2.157, SP 800-137.
+import famEiaRouter from "./eia.js";
+protectedRouter.use(famEiaRouter);
+
+// FAM-CSC — Cyber Situational Compass (GP-#2405–#2414) · GP-NP-147
+// Sovereign capstone: aggregates OTW+HNL+LNA+BBW into NIST CSF per-function
+// scoring, CMMC L2 practice coverage, gap analysis, AI remediation plan, and
+// CRTA-sealed posture snapshots. Regulatory: NIST CSF 2.0, CMMC L2, IEC 62443.
+import cscRouter from "./csc.js";
+protectedRouter.use(cscRouter);
+
 // FAM-OTW — Operator Threat Watch (GP-#2395–#2404) · GP-NP-146
 // Sovereign threat aggregation: BBW loot + HNL network logs → unified watch
 // surface with severity scoring, CRTA receipts, email/SMS alerting, AI brief.
@@ -1276,7 +1565,6 @@ router.use(vgsRouter);
 import phnRouter from "./phn.js";
 router.use("/phn", phnRouter);
 import spnRouter from "./spn.js";
-import airRouter from "./air.js";
 import cbsRouter from "./cbs.js";
 import cweRouter from "./cwe.js";
 import ncaRouter from "./nca.js";
@@ -1290,7 +1578,7 @@ import pqrRouter from "./pq-key-rotation.js";
 import taxRouter from "./tax-intelligence.js";
 import staRouter from "./sovereign-threat-analytics.js";
 import svcRouter from "./sovereign-vulnerability-chain.js";
-import scmRouter from "./sovereign-config-management.js";
+import legacyScmRouter from "./sovereign-config-management.js";
 import gpcrRouter from "./govrnd-chain-relay.js";
 import zebRouter  from "./zapier-evidence-bridge.js";
 router.use("/spn", spnRouter);
@@ -1308,7 +1596,7 @@ router.use("/pqr", pqrRouter);
 router.use("/tax", taxRouter);
 router.use("/sta", staRouter);
 router.use("/svc", svcRouter);
-router.use("/scm", scmRouter);
+router.use("/scm", legacyScmRouter);
 router.use("/gpcr",   gpcrRouter);
 router.use("/zapier", zebRouter);
 

@@ -372,20 +372,28 @@ export default function Home() {
           </div>
 
           {/* quick install command */}
-          <div className="mt-10 p-6 border border-white/10 bg-black/30 rounded-xl">
-            <p className="text-xs font-mono text-white/40 mb-3 uppercase tracking-widest">Or — run the one-line installer (macOS / Linux)</p>
-            <CodeLine>curl -fsSL {window.location.origin}/api-server/api/lsoa/install.sh | bash</CodeLine>
-            <div className="mt-3 flex items-center gap-4">
-              <p className="text-xs text-white/30 font-mono flex-1">Windows PowerShell:</p>
-              <a
-                href={`${window.location.origin}/api-server/api/lsoa/install.ps1`}
-                download="lsoa-install.ps1"
-                className="inline-flex items-center gap-1.5 text-xs text-sky-400/70 hover:text-sky-400 font-mono transition-colors"
-              >
-                ↓ Download lsoa-install.ps1
-              </a>
-            </div>
-          </div>
+          {(() => {
+            const apiBase = `${window.location.origin}/api-server`;
+            const installShUrl = `${apiBase}/api/lsoa/install.sh`;
+            const installPs1Url = `${apiBase}/api/lsoa/install.ps1`;
+            const curlCmd = `curl -fsSL ${installShUrl} | bash`;
+            return (
+              <div className="mt-10 p-6 border border-white/10 bg-black/30 rounded-xl">
+                <p className="text-xs font-mono text-white/40 mb-3 uppercase tracking-widest">Or — run the one-line installer (macOS / Linux)</p>
+                <CodeLine>{curlCmd}</CodeLine>
+                <div className="mt-3 flex items-center gap-4">
+                  <p className="text-xs text-white/30 font-mono flex-1">Windows PowerShell:</p>
+                  <a
+                    href={installPs1Url}
+                    download="lsoa-install.ps1"
+                    className="inline-flex items-center gap-1.5 text-xs text-sky-400/70 hover:text-sky-400 font-mono transition-colors"
+                  >
+                    ↓ Download lsoa-install.ps1
+                  </a>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </section>
 

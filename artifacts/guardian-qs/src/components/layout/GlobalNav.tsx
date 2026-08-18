@@ -12,6 +12,7 @@
  */
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import {
@@ -883,15 +884,15 @@ export function GlobalNav() {
         </button>
       </nav>
 
-      {/* ── Desktop dropdown panels (fixed, above VerificationBar) ─────────── */}
-      {open && anchor && (() => {
+      {/* ── Desktop dropdown panels — portalled to body to escape nav stacking context ── */}
+      {open && anchor && createPortal((() => {
         if (open === MORE_KEY) {
           return hasOverflow ? renderMorePanel(anchor) : null;
         }
         const menu = menus.find(m => m.key === open);
         if (!menu) return null;
         return renderDropdownPanel(menu, anchor);
-      })()}
+      })(), document.body)}
 
       {/* ── Mobile full-screen menu ─────────────────────────────────────────── */}
       {mobileOpen && (

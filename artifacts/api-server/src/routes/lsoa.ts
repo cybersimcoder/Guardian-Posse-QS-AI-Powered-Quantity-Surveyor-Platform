@@ -1252,9 +1252,11 @@ router.put(
 // ── Install script helpers ────────────────────────────────────────────────────
 
 function getInstallScriptBash(): string {
+  // REPLIT_DOMAINS is set in both dev and deployment; the API server lives at
+  // /api-server sub-path in all Replit multi-artifact deployments.
   const apiBase = process.env.REPLIT_DOMAINS
-    ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}`
-    : "https://api.guardianposse.com";
+    ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}/api-server`
+    : "https://kojie.works/api-server";
   return `#!/usr/bin/env bash
 # Guardian Posse LSOA — Local Sovereign Operator Agent
 # Early Access Installer v1.0.0
@@ -1400,8 +1402,8 @@ echo ""
 
 function getInstallScriptPowershell(): string {
   const apiBase = process.env.REPLIT_DOMAINS
-    ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}`
-    : "https://api.guardianposse.com";
+    ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}/api-server`
+    : "https://kojie.works/api-server";
   return `# Guardian Posse LSOA — Windows Installer
 # Early Access v1.0.0  |  https://guardianposse.com/lsoa
 #
