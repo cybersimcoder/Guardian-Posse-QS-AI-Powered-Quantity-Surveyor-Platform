@@ -10,8 +10,10 @@ import {
   ChevronDown, ChevronUp, Terminal, Zap, Shield, GitMerge,
 } from "lucide-react";
 function getApiBase() {
-  const base = import.meta.env.BASE_URL ?? "/";
-  return base.endsWith("/") ? base.slice(0, -1) : base;
+  // The API server is mounted at root /api/... in the Replit proxy,
+  // NOT under the /guardian-crm/ artifact path — return empty string
+  // so all fetch calls resolve as /api/... rather than /guardian-crm/api/...
+  return "";
 }
 
 // ── Auth headers ──────────────────────────────────────────────────────────────

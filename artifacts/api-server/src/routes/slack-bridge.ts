@@ -45,7 +45,9 @@ function sabrHash(channel: string, text: string, ts: string): string {
 }
 
 // ── Table bootstrap ────────────────────────────────────────────────────────────
+let _tablesReady = false;
 async function ensureTables() {
+  if (_tablesReady) return;
   await pool.query(`
     -- Channel registry: one row per GP Slack channel
     CREATE TABLE IF NOT EXISTS slack_channel_configs (
@@ -84,6 +86,7 @@ async function ensureTables() {
     );
   `);
   await seedChannels();
+  _tablesReady = true;
 }
 
 // ── Seed standard GP channels ─────────────────────────────────────────────────
