@@ -521,7 +521,7 @@ async function gate07_dnsExfiltration(): Promise<GateResult> {
   resetEgressStats();
 
   const { result: results, ms } = await time(async () => {
-    const out = [];
+    const out: Array<{ host: string; blocked: boolean; error?: string }> = [];
     for (const host of DNS_EXFIL_VECTORS) {
       try {
         await dns.promises.lookup(host);

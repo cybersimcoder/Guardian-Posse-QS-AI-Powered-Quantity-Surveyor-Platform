@@ -247,7 +247,7 @@ router.get("/scm/sbom", async (req: Request, res: Response) => {
   const risky   = req.query.risk_flag === "true";
   const limit   = Math.min(100, Number(req.query.limit ?? 30));
   try {
-    const where = [];
+    const where: string[] = [];
     const vals: unknown[] = [];
     if (vendor) { vals.push(vendor); where.push(`vendor_id=$${vals.length}`); }
     if (risky)  where.push("risk_flag=TRUE");

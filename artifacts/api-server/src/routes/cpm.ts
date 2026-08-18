@@ -347,7 +347,7 @@ router.get("/cpm/drift", async (req: Request, res: Response) => {
 
 // GET /cpm/framework-map/:family — CPMF: multi-framework mapping
 router.get("/cpm/framework-map/:family", (req: Request, res: Response) => {
-  const map = FRAMEWORK_MAP[req.params.family];
+  const map = FRAMEWORK_MAP[req.params.family as string];
   if (!map) {
     return void res.status(404).json({ error: "family not found", available: ALL_CONTROL_FAMILIES });
   }

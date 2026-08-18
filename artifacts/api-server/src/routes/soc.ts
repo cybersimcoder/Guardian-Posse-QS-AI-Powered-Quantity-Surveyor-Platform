@@ -427,7 +427,7 @@ router.post("/soc/alerts/:id/escalate", async (req: Request, res: Response) => {
       `INSERT INTO soc_actions (action_id, alert_id, analyst, action_type, detail, receipt_crta) VALUES ($1,$2,$3,'escalate',$4,$5)`,
       [actionId, req.params.id, analyst, note ?? `Escalated to ${escalate_to}`, crta]
     ).catch(() => {});
-    res.json({ ok: true, escalated_to, action_id: actionId, receipt_crta: crta });
+    res.json({ ok: true, escalated_to: escalate_to, action_id: actionId, receipt_crta: crta });
   } catch { res.status(500).json({ error: "escalation failed" }); }
 });
 

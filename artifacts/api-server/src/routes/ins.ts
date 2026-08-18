@@ -303,7 +303,7 @@ router.post("/ins/users/:id/hr-flag", async (req: Request, res: Response) => {
       `UPDATE ins_users SET hr_flagged=$1, hr_flag_reason=$2, is_flagged=$1, updated_at=NOW(), receipt_crta=$3 WHERE user_id=$4`,
       [flag, reason ?? null, crta, req.params.id]
     );
-    const score = await recalcRisk(req.params.id);
+    const score = await recalcRisk(req.params.id as string);
     res.json({ ok: true, user_id: req.params.id, hr_flagged: flag, new_risk_score: score, receipt_crta: crta });
   } catch { res.status(500).json({ error: "hr flag failed" }); }
 });

@@ -241,7 +241,7 @@ router.get("/irm/playbooks", (_req, res) => {
   res.json({ playbooks: Object.entries(PLAYBOOKS).map(([type, pb]) => ({ type, name: pb.name, step_count: pb.steps.length })) });
 });
 router.get("/irm/playbooks/:type", (req: Request, res: Response) => {
-  const pb = PLAYBOOKS[req.params.type];
+  const pb = PLAYBOOKS[req.params.type as string];
   if (!pb) return void res.status(404).json({ error: "playbook not found" });
   res.json({ type: req.params.type, ...pb });
 });

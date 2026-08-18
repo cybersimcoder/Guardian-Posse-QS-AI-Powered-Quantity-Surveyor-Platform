@@ -6,7 +6,8 @@
     "types": [
       "node"
     ],
-    "noImplicitReturns": false
+    "noImplicitReturns": false,
+    "noImplicitAny": false
   },
   "include": [
     "src"

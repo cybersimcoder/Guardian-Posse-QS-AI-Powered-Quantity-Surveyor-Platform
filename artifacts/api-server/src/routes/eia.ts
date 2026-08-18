@@ -194,7 +194,7 @@ function analyzeTrend(values: number[], higherIsBetter = true): TrendResult {
 // ── EIAG: Priority Action List ────────────────────────────────────────────────
 
 async function buildPriorityActions(): Promise<Array<{ rank: number; action: string; urgency: number; source: string }>> {
-  const actions = [];
+  const actions: Array<{ rank: number; action: string; urgency: number; source: string }> = [];
 
   // Check for unacked critical threats
   const criticals = await pool.query<{ cnt: string }>(

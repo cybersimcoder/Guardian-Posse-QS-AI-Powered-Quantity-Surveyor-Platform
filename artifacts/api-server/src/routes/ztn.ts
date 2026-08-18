@@ -472,7 +472,7 @@ router.get("/ztn/blueprint", (_req, res) => {
     ],
     segments: DEFAULT_SEGMENTS.map(s => ({
       ...s,
-      policy: `Require ${s.mfaVerified ? "MFA + " : ""}${s.sensitivity}-sensitivity access controls. ` +
+      policy: `Require ${s.mfaRequired ? "MFA + " : ""}${s.sensitivity}-sensitivity access controls. ` +
                `Max trust age: ${s.maxTrustAge}s. Allowed roles: ${s.allowedRoles.join(", ")}.`,
     })),
     enforcement_points: [

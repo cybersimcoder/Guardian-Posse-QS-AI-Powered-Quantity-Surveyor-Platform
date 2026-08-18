@@ -228,7 +228,7 @@ function detectDivergences(inside: Record<string, number>, outside: Record<strin
   divergence_type: string; inside_value: string; outside_value: string;
   delta: number; severity: string;
 }> {
-  const alerts = [];
+  const alerts: Array<{ divergence_type: string; inside_value: string; outside_value: string; delta: number; severity: string }> = [];
   for (const fw of Object.keys(inside)) {
     const i = inside[fw] ?? 0;
     const o = outside[fw] ?? 0;

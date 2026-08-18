@@ -320,7 +320,7 @@ router.get("/avm/remediation-queue", async (_req: Request, res: Response) => {
 // AVME: asset risk score
 router.post("/avm/assets/:id/score", async (req: Request, res: Response) => {
   await avmTableReady;
-  await recalcAssetRisk(req.params.id);
+  await recalcAssetRisk(req.params.id as string);
   try {
     const r = await pool.query<{ risk_score: number; criticality: string; name: string }>(
       `SELECT risk_score, criticality, name FROM avm_assets WHERE asset_id=$1`, [req.params.id]

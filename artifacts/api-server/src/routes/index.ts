@@ -723,14 +723,6 @@ protectedRouter.use(famScmRouter);
 import criRouter from "./cri.js";
 protectedRouter.use(criRouter);
 
-// FAM-DLP — Data Loss Prevention (GP-#2495–#2504) · GP-NP-156
-// Classification engine (PII/PCI/PHI/CUI/classified), exfil detector, policy engine,
-// real-time blocking gate, violation case manager, org DLP risk score, compliance mapper
-// (HIPAA/PCI/GDPR/CMMC/FISMA), channel coverage monitor, posture report, CRTA evidence.
-// Regulatory: NIST SP 800-53 AC-4/SC-28/SC-7, CMMC AC.2.006/SC.3.177, HIPAA §164.312(e).
-import dlpRouter from "./dlp.js";
-protectedRouter.use(dlpRouter);
-
 // FAM-INS — Insider Threat Surveillance (GP-#2485–#2494) · GP-NP-155
 // Behavioral baseline, anomaly scoring, privilege escalation monitor, data exfil
 // detector, after-hours access, account sharing, cumulative user risk score (0-100),

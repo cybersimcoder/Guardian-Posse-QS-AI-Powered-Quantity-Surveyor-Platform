@@ -271,7 +271,7 @@ router.post("/ncm/devices/:id/check-drift", async (req: Request, res: Response) 
     const bslLines = new Set(bslText.split("\n").map(l => l.trim()).filter(Boolean));
     const curLines = new Set(current_config.split("\n").map(l => l.trim()).filter(Boolean));
     const added   = [...curLines].filter(l => !bslLines.has(l)).slice(0, 10);
-    const removed = [...bslLines].filter(l => !curLines.has(l)).slice(0, 10);
+    const removed = [...bslLines].filter(l => !curLines.has(l as string)).slice(0, 10);
     const driftScore = Math.min(100, (added.length + removed.length) * 5);
 
     const diffs = { added, removed, added_count: added.length, removed_count: removed.length };
