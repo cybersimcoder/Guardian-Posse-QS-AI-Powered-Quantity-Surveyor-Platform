@@ -260,6 +260,7 @@ router.get("/status", requireAuth, (_req: Request, res: Response) => {
     evidenceItemsRecorded: evidenceCount,
     otComplyIntelligenceUrl: "/api/otcomply/intelligence/parsed",
     poamCount: PRACTICES.filter(p => p.status === "NOT_MET" || p.status === "PARTIAL").length,
+    overdueCount: 0,   // CMMC hub uses a separate POAM store; overdue detection in a follow-up
     readyForAssessment: score.notMet === 0,
   });
 });

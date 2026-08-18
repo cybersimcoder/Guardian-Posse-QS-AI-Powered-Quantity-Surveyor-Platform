@@ -11,7 +11,8 @@
 
 import { Router } from "express";
 import { requireAuth } from "../middleware/security.js";
-import { buildPoamWorkbook, buildEvidenceWorkbook, derivePoamItems, type HubControl } from "../services/evidenceHubEngine.js";
+import { buildPoamWorkbook, buildEvidenceWorkbook, derivePoamItems, buildPoamSchedule, type HubControl } from "../services/evidenceHubEngine.js";
+import { writePostureSnapshot } from "./evidence-hub-trend.js";
 import * as fs   from "node:fs";
 import * as path from "node:path";
 import * as os   from "node:os";
@@ -19,7 +20,8 @@ import * as os   from "node:os";
 const router = Router();
 
 const HUB_DIR     = path.join(os.homedir(), ".local", "state", "hipaa-hub");
-const NOTES_PATH  = path.join(HUB_DIR, "poam-notes.json");
+const NOTES_PATH    = path.join(HUB_DIR, "poam-notes.json");
+const SCHEDULE_PATH = path.join(HUB_DIR, "poam-schedule.json");
 const REMARKS_PATH = path.join(HUB_DIR, "remarks.json");
 fs.mkdirSync(HUB_DIR, { recursive: true });
 
@@ -95,13 +97,19 @@ router.get("/status", requireAuth, (req, res) => {
         : 100,
     };
   });
-  const na  = CONTROLS.filter(c => c.status === "N/A").length;
-  const met = CONTROLS.filter(c => c.status === "MET").length;
-  const tot = CONTROLS.length - na;
+  const na      = CONTROLS.filter(c => c.status === "N/A").length;
+  const met     = CONTROLS.filter(c => c.status === "MET").length;
+  const partial = CONTROLS.filter(c => c.status === "PARTIAL").length;
+  const notMet  = CONTROLS.filter(c => c.status === "NOT_MET").length;
+  const tot     = CONTROLS.length - na;
+  const score   = tot > 0 ? Math.round((met / tot) * 100) : 100;
+  const notes    = readJson<Record<string, string[]>>(NOTES_PATH, {});
+  const schedule = buildPoamSchedule(CONTROLS, readJson<Record<string, string>>(SCHEDULE_PATH, {}));
+  writeJson(SCHEDULE_PATH, schedule);
+  const overdueCount = derivePoamItems(CONTROLS, notes, schedule).filter(i => i.overdue).length;
+  void writePostureSnapshot({ hubId: "hipaa-hub", score, met, partial, notMet, na, totalControls: CONTROLS.length, overdueCount });
   res.json({ ok: true, framework: "HIPAA Security Rule", frameworkId: "HIPAA", version: "45 CFR Part 164 Subpart C",
-    totalControls: CONTROLS.length, met, partial: CONTROLS.filter(c => c.status === "PARTIAL").length,
-    notMet: CONTROLS.filter(c => c.status === "NOT_MET").length, na,
-    score: tot > 0 ? Math.round((met / tot) * 100) : 100, families: familyStats });
+    totalControls: CONTROLS.length, met, partial, notMet, na, score, overdueCount, families: familyStats });
 });
 
 router.get("/controls", requireAuth, (req, res) => {
@@ -110,8 +118,9 @@ router.get("/controls", requireAuth, (req, res) => {
 });
 
 router.get("/poam", requireAuth, (req, res) => {
-  const notes = readJson<Record<string, string[]>>(NOTES_PATH, {});
-  res.json({ ok: true, items: derivePoamItems(CONTROLS, notes) });
+  const notes    = readJson<Record<string, string[]>>(NOTES_PATH, {});
+  const schedule = readJson<Record<string, string>>(SCHEDULE_PATH, {});
+  res.json({ ok: true, items: derivePoamItems(CONTROLS, notes, schedule) });
 });
 
 router.post("/poam/:id/note", requireAuth, (req, res) => {
@@ -125,8 +134,9 @@ router.post("/poam/:id/note", requireAuth, (req, res) => {
 });
 
 router.get("/export/poam.xlsx", requireAuth, async (req, res) => {
-  const notes = readJson<Record<string, string[]>>(NOTES_PATH, {});
-  const wb = buildPoamWorkbook({ frameworkName: "HIPAA Security Rule", frameworkId: "HIPAA", controls: CONTROLS, notes });
+  const notes    = readJson<Record<string, string[]>>(NOTES_PATH, {});
+  const schedule = readJson<Record<string, string>>(SCHEDULE_PATH, {});
+  const wb = buildPoamWorkbook({ frameworkName: "HIPAA Security Rule", frameworkId: "HIPAA", controls: CONTROLS, notes, schedule });
   res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   res.setHeader("Content-Disposition", `attachment; filename="gp-hipaa-poam-${new Date().toISOString().slice(0,10)}.xlsx"`);
   await wb.xlsx.write(res);

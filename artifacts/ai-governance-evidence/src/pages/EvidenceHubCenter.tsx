@@ -111,6 +111,7 @@ interface HubStatus {
   notMet: number;
   na: number;
   score: number;
+  overdueCount?: number;
 }
 
 // ── Download helper ───────────────────────────────────────────────────────────
@@ -209,6 +210,15 @@ function HubCard({ hub, status, loading }: {
                 </div>
               ))}
             </div>
+            {/* Overdue badge */}
+            {(status.overdueCount ?? 0) > 0 && (
+              <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30">
+                <AlertTriangle className="w-3 h-3 text-red-400 flex-shrink-0" />
+                <span className="text-[11px] font-medium text-red-400">
+                  {status.overdueCount} POAM item{status.overdueCount !== 1 ? 's' : ''} past scheduled completion
+                </span>
+              </div>
+            )}
           </div>
         ) : (
           <p className="text-xs text-muted-foreground italic">Sign in to load live status</p>
@@ -255,6 +265,7 @@ export default function EvidenceHubCenter() {
     Object.fromEntries(HUBS.map(h => [h.id, true])),
   );
   const [consolidatedDl, setConsolidatedDl] = useState(false);
+  const [crosswalkDl, setCrosswalkDl]       = useState(false);
 
   async function downloadConsolidated() {
     setConsolidatedDl(true);
@@ -299,13 +310,36 @@ export default function EvidenceHubCenter() {
     });
   }, []);
 
+  async function downloadCrosswalk() {
+    setCrosswalkDl(true);
+    try {
+      const url = `${getApiBase()}/api/evidence-hub/export/crosswalk.xlsx`;
+      const res = await fetch(url, { headers: apiHeaders() });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = `gp-multi-framework-crosswalk-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(objUrl);
+    } catch (e) {
+      console.error('Crosswalk download failed', e);
+    } finally {
+      setCrosswalkDl(false);
+    }
+  }
+
   // Aggregate posture across loaded hubs
   const loaded = HUBS.filter(h => statuses[h.id] != null);
   const avgScore = loaded.length > 0
     ? Math.round(loaded.reduce((acc, h) => acc + (statuses[h.id]?.score ?? 0), 0) / loaded.length)
     : null;
-  const totalPoam = loaded.reduce((acc, h) => acc + (statuses[h.id]?.partial ?? 0) + (statuses[h.id]?.notMet ?? 0), 0);
+  const totalPoam     = loaded.reduce((acc, h) => acc + (statuses[h.id]?.partial ?? 0) + (statuses[h.id]?.notMet ?? 0), 0);
   const totalControls = loaded.reduce((acc, h) => acc + (statuses[h.id]?.totalControls ?? 0), 0);
+  const totalOverdue  = loaded.reduce((acc, h) => acc + (statuses[h.id]?.overdueCount ?? 0), 0);
 
   const stillLoading = HUBS.some(h => loading[h.id]);
 
@@ -330,7 +364,7 @@ export default function EvidenceHubCenter() {
             NIST SP 800-171 Rev 2. Generate live POA&amp;M registers and evidence workbooks per framework,
             or download all 8 in one consolidated workbook.
           </p>
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap gap-3">
             <button
               onClick={downloadConsolidated}
               disabled={consolidatedDl}
@@ -341,6 +375,17 @@ export default function EvidenceHubCenter() {
                 : <Download className="w-4 h-4" />
               }
               Download All Frameworks (Consolidated .xlsx)
+            </button>
+            <button
+              onClick={downloadCrosswalk}
+              disabled={crosswalkDl}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border/60 bg-card text-foreground text-sm font-semibold hover:border-border hover:bg-muted/30 transition-all disabled:opacity-50"
+            >
+              {crosswalkDl
+                ? <Loader2 className="w-4 h-4 animate-spin" />
+                : <FileSpreadsheet className="w-4 h-4" />
+              }
+              Evidence Crosswalk (10 GP Artifacts × 8 Frameworks .xlsx)
             </button>
           </div>
         </div>
@@ -367,6 +412,12 @@ export default function EvidenceHubCenter() {
                 value: totalPoam.toLocaleString(),
                 color: totalPoam > 0 ? 'text-yellow-400' : 'text-emerald-400',
               },
+              ...(totalOverdue > 0 ? [{
+                icon: <AlertTriangle className="w-4 h-4" />,
+                label: 'Overdue POAM Items',
+                value: totalOverdue.toLocaleString(),
+                color: 'text-red-400',
+              }] : []),
             ].map(s => (
               <div key={s.label} className="bg-card border border-border/60 rounded-xl p-5 flex items-center gap-4">
                 <div className={`${s.color} opacity-60 flex-shrink-0`}>{s.icon}</div>
@@ -396,11 +447,15 @@ export default function EvidenceHubCenter() {
           <strong className="text-foreground">About POA&amp;M Exports</strong> — Each xlsx export is
           generated live from the control catalogue stored in the GP API server. POA&amp;M items are
           automatically derived from controls with status PARTIAL or NOT_MET. Scheduled completion
-          dates default to 90 days (PARTIAL) or 180 days (NOT_MET) from today. Notes can be added
-          to any item via{' '}
+          dates are persisted on first POAM generation (90 days for PARTIAL, 180 days for NOT_MET)
+          so overdue detection is accurate across sessions — items past their stored completion date
+          are highlighted in red in the xlsx and flagged with an overdue badge here. Notes can be
+          added to any item via{' '}
           <code className="text-foreground bg-muted/40 px-1 rounded">
             POST /api/{'{hub}'}/poam/{'{id}'}/note
           </code>.{' '}
+          Daily posture snapshots are written to the compliance_posture_snapshots table and queryable
+          via <code className="text-foreground bg-muted/40 px-1 rounded">GET /api/evidence-hub/trend</code>.{' '}
           All exports are CRTA-anchored and sealed with a Guardian Posse receipt primitive.
         </div>
       </div>

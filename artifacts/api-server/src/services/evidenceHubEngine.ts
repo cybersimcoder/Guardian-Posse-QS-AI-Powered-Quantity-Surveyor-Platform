@@ -45,6 +45,31 @@ export interface PoamItem {
   notes: string[];
   gpReceipt: string;
   artifact: string;
+  overdue: boolean;
+  daysOverdue: number;           // positive = past due, 0 = not overdue
+}
+
+// ── POAM schedule persistence ─────────────────────────────────────────────────
+
+/**
+ * buildPoamSchedule — returns a complete schedule mapping (controlId → ISO date).
+ * If a control already has an entry, the stored date is preserved (overdue tracking).
+ * If a control is new, a default due date is computed: today + 90 (PARTIAL) / 180 (NOT_MET).
+ * Call this once at POAM init time; persist the result to poam-schedule.json.
+ */
+export function buildPoamSchedule(
+  controls: HubControl[],
+  existing: Record<string, string>,
+): Record<string, string> {
+  const today   = new Date();
+  const result  = { ...existing };
+  for (const c of controls) {
+    if (c.status !== "PARTIAL" && c.status !== "NOT_MET") continue;
+    if (result[c.id]) continue;          // already persisted → keep original date
+    const daysOut = c.status === "NOT_MET" ? 180 : 90;
+    result[c.id]  = new Date(today.getTime() + daysOut * 86_400_000).toISOString().slice(0, 10);
+  }
+  return result;
 }
 
 // ── POAM item derivation ──────────────────────────────────────────────────────
@@ -52,15 +77,30 @@ export interface PoamItem {
 export function derivePoamItems(
   controls: HubControl[],
   notes: Record<string, string[]>,
+  schedule: Record<string, string> = {},
 ): PoamItem[] {
   const today = new Date();
+  today.setHours(0, 0, 0, 0);
   let counter = 1;
 
   return controls
     .filter(c => c.status === "PARTIAL" || c.status === "NOT_MET")
     .map(c => {
-      const daysOut = c.status === "NOT_MET" ? 180 : 90;
-      const due = new Date(today.getTime() + daysOut * 86_400_000);
+      // Use persisted schedule date if available, else compute default
+      let scheduledCompletion: string;
+      if (schedule[c.id]) {
+        scheduledCompletion = schedule[c.id]!;
+      } else {
+        const daysOut = c.status === "NOT_MET" ? 180 : 90;
+        scheduledCompletion = new Date(today.getTime() + daysOut * 86_400_000)
+          .toISOString().slice(0, 10);
+      }
+
+      const dueDate    = new Date(scheduledCompletion);
+      dueDate.setHours(0, 0, 0, 0);
+      const diffMs     = today.getTime() - dueDate.getTime();
+      const overdue    = diffMs > 0;
+      const daysOverdue = overdue ? Math.ceil(diffMs / 86_400_000) : 0;
 
       const item: PoamItem = {
         poamId: `GP-POAM-${String(counter++).padStart(3, "0")}`,
@@ -77,13 +117,15 @@ export function derivePoamItems(
           : "Corrective action plan to be developed by ISSO within 30 days of this POA&M generation.",
         pointOfContact: "ISSO",
         resources: "Internal engineering effort + ISSO review time",
-        scheduledCompletion: due.toISOString().slice(0, 10),
+        scheduledCompletion,
         milestones: c.status === "NOT_MET"
           ? "M1: Gap assessment & root cause (Day 30) | M2: Implementation & configuration (Day 120) | M3: Evidence collection & validation (Day 150) | M4: ISSO sign-off & POAM closure (Day 180)"
           : "M1: Complete partial implementation (Day 30) | M2: Evidence collection (Day 60) | M3: ISSO review & sign-off (Day 75) | M4: POAM closure (Day 90)",
         notes: notes[c.id] ?? [],
         gpReceipt: c.gpReceipt,
         artifact: c.artifact,
+        overdue,
+        daysOverdue,
       };
       return item;
     });
@@ -375,10 +417,11 @@ export function buildPoamWorkbook(opts: {
   frameworkId: string;
   controls: HubControl[];
   notes: Record<string, string[]>;
+  schedule?: Record<string, string>;
   orgName?: string;
 }): ExcelJS.Workbook {
-  const { frameworkName, frameworkId, controls, notes, orgName = "Guardian Posse Platform" } = opts;
-  const items = derivePoamItems(controls, notes);
+  const { frameworkName, frameworkId, controls, notes, schedule = {}, orgName = "Guardian Posse Platform" } = opts;
+  const items = derivePoamItems(controls, notes, schedule);
   const today = new Date().toISOString().slice(0, 10);
 
   const wb = new ExcelJS.Workbook();
@@ -466,6 +509,7 @@ export function buildPoamWorkbook(opts: {
 
   // Data rows with family-change visual separator
   let lastFamily = "";
+  const overdueCount = items.filter(i => i.overdue).length;
   items.forEach((item, idx) => {
     const familyChange = item.family !== lastFamily;
     lastFamily = item.family;
@@ -479,6 +523,7 @@ export function buildPoamWorkbook(opts: {
       });
     }
 
+    const overdueLabel = item.overdue ? ` ⚠ OVERDUE ${item.daysOverdue}d` : "";
     const r = ws.addRow([
       item.poamId,
       item.controlId,
@@ -489,30 +534,51 @@ export function buildPoamWorkbook(opts: {
       item.countermeasure,
       item.pointOfContact,
       item.resources,
-      item.scheduledCompletion,
+      item.scheduledCompletion + overdueLabel,
       item.milestones,
       item.notes.join(" | ") || "—",
       item.gpReceipt,
       item.artifact,
     ]);
     r.height = 52;
-    const bg = idx % 2 === 0 ? "FFFFFFFF" : `FF${COLOR.rowAlt}`;
+    // Overdue rows get a red wash; normal rows alternate white/alt
+    const bg = item.overdue
+      ? "FFFEF2F2"
+      : idx % 2 === 0 ? "FFFFFFFF" : `FF${COLOR.rowAlt}`;
     r.eachCell((cell, col) => {
       cell.font      = { size: 9, name: "Calibri" };
       cell.alignment = { vertical: "top", wrapText: true };
       cell.fill      = { type: "pattern", pattern: "solid", fgColor: { argb: bg } };
-      cell.border    = { bottom: { style: "hair", color: { argb: "FFE2E8F0" } } };
+      cell.border    = { bottom: { style: item.overdue ? "thin" : "hair", color: { argb: item.overdue ? "FFFCA5A5" : "FFE2E8F0" } } };
       if (col === 5) {
         cell.fill      = statusFill(item.status);
         cell.font      = { size: 9, bold: true, color: { argb: `FF${statusFg(item.status)}` }, name: "Calibri" };
         cell.alignment = { horizontal: "center", vertical: "middle", wrapText: false };
       }
-      // Highlight editable columns
-      if ([8, 9, 10, 11, 14].includes(col)) {
-        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFBEB" } };
+      // Scheduled completion column: bold red when overdue
+      if (col === 10 && item.overdue) {
+        cell.font = { size: 9, bold: true, color: { argb: "FFB91C1C" }, name: "Calibri" };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEE2E2" } };
+      }
+      // Highlight editable columns (but don't overwrite overdue date cell)
+      if ([8, 9, 11, 14].includes(col)) {
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: item.overdue ? "FFFEF2F2" : "FFFFFBEB" } };
       }
     });
   });
+
+  // Overdue summary annotation row
+  if (overdueCount > 0) {
+    const sep2 = ws.addRow([]);
+    sep2.height = 6;
+    const warn = ws.addRow([`⚠ ${overdueCount} OVERDUE ITEM${overdueCount > 1 ? "S" : ""} — Scheduled completion date(s) have passed. Immediate ISSO review required.`]);
+    ws.mergeCells(`A${warn.number}:N${warn.number}`);
+    warn.height = 20;
+    const wc = warn.getCell(1);
+    wc.font      = { size: 10, bold: true, color: { argb: "FFB91C1C" }, name: "Calibri" };
+    wc.fill      = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEE2E2" } };
+    wc.alignment = { horizontal: "center", vertical: "middle" };
+  }
 
   if (items.length === 0) {
     const r = ws.addRow(["✅ No open POA&M items — all tracked controls are MET or N/A"]);

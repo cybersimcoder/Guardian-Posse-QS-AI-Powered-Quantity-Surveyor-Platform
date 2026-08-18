@@ -858,6 +858,28 @@ router.use("/pci-hub",        pciDssEvidenceHubRouter);
 router.use("/iso27001-hub",   iso27001EvidenceHubRouter);
 router.use("/nist800171-hub", nist800171EvidenceHubRouter);
 
+// ── Compliance posture trend snapshots ────────────────────────────────────────
+// GET /api/evidence-hub/trend           — 30-day score history for all hubs
+// GET /api/evidence-hub/trend/:hubId    — 30-day history for one hub
+import { trendRouter } from "./evidence-hub-trend.js";
+router.use("/evidence-hub", trendRouter);
+
+// ── Cross-framework crosswalk xlsx ────────────────────────────────────────────
+// GET /api/evidence-hub/export/crosswalk.xlsx
+import { buildCrosswalkWorkbook } from "../services/evidenceHubCrosswalk.js";
+router.get("/evidence-hub/export/crosswalk.xlsx", requireAuth, async (req, res) => {
+  try {
+    const wb = buildCrosswalkWorkbook();
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", `attachment; filename="gp-multi-framework-crosswalk-${new Date().toISOString().slice(0,10)}.xlsx"`);
+    await wb.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error("[evidence-hub] crosswalk export error:", err);
+    res.status(500).json({ error: "Crosswalk export failed", detail: String(err) });
+  }
+});
+
 // ── Consolidated multi-framework evidence export ──────────────────────────────
 // GET /api/evidence-hub/export/consolidated.xlsx
 // Returns a single workbook with all 8 frameworks: cover summary + per-framework POAM tabs
