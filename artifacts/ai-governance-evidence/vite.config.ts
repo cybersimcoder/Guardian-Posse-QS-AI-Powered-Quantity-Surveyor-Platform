@@ -5,27 +5,16 @@ import { defineConfig } from 'vite';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
 
+// PORT is only needed in dev/preview mode; vite build does not start a server.
 const rawPort = process.env.PORT;
+const port = rawPort ? Number(rawPort) : 5000;
 
-if (!rawPort) {
-  throw new Error(
-    'PORT environment variable is required but was not provided.',
-  );
-}
-
-const port = Number(rawPort);
-
-if (Number.isNaN(port) || port <= 0) {
+if (rawPort && (Number.isNaN(port) || port <= 0)) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-const basePath = process.env.BASE_PATH;
-
-if (!basePath) {
-  throw new Error(
-    'BASE_PATH environment variable is required but was not provided.',
-  );
-}
+// BASE_PATH is injected by Replit at runtime; fall back to the artifact's registered path.
+const basePath = process.env.BASE_PATH ?? '/ai-governance-evidence/';
 
 export default defineConfig({
   base: basePath,

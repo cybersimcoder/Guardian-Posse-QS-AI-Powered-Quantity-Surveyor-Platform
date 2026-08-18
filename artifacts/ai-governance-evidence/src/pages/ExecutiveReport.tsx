@@ -132,6 +132,7 @@ export default function ExecutiveReport() {
   const s = data?.summary;
 
   return (
+    <>
     <div className="min-h-screen bg-background pt-20 pb-16">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -429,5 +430,6 @@ export default function ExecutiveReport() {
         </div>
       </div>
     )}
+    </>
   );
 }
