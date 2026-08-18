@@ -31,6 +31,9 @@
  *   PUT  /api/lsoa/white-label/:tid    — update white-label config (admin key)
  *   POST /api/lsoa/early-access        — public early-access signup
  *   GET  /api/lsoa/early-access        — list signups (admin key)
+ *   GET  /api/lsoa/install.sh          — download bash installer (macOS / Linux)
+ *   GET  /api/lsoa/install.ps1         — download PowerShell installer (Windows)
+ *   POST /api/lsoa/early-access/:email/send-installer — email installer to signup (admin key)
  */
 
 import { Router, Request, Response } from "express";
@@ -44,6 +47,7 @@ import {
   NIST_LABELS,
   type LsoaActionType,
 } from "./lsoa-controls.js";
+import { sendMail } from "../lib/mailer.js";
 
 const router = Router();
 
@@ -1244,6 +1248,280 @@ router.put(
   },
 );
 
+// ── Install script helpers ────────────────────────────────────────────────────
+
+function getInstallScriptBash(): string {
+  const apiBase = process.env.REPLIT_DOMAINS
+    ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}`
+    : "https://api.guardianposse.com";
+  return `#!/usr/bin/env bash
+# Guardian Posse LSOA — Local Sovereign Operator Agent
+# Early Access Installer v1.0.0
+# https://guardianposse.com/lsoa
+#
+# Usage:
+#   bash install.sh
+#   LSOA_KEY=your-hub-key bash install.sh   # register with Hub at install time
+#   LSOA_DIR=/custom/path bash install.sh   # override install directory
+
+set -euo pipefail
+
+LSOA_VERSION="1.0.0-early-access"
+LSOA_DIR="\${LSOA_DIR:-$HOME/.lsoa}"
+GP_HUB="\${GP_HUB:-${apiBase}}"
+
+# ── Colours ──────────────────────────────────────────────────────────────────
+C_RESET="\\033[0m"
+C_GREEN="\\033[32m"
+C_CYAN="\\033[36m"
+C_YELLOW="\\033[33m"
+C_RED="\\033[31m"
+C_BOLD="\\033[1m"
+
+ok()   { echo -e "  \${C_GREEN}✓\${C_RESET} \$1"; }
+info() { echo -e "  \${C_CYAN}→\${C_RESET} \$1"; }
+warn() { echo -e "  \${C_YELLOW}!\${C_RESET} \$1"; }
+err()  { echo -e "  \${C_RED}✗\${C_RESET} \$1"; exit 1; }
+
+echo ""
+echo -e "  \${C_BOLD}\${C_CYAN}╔══════════════════════════════════════════════════════╗\${C_RESET}"
+echo -e "  \${C_BOLD}\${C_CYAN}║  Guardian Posse — LSOA Local Sovereign Operator    ║\${C_RESET}"
+echo -e "  \${C_BOLD}\${C_CYAN}║  Early Access Installer · v\${LSOA_VERSION}          ║\${C_RESET}"
+echo -e "  \${C_BOLD}\${C_CYAN}╚══════════════════════════════════════════════════════╝\${C_RESET}"
+echo ""
+
+# ── Detect OS / architecture ─────────────────────────────────────────────────
+OS_RAW="\$(uname -s)"
+ARCH_RAW="\$(uname -m)"
+case "\$OS_RAW" in
+  Darwin) OS_LABEL="macOS" ;;
+  Linux)  OS_LABEL="Linux" ;;
+  *)      warn "Unsupported OS: \$OS_RAW — continuing anyway"; OS_LABEL="\$OS_RAW" ;;
+esac
+info "Platform: \${OS_LABEL} (\${ARCH_RAW})"
+
+# ── Check required tools ──────────────────────────────────────────────────────
+for dep in curl bash; do
+  command -v "\$dep" >/dev/null 2>&1 || err "\$dep is required but not found. Install it and retry."
+done
+
+# ── Warn about Ollama ─────────────────────────────────────────────────────────
+if command -v ollama >/dev/null 2>&1; then
+  ok "Ollama detected — local AI ready"
+else
+  warn "Ollama not found. LSOA works best with a local AI model."
+  warn "Install from: https://ollama.ai (recommended: ollama pull llama3.2)"
+fi
+
+# ── Create directory layout ───────────────────────────────────────────────────
+info "Creating LSOA home at \${LSOA_DIR}…"
+mkdir -p "\${LSOA_DIR}"/{sessions,evidence,logs,keys,bin}
+ok "Directory structure created"
+
+# ── Write default config ──────────────────────────────────────────────────────
+CONFIG="\${LSOA_DIR}/config.env"
+if [ -f "\$CONFIG" ]; then
+  warn "Config already exists at \$CONFIG — skipping (delete to regenerate)"
+else
+  cat > "\$CONFIG" << LSOA_CFG
+# Guardian Posse LSOA Configuration
+# Generated: \$(date -u '+%Y-%m-%d %H:%M:%S UTC')
+# Docs: https://guardianposse.com/lsoa
+
+LSOA_VERSION=\${LSOA_VERSION}
+GP_HUB_URL=\${GP_HUB}
+LSOA_LOCAL_AI_URL=http://localhost:11434
+LSOA_LOCAL_AI_MODEL=llama3.2
+LSOA_EVIDENCE_DIR=\${LSOA_DIR}/evidence
+LSOA_LOG_DIR=\${LSOA_DIR}/logs
+LSOA_SESSION_DIR=\${LSOA_DIR}/sessions
+LSOA_OFFLINE_MODE=false
+LSOA_EVIDENCE_SEAL=sha256+crta
+LSOA_CMMC_MAPPING=true
+LSOA_LOG_LEVEL=info
+LSOA_CFG
+  ok "Config written to: \$CONFIG"
+fi
+
+# ── Register with Guardian Hub (optional) ─────────────────────────────────────
+if [ -n "\${LSOA_KEY:-}" ]; then
+  info "Registering with Guardian Hub…"
+  REG="\$(curl -sf --max-time 10 -X POST "\${GP_HUB}/api/lsoa/session" \\
+    -H "Content-Type: application/json" \\
+    -H "Authorization: Bearer \${LSOA_KEY}" \\
+    -d "{\\"agent\\":\\"lsoa-desktop\\",\\"os\\":\\"\${OS_LABEL}\\",\\"arch\\":\\"\${ARCH_RAW}\\",\\"version\\":\\"\${LSOA_VERSION}\\"}" \\
+    2>/dev/null || echo 'error')"
+  if echo "\$REG" | grep -q '"sessionId"'; then
+    SID="\$(echo "\$REG" | grep -o '"sessionId":"[^"]*"' | cut -d'"' -f4)"
+    echo "LSOA_SESSION_ID=\${SID}" >> "\$CONFIG"
+    ok "Hub registration successful — session: \${SID}"
+  else
+    warn "Hub registration skipped. Set LSOA_KEY env var to register."
+  fi
+else
+  info "Skipping Hub registration — set LSOA_KEY to register automatically."
+fi
+
+# ── Shell profile ─────────────────────────────────────────────────────────────
+PROFILE=""
+[ -f "\$HOME/.zshrc" ]   && PROFILE="\$HOME/.zshrc"
+[ -f "\$HOME/.bashrc" ]  && [ -z "\$PROFILE" ] && PROFILE="\$HOME/.bashrc"
+[ -f "\$HOME/.profile" ] && [ -z "\$PROFILE" ] && PROFILE="\$HOME/.profile"
+
+if [ -n "\$PROFILE" ] && ! grep -q "LSOA_DIR" "\$PROFILE" 2>/dev/null; then
+  {
+    echo ""
+    echo "# Guardian Posse LSOA"
+    echo "export LSOA_DIR=\\"\${LSOA_DIR}\\""
+    echo "export PATH=\\"\${LSOA_DIR}/bin:\$PATH\\""
+  } >> "\$PROFILE"
+  ok "Shell profile updated: \$PROFILE (restart shell or run: source \$PROFILE)"
+fi
+
+# ── Summary ───────────────────────────────────────────────────────────────────
+echo ""
+echo -e "  \${C_BOLD}\${C_GREEN}✓ LSOA installed successfully\${C_RESET}"
+echo ""
+echo "  Next steps:"
+echo -e "  \${C_CYAN}1.\${C_RESET} Install Ollama:    https://ollama.ai"
+echo    "     Then run:          ollama pull llama3.2"
+echo -e "  \${C_CYAN}2.\${C_RESET} Edit your config: \$CONFIG"
+echo -e "  \${C_CYAN}3.\${C_RESET} Get the binary:   hello@guardianposse.com"
+echo -e "  \${C_CYAN}4.\${C_RESET} Product page:     https://guardianposse.com/lsoa"
+echo ""
+echo "  Config:   \$CONFIG"
+echo "  Evidence: \${LSOA_DIR}/evidence"
+echo ""
+echo -e "  \${C_CYAN}Guardian Posse · Provable AI Governance · guardianposse.com\${C_RESET}"
+echo ""
+`;
+}
+
+function getInstallScriptPowershell(): string {
+  const apiBase = process.env.REPLIT_DOMAINS
+    ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}`
+    : "https://api.guardianposse.com";
+  return `# Guardian Posse LSOA — Windows Installer
+# Early Access v1.0.0  |  https://guardianposse.com/lsoa
+#
+# Usage:
+#   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+#   .\\install.ps1
+#   $env:LSOA_KEY = "your-hub-key"; .\\install.ps1
+
+#Requires -Version 5.1
+$ErrorActionPreference = "Stop"
+
+$LsoaVersion = "1.0.0-early-access"
+$LsoaDir     = if ($env:LSOA_DIR) { $env:LSOA_DIR } else { Join-Path $env:USERPROFILE ".lsoa" }
+$GpHub       = if ($env:GP_HUB)   { $env:GP_HUB   } else { "${apiBase}" }
+
+function Write-Ok   { param($m) Write-Host "  [OK] $m" -ForegroundColor Green }
+function Write-Info { param($m) Write-Host "  [->] $m" -ForegroundColor Cyan }
+function Write-Warn { param($m) Write-Host "  [!]  $m" -ForegroundColor Yellow }
+
+Write-Host ""
+Write-Host "  +===================================================+" -ForegroundColor Cyan
+Write-Host "  |  Guardian Posse LSOA - Local Sovereign Agent     |" -ForegroundColor Cyan
+Write-Host "  |  Windows Installer v$LsoaVersion                 |" -ForegroundColor Cyan
+Write-Host "  +===================================================+" -ForegroundColor Cyan
+Write-Host ""
+
+# Detect architecture
+$Arch = if ([System.Environment]::Is64BitOperatingSystem) { "x64" } else { "x86" }
+$WinVer = [System.Environment]::OSVersion.Version.ToString()
+Write-Info "Platform: Windows $Arch (build $WinVer)"
+
+# Check for Ollama
+$OllamaCmd = Get-Command ollama -ErrorAction SilentlyContinue
+if ($null -ne $OllamaCmd) {
+  Write-Ok "Ollama detected at: $($OllamaCmd.Source)"
+} else {
+  Write-Warn "Ollama not found. Install from: https://ollama.ai"
+  Write-Warn "Recommended: ollama pull llama3.2"
+}
+
+# Create directory structure
+Write-Info "Creating LSOA home at: $LsoaDir"
+foreach ($Sub in @("sessions", "evidence", "logs", "keys", "bin")) {
+  $D = Join-Path $LsoaDir $Sub
+  if (-not (Test-Path $D)) { New-Item -ItemType Directory -Force -Path $D | Out-Null }
+}
+Write-Ok "Directory structure created"
+
+# Write default config
+$Config = Join-Path $LsoaDir "config.env"
+if (Test-Path $Config) {
+  Write-Warn "Config already exists at $Config - skipping (delete to regenerate)"
+} else {
+  $Ts = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss UTC")
+  @"
+# Guardian Posse LSOA Configuration
+# Generated: $Ts
+# Docs: https://guardianposse.com/lsoa
+
+LSOA_VERSION=$LsoaVersion
+GP_HUB_URL=$GpHub
+LSOA_LOCAL_AI_URL=http://localhost:11434
+LSOA_LOCAL_AI_MODEL=llama3.2
+LSOA_EVIDENCE_DIR=$LsoaDir\\evidence
+LSOA_LOG_DIR=$LsoaDir\\logs
+LSOA_SESSION_DIR=$LsoaDir\\sessions
+LSOA_OFFLINE_MODE=false
+LSOA_EVIDENCE_SEAL=sha256+crta
+LSOA_CMMC_MAPPING=true
+LSOA_LOG_LEVEL=info
+"@ | Set-Content -Path $Config -Encoding UTF8
+  Write-Ok "Config written to: $Config"
+}
+
+# Register with Guardian Hub (optional)
+$LsoaKey = $env:LSOA_KEY
+if ($null -ne $LsoaKey -and $LsoaKey.Length -gt 0) {
+  Write-Info "Registering with Guardian Hub..."
+  try {
+    $Body = @{ agent = "lsoa-desktop"; os = "windows"; arch = $Arch; version = $LsoaVersion } | ConvertTo-Json
+    $Result = Invoke-RestMethod -Method Post \\
+      -Uri "$GpHub/api/lsoa/session" \\
+      -Headers @{ "Content-Type" = "application/json"; "Authorization" = "Bearer $LsoaKey" } \\
+      -Body $Body -ErrorAction Stop
+    if ($null -ne $Result.sessionId) {
+      "LSOA_SESSION_ID=$($Result.sessionId)" | Add-Content -Path $Config
+      Write-Ok "Hub registration successful - session: $($Result.sessionId)"
+    }
+  } catch {
+    Write-Warn "Hub registration skipped: $($_.Exception.Message)"
+  }
+} else {
+  Write-Info "Skipping Hub registration - set LSOA_KEY env var to register automatically."
+}
+
+# Add to user PATH
+$LsoaBin = Join-Path $LsoaDir "bin"
+$UserPath = [System.Environment]::GetEnvironmentVariable("PATH", "User")
+if ($null -eq $UserPath -or -not $UserPath.Contains($LsoaBin)) {
+  [System.Environment]::SetEnvironmentVariable("PATH", "$UserPath;$LsoaBin", "User")
+  Write-Ok "Added $LsoaBin to user PATH (restart shell to take effect)"
+}
+
+Write-Host ""
+Write-Host "  [OK] LSOA installed successfully" -ForegroundColor Green
+Write-Host ""
+Write-Host "  Next steps:" -ForegroundColor Cyan
+Write-Host "  1. Install Ollama:    https://ollama.ai"
+Write-Host "     Then run:          ollama pull llama3.2"
+Write-Host "  2. Edit your config: notepad \`"$Config\`""
+Write-Host "  3. Get the binary:   hello@guardianposse.com"
+Write-Host "  4. Product page:     https://guardianposse.com/lsoa"
+Write-Host ""
+Write-Host "  Config:   $Config" -ForegroundColor Gray
+Write-Host "  Evidence: $(Join-Path $LsoaDir 'evidence')" -ForegroundColor Gray
+Write-Host ""
+Write-Host "  Guardian Posse - Provable AI Governance - guardianposse.com" -ForegroundColor Cyan
+Write-Host ""
+`;
+}
+
 // ── POST /api/lsoa/early-access ─────────────────────────────────────────────
 
 router.post(
@@ -1277,6 +1555,8 @@ router.post(
       const cleanOs = typeof os === "string" && allowedOs.includes(os) ? os : "unknown";
       const cleanOllama = Boolean(usesOllama);
       const cleanNotes = typeof notes === "string" ? notes.slice(0, 2000) : null;
+      const cleanName  = resolvedName.trim();
+      const cleanEmail = resolvedEmail.trim().toLowerCase();
 
       await pool.query(
         `INSERT INTO lsoa_early_access (name, email, os, uses_ollama, notes)
@@ -1287,10 +1567,63 @@ router.post(
            uses_ollama = EXCLUDED.uses_ollama,
            notes       = COALESCE(EXCLUDED.notes, lsoa_early_access.notes),
            updated_at  = NOW()`,
-        [resolvedName.trim(), resolvedEmail.trim().toLowerCase(), cleanOs, cleanOllama, cleanNotes],
+        [cleanName, cleanEmail, cleanOs, cleanOllama, cleanNotes],
       );
 
-      console.log(`[LSOA] early-access: ${resolvedEmail.trim().toLowerCase()} os=${cleanOs}`);
+      console.log(`[LSOA] early-access: ${cleanEmail} os=${cleanOs}`);
+
+      // ── Fire-and-forget email notifications ─────────────────────────────
+      const adminTo = process.env.GMAIL_EMAIL ?? "";
+      if (adminTo) {
+        // Admin notification
+        sendMail({
+          to: adminTo,
+          subject: `[LSOA] New signup: ${cleanName} (${cleanOs})`,
+          text: `New LSOA early-access signup:\n\nName: ${cleanName}\nEmail: ${cleanEmail}\nOS: ${cleanOs}\nOllama: ${cleanOllama}\nNotes: ${cleanNotes ?? "—"}\n\nTime: ${new Date().toISOString()}\n\nView all signups: ${process.env.REPLIT_DOMAINS ? "https://" + process.env.REPLIT_DOMAINS.split(",")[0] + "/lsoa-desktop-agent/admin" : "admin page"}`,
+          html: `<div style="font-family:monospace;max-width:500px;background:#0f172a;color:#e2e8f0;padding:24px;border-radius:8px;">
+<h2 style="color:#34d399;margin:0 0 16px">New LSOA Signup</h2>
+<table style="width:100%;border-collapse:collapse;">
+<tr><td style="padding:6px 0;color:#94a3b8;width:120px">Name</td><td style="padding:6px 0;font-weight:bold">${cleanName}</td></tr>
+<tr><td style="padding:6px 0;color:#94a3b8">Email</td><td style="padding:6px 0"><a href="mailto:${cleanEmail}" style="color:#60a5fa">${cleanEmail}</a></td></tr>
+<tr><td style="padding:6px 0;color:#94a3b8">OS</td><td style="padding:6px 0">${cleanOs}</td></tr>
+<tr><td style="padding:6px 0;color:#94a3b8">Ollama</td><td style="padding:6px 0">${cleanOllama ? "Yes" : "No"}</td></tr>
+<tr><td style="padding:6px 0;color:#94a3b8">Notes</td><td style="padding:6px 0">${cleanNotes ?? "—"}</td></tr>
+<tr><td style="padding:6px 0;color:#94a3b8">Time</td><td style="padding:6px 0;font-size:12px;color:#64748b">${new Date().toISOString()}</td></tr>
+</table>
+</div>`,
+        }).catch(() => {});
+      }
+
+      // Confirmation to the submitter
+      sendMail({
+        to: cleanEmail,
+        subject: "You're on the LSOA early access list — Guardian Posse",
+        text: `Hi ${cleanName},\n\nYou're on the list. We'll reach out before anyone else with your LSOA installer.\n\nIn the meantime:\n• Install Ollama for local AI: https://ollama.ai\n• Learn about LSOA: https://guardianposse.com/lsoa\n• Questions: hello@guardianposse.com\n\nYour details:\n  OS: ${cleanOs}\n  Email: ${cleanEmail}\n\nGuardian Posse — Provable AI Governance\nguardianposse.com`,
+        html: `<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>LSOA Early Access</title></head>
+<body style="margin:0;padding:0;background:#070a0d;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+<div style="max-width:520px;margin:0 auto;background:#070a0d;color:#e2e8f0;">
+  <div style="padding:36px 40px 28px;border-bottom:1px solid #1e293b;text-align:center;">
+    <p style="font-size:22px;font-weight:900;color:#fff;letter-spacing:2px;margin:0">GUARDIAN POSSE</p>
+    <p style="color:#34d399;font-size:12px;font-family:monospace;text-transform:uppercase;letter-spacing:2px;margin:8px 0 0">LSOA · Local Sovereign Operator Agent</p>
+  </div>
+  <div style="padding:40px;">
+    <h2 style="color:#34d399;font-size:20px;margin:0 0 12px">You're on the list, ${cleanName}.</h2>
+    <p style="color:#94a3b8;font-size:14px;line-height:1.7;margin:0 0 24px">We'll reach out before anyone else with your LSOA installer binary. No marketing. Just the download and setup guide.</p>
+    <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:20px;margin-bottom:24px;">
+      <p style="font-size:12px;font-weight:700;color:#64748b;font-family:monospace;text-transform:uppercase;letter-spacing:2px;margin:0 0 12px">While you wait</p>
+      <p style="font-size:13px;color:#cbd5e1;margin:0 0 8px">• <strong style="color:#e2e8f0">Install Ollama</strong> — the local AI runtime LSOA uses: <a href="https://ollama.ai" style="color:#60a5fa">ollama.ai</a></p>
+      <p style="font-size:13px;color:#cbd5e1;margin:0 0 8px">• Run: <code style="background:#1e293b;padding:2px 6px;border-radius:4px;color:#34d399">ollama pull llama3.2</code></p>
+      <p style="font-size:13px;color:#cbd5e1;margin:0">• Product page: <a href="https://guardianposse.com/lsoa" style="color:#60a5fa">guardianposse.com/lsoa</a></p>
+    </div>
+    <p style="font-size:12px;color:#475569;margin:0">Questions? <a href="mailto:hello@guardianposse.com" style="color:#60a5fa">hello@guardianposse.com</a></p>
+  </div>
+  <div style="padding:20px 40px;border-top:1px solid #1e293b;text-align:center;">
+    <p style="font-size:11px;color:#334155;margin:0">Guardian Posse, LLC · Provable AI Governance · guardianposse.com</p>
+  </div>
+</div>
+</body></html>`,
+      }).catch(() => {});
+
       res.json({ ok: true });
     } catch (err) {
       console.error("[LSOA] early-access insert error:", err);
@@ -1314,6 +1647,115 @@ router.get(
       res.json({ signups: result.rows, total: result.rowCount });
     } catch (err) {
       res.status(500).json({ error: "query failed" });
+    }
+  },
+);
+
+// ── GET /api/lsoa/install.sh ─────────────────────────────────────────────────
+// Serves the macOS / Linux bash installer. Called by the one-liner on the page.
+
+router.get("/lsoa/install.sh", (_req: Request, res: Response) => {
+  res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
+  res.setHeader("Content-Disposition", "attachment; filename=\"install.sh\"");
+  res.setHeader("Cache-Control", "no-cache");
+  res.send(getInstallScriptBash());
+});
+
+// ── GET /api/lsoa/install.ps1 ────────────────────────────────────────────────
+// Serves the Windows PowerShell installer.
+
+router.get("/lsoa/install.ps1", (_req: Request, res: Response) => {
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.setHeader("Content-Disposition", "attachment; filename=\"lsoa-install.ps1\"");
+  res.setHeader("Cache-Control", "no-cache");
+  res.send(getInstallScriptPowershell());
+});
+
+// ── POST /api/lsoa/early-access/:email/send-installer ───────────────────────
+// Admin endpoint: email the install script links to a specific signup.
+
+router.post(
+  "/lsoa/early-access/:email/send-installer",
+  async (req: Request, res: Response) => {
+    if (!adminOnly(req, res)) return;
+    await lsoaTableReady;
+
+    const targetEmail = decodeURIComponent(String(req.params.email)).toLowerCase();
+    try {
+      const r = await pool.query(
+        "SELECT name, email, os FROM lsoa_early_access WHERE email = $1",
+        [targetEmail],
+      );
+      if (r.rowCount === 0) {
+        res.status(404).json({ error: "signup not found" });
+        return;
+      }
+
+      const { name, os } = r.rows[0] as { name: string; email: string; os: string };
+      const baseUrl = process.env.REPLIT_DOMAINS
+        ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}`
+        : "https://api.guardianposse.com";
+
+      const shUrl  = `${baseUrl}/api/lsoa/install.sh`;
+      const ps1Url = `${baseUrl}/api/lsoa/install.ps1`;
+
+      const isWindows = os === "windows";
+      const isMac     = os === "macos";
+
+      const primaryScript  = isWindows ? ps1Url : shUrl;
+      const primaryCmd     = isWindows
+        ? `# Download and run:\nInvoke-WebRequest -Uri "${ps1Url}" -OutFile lsoa-install.ps1\n.\\lsoa-install.ps1`
+        : `# One-line install:\ncurl -fsSL "${shUrl}" | bash`;
+      const primaryLabel   = isWindows ? "Windows (PowerShell)" : (isMac ? "macOS" : "Linux");
+
+      const emailSent = await sendMail({
+        to: targetEmail,
+        subject: "Your LSOA Installer — Guardian Posse Early Access",
+        text: `Hi ${name},\n\nYour LSOA installer is ready. You're one of the first.\n\n${primaryLabel} installer:\n${primaryCmd}\n\nAll platforms:\n• macOS / Linux: ${shUrl}\n• Windows (PowerShell): ${ps1Url}\n\nInstallation:\n1. Install Ollama first: https://ollama.ai\n   Then: ollama pull llama3.2\n2. Run the installer above\n3. Edit ~/.lsoa/config.env with your Hub credentials\n\nNeed help? hello@guardianposse.com\n\nGuardian Posse — Provable AI Governance\nguardianposse.com`,
+        html: `<!DOCTYPE html><html><head><meta charset="UTF-8"/></head>
+<body style="margin:0;padding:0;background:#070a0d;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+<div style="max-width:560px;margin:0 auto;color:#e2e8f0;">
+  <div style="padding:36px 40px 24px;border-bottom:1px solid #1e293b;text-align:center;">
+    <p style="font-size:22px;font-weight:900;color:#fff;letter-spacing:2px;margin:0">GUARDIAN POSSE</p>
+    <p style="color:#34d399;font-size:11px;font-family:monospace;text-transform:uppercase;letter-spacing:2px;margin:8px 0 0">LSOA Early Access · Your Installer Is Ready</p>
+  </div>
+  <div style="padding:36px 40px;">
+    <h2 style="color:#34d399;font-size:20px;margin:0 0 8px">Hi ${name} — you're one of the first.</h2>
+    <p style="color:#94a3b8;font-size:14px;line-height:1.7;margin:0 0 28px">Your LSOA installer is ready. Run the command below on your machine.</p>
+
+    <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:20px;margin-bottom:20px;">
+      <p style="font-size:11px;font-weight:700;color:#64748b;font-family:monospace;text-transform:uppercase;letter-spacing:2px;margin:0 0 12px">${primaryLabel} installer</p>
+      <pre style="background:#000;border:1px solid #1e293b;border-radius:6px;padding:14px;font-size:13px;color:#34d399;font-family:monospace;overflow-x:auto;white-space:pre-wrap;margin:0">${primaryCmd}</pre>
+    </div>
+
+    <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:20px;margin-bottom:28px;">
+      <p style="font-size:11px;font-weight:700;color:#64748b;font-family:monospace;text-transform:uppercase;letter-spacing:2px;margin:0 0 12px">All platform downloads</p>
+      <p style="font-size:13px;color:#cbd5e1;margin:0 0 8px">• <a href="${shUrl}" style="color:#60a5fa">install.sh</a> — macOS &amp; Linux (bash)</p>
+      <p style="font-size:13px;color:#cbd5e1;margin:0">• <a href="${ps1Url}" style="color:#60a5fa">lsoa-install.ps1</a> — Windows (PowerShell)</p>
+    </div>
+
+    <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:20px;margin-bottom:28px;">
+      <p style="font-size:11px;font-weight:700;color:#64748b;font-family:monospace;text-transform:uppercase;letter-spacing:2px;margin:0 0 12px">Before you run it</p>
+      <p style="font-size:13px;color:#cbd5e1;margin:0 0 8px">1. Install Ollama: <a href="https://ollama.ai" style="color:#60a5fa">ollama.ai</a></p>
+      <p style="font-size:13px;color:#cbd5e1;margin:0 0 8px">&nbsp;&nbsp;&nbsp;Then: <code style="background:#1e293b;padding:2px 6px;border-radius:4px;color:#34d399">ollama pull llama3.2</code></p>
+      <p style="font-size:13px;color:#cbd5e1;margin:0 0 8px">2. Run the installer above</p>
+      <p style="font-size:13px;color:#cbd5e1;margin:0">3. Edit <code style="background:#1e293b;padding:2px 5px;border-radius:3px;color:#94a3b8">~/.lsoa/config.env</code> with your Hub key</p>
+    </div>
+
+    <p style="font-size:12px;color:#475569">Questions? <a href="mailto:hello@guardianposse.com" style="color:#60a5fa">hello@guardianposse.com</a></p>
+  </div>
+  <div style="padding:20px 40px;border-top:1px solid #1e293b;text-align:center;">
+    <p style="font-size:11px;color:#334155;margin:0">Guardian Posse, LLC · Provable AI Governance · guardianposse.com</p>
+  </div>
+</div>
+</body></html>`,
+      });
+
+      console.log(`[LSOA] installer emailed to ${targetEmail} — sent=${emailSent}`);
+      res.json({ ok: true, sent: emailSent });
+    } catch (err) {
+      console.error("[LSOA] send-installer error:", err);
+      res.status(500).json({ error: "failed to send installer" });
     }
   },
 );

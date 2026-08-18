@@ -14,6 +14,7 @@ import {
 const queryClient = new QueryClient();
 
 import Home from '@/pages/home';
+import Admin from '@/pages/admin';
 
 function Router() {
   return (
@@ -22,6 +23,7 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/admin" component={Admin} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

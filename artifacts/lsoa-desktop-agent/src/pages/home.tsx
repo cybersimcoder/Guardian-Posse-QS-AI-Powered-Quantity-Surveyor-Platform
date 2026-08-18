@@ -203,15 +203,29 @@ export default function Home() {
 
   const launchToHub = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!launchEmail.trim() || !launchEmail.includes('@')) return;
     setLaunching(true);
-    await new Promise(r => setTimeout(r, 1200));
-    setLaunching(false);
-    toast({
-      title: '🚀 Launch request received',
-      description: 'We will send your Hub relay credentials to ' + launchEmail,
-      className: 'bg-emerald-950 border-emerald-700 text-emerald-200',
-    });
-    setLaunchEmail('');
+    try {
+      const res = await fetch('/api-server/api/lsoa/early-access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ launchEmail: launchEmail.trim() }),
+      });
+      if (res.ok) {
+        toast({
+          title: '🚀 Launch request received',
+          description: `We will email your Hub relay credentials and installer to ${launchEmail}`,
+          className: 'bg-emerald-950 border-emerald-700 text-emerald-200',
+        });
+        setLaunchEmail('');
+      } else {
+        toast({ title: 'Submission failed', description: 'Email hello@guardianposse.com directly.', variant: 'destructive' });
+      }
+    } catch {
+      toast({ title: 'Connection error', description: 'Could not reach API — email hello@guardianposse.com.', variant: 'destructive' });
+    } finally {
+      setLaunching(false);
+    }
   };
 
   const conn = CONNECTIONS[activeConn];
@@ -360,8 +374,17 @@ export default function Home() {
           {/* quick install command */}
           <div className="mt-10 p-6 border border-white/10 bg-black/30 rounded-xl">
             <p className="text-xs font-mono text-white/40 mb-3 uppercase tracking-widest">Or — run the one-line installer (macOS / Linux)</p>
-            <CodeLine>curl -fsSL https://get.guardianposse.com/lsoa | bash</CodeLine>
-            <p className="text-xs text-white/30 mt-2 font-mono">Windows: run the .exe from your download — no command line needed.</p>
+            <CodeLine>curl -fsSL {window.location.origin}/api-server/api/lsoa/install.sh | bash</CodeLine>
+            <div className="mt-3 flex items-center gap-4">
+              <p className="text-xs text-white/30 font-mono flex-1">Windows PowerShell:</p>
+              <a
+                href={`${window.location.origin}/api-server/api/lsoa/install.ps1`}
+                download="lsoa-install.ps1"
+                className="inline-flex items-center gap-1.5 text-xs text-sky-400/70 hover:text-sky-400 font-mono transition-colors"
+              >
+                ↓ Download lsoa-install.ps1
+              </a>
+            </div>
           </div>
         </div>
       </section>
