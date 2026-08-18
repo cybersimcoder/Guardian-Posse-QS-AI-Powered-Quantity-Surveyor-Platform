@@ -110,7 +110,7 @@ router.get("/gp-brand/agent-brief/:partner", (req, res) => {
     sovereigntyProvider: {
       name: "Guardian Posse™",
       url: "https://gpcybersecurity.com",
-      sdvosb: true,
+      vosb: true,
       tagline: "Sovereign Intelligence — Receipted, Provable, Free",
       inventionRef: p.inventionRef,
       patentRef: p.patentRef,

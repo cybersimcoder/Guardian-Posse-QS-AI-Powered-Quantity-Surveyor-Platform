@@ -493,7 +493,7 @@ const Slide20: React.FC = () => {
             fontFamily: "'Inter', sans-serif",
             fontWeight: "700",
             color: "#E2B33C"
-          }}>{"SDVOSB"}</span></p></div><div key={21} style={{
+          }}>{"VOSB"}</span></p></div><div key={21} style={{
         position: "absolute",
         left: "240px",
         top: "633.6px",

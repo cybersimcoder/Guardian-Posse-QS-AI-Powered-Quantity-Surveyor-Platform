@@ -647,7 +647,7 @@ router.get("/codesearcher/brand-manifest", (_req, res) => {
       name: "Guardian Posse™",
       url: "https://gpcybersecurity.com",
       tagline: "Sovereign Intelligence — Receipted, Provable, Free",
-      sdvosb: true,
+      vosb: true,
     },
     capabilities: [
       { id: "CSBA-CR", name: "VCG Govern Gate",       desc: "Every API call validated by VCG at the entry point — tamper-evident",       patentRef: "GP-NP-108", active: true },

@@ -388,8 +388,8 @@ export function Layout({ children }: { children: ReactNode }) {
           >
             <ShieldCheck className="w-4 h-4 shrink-0" style={{ color: "#00E5FF" }} />
             <div className="leading-tight text-left">
-              <div className="text-[11px] font-bold tracking-wider text-foreground">SDVOSB</div>
-              <div className="text-[9px] tracking-wide text-muted-foreground">Service-Disabled Veteran-Owned Small Business</div>
+              <div className="text-[11px] font-bold tracking-wider text-foreground">VOSB</div>
+              <div className="text-[9px] tracking-wide text-muted-foreground">Veteran-Owned Small Business</div>
             </div>
           </div>
           <p>AUTO⚡SPEC v2.1.0 // NO BLACK BOXES · PHYSICS-FIRST CALCULATIONS</p>

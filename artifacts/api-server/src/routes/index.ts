@@ -858,6 +858,14 @@ router.use("/pci-hub",        pciDssEvidenceHubRouter);
 router.use("/iso27001-hub",   iso27001EvidenceHubRouter);
 router.use("/nist800171-hub", nist800171EvidenceHubRouter);
 
+// ── CPRE · CATOIE · ECCL — new evidence intelligence inventions ───────────────
+import { cpreRouter }   from "./evidence-hub-cpre.js";
+import { catoieRouter } from "./evidence-hub-catoie.js";
+import { ecclRouter }   from "./evidence-hub-eccl.js";
+router.use("/evidence-hub/cpre",   requireAuth, cpreRouter);
+router.use("/evidence-hub/catoie", requireAuth, catoieRouter);
+router.use("/evidence-hub/eccl",   ecclRouter);   // eccl mounts its own requireAuth per-route
+
 // ── Compliance posture trend snapshots ────────────────────────────────────────
 // GET /api/evidence-hub/trend           — 30-day score history for all hubs
 // GET /api/evidence-hub/trend/:hubId    — 30-day history for one hub

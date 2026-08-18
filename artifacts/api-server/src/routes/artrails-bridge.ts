@@ -675,7 +675,7 @@ router.get("/artrails/brand-manifest", (_req, res) => {
       name: "Guardian Posse™",
       url: "https://gpcybersecurity.com",
       tagline: "Sovereign Intelligence — Receipted, Provable, Free",
-      sdvosb: true,
+      vosb: true,
     },
     capabilities: [
       { id: "ARTB-CR",      name: "VCG Govern Gate",              desc: "Every API call validated by VCG — tamper-evident at the entry point", patentRef: "GP-NP-106", active: true },

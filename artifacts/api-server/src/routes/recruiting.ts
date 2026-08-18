@@ -2491,7 +2491,7 @@ async function fetchHomepage(domain: string): Promise<{ url: string; html: strin
 
 const MAX_EXTRA_PAGES = 5;
 
-// Hard-coded probes for well-known GovCon / SDVOSB / small-shop paths. We
+// Hard-coded probes for well-known GovCon / VOSB / small-shop paths. We
 // try these even when the homepage doesn't link them — many SBA-style sites
 // expose /capabilitystatement only in PDF chrome or as a CTA we can't see
 // in the regex anchor extractor.
@@ -2511,7 +2511,7 @@ const SIGNAL_KEYWORDS: Array<[RegExp, number]> = [
   [/capabilit/i,           10],  // capability/capabilities/capabilitystatement
   [/past[\s-]*performance/i, 9],
   [/differentiat/i,         8],
-  [/naics|sba|sdvosb|hubzone|small[\s-]?business/i, 8],
+  [/naics|sba|sdvosb|vosb|hubzone|small[\s-]?business/i, 8],
   [/contract|award/i,       7],
   [/services?|solutions?|what\s+we\s+do/i, 6],
   [/about|who\s+we\s+are/i, 6],

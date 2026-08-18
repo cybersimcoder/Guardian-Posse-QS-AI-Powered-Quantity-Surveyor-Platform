@@ -93,7 +93,7 @@ const PRODUCTS: Product[] = [
       "VeriGate evidence chain ships sealed SHA-256 receipts with every deliverable",
       "Radiation dose tracking, ALARA dashboard, waste characterization, NDA builder",
     ],
-    badge: "SDVOSB · NRC Aligned",
+    badge: "VOSB · NRC Aligned",
     ctaLabel: "Open Platform",
     ctaHref: "/dashboard",
     patents: "PCM-I through PCM-MMMCCXXXIV · GP patent chain",

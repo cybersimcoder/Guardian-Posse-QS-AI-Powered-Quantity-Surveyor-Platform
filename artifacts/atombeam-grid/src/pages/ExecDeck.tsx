@@ -17,7 +17,7 @@ Opening framing (before advancing to slide 2):
 - Today we'll cover what the platform does, why it matters right now, and what it costs organizations when they don't have it.
 
 Key talking points:
-- Guardian Posse LLC is a Service-Disabled Veteran-Owned Small Business (SDVOSB) — mention this early for federal audiences.
+- Guardian Posse LLC is a Veteran-Owned Small Business (VOSB) — mention this early for federal audiences.
 - The four pillars — Nucleus (the IP portfolio), PCM^RTOS (the governance kernel), VeriGate V3 (the verification gate), and the compliance portal — form one continuous chain, not four separate products.
 - "From silicon decision to court-admissible record" is the value proposition in one sentence. Every word is precise: silicon (not cloud), decision (not output), court-admissible (not logged).
 
@@ -479,9 +479,9 @@ Contact information:
 - Compliance portal: gpcybersecurity.com
 
 For federal audiences specifically:
-- SAM.gov registration current. SDVOSB status verified.
+- SAM.gov registration current. VOSB status verified.
 - CAGE code available on request.
-- Guardian Posse is available for sole-source acquisition under FAR 19.14 (SDVOSB set-aside) for any acquisition under the simplified acquisition threshold.
+- Guardian Posse is available for set-aside acquisition under FAR 19.1406 (VOSB set-aside) for qualifying federal acquisitions.
 
 Final message: "The question is not whether your AI platform needs chain-of-custody governance. The regulators have already answered that. The question is whether you want to build it yourself or deploy the system that already has 900+ patents, a 12-agent hive mind, 110 formal proofs, and a shipping SDK."`,
   },

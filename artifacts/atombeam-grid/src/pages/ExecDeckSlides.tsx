@@ -915,7 +915,7 @@ export function Slide18() {
           <Pill label="FIPS 140-3" color={BLUE} />
           <Pill label="NIST AI RMF" color={PURPLE} />
           <Pill label="EU AI Act Ready" color={PURPLE} />
-          <Pill label="SDVOSB" color={GOLD} />
+          <Pill label="VOSB" color={GOLD} />
         </div>
       </div>
 

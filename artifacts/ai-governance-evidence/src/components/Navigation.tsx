@@ -21,6 +21,9 @@ const COMPLIANCE_ITEMS = [
   { label: 'Evidence Packages',      href: '/packages',                       icon: Package,     external: false },
   { label: 'Relay Packs',            href: '/packs',                          icon: FileCheck2,  external: false },
   { label: 'Verticals',              href: '/verticals',                      icon: FileText,    external: false },
+  { label: 'CPRE — Gap Analysis',    href: '/gap-analysis',                   icon: TrendingUp,  external: false },
+  { label: 'CATOIE — cATO Monitor',  href: '/cato-monitor',                   icon: ShieldCheck, external: false },
+  { label: 'ECCL — Chain Custody',   href: '/evidence-provenance',            icon: Activity,    external: false },
 ];
 
 /* ── SpiderClaw Compliance dropdown (login-required) ─────────────────── */

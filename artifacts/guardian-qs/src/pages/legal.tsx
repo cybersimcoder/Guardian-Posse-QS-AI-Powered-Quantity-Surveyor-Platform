@@ -1810,7 +1810,7 @@ function GovernmentContracts() {
               { label: "Legal entity", val: "Guardian Posse, LLC · Pulaski County, Arkansas" },
               { label: "CAGE Code / DUNS", val: "Available upon request to verified contracting officers" },
               { label: "SAM.gov registration", val: "Maintained active for duration of any Federal contract period" },
-              { label: "Small business status", val: "SDVOSB-capable — confirm current SBA certification status at sam.gov" },
+              { label: "Small business status", val: "VOSB — confirm current VA verification status at SBA.gov / SAM.gov" },
             ].map(({ label, val }) => (
               <div key={label} className="flex gap-2 items-start text-xs">
                 <span className="text-muted-foreground/70 font-mono min-w-[180px] shrink-0">{label}:</span>

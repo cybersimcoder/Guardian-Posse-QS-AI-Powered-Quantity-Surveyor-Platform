@@ -791,7 +791,7 @@ function SiteAuthGate({ children }: { children: React.ReactNode }) {
           </div>
 
           <p className="font-mono text-[10px] text-slate-600">
-            GP-#1219–#1883 · VeriGate · PCM^RTOS · SDVOSB
+            GP-#1219–#1883 · VeriGate · PCM^RTOS · VOSB
           </p>
         </motion.div>
       </div>
@@ -857,8 +857,8 @@ function AppInner() {
                 <div className="inline-flex items-center gap-2.5 rounded-lg border border-primary/40 bg-primary/10 px-3.5 py-2">
                   <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
                   <div className="leading-tight text-left">
-                    <div className="text-xs font-bold tracking-wider text-foreground">SDVOSB</div>
-                    <div className="text-xs text-muted-foreground tracking-wide">Service-Disabled Veteran-Owned Small Business &middot; Guardian Posse, LLC</div>
+                    <div className="text-xs font-bold tracking-wider text-foreground">VOSB</div>
+                    <div className="text-xs text-muted-foreground tracking-wide">Veteran-Owned Small Business &middot; Guardian Posse, LLC</div>
                   </div>
                 </div>
                 <div className="text-[13px] font-mono text-muted-foreground/40 text-center sm:text-right leading-relaxed">

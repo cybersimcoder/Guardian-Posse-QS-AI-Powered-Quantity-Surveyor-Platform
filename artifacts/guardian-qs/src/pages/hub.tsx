@@ -4458,7 +4458,7 @@ export default function Hub() {
               {/* Right: trust pillars */}
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { label: "SDVOSB Verified",          sub: "Service-disabled veteran",    color: "#00E5FF" },
+                  { label: "VOSB Verified",             sub: "Veteran-owned business",      color: "#00E5FF" },
                   { label: "Chain-Provable AI",         sub: "Every run receipted",         color: "#10B981" },
                   { label: "Air-Gap Ready",             sub: "No cloud required",           color: "#F59E0B" },
                   { label: "CMMC / FedRAMP Mapped",     sub: "Evidence auto-generated",     color: "#8B5CF6" },
@@ -4509,7 +4509,7 @@ export default function Hub() {
               {/* Trust badges */}
               <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
                 {[
-                  { icon: ShieldCheck, label: "SDVOSB verified" },
+                  { icon: ShieldCheck, label: "VOSB verified" },
                   { icon: Lock,        label: "Verified AI systems" },
                   { icon: Zap,         label: "900+ patents pending" },
                 ].map(({ icon: Icon, label }) => (
