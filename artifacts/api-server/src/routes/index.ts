@@ -841,6 +841,17 @@ router.use("/otcomply/intelligence", otcomplyIntelligenceRouter);
 import cmmcEvidenceHubRouter from "./cmmc-evidence-hub.js";
 router.use("/cmmc-hub", cmmcEvidenceHubRouter);
 
+// ── Multi-framework Evidence Hubs — FedRAMP · HIPAA · NERC CIP · SOC 2 ──────
+// Shared engine: evidenceHubEngine.ts (POAM + Evidence Excel builder)
+import fedrampEvidenceHubRouter from "./fedramp-evidence-hub.js";
+import hipaaEvidenceHubRouter   from "./hipaa-evidence-hub.js";
+import nercEvidenceHubRouter    from "./nerc-evidence-hub.js";
+import soc2EvidenceHubRouter    from "./soc2-evidence-hub.js";
+router.use("/fedramp-hub", fedrampEvidenceHubRouter);
+router.use("/hipaa-hub",   hipaaEvidenceHubRouter);
+router.use("/nerc-hub",    nercEvidenceHubRouter);
+router.use("/soc2-hub",    soc2EvidenceHubRouter);
+
 // ── CyberDoc — Cybersecurity Document Audit Pipeline (V3→V2) ─────────────────
 // guardian-qs upload → local AI analysis → Nucleus chain seal → gpcybersecurity.com
 import cyberdocRouter from "./cyberdoc.js";

@@ -34,10 +34,12 @@ const SPIDERCLAW_ITEMS = [
 
 /* ── Frameworks dropdown — one page per standard ─────────────────────── */
 const FRAMEWORK_ITEMS = [
+  { label: 'Evidence Hub Center',      href: '/evidence-hub',        icon: LayoutGrid,  external: false },
   { label: 'Compliance Overview',      href: '/compliance-overview', icon: LayoutGrid,  external: false },
   { label: 'CMMC L2 Control Registry', href: '/registry',            icon: Database,    external: false },
   { label: 'CMMC Primitives',          href: '/primitives',          icon: Shield,      external: false },
   { label: 'FedRAMP Moderate',         href: '/fedramp',             icon: ShieldCheck, external: false },
+  { label: 'HIPAA Security Rule',      href: '/hipaa',               icon: ShieldCheck, external: false },
   { label: 'NERC CIP',                 href: '/nerc-cip',            icon: Radiation,   external: false },
   { label: 'NIST AI RMF',              href: '/nist-ai-rmf',         icon: BookOpen,    external: false },
   { label: 'SOC 2 Type II',            href: '/soc2',                icon: FileCheck2,  external: false },

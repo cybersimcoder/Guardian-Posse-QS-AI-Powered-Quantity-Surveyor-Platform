@@ -7,6 +7,7 @@ export const FW: FrameworkMeta = {
   badgeLabel: 'SOC 2 Type II',
   accentColor: '#F472B6',
   asOfDate: 'July 31, 2026',
+  hubId: 'soc2-hub',
   description:
     'Per-criteria artifact mapping for SOC 2 Type II. Covers all nine Common Criteria (CC) categories with the Guardian Posse receipt primitive that closes the evidence chain for each Trust Services Criterion. VeriGate + CRTA serve as the core evidence layer across CC6 and CC7.',
   families: [

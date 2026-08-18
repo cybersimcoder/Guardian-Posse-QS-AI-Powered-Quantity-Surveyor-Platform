@@ -7,6 +7,7 @@ export const FW: FrameworkMeta = {
   badgeLabel: 'NERC CIP',
   accentColor: '#F59E0B',
   asOfDate: 'July 31, 2026',
+  hubId: 'nerc-hub',
   description:
     'Per-requirement artifact mapping for NERC Critical Infrastructure Protection standards. Covers BES Cyber System categorization, electronic security perimeters, OT/ICS posture, and Pi mesh field compliance — each requirement mapped to the Guardian Posse receipt primitive that closes the audit chain.',
   families: [

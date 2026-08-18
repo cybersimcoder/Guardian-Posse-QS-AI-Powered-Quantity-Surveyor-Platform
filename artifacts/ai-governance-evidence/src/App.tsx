@@ -26,6 +26,8 @@ import NistAiRmf from '@/pages/NistAiRmf';
 import Soc2Evidence from '@/pages/Soc2Evidence';
 import BuyingTriggers from '@/pages/BuyingTriggers';
 import ComplianceOverview from '@/pages/ComplianceOverview';
+import EvidenceHubCenter from '@/pages/EvidenceHubCenter';
+import HipaaEvidence from '@/pages/HipaaEvidence';
 import CmmcEvidence from '@/pages/CmmcEvidence';
 import CmmcMonitor from '@/pages/CmmcMonitor';
 import CmmcScoreCard from '@/pages/CmmcScoreCard';
@@ -97,6 +99,8 @@ function Router() {
         <Route path="/soc2" component={Soc2Evidence} />
         <Route path="/buying-triggers" component={BuyingTriggers} />
         <Route path="/compliance-overview" component={ComplianceOverview} />
+        <Route path="/evidence-hub" component={EvidenceHubCenter} />
+        <Route path="/hipaa" component={HipaaEvidence} />
         <Route path="/cmmc-l2" component={CmmcEvidence} />
         <Route path="/cmmc-monitor" component={CmmcMonitor} />
         <Route path="/score/:token" component={CmmcScoreCard} />

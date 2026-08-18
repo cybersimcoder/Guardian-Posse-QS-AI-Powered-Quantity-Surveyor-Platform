@@ -9,7 +9,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield, CheckCircle2, AlertTriangle, Clock,
   ChevronDown, ChevronUp, Search, Download, ExternalLink,
+  FileSpreadsheet, Printer, Loader2,
 } from 'lucide-react';
+import { getApiBase, apiHeaders } from '@/lib/api';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -41,6 +43,11 @@ export interface FrameworkMeta {
   families: FrameworkFamily[];
   /** Label shown under the posture score banner, e.g. "July 31, 2026" */
   asOfDate?: string;
+  /**
+   * If set, activates live download buttons (POAM xlsx, Evidence xlsx).
+   * Must match the route prefix in api-server, e.g. "fedramp-hub".
+   */
+  hubId?: string;
 }
 
 // ── Sub-components ────────────────────────────────────────────────────────────
@@ -179,9 +186,25 @@ function FamilyBlock({
 
 // ── Main reusable page component ──────────────────────────────────────────────
 
+async function downloadExcel(hubId: string, type: 'poam' | 'evidence', fwId: string) {
+  const endpoint = `${getApiBase()}/api/${hubId}/export/${type}.xlsx`;
+  const res = await fetch(endpoint, { headers: apiHeaders() });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const blob = await res.blob();
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `gp-${fwId}-${type}-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
-  const [filter, setFilter]   = useState('ALL');
-  const [searchQ, setSearchQ] = useState('');
+  const [filter, setFilter]       = useState('ALL');
+  const [searchQ, setSearchQ]     = useState('');
+  const [dlState, setDlState]     = useState<Record<string, boolean>>({});
 
   const allControls = fw.families.flatMap(f => f.controls);
   const total   = allControls.length;
@@ -213,13 +236,44 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
               <h1 className="text-2xl font-bold text-foreground mb-1">{fw.name}</h1>
               <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">{fw.description}</p>
             </div>
-            <button
-              onClick={() => window.print()}
-              className="flex items-center gap-2 px-3 py-2 text-xs border border-border/60 rounded-lg text-muted-foreground hover:text-foreground hover:border-border transition-all"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Export
-            </button>
+            <div className="flex items-center gap-2 flex-wrap">
+              {fw.hubId && (
+                <>
+                  {(['poam', 'evidence'] as const).map(type => {
+                    const key = `${type}`;
+                    const busy = dlState[key];
+                    return (
+                      <button
+                        key={type}
+                        disabled={busy}
+                        onClick={async () => {
+                          setDlState(s => ({ ...s, [key]: true }));
+                          try { await downloadExcel(fw.hubId!, type, fw.id); }
+                          catch (e) { console.error('Download failed', e); }
+                          finally { setDlState(s => ({ ...s, [key]: false })); }
+                        }}
+                        className="flex items-center gap-1.5 px-3 py-2 text-xs border border-border/60 rounded-lg text-muted-foreground hover:text-foreground hover:border-border transition-all disabled:opacity-50"
+                        title={type === 'poam' ? 'Download POA&M Excel register' : 'Download Evidence Collection Excel'}
+                      >
+                        {busy
+                          ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          : <FileSpreadsheet className="w-3.5 h-3.5" />
+                        }
+                        {type === 'poam' ? 'POA&M .xlsx' : 'Evidence .xlsx'}
+                      </button>
+                    );
+                  })}
+                </>
+              )}
+              <button
+                onClick={() => window.print()}
+                className="flex items-center gap-1.5 px-3 py-2 text-xs border border-border/60 rounded-lg text-muted-foreground hover:text-foreground hover:border-border transition-all"
+                title="Print this page"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                Print
+              </button>
+            </div>
           </div>
 
           {/* Score summary */}
