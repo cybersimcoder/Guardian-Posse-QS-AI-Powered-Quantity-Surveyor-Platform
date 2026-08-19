@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
@@ -11,12 +11,33 @@ const port = rawPort && !Number.isNaN(Number(rawPort)) && Number(rawPort) > 0
 
 const basePath = process.env.BASE_PATH ?? "/";
 
+const brownFederalDocumentPlugin: Plugin = {
+  name: "brown-federal-document",
+  configureServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      if (req.url === "/brown-federal-demo" || req.url?.startsWith("/brown-federal-demo?")) {
+        req.url = req.url.replace("/brown-federal-demo", "/brown-federal-demo/");
+      }
+      next();
+    });
+  },
+  configurePreviewServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      if (req.url === "/brown-federal-demo" || req.url?.startsWith("/brown-federal-demo?")) {
+        req.url = req.url.replace("/brown-federal-demo", "/brown-federal-demo/");
+      }
+      next();
+    });
+  },
+};
+
 export default defineConfig({
   base: basePath,
   plugins: [
     react(),
     tailwindcss({ optimize: false }),
     runtimeErrorOverlay(),
+    brownFederalDocumentPlugin,
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
       ? [
@@ -61,6 +82,12 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: path.resolve(import.meta.dirname, "index.html"),
+        brownFederalDemo: path.resolve(import.meta.dirname, "brown-federal-demo", "index.html"),
+      },
+    },
   },
   server: {
     port,

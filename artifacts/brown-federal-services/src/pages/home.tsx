@@ -107,7 +107,7 @@ export default function Home() {
             <p className="text-[#5A7EA8] text-[10px] tracking-[0.18em] uppercase">S E R V I C E S</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <span className="hidden sm:flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.16em] uppercase
                            text-[#1A6FD6] border border-[#1A6FD6]/30 rounded-full px-3 py-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#1A6FD6] animate-pulse" />
@@ -117,9 +117,17 @@ export default function Home() {
             href="https://brownfederalservices.com"
             target="_blank"
             rel="noreferrer"
-            className="text-[#7A9ABE] hover:text-white text-xs transition-colors"
+            className="hidden lg:inline text-[#7A9ABE] hover:text-white text-xs transition-colors"
           >
             brownfederalservices.com ↗
+          </a>
+          <a
+            href="/brown-federal-demo"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1A6FD6]/35 bg-[#1A6FD6]/10
+                       px-3 py-2 text-xs font-semibold text-[#DDEBFA] transition-colors
+                       hover:border-[#2680E8] hover:bg-[#1A6FD6]/20"
+          >
+            Live Demo <ArrowRight className="h-3.5 w-3.5" />
           </a>
         </div>
       </nav>
@@ -157,10 +165,23 @@ export default function Home() {
 
           <motion.p
             variants={fadeUp}
-            className="text-white font-semibold text-lg sm:text-xl leading-relaxed max-w-2xl mb-12"
+            className="text-white font-semibold text-lg sm:text-xl leading-relaxed max-w-2xl mb-8"
           >
             No compliance theater. No hallucinated authority. No gaps an auditor can exploit.
           </motion.p>
+
+          <motion.div variants={fadeUp} className="mb-12 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+            <a
+              href="/brown-federal-demo"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#1A6FD6] px-6 py-3.5 text-sm
+                         font-semibold text-white transition-colors hover:bg-[#2680E8]"
+            >
+              Enter Live Demo <ArrowRight className="h-4 w-4" />
+            </a>
+            <span className="text-xs leading-relaxed text-[#5F82A9]">
+              Public, read-only workspace · Synthetic federal-program data
+            </span>
+          </motion.div>
 
           <motion.div variants={fadeUp} className="flex flex-wrap gap-8 text-sm">
             {[

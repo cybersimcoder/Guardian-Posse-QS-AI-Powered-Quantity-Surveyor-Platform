@@ -273,6 +273,7 @@ import LogAggPage from "@/pages/LogAggPage";
 import DemoLivePage from "@/pages/DemoLivePage";
 import DemoLiveCmmcPage from "@/pages/DemoLiveCmmcPage";
 import DemoStation from "@/pages/DemoStation";
+import BrownFederalDemo from "@/pages/BrownFederalDemo";
 import CrmPatentChain from "@/pages/CrmPatentChain";
 import DroneCommandHub from "@/pages/DroneCommandHub";
 import SdkConsole from "@/pages/SdkConsole";
@@ -917,6 +918,7 @@ function Router() {
   if (normalized === "/preview/nuclear-hub-current") return <NuclearHubPreview variant="current" />;
   if (normalized === "/preview/nuclear-hub-sharpened") return <NuclearHubPreview variant="sharpened" />;
   if (normalized === "/demo-station") return <DemoStation />;
+  if (normalized === "/brown-federal-demo") return <BrownFederalDemo />;
   if (normalized === "/recruiting") { window.location.href = "/kojie-tools/recruiting"; return null; }
   // In offline mode there is no Clerk — skip sign-in/up pages (they crash
   // without ClerkProvider) and send users straight to the gated app.

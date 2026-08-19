@@ -117,3 +117,4 @@
 - [Nucleus FastCodec Phase 1·2·3](nucleus-fastcodec.md) — LUT + nibble pack + Huffman in fastCodec.ts; hash-chain LZ77 v2 in embeddedCodec.ts; 34 tests green.
 - [NeurPac→Nucleus rename resolution](neurpac-nucleus-rename.md) — types.ts backward-compat aliases; test file renames; testbed/nucleus-harness dir rename; 603/603 green post-rename.
 - [SACL route auth pattern](sacl-route-auth.md) — POST /api/agentic/report + GET /api/agentic/stream are legitimately public (Pi agents / Zapier); all other SACL routes (/reports /metrics /synthesize /intelligence /command /status) require requireAuth.
+- [White-label route document isolation](white-label-route-document-isolation.md) — a branded route inside a shared SPA needs its own initial HTML document; client-side head updates are too late.

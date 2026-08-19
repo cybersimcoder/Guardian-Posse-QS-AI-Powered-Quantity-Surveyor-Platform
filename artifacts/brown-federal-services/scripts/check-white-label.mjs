@@ -11,6 +11,7 @@ const files = [
 
 const bannedPartnerBrand = /guardian\s+posse/i;
 const requiredBrownIdentity = /brown\s+federal\s+services/i;
+const requiredDemoPath = /href=["']\/brown-federal-demo["']/;
 const failures = [];
 
 for (const relativePath of files) {
@@ -23,6 +24,11 @@ for (const relativePath of files) {
   if (!requiredBrownIdentity.test(content)) {
     failures.push(`${relativePath}: is missing the Brown Federal Services identity`);
   }
+}
+
+const homeContent = await readFile(path.join(artifactRoot, 'src/pages/home.tsx'), 'utf8');
+if (!requiredDemoPath.test(homeContent)) {
+  failures.push('src/pages/home.tsx: is missing the public Brown Federal demo entry path');
 }
 
 if (failures.length > 0) {
