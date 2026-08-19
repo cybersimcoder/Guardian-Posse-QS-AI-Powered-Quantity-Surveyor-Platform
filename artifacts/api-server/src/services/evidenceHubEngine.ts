@@ -223,7 +223,6 @@ function buildInstructionsSheet(
   ws.getRow(3).height = 8;
 
   // Intro
-  ws.mergeCells("A4:B4");
   sectionHeader(ws, 4, 2, "ABOUT THIS WORKBOOK");
   ws.mergeCells("A5:B7");
   const intro = ws.getCell("A5");

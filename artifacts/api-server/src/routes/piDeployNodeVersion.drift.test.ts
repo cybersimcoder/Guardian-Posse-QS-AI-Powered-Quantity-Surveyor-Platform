@@ -2,8 +2,8 @@
 //
 // WHAT THIS PROVES
 // ────────────────
-// The Pi1 bootstrap script generator (sc-pi-deploy.ts, ~line 122) and the Pi2
-// telemetry installer (pi-telemetry.ts, ~line 302) both embed a shell one-liner
+// The Pi1 bootstrap script generator (sc-pi-deploy.ts) and the Pi2 telemetry
+// installer (pi-telemetry.ts) both embed a shell one-liner
 // that checks whether the Pi has Node.js ≥ 20 before installing the package.
 //
 // A previous bug emitted:
@@ -149,7 +149,7 @@ describe("sc-pi-deploy.ts — Node.js version check expression", () => {
   });
 });
 
-describe("pi-telemetry.ts — Node.js version check expression (line ~302)", () => {
+describe("pi-telemetry.ts — Node.js version check expression", () => {
   const src = fs.readFileSync(PI_TELEMETRY_TS, "utf8");
 
   it("source file is readable", () => {
@@ -164,15 +164,12 @@ describe("pi-telemetry.ts — Node.js version check expression (line ~302)", () 
     expect(src).not.toContain(BAD_EXPR);
   });
 
-  it("the Node version check is on or near line 302 (not drifted to a different block)", () => {
-    const lines = src.split("\n");
-    // Find the line that contains the Node version check expression.
-    const checkLineIdx = lines.findIndex((l) => l.includes(GOOD_EXPR));
-    expect(checkLineIdx).toBeGreaterThan(-1);
-    // Allow ±20 lines of drift from the documented line 302 (1-based → index 301).
-    const lineNum = checkLineIdx + 1; // 1-based
-    expect(lineNum, `Node version check moved to line ${lineNum}; expected near 302`).toBeGreaterThanOrEqual(282);
-    expect(lineNum, `Node version check moved to line ${lineNum}; expected near 302`).toBeLessThanOrEqual(322);
+  it("keeps the corrected expression inside the generated Node.js install block", () => {
+    const sectionStart = src.indexOf("# ── 3. Node.js 20");
+    const sectionEnd = src.indexOf("# ── 4. UFW firewall", sectionStart);
+    expect(sectionStart).toBeGreaterThan(-1);
+    expect(sectionEnd).toBeGreaterThan(sectionStart);
+    expect(src.slice(sectionStart, sectionEnd)).toContain(GOOD_EXPR);
   });
 });
 

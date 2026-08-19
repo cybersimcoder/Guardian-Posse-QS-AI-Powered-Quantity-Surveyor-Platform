@@ -437,7 +437,7 @@ export async function sveEncode(
 
   const allGops: GopResult[] = [];
   const compressedChunks: Uint8Array[] = [];
-  let prevFrame = new Uint8Array(0);
+  let prevFrame: Uint8Array = new Uint8Array(0);
   let gopChainHead = "genesis";
   let frameIdx = 0;
   let gopIdx = 0;

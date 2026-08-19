@@ -108,12 +108,21 @@ else
     >/tmp/pi-freshness-server.log 2>&1 &
   SERVER_PID=$!
 
-  # ── 3b. wait for the health probe ────────────────────────────────────────
+  # ── 3b. wait for the real Express app, not only the bootstrap responder ──
+  # The listen-first bootstrap intentionally reports HTTP 200 with
+  # {"phase":"starting"} while the application graph loads. A successful curl
+  # alone therefore does not prove that product routes are ready.
   WAIT=0
   READY=0
   while (( WAIT < PROBE_MAX_WAIT )); do
-    if curl --silent --max-time 2 --output /dev/null "$HEALTH_URL" 2>/dev/null; then
+    HEALTH_BODY=$(curl --silent --fail --max-time 2 "$HEALTH_URL" 2>/dev/null || true)
+    if [[ "$HEALTH_BODY" == *'"phase":"ready"'* ||
+          ( "$HEALTH_BODY" == *'"status":"ok"'* &&
+            "$HEALTH_BODY" != *'"phase":"starting"'* ) ]]; then
       READY=1
+      break
+    fi
+    if [[ "$HEALTH_BODY" == *'"phase":"failed"'* ]]; then
       break
     fi
     sleep 1

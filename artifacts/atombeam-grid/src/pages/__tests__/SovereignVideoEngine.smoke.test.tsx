@@ -4,7 +4,6 @@
  */
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
 import React from "react";
 
 // Engine unit tests
@@ -128,8 +127,11 @@ describe("SVEA — sveEncode (async integration)", () => {
     const data = new Uint8Array(512).fill(0xCC);
     const r1 = await sveEncode(data, { mode: "balanced", powerBudgetWatts: 1 });
     const r2 = await sveEncode(data, { mode: "balanced", powerBudgetWatts: 10 });
-    // Lower power → higher skip ratio (more compression)
-    expect(r1.skipTileCount).toBeGreaterThanOrEqual(r2.skipTileCount);
+    // Power changes tile size, so compare the normalized skip ratio rather
+    // than raw counts from different total tile populations.
+    const lowPowerSkipRatio = r1.skipTileCount / r1.convergenceReceipt.totalTiles;
+    const highPowerSkipRatio = r2.skipTileCount / r2.convergenceReceipt.totalTiles;
+    expect(lowPowerSkipRatio).toBeGreaterThanOrEqual(highPowerSkipRatio);
   });
 });
 
@@ -149,11 +151,7 @@ describe("Utility functions", () => {
 describe("SovereignVideoEngine page", () => {
   it("renders without crashing", async () => {
     const { default: SovereignVideoEngine } = await import("@/pages/SovereignVideoEngine");
-    render(
-      <MemoryRouter>
-        <SovereignVideoEngine />
-      </MemoryRouter>
-    );
+    render(<SovereignVideoEngine />);
     expect(screen.getByText(/Sovereign Video Engine/i)).toBeTruthy();
   });
 });

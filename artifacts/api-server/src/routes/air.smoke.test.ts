@@ -11,7 +11,7 @@ import { describe, it, expect, afterAll } from "vitest";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
-import airRouter from "./air.js";
+import { airRouter } from "./air.js";
 
 function requireAuth(
   _req: express.Request,

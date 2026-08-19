@@ -115,7 +115,7 @@ describe("evidenceHubEngine — derivePoamItems", () => {
 // ── 2. Engine: buildPoamWorkbook ──────────────────────────────────────────────
 
 describe("evidenceHubEngine — buildPoamWorkbook", () => {
-  it("returns an ExcelJS.Workbook with two worksheets", () => {
+  it("returns an ExcelJS.Workbook with guidance, register, legend, and summary worksheets", () => {
     const wb = buildPoamWorkbook({
       frameworkName: "Test Framework",
       frameworkId: "TEST",
@@ -123,7 +123,9 @@ describe("evidenceHubEngine — buildPoamWorkbook", () => {
       notes: SAMPLE_NOTES,
     });
     expect(wb).toBeInstanceOf(ExcelJS.Workbook);
-    expect(wb.worksheets).toHaveLength(2);
+    expect(wb.worksheets).toHaveLength(4);
+    expect(wb.getWorksheet("📋 How to Use")).toBeTruthy();
+    expect(wb.getWorksheet("🔑 GP Receipt Legend")).toBeTruthy();
     expect(wb.getWorksheet("POA&M Register")).toBeTruthy();
     expect(wb.getWorksheet("Domain Summary")).toBeTruthy();
   });
@@ -141,7 +143,7 @@ describe("evidenceHubEngine — buildPoamWorkbook", () => {
     expect(values).toContain("POA&M ID");
     expect(values).toContain("Control ID");
     expect(values).toContain("Status");
-    expect(values).toContain("Sched. Completion");
+    expect(values).toContain("Sched. Completion ✏");
   });
 
   it("POAM data rows appear after row 6", () => {

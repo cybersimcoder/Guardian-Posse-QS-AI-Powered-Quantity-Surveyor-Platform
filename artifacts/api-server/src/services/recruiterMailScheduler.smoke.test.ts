@@ -12,4 +12,13 @@ describe("recruiterMailScheduler — module integrity", () => {
     expect(typeof mod).toBe("object");
     expect(Object.keys(mod).length).toBeGreaterThan(0);
   });
+
+  it("loads the MIME parser used by the runtime mail poller", async () => {
+    const { simpleParser } = await import("mailparser");
+    expect(typeof simpleParser).toBe("function");
+
+    const parsed = await simpleParser("Subject: Runtime interop check\r\n\r\nReady");
+    expect(parsed.subject).toBe("Runtime interop check");
+    expect(parsed.text?.trim()).toBe("Ready");
+  });
 });

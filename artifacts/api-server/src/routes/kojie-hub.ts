@@ -4873,7 +4873,7 @@ else
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "guardian-qs-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"; echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
     else rm -f "$GP_ARC_TMP" 2>/dev/null || true; echo "  ⚠  ARCS download failed — re-run or add --skip-arcs"; fi
-  else echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS skipped"; fi
+  else echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped"; fi
 fi
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  ✓ Guardian QS Pi installed · \$NODE_ID"
@@ -4967,7 +4967,7 @@ else
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "sacl-intelligence-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"; echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
     else rm -f "$GP_ARC_TMP" 2>/dev/null || true; echo "  ⚠  ARCS download failed — re-run or add --skip-arcs"; fi
-  else echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS skipped"; fi
+  else echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped"; fi
 fi
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  ✓ SACL Intelligence Pi installed · \$NODE_ID"
@@ -5060,7 +5060,7 @@ else
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "white-label-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"; echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
     else rm -f "$GP_ARC_TMP" 2>/dev/null || true; echo "  ⚠  ARCS download failed — re-run or add --skip-arcs"; fi
-  else echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS skipped"; fi
+  else echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped"; fi
 fi
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  ✓ White Label Platform Pi installed · \$NODE_ID"
@@ -5165,7 +5165,7 @@ else
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "hipaa-wellness-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"; echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
     else rm -f "$GP_ARC_TMP" 2>/dev/null || true; echo "  ⚠  ARCS download failed — re-run or add --skip-arcs"; fi
-  else echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS skipped"; fi
+  else echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped"; fi
 fi
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  ✓ HIPAA Wellness Pi installed · \$NODE_ID"
@@ -5265,7 +5265,7 @@ else
       bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "verified-legal-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"; echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
     else rm -f "$GP_ARC_TMP" 2>/dev/null || true; echo "  ⚠  ARCS download failed — re-run or add --skip-arcs"; fi
-  else echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS skipped"; fi
+  else echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped"; fi
 fi
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  ✓ Verified Legal AI Pi installed · \$NODE_ID"
