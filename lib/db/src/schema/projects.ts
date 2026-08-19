@@ -1632,3 +1632,89 @@ export const variationOtherTable = pgTable("qs_variation_other", {
 }));
 export type VariationOther       = typeof variationOtherTable.$inferSelect;
 export type InsertVariationOther = typeof variationOtherTable.$inferInsert;
+
+// ── CMMC Evidence Registry ────────────────────────────────────────────────────
+//
+// Two relational tables:
+//   cmmc_evidence_artifacts — one row per uploaded or OTComply-sourced artifact
+//   cmmc_evidence_links     — N:M between artifacts and CMMC L2 control IDs
+//
+// Private objectPath is NEVER returned to clients; downloads are gated by the
+// /cmmc-hub/evidence/artifacts/:id/download route which enforces owner/admin
+// isolation and emits Cache-Control: no-store.
+
+export const cmmcEvidenceArtifactsTable = pgTable("cmmc_evidence_artifacts", {
+  id:               text("id").primaryKey(),                     // UUID
+  projectId:        integer("project_id").references(() => projectsTable.id, { onDelete: "set null" }),
+  ownerEmail:       text("owner_email").notNull(),
+  // Source
+  sourceType:       text("source_type").notNull().default("manual"),  // manual | project | otcomply
+  sourceRecordId:   text("source_record_id"),                         // parse ID / upload ID / OTComply record ID
+
+  // File metadata
+  originalFilename: text("original_filename").notNull(),
+  mimeType:         text("mime_type").notNull(),
+  sizeBytes:        integer("size_bytes").notNull().default(0),
+
+  // Storage — objectPath is private (evidence/ prefix); never exposed to API consumers
+  // Partial unique index on non-null objectPath prevents token/object replay.
+  objectPath:       text("object_path"),                         // nullable; absent for OTComply-only captures
+  objectGeneration: text("object_generation"),                   // immutable GCS generation for stored files
+
+  // Integrity
+  sha256:           text("sha256").notNull(),                    // hex digest
+  description:      text("description").notNull().default(""),
+
+  // Integrity receipt metadata (GP chain anchors)
+  receiptId:        text("receipt_id"),
+  receiptTag:       text("receipt_tag"),
+  receiptPrevTag:   text("receipt_prev_tag"),
+  receiptTs:        text("receipt_ts"),
+
+  // TIMESTAMPTZ — store with timezone for unambiguous ordering across DST
+  createdAt:        timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt:        timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => ({
+  artifactsOwnerIdx:      index("cmmc_ea_owner_idx").on(t.ownerEmail),
+  artifactsProjectIdx:    index("cmmc_ea_project_idx").on(t.projectId),
+  artifactsSourceIdx:     index("cmmc_ea_source_idx").on(t.sourceType, t.sourceRecordId),
+  artifactsOtcomplySourceUniqueIdx: uniqueIndex("cmmc_ea_otcomply_source_unique")
+    .on(t.sourceType, t.sourceRecordId)
+    .where(sql`source_type = 'otcomply' AND source_record_id IS NOT NULL`),
+  // Partial unique on object_path WHERE object_path IS NOT NULL: prevents replay
+  artifactsObjectPathIdx: uniqueIndex("cmmc_ea_object_path_unique")
+    .on(t.objectPath)
+    .where(sql`object_path IS NOT NULL`),
+}));
+
+export type CmmcEvidenceArtifact       = typeof cmmcEvidenceArtifactsTable.$inferSelect;
+export type InsertCmmcEvidenceArtifact = typeof cmmcEvidenceArtifactsTable.$inferInsert;
+
+export const cmmcEvidenceLinksTable = pgTable("cmmc_evidence_links", {
+  id:           serial("id").primaryKey(),
+  artifactId:   text("artifact_id").notNull().references(() => cmmcEvidenceArtifactsTable.id, { onDelete: "cascade" }),
+  framework:    text("framework").notNull().default("cmmc-l2"),   // always cmmc-l2 for now
+  controlId:    text("control_id").notNull(),                     // e.g. "AC.L2-3.1.1"
+
+  // Mapping provenance
+  mappingType:  text("mapping_type").notNull().default("manual"), // exact | manual | suggested
+  confidence:   doublePrecision("confidence").notNull().default(1.0),
+  proposedBy:   text("proposed_by").notNull(),                    // email of proposer
+
+  // Review workflow
+  state:        text("state").notNull().default("suggested"),     // suggested | accepted | rejected
+  rationale:    text("rationale").notNull().default(""),
+  reviewedBy:   text("reviewed_by"),
+  reviewedAt:   timestamp("reviewed_at", { withTimezone: true }),
+
+  createdAt:    timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => ({
+  // Enforce unique (artifact, control) pair — supports concurrent upserts safely
+  linksUniqueArtifactControl: uniqueIndex("cmmc_el_artifact_control_unique")
+    .on(t.artifactId, t.controlId),
+  linksControlIdx: index("cmmc_el_control_idx").on(t.controlId),
+  linksStateIdx:   index("cmmc_el_state_idx").on(t.state),
+}));
+
+export type CmmcEvidenceLink       = typeof cmmcEvidenceLinksTable.$inferSelect;
+export type InsertCmmcEvidenceLink = typeof cmmcEvidenceLinksTable.$inferInsert;

@@ -49,6 +49,19 @@ import {
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
+/**
+ * Safe artifact item for embedding in DOCX evidence sections.
+ * Re-exported from EvidenceCollectionCard contract for use by builders.
+ */
+export interface ArtifactDocItem {
+  filename: string;
+  sourceType: string;
+  sha256: string;
+  collectedAt: string;
+  description: string | null;
+  state: 'accepted' | 'suggested';
+}
+
 export interface FrameworkControlDoc {
   kind: 'framework';
   framework: {
@@ -64,7 +77,7 @@ export interface FrameworkControlDoc {
   control: {
     id: string;
     title: string;
-    status: 'MET' | 'PARTIAL' | 'OPEN-POAM';
+    status: 'MET' | 'PARTIAL' | 'OPEN-POAM' | 'N/A';
     mechanism: string;
     gpReceipt: string;
     artifact: string;
@@ -92,6 +105,8 @@ export interface CmmcPracticeDoc {
     sprsWeight: number;
   };
   mode: 'posture' | 'customer';
+  /** Accepted and suggested collected-evidence items to include in DOCX */
+  collectedEvidence?: ArtifactDocItem[];
 }
 
 export type EvidenceDocOptions = FrameworkControlDoc | CmmcPracticeDoc;
@@ -233,6 +248,182 @@ function hr(): Paragraph {
 
 function pageBreak(): Paragraph {
   return new Paragraph({ children: [new PageBreak()] });
+}
+
+// ── Collected evidence section builder ────────────────────────────────────────
+//
+// Produces a clearly-labelled section that lists:
+//  • Accepted items in a green-accented table.
+//  • Suggested/Needs-Review items in a separate amber-accented table.
+//
+// IMPORTANT: Static platform guidance is NOT represented as customer evidence.
+// This section is only included when the caller passes collected items.
+
+function buildCollectedEvidenceSection(
+  items: ArtifactDocItem[],
+  sectionNumber: string,
+): Array<Paragraph | Table> {
+  if (items.length === 0) return [];
+
+  const accepted  = items.filter(it => it.state === 'accepted');
+  const suggested = items.filter(it => it.state === 'suggested');
+
+  const blocks: Array<Paragraph | Table> = [
+    h1(`${sectionNumber}  Collected Evidence`),
+    body(
+      'The following evidence artifacts were collected and submitted by the operating organization ' +
+      'through the Guardian Posse Evidence Hub. Accepted items have been reviewed and approved; ' +
+      'items listed under "Needs Human Review" are pending reviewer sign-off. ' +
+      'This section is distinct from platform implementation guidance — the items below ' +
+      'are customer-owned artifacts, not GP platform evidence.',
+    ),
+    spacer(0),
+  ];
+
+  // ── Accepted items ─────────────────────────────────────────────────────────
+  if (accepted.length > 0) {
+    blocks.push(
+      h3('Accepted Evidence Artifacts'),
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        layout: TableLayoutType.FIXED,
+        borders: { top: THIN_BORDER.top, bottom: THIN_BORDER.bottom, left: THIN_BORDER.left, right: THIN_BORDER.right },
+        rows: [
+          // Header
+          new TableRow({
+            tableHeader: true,
+            children: ['Filename', 'Source', 'SHA-256', 'Collected', 'Description'].map((h, i) =>
+              new TableCell({
+                width: { size: [30, 10, 16, 14, 30][i], type: WidthType.PERCENTAGE },
+                shading: { type: ShadingType.SOLID, color: '065F46', fill: '065F46' },
+                margins: { top: 80, bottom: 80, left: 100, right: 60 },
+                borders: THIN_BORDER,
+                children: [new Paragraph({ children: [new TextRun({ text: h, bold: true, size: 17, color: GP_WHITE, font: 'Calibri' })] })],
+              }),
+            ),
+          }),
+          ...accepted.map((it, i) =>
+            new TableRow({
+              children: [
+                new TableCell({
+                  width: { size: 30, type: WidthType.PERCENTAGE },
+                  shading: { type: ShadingType.SOLID, color: i % 2 === 0 ? 'F0FDF4' : GP_WHITE, fill: i % 2 === 0 ? 'F0FDF4' : GP_WHITE },
+                  margins: { top: 60, bottom: 60, left: 80, right: 60 },
+                  borders: THIN_BORDER,
+                  children: [new Paragraph({ children: [new TextRun({ text: it.filename, size: 17, font: 'Calibri', color: GP_NAVY })] })],
+                }),
+                new TableCell({
+                  width: { size: 10, type: WidthType.PERCENTAGE },
+                  shading: { type: ShadingType.SOLID, color: i % 2 === 0 ? 'F0FDF4' : GP_WHITE, fill: i % 2 === 0 ? 'F0FDF4' : GP_WHITE },
+                  margins: { top: 60, bottom: 60, left: 80, right: 60 },
+                  borders: THIN_BORDER,
+                  children: [new Paragraph({ children: [new TextRun({ text: it.sourceType, size: 16, font: 'Calibri', color: GP_SLATE })] })],
+                }),
+                new TableCell({
+                  width: { size: 16, type: WidthType.PERCENTAGE },
+                  shading: { type: ShadingType.SOLID, color: i % 2 === 0 ? 'F0FDF4' : GP_WHITE, fill: i % 2 === 0 ? 'F0FDF4' : GP_WHITE },
+                  margins: { top: 60, bottom: 60, left: 80, right: 60 },
+                  borders: THIN_BORDER,
+                  children: [new Paragraph({ children: [new TextRun({ text: it.sha256, size: 14, font: 'Courier New', color: GP_BLUE })] })],
+                }),
+                new TableCell({
+                  width: { size: 14, type: WidthType.PERCENTAGE },
+                  shading: { type: ShadingType.SOLID, color: i % 2 === 0 ? 'F0FDF4' : GP_WHITE, fill: i % 2 === 0 ? 'F0FDF4' : GP_WHITE },
+                  margins: { top: 60, bottom: 60, left: 80, right: 60 },
+                  borders: THIN_BORDER,
+                  children: [new Paragraph({ children: [new TextRun({ text: it.collectedAt.slice(0, 10), size: 16, font: 'Calibri', color: GP_SLATE })] })],
+                }),
+                new TableCell({
+                  width: { size: 30, type: WidthType.PERCENTAGE },
+                  shading: { type: ShadingType.SOLID, color: i % 2 === 0 ? 'F0FDF4' : GP_WHITE, fill: i % 2 === 0 ? 'F0FDF4' : GP_WHITE },
+                  margins: { top: 60, bottom: 60, left: 80, right: 80 },
+                  borders: THIN_BORDER,
+                  children: [new Paragraph({ children: [new TextRun({ text: it.description ?? '—', size: 16, font: 'Calibri', color: GP_SLATE, italics: !it.description })] })],
+                }),
+              ],
+            }),
+          ),
+        ],
+      }),
+      spacer(0),
+    );
+  }
+
+  // ── Needs-review items ─────────────────────────────────────────────────────
+  if (suggested.length > 0) {
+    blocks.push(
+      h3('Needs Human Review — Pending Approval'),
+      body(
+        'The following items have been submitted but not yet reviewed and approved. ' +
+        'They should NOT be relied upon as final compliance evidence until accepted by an authorized reviewer.',
+      ),
+      spacer(0),
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        layout: TableLayoutType.FIXED,
+        borders: { top: THIN_BORDER.top, bottom: THIN_BORDER.bottom, left: THIN_BORDER.left, right: THIN_BORDER.right },
+        rows: [
+          new TableRow({
+            tableHeader: true,
+            children: ['Filename', 'Source', 'SHA-256', 'Collected', 'Description'].map((h, i) =>
+              new TableCell({
+                width: { size: [30, 10, 16, 14, 30][i], type: WidthType.PERCENTAGE },
+                shading: { type: ShadingType.SOLID, color: 'B45309', fill: 'B45309' },
+                margins: { top: 80, bottom: 80, left: 100, right: 60 },
+                borders: THIN_BORDER,
+                children: [new Paragraph({ children: [new TextRun({ text: h, bold: true, size: 17, color: GP_WHITE, font: 'Calibri' })] })],
+              }),
+            ),
+          }),
+          ...suggested.map((it, i) =>
+            new TableRow({
+              children: [
+                new TableCell({
+                  width: { size: 30, type: WidthType.PERCENTAGE },
+                  shading: { type: ShadingType.SOLID, color: i % 2 === 0 ? 'FFFBEB' : GP_WHITE, fill: i % 2 === 0 ? 'FFFBEB' : GP_WHITE },
+                  margins: { top: 60, bottom: 60, left: 80, right: 60 },
+                  borders: THIN_BORDER,
+                  children: [new Paragraph({ children: [new TextRun({ text: it.filename, size: 17, font: 'Calibri', color: GP_NAVY })] })],
+                }),
+                new TableCell({
+                  width: { size: 10, type: WidthType.PERCENTAGE },
+                  shading: { type: ShadingType.SOLID, color: i % 2 === 0 ? 'FFFBEB' : GP_WHITE, fill: i % 2 === 0 ? 'FFFBEB' : GP_WHITE },
+                  margins: { top: 60, bottom: 60, left: 80, right: 60 },
+                  borders: THIN_BORDER,
+                  children: [new Paragraph({ children: [new TextRun({ text: it.sourceType, size: 16, font: 'Calibri', color: GP_SLATE })] })],
+                }),
+                new TableCell({
+                  width: { size: 16, type: WidthType.PERCENTAGE },
+                  shading: { type: ShadingType.SOLID, color: i % 2 === 0 ? 'FFFBEB' : GP_WHITE, fill: i % 2 === 0 ? 'FFFBEB' : GP_WHITE },
+                  margins: { top: 60, bottom: 60, left: 80, right: 60 },
+                  borders: THIN_BORDER,
+                  children: [new Paragraph({ children: [new TextRun({ text: it.sha256, size: 14, font: 'Courier New', color: GP_AMBER })] })],
+                }),
+                new TableCell({
+                  width: { size: 14, type: WidthType.PERCENTAGE },
+                  shading: { type: ShadingType.SOLID, color: i % 2 === 0 ? 'FFFBEB' : GP_WHITE, fill: i % 2 === 0 ? 'FFFBEB' : GP_WHITE },
+                  margins: { top: 60, bottom: 60, left: 80, right: 60 },
+                  borders: THIN_BORDER,
+                  children: [new Paragraph({ children: [new TextRun({ text: it.collectedAt.slice(0, 10), size: 16, font: 'Calibri', color: GP_SLATE })] })],
+                }),
+                new TableCell({
+                  width: { size: 30, type: WidthType.PERCENTAGE },
+                  shading: { type: ShadingType.SOLID, color: i % 2 === 0 ? 'FFFBEB' : GP_WHITE, fill: i % 2 === 0 ? 'FFFBEB' : GP_WHITE },
+                  margins: { top: 60, bottom: 60, left: 80, right: 80 },
+                  borders: THIN_BORDER,
+                  children: [new Paragraph({ children: [new TextRun({ text: it.description ?? '—', size: 16, font: 'Calibri', color: GP_SLATE, italics: !it.description })] })],
+                }),
+              ],
+            }),
+          ),
+        ],
+      }),
+      spacer(0),
+    );
+  }
+
+  blocks.push(spacer(1));
+  return blocks;
 }
 
 // ── Tinted info box ────────────────────────────────────────────────────────────
@@ -730,8 +921,8 @@ export async function buildCmmcEvidenceDoc(opts: CmmcPracticeDoc): Promise<Blob>
     infoBox(`${practice.id} — ${practice.domainName}`, practice.requirement, GP_BLUE),
     spacer(1),
 
-    // ── Section 3 — Platform Evidence ─────────────────────────────────────────
-    h1('3  Platform Evidence'),
+    // ── Section 3 — Platform Implementation Guidance ──────────────────────────
+    h1('3  Platform Implementation Guidance'),
     body(
       'The following describes how the Guardian Posse platform provides evidence ' +
       'of compliance with this practice requirement.'
@@ -799,8 +990,18 @@ export async function buildCmmcEvidenceDoc(opts: CmmcPracticeDoc): Promise<Blob>
     children.push(spacer(1));
   }
 
-  // ── Section 7 — Customer Guidance ─────────────────────────────────────────
-  const custNum = hasGap ? '7' : '6';
+  // ── Section 7 (or 6 if no gap) — Collected Evidence (conditional) ─────────
+  let sectionCounter = hasGap ? 7 : 6;
+  const collectedItems = opts.collectedEvidence ?? [];
+  if (collectedItems.length > 0) {
+    children.push(
+      ...buildCollectedEvidenceSection(collectedItems, String(sectionCounter)),
+    );
+    sectionCounter++;
+  }
+
+  // ── Customer Guidance ─────────────────────────────────────────────────────
+  const custNum = String(sectionCounter++);
   children.push(
     h1(`${custNum}  Customer Guidance`),
     body(
@@ -812,8 +1013,8 @@ export async function buildCmmcEvidenceDoc(opts: CmmcPracticeDoc): Promise<Blob>
     spacer(1),
   );
 
-  // ── Section 8 — Attestation ────────────────────────────────────────────────
-  const attNum = hasGap ? '8' : '7';
+  // ── Attestation ────────────────────────────────────────────────────────────
+  const attNum = String(sectionCounter);
   children.push(
     h1(`${attNum}  Attestation`),
     body(
@@ -918,21 +1119,107 @@ export async function buildCmmcEvidenceDoc(opts: CmmcPracticeDoc): Promise<Blob>
   return Packer.toBlob(doc);
 }
 
+// ── DOCX filename / blob helpers ───────────────────────────────────────────────
+
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+/**
+ * Sanitise a user-supplied filename so it is safe to use as a download attribute.
+ * Strips path separators, null bytes, and trailing dots/spaces, then ensures a
+ * .docx extension (case-insensitive).  Falls back to the provided default.
+ */
+export function safeDocxFilename(raw: string, fallback = 'evidence.docx'): string {
+  if (!raw || typeof raw !== 'string') return fallback;
+  // Strip path separators and null bytes
+  let name = raw.replace(/[/\\:*?"<>|\x00]/g, '-').trim();
+  // Collapse runs of dashes/spaces
+  name = name.replace(/[-\s]{2,}/g, '-');
+  // Strip leading/trailing dots and spaces
+  name = name.replace(/^[.\s-]+|[.\s-]+$/g, '');
+  if (!name) return fallback;
+  // Ensure .docx extension (case-insensitive)
+  if (!/\.docx$/i.test(name)) name = name + '.docx';
+  return name;
+}
+
+/**
+ * Validate that a Blob is a structurally plausible OOXML Word package.
+ * Returns `{ ok: true }` or `{ ok: false, reason: string }`.
+ */
+export async function validateDocxBlob(blob: Blob): Promise<{ ok: true } | { ok: false; reason: string }> {
+  if (!blob || blob.size < 4) {
+    return { ok: false, reason: `Blob is empty or too small (${blob?.size ?? 0} bytes)` };
+  }
+  // ZIP files begin with PK\x03\x04 (bytes 50 4B 03 04)
+  const header = await blob.slice(0, 4).arrayBuffer();
+  const bytes  = new Uint8Array(header);
+  if (bytes[0] !== 0x50 || bytes[1] !== 0x4B || bytes[2] !== 0x03 || bytes[3] !== 0x04) {
+    return { ok: false, reason: 'Blob does not have a valid ZIP/DOCX PK signature' };
+  }
+
+  const packageBytes = new Uint8Array(await blob.arrayBuffer());
+  // A normal ZIP package ends with an End of Central Directory record. Search
+  // the final 65,557 bytes (maximum ZIP comment plus the fixed EOCD record).
+  let hasEndOfCentralDirectory = false;
+  const searchStart = Math.max(0, packageBytes.length - 65_557);
+  for (let i = packageBytes.length - 22; i >= searchStart; i--) {
+    if (
+      packageBytes[i] === 0x50 &&
+      packageBytes[i + 1] === 0x4B &&
+      packageBytes[i + 2] === 0x05 &&
+      packageBytes[i + 3] === 0x06
+    ) {
+      hasEndOfCentralDirectory = true;
+      break;
+    }
+  }
+  if (!hasEndOfCentralDirectory) {
+    return { ok: false, reason: 'DOCX ZIP central directory is missing or incomplete' };
+  }
+
+  // OOXML package part names are present unencrypted in ZIP local/central
+  // headers. Requiring these three core parts rejects generic or truncated ZIPs.
+  const packageText = new TextDecoder('latin1').decode(packageBytes);
+  const requiredParts = ['[Content_Types].xml', '_rels/.rels', 'word/document.xml'];
+  const missingPart = requiredParts.find(part => !packageText.includes(part));
+  if (missingPart) {
+    return { ok: false, reason: `DOCX package is missing required OOXML part: ${missingPart}` };
+  }
+  return { ok: true };
+}
+
 // ── Public download trigger ────────────────────────────────────────────────────
+
+/**
+ * Create a typed DOCX Blob URL and trigger a download anchor.
+ * - Forces application/vnd.openxmlformats-officedocument.wordprocessingml.document MIME.
+ * - Sanitises the filename via safeDocxFilename.
+ * - Appends anchor to body, clicks it, removes it immediately, then delays URL
+ *   revocation by 10 s so Safari / WKWebView embedded previews can consume it
+ *   before the handle is invalidated.
+ * - Throws if the blob fails PK-signature validation.
+ */
+export async function triggerDownload(blob: Blob, filename: string): Promise<void> {
+  const validation = await validateDocxBlob(blob);
+  if (!validation.ok) throw new Error(`DOCX validation failed: ${validation.reason}`);
+
+  const safeBlob = new Blob([blob], { type: DOCX_MIME });
+  const url  = URL.createObjectURL(safeBlob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = safeDocxFilename(filename);
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  // Delay revocation — Safari / embedded WebViews need time to open the object URL
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
 
 export async function downloadEvidenceDoc(opts: EvidenceDocOptions, filename: string): Promise<void> {
   const blob = opts.kind === 'framework'
     ? await buildFrameworkEvidenceDoc(opts)
     : await buildCmmcEvidenceDoc(opts);
-
-  const url = URL.createObjectURL(blob);
-  const a   = document.createElement('a');
-  a.href     = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  await triggerDownload(blob, filename);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -944,7 +1231,7 @@ export async function downloadEvidenceDoc(opts: EvidenceDocOptions, filename: st
 export interface BinderControl {
   id: string;
   title: string;
-  status: 'MET' | 'PARTIAL' | 'OPEN-POAM';
+  status: 'MET' | 'PARTIAL' | 'OPEN-POAM' | 'N/A';
   mechanism: string;
   gpReceipt: string;
   artifact: string;
@@ -982,6 +1269,8 @@ export interface BinderCmmcPractice {
   poamMilestone?: string;
   customerGuidance: string;
   sprsWeight: number;
+  /** Collected evidence items to include in DOCX evidence sections */
+  collectedEvidence?: ArtifactDocItem[];
 }
 
 // ── Compact control block (1 control per page inside the consolidated binder) ──
@@ -1842,13 +2131,13 @@ function cmmcCompactPracticeBlock(p: BinderCmmcPractice, mode: 'posture' | 'cust
     label('Requirement'),
     body(p.requirement),
     spacer(0),
-    label(mode === 'posture' ? 'Platform Evidence' : 'Customer Guidance'),
+    label(mode === 'posture' ? 'Platform Implementation Guidance' : 'Customer Guidance'),
     body(mode === 'posture' ? p.platformEvidence : p.customerGuidance),
     spacer(0),
   ];
 
   if (p.evidenceArtifact) {
-    blocks.push(label('Evidence Artifact'), mono(p.evidenceArtifact, GP_BLUE), spacer(0));
+    blocks.push(label('Platform Implementation Guidance Reference'), mono(p.evidenceArtifact, GP_BLUE), spacer(0));
   }
 
   if (p.gap) {
@@ -1863,6 +2152,12 @@ function cmmcCompactPracticeBlock(p: BinderCmmcPractice, mode: 'posture' | 'cust
       infoBox('POA&M Milestone', p.poamMilestone, GP_RED),
       spacer(0),
     );
+  }
+
+  // ── Collected evidence (if provided) ────────────────────────────────────
+  const collItems = p.collectedEvidence ?? [];
+  if (collItems.length > 0) {
+    blocks.push(...buildCollectedEvidenceSection(collItems, 'C'));
   }
 
   blocks.push(
@@ -1934,7 +2229,7 @@ export async function buildCmmcBinderDoc(
       ['MET / Inherited / N/A', `${met} (${score}%)`, GP_GREEN],
       ['PARTIAL', String(partial), partial > 0 ? GP_AMBER : GP_GRAY],
       ['NOT MET', String(notMet), notMet > 0 ? GP_RED : GP_GRAY],
-      ['View Mode', mode === 'posture' ? 'Platform Evidence Posture' : 'Customer Guidance'],
+      ['View Mode', mode === 'posture' ? 'Platform Implementation Guidance' : 'Customer Guidance'],
       ['Generated', ts],
       ['Classification', 'CONTROLLED — For Evidence Binder Use Only'],
     ]),
@@ -2032,6 +2327,64 @@ export async function buildCmmcBinderDoc(
     });
   });
 
+  // ── Evidence Artifact Register (if any collected evidence exists) ────────────
+  const allCollectedItems: Array<BinderCmmcPractice & { item: ArtifactDocItem }> = [];
+  filteredPractices.forEach(p => {
+    (p.collectedEvidence ?? []).forEach(item => {
+      allCollectedItems.push({ ...p, item });
+    });
+  });
+
+  if (allCollectedItems.length > 0) {
+    const registerRows: TableRow[] = [
+      new TableRow({
+        tableHeader: true,
+        children: ['Practice', 'Filename', 'Source', 'State', 'SHA-256', 'Collected', 'Description'].map((h, i) =>
+          new TableCell({
+            width: { size: [12, 22, 8, 8, 14, 10, 26][i], type: WidthType.PERCENTAGE },
+            shading: { type: ShadingType.SOLID, color: '1E3A5F', fill: '1E3A5F' },
+            margins: { top: 80, bottom: 80, left: 100, right: 60 },
+            borders: THIN_BORDER,
+            children: [new Paragraph({ children: [new TextRun({ text: h, bold: true, size: 16, color: GP_WHITE, font: 'Calibri' })] })],
+          }),
+        ),
+      }),
+      ...allCollectedItems.map(({ id, item }, i) => {
+        const rowShade = i % 2 === 0 ? GP_WHITE : 'F8FAFC';
+        const stateColor = item.state === 'accepted' ? GP_GREEN : GP_AMBER;
+        return new TableRow({
+          children: [
+            new TableCell({ width: { size: 12, type: WidthType.PERCENTAGE }, shading: { type: ShadingType.SOLID, color: rowShade, fill: rowShade }, margins: { top: 60, bottom: 60, left: 80, right: 60 }, borders: THIN_BORDER, children: [new Paragraph({ children: [new TextRun({ text: id, size: 15, font: 'Courier New', color: GP_BLUE, bold: true })] })] }),
+            new TableCell({ width: { size: 22, type: WidthType.PERCENTAGE }, shading: { type: ShadingType.SOLID, color: rowShade, fill: rowShade }, margins: { top: 60, bottom: 60, left: 80, right: 60 }, borders: THIN_BORDER, children: [new Paragraph({ children: [new TextRun({ text: item.filename, size: 15, font: 'Calibri', color: GP_NAVY })] })] }),
+            new TableCell({ width: { size: 8, type: WidthType.PERCENTAGE }, shading: { type: ShadingType.SOLID, color: rowShade, fill: rowShade }, margins: { top: 60, bottom: 60, left: 80, right: 60 }, borders: THIN_BORDER, children: [new Paragraph({ children: [new TextRun({ text: item.sourceType, size: 14, font: 'Calibri', color: GP_SLATE })] })] }),
+            new TableCell({ width: { size: 8, type: WidthType.PERCENTAGE }, shading: { type: ShadingType.SOLID, color: rowShade, fill: rowShade }, margins: { top: 60, bottom: 60, left: 80, right: 60 }, borders: THIN_BORDER, children: [new Paragraph({ children: [new TextRun({ text: item.state.toUpperCase(), size: 14, font: 'Calibri', color: stateColor, bold: true })] })] }),
+            new TableCell({ width: { size: 14, type: WidthType.PERCENTAGE }, shading: { type: ShadingType.SOLID, color: rowShade, fill: rowShade }, margins: { top: 60, bottom: 60, left: 80, right: 60 }, borders: THIN_BORDER, children: [new Paragraph({ children: [new TextRun({ text: item.sha256, size: 12, font: 'Courier New', color: GP_SLATE })] })] }),
+            new TableCell({ width: { size: 10, type: WidthType.PERCENTAGE }, shading: { type: ShadingType.SOLID, color: rowShade, fill: rowShade }, margins: { top: 60, bottom: 60, left: 80, right: 60 }, borders: THIN_BORDER, children: [new Paragraph({ children: [new TextRun({ text: item.collectedAt.slice(0, 10), size: 14, font: 'Calibri', color: GP_SLATE })] })] }),
+            new TableCell({ width: { size: 26, type: WidthType.PERCENTAGE }, shading: { type: ShadingType.SOLID, color: rowShade, fill: rowShade }, margins: { top: 60, bottom: 60, left: 80, right: 80 }, borders: THIN_BORDER, children: [new Paragraph({ children: [new TextRun({ text: item.description ?? '—', size: 14, font: 'Calibri', color: GP_SLATE, italics: !item.description })] })] }),
+          ],
+        });
+      }),
+    ];
+
+    children.push(
+      pageBreak(),
+      h1('Evidence Artifact Register'),
+      body(
+        'This register lists all collected evidence artifacts submitted through the Guardian Posse Evidence Hub ' +
+        'and their association to CMMC practices. Accepted items have been reviewed; Suggested items are pending review. ' +
+        'Static platform implementation guidance is not listed here — only customer-owned collected artifacts appear in this register.',
+      ),
+      spacer(0),
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        layout: TableLayoutType.FIXED,
+        borders: { top: THIN_BORDER.top, bottom: THIN_BORDER.bottom, left: THIN_BORDER.left, right: THIN_BORDER.right },
+        rows: registerRows,
+      }),
+      spacer(1),
+    );
+  }
+
   // Attestation
   children.push(
     pageBreak(),
@@ -2042,6 +2395,7 @@ export async function buildCmmcBinderDoc(
       ['Binder Document Number', docId],
       ['Framework', 'CMMC 2.0 Level 2 — NIST SP 800-171r2'],
       ['Practices Included', String(total)],
+      ['Collected Artifacts', String(allCollectedItems.length)],
       ['Generated', ts],
       ['Platform', 'Guardian Posse AI Governance Evidence Platform'],
       ['Classification', 'CONTROLLED — For Evidence Binder Use Only'],
@@ -2072,11 +2426,3 @@ export async function buildCmmcBinderDoc(
 // ── Helper re-export for download trigger ──────────────────────────────────────
 
 function sColor(status: string): string { return statusColor(status); }
-
-export async function triggerDownload(blob: Blob, filename: string): Promise<void> {
-  const url = URL.createObjectURL(blob);
-  const a   = document.createElement('a');
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click();
-  document.body.removeChild(a); URL.revokeObjectURL(url);
-}

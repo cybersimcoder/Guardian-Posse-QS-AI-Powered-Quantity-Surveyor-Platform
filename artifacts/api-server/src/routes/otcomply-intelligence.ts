@@ -30,7 +30,7 @@ import {
   resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
-import { requireAdmin, requireAuth } from "../middleware/security.js";
+import { requireAdmin, requireAuth, getUserEmail } from "../middleware/security.js";
 import {
   pushEvidenceBundle, buildRelayAttestation, revokeBundle,
   buildExportUrl, verifyBundle, recordDelivery,
@@ -41,8 +41,132 @@ import {
 import {
   generatePack, buildDeltaPack, addCustodyEvent, buildEmbeddedVerifier, readPacks,
 } from "../services/evidencePack.js";
+import { db } from "@workspace/db";
+import {
+  cmmcEvidenceArtifactsTable,
+  cmmcEvidenceLinksTable,
+} from "@workspace/db";
+import { eq, and as dbAnd } from "drizzle-orm";
 
 const router = Router();
+
+// ── OTComply → CMMC Evidence bridge ───────────────────────────────────────────
+//
+// When a parsed OTComply capture references an exact known CMMC L2 control ID,
+// this helper upserts a no-file artifact and an accepted exact link for that
+// control. It NEVER alters practice status or marks any control as MET.
+// Returns the artifactId and linkState so callers can attach them to their
+// response.
+
+const OTCOMPLY_SYSTEM_EMAIL = "system@otcomply.bridge";
+
+export async function bridgeOTComplyCapture(params: {
+  controlId:      string;
+  sourceRecordId: string;   // parseId or capId from OTComply
+  docHash:        string;
+  docName:        string;
+  receiptTag:     string;
+  receiptPrevTag: string;
+  proposedBy?:    string;
+}): Promise<{ artifactId: string; linkId: number; linkState: string } | null> {
+  const {
+    controlId, sourceRecordId, docHash, docName,
+    receiptTag, receiptPrevTag, proposedBy,
+  } = params;
+
+  // Only bridge exact, known CMMC L2 control IDs from the canonical registry.
+  // allControlIds() builds from CMMC_L2_FAMILIES; regex alone is not sufficient
+  // since it would accept well-formed but non-existent IDs.
+  if (!allControlIds().has(controlId)) return null;
+
+  const ownerEmail = proposedBy ?? OTCOMPLY_SYSTEM_EMAIL;
+  const now        = new Date();
+  const artifactId = crypto.randomUUID();
+
+  try {
+    return await db.transaction(async (tx) => {
+      // The partial unique index on (source_type, source_record_id) makes this
+      // insert race-safe. Concurrent bridge attempts converge on one artifact.
+      const [inserted] = await tx
+        .insert(cmmcEvidenceArtifactsTable)
+        .values({
+          id:               artifactId,
+          ownerEmail,
+          sourceType:       "otcomply",
+          sourceRecordId,
+          originalFilename: docName,
+          mimeType:         "text/plain",
+          sizeBytes:        0,
+          objectPath:       null,  // no stored file for OTComply-only captures
+          sha256:           docHash,
+          description:      `OTComply intelligence capture for ${controlId}`,
+          receiptId:        "EVCC-CR",
+          receiptTag,
+          receiptPrevTag,
+          receiptTs:        now.toISOString(),
+          createdAt:        now,
+          updatedAt:        now,
+        })
+        .onConflictDoNothing()
+        .returning();
+
+      let resolvedArtifactId = inserted?.id;
+      if (!resolvedArtifactId) {
+        const [existing] = await tx
+          .select()
+          .from(cmmcEvidenceArtifactsTable)
+          .where(
+            dbAnd(
+              eq(cmmcEvidenceArtifactsTable.sourceType, "otcomply"),
+              eq(cmmcEvidenceArtifactsTable.sourceRecordId, sourceRecordId),
+            )
+          )
+          .limit(1);
+        if (!existing) throw new Error("otcomply_artifact_conflict_without_row");
+        resolvedArtifactId = existing.id;
+      }
+
+      // Artifact and exact accepted link commit or roll back together.
+      const insertedLinks = await tx
+        .insert(cmmcEvidenceLinksTable)
+        .values({
+          artifactId:  resolvedArtifactId,
+          framework:   "cmmc-l2",
+          controlId,
+          mappingType: "exact",
+          confidence:  1.0,
+          proposedBy:  ownerEmail,
+          state:       "accepted",
+          rationale:   "Exact CMMC practice match via OTComply intelligence capture",
+          reviewedBy:  ownerEmail,
+          reviewedAt:  now,
+        })
+        .onConflictDoNothing()
+        .returning();
+
+      const link = insertedLinks[0];
+      if (!link) {
+        const [existingLink] = await tx
+          .select()
+          .from(cmmcEvidenceLinksTable)
+          .where(
+            dbAnd(
+              eq(cmmcEvidenceLinksTable.artifactId, resolvedArtifactId),
+              eq(cmmcEvidenceLinksTable.controlId, controlId),
+            )
+          )
+          .limit(1);
+        if (!existingLink) throw new Error("otcomply_link_conflict_without_row");
+        return { artifactId: resolvedArtifactId, linkId: existingLink.id, linkState: existingLink.state };
+      }
+
+      return { artifactId: resolvedArtifactId, linkId: link.id, linkState: link.state };
+    });
+  } catch {
+    // Bridge failures are non-fatal — never break the existing OTComply response
+    return null;
+  }
+}
 
 // ── Storage ───────────────────────────────────────────────────────────────────
 
@@ -1225,18 +1349,22 @@ function computeHealth(caps: EvidenceCapture[]): {
 
 // ── POST /evidence/capture  (EVCC-CR, GP-#1448) ───────────────────────────────
 
-router.post("/evidence/capture", requireAuth, requireAdmin, (req: Request, res: Response) => {
+router.post("/evidence/capture", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+  // ownerEmail is always derived from the authenticated session — never from free-text
+  const ownerEmail = getUserEmail(req);
+  if (!ownerEmail) { res.status(401).json({ ok: false, error: "auth_required" }); return; }
+
   const { controlId, artifact, artifactType, author, note } = req.body as {
     controlId?:    string;
     artifact?:     string;
     artifactType?: string;
-    author?:       string;
+    author?:       string;  // still accepted for display name in the capture record
     note?:         string;
   };
 
-  if (!controlId?.trim()) return res.status(400).json({ ok: false, error: "controlId required" });
-  if (!artifact?.trim())  return res.status(400).json({ ok: false, error: "artifact required" });
-  if (!author?.trim())    return res.status(400).json({ ok: false, error: "author required" });
+  if (!controlId?.trim()) { res.status(400).json({ ok: false, error: "controlId required" }); return; }
+  if (!artifact?.trim())  { res.status(400).json({ ok: false, error: "artifact required" }); return; }
+  if (!author?.trim())    { res.status(400).json({ ok: false, error: "author required" }); return; }
 
   const VALID_TYPES: ArtifactType[] = ["note","screenshot","log","config","procedure","test-result","policy"];
   const atype: ArtifactType = VALID_TYPES.includes(artifactType as ArtifactType)
@@ -1270,11 +1398,33 @@ router.post("/evidence/capture", requireAuth, requireAdmin, (req: Request, res: 
   writeCaptures(all);
   evccPrevTag = evccTag;
 
+  // ── OTComply → CMMC Evidence Registry bridge ─────────────────────────────
+  // For exact known CMMC L2 control IDs, upsert a no-file artifact and an
+  // accepted exact link. This is non-blocking and never alters practice status.
+  let evidenceBridge: { evidenceArtifactId?: string; evidenceLinkId?: number; evidenceLinkState?: string } = {};
+  const bridgeResult = await bridgeOTComplyCapture({
+    controlId:      cap.controlId,
+    sourceRecordId: cap.id,
+    docHash:        cap.hash,
+    docName:        cap.artifact,
+    receiptTag:     cap.evccTag,
+    receiptPrevTag: cap.prevEvccTag,
+    proposedBy:     ownerEmail,  // authenticated admin email, not free-text author field
+  }).catch(() => null);
+  if (bridgeResult) {
+    evidenceBridge = {
+      evidenceArtifactId: bridgeResult.artifactId,
+      evidenceLinkId:     bridgeResult.linkId,
+      evidenceLinkState:  bridgeResult.linkState,
+    };
+  }
+
   return res.status(201).json({
     ok:   true,
     capture: cap,
     receipt: { id: "EVCC-CR", gp: "GP-#1448", tag: evccTag, prev: cap.prevEvccTag },
     invention: "FAM-EVC · GP-#1448 · EVCC-CR Evidence Capture Confirm Receipt",
+    ...evidenceBridge,
   });
 });
 

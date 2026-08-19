@@ -250,6 +250,19 @@ function CoverageBadge({ status }: { status: "MET" | "PARTIAL" | "NOT_MET" | str
 function ResultPanel({ step }: { step: AuditStep }) {
   if (!step.result) return null;
   const r = step.result;
+  const hasValue = (value: unknown): boolean => value !== null && value !== undefined;
+  const matrix = Array.isArray(r.matrix)
+    ? r.matrix as Array<{ controlId: string; title: string; status: string; family: string }>
+    : [];
+  const gaps = Array.isArray(r.gaps)
+    ? r.gaps as Array<{ controlId: string; title: string; severity: string; missingMechanisms: string[] }>
+    : [];
+  const remarks = Array.isArray(r.remarks)
+    ? r.remarks as Array<{ controlId: string; remark: string }>
+    : [];
+  const crosswalk = Array.isArray(r.crosswalk)
+    ? r.crosswalk as Array<{ op: string; frameworks: Record<string, string[]> }>
+    : [];
 
   if (step.status === "fail") {
     return (
@@ -263,71 +276,71 @@ function ResultPanel({ step }: { step: AuditStep }) {
     <div className="mt-3 rounded-lg bg-[#08080f] border border-[#16162a] overflow-hidden">
       {/* CRTA strip */}
       <div className="px-3 py-2 border-b border-[#16162a] flex items-center gap-4 flex-wrap">
-        {r.crtaTag && (
+        {hasValue(r.crtaTag) && (
           <div className="text-xs font-mono">
             <span className="text-slate-400">CRTA </span>
             <span className="text-emerald-400">{String(r.crtaTag)}</span>
           </div>
         )}
-        {r.pqTag && (
+        {hasValue(r.pqTag) && (
           <div className="text-xs font-mono">
             <span className="text-slate-400">PQ </span>
             <span className="text-violet-400">{String(r.pqTag).slice(0, 36)}…</span>
           </div>
         )}
-        {r.submissionReady != null && (
-          <div className={`text-xs font-mono font-bold ${r.submissionReady ? "text-emerald-400" : "text-amber-400"}`}>
-            {r.submissionReady ? "✓ SUBMISSION READY" : "⚠ GAPS REMAIN"}
+        {hasValue(r.submissionReady) && (
+          <div className={`text-xs font-mono font-bold ${Boolean(r.submissionReady) ? "text-emerald-400" : "text-amber-400"}`}>
+            {Boolean(r.submissionReady) ? "✓ SUBMISSION READY" : "⚠ GAPS REMAIN"}
           </div>
         )}
       </div>
 
       {/* Key metrics */}
       <div className="px-3 py-2 grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-1 text-xs font-mono">
-        {r.mappedCount != null && <><span className="text-slate-400">Mapped</span><span className="text-emerald-300">{String(r.mappedCount)} receipts</span></>}
-        {r.totalControlMappings != null && <><span className="text-slate-400">Controls</span><span className="text-emerald-300">{String(r.totalControlMappings)} total</span></>}
-        {r.remarkCount != null && <><span className="text-slate-400">Remarks</span><span className="text-emerald-300">{String(r.remarkCount)} generated</span></>}
-        {r.evidencePresentCount != null && <><span className="text-slate-400">With evidence</span><span className="text-emerald-300">{String(r.evidencePresentCount)}</span></>}
-        {r.chainIntact != null && <><span className="text-slate-400">Chain</span><span className={r.chainIntact ? "text-emerald-300" : "text-red-400"}>{r.chainIntact ? "INTACT" : "BROKEN"}</span></>}
-        {r.missingRequired != null && (Array.isArray(r.missingRequired)) && r.missingRequired.length > 0 && (
+        {hasValue(r.mappedCount) && <><span className="text-slate-400">Mapped</span><span className="text-emerald-300">{String(r.mappedCount)} receipts</span></>}
+        {hasValue(r.totalControlMappings) && <><span className="text-slate-400">Controls</span><span className="text-emerald-300">{String(r.totalControlMappings)} total</span></>}
+        {hasValue(r.remarkCount) && <><span className="text-slate-400">Remarks</span><span className="text-emerald-300">{String(r.remarkCount)} generated</span></>}
+        {hasValue(r.evidencePresentCount) && <><span className="text-slate-400">With evidence</span><span className="text-emerald-300">{String(r.evidencePresentCount)}</span></>}
+        {hasValue(r.chainIntact) && <><span className="text-slate-400">Chain</span><span className={Boolean(r.chainIntact) ? "text-emerald-300" : "text-red-400"}>{Boolean(r.chainIntact) ? "INTACT" : "BROKEN"}</span></>}
+        {Array.isArray(r.missingRequired) && r.missingRequired.length > 0 && (
           <><span className="text-slate-400">Missing</span><span className="text-amber-400">{(r.missingRequired as string[]).join(", ")}</span></>
         )}
-        {r.coveragePct != null && <><span className="text-slate-400">Coverage</span><span className="text-emerald-300">{String(r.coveragePct)}%</span></>}
-        {r.metCount != null && r.partialCount != null && r.notMetCount != null && (
+        {hasValue(r.coveragePct) && <><span className="text-slate-400">Coverage</span><span className="text-emerald-300">{String(r.coveragePct)}%</span></>}
+        {hasValue(r.metCount) && hasValue(r.partialCount) && hasValue(r.notMetCount) && (
           <><span className="text-slate-400">Matrix</span><span className="text-slate-300">{String(r.metCount)} MET · {String(r.partialCount)} PARTIAL · {String(r.notMetCount)} NOT MET</span></>
         )}
-        {r.gapCount != null && <><span className="text-slate-400">Gaps</span><span className={Number(r.gapCount) === 0 ? "text-emerald-300" : "text-amber-400"}>{String(r.gapCount)} {Number(r.highSeverityGaps) > 0 ? `(${String(r.highSeverityGaps)} HIGH)` : ""}</span></>}
-        {r.controlCount != null && r.receipt !== "CEAD-CR" && <><span className="text-slate-400">Controls</span><span className="text-emerald-300">{String(r.controlCount)}</span></>}
-        {r.staleCount != null && <><span className="text-slate-400">Stale</span><span className={Number(r.staleCount) === 0 ? "text-emerald-300" : "text-amber-400"}>{String(r.staleCount)}</span></>}
-        {r.freshControls != null && <><span className="text-slate-400">Fresh</span><span className="text-emerald-300">{String(r.freshControls)} controls</span></>}
-        {r.receiptCount != null && r.receipt === "CEAI-CR" && <><span className="text-slate-400">Receipts</span><span className="text-emerald-300">{String(r.receiptCount)} cross-walked</span></>}
+        {hasValue(r.gapCount) && <><span className="text-slate-400">Gaps</span><span className={Number(r.gapCount) === 0 ? "text-emerald-300" : "text-amber-400"}>{String(r.gapCount)} {Number(r.highSeverityGaps) > 0 ? `(${String(r.highSeverityGaps)} HIGH)` : ""}</span></>}
+        {hasValue(r.controlCount) && r.receipt !== "CEAD-CR" && <><span className="text-slate-400">Controls</span><span className="text-emerald-300">{String(r.controlCount)}</span></>}
+        {hasValue(r.staleCount) && <><span className="text-slate-400">Stale</span><span className={Number(r.staleCount) === 0 ? "text-emerald-300" : "text-amber-400"}>{String(r.staleCount)}</span></>}
+        {hasValue(r.freshControls) && <><span className="text-slate-400">Fresh</span><span className="text-emerald-300">{String(r.freshControls)} controls</span></>}
+        {hasValue(r.receiptCount) && r.receipt === "CEAI-CR" && <><span className="text-slate-400">Receipts</span><span className="text-emerald-300">{String(r.receiptCount)} cross-walked</span></>}
       </div>
 
       {/* Coverage matrix preview — first 6 rows */}
-      {r.matrix && Array.isArray(r.matrix) && (
+      {matrix.length > 0 && (
         <div className="border-t border-[#16162a] px-3 py-2">
           <div className="text-xs font-mono text-slate-400 mb-1.5">COVERAGE PREVIEW (first 6 controls)</div>
           <div className="space-y-0.5">
-            {(r.matrix as Array<{ controlId: string; title: string; status: string; family: string }>).slice(0, 6).map((row) => (
+            {matrix.slice(0, 6).map((row) => (
               <div key={row.controlId} className="flex items-center gap-3 text-xs font-mono">
                 <span className="text-slate-400 w-12 shrink-0">{row.controlId}</span>
                 <span className="text-slate-400 flex-1 truncate">{row.title}</span>
                 <CoverageBadge status={row.status} />
               </div>
             ))}
-            {(r.matrix as unknown[]).length > 6 && (
-              <div className="text-xs font-mono text-slate-400">… {(r.matrix as unknown[]).length - 6} more controls</div>
+            {matrix.length > 6 && (
+              <div className="text-xs font-mono text-slate-400">… {matrix.length - 6} more controls</div>
             )}
           </div>
         </div>
       )}
 
       {/* Gap analysis preview */}
-      {r.gaps && Array.isArray(r.gaps) && (r.gaps as unknown[]).length > 0 && (
+      {gaps.length > 0 && (
         <div className="border-t border-[#16162a] px-3 py-2">
           <div className="text-xs font-mono text-slate-400 mb-1.5">GAPS (first 4)</div>
           <div className="space-y-0.5">
-            {(r.gaps as Array<{ controlId: string; title: string; severity: string; missingMechanisms: string[] }>).slice(0, 4).map((gap) => (
+            {gaps.slice(0, 4).map((gap) => (
               <div key={gap.controlId} className="flex items-start gap-3 text-xs font-mono">
                 <span className={`shrink-0 w-16 ${gap.severity === "HIGH" ? "text-red-400" : "text-amber-400"}`}>{gap.severity}</span>
                 <span className="text-slate-500 w-12 shrink-0">{gap.controlId}</span>
@@ -339,23 +352,23 @@ function ResultPanel({ step }: { step: AuditStep }) {
       )}
 
       {/* Remark preview */}
-      {r.remarks && Array.isArray(r.remarks) && (r.remarks as unknown[]).length > 0 && (
+      {remarks.length > 0 && (
         <div className="border-t border-[#16162a] px-3 py-2">
-          <div className="text-xs font-mono text-slate-400 mb-1.5">SAMPLE REMARK — {(r.remarks as Array<{ controlId: string; remark: string }>)[0].controlId}</div>
+          <div className="text-xs font-mono text-slate-400 mb-1.5">SAMPLE REMARK — {remarks[0].controlId}</div>
           <p className="text-xs text-slate-400 leading-relaxed italic">
-            "{(r.remarks as Array<{ controlId: string; remark: string }>)[0].remark.slice(0, 220)}…"
+            "{remarks[0].remark.slice(0, 220)}…"
           </p>
         </div>
       )}
 
       {/* Cross-walk preview */}
-      {r.crosswalk && Array.isArray(r.crosswalk) && (
+      {crosswalk.length > 0 && (
         <div className="border-t border-[#16162a] px-3 py-2">
-          <div className="text-xs font-mono text-slate-400 mb-1.5">CROSS-WALK SAMPLE — {(r.crosswalk as Array<{ op: string; frameworks: Record<string, string[]> }>)[0]?.op}</div>
-          {Object.entries((r.crosswalk as Array<{ op: string; frameworks: Record<string, string[]> }>)[0]?.frameworks ?? {}).map(([fw, cids]) => (
+          <div className="text-xs font-mono text-slate-400 mb-1.5">CROSS-WALK SAMPLE — {crosswalk[0]?.op}</div>
+          {Object.entries(crosswalk[0]?.frameworks ?? {}).map(([fw, cids]) => (
             <div key={fw} className="flex items-center gap-2 text-xs font-mono mb-0.5">
               <span className="text-slate-400 w-32 shrink-0">{fw}</span>
-              <span className="text-slate-400">{(cids as string[]).join(", ") || "—"}</span>
+              <span className="text-slate-400">{cids.join(", ") || "—"}</span>
             </div>
           ))}
         </div>

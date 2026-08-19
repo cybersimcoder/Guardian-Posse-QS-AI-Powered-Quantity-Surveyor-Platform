@@ -11,11 +11,19 @@
  * GET  /api/cmmc-hub/export/status-report.xlsx
  * GET  /api/cmmc-hub/export/status-report.pdf
  * POST /api/cmmc-hub/export/email    — email report via Gmail
- * POST /api/cmmc-hub/evidence/upload — upload evidence artifact (multer)
+ * POST /api/cmmc-hub/evidence/upload — retired legacy filesystem upload (410)
+ *
+ * ── CMMC Evidence Registry (durable, PostgreSQL-backed) ──────────────────────
+ * POST /api/cmmc-hub/evidence/upload-url  — issue presigned PUT into evidence/ prefix
+ * POST /api/cmmc-hub/evidence/artifacts   — finalize after client PUT; SHA-256; create links
+ * GET  /api/cmmc-hub/evidence/artifacts   — list artifacts (optional ?controlId / ?projectId)
+ * GET  /api/cmmc-hub/evidence/artifacts/:id/download — owner/admin-gated download
+ * PATCH /api/cmmc-hub/evidence/links/:id  — accept or reject a suggested link
  */
 
 import { Router, type Request, type Response } from "express";
 import { requireAuth } from "../middleware/security.js";
+import { getUserEmail, isAdmin } from "../middleware/security.js";
 import * as fs   from "node:fs";
 import * as path from "node:path";
 import * as os   from "node:os";
@@ -23,7 +31,14 @@ import * as crypto from "node:crypto";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
 import nodemailer from "nodemailer";
-import multer from "multer";
+import { db } from "@workspace/db";
+import {
+  cmmcEvidenceArtifactsTable,
+  cmmcEvidenceLinksTable,
+  projectsTable,
+} from "@workspace/db";
+import { eq, and, inArray } from "drizzle-orm";
+import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage.js";
 
 const router = Router();
 
@@ -32,10 +47,8 @@ const router = Router();
 const HUB_DIR        = path.join(os.homedir(), ".local", "state", "cmmc-evidence-hub");
 const REMARKS_PATH   = path.join(HUB_DIR, "remarks.json");
 const POAM_NOTES_PATH = path.join(HUB_DIR, "poam-notes.json");
-const UPLOADS_DIR    = path.join(HUB_DIR, "uploads");
 
 fs.mkdirSync(HUB_DIR, { recursive: true });
-fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 function readJson<T>(p: string, def: T): T {
   try { return JSON.parse(fs.readFileSync(p, "utf8")) as T; } catch { return def; }
@@ -43,18 +56,6 @@ function readJson<T>(p: string, def: T): T {
 function writeJson(p: string, v: unknown): void {
   fs.writeFileSync(p, JSON.stringify(v, null, 2));
 }
-
-// ── Multer upload ─────────────────────────────────────────────────────────────
-
-const upload = multer({
-  dest: UPLOADS_DIR,
-  limits: { fileSize: 20 * 1024 * 1024 }, // 20 MB
-  fileFilter: (_req, file, cb) => {
-    const allowed = ["application/pdf","text/plain","application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                     "application/msword","image/png","image/jpeg","image/jpg","application/zip"];
-    cb(null, allowed.includes(file.mimetype));
-  },
-});
 
 // ── Control catalogue (110 CMMC L2 practices) ────────────────────────────────
 
@@ -831,41 +832,744 @@ router.post("/export/email", requireAuth, async (req: Request, res: Response) =>
   res.json({ ok: true, to, fileName, sentAt: new Date().toISOString() });
 });
 
-// ── POST /evidence/upload ─────────────────────────────────────────────────────
-
-router.post("/evidence/upload", requireAuth, upload.single("file"), (req: Request, res: Response) => {
-  if (!req.file) { res.status(400).json({ error: "No file uploaded" }); return; }
-  const { practiceId, description } = req.body as { practiceId?: string; description?: string };
-  const meta = {
-    uploadId:    crypto.randomUUID(),
-    practiceId:  practiceId ?? "unlinked",
-    originalName:req.file.originalname,
-    size:        req.file.size,
-    mimetype:    req.file.mimetype,
-    storedName:  req.file.filename,
-    description: description ?? "",
-    uploadedAt:  new Date().toISOString(),
-    path:        req.file.path,
-  };
-
-  // Persist metadata alongside the file
-  const metaPath = path.join(UPLOADS_DIR, `${req.file.filename}.meta.json`);
-  fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2));
-
-  res.json({ ok: true, ...meta });
+// ── Retired legacy filesystem upload endpoints ───────────────────────────────
+// The old implementation had no durable owner field and allowed any signed-in
+// user to enumerate every legacy upload. Fail closed and direct clients to the
+// private App Storage-backed registry instead.
+router.post("/evidence/upload", requireAuth, (_req: Request, res: Response) => {
+  res.status(410).json({
+    error: "legacy_upload_retired",
+    replacement: "/api/cmmc-hub/evidence/upload-url",
+  });
 });
 
-// ── GET /evidence/uploads ─────────────────────────────────────────────────────
-
 router.get("/evidence/uploads", requireAuth, (_req: Request, res: Response) => {
-  const files = fs.readdirSync(UPLOADS_DIR)
-    .filter(f => f.endsWith(".meta.json"))
-    .map(f => {
-      try { return JSON.parse(fs.readFileSync(path.join(UPLOADS_DIR, f), "utf8")); }
-      catch { return null; }
+  res.status(410).json({
+    error: "legacy_upload_listing_retired",
+    replacement: "/api/cmmc-hub/evidence/artifacts",
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// CMMC Evidence Registry — durable PostgreSQL-backed routes
+// Contract-compliant with EvidenceCollectionCard frontend.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+const ALLOWED_MIME_TYPES = new Set([
+  "application/pdf",
+  "text/plain",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/msword",
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "application/zip",
+]);
+const MAX_EVIDENCE_BYTES = 20 * 1024 * 1024; // 20 MB
+const UPLOAD_TOKEN_TTL_MS = 15 * 60 * 1000;  // 15 minutes
+
+// ── Set of all valid CMMC practice IDs, derived from the canonical PRACTICES array.
+// Used to validate explicit controlIds before upload finalization.
+const ALL_PRACTICE_IDS: Set<string> = new Set(PRACTICES.map(p => p.id));
+
+// ── HMAC-authenticated upload token ──────────────────────────────────────────
+//
+// Grant payload (signed with SESSION_SECRET / HMAC-SHA-256):
+//   { objectPath, ownerEmail, name, size, contentType, expiresAt }
+//
+// The signed payload is base64url-encoded JSON. The signature is appended as
+//   <base64url(payload)>.<base64url(signature)>
+// Never expose objectPath in any API response except through this token
+// (which callers must echo back to finalize — but we only use it server-side).
+
+const UPLOAD_TOKEN_SECRET = process.env.SESSION_SECRET;
+
+function buildUploadToken(payload: {
+  objectPath: string;
+  ownerEmail: string;
+  name: string;
+  size: number;
+  contentType: string;
+  expiresAt: number;
+}): string {
+  if (!UPLOAD_TOKEN_SECRET) throw new Error("SESSION_SECRET not configured");
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig  = crypto
+    .createHmac("sha256", UPLOAD_TOKEN_SECRET)
+    .update(body)
+    .digest("base64url");
+  return `${body}.${sig}`;
+}
+
+interface UploadTokenPayload {
+  objectPath: string;
+  ownerEmail: string;
+  name: string;
+  size: number;
+  contentType: string;
+  expiresAt: number;
+}
+
+/**
+ * Verify an upload token.
+ * Returns the decoded payload on success, or a string error reason on failure.
+ * Uses timingSafeEqual for the HMAC comparison to prevent timing side-channels.
+ */
+function verifyUploadToken(
+  token: string,
+  callerEmail: string,
+): UploadTokenPayload | string {
+  if (!UPLOAD_TOKEN_SECRET) return "server_misconfigured";
+
+  const dot = token.lastIndexOf(".");
+  if (dot === -1) return "malformed_token";
+
+  const body = token.slice(0, dot);
+  const sig  = token.slice(dot + 1);
+
+  // Verify signature
+  const expected = crypto
+    .createHmac("sha256", UPLOAD_TOKEN_SECRET)
+    .update(body)
+    .digest("base64url");
+
+  let sigBuf: Buffer, expBuf: Buffer;
+  try {
+    sigBuf = Buffer.from(sig,      "base64url");
+    expBuf = Buffer.from(expected, "base64url");
+  } catch {
+    return "malformed_token";
+  }
+  if (sigBuf.length !== expBuf.length) return "forged_token";
+  if (!crypto.timingSafeEqual(sigBuf, expBuf)) return "forged_token";
+
+  // Decode payload
+  let payload: UploadTokenPayload;
+  try {
+    payload = JSON.parse(Buffer.from(body, "base64url").toString()) as UploadTokenPayload;
+  } catch {
+    return "malformed_token";
+  }
+
+  // Check expiry
+  if (Date.now() > payload.expiresAt) return "expired_token";
+
+  // Check owner binding
+  if (payload.ownerEmail !== callerEmail) return "wrong_user";
+
+  return payload;
+}
+
+// Sanitize a filename for Content-Disposition without filesystem path leakage
+function safeContentDisposition(filename: string): string {
+  const base = path.basename(filename).replace(/[^\w.\-_ ]/g, "_").slice(0, 200);
+  const encoded = encodeURIComponent(base);
+  return `attachment; filename="${base}"; filename*=UTF-8''${encoded}`;
+}
+
+/**
+ * Format a single artifact row into the public API shape.
+ * Never exposes: ownerEmail, objectPath, reviewedBy.
+ */
+function formatArtifact(
+  a: typeof cmmcEvidenceArtifactsTable.$inferSelect,
+  links: (typeof cmmcEvidenceLinksTable.$inferSelect)[],
+) {
+  return {
+    id:             a.id,
+    projectId:      a.projectId ?? null,
+    sourceType:     a.sourceType,
+    sourceRecordId: a.sourceRecordId ?? null,
+    filename:       a.originalFilename,
+    mimeType:       a.mimeType,
+    sizeBytes:      a.sizeBytes,
+    sha256:         a.sha256,
+    description:    a.description,
+    collectedAt:    a.createdAt,
+    createdAt:      a.createdAt,
+    receipt: (a.receiptId || a.receiptTag)
+      ? { id: a.receiptId, tag: a.receiptTag, prevTag: a.receiptPrevTag, ts: a.receiptTs }
+      : null,
+    links: links.map(l => ({
+      id:          l.id,
+      controlId:   l.controlId,
+      mappingType: l.mappingType,
+      confidence:  l.confidence,
+      proposedBy:  l.proposedBy,
+      state:       l.state,
+      rationale:   l.rationale,
+      reviewedAt:  l.reviewedAt ?? null,
+    })),
+  };
+}
+
+/**
+ * Build the aggregate summary object for a set of visible artifacts + their links.
+ * accepted = total accepted links across all artifacts
+ * suggested = total suggested links across all artifacts
+ * stale = artifacts with no accepted links (may need review)
+ */
+function buildSummary(
+  artifacts: (typeof cmmcEvidenceArtifactsTable.$inferSelect)[],
+  allLinks: (typeof cmmcEvidenceLinksTable.$inferSelect)[][],
+): { total: number; accepted: number; suggested: number; stale: number } {
+  let accepted = 0;
+  let suggested = 0;
+  let stale = 0;
+  for (let i = 0; i < artifacts.length; i++) {
+    const links = allLinks[i];
+    const a = links.filter(l => l.state === "accepted").length;
+    const s = links.filter(l => l.state === "suggested").length;
+    accepted  += a;
+    suggested += s;
+    if (a === 0) stale++;
+  }
+  return { total: artifacts.length, accepted, suggested, stale };
+}
+
+async function readEvidenceObject(
+  objectFile: Awaited<ReturnType<ObjectStorageService["getObjectEntityFile"]>>,
+): Promise<{ bytes: Buffer; sha256: string }> {
+  const chunks: Buffer[] = [];
+  let total = 0;
+  const hash = crypto.createHash("sha256");
+  const nodeStream = objectFile.createReadStream();
+
+  await new Promise<void>((resolve, reject) => {
+    nodeStream.on("data", (chunk: Buffer | Uint8Array | string) => {
+      const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      total += bytes.length;
+      if (total > MAX_EVIDENCE_BYTES) {
+        nodeStream.destroy(new Error("evidence_object_too_large"));
+        return;
+      }
+      chunks.push(bytes);
+      hash.update(bytes);
+    });
+    nodeStream.on("end", resolve);
+    nodeStream.on("error", reject);
+  });
+
+  return { bytes: Buffer.concat(chunks, total), sha256: hash.digest("hex") };
+}
+
+const evidenceStorage = new ObjectStorageService();
+
+// ── POST /evidence/upload-url ──────────────────────────────────────────────────
+// Request:  { name: string, size: number, contentType: string }
+// Response: { uploadURL: string, uploadToken: string }
+//
+// uploadToken is an opaque, HMAC-signed, 15-minute grant that binds:
+//   objectPath + ownerEmail + name + exact size + contentType + expiresAt
+// The token is the ONLY way the client communicates the objectPath back to
+// POST /evidence/artifacts — objectPath is never otherwise exposed.
+
+router.post("/evidence/upload-url", requireAuth, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+
+  const { name, size, contentType } = req.body as {
+    name?: string;
+    size?: number;
+    contentType?: string;
+  };
+
+  if (!name || typeof name !== "string" || !name.trim()) {
+    res.status(400).json({ error: "name_required" }); return;
+  }
+  if (!contentType || !ALLOWED_MIME_TYPES.has(contentType)) {
+    res.status(400).json({ error: "unsupported_mime", allowedTypes: [...ALLOWED_MIME_TYPES] }); return;
+  }
+  if (typeof size !== "number" || !Number.isFinite(size) || size <= 0 || size > MAX_EVIDENCE_BYTES) {
+    res.status(400).json({ error: "invalid_size", maxBytes: MAX_EVIDENCE_BYTES }); return;
+  }
+
+  try {
+    const uploadURL  = await evidenceStorage.getEvidenceUploadURL();
+    const objectPath = evidenceStorage.normalizeObjectEntityPath(uploadURL);
+
+    const uploadToken = buildUploadToken({
+      objectPath,
+      ownerEmail:  email,
+      name:        name.trim(),
+      size,
+      contentType,
+      expiresAt:   Date.now() + UPLOAD_TOKEN_TTL_MS,
+    });
+
+    // objectPath is intentionally NOT returned — callers use uploadToken
+    res.json({ uploadURL, uploadToken });
+  } catch (err: any) {
+    console.error("[evidence] Failed to generate upload URL:", err?.message);
+    res.status(500).json({ error: "storage_error", detail: err?.message });
+  }
+});
+
+// ── POST /evidence/artifacts ───────────────────────────────────────────────────
+// Finalize after the client PUT to the presigned URL.
+//
+// Request:  {
+//   uploadToken: string,   // opaque HMAC grant from POST /evidence/upload-url
+//   name: string,          // must match token
+//   size: number,          // must match token exactly
+//   contentType: string,   // must match token
+//   description?: string,
+//   projectId?: number,
+//   controlIds: string[],  // must all be valid PRACTICE IDs
+// }
+//
+// Derives objectPath only from the verified token.
+// Verifies stored GCS size matches declared size exactly (hard reject, not warn).
+// Prevents replay via partial unique index on object_path.
+
+router.post("/evidence/artifacts", requireAuth, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+
+  const {
+    uploadToken,
+    name,
+    size,
+    contentType,
+    description,
+    projectId,
+    controlIds,
+  } = req.body as {
+    uploadToken?: string;
+    name?: string;
+    size?: number;
+    contentType?: string;
+    description?: string;
+    projectId?: number | string;
+    controlIds?: string[];
+  };
+
+  // ── 1. Verify upload token ─────────────────────────────────────────────────
+  if (!uploadToken || typeof uploadToken !== "string") {
+    res.status(400).json({ error: "uploadToken required" }); return;
+  }
+  const tokenResult = verifyUploadToken(uploadToken, email);
+  if (typeof tokenResult === "string") {
+    const status = tokenResult === "expired_token" ? 410
+                 : tokenResult === "wrong_user"    ? 403
+                 : 400;
+    res.status(status).json({ error: tokenResult }); return;
+  }
+  const grant = tokenResult;
+
+  // ── 2. Validate that request metadata matches the token (prevents metadata swap) ─
+  if (!name || name.trim() !== grant.name) {
+    res.status(400).json({ error: "name_mismatch" }); return;
+  }
+  if (typeof size !== "number" || size !== grant.size) {
+    res.status(400).json({ error: "size_mismatch" }); return;
+  }
+  if (!contentType || contentType !== grant.contentType) {
+    res.status(400).json({ error: "contentType_mismatch" }); return;
+  }
+
+  const normalizedProjectId =
+    projectId === undefined || projectId === null || projectId === ""
+      ? null
+      : Number(projectId);
+  if (
+    normalizedProjectId !== null &&
+    (!Number.isInteger(normalizedProjectId) || normalizedProjectId <= 0)
+  ) {
+    res.status(400).json({ error: "invalid_project_id" }); return;
+  }
+
+  // ── 3. Validate all explicit controlIds against known PRACTICE IDs ──────────
+  const trimmedControlIds: string[] = [];
+  if (Array.isArray(controlIds)) {
+    for (const cid of controlIds) {
+      if (typeof cid !== "string" || !cid.trim()) continue;
+      const trimmed = cid.trim();
+      if (!ALL_PRACTICE_IDS.has(trimmed)) {
+        res.status(400).json({ error: "invalid_control_id", controlId: trimmed }); return;
+      }
+      if (!trimmedControlIds.includes(trimmed)) trimmedControlIds.push(trimmed);
+    }
+  }
+
+  // ── 4. Project access check ────────────────────────────────────────────────
+  if (normalizedProjectId !== null) {
+    const [proj] = await db.select().from(projectsTable).where(eq(projectsTable.id, normalizedProjectId));
+    if (!proj) { res.status(404).json({ error: "project_not_found" }); return; }
+    if (!isAdmin(email) && proj.ownerEmail !== email) {
+      res.status(403).json({ error: "project_access_denied" }); return;
+    }
+  }
+
+  // ── 5. Verify object exists in GCS ────────────────────────────────────────
+  const { objectPath } = grant;
+  let objectFile: Awaited<ReturnType<ObjectStorageService["getObjectEntityFile"]>>;
+  try {
+    objectFile = await evidenceStorage.getObjectEntityFile(objectPath);
+  } catch (err: any) {
+    if (err instanceof ObjectNotFoundError) {
+      res.status(404).json({ error: "object_not_found", detail: "Object not in storage — complete the PUT first" }); return;
+    }
+    console.error("[evidence] Error fetching uploaded evidence object:", err?.message);
+    res.status(502).json({ error: "storage_error", detail: err?.message }); return;
+  }
+
+  // ── 6. Verify stored size matches declared size exactly (hard reject) ──────
+  let gcsMetadata: Record<string, any> = {};
+  try {
+    const metaResult = await objectFile.getMetadata() as unknown as [Record<string, any>, unknown];
+    gcsMetadata = metaResult[0] ?? {};
+  } catch (err: any) {
+    console.error("[evidence] Failed to read uploaded object metadata:", err?.message);
+    res.status(502).json({ error: "metadata_unavailable" }); return;
+  }
+  const storedSize = Number(gcsMetadata?.size);
+  if (!Number.isFinite(storedSize) || storedSize <= 0) {
+    res.status(502).json({ error: "metadata_unavailable" }); return;
+  }
+  if (storedSize !== grant.size) {
+    res.status(400).json({ error: "size_mismatch", storedSize, declaredSize: grant.size }); return;
+  }
+  if (storedSize > MAX_EVIDENCE_BYTES) {
+    res.status(400).json({ error: "file_too_large", maxBytes: MAX_EVIDENCE_BYTES }); return;
+  }
+
+  // ── 7. Verify contentType is compatible (GCS contentType must start with declared) ─
+  const storedCT = String(gcsMetadata?.contentType ?? "").split(";")[0].trim();
+  if (!storedCT) {
+    res.status(502).json({ error: "metadata_unavailable" }); return;
+  }
+  if (storedCT !== grant.contentType) {
+    res.status(400).json({ error: "contentType_mismatch", storedContentType: storedCT, declaredContentType: grant.contentType }); return;
+  }
+
+  // ── 8. Copy into immutable finalized storage, then hash that exact object ─
+  let finalizedObjectPath = "";
+  try {
+    const finalized = await evidenceStorage.finalizeEvidenceObject(objectPath);
+    finalizedObjectPath = finalized.objectPath;
+    objectFile = finalized.file;
+  } catch (err: any) {
+    console.error("[evidence] Failed to finalize uploaded evidence object:", err?.message);
+    res.status(502).json({ error: "finalization_failed" }); return;
+  }
+
+  let finalizedMetadata: Record<string, any> = {};
+  try {
+    const metaResult = await objectFile.getMetadata() as unknown as [Record<string, any>, unknown];
+    finalizedMetadata = metaResult[0] ?? {};
+  } catch (err: any) {
+    console.error("[evidence] Failed to read finalized object metadata:", err?.message);
+    res.status(502).json({ error: "metadata_unavailable" }); return;
+  }
+  const finalizedSize = Number(finalizedMetadata.size);
+  const finalizedContentType = String(finalizedMetadata.contentType ?? "").split(";")[0].trim();
+  const objectGeneration = String(finalizedMetadata.generation ?? "").trim();
+  if (
+    finalizedSize !== storedSize ||
+    finalizedContentType !== grant.contentType ||
+    !/^\d+$/.test(objectGeneration)
+  ) {
+    res.status(409).json({ error: "finalized_object_metadata_mismatch" }); return;
+  }
+
+  let sha256 = "";
+  try {
+    sha256 = (await readEvidenceObject(objectFile)).sha256;
+  } catch (err: any) {
+    console.error("[evidence] Failed to compute SHA-256:", err?.message);
+    res.status(502).json({ error: "sha256_failed", detail: err?.message }); return;
+  }
+
+  const artifactId = crypto.randomUUID();
+  const now = new Date();
+
+  // ── 9. Atomically insert artifact and every accepted manual link ───────────
+  let artifact: typeof cmmcEvidenceArtifactsTable.$inferSelect;
+  let linkedLinks: (typeof cmmcEvidenceLinksTable.$inferSelect)[] = [];
+  try {
+    const result = await db.transaction(async (tx) => {
+      const [inserted] = await tx
+        .insert(cmmcEvidenceArtifactsTable)
+        .values({
+          id:               artifactId,
+          projectId:        normalizedProjectId,
+          ownerEmail:       email,
+          sourceType:       "manual",
+          originalFilename: grant.name,
+          mimeType:         grant.contentType,
+          sizeBytes:        finalizedSize,
+          objectPath:       finalizedObjectPath,
+          objectGeneration,
+          sha256,
+          description:      description ?? "",
+          createdAt:        now,
+          updatedAt:        now,
+        })
+        .returning();
+
+      let links: (typeof cmmcEvidenceLinksTable.$inferSelect)[] = [];
+      if (trimmedControlIds.length > 0) {
+        links = await tx
+          .insert(cmmcEvidenceLinksTable)
+          .values(trimmedControlIds.map(controlId => ({
+            artifactId,
+            framework:   "cmmc-l2",
+            controlId,
+            mappingType: "manual",
+            confidence:  1.0,
+            proposedBy:  email,
+            state:       "accepted",
+            rationale:   "Explicitly selected by uploader",
+            reviewedBy:  email,
+            reviewedAt:  now,
+          })))
+          .onConflictDoNothing()
+          .returning();
+      }
+      return { artifact: inserted, links };
+    });
+    artifact = result.artifact;
+    linkedLinks = result.links;
+  } catch (err: any) {
+    // Unique violation on finalized object_path = replay attempt
+    if (err?.code === "23505" || err?.message?.includes("cmmc_ea_object_path_unique")) {
+      res.status(409).json({ error: "token_already_used" }); return;
+    }
+    console.error("[evidence] Failed to insert artifact:", err?.message);
+    res.status(500).json({ error: "db_error", detail: err?.message }); return;
+  }
+
+  // Best-effort cleanup of the mutable staging object. Even if cleanup fails,
+  // the registry references only the immutable finalized object.
+  void evidenceStorage.deleteObjectEntity(objectPath).catch((err: any) => {
+    console.warn("[evidence] Staging cleanup failed:", err?.message);
+  });
+
+  res.status(201).json({
+    ok:       true,
+    artifact: formatArtifact(artifact, linkedLinks),
+  });
+});
+
+// ── GET /evidence/artifacts ────────────────────────────────────────────────────
+// List artifacts visible to the caller (owner or admin).
+// Optional query params: ?controlId=AC.L2-3.1.1  ?projectId=42
+//
+// Response: {
+//   artifacts: Array<{
+//     id, projectId, sourceType, sourceRecordId, filename, mimeType, sizeBytes,
+//     sha256, description, collectedAt, createdAt,
+//     receipt: { id, tag, prevTag, ts } | null,
+//     links: Array<{ id, controlId, mappingType, confidence, proposedBy, state, rationale, reviewedAt }>
+//   }>,
+//   summary: { total, accepted, suggested, stale }
+// }
+//
+// Does NOT expose: ownerEmail, objectPath, reviewedBy.
+// Empty filtered responses still include summary.
+
+router.get("/evidence/artifacts", requireAuth, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+
+  const { controlId, projectId } = req.query as { controlId?: string; projectId?: string };
+
+  let artifacts: (typeof cmmcEvidenceArtifactsTable.$inferSelect)[];
+
+  if (controlId) {
+    // Join through links to find artifacts that have a link for this control
+    const links = await db
+      .select()
+      .from(cmmcEvidenceLinksTable)
+      .where(eq(cmmcEvidenceLinksTable.controlId, controlId));
+    const artifactIds = links.map(l => l.artifactId);
+    if (artifactIds.length === 0) {
+      res.json({ artifacts: [], summary: { total: 0, accepted: 0, suggested: 0, stale: 0 } }); return;
+    }
+    artifacts = await db
+      .select()
+      .from(cmmcEvidenceArtifactsTable)
+      .where(inArray(cmmcEvidenceArtifactsTable.id, artifactIds as string[]));
+  } else if (projectId) {
+    const pid = Number(projectId);
+    if (!Number.isFinite(pid)) {
+      res.status(400).json({ error: "invalid_project_id" }); return;
+    }
+    artifacts = await db
+      .select()
+      .from(cmmcEvidenceArtifactsTable)
+      .where(eq(cmmcEvidenceArtifactsTable.projectId, pid));
+  } else {
+    artifacts = await db.select().from(cmmcEvidenceArtifactsTable);
+  }
+
+  // Enforce owner/admin/project-owner isolation.
+  let ownedProjectIds = new Set<number>();
+  if (!isAdmin(email)) {
+    const ownedProjects = await db
+      .select()
+      .from(projectsTable)
+      .where(eq(projectsTable.ownerEmail, email));
+    ownedProjectIds = new Set(ownedProjects.map(p => p.id));
+  }
+  const visible = isAdmin(email)
+    ? artifacts
+    : artifacts.filter(a =>
+        a.ownerEmail === email ||
+        (a.projectId !== null && ownedProjectIds.has(a.projectId))
+      );
+
+  if (visible.length === 0) {
+    res.json({ artifacts: [], summary: { total: 0, accepted: 0, suggested: 0, stale: 0 } }); return;
+  }
+
+  // Fetch links for all visible artifacts (one query per artifact is fine at evidence-hub scale)
+  const allLinks = await Promise.all(
+    visible.map(a =>
+      db.select().from(cmmcEvidenceLinksTable).where(eq(cmmcEvidenceLinksTable.artifactId, a.id))
+    )
+  );
+
+  const result  = visible.map((a, i) => formatArtifact(a, allLinks[i]));
+  const summary = buildSummary(visible, allLinks);
+
+  res.json({ artifacts: result, summary });
+});
+
+// ── GET /evidence/artifacts/:id/download ──────────────────────────────────────
+// Owner/admin-gated streaming download. objectPath is never revealed.
+
+router.get("/evidence/artifacts/:id/download", requireAuth, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+
+  const artifactId = String(req.params.id);
+  const [artifact] = await db
+    .select()
+    .from(cmmcEvidenceArtifactsTable)
+    .where(eq(cmmcEvidenceArtifactsTable.id, artifactId));
+
+  if (!artifact) { res.status(404).json({ error: "not_found" }); return; }
+
+  // Isolation check — owner or admin only
+  if (!isAdmin(email) && artifact.ownerEmail !== email) {
+    // Also grant access if user is member of the linked project
+    let projectAccess = false;
+    if (artifact.projectId) {
+      const [proj] = await db.select().from(projectsTable).where(eq(projectsTable.id, artifact.projectId));
+      if (proj && (proj.ownerEmail === email || isAdmin(email))) projectAccess = true;
+    }
+    if (!projectAccess) {
+      res.status(403).json({ error: "access_denied" }); return;
+    }
+  }
+
+  if (!artifact.objectPath) {
+    // OTComply-sourced artifact without a stored file
+    res.status(404).json({ error: "no_file", detail: "This artifact has no stored file (OTComply-only capture)" }); return;
+  }
+
+  if (!artifact.objectGeneration) {
+    res.status(409).json({ error: "integrity_metadata_missing" }); return;
+  }
+
+  let objectFile: Awaited<ReturnType<ObjectStorageService["getObjectEntityFile"]>>;
+  try {
+    objectFile = await evidenceStorage.getObjectEntityFile(
+      artifact.objectPath,
+      artifact.objectGeneration,
+    );
+  } catch (err) {
+    if (err instanceof ObjectNotFoundError) {
+      res.status(404).json({ error: "object_not_found" }); return;
+    }
+    console.error("[evidence] Error fetching evidence object for download:", (err as any)?.message);
+    res.status(502).json({ error: "storage_error" }); return;
+  }
+
+  try {
+    const metaResult = await objectFile.getMetadata() as unknown as [Record<string, any>, unknown];
+    const meta = metaResult[0] ?? {};
+    if (String(meta.generation ?? "") !== artifact.objectGeneration) {
+      res.status(409).json({ error: "integrity_generation_mismatch" }); return;
+    }
+
+    const { bytes, sha256: currentSha256 } = await readEvidenceObject(objectFile);
+    if (
+      currentSha256 !== artifact.sha256 ||
+      bytes.length !== artifact.sizeBytes
+    ) {
+      console.error("[evidence] Integrity mismatch on download:", artifact.id);
+      res.status(409).json({ error: "integrity_mismatch" }); return;
+    }
+
+    res.setHeader("Content-Type", artifact.mimeType || "application/octet-stream");
+    res.setHeader("Content-Disposition", safeContentDisposition(artifact.originalFilename));
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Length", String(bytes.length));
+    res.send(bytes);
+  } catch (err: any) {
+    console.error("[evidence] Error during download:", err?.message);
+    if (!res.headersSent) res.status(502).json({ error: "download_failed" });
+  }
+});
+
+// ── PATCH /evidence/links/:id ──────────────────────────────────────────────────
+// Accept or reject a suggested link. Admins can also accept/reject links
+// proposed by others. Non-admins can only modify links on their own artifacts.
+
+router.patch("/evidence/links/:id", requireAuth, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+
+  const linkId = Number(req.params.id);
+  if (!Number.isFinite(linkId)) { res.status(400).json({ error: "invalid_link_id" }); return; }
+
+  const { state, rationale } = req.body as { state?: string; rationale?: string };
+  if (!state || !["accepted", "rejected"].includes(state)) {
+    res.status(400).json({ error: "state must be 'accepted' or 'rejected'" }); return;
+  }
+
+  const [link] = await db
+    .select()
+    .from(cmmcEvidenceLinksTable)
+    .where(eq(cmmcEvidenceLinksTable.id, linkId));
+
+  if (!link) { res.status(404).json({ error: "link_not_found" }); return; }
+
+  // Check the caller owns the artifact (or is admin)
+  const [artifact] = await db
+    .select()
+    .from(cmmcEvidenceArtifactsTable)
+    .where(eq(cmmcEvidenceArtifactsTable.id, link.artifactId));
+
+  if (!artifact) { res.status(404).json({ error: "artifact_not_found" }); return; }
+
+  if (!isAdmin(email) && artifact.ownerEmail !== email) {
+    let projectAccess = false;
+    if (artifact.projectId) {
+      const [proj] = await db.select().from(projectsTable).where(eq(projectsTable.id, artifact.projectId));
+      projectAccess = Boolean(proj && proj.ownerEmail === email);
+    }
+    if (!projectAccess) {
+      res.status(403).json({ error: "access_denied" }); return;
+    }
+  }
+
+  const [updated] = await db
+    .update(cmmcEvidenceLinksTable)
+    .set({
+      state,
+      rationale: rationale ?? link.rationale,
+      reviewedBy:  email,
+      reviewedAt:  new Date(),
     })
-    .filter(Boolean);
-  res.json({ uploads: files, count: files.length });
+    .where(eq(cmmcEvidenceLinksTable.id, linkId))
+    .returning();
+
+  res.json({ ok: true, link: updated });
 });
 
 export default router;

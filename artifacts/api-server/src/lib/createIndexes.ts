@@ -626,6 +626,94 @@ const TABLES: { name: string; ddl: string }[] = [
       created_at       TIMESTAMP NOT NULL DEFAULT NOW()
     )`,
   },
+  // ── CMMC Evidence Registry ─────────────────────────────────────────────────
+  // Schema source-of-truth: lib/db/src/schema/projects.ts
+  // (cmmcEvidenceArtifactsTable / cmmcEvidenceLinksTable)
+  {
+    // CMMC Evidence Artifacts — one row per uploaded or OTComply-sourced artifact.
+    // object_path is nullable (absent for OTComply-only captures) and never returned
+    // to API callers. TIMESTAMPTZ used throughout for unambiguous ordering.
+    name: "cmmc_evidence_artifacts",
+    ddl: `CREATE TABLE IF NOT EXISTS cmmc_evidence_artifacts (
+      id                TEXT PRIMARY KEY,
+      project_id        INTEGER REFERENCES qs_projects(id) ON DELETE SET NULL,
+      owner_email       TEXT NOT NULL,
+      source_type       TEXT NOT NULL DEFAULT 'manual',
+      source_record_id  TEXT,
+      original_filename TEXT NOT NULL,
+      mime_type         TEXT NOT NULL,
+      size_bytes        INTEGER NOT NULL DEFAULT 0,
+      object_path       TEXT,
+      object_generation TEXT,
+      sha256            TEXT NOT NULL,
+      description       TEXT NOT NULL DEFAULT '',
+      receipt_id        TEXT,
+      receipt_tag       TEXT,
+      receipt_prev_tag  TEXT,
+      receipt_ts        TEXT,
+      created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  },
+  {
+    name: "cmmc_evidence_artifacts.object_generation",
+    ddl: `ALTER TABLE cmmc_evidence_artifacts ADD COLUMN IF NOT EXISTS object_generation TEXT`,
+  },
+  {
+    // CMMC Evidence Links — N:M between artifacts and CMMC L2 control IDs.
+    // TIMESTAMPTZ on reviewed_at / created_at.
+    name: "cmmc_evidence_links",
+    ddl: `CREATE TABLE IF NOT EXISTS cmmc_evidence_links (
+      id           SERIAL PRIMARY KEY,
+      artifact_id  TEXT NOT NULL REFERENCES cmmc_evidence_artifacts(id) ON DELETE CASCADE,
+      framework    TEXT NOT NULL DEFAULT 'cmmc-l2',
+      control_id   TEXT NOT NULL,
+      mapping_type TEXT NOT NULL DEFAULT 'manual',
+      confidence   DOUBLE PRECISION NOT NULL DEFAULT 1.0,
+      proposed_by  TEXT NOT NULL,
+      state        TEXT NOT NULL DEFAULT 'suggested',
+      rationale    TEXT NOT NULL DEFAULT '',
+      reviewed_by  TEXT,
+      reviewed_at  TIMESTAMPTZ,
+      created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CONSTRAINT cmmc_el_artifact_control_unique UNIQUE (artifact_id, control_id)
+    )`,
+  },
+  {
+    name: "cmmc_ea_owner_idx",
+    ddl: `CREATE INDEX IF NOT EXISTS cmmc_ea_owner_idx ON cmmc_evidence_artifacts (owner_email)`,
+  },
+  {
+    name: "cmmc_ea_project_idx",
+    ddl: `CREATE INDEX IF NOT EXISTS cmmc_ea_project_idx ON cmmc_evidence_artifacts (project_id)`,
+  },
+  {
+    name: "cmmc_ea_source_idx",
+    ddl: `CREATE INDEX IF NOT EXISTS cmmc_ea_source_idx ON cmmc_evidence_artifacts (source_type, source_record_id)`,
+  },
+  {
+    // Database-enforced idempotency for concurrent OTComply bridge attempts.
+    name: "cmmc_ea_otcomply_source_unique",
+    ddl: `CREATE UNIQUE INDEX IF NOT EXISTS cmmc_ea_otcomply_source_unique
+          ON cmmc_evidence_artifacts (source_type, source_record_id)
+          WHERE source_type = 'otcomply' AND source_record_id IS NOT NULL`,
+  },
+  {
+    name: "cmmc_el_control_idx",
+    ddl: `CREATE INDEX IF NOT EXISTS cmmc_el_control_idx ON cmmc_evidence_links (control_id)`,
+  },
+  {
+    name: "cmmc_el_state_idx",
+    ddl: `CREATE INDEX IF NOT EXISTS cmmc_el_state_idx ON cmmc_evidence_links (state)`,
+  },
+  {
+    // Partial unique index on object_path WHERE NOT NULL — prevents token/object replay:
+    // a finalized artifact claim locks the GCS object path so a second POST /evidence/artifacts
+    // with a recycled uploadToken returns 409 rather than silently double-inserting.
+    // CREATE UNIQUE INDEX … WHERE is idempotent via IF NOT EXISTS.
+    name: "cmmc_ea_object_path_unique",
+    ddl: `CREATE UNIQUE INDEX IF NOT EXISTS cmmc_ea_object_path_unique ON cmmc_evidence_artifacts (object_path) WHERE object_path IS NOT NULL`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [

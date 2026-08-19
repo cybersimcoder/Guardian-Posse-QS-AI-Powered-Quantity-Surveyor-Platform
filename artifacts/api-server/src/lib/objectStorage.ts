@@ -1,6 +1,6 @@
 import { Storage, File } from "@google-cloud/storage";
 import { Readable } from "stream";
-import { randomUUID } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import {
   ObjectAclPolicy,
   ObjectPermission,
@@ -106,7 +106,7 @@ export class ObjectStorageService {
     return new Response(webStream, { headers });
   }
 
-  async getObjectEntityUploadURL(): Promise<string> {
+  async getObjectEntityUploadURL(subdirectory?: string): Promise<string> {
     const privateObjectDir = this.getPrivateObjectDir();
     if (!privateObjectDir) {
       throw new Error(
@@ -116,7 +116,10 @@ export class ObjectStorageService {
     }
 
     const objectId = randomUUID();
-    const fullPath = `${privateObjectDir}/uploads/${objectId}`;
+    // Default to 'uploads' for backward compatibility; callers may pass a
+    // custom subdirectory (e.g. 'evidence') to segregate objects.
+    const subdir = subdirectory ? subdirectory.replace(/^\/+|\/+$/g, "") : "uploads";
+    const fullPath = `${privateObjectDir}/${subdir}/${objectId}`;
 
     const { bucketName, objectName } = parseObjectPath(fullPath);
 
@@ -128,7 +131,16 @@ export class ObjectStorageService {
     });
   }
 
-  async getObjectEntityFile(objectPath: string): Promise<File> {
+  /**
+   * Issue a presigned PUT URL specifically for evidence uploads.
+   * Objects land under the `evidence/` subdirectory so the generic
+   * /storage/objects/* route (which blocks that prefix) cannot serve them.
+   */
+  async getEvidenceUploadURL(): Promise<string> {
+    return this.getObjectEntityUploadURL("evidence");
+  }
+
+  private getObjectEntityFileHandle(objectPath: string, generation?: string): File {
     if (!objectPath.startsWith("/objects/")) {
       throw new ObjectNotFoundError();
     }
@@ -146,12 +158,67 @@ export class ObjectStorageService {
     const objectEntityPath = `${entityDir}${entityId}`;
     const { bucketName, objectName } = parseObjectPath(objectEntityPath);
     const bucket = objectStorageClient.bucket(bucketName);
-    const objectFile = bucket.file(objectName);
+    if (generation !== undefined) {
+      const generationNumber = Number(generation);
+      if (!Number.isSafeInteger(generationNumber) || generationNumber <= 0) {
+        throw new Error("Invalid object generation");
+      }
+      return bucket.file(objectName, { generation: generationNumber });
+    }
+    return bucket.file(objectName);
+  }
+
+  async getObjectEntityFile(objectPath: string, generation?: string): Promise<File> {
+    const objectFile = this.getObjectEntityFileHandle(objectPath, generation);
     const [exists] = await objectFile.exists();
     if (!exists) {
       throw new ObjectNotFoundError();
     }
     return objectFile;
+  }
+
+  /**
+   * Copy an uploaded evidence object to a deterministic, create-only finalized
+   * location. The presigned upload URL can only address the staging object; it
+   * can never mutate the finalized object referenced by the evidence registry.
+   *
+   * The destination is deterministic for the staging path so retries reuse the
+   * same immutable object. Concurrent retries are safe: one copy wins and the
+   * others resolve the already-created destination.
+   */
+  async finalizeEvidenceObject(stagingObjectPath: string): Promise<{
+    objectPath: string;
+    file: File;
+  }> {
+    if (
+      !stagingObjectPath.startsWith("/objects/evidence/") ||
+      stagingObjectPath.startsWith("/objects/evidence/finalized/")
+    ) {
+      throw new ObjectNotFoundError();
+    }
+
+    const stagingFile = await this.getObjectEntityFile(stagingObjectPath);
+    const finalId = createHash("sha256").update(stagingObjectPath).digest("hex");
+    const finalObjectPath = `/objects/evidence/finalized/${finalId}`;
+    const finalFile = this.getObjectEntityFileHandle(finalObjectPath);
+
+    try {
+      await stagingFile.copy(finalFile, {
+        preconditionOpts: { ifGenerationMatch: 0 },
+      });
+    } catch (err: any) {
+      const code = Number(err?.code);
+      if (code !== 409 && code !== 412) throw err;
+      const [exists] = await finalFile.exists();
+      if (!exists) throw err;
+    }
+
+    return { objectPath: finalObjectPath, file: finalFile };
+  }
+
+  async deleteObjectEntity(objectPath: string): Promise<void> {
+    const objectFile = this.getObjectEntityFileHandle(objectPath);
+    await objectFile.delete({ ignoreNotFound: true });
   }
 
   normalizeObjectEntityPath(rawPath: string): string {

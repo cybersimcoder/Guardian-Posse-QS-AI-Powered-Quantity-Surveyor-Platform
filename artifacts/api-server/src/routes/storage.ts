@@ -83,11 +83,24 @@ router.get("/storage/public-objects/*filePath", async (req: Request, res: Respon
  * Serve object entities from PRIVATE_OBJECT_DIR.
  * These are served from a separate path from /public-objects and can optionally
  * be protected with authentication or ACL checks based on the use case.
+ *
+ * SECURITY: the `evidence/` prefix is reserved for CMMC evidence artifacts and
+ * MUST NOT be served through this public-ish route. Evidence downloads are
+ * gated by the authenticated /cmmc-hub/evidence/artifacts/:id/download endpoint
+ * which enforces owner/admin isolation and emits Cache-Control: no-store.
  */
 router.get("/storage/objects/*path", async (req: Request, res: Response) => {
   try {
     const raw = req.params.path;
     const wildcardPath = Array.isArray(raw) ? raw.join("/") : raw;
+
+    // Block the evidence/ prefix — must use the authorized evidence endpoint.
+    const normalizedWild = wildcardPath.replace(/^\/+/, "");
+    if (normalizedWild.startsWith("evidence/") || normalizedWild === "evidence") {
+      res.status(403).json({ error: "Evidence objects must be accessed via /cmmc-hub/evidence/artifacts/:id/download" });
+      return;
+    }
+
     const objectPath = `/objects/${wildcardPath}`;
     const objectFile = await objectStorageService.getObjectEntityFile(objectPath);
 

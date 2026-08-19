@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import * as XLSXLib from "xlsx";
 import { buildPoamWorkbook, type PoamRow } from "@/lib/poamXlsx";
 import { useQuery } from "@tanstack/react-query";
@@ -10,6 +10,10 @@ import {
   type BinderCmmcPractice,
   type BinderFramework,
 } from "@/lib/evidenceWordDoc";
+import {
+  EvidenceCollectionCard,
+  type ControlEvidenceSummary,
+} from "@/components/EvidenceCollectionCard";
 import {
   CMMC_L2_PRACTICES,
   DOMAIN_ORDER,
@@ -53,6 +57,7 @@ import {
   FileText,
   FileDown,
   Loader2 as DocxLoader,
+  X as DismissIcon,
 } from "lucide-react";
 import { downloadEvidenceDoc } from "@/lib/evidenceWordDoc";
 
@@ -141,21 +146,37 @@ function DomainSummaryRow({ domain }: { domain: DomainCode }) {
 
 // ── Practice card ──────────────────────────────────────────────────────────────
 
-function PracticeRow({ p, mode }: { p: CmmcPractice; mode: "posture" | "customer" }) {
+function PracticeRow({
+  p,
+  mode,
+  evidenceSummary,
+}: {
+  p: CmmcPractice;
+  mode: "posture" | "customer";
+  evidenceSummary?: ControlEvidenceSummary;
+}) {
   const [docxBusy, setDocxBusy] = useState(false);
+  const [docxError, setDocxError] = useState<string | null>(null);
 
   async function handleDocxDownload(e: React.MouseEvent) {
     e.stopPropagation();
     setDocxBusy(true);
+    setDocxError(null);
     try {
       const safe = p.id.replace(/[^A-Za-z0-9_-]/g, "-");
       const date = new Date().toISOString().slice(0, 10);
       await downloadEvidenceDoc(
-        { kind: "cmmc", practice: p, mode },
+        {
+          kind: "cmmc",
+          practice: p,
+          mode,
+          collectedEvidence: evidenceSummary?.items,
+        },
         `gp-evidence-cmmc-l2-${safe}-${date}.docx`,
       );
     } catch (err) {
-      console.error("Evidence .docx generation failed", err);
+      const msg = err instanceof Error ? err.message : String(err);
+      setDocxError(`Evidence .docx failed: ${msg}`);
     } finally {
       setDocxBusy(false);
     }
@@ -175,10 +196,34 @@ function PracticeRow({ p, mode }: { p: CmmcPractice; mode: "posture" | "customer
       </AccordionTrigger>
       <AccordionContent className="pb-4 pt-1">
         <div className="pl-0 sm:pl-32 space-y-3 text-sm">
+          {/* ── Collected evidence summary (non-static) ──────────────────── */}
+          {evidenceSummary && (evidenceSummary.accepted > 0 || evidenceSummary.suggested > 0) && (
+            <div className="flex flex-wrap items-center gap-2 bg-emerald-500/5 border border-emerald-500/20 rounded p-2 text-xs">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+              <span className="text-emerald-300 font-semibold">Collected Evidence:</span>
+              {evidenceSummary.accepted > 0 && (
+                <span className="text-emerald-300">{evidenceSummary.accepted} accepted</span>
+              )}
+              {evidenceSummary.suggested > 0 && (
+                <span className="text-amber-300 font-semibold">{evidenceSummary.suggested} needs review</span>
+              )}
+              {evidenceSummary.latestDate && (
+                <span className="text-muted-foreground/60 text-[10px]">
+                  · latest {new Date(evidenceSummary.latestDate).toLocaleDateString()}
+                </span>
+              )}
+              {evidenceSummary.sourceTypes.length > 0 && (
+                <span className="text-[10px] text-muted-foreground/60">
+                  · {evidenceSummary.sourceTypes.join(', ')}
+                </span>
+              )}
+            </div>
+          )}
+
           {mode === "posture" ? (
             <>
               <div>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Platform Evidence</p>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Platform Implementation Guidance</p>
                 <p className="text-foreground/80">{p.platformEvidence}</p>
               </div>
               {p.evidenceArtifact && (
@@ -215,21 +260,42 @@ function PracticeRow({ p, mode }: { p: CmmcPractice; mode: "posture" | "customer
           )}
 
           {/* ── Evidence .docx download ─────────────────────────────────────── */}
-          <div className="pt-1 border-t border-zinc-800/60">
-            <button
-              onClick={handleDocxDownload}
-              disabled={docxBusy}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border border-primary/40 bg-primary/5 text-primary hover:bg-primary/15 hover:border-primary/70 transition-all disabled:opacity-40 disabled:cursor-wait"
-              title="Download print-ready evidence package for your compliance binder"
-            >
-              {docxBusy
-                ? <><DocxLoader className="w-3.5 h-3.5 animate-spin" /> Building…</>
-                : <><FileDown className="w-3.5 h-3.5" /> Evidence .docx</>
-              }
-            </button>
-            <span className="ml-2 text-[10px] text-muted-foreground/60">
-              Print-ready Word report · For compliance binder
-            </span>
+          <div className="pt-1 border-t border-zinc-800/60 space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                onClick={handleDocxDownload}
+                disabled={docxBusy}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border border-primary/40 bg-primary/5 text-primary hover:bg-primary/15 hover:border-primary/70 transition-all disabled:opacity-40 disabled:cursor-wait"
+                title="Download print-ready evidence package for your compliance binder"
+                aria-busy={docxBusy}
+              >
+                {docxBusy
+                  ? <><DocxLoader className="w-3.5 h-3.5 animate-spin" /> Building…</>
+                  : <><FileDown className="w-3.5 h-3.5" /> Evidence .docx</>
+                }
+              </button>
+              <span className="text-[10px] text-muted-foreground/60">
+                Print-ready Word report · For compliance binder
+              </span>
+            </div>
+            {/* Visible DOCX error feedback */}
+            {docxError && (
+              <div
+                role="alert"
+                aria-live="assertive"
+                className="flex items-start gap-1.5 text-xs bg-red-500/10 border border-red-500/30 rounded p-2 text-red-300"
+              >
+                <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                <span className="flex-1">{docxError}</span>
+                <button
+                  onClick={() => setDocxError(null)}
+                  className="shrink-0 text-red-400 hover:text-red-200"
+                  aria-label="Dismiss error"
+                >
+                  <DismissIcon className="h-3 w-3" />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </AccordionContent>
@@ -239,10 +305,16 @@ function PracticeRow({ p, mode }: { p: CmmcPractice; mode: "posture" | "customer
 
 // ── Domain section ─────────────────────────────────────────────────────────────
 
-function DomainSection({ domain, mode, filterStatus }: {
+function DomainSection({
+  domain,
+  mode,
+  filterStatus,
+  evidenceSummaries,
+}: {
   domain: DomainCode;
   mode: "posture" | "customer";
   filterStatus: PracticeStatus | "ALL";
+  evidenceSummaries?: Map<string, ControlEvidenceSummary>;
 }) {
   const practices = practicesByDomain(domain).filter(
     p => filterStatus === "ALL" || p.status === filterStatus
@@ -253,6 +325,11 @@ function DomainSection({ domain, mode, filterStatus }: {
   const part = allPractices.filter(p => p.status === "PARTIAL").length;
   const not  = allPractices.filter(p => p.status === "NOT_MET").length;
   const nucleusFamilies = DOMAIN_NUCLEUS_FAMILIES[domain];
+
+  // Count controls with accepted evidence in this domain (from collected evidence, not static status)
+  const withCollectedEvidence = evidenceSummaries
+    ? allPractices.filter(p => (evidenceSummaries.get(p.id)?.accepted ?? 0) > 0).length
+    : 0;
 
   return (
     <div className="mb-6">
@@ -266,10 +343,22 @@ function DomainSection({ domain, mode, filterStatus }: {
           {met > 0  && <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-[10px]">{met} MET</Badge>}
           {part > 0 && <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-300 text-[10px]">{part} PARTIAL</Badge>}
           {not > 0  && <Badge variant="outline" className="border-red-500/40 bg-red-500/10 text-red-300 text-[10px]">{not} NOT MET</Badge>}
+          {withCollectedEvidence > 0 && (
+            <Badge variant="outline" className="border-blue-500/40 bg-blue-500/10 text-blue-300 text-[10px]">
+              {withCollectedEvidence} collected
+            </Badge>
+          )}
         </div>
       </div>
       <Accordion type="multiple" className="w-full">
-        {practices.map(p => <PracticeRow key={p.id} p={p} mode={mode} />)}
+        {practices.map(p => (
+          <PracticeRow
+            key={p.id}
+            p={p}
+            mode={mode}
+            evidenceSummary={evidenceSummaries?.get(p.id)}
+          />
+        ))}
       </Accordion>
     </div>
   );
@@ -386,6 +475,15 @@ export default function CmmcEvidence() {
   const [binderBusy, setBinderBusy]     = useState(false);
   const [checklistBusy, setChecklistBusy] = useState(false);
   const [focusBusy, setFocusBusy]       = useState(false);
+  const [binderError, setBinderError]   = useState<string | null>(null);
+
+  // Evidence summaries from collected artifacts (controlId -> summary)
+  const [evidenceSummaries, setEvidenceSummaries] = useState<Map<string, ControlEvidenceSummary>>(
+    () => new Map()
+  );
+  const handleSummariesChange = useCallback((m: Map<string, ControlEvidenceSummary>) => {
+    setEvidenceSummaries(m);
+  }, []);
 
   const totalPractices = CMMC_L2_PRACTICES.length;
 
@@ -410,11 +508,15 @@ export default function CmmcEvidence() {
         poamMilestone: p.poamMilestone,
         customerGuidance: p.customerGuidance,
         sprsWeight: p.sprsWeight,
+        collectedEvidence: evidenceSummaries.get(p.id)?.items,
       }));
       const blob = await buildCmmcBinderDoc(practices, mode, filter);
       const suffix = filter === 'OPEN' ? '-open-items' : '';
       await triggerDownload(blob, `gp-binder-cmmc-l2${suffix}-${new Date().toISOString().slice(0, 10)}.docx`);
-    } catch (e) { console.error('CMMC binder generation failed', e); }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setBinderError(`CMMC binder generation failed: ${msg}`);
+    }
     finally { setBusy(false); }
   }
 
@@ -448,7 +550,10 @@ export default function CmmcEvidence() {
       };
       const blob = await buildFrameworkChecklistDoc(fwForChecklist);
       await triggerDownload(blob, `gp-checklist-cmmc-l2-${new Date().toISOString().slice(0, 10)}.docx`);
-    } catch (e) { console.error('CMMC checklist generation failed', e); }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setBinderError(`CMMC checklist generation failed: ${msg}`);
+    }
     finally { setChecklistBusy(false); }
   }
 
@@ -643,14 +748,35 @@ export default function CmmcEvidence() {
           <strong className="text-zinc-400">Checklist</strong> — landscape, checkbox per practice, reviewer initials + date columns&nbsp;&nbsp;·&nbsp;&nbsp;
           <strong className="text-zinc-400">Remediation Package</strong> — focused sub-binder for PARTIAL &amp; NOT MET practices only
         </p>
+        {/* Visible DOCX error feedback for binder tools */}
+        {binderError && (
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="mt-3 flex items-start gap-2 text-xs bg-red-500/10 border border-red-500/30 rounded-lg p-3 text-red-300"
+          >
+            <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+            <span className="flex-1">{binderError}</span>
+            <button
+              onClick={() => setBinderError(null)}
+              className="shrink-0 text-red-400 hover:text-red-200"
+              aria-label="Dismiss binder error"
+            >
+              <DismissIcon className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
       </div>
 
+      {/* ── Evidence Collection Card ──────────────────────────────────────── */}
+      <EvidenceCollectionCard onSummariesChange={handleSummariesChange} />
+
       <Tabs value={mode} onValueChange={v => setMode(v as typeof mode)}>
-        <TabsList className="bg-zinc-900 border border-zinc-800">
-          <TabsTrigger value="posture" className="gap-2">
+        <TabsList className="grid h-auto w-full grid-cols-1 gap-1 bg-zinc-900 border border-zinc-800 sm:inline-grid sm:w-auto sm:grid-cols-2">
+          <TabsTrigger value="posture" className="gap-2 whitespace-normal py-2 sm:whitespace-nowrap">
             <Building2 className="h-4 w-4" />GP Platform Posture
           </TabsTrigger>
-          <TabsTrigger value="customer" className="gap-2">
+          <TabsTrigger value="customer" className="gap-2 whitespace-normal py-2 sm:whitespace-nowrap">
             <Users className="h-4 w-4" />Customer Evidence Generator
           </TabsTrigger>
         </TabsList>
@@ -710,7 +836,13 @@ export default function CmmcEvidence() {
 
           <div>
             {(domainFilter === "ALL" ? DOMAIN_ORDER : [domainFilter]).map(d => (
-              <DomainSection key={d} domain={d} mode="posture" filterStatus={filterStatus} />
+              <DomainSection
+                key={d}
+                domain={d}
+                mode="posture"
+                filterStatus={filterStatus}
+                evidenceSummaries={evidenceSummaries}
+              />
             ))}
           </div>
         </TabsContent>
@@ -807,7 +939,13 @@ export default function CmmcEvidence() {
 
           <div>
             {(domainFilter === "ALL" ? DOMAIN_ORDER : [domainFilter]).map(d => (
-              <DomainSection key={d} domain={d} mode="customer" filterStatus="ALL" />
+              <DomainSection
+                key={d}
+                domain={d}
+                mode="customer"
+                filterStatus="ALL"
+                evidenceSummaries={evidenceSummaries}
+              />
             ))}
           </div>
         </TabsContent>

@@ -10,7 +10,7 @@ import {
   Shield, CheckCircle2, AlertTriangle, Clock,
   ChevronDown, ChevronUp, Search, Download, ExternalLink,
   FileSpreadsheet, Printer, Loader2, FileDown,
-  BookOpen, ClipboardList, AlertOctagon,
+  BookOpen, ClipboardList, AlertOctagon, AlertCircle, X as DismissIcon,
 } from 'lucide-react';
 import { getApiBase, apiHeaders } from '@/lib/api';
 import {
@@ -23,7 +23,7 @@ import {
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-export type ControlStatus = 'MET' | 'PARTIAL' | 'OPEN-POAM';
+export type ControlStatus = 'MET' | 'PARTIAL' | 'OPEN-POAM' | 'N/A';
 
 export interface FrameworkControl {
   id: string;
@@ -69,6 +69,11 @@ function StatusChip({ status }: { status: ControlStatus }) {
   if (status === 'OPEN-POAM') return (
     <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-yellow-900/40 text-yellow-400 border border-yellow-700/30 whitespace-nowrap">
       <AlertTriangle className="w-2.5 h-2.5" /> OPEN-POAM
+    </span>
+  );
+  if (status === 'N/A') return (
+    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900/40 text-slate-400 border border-slate-700/30 whitespace-nowrap">
+      N/A
     </span>
   );
   return (
@@ -154,9 +159,11 @@ function FamilyBlock({
 }) {
   const [open, setOpen] = useState(false);
   const [docxBusy, setDocxBusy] = useState<Record<string, boolean>>({});
+  const [docxError, setDocxError] = useState<string | null>(null);
 
   async function handleDocxDownload(ctrl: FrameworkControl) {
     setDocxBusy(s => ({ ...s, [ctrl.id]: true }));
+    setDocxError(null);
     try {
       const safe = ctrl.id.replace(/[^A-Za-z0-9_-]/g, '-');
       const date = new Date().toISOString().slice(0, 10);
@@ -171,7 +178,8 @@ function FamilyBlock({
         `gp-evidence-${fwMeta.id}-${safe}-${date}.docx`,
       );
     } catch (e) {
-      console.error('Evidence .docx generation failed', e);
+      const msg = e instanceof Error ? e.message : String(e);
+      setDocxError(`Evidence .docx failed: ${msg}`);
     } finally {
       setDocxBusy(s => ({ ...s, [ctrl.id]: false }));
     }
@@ -292,6 +300,24 @@ function FamilyBlock({
               {filteredControls.length === 0 && (
                 <div className="p-4 text-center text-sm text-muted-foreground">No controls match the current filter.</div>
               )}
+              {/* Visible DOCX failure feedback */}
+              {docxError && (
+                <div
+                  role="alert"
+                  aria-live="assertive"
+                  className="m-4 flex items-start gap-2 text-xs bg-red-500/10 border border-red-500/30 rounded-lg p-3 text-red-300"
+                >
+                  <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+                  <span className="flex-1">{docxError}</span>
+                  <button
+                    onClick={() => setDocxError(null)}
+                    className="shrink-0 text-red-400 hover:text-red-200"
+                    aria-label="Dismiss error"
+                  >
+                    <DismissIcon className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
           </motion.div>
         )}
@@ -325,6 +351,7 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
   const [binderBusy, setBinderBusy]     = useState(false);
   const [checklistBusy, setChecklistBusy] = useState(false);
   const [focusBusy, setFocusBusy]       = useState(false);
+  const [binderError, setBinderError]   = useState<string | null>(null);
 
   // Fetch existing POAM notes from the backend hub when a hubId is wired
   useEffect(() => {
@@ -381,20 +408,28 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
   async function handleBinderDownload(filterMode: 'ALL' | 'PARTIAL' | 'OPEN-POAM' = 'ALL') {
     const setBusy = filterMode !== 'ALL' ? setFocusBusy : setBinderBusy;
     setBusy(true);
+    setBinderError(null);
     try {
       const blob = await buildFrameworkBinderDoc(fwBinder, poamNotes, filterMode);
       const suffix = filterMode !== 'ALL' ? `-${filterMode.toLowerCase().replace('-','_')}` : '';
       await triggerDownload(blob, `gp-binder-${fw.id}${suffix}-${new Date().toISOString().slice(0, 10)}.docx`);
-    } catch (e) { console.error('Binder generation failed', e); }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setBinderError(`Binder generation failed: ${msg}`);
+    }
     finally { setBusy(false); }
   }
 
   async function handleChecklistDownload() {
     setChecklistBusy(true);
+    setBinderError(null);
     try {
       const blob = await buildFrameworkChecklistDoc(fwBinder);
       await triggerDownload(blob, `gp-checklist-${fw.id}-${new Date().toISOString().slice(0, 10)}.docx`);
-    } catch (e) { console.error('Checklist generation failed', e); }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setBinderError(`Checklist generation failed: ${msg}`);
+    }
     finally { setChecklistBusy(false); }
   }
 
@@ -554,6 +589,24 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
             <strong>Checklist</strong> — landscape, checkbox per control, reviewer initials + date columns&nbsp;&nbsp;·&nbsp;&nbsp;
             <strong>Open Items</strong> — remediation-focused sub-binder for PARTIAL &amp; POA&amp;M controls only
           </p>
+          {/* Visible DOCX error feedback */}
+          {binderError && (
+            <div
+              role="alert"
+              aria-live="assertive"
+              className="mt-3 flex items-start gap-2 text-xs bg-red-500/10 border border-red-500/30 rounded-lg p-3 text-red-300"
+            >
+              <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+              <span className="flex-1">{binderError}</span>
+              <button
+                onClick={() => setBinderError(null)}
+                className="shrink-0 text-red-400 hover:text-red-200"
+                aria-label="Dismiss binder error"
+              >
+                <DismissIcon className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Filters */}
