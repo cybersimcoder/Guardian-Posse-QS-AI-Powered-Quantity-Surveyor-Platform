@@ -53,6 +53,11 @@ dlpReady = (async () => {
     `ALTER TABLE dlp_policies ADD COLUMN IF NOT EXISTS enabled BOOLEAN DEFAULT TRUE`,
     `ALTER TABLE dlp_policies ADD COLUMN IF NOT EXISTS severity TEXT NOT NULL DEFAULT 'medium'`,
     `ALTER TABLE dlp_policies ADD COLUMN IF NOT EXISTS hit_count INTEGER DEFAULT 0`,
+    // data_type: some prod instances have this column as NOT NULL with no default —
+    // add if missing and ensure a default so seed INSERTs never violate the constraint.
+    `ALTER TABLE dlp_policies ADD COLUMN IF NOT EXISTS data_type TEXT DEFAULT 'regulated'`,
+    `ALTER TABLE dlp_policies ALTER COLUMN data_type SET DEFAULT 'regulated'`,
+    `UPDATE dlp_policies SET data_type = 'regulated' WHERE data_type IS NULL`,
   ]) { await pool.query(sql); }
   await pool.query(`
     CREATE TABLE IF NOT EXISTS dlp_alerts (
