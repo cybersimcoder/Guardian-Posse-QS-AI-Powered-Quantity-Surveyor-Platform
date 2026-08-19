@@ -11,21 +11,29 @@ const port = rawPort && !Number.isNaN(Number(rawPort)) && Number(rawPort) > 0
 
 const basePath = process.env.BASE_PATH ?? "/";
 
+const BROWN_FEDERAL_DOCUMENT_ROUTES = [
+  "/brown-federal-demo",
+  "/brown-federal-workspace",
+] as const;
+
+function routeBrownFederalDocument(url: string | undefined): string | undefined {
+  if (!url) return url;
+  const pathname = url.split("?")[0];
+  const route = BROWN_FEDERAL_DOCUMENT_ROUTES.find(candidate => pathname === candidate);
+  return route ? url.replace(route, `${route}/`) : url;
+}
+
 const brownFederalDocumentPlugin: Plugin = {
   name: "brown-federal-document",
   configureServer(server) {
     server.middlewares.use((req, _res, next) => {
-      if (req.url === "/brown-federal-demo" || req.url?.startsWith("/brown-federal-demo?")) {
-        req.url = req.url.replace("/brown-federal-demo", "/brown-federal-demo/");
-      }
+      req.url = routeBrownFederalDocument(req.url);
       next();
     });
   },
   configurePreviewServer(server) {
     server.middlewares.use((req, _res, next) => {
-      if (req.url === "/brown-federal-demo" || req.url?.startsWith("/brown-federal-demo?")) {
-        req.url = req.url.replace("/brown-federal-demo", "/brown-federal-demo/");
-      }
+      req.url = routeBrownFederalDocument(req.url);
       next();
     });
   },
@@ -86,6 +94,7 @@ export default defineConfig({
       input: {
         main: path.resolve(import.meta.dirname, "index.html"),
         brownFederalDemo: path.resolve(import.meta.dirname, "brown-federal-demo", "index.html"),
+        brownFederalWorkspace: path.resolve(import.meta.dirname, "brown-federal-workspace", "index.html"),
       },
     },
   },

@@ -418,16 +418,25 @@ export default function BrownFederalDemo() {
             <span className="font-semibold text-[#6A9ED8] tracking-wider uppercase text-xs">Synthetic Demo Environment</span>
           </div>
           <p className="text-[#7A9ABE] text-xs text-center sm:text-left max-w-xl">
-            This is a public read-only demonstration. Real connected workspaces are invite-only and governed by contract-specific access, hosting, and data-isolation requirements.
+            This is a public read-only demonstration. Real connected workspaces require authenticated access and are governed by contract-specific hosting and data-isolation requirements.
           </p>
-          <a 
-            href="https://brownfederalservices.com" 
-            target="_blank" 
-            rel="noreferrer"
-            className="shrink-0 bg-[#1A6FD6] hover:bg-[#2680E8] text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors flex items-center gap-2 shadow-lg shadow-[#1A6FD6]/20"
-          >
-            Request a connected pilot <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          <div className="flex flex-wrap justify-center sm:justify-end gap-2 shrink-0">
+            <a
+              href="/brown-federal-workspace"
+              data-testid="link-connected-workspace"
+              className="bg-[#0A1628] hover:bg-[#0F1F3A] text-[#C0CEDD] text-xs font-semibold px-4 py-2 rounded-lg border border-[#1A6FD6]/30 transition-colors flex items-center gap-2"
+            >
+              <Lock className="w-3.5 h-3.5" /> Pilot sign in
+            </a>
+            <a
+              href="https://brownfederalservices.com"
+              target="_blank"
+              rel="noreferrer"
+              className="bg-[#1A6FD6] hover:bg-[#2680E8] text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors flex items-center gap-2 shadow-lg shadow-[#1A6FD6]/20"
+            >
+              Request a connected pilot <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
 
         {/* Main Workspace */}

@@ -40,6 +40,8 @@ describe("Brown Federal public platform demo", () => {
 
     expect(screen.getByRole("link", { name: /back to brown federal/i }).getAttribute("href"))
       .toBe("/brown-federal-services/");
+    expect(screen.getByRole("link", { name: /pilot sign in/i }).getAttribute("href"))
+      .toBe("/brown-federal-workspace");
     expect(screen.getByRole("link", { name: /request a connected pilot/i }).getAttribute("href"))
       .toBe("https://brownfederalservices.com");
   });

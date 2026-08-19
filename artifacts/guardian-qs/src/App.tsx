@@ -8,6 +8,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { OllamaBanner } from "@/components/OllamaBanner";
+import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscriptionRequired";
 import { AuthProvider } from "@/lib/authContext";
 import { logNav, getApiBase, apiHeaders } from "@/lib/api";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -274,6 +275,7 @@ import DemoLivePage from "@/pages/DemoLivePage";
 import DemoLiveCmmcPage from "@/pages/DemoLiveCmmcPage";
 import DemoStation from "@/pages/DemoStation";
 import BrownFederalDemo from "@/pages/BrownFederalDemo";
+import BrownFederalWorkspace from "@/pages/BrownFederalWorkspace";
 import CrmPatentChain from "@/pages/CrmPatentChain";
 import DroneCommandHub from "@/pages/DroneCommandHub";
 import SdkConsole from "@/pages/SdkConsole";
@@ -368,7 +370,115 @@ const clerkAppearance = {
   },
 };
 
-function AuthShell({ children }: { children: React.ReactNode }) {
+const brownClerkAppearance = {
+  ...clerkAppearance,
+  options: {
+    ...clerkAppearance.options,
+    logoLinkUrl: `${basePath}/brown-federal-demo`,
+    logoImageUrl: `${window.location.origin}${basePath}/brown-federal-mark.svg`,
+  },
+  variables: {
+    ...clerkAppearance.variables,
+    colorPrimary: "#1A6FD6",
+    colorBackground: "#0A1628",
+    colorInput: "#081224",
+    colorNeutral: "#294869",
+    fontFamily: "'Inter', sans-serif",
+  },
+  elements: {
+    ...clerkAppearance.elements,
+    formButtonPrimary: "bg-[#1A6FD6] hover:bg-[#2680E8] text-white",
+    footerActionLink: "text-[#6A9ED8] font-medium",
+  },
+};
+
+function safePostAuthPath(): string {
+  if (typeof window === "undefined") return "/dashboard";
+  const candidate = new URLSearchParams(window.location.search).get("next");
+  if (
+    !candidate ||
+    !candidate.startsWith("/") ||
+    candidate.startsWith("//") ||
+    candidate.includes("\\")
+  ) {
+    return "/dashboard";
+  }
+  const pathname = candidate.split(/[?#]/, 1)[0];
+  return /^\/[A-Za-z0-9_/-]*$/.test(pathname) ? pathname : "/dashboard";
+}
+
+function isBrownFederalAuthFlow(): boolean {
+  return safePostAuthPath() === "/brown-federal-workspace";
+}
+
+function normalizedAppPath(location: string): string {
+  const pathname = location.split("?")[0].replace(/\/+$/, "") || "/";
+  return pathname.startsWith("/guardian-qs/")
+    ? pathname.slice("/guardian-qs".length)
+    : pathname;
+}
+
+function BrownFederalAccessUnavailable() {
+  return (
+    <main className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#050D1A] px-5 py-12 text-center text-white">
+      <div className="pointer-events-none absolute inset-0 opacity-70" style={{
+        backgroundImage: "radial-gradient(circle, rgba(26,111,214,0.10) 1px, transparent 1px)",
+        backgroundSize: "28px 28px",
+      }} />
+      <div className="relative z-10 max-w-lg">
+        <img
+          src={`${basePath}/brown-federal-mark.svg`}
+          alt="Brown Federal Services"
+          className="mx-auto mb-6 h-20 w-20 object-contain drop-shadow-lg"
+        />
+        <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6A9ED8]">
+          Brown Federal Services
+        </p>
+        <h1 className="mb-3 text-3xl font-semibold tracking-tight">Connected workspace unavailable</h1>
+        <p className="mx-auto max-w-md text-sm leading-relaxed text-[#7A9ABE]">
+          Secure authentication is required for this workspace. No connected telemetry is available while authentication services are offline.
+        </p>
+        <a
+          href={`${basePath}/brown-federal-demo`}
+          className="mt-7 inline-flex rounded-lg border border-[#1A6FD6]/35 bg-[#0A1628] px-4 py-2.5 text-sm font-semibold text-[#C0CEDD] transition-colors hover:bg-[#0F1F3A]"
+        >
+          Return to public demonstration
+        </a>
+      </div>
+    </main>
+  );
+}
+
+function AuthShell({
+  children,
+  brownFederal = false,
+}: {
+  children: React.ReactNode;
+  brownFederal?: boolean;
+}) {
+  if (brownFederal) {
+    return (
+      <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 overflow-hidden bg-[#050D1A] px-4 py-12">
+        <div className="pointer-events-none absolute inset-0 opacity-70" style={{
+          backgroundImage: "radial-gradient(circle, rgba(26,111,214,0.10) 1px, transparent 1px)",
+          backgroundSize: "28px 28px",
+        }} />
+        <div className="pointer-events-none absolute left-1/2 top-1/3 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1A6FD6]/10 blur-[130px]" />
+        <a href={`${basePath}/brown-federal-demo`} className="relative z-10 flex flex-col items-center gap-3 text-center">
+          <img src={`${basePath}/brown-federal-mark.svg`} alt="Brown Federal Services" className="h-20 w-20 object-contain drop-shadow-lg" />
+          <span className="font-semibold text-xl tracking-tight text-white">Brown Federal Services</span>
+          <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#7A9ABE]">
+            Secure pilot access
+          </span>
+        </a>
+        <div className="relative z-10">{children}</div>
+        <p className="relative z-10 max-w-md text-center text-xs leading-relaxed text-[#5A7EA8]">
+          Connected workspaces require authenticated access and an active workspace subscription.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 px-4 py-12 overflow-hidden" style={{ background: "#06192D" }}>
       <div className="pointer-events-none absolute inset-0 opacity-[0.04]" style={{
@@ -393,26 +503,32 @@ function AuthShell({ children }: { children: React.ReactNode }) {
 }
 
 function SignInPage() {
+  const nextPath = safePostAuthPath();
+  const brownFederal = nextPath === "/brown-federal-workspace";
+  const nextQuery = nextPath === "/dashboard" ? "" : `?next=${encodeURIComponent(nextPath)}`;
   return (
-    <AuthShell>
+    <AuthShell brownFederal={brownFederal}>
       <SignIn
         routing="path"
         path={`${basePath}/sign-in`}
-        signUpUrl={`${basePath}/sign-up`}
-        forceRedirectUrl={`${basePath}/dashboard`}
+        signUpUrl={`${basePath}/sign-up${nextQuery}`}
+        forceRedirectUrl={`${basePath}${nextPath}`}
       />
     </AuthShell>
   );
 }
 
 function SignUpPage() {
+  const nextPath = safePostAuthPath();
+  const brownFederal = nextPath === "/brown-federal-workspace";
+  const nextQuery = nextPath === "/dashboard" ? "" : `?next=${encodeURIComponent(nextPath)}`;
   return (
-    <AuthShell>
+    <AuthShell brownFederal={brownFederal}>
       <SignUp
         routing="path"
         path={`${basePath}/sign-up`}
-        signInUrl={`${basePath}/sign-in`}
-        forceRedirectUrl={`${basePath}/dashboard`}
+        signInUrl={`${basePath}/sign-in${nextQuery}`}
+        forceRedirectUrl={`${basePath}${nextPath}`}
       />
     </AuthShell>
   );
@@ -420,7 +536,15 @@ function SignUpPage() {
 
 const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";
 
-function SubscriptionPending({ email, onSignOut }: { email: string; onSignOut: () => void }) {
+function SubscriptionPending({
+  email,
+  onSignOut,
+  brownFederal = false,
+}: {
+  email: string;
+  onSignOut: () => void;
+  brownFederal?: boolean;
+}) {
   const API_BASE = getApiBase();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -463,6 +587,20 @@ function SubscriptionPending({ email, onSignOut }: { email: string; onSignOut: (
     } finally {
       setLoading(false);
     }
+  }
+
+  if (brownFederal) {
+    return (
+      <BrownFederalSubscriptionRequired
+        markSrc={`${basePath}/brown-federal-mark.svg`}
+        demoHref={`${basePath}/brown-federal-demo`}
+        billingPortalHref={PORTAL_DIRECT_LINK}
+        loading={loading}
+        error={error}
+        onSubscribe={startCheckout}
+        onSignOut={onSignOut}
+      />
+    );
   }
 
   return (
@@ -538,10 +676,14 @@ function ClerkGate({ children }: { children: React.ReactNode }) {
   const hasAccess = isAdminEmail(email) || subData?.active || subData?.trialActive;
 
   if (!hasAccess) {
+    const brownFederal = normalizedAppPath(location) === "/brown-federal-workspace";
     return (
       <SubscriptionPending
         email={email}
-        onSignOut={() => signOut({ redirectUrl: basePath || "/" })}
+        brownFederal={brownFederal}
+        onSignOut={() => signOut({
+          redirectUrl: brownFederal ? `${basePath}/brown-federal-demo` : (basePath || "/"),
+        })}
       />
     );
   }
@@ -572,6 +714,19 @@ function NavLogger() {
   const [location] = useLocation();
   useEffect(() => { logNav(location, "page_view"); }, [location]);
   return null;
+}
+
+function ContextualOllamaBanner() {
+  const [location] = useLocation();
+  const normalized = normalizedAppPath(location);
+  if (
+    normalized === "/brown-federal-demo" ||
+    normalized === "/brown-federal-workspace" ||
+    isBrownFederalAuthFlow()
+  ) {
+    return null;
+  }
+  return <OllamaBanner />;
 }
 
 function PublicShell({ children }: { children: React.ReactNode }) {
@@ -919,6 +1074,10 @@ function Router() {
   if (normalized === "/preview/nuclear-hub-sharpened") return <NuclearHubPreview variant="sharpened" />;
   if (normalized === "/demo-station") return <DemoStation />;
   if (normalized === "/brown-federal-demo") return <BrownFederalDemo />;
+  if (normalized === "/brown-federal-workspace") {
+    if (isOfflineMode) return <BrownFederalAccessUnavailable />;
+    return <ClerkGate><BrownFederalWorkspace /></ClerkGate>;
+  }
   if (normalized === "/recruiting") { window.location.href = "/kojie-tools/recruiting"; return null; }
   // In offline mode there is no Clerk — skip sign-in/up pages (they crash
   // without ClerkProvider) and send users straight to the gated app.
@@ -953,25 +1112,26 @@ class ClerkErrorBoundary extends React.Component<
 
 function ClerkProviderWithRoutes() {
   const [, setLocation] = useLocation();
+  const brownFederalAuth = isBrownFederalAuthFlow();
 
   return (
     <ClerkProvider
       publishableKey={clerkPubKey!}
       proxyUrl={clerkProxyUrl}
-      appearance={clerkAppearance}
+      appearance={brownFederalAuth ? brownClerkAppearance : clerkAppearance}
       signInUrl={`${basePath}/sign-in`}
       signUpUrl={`${basePath}/sign-up`}
       localization={{
         signIn: {
           start: {
-            title: "Sign in to Guardian QS",
-            subtitle: "Access your nuclear D&D project workspace",
+            title: brownFederalAuth ? "Sign in to Brown Federal Services" : "Sign in to Guardian QS",
+            subtitle: brownFederalAuth ? "Access your connected pilot workspace" : "Access your nuclear D&D project workspace",
           },
         },
         signUp: {
           start: {
-            title: "Create your account",
-            subtitle: "Start your Guardian QS trial today",
+            title: brownFederalAuth ? "Activate your pilot account" : "Create your account",
+            subtitle: brownFederalAuth ? "Create an account, then activate an eligible workspace subscription" : "Start your Guardian QS trial today",
           },
         },
       }}
@@ -981,7 +1141,7 @@ function ClerkProviderWithRoutes() {
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <ClerkQueryClientCacheInvalidator />
-          <OllamaBanner />
+            <ContextualOllamaBanner />
           <Switch>
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
@@ -995,12 +1155,17 @@ function ClerkProviderWithRoutes() {
 }
 
 function OfflineApp() {
+  const [location] = useLocation();
+  const brownFederalWorkspace = normalizedAppPath(location) === "/brown-federal-workspace";
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <OllamaBanner />
+        <ContextualOllamaBanner />
         <Switch>
-          <Route><Router /></Route>
+          <Route>
+            {brownFederalWorkspace ? <BrownFederalAccessUnavailable /> : <Router />}
+          </Route>
         </Switch>
         <Toaster />
       </TooltipProvider>
