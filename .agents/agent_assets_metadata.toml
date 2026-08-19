@@ -631,3 +631,17 @@ uri = "file://artifacts/gp-mastery/public/GP_Mastery_Study_Guide.docx"
 type = "word_document"
 title = "GP Mastery Study Guide DOCX — Complete"
 description = "700 paragraphs · 107 headings · 23 tables. Rebuilt from the full study-guide.html: all Plain English callouts, Common Technical Questions, How Many Agents, How to Verify a Vault Record, Nucleus Video Codec (GHVC-CR), Acronym Glossary, Speaker Quick Reference, LSOA, all 11 verticals, and all other previously missing sections."
+
+[[outputs]]
+id = "5uBMULK4ZbH6KP1mFBSrJ"
+uri = "file://patent-filing/portfolio/GP-MEZA-00_REGULATORY_IP_BOUNDARY_MEMO.docx"
+type = "word_document"
+title = "GP-MEZA Regulatory & IP Boundary Memo (Word)"
+description = "Editable seven-page internal portfolio memo: regulatory source map, GP-only IP boundaries, provisional-first strategy, and the GP-MEZA-01 through GP-MEZA-20 candidate matrix."
+
+[[outputs]]
+id = "M1O4dOGcKIUZqswqc97O7"
+uri = "file://patent-filing/portfolio/GP-MEZA-00_REGULATORY_IP_BOUNDARY_MEMO.pdf"
+type = "pdf"
+title = "GP-MEZA Regulatory & IP Boundary Memo (PDF)"
+description = "Print-ready seven-page PDF version of the internal Guardian Posse regulatory-to-invention portfolio boundary memo."
