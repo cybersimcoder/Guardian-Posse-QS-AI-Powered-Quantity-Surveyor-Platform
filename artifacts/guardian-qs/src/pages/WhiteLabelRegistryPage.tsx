@@ -13,7 +13,7 @@ import {
   ChevronRight, AlertCircle, Loader2, Copy, Check,
   FileCode2, Package, Users,
 } from "lucide-react";
-import { getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface WLPartner {
@@ -31,6 +31,7 @@ interface WLPartner {
   licensed_modules: string[];
   compliance_frameworks: string[];
   pi_nodes: string[];
+  desktop_nodes: string[];
   contact_name: string | null;
   contact_email: string | null;
   status: "active" | "onboarding" | "prospect" | "archived";
@@ -346,6 +347,7 @@ function PartnerForm({
     licensed_modules: (initial?.licensed_modules ?? []).join("\n"),
     compliance_frameworks: (initial?.compliance_frameworks ?? []).join("\n"),
     pi_nodes:     (initial?.pi_nodes ?? []).join("\n"),
+    desktop_nodes: (initial?.desktop_nodes ?? []).join("\n"),
   });
 
   const set = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
@@ -360,13 +362,14 @@ function PartnerForm({
       licensed_modules:      form.licensed_modules.split("\n").map(s => s.trim()).filter(Boolean),
       compliance_frameworks: form.compliance_frameworks.split("\n").map(s => s.trim()).filter(Boolean),
       pi_nodes:              form.pi_nodes.split("\n").map(s => s.trim()).filter(Boolean),
+      desktop_nodes:         form.desktop_nodes.split("\n").map(s => s.trim()).filter(Boolean),
     };
     try {
       const r = await fetch(
         `${base}/api/white-label-registry${editing ? `/${initial!.slug}` : ""}`,
         {
           method: editing ? "PATCH" : "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: apiHeaders(),
           body: JSON.stringify(payload),
         },
       );
@@ -507,6 +510,8 @@ function PartnerForm({
                     placeholder={DEFAULT_FRAMEWORKS.slice(0, 3).join("\n")} />
           <Textarea label="Scoped Pi Nodes (one per line)" name="pi_nodes" rows={2}
                     placeholder="FPE-HARVEST-Pi&#10;CMMC-Pi" />
+          <Textarea label="Scoped Sovereign Desktop Nodes (one per line)" name="desktop_nodes" rows={2}
+                    placeholder="GP-Desktop-Workstation-01" />
           <Textarea label="Notes" name="notes" rows={2} placeholder="Any internal notes about this engagement…" />
 
           {err && (
@@ -540,7 +545,9 @@ export default function WhiteLabelRegistryPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await fetch(`${getApiBase()}/api/white-label-registry`);
+      const r = await fetch(`${getApiBase()}/api/white-label-registry-admin`, {
+        headers: apiHeaders(),
+      });
       if (r.ok) {
         const d = await r.json() as { partners: WLPartner[] };
         setPartners(d.partners ?? []);

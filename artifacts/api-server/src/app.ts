@@ -500,9 +500,10 @@ const PI_DASHBOARD_RE = /^\/(api|api-server\/api)\/(pi-dashboard|pi-status)(\/|$
 // Clerk session in dev/offline mode. The route does its own AI key gating.
 const FPE_GOVERNOR_RE = /^\/(api|api-server\/api)\/fpe\/govern(\/|$)?(\?.*)?$/;
 
-// Pi Fleet + Desktop Agent write paths — FAM-PCT / FAM-PMN / FAM-NDP / FAM-DFI / FAM-DCSA
-// nodes authenticate with KOJIE_API_KEY Bearer token (no browser session available).
-const PI_WRITE_PATHS_RE = /^\/(api|api-server\/api)\/(pi-node\/heartbeat|pi-telemetry\/(ingest|heartbeat)|kojie\/pentest\/checkin|pi-mesh\/(announce|peer-connect|gossip|offline-queue|bridge-relay|quorum|health-beacon|partition|merge)|pi-nuclear\/(radiation-reading|contamination-survey|waste-package|free-release|criticality-alert|dose-projection|remediation-milestone)|pi-doe\/(access-event|ot-anomaly|emission-reading|environment-reading|power-reading|backup-power-state|cui-boundary-event|cmmc-reading|physical-security)|desktop\/agent\/(boot|telemetry|offline-drain))(\/|$)?(\?.*)?$/;
+// Pi fleet writes use the shared KOJIE_API_KEY. Sovereign Desktop writes do
+// not: they have their own one-time enrollment/node-credential gates.
+const PI_WRITE_PATHS_RE = /^\/(api|api-server\/api)\/(pi-node\/heartbeat|pi-telemetry\/(ingest|heartbeat)|kojie\/pentest\/checkin|pi-mesh\/(announce|peer-connect|gossip|offline-queue|bridge-relay|quorum|health-beacon|partition|merge)|pi-nuclear\/(radiation-reading|contamination-survey|waste-package|free-release|criticality-alert|dose-projection|remediation-milestone)|pi-doe\/(access-event|ot-anomaly|emission-reading|environment-reading|power-reading|backup-power-state|cui-boundary-event|cmmc-reading|physical-security))(\/|$)?(\?.*)?$/;
+const DESKTOP_AGENT_M2M_RE = /^\/(api|api-server\/api)\/desktop\/agent\/(enroll|boot|telemetry|offline-drain)(\/|$)?$/;
 // CRM public-read paths bypass Clerk dev-browser check. Writes go through
 // Clerk so they can optionally resolve an authenticated user.
 const CRM_PUBLIC_READ_PREFIX_RE = /^\/(api|api-server\/api)\/(crm\/(dashboard|pipeline|contacts|deals|activities|audit-trail)(\/\d+)?|slack\/(feed|sync-log))(\/|$)?(\?.*)?$/;
@@ -546,6 +547,12 @@ const LOOT_INGEST_RE = /^\/(api|api-server\/api)\/loot\/ingest(\/|$)?(\?.*)?$/;
 const AUDIT_EXPORT_RE = /^\/(api|api-server\/api)\/audit\/export(\/|$)?(\?.*)?$/;
 
 app.use((req: Request, res: Response, next: NextFunction) => {
+  // Desktop agents are machine clients with no Clerk session. The four exact
+  // POST routes authenticate inside desktop-agent.ts using either a one-time
+  // enrollment ticket or the enrolled node credential.
+  if (req.method === "POST" && DESKTOP_AGENT_M2M_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
   if (req.method === "POST" && FIELD_WRITE_PATHS.has(req.path)) {
     const apiKey = process.env.OTCOMPLY_API_KEY;
     const bearer     = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
@@ -641,6 +648,9 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // other artifacts that don't use Clerk are unaffected.
 // CRM public-read routes skip both Clerk passes — they are fully anonymous.
 app.use((req: Request, res: Response, next: NextFunction) => {
+  if (req.method === "POST" && DESKTOP_AGENT_M2M_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
   if (req.method === "GET" && CRM_PUBLIC_READ_PREFIX_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }

@@ -494,6 +494,12 @@ router.use(lapPublicRouter);
 import { wlrPublicRouter, wlrProtectedRouter } from "./white-label-registry.js";
 router.use(wlrPublicRouter);
 
+// Authenticated, tenant-scoped operational telemetry for white-label workspaces.
+// The router verifies Clerk sessions itself so browser cookie auth works before
+// the legacy bearer-token protectedRouter wall.
+import whiteLabelTelemetryRouter from "./white-label-telemetry.js";
+router.use(whiteLabelTelemetryRouter);
+
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);

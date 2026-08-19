@@ -14,18 +14,30 @@ function jsonResponse(body: unknown, status = 200): Response {
   } as Response;
 }
 
-function currentPacket(overrides: Record<string, unknown> = {}) {
-  return {
-    id: 1,
-    node_id: "field-alpha",
-    epoch_seq: 42,
-    payload: { temperature: 71 },
-    crta_hash: "abcdef1234567890",
-    verified: true,
-    received_at: new Date().toISOString(),
-    ...overrides,
-  };
-}
+const mockBaseData = {
+  workspace: {
+    name: "Brown Federal Services",
+    tagline: "Connected Workspace",
+    primaryColor: "#1A6FD6",
+  },
+  summary: {
+    sourceCount: 2,
+    onlineCount: 1,
+    staleCount: 0,
+    verifiedEventCount: 1,
+    legacyEventCount: 0,
+    newestEventAt: new Date().toISOString()
+  },
+  sources: [
+    { id: "desktop-1", label: "Desktop Alpha", sourceType: "desktop", status: "online", lastSeen: new Date().toISOString(), posture: { firewallEnabled: true, peerCount: 5 } },
+    { id: "cloud-1", label: "Relay Bravo", sourceType: "cloud-relay", status: "offline", lastSeen: new Date().toISOString() }
+  ],
+  events: [
+    { id: "desktop:1", sourceId: "desktop-1", sourceLabel: "Desktop Alpha", sourceType: "desktop", eventType: "ProcessStart", verificationStatus: "verified", accepted: true, receivedAt: new Date().toISOString(), summary: "Started process A", payload: {} },
+    { id: "cloud:2", sourceId: "cloud-1", sourceLabel: "Relay Bravo", sourceType: "cloud-relay", eventType: "Ping", verificationStatus: "failed", accepted: false, receivedAt: new Date().toISOString(), summary: "Ping failed", payload: {} }
+  ],
+  errors: []
+};
 
 beforeAll(() => {
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
@@ -40,20 +52,7 @@ afterEach(() => {
 
 describe("Brown Federal connected workspace", () => {
   it("summarizes live telemetry and evidence without exposing partner branding", async () => {
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(jsonResponse({
-        nodes: [
-          { node_id: "hub-server", role: "hub", label: "Service hub", status: "online", last_seen: new Date().toISOString(), ip_address: null },
-          { node_id: "field-alpha", role: "field", label: "Field Alpha", status: "online", last_seen: new Date().toISOString(), ip_address: null },
-          { node_id: "relay-bravo", role: "relay", label: "Relay Bravo", status: "offline", last_seen: null, ip_address: null },
-        ],
-      }))
-      .mockResolvedValueOnce(jsonResponse({
-        packets: [
-          currentPacket(),
-          currentPacket({ id: 2, node_id: "relay-bravo", verified: false, crta_hash: "pending" }),
-        ],
-      }));
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(mockBaseData));
     vi.stubGlobal("fetch", fetchMock);
 
     render(<BrownFederalWorkspace />);
@@ -64,13 +63,17 @@ describe("Brown Federal connected workspace", () => {
     expect(screen.getByTestId("metric-receipt-status").textContent).toContain("50%");
     expect(screen.getByTestId("metric-receipt-status").textContent).toMatch(/1 of 2 accepted by api/i);
     expect(screen.getByTestId("metric-freshness").textContent).toContain("Fresh");
+
+    // 1 offline node + 1 failed event + 0 errors = 2
     expect(screen.getByTestId("metric-attention").textContent).toContain("2");
-    expect(screen.getByTestId("text-data-provenance").textContent).toMatch(/not independent cryptographic or hash-chain validation/i);
+
+    expect(screen.getByTestId("text-data-provenance").textContent).toMatch(/verified.*ed25519/i);
+    expect(screen.getByTestId("text-data-provenance").textContent).toMatch(/accepted \(legacy\).*not independently cryptographically verified/i);
     expect(screen.getByTestId("text-data-provenance").textContent).toMatch(/never replaced with simulated data/i);
-    expect(screen.getByTestId("link-evidence").getAttribute("href"))
-      .toBe("/ai-governance-evidence/evidence-provenance");
-    expect(screen.getByTestId("link-telemetry").getAttribute("href"))
-      .toBe("/brown-federal-workspace#telemetry-activity");
+    expect(screen.getByTestId("link-telemetry").getAttribute("href")).toBe("/brown-federal-workspace#telemetry-activity");
+    expect(screen.getByTestId("view-inside").textContent).toMatch(/sovereign desktop/i);
+    expect(screen.getByTestId("view-outside").textContent).toMatch(/cloud and pi systems/i);
+    expect(screen.getByTestId("view-reconciliation").textContent).toMatch(/review required/i);
     expect(document.title).toBe("Brown Federal Services | Connected Workspace");
 
     const visibleText = document.body.textContent ?? "";
@@ -80,18 +83,17 @@ describe("Brown Federal connected workspace", () => {
   });
 
   it("does not claim the always-present service hub is an edge connection", async () => {
-    vi.stubGlobal("fetch", vi.fn()
-      .mockResolvedValueOnce(jsonResponse({
-        nodes: [
-          { node_id: "hub-server", role: "hub", label: "Service hub", status: "online", last_seen: new Date().toISOString(), ip_address: null },
-        ],
-      }))
-      .mockResolvedValueOnce(jsonResponse({ packets: [] })));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(jsonResponse({
+      ...mockBaseData,
+      summary: { sourceCount: 0, onlineCount: 0, staleCount: 0, verifiedEventCount: 0, legacyEventCount: 0, newestEventAt: null },
+      sources: [],
+      events: []
+    })));
 
     render(<BrownFederalWorkspace />);
 
     await waitFor(() => {
-      expect(screen.getByTestId("metric-availability").textContent).toMatch(/no edge nodes/i);
+      expect(screen.getByTestId("metric-availability").textContent).toMatch(/no sources/i);
     });
     expect(screen.getByTestId("metric-receipt-status").textContent).toMatch(/no data/i);
     expect(screen.getByTestId("empty-activity")).toBeTruthy();
@@ -99,29 +101,22 @@ describe("Brown Federal connected workspace", () => {
 
   it("keeps the last good snapshot visible when a later refresh fails", async () => {
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce(jsonResponse({
-        nodes: [
-          { node_id: "field-alpha", role: "field", label: "Field Alpha", status: "online", last_seen: new Date().toISOString(), ip_address: null },
-        ],
-      }))
-      .mockResolvedValueOnce(jsonResponse({ packets: [currentPacket()] }))
-      .mockRejectedValueOnce(new Error("node source unavailable"))
-      .mockRejectedValueOnce(new Error("packet source unavailable"));
+      .mockResolvedValueOnce(jsonResponse(mockBaseData))
+      .mockRejectedValueOnce(new Error("Telemetry Source HTTP 500"));
     vi.stubGlobal("fetch", fetchMock);
 
     render(<BrownFederalWorkspace />);
     await waitFor(() => {
-      expect(screen.getByTestId("metric-availability").textContent).toContain("1 / 1");
+      expect(screen.getByTestId("metric-availability").textContent).toContain("1 / 2");
     });
 
     fireEvent.click(screen.getByTestId("button-refresh"));
 
     await waitFor(() => {
-      expect(screen.getByText(/displaying stale node status/i)).toBeTruthy();
+      expect(screen.getByText(/displaying stale telemetry data/i)).toBeTruthy();
     });
-    expect(screen.getByText(/displaying stale activity data/i)).toBeTruthy();
-    expect(screen.getByTestId("metric-availability").textContent).toContain("1 / 1");
-    expect(screen.getByTestId("metric-receipt-status").textContent).toContain("100%");
+
+    expect(screen.getByTestId("metric-availability").textContent).toContain("1 / 2");
     expect(screen.getByTestId("metric-attention").textContent).toContain("2");
   });
 

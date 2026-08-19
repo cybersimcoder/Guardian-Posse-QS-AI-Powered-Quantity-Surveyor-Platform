@@ -11,6 +11,10 @@
 
 import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
 import http from "node:http";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import type { AddressInfo } from "node:net";
 
 // ── Stub @workspace/db BEFORE importing the router ───────────────────────────
@@ -19,6 +23,10 @@ vi.mock("@workspace/db", () => ({
   pool: {
     query: vi.fn().mockResolvedValue({ rows: [] }),
   },
+}));
+
+vi.mock("@clerk/express", () => ({
+  getAuth: () => ({ userId: "user-installer-test" }),
 }));
 
 // ── Import the router AFTER the mock is registered ───────────────────────────
@@ -88,5 +96,43 @@ describe("GET /api/kojie/desktop/script — Content-Disposition filenames", () =
       `${baseUrl}/api/kojie/desktop/script?platform=freebsd`
     );
     expect(res.status).toBe(400);
+  });
+
+  it("delivers a syntactically valid agent with a single-use ticket and no platform bootstrap key", async () => {
+    const linuxResponse = await fetch(
+      `${baseUrl}/api/kojie/desktop/script?platform=linux`
+    );
+    const linuxScript = await linuxResponse.text();
+    const agentSource = linuxScript.match(/AGENT_EOF"\n([\s\S]+)\nAGENT_EOF/)?.[1];
+    expect(agentSource).toContain("/api/desktop/agent/enroll");
+    expect(agentSource).toContain("node-credential");
+    expect(agentSource).toContain("lastChainSeq");
+    expect(agentSource).toContain("prevCrtaHash");
+    expect(agentSource).toContain("result.retryable !== false");
+    expect(linuxScript).not.toContain("KOJIE_API_KEY");
+    expect(linuxScript).toContain("DCSA_ENROLLMENT_TOKEN=");
+    expect(linuxResponse.headers.get("cache-control")).toContain("no-store");
+
+    const directory = mkdtempSync(path.join(tmpdir(), "desktop-agent-check-"));
+    const agentPath = path.join(directory, "agent.js");
+    try {
+      writeFileSync(agentPath, agentSource ?? "");
+      execFileSync(process.execPath, ["--check", agentPath], { stdio: "pipe" });
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+
+    const macosResponse = await fetch(
+      `${baseUrl}/api/kojie/desktop/script?platform=macos`
+    );
+    const macosScript = await macosResponse.text();
+    expect(macosScript).not.toContain("KOJIE_API_KEY");
+
+    const windowsResponse = await fetch(
+      `${baseUrl}/api/kojie/desktop/script?platform=windows`
+    );
+    const windowsScript = await windowsResponse.text();
+    expect(windowsScript).not.toContain("KOJIE_API_KEY");
+    expect(windowsScript).not.toContain("$envBlock =");
   });
 });

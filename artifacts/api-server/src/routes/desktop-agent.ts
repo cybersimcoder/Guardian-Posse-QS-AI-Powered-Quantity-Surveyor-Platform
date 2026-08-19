@@ -2,10 +2,10 @@
  * FAM-DCSA — Desktop Cybersecurity Sovereign Agent
  * GP-#1428–#1437 · PCM^RTOS Receipt-Chained Desktop Security
  *
- * Agents (Windows / macOS / Linux) authenticate with KOJIE_API_KEY Bearer token.
- * The install-script endpoint requires a valid Clerk session (or KOJIE_API_KEY header).
+ * Installers receive a short-lived, single-use enrollment ticket after Clerk
+ * authentication. Enrolled nodes use their own random bearer credential.
  *
- * Routes (public — KOJIE_API_KEY bypass in app.ts):
+ * Machine routes (pre-Clerk dispatch; each handler enforces its own credential):
  *   POST /api/desktop/agent/boot       — DCSAI boot attestation receipt
  *   POST /api/desktop/agent/telemetry  — full telemetry receipt (DCSANET/DCSAFP/DCSAAD/DCSAML/DCSATC)
  *   POST /api/desktop/agent/offline-drain — drain offline queue batch
@@ -17,14 +17,15 @@
  *   GET  /api/kojie/desktop/script     — ?platform=linux|macos|windows  →  install script
  */
 
-import { Router, type Request, type Response } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
+import { getAuth } from "@clerk/express";
 import * as crypto from "node:crypto";
 import { pool } from "@workspace/db";
 
 const router = Router();
 
 // ── DB bootstrap ──────────────────────────────────────────────────────────────
-async function ensureDb() {
+export async function ensureDesktopTelemetryTables() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS desktop_agents (
       node_id        TEXT PRIMARY KEY,
@@ -37,7 +38,9 @@ async function ensureDb() {
       first_seen     TIMESTAMPTZ DEFAULT NOW(),
       last_seen      TIMESTAMPTZ DEFAULT NOW(),
       telemetry_count INTEGER DEFAULT 0,
-      last_payload   JSONB
+      last_payload   JSONB,
+      auth_mode      TEXT NOT NULL DEFAULT 'unverified',
+      integrity_verified BOOLEAN NOT NULL DEFAULT FALSE
     );
     CREATE TABLE IF NOT EXISTS desktop_telemetry (
       id         SERIAL PRIMARY KEY,
@@ -48,12 +51,49 @@ async function ensureDb() {
       prev_hash  TEXT,
       invention  TEXT,
       gp         INTEGER,
+      chain_seq  BIGINT,
+      auth_mode  TEXT NOT NULL DEFAULT 'unverified',
+      integrity_verified BOOLEAN NOT NULL DEFAULT FALSE,
       ts         TIMESTAMPTZ DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS desktop_agent_credentials (
+      node_id       TEXT PRIMARY KEY,
+      secret_hash   TEXT NOT NULL,
+      status        TEXT NOT NULL DEFAULT 'active',
+      created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      last_used_at  TIMESTAMPTZ,
+      last_chain_seq BIGINT NOT NULL DEFAULT 0,
+      last_crta_hash TEXT NOT NULL DEFAULT 'GENESIS'
+    );
+    CREATE TABLE IF NOT EXISTS desktop_agent_enrollment_tokens (
+      token_hash      TEXT PRIMARY KEY,
+      issued_by       TEXT NOT NULL,
+      expires_at      TIMESTAMPTZ NOT NULL,
+      used_at         TIMESTAMPTZ,
+      bound_node_id   TEXT,
+      created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    ALTER TABLE desktop_agents
+      ADD COLUMN IF NOT EXISTS auth_mode TEXT NOT NULL DEFAULT 'unverified';
+    ALTER TABLE desktop_agents
+      ADD COLUMN IF NOT EXISTS integrity_verified BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE desktop_telemetry
+      ADD COLUMN IF NOT EXISTS auth_mode TEXT NOT NULL DEFAULT 'unverified';
+    ALTER TABLE desktop_telemetry
+      ADD COLUMN IF NOT EXISTS integrity_verified BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE desktop_telemetry
+      ADD COLUMN IF NOT EXISTS chain_seq BIGINT;
+    ALTER TABLE desktop_agent_credentials
+      ADD COLUMN IF NOT EXISTS last_chain_seq BIGINT NOT NULL DEFAULT 0;
+    ALTER TABLE desktop_agent_credentials
+      ADD COLUMN IF NOT EXISTS last_crta_hash TEXT NOT NULL DEFAULT 'GENESIS';
     CREATE INDEX IF NOT EXISTS desktop_telemetry_node_ts_idx ON desktop_telemetry (node_id, ts DESC);
+    CREATE UNIQUE INDEX IF NOT EXISTS desktop_telemetry_node_chain_seq_unique
+      ON desktop_telemetry (node_id, chain_seq)
+      WHERE chain_seq IS NOT NULL;
   `);
 }
-ensureDb().catch(e => console.error("[DCSA] DB init failed:", e.message));
+ensureDesktopTelemetryTables().catch(e => console.error("[DCSA] DB init failed:", e.message));
 
 // ── Patents ───────────────────────────────────────────────────────────────────
 const FAM_DCSA_PATENTS = [
@@ -73,6 +113,194 @@ function sha256(s: string) { return crypto.createHash("sha256").update(s).digest
 function hmacSign(key: string, data: string) { return crypto.createHmac("sha256", key || "gp-dcsa-dev").update(data).digest("hex"); }
 function hex4() { return crypto.randomBytes(4).toString("hex"); }
 
+function safeEqualText(left: string, right: string): boolean {
+  const leftBuffer = Buffer.from(left);
+  const rightBuffer = Buffer.from(right);
+  return leftBuffer.length === rightBuffer.length && crypto.timingSafeEqual(leftBuffer, rightBuffer);
+}
+
+function bearerToken(req: Request): string {
+  const authorization = req.headers.authorization;
+  return authorization?.replace(/^Bearer\s+/i, "") ?? "";
+}
+
+function validDesktopNodeId(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9._-]{4,128}$/.test(value);
+}
+
+function requestNodeId(req: Request): string | null {
+  const body = req.body as Record<string, unknown> | undefined;
+  if (validDesktopNodeId(body?.nodeId)) return body.nodeId;
+  const items = body?.items;
+  if (Array.isArray(items) && items.length > 0) {
+    const first = items[0];
+    if (typeof first === "object" && first !== null && validDesktopNodeId((first as Record<string, unknown>).nodeId)) {
+      return (first as Record<string, unknown>).nodeId as string;
+    }
+  }
+  return null;
+}
+
+async function requireDesktopAgentCredential(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const nodeId = requestNodeId(req);
+  const credential = bearerToken(req);
+  if (!nodeId || !credential) {
+    res.status(401).json({ error: "desktop_agent_credential_required" });
+    return;
+  }
+
+  try {
+    await ensureDesktopTelemetryTables();
+    const result = await pool.query<{ secret_hash: string }>(
+      `SELECT secret_hash
+       FROM desktop_agent_credentials
+       WHERE node_id = $1 AND status = 'active'`,
+      [nodeId],
+    );
+    const expectedHash = result.rows[0]?.secret_hash;
+    const suppliedHash = sha256(credential);
+    if (!expectedHash || !safeEqualText(suppliedHash, expectedHash)) {
+      res.status(401).json({ error: "invalid_desktop_agent_credential" });
+      return;
+    }
+    (req as Request & { desktopAgentSecret?: string }).desktopAgentSecret = credential;
+    await pool.query(
+      `UPDATE desktop_agent_credentials SET last_used_at = NOW() WHERE node_id = $1`,
+      [nodeId],
+    );
+    next();
+  } catch {
+    res.status(503).json({ error: "desktop_agent_auth_unavailable" });
+  }
+}
+
+function verifyDesktopPayload(
+  payload: Record<string, unknown>,
+  nodeSecret: string,
+  allowHistoricalTimestamp = false,
+): { ok: true } | { ok: false; error: string } {
+  const nodeId = payload.nodeId;
+  const timestamp = payload.ts;
+  const chain = payload.chain;
+  if (!validDesktopNodeId(nodeId) || typeof timestamp !== "string" || typeof chain !== "object" || chain === null) {
+    return { ok: false, error: "invalid_desktop_payload" };
+  }
+  const chainRecord = chain as Record<string, unknown>;
+  if (
+    typeof chainRecord.crtaHash !== "string"
+    || typeof chainRecord.hmac !== "string"
+    || typeof chainRecord.prevCrtaHash !== "string"
+    || typeof chainRecord.seq !== "number"
+    || !Number.isSafeInteger(chainRecord.seq)
+    || chainRecord.seq < 1
+    || payload.seq !== chainRecord.seq
+    || !/^[a-f0-9]{64}$/.test(chainRecord.crtaHash)
+    || !/^[a-f0-9]{64}$/.test(chainRecord.hmac)
+    || (chainRecord.prevCrtaHash !== "GENESIS" && !/^[a-f0-9]{64}$/.test(chainRecord.prevCrtaHash))
+  ) {
+    return { ok: false, error: "invalid_desktop_chain" };
+  }
+
+  const issuedAt = new Date(timestamp);
+  if (Number.isNaN(issuedAt.getTime())) return { ok: false, error: "invalid_desktop_timestamp" };
+  const ageMs = Date.now() - issuedAt.getTime();
+  if (ageMs < -2 * 60_000 || (!allowHistoricalTimestamp && ageMs > 15 * 60_000)) {
+    return { ok: false, error: "desktop_timestamp_outside_policy" };
+  }
+
+  const unsignedPayload = { ...payload };
+  delete unsignedPayload.chain;
+  const calculatedHash = sha256(JSON.stringify(unsignedPayload));
+  if (!safeEqualText(calculatedHash, chainRecord.crtaHash)) {
+    return { ok: false, error: "desktop_payload_hash_mismatch" };
+  }
+  const expectedHmac = hmacSign(
+    nodeSecret,
+    `DCSA:${nodeId}:${chainRecord.crtaHash}:${timestamp}`,
+  );
+  if (!safeEqualText(expectedHmac, chainRecord.hmac)) {
+    return { ok: false, error: "desktop_payload_hmac_mismatch" };
+  }
+  return { ok: true };
+}
+
+type DesktopChainRecord = {
+  crtaHash: string;
+  prevCrtaHash: string;
+  seq: number;
+};
+
+async function storeAcceptedDesktopPayload(options: {
+  nodeId: string;
+  type: string;
+  payload: Record<string, unknown>;
+  chain: DesktopChainRecord;
+  invention: string;
+  gp: number;
+  sys?: Record<string, unknown> | null;
+}): Promise<boolean> {
+  const sys = options.sys ?? {};
+  const result = await pool.query<{ accepted: boolean }>(
+    `WITH advanced AS (
+       UPDATE desktop_agent_credentials
+          SET last_chain_seq = $2,
+              last_crta_hash = $3,
+              last_used_at = NOW()
+        WHERE node_id = $1
+          AND status = 'active'
+          AND last_chain_seq + 1 = $2
+          AND last_crta_hash = $4
+        RETURNING node_id
+     ),
+     agent_upsert AS (
+       INSERT INTO desktop_agents (
+         node_id, hostname, platform, arch, ipv4s, macs, last_seen, last_payload,
+         auth_mode, integrity_verified, telemetry_count
+       )
+       SELECT $1,$9,$10,$11,$12,$13,NOW(),$6,'node-credential',TRUE,1
+       FROM advanced
+       ON CONFLICT (node_id) DO UPDATE
+         SET hostname=EXCLUDED.hostname,
+             platform=EXCLUDED.platform,
+             arch=EXCLUDED.arch,
+             ipv4s=EXCLUDED.ipv4s,
+             macs=EXCLUDED.macs,
+             last_seen=NOW(),
+             last_payload=EXCLUDED.last_payload,
+             telemetry_count=desktop_agents.telemetry_count + 1,
+             auth_mode='node-credential',
+             integrity_verified=TRUE
+       RETURNING node_id
+     ),
+     telemetry_insert AS (
+       INSERT INTO desktop_telemetry (
+         node_id, type, payload, crta_hash, prev_hash, invention, gp, chain_seq,
+         auth_mode, integrity_verified
+       )
+       SELECT $1,$5,$6,$3,$4,$7,$8,$2,'node-credential',TRUE
+       FROM advanced
+       RETURNING id
+     )
+     SELECT EXISTS (SELECT 1 FROM telemetry_insert) AS accepted`,
+    [
+      options.nodeId,
+      options.chain.seq,
+      options.chain.crtaHash,
+      options.chain.prevCrtaHash,
+      options.type,
+      JSON.stringify(options.payload),
+      options.invention,
+      options.gp,
+      typeof sys.hostname === "string" ? sys.hostname : null,
+      typeof sys.platform === "string" ? sys.platform : null,
+      typeof sys.arch === "string" ? sys.arch : null,
+      JSON.stringify(Array.isArray(sys.ipv4s) ? sys.ipv4s : []),
+      JSON.stringify(Array.isArray(sys.macs) ? sys.macs : []),
+    ],
+  );
+  return result.rows[0]?.accepted === true;
+}
+
 // ── Shared agent.js source (embedded in all install scripts) ─────────────────
 // CommonJS only — no transpilation needed; works on node ≥14 on all platforms.
 // No backticks or ${} template literals in this string so TypeScript template
@@ -91,19 +319,40 @@ const http   = require('http');
 const https  = require('https');
 const { URL } = require('url');
 
-const GP_BASE    = process.env.GP_BASE    || '';
-const KOJIE_KEY  = process.env.KOJIE_API_KEY || '';
-const NODE_ID    = process.env.NODE_ID    || ('GP-Desktop-' + os.hostname());
 const INSTALL_DIR = process.env.INSTALL_DIR || path.join(os.homedir(), '.guardian-posse', 'desktop');
-const QUEUE_FILE  = path.join(INSTALL_DIR, 'offline-queue.json');
+const CONFIG_FILE = path.join(INSTALL_DIR, 'agent-config.json');
+const CREDENTIAL_FILE = path.join(INSTALL_DIR, 'node-credential');
+let savedConfig = {};
+try { savedConfig = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); } catch(_) {}
+const GP_BASE = process.env.GP_BASE || savedConfig.gpBase || '';
+const NODE_ID = process.env.NODE_ID || savedConfig.nodeId || ('GP-Desktop-' + os.hostname());
+const ENROLLMENT_TOKEN = process.env.DCSA_ENROLLMENT_TOKEN || '';
+const QUEUE_FILE = path.join(INSTALL_DIR, 'offline-queue.json');
 const PLATFORM    = os.platform();
 const BOOT_ONLY   = process.argv.includes('--boot-only');
 
-let prevHash = 'GENESIS';
-let seq = 0;
+let prevHash = typeof savedConfig.prevCrtaHash === 'string' ? savedConfig.prevCrtaHash : 'GENESIS';
+let seq = Number.isSafeInteger(savedConfig.lastChainSeq) && savedConfig.lastChainSeq >= 0
+  ? savedConfig.lastChainSeq
+  : 0;
+let AGENT_KEY = '';
+try { AGENT_KEY = fs.readFileSync(CREDENTIAL_FILE, 'utf8').trim(); } catch(_) {}
+
+function persistConfig() {
+  try {
+    fs.mkdirSync(INSTALL_DIR, { recursive: true });
+    fs.writeFileSync(CONFIG_FILE, JSON.stringify({
+      gpBase: GP_BASE,
+      nodeId: NODE_ID,
+      lastChainSeq: seq,
+      prevCrtaHash: prevHash
+    }), { mode: 384 });
+  } catch(_) {}
+}
+if (process.env.GP_BASE || process.env.NODE_ID) persistConfig();
 
 const sha256 = function(s) { return crypto.createHash('sha256').update(s).digest('hex'); };
-const hmacFn = function(s) { return crypto.createHmac('sha256', KOJIE_KEY || 'gp-dev').update(s).digest('hex'); };
+const hmacFn = function(s) { return crypto.createHmac('sha256', AGENT_KEY).update(s).digest('hex'); };
 const run = function(cmd) {
   try { return cp.execSync(cmd, { timeout: 8000, encoding: 'utf8', stdio: ['pipe','pipe','pipe'] }).trim(); }
   catch(_) { return ''; }
@@ -194,10 +443,11 @@ function buildPayload(type) {
   var h       = hmacFn('DCSA:' + NODE_ID + ':' + hash + ':' + ts);
   var chain   = { crtaHash: hash, prevCrtaHash: prevHash, hmac: h, seq: lseq };
   prevHash    = hash;
+  persistConfig();
   return Object.assign({}, payload, { chain: chain });
 }
 
-function postJson(urlStr, body) {
+function postJson(urlStr, body, authKey) {
   return new Promise(function(resolve, reject) {
     var u   = new URL(urlStr);
     var lib = u.protocol === 'https:' ? https : http;
@@ -208,7 +458,7 @@ function postJson(urlStr, body) {
       path: u.pathname + u.search,
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data),
-                 'Authorization': 'Bearer ' + KOJIE_KEY }
+                 'Authorization': 'Bearer ' + (authKey || AGENT_KEY) }
     }, function(res) {
       var s = ''; res.on('data', function(c) { s += c; }); res.on('end', function() { resolve({ status: res.statusCode, body: s }); });
     });
@@ -216,6 +466,27 @@ function postJson(urlStr, body) {
     req.setTimeout(15000, function() { req.destroy(); reject(new Error('timeout')); });
     req.write(data); req.end();
   });
+}
+
+async function ensureEnrolled() {
+  if (AGENT_KEY) return;
+  if (!ENROLLMENT_TOKEN) throw new Error('desktop agent is not enrolled and no enrollment token is available');
+  var response = await postJson(
+    GP_BASE + '/api/desktop/agent/enroll',
+    { nodeId: NODE_ID },
+    ENROLLMENT_TOKEN
+  );
+  if (response.status !== 201) {
+    throw new Error('node enrollment failed (HTTP ' + response.status + '): ' + response.body.slice(0, 160));
+  }
+  var enrollment = JSON.parse(response.body);
+  if (!enrollment.credential || typeof enrollment.credential !== 'string') {
+    throw new Error('node enrollment returned no credential');
+  }
+  AGENT_KEY = enrollment.credential;
+  fs.mkdirSync(INSTALL_DIR, { recursive: true });
+  fs.writeFileSync(CREDENTIAL_FILE, AGENT_KEY, { mode: 384 });
+  console.log('[DCSA] Node-specific credential enrolled for ' + NODE_ID);
 }
 
 function loadQ() { try { return JSON.parse(fs.readFileSync(QUEUE_FILE, 'utf8')); } catch(_) { return []; } }
@@ -227,7 +498,15 @@ async function send(payload) {
   if (q.length > 0) {
     try {
       var r0 = await postJson(GP_BASE + '/api/desktop/agent/offline-drain', { items: q });
-      if (r0.status === 200 || r0.status === 201) { saveQ([]); }
+      if (r0.status === 200 || r0.status === 201) {
+        var drainResult = JSON.parse(r0.body);
+        var failedIndexes = new Set(
+          (drainResult.results || [])
+            .filter(function(result) { return !result.ok && result.retryable !== false; })
+            .map(function(result) { return result.idx; })
+        );
+        saveQ(q.filter(function(_, index) { return failedIndexes.has(index); }));
+      }
     } catch(_) { /* keep queue intact, will retry next cycle */ }
   }
   // Route boot payloads to the dedicated boot endpoint; everything else to telemetry.
@@ -241,11 +520,8 @@ async function send(payload) {
       var resp = JSON.parse(r.body);
       console.log('[DCSA] ' + payload.ts + ' type=' + payload.type + ' ok=true invention=' + (resp.invention||'DCSA') + ' gp=' + (resp.gp||1428) + ' seq=' + payload.seq);
     } else if (r.status === 401 || r.status === 403) {
-      // Expected on first boot before KOJIE_API_KEY is configured.
-      // Queue locally — the offline-drain endpoint will sync automatically
-      // once the agent key is set in the environment (DCSAOF invention GP-#1436).
-      console.log('[DCSA] Hub reached — not yet authenticated (HTTP ' + r.status + ')');
-      console.log('[DCSA] Receipt queued locally (DCSAOF). Will sync automatically once KOJIE_API_KEY is set.');
+      console.log('[DCSA] Hub rejected the node credential (HTTP ' + r.status + ')');
+      console.log('[DCSA] Receipt queued locally (DCSAOF). Re-enrollment is required before sync.');
       var q2 = loadQ(); q2.push(payload); saveQ(q2);
     } else { throw new Error('HTTP ' + r.status + ': ' + r.body.slice(0, 200)); }
   } catch(e) {
@@ -261,6 +537,7 @@ async function send(payload) {
 async function main() {
   console.log('[DCSA] Guardian Posse Desktop Cybersecurity Sovereign Agent');
   console.log('[DCSA] FAM-DCSA GP-#1428-#1437 · Node: ' + NODE_ID + ' · ' + PLATFORM);
+  await ensureEnrolled();
   await send(buildPayload('boot'));
   if (BOOT_ONLY) { console.log('[DCSA] Boot-only mode -- exiting'); process.exit(0); }
   setInterval(function() { send(buildPayload('full')); }, 5 * 60 * 1000);
@@ -270,7 +547,7 @@ main().catch(function(e) { console.error('[DCSA] Fatal:', e.message); });
 
 // ── Install script builders ───────────────────────────────────────────────────
 
-function linuxInstallScript(gpBase: string, apiKey: string): string {
+function linuxInstallScript(gpBase: string, enrollmentToken: string): string {
   return `#!/usr/bin/env bash
 # ================================================================
 #  Guardian Posse(TM) Desktop Cybersecurity Sovereign Agent
@@ -282,7 +559,7 @@ function linuxInstallScript(gpBase: string, apiKey: string): string {
 set -euo pipefail
 
 GP_BASE="${gpBase}"
-KOJIE_API_KEY="${apiKey}"
+DCSA_ENROLLMENT_TOKEN="${enrollmentToken}"
 NODE_ID="GP-Desktop-$(hostname)"
 INSTALL_DIR="$HOME/.guardian-posse/desktop"
 
@@ -327,9 +604,8 @@ echo "  ✓ agent.js written (FAM-DCSA)"
 
 # ── 4. Boot attestation ───────────────────────────────────────────────────────
 echo "▶ Step 4/5 — Boot attestation (DCSAI GP-#1428)"
-GP_BASE="$GP_BASE" NODE_ID="$NODE_ID" KOJIE_API_KEY="$KOJIE_API_KEY" INSTALL_DIR="$INSTALL_DIR" \\
-  node "$INSTALL_DIR/agent.js" --boot-only &
-sleep 3
+GP_BASE="$GP_BASE" NODE_ID="$NODE_ID" DCSA_ENROLLMENT_TOKEN="$DCSA_ENROLLMENT_TOKEN" INSTALL_DIR="$INSTALL_DIR" \\
+  node "$INSTALL_DIR/agent.js" --boot-only
 echo "  ✓ DCSAI boot receipt submitted"
 
 # ── 5. Systemd service ────────────────────────────────────────────────────────
@@ -350,7 +626,6 @@ RestartSec=15
 Environment=GP_BASE=$GP_BASE
 Environment=NODE_ID=$NODE_ID
 Environment=INSTALL_DIR=$INSTALL_DIR
-Environment=KOJIE_API_KEY=$KOJIE_API_KEY
 [Install]
 WantedBy=multi-user.target
 SERVICE
@@ -373,7 +648,7 @@ echo ""
 `;
 }
 
-function macosInstallScript(gpBase: string, apiKey: string): string {
+function macosInstallScript(gpBase: string, enrollmentToken: string): string {
   return `#!/usr/bin/env bash
 # ================================================================
 #  Guardian Posse(TM) Desktop Cybersecurity Sovereign Agent
@@ -385,7 +660,7 @@ function macosInstallScript(gpBase: string, apiKey: string): string {
 set -euo pipefail
 
 GP_BASE="${gpBase}"
-KOJIE_API_KEY="${apiKey}"
+DCSA_ENROLLMENT_TOKEN="${enrollmentToken}"
 NODE_ID="GP-Desktop-$(hostname -s)"
 INSTALL_DIR="$HOME/.guardian-posse/desktop"
 PLIST_DIR="$HOME/Library/LaunchAgents"
@@ -447,9 +722,8 @@ echo "  ✓ agent.js written (FAM-DCSA)"
 
 # ── 4. Boot attestation ───────────────────────────────────────────────────────
 echo "▶ Step 4/5 — Boot attestation (DCSAI GP-#1428)"
-GP_BASE="$GP_BASE" NODE_ID="$NODE_ID" KOJIE_API_KEY="$KOJIE_API_KEY" INSTALL_DIR="$INSTALL_DIR" \\
-  "$NODE_BIN" "$INSTALL_DIR/agent.js" --boot-only &
-sleep 3
+GP_BASE="$GP_BASE" NODE_ID="$NODE_ID" DCSA_ENROLLMENT_TOKEN="$DCSA_ENROLLMENT_TOKEN" INSTALL_DIR="$INSTALL_DIR" \\
+  "$NODE_BIN" "$INSTALL_DIR/agent.js" --boot-only
 echo "  ✓ DCSAI boot receipt submitted"
 
 # ── 5. Launchd plist ─────────────────────────────────────────────────────────
@@ -470,7 +744,6 @@ cat > "$PLIST_FILE" <<PLIST
     <key>GP_BASE</key><string>$GP_BASE</string>
     <key>NODE_ID</key><string>$NODE_ID</string>
     <key>INSTALL_DIR</key><string>$INSTALL_DIR</string>
-    <key>KOJIE_API_KEY</key><string>$KOJIE_API_KEY</string>
   </dict>
   <key>StandardOutPath</key><string>$INSTALL_DIR/agent.log</string>
   <key>StandardErrorPath</key><string>$INSTALL_DIR/agent-err.log</string>
@@ -494,7 +767,7 @@ echo ""
 `;
 }
 
-function windowsInstallScript(gpBase: string, apiKey: string): string {
+function windowsInstallScript(gpBase: string, enrollmentToken: string): string {
   return `# ================================================================
 #  Guardian Posse(TM) Desktop Cybersecurity Sovereign Agent
 #  Platform  : Windows (PowerShell + Task Scheduler)
@@ -506,7 +779,7 @@ function windowsInstallScript(gpBase: string, apiKey: string): string {
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 $GpBase      = "${gpBase}"
-$KojieKey    = "${apiKey}"
+$EnrollmentToken = "${enrollmentToken}"
 $InstallDir  = "$env:USERPROFILE\\.guardian-posse\\desktop"
 $AgentJs     = "$InstallDir\\agent.js"
 $AgentLog    = "$InstallDir\\agent.log"
@@ -564,11 +837,10 @@ Write-Host "  OK: agent.js written (FAM-DCSA)"
 # ── 4. Boot attestation ───────────────────────────────────────────────────────
 Write-Host "▶ Step 4/5 — Boot attestation (DCSAI GP-#1428)"
 $env:GP_BASE        = $GpBase
-$env:KOJIE_API_KEY  = $KojieKey
+$env:DCSA_ENROLLMENT_TOKEN = $EnrollmentToken
 $env:NODE_ID        = $NodeId
 $env:INSTALL_DIR    = $InstallDir
-$proc = Start-Process -FilePath node -ArgumentList "$AgentJs --boot-only" -PassThru -WindowStyle Hidden
-Start-Sleep 4
+Start-Process -FilePath node -ArgumentList "$AgentJs --boot-only" -Wait -WindowStyle Hidden
 Write-Host "  OK: DCSAI boot receipt submitted"
 
 # ── 5. Task Scheduler ─────────────────────────────────────────────────────────
@@ -576,7 +848,6 @@ Write-Host "▶ Step 5/5 — Task Scheduler"
 # Remove existing task if present
 Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
 
-$envBlock = "GP_BASE=$GpBase;KOJIE_API_KEY=$KojieKey;NODE_ID=$NodeId;INSTALL_DIR=$InstallDir"
 $action   = New-ScheduledTaskAction -Execute $NodeBin -Argument $AgentJs -WorkingDirectory $InstallDir
 $trigger  = @(
   (New-ScheduledTaskTrigger -AtLogOn),
@@ -595,18 +866,6 @@ $task = New-ScheduledTask -Action $action -Trigger $trigger -Settings $settings 
 
 Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force | Out-Null
 
-# Set environment variables for the task
-$taskPath = "\\$TaskName"
-$scheduler = New-Object -ComObject Schedule.Service
-$scheduler.Connect()
-$folder = $scheduler.GetFolder("\\")
-$taskObj = $folder.GetTask($TaskName)
-$taskDef = $taskObj.Definition
-$taskDef.Settings.MultipleInstances = 3
-foreach ($envVar in $envBlock.Split(';')) {
-  $kv = $envVar.Split('=', 2)
-  if ($kv.Length -eq 2) { $taskDef.Actions[0].Arguments += "" }
-}
 # Start the task immediately
 Start-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
 Write-Host "  OK: Task '$TaskName' registered and started"
@@ -623,9 +882,15 @@ Write-Host ""
 }
 
 // ── GET /api/kojie/desktop/script ─────────────────────────────────────────────
-// Serves the appropriate install script; embeds KOJIE_API_KEY at serve-time.
-// Requires Clerk authentication (called from the Kojie Hub page with browser session).
-router.get("/kojie/desktop/script", (req: Request, res: Response) => {
+// Issues an authenticated, short-lived, single-use enrollment ticket. The
+// platform-wide KOJIE_API_KEY is never placed in a downloadable artifact.
+router.get("/kojie/desktop/script", async (req: Request, res: Response) => {
+  const userId = getAuth(req).userId;
+  if (!userId) {
+    res.status(401).json({ error: "authentication_required" });
+    return;
+  }
+
   const platform = String(req.query.platform ?? "linux").toLowerCase();
   const allowed  = ["linux", "macos", "windows"];
   if (!allowed.includes(platform)) {
@@ -636,40 +901,120 @@ router.get("/kojie/desktop/script", (req: Request, res: Response) => {
   const proto  = req.headers["x-forwarded-proto"] ?? "https";
   const host   = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
   const gpBase = `${proto}://${host}`;
-  const apiKey = process.env.KOJIE_API_KEY ?? "";
+  const enrollmentToken = crypto.randomBytes(32).toString("base64url");
 
   let script: string;
   let filename: string;
   let contentType: string;
 
-  if (platform === "linux") {
-    script      = linuxInstallScript(gpBase, apiKey);
-    filename    = "install.sh";
-    contentType = "text/x-shellscript; charset=utf-8";
-  } else if (platform === "macos") {
-    script      = macosInstallScript(gpBase, apiKey);
-    filename    = "install-mac-hub.sh";
-    contentType = "text/x-shellscript; charset=utf-8";
-  } else {
-    script      = windowsInstallScript(gpBase, apiKey);
-    filename    = "install-windows.ps1";
-    contentType = "text/plain; charset=utf-8";
+  try {
+    await ensureDesktopTelemetryTables();
+    await pool.query(
+      `INSERT INTO desktop_agent_enrollment_tokens
+         (token_hash, issued_by, expires_at)
+       VALUES ($1, $2, NOW() + INTERVAL '30 minutes')`,
+      [sha256(enrollmentToken), userId],
+    );
+
+    if (platform === "linux") {
+      script      = linuxInstallScript(gpBase, enrollmentToken);
+      filename    = "install.sh";
+      contentType = "text/x-shellscript; charset=utf-8";
+    } else if (platform === "macos") {
+      script      = macosInstallScript(gpBase, enrollmentToken);
+      filename    = "install-mac-hub.sh";
+      contentType = "text/x-shellscript; charset=utf-8";
+    } else {
+      script      = windowsInstallScript(gpBase, enrollmentToken);
+      filename    = "install-windows.ps1";
+      contentType = "text/plain; charset=utf-8";
+    }
+  } catch {
+    res.status(503).json({ error: "desktop_installer_unavailable" });
+    return;
   }
 
   res.setHeader("Content-Type", contentType);
   res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("X-GP-Family",   "FAM-DCSA");
   res.setHeader("X-GP-Range",    "GP-#1428-#1437");
   res.setHeader("X-GP-Platform", platform);
   res.send(script);
 });
 
+// ── POST /api/desktop/agent/enroll ────────────────────────────────────────────
+// The installer ticket is atomically consumed and bound to the submitted node.
+// Every subsequent write uses a random node-specific credential stored hashed.
+router.post("/desktop/agent/enroll", async (req: Request, res: Response) => {
+  const nodeId = (req.body as Record<string, unknown> | undefined)?.nodeId;
+  if (!validDesktopNodeId(nodeId)) {
+    res.status(400).json({ ok: false, error: "valid nodeId required" });
+    return;
+  }
+  const enrollmentToken = bearerToken(req);
+  if (!enrollmentToken) {
+    res.status(401).json({ error: "desktop_agent_enrollment_token_required" });
+    return;
+  }
+
+  try {
+    await ensureDesktopTelemetryTables();
+    const credential = crypto.randomBytes(32).toString("base64url");
+    const result = await pool.query<{ token_valid: boolean; node_id: string | null }>(
+      `WITH consumed AS (
+         UPDATE desktop_agent_enrollment_tokens
+            SET used_at = NOW(), bound_node_id = $1
+          WHERE token_hash = $2
+            AND used_at IS NULL
+            AND expires_at > NOW()
+          RETURNING token_hash
+       ),
+       enrolled AS (
+         INSERT INTO desktop_agent_credentials (node_id, secret_hash)
+         SELECT $1, $3 FROM consumed
+         ON CONFLICT (node_id) DO NOTHING
+         RETURNING node_id
+       )
+       SELECT EXISTS (SELECT 1 FROM consumed) AS token_valid,
+              (SELECT node_id FROM enrolled LIMIT 1) AS node_id`,
+      [nodeId, sha256(enrollmentToken), sha256(credential)],
+    );
+    if (!result.rows[0]?.token_valid) {
+      res.status(401).json({ error: "invalid_or_expired_desktop_enrollment_token" });
+      return;
+    }
+    if (!result.rows[0].node_id) {
+      res.status(409).json({
+        ok: false,
+        error: "desktop_node_already_enrolled",
+        message: "This node is already enrolled. Use the existing local credential or have an administrator rotate it.",
+      });
+      return;
+    }
+    res.status(201).json({
+      ok: true,
+      nodeId,
+      credential,
+      credentialType: "node-specific-bearer",
+    });
+  } catch {
+    res.status(503).json({ ok: false, error: "desktop_node_enrollment_unavailable" });
+  }
+});
+
 // ── POST /api/desktop/agent/boot ──────────────────────────────────────────────
 // DCSAI — boot attestation receipt
-router.post("/desktop/agent/boot", async (req: Request, res: Response) => {
+router.post("/desktop/agent/boot", requireDesktopAgentCredential, async (req: Request, res: Response) => {
   const { nodeId, sys, chain, ts } = req.body ?? {};
   if (!nodeId || !chain?.crtaHash) {
     res.status(400).json({ ok: false, error: "nodeId and chain.crtaHash required" });
+    return;
+  }
+  const nodeSecret = (req as Request & { desktopAgentSecret?: string }).desktopAgentSecret ?? "";
+  const integrity = verifyDesktopPayload(req.body as Record<string, unknown>, nodeSecret);
+  if (!integrity.ok) {
+    res.status(422).json({ ok: false, error: integrity.error });
     return;
   }
 
@@ -691,28 +1036,27 @@ router.post("/desktop/agent/boot", async (req: Request, res: Response) => {
     prevHash:   chain.prevCrtaHash ?? "GENESIS",
     ts:         ts ?? now,
     nistControls: ["SI-7", "CM-8", "CM-2"],
-    hmac:       sha256(`DCSAI-CR:${receiptId}:${nodeId}:${chain.crtaHash}:${now}`),
+    hmac:       hmacSign(nodeSecret, `DCSAI-CR:${receiptId}:${nodeId}:${chain.crtaHash}:${now}`),
   };
 
   try {
-    await pool.query(
-      `INSERT INTO desktop_agents (node_id, hostname, platform, arch, ipv4s, macs, last_seen, last_payload)
-       VALUES ($1,$2,$3,$4,$5,$6,NOW(),$7)
-       ON CONFLICT (node_id) DO UPDATE
-         SET hostname=EXCLUDED.hostname, platform=EXCLUDED.platform, arch=EXCLUDED.arch,
-             ipv4s=EXCLUDED.ipv4s, macs=EXCLUDED.macs, last_seen=NOW(), last_payload=EXCLUDED.last_payload,
-             telemetry_count = desktop_agents.telemetry_count + 1`,
-      [nodeId, sys?.hostname, sys?.platform, sys?.arch,
-       JSON.stringify(sys?.ipv4s ?? []), JSON.stringify(sys?.macs ?? []),
-       JSON.stringify(req.body)]
-    );
-    await pool.query(
-      `INSERT INTO desktop_telemetry (node_id, type, payload, crta_hash, prev_hash, invention, gp)
-       VALUES ($1, 'boot', $2, $3, $4, 'DCSAI', 1428)`,
-      [nodeId, JSON.stringify(req.body), chain.crtaHash, chain.prevCrtaHash ?? "GENESIS"]
-    );
+    const accepted = await storeAcceptedDesktopPayload({
+      nodeId,
+      type: "boot",
+      payload: req.body as Record<string, unknown>,
+      chain: chain as DesktopChainRecord,
+      invention: "DCSAI",
+      gp: 1428,
+      sys: (sys ?? {}) as Record<string, unknown>,
+    });
+    if (!accepted) {
+      res.status(409).json({ ok: false, error: "desktop_chain_replay_or_out_of_order" });
+      return;
+    }
   } catch (e: unknown) {
     console.error("[DCSA] DB error on boot:", (e as Error).message);
+    res.status(503).json({ ok: false, error: "desktop_telemetry_store_unavailable" });
+    return;
   }
 
   res.json({ ok: true, invention: "DCSAI", gp: 1428, family: "FAM-DCSA", receipt });
@@ -720,10 +1064,16 @@ router.post("/desktop/agent/boot", async (req: Request, res: Response) => {
 
 // ── POST /api/desktop/agent/telemetry ─────────────────────────────────────────
 // Full telemetry — DCSANET / DCSAFP / DCSAAD / DCSAML / DCSATC receipts
-router.post("/desktop/agent/telemetry", async (req: Request, res: Response) => {
+router.post("/desktop/agent/telemetry", requireDesktopAgentCredential, async (req: Request, res: Response) => {
   const { nodeId, type, sys, net, fw, adm, proc, compression, chain, ts } = req.body ?? {};
   if (!nodeId || !chain?.crtaHash) {
     res.status(400).json({ ok: false, error: "nodeId and chain.crtaHash required" });
+    return;
+  }
+  const nodeSecret = (req as Request & { desktopAgentSecret?: string }).desktopAgentSecret ?? "";
+  const integrity = verifyDesktopPayload(req.body as Record<string, unknown>, nodeSecret);
+  if (!integrity.ok) {
+    res.status(422).json({ ok: false, error: integrity.error });
     return;
   }
 
@@ -802,29 +1152,27 @@ router.post("/desktop/agent/telemetry", async (req: Request, res: Response) => {
     prevHash:   chain.prevCrtaHash ?? "GENESIS",
     subReceipts,
     ts:         ts ?? now,
-    hmac:       sha256(`DCSA-CR:${receiptId}:${nodeId}:${chain.crtaHash}:${now}`),
+    hmac:       hmacSign(nodeSecret, `DCSA-CR:${receiptId}:${nodeId}:${chain.crtaHash}:${now}`),
   };
 
   try {
-    await pool.query(
-      `INSERT INTO desktop_agents (node_id, hostname, platform, arch, ipv4s, macs, last_seen, last_payload)
-       VALUES ($1,$2,$3,$4,$5,$6,NOW(),$7)
-       ON CONFLICT (node_id) DO UPDATE
-         SET hostname=EXCLUDED.hostname, platform=EXCLUDED.platform, last_seen=NOW(),
-             last_payload=EXCLUDED.last_payload,
-             telemetry_count = desktop_agents.telemetry_count + 1`,
-      [nodeId, sys?.hostname, sys?.platform, sys?.arch,
-       JSON.stringify(sys?.ipv4s ?? []), JSON.stringify(sys?.macs ?? []),
-       JSON.stringify(req.body)]
-    );
-    await pool.query(
-      `INSERT INTO desktop_telemetry (node_id, type, payload, crta_hash, prev_hash, invention, gp)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [nodeId, type ?? "full", JSON.stringify(req.body), chain.crtaHash,
-       chain.prevCrtaHash ?? "GENESIS", invention, gp]
-    );
+    const accepted = await storeAcceptedDesktopPayload({
+      nodeId,
+      type: type ?? "full",
+      payload: req.body as Record<string, unknown>,
+      chain: chain as DesktopChainRecord,
+      invention,
+      gp,
+      sys: (sys ?? {}) as Record<string, unknown>,
+    });
+    if (!accepted) {
+      res.status(409).json({ ok: false, error: "desktop_chain_replay_or_out_of_order" });
+      return;
+    }
   } catch (e: unknown) {
     console.error("[DCSA] DB error on telemetry:", (e as Error).message);
+    res.status(503).json({ ok: false, error: "desktop_telemetry_store_unavailable" });
+    return;
   }
 
   res.json({ ok: true, invention, gp, family: "FAM-DCSA", receiptId, receipt });
@@ -832,27 +1180,71 @@ router.post("/desktop/agent/telemetry", async (req: Request, res: Response) => {
 
 // ── POST /api/desktop/agent/offline-drain ─────────────────────────────────────
 // Accepts a batch of queued payloads (sent when connectivity is restored)
-router.post("/desktop/agent/offline-drain", async (req: Request, res: Response) => {
+router.post("/desktop/agent/offline-drain", requireDesktopAgentCredential, async (req: Request, res: Response) => {
   const { items } = req.body ?? {};
   if (!Array.isArray(items) || items.length === 0) {
     res.status(400).json({ ok: false, error: "items array required" });
     return;
   }
-  const results: { idx: number; ok: boolean; invention: string; gp: number }[] = [];
+  const nodeSecret = (req as Request & { desktopAgentSecret?: string }).desktopAgentSecret ?? "";
+  const authenticatedNodeId = requestNodeId(req);
+  const results: {
+    idx: number;
+    ok: boolean;
+    invention: string;
+    gp: number;
+    error?: string;
+    retryable?: boolean;
+  }[] = [];
   for (let i = 0; i < items.length; i++) {
     const item = items[i] as Record<string, unknown>;
     const nodeId = item.nodeId as string;
     const chain  = item.chain  as { crtaHash: string; prevCrtaHash?: string } | undefined;
-    if (!nodeId || !chain?.crtaHash) { results.push({ idx: i, ok: false, invention: "DCSAOF", gp: 1436 }); continue; }
+    const itemIntegrity = verifyDesktopPayload(item, nodeSecret, true);
+    if (!nodeId || nodeId !== authenticatedNodeId || !chain?.crtaHash || !itemIntegrity.ok) {
+      results.push({
+        idx: i,
+        ok: false,
+        invention: "DCSAOF",
+        gp: 1436,
+        error: itemIntegrity.ok ? "desktop_node_mismatch" : itemIntegrity.error,
+        retryable: false,
+      });
+      continue;
+    }
     try {
-      await pool.query(
-        `INSERT INTO desktop_telemetry (node_id, type, payload, crta_hash, prev_hash, invention, gp)
-         VALUES ($1,'drain',$2,$3,$4,'DCSAOF',1436)`,
-        [nodeId, JSON.stringify(item), chain.crtaHash, chain.prevCrtaHash ?? "GENESIS"]
-      );
-      results.push({ idx: i, ok: true, invention: "DCSAOF", gp: 1436 });
+      const accepted = await storeAcceptedDesktopPayload({
+        nodeId,
+        type: "drain",
+        payload: item,
+        chain: chain as DesktopChainRecord,
+        invention: "DCSAOF",
+        gp: 1436,
+        sys: (
+          typeof item.sys === "object" && item.sys !== null
+            ? item.sys
+            : {}
+        ) as Record<string, unknown>,
+      });
+      results.push(accepted
+        ? { idx: i, ok: true, invention: "DCSAOF", gp: 1436 }
+        : {
+            idx: i,
+            ok: false,
+            invention: "DCSAOF",
+            gp: 1436,
+            error: "desktop_chain_replay_or_out_of_order",
+            retryable: false,
+          });
     } catch {
-      results.push({ idx: i, ok: false, invention: "DCSAOF", gp: 1436 });
+      results.push({
+        idx: i,
+        ok: false,
+        invention: "DCSAOF",
+        gp: 1436,
+        error: "desktop_telemetry_store_unavailable",
+        retryable: true,
+      });
     }
   }
   res.json({ ok: true, processed: results.length, results,

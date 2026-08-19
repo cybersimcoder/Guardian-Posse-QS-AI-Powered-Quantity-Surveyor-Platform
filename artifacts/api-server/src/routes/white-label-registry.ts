@@ -9,14 +9,16 @@
 
 import { Router } from "express";
 import { pool } from "@workspace/db";
+import { requireAdmin } from "../middleware/security.js";
 
 // Public router — GET list + GET single (mounted BEFORE protectedRouter wall)
 export const wlrPublicRouter = Router();
 // Protected router — POST/PATCH/DELETE (mounted INSIDE protectedRouter section)
 export const wlrProtectedRouter = Router();
+wlrProtectedRouter.use(requireAdmin);
 
 // ── Bootstrap table ──────────────────────────────────────────────────────────
-const tableReady = pool.query(`
+export const whiteLabelRegistryReady = pool.query(`
   CREATE TABLE IF NOT EXISTS white_label_partners (
     id                  SERIAL PRIMARY KEY,
     slug                TEXT UNIQUE NOT NULL,
@@ -32,6 +34,7 @@ const tableReady = pool.query(`
     licensed_modules    JSONB NOT NULL DEFAULT '[]'::jsonb,
     compliance_frameworks JSONB NOT NULL DEFAULT '[]'::jsonb,
     pi_nodes            JSONB NOT NULL DEFAULT '[]'::jsonb,
+    desktop_nodes       JSONB NOT NULL DEFAULT '[]'::jsonb,
     contact_name        TEXT,
     contact_email       TEXT,
     status              TEXT NOT NULL DEFAULT 'onboarding',
@@ -40,7 +43,9 @@ const tableReady = pool.query(`
     notes               TEXT,
     created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  )
+  );
+  ALTER TABLE white_label_partners
+    ADD COLUMN IF NOT EXISTS desktop_nodes JSONB NOT NULL DEFAULT '[]'::jsonb
 `).then(async () => {
   // Seed BFS as first registered partner
   await pool.query(`
@@ -69,15 +74,14 @@ const tableReady = pool.query(`
 
 // ── GET /api/white-label-registry  (public) ──────────────────────────────────
 wlrPublicRouter.get("/white-label-registry", async (req, res) => {
-  await tableReady;
+  await whiteLabelRegistryReady;
   const status = req.query.status as string | undefined;
   try {
     const { rows } = await pool.query(
       `SELECT id, slug, name, abbrev, tagline, description, website,
               primary_color, secondary_color, bg_color, logo_svg,
-              licensed_modules, compliance_frameworks, pi_nodes,
-              contact_name, contact_email, status, artifact_path,
-              crm_company_id, notes, created_at, updated_at
+               licensed_modules, compliance_frameworks, status, artifact_path,
+               created_at, updated_at
        FROM white_label_partners
        ${status ? "WHERE status = $1" : "WHERE status != 'archived'"}
        ORDER BY created_at ASC`,
@@ -91,10 +95,15 @@ wlrPublicRouter.get("/white-label-registry", async (req, res) => {
 
 // ── GET /api/white-label-registry/:slug  (public) ────────────────────────────
 wlrPublicRouter.get("/white-label-registry/:slug", async (req, res) => {
-  await tableReady;
+  await whiteLabelRegistryReady;
   try {
     const { rows } = await pool.query(
-      "SELECT * FROM white_label_partners WHERE slug = $1",
+      `SELECT id, slug, name, abbrev, tagline, description, website,
+              primary_color, secondary_color, bg_color, logo_svg,
+              licensed_modules, compliance_frameworks, status, artifact_path,
+              created_at, updated_at
+       FROM white_label_partners
+       WHERE slug = $1`,
       [req.params.slug],
     );
     if (!rows.length) return res.status(404).json({ error: "Partner not found" });
@@ -104,14 +113,29 @@ wlrPublicRouter.get("/white-label-registry/:slug", async (req, res) => {
   }
 });
 
+// ── GET /api/white-label-registry-admin  (admin) ──────────────────────────────
+wlrProtectedRouter.get("/white-label-registry-admin", async (_req, res) => {
+  await whiteLabelRegistryReady;
+  try {
+    const { rows } = await pool.query(
+      `SELECT *
+       FROM white_label_partners
+       ORDER BY created_at ASC`,
+    );
+    res.json({ partners: rows });
+  } catch {
+    res.status(500).json({ error: "Failed to fetch partners" });
+  }
+});
+
 // ── POST /api/white-label-registry  (protected) ──────────────────────────────
 wlrProtectedRouter.post("/white-label-registry", async (req, res) => {
-  await tableReady;
+  await whiteLabelRegistryReady;
   const {
     slug, name, abbrev = "", tagline = "", description = "", website = "",
     logo_svg, primary_color = "#1A6FD6", secondary_color = "#C0CEDD",
     bg_color = "#050D1A", licensed_modules = [], compliance_frameworks = [],
-    pi_nodes = [], contact_name, contact_email, status = "onboarding",
+    pi_nodes = [], desktop_nodes = [], contact_name, contact_email, status = "onboarding",
     artifact_path, crm_company_id, notes,
   } = req.body as Record<string, unknown>;
 
@@ -122,15 +146,16 @@ wlrProtectedRouter.post("/white-label-registry", async (req, res) => {
       `INSERT INTO white_label_partners
         (slug, name, abbrev, tagline, description, website, logo_svg,
          primary_color, secondary_color, bg_color,
-         licensed_modules, compliance_frameworks, pi_nodes,
+         licensed_modules, compliance_frameworks, pi_nodes, desktop_nodes,
          contact_name, contact_email, status, artifact_path, crm_company_id, notes)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
        RETURNING *`,
       [slug, name, abbrev, tagline, description, website, logo_svg ?? null,
        primary_color, secondary_color, bg_color,
        JSON.stringify(licensed_modules), JSON.stringify(compliance_frameworks),
-       JSON.stringify(pi_nodes), contact_name ?? null, contact_email ?? null,
-       status, artifact_path ?? null, crm_company_id ?? null, notes ?? null],
+       JSON.stringify(pi_nodes), JSON.stringify(desktop_nodes),
+       contact_name ?? null, contact_email ?? null, status, artifact_path ?? null,
+       crm_company_id ?? null, notes ?? null],
     );
     res.status(201).json({ partner: rows[0] });
   } catch (e: unknown) {
@@ -142,11 +167,11 @@ wlrProtectedRouter.post("/white-label-registry", async (req, res) => {
 
 // ── PATCH /api/white-label-registry/:slug  (protected) ───────────────────────
 wlrProtectedRouter.patch("/white-label-registry/:slug", async (req, res) => {
-  await tableReady;
+  await whiteLabelRegistryReady;
   const allowed = [
     "name","abbrev","tagline","description","website","logo_svg",
     "primary_color","secondary_color","bg_color","licensed_modules",
-    "compliance_frameworks","pi_nodes","contact_name","contact_email",
+    "compliance_frameworks","pi_nodes","desktop_nodes","contact_name","contact_email",
     "status","artifact_path","crm_company_id","notes",
   ];
   const fields: string[] = [];
@@ -176,7 +201,7 @@ wlrProtectedRouter.patch("/white-label-registry/:slug", async (req, res) => {
 
 // ── DELETE /api/white-label-registry/:slug  (protected — archives, not hard delete) ──
 wlrProtectedRouter.delete("/white-label-registry/:slug", async (req, res) => {
-  await tableReady;
+  await whiteLabelRegistryReady;
   try {
     const { rows } = await pool.query(
       `UPDATE white_label_partners SET status = 'archived', updated_at = NOW()

@@ -33,7 +33,7 @@ function broadcast(data: object) {
 }
 
 // ── DB bootstrap ─────────────────────────────────────────────────────────────
-async function ensureTables(): Promise<void> {
+export async function ensurePiTelemetryTables(): Promise<void> {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS pi_telemetry_nodes (
       id            SERIAL PRIMARY KEY,
@@ -299,7 +299,7 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
   }
 
   try {
-    await ensureTables();
+    await ensurePiTelemetryTables();
 
     if (hasSignedReceiptFields(body)) {
       const signedReceipt = signedReceiptFromBody(body);
@@ -418,7 +418,7 @@ router.post("/telemetry/node-keys", requireAuth, requireAdmin, async (req: Reque
   }
 
   try {
-    await ensureTables();
+    await ensurePiTelemetryTables();
     await pool.query(
       `INSERT INTO pi_telemetry_node_keys (key_id, node_id, public_key_pem, algorithm, status)
        VALUES ($1, $2, $3, 'Ed25519', 'active')`,
@@ -445,7 +445,7 @@ router.post("/telemetry/node-keys/:keyId/revoke", requireAuth, requireAdmin, asy
   }
 
   try {
-    await ensureTables();
+    await ensurePiTelemetryTables();
     const result = await pool.query(
       `UPDATE pi_telemetry_node_keys
        SET status = 'revoked', revoked_at = NOW()
@@ -492,7 +492,7 @@ router.get("/telemetry/stream", requireTelemetryReadAccess, (req: Request, res: 
 // ── GET /api/telemetry/nodes ──────────────────────────────────────────────────
 router.get("/telemetry/nodes", requireTelemetryReadAccess, async (req: Request, res: Response) => {
   try {
-    await ensureTables();
+    await ensurePiTelemetryTables();
 
     // Mark nodes offline if not seen in 60 s
     await pool.query(
@@ -530,7 +530,7 @@ router.get("/telemetry/packets", requireTelemetryReadAccess, async (req: Request
   const nodeId = req.query.nodeId as string | undefined;
 
   try {
-    await ensureTables();
+    await ensurePiTelemetryTables();
 
     type PacketRow = {
       id: number;
@@ -574,7 +574,7 @@ router.get("/telemetry/receipts/:id/proof", requireTelemetryReadAccess, async (r
   }
 
   try {
-    await ensureTables();
+    await ensurePiTelemetryTables();
     type ProofRow = {
       id: number;
       node_id: string;
@@ -645,7 +645,7 @@ router.get("/telemetry/receipts/:id/proof", requireTelemetryReadAccess, async (r
 // ── GET /api/telemetry/status ─────────────────────────────────────────────────
 router.get("/telemetry/status", requireTelemetryReadAccess, async (req: Request, res: Response) => {
   try {
-    await ensureTables();
+    await ensurePiTelemetryTables();
 
     type CountRow = { total: string };
     const [nodesRes, packetsRes] = await Promise.all([
@@ -986,7 +986,7 @@ router.post("/pi-telemetry/heartbeat", async (req: Request, res: Response) => {
   const isSovereign = (SOVEREIGN_PI_RECEIPT_TYPES as readonly string[]).includes(receiptType);
 
   try {
-    await ensureTables();
+    await ensurePiTelemetryTables();
 
     const payloadWithType: Record<string, unknown> = { ...payload, receiptType };
     const payloadStr = JSON.stringify(payloadWithType);
@@ -1045,7 +1045,7 @@ router.post("/pi-telemetry/heartbeat", async (req: Request, res: Response) => {
 // A node is considered stale if its last heartbeat was >5 minutes ago.
 router.get("/pi-telemetry/sovereignpi-fleet", async (_req: Request, res: Response) => {
   try {
-    await ensureTables();
+    await ensurePiTelemetryTables();
 
     // For each SovereignPi receipt type, get the most recent packet
     type FleetRow = {
