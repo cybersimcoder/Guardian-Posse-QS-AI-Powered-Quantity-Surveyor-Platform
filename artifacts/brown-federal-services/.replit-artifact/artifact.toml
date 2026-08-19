@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/brown-federal-services"
-title = "Brown Federal Services — Powered by Guardian Posse"
+title = "Brown Federal Services — Federal Intelligence"
 version = "1.0.0"
 id = "artifacts/brown-federal-services"
 router = "path"

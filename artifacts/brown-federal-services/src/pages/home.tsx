@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import {
   ShieldCheck, FileCheck2, Scale, Cpu, ArrowRight,
   CheckCircle2, Lock, Globe, Award, Users,
@@ -41,11 +41,11 @@ function BfsLogo({ size = 48 }: { size?: number }) {
 }
 
 // ── fade-up animation helper ───────────────────────────────────────────────────
-const fadeUp = {
+const fadeUp: Variants = {
   hidden: { opacity: 0, y: 28 },
   show:   { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.25, 0.4, 0.25, 1] } },
 };
-const stagger = { show: { transition: { staggerChildren: 0.12 } } };
+const stagger: Variants = { show: { transition: { staggerChildren: 0.12 } } };
 
 // ── Section label ──────────────────────────────────────────────────────────────
 function SectionLabel({ children }: { children: React.ReactNode }) {
@@ -111,7 +111,7 @@ export default function Home() {
           <span className="hidden sm:flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.16em] uppercase
                            text-[#1A6FD6] border border-[#1A6FD6]/30 rounded-full px-3 py-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#1A6FD6] animate-pulse" />
-            Powered by Guardian Posse™
+            Federal Evidence Intelligence
           </span>
           <a
             href="https://brownfederalservices.com"
@@ -139,17 +139,17 @@ export default function Home() {
             variants={fadeUp}
             className="font-serif text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.05] mb-8"
           >
-            Your clients don't need{' '}
+            Your mission doesn't need{' '}
             <span className="text-[#1A6FD6]">more reports.</span>
             <br />
-            They need receipts.
+            It needs receipts.
           </motion.h1>
 
           <motion.p
             variants={fadeUp}
             className="text-[#7A9ABE] text-lg sm:text-xl leading-relaxed max-w-2xl mb-6"
           >
-            Federal contractors face mounting compliance demands with shrinking margins and zero
+            Federal programs face mounting compliance demands with shrinking margins and zero
             tolerance for error. Brown Federal Services delivers intelligence that doesn't just
             document what happened — it seals every finding into a tamper-evident record the moment
             it's made.
@@ -221,7 +221,7 @@ export default function Home() {
             <OutcomeCard
               icon={Scale}
               title="Audit-ready from day one"
-              body="Your clients aren't preparing for the next audit. They're operating in a posture where any audit can start any day."
+              body="Your team isn't preparing for the next audit. It is operating in a posture where any audit can start any day."
             />
             <OutcomeCard
               icon={Cpu}
@@ -244,7 +244,7 @@ export default function Home() {
 
       <Divider />
 
-      {/* ── What your clients gain ── */}
+      {/* ── What your program gains ── */}
       <section className="relative z-10 max-w-5xl mx-auto px-8 pb-20">
         <motion.div
           variants={stagger}
@@ -253,7 +253,7 @@ export default function Home() {
           viewport={{ once: true, margin: '-80px' }}
         >
           <motion.div variants={fadeUp}>
-            <SectionLabel>What Your Clients Gain</SectionLabel>
+            <SectionLabel>What Your Program Gains</SectionLabel>
           </motion.div>
           <motion.h2 variants={fadeUp} className="font-serif text-4xl sm:text-5xl font-bold leading-tight mb-4">
             Intelligence that{' '}
@@ -262,9 +262,9 @@ export default function Home() {
             not just checklists.
           </motion.h2>
           <motion.p variants={fadeUp} className="text-[#7A9ABE] text-lg leading-relaxed max-w-2xl mb-12">
-            Brown Federal Services brings the full depth of Guardian Posse's proven intelligence
-            stack to your federal client engagements — packaged for the outcomes that win and
-            retain contracts.
+            Brown Federal Services brings compliance, regulatory, operational, and evidence
+            intelligence into one defensible delivery model — built for the outcomes that win,
+            protect, and retain federal contracts.
           </motion.p>
 
           <motion.div variants={fadeUp} className="grid grid-cols-1 md:grid-cols-2 gap-12">
@@ -296,7 +296,7 @@ export default function Home() {
 
       <Divider />
 
-      {/* ── Partnership section ── */}
+      {/* ── Brown Federal advantage ── */}
       <section className="relative z-10 max-w-5xl mx-auto px-8 pb-24">
         <motion.div
           variants={stagger}
@@ -307,7 +307,7 @@ export default function Home() {
         >
           <div>
             <motion.div variants={fadeUp}>
-              <SectionLabel>The Partnership</SectionLabel>
+              <SectionLabel>The Brown Federal Advantage</SectionLabel>
             </motion.div>
             <motion.h2
               variants={fadeUp}
@@ -317,13 +317,13 @@ export default function Home() {
               <span className="text-[#1A6FD6]">Provable results.</span>
             </motion.h2>
             <motion.p variants={fadeUp} className="text-[#7A9ABE] text-lg leading-relaxed mb-8">
-              Brown Federal Services brings decades of federal contracting relationships and
-              domain expertise. Guardian Posse brings the intelligence architecture that makes
-              every engagement defensible, documented, and proven.
+              Brown Federal Services combines decades of federal contracting relationships and
+              domain expertise with an evidence architecture that makes every engagement
+              defensible, documented, and proven.
             </motion.p>
             <motion.p variants={fadeUp} className="text-[#7A9ABE] text-lg leading-relaxed mb-10">
-              Together, your clients walk into every contract review, audit, and renewal with
-              evidence already sealed — not scrambled together at the last minute.
+              Your team walks into every contract review, audit, and renewal with evidence already
+              sealed — not scrambled together at the last minute.
             </motion.p>
             <motion.a
               variants={fadeUp}
@@ -333,7 +333,7 @@ export default function Home() {
               className="inline-flex items-center gap-2 bg-[#1A6FD6] hover:bg-[#2680E8] text-white
                          font-semibold px-7 py-3.5 rounded-lg transition-colors text-sm"
             >
-              Connect with BFS <ArrowRight className="w-4 h-4" />
+              Connect with Brown Federal <ArrowRight className="w-4 h-4" />
             </motion.a>
           </div>
 
@@ -373,9 +373,7 @@ export default function Home() {
             </div>
           </div>
           <p className="text-[#3A5A7E] text-xs text-center">
-            Intelligence powered by{' '}
-            <span className="text-[#1A6FD6]">Guardian Posse™</span>
-            {' '}· CRTA-sealed · Tamper-evident · Offline-capable
+            Federal evidence intelligence · CRTA-sealed · Tamper-evident · Offline-capable
           </p>
         </div>
       </footer>
