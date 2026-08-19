@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the 20 GP-MEZA provisional-draft packets and drawing specifications.
+"""Generate the GP-MEZA provisional-draft packets and drawing specifications.
 
 The output is intentionally a counsel-review draft set. It does not submit to the
 USPTO, invent filing receipts, or determine inventorship/patentability.
@@ -151,6 +151,126 @@ PACKETS = [
      "The closeout gate requires a validation predecessor and preserves residual risk when remediation is incomplete; closure cannot be created by changing a status field alone.",
      "Incident Record; Containment Record; Corrective Action; Validation Evidence; Residual Risk",
      ["open and classify the incident", "bind containment evidence", "record corrective action", "validate the resulting state", "close or retain residual risk with an authorization receipt"]),
+    ("21", "graph-network-provenance", "Graph-Native Network Path Provenance",
+     "Network Knowledge Fabric", "Network visibility is often a list of devices or routes without a durable explanation of how a packet, service, or evidence item traversed the boundary.",
+     "a Network Path Provenance Graph that represents nodes, interfaces, policy edges, observation windows, and route transitions as a linked path object.",
+     "The graph preserves the observed path and the reason for each path transition, allowing a verifier to distinguish a declared route from an observed route without collapsing either view.",
+     "Path Graph; Interface Node; Policy Edge; Observation Window; Route Receipt",
+     ["collect scoped topology observations", "normalize interfaces and policy edges", "construct the candidate path graph", "compare declared and observed transitions", "seal a path provenance receipt"]),
+    ("22", "egress-route-selector", "Context-Bounded Egress Route Selector",
+     "Network Knowledge Fabric", "An egress decision may satisfy connectivity while exceeding a data-class, geography, trust, or resource boundary.",
+     "a Context-Bounded Egress Selector that compiles destination, data class, trust context, route cost, and authorization constraints before selecting a route.",
+     "The selector records rejected alternatives and cannot treat an unavailable route as an implicit authorization to use a broader route.",
+     "Egress Request; Destination Context; Route Candidate; Constraint Set; Selection Receipt",
+     ["receive an egress request and data context", "enumerate permitted route candidates", "evaluate route constraints", "select or explicitly deny a route", "record selected and rejected candidates"]),
+    ("23", "network-twin-reconciliation", "Inside/Outside Network Twin Reconciliation",
+     "Network Knowledge Fabric", "Inside sensors, edge relays, and outside services can report different network states because of delay, partition, filtering, or observation scope.",
+     "a Network Twin Reconciliation record that preserves local, edge, and external observations and classifies their disagreement against an aligned topology window.",
+     "The resolver emits a bounded verification action for each disagreement class instead of choosing one observer as the universal truth source.",
+     "Local Twin; Edge Twin; External Twin; Alignment Window; Divergence Route",
+     ["collect scoped network-twin observations", "align topology and time windows", "classify agreement or divergence", "select a verification route", "seal the reconciliation record"]),
+    ("24", "network-trust-handoff", "Network Trust-Budget Handoff Chain",
+     "Network Knowledge Fabric", "A network relay may need to delegate a narrow trust decision without transferring the authority to make unrelated route or data decisions.",
+     "a Trust-Budget Handoff Chain that transfers a bounded network authority remainder with scope, expiry, predecessor digest, and revocation state.",
+     "Each receiving relay can exercise only the remaining trust budget and must return a handoff receipt before the chain can close.",
+     "Trust Budget; Relay Identity; Scope Remainder; Expiry State; Handoff Receipt",
+     ["validate the originating trust budget", "bind a relay to a scoped remainder", "apply the network decision", "revoke or return unused authority", "seal the handoff chain"]),
+    ("25", "video-temporal-priority-encoder", "GP Video Codec Temporal Priority Encoder",
+     "Sovereign Video Codec", "A video stream may contain frames with very different evidentiary or operational value, but a constrained encoder often treats every frame window alike.",
+     "a Temporal Priority Encoder that assigns frame-window priority from declared scene, evidence, and transport context before selecting a GP-owned encoding treatment.",
+     "The encoder preserves priority metadata through the frame window and reports which lower-priority content was delayed or degraded; it makes no unsupported performance claim.",
+     "Frame Window; Temporal Priority; Encoding Context; Bit Budget; Priority Receipt",
+     ["partition the input into frame windows", "assign declared temporal priorities", "allocate the encoding budget", "encode and annotate the window", "record delivered and degraded priority"]),
+    ("26", "frame-window-integrity", "Frame-Window Integrity Codec",
+     "Sovereign Video Codec", "A video hash or stream-level checksum may not identify which temporal window was altered, dropped, or replayed.",
+     "a Frame-Window Integrity Codec that binds frame order, selected coding context, predecessor digest, and frame-window digest into an append-oriented media chain.",
+     "The decoder can identify the affected window and distinguish loss, reordering, alteration, and context mismatch without claiming that an intact digest proves scene truth.",
+     "Frame Window; Coding Context; Predecessor Digest; Window Digest; Integrity Verdict",
+     ["segment the media stream into windows", "bind each window to coding context", "compute predecessor and window relationships", "decode and verify the chain", "issue a reason-coded integrity verdict"]),
+    ("27", "low-latency-keyframe-recovery", "Latency-Bounded Keyframe Recovery Protocol",
+     "Sovereign Video Codec", "A stream interruption can cause a decoder to wait for an unbounded recovery path or accept frames from an incompatible context.",
+     "a Keyframe Recovery Protocol that selects a recovery source and bounded replay window using declared latency, dependency, and integrity constraints.",
+     "The protocol reports the exact recovery gap and prevents a recovered stream from being treated as continuous when intermediate frames were not available.",
+     "Recovery Budget; Keyframe Candidate; Dependency Window; Replay Gap; Recovery Receipt",
+     ["detect a frame dependency interruption", "enumerate permitted keyframe candidates", "select a bounded recovery window", "replay or explicitly mark the gap", "seal the recovery receipt"]),
+    ("28", "codec-evidence-decoder", "Codec-Aware Edge Evidence Decoder",
+     "Sovereign Video Codec", "An edge decoder may need to preserve evidence fields while operating under limited compute, memory, bandwidth, or timing.",
+     "a Codec-Aware Evidence Decoder that uses a declared evidence priority map to select decode work and reports unperformed or degraded frame operations.",
+     "The decoder separates a resource-limited decode result from a complete decode result and carries the distinction into the evidence receipt.",
+     "Decode Context; Evidence Map; Resource Ceiling; Frame Work Queue; Decode Receipt",
+     ["receive an encoded evidence window", "load the declared decode context", "schedule frame work under resource ceilings", "decode or defer selected work", "record complete and degraded results"]),
+    ("29", "outcome-knowledge-compiler", "Outcome Knowledge Graph Compiler",
+     "Graph-to-Outcome Intelligence", "A collection of controls, observations, and actions does not automatically explain how a technical state produces an operational outcome.",
+     "an Outcome Knowledge Graph Compiler that transforms scoped concepts, constraints, evidence, and actions into typed causal and dependency edges.",
+     "The compiler marks unsupported outcome edges as unresolved and preserves the path from an input concept through a technical mechanism to a declared outcome.",
+     "Concept Node; Constraint Edge; Mechanism Node; Outcome Node; Graph Compile Receipt",
+     ["receive scoped concepts and desired outcomes", "normalize concepts and relation types", "compile causal and dependency edges", "mark unsupported paths unresolved", "emit a graph compile receipt"]),
+    ("30", "causal-outcome-ledger", "Evidence-to-Outcome Causal Path Ledger",
+     "Graph-to-Outcome Intelligence", "Evidence is frequently presented as a flat list, making it difficult to inspect which observations support which technical and operational conclusions.",
+     "a Causal Path Ledger that stores evidence-to-mechanism-to-outcome paths with source scope, confidence context, and unresolved breaks.",
+     "The ledger can show a conclusion with its supporting path and can refuse to promote a conclusion when a required intermediate mechanism is missing.",
+     "Evidence Node; Mechanism Edge; Outcome Path; Confidence Context; Path Ledger",
+     ["ingest scoped evidence nodes", "connect evidence to mechanism edges", "construct candidate outcome paths", "identify missing or conflicting edges", "record the path state"]),
+    ("31", "graph-conflict-resolver", "Cross-Domain Concept Conflict Resolver",
+     "Graph-to-Outcome Intelligence", "The same term, asset, event, or control can carry incompatible meanings across security, operations, compliance, and media systems.",
+     "a Concept Conflict Resolver that compares graph namespaces, source authority, time scope, and relation type before merging or preserving competing concepts.",
+     "The resolver avoids destructive deduplication and records why two concepts were merged, kept separate, or routed for human review.",
+     "Graph Namespace; Concept Identity; Source Authority; Conflict Class; Merge Decision",
+     ["receive concepts from bounded namespaces", "compare identity and relation context", "classify compatible and conflicting meanings", "merge, preserve, or escalate the concepts", "seal the merge decision"]),
+    ("32", "graph-remediation-planner", "Graph-Guided Remediation Planner",
+     "Graph-to-Outcome Intelligence", "A remediation plan can address a symptom while leaving the graph path that caused the outcome unchanged.",
+     "a Remediation Planner that ranks actions by their effect on unresolved graph edges, authority scope, resource cost, and validation reach.",
+     "The planner distinguishes an action that changes a graph edge from an action that merely records a comment and requires a validation predecessor before closeout.",
+     "Unresolved Edge; Remediation Action; Authority Scope; Validation Reach; Plan Receipt",
+     ["identify unresolved outcome paths", "generate permitted remediation actions", "rank actions by graph and resource effect", "execute or defer a selected action", "bind validation to the changed path"]),
+    ("33", "video-stream-admission", "Networked Video Stream Admission Gate",
+     "Networked Video Edge", "Starting a media stream consumes network and edge resources before the system knows whether the stream can satisfy its declared priority and integrity requirements.",
+     "a Stream Admission Gate that evaluates network path, codec context, frame priority, resource budget, and evidence handling before admitting a stream.",
+     "The gate records the reason for admission, downgrade, or denial and prevents an admitted stream from silently changing its declared context.",
+     "Stream Request; Network Path; Codec Context; Resource Budget; Admission Receipt",
+     ["receive a stream request", "resolve network and codec context", "evaluate resource and priority constraints", "admit, downgrade, or deny the stream", "seal the admission decision"]),
+    ("34", "media-clock-reconciliation", "Multi-Node Media Clock Reconciliation",
+     "Networked Video Edge", "Video frames, network packets, and evidence events may use different clocks, making order and latency conclusions unreliable.",
+     "a Media Clock Reconciliation record that aligns node clock observations, frame timestamps, transport windows, and evidence events with an explicit uncertainty state.",
+     "The system preserves clock uncertainty instead of inventing precision and uses the aligned window to qualify frame order and event correlation.",
+     "Clock Sample; Frame Timestamp; Transport Window; Uncertainty Bound; Alignment Receipt",
+     ["collect clock and frame timestamp samples", "estimate alignment and uncertainty", "correlate transport and evidence windows", "qualify or reject temporal relationships", "seal the alignment receipt"]),
+    ("35", "edge-video-fault-relay", "Edge Video Fault Containment Relay",
+     "Networked Video Edge", "A media fault can propagate through relays before the operator knows which stream, node, or decoder is affected.",
+     "a Fault Containment Relay that isolates a bounded stream scope, preserves a last-valid frame-window context, and routes recovery without releasing unrelated streams.",
+     "The relay separates containment from recovery and produces a closure state only after an independent observation confirms that the affected path is isolated.",
+     "Fault Signal; Stream Scope; Containment Boundary; Last-Valid Window; Release Observation",
+     ["detect a media or network fault", "resolve the affected stream scope", "isolate the bounded relay path", "route recovery from a valid context", "record independent release observation"]),
+    ("36", "secure-transcode-context", "Secure Video Transcode Context Gate",
+     "Networked Video Edge", "Transcoding can change frame structure and metadata, so a downstream consumer may not know which security, priority, or evidence context survived.",
+     "a Transcode Context Gate that permits a format transformation only when input context, output context, metadata mapping, and evidence policy are jointly resolved.",
+     "The gate produces an explicit metadata-loss or context-change state instead of presenting the output as equivalent to the input.",
+     "Input Context; Transcode Profile; Metadata Map; Output Context; Transformation Receipt",
+     ["receive an encoded input context", "select an authorized transcode profile", "map preserved and changed metadata", "permit or reject the transformation", "seal the output-context receipt"]),
+    ("37", "video-evidence-graph-index", "Graph-Indexed Video Evidence Archive",
+     "Cross-Domain Media Evidence", "A video archive organized only by file and timestamp cannot answer which event, control, network path, or outcome a frame window supports.",
+     "a Graph-Indexed Video Archive that links frame windows to typed events, observations, controls, network paths, and outcome nodes without rewriting the original media.",
+     "The index preserves the source window and its graph relationships separately, enabling a verifier to inspect the evidence path without treating an annotation as an alteration of the media.",
+     "Media Object; Frame Window; Event Node; Evidence Edge; Archive Receipt",
+     ["register the original media object", "identify frame windows and event references", "attach typed graph edges", "preserve source and index separately", "issue an archive verification receipt"]),
+    ("38", "incident-replay-capsule", "Incident Replay Synchronization Capsule",
+     "Cross-Domain Media Evidence", "Incident review may combine video, network, agent, and control records that were captured at different times and contexts.",
+     "a Replay Synchronization Capsule that binds selected media windows, clock alignment, network observations, agent receipts, and replay gaps into a bounded review sequence.",
+     "The capsule distinguishes observed material from reconstructed ordering and makes missing or uncertain segments visible to the reviewer.",
+     "Replay Window; Clock Alignment; Network Observation; Agent Receipt; Replay Gap",
+     ["select an incident replay scope", "align media and non-media observations", "construct the bounded replay sequence", "mark missing or uncertain segments", "seal the replay capsule"]),
+    ("39", "federated-media-consensus", "Federated Media Evidence Consensus",
+     "Cross-Domain Media Evidence", "Multiple authorized nodes may hold partial media windows and disagree about whether a frame or event is complete.",
+     "a Media Evidence Consensus protocol that compares bounded frame-window attestations, source scope, integrity state, and missing-window reports before accepting a composite evidence view.",
+     "The protocol can accept a qualified composite, preserve disagreement, or reject a composite without treating an absent node as approval.",
+     "Window Attestation; Source Scope; Missing Report; Consensus Rule; Composite Verdict",
+     ["publish bounded window attestations", "collect source and missing-window context", "evaluate the consensus rule", "accept a qualified composite or preserve disagreement", "seal the composite verdict"]),
+    ("40", "outcome-broadcast-receipt", "Outcome-Bound Sovereign Broadcast Receipt",
+     "Cross-Domain Media Evidence", "A broadcast may be delivered successfully while the receiver cannot prove which outcome, policy, or evidence context the media represented.",
+     "an Outcome-Bound Broadcast Receipt that binds the broadcast context, selected media windows, network route, recipient acknowledgement, and declared outcome path.",
+     "The receipt separates delivery acknowledgement from outcome verification and preserves a pending or unresolved state when the recipient cannot validate the declared path.",
+     "Broadcast Context; Media Window; Network Route; Recipient Ack; Outcome Receipt",
+     ["declare the broadcast and outcome context", "select and bind media windows", "deliver over an authorized network route", "collect recipient acknowledgement and validation", "seal delivery and outcome states"]),
 ]
 
 
@@ -399,6 +519,44 @@ This starter record is not an IDS and must be expanded by counsel:
 """
 
 
+def filing_specification_markdown(item) -> str:
+    """Return the technical specification without the internal packet sections."""
+    num, slug, title, _chain, _signal, _mechanism, _effect, _components, _steps = item
+    full_packet = packet_markdown(item)
+    part_a_start = full_packet.index("## PART A — Specification")
+    part_b_start = full_packet.index("\n---\n\n## PART B — Drawings")
+    technical_specification = full_packet[part_a_start:part_b_start].replace(
+        "## PART A — Specification", "## Specification"
+    )
+    return f"""# Provisional Application Specification Draft
+
+## {title}
+
+**Internal docket:** GP-MEZA-{num}
+**Inventor:** {INVENTOR}
+**Applicant / proposed assignee:** {APPLICANT}
+**Status:** Draft for registered patent-practitioner review — not filed
+
+> This filing-oriented manuscript contains the technical specification for this candidate.
+> Before submission, counsel must verify inventorship, ownership, entity status, addresses,
+> application data-sheet entries, disclosure history, funding statements, and the final
+> application title. A separate three-sheet drawing PDF accompanies this manuscript.
+
+---
+
+{technical_specification}
+
+---
+
+## Drawing submission note
+
+Three accompanying black-and-white line-art drawing sheets are supplied in the matching
+`gp-meza-{slug_num(item)}-drawings.pdf` file. The drawing labels, component names, and sequence
+correspond to the technical specification above. Counsel should confirm final drawing and
+application formatting before submission.
+"""
+
+
 def js_quote(value: str) -> str:
     return "'" + value.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n") + "'"
 
@@ -415,7 +573,7 @@ export default {{
   figures: [
     {{
       n: 1,
-      caption: {js_quote(`Architecture of the ${title} candidate.`)},
+      caption: {js_quote(f"Architecture of the {title} candidate.")},
       nodes: [
         {{ id: "in", x: 16, y: 28, w: 22, h: 18, shape: "roundrect", text: {js_quote(short_components[0])}, size: 9 }},
         {{ id: "ctx", x: 50, y: 28, w: 24, h: 20, shape: "rect", text: {js_quote(short_components[1])}, size: 9, bold: true }},
@@ -432,7 +590,7 @@ export default {{
     }},
     {{
       n: 2,
-      caption: {js_quote(`Ordered decision flow for the ${title} candidate.`)},
+      caption: {js_quote(f"Ordered decision flow for the {title} candidate.")},
       nodes: [
         {{ id: "s1", x: 50, y: 12, w: 58, h: 12, shape: "roundrect", text: "1  INTAKE\\nSCOPED CONTEXT", size: 9 }},
         {{ id: "s2", x: 50, y: 34, w: 58, h: 12, shape: "roundrect", text: {js_quote(f"2  {steps[1].upper()}")}, size: 9 }},
@@ -447,7 +605,7 @@ export default {{
     }},
     {{
       n: 3,
-      caption: {js_quote(`Receipt relationship for the ${title} candidate.`)},
+      caption: {js_quote(f"Receipt relationship for the {title} candidate.")},
       nodes: [
         {{ id: "p", x: 14, y: 34, w: 22, h: 18, shape: "roundrect", text: "PREDECESSOR\\nCONTEXT", size: 9 }},
         {{ id: "d", x: 40, y: 34, w: 22, h: 18, shape: "rect", text: "DECISION\\nBOUNDARY", size: 9, bold: true }},
@@ -579,17 +737,24 @@ def main():
         base = f"gp-meza-{num}-{slug}"
         md_path = APP_DIR / f"{base}.md"
         docx_path = APP_DIR / f"{base}.docx"
+        filing_md_path = APP_DIR / f"{base}-provisional-specification.md"
+        filing_docx_path = APP_DIR / f"{base}-provisional-specification.docx"
         spec_path = SPEC_DIR / f"{base}.mjs"
         md = packet_markdown(item)
         md_path.write_text(md, encoding="utf-8")
         render_docx(md, docx_path)
+        filing_md = filing_specification_markdown(item)
+        filing_md_path.write_text(filing_md, encoding="utf-8")
+        render_docx(filing_md, filing_docx_path)
         spec_path.write_text(drawing_spec(item), encoding="utf-8")
         manifest.append({"docket": f"GP-MEZA-{num}", "title": title, "slug": base})
     manifest_path = ROOT / "patent-filing/portfolio/GP-MEZA-PORTFOLIO-MANIFEST.md"
     manifest_path.write_text(
         "# GP-MEZA provisional draft portfolio manifest\n\n"
-        "> All entries are internal drafts, not filed applications. Counsel must verify "
-        "inventorship, ownership, entity status, disclosure history, prior art, and filing data.\n\n"
+        "> All entries are internal drafts, not filed applications. Each candidate has an internal "
+        "review packet (`.md` and `.docx`), a filing-oriented provisional specification (`-provisional-specification.docx`), "
+        "and a separate three-sheet black-and-white drawing PDF. Counsel must verify inventorship, ownership, "
+        "entity status, disclosure history, prior art, and filing data.\n\n"
         + "\n".join(f"- **{x['docket']}** — {x['title']} — `{x['slug']}`" for x in manifest)
         + "\n",
         encoding="utf-8",

@@ -1,0 +1,173 @@
+# Provisional Application Specification Draft
+
+## Graph-Native Network Path Provenance
+
+**Internal docket:** GP-MEZA-21
+**Inventor:** James Collins
+**Applicant / proposed assignee:** Guardian Posse
+**Status:** Draft for registered patent-practitioner review — not filed
+
+> This filing-oriented manuscript contains the technical specification for this candidate.
+> Before submission, counsel must verify inventorship, ownership, entity status, addresses,
+> application data-sheet entries, disclosure history, funding statements, and the final
+> application title. A separate three-sheet drawing PDF accompanies this manuscript.
+
+---
+
+## Specification
+
+### Title of the Invention
+
+Graph-Native Network Path Provenance
+
+### Cross-Reference to Related Applications
+
+Not applicable at this drafting stage. No domestic benefit or priority claim is asserted
+because no prior GP-MEZA provisional filing information was supplied.
+
+### Statement Regarding Federally Sponsored Research or Development
+
+Not applicable based on the information supplied for this draft. Counsel should confirm
+whether any government funding, customer contract, or sponsored research agreement affects
+this statement or ownership.
+
+### Field of the Invention
+
+The invention relates to network knowledge fabric, including computer-implemented systems that
+preserve technical context, constrain a decision, and produce a reviewable integrity record.
+
+### Background and Technical Problem
+
+Network visibility is often a list of devices or routes without a durable explanation of how a packet, service, or evidence item traversed the boundary. A conventional repository, status flag, or isolated event log may show that a
+record exists without preserving the context needed to determine whether the record is
+usable for the requested operation. The resulting failure can be a silent pass, an
+unbounded action, an untraceable handoff, an invalid real-time transition, or a misleading
+closure state.
+
+The technical problem addressed by this disclosure is how to perform the requested
+operation while preserving the relevant predecessor context, decision boundary, and
+failure state in a machine-readable record.
+
+### Brief Summary of the Invention
+
+The disclosed system provides a network path provenance graph that represents nodes, interfaces, policy edges, observation windows, and route transitions as a linked path object. The system separates input context,
+technical decision, and resulting verification state while retaining links between them.
+The graph preserves the observed path and the reason for each path transition, allowing a verifier to distinguish a declared route from an observed route without collapsing either view. The system does not assert regulatory certification; it supplies a technical
+mechanism that can produce evidence for a separately evaluated system boundary.
+
+### Brief Description of the Several Views of the Drawing
+
+- FIG. 1 illustrates the Path Graph and its relationship to the remaining Network Knowledge Fabric components.
+- FIG. 2 illustrates the ordered Graph-Native Network Path Provenance method steps and the fail-closed or bounded decision point.
+- FIG. 3 illustrates the receipt chain binding the input context, technical decision, and resulting verification state.
+
+### Detailed Description of the Invention
+
+#### System components and data
+
+The system includes the following logical components:
+
+1. **Path Graph:** receives the scoped request, source context, or
+   predecessor record and rejects an input that is outside the declared boundary.
+2. **Decision context:** contains the policy/version, authority, timing, resource, or
+   transport context applicable to this candidate.
+3. **Interface Node:** applies the candidate-specific mechanism to the
+   decision context.
+4. **Policy Edge:** carries the constraint or verification condition
+   that must be resolved before the operation can be accepted.
+5. **Receipt record:** stores the input digest, candidate identifier, decision state,
+   failure reason when applicable, and a digest of the predecessor receipt. The record is
+   append-oriented and does not change a past result by overwriting a status field.
+
+Additional implementation components include a clock or declared time window where timing
+matters, an authorization provider where authority matters, and a durable store for
+receipts. The implementation may run on a local host, an edge node, a protected service, or
+an authorized combination of those environments. These deployment choices do not replace
+the disclosed decision and receipt relationships.
+
+#### Operation
+
+An embodiment performs the following ordered operations:
+
+1. **Collect scoped topology observations.**
+2. **Normalize interfaces and policy edges.**
+3. **Construct the candidate path graph.**
+4. **Compare declared and observed transitions.**
+5. **Seal a path provenance receipt.**
+
+The decision component must preserve an explicit unresolved, denied, deferred, degraded, or
+expired state when the required condition cannot be established. It must not convert an
+unknown condition into an approval merely because another record is newer, more complete,
+or available from a different source.
+
+#### Candidate-specific technical center
+
+The inventive center for this candidate is a Network Path Provenance Graph that represents nodes, interfaces, policy edges, observation windows, and route transitions as a linked path object. The relationship among the
+components is constrained by the following technical effect: The graph preserves the observed path and the reason for each path transition, allowing a verifier to distinguish a declared route from an observed route without collapsing either view.
+
+The mechanism may use cryptographic digests, signatures, secure transport, authenticated
+storage, or other implementation techniques as supporting elements. Those techniques are
+not asserted here as the inventive center by themselves. The candidate is the applied
+combination of the named context, decision boundary, failure behavior, and receipt
+relationship.
+
+#### Worked embodiment
+
+In one embodiment, an operator or authorized service submits a scoped request with a
+context identifier and a predecessor digest. The intake component checks the scope and
+passes the request to the decision component. The decision component applies the declared
+network knowledge fabric constraint and produces either an accepted state or a reason-coded
+non-accepted state. The receipt store records the input, decision, relevant context, and
+next verification action. A later reviewer can verify the relationship without requiring
+the system to rewrite the earlier decision.
+
+This embodiment is illustrative. Alternatives may distribute the components across local
+and remote nodes, use different durable stores, or represent the receipt in a different
+serialization format, provided the same technical relationships and failure behavior are
+preserved.
+
+#### Scope limits and honest posture
+
+This disclosure does not claim that the mechanism automatically makes a system compliant,
+certified, secure, deterministic, or patentable. It does not claim ownership of third-party
+technology. Nucleus references, when applicable, refer only to GP-owned compression
+implementations and do not incorporate third-party codec or patent material. Any
+performance value, test result, deployment status, or customer outcome must be added only
+when supported by a dated record.
+
+## Illustrative claim concepts for counsel review
+
+These are optional provisional drafting aids, not a final claim set:
+
+1. The system of Graph-Native Network Path Provenance comprising an intake boundary, a Path Graph, a decision component configured to a network path provenance graph that represents nodes, interfaces, policy edges, observation windows, and route transitions as a linked path object., and a receipt store configured to preserve the decision with its predecessor context.
+2. A computer-implemented method for Graph-Native Network Path Provenance, comprising: receiving an input context; normalize interfaces and policy edges; construct the candidate path graph; and seal a path provenance receipt.
+3. The system of claim concept 1, wherein the decision component preserves an explicit
+   non-accepted state with a reason code and predecessor digest.
+4. The method of claim concept 2, further comprising invalidating the decision when the
+   declared context, authority, timing window, or predecessor state is no longer valid.
+5. The system of claim concept 1, wherein a later receipt references the earlier receipt
+   without modifying the earlier receipt.
+6. The method of claim concept 2, wherein a verifier receives an export containing the
+   decision state, relevant context, and instructions for independently checking the chain.
+
+## Abstract of the Disclosure
+
+An apparatus, system, and computer-implemented method preserve a scoped technical context
+while applying a candidate-specific decision boundary and producing a reviewable receipt.
+The system receives an input and predecessor context, evaluates declared authority, policy,
+timing, resource, transport, or verification conditions, and emits an accepted, denied,
+deferred, degraded, expired, or unresolved state when the conditions are not established.
+The receipt binds the input, decision, relevant context, and subsequent verification state
+without rewriting an earlier result. The mechanism may operate across local, edge, and
+authorized service components. The disclosure concerns a technical implementation and does
+not itself assert regulatory compliance, certification, performance, or patentability.
+
+
+---
+
+## Drawing submission note
+
+Three accompanying black-and-white line-art drawing sheets are supplied in the matching
+`gp-meza-21-graph-network-provenance-drawings.pdf` file. The drawing labels, component names, and sequence
+correspond to the technical specification above. Counsel should confirm final drawing and
+application formatting before submission.

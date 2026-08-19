@@ -1,0 +1,44 @@
+# GP-MEZA provisional draft portfolio manifest
+
+> All entries are internal drafts, not filed applications. Each candidate has an internal review packet (`.md` and `.docx`), a filing-oriented provisional specification (`-provisional-specification.docx`), and a separate three-sheet black-and-white drawing PDF. Counsel must verify inventorship, ownership, entity status, disclosure history, prior art, and filing data.
+
+- **GP-MEZA-01** — Regulation-Aware Control Execution Graph — `gp-meza-01-control-execution-graph`
+- **GP-MEZA-02** — Evidence Freshness and Competence Gate — `gp-meza-02-evidence-freshness-gate`
+- **GP-MEZA-03** — Dual-View Compliance Reconciliation Engine — `gp-meza-03-dual-view-reconciliation`
+- **GP-MEZA-04** — Auditor-Scoped Proof Package Composer — `gp-meza-04-auditor-proof-composer`
+- **GP-MEZA-05** — Policy-Bounded AI Action Compiler — `gp-meza-05-ai-action-compiler`
+- **GP-MEZA-06** — Human-Oversight Intervention Receipt — `gp-meza-06-oversight-intervention-receipt`
+- **GP-MEZA-07** — Multi-Agent Separation-of-Duty Gate — `gp-meza-07-agent-separation-gate`
+- **GP-MEZA-08** — Offline AI Decision Reproducibility Capsule — `gp-meza-08-offline-replay-capsule`
+- **GP-MEZA-09** — GP_RTOS Task Provenance Scheduler — `gp-meza-09-rtos-task-provenance`
+- **GP-MEZA-10** — PCM^RTOS Authorized State Transition Gate — `gp-meza-10-pcmrtos-state-gate`
+- **GP-MEZA-11** — Deadline-Aware Governance Evidence Pipeline — `gp-meza-11-deadline-evidence-pipeline`
+- **GP-MEZA-12** — Cross-Layer Fault Containment Receipt — `gp-meza-12-fault-containment-receipt`
+- **GP-MEZA-13** — Nucleus Context-Bounded Compression Selector — `gp-meza-13-nucleus-context-selector`
+- **GP-MEZA-14** — Compression-Aware Evidence Priority Transport — `gp-meza-14-priority-evidence-transport`
+- **GP-MEZA-15** — Nucleus Codebook Integrity Recovery Protocol — `gp-meza-15-nucleus-recovery-protocol`
+- **GP-MEZA-16** — Multi-Node Compression Consensus Gate — `gp-meza-16-compression-consensus-gate`
+- **GP-MEZA-17** — Operator-Controlled Device Safety Posture Mesh — `gp-meza-17-operator-posture-mesh`
+- **GP-MEZA-18** — Local Agent Authority and Handoff Chain — `gp-meza-18-agent-authority-handoff`
+- **GP-MEZA-19** — Inside/Outside Telemetry Divergence Resolver — `gp-meza-19-telemetry-divergence-resolver`
+- **GP-MEZA-20** — Incident-to-Remediation Closure Proof — `gp-meza-20-incident-closure-proof`
+- **GP-MEZA-21** — Graph-Native Network Path Provenance — `gp-meza-21-graph-network-provenance`
+- **GP-MEZA-22** — Context-Bounded Egress Route Selector — `gp-meza-22-egress-route-selector`
+- **GP-MEZA-23** — Inside/Outside Network Twin Reconciliation — `gp-meza-23-network-twin-reconciliation`
+- **GP-MEZA-24** — Network Trust-Budget Handoff Chain — `gp-meza-24-network-trust-handoff`
+- **GP-MEZA-25** — GP Video Codec Temporal Priority Encoder — `gp-meza-25-video-temporal-priority-encoder`
+- **GP-MEZA-26** — Frame-Window Integrity Codec — `gp-meza-26-frame-window-integrity`
+- **GP-MEZA-27** — Latency-Bounded Keyframe Recovery Protocol — `gp-meza-27-low-latency-keyframe-recovery`
+- **GP-MEZA-28** — Codec-Aware Edge Evidence Decoder — `gp-meza-28-codec-evidence-decoder`
+- **GP-MEZA-29** — Outcome Knowledge Graph Compiler — `gp-meza-29-outcome-knowledge-compiler`
+- **GP-MEZA-30** — Evidence-to-Outcome Causal Path Ledger — `gp-meza-30-causal-outcome-ledger`
+- **GP-MEZA-31** — Cross-Domain Concept Conflict Resolver — `gp-meza-31-graph-conflict-resolver`
+- **GP-MEZA-32** — Graph-Guided Remediation Planner — `gp-meza-32-graph-remediation-planner`
+- **GP-MEZA-33** — Networked Video Stream Admission Gate — `gp-meza-33-video-stream-admission`
+- **GP-MEZA-34** — Multi-Node Media Clock Reconciliation — `gp-meza-34-media-clock-reconciliation`
+- **GP-MEZA-35** — Edge Video Fault Containment Relay — `gp-meza-35-edge-video-fault-relay`
+- **GP-MEZA-36** — Secure Video Transcode Context Gate — `gp-meza-36-secure-transcode-context`
+- **GP-MEZA-37** — Graph-Indexed Video Evidence Archive — `gp-meza-37-video-evidence-graph-index`
+- **GP-MEZA-38** — Incident Replay Synchronization Capsule — `gp-meza-38-incident-replay-capsule`
+- **GP-MEZA-39** — Federated Media Evidence Consensus — `gp-meza-39-federated-media-consensus`
+- **GP-MEZA-40** — Outcome-Bound Sovereign Broadcast Receipt — `gp-meza-40-outcome-broadcast-receipt`

@@ -645,3 +645,45 @@ uri = "file://patent-filing/portfolio/GP-MEZA-00_REGULATORY_IP_BOUNDARY_MEMO.pdf
 type = "pdf"
 title = "GP-MEZA Regulatory & IP Boundary Memo (PDF)"
 description = "Print-ready seven-page PDF version of the internal Guardian Posse regulatory-to-invention portfolio boundary memo."
+
+[[outputs]]
+id = "IiFOeX2A0uwDStltL_xt-"
+uri = "file://patent-filing/exports/GP-MEZA-20-PROVISIONAL-DRAFT-BUNDLE.zip"
+type = "unspecified"
+title = "GP-MEZA 20-Provisional Draft Bundle"
+description = "Complete integrity-checked bundle: 20 internal review packets, 20 filing-oriented DOCX specifications, 20 matching three-sheet drawing PDFs, source specifications, manifest, preflight, portfolio memo, and SHA-256 checksums. All materials are drafts for filing-professional review and are not filed applications."
+
+[[outputs]]
+id = "UDjv7E_1wDuVh1hRNP4OQ"
+uri = "file://patent-filing/applications/gp-meza-01-control-execution-graph-provisional-specification.docx"
+type = "word_document"
+title = "GP-MEZA-01 Filing-Oriented Specification (Word)"
+description = "Representative filing-oriented provisional specification draft for the Regulation-Aware Control Execution Graph candidate."
+
+[[outputs]]
+id = "NaRU97nDKavUQ0zXSQF5d"
+uri = "file://patent-filing/applications/gp-meza-01-control-execution-graph-drawings.pdf"
+type = "pdf"
+title = "GP-MEZA-01 Drawing Sheets (PDF)"
+description = "Three-sheet black-and-white, letter-size drawing package matching the GP-MEZA-01 specification."
+
+[[outputs]]
+id = "MFmzSHgLfFV7iSeFW64Np"
+uri = "file://patent-filing/exports/GP-MEZA-21-40-PROVISIONAL-DRAFT-BUNDLE.zip"
+type = "unspecified"
+title = "GP-MEZA 21–40 Network, Video & Knowledge Graph Bundle"
+description = "Integrity-checked second portfolio tranche: 20 internal packets, 20 filing-oriented DOCX specifications, 20 matching three-sheet black-and-white drawing PDFs, connection map, preflight, manifest, drawing sources, and SHA-256 checksums. Drafts only; not filed applications."
+
+[[outputs]]
+id = "d9tyIOv-fUOfhlwfREgdw"
+uri = "file://patent-filing/applications/gp-meza-25-video-temporal-priority-encoder-provisional-specification.docx"
+type = "word_document"
+title = "GP-MEZA-25 Video Temporal Priority Encoder (Word)"
+description = "Representative filing-oriented provisional specification draft from the Sovereign Video Codec chain."
+
+[[outputs]]
+id = "2nLtz5TYsrevi07auP5bB"
+uri = "file://patent-filing/applications/gp-meza-25-video-temporal-priority-encoder-drawings.pdf"
+type = "pdf"
+title = "GP-MEZA-25 Video Temporal Priority Encoder Drawings (PDF)"
+description = "Matching three-sheet black-and-white drawing package for the GP-MEZA-25 candidate."
