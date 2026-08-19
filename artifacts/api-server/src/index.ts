@@ -129,6 +129,14 @@ server.on("error", (err) => {
 // headroom for a cold container, yet under typical autoscale promote windows.
 const APP_LOAD_DEADLINE_MS = 120_000;
 let loadDeadline: ReturnType<typeof setTimeout> | undefined;
+// Give the deployment probe a real opportunity to reach the bound bootstrap
+// listener before importing the large Express route graph. Dynamic import keeps
+// the port declaration early, but evaluating a multi-megabyte ESM graph can
+// still occupy the event loop long enough for a just-opened listener to appear
+// unresponsive. This small grace window is intentional: it lets the health
+// probe receive an honest `{ phase: "starting" }` response, then begins the
+// actual application load.
+const BOOTSTRAP_PROBE_GRACE_MS = 1_000;
 
 server.listen(port, "0.0.0.0", () => {
   console.log(`Server listening on 0.0.0.0:${port} (bootstrap; loading app…)`);
@@ -149,7 +157,9 @@ server.listen(port, "0.0.0.0", () => {
     }
   }, APP_LOAD_DEADLINE_MS);
   loadDeadline.unref?.();
-  void loadApp();
+  setTimeout(() => {
+    void loadApp();
+  }, BOOTSTRAP_PROBE_GRACE_MS);
 });
 
 // Dynamically import the real application graph AFTER the port is open. The port

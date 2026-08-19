@@ -38,12 +38,25 @@ can prevent port detection; and real errors surface in logs instead of a silent
 port-never-opened.
 
 # Build constraint that makes it work
-esbuild config: `bundle:true, format:"esm"`, **no `splitting`**. Under this, dynamic
-`import()` of bundled modules becomes a lazily-initialized wrapper — module top-level
-code runs only when first awaited. So converting a static import to dynamic genuinely
-defers evaluation (a static import would be hoisted/eager). Verify by running the built
-bundle with DATABASE_URL unset: it must print the bootstrap "listening" line
-immediately, serve /api/healthz=200, then load the app with DB seeds failing non-fatally.
+For a large ESM server bundle, keep code splitting enabled so the minimal entry chunk
+does not hoist the real application graph and its external dependencies above the
+bootstrap listener. Verify by running the built bundle with DATABASE_URL unset: it must
+print the bootstrap "listening" line immediately and serve /api/healthz before the
+application graph is evaluated.
+
+## Bootstrap probe grace
+Opening the socket is not sufficient when the immediately scheduled dynamic import
+evaluates a large application graph synchronously: Node can accept the connection while
+the event loop is too busy to run the health handler. Leave a short intentional delay
+after `listen()` before starting the heavy load, and verify the production bundle returns
+the bootstrap health response within the deployment probe timeout.
+
+**Why:** the autoscale service can mark a build unhealthy when its first health request
+times out even though the process already logged that it was listening.
+
+**How to apply:** keep the delay short and only for the first probe opportunity; the
+bootstrap must still return a truthful starting state and flip unhealthy if application
+loading later fails.
 
 # How to apply
 Any Node ESM server behind a port-detection deploy gate: bind the port with a tiny
