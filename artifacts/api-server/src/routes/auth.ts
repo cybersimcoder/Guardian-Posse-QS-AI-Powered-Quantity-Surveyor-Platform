@@ -4,7 +4,7 @@ import { eq, desc, sql } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
 import { generateToken } from '../middleware/security.js';
-import { clerkClient } from '@clerk/express';
+import { clerkClient, getAuth } from '@clerk/express';
 
 import { isAdminEmail } from '@workspace/admin-emails';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -435,14 +435,12 @@ router.get('/admin/stats', async (req, res) => {
 });
 
 // ── Clerk → custom JWT exchange ───────────────────────────────────────────────
-// Called by the guardian-qs frontend after Clerk sign-in. Verifies the Clerk
-// userId server-side (can't be spoofed), then issues a standard api-server
-// JWT so all protectedRouter routes work normally.
+// For non-browser clients that already present a Clerk-verifiable session,
+// issue a short-lived API JWT. The authenticated Clerk subject is read from
+// the verified request; client-supplied user IDs are never trusted.
 router.post('/auth/clerk-exchange', async (req, res) => {
-  const { clerkUserId } = req.body ?? {};
-  if (!clerkUserId || typeof clerkUserId !== 'string') {
-    return res.status(400).json({ error: 'clerkUserId required' });
-  }
+  const clerkUserId = getAuth(req).userId;
+  if (!clerkUserId) return res.status(401).json({ error: 'clerk_session_required' });
   try {
     const user = await clerkClient.users.getUser(clerkUserId);
     const email = user.emailAddresses.find(e => e.id === user.primaryEmailAddressId)?.emailAddress;

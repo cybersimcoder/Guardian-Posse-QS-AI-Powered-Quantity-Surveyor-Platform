@@ -70,7 +70,7 @@ describe("Brown Federal connected workspace", () => {
     expect(screen.getByTestId("link-evidence").getAttribute("href"))
       .toBe("/ai-governance-evidence/evidence-provenance");
     expect(screen.getByTestId("link-telemetry").getAttribute("href"))
-      .toBe("/guardian-qs/pi-telemetry");
+      .toBe("/brown-federal-workspace#telemetry-activity");
     expect(document.title).toBe("Brown Federal Services | Connected Workspace");
 
     const visibleText = document.body.textContent ?? "";
@@ -128,7 +128,7 @@ describe("Brown Federal connected workspace", () => {
   it("is protected by the existing access gate and returns sign-in to the workspace", () => {
     const appSource = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
     const workspaceRouteIndex = appSource.indexOf('normalized === "/brown-federal-workspace"');
-    const gateIndex = appSource.indexOf("<ClerkGate><BrownFederalWorkspace /></ClerkGate>");
+    const gateIndex = appSource.indexOf("<ClerkGate><AuthProvider><BrownFederalWorkspace /></AuthProvider></ClerkGate>");
     const gatedFallbackIndex = appSource.indexOf("return <GatedRouter />");
 
     expect(workspaceRouteIndex).toBeGreaterThan(-1);

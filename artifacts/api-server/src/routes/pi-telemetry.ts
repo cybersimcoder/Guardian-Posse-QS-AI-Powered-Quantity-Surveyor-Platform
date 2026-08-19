@@ -1,10 +1,25 @@
 import { Router, type Request, type Response } from "express";
+import { getAuth } from "@clerk/express";
 import { pool } from "@workspace/db";
 import crypto from "crypto";
 import os from "os";
 import { registerDemoPiNode } from "./demo-live.js";
+import { requireAdmin, requireAuth } from "../middleware/security.js";
+import {
+  receiptSigningPayload,
+  type SignedTelemetryReceipt,
+  verifySignedTelemetryReceipt,
+} from "../services/pi-telemetry-evidence.js";
 
 const router = Router();
+
+function requireTelemetryReadAccess(req: Request, res: Response, next: () => void): void {
+  if (getAuth(req).userId) {
+    next();
+    return;
+  }
+  requireAuth(req, res, next);
+}
 
 // ── In-memory SSE subscriber list ────────────────────────────────────────────
 type SseClient = { id: string; res: Response };
@@ -39,8 +54,44 @@ async function ensureTables(): Promise<void> {
       verified    BOOLEAN NOT NULL DEFAULT FALSE,
       received_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+     CREATE TABLE IF NOT EXISTS pi_telemetry_node_keys (
+       key_id          TEXT PRIMARY KEY,
+       node_id         TEXT NOT NULL,
+       public_key_pem  TEXT NOT NULL,
+       algorithm       TEXT NOT NULL DEFAULT 'Ed25519',
+       status          TEXT NOT NULL DEFAULT 'active',
+       created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+       revoked_at      TIMESTAMPTZ
+     );
+     ALTER TABLE pi_telemetry_nodes
+       ADD COLUMN IF NOT EXISTS last_verified_seq BIGINT,
+       ADD COLUMN IF NOT EXISTS last_verified_receipt_hash TEXT,
+       ADD COLUMN IF NOT EXISTS last_verified_at TIMESTAMPTZ;
+     ALTER TABLE pi_telemetry_packets
+       ADD COLUMN IF NOT EXISTS accepted BOOLEAN NOT NULL DEFAULT TRUE,
+       ADD COLUMN IF NOT EXISTS receipt_version SMALLINT,
+       ADD COLUMN IF NOT EXISTS key_id TEXT,
+       ADD COLUMN IF NOT EXISTS issued_at TIMESTAMPTZ,
+       ADD COLUMN IF NOT EXISTS prev_receipt_hash TEXT,
+       ADD COLUMN IF NOT EXISTS signature TEXT,
+       ADD COLUMN IF NOT EXISTS receipt_hash TEXT,
+       ADD COLUMN IF NOT EXISTS crypto_status TEXT NOT NULL DEFAULT 'legacy',
+       ADD COLUMN IF NOT EXISTS crypto_error TEXT,
+       ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ;
+     UPDATE pi_telemetry_packets
+       SET accepted = TRUE, verified = FALSE, crypto_status = 'legacy'
+       WHERE receipt_version IS NULL;
     CREATE INDEX IF NOT EXISTS idx_ptp_node_id ON pi_telemetry_packets(node_id);
     CREATE INDEX IF NOT EXISTS idx_ptp_received ON pi_telemetry_packets(received_at DESC);
+     CREATE INDEX IF NOT EXISTS idx_ptp_receipt_hash ON pi_telemetry_packets(receipt_hash);
+     CREATE INDEX IF NOT EXISTS idx_ptp_verified_chain ON pi_telemetry_packets(node_id, epoch_seq)
+       WHERE crypto_status = 'verified';
+     CREATE UNIQUE INDEX IF NOT EXISTS uq_ptp_verified_node_sequence
+       ON pi_telemetry_packets(node_id, epoch_seq)
+       WHERE crypto_status = 'verified';
+     CREATE UNIQUE INDEX IF NOT EXISTS uq_ptp_verified_receipt_hash
+       ON pi_telemetry_packets(receipt_hash)
+       WHERE receipt_hash IS NOT NULL AND crypto_status = 'verified';
   `);
 }
 
@@ -52,25 +103,195 @@ function deriveCrta(nodeId: string, epochSeq: number, payloadStr: string, prevHa
     .digest("hex");
 }
 
+const MAX_SIGNED_RECEIPT_AGE_MS = 24 * 60 * 60 * 1000;
+const MAX_FUTURE_CLOCK_SKEW_MS = 5 * 60 * 1000;
+
+class ReceiptConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+  }
+}
+
+function logRouteError(req: Request, error: unknown, message: string): void {
+  const requestLogger = (req as Request & {
+    log?: { error: (context: object, message: string) => void };
+  }).log;
+  if (requestLogger) {
+    requestLogger.error({ err: error }, message);
+    return;
+  }
+  console.error(`[pi-telemetry] ${message}`, error);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function hasSignedReceiptFields(body: Record<string, unknown>): boolean {
+  return ["formatVersion", "keyId", "signature", "issuedAt", "prevReceiptHash"]
+    .some((field) => body[field] !== undefined);
+}
+
+function signedReceiptFromBody(body: Record<string, unknown>): SignedTelemetryReceipt | null {
+  const nodeId = body.nodeId;
+  const epochSeq = typeof body.epochSeq === "number" ? body.epochSeq : null;
+  const payload = body.payload;
+  const keyId = body.keyId;
+  const issuedAt = body.issuedAt;
+  const prevReceiptHash = body.prevReceiptHash;
+  const signature = body.signature;
+
+  if (
+    body.formatVersion !== 1 ||
+    typeof nodeId !== "string" ||
+    !Number.isSafeInteger(epochSeq) ||
+    !isRecord(payload) ||
+    typeof keyId !== "string" ||
+    typeof issuedAt !== "string" ||
+    typeof prevReceiptHash !== "string" ||
+    typeof signature !== "string"
+  ) {
+    return null;
+  }
+
+  return {
+    formatVersion: 1,
+    nodeId,
+    keyId,
+    algorithm: typeof body.algorithm === "string" ? body.algorithm : "Ed25519",
+    epochSeq: epochSeq as number,
+    issuedAt,
+    payload,
+    prevReceiptHash,
+    signature,
+  };
+}
+
+async function registerVerifiedTelemetryReceipt(
+  req: Request,
+  receipt: SignedTelemetryReceipt,
+  role: string,
+  label: string | undefined,
+  ipAddress: string | undefined,
+): Promise<{ id: number; receiptHash: string; verifiedAt: string }> {
+  type NodeKeyRow = { node_id: string; public_key_pem: string; algorithm: string; status: string };
+  const keyResult = await pool.query<NodeKeyRow>(
+    `SELECT node_id, public_key_pem, algorithm, status
+     FROM pi_telemetry_node_keys WHERE key_id = $1`,
+    [receipt.keyId],
+  );
+  const key = keyResult.rows[0];
+  if (!key || key.status !== "active" || key.algorithm !== "Ed25519" || key.node_id !== receipt.nodeId) {
+    const error = new Error("untrusted_node_key");
+    (error as Error & { status?: number }).status = 403;
+    throw error;
+  }
+
+  const verification = verifySignedTelemetryReceipt(receipt, key.public_key_pem);
+  if (!verification.ok || !verification.receiptHash) {
+    const error = new Error(verification.reason ?? "receipt_verification_failed");
+    (error as Error & { status?: number }).status = 422;
+    throw error;
+  }
+
+  const issuedAtMs = new Date(receipt.issuedAt).getTime();
+  const now = new Date();
+  if (
+    issuedAtMs < now.getTime() - MAX_SIGNED_RECEIPT_AGE_MS ||
+    issuedAtMs > now.getTime() + MAX_FUTURE_CLOCK_SKEW_MS
+  ) {
+    const error = new Error("receipt_timestamp_out_of_policy");
+    (error as Error & { status?: number }).status = 422;
+    throw error;
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const nodeLabel = label ?? `${role === "relay" ? "Relay" : "Field"} Node — ${receipt.nodeId.slice(-6)}`;
+    await client.query(
+      `INSERT INTO pi_telemetry_nodes (node_id, role, label, last_seen, status, ip_address)
+       VALUES ($1, $2, $3, $4, 'online', $5)
+       ON CONFLICT (node_id) DO UPDATE SET
+         last_seen = EXCLUDED.last_seen,
+         status = 'online',
+         ip_address = COALESCE(EXCLUDED.ip_address, pi_telemetry_nodes.ip_address)`,
+      [receipt.nodeId, role, nodeLabel, now, ipAddress ?? req.ip],
+    );
+
+    type ChainState = { last_verified_seq: string | null; last_verified_receipt_hash: string | null };
+    const chainResult = await client.query<ChainState>(
+      `SELECT last_verified_seq, last_verified_receipt_hash
+       FROM pi_telemetry_nodes WHERE node_id = $1 FOR UPDATE`,
+      [receipt.nodeId],
+    );
+    const chain = chainResult.rows[0];
+    const previousSequence = chain?.last_verified_seq === null || chain?.last_verified_seq === undefined
+      ? null
+      : Number(chain.last_verified_seq);
+    const expectedPreviousHash = chain?.last_verified_receipt_hash ?? "GENESIS";
+
+    if (previousSequence === null) {
+      if (receipt.prevReceiptHash !== "GENESIS") {
+        throw new ReceiptConflictError("initial_receipt_must_reference_genesis");
+      }
+    } else if (
+      receipt.epochSeq !== previousSequence + 1 ||
+      receipt.prevReceiptHash !== expectedPreviousHash
+    ) {
+      throw new ReceiptConflictError("receipt_sequence_or_chain_reference_conflict");
+    }
+
+    type PacketRow = { id: number };
+    const packetResult = await client.query<PacketRow>(
+      `INSERT INTO pi_telemetry_packets (
+         node_id, epoch_seq, payload, crta_hash, verified, accepted, receipt_version,
+         key_id, issued_at, prev_receipt_hash, signature, receipt_hash, crypto_status,
+         verified_at
+       )
+       VALUES ($1, $2, $3, $4, TRUE, TRUE, $5, $6, $7, $8, $9, $10, 'verified', $11)
+       RETURNING id`,
+      [
+        receipt.nodeId,
+        receipt.epochSeq,
+        JSON.stringify(receipt.payload),
+        verification.receiptHash,
+        receipt.formatVersion,
+        receipt.keyId,
+        receipt.issuedAt,
+        receipt.prevReceiptHash,
+        receipt.signature,
+        verification.receiptHash,
+        now,
+      ],
+    );
+    await client.query(
+      `UPDATE pi_telemetry_nodes
+       SET last_verified_seq = $2, last_verified_receipt_hash = $3, last_verified_at = $4
+       WHERE node_id = $1`,
+      [receipt.nodeId, receipt.epochSeq, verification.receiptHash, now],
+    );
+    await client.query("COMMIT");
+
+    return { id: packetResult.rows[0].id, receiptHash: verification.receiptHash, verifiedAt: now.toISOString() };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 // ── POST /api/telemetry/ingest ────────────────────────────────────────────────
 router.post("/telemetry/ingest", async (req: Request, res: Response) => {
-  const {
-    nodeId,
-    role = "field",
-    label,
-    epochSeq,
-    payload = {},
-    prevCrtaHash,
-    ipAddress,
-  } = req.body as {
-    nodeId: string;
-    role?: string;
-    label?: string;
-    epochSeq: number;
-    payload?: Record<string, unknown>;
-    prevCrtaHash?: string;
-    ipAddress?: string;
-  };
+  const body = isRecord(req.body) ? req.body : {};
+  const nodeId = typeof body.nodeId === "string" ? body.nodeId : "";
+  const role = typeof body.role === "string" ? body.role : "field";
+  const label = typeof body.label === "string" ? body.label : undefined;
+  const epochSeq = typeof body.epochSeq === "number" ? body.epochSeq : undefined;
+  const payload = isRecord(body.payload) ? body.payload : {};
+  const prevCrtaHash = typeof body.prevCrtaHash === "string" ? body.prevCrtaHash : undefined;
+  const ipAddress = typeof body.ipAddress === "string" ? body.ipAddress : undefined;
 
   if (!nodeId || epochSeq === undefined) {
     res.status(400).json({ error: "nodeId and epochSeq are required" });
@@ -79,6 +300,36 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
 
   try {
     await ensureTables();
+
+    if (hasSignedReceiptFields(body)) {
+      const signedReceipt = signedReceiptFromBody(body);
+      if (!signedReceipt) {
+        res.status(400).json({ error: "invalid_signed_receipt_shape" });
+        return;
+      }
+
+      const verified = await registerVerifiedTelemetryReceipt(req, signedReceipt, role, label, ipAddress);
+      const receipt = {
+        id: verified.id,
+        nodeId,
+        role,
+        epochSeq,
+        crtaHash: verified.receiptHash,
+        receivedAt: verified.verifiedAt,
+        payload,
+        accepted: true,
+        verification: {
+          status: "verified",
+          method: "Ed25519",
+          keyId: signedReceipt.keyId,
+          receiptHash: verified.receiptHash,
+          verifiedAt: verified.verifiedAt,
+        },
+      };
+      broadcast({ type: "packet", ...receipt });
+      res.json({ ok: true, receipt });
+      return;
+    }
 
     const payloadStr = JSON.stringify(payload);
     const crtaHash = deriveCrta(nodeId, epochSeq, payloadStr, prevCrtaHash ?? "GENESIS");
@@ -100,8 +351,10 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
     // Insert packet
     type PacketRow = { id: number };
     const { rows } = await pool.query<PacketRow>(
-      `INSERT INTO pi_telemetry_packets (node_id, epoch_seq, payload, crta_hash, verified)
-       VALUES ($1, $2, $3, $4, TRUE) RETURNING id`,
+      `INSERT INTO pi_telemetry_packets (
+         node_id, epoch_seq, payload, crta_hash, verified, accepted, crypto_status, crypto_error
+       ) VALUES ($1, $2, $3, $4, FALSE, TRUE, 'legacy', 'legacy_receipt_not_independently_verifiable')
+       RETURNING id`,
       [nodeId, epochSeq, payloadStr, crtaHash]
     );
 
@@ -113,6 +366,11 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
       crtaHash,
       receivedAt: now.toISOString(),
       payload,
+      accepted: true,
+      verification: {
+        status: "legacy",
+        reason: "legacy_receipt_not_independently_verifiable",
+      },
     };
 
     // Broadcast to SSE subscribers
@@ -120,13 +378,93 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
 
     res.json({ ok: true, receipt });
   } catch (err) {
-    console.error("[pi-telemetry] ingest error:", err);
-    res.status(500).json({ error: "Ingest failed" });
+    if (err instanceof ReceiptConflictError || (err as Error & { code?: string }).code === "23505") {
+      res.status(409).json({ error: err instanceof Error ? err.message : "receipt_conflict" });
+      return;
+    }
+    const status = (err as Error & { status?: number }).status;
+    if (status && status >= 400 && status < 500) {
+      res.status(status).json({ error: (err as Error).message });
+      return;
+    }
+    logRouteError(req, err, "pi telemetry ingest failed");
+    res.status(500).json({ error: "ingest_failed" });
+  }
+});
+
+// ── Node signing-key registry (operator-administered only) ───────────────────
+// A node can never attach or replace its own key during ingest. Operators enroll
+// a public Ed25519 key first, then the node proves possession on every v1 receipt.
+router.post("/telemetry/node-keys", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+  const body = isRecord(req.body) ? req.body : {};
+  const nodeId = typeof body.nodeId === "string" ? body.nodeId.trim() : "";
+  const keyId = typeof body.keyId === "string" ? body.keyId.trim() : "";
+  const publicKeyPem = typeof body.publicKeyPem === "string" ? body.publicKeyPem.trim() : "";
+
+  if (!nodeId || !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId) || !/^[A-Za-z0-9._-]{4,128}$/.test(keyId) || !publicKeyPem) {
+    res.status(400).json({ error: "invalid_node_key_registration" });
+    return;
+  }
+
+  try {
+    const parsedKey = crypto.createPublicKey(publicKeyPem);
+    if (parsedKey.asymmetricKeyType !== "ed25519") {
+      res.status(422).json({ error: "node_key_must_use_ed25519" });
+      return;
+    }
+  } catch {
+    res.status(422).json({ error: "invalid_node_public_key" });
+    return;
+  }
+
+  try {
+    await ensureTables();
+    await pool.query(
+      `INSERT INTO pi_telemetry_node_keys (key_id, node_id, public_key_pem, algorithm, status)
+       VALUES ($1, $2, $3, 'Ed25519', 'active')`,
+      [keyId, nodeId, publicKeyPem],
+    );
+    res.status(201).json({
+      key: { keyId, nodeId, algorithm: "Ed25519", status: "active" },
+    });
+  } catch (error) {
+    if ((error as Error & { code?: string }).code === "23505") {
+      res.status(409).json({ error: "node_key_id_already_registered" });
+      return;
+    }
+    logRouteError(req, error, "telemetry node-key registration failed");
+    res.status(500).json({ error: "node_key_registration_failed" });
+  }
+});
+
+router.post("/telemetry/node-keys/:keyId/revoke", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+  const keyId = Array.isArray(req.params.keyId) ? req.params.keyId[0] : req.params.keyId;
+  if (!keyId || !/^[A-Za-z0-9._-]{4,128}$/.test(keyId)) {
+    res.status(400).json({ error: "invalid_key_id" });
+    return;
+  }
+
+  try {
+    await ensureTables();
+    const result = await pool.query(
+      `UPDATE pi_telemetry_node_keys
+       SET status = 'revoked', revoked_at = NOW()
+       WHERE key_id = $1 AND status = 'active'`,
+      [keyId],
+    );
+    if (result.rowCount !== 1) {
+      res.status(404).json({ error: "active_node_key_not_found" });
+      return;
+    }
+    res.json({ key: { keyId, status: "revoked" } });
+  } catch (error) {
+    logRouteError(req, error, "telemetry node-key revocation failed");
+    res.status(500).json({ error: "node_key_revocation_failed" });
   }
 });
 
 // ── GET /api/telemetry/stream (SSE) ──────────────────────────────────────────
-router.get("/telemetry/stream", (req: Request, res: Response) => {
+router.get("/telemetry/stream", requireTelemetryReadAccess, (req: Request, res: Response) => {
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
@@ -152,7 +490,7 @@ router.get("/telemetry/stream", (req: Request, res: Response) => {
 });
 
 // ── GET /api/telemetry/nodes ──────────────────────────────────────────────────
-router.get("/telemetry/nodes", async (_req: Request, res: Response) => {
+router.get("/telemetry/nodes", requireTelemetryReadAccess, async (req: Request, res: Response) => {
   try {
     await ensureTables();
 
@@ -172,7 +510,7 @@ router.get("/telemetry/nodes", async (_req: Request, res: Response) => {
     const hub = {
       node_id: "hub-server",
       role: "hub",
-      label: "Guardian Posse API Server (Hub)",
+      label: "Operations Hub",
       status: "online",
       last_seen: new Date().toISOString(),
       ip_address: os.hostname(),
@@ -181,22 +519,38 @@ router.get("/telemetry/nodes", async (_req: Request, res: Response) => {
 
     res.json({ nodes: [...rows, hub], subscribers: sseClients.length });
   } catch (err) {
-    console.error("[pi-telemetry] nodes error:", err);
-    res.status(500).json({ error: "Failed" });
+    logRouteError(req, err, "pi telemetry nodes query failed");
+    res.status(500).json({ error: "nodes_query_failed" });
   }
 });
 
 // ── GET /api/telemetry/packets ────────────────────────────────────────────────
-router.get("/telemetry/packets", async (req: Request, res: Response) => {
+router.get("/telemetry/packets", requireTelemetryReadAccess, async (req: Request, res: Response) => {
   const limit = Math.min(Number(req.query.limit ?? 50), 200);
   const nodeId = req.query.nodeId as string | undefined;
 
   try {
     await ensureTables();
 
-    type PacketRow = { id: number; node_id: string; epoch_seq: string; payload: Record<string, unknown>; crta_hash: string; verified: boolean; received_at: string };
+    type PacketRow = {
+      id: number;
+      node_id: string;
+      epoch_seq: string;
+      payload: Record<string, unknown>;
+      crta_hash: string;
+      verified: boolean;
+      accepted: boolean;
+      receipt_version: number | null;
+      key_id: string | null;
+      receipt_hash: string | null;
+      crypto_status: "verified" | "legacy" | "failed";
+      crypto_error: string | null;
+      verified_at: string | null;
+      received_at: string;
+    };
     const { rows } = await pool.query<PacketRow>(
-      `SELECT id, node_id, epoch_seq, payload, crta_hash, verified, received_at
+      `SELECT id, node_id, epoch_seq, payload, crta_hash, verified, accepted, receipt_version,
+              key_id, receipt_hash, crypto_status, crypto_error, verified_at, received_at
        FROM pi_telemetry_packets
        ${nodeId ? "WHERE node_id = $2" : ""}
        ORDER BY received_at DESC LIMIT $1`,
@@ -204,13 +558,92 @@ router.get("/telemetry/packets", async (req: Request, res: Response) => {
     );
     res.json({ packets: rows });
   } catch (err) {
-    console.error("[pi-telemetry] packets error:", err);
-    res.status(500).json({ error: "Failed" });
+    logRouteError(req, err, "pi telemetry packets query failed");
+    res.status(500).json({ error: "packets_query_failed" });
+  }
+});
+
+// An authenticated workspace can export the signed payload and public key to
+// reproduce the Ed25519 check and receipt hash with an independent verifier.
+router.get("/telemetry/receipts/:id/proof", requireTelemetryReadAccess, async (req: Request, res: Response) => {
+  const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const id = Number(rawId);
+  if (!Number.isSafeInteger(id) || id < 1) {
+    res.status(400).json({ error: "invalid_receipt_id" });
+    return;
+  }
+
+  try {
+    await ensureTables();
+    type ProofRow = {
+      id: number;
+      node_id: string;
+      epoch_seq: string;
+      payload: Record<string, unknown>;
+      receipt_version: number | null;
+      key_id: string | null;
+      issued_at: string | null;
+      prev_receipt_hash: string | null;
+      signature: string | null;
+      receipt_hash: string | null;
+      crypto_status: string;
+      verified_at: string | null;
+      public_key_pem: string | null;
+    };
+    const result = await pool.query<ProofRow>(
+      `SELECT p.id, p.node_id, p.epoch_seq, p.payload, p.receipt_version, p.key_id, p.issued_at,
+              p.prev_receipt_hash, p.signature, p.receipt_hash, p.crypto_status, p.verified_at,
+              k.public_key_pem
+       FROM pi_telemetry_packets p
+       LEFT JOIN pi_telemetry_node_keys k ON k.key_id = p.key_id
+       WHERE p.id = $1`,
+      [id],
+    );
+    const row = result.rows[0];
+    if (!row) {
+      res.status(404).json({ error: "receipt_not_found" });
+      return;
+    }
+    if (row.crypto_status !== "verified" || !row.key_id || !row.issued_at || !row.prev_receipt_hash || !row.signature || !row.public_key_pem) {
+      res.status(409).json({
+        error: "receipt_not_independently_verifiable",
+        verification: { status: row.crypto_status },
+      });
+      return;
+    }
+
+    const receipt: SignedTelemetryReceipt = {
+      formatVersion: row.receipt_version ?? 1,
+      nodeId: row.node_id,
+      keyId: row.key_id,
+      algorithm: "Ed25519",
+      epochSeq: Number(row.epoch_seq),
+      issuedAt: row.issued_at,
+      payload: row.payload,
+      prevReceiptHash: row.prev_receipt_hash,
+      signature: row.signature,
+    };
+    const verification = verifySignedTelemetryReceipt(receipt, row.public_key_pem);
+    res.json({
+      receipt,
+      publicKeyPem: row.public_key_pem,
+      canonicalPayload: receiptSigningPayload(receipt),
+      receiptHash: row.receipt_hash,
+      verification: {
+        status: verification.ok ? "verified" : "invalid",
+        reason: verification.reason,
+        recomputedReceiptHash: verification.receiptHash,
+        verifiedAt: row.verified_at,
+      },
+    });
+  } catch (error) {
+    logRouteError(req, error, "telemetry receipt proof query failed");
+    res.status(500).json({ error: "receipt_proof_query_failed" });
   }
 });
 
 // ── GET /api/telemetry/status ─────────────────────────────────────────────────
-router.get("/telemetry/status", async (_req: Request, res: Response) => {
+router.get("/telemetry/status", requireTelemetryReadAccess, async (req: Request, res: Response) => {
   try {
     await ensureTables();
 
@@ -226,8 +659,9 @@ router.get("/telemetry/status", async (_req: Request, res: Response) => {
       sseSubscribers: sseClients.length,
       serverTime: new Date().toISOString(),
     });
-  } catch {
-    res.json({ nodes: 0, packets: 0, sseSubscribers: sseClients.length, serverTime: new Date().toISOString() });
+  } catch (error) {
+    logRouteError(req, error, "pi telemetry status query failed");
+    res.status(500).json({ error: "status_query_failed" });
   }
 });
 

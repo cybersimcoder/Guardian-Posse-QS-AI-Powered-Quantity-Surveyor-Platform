@@ -6,6 +6,7 @@ import {
   Network, XCircle, Database, ArrowRight
 } from 'lucide-react';
 import { getApiBase } from '@/lib/api';
+import { useAuth } from '@/lib/authContext';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -25,6 +26,8 @@ interface TelemetryPacket {
   payload: Record<string, unknown>;
   crta_hash: string;
   verified: boolean;
+  accepted?: boolean;
+  crypto_status?: 'verified' | 'legacy' | 'failed';
   received_at: string;
 }
 
@@ -206,6 +209,7 @@ function IndicatorCard({
 
 export default function BrownFederalWorkspace() {
   useBrownFederalWorkspaceMetadata();
+  const { apiSessionStatus } = useAuth();
   
   const [data, setData] = useState<{
     nodes: TelemetryNode[] | null;
@@ -223,6 +227,7 @@ export default function BrownFederalWorkspace() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const fetchData = useCallback(async () => {
+    if (apiSessionStatus !== 'ready') return;
     setIsRefreshing(true);
     
     const apiBase = getApiBase();
@@ -253,13 +258,24 @@ export default function BrownFederalWorkspace() {
     });
     
     setIsRefreshing(false);
-  }, []);
+  }, [apiSessionStatus]);
 
   useEffect(() => {
+    if (apiSessionStatus === 'error') {
+      setData({
+        nodes: null,
+        packets: null,
+        nodesError: new Error('Secure workspace session unavailable'),
+        packetsError: new Error('Secure workspace session unavailable'),
+        lastRefresh: new Date(),
+      });
+      return;
+    }
+    if (apiSessionStatus !== 'ready') return;
     fetchData();
     const interval = setInterval(fetchData, 30000);
     return () => clearInterval(interval);
-  }, [fetchData]);
+  }, [apiSessionStatus, fetchData]);
 
   // Derived Metrics
   const activeNodes = useMemo(() => {
@@ -275,12 +291,12 @@ export default function BrownFederalWorkspace() {
   const onlineCount = activeNodes.filter(n => n.status === 'online').length;
   const totalCount = activeNodes.length;
 
-  const acceptedReceiptCount = data.packets?.filter(p => p.verified).length || 0;
+  const acceptedReceiptCount = data.packets?.filter(p => p.accepted ?? p.verified).length || 0;
   const totalPackets = data.packets?.length || 0;
   const receiptAcceptancePct = totalPackets > 0 ? Math.round((acceptedReceiptCount / totalPackets) * 100) : 0;
 
   const flaggedReceipts = useMemo(() => {
-    return data.packets?.filter(p => !p.verified) || [];
+    return data.packets?.filter(p => !(p.accepted ?? p.verified)) || [];
   }, [data.packets]);
 
   const newestPacket = useMemo(() => {
@@ -558,7 +574,8 @@ export default function BrownFederalWorkspace() {
                        <tbody className="divide-y divide-[#1A6FD6]/10">
                          {data.packets.map(p => {
                            const node = data.nodes?.find(n => n.node_id === p.node_id);
-                            const isAccepted = p.verified;
+                           const isAccepted = p.accepted ?? p.verified;
+                           const isCryptographicallyVerified = p.crypto_status === 'verified';
                            return (
                              <tr key={p.id} className="group hover:bg-[#1A6FD6]/5 transition-colors" data-testid={`row-packet-${p.id}`}>
                                <td className="py-3 px-5 font-mono text-[11px] text-[#8BA0B8] whitespace-nowrap">
@@ -585,9 +602,13 @@ export default function BrownFederalWorkspace() {
                                  </div>
                                </td>
                                <td className="py-3 px-5 text-right">
-                                  {isAccepted ? (
+                                  {isCryptographicallyVerified ? (
                                    <span className="inline-flex items-center justify-end gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                                      <CheckCircle2 className="w-3.5 h-3.5" /> Accepted
+                                      <CheckCircle2 className="w-3.5 h-3.5" /> Verified (Ed25519)
+                                   </span>
+                                ) : isAccepted ? (
+                                   <span className="inline-flex items-center justify-end gap-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                                      <CheckCircle2 className="w-3.5 h-3.5" /> Accepted (Legacy)
                                    </span>
                                  ) : (
                                    <span className="inline-flex items-center justify-end gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-400">
@@ -630,7 +651,7 @@ export default function BrownFederalWorkspace() {
               </a>
 
               <a 
-                href="/guardian-qs/pi-telemetry" 
+                href="/brown-federal-workspace#telemetry-activity"
                 data-testid="link-telemetry"
                 className="flex items-center justify-between p-4 bg-[#0A1628]/60 hover:bg-[#0F1F3A] border border-[#1A6FD6]/15 hover:border-[#1A6FD6]/40 rounded-xl transition-all group shadow-md"
               >
@@ -639,8 +660,8 @@ export default function BrownFederalWorkspace() {
                     <Activity className="w-5 h-5 text-[#1A6FD6]" />
                   </div>
                   <div>
-                    <h3 className="text-[#E8EDF4] font-medium text-sm">Cluster Control</h3>
-                    <p className="text-[#7A9ABE] text-xs">Deep-dive telemetry analysis</p>
+                    <h3 className="text-[#E8EDF4] font-medium text-sm">Telemetry Activity</h3>
+                    <p className="text-[#7A9ABE] text-xs">Review connected workspace signals</p>
                   </div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-[#5A7EA8] group-hover:text-[#1A6FD6] transition-colors group-hover:translate-x-1" />

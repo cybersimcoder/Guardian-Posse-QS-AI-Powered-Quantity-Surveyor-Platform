@@ -24,10 +24,10 @@ const PROGRAM_DATA = {
 };
 
 const KPI_STATS = [
-  { label: "Compliance Coverage", value: "98.5%", trend: "+0.5%", icon: ShieldCheck },
-  { label: "Sealed Receipts", value: "14,204", trend: "+124 today", icon: Lock },
-  { label: "Active Signals", value: "128", trend: "0 alerts", icon: Activity },
-  { label: "Open Submittals", value: "2", trend: "On track", icon: FileText },
+  { label: "Node Availability", value: "3 / 3", trend: "Synthetic", icon: Network },
+  { label: "Receipt Acceptance", value: "100%", trend: "Illustrative", icon: ShieldCheck },
+  { label: "Telemetry Freshness", value: "Current", trend: "Snapshot", icon: Clock },
+  { label: "Attention Required", value: "1", trend: "Review", icon: AlertTriangle },
 ];
 
 const SIGNALS = [
@@ -418,7 +418,7 @@ export default function BrownFederalDemo() {
             <span className="font-semibold text-[#6A9ED8] tracking-wider uppercase text-xs">Synthetic Demo Environment</span>
           </div>
           <p className="text-[#7A9ABE] text-xs text-center sm:text-left max-w-xl">
-            This is a public read-only demonstration. Real connected workspaces require authenticated access and are governed by contract-specific hosting and data-isolation requirements.
+            Public synthetic snapshot only — read-only, illustrative, and not connected to production telemetry. Refresh actions update this demonstration locally; real connected workspaces require authenticated access and contract-specific data isolation.
           </p>
           <div className="flex flex-wrap justify-center sm:justify-end gap-2 shrink-0">
             <a
@@ -448,7 +448,7 @@ export default function BrownFederalDemo() {
               <div>
                 <div className="flex items-center gap-3 mb-3">
                   <span className="px-2.5 py-1 rounded-full bg-[#1A6FD6]/10 border border-[#1A6FD6]/20 text-[#1A6FD6] text-[10px] font-bold tracking-widest uppercase">
-                    Program Intelligence
+                    Connected Workspace (Synthetic)
                   </span>
                   <span className="text-[#7A9ABE] text-sm font-medium">{PROGRAM_DATA.period}</span>
                 </div>
@@ -456,7 +456,7 @@ export default function BrownFederalDemo() {
                   {PROGRAM_DATA.name}
                 </h1>
                 <p className="text-[#7A9ABE] flex items-center gap-2 text-sm sm:text-base font-medium">
-                  <Database className="w-4 h-4" /> {PROGRAM_DATA.agency}
+                  <Database className="w-4 h-4" /> Operational telemetry &amp; receipt ledger · {PROGRAM_DATA.agency}
                 </p>
               </div>
               
@@ -494,7 +494,7 @@ export default function BrownFederalDemo() {
                 </motion.div>
 
                 <motion.div variants={fadeUp} className="flex-1">
-                  <Card title="Operational Signals" icon={Network} action={
+                  <Card title="Synthetic Operational Signals" icon={Network} action={
                      <div className="flex items-center gap-2">
                        <span
                          className="hidden sm:inline text-[10px] text-[#7A9ABE]"
@@ -530,7 +530,7 @@ export default function BrownFederalDemo() {
                 </motion.div>
 
                 <motion.div variants={fadeUp} className="flex-1">
-                  <Card title="Evidence Ledger" icon={Server} action={
+                  <Card title="Simulated Evidence Ledger" icon={Server} action={
                     <div className="flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" />
                        <span className="text-[10px] text-emerald-400 uppercase tracking-widest font-semibold">Simulated sequence</span>

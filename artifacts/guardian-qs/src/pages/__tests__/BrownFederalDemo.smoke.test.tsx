@@ -25,8 +25,12 @@ describe("Brown Federal public platform demo", () => {
     expect(screen.getByText("BROWN FEDERAL")).toBeTruthy();
     expect(screen.getByText("Synthetic Demo Environment")).toBeTruthy();
     expect(screen.getByText("Project OLYMPUS")).toBeTruthy();
-    expect(screen.getByText(/public read-only demonstration/i)).toBeTruthy();
+    expect(screen.getByText(/public synthetic snapshot only/i)).toBeTruthy();
     expect(screen.getByText(/all data presented is simulated/i)).toBeTruthy();
+    expect(screen.getByText("Node Availability")).toBeTruthy();
+    expect(screen.getByText("Receipt Acceptance")).toBeTruthy();
+    expect(screen.getByText("Telemetry Freshness")).toBeTruthy();
+    expect(screen.getByText("Attention Required")).toBeTruthy();
     expect(document.title).toBe("Brown Federal Services | Federal Program Intelligence Demo");
 
     const visibleText = document.body.textContent ?? "";

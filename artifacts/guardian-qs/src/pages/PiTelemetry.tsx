@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import {
   Cpu, Radio, Server, Wifi, WifiOff, Activity,
@@ -79,61 +80,101 @@ export default function PiTelemetry() {
   const [hubUrl, setHubUrl] = useState("");
   const [relayUrl, setRelayUrl] = useState("http://pi-relay-ip:8421");
   const [activeTab, setActiveTab] = useState<"topology" | "stream" | "install" | "patents">("topology");
-  const sseRef = useRef<EventSource | null>(null);
   const streamRef = useRef<HTMLDivElement>(null);
+  const { isLoaded, isSignedIn, apiSessionStatus } = useAuth();
 
   const api = getApiBase();
 
   const fetchNodes = useCallback(async () => {
+    if (apiSessionStatus !== "ready") return;
     try {
-      const r = await fetch(`${api}/api/telemetry/nodes`);
+      const r = await fetch(`${api}/api/telemetry/nodes`, { credentials: "include" });
+      if (!r.ok) throw new Error(`Telemetry nodes HTTP ${r.status}`);
       const d = await r.json();
       setNodes(d.nodes ?? []);
     } catch { /* ignore */ }
     finally { setLoadingNodes(false); }
-  }, [api]);
+  }, [api, apiSessionStatus]);
 
   const fetchPackets = useCallback(async () => {
+    if (apiSessionStatus !== "ready") return;
     try {
-      const r = await fetch(`${api}/api/telemetry/packets?limit=30`);
+      const r = await fetch(`${api}/api/telemetry/packets?limit=30`, { credentials: "include" });
+      if (!r.ok) throw new Error(`Telemetry packets HTTP ${r.status}`);
       const d = await r.json();
       setPackets(d.packets ?? []);
     } catch { /* ignore */ }
-  }, [api]);
+  }, [api, apiSessionStatus]);
 
-  // SSE stream
+  // Authenticated SSE stream. The browser sends the signed Clerk session cookie;
+  // fetch keeps the session out of query strings and supports streamed parsing.
   useEffect(() => {
-    const es = new EventSource(`${api}/api/telemetry/stream`);
-    sseRef.current = es;
+    if (!isLoaded || !isSignedIn || apiSessionStatus !== "ready") {
+      setSseStatus("disconnected");
+      return;
+    }
 
-    es.onopen = () => setSseStatus("connected");
-    es.onerror = () => setSseStatus("disconnected");
-
-    es.onmessage = (ev) => {
+    const controller = new AbortController();
+    const consume = async () => {
+      setSseStatus("connecting");
       try {
-        const msg = JSON.parse(ev.data);
-        if (msg.type === "connected") return;
-        if (msg.type === "packet") {
-          const pkt: TelemetryPacket = {
-            id: msg.id,
-            node_id: msg.nodeId,
-            epoch_seq: msg.epochSeq,
-            payload: msg.payload ?? {},
-            crta_hash: msg.crtaHash ?? "",
-            verified: true,
-            received_at: msg.receivedAt ?? new Date().toISOString(),
-          };
-          setLivePackets(prev => [pkt, ...prev].slice(0, 50));
-          // Refresh node list when new packet arrives
-          fetchNodes();
+        const response = await fetch(`${api}/api/telemetry/stream`, {
+          credentials: "include",
+          signal: controller.signal,
+        });
+        if (!response.ok || !response.body) throw new Error(`Telemetry stream HTTP ${response.status}`);
+        setSseStatus("connected");
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        while (!controller.signal.aborted) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split("\n\n");
+          buffer = events.pop() ?? "";
+          for (const event of events) {
+            const data = event
+              .split("\n")
+              .filter((line) => line.startsWith("data:"))
+              .map((line) => line.slice(5).trim())
+              .join("\n");
+            if (!data) continue;
+            try {
+              const msg = JSON.parse(data);
+              if (msg.type !== "packet") continue;
+              const pkt: TelemetryPacket = {
+                id: msg.id,
+                node_id: msg.nodeId,
+                epoch_seq: msg.epochSeq,
+                payload: msg.payload ?? {},
+                crta_hash: msg.crtaHash ?? "",
+                verified: msg.verification?.status === "verified",
+                received_at: msg.receivedAt ?? new Date().toISOString(),
+              };
+              setLivePackets(prev => [pkt, ...prev].slice(0, 50));
+              fetchNodes();
+            } catch { /* ignore malformed event */ }
+          }
         }
-      } catch { /* ignore */ }
+      } catch {
+        if (!controller.signal.aborted) setSseStatus("disconnected");
+      }
     };
 
-    return () => { es.close(); setSseStatus("disconnected"); };
-  }, [api, fetchNodes]);
+    void consume();
+    return () => {
+      controller.abort();
+      setSseStatus("disconnected");
+    };
+  }, [api, apiSessionStatus, fetchNodes, isLoaded, isSignedIn]);
 
-  useEffect(() => { fetchNodes(); fetchPackets(); }, [fetchNodes, fetchPackets]);
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn || apiSessionStatus !== "ready") return;
+    fetchNodes();
+    fetchPackets();
+  }, [apiSessionStatus, fetchNodes, fetchPackets, isLoaded, isSignedIn]);
 
   // Auto-scroll stream
   useEffect(() => {

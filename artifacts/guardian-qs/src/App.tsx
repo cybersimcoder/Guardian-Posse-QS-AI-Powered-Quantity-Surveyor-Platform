@@ -1076,7 +1076,7 @@ function Router() {
   if (normalized === "/brown-federal-demo") return <BrownFederalDemo />;
   if (normalized === "/brown-federal-workspace") {
     if (isOfflineMode) return <BrownFederalAccessUnavailable />;
-    return <ClerkGate><BrownFederalWorkspace /></ClerkGate>;
+    return <ClerkGate><AuthProvider><BrownFederalWorkspace /></AuthProvider></ClerkGate>;
   }
   if (normalized === "/recruiting") { window.location.href = "/kojie-tools/recruiting"; return null; }
   // In offline mode there is no Clerk — skip sign-in/up pages (they crash

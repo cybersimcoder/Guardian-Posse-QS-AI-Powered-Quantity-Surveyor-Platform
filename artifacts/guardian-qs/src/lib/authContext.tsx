@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useClerk, useUser } from "@clerk/react";
 import { getApiBase } from "./api";
 
@@ -14,6 +14,8 @@ interface AuthContextValue {
   isLoaded: boolean;
   /** true when a user is actively signed in (always false in offline mode) */
   isSignedIn: boolean;
+  /** state of the verified Clerk browser session used by protected requests */
+  apiSessionStatus: "loading" | "ready" | "error";
 }
 
 // Exported so page components can guard bare Clerk hook calls without importing
@@ -26,27 +28,8 @@ export const AuthContext = createContext<AuthContextValue>({
   openBillingPortal: undefined,
   isLoaded: true,
   isSignedIn: false,
+  apiSessionStatus: "ready",
 });
-
-async function exchangeClerkToken(clerkUserId: string, apiBase: string): Promise<boolean> {
-  try {
-    const res = await fetch(`${apiBase}/api/auth/clerk-exchange`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clerkUserId }),
-    });
-    if (!res.ok) return false;
-    const data = await res.json();
-    if (data.token) {
-      localStorage.setItem("gp_token", data.token);
-      return true;
-    }
-    return false;
-  } catch {
-    // non-fatal — API calls will fail gracefully with 401; will retry next render
-    return false;
-  }
-}
 
 // ── Online inner component — only ever rendered when ClerkProvider is present ─
 function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
@@ -55,23 +38,18 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   const email = user?.primaryEmailAddress?.emailAddress ?? "";
   const isSignedIn = isLoaded && !!user;
   const basePath = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
-  const exchangedRef = useRef<string | null>(null);
+  const [apiSessionStatus, setApiSessionStatus] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
-    if (!isLoaded || !user?.id) return;
-    if (exchangedRef.current === user.id) return;
-    // Don't mark the exchange as done until it actually succeeds.
-    // This allows the effect to retry on the next render if the API was temporarily down.
-    const userId = user.id;
-    const apiBase = getApiBase();
-    exchangeClerkToken(userId, apiBase).then((ok) => {
-      if (ok) exchangedRef.current = userId;
-    });
+    if (!isLoaded) return;
+    // Browser API access is verified by Clerk's signed session cookie on the
+    // API server. Never mint a bearer token from a client-provided user ID.
+    setApiSessionStatus(user?.id ? "ready" : "error");
   }, [isLoaded, user?.id]);
 
   function signOut() {
     localStorage.removeItem("gp_token");
-    exchangedRef.current = null;
+    setApiSessionStatus("error");
     clerkSignOut({ redirectUrl: basePath || "/" });
   }
 
@@ -95,7 +73,7 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ userEmail: email, signOut, openBillingPortal, isLoaded, isSignedIn }}>
+    <AuthContext.Provider value={{ userEmail: email, signOut, openBillingPortal, isLoaded, isSignedIn, apiSessionStatus }}>
       {children}
     </AuthContext.Provider>
   );
@@ -106,7 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   if (isOfflineMode) {
     // No ClerkProvider ancestor on the Pi — provide safe stub values.
     return (
-      <AuthContext.Provider value={{ userEmail: "", signOut: () => {}, openBillingPortal: undefined, isLoaded: true, isSignedIn: false }}>
+      <AuthContext.Provider value={{ userEmail: "", signOut: () => {}, openBillingPortal: undefined, isLoaded: true, isSignedIn: false, apiSessionStatus: "ready" }}>
         {children}
       </AuthContext.Provider>
     );
