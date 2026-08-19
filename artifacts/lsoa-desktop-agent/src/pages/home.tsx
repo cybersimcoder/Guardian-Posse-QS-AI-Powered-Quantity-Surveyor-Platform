@@ -176,6 +176,9 @@ const INSTALL_STEPS = [
   },
 ];
 
+const CANONICAL_PRODUCT_PATH = '/sovereign-desktop-agent';
+const GUARDIAN_HUB_PATH = '/lsoa-dashboard';
+
 // ── main page ─────────────────────────────────────────────────────────────────
 export default function Home() {
   const { toast } = useToast();
@@ -242,7 +245,7 @@ export default function Home() {
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
             <div className="inline-flex items-center gap-3 px-4 py-2 border border-emerald-500/25 bg-emerald-500/8 rounded-full">
               <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="font-mono text-xs text-emerald-400 tracking-wider">GUARDIAN POSSE — LSOA DESKTOP AGENT</span>
+              <span className="font-mono text-xs text-emerald-400 tracking-wider">GUARDIAN POSSE — SOVEREIGN DESKTOP AGENT · INSTALL & OPERATIONS</span>
             </div>
           </motion.div>
 
@@ -253,9 +256,9 @@ export default function Home() {
             transition={{ delay: 0.1 }}
             className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 leading-[1.1]"
           >
-            Your AI assistant<br />
-            <span className="text-emerald-400">runs on your machine.</span><br />
-            <span className="text-white/50 text-4xl md:text-5xl lg:text-6xl font-normal">Everything it does is proved.</span>
+            Deploy the Sovereign<br />
+            <span className="text-emerald-400">Desktop Agent.</span><br />
+            <span className="text-white/50 text-4xl md:text-5xl lg:text-6xl font-normal">Local-first. Governed. Proved.</span>
           </motion.h1>
 
           {/* LSOA spelled out */}
@@ -287,9 +290,10 @@ export default function Home() {
             transition={{ delay: 0.3 }}
             className="text-lg text-white/60 max-w-2xl mb-10 leading-relaxed"
           >
-            LSOA connects to Microsoft 365, Zapier, your local AI models, and your Pi network —
-            all from one agent that lives on your desktop. Every action it takes is cryptographically
-            sealed and mapped to your CMMC / NIST compliance evidence automatically.
+            LSOA is the Local Sovereign Operator Agent inside the Guardian Posse Sovereign Desktop
+            Agent. This public page is the install, connection, evidence, and Hub activation guide.
+            The complete product architecture and ten capability modules live in the canonical
+            Sovereign Desktop Agent experience.
           </motion.p>
 
           <motion.div
@@ -303,18 +307,78 @@ export default function Home() {
               className="bg-emerald-500 hover:bg-emerald-400 text-black font-semibold h-12 px-8 text-base"
               onClick={() => document.getElementById('install')?.scrollIntoView({ behavior: 'smooth' })}
             >
-              Install it now — 90 seconds
+              Install & activate
               <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="border-white/20 text-white/80 hover:bg-white/5 h-12 px-8 text-base"
-              onClick={() => document.getElementById('launch')?.scrollIntoView({ behavior: 'smooth' })}
+            <a
+              href={CANONICAL_PRODUCT_PATH}
+              className="inline-flex h-12 items-center justify-center rounded-md border border-white/20 px-8 text-base font-medium text-white/80 transition-colors hover:bg-white/5 hover:text-white"
             >
-              Launch to Hub
-            </Button>
+              Explore the full architecture
+              <ExternalLink className="ml-2 w-4 h-4" />
+            </a>
+            <a
+              href={GUARDIAN_HUB_PATH}
+              className="inline-flex h-12 items-center justify-center px-2 text-sm font-mono text-emerald-400 transition-colors hover:text-emerald-300"
+            >
+              Open Guardian Hub →
+            </a>
           </motion.div>
+        </div>
+      </section>
+
+      {/* ── CANONICAL PRODUCT BRIDGE ──────────────────────────────────────── */}
+      <section className="px-6 md:px-12 lg:px-20 py-20 border-b border-white/8 bg-white/[0.02]">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
+            <div className="max-w-3xl">
+              <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">ONE PRODUCT · TWO OPERATIONAL VIEWS</p>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">The Hub guards from outside. The Desktop Agent guards from inside.</h2>
+              <p className="text-white/55 text-base md:text-lg leading-relaxed">
+                The Guardian Hub observes internet-facing posture, relay health, and reported telemetry.
+                The Sovereign Desktop Agent sees LAN broadcasts, inside-facing services, and subnet behavior.
+                Reconciliation between both views exposes conditions neither can prove alone.
+              </p>
+            </div>
+            <a
+              href={CANONICAL_PRODUCT_PATH}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-5 py-3 text-sm font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/15"
+            >
+              See the complete capability map
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-4">
+            {[
+              {
+                label: 'Guardian Hub · outside view',
+                detail: 'Internet exposure, relay identity, reported health, and command-channel status.',
+                color: 'border-blue-500/30 bg-blue-500/8 text-blue-300',
+              },
+              {
+                label: 'Desktop Agent · inside view',
+                detail: 'ARP and mDNS presence, LAN services, local traffic, tools, and governed actions.',
+                color: 'border-emerald-500/30 bg-emerald-500/8 text-emerald-300',
+              },
+              {
+                label: 'Reconciled · complete view',
+                detail: 'Inside/outside divergence, rogue devices, silent failures, and sealed evidence.',
+                color: 'border-amber-500/30 bg-amber-500/8 text-amber-300',
+              },
+            ].map(item => (
+              <div key={item.label} className={`rounded-xl border p-5 ${item.color}`}>
+                <p className="font-mono text-xs uppercase tracking-wider mb-3">{item.label}</p>
+                <p className="text-sm leading-relaxed text-white/60">{item.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono">
+            <span className="text-emerald-400">● CORE SERVICES OPERATIONAL</span>
+            <span className="text-amber-300">● DESKTOP DISTRIBUTION · CONTROLLED RELEASE</span>
+            <span className="text-white/35">No capability claim relies on a mock interface.</span>
+          </div>
         </div>
       </section>
 
@@ -324,8 +388,8 @@ export default function Home() {
 
           <div className="mb-14">
             <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">INSTALLATION</p>
-            <h2 className="text-4xl font-bold mb-3">How to install it on your machine</h2>
-            <p className="text-white/50 text-lg">Four steps. The hardest part is choosing your AI model.</p>
+            <h2 className="text-4xl font-bold mb-3">Install and activate it on your machine</h2>
+            <p className="text-white/50 text-lg">Four steps from local deployment to the reconciled Guardian Hub view.</p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
@@ -355,7 +419,7 @@ export default function Home() {
                           if (step.cta?.includes('Hub')) {
                             document.getElementById('launch')?.scrollIntoView({ behavior: 'smooth' });
                           } else {
-                            document.getElementById('early-access')?.scrollIntoView({ behavior: 'smooth' });
+                            document.getElementById('release-access')?.scrollIntoView({ behavior: 'smooth' });
                           }
                         }}
                       >
@@ -809,7 +873,7 @@ export default function Home() {
               },
               {
                 q: 'Is this production-ready right now?',
-                a: 'The backend is live. Session management, model discovery, action sealing, the audit chain, CMMC/NIST control mapping, and compliance evidence export are all running in production and verified. The desktop installer app and the Microsoft 365 Graph bridge are still in progress — those are the pieces you\'re signing up for early access to. Everything else is not a mockup.',
+                a: 'The operating core is live: session management, model discovery, action sealing, the audit chain, CMMC/NIST control mapping, and compliance evidence export are implemented. Desktop binaries and the Microsoft 365 Graph bridge remain in controlled release validation. This page separates what is operational now from what still requires installer access; it does not present a mock interface as a finished capability.',
               },
             ].map(({ q, a }) => (
               <details key={q} className="group py-5">
@@ -824,13 +888,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── EARLY ACCESS ─────────────────────────────────────────────────── */}
-      <section id="early-access" className="px-6 md:px-12 lg:px-20 py-24 bg-white/[0.02]">
+      {/* ── CONTROLLED RELEASE ACCESS ─────────────────────────────────────── */}
+      <section id="release-access" className="px-6 md:px-12 lg:px-20 py-24 bg-white/[0.02]">
         <div className="max-w-xl mx-auto">
           <div className="text-center mb-10">
-            <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">EARLY ACCESS</p>
-            <h2 className="text-3xl font-bold mb-3">Get the installer</h2>
-            <p className="text-white/50">We will send you the binary before public release.</p>
+            <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">CONTROLLED DESKTOP RELEASE</p>
+            <h2 className="text-3xl font-bold mb-3">Request installer access</h2>
+            <p className="text-white/50">The operating core is live. Desktop binaries are distributed while release validation is completed.</p>
           </div>
 
           {form.success ? (
@@ -840,8 +904,8 @@ export default function Home() {
               className="text-center py-12 border border-emerald-500/25 bg-emerald-500/8 rounded-xl"
             >
               <CheckCircle className="w-10 h-10 text-emerald-400 mx-auto mb-3" />
-              <h3 className="text-xl font-semibold text-emerald-400 mb-2">You are on the list</h3>
-              <p className="text-white/45 text-sm">We reach out to you before anyone else.</p>
+              <h3 className="text-xl font-semibold text-emerald-400 mb-2">Installer request received</h3>
+              <p className="text-white/45 text-sm">We will follow up with the appropriate release and activation path.</p>
             </motion.div>
           ) : (
             <form onSubmit={submit} className="space-y-4">
@@ -890,7 +954,7 @@ export default function Home() {
                 disabled={form.loading}
                 className="w-full h-11 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold mt-2"
               >
-                {form.loading ? 'Sending…' : 'Get the installer'}
+                {form.loading ? 'Sending…' : 'Request installer access'}
               </Button>
             </form>
           )}
@@ -899,8 +963,10 @@ export default function Home() {
 
       {/* ── FOOTER ───────────────────────────────────────────────────────── */}
       <footer className="px-6 py-8 border-t border-white/8 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <p className="font-mono text-xs text-white/25">Guardian Posse © 2026 — LSOA Desktop Agent</p>
+        <p className="font-mono text-xs text-white/25">Guardian Posse © 2026 — Sovereign Desktop Agent · LSOA</p>
         <div className="flex items-center gap-4 font-mono text-xs text-white/25">
+          <a href={CANONICAL_PRODUCT_PATH} className="hover:text-white/50 transition-colors">Product architecture</a>
+          <span>•</span>
           <span>GP-NP-134</span>
           <span>•</span>
           <span>GP-#2250–#2259</span>

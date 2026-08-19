@@ -200,7 +200,7 @@ export default function SovereignDesktopAgent() {
         {/* ── HERO ──────────────────────────────────────────────────────────── */}
         <div style={{ textAlign: "center", marginBottom: 64 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "5px 16px", borderRadius: 999, background: "rgba(0,200,160,0.10)", border: "1px solid rgba(0,200,160,0.28)", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.18em", fontWeight: 700, marginBottom: 20 }}>
-            ◉ LOCAL SOVEREIGN OPERATOR AGENT — EARLY ACCESS 2026
+            ◉ LOCAL SOVEREIGN OPERATOR AGENT — PRODUCTION CAPABILITY MAP
           </div>
 
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(42px, 6.5vw, 78px)", fontWeight: 700, lineHeight: 1.0, margin: "0 auto 18px", letterSpacing: "-0.025em", maxWidth: 1000 }}>
@@ -225,9 +225,25 @@ export default function SovereignDesktopAgent() {
             ))}
           </div>
 
-          <div style={{ marginTop: 36, display: "inline-flex", alignItems: "center", gap: 12, padding: "16px 28px", background: primaryDim, border: `1px solid ${primaryBorder}`, borderRadius: 16, cursor: "default" }}>
-            <div style={{ width: 10, height: 10, borderRadius: "50%", background: gold, boxShadow: `0 0 10px ${gold}` }} />
-            <span style={{ fontSize: 14, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 700, letterSpacing: "0.06em" }}>Coming Q4 2026 — Early access opens soon</span>
+          <div style={{ marginTop: 30, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
+            <a
+              href="/lsoa-desktop-agent/#install"
+              style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "13px 22px", background: primaryDim, border: `1px solid ${primaryBorder}`, borderRadius: 12, color: primary, fontSize: 12, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, textDecoration: "none", letterSpacing: "0.05em" }}
+            >
+              Install & activation guide →
+            </a>
+            <a
+              href="/lsoa-dashboard"
+              style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "13px 22px", background: card, border: `1px solid ${border}`, borderRadius: 12, color: mutedHi, fontSize: 12, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, textDecoration: "none", letterSpacing: "0.05em" }}
+            >
+              Open Guardian Hub →
+            </a>
+          </div>
+
+          <div style={{ marginTop: 18, display: "inline-flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 14, padding: "13px 22px", background: primaryDim, border: `1px solid ${primaryBorder}`, borderRadius: 14, cursor: "default" }}>
+            <span style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.06em" }}>● CORE SERVICES OPERATIONAL</span>
+            <span style={{ color: muted }}>·</span>
+            <span style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 700, letterSpacing: "0.06em" }}>DESKTOP DISTRIBUTION · CONTROLLED RELEASE</span>
           </div>
         </div>
 
@@ -430,7 +446,7 @@ export default function SovereignDesktopAgent() {
               { label: "Patent application", value: "GP-NP-134 · preparing" },
               { label: "Invention range", value: "GP-#2250 – GP-#2259" },
               { label: "Filing date", value: "2026-08-15" },
-              { label: "Status", value: "Concept · Early Access 2026" },
+              { label: "Status", value: "Core operational · desktop distribution controlled release" },
             ].map(item => (
               <div key={item.label} style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
                 <span style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700, flexShrink: 0 }}>{item.label}</span>
@@ -448,7 +464,7 @@ export default function SovereignDesktopAgent() {
             <span style={{ color: primary }}>Your machine, your rules.</span>
           </h2>
           <p style={{ fontSize: 14, color: mutedHi, lineHeight: 1.65, margin: "0 auto 24px", maxWidth: 560 }}>
-            The GP Sovereign Desktop Agent is in active development. Early access opens to Guardian Posse subscribers first. No cloud lock-in. No subscription for the local features. One download.
+            The GP Sovereign Desktop Agent operating core is implemented. Desktop binaries and the Microsoft 365 Graph bridge remain in controlled release validation. No cloud lock-in. Local operation remains the default.
           </p>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, flexWrap: "wrap" }}>
             <button
@@ -458,8 +474,16 @@ export default function SovereignDesktopAgent() {
               onMouseLeave={e => (e.currentTarget.style.background = "rgba(0,200,160,0.20)")}
             >
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: gold, boxShadow: `0 0 10px ${gold}` }} />
-              <span style={{ fontSize: 14, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 700, letterSpacing: "0.06em" }}>Request early access →</span>
+              <span style={{ fontSize: 14, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 700, letterSpacing: "0.06em" }}>Request installer access →</span>
             </button>
+            <a
+              href="/lsoa-desktop-agent/#install"
+              style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "16px 28px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 14, cursor: "pointer", textDecoration: "none", transition: "background 0.2s" }}
+              onMouseEnter={e => (e.currentTarget.style.background = card)}
+              onMouseLeave={e => (e.currentTarget.style.background = cardDeep)}
+            >
+              <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: mutedHi, fontWeight: 700, letterSpacing: "0.06em" }}>Install & activation guide →</span>
+            </a>
             <a
               href="/lsoa-dashboard"
               style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "16px 28px", background: primaryDim, border: `1px solid ${primaryBorder}`, borderRadius: 14, cursor: "pointer", textDecoration: "none", transition: "background 0.2s" }}
@@ -491,7 +515,7 @@ export default function SovereignDesktopAgent() {
               <div style={{ fontSize: 32, marginBottom: 16 }}>✓</div>
               <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 700, color: fg, margin: "0 0 10px" }}>You're on the list.</h3>
               <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6, margin: "0 0 24px" }}>
-                We reach out before anyone else. Expect an email when early access opens — usually 48h before the public announcement.
+                Your installer request is recorded. We will follow up with the appropriate controlled release and activation path.
               </p>
               <button onClick={() => setShowModal(false)} style={{ padding: "10px 24px", background: primaryDim, border: `1px solid ${primary}`, borderRadius: 10, color: primary, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", cursor: "pointer", fontWeight: 700 }}>
                 Close
@@ -499,9 +523,9 @@ export default function SovereignDesktopAgent() {
             </div>
           ) : (
             <form onSubmit={handleEarlyAccess}>
-              <div style={{ fontSize: 9, color: primary, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>GP Sovereign Desktop Agent · Early Access</div>
+              <div style={{ fontSize: 9, color: primary, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>GP Sovereign Desktop Agent · Controlled Release</div>
               <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 700, color: fg, margin: "0 0 20px", lineHeight: 1.1 }}>
-                Reserve your spot before we go wide.
+                Request the desktop installer.
               </h3>
 
               <div style={{ marginBottom: 14 }}>
@@ -555,7 +579,7 @@ export default function SovereignDesktopAgent() {
                   type="submit" disabled={submitting}
                   style={{ flex: 1, padding: "13px 0", background: submitting ? primaryDim : "rgba(0,200,160,0.20)", border: `1px solid ${primary}`, borderRadius: 10, color: primary, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", cursor: submitting ? "not-allowed" : "pointer", fontWeight: 700 }}
                 >
-                  {submitting ? "Saving…" : "Request early access →"}
+                  {submitting ? "Saving…" : "Request installer access →"}
                 </button>
                 <button
                   type="button" onClick={() => setShowModal(false)}
