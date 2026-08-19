@@ -27,6 +27,12 @@ Each candidate has an internal review packet in Markdown and DOCX, a filing-orie
 provisional-specification DOCX, a matching three-sheet black-and-white drawing PDF, and
 a deterministic drawing source specification.
 
+This tranche is the second half of the fixed forty-candidate architecture. The
+`GP-MEZA-01-40-CONNECTION-MAP.md` document is the single portfolio map. It treats the
+GP-MEZA-20 incident-closure receipt as typed context that may be indexed to the network-path
+provenance beginning at GP-MEZA-21, without making either candidate a required element of
+the other or merging their inventive centers.
+
 ## Required before filing each application
 
 - [ ] Confirm the exact legal inventor name, residence, and mailing address for the
@@ -40,6 +46,9 @@ a deterministic drawing source specification.
   every networking, video, compression, graph, and media-evidence component.
 - [ ] Conduct a candidate-specific prior-art and freedom-to-operate review. Do not rely on
   the packet’s technical mechanism or naming alone as a patentability conclusion.
+- [ ] Confirm that every cross-chain edge is a scoped technical handoff and not an
+  unsupported priority claim, claim merger, inventorship conclusion, or representation that
+  all forty candidates must be filed separately.
 - [ ] Add measured codec or network-performance statements only if a dated, reproducible
   record supports the exact claim. The current drafts intentionally make no speed claim.
 - [ ] Confirm that no third-party codec, patent, code, terminology, or IP is incorporated

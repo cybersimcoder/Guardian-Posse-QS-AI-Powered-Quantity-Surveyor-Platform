@@ -274,20 +274,406 @@ PACKETS = [
 ]
 
 
+# Candidate-specific architecture for the first twenty. These records keep each
+# invention centered on one technical decision boundary while making typed
+# predecessor/successor handoffs explicit. The handoffs describe portfolio
+# relationships only; they do not assert priority, claim merger, or patentability.
+FIRST_TWENTY_ARCHITECTURE = {
+    "01": {
+        "input": "a versioned control interpretation, declared system boundary, and optional predecessor digest",
+        "boundary": "execution admission at the point where typed predicates and evidence dependencies are resolved",
+        "states": "SATISFIED, OUT_OF_BOUNDARY, VERSION_MISMATCH, MISSING_PREDICATE, or UNRESOLVED_EVIDENCE",
+        "receipt": "the control version, boundary digest, compiled node identifiers, unresolved edges, decision state, and predecessor digest",
+        "handoff": "The execution receipt and unresolved evidence requests form typed inputs to GP-MEZA-02; GP-MEZA-01 does not decide whether a returned artifact is fresh or competent.",
+        "target": "GP-MEZA-02",
+        "embodiment": "An access-control interpretation identifies a protected system boundary, a policy version, executable predicates, and required evidence dependencies. The compiler assigns stable identifiers to those nodes. If a required collector result is absent, the run remains UNRESOLVED_EVIDENCE and the receipt identifies the missing edge; it is not converted into a passing control result.",
+        "alternatives": "A graph may be represented as adjacency records, typed tuples, or another machine-readable form, provided unresolved dependencies remain explicit and the control version and boundary stay bound to the decision.",
+        "scope": "This candidate does not determine evidence freshness, reconcile observers, or compose an auditor export; those are separate decision boundaries in GP-MEZA-02 through GP-MEZA-04.",
+    },
+    "02": {
+        "input": "an evidence reference, requested control scope, collection metadata, collection-authority record, and predecessor digest",
+        "boundary": "evidence-use admission at the point where every fitness-vector dimension is evaluated against the requested control window",
+        "states": "USABLE, STALE, UNAUTHORIZED_COLLECTOR, SCOPE_MISMATCH, PREDECESSOR_MISMATCH, or CONTEXT_INCOMPETENT",
+        "receipt": "the evidence digest, fitness-vector dimensions, applicable validity window, failed dimension, use decision, and predecessor digest",
+        "handoff": "The reason-coded evidence-use receipt can become an observation input to GP-MEZA-03; GP-MEZA-02 does not resolve disagreement between independently competent observers.",
+        "target": "GP-MEZA-03",
+        "embodiment": "A referenced artifact is within its nominal date window, but its collector authorization expired before collection. The gate constructs the fitness vector, preserves the otherwise passing dimensions, emits UNAUTHORIZED_COLLECTOR for the failed authority dimension, and prevents the artifact from silently satisfying the requested control.",
+        "alternatives": "Fitness dimensions may be represented as typed fields, a bit set with reason records, or a constrained graph, provided a failed dimension remains attributable and cannot be masked by a passing aggregate score.",
+        "scope": "This candidate separates evidence existence from evidence usability. It does not compile the underlying control, select a truth source, or determine the contents of a least-disclosure export.",
+    },
+    "03": {
+        "input": "inside-node and outside-service observations with source identity, scope, confidence context, timestamps, and a declared alignment window",
+        "boundary": "reconciliation at the point where aligned observations are classified without allowing either observer to become the default truth source",
+        "states": "AGREEMENT, DELAY, ABSENCE, CONTRADICTION, WINDOW_MISMATCH, or VERIFICATION_REQUIRED",
+        "receipt": "both source observations, alignment-window data, confidence context, divergence class, selected verification route, and predecessor digest",
+        "handoff": "The sealed reconciliation record supplies a bounded disagreement or agreement state to GP-MEZA-04; GP-MEZA-03 does not decide what an auditor is authorized to receive.",
+        "target": "GP-MEZA-04",
+        "embodiment": "An inside observer reports that a configuration state is present while an outside observer reports it absent during an overlapping observation window. The resolver retains both observations, classifies whether the difference is delay, absence, or contradiction, and emits a specific verification route instead of choosing the newer timestamp as truth.",
+        "alternatives": "The observers may be local, edge, or authorized service components, and alignment may use bounded windows or uncertainty intervals, provided the original views and the basis for the divergence class remain reviewable.",
+        "scope": "This candidate resolves a dual-view compliance observation. It does not perform the broader sovereign telemetry ranking of GP-MEZA-19 or the network-twin reconciliation of GP-MEZA-23.",
+    },
+    "04": {
+        "input": "an authorized audit scope, control-to-evidence receipts, reconciliation records, disclosure rules, and evidence-slice references",
+        "boundary": "package release at the point where every requested scope item is mapped to an included, redacted, or explicitly unresolved manifest entry",
+        "states": "RELEASABLE, SCOPE_UNAUTHORIZED, EVIDENCE_OMITTED, REDACTION_UNRESOLVED, HASH_MISMATCH, or VERIFIER_INCOMPLETE",
+        "receipt": "the requested scope, included evidence-slice digests, redaction rules and reasons, unresolved entries, package hash, and independent verification instructions",
+        "handoff": "An authorized proof-package manifest may provide evidence context to GP-MEZA-05, but it transfers no agent authority and does not authorize an AI action.",
+        "target": "GP-MEZA-05",
+        "embodiment": "An auditor requests evidence for a defined control subset. The composer resolves permitted slices, replaces a restricted field with a reason-coded redaction entry, binds each included slice and unresolved item into the manifest, and withholds release if a requested item has no included, redacted, or unresolved disposition.",
+        "alternatives": "Evidence may be copied, referenced, or selectively disclosed, provided the manifest preserves the requested scope, disposition of every item, integrity relationships, and verifier instructions.",
+        "scope": "This candidate concerns least-disclosure package completeness and verification. It does not determine whether the source control executed or whether an AI actor may consume the package.",
+    },
+    "05": {
+        "input": "a proposed AI action, agent identity, role assignment, policy epoch, permitted tool scope, resource ceiling, and predecessor evidence context",
+        "boundary": "action compilation before any executor receives the action, with every authority, capability, policy, and resource edge resolved",
+        "states": "AUTHORIZED, OUT_OF_SCOPE, AUTHORITY_MISSING, CAPABILITY_DENIED, BUDGET_EXCEEDED, or POLICY_EPOCH_STALE",
+        "receipt": "the proposal digest, agent and role identifiers, authority graph, policy epoch, capability edges, resource decision, and authorization or denial state",
+        "handoff": "The compiled action and its governance receipt become the intervention context for GP-MEZA-06; authorization by GP-MEZA-05 is not a substitute for human intervention when policy requires it.",
+        "target": "GP-MEZA-06",
+        "embodiment": "An agent proposes changing a protected setting with a named tool. The compiler expands the agent role, allowed capability, resource ceiling, and current policy epoch into an authority graph. A missing capability edge yields CAPABILITY_DENIED before execution, while an authorized graph is sealed without granting authority beyond the compiled action.",
+        "alternatives": "Authority may be represented by typed graph edges, capability records, or an equivalent constrained structure, provided policy changes invalidate rather than silently mutate a previously compiled action.",
+        "scope": "Within the Gov^rnd and AI Governor portfolio context, this candidate governs proposal-to-authority compilation. It does not claim that an authorized agent is inherently safe, correct, aligned, compliant, or certified.",
+    },
+    "06": {
+        "input": "a compiled action receipt, proposal digest, model and configuration context, policy version, human authority record, and interruptible action state",
+        "boundary": "human intervention at the exact action state where an authorized person can approve, hold, override, cancel, or escalate",
+        "states": "APPROVED, HELD, OVERRIDDEN, CANCELLED, ESCALATED, EXECUTION_PREVENTED, or POST_ACTION_UNVERIFIED",
+        "receipt": "the proposal and compiled-action digests, model/configuration context, human authority, intervention type and time, resulting action state, and post-action check",
+        "handoff": "The intervention receipt supplies an independent role event to GP-MEZA-07; GP-MEZA-06 does not decide whether the same principal improperly occupies another role in the action chain.",
+        "target": "GP-MEZA-07",
+        "embodiment": "A compiled action reaches an interruptible pre-execution state. An authorized reviewer places a hold, and the system binds that intervention to the exact proposal, model/configuration context, and policy version. If execution was prevented, the receipt preserves that fact; if later resumed, a new receipt links the authorized decision and post-action verification.",
+        "alternatives": "Intervention can occur before execution, at a bounded checkpoint, or during an escalation path, provided the system identifies the exact action state and does not infer approval from silence.",
+        "scope": "This candidate records a human intervention boundary. It does not compile agent authority, enforce separation of duty across the full graph, or prove that the underlying model decision was correct.",
+    },
+    "07": {
+        "input": "an action graph containing proposal, authorization, intervention, execution, and attestation roles together with principal and delegation identities",
+        "boundary": "whole-chain role admission after delegated identities are expanded and forbidden role combinations are evaluated",
+        "states": "SEPARATED, ROLE_CONFLICT, DELEGATION_LOOP, IDENTITY_COLLISION, UNRESOLVED_ROLE, or POLICY_EPOCH_STALE",
+        "receipt": "the action-graph digest, expanded principal set, role assignments, incompatibility rule, detected conflict path, and allow or deny decision",
+        "handoff": "A separated action-chain receipt defines the authorized role context captured by GP-MEZA-08 for replay; GP-MEZA-07 does not decide whether a later model execution is reproducible.",
+        "target": "GP-MEZA-08",
+        "embodiment": "A proposing agent delegates execution through another identifier, while both identifiers resolve to the same principal that also holds the attestation role. The gate expands the delegation edge, detects the forbidden role combination across the whole chain, emits ROLE_CONFLICT, and blocks the action without relying only on the current request token.",
+        "alternatives": "Role incompatibilities may be expressed as sets, graph constraints, or policy predicates, provided delegated or aliased identities are resolved before admission and an unresolved identity cannot be treated as separated.",
+        "scope": "Agent alignment here means agreement on role, authority, context, timing, and receipt state. This candidate enforces role separation; it does not claim inherent agent safety, correctness, intent alignment, or certification.",
+    },
+    "08": {
+        "input": "a completed or bounded local AI decision envelope containing model/configuration identity, approved context, tool results, role receipts, and resource limits",
+        "boundary": "offline replay classification after the approved context and available dependencies are compared with the captured decision envelope",
+        "states": "EXACT_REPLAY, BOUNDED_REPLAY, NON_REPRODUCIBLE, MISSING_TOOL_RESULT, MODEL_CONTEXT_UNAVAILABLE, or RESOURCE_LIMIT_CHANGED",
+        "receipt": "the model/configuration identifier, approved-context digest, tool-result digests, role-receipt digests, resource envelope, replay differences, and replay verdict",
+        "handoff": "The replay capsule can supply a bounded execution envelope to GP-MEZA-09; it does not retroactively claim scheduler-observed real-time facts.",
+        "target": "GP-MEZA-09",
+        "embodiment": "A local decision is captured with model/configuration identity, approved context digest, tool-result digests, and resource limits. During review, one tool result is unavailable. The replay is classified as BOUNDED_REPLAY or NON_REPRODUCIBLE with the missing dependency identified; the system does not describe a non-identical model output as deterministic reproduction.",
+        "alternatives": "A replay may execute on the original node or an authorized offline verifier and may compare exact or bounded output properties, provided unavailable context and changed resources remain explicit.",
+        "scope": "This candidate concerns reviewability of a captured local AI decision. It does not establish model truth, general AI alignment, real-time scheduler provenance, or regulatory certification.",
+    },
+    "09": {
+        "input": "a GP_RTOS task descriptor containing task identity, declared capability, priority, resource budget, timing contract, and predecessor execution state",
+        "boundary": "scheduler admission and transition observation without placing evidence work on the hard real-time control path",
+        "states": "ADMITTED, DEFERRED, CAPABILITY_REJECTED, BUDGET_REJECTED, PREDECESSOR_MISMATCH, or DEADLINE_UNRESOLVED",
+        "receipt": "the task identity, capability and budget decision, declared priority, scheduler-observed transition, timing context, and predecessor state",
+        "handoff": "A scheduler-observed transition receipt supplies task and predecessor authority to GP-MEZA-10; it does not itself authorize a persistent-state write.",
+        "target": "GP-MEZA-10",
+        "embodiment": "A GP_RTOS task descriptor reaches the scheduler with a declared capability, priority, resource budget, and predecessor state. The scheduler rejects a capability mismatch before admission or records the admitted transition. Evidence serialization is queued separately, so a later record cannot claim an execution-time transition that the scheduler did not observe.",
+        "alternatives": "The scheduler may run on an embedded node, simulator, or authorized edge system, provided provenance is bound at the scheduler boundary and deferred evidence work remains distinguishable.",
+        "scope": "This candidate covers GP_RTOS task provenance. It does not authorize persistent state, schedule deferred governance evidence, or close a cross-layer fault.",
+    },
+    "10": {
+        "input": "a PCM^RTOS state-transition request containing task authority, current state predecessor, permitted write class, policy epoch, and proposed state",
+        "boundary": "persistent-state commit at the deterministic conjunction of task authority, predecessor state, write class, and policy epoch",
+        "states": "COMMITTED, STALE_PREDECESSOR, AUTHORITY_DENIED, WRITE_CLASS_DENIED, POLICY_EPOCH_MISMATCH, or TRANSITION_REPLAYED",
+        "receipt": "the prior and proposed state digests, task authority, write class, policy epoch, gate result, and committed-state identifier when accepted",
+        "handoff": "The transition receipt supplies the accepted or rejected persistent-state fact to GP-MEZA-11; it does not place evidence collection on the real-time write path.",
+        "target": "GP-MEZA-11",
+        "embodiment": "A task requests a persistent-state write under a declared write class. Before commit, the gate compares the task authority, current predecessor digest, and policy epoch. If the policy changed after the request was formed, the gate emits POLICY_EPOCH_MISMATCH and preserves the unmodified current state.",
+        "alternatives": "The authorized state may be stored locally or through a bounded persistence service, provided the predecessor and policy epoch are checked atomically with the transition decision.",
+        "scope": "This candidate is the authorized state-transition boundary within the GP_PCM^4 / PCM^RTOS context. It does not claim the broader runtime, evidence pipeline, or fault-containment chain as one invention.",
+    },
+    "11": {
+        "input": "declared control-critical and evidence work items with deadline, priority, budget, predecessor receipt, and completion requirements",
+        "boundary": "work partition and evidence deferral at the point where control timing would otherwise be consumed",
+        "states": "COMPLETED, DEFERRED, SKIPPED, DEADLINE_EXPIRED, BUDGET_EXHAUSTED, or RECONCILIATION_PENDING",
+        "receipt": "the work classification, deadline and budget context, execution or deferral time, omission reason, completion result, and predecessor digest",
+        "handoff": "A deferral or completion receipt becomes timing and evidence context for GP-MEZA-12; it does not independently prove that a detected fault is contained.",
+        "target": "GP-MEZA-12",
+        "embodiment": "A control-critical operation and an evidence-serialization operation become ready within the same declared timing window. The pipeline reserves the control budget and defers evidence work that cannot fit. The deferral receipt identifies the skipped or delayed work and later links its completion without rewriting the original deadline decision.",
+        "alternatives": "Evidence work may be queued on the same node, transferred to an authorized helper, or omitted with a reason, provided control timing and evidence completeness are not represented as the same state.",
+        "scope": "This candidate covers timing-aware evidence partitioning for GP_RTOS and GP_PCM^4 / PCM^RTOS contexts; it makes no unsupported worst-case execution-time or determinism claim.",
+    },
+    "12": {
+        "input": "a fault signal, affected task or node scope, scheduler and state receipts, isolation authority, recovery condition, and release-observer context",
+        "boundary": "containment closure only after required predecessors exist and an independent observation satisfies the declared release condition",
+        "states": "CONTAINED, CONTAINMENT_PENDING, SCOPE_UNRESOLVED, RECOVERY_UNVERIFIED, RELEASE_DENIED, or COMMUNICATION_LOSS",
+        "receipt": "the fault and affected-scope digests, isolation action, recovery condition, independent release observation, pending reasons, and predecessor receipts",
+        "handoff": "A contained or pending fault receipt may constrain transport selection in GP-MEZA-13; it transfers technical context, not authority to choose a compression mode.",
+        "target": "GP-MEZA-13",
+        "embodiment": "A task-level fault is detected while node-level isolation is required. The system binds the task and node scope, records the isolation action, and keeps the receipt CONTAINMENT_PENDING through a restart or communication loss. Closure occurs only when the required recovery condition and independent release observation are present.",
+        "alternatives": "Detection, isolation, recovery, and release observation may occur on different authorized layers, provided every handoff is chained and the absence of a predecessor cannot be treated as successful containment.",
+        "scope": "This candidate closes the Real-Time Sovereignty chain across GP_RTOS and GP_PCM^4 / PCM^RTOS layers. It does not perform incident remediation closeout under GP-MEZA-20.",
+    },
+    "13": {
+        "input": "a GP-owned Nucleus transport context containing permitted modes, bandwidth and latency constraints, evidence priority, decoding risk, and predecessor fault state",
+        "boundary": "compression-mode selection before encoding, with the selected mode and selection reason bound to the message envelope",
+        "states": "SELECTED, NO_PERMITTED_MODE, DECODER_INCOMPATIBLE, CONTEXT_EXPIRED, BUDGET_UNRESOLVED, or TRANSPORT_DENIED",
+        "receipt": "the transport-context digest, evaluated Nucleus modes, selected or denied mode, constraint results, decoder guard, and predecessor digest",
+        "handoff": "The selected mode and transport envelope constrain the evidence-field scheduling in GP-MEZA-14; GP-MEZA-13 does not decide which fields receive priority.",
+        "target": "GP-MEZA-14",
+        "embodiment": "A constrained link declares bandwidth, latency, evidence priority, and decoder compatibility conditions. The selector evaluates only permitted GP-owned Nucleus modes, binds the selected mode and reason into the message envelope, and emits NO_PERMITTED_MODE rather than asking the decoder to guess when no compatible mode exists.",
+        "alternatives": "Selection may use a deterministic table, constrained score, or ordered rule set, provided the permitted-mode set and decoder compatibility remain explicit.",
+        "scope": "This candidate is limited to GP-owned Nucleus compression. It excludes AtomBeam and NeurPac technology, terminology, code, patent rights, and ownership claims and makes no unsupported compression metric claim.",
+    },
+    "14": {
+        "input": "typed evidence fields, a declared priority policy, the selected Nucleus mode, a compression budget, transport window, and predecessor selection receipt",
+        "boundary": "field scheduling within a constrained transport window while preserving each field's identity and disposition",
+        "states": "DELIVERED, DEGRADED, OMITTED, DEFERRED, BUDGET_EXHAUSTED, or PRIORITY_UNRESOLVED",
+        "receipt": "the field identifiers and priority classes, compression and transport budgets, delivered set, degraded or omitted dispositions, and predecessor selection digest",
+        "handoff": "The transport receipt identifies delivered, degraded, and omitted message windows for GP-MEZA-15; it does not determine whether sender and receiver codebook contexts agree.",
+        "target": "GP-MEZA-15",
+        "embodiment": "An evidence payload contains fields with different declared priorities under a bounded transport window. The scheduler allocates the available compression budget, preserves field identity through encoding, and records lower-priority fields as DEGRADED or OMITTED when the budget is exhausted instead of presenting the payload as complete.",
+        "alternatives": "Priority can be attached to fields, groups, or typed evidence slices, provided the receiver can determine which content was delivered, degraded, deferred, or omitted.",
+        "scope": "This candidate concerns priority-aware transport using GP-owned Nucleus context. It does not claim a new third-party codec, a codebook recovery method, or multi-node acceptance.",
+    },
+    "15": {
+        "input": "sender and receiver Nucleus codebook-context identifiers, affected message window, divergence signal, approved checkpoints, and predecessor transport receipt",
+        "boundary": "recovery-path selection after context divergence is detected and before any ambiguous window is accepted",
+        "states": "RESYNCHRONIZED, CHECKPOINT_REPLAY, WINDOW_LOST, AMBIGUOUS_CONTEXT, RECOVERY_FAILED, or CHECKPOINT_UNAVAILABLE",
+        "receipt": "the compared context identifiers, divergence class, selected recovery path, checkpoint digest, recovered and lost windows, and predecessor receipt",
+        "handoff": "The recovery receipt supplies a qualified context and loss report to GP-MEZA-16; GP-MEZA-15 does not decide whether multiple nodes form an acceptance quorum.",
+        "target": "GP-MEZA-16",
+        "embodiment": "A receiver detects that its codebook-context identifier differs from the sender's identifier for an affected window. The protocol rejects the ambiguous context, selects resynchronization or replay from an approved checkpoint when available, and explicitly records WINDOW_LOST when the gap cannot be recovered.",
+        "alternatives": "Recovery may use context resynchronization, bounded checkpoint replay, or explicit loss reporting, provided the affected message window and selected path remain bound together.",
+        "scope": "This candidate covers integrity recovery for GP-owned Nucleus contexts only. It excludes AtomBeam and NeurPac material and does not claim that a recovered window proves source truth.",
+    },
+    "16": {
+        "input": "a proposed Nucleus compression/decompression context, bounded GP-controlled node set, node attestations, quorum rule, timeout, and affected payload window",
+        "boundary": "high-consequence payload acceptance only after the declared bounded quorum rule is satisfied",
+        "states": "ACCEPTED, DISAGREEMENT, QUORUM_UNMET, TIMEOUT, NODE_UNRESOLVED, or CONTEXT_REJECTED",
+        "receipt": "the context proposal, node and quorum identities, attestation digests, missing or disagreeing nodes, timeout state, acceptance verdict, and payload-window digest",
+        "handoff": "An accepted or unresolved compression-context receipt can qualify the local signal transport used by GP-MEZA-17; it does not create operator consent to collect posture data.",
+        "target": "GP-MEZA-17",
+        "embodiment": "A bounded set of GP-controlled nodes receives a proposed compression context for a high-consequence payload. The gate evaluates the declared quorum and timeout. A missing node remains NODE_UNRESOLVED and a disagreement remains DISAGREEMENT; neither is converted into silent approval.",
+        "alternatives": "The quorum may require all declared nodes or another bounded rule, provided membership, timeout, disagreement, and missing-node treatment are fixed before evaluation.",
+        "scope": "This candidate concerns multi-node acceptance of a GP-owned Nucleus context. It does not claim distributed consensus generally and excludes AtomBeam and NeurPac technology or rights.",
+    },
+    "17": {
+        "input": "operator-approved local signal-source registrations, visible consent scope, freshness windows, current signal observations, and predecessor transport context",
+        "boundary": "posture recommendation at the point where consent, source approval, freshness, and collection scope are jointly valid",
+        "states": "RECOMMENDATION_VALID, CONSENT_REVOKED, SOURCE_UNAPPROVED, SIGNAL_STALE, SCOPE_DENIED, or POSTURE_UNRESOLVED",
+        "receipt": "the consent and source-registration digests, collected signal identifiers, freshness results, bounded posture vector, recommendation state, and revocation links",
+        "handoff": "A valid or invalidated posture recommendation can constrain the local authority granted in GP-MEZA-18; device connectivity alone transfers no agent authority.",
+        "target": "GP-MEZA-18",
+        "embodiment": "An operator visibly enrolls approved local posture sources and grants a revocable scope. The mesh evaluates source approval and freshness before deriving a recommendation. When the operator revokes consent or a source expires, affected recommendations become invalid without inferring permission from continued device connectivity.",
+        "alternatives": "Approved signals may describe device, process, or network posture, provided enrollment is visible, collection is scoped, source identity is reviewable, and revocation propagates to dependent recommendations.",
+        "scope": "This candidate implements operator-controlled watchback, not covert surveillance. It does not authorize an agent action, choose between conflicting truth sources, or close an incident.",
+    },
+    "18": {
+        "input": "a single-use enrollment or handoff ticket, local agent identity, scoped delegated authority, requested tool action, approval requirements, and predecessor posture receipt",
+        "boundary": "tool-action execution and onward handoff at the point where the current authority remainder is validated and consumed",
+        "states": "EXECUTED, TOOL_DENIED, AUTHORITY_EXHAUSTED, HANDOFF_PENDING, HANDOFF_REJECTED, ROLLBACK_REQUIRED, or COMPLETED",
+        "receipt": "the enrollment or handoff ticket digest, agent identity, original and consumed scope, tool request and result, remaining authority, successor identity, and rollback state",
+        "handoff": "Execution and rollback observations become contextualized telemetry inputs to GP-MEZA-19; a receiving agent may inherit only the recorded authority remainder.",
+        "target": "GP-MEZA-19",
+        "embodiment": "An enrolled local agent receives a single-use ticket authorizing one bounded tool action. The system binds the request to the available authority, records the consumed scope and result, and either transfers only the remaining scope to a named successor or emits ROLLBACK_REQUIRED. The predecessor ticket cannot be reused to broaden authority.",
+        "alternatives": "A handoff may occur between local agents, an authorized edge node, or a protected service, provided the remainder, expiry, successor identity, and rollback state remain explicit.",
+        "scope": "This candidate applies the role-authority-context-timing-receipt alignment discipline to a local handoff. It does not claim that an enrolled agent is inherently safe or aligned.",
+    },
+    "19": {
+        "input": "local, Pi, and authorized service observations with source identity, trust context, timestamp uncertainty, scope, impact context, and predecessor action receipts",
+        "boundary": "verification-plan selection after observations are aligned and their disagreement is classified without silently selecting one feed",
+        "states": "AGREEMENT, DELAY, ABSENCE, CONTRADICTION, SOURCE_UNTRUSTED, WINDOW_MISMATCH, or VERIFICATION_PENDING",
+        "receipt": "the preserved observations, source and trust context, alignment result, divergence class, impact basis, ranked verification actions, and escalation state",
+        "handoff": "The ranked verification or escalation plan becomes incident context for GP-MEZA-20; GP-MEZA-19 does not authorize remediation closeout.",
+        "target": "GP-MEZA-20",
+        "embodiment": "A local source, Pi observer, and authorized service report incompatible states. The resolver aligns their scopes and uncertain timestamps, classifies delay, absence, contradiction, or source concern, and ranks available verification actions by declared trust, time uncertainty, and impact. No source is promoted to truth merely because it is newer.",
+        "alternatives": "The ranking may use ordered rules or a bounded score whose factors remain reviewable, provided the original observations and unsupported conclusions are preserved.",
+        "scope": "This candidate addresses watchback telemetry and a ranked verification plan. It remains distinct from the dual-view control reconciliation of GP-MEZA-03 and network-twin reconciliation of GP-MEZA-23.",
+    },
+    "20": {
+        "input": "an incident record, containment receipts, corrective-action record, validation evidence, remaining-risk record, closeout authority, and predecessor verification plan",
+        "boundary": "incident closeout only after a required validation predecessor exists and residual risk is explicitly accepted or remains open",
+        "states": "CLOSED, REMEDIATION_INCOMPLETE, VALIDATION_MISSING, RESIDUAL_RISK_OPEN, CLOSEOUT_UNAUTHORIZED, or REOPEN_REQUIRED",
+        "receipt": "the incident identity, containment and corrective-action digests, validation method and result, remaining risk, closeout authority, closure state, and predecessor chain",
+        "handoff": "An authorized closure or open-risk receipt can be indexed to the observed network path beginning with GP-MEZA-21; GP-MEZA-20 does not determine that path.",
+        "target": "GP-MEZA-21",
+        "embodiment": "An incident has containment and corrective-action records, but the required validation evidence is absent. The closeout gate emits VALIDATION_MISSING and preserves remaining risk. After an authorized validation result is added, a new closeout receipt may link the predecessor chain; closure is never created by overwriting a status field.",
+        "alternatives": "Validation may be automated, independently observed, or human-authorized as appropriate to the incident, provided its method, result, authority, and residual-risk disposition are bound to closeout.",
+        "scope": "This candidate proves the incident-to-remediation lifecycle relationship. It does not duplicate the immediate cross-layer containment boundary of GP-MEZA-12 or claim that closure establishes regulatory compliance.",
+    },
+}
+
+
+def architecture_for(item):
+    num, _slug, _title, _chain, _signal, _mechanism, effect, _components, _steps = item
+    return FIRST_TWENTY_ARCHITECTURE.get(
+        num,
+        {
+            "input": "a scoped input record, declared decision context, and optional predecessor digest",
+            "boundary": effect.rstrip(".").lower(),
+            "states": "ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED",
+            "receipt": "the input digest, applicable context, decision state, reason code, and predecessor digest",
+            "handoff": "An authorized downstream component may consume the receipt as typed context without inheriting authority beyond the recorded scope.",
+            "target": "NEXT AUTHORIZED ACTION",
+            "embodiment": "An authorized component receives the scoped input and predecessor context, applies the candidate-specific decision boundary, and emits either an accepted state or a reason-coded non-accepted state. A later reviewer verifies the relationship without changing the earlier receipt.",
+            "alternatives": "Components may be distributed across local, edge, and authorized service nodes or use different durable serializations, provided the same decision boundary and failure behavior are preserved.",
+            "scope": "The candidate remains limited to its named technical decision boundary and does not absorb the distinct inventive centers of adjacent portfolio candidates.",
+        },
+    )
+
+
 def slug_num(item):
     return f"{item[0]}-{item[1]}"
+
+
+def with_indefinite_article(value: str) -> str:
+    article = "an" if value[:1].lower() in "aeiou" else "a"
+    return f"{article} {value}"
+
+
+GERUND_FORMS = {
+    "accept": "accepting",
+    "admit": "admitting",
+    "align": "aligning",
+    "allocate": "allocating",
+    "allow": "allowing",
+    "apply": "applying",
+    "assign": "assigning",
+    "attach": "attaching",
+    "attempt": "attempting",
+    "bind": "binding",
+    "capture": "capturing",
+    "classify": "classifying",
+    "close": "closing",
+    "collect": "collecting",
+    "commit": "committing",
+    "compare": "comparing",
+    "compile": "compiling",
+    "compute": "computing",
+    "connect": "connecting",
+    "construct": "constructing",
+    "correlate": "correlating",
+    "declare": "declaring",
+    "decode": "decoding",
+    "deliver": "delivering",
+    "deny": "denying",
+    "derive": "deriving",
+    "detect": "detecting",
+    "digest": "digesting",
+    "emit": "emitting",
+    "encode": "encoding",
+    "enumerate": "enumerating",
+    "estimate": "estimating",
+    "evaluate": "evaluating",
+    "execute": "executing",
+    "expand": "expanding",
+    "generate": "generating",
+    "identify": "identifying",
+    "ingest": "ingesting",
+    "isolate": "isolating",
+    "issue": "issuing",
+    "load": "loading",
+    "map": "mapping",
+    "mark": "marking",
+    "merge": "merging",
+    "normalize": "normalizing",
+    "open": "opening",
+    "partition": "partitioning",
+    "permit": "permitting",
+    "place": "placing",
+    "preserve": "preserving",
+    "publish": "publishing",
+    "qualify": "qualifying",
+    "rank": "ranking",
+    "read": "reading",
+    "receive": "receiving",
+    "reconcile": "reconciling",
+    "record": "recording",
+    "register": "registering",
+    "replay": "replaying",
+    "report": "reporting",
+    "reserve": "reserving",
+    "resolve": "resolving",
+    "resume": "resuming",
+    "resynchronize": "resynchronizing",
+    "revoke": "revoking",
+    "route": "routing",
+    "schedule": "scheduling",
+    "score": "scoring",
+    "seal": "sealing",
+    "segment": "segmenting",
+    "select": "selecting",
+    "transfer": "transferring",
+    "validate": "validating",
+    "verify": "verifying",
+    "write": "writing",
+}
+
+REVIEWED_METHOD_CLAUSES = {
+    "deny or authorize without partial execution": "denying or authorizing without partial execution",
+    "resume, cancel, or escalate the action": "resuming, canceling, or escalating the action",
+    "allow a separated chain or deny it": "allowing a separated chain or denying it",
+    "commit or reject the transition": "committing or rejecting the transition",
+    "execute or defer evidence work": "executing or deferring evidence work",
+    "encode and transmit the selected set": "encoding and transmitting the selected set",
+    "resynchronize or replay from a checkpoint": "resynchronizing or replaying from a checkpoint",
+    "accept or reject the context": "accepting or rejecting the context",
+    "revoke and invalidate affected recommendations": "revoking and invalidating affected recommendations",
+    "execute or reject the tool action": "executing or rejecting the tool action",
+    "close or escalate with a preserved record": "closing or escalating with a preserved record",
+    "open and classify the incident": "opening and classifying the incident",
+    "close or retain residual risk with an authorization receipt": "closing or retaining residual risk with an authorization receipt",
+    "select or explicitly deny a route": "selecting or explicitly denying a route",
+    "revoke or return unused authority": "revoking or returning unused authority",
+    "encode and annotate the window": "encoding and annotating the window",
+    "decode and verify the chain": "decoding and verifying the chain",
+    "replay or explicitly mark the gap": "replaying or explicitly marking the gap",
+    "decode or defer selected work": "decoding or deferring selected work",
+    "merge, preserve, or escalate the concepts": "merging, preserving, or escalating the concepts",
+    "execute or defer a selected action": "executing or deferring a selected action",
+    "admit, downgrade, or deny the stream": "admitting, downgrading, or denying the stream",
+    "qualify or reject temporal relationships": "qualifying or rejecting temporal relationships",
+    "permit or reject the transformation": "permitting or rejecting the transformation",
+    "accept a qualified composite or preserve disagreement": "accepting a qualified composite or preserving disagreement",
+    "select and bind media windows": "selecting and binding media windows",
+}
+
+
+def gerund_step(step: str) -> str:
+    reviewed_clause = REVIEWED_METHOD_CLAUSES.get(step)
+    if reviewed_clause is not None:
+        return reviewed_clause
+    match = re.match(r"^([A-Za-z]+)(,?)(.*)$", step)
+    if not match:
+        raise ValueError(f"Cannot convert method step to a gerund clause: {step!r}")
+    verb, punctuation, remainder = match.groups()
+    gerund = GERUND_FORMS.get(verb.lower())
+    if gerund is None:
+        raise ValueError(f"No reviewed gerund form for method-step verb: {verb!r}")
+    return f"{gerund}{punctuation}{remainder}"
 
 
 def packet_markdown(item) -> str:
     num, slug, title, chain, signal, mechanism, effect, components, steps = item
     docket = f"GP-MEZA-{num}"
+    architecture = architecture_for(item)
+    component_names = [part.strip() for part in components.split(";")]
     figure_desc = [
-        f"FIG. 1 illustrates the {components.split(';')[0]} and its relationship to the remaining {chain} components.",
-        f"FIG. 2 illustrates the ordered {title} method steps and the fail-closed or bounded decision point.",
-        f"FIG. 3 illustrates the receipt chain binding the input context, technical decision, and resulting verification state.",
+        f"FIG. 1 illustrates the {component_names[0]} and its relationship to the candidate-specific {chain} decision components.",
+        f"FIG. 2 illustrates the ordered {title} method steps and the explicit accepted or reason-coded non-accepted state.",
+        f"FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to {architecture['target']}.",
     ]
-    claim_system = f"The system of {title} comprising an intake boundary, a {components.split(';')[0]}, a decision component configured to {mechanism.lower()}, and a receipt store configured to preserve the decision with its predecessor context."
-    claim_method = f"A computer-implemented method for {title}, comprising: receiving an input context; {steps[1]}; {steps[2]}; and {steps[-1]}."
+    claim_system = (
+        f"A system for {title}, comprising: an intake boundary configured to receive "
+        f"{architecture['input']}; {with_indefinite_article(component_names[0])}; "
+        f"{with_indefinite_article(component_names[1])}; "
+        f"{with_indefinite_article(component_names[2])}; and an append-oriented receipt "
+        f"store; wherein the system applies {architecture['boundary']} and preserves the "
+        f"result with its predecessor context."
+    )
+    claim_method = (
+        f"A computer-implemented method for {title}, comprising: "
+        + "; ".join(gerund_step(step) for step in steps)
+        + "."
+    )
     return f"""# U.S. PROVISIONAL APPLICATION DRAFT — {title}
 
 **Internal docket:** {docket}  
@@ -348,7 +734,9 @@ closure state.
 
 The technical problem addressed by this disclosure is how to perform the requested
 operation while preserving the relevant predecessor context, decision boundary, and
-failure state in a machine-readable record.
+failure state in a machine-readable record. For this candidate, the technical boundary is
+{architecture['boundary']}. The candidate therefore stops at that boundary rather than
+absorbing the distinct decisions performed by adjacent GP-MEZA candidates.
 
 ### Brief Summary of the Invention
 
@@ -367,17 +755,18 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 
 The system includes the following logical components:
 
-1. **{components.split(';')[0].strip()}:** receives the scoped request, source context, or
-   predecessor record and rejects an input that is outside the declared boundary.
-2. **Decision context:** contains the policy/version, authority, timing, resource, or
-   transport context applicable to this candidate.
-3. **{components.split(';')[1].strip()}:** applies the candidate-specific mechanism to the
-   decision context.
-4. **{components.split(';')[2].strip()}:** carries the constraint or verification condition
-   that must be resolved before the operation can be accepted.
-5. **Receipt record:** stores the input digest, candidate identifier, decision state,
-   failure reason when applicable, and a digest of the predecessor receipt. The record is
-   append-oriented and does not change a past result by overwriting a status field.
+1. **Intake boundary:** receives {architecture['input']} and rejects an input that is outside
+   the declared scope.
+2. **{component_names[0]}:** preserves the primary candidate input or source state without
+   collapsing it into the later decision.
+3. **{component_names[1]}:** applies the candidate-specific transformation or comparison at
+   the declared decision boundary.
+4. **{component_names[2]}:** carries the constraint or verification condition that must be
+   resolved before the operation can be accepted.
+5. **{component_names[3]}:** preserves the candidate-specific context, guard, or explicit
+   intermediate state used by the decision.
+6. **{component_names[4]}:** records {architecture['receipt']}. The record is append-oriented
+   and does not change a past result by overwriting a status field.
 
 Additional implementation components include a clock or declared time window where timing
 matters, an authorization provider where authority matters, and a durable store for
@@ -391,10 +780,10 @@ An embodiment performs the following ordered operations:
 
 {chr(10).join(f"{i + 1}. **{step.capitalize()}.**" for i, step in enumerate(steps))}
 
-The decision component must preserve an explicit unresolved, denied, deferred, degraded, or
-expired state when the required condition cannot be established. It must not convert an
-unknown condition into an approval merely because another record is newer, more complete,
-or available from a different source.
+The decision component emits one of the candidate-specific states: {architecture['states']}.
+It must not convert an unknown, missing, expired, conflicting, or otherwise non-accepted
+condition into an approval merely because another record is newer, more complete, or
+available from a different source.
 
 #### Candidate-specific technical center
 
@@ -407,20 +796,20 @@ not asserted here as the inventive center by themselves. The candidate is the ap
 combination of the named context, decision boundary, failure behavior, and receipt
 relationship.
 
+#### Portfolio relationship without claim merger
+
+{architecture['handoff']}
+
+The typed handoff preserves a technical relationship among candidates, but it does not make
+the adjacent candidate a required element of this candidate, merge their inventive centers,
+assert a domestic-benefit or priority claim, or determine how counsel should claim either
+candidate.
+
 #### Worked embodiment
 
-In one embodiment, an operator or authorized service submits a scoped request with a
-context identifier and a predecessor digest. The intake component checks the scope and
-passes the request to the decision component. The decision component applies the declared
-{chain.lower()} constraint and produces either an accepted state or a reason-coded
-non-accepted state. The receipt store records the input, decision, relevant context, and
-next verification action. A later reviewer can verify the relationship without requiring
-the system to rewrite the earlier decision.
+{architecture['embodiment']}
 
-This embodiment is illustrative. Alternatives may distribute the components across local
-and remote nodes, use different durable stores, or represent the receipt in a different
-serialization format, provided the same technical relationships and failure behavior are
-preserved.
+This embodiment is illustrative. {architecture['alternatives']}
 
 #### Scope limits and honest posture
 
@@ -431,32 +820,33 @@ implementations and do not incorporate third-party codec or patent material. Any
 performance value, test result, deployment status, or customer outcome must be added only
 when supported by a dated record.
 
+{architecture['scope']}
+
 ## Illustrative claim concepts for counsel review
 
 These are optional provisional drafting aids, not a final claim set:
 
 1. {claim_system}
 2. {claim_method}
-3. The system of claim concept 1, wherein the decision component preserves an explicit
-   non-accepted state with a reason code and predecessor digest.
+3. The system of claim concept 1, wherein the decision component emits one of
+   {architecture['states']} and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
    declared context, authority, timing window, or predecessor state is no longer valid.
 5. The system of claim concept 1, wherein a later receipt references the earlier receipt
    without modifying the earlier receipt.
-6. The method of claim concept 2, wherein a verifier receives an export containing the
-   decision state, relevant context, and instructions for independently checking the chain.
+6. The method of claim concept 2, further comprising providing an authorized verifier with
+   the decision state, relevant context, and instructions for independently checking the
+   receipt chain.
 
 ## Abstract of the Disclosure
 
-An apparatus, system, and computer-implemented method preserve a scoped technical context
-while applying a candidate-specific decision boundary and producing a reviewable receipt.
-The system receives an input and predecessor context, evaluates declared authority, policy,
-timing, resource, transport, or verification conditions, and emits an accepted, denied,
-deferred, degraded, expired, or unresolved state when the conditions are not established.
-The receipt binds the input, decision, relevant context, and subsequent verification state
-without rewriting an earlier result. The mechanism may operate across local, edge, and
-authorized service components. The disclosure concerns a technical implementation and does
-not itself assert regulatory compliance, certification, performance, or patentability.
+A computer-implemented {title} receives {architecture['input']}. The system provides
+{mechanism.lower()} {effect} The decision state is selected from {architecture['states']},
+and the receipt records {architecture['receipt']}. The receipt is append-oriented and may
+provide typed context to an authorized next action without rewriting an earlier result or
+transferring authority beyond the recorded scope. The disclosure concerns a technical
+implementation and does not itself assert regulatory compliance, certification, measured
+performance, deployment, agent correctness, or patentability.
 
 ---
 
@@ -564,6 +954,12 @@ def js_quote(value: str) -> str:
 def drawing_spec(item) -> str:
     num, slug, title, chain, _signal, _mechanism, _effect, components, steps = item
     short_components = [part.strip() for part in components.split(";")]
+    architecture = architecture_for(item)
+    target_label = (
+        f"NEXT\\n{architecture['target']}"
+        if architecture["target"].startswith("GP-MEZA-")
+        else "NEXT AUTHORIZED\\nACTION"
+    )
     return f"""// Generated from the GP-MEZA candidate source of truth.
 export default {{
   slug: {js_quote(f"gp-meza-{num}-{slug}")},
@@ -575,48 +971,51 @@ export default {{
       n: 1,
       caption: {js_quote(f"Architecture of the {title} candidate.")},
       nodes: [
-        {{ id: "in", x: 16, y: 28, w: 22, h: 18, shape: "roundrect", text: {js_quote(short_components[0])}, size: 9 }},
-        {{ id: "ctx", x: 50, y: 28, w: 24, h: 20, shape: "rect", text: {js_quote(short_components[1])}, size: 9, bold: true }},
-        {{ id: "gate", x: 84, y: 28, w: 20, h: 20, shape: "diamond", text: {js_quote(short_components[2])}, size: 9 }},
-        {{ id: "rec", x: 50, y: 70, w: 26, h: 18, shape: "cylinder", text: "RECEIPT\\nRECORD", size: 9 }},
-        {{ id: "out", x: 84, y: 70, w: 20, h: 18, shape: "roundrect", text: "VERIFY\\nSTATE", size: 9 }}
+        {{ id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: {js_quote(short_components[0])}, size: 9 }},
+        {{ id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: {js_quote(short_components[1])}, size: 9, bold: true }},
+        {{ id: "gate", x: 72, y: 28, w: 20, h: 20, shape: "diamond", text: {js_quote(short_components[2])}, size: 9 }},
+        {{ id: "state", x: 42, y: 70, w: 22, h: 18, shape: "roundrect", text: {js_quote(short_components[3])}, size: 9 }},
+        {{ id: "rec", x: 72, y: 70, w: 24, h: 18, shape: "cylinder", text: {js_quote(short_components[4])}, size: 9 }}
       ],
       edges: [
         {{ from: "in", to: "ctx", arrow: "end" }},
         {{ from: "ctx", to: "gate", arrow: "end" }},
-        {{ from: "gate", to: "rec", arrow: "end", points: [[84, 60], [50, 60]] }},
-        {{ from: "rec", to: "out", arrow: "end" }}
+        {{ from: "gate", to: "state", arrow: "end", points: [[72, 60], [42, 60]] }},
+        {{ from: "state", to: "rec", arrow: "end" }}
       ]
     }},
     {{
       n: 2,
       caption: {js_quote(f"Ordered decision flow for the {title} candidate.")},
       nodes: [
-        {{ id: "s1", x: 50, y: 12, w: 58, h: 12, shape: "roundrect", text: "1  INTAKE\\nSCOPED CONTEXT", size: 9 }},
-        {{ id: "s2", x: 50, y: 34, w: 58, h: 12, shape: "roundrect", text: {js_quote(f"2  {steps[1].upper()}")}, size: 9 }},
-        {{ id: "s3", x: 50, y: 56, w: 58, h: 12, shape: "roundrect", text: {js_quote(f"3  {steps[2].upper()}")}, size: 9 }},
-        {{ id: "s4", x: 50, y: 78, w: 58, h: 12, shape: "roundrect", text: "4  ACCEPT OR\\nEXPLICIT NON-ACCEPTANCE", size: 9, bold: true }}
+        {{ id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: {js_quote(f"1  {steps[0].upper()}")}, size: 9 }},
+        {{ id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: {js_quote(f"2  {steps[1].upper()}")}, size: 9 }},
+        {{ id: "s3", x: 50, y: 40, w: 62, h: 10, shape: "roundrect", text: {js_quote(f"3  {steps[2].upper()}")}, size: 9 }},
+        {{ id: "s4", x: 50, y: 56, w: 62, h: 10, shape: "roundrect", text: {js_quote(f"4  {steps[3].upper()}")}, size: 9 }},
+        {{ id: "s5", x: 50, y: 72, w: 62, h: 10, shape: "roundrect", text: {js_quote(f"5  {steps[4].upper()}")}, size: 9 }},
+        {{ id: "s6", x: 50, y: 88, w: 62, h: 10, shape: "roundrect", text: "ACCEPTED OR REASON-CODED\\nNON-ACCEPTED STATE", size: 9, bold: true }}
       ],
       edges: [
         {{ from: "s1", to: "s2", arrow: "end" }},
         {{ from: "s2", to: "s3", arrow: "end" }},
-        {{ from: "s3", to: "s4", arrow: "end" }}
+        {{ from: "s3", to: "s4", arrow: "end" }},
+        {{ from: "s4", to: "s5", arrow: "end" }},
+        {{ from: "s5", to: "s6", arrow: "end" }}
       ]
     }},
     {{
       n: 3,
       caption: {js_quote(f"Receipt relationship for the {title} candidate.")},
       nodes: [
-        {{ id: "p", x: 14, y: 34, w: 22, h: 18, shape: "roundrect", text: "PREDECESSOR\\nCONTEXT", size: 9 }},
-        {{ id: "d", x: 40, y: 34, w: 22, h: 18, shape: "rect", text: "DECISION\\nBOUNDARY", size: 9, bold: true }},
-        {{ id: "r", x: 66, y: 34, w: 22, h: 18, shape: "cylinder", text: "CURRENT\\nRECEIPT", size: 9 }},
-        {{ id: "v", x: 50, y: 72, w: 34, h: 18, shape: "roundrect", text: "VERIFICATION\\nOR NEXT ACTION", size: 9 }}
+        {{ id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\\nCONTEXT", size: 9 }},
+        {{ id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\\nDECISION", size: 9, bold: true }},
+        {{ id: "r", x: 60, y: 34, w: 20, h: 18, shape: "cylinder", text: "APPEND-ORIENTED\\nRECEIPT", size: 9 }},
+        {{ id: "v", x: 84, y: 34, w: 20, h: 18, shape: "roundrect", text: {js_quote(target_label)}, size: 9 }}
       ],
       edges: [
         {{ from: "p", to: "d", arrow: "end", label: "context" }},
         {{ from: "d", to: "r", arrow: "end", label: "decision" }},
-        {{ from: "r", to: "v", arrow: "end", points: [[66, 64], [50, 64]] }},
-        {{ from: "v", to: "d", arrow: "none", dash: true, points: [[32, 72], [32, 58], [40, 58]] }}
+        {{ from: "r", to: "v", arrow: "end", label: "typed handoff" }}
       ]
     }}
   ]
@@ -631,6 +1030,11 @@ def set_cell_shading(cell, fill: str):
     tc_pr.append(shd)
 
 
+def strip_inline_markdown(value: str) -> str:
+    """Remove the packet's simple emphasis markers without deleting identifier underscores."""
+    return value.replace("**", "").replace("*", "").replace("`", "")
+
+
 def render_docx(markdown: str, output: Path):
     doc = Document()
     section = doc.sections[0]
@@ -642,7 +1046,7 @@ def render_docx(markdown: str, output: Path):
     normal.font.name = "Arial"
     normal.font.size = Pt(9.7)
     normal.paragraph_format.space_after = Pt(5)
-    for level, size, color in [(1, 15, "0B3954"), (2, 12, "087E8B"), (3, 10.5, "0B3954")]:
+    for level, size, color in [(1, 15, "0B3954"), (2, 12, "087E8B"), (3, 10.5, "0B3954"), (4, 9.8, "334E68")]:
         style = doc.styles[f"Heading {level}"]
         style.font.name = "Arial"
         style.font.size = Pt(size)
@@ -675,16 +1079,16 @@ def render_docx(markdown: str, output: Path):
             p.paragraph_format.space_after = Pt(3)
             i += 1
             continue
-        h = re.match(r"^(#{1,3})\s+(.*)$", stripped)
+        h = re.match(r"^(#{1,4})\s+(.*)$", stripped)
         if h:
             p = doc.add_paragraph(style=f"Heading {len(h.group(1))}")
-            p.add_run(re.sub(r"[*_`]", "", h.group(2)))
+            p.add_run(strip_inline_markdown(h.group(2)))
             i += 1
             continue
         if stripped.startswith(">"):
             parts = []
             while i < len(lines) and lines[i].strip().startswith(">"):
-                parts.append(re.sub(r"[*_`]", "", lines[i].strip()[1:].strip()))
+                parts.append(strip_inline_markdown(lines[i].strip()[1:].strip()))
                 i += 1
             p = doc.add_paragraph(style="Memo Quote")
             p.add_run(" ".join(parts))
@@ -692,7 +1096,7 @@ def render_docx(markdown: str, output: Path):
         if stripped.startswith("|"):
             rows = []
             while i < len(lines) and lines[i].strip().startswith("|"):
-                row = [re.sub(r"[*_`]", "", x.strip()) for x in lines[i].strip().strip("|").split("|")]
+                row = [strip_inline_markdown(x.strip()) for x in lines[i].strip().strip("|").split("|")]
                 if not all(re.fullmatch(r"[-:\s]+", x) for x in row):
                     rows.append(row)
                 i += 1
@@ -716,16 +1120,121 @@ def render_docx(markdown: str, output: Path):
         if bullet or ordered:
             kind = "List Bullet" if bullet else "List Number"
             p = doc.add_paragraph(style=kind)
-            p.add_run(re.sub(r"[*_`]", "", (bullet or ordered).group(1)))
+            p.add_run(strip_inline_markdown((bullet or ordered).group(1)))
             i += 1
-            while i < len(lines) and lines[i].strip() and not re.match(r"^(#{1,3})\s+|^[-*]\s+|^\d+\.\s+|^\||^>$|^---$", lines[i].strip()):
-                p.add_run(" " + re.sub(r"[*_`]", "", lines[i].strip()))
+            while i < len(lines) and lines[i].strip() and not re.match(r"^(#{1,4})\s+|^[-*]\s+|^\d+\.\s+|^\||^>$|^---$", lines[i].strip()):
+                p.add_run(" " + strip_inline_markdown(lines[i].strip()))
                 i += 1
             continue
         p = doc.add_paragraph()
-        p.add_run(re.sub(r"[*_`]", "", stripped))
+        p.add_run(strip_inline_markdown(stripped))
         i += 1
     doc.save(output)
+
+
+def portfolio_manifest_markdown(manifest) -> str:
+    chain_rows = []
+    seen_chains = set()
+    for entry in manifest:
+        if entry["chain"] in seen_chains:
+            continue
+        seen_chains.add(entry["chain"])
+        members = [x for x in manifest if x["chain"] == entry["chain"]]
+        chain_rows.append(
+            f"| {members[0]['docket']}–{members[-1]['docket'].removeprefix('GP-MEZA-')} "
+            f"| {entry['chain']} | {'; '.join(x['boundary'] for x in members)} |"
+        )
+
+    entries = "\n".join(
+        f"- **{x['docket']}** — {x['title']} — `{x['slug']}`" for x in manifest
+    )
+    return f"""# GP-MEZA provisional draft portfolio manifest
+
+> All {len(manifest)} entries are internal drafts, not filed applications. Each candidate
+> has an internal review packet (`.md` and `.docx`), a filing-oriented provisional
+> specification (`-provisional-specification.md` and `.docx`), and a separate three-sheet
+> black-and-white drawing PDF. Counsel must verify inventorship, ownership, entity status,
+> disclosure history, prior art, enablement, claim scope, and filing data.
+
+## Portfolio operating rule
+
+The fixed forty-candidate architecture uses one shared technical spine:
+
+`scoped authority and context → constrained technical transformation → explicit accepted or reason-coded non-accepted state → append-oriented receipt → independently reviewable next action`
+
+Each candidate owns one technical decision boundary. A typed predecessor or successor
+receipt explains how candidates may work together, but it does not merge claim scope,
+establish priority, or make an adjacent candidate a required element.
+
+## Ten four-candidate chains
+
+| Candidates | Chain | Distinct decision boundaries |
+|---|---|---|
+{chr(10).join(chain_rows)}
+
+## Candidate register
+
+{entries}
+
+## Architecture records
+
+- `GP-MEZA-01-20-CONNECTION-MAP.md` — first-twenty chain and handoff map.
+- `GP-MEZA-21-40-CONNECTION-MAP.md` — second-twenty chain and handoff map.
+- `GP-MEZA-01-40-CONNECTION-MAP.md` — single forty-candidate architecture map.
+- `GP-MEZA-00_REGULATORY_IP_BOUNDARY_MEMO.md` — GP-only scope, naming, and strict-honesty boundary.
+
+## Status and ownership discipline
+
+- Do not use “Patent Pending,” an application number, or a filing date until a matching
+  filing receipt exists.
+- Do not treat a technical mechanism, packet title, chain relationship, or internal source
+  record as a patentability, inventorship, ownership, or freedom-to-operate conclusion.
+- No candidate incorporates AtomBeam or NeurPac technology, terminology, code, patent
+  rights, or ownership claims. Nucleus references are limited to GP-owned compression.
+- Add performance, deployment, certification, agent-correctness, compliance, or customer
+  outcome statements only when a dated, reproducible record supports the exact statement.
+"""
+
+
+CANONICAL_LEDGER_START = "<!-- BEGIN GENERATED FIRST-TWENTY ARCHITECTURE LEDGER -->"
+CANONICAL_LEDGER_END = "<!-- END GENERATED FIRST-TWENTY ARCHITECTURE LEDGER -->"
+
+
+def first_twenty_architecture_ledger_markdown() -> str:
+    rows = []
+    for item in PACKETS[:20]:
+        architecture = architecture_for(item)
+        rows.append(
+            f"| **GP-MEZA-{item[0]}** | {architecture['input']} | "
+            f"{architecture['boundary']} | {architecture['states']} | "
+            f"{architecture['receipt']} | **{architecture['target']}** |"
+        )
+    return f"""## Canonical first-twenty architecture ledger
+
+This ledger is generated from the packet source of truth. The successor column defines the
+portfolio's canonical typed handoff sequence; operational branches elsewhere in this map
+remain optional uses of a receipt and do not replace this sequence. Each candidate remains
+independently reviewable and does not import the successor's inventive center.
+
+| Candidate | Scoped input | Technical decision boundary | Explicit states | Receipt payload | Canonical successor |
+|---|---|---|---|---|---|
+{chr(10).join(rows)}"""
+
+
+def update_generated_ledger(path: Path) -> None:
+    text = path.read_text(encoding="utf-8")
+    if text.count(CANONICAL_LEDGER_START) != 1 or text.count(CANONICAL_LEDGER_END) != 1:
+        raise ValueError(f"{path} must contain exactly one generated architecture-ledger marker pair")
+    start = text.index(CANONICAL_LEDGER_START)
+    end = text.index(CANONICAL_LEDGER_END, start) + len(CANONICAL_LEDGER_END)
+    replacement = (
+        CANONICAL_LEDGER_START
+        + "\n"
+        + first_twenty_architecture_ledger_markdown()
+        + "\n"
+        + CANONICAL_LEDGER_END
+    )
+    path.write_text(text[:start] + replacement + text[end:], encoding="utf-8")
 
 
 def main():
@@ -733,7 +1242,7 @@ def main():
     SPEC_DIR.mkdir(parents=True, exist_ok=True)
     manifest = []
     for item in PACKETS:
-        num, slug, title, *_ = item
+        num, slug, title, chain, *_ = item
         base = f"gp-meza-{num}-{slug}"
         md_path = APP_DIR / f"{base}.md"
         docx_path = APP_DIR / f"{base}.docx"
@@ -747,18 +1256,20 @@ def main():
         filing_md_path.write_text(filing_md, encoding="utf-8")
         render_docx(filing_md, filing_docx_path)
         spec_path.write_text(drawing_spec(item), encoding="utf-8")
-        manifest.append({"docket": f"GP-MEZA-{num}", "title": title, "slug": base})
+        manifest.append({
+            "docket": f"GP-MEZA-{num}",
+            "title": title,
+            "slug": base,
+            "chain": chain,
+            "boundary": architecture_for(item)["boundary"],
+        })
     manifest_path = ROOT / "patent-filing/portfolio/GP-MEZA-PORTFOLIO-MANIFEST.md"
-    manifest_path.write_text(
-        "# GP-MEZA provisional draft portfolio manifest\n\n"
-        "> All entries are internal drafts, not filed applications. Each candidate has an internal "
-        "review packet (`.md` and `.docx`), a filing-oriented provisional specification (`-provisional-specification.docx`), "
-        "and a separate three-sheet black-and-white drawing PDF. Counsel must verify inventorship, ownership, "
-        "entity status, disclosure history, prior art, and filing data.\n\n"
-        + "\n".join(f"- **{x['docket']}** — {x['title']} — `{x['slug']}`" for x in manifest)
-        + "\n",
-        encoding="utf-8",
-    )
+    manifest_path.write_text(portfolio_manifest_markdown(manifest), encoding="utf-8")
+    for map_name in (
+        "GP-MEZA-01-20-CONNECTION-MAP.md",
+        "GP-MEZA-01-40-CONNECTION-MAP.md",
+    ):
+        update_generated_ledger(ROOT / "patent-filing/portfolio" / map_name)
     print(f"Generated {len(manifest)} Markdown packets, DOCX packets, and drawing specs.")
 
 

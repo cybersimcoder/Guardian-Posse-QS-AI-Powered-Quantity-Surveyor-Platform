@@ -121,3 +121,4 @@
 - [White-label route isolation](white-label-route-document-isolation.md) — dedicated HTML plus branded auth, denial, and failure states prevent parent-brand leaks.
 - [Clerk browser telemetry access](clerk-browser-telemetry-access.md) — browser reads use verified Clerk session cookies, never a custom JWT minted from a client-supplied Clerk user ID.
 - [Desktop agent enrollment boundary](desktop-agent-enrollment-boundary.md) — installers use authenticated, single-use tickets; enrolled nodes use independent credentials, never the platform bootstrap key.
+- [Patent drawing PDF regeneration](patent-drawing-pdf-regeneration.md) — PDFKit rewrites creation metadata and document IDs; use the slug filter to avoid unrelated binary churn.

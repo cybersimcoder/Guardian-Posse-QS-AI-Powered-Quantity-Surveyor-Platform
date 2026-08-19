@@ -1,7 +1,7 @@
 # Guardian Posse Regulatory-to-Invention Portfolio Boundary Memo
 
 **Internal planning docket:** GP-MEZA-00  
-**Portfolio candidate series:** GP-MEZA-01 through GP-MEZA-20  
+**Portfolio candidate series:** GP-MEZA-01 through GP-MEZA-40  
 **Prepared:** 2026-08-19  
 **Status:** Internal invention-planning memorandum — not filed, not a legal opinion, and not a patentability determination.
 
@@ -139,7 +139,7 @@ privacy-preserving visibility—not covert surveillance.
 
 ---
 
-## 5. GP-MEZA candidate portfolio: five chains of four
+## 5. GP-MEZA first-twenty candidate portfolio: five chains of four
 
 The following are **candidate invention themes**, not claims and not filing-ready
 specifications. Each must clear the gates in Section 6 before counsel assigns a provisional
@@ -183,6 +183,30 @@ the same inventive center:
    and multi-node acceptance.
 5. **Sovereign Watchback:** consented device posture, agent authority handoff, cross-view
    telemetry reconciliation, and lifecycle closure.
+
+### 5.2 Fixed forty-candidate architecture
+
+GP-MEZA-01 through GP-MEZA-20 form the first five chains. GP-MEZA-21 through GP-MEZA-40
+form five additional chains covering Network Knowledge Fabric, Sovereign Video Codec,
+Graph-to-Outcome Intelligence, Networked Video Edge, and Cross-Domain Media Evidence. The
+single portfolio architecture is maintained in `GP-MEZA-01-40-CONNECTION-MAP.md`.
+
+Across all ten chains, the shared technical spine is:
+
+`scoped authority and context → constrained technical transformation → explicit accepted or reason-coded non-accepted state → append-oriented receipt → independently reviewable next action`
+
+The shared spine is connective tissue, not one omnibus invention. Each candidate must remain
+capable of standing on its own technical disclosure. Typed predecessor and successor receipts
+may explain how a candidate participates in a larger system, but they do not establish
+priority, merge claim scope, determine inventorship, or make every adjacent candidate a
+required claim element.
+
+Within the AI Governor chain, **agent alignment** means technical agreement on role,
+authority, context, timing, and receipt state. It is not a representation that an agent is
+inherently safe, correct, intent-aligned, compliant, or certified. Within the Real-Time
+Sovereignty chain, GP_RTOS, GP_PCM^4, and PCM^RTOS references must remain tied to the
+specific scheduler, authorized state-transition, deadline-aware evidence, or cross-layer
+fault boundary actually disclosed.
 
 ---
 
@@ -276,7 +300,7 @@ For every selected GP-MEZA candidate:
 
 ---
 
-## 10. Decision requested for the next packet
+## 10. Decision requested for the first-tranche packets
 
 After review of this memo, select **one** four-candidate chain for a first GP-MEZA provisional
 drafting sprint. The recommended order is:

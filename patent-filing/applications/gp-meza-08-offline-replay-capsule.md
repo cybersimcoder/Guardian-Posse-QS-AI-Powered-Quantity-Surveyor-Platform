@@ -58,7 +58,9 @@ closure state.
 
 The technical problem addressed by this disclosure is how to perform the requested
 operation while preserving the relevant predecessor context, decision boundary, and
-failure state in a machine-readable record.
+failure state in a machine-readable record. For this candidate, the technical boundary is
+offline replay classification after the approved context and available dependencies are compared with the captured decision envelope. The candidate therefore stops at that boundary rather than
+absorbing the distinct decisions performed by adjacent GP-MEZA candidates.
 
 ### Brief Summary of the Invention
 
@@ -69,9 +71,9 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 
 ### Brief Description of the Several Views of the Drawing
 
-- FIG. 1 illustrates the Model Identity and its relationship to the remaining AI Governor components.
-- FIG. 2 illustrates the ordered Offline AI Decision Reproducibility Capsule method steps and the fail-closed or bounded decision point.
-- FIG. 3 illustrates the receipt chain binding the input context, technical decision, and resulting verification state.
+- FIG. 1 illustrates the Model Identity and its relationship to the candidate-specific AI Governor decision components.
+- FIG. 2 illustrates the ordered Offline AI Decision Reproducibility Capsule method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-09.
 
 ### Detailed Description of the Invention
 
@@ -79,17 +81,18 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 
 The system includes the following logical components:
 
-1. **Model Identity:** receives the scoped request, source context, or
-   predecessor record and rejects an input that is outside the declared boundary.
-2. **Decision context:** contains the policy/version, authority, timing, resource, or
-   transport context applicable to this candidate.
-3. **Context Digest:** applies the candidate-specific mechanism to the
-   decision context.
-4. **Tool Digest:** carries the constraint or verification condition
-   that must be resolved before the operation can be accepted.
-5. **Receipt record:** stores the input digest, candidate identifier, decision state,
-   failure reason when applicable, and a digest of the predecessor receipt. The record is
-   append-oriented and does not change a past result by overwriting a status field.
+1. **Intake boundary:** receives a completed or bounded local AI decision envelope containing model/configuration identity, approved context, tool results, role receipts, and resource limits and rejects an input that is outside
+   the declared scope.
+2. **Model Identity:** preserves the primary candidate input or source state without
+   collapsing it into the later decision.
+3. **Context Digest:** applies the candidate-specific transformation or comparison at
+   the declared decision boundary.
+4. **Tool Digest:** carries the constraint or verification condition that must be
+   resolved before the operation can be accepted.
+5. **Resource Budget:** preserves the candidate-specific context, guard, or explicit
+   intermediate state used by the decision.
+6. **Replay Verdict:** records the model/configuration identifier, approved-context digest, tool-result digests, role-receipt digests, resource envelope, replay differences, and replay verdict. The record is append-oriented
+   and does not change a past result by overwriting a status field.
 
 Additional implementation components include a clock or declared time window where timing
 matters, an authorization provider where authority matters, and a durable store for
@@ -107,10 +110,10 @@ An embodiment performs the following ordered operations:
 4. **Attempt a bounded replay.**
 5. **Issue a replay verdict and capsule digest.**
 
-The decision component must preserve an explicit unresolved, denied, deferred, degraded, or
-expired state when the required condition cannot be established. It must not convert an
-unknown condition into an approval merely because another record is newer, more complete,
-or available from a different source.
+The decision component emits one of the candidate-specific states: EXACT_REPLAY, BOUNDED_REPLAY, NON_REPRODUCIBLE, MISSING_TOOL_RESULT, MODEL_CONTEXT_UNAVAILABLE, or RESOURCE_LIMIT_CHANGED.
+It must not convert an unknown, missing, expired, conflicting, or otherwise non-accepted
+condition into an approval merely because another record is newer, more complete, or
+available from a different source.
 
 #### Candidate-specific technical center
 
@@ -123,20 +126,20 @@ not asserted here as the inventive center by themselves. The candidate is the ap
 combination of the named context, decision boundary, failure behavior, and receipt
 relationship.
 
+#### Portfolio relationship without claim merger
+
+The replay capsule can supply a bounded execution envelope to GP-MEZA-09; it does not retroactively claim scheduler-observed real-time facts.
+
+The typed handoff preserves a technical relationship among candidates, but it does not make
+the adjacent candidate a required element of this candidate, merge their inventive centers,
+assert a domestic-benefit or priority claim, or determine how counsel should claim either
+candidate.
+
 #### Worked embodiment
 
-In one embodiment, an operator or authorized service submits a scoped request with a
-context identifier and a predecessor digest. The intake component checks the scope and
-passes the request to the decision component. The decision component applies the declared
-ai governor constraint and produces either an accepted state or a reason-coded
-non-accepted state. The receipt store records the input, decision, relevant context, and
-next verification action. A later reviewer can verify the relationship without requiring
-the system to rewrite the earlier decision.
+A local decision is captured with model/configuration identity, approved context digest, tool-result digests, and resource limits. During review, one tool result is unavailable. The replay is classified as BOUNDED_REPLAY or NON_REPRODUCIBLE with the missing dependency identified; the system does not describe a non-identical model output as deterministic reproduction.
 
-This embodiment is illustrative. Alternatives may distribute the components across local
-and remote nodes, use different durable stores, or represent the receipt in a different
-serialization format, provided the same technical relationships and failure behavior are
-preserved.
+This embodiment is illustrative. A replay may execute on the original node or an authorized offline verifier and may compare exact or bounded output properties, provided unavailable context and changed resources remain explicit.
 
 #### Scope limits and honest posture
 
@@ -147,32 +150,33 @@ implementations and do not incorporate third-party codec or patent material. Any
 performance value, test result, deployment status, or customer outcome must be added only
 when supported by a dated record.
 
+This candidate concerns reviewability of a captured local AI decision. It does not establish model truth, general AI alignment, real-time scheduler provenance, or regulatory certification.
+
 ## Illustrative claim concepts for counsel review
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. The system of Offline AI Decision Reproducibility Capsule comprising an intake boundary, a Model Identity, a decision component configured to a reproducibility capsule that stores model/config identity, approved context digest, tool-result digests, resource limits, and a replay verdict for a local decision., and a receipt store configured to preserve the decision with its predecessor context.
-2. A computer-implemented method for Offline AI Decision Reproducibility Capsule, comprising: receiving an input context; digest approved context and tool results; record model/configuration and budget; and issue a replay verdict and capsule digest.
-3. The system of claim concept 1, wherein the decision component preserves an explicit
-   non-accepted state with a reason code and predecessor digest.
+1. A system for Offline AI Decision Reproducibility Capsule, comprising: an intake boundary configured to receive a completed or bounded local AI decision envelope containing model/configuration identity, approved context, tool results, role receipts, and resource limits; a Model Identity; a Context Digest; a Tool Digest; and an append-oriented receipt store; wherein the system applies offline replay classification after the approved context and available dependencies are compared with the captured decision envelope and preserves the result with its predecessor context.
+2. A computer-implemented method for Offline AI Decision Reproducibility Capsule, comprising: capturing the local decision envelope; digesting approved context and tool results; recording model/configuration and budget; attempting a bounded replay; issuing a replay verdict and capsule digest.
+3. The system of claim concept 1, wherein the decision component emits one of
+   EXACT_REPLAY, BOUNDED_REPLAY, NON_REPRODUCIBLE, MISSING_TOOL_RESULT, MODEL_CONTEXT_UNAVAILABLE, or RESOURCE_LIMIT_CHANGED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
    declared context, authority, timing window, or predecessor state is no longer valid.
 5. The system of claim concept 1, wherein a later receipt references the earlier receipt
    without modifying the earlier receipt.
-6. The method of claim concept 2, wherein a verifier receives an export containing the
-   decision state, relevant context, and instructions for independently checking the chain.
+6. The method of claim concept 2, further comprising providing an authorized verifier with
+   the decision state, relevant context, and instructions for independently checking the
+   receipt chain.
 
 ## Abstract of the Disclosure
 
-An apparatus, system, and computer-implemented method preserve a scoped technical context
-while applying a candidate-specific decision boundary and producing a reviewable receipt.
-The system receives an input and predecessor context, evaluates declared authority, policy,
-timing, resource, transport, or verification conditions, and emits an accepted, denied,
-deferred, degraded, expired, or unresolved state when the conditions are not established.
-The receipt binds the input, decision, relevant context, and subsequent verification state
-without rewriting an earlier result. The mechanism may operate across local, edge, and
-authorized service components. The disclosure concerns a technical implementation and does
-not itself assert regulatory compliance, certification, performance, or patentability.
+A computer-implemented Offline AI Decision Reproducibility Capsule receives a completed or bounded local AI decision envelope containing model/configuration identity, approved context, tool results, role receipts, and resource limits. The system provides
+a reproducibility capsule that stores model/config identity, approved context digest, tool-result digests, resource limits, and a replay verdict for a local decision. The capsule distinguishes exact replay, bounded replay, and non-reproducible outcomes and records the reason without claiming that model output is deterministic when it is not. The decision state is selected from EXACT_REPLAY, BOUNDED_REPLAY, NON_REPRODUCIBLE, MISSING_TOOL_RESULT, MODEL_CONTEXT_UNAVAILABLE, or RESOURCE_LIMIT_CHANGED,
+and the receipt records the model/configuration identifier, approved-context digest, tool-result digests, role-receipt digests, resource envelope, replay differences, and replay verdict. The receipt is append-oriented and may
+provide typed context to an authorized next action without rewriting an earlier result or
+transferring authority beyond the recorded scope. The disclosure concerns a technical
+implementation and does not itself assert regulatory compliance, certification, measured
+performance, deployment, agent correctness, or patentability.
 
 ---
 

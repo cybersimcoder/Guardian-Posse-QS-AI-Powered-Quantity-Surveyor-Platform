@@ -46,7 +46,9 @@ closure state.
 
 The technical problem addressed by this disclosure is how to perform the requested
 operation while preserving the relevant predecessor context, decision boundary, and
-failure state in a machine-readable record.
+failure state in a machine-readable record. For this candidate, the technical boundary is
+human intervention at the exact action state where an authorized person can approve, hold, override, cancel, or escalate. The candidate therefore stops at that boundary rather than
+absorbing the distinct decisions performed by adjacent GP-MEZA candidates.
 
 ### Brief Summary of the Invention
 
@@ -57,9 +59,9 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 
 ### Brief Description of the Several Views of the Drawing
 
-- FIG. 1 illustrates the Proposal Digest and its relationship to the remaining AI Governor components.
-- FIG. 2 illustrates the ordered Human-Oversight Intervention Receipt method steps and the fail-closed or bounded decision point.
-- FIG. 3 illustrates the receipt chain binding the input context, technical decision, and resulting verification state.
+- FIG. 1 illustrates the Proposal Digest and its relationship to the candidate-specific AI Governor decision components.
+- FIG. 2 illustrates the ordered Human-Oversight Intervention Receipt method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-07.
 
 ### Detailed Description of the Invention
 
@@ -67,17 +69,18 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 
 The system includes the following logical components:
 
-1. **Proposal Digest:** receives the scoped request, source context, or
-   predecessor record and rejects an input that is outside the declared boundary.
-2. **Decision context:** contains the policy/version, authority, timing, resource, or
-   transport context applicable to this candidate.
-3. **Model Context:** applies the candidate-specific mechanism to the
-   decision context.
-4. **Human Decision:** carries the constraint or verification condition
-   that must be resolved before the operation can be accepted.
-5. **Receipt record:** stores the input digest, candidate identifier, decision state,
-   failure reason when applicable, and a digest of the predecessor receipt. The record is
-   append-oriented and does not change a past result by overwriting a status field.
+1. **Intake boundary:** receives a compiled action receipt, proposal digest, model and configuration context, policy version, human authority record, and interruptible action state and rejects an input that is outside
+   the declared scope.
+2. **Proposal Digest:** preserves the primary candidate input or source state without
+   collapsing it into the later decision.
+3. **Model Context:** applies the candidate-specific transformation or comparison at
+   the declared decision boundary.
+4. **Human Decision:** carries the constraint or verification condition that must be
+   resolved before the operation can be accepted.
+5. **Policy Version:** preserves the candidate-specific context, guard, or explicit
+   intermediate state used by the decision.
+6. **Post-Action Check:** records the proposal and compiled-action digests, model/configuration context, human authority, intervention type and time, resulting action state, and post-action check. The record is append-oriented
+   and does not change a past result by overwriting a status field.
 
 Additional implementation components include a clock or declared time window where timing
 matters, an authorization provider where authority matters, and a durable store for
@@ -95,10 +98,10 @@ An embodiment performs the following ordered operations:
 4. **Resume, cancel, or escalate the action.**
 5. **Bind post-action verification to the decision.**
 
-The decision component must preserve an explicit unresolved, denied, deferred, degraded, or
-expired state when the required condition cannot be established. It must not convert an
-unknown condition into an approval merely because another record is newer, more complete,
-or available from a different source.
+The decision component emits one of the candidate-specific states: APPROVED, HELD, OVERRIDDEN, CANCELLED, ESCALATED, EXECUTION_PREVENTED, or POST_ACTION_UNVERIFIED.
+It must not convert an unknown, missing, expired, conflicting, or otherwise non-accepted
+condition into an approval merely because another record is newer, more complete, or
+available from a different source.
 
 #### Candidate-specific technical center
 
@@ -111,20 +114,20 @@ not asserted here as the inventive center by themselves. The candidate is the ap
 combination of the named context, decision boundary, failure behavior, and receipt
 relationship.
 
+#### Portfolio relationship without claim merger
+
+The intervention receipt supplies an independent role event to GP-MEZA-07; GP-MEZA-06 does not decide whether the same principal improperly occupies another role in the action chain.
+
+The typed handoff preserves a technical relationship among candidates, but it does not make
+the adjacent candidate a required element of this candidate, merge their inventive centers,
+assert a domestic-benefit or priority claim, or determine how counsel should claim either
+candidate.
+
 #### Worked embodiment
 
-In one embodiment, an operator or authorized service submits a scoped request with a
-context identifier and a predecessor digest. The intake component checks the scope and
-passes the request to the decision component. The decision component applies the declared
-ai governor constraint and produces either an accepted state or a reason-coded
-non-accepted state. The receipt store records the input, decision, relevant context, and
-next verification action. A later reviewer can verify the relationship without requiring
-the system to rewrite the earlier decision.
+A compiled action reaches an interruptible pre-execution state. An authorized reviewer places a hold, and the system binds that intervention to the exact proposal, model/configuration context, and policy version. If execution was prevented, the receipt preserves that fact; if later resumed, a new receipt links the authorized decision and post-action verification.
 
-This embodiment is illustrative. Alternatives may distribute the components across local
-and remote nodes, use different durable stores, or represent the receipt in a different
-serialization format, provided the same technical relationships and failure behavior are
-preserved.
+This embodiment is illustrative. Intervention can occur before execution, at a bounded checkpoint, or during an escalation path, provided the system identifies the exact action state and does not infer approval from silence.
 
 #### Scope limits and honest posture
 
@@ -135,32 +138,33 @@ implementations and do not incorporate third-party codec or patent material. Any
 performance value, test result, deployment status, or customer outcome must be added only
 when supported by a dated record.
 
+This candidate records a human intervention boundary. It does not compile agent authority, enforce separation of duty across the full graph, or prove that the underlying model decision was correct.
+
 ## Illustrative claim concepts for counsel review
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. The system of Human-Oversight Intervention Receipt comprising an intake boundary, a Proposal Digest, a decision component configured to an intervention receipt that binds a human decision to the proposal digest, model/configuration context, policy version, action state, and post-action verification., and a receipt store configured to preserve the decision with its predecessor context.
-2. A computer-implemented method for Human-Oversight Intervention Receipt, comprising: receiving an input context; place the action in an interruptible state; record an authorized human decision; and bind post-action verification to the decision.
-3. The system of claim concept 1, wherein the decision component preserves an explicit
-   non-accepted state with a reason code and predecessor digest.
+1. A system for Human-Oversight Intervention Receipt, comprising: an intake boundary configured to receive a compiled action receipt, proposal digest, model and configuration context, policy version, human authority record, and interruptible action state; a Proposal Digest; a Model Context; a Human Decision; and an append-oriented receipt store; wherein the system applies human intervention at the exact action state where an authorized person can approve, hold, override, cancel, or escalate and preserves the result with its predecessor context.
+2. A computer-implemented method for Human-Oversight Intervention Receipt, comprising: capturing the proposed action context; placing the action in an interruptible state; recording an authorized human decision; resuming, canceling, or escalating the action; binding post-action verification to the decision.
+3. The system of claim concept 1, wherein the decision component emits one of
+   APPROVED, HELD, OVERRIDDEN, CANCELLED, ESCALATED, EXECUTION_PREVENTED, or POST_ACTION_UNVERIFIED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
    declared context, authority, timing window, or predecessor state is no longer valid.
 5. The system of claim concept 1, wherein a later receipt references the earlier receipt
    without modifying the earlier receipt.
-6. The method of claim concept 2, wherein a verifier receives an export containing the
-   decision state, relevant context, and instructions for independently checking the chain.
+6. The method of claim concept 2, further comprising providing an authorized verifier with
+   the decision state, relevant context, and instructions for independently checking the
+   receipt chain.
 
 ## Abstract of the Disclosure
 
-An apparatus, system, and computer-implemented method preserve a scoped technical context
-while applying a candidate-specific decision boundary and producing a reviewable receipt.
-The system receives an input and predecessor context, evaluates declared authority, policy,
-timing, resource, transport, or verification conditions, and emits an accepted, denied,
-deferred, degraded, expired, or unresolved state when the conditions are not established.
-The receipt binds the input, decision, relevant context, and subsequent verification state
-without rewriting an earlier result. The mechanism may operate across local, edge, and
-authorized service components. The disclosure concerns a technical implementation and does
-not itself assert regulatory compliance, certification, performance, or patentability.
+A computer-implemented Human-Oversight Intervention Receipt receives a compiled action receipt, proposal digest, model and configuration context, policy version, human authority record, and interruptible action state. The system provides
+an intervention receipt that binds a human decision to the proposal digest, model/configuration context, policy version, action state, and post-action verification. The receipt preserves the exact point of intervention and distinguishes approval, hold, override, and escalation, including an explicit state when execution was prevented. The decision state is selected from APPROVED, HELD, OVERRIDDEN, CANCELLED, ESCALATED, EXECUTION_PREVENTED, or POST_ACTION_UNVERIFIED,
+and the receipt records the proposal and compiled-action digests, model/configuration context, human authority, intervention type and time, resulting action state, and post-action check. The receipt is append-oriented and may
+provide typed context to an authorized next action without rewriting an earlier result or
+transferring authority beyond the recorded scope. The disclosure concerns a technical
+implementation and does not itself assert regulatory compliance, certification, measured
+performance, deployment, agent correctness, or patentability.
 
 
 ---

@@ -58,7 +58,9 @@ closure state.
 
 The technical problem addressed by this disclosure is how to perform the requested
 operation while preserving the relevant predecessor context, decision boundary, and
-failure state in a machine-readable record.
+failure state in a machine-readable record. For this candidate, the technical boundary is
+incident closeout only after a required validation predecessor exists and residual risk is explicitly accepted or remains open. The candidate therefore stops at that boundary rather than
+absorbing the distinct decisions performed by adjacent GP-MEZA candidates.
 
 ### Brief Summary of the Invention
 
@@ -69,9 +71,9 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 
 ### Brief Description of the Several Views of the Drawing
 
-- FIG. 1 illustrates the Incident Record and its relationship to the remaining Sovereign Watchback components.
-- FIG. 2 illustrates the ordered Incident-to-Remediation Closure Proof method steps and the fail-closed or bounded decision point.
-- FIG. 3 illustrates the receipt chain binding the input context, technical decision, and resulting verification state.
+- FIG. 1 illustrates the Incident Record and its relationship to the candidate-specific Sovereign Watchback decision components.
+- FIG. 2 illustrates the ordered Incident-to-Remediation Closure Proof method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-21.
 
 ### Detailed Description of the Invention
 
@@ -79,17 +81,18 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 
 The system includes the following logical components:
 
-1. **Incident Record:** receives the scoped request, source context, or
-   predecessor record and rejects an input that is outside the declared boundary.
-2. **Decision context:** contains the policy/version, authority, timing, resource, or
-   transport context applicable to this candidate.
-3. **Containment Record:** applies the candidate-specific mechanism to the
-   decision context.
-4. **Corrective Action:** carries the constraint or verification condition
-   that must be resolved before the operation can be accepted.
-5. **Receipt record:** stores the input digest, candidate identifier, decision state,
-   failure reason when applicable, and a digest of the predecessor receipt. The record is
-   append-oriented and does not change a past result by overwriting a status field.
+1. **Intake boundary:** receives an incident record, containment receipts, corrective-action record, validation evidence, remaining-risk record, closeout authority, and predecessor verification plan and rejects an input that is outside
+   the declared scope.
+2. **Incident Record:** preserves the primary candidate input or source state without
+   collapsing it into the later decision.
+3. **Containment Record:** applies the candidate-specific transformation or comparison at
+   the declared decision boundary.
+4. **Corrective Action:** carries the constraint or verification condition that must be
+   resolved before the operation can be accepted.
+5. **Validation Evidence:** preserves the candidate-specific context, guard, or explicit
+   intermediate state used by the decision.
+6. **Residual Risk:** records the incident identity, containment and corrective-action digests, validation method and result, remaining risk, closeout authority, closure state, and predecessor chain. The record is append-oriented
+   and does not change a past result by overwriting a status field.
 
 Additional implementation components include a clock or declared time window where timing
 matters, an authorization provider where authority matters, and a durable store for
@@ -107,10 +110,10 @@ An embodiment performs the following ordered operations:
 4. **Validate the resulting state.**
 5. **Close or retain residual risk with an authorization receipt.**
 
-The decision component must preserve an explicit unresolved, denied, deferred, degraded, or
-expired state when the required condition cannot be established. It must not convert an
-unknown condition into an approval merely because another record is newer, more complete,
-or available from a different source.
+The decision component emits one of the candidate-specific states: CLOSED, REMEDIATION_INCOMPLETE, VALIDATION_MISSING, RESIDUAL_RISK_OPEN, CLOSEOUT_UNAUTHORIZED, or REOPEN_REQUIRED.
+It must not convert an unknown, missing, expired, conflicting, or otherwise non-accepted
+condition into an approval merely because another record is newer, more complete, or
+available from a different source.
 
 #### Candidate-specific technical center
 
@@ -123,20 +126,20 @@ not asserted here as the inventive center by themselves. The candidate is the ap
 combination of the named context, decision boundary, failure behavior, and receipt
 relationship.
 
+#### Portfolio relationship without claim merger
+
+An authorized closure or open-risk receipt can be indexed to the observed network path beginning with GP-MEZA-21; GP-MEZA-20 does not determine that path.
+
+The typed handoff preserves a technical relationship among candidates, but it does not make
+the adjacent candidate a required element of this candidate, merge their inventive centers,
+assert a domestic-benefit or priority claim, or determine how counsel should claim either
+candidate.
+
 #### Worked embodiment
 
-In one embodiment, an operator or authorized service submits a scoped request with a
-context identifier and a predecessor digest. The intake component checks the scope and
-passes the request to the decision component. The decision component applies the declared
-sovereign watchback constraint and produces either an accepted state or a reason-coded
-non-accepted state. The receipt store records the input, decision, relevant context, and
-next verification action. A later reviewer can verify the relationship without requiring
-the system to rewrite the earlier decision.
+An incident has containment and corrective-action records, but the required validation evidence is absent. The closeout gate emits VALIDATION_MISSING and preserves remaining risk. After an authorized validation result is added, a new closeout receipt may link the predecessor chain; closure is never created by overwriting a status field.
 
-This embodiment is illustrative. Alternatives may distribute the components across local
-and remote nodes, use different durable stores, or represent the receipt in a different
-serialization format, provided the same technical relationships and failure behavior are
-preserved.
+This embodiment is illustrative. Validation may be automated, independently observed, or human-authorized as appropriate to the incident, provided its method, result, authority, and residual-risk disposition are bound to closeout.
 
 #### Scope limits and honest posture
 
@@ -147,32 +150,33 @@ implementations and do not incorporate third-party codec or patent material. Any
 performance value, test result, deployment status, or customer outcome must be added only
 when supported by a dated record.
 
+This candidate proves the incident-to-remediation lifecycle relationship. It does not duplicate the immediate cross-layer containment boundary of GP-MEZA-12 or claim that closure establishes regulatory compliance.
+
 ## Illustrative claim concepts for counsel review
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. The system of Incident-to-Remediation Closure Proof comprising an intake boundary, a Incident Record, a decision component configured to a closure proof that binds incident identity, containment, corrective action, validation evidence, remaining risk, and authorized closeout into one lifecycle record., and a receipt store configured to preserve the decision with its predecessor context.
-2. A computer-implemented method for Incident-to-Remediation Closure Proof, comprising: receiving an input context; bind containment evidence; record corrective action; and close or retain residual risk with an authorization receipt.
-3. The system of claim concept 1, wherein the decision component preserves an explicit
-   non-accepted state with a reason code and predecessor digest.
+1. A system for Incident-to-Remediation Closure Proof, comprising: an intake boundary configured to receive an incident record, containment receipts, corrective-action record, validation evidence, remaining-risk record, closeout authority, and predecessor verification plan; an Incident Record; a Containment Record; a Corrective Action; and an append-oriented receipt store; wherein the system applies incident closeout only after a required validation predecessor exists and residual risk is explicitly accepted or remains open and preserves the result with its predecessor context.
+2. A computer-implemented method for Incident-to-Remediation Closure Proof, comprising: opening and classifying the incident; binding containment evidence; recording corrective action; validating the resulting state; closing or retaining residual risk with an authorization receipt.
+3. The system of claim concept 1, wherein the decision component emits one of
+   CLOSED, REMEDIATION_INCOMPLETE, VALIDATION_MISSING, RESIDUAL_RISK_OPEN, CLOSEOUT_UNAUTHORIZED, or REOPEN_REQUIRED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
    declared context, authority, timing window, or predecessor state is no longer valid.
 5. The system of claim concept 1, wherein a later receipt references the earlier receipt
    without modifying the earlier receipt.
-6. The method of claim concept 2, wherein a verifier receives an export containing the
-   decision state, relevant context, and instructions for independently checking the chain.
+6. The method of claim concept 2, further comprising providing an authorized verifier with
+   the decision state, relevant context, and instructions for independently checking the
+   receipt chain.
 
 ## Abstract of the Disclosure
 
-An apparatus, system, and computer-implemented method preserve a scoped technical context
-while applying a candidate-specific decision boundary and producing a reviewable receipt.
-The system receives an input and predecessor context, evaluates declared authority, policy,
-timing, resource, transport, or verification conditions, and emits an accepted, denied,
-deferred, degraded, expired, or unresolved state when the conditions are not established.
-The receipt binds the input, decision, relevant context, and subsequent verification state
-without rewriting an earlier result. The mechanism may operate across local, edge, and
-authorized service components. The disclosure concerns a technical implementation and does
-not itself assert regulatory compliance, certification, performance, or patentability.
+A computer-implemented Incident-to-Remediation Closure Proof receives an incident record, containment receipts, corrective-action record, validation evidence, remaining-risk record, closeout authority, and predecessor verification plan. The system provides
+a closure proof that binds incident identity, containment, corrective action, validation evidence, remaining risk, and authorized closeout into one lifecycle record. The closeout gate requires a validation predecessor and preserves residual risk when remediation is incomplete; closure cannot be created by changing a status field alone. The decision state is selected from CLOSED, REMEDIATION_INCOMPLETE, VALIDATION_MISSING, RESIDUAL_RISK_OPEN, CLOSEOUT_UNAUTHORIZED, or REOPEN_REQUIRED,
+and the receipt records the incident identity, containment and corrective-action digests, validation method and result, remaining risk, closeout authority, closure state, and predecessor chain. The receipt is append-oriented and may
+provide typed context to an authorized next action without rewriting an earlier result or
+transferring authority beyond the recorded scope. The disclosure concerns a technical
+implementation and does not itself assert regulatory compliance, certification, measured
+performance, deployment, agent correctness, or patentability.
 
 ---
 

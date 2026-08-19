@@ -46,7 +46,9 @@ closure state.
 
 The technical problem addressed by this disclosure is how to perform the requested
 operation while preserving the relevant predecessor context, decision boundary, and
-failure state in a machine-readable record.
+failure state in a machine-readable record. For this candidate, the technical boundary is
+reconciliation at the point where aligned observations are classified without allowing either observer to become the default truth source. The candidate therefore stops at that boundary rather than
+absorbing the distinct decisions performed by adjacent GP-MEZA candidates.
 
 ### Brief Summary of the Invention
 
@@ -57,9 +59,9 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 
 ### Brief Description of the Several Views of the Drawing
 
-- FIG. 1 illustrates the Inside Observation and its relationship to the remaining Control-to-Evidence components.
-- FIG. 2 illustrates the ordered Dual-View Compliance Reconciliation Engine method steps and the fail-closed or bounded decision point.
-- FIG. 3 illustrates the receipt chain binding the input context, technical decision, and resulting verification state.
+- FIG. 1 illustrates the Inside Observation and its relationship to the candidate-specific Control-to-Evidence decision components.
+- FIG. 2 illustrates the ordered Dual-View Compliance Reconciliation Engine method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-04.
 
 ### Detailed Description of the Invention
 
@@ -67,17 +69,18 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 
 The system includes the following logical components:
 
-1. **Inside Observation:** receives the scoped request, source context, or
-   predecessor record and rejects an input that is outside the declared boundary.
-2. **Decision context:** contains the policy/version, authority, timing, resource, or
-   transport context applicable to this candidate.
-3. **Outside Observation:** applies the candidate-specific mechanism to the
-   decision context.
-4. **Alignment Window:** carries the constraint or verification condition
-   that must be resolved before the operation can be accepted.
-5. **Receipt record:** stores the input digest, candidate identifier, decision state,
-   failure reason when applicable, and a digest of the predecessor receipt. The record is
-   append-oriented and does not change a past result by overwriting a status field.
+1. **Intake boundary:** receives inside-node and outside-service observations with source identity, scope, confidence context, timestamps, and a declared alignment window and rejects an input that is outside
+   the declared scope.
+2. **Inside Observation:** preserves the primary candidate input or source state without
+   collapsing it into the later decision.
+3. **Outside Observation:** applies the candidate-specific transformation or comparison at
+   the declared decision boundary.
+4. **Alignment Window:** carries the constraint or verification condition that must be
+   resolved before the operation can be accepted.
+5. **Divergence Class:** preserves the candidate-specific context, guard, or explicit
+   intermediate state used by the decision.
+6. **Verification Route:** records both source observations, alignment-window data, confidence context, divergence class, selected verification route, and predecessor digest. The record is append-oriented
+   and does not change a past result by overwriting a status field.
 
 Additional implementation components include a clock or declared time window where timing
 matters, an authorization provider where authority matters, and a durable store for
@@ -95,10 +98,10 @@ An embodiment performs the following ordered operations:
 4. **Select a bounded verification route.**
 5. **Seal the reconciliation record.**
 
-The decision component must preserve an explicit unresolved, denied, deferred, degraded, or
-expired state when the required condition cannot be established. It must not convert an
-unknown condition into an approval merely because another record is newer, more complete,
-or available from a different source.
+The decision component emits one of the candidate-specific states: AGREEMENT, DELAY, ABSENCE, CONTRADICTION, WINDOW_MISMATCH, or VERIFICATION_REQUIRED.
+It must not convert an unknown, missing, expired, conflicting, or otherwise non-accepted
+condition into an approval merely because another record is newer, more complete, or
+available from a different source.
 
 #### Candidate-specific technical center
 
@@ -111,20 +114,20 @@ not asserted here as the inventive center by themselves. The candidate is the ap
 combination of the named context, decision boundary, failure behavior, and receipt
 relationship.
 
+#### Portfolio relationship without claim merger
+
+The sealed reconciliation record supplies a bounded disagreement or agreement state to GP-MEZA-04; GP-MEZA-03 does not decide what an auditor is authorized to receive.
+
+The typed handoff preserves a technical relationship among candidates, but it does not make
+the adjacent candidate a required element of this candidate, merge their inventive centers,
+assert a domestic-benefit or priority claim, or determine how counsel should claim either
+candidate.
+
 #### Worked embodiment
 
-In one embodiment, an operator or authorized service submits a scoped request with a
-context identifier and a predecessor digest. The intake component checks the scope and
-passes the request to the decision component. The decision component applies the declared
-control-to-evidence constraint and produces either an accepted state or a reason-coded
-non-accepted state. The receipt store records the input, decision, relevant context, and
-next verification action. A later reviewer can verify the relationship without requiring
-the system to rewrite the earlier decision.
+An inside observer reports that a configuration state is present while an outside observer reports it absent during an overlapping observation window. The resolver retains both observations, classifies whether the difference is delay, absence, or contradiction, and emits a specific verification route instead of choosing the newer timestamp as truth.
 
-This embodiment is illustrative. Alternatives may distribute the components across local
-and remote nodes, use different durable stores, or represent the receipt in a different
-serialization format, provided the same technical relationships and failure behavior are
-preserved.
+This embodiment is illustrative. The observers may be local, edge, or authorized service components, and alignment may use bounded windows or uncertainty intervals, provided the original views and the basis for the divergence class remain reviewable.
 
 #### Scope limits and honest posture
 
@@ -135,32 +138,33 @@ implementations and do not incorporate third-party codec or patent material. Any
 performance value, test result, deployment status, or customer outcome must be added only
 when supported by a dated record.
 
+This candidate resolves a dual-view compliance observation. It does not perform the broader sovereign telemetry ranking of GP-MEZA-19 or the network-twin reconciliation of GP-MEZA-23.
+
 ## Illustrative claim concepts for counsel review
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. The system of Dual-View Compliance Reconciliation Engine comprising an intake boundary, a Inside Observation, a decision component configured to a dual-view reconciliation record that compares inside-node observations with outside-service observations using aligned observation windows, source confidence, and a bounded divergence state., and a receipt store configured to preserve the decision with its predecessor context.
-2. A computer-implemented method for Dual-View Compliance Reconciliation Engine, comprising: receiving an input context; align observations to a declared window; classify agreement, delay, absence, or contradiction; and seal the reconciliation record.
-3. The system of claim concept 1, wherein the decision component preserves an explicit
-   non-accepted state with a reason code and predecessor digest.
+1. A system for Dual-View Compliance Reconciliation Engine, comprising: an intake boundary configured to receive inside-node and outside-service observations with source identity, scope, confidence context, timestamps, and a declared alignment window; an Inside Observation; an Outside Observation; an Alignment Window; and an append-oriented receipt store; wherein the system applies reconciliation at the point where aligned observations are classified without allowing either observer to become the default truth source and preserves the result with its predecessor context.
+2. A computer-implemented method for Dual-View Compliance Reconciliation Engine, comprising: collecting inside and outside observations; aligning observations to a declared window; classifying agreement, delay, absence, or contradiction; selecting a bounded verification route; sealing the reconciliation record.
+3. The system of claim concept 1, wherein the decision component emits one of
+   AGREEMENT, DELAY, ABSENCE, CONTRADICTION, WINDOW_MISMATCH, or VERIFICATION_REQUIRED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
    declared context, authority, timing window, or predecessor state is no longer valid.
 5. The system of claim concept 1, wherein a later receipt references the earlier receipt
    without modifying the earlier receipt.
-6. The method of claim concept 2, wherein a verifier receives an export containing the
-   decision state, relevant context, and instructions for independently checking the chain.
+6. The method of claim concept 2, further comprising providing an authorized verifier with
+   the decision state, relevant context, and instructions for independently checking the
+   receipt chain.
 
 ## Abstract of the Disclosure
 
-An apparatus, system, and computer-implemented method preserve a scoped technical context
-while applying a candidate-specific decision boundary and producing a reviewable receipt.
-The system receives an input and predecessor context, evaluates declared authority, policy,
-timing, resource, transport, or verification conditions, and emits an accepted, denied,
-deferred, degraded, expired, or unresolved state when the conditions are not established.
-The receipt binds the input, decision, relevant context, and subsequent verification state
-without rewriting an earlier result. The mechanism may operate across local, edge, and
-authorized service components. The disclosure concerns a technical implementation and does
-not itself assert regulatory compliance, certification, performance, or patentability.
+A computer-implemented Dual-View Compliance Reconciliation Engine receives inside-node and outside-service observations with source identity, scope, confidence context, timestamps, and a declared alignment window. The system provides
+a dual-view reconciliation record that compares inside-node observations with outside-service observations using aligned observation windows, source confidence, and a bounded divergence state. The resolver preserves both observations, computes a disagreement class, and routes the class to a verification action instead of discarding one view or choosing the newer timestamp blindly. The decision state is selected from AGREEMENT, DELAY, ABSENCE, CONTRADICTION, WINDOW_MISMATCH, or VERIFICATION_REQUIRED,
+and the receipt records both source observations, alignment-window data, confidence context, divergence class, selected verification route, and predecessor digest. The receipt is append-oriented and may
+provide typed context to an authorized next action without rewriting an earlier result or
+transferring authority beyond the recorded scope. The disclosure concerns a technical
+implementation and does not itself assert regulatory compliance, certification, measured
+performance, deployment, agent correctness, or patentability.
 
 
 ---
