@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
+import { validateIngestResponse } from "../LogAggPage";
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
@@ -52,5 +53,21 @@ describe("LogAggPage — smoke", () => {
     const C = await load();
     render(<C />);
     expect(document.querySelector("[data-plugin-runtime-error-modal]")).toBeNull();
+  });
+
+  it("rejects failed or malformed ingest responses before rendering receipt fields", () => {
+    expect(() => validateIngestResponse({ ok: false, error: "No events provided" }, false))
+      .toThrow("No events provided");
+    expect(() => validateIngestResponse({ ok: true, inserted: 1, receipt: {} }, true))
+      .toThrow("Log ingest failed");
+  });
+
+  it("accepts only a complete successful ingestion receipt", () => {
+    expect(validateIngestResponse({
+      ok: true,
+      inserted: 1,
+      duplicates: 0,
+      receipt: { batchCrta: "crta-test" },
+    }, true).receipt.batchCrta).toBe("crta-test");
   });
 });

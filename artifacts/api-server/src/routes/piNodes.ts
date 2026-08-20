@@ -15,6 +15,7 @@ import { db } from "@workspace/db";
 import { fpePiNodes } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 import crypto from "crypto";
+import { recordPiFleetHeartbeat } from "./pi-node-status.js";
 
 const router = Router();
 
@@ -53,6 +54,12 @@ router.post("/pi/register", async (req: Request, res: Response) => {
         osVersion: osVersion ?? existing[0].osVersion,
         installedPackIds: installedPackIds ?? existing[0].installedPackIds,
       }).where(eq(fpePiNodes.nodeId, nodeId));
+      recordPiFleetHeartbeat({
+        id: nodeId,
+        name: hostname ?? existing[0].hostname ?? nodeId,
+        tier: tier ?? existing[0].tier ?? "home",
+        firmwareVersion: osVersion ?? existing[0].osVersion,
+      });
       return res.json({
         ok: true,
         nodeId,
@@ -73,6 +80,12 @@ router.post("/pi/register", async (req: Request, res: Response) => {
       ipAddress: ip,
       osVersion: osVersion ?? null,
       crtaReceipt: receipt,
+    });
+    recordPiFleetHeartbeat({
+      id: nodeId,
+      name: hostname ?? nodeId,
+      tier: tier ?? "home",
+      firmwareVersion: osVersion,
     });
 
     res.json({
@@ -96,6 +109,7 @@ router.put("/pi/nodes/:nodeId/heartbeat", async (req: Request, res: Response) =>
   try {
     await db.update(fpePiNodes).set({ lastSeenAt: new Date(), ipAddress: ip })
       .where(eq(fpePiNodes.nodeId, nodeId));
+    recordPiFleetHeartbeat({ id: nodeId });
     res.json({ ok: true, nodeId, ts: new Date().toISOString() });
   } catch (err) {
     res.status(500).json({ ok: false, error: String(err) });

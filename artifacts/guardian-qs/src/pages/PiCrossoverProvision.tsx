@@ -198,6 +198,8 @@ export default function PiCrossoverProvision() {
   // ARCS state
   const [arcsRunning, setArcsRunning] = useState(false);
   const [arcsResult,  setArcsResult]  = useState<string | null>(null);
+  const [registering, setRegistering] = useState(false);
+  const [registrationResult, setRegistrationResult] = useState<string | null>(null);
 
   function advance(step: number) {
     setStepStatus(s => ({ ...s, [step]: "done", [step + 1]: step + 1 <= 7 ? "active" : s[step + 1] }));
@@ -227,6 +229,44 @@ export default function PiCrossoverProvision() {
     }
   }, [piIp]);
 
+  // The direct-provision flow must finish in the same registry that powers the
+  // FPE Live Pi Dashboard. ARCS alone proves identity but does not make the node
+  // discoverable to operators.
+  const registerFleetNode = useCallback(async (arcsId?: string) => {
+    setRegistering(true);
+    setRegistrationResult(null);
+    try {
+      const r = await fetch(`${API}/api/pi/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nodeId,
+          hostname: nodeId,
+          tier: "crossover",
+          arcsId,
+          installedPackIds: [],
+        }),
+        signal: AbortSignal.timeout(12_000),
+      });
+      const d = await r.json().catch(() => ({})) as {
+        ok?: boolean; registered?: boolean; message?: string; error?: string;
+      };
+      if (!r.ok || !d.ok) {
+        throw new Error(d.error ?? `Registration endpoint returned HTTP ${r.status}`);
+      }
+      setRegistrationResult(`✓ ${d.message ?? "Pi registered and visible in Live Pi Dashboard."}`);
+      setStepStatus(s => ({ ...s, 7: "done" }));
+      setActiveStep(7);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown registration error";
+      setRegistrationResult(`✗ Pi was certified but not registered: ${message}`);
+      setStepStatus(s => ({ ...s, 7: "error" }));
+      setActiveStep(7);
+    } finally {
+      setRegistering(false);
+    }
+  }, [nodeId]);
+
   const doArcs = useCallback(async () => {
     setArcsRunning(true);
     setArcsResult(null);
@@ -235,13 +275,14 @@ export default function PiCrossoverProvision() {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-api-key": "" },
         body: JSON.stringify({ nodeId, hubIp, piIp, source: "crossover-provision" }),
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(20_000),
       });
       const d = await r.json() as { ok?: boolean; crtaTag?: string; error?: string };
       if (d.ok && d.crtaTag) {
         setArcsResult(`✓ ARCS receipt issued — ${d.crtaTag}`);
         setStepStatus(s => ({ ...s, 6: "done", 7: "active" }));
         setActiveStep(7);
+        void registerFleetNode(d.crtaTag);
       } else {
         setArcsResult(`✗ Certification failed${d.error ? `: ${d.error}` : " — check logs"}`);
       }
@@ -250,7 +291,7 @@ export default function PiCrossoverProvision() {
     } finally {
       setArcsRunning(false);
     }
-  }, [nodeId, hubIp, piIp]);
+  }, [nodeId, hubIp, piIp, registerFleetNode]);
 
   // ── Generated commands ──────────────────────────────────────────────────
   const hubIfaceCmd = `# macOS — assign static IP to the USB-C Ethernet adapter
@@ -350,6 +391,7 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
             { label: "Ping Result", value: pingResult ?? "not run" },
             { label: "ARCS Running", value: arcsRunning },
             { label: "ARCS Result", value: arcsResult ?? "not run" },
+            { label: "Fleet Registration", value: registrationResult ?? "not run" },
           ]},
           { title: "Step Status", rows: Object.entries(stepStatus ?? {}).map(([k, v]) => ({ label: k, value: String(v) })) },
         ]}
@@ -563,12 +605,27 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
           {stepCard(7,
             <>
               <p className="text-sm text-muted-foreground/80 mb-3 leading-relaxed">
-                The Pi is now certified and registered. View it in the C2 Edge Hub fleet roster,
-                verify its log-ingest receipts, and start routing inference requests.
+                The Pi is now certified. The final registration step places it in the FPE Live Pi
+                Dashboard and the C2 Edge Hub fleet roster.
               </p>
               <div className="rounded-lg border border-green-500/20 bg-green-950/10 px-3 py-2.5 text-[11px] text-green-300/80 mb-3">
                 <strong>✓ Checklist:</strong> Cable connected · Hub static IP set · Pi static IP set ·
                 Connectivity verified · Bundle installed · ARCS receipt issued · Node registered
+              </div>
+              <div className="mb-3 flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => void registerFleetNode()}
+                  disabled={registering}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-xs font-semibold transition-colors"
+                >
+                  {registering ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Network className="w-3.5 h-3.5" />}
+                  {registering ? "Registering…" : "Register Pi with Live Dashboard"}
+                </button>
+                {registrationResult && (
+                  <span className={`text-xs font-mono ${registrationResult.startsWith("✓") ? "text-green-400" : "text-red-400"}`}>
+                    {registrationResult}
+                  </span>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 <a

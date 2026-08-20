@@ -2609,11 +2609,20 @@ command -v node >/dev/null 2>&1 || {
 echo "  ✓ Node.js \$(node --version)"
 
 # ── Security toolkit ──────────────────────────────────────────────────────────
+echo "wireshark-common wireshark-common/install-setuid boolean false" | sudo debconf-set-selections
 sudo apt-get update -qq
-sudo apt-get install -y -q tcpdump nmap masscan arp-scan tshark net-tools iproute2 2>/dev/null || \
-  sudo apt-get install -y -q tcpdump nmap arp-scan tshark net-tools iproute2
+sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q tcpdump nmap masscan arp-scan tshark net-tools iproute2 libcap2-bin
 sudo mkdir -p /var/gp/pcap
+CAPTURE_USER="\${SUDO_USER:-$(id -un)}"
+if command -v dumpcap >/dev/null 2>&1; then
+  sudo groupadd --system wireshark 2>/dev/null || true
+  sudo usermod -a -G wireshark "\${CAPTURE_USER}"
+  sudo chgrp wireshark "$(command -v dumpcap)"
+  sudo chmod 750 "$(command -v dumpcap)"
+  sudo setcap cap_net_raw,cap_net_admin+eip "$(command -v dumpcap)" || true
+fi
 echo "  ✓ Toolkit: tcpdump nmap masscan arp-scan tshark"
+echo "  ✓ Packet capture access granted to \${CAPTURE_USER} via the wireshark group (sign out/in once)"
 
 # ── HAK5 udev rules (6-device auto-attach receipt) ───────────────────────────
 sudo tee /etc/udev/rules.d/99-gp-hak5.rules >/dev/null <<'UDEV'
@@ -2913,15 +2922,24 @@ echo "  ✓ Node.js \$(node --version)"
 
 # ── Security toolkit ──────────────────────────────────────────────────────────
 if command -v apt-get >/dev/null 2>&1; then
+  echo "wireshark-common wireshark-common/install-setuid boolean false" | sudo debconf-set-selections
   sudo apt-get update -qq
-  sudo apt-get install -y -q tcpdump nmap masscan arp-scan tshark net-tools iproute2 libpcap-dev 2>/dev/null || \
-    sudo apt-get install -y -q tcpdump nmap arp-scan tshark net-tools iproute2
+  sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q tcpdump nmap masscan arp-scan tshark net-tools iproute2 libpcap-dev libcap2-bin
 elif command -v dnf >/dev/null 2>&1; then
   sudo dnf install -y -q tcpdump nmap arp-scan wireshark-cli net-tools iproute libpcap-devel 2>/dev/null || \
     sudo dnf install -y -q tcpdump nmap arp-scan net-tools iproute
 fi
 sudo mkdir -p /var/gp/pcap
+CAPTURE_USER="\${SUDO_USER:-$(id -un)}"
+if command -v dumpcap >/dev/null 2>&1; then
+  sudo groupadd --system wireshark 2>/dev/null || true
+  sudo usermod -a -G wireshark "\${CAPTURE_USER}"
+  sudo chgrp wireshark "$(command -v dumpcap)"
+  sudo chmod 750 "$(command -v dumpcap)"
+  sudo setcap cap_net_raw,cap_net_admin+eip "$(command -v dumpcap)" || true
+fi
 echo "  ✓ Toolkit: tcpdump nmap masscan arp-scan tshark (apt/dnf detected)"
+echo "  ✓ Packet capture access granted to \${CAPTURE_USER} via the wireshark group (sign out/in once)"
 
 # ── HAK5 udev rules ───────────────────────────────────────────────────────────
 sudo tee /etc/udev/rules.d/99-gp-hak5.rules >/dev/null <<'UDEV'
@@ -4363,7 +4381,16 @@ echo "  ║  SovereignPi · GP-#1850 · PTEX-CR           ║"
 echo "  ╚══════════════════════════════════════════════╝"; echo ""
 [ "\$(id -u)" -eq 0 ] || { echo "ERROR: Run as root: sudo bash" >&2; exit 1; }
 command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -; apt-get install -y nodejs; }
+echo "wireshark-common wireshark-common/install-setuid boolean false" | debconf-set-selections
 DEBIAN_FRONTEND=noninteractive apt-get install -y nmap masscan tcpdump tshark kismet aircrack-ng hashcat 2>/dev/null || true
+CAPTURE_USER="\${SUDO_USER:-$(id -un)}"
+if command -v dumpcap >/dev/null 2>&1; then
+  groupadd --system wireshark 2>/dev/null || true
+  usermod -a -G wireshark "\${CAPTURE_USER}"
+  chgrp wireshark "$(command -v dumpcap)"
+  chmod 750 "$(command -v dumpcap)"
+  setcap cap_net_raw,cap_net_admin+eip "$(command -v dumpcap)" || true
+fi
 mkdir -p "\$INSTALL_DIR"
 cat > "\$INSTALL_DIR/ptex-agent.js" <<'AGENT'
 "use strict";

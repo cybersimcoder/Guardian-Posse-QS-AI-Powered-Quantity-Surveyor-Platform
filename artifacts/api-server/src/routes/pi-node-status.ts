@@ -26,6 +26,39 @@ const fleetRegistry = new Map<string, PiFleetNode>([
   ["cmmc-pi",       { id: "cmmc-pi",       name: "CMMC-Pi",            tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false }],
 ]);
 
+export interface PiFleetHeartbeat {
+  id: string;
+  name?: string;
+  tier?: string;
+  firmwareVersion?: string | null;
+}
+
+/**
+ * Updates the volatile live-fleet view used by the FPE dashboard.
+ *
+ * The durable first-boot registry is maintained by piNodes.ts. Keeping this
+ * adapter here makes both registration paths visible in the live dashboard
+ * without forcing field Pi installers to know about two different registries.
+ */
+export function recordPiFleetHeartbeat({
+  id,
+  name,
+  tier,
+  firmwareVersion,
+}: PiFleetHeartbeat): PiFleetNode {
+  const existing = fleetRegistry.get(id);
+  const updated: PiFleetNode = {
+    id,
+    name: name ?? existing?.name ?? id,
+    tier: tier ?? existing?.tier ?? "unknown",
+    firmwareVersion: firmwareVersion ?? existing?.firmwareVersion ?? null,
+    lastHeartbeatTs: new Date().toISOString(),
+    online: true,
+  };
+  fleetRegistry.set(id, updated);
+  return updated;
+}
+
 /** Mark nodes stale that haven't heartbeated within STALE_MS. */
 function refreshOnlineStatus(): void {
   const now = Date.now();
@@ -50,18 +83,12 @@ router.post("/heartbeat", (req: Request, res: Response) => {
     return;
   }
 
-  const now = new Date().toISOString();
-  const existing = fleetRegistry.get(id);
-
-  const updated: PiFleetNode = {
+  const updated = recordPiFleetHeartbeat({
     id,
-    name: name ?? existing?.name ?? id,
-    tier: tier ?? existing?.tier ?? "unknown",
-    firmwareVersion: firmware_version ?? existing?.firmwareVersion ?? null,
-    lastHeartbeatTs: now,
-    online: true,
-  };
-  fleetRegistry.set(id, updated);
+    name,
+    tier,
+    firmwareVersion: firmware_version,
+  });
 
   res.json({ ok: true, node: updated });
 });

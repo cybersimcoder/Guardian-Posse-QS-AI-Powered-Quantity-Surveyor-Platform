@@ -72,6 +72,35 @@ interface LogEvent {
 
 interface ChatMessage { role: "user" | "ai"; content: string; mode?: string }
 
+interface IngestResponse {
+  ok: true;
+  inserted: number;
+  duplicates: number;
+  receipt: { batchCrta: string };
+}
+
+/**
+ * Reject malformed or error responses before the UI tries to render a receipt.
+ * This prevents a rejected ingest (for example, missing Pi auth) from taking
+ * down the entire Gather Logs page.
+ */
+export function validateIngestResponse(payload: unknown, httpOk: boolean): IngestResponse {
+  const data = payload as Partial<IngestResponse> & { error?: unknown };
+  if (
+    !httpOk ||
+    data?.ok !== true ||
+    typeof data.inserted !== "number" ||
+    typeof data.receipt?.batchCrta !== "string"
+  ) {
+    throw new Error(
+      typeof data?.error === "string"
+        ? data.error
+        : "Log ingest failed before a receipt could be created.",
+    );
+  }
+  return data as IngestResponse;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 export default function LogAggPage() {
   const [tab, setTab] = useState<"search" | "ai" | "compliance" | "anomalies" | "alerts" | "stats" | "capacity">("search");
@@ -110,6 +139,7 @@ export default function LogAggPage() {
     "ts": "${new Date().toISOString()}"
   }
 ]`);
+  const [ingestInputError, setIngestInputError] = useState<string | null>(null);
 
   const qc = useQueryClient();
   const fromIso = timePreset === "custom" ? customFrom : toIso(timePreset);
@@ -260,7 +290,8 @@ export default function LogAggPage() {
         headers: apiHeaders(),
         body: JSON.stringify(body),
       });
-      return r.json();
+      const payload = await r.json().catch(() => null);
+      return validateIngestResponse(payload, r.ok);
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["log-agg-search"] }); qc.invalidateQueries({ queryKey: ["log-agg-stats"] }); },
   });
@@ -519,16 +550,22 @@ export default function LogAggPage() {
               <div className="flex items-center gap-3 mt-2">
                 <button
                   onClick={() => {
-                    try { ingestMutation.mutate(JSON.parse(ingestJson)); } catch { alert("Invalid JSON"); }
+                    try {
+                      setIngestInputError(null);
+                      ingestMutation.mutate(JSON.parse(ingestJson));
+                    } catch {
+                      setIngestInputError("The test log must be valid JSON. Correct the entry and try again.");
+                    }
                   }}
                   disabled={ingestMutation.isPending}
                   className="text-xs px-4 py-1.5 rounded bg-amber-700 hover:bg-amber-600 text-white font-bold disabled:opacity-50">
                   {ingestMutation.isPending ? "Ingesting…" : "Ingest Events"}
                 </button>
                 {ingestMutation.isSuccess && (
-                  <span className="text-xs text-emerald-400">✓ Inserted {(ingestMutation.data as { inserted: number }).inserted} event(s) · {crtaChip((ingestMutation.data as { receipt: { batchCrta: string } }).receipt.batchCrta ?? "")}</span>
+                  <span className="text-xs text-emerald-400">✓ Inserted {ingestMutation.data.inserted} event(s) · {crtaChip(ingestMutation.data.receipt.batchCrta)}</span>
                 )}
                 {ingestMutation.isError && <span className="text-xs text-red-400">Error: {(ingestMutation.error as Error).message}</span>}
+                {ingestInputError && <span className="text-xs text-red-400">Error: {ingestInputError}</span>}
               </div>
               <p className="text-[10px] text-slate-600 mt-2">
                 {`Or from a Pi: curl -X POST <API_BASE>/api/log-agg/ingest -H 'Content-Type: application/json' -d '[{...}]'`}
