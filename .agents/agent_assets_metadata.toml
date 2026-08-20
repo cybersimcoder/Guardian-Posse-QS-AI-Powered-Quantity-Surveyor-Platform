@@ -687,3 +687,38 @@ uri = "file://patent-filing/applications/gp-meza-25-video-temporal-priority-enco
 type = "pdf"
 title = "GP-MEZA-25 Video Temporal Priority Encoder Drawings (PDF)"
 description = "Matching three-sheet black-and-white drawing package for the GP-MEZA-25 candidate."
+
+[[outputs]]
+id = "k23QkbTAcpS6V37D8lVs8"
+uri = "file://patent-filing/applications/58-nucleus-codec-attestation.docx"
+type = "word_document"
+title = "Application 58 — Nucleus Codec Attestation Specification"
+description = "Derived DOCX presentation of Part A only, formatted to the supplied VeriGate-style non-provisional specification. The Markdown packet and drawings are unchanged."
+
+[[outputs]]
+id = "9aDyo5HXn76VJU7c0DZwu"
+uri = "file://patent-filing/applications/59-aca-extensions.docx"
+type = "word_document"
+title = "Application 59 — ACA Extensions Specification"
+description = "Derived DOCX presentation of the existing Part A specification, using the VeriGate-style non-provisional format."
+
+[[outputs]]
+id = "jbrmIQ1XEd2uwKrnZmQkP"
+uri = "file://patent-filing/applications/60-zkp-attestation-suite.docx"
+type = "word_document"
+title = "Application 60 — ZKP Attestation Suite Specification"
+description = "Derived DOCX presentation of the existing Part A specification, using the VeriGate-style non-provisional format."
+
+[[outputs]]
+id = "Q6Pw7qEGJpX6VkzsDRj1b"
+uri = "file://patent-filing/applications/61-nucleus-kiss-suite.docx"
+type = "word_document"
+title = "Application 61 — Nucleus KISS Specification"
+description = "Derived DOCX presentation of the existing Part A specification, using the VeriGate-style non-provisional format."
+
+[[outputs]]
+id = "0nw22F2bEdxic_YXRwpmB"
+uri = "file://patent-filing/applications/88-pcmrtos-governance-bundle.docx"
+type = "word_document"
+title = "Application 88 — PCM^RTOS Governance Bundle"
+description = "Derived DOCX presentation of the existing Part A specification, using the supplied VeriGate-style non-provisional format. Its companion letter-size drawing PDF already exists."
