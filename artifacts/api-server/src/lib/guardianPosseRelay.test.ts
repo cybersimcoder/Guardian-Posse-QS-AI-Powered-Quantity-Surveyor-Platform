@@ -1,7 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { isApprovedRelayHost } from "./guardianPosseRelay.js";
+import { DEFAULT_GP_BASE, isApprovedRelayHost } from "./guardianPosseRelay.js";
 
 describe("isApprovedRelayHost — relay outbound trust boundary", () => {
+  it("uses the JSON-serving Fleet API host as its default", () => {
+    expect(DEFAULT_GP_BASE).toBe("https://gpcybersecurity.com");
+  });
+
   it("accepts the Guardian Posse production domain", () => {
     expect(isApprovedRelayHost("gpcybersecurity.com")).toBe(true);
     expect(isApprovedRelayHost("www.gpcybersecurity.com")).toBe(true);

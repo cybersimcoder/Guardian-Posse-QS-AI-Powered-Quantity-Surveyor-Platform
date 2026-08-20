@@ -33,6 +33,9 @@ relay is always hot on restart without any manual copy step.
 
 ## How to apply
 
+- The default Fleet API host is `gpcybersecurity.com`. `guardianposse.com` is
+  a canonical marketing host and returns an HTML redirect for relay paths; a
+  relay check-in must never use it as the fallback endpoint.
 - On first deploy: click "Auto-Connect" in Settings → Kojie Core, OR set up the
   Zapier zap on gpcybersecurity.com to POST credentials to `/api/relay/zapier/activate`.
 - Subsequent restarts: relay reads GP_RELAY_ID + GP_RELAY_JWT_SECRET from .env.offline

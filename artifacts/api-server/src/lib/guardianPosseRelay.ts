@@ -25,7 +25,10 @@ import { eq, and } from "drizzle-orm";
 // (or the relay session key) to an arbitrary domain. Permit only the Guardian
 // Posse production domain plus Replit-hosted deployments (where a GP staging or
 // preview Fleet API would live). Anything else falls back to the prod default.
-const DEFAULT_GP_BASE        = "https://guardianposse.com";
+// guardianposse.com is a canonical marketing host and serves an HTML redirect
+// for relay paths. The Fleet API is served by gpcybersecurity.com, which returns
+// JSON from /local-agent/api/relay/*.
+export const DEFAULT_GP_BASE = "https://gpcybersecurity.com";
 const APPROVED_RELAY_HOSTS   = [
   "gpcybersecurity.com", "www.gpcybersecurity.com",
   "guardianposse.com",   "www.guardianposse.com",
