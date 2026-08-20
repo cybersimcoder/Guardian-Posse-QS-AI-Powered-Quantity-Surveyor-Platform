@@ -19,6 +19,7 @@ import {
   Bot,
   BarChart2,
   Users,
+  Home,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useGetFpeProject } from '@/lib/api';
@@ -87,6 +88,16 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
           <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
             Portfolio
           </div>
+          <a
+            href="/"
+            className="mb-1 flex items-center gap-2.5 rounded-md border border-primary/20 bg-primary/5 px-2.5 py-2 text-sm font-medium text-primary hover-elevate"
+            data-testid="link-nav-home"
+            aria-label="Return to Guardian Posse home"
+          >
+            <Home className="h-4 w-4" />
+            <span>Return Home</span>
+            <ChevronRight className="ml-auto h-3.5 w-3.5" />
+          </a>
           <Link
             href="/"
             className={cn(
