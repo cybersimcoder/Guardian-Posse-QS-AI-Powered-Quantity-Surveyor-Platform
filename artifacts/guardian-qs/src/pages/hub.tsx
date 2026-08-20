@@ -1947,12 +1947,12 @@ export default function Hub() {
             transition={{ duration: 0.5, delay: 0.5 }}
             className="text-center mt-5"
           >
-            <button
-              onClick={() => setBfsModalOpen(true)}
+            <a
+              href="/forward-plan-engine/"
               className="text-[11px] font-mono text-muted-foreground/50 hover:text-cyan-400/80 transition-colors underline underline-offset-2"
             >
               See the full partnership story →
-            </button>
+            </a>
           </motion.div>
         </div>
       </section>
