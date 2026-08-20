@@ -80,12 +80,12 @@ export default function DcglCalculator() {
 
   const dcglEngNote = hasResult && ratio ? (
     !pass
-      ? `FAIL at ${ratio}% of DCGL_W — measured ${measuredVal.toLocaleString()} dpm exceeds the ${scaledDcgl.toLocaleString()} dpm clearance threshold for ${isotopeId}. Under MARSSIM NUREG-1575 and 10 CFR 20.1402, this survey unit cannot be released for unrestricted use. Required: (1) targeted decontamination at this location; (2) re-survey after decontamination with same or augmented sample size; (3) resubmit to the WRS statistical test. Document in a Non-Conformance Report per NUREG-1757 §3.7. Residual dose at current level: ${((measuredVal / scaledDcgl) * 25).toFixed(1)} mrem/yr vs. 25 mrem/yr NRC limit.`
+      ? `Screening flag at ${ratio}% of DCGL_W — measured ${measuredVal.toLocaleString()} dpm exceeds the entered ${scaledDcgl.toLocaleString()} dpm comparison value for ${isotopeId}. Verify the approved site-specific DCGL, measurement basis, surface-area treatment, and Final Status Survey procedure before determining disposition. Run the applicable adjusted-reference WRS or Sign Test at survey-unit level; this single-point comparison is not a release decision or a dose calculation.`
     : Number(ratio) > 90
-      ? `Marginal PASS at ${ratio}% of DCGL_W for ${isotopeId}. Measurement (${measuredVal.toLocaleString()} dpm) is within the limit (${scaledDcgl.toLocaleString()} dpm) but within 10% of exceedance. A single-point PASS does not constitute survey unit clearance — the governing decision is the WRS or Sign Test at unit level per NUREG-1575 Ch.9. Confirm sample size meets Table 4.1 minimums. Flag as an elevated data point in your Final Status Survey data package. Residual dose estimate: ${((measuredVal / scaledDcgl) * 25).toFixed(1)} mrem/yr.`
+      ? `Near the entered DCGL_W at ${ratio}% for ${isotopeId}. A single-point comparison is not survey-unit clearance. Confirm the approved DCGL and measurement basis, evaluate elevated measurements under the FSS/LTP procedure, and use the adjusted-reference WRS or Sign Test required by the survey design.`
     : Number(ratio) > 50
-      ? `PASS at ${ratio}% of DCGL_W for ${isotopeId}. Measurement (${measuredVal.toLocaleString()} dpm) is below the ${scaledDcgl.toLocaleString()} dpm clearance threshold. Record in your MARSSIM Data Summary Report. Run WRS or Sign Test at survey unit level to confirm unrestricted release eligibility. Residual dose estimate: ${((measuredVal / scaledDcgl) * 25).toFixed(1)} mrem/yr above background.`
-      : `Clear PASS at ${ratio}% of DCGL_W for ${isotopeId}. Measurement (${measuredVal.toLocaleString()} dpm) is well below the clearance threshold. Residual dose estimated at ${((measuredVal / scaledDcgl) * 25).toFixed(1)} mrem/yr — well within the 25 mrem/yr NRC limit. Include in your Final Status Survey Summary for survey unit classification.`
+      ? `Below the entered DCGL_W at ${ratio}% for ${isotopeId}. Record the result with its measurement basis and uncertainty, then apply the approved survey-unit decision process. This tool does not derive dose or establish unrestricted release eligibility.`
+      : `Well below the entered DCGL_W at ${ratio}% for ${isotopeId}. Retain the result and its measurement basis in the FSS data package; complete the approved survey-unit statistical and elevated-measurement evaluations before making a release determination.`
   ) : undefined;
 
   useEffect(() => {
@@ -108,7 +108,6 @@ export default function DcglCalculator() {
     const methodLabel = method === "direct-scan" ? "Direct Scan Survey (GM Detector)"
       : method === "smear" ? "Smear / Wipe Survey"
       : "Liquid Scintillation Counting (LSC)";
-    const residualDose = ratio ? ((measuredVal / scaledDcgl) * 25).toFixed(1) : "—";
 
     const html = `<!DOCTYPE html>
 <html lang="en">
@@ -162,7 +161,7 @@ export default function DcglCalculator() {
     <div class="header-top">
       <h1>MARSSIM Final Status Survey — Individual Measurement Record</h1>
       <div class="sub">DCGL Comparison · 10 CFR 20.1402 Unrestricted Release Criterion</div>
-      <div class="sub" style="color:#fdba74;font-size:9pt;margin-top:4px">NUREG-1575 Rev. 1 · NUREG-1757 Vol. 2 · EMC Check per §8.5</div>
+      <div class="sub" style="color:#fdba74;font-size:9pt;margin-top:4px">NUREG-1575 Rev. 1 (MARSSIM) · NUREG-1757 Vol. 2 Rev. 2 (July 2022)</div>
     </div>
     <div class="header-meta">
       <div class="meta-cell"><span class="meta-label">Report Number</span><span class="meta-value">${meta.reportNo || "—"}</span></div>
@@ -205,13 +204,13 @@ export default function DcglCalculator() {
     <table>
       <thead><tr><th>Parameter</th><th>Value</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><td>DCGL<sub>W</sub> (unrestricted release criterion)</td><td>${dcglW.toLocaleString()} dpm/100cm²</td><td>NUREG-1757 Vol. 2 / site-specific</td></tr>
+        <tr><td>DCGL<sub>W</sub> entered for screening</td><td>${dcglW.toLocaleString()} dpm/100cm²</td><td>Confirm approved site-specific basis</td></tr>
         <tr><td>DCGL<sub>W</sub> scaled to survey area (${area} cm²)</td><td>${scaledDcgl.toLocaleString()} dpm</td><td>DCGL<sub>W</sub> × (${area} / 100)</td></tr>
         <tr><td>Measured activity</td><td>${measuredVal.toLocaleString()} dpm</td><td>Field measurement</td></tr>
         <tr><td>Fraction of DCGL<sub>W</sub></td><td>${ratio}%</td><td>${Number(ratio) > 90 ? "⚠ High — marginal" : Number(ratio) > 50 ? "Moderate" : "✓ Low"}</td></tr>
-        <tr><td>Residual dose estimate</td><td>${residualDose} mrem/yr</td><td>(${ratio}% of 25 mrem/yr NRC limit)</td></tr>
-        <tr><td>DCGL<sub>EMC</sub> (= 3 × DCGL<sub>W</sub>)</td><td>${emcThreshold.toLocaleString()} dpm/100cm²</td><td>NUREG-1575 §8.5, NUREG-1757 Vol. 2 §4.5</td></tr>
-        <tr><td>EMC exceedance</td><td class="${isEmc ? "color:#dc2626;font-weight:bold" : ""}">${isEmc ? "⛔ YES — NCR REQUIRED" : "✓ No"}</td><td>Measured ${isEmc ? ">" : "≤"} DCGL<sub>EMC</sub></td></tr>
+        <tr><td>Site dose model</td><td>Not calculated by this screening tool</td><td>Use approved site-specific model</td></tr>
+        <tr><td>EMC planning value (= 3 × DCGL<sub>W</sub>)</td><td>${emcThreshold.toLocaleString()} dpm/100cm²</td><td>Confirm FSS/LTP criterion before use</td></tr>
+        <tr><td>EMC screening flag</td><td class="${isEmc ? "color:#dc2626;font-weight:bold" : ""}">${isEmc ? "⚠ Review required" : "No flag at entered planning value"}</td><td>Measured ${isEmc ? ">" : "≤"} entered planning value</td></tr>
       </tbody>
     </table>
 
@@ -219,19 +218,18 @@ export default function DcglCalculator() {
       <div class="verdict-label">DCGL Comparison Result</div>
       <div class="verdict-text">${pass ? "PASS" : "FAIL"} — ${ratio}% of DCGL<sub>W</sub></div>
       <div class="verdict-sub">
-        ${measuredVal.toLocaleString()} dpm ${pass ? "≤" : ">"} ${scaledDcgl.toLocaleString()} dpm (DCGL<sub>W</sub> scaled to ${area} cm²) · 
-        Residual dose ≈ ${residualDose} mrem/yr vs. 25 mrem/yr limit
+        ${measuredVal.toLocaleString()} dpm ${pass ? "≤" : ">"} ${scaledDcgl.toLocaleString()} dpm (entered DCGL<sub>W</sub> scaled to ${area} cm²) ·
+        Screening comparison only — use the approved site dose model and FSS procedure
       </div>
     </div>
 
     ${isEmc ? `<div class="emc-box">
-      <p class="emc-title">⛔ EMC EXCEEDANCE — Non-Conformance Report (NCR) Required</p>
+      <p class="emc-title">⚠ EMC SCREENING FLAG — Review the Approved Site Procedure</p>
       <p style="margin-top:6px;font-size:9.5pt">
         The measured activity (${measuredVal.toLocaleString()} dpm) exceeds DCGL<sub>EMC</sub> 
-        (${emcThreshold.toLocaleString()} dpm = 3 × DCGL<sub>W</sub>). Per MARSSIM NUREG-1575 §8.5 and 
-        NUREG-1757 Vol. 2 §4.5, this requires a mandatory individual investigation independent of the 
-        WRS or Sign Test result. An NCR must be raised, root-cause investigated, and resolved before 
-        the Final Status Survey is declared complete.
+         (${emcThreshold.toLocaleString()} dpm = 3 × DCGL<sub>W</sub>). Evaluate this finding under the approved
+         FSS/LTP elevated-measurement criterion and document the basis for the selected disposition. This calculator
+         cannot establish that a particular multiplier or corrective-action path applies to this site.
       </p>
     </div>` : ""}
   </section>
@@ -255,8 +253,8 @@ export default function DcglCalculator() {
     <h2>4. Regulatory Basis</h2>
     <p class="reg-cite">• 10 CFR 20.1402 — Radiological criteria for unrestricted use (25 mrem/yr TEDE)</p>
     <p class="reg-cite">• NUREG-1575, Rev. 1 — MARSSIM §8.5: Derived Concentration Guideline Level (DCGL) comparisons</p>
-    <p class="reg-cite">• NUREG-1757, Vol. 2 — Consolidated Decommissioning Guidance §4.5: Elevated Measurement Comparison (EMC)</p>
-    <p class="reg-cite">• NUREG-1757, Vol. 2 §4.3: Measurement methods by radionuclide</p>
+    <p class="reg-cite">• NUREG-1757, Vol. 2, Rev. 2 (July 2022) — current consolidated decommissioning guidance</p>
+    <p class="reg-cite">• Approved site FSS/LTP and DCGL derivation — governing measurement, EMC, mixture, and release decision basis</p>
   </section>
 
   <section>
@@ -593,36 +591,36 @@ export default function DcglCalculator() {
               </div>
             )}
 
-            {/* Dose Projection */}
+            {/* Decision context */}
             {hasResult && (
               <div className="p-5 bg-card border border-border rounded-xl space-y-3">
                 <p className="text-xs font-bold text-foreground flex items-center gap-2">
                   <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center">⚛</span>
-                  Residual Dose Projection — 10 CFR 20.1402
+                  FSS Decision Context — 10 CFR 20.1402
                 </p>
                 <p className="text-[13px] text-muted-foreground leading-relaxed">
-                  Based on the NUREG-1757 residential exposure scenario. The DCGL_W is defined as the surface activity that yields exactly 25 mrem/yr above background. Dose scales linearly with measured activity.
+                  This screen compares a measurement to an entered DCGL_W; it does not derive a dose, apply exposure pathways, or establish an unrestricted-release decision. Those conclusions require the approved site-specific DCGL derivation and FSS/LTP decision process.
                 </p>
                 <div className="space-y-2">
                   {[
                     {
-                      label: "Residual annual dose (projected)",
-                      value: `${((measuredVal / scaledDcgl) * 25).toFixed(2)} mrem/yr`,
-                      color: (measuredVal / scaledDcgl) <= 1 ? "text-primary" : "text-red-400",
+                      label: "Screening result",
+                      value: pass ? "At or below entered DCGL_W" : "Above entered DCGL_W",
+                      color: pass ? "text-primary" : "text-red-400",
                     },
                     {
-                      label: "NRC unrestricted release limit (10 CFR 20.1402)",
-                      value: "25 mrem/yr TEDE",
+                      label: "Required DCGL basis",
+                      value: "Approved site-specific derivation",
                       color: "text-muted-foreground",
                     },
                     {
-                      label: "% of dose limit used",
-                      value: `${((measuredVal / scaledDcgl) * 100).toFixed(1)}%`,
-                      color: (measuredVal / scaledDcgl) <= 1 ? "text-primary" : "text-red-400",
+                      label: "Survey-unit statistical method",
+                      value: "Adjusted-reference WRS or Sign Test",
+                      color: "text-muted-foreground",
                     },
                     {
-                      label: "Dose conversion factor (DCF)",
-                      value: `${(25 / dcglW).toFixed(6)} mrem/yr per dpm/100cm²`,
+                      label: "Regulatory reference",
+                      value: "NUREG-1757 Vol. 2 Rev. 2 (July 2022)",
                       color: "text-muted-foreground",
                     },
                   ].map(r => (
@@ -632,20 +630,8 @@ export default function DcglCalculator() {
                     </div>
                   ))}
                 </div>
-                <div className="pt-2 border-t border-border/40">
-                  <div className="w-full h-2 rounded-full bg-background/60 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all ${pass ? "bg-primary" : "bg-red-500"}`}
-                      style={{ width: `${Math.min((measuredVal / scaledDcgl) * 100, 100)}%` }}
-                    />
-                  </div>
-                  <div className="flex justify-between text-[13px] font-mono text-muted-foreground mt-1">
-                    <span>0 mrem/yr</span>
-                    <span className="text-orange-400">25 mrem/yr limit</span>
-                  </div>
-                </div>
                 <p className="text-[13px] text-muted-foreground leading-relaxed">
-                  Exposure scenario: NUREG-1757 Vol. 2, Appendix B — Residential occupant (2,000 hr/yr indoor). Pathways: external irradiation, inhalation of resuspended material, inadvertent soil ingestion. Kansas Agreement State (KDHE) applies the same 25 mrem/yr criterion per K.A.R. 28-35.
+                  For Class 1 survey units, transfer the raw reference-background values and approved DCGL_W to the WRS Calculator. It now calculates the required adjusted reference background as <span className="font-mono text-foreground">R<sub>adj</sub> = R<sub>raw</sub> + DCGL_W</span> before ranking.
                 </p>
               </div>
             )}
@@ -665,9 +651,9 @@ export default function DcglCalculator() {
 
               const zoneMessages: Record<string, { title: string; color: string; body: string }> = {
                 clear: {
-                  title: "Well Below DCGL_W — High-Confidence Clearance",
+                  title: "Well Below the Entered DCGL_W — Retain for FSS Review",
                   color: "text-primary",
-                  body: `At ${ratioNum}% of DCGL_W, this surface has strong statistical headroom for unrestricted release. The residual dose projects at ≤${((measuredNum / scaledDcgl) * 25).toFixed(1)} mrem/yr above background — well within the 10 CFR 20.1402 criterion of 25 mrem/yr. For your Final Status Survey, this result supports documenting this survey unit as Class 2 or Class 3 if no elevated measurements exist elsewhere. No further remediation is indicated. Ensure this measurement is included in your Survey Unit Summary Report with its WRS or Sign Test statistical context.`,
+                  body: `At ${ratioNum}% of the entered DCGL_W, retain the measurement with its sample identity, calibration/measurement basis, and uncertainty. It supports—but does not establish—the approved survey-unit decision. Apply the FSS classification, WRS/Sign Test, scan coverage, and elevated-measurement procedures selected for the site.`,
                 },
                 margin: {
                   title: "Acceptable — Monitor Statistical Distribution",
@@ -680,9 +666,9 @@ export default function DcglCalculator() {
                   body: `At ${ratioNum}% of DCGL_W, this measurement is in the MARSSIM critical zone. A single data point cannot determine clearance — the survey unit level statistical test (WRS for Class 1; Sign Test for Class 2/3) is the governing decision. If the unit-level test fails, two options are available: (1) additional decontamination followed by re-survey, or (2) augmented sample collection to improve statistical power. Review your DQO (Data Quality Objectives) to confirm your sample size was sufficient. Check NUREG-1575 Table 4.1 for minimum sample sizes at this background ratio.`,
                 },
                 exceed: {
-                  title: "Exceeds DCGL_W — Remediation Required",
+                  title: "Above the Entered DCGL_W — Procedure Review Required",
                   color: "text-red-400",
-                  body: `At ${ratioNum}% of DCGL_W, this measurement exceeds the unrestricted release criterion and projects a residual dose of ${((measuredNum / scaledDcgl) * 25).toFixed(1)} mrem/yr — above the 25 mrem/yr limit under 10 CFR 20.1402. Remediation is required before this area can proceed to Final Status Survey. Document the location, measurement method, and surveyor in your Remediation Record. After decontamination, re-survey the area and resubmit measurements to the WRS or Sign Test for the survey unit. The Consultant of record must sign off on the remediation adequacy before re-survey.`,
+                  body: `At ${ratioNum}% of the entered DCGL_W, validate the approved site-specific DCGL and measurement basis, then evaluate the finding under the FSS/LTP and corrective-action procedure. Document the location and data-quality basis; remediation, resurvey, or another disposition must follow the approved site process rather than this calculator alone.`,
                 },
               };
 

@@ -11,9 +11,27 @@ import CrossCalcBanner from "@/components/CrossCalcBanner";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 import NuclearAIPanel from "@/components/NuclearAIPanel";
+import { adjustedReferenceBackground, calculateMarssimWrs, calculateMultiNuclideWrs } from "@/lib/marssimWrs";
 
 function parseValues(raw: string): number[] {
   return raw.split(/[\s,\n]+/).map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => !isNaN(n));
+}
+
+/**
+ * One nuclide per line: Nuclide | DCGL_W | reference values | survey values
+ *
+ * Pipe-delimiting the list fields avoids silently guessing at ProUCL/VSP CSV
+ * column conventions. This is an import-ready paste contract, not a vendor API.
+ */
+function parseMultiNuclideRows(raw: string) {
+  return raw.split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [nuclide = "", dcgl = "", reference = "", survey = ""] = line.split("|").map((cell) => cell.trim());
+      return { nuclide, dcglW: Number(dcgl), reference: parseValues(reference), survey: parseValues(survey) };
+    })
+    .filter((row) => row.nuclide || Number.isFinite(row.dcglW) || row.reference.length || row.survey.length);
 }
 
 // ── Standard normal CDF (Abramowitz & Stegun rational approximation) ──────────
@@ -27,44 +45,6 @@ function normCDF(z: number): number {
   const pdf = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
   const p = 1 - pdf * poly;
   return z >= 0 ? p : 1 - p;
-}
-
-// ── WRS Test ─────────────────────────────────────────────────────────────────
-function wrsStatAndCritical(background: number[], survey: number[]) {
-  const n = background.length;
-  const m = survey.length;
-  if (n < 1 || m < 1) return null;
-
-  const all = [
-    ...background.map(v => ({ v, type: "B" })),
-    ...survey.map(v => ({ v, type: "S" })),
-  ].sort((a, b) => a.v - b.v || (a.type === "B" ? -1 : 1));
-
-  const ranked: { v: number; type: string; rank: number }[] = [];
-  let i = 0;
-  while (i < all.length) {
-    let j = i;
-    while (j < all.length && all[j].v === all[i].v) j++;
-    const midRank = (i + 1 + j) / 2;
-    for (let k = i; k < j; k++) ranked.push({ ...all[k], rank: midRank });
-    i = j;
-  }
-
-  const W_s = ranked.filter(r => r.type === "S").reduce((s, r) => s + r.rank, 0);
-  const N = n + m;
-  const mu_W = m * (N + 1) / 2;
-  const ties: Record<number, number> = {};
-  for (const r of all) ties[r.v] = (ties[r.v] || 0) + 1;
-  const tieCorrection = Object.values(ties).reduce((s, t) => s + (t ** 3 - t), 0);
-  const sigma2_W = n * m / 12 * (N + 1 - tieCorrection / (N * (N - 1)));
-  const sigma_W = Math.sqrt(sigma2_W);
-  const Z = (W_s - mu_W) / sigma_W;
-  const Z_critical = 1.645;
-  const W_critical = mu_W + Z_critical * sigma_W;
-  const pValue = 1 - normCDF(Z);
-  const pass = W_s <= W_critical;
-
-  return { W_s, W_critical, Z, Z_critical, mu_W, sigma_W, pass, pValue, n, m, N };
 }
 
 // ── Sign Test ─────────────────────────────────────────────────────────────────
@@ -116,7 +96,10 @@ export default function WrsCalculator() {
   // WRS state
   const [bgRaw,      setBgRaw]      = useState(params.bg  ?? "0.12 0.18 0.09 0.15 0.21 0.11 0.17 0.14 0.20 0.08 0.16 0.13 0.19 0.10 0.22 0.07 0.14 0.11 0.18 0.13");
   const [svRaw,      setSvRaw]      = useState(params.sv  ?? "0.19 0.27 0.15 0.31 0.24 0.18 0.35 0.22 0.29 0.16 0.33 0.21 0.28 0.17 0.38 0.14 0.25 0.20 0.30 0.23");
-  const [wrsDcglRaw, setWrsDcglRaw] = useState(params.dcglw ?? "");
+  const [wrsDcglRaw, setWrsDcglRaw] = useState(params.dcglw ?? "0.50");
+  const [multiNuclideRaw, setMultiNuclideRaw] = useState(
+    "C-14 | 5000 | 120 105 95 140 115 108 130 | 4100 3800 4200 3950 4050 3900 4150\nCo-60 | 1000 | 18 22 20 25 19 21 23 | 410 460 430 450 420 440 470",
+  );
   const [showWrsDetails, setShowWrsDetails] = useState(false);
   const [showReportMeta, setShowReportMeta] = useState(false);
   const [wrsDcglBridge, setWrsDcglBridge] = useState(() => bridgeDcgl.load());
@@ -139,15 +122,24 @@ export default function WrsCalculator() {
   // WRS calculation
   const bg     = parseValues(bgRaw);
   const sv     = parseValues(svRaw);
-  const wrsResult = bg.length >= 3 && sv.length >= 3 ? wrsStatAndCritical(bg, sv) : null;
+  const wrsDcglW   = Number(wrsDcglRaw);
+  const adjustedBg = Number.isFinite(wrsDcglW) && wrsDcglW >= 0 ? adjustedReferenceBackground(bg, wrsDcglW) : [];
+  const wrsResult = bg.length >= 3 && sv.length >= 3 && Number.isFinite(wrsDcglW) && wrsDcglW >= 0
+    ? calculateMarssimWrs({ reference: bg, survey: sv, dcglW: wrsDcglW })
+    : null;
   const bgStats   = stats(bg);
+  const adjustedBgStats = stats(adjustedBg);
   const svStats   = stats(sv);
 
   // WRS DCGL / EMC
-  const wrsDcglW   = Number(wrsDcglRaw) || 0;
   const wrsDcglEmc = wrsDcglW * 3;
   const wrsEmcViolations = wrsDcglW > 0 ? sv.filter(v => v > wrsDcglEmc) : [];
   const wrsDcglViolations = wrsDcglW > 0 ? sv.filter(v => v > wrsDcglW) : [];
+  const multiNuclideResults = calculateMultiNuclideWrs(parseMultiNuclideRows(multiNuclideRaw));
+  const validMultiNuclideResults = multiNuclideResults.filter((row) => row.result);
+  const multiNuclidePass = validMultiNuclideResults.length > 0 &&
+    validMultiNuclideResults.length === multiNuclideResults.length &&
+    validMultiNuclideResults.every((row) => row.result?.pass);
 
   // Sign Test calculation
   const signMeas  = parseValues(signMeasRaw);
@@ -471,7 +463,7 @@ export default function WrsCalculator() {
 
     // Build ranked dataset table
     const combined = [
-      ...bg.map((v, i) => ({ v, type: "R", idx: i + 1 })),
+      ...adjustedBg.map((v, i) => ({ v, type: "R", idx: i + 1 })),
       ...sv.map((v, i) => ({ v, type: "S", idx: i + 1 })),
     ].sort((a, b) => a.v - b.v || (a.type === "R" ? -1 : 1));
 
@@ -519,14 +511,14 @@ export default function WrsCalculator() {
     const emcSection = wrsDcglW > 0 ? `
       <section>
         <h2>4. Elevated Measurement Comparison (EMC)</h2>
-        <p>Per NUREG-1575 §8.5, each individual survey measurement must be compared to the DCGL<sub>EMC</sub>.
-           An exceedance requires a Non-Conformance Report (NCR) independent of the WRS test result.</p>
+        <p>Evaluate individual measurements against the elevated-measurement criterion approved in the site FSS/LTP.
+           This display uses 3 × DCGL<sub>W</sub> only as a planning value; it is not a substitute for the site decision rule.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
           <tbody>
             <tr><td>DCGL<sub>W</sub></td><td>${wrsDcglW.toLocaleString()} ${meta.units || "dpm/100cm²"}</td></tr>
             <tr><td>DCGL<sub>EMC</sub> (= 3 × DCGL<sub>W</sub>)</td><td>${wrsDcglEmc.toLocaleString()} ${meta.units || "dpm/100cm²"}</td></tr>
-            <tr><td>Measurements > DCGL<sub>EMC</sub></td><td class="${wrsEmcViolations.length > 0 ? "fail" : "pass"}">${wrsEmcViolations.length} of ${sv.length}${wrsEmcViolations.length > 0 ? " — NCR REQUIRED" : " — None"}</td></tr>
+            <tr><td>Measurements > planning value</td><td class="${wrsEmcViolations.length > 0 ? "fail" : "pass"}">${wrsEmcViolations.length} of ${sv.length}${wrsEmcViolations.length > 0 ? " — review site procedure" : " — none at planning value"}</td></tr>
             <tr><td>Measurements > DCGL<sub>W</sub> (note only)</td><td class="${wrsDcglViolations.length > 0 ? "warn" : "pass"}">${wrsDcglViolations.length} of ${sv.length}</td></tr>
           </tbody>
         </table>
@@ -617,7 +609,7 @@ export default function WrsCalculator() {
     <div class="header-top">
       <h1>MARSSIM Final Status Survey — Statistical Test Report</h1>
       <div class="subtitle">Wilcoxon Rank Sum (WRS) Test · Class 1 Survey Unit Clearance</div>
-      <div class="subtitle" style="color:#aaa;font-size:9pt;margin-top:4px">Per NUREG-1575 Rev. 1 (MARSSIM) · 10 CFR 20.1402 · NUREG-1757 Vol. 2</div>
+      <div class="subtitle" style="color:#aaa;font-size:9pt;margin-top:4px">NUREG-1575 Rev. 1 (published MARSSIM) · 10 CFR 20.1402 · NUREG-1757 Vol. 2 Rev. 2</div>
     </div>
     <div class="header-meta">
       <div class="meta-cell"><span class="meta-label">Report Number</span><span class="meta-value">${meta.reportNo || "—"}</span></div>
@@ -635,7 +627,7 @@ export default function WrsCalculator() {
 
   <div class="caveat">
     <strong>Notice:</strong> This report was generated by the Kojie / Guardian Posse MARSSIM WRS Calculator. 
-    All calculations use the Wilcoxon Rank Sum statistic with tied-rank correction per NUREG-1575 Ch. 9 and a normal 
+     Each raw reference-background result is adjusted as R_adj = R_raw + DCGL_W before ranking. Calculations use the Wilcoxon Rank Sum statistic with tied-rank correction and a normal
     approximation for the test statistic. Results are intended to support — not replace — a licensed health physicist's 
     review. Final determinations must be made by the Consultant of Record and are subject to regulatory authority approval.
   </div>
@@ -644,7 +636,7 @@ export default function WrsCalculator() {
     <h2>1. Test Overview</h2>
     <p>The Wilcoxon Rank Sum (WRS) test is the governing statistical clearance test for Class 1 survey units under the Multi-Agency 
     Radiation Survey and Site Investigation Manual (MARSSIM), NUREG-1575 Rev. 1, Chapter 9. The test evaluates whether the 
-    distribution of survey unit measurements is statistically indistinguishable from background at a significance level of 
+     distribution of survey-unit measurements is statistically evaluated against adjusted reference background at a significance level of
     α = 0.05 (one-sided).</p>
     <p><strong>Null hypothesis H₀:</strong> The survey unit median ≥ background median + DCGL<sub>W</sub> (area fails clearance).<br>
     <strong>Alternative H_A:</strong> The survey unit median &lt; background median + DCGL<sub>W</sub> (area passes clearance).<br>
@@ -655,7 +647,7 @@ export default function WrsCalculator() {
     <h2>2. Input Data Summary</h2>
     <div class="stats-grid">
       <div class="stats-box">
-        <h3>Reference (Background) Area — n = ${wrsResult.n}</h3>
+        <h3>Raw Reference (Background) Area — n = ${wrsResult.n}</h3>
         ${bgStats ? `
         <div class="stats-row"><span>Minimum</span><span>${bgStats.min} ${meta.units || ""}</span></div>
         <div class="stats-row"><span>Maximum</span><span>${bgStats.max} ${meta.units || ""}</span></div>
@@ -676,6 +668,8 @@ export default function WrsCalculator() {
 
     <h3>Reference Area Raw Data</h3>
     <p style="font-family:monospace;font-size:9pt;background:#f8fafc;padding:8px 12px;border:1px solid #e2e8f0;border-radius:3px;word-break:break-all">${bg.map((v, i) => `R${i+1}: ${fmt(v)}`).join("  |  ")}</p>
+    <h3>Adjusted Reference Background Used for Ranks (R<sub>adj</sub> = R<sub>raw</sub> + DCGL<sub>W</sub> = +${fmt(wrsDcglW)})</h3>
+    <p style="font-family:monospace;font-size:9pt;background:#f0fdf4;padding:8px 12px;border:1px solid #bbf7d0;border-radius:3px;word-break:break-all">${adjustedBg.map((v, i) => `R_adj${i+1}: ${fmt(v)}`).join("  |  ")}</p>
 
     <h3>Survey Unit Raw Data</h3>
     <p style="font-family:monospace;font-size:9pt;background:#eff6ff;padding:8px 12px;border:1px solid #bfdbfe;border-radius:3px;word-break:break-all">${sv.map((v, i) => `S${i+1}: ${fmt(v)}`).join("  |  ")}</p>
@@ -683,7 +677,7 @@ export default function WrsCalculator() {
 
   <section>
     <h2>3. WRS Test Calculation</h2>
-    <p>All N = ${wrsResult.N} measurements are combined and ranked from lowest to highest. Tied values receive midranks. 
+    <p>All N = ${wrsResult.N} measurements are combined and ranked from lowest to highest after applying DCGL<sub>W</sub> to every reference result. Tied values receive midranks.
        W<sub>s</sub> is the sum of ranks assigned to survey unit measurements. The variance uses the tied-rank correction formula 
        per NUREG-1575 Appendix I.</p>
 
@@ -703,7 +697,7 @@ export default function WrsCalculator() {
     </table>
     <p style="font-size:8.5pt;color:#475569">
       <span style="display:inline-block;width:12px;height:12px;background:#eff6ff;border:1px solid #bfdbfe;vertical-align:middle;margin-right:4px"></span>Survey Unit (S) &nbsp;&nbsp;
-      <span style="display:inline-block;width:12px;height:12px;background:#f0fdf4;border:1px solid #bbf7d0;vertical-align:middle;margin-right:4px"></span>Reference Area (R)
+       <span style="display:inline-block;width:12px;height:12px;background:#f0fdf4;border:1px solid #bbf7d0;vertical-align:middle;margin-right:4px"></span>Adjusted Reference Area (R<sub>adj</sub>)
     </p>
 
     <h3>Test Statistics</h3>
@@ -739,28 +733,16 @@ export default function WrsCalculator() {
     <h2>5. Engineering Interpretation</h2>
     <p>${wrsResult.pass
       ? wrsResult.W_s / wrsResult.W_critical > 0.9
-        ? `The WRS test passes at α = 0.05 with a marginal margin of ${marginPct}%. The survey unit's activity distribution is statistically 
-           indistinguishable from background; however, the narrow margin warrants additional scrutiny before finalizing the Final Status Survey (FSS). 
-           Verify: (1) all individual measurements are below DCGL_EMC; (2) scan coverage meets the SMDC for this isotope and survey class; 
-           (3) the reference area is representative of the survey unit's surface materials and construction. Document the marginal margin and its 
-           technical basis in the Survey Unit Summary Report.`
-        : `The WRS test passes comfortably at α = 0.05. W_s (${wrsResult.W_s.toFixed(2)}) is ${marginPct}% below the critical value. 
-           The survey unit's activity distribution is statistically indistinguishable from background — this constitutes the primary statistical 
-           evidence required for FSS clearance under NUREG-1575 §9.3.3. Next steps: (1) verify no individual measurement exceeds DCGL_EMC 
-           (= 3 × DCGL_W); (2) confirm scan coverage meets the Scanning Minimum Detectable Concentration (SMDC); (3) include this WRS result 
-           in the Survey Unit Summary Report submitted to the Consultant of Record for FSS package completion.`
-      : `The WRS test fails at α = 0.05. W_s (${wrsResult.W_s.toFixed(2)}) exceeds W_critical (${wrsResult.W_critical.toFixed(2)}), 
-         indicating the survey unit's activity distribution is statistically elevated above background. The survey unit cannot be released 
-         for unrestricted use in its current state per 10 CFR 20.1402. Required actions: (1) identify and remediate elevated sub-areas 
-         using individual measurement data to target hot spots; (2) re-survey after remediation with the same or augmented sample size; 
-         (3) resubmit to the WRS test. Document all remediation activities in a Corrective Action Report per NUREG-1757 §3.7.`
+        ? `The adjusted-reference WRS passes at α = 0.05 with a marginal margin of ${marginPct}%. Verify the approved DCGL, reference-area representativeness, DQO/sample-size basis, scan coverage, and elevated-measurement procedure before using this result in an FSS package.`
+        : `The adjusted-reference WRS passes at α = 0.05. W_s (${wrsResult.W_s.toFixed(2)}) is ${marginPct}% below the critical value. Preserve the raw reference values, DCGL adjustment, ranked data, and approved site decision basis with the FSS package; the result does not independently establish release.`
+      : `The adjusted-reference WRS does not pass at α = 0.05. W_s (${wrsResult.W_s.toFixed(2)}) exceeds W_critical (${wrsResult.W_critical.toFixed(2)}). Validate data mapping and the approved DCGL, then evaluate the result under the site FSS/LTP and corrective-action procedure.`
     }</p>
   </section>
 
   <section>
     <h2>6. Regulatory Basis</h2>
     <p class="reg-cite">• NUREG-1575, Rev. 1 — Multi-Agency Radiation Survey and Site Investigation Manual (MARSSIM), Chapter 9: Statistical Testing</p>
-    <p class="reg-cite">• NUREG-1757, Vol. 2 — Consolidated Decommissioning Guidance: Characterization, Survey, and Determination of Radiological Criteria</p>
+    <p class="reg-cite">• NUREG-1757, Vol. 2, Rev. 2 (July 2022) — current consolidated decommissioning guidance</p>
     <p class="reg-cite">• 10 CFR 20.1402 — Radiological criteria for unrestricted use</p>
     <p class="reg-cite">• 10 CFR 20.1403 — Criteria for license termination under restricted conditions</p>
     <p class="reg-cite">• NUREG-1700, Rev. 2 — Standard Review Plan for Evaluating Nuclear Power Reactor License Termination Plans</p>
@@ -973,13 +955,13 @@ export default function WrsCalculator() {
                 <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
                   <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
                     <span className="w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 text-xs flex items-center justify-center font-mono">D</span>
-                    DCGL_W <span className="text-muted-foreground font-normal">(optional — enables EMC check)</span>
+                    DCGL_W <span className="text-muted-foreground font-normal">(required — added to every reference-background result)</span>
                   </h2>
                   <input
                     type="number"
                     value={wrsDcglRaw}
                     onChange={e => setWrsDcglRaw(e.target.value)}
-                    placeholder="e.g. 5000 — leave blank to skip EMC"
+                    placeholder="e.g. 5000 — approved site-specific DCGL_W"
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground font-mono"
                   />
                   {wrsDcglW > 0 && (
@@ -1006,7 +988,7 @@ export default function WrsCalculator() {
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
                       <span className="w-5 h-5 rounded-full bg-muted text-muted-foreground text-xs flex items-center justify-center font-mono">R</span>
-                      Reference (Background) Measurements
+                      Reference (Background) Measurements — Raw
                     </h2>
                     {bgStats && <span className="text-xs font-mono text-muted-foreground">n = {bgStats.n}</span>}
                   </div>
@@ -1030,6 +1012,32 @@ export default function WrsCalculator() {
                           <p className="text-sm font-mono text-foreground">{s.value}</p>
                         </div>
                       ))}
+                    </div>
+                  )}
+                  {wrsDcglW >= 0 && adjustedBgStats && (
+                    <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-2">
+                      <p className="text-xs font-bold text-primary">Adjusted Reference Background used for WRS ranks</p>
+                      <p className="text-[13px] text-muted-foreground leading-relaxed">
+                        Each raw reference result is adjusted at the end: <span className="font-mono text-foreground">R<sub>adj</sub> = R<sub>raw</sub> + DCGL_W</span>.
+                        This calculator ranks the adjusted values against the unadjusted survey-unit values.
+                      </p>
+                      <p className="text-xs font-mono text-foreground break-all">
+                        {adjustedBg.slice(0, 12).map((value) => value.toLocaleString()).join(", ")}
+                        {adjustedBg.length > 12 ? ` … (${adjustedBg.length} total)` : ""}
+                      </p>
+                      <div className="grid grid-cols-4 gap-2">
+                        {[
+                          { label: "Min", value: adjustedBgStats.min },
+                          { label: "Mean", value: adjustedBgStats.mean },
+                          { label: "Median", value: adjustedBgStats.median },
+                          { label: "Max", value: adjustedBgStats.max },
+                        ].map(s => (
+                          <div key={s.label} className="text-center p-2 bg-background/40 rounded-lg">
+                            <p className="text-[13px] text-muted-foreground">{s.label}</p>
+                            <p className="text-sm font-mono text-foreground">{s.value}</p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1097,8 +1105,8 @@ export default function WrsCalculator() {
                           </p>
                           <p className="text-xs text-muted-foreground">
                             {wrsResult.pass
-                              ? "Survey unit statistically indistinguishable from background (α = 0.05)"
-                              : "Survey unit significantly elevated above background — remediation required"}
+                              ? "Survey unit is not elevated relative to adjusted reference background (α = 0.05)"
+                              : "Survey unit is elevated relative to adjusted reference background — investigate under the approved FSS procedure"}
                           </p>
                         </div>
                       </div>
@@ -1127,7 +1135,7 @@ export default function WrsCalculator() {
                   <SaveToProject
                     tool="wrs-calculator"
                     toolLabel="WRS Test Calculator"
-                    inputs={{ bg: bgRaw.trim(), sv: svRaw.trim() }}
+                    inputs={{ rawReferenceBackground: bgRaw.trim(), adjustedReferenceBackground: adjustedBg, survey: svRaw.trim(), dcglW: wrsDcglW }}
                     outputs={{ pass: wrsResult.pass, Ws: wrsResult.W_s, Wcrit: wrsResult.W_critical, pValue: wrsResult.pValue, n: wrsResult.n, m: wrsResult.m, ...(wrsEngNote ? { engineeringNote: wrsEngNote } : {}) }}
                     resultSummary={`WRS ${wrsResult.pass ? "PASS" : "FAIL"} — p=${wrsResult.pValue.toFixed(4)}`}
                   />
@@ -1181,7 +1189,7 @@ export default function WrsCalculator() {
                       <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/40">
                         {[
                           { label: "Survey class", value: "Class 1 (WRS governs)" },
-                          { label: "Governing standard", value: "NUREG-1575 Chapter 9" },
+                          { label: "Governing method", value: "MARSSIM WRS with adjusted reference background" },
                           { label: "Required document", value: wrsResult.pass ? "Survey Unit Summary Report" : "Corrective Action Report" },
                           { label: "Approval needed", value: "Consultant of record + NRC/KDHE" },
                         ].map(r => (
@@ -1266,6 +1274,71 @@ export default function WrsCalculator() {
               </div>
             </div>
 
+            <section className="rounded-2xl border border-primary/25 bg-primary/[0.03] p-6 space-y-4">
+              <div className="space-y-1">
+                <p className="text-xs font-mono uppercase tracking-widest text-primary">Rad engineer workspace</p>
+                <h2 className="text-lg font-bold text-foreground">Multi-nuclide adjusted-reference WRS</h2>
+                <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
+                  Run the same adjusted-reference-background WRS independently for every radionuclide. This avoids
+                  pooling rank distributions with different DCGLs or measurement behavior. Paste a mapped ProUCL/VSP
+                  export using the explicit format below; the mapping remains visible for reviewer verification.
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-background/60 p-3 text-xs font-mono text-muted-foreground">
+                <span className="text-foreground">Nuclide | DCGL_W | reference values | survey values</span>
+                <br />One nuclide per line; list values may be space- or comma-separated.
+              </div>
+              <textarea
+                value={multiNuclideRaw}
+                onChange={(event) => setMultiNuclideRaw(event.target.value)}
+                rows={5}
+                aria-label="Multi-nuclide WRS mapped data"
+                className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground font-mono resize-y placeholder:text-muted-foreground/50"
+              />
+              {multiNuclideResults.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Add at least one mapped radionuclide line to evaluate it.</p>
+              ) : (
+                <>
+                  <div className="overflow-x-auto rounded-xl border border-border">
+                    <table className="w-full text-left text-sm">
+                      <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
+                        <tr>
+                          <th className="px-3 py-2.5">Nuclide</th>
+                          <th className="px-3 py-2.5">DCGL_W</th>
+                          <th className="px-3 py-2.5">n / m</th>
+                          <th className="px-3 py-2.5">W_s / W_crit</th>
+                          <th className="px-3 py-2.5">Decision</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {multiNuclideResults.map((row, index) => (
+                          <tr key={`${row.nuclide}-${index}`} className="border-t border-border/60">
+                            <td className="px-3 py-2.5 font-mono text-foreground">{row.nuclide || "Unnamed"}</td>
+                            <td className="px-3 py-2.5 font-mono text-muted-foreground">{Number.isFinite(row.dcglW) ? row.dcglW.toLocaleString() : "—"}</td>
+                            <td className="px-3 py-2.5 font-mono text-muted-foreground">{row.result ? `${row.result.n} / ${row.result.m}` : "—"}</td>
+                            <td className="px-3 py-2.5 font-mono text-muted-foreground">{row.result ? `${row.result.W_s.toFixed(2)} / ${row.result.W_critical.toFixed(2)}` : "—"}</td>
+                            <td className={`px-3 py-2.5 text-xs font-bold ${row.result?.pass ? "text-primary" : row.result ? "text-red-400" : "text-orange-400"}`}>
+                              {row.result ? (row.result.pass ? "PASS" : "FAIL") : row.error}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className={`rounded-xl border p-4 text-sm ${
+                    multiNuclidePass ? "border-primary/25 bg-primary/5 text-primary" : "border-orange-500/25 bg-orange-500/5 text-orange-300"
+                  }`}>
+                    <strong>Multi-nuclide WRS status: {multiNuclidePass ? "all valid radionuclide WRS runs pass" : "review required"}</strong>
+                    <p className="mt-1 text-muted-foreground leading-relaxed">
+                      {multiNuclidePass
+                        ? "Each radionuclide passed its own adjusted-reference WRS. This is not a mixed-nuclide sum-of-fractions or release determination; apply the approved site mixture model and FSS/LTP decision rules before clearance."
+                        : "Every radionuclide requires a valid dataset and an individual acceptable WRS result. Correct mapping or investigate the identified nuclide before using this workspace in an FSS package."}
+                    </p>
+                  </div>
+                </>
+              )}
+            </section>
+
             {/* WRS Methodology */}
             <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
               <button onClick={() => setShowWrsDetails(!showWrsDetails)} className="w-full flex items-center justify-between text-left">
@@ -1274,12 +1347,13 @@ export default function WrsCalculator() {
               </button>
               {showWrsDetails && (
                 <div className="prose-custom space-y-4 pt-2 border-t border-border">
-                  <p>The <strong>Wilcoxon Rank Sum (WRS) test</strong> is the primary statistical test for Class 1 MARSSIM Final Status Surveys. It determines whether a survey unit's measurements are statistically indistinguishable from background — the key requirement for FSS clearance under NUREG-1575.</p>
+                  <p>The <strong>Wilcoxon Rank Sum (WRS) test</strong> compares survey-unit measurements against the <strong>adjusted reference background</strong>. This tool preserves both raw and adjusted values: each raw reference result receives the applicable DCGL_W before all values are ranked.</p>
                   <h3>Why WRS Instead of a t-Test?</h3>
                   <p>Radiological measurements are often log-normally distributed and contain outliers. The WRS is non-parametric and robust to these conditions. MARSSIM (NUREG-1575) specifies it as the standard clearance test for Class 1 survey units.</p>
                   <h3>Test Procedure</h3>
                   <ul>
-                    <li>Combine background (R) and survey (S) measurements into one dataset</li>
+                    <li>Calculate R<sub>adj</sub> = R<sub>raw</sub> + DCGL_W for every reference-background measurement</li>
+                    <li>Combine adjusted reference (R<sub>adj</sub>) and survey (S) measurements into one dataset</li>
                     <li>Rank all measurements lowest to highest (midranks for ties)</li>
                     <li>W_s = sum of ranks assigned to survey unit measurements</li>
                     <li>Compare W_s to the critical value W_α at α = 0.05</li>
@@ -1287,8 +1361,8 @@ export default function WrsCalculator() {
                   </ul>
                   <h3>References</h3>
                   <ul>
-                    <li>NUREG-1575, Rev. 1 — MARSSIM, Chapter 9 (Statistical Testing)</li>
-                    <li>NUREG-1757, Vol. 2 — Consolidated Decommissioning Guidance</li>
+                    <li>NUREG-1575, Rev. 1 — MARSSIM statistical method; NUREG-1575 Rev. 2 remains a draft for public comment</li>
+                    <li>NUREG-1757, Vol. 2, Rev. 2 (July 2022) — current NRC consolidated decommissioning guidance</li>
                     <li>10 CFR 20.1402 — Radiological criteria for unrestricted use</li>
                   </ul>
                 </div>

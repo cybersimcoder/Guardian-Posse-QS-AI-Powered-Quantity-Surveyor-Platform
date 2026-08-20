@@ -54,15 +54,15 @@ export const REGS: readonly RegRef[] = [
   },
   {
     id: "NUREG-1575",
-    label: "NUREG-1575 (MARSSIM) — Multi-Agency Site Survey Investigation Manual",
+    label: "NUREG-1575, Rev. 1 (MARSSIM) — Multi-Agency Site Survey Investigation Manual",
     authority: "NRC",
-    scope: "FSS survey design, sample sizes, WRS / Sign tests, elevated-measurement comparison.",
+    scope: "Published MARSSIM statistical and FSS survey-design method. Revision 2 is an NRC draft for public comment, not final guidance.",
   },
   {
     id: "NUREG-1757",
-    label: "NUREG-1757 — Consolidated Decommissioning Guidance",
+    label: "NUREG-1757, Vol. 2, Rev. 2 — Consolidated Decommissioning Guidance",
     authority: "NRC",
-    scope: "DCGL derivation, NUREG-recommended DCGL_W values (Vol. 2), decommissioning planning.",
+    scope: "Current NRC consolidated decommissioning guidance (July 2022): characterization, survey, and determination of radiological criteria. Use approved site-specific DCGLs.",
   },
   {
     id: "DOE-STD-5400.5",

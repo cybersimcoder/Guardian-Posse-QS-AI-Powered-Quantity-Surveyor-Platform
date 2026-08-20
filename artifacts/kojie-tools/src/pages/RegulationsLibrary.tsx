@@ -105,11 +105,11 @@ const STANDARDS: Standard[] = [
     domain: "nuclear",
   },
   {
-    code: "MARSSIM (NUREG-1575 Rev 1)",
+    code: "MARSSIM (NUREG-1575 Rev 1; Rev 2 draft)",
     title: "Multi-Agency Radiation Survey and Site Investigation Manual",
     publisher: "NRC / EPA / DOE / DOD",
-    edition: "Rev 1 (2000)",
-    scope: "Final status survey planning, scan sensitivity, statistical tests (Sign, WRS), survey unit classification.",
+    edition: "Rev 1 (2000) — current published manual; Rev 2 is an NRC draft for public comment",
+    scope: "Final status survey planning, scan sensitivity, adjusted-reference-background WRS and Sign tests, survey unit classification. Confirm site procedures before application.",
     keyArticles: "Chapter 5 Survey design; Chapter 7 Scan surveys; Appendix I-J Statistical methods",
     tools: [
       { name: "DCGL Calculator", path: "/dcgl-calculator" },
@@ -145,11 +145,11 @@ const STANDARDS: Standard[] = [
     domain: "nuclear",
   },
   {
-    code: "NUREG-1757 Vol 2",
+    code: "NUREG-1757 Vol 2 Rev 2",
     title: "Consolidated Decommissioning Guidance — Characterization, Survey, and Determination of Radiological Criteria",
     publisher: "NRC",
-    edition: "Rev 1 (2006)",
-    scope: "DCGL derivation, release criteria, final survey design, MARSSIM implementation for NRC licensees.",
+    edition: "Rev 2 (July 2022)",
+    scope: "Current consolidated NRC guidance for DCGL derivation, release criteria, final survey design, and MARSSIM implementation for NRC licensees.",
     keyArticles: "Chapter 2 Dose criteria; Chapter 4 DCGL derivation; Chapter 6 Final survey",
     tools: [
       { name: "DCGL Calculator", path: "/dcgl-calculator" },
