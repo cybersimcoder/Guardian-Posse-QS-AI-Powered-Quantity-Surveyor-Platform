@@ -5,6 +5,7 @@ import {
   buildWrsEvidence,
   createEvidenceDataset,
   evidenceQualityChecks,
+  validateCoordinateCsv,
 } from "../marssimEvidence";
 
 describe("MARSSIM evidence model", () => {
@@ -43,5 +44,32 @@ describe("MARSSIM evidence model", () => {
       { id: "S2", value: 5, relation: "tie" },
       { id: "S3", value: 9, relation: "above" },
     ]);
+  });
+
+  it("accepts complete geographic coordinates only when every calculator ID is unique and valid", () => {
+    const result = validateCoordinateCsv(
+      "id,latitude,longitude\nR1,35.221,-92.428\nR2,35.222,-92.429\nS1,35.223,-92.430",
+      ["R1", "R2", "S1"],
+    );
+
+    expect(result).toMatchObject({
+      valid: true,
+      coordinateSystem: "latitude-longitude",
+      errors: [],
+    });
+    expect(result.rows).toHaveLength(3);
+    expect(result.rows[0]).toMatchObject({ id: "R1", x: -92.428, y: 35.221 });
+  });
+
+  it("withholds spatial coverage for partial, duplicate, or out-of-range coordinate imports", () => {
+    const result = validateCoordinateCsv(
+      "id,latitude,longitude\nR1,95,-92.428\nR1,35.222,-92.429",
+      ["R1", "S1"],
+    );
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.join(" ")).toContain("duplicate sample id 'R1'");
+    expect(result.errors.join(" ")).toContain("latitude must be");
+    expect(result.errors.join(" ")).toContain("Missing coordinates for 1 measurement(s): S1");
   });
 });

@@ -1,12 +1,16 @@
-import { AlertTriangle, CheckCircle2, CircleHelp, MapPin, Table2 } from "lucide-react";
+import { useEffect, useState, type ChangeEvent } from "react";
+import { AlertTriangle, CheckCircle2, CircleHelp, FileCheck2, MapPin, Table2, Upload } from "lucide-react";
 import {
   buildSignEvidence,
   buildWrsEvidence,
   createEvidenceDataset,
   evidenceQualityChecks,
   formatEvidenceNumber,
+  validateCoordinateCsv,
   type EvidenceQualityCheck,
+  type CoordinateImportResult,
   type MarssimEvidenceDataset,
+  type ValidatedCoordinate,
 } from "@/lib/marssimEvidence";
 import type { MarssimWrsResult } from "@/lib/marssimWrs";
 
@@ -61,6 +65,102 @@ export function DataQualityTable({
   );
 }
 
+function CoordinateCoveragePreview({ rows }: { rows: ValidatedCoordinate[] }) {
+  const xValues = rows.map((row) => row.x);
+  const yValues = rows.map((row) => row.y);
+  const minX = Math.min(...xValues);
+  const maxX = Math.max(...xValues);
+  const minY = Math.min(...yValues);
+  const maxY = Math.max(...yValues);
+  const spanX = maxX - minX || 1;
+  const spanY = maxY - minY || 1;
+  const coordinateSystem = rows[0]?.coordinateSystem;
+
+  return (
+    <div className="rounded-xl border border-emerald-400/30 bg-emerald-400/[0.04] p-4 space-y-3" data-testid="marssim-spatial-coverage">
+      <div className="flex items-start gap-2">
+        <FileCheck2 className="h-4 w-4 text-emerald-400 mt-0.5" />
+        <div>
+          <h3 className="text-sm font-bold text-foreground">Validated spatial coverage</h3>
+          <p className="text-xs text-muted-foreground">
+            {rows.length} measurement coordinates matched by sample ID · {coordinateSystem === "latitude-longitude" ? "latitude / longitude" : "planar x / y"}
+          </p>
+        </div>
+      </div>
+      <svg viewBox="0 0 640 150" className="w-full h-36 rounded-lg bg-background/40" role="img" aria-label="Validated survey measurement coordinate coverage">
+        <rect x="12" y="12" width="616" height="116" fill="none" stroke="currentColor" className="text-border" strokeDasharray="3 3" />
+        {rows.map((row) => {
+          const cx = 20 + ((row.x - minX) / spanX) * 600;
+          const cy = 120 - ((row.y - minY) / spanY) * 100;
+          const survey = row.id.startsWith("S");
+          return (
+            <g key={row.id}>
+              <circle cx={cx} cy={cy} r="5" fill={survey ? "#38bdf8" : "#34d399"} />
+              <title>{`${row.id}: ${formatEvidenceNumber(row.x)}, ${formatEvidenceNumber(row.y)}`}</title>
+            </g>
+          );
+        })}
+        <text x="20" y="143" fill="currentColor" className="text-[10px]">{formatEvidenceNumber(minX)}</text>
+        <text x="620" y="143" textAnchor="end" fill="currentColor" className="text-[10px]">{formatEvidenceNumber(maxX)}</text>
+      </svg>
+      <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
+        <span className="text-emerald-400">● reference</span>
+        <span className="text-sky-400">● survey</span>
+        <span>Coverage preview only; coordinate provenance remains part of the reviewer record.</span>
+      </div>
+    </div>
+  );
+}
+
+export function CoordinateCoverageGate({
+  expectedIds,
+  result,
+  onImport,
+}: {
+  expectedIds: string[];
+  result: CoordinateImportResult;
+  onImport: (result: CoordinateImportResult) => void;
+}) {
+  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const next = validateCoordinateCsv(await file.text(), expectedIds);
+    onImport(next);
+  }
+
+  return (
+    <div className={cardClass} data-testid="marssim-coordinate-gate">
+      <div className="flex items-start gap-2">
+        <MapPin className="h-4 w-4 text-primary mt-0.5" />
+        <div>
+          <h3 className="text-sm font-bold text-foreground">Spatial coverage gate</h3>
+          <p className="text-xs text-muted-foreground">
+            Import a validated coordinate sidecar before spatial coverage is shown. The file must match every current measurement ID.
+          </p>
+        </div>
+      </div>
+      <label className="inline-flex items-center gap-2 w-fit cursor-pointer rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/15">
+        <Upload className="h-3.5 w-3.5" />
+        Import coordinate CSV
+        <input type="file" accept=".csv,text/csv" className="sr-only" onChange={handleFileChange} />
+      </label>
+      <p className="text-[11px] text-muted-foreground">
+        Required header: <code>id,latitude,longitude</code> or <code>id,x,y</code>. Expected IDs: {expectedIds.join(", ")}.
+      </p>
+      {result.errors.length > 0 && (
+        <div className="rounded-lg border border-amber-400/30 bg-amber-400/[0.05] p-3 text-xs text-amber-200" role="alert">
+          <strong>Spatial coverage remains withheld.</strong>
+          <ul className="mt-1 list-disc pl-4 space-y-0.5">{result.errors.map((error) => <li key={error}>{error}</li>)}</ul>
+        </div>
+      )}
+      {result.valid && <CoordinateCoveragePreview rows={result.rows} />}
+      {!result.valid && result.errors.length === 0 && (
+        <p className="text-[11px] text-amber-300">No coordinate file imported — this review remains intentionally non-spatial.</p>
+      )}
+    </div>
+  );
+}
+
 function DistributionPlot({
   reference,
   survey,
@@ -104,8 +204,31 @@ export function WrsEvidencePanel({
   unit?: string;
 }) {
   const { ranked, ties } = buildWrsEvidence(result);
-  const referenceDataset = createEvidenceDataset("reference", rawReference, unit, "R", "Pasted reference-area measurements; DCGL_W adjustment is calculated, not inferred.");
-  const surveyDataset = createEvidenceDataset("survey", rawSurvey, unit, "S", "Pasted survey-unit measurements; values are ranked without spatial assumptions.");
+  const expectedIds = [
+    ...result.reference.map((_, index) => `R${index + 1}`),
+    ...result.survey.map((_, index) => `S${index + 1}`),
+  ];
+  const [coordinateImport, setCoordinateImport] = useState<CoordinateImportResult>({
+    valid: false,
+    rows: [],
+    errors: [],
+    coordinateSystem: null,
+  });
+  const expectedIdsKey = expectedIds.join("|");
+  useEffect(() => {
+    setCoordinateImport({ valid: false, rows: [], errors: [], coordinateSystem: null });
+  }, [expectedIdsKey]);
+  const coordinateById = new Map(coordinateImport.rows.map((row) => [row.id, row]));
+  const attachCoordinates = (dataset: MarssimEvidenceDataset): MarssimEvidenceDataset => ({
+    ...dataset,
+    coordinates: coordinateImport.valid ? "provided" : "not-provided",
+    measurements: dataset.measurements.map((measurement) => {
+      const coordinate = coordinateById.get(measurement.id);
+      return coordinate ? { ...measurement, x: coordinate.x, y: coordinate.y } : measurement;
+    }),
+  });
+  const referenceDataset = attachCoordinates(createEvidenceDataset("reference", rawReference, unit, "R", "Pasted reference-area measurements; DCGL_W adjustment is calculated, not inferred."));
+  const surveyDataset = attachCoordinates(createEvidenceDataset("survey", rawSurvey, unit, "S", "Pasted survey-unit measurements; values are ranked without spatial assumptions."));
 
   return (
     <section className={cardClass} data-testid="wrs-evidence-panel">
@@ -114,6 +237,8 @@ export function WrsEvidencePanel({
         <h2 className="text-lg font-bold text-foreground">WRS transformations, ranks, and overlap</h2>
         <p className="text-sm text-muted-foreground mt-1">The chart is a visual aid. The tables below are the auditable source for the reported statistic.</p>
       </div>
+
+      <CoordinateCoverageGate expectedIds={expectedIds} result={coordinateImport} onImport={setCoordinateImport} />
 
       <div className="grid lg:grid-cols-2 gap-4">
         <DataQualityTable dataset={referenceDataset} compact />
@@ -171,7 +296,11 @@ export function WrsEvidencePanel({
         <div className="rounded-lg bg-background/50 border border-border/50 p-3"><span className="text-muted-foreground">Tie correction</span><strong className="block text-foreground mt-1">{formatEvidenceNumber(result.sigma_W)}</strong><span className="text-[11px] text-muted-foreground">σ tie-corrected</span></div>
         <div className="rounded-lg bg-background/50 border border-border/50 p-3"><span className="text-muted-foreground">Reported method</span><strong className="block text-foreground mt-1">WRS normal approximation</strong><span className="text-[11px] text-muted-foreground">one-sided α = 0.05</span></div>
       </div>
-      <p className="text-[11px] text-muted-foreground">Coordinates were not provided, so this review intentionally remains non-spatial. Preserve the imported source file and approved survey procedure with the report.</p>
+      <p className="text-[11px] text-muted-foreground">
+        {coordinateImport.valid
+          ? "Coordinates were validated against every current measurement ID. Preserve the imported source file and approved survey procedure with the report."
+          : "Coordinates were not provided, so this review intentionally remains non-spatial. Preserve the imported source file and approved survey procedure with the report."}
+      </p>
     </section>
   );
 }
@@ -199,7 +328,27 @@ export function SignEvidencePanel({
   const below = rows.filter((row) => row.relation === "below").length;
   const ties = rows.filter((row) => row.relation === "tie").length;
   const above = rows.filter((row) => row.relation === "above").length;
-  const dataset = createEvidenceDataset("survey", rawInput ?? measurements.join(" "), unit, "S", "Survey-unit measurements compared directly with the entered DCGL_W.");
+  const expectedIds = rows.map((row) => row.id);
+  const [coordinateImport, setCoordinateImport] = useState<CoordinateImportResult>({
+    valid: false,
+    rows: [],
+    errors: [],
+    coordinateSystem: null,
+  });
+  const expectedIdsKey = expectedIds.join("|");
+  useEffect(() => {
+    setCoordinateImport({ valid: false, rows: [], errors: [], coordinateSystem: null });
+  }, [expectedIdsKey]);
+  const coordinateById = new Map(coordinateImport.rows.map((row) => [row.id, row]));
+  const sourceDataset = createEvidenceDataset("survey", rawInput ?? measurements.join(" "), unit, "S", "Survey-unit measurements compared directly with the entered DCGL_W.");
+  const dataset: MarssimEvidenceDataset = {
+    ...sourceDataset,
+    coordinates: coordinateImport.valid ? "provided" : "not-provided",
+    measurements: sourceDataset.measurements.map((measurement) => {
+      const coordinate = coordinateById.get(measurement.id);
+      return coordinate ? { ...measurement, x: coordinate.x, y: coordinate.y } : measurement;
+    }),
+  };
   const max = Math.max(dcglW, ...measurements, 1);
   const plotX = (value: number) => 24 + (Math.min(value, max) / max) * 592;
 
@@ -211,6 +360,7 @@ export function SignEvidencePanel({
         <p className="text-sm text-muted-foreground mt-1">Ties are visible and excluded from n_eff. The exact decision method is stated below rather than implied by the chart.</p>
       </div>
       <DataQualityTable dataset={dataset} />
+      <CoordinateCoverageGate expectedIds={expectedIds} result={coordinateImport} onImport={setCoordinateImport} />
       <div className="rounded-xl border border-border/60 bg-background/40 p-3">
         <div className="flex items-center justify-between gap-3 text-[11px] text-muted-foreground mb-2">
           <span>Each dot is one survey result; vertical line is DCGL_W</span>
@@ -259,7 +409,11 @@ export function SignEvidencePanel({
         <span className="text-muted-foreground">{pass === null ? "Decision status: " : "Decision method: "}</span><strong className="text-foreground">{method}</strong>
         {criticalValue !== null && <><span className="text-muted-foreground"> · critical value: </span><strong className="text-foreground">{criticalValue}</strong></>}
       </div>
-      <p className="text-[11px] text-muted-foreground">Coordinates were not provided, so no spatial coverage or map is inferred from the ordered values.</p>
+      <p className="text-[11px] text-muted-foreground">
+        {coordinateImport.valid
+          ? "Coordinates were validated against every current Sign Test measurement ID. This coverage preview does not replace the approved survey procedure."
+          : "Coordinates were not provided, so no spatial coverage or map is inferred from the ordered values."}
+      </p>
     </section>
   );
 }
