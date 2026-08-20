@@ -198,6 +198,7 @@ const DEPLOY_MENU: DropdownMenuDef = {
       items: [
         { name: "Add a New Pi",           path: "/pi-crossover-provision",    icon: Network },
         { name: "Fleet Command Center",   path: "/fleet-ops-panel",           icon: Signal },
+        { name: "SovereignPi Demo",       path: "/sovereign-pi-demo",         icon: Activity },
         { name: "Live Pi Health",         path: "/pi-telemetry",              icon: Signal },
         { name: "Offline / Air-Gap Ops",  path: "/spiderclaw-offline-ops",    icon: EyeOff },
         { name: "Pi ROI Calculator",      path: "/pi-roi-calculator",         icon: Activity },

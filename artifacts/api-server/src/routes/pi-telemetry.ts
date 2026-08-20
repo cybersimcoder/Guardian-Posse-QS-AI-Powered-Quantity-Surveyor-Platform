@@ -63,6 +63,14 @@ export async function ensurePiTelemetryTables(): Promise<void> {
        created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
        revoked_at      TIMESTAMPTZ
      );
+     CREATE TABLE IF NOT EXISTS pi_telemetry_bootstrap_tokens (
+       token_id        TEXT PRIMARY KEY,
+       node_id         TEXT NOT NULL,
+       token_hash      TEXT NOT NULL,
+       expires_at      TIMESTAMPTZ NOT NULL,
+       consumed_at     TIMESTAMPTZ,
+       created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+     );
      ALTER TABLE pi_telemetry_nodes
        ADD COLUMN IF NOT EXISTS last_verified_seq BIGINT,
        ADD COLUMN IF NOT EXISTS last_verified_receipt_hash TEXT,
@@ -130,6 +138,34 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function hasSignedReceiptFields(body: Record<string, unknown>): boolean {
   return ["formatVersion", "keyId", "signature", "issuedAt", "prevReceiptHash"]
     .some((field) => body[field] !== undefined);
+}
+
+function parseNodeKeyRegistration(body: Record<string, unknown>): {
+  nodeId: string;
+  keyId: string;
+  publicKeyPem: string;
+} | null {
+  const nodeId = typeof body.nodeId === "string" ? body.nodeId.trim() : "";
+  const keyId = typeof body.keyId === "string" ? body.keyId.trim() : "";
+  const publicKeyPem = typeof body.publicKeyPem === "string" ? body.publicKeyPem.trim() : "";
+  if (
+    !nodeId ||
+    !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId) ||
+    !/^[A-Za-z0-9._-]{4,128}$/.test(keyId) ||
+    !publicKeyPem
+  ) return null;
+  try {
+    if (crypto.createPublicKey(publicKeyPem).asymmetricKeyType !== "ed25519") return null;
+  } catch {
+    return null;
+  }
+  return { nodeId, keyId, publicKeyPem };
+}
+
+function bearerToken(req: Request): string | null {
+  const header = req.header("authorization");
+  const match = header?.match(/^Bearer\s+(.+)$/i);
+  return match?.[1]?.trim() || null;
 }
 
 function signedReceiptFromBody(body: Record<string, unknown>): SignedTelemetryReceipt | null {
@@ -392,28 +428,96 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
   }
 });
 
+// ── PI2 one-time enrollment — issues no reusable device credential ───────────
+router.post("/telemetry/pi2/bootstrap-tokens", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+  const nodeId = typeof req.body?.nodeId === "string" ? req.body.nodeId.trim() : "";
+  if (!/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId)) {
+    res.status(400).json({ error: "invalid_node_id" });
+    return;
+  }
+  const tokenId = crypto.randomUUID();
+  const secret = crypto.randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+  try {
+    await ensurePiTelemetryTables();
+    await pool.query(
+      `INSERT INTO pi_telemetry_bootstrap_tokens (token_id, node_id, token_hash, expires_at)
+       VALUES ($1, $2, $3, $4)`,
+      [tokenId, nodeId, crypto.createHash("sha256").update(secret).digest("hex"), expiresAt],
+    );
+    res.status(201).json({
+      nodeId,
+      enrollmentToken: `${tokenId}.${secret}`,
+      expiresAt: expiresAt.toISOString(),
+      oneTime: true,
+    });
+  } catch (error) {
+    logRouteError(req, error, "PI2 bootstrap token issuance failed");
+    res.status(500).json({ error: "pi2_bootstrap_token_issuance_failed" });
+  }
+});
+
+router.post("/telemetry/pi2/enroll", async (req: Request, res: Response) => {
+  const registration = parseNodeKeyRegistration(isRecord(req.body) ? req.body : {});
+  const token = bearerToken(req);
+  const [tokenId, secret, extra] = token?.split(".") ?? [];
+  if (!registration || !tokenId || !secret || extra) {
+    res.status(400).json({ error: "invalid_pi2_enrollment_request" });
+    return;
+  }
+  const tokenHash = crypto.createHash("sha256").update(secret).digest("hex");
+  const client = await pool.connect();
+  try {
+    await ensurePiTelemetryTables();
+    await client.query("BEGIN");
+    const tokenResult = await client.query<{
+      node_id: string; token_hash: string; expires_at: Date; consumed_at: Date | null;
+    }>(
+      `SELECT node_id, token_hash, expires_at, consumed_at
+       FROM pi_telemetry_bootstrap_tokens WHERE token_id = $1 FOR UPDATE`,
+      [tokenId],
+    );
+    const row = tokenResult.rows[0];
+    const hashMatches = row
+      && row.token_hash.length === tokenHash.length
+      && crypto.timingSafeEqual(Buffer.from(row.token_hash), Buffer.from(tokenHash));
+    if (!row || !hashMatches || row.node_id !== registration.nodeId || row.consumed_at || row.expires_at.getTime() <= Date.now()) {
+      await client.query("ROLLBACK");
+      res.status(403).json({ error: "invalid_or_expired_pi2_enrollment_token" });
+      return;
+    }
+    await client.query(
+      `INSERT INTO pi_telemetry_node_keys (key_id, node_id, public_key_pem, algorithm, status)
+       VALUES ($1, $2, $3, 'Ed25519', 'active')`,
+      [registration.keyId, registration.nodeId, registration.publicKeyPem],
+    );
+    await client.query(
+      `UPDATE pi_telemetry_bootstrap_tokens SET consumed_at = NOW() WHERE token_id = $1`,
+      [tokenId],
+    );
+    await client.query("COMMIT");
+    res.status(201).json({ key: { keyId: registration.keyId, nodeId: registration.nodeId, algorithm: "Ed25519", status: "active" } });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    if ((error as Error & { code?: string }).code === "23505") {
+      res.status(409).json({ error: "node_key_id_already_registered" });
+      return;
+    }
+    logRouteError(req, error, "PI2 enrollment failed");
+    res.status(500).json({ error: "pi2_enrollment_failed" });
+  } finally {
+    client.release();
+  }
+});
+
 // ── Node signing-key registry (operator-administered only) ───────────────────
 // A node can never attach or replace its own key during ingest. Operators enroll
 // a public Ed25519 key first, then the node proves possession on every v1 receipt.
 router.post("/telemetry/node-keys", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   const body = isRecord(req.body) ? req.body : {};
-  const nodeId = typeof body.nodeId === "string" ? body.nodeId.trim() : "";
-  const keyId = typeof body.keyId === "string" ? body.keyId.trim() : "";
-  const publicKeyPem = typeof body.publicKeyPem === "string" ? body.publicKeyPem.trim() : "";
-
-  if (!nodeId || !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId) || !/^[A-Za-z0-9._-]{4,128}$/.test(keyId) || !publicKeyPem) {
+  const registration = parseNodeKeyRegistration(body);
+  if (!registration) {
     res.status(400).json({ error: "invalid_node_key_registration" });
-    return;
-  }
-
-  try {
-    const parsedKey = crypto.createPublicKey(publicKeyPem);
-    if (parsedKey.asymmetricKeyType !== "ed25519") {
-      res.status(422).json({ error: "node_key_must_use_ed25519" });
-      return;
-    }
-  } catch {
-    res.status(422).json({ error: "invalid_node_public_key" });
     return;
   }
 
@@ -422,10 +526,10 @@ router.post("/telemetry/node-keys", requireAuth, requireAdmin, async (req: Reque
     await pool.query(
       `INSERT INTO pi_telemetry_node_keys (key_id, node_id, public_key_pem, algorithm, status)
        VALUES ($1, $2, $3, 'Ed25519', 'active')`,
-      [keyId, nodeId, publicKeyPem],
+      [registration.keyId, registration.nodeId, registration.publicKeyPem],
     );
     res.status(201).json({
-      key: { keyId, nodeId, algorithm: "Ed25519", status: "active" },
+      key: { keyId: registration.keyId, nodeId: registration.nodeId, algorithm: "Ed25519", status: "active" },
     });
   } catch (error) {
     if ((error as Error & { code?: string }).code === "23505") {

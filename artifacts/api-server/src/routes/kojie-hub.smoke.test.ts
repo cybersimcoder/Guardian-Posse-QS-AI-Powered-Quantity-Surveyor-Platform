@@ -53,4 +53,9 @@ describe("kojie-hub routes — public and auth gates", () => {
   it("GET /kojie/pi/script/signed-url → 401 without auth", async () => {
     expect((await get("/kojie/pi/script/signed-url")).status).toBe(401);
   });
+
+  it("keeps SovereignPi standalone package and manifest gated to a signed-in operator", async () => {
+    expect((await get("/kojie/sovereignpi-standalone-bundle")).status).toBe(401);
+    expect((await get("/kojie/sovereignpi-standalone-manifest")).status).toBe(401);
+  });
 });

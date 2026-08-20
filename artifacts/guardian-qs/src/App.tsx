@@ -133,6 +133,7 @@ import PiRoiCalculator from "@/pages/PiRoiCalculator";
 import SpiderclawV2 from "@/pages/SpiderclawV2";
 import VcgTradeGovernance from "@/pages/VcgTradeGovernance";
 import PiTelemetry from "@/pages/PiTelemetry";
+import SovereignPiDemo from "@/pages/SovereignPiDemo";
 import KevCatalog from "@/pages/KevCatalog";
 import EvidenceRelayDashboard from "@/pages/EvidenceRelayDashboard";
 import ScoreCard from "@/pages/ScoreCard";
@@ -861,6 +862,7 @@ function GatedRouter() {
             <Route path="/pi-roi-calculator" component={PiRoiCalculator} />
             <Route path="/spiderclaw-v2" component={SpiderclawV2} />
             <Route path="/vcg-trade-governance" component={VcgTradeGovernance} />
+            <Route path="/sovereign-pi-demo" component={SovereignPiDemo} />
             <Route path="/pi-telemetry" component={PiTelemetry} />
             <Route path="/ai-governer" component={AIGoverner} />
             <Route path="/gov-agent-chain" component={GovAgentChain} />

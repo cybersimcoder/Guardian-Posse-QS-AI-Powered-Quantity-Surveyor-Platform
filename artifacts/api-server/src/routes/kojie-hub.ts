@@ -15,7 +15,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { pool } from "@workspace/db";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 
@@ -6852,11 +6852,28 @@ function _buildPiBundle(): Promise<string> {
   const tmpPath = _PI_BUNDLE_CACHE + ".tmp";
   // Cleaned package.json (workspace:* deps stripped) written before tar runs
   const cleanedPkgPath = path.join(workspaceRoot, ".pi-bundle-package.json");
+  const stagingPath = fs.mkdtempSync(path.join(os.tmpdir(), "gp-pi-bundle-"));
 
   return new Promise<string>((resolve, reject) => {
     const distIndex = path.join(workspaceRoot, "artifacts/api-server/dist/index.mjs");
     if (!fs.existsSync(distIndex)) {
+      fs.rmSync(stagingPath, { recursive: true, force: true });
       reject(new Error("dist/index.mjs not found — build the API server first")); return;
+    }
+
+    // Include the fully resolved production runtime. The code-split API leaves
+    // several packages external, so a Pi must never depend on npm/network access
+    // after receiving this archive.
+    const deployedRuntime = path.join(stagingPath, "api-server");
+    const deploy = spawnSync(
+      "pnpm",
+      ["--filter", "@workspace/api-server", "deploy", "--prod", "--legacy", deployedRuntime],
+      { cwd: workspaceRoot, encoding: "utf8", timeout: 180_000 },
+    );
+    if (deploy.status !== 0 || !fs.existsSync(path.join(deployedRuntime, "node_modules"))) {
+      fs.rmSync(stagingPath, { recursive: true, force: true });
+      reject(new Error(`Failed to stage offline API runtime: ${(deploy.stderr || deploy.stdout || "pnpm deploy failed").trim()}`));
+      return;
     }
 
     // Produce a package.json that npm (on the Pi) can consume:
@@ -6901,24 +6918,30 @@ function _buildPiBundle(): Promise<string> {
       rawPkg.devDependencies = cleanDeps(rawPkg.devDependencies);
       fs.writeFileSync(cleanedPkgPath, JSON.stringify(rawPkg, null, 2));
     } catch (e) {
+      fs.rmSync(stagingPath, { recursive: true, force: true });
       reject(new Error("Failed to generate cleaned package.json: " + (e as Error).message)); return;
     }
 
-    const cleanup = () => { try { fs.unlinkSync(cleanedPkgPath); } catch { /* ignore */ } };
+    const cleanup = () => {
+      try { fs.unlinkSync(cleanedPkgPath); } catch { /* ignore */ }
+      try { fs.rmSync(stagingPath, { recursive: true, force: true }); } catch { /* ignore */ }
+    };
 
     const required = [
-      { src: "artifacts/api-server/dist",                    xform: "s|^artifacts/api-server/dist|api-server/dist|" },
+      { src: "artifacts/api-server/dist",                    dest: "api-server/dist" },
       // Use cleaned package.json (workspace:* stripped) so `npm install` works on the Pi
-      { src: ".pi-bundle-package.json",                      xform: "s|^\\.pi-bundle-package\\.json|api-server/package.json|" },
-      { src: "artifacts/api-server/src/data/training-packs", xform: "s|^artifacts/api-server/src/data/training-packs|api-server/src/data/training-packs|" },
+      { src: ".pi-bundle-package.json",                      dest: "api-server/package.json" },
+      { src: "artifacts/api-server/src/data/training-packs", dest: "api-server/src/data/training-packs" },
+      // A complete, local-only installer path.  These scripts are deliberately
+      // copied as a directory: the launcher verifies every file using the
+      // MANIFEST.sha256 written below before it starts either node role.
+      { src: "scripts/spiderclaw-pi",                        dest: "standalone/scripts" },
     ];
     const optional = [
-      { src: "artifacts/guardian-qs/dist",   xform: "s|^artifacts/guardian-qs/dist|web/guardian-qs|" },
-      { src: "artifacts/atombeam-grid/dist", xform: "s|^artifacts/atombeam-grid/dist|web/atombeam-grid|" },
+      { src: "artifacts/guardian-qs/dist",   dest: "web/guardian-qs" },
+      { src: "artifacts/atombeam-grid/dist", dest: "web/atombeam-grid" },
       // GPOSI-CR · GP-#1965 — GP OS full installer bundled so Pi can bootstrap without internet
-      { src: "scripts/gpos-install.sh",      xform: "s|^scripts/gpos-install\\.sh|gpos-install.sh|" },
-      // Legacy SpiderClaw install (kept for existing Pi fleet upgrading from v0)
-      { src: "scripts/spiderclaw-pi/install.sh", xform: "s|^scripts/spiderclaw-pi/install\\.sh|install-spiderclaw-legacy.sh|" },
+      { src: "scripts/gpos-install.sh",      dest: "gpos-install.sh" },
     ];
 
     const missingReq = required.filter(e => !fs.existsSync(path.join(workspaceRoot, e.src)));
@@ -6928,11 +6951,63 @@ function _buildPiBundle(): Promise<string> {
     }
 
     const active = [...required, ...optional.filter(e => fs.existsSync(path.join(workspaceRoot, e.src)))];
+    try {
+      for (const entry of active) {
+        const destination = path.join(stagingPath, entry.dest);
+        fs.mkdirSync(path.dirname(destination), { recursive: true });
+        fs.cpSync(path.join(workspaceRoot, entry.src), destination, { recursive: true });
+      }
+
+      fs.writeFileSync(
+        path.join(stagingPath, "README-SOVEREIGNPI.md"),
+        [
+          "# SovereignPi standalone bundle",
+          "",
+          "This bundle is self-contained after transfer. Verify it before installation:",
+          "  sha256sum -c MANIFEST.sha256",
+          "",
+          "PI1 hub (full standalone system; network discovery/configuration is skipped by default):",
+          "  sudo bash standalone/scripts/sovereignpi-standalone.sh --role pi1 --bundle-root \"$PWD\"",
+          "",
+          "PI2 field node (reports to the local PI1 hub; use the PI1 LAN address):",
+          "  sudo bash standalone/scripts/sovereignpi-standalone.sh --role pi2 --hub-url http://PI1-LAN-IP:8080 --bundle-root \"$PWD\"",
+          "",
+          "PI2 bootstrap telemetry is intentionally marked legacy/unverified until its Ed25519 device key is enrolled.",
+          "",
+          "Use --allow-network-discovery only after reviewing the target network. No external hub is required after installation.",
+          "",
+        ].join("\n"),
+      );
+
+      const files: string[] = [];
+      const visit = (directory: string, relative = ""): void => {
+        const entries = fs.readdirSync(directory, { withFileTypes: true })
+          .sort((a, b) => a.name.localeCompare(b.name));
+        for (const entry of entries) {
+          const rel = path.posix.join(relative, entry.name);
+          const absolute = path.join(directory, entry.name);
+          if (entry.isDirectory()) visit(absolute, rel);
+          else if (entry.isFile()) files.push(rel);
+        }
+      };
+      visit(stagingPath);
+      const manifest = files.map((relative) => {
+        const digest = crypto.createHash("sha256")
+          .update(fs.readFileSync(path.join(stagingPath, relative)))
+          .digest("hex");
+        return `${digest}  ${relative}`;
+      });
+      fs.writeFileSync(path.join(stagingPath, "MANIFEST.sha256"), `${manifest.join("\n")}\n`);
+    } catch (error) {
+      cleanup();
+      reject(new Error("Failed to stage standalone Pi bundle: " + (error as Error).message));
+      return;
+    }
+
     const args = [
       "-czf", tmpPath,
-      "-C",   workspaceRoot,
-      ...active.flatMap(e => ["--transform", e.xform]),
-      ...active.map(e => e.src),
+      "-C", stagingPath,
+      ".",
     ];
 
     console.log("[pi-bundle] building...");
@@ -7060,6 +7135,58 @@ export function distBundleHandler(req: Request, res: Response): void {
 // Export the cache helpers so app.ts can drive them without importing router.
 export function getPiBundle(): Promise<string> { return _getPiBundle(); }
 export function resetPiBundleCache(): void { _piBundleBuild = null; }
+
+function logStandaloneBundleError(req: Request, error: unknown, message: string): void {
+  const requestLogger = (req as Request & {
+    log?: { error: (context: object, message: string) => void };
+  }).log;
+  requestLogger?.error({ err: error }, message);
+}
+
+async function readSovereignPiBundleManifest(): Promise<{ filename: string; sizeBytes: number; sha256: string }> {
+  const bundlePath = await _getPiBundle();
+  const bytes = await fs.promises.readFile(bundlePath);
+  return {
+    filename: "sovereignpi-standalone-bundle.tar.gz",
+    sizeBytes: bytes.byteLength,
+    sha256: crypto.createHash("sha256").update(bytes).digest("hex"),
+  };
+}
+
+// ── SovereignPi standalone distribution — authenticated operator download ─────
+// The archive itself contains a per-file MANIFEST.sha256 and a launcher for both
+// PI1 (local hub) and PI2 (field telemetry) roles.  It has no embedded browser
+// credential or hosted-hub dependency after the operator transfers the archive.
+router.get("/kojie/sovereignpi-standalone-manifest", requireAuth, async (req: Request, res: Response): Promise<void> => {
+  try {
+    res.setHeader("Cache-Control", "no-store, must-revalidate");
+    res.json({ ok: true, bundle: await readSovereignPiBundleManifest() });
+  } catch (error) {
+    logStandaloneBundleError(req, error, "SovereignPi standalone manifest unavailable");
+    res.status(503).json({ ok: false, error: "standalone_bundle_unavailable" });
+  }
+});
+
+router.get("/kojie/sovereignpi-standalone-bundle", requireAuth, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const [bundlePath, manifest] = await Promise.all([_getPiBundle(), readSovereignPiBundleManifest()]);
+    res.setHeader("Cache-Control", "no-store, must-revalidate");
+    res.setHeader("Content-Type", "application/gzip");
+    res.setHeader("Content-Disposition", `attachment; filename="${manifest.filename}"`);
+    res.setHeader("Content-Length", manifest.sizeBytes);
+    res.setHeader("X-Integrity-Sha256", manifest.sha256);
+    fs.createReadStream(bundlePath)
+      .on("error", (error: Error) => {
+        logStandaloneBundleError(req, error, "SovereignPi standalone bundle read failed");
+        if (!res.headersSent) res.status(503).json({ ok: false, error: "standalone_bundle_read_failed" });
+        else res.destroy(error);
+      })
+      .pipe(res);
+  } catch (error) {
+    logStandaloneBundleError(req, error, "SovereignPi standalone bundle unavailable");
+    res.status(503).json({ ok: false, error: "standalone_bundle_unavailable" });
+  }
+});
 
 // ── Training pack helpers ──────────────────────────────────────────────────────
 

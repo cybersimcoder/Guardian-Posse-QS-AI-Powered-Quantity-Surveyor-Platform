@@ -236,7 +236,8 @@ EOF
   chmod 600 "$INSTALL_DIR/.env"
   ok ".env written (includes DATABASE_URL)"
 
-  install -m 755 "$(dirname "$0")/wait-for-ollama.sh" "$INSTALL_DIR/scripts/wait-for-ollama.sh"
+  install -m 755 "$(dirname "$0")/wait-for-ollama.sh" "$INSTALL_DIR/wait-for-ollama.sh"
+  install -m 755 "$(dirname "$0")/run-api.sh" "$INSTALL_DIR/run-api.sh"
   install -m 644 "$(dirname "$0")/spiderclaw.service"  /etc/systemd/system/spiderclaw.service
   sed -i "s|/opt/spiderclaw|$INSTALL_DIR|g" /etc/systemd/system/spiderclaw.service
 
@@ -297,7 +298,7 @@ phase6_web() {
 phase7_launch() {
   step "Phase 7 — Launching SpiderClaw"
 
-  if [ -f "$INSTALL_DIR/dist/index.js" ]; then
+  if [ -f "$INSTALL_DIR/dist/index.mjs" ] || [ -f "$INSTALL_DIR/dist/index.js" ]; then
     systemctl start spiderclaw
     sleep 2
     if systemctl is-active --quiet spiderclaw; then
@@ -306,7 +307,7 @@ phase7_launch() {
       warn "Service started but not yet active — check: journalctl -u spiderclaw -f"
     fi
   else
-    warn "App bundle not yet installed at $INSTALL_DIR/dist/index.js"
+    warn "App bundle not yet installed at $INSTALL_DIR/dist/index.mjs (or legacy index.js)"
     warn "Run: pnpm --filter @workspace/api-server run build && rsync … $INSTALL_DIR/"
     warn "Then: systemctl start spiderclaw"
   fi

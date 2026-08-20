@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# Install the lightweight PI2 local telemetry agent. It only contacts the PI1 URL
+# supplied by the operator and never configures switches, routers, or firewalls.
+# It generates an Ed25519 key locally, consumes an operator-issued one-time
+# enrollment token, and then sends only signed receipts.
+set -euo pipefail
+
+HUB_URL=""
+ENROLLMENT_TOKEN=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --hub-url) HUB_URL="${2:-}"; shift 2 ;;
+    --enrollment-token) ENROLLMENT_TOKEN="${2:-}"; shift 2 ;;
+    *) echo "Usage: sudo bash pi2-field-agent.sh --hub-url http://PI1-LAN-IP:8080 --enrollment-token TOKEN" >&2; exit 2 ;;
+  esac
+done
+
+[ "$(id -u)" -eq 0 ] || { echo "Run with sudo." >&2; exit 1; }
+case "$HUB_URL" in
+  http://*|https://*) ;;
+  *) echo "--hub-url must start with http:// or https://." >&2; exit 2 ;;
+esac
+[ -n "$ENROLLMENT_TOKEN" ] || { echo "PI2 requires an operator-issued --enrollment-token." >&2; exit 2; }
+
+INSTALL_DIR="/opt/sovereignpi-pi2"
+install -d -m 0755 "$INSTALL_DIR"
+NODE_ID="pi2-$(cat /etc/machine-id 2>/dev/null | cut -c1-12 || hostname)"
+KEY_DIR="/etc/sovereignpi-pi2"
+PRIVATE_KEY="$KEY_DIR/ed25519-private.pem"
+PUBLIC_KEY="$KEY_DIR/ed25519-public.pem"
+KEY_ID="${NODE_ID}-ed25519"
+install -d -m 0700 "$KEY_DIR" /var/lib/sovereignpi-pi2
+if [ ! -f "$PRIVATE_KEY" ]; then
+  openssl genpkey -algorithm Ed25519 -out "$PRIVATE_KEY"
+  openssl pkey -in "$PRIVATE_KEY" -pubout -out "$PUBLIC_KEY"
+  chmod 0600 "$PRIVATE_KEY"
+fi
+[ -f "$PUBLIC_KEY" ] || openssl pkey -in "$PRIVATE_KEY" -pubout -out "$PUBLIC_KEY"
+
+ENROLL_BODY="$(python3 - "$NODE_ID" "$KEY_ID" "$PUBLIC_KEY" <<'PY'
+import json, pathlib, sys
+print(json.dumps({"nodeId": sys.argv[1], "keyId": sys.argv[2], "publicKeyPem": pathlib.Path(sys.argv[3]).read_text()}))
+PY
+)"
+ENROLL_RESPONSE="$(curl --fail --silent --show-error --max-time 20 \
+  -X POST "${HUB_URL%/}/api/telemetry/pi2/enroll" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $ENROLLMENT_TOKEN" \
+  --data "$ENROLL_BODY")" || {
+  echo "PI2 enrollment failed; no telemetry service was installed." >&2
+  exit 1
+}
+printf '%s\n' "$ENROLL_RESPONSE" > /var/lib/sovereignpi-pi2/enrollment.json
+chmod 0600 /var/lib/sovereignpi-pi2/enrollment.json
+
+cat > "$INSTALL_DIR/telemetry-agent.sh" <<'AGENT'
+#!/usr/bin/env bash
+set -euo pipefail
+. /etc/sovereignpi-pi2.env
+STATE_FILE="/var/lib/sovereignpi-pi2/epoch"
+STATUS_FILE="/var/lib/sovereignpi-pi2/delivery-status.json"
+install -d -m 0700 "$(dirname "$STATE_FILE")"
+record_failure() {
+  python3 - "$1" "$STATUS_FILE" <<'PY'
+import json, pathlib, sys, time
+pathlib.Path(sys.argv[2]).write_text(json.dumps({
+  "status": "delivery_failed", "error": sys.argv[1], "updatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+}) + "\n")
+PY
+  echo "SovereignPi PI2 delivery failed: $1" >&2
+}
+record_success() {
+  python3 - "$1" "$STATUS_FILE" <<'PY'
+import json, pathlib, sys, time
+pathlib.Path(sys.argv[2]).write_text(json.dumps({
+  "status": "delivered", "receiptHash": sys.argv[1], "updatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+}) + "\n")
+PY
+}
+SEQ="$(cat "$STATE_FILE" 2>/dev/null || echo 0)"
+PREV_HASH="$(python3 - "$STATUS_FILE" <<'PY'
+import json, pathlib, sys
+try:
+  data = json.loads(pathlib.Path(sys.argv[1]).read_text())
+  print(data.get("receiptHash", "GENESIS"))
+except Exception:
+  print("GENESIS")
+PY
+)"
+while true; do
+  SEQ=$((SEQ + 1))
+  printf '%s\n' "$SEQ" > "$STATE_FILE"
+  TEMP_RAW="$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo 0)"
+  TEMP_C="$(awk -v raw="$TEMP_RAW" 'BEGIN { printf "%.1f", raw / 1000 }')"
+  MEMORY_KB="$(awk '/MemAvailable/ { print $2 }' /proc/meminfo 2>/dev/null || echo 0)"
+  PAYLOAD="$(printf '{"temperatureC":%s,"memoryAvailableKb":%s,"uptimeSeconds":%s}' "$TEMP_C" "$MEMORY_KB" "$(cut -d. -f1 /proc/uptime 2>/dev/null || echo 0)")"
+  ISSUED_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+  CANONICAL="$(python3 - "$NODE_ID" "$KEY_ID" "$SEQ" "$ISSUED_AT" "$PAYLOAD" "$PREV_HASH" <<'PY'
+import json, sys
+print(json.dumps({
+  "algorithm": "Ed25519", "epochSeq": int(sys.argv[3]), "formatVersion": 1,
+  "issuedAt": sys.argv[4], "keyId": sys.argv[2], "nodeId": sys.argv[1],
+  "payload": json.loads(sys.argv[5]), "prevReceiptHash": sys.argv[6],
+}, sort_keys=True, separators=(",", ":")))
+PY
+)"
+  SIGNATURE="$(printf '%s' "$CANONICAL" | openssl pkeyutl -sign -rawin -inkey "$PRIVATE_KEY" | base64 -w 0)"
+  BODY="$(python3 - "$CANONICAL" "$SIGNATURE" <<'PY'
+import json, sys
+body = json.loads(sys.argv[1]); body["signature"] = sys.argv[2]
+body["role"] = "field"; body["label"] = "SovereignPi PI2 Field Node"
+print(json.dumps(body, separators=(",", ":")))
+PY
+)"
+  if RESPONSE="$(curl --fail --silent --show-error --max-time 10 \
+    -X POST "${HUB_URL%/}/api/telemetry/ingest" \
+    -H "Content-Type: application/json" \
+    --data "$BODY")"; then
+    PREV_HASH="$(python3 - "$RESPONSE" <<'PY'
+import json, sys
+print(json.loads(sys.argv[1])["receipt"]["crtaHash"])
+PY
+)" || record_failure "response_missing_receipt_hash"
+    [ "$PREV_HASH" = "GENESIS" ] || record_success "$PREV_HASH"
+  else
+    record_failure "ingest_request_failed"
+  fi
+  sleep "${SOVEREIGNPI_INTERVAL_SECONDS:-30}"
+done
+AGENT
+chmod 0755 "$INSTALL_DIR/telemetry-agent.sh"
+
+cat > /etc/sovereignpi-pi2.env <<EOF
+HUB_URL=$HUB_URL
+NODE_ID=$NODE_ID
+KEY_ID=$KEY_ID
+PRIVATE_KEY=$PRIVATE_KEY
+SOVEREIGNPI_INTERVAL_SECONDS=30
+EOF
+chmod 0600 /etc/sovereignpi-pi2.env
+
+cat > /etc/systemd/system/sovereignpi-pi2.service <<EOF
+[Unit]
+Description=SovereignPi PI2 legacy field telemetry agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=$INSTALL_DIR/telemetry-agent.sh
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now sovereignpi-pi2.service
+echo "PI2 field agent is installed. Check status with: systemctl status sovereignpi-pi2"

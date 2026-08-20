@@ -28,6 +28,14 @@ interface TelemetryPacket {
   received_at: string;
 }
 
+type TelemetryTab = "topology" | "stream" | "install" | "patents";
+
+function initialTelemetryTab(): TelemetryTab {
+  if (typeof window === "undefined") return "topology";
+  const tab = new URLSearchParams(window.location.search).get("tab");
+  return tab === "stream" || tab === "install" || tab === "patents" ? tab : "topology";
+}
+
 // ── FAM-PCT Patents ───────────────────────────────────────────────────────────
 const FAM_PCT_PATENTS = [
   { gp: "GP-#1264", code: "PCTFA", title: "Pi Cubed Field Agent", desc: "Sovereign OT/IT sensor node — signed telemetry with per-epoch CRTA chain." },
@@ -79,7 +87,7 @@ export default function PiTelemetry() {
   const [loadingNodes, setLoadingNodes] = useState(true);
   const [hubUrl, setHubUrl] = useState("");
   const [relayUrl, setRelayUrl] = useState("http://pi-relay-ip:8421");
-  const [activeTab, setActiveTab] = useState<"topology" | "stream" | "install" | "patents">("topology");
+  const [activeTab, setActiveTab] = useState<TelemetryTab>(initialTelemetryTab);
   const streamRef = useRef<HTMLDivElement>(null);
   const { isLoaded, isSignedIn, apiSessionStatus } = useAuth();
 
