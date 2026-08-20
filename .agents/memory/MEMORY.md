@@ -123,3 +123,4 @@
 - [Desktop agent enrollment boundary](desktop-agent-enrollment-boundary.md) — installers use authenticated, single-use tickets; enrolled nodes use independent credentials, never the platform bootstrap key.
 - [Patent drawing PDF regeneration](patent-drawing-pdf-regeneration.md) — PDFKit rewrites creation metadata and document IDs; use the slug filter to avoid unrelated binary churn.
 - [MARSSIM adjusted-reference WRS guidance](marssim-adjusted-reference-wrs.md) — rank survey data against each raw reference result plus DCGL_W; distinguish published MARSSIM Rev. 1 from Rev. 2 draft guidance.
+- [SovereignPi ARM64 release boundary](sovereignpi-arm64-release-boundary.md) — x64-built archives must be unavailable as Pi installers; only matching ARM64 runtime bundles may pass the installer gate.

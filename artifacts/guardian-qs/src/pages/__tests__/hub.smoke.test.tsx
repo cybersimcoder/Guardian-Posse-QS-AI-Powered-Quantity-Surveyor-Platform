@@ -166,4 +166,11 @@ describe("Hub homepage — smoke", () => {
     },
     25_000,
   );
+
+  it("takes the Nuclear QS CTA to the full Kojie Tools calculator library", () => {
+    render(<Hub />);
+
+    expect(screen.getByRole("link", { name: "Nuclear QS" }).getAttribute("href"))
+      .toBe("/kojie-tools/");
+  });
 });

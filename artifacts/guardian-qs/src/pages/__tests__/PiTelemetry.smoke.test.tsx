@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
@@ -42,9 +42,10 @@ async function load() {
 }
 
 describe("PiTelemetry — smoke", () => {
-  it("renders without throwing", async () => {
+  it("renders configured hub telemetry without claiming LAN discovery", async () => {
     const C = await load();
     expect(() => render(<C />)).not.toThrow();
+    expect(screen.getByText(/This dashboard does not perform LAN auto-discovery or direct peer-to-peer transport/i)).not.toBeNull();
   });
   it("does not show a runtime-error overlay", async () => {
     const C = await load();

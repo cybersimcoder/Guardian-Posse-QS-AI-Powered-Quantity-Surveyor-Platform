@@ -145,14 +145,13 @@ export default function SovereignPiDemo() {
                 </span>
               )}
             </div>
-            <a 
-              href={`${api}/api/kojie/sovereignpi-standalone-bundle`}
-              download
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 border border-primary/30 hover:bg-primary/20 hover:border-primary/50 text-primary text-xs font-bold transition-colors"
+            <div
+              aria-label="ARM64 Pi release unavailable from this x64 build"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-500/10 border border-slate-500/30 text-slate-400 text-xs font-bold"
             >
               <Box className="w-4 h-4" />
-              Download Standalone Bundle
-            </a>
+              ARM64 Pi release unavailable
+            </div>
           </div>
         </div>
       </header>
@@ -173,14 +172,14 @@ export default function SovereignPiDemo() {
               verification-ready.
             </h2>
             <p className="text-sm text-slate-400 leading-relaxed max-w-lg">
-              SovereignPi is a field-deployable mesh system for OT/IT environments. 
-              Built on Raspberry Pi infrastructure, it allows secure telemetry ingestion through 
-              air-gapped networks. This walkthrough shows the real-time data structures, node
-              roles, and the API’s explicit verified-versus-legacy receipt status.
+              SovereignPi is a field-deployable, hub-connected telemetry system for OT/IT
+              environments. Nodes appear here only after an operator installs and configures
+              them against a shared hub. This walkthrough shows API-reported node roles and
+              the explicit verified-versus-legacy receipt status.
             </p>
             <div className="flex items-center gap-4">
               <Link href="/pi-telemetry?tab=topology" className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-[#060B14] hover:bg-slate-200 text-xs font-bold transition-colors">
-                Open Mesh Admin
+                Open Hub Telemetry
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -224,7 +223,7 @@ export default function SovereignPiDemo() {
               <h2 className="text-lg font-bold text-white flex items-center gap-2 mb-1">
                 Step 1: Network Topology & Nodes
               </h2>
-              <p className="text-xs text-slate-500">Live observation of the physical mesh.</p>
+              <p className="text-xs text-slate-500">Live observations reported through an explicitly configured shared hub; LAN auto-discovery and direct peer-to-peer transport are not implemented.</p>
             </div>
             <Link href="/pi-telemetry?tab=topology" className="flex items-center gap-1.5 text-xs font-mono text-primary hover:text-primary/80 transition-colors">
               View Topology Tab <ChevronRight className="w-3.5 h-3.5" />
@@ -250,7 +249,8 @@ export default function SovereignPiDemo() {
                 <WifiOff className="w-10 h-10 text-slate-600 mb-4" />
                 <p className="text-sm text-slate-300 font-bold mb-1">No live nodes detected</p>
                 <p className="text-xs text-slate-500 max-w-sm mb-6">
-                  The infrastructure is idle. Install field agents to populate the topology table. 
+                  No nodes are configured for this hub yet. Install field agents with the hub
+                  address to populate this table; this page does not scan the LAN for devices.
                   Zero-data states are preserved exactly as reported by the API server.
                 </p>
                 <Link href="/pi-telemetry?tab=install" className="px-4 py-2 rounded border border-white/20 text-xs font-mono hover:bg-white/5 transition-colors">

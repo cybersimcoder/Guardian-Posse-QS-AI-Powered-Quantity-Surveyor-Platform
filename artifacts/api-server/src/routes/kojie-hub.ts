@@ -15,7 +15,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { pool } from "@workspace/db";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 
@@ -6847,35 +6847,55 @@ const _PI_BUNDLE_CACHE = path.join(_WORKSPACE_ROOT, ".pi-bundle-cache.tar.gz");
 const _PI_BUNDLE_MIN   = 1_000_000; // 1 MB floor — a real bundle is always > 20 MB
 let   _piBundleBuild: Promise<string> | null = null;
 
+/**
+ * Stages the API's resolved production dependencies without blocking Node's event
+ * loop. This work can take minutes when the package cache is cold, so it must
+ * never run synchronously while the API is loading or serving health probes.
+ */
+function _stageOfflineApiRuntime(workspaceRoot: string, deployedRuntime: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const deploy = spawn(
+      "pnpm",
+      ["--filter", "@workspace/api-server", "deploy", "--prod", "--legacy", deployedRuntime],
+      { cwd: workspaceRoot, stdio: ["ignore", "pipe", "pipe"] },
+    );
+    const stdout: Buffer[] = [];
+    const stderr: Buffer[] = [];
+
+    deploy.stdout.on("data", (chunk: Buffer) => stdout.push(chunk));
+    deploy.stderr.on("data", (chunk: Buffer) => stderr.push(chunk));
+    deploy.on("error", reject);
+    deploy.on("close", (code: number | null) => {
+      if (code === 0 && fs.existsSync(path.join(deployedRuntime, "node_modules"))) {
+        resolve();
+        return;
+      }
+      const output = Buffer.concat(stderr).toString().trim() ||
+        Buffer.concat(stdout).toString().trim() ||
+        "pnpm deploy failed";
+      reject(new Error(`Failed to stage offline API runtime: ${output}`));
+    });
+  });
+}
+
 function _buildPiBundle(): Promise<string> {
   const workspaceRoot = _WORKSPACE_ROOT;
   const tmpPath = _PI_BUNDLE_CACHE + ".tmp";
   // Cleaned package.json (workspace:* deps stripped) written before tar runs
   const cleanedPkgPath = path.join(workspaceRoot, ".pi-bundle-package.json");
   const stagingPath = fs.mkdtempSync(path.join(os.tmpdir(), "gp-pi-bundle-"));
+  const deployedRuntime = path.join(stagingPath, "api-server");
+  const distIndex = path.join(workspaceRoot, "artifacts/api-server/dist/index.mjs");
 
-  return new Promise<string>((resolve, reject) => {
-    const distIndex = path.join(workspaceRoot, "artifacts/api-server/dist/index.mjs");
-    if (!fs.existsSync(distIndex)) {
-      fs.rmSync(stagingPath, { recursive: true, force: true });
-      reject(new Error("dist/index.mjs not found — build the API server first")); return;
-    }
+  if (!fs.existsSync(distIndex)) {
+    fs.rmSync(stagingPath, { recursive: true, force: true });
+    return Promise.reject(new Error("dist/index.mjs not found — build the API server first"));
+  }
 
-    // Include the fully resolved production runtime. The code-split API leaves
-    // several packages external, so a Pi must never depend on npm/network access
-    // after receiving this archive.
-    const deployedRuntime = path.join(stagingPath, "api-server");
-    const deploy = spawnSync(
-      "pnpm",
-      ["--filter", "@workspace/api-server", "deploy", "--prod", "--legacy", deployedRuntime],
-      { cwd: workspaceRoot, encoding: "utf8", timeout: 180_000 },
-    );
-    if (deploy.status !== 0 || !fs.existsSync(path.join(deployedRuntime, "node_modules"))) {
-      fs.rmSync(stagingPath, { recursive: true, force: true });
-      reject(new Error(`Failed to stage offline API runtime: ${(deploy.stderr || deploy.stdout || "pnpm deploy failed").trim()}`));
-      return;
-    }
-
+  // `pnpm deploy` can be delayed by package-firewall retries. Run it asynchronously
+  // so a Pi download waits for its archive, but API liveness remains responsive.
+  return _stageOfflineApiRuntime(workspaceRoot, deployedRuntime)
+    .then(() => new Promise<string>((resolve, reject) => {
     // Produce a package.json that npm (on the Pi) can consume:
     //   • workspace:* deps  → strip entirely (compiled into dist/index.mjs by esbuild)
     //   • catalog: deps     → resolve to real semver from pnpm-workspace.yaml catalog
@@ -6963,7 +6983,11 @@ function _buildPiBundle(): Promise<string> {
         [
           "# SovereignPi standalone bundle",
           "",
-          "This bundle is self-contained after transfer. Verify it before installation:",
+          "This archive is installable only when SOVEREIGNPI-BUNDLE-METADATA.json declares",
+          "an ARM64 runtime. A bundle staged from an x64 build host is deliberately rejected",
+          "on Raspberry Pi hardware; build the release from a matching ARM64 environment first.",
+          "",
+          "Verify the archive before installation:",
           "  sha256sum -c MANIFEST.sha256",
           "",
           "PI1 hub (full standalone system; network discovery/configuration is skipped by default):",
@@ -6977,6 +7001,15 @@ function _buildPiBundle(): Promise<string> {
           "Use --allow-network-discovery only after reviewing the target network. No external hub is required after installation.",
           "",
         ].join("\n"),
+      );
+      fs.writeFileSync(
+        path.join(stagingPath, "SOVEREIGNPI-BUNDLE-METADATA.json"),
+        `${JSON.stringify({
+          bundleFormat: "sovereignpi-standalone-v1",
+          runtimeArchitecture: process.arch,
+          supportedHostArchitectures: process.arch === "arm64" ? ["aarch64", "arm64"] : [],
+          piInstallSupported: process.arch === "arm64",
+        }, null, 2)}\n`,
       );
 
       const files: string[] = [];
@@ -7037,7 +7070,11 @@ function _buildPiBundle(): Promise<string> {
         resolve(_PI_BUNDLE_CACHE);
       } catch (statErr) { reject(statErr); }
     });
-  });
+    }))
+    .catch((error: unknown) => {
+      try { fs.rmSync(stagingPath, { recursive: true, force: true }); } catch { /* ignore */ }
+      throw error;
+    });
 }
 
 /** Returns a Promise that resolves to the path of a valid cached bundle. */
@@ -7074,15 +7111,9 @@ function _getPiBundle(): Promise<string> {
   return _piBundleBuild;
 }
 
-// ── Pre-warm at module load so the first Pi download is instant ───────────────
-{
-  const _warmDistIdx = path.join(_WORKSPACE_ROOT, "artifacts/api-server/dist/index.mjs");
-  if (fs.existsSync(_warmDistIdx)) {
-    _getPiBundle()
-      .then(() => console.log("[pi-bundle] startup warm complete"))
-      .catch(e  => console.error("[pi-bundle] startup warm failed:", e));
-  }
-}
+// Deliberately do not pre-warm here. This module is imported while the API graph
+// is loading; staging a cold offline runtime can take minutes and must remain
+// strictly demand-driven so startup health probes stay responsive.
 
 // ── distBundleHandler — exported for pre-Clerk app route ──────────────────────
 // Registered directly on `app` in app.ts (before Clerk middleware) so Pi nodes
@@ -7153,11 +7184,26 @@ async function readSovereignPiBundleManifest(): Promise<{ filename: string; size
   };
 }
 
+function standalonePiBundleAvailable(): boolean {
+  // The archive includes native production dependencies. It is a supported Pi
+  // release only when staged on ARM64; serving an x64 build to a Pi would be a
+  // broken installer, not a usable offline deployment.
+  return process.arch === "arm64";
+}
+
 // ── SovereignPi standalone distribution — authenticated operator download ─────
 // The archive itself contains a per-file MANIFEST.sha256 and a launcher for both
-// PI1 (local hub) and PI2 (field telemetry) roles.  It has no embedded browser
-// credential or hosted-hub dependency after the operator transfers the archive.
+// PI1 (local hub) and PI2 (field telemetry) roles. It is published only from a
+// matching ARM64 build host; x64 build artifacts remain unavailable by design.
 router.get("/kojie/sovereignpi-standalone-manifest", requireAuth, async (req: Request, res: Response): Promise<void> => {
+  if (!standalonePiBundleAvailable()) {
+    res.status(409).json({
+      ok: false,
+      error: "arm64_pi_bundle_unavailable",
+      message: "A Raspberry Pi bundle must be built on an ARM64 release host. This x64 artifact is not downloadable as a Pi installer.",
+    });
+    return;
+  }
   try {
     res.setHeader("Cache-Control", "no-store, must-revalidate");
     res.json({ ok: true, bundle: await readSovereignPiBundleManifest() });
@@ -7168,6 +7214,14 @@ router.get("/kojie/sovereignpi-standalone-manifest", requireAuth, async (req: Re
 });
 
 router.get("/kojie/sovereignpi-standalone-bundle", requireAuth, async (req: Request, res: Response): Promise<void> => {
+  if (!standalonePiBundleAvailable()) {
+    res.status(409).json({
+      ok: false,
+      error: "arm64_pi_bundle_unavailable",
+      message: "A Raspberry Pi bundle must be built on an ARM64 release host. This x64 artifact is not downloadable as a Pi installer.",
+    });
+    return;
+  }
   try {
     const [bundlePath, manifest] = await Promise.all([_getPiBundle(), readSovereignPiBundleManifest()]);
     res.setHeader("Cache-Control", "no-store, must-revalidate");

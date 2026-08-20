@@ -21,6 +21,42 @@ PI2 generates its own Ed25519 key, consumes a one-time operator enrollment token
 EOF
 }
 
+fail() {
+  echo "SovereignPi installer: $*" >&2
+  exit 1
+}
+
+require_supported_pi_runtime() {
+  local host_arch node_major bundle_arch
+  host_arch="$(uname -m)"
+  case "$host_arch" in
+    aarch64|arm64) ;;
+    *) fail "unsupported architecture '$host_arch'. This package supports 64-bit ARM Raspberry Pi hosts only." ;;
+  esac
+
+  command -v node >/dev/null 2>&1 || fail "Node.js 20 or newer is required."
+  node_major="$(node --version | sed -E 's/^v([0-9]+).*/\1/')"
+  [ "$node_major" -ge 20 ] 2>/dev/null || fail "Node.js 20 or newer is required (found $(node --version))."
+  for command in curl openssl python3 sha256sum systemctl; do
+    command -v "$command" >/dev/null 2>&1 || fail "required command '$command' is unavailable."
+  done
+
+  [ -f SOVEREIGNPI-BUNDLE-METADATA.json ] || fail "bundle metadata is missing; obtain a current ARM64 release."
+  bundle_arch="$(python3 - <<'PY'
+import json
+with open("SOVEREIGNPI-BUNDLE-METADATA.json", encoding="utf-8") as source:
+    metadata = json.load(source)
+if not metadata.get("piInstallSupported"):
+    raise SystemExit(2)
+print(metadata.get("runtimeArchitecture", "unknown"))
+PY
+)" || fail "bundle metadata does not declare an installable ARM64 Pi runtime."
+  case "$bundle_arch" in
+    arm64|aarch64) ;;
+    *) fail "bundle runtime '$bundle_arch' does not match this ARM64 Pi. Build/download an ARM64 release." ;;
+  esac
+}
+
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --role) ROLE="${2:-}"; shift 2 ;;
@@ -37,6 +73,7 @@ done
 [ "$ROLE" = "pi1" ] || [ "$ROLE" = "pi2" ] || { echo "--role must be pi1 or pi2." >&2; exit 2; }
 
 cd "$BUNDLE_ROOT"
+require_supported_pi_runtime
 [ -f MANIFEST.sha256 ] || { echo "MANIFEST.sha256 not found in $BUNDLE_ROOT." >&2; exit 1; }
 sha256sum -c MANIFEST.sha256
 
@@ -44,7 +81,8 @@ INSTALL_DIR="/opt/spiderclaw"
 install -d -m 0755 "$INSTALL_DIR"
 cp -a api-server/dist "$INSTALL_DIR/"
 cp -a api-server/package.json "$INSTALL_DIR/package.json"
-[ -d api-server/node_modules ] && cp -a api-server/node_modules "$INSTALL_DIR/"
+[ -d api-server/node_modules ] || fail "bundle is missing its packaged production runtime."
+cp -a api-server/node_modules "$INSTALL_DIR/"
 [ -d web ] && cp -a web "$INSTALL_DIR/"
 cp -a standalone/scripts "$INSTALL_DIR/sovereignpi-scripts"
 

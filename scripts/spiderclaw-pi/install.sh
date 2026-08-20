@@ -66,7 +66,7 @@ phase1_site_lace() {
   echo "  Kernel       : $(uname -r)"
 
   if [ "$ARCH" != "aarch64" ] && [ "$ARCH" != "arm64" ]; then
-    warn "Not ARM64 (got $ARCH) — proceeding but Pi-optimised model may differ"
+    die "Unsupported architecture '$ARCH'. This Raspberry Pi package supports 64-bit ARM hosts only."
   fi
 
   PI_MODEL=$(grep -m1 "^Model" /proc/cpuinfo 2>/dev/null | cut -d: -f2 | xargs || echo "unknown")

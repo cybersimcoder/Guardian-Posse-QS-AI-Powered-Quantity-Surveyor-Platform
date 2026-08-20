@@ -283,7 +283,8 @@ export default function PiTelemetry() {
           <>
             {/* Architecture diagram */}
             <div className="bg-[#0D1627]/60 border border-white/10 rounded-xl p-6">
-              <h2 className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-6">π³ Mesh Architecture</h2>
+              <h2 className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-2">Configured Hub Telemetry Architecture</h2>
+              <p className="text-[11px] text-slate-500 mb-6">Nodes reach this view through operator-configured hub and relay addresses. This dashboard does not perform LAN auto-discovery or direct peer-to-peer transport.</p>
               <div className="flex items-center justify-center gap-0 flex-wrap">
                 {/* Pi #1 */}
                 <div className="flex flex-col items-center gap-2 w-44">
@@ -368,7 +369,7 @@ export default function PiTelemetry() {
                 <div className="bg-[#0D1627]/60 border border-white/10 rounded-xl p-8 text-center">
                   <Circle className="w-8 h-8 text-slate-600 mx-auto mb-3" />
                   <p className="text-sm text-slate-400">No nodes registered yet.</p>
-                  <p className="text-xs text-slate-600 mt-1">Install the field agent on Pi #1 to get started.</p>
+                  <p className="text-xs text-slate-600 mt-1">Install and configure a field agent with the shared hub address to get started.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -493,7 +494,7 @@ export default function PiTelemetry() {
         {activeTab === "install" && (
           <div className="space-y-6">
             <div className="bg-amber-400/10 border border-amber-400/30 rounded-xl p-4 text-xs text-amber-300">
-              <strong>Requirements:</strong> Raspberry Pi OS 64-bit (Bookworm) · Pi 4/5 or compatible aarch64/x86_64 · sudo access · Internet for initial setup only
+              <strong>Requirements:</strong> Raspberry Pi OS 64-bit (Bookworm) · Pi 4/5 or compatible ARM64 host · sudo access · Internet for initial setup only. Hub and relay addresses below are operator-supplied; this installer does not discover devices on the LAN.
             </div>
 
             {/* Hub URL config */}

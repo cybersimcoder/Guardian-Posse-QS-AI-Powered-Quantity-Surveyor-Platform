@@ -5,6 +5,21 @@
 # enrollment token, and then sends only signed receipts.
 set -euo pipefail
 
+fail() {
+  echo "SovereignPi PI2 installer: $*" >&2
+  exit 1
+}
+
+require_supported_pi_host() {
+  case "$(uname -m)" in
+    aarch64|arm64) ;;
+    *) fail "unsupported architecture '$(uname -m)'. PI2 supports 64-bit ARM Raspberry Pi hosts only." ;;
+  esac
+  for command in curl openssl python3 systemctl; do
+    command -v "$command" >/dev/null 2>&1 || fail "required command '$command' is unavailable."
+  done
+}
+
 HUB_URL=""
 ENROLLMENT_TOKEN=""
 while [ "$#" -gt 0 ]; do
@@ -16,6 +31,7 @@ while [ "$#" -gt 0 ]; do
 done
 
 [ "$(id -u)" -eq 0 ] || { echo "Run with sudo." >&2; exit 1; }
+require_supported_pi_host
 case "$HUB_URL" in
   http://*|https://*) ;;
   *) echo "--hub-url must start with http:// or https://." >&2; exit 2 ;;
@@ -116,12 +132,16 @@ PY
     -X POST "${HUB_URL%/}/api/telemetry/ingest" \
     -H "Content-Type: application/json" \
     --data "$BODY")"; then
-    PREV_HASH="$(python3 - "$RESPONSE" <<'PY'
+    if NEXT_HASH="$(python3 - "$RESPONSE" <<'PY'
 import json, sys
 print(json.loads(sys.argv[1])["receipt"]["crtaHash"])
 PY
-)" || record_failure "response_missing_receipt_hash"
-    [ "$PREV_HASH" = "GENESIS" ] || record_success "$PREV_HASH"
+)" && [ -n "$NEXT_HASH" ]; then
+      PREV_HASH="$NEXT_HASH"
+      record_success "$PREV_HASH"
+    else
+      record_failure "response_missing_receipt_hash"
+    fi
   else
     record_failure "ingest_request_failed"
   fi
