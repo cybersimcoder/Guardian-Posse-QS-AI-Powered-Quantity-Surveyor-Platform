@@ -918,7 +918,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "BFS AI Services",
     tagline: "Brown Federal Services · Federal AI Deployment Partner",
     desc: "Brown Federal Services is positioned to deploy AI-governed nuclear D&D solutions into DOE program offices — MARSSIM surveys, radiation telemetry, project controls, and VeriGate-sealed compliance evidence. Contract in process.",
-    href: "/partners/brown-ai",
+    href: "/brown-federal-services/",
     badge: "Partner",
     bullets: ["4-phase AI services delivery", "CMMC L1+L2 · FedRAMP · FISMA", "On-prem & air-gap ready"],
     Icon: GraduationCap,
@@ -2871,6 +2871,7 @@ export default function Hub() {
                   key={p.title}
                   {...cardReveal(i)}
                   href={p.href}
+                  data-testid={`hub-platform-${p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}`}
                   className="glass-panel group relative rounded-xl border border-border p-6 flex flex-col hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)] hover:-translate-y-0.5 transition-all"
                 >
                   <div className="flex items-start gap-3 mb-3">

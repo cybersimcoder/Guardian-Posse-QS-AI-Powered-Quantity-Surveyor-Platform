@@ -173,4 +173,11 @@ describe("Hub homepage — smoke", () => {
     expect(screen.getByRole("link", { name: "Nuclear QS" }).getAttribute("href"))
       .toBe("/kojie-tools/");
   });
+
+  it("takes the BFS AI Services platform card to its Brown Federal white-label site", () => {
+    render(<Hub />);
+
+    expect(screen.getByTestId("hub-platform-bfs-ai-services").getAttribute("href"))
+      .toBe("/brown-federal-services/");
+  });
 });

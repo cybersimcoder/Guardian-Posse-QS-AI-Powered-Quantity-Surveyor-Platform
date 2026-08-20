@@ -12,6 +12,8 @@ import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { adjustedReferenceBackground, calculateMarssimWrs, calculateMultiNuclideWrs } from "@/lib/marssimWrs";
+import { SignEvidencePanel, WrsEvidencePanel } from "@/components/MarssimEvidence";
+import { MIN_EFFECTIVE_SIGN_SAMPLE_SIZE } from "@/lib/marssimEvidence";
 
 function parseValues(raw: string): number[] {
   return raw.split(/[\s,\n]+/).map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => !isNaN(n));
@@ -60,7 +62,7 @@ function signTest(measurements: number[], dcglW: number, alpha = 0.05) {
   const sPlus  = measurements.filter(m => m > dcglW).length;
   const nTied  = measurements.filter(m => m === dcglW).length;
   const nEff   = n - nTied;
-  if (nEff === 0) return null;
+  if (nEff < MIN_EFFECTIVE_SIGN_SAMPLE_SIZE) return null;
 
   // Continuity-corrected normal approximation for upper tail P(X >= sMinus)
   // Z = (sMinus - 0.5 - nEff*0.5) / sqrt(nEff*0.25)
@@ -144,7 +146,11 @@ export default function WrsCalculator() {
   // Sign Test calculation
   const signMeas  = parseValues(signMeasRaw);
   const signDcglW = Number(signDcglRaw) || 0;
-  const signResult = signMeas.length >= 4 && signDcglW > 0 ? signTest(signMeas, signDcglW) : null;
+  const signInputReady = signMeas.length >= 4 && signDcglW > 0;
+  const signTiedCount = signMeas.filter((measurement) => measurement === signDcglW).length;
+  const signEffectiveN = signMeas.length - signTiedCount;
+  const signInsufficient = signInputReady && signEffectiveN < MIN_EFFECTIVE_SIGN_SAMPLE_SIZE;
+  const signResult = signInputReady ? signTest(signMeas, signDcglW) : null;
 
   // Engineering interpretation notes for report
   const dcglClause = wrsDcglW > 0
@@ -1141,6 +1147,14 @@ export default function WrsCalculator() {
                   />
                 )}
 
+                {wrsResult && (
+                  <WrsEvidencePanel
+                    result={wrsResult}
+                    rawReference={bgRaw}
+                    rawSurvey={svRaw}
+                  />
+                )}
+
                 {/* ── WRS Professional Action Chain ──────────────────────────── */}
                 {wrsResult && (() => {
                   // Classify the result quality — not just pass/fail but HOW the test passed
@@ -1477,13 +1491,19 @@ export default function WrsCalculator() {
               {/* Sign Test Result */}
               <div className="space-y-4">
                 <div className={`rounded-2xl p-6 border ${
+                  signInsufficient ? "bg-amber-500/5 border-amber-400/30" :
                   !signResult ? "bg-card border-border" :
                   signResult.pass ? "bg-primary/5 border-primary/30" : "bg-red-500/5 border-red-500/20"
                 }`}>
                   {!signResult ? (
-                    <div className="text-center text-muted-foreground py-6">
-                      <FlaskConical className="w-10 h-10 mx-auto mb-3 opacity-30" />
-                      <p className="text-sm">Enter DCGL_W and at least 4 measurements to run the Sign Test</p>
+                    <div data-testid={signInsufficient ? "wrs-sign-test-insufficient" : undefined} className={`text-center py-6 ${signInsufficient ? "text-amber-200" : "text-muted-foreground"}`}>
+                      {signInsufficient ? <AlertTriangle className="w-10 h-10 mx-auto mb-3" /> : <FlaskConical className="w-10 h-10 mx-auto mb-3 opacity-30" />}
+                      <p className="text-sm font-semibold">{signInsufficient ? "INSUFFICIENT DATA — no Sign Test decision" : "Enter DCGL_W and at least 4 measurements to run the Sign Test"}</p>
+                      {signInsufficient && (
+                        <p className="text-xs text-muted-foreground mt-2 max-w-lg mx-auto">
+                          {signEffectiveN} non-tied measurement{signEffectiveN === 1 ? "" : "s"} remain after excluding {signTiedCount} tie{signTiedCount === 1 ? "" : "s"} at DCGL_W. At least {MIN_EFFECTIVE_SIGN_SAMPLE_SIZE} effective measurements are required before a p-value, PASS/FAIL verdict, export, or remediation recommendation is shown.
+                        </p>
+                      )}
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -1532,6 +1552,30 @@ export default function WrsCalculator() {
                     inputs={{ measurements: signMeasRaw.trim(), dcglW: signDcglRaw }}
                     outputs={{ pass: signResult.pass, sMinus: signResult.sMinus, sPlus: signResult.sPlus, pValue: signResult.pValue, n: signResult.n, ...(signEngNote ? { engineeringNote: signEngNote } : {}) }}
                     resultSummary={`Sign Test ${signResult.pass ? "PASS" : "FAIL"} — p=${signResult.pValue.toFixed(4)}`}
+                  />
+                )}
+
+                {signResult && (
+                  <SignEvidencePanel
+                    measurements={signMeas}
+                    dcglW={signDcglW}
+                    pValue={signResult.pValue}
+                    pass={signResult.pass}
+                    criticalValue={signResult.critSMinus}
+                    method="Continuity-corrected normal approximation to Binomial(n_eff, 0.5)"
+                    rawInput={signMeasRaw}
+                  />
+                )}
+
+                {signInsufficient && (
+                  <SignEvidencePanel
+                    measurements={signMeas}
+                    dcglW={signDcglW}
+                    pValue={null}
+                    pass={null}
+                    criticalValue={null}
+                    method={`Insufficient effective sample: n_eff must be at least ${MIN_EFFECTIVE_SIGN_SAMPLE_SIZE} after DCGL_W ties are excluded. No statistical decision.`}
+                    rawInput={signMeasRaw}
                   />
                 )}
 

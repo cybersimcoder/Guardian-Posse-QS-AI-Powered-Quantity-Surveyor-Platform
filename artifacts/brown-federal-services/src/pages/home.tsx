@@ -3,40 +3,18 @@ import {
   ShieldCheck, FileCheck2, Scale, Cpu, ArrowRight,
   CheckCircle2, Lock, Globe, Award, Users,
 } from 'lucide-react';
+import bfsMark from '@/assets/brown-federal-services-bf-mark.png';
 
 // ── Brown Federal Services logo mark ──────────────────────────────────────────
 function BfsLogo({ size = 48 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="chrome" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#D4DDE8" />
-          <stop offset="40%" stopColor="#8BA0B8" />
-          <stop offset="100%" stopColor="#4A6280" />
-        </linearGradient>
-        <linearGradient id="blueSide" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#2680E8" />
-          <stop offset="100%" stopColor="#0F4FA0" />
-        </linearGradient>
-        <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#C0CEDD" />
-          <stop offset="50%" stopColor="#6A8AAE" />
-          <stop offset="100%" stopColor="#1A6FD6" />
-        </linearGradient>
-      </defs>
-      {/* outer ring */}
-      <circle cx="60" cy="60" r="56" stroke="url(#ring)" strokeWidth="5" fill="none" />
-      {/* inner circle left half — chrome */}
-      <path d="M60 12 A48 48 0 0 0 60 108 Z" fill="url(#chrome)" />
-      {/* inner circle right half — blue */}
-      <path d="M60 12 A48 48 0 0 1 60 108 Z" fill="url(#blueSide)" />
-      {/* B letter (left, chrome background) */}
-      <text x="34" y="74" fontSize="40" fontWeight="900" fill="#0A1628" fontFamily="Arial, sans-serif">B</text>
-      {/* F letter (right, blue background) */}
-      <text x="64" y="74" fontSize="40" fontWeight="900" fill="#E8F0FA" fontFamily="Arial, sans-serif">F</text>
-      {/* center divider line */}
-      <line x1="60" y1="12" x2="60" y2="108" stroke="rgba(255,255,255,0.18)" strokeWidth="1.5" />
-    </svg>
+    <img
+      src={bfsMark}
+      width={size}
+      height={size}
+      alt="Brown Federal Services BF mark"
+      className="object-contain drop-shadow-[0_0_12px_rgba(38,128,232,0.38)]"
+    />
   );
 }
 
@@ -101,10 +79,12 @@ export default function Home() {
       {/* ── Nav ── */}
       <nav className="relative z-20 flex items-center justify-between px-8 py-5 border-b border-[#1A6FD6]/10">
         <div className="flex items-center gap-3">
-          <BfsLogo size={38} />
+          <BfsLogo size={44} />
           <div>
-            <p className="text-white font-bold text-sm leading-none tracking-wide">BROWN FEDERAL</p>
-            <p className="text-[#5A7EA8] text-[10px] tracking-[0.18em] uppercase">S E R V I C E S</p>
+            <p className="text-white font-extrabold text-sm leading-none tracking-[0.06em] [text-shadow:0_0_14px_rgba(159,207,255,0.32)]">
+              BROWN FEDERAL SERVICES <span className="text-[#62AEFF]">AI</span>
+            </p>
+            <p className="text-[#8AB9ED] text-[9px] font-semibold tracking-[0.2em] uppercase mt-1">Federal Evidence Intelligence</p>
           </div>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
@@ -389,7 +369,7 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <BfsLogo size={28} />
             <div>
-              <p className="text-white font-bold text-xs leading-none">BROWN FEDERAL SERVICES</p>
+              <p className="text-white font-bold text-xs leading-none">BROWN FEDERAL SERVICES <span className="text-[#62AEFF]">AI</span></p>
               <p className="text-[#4A6A8E] text-[10px] mt-0.5">brownfederalservices.com</p>
             </div>
           </div>

@@ -14,3 +14,9 @@ Regulatory citations must not conflate the two manuals: NUREG-1757 Volume 2 Revi
 **Why:** Treating an unfinalized manual revision as binding, or presenting generic DCGL constants as universally approved limits, would overstate the calculator's regulatory authority.
 
 **How to apply:** Recheck NRC primary sources when updating the library. Cite NUREG-1575 Revision 1 as the published MARSSIM statistical method and label any Rev. 2 material accurately.
+
+Evidence displays must distinguish unknown, missing, invalid, and measured-zero values; they are not interchangeable readiness states. Keep a reviewable measurement-level trail for WRS ranks/tie groups, Sign Test ties, screening ratios, and radionuclide-specific mixtures. Sign Test ties are excluded from `n_eff`; require at least four non-tied values before presenting a statistical decision. Do not show spatial coverage unless source coordinates were actually imported, and do not pool results into a cross-radionuclide clearance verdict.
+
+**Why:** A polished aggregate result can conceal data readiness gaps, turn a measured zero into an omitted value, or overstate what a calculator can approve. Exact Sign Test ties carry useful evidence but are excluded from the effective binomial sample size; a low effective sample must not be mislabeled PASS or FAIL.
+
+**How to apply:** Treat calculator evidence as advisory review material, never as a release authorization, dose determination, or mandatory corrective-action trigger. Surface non-spatial status prominently when coordinate evidence is absent; add external-data imports only with an explicit, validated mapping contract.

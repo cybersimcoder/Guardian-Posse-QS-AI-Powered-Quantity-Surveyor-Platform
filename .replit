@@ -255,21 +255,7 @@ timeoutMs = 300000
 
 [nix]
 channel = "stable-25_05"
-packages = [
-  "cairo",
-  "ffmpeg-full",
-  "freetype",
-  "ghostscript",
-  "glibcLocales",
-  "gobject-introspection",
-  "gtk3",
-  "libxcrypt",
-  "pkg-config",
-  "qhull",
-  "tcl",
-  "tk",
-  "xsimd",
-]
+packages = ["cairo", "ffmpeg-full", "freetype", "ghostscript", "glibcLocales", "gobject-introspection", "gtk3", "gumbo", "harfbuzz", "jbig2dec", "libjpeg_turbo", "libxcrypt", "mupdf", "openjpeg", "pkg-config", "qhull", "swig", "tcl", "tk", "xcbuild", "xsimd"]
 
 [userenv]
 

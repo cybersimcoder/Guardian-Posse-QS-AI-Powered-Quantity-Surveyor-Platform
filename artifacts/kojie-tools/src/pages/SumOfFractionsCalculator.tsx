@@ -26,6 +26,7 @@ import { openNuclearReport, type NuclearReportConfig } from "@/lib/openNuclearRe
 import { emailCalcSheet } from "@/lib/emailCalcSheet";
 import { toast } from "sonner";
 import { findNuclide } from "@/ontology";
+import { MultiNuclideEvidencePanel } from "@/components/MarssimEvidence";
 
 // ── Volumetric Release screening levels (pCi/g) ───────────────────────────────
 // Source: DOE-STD-5400.5 / facility-specific RCA / MARSSIM approach
@@ -772,6 +773,26 @@ export default function SumOfFractionsCalculator() {
                 </div>
               )}
             </div>
+
+            {/* Regulatory note */}
+            {mode === "marssim" && (
+              <MultiNuclideEvidencePanel
+                rows={marsRows.map((row, index) => {
+                  const raw = rows[index]?.measured ?? "";
+                  const parsed = raw.trim() === "" ? null : Number(raw);
+                  const state = raw.trim() === "" ? "missing" : Number.isFinite(parsed) ? "measured" : "invalid";
+                  return {
+                    id: `${row.nuclideId || "row"}-${index}`,
+                    nuclide: row.nuclide?.label ?? row.nuclideId,
+                    raw,
+                    measured: state === "measured" ? parsed : null,
+                    limit: row.limit,
+                    fraction: state === "measured" && row.limit > 0 ? (parsed as number) / row.limit : 0,
+                    state,
+                  };
+                })}
+              />
+            )}
 
             {/* Regulatory note */}
             <div className="bg-card border border-border rounded-xl p-3 text-[13px] text-muted-foreground space-y-1">

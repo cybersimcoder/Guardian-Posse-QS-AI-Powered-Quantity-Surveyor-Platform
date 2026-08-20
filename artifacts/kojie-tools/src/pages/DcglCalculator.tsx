@@ -13,6 +13,7 @@ import SaveToProject from "@/components/SaveToProject";
 import PrintButton from "@/components/PrintButton";
 import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { findNuclide } from "@/ontology";
+import { ScreeningEvidencePanel } from "@/components/MarssimEvidence";
 
 // Wired through the ontology so DCGL_W changes propagate to every
 // calculator that imports the same nuclide registry (SumOfFractions,
@@ -589,6 +590,16 @@ export default function DcglCalculator() {
                 </div>
                 <PrintButton />
               </div>
+            )}
+
+            {hasResult && (
+              <ScreeningEvidencePanel
+                value={measuredVal}
+                limit={scaledDcgl}
+                unit="dpm"
+                isotope={isotopeId}
+                method={METHODS.find((entry) => entry.id === method)?.label ?? method}
+              />
             )}
 
             {/* Decision context */}

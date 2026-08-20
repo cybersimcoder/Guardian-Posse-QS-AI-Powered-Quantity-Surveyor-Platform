@@ -7,6 +7,8 @@ import FailCTA from "@/components/FailCTA";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { bridgeDcgl } from "@/lib/calcDataBridge";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
+import { SignEvidencePanel } from "@/components/MarssimEvidence";
+import { MIN_EFFECTIVE_SIGN_SAMPLE_SIZE } from "@/lib/marssimEvidence";
 
 // Standard normal quantile
 function normInvCDF(p: number): number {
@@ -66,12 +68,15 @@ function parseValues(raw: string): number[] {
 
 interface SignResult {
   n: number;
+  n_eff: number;
+  tied: number;
   k_obs: number;
-  k_c: number;
-  p_value: number;
-  pass: boolean;
+  k_c: number | null;
+  p_value: number | null;
+  pass: boolean | null;
   exceedances: number[];
   below: number[];
+  ties: number[];
 }
 
 const ISOTOPE_PRESETS = [
@@ -89,7 +94,7 @@ export default function SignTestCalculator() {
   const [dcglBridge, setDcglBridge] = useState(() => bridgeDcgl.load());
 
   useEffect(() => {
-    if (!result) return;
+    if (!result || result.pass === null) return;
     trackCalcUse("sign-test", { pass: result.pass });
   }, [result]);
 
@@ -103,15 +108,18 @@ export default function SignTestCalculator() {
     if (!dE || dE <= 0) { setError("DCGL_EMC must be positive."); return; }
 
     const n = vals.length;
-    // Sign test: count measurements > DCGL_W (MARSSIM §8.4)
+    // Ties are visible but excluded from the effective binomial sample.
     const exceedances = vals.filter(v => v > dW);
-    const below       = vals.filter(v => v <= dW);
+    const below       = vals.filter(v => v < dW);
+    const ties        = vals.filter(v => v === dW);
+    const n_eff       = n - ties.length;
     const k_obs       = exceedances.length;
-    const k_c         = signTestCriticalValue(n);
-    const p_value     = signTestPValue(n, k_obs);
-    const pass        = k_obs < k_c;
+    const decisionAvailable = n_eff >= MIN_EFFECTIVE_SIGN_SAMPLE_SIZE;
+    const k_c         = decisionAvailable ? signTestCriticalValue(n_eff) : null;
+    const p_value     = decisionAvailable ? signTestPValue(n_eff, k_obs) : null;
+    const pass        = decisionAvailable && k_c !== null ? k_obs < k_c : null;
 
-    setResult({ n, k_obs, k_c, p_value, pass, exceedances, below });
+    setResult({ n, n_eff, tied: ties.length, k_obs, k_c, p_value, pass, exceedances, below, ties });
   }
 
   return (
@@ -278,19 +286,23 @@ export default function SignTestCalculator() {
           <div className="space-y-5 animate-in slide-in-from-bottom-4 duration-500">
 
             {/* Pass / Fail verdict */}
-            <div className={`rounded-2xl p-6 border ${result.pass ? "border-primary/30 bg-primary/5" : "border-destructive/30 bg-destructive/5"} flex items-center gap-5`}>
-              {result.pass
+            <div data-testid={result.pass === null ? "sign-test-insufficient" : "sign-test-decision"} className={`rounded-2xl p-6 border ${result.pass === null ? "border-amber-400/30 bg-amber-500/5" : result.pass ? "border-primary/30 bg-primary/5" : "border-destructive/30 bg-destructive/5"} flex items-center gap-5`}>
+              {result.pass === null
+                ? <AlertTriangle className="w-12 h-12 text-amber-300 shrink-0" />
+                : result.pass
                 ? <CheckCircle2 className="w-12 h-12 text-primary shrink-0" />
                 : <XCircle className="w-12 h-12 text-destructive shrink-0" />
               }
               <div>
-                <p className={`text-2xl font-display font-bold ${result.pass ? "text-primary" : "text-destructive"}`}>
-                  Sign Test {result.pass ? "PASS" : "FAIL"}
+                <p className={`text-2xl font-display font-bold ${result.pass === null ? "text-amber-300" : result.pass ? "text-primary" : "text-destructive"}`}>
+                  {result.pass === null ? "Sign Test — Insufficient data" : `Sign Test ${result.pass ? "PASS" : "FAIL"}`}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {result.pass
-                    ? `${result.k_obs} of ${result.n} measurements exceed DCGL_W — fewer than the critical value of ${result.k_c}. The median is not significantly above DCGL_W.`
-                    : `${result.k_obs} of ${result.n} measurements exceed DCGL_W — equal to or above the critical value of ${result.k_c}. The median appears to exceed DCGL_W. Remediation or re-survey required before FSS clearance.`
+                  {result.pass === null
+                    ? `${result.n_eff} non-tied measurement${result.n_eff === 1 ? "" : "s"} remain after excluding ${result.tied} tie${result.tied === 1 ? "" : "s"} at DCGL_W. At least ${MIN_EFFECTIVE_SIGN_SAMPLE_SIZE} are required; no statistical decision is made.`
+                    : result.pass
+                    ? `${result.k_obs} of ${result.n_eff} non-tied measurements exceed DCGL_W — fewer than the critical value of ${result.k_c}. The median is not significantly above DCGL_W.`
+                    : `${result.k_obs} of ${result.n_eff} non-tied measurements exceed DCGL_W — equal to or above the critical value of ${result.k_c}. The median appears to exceed DCGL_W. Remediation or re-survey required before FSS clearance.`
                   }
                 </p>
               </div>
@@ -299,10 +311,12 @@ export default function SignTestCalculator() {
             {/* Stats grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { label: "N (measurements)", value: result.n },
-                { label: "k_obs (exceedances)", value: result.k_obs, highlight: !result.pass },
+                { label: "N (total measurements)", value: result.n },
+                { label: "n_eff (excludes ties)", value: result.n_eff },
+                { label: "Tied at DCGL_W", value: result.tied },
+                { label: "k_obs (exceedances)", value: result.k_obs, highlight: result.pass === false },
                 { label: `k_c (Table A-4, α=0.05)`, value: result.k_c },
-                { label: "p-value", value: result.p_value < 0.001 ? "<0.001" : result.p_value.toFixed(3), highlight: result.p_value <= 0.05 },
+                { label: "p-value", value: result.p_value === null ? "—" : result.p_value < 0.001 ? "<0.001" : result.p_value.toFixed(3), highlight: result.p_value !== null && result.p_value <= 0.05 },
               ].map(s => (
                 <div key={s.label} className={`bg-card border rounded-xl p-4 text-center ${s.highlight ? "border-destructive/30" : "border-border"}`}>
                   <p className="text-2xl font-display font-bold text-foreground">{s.value}</p>
@@ -336,13 +350,23 @@ export default function SignTestCalculator() {
               )}
 
               <div className="space-y-2">
-                <p className="text-xs font-mono text-primary uppercase tracking-wider">At or below DCGL_W</p>
+                <p className="text-xs font-mono text-primary uppercase tracking-wider">Below DCGL_W (included in n_eff)</p>
                 <div className="flex flex-wrap gap-1.5">
                   {result.below.map((v, i) => (
                     <span key={i} className="text-xs px-2 py-1 rounded-md font-mono bg-primary/5 border border-primary/20 text-primary">{v.toLocaleString()}</span>
                   ))}
                 </div>
               </div>
+              {result.ties.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs font-mono text-amber-400 uppercase tracking-wider">Tied at DCGL_W (excluded from n_eff)</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {result.ties.map((v, i) => (
+                      <span key={i} className="text-xs px-2 py-1 rounded-md font-mono bg-amber-500/10 border border-amber-500/30 text-amber-300">{v.toLocaleString()}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* EMC check */}
               {parseValues(measurements).some(v => v > parseFloat(dcglEmc)) && (
@@ -353,15 +377,33 @@ export default function SignTestCalculator() {
               )}
             </div>
 
+            <SignEvidencePanel
+              measurements={parseValues(measurements)}
+              dcglW={parseFloat(dcglW) || 0}
+              pValue={result.p_value}
+              pass={result.pass}
+              criticalValue={result.k_c}
+              method={result.pass === null
+                ? `Insufficient effective sample: n_eff must be at least ${MIN_EFFECTIVE_SIGN_SAMPLE_SIZE} after DCGL_W ties are excluded. No statistical decision.`
+                : "Exact binomial upper-tail p-value with MARSSIM Table A-4 critical-value comparison"}
+              rawInput={measurements}
+            />
+
             {/* Interpretation guide */}
             <div className="bg-card border border-border rounded-2xl p-5 space-y-2">
               <h3 className="font-bold text-foreground text-sm flex items-center gap-2">
                 <Info className="w-4 h-4 text-muted-foreground" /> MARSSIM Interpretation Guide
               </h3>
               <ul className="space-y-1.5 text-xs text-muted-foreground">
-                <li className="flex items-start gap-2"><span className="text-primary shrink-0">▸</span> Critical value k_c = {result.k_c} from NUREG-1575 Table A-4 for N = {result.n} at α = 0.05.</li>
-                <li className="flex items-start gap-2"><span className="text-primary shrink-0">▸</span> The p-value of {result.p_value.toFixed(4)} represents the probability of observing {result.k_obs} or more exceedances by chance if the survey unit is truly clean.</li>
-                <li className="flex items-start gap-2"><span className="text-primary shrink-0">▸</span> A Sign Test PASS does not guarantee clearance — the WRS test must also pass.</li>
+                {result.pass === null ? (
+                  <li className="flex items-start gap-2"><span className="text-amber-300 shrink-0">▸</span> No p-value, critical value, or PASS/FAIL determination is displayed until at least {MIN_EFFECTIVE_SIGN_SAMPLE_SIZE} non-tied measurements are available.</li>
+                ) : (
+                  <>
+                    <li className="flex items-start gap-2"><span className="text-primary shrink-0">▸</span> Critical value k_c = {result.k_c} from NUREG-1575 Table A-4 for n_eff = {result.n_eff} at α = 0.05; {result.tied} tied measurement(s) were excluded.</li>
+                    <li className="flex items-start gap-2"><span className="text-primary shrink-0">▸</span> The p-value of {result.p_value?.toFixed(4)} represents the probability of observing {result.k_obs} or more exceedances by chance if the survey unit is truly clean.</li>
+                    <li className="flex items-start gap-2"><span className="text-primary shrink-0">▸</span> A Sign Test PASS does not guarantee clearance — the WRS test must also pass.</li>
+                  </>
+                )}
                 <li className="flex items-start gap-2"><span className="text-primary shrink-0">▸</span> For H-3: all measurements must be from LSC of wipes — no field scan data is valid for H-3 (NUREG-1757 Vol.2 §3.4).</li>
               </ul>
             </div>
@@ -384,7 +426,7 @@ export default function SignTestCalculator() {
           <p>Prepared for use with the Kojie nuclear decommissioning platform (kojie.works). Not a substitute for site-specific radiological engineering review.</p>
         </div>
 
-        <FailCTA show={result !== null && !result.pass} context="This Sign Test result indicates the survey unit exceeds DCGL_W. A full re-survey and remediation plan is required before NRC licence termination." />
+        <FailCTA show={result?.pass === false} context="This Sign Test result indicates the survey unit exceeds DCGL_W. A full re-survey and remediation plan is required before NRC licence termination." />
         <CalcLeadCapture hasResult={result !== null} source="sign-test" />
       </div>
     </>
