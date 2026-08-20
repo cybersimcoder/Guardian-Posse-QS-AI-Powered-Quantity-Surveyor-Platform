@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import {
   useGetFpeProject, useGetFpeVariance, useListFpeActivities,
   useGetFpeSimulation, useGetFpeForwardPlan, useGetFpePatternIntelligence,
+  useGetFpeHarvestDemoStatus,
 } from '@/lib/api';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -163,6 +164,7 @@ export default function AiGovernor() {
   const { data: simulation } = useGetFpeSimulation(projectId);
   const { data: forwardPlan } = useGetFpeForwardPlan(projectId);
   const { data: pi, isLoading: piLoading } = useGetFpePatternIntelligence(projectId);
+  const { data: harvestDemo } = useGetFpeHarvestDemoStatus(projectId);
 
   const [tab, setTab] = useState<Tab>('brief');
   const [running, setRunning] = useState(false);
@@ -189,6 +191,11 @@ export default function AiGovernor() {
           activities: activitiesData,
           simulation,
           forwardPlan,
+          // This evidence can only be populated by the separate human-approved
+          // demo control flow, and remains advisory input rather than approval.
+          harvestDemoEvidence: harvestDemo?.governance.authorized
+            ? harvestDemo.latestSanitizedSnapshot
+            : undefined,
         }),
       });
       const data = await r.json() as GovernanceResult & { error?: string };
@@ -201,7 +208,7 @@ export default function AiGovernor() {
     } finally {
       setRunning(false);
     }
-  }, [apiBase, project, projectId, variance, activitiesData, simulation, forwardPlan]);
+  }, [apiBase, project, projectId, variance, activitiesData, simulation, forwardPlan, harvestDemo]);
 
   const loadModels = useCallback(async () => {
     setLoadingModels(true);

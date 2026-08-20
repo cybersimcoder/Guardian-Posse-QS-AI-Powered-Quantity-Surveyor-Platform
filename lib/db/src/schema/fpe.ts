@@ -149,3 +149,45 @@ export const fpePiNodes = pgTable("fpe_pi_nodes", {
   index("fpe_pi_nodes_last_seen_idx").on(t.lastSeenAt),
   index("fpe_pi_nodes_tier_idx").on(t.tier),
 ]);
+
+// ── Governed FPE-HARVEST-Pi demo controls ────────────────────────────────────
+// These records deliberately describe operator-approved *demo* state only. They
+// are not a remote command channel and cannot mutate schedule, cost, OT, or
+// plant-control data.
+export const fpeHarvestDemoActions = pgTable("fpe_harvest_demo_actions", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => fpeProjects.id, { onDelete: "cascade" }),
+  nodeId: text("node_id").notNull(),
+  action: text("action").notNull(), // start_collection | pause_collection | request_sanitized_snapshot | run_governance_analysis
+  status: text("status").notNull().default("pending"), // pending | approved | denied | expired
+  requestedBy: text("requested_by").notNull(),
+  requestReason: text("request_reason").notNull(),
+  requestReceipt: text("request_receipt").notNull(),
+  requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  decidedBy: text("decided_by"),
+  decision: text("decision"), // approved | denied
+  decisionReason: text("decision_reason"),
+  decidedAt: timestamp("decided_at", { withTimezone: true }),
+  decisionReceipt: text("decision_receipt"),
+}, (t) => [
+  index("fpe_harvest_demo_actions_project_idx").on(t.projectId, t.requestedAt),
+  index("fpe_harvest_demo_actions_node_idx").on(t.nodeId, t.status),
+]);
+
+// The payload contract is intentionally sanitized and advisory-only. Raw sensor
+// data remains in the separately governed telemetry plane and is never copied
+// into this project-controls evidence record.
+export const fpeHarvestDemoSnapshots = pgTable("fpe_harvest_demo_snapshots", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => fpeProjects.id, { onDelete: "cascade" }),
+  nodeId: text("node_id").notNull(),
+  actionId: integer("action_id").notNull().references(() => fpeHarvestDemoActions.id, { onDelete: "cascade" }),
+  sanitizedPayload: jsonb("sanitized_payload").notNull(),
+  payloadHash: text("payload_hash").notNull(),
+  receipt: text("receipt").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("fpe_harvest_demo_snapshots_project_idx").on(t.projectId, t.createdAt),
+  index("fpe_harvest_demo_snapshots_action_idx").on(t.actionId),
+]);

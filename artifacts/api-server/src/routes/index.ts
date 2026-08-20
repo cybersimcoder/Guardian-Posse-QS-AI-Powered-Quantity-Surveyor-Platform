@@ -200,6 +200,7 @@ import conventionRouter from "./convention.js";
 import { crmRouter } from "./crm.js";
 // FAM-SACL — Sovereign Agentic Command Loop (GP-#2240–#2249)
 import { fpeRouter } from "./fpe.js";
+import { fpeHarvestDemoRouter } from "./fpe-harvest-demo.js";
 import saclRouter from "./sacl.js";
 import arcRouter from "./arc.js";
 import qgxComputePathRouter from "./qgxComputePath.js";
@@ -1512,6 +1513,7 @@ router.use(codesearcherBridgeRouter);
 // Must be before ClaraNotes (ClaraNotes has a broad auth guard that intercepts
 // all unmatched routes and returns not_found if mounted first).
 router.use(fpeRouter);
+router.use(fpeHarvestDemoRouter);
 
 // ── FAM-SACL — Sovereign Agentic Command Loop (GP-#2240–#2249) ───────────────
 // Public-mounted: POST /api/agentic/report is called by Pi agents and Zapier

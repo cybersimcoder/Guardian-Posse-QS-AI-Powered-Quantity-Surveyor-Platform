@@ -20,6 +20,7 @@ vi.mock("@/lib/api", () => ({
   useGetFpeSimulation:         () => ({ data: undefined, isLoading: true }),
   useGetFpeForwardPlan:        () => ({ data: undefined, isLoading: true }),
   useGetFpePatternIntelligence:() => ({ data: undefined, isLoading: true }),
+  useGetFpeHarvestDemoStatus:  () => ({ data: undefined, isLoading: true }),
 }));
 afterEach(cleanup);
 vi.mock("wouter", () => ({

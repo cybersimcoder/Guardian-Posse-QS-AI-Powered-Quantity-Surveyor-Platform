@@ -21,6 +21,7 @@ import ActionQueue from '@/pages/action-queue';
 import AgenticIntelligence from '@/pages/agentic-intelligence';
 import ProductRevenue from '@/pages/product-revenue';
 import ClientPortfolio from '@/pages/client-portfolio';
+import HarvestDemo from '@/pages/harvest-demo';
 
 const queryClient = new QueryClient();
 
@@ -37,6 +38,7 @@ function Router() {
         <Route path="/projects/:id/simulation" component={Simulation} />
         <Route path="/projects/:id/forward-plan" component={ForwardPlan} />
         <Route path="/projects/:id/ai-governer" component={AiGovernor} />
+        <Route path="/projects/:id/harvest-demo" component={HarvestDemo} />
         <Route path="/projects/:id/spend-forensics" component={SpendForensics} />
         <Route path="/projects/:id/actions" component={ActionQueue} />
         <Route path="/projects/:id/export" component={ExportCenter} />

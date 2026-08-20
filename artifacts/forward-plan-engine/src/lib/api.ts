@@ -144,6 +144,92 @@ export type FpeHarvestResult = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Governed FPE-HARVEST-Pi demo controls
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type FpeHarvestDemoActionName =
+  | 'start_collection'
+  | 'pause_collection'
+  | 'request_sanitized_snapshot'
+  | 'run_governance_analysis';
+
+export type FpeHarvestDemoActionStatus = 'pending' | 'approved' | 'denied' | 'expired';
+
+export type FpeHarvestDemoAction = {
+  id: number;
+  projectId: number;
+  nodeId: string;
+  action: FpeHarvestDemoActionName;
+  status: FpeHarvestDemoActionStatus;
+  requestedBy: string;
+  requestReason: string;
+  requestReceipt: string;
+  requestedAt: string;
+  expiresAt: string;
+  decidedBy: string | null;
+  decision: 'approved' | 'denied' | null;
+  decisionReason: string | null;
+  decidedAt: string | null;
+  decisionReceipt: string | null;
+};
+
+export type FpeHarvestDemoStatus = {
+  ok: boolean;
+  project: { id: number; name: string };
+  controls: {
+    mode: string;
+    execution: string;
+    forbidden: string[];
+    allowedActions: Array<{ action: FpeHarvestDemoActionName; label: string }>;
+  };
+  collection: { state: 'simulated_collecting' | 'simulated_paused'; actionId: number | null; approvedAt: string | null };
+  latestSanitizedSnapshot: null | {
+    id: number;
+    nodeId: string;
+    createdAt: string;
+    payload: Record<string, unknown>;
+    payloadHash: string;
+    receipt: string;
+  };
+  governance: { authorized: boolean; approvalReceipt: string | null; note: string };
+  actions: FpeHarvestDemoAction[];
+};
+
+export const getFpeHarvestDemoStatusQueryKey = (projectId: number) => ['fpeHarvestDemoStatus', projectId];
+
+export function useGetFpeHarvestDemoStatus(projectId: number) {
+  return useQuery<FpeHarvestDemoStatus>({
+    queryKey: getFpeHarvestDemoStatusQueryKey(projectId),
+    queryFn: () => apiFetch<FpeHarvestDemoStatus>(`/fpe/harvest-demo/projects/${projectId}/status`),
+    enabled: Number.isSafeInteger(projectId) && projectId > 0,
+    refetchInterval: 15_000,
+    retry: 1,
+  });
+}
+
+export function useRequestFpeHarvestDemoAction() {
+  return useMutation<
+    { ok: boolean; action: FpeHarvestDemoAction; note: string },
+    Error,
+    { projectId: number; nodeId: string; action: FpeHarvestDemoActionName; reason: string }
+  >({
+    mutationFn: ({ projectId, ...body }) =>
+      apiFetch(`/fpe/harvest-demo/projects/${projectId}/actions`, { method: 'POST', body: JSON.stringify(body) }),
+  });
+}
+
+export function useDecideFpeHarvestDemoAction() {
+  return useMutation<
+    { ok: boolean; action: FpeHarvestDemoAction; note: string },
+    Error,
+    { actionId: number; decision: 'approved' | 'denied'; reason: string }
+  >({
+    mutationFn: ({ actionId, ...body }) =>
+      apiFetch(`/fpe/harvest-demo/actions/${actionId}/decision`, { method: 'POST', body: JSON.stringify(body) }),
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Pi Node hooks (live)
 // ─────────────────────────────────────────────────────────────────────────────
 

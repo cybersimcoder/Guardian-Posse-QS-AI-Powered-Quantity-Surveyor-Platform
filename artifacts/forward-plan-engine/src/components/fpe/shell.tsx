@@ -43,6 +43,7 @@ const PROJECT_NAV = [
   { key: 'actions', label: 'Action Queue', icon: Zap, suffix: '/actions', badge: 'LIVE' },
   { key: 'spend-forensics', label: 'Spend Forensics', icon: DollarSign, suffix: '/spend-forensics' },
   { key: 'ai-governer', label: 'AI Governer', icon: ShieldCheck, suffix: '/ai-governer', badge: 'AI' },
+  { key: 'harvest-demo', label: 'Governed Pi Demo', icon: Cpu, suffix: '/harvest-demo', badge: 'HUMAN' },
   { key: 'export', label: 'Export Center', icon: FileOutput, suffix: '/export' },
 ];
 
