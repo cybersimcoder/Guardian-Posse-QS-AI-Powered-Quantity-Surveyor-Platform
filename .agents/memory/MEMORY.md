@@ -1,3 +1,4 @@
+- [Patent DOCX presentation conversion](patent-docx-presentation-conversion.md) — preserve full visible titles; Word metadata caps at 255 chars; unresolved duplicate dockets block generated filing-style covers.
 - [FPE-HARVEST-Pi governed demo boundary](fpe-harvest-pi-governed-demo.md) — demo controls are human-approved simulated state only; only fresh enrolled Ed25519 nodes qualify; evidence stays sanitized and advisory.
 - [Production readiness validation](production-readiness-validation.md) — Pi guards must distinguish bootstrap from Express readiness; mailparser requires linkify-it 5.0.2, not v6’s changed CommonJS shape.
 - [FAM-ORM2/BCR/SCT families + typecheck clean](fam-orm2-bcr-sct.md) — GP-#2915–#2944, GP-NP-198–200; typecheck now 0 errors (neurpac-pcm any fix + 6 never[] fixes); nav menu updated with Security Operations + Risk & Resilience groups.

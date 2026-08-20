@@ -722,3 +722,10 @@ uri = "file://patent-filing/applications/88-pcmrtos-governance-bundle.docx"
 type = "word_document"
 title = "Application 88 — PCM^RTOS Governance Bundle"
 description = "Derived DOCX presentation of the existing Part A specification, using the supplied VeriGate-style non-provisional format. Its companion letter-size drawing PDF already exists."
+
+[[outputs]]
+id = "vBh0Z3Xd-vmIsiwySP127"
+uri = "file://patent-filing/exports/verified-style-applications-58-94-docx.zip"
+type = "unspecified"
+title = "VeriGate-Style Application DOCX Batch"
+description = "Validated derived DOCX specifications for the completed single-docket application conversion wave. Original Markdown packets and drawing PDFs are unchanged; unresolved duplicate dockets are excluded."
