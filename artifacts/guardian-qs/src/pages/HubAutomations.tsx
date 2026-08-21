@@ -8,14 +8,15 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import {
-  Zap, Plus, Trash2, Play, Power, RefreshCw, CheckCircle,
-  XCircle, Clock, Wifi, WifiOff, AlertTriangle, Info,
+  Zap, Plus, Trash2, Play, RefreshCw, CheckCircle,
+  XCircle, Clock, Wifi, WifiOff, AlertTriangle, Info, FileText,
 } from "lucide-react";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import TimesheetVisionSection from "@/components/TimesheetVisionSection";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
-type EventType = "user_action" | "pi_offline";
+type EventType = "user_action" | "pi_offline" | "timesheet_upload";
 
 interface Hook {
   id:          number;
@@ -51,15 +52,19 @@ async function apiFetch(path: string, opts: RequestInit = {}) {
 // ─── sub-components ───────────────────────────────────────────────────────────
 
 function EventBadge({ type }: { type: string }) {
-  const isOffline = type === "pi_offline";
+  if (type === "pi_offline") return (
+    <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-900/40 text-orange-300 border border-orange-700/40">
+      <WifiOff className="w-3 h-3" /> Pi Offline
+    </span>
+  );
+  if (type === "timesheet_upload") return (
+    <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-900/40 text-violet-300 border border-violet-700/40">
+      <FileText className="w-3 h-3" /> Timesheet
+    </span>
+  );
   return (
-    <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full ${
-      isOffline
-        ? "bg-orange-900/40 text-orange-300 border border-orange-700/40"
-        : "bg-blue-900/40 text-blue-300 border border-blue-700/40"
-    }`}>
-      {isOffline ? <WifiOff className="w-3 h-3" /> : <Zap className="w-3 h-3" />}
-      {isOffline ? "Pi Offline" : "Manual"}
+    <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-900/40 text-blue-300 border border-blue-700/40">
+      <Zap className="w-3 h-3" /> Manual
     </span>
   );
 }
@@ -135,6 +140,7 @@ function AddHookForm({ onAdded }: AddFormProps) {
           >
             <option value="user_action">Manual (operator fires it)</option>
             <option value="pi_offline">Pi Node Goes Offline</option>
+            <option value="timesheet_upload">Timesheet Upload (Vision extraction)</option>
           </select>
         </div>
       </div>
@@ -405,6 +411,9 @@ export default function HubAutomations() {
                 </div>
               )}
             </section>
+
+            {/* ── Timesheet Vision ─────────────────────────────────────────── */}
+            <TimesheetVisionSection />
 
             {/* ── Trigger History ──────────────────────────────────────────── */}
             <section className="space-y-4">

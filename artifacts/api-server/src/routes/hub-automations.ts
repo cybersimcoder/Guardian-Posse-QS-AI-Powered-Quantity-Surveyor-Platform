@@ -1,15 +1,17 @@
 /**
  * FAM-HAZ — Hub Automation Zapier Bridge (GP-#2955–#2964)
+ * FAM-HTV — Hub Timesheet Vision  (GP-#2965–#2974)
  *
  * Outbound Hub → Zapier event firing system.
- * Two trigger classes:
- *   user_action — operator presses "Fire" on the Hub Automations page
- *   pi_offline  — a Pi node's last_check_at has not been updated in >5 min
- *                 (detected by background watcher, fires once per transition)
+ * Trigger classes:
+ *   user_action       — operator presses "Fire" on the Hub Automations page
+ *   pi_offline        — a Pi node's last_check_at has not been updated in >5 min
+ *   timesheet_upload  — operator clicks "Push to Zapier" after AI extraction
  *
  * Tables (runtime-bootstrapped):
- *   hub_automation_hooks — registered webhook configs
- *   hub_automation_log   — one row per outbound fire attempt
+ *   hub_automation_hooks    — registered webhook configs
+ *   hub_automation_log      — one row per outbound fire attempt
+ *   hub_timesheet_uploads   — extracted timesheet records (JSON)
  *
  * All API routes require auth + admin.
  * HMAC-SHA256 of the full payload is sent as X-GP-Sig on every outbound POST.
@@ -17,6 +19,7 @@
 
 import { Router }       from "express";
 import { createHmac }   from "crypto";
+import multer           from "multer";
 import { pool }         from "@workspace/db";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 
@@ -31,12 +34,15 @@ function ensureTables() {
       CREATE TABLE IF NOT EXISTS hub_automation_hooks (
         id           SERIAL PRIMARY KEY,
         name         TEXT    NOT NULL,
-        event_type   TEXT    NOT NULL CHECK (event_type IN ('user_action','pi_offline')),
+        event_type   TEXT    NOT NULL,
         webhook_url  TEXT    NOT NULL,
         description  TEXT    NOT NULL DEFAULT '',
         active       BOOLEAN NOT NULL DEFAULT TRUE,
         created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+      -- Drop legacy event_type CHECK so timesheet_upload is accepted
+      ALTER TABLE hub_automation_hooks
+        DROP CONSTRAINT IF EXISTS hub_automation_hooks_event_type_check;
       CREATE TABLE IF NOT EXISTS hub_automation_log (
         id              SERIAL PRIMARY KEY,
         hook_id         INTEGER,
@@ -47,6 +53,13 @@ function ensureTables() {
         response_status INTEGER,
         response_body   TEXT,
         fired_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE TABLE IF NOT EXISTS hub_timesheet_uploads (
+        id             SERIAL PRIMARY KEY,
+        filename       TEXT        NOT NULL,
+        mimetype       TEXT        NOT NULL,
+        extracted_json JSONB,
+        created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
     `);
   })();
@@ -101,7 +114,7 @@ async function fireWebhook(
 }
 
 async function fireHooksForEvent(
-  eventType: "user_action" | "pi_offline",
+  eventType: "user_action" | "pi_offline" | "timesheet_upload",
   extraPayload: Record<string, unknown> = {},
 ): Promise<number> {
   await ensureTables();
@@ -204,8 +217,9 @@ hubAutomationsRouter.post("/hub-automations/hooks", ...auth, async (req, res) =>
   const { name, event_type, webhook_url, description = "" } = req.body ?? {};
   if (!name || !event_type || !webhook_url)
     return res.status(400).json({ ok: false, error: "name, event_type, webhook_url required" });
-  if (!["user_action", "pi_offline"].includes(event_type))
-    return res.status(400).json({ ok: false, error: "event_type must be user_action or pi_offline" });
+  const VALID_TYPES = ["user_action", "pi_offline", "timesheet_upload"];
+  if (!VALID_TYPES.includes(event_type))
+    return res.status(400).json({ ok: false, error: "event_type must be user_action, pi_offline, or timesheet_upload" });
   if (!webhook_url.startsWith("https://"))
     return res.status(400).json({ ok: false, error: "webhook_url must be HTTPS" });
 
@@ -267,9 +281,9 @@ hubAutomationsRouter.post("/hub-automations/hooks/:id/fire", ...auth, async (req
 // Fire ALL active hooks for a given event_type at once (manual broadcast).
 hubAutomationsRouter.post("/hub-automations/fire-event", ...auth, async (req, res) => {
   const { event_type, custom_data } = req.body ?? {};
-  if (!["user_action", "pi_offline"].includes(event_type))
+  if (!["user_action", "pi_offline", "timesheet_upload"].includes(event_type))
     return res.status(400).json({ ok: false, error: "invalid event_type" });
-  const n = await fireHooksForEvent(event_type as "user_action" | "pi_offline", {
+  const n = await fireHooksForEvent(event_type as "user_action" | "pi_offline" | "timesheet_upload", {
     triggered_by: "manual",
     ...(custom_data ? { custom_data } : {}),
   });
@@ -315,4 +329,188 @@ hubAutomationsRouter.get("/hub-automations/status", ...auth, async (_req, res) =
     last_fired:     recent[0]?.fired_at ?? null,
     offline_nodes:  offlineSet.size,
   });
+});
+
+// ─── FAM-HTV — Timesheet Vision (GP-#2965–#2974) ─────────────────────────────
+
+const tsUpload = multer({
+  storage: multer.memoryStorage(),
+  limits:  { fileSize: 20 * 1024 * 1024 },   // 20 MB
+  fileFilter: (_req, file, cb) => {
+    const ok = ["image/jpeg","image/png","image/webp","image/gif","application/pdf"]
+      .includes(file.mimetype);
+    cb(null, ok);
+  },
+});
+
+const OPENAI_BASE = () =>
+  process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+const OPENAI_KEY = () =>
+  process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? process.env.OPENAI_API_KEY ?? "";
+
+const TIMESHEET_PROMPT = `\
+You are a timesheet data extractor. The document may be a photo of a handwritten sheet, \
+a screenshot of a spreadsheet (Excel, Google Sheets), a scanned PDF, or a digital HR form \
+(Harvest, Toggl, ADP, Workday, or similar). Extract everything you can see.
+
+Return ONLY a valid JSON object with this exact shape (no markdown, no extra text):
+{
+  "employee_name":        string or null,
+  "period_start":         "YYYY-MM-DD" or null,
+  "period_end":           "YYYY-MM-DD" or null,
+  "entries": [
+    {
+      "date":             "YYYY-MM-DD" or null,
+      "day":              string or null,
+      "project":          string or null,
+      "task":             string or null,
+      "regular_hours":    number,
+      "overtime_hours":   number,
+      "notes":            string
+    }
+  ],
+  "total_regular_hours":  number,
+  "total_overtime_hours": number,
+  "total_hours":          number,
+  "status":               string or null,
+  "approver":             string or null,
+  "format_detected":      "handwritten" | "printed_form" | "spreadsheet_screenshot" | "digital_form" | "unknown",
+  "confidence":           number between 0 and 1,
+  "extraction_notes":     string
+}
+Use 0 for any missing numeric fields. Use null for missing strings. Do not guess values you cannot see.`;
+
+async function extractVision(
+  buffer: Buffer,
+  mimeType: string,
+): Promise<Record<string, unknown>> {
+  const key = OPENAI_KEY();
+  if (!key) throw new Error("AI_INTEGRATIONS_OPENAI_API_KEY not configured");
+
+  const b64 = buffer.toString("base64");
+  const res  = await fetch(`${OPENAI_BASE()}/chat/completions`, {
+    method:  "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model:           "gpt-4o",
+      messages: [{
+        role:    "user",
+        content: [
+          { type: "image_url", image_url: { url: `data:${mimeType};base64,${b64}`, detail: "high" } },
+          { type: "text",      text: TIMESHEET_PROMPT },
+        ],
+      }],
+      response_format: { type: "json_object" },
+      max_tokens:      2000,
+    }),
+    signal: AbortSignal.timeout(45_000),
+  });
+
+  if (!res.ok) {
+    const t = await res.text();
+    throw new Error(`OpenAI vision error ${res.status}: ${t.slice(0, 200)}`);
+  }
+  const j = await res.json() as { choices: Array<{ message: { content: string } }> };
+  return JSON.parse(j.choices[0].message.content) as Record<string, unknown>;
+}
+
+async function extractText(text: string): Promise<Record<string, unknown>> {
+  const key = OPENAI_KEY();
+  if (!key) throw new Error("AI_INTEGRATIONS_OPENAI_API_KEY not configured");
+
+  const res = await fetch(`${OPENAI_BASE()}/chat/completions`, {
+    method:  "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model:           "gpt-4o",
+      messages: [{
+        role:    "user",
+        content: `${TIMESHEET_PROMPT}\n\nDocument text:\n${text.slice(0, 10_000)}`,
+      }],
+      response_format: { type: "json_object" },
+      max_tokens:      2000,
+    }),
+    signal: AbortSignal.timeout(45_000),
+  });
+
+  if (!res.ok) {
+    const t = await res.text();
+    throw new Error(`OpenAI text error ${res.status}: ${t.slice(0, 200)}`);
+  }
+  const j = await res.json() as { choices: Array<{ message: { content: string } }> };
+  return JSON.parse(j.choices[0].message.content) as Record<string, unknown>;
+}
+
+// ── POST /hub-automations/timesheet/extract ──────────────────────────────────
+hubAutomationsRouter.post(
+  "/hub-automations/timesheet/extract",
+  ...auth,
+  tsUpload.single("file"),
+  async (req, res) => {
+    await ensureTables();
+    if (!req.file) return res.status(400).json({ ok: false, error: "No file uploaded" });
+
+    try {
+      let extracted: Record<string, unknown>;
+
+      if (req.file.mimetype === "application/pdf") {
+        // text-path: pdf-parse → GPT text completion
+        const { default: pdfParse } = await import("pdf-parse") as {
+          default: (buf: Buffer) => Promise<{ text: string }>;
+        };
+        const parsed = await pdfParse(req.file.buffer);
+        extracted    = await extractText(parsed.text);
+      } else {
+        // image-path: GPT-4o vision
+        extracted = await extractVision(req.file.buffer, req.file.mimetype);
+      }
+
+      const { rows } = await pool.query(
+        `INSERT INTO hub_timesheet_uploads (filename, mimetype, extracted_json)
+         VALUES ($1,$2,$3) RETURNING *`,
+        [req.file.originalname, req.file.mimetype, JSON.stringify(extracted)],
+      );
+      res.json({ ok: true, upload: rows[0], extracted });
+    } catch (err: unknown) {
+      const msg = String(err instanceof Error ? err.message : err);
+      res.status(500).json({ ok: false, error: msg });
+    }
+  },
+);
+
+// ── GET /hub-automations/timesheet/uploads ───────────────────────────────────
+hubAutomationsRouter.get("/hub-automations/timesheet/uploads", ...auth, async (_req, res) => {
+  await ensureTables();
+  const { rows } = await pool.query(
+    "SELECT * FROM hub_timesheet_uploads ORDER BY created_at DESC LIMIT 30",
+  );
+  res.json({ ok: true, uploads: rows });
+});
+
+// ── DELETE /hub-automations/timesheet/uploads/:id ────────────────────────────
+hubAutomationsRouter.delete("/hub-automations/timesheet/uploads/:id", ...auth, async (req, res) => {
+  await ensureTables();
+  await pool.query("DELETE FROM hub_timesheet_uploads WHERE id=$1", [req.params.id]);
+  res.json({ ok: true });
+});
+
+// ── POST /hub-automations/timesheet/send/:id ─────────────────────────────────
+// Fires all active timesheet_upload hooks with the extracted JSON payload.
+hubAutomationsRouter.post("/hub-automations/timesheet/send/:id", ...auth, async (req, res) => {
+  await ensureTables();
+  const { rows } = await pool.query<{
+    id: number; filename: string; extracted_json: Record<string, unknown>; created_at: string;
+  }>(
+    "SELECT * FROM hub_timesheet_uploads WHERE id=$1",
+    [req.params.id],
+  );
+  if (!rows.length) return res.status(404).json({ ok: false, error: "Upload not found" });
+
+  const u = rows[0];
+  const n = await fireHooksForEvent("timesheet_upload", {
+    source_file:  u.filename,
+    extracted_at: u.created_at,
+    timesheet:    u.extracted_json,
+  });
+  res.json({ ok: true, hooks_fired: n });
 });
