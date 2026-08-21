@@ -1630,4 +1630,10 @@ router.use(sctRouter);
 import { hccRouter } from "./hcc.js";
 router.use(hccRouter);
 
+// FAM-HAZ — Hub Automation Zapier Bridge (GP-#2955–#2964)
+// Manual triggers + Pi-offline watcher → outbound Zapier webhooks with HMAC signing.
+// All routes carry requireAuth + requireAdmin. Pi offline watcher starts on import.
+import { hubAutomationsRouter } from "./hub-automations.js";
+router.use(hubAutomationsRouter);
+
 export default router;

@@ -197,6 +197,7 @@ const DEPLOY_MENU: DropdownMenuDef = {
       label: "Pi Device Management",
       items: [
         { name: "⚡ Fleet Live",           path: "/fleet-live",                icon: Activity },
+        { name: "Hub Automations",         path: "/hub-automations",           icon: Zap },
         { name: "Add a New Pi",           path: "/pi-crossover-provision",    icon: Network },
         { name: "Fleet Command Center",   path: "/fleet-ops-panel",           icon: Signal },
         { name: "SovereignPi Demo",       path: "/sovereign-pi-demo",         icon: Activity },
